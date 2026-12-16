@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SEYSSINS_COPY: VilleCopy = {
   pitchFr:
-    "Seyssins (38), commune de l'aire urbaine grenobloise adhérente à la métropole grenobloise, jouxte Seyssinet-Pariset à l'ouest immédiat de l'agglomération. Tissu mixte résidentiel et tissu local de TPE/PME : artisans BTP, commerces, professions libérales et services. Axion-IA y travaille avec les organisations du territoire seyssinoises.",
+    "Seyssins (38), commune de l'aire urbaine grenobloise adhérente à la métropole grenobloise, jouxte Seyssinet-Pariset à l'ouest immédiat de l'agglomération. Tissu mixte résidentiel et tissu local de TPE/PME : artisans BTP, commerces, professions libérales et services. Axion-IA.com y travaille avec les organisations du territoire seyssinoises.",
   pitchEn:
-    "Seyssins (38), commune de l'aire urbaine grenobloise adhérente à la métropole grenobloise, jouxte Seyssinet-Pariset à l'ouest immédiat de l'agglomération. Tissu mixte résidentiel et tissu local de TPE/PME : artisans BTP, commerces, professions libérales et services. Axion-IA y travaille avec les organisations du territoire seyssinoises.",
+    "Seyssins (38), commune de l'aire urbaine grenobloise adhérente à la métropole grenobloise, jouxte Seyssinet-Pariset à l'ouest immédiat de l'agglomération. Tissu mixte résidentiel et tissu local de TPE/PME : artisans BTP, commerces, professions libérales et services. Axion-IA.com y travaille avec les organisations du territoire seyssinoises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Seyssins (38). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants centre-ville, professions libérales (médecins, avocats, expert-comptables), PME tertiaires seyssinoises, indépendants et entreprises de la métropole grenobloise en zone ouest.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Seyssins (38). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants centre-ville, professions libérales (médecins, avocats, expert-comptables), PME tertiaires seyssinoises, indépendants et entreprises de la métropole grenobloise en zone ouest.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Seyssins (38). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants centre-ville, professions libérales (médecins, avocats, expert-comptables), PME tertiaires seyssinoises, indépendants et entreprises de la métropole grenobloise en zone ouest.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Seyssins (38). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants centre-ville, professions libérales (médecins, avocats, expert-comptables), PME tertiaires seyssinoises, indépendants et entreprises de la métropole grenobloise en zone ouest.",
   seoHook: "professions libérales & tertiaires services",
   ecosystemFr:
     "Seyssins est membre de la métropole grenobloise (« La Métro »), à l'ouest immédiat de l'agglomération dans l'aire urbaine. Voisine de Seyssinet-Pariset (parfois confondues localement), elle développe un tissu mixte résidentiel haut de gamme et activités locales : TPE artisanat BTP, commerces, professions libérales installées, PME services. Position vers Vercors périphérique.",
@@ -46,8 +46,8 @@ export const SEYSSINS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Seyssins et ouest grenoblois ?",
-      a: "Oui, Axion-IA intervient à Seyssins et tout l'ouest de la métropole grenobloise (Seyssinet-Pariset, Fontaine, Sassenage, Saint-Égrève). Couverture via tramway A ou A480, accès Vercors périphérique (Saint-Nizier-du-Moucherotte 30 min).",
+      q: "Axion-IA.com intervient-il à Seyssins et ouest grenoblois ?",
+      a: "Oui, Axion-IA.com intervient à Seyssins et tout l'ouest de la métropole grenobloise (Seyssinet-Pariset, Fontaine, Sassenage, Saint-Égrève). Couverture de toute la métropole, jusqu'aux portes du Vercors.",
     },
     {
       q: "Accompagnez-vous les professions libérales seyssinoises ?",
@@ -59,11 +59,11 @@ export const SEYSSINS_COPY: VilleCopy = {
     },
     {
       q: "Quels services pour les commerces et PME tertiaires ?",
-      a: "Pour les commerces et PME tertiaires à Seyssins, nous proposons les 5 services Axion-IA : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents conversationnels, automatisations workflow, CRM augmentés), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure.",
+      a: "Pour les commerces et PME tertiaires à Seyssins, nous proposons les 5 services Axion-IA.com : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents conversationnels, automatisations workflow, CRM augmentés), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure.",
     },
     {
       q: "Comment se déroule une intervention ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local possible.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

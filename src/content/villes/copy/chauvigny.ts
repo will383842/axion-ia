@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHAUVIGNY_COPY: VilleCopy = {
   pitchFr:
-    "Chauvigny (86), cité médiévale aux cinq châteaux surplombant la Vienne, est un pôle patrimonial et économique de l'est du département. Tissu TPE artisans (pierre de Chauvigny, BTP), PME industrielles/carrières, tourisme patrimonial, commerces, professions libérales et services. Axion-IA y déploie son expertise pour toutes les organisations du Chauvinois.",
+    "Chauvigny (86), cité médiévale aux cinq châteaux surplombant la Vienne, est un pôle patrimonial et économique de l'est du département. Tissu TPE artisans (pierre de Chauvigny, BTP), PME industrielles/carrières, tourisme patrimonial, commerces, professions libérales et services. Axion-IA.com y déploie son expertise pour toutes les organisations du Chauvinois.",
   pitchEn:
-    "Chauvigny (86), cité médiévale aux cinq châteaux surplombant la Vienne, est un pôle patrimonial et économique de l'est du département. Tissu TPE artisans (pierre de Chauvigny, BTP), PME industrielles/carrières, tourisme patrimonial, commerces, professions libérales et services. Axion-IA y déploie son expertise pour toutes les organisations du Chauvinois.",
+    "Chauvigny (86), cité médiévale aux cinq châteaux surplombant la Vienne, est un pôle patrimonial et économique de l'est du département. Tissu TPE artisans (pierre de Chauvigny, BTP), PME industrielles/carrières, tourisme patrimonial, commerces, professions libérales et services. Axion-IA.com y déploie son expertise pour toutes les organisations du Chauvinois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chauvigny (86). Nous accompagnons tous types d'activités : TPE artisans pierre/BTP, PME industrielles et carriers, acteurs tourisme patrimonial (5 châteaux médiévaux), commerçants, professions libérales et services aux entreprises de l'est Vienne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chauvigny (86). Nous accompagnons tous types d'activités : TPE artisans pierre/BTP, PME industrielles et carriers, acteurs tourisme patrimonial (5 châteaux médiévaux), commerçants, professions libérales et services aux entreprises de l'est Vienne.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chauvigny (86). Nous accompagnons tous types d'activités : TPE artisans pierre/BTP, PME industrielles et carriers, acteurs tourisme patrimonial (5 châteaux médiévaux), commerçants, professions libérales et services aux entreprises de l'est Vienne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chauvigny (86). Nous accompagnons tous types d'activités : TPE artisans pierre/BTP, PME industrielles et carriers, acteurs tourisme patrimonial (5 châteaux médiévaux), commerçants, professions libérales et services aux entreprises de l'est Vienne.",
   seoHook: "artisanat pierre & industrielles carrières",
   ecosystemFr:
     "Chauvigny est une cité médiévale exceptionnelle de la vallée de la Vienne, célèbre pour ses cinq châteaux (dont le château baronnial et l'évêché) et ses carrières de pierre calcaire blanche. Tissu économique diversifié : TPE artisans pierre de taille/BTP, PME industrielles/carrières, tourisme patrimonial (spectacles Géants du Ciel), commerces, professions libérales.",
@@ -48,8 +48,8 @@ export const CHAUVIGNY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Chauvigny et vallée de la Vienne ?",
-      a: "Oui, Axion-IA intervient à Chauvigny et toute la vallée de la Vienne est (Saint-Savin-sur-Gartempe à 15 min, Lussac-les-Châteaux, Civaux). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Chauvigny et vallée de la Vienne ?",
+      a: "Oui, Axion-IA.com intervient à Chauvigny et dans toute la vallée de la Vienne est (Saint-Savin-sur-Gartempe, Lussac-les-Châteaux, Civaux). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les carriers et artisans pierre de Chauvigny ?",
@@ -65,7 +65,7 @@ export const CHAUVIGNY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Chauvigny ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local ou Poitiers centre. Coûts de déplacement séparés du forfait, tarifs transparents.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Chauvigny, comme partout en France, ou à distance.",
     },
   ],
 };

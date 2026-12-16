@@ -28,6 +28,7 @@ import type { GeneratorOutput } from "../generators/types";
 import { verifierAccrocheTropProche } from "./anti-redite-accroche";
 import { surfaceDepuisSortie, type SortiePourSurface } from "./doctrine-surface";
 import { evaluateSoft404 } from "./soft-404-gate";
+import { controlerLisibiliteV2 } from "./lisibilite-v2";
 import { detecterTutoiement } from "./vouvoiement";
 
 /** Plancher de mots des articles longs : en dessous, relecture humaine. */
@@ -60,12 +61,19 @@ export const TYPES_SANS_FAIT_DE_BASE: ReadonlySet<string> = new Set([
 
 export type CodeBarriere =
   | "section-indisponible"
+  | "sortie-tronquee"
   | "h2-hors-plan"
   | "soft-404"
   | "aucun-fait-de-base"
   | "accroche-trop-proche"
   | "moins-de-850-mots"
-  | "fidelite-kb";
+  | "fidelite-kb"
+  | "fidelite-llm"
+  | "fact-check-claude"
+  | "journee-ia"
+  | "equipe-editoriale"
+  | "lisibilite-v2"
+  | "image-hero";
 
 export interface BarriereRelecture {
   readonly code: CodeBarriere;
@@ -77,7 +85,13 @@ export interface BarriereRelecture {
 
 export type SortiePourBarrieres = Pick<
   GeneratorOutput,
-  "directAnswer" | "bodyHtml" | "faq" | "wordCount" | "kbEntryIds" | "plannedH2Count"
+  | "directAnswer"
+  | "bodyHtml"
+  | "faq"
+  | "wordCount"
+  | "kbEntryIds"
+  | "plannedH2Count"
+  | "sortieTronquee"
 >;
 
 export interface EntreeBarrieres {
@@ -99,6 +113,16 @@ export function evaluerBarrieresRelecture(entree: EntreeBarrieres): BarriereRele
   const { contentType, output, corpus } = entree;
   const html = output.bodyHtml ?? "";
   const barrieres: BarriereRelecture[] = [];
+
+  // Lot CG-L23 : une sortie du modèle coupée par la limite de jetons, restée
+  // coupée après les relances, n'est jamais publiée toute seule.
+  if (output.sortieTronquee === true) {
+    barrieres.push({
+      code: "sortie-tronquee",
+      libelle:
+        "Texte coupé par la limite de longueur du modèle, même après relance (contenu possiblement incomplet)",
+    });
+  }
 
   if (/section\s+indisponible/i.test(html)) {
     barrieres.push({
@@ -170,6 +194,17 @@ export function evaluerBarrieresRelecture(entree: EntreeBarrieres): BarriereRele
         slug_proche: accroche.slugProche,
         source: accroche.source,
       },
+    });
+  }
+
+  // Lisibilité V2 (CONTENU_LISIBILITE_V2) : texte pénible à lire → relecture, jamais refus.
+  // Interrupteur éteint : liste vide, aucune barrière neuve.
+  const lisibilite = controlerLisibiliteV2(html, process.env, contentType);
+  if (lisibilite.length > 0) {
+    barrieres.push({
+      code: "lisibilite-v2",
+      libelle: `Texte difficile à lire : ${lisibilite.map((p) => p.message).join(" ; ")}`,
+      detail: { problemes: lisibilite.map((p) => p.code) },
     });
   }
 

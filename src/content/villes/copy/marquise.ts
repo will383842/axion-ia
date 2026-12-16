@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const MARQUISE_COPY: VilleCopy = {
   pitchFr:
-    "Marquise (62), commune du Boulonnais dans le Pas-de-Calais, reunit pres de 5 220 habitants. Connue pour ses carrieres de marbre et sa position entre Boulogne-sur-Mer et Calais, son economie associe PME industrielles (extraction, transformation), TPE artisanales, commerces et agriculture. Axion-IA y intervient pour tous types d'activites.",
+    "Marquise (62), commune du Boulonnais dans le Pas-de-Calais, reunit pres de 5 220 habitants. Connue pour ses carrieres de marbre et sa position entre Boulogne-sur-Mer et Calais, son economie associe PME industrielles (extraction, transformation), TPE artisanales, commerces et agriculture. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Marquise (62), commune du Boulonnais dans le Pas-de-Calais, reunit pres de 5 220 habitants. Connue pour ses carrieres de marbre et sa position entre Boulogne-sur-Mer et Calais, son economie associe PME industrielles (extraction, transformation), TPE artisanales, commerces et agriculture. Axion-IA y intervient pour tous types d'activites.",
+    "Marquise (62), commune du Boulonnais dans le Pas-de-Calais, reunit pres de 5 220 habitants. Connue pour ses carrieres de marbre et sa position entre Boulogne-sur-Mer et Calais, son economie associe PME industrielles (extraction, transformation), TPE artisanales, commerces et agriculture. Axion-IA.com y intervient pour tous types d'activites.",
   seoHook: "carrieres marbre, industrie & Boulonnais",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Marquise (62). Nous accompagnons les TPE, PME et ETI du Boulonnais : industriels carriers, artisans, commercants, agriculteurs et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Marquise (62). Nous accompagnons les TPE, PME et ETI du Boulonnais : industriels carriers, artisans, commercants, agriculteurs et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Marquise (62). Nous accompagnons les TPE, PME et ETI du Boulonnais : industriels carriers, artisans, commercants, agriculteurs et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Marquise (62). Nous accompagnons les TPE, PME et ETI du Boulonnais : industriels carriers, artisans, commercants, agriculteurs et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Marquise est situee dans le Boulonnais entre Boulogne-sur-Mer (15 km) et Calais (20 km). Tissu economique marque par les carrieres de marbre (extraction, transformation, granulats). Egalement TPE artisanales, commerces, agriculture et services. Proximite du tunnel sous la Manche.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const MARQUISE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Marquise et dans le Boulonnais ?",
-      a: "Oui, Axion-IA intervient a Marquise et dans tout le Boulonnais (Boulogne-sur-Mer, Wimereux, Calais). Consultants depuis Lille (1h25 TER) ou via Calais-Frethun (Eurostar 15 min).",
+      q: "Axion-IA.com intervient-il a Marquise et dans le Boulonnais ?",
+      a: "Oui, Axion-IA.com intervient a Marquise et dans tout le Boulonnais (Boulogne-sur-Mer, Wimereux, Calais). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les carrieres de Marquise ?",

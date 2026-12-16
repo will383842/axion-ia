@@ -49,6 +49,7 @@
 import { redirect } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
+import { routePriveeDuType, PARAM_PARCOURS } from "@/server/calendly/sortie-rendez-vous";
 import {
   lireLeLien,
   CHAMP_JETON,
@@ -73,11 +74,15 @@ export async function annulerDepuisLeLien(fd: FormData): Promise<void> {
 
   const rdv = await prisma.calendlyEvent.findUnique({
     where: { id: lecture.rendezVousId },
-    select: { id: true, eventUri: true, status: true },
+    select: { id: true, eventUri: true, status: true, typeRendezVous: true },
   });
 
   if (!rdv) redirect(retour("?deja=1"));
-  if (rdv.status === "canceled") redirect(retour("?deja=1"));
+  // Le parcours d'origine voyage dans l'URL de retour (segment de liste blanche,
+  // rien de personnel) : sans lui, la page « annulé » ignore de quel type il s'agit.
+  const route = routePriveeDuType(rdv.typeRendezVous);
+  const parcours = route ? `&${PARAM_PARCOURS}=${route}` : "";
+  if (rdv.status === "canceled") redirect(retour(`?deja=1${parcours}`));
   if (!rdv.eventUri) {
     // Une ligne sans URI d'événement ne peut pas être annulée par l'API. Cela
     // n'arrive que si l'enrichissement n'a jamais abouti — donc une anomalie,
@@ -101,7 +106,12 @@ export async function annulerDepuisLeLien(fd: FormData): Promise<void> {
     // ferait disparaître l'événement CRM et l'alerte Telegram, qui dépendent de
     // la TRANSITION.
     try {
-      await enrichCalendlyEvent(rdv.id, { notifier: "apres-reponse" });
+      // Calendly dira « annulé par l'hôte » : l'alerte doit dire que c'est la
+      // personne. Pas sur un rejeu (`deja`) : on ignore alors qui avait annulé.
+      await enrichCalendlyEvent(rdv.id, {
+        notifier: "apres-reponse",
+        annuleDepuisLeSite: !r.deja,
+      });
     } catch (e) {
       // Une synchronisation ratée ne remet pas l'annulation en cause : elle a
       // eu lieu chez Calendly, qui fait autorité. Le passage de dix minutes
@@ -113,7 +123,7 @@ export async function annulerDepuisLeLien(fd: FormData): Promise<void> {
     }
     // Le créneau redevient disponible : la page /appel doit cesser de le taire.
     invaliderCreneaux("annulation");
-    redirect(retour(r.deja ? "?deja=1" : "?fait=1"));
+    redirect(retour(`${r.deja ? "?deja=1" : "?fait=1"}${parcours}`));
   }
 
   switch (r.raison) {

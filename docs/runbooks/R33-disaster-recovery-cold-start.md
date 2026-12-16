@@ -186,7 +186,8 @@ docker exec -it <worker> node_modules/.bin/tsx scripts/rgpd-rejouer-effacements.
    n'affiche que des nombres. Il compte : faits, citations, segments, comptes rendus (supprimés
    de nouveau si l'effacement d'origine était une suppression, vidés sinon), personnes, leurs
    participations, les questions qu'on leur a adressées, leurs e-mails de suivi, leurs rôles
-   dans les projets, et les données du pilote.
+   dans les projets, les envois Zoho écrits à la main restant à neutraliser (`emails_zoho_envoyes`,
+   par l'empreinte des adresses de la personne effacée), et les données du pilote.
 5. Laisser tourner la **purge de nuit** (`retention-purge-worker.ts`) : elle recalcule les
    échéances de conservation sur les dates restaurées et ré-efface ce qui était échu, y compris
    les questions et e-mails de suivi des dossiers échus, que le journal ne liste pas ligne à ligne.
@@ -202,7 +203,13 @@ docker exec -it <worker> node_modules/.bin/tsx scripts/rgpd-rejouer-effacements.
   depuis la demande d'effacement reçue ;
 - une **purge du pilote** qui n'avait trouvé ni rencontre, ni projet, ni personne n'a laissé
   aucune ligne au journal : les faits et questionnaires de la fiche de test ne sont pas rejoués.
-  Ce sont des données de test : relancer la purge du pilote suffit.
+  Ce sont des données de test : relancer la purge du pilote suffit ;
+- les **envois Zoho écrits à la main** (`emails_zoho_envoyes`) sont neutralisés (objet et extrait
+  vidés, jamais supprimés), mais cette neutralisation **n'est pas encore journalisée** dans
+  `effacements_journal` : la valeur d'énumération `CibleEffacement` qu'il faudrait y écrire arrive
+  avec une PR de migration séparée. D'ici là, le rejeu ne retrouve ces lignes que par les adresses
+  des personnes effacées du journal encore présentes en base (comptées à l'étape 4) ; pour une
+  personne dont l'adresse a déjà été retirée, refaire l'effacement à la main depuis la demande reçue.
 
 ### Étape 4 — Données annexes (chacune : télécharger → déchiffrer AES → restaurer dans le volume)
 

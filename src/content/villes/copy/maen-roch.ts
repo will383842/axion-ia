@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MAEN_ROCH_COPY: VilleCopy = {
   pitchFr:
-    "Maen Roch (35), commune nouvelle du nord de l'Ille-et-Vilaine née de la fusion d'Antrain, Tremblay et Saint-Ouen-la-Rouërie, se situe dans le bassin de Fougères entre Bretagne et Normandie. TPE artisanales, PME agroalimentaires, commerces ruraux, exploitations agricoles. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Maen Roch (35), commune nouvelle du nord de l'Ille-et-Vilaine née de la fusion d'Antrain, Tremblay et Saint-Ouen-la-Rouërie, se situe dans le bassin de Fougères entre Bretagne et Normandie. TPE artisanales, PME agroalimentaires, commerces ruraux, exploitations agricoles. Axion-IA.com répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Maen Roch (35), commune nouvelle du nord de l'Ille-et-Vilaine née de la fusion d'Antrain, Tremblay et Saint-Ouen-la-Rouërie, se situe dans le bassin de Fougères entre Bretagne et Normandie. TPE artisanales, PME agroalimentaires, commerces ruraux, exploitations agricoles. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Maen Roch (35), commune nouvelle du nord de l'Ille-et-Vilaine née de la fusion d'Antrain, Tremblay et Saint-Ouen-la-Rouërie, se situe dans le bassin de Fougères entre Bretagne et Normandie. TPE artisanales, PME agroalimentaires, commerces ruraux, exploitations agricoles. Axion-IA.com répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Maen Roch (35). Nous accompagnons TPE et PME du nord-est breton : exploitants agricoles, PME agroalimentaires, artisans, commerçants ruraux et prestataires du bassin de Fougères. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Maen Roch (35). Nous accompagnons TPE et PME du nord-est breton : exploitants agricoles, PME agroalimentaires, artisans, commerçants ruraux et prestataires du bassin de Fougères. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Maen Roch (35). Nous accompagnons TPE et PME du nord-est breton : exploitants agricoles, PME agroalimentaires, artisans, commerçants ruraux et prestataires du bassin de Fougères. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Maen Roch (35). Nous accompagnons TPE et PME du nord-est breton : exploitants agricoles, PME agroalimentaires, artisans, commerçants ruraux et prestataires du bassin de Fougères. Audit sur place sur mesure.",
   ecosystemFr:
     "Maen Roch est une commune nouvelle du Pays de Fougères (Ille-et-Vilaine), créée en 2019. Située au carrefour Bretagne-Normandie, elle s'appuie sur un tissu rural dynamique : agriculture laitière et bovine, agroalimentaire, artisanat BTP, commerces de bourg et PME de services en lien avec Fougères et Rennes.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const MAEN_ROCH_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Maen Roch et dans le Pays de Fougères ?",
-      a: "Oui, Axion-IA intervient à Maen Roch et dans tout le Pays de Fougères (Fougères, Louvigné-du-Désert, Saint-Brice-en-Coglès, Bazouges-la-Pérouse). Rennes à 50 min (A84), TGV Paris 1h25 depuis Rennes.",
+      q: "Axion-IA.com intervient-il à Maen Roch et dans le Pays de Fougères ?",
+      a: "Oui, Axion-IA.com intervient à Maen Roch et dans tout le Pays de Fougères (Fougères, Louvigné-du-Désert, Saint-Brice-en-Coglès, Bazouges-la-Pérouse).",
     },
     {
       q: "Tarifs audit IA à Maen Roch  : quel budget prévoir ?",
@@ -64,8 +64,8 @@ export const MAEN_ROCH_COPY: VilleCopy = {
       a: "Automatisation devis et factures, agents IA prise de RDV, gestion stocks intelligente, CRM augmenté commerçants de bourg, fidélisation clients. Audit sur place {{price:audit-flash|flat}} adapté aux petites structures rurales.",
     },
     {
-      q: "Comment se déroule une mission IA à Maen Roch depuis Rennes ?",
-      a: "Rennes-Maen Roch en 50 min par A84. Nos consultants se déplacent sur site pour les missions audit, formation et implémentation. Sessions en visio également possibles.",
+      q: "Comment se déroule une mission Axion-IA.com à Maen Roch ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

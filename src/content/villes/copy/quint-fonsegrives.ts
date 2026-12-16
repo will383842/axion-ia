@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const QUINT_FONSEGRIVES_COPY: VilleCopy = {
   pitchFr:
-    "Quint-Fonsegrives (31), commune résidentielle prisée de l'est de Toulouse, plus de 6 100 habitants. Tissu TPE de services, PME tertiaires, professions libérales, commerces de proximité. Axion-IA y travaille avec les organisations du territoire de la couronne est de Toulouse.",
+    "Quint-Fonsegrives (31), commune résidentielle prisée de l'est de Toulouse, plus de 6 100 habitants. Tissu TPE de services, PME tertiaires, professions libérales, commerces de proximité. Axion-IA.com y travaille avec les organisations du territoire de la couronne est de Toulouse.",
   pitchEn:
-    "Quint-Fonsegrives (31), commune résidentielle prisée de l'est de Toulouse, plus de 6 100 habitants. Tissu TPE de services, PME tertiaires, professions libérales, commerces de proximité. Axion-IA y travaille avec les organisations du territoire de la couronne est de Toulouse.",
+    "Quint-Fonsegrives (31), commune résidentielle prisée de l'est de Toulouse, plus de 6 100 habitants. Tissu TPE de services, PME tertiaires, professions libérales, commerces de proximité. Axion-IA.com y travaille avec les organisations du territoire de la couronne est de Toulouse.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quint-Fonsegrives (31). Nous accompagnons TPE de services, PME tertiaires, professions libérales et commerçants de l'est Toulouse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quint-Fonsegrives (31). Nous accompagnons TPE de services, PME tertiaires, professions libérales et commerçants de l'est Toulouse. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quint-Fonsegrives (31). Nous accompagnons TPE de services, PME tertiaires, professions libérales et commerçants de l'est Toulouse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quint-Fonsegrives (31). Nous accompagnons TPE de services, PME tertiaires, professions libérales et commerçants de l'est Toulouse. Audit sur place sur mesure.",
   seoHook: "professions libérales & conseil gestion",
   ecosystemFr:
     "Quint-Fonsegrives est une commune résidentielle verdoyante de l'est de Toulouse. Tissu TPE de services, PME tertiaires, cabinets de professions libérales, commerces de proximité. Cadre de vie prisé, proximité Balma et Saint-Orens.",
@@ -48,8 +48,8 @@ export const QUINT_FONSEGRIVES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Quint-Fonsegrives ?",
-      a: "Oui, Axion-IA intervient à Quint-Fonsegrives et dans toute la couronne est de Toulouse (Balma, Saint-Orens, L'Union). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Quint-Fonsegrives ?",
+      a: "Oui, Axion-IA.com intervient à Quint-Fonsegrives et dans toute la couronne est de Toulouse (Balma, Saint-Orens, L'Union). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Quint-Fonsegrives ?",

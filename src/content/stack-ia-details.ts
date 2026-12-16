@@ -33,7 +33,7 @@ interface StackToolDetailCopy {
   /** 3 à 5 cas d'usage observés chez nos clients. Placeholder éditorial
    *  V1 — Will/Manon enrichiront en S+5 avec des verbatims clients réels. */
   useCases: ReadonlyArray<string>;
-  /** 1 à 2 phrases — verdict opérationnel Axion-IA, ton assumé. */
+  /** 1 à 2 phrases — verdict opérationnel Axion-IA.com, ton assumé. */
   axionVerdict: string;
 }
 
@@ -64,7 +64,7 @@ export const STACK_TOOL_DETAILS: ReadonlyArray<StackToolDetail> = [
     comparableSlugs: ["chatgpt", "perplexity"],
     fr: {
       summary:
-        "Claude est l'IA-pivot d'Axion-IA depuis sa création. Son moteur de raisonnement profond, sa fenêtre de contexte de 1 million de tokens et son ton naturel en font le coéquipier par défaut pour tout travail qui demande nuance, structure et fiabilité.",
+        "Claude est l'IA-pivot d'Axion-IA.com depuis sa création. Son moteur de raisonnement profond, sa fenêtre de contexte de 1 million de tokens et son ton naturel en font le coéquipier par défaut pour tout travail qui demande nuance, structure et fiabilité.",
       pros: [
         "Contexte 1M tokens — un dossier client entier d'un coup",
         "Raisonnement nuancé supérieur sur sujets complexes",
@@ -86,7 +86,7 @@ export const STACK_TOOL_DETAILS: ReadonlyArray<StackToolDetail> = [
     },
     en: {
       summary:
-        "Claude has been Axion-IA's pivot AI since its inception. Its deep reasoning engine, 1M-token context window and natural tone make it the default teammate for any work that demands nuance, structure and reliability.",
+        "Claude has been Axion-IA.com's pivot AI since its inception. Its deep reasoning engine, 1M-token context window and natural tone make it the default teammate for any work that demands nuance, structure and reliability.",
       pros: [
         "1M-token context — a whole client dossier in one shot",
         "Superior nuanced reasoning on complex topics",
@@ -474,7 +474,7 @@ export const STACK_TOOL_DETAILS: ReadonlyArray<StackToolDetail> = [
     comparableSlugs: ["vercel-ai-sdk", "claude-code"],
     fr: {
       summary:
-        "n8n est l'orchestrateur d'automatisations IA auto-hébergeable de référence en 2026. On le déploie chez nos clients pour câbler leurs IA à leur stack métier (CRM, mail, ERP, Slack, base interne) sans fuite de données vers Make ou Zapier.",
+        "n8n est l'orchestrateur d'automatisations IA auto-hébergeable de référence en 2026. Axion-IA.com peut le mettre en place pour câbler vos IA à votre stack métier (CRM, mail, ERP, Slack, base interne), sans passer par Make ou Zapier.",
       pros: [
         "Auto-hébergeable, souveraineté de la donnée garantie",
         "Bibliothèque de connecteurs riche (300+ apps)",
@@ -496,7 +496,7 @@ export const STACK_TOOL_DETAILS: ReadonlyArray<StackToolDetail> = [
     },
     en: {
       summary:
-        "n8n is the 2026 reference self-hostable AI automation orchestrator. We deploy it at clients to wire their AI into their business stack (CRM, mail, ERP, Slack, internal DB) without data leakage to Make or Zapier.",
+        "n8n is the 2026 reference self-hostable AI automation orchestrator. Axion-IA.com can set it up to wire your AI into your business stack (CRM, mail, ERP, Slack, internal DB), without going through Make or Zapier.",
       pros: [
         "Self-hostable, full data sovereignty",
         "Rich connector library (300+ apps)",

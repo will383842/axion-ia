@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHARNAY_LES_MACON_COPY: VilleCopy = {
   pitchFr:
-    "Charnay-lès-Mâcon (71), commune résidentielle de l'agglomération mâconnaise en Saône-et-Loire. Vignoble Mâconnais (AOC), cadre péri-urbain entre Mâcon et campagne viticole. Tissu TPE artisanat, PME tertiaires agglo Mâcon, viticulteurs, commerce, services. Axion-IA accompagne entreprises et indépendants.",
+    "Charnay-lès-Mâcon (71), commune résidentielle de l'agglomération mâconnaise en Saône-et-Loire. Vignoble Mâconnais (AOC), cadre péri-urbain entre Mâcon et campagne viticole. Tissu TPE artisanat, PME tertiaires agglo Mâcon, viticulteurs, commerce, services. Axion-IA.com accompagne entreprises et indépendants.",
   pitchEn:
-    "Charnay-lès-Mâcon (71), commune résidentielle de l'agglomération mâconnaise en Saône-et-Loire. Vignoble Mâconnais (AOC), cadre péri-urbain entre Mâcon et campagne viticole. Tissu TPE artisanat, PME tertiaires agglo Mâcon, viticulteurs, commerce, services. Axion-IA accompagne entreprises et indépendants.",
+    "Charnay-lès-Mâcon (71), commune résidentielle de l'agglomération mâconnaise en Saône-et-Loire. Vignoble Mâconnais (AOC), cadre péri-urbain entre Mâcon et campagne viticole. Tissu TPE artisanat, PME tertiaires agglo Mâcon, viticulteurs, commerce, services. Axion-IA.com accompagne entreprises et indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Charnay-lès-Mâcon (71). Nous accompagnons TPE et PME : PME tertiaires agglomération Mâcon, viticulteurs Mâconnais AOC, artisans et commerçants, prestataires de services. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Charnay-lès-Mâcon (71). Nous accompagnons TPE et PME : PME tertiaires agglomération Mâcon, viticulteurs Mâconnais AOC, artisans et commerçants, prestataires de services. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Charnay-lès-Mâcon (71). Nous accompagnons TPE et PME : PME tertiaires agglomération Mâcon, viticulteurs Mâconnais AOC, artisans et commerçants, prestataires de services. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Charnay-lès-Mâcon (71). Nous accompagnons TPE et PME : PME tertiaires agglomération Mâcon, viticulteurs Mâconnais AOC, artisans et commerçants, prestataires de services. Audit sur place sur mesure.",
   ecosystemFr:
     "Charnay-lès-Mâcon est une commune résidentielle de l'agglomération mâconnaise, aux portes du vignoble Mâconnais (AOC Mâcon, Pouilly-Fuissé, Saint-Véran). Tissu PME tertiaires agglo Mâcon, viticulteurs et négoce vinicole, TPE artisanat, commerce, services aux entreprises.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const CHARNAY_LES_MACON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Charnay-lès-Mâcon et agglo Mâcon ?",
-      a: "Oui, Axion-IA intervient à Charnay-lès-Mâcon et toute l'agglomération mâconnaise. Gare TGV Mâcon-Loché à 10 min, Lyon à 1h, Bourg-en-Bresse à 35 min.",
+      q: "Axion-IA.com intervient-il à Charnay-lès-Mâcon et agglo Mâcon ?",
+      a: "Oui, Axion-IA.com intervient à Charnay-lès-Mâcon et toute l'agglomération mâconnaise.",
     },
     {
       q: "Travaillez-vous avec les viticulteurs du Mâconnais ?",
@@ -65,7 +65,7 @@ export const CHARNAY_LES_MACON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Charnay-lès-Mâcon ?",
-      a: "Lyon à 1h par A6. Gare TGV Mâcon-Loché à 10 min de Charnay.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Charnay-lès-Mâcon, comme partout en France, ou à distance.",
     },
   ],
 };

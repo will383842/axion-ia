@@ -10,8 +10,10 @@
 import type { ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { Section } from "@/components/layout/Section";
 import { JsonLd } from "@/components/marketing/JsonLd";
+import { MisAJourLe } from "@/components/marketing/MisAJourLe";
 import { Link } from "@/i18n/navigation";
 import { FaqBlock } from "@/components/sections/FaqBlock";
 import { LocalCoverageSection } from "@/components/sections/LocalCoverageSection";
@@ -116,8 +118,12 @@ export function ImplementationSubPageExtras({
         tone="sand"
       />
 
+      {/* Infographies reçues pour cette page (français seulement) — avant les connaissances liées. */}
+      <InfographiesDeLaPage chemin={`/fr/implementation/${slug}`} locale={locale} />
+
       {/* Connaissances liées — KB V4.1 Service Binding (masqué si vide) */}
       <RelatedKnowledge service="implementation" />
+      <MisAJourLe locale={locale} chemin={path} />
     </>
   );
 }

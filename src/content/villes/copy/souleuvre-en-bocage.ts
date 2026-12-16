@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SOULEUVRE_EN_BOCAGE_COPY: VilleCopy = {
   pitchFr:
-    "Souleuvre en Bocage (14), commune nouvelle du Calvados au cœur du bocage normand, est connue pour le viaduc de la Souleuvre (saut à l'élastique, tyrolienne). Territoire rural dynamique, tissu TPE artisans BTP, PME agroalimentaires et agricoles, commerces de proximité, tourisme vert. Axion-IA y intervient pour tous types d'activités.",
+    "Souleuvre en Bocage (14), commune nouvelle du Calvados au cœur du bocage normand, est connue pour le viaduc de la Souleuvre (saut à l'élastique, tyrolienne). Territoire rural dynamique, tissu TPE artisans BTP, PME agroalimentaires et agricoles, commerces de proximité, tourisme vert. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Souleuvre en Bocage (14), commune nouvelle du Calvados au cœur du bocage normand, est connue pour le viaduc de la Souleuvre (saut à l'élastique, tyrolienne). Territoire rural dynamique, tissu TPE artisans BTP, PME agroalimentaires et agricoles, commerces de proximité, tourisme vert. Axion-IA y intervient pour tous types d'activités.",
+    "Souleuvre en Bocage (14), commune nouvelle du Calvados au cœur du bocage normand, est connue pour le viaduc de la Souleuvre (saut à l'élastique, tyrolienne). Territoire rural dynamique, tissu TPE artisans BTP, PME agroalimentaires et agricoles, commerces de proximité, tourisme vert. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Souleuvre en Bocage (14). Nous accompagnons tous types d'activités : TPE artisans BTP et commerçants du bocage, PME agroalimentaires, exploitations agricoles, acteurs du tourisme vert (viaduc de la Souleuvre), professions libérales et services aux entreprises rurales.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Souleuvre en Bocage (14). Nous accompagnons tous types d'activités : TPE artisans BTP et commerçants du bocage, PME agroalimentaires, exploitations agricoles, acteurs du tourisme vert (viaduc de la Souleuvre), professions libérales et services aux entreprises rurales.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Souleuvre en Bocage (14). Nous accompagnons tous types d'activités : TPE artisans BTP et commerçants du bocage, PME agroalimentaires, exploitations agricoles, acteurs du tourisme vert (viaduc de la Souleuvre), professions libérales et services aux entreprises rurales.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Souleuvre en Bocage (14). Nous accompagnons tous types d'activités : TPE artisans BTP et commerçants du bocage, PME agroalimentaires, exploitations agricoles, acteurs du tourisme vert (viaduc de la Souleuvre), professions libérales et services aux entreprises rurales.",
   seoHook: "agriculture élevage & agroalimentaire normand",
   ecosystemFr:
     "Souleuvre en Bocage est une commune nouvelle du bocage normand (Calvados), regroupant plusieurs communes rurales depuis 2016. Le viaduc de la Souleuvre (gustave Eiffel, reconverti en site de loisirs extrêmes) attire le tourisme vert. Territoire agricole et agroalimentaire, TPE artisans BTP, commerces de proximité.",
@@ -48,8 +48,8 @@ export const SOULEUVRE_EN_BOCAGE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Souleuvre en Bocage et dans le bocage normand ?",
-      a: "Oui, Axion-IA intervient à Souleuvre en Bocage et tout le Bocage virois (Vire Normandie, Condé-en-Normandie, Valdallière, Tinchebray). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Souleuvre en Bocage et dans le bocage normand ?",
+      a: "Oui, Axion-IA.com intervient à Souleuvre en Bocage et tout le Bocage virois (Vire Normandie, Condé-en-Normandie, Valdallière, Tinchebray). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les exploitations agricoles du bocage ?",
@@ -65,7 +65,7 @@ export const SOULEUVRE_EN_BOCAGE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA en zone rurale bocage ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site (exploitation, atelier, commerce). Pour les multi-jours, hébergement local possible.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site (exploitation, atelier, commerce).",
     },
   ],
 };

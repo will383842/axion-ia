@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ROMILLY_SUR_SEINE_COPY: VilleCopy = {
   pitchFr:
-    "Romilly-sur-Seine (10), sous-préfecture de l'Aube et 3e ville du département (15 000 habitants), héritière d'une tradition bonneterie historique et idéalement située sur les bords de Seine. TPE et PME textile et confection, sous-traitants industriels, commerces, artisans, services et acteurs logistiques. Axion-IA collabore avec toutes les structures locales.",
+    "Romilly-sur-Seine (10), sous-préfecture de l'Aube et 3e ville du département (15 000 habitants), héritière d'une tradition bonneterie historique et idéalement située sur les bords de Seine. TPE et PME textile et confection, sous-traitants industriels, commerces, artisans, services et acteurs logistiques. Axion-IA.com collabore avec toutes les structures locales.",
   pitchEn:
-    "Romilly-sur-Seine (10), sous-préfecture de l'Aube et 3e ville du département (15 000 habitants), héritière d'une tradition bonneterie historique et idéalement située sur les bords de Seine. TPE et PME textile et confection, sous-traitants industriels, commerces, artisans, services et acteurs logistiques. Axion-IA collabore avec toutes les structures locales.",
+    "Romilly-sur-Seine (10), sous-préfecture de l'Aube et 3e ville du département (15 000 habitants), héritière d'une tradition bonneterie historique et idéalement située sur les bords de Seine. TPE et PME textile et confection, sous-traitants industriels, commerces, artisans, services et acteurs logistiques. Axion-IA.com collabore avec toutes les structures locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Romilly-sur-Seine (10). Nous accompagnons TPE et PME : ateliers bonneterie et confection, sous-traitants industriels, commerces du centre-ville, artisans, acteurs logistiques des bords de Seine. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Romilly-sur-Seine (10). Nous accompagnons TPE et PME : ateliers bonneterie et confection, sous-traitants industriels, commerces du centre-ville, artisans, acteurs logistiques des bords de Seine. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Romilly-sur-Seine (10). Nous accompagnons TPE et PME : ateliers bonneterie et confection, sous-traitants industriels, commerces du centre-ville, artisans, acteurs logistiques des bords de Seine. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Romilly-sur-Seine (10). Nous accompagnons TPE et PME : ateliers bonneterie et confection, sous-traitants industriels, commerces du centre-ville, artisans, acteurs logistiques des bords de Seine. Audit sur place sur mesure.",
   seoHook: "vallée seine",
   ecosystemFr:
     "Romilly-sur-Seine est une sous-préfecture auboise au passé bonnetier marqué, à proximité immédiate de la Seine. Tissu TPE/PME diversifié : textile et confection, sous-traitance industrielle, logistique, artisanat, commerce de centre-ville et services aux entreprises.",
@@ -48,8 +48,8 @@ export const ROMILLY_SUR_SEINE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Romilly-sur-Seine et dans l'ouest aubois ?",
-      a: "Oui, Axion-IA intervient à Romilly-sur-Seine et dans tout l'ouest aubois. Troyes à 40 min via N19, Paris-Est à 1 h 30 en TER direct, Nogent-sur-Seine à 20 min.",
+      q: "Axion-IA.com intervient-il à Romilly-sur-Seine et dans l'ouest aubois ?",
+      a: "Oui, Axion-IA.com intervient à Romilly-sur-Seine et dans tout l'ouest aubois.",
     },
     {
       q: "Combien coûte un audit IA à Romilly-sur-Seine  ?",
@@ -64,8 +64,8 @@ export const ROMILLY_SUR_SEINE_COPY: VilleCopy = {
       a: "Oui, optimisation tournées, gestion entrepôts, suivi expéditions, automatisation facturation, prévision stocks, reporting clients pour TPE/PME logistique et transport.",
     },
     {
-      q: "Comment accéder à Romilly-sur-Seine ?",
-      a: "TER direct Paris-Est à Romilly en 1 h 30. Autoroute A5 puis N19 en 1 h 30 en voiture. Aéroport CDG à 2 h.",
+      q: "Comment se déroule une mission à Romilly-sur-Seine ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Romilly-sur-Seine, comme partout en France, ou à distance.",
     },
   ],
 };

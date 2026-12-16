@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHASSE_SUR_RHONE_COPY: VilleCopy = {
   pitchFr:
-    "Chasse-sur-Rhône (38), commune située à l'extrémité ouest du département de l'Isère (arrondissement de Vienne), occupe une position stratégique sur le Rhône entre Lyon et Vienne. Tissu PME industrielles, logistique (axe A7), TPE artisans BTP, commerces, agriculture. Axion-IA collabore avec toutes les structures locales.",
+    "Chasse-sur-Rhône (38), commune située à l'extrémité ouest du département de l'Isère (arrondissement de Vienne), occupe une position stratégique sur le Rhône entre Lyon et Vienne. Tissu PME industrielles, logistique (axe A7), TPE artisans BTP, commerces, agriculture. Axion-IA.com collabore avec toutes les structures locales.",
   pitchEn:
-    "Chasse-sur-Rhône (38), commune située à l'extrémité ouest du département de l'Isère (arrondissement de Vienne), occupe une position stratégique sur le Rhône entre Lyon et Vienne. Tissu PME industrielles, logistique (axe A7), TPE artisans BTP, commerces, agriculture. Axion-IA collabore avec toutes les structures locales.",
+    "Chasse-sur-Rhône (38), commune située à l'extrémité ouest du département de l'Isère (arrondissement de Vienne), occupe une position stratégique sur le Rhône entre Lyon et Vienne. Tissu PME industrielles, logistique (axe A7), TPE artisans BTP, commerces, agriculture. Axion-IA.com collabore avec toutes les structures locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chasse-sur-Rhône (38). Nous accompagnons tous types d'activités : PME industrielles bassin rhodanien Lyon-Vienne, logistique A7, TPE artisans BTP, commerçants, agriculteurs vallée du Rhône, indépendants et services aux entreprises de Vienne Condrieu Agglomération.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chasse-sur-Rhône (38). Nous accompagnons tous types d'activités : PME industrielles bassin rhodanien Lyon-Vienne, logistique A7, TPE artisans BTP, commerçants, agriculteurs vallée du Rhône, indépendants et services aux entreprises de Vienne Condrieu Agglomération.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chasse-sur-Rhône (38). Nous accompagnons tous types d'activités : PME industrielles bassin rhodanien Lyon-Vienne, logistique A7, TPE artisans BTP, commerçants, agriculteurs vallée du Rhône, indépendants et services aux entreprises de Vienne Condrieu Agglomération.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chasse-sur-Rhône (38). Nous accompagnons tous types d'activités : PME industrielles bassin rhodanien Lyon-Vienne, logistique A7, TPE artisans BTP, commerçants, agriculteurs vallée du Rhône, indépendants et services aux entreprises de Vienne Condrieu Agglomération.",
   seoHook: "industrie rhodanienne & logistique axe",
   ecosystemFr:
     "Chasse-sur-Rhône est positionnée à l'extrémité ouest du département de l'Isère et de l'arrondissement de Vienne, sur la rive est du Rhône. Position stratégique entre Lyon (30 min) et Vienne (10 min). Tissu PME industrielles et logistiques rhodaniennes, TPE artisanat BTP, agriculture vallée du Rhône (vignobles AOC Côte-Rôtie et Condrieu à proximité immédiate sur la rive droite), commerces.",
@@ -48,8 +48,8 @@ export const CHASSE_SUR_RHONE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Chasse-sur-Rhône et arrondissement Vienne ?",
-      a: "Oui, Axion-IA intervient à Chasse-sur-Rhône et toute Vienne Condrieu Agglomération (Vienne, Pont-Évêque, Condrieu, Estrablin). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Chasse-sur-Rhône et arrondissement Vienne ?",
+      a: "Oui, Axion-IA.com intervient à Chasse-sur-Rhône et toute Vienne Condrieu Agglomération (Vienne, Pont-Évêque, Condrieu, Estrablin). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles Lyon-Vienne ?",
@@ -65,7 +65,7 @@ export const CHASSE_SUR_RHONE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Chasse-sur-Rhône ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local possible.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Chasse-sur-Rhône, comme partout en France, ou à distance.",
     },
   ],
 };

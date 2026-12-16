@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const NOYANT_VILLAGES_COPY: VilleCopy = {
   pitchFr:
-    "Noyant-Villages (49), commune nouvelle du Maine-et-Loire au cœur du Baugeois, rassemble un tissu de TPE artisans, PME agricoles, commerces ruraux, exploitations d'élevage et de polyculture, prestataires de services et acteurs du tourisme patrimonial. Axion-IA y intervient pour tous types d'activités.",
+    "Noyant-Villages (49), commune nouvelle du Maine-et-Loire au cœur du Baugeois, rassemble un tissu de TPE artisans, PME agricoles, commerces ruraux, exploitations d'élevage et de polyculture, prestataires de services et acteurs du tourisme patrimonial. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Noyant-Villages (49), commune nouvelle du Maine-et-Loire au cœur du Baugeois, rassemble un tissu de TPE artisans, PME agricoles, commerces ruraux, exploitations d'élevage et de polyculture, prestataires de services et acteurs du tourisme patrimonial. Axion-IA y intervient pour tous types d'activités.",
+    "Noyant-Villages (49), commune nouvelle du Maine-et-Loire au cœur du Baugeois, rassemble un tissu de TPE artisans, PME agricoles, commerces ruraux, exploitations d'élevage et de polyculture, prestataires de services et acteurs du tourisme patrimonial. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Noyant-Villages (49). Nous accompagnons tous types d'activités : TPE artisans, PME agricoles, éleveurs, commerçants de bourg, professions libérales, prestataires de services et acteurs du tourisme patrimonial du Baugeois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Noyant-Villages (49). Nous accompagnons tous types d'activités : TPE artisans, PME agricoles, éleveurs, commerçants de bourg, professions libérales, prestataires de services et acteurs du tourisme patrimonial du Baugeois.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Noyant-Villages (49). Nous accompagnons tous types d'activités : TPE artisans, PME agricoles, éleveurs, commerçants de bourg, professions libérales, prestataires de services et acteurs du tourisme patrimonial du Baugeois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Noyant-Villages (49). Nous accompagnons tous types d'activités : TPE artisans, PME agricoles, éleveurs, commerçants de bourg, professions libérales, prestataires de services et acteurs du tourisme patrimonial du Baugeois.",
   seoHook: "TPE & PME Maine-et-Loire",
   ecosystemFr:
     "Noyant-Villages est une commune nouvelle issue de la fusion de Noyant, Breil, Chavaignes, Chigné, Genneteil, Lasse, Méon et Parçay-les-Pins dans le Baugeois. Économie rurale : polyculture-élevage, artisanat, commerces de proximité, tourisme patrimoine (châteaux, manoirs angevins).",
@@ -48,8 +48,8 @@ export const NOYANT_VILLAGES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Noyant-Villages et dans le Baugeois ?",
-      a: "Oui, Axion-IA intervient à Noyant-Villages et dans tout le Baugeois (Baugé-en-Anjou, Longué-Jumelles, Vernantes). Nos consultants se déplacent depuis Angers (50 min) ou Saumur (30 min).",
+      q: "Axion-IA.com intervient-il à Noyant-Villages et dans le Baugeois ?",
+      a: "Oui, Axion-IA.com intervient à Noyant-Villages et dans tout le Baugeois (Baugé-en-Anjou, Longué-Jumelles, Vernantes). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les exploitations agricoles du Baugeois ?",
@@ -65,7 +65,7 @@ export const NOYANT_VILLAGES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA en zone rurale ?",
-      a: "Nos consultants se déplacent sur site à Noyant-Villages et dans le Baugeois. Pour les missions multi-jours, hébergement local possible. Format mixte sur site + visio pour optimiser le temps. Tarifs publics.",
+      a: "Nos consultants se déplacent sur site à Noyant-Villages et dans le Baugeois. Format mixte sur site + visio pour optimiser le temps. Tarifs publics.",
     },
   ],
 };

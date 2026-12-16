@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_CATEAU_CAMBRESIS_COPY: VilleCopy = {
   pitchFr:
-    "Le Cateau-Cambrésis (59), sous-préfecture du Cambrésis dans le Nord, compte environ 6 800 habitants et accueille le musée départemental Matisse. Tissu mixte : TPE artisans BTP, PME industrielles et agroalimentaires, commerces de proximité, professions libérales, tourisme culturel, services publics. Axion-IA y intervient pour tous types d'activités.",
+    "Le Cateau-Cambrésis (59), sous-préfecture du Cambrésis dans le Nord, compte environ 6 800 habitants et accueille le musée départemental Matisse. Tissu mixte : TPE artisans BTP, PME industrielles et agroalimentaires, commerces de proximité, professions libérales, tourisme culturel, services publics. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Le Cateau-Cambrésis (59), sous-préfecture du Cambrésis dans le Nord, compte environ 6 800 habitants et accueille le musée départemental Matisse. Tissu mixte : TPE artisans BTP, PME industrielles et agroalimentaires, commerces de proximité, professions libérales, tourisme culturel, services publics. Axion-IA y intervient pour tous types d'activités.",
+    "Le Cateau-Cambrésis (59), sous-préfecture du Cambrésis dans le Nord, compte environ 6 800 habitants et accueille le musée départemental Matisse. Tissu mixte : TPE artisans BTP, PME industrielles et agroalimentaires, commerces de proximité, professions libérales, tourisme culturel, services publics. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Cateau-Cambrésis (59). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles et agroalimentaires, commerçants de proximité, professions libérales, indépendants, acteurs touristiques et services aux entreprises du Cambrésis.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Cateau-Cambrésis (59). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles et agroalimentaires, commerçants de proximité, professions libérales, indépendants, acteurs touristiques et services aux entreprises du Cambrésis.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Cateau-Cambrésis (59). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles et agroalimentaires, commerçants de proximité, professions libérales, indépendants, acteurs touristiques et services aux entreprises du Cambrésis.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Cateau-Cambrésis (59). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles et agroalimentaires, commerçants de proximité, professions libérales, indépendants, acteurs touristiques et services aux entreprises du Cambrésis.",
   seoHook: "industrielles & tourisme culturel",
   ecosystemFr:
     "Le Cateau-Cambrésis est sous-préfecture du Cambrésis, ville natale d'Henri Matisse (musée départemental Matisse). Tissu rural-urbain : TPE artisanat BTP, PME industrielles (textile historique, métallurgie, agroalimentaire), commerces de centre-ville, professions libérales, tourisme culturel, services publics sous-préfectoraux.",
@@ -48,8 +48,8 @@ export const LE_CATEAU_CAMBRESIS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Cateau-Cambrésis et Cambrésis ?",
-      a: "Oui, Axion-IA intervient au Cateau-Cambrésis et tout le Cambrésis (Cambrai, Caudry, Solesmes, Le Quesnoy proche). Consultants depuis Lille (1 h 10).",
+      q: "Axion-IA.com intervient-il au Cateau-Cambrésis et Cambrésis ?",
+      a: "Oui, Axion-IA.com intervient au Cateau-Cambrésis et tout le Cambrésis (Cambrai, Caudry, Solesmes, Le Quesnoy proche). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les TPE artisans BTP catésiens ?",
@@ -64,8 +64,8 @@ export const LE_CATEAU_CAMBRESIS_COPY: VilleCopy = {
       a: "Pour les commerçants, professions libérales et acteurs du tourisme culturel (musée Matisse) au Cateau-Cambrésis, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : agents conversationnels, billetterie, fidélisation.",
     },
     {
-      q: "Comment se passe une mission depuis Lille ?",
-      a: "Nos consultants viennent de Lille (1 h 10).",
+      q: "Comment se déroule une mission Axion-IA.com au Cateau-Cambrésis ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

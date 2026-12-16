@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const TOURVES_COPY: VilleCopy = {
   pitchFr:
-    "Tourves (83), commune viticole du Centre-Var sur l'axe Brignoles–Saint-Maximin, conjugue patrimoine castral et tissu agricole tourné vers les AOP Côtes de Provence. TPE artisans, PME viticoles, exploitations agricoles, professions libérales et commerces de proximité dans un bassin de vie ancré entre la Provence verte et la vallée de l'Arc. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Tourves (83), commune viticole du Centre-Var sur l'axe Brignoles–Saint-Maximin, conjugue patrimoine castral et tissu agricole tourné vers les AOP Côtes de Provence. TPE artisans, PME viticoles, exploitations agricoles, professions libérales et commerces de proximité dans un bassin de vie ancré entre la Provence verte et la vallée de l'Arc. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Tourves (83), commune viticole du Centre-Var sur l'axe Brignoles–Saint-Maximin, conjugue patrimoine castral et tissu agricole tourné vers les AOP Côtes de Provence. TPE artisans, PME viticoles, exploitations agricoles, professions libérales et commerces de proximité dans un bassin de vie ancré entre la Provence verte et la vallée de l'Arc. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Tourves (83), commune viticole du Centre-Var sur l'axe Brignoles–Saint-Maximin, conjugue patrimoine castral et tissu agricole tourné vers les AOP Côtes de Provence. TPE artisans, PME viticoles, exploitations agricoles, professions libérales et commerces de proximité dans un bassin de vie ancré entre la Provence verte et la vallée de l'Arc. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tourves (83). Nous accompagnons TPE artisans, PME viticoles, exploitations agricoles, professions libérales et commerces du Centre-Var. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tourves (83). Nous accompagnons TPE artisans, PME viticoles, exploitations agricoles, professions libérales et commerces du Centre-Var. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tourves (83). Nous accompagnons TPE artisans, PME viticoles, exploitations agricoles, professions libérales et commerces du Centre-Var. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tourves (83). Nous accompagnons TPE artisans, PME viticoles, exploitations agricoles, professions libérales et commerces du Centre-Var. Audit sur place sur mesure.",
   seoHook: "viticulture côtes & artisanat",
   ecosystemFr:
     "Tourves est positionnée dans le Centre-Var, sur l'axe Brignoles–Saint-Maximin, en bordure de l'A8. Commune dont l'activité économique repose sur la viticulture (AOP Côtes de Provence), les TPE artisans (BTP, services), PME tertiaires, exploitations agricoles et oléicoles, professions libérales et commerces de proximité. Bassin d'emploi double : Brignoles à l'est, Saint-Maximin à l'ouest.",
@@ -48,8 +48,8 @@ export const TOURVES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Tourves et dans le Centre-Var ?",
-      a: "Oui, Axion-IA intervient à Tourves et dans tout le Centre-Var (Brignoles, Saint-Maximin, Bras, Mazaugues, La Celle). Accès direct via A8.",
+      q: "Axion-IA.com intervient-il à Tourves et dans le Centre-Var ?",
+      a: "Oui, Axion-IA.com intervient à Tourves et dans tout le Centre-Var (Brignoles, Saint-Maximin, Bras, Mazaugues, La Celle).",
     },
     {
       q: "Tarifs audit IA à Tourves  : quel budget prévoir ?",
@@ -65,7 +65,7 @@ export const TOURVES_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une intervention à Tourves ?",
-      a: "Nous intervenons partout en France, sur place ou à distance, dans vos locaux ou domaines. Tourves est à 10 min de Brignoles et 15 min de Saint-Maximin via A8.",
+      a: "Nous intervenons partout en France, sur place ou à distance, dans vos locaux ou domaines.",
     },
   ],
 };

@@ -37,8 +37,8 @@ vi.mock("@/i18n/navigation", () => ({
   ),
 }));
 vi.mock("@/components/forms/UnifiedContactForm", () => ({ UnifiedContactForm: () => null }));
-vi.mock("@/components/reviews/ServiceReviewsSection", () => ({
-  ServiceReviewsSection: () => null,
+vi.mock("@/components/reviews/BlocAvis", () => ({
+  BlocAvis: () => null,
 }));
 vi.mock("@/components/services/RelatedKnowledge", () => ({ RelatedKnowledge: () => null }));
 vi.mock("@/components/services/audit/ClientLogosMarqueeBand", () => ({

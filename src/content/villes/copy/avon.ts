@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AVON_COPY: VilleCopy = {
   pitchFr:
-    "Avon (77), commune résidentielle de Seine-et-Marne jumelle de Fontainebleau, adossée à la forêt domaniale. Elle accueille la gare de Fontainebleau-Avon (Transilien R). Tissu TPE artisans et prestataires, PME services, commerçants, professions libérales et métiers liés au cadre de vie résidentiel et forestier. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Avon (77), commune résidentielle de Seine-et-Marne jumelle de Fontainebleau, adossée à la forêt domaniale. Elle accueille la gare de Fontainebleau-Avon (Transilien R). Tissu TPE artisans et prestataires, PME services, commerçants, professions libérales et métiers liés au cadre de vie résidentiel et forestier. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Avon (77), commune résidentielle de Seine-et-Marne jumelle de Fontainebleau, adossée à la forêt domaniale. Elle accueille la gare de Fontainebleau-Avon (Transilien R). Tissu TPE artisans et prestataires, PME services, commerçants, professions libérales et métiers liés au cadre de vie résidentiel et forestier. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Avon (77), commune résidentielle de Seine-et-Marne jumelle de Fontainebleau, adossée à la forêt domaniale. Elle accueille la gare de Fontainebleau-Avon (Transilien R). Tissu TPE artisans et prestataires, PME services, commerçants, professions libérales et métiers liés au cadre de vie résidentiel et forestier. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Avon (77). Nous accompagnons tous types d'activités : TPE artisans et prestataires, PME services, commerçants du centre-ville, professions libérales, métiers de la santé et services à la personne du bassin Fontainebleau-Avon. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Avon (77). Nous accompagnons tous types d'activités : TPE artisans et prestataires, PME services, commerçants du centre-ville, professions libérales, métiers de la santé et services à la personne du bassin Fontainebleau-Avon. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Avon (77). Nous accompagnons tous types d'activités : TPE artisans et prestataires, PME services, commerçants du centre-ville, professions libérales, métiers de la santé et services à la personne du bassin Fontainebleau-Avon. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Avon (77). Nous accompagnons tous types d'activités : TPE artisans et prestataires, PME services, commerçants du centre-ville, professions libérales, métiers de la santé et services à la personne du bassin Fontainebleau-Avon. Audit sur place sur mesure.",
   seoHook: "services personne & artisanat maintenance",
   ecosystemFr:
     "Avon est la commune jumelle de Fontainebleau, formant avec elle une agglomération de près de 30 000 habitants en lisière de la forêt domaniale. La gare de Fontainebleau-Avon (Transilien R) en fait le point d'accès ferroviaire du bassin. Tissu résidentiel dense avec TPE artisans, commerçants centre-ville, professions libérales, services à la personne et PME services. Communes voisines : Fontainebleau, Vulaines-sur-Seine, Samois-sur-Seine, Héricy.",
@@ -48,8 +48,8 @@ export const AVON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Avon et dans le bassin Fontainebleau ?",
-      a: "Oui, Axion-IA intervient à Avon et dans tout le bassin Fontainebleau (Fontainebleau, Vulaines-sur-Seine, Samois-sur-Seine, Héricy, Thomery). Nos consultants se déplacent sur site ou en visio.",
+      q: "Axion-IA.com intervient-il à Avon et dans le bassin Fontainebleau ?",
+      a: "Oui, Axion-IA.com intervient à Avon et dans tout le bassin Fontainebleau (Fontainebleau, Vulaines-sur-Seine, Samois-sur-Seine, Héricy, Thomery). Nos consultants se déplacent sur site ou en visio.",
     },
     {
       q: "Quel est le prix d'un audit IA à Avon ?",
@@ -64,8 +64,8 @@ export const AVON_COPY: VilleCopy = {
       a: "Oui, nos interventions IA sur site à Avon sont adaptées aux TPE artisans et commerces. Formats demi-journée ou journée complète, vos équipes repartent autonomes sur les outils IA configurés métier.",
     },
     {
-      q: "Comment accédez-vous à Avon depuis Paris ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Avon est la porte d'entrée ferroviaire du bassin Fontainebleau.",
+      q: "Comment se déroule une mission à Avon ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Avon, comme partout en France, ou à distance.",
     },
   ],
 };

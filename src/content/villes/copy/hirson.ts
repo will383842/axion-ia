@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const HIRSON_COPY: VilleCopy = {
   pitchFr:
-    "Hirson (02), commune de la Thiérache axonaise proche de la frontière belge, ancien pôle métallurgique et ferroviaire reconverti vers le commerce, les services et la sous-traitance industrielle. Tissu TPE/PME industrie, artisans BTP, commerces de proximité, professions de services, agriculteurs et frontaliers belges. Axion-IA y travaille avec les organisations du territoire.",
+    "Hirson (02), commune de la Thiérache axonaise proche de la frontière belge, ancien pôle métallurgique et ferroviaire reconverti vers le commerce, les services et la sous-traitance industrielle. Tissu TPE/PME industrie, artisans BTP, commerces de proximité, professions de services, agriculteurs et frontaliers belges. Axion-IA.com y travaille avec les organisations du territoire.",
   pitchEn:
-    "Hirson (02), commune de la Thiérache axonaise proche de la frontière belge, ancien pôle métallurgique et ferroviaire reconverti vers le commerce, les services et la sous-traitance industrielle. Tissu TPE/PME industrie, artisans BTP, commerces de proximité, professions de services, agriculteurs et frontaliers belges. Axion-IA y travaille avec les organisations du territoire.",
+    "Hirson (02), commune de la Thiérache axonaise proche de la frontière belge, ancien pôle métallurgique et ferroviaire reconverti vers le commerce, les services et la sous-traitance industrielle. Tissu TPE/PME industrie, artisans BTP, commerces de proximité, professions de services, agriculteurs et frontaliers belges. Axion-IA.com y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Hirson (02). Nous accompagnons tous types d'activités : TPE/PME industrie et sous-traitance, artisans BTP, commerces de proximité, professions de services, exploitations agricoles thiérachiennes et entrepreneurs frontaliers de la Belgique.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Hirson (02). Nous accompagnons tous types d'activités : TPE/PME industrie et sous-traitance, artisans BTP, commerces de proximité, professions de services, exploitations agricoles thiérachiennes et entrepreneurs frontaliers de la Belgique.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Hirson (02). Nous accompagnons tous types d'activités : TPE/PME industrie et sous-traitance, artisans BTP, commerces de proximité, professions de services, exploitations agricoles thiérachiennes et entrepreneurs frontaliers de la Belgique.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Hirson (02). Nous accompagnons tous types d'activités : TPE/PME industrie et sous-traitance, artisans BTP, commerces de proximité, professions de services, exploitations agricoles thiérachiennes et entrepreneurs frontaliers de la Belgique.",
   ecosystemFr:
     "Hirson est une commune de la Thiérache axonaise, héritière d'un passé métallurgique et ferroviaire, aujourd'hui pôle de services et sous-traitance industrielle. Tissu TPE/PME industrie, artisans BTP, commerces, services, agriculture thiérachienne (élevage laitier, maroilles). Proximité immédiate de la frontière belge.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const HIRSON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Hirson ?",
-      a: "Oui, Axion-IA intervient à Hirson et dans toute la Thiérache axonaise (Vervins, La Capelle, Fourmies). Consultants via gare SNCF Hirson ou routes N2/D1043 vers Laon et Saint-Quentin.",
+      q: "Axion-IA.com intervient-il à Hirson ?",
+      a: "Oui, Axion-IA.com intervient à Hirson et dans toute la Thiérache axonaise (Vervins, La Capelle, Fourmies).",
     },
     {
       q: "Travaillez-vous avec les PME industrielles et sous-traitants ?",
@@ -65,7 +65,7 @@ export const HIRSON_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Hirson ?",
-      a: "Nos consultants se déplacent via gare SNCF Hirson (ligne Laon–Hirson) ou routes N2/D1043. Vervins à 30 min, Saint-Quentin à 1h, Charleville-Mézières à 1h.",
+      a: "Nous intervenons sur place à Hirson, comme partout en France, ou à distance.",
     },
   ],
 };

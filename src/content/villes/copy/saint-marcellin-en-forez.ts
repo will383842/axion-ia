@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_MARCELLIN_EN_FOREZ_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Marcellin-en-Forez (42), commune de la plaine du Forez sud dans la Loire, est intégrée à Loire Forez Agglo. Tissu péri-urbain : PME tertiaires, TPE artisans BTP, agriculture forézienne, commerces. Axion-IA répond aux besoins des activités professionnelles présentes foréziennes.",
+    "Saint-Marcellin-en-Forez (42), commune de la plaine du Forez sud dans la Loire, est intégrée à Loire Forez Agglo. Tissu péri-urbain : PME tertiaires, TPE artisans BTP, agriculture forézienne, commerces. Axion-IA.com répond aux besoins des activités professionnelles présentes foréziennes.",
   pitchEn:
-    "Saint-Marcellin-en-Forez (42), commune de la plaine du Forez sud dans la Loire, est intégrée à Loire Forez Agglo. Tissu péri-urbain : PME tertiaires, TPE artisans BTP, agriculture forézienne, commerces. Axion-IA répond aux besoins des activités professionnelles présentes foréziennes.",
+    "Saint-Marcellin-en-Forez (42), commune de la plaine du Forez sud dans la Loire, est intégrée à Loire Forez Agglo. Tissu péri-urbain : PME tertiaires, TPE artisans BTP, agriculture forézienne, commerces. Axion-IA.com répond aux besoins des activités professionnelles présentes foréziennes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Marcellin-en-Forez (42). Nous accompagnons tous types d'activités : PME tertiaires Loire Forez Agglo, TPE artisans BTP, commerçants, agriculteurs plaine Forez, indépendants, professions libérales et services aux entreprises foréziennes.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Marcellin-en-Forez (42). Nous accompagnons tous types d'activités : PME tertiaires Loire Forez Agglo, TPE artisans BTP, commerçants, agriculteurs plaine Forez, indépendants, professions libérales et services aux entreprises foréziennes.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Marcellin-en-Forez (42). Nous accompagnons tous types d'activités : PME tertiaires Loire Forez Agglo, TPE artisans BTP, commerçants, agriculteurs plaine Forez, indépendants, professions libérales et services aux entreprises foréziennes.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Marcellin-en-Forez (42). Nous accompagnons tous types d'activités : PME tertiaires Loire Forez Agglo, TPE artisans BTP, commerçants, agriculteurs plaine Forez, indépendants, professions libérales et services aux entreprises foréziennes.",
   seoHook: "tertiaires loire & agriculture plaine",
   ecosystemFr:
     "Saint-Marcellin-en-Forez est intégrée à Loire Forez Agglo, située dans la plaine du Forez sud (entre Saint-Étienne et Montbrison). Tissu péri-urbain mixte : PME tertiaires, agriculture plaine Forez (cultures, élevages), TPE artisanat BTP, commerces et services.",
@@ -48,8 +48,8 @@ export const SAINT_MARCELLIN_EN_FOREZ_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Marcellin-en-Forez et Loire Forez Agglo ?",
-      a: "Oui, Axion-IA intervient à Saint-Marcellin-en-Forez et toute Loire Forez Agglo (Saint-Just-Saint-Rambert à 5 min, Andrézieux-Bouthéon, Montbrison à 15 min). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Marcellin-en-Forez et Loire Forez Agglo ?",
+      a: "Oui. Nous intervenons à Saint-Marcellin-en-Forez et dans toute Loire Forez Agglo (Saint-Just-Saint-Rambert, Andrézieux-Bouthéon, Montbrison), sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME tertiaires foréziennes ?",
@@ -65,7 +65,7 @@ export const SAINT_MARCELLIN_EN_FOREZ_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Marcellin-en-Forez ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local possible.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Marcellin-en-Forez, comme partout en France, ou à distance.",
     },
   ],
 };

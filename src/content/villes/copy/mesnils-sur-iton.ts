@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MESNILS_SUR_ITON_COPY: VilleCopy = {
   pitchFr:
-    "Mesnils-sur-Iton (27), commune nouvelle de l'Eure dans l'agglomération d'Évreux, le long de la vallée de l'Iton. Tissu TPE artisans, PME services et tertiaire agglo Évreux, agriculture, commerces de proximité, professions libérales. Axion-IA y travaille avec les organisations du territoire.",
+    "Mesnils-sur-Iton (27), commune nouvelle de l'Eure dans l'agglomération d'Évreux, le long de la vallée de l'Iton. Tissu TPE artisans, PME services et tertiaire agglo Évreux, agriculture, commerces de proximité, professions libérales. Axion-IA.com y travaille avec les organisations du territoire.",
   pitchEn:
-    "Mesnils-sur-Iton (27), commune nouvelle de l'Eure dans l'agglomération d'Évreux, le long de la vallée de l'Iton. Tissu TPE artisans, PME services et tertiaire agglo Évreux, agriculture, commerces de proximité, professions libérales. Axion-IA y travaille avec les organisations du territoire.",
+    "Mesnils-sur-Iton (27), commune nouvelle de l'Eure dans l'agglomération d'Évreux, le long de la vallée de l'Iton. Tissu TPE artisans, PME services et tertiaire agglo Évreux, agriculture, commerces de proximité, professions libérales. Axion-IA.com y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mesnils-sur-Iton (27). Nous accompagnons tous types d'activités : TPE artisans, PME services et tertiaire agglo Évreux, exploitants agricoles vallée de l'Iton, commerces, indépendants et professions libérales d'Évreux Portes de Normandie.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mesnils-sur-Iton (27). Nous accompagnons tous types d'activités : TPE artisans, PME services et tertiaire agglo Évreux, exploitants agricoles vallée de l'Iton, commerces, indépendants et professions libérales d'Évreux Portes de Normandie.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mesnils-sur-Iton (27). Nous accompagnons tous types d'activités : TPE artisans, PME services et tertiaire agglo Évreux, exploitants agricoles vallée de l'Iton, commerces, indépendants et professions libérales d'Évreux Portes de Normandie.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mesnils-sur-Iton (27). Nous accompagnons tous types d'activités : TPE artisans, PME services et tertiaire agglo Évreux, exploitants agricoles vallée de l'Iton, commerces, indépendants et professions libérales d'Évreux Portes de Normandie.",
   seoHook: "services aux & agriculture vallée",
   ecosystemFr:
     "Mesnils-sur-Iton est une commune nouvelle de l'Eure issue de la fusion de plusieurs villages le long de la vallée de l'Iton, dans l'agglomération d'Évreux. Tissu résidentiel et économique en croissance, adossé à la préfecture de l'Eure. Agriculture, artisanat, services aux entreprises, commerces, professions libérales.",
@@ -48,8 +48,8 @@ export const MESNILS_SUR_ITON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Mesnils-sur-Iton et dans l'agglo Évreux ?",
-      a: "Oui, Axion-IA intervient à Mesnils-sur-Iton et dans toute l'agglomération Évreux Portes de Normandie (Évreux, Saint-Sébastien-de-Morsent, Gravigny, Normanville). Nos consultants se déplacent depuis Paris (1h15 train) ou Rouen (50 min).",
+      q: "Axion-IA.com intervient-il à Mesnils-sur-Iton et dans l'agglo Évreux ?",
+      a: "Oui, Axion-IA.com intervient à Mesnils-sur-Iton et dans toute l'agglomération Évreux Portes de Normandie (Évreux, Saint-Sébastien-de-Morsent, Gravigny, Normanville). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME de services et tertiaire agglo Évreux ?",
@@ -64,8 +64,8 @@ export const MESNILS_SUR_ITON_COPY: VilleCopy = {
       a: "Pour les TPE artisans et professions libérales à Mesnils-sur-Iton, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : automatisation comptabilité, gestion agenda, classification documents, facturation.",
     },
     {
-      q: "Comment se passe une mission depuis Paris ou Évreux ?",
-      a: "Nos consultants viennent de Paris (1h15 train gare Évreux-Normandie) ou d'Évreux centre (10 min). Pour les multi-jours, hébergement local possible. Coûts de déplacement séparés du forfait, tarifs transparents.",
+      q: "Comment se déroule une mission à Mesnils-sur-Iton ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Mesnils-sur-Iton, comme partout en France, ou à distance.",
     },
   ],
 };

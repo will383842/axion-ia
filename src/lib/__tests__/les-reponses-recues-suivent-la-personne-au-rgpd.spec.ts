@@ -4,17 +4,23 @@
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 const deleteMany = vi.hoisted(() => vi.fn(async () => ({ count: 2 })));
 vi.mock("@/lib/prisma", () => ({
   prisma: { submissionInboundReply: { deleteMany } },
 }));
 
+import { encryptPii } from "../pii-crypto";
+import { exporterReponsesRecues } from "../rgpd-echanges";
 import { eraseReponsesEntrantesForEmail } from "../rgpd-erase";
 import { hashEmailForLookup } from "../security/email-hash";
 
 const lire = (chemin: string) => readFileSync(join(process.cwd(), chemin), "utf8");
+
+beforeAll(() => {
+  process.env["PII_ENCRYPTION_KEY"] = "b".repeat(64);
+});
 
 describe("🔴 art. 17 — l'effacement", () => {
   it("supprime les réponses par l'EMPREINTE de l'expéditeur, casse et espaces normalisés", async () => {
@@ -33,13 +39,32 @@ describe("🔴 art. 17 — l'effacement", () => {
 });
 
 describe("🔴 art. 15 — l'export", () => {
-  it("restitue date, objet, extrait déchiffré et nature, par la même empreinte", () => {
-    const route = lire("src/app/api/gdpr-export/route.ts");
-    expect(route).toMatch(
-      /submissionInboundReply\.findMany\(\{\s*where: \{ fromEmailHash: lookupHash \}/,
+  it("restitue date, objet, extrait et texte déchiffrés, nature et pièces jointes, pour l'empreinte de la personne", () => {
+    const texte = encryptPii("Bonjour, texte de test");
+    const { reponses, avertissements } = exporterReponsesRecues(
+      [
+        {
+          receivedAt: new Date("2026-01-02T10:00:00.000Z"),
+          fromEmailHash: "h1",
+          subject: "Objet",
+          excerpt: encryptPii("Bonjour"),
+          corpsChiffre: texte,
+          auto: true,
+          piecesJointes: 2,
+        },
+      ],
+      "h1",
     );
-    expect(route).toMatch(/reponsesRecues: reponsesRecues\.map/);
-    expect(route).toMatch(/extrait: r\.excerpt \? decryptPii\(r\.excerpt\) : null/);
+    expect(avertissements).toEqual([]);
+    expect(reponses[0]).toEqual({
+      recueLe: new Date("2026-01-02T10:00:00.000Z"),
+      objet: "Objet",
+      extrait: "Bonjour",
+      texte: "Bonjour, texte de test",
+      reponseAutomatique: true,
+      piecesJointes: 2,
+    });
+    expect(JSON.stringify(reponses)).not.toContain("h1");
   });
 });
 

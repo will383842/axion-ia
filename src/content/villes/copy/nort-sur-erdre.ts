@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const NORT_SUR_ERDRE_COPY: VilleCopy = {
   pitchFr:
-    "Nort-sur-Erdre (44), commune de Loire-Atlantique sur les bords de l'Erdre (« plus belle rivière de France » selon François Ier) et le canal de Nantes à Brest, est un bourg dynamique au nord de Nantes. Tissu de TPE artisans BTP, PME agroalimentaires, exploitations agricoles, commerces et tourisme fluvial. Axion-IA y intervient pour tous types d'activités.",
+    "Nort-sur-Erdre (44), commune de Loire-Atlantique sur les bords de l'Erdre (« plus belle rivière de France » selon François Ier) et le canal de Nantes à Brest, est un bourg dynamique au nord de Nantes. Tissu de TPE artisans BTP, PME agroalimentaires, exploitations agricoles, commerces et tourisme fluvial. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Nort-sur-Erdre (44), commune de Loire-Atlantique sur les bords de l'Erdre (« plus belle rivière de France » selon François Ier) et le canal de Nantes à Brest, est un bourg dynamique au nord de Nantes. Tissu de TPE artisans BTP, PME agroalimentaires, exploitations agricoles, commerces et tourisme fluvial. Axion-IA y intervient pour tous types d'activités.",
+    "Nort-sur-Erdre (44), commune de Loire-Atlantique sur les bords de l'Erdre (« plus belle rivière de France » selon François Ier) et le canal de Nantes à Brest, est un bourg dynamique au nord de Nantes. Tissu de TPE artisans BTP, PME agroalimentaires, exploitations agricoles, commerces et tourisme fluvial. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nort-sur-Erdre (44). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires, exploitants agricoles (élevage, polyculture), commerçants de centre-bourg, professions libérales, acteurs du tourisme fluvial Erdre et services aux entreprises du nord nantais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nort-sur-Erdre (44). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires, exploitants agricoles (élevage, polyculture), commerçants de centre-bourg, professions libérales, acteurs du tourisme fluvial Erdre et services aux entreprises du nord nantais.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nort-sur-Erdre (44). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires, exploitants agricoles (élevage, polyculture), commerçants de centre-bourg, professions libérales, acteurs du tourisme fluvial Erdre et services aux entreprises du nord nantais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nort-sur-Erdre (44). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires, exploitants agricoles (élevage, polyculture), commerçants de centre-bourg, professions libérales, acteurs du tourisme fluvial Erdre et services aux entreprises du nord nantais.",
   seoHook: "agroalimentaire élevage & tourisme fluvial",
   ecosystemFr:
     "Nort-sur-Erdre est un bourg-centre du nord Loire-Atlantique positionné au confluent de l'Erdre et du canal de Nantes à Brest. L'Erdre, surnommée « plus belle rivière de France » par François Ier, attire un tourisme fluvial notable. Gare TER sur la ligne Nantes-Châteaubriant. Économie : agroalimentaire, élevage bovin/laitier, artisanat BTP, commerces de bourg, services.",
@@ -48,8 +48,8 @@ export const NORT_SUR_ERDRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Nort-sur-Erdre et nord nantais ?",
-      a: "Oui, Axion-IA intervient à Nort-sur-Erdre et tout le nord nantais (Sucé-sur-Erdre, Petit-Mars, Héric, Blain, Treillières). Nos consultants viennent de Nantes (25 min TER ou 30 min route D178).",
+      q: "Axion-IA.com intervient-il à Nort-sur-Erdre et nord nantais ?",
+      a: "Oui, Axion-IA.com intervient à Nort-sur-Erdre et tout le nord nantais (Sucé-sur-Erdre, Petit-Mars, Héric, Blain, Treillières). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME agroalimentaires du secteur ?",
@@ -64,8 +64,8 @@ export const NORT_SUR_ERDRE_COPY: VilleCopy = {
       a: "Pour les TPE artisans BTP et agriculteurs à Nort-sur-Erdre, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : automatisation devis, traçabilité élevage, gestion planning et stocks.",
     },
     {
-      q: "Comment se passe une mission depuis Nantes ?",
-      a: "Nos consultants viennent de Nantes en 25 min par TER (ligne Nantes-Châteaubriant) ou 30 min par route (D178). Pour les multi-jours, hébergement local possible.",
+      q: "Comment se déroule une mission Axion-IA.com à Nort-sur-Erdre ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

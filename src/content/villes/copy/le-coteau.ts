@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_COTEAU_COPY: VilleCopy = {
   pitchFr:
-    "Le Coteau (42), commune en banlieue est immédiate de Roanne (sur la rive opposée de la Loire) dans la Loire, est intégrée à Roannais Agglomération. Tissu PME tertiaires et industrielles (héritage textile), TPE artisans BTP, commerces. Axion-IA répond aux besoins des activités professionnelles présentes du Roannais.",
+    "Le Coteau (42), commune en banlieue est immédiate de Roanne (sur la rive opposée de la Loire) dans la Loire, est intégrée à Roannais Agglomération. Tissu PME tertiaires et industrielles (héritage textile), TPE artisans BTP, commerces. Axion-IA.com répond aux besoins des activités professionnelles présentes du Roannais.",
   pitchEn:
-    "Le Coteau (42), commune en banlieue est immédiate de Roanne (sur la rive opposée de la Loire) dans la Loire, est intégrée à Roannais Agglomération. Tissu PME tertiaires et industrielles (héritage textile), TPE artisans BTP, commerces. Axion-IA répond aux besoins des activités professionnelles présentes du Roannais.",
+    "Le Coteau (42), commune en banlieue est immédiate de Roanne (sur la rive opposée de la Loire) dans la Loire, est intégrée à Roannais Agglomération. Tissu PME tertiaires et industrielles (héritage textile), TPE artisans BTP, commerces. Axion-IA.com répond aux besoins des activités professionnelles présentes du Roannais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Coteau (42). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Roannais (héritage textile), TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de Roannais Agglomération.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Coteau (42). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Roannais (héritage textile), TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de Roannais Agglomération.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Coteau (42). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Roannais (héritage textile), TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de Roannais Agglomération.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Coteau (42). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Roannais (héritage textile), TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de Roannais Agglomération.",
   seoHook: "tertiaires roannais & industrielles",
   ecosystemFr:
     "Le Coteau est intégrée à Roannais Agglomération (~99 000 hab), en banlieue est immédiate de Roanne (sur la rive opposée de la Loire — relié par pont). Tissu péri-urbain : PME tertiaires et industrielles diversifiées (lien filière textile roannaise historique), TPE artisanat BTP, commerces de proximité.",
@@ -48,8 +48,8 @@ export const LE_COTEAU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Coteau et Roannais Agglomération ?",
-      a: "Oui, Axion-IA intervient au Coteau et toute Roannais Agglomération (Roanne limitrophe rive opposée Loire, Riorges, Mably, Villerest). Consultants depuis Lyon (1h30) ou Saint-Étienne (1h).",
+      q: "Axion-IA.com intervient-il au Coteau et Roannais Agglomération ?",
+      a: "Oui, Axion-IA.com intervient au Coteau et toute Roannais Agglomération (Roanne limitrophe rive opposée Loire, Riorges, Mably, Villerest). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME textile Roannais ?",
@@ -64,8 +64,8 @@ export const LE_COTEAU_COPY: VilleCopy = {
       a: "Pour les TPE artisans BTP et commerçants au Coteau, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : automatisation devis, agents IA prise de RDV.",
     },
     {
-      q: "Comment se passe une mission depuis Lyon ou Saint-Étienne ?",
-      a: "Nos consultants viennent de Lyon (1h30) ou Saint-Étienne (1h). Pour les multi-jours, hébergement local possible (hôtels Roanne).",
+      q: "Comment se déroule une mission Axion-IA.com au Coteau ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

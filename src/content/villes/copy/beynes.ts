@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BEYNES_COPY: VilleCopy = {
   pitchFr:
-    "Beynes (78), commune résidentielle de la plaine de Versailles ouest dans les Yvelines, rassemble un tissu de TPE artisanales, professions libérales, PME de services et commerces de proximité dans un cadre semi-rural entre Plaisir et Thiverval-Grignon. Axion-IA collabore avec toutes les structures locales de l'ouest yvelinois.",
+    "Beynes (78), commune résidentielle de la plaine de Versailles ouest dans les Yvelines, rassemble un tissu de TPE artisanales, professions libérales, PME de services et commerces de proximité dans un cadre semi-rural entre Plaisir et Thiverval-Grignon. Axion-IA.com collabore avec toutes les structures locales de l'ouest yvelinois.",
   pitchEn:
-    "Beynes (78), commune résidentielle de la plaine de Versailles ouest dans les Yvelines, rassemble un tissu de TPE artisanales, professions libérales, PME de services et commerces de proximité dans un cadre semi-rural entre Plaisir et Thiverval-Grignon. Axion-IA collabore avec toutes les structures locales de l'ouest yvelinois.",
+    "Beynes (78), commune résidentielle de la plaine de Versailles ouest dans les Yvelines, rassemble un tissu de TPE artisanales, professions libérales, PME de services et commerces de proximité dans un cadre semi-rural entre Plaisir et Thiverval-Grignon. Axion-IA.com collabore avec toutes les structures locales de l'ouest yvelinois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beynes (78). Nous accompagnons TPE et PME : artisans, professions libérales, PME de services, commerçants et entreprises de la plaine de Versailles ouest entre Plaisir et Jouars-Pontchartrain.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beynes (78). Nous accompagnons TPE et PME : artisans, professions libérales, PME de services, commerçants et entreprises de la plaine de Versailles ouest entre Plaisir et Jouars-Pontchartrain.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beynes (78). Nous accompagnons TPE et PME : artisans, professions libérales, PME de services, commerçants et entreprises de la plaine de Versailles ouest entre Plaisir et Jouars-Pontchartrain.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beynes (78). Nous accompagnons TPE et PME : artisans, professions libérales, PME de services, commerçants et entreprises de la plaine de Versailles ouest entre Plaisir et Jouars-Pontchartrain.",
   seoHook: "artisanat bâtiment & professions libérales",
   ecosystemFr:
     "Beynes est une commune résidentielle semi-rurale de la plaine de Versailles ouest, entre Plaisir et Thiverval-Grignon (campus AgroParisTech historique). Tissu économique local : TPE artisanales (bâtiment, espaces verts, services à la personne), professions libérales, PME de services aux entreprises, commerces de centre-bourg. Cadre attractif pour télétravail et indépendants.",
@@ -48,8 +48,8 @@ export const BEYNES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Beynes et dans la plaine de Versailles ?",
-      a: "Oui, Axion-IA intervient à Beynes et dans toute la plaine de Versailles ouest (Plaisir à 10 min, Thiverval-Grignon, Jouars-Pontchartrain, Versailles à 20 min). Couverture ouest Yvelines et accès Paris via Transilien N (55 min).",
+      q: "Axion-IA.com intervient-il à Beynes et dans la plaine de Versailles ?",
+      a: "Oui. Nous intervenons sur place à Beynes et dans toute la plaine de Versailles ouest (Plaisir, Thiverval-Grignon, Jouars-Pontchartrain, Versailles), comme partout en France, ou à distance.",
     },
     {
       q: "Accompagnez-vous les artisans et TPE à Beynes ?",
@@ -57,7 +57,7 @@ export const BEYNES_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Beynes  : quel budget prévoir ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de l'ouest Yvelines, il identifie les cas d'usage IA à fort ROI pour votre activité (artisanat, services, professions libérales). Tarifs publics.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de l'ouest Yvelines, il identifie les cas d'usage IA à fort ROI pour votre activité (artisanat, services, professions libérales). Tarifs publics.",
     },
     {
       q: "Intervenez-vous en présentiel à Beynes ?",

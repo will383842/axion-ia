@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_LOROUX_BOTTEREAU_COPY: VilleCopy = {
   pitchFr:
-    "Le Loroux-Bottereau (44), bourg du vignoble Muscadet à l'est de Nantes en Loire-Atlantique, vit de la viticulture, du maraîchage, de l'artisanat et des commerces de proximité. Axion-IA opère pour entreprises et indépendants du secteur du vignoble nantais.",
+    "Le Loroux-Bottereau (44), bourg du vignoble Muscadet à l'est de Nantes en Loire-Atlantique, vit de la viticulture, du maraîchage, de l'artisanat et des commerces de proximité. Axion-IA.com opère pour entreprises et indépendants du secteur du vignoble nantais.",
   pitchEn:
-    "Le Loroux-Bottereau (44), bourg du vignoble Muscadet à l'est de Nantes en Loire-Atlantique, vit de la viticulture, du maraîchage, de l'artisanat et des commerces de proximité. Axion-IA opère pour entreprises et indépendants du secteur du vignoble nantais.",
+    "Le Loroux-Bottereau (44), bourg du vignoble Muscadet à l'est de Nantes en Loire-Atlantique, vit de la viticulture, du maraîchage, de l'artisanat et des commerces de proximité. Axion-IA.com opère pour entreprises et indépendants du secteur du vignoble nantais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Loroux-Bottereau (44). Nous accompagnons les TPE viticoles, artisans, commerçants, PME du vignoble nantais et exploitations agricoles sur leurs cas IA opérationnels. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Loroux-Bottereau (44). Nous accompagnons les TPE viticoles, artisans, commerçants, PME du vignoble nantais et exploitations agricoles sur leurs cas IA opérationnels. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Loroux-Bottereau (44). Nous accompagnons les TPE viticoles, artisans, commerçants, PME du vignoble nantais et exploitations agricoles sur leurs cas IA opérationnels. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Loroux-Bottereau (44). Nous accompagnons les TPE viticoles, artisans, commerçants, PME du vignoble nantais et exploitations agricoles sur leurs cas IA opérationnels. Audit sur place sur mesure.",
   seoHook: "vignoble muscadet",
   ecosystemFr:
     "Le Loroux-Bottereau est au coeur du vignoble Muscadet, entre Nantes et Ancenis. Tissu TPE viticoles et maraîchères, artisans, commerces de proximité, PME agroalimentaires et de services. Bassin d'emploi nantais est, dynamisme rural et périurbain.",
@@ -48,8 +48,8 @@ export const LE_LOROUX_BOTTEREAU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Loroux-Bottereau ?",
-      a: "Oui, Axion-IA intervient au Loroux-Bottereau et dans tout le vignoble nantais (Vallet, La Chapelle-Heulin, Le Pallet, Clisson). Couverture complète Loire-Atlantique, Nantes centre à 25 min.",
+      q: "Axion-IA.com intervient-il au Loroux-Bottereau ?",
+      a: "Oui, Axion-IA.com intervient au Loroux-Bottereau et dans tout le vignoble nantais (Vallet, La Chapelle-Heulin, Le Pallet, Clisson).",
     },
     {
       q: "Accompagnez-vous les vignerons et exploitants du Muscadet ?",
@@ -61,7 +61,7 @@ export const LE_LOROUX_BOTTEREAU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission au Loroux-Bottereau ?",
-      a: "Nos consultants se déplacent sur site au Loroux-Bottereau (25 min depuis Nantes). Pour les exploitants viticoles, interventions directement au domaine.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Pour les exploitants viticoles, interventions directement au domaine.",
     },
     {
       q: "L'IA est-elle utile pour les PME agroalimentaires du vignoble ?",

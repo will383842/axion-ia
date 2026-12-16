@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const USTARITZ_COPY: VilleCopy = {
   pitchFr:
-    "Ustaritz (64), commune du Labourd en Pays Basque intérieur, 7 897 habitants. Berceau de la pelote basque, tissu de TPE agricoles, artisans, PME agroalimentaires et commerces locaux. Axion-IA opère pour toutes les structures économiques de la commune du Labourd intérieur.",
+    "Ustaritz (64), commune du Labourd en Pays Basque intérieur, 7 897 habitants. Berceau de la pelote basque, tissu de TPE agricoles, artisans, PME agroalimentaires et commerces locaux. Axion-IA.com opère pour toutes les structures économiques de la commune du Labourd intérieur.",
   pitchEn:
-    "Ustaritz (64), commune du Labourd en Pays Basque intérieur, 7 897 habitants. Berceau de la pelote basque, tissu de TPE agricoles, artisans, PME agroalimentaires et commerces locaux. Axion-IA opère pour toutes les structures économiques de la commune du Labourd intérieur.",
+    "Ustaritz (64), commune du Labourd en Pays Basque intérieur, 7 897 habitants. Berceau de la pelote basque, tissu de TPE agricoles, artisans, PME agroalimentaires et commerces locaux. Axion-IA.com opère pour toutes les structures économiques de la commune du Labourd intérieur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ustaritz (64). Nous accompagnons TPE, PME et artisans du Labourd intérieur : agriculture basque, agroalimentaire, artisanat, commerces. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ustaritz (64). Nous accompagnons TPE, PME et artisans du Labourd intérieur : agriculture basque, agroalimentaire, artisanat, commerces. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ustaritz (64). Nous accompagnons TPE, PME et artisans du Labourd intérieur : agriculture basque, agroalimentaire, artisanat, commerces. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ustaritz (64). Nous accompagnons TPE, PME et artisans du Labourd intérieur : agriculture basque, agroalimentaire, artisanat, commerces. Audit sur place sur mesure.",
   seoHook: "agriculture basque & agroalimentaire",
   ecosystemFr:
     "Ustaritz est une commune du Labourd intérieur, 7 897 habitants, réputée berceau de la pelote basque. Tissu de TPE agricoles (élevage, maraîchage), artisans du terroir basque, PME agroalimentaires (fromages, conserves), commerces locaux et professions libérales. À 15 min de Bayonne.",
@@ -48,8 +48,8 @@ export const USTARITZ_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Ustaritz et dans le Labourd intérieur ?",
-      a: "Oui, Axion-IA intervient à Ustaritz et dans tout le Labourd intérieur (Cambo-les-Bains, Hasparren, Espelette). Nous intervenons partout en France, sur place ou à distance. Ustaritz est à 15 min de la gare de Bayonne en voiture et 20 min de l'aéroport de Biarritz.",
+      q: "Axion-IA.com intervient-il à Ustaritz et dans le Labourd intérieur ?",
+      a: "Oui, Axion-IA.com intervient à Ustaritz et dans tout le Labourd intérieur (Cambo-les-Bains, Hasparren, Espelette). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les agriculteurs basques d'Ustaritz ?",

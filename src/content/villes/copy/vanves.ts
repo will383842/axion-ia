@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const VANVES_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Vanves, commune des Hauts-de-Seine de 28 622 habitants intégrée à la Métropole du Grand Paris et à l'EPT Grand Paris Seine Ouest. Frontalière du 15e arrondissement de Paris, avec une densité de 18 347 hab/km², la ville accueille notamment le siège du groupe Hachette Livre et la mutuelle Audiens, rue Jean-Bleuzen. Notre cabinet IA opérationnelle se déplace sur site pour auditer, prototyper et déployer des automatisations métier (devis, OCR, knowledge base, relances), avec un focus marqué TPE-PME et un complément ETI ponctuel.",
+    "Axion-IA.com accompagne les TPE et PME de Vanves, commune des Hauts-de-Seine de 28 622 habitants intégrée à la Métropole du Grand Paris et à l'EPT Grand Paris Seine Ouest. Frontalière du 15e arrondissement de Paris, avec une densité de 18 347 hab/km², la ville accueille notamment le siège du groupe Hachette Livre et la mutuelle Audiens, rue Jean-Bleuzen. Notre cabinet IA opérationnelle se déplace sur site pour auditer, prototyper et déployer des automatisations métier (devis, OCR, knowledge base, relances), avec un focus marqué TPE-PME et un complément ETI ponctuel.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Vanves, commune des Hauts-de-Seine de 28 622 habitants intégrée à la Métropole du Grand Paris et à l'EPT Grand Paris Seine Ouest. Frontalière du 15e arrondissement de Paris, avec une densité de 18 347 hab/km², la ville accueille notamment le siège du groupe Hachette Livre et la mutuelle Audiens, rue Jean-Bleuzen. Notre cabinet IA opérationnelle se déplace sur site pour auditer, prototyper et déployer des automatisations métier (devis, OCR, knowledge base, relances), avec un focus marqué TPE-PME et un complément ETI ponctuel.",
+    "Axion-IA.com accompagne les TPE et PME de Vanves, commune des Hauts-de-Seine de 28 622 habitants intégrée à la Métropole du Grand Paris et à l'EPT Grand Paris Seine Ouest. Frontalière du 15e arrondissement de Paris, avec une densité de 18 347 hab/km², la ville accueille notamment le siège du groupe Hachette Livre et la mutuelle Audiens, rue Jean-Bleuzen. Notre cabinet IA opérationnelle se déplace sur site pour auditer, prototyper et déployer des automatisations métier (devis, OCR, knowledge base, relances), avec un focus marqué TPE-PME et un complément ETI ponctuel.",
   directAnswerFr:
-    "Axion-IA intervient à Vanves (Hauts-de-Seine, EPT Grand Paris Seine Ouest) auprès des TPE, PME et professions libérales du sud-ouest parisien. Williams se déplace sur site pour un Audit sur place 4h à {{price:audit-flash|flat}}, une intervention ciblée à {{price:intervention-4h|flat}} ou une implémentation complète à partir de {{price:impl-poc|entry}}, livrée en code custom (Python, Node, n8n self-host), conforme RGPD, hébergée en Europe et sans no-code propriétaire.",
+    "Axion-IA.com intervient à Vanves (Hauts-de-Seine, EPT Grand Paris Seine Ouest) auprès des TPE, PME et professions libérales du sud-ouest parisien. Williams intervient sur site pour un Audit sur place 4h à {{price:audit-flash|flat}}, une intervention ciblée à {{price:intervention-4h|flat}} ou une implémentation complète à partir de {{price:impl-poc|entry}}, livrée en code custom (Python, Node, n8n self-host), conforme RGPD, hébergée en Europe et sans no-code propriétaire.",
   directAnswerEn:
-    "Axion-IA intervient à Vanves (Hauts-de-Seine, EPT Grand Paris Seine Ouest) auprès des TPE, PME et professions libérales du sud-ouest parisien. Williams se déplace sur site pour un Audit sur place 4h à {{price:audit-flash|flat}}, une intervention ciblée à {{price:intervention-4h|flat}} ou une implémentation complète à partir de {{price:impl-poc|entry}}, livrée en code custom (Python, Node, n8n self-host), conforme RGPD, hébergée en Europe et sans no-code propriétaire.",
+    "Axion-IA.com intervient à Vanves (Hauts-de-Seine, EPT Grand Paris Seine Ouest) auprès des TPE, PME et professions libérales du sud-ouest parisien. Williams intervient sur site pour un Audit sur place 4h à {{price:audit-flash|flat}}, une intervention ciblée à {{price:intervention-4h|flat}} ou une implémentation complète à partir de {{price:impl-poc|entry}}, livrée en code custom (Python, Node, n8n self-host), conforme RGPD, hébergée en Europe et sans no-code propriétaire.",
   seoHook: "édition, services & PME sud-ouest parisien",
   ecosystemFr:
     "Vanves combine un tissu de TPE-PME dense (commerce de proximité, services aux entreprises, professions libérales, agences) et l'effet d'entraînement d'un grand voisin éditorial — le groupe Hachette Livre (filiale Lagardère) et la mutuelle Audiens sont implantés rue Jean-Bleuzen. La proximité immédiate du Parc des Expositions de la Porte de Versailles, des bureaux d'Issy-les-Moulineaux et du 15e arrondissement parisien crée un bassin d'opportunités B2B pour les entreprises vanvéennes.",
@@ -51,7 +51,7 @@ export const VANVES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et déploie des sites web et plateformes SaaS augmentés par l'IA pour les entreprises de Vanves, dans les Hauts-de-Seine, intégrée à l'EPT Grand Paris Seine Ouest. La commune concentre un cluster édition-audiovisuel-médias rare en France, aligné rue Jean-Bleuzen et dans le quartier « Le Plateau » : siège de Hachette Livre, Éditions Hazan, Audiens, France 3 Paris Île-de-France et French Virtual Studio. Nous y construisons des plateformes IA-native — portails de gestion de catalogues et de droits, knowledge base éditoriale RAG, outils de production audiovisuelle, e-commerce de contenus — en code custom, hébergées en Europe et conformes RGPD, sans verrou éditeur.",
+        hero: "Axion-IA.com conçoit et déploie des sites web et plateformes SaaS augmentés par l'IA pour les entreprises de Vanves, dans les Hauts-de-Seine, intégrée à l'EPT Grand Paris Seine Ouest. La commune concentre un cluster édition-audiovisuel-médias rare en France, aligné rue Jean-Bleuzen et dans le quartier « Le Plateau » : siège de Hachette Livre, Éditions Hazan, Audiens, France 3 Paris Île-de-France et French Virtual Studio. Nous y construisons des plateformes IA-native — portails de gestion de catalogues et de droits, knowledge base éditoriale RAG, outils de production audiovisuelle, e-commerce de contenus — en code custom, hébergées en Europe et conformes RGPD, sans verrou éditeur.",
         whyHere: [
           "Cluster édition unique : le siège de Hachette Livre (58 rue Jean-Bleuzen, ~1 000 salariés) et les Éditions Hazan irriguent un tissu d'éditeurs, prestataires PAO, agences de droits et indépendants à Vanves — pour qui un portail catalogue, une knowledge base éditoriale ou un search sémantique sur fonds de livres a une valeur immédiate.",
           "Pôle audiovisuel et médias : France 3 Paris Île-de-France / France Télévisions (66 rue Jean-Bleuzen), CMI Media Régions et le studio de streaming live French Virtual Studio (70 rue Jean-Bleuzen) génèrent une demande de plateformes de production, de gestion de rushes et de portails médias que nous savons construire.",
@@ -82,7 +82,7 @@ export const VANVES_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne et transfert",
             detail:
-              "Tests d'acceptation, optimisation Web Vitals, déploiement sur hébergement européen conforme RGPD, puis transfert de compétences à vos équipes vanvéennes — vous gardez la main, sans dépendance Axion-IA.",
+              "Tests d'acceptation, optimisation Web Vitals, déploiement sur hébergement européen conforme RGPD, puis transfert de compétences à vos équipes vanvéennes — vous gardez la main, sans dépendance Axion-IA.com.",
           },
         ],
         pricing: [
@@ -113,7 +113,7 @@ export const VANVES_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Pourquoi Axion-IA est-il pertinent pour les éditeurs et médias de Vanves ?",
+            q: "Pourquoi Axion-IA.com est-il pertinent pour les éditeurs et médias de Vanves ?",
             a: "Parce que Vanves concentre un cluster édition-audiovisuel rare — Hachette Livre, Éditions Hazan, France 3 Paris Île-de-France, CMI Media Régions, French Virtual Studio — pour lequel nous construisons des plateformes IA-native adaptées : knowledge base RAG sur catalogues de livres, OCR de contrats de droits, portails de gestion de production et de diffusion, search sémantique sur fonds documentaires.",
           },
           {
@@ -134,15 +134,15 @@ export const VANVES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Sites et plateformes livrés en code custom dont vous êtes propriétaire, hébergés en Europe et conformes RGPD par défaut (minimisation des données, registre des traitements, clauses sous-traitance signées). Devis établi à partir de 24 à 48 h selon la complexité, périmètre et prix fixés avant démarrage, sans abonnement plateforme imposé. UX/UI, mobile et e-commerce multi-CMS inclus dans le périmètre lorsque le projet le requiert. Transfert de compétences à vos équipes en fin de mission : aucune dépendance Axion-IA, la plateforme reste reprenable par tout intégrateur.",
+          "Sites et plateformes livrés en code custom dont vous êtes propriétaire, hébergés en Europe et conformes RGPD par défaut (minimisation des données, registre des traitements, clauses sous-traitance signées). Devis établi à partir de 24 à 48 h selon la complexité, périmètre et prix fixés avant démarrage, sans abonnement plateforme imposé. UX/UI, mobile et e-commerce multi-CMS inclus dans le périmètre lorsque le projet le requiert. Transfert de compétences à vos équipes en fin de mission : aucune dépendance Axion-IA.com, la plateforme reste reprenable par tout intégrateur.",
       },
       en: {
-        hero: "Axion-IA designs and ships AI-augmented websites and SaaS platforms for businesses in Vanves, Hauts-de-Seine, part of the Grand Paris Seine Ouest territory. The town concentrates a rare publishing, audiovisual and media cluster along rue Jean-Bleuzen and in the « Le Plateau » district: the HQ of Hachette Livre, Éditions Hazan, Audiens, France 3 Paris Île-de-France and French Virtual Studio. There we build AI-native platforms — catalogue and rights management portals, RAG editorial knowledge bases, audiovisual production tools, content e-commerce — in custom code, hosted in Europe and GDPR-compliant, with no vendor lock-in.",
+        hero: "Axion-IA.com designs and ships AI-augmented websites and SaaS platforms for businesses in Vanves, Hauts-de-Seine, part of the Grand Paris Seine Ouest territory. The town concentrates a rare publishing, audiovisual and media cluster along rue Jean-Bleuzen and in the « Le Plateau » district: the HQ of Hachette Livre, Éditions Hazan, Audiens, France 3 Paris Île-de-France and French Virtual Studio. There we build AI-native platforms — catalogue and rights management portals, RAG editorial knowledge bases, audiovisual production tools, content e-commerce — in custom code, hosted in Europe and GDPR-compliant, with no vendor lock-in.",
         whyHere: [
           "Unique publishing cluster: the HQ of Hachette Livre (58 rue Jean-Bleuzen, ~1,000 staff) and Éditions Hazan feed a fabric of publishers, prepress providers, rights agencies and freelancers in Vanves — for whom a catalogue portal, an editorial knowledge base or semantic search over book backlists delivers immediate value.",
           "Audiovisual and media hub: France 3 Paris Île-de-France / France Télévisions (66 rue Jean-Bleuzen), CMI Media Régions and the live streaming studio French Virtual Studio (70 rue Jean-Bleuzen) drive demand for production platforms, rushes management and media portals that we know how to build.",
           "Social protection and services: the presence of Audiens, the social protection group for culture, press and audiovisual sectors, structures a pool of SMEs and professional services (legal, accounting, consulting) around rue Jean-Bleuzen, candidates for SaaS client portals and back-office automation.",
-          "Bordering the 15th arrondissement and the Paris Expo Porte de Versailles exhibition centre (being modernised by VIPARIS), accessible via metro line 13 (Plateau de Vanves) and Vanves-Malakoff station: a B2B and events flow that pushes Vanves businesses toward high-performance sites and online booking or registration platforms.",
+          "Bordering the 15th arrondissement and the Paris Expo Porte de Versailles exhibition centre (being modernised by VIPARIS): a B2B and events flow that pushes Vanves businesses toward high-performance sites and online booking or registration platforms.",
         ],
         methodology: [
           {
@@ -168,7 +168,7 @@ export const VANVES_COPY: VilleCopy = {
           {
             step: "QA, go-live and handover",
             detail:
-              "Acceptance testing, Web Vitals optimisation, deployment on European GDPR-compliant hosting, then skills transfer to your Vanves teams — you stay in control, no Axion-IA dependency.",
+              "Acceptance testing, Web Vitals optimisation, deployment on European GDPR-compliant hosting, then skills transfer to your Vanves teams — you stay in control, no Axion-IA.com dependency.",
           },
         ],
         pricing: [
@@ -199,7 +199,7 @@ export const VANVES_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Why is Axion-IA relevant for Vanves publishers and media companies?",
+            q: "Why is Axion-IA.com relevant for Vanves publishers and media companies?",
             a: "Because Vanves concentrates a rare publishing-audiovisual cluster — Hachette Livre, Éditions Hazan, France 3 Paris Île-de-France, CMI Media Régions, French Virtual Studio — for which we build tailored AI-native platforms: RAG knowledge bases over book catalogues, OCR of rights contracts, production and broadcast management portals, semantic search over document backlists.",
           },
           {
@@ -220,34 +220,34 @@ export const VANVES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Sites and platforms delivered as custom code that you own, hosted in Europe and GDPR-compliant by default (data minimisation, processing register, signed processor clauses). Quote issued from 24 to 48 hours depending on complexity, scope and price set before kick-off, with no imposed platform subscription. UX/UI, mobile and multi-CMS e-commerce included in scope when the project requires it. Skills transfer to your teams at mission end: no Axion-IA dependency, the platform remains transferable to any integrator.",
+          "Sites and platforms delivered as custom code that you own, hosted in Europe and GDPR-compliant by default (data minimisation, processing register, signed processor clauses). Quote issued from 24 to 48 hours depending on complexity, scope and price set before kick-off, with no imposed platform subscription. UX/UI, mobile and multi-CMS e-commerce included in scope when the project requires it. Skills transfer to your teams at mission end: no Axion-IA.com dependency, the platform remains transferable to any integrator.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA pour un audit IA à Vanves ?",
+      q: "Quels sont les tarifs Axion-IA.com pour un audit IA à Vanves ?",
       a: "L'Audit sur place 4h sur site à Vanves démarre à {{price:audit-flash|flat}}. Une intervention ciblée est facturée {{price:intervention-4h|flat}}, une implémentation complète à partir de {{price:impl-poc|entry}}. Tarifs publics fixes, devis signé avant démarrage, aucun abonnement.",
     },
     {
-      q: "Williams se déplace-t-il à Vanves ?",
-      a: "Oui, Williams se déplace sur site à Vanves sous 5 jours ouvrés (souvent moins). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Intervenez-vous à Vanves ?",
+      a: "Oui. Nous intervenons sur place à Vanves, comme partout en France, ou à distance.",
     },
     {
       q: "Quelles communes proches de Vanves couvrez-vous ?",
-      a: "Lors d'un déplacement à Vanves, nous couvrons aussi Malakoff, Issy-les-Moulineaux, Clamart, Châtillon, Montrouge et Paris 15e — toutes à moins de 15 minutes via la ligne 13 ou l'A86.",
+      a: "À Vanves, nous couvrons aussi Malakoff, Issy-les-Moulineaux, Clamart, Châtillon, Montrouge et Paris 15e.",
     },
     {
-      q: "Quels secteurs vanvéens Axion-IA accompagne-t-il en priorité ?",
+      q: "Quels secteurs vanvéens Axion-IA.com accompagne-t-il en priorité ?",
       a: "Nos cas d'usage les plus fréquents à Vanves concernent les TPE-PME de l'édition et des médias (héritage Hachette Livre), du conseil aux entreprises, du commerce de proximité, des cabinets juridiques-comptables et des professions de santé libérales.",
     },
     {
-      q: "Comment Axion-IA garantit-il la conformité RGPD à Vanves ?",
+      q: "Comment Axion-IA.com garantit-il la conformité RGPD à Vanves ?",
       a: "Toutes les automatisations livrées à Vanves reposent sur du code custom (Python, Node, n8n self-host) hébergé en Europe, avec minimisation des données, registre des traitements, AIPD si nécessaire et clauses sous-traitance RGPD signées avant tout démarrage.",
     },
     {
-      q: "Axion-IA propose-t-il du no-code aux entreprises de Vanves ?",
+      q: "Axion-IA.com propose-t-il du no-code aux entreprises de Vanves ?",
       a: "Non. Notre cabinet livre exclusivement du code custom (Python, Node.js, n8n self-host) — vos automatisations vous appartiennent, sans abonnement plateforme imposé ni risque de migration forcée si l'éditeur change ses conditions.",
     },
   ],

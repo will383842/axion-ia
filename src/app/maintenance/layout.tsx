@@ -28,7 +28,7 @@ const PROD_ORIGIN = "https://axion-ia.com" as const;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL.startsWith("http://localhost") ? PROD_ORIGIN : SITE_URL),
-  title: "Maintenance — Axion-IA",
+  title: "Maintenance — Axion-IA.com",
   description: "Site temporairement indisponible pour maintenance planifiée.",
   robots: { index: false, follow: false },
 };

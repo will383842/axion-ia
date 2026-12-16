@@ -16,6 +16,10 @@
  * pour éviter doublons si le worker tick re-trigger plus tôt que prévu.
  */
 
+import {
+  plafondGenerationEffectif,
+  type PolitiquesRelecture,
+} from "@/server/content-gen/quality/relecture-obligatoire";
 import { Queue, Worker, type Job } from "bullmq";
 import crypto from "node:crypto";
 import { prisma } from "@/lib/prisma";
@@ -41,11 +45,18 @@ import {
   type BacklogRecoverySettings,
 } from "@/server/content-gen/recovery/backlog-recovery";
 import { readKillSwitchFailSafe } from "@/server/content-gen/config-store";
+import { tickPlan365 } from "@/server/content-gen/plan-365/plan-365";
+import { creerPortsPlan365 } from "@/server/content-gen/plan-365/plan-365-io";
+import { PLAN_365 } from "@/server/content-gen/plan-365/donnees";
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
 import { buildWeightedSequence } from "@/server/content-gen/scheduler/type-sequence";
 // Fix 2026-07-18 — resync des compteurs de campagne (failedCount/publishedCount).
 import { syncCampaignCounters } from "@/server/content-gen/campaigns/sync-counters";
-import { isContentTypeRegistered } from "@/server/content-gen/generators/registered-types";
+import {
+  isContentTypeRegistered,
+  isCampaignExcludedContentType,
+  typesGenerablesParCampagne,
+} from "@/server/content-gen/generators/registered-types";
 import { alertCampaignDone } from "@/server/content-gen/shared/content-gen-alerts";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 import type {
@@ -180,10 +191,10 @@ function sampleWeighted<K extends string>(
  * (le worker tranchera, mais on log) pour ne pas générer un vide silencieux.
  */
 function registeredTypeDist(dist: Record<ContentType, number>): Record<ContentType, number> {
-  const filtered = Object.fromEntries(
-    Object.entries(dist).filter(([t]) => isContentTypeRegistered(t as ContentType)),
-  ) as Record<ContentType, number>;
-  const dropped = Object.keys(dist).filter((t) => !isContentTypeRegistered(t as ContentType));
+  const filtered = typesGenerablesParCampagne(dist) as Record<ContentType, number>;
+  const dropped = Object.keys(dist).filter(
+    (t) => !isContentTypeRegistered(t as ContentType) || isCampaignExcludedContentType(t),
+  );
   if (dropped.length > 0) {
     console.warn(
       `[orchestrator] types non générables ignorés (CLI-only/absents): ${dropped.join(", ")}`,
@@ -480,7 +491,7 @@ async function resolveVilleAnchors(campaign: {
   if (campaign.anchorVilleSlugs.length > 0) {
     return expandVilleAnchors(campaign.anchorVilleSlugs, surroundingMode, radiusKm);
   }
-  if (campaign.scope === "ville" || campaign.scope === "multi") {
+  if (campaign.scope === "ville" || campaign.scope === "multi" || campaign.scope === "national") {
     const rows = await prisma.cityGenerationOrder.findMany({
       orderBy: [{ pinned: "desc" }, { rank: "asc" }],
       take: 200,
@@ -646,6 +657,8 @@ async function processSequentialCampaign(
       contentType = typeSeq[slotIndex] ?? sampleWeighted(typeDist, slotIndex);
     }
     if (!contentType) continue;
+    // Mode « par type » : un type exclu des campagnes (blog_from_rss) est ignoré.
+    if (isCampaignExcludedContentType(contentType)) continue;
     const aud = sampleAudienceMix(audienceMix, slotIndex);
     const searchIntent = intentMix ? sampleWeighted(intentMix, slotIndex, 73) : "informational";
     const serviceSector = sampleServiceSector(
@@ -738,6 +751,8 @@ async function processParallelCampaign(
       contentType = typeSeq[slotIndex] ?? sampleWeighted(typeDist, slotIndex);
     }
     if (!contentType) continue;
+    // Mode « par type » : un type exclu des campagnes (blog_from_rss) est ignoré.
+    if (isCampaignExcludedContentType(contentType)) continue;
     const aud = sampleAudienceMix(audienceMix, slotIndex);
     const searchIntent = intentMix ? sampleWeighted(intentMix, slotIndex, 73) : "informational";
     const serviceSector = sampleServiceSector(
@@ -758,7 +773,7 @@ async function processParallelCampaign(
         anchorDepartementCode = deptAnchors[slotIndex % deptAnchors.length];
       } else if (campaign.scope === "region" && regionAnchors.length > 0) {
         anchorRegionSlug = regionAnchors[slotIndex % regionAnchors.length];
-      } else if (campaign.scope === "multi") {
+      } else if (campaign.scope === "multi" || campaign.scope === "national") {
         if (villeAnchors.length > 0) {
           anchorVilleSlug = villeAnchors[slotIndex % villeAnchors.length];
         } else if (regionAnchors.length > 0) {
@@ -837,7 +852,12 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
   // 2026-09-02 : un job clos à la main comptait comme une relance).
   const { requeuedToday: requeuedTodayAll, consumedToday } =
     await countConsumedToday(startOfDayUtcGlobal);
-  const capPerDay = resolveCapPerDay(dailyCap);
+  // C2 (2026-11) : relecture obligatoire → plafond abaissé à ARTICLES_MAX_JOUR_DEFAUT (3).
+  const politiquesRelecture = await readContentGenConfig<PolitiquesRelecture>("policies", {});
+  const capPerDay = plafondGenerationEffectif(
+    { maxPerDay: resolveCapPerDay(dailyCap) },
+    politiquesRelecture,
+  );
   const allowedNow = computeCampaignTickBudget({
     dailyTarget: capPerDay,
     createdToday: consumedToday,
@@ -898,6 +918,26 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
       "[orchestrator] reprise du retard échouée (non bloquant):",
       err instanceof Error ? err.message : err,
     );
+  }
+
+  // Plan 365 (docs/contenu/PROD-365-BRANCHEMENT.md) : au plus CINQ sujets par jour de Paris, sur une
+  // place du plafond global du jour (jamais en plus). Éteint par défaut (CONTENT_PLAN_365 === "true").
+  // Placé avant le retour « aucune campagne » : le plan part même sans campagne en cours.
+  try {
+    const r = await tickPlan365(creerPortsPlan365(getContentGenQueue()), PLAN_365, globalRoom);
+    globalRoom = Math.max(0, globalRoom - r.placesConsommees);
+    if (r.issue !== "eteint") {
+      console.log(`[orchestrator] plan365 ${r.issue}${r.id ? ` ${r.id}` : ""}`);
+    }
+  } catch (err) {
+    // Échec ouvert pour les CAMPAGNES (le plan ne bloque jamais la production existante),
+    // échec fermé pour le PLAN (rien n'est enfilé). Même politique que la reprise du retard.
+    console.warn(
+      "[orchestrator] plan365 échoué (non bloquant):",
+      err instanceof Error ? err.message : err,
+    );
+    // D5 : une panne durable du plan ne doit pas rester invisible.
+    captureWorkerError("orchestrator", `${QUEUE_NAME}:plan365`, _job, err);
   }
 
   const batchSettings = await readContentGenConfig<BatchSettings>("batches", {

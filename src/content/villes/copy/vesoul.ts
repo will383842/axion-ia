@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VESOUL_COPY: VilleCopy = {
   pitchFr:
-    "Vesoul (70), préfecture de la Haute-Saône au pied de la colline de la Motte, concentre un tissu de TPE/PME de l'industrie automobile, de la mécanique, du commerce de centre-ville, de l'artisanat BTP, des professions libérales et des services publics. Axion-IA accompagne entreprises et indépendants.",
+    "Vesoul (70), préfecture de la Haute-Saône au pied de la colline de la Motte, concentre un tissu de TPE/PME de l'industrie automobile, de la mécanique, du commerce de centre-ville, de l'artisanat BTP, des professions libérales et des services publics. Axion-IA.com accompagne entreprises et indépendants.",
   pitchEn:
-    "Vesoul (70), préfecture de la Haute-Saône au pied de la colline de la Motte, concentre un tissu de TPE/PME de l'industrie automobile, de la mécanique, du commerce de centre-ville, de l'artisanat BTP, des professions libérales et des services publics. Axion-IA accompagne entreprises et indépendants.",
+    "Vesoul (70), préfecture de la Haute-Saône au pied de la colline de la Motte, concentre un tissu de TPE/PME de l'industrie automobile, de la mécanique, du commerce de centre-ville, de l'artisanat BTP, des professions libérales et des services publics. Axion-IA.com accompagne entreprises et indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vesoul (70). Nous accompagnons TPE et PME : sous-traitants automobile et mécanique, commerçants de centre-ville, artisans BTP, professions libérales et prestataires de services de la préfecture haut-saônoise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vesoul (70). Nous accompagnons TPE et PME : sous-traitants automobile et mécanique, commerçants de centre-ville, artisans BTP, professions libérales et prestataires de services de la préfecture haut-saônoise. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vesoul (70). Nous accompagnons TPE et PME : sous-traitants automobile et mécanique, commerçants de centre-ville, artisans BTP, professions libérales et prestataires de services de la préfecture haut-saônoise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vesoul (70). Nous accompagnons TPE et PME : sous-traitants automobile et mécanique, commerçants de centre-ville, artisans BTP, professions libérales et prestataires de services de la préfecture haut-saônoise. Audit sur place sur mesure.",
   seoHook: "TPE & PME Hte-Saône",
   ecosystemFr:
     "Vesoul est la préfecture de la Haute-Saône, ville administrative et commerciale au pied de la colline de la Motte. Tissu économique structuré autour de l'industrie automobile (centre logistique pièces de rechange majeur en Europe), de la sous-traitance mécanique, du commerce de centre-ville, de l'artisanat BTP, des professions libérales et des services publics départementaux.",
@@ -48,8 +48,8 @@ export const VESOUL_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Vesoul et en Haute-Saône ?",
-      a: "Oui, Axion-IA intervient à Vesoul et dans toute la Haute-Saône (Besançon à 45 min, Belfort à 50 min, Dijon à 1 h 15). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Vesoul et en Haute-Saône ?",
+      a: "Oui, Axion-IA.com intervient à Vesoul et dans toute la Haute-Saône. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les sous-traitants automobile de Vesoul ?",
@@ -57,7 +57,7 @@ export const VESOUL_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Vesoul  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de la préfecture haut-saônoise, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de la préfecture haut-saônoise, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics.",
     },
     {
       q: "Proposez-vous des formations IA pour les commerçants de Vesoul ?",
@@ -65,7 +65,7 @@ export const VESOUL_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Vesoul ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Gare SNCF Vesoul sur la ligne Paris-Belfort. Intervention sur site dans vos locaux.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos locaux.",
     },
   ],
 };

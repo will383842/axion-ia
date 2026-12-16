@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_PRYVE_SAINT_MESMIN_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Pryvé-Saint-Mesmin (45), commune résidentielle de l'agglomération orléanaise sud-ouest en bords de Loire et du Loiret, offre un cadre verdoyant prisé des familles et professions libérales. Tissu TPE artisans, commerçants, professions libérales, PME tertiaires, services aux entreprises. Axion-IA couvre les activités professionnelles du bassin.",
+    "Saint-Pryvé-Saint-Mesmin (45), commune résidentielle de l'agglomération orléanaise sud-ouest en bords de Loire et du Loiret, offre un cadre verdoyant prisé des familles et professions libérales. Tissu TPE artisans, commerçants, professions libérales, PME tertiaires, services aux entreprises. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Saint-Pryvé-Saint-Mesmin (45), commune résidentielle de l'agglomération orléanaise sud-ouest en bords de Loire et du Loiret, offre un cadre verdoyant prisé des familles et professions libérales. Tissu TPE artisans, commerçants, professions libérales, PME tertiaires, services aux entreprises. Axion-IA couvre les activités professionnelles du bassin.",
+    "Saint-Pryvé-Saint-Mesmin (45), commune résidentielle de l'agglomération orléanaise sud-ouest en bords de Loire et du Loiret, offre un cadre verdoyant prisé des familles et professions libérales. Tissu TPE artisans, commerçants, professions libérales, PME tertiaires, services aux entreprises. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pryvé-Saint-Mesmin (45). Nous accompagnons tous types d'activités : professions libérales, TPE artisans et commerçants, PME tertiaires et de services, indépendants, cabinets conseil et entreprises de l'agglomération orléanaise sud-ouest.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pryvé-Saint-Mesmin (45). Nous accompagnons tous types d'activités : professions libérales, TPE artisans et commerçants, PME tertiaires et de services, indépendants, cabinets conseil et entreprises de l'agglomération orléanaise sud-ouest.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pryvé-Saint-Mesmin (45). Nous accompagnons tous types d'activités : professions libérales, TPE artisans et commerçants, PME tertiaires et de services, indépendants, cabinets conseil et entreprises de l'agglomération orléanaise sud-ouest.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pryvé-Saint-Mesmin (45). Nous accompagnons tous types d'activités : professions libérales, TPE artisans et commerçants, PME tertiaires et de services, indépendants, cabinets conseil et entreprises de l'agglomération orléanaise sud-ouest.",
   seoHook: "professions libérales & artisanat services",
   ecosystemFr:
     "Saint-Pryvé-Saint-Mesmin est une commune résidentielle de l'agglomération Orléans Métropole, en rive gauche de la Loire et en bordure du Loiret (rivière). Cadre verdoyant prisé au sud-ouest d'Orléans, entre Olivet et La Chapelle-Saint-Mesmin. Tissu professions libérales (santé, droit, conseil), TPE artisans, commerçants, PME tertiaires et services aux entreprises orléanaises.",
@@ -48,8 +48,8 @@ export const SAINT_PRYVE_SAINT_MESMIN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Pryvé-Saint-Mesmin et agglo Orléans ?",
-      a: "Oui, Axion-IA intervient à Saint-Pryvé-Saint-Mesmin et toute l'agglomération Orléans Métropole (Olivet, La Chapelle-Saint-Mesmin, Saint-Jean-de-la-Ruelle, Orléans centre). Nos consultants se déplacent sur tout le bassin orléanais.",
+      q: "Axion-IA.com intervient-il à Saint-Pryvé-Saint-Mesmin et agglo Orléans ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Pryvé-Saint-Mesmin et toute l'agglomération Orléans Métropole (Olivet, La Chapelle-Saint-Mesmin, Saint-Jean-de-la-Ruelle, Orléans centre). Nos consultants se déplacent sur tout le bassin orléanais.",
     },
     {
       q: "Travaillez-vous avec les professions libérales (santé, droit, conseil) ?",
@@ -65,7 +65,7 @@ export const SAINT_PRYVE_SAINT_MESMIN_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Saint-Pryvé-Saint-Mesmin ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Saint-Pryvé est à 10 min d'Orléans centre, dont la gare est desservie par TER et Intercités.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

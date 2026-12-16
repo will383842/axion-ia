@@ -574,6 +574,7 @@ async function compterEnSouffrance(maintenant: Date): Promise<number> {
         entityType: ENTITE_GUIDE,
         entityId: { in: enRetard.map((d) => d.id) },
         statut: "a_valider",
+        effaceLe: null,
       },
       select: { entityId: true },
     }),

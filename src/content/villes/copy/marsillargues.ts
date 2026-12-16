@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MARSILLARGUES_COPY: VilleCopy = {
   pitchFr:
-    "Marsillargues (34), commune de la Petite Camargue héraultaise, entre vignoble et marais. Traditions camarguaises (taureau, cheval), viticulture, riziculture. Tissu TPE commerçants, PME viticoles et agricoles, artisans, professions libérales. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Marsillargues (34), commune de la Petite Camargue héraultaise, entre vignoble et marais. Traditions camarguaises (taureau, cheval), viticulture, riziculture. Tissu TPE commerçants, PME viticoles et agricoles, artisans, professions libérales. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   pitchEn:
-    "Marsillargues (34), commune de la Petite Camargue héraultaise, entre vignoble et marais. Traditions camarguaises (taureau, cheval), viticulture, riziculture. Tissu TPE commerçants, PME viticoles et agricoles, artisans, professions libérales. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Marsillargues (34), commune de la Petite Camargue héraultaise, entre vignoble et marais. Traditions camarguaises (taureau, cheval), viticulture, riziculture. Tissu TPE commerçants, PME viticoles et agricoles, artisans, professions libérales. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marsillargues (34). Nous accompagnons TPE commerçants, PME viticoles et agricoles, artisans, professions libérales et acteurs du tourisme camarguais. Tarifs publics dès {{price:audit-flash|flat}}, code custom sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marsillargues (34). Nous accompagnons TPE commerçants, PME viticoles et agricoles, artisans, professions libérales et acteurs du tourisme camarguais. Tarifs publics dès {{price:audit-flash|flat}}, code custom sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marsillargues (34). Nous accompagnons TPE commerçants, PME viticoles et agricoles, artisans, professions libérales et acteurs du tourisme camarguais. Tarifs publics dès {{price:audit-flash|flat}}, code custom sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marsillargues (34). Nous accompagnons TPE commerçants, PME viticoles et agricoles, artisans, professions libérales et acteurs du tourisme camarguais. Tarifs publics dès {{price:audit-flash|flat}}, code custom sur mesure.",
   ecosystemFr:
     "Marsillargues est une commune de la Petite Camargue héraultaise, entre vignoble et marais. Traditions camarguaises vivantes (manades, taureau Camargue, cheval Camargue, fêtes votives). Viticulture, riziculture, agriculture. Tissu TPE commerçants, PME viticoles et agricoles, artisans BTP, professions libérales.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const MARSILLARGUES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Marsillargues ?",
-      a: "Oui, Axion-IA intervient à Marsillargues et dans toute la Petite Camargue héraultaise (Lunel, Aigues-Mortes, La Grande-Motte, Saint-Laurent-d'Aigouze). Nos consultants viennent depuis Montpellier en 30 min.",
+      q: "Axion-IA.com intervient-il à Marsillargues ?",
+      a: "Oui, Axion-IA.com intervient à Marsillargues et dans toute la Petite Camargue héraultaise (Lunel, Aigues-Mortes, La Grande-Motte, Saint-Laurent-d'Aigouze). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Proposez-vous un audit IA pour les exploitations viticoles et agricoles ?",

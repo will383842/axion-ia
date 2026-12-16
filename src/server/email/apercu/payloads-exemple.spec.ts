@@ -72,7 +72,7 @@ function champsDeclares(source: string): ReadonlyArray<{ nom: string; optionnel:
 describe("le jeu de données d'exemple couvre tous les gabarits", () => {
   const tous = gabarits();
 
-  it("lit bien les 54 gabarits — sinon la garde serait verte en ne regardant rien", () => {
+  it("lit bien les gabarits — sinon la garde serait verte en ne regardant rien", () => {
     // 🔴 Le témoin qui distingue « rien à signaler » de « je n'ai rien lu ».
     // Si ce nombre change parce qu'un gabarit a été ajouté, mettre le chiffre à
     // jour est le bon geste — le baisser pour faire passer la garde ne l'est pas.
@@ -144,7 +144,8 @@ describe("le jeu de données d'exemple couvre tous les gabarits", () => {
     // « une entreprise est déclarée par un apporteur ». Ses champs sont tous facultatifs.
     // 🔴 2026-10-08 — RELEVÉ À 69 : `apporteur-attribution-confirmee`, l'e-mail à l'apporteur
     // « attribution confirmée / protection prolongée » (contrat 2.3, art. 3.2 et 3.4). Ses
-    // champs sont tous facultatifs.
+    // champs sont tous facultatifs. (2026-11-27 : `dateValidation`, facultatif lui aussi, ne
+    // change pas le compte : même gabarit.)
     // 🔴 2026-10-09 — RELEVÉ À 70 : `apporteur-lien-espace`, le lien de l'espace renvoyé à
     // l'apporteur depuis « Retrouver mon espace ». Ses champs sont tous facultatifs.
     // 🔴 2026-10-16 — RELEVÉ À 71 : `recueil-besoin` (chantier QNC, lot L03), le
@@ -176,7 +177,44 @@ describe("le jeu de données d'exemple couvre tous les gabarits", () => {
     // client (alertes clients, PR B). Champs tous facultatifs.
     // RELEVÉ À 88 (2026-11-15) : `recap-demandes-clients`, récap quotidien INTERNE des demandes de
     // clients (alertes clients, PR C). Champs tous facultatifs.
-    expect(tous.length).toBe(88);
+    // RELEVÉ À 90 (2026-11-25) : `entreprise-information-coordonnees` et
+    // `apporteur-presentation-recue-rendez-vous` (apporteurs, lot 7a) : deux fichiers NEUFS, NON
+    // BRANCHÉS (absents du registre et du catalogue). Champs tous facultatifs.
+    // RELEVÉ À 92 (2026-11-25) : `apporteur-resiliation-notifiee` et `apporteur-resiliation-effective`
+    // (lot L1a, sans émetteur). Champs tous facultatifs ; `fondement`, `notifieeLe`, `effetLe`
+    // et `miseEnDemeureLe` ont leur valeur d'exemple.
+    // RELEVÉ À 93 : `apporteur-presentation-non-retenue`, l'e-mail à l'apporteur « entreprise non
+    // retenue ». Champs tous facultatifs.
+    // RELEVÉ À 94 : `apporteur-compte` (lot 2 changement de compte bancaire, sans émetteur ; un
+    // fichier, cinq gabarits). Champs tous facultatifs.
+    // RELEVÉ À 95 : `apporteur-releve-mensuel` (relevé mensuel, lot 2, gabarit dormant sans
+    // émetteur). Champs tous facultatifs.
+    // RELEVÉ À 96 : `apporteur-file-attente` (PR E #2464, sans émetteur avant la PR F). Ses trois
+    // champs sont déclarés dans `payloads-exemple.ts`.
+    // RELEVÉ À 97 : `apporteur-avenant` (lot S4 #2512, un fichier, trois gabarits, sans émetteur
+    // avant le lot S3). Champs déclarés dans `payloads-exemple.ts`.
+    // RELEVÉ À 98 : `apporteur-proposition-ecartee` (apporteurs, lot L4a) : un rendez-vous proposé
+    // a été écarté, le motif est transmis à l'apporteur. Champs tous facultatifs.
+    // RELEVÉ À 99 : `apporteur-photo` (lot 39, PR 6), « photo à refaire » ; champs `prenom` et `motif` facultatifs.
+    // RELEVÉ À 100 : `apporteur-coordonnees-corrigees` (apporteurs, lot L8), adresse e-mail corrigée depuis la console ;
+    // champs `prenom`, `pourAdresse`, `autreAdresse` et `demandeCompteAnnulee` facultatifs.
+    // RELEVÉ À 104 : `apporteur-demande-avis`, `avis-demande-client`, `avis-refuse`, `avis-publie` (chantier Avis, L8) ; champs tous facultatifs.
+    // RELEVÉ À 105 : `apporteur-demande-via-page` (pages des collaborateurs, E4a) ; champs requis `prenom`, `avecCoordonnees`, `recueLe`, `demandeId`.
+    // RELEVÉ À 106 : `apporteur-challenge-annonce` (annonce d'un challenge, fiche A2) ; champs tous facultatifs.
+    // RELEVÉ À 107 : `equipe-collaborateur` (deux gabarits dans un fichier ; pages des collaborateurs, A5a) ;
+    // champs `prenom`, `lien`, `expireLe`, `inviteId`, `memberId` ; `lienExemple` et `jetonHash` facultatifs.
+    // RELEVÉ À 108 : `apporteur-page-invitation` (pages des collaborateurs, B3a1) ; champs tous facultatifs.
+    // RELEVÉ À 109 : `apporteur-page-precisions` (pages des collaborateurs, B6a) ; champs tous facultatifs.
+    // RELEVÉ À 109 : `apporteur-page-en-ligne` (pages des collaborateurs, F1a) ; champ `adresse` exigé, les autres facultatifs.
+    // RELEVÉ À 110 : fusion B6a + F1a (deux gabarits ajoutés en parallèle).
+    // RELEVÉ À 111 : `entreprise-demande-page-relance` (pages des collaborateurs, E7a) ; champs requis : aucun hors `etape`, `submissionId`, `recueLe` déjà connus.
+    // RELEVÉ À 112 : `apporteur-apres-echange` (chantier e-mail après l'échange) ; nouveau champ `demandeUrl`
+    // (exemple déclaré), les autres (`piecesJointes`, `rappel`, `motPersonnel`, `contactName`) étant facultatifs.
+    // RELEVÉ À 113 : `apporteur-page-refusee` (refus d'une page d'apporteur depuis la console) ; champs tous facultatifs.
+    // RELEVÉ À 114 : `apporteur-reservation` (lot 2 de la déclaration, trois gabarits dans un fichier) ; champs tous facultatifs.
+    // RELEVÉ À 115 : `apporteur-email` (changement d'adresse e-mail, lot 1 du plan 2026-12-12, un fichier, cinq
+    // gabarits, sans émetteur avant le lot 2). Champs tous facultatifs ; leurs valeurs d'exemple sont déclarées.
+    expect(tous.length).toBe(115);
   });
 
   it.each(tous.map((g) => g.nom))("%s : tous ses champs requis ont une valeur d'exemple", (nom) => {
@@ -239,9 +277,17 @@ describe("le jeu de données d'exemple couvre tous les gabarits", () => {
   it("n'expose AUCUNE donnée réelle", () => {
     // Un aperçu de console qui afficherait un vrai prospect, ou un lien vers la
     // production, transformerait une page de documentation en fuite.
-    const valeurs = Object.values(PAYLOAD_EXEMPLE)
+    // Exception unique : `signatureUrl`. Le gabarit n'affiche le bouton de signature que si le lien
+    // est sur l'hôte du site (`lienSignatureValide`, hôte de `SITE_URL`) ; l'exemple y porte donc le domaine du site
+    // avec un faux jeton lisible (`jeton-de-demonstration`), jamais un vrai jeton.
+    const valeurs = Object.entries(PAYLOAD_EXEMPLE)
+      .filter(([cle]) => cle !== "signatureUrl")
+      .map(([, v]) => v)
       .filter((v): v is string => typeof v === "string")
       .join(" ");
+    expect(String(PAYLOAD_EXEMPLE["signatureUrl"])).toMatch(
+      /\/portail\/signer\/jeton-de-demonstration$/,
+    );
     expect(valeurs, "un lien pointe vers la production").not.toMatch(/axion-ia\.com/);
     expect(valeurs, "une adresse e-mail réelle est utilisée").not.toMatch(
       /@(?!exemple\.invalid|example\.invalid)[\w.-]+\.(com|fr|net|org|eu)/,

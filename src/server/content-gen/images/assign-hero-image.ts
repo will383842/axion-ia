@@ -23,6 +23,7 @@
  * Pas de fallback Unsplash (doctrine : on prefere `null` qu'un fallback IA).
  */
 
+import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 import { prisma } from "@/lib/prisma";
 
 // ── Mapping vertical (ServiceSector) → ImageAsset.module ────────────────────
@@ -134,6 +135,7 @@ export async function assignHeroImage(
       isActive: true,
       isAiGenerated: false,
       deletedAt: null,
+      AND: [SANS_IMAGES_RETIREES],
     };
     if (imageModule) where["module"] = imageModule;
 

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLE_D_AVRAY_COPY: VilleCopy = {
   pitchFr:
-    "Ville-d'Avray (92), commune résidentielle nichée entre les forêts de Fausses-Reposes et de Meudon, est célèbre pour ses étangs immortalisés par Corot et sa proximité immédiate avec Versailles et le plateau de Vélizy. Tissu de TPE indépendantes, professions libérales, cabinets de conseil et PME tertiaires ouest-parisien. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Ville-d'Avray (92), commune résidentielle nichée entre les forêts de Fausses-Reposes et de Meudon, est célèbre pour ses étangs immortalisés par Corot et sa proximité immédiate avec Versailles et le plateau de Vélizy. Tissu de TPE indépendantes, professions libérales, cabinets de conseil et PME tertiaires ouest-parisien. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Ville-d'Avray (92), commune résidentielle nichée entre les forêts de Fausses-Reposes et de Meudon, est célèbre pour ses étangs immortalisés par Corot et sa proximité immédiate avec Versailles et le plateau de Vélizy. Tissu de TPE indépendantes, professions libérales, cabinets de conseil et PME tertiaires ouest-parisien. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Ville-d'Avray (92), commune résidentielle nichée entre les forêts de Fausses-Reposes et de Meudon, est célèbre pour ses étangs immortalisés par Corot et sa proximité immédiate avec Versailles et le plateau de Vélizy. Tissu de TPE indépendantes, professions libérales, cabinets de conseil et PME tertiaires ouest-parisien. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ville-d'Avray (92). Nous accompagnons tous types d'activités : TPE indépendantes, professions libérales, cabinets de conseil, PME tertiaires du secteur ouest-parisien, commerçants de proximité et artisans davraysiens. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ville-d'Avray (92). Nous accompagnons tous types d'activités : TPE indépendantes, professions libérales, cabinets de conseil, PME tertiaires du secteur ouest-parisien, commerçants de proximité et artisans davraysiens. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ville-d'Avray (92). Nous accompagnons tous types d'activités : TPE indépendantes, professions libérales, cabinets de conseil, PME tertiaires du secteur ouest-parisien, commerçants de proximité et artisans davraysiens. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ville-d'Avray (92). Nous accompagnons tous types d'activités : TPE indépendantes, professions libérales, cabinets de conseil, PME tertiaires du secteur ouest-parisien, commerçants de proximité et artisans davraysiens. Audit sur place sur mesure.",
   seoHook: "professions libérales & services tertiaires",
   ecosystemFr:
     "Ville-d'Avray est une commune résidentielle prisée des Hauts-de-Seine, entre forêt de Fausses-Reposes et étangs de Corot, à 12 km de Paris et 3 km de Versailles. Tissu économique dominé par les professions libérales, TPE de conseil, cabinets d'architectes et PME tertiaires. Proximité immédiate du pôle d'activités Vélizy-Villacoublay et du campus technologique de Saclay.",
@@ -48,8 +48,8 @@ export const VILLE_D_AVRAY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Ville-d'Avray et dans l'ouest parisien ?",
-      a: "Oui, Axion-IA intervient à Ville-d'Avray et dans tout le secteur ouest-parisien (Sèvres, Chaville, Marnes-la-Coquette, Versailles, Vélizy-Villacoublay).",
+      q: "Axion-IA.com intervient-il à Ville-d'Avray et dans l'ouest parisien ?",
+      a: "Oui, Axion-IA.com intervient à Ville-d'Avray et dans tout le secteur ouest-parisien (Sèvres, Chaville, Marnes-la-Coquette, Versailles, Vélizy-Villacoublay).",
     },
     {
       q: "Quel est le tarif d'un audit IA à Ville-d'Avray  ?",

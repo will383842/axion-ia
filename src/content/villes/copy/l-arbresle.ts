@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const L_ARBRESLE_COPY: VilleCopy = {
   pitchFr:
-    "L'Arbresle (69), commune du nord-ouest lyonnais dans le Rhône, est positionnée dans la vallée de la Brévenne à mi-chemin entre Lyon et Tarare. Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces, professions libérales. Axion-IA opère sur l'ensemble des activités professionnelles locales du NO lyonnais.",
+    "L'Arbresle (69), commune du nord-ouest lyonnais dans le Rhône, est positionnée dans la vallée de la Brévenne à mi-chemin entre Lyon et Tarare. Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces, professions libérales. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du NO lyonnais.",
   pitchEn:
-    "L'Arbresle (69), commune du nord-ouest lyonnais dans le Rhône, est positionnée dans la vallée de la Brévenne à mi-chemin entre Lyon et Tarare. Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces, professions libérales. Axion-IA opère sur l'ensemble des activités professionnelles locales du NO lyonnais.",
+    "L'Arbresle (69), commune du nord-ouest lyonnais dans le Rhône, est positionnée dans la vallée de la Brévenne à mi-chemin entre Lyon et Tarare. Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces, professions libérales. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du NO lyonnais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à L'Arbresle (69). Nous accompagnons tous types d'activités : PME tertiaires et industrielles NO lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la vallée de la Brévenne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à L'Arbresle (69). Nous accompagnons tous types d'activités : PME tertiaires et industrielles NO lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la vallée de la Brévenne.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à L'Arbresle (69). Nous accompagnons tous types d'activités : PME tertiaires et industrielles NO lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la vallée de la Brévenne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à L'Arbresle (69). Nous accompagnons tous types d'activités : PME tertiaires et industrielles NO lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la vallée de la Brévenne.",
   seoHook: "tertiaires vallée & industrielles lyonnais",
   ecosystemFr:
     "L'Arbresle est positionnée dans la vallée de la Brévenne (NO lyonnais), à mi-chemin entre Lyon et Tarare. Tissu PME tertiaires et industrielles, TPE artisanat BTP, commerces de proximité, professions libérales installées.",
@@ -48,8 +48,8 @@ export const L_ARBRESLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à L'Arbresle et vallée Brévenne ?",
-      a: "Oui, Axion-IA intervient à L'Arbresle et toute la vallée de la Brévenne (Lentilly à 5 min, Tarare à 15 min, Sain-Bel). Consultants depuis Lyon (30 min TER ou voiture).",
+      q: "Axion-IA.com intervient-il à L'Arbresle et vallée Brévenne ?",
+      a: "Oui, Axion-IA.com intervient à L'Arbresle et dans toute la vallée de la Brévenne (Lentilly, Tarare, Sain-Bel).",
     },
     {
       q: "Travaillez-vous avec les PME tertiaires et industrielles ?",
@@ -64,8 +64,8 @@ export const L_ARBRESLE_COPY: VilleCopy = {
       a: "Pour les TPE artisans BTP et commerçants à L'Arbresle, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1.",
     },
     {
-      q: "Comment se passe une mission depuis Lyon ?",
-      a: "Nos consultants viennent de Lyon (30 min TER ou voiture). Coûts de déplacement séparés du forfait, tarifs transparents.",
+      q: "Comment se déroule une mission à L'Arbresle ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à L'Arbresle, comme partout en France, ou à distance.",
     },
   ],
 };

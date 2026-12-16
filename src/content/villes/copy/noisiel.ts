@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const NOISIEL_COPY: VilleCopy = {
   pitchFr:
-    "Noisiel (77), commune de Seine-et-Marne au coeur de Marne-la-Vallée, abrite un tissu économique dynamique porté par la Cité Descartes (pôle recherche et innovation) et les zones d'activités tertiaires. TPE/PME de services, conseil, numérique, commerce et professions libérales. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Noisiel (77), commune de Seine-et-Marne au coeur de Marne-la-Vallée, abrite un tissu économique dynamique porté par la Cité Descartes (pôle recherche et innovation) et les zones d'activités tertiaires. TPE/PME de services, conseil, numérique, commerce et professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Noisiel (77), commune de Seine-et-Marne au coeur de Marne-la-Vallée, abrite un tissu économique dynamique porté par la Cité Descartes (pôle recherche et innovation) et les zones d'activités tertiaires. TPE/PME de services, conseil, numérique, commerce et professions libérales. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Noisiel (77), commune de Seine-et-Marne au coeur de Marne-la-Vallée, abrite un tissu économique dynamique porté par la Cité Descartes (pôle recherche et innovation) et les zones d'activités tertiaires. TPE/PME de services, conseil, numérique, commerce et professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Noisiel (77). Nous accompagnons TPE et PME : entreprises tertiaires et numériques du pôle Marne-la-Vallée, commerces, prestataires de services, professions libérales et indépendants du bassin Noisiel-Torcy-Champs-sur-Marne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Noisiel (77). Nous accompagnons TPE et PME : entreprises tertiaires et numériques du pôle Marne-la-Vallée, commerces, prestataires de services, professions libérales et indépendants du bassin Noisiel-Torcy-Champs-sur-Marne. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Noisiel (77). Nous accompagnons TPE et PME : entreprises tertiaires et numériques du pôle Marne-la-Vallée, commerces, prestataires de services, professions libérales et indépendants du bassin Noisiel-Torcy-Champs-sur-Marne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Noisiel (77). Nous accompagnons TPE et PME : entreprises tertiaires et numériques du pôle Marne-la-Vallée, commerces, prestataires de services, professions libérales et indépendants du bassin Noisiel-Torcy-Champs-sur-Marne. Audit sur place sur mesure.",
   seoHook: "services aux & numérique développement",
   ecosystemFr:
     "Noisiel est un pôle tertiaire de Marne-la-Vallée, à proximité de la Cité Descartes (recherche, innovation, université) et du centre commercial Bay 1. Tissu TPE/PME services aux entreprises, conseil, numérique, commerce, restauration. Patrimoine industriel historique (ancienne chocolaterie Menier, classée monument historique).",
@@ -48,8 +48,8 @@ export const NOISIEL_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Noisiel et dans le pôle Marne-la-Vallée ?",
-      a: "Oui, Axion-IA intervient à Noisiel et dans tout le pôle Marne-la-Vallée (Torcy, Champs-sur-Marne, Lognes, Bussy-Saint-Georges). Nos consultants se déplacent depuis Paris via RER A (35 min gare Noisiel).",
+      q: "Axion-IA.com intervient-il à Noisiel et dans le pôle Marne-la-Vallée ?",
+      a: "Oui, Axion-IA.com intervient à Noisiel et dans tout le pôle Marne-la-Vallée (Torcy, Champs-sur-Marne, Lognes, Bussy-Saint-Georges). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le prix d'un audit IA à Noisiel ?",
@@ -64,8 +64,8 @@ export const NOISIEL_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention sur site demi-journée ou journée, coaching 1-to-1, implémentation IA métier. Cas typiques : automatisation devis, CRM intelligent, gestion documentaire, facturation assistée.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Noisiel ?",
-      a: "Nos consultants interviennent à Noisiel (35 min depuis Paris via RER A gare Noisiel, ou 40 min en voiture via A4). Intervention dans vos locaux, atelier pratique avec vos équipes, livraison d'outils configurés.",
+      q: "Comment se déroule une mission Axion-IA.com à Noisiel ?",
+      a: "Nous intervenons partout en France, sur place ou à distance. Intervention dans vos locaux, atelier pratique avec vos équipes, livraison d'outils configurés.",
     },
   ],
 };

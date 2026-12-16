@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ABLON_SUR_SEINE_COPY: VilleCopy = {
   pitchFr:
-    "À Ablon-sur-Seine (94), petite commune résidentielle des bords de Seine du Val-de-Marne, entre Villeneuve-le-Roi et Athis-Mons et à deux pas d'Orly, Axion-IA accompagne les TPE et PME de proximité. Artisans et prestataires de services, commerces de centre-bourg, professions libérales, petites PME tertiaires et restauration : nous concevons des usages IA concrets pour alléger la gestion et faire gagner du temps aux dirigeants.",
+    "À Ablon-sur-Seine (94), petite commune résidentielle des bords de Seine du Val-de-Marne, entre Villeneuve-le-Roi et Athis-Mons et à deux pas d'Orly, Axion-IA.com accompagne les TPE et PME de proximité. Artisans et prestataires de services, commerces de centre-bourg, professions libérales, petites PME tertiaires et restauration : nous concevons des usages IA concrets pour alléger la gestion et faire gagner du temps aux dirigeants.",
   pitchEn:
-    "À Ablon-sur-Seine (94), petite commune résidentielle des bords de Seine du Val-de-Marne, entre Villeneuve-le-Roi et Athis-Mons et à deux pas d'Orly, Axion-IA accompagne les TPE et PME de proximité. Artisans et prestataires de services, commerces de centre-bourg, professions libérales, petites PME tertiaires et restauration : nous concevons des usages IA concrets pour alléger la gestion et faire gagner du temps aux dirigeants.",
+    "À Ablon-sur-Seine (94), petite commune résidentielle des bords de Seine du Val-de-Marne, entre Villeneuve-le-Roi et Athis-Mons et à deux pas d'Orly, Axion-IA.com accompagne les TPE et PME de proximité. Artisans et prestataires de services, commerces de centre-bourg, professions libérales, petites PME tertiaires et restauration : nous concevons des usages IA concrets pour alléger la gestion et faire gagner du temps aux dirigeants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ablon-sur-Seine (Val-de-Marne) auprès des TPE et PME, en priorité les très petites entreprises, puis les PME. Nous accompagnons les artisans et prestataires de services, les commerces de centre-bourg, les professions libérales, les petites PME tertiaires et la restauration de cette commune des bords de Seine proche d'Orly. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ablon-sur-Seine (Val-de-Marne) auprès des TPE et PME, en priorité les très petites entreprises, puis les PME. Nous accompagnons les artisans et prestataires de services, les commerces de centre-bourg, les professions libérales, les petites PME tertiaires et la restauration de cette commune des bords de Seine proche d'Orly. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ablon-sur-Seine (Val-de-Marne) auprès des TPE et PME, en priorité les très petites entreprises, puis les PME. Nous accompagnons les artisans et prestataires de services, les commerces de centre-bourg, les professions libérales, les petites PME tertiaires et la restauration de cette commune des bords de Seine proche d'Orly. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ablon-sur-Seine (Val-de-Marne) auprès des TPE et PME, en priorité les très petites entreprises, puis les PME. Nous accompagnons les artisans et prestataires de services, les commerces de centre-bourg, les professions libérales, les petites PME tertiaires et la restauration de cette commune des bords de Seine proche d'Orly. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
   seoHook: "artisanat & commerce centre-bourg",
   ecosystemFr:
     "Ablon-sur-Seine est une petite commune résidentielle des bords de Seine du Val-de-Marne, nichée entre Villeneuve-le-Roi et Athis-Mons, à proximité immédiate de l'aéroport d'Orly. Son économie repose sur un tissu de proximité : TPE artisanales et de services, commerces de centre-bourg, professions libérales, petites PME tertiaires et restauration. Bien desservie par le RER C qui relie Paris-Austerlitz en 25 minutes, la commune offre aux petites structures un cadre propice à des usages IA simples qui font gagner du temps sur les devis, la prise de rendez-vous et la relation client.",
@@ -52,8 +52,8 @@ export const ABLON_SUR_SEINE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Ablon-sur-Seine et dans le Val-de-Marne ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME d'Ablon-sur-Seine et du secteur des bords de Seine sud. Nos consultants se déplacent sur site, à 25 minutes de Paris-Austerlitz par le RER C (gare sur place), ou interviennent en visio.",
+      q: "Axion-IA.com intervient-il à Ablon-sur-Seine et dans le Val-de-Marne ?",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME d'Ablon-sur-Seine et du secteur des bords de Seine sud. Axion IA intervient partout en France, sur site ou à distance.",
     },
     {
       q: "Travaillez-vous avec les TPE et artisans d'Ablon-sur-Seine ?",
@@ -69,7 +69,7 @@ export const ABLON_SUR_SEINE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Ablon-sur-Seine ?",
-      a: "Ablon-sur-Seine est à 25 minutes de Paris-Austerlitz par le RER C, avec sa gare sur place, et à 10 minutes d'Orly. Nos consultants se déplacent sur site ou interviennent en visio.",
+      a: "Nos consultants se déplacent sur site ou interviennent en visio.",
     },
   ],
 };

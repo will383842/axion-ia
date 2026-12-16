@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CARQUEIRANNE_COPY: VilleCopy = {
   pitchFr:
-    "Carqueiranne (83), station balnéaire du littoral toulonnais entre Hyères et Le Pradet, est connue pour son port de plaisance, sa pêche traditionnelle et son cadre méditerranéen. Tissu de TPE pêche, nautisme, restauration et PME du tourisme et de l'hôtellerie. Axion-IA accompagne tout le tissu professionnel local.",
+    "Carqueiranne (83), station balnéaire du littoral toulonnais entre Hyères et Le Pradet, est connue pour son port de plaisance, sa pêche traditionnelle et son cadre méditerranéen. Tissu de TPE pêche, nautisme, restauration et PME du tourisme et de l'hôtellerie. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Carqueiranne (83), station balnéaire du littoral toulonnais entre Hyères et Le Pradet, est connue pour son port de plaisance, sa pêche traditionnelle et son cadre méditerranéen. Tissu de TPE pêche, nautisme, restauration et PME du tourisme et de l'hôtellerie. Axion-IA accompagne tout le tissu professionnel local.",
+    "Carqueiranne (83), station balnéaire du littoral toulonnais entre Hyères et Le Pradet, est connue pour son port de plaisance, sa pêche traditionnelle et son cadre méditerranéen. Tissu de TPE pêche, nautisme, restauration et PME du tourisme et de l'hôtellerie. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Carqueiranne (83). Nous accompagnons TPE pêcheurs, restaurateurs, professionnels du nautisme et PME du tourisme et de l'hôtellerie du littoral toulonnais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Carqueiranne (83). Nous accompagnons TPE pêcheurs, restaurateurs, professionnels du nautisme et PME du tourisme et de l'hôtellerie du littoral toulonnais. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Carqueiranne (83). Nous accompagnons TPE pêcheurs, restaurateurs, professionnels du nautisme et PME du tourisme et de l'hôtellerie du littoral toulonnais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Carqueiranne (83). Nous accompagnons TPE pêcheurs, restaurateurs, professionnels du nautisme et PME du tourisme et de l'hôtellerie du littoral toulonnais. Audit sur place sur mesure.",
   seoHook: "pêche artisanale & nautisme port",
   ecosystemFr:
     "Carqueiranne est une station balnéaire familiale du littoral est-toulonnais. Économie tirée par le tourisme estival, la pêche artisanale (port des Salettes), le nautisme et la plaisance, la restauration de poisson et les commerces de proximité. Tissu de TPE/PME marines et tourisme dans la rade d'Hyères.",
@@ -48,8 +48,8 @@ export const CARQUEIRANNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Carqueiranne et sur le littoral toulonnais ?",
-      a: "Oui, Axion-IA intervient à Carqueiranne et sur tout le littoral est-toulonnais (Hyères, Le Pradet, La Garde, La Crau). Proximité immédiate de l'aéroport Toulon-Hyères.",
+      q: "Axion-IA.com intervient-il à Carqueiranne et sur le littoral toulonnais ?",
+      a: "Oui, Axion-IA.com intervient à Carqueiranne et sur tout le littoral est-toulonnais (Hyères, Le Pradet, La Garde, La Crau). Axion IA intervient partout en France, sur site ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour un restaurant de poisson à Carqueiranne ?",

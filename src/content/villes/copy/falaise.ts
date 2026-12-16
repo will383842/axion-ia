@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FALAISE_COPY: VilleCopy = {
   pitchFr:
-    "Falaise (14), sous-préfecture du Calvados, est la ville natale de Guillaume le Conquérant. Son château médiéval domine la ville. Pôle économique entre bocage et plaine de Caen, tissu TPE artisans BTP, PME industrielles et agroalimentaires, commerces, professions libérales. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Falaise (14), sous-préfecture du Calvados, est la ville natale de Guillaume le Conquérant. Son château médiéval domine la ville. Pôle économique entre bocage et plaine de Caen, tissu TPE artisans BTP, PME industrielles et agroalimentaires, commerces, professions libérales. Axion-IA.com y mène ses missions auprès des organisations locales.",
   pitchEn:
-    "Falaise (14), sous-préfecture du Calvados, est la ville natale de Guillaume le Conquérant. Son château médiéval domine la ville. Pôle économique entre bocage et plaine de Caen, tissu TPE artisans BTP, PME industrielles et agroalimentaires, commerces, professions libérales. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Falaise (14), sous-préfecture du Calvados, est la ville natale de Guillaume le Conquérant. Son château médiéval domine la ville. Pôle économique entre bocage et plaine de Caen, tissu TPE artisans BTP, PME industrielles et agroalimentaires, commerces, professions libérales. Axion-IA.com y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Falaise (14). Nous accompagnons tous types d'activités : TPE artisans BTP et commerçants, PME industrielles et agroalimentaires, acteurs du tourisme patrimoine (château Guillaume le Conquérant), professions libérales et services aux entreprises du pays de Falaise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Falaise (14). Nous accompagnons tous types d'activités : TPE artisans BTP et commerçants, PME industrielles et agroalimentaires, acteurs du tourisme patrimoine (château Guillaume le Conquérant), professions libérales et services aux entreprises du pays de Falaise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Falaise (14). Nous accompagnons tous types d'activités : TPE artisans BTP et commerçants, PME industrielles et agroalimentaires, acteurs du tourisme patrimoine (château Guillaume le Conquérant), professions libérales et services aux entreprises du pays de Falaise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Falaise (14). Nous accompagnons tous types d'activités : TPE artisans BTP et commerçants, PME industrielles et agroalimentaires, acteurs du tourisme patrimoine (château Guillaume le Conquérant), professions libérales et services aux entreprises du pays de Falaise.",
   seoHook: "industrie & agroalimentaire normand",
   ecosystemFr:
     "Falaise est une sous-préfecture du Calvados, célèbre comme ville natale de Guillaume le Conquérant (château XIIe siècle). Pôle économique entre bocage normand et plaine de Caen. Tissu PME industrielles (plasturgie, métallurgie), agroalimentaire, TPE artisans BTP, commerces centre-ville, tourisme patrimoine.",
@@ -48,8 +48,8 @@ export const FALAISE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Falaise et dans le pays de Falaise ?",
-      a: "Oui, Axion-IA intervient à Falaise et tout le pays de Falaise (Potigny, Morteaux-Couliboeuf, Saint-Pierre-Canivet). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Falaise et dans le pays de Falaise ?",
+      a: "Oui, Axion-IA.com intervient à Falaise et tout le pays de Falaise (Potigny, Morteaux-Couliboeuf, Saint-Pierre-Canivet). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les PME industrielles de Falaise ?",
@@ -65,7 +65,7 @@ export const FALAISE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Falaise ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement direct sur site (usine, atelier, commerce, cabinet). Pour les multi-jours, hébergement local possible.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement direct sur site (usine, atelier, commerce, cabinet).",
     },
   ],
 };

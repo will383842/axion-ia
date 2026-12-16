@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const RIVESALTES_COPY: VilleCopy = {
   pitchFr:
-    "Rivesaltes (66), cité viticole réputée pour son AOC Muscat et ville natale du Maréchal Joffre, fait partie de Perpignan Méditerranée Métropole. Tissu TPE artisans, PME viticulture et négoce, zones d'activités, commerces, logistique. Axion-IA collabore avec toutes les structures locales de la vallée de l'Agly.",
+    "Rivesaltes (66), cité viticole réputée pour son AOC Muscat et ville natale du Maréchal Joffre, fait partie de Perpignan Méditerranée Métropole. Tissu TPE artisans, PME viticulture et négoce, zones d'activités, commerces, logistique. Axion-IA.com collabore avec toutes les structures locales de la vallée de l'Agly.",
   pitchEn:
-    "Rivesaltes (66), cité viticole réputée pour son AOC Muscat et ville natale du Maréchal Joffre, fait partie de Perpignan Méditerranée Métropole. Tissu TPE artisans, PME viticulture et négoce, zones d'activités, commerces, logistique. Axion-IA collabore avec toutes les structures locales de la vallée de l'Agly.",
+    "Rivesaltes (66), cité viticole réputée pour son AOC Muscat et ville natale du Maréchal Joffre, fait partie de Perpignan Méditerranée Métropole. Tissu TPE artisans, PME viticulture et négoce, zones d'activités, commerces, logistique. Axion-IA.com collabore avec toutes les structures locales de la vallée de l'Agly.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rivesaltes (66). Nous accompagnons tous types d'activités : TPE artisans, PME viticulture et négoce, commerçants, professionnels des zones d'activités, indépendants et professions libérales de Perpignan Méditerranée Métropole.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rivesaltes (66). Nous accompagnons tous types d'activités : TPE artisans, PME viticulture et négoce, commerçants, professionnels des zones d'activités, indépendants et professions libérales de Perpignan Méditerranée Métropole.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rivesaltes (66). Nous accompagnons tous types d'activités : TPE artisans, PME viticulture et négoce, commerçants, professionnels des zones d'activités, indépendants et professions libérales de Perpignan Méditerranée Métropole.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rivesaltes (66). Nous accompagnons tous types d'activités : TPE artisans, PME viticulture et négoce, commerçants, professionnels des zones d'activités, indépendants et professions libérales de Perpignan Méditerranée Métropole.",
   seoHook: "viticulture négoce & zones d'activités",
   ecosystemFr:
     "Rivesaltes est une cité viticole historique au nord de Perpignan, à la confluence de l'Agly et de la Têt. AOC Muscat de Rivesaltes et Rivesaltes (vins doux naturels). Zones d'activités économiques, proximité aéroport Perpignan-Rivesaltes, négoce viticole, TPE artisanat, commerces.",
@@ -48,8 +48,8 @@ export const RIVESALTES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Rivesaltes et la vallée de l'Agly ?",
-      a: "Oui, Axion-IA intervient à Rivesaltes et toute la vallée de l'Agly (Saint-Estève à 5 min, Espira-de-l'Agly, Baixas, Cases-de-Pène). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Rivesaltes et la vallée de l'Agly ?",
+      a: "Oui, Axion-IA.com intervient à Rivesaltes et dans toute la vallée de l'Agly (Saint-Estève, Espira-de-l'Agly, Baixas, Cases-de-Pène). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les viticulteurs AOC Muscat et Rivesaltes ?",
@@ -65,7 +65,7 @@ export const RIVESALTES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Rivesaltes ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Aéroport Perpignan-Rivesaltes à 3 min. Missions sur site dans votre cave, bureau ou commerce. Visio possible. Tarifs publics.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Missions sur site dans votre cave, bureau ou commerce. Visio possible. Tarifs publics.",
     },
   ],
 };

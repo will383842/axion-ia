@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MANTES_LA_VILLE_COPY: VilleCopy = {
   pitchFr:
-    "Mantes-la-Ville, ville des Yvelines (78) en banlieue ouest francilienne, s'inscrit dans le bassin industriel mantois (proximité Renault Flins-Aubergenville, Safran Buchelay) et accueille un tissu mixte TPE/PME tous secteurs : industrie/sous-traitance, artisanat BTP, commerces, services. Axion-IA opère pour toutes les structures économiques de la commune du Mantois.",
+    "Mantes-la-Ville, ville des Yvelines (78) en banlieue ouest francilienne, s'inscrit dans le bassin industriel mantois (proximité Renault Flins-Aubergenville, Safran Buchelay) et accueille un tissu mixte TPE/PME tous secteurs : industrie/sous-traitance, artisanat BTP, commerces, services. Axion-IA.com opère pour toutes les structures économiques de la commune du Mantois.",
   pitchEn:
-    "Mantes-la-Ville, ville des Yvelines (78) en banlieue ouest francilienne, s'inscrit dans le bassin industriel mantois (proximité Renault Flins-Aubergenville, Safran Buchelay) et accueille un tissu mixte TPE/PME tous secteurs : industrie/sous-traitance, artisanat BTP, commerces, services. Axion-IA opère pour toutes les structures économiques de la commune du Mantois.",
+    "Mantes-la-Ville, ville des Yvelines (78) en banlieue ouest francilienne, s'inscrit dans le bassin industriel mantois (proximité Renault Flins-Aubergenville, Safran Buchelay) et accueille un tissu mixte TPE/PME tous secteurs : industrie/sous-traitance, artisanat BTP, commerces, services. Axion-IA.com opère pour toutes les structures économiques de la commune du Mantois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mantes-la-Ville (78). Nous accompagnons tous types d'activités : industriels et sous-traitants automobiles/aéronautiques (bassin Renault Flins-Safran Buchelay), TPE artisans BTP, commerçants, PME tertiaires mantevillois, professions libérales et services publics du bassin Mantois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mantes-la-Ville (78). Nous accompagnons tous types d'activités : industriels et sous-traitants automobiles/aéronautiques (bassin Renault Flins-Safran Buchelay), TPE artisans BTP, commerçants, PME tertiaires mantevillois, professions libérales et services publics du bassin Mantois.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mantes-la-Ville (78). Nous accompagnons tous types d'activités : industriels et sous-traitants automobiles/aéronautiques (bassin Renault Flins-Safran Buchelay), TPE artisans BTP, commerçants, PME tertiaires mantevillois, professions libérales et services publics du bassin Mantois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mantes-la-Ville (78). Nous accompagnons tous types d'activités : industriels et sous-traitants automobiles/aéronautiques (bassin Renault Flins-Safran Buchelay), TPE artisans BTP, commerçants, PME tertiaires mantevillois, professions libérales et services publics du bassin Mantois.",
   seoHook: "industrie automobile & aéronautique r&d",
   ecosystemFr:
     "Mantes-la-Ville s'intègre au bassin industriel mantois : proximité immédiate site Renault Flins-Aubergenville (4 000 emplois, usine reconvertie batteries-recyclage), Safran Buchelay (R&D moteurs), tissu dense de sous-traitants automobile/aéronautique. Activité commerce centre-ville, TPE artisans BTP, PME tertiaires, services aux entreprises industrielles.",
@@ -49,7 +49,7 @@ export const MANTES_LA_VILLE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Mantes-la-Ville des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le bassin industriel mantois, à deux pas du site Renault Flins-Aubergenville reconverti aux batteries et au recyclage et de la R&D moteurs Safran à Buchelay, avec son tissu dense de sous-traitants automobile-aéronautique, d'artisans BTP et de commerces du centre-ville mantevillois. Que vous soyez sur la zone d'activité du Mantois, en atelier ou en boutique, on greffe l'IA sur votre existant ou on construit IA-native. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Mantes-la-Ville, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Mantes-la-Ville des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le bassin industriel mantois, à deux pas du site Renault Flins-Aubergenville reconverti aux batteries et au recyclage et de la R&D moteurs Safran à Buchelay, avec son tissu dense de sous-traitants automobile-aéronautique, d'artisans BTP et de commerces du centre-ville mantevillois. Que vous soyez sur la zone d'activité du Mantois, en atelier ou en boutique, on greffe l'IA sur votre existant ou on construit IA-native. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Mantes-la-Ville, itérations à distance.",
         whyHere: [
           "Bassin industriel automobile et aéronautique : autour du site Renault Flins-Aubergenville (reconversion batteries-recyclage, plusieurs milliers d'emplois) et de la R&D moteurs Safran à Buchelay gravite un réseau dense de sous-traitants. Terrain idéal pour des portails fournisseurs, des plateformes de suivi qualité et des agents d'automatisation branchés sur l'ERP ou le MES, avec confidentialité industrielle stricte et hébergement UE.",
           "Tissu mixte de TPE artisans BTP du Mantois — plombiers, électriciens, menuisiers, peintres autour du centre-ville mantevillois et des zones d'activité : on greffe l'IA sur l'existant (agent de prise de RDV, devis chantier automatisé, classification de photos de chantier) ou on construit une vitrine claire mobile-first sans refonte coûteuse, pensée pour des artisans souvent sur le terrain.",
@@ -80,7 +80,7 @@ export const MANTES_LA_VILLE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentés et transférables. Vos équipes du Mantois pilotent l'outil en autonomie, sans verrou ni abonnement imposé ; on forme vos référents et on reste disponible pour un transfert vers un prestataire local francilien si besoin.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentés et transférables. Vos équipes du Mantois pilotent l'outil en autonomie, sans verrou ni abonnement imposé ; on forme vos référents, et la documentation est transférable à un prestataire local francilien si besoin.",
           },
         ],
         pricing: [
@@ -106,7 +106,7 @@ export const MANTES_LA_VILLE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs industriels du Mantois et leurs filières (mobilité électrique, recyclage batteries, R&D moteurs) : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit, gouvernance data et conformité AI Act.",
+              "Programmes pluriannuels pour les grands employeurs industriels du Mantois et leurs filières (mobilité électrique, recyclage batteries, R&D moteurs) : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit, gouvernance data et conformité AI Act.",
           },
         ],
         faq: [
@@ -135,7 +135,7 @@ export const MANTES_LA_VILLE_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, le périmètre est posé avant le premier sprint. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine cadence industrielle ou en saison commerciale. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou ni abonnement imposé. Tout est documenté et transférable à un prestataire local francilien ou repris en interne par vos équipes du Mantois.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Mantes-la-Ville des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le bassin industriel mantois, à deux pas du site Renault Flins-Aubergenville reconverti aux batteries et au recyclage et de la R&D moteurs Safran à Buchelay, avec son tissu dense de sous-traitants automobile-aéronautique, d'artisans BTP et de commerces du centre-ville mantevillois. Que vous soyez sur la zone d'activité du Mantois, en atelier ou en boutique, on greffe l'IA sur votre existant ou on construit IA-native. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Mantes-la-Ville, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Mantes-la-Ville des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le bassin industriel mantois, à deux pas du site Renault Flins-Aubergenville reconverti aux batteries et au recyclage et de la R&D moteurs Safran à Buchelay, avec son tissu dense de sous-traitants automobile-aéronautique, d'artisans BTP et de commerces du centre-ville mantevillois. Que vous soyez sur la zone d'activité du Mantois, en atelier ou en boutique, on greffe l'IA sur votre existant ou on construit IA-native. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Mantes-la-Ville, itérations à distance.",
         whyHere: [
           "Bassin industriel automobile et aéronautique : autour du site Renault Flins-Aubergenville (reconversion batteries-recyclage, plusieurs milliers d'emplois) et de la R&D moteurs Safran à Buchelay gravite un réseau dense de sous-traitants. Terrain idéal pour des portails fournisseurs, des plateformes de suivi qualité et des agents d'automatisation branchés sur l'ERP ou le MES, avec confidentialité industrielle stricte et hébergement UE.",
           "Tissu mixte de TPE artisans BTP du Mantois — plombiers, électriciens, menuisiers, peintres autour du centre-ville mantevillois et des zones d'activité : on greffe l'IA sur l'existant (agent de prise de RDV, devis chantier automatisé, classification de photos de chantier) ou on construit une vitrine claire mobile-first sans refonte coûteuse, pensée pour des artisans souvent sur le terrain.",
@@ -166,7 +166,7 @@ export const MANTES_LA_VILLE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentés et transférables. Vos équipes du Mantois pilotent l'outil en autonomie, sans verrou ni abonnement imposé ; on forme vos référents et on reste disponible pour un transfert vers un prestataire local francilien si besoin.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentés et transférables. Vos équipes du Mantois pilotent l'outil en autonomie, sans verrou ni abonnement imposé ; on forme vos référents, et la documentation est transférable à un prestataire local francilien si besoin.",
           },
         ],
         pricing: [
@@ -192,7 +192,7 @@ export const MANTES_LA_VILLE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs industriels du Mantois et leurs filières (mobilité électrique, recyclage batteries, R&D moteurs) : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit, gouvernance data et conformité AI Act.",
+              "Programmes pluriannuels pour les grands employeurs industriels du Mantois et leurs filières (mobilité électrique, recyclage batteries, R&D moteurs) : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit, gouvernance data et conformité AI Act.",
           },
         ],
         faq: [
@@ -225,8 +225,8 @@ export const MANTES_LA_VILLE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Mantes-la-Ville et Mantois ?",
-      a: "Oui, Axion-IA intervient à Mantes-la-Ville et tout le bassin Mantois (Mantes-la-Jolie, Buchelay, Aubergenville, Flins-sur-Seine, Limay). Couverture également Vexin yvelinois et accès Paris (35 min RER E ou Transilien J).",
+      q: "Axion-IA.com intervient-il à Mantes-la-Ville et Mantois ?",
+      a: "Oui, Axion-IA.com intervient à Mantes-la-Ville et tout le bassin Mantois (Mantes-la-Jolie, Buchelay, Aubergenville, Flins-sur-Seine, Limay).",
     },
     {
       q: "Travaillez-vous avec les sous-traitants Renault Flins / Safran ?",
@@ -241,8 +241,8 @@ export const MANTES_LA_VILLE_COPY: VilleCopy = {
       a: "Pour les commerçants et professions libérales mantevillois, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation pratique, coaching 1-to-1. Cas IA : agents IA fidélité client, automatisation gestion RDV, transcription consultations, classification dossiers. RGPD strict.",
     },
     {
-      q: "Comment se déroule une mission depuis Paris ?",
-      a: "Nos consultants viennent de Paris en RER E récent (35 min Mantes-la-Jolie) ou Transilien J/N pour les missions sur site à Mantes-la-Ville. Pour les multi-jours, hébergement local possible.",
+      q: "Comment se déroule une mission Axion-IA.com à Mantes-la-Ville ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

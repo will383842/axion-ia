@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GUILERS_COPY: VilleCopy = {
   pitchFr:
-    "Guilers (29), commune résidentielle de Brest Métropole dans le Finistère, offre un cadre de vie attractif en périphérie ouest de Brest. TPE artisanales, commerces de proximité, professions libérales, PME de services et prestataires. Axion-IA répond aux besoins des activités professionnelles présentes de la métropole brestoise.",
+    "Guilers (29), commune résidentielle de Brest Métropole dans le Finistère, offre un cadre de vie attractif en périphérie ouest de Brest. TPE artisanales, commerces de proximité, professions libérales, PME de services et prestataires. Axion-IA.com répond aux besoins des activités professionnelles présentes de la métropole brestoise.",
   pitchEn:
-    "Guilers (29), commune résidentielle de Brest Métropole dans le Finistère, offre un cadre de vie attractif en périphérie ouest de Brest. TPE artisanales, commerces de proximité, professions libérales, PME de services et prestataires. Axion-IA répond aux besoins des activités professionnelles présentes de la métropole brestoise.",
+    "Guilers (29), commune résidentielle de Brest Métropole dans le Finistère, offre un cadre de vie attractif en périphérie ouest de Brest. TPE artisanales, commerces de proximité, professions libérales, PME de services et prestataires. Axion-IA.com répond aux besoins des activités professionnelles présentes de la métropole brestoise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Guilers (29). Nous accompagnons tous types d'activités : TPE artisanales et commerçants guilériens, PME de services de Brest Métropole, professions libérales, indépendants et prestataires implantés sur la commune.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Guilers (29). Nous accompagnons tous types d'activités : TPE artisanales et commerçants guilériens, PME de services de Brest Métropole, professions libérales, indépendants et prestataires implantés sur la commune.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Guilers (29). Nous accompagnons tous types d'activités : TPE artisanales et commerçants guilériens, PME de services de Brest Métropole, professions libérales, indépendants et prestataires implantés sur la commune.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Guilers (29). Nous accompagnons tous types d'activités : TPE artisanales et commerçants guilériens, PME de services de Brest Métropole, professions libérales, indépendants et prestataires implantés sur la commune.",
   ecosystemFr:
     "Guilers est une commune résidentielle de Brest Métropole, en périphérie ouest de Brest. Son tissu économique repose sur les commerces de proximité, TPE artisanales BTP, professions libérales et PME de services. La commune bénéficie pleinement du dynamisme économique de la métropole brestoise, notamment les secteurs maritime, défense et numérique.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const GUILERS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Guilers et dans Brest Métropole ?",
-      a: "Oui, Axion-IA intervient à Guilers et dans toute Brest Métropole (Brest, Plouzané, Gouesnou, Bohars, Le Relecq-Kerhuon, Plougastel-Daoulas). Couverture complète de l'agglomération brestoise et accès Pays d'Iroise.",
+      q: "Axion-IA.com intervient-il à Guilers et dans Brest Métropole ?",
+      a: "Oui, Axion-IA.com intervient à Guilers et dans toute Brest Métropole (Brest, Plouzané, Gouesnou, Bohars, Le Relecq-Kerhuon, Plougastel-Daoulas). Couverture complète de l'agglomération brestoise et accès Pays d'Iroise.",
     },
     {
       q: "Travaillez-vous avec les professions libérales et PME de services de Guilers ?",
@@ -65,7 +65,7 @@ export const GUILERS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Guilers ?",
-      a: "Nos consultants interviennent depuis Brest centre (10 min) ou se déplacent directement dans vos locaux. Tarifs publics et transparents.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Tarifs publics et transparents.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VALLEIRY_COPY: VilleCopy = {
   pitchFr:
-    "Valleiry (74), commune frontalière du Grand Genève en Haute-Savoie, bénéficie de la dynamique transfrontalière franco-suisse avec un tissu de TPE/PME de services, artisans BTP, commerces, professions libérales et entreprises liées au bassin d'emploi genevois. Axion-IA collabore avec toutes les structures locales du Genevois français.",
+    "Valleiry (74), commune frontalière du Grand Genève en Haute-Savoie, bénéficie de la dynamique transfrontalière franco-suisse avec un tissu de TPE/PME de services, artisans BTP, commerces, professions libérales et entreprises liées au bassin d'emploi genevois. Axion-IA.com collabore avec toutes les structures locales du Genevois français.",
   pitchEn:
-    "Valleiry (74), commune frontalière du Grand Genève en Haute-Savoie, bénéficie de la dynamique transfrontalière franco-suisse avec un tissu de TPE/PME de services, artisans BTP, commerces, professions libérales et entreprises liées au bassin d'emploi genevois. Axion-IA collabore avec toutes les structures locales du Genevois français.",
+    "Valleiry (74), commune frontalière du Grand Genève en Haute-Savoie, bénéficie de la dynamique transfrontalière franco-suisse avec un tissu de TPE/PME de services, artisans BTP, commerces, professions libérales et entreprises liées au bassin d'emploi genevois. Axion-IA.com collabore avec toutes les structures locales du Genevois français.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Valleiry (74). Nous accompagnons TPE et PME : entreprises de services transfrontaliers Grand Genève, artisans BTP, commerces, professions libérales et PME tertiaires du Genevois français.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Valleiry (74). Nous accompagnons TPE et PME : entreprises de services transfrontaliers Grand Genève, artisans BTP, commerces, professions libérales et PME tertiaires du Genevois français.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Valleiry (74). Nous accompagnons TPE et PME : entreprises de services transfrontaliers Grand Genève, artisans BTP, commerces, professions libérales et PME tertiaires du Genevois français.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Valleiry (74). Nous accompagnons TPE et PME : entreprises de services transfrontaliers Grand Genève, artisans BTP, commerces, professions libérales et PME tertiaires du Genevois français.",
   seoHook: "agglomération genève",
   ecosystemFr:
     "Valleiry est une commune frontalière du Grand Genève, à quelques minutes de la douane suisse. Forte croissance résidentielle portée par les travailleurs frontaliers. Tissu économique : PME de services tertiaires (conseil, comptabilité, IT), TPE artisanat BTP, commerces de proximité, professions libérales et activités liées au transit transfrontalier. Zone commerciale locale dynamique.",
@@ -48,8 +48,8 @@ export const VALLEIRY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Valleiry et dans le Grand Genève ?",
-      a: "Oui, Axion-IA intervient à Valleiry et dans tout le Grand Genève côté français (Saint-Julien-en-Genevois à 10 min, Viry, Collonges, Archamps). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Valleiry et dans le Grand Genève ?",
+      a: "Oui, Axion-IA.com intervient à Valleiry et dans tout le Grand Genève côté français (Saint-Julien-en-Genevois, Viry, Collonges, Archamps). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les entreprises transfrontalières à Valleiry ?",
@@ -57,7 +57,7 @@ export const VALLEIRY_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Valleiry  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du Genevois français, il identifie les cas d'usage IA à fort ROI pour votre activité (services transfrontaliers, BTP, commerce, professions libérales). Tarifs publics.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du Genevois français, il identifie les cas d'usage IA à fort ROI pour votre activité (services transfrontaliers, BTP, commerce, professions libérales). Tarifs publics.",
     },
     {
       q: "Travaillez-vous avec les artisans BTP de Valleiry ?",

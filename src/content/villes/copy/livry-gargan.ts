@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const LIVRY_GARGAN_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Livry-Gargan, commune de 47 228 habitants en Seine-Saint-Denis (93) située à environ 15 km au nord-est de Paris. Cabinet IA francophone basé en France, nous intervenons sur site auprès des commerces de la RN3, artisans du BTP, professionnels de santé libéraux et structures de services du nord-est francilien. Notre approche développe du code custom — pas de no-code générique — pour les Livryens patrons de très petites entreprises, entre canal de l'Ourcq et hauteurs de l'Aulnoye.",
+    "Axion-IA.com accompagne les TPE et PME de Livry-Gargan, commune de 47 228 habitants en Seine-Saint-Denis (93) située à environ 15 km au nord-est de Paris. Cabinet IA francophone basé en France, nous intervenons sur site auprès des commerces de proximité, artisans du BTP, professionnels de santé libéraux et structures de services du nord-est francilien. Notre approche développe du code custom — pas de no-code générique — pour les Livryens patrons de très petites entreprises, entre canal de l'Ourcq et hauteurs de l'Aulnoye.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Livry-Gargan, commune de 47 228 habitants en Seine-Saint-Denis (93) située à environ 15 km au nord-est de Paris. Cabinet IA francophone basé en France, nous intervenons sur site auprès des commerces de la RN3, artisans du BTP, professionnels de santé libéraux et structures de services du nord-est francilien. Notre approche développe du code custom — pas de no-code générique — pour les Livryens patrons de très petites entreprises, entre canal de l'Ourcq et hauteurs de l'Aulnoye.",
+    "Axion-IA.com accompagne les TPE et PME de Livry-Gargan, commune de 47 228 habitants en Seine-Saint-Denis (93) située à environ 15 km au nord-est de Paris. Cabinet IA francophone basé en France, nous intervenons sur site auprès des commerces de proximité, artisans du BTP, professionnels de santé libéraux et structures de services du nord-est francilien. Notre approche développe du code custom — pas de no-code générique — pour les Livryens patrons de très petites entreprises, entre canal de l'Ourcq et hauteurs de l'Aulnoye.",
   directAnswerFr:
-    "Axion-IA se déplace à Livry-Gargan pour accompagner les TPE et PME du nord-est francilien dans l'adoption de l'intelligence artificielle. Nous priorisons les TPE et PME locales — commerces, artisans du BTP, cabinets de santé libéraux, structures de services le long de la RN3 — avant les rares ETI. Audit sur place à partir de {{price:audit-flash|flat}}, intervention sur site à partir de {{price:intervention-4h|flat}}, sessions un-à-un dirigeant sur devis. Tarifs publics consultables, sans surcoût Seine-Saint-Denis.",
+    "Axion-IA.com se déplace à Livry-Gargan pour accompagner les TPE et PME du nord-est francilien dans l'adoption de l'intelligence artificielle. Nous priorisons les TPE et PME locales — commerces, artisans du BTP, cabinets de santé libéraux, structures de services le long de la RN3 — avant les rares ETI. Audit sur place à partir de {{price:audit-flash|flat}}, intervention sur site à partir de {{price:intervention-4h|flat}}, sessions un-à-un dirigeant sur devis. Tarifs publics consultables.",
   directAnswerEn:
-    "Axion-IA se déplace à Livry-Gargan pour accompagner les TPE et PME du nord-est francilien dans l'adoption de l'intelligence artificielle. Nous priorisons les TPE et PME locales — commerces, artisans du BTP, cabinets de santé libéraux, structures de services le long de la RN3 — avant les rares ETI. Audit sur place à partir de {{price:audit-flash|flat}}, intervention sur site à partir de {{price:intervention-4h|flat}}, sessions un-à-un dirigeant sur devis. Tarifs publics consultables, sans surcoût Seine-Saint-Denis.",
+    "Axion-IA.com se déplace à Livry-Gargan pour accompagner les TPE et PME du nord-est francilien dans l'adoption de l'intelligence artificielle. Nous priorisons les TPE et PME locales — commerces, artisans du BTP, cabinets de santé libéraux, structures de services le long de la RN3 — avant les rares ETI. Audit sur place à partir de {{price:audit-flash|flat}}, intervention sur site à partir de {{price:intervention-4h|flat}}, sessions un-à-un dirigeant sur devis. Tarifs publics consultables.",
   seoHook: "TPE PME RN3 : commerce, BTP, santé, services",
   ecosystemFr:
     "Livry-Gargan structure un tissu de TPE et PME le long de la route nationale 3 axe Paris–Meaux, avec une zone d'activité Poudrerie-Hochailles et un commerce de proximité dense. La commune compte 47 228 habitants en 2023 et appartient à la Seine-Saint-Denis (département 93) en Île-de-France. Le bassin économique local est marqué par les services, le commerce de détail, le BTP et un héritage industriel ancien (carrières de gypse historiques). Les Livryens patrons de TPE évoluent dans un environnement périurbain bien desservi.",
@@ -50,7 +50,7 @@ export const LIVRY_GARGAN_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Livry-Gargan des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, e-commerce multi-CMS, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Notre terrain : les TPE/PME transport-logistique tirant parti du carrefour ex-RN3 × RN370 vers Roissy, les ~210 entreprises de la zone d'activités Poudrerie, les commerces de proximité de la place de la gare de Gargan et les professionnels de santé du bassin du GHI Le Raincy-Montfermeil. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Livry-Gargan, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Livry-Gargan des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, e-commerce multi-CMS, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Notre terrain : les TPE/PME transport-logistique tirant parti du carrefour ex-RN3 × RN370 vers Roissy, les ~210 entreprises de la zone d'activités Poudrerie, les commerces de proximité de la place de la gare de Gargan et les professionnels de santé du bassin du GHI Le Raincy-Montfermeil. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Livry-Gargan, itérations à distance.",
         whyHere: [
           "Tissu transport-logistique dominant : sociétés comme Transport Lanseur, GS Transport ou SA Transport, qui exploitent la proximité de Roissy via la RN370 — nous outillons portails de suivi de tournées, prise de commande en ligne et agents de réponse aux transporteurs.",
           "Zone d'activités Poudrerie en requalification (~14,6 ha, ~210 entreprises, projet 19/57 ha avec Paris & Métropole Aménagement) : artisans BTP/étanchéité et PME de services à qui nous livrons sites vitrines, devis en ligne et automatisations métier sans refonte lourde.",
@@ -66,7 +66,7 @@ export const LIVRY_GARGAN_COPY: VilleCopy = {
           {
             step: "Conception UX/UI",
             detail:
-              "Wireframes, design system et maquettes Figma à votre marque, pensés mobile-first pour une clientèle qui consulte depuis le tram T4 ou en déplacement le long de la RN3 ; prototype testé avant tout développement.",
+              "Wireframes, design system et maquettes Figma à votre marque, pensés mobile-first pour une clientèle qui consulte depuis son smartphone ; prototype testé avant tout développement.",
           },
           {
             step: "Développement par sprints",
@@ -107,7 +107,7 @@ export const LIVRY_GARGAN_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit pour un groupe implanté en zone d'activités ou desservant le nord-est francilien.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit pour un groupe implanté en zone d'activités ou desservant le nord-est francilien.",
           },
         ],
         faq: [
@@ -136,7 +136,7 @@ export const LIVRY_GARGAN_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals, accessibilité et SEO/AEO local contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE/RGPD possible) : propriété totale, aucun abonnement imposé, transférable à tout prestataire francilien — du centre-ville de Livry-Gargan à la zone d'activités Poudrerie — ou repris en interne.",
       },
       en: {
-        hero: "In Livry-Gargan, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, multi-CMS e-commerce, RAG chatbot grounded in your content, semantic search, agents and automations. Our ground: transport-logistics SMEs leveraging the former-RN3 × RN370 junction toward Roissy, the ~210 companies of the Poudrerie activity zone, the proximity shops around Gargan station square, and the healthcare practitioners of the GHI Le Raincy-Montfermeil catchment. Quote from 24-48 h depending on project complexity, EU/GDPR hosting, code and data yours. On-site Livry-Gargan kick-off, remote iterations.",
+        hero: "In Livry-Gargan, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, multi-CMS e-commerce, RAG chatbot grounded in your content, semantic search, agents and automations. Our ground: transport-logistics SMEs leveraging the former-RN3 × RN370 junction toward Roissy, the ~210 companies of the Poudrerie activity zone, the proximity shops around Gargan station square, and the healthcare practitioners of the GHI Le Raincy-Montfermeil catchment. Quote from 24-48 h depending on project complexity, EU/GDPR hosting, code and data yours. On-site Livry-Gargan kick-off, remote iterations.",
         whyHere: [
           "Dominant transport-logistics fabric: firms such as Transport Lanseur, GS Transport or SA Transport leveraging Roissy proximity via the RN370 — we build route-tracking portals, online ordering and carrier-response agents.",
           "Poudrerie activity zone under redevelopment (~14.6 ha, ~210 companies, 19/57 ha project with Paris & Métropole Aménagement): BTP/waterproofing artisans and service SMEs for whom we deliver showcase sites, online quotes and business automations without heavy rebuilds.",
@@ -193,7 +193,7 @@ export const LIVRY_GARGAN_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Product program",
             detail:
-              "Multi-year programs: platform rebuilds, enterprise design system, dedicated Axion-IA team in product mode for a group based in the activity zone or serving the north-east Paris region.",
+              "Multi-year programs: platform rebuilds, enterprise design system, dedicated Axion-IA.com team in product mode for a group based in the activity zone or serving the north-east Paris region.",
           },
         ],
         faq: [
@@ -226,19 +226,19 @@ export const LIVRY_GARGAN_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA pour une mission à Livry-Gargan ?",
-      a: "Audit sur place à partir de {{price:audit-flash|flat}}, intervention sur site à partir de {{price:intervention-4h|flat}}, session un-à-un dirigeant sur devis. Tarifs publics affichés, sans surcoût géographique pour la Seine-Saint-Denis.",
+      q: "Quels sont les tarifs Axion-IA.com pour une mission à Livry-Gargan ?",
+      a: "Audit sur place à partir de {{price:audit-flash|flat}}, intervention sur site à partir de {{price:intervention-4h|flat}}, session un-à-un dirigeant sur devis. Tarifs publics affichés.",
     },
     {
-      q: "Sous quel délai Axion-IA peut intervenir à Livry-Gargan ?",
-      a: "Nous nous engageons à intervenir sur site à Livry-Gargan dans un délai de 5 jours ouvrés après validation. L'accès se fait via la RN3, l'A3 ou par les gares RER B / T4 des communes voisines.",
+      q: "Sous quel délai Axion-IA.com peut intervenir à Livry-Gargan ?",
+      a: "Nous nous engageons à intervenir sur site à Livry-Gargan dans un délai de 5 jours ouvrés après validation.",
     },
     {
       q: "Quelles communes proches de Livry-Gargan couvrez-vous ?",
       a: "Nous nous déplaçons dans tout le nord-est francilien : Aulnay-sous-Bois, Sevran, Vaujours, Les Pavillons-sous-Bois, Coubron, Le Raincy et Clichy-sous-Bois notamment.",
     },
     {
-      q: "Comment Axion-IA assure la conformité RGPD à Livry-Gargan ?",
+      q: "Comment Axion-IA.com assure la conformité RGPD à Livry-Gargan ?",
       a: "Les solutions IA déployées chez nos clients livryens respectent le RGPD : hébergement UE, minimisation des données, registre des traitements documenté. Nous fournissons les annexes pour votre DPO ou référent.",
     },
     {
@@ -246,7 +246,7 @@ export const LIVRY_GARGAN_COPY: VilleCopy = {
       a: "Nos TPE et PME clientes à Livry-Gargan se concentrent dans le commerce de détail (RN3), le BTP, la santé libérale et les services aux entreprises périurbaines.",
     },
     {
-      q: "Pourquoi Axion-IA fait du code custom et pas du no-code à Livry-Gargan ?",
+      q: "Pourquoi Axion-IA.com fait du code custom et pas du no-code à Livry-Gargan ?",
       a: "Nous développons en code custom pour garantir aux TPE et PME livryennes l'indépendance vis-à-vis des plateformes no-code (coûts récurrents, lock-in, limites techniques). Notre approche pérennise l'investissement local.",
     },
   ],

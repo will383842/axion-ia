@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BEAUMONT_COPY: VilleCopy = {
   pitchFr:
-    "Beaumont (63), commune résidentielle au sud de Clermont-Ferrand, fait partie de Clermont Auvergne Métropole. Tissu PME tertiaires et services, professions libérales, commerces de proximité, TPE artisanat, immobilier résidentiel. Axion-IA accompagne entreprises et indépendants.",
+    "Beaumont (63), commune résidentielle au sud de Clermont-Ferrand, fait partie de Clermont Auvergne Métropole. Tissu PME tertiaires et services, professions libérales, commerces de proximité, TPE artisanat, immobilier résidentiel. Axion-IA.com accompagne entreprises et indépendants.",
   pitchEn:
-    "Beaumont (63), commune résidentielle au sud de Clermont-Ferrand, fait partie de Clermont Auvergne Métropole. Tissu PME tertiaires et services, professions libérales, commerces de proximité, TPE artisanat, immobilier résidentiel. Axion-IA accompagne entreprises et indépendants.",
+    "Beaumont (63), commune résidentielle au sud de Clermont-Ferrand, fait partie de Clermont Auvergne Métropole. Tissu PME tertiaires et services, professions libérales, commerces de proximité, TPE artisanat, immobilier résidentiel. Axion-IA.com accompagne entreprises et indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beaumont (63). Nous accompagnons TPE et PME : cabinets professions libérales, sociétés de services tertiaires, commerçants de proximité, artisans, professionnels de l'immobilier résidentiel.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beaumont (63). Nous accompagnons TPE et PME : cabinets professions libérales, sociétés de services tertiaires, commerçants de proximité, artisans, professionnels de l'immobilier résidentiel.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beaumont (63). Nous accompagnons TPE et PME : cabinets professions libérales, sociétés de services tertiaires, commerçants de proximité, artisans, professionnels de l'immobilier résidentiel.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beaumont (63). Nous accompagnons TPE et PME : cabinets professions libérales, sociétés de services tertiaires, commerçants de proximité, artisans, professionnels de l'immobilier résidentiel.",
   seoHook: "tertiaires services & professions libérales",
   ecosystemFr:
     "Beaumont est une commune résidentielle prisée au sud de Clermont-Ferrand, intégrée à Clermont Auvergne Métropole. Tissu PME tertiaires, professions libérales (santé, juridique, conseil), commerces de proximité, TPE artisanat, immobilier résidentiel dynamique.",
@@ -48,8 +48,8 @@ export const BEAUMONT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Beaumont et sud Clermont ?",
-      a: "Oui, Axion-IA intervient à Beaumont et tout le sud de l'agglomération clermontoise (Clermont à 10 min, Ceyrat, Romagnat, Aubière). Aéroport Clermont à 30 min.",
+      q: "Axion-IA.com intervient-il à Beaumont et sud Clermont ?",
+      a: "Oui. Nous intervenons sur place à Beaumont et dans tout le sud de l'agglomération clermontoise (Ceyrat, Romagnat, Aubière), comme partout en France, ou à distance.",
     },
     {
       q: "Travaillez-vous avec les professions libérales ?",
@@ -65,7 +65,7 @@ export const BEAUMONT_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Beaumont ?",
-      a: "Clermont-Ferrand centre (10 min). Aéroport Clermont à 30 min. Tarifs publics.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Beaumont, comme partout en France, ou à distance.",
     },
   ],
 };

@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_JEAN_DE_BRAYE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Saint-Jean-de-Braye, commune de 23 147 habitants du Loiret située à environ 5 km à l'est d'Orléans. Notre cabinet intervient sur site auprès des sous-traitants des pôles de compétitivité orléanais (chimie, électronique), des commerces, des artisans et des services de proximité. Nous concevons des solutions IA sur-mesure en code custom (pas de no-code), connectées au tissu de la métropole orléanaise. Les ETI viennent en complément.",
+    "Axion-IA.com accompagne les TPE et PME de Saint-Jean-de-Braye, commune de 23 147 habitants du Loiret située à environ 5 km à l'est d'Orléans. Notre cabinet intervient sur site auprès des sous-traitants des pôles de compétitivité orléanais (chimie, électronique), des commerces, des artisans et des services de proximité. Nous concevons des solutions IA sur-mesure en code custom (pas de no-code), connectées au tissu de la métropole orléanaise. Les ETI viennent en complément.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Saint-Jean-de-Braye, commune de 23 147 habitants du Loiret située à environ 5 km à l'est d'Orléans. Notre cabinet intervient sur site auprès des sous-traitants des pôles de compétitivité orléanais (chimie, électronique), des commerces, des artisans et des services de proximité. Nous concevons des solutions IA sur-mesure en code custom (pas de no-code), connectées au tissu de la métropole orléanaise. Les ETI viennent en complément.",
+    "Axion-IA.com accompagne les TPE et PME de Saint-Jean-de-Braye, commune de 23 147 habitants du Loiret située à environ 5 km à l'est d'Orléans. Notre cabinet intervient sur site auprès des sous-traitants des pôles de compétitivité orléanais (chimie, électronique), des commerces, des artisans et des services de proximité. Nous concevons des solutions IA sur-mesure en code custom (pas de no-code), connectées au tissu de la métropole orléanaise. Les ETI viennent en complément.",
   directAnswerFr:
-    "À Saint-Jean-de-Braye (Loiret, 23 147 habitants), Axion-IA priorise les TPE et PME locales : commerces, artisans, services et sous-traitants des pôles de compétitivité orléanais (chimie et électronique). Nous intervenons partout en France, sur place ou à distance. Les ETI sont accompagnées en complément. Le bassin couvre Orléans, Semoy, Marigny-les-Usages, Boigny-sur-Bionne, Chécy et Combleux.",
+    "À Saint-Jean-de-Braye (Loiret, 23 147 habitants), Axion-IA.com priorise les TPE et PME locales : commerces, artisans, services et sous-traitants des pôles de compétitivité orléanais (chimie et électronique). Nous intervenons partout en France, sur place ou à distance. Les ETI sont accompagnées en complément. Le bassin couvre Orléans, Semoy, Marigny-les-Usages, Boigny-sur-Bionne, Chécy et Combleux.",
   directAnswerEn:
-    "À Saint-Jean-de-Braye (Loiret, 23 147 habitants), Axion-IA priorise les TPE et PME locales : commerces, artisans, services et sous-traitants des pôles de compétitivité orléanais (chimie et électronique). Nous intervenons partout en France, sur place ou à distance. Les ETI sont accompagnées en complément. Le bassin couvre Orléans, Semoy, Marigny-les-Usages, Boigny-sur-Bionne, Chécy et Combleux.",
+    "À Saint-Jean-de-Braye (Loiret, 23 147 habitants), Axion-IA.com priorise les TPE et PME locales : commerces, artisans, services et sous-traitants des pôles de compétitivité orléanais (chimie et électronique). Nous intervenons partout en France, sur place ou à distance. Les ETI sont accompagnées en complément. Le bassin couvre Orléans, Semoy, Marigny-les-Usages, Boigny-sur-Bionne, Chécy et Combleux.",
   seoHook: "métropole orléanaise est",
   ecosystemFr:
     "Saint-Jean-de-Braye fait partie d'Orléans Métropole et participe aux pôles de compétitivité orléanais centrés sur la chimie et l'électronique. La commune est connectée à l'A10 (15 km), à la RN 20 (11 km) et desservie par le tramway ligne B inauguré en 2012. Le bassin économique inclut Orléans (5 km), Semoy, Marigny-les-Usages, Boigny-sur-Bionne, Chécy et Combleux. La population a progressé de 11,55 % entre 2017 et 2023, signe d'un dynamisme territorial favorable aux TPE et PME.",
@@ -50,7 +50,7 @@ export const SAINT_JEAN_DE_BRAYE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Saint-Jean-de-Braye des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de 23 147 habitants de l'est d'Orléans Métropole, à 5 km du centre d'Orléans, où le tissu mêle les industriels et sous-traitants de la grande zone d'activité P.A. Archimède (chimie, électronique, mécanique, dont Moteurs Leroy-Somer), les commerces, les artisans et les services de proximité desservis par le tramway ligne B. Reliée à l'A10 (15 km), à la RN 20 (11 km) et au pont René-Thinat, la commune profite d'un bassin élargi à Orléans, Semoy, Chécy et Combleux que vos parcours web et e-commerce doivent capter. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou. Kick-off en présentiel à Saint-Jean-de-Braye, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Saint-Jean-de-Braye des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de 23 147 habitants de l'est d'Orléans Métropole, à 5 km du centre d'Orléans, où le tissu mêle les industriels et sous-traitants de la grande zone d'activité P.A. Archimède (chimie, électronique, mécanique, dont Moteurs Leroy-Somer), les commerces, les artisans et les services de proximité desservis par le tramway ligne B. Reliée à l'A10 (15 km), à la RN 20 (11 km) et au pont René-Thinat, la commune profite d'un bassin élargi à Orléans, Semoy, Chécy et Combleux que vos parcours web et e-commerce doivent capter. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou. Kick-off en présentiel à Saint-Jean-de-Braye, itérations à distance.",
         whyHere: [
           "La zone d'activité P.A. Archimède (environ 170 hectares, plusieurs centaines d'établissements) concentre des industriels et sous-traitants comme Moteurs Leroy-Somer ou Eiffage Énergie Systèmes Centre Loire : on greffe des portails clients, des configurateurs de devis et des tableaux de bord de suivi de production augmentés à l'IA sur vos ERP et MES existants, sans imposer de refonte coûteuse.",
           "Commerces et artisans du centre-bourg et des abords du tramway ligne B (en service depuis 2012), à portée immédiate d'Orléans : on construit des vitrines e-commerce mobile-first sous WordPress, Shopify, WooCommerce ou PrestaShop, avec prise de rendez-vous en ligne et chatbots multilingues pour capter la clientèle de toute la métropole.",
@@ -107,7 +107,7 @@ export const SAINT_JEAN_DE_BRAYE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands industriels d'Orléans Métropole, à l'image des acteurs de la mécanique et de l'électronique implantés à Saint-Jean-de-Braye : refonte de plateformes, design system et équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands industriels d'Orléans Métropole, à l'image des acteurs de la mécanique et de l'électronique implantés à Saint-Jean-de-Braye : refonte de plateformes, design system et équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -136,7 +136,7 @@ export const SAINT_JEAN_DE_BRAYE_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site ou un portail existant, y compris une boutique en activité ou un outil industriel de la zone P.A. Archimède connecté à vos clients. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé, transférable à tout prestataire du Loiret ou de la région Centre-Val de Loire, ou repris en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Saint-Jean-de-Braye des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de 23 147 habitants de l'est d'Orléans Métropole, à 5 km du centre d'Orléans, où le tissu mêle les industriels et sous-traitants de la grande zone d'activité P.A. Archimède (chimie, électronique, mécanique, dont Moteurs Leroy-Somer), les commerces, les artisans et les services de proximité desservis par le tramway ligne B. Reliée à l'A10 (15 km), à la RN 20 (11 km) et au pont René-Thinat, la commune profite d'un bassin élargi à Orléans, Semoy, Chécy et Combleux que vos parcours web et e-commerce doivent capter. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou. Kick-off en présentiel à Saint-Jean-de-Braye, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Saint-Jean-de-Braye des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de 23 147 habitants de l'est d'Orléans Métropole, à 5 km du centre d'Orléans, où le tissu mêle les industriels et sous-traitants de la grande zone d'activité P.A. Archimède (chimie, électronique, mécanique, dont Moteurs Leroy-Somer), les commerces, les artisans et les services de proximité desservis par le tramway ligne B. Reliée à l'A10 (15 km), à la RN 20 (11 km) et au pont René-Thinat, la commune profite d'un bassin élargi à Orléans, Semoy, Chécy et Combleux que vos parcours web et e-commerce doivent capter. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou. Kick-off en présentiel à Saint-Jean-de-Braye, itérations à distance.",
         whyHere: [
           "La zone d'activité P.A. Archimède (environ 170 hectares, plusieurs centaines d'établissements) concentre des industriels et sous-traitants comme Moteurs Leroy-Somer ou Eiffage Énergie Systèmes Centre Loire : on greffe des portails clients, des configurateurs de devis et des tableaux de bord de suivi de production augmentés à l'IA sur vos ERP et MES existants, sans imposer de refonte coûteuse.",
           "Commerces et artisans du centre-bourg et des abords du tramway ligne B (en service depuis 2012), à portée immédiate d'Orléans : on construit des vitrines e-commerce mobile-first sous WordPress, Shopify, WooCommerce ou PrestaShop, avec prise de rendez-vous en ligne et chatbots multilingues pour capter la clientèle de toute la métropole.",
@@ -193,7 +193,7 @@ export const SAINT_JEAN_DE_BRAYE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands industriels d'Orléans Métropole, à l'image des acteurs de la mécanique et de l'électronique implantés à Saint-Jean-de-Braye : refonte de plateformes, design system et équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands industriels d'Orléans Métropole, à l'image des acteurs de la mécanique et de l'électronique implantés à Saint-Jean-de-Braye : refonte de plateformes, design system et équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -226,19 +226,19 @@ export const SAINT_JEAN_DE_BRAYE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs d'Axion-IA à Saint-Jean-de-Braye ?",
+      q: "Quels sont les tarifs d'Axion-IA.com à Saint-Jean-de-Braye ?",
       a: "Audit sur place dès {{price:audit-flash|flat}} (4 h sur site), interventions dès {{price:intervention-4h|flat}}, implémentations et sessions 1-to-1 dès {{price:intervention-dirigeants|flat}}. Détail complet sur la page Tarifs.",
     },
     {
       q: "Quel est le délai pour une intervention à Saint-Jean-de-Braye ?",
-      a: "Déplacement sur site dans les 5 jours ouvrés après confirmation. Nous intervenons partout en France, sur place ou à distance. Saint-Jean-de-Braye est desservie par l'A10, la RN 20 et la ligne B du tramway.",
+      a: "Déplacement sur site dans les 5 jours ouvrés après confirmation. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quelles communes autour de Saint-Jean-de-Braye sont couvertes ?",
       a: "Nous couvrons les communes limitrophes : Orléans, Semoy, Marigny-les-Usages, Boigny-sur-Bionne, Chécy et Combleux. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
-      q: "Comment Axion-IA assure-t-il la conformité RGPD à Saint-Jean-de-Braye ?",
+      q: "Comment Axion-IA.com assure-t-il la conformité RGPD à Saint-Jean-de-Braye ?",
       a: "Hébergement européen, chiffrement, registre des traitements et clauses contractuelles conformes au RGPD. Adapté aux exigences des sous-traitants chimie et électronique du bassin orléanais.",
     },
     {
@@ -246,8 +246,8 @@ export const SAINT_JEAN_DE_BRAYE_COPY: VilleCopy = {
       a: "TPE et PME en chimie, électronique, commerce, artisanat et services aux entreprises, liées aux pôles de compétitivité d'Orléans Métropole. Les ETI sont accompagnées en complément.",
     },
     {
-      q: "Axion-IA propose-t-il du no-code à Saint-Jean-de-Braye ?",
-      a: "Non. Axion-IA développe exclusivement en code custom, garantissant maîtrise du code source, indépendance technologique et conformité RGPD pour les TPE et PME du Loiret.",
+      q: "Axion-IA.com propose-t-il du no-code à Saint-Jean-de-Braye ?",
+      a: "Non. Axion-IA.com développe exclusivement en code custom, garantissant maîtrise du code source, indépendance technologique et conformité RGPD pour les TPE et PME du Loiret.",
     },
   ],
 };

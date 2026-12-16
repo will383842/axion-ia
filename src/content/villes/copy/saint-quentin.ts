@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_QUENTIN_COPY: VilleCopy = {
   pitchFr:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Saint-Quentin : PME mécaniques et industrielles héritières du passé textile, commerces du centre autour de la basilique, prestataires de la ZAC du Bois de la Chocque. On déploie des automatisations utiles, pas des effets d'annonce.",
+    "Cabinet d'experts IA seniors, Axion-IA.com accompagne les TPE et PME de Saint-Quentin : PME mécaniques et industrielles héritières du passé textile, commerces du centre autour de la basilique, prestataires de la ZAC du Bois de la Chocque. On déploie des automatisations utiles, pas des effets d'annonce.",
   pitchEn:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Saint-Quentin : PME mécaniques et industrielles héritières du passé textile, commerces du centre autour de la basilique, prestataires de la ZAC du Bois de la Chocque. On déploie des automatisations utiles, pas des effets d'annonce.",
+    "Cabinet d'experts IA seniors, Axion-IA.com accompagne les TPE et PME de Saint-Quentin : PME mécaniques et industrielles héritières du passé textile, commerces du centre autour de la basilique, prestataires de la ZAC du Bois de la Chocque. On déploie des automatisations utiles, pas des effets d'annonce.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Saint-Quentin, dans l'Aisne, pour les TPE et PME de cette ville picarde : PME de la mécanique et de l'industrie, héritières d'un riche passé textile et métallurgique, commerces du centre historique autour de la basilique, prestataires et logisticiens de la ZAC du Bois de la Chocque. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives (devis, ordres de fabrication, relances, facturation), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés ; les PME en priorité après les TPE, les ETI en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Saint-Quentin, dans l'Aisne, pour les TPE et PME de cette ville picarde : PME de la mécanique et de l'industrie, héritières d'un riche passé textile et métallurgique, commerces du centre historique autour de la basilique, prestataires et logisticiens de la ZAC du Bois de la Chocque. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives (devis, ordres de fabrication, relances, facturation), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés ; les PME en priorité après les TPE, les ETI en complément.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Saint-Quentin, dans l'Aisne, pour les TPE et PME de cette ville picarde : PME de la mécanique et de l'industrie, héritières d'un riche passé textile et métallurgique, commerces du centre historique autour de la basilique, prestataires et logisticiens de la ZAC du Bois de la Chocque. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives (devis, ordres de fabrication, relances, facturation), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés ; les PME en priorité après les TPE, les ETI en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Saint-Quentin, dans l'Aisne, pour les TPE et PME de cette ville picarde : PME de la mécanique et de l'industrie, héritières d'un riche passé textile et métallurgique, commerces du centre historique autour de la basilique, prestataires et logisticiens de la ZAC du Bois de la Chocque. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives (devis, ordres de fabrication, relances, facturation), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés ; les PME en priorité après les TPE, les ETI en complément.",
   seoHook: "industrie mécanique & commerce picard",
   ecosystemFr:
     "Saint-Quentin, principale ville de l'Aisne, conserve un solide tissu industriel hérité de son histoire textile et métallurgique : on y trouve des PME de mécanique, de plasturgie et de travail des métaux, complétées par la logistique de la ZAC du Bois de la Chocque, idéalement située sur l'axe Paris-Nord. Le centre, dominé par la basilique, abrite un tissu dense de commerces et de services. Pour ces petites structures industrielles et commerciales, souvent sans service informatique, l'IA bien cadrée offre des gains de productivité rapides et tangibles.",
@@ -53,7 +53,7 @@ export const SAINT_QUENTIN_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Saint-Quentin concentre une industrie manufacturière exportatrice rare pour une ville de l'Aisne : Yamaha Motor Manufacturing Europe (ex-MBK), dernière usine française de motos et scooters, qui a démarré en mars 2024 une ligne de moteurs de vélo électrique ; le pôle cosmétique L'Oréal avec Soprocos (gamme dermatologique CeraVe produite pour l'Europe, 70 M€ d'investissement) et Fapagau en parfumerie à Gauchy ; Le Creuset et ses fonderies culinaires ; Tereos dans l'agro-sucrier. Ce tissu s'appuie désormais sur EuraTechnologies Saint-Quentin, incubateur dédié à l'industrie, à la robotique et au numérique (« robonumérique ») avenue Archimède. Axion-IA conçoit pour ces industriels, e-commerçants et startups robonumériques des sites web et plateformes SaaS augmentés par l'IA, hébergés en Union européenne et conformes RGPD.",
+        hero: "Saint-Quentin concentre une industrie manufacturière exportatrice rare pour une ville de l'Aisne : Yamaha Motor Manufacturing Europe (ex-MBK), dernière usine française de motos et scooters, qui a démarré en mars 2024 une ligne de moteurs de vélo électrique ; le pôle cosmétique L'Oréal avec Soprocos (gamme dermatologique CeraVe produite pour l'Europe, 70 M€ d'investissement) et Fapagau en parfumerie à Gauchy ; Le Creuset et ses fonderies culinaires ; Tereos dans l'agro-sucrier. Ce tissu s'appuie désormais sur EuraTechnologies Saint-Quentin, incubateur dédié à l'industrie, à la robotique et au numérique (« robonumérique ») avenue Archimède. Axion-IA.com conçoit pour ces industriels, e-commerçants et startups robonumériques des sites web et plateformes SaaS augmentés par l'IA, hébergés en Union européenne et conformes RGPD.",
         whyHere: [
           "Industrie 2-roues et mobilité électrique : autour de Yamaha Motor Manufacturing Europe (ex-MBK) gravitent sous-traitants mécaniques, équipementiers et logisticiens. Nous construisons leurs portails B2B, catalogues de pièces et configurateurs en ligne, avec recherche sémantique sur références techniques et chatbot RAG branché sur leurs fiches produits et délais.",
           "Pôle cosmétique et dermatologie L'Oréal (Soprocos / CeraVe, Fapagau parfumerie à Gauchy) : pour les façonniers, fournisseurs d'emballage et prestataires qui orbitent autour de ces sites, nous développons des plateformes de commande, des espaces fournisseurs et des sites e-commerce multi-CMS (Shopify, WooCommerce, headless) avec contenu produit assisté par IA et traçabilité conforme.",
@@ -110,7 +110,7 @@ export const SAINT_QUENTIN_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme multi-sites et SaaS",
             detail:
-              "Pour les grands sites implantés à Saint-Quentin et Gauchy (Yamaha Motor Manufacturing Europe, L'Oréal Soprocos/Fapagau) : programme combinant refonte multi-sites, portails fournisseurs et plateformes SaaS internes, avec équipe Axion-IA dédiée.",
+              "Pour les grands sites implantés à Saint-Quentin et Gauchy (Yamaha Motor Manufacturing Europe, L'Oréal Soprocos/Fapagau) : programme combinant refonte multi-sites, portails fournisseurs et plateformes SaaS internes, avec équipe Axion-IA.com dédiée.",
           },
         ],
         faq: [
@@ -132,14 +132,14 @@ export const SAINT_QUENTIN_COPY: VilleCopy = {
           },
           {
             q: "Quel délai pour un devis à Saint-Quentin ?",
-            a: "Nous remettons un devis à partir de 24 à 48 h selon la complexité du projet, après un premier échange de cadrage. Les axes A26 et A29 et la liaison ferroviaire vers Paris-Nord nous permettent de venir lancer le projet sur site dans tout le Saint-Quentinois.",
+            a: "Nous remettons un devis à partir de 24 à 48 h selon la complexité du projet, après un premier échange de cadrage.",
           },
         ],
         guarantees:
           "Hébergement en Union européenne et conformité RGPD et AI Act intégrées dès la conception. Budget de performance respecté : sites rapides sur mobile (Web Vitals maîtrisés), pensés pour la recherche locale et B2B. Devis remis à partir de 24 à 48 h selon la complexité. Vous restez propriétaire de votre code, de vos données et de vos contenus, transférables à tout prestataire des Hauts-de-France ou repris en interne — aucun verrou éditeur, aucune dépendance contractuelle imposée.",
       },
       en: {
-        hero: "Saint-Quentin concentrates an export-driven manufacturing base rare for a town in the Aisne: Yamaha Motor Manufacturing Europe (former MBK), France's last motorcycle and scooter plant, which started an electric-bike motor line in March 2024; the L'Oréal cosmetics hub with Soprocos (the CeraVe dermatological range produced for Europe, a €70m investment) and Fapagau perfumery in Gauchy; Le Creuset and its cookware foundries; Tereos in sugar and agri-industry. This fabric now leans on EuraTechnologies Saint-Quentin, an incubator dedicated to industry, robotics and digital (\"robonumérique\") on avenue Archimède. Axion-IA designs AI-augmented websites and SaaS platforms for these manufacturers, e-merchants and robonumeric startups, hosted in the European Union and GDPR-compliant.",
+        hero: "Saint-Quentin concentrates an export-driven manufacturing base rare for a town in the Aisne: Yamaha Motor Manufacturing Europe (former MBK), France's last motorcycle and scooter plant, which started an electric-bike motor line in March 2024; the L'Oréal cosmetics hub with Soprocos (the CeraVe dermatological range produced for Europe, a €70m investment) and Fapagau perfumery in Gauchy; Le Creuset and its cookware foundries; Tereos in sugar and agri-industry. This fabric now leans on EuraTechnologies Saint-Quentin, an incubator dedicated to industry, robotics and digital (\"robonumérique\") on avenue Archimède. Axion-IA.com designs AI-augmented websites and SaaS platforms for these manufacturers, e-merchants and robonumeric startups, hosted in the European Union and GDPR-compliant.",
         whyHere: [
           "Two-wheeler and electric-mobility industry: around Yamaha Motor Manufacturing Europe (former MBK) orbit mechanical subcontractors, equipment suppliers and logistics firms. We build their B2B portals, parts catalogues and online configurators, with semantic search over technical references and a RAG chatbot wired to their product sheets and lead times.",
           "L'Oréal cosmetics and dermatology hub (Soprocos / CeraVe, Fapagau perfumery in Gauchy): for the contract manufacturers, packaging suppliers and service providers orbiting these sites, we build ordering platforms, supplier spaces and multi-CMS e-commerce sites (Shopify, WooCommerce, headless) with AI-assisted product content and compliant traceability.",
@@ -196,7 +196,7 @@ export const SAINT_QUENTIN_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-site and SaaS program",
             detail:
-              "For the large sites in Saint-Quentin and Gauchy (Yamaha Motor Manufacturing Europe, L'Oréal Soprocos/Fapagau): a program combining multi-site redesign, supplier portals and internal SaaS platforms, with a dedicated Axion-IA team.",
+              "For the large sites in Saint-Quentin and Gauchy (Yamaha Motor Manufacturing Europe, L'Oréal Soprocos/Fapagau): a program combining multi-site redesign, supplier portals and internal SaaS platforms, with a dedicated Axion-IA.com team.",
           },
         ],
         faq: [
@@ -233,8 +233,8 @@ export const SAINT_QUENTIN_COPY: VilleCopy = {
       a: "Oui. Les PME de mécanique, de plasturgie et de travail des métaux, héritières du tissu industriel saint-quentinois, figurent parmi nos cibles prioritaires. Nous automatisons leurs flux administratifs et de production documentaire, sans toucher à leurs lignes de fabrication.",
     },
     {
-      q: "Axion-IA se déplace-t-il sur site à Saint-Quentin ?",
-      a: "Oui, nos experts IA interviennent dans vos locaux, du centre historique aux ateliers et à la ZAC du Bois de la Chocque. L'audit terrain reste le meilleur moyen de cibler des automatisations vraiment utiles à votre métier.",
+      q: "Intervenez-vous sur site à Saint-Quentin ?",
+      a: "Oui. Nous intervenons dans vos locaux, du centre historique aux ateliers et à la ZAC du Bois de la Chocque. L'audit terrain reste le meilleur moyen de cibler des automatisations vraiment utiles à votre métier.",
     },
     {
       q: "Quelles entreprises accompagnez-vous en priorité ici ?",
@@ -242,7 +242,7 @@ export const SAINT_QUENTIN_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission à Saint-Quentin ?",
-      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités. Les axes A26 et A29 et la liaison ferroviaire vers Paris-Nord nous permettent d'intervenir rapidement dans toute la Picardie.",
+      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités.",
     },
     {
       q: "Comment garantissez-vous la conformité RGPD à Saint-Quentin ?",

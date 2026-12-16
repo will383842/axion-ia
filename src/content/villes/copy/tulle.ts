@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const TULLE_COPY: VilleCopy = {
   pitchFr:
-    "Tulle (19), préfecture de la Corrèze, cité de la dentelle, de la manufacture d'armes et capitale de l'accordéon. Tissu TPE/PME commerce, artisanat, services publics, agroalimentaire et tourisme vert sur la Corrèze. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Tulle (19), préfecture de la Corrèze, cité de la dentelle, de la manufacture d'armes et capitale de l'accordéon. Tissu TPE/PME commerce, artisanat, services publics, agroalimentaire et tourisme vert sur la Corrèze. Axion-IA.com y mène ses missions auprès des organisations locales.",
   pitchEn:
-    "Tulle (19), préfecture de la Corrèze, cité de la dentelle, de la manufacture d'armes et capitale de l'accordéon. Tissu TPE/PME commerce, artisanat, services publics, agroalimentaire et tourisme vert sur la Corrèze. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Tulle (19), préfecture de la Corrèze, cité de la dentelle, de la manufacture d'armes et capitale de l'accordéon. Tissu TPE/PME commerce, artisanat, services publics, agroalimentaire et tourisme vert sur la Corrèze. Axion-IA.com y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tulle (19). Nous accompagnons TPE/PME du commerce, de l'artisanat, des services publics, de l'agroalimentaire corrézien et du tourisme vert. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tulle (19). Nous accompagnons TPE/PME du commerce, de l'artisanat, des services publics, de l'agroalimentaire corrézien et du tourisme vert. Audit sur place sur mesure, intervention sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tulle (19). Nous accompagnons TPE/PME du commerce, de l'artisanat, des services publics, de l'agroalimentaire corrézien et du tourisme vert. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tulle (19). Nous accompagnons TPE/PME du commerce, de l'artisanat, des services publics, de l'agroalimentaire corrézien et du tourisme vert. Audit sur place sur mesure, intervention sur site ou en visio.",
   ecosystemFr:
     "Tulle, préfecture de la Corrèze, est connue pour sa dentelle (manufacture historique), sa manufacture d'armes (GIAT/Nexter) et son festival de l'accordéon (Nuits de Nacre). Économie diversifiée : services publics (préfecture, hôpital), commerce de proximité, artisanat, agroalimentaire (élevage limousin, noix, pommes) et tourisme vert en vallée de la Corrèze.",
   ecosystemEn:
@@ -48,12 +48,12 @@ export const TULLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Tulle et en Corrèze ?",
-      a: "Oui, Axion-IA intervient à Tulle et dans toute la Corrèze (Brive, Ussel, Égletons). Consultants via gare SNCF Tulle ou aéroport Brive-Vallée de la Dordogne.",
+      q: "Axion-IA.com intervient-il à Tulle et en Corrèze ?",
+      a: "Oui, Axion-IA.com intervient à Tulle et dans toute la Corrèze (Brive, Ussel, Égletons).",
     },
     {
       q: "Quel est le tarif d'un audit IA à Tulle  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME corréziennes. Tarifs publics et transparents.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME corréziennes. Tarifs publics et transparents.",
     },
     {
       q: "L'IA peut-elle aider les entreprises agroalimentaires à Tulle ?",
@@ -61,10 +61,10 @@ export const TULLE_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission IA à Tulle ?",
-      a: "Intervention sous 5 jours ouvrés. Brive à 30 min, Limoges à 1h30. Déplacements sur site inclus ou sessions en visio selon vos préférences.",
+      a: "Intervention sous 5 jours ouvrés.",
     },
     {
-      q: "Comment Axion-IA garantit-il la conformité RGPD à Tulle ?",
+      q: "Comment Axion-IA.com garantit-il la conformité RGPD à Tulle ?",
       a: "Toutes nos solutions IA respectent le RGPD. Audit de conformité inclus dans chaque mission, protection des données personnelles garantie pour les entreprises corréziennes.",
     },
   ],

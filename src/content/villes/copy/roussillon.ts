@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ROUSSILLON_COPY: VilleCopy = {
   pitchFr:
-    "Roussillon (38), commune du sud-Isère dans la vallée du Rhône (entre Vienne et Valence), s'inscrit dans un bassin économique mixte industriel, agricole et résidentiel. Tissu PME industrielles, TPE artisans, agriculteurs, commerçants et services. Axion-IA y travaille avec les organisations du territoire du sud-Isère et de l'axe rhodanien.",
+    "Roussillon (38), commune du sud-Isère dans la vallée du Rhône (entre Vienne et Valence), s'inscrit dans un bassin économique mixte industriel, agricole et résidentiel. Tissu PME industrielles, TPE artisans, agriculteurs, commerçants et services. Axion-IA.com y travaille avec les organisations du territoire du sud-Isère et de l'axe rhodanien.",
   pitchEn:
-    "Roussillon (38), commune du sud-Isère dans la vallée du Rhône (entre Vienne et Valence), s'inscrit dans un bassin économique mixte industriel, agricole et résidentiel. Tissu PME industrielles, TPE artisans, agriculteurs, commerçants et services. Axion-IA y travaille avec les organisations du territoire du sud-Isère et de l'axe rhodanien.",
+    "Roussillon (38), commune du sud-Isère dans la vallée du Rhône (entre Vienne et Valence), s'inscrit dans un bassin économique mixte industriel, agricole et résidentiel. Tissu PME industrielles, TPE artisans, agriculteurs, commerçants et services. Axion-IA.com y travaille avec les organisations du territoire du sud-Isère et de l'axe rhodanien.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Roussillon (38). Nous accompagnons tous types d'activités : PME industrielles du sud-Isère, TPE artisans BTP, commerçants, agriculteurs et arboriculteurs de la vallée du Rhône, indépendants, professions libérales et services aux entreprises de l'axe rhodanien.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Roussillon (38). Nous accompagnons tous types d'activités : PME industrielles du sud-Isère, TPE artisans BTP, commerçants, agriculteurs et arboriculteurs de la vallée du Rhône, indépendants, professions libérales et services aux entreprises de l'axe rhodanien.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Roussillon (38). Nous accompagnons tous types d'activités : PME industrielles du sud-Isère, TPE artisans BTP, commerçants, agriculteurs et arboriculteurs de la vallée du Rhône, indépendants, professions libérales et services aux entreprises de l'axe rhodanien.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Roussillon (38). Nous accompagnons tous types d'activités : PME industrielles du sud-Isère, TPE artisans BTP, commerçants, agriculteurs et arboriculteurs de la vallée du Rhône, indépendants, professions libérales et services aux entreprises de l'axe rhodanien.",
   seoHook: "industrie manufacturière & agriculture vallée",
   ecosystemFr:
     "Roussillon est positionnée stratégiquement sur l'axe rhodanien à mi-chemin entre Lyon et Valence. Tissu industriel important (zone d'activités élargie), activité agricole vallée du Rhône (vergers, maraîchage), commerce, services. Position de transit majeur (A7, ligne ferroviaire Paris-Marseille). Communauté de communes du Pays Roussillonnais.",
@@ -48,8 +48,8 @@ export const ROUSSILLON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Roussillon et sud-Isère ?",
-      a: "Oui, Axion-IA intervient à Roussillon et tout le sud-Isère vallée du Rhône (Le Péage-de-Roussillon, Saint-Maurice-l'Exil, Salaise-sur-Sanne, Vienne à 30 min). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Roussillon et sud-Isère ?",
+      a: "Oui, Axion-IA.com intervient à Roussillon et dans tout le sud-Isère vallée du Rhône (Le Péage-de-Roussillon, Saint-Maurice-l'Exil, Salaise-sur-Sanne, Vienne). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les industriels du sud-Isère ?",
@@ -65,7 +65,7 @@ export const ROUSSILLON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Roussillon ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local possible (hôtels Pays Roussillonnais).",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Roussillon, comme partout en France, ou à distance.",
     },
   ],
 };

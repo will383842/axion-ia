@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ORLY_COPY: VilleCopy = {
   pitchFr:
-    "Orly, dans le Val-de-Marne, est indissociable de l'aéroport Paris-Orly, deuxième plateforme aéroportuaire de France, qui structure une vaste économie de logistique, de transport, de maintenance aéronautique et de services. Intégrée au Grand Paris, la ville concentre entrepôts, transitaires, sous-traitants aéroportuaires, commerces et TPE de services. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME de ce territoire pour automatiser leurs processus avec un ROI mesurable.",
+    "Orly, dans le Val-de-Marne, est indissociable de l'aéroport Paris-Orly, deuxième plateforme aéroportuaire de France, qui structure une vaste économie de logistique, de transport, de maintenance aéronautique et de services. Intégrée au Grand Paris, la ville concentre entrepôts, transitaires, sous-traitants aéroportuaires, commerces et TPE de services. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME de ce territoire pour automatiser leurs processus avec un ROI mesurable.",
   pitchEn:
-    "Orly, dans le Val-de-Marne, est indissociable de l'aéroport Paris-Orly, deuxième plateforme aéroportuaire de France, qui structure une vaste économie de logistique, de transport, de maintenance aéronautique et de services. Intégrée au Grand Paris, la ville concentre entrepôts, transitaires, sous-traitants aéroportuaires, commerces et TPE de services. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME de ce territoire pour automatiser leurs processus avec un ROI mesurable.",
+    "Orly, dans le Val-de-Marne, est indissociable de l'aéroport Paris-Orly, deuxième plateforme aéroportuaire de France, qui structure une vaste économie de logistique, de transport, de maintenance aéronautique et de services. Intégrée au Grand Paris, la ville concentre entrepôts, transitaires, sous-traitants aéroportuaires, commerces et TPE de services. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME de ce territoire pour automatiser leurs processus avec un ROI mesurable.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orly (94, Val-de-Marne). Nous accompagnons en priorité les TPE puis les PME de la plateforme aéroportuaire Paris-Orly : transitaires, logisticiens, sous-traitants de maintenance aéronautique, commerces et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orly (94, Val-de-Marne). Nous accompagnons en priorité les TPE puis les PME de la plateforme aéroportuaire Paris-Orly : transitaires, logisticiens, sous-traitants de maintenance aéronautique, commerces et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orly (94, Val-de-Marne). Nous accompagnons en priorité les TPE puis les PME de la plateforme aéroportuaire Paris-Orly : transitaires, logisticiens, sous-traitants de maintenance aéronautique, commerces et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orly (94, Val-de-Marne). Nous accompagnons en priorité les TPE puis les PME de la plateforme aéroportuaire Paris-Orly : transitaires, logisticiens, sous-traitants de maintenance aéronautique, commerces et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
   seoHook: "logistique & aéroport Paris-Orly",
   ecosystemFr:
     "Orly tire toute sa dynamique économique de l'aéroport Paris-Orly, deuxième de France, autour duquel gravitent maintenance aéronautique, fret, transitaires et une dense filière logistique. Les zones d'activités et entrepôts du Grand Paris Sud-Est, le futur essor lié à la ligne 14 prolongée et au Grand Paris Express renforcent ce tissu. Entre TPE de services, commerces et PME logistiques soumises à de fortes contraintes de délais et de traçabilité, l'automatisation IA constitue un levier direct de productivité et de fiabilité.",
@@ -53,7 +53,7 @@ export const ORLY_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Orly des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, portails B2B, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie soudée à l'aéroport Paris-Orly, deuxième plateforme de France opérée par le Groupe ADP, où s'entremêlent fret, transitaires, maintenance aéronautique et un tissu dense de TPE de services et de commerces du territoire Grand-Orly Seine Bièvre. Du quartier d'affaires Cœur d'Orly aux entrepôts de la zone SENIA, nous bâtissons des outils utiles dès le premier sprint. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Orly, itérations à distance, sans verrou ni abonnement imposé.",
+        hero: "Axion-IA.com conçoit et augmente à Orly des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, portails B2B, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie soudée à l'aéroport Paris-Orly, deuxième plateforme de France opérée par le Groupe ADP, où s'entremêlent fret, transitaires, maintenance aéronautique et un tissu dense de TPE de services et de commerces du territoire Grand-Orly Seine Bièvre. Du quartier d'affaires Cœur d'Orly aux entrepôts de la zone SENIA, nous bâtissons des outils utiles dès le premier sprint. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Orly, itérations à distance, sans verrou ni abonnement imposé.",
         whyHere: [
           "Économie aéroportuaire à forte contrainte de délais : transitaires et logisticiens autour de la plateforme Paris-Orly et de la zone fret de SOGARIS au sud francilien ont besoin de portails clients B2B, de suivis d'expédition en temps réel et d'agents qui qualifient les demandes 24/7 — exactement le type de site augmenté, branché sur le WMS, que nous construisons.",
           "Maintenance et services aéronautiques pointus : pour les sous-traitants techniques qui gravitent autour d'Air France Industries et des ateliers de la plateforme, nous bâtissons des plateformes métier sur mesure et des moteurs de recherche sémantique branchés sur la documentation, les catalogues de pièces et les procédures réglementaires.",
@@ -110,7 +110,7 @@ export const ORLY_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands donneurs d'ordres aéroportuaires et logisticiens du pôle Orly-Rungis : refonte de plateformes, design system, recherche sémantique à grande échelle, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands donneurs d'ordres aéroportuaires et logisticiens du pôle Orly-Rungis : refonte de plateformes, design system, recherche sémantique à grande échelle, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const ORLY_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris sur des outils opérés en flux tendu jour et nuit autour de la plateforme Paris-Orly. Web Vitals, performance et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé. Outil transférable à tout prestataire francilien ou repris en interne par vos équipes orlysiennes.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Orly des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, portails B2B, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie soudée à l'aéroport Paris-Orly, deuxième plateforme de France opérée par le Groupe ADP, où s'entremêlent fret, transitaires, maintenance aéronautique et un tissu dense de TPE de services et de commerces du territoire Grand-Orly Seine Bièvre. Du quartier d'affaires Cœur d'Orly aux entrepôts de la zone SENIA, nous bâtissons des outils utiles dès le premier sprint. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Orly, itérations à distance, sans verrou ni abonnement imposé.",
+        hero: "Axion-IA.com conçoit et augmente à Orly des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, portails B2B, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie soudée à l'aéroport Paris-Orly, deuxième plateforme de France opérée par le Groupe ADP, où s'entremêlent fret, transitaires, maintenance aéronautique et un tissu dense de TPE de services et de commerces du territoire Grand-Orly Seine Bièvre. Du quartier d'affaires Cœur d'Orly aux entrepôts de la zone SENIA, nous bâtissons des outils utiles dès le premier sprint. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Orly, itérations à distance, sans verrou ni abonnement imposé.",
         whyHere: [
           "Économie aéroportuaire à forte contrainte de délais : transitaires et logisticiens autour de la plateforme Paris-Orly et de la zone fret de SOGARIS au sud francilien ont besoin de portails clients B2B, de suivis d'expédition en temps réel et d'agents qui qualifient les demandes 24/7 — exactement le type de site augmenté, branché sur le WMS, que nous construisons.",
           "Maintenance et services aéronautiques pointus : pour les sous-traitants techniques qui gravitent autour d'Air France Industries et des ateliers de la plateforme, nous bâtissons des plateformes métier sur mesure et des moteurs de recherche sémantique branchés sur la documentation, les catalogues de pièces et les procédures réglementaires.",
@@ -196,7 +196,7 @@ export const ORLY_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands donneurs d'ordres aéroportuaires et logisticiens du pôle Orly-Rungis : refonte de plateformes, design system, recherche sémantique à grande échelle, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands donneurs d'ordres aéroportuaires et logisticiens du pôle Orly-Rungis : refonte de plateformes, design system, recherche sémantique à grande échelle, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -229,7 +229,7 @@ export const ORLY_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il sur site à Orly ?",
+      q: "Axion-IA.com intervient-il sur site à Orly ?",
       a: "Oui. Nos experts IA se déplacent à Orly et sur toute la plateforme aéroportuaire pour réaliser audits, interventions et implémentations dans vos locaux, généralement sous cinq jours ouvrés après validation.",
     },
     {
@@ -245,8 +245,8 @@ export const ORLY_COPY: VilleCopy = {
       a: "Audit sur place pour cartographier les automatisations utiles, intervention d'une journée pour un premier cas d'usage, puis coaching 1-to-1 du dirigeant. Agents conversationnels pour la relation client et fournisseurs.",
     },
     {
-      q: "Comment se passe une mission depuis Paris ou la gare Massy TGV ?",
-      a: "Orly est reliée à Paris par la ligne 14 en une vingtaine de minutes et à la gare Massy TGV en un quart d'heure. Nous couvrons tout le Grand Paris Sud-Est.",
+      q: "Comment se déroule une mission Axion-IA.com à Orly ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

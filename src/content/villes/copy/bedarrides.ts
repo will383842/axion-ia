@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BEDARRIDES_COPY: VilleCopy = {
   pitchFr:
-    "Bédarrides (84), commune de la vallée de l'Ouvèze proche de Châteauneuf-du-Pape, compte près de 5 671 habitants. Vignoble AOC Châteauneuf-du-Pape et Côtes-du-Rhône, agriculture, tissu de TPE artisanales, domaines viticoles prestigieux, PME agroalimentaires et commerces de proximité. Axion-IA y intervient pour tous types d'activités.",
+    "Bédarrides (84), commune de la vallée de l'Ouvèze proche de Châteauneuf-du-Pape, compte près de 5 671 habitants. Vignoble AOC Châteauneuf-du-Pape et Côtes-du-Rhône, agriculture, tissu de TPE artisanales, domaines viticoles prestigieux, PME agroalimentaires et commerces de proximité. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Bédarrides (84), commune de la vallée de l'Ouvèze proche de Châteauneuf-du-Pape, compte près de 5 671 habitants. Vignoble AOC Châteauneuf-du-Pape et Côtes-du-Rhône, agriculture, tissu de TPE artisanales, domaines viticoles prestigieux, PME agroalimentaires et commerces de proximité. Axion-IA y intervient pour tous types d'activités.",
+    "Bédarrides (84), commune de la vallée de l'Ouvèze proche de Châteauneuf-du-Pape, compte près de 5 671 habitants. Vignoble AOC Châteauneuf-du-Pape et Côtes-du-Rhône, agriculture, tissu de TPE artisanales, domaines viticoles prestigieux, PME agroalimentaires et commerces de proximité. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bédarrides (84). Nous accompagnons tous types d'activités : TPE artisans, domaines viticoles AOC Châteauneuf-du-Pape et Côtes-du-Rhône, PME agroalimentaires, commerces et services de la vallée de l'Ouvèze. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bédarrides (84). Nous accompagnons tous types d'activités : TPE artisans, domaines viticoles AOC Châteauneuf-du-Pape et Côtes-du-Rhône, PME agroalimentaires, commerces et services de la vallée de l'Ouvèze. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bédarrides (84). Nous accompagnons tous types d'activités : TPE artisans, domaines viticoles AOC Châteauneuf-du-Pape et Côtes-du-Rhône, PME agroalimentaires, commerces et services de la vallée de l'Ouvèze. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bédarrides (84). Nous accompagnons tous types d'activités : TPE artisans, domaines viticoles AOC Châteauneuf-du-Pape et Côtes-du-Rhône, PME agroalimentaires, commerces et services de la vallée de l'Ouvèze. Audit sur place sur mesure.",
   seoHook: "vallée ouvèze",
   ecosystemFr:
     "Bédarrides est un pôle viticole et agricole de la vallée de l'Ouvèze, à proximité immédiate de Châteauneuf-du-Pape. Vignoble AOC Châteauneuf-du-Pape (cru prestigieux), Côtes-du-Rhône, oenotourisme international. Tissu de TPE artisans, domaines viticoles, PME agroalimentaires et commerces. Orange à 15 min, Avignon à 20 min, A7 directe.",
@@ -48,8 +48,8 @@ export const BEDARRIDES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bédarrides et autour de Châteauneuf-du-Pape ?",
-      a: "Oui, Axion-IA intervient à Bédarrides et dans tout le secteur Châteauneuf-du-Pape (Châteauneuf-du-Pape, Sorgues, Courthézon, Jonquières, Orange). Consultants sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Bédarrides et autour de Châteauneuf-du-Pape ?",
+      a: "Oui, Axion-IA.com intervient à Bédarrides et dans tout le secteur Châteauneuf-du-Pape (Châteauneuf-du-Pape, Sorgues, Courthézon, Jonquières, Orange). Consultants sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les domaines viticoles AOC Châteauneuf-du-Pape ?",
@@ -65,7 +65,7 @@ export const BEDARRIDES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Bédarrides ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans vos locaux professionnels, domaine viticole, hébergement ou commerce. Vallée de l'Ouvèze bien desservie via A7.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans vos locaux professionnels, domaine viticole, hébergement ou commerce.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CAZOULS_LES_BEZIERS_COPY: VilleCopy = {
   pitchFr:
-    "Cazouls-lès-Béziers (34), commune viticole de l'agglomération de Béziers dans l'Hérault, au cœur du vignoble languedocien. Canal du Midi à proximité. Tissu TPE viticoles, PME négoce vin, artisans, commerces de proximité, tourisme œnotourisme et canal. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Cazouls-lès-Béziers (34), commune viticole de l'agglomération de Béziers dans l'Hérault, au cœur du vignoble languedocien. Canal du Midi à proximité. Tissu TPE viticoles, PME négoce vin, artisans, commerces de proximité, tourisme œnotourisme et canal. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Cazouls-lès-Béziers (34), commune viticole de l'agglomération de Béziers dans l'Hérault, au cœur du vignoble languedocien. Canal du Midi à proximité. Tissu TPE viticoles, PME négoce vin, artisans, commerces de proximité, tourisme œnotourisme et canal. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Cazouls-lès-Béziers (34), commune viticole de l'agglomération de Béziers dans l'Hérault, au cœur du vignoble languedocien. Canal du Midi à proximité. Tissu TPE viticoles, PME négoce vin, artisans, commerces de proximité, tourisme œnotourisme et canal. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cazouls-lès-Béziers (34). Nous accompagnons tous types d'activités : domaines viticoles, caves coopératives, PME négoce vin, TPE artisans, commerçants, indépendants, professions libérales et acteurs de l'œnotourisme du Biterrois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cazouls-lès-Béziers (34). Nous accompagnons tous types d'activités : domaines viticoles, caves coopératives, PME négoce vin, TPE artisans, commerçants, indépendants, professions libérales et acteurs de l'œnotourisme du Biterrois.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cazouls-lès-Béziers (34). Nous accompagnons tous types d'activités : domaines viticoles, caves coopératives, PME négoce vin, TPE artisans, commerçants, indépendants, professions libérales et acteurs de l'œnotourisme du Biterrois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cazouls-lès-Béziers (34). Nous accompagnons tous types d'activités : domaines viticoles, caves coopératives, PME négoce vin, TPE artisans, commerçants, indépendants, professions libérales et acteurs de l'œnotourisme du Biterrois.",
   seoHook: "viticulture vinification & négoce vin",
   ecosystemFr:
     "Cazouls-lès-Béziers est une commune viticole de l'agglomération de Béziers, au cœur de l'AOC Languedoc et du vignoble biterrois. Le canal du Midi passe à proximité (tourisme fluvial). Tissu TPE domaines viticoles et caves coopératives, PME négoce vin, artisans BTP, commerces de proximité, œnotourisme en développement.",
@@ -48,8 +48,8 @@ export const CAZOULS_LES_BEZIERS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Cazouls-lès-Béziers et agglo Béziers ?",
-      a: "Oui, Axion-IA intervient à Cazouls-lès-Béziers et toute l'agglomération de Béziers (Colombiers, Lespignan, Maureilhan, Maraussan). Couverture étendue au Biterrois viticole et littoral Cap d'Agde.",
+      q: "Axion-IA.com intervient-il à Cazouls-lès-Béziers et agglo Béziers ?",
+      a: "Oui, Axion-IA.com intervient à Cazouls-lès-Béziers et toute l'agglomération de Béziers (Colombiers, Lespignan, Maureilhan, Maraussan). Couverture étendue au Biterrois viticole et littoral Cap d'Agde.",
     },
     {
       q: "Travaillez-vous avec les domaines viticoles et caves coopératives ?",
@@ -65,7 +65,7 @@ export const CAZOULS_LES_BEZIERS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Cazouls-lès-Béziers ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site inclus dans le forfait agglo Béziers. Pour missions multi-jours, hébergement Béziers ou littoral.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Cazouls-lès-Béziers, comme partout en France, ou à distance.",
     },
   ],
 };

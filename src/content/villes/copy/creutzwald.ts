@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CREUTZWALD_COPY: VilleCopy = {
   pitchFr:
-    "Creutzwald (57), ville frontalière de 12 254 habitants en Moselle, située dans le Warndt à la lisière de la frontière franco-allemande, est ancrée dans l'héritage du bassin houiller lorrain. Tissu TPE/PME industrie reconvertie, logistique transfrontalière, commerces, services, artisanat. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Creutzwald (57), ville frontalière de 12 254 habitants en Moselle, située dans le Warndt à la lisière de la frontière franco-allemande, est ancrée dans l'héritage du bassin houiller lorrain. Tissu TPE/PME industrie reconvertie, logistique transfrontalière, commerces, services, artisanat. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Creutzwald (57), ville frontalière de 12 254 habitants en Moselle, située dans le Warndt à la lisière de la frontière franco-allemande, est ancrée dans l'héritage du bassin houiller lorrain. Tissu TPE/PME industrie reconvertie, logistique transfrontalière, commerces, services, artisanat. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Creutzwald (57), ville frontalière de 12 254 habitants en Moselle, située dans le Warndt à la lisière de la frontière franco-allemande, est ancrée dans l'héritage du bassin houiller lorrain. Tissu TPE/PME industrie reconvertie, logistique transfrontalière, commerces, services, artisanat. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Creutzwald (57). Nous accompagnons tous types d'activités : TPE/PME industrie reconvertie et logistique transfrontalière, artisans, commerces du centre, professions de services et acteurs du bassin de la Moselle-est.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Creutzwald (57). Nous accompagnons tous types d'activités : TPE/PME industrie reconvertie et logistique transfrontalière, artisans, commerces du centre, professions de services et acteurs du bassin de la Moselle-est.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Creutzwald (57). Nous accompagnons tous types d'activités : TPE/PME industrie reconvertie et logistique transfrontalière, artisans, commerces du centre, professions de services et acteurs du bassin de la Moselle-est.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Creutzwald (57). Nous accompagnons tous types d'activités : TPE/PME industrie reconvertie et logistique transfrontalière, artisans, commerces du centre, professions de services et acteurs du bassin de la Moselle-est.",
   ecosystemFr:
     "Creutzwald est une ville frontalière du bassin houiller lorrain, dans le Warndt, à la lisière de l'Allemagne. Tissu TPE/PME industrie reconvertie, logistique transfrontalière, commerces de proximité, artisanat, services. Bassin de vie de la Moselle-est tourné vers la Sarre.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const CREUTZWALD_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Creutzwald ?",
-      a: "Oui, Axion-IA intervient à Creutzwald et dans le bassin de la Moselle-est (Forbach, Saint-Avold, Carling). Consultants via A4 ou gares SNCF de Forbach. Position frontalière avec l'Allemagne (Sarrebruck à 25 min).",
+      q: "Axion-IA.com intervient-il à Creutzwald ?",
+      a: "Oui, Axion-IA.com intervient à Creutzwald et dans le bassin de la Moselle-est (Forbach, Saint-Avold, Carling).",
     },
     {
       q: "Travaillez-vous avec les TPE/PME industrielles et logistiques ?",
@@ -65,7 +65,7 @@ export const CREUTZWALD_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Creutzwald ?",
-      a: "Nos consultants se déplacent via autoroute A4 (accès 20 min) ou gares SNCF de Forbach. Position frontalière stratégique avec Sarrebruck (25 min) et Luxembourg (1h).",
+      a: "Nous intervenons sur place à Creutzwald, comme partout en France, ou à distance.",
     },
   ],
 };

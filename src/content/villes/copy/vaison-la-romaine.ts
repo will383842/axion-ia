@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VAISON_LA_ROMAINE_COPY: VilleCopy = {
   pitchFr:
-    "Vaison-la-Romaine (84), commune du Haut-Vaucluse adossée au Mont Ventoux nord, compte près de 6 058 habitants. Site archéologique romain majeur, pont antique, vignoble Cairanne et Côtes-du-Rhône, tourisme patrimonial, tissu de TPE artisanales, domaines viticoles, PME agroalimentaires, hébergements et commerces. Axion-IA y intervient pour tous types d'activités.",
+    "Vaison-la-Romaine (84), commune du Haut-Vaucluse adossée au Mont Ventoux nord, compte près de 6 058 habitants. Site archéologique romain majeur, pont antique, vignoble Cairanne et Côtes-du-Rhône, tourisme patrimonial, tissu de TPE artisanales, domaines viticoles, PME agroalimentaires, hébergements et commerces. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Vaison-la-Romaine (84), commune du Haut-Vaucluse adossée au Mont Ventoux nord, compte près de 6 058 habitants. Site archéologique romain majeur, pont antique, vignoble Cairanne et Côtes-du-Rhône, tourisme patrimonial, tissu de TPE artisanales, domaines viticoles, PME agroalimentaires, hébergements et commerces. Axion-IA y intervient pour tous types d'activités.",
+    "Vaison-la-Romaine (84), commune du Haut-Vaucluse adossée au Mont Ventoux nord, compte près de 6 058 habitants. Site archéologique romain majeur, pont antique, vignoble Cairanne et Côtes-du-Rhône, tourisme patrimonial, tissu de TPE artisanales, domaines viticoles, PME agroalimentaires, hébergements et commerces. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vaison-la-Romaine (84). Nous accompagnons tous types d'activités : TPE artisans et commerces, domaines viticoles Cairanne et Côtes-du-Rhône, PME agroalimentaires, hébergements touristiques et services du Haut-Vaucluse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vaison-la-Romaine (84). Nous accompagnons tous types d'activités : TPE artisans et commerces, domaines viticoles Cairanne et Côtes-du-Rhône, PME agroalimentaires, hébergements touristiques et services du Haut-Vaucluse. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vaison-la-Romaine (84). Nous accompagnons tous types d'activités : TPE artisans et commerces, domaines viticoles Cairanne et Côtes-du-Rhône, PME agroalimentaires, hébergements touristiques et services du Haut-Vaucluse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vaison-la-Romaine (84). Nous accompagnons tous types d'activités : TPE artisans et commerces, domaines viticoles Cairanne et Côtes-du-Rhône, PME agroalimentaires, hébergements touristiques et services du Haut-Vaucluse. Audit sur place sur mesure.",
   seoHook: "viticulture cairanne & tourisme patrimonial",
   ecosystemFr:
     "Vaison-la-Romaine est un pôle patrimonial et viticole du Haut-Vaucluse, au nord du Mont Ventoux. Site romain et pont antique, vignoble Cairanne, Rasteau et Côtes-du-Rhône Villages, tourisme culturel international. Tissu de TPE artisans, domaines viticoles, PME agroalimentaires, hébergements et restaurants. Orange à 30 min, Avignon à 50 min.",
@@ -48,8 +48,8 @@ export const VAISON_LA_ROMAINE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Vaison-la-Romaine et dans le Haut-Vaucluse ?",
-      a: "Oui, Axion-IA intervient à Vaison-la-Romaine et dans tout le Haut-Vaucluse (Cairanne, Rasteau, Sablet, Séguret, Buisson). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Vaison-la-Romaine et dans le Haut-Vaucluse ?",
+      a: "Oui, Axion-IA.com intervient à Vaison-la-Romaine et dans tout le Haut-Vaucluse (Cairanne, Rasteau, Sablet, Séguret, Buisson). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les domaines viticoles Cairanne et Côtes-du-Rhône ?",
@@ -65,7 +65,7 @@ export const VAISON_LA_ROMAINE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Vaison-la-Romaine ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans vos locaux professionnels, domaine viticole, hébergement, restaurant ou commerce. Haut-Vaucluse accessible via A7 et D975.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans vos locaux professionnels, domaine viticole, hébergement, restaurant ou commerce.",
     },
   ],
 };

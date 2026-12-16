@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const BRUGUIERES_COPY: VilleCopy = {
   pitchFr:
-    "Bruguières (31), commune du nord de Toulouse avec plus de 6 200 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Axion-IA opère pour toutes les structures économiques de la commune de la couronne nord de Toulouse.",
+    "Bruguières (31), commune du nord de Toulouse avec plus de 6 200 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune de la couronne nord de Toulouse.",
   pitchEn:
-    "Bruguières (31), commune du nord de Toulouse avec plus de 6 200 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Axion-IA opère pour toutes les structures économiques de la commune de la couronne nord de Toulouse.",
+    "Bruguières (31), commune du nord de Toulouse avec plus de 6 200 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune de la couronne nord de Toulouse.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bruguières (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du nord Toulouse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bruguières (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du nord Toulouse. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bruguières (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du nord Toulouse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bruguières (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du nord Toulouse. Audit sur place sur mesure.",
   seoHook: "artisanat & commerce détail",
   ecosystemFr:
-    "Bruguières est une commune résidentielle du nord de Toulouse, entre Saint-Jory et Castelginest. Tissu TPE artisans, PME de services, commerces de bourg, professions libérales. Proximité de l'axe A62.",
+    "Bruguières est une commune résidentielle du nord de Toulouse, entre Saint-Jory et Castelginest. Tissu TPE artisans, PME de services, commerces de bourg, professions libérales.",
   ecosystemEn:
-    "Bruguières est une commune résidentielle du nord de Toulouse, entre Saint-Jory et Castelginest. Tissu TPE artisans, PME de services, commerces de bourg, professions libérales. Proximité de l'axe A62.",
+    "Bruguières est une commune résidentielle du nord de Toulouse, entre Saint-Jory et Castelginest. Tissu TPE artisans, PME de services, commerces de bourg, professions libérales.",
   distancesFr:
     "Toulouse centre à 18 min (D4/A62). Gare Matabiau à 22 min. Aéroport Toulouse-Blagnac à 22 min. Saint-Jory à 5 min. Castelginest à 5 min.",
   distancesEn:
@@ -48,8 +48,8 @@ export const BRUGUIERES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bruguières ?",
-      a: "Oui, Axion-IA intervient à Bruguières et dans tout le nord de Toulouse (Saint-Jory, Castelginest, Castelnau-d'Estrétefonds). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Bruguières ?",
+      a: "Oui, Axion-IA.com intervient à Bruguières et dans tout le nord de Toulouse (Saint-Jory, Castelginest, Castelnau-d'Estrétefonds). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Bruguières ?",

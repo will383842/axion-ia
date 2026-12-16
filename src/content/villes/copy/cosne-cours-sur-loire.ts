@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const COSNE_COURS_SUR_LOIRE_COPY: VilleCopy = {
   pitchFr:
-    "Cosne-Cours-sur-Loire (58), sous-préfecture de la Nièvre en bords de Loire, hérite d'une tradition métallurgique (forges historiques) et concentre un tissu de TPE/PME industrielles, commerces de centre-ville, artisans du bâtiment, professions libérales et services agricoles. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Cosne-Cours-sur-Loire (58), sous-préfecture de la Nièvre en bords de Loire, hérite d'une tradition métallurgique (forges historiques) et concentre un tissu de TPE/PME industrielles, commerces de centre-ville, artisans du bâtiment, professions libérales et services agricoles. Axion-IA.com répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Cosne-Cours-sur-Loire (58), sous-préfecture de la Nièvre en bords de Loire, hérite d'une tradition métallurgique (forges historiques) et concentre un tissu de TPE/PME industrielles, commerces de centre-ville, artisans du bâtiment, professions libérales et services agricoles. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Cosne-Cours-sur-Loire (58), sous-préfecture de la Nièvre en bords de Loire, hérite d'une tradition métallurgique (forges historiques) et concentre un tissu de TPE/PME industrielles, commerces de centre-ville, artisans du bâtiment, professions libérales et services agricoles. Axion-IA.com répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cosne-Cours-sur-Loire (58). Nous accompagnons TPE et PME : industriels métallurgie et mécanique, commerçants de centre-ville, artisans BTP, professions libérales, entreprises agricoles et viticoles du Val de Loire nivernais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cosne-Cours-sur-Loire (58). Nous accompagnons TPE et PME : industriels métallurgie et mécanique, commerçants de centre-ville, artisans BTP, professions libérales, entreprises agricoles et viticoles du Val de Loire nivernais. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cosne-Cours-sur-Loire (58). Nous accompagnons TPE et PME : industriels métallurgie et mécanique, commerçants de centre-ville, artisans BTP, professions libérales, entreprises agricoles et viticoles du Val de Loire nivernais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cosne-Cours-sur-Loire (58). Nous accompagnons TPE et PME : industriels métallurgie et mécanique, commerçants de centre-ville, artisans BTP, professions libérales, entreprises agricoles et viticoles du Val de Loire nivernais. Audit sur place sur mesure.",
   seoHook: "métallurgie mécanique & commerce centre-ville",
   ecosystemFr:
     "Cosne-Cours-sur-Loire est la sous-préfecture nord de la Nièvre, positionnée en bords de Loire à la croisée de la Bourgogne et du Berry. Héritière des forges historiques, la ville conserve un tissu TPE/PME métallurgie et mécanique de précision, complété par le commerce de centre-ville, l'artisanat BTP, les professions libérales, les services agricoles et la viticulture (Pouilly-sur-Loire, Sancerre voisin).",
@@ -48,8 +48,8 @@ export const COSNE_COURS_SUR_LOIRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Cosne-Cours-sur-Loire et dans la Nièvre ?",
-      a: "Oui, Axion-IA intervient à Cosne-Cours-sur-Loire et dans toute la Nièvre nord (Nevers à 50 min, Bourges à 50 min, Paris à 2 h via A77). Nos consultants couvrent le Val de Loire nivernais et le nord Bourgogne.",
+      q: "Axion-IA.com intervient-il à Cosne-Cours-sur-Loire et dans la Nièvre ?",
+      a: "Oui, Axion IA intervient partout en France, sur site ou à distance. Nos consultants couvrent le Val de Loire nivernais et le nord Bourgogne.",
     },
     {
       q: "Accompagnez-vous les industriels et artisans de Cosne-Cours-sur-Loire ?",
@@ -57,7 +57,7 @@ export const COSNE_COURS_SUR_LOIRE_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Cosne-Cours-sur-Loire  : quel budget prévoir ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du Val de Loire nivernais, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du Val de Loire nivernais, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics.",
     },
     {
       q: "Travaillez-vous avec les viticulteurs et agriculteurs du secteur ?",
@@ -65,7 +65,7 @@ export const COSNE_COURS_SUR_LOIRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Cosne-Cours-sur-Loire ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Gare SNCF Cosne-sur-Loire sur la ligne Paris-Nevers. Intervention sur site.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site.",
     },
   ],
 };

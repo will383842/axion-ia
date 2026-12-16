@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MARTIGNAS_SUR_JALLE_COPY: VilleCopy = {
   pitchFr:
-    "Martignas-sur-Jalle (33), commune de l'ouest de Bordeaux Métropole, est un pôle aéronautique et défense majeur (proximité site industriel de Saint-Médard-en-Jalles) avec un tissu de PME sous-traitantes, artisans et commerces. Axion-IA répond aux besoins des activités professionnelles présentes de l'ouest bordelais.",
+    "Martignas-sur-Jalle (33), commune de l'ouest de Bordeaux Métropole, est un pôle aéronautique et défense majeur (proximité site industriel de Saint-Médard-en-Jalles) avec un tissu de PME sous-traitantes, artisans et commerces. Axion-IA.com répond aux besoins des activités professionnelles présentes de l'ouest bordelais.",
   pitchEn:
-    "Martignas-sur-Jalle (33), commune de l'ouest de Bordeaux Métropole, est un pôle aéronautique et défense majeur (proximité site industriel de Saint-Médard-en-Jalles) avec un tissu de PME sous-traitantes, artisans et commerces. Axion-IA répond aux besoins des activités professionnelles présentes de l'ouest bordelais.",
+    "Martignas-sur-Jalle (33), commune de l'ouest de Bordeaux Métropole, est un pôle aéronautique et défense majeur (proximité site industriel de Saint-Médard-en-Jalles) avec un tissu de PME sous-traitantes, artisans et commerces. Axion-IA.com répond aux besoins des activités professionnelles présentes de l'ouest bordelais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Martignas-sur-Jalle (33). Nous accompagnons TPE et PME de l'ouest bordelais : sous-traitants aéronautique/défense, PME industrielles, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Martignas-sur-Jalle (33). Nous accompagnons TPE et PME de l'ouest bordelais : sous-traitants aéronautique/défense, PME industrielles, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Martignas-sur-Jalle (33). Nous accompagnons TPE et PME de l'ouest bordelais : sous-traitants aéronautique/défense, PME industrielles, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Martignas-sur-Jalle (33). Nous accompagnons TPE et PME de l'ouest bordelais : sous-traitants aéronautique/défense, PME industrielles, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
   seoHook: "aéronautique défense & industrie précision",
   ecosystemFr:
     "Martignas-sur-Jalle bénéficie de la proximité du pôle aéronautique et défense de Saint-Médard-en-Jalles. Tissu PME sous-traitantes aéronautique, industries de précision, artisanat BTP et commerces résidentiels. En lisière de forêt, accès rocade A630 et aéroport Mérignac.",
@@ -48,8 +48,8 @@ export const MARTIGNAS_SUR_JALLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Martignas-sur-Jalle ?",
-      a: "Oui, Axion-IA intervient à Martignas-sur-Jalle et dans tout l'ouest bordelais (Saint-Médard-en-Jalles, Le Haillan, Saint-Jean-d'Illac). Depuis Bordeaux centre (20 min) ou Paris (TGV 2h).",
+      q: "Axion-IA.com intervient-il à Martignas-sur-Jalle ?",
+      a: "Oui, Axion-IA.com intervient à Martignas-sur-Jalle et dans tout l'ouest bordelais (Saint-Médard-en-Jalles, Le Haillan, Saint-Jean-d'Illac).",
     },
     {
       q: "Tarifs audit IA à Martignas-sur-Jalle  : quel budget prévoir ?",
@@ -65,7 +65,7 @@ export const MARTIGNAS_SUR_JALLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Martignas-sur-Jalle ?",
-      a: "Nos consultants interviennent dans vos locaux ou en visio. Proche aéroport Mérignac (10 min). Tarifs et planning convenus en amont, livrables documentés.",
+      a: "Nos consultants interviennent dans vos locaux ou en visio. Tarifs et planning convenus en amont, livrables documentés.",
     },
   ],
 };

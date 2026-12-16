@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const RAMBERVILLERS_COPY: VilleCopy = {
   pitchFr:
-    "Rambervillers (88), bourg vosgien de la Plaine des Vosges, ville historique connue pour sa faïence et son patrimoine, située entre Épinal et Saint-Dié-des-Vosges. Tissu TPE/PME industrie céramique/faïence, bois, sous-traitance, BTP, commerces de proximité, services et artisanat. Axion-IA y intervient pour tous types d''activités.",
+    "Rambervillers (88), bourg vosgien de la Plaine des Vosges, ville historique connue pour sa faïence et son patrimoine, située entre Épinal et Saint-Dié-des-Vosges. Tissu TPE/PME industrie céramique/faïence, bois, sous-traitance, BTP, commerces de proximité, services et artisanat. Axion-IA.com y intervient pour tous types d''activités.",
   pitchEn:
-    "Rambervillers (88), bourg vosgien de la Plaine des Vosges, ville historique connue pour sa faïence et son patrimoine, située entre Épinal et Saint-Dié-des-Vosges. Tissu TPE/PME industrie céramique/faïence, bois, sous-traitance, BTP, commerces de proximité, services et artisanat. Axion-IA y intervient pour tous types d''activités.",
+    "Rambervillers (88), bourg vosgien de la Plaine des Vosges, ville historique connue pour sa faïence et son patrimoine, située entre Épinal et Saint-Dié-des-Vosges. Tissu TPE/PME industrie céramique/faïence, bois, sous-traitance, BTP, commerces de proximité, services et artisanat. Axion-IA.com y intervient pour tous types d''activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d''experts IA seniors qui intervient à Rambervillers (88). Nous accompagnons tous types d''activités : TPE/PME industrie céramique/faïence, filière bois, sous-traitants, artisans BTP, commerces de proximité et professions de services de la Plaine des Vosges.",
+    "Axion-IA.com est un cabinet d''experts IA seniors qui intervient à Rambervillers (88). Nous accompagnons tous types d''activités : TPE/PME industrie céramique/faïence, filière bois, sous-traitants, artisans BTP, commerces de proximité et professions de services de la Plaine des Vosges.",
   directAnswerEn:
-    "Axion-IA est un cabinet d''experts IA seniors qui intervient à Rambervillers (88). Nous accompagnons tous types d''activités : TPE/PME industrie céramique/faïence, filière bois, sous-traitants, artisans BTP, commerces de proximité et professions de services de la Plaine des Vosges.",
+    "Axion-IA.com est un cabinet d''experts IA seniors qui intervient à Rambervillers (88). Nous accompagnons tous types d''activités : TPE/PME industrie céramique/faïence, filière bois, sous-traitants, artisans BTP, commerces de proximité et professions de services de la Plaine des Vosges.",
   ecosystemFr:
     "Rambervillers est un bourg de la Plaine des Vosges, ville d''art et d''histoire connue pour sa tradition faïencière et son patrimoine architectural. Tissu TPE/PME industrie (céramique, faïence, bois), sous-traitance, BTP, commerces de proximité, services et artisanat. Bassin de vie rural et péri-urbain entre Épinal et Saint-Dié.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const RAMBERVILLERS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Rambervillers ?",
-      a: "Oui, Axion-IA intervient à Rambervillers et dans toute la Plaine des Vosges (Épinal, Saint-Dié, Bruyères, Charmes). Consultants via gare SNCF Rambervillers ou RN420.",
+      q: "Axion-IA.com intervient-il à Rambervillers ?",
+      a: "Oui, Axion-IA.com intervient à Rambervillers et dans toute la Plaine des Vosges (Épinal, Saint-Dié, Bruyères, Charmes).",
     },
     {
       q: "Travaillez-vous avec les PME céramique/faïence et bois ?",
@@ -65,7 +65,7 @@ export const RAMBERVILLERS_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Rambervillers ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Rambervillers est desservie par sa gare SNCF (ligne TER Lorraine) et la RN420/RD32, à 30 min d'Épinal et 35 min de Saint-Dié.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BEYNOST_COPY: VilleCopy = {
   pitchFr:
-    "Beynost (01), commune de la Côtière de l'Ain aux portes nord-est de Lyon, concentre zones logistiques, PMI de la Plaine de l'Ain, artisans BTP, commerces et professions libérales. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME beynostaines, les ETI en complément.",
+    "Beynost (01), commune de la Côtière de l'Ain aux portes nord-est de Lyon, concentre zones logistiques, PMI de la Plaine de l'Ain, artisans BTP, commerces et professions libérales. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME beynostaines, les ETI en complément.",
   pitchEn:
-    "Beynost (01), commune de la Côtière de l'Ain aux portes nord-est de Lyon, concentre zones logistiques, PMI de la Plaine de l'Ain, artisans BTP, commerces et professions libérales. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME beynostaines, les ETI en complément.",
+    "Beynost (01), commune de la Côtière de l'Ain aux portes nord-est de Lyon, concentre zones logistiques, PMI de la Plaine de l'Ain, artisans BTP, commerces et professions libérales. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME beynostaines, les ETI en complément.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Beynost et sur toute la Côtière de l'Ain. Nous accompagnons en priorité les TPE et PME locales — plateformes logistiques, PMI de la Plaine de l'Ain, artisans du BTP, commerces de proximité et professions libérales — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Beynost et sur toute la Côtière de l'Ain. Nous accompagnons en priorité les TPE et PME locales — plateformes logistiques, PMI de la Plaine de l'Ain, artisans du BTP, commerces de proximité et professions libérales — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Beynost et sur toute la Côtière de l'Ain. Nous accompagnons en priorité les TPE et PME locales — plateformes logistiques, PMI de la Plaine de l'Ain, artisans du BTP, commerces de proximité et professions libérales — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Beynost et sur toute la Côtière de l'Ain. Nous accompagnons en priorité les TPE et PME locales — plateformes logistiques, PMI de la Plaine de l'Ain, artisans du BTP, commerces de proximité et professions libérales — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   seoHook: "logistique, PMI & artisanat",
   ecosystemFr:
     "Beynost s'inscrit dans la dynamique logistique et industrielle de la Côtière et de la Plaine de l'Ain, dopée par la proximité de Lyon. Le tissu est fait de TPE et PME : entrepôts, PMI, artisans du BTP, commerces et professions libérales.",
@@ -52,8 +52,8 @@ export const BEYNOST_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Beynost et sur la Côtière de l'Ain ?",
-      a: "Oui, Axion-IA se déplace sur site à Beynost, Miribel, Montluel, Meximieux et toute la Côtière. Consultants venant de Lyon (20 min). Priorité aux TPE et PME, ETI en complément.",
+      q: "Axion-IA.com intervient-il à Beynost et sur la Côtière de l'Ain ?",
+      a: "Oui, Axion-IA.com se déplace sur site à Beynost, Miribel, Montluel, Meximieux et toute la Côtière. Nous intervenons partout en France, sur place ou à distance. Priorité aux TPE et PME, ETI en complément.",
     },
     {
       q: "Travaillez-vous avec les plateformes logistiques de la Côtière ?",
@@ -68,12 +68,12 @@ export const BEYNOST_COPY: VilleCopy = {
       a: "Oui. Audit sur place à tarif public, intervention d'une journée pour outiller l'équipe, automatisation des RDV, devis et dossiers, dans un cadre RGPD strict.",
     },
     {
-      q: "Faut-il une grande structure pour travailler avec Axion-IA à Beynost ?",
+      q: "Faut-il une grande structure pour travailler avec Axion-IA.com à Beynost ?",
       a: "Non. Notre cœur de cible, ce sont les TPE et PME de la Côtière. On démarre petit avec un Audit sur place à tarif public et un ROI quantifié avant tout engagement.",
     },
     {
       q: "Comment se déroule une mission à Beynost ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Beynost, comme partout en France, ou à distance.",
     },
   ],
 };

@@ -5,6 +5,7 @@
 
 import { render } from "@react-email/render";
 import { avecDonneesRendu, type FamilleEmail } from "./_layout";
+import { habillageApporteur } from "../famille-apporteur";
 import { urlOpposition } from "@/server/email/opposition-jeton";
 import type { ReactElement } from "react";
 import type { EmailJobName } from "@/server/queue/types";
@@ -164,6 +165,10 @@ import {
   ApporteurInvitationRelanceEmail,
 } from "./apporteur-invitation-relance";
 import {
+  apporteurApresEchangeSubject,
+  ApporteurApresEchangeEmail,
+} from "./apporteur-apres-echange";
+import {
   apporteurIssueAbsentSubject,
   ApporteurIssueAbsentEmail,
   apporteurIssueRetenuSubject,
@@ -175,7 +180,12 @@ import {
   apporteurDossierLienSubject,
   ApporteurDossierLienEmail,
   apporteurDossierACompleterSubject,
+  apporteurPiecesARenvoyerSubject,
   ApporteurDossierACompleterEmail,
+  apporteurKbisADeposerSubject,
+  ApporteurKbisADeposerEmail,
+  objetLibrePourGabarit,
+  ApporteurPiecesARenvoyerEmail,
   apporteurDossierRefuseSubject,
   ApporteurDossierRefuseEmail,
   apporteurDossierAVerifierSubject,
@@ -200,6 +210,8 @@ import {
   apporteurDossierRecuSubject,
   ApporteurDossierRecuEmail,
   apporteurCommissionSuspensionSubject,
+  apporteurRegimeTvaSubject,
+  ApporteurRegimeTvaEmail,
   apporteurCommissionAvoirClientSubject,
   apporteurNonCommissionneSubject,
   ApporteurNonCommissionneEmail,
@@ -209,13 +221,115 @@ import {
   ApporteurManquementEmail,
   ApporteurVirementFaitEmail,
 } from "./apporteur-demarrage";
+import {
+  apporteurPresentationRecueRendezVousSubject,
+  ApporteurPresentationRecueRendezVousEmail,
+} from "./apporteur-presentation-recue-rendez-vous";
+import {
+  ApporteurReleveMensuelEmail,
+  apporteurReleveMensuelSubject,
+} from "./apporteur-releve-mensuel";
+import { ApporteurFileAttenteEmail, apporteurFileAttenteSubject } from "./apporteur-file-attente";
+import {
+  ApporteurAvenantEnregistreEmail,
+  ApporteurAvenantProposeEmail,
+  ApporteurAvenantRelanceEmail,
+  apporteurAvenantEnregistreSubject,
+  apporteurAvenantProposeSubject,
+  apporteurAvenantRelanceSubject,
+} from "./apporteur-avenant";
+import {
+  ApporteurChallengeAnnonceEmail,
+  apporteurChallengeAnnonceSubject,
+} from "./apporteur-challenge-annonce";
+import {
+  ApporteurDeclarationAccuseEmail,
+  apporteurDeclarationAccuseSubject,
+  ApporteurReservationJ10Email,
+  apporteurReservationJ10Subject,
+  ApporteurReservationTermineeEmail,
+  apporteurReservationTermineeSubject,
+} from "./apporteur-reservation";
+import { ApporteurDemandeAvisEmail, apporteurDemandeAvisSubject } from "./apporteur-demande-avis";
 import { ApporteurLienEspaceEmail, apporteurLienEspaceSubject } from "./apporteur-lien-espace";
+import { AvisDemandeClientEmail, avisDemandeClientSubject } from "./avis-demande-client";
+import { AvisPublieEmail, avisPublieSubject } from "./avis-publie";
+import { AvisRefuseEmail, avisRefuseSubject } from "./avis-refuse";
+import {
+  ApporteurCompteAConfirmerEmail,
+  ApporteurCompteChangeEmail,
+  ApporteurCompteDemandeBloqueeEmail,
+  ApporteurCompteExpireEmail,
+  ApporteurCompteRefuseEmail,
+  apporteurCompteAConfirmerSubject,
+  apporteurCompteChangeSubject,
+  apporteurCompteDemandeBloqueeSubject,
+  apporteurCompteExpireSubject,
+  apporteurCompteRefuseSubject,
+} from "./apporteur-compte";
+import {
+  ApporteurCoordonneesCorrigeesEmail,
+  apporteurCoordonneesSubject,
+} from "./apporteur-coordonnees";
+import {
+  ApporteurEmailAConfirmerEmail,
+  ApporteurEmailAlerteAncienneEmail,
+  ApporteurEmailChangeEmail,
+  ApporteurEmailDejaUtiliseeEmail,
+  ApporteurEmailDemandeBloqueeEmail,
+  apporteurEmailAConfirmerSubject,
+  apporteurEmailAlerteAncienneSubject,
+  apporteurEmailChangeSubject,
+  apporteurEmailDejaUtiliseeSubject,
+  apporteurEmailDemandeBloqueeSubject,
+} from "./apporteur-email";
+import { ApporteurPageEnLigneEmail, apporteurPageEnLigneSubject } from "./apporteur-page-en-ligne";
+import {
+  ApporteurPageInvitationEmail,
+  apporteurPageInvitationSubject,
+} from "./apporteur-page-invitation";
+import { ApporteurPhotoARefaireEmail, apporteurPhotoARefaireSubject } from "./apporteur-photo";
+import { ApporteurPageRefuseeEmail, apporteurPageRefuseeSubject } from "./apporteur-page-refusee";
+import {
+  ApporteurPagePrecisionsEmail,
+  apporteurPagePrecisionsSubject,
+} from "./apporteur-page-precisions";
+import {
+  EntrepriseDemandePageRelanceEmail,
+  entrepriseDemandePageRelanceSubject,
+} from "./entreprise-demande-page-relance";
+import {
+  ApporteurDemandeViaPageEmail,
+  apporteurDemandeViaPageSubject,
+} from "./apporteur-demande-via-page";
+import {
+  EquipePageEnLigneEmail,
+  EquipeQuestionnaireInvitationEmail,
+  equipePageEnLigneSubject,
+  equipeQuestionnaireInvitationSubject,
+} from "./equipe-collaborateur";
+import {
+  ApporteurResiliationEffectiveEmail,
+  apporteurResiliationEffectiveSubject,
+} from "./apporteur-resiliation-effective";
+import {
+  ApporteurResiliationNotifieeEmail,
+  apporteurResiliationNotifieeSubject,
+} from "./apporteur-resiliation-notifiee";
 import { ENTREES_FORMATEUR_INDEPENDANT } from "./_formateur-independant";
 import { estGabaritFormateurIndependant } from "./formateur-independant-textes";
 import {
   apporteurAttributionConfirmeeSubject,
   ApporteurAttributionConfirmeeEmail,
 } from "./apporteur-attribution-confirmee";
+import {
+  apporteurPresentationNonRetenueSubject,
+  ApporteurPresentationNonRetenueEmail,
+} from "./apporteur-presentation-non-retenue";
+import {
+  apporteurPropositionEcarteSubject,
+  ApporteurPropositionEcarteEmail,
+} from "./apporteur-proposition-ecartee";
 import { VivierInformationEmail, vivierInformationSubject } from "./vivier-information";
 import { ConventionEnvoiEmail, conventionEnvoiSubject } from "./convention-envoi";
 import { PieceExemplaireSigneEmail, pieceExemplaireSigneSubject } from "./piece-exemplaire-signe";
@@ -594,6 +708,11 @@ const TEMPLATES: TemplateMap = {
     subject: apporteurInvitationRelanceSubject,
     component: ApporteurInvitationRelanceEmail,
   },
+  // « Après notre échange » : pièces jointes + bouton « recevoir mon contrat », puis rappels J+3 / J+5 (2026-12-08)
+  "apporteur-apres-echange": {
+    subject: apporteurApresEchangeSubject,
+    component: ApporteurApresEchangeEmail,
+  },
   // L'issue de l'échange de 15 minutes, après aperçu confirmé (2026-09-28)
   "apporteur-issue-absent": {
     subject: apporteurIssueAbsentSubject,
@@ -612,9 +731,17 @@ const TEMPLATES: TemplateMap = {
     subject: apporteurDossierLienSubject,
     component: ApporteurDossierLienEmail,
   },
+  "apporteur-kbis-a-deposer": {
+    subject: apporteurKbisADeposerSubject,
+    component: ApporteurKbisADeposerEmail,
+  },
   "apporteur-dossier-a-completer": {
     subject: apporteurDossierACompleterSubject,
     component: ApporteurDossierACompleterEmail,
+  },
+  "apporteur-pieces-a-renvoyer": {
+    subject: apporteurPiecesARenvoyerSubject,
+    component: ApporteurPiecesARenvoyerEmail,
   },
   "apporteur-dossier-refuse": {
     subject: apporteurDossierRefuseSubject,
@@ -636,6 +763,10 @@ const TEMPLATES: TemplateMap = {
     subject: apporteurCommissionSuspensionSubject,
     component: ApporteurCommissionSuspensionEmail,
   },
+  "apporteur-regime-tva": {
+    subject: apporteurRegimeTvaSubject,
+    component: ApporteurRegimeTvaEmail,
+  },
   "apporteur-commission-avoir-client": {
     subject: apporteurCommissionAvoirClientSubject,
     component: ApporteurCommissionAvoirClientEmail,
@@ -643,6 +774,99 @@ const TEMPLATES: TemplateMap = {
   "apporteur-manquement": {
     subject: apporteurManquementSubject,
     component: ApporteurManquementEmail,
+  },
+  // Lot L1a (2026-11-25) : gabarits de résiliation, SANS émetteur avant L1b.
+  "apporteur-resiliation-notifiee": {
+    subject: apporteurResiliationNotifieeSubject,
+    component: ApporteurResiliationNotifieeEmail,
+  },
+  "apporteur-resiliation-effective": {
+    subject: apporteurResiliationEffectiveSubject,
+    component: ApporteurResiliationEffectiveEmail,
+  },
+  // Lot 2 « changement de compte bancaire » : gabarits SANS émetteur avant le lot 4.
+  "apporteur-compte-a-confirmer": {
+    subject: apporteurCompteAConfirmerSubject,
+    component: ApporteurCompteAConfirmerEmail,
+  },
+  "apporteur-compte-demande-bloquee": {
+    subject: apporteurCompteDemandeBloqueeSubject,
+    component: ApporteurCompteDemandeBloqueeEmail,
+  },
+  "apporteur-compte-change": {
+    subject: apporteurCompteChangeSubject,
+    component: ApporteurCompteChangeEmail,
+  },
+  "apporteur-compte-refuse": {
+    subject: apporteurCompteRefuseSubject,
+    component: ApporteurCompteRefuseEmail,
+  },
+  "apporteur-compte-expire": {
+    subject: apporteurCompteExpireSubject,
+    component: ApporteurCompteExpireEmail,
+  },
+  "apporteur-coordonnees-corrigees": {
+    subject: apporteurCoordonneesSubject,
+    component: ApporteurCoordonneesCorrigeesEmail,
+  },
+  // Changement d'adresse e-mail d'un apporteur (plan 2026-12-12, lot 1) : gabarits SANS émetteur avant le lot 2.
+  "apporteur-email-a-confirmer": {
+    subject: apporteurEmailAConfirmerSubject,
+    component: ApporteurEmailAConfirmerEmail,
+  },
+  "apporteur-email-alerte-ancienne": {
+    subject: apporteurEmailAlerteAncienneSubject,
+    component: ApporteurEmailAlerteAncienneEmail,
+  },
+  "apporteur-email-deja-utilisee": {
+    subject: apporteurEmailDejaUtiliseeSubject,
+    component: ApporteurEmailDejaUtiliseeEmail,
+  },
+  "apporteur-email-change": {
+    subject: apporteurEmailChangeSubject,
+    component: ApporteurEmailChangeEmail,
+  },
+  "apporteur-email-demande-bloquee": {
+    subject: apporteurEmailDemandeBloqueeSubject,
+    component: ApporteurEmailDemandeBloqueeEmail,
+  },
+  "apporteur-page-invitation": {
+    subject: apporteurPageInvitationSubject,
+    component: ApporteurPageInvitationEmail,
+  },
+  "apporteur-photo-a-refaire": {
+    subject: apporteurPhotoARefaireSubject,
+    component: ApporteurPhotoARefaireEmail,
+  },
+  "apporteur-page-precisions": {
+    subject: apporteurPagePrecisionsSubject,
+    component: ApporteurPagePrecisionsEmail,
+  },
+  "apporteur-page-refusee": {
+    subject: apporteurPageRefuseeSubject,
+    component: ApporteurPageRefuseeEmail,
+  },
+  // Pages des collaborateurs, F1a : livré au worker AVANT son émetteur (PUB-1b).
+  "apporteur-page-en-ligne": {
+    subject: apporteurPageEnLigneSubject,
+    component: ApporteurPageEnLigneEmail,
+  },
+  "apporteur-demande-via-page": {
+    subject: apporteurDemandeViaPageSubject,
+    component: ApporteurDemandeViaPageEmail,
+  },
+  "entreprise-demande-page-relance": {
+    subject: entrepriseDemandePageRelanceSubject,
+    component: EntrepriseDemandePageRelanceEmail,
+  },
+  // A5a : livrés au worker AVANT leurs émetteurs (A5b).
+  "equipe-questionnaire-invitation": {
+    subject: equipeQuestionnaireInvitationSubject,
+    component: EquipeQuestionnaireInvitationEmail,
+  },
+  "equipe-page-en-ligne": {
+    subject: equipePageEnLigneSubject,
+    component: EquipePageEnLigneEmail,
   },
   "apporteur-contrat-signe": {
     subject: apporteurContratSigneSubject,
@@ -655,6 +879,18 @@ const TEMPLATES: TemplateMap = {
   "apporteur-presentation-refusee": {
     subject: apporteurPresentationRefuseeSubject,
     component: ApporteurPresentationRefuseeEmail,
+  },
+  "apporteur-presentation-non-retenue": {
+    subject: apporteurPresentationNonRetenueSubject,
+    component: ApporteurPresentationNonRetenueEmail,
+  },
+  "apporteur-presentation-recue-rendez-vous": {
+    subject: apporteurPresentationRecueRendezVousSubject,
+    component: ApporteurPresentationRecueRendezVousEmail,
+  },
+  "apporteur-proposition-ecartee": {
+    subject: apporteurPropositionEcarteSubject,
+    component: ApporteurPropositionEcarteEmail,
   },
   "entreprise-prise-de-contact-apporteur": {
     subject: entrepriseConfirmationApporteurSubject,
@@ -680,13 +916,69 @@ const TEMPLATES: TemplateMap = {
     subject: apporteurReleveSubject,
     component: ApporteurReleveEmail,
   },
+  "apporteur-releve-mensuel": {
+    subject: apporteurReleveMensuelSubject,
+    component: ApporteurReleveMensuelEmail,
+  },
+  "apporteur-file-attente-premier-rang": {
+    subject: apporteurFileAttenteSubject,
+    component: ApporteurFileAttenteEmail,
+  },
   "apporteur-virement-fait": {
     subject: apporteurVirementFaitSubject,
     component: ApporteurVirementFaitEmail,
   },
+  // Lot S4 (#2512) : avenant 2.8, gabarits livrés au worker AVANT leur émetteur (lot S3).
+  "apporteur-avenant-propose": {
+    subject: apporteurAvenantProposeSubject,
+    component: ApporteurAvenantProposeEmail,
+  },
+  "apporteur-avenant-relance": {
+    subject: apporteurAvenantRelanceSubject,
+    component: ApporteurAvenantRelanceEmail,
+  },
+  "apporteur-avenant-enregistre": {
+    subject: apporteurAvenantEnregistreSubject,
+    component: ApporteurAvenantEnregistreEmail,
+  },
   "apporteur-lien-espace": {
     subject: apporteurLienEspaceSubject,
     component: ApporteurLienEspaceEmail,
+  },
+  // Annonce d'un challenge (A2) : livré au worker AVANT son émetteur (A3), interrupteur éteint.
+  "apporteur-challenge-annonce": {
+    subject: apporteurChallengeAnnonceSubject,
+    component: ApporteurChallengeAnnonceEmail,
+  },
+  // Lot 2 de la déclaration : réservation d'une entreprise, livrés au worker AVANT leurs émetteurs.
+  "apporteur-declaration-accuse": {
+    subject: apporteurDeclarationAccuseSubject,
+    component: ApporteurDeclarationAccuseEmail,
+  },
+  "apporteur-reservation-j10": {
+    subject: apporteurReservationJ10Subject,
+    component: ApporteurReservationJ10Email,
+  },
+  "apporteur-reservation-terminee": {
+    subject: apporteurReservationTermineeSubject,
+    component: ApporteurReservationTermineeEmail,
+  },
+  // Chantier Avis (L8) : livrés au worker AVANT leurs émetteurs (L9/L10/L11), interrupteurs éteints.
+  "apporteur-demande-avis": {
+    subject: apporteurDemandeAvisSubject,
+    component: ApporteurDemandeAvisEmail,
+  },
+  "avis-demande-client": {
+    subject: avisDemandeClientSubject,
+    component: AvisDemandeClientEmail,
+  },
+  "avis-refuse": {
+    subject: avisRefuseSubject,
+    component: AvisRefuseEmail,
+  },
+  "avis-publie": {
+    subject: avisPublieSubject,
+    component: AvisPublieEmail,
   },
   "vivier-information": {
     subject: vivierInformationSubject,
@@ -777,6 +1069,24 @@ const TEMPLATES: TemplateMap = {
  * Ce worker connaît-il ce nom de gabarit ? Faux pour un nom émis par une application plus récente
  * que le worker (fenêtre de déploiement, lot S3) : le worker le reporte au lieu de planter.
  */
+/**
+ * Gabarits dont le rendu ne porte JAMAIS le lien personnel de l'espace (plan 6.1) : ni bouton
+ * « Ouvrir mon espace », ni « Lien perdu ? », même si la charge porte `lienEspace`.
+ */
+export const GABARITS_SANS_LIEN_ESPACE: ReadonlySet<string> = new Set([
+  "apporteur-compte-a-confirmer",
+  "apporteur-compte-demande-bloquee",
+  "apporteur-compte-change",
+  "apporteur-compte-refuse",
+  "apporteur-compte-expire",
+  "apporteur-coordonnees-corrigees",
+  "apporteur-email-a-confirmer",
+  "apporteur-email-alerte-ancienne",
+  "apporteur-email-deja-utilisee",
+  "apporteur-email-change",
+  "apporteur-email-demande-bloquee",
+]);
+
 export function estGabaritConnu(name: string): name is EmailJobName {
   return Object.prototype.hasOwnProperty.call(TEMPLATES, name);
 }
@@ -827,17 +1137,28 @@ export async function renderEmailTemplate(
 ): Promise<RenderedEmail> {
   const tpl = TEMPLATES[name];
   const Component = tpl.component;
-  const subject = tpl.subject(locale, payload);
+  // Objet réécrit à la main (gabarits `apporteur-*` modifiables) : il prime sur l'objet par défaut.
+  const subject = objetLibrePourGabarit(name, payload) ?? tpl.subject(locale, payload);
   // Données propres à CE rendu (lien d'opposition du destinataire) : portées par un contexte
   // asynchrone créé ici, jamais par une variable de module — deux rendus s'entrelacent (`await`).
   const donnees = {
     oppositionHref: contexte.destinataire ? urlOpposition(contexte.destinataire) : null,
     // « Ouvrir mon espace » : seulement pour un e-mail d'apporteur qui porte son lien (2026-10-09).
     lienEspace:
+      !GABARITS_SANS_LIEN_ESPACE.has(name) &&
       (name.startsWith("apporteur-") || estGabaritFormateurIndependant(name)) &&
       typeof payload.lienEspace === "string"
         ? payload.lienEspace
         : null,
+    // Habillage commun de la famille apporteur : salutation, signature, mention des liens perso.
+    habillageApporteur: habillageApporteur(name, payload),
+    sansSignature: payload.sansSignature === true,
+    // « Lien perdu ? » dans le pied : seulement pour un e-mail adressé à un apporteur, c'est-à-dire
+    // un gabarit `apporteur-*` dont `envoyer()` a posé le lien de l'espace (2026-11-25).
+    espaceApporteur:
+      !GABARITS_SANS_LIEN_ESPACE.has(name) &&
+      name.startsWith("apporteur-") &&
+      typeof payload.lienEspace === "string",
   };
   // Injecte les stats avis RÉELLES (DB, cache 15 min) dans le bandeau de confiance de tous les
   // templates, sans changer chaque template. Variable de module re-posée avant chaque `render` :

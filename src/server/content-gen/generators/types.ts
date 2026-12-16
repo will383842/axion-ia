@@ -14,6 +14,7 @@ import type {
   SearchIntent,
 } from "../../../../prisma/generated/client";
 import type { UnsplashSelectedPhoto } from "../providers/unsplash";
+import type { DossierPreuves } from "../fact-check/verificateur-deux-phases";
 import type { QualityProfile } from "../profiles/quality-profile-table";
 
 export interface GeneratorBaseInput {
@@ -27,6 +28,13 @@ export interface GeneratorBaseInput {
   readonly anchorRegionSlug?: string;
   /** PH3b — Secteur INDUSTRIE (pain-matrix), injecté par une campagne pilote. */
   readonly targetSecteur?: string;
+  /** Identifiant d'un public de `kb/publics.ts` (guide de conviction seulement). */
+  readonly targetPublic?: string;
+  /** Contenus récents du même secteur (guide de conviction seulement). */
+  readonly contenusRecentsSecteur?: ReadonlyArray<{
+    readonly titre: string;
+    readonly tache?: string;
+  }>;
   /** PH3b — Verticale (ServiceSector) pour la pain-matrix + le benefit-judge. */
   readonly vertical?: string;
   readonly primaryKeyword?: string;
@@ -41,6 +49,11 @@ export interface GeneratorBaseInput {
    * re-génération. Absent = première génération (pas de boucle improve).
    */
   readonly improvementFeedback?: string;
+  /**
+   * Dossier de preuves de la phase A du vérificateur (équipe éditoriale, PR 6). Facultatif :
+   * absent = pas de dossier. Lu seulement quand `CONTENT_EQUIPE_EDITORIALE` vaut « true ».
+   */
+  readonly dossierPreuves?: DossierPreuves;
   /**
    * Métadonnées de l'item RSS source (blog_from_rss uniquement).
    * Injectées dans le prompt pour forcer la citation + le ton actualité.
@@ -153,6 +166,13 @@ export interface GeneratorOutput {
    * tranche perdue). Optionnel : absent = pas de plan connu, pas de contrôle.
    */
   readonly plannedH2Count?: number;
+  /**
+   * Lot CG-L23 — vrai quand une sortie du modèle est restée COUPÉE par la limite
+   * de jetons après les relances de `shared/relance-sortie.ts`. Le worker envoie
+   * alors la fiche en relecture humaine (barrière `sortie-tronquee`), jamais en
+   * publication automatique. Absent = aucune coupure.
+   */
+  readonly sortieTronquee?: boolean;
 }
 
 export interface Generator<TInput extends GeneratorBaseInput = GeneratorBaseInput> {

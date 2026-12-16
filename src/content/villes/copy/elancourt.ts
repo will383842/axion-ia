@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const ELANCOURT_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME d'Élancourt, ville de 26 365 habitants au cœur de Saint-Quentin-en-Yvelines à 29,5 km à l'ouest de Paris. Nous intervenons auprès des sous-traitants défense et aérospatial du quartier de la Clef de Saint-Pierre (Thales/ex-Thomson-CSF, CRMA, Fenwick, Bayer, Matra, Kawasaki), mais aussi auprès des PME des Yvelines en commerce, services et artisanat qui souhaitent automatiser leurs processus métier.",
+    "Axion-IA.com accompagne les TPE et PME d'Élancourt, ville de 26 365 habitants au cœur de Saint-Quentin-en-Yvelines à 29,5 km à l'ouest de Paris. Nous intervenons auprès des sous-traitants défense et aérospatial du quartier de la Clef de Saint-Pierre (Thales/ex-Thomson-CSF, CRMA, Fenwick, Bayer, Matra, Kawasaki), mais aussi auprès des PME des Yvelines en commerce, services et artisanat qui souhaitent automatiser leurs processus métier.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME d'Élancourt, ville de 26 365 habitants au cœur de Saint-Quentin-en-Yvelines à 29,5 km à l'ouest de Paris. Nous intervenons auprès des sous-traitants défense et aérospatial du quartier de la Clef de Saint-Pierre (Thales/ex-Thomson-CSF, CRMA, Fenwick, Bayer, Matra, Kawasaki), mais aussi auprès des PME des Yvelines en commerce, services et artisanat qui souhaitent automatiser leurs processus métier.",
+    "Axion-IA.com accompagne les TPE et PME d'Élancourt, ville de 26 365 habitants au cœur de Saint-Quentin-en-Yvelines à 29,5 km à l'ouest de Paris. Nous intervenons auprès des sous-traitants défense et aérospatial du quartier de la Clef de Saint-Pierre (Thales/ex-Thomson-CSF, CRMA, Fenwick, Bayer, Matra, Kawasaki), mais aussi auprès des PME des Yvelines en commerce, services et artisanat qui souhaitent automatiser leurs processus métier.",
   directAnswerFr:
-    "Élancourt fait partie de l'agglomération de Saint-Quentin-en-Yvelines et concentre un pôle industriel défense et aérospatial autour du quartier de la Clef de Saint-Pierre, avec notamment un bâtiment Thales/Airbus Defence and Space de 80 000 m². Axion-IA intervient sur site auprès des TPE/PME élancourtoises et de leurs sous-traitants. Nos audits démarrent à {{price:audit-flash|flat}}, nos interventions à {{price:intervention-4h|flat}}, nos implémentations à {{price:impl-poc|entry}}. Code source custom, conformité RGPD et secret défense quand le contexte l'exige.",
+    "Élancourt fait partie de l'agglomération de Saint-Quentin-en-Yvelines et concentre un pôle industriel défense et aérospatial autour du quartier de la Clef de Saint-Pierre, avec notamment un bâtiment Thales/Airbus Defence and Space de 80 000 m². Axion-IA.com intervient sur site auprès des TPE/PME élancourtoises et de leurs sous-traitants. Nos audits démarrent à {{price:audit-flash|flat}}, nos interventions à {{price:intervention-4h|flat}}, nos implémentations à {{price:impl-poc|entry}}. Code source custom, conformité RGPD et secret défense quand le contexte l'exige.",
   directAnswerEn:
-    "Élancourt fait partie de l'agglomération de Saint-Quentin-en-Yvelines et concentre un pôle industriel défense et aérospatial autour du quartier de la Clef de Saint-Pierre, avec notamment un bâtiment Thales/Airbus Defence and Space de 80 000 m². Axion-IA intervient sur site auprès des TPE/PME élancourtoises et de leurs sous-traitants. Nos audits démarrent à {{price:audit-flash|flat}}, nos interventions à {{price:intervention-4h|flat}}, nos implémentations à {{price:impl-poc|entry}}. Code source custom, conformité RGPD et secret défense quand le contexte l'exige.",
+    "Élancourt fait partie de l'agglomération de Saint-Quentin-en-Yvelines et concentre un pôle industriel défense et aérospatial autour du quartier de la Clef de Saint-Pierre, avec notamment un bâtiment Thales/Airbus Defence and Space de 80 000 m². Axion-IA.com intervient sur site auprès des TPE/PME élancourtoises et de leurs sous-traitants. Nos audits démarrent à {{price:audit-flash|flat}}, nos interventions à {{price:intervention-4h|flat}}, nos implémentations à {{price:impl-poc|entry}}. Code source custom, conformité RGPD et secret défense quand le contexte l'exige.",
   seoHook: "TPE & PME · IA opérationnelle",
   ecosystemFr:
     "Le tissu économique d'Élancourt est structuré autour du quartier de la Clef de Saint-Pierre, qui héberge le bâtiment historique de Thomson-CSF (aujourd'hui Thales / Airbus Defence and Space) de 80 000 m², complété par CRMA, Fenwick, Bayer, Matra et Kawasaki. La ville a connu une croissance massive après 1970 avec sa désignation au sein de la ville nouvelle de Saint-Quentin-en-Yvelines, passant de 598 habitants au début du XXe siècle à plus de 26 000 aujourd'hui. Autour de ces grands donneurs d'ordres gravite un écosystème dense de sous-traitants industriels et de services.",
@@ -52,7 +52,7 @@ export const ELANCOURT_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Élancourt des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour un territoire industriel structuré par le parc d'activités de la Clef de Saint-Pierre, créé en 1990 sur 160 hectares à cheval avec Trappes, où cohabitent l'aérospatial et la défense (Thales DMS France, dont le siège est avenue Gay-Lussac, Airbus Defence and Space) et une centaine d'entreprises réunissant plus de 8 400 salariés, au cœur de Saint-Quentin-en-Yvelines et du périmètre Paris-Saclay. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Élancourt, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Élancourt des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour un territoire industriel structuré par le parc d'activités de la Clef de Saint-Pierre, créé en 1990 sur 160 hectares à cheval avec Trappes, où cohabitent l'aérospatial et la défense (Thales DMS France, dont le siège est avenue Gay-Lussac, Airbus Defence and Space) et une centaine d'entreprises réunissant plus de 8 400 salariés, au cœur de Saint-Quentin-en-Yvelines et du périmètre Paris-Saclay. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Élancourt, itérations à distance.",
         whyHere: [
           "Pôle aérospatial et défense de la Clef de Saint-Pierre (Thales DMS France et son siège avenue Gay-Lussac, Airbus Defence and Space, CRMA, Matra) : pour ces donneurs d'ordres et leurs sous-traitants, on construit des portails fournisseurs, des plateformes SaaS métier et des moteurs de recherche sémantique dans la documentation technique, avec NDA, hébergement souverain et code source auditable quand le secret défense l'exige.",
           "Centaine d'entreprises et 8 400 salariés concentrés sur les 160 hectares du parc, doublés d'un écosystème dense de sous-traitants industriels et de PME des Yvelines : plutôt qu'une refonte coûteuse, on greffe l'IA sur l'existant (widget, API, plugin ERP/MES) ou on livre une vitrine e-commerce B2B sur mesure, en WordPress, Shopify, WooCommerce, PrestaShop ou Magento selon votre stack.",
@@ -109,7 +109,7 @@ export const ELANCOURT_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands donneurs d'ordres de la Clef de Saint-Pierre comme Thales DMS France ou Airbus Defence and Space : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit, dans le périmètre Paris-Saclay.",
+              "Programmes pluriannuels pour les grands donneurs d'ordres de la Clef de Saint-Pierre comme Thales DMS France ou Airbus Defence and Space : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit, dans le périmètre Paris-Saclay.",
           },
         ],
         faq: [
@@ -138,7 +138,7 @@ export const ELANCOURT_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, avec plan de rollback documenté. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, design system, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou technique. Solution transférable à tout moment à un prestataire local des Yvelines ou de Saint-Quentin-en-Yvelines, ou reprise en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Élancourt des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour un territoire industriel structuré par le parc d'activités de la Clef de Saint-Pierre, créé en 1990 sur 160 hectares à cheval avec Trappes, où cohabitent l'aérospatial et la défense (Thales DMS France, dont le siège est avenue Gay-Lussac, Airbus Defence and Space) et une centaine d'entreprises réunissant plus de 8 400 salariés, au cœur de Saint-Quentin-en-Yvelines et du périmètre Paris-Saclay. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Élancourt, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Élancourt des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour un territoire industriel structuré par le parc d'activités de la Clef de Saint-Pierre, créé en 1990 sur 160 hectares à cheval avec Trappes, où cohabitent l'aérospatial et la défense (Thales DMS France, dont le siège est avenue Gay-Lussac, Airbus Defence and Space) et une centaine d'entreprises réunissant plus de 8 400 salariés, au cœur de Saint-Quentin-en-Yvelines et du périmètre Paris-Saclay. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Élancourt, itérations à distance.",
         whyHere: [
           "Pôle aérospatial et défense de la Clef de Saint-Pierre (Thales DMS France et son siège avenue Gay-Lussac, Airbus Defence and Space, CRMA, Matra) : pour ces donneurs d'ordres et leurs sous-traitants, on construit des portails fournisseurs, des plateformes SaaS métier et des moteurs de recherche sémantique dans la documentation technique, avec NDA, hébergement souverain et code source auditable quand le secret défense l'exige.",
           "Centaine d'entreprises et 8 400 salariés concentrés sur les 160 hectares du parc, doublés d'un écosystème dense de sous-traitants industriels et de PME des Yvelines : plutôt qu'une refonte coûteuse, on greffe l'IA sur l'existant (widget, API, plugin ERP/MES) ou on livre une vitrine e-commerce B2B sur mesure, en WordPress, Shopify, WooCommerce, PrestaShop ou Magento selon votre stack.",
@@ -195,7 +195,7 @@ export const ELANCOURT_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands donneurs d'ordres de la Clef de Saint-Pierre comme Thales DMS France ou Airbus Defence and Space : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit, dans le périmètre Paris-Saclay.",
+              "Programmes pluriannuels pour les grands donneurs d'ordres de la Clef de Saint-Pierre comme Thales DMS France ou Airbus Defence and Space : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit, dans le périmètre Paris-Saclay.",
           },
         ],
         faq: [
@@ -228,15 +228,15 @@ export const ELANCOURT_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA pour une intervention à Élancourt ?",
+      q: "Quels sont les tarifs Axion-IA.com pour une intervention à Élancourt ?",
       a: "Nos prestations à Élancourt démarrent à {{price:audit-flash|flat}} pour un Audit sur place de 4 heures, {{price:intervention-4h|flat}} pour une formation collective et {{price:impl-poc|entry}} pour une implémentation IA complète. Tarifs publics consultables sur axion-ia.com.",
     },
     {
-      q: "Sous quel délai Axion-IA se déplace-t-il à Élancourt ?",
-      a: "Nous intervenons sur site à Élancourt dans un délai de 5 jours ouvrés après contractualisation, avec accès via la RN12 ou les gares de La Verrière et Trappes.",
+      q: "Intervenez-vous à Élancourt ?",
+      a: "Oui. Nous intervenons sur place à Élancourt, comme partout en France, ou à distance.",
     },
     {
-      q: "Axion-IA couvre-t-il les communes voisines d'Élancourt ?",
+      q: "Axion-IA.com couvre-t-il les communes voisines d'Élancourt ?",
       a: "Oui, nous intervenons également à Plaisir, Trappes, Le Mesnil-Saint-Denis, La Verrière, Maurepas et Jouars-Pontchartrain, ainsi qu'à Versailles et plus largement sur Saint-Quentin-en-Yvelines.",
     },
     {

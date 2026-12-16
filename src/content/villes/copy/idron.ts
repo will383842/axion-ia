@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const IDRON_COPY: VilleCopy = {
   pitchFr:
-    "Idron (64), commune résidentielle de l'agglomération de Pau sud, 5 340 habitants. Tissu de TPE artisans, professions libérales, PME de services et commerces adossé au bassin d'emploi palois. Axion-IA répond aux besoins de toutes les entreprises de l'agglomération Pau Béarn Pyrénées.",
+    "Idron (64), commune résidentielle de l'agglomération de Pau sud, 5 340 habitants. Tissu de TPE artisans, professions libérales, PME de services et commerces adossé au bassin d'emploi palois. Axion-IA.com répond aux besoins de toutes les entreprises de l'agglomération Pau Béarn Pyrénées.",
   pitchEn:
-    "Idron (64), commune résidentielle de l'agglomération de Pau sud, 5 340 habitants. Tissu de TPE artisans, professions libérales, PME de services et commerces adossé au bassin d'emploi palois. Axion-IA répond aux besoins de toutes les entreprises de l'agglomération Pau Béarn Pyrénées.",
+    "Idron (64), commune résidentielle de l'agglomération de Pau sud, 5 340 habitants. Tissu de TPE artisans, professions libérales, PME de services et commerces adossé au bassin d'emploi palois. Axion-IA.com répond aux besoins de toutes les entreprises de l'agglomération Pau Béarn Pyrénées.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Idron (64). Nous accompagnons TPE, PME et professions libérales de l'agglomération paloise sud : services, artisanat, commerces. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Idron (64). Nous accompagnons TPE, PME et professions libérales de l'agglomération paloise sud : services, artisanat, commerces. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Idron (64). Nous accompagnons TPE, PME et professions libérales de l'agglomération paloise sud : services, artisanat, commerces. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Idron (64). Nous accompagnons TPE, PME et professions libérales de l'agglomération paloise sud : services, artisanat, commerces. Audit sur place sur mesure.",
   seoHook: "agglomération pau béarn",
   ecosystemFr:
     "Idron est une commune résidentielle de 5 340 habitants, directement limitrophe sud de Pau. Tissu de professions libérales (santé, conseil), TPE artisans BTP, PME de services aux entreprises, commerces de proximité. Cadre de vie prisé (collines béarnaises), bassin d'emploi commun avec Pau.",
@@ -48,8 +48,8 @@ export const IDRON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Idron et dans l'agglo Pau sud ?",
-      a: "Oui, Axion-IA intervient à Idron et dans toute l'agglomération Pau Béarn Pyrénées (Pau, Jurançon, Gan, Billère, Lescar, Lons). Déplacement inclus dans l'agglo paloise.",
+      q: "Axion-IA.com intervient-il à Idron et dans l'agglo Pau sud ?",
+      a: "Oui, Axion-IA.com intervient à Idron et dans toute l'agglomération Pau Béarn Pyrénées (Pau, Jurançon, Gan, Billère, Lescar, Lons).",
     },
     {
       q: "Quels services IA pour les professions libérales d'Idron ?",
@@ -65,7 +65,7 @@ export const IDRON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Idron ?",
-      a: "Nos consultants accèdent à Idron via la gare de Pau (TGV 4h20 Paris, 8 min voiture) ou l'aéroport Pau-Pyrénées (18 min). Mission sur site dans votre cabinet, bureaux ou commerce.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans votre cabinet, bureaux ou commerce.",
     },
   ],
 };

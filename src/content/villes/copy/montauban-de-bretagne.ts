@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MONTAUBAN_DE_BRETAGNE_COPY: VilleCopy = {
   pitchFr:
-    "Montauban-de-Bretagne (35), bourg du centre de l'Ille-et-Vilaine entre Rennes et Saint-Brieuc, est un pôle de services rural dynamique. Tissu de TPE artisans BTP, PME de services et logistique, commerces de bourg, professions libérales, exploitants agricoles (polyculture-élevage laitier breton) et agroalimentaire. Axion-IA accompagne entreprises et indépendants.",
+    "Montauban-de-Bretagne (35), bourg du centre de l'Ille-et-Vilaine entre Rennes et Saint-Brieuc, est un pôle de services rural dynamique. Tissu de TPE artisans BTP, PME de services et logistique, commerces de bourg, professions libérales, exploitants agricoles (polyculture-élevage laitier breton) et agroalimentaire. Axion-IA.com accompagne entreprises et indépendants.",
   pitchEn:
-    "Montauban-de-Bretagne (35), bourg du centre de l'Ille-et-Vilaine entre Rennes et Saint-Brieuc, est un pôle de services rural dynamique. Tissu de TPE artisans BTP, PME de services et logistique, commerces de bourg, professions libérales, exploitants agricoles (polyculture-élevage laitier breton) et agroalimentaire. Axion-IA accompagne entreprises et indépendants.",
+    "Montauban-de-Bretagne (35), bourg du centre de l'Ille-et-Vilaine entre Rennes et Saint-Brieuc, est un pôle de services rural dynamique. Tissu de TPE artisans BTP, PME de services et logistique, commerces de bourg, professions libérales, exploitants agricoles (polyculture-élevage laitier breton) et agroalimentaire. Axion-IA.com accompagne entreprises et indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montauban-de-Bretagne (35). Nous accompagnons tous types d'activités : TPE artisans BTP, PME de services et logistique du corridor Rennes-Saint-Brieuc, commerçants, professions libérales, exploitants agricoles et acteurs agroalimentaires bretons.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montauban-de-Bretagne (35). Nous accompagnons tous types d'activités : TPE artisans BTP, PME de services et logistique du corridor Rennes-Saint-Brieuc, commerçants, professions libérales, exploitants agricoles et acteurs agroalimentaires bretons.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montauban-de-Bretagne (35). Nous accompagnons tous types d'activités : TPE artisans BTP, PME de services et logistique du corridor Rennes-Saint-Brieuc, commerçants, professions libérales, exploitants agricoles et acteurs agroalimentaires bretons.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montauban-de-Bretagne (35). Nous accompagnons tous types d'activités : TPE artisans BTP, PME de services et logistique du corridor Rennes-Saint-Brieuc, commerçants, professions libérales, exploitants agricoles et acteurs agroalimentaires bretons.",
   seoHook: "artisanat construction & agriculture élevage",
   ecosystemFr:
     "Montauban-de-Bretagne est un bourg-centre du centre de l'Ille-et-Vilaine, sur l'axe Rennes-Saint-Brieuc (N12). Pôle de services rural dynamique, il accueille des TPE artisans BTP, des PME de services et logistique, des commerces de proximité, des professions libérales et un tissu agricole fort (polyculture-élevage laitier, agroalimentaire). Gare TER sur la ligne Rennes-Saint-Brieuc.",
@@ -48,8 +48,8 @@ export const MONTAUBAN_DE_BRETAGNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Montauban-de-Bretagne ?",
-      a: "Oui, Axion-IA intervient à Montauban-de-Bretagne et dans tout le centre Ille-et-Vilaine (Bédée, Irodouër, Saint-Méen-le-Grand, Médréac). Nos consultants viennent de Rennes (30 min) ou interviennent en visio.",
+      q: "Axion-IA.com intervient-il à Montauban-de-Bretagne ?",
+      a: "Oui, Axion-IA.com intervient à Montauban-de-Bretagne et dans tout le centre Ille-et-Vilaine (Bédée, Irodouër, Saint-Méen-le-Grand, Médréac). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les exploitants agricoles bretons ?",
@@ -57,7 +57,7 @@ export const MONTAUBAN_DE_BRETAGNE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Montauban-de-Bretagne  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du centre Ille-et-Vilaine, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics, transparents.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du centre Ille-et-Vilaine, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics, transparents.",
     },
     {
       q: "Travaillez-vous avec les PME logistique du corridor Rennes-Saint-Brieuc ?",
@@ -65,7 +65,7 @@ export const MONTAUBAN_DE_BRETAGNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Montauban-de-Bretagne ?",
-      a: "Nos consultants viennent de Rennes centre (30 min via N12). TER possible gare de Montauban-de-Bretagne. Intervention sur site ou en visio.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site ou en visio.",
     },
   ],
 };

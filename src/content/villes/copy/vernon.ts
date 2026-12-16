@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VERNON_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Vernon (27), dans l'Eure. Ville du site ArianeGroup, où sont conçus les moteurs des fusées Ariane, Vernon mêle high-tech spatial, industrie, commerce et un tourisme tiré par Giverny et les jardins de Monet. Nous y déployons une IA concrète au service des petites structures de la vallée de la Seine.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Vernon (27), dans l'Eure. Ville du site ArianeGroup, où sont conçus les moteurs des fusées Ariane, Vernon mêle high-tech spatial, industrie, commerce et un tourisme tiré par Giverny et les jardins de Monet. Nous y déployons une IA concrète au service des petites structures de la vallée de la Seine.",
   pitchEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Vernon (27), dans l'Eure. Ville du site ArianeGroup, où sont conçus les moteurs des fusées Ariane, Vernon mêle high-tech spatial, industrie, commerce et un tourisme tiré par Giverny et les jardins de Monet. Nous y déployons une IA concrète au service des petites structures de la vallée de la Seine.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Vernon (27), dans l'Eure. Ville du site ArianeGroup, où sont conçus les moteurs des fusées Ariane, Vernon mêle high-tech spatial, industrie, commerce et un tourisme tiré par Giverny et les jardins de Monet. Nous y déployons une IA concrète au service des petites structures de la vallée de la Seine.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vernon (27), dans l'Eure. Nous accompagnons en priorité les TPE puis les PME : sous-traitants industriels et techniques de l'écosystème ArianeGroup, commerces, structures touristiques de Giverny, artisans et professions libérales. Audit sur place sur site, tarifs publics. Les ETI restent un cas marginal de notre clientèle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vernon (27), dans l'Eure. Nous accompagnons en priorité les TPE puis les PME : sous-traitants industriels et techniques de l'écosystème ArianeGroup, commerces, structures touristiques de Giverny, artisans et professions libérales. Audit sur place sur site, tarifs publics. Les ETI restent un cas marginal de notre clientèle.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vernon (27), dans l'Eure. Nous accompagnons en priorité les TPE puis les PME : sous-traitants industriels et techniques de l'écosystème ArianeGroup, commerces, structures touristiques de Giverny, artisans et professions libérales. Audit sur place sur site, tarifs publics. Les ETI restent un cas marginal de notre clientèle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vernon (27), dans l'Eure. Nous accompagnons en priorité les TPE puis les PME : sous-traitants industriels et techniques de l'écosystème ArianeGroup, commerces, structures touristiques de Giverny, artisans et professions libérales. Audit sur place sur site, tarifs publics. Les ETI restent un cas marginal de notre clientèle.",
   seoHook: "spatial & tourisme Giverny",
   ecosystemFr:
     "Vernon, dans l'Eure, abrite le site historique d'ArianeGroup où sont développés et testés les moteurs des lanceurs Ariane, ancrant un écosystème industriel et technique de haut niveau. Autour de ce pôle gravitent des sous-traitants, des bureaux d'études et un tissu dense de TPE artisanales. Sur les rives de la Seine, le tourisme lié à Giverny et aux jardins de Monet nourrit hôtellerie et commerces, terrain idéal pour des automatisations IA pragmatiques.",
@@ -53,7 +53,7 @@ export const VERNON_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Vernon, dans l'Eure, des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Ici, l'économie se joue entre le site ArianeGroup — premier employeur du bassin, où sont produits les moteurs Vulcain et Prometheus des lanceurs Ariane — son Campus de l'Espace de 70 hectares (Safran, SKF, EDF, INSA, CNAM) et un tourisme international tiré par Giverny et les jardins de Monet, à 5 km. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Vernon, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Vernon, dans l'Eure, des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Ici, l'économie se joue entre le site ArianeGroup — premier employeur du bassin, où sont produits les moteurs Vulcain et Prometheus des lanceurs Ariane — son Campus de l'Espace de 70 hectares (Safran, SKF, EDF, INSA, CNAM) et un tourisme international tiré par Giverny et les jardins de Monet, à 5 km. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Vernon, itérations à distance.",
         whyHere: [
           "Pôle spatial structurant : autour du site ArianeGroup, premier employeur du bassin avec près de 1 000 salariés et trois bancs d'essai cryogéniques, gravitent les sous-traitants et bureaux d'études du Campus de l'Espace (Safran, SKF). Leurs exigences documentaires fortes appellent des portails techniques, des moteurs de recherche sémantique sur normes et plans, et l'automatisation des devis et appels d'offres.",
           "Tourisme international de Giverny : les visiteurs des jardins de Monet, à 5 km, viennent du monde entier et débordent sur l'hôtellerie et la restauration vernonnaises, jusqu'aux abords du Vieux-Moulin et de la collégiale Notre-Dame. Nos chatbots et parcours de réservation sont multilingues par défaut, calibrés pour l'accueil saisonnier, la billetterie et la gestion d'avis.",
@@ -110,7 +110,7 @@ export const VERNON_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands acteurs industriels de la vallée de la Seine et du secteur spatial : refonte de plateformes, design system, recherche sémantique documentaire et équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands acteurs industriels de la vallée de la Seine et du secteur spatial : refonte de plateformes, design system, recherche sémantique documentaire et équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -124,7 +124,7 @@ export const VERNON_COPY: VilleCopy = {
           },
           {
             q: "Gérez-vous l'accueil multilingue des visiteurs de Giverny ?",
-            a: "Oui. Pour l'hôtellerie, la restauration et les commerces proches des jardins de Monet, à 5 km de Vernon, on déploie des chatbots et agents conversationnels multilingues, des parcours de réservation directe, de la billetterie et de la gestion d'avis, ancrés sur vos contenus réels et accessibles 24h/24. L'accueil reste fluide même au pic de la saison touristique du printemps et de l'été.",
+            a: "Oui. Pour l'hôtellerie, la restauration et les commerces proches des jardins de Monet, à Giverny, on déploie des chatbots et agents conversationnels multilingues, des parcours de réservation directe, de la billetterie et de la gestion d'avis, ancrés sur vos contenus réels et accessibles 24h/24. L'accueil reste fluide même au pic de la saison touristique du printemps et de l'été.",
           },
           {
             q: "Mes données et celles de mes clients restent-elles en Europe ?",
@@ -139,7 +139,7 @@ export const VERNON_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison touristique de Giverny. Web Vitals, performance mobile et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure, hébergement UE possible, conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou propriétaire. Le projet reste transférable à tout prestataire de la vallée de la Seine ou de Normandie, ou repris en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Vernon, dans l'Eure, des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Ici, l'économie se joue entre le site ArianeGroup — premier employeur du bassin, où sont produits les moteurs Vulcain et Prometheus des lanceurs Ariane — son Campus de l'Espace de 70 hectares (Safran, SKF, EDF, INSA, CNAM) et un tourisme international tiré par Giverny et les jardins de Monet, à 5 km. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Vernon, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Vernon, dans l'Eure, des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Ici, l'économie se joue entre le site ArianeGroup — premier employeur du bassin, où sont produits les moteurs Vulcain et Prometheus des lanceurs Ariane — son Campus de l'Espace de 70 hectares (Safran, SKF, EDF, INSA, CNAM) et un tourisme international tiré par Giverny et les jardins de Monet, à 5 km. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Vernon, itérations à distance.",
         whyHere: [
           "Pôle spatial structurant : autour du site ArianeGroup, premier employeur du bassin avec près de 1 000 salariés et trois bancs d'essai cryogéniques, gravitent les sous-traitants et bureaux d'études du Campus de l'Espace (Safran, SKF). Leurs exigences documentaires fortes appellent des portails techniques, des moteurs de recherche sémantique sur normes et plans, et l'automatisation des devis et appels d'offres.",
           "Tourisme international de Giverny : les visiteurs des jardins de Monet, à 5 km, viennent du monde entier et débordent sur l'hôtellerie et la restauration vernonnaises, jusqu'aux abords du Vieux-Moulin et de la collégiale Notre-Dame. Nos chatbots et parcours de réservation sont multilingues par défaut, calibrés pour l'accueil saisonnier, la billetterie et la gestion d'avis.",
@@ -196,7 +196,7 @@ export const VERNON_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands acteurs industriels de la vallée de la Seine et du secteur spatial : refonte de plateformes, design system, recherche sémantique documentaire et équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands acteurs industriels de la vallée de la Seine et du secteur spatial : refonte de plateformes, design system, recherche sémantique documentaire et équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -210,7 +210,7 @@ export const VERNON_COPY: VilleCopy = {
           },
           {
             q: "Gérez-vous l'accueil multilingue des visiteurs de Giverny ?",
-            a: "Oui. Pour l'hôtellerie, la restauration et les commerces proches des jardins de Monet, à 5 km de Vernon, on déploie des chatbots et agents conversationnels multilingues, des parcours de réservation directe, de la billetterie et de la gestion d'avis, ancrés sur vos contenus réels et accessibles 24h/24. L'accueil reste fluide même au pic de la saison touristique du printemps et de l'été.",
+            a: "Oui. Pour l'hôtellerie, la restauration et les commerces proches des jardins de Monet, à Giverny, on déploie des chatbots et agents conversationnels multilingues, des parcours de réservation directe, de la billetterie et de la gestion d'avis, ancrés sur vos contenus réels et accessibles 24h/24. L'accueil reste fluide même au pic de la saison touristique du printemps et de l'été.",
           },
           {
             q: "Mes données et celles de mes clients restent-elles en Europe ?",
@@ -229,8 +229,8 @@ export const VERNON_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Vernon ?",
-      a: "Oui, Axion-IA intervient à Vernon et dans toute la vallée de la Seine, dans l'Eure. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Vernon ?",
+      a: "Oui, Axion-IA.com intervient à Vernon et dans toute la vallée de la Seine, dans l'Eure. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Combien coûte un audit IA à Vernon ?",

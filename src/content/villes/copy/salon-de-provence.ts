@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const SALON_DE_PROVENCE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Salon-de-Provence, ville carrefour des Bouches-du-Rhône située à 52 km de Marseille, 35 km d'Aix-en-Provence et 40 km d'Arles. Notre cabinet conçoit du code IA custom (pas de no-code) pour les commerces du centre-ville, l'artisanat du bâtiment, les exploitations oléicoles et maraîchères de la Crau, les sociétés de services et les TPE/PME des quatre parcs d'activités salonais. Les ETI peuvent aussi solliciter nos audits, mais notre cœur de cible reste les structures de moins de 250 salariés.",
+    "Axion-IA.com accompagne les TPE et PME de Salon-de-Provence, ville carrefour des Bouches-du-Rhône située à 52 km de Marseille, 35 km d'Aix-en-Provence et 40 km d'Arles. Notre cabinet conçoit du code IA custom (pas de no-code) pour les commerces du centre-ville, l'artisanat du bâtiment, les exploitations oléicoles et maraîchères de la Crau, les sociétés de services et les TPE/PME des quatre parcs d'activités salonais. Les ETI peuvent aussi solliciter nos audits, mais notre cœur de cible reste les structures de moins de 250 salariés.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Salon-de-Provence, ville carrefour des Bouches-du-Rhône située à 52 km de Marseille, 35 km d'Aix-en-Provence et 40 km d'Arles. Notre cabinet conçoit du code IA custom (pas de no-code) pour les commerces du centre-ville, l'artisanat du bâtiment, les exploitations oléicoles et maraîchères de la Crau, les sociétés de services et les TPE/PME des quatre parcs d'activités salonais. Les ETI peuvent aussi solliciter nos audits, mais notre cœur de cible reste les structures de moins de 250 salariés.",
+    "Axion-IA.com accompagne les TPE et PME de Salon-de-Provence, ville carrefour des Bouches-du-Rhône située à 52 km de Marseille, 35 km d'Aix-en-Provence et 40 km d'Arles. Notre cabinet conçoit du code IA custom (pas de no-code) pour les commerces du centre-ville, l'artisanat du bâtiment, les exploitations oléicoles et maraîchères de la Crau, les sociétés de services et les TPE/PME des quatre parcs d'activités salonais. Les ETI peuvent aussi solliciter nos audits, mais notre cœur de cible reste les structures de moins de 250 salariés.",
   directAnswerFr:
-    "Axion-IA se déplace à Salon-de-Provence (Bouches-du-Rhône, Provence-Alpes-Côte d'Azur) pour auditer, former et implémenter des solutions IA sur mesure auprès des TPE et PME locales. Salon-de-Provence est desservie par l'A7 et l'A54, qui se croisent à proximité, et par la gare TER. L'économie salonaise est tertiaire à 88 % d'après les recensements communaux, ce qui correspond exactement à notre cible : commerce, services, artisanat. Tarifs publics à partir de {{price:audit-flash|flat}} pour un audit sur place. Les ETI restent minoritaires dans le tissu local.",
+    "Axion-IA.com se déplace à Salon-de-Provence (Bouches-du-Rhône, Provence-Alpes-Côte d'Azur) pour auditer, former et implémenter des solutions IA sur mesure auprès des TPE et PME locales. Salon-de-Provence est desservie par l'A7 et l'A54, qui se croisent à proximité, et par la gare TER. L'économie salonaise est tertiaire à 88 % d'après les recensements communaux, ce qui correspond exactement à notre cible : commerce, services, artisanat. Tarifs publics à partir de {{price:audit-flash|flat}} pour un audit sur place. Les ETI restent minoritaires dans le tissu local.",
   directAnswerEn:
-    "Axion-IA se déplace à Salon-de-Provence (Bouches-du-Rhône, Provence-Alpes-Côte d'Azur) pour auditer, former et implémenter des solutions IA sur mesure auprès des TPE et PME locales. Salon-de-Provence est desservie par l'A7 et l'A54, qui se croisent à proximité, et par la gare TER. L'économie salonaise est tertiaire à 88 % d'après les recensements communaux, ce qui correspond exactement à notre cible : commerce, services, artisanat. Tarifs publics à partir de {{price:audit-flash|flat}} pour un audit sur place. Les ETI restent minoritaires dans le tissu local.",
+    "Axion-IA.com se déplace à Salon-de-Provence (Bouches-du-Rhône, Provence-Alpes-Côte d'Azur) pour auditer, former et implémenter des solutions IA sur mesure auprès des TPE et PME locales. Salon-de-Provence est desservie par l'A7 et l'A54, qui se croisent à proximité, et par la gare TER. L'économie salonaise est tertiaire à 88 % d'après les recensements communaux, ce qui correspond exactement à notre cible : commerce, services, artisanat. Tarifs publics à partir de {{price:audit-flash|flat}} pour un audit sur place. Les ETI restent minoritaires dans le tissu local.",
   seoHook: "ville carrefour A7/A54 & TPE/PME tertiaires",
   ecosystemFr:
     "L'économie de Salon-de-Provence est tertiaire à 88 %, avec 6 % d'industrie, 4 % de construction et 2 % d'agriculture. Quatre parcs d'activités structurent le territoire et accueillent essentiellement des TPE et PME : commerce de détail, services aux entreprises, artisanat du bâtiment, oléiculture (savon de Marseille historiquement, huiles d'olive AOP), maraîchage de la Crau et restauration. Une centrale hydroélectrique EDF exploite les eaux de la Durance depuis 1965. Les communes limitrophes — Pélissanne, Grans, Lançon-Provence, Lamanon, Aurons, Eyguières, Miramas et Saint-Martin-de-Crau — élargissent ce bassin d'intervention.",
@@ -51,7 +51,7 @@ export const SALON_DE_PROVENCE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA pour les entreprises de Salon-de-Provence, à l'intersection de l'A7 et de l'A54. Trois réalités locales structurent notre offre ici : les marques savonnières et oléicoles qui vendent en ligne le savon de Marseille — Salon est le 2e producteur français après Marseille, avec les savonneries Marius Fabre (depuis 1900) et Rampal Latour (lignée depuis 1828) ; les acteurs logistiques et e-commerce de la plateforme Clésud (Grans-Miramas, 720 000 m² d'entrepôts raccordés au triage de Miramas, 2e de France) où opèrent ID Logistics, Maisons du Monde, Gifi, Alinéa ou Rexel ; et les ~519 TPE/PME du parc d'activités de la Gandonne. Chatbot RAG, moteur de recherche sémantique catalogue, agents conversationnels, copilotes métier — code custom, hébergement UE/RGPD, zéro lock-in éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour les entreprises de Salon-de-Provence, à l'intersection de l'A7 et de l'A54. Trois réalités locales structurent notre offre ici : les marques savonnières et oléicoles qui vendent en ligne le savon de Marseille — Salon est le 2e producteur français après Marseille, avec les savonneries Marius Fabre (depuis 1900) et Rampal Latour (lignée depuis 1828) ; les acteurs logistiques et e-commerce de la plateforme Clésud (Grans-Miramas, 720 000 m² d'entrepôts raccordés au triage de Miramas, 2e de France) où opèrent ID Logistics, Maisons du Monde, Gifi, Alinéa ou Rexel ; et les ~519 TPE/PME du parc d'activités de la Gandonne. Chatbot RAG, moteur de recherche sémantique catalogue, agents conversationnels, copilotes métier — code custom, hébergement UE/RGPD, zéro lock-in éditeur.",
         whyHere: [
           "Boutiques de savon de Marseille et d'huile d'olive : Salon est la 2e cité savonnière de France, et les marques patrimoniales (Marius Fabre, Rampal Latour et leurs consœurs oléicoles) vendent en direct via e-commerce. Nous construisons des sites marchands IA-native — recherche sémantique catalogue, fiches produit auto-générées multilingues, recommandation, support client RAG — sans dépendance à un éditeur SaaS propriétaire.",
           "Logistique et e-commerce Clésud : la plateforme rail-route Grans-Miramas (entrepôts, transport combiné, locataires ID Logistics, Maisons du Monde, Gifi, Alinéa, Nortene, Rexel) génère un besoin de portails et SaaS internes — suivi de commandes, tableaux de bord WMS, agents de classification documentaire, prévision de flux. Nous développons ces interfaces en code maintenable.",
@@ -108,7 +108,7 @@ export const SALON_DE_PROVENCE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme plateforme sur-mesure",
             detail:
-              "Pour les grands comptes et groupes implantés sur l'axe salonais (logistique européenne Clésud, distribution, acteurs publics dont l'écosystème de la BA 701) : plateformes IA multi-sites, gouvernance données, équipe Axion-IA dédiée.",
+              "Pour les grands comptes et groupes implantés sur l'axe salonais (logistique européenne Clésud, distribution, acteurs publics dont l'écosystème de la BA 701) : plateformes IA multi-sites, gouvernance données, équipe Axion-IA.com dédiée.",
           },
         ],
         faq: [
@@ -137,7 +137,7 @@ export const SALON_DE_PROVENCE_COPY: VilleCopy = {
           "Engagement contractuel : livrables remis dans les délais convenus à la signature, périmètre et prix fixés dans le devis (transmis à partir de 24-48 h selon la complexité), sans dérive cachée. Conformité RGPD, hébergement données en UE par défaut. Aucun lock-in : code, modèles, prompts et données restent intégralement chez vous, transférables à tout intégrateur de la région salonaise ou repris en interne. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA — vos équipes conservent la maîtrise pleine de la plateforme après la mission.",
       },
       en: {
-        hero: "Axion-IA designs AI-augmented websites and SaaS platforms for businesses in Salon-de-Provence, at the crossroads of the A7 and A54 motorways. Three local realities shape our offer here: the soap and olive-oil brands selling Marseille soap online — Salon is France's 2nd-largest producer after Marseille, home to the Marius Fabre (since 1900) and Rampal Latour (a soapmaker lineage since 1828) factories; the logistics and e-commerce operators of the Clésud platform (Grans-Miramas, 720,000 sqm of warehouses connected to the Miramas marshalling yard, France's 2nd-largest), where ID Logistics, Maisons du Monde, Gifi, Alinéa and Rexel operate; and the ~519 micro-businesses and SMEs of the Gandonne business park. RAG chatbots, semantic catalog search, conversational agents, business copilots — custom code, EU/GDPR hosting, zero vendor lock-in.",
+        hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms for businesses in Salon-de-Provence, at the crossroads of the A7 and A54 motorways. Three local realities shape our offer here: the soap and olive-oil brands selling Marseille soap online — Salon is France's 2nd-largest producer after Marseille, home to the Marius Fabre (since 1900) and Rampal Latour (a soapmaker lineage since 1828) factories; the logistics and e-commerce operators of the Clésud platform (Grans-Miramas, 720,000 sqm of warehouses connected to the Miramas marshalling yard, France's 2nd-largest), where ID Logistics, Maisons du Monde, Gifi, Alinéa and Rexel operate; and the ~519 micro-businesses and SMEs of the Gandonne business park. RAG chatbots, semantic catalog search, conversational agents, business copilots — custom code, EU/GDPR hosting, zero vendor lock-in.",
         whyHere: [
           "Marseille-soap and olive-oil shops: Salon is France's 2nd soapmaking city, and its heritage brands (Marius Fabre, Rampal Latour and their olive-oil peers) sell directly via e-commerce. We build AI-native storefronts — semantic catalog search, auto-generated multilingual product pages, recommendation, RAG customer support — with no dependency on a proprietary SaaS vendor.",
           "Clésud logistics and e-commerce: the Grans-Miramas rail-road platform (warehouses, combined transport, tenants ID Logistics, Maisons du Monde, Gifi, Alinéa, Nortene, Rexel) drives demand for portals and internal SaaS — order tracking, WMS dashboards, document classification agents, flow forecasting. We develop these interfaces in maintainable code.",
@@ -194,7 +194,7 @@ export const SALON_DE_PROVENCE_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Custom platform program",
             detail:
-              "For large accounts and groups on the Salon corridor (European Clésud logistics, distribution, public players including the BA 701 ecosystem): multi-site AI platforms, data governance, a dedicated Axion-IA team.",
+              "For large accounts and groups on the Salon corridor (European Clésud logistics, distribution, public players including the BA 701 ecosystem): multi-site AI platforms, data governance, a dedicated Axion-IA.com team.",
           },
         ],
         faq: [
@@ -227,27 +227,27 @@ export const SALON_DE_PROVENCE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs d'Axion-IA pour une intervention à Salon-de-Provence ?",
+      q: "Quels sont les tarifs d'Axion-IA.com pour une intervention à Salon-de-Provence ?",
       a: "Nos prestations à Salon-de-Provence démarrent à {{price:audit-flash|flat}} pour un audit sur place 4h et à {{price:intervention-4h|flat}} pour une intervention sur site. La grille tarifaire est publique sur axion-ia.com.",
     },
     {
-      q: "Sous quel délai Axion-IA peut-il intervenir à Salon-de-Provence ?",
+      q: "Sous quel délai Axion-IA.com peut-il intervenir à Salon-de-Provence ?",
       a: "Notre délai standard à Salon-de-Provence est de 5 jours ouvrés après validation. Pour les TPE en urgence, un créneau prioritaire est possible sous 48 h.",
     },
     {
-      q: "Quelles communes proches de Salon-de-Provence sont couvertes par Axion-IA ?",
-      a: "Nous intervenons à Pélissanne, Grans, Lançon-Provence, Lamanon, Aurons, Eyguières, Miramas et Saint-Martin-de-Crau, ainsi que vers Aix-en-Provence et Marseille via l'A7.",
+      q: "Quelles communes proches de Salon-de-Provence sont couvertes par Axion-IA.com ?",
+      a: "Nous intervenons à Pélissanne, Grans, Lançon-Provence, Lamanon, Aurons, Eyguières, Miramas et Saint-Martin-de-Crau, ainsi qu'à Aix-en-Provence et Marseille.",
     },
     {
-      q: "Quels secteurs locaux Axion-IA accompagne-t-il à Salon-de-Provence ?",
+      q: "Quels secteurs locaux Axion-IA.com accompagne-t-il à Salon-de-Provence ?",
       a: "Nous travaillons principalement avec les TPE et PME du commerce de détail, des services aux entreprises (88 % du tissu), de l'artisanat du bâtiment, de l'oléiculture-savonnerie et du maraîchage de la Crau.",
     },
     {
-      q: "Axion-IA respecte-t-il le RGPD à Salon-de-Provence ?",
+      q: "Axion-IA.com respecte-t-il le RGPD à Salon-de-Provence ?",
       a: "Oui, toutes nos prestations à Salon-de-Provence sont conformes au RGPD : hébergement UE, registre de traitement fourni et clauses de sous-traitance signées avant tout démarrage.",
     },
     {
-      q: "Axion-IA utilise-t-il des outils no-code pour les TPE salonaises ?",
+      q: "Axion-IA.com utilise-t-il des outils no-code pour les TPE salonaises ?",
       a: "Non. Notre approche par défaut est le code custom maintenable, conçu pour durer plusieurs années. Nous évitons les plateformes no-code propriétaires qui créent une dépendance technique chez nos clients TPE/PME.",
     },
   ],

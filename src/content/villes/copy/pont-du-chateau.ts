@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PONT_DU_CHATEAU_COPY: VilleCopy = {
   pitchFr:
-    "Pont-du-Château (63), port fluvial historique sur l'Allier, fait partie de Clermont Auvergne Métropole. Tissu logistique et entreposage, PME tertiaires, TPE artisanat BTP, commerces de proximité, services. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Pont-du-Château (63), port fluvial historique sur l'Allier, fait partie de Clermont Auvergne Métropole. Tissu logistique et entreposage, PME tertiaires, TPE artisanat BTP, commerces de proximité, services. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   pitchEn:
-    "Pont-du-Château (63), port fluvial historique sur l'Allier, fait partie de Clermont Auvergne Métropole. Tissu logistique et entreposage, PME tertiaires, TPE artisanat BTP, commerces de proximité, services. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Pont-du-Château (63), port fluvial historique sur l'Allier, fait partie de Clermont Auvergne Métropole. Tissu logistique et entreposage, PME tertiaires, TPE artisanat BTP, commerces de proximité, services. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pont-du-Château (63). Nous accompagnons TPE et PME : logistique fluviale et entreposage, tertiaire agglomération clermontoise, artisans BTP, commerçants de proximité, prestataires de services.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pont-du-Château (63). Nous accompagnons TPE et PME : logistique fluviale et entreposage, tertiaire agglomération clermontoise, artisans BTP, commerçants de proximité, prestataires de services.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pont-du-Château (63). Nous accompagnons TPE et PME : logistique fluviale et entreposage, tertiaire agglomération clermontoise, artisans BTP, commerçants de proximité, prestataires de services.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pont-du-Château (63). Nous accompagnons TPE et PME : logistique fluviale et entreposage, tertiaire agglomération clermontoise, artisans BTP, commerçants de proximité, prestataires de services.",
   seoHook: "TPE & PME Puy-de-Dôme",
   ecosystemFr:
     "Pont-du-Château est un ancien port fluvial sur l'Allier, intégré à Clermont Auvergne Métropole. Tissu logistique et entreposage (zone d'activités), PME tertiaires, TPE artisanat BTP, commerces de proximité, services aux entreprises et aux particuliers.",
@@ -48,8 +48,8 @@ export const PONT_DU_CHATEAU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Pont-du-Château et agglomération clermontoise ?",
-      a: "Oui, Axion-IA intervient à Pont-du-Château et toute l'agglomération clermontoise (Clermont à 15 min, Lempdes, Cournon-d'Auvergne). Aéroport Clermont à 25 min.",
+      q: "Axion-IA.com intervient-il à Pont-du-Château et agglomération clermontoise ?",
+      a: "Oui, Axion-IA.com intervient à Pont-du-Château et dans toute l'agglomération clermontoise (Clermont-Ferrand, Lempdes, Cournon-d'Auvergne).",
     },
     {
       q: "Travaillez-vous avec les entreprises de logistique et entreposage ?",
@@ -65,7 +65,7 @@ export const PONT_DU_CHATEAU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Pont-du-Château ?",
-      a: "Clermont-Ferrand (15 min). Aéroport Clermont à 25 min.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Pont-du-Château, comme partout en France, ou à distance.",
     },
   ],
 };

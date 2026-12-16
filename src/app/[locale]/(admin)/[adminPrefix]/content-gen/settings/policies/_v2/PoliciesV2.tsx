@@ -2,6 +2,7 @@
 //
 // Policies settings V2 — AdminPageShell + AdminPageHeader + AdminCard.
 
+import { FormulaireAction } from "@/components/admin/content-gen/FormulaireAction";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
 import { updatePolicies } from "@/server/actions/content-gen/policies";
 
@@ -15,6 +16,7 @@ interface PoliciesConfig {
   rssMaxPerDay: number;
   rssMaxAgeDays: number;
   newsAutoPublish: boolean;
+  publicationSansRelectureAutorisee?: boolean;
 }
 
 interface Props {
@@ -24,7 +26,7 @@ interface Props {
 export function PoliciesV2({ cfg }: Props): React.ReactElement {
   async function save(formData: FormData) {
     "use server";
-    await updatePolicies({
+    return updatePolicies({
       rssAutoPublishMinScore: Number(formData.get("rssAutoPublishMinScore") ?? 0),
       plagiarismJaccardInternal: Number(formData.get("plagiarismJaccardInternal") ?? 0),
       plagiarismJaccardRss: Number(formData.get("plagiarismJaccardRss") ?? 0),
@@ -34,6 +36,7 @@ export function PoliciesV2({ cfg }: Props): React.ReactElement {
       rssMaxPerDay: Number(formData.get("rssMaxPerDay") ?? 20),
       rssMaxAgeDays: Number(formData.get("rssMaxAgeDays") ?? 3),
       newsAutoPublish: formData.get("newsAutoPublish") === "on",
+      publicationSansRelectureAutorisee: formData.get("publicationSansRelectureAutorisee") === "on",
     });
   }
 
@@ -45,7 +48,21 @@ export function PoliciesV2({ cfg }: Props): React.ReactElement {
       />
 
       <AdminCard>
-        <form action={save}>
+        <FormulaireAction action={save} messageSucces="Réglages enregistrés.">
+          <div className="admin-field">
+            <label className="admin-label">
+              <input
+                type="checkbox"
+                name="publicationSansRelectureAutorisee"
+                defaultChecked={cfg.publicationSansRelectureAutorisee === true}
+              />{" "}
+              Autoriser la publication SANS relecture humaine (retour arrière). Décoché (par défaut)
+              = tout contenu généré attend sa validation dans /review-queue, les deux cases
+              d’auto-publication ci-dessous n’ont alors aucun effet, et la génération est plafonnée
+              à 3 contenus par jour (actualités RSS comprises).
+            </label>
+          </div>
+
           <div className="admin-field">
             <label className="admin-label">
               <input
@@ -53,8 +70,9 @@ export function PoliciesV2({ cfg }: Props): React.ReactElement {
                 name="factoryAutoPublishAllBlogTypes"
                 defaultChecked={cfg.factoryAutoPublishAllBlogTypes}
               />{" "}
-              Full auto-publish — publie TOUS les types automatiquement, sans relecture (décocher =
-              repasse en validation manuelle via /review-queue)
+              Full auto-publish (sans effet sans l’autorisation ci-dessus) — publie TOUS les types
+              automatiquement, sans relecture (décocher = repasse en validation manuelle via
+              /review-queue)
             </label>
           </div>
 
@@ -184,7 +202,7 @@ export function PoliciesV2({ cfg }: Props): React.ReactElement {
               Enregistrer
             </button>
           </div>
-        </form>
+        </FormulaireAction>
       </AdminCard>
     </AdminPageShell>
   );

@@ -46,6 +46,8 @@ import { DepotPiece, type PieceAffichee } from "./DepotPiece";
 import { ADRESSE_CONTACT, ETAPES, TEXTES } from "./textes";
 
 export interface DossierPublic {
+  /** Le registre public est resté muet : le Kbis se dépose (étape 3), faute de pouvoir être lu. */
+  kbisExige?: boolean;
   id: string;
   jeton: string;
   statut: "dossier_en_cours" | "a_completer";
@@ -133,12 +135,15 @@ export function DossierEnLigne({
   dossier,
   etapeInitiale,
   contrat,
+  empreinteLue,
   urlPdf,
 }: {
   dossier: DossierPublic;
   etapeInitiale: 1 | 2 | 3 | 4;
   /** Le contrat rempli, déjà rendu en HTML par le serveur. */
   contrat: React.ReactNode;
+  /** SHA-256 du texte du contrat affiché : renvoyé tel quel à la signature (champ caché). */
+  empreinteLue: string;
   urlPdf: string;
 }) {
   const router = useRouter();
@@ -164,6 +169,42 @@ export function DossierEnLigne({
   // Étape 4
   const [declarations, setDeclarations] = useState<string[]>([]);
   const [acceptations, setAcceptations] = useState<string[]>([]);
+
+  // Saisie faite AVANT l'hydratation (réseau lent : le HTML est lisible avant le JavaScript).
+  // Les champs sont contrôlés : leur état initial est vide, alors que le navigateur a déjà gardé
+  // ce que la personne a tapé. Sans cette reprise, l'écran montre le numéro mais « Continuer »
+  // enregistre un champ vide (dossiers signés sans téléphone, constaté le 2026-12-04).
+  // Une fois, au montage : on relit le DOM, on ne remplace que ce qui diffère.
+  useEffect(() => {
+    const lire = (suffixe: string) => {
+      const el = document.getElementById(`${uid}-${suffixe}`);
+      return el instanceof HTMLInputElement ||
+        el instanceof HTMLSelectElement ||
+        el instanceof HTMLTextAreaElement
+        ? el.value
+        : null;
+    };
+    const reprendre = (suffixe: string, actuel: string, poser: (v: string) => void) => {
+      const v = lire(suffixe);
+      if (v !== null && v !== "" && v !== actuel) poser(v);
+    };
+    // Différé d'un microtâche : pas d'écriture d'état synchrone dans l'effet (react-hooks/set-state-in-effect).
+    queueMicrotask(() => {
+      reprendre("nom1", nomSaisi, setNomSaisi);
+      reprendre("tel", telephone, setTelephone);
+      reprendre("siren", siren, setSiren);
+      reprendre("denom", denomination, setDenomination);
+      reprendre("adr", adresse, setAdresse);
+      reprendre("statut", statut, setStatut);
+      reprendre("ntva", numeroTva, setNumeroTva);
+      reprendre("iban", iban, setIban);
+      const coche = document.querySelector<HTMLInputElement>(`input[name="${uid}-tva"]:checked`);
+      if (coche && (coche.value === "franchise_293b" || coche.value === "assujetti"))
+        setTva(coche.value);
+    });
+    // Montage seul : relire à chaque frappe écraserait l'état par le DOM.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Changement d'étape : on remonte en haut du parcours (pas au premier affichage).
   const premierAffichage = useRef(true);
@@ -311,6 +352,7 @@ export function DossierEnLigne({
     fd.set("id", dossier.id);
     fd.set("jeton", dossier.jeton);
     fd.set("nomTape", signataire);
+    fd.set("empreinteLue", empreinteLue);
     declarations.forEach((c) => fd.append("declarations", c));
     acceptations.forEach((c) => fd.append("acceptations", c));
     demarrer(async () => {
@@ -347,6 +389,20 @@ export function DossierEnLigne({
             {TEXTES.merciTitre}
           </h1>
           <p className="text-fg-soft mt-3 text-[18px] leading-relaxed">{TEXTES.merciLigne}</p>
+          <div className="mt-6 text-left">
+            <h2 className="font-serif text-[22px] font-medium">{TEXTES.ensuiteTitre}</h2>
+            <ol className="text-fg mt-2 list-decimal space-y-1 pl-6 text-[17px] leading-relaxed">
+              {TEXTES.ensuite.map((ligne) => (
+                <li key={ligne}>{ligne}</li>
+              ))}
+            </ol>
+          </div>
+          <a
+            href={`/apporteur/dossier/${dossier.id}/${dossier.jeton}/documents`}
+            className={`${boutonPrincipal} mt-6 inline-flex items-center justify-center`}
+          >
+            {TEXTES.mesDocuments}
+          </a>
           <p className="text-fg-soft mt-5 text-[16px]">{TEXTES.fermer}</p>
         </section>
       </div>
@@ -453,7 +509,11 @@ export function DossierEnLigne({
           <button
             type="button"
             className={`${boutonPrincipal} mt-5`}
-            disabled={enCours || (dossier.nom.trim() === "" && nomSaisi.trim() === "")}
+            disabled={
+              enCours ||
+              telephone.trim() === "" ||
+              (dossier.nom.trim() === "" && nomSaisi.trim() === "")
+            }
             onClick={enregistrerCoordonnees}
           >
             {TEXTES.continuer}
@@ -677,8 +737,12 @@ export function DossierEnLigne({
                   placeholder={dossier.ibanSaisi ? TEXTES.ibanRemplacer : "FR76 …"}
                   value={iban}
                   onChange={(e) => setIban(e.target.value)}
+                  aria-describedby={`${uid}-iban-aide`}
                   className={champ}
                 />
+                <p id={`${uid}-iban-aide`} className="text-fg-soft mt-1 text-[15px]">
+                  {TEXTES.ibanAide}
+                </p>
                 {ibanNet.length >= 15 && !ibanValide(ibanNet) ? (
                   <p className="text-error mt-1 text-[15px] font-semibold">{TEXTES.ibanInvalide}</p>
                 ) : null}
@@ -718,7 +782,11 @@ export function DossierEnLigne({
             {ETAPES[2]}
           </h1>
           <ul className="grid gap-3">
-            {[...PIECES_POUR_SIGNER, ...PIECES_FACULTATIVES].map((t) => {
+            {[
+              ...PIECES_POUR_SIGNER,
+              ...PIECES_FACULTATIVES,
+              ...(dossier.kbisExige ? (["immatriculation"] as const) : []),
+            ].map((t) => {
               const p = pieceDe(t);
               return (
                 <DepotPiece
@@ -727,7 +795,7 @@ export function DossierEnLigne({
                   jeton={dossier.jeton}
                   type={t}
                   libelle={LIBELLE_PIECE[t]}
-                  aide={AIDE_PIECE[t]}
+                  aide={t === "immatriculation" ? TEXTES.kbisAide : AIDE_PIECE[t]}
                   facultatif={(PIECES_FACULTATIVES as readonly string[]).includes(t)}
                   piece={p}
                   motifLibelle={p?.statut === "a_retransmettre" ? libelleMotif(p.motif) : null}

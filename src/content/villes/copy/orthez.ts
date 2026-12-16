@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ORTHEZ_COPY: VilleCopy = {
   pitchFr:
-    "Orthez (64), sous-préfecture des Pyrénées-Atlantiques en Béarn, 10 881 habitants sur le gave de Pau. Bourg historique béarnais, tissu de TPE artisans, PME agroalimentaires, commerces de centre-ville et services de santé. Axion-IA collabore avec toutes les structures locales du Béarn des Gaves.",
+    "Orthez (64), sous-préfecture des Pyrénées-Atlantiques en Béarn, 10 881 habitants sur le gave de Pau. Bourg historique béarnais, tissu de TPE artisans, PME agroalimentaires, commerces de centre-ville et services de santé. Axion-IA.com collabore avec toutes les structures locales du Béarn des Gaves.",
   pitchEn:
-    "Orthez (64), sous-préfecture des Pyrénées-Atlantiques en Béarn, 10 881 habitants sur le gave de Pau. Bourg historique béarnais, tissu de TPE artisans, PME agroalimentaires, commerces de centre-ville et services de santé. Axion-IA collabore avec toutes les structures locales du Béarn des Gaves.",
+    "Orthez (64), sous-préfecture des Pyrénées-Atlantiques en Béarn, 10 881 habitants sur le gave de Pau. Bourg historique béarnais, tissu de TPE artisans, PME agroalimentaires, commerces de centre-ville et services de santé. Axion-IA.com collabore avec toutes les structures locales du Béarn des Gaves.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orthez (64). Nous accompagnons TPE, PME et commerçants du Béarn des Gaves : agroalimentaire, artisanat, santé, services. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orthez (64). Nous accompagnons TPE, PME et commerçants du Béarn des Gaves : agroalimentaire, artisanat, santé, services. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orthez (64). Nous accompagnons TPE, PME et commerçants du Béarn des Gaves : agroalimentaire, artisanat, santé, services. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orthez (64). Nous accompagnons TPE, PME et commerçants du Béarn des Gaves : agroalimentaire, artisanat, santé, services. Audit sur place sur mesure.",
   seoHook: "agroalimentaire & commerce centre-ville",
   ecosystemFr:
     "Orthez est sous-préfecture du Béarn sur le gave de Pau, 10 881 habitants. Ancien fief de Gaston Fébus, ville historique avec un tissu de PME agroalimentaires (filière maïs, élevage, salaisons), TPE artisans, commerces de centre-ville, services de santé (centre hospitalier) et proximité du bassin industriel de Lacq.",
@@ -48,8 +48,8 @@ export const ORTHEZ_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Orthez et dans le Béarn des Gaves ?",
-      a: "Oui, Axion-IA intervient à Orthez et dans le Béarn des Gaves (Salies-de-Béarn, Sauveterre-de-Béarn, Puyoô). Nos consultants accèdent via la gare TER Orthez (30 min Pau, 45 min Bayonne) ou l'A64.",
+      q: "Axion-IA.com intervient-il à Orthez et dans le Béarn des Gaves ?",
+      a: "Oui, Axion-IA.com intervient à Orthez et dans le Béarn des Gaves (Salies-de-Béarn, Sauveterre-de-Béarn, Puyoô).",
     },
     {
       q: "Quels services IA pour les PME agroalimentaires d'Orthez ?",
@@ -65,7 +65,7 @@ export const ORTHEZ_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Orthez ?",
-      a: "Nos consultants accèdent à Orthez par TER (30 min Pau, 45 min Bayonne) ou voiture (A64). Mission sur site dans vos locaux, atelier ou exploitation.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans vos locaux, atelier ou exploitation.",
     },
   ],
 };

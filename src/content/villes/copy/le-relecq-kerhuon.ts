@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_RELECQ_KERHUON_COPY: VilleCopy = {
   pitchFr:
-    "Le Relecq-Kerhuon (29), commune résidentielle et économique de Brest Métropole, borde la rade de Brest et accueille plusieurs zones d'activités dynamiques. Tissu TPE artisans BTP, PME tertiaires et industrielles, commerces, services et économie maritime. Axion-IA y mène ses missions auprès des organisations locales de la rive droite brestoise et de la métropole.",
+    "Le Relecq-Kerhuon (29), commune résidentielle et économique de Brest Métropole, borde la rade de Brest et accueille plusieurs zones d'activités dynamiques. Tissu TPE artisans BTP, PME tertiaires et industrielles, commerces, services et économie maritime. Axion-IA.com y mène ses missions auprès des organisations locales de la rive droite brestoise et de la métropole.",
   pitchEn:
-    "Le Relecq-Kerhuon (29), commune résidentielle et économique de Brest Métropole, borde la rade de Brest et accueille plusieurs zones d'activités dynamiques. Tissu TPE artisans BTP, PME tertiaires et industrielles, commerces, services et économie maritime. Axion-IA y mène ses missions auprès des organisations locales de la rive droite brestoise et de la métropole.",
+    "Le Relecq-Kerhuon (29), commune résidentielle et économique de Brest Métropole, borde la rade de Brest et accueille plusieurs zones d'activités dynamiques. Tissu TPE artisans BTP, PME tertiaires et industrielles, commerces, services et économie maritime. Axion-IA.com y mène ses missions auprès des organisations locales de la rive droite brestoise et de la métropole.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Relecq-Kerhuon (29). Nous accompagnons tous types d'activités : TPE artisans BTP, PME tertiaires et industrielles des zones d'activités, commerçants, indépendants, professions libérales, acteurs maritimes et services aux entreprises de Brest Métropole rive droite.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Relecq-Kerhuon (29). Nous accompagnons tous types d'activités : TPE artisans BTP, PME tertiaires et industrielles des zones d'activités, commerçants, indépendants, professions libérales, acteurs maritimes et services aux entreprises de Brest Métropole rive droite.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Relecq-Kerhuon (29). Nous accompagnons tous types d'activités : TPE artisans BTP, PME tertiaires et industrielles des zones d'activités, commerçants, indépendants, professions libérales, acteurs maritimes et services aux entreprises de Brest Métropole rive droite.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Relecq-Kerhuon (29). Nous accompagnons tous types d'activités : TPE artisans BTP, PME tertiaires et industrielles des zones d'activités, commerçants, indépendants, professions libérales, acteurs maritimes et services aux entreprises de Brest Métropole rive droite.",
   seoHook: "tertiaires services & industrie navale",
   ecosystemFr:
     "Le Relecq-Kerhuon (11 897 hab) est une commune de Brest Métropole en rive droite de la Penfeld, bordant la rade de Brest. Zones d'activités économiques accueillant PME tertiaires, sous-traitants navals et industriels, TPE artisans BTP, commerces de proximité. Proximité immédiate de Brest centre (5 min), de la base navale et du technopôle Brest-Iroise.",
@@ -48,8 +48,8 @@ export const LE_RELECQ_KERHUON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Relecq-Kerhuon et Brest Métropole ?",
-      a: "Oui, Axion-IA intervient au Relecq-Kerhuon et toute Brest Métropole (Brest, Guipavas, Plougastel-Daoulas, Gouesnou, Guilers, Plouzané). Nos consultants sont à 5 min de Brest centre, 10 min de la gare TGV.",
+      q: "Axion-IA.com intervient-il au Relecq-Kerhuon et Brest Métropole ?",
+      a: "Oui, Axion-IA.com intervient au Relecq-Kerhuon et toute Brest Métropole (Brest, Guipavas, Plougastel-Daoulas, Gouesnou, Guilers, Plouzané).",
     },
     {
       q: "Travaillez-vous avec les sous-traitants navals de la rade de Brest ?",
@@ -65,7 +65,7 @@ export const LE_RELECQ_KERHUON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA au Relecq-Kerhuon ?",
-      a: "Nos consultants se déplacent depuis Brest (5 min) ou par TGV Paris-Brest (3h30). Hébergement possible à Brest centre. Le Relecq-Kerhuon est idéalement situé pour des missions multi-jours Brest Métropole.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

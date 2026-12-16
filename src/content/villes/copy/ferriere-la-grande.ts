@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FERRIERE_LA_GRANDE_COPY: VilleCopy = {
   pitchFr:
-    "Ferrière-la-Grande (59), commune de l'agglomération de Maubeuge dans la vallée de la Sambre, compte 5 131 habitants. Tissu TPE artisans, PME industrielles (métallurgie, mécanique), commerces de proximité, professions libérales et services aux entreprises. Axion-IA couvre les activités professionnelles du bassin.",
+    "Ferrière-la-Grande (59), commune de l'agglomération de Maubeuge dans la vallée de la Sambre, compte 5 131 habitants. Tissu TPE artisans, PME industrielles (métallurgie, mécanique), commerces de proximité, professions libérales et services aux entreprises. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Ferrière-la-Grande (59), commune de l'agglomération de Maubeuge dans la vallée de la Sambre, compte 5 131 habitants. Tissu TPE artisans, PME industrielles (métallurgie, mécanique), commerces de proximité, professions libérales et services aux entreprises. Axion-IA couvre les activités professionnelles du bassin.",
+    "Ferrière-la-Grande (59), commune de l'agglomération de Maubeuge dans la vallée de la Sambre, compte 5 131 habitants. Tissu TPE artisans, PME industrielles (métallurgie, mécanique), commerces de proximité, professions libérales et services aux entreprises. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ferrière-la-Grande (59). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles métallurgiques et mécaniques de la Sambre, commerçants, professions libérales et acteurs de la reconversion du bassin sambre-avesnois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ferrière-la-Grande (59). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles métallurgiques et mécaniques de la Sambre, commerçants, professions libérales et acteurs de la reconversion du bassin sambre-avesnois.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ferrière-la-Grande (59). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles métallurgiques et mécaniques de la Sambre, commerçants, professions libérales et acteurs de la reconversion du bassin sambre-avesnois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ferrière-la-Grande (59). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles métallurgiques et mécaniques de la Sambre, commerçants, professions libérales et acteurs de la reconversion du bassin sambre-avesnois.",
   seoHook: "métallurgie mécanique & artisanat rénovation",
   ecosystemFr:
     "Ferrière-la-Grande est dans l'agglomération Maubeuge-Val de Sambre, territoire industriel historique en reconversion. PME métallurgie, mécanique et sous-traitance automobile côtoient TPE artisanat, commerces de proximité et professions libérales. Proximité frontière belge ouvre des opportunités transfrontalières.",
@@ -48,8 +48,8 @@ export const FERRIERE_LA_GRANDE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Ferrière-la-Grande et dans le val de Sambre ?",
-      a: "Oui, Axion-IA intervient à Ferrière-la-Grande et toute l'agglomération Maubeuge-Val de Sambre (Maubeuge, Louvroil, Feignies, Jeumont). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Ferrière-la-Grande et dans le val de Sambre ?",
+      a: "Oui, Axion-IA.com intervient à Ferrière-la-Grande et toute l'agglomération Maubeuge-Val de Sambre (Maubeuge, Louvroil, Feignies, Jeumont). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles de la vallée de la Sambre ?",
@@ -61,11 +61,11 @@ export const FERRIERE_LA_GRANDE_COPY: VilleCopy = {
     },
     {
       q: "Y a-t-il des opportunités transfrontalières avec la Belgique ?",
-      a: "Oui, la proximité de la frontière belge (Erquelinnes à 10 min, Charleroi à 45 min) offre des opportunités IA transfrontalières : gestion multilingue, conformité double réglementaire, agents IA support client FR/NL/EN.",
+      a: "Oui, la proximité de la frontière belge offre des opportunités IA transfrontalières : gestion multilingue, conformité double réglementaire, agents IA support client FR/NL/EN.",
     },
     {
       q: "Comment se déroule une mission à Ferrière-la-Grande ?",
-      a: "Depuis Lille : 1h15 via A2/N2. Depuis Valenciennes : 35 min. Gare de Maubeuge (TER). Missions sur site à Ferrière-la-Grande ou en visio.",
+      a: "Missions sur site à Ferrière-la-Grande ou en visio.",
     },
   ],
 };

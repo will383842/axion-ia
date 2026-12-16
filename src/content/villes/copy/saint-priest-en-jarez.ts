@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_PRIEST_EN_JAREZ_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Priest-en-Jarez (42), commune en banlieue nord immédiate de Saint-Étienne dans la Loire, est intégrée à Saint-Étienne Métropole. Tissu péri-urbain : PME tertiaires, santé (proximité hôpital régional), TPE artisans BTP, commerces. Axion-IA opère pour entreprises et indépendants du secteur du nord stéphanois.",
+    "Saint-Priest-en-Jarez (42), commune en banlieue nord immédiate de Saint-Étienne dans la Loire, est intégrée à Saint-Étienne Métropole. Tissu péri-urbain : PME tertiaires, santé (proximité hôpital régional), TPE artisans BTP, commerces. Axion-IA.com opère pour entreprises et indépendants du secteur du nord stéphanois.",
   pitchEn:
-    "Saint-Priest-en-Jarez (42), commune en banlieue nord immédiate de Saint-Étienne dans la Loire, est intégrée à Saint-Étienne Métropole. Tissu péri-urbain : PME tertiaires, santé (proximité hôpital régional), TPE artisans BTP, commerces. Axion-IA opère pour entreprises et indépendants du secteur du nord stéphanois.",
+    "Saint-Priest-en-Jarez (42), commune en banlieue nord immédiate de Saint-Étienne dans la Loire, est intégrée à Saint-Étienne Métropole. Tissu péri-urbain : PME tertiaires, santé (proximité hôpital régional), TPE artisans BTP, commerces. Axion-IA.com opère pour entreprises et indépendants du secteur du nord stéphanois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Priest-en-Jarez (42). Nous accompagnons tous types d'activités : PME tertiaires Saint-Étienne Métropole, professionnels santé (à proximité hôpital régional), TPE artisans BTP, commerçants, indépendants et services aux entreprises de la banlieue nord stéphanoise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Priest-en-Jarez (42). Nous accompagnons tous types d'activités : PME tertiaires Saint-Étienne Métropole, professionnels santé (à proximité hôpital régional), TPE artisans BTP, commerçants, indépendants et services aux entreprises de la banlieue nord stéphanoise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Priest-en-Jarez (42). Nous accompagnons tous types d'activités : PME tertiaires Saint-Étienne Métropole, professionnels santé (à proximité hôpital régional), TPE artisans BTP, commerçants, indépendants et services aux entreprises de la banlieue nord stéphanoise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Priest-en-Jarez (42). Nous accompagnons tous types d'activités : PME tertiaires Saint-Étienne Métropole, professionnels santé (à proximité hôpital régional), TPE artisans BTP, commerçants, indépendants et services aux entreprises de la banlieue nord stéphanoise.",
   seoHook: "santé & tertiaires saint-étienne",
   ecosystemFr:
     "Saint-Priest-en-Jarez est intégrée à Saint-Étienne Métropole, en banlieue nord immédiate de Saint-Étienne. Tissu péri-urbain mixte : PME tertiaires, secteur santé fort (proximité hôpital régional Nord stéphanois), TPE artisanat BTP, commerces de proximité, professions libérales installées.",
@@ -48,8 +48,8 @@ export const SAINT_PRIEST_EN_JAREZ_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Priest-en-Jarez et nord Saint-Étienne ?",
-      a: "Oui, Axion-IA intervient à Saint-Priest-en-Jarez et toute la banlieue nord stéphanoise (Saint-Étienne à 10 min, La Talaudière, Villars). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Priest-en-Jarez et nord Saint-Étienne ?",
+      a: "Oui. Nous intervenons à Saint-Priest-en-Jarez et dans toute la banlieue nord stéphanoise : Saint-Étienne, La Talaudière et Villars, comme partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les professionnels santé du secteur hospitalier ?",
@@ -65,7 +65,7 @@ export const SAINT_PRIEST_EN_JAREZ_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Priest-en-Jarez ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local possible. Coûts de déplacement séparés du forfait, tarifs transparents.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Priest-en-Jarez, comme partout en France, ou à distance.",
     },
   ],
 };

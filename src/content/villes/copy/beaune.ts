@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BEAUNE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Beaune, sous-préfecture de la Côte-d'Or et capitale mondiale des vins de Bourgogne, dans leurs projets d'intelligence artificielle. Notre cabinet d'architectes seniors en intelligence artificielle intervient sur site auprès des maisons de négoce et domaines viticoles de la Côte de Beaune (Bouchard, Joseph Drouhin, Louis Latour, Patriarche, Albert Bichot, Maison Champy), des hôteliers-restaurateurs de prestige, des acteurs de l'oenotourisme, des PME agroalimentaires et des artisans du BTP de rénovation patrimoniale pour auditer, déployer et former à l'IA générative avec un ROI chiffré.",
+    "Axion-IA.com accompagne les TPE et PME de Beaune, sous-préfecture de la Côte-d'Or et capitale mondiale des vins de Bourgogne, dans leurs projets d'intelligence artificielle. Notre cabinet d'architectes seniors en intelligence artificielle intervient sur site auprès des maisons de négoce et domaines viticoles de la Côte de Beaune (Bouchard, Joseph Drouhin, Louis Latour, Patriarche, Albert Bichot, Maison Champy), des hôteliers-restaurateurs de prestige, des acteurs de l'oenotourisme, des PME agroalimentaires et des artisans du BTP de rénovation patrimoniale pour auditer, déployer et former à l'IA générative avec un ROI chiffré.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Beaune, sous-préfecture de la Côte-d'Or et capitale mondiale des vins de Bourgogne, dans leurs projets d'intelligence artificielle. Notre cabinet d'architectes seniors en intelligence artificielle intervient sur site auprès des maisons de négoce et domaines viticoles de la Côte de Beaune (Bouchard, Joseph Drouhin, Louis Latour, Patriarche, Albert Bichot, Maison Champy), des hôteliers-restaurateurs de prestige, des acteurs de l'oenotourisme, des PME agroalimentaires et des artisans du BTP de rénovation patrimoniale pour auditer, déployer et former à l'IA générative avec un ROI chiffré.",
+    "Axion-IA.com accompagne les TPE et PME de Beaune, sous-préfecture de la Côte-d'Or et capitale mondiale des vins de Bourgogne, dans leurs projets d'intelligence artificielle. Notre cabinet d'architectes seniors en intelligence artificielle intervient sur site auprès des maisons de négoce et domaines viticoles de la Côte de Beaune (Bouchard, Joseph Drouhin, Louis Latour, Patriarche, Albert Bichot, Maison Champy), des hôteliers-restaurateurs de prestige, des acteurs de l'oenotourisme, des PME agroalimentaires et des artisans du BTP de rénovation patrimoniale pour auditer, déployer et former à l'IA générative avec un ROI chiffré.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME de Beaune (Côte-d'Or, 22 000 habitants) et de son vignoble de Bourgogne. Nous proposons un Audit sur place sur mesure, des interventions sur site, l'implémentation de solutions IA générative et du coaching un-à-un pour dirigeants. Priorité aux TPE et PME viticoles et négoce, hôtellerie-restauration de prestige, oenotourisme, agroalimentaire bourguignon et BTP patrimonial. Engagement ROI chiffré, conformité RGPD et AI Act, pas de devis opaque.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME de Beaune (Côte-d'Or, 22 000 habitants) et de son vignoble de Bourgogne. Nous proposons un Audit sur place sur mesure, des interventions sur site, l'implémentation de solutions IA générative et du coaching un-à-un pour dirigeants. Priorité aux TPE et PME viticoles et négoce, hôtellerie-restauration de prestige, oenotourisme, agroalimentaire bourguignon et BTP patrimonial. Engagement ROI chiffré, conformité RGPD et AI Act, pas de devis opaque.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME de Beaune (Côte-d'Or, 22 000 habitants) et de son vignoble de Bourgogne. Nous proposons un Audit sur place sur mesure, des interventions sur site, l'implémentation de solutions IA générative et du coaching un-à-un pour dirigeants. Priorité aux TPE et PME viticoles et négoce, hôtellerie-restauration de prestige, oenotourisme, agroalimentaire bourguignon et BTP patrimonial. Engagement ROI chiffré, conformité RGPD et AI Act, pas de devis opaque.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME de Beaune (Côte-d'Or, 22 000 habitants) et de son vignoble de Bourgogne. Nous proposons un Audit sur place sur mesure, des interventions sur site, l'implémentation de solutions IA générative et du coaching un-à-un pour dirigeants. Priorité aux TPE et PME viticoles et négoce, hôtellerie-restauration de prestige, oenotourisme, agroalimentaire bourguignon et BTP patrimonial. Engagement ROI chiffré, conformité RGPD et AI Act, pas de devis opaque.",
   seoHook: "viticulture & oenotourisme prestige",
   ecosystemFr:
     "Beaune concentre un tissu de TPE et PME unique en France, structuré autour de la viticulture et du négoce : plus de 100 maisons de négoce (Bouchard, Joseph Drouhin, Louis Latour, Patriarche, Albert Bichot, Maison Champy), 8 000 hectares d'AOC Côte de Beaune (Meursault, Puligny-Montrachet, Pommard, Volnay, Aloxe-Corton), siège du BIVB (Bureau Interprofessionnel des Vins de Bourgogne), Cité des Climats et Vins de Bourgogne (2023), Hospices de Beaune (Hôtel-Dieu 1443, vente aux enchères mondiale Christie's 3e dimanche de novembre) et Climats de Bourgogne inscrits à l'UNESCO depuis 2015. Filière agroalimentaire bourguignonne associée (cassis, pain d'épices, moutarde) et hôtellerie-restauration étoilée Michelin.",
@@ -53,7 +53,7 @@ export const BEAUNE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Beaune, capitale des vins de Bourgogne, des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multilingue, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie où plus de 100 maisons de négoce (Bouchard, Joseph Drouhin, Louis Latour, Patriarche, Albert Bichot, Maison Champy), les 8 000 hectares d'AOC Côte de Beaune (Meursault, Puligny-Montrachet, Pommard, Volnay, Aloxe-Corton), le BIVB, la Cité des Climats et Vins, les Hospices et l'hôtellerie étoilée Michelin tiennent le haut du panier. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Beaune, itérations à distance, mises en ligne calées hors vendanges.",
+        hero: "Axion-IA.com conçoit et augmente à Beaune, capitale des vins de Bourgogne, des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multilingue, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie où plus de 100 maisons de négoce (Bouchard, Joseph Drouhin, Louis Latour, Patriarche, Albert Bichot, Maison Champy), les 8 000 hectares d'AOC Côte de Beaune (Meursault, Puligny-Montrachet, Pommard, Volnay, Aloxe-Corton), le BIVB, la Cité des Climats et Vins, les Hospices et l'hôtellerie étoilée Michelin tiennent le haut du panier. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Beaune, itérations à distance, mises en ligne calées hors vendanges.",
         whyHere: [
           "Négoce et export viticole bourguignon (près de 2 milliards d'euros par an) vers les États-Unis, le Royaume-Uni, le Japon et la Chine : pour des maisons comme Bouchard, Joseph Drouhin ou Albert Bichot, on bâtit des boutiques e-commerce et portails B2B multilingues sous WooCommerce, Shopify ou code sur mesure, avec gestion d'allocations clients, ventes en primeur et fiches AOC Côte de Beaune (Meursault, Pommard, Volnay) traduites automatiquement par l'IA, branchées sur votre gestion de cave et vos stocks de millésimes.",
           "Oenotourisme et patrimoine UNESCO — Hospices de Beaune et leur Hôtel-Dieu de 1443, Cité des Climats et Vins de Bourgogne ouverte en 2023, route des Grands Crus reliant la Côte de Beaune à la Côte de Nuits : nos chatbots RAG et agents conversationnels sont multilingues par défaut et taillés pour la réservation de visites, de dégustations et de séjours haut de gamme, avec recherche sémantique sur vos cuvées et un UX/UI premium pour l'hôtellerie étoilée Michelin et les domaines ouverts au public.",
@@ -74,7 +74,7 @@ export const BEAUNE_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant (WordPress, Shopify, WooCommerce, PrestaShop, Magento) ou build IA-native : boutique e-commerce, portail d'allocations B2B, chatbot RAG multilingue, recherche sémantique sur vos millésimes, agents de réservation pour l'oenotourisme. Démos hebdomadaires en visio depuis Beaune ou Dijon, à 45 km, avec validation à chaque étape par vos équipes.",
+              "Greffe IA sur l'existant (WordPress, Shopify, WooCommerce, PrestaShop, Magento) ou build IA-native : boutique e-commerce, portail d'allocations B2B, chatbot RAG multilingue, recherche sémantique sur vos millésimes, agents de réservation pour l'oenotourisme. Démos hebdomadaires en visio ou Dijon, à 45 km, avec validation à chaque étape par vos équipes.",
           },
           {
             step: "Recette + mise en ligne",
@@ -110,7 +110,7 @@ export const BEAUNE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands groupes viticoles, négociants et acteurs interprofessionnels bourguignons (autour du BIVB et de la filière export) : refonte de plateformes, design system mutualisé entre plusieurs marques et domaines, équipe dédiée Axion-IA en mode produit, avec feuille de route et indicateurs partagés.",
+              "Programmes pluriannuels pour les grands groupes viticoles, négociants et acteurs interprofessionnels bourguignons (autour du BIVB et de la filière export) : refonte de plateformes, design system mutualisé entre plusieurs marques et domaines, équipe dédiée Axion-IA.com en mode produit, avec feuille de route et indicateurs partagés.",
           },
         ],
         faq: [
@@ -136,10 +136,10 @@ export const BEAUNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (remis à partir de 24-48 h selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, calée hors vendanges et hors vente des Hospices pour ne jamais perturber une période commerciale ou une enchère. Web Vitals, performance mobile et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou technique. Le tout reste transférable à tout prestataire bourguignon, à Beaune ou dans l'agglomération dijonnaise, ou repris en interne par vos équipes sans dépendance à Axion-IA.",
+          "Devis ferme en forfait fixe (remis à partir de 24-48 h selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, calée hors vendanges et hors vente des Hospices pour ne jamais perturber une période commerciale ou une enchère. Web Vitals, performance mobile et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou technique. Le tout reste transférable à tout prestataire bourguignon, à Beaune ou dans l'agglomération dijonnaise, ou repris en interne par vos équipes sans dépendance à Axion-IA.com.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Beaune, capitale des vins de Bourgogne, des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multilingue, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie où plus de 100 maisons de négoce (Bouchard, Joseph Drouhin, Louis Latour, Patriarche, Albert Bichot, Maison Champy), les 8 000 hectares d'AOC Côte de Beaune (Meursault, Puligny-Montrachet, Pommard, Volnay, Aloxe-Corton), le BIVB, la Cité des Climats et Vins, les Hospices et l'hôtellerie étoilée Michelin tiennent le haut du panier. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Beaune, itérations à distance, mises en ligne calées hors vendanges.",
+        hero: "Axion-IA.com conçoit et augmente à Beaune, capitale des vins de Bourgogne, des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multilingue, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie où plus de 100 maisons de négoce (Bouchard, Joseph Drouhin, Louis Latour, Patriarche, Albert Bichot, Maison Champy), les 8 000 hectares d'AOC Côte de Beaune (Meursault, Puligny-Montrachet, Pommard, Volnay, Aloxe-Corton), le BIVB, la Cité des Climats et Vins, les Hospices et l'hôtellerie étoilée Michelin tiennent le haut du panier. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Beaune, itérations à distance, mises en ligne calées hors vendanges.",
         whyHere: [
           "Négoce et export viticole bourguignon (près de 2 milliards d'euros par an) vers les États-Unis, le Royaume-Uni, le Japon et la Chine : pour des maisons comme Bouchard, Joseph Drouhin ou Albert Bichot, on bâtit des boutiques e-commerce et portails B2B multilingues sous WooCommerce, Shopify ou code sur mesure, avec gestion d'allocations clients, ventes en primeur et fiches AOC Côte de Beaune (Meursault, Pommard, Volnay) traduites automatiquement par l'IA, branchées sur votre gestion de cave et vos stocks de millésimes.",
           "Oenotourisme et patrimoine UNESCO — Hospices de Beaune et leur Hôtel-Dieu de 1443, Cité des Climats et Vins de Bourgogne ouverte en 2023, route des Grands Crus reliant la Côte de Beaune à la Côte de Nuits : nos chatbots RAG et agents conversationnels sont multilingues par défaut et taillés pour la réservation de visites, de dégustations et de séjours haut de gamme, avec recherche sémantique sur vos cuvées et un UX/UI premium pour l'hôtellerie étoilée Michelin et les domaines ouverts au public.",
@@ -160,7 +160,7 @@ export const BEAUNE_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant (WordPress, Shopify, WooCommerce, PrestaShop, Magento) ou build IA-native : boutique e-commerce, portail d'allocations B2B, chatbot RAG multilingue, recherche sémantique sur vos millésimes, agents de réservation pour l'oenotourisme. Démos hebdomadaires en visio depuis Beaune ou Dijon, à 45 km, avec validation à chaque étape par vos équipes.",
+              "Greffe IA sur l'existant (WordPress, Shopify, WooCommerce, PrestaShop, Magento) ou build IA-native : boutique e-commerce, portail d'allocations B2B, chatbot RAG multilingue, recherche sémantique sur vos millésimes, agents de réservation pour l'oenotourisme. Démos hebdomadaires en visio ou Dijon, à 45 km, avec validation à chaque étape par vos équipes.",
           },
           {
             step: "Recette + mise en ligne",
@@ -196,7 +196,7 @@ export const BEAUNE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands groupes viticoles, négociants et acteurs interprofessionnels bourguignons (autour du BIVB et de la filière export) : refonte de plateformes, design system mutualisé entre plusieurs marques et domaines, équipe dédiée Axion-IA en mode produit, avec feuille de route et indicateurs partagés.",
+              "Programmes pluriannuels pour les grands groupes viticoles, négociants et acteurs interprofessionnels bourguignons (autour du BIVB et de la filière export) : refonte de plateformes, design system mutualisé entre plusieurs marques et domaines, équipe dédiée Axion-IA.com en mode produit, avec feuille de route et indicateurs partagés.",
           },
         ],
         faq: [
@@ -222,34 +222,34 @@ export const BEAUNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (remis à partir de 24-48 h selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, calée hors vendanges et hors vente des Hospices pour ne jamais perturber une période commerciale ou une enchère. Web Vitals, performance mobile et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou technique. Le tout reste transférable à tout prestataire bourguignon, à Beaune ou dans l'agglomération dijonnaise, ou repris en interne par vos équipes sans dépendance à Axion-IA.",
+          "Devis ferme en forfait fixe (remis à partir de 24-48 h selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, calée hors vendanges et hors vente des Hospices pour ne jamais perturber une période commerciale ou une enchère. Web Vitals, performance mobile et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou technique. Le tout reste transférable à tout prestataire bourguignon, à Beaune ou dans l'agglomération dijonnaise, ou repris en interne par vos équipes sans dépendance à Axion-IA.com.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il sur site à Beaune et dans le vignoble bourguignon ?",
-      a: "Oui, nos experts IA seniors se déplacent à Beaune, dans tout le vignoble de la Côte de Beaune et de la Côte de Nuits (Meursault, Pommard, Volnay, Nuits-Saint-Georges) ainsi que dans l'agglomération dijonnaise à 45 km pour auditer, intégrer et former les équipes des TPE et PME locales directement sur leur site de production.",
+      q: "Axion-IA.com intervient-il sur site à Beaune et dans le vignoble bourguignon ?",
+      a: "Oui, nos experts IA seniors interviennent à Beaune, dans tout le vignoble de la Côte de Beaune et de la Côte de Nuits (Meursault, Pommard, Volnay, Nuits-Saint-Georges) ainsi que dans l'agglomération dijonnaise pour auditer, intégrer et former les équipes des TPE et PME locales directement sur leur site de production.",
     },
     {
       q: "Quels secteurs accompagnez-vous prioritairement à Beaune ?",
       a: "Nous priorisons les TPE et PME viticoles et de négoce de la Côte de Beaune, les hôteliers-restaurateurs de prestige et étoilés Michelin, les acteurs de l'oenotourisme, l'agroalimentaire bourguignon (cassis, pain d'épices, moutarde) et le BTP de rénovation patrimoniale. Les ETI viticoles sont accompagnées plus marginalement.",
     },
     {
-      q: "Comment Axion-IA s'adapte-t-il à la saisonnalité viticole et touristique de Beaune ?",
+      q: "Comment Axion-IA.com s'adapte-t-il à la saisonnalité viticole et touristique de Beaune ?",
       a: "Nous calons nos interventions sur les périodes creuses des domaines et maisons de négoce (hors vendanges septembre-octobre et hors vente des Hospices 3e dimanche de novembre) ainsi que sur les inter-saisons touristiques pour limiter l'impact opérationnel. Les sprints d'implémentation IA sont planifiés en cohérence avec le calendrier du BIVB et de la Cité des Climats et Vins de Bourgogne.",
     },
     {
-      q: "Axion-IA accompagne-t-il l'export et la traduction multilingue des maisons de Beaune ?",
+      q: "Axion-IA.com accompagne-t-il l'export et la traduction multilingue des maisons de Beaune ?",
       a: "Oui, nous déployons des solutions IA générative spécifiques à l'export viticole bourguignon (2 milliards d'euros annuels) : traduction multilingue pour les marchés USA, UK, Japon et Chine, automatisation des allocations clients, fiches produits AOC Côte de Beaune et assistants commerciaux pour les ventes en primeur et la vente aux enchères Christie's des Hospices.",
     },
     {
       q: "Quel est le délai moyen pour démarrer une mission IA à Beaune ?",
-      a: "Nous démarrons une mission à Beaune sous 5 à 10 jours ouvrés en moyenne, selon la disponibilité de nos experts seniors et la complexité du projet. La gare SNCF de Beaune et l'A6 facilitent les venues hebdomadaires depuis Paris (2h15 TGV via Dijon) ou Lyon (1h45 par autoroute).",
+      a: "Nous démarrons une mission à Beaune sous 5 à 10 jours ouvrés en moyenne, selon la disponibilité de nos experts seniors et la complexité du projet.",
     },
     {
-      q: "Axion-IA garantit-il la conformité RGPD et AI Act à Beaune ?",
+      q: "Axion-IA.com garantit-il la conformité RGPD et AI Act à Beaune ?",
       a: "Oui, toutes nos interventions à Beaune intègrent par défaut la conformité RGPD et le règlement européen AI Act. Nos experts IA seniors documentent les traitements, les fournisseurs de modèles et les risques, avec une traçabilité auditable pour les TPE et PME viticoles, hôtelières et agroalimentaires de Côte-d'Or.",
     },
   ],

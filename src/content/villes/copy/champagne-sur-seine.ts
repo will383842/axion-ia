@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const CHAMPAGNE_SUR_SEINE_COPY: VilleCopy = {
   pitchFr:
-    "Champagne-sur-Seine (77), commune du sud Seine-et-Marne en bord de Seine, allie héritage industriel historique (Schneider Electric) et tissu de TPE artisanales, PME industrielles et de services, commerçants et professions libérales. Axion-IA accompagne tout le tissu professionnel local.",
+    "Champagne-sur-Seine (77), commune du sud Seine-et-Marne en bord de Seine, allie héritage industriel historique (Schneider Electric) et tissu de TPE artisanales, PME industrielles et de services, commerçants et professions libérales. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Champagne-sur-Seine (77), commune du sud Seine-et-Marne en bord de Seine, allie héritage industriel historique (Schneider Electric) et tissu de TPE artisanales, PME industrielles et de services, commerçants et professions libérales. Axion-IA accompagne tout le tissu professionnel local.",
+    "Champagne-sur-Seine (77), commune du sud Seine-et-Marne en bord de Seine, allie héritage industriel historique (Schneider Electric) et tissu de TPE artisanales, PME industrielles et de services, commerçants et professions libérales. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Champagne-sur-Seine (77). Nous accompagnons TPE et PME : sous-traitants industriels, TPE artisanales, PME de maintenance et de services, commerçants de proximité et professions libérales du sud Seine-et-Marne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Champagne-sur-Seine (77). Nous accompagnons TPE et PME : sous-traitants industriels, TPE artisanales, PME de maintenance et de services, commerçants de proximité et professions libérales du sud Seine-et-Marne.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Champagne-sur-Seine (77). Nous accompagnons TPE et PME : sous-traitants industriels, TPE artisanales, PME de maintenance et de services, commerçants de proximité et professions libérales du sud Seine-et-Marne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Champagne-sur-Seine (77). Nous accompagnons TPE et PME : sous-traitants industriels, TPE artisanales, PME de maintenance et de services, commerçants de proximité et professions libérales du sud Seine-et-Marne.",
   seoHook: "TPE & PME Seine-et-Marne",
   ecosystemFr:
-    "Champagne-sur-Seine est une commune industrielle historique du sud Seine-et-Marne, en bord de Seine entre Thomery et Avon. L'héritage Schneider Electric a laissé un tissu de PME industrielles, sous-traitants mécaniques et maintenance. Complété par des TPE artisanales BTP, des commerces de centre-ville, des professions libérales et des PME de services. Proximité de Fontainebleau (5 min) et accès A6/N6 vers Paris.",
+    "Champagne-sur-Seine est une commune industrielle historique du sud Seine-et-Marne, en bord de Seine entre Thomery et Avon. L'héritage Schneider Electric a laissé un tissu de PME industrielles, sous-traitants mécaniques et maintenance. Complété par des TPE artisanales BTP, des commerces de centre-ville, des professions libérales et des PME de services.",
   ecosystemEn:
-    "Champagne-sur-Seine est une commune industrielle historique du sud Seine-et-Marne, en bord de Seine entre Thomery et Avon. L'héritage Schneider Electric a laissé un tissu de PME industrielles, sous-traitants mécaniques et maintenance. Complété par des TPE artisanales BTP, des commerces de centre-ville, des professions libérales et des PME de services. Proximité de Fontainebleau (5 min) et accès A6/N6 vers Paris.",
+    "Champagne-sur-Seine est une commune industrielle historique du sud Seine-et-Marne, en bord de Seine entre Thomery et Avon. L'héritage Schneider Electric a laissé un tissu de PME industrielles, sous-traitants mécaniques et maintenance. Complété par des TPE artisanales BTP, des commerces de centre-ville, des professions libérales et des PME de services.",
   distancesFr:
     "Gare de Champagne-sur-Seine (Transilien R) à 5 min à pied. Paris Gare de Lyon à 55 min en train. Fontainebleau à 5 min. A6 à 15 min via Nemours. Aéroport Paris-Orly à 50 min, Roissy-CDG à 1h15. Melun à 30 min.",
   distancesEn:
@@ -48,8 +48,8 @@ export const CHAMPAGNE_SUR_SEINE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Champagne-sur-Seine ?",
-      a: "Oui, Axion-IA intervient à Champagne-sur-Seine et dans tout le sud Seine-et-Marne (Thomery, Avon, Fontainebleau, Moret-Loing-et-Orvanne). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Champagne-sur-Seine ?",
+      a: "Oui, Axion-IA.com intervient à Champagne-sur-Seine et dans tout le sud Seine-et-Marne (Thomery, Avon, Fontainebleau, Moret-Loing-et-Orvanne). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les PME industrielles de Champagne-sur-Seine ?",

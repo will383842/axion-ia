@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHATEAUBOURG_COPY: VilleCopy = {
   pitchFr:
-    "Châteaubourg (35), commune dynamique à l'est de Rennes en Ille-et-Vilaine, concentre d'importantes zones d'activités sur l'axe Rennes-Laval (RN157). Tissu PME industrielles agroalimentaires, TPE artisans, logistique et services aux entreprises. Axion-IA répond aux besoins des activités professionnelles présentes de l'est rennais.",
+    "Châteaubourg (35), commune dynamique à l'est de Rennes en Ille-et-Vilaine, concentre d'importantes zones d'activités sur l'axe Rennes-Laval (RN157). Tissu PME industrielles agroalimentaires, TPE artisans, logistique et services aux entreprises. Axion-IA.com répond aux besoins des activités professionnelles présentes de l'est rennais.",
   pitchEn:
-    "Châteaubourg (35), commune dynamique à l'est de Rennes en Ille-et-Vilaine, concentre d'importantes zones d'activités sur l'axe Rennes-Laval (RN157). Tissu PME industrielles agroalimentaires, TPE artisans, logistique et services aux entreprises. Axion-IA répond aux besoins des activités professionnelles présentes de l'est rennais.",
+    "Châteaubourg (35), commune dynamique à l'est de Rennes en Ille-et-Vilaine, concentre d'importantes zones d'activités sur l'axe Rennes-Laval (RN157). Tissu PME industrielles agroalimentaires, TPE artisans, logistique et services aux entreprises. Axion-IA.com répond aux besoins des activités professionnelles présentes de l'est rennais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châteaubourg (35). Nous accompagnons TPE artisans, PME industrielles agroalimentaires, entreprises logistiques et services de l'est rennais. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châteaubourg (35). Nous accompagnons TPE artisans, PME industrielles agroalimentaires, entreprises logistiques et services de l'est rennais. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châteaubourg (35). Nous accompagnons TPE artisans, PME industrielles agroalimentaires, entreprises logistiques et services de l'est rennais. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châteaubourg (35). Nous accompagnons TPE artisans, PME industrielles agroalimentaires, entreprises logistiques et services de l'est rennais. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   seoHook: "vallée vilaine",
   ecosystemFr:
     "Châteaubourg est un pôle économique majeur de l'est rennais avec plusieurs zones d'activités (ZA de la Gaultière, ZA du Bois de Teillay). Forte présence de l'industrie agroalimentaire bretonne, logistique (axe RN157 Rennes-Laval), PME manufacturières, TPE artisans BTP et services aux entreprises. Bords de Vilaine attractifs.",
@@ -48,8 +48,8 @@ export const CHATEAUBOURG_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Châteaubourg et dans l'est rennais ?",
-      a: "Oui, Axion-IA intervient à Châteaubourg et dans tout l'est de Rennes Métropole (Noyal-sur-Vilaine, Servon-sur-Vilaine, Vitré). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Châteaubourg et dans l'est rennais ?",
+      a: "Oui, Axion-IA.com intervient à Châteaubourg et dans tout l'est de Rennes Métropole (Noyal-sur-Vilaine, Servon-sur-Vilaine, Vitré). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Tarifs audit IA à Châteaubourg  : quel budget prévoir ?",

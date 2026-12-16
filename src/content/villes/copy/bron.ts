@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BRON_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME de Bron, deuxième ville de la Métropole de Lyon. Adossée à l'aéroport d'affaires Lyon-Bron et au pôle hospitalo-universitaire de l'est lyonnais, Bron concentre un tissu dense de PME tertiaires, de prestataires de santé, de commerces et d'industries. Nous y ancrons l'IA dans le concret : automatisation administrative, agents conversationnels, relances et gestion documentaire.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME de Bron, deuxième ville de la Métropole de Lyon. Adossée à l'aéroport d'affaires Lyon-Bron et au pôle hospitalo-universitaire de l'est lyonnais, Bron concentre un tissu dense de PME tertiaires, de prestataires de santé, de commerces et d'industries. Nous y ancrons l'IA dans le concret : automatisation administrative, agents conversationnels, relances et gestion documentaire.",
   pitchEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME de Bron, deuxième ville de la Métropole de Lyon. Adossée à l'aéroport d'affaires Lyon-Bron et au pôle hospitalo-universitaire de l'est lyonnais, Bron concentre un tissu dense de PME tertiaires, de prestataires de santé, de commerces et d'industries. Nous y ancrons l'IA dans le concret : automatisation administrative, agents conversationnels, relances et gestion documentaire.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME de Bron, deuxième ville de la Métropole de Lyon. Adossée à l'aéroport d'affaires Lyon-Bron et au pôle hospitalo-universitaire de l'est lyonnais, Bron concentre un tissu dense de PME tertiaires, de prestataires de santé, de commerces et d'industries. Nous y ancrons l'IA dans le concret : automatisation administrative, agents conversationnels, relances et gestion documentaire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bron, dans l'est de la Métropole de Lyon. Nous accompagnons en priorité les TPE et PME : PME tertiaires et services, professionnels de santé (proximité de l'hôpital Édouard Herriot et du pôle universitaire Lyon 2), commerces, artisans et prestataires liés à l'aéroport d'affaires Lyon-Bron. Audit pragmatique, formation sur site, implémentation d'outils réels. Les ETI restent marginales dans notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bron, dans l'est de la Métropole de Lyon. Nous accompagnons en priorité les TPE et PME : PME tertiaires et services, professionnels de santé (proximité de l'hôpital Édouard Herriot et du pôle universitaire Lyon 2), commerces, artisans et prestataires liés à l'aéroport d'affaires Lyon-Bron. Audit pragmatique, formation sur site, implémentation d'outils réels. Les ETI restent marginales dans notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bron, dans l'est de la Métropole de Lyon. Nous accompagnons en priorité les TPE et PME : PME tertiaires et services, professionnels de santé (proximité de l'hôpital Édouard Herriot et du pôle universitaire Lyon 2), commerces, artisans et prestataires liés à l'aéroport d'affaires Lyon-Bron. Audit pragmatique, formation sur site, implémentation d'outils réels. Les ETI restent marginales dans notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bron, dans l'est de la Métropole de Lyon. Nous accompagnons en priorité les TPE et PME : PME tertiaires et services, professionnels de santé (proximité de l'hôpital Édouard Herriot et du pôle universitaire Lyon 2), commerces, artisans et prestataires liés à l'aéroport d'affaires Lyon-Bron. Audit pragmatique, formation sur site, implémentation d'outils réels. Les ETI restent marginales dans notre activité.",
   seoHook: "aéroport d'affaires & santé",
   ecosystemFr:
     "Bron, intégrée à la Métropole de Lyon, structure son économie autour de l'aéroport d'affaires Lyon-Bron, du pôle universitaire (Lyon 2) et de la proximité immédiate du grand hôpital Édouard Herriot. Le tissu local associe PME tertiaires et services, professionnels de santé, commerce de détail, petites industries et logistique de l'est lyonnais. Ces TPE et PME, prises dans une concurrence métropolitaine forte, gagnent à automatiser leurs tâches répétitives pour libérer du temps à forte valeur.",
@@ -53,7 +53,7 @@ export const BRON_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Bron, deuxième commune de la Métropole de Lyon, Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu économique très particulier : le retail de masse du centre Aushopping Porte des Alpes (plus de 6 millions de visiteurs par an, enseignes Cultura, Intersport, Sephora, Kiabi, Promod), les ~170 entreprises tertiaires du Parc du Chêne et les ~85 du Parc Saint-Exupéry (DHL, Spie Communication, Phonak, Emerson Process, SNEF), le pôle universitaire et recherche de l'Université Gustave Eiffel et du Campus Lyon 2 Porte des Alpes, et le pôle santé Le Vinatier / Desgenettes / Édouard Herriot. Code custom, UX/UI, mobile, e-commerce multi-CMS et brique IA (chatbot RAG, recherche sémantique, agents) — hébergement en Union européenne, conforme RGPD, sans verrou éditeur.",
+        hero: "À Bron, deuxième commune de la Métropole de Lyon, Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu économique très particulier : le retail de masse du centre Aushopping Porte des Alpes (plus de 6 millions de visiteurs par an, enseignes Cultura, Intersport, Sephora, Kiabi, Promod), les ~170 entreprises tertiaires du Parc du Chêne et les ~85 du Parc Saint-Exupéry (DHL, Spie Communication, Phonak, Emerson Process, SNEF), le pôle universitaire et recherche de l'Université Gustave Eiffel et du Campus Lyon 2 Porte des Alpes, et le pôle santé Le Vinatier / Desgenettes / Édouard Herriot. Code custom, UX/UI, mobile, e-commerce multi-CMS et brique IA (chatbot RAG, recherche sémantique, agents) — hébergement en Union européenne, conforme RGPD, sans verrou éditeur.",
         whyHere: [
           "Pôle commercial Porte des Alpes : avec un centre Aushopping de 70+ enseignes et une zone de 73,88 ha, les commerces et e-commerçants brondillants ont besoin de boutiques en ligne rapides (Shopify, WooCommerce, PrestaShop, Sylius) couplées à des moteurs de recommandation IA, du search sémantique produit et des chatbots de pré-vente — c'est notre cœur de mission ici.",
           "Parcs d'activités tertiaires du Chêne (~170 entreprises : informatique, télécoms, biotech) et Saint-Exupéry (~85 entreprises : DHL, Spie Communication, Phonak, Emerson Process, SNEF) : nous y construisons des portails clients, espaces extranet et SaaS métier IA-native pour des PME B2B et prestataires logistiques de l'est lyonnais.",
@@ -84,7 +84,7 @@ export const BRON_COPY: VilleCopy = {
           {
             step: "Passation et autonomie",
             detail:
-              "Documentation runbook, formation de vos équipes brondillantes, accès et code intégralement transférés. Vous restez libre de faire évoluer la plateforme en interne ou avec tout intégrateur de la Métropole — aucune dépendance à Axion-IA.",
+              "Documentation runbook, formation de vos équipes brondillantes, accès et code intégralement transférés. Vous restez libre de faire évoluer la plateforme en interne ou avec tout intégrateur de la Métropole — aucune dépendance à Axion-IA.com.",
           },
         ],
         pricing: [
@@ -132,14 +132,14 @@ export const BRON_COPY: VilleCopy = {
           },
           {
             q: "Quel est le délai pour recevoir un devis et où vous déplacez-vous ?",
-            a: "Devis à partir de 24-48 h selon la complexité du projet. Nos consultants interviennent sur site à Bron et dans tout l'est de la Métropole — Villeurbanne, Vénissieux, Chassieu, Saint-Priest, Décines — à environ 15 minutes du centre de Lyon par les tramways T2/T5.",
+            a: "Devis à partir de 24-48 h selon la complexité du projet. Nos consultants interviennent sur site à Bron et dans tout l'est de la Métropole — Villeurbanne, Vénissieux, Chassieu, Saint-Priest et Décines.",
           },
         ],
         guarantees:
           "Sites et plateformes hébergés en Union européenne, conformes RGPD, avec traitement adapté des données sensibles (santé, données clients retail Porte des Alpes, corpus de recherche). UX/UI et mobile-first systématiques, e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop, Sylius) et brique IA intégrée selon vos besoins. Code, accès et documentation intégralement transférés à la livraison : aucun verrou éditeur, vous restez libre de faire évoluer votre plateforme en interne ou avec tout intégrateur de la Métropole de Lyon. Devis à partir de 24-48 h selon la complexité.",
       },
       en: {
-        hero: "In Bron, the second-largest commune of the Lyon Métropole, Axion-IA builds AI-augmented websites and SaaS platforms for a very specific economic fabric: the mass retail of the Aushopping Porte des Alpes centre (more than 6 million visitors a year, brands such as Cultura, Intersport, Sephora, Kiabi, Promod), the ~170 tertiary companies of the Parc du Chêne and the ~85 of the Parc Saint-Exupéry (DHL, Spie Communication, Phonak, Emerson Process, SNEF), the university and research hub of Université Gustave Eiffel and the Lyon 2 Porte des Alpes campus, and the Le Vinatier / Desgenettes / Édouard Herriot healthcare cluster. Custom code, UX/UI, mobile, multi-CMS e-commerce and an AI layer (RAG chatbot, semantic search, agents) — hosted in the European Union, GDPR-compliant, with no vendor lock-in.",
+        hero: "In Bron, the second-largest commune of the Lyon Métropole, Axion-IA.com builds AI-augmented websites and SaaS platforms for a very specific economic fabric: the mass retail of the Aushopping Porte des Alpes centre (more than 6 million visitors a year, brands such as Cultura, Intersport, Sephora, Kiabi, Promod), the ~170 tertiary companies of the Parc du Chêne and the ~85 of the Parc Saint-Exupéry (DHL, Spie Communication, Phonak, Emerson Process, SNEF), the university and research hub of Université Gustave Eiffel and the Lyon 2 Porte des Alpes campus, and the Le Vinatier / Desgenettes / Édouard Herriot healthcare cluster. Custom code, UX/UI, mobile, multi-CMS e-commerce and an AI layer (RAG chatbot, semantic search, agents) — hosted in the European Union, GDPR-compliant, with no vendor lock-in.",
         whyHere: [
           "Porte des Alpes retail hub: with an Aushopping centre of 70+ brands and a 73.88-hectare commercial zone, Bron retailers and e-merchants need fast online stores (Shopify, WooCommerce, PrestaShop, Sylius) paired with AI recommendation engines, semantic product search and pre-sale chatbots — that is our core mission here.",
           "Tertiary activity parks: the Parc du Chêne (~170 companies in IT, telecoms, biotech) and Parc Saint-Exupéry (~85 companies including DHL, Spie Communication, Phonak, Emerson Process, SNEF), where we build client portals, extranets and AI-native business SaaS for east-Lyon B2B SMEs and logistics providers.",
@@ -170,7 +170,7 @@ export const BRON_COPY: VilleCopy = {
           {
             step: "Handover and autonomy",
             detail:
-              "Runbook documentation, training of your Bron teams, full transfer of access and code. You remain free to evolve the platform in-house or with any Métropole integrator — no Axion-IA dependency.",
+              "Runbook documentation, training of your Bron teams, full transfer of access and code. You remain free to evolve the platform in-house or with any Métropole integrator — no Axion-IA.com dependency.",
           },
         ],
         pricing: [
@@ -218,7 +218,7 @@ export const BRON_COPY: VilleCopy = {
           },
           {
             q: "How long for a quote and where do you travel?",
-            a: "Quote from 24-48 h depending on project complexity. Our consultants work on site in Bron and across the whole east of the Métropole — Villeurbanne, Vénissieux, Chassieu, Saint-Priest, Décines — about 15 minutes from central Lyon via the T2/T5 tramways.",
+            a: "Quote from 24-48 h depending on project complexity. Axion-IA.com works anywhere in France, on site or remotely, including in Bron.",
           },
         ],
         guarantees:
@@ -229,8 +229,8 @@ export const BRON_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bron et dans l'est lyonnais ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Bron et de tout l'est de la Métropole (Villeurbanne, Vénissieux, Chassieu, Saint-Priest). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Bron et dans l'est lyonnais ?",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME de Bron et de tout l'est de la Métropole (Villeurbanne, Vénissieux, Chassieu, Saint-Priest). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les professionnels de santé près de l'hôpital Édouard Herriot ?",
@@ -246,7 +246,7 @@ export const BRON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Bron ?",
-      a: "Oui, Axion-IA intervient à Bron et dans toute la Métropole de Lyon. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Bron et dans toute la Métropole de Lyon. Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

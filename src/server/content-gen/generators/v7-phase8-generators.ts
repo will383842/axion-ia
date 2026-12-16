@@ -33,7 +33,7 @@ Cabinet IA opérationnel français. Doctrine v2.5 stricte :
 - Anti-doorway HCU 2024 : angle unique par contenu
 - Mots bannis : "révolutionner", "disruptif", "game-changer", "innovation", "transformation digitale"
 - FR uniquement (FR-FR + x-default)
-- metaTitle OBLIGATOIREMENT 50 à 60 chars (jamais sous 50 : si trop court ajoute une précision utile), keyword principal au début
+- metaTitle OBLIGATOIREMENT 40 à 49 chars, sans « Axion-IA » (la page l'ajoute) (jamais sous 40 : si trop court ajoute une précision utile), keyword principal au début
 - metaDescription OBLIGATOIREMENT 140 à 160 chars (jamais sous 140 : développe jusqu'à la fourchette), phrase complète bénéfice clair
 - directAnswer (quand demandé) OBLIGATOIREMENT 40 à 80 mots, jamais sous 40`;
 
@@ -63,8 +63,7 @@ const LONG_TAIL_KEYWORD_CONFIG = buildConfig(
   `## Focus LONG-TAIL KEYWORD
 Cible une requête longue (4-7 mots) avec intent informationnel ou commercial.
 Body : 1200-1800 mots, structure H2/H3 logique. FAQ × 6 répond aux variations
-de la requête. CTA final : offre Axion-IA « sur devis, parlons-en lors du rendez-vous
-gratuit de 45 minutes » (aucun montant).`,
+de la requête. CTA final : offre Axion-IA « sur devis, parlons-en lors d'un premier échange gratuit et sans engagement » (aucun montant).`,
   "/audit",
   "Demander un audit IA",
 );
@@ -156,7 +155,9 @@ const CALCULATOR_ROI_CONFIG = buildConfig(
   `## Focus CALCULATOR ROI
 Page explique méthodologie de calcul ROI IA pour un use case (gain temps ×
 salaire moyen × volume mensuel - coût IA). Tableau de 3-5 scenarios. FAQ × 6
-sur l'interprétation. Mention "calculateur interactif arrive Session 12+".`,
+sur l'interprétation. Renvoie le lecteur vers les outils réels du site, avec un lien interne
+vers /fr/simulateur (simulateur) et /fr/roi (page ROI). N'annonce AUCUN outil à venir
+et ne mentionne aucun calendrier ni jargon interne.`,
   "/audit",
   "Demander un audit ROI précis",
 );
@@ -196,11 +197,26 @@ Pas de body long, juste FAQ.`,
 
 const CASE_STUDY_LOCAL_CONFIG = buildConfig(
   "case_study_local",
-  "Cas concret client local",
-  `## Focus CASE STUDY LOCAL
-Cas client anonymisé localisé : contexte (ville + secteur), problème,
-solution Axion-IA (méthodo 5 étapes), résultats chiffrés (KPI avant/après),
-témoignage anonymisé. FAQ × 4 sur la reproductibilité.`,
+  "Démarche concrète par secteur",
+  `## Focus DÉMARCHE CONCRÈTE (guide d'expert par secteur et par taille d'entreprise)
+Écris un guide d'expert pour une entreprise de CE secteur et de CETTE taille : comment
+y introduire l'IA, pas à pas. 1 500 mots au moins, structure H2/H3 claire.
+À traiter, dans cet ordre :
+- les usages de l'IA à lancer, classés dans l'ordre où les engager, avec la raison de l'ordre ;
+- les outils, par leur nom réel (éditeurs et produits existants), avec ce que chacun fait ;
+- les étapes détaillées de mise en œuvre, avec un point de contrôle à la fin de chaque étape ;
+- les pièges et les erreurs fréquentes, et comment les éviter ;
+- les délais et les budgets, uniquement en fourchettes ET avec leur source citée ;
+- des cas réels PUBLICS (étude, rapport, publication d'éditeur, INSEE, CCI, DARES, data.gouv),
+  chacun cité avec sa source et un lien.
+Règles strictes :
+- AUCUN témoignage, aucune citation attribuée à un dirigeant, un directeur ou un client ;
+- AUCUN client inventé, aucune entreprise fictive, aucun nom de ville collé comme faux client ;
+- aucun pourcentage, durée ou montant sans source citée dans la même section ;
+- au moins 4 sources réelles distinctes, citées dans le texte, chacune avec un lien <a href> ;
+- pas de bandeau « exemple fictif » : le texte est un guide, pas une histoire ;
+- remplis la fiche contexte : secteur, taille d'entreprise, durée type, outils, étapes.
+FAQ × 4 sur la reproductibilité dans d'autres secteurs ou d'autres tailles.`,
   "/audit",
   "Auditer votre situation",
 );
@@ -232,6 +248,9 @@ export const glossaryTermGenerator = makeGenerator("glossary_term", GLOSSARY_TER
 export const whatIsXGenerator = makeGenerator("what_is_x", WHAT_IS_X_CONFIG);
 export const faqGeoGenerator = makeGenerator("faq_geo", FAQ_GEO_CONFIG);
 export const caseStudyLocalGenerator = makeGenerator("case_study_local", CASE_STUDY_LOCAL_CONFIG);
+
+/** Exposé pour les tests de garde (consigne calculator_roi). */
+export const calculatorRoiConfigForTest = CALCULATOR_ROI_CONFIG;
 
 export const V7_PHASE8_CONTENT_TYPE_SLUGS = [
   "long_tail_keyword",

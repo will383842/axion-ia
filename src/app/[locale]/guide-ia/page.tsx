@@ -52,6 +52,7 @@ import {
   buildWebPageJsonLd,
   SITE_URL,
 } from "@/lib/seo";
+import { imageObjectCarte, partageCarte } from "@/lib/images/cartes";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -70,13 +71,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: t.meta.title,
     description: t.meta.description,
     alternates: { fr: "/guide-ia", en: "/ai-guide" },
-    // Image de partage dédiée (2026-09-27) : ce lien est épinglé dans la
-    // « Sélection » du profil LinkedIn, où la vignette ne fait que ~190 px de
-    // large. La carte générique `/api/og` y devenait illisible ; celle-ci est
-    // calibrée pour rester lisible à cette taille. Dimensions MESURÉES.
-    ogImage: `${SITE_URL}/og/pages/guide-ia-2026-gratuit.png`,
-    ogImageWidth: 1200,
-    ogImageHeight: 628,
+    // Image de partage : carte « offre » du système d'images (guide en objet encre devant un
+    // soleil, cachet Guide PDF), `/api/og/images/guide-ia`. Alt et dimensions viennent de la carte.
+    ...partageCarte("guide-ia", SITE_URL),
   });
 }
 
@@ -127,7 +124,7 @@ export default async function AiGuidePage({ params }: Props) {
     description: t.meta.description,
     inLanguage: "fr",
     url: `${SITE_URL}/${locale}/guide-ia`,
-    image: `${SITE_URL}${COUVERTURE_GUIDE.src}`,
+    image: [`${SITE_URL}${COUVERTURE_GUIDE.src}`, imageObjectCarte("guide-ia", SITE_URL)],
     publisher: { "@id": `${SITE_URL}/#organization` },
     author: { "@id": `${SITE_URL}/#organization` },
     datePublished: "2026-09",

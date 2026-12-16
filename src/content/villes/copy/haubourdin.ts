@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const HAUBOURDIN_COPY: VilleCopy = {
   pitchFr:
-    "Haubourdin (59), commune de l'agglomération lilloise à l'ouest de Lille en bord de Deûle dans le Nord, fait partie de la Métropole Européenne de Lille. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales et indépendants. Axion-IA répond aux besoins de toutes les entreprises de l'ouest lillois.",
+    "Haubourdin (59), commune de l'agglomération lilloise à l'ouest de Lille en bord de Deûle dans le Nord, fait partie de la Métropole Européenne de Lille. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales et indépendants. Axion-IA.com répond aux besoins de toutes les entreprises de l'ouest lillois.",
   pitchEn:
-    "Haubourdin (59), commune de l'agglomération lilloise à l'ouest de Lille en bord de Deûle dans le Nord, fait partie de la Métropole Européenne de Lille. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales et indépendants. Axion-IA répond aux besoins de toutes les entreprises de l'ouest lillois.",
+    "Haubourdin (59), commune de l'agglomération lilloise à l'ouest de Lille en bord de Deûle dans le Nord, fait partie de la Métropole Européenne de Lille. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales et indépendants. Axion-IA.com répond aux besoins de toutes les entreprises de l'ouest lillois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Haubourdin (59). Nous accompagnons TPE artisans, PME de services, commerçants, professions libérales et indépendants de l'ouest lillois, bords de Deûle. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Haubourdin (59). Nous accompagnons TPE artisans, PME de services, commerçants, professions libérales et indépendants de l'ouest lillois, bords de Deûle. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Haubourdin (59). Nous accompagnons TPE artisans, PME de services, commerçants, professions libérales et indépendants de l'ouest lillois, bords de Deûle. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Haubourdin (59). Nous accompagnons TPE artisans, PME de services, commerçants, professions libérales et indépendants de l'ouest lillois, bords de Deûle. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   seoHook: "logistique transport & artisanat",
   ecosystemFr:
     "Haubourdin est une commune résidentielle et industrielle de la Métropole Européenne de Lille, sur les bords de la Deûle à l'ouest de Lille. Tissu TPE artisans BTP, PME logistique et services aux entreprises, commerces de centre-ville, professions libérales (santé, juridique) et indépendants. Position stratégique sur le canal de la Deûle et l'axe Lille-Béthune.",
@@ -48,8 +48,8 @@ export const HAUBOURDIN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Haubourdin et dans l'ouest lillois ?",
-      a: "Oui, Axion-IA intervient à Haubourdin et dans tout l'ouest de la Métropole Européenne de Lille (Loos, Lomme, Santes, Wavrin, Sequedin). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Haubourdin et dans l'ouest lillois ?",
+      a: "Oui, Axion-IA.com intervient à Haubourdin et dans tout l'ouest de la Métropole Européenne de Lille (Loos, Lomme, Santes, Wavrin, Sequedin). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Haubourdin  ?",
@@ -64,8 +64,8 @@ export const HAUBOURDIN_COPY: VilleCopy = {
       a: "Nous proposons audit sur place 4h ({{price:audit-flash|flat}}), interventions sur site demi-journée ou journée, coaching dirigeant 1-to-1 et implémentation clé en main. Formats adaptés aux contraintes des TPE artisans et commerçants.",
     },
     {
-      q: "Comment se passe une mission Axion-IA à Haubourdin ?",
-      a: "Nos consultants interviennent depuis Lille en 12 min. Haubourdin fait partie de la MEL, déplacements quotidiens sans surcoût hébergement. Sessions sur site ou en visio selon vos préférences.",
+      q: "Comment se passe une mission Axion-IA.com à Haubourdin ?",
+      a: "Nous intervenons partout en France, sur place ou à distance. Haubourdin fait partie de la MEL. Sessions sur site ou en visio selon vos préférences.",
     },
   ],
 };

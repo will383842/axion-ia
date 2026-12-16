@@ -5,22 +5,22 @@ import type { VilleCopy } from "./types";
 
 export const BONDY_COPY: VilleCopy = {
   pitchFr:
-    "Architectes IA seniors, Axion-IA accompagne les TPE et PME de Bondy, ville de l'est parisien en Seine-Saint-Denis, le long du canal de l'Ourcq. Sur ce territoire bien desservi par le RER E et le tram T4, riche en commerces, artisans du BTP et services de proximité, nous aidons les petites entreprises à transformer une envie d'IA en automatisations concrètes : devis, plannings, relances, suivi client. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale.",
+    "Architectes IA seniors, Axion-IA.com accompagne les TPE et PME de Bondy, ville de l'est parisien en Seine-Saint-Denis, le long du canal de l'Ourcq. Sur ce territoire bien desservi par le RER E et le tram T4, riche en commerces, artisans du BTP et services de proximité, nous aidons les petites entreprises à transformer une envie d'IA en automatisations concrètes : devis, plannings, relances, suivi client. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale.",
   pitchEn:
-    "Architectes IA seniors, Axion-IA accompagne les TPE et PME de Bondy, ville de l'est parisien en Seine-Saint-Denis, le long du canal de l'Ourcq. Sur ce territoire bien desservi par le RER E et le tram T4, riche en commerces, artisans du BTP et services de proximité, nous aidons les petites entreprises à transformer une envie d'IA en automatisations concrètes : devis, plannings, relances, suivi client. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale.",
+    "Architectes IA seniors, Axion-IA.com accompagne les TPE et PME de Bondy, ville de l'est parisien en Seine-Saint-Denis, le long du canal de l'Ourcq. Sur ce territoire bien desservi par le RER E et le tram T4, riche en commerces, artisans du BTP et services de proximité, nous aidons les petites entreprises à transformer une envie d'IA en automatisations concrètes : devis, plannings, relances, suivi client. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Bondy, en Seine-Saint-Denis, dans l'est parisien. Sur ce territoire dense de commerces, d'artisans du bâtiment et de services de proximité, bien relié à Paris par le RER E, nous diagnostiquons les tâches répétitives avant d'automatiser ce qui compte : chiffrage de devis, plannings de chantier, relances, suivi client. Un interlocuteur senior unique, des livrables sobres, un ROI vérifiable. Les ETI sont accompagnées plus à la marge.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Bondy, en Seine-Saint-Denis, dans l'est parisien. Sur ce territoire dense de commerces, d'artisans du bâtiment et de services de proximité, bien relié à Paris par le RER E, nous diagnostiquons les tâches répétitives avant d'automatiser ce qui compte : chiffrage de devis, plannings de chantier, relances, suivi client. Un interlocuteur senior unique, des livrables sobres, un ROI vérifiable. Les ETI sont accompagnées plus à la marge.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Bondy, en Seine-Saint-Denis, dans l'est parisien. Sur ce territoire dense de commerces, d'artisans du bâtiment et de services de proximité, bien relié à Paris par le RER E, nous diagnostiquons les tâches répétitives avant d'automatiser ce qui compte : chiffrage de devis, plannings de chantier, relances, suivi client. Un interlocuteur senior unique, des livrables sobres, un ROI vérifiable. Les ETI sont accompagnées plus à la marge.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Bondy, en Seine-Saint-Denis, dans l'est parisien. Sur ce territoire dense de commerces, d'artisans du bâtiment et de services de proximité, bien relié à Paris par le RER E, nous diagnostiquons les tâches répétitives avant d'automatiser ce qui compte : chiffrage de devis, plannings de chantier, relances, suivi client. Un interlocuteur senior unique, des livrables sobres, un ROI vérifiable. Les ETI sont accompagnées plus à la marge.",
   seoHook: "commerce & artisanat du BTP",
   ecosystemFr:
-    "Bondy s'étire le long du canal de l'Ourcq, dans l'est de la Seine-Saint-Denis, à mi-chemin entre Paris et l'aéroport Roissy-Charles-de-Gaulle. Son économie repose sur un dense tissu de commerces de proximité, d'artisans et entreprises du BTP, de transporteurs et de petites sociétés de services qui irriguent l'agglomération. Ces TPE et PME affrontent au quotidien des tâches répétitives — chiffrage de devis, plannings de chantier, relances, suivi client — qui se prêtent particulièrement bien à des automatisations ciblées et rentables, qu'Axion-IA priorise, l'ETI restant marginale.",
+    "Bondy s'étire le long du canal de l'Ourcq, dans l'est de la Seine-Saint-Denis, à mi-chemin entre Paris et l'aéroport Roissy-Charles-de-Gaulle. Son économie repose sur un dense tissu de commerces de proximité, d'artisans et entreprises du BTP, de transporteurs et de petites sociétés de services qui irriguent l'agglomération. Ces TPE et PME affrontent au quotidien des tâches répétitives — chiffrage de devis, plannings de chantier, relances, suivi client — qui se prêtent particulièrement bien à des automatisations ciblées et rentables, qu'Axion-IA.com priorise, l'ETI restant marginale.",
   ecosystemEn:
-    "Bondy s'étire le long du canal de l'Ourcq, dans l'est de la Seine-Saint-Denis, à mi-chemin entre Paris et l'aéroport Roissy-Charles-de-Gaulle. Son économie repose sur un dense tissu de commerces de proximité, d'artisans et entreprises du BTP, de transporteurs et de petites sociétés de services qui irriguent l'agglomération. Ces TPE et PME affrontent au quotidien des tâches répétitives — chiffrage de devis, plannings de chantier, relances, suivi client — qui se prêtent particulièrement bien à des automatisations ciblées et rentables, qu'Axion-IA priorise, l'ETI restant marginale.",
+    "Bondy s'étire le long du canal de l'Ourcq, dans l'est de la Seine-Saint-Denis, à mi-chemin entre Paris et l'aéroport Roissy-Charles-de-Gaulle. Son économie repose sur un dense tissu de commerces de proximité, d'artisans et entreprises du BTP, de transporteurs et de petites sociétés de services qui irriguent l'agglomération. Ces TPE et PME affrontent au quotidien des tâches répétitives — chiffrage de devis, plannings de chantier, relances, suivi client — qui se prêtent particulièrement bien à des automatisations ciblées et rentables, qu'Axion-IA.com priorise, l'ETI restant marginale.",
   distancesFr:
-    "Bondy est reliée à Paris en une quinzaine de minutes par le RER E (gare de Bondy) et desservie par le tram-train T4 vers Aulnay et Montfermeil, ainsi que par l'A3 et l'A86. La gare de Paris-Est est à une dizaine de kilomètres et l'aéroport de Paris-Charles-de-Gaulle à environ 15 km. Cette desserte permet à Axion-IA d'intervenir sur site sans logistique lourde.",
+    "Bondy est reliée à Paris en une quinzaine de minutes par le RER E (gare de Bondy) et desservie par le tram-train T4 vers Aulnay et Montfermeil, ainsi que par l'A3 et l'A86. La gare de Paris-Est est à une dizaine de kilomètres et l'aéroport de Paris-Charles-de-Gaulle à environ 15 km. Cette desserte permet à Axion-IA.com d'intervenir sur site sans logistique lourde.",
   distancesEn:
-    "Bondy est reliée à Paris en une quinzaine de minutes par le RER E (gare de Bondy) et desservie par le tram-train T4 vers Aulnay et Montfermeil, ainsi que par l'A3 et l'A86. La gare de Paris-Est est à une dizaine de kilomètres et l'aéroport de Paris-Charles-de-Gaulle à environ 15 km. Cette desserte permet à Axion-IA d'intervenir sur site sans logistique lourde.",
+    "Bondy est reliée à Paris en une quinzaine de minutes par le RER E (gare de Bondy) et desservie par le tram-train T4 vers Aulnay et Montfermeil, ainsi que par l'A3 et l'A86. La gare de Paris-Est est à une dizaine de kilomètres et l'aéroport de Paris-Charles-de-Gaulle à environ 15 km. Cette desserte permet à Axion-IA.com d'intervenir sur site sans logistique lourde.",
   topSectorsNaf: [
     "Commerce de détail",
     "Construction et artisanat du bâtiment",
@@ -53,7 +53,7 @@ export const BONDY_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA pour les entreprises de Bondy (93), le long du canal de l'Ourcq et de l'intercommunalité Est Ensemble. Le tissu local — environ 7 000 entreprises, en grande majorité de très petites structures (commerce de détail, artisans et entreprises du BTP, logistique des ZAC du Canal de l'Ourcq et de Bondy Nord, services de proximité) — a besoin de sites qui génèrent des contacts réels, pas de vitrines décoratives. Nous bâtissons des sites de devis qualifié, de prise de rendez-vous et de e-commerce dopés à l'IA, avec UX/UI sur mesure, version mobile soignée, intégration multi-CMS et hébergement en Union européenne conforme RGPD. À la veille de l'arrivée du Grand Paris Express (gares Bondy et Pont de Bondy, ligne 15 Est), un site qui convertit la recherche locale en demandes devient un actif stratégique pour une TPE ou une PME bondynoise.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour les entreprises de Bondy (93), le long du canal de l'Ourcq et de l'intercommunalité Est Ensemble. Le tissu local — environ 7 000 entreprises, en grande majorité de très petites structures (commerce de détail, artisans et entreprises du BTP, logistique des ZAC du Canal de l'Ourcq et de Bondy Nord, services de proximité) — a besoin de sites qui génèrent des contacts réels, pas de vitrines décoratives. Nous bâtissons des sites de devis qualifié, de prise de rendez-vous et de e-commerce dopés à l'IA, avec UX/UI sur mesure, version mobile soignée, intégration multi-CMS et hébergement en Union européenne conforme RGPD. À la veille de l'arrivée du Grand Paris Express (gares Bondy et Pont de Bondy, ligne 15 Est), un site qui convertit la recherche locale en demandes devient un actif stratégique pour une TPE ou une PME bondynoise.",
         whyHere: [
           "Le tissu économique de Bondy est dominé par de très petites structures (effectif moyen autour de deux salariés) — commerces de détail, artisans du bâtiment, transporteurs des ZAC du Canal de l'Ourcq et de Bondy Nord (où sont implantées près de 300 entreprises, dont Lidl) : pour ces dirigeants, un site doit d'abord qualifier des devis et générer des appels, pas faire joli.",
           "L'arrivée des deux gares du Grand Paris Express — Bondy (correspondance RER E et tram T4) et Pont de Bondy (T1 et futur TZen 3) — va redessiner les flux commerciaux locaux : nous calibrons les sites des commerces et services de Bondy pour capter ces nouvelles recherches de proximité (SEO local, fiche établissement, prise de rendez-vous en ligne).",
@@ -84,7 +84,7 @@ export const BONDY_COPY: VilleCopy = {
           {
             step: "Mise en ligne et passation",
             detail:
-              "Recette avec vous, mise en production, puis remise de la documentation et d'une courte formation pour que vous restiez autonome sur vos contenus. Le site vous appartient : codes d'accès, hébergement et données transférables à tout prestataire, sans verrou Axion-IA.",
+              "Recette avec vous, mise en production, puis remise de la documentation et d'une courte formation pour que vous restiez autonome sur vos contenus. Le site vous appartient : codes d'accès, hébergement et données transférables à tout prestataire, sans verrou Axion-IA.com.",
           },
         ],
         pricing: [
@@ -128,7 +128,7 @@ export const BONDY_COPY: VilleCopy = {
           },
           {
             q: "Mon site et mes données restent-ils chez moi ?",
-            a: "Oui. Hébergement en Union européenne conforme RGPD, et vous gardez la propriété pleine : codes d'accès, contenus et données vous appartiennent et sont transférables à tout prestataire. Aucun verrou Axion-IA, aucune licence captive imposée — un principe non négociable, y compris pour les acteurs sensibles du territoire.",
+            a: "Oui. Hébergement en Union européenne conforme RGPD, et vous gardez la propriété pleine : codes d'accès, contenus et données vous appartiennent et sont transférables à tout prestataire. Aucun verrou Axion-IA.com, aucune licence captive imposée — un principe non négociable, y compris pour les acteurs sensibles du territoire.",
           },
           {
             q: "Sous quel délai puis-je avoir un devis pour mon site à Bondy ?",
@@ -136,10 +136,10 @@ export const BONDY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Tous nos sites et plateformes sont hébergés en Union européenne et conçus conformes RGPD dès le cadrage (minimisation des données, consentement maîtrisé, mentions à jour). Vous restez propriétaire du code, des contenus et des données, transférables à tout prestataire sans verrou Axion-IA. Devis remis à partir de 24 à 48 h selon la complexité, périmètre et livrables écrits avant tout développement. Nous revendiquons l'ensemble de la chaîne — UX/UI sur mesure, version mobile, e-commerce multi-CMS et briques IA — au service d'un objectif unique : générer des contacts et des ventes pour les entreprises de Bondy.",
+          "Tous nos sites et plateformes sont hébergés en Union européenne et conçus conformes RGPD dès le cadrage (minimisation des données, consentement maîtrisé, mentions à jour). Vous restez propriétaire du code, des contenus et des données, transférables à tout prestataire sans verrou Axion-IA.com. Devis remis à partir de 24 à 48 h selon la complexité, périmètre et livrables écrits avant tout développement. Nous revendiquons l'ensemble de la chaîne — UX/UI sur mesure, version mobile, e-commerce multi-CMS et briques IA — au service d'un objectif unique : générer des contacts et des ventes pour les entreprises de Bondy.",
       },
       en: {
-        hero: "Axion-IA designs AI-augmented websites and SaaS platforms for businesses in Bondy (93), along the Canal de l'Ourcq and within the Est Ensemble intercommunality. The local fabric — around 7,000 businesses, overwhelmingly very small structures (retail, building trades and BTP firms, logistics in the Canal de l'Ourcq and Bondy Nord business zones, neighbourhood services) — needs sites that generate real leads, not decorative shop windows. We build qualified-quote, online-booking and e-commerce sites powered by AI, with bespoke UX/UI, polished mobile, multi-CMS integration and EU hosting compliant with GDPR. On the eve of the Grand Paris Express (Bondy and Pont de Bondy stations, Line 15 Est), a site that converts local search into enquiries becomes a strategic asset for a Bondy micro-business or SME.",
+        hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms for businesses in Bondy (93), along the Canal de l'Ourcq and within the Est Ensemble intercommunality. The local fabric — around 7,000 businesses, overwhelmingly very small structures (retail, building trades and BTP firms, logistics in the Canal de l'Ourcq and Bondy Nord business zones, neighbourhood services) — needs sites that generate real leads, not decorative shop windows. We build qualified-quote, online-booking and e-commerce sites powered by AI, with bespoke UX/UI, polished mobile, multi-CMS integration and EU hosting compliant with GDPR. On the eve of the Grand Paris Express (Bondy and Pont de Bondy stations, Line 15 Est), a site that converts local search into enquiries becomes a strategic asset for a Bondy micro-business or SME.",
         whyHere: [
           "Bondy's economy is dominated by very small structures (average headcount around two staff) — retailers, building trades, hauliers in the Canal de l'Ourcq and Bondy Nord business zones (where nearly 300 firms are based, including Lidl): for these owners, a site must first qualify quotes and generate calls, not just look good.",
           "The arrival of two Grand Paris Express stations — Bondy (RER E and tram T4 interchange) and Pont de Bondy (T1 and future TZen 3) — will reshape local commercial flows: we calibrate Bondy retail and service sites to capture these new proximity searches (local SEO, business listing, online booking).",
@@ -170,7 +170,7 @@ export const BONDY_COPY: VilleCopy = {
           {
             step: "Go-live and handover",
             detail:
-              "Acceptance testing with you, go-live, then handover of documentation and short training so you stay autonomous on your content. The site is yours: access credentials, hosting and data transferable to any provider, with no Axion-IA lock-in.",
+              "Acceptance testing with you, go-live, then handover of documentation and short training so you stay autonomous on your content. The site is yours: access credentials, hosting and data transferable to any provider, with no Axion-IA.com lock-in.",
           },
         ],
         pricing: [
@@ -214,7 +214,7 @@ export const BONDY_COPY: VilleCopy = {
           },
           {
             q: "Do my site and data stay with me?",
-            a: "Yes. EU hosting compliant with GDPR, and you keep full ownership: access credentials, content and data are yours and transferable to any provider. No Axion-IA lock-in, no captive licence imposed — a non-negotiable principle, including for the territory's sensitive players.",
+            a: "Yes. EU hosting compliant with GDPR, and you keep full ownership: access credentials, content and data are yours and transferable to any provider. No Axion-IA.com lock-in, no captive licence imposed — a non-negotiable principle, including for the territory's sensitive players.",
           },
           {
             q: "How quickly can I get a quote for my site in Bondy?",
@@ -222,14 +222,14 @@ export const BONDY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "All our sites and platforms are hosted in the European Union and designed GDPR-compliant from kick-off (data minimisation, controlled consent, up-to-date notices). You remain owner of the code, content and data, transferable to any provider with no Axion-IA lock-in. Quote delivered from 24 to 48 hours depending on complexity, with scope and deliverables written before any development. We claim the whole chain — bespoke UX/UI, mobile, multi-CMS e-commerce and AI bricks — in service of a single goal: generating leads and sales for Bondy businesses.",
+          "All our sites and platforms are hosted in the European Union and designed GDPR-compliant from kick-off (data minimisation, controlled consent, up-to-date notices). You remain owner of the code, content and data, transferable to any provider with no Axion-IA.com lock-in. Quote delivered from 24 to 48 hours depending on complexity, with scope and deliverables written before any development. We claim the whole chain — bespoke UX/UI, mobile, multi-CMS e-commerce and AI bricks — in service of a single goal: generating leads and sales for Bondy businesses.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA accompagne-t-il les petites entreprises de Bondy ?",
+      q: "Axion-IA.com accompagne-t-il les petites entreprises de Bondy ?",
       a: "Oui. Notre priorité va aux TPE puis aux PME de Bondy : commerces, artisans du bâtiment, transporteurs et services de proximité. Nous accompagnons les ETI plus à la marge. L'objectif est d'apporter des automatisations utiles, sans complexité inutile.",
     },
     {
@@ -238,7 +238,7 @@ export const BONDY_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous sur site à Bondy ?",
-      a: "Oui. Bondy est à une quinzaine de minutes de Paris par le RER E et desservie par le tram T4 et l'A3. Un expert senior se déplace dans vos locaux pour les ateliers de cadrage et les étapes clés, le reste du projet pouvant être mené à distance.",
+      a: "Oui. Un expert senior se déplace dans vos locaux pour les ateliers de cadrage et les étapes clés, le reste du projet pouvant être mené à distance.",
     },
     {
       q: "Par où commencer un projet IA à Bondy ?",

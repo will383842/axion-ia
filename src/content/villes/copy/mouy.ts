@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MOUY_COPY: VilleCopy = {
   pitchFr:
-    "Mouy (60), bourg rural du Pays de Thelle en Oise, rassemble un tissu de TPE artisanales, PME industrielles légères, commerces de proximité et exploitations agricoles (grandes cultures picardes). Axion-IA couvre les activités professionnelles du bassin du Pays de Thelle et du sud de l'Oise.",
+    "Mouy (60), bourg rural du Pays de Thelle en Oise, rassemble un tissu de TPE artisanales, PME industrielles légères, commerces de proximité et exploitations agricoles (grandes cultures picardes). Axion-IA.com couvre les activités professionnelles du bassin du Pays de Thelle et du sud de l'Oise.",
   pitchEn:
-    "Mouy (60), bourg rural du Pays de Thelle en Oise, rassemble un tissu de TPE artisanales, PME industrielles légères, commerces de proximité et exploitations agricoles (grandes cultures picardes). Axion-IA couvre les activités professionnelles du bassin du Pays de Thelle et du sud de l'Oise.",
+    "Mouy (60), bourg rural du Pays de Thelle en Oise, rassemble un tissu de TPE artisanales, PME industrielles légères, commerces de proximité et exploitations agricoles (grandes cultures picardes). Axion-IA.com couvre les activités professionnelles du bassin du Pays de Thelle et du sud de l'Oise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mouy (60). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles légères, commerçants, agriculteurs grandes cultures, indépendants, professions libérales et services aux entreprises du Pays de Thelle / sud Oise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mouy (60). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles légères, commerçants, agriculteurs grandes cultures, indépendants, professions libérales et services aux entreprises du Pays de Thelle / sud Oise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mouy (60). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles légères, commerçants, agriculteurs grandes cultures, indépendants, professions libérales et services aux entreprises du Pays de Thelle / sud Oise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mouy (60). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles légères, commerçants, agriculteurs grandes cultures, indépendants, professions libérales et services aux entreprises du Pays de Thelle / sud Oise.",
   seoHook: "artisanat mécanique & agriculture grandes",
   ecosystemFr:
     "Mouy est un bourg du Pays de Thelle (communauté de communes Thelloise) dans le sud de l'Oise, à mi-chemin entre Beauvais et Creil. Tissu TPE artisanales (BTP, mécanique), PME industrielles légères, agriculture grandes cultures picardes (céréales, betteraves), commerces de proximité et services. Proximité du bassin d'emploi Creil-Senlis et de l'axe Paris-Nord.",
@@ -48,8 +48,8 @@ export const MOUY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Mouy et dans le Pays de Thelle ?",
-      a: "Oui, Axion-IA intervient à Mouy et tout le Pays de Thelle (Méru, Chambly, Neuilly-en-Thelle, Bury, Angy). Nos consultants viennent de Paris (50 min TER via Creil) ou Beauvais (25 min).",
+      q: "Axion-IA.com intervient-il à Mouy et dans le Pays de Thelle ?",
+      a: "Oui, Axion-IA.com intervient à Mouy et tout le Pays de Thelle (Méru, Chambly, Neuilly-en-Thelle, Bury, Angy). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services pour les TPE artisans et commerçants de Mouy ?",
@@ -64,8 +64,8 @@ export const MOUY_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les PME industrielles légères du sud de l'Oise (Mouy, Creil, Senlis, Beauvais) sur prédiction maintenance, contrôle qualité par vision, optimisation production, classification rapports HSE. ROI chiffré contractuel.",
     },
     {
-      q: "Comment se passe une mission depuis Paris ou Beauvais ?",
-      a: "Nos consultants viennent de Paris (50 min TER via Creil) ou Beauvais (25 min). Pour les multi-jours, hébergement local possible (hôtels Beauvais ou Creil).",
+      q: "Comment se déroule une mission Axion-IA.com à Mouy ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

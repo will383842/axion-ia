@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const NUEIL_LES_AUBIERS_COPY: VilleCopy = {
   pitchFr:
-    "Nueil-les-Aubiers (79), commune du bocage bressuirais dans les Deux-Sèvres, possède un tissu industriel et artisanal dynamique dans un territoire rural. TPE artisans, PME industrielles (métallurgie, agroalimentaire), exploitations agricoles, commerçants. Axion-IA opère pour toutes les structures économiques de la commune du bocage bressuirais.",
+    "Nueil-les-Aubiers (79), commune du bocage bressuirais dans les Deux-Sèvres, possède un tissu industriel et artisanal dynamique dans un territoire rural. TPE artisans, PME industrielles (métallurgie, agroalimentaire), exploitations agricoles, commerçants. Axion-IA.com opère pour toutes les structures économiques de la commune du bocage bressuirais.",
   pitchEn:
-    "Nueil-les-Aubiers (79), commune du bocage bressuirais dans les Deux-Sèvres, possède un tissu industriel et artisanal dynamique dans un territoire rural. TPE artisans, PME industrielles (métallurgie, agroalimentaire), exploitations agricoles, commerçants. Axion-IA opère pour toutes les structures économiques de la commune du bocage bressuirais.",
+    "Nueil-les-Aubiers (79), commune du bocage bressuirais dans les Deux-Sèvres, possède un tissu industriel et artisanal dynamique dans un territoire rural. TPE artisans, PME industrielles (métallurgie, agroalimentaire), exploitations agricoles, commerçants. Axion-IA.com opère pour toutes les structures économiques de la commune du bocage bressuirais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nueil-les-Aubiers (79). Nous accompagnons tous types d'activités : TPE artisans et commerçants du bourg, PME industrielles (métallurgie, agroalimentaire), exploitations agricoles du bocage bressuirais, professions libérales et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nueil-les-Aubiers (79). Nous accompagnons tous types d'activités : TPE artisans et commerçants du bourg, PME industrielles (métallurgie, agroalimentaire), exploitations agricoles du bocage bressuirais, professions libérales et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nueil-les-Aubiers (79). Nous accompagnons tous types d'activités : TPE artisans et commerçants du bourg, PME industrielles (métallurgie, agroalimentaire), exploitations agricoles du bocage bressuirais, professions libérales et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nueil-les-Aubiers (79). Nous accompagnons tous types d'activités : TPE artisans et commerçants du bourg, PME industrielles (métallurgie, agroalimentaire), exploitations agricoles du bocage bressuirais, professions libérales et services aux entreprises.",
   seoHook: "industrielles & artisanat services",
   ecosystemFr:
     "Nueil-les-Aubiers se situe dans le bocage bressuirais, territoire rural industrieux du nord des Deux-Sèvres. Tissu PME industrielles (métallurgie, agroalimentaire), TPE artisans, exploitations agricoles (élevage bovin, polyculture), commerces de proximité. Proximité de Bressuire, pôle économique du bocage.",
@@ -48,8 +48,8 @@ export const NUEIL_LES_AUBIERS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Nueil-les-Aubiers et dans le bocage bressuirais ?",
-      a: "Oui, Axion-IA intervient à Nueil-les-Aubiers et tout le bocage bressuirais (Bressuire à 10 min, Mauléon, Cerizay, Argenton-les-Vallées). Consultants depuis Niort (50 min) ou Cholet (30 min). Couverture complète du nord Deux-Sèvres.",
+      q: "Axion-IA.com intervient-il à Nueil-les-Aubiers et dans le bocage bressuirais ?",
+      a: "Oui, Axion-IA.com intervient à Nueil-les-Aubiers et dans tout le bocage bressuirais (Bressuire, Mauléon, Cerizay, Argenton-les-Vallées). Couverture complète du nord Deux-Sèvres.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles du bocage ?",
@@ -61,11 +61,11 @@ export const NUEIL_LES_AUBIERS_COPY: VilleCopy = {
     },
     {
       q: "Quels services pour les TPE artisans et commerçants ?",
-      a: "Pour les TPE artisans et commerçants de Nueil-les-Aubiers, nous proposons les 5 services Axion-IA : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1, et plateformes web/SaaS IA sur mesure.",
+      a: "Pour les TPE artisans et commerçants de Nueil-les-Aubiers, nous proposons les 5 services Axion-IA.com : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1, et plateformes web/SaaS IA sur mesure.",
     },
     {
       q: "Comment se passe une mission dans le nord Deux-Sèvres ?",
-      a: "Nos consultants viennent de Niort (50 min) ou Cholet (30 min). Pour les multi-jours, hébergement local possible.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

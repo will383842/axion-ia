@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AUBIERE_COPY: VilleCopy = {
   pitchFr:
-    "Aubière (63), commune de Clermont Auvergne Métropole, accueille le campus universitaire des Cézeaux (UCA) et une zone commerciale dynamique au sud de Clermont-Ferrand. Recherche universitaire, startups deeptech, commerce, PME tertiaires, services. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Aubière (63), commune de Clermont Auvergne Métropole, accueille le campus universitaire des Cézeaux (UCA) et une zone commerciale dynamique au sud de Clermont-Ferrand. Recherche universitaire, startups deeptech, commerce, PME tertiaires, services. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Aubière (63), commune de Clermont Auvergne Métropole, accueille le campus universitaire des Cézeaux (UCA) et une zone commerciale dynamique au sud de Clermont-Ferrand. Recherche universitaire, startups deeptech, commerce, PME tertiaires, services. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Aubière (63), commune de Clermont Auvergne Métropole, accueille le campus universitaire des Cézeaux (UCA) et une zone commerciale dynamique au sud de Clermont-Ferrand. Recherche universitaire, startups deeptech, commerce, PME tertiaires, services. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubière (63). Nous accompagnons TPE et PME : startups deeptech campus Cézeaux, laboratoires de recherche UCA, commerces zone commerciale sud, PME tertiaires, prestataires de services.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubière (63). Nous accompagnons TPE et PME : startups deeptech campus Cézeaux, laboratoires de recherche UCA, commerces zone commerciale sud, PME tertiaires, prestataires de services.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubière (63). Nous accompagnons TPE et PME : startups deeptech campus Cézeaux, laboratoires de recherche UCA, commerces zone commerciale sud, PME tertiaires, prestataires de services.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubière (63). Nous accompagnons TPE et PME : startups deeptech campus Cézeaux, laboratoires de recherche UCA, commerces zone commerciale sud, PME tertiaires, prestataires de services.",
   seoHook: "recherche universitaire & startups deeptech",
   ecosystemFr:
     "Aubière accueille le campus des Cézeaux de l'Université Clermont Auvergne (UCA), pôle recherche et innovation. Startups deeptech, incubateurs, zone commerciale sud dynamique, PME tertiaires, services aux entreprises et étudiants.",
@@ -48,8 +48,8 @@ export const AUBIERE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Aubière et campus Cézeaux ?",
-      a: "Oui, Axion-IA intervient à Aubière, campus Cézeaux et toute l'agglomération clermontoise (Clermont à 10 min, Cournon, Beaumont). Aéroport Clermont à 25 min.",
+      q: "Axion-IA.com intervient-il à Aubière et campus Cézeaux ?",
+      a: "Oui. Axion-IA.com intervient à Aubière, sur le campus Cézeaux et dans toute l'agglomération clermontoise : Clermont-Ferrand, Cournon et Beaumont.",
     },
     {
       q: "Travaillez-vous avec les startups deeptech du campus ?",
@@ -65,7 +65,7 @@ export const AUBIERE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Aubière ?",
-      a: "Clermont-Ferrand centre (10 min). Aéroport Clermont à 25 min. Tarifs publics.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Aubière, comme partout en France, ou à distance.",
     },
   ],
 };

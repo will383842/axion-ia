@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CANOHES_COPY: VilleCopy = {
   pitchFr:
-    "Canohès (66), commune résidentielle en périphérie sud de Perpignan, fait partie de Perpignan Méditerranée Métropole. Tissu TPE artisans, PME tertiaires, commerces, agriculture, professions libérales. Axion-IA opère sur l'ensemble des activités professionnelles locales de l'agglomération perpignanaise.",
+    "Canohès (66), commune résidentielle en périphérie sud de Perpignan, fait partie de Perpignan Méditerranée Métropole. Tissu TPE artisans, PME tertiaires, commerces, agriculture, professions libérales. Axion-IA.com opère sur l'ensemble des activités professionnelles locales de l'agglomération perpignanaise.",
   pitchEn:
-    "Canohès (66), commune résidentielle en périphérie sud de Perpignan, fait partie de Perpignan Méditerranée Métropole. Tissu TPE artisans, PME tertiaires, commerces, agriculture, professions libérales. Axion-IA opère sur l'ensemble des activités professionnelles locales de l'agglomération perpignanaise.",
+    "Canohès (66), commune résidentielle en périphérie sud de Perpignan, fait partie de Perpignan Méditerranée Métropole. Tissu TPE artisans, PME tertiaires, commerces, agriculture, professions libérales. Axion-IA.com opère sur l'ensemble des activités professionnelles locales de l'agglomération perpignanaise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Canohès (66). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, commerçants, agriculteurs, indépendants et professions libérales de l'agglo Perpignan sud.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Canohès (66). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, commerçants, agriculteurs, indépendants et professions libérales de l'agglo Perpignan sud.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Canohès (66). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, commerçants, agriculteurs, indépendants et professions libérales de l'agglo Perpignan sud.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Canohès (66). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, commerçants, agriculteurs, indépendants et professions libérales de l'agglo Perpignan sud.",
   seoHook: "proche perpignan",
   ecosystemFr:
     "Canohès est une commune résidentielle au sud de Perpignan, intégrée à Perpignan Méditerranée Métropole. Tissu mixte : PME tertiaires, TPE artisanat BTP, agriculture (viticulture, maraîchage), commerces de proximité, professions libérales.",
@@ -48,8 +48,8 @@ export const CANOHES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Canohès et dans l'agglo Perpignan sud ?",
-      a: "Oui, Axion-IA intervient à Canohès et toute l'agglo Perpignan sud (Toulouges à 5 min, Pollestres à 5 min, Le Soler, Perpignan à 10 min). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Canohès et dans l'agglo Perpignan sud ?",
+      a: "Oui, Axion-IA.com intervient à Canohès et dans toute l'agglo Perpignan sud (Toulouges, Pollestres, Le Soler, Perpignan). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME tertiaires et services ?",

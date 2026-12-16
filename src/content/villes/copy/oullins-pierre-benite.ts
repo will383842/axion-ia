@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const OULLINS_PIERRE_BENITE_COPY: VilleCopy = {
   pitchFr:
-    "Oullins-Pierre-Bénite (69, Rhône), commune nouvelle au sud immédiat de Lyon, conjugue tissu urbain dense, façade sur la vallée de la chimie (Rhône amont) et desserte par le terminus de la ligne B du métro. Son économie mêle TPE de services et de santé, commerces, artisans, et PME sous-traitantes de la chimie, de la logistique et de la santé. Axion-IA accompagne en priorité ces TPE puis les PME, l'ETI en complément.",
+    "Oullins-Pierre-Bénite (69, Rhône), commune nouvelle au sud immédiat de Lyon, conjugue tissu urbain dense, façade sur la vallée de la chimie (Rhône amont) et desserte par le terminus de la ligne B du métro. Son économie mêle TPE de services et de santé, commerces, artisans, et PME sous-traitantes de la chimie, de la logistique et de la santé. Axion-IA.com accompagne en priorité ces TPE puis les PME, l'ETI en complément.",
   pitchEn:
-    "Oullins-Pierre-Bénite (69, Rhône), commune nouvelle au sud immédiat de Lyon, conjugue tissu urbain dense, façade sur la vallée de la chimie (Rhône amont) et desserte par le terminus de la ligne B du métro. Son économie mêle TPE de services et de santé, commerces, artisans, et PME sous-traitantes de la chimie, de la logistique et de la santé. Axion-IA accompagne en priorité ces TPE puis les PME, l'ETI en complément.",
+    "Oullins-Pierre-Bénite (69, Rhône), commune nouvelle au sud immédiat de Lyon, conjugue tissu urbain dense, façade sur la vallée de la chimie (Rhône amont) et desserte par le terminus de la ligne B du métro. Son économie mêle TPE de services et de santé, commerces, artisans, et PME sous-traitantes de la chimie, de la logistique et de la santé. Axion-IA.com accompagne en priorité ces TPE puis les PME, l'ETI en complément.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Oullins-Pierre-Bénite (69) et dans le sud de la métropole de Lyon. Nous accompagnons en priorité les TPE — services, santé, commerces, artisans — puis les PME sous-traitantes de la vallée de la chimie, de la santé et de la logistique, l'ETI restant un complément. Nous définissons un cas d'usage IA concret — qualité, gestion documentaire, support, relation client — avant tout déploiement, à 15 min de Lyon (métro B) ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Oullins-Pierre-Bénite (69) et dans le sud de la métropole de Lyon. Nous accompagnons en priorité les TPE — services, santé, commerces, artisans — puis les PME sous-traitantes de la vallée de la chimie, de la santé et de la logistique, l'ETI restant un complément. Nous définissons un cas d'usage IA concret — qualité, gestion documentaire, support, relation client — avant tout déploiement. Axion IA intervient partout en France, sur site ou à distance.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Oullins-Pierre-Bénite (69) et dans le sud de la métropole de Lyon. Nous accompagnons en priorité les TPE — services, santé, commerces, artisans — puis les PME sous-traitantes de la vallée de la chimie, de la santé et de la logistique, l'ETI restant un complément. Nous définissons un cas d'usage IA concret — qualité, gestion documentaire, support, relation client — avant tout déploiement, à 15 min de Lyon (métro B) ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Oullins-Pierre-Bénite (69) et dans le sud de la métropole de Lyon. Nous accompagnons en priorité les TPE — services, santé, commerces, artisans — puis les PME sous-traitantes de la vallée de la chimie, de la santé et de la logistique, l'ETI restant un complément. Nous définissons un cas d'usage IA concret — qualité, gestion documentaire, support, relation client — avant tout déploiement. Axion IA intervient partout en France, sur site ou à distance.",
   seoHook: "sud Lyon, chimie & santé",
   ecosystemFr:
     "Oullins-Pierre-Bénite forme la porte sud de la métropole de Lyon, sur la rive droite du Rhône à l'entrée de la vallée de la chimie. Économie urbaine et industrielle : PME sous-traitantes de la chimie et de la pharma, logistique fluviale et routière, santé (proximité du pôle hospitalier sud), TPE de services et de proximité, commerces et artisans. Le terminus de la ligne B du métro arrime la commune à Lyon Part-Dieu.",
@@ -53,7 +53,7 @@ export const OULLINS_PIERRE_BENITE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Oullins-Pierre-Bénite (69), porte sud de la Métropole de Lyon et entrée de la Vallée de la chimie, Axion-IA conçoit des sites web et des plateformes SaaS augmentés par l'IA pour un tissu à deux visages : d'un côté les TPE et commerces de la Grande Rue et du centre-ville d'Oullins (boulangeries, pharmacies, artisans, restauration, prestataires de santé gravitant autour de l'Hôpital Lyon Sud) ; de l'autre les PME et sous-traitants industriels de la plateforme chimique de Pierre-Bénite, dans l'orbite d'Arkema, Daikin, Kem One et de la filière hydrogène Symbio. Vitrines, portails de services, e-commerce multi-CMS, espaces clients SaaS — UX/UI, mobile et IA réunis, avec chatbot RAG, prise de rendez-vous, qualification de leads et recherche documentaire. Code maîtrisé, hébergement en Union européenne conforme RGPD, zéro verrou éditeur.",
+        hero: "À Oullins-Pierre-Bénite (69), porte sud de la Métropole de Lyon et entrée de la Vallée de la chimie, Axion-IA.com conçoit des sites web et des plateformes SaaS augmentés par l'IA pour un tissu à deux visages : d'un côté les TPE et commerces de la Grande Rue et du centre-ville d'Oullins (boulangeries, pharmacies, artisans, restauration, prestataires de santé gravitant autour de l'Hôpital Lyon Sud) ; de l'autre les PME et sous-traitants industriels de la plateforme chimique de Pierre-Bénite, dans l'orbite d'Arkema, Daikin, Kem One et de la filière hydrogène Symbio. Vitrines, portails de services, e-commerce multi-CMS, espaces clients SaaS — UX/UI, mobile et IA réunis, avec chatbot RAG, prise de rendez-vous, qualification de leads et recherche documentaire. Code maîtrisé, hébergement en Union européenne conforme RGPD, zéro verrou éditeur.",
         whyHere: [
           "Bassin industriel de la chimie du fluor : la plateforme Arkema de Pierre-Bénite (site de production + Centre de recherche Rhône-Alpes et CETIA, près de 1 000 salariés sur le bassin), Daikin et Kem One nourrissent un réseau dense de PME sous-traitantes — maintenance, métrologie, logistique, ingénierie — pour qui un portail technique ou un espace client SaaS bien construit raccourcit les cycles de devis et de support.",
           "Conformité et traçabilité au cœur du territoire : le dossier PFAS qui vise Arkema et Daikin à Pierre-Bénite (assignation de la Métropole de Lyon, signalement ONU 2026) rend la gestion documentaire réglementaire critique ; nos plateformes intègrent recherche sémantique sur fiches de données de sécurité, rapports et dossiers de conformité, avec hébergement UE et journal d'accès.",
@@ -64,7 +64,7 @@ export const OULLINS_PIERRE_BENITE_COPY: VilleCopy = {
           {
             step: "Cadrage à Oullins-Pierre-Bénite",
             detail:
-              "Kick-off sur site — au centre-ville d'Oullins (métro B Oullins-Centre), sur la plateforme de Pierre-Bénite ou aux abords de l'Hôpital Lyon Sud — pour cartographier vos parcours réels : devis sous-traitance chimie, prise de rendez-vous santé, vitrine commerce de la Grande Rue, ou espace client SaaS. On repart avec les cas d'usage IA prioritaires et le périmètre du site.",
+              "Kick-off sur site — au centre-ville d'Oullins, sur la plateforme de Pierre-Bénite ou aux abords de l'Hôpital Lyon Sud — pour cartographier vos parcours réels : devis sous-traitance chimie, prise de rendez-vous santé, vitrine commerce de la Grande Rue, ou espace client SaaS. On repart avec les cas d'usage IA prioritaires et le périmètre du site.",
           },
           {
             step: "Architecture et choix techniques",
@@ -84,7 +84,7 @@ export const OULLINS_PIERRE_BENITE_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne et transfert",
             detail:
-              "Tests sur vos vraies données et vrais parcours, mise en production, puis passation : vous récupérez le code, les accès et la documentation. Vos équipes éditent et font évoluer le site en autonomie — aucun verrou éditeur, aucune dépendance contractuelle imposée à Axion-IA.",
+              "Tests sur vos vraies données et vrais parcours, mise en production, puis passation : vous récupérez le code, les accès et la documentation. Vos équipes éditent et font évoluer le site en autonomie — aucun verrou éditeur, aucune dépendance contractuelle imposée à Axion-IA.com.",
           },
         ],
         pricing: [
@@ -132,14 +132,14 @@ export const OULLINS_PIERRE_BENITE_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai puis-je obtenir un devis ?",
-            a: "Nous établissons un devis à partir de 24 à 48 h selon la complexité. Un premier échange — sur site à Oullins-Pierre-Bénite, accessible par le métro B à 15 min de Part-Dieu, ou en visio — suffit à cadrer le périmètre, le socle technique et les fonctions IA pertinentes pour votre activité.",
+            a: "Nous établissons un devis à partir de 24 à 48 h selon la complexité.",
           },
         ],
         guarantees:
-          "Vous restez propriétaire de tout : code source, accès, comptes et documentation vous sont transférés à la livraison, sans verrou éditeur ni dépendance contractuelle imposée à Axion-IA. Hébergement en Union européenne par défaut, conformité RGPD intégrée dès la conception — un prérequis non négociable pour les données de santé de l'écosystème Hôpital Lyon Sud comme pour les documents réglementaires des industriels de la Vallée de la chimie. Tarifs publics, scope défini avant signature, devis à partir de 24 à 48 h selon la complexité. Vos équipes sont formées pour faire évoluer le site en autonomie après la mise en ligne.",
+          "Vous restez propriétaire de tout : code source, accès, comptes et documentation vous sont transférés à la livraison, sans verrou éditeur ni dépendance contractuelle imposée à Axion-IA.com. Hébergement en Union européenne par défaut, conformité RGPD intégrée dès la conception — un prérequis non négociable pour les données de santé de l'écosystème Hôpital Lyon Sud comme pour les documents réglementaires des industriels de la Vallée de la chimie. Tarifs publics, scope défini avant signature, devis à partir de 24 à 48 h selon la complexité. Vos équipes sont formées pour faire évoluer le site en autonomie après la mise en ligne.",
       },
       en: {
-        hero: "In Oullins-Pierre-Bénite (69), the southern gateway to the Lyon Métropole and the entrance to the Vallée de la chimie, Axion-IA builds AI-augmented websites and SaaS platforms for a two-sided fabric: on one side the micro-businesses and shops of Oullins' Grande Rue and town centre (bakeries, pharmacies, tradespeople, restaurants, healthcare providers around Hôpital Lyon Sud); on the other the SMEs and industrial subcontractors of the Pierre-Bénite chemical platform, in the orbit of Arkema, Daikin, Kem One and the Symbio hydrogen sector. Showcase sites, service portals, multi-CMS e-commerce, SaaS client areas — UX/UI, mobile and AI combined, with RAG chatbot, online booking, lead qualification and document search. Owned code, EU hosting compliant with GDPR, zero vendor lock-in.",
+        hero: "In Oullins-Pierre-Bénite (69), the southern gateway to the Lyon Métropole and the entrance to the Vallée de la chimie, Axion-IA.com builds AI-augmented websites and SaaS platforms for a two-sided fabric: on one side the micro-businesses and shops of Oullins' Grande Rue and town centre (bakeries, pharmacies, tradespeople, restaurants, healthcare providers around Hôpital Lyon Sud); on the other the SMEs and industrial subcontractors of the Pierre-Bénite chemical platform, in the orbit of Arkema, Daikin, Kem One and the Symbio hydrogen sector. Showcase sites, service portals, multi-CMS e-commerce, SaaS client areas — UX/UI, mobile and AI combined, with RAG chatbot, online booking, lead qualification and document search. Owned code, EU hosting compliant with GDPR, zero vendor lock-in.",
         whyHere: [
           "Fluorine-chemistry industrial basin: the Arkema platform in Pierre-Bénite (production site + Rhône-Alpes research centre and CETIA, nearly 1,000 staff across the basin), Daikin and Kem One feed a dense network of subcontracting SMEs — maintenance, metrology, logistics, engineering — for whom a well-built technical portal or SaaS client area shortens quoting and support cycles.",
           "Compliance and traceability at the heart of the territory: the PFAS case targeting Arkema and Daikin in Pierre-Bénite (lawsuit by the Lyon Métropole, 2026 UN flagging) makes regulatory document management critical; our platforms add semantic search over safety data sheets, reports and compliance files, with EU hosting and access logging.",
@@ -170,7 +170,7 @@ export const OULLINS_PIERRE_BENITE_COPY: VilleCopy = {
           {
             step: "Acceptance, go-live and handover",
             detail:
-              "Testing on your real data and journeys, go-live, then handover: you receive the code, the accesses and the documentation. Your teams edit and evolve the site autonomously — no vendor lock-in, no contractual dependency imposed on Axion-IA.",
+              "Testing on your real data and journeys, go-live, then handover: you receive the code, the accesses and the documentation. Your teams edit and evolve the site autonomously — no vendor lock-in, no contractual dependency imposed on Axion-IA.com.",
           },
         ],
         pricing: [
@@ -218,19 +218,19 @@ export const OULLINS_PIERRE_BENITE_COPY: VilleCopy = {
           },
           {
             q: "How quickly can I get a quote?",
-            a: "We issue a quote from 24 to 48 h depending on complexity. A first exchange — on site in Oullins-Pierre-Bénite, reachable by Metro B 15 min from Part-Dieu, or by video call — is enough to frame the scope, the technical stack and the AI features relevant to your activity.",
+            a: "We issue a quote from 24 to 48 h depending on complexity. A first exchange — on site in Oullins-Pierre-Bénite or by video call — is enough to frame the scope, the technical stack and the AI features relevant to your activity.",
           },
         ],
         guarantees:
-          "You own everything: source code, accesses, accounts and documentation are transferred to you on delivery, with no vendor lock-in or contractual dependency imposed on Axion-IA. EU hosting by default, GDPR compliance built in from the design stage — a non-negotiable prerequisite for the health data of the Hôpital Lyon Sud ecosystem as well as the regulatory documents of the Vallée de la chimie industrials. Public pricing, scope defined before signature, quote from 24 to 48 h depending on complexity. Your teams are trained to evolve the site autonomously after go-live.",
+          "You own everything: source code, accesses, accounts and documentation are transferred to you on delivery, with no vendor lock-in or contractual dependency imposed on Axion-IA.com. EU hosting by default, GDPR compliance built in from the design stage — a non-negotiable prerequisite for the health data of the Hôpital Lyon Sud ecosystem as well as the regulatory documents of the Vallée de la chimie industrials. Public pricing, scope defined before signature, quote from 24 to 48 h depending on complexity. Your teams are trained to evolve the site autonomously after go-live.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Oullins-Pierre-Bénite et au sud de Lyon ?",
-      a: "Oui, Axion-IA intervient à Oullins-Pierre-Bénite et dans tout le sud de la métropole lyonnaise (Saint-Genis-Laval, La Mulatière, Sainte-Foy-lès-Lyon). Nos consultants se déplacent sur site (métro B, 15 min) ou animent les sessions en visio.",
+      q: "Axion-IA.com intervient-il à Oullins-Pierre-Bénite et au sud de Lyon ?",
+      a: "Oui, Axion-IA.com intervient à Oullins-Pierre-Bénite et dans tout le sud de la métropole lyonnaise (Saint-Genis-Laval, La Mulatière, Sainte-Foy-lès-Lyon). Nos consultants se déplacent sur site ou animent les sessions en visio.",
     },
     {
       q: "Quels secteurs accompagnez-vous en priorité ici ?",
@@ -246,10 +246,10 @@ export const OULLINS_PIERRE_BENITE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA à Oullins-Pierre-Bénite ?",
-      a: "Nos consultants se déplacent depuis Lyon (métro B, terminus Oullins, 15 min de Part-Dieu). L'intervention dure au moins une journée, sous forme d'atelier pratique dans vos locaux, pour rendre vos équipes autonomes.",
+      a: "Nous intervenons partout en France, sur place ou à distance. L'intervention dure au moins une journée, sous forme d'atelier pratique dans vos locaux, pour rendre vos équipes autonomes.",
     },
     {
-      q: "Axion-IA respecte-t-il le RGPD lors de ses interventions ?",
+      q: "Axion-IA.com respecte-t-il le RGPD lors de ses interventions ?",
       a: "Oui, toutes nos interventions à Oullins-Pierre-Bénite sont conformes au RGPD : minimisation des données, hébergement maîtrisé et absence de dépendance bloquante aux outils déployés.",
     },
   ],

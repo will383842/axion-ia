@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const THUE_ET_MUE_COPY: VilleCopy = {
   pitchFr:
-    "Thue et Mue (14), commune nouvelle du Calvados dans la plaine de Caen nord-ouest, regroupe plusieurs villages entre les rivières Thue et Mue. Territoire résidentiel périurbain attractif, tissu TPE artisans BTP, PME services et agriculture céréalière, commerces de proximité, professions libérales. Axion-IA accompagne entreprises et indépendants.",
+    "Thue et Mue (14), commune nouvelle du Calvados dans la plaine de Caen nord-ouest, regroupe plusieurs villages entre les rivières Thue et Mue. Territoire résidentiel périurbain attractif, tissu TPE artisans BTP, PME services et agriculture céréalière, commerces de proximité, professions libérales. Axion-IA.com accompagne entreprises et indépendants.",
   pitchEn:
-    "Thue et Mue (14), commune nouvelle du Calvados dans la plaine de Caen nord-ouest, regroupe plusieurs villages entre les rivières Thue et Mue. Territoire résidentiel périurbain attractif, tissu TPE artisans BTP, PME services et agriculture céréalière, commerces de proximité, professions libérales. Axion-IA accompagne entreprises et indépendants.",
+    "Thue et Mue (14), commune nouvelle du Calvados dans la plaine de Caen nord-ouest, regroupe plusieurs villages entre les rivières Thue et Mue. Territoire résidentiel périurbain attractif, tissu TPE artisans BTP, PME services et agriculture céréalière, commerces de proximité, professions libérales. Axion-IA.com accompagne entreprises et indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thue et Mue (14). Nous accompagnons tous types d'activités : TPE artisans BTP et commerçants, PME services agglomération caennaise, exploitations céréalières plaine de Caen, professions libérales, indépendants et services aux entreprises périurbaines.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thue et Mue (14). Nous accompagnons tous types d'activités : TPE artisans BTP et commerçants, PME services agglomération caennaise, exploitations céréalières plaine de Caen, professions libérales, indépendants et services aux entreprises périurbaines.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thue et Mue (14). Nous accompagnons tous types d'activités : TPE artisans BTP et commerçants, PME services agglomération caennaise, exploitations céréalières plaine de Caen, professions libérales, indépendants et services aux entreprises périurbaines.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thue et Mue (14). Nous accompagnons tous types d'activités : TPE artisans BTP et commerçants, PME services agglomération caennaise, exploitations céréalières plaine de Caen, professions libérales, indépendants et services aux entreprises périurbaines.",
   seoHook: "services aux & agriculture céréalière",
   ecosystemFr:
     "Thue et Mue est une commune nouvelle de la plaine de Caen nord-ouest (Calvados), regroupant plusieurs villages (Bretteville-l'Orgueilleuse, Putot-en-Bessin, Rots, etc.). Territoire résidentiel périurbain en croissance, entre Caen et Bayeux. Agriculture céréalière, TPE artisans BTP, PME services, commerces de proximité.",
@@ -48,8 +48,8 @@ export const THUE_ET_MUE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Thue et Mue et nord-ouest agglo Caen ?",
-      a: "Oui, Axion-IA intervient à Thue et Mue et tout le nord-ouest de l'agglomération caennaise (Bretteville-l'Orgueilleuse, Rots, Putot-en-Bessin). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Thue et Mue et nord-ouest agglo Caen ?",
+      a: "Oui, Axion-IA.com intervient à Thue et Mue et tout le nord-ouest de l'agglomération caennaise (Bretteville-l'Orgueilleuse, Rots, Putot-en-Bessin). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les exploitations céréalières de la plaine de Caen ?",
@@ -64,8 +64,8 @@ export const THUE_ET_MUE_COPY: VilleCopy = {
       a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics consultables sur notre site. Devis adapté selon la taille de votre structure (TPE, PME, ETI) et la complexité de vos processus métier.",
     },
     {
-      q: "Thue et Mue est-elle proche de l'aéroport Caen-Carpiquet ?",
-      a: "Oui, Thue et Mue est à 10 min de l'aéroport Caen-Carpiquet. Caen centre est à 15 min. Coûts de déplacement séparés du forfait, tarifs transparents.",
+      q: "Intervenez-vous sur site à Thue et Mue ?",
+      a: "Oui. Nous intervenons sur place à Thue et Mue, comme partout en France, ou à distance. Tarifs transparents.",
     },
   ],
 };

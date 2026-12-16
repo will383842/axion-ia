@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_FLECHE_COPY: VilleCopy = {
   pitchFr:
-    "La Flèche (72), sous-préfecture de la Sarthe dans la vallée du Loir, ville du Prytanée national militaire et du zoo de La Flèche, concentre un tissu de TPE artisans, PME de services et agroalimentaires, commerces de centre-ville, professions libérales et acteurs du tourisme. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "La Flèche (72), sous-préfecture de la Sarthe dans la vallée du Loir, ville du Prytanée national militaire et du zoo de La Flèche, concentre un tissu de TPE artisans, PME de services et agroalimentaires, commerces de centre-ville, professions libérales et acteurs du tourisme. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "La Flèche (72), sous-préfecture de la Sarthe dans la vallée du Loir, ville du Prytanée national militaire et du zoo de La Flèche, concentre un tissu de TPE artisans, PME de services et agroalimentaires, commerces de centre-ville, professions libérales et acteurs du tourisme. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "La Flèche (72), sous-préfecture de la Sarthe dans la vallée du Loir, ville du Prytanée national militaire et du zoo de La Flèche, concentre un tissu de TPE artisans, PME de services et agroalimentaires, commerces de centre-ville, professions libérales et acteurs du tourisme. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Flèche (72). Nous accompagnons tous types d'activités : TPE artisans, PME de services et agroalimentaires, commerçants de centre-ville, professions libérales, acteurs du tourisme (zoo, patrimoine) et prestataires de services de la vallée du Loir sarthoise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Flèche (72). Nous accompagnons tous types d'activités : TPE artisans, PME de services et agroalimentaires, commerçants de centre-ville, professions libérales, acteurs du tourisme (zoo, patrimoine) et prestataires de services de la vallée du Loir sarthoise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Flèche (72). Nous accompagnons tous types d'activités : TPE artisans, PME de services et agroalimentaires, commerçants de centre-ville, professions libérales, acteurs du tourisme (zoo, patrimoine) et prestataires de services de la vallée du Loir sarthoise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Flèche (72). Nous accompagnons tous types d'activités : TPE artisans, PME de services et agroalimentaires, commerçants de centre-ville, professions libérales, acteurs du tourisme (zoo, patrimoine) et prestataires de services de la vallée du Loir sarthoise.",
   seoHook: "tourisme loisirs & agroalimentaire",
   ecosystemFr:
     "La Flèche est une sous-préfecture de la Sarthe dans la vallée du Loir, connue pour le Prytanée national militaire (fondé par Henri IV) et le zoo de La Flèche (parc animalier majeur). Économie : services, agroalimentaire, tourisme, artisanat, commerces de centre-ville, professions libérales.",
@@ -48,8 +48,8 @@ export const LA_FLECHE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à La Flèche et dans la vallée du Loir ?",
-      a: "Oui, Axion-IA intervient à La Flèche et dans toute la vallée du Loir sarthoise (Le Lude, Baugé, Durtal, Sablé-sur-Sarthe). Nos consultants se déplacent depuis Le Mans (45 min) ou Angers (50 min).",
+      q: "Axion-IA.com intervient-il à La Flèche et dans la vallée du Loir ?",
+      a: "Oui, Axion-IA.com intervient à La Flèche et dans toute la vallée du Loir sarthoise (Le Lude, Baugé, Durtal, Sablé-sur-Sarthe). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les acteurs du tourisme à La Flèche ?",
@@ -65,7 +65,7 @@ export const LA_FLECHE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission IA à La Flèche ?",
-      a: "Nos consultants se déplacent à La Flèche (45 min Le Mans, 50 min Angers via D323). Format mixte sur site + visio pour optimiser le temps. Tarifs publics.",
+      a: "Nous intervenons à La Flèche en format mixte, sur site + visio, pour optimiser le temps. Tarifs publics.",
     },
   ],
 };

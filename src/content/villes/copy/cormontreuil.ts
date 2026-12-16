@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CORMONTREUIL_COPY: VilleCopy = {
   pitchFr:
-    "Cormontreuil (51), commune de l'agglomération sud de Reims, accueille plusieurs zones d'activités dynamiques le long de la RN51. TPE commerces et services, PME logistique et transport, artisans BTP, entreprises agroalimentaires liées au vignoble champenois, prestataires tertiaires. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Cormontreuil (51), commune de l'agglomération sud de Reims, accueille plusieurs zones d'activités dynamiques le long de la RN51. TPE commerces et services, PME logistique et transport, artisans BTP, entreprises agroalimentaires liées au vignoble champenois, prestataires tertiaires. Axion-IA.com répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Cormontreuil (51), commune de l'agglomération sud de Reims, accueille plusieurs zones d'activités dynamiques le long de la RN51. TPE commerces et services, PME logistique et transport, artisans BTP, entreprises agroalimentaires liées au vignoble champenois, prestataires tertiaires. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Cormontreuil (51), commune de l'agglomération sud de Reims, accueille plusieurs zones d'activités dynamiques le long de la RN51. TPE commerces et services, PME logistique et transport, artisans BTP, entreprises agroalimentaires liées au vignoble champenois, prestataires tertiaires. Axion-IA.com répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cormontreuil (51). Nous accompagnons TPE et PME : commerces de zone d'activités, prestataires logistiques, artisans BTP, entreprises agroalimentaires, sociétés tertiaires de l'agglomération rémoise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cormontreuil (51). Nous accompagnons TPE et PME : commerces de zone d'activités, prestataires logistiques, artisans BTP, entreprises agroalimentaires, sociétés tertiaires de l'agglomération rémoise. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cormontreuil (51). Nous accompagnons TPE et PME : commerces de zone d'activités, prestataires logistiques, artisans BTP, entreprises agroalimentaires, sociétés tertiaires de l'agglomération rémoise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cormontreuil (51). Nous accompagnons TPE et PME : commerces de zone d'activités, prestataires logistiques, artisans BTP, entreprises agroalimentaires, sociétés tertiaires de l'agglomération rémoise. Audit sur place sur mesure.",
   seoHook: "commerce détail & logistique transport",
   ecosystemFr:
     "Cormontreuil est une commune résidentielle et commerciale au sud de Reims, adossée à des zones d'activités le long de la RN51. Tissu TPE/PME : commerce, logistique, BTP, agroalimentaire, services tertiaires. Proximité immédiate du vignoble champenois.",
@@ -48,8 +48,8 @@ export const CORMONTREUIL_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Cormontreuil et dans l'agglomération de Reims ?",
-      a: "Oui, Axion-IA intervient à Cormontreuil et dans toute l'agglomération rémoise. Gare TGV Bezannes à 10 min, Paris-Est à 45 min en TGV.",
+      q: "Axion-IA.com intervient-il à Cormontreuil et dans l'agglomération de Reims ?",
+      a: "Oui, Axion-IA.com intervient à Cormontreuil et dans toute l'agglomération rémoise.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Cormontreuil  ?",
@@ -65,7 +65,7 @@ export const CORMONTREUIL_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Cormontreuil ?",
-      a: "Paris-Est à 45 min en TGV (gare Champagne-Ardenne Bezannes à 10 min de Cormontreuil). Autoroute A4 accessible en 10 min.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Cormontreuil, comme partout en France, ou à distance.",
     },
   ],
 };

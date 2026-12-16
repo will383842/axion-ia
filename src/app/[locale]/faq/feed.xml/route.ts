@@ -1,10 +1,11 @@
 // RSS 2.0 feed for FAQ entries (per locale).
 // KB-6.3 : lit via reader unifié (FAQ_GLOBAL legacy ou knowledge_entries DB).
 
+import { reponseConditionnelle } from "@/lib/http/lecture-conditionnelle";
 import { routing, type Locale } from "@/i18n/routing";
 import { hasLocale } from "next-intl";
 import { SITE_URL } from "@/lib/seo";
-import { listFaqs } from "@/lib/knowledge/readers";
+import { listIndexableFaqsCompletes } from "@/lib/knowledge/readers";
 import { collapsePriceProseDuplicates, resolvePriceTokens } from "@/content/pricing-tokens";
 import { neutraliserSelonInterrupteur } from "@/components/qualiopi/affirmations-en-base";
 
@@ -16,7 +17,7 @@ interface RouteContext {
   params: Promise<{ locale: string }>;
 }
 
-export async function GET(_req: Request, { params }: RouteContext) {
+export async function GET(req: Request, { params }: RouteContext) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) {
     return new Response("Unknown locale", { status: 404 });
@@ -44,7 +45,13 @@ export async function GET(_req: Request, { params }: RouteContext) {
   // Audit Qualiopi du 16/10/2026 — certaines FAQ EN BASE (extraites des articles)
   // nient ou affirment la certification : neutralisées au rendu selon
   // l'interrupteur, cf. `affirmations-en-base.ts`.
-  const faqs = neutraliserSelonInterrupteur(await listFaqs());
+  //
+  // V1-5 — le flux ne liste QUE les Q/R indexables (même règle que le plan du
+  // site et que la page). Lecture par `listIndexableFaqsCompletes()` (lecture complète : le flux imprime questions et réponses ; requête directe, SANS le plafond
+  // de `listFaqs()`) : aucune Q/R indexable n'est perdue au-delà de 5 000 lignes. Il annonçait ~4 400 questions,
+  // dont ~4 300 en noindex (Track B non promues) : autant d'adresses montrées à
+  // Google par nos soins. Les pages ne sont pas supprimées, seulement non annoncées.
+  const faqs = neutraliserSelonInterrupteur(await listIndexableFaqsCompletes());
   const items = faqs
     .map((f) => {
       const link = `${SITE_URL}/${locale}/faq/${f.slug}`;
@@ -62,17 +69,17 @@ export async function GET(_req: Request, { params }: RouteContext) {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Axion-IA · FAQ ${locale.toUpperCase()}</title>
+    <title>Axion-IA.com · FAQ ${locale.toUpperCase()}</title>
     <link>${SITE_URL}/${locale}/faq</link>
-    <description>${isFr ? "Questions fréquentes sur Axion-IA." : "Frequently asked questions about Axion-IA."}</description>
+    <description>${isFr ? "Questions fréquentes sur Axion-IA.com." : "Frequently asked questions about Axion-IA.com."}</description>
     <language>${locale === "fr" ? "fr-FR" : "en-US"}</language>
     <atom:link href="${SITE_URL}/${locale}/faq/feed.xml" rel="self" type="application/rss+xml" />
 ${items}
   </channel>
 </rss>`;
 
-  return new Response(xml, {
-    status: 200,
+  // H6 : ETag (empreinte du flux servi) → 304 sur lecture conditionnelle.
+  return reponseConditionnelle(req, xml, {
     headers: {
       "Content-Type": "application/rss+xml; charset=utf-8",
       "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400, stale-if-error=604800",

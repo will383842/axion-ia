@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BOIS_GUILLAUME_COPY: VilleCopy = {
   pitchFr:
-    "Bois-Guillaume (76), commune résidentielle au nord de Rouen en Seine-Maritime, fait partie de la Métropole Rouen Normandie. Tissu TPE professions libérales, PME tertiaires et de services, commerces de proximité, cabinets médicaux. Axion-IA collabore avec toutes les structures locales de l'agglo rouennaise nord.",
+    "Bois-Guillaume (76), commune résidentielle au nord de Rouen en Seine-Maritime, fait partie de la Métropole Rouen Normandie. Tissu TPE professions libérales, PME tertiaires et de services, commerces de proximité, cabinets médicaux. Axion-IA.com collabore avec toutes les structures locales de l'agglo rouennaise nord.",
   pitchEn:
-    "Bois-Guillaume (76), commune résidentielle au nord de Rouen en Seine-Maritime, fait partie de la Métropole Rouen Normandie. Tissu TPE professions libérales, PME tertiaires et de services, commerces de proximité, cabinets médicaux. Axion-IA collabore avec toutes les structures locales de l'agglo rouennaise nord.",
+    "Bois-Guillaume (76), commune résidentielle au nord de Rouen en Seine-Maritime, fait partie de la Métropole Rouen Normandie. Tissu TPE professions libérales, PME tertiaires et de services, commerces de proximité, cabinets médicaux. Axion-IA.com collabore avec toutes les structures locales de l'agglo rouennaise nord.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bois-Guillaume (76). Nous accompagnons tous types d'activités : TPE professions libérales et commerçants, PME tertiaires et de services, cabinets médicaux, entreprises de l'agglo rouennaise nord. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bois-Guillaume (76). Nous accompagnons tous types d'activités : TPE professions libérales et commerçants, PME tertiaires et de services, cabinets médicaux, entreprises de l'agglo rouennaise nord. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bois-Guillaume (76). Nous accompagnons tous types d'activités : TPE professions libérales et commerçants, PME tertiaires et de services, cabinets médicaux, entreprises de l'agglo rouennaise nord. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bois-Guillaume (76). Nous accompagnons tous types d'activités : TPE professions libérales et commerçants, PME tertiaires et de services, cabinets médicaux, entreprises de l'agglo rouennaise nord. Audit sur place sur mesure.",
   seoHook: "tertiaire, professions libérales & santé",
   ecosystemFr:
     "Bois-Guillaume est une commune résidentielle prisée au nord de Rouen, membre de la Métropole Rouen Normandie. Forte concentration de professions libérales, cabinets médicaux, PME tertiaires et de services, commerces de proximité.",
@@ -48,8 +48,8 @@ export const BOIS_GUILLAUME_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bois-Guillaume et agglo Rouen ?",
-      a: "Oui, Axion-IA intervient à Bois-Guillaume et toute la Métropole Rouen Normandie (Rouen centre à 10 min, Mont-Saint-Aignan, Isneauville, Bihorel). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Bois-Guillaume et agglo Rouen ?",
+      a: "Oui. Nous intervenons à Bois-Guillaume et dans toute la Métropole Rouen Normandie (Rouen, Mont-Saint-Aignan, Isneauville, Bihorel), sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les professions libérales et cabinets médicaux ?",
@@ -65,7 +65,7 @@ export const BOIS_GUILLAUME_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Bois-Guillaume ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Bois-Guillaume, comme partout en France, ou à distance.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MOULINS_COPY: VilleCopy = {
   pitchFr:
-    "Moulins (03), préfecture de l'Allier et capitale historique du Bourbonnais, est positionnée au bord de l'Allier. Patrimoine ducal remarquable (cathédrale, château des ducs de Bourbon). Tissu administration et services publics, PME tertiaires, TPE artisans BTP, agriculture bourbonnaise, commerces. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Moulins (03), préfecture de l'Allier et capitale historique du Bourbonnais, est positionnée au bord de l'Allier. Patrimoine ducal remarquable (cathédrale, château des ducs de Bourbon). Tissu administration et services publics, PME tertiaires, TPE artisans BTP, agriculture bourbonnaise, commerces. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Moulins (03), préfecture de l'Allier et capitale historique du Bourbonnais, est positionnée au bord de l'Allier. Patrimoine ducal remarquable (cathédrale, château des ducs de Bourbon). Tissu administration et services publics, PME tertiaires, TPE artisans BTP, agriculture bourbonnaise, commerces. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Moulins (03), préfecture de l'Allier et capitale historique du Bourbonnais, est positionnée au bord de l'Allier. Patrimoine ducal remarquable (cathédrale, château des ducs de Bourbon). Tissu administration et services publics, PME tertiaires, TPE artisans BTP, agriculture bourbonnaise, commerces. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Moulins (03). Nous accompagnons tous types d'activités : administration préfecture, PME tertiaires Bourbonnais, agriculteurs/éleveurs allier, acteurs tourisme patrimonial, TPE artisans BTP, commerçants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Moulins (03). Nous accompagnons tous types d'activités : administration préfecture, PME tertiaires Bourbonnais, agriculteurs/éleveurs allier, acteurs tourisme patrimonial, TPE artisans BTP, commerçants et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Moulins (03). Nous accompagnons tous types d'activités : administration préfecture, PME tertiaires Bourbonnais, agriculteurs/éleveurs allier, acteurs tourisme patrimonial, TPE artisans BTP, commerçants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Moulins (03). Nous accompagnons tous types d'activités : administration préfecture, PME tertiaires Bourbonnais, agriculteurs/éleveurs allier, acteurs tourisme patrimonial, TPE artisans BTP, commerçants et services aux entreprises.",
   seoHook: "administration & agriculture bourbonnaise",
   ecosystemFr:
     "Moulins est la préfecture de l'Allier et capitale historique du Bourbonnais (cathédrale, château des ducs de Bourbon, patrimoine ducal). Tissu administration/services publics, PME tertiaires, agriculture bourbonnaise (élevage charolais à proximité, grandes cultures), tourisme patrimonial, TPE artisanat BTP, commerces.",
@@ -48,8 +48,8 @@ export const MOULINS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Moulins et Bourbonnais ?",
-      a: "Oui, Axion-IA intervient à Moulins et tout le Bourbonnais (Yzeure limitrophe, Avermes, Souvigny, Bourbon-l'Archambault). Consultants depuis Lyon (2h) ou Clermont-Ferrand (1h30).",
+      q: "Axion-IA.com intervient-il à Moulins et Bourbonnais ?",
+      a: "Oui, Axion-IA.com intervient à Moulins et tout le Bourbonnais (Yzeure limitrophe, Avermes, Souvigny, Bourbon-l'Archambault). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les éleveurs charolais ?",
@@ -64,8 +64,8 @@ export const MOULINS_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1.",
     },
     {
-      q: "Comment se passe une mission depuis Lyon ou Clermont ?",
-      a: "Lyon (2h) ou Clermont-Ferrand (1h30). TER Paris gare Moulins 2h30.",
+      q: "Comment se déroule une mission Axion-IA.com à Moulins ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

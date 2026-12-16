@@ -10,6 +10,7 @@
  * EN = miroir (locale 301→FR, règle Will 2026-05-16).
  */
 
+import { marqueInsecable } from "@/components/ui/marque-insecable";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
@@ -26,7 +27,7 @@ export function ImplementationFounderBand({ isFr }: ImplementationFounderBandPro
     ? [
         {
           number: "0 intermédiaire",
-          label: "Vous échangez directement avec l'équipe Axion-IA",
+          label: "Vous échangez directement avec l'équipe Axion-IA.com",
         },
         // 2026-09-30 — « Top 1 % » retiré (ordre permanent du dirigeant : non étayé).
         {
@@ -70,8 +71,8 @@ export function ImplementationFounderBand({ isFr }: ImplementationFounderBandPro
             </h2>
             <p className="text-fg-soft mt-7 text-lg leading-relaxed">
               {isFr
-                ? "Avec Williams et son équipe, votre solution se construit dans des échanges directs et réguliers — un état d'esprit travailleur, professionnel et sympa. L'exigence dans le code, la bonne humeur dans la relation : c'est comme ça qu'on obtient des performances et un résultat optimum. Pas d'intermédiaire, pas de jargon — vous parlez à ceux qui construisent."
-                : "With Williams and his team, your solution is built through direct, regular exchanges — a hardworking, professional and friendly mindset. Rigour in the code, good vibes in the relationship: that's how we reach real performance and an optimal result. No middleman, no jargon — you talk to the people who build it."}
+                ? "Avec Williams, votre solution se construit dans des échanges directs et réguliers — un état d'esprit travailleur, professionnel et sympa. L'exigence dans le code, la bonne humeur dans la relation : c'est comme ça qu'on obtient des performances et un résultat optimum. Pas d'intermédiaire, pas de jargon — vous parlez à ceux qui construisent."
+                : "With Williams, your solution is built through direct, regular exchanges — a hardworking, professional and friendly mindset. Rigour in the code, good vibes in the relationship: that's how we reach real performance and an optimal result. No middleman, no jargon — you talk to the people who build it."}
             </p>
             <div className="border-border-strong mt-8 flex items-start gap-4 border-t pt-6">
               <span
@@ -106,8 +107,8 @@ export function ImplementationFounderBand({ isFr }: ImplementationFounderBandPro
                   src="/illustrations/william-fondateur-axion-ia.webp"
                   alt={
                     isFr
-                      ? "Portrait de Williams, fondateur et CEO d'Axion-IA — pilote les implémentations IA avec une exigence technique et une relation directe et humaine."
-                      : "Portrait of Williams, Axion-IA founder and CEO — drives AI implementations with technical rigour and a direct, human relationship."
+                      ? "Williams Jullin, fondateur d'Axion-IA.com, en chemise bleu clair, accoudé à un muret de pierre devant des arbustes fleuris"
+                      : "Portrait of Williams, Axion-IA.com founder and CEO — drives AI implementations with technical rigour and a direct, human relationship."
                   }
                   width={1000}
                   height={1000}
@@ -120,7 +121,7 @@ export function ImplementationFounderBand({ isFr }: ImplementationFounderBandPro
               <div className="mt-4 text-center">
                 <p className="text-fg text-lg font-semibold">{FOUNDER.displayName}</p>
                 <p className="text-fg-muted text-sm">
-                  {isFr ? FOUNDER.roleLineFr : FOUNDER.roleLineEn}
+                  {marqueInsecable(isFr ? FOUNDER.roleLineFr : FOUNDER.roleLineEn)}
                 </p>
               </div>
             </div>

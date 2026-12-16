@@ -116,6 +116,8 @@ export interface RdvAVenir extends UnifiedRdv {
  */
 export interface RdvPasse extends UnifiedRdv {
   entreprise: string | null;
+  /** Échange apporteur rattaché : date d'envoi du contrat (`lireContratEnvoyeLe`), sinon absent. */
+  contratEnvoyeLe?: Date | null;
   suivi: RdvAVenir["suivi"];
 }
 

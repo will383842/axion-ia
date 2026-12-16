@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAUJON_COPY: VilleCopy = {
   pitchFr:
-    "Saujon (17), station thermale en Charente-Maritime sur l'estuaire de la Seudre, entre Royan et Saintes. Tissu de TPE artisans, PME tourisme thermal et bien-être, commerces de proximité, agriculture et services de santé. Axion-IA y intervient pour tous types d'activités du bassin Saujon-Royan.",
+    "Saujon (17), station thermale en Charente-Maritime sur l'estuaire de la Seudre, entre Royan et Saintes. Tissu de TPE artisans, PME tourisme thermal et bien-être, commerces de proximité, agriculture et services de santé. Axion-IA.com y intervient pour tous types d'activités du bassin Saujon-Royan.",
   pitchEn:
-    "Saujon (17), station thermale en Charente-Maritime sur l'estuaire de la Seudre, entre Royan et Saintes. Tissu de TPE artisans, PME tourisme thermal et bien-être, commerces de proximité, agriculture et services de santé. Axion-IA y intervient pour tous types d'activités du bassin Saujon-Royan.",
+    "Saujon (17), station thermale en Charente-Maritime sur l'estuaire de la Seudre, entre Royan et Saintes. Tissu de TPE artisans, PME tourisme thermal et bien-être, commerces de proximité, agriculture et services de santé. Axion-IA.com y intervient pour tous types d'activités du bassin Saujon-Royan.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saujon (17). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme thermal et bien-être, professionnels de santé, commerçants, agriculteurs et indépendants de cette station thermale de l'estuaire de la Seudre.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saujon (17). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme thermal et bien-être, professionnels de santé, commerçants, agriculteurs et indépendants de cette station thermale de l'estuaire de la Seudre.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saujon (17). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme thermal et bien-être, professionnels de santé, commerçants, agriculteurs et indépendants de cette station thermale de l'estuaire de la Seudre.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saujon (17). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme thermal et bien-être, professionnels de santé, commerçants, agriculteurs et indépendants de cette station thermale de l'estuaire de la Seudre.",
   seoHook: "thermalisme bien-être & santé professions",
   ecosystemFr:
     "Saujon est une station thermale réputée (thermes spécialisés troubles anxieux/psychosomatiques) sur l'estuaire de la Seudre. Économie thermale et bien-être, professionnels de santé, hébergements curistes, commerces de proximité, agriculture (vignes, céréales), TPE artisans. Position entre Royan et Saintes.",
@@ -48,8 +48,8 @@ export const SAUJON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saujon et dans le bassin thermal ?",
-      a: "Oui, Axion-IA intervient à Saujon et tout le bassin Saujon-Royan-Saintes. Nous intervenons partout en France, sur place ou à distance. Saujon est desservie par sa gare TER (Royan à 10 min, Saintes à 20 min) et la route Royan-Saintes.",
+      q: "Axion-IA.com intervient-il à Saujon et dans le bassin thermal ?",
+      a: "Oui, Axion-IA.com intervient à Saujon et tout le bassin Saujon-Royan-Saintes. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les professionnels du thermalisme à Saujon ?",

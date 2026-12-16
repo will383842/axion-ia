@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SUCE_SUR_ERDRE_COPY: VilleCopy = {
   pitchFr:
-    "Sucé-sur-Erdre (44), commune résidentielle en bords d'Erdre au nord de Nantes en Loire-Atlantique, accueille un tissu de TPE artisanales, commerces de proximité, PME tertiaires et professions libérales. Axion-IA opère sur l'ensemble des activités professionnelles locales du bassin nantais nord.",
+    "Sucé-sur-Erdre (44), commune résidentielle en bords d'Erdre au nord de Nantes en Loire-Atlantique, accueille un tissu de TPE artisanales, commerces de proximité, PME tertiaires et professions libérales. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du bassin nantais nord.",
   pitchEn:
-    "Sucé-sur-Erdre (44), commune résidentielle en bords d'Erdre au nord de Nantes en Loire-Atlantique, accueille un tissu de TPE artisanales, commerces de proximité, PME tertiaires et professions libérales. Axion-IA opère sur l'ensemble des activités professionnelles locales du bassin nantais nord.",
+    "Sucé-sur-Erdre (44), commune résidentielle en bords d'Erdre au nord de Nantes en Loire-Atlantique, accueille un tissu de TPE artisanales, commerces de proximité, PME tertiaires et professions libérales. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du bassin nantais nord.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sucé-sur-Erdre (44). Nous accompagnons les TPE, indépendants, PME tertiaires, professions libérales et commerçants des bords de l'Erdre et du nord nantais sur leurs cas IA opérationnels. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sucé-sur-Erdre (44). Nous accompagnons les TPE, indépendants, PME tertiaires, professions libérales et commerçants des bords de l'Erdre et du nord nantais sur leurs cas IA opérationnels. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sucé-sur-Erdre (44). Nous accompagnons les TPE, indépendants, PME tertiaires, professions libérales et commerçants des bords de l'Erdre et du nord nantais sur leurs cas IA opérationnels. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sucé-sur-Erdre (44). Nous accompagnons les TPE, indépendants, PME tertiaires, professions libérales et commerçants des bords de l'Erdre et du nord nantais sur leurs cas IA opérationnels. Audit sur place sur mesure.",
   seoHook: "artisanat & professions libérales",
   ecosystemFr:
     "Sucé-sur-Erdre est une commune résidentielle prisée en bords d'Erdre, au nord de Nantes Métropole. Cadre fluvial attractif pour les professions libérales, TPE artisanales, PME tertiaires et commerces de proximité. Proximité La Chapelle-sur-Erdre (5 min) et Nantes centre (20 min).",
@@ -48,8 +48,8 @@ export const SUCE_SUR_ERDRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Sucé-sur-Erdre ?",
-      a: "Oui, Axion-IA intervient à Sucé-sur-Erdre et dans tout le nord nantais (La Chapelle-sur-Erdre, Nort-sur-Erdre, Carquefou, Treillières). Couverture complète Loire-Atlantique, Nantes à 20 min.",
+      q: "Axion-IA.com intervient-il à Sucé-sur-Erdre ?",
+      a: "Oui, Axion-IA.com intervient à Sucé-sur-Erdre et dans tout le nord nantais (La Chapelle-sur-Erdre, Nort-sur-Erdre, Carquefou, Treillières).",
     },
     {
       q: "Accompagnez-vous les TPE et professions libérales ?",
@@ -61,7 +61,7 @@ export const SUCE_SUR_ERDRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Sucé-sur-Erdre ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les missions multi-jours, hébergement local en bords d'Erdre.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Sucé-sur-Erdre, comme partout en France, ou à distance.",
     },
     {
       q: "L'audit sur place est-il adapté aux petites structures ?",

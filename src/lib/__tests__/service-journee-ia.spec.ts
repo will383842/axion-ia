@@ -41,7 +41,8 @@ describe("buildServiceJsonLd : sortie inchangée sans les nouveaux paramètres",
       description: "Description de test.",
       url: `${SITE_URL}/fr/audit`,
       dateModified: "2026-01-02",
-      provider: { "@type": "Organization", name: "Axion-IA", url: SITE_URL },
+      // V1-11 : le fournisseur par défaut cite l'entité unique par son @id.
+      provider: { "@id": `${SITE_URL}/#organization` },
       serviceType: "Audit",
       areaServed: [{ "@type": "Country", name: "France" }],
       availableChannel: [
@@ -123,11 +124,13 @@ describe("buildJourneeIaServiceJsonLd : le nœud partagé", () => {
     expect(noeud.mainEntityOfPage).toStrictEqual({ "@id": `${SITE_URL}/fr/journee-ia#webpage` });
     expect(noeud.audience).toStrictEqual({
       "@type": "BusinessAudience",
-      audienceType: "PME et TPE",
-      numberOfEmployees: { "@type": "QuantitativeValue", minValue: 5, maxValue: 249 },
+      audienceType: "Entreprises, associations et collectivités",
     });
     expect(noeud.availableChannel).toStrictEqual([
-      { "@type": "ServiceChannel", name: "Dans les locaux du client, partout en France" },
+      {
+        "@type": "ServiceChannel",
+        name: "Dans les locaux du client, partout en France",
+      },
     ]);
     expect(noeud.areaServed).toStrictEqual([{ "@type": "Country", name: "France" }]);
     expect(noeud.serviceType).toBe("Audit et formation à l’IA en entreprise");
@@ -191,7 +194,12 @@ describe("urlOgParDefaut", () => {
       meta.openGraph?.images as Array<{ url: string; width?: number; height?: number }>
     )[0]!;
     expect(og.url).toBe(
-      urlOgParDefaut({ title: "Audit IA en entreprise", accent: "purple", eyebrow: "Sur-titre" }),
+      urlOgParDefaut({
+        title: "Audit IA en entreprise",
+        accent: "purple",
+        eyebrow: "Sur-titre",
+        path: "/audit",
+      }),
     );
     expect(og.width).toBe(OG_IMAGE_LARGEUR);
     expect(og.height).toBe(OG_IMAGE_HAUTEUR);
@@ -222,7 +230,7 @@ describe("lot SEO D : le nœud Service relie le nom propre aux expressions coura
   it("la description commence par une définition (audit IA et formation des équipes)", async () => {
     const { DESCRIPTION_SERVICE_JOURNEE_IA } = await import("@/content/journee-ia-commun");
     expect(DESCRIPTION_SERVICE_JOURNEE_IA).toMatch(
-      /^Audit IA et formation des équipes en une seule journée, dans l’entreprise, partout en France/,
+      /^Audit IA et formation des équipes en une seule journée, dans une entreprise, une association ou une collectivité, partout en France/,
     );
   });
 });

@@ -12,7 +12,11 @@ import { notFound, redirect } from "next/navigation";
 import * as Sentry from "@sentry/nextjs";
 import { auth } from "@/auth";
 import { getSubmissionDetailAction } from "@/features/admin-submissions/actions";
-import { findClientByEmail } from "@/server/qualiopi/crm/entrees";
+import { findClientById, fichesDeLAdresse } from "@/server/qualiopi/crm/entrees";
+import {
+  EtatCommercialFiche,
+  type FicheEtat,
+} from "@/components/admin/contacts/EtatCommercialFiche";
 import { AdminPageShell, AdminPageHeader } from "@/components/admin/ui";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { lireFichePersonne } from "@/features/personne/fiche-personne";
@@ -29,9 +33,22 @@ import { lireCandidatureSalariee, lireCvCandidat } from "@/lib/commercial-applic
 import { BlocInvitationApporteur } from "@/components/admin/contacts/BlocInvitationApporteur";
 import { GestesApporteur } from "@/components/admin/contacts/GestesApporteur";
 import { estApporteur } from "@/lib/commercial-application/est-apporteur";
+import { contratDemandeLeDe } from "@/lib/commercial-application/etape-suivi-apporteur";
+import { ApresEchangeApporteur } from "@/components/admin/contacts/ApresEchangeApporteur";
+import { AppelsRelanceApporteur } from "@/components/admin/contacts/AppelsRelanceApporteur";
 import { RendezVousApporteur } from "@/components/admin/contacts/RendezVousApporteur";
 import { ReponsesRecuesApporteur } from "@/components/admin/contacts/ReponsesRecuesApporteur";
 import { PiecesJointesMessage } from "@/components/admin/contacts/PiecesJointesMessage";
+import { BandeauProchaineEtape } from "@/components/admin/contacts/BandeauProchaineEtape";
+import { EmailsEnvoyesDeLaFiche } from "@/components/admin/emails/EmailsEnvoyesDeLaFiche";
+import { FilConversation } from "@/components/admin/echanges/FilConversation";
+import { filAReponseRecue, lireFilConversation } from "@/features/echanges/fil-conversation";
+import {
+  lireEmailsAdressesA,
+  peutVoirEmailsDesFiches,
+  type EmailDeLaFiche,
+} from "@/features/admin-emails/emails-de-la-personne";
+import { adressesConnuesDeLaCandidature } from "@/features/apporteurs-reseau/adresses-de-la-personne";
 
 interface Props {
   adminPrefix: string;
@@ -93,15 +110,25 @@ export async function SubmissionDetailContent({
   // audit réservation 2026-08-26). Même appariement que qualiopi/entrees.
   //
   // 🔴 Aucun geste CLIENT sur un apporteur (2026-09-19). La fiche est partagée
-  //    par tous les canaux : elle proposait « Convertir en client » (ou « Créer
+  //    par tous les canaux : elle proposait « Convertir » (ou « Créer
   //    le devis » quand l'adresse était connue) et une carte « Identité
   //    société » vide à quelqu'un qui RECOMMANDE Axion-IA. Au pire, une fiche
   //    client et un devis créés pour un apporteur. La recherche du client
   //    n'est donc même pas faite : son seul usage est ce bouton.
-  const clientExistant =
-    !estContactApporteur && submission.contactEmail
-      ? await findClientByEmail(submission.contactEmail)
-      : null;
+  // Depuis le lot L1a : la fiche liée au message (`ficheClientId`) passe d'abord, l'adresse
+  // ensuite. Plusieurs fiches à la même adresse = « à trancher » : aucun devis proposé.
+  let etatFiche: FicheEtat = { type: "aucune" };
+  if (!estContactApporteur) {
+    const liee = submission.ficheClientId ? await findClientById(submission.ficheClientId) : null;
+    if (liee) {
+      etatFiche = { type: "fiche", ...liee };
+    } else if (submission.contactEmail) {
+      const fiches = await fichesDeLAdresse(submission.contactEmail);
+      if (fiches.length === 1 && fiches[0]) etatFiche = { type: "fiche", ...fiches[0] };
+      else if (fiches.length > 1) etatFiche = { type: "a-trancher", nombre: fiches.length };
+    }
+  }
+  const clientExistant = etatFiche.type === "fiche" ? etatFiche : null;
 
   // Présentation lisible : on SORT le message + les métas utiles (ville/source)
   // du JSON brut pour les afficher en clair. Le reste (JSON, IP, User-Agent) part
@@ -156,11 +183,81 @@ export async function SubmissionDetailContent({
     submission.companyName && submission.companyName !== "—"
       ? submission.companyName
       : submission.contactName;
+  const role = (session.user as { role?: string | null }).role;
+
+  // ── LES E-MAILS ENVOYÉS À CETTE PERSONNE (2026-11-30) ────────────────────
+  // La fiche ne montrait qu'un lien vers le journal, filtré sur la seule
+  // adresse de la candidature. Or `email_logs` rattache chaque ligne à une
+  // entité, et ce rattachement ne couvre pas tous les courriers d'une même
+  // personne : l'e-mail « apporteur-issue-retenu » part sur la clé de sa
+  // CANDIDATURE, un courrier de dossier sur celle de son `ApporteurReseau`.
+  // On lit donc par ADRESSE, avec les DEUX adresses connues de la personne :
+  // celle de la candidature (déjà déchiffrée par `getSubmissionDetailAction`)
+  // et celle de son dossier apporteur, quand elle existe
+  // (`adressesConnuesDeLaCandidature` déchiffre la sienne — les deux champs
+  // sont chiffrés en base, aucune comparaison SQL n'y est possible).
+  //
+  // Réservé aux administrateurs (`peutVoirEmailsDesFiches`) : les objets citent
+  // des montants et des noms de tiers. Et comme l'accusé de réception, ce bloc
+  // est ACCESSOIRE : si le journal ne répond pas, on l'écrit (« illisible ») et
+  // la fiche s'affiche quand même — elle ne tombe jamais pour lui.
+  const voitEmails = peutVoirEmailsDesFiches(role);
+  // Le numéro n'est donné au fil (lien « Appeler ») qu'au rôle qui voit les coordonnées des fiches.
+  const numeroAppel = voitEmails ? (submission.contactPhone ?? null) : null;
+  // Faits de la fiche rangés dans la chronologie des e-mails : le clic du bouton de l'e-mail « après
+  // l'échange » (jamais un e-mail lui-même, donc absent du journal des envois).
+  const contratDemandeLe = contratDemandeLeDe(details);
+  const evenementsFiche = contratDemandeLe
+    ? [
+        {
+          date: contratDemandeLe,
+          libelle: "Contrat demandé par le candidat (bouton de l'e-mail)",
+        },
+      ]
+    : [];
+  let adressesEmails: string[] = [];
+  let emailsEnvoyes: EmailDeLaFiche[] = [];
+  let emailsTronques = false;
+  let emailsIllisibles = false;
+  if (voitEmails) {
+    try {
+      adressesEmails = await adressesConnuesDeLaCandidature(submission.id, submission.contactEmail);
+      const lus = await lireEmailsAdressesA(adressesEmails);
+      emailsEnvoyes = lus.emails;
+      emailsTronques = lus.tronque;
+    } catch (err) {
+      emailsIllisibles = true;
+      Sentry.captureException(err, { tags: { ecran: "fiche-message", etape: "emails-envoyes" } });
+    }
+  }
+
+  // ── LE FIL DES ÉCHANGES (lot L5b, 2026-12) ───────────────────────────────
+  // Pour une demande ordinaire (pas un dossier apporteur) : le message, l'accusé, nos réponses et
+  // CE QUE LA PERSONNE A RÉPONDU, dans l'ordre. Montré seulement quand une réponse de la personne
+  // est arrivée ; sinon la fiche garde sa présentation d'avant. Information ACCESSOIRE : la lecture
+  // du fil ne lève jamais (une source illisible est annoncée dans le fil lui-même).
+  const fil = estContactApporteur
+    ? null
+    : await lireFilConversation(submission.id, { voitCorps: voitEmails }, (source, err) => {
+        Sentry.captureException(err, {
+          tags: { ecran: "fiche-message", etape: `fil-${source}` },
+        });
+      }).catch((err: unknown) => {
+        Sentry.captureException(err, { tags: { ecran: "fiche-message", etape: "fil" } });
+        return null;
+      });
+  const filVisible = fil !== null && filAReponseRecue(fil);
+  // Une réponse de la console qui n'est pas partie : le détail des envois (renvoyer) s'ouvre tout seul.
+  const envoiEnEchec = !!fil?.entrees.some((e) => e.source === "console" && e.nonPartie);
 
   return (
     <AdminPageShell>
       <AdminPageHeader
-        title={`${typeLabel} · ${titreSociete}`}
+        title={
+          estContactApporteur
+            ? `Candidat apporteur · ${submission.contactName}`
+            : `${typeLabel} · ${titreSociete}`
+        }
         description={`Reçue le ${formatDateFrShort(submission.submittedAt)} · langue ${submission.locale.toUpperCase()}`}
         breadcrumbs={
           <a href={backHref} className="admin-link admin-back">
@@ -169,98 +266,86 @@ export async function SubmissionDetailContent({
         }
         actions={
           <div className="flex flex-wrap items-center gap-[var(--space-admin-3)]">
-            {empreintePersonne && autresTraces > 0 ? (
+            {empreintePersonne ? (
               <a
                 href={`/fr/${adminPrefix}/contacts/personne/${empreintePersonne}`}
                 className="admin-button-secondary"
               >
-                Voir la personne · {autresTraces} autre{autresTraces > 1 ? "s" : ""} trace
-                {autresTraces > 1 ? "s" : ""}
+                Voir la personne
+                {autresTraces > 0
+                  ? ` · ${autresTraces} autre${autresTraces > 1 ? "s" : ""} trace${autresTraces > 1 ? "s" : ""}`
+                  : ""}
               </a>
             ) : null}
-            {/* Raccourci CRM : pré-remplit le formulaire « nouveau client » avec
-                les coordonnées de ce lead (déchiffrées côté serveur sur la page
-                cible). Évite la re-saisie manuelle inbox → CRM Qualiopi. L'URL
-                ne porte que l'id — aucune PII n'y transite. */}
-            {estContactApporteur ? null : clientExistant ? (
+            {/* Le devis ne se propose que sur UNE fiche sûre. « Convertir » a disparu :
+                un prospect devient client tout seul quand un devis est accepté. */}
+            {clientExistant ? (
               <a
                 href={`/fr/${adminPrefix}/qualiopi/devis/new?clientId=${clientExistant.id}`}
                 className="admin-button"
               >
                 Créer le devis · {clientExistant.raisonSociale}
               </a>
-            ) : (
-              <a
-                href={`/fr/${adminPrefix}/qualiopi/clients/new?fromSubmission=${submission.id}`}
-                className="admin-button"
-              >
-                Convertir en client
-              </a>
-            )}
+            ) : null}
             <ReplyComposer
               submissionId={submission.id}
               contactName={submission.contactName}
               contactEmail={submission.contactEmail}
-              defaultSubject={`Re: votre demande ${typeLabel}`}
+              defaultSubject={
+                estContactApporteur ? "Re: votre candidature" : `Re: votre demande ${typeLabel}`
+              }
             />
           </div>
         }
       />
       <div className="admin-detail-grid">
-        {candidatureSalariee ? <CadreCandidatureSalariee info={candidatureSalariee} /> : null}
-        {estContactApporteur ? (
-          <BlocInvitationApporteur
-            submissionId={submission.id}
-            resultat={invitation}
-            details={details}
+        {estContactApporteur ? null : (
+          <EtatCommercialFiche
+            etat={etatFiche}
+            adminPrefix={adminPrefix}
+            {...(submission.deletedAt || submission.archivedAt || !submission.contactEmail
+              ? {}
+              : { submissionId: submission.id })}
           />
-        ) : null}
-        {/* L'échange réservé, juste sous l'invitation qui l'a provoqué
-            (2026-09-19). Le bloc décide lui-même du rôle avant de lire. */}
+        )}
         {estContactApporteur ? (
-          <RendezVousApporteur
-            submissionId={submission.id}
-            role={(session.user as { role?: string | null }).role}
-          />
-        ) : null}
-        {/* Ce que la personne a répondu à l'invitation, par e-mail (2026-09-27).
-            Rien tant qu'aucune réponse n'est arrivée. */}
-        {estContactApporteur ? <ReponsesRecuesApporteur submissionId={submission.id} /> : null}
-        {/* Les deux gestes de la fiche. Ils vivent SOUS l'invitation et sous
-            l'échange : c'est l'ordre dans lequel les décisions se prennent —
-            on invite, la personne réserve, puis on classe ou on enregistre
-            qu'elle ne veut plus rien recevoir. */}
-        {estContactApporteur ? (
-          <div className="admin-card p-[var(--space-admin-4)]">
-            <GestesApporteur
-              id={submission.id}
-              close={submission.status === "archived" || submission.archivedAt !== null}
-              reponduAilleurs={typeof details?.["reponduHorsCircuitAt"] === "string"}
+          <>
+            {/* Ordre de la fiche apporteur : où en est la personne, ce qu'elle a
+                répondu, l'échange et son résultat, qui elle est, les notes — puis,
+                repliés, l'invitation, les liens, l'historique et le technique. */}
+            <BandeauProchaineEtape
+              submissionId={submission.id}
+              adminPrefix={adminPrefix}
+              role={role}
+              details={details}
             />
-          </div>
-        ) : null}
-        {/* 2026-09-28 — deux raccourcis : ce qui est déjà parti chez la
-            personne (journal filtré sur son adresse, toute période), et la
-            trame à imprimer avant l'échange. */}
-        {estContactApporteur ? (
-          <div className="admin-card">
-            <div className="flex flex-wrap gap-[var(--space-admin-4)]">
-              {submission.contactEmail ? (
-                <a
-                  href={`/fr/${adminPrefix}/emails-envoyes?fenetre=0&destinataire=${encodeURIComponent(submission.contactEmail)}`}
-                  className="admin-link"
-                >
-                  E-mails envoyés à cette personne ›
-                </a>
-              ) : null}
-              <a
-                href={`/fr/${adminPrefix}/imprimes/trame-echange-apporteur`}
-                className="admin-link"
-              >
-                Trame d&apos;échange apporteur (à imprimer) ›
-              </a>
+            <ReponsesRecuesApporteur submissionId={submission.id} />
+            <RendezVousApporteur submissionId={submission.id} role={role} />
+            <AppelsRelanceApporteur
+              submissionId={submission.id}
+              role={role}
+              nom={submission.contactName || "ce candidat"}
+            />
+            {/* Les gestes de la fiche : classer, ou noter que la personne ne veut plus rien recevoir. */}
+            <div className="admin-card p-[var(--space-admin-4)]">
+              <GestesApporteur
+                id={submission.id}
+                close={submission.status === "archived" || submission.archivedAt !== null}
+                reponduAilleurs={typeof details?.["reponduHorsCircuitAt"] === "string"}
+              />
+              {/* « Après l'échange » (2026-12-08) : l'e-mail envoyé à la main, ses rappels, la demande de contrat. */}
+              <ApresEchangeApporteur
+                submissionId={submission.id}
+                contactEmailHash={empreintePersonne ?? null}
+                details={details}
+                nom={(submission.contactName ?? "").trim().split(/\s+/)[0] || "ce candidat"}
+                role={role}
+              />
             </div>
-          </div>
+            {candidatureSalariee ? <CadreCandidatureSalariee info={candidatureSalariee} /> : null}
+          </>
+        ) : candidatureSalariee ? (
+          <CadreCandidatureSalariee info={candidatureSalariee} />
         ) : null}
         {cvCandidat ? (
           <CvCandidatDetail
@@ -350,17 +435,87 @@ export async function SubmissionDetailContent({
         </div>
         <div className="admin-card admin-card-wide">
           {/* « Workflow admin » était un mot de développeur : ce bloc sert à
-              SUIVRE la demande — statut, notes, personne en charge. */}
-          <h2 className="admin-h2">Suivi</h2>
+              SUIVRE la demande — statut, notes, personne en charge. Sur une fiche
+              apporteur, l'étape du bandeau remplace le statut. */}
+          <h2 className="admin-h2">{estContactApporteur ? "Notes internes" : "Suivi"}</h2>
           <SubmissionUpdateForm
             id={submission.id}
             currentStatus={submission.status}
             currentInternalNotes={submission.internalNotes}
             currentAssignedTo={submission.assignedTo}
+            masquerStatut={estContactApporteur}
           />
         </div>
-        {accuse ? <BlocAccuse accuse={accuse} /> : null}
-        <ReplyHistory submissionId={submission.id} />
+        {estContactApporteur ? (
+          <>
+            <BlocInvitationApporteur
+              submissionId={submission.id}
+              resultat={invitation}
+              details={details}
+            />
+            <details className="admin-card admin-card-wide">
+              <summary className="cursor-pointer text-[length:var(--text-admin-sm)] font-semibold text-[color:var(--color-admin-fg-muted)] select-none">
+                Liens : e-mails envoyés, trame d&apos;échange
+              </summary>
+              <div className="flex flex-wrap gap-[var(--space-admin-4)]">
+                {submission.contactEmail ? (
+                  <a
+                    href={`/fr/${adminPrefix}/emails-envoyes?fenetre=0&destinataire=${encodeURIComponent(submission.contactEmail)}`}
+                    className="admin-link"
+                  >
+                    E-mails envoyés à cette personne ›
+                  </a>
+                ) : null}
+                <a
+                  href={`/fr/${adminPrefix}/imprimes/trame-echange-apporteur`}
+                  className="admin-link"
+                >
+                  Trame d&apos;échange apporteur (à imprimer) ›
+                </a>
+              </div>
+            </details>
+            <details className="admin-card admin-card-wide">
+              <summary className="cursor-pointer text-[length:var(--text-admin-sm)] font-semibold text-[color:var(--color-admin-fg-muted)] select-none">
+                Historique des réponses envoyées
+              </summary>
+              {accuse ? <BlocAccuse accuse={accuse} /> : null}
+              <ReplyHistory submissionId={submission.id} numeroAppel={numeroAppel} />
+            </details>
+          </>
+        ) : filVisible && fil ? (
+          <>
+            <FilConversation fil={fil} />
+            {/* Le détail des envois (état de livraison, renvoyer) reste là, replié : le fil ne le remplace pas. */}
+            <details className="admin-card admin-card-wide" open={envoiEnEchec}>
+              <summary className="cursor-pointer text-[14px] font-semibold text-[color:var(--color-admin-fg-muted)] select-none">
+                Détail des envois depuis la console (état, renvoyer)
+              </summary>
+              {accuse ? <BlocAccuse accuse={accuse} /> : null}
+              <ReplyHistory submissionId={submission.id} />
+            </details>
+          </>
+        ) : (
+          <>
+            {accuse ? <BlocAccuse accuse={accuse} /> : null}
+            <ReplyHistory submissionId={submission.id} numeroAppel={numeroAppel} />
+          </>
+        )}
+        {/* Le tableau est large (sept colonnes) : il occupe toute la grille.
+            Le composant est partagé par toutes les fiches d'une personne ; ici
+            il ne fait que MONTRER ce que la fiche a lu, et à quelles adresses. */}
+        {voitEmails ? (
+          <div className="admin-card-wide">
+            <EmailsEnvoyesDeLaFiche
+              titre="E-mails envoyés"
+              emails={emailsEnvoyes}
+              base={`/fr/${adminPrefix}`}
+              tronque={emailsTronques}
+              adresses={adressesEmails}
+              panne={emailsIllisibles}
+              evenements={evenementsFiche}
+            />
+          </div>
+        ) : null}
         <details className="admin-card admin-card-wide">
           <summary className="cursor-pointer text-[length:var(--text-admin-sm)] font-semibold text-[color:var(--color-admin-fg-muted)] select-none">
             Informations techniques (données brutes, IP, navigateur)

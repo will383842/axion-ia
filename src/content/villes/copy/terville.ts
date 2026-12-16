@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const TERVILLE_COPY: VilleCopy = {
   pitchFr:
-    "Terville (57), commune de l'agglomération de Thionville adossée au centre commercial Géric, pôle commercial et de services majeur du nord mosellan. Tissu TPE/PME commerce, services, restauration, professions libérales, BTP et artisanat. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Terville (57), commune de l'agglomération de Thionville adossée au centre commercial Géric, pôle commercial et de services majeur du nord mosellan. Tissu TPE/PME commerce, services, restauration, professions libérales, BTP et artisanat. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Terville (57), commune de l'agglomération de Thionville adossée au centre commercial Géric, pôle commercial et de services majeur du nord mosellan. Tissu TPE/PME commerce, services, restauration, professions libérales, BTP et artisanat. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Terville (57), commune de l'agglomération de Thionville adossée au centre commercial Géric, pôle commercial et de services majeur du nord mosellan. Tissu TPE/PME commerce, services, restauration, professions libérales, BTP et artisanat. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Terville (57). Nous accompagnons tous types d'activités : TPE/PME commerce et restauration, services, professions libérales, artisans BTP et enseignes du pôle commercial Géric dans l'agglomération de Thionville.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Terville (57). Nous accompagnons tous types d'activités : TPE/PME commerce et restauration, services, professions libérales, artisans BTP et enseignes du pôle commercial Géric dans l'agglomération de Thionville.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Terville (57). Nous accompagnons tous types d'activités : TPE/PME commerce et restauration, services, professions libérales, artisans BTP et enseignes du pôle commercial Géric dans l'agglomération de Thionville.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Terville (57). Nous accompagnons tous types d'activités : TPE/PME commerce et restauration, services, professions libérales, artisans BTP et enseignes du pôle commercial Géric dans l'agglomération de Thionville.",
   ecosystemFr:
     "Terville est une commune de l'agglomération de Thionville, connue pour le centre commercial Géric (cinéma, enseignes nationales, restauration). Pôle commercial et tertiaire du nord mosellan. Tissu TPE/PME commerce, restauration, services, professions libérales, BTP et artisanat. Proximité Luxembourg.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const TERVILLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Terville ?",
-      a: "Oui, Axion-IA intervient à Terville et dans toute l'agglomération de Thionville (Yutz, Florange, Fameck, Hayange). Autoroute A31 sortie Thionville, gare SNCF Thionville à 10 min.",
+      q: "Axion-IA.com intervient-il à Terville ?",
+      a: "Oui, Axion-IA.com intervient à Terville et dans toute l'agglomération de Thionville (Yutz, Florange, Fameck, Hayange).",
     },
     {
       q: "Travaillez-vous avec les commerces du centre Géric ?",
@@ -65,7 +65,7 @@ export const TERVILLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Terville ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Terville est desservie par l'autoroute A31 et à 10 min de la gare SNCF de Thionville, à 30 min de Metz.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

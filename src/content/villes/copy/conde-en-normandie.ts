@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CONDE_EN_NORMANDIE_COPY: VilleCopy = {
   pitchFr:
-    "Condé-en-Normandie (14), commune nouvelle du Calvados au confluent du Noireau et de la Druance, est un pôle du bocage normand sud. Territoire industriel et artisanal historique (textile, métallurgie), tissu TPE artisans BTP, PME industrielles, commerces de centre-ville, professions libérales. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Condé-en-Normandie (14), commune nouvelle du Calvados au confluent du Noireau et de la Druance, est un pôle du bocage normand sud. Territoire industriel et artisanal historique (textile, métallurgie), tissu TPE artisans BTP, PME industrielles, commerces de centre-ville, professions libérales. Axion-IA.com y mène ses missions auprès des organisations locales.",
   pitchEn:
-    "Condé-en-Normandie (14), commune nouvelle du Calvados au confluent du Noireau et de la Druance, est un pôle du bocage normand sud. Territoire industriel et artisanal historique (textile, métallurgie), tissu TPE artisans BTP, PME industrielles, commerces de centre-ville, professions libérales. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Condé-en-Normandie (14), commune nouvelle du Calvados au confluent du Noireau et de la Druance, est un pôle du bocage normand sud. Territoire industriel et artisanal historique (textile, métallurgie), tissu TPE artisans BTP, PME industrielles, commerces de centre-ville, professions libérales. Axion-IA.com y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Condé-en-Normandie (14). Nous accompagnons tous types d'activités : TPE artisans BTP et commerçants, PME industrielles du bocage (métallurgie, mécanique), exploitations agricoles, professions libérales et services aux entreprises du sud-Calvados.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Condé-en-Normandie (14). Nous accompagnons tous types d'activités : TPE artisans BTP et commerçants, PME industrielles du bocage (métallurgie, mécanique), exploitations agricoles, professions libérales et services aux entreprises du sud-Calvados.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Condé-en-Normandie (14). Nous accompagnons tous types d'activités : TPE artisans BTP et commerçants, PME industrielles du bocage (métallurgie, mécanique), exploitations agricoles, professions libérales et services aux entreprises du sud-Calvados.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Condé-en-Normandie (14). Nous accompagnons tous types d'activités : TPE artisans BTP et commerçants, PME industrielles du bocage (métallurgie, mécanique), exploitations agricoles, professions libérales et services aux entreprises du sud-Calvados.",
   seoHook: "industrie & agriculture élevage",
   ecosystemFr:
     "Condé-en-Normandie est une commune nouvelle du bocage normand sud (Calvados), au confluent du Noireau et de la Druance. Héritage industriel (textile, métallurgie) en reconversion. Tissu PME industrielles, TPE artisans BTP, exploitations agricoles bocage, commerces de centre-ville, professions libérales.",
@@ -48,8 +48,8 @@ export const CONDE_EN_NORMANDIE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Condé-en-Normandie et dans le bocage sud ?",
-      a: "Oui, Axion-IA intervient à Condé-en-Normandie et tout le bocage sud-Calvados (Souleuvre-en-Bocage, Valdallière, Athis-Val-de-Rouvre). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Condé-en-Normandie et dans le bocage sud ?",
+      a: "Oui, Axion-IA.com intervient à Condé-en-Normandie et tout le bocage sud-Calvados (Souleuvre-en-Bocage, Valdallière, Athis-Val-de-Rouvre). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les PME industrielles du bocage ?",
@@ -65,7 +65,7 @@ export const CONDE_EN_NORMANDIE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA en zone bocage ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site (usine, atelier, exploitation, commerce). Pour les multi-jours, hébergement local possible.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site (usine, atelier, exploitation, commerce).",
     },
   ],
 };

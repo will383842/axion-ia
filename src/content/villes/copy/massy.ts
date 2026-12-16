@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MASSY_COPY: VilleCopy = {
   pitchFr:
-    "Massy, dans l'Essonne, est l'un des grands carrefours du sud francilien grâce à sa gare Massy TGV et son nœud RER B et C qui en font un hub d'affaires majeur. Le quartier Atlantis et la zone d'activités concentrent sièges sociaux, ESN, cabinets de conseil et commerces. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME tertiaires de ce bassin pour automatiser leurs processus et libérer du temps à forte valeur ajoutée.",
+    "Massy, dans l'Essonne, est l'un des grands carrefours du sud francilien grâce à sa gare Massy TGV et son nœud RER B et C qui en font un hub d'affaires majeur. Le quartier Atlantis et la zone d'activités concentrent sièges sociaux, ESN, cabinets de conseil et commerces. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME tertiaires de ce bassin pour automatiser leurs processus et libérer du temps à forte valeur ajoutée.",
   pitchEn:
-    "Massy, dans l'Essonne, est l'un des grands carrefours du sud francilien grâce à sa gare Massy TGV et son nœud RER B et C qui en font un hub d'affaires majeur. Le quartier Atlantis et la zone d'activités concentrent sièges sociaux, ESN, cabinets de conseil et commerces. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME tertiaires de ce bassin pour automatiser leurs processus et libérer du temps à forte valeur ajoutée.",
+    "Massy, dans l'Essonne, est l'un des grands carrefours du sud francilien grâce à sa gare Massy TGV et son nœud RER B et C qui en font un hub d'affaires majeur. Le quartier Atlantis et la zone d'activités concentrent sièges sociaux, ESN, cabinets de conseil et commerces. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME tertiaires de ce bassin pour automatiser leurs processus et libérer du temps à forte valeur ajoutée.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Massy (91, Essonne). Nous accompagnons en priorité les TPE puis les PME du hub tertiaire d'Atlantis et du pôle gare Massy TGV : ESN, cabinets de conseil, agences, commerces et services aux entreprises. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Massy (91, Essonne). Nous accompagnons en priorité les TPE puis les PME du hub tertiaire d'Atlantis et du pôle gare Massy TGV : ESN, cabinets de conseil, agences, commerces et services aux entreprises. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Massy (91, Essonne). Nous accompagnons en priorité les TPE puis les PME du hub tertiaire d'Atlantis et du pôle gare Massy TGV : ESN, cabinets de conseil, agences, commerces et services aux entreprises. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Massy (91, Essonne). Nous accompagnons en priorité les TPE puis les PME du hub tertiaire d'Atlantis et du pôle gare Massy TGV : ESN, cabinets de conseil, agences, commerces et services aux entreprises. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
   seoHook: "tertiaire & hub gare Massy TGV",
   ecosystemFr:
     "Massy doit son dynamisme à sa position de hub : la gare Massy TGV relie province et province sans passer par Paris, croisant les RER B et C. Le quartier Atlantis et le pôle Vilgénis concentrent sièges, ESN, cabinets de conseil et activités de services aux entreprises, à proximité du plateau de Saclay. Ce tissu dense de TPE et PME tertiaires, riche en tâches administratives répétitives, se prête particulièrement bien à l'automatisation et aux agents IA métier.",
@@ -53,7 +53,7 @@ export const MASSY_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Massy, première ville économique de l'Essonne (environ 2 500 entreprises, 32 000 emplois), Axion-IA conçoit des sites web et des plateformes SaaS augmentés par l'IA pour le tissu tertiaire du quartier Massy-Atlantis et du pôle gare Massy TGV. Ce bassin concentre des sièges sociaux majeurs — Carrefour (siège France et monde), Crédit Agricole Consumer Finance / Sofinco, Orange Labs, Ericsson, CGG — et un dense écosystème d'ESN, de cabinets de conseil et de prestataires de services aux entreprises gravitant autour d'Atlantis (90 hectares, environ 12 000 salariés). Pour ces structures, nous livrons des plateformes IA-native : portails B2B, espaces clients, configurateurs et SaaS métier avec chatbot RAG, recherche sémantique et agents conversationnels — code sur mesure, UX/UI et mobile soignés, e-commerce multi-CMS, hébergement en Union européenne conforme RGPD, sans verrou éditeur.",
+        hero: "À Massy, première ville économique de l'Essonne (environ 2 500 entreprises, 32 000 emplois), Axion-IA.com conçoit des sites web et des plateformes SaaS augmentés par l'IA pour le tissu tertiaire du quartier Massy-Atlantis et du pôle gare Massy TGV. Ce bassin concentre des sièges sociaux majeurs — Carrefour (siège France et monde), Crédit Agricole Consumer Finance / Sofinco, Orange Labs, Ericsson, CGG — et un dense écosystème d'ESN, de cabinets de conseil et de prestataires de services aux entreprises gravitant autour d'Atlantis (90 hectares, environ 12 000 salariés). Pour ces structures, nous livrons des plateformes IA-native : portails B2B, espaces clients, configurateurs et SaaS métier avec chatbot RAG, recherche sémantique et agents conversationnels — code sur mesure, UX/UI et mobile soignés, e-commerce multi-CMS, hébergement en Union européenne conforme RGPD, sans verrou éditeur.",
         whyHere: [
           "Massy-Atlantis (90 ha, ~12 000 salariés) aligne sièges et fonctions support — Carrefour France et monde, Crédit Agricole Consumer Finance/Sofinco, Orange Labs, Ericsson, CGG, Schneider Electric : un terrain où portails B2B, espaces fournisseurs et SaaS internes augmentés par l'IA ont une valeur directe.",
           "Le tissu d'ESN, de cabinets de conseil et de prestataires de services qui orbitent autour d'Atlantis et de la gare Massy TGV a besoin de sites de génération de leads et de plateformes SaaS différenciantes ; nous y intégrons recherche sémantique et agents conversationnels pour qualifier la demande B2B du sud francilien.",
@@ -64,7 +64,7 @@ export const MASSY_COPY: VilleCopy = {
           {
             step: "Cadrage à Massy",
             detail:
-              "Kick-off dans vos locaux à Massy — quartier Atlantis, pôle gare Massy TGV ou parc Vilgénis/Vilmorin — pour cartographier vos parcours utilisateurs, vos outils existants (CRM, ERP, PIM, CMS) et le cas d'usage IA prioritaire de votre site ou SaaS.",
+              "Lancement dans vos locaux à Massy — quartier Atlantis, pôle Massy-Vilgénis ou parc Vilmorin — pour cartographier vos parcours utilisateurs, vos outils existants (CRM, ERP, PIM, CMS) et le cas d'usage IA prioritaire de votre site ou SaaS.",
           },
           {
             step: "Conception UX/UI et architecture",
@@ -84,7 +84,7 @@ export const MASSY_COPY: VilleCopy = {
           {
             step: "Mise en ligne et autonomie",
             detail:
-              "Déploiement sur hébergement Union européenne conforme RGPD, formation de vos référents internes, remise de la documentation runbook. Vous gardez la main complète sur le code, les modèles et les contenus — aucun verrou Axion-IA.",
+              "Déploiement sur hébergement Union européenne conforme RGPD, formation de vos référents internes, remise de la documentation runbook. Vous gardez la main complète sur le code, les modèles et les contenus — aucun verrou Axion-IA.com.",
           },
         ],
         pricing: [
@@ -116,7 +116,7 @@ export const MASSY_COPY: VilleCopy = {
         faq: [
           {
             q: "Concevez-vous des plateformes web et SaaS pour les sièges et ESN de Massy-Atlantis ?",
-            a: "Oui. Le quartier Atlantis (90 hectares, environ 12 000 salariés) est notre cœur de cible à Massy : sièges sociaux comme Carrefour, Crédit Agricole Consumer Finance/Sofinco, Orange Labs, et l'écosystème d'ESN et de cabinets de conseil autour. Nous y livrons portails B2B, espaces clients et SaaS métier avec chatbot RAG, recherche sémantique et agents conversationnels intégrés à vos outils.",
+            a: "Oui. Le quartier Atlantis, avec 90 hectares et environ 12 000 salariés, est notre cœur de cible à Massy : sièges sociaux comme Carrefour, Crédit Agricole Consumer Finance/Sofinco, Orange Labs, et l'écosystème d'ESN et de cabinets de conseil autour. Nous y livrons portails B2B, espaces clients et SaaS métier avec chatbot RAG, recherche sémantique et agents conversationnels intégrés à vos outils.",
           },
           {
             q: "Faites-vous de l'e-commerce et de l'UX/UI, ou seulement de l'IA ?",
@@ -132,14 +132,14 @@ export const MASSY_COPY: VilleCopy = {
           },
           {
             q: "Intervenez-vous au-delà de Massy, dans le sud de l'Essonne et vers Saclay ?",
-            a: "Oui. Depuis Massy, interconnectée par la gare TGV et les RER B et C, nous couvrons l'ouest de l'Essonne, le plateau de Saclay et le sud francilien. Le kick-off et la recette se font sur site ; les itérations de développement se déroulent en hybride présentiel/distance.",
+            a: "Oui. Nous intervenons dans vos locaux à Massy, dans l'ouest de l'Essonne, sur le plateau de Saclay et dans le sud francilien. Le kick-off et la recette se font sur site ; les itérations de développement se déroulent en hybride présentiel/distance.",
           },
         ],
         guarantees:
           "Engagement contractuel : livrable mis en ligne dans les délais convenus à la signature, devis remis à partir de 24 à 48 heures selon la complexité. Conformité RGPD et hébergement en Union européenne par défaut, DPO sur demande. Aucun verrou éditeur : le code, les modèles et les contenus de votre site ou SaaS restent intégralement chez vous, repris en interne ou transférables à tout intégrateur francilien. UX/UI, mobile, e-commerce multi-CMS et briques IA sont livrés et documentés ; vos référents internes sont formés et autonomes après la mise en ligne.",
       },
       en: {
-        hero: "In Massy, the leading economic city of the Essonne (around 2,500 companies, 32,000 jobs), Axion-IA designs AI-augmented websites and SaaS platforms for the tertiary fabric of the Massy-Atlantis district and the Massy TGV station hub. This area concentrates major headquarters — Carrefour (French and global HQ), Crédit Agricole Consumer Finance / Sofinco, Orange Labs, Ericsson, CGG — and a dense ecosystem of IT services firms, consultancies and business-service providers around Atlantis (90 hectares, around 12,000 employees). For these organisations we deliver AI-native platforms: B2B portals, client areas, configurators and line-of-business SaaS with RAG chatbots, semantic search and conversational agents — custom code, polished UX/UI and mobile, multi-CMS e-commerce, EU GDPR-compliant hosting, no vendor lock-in.",
+        hero: "In Massy, the leading economic city of the Essonne (around 2,500 companies, 32,000 jobs), Axion-IA.com designs AI-augmented websites and SaaS platforms for the tertiary fabric of the Massy-Atlantis district and the Massy TGV station hub. This area concentrates major headquarters — Carrefour (French and global HQ), Crédit Agricole Consumer Finance / Sofinco, Orange Labs, Ericsson, CGG — and a dense ecosystem of IT services firms, consultancies and business-service providers around Atlantis (90 hectares, around 12,000 employees). For these organisations we deliver AI-native platforms: B2B portals, client areas, configurators and line-of-business SaaS with RAG chatbots, semantic search and conversational agents — custom code, polished UX/UI and mobile, multi-CMS e-commerce, EU GDPR-compliant hosting, no vendor lock-in.",
         whyHere: [
           "Massy-Atlantis (90 ha, ~12,000 employees) aligns HQs and support functions — Carrefour France and global, Crédit Agricole Consumer Finance/Sofinco, Orange Labs, Ericsson, CGG, Schneider Electric: a setting where AI-augmented B2B portals, supplier areas and internal SaaS deliver direct value.",
           "The IT services firms, consultancies and service providers orbiting Atlantis and the Massy TGV station need lead-generation sites and differentiating SaaS platforms; we embed semantic search and conversational agents to qualify B2B demand across the southern Paris region.",
@@ -150,7 +150,7 @@ export const MASSY_COPY: VilleCopy = {
           {
             step: "Framing in Massy",
             detail:
-              "Kick-off at your offices in Massy — Atlantis district, Massy TGV station hub or Vilgénis/Vilmorin park — to map your user journeys, existing tools (CRM, ERP, PIM, CMS) and the priority AI use case for your site or SaaS.",
+              "Launch at your offices in Massy — Atlantis district, Vilgénis hub or Vilmorin park — to map your user journeys, existing tools (CRM, ERP, PIM, CMS) and the priority AI use case for your site or SaaS.",
           },
           {
             step: "UX/UI design and architecture",
@@ -170,7 +170,7 @@ export const MASSY_COPY: VilleCopy = {
           {
             step: "Go-live and autonomy",
             detail:
-              "Deployment on EU GDPR-compliant hosting, training of your internal owners, runbook documentation handed over. You keep full control over the code, models and content — no Axion-IA lock-in.",
+              "Deployment on EU GDPR-compliant hosting, training of your internal owners, runbook documentation handed over. You keep full control over the code, models and content — no Axion-IA.com lock-in.",
           },
         ],
         pricing: [
@@ -218,7 +218,7 @@ export const MASSY_COPY: VilleCopy = {
           },
           {
             q: "Do you operate beyond Massy, across the southern Essonne and towards Saclay?",
-            a: "Yes. From Massy, interconnected by the TGV station and the RER B and C lines, we cover western Essonne, the Saclay plateau and the southern Paris region. Kick-off and acceptance happen on site; development iterations run in a hybrid on-site/remote mode.",
+            a: "Yes. Axion-IA.com works anywhere in France, on site or remotely, including western Essonne, the Saclay plateau and the southern Paris region. Kick-off and acceptance can happen on site; development iterations run in a hybrid on-site/remote mode.",
           },
         ],
         guarantees:
@@ -229,8 +229,8 @@ export const MASSY_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA se déplace-t-il sur site à Massy ?",
-      a: "Oui. Nos experts IA interviennent dans vos locaux à Massy, notamment au quartier Atlantis et autour de la gare Massy TGV, pour audits, interventions et implémentations, généralement sous cinq jours ouvrés après validation.",
+      q: "Intervenez-vous à Massy ?",
+      a: "Oui. Nos experts IA interviennent dans vos locaux à Massy, notamment au quartier Atlantis, pour audits, interventions et implémentations, généralement sous cinq jours ouvrés après validation.",
     },
     {
       q: "Accompagnez-vous les ESN et cabinets de conseil de Massy ?",
@@ -245,8 +245,8 @@ export const MASSY_COPY: VilleCopy = {
       a: "Audit sur place pour cartographier les automatisations utiles, intervention d'une journée pour un premier cas d'usage concret, puis coaching 1-to-1 du dirigeant. Agents conversationnels pour la relation client B2B.",
     },
     {
-      q: "Comment se passe une mission depuis Paris ou le plateau de Saclay ?",
-      a: "Massy est à une trentaine de minutes de Paris en RER et à quelques minutes du plateau de Saclay. Nous couvrons tout l'ouest de l'Essonne.",
+      q: "Comment se déroule une mission Axion-IA.com à Massy ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

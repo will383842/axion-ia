@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const ROUBAIX_COPY: VilleCopy = {
   pitchFr:
-    "Roubaix concentre commerce, logistique et numérique dans un tissu de 8 500 établissements actifs. Axion-IA intervient sur site pour aider les entreprises roubaisienne à déployer l'IA là où elle produit un résultat mesurable — sans détour par un intermédiaire.",
+    "Roubaix concentre commerce, logistique et numérique dans un tissu de 8 500 établissements actifs. Axion-IA.com intervient sur site pour aider les entreprises roubaisienne à déployer l'IA là où elle produit un résultat mesurable — sans détour par un intermédiaire.",
   pitchEn:
-    "Roubaix concentre commerce, logistique et numérique dans un tissu de 8 500 établissements actifs. Axion-IA intervient sur site pour aider les entreprises roubaisienne à déployer l'IA là où elle produit un résultat mesurable — sans détour par un intermédiaire.",
+    "Roubaix concentre commerce, logistique et numérique dans un tissu de 8 500 établissements actifs. Axion-IA.com intervient sur site pour aider les entreprises roubaisienne à déployer l'IA là où elle produit un résultat mesurable — sans détour par un intermédiaire.",
   directAnswerFr:
-    "Axion-IA se déplace à Roubaix pour auditer, former et implémenter des outils IA opérationnels dans les entreprises du territoire. Le tissu local — porté par des acteurs comme La Redoute, Kiabi ou les filières textiles de l'ENSAIT — combine contraintes métier historiques et ambitions numériques réelles. Nos interventions ciblent les processus manuels coûteux : relances, devis, gestion documentaire, reporting.",
+    "Axion-IA.com se déplace à Roubaix pour auditer, former et implémenter des outils IA opérationnels dans les entreprises du territoire. Le tissu local — porté par des acteurs comme La Redoute, Kiabi ou les filières textiles de l'ENSAIT — combine contraintes métier historiques et ambitions numériques réelles. Nos interventions ciblent les processus manuels coûteux : relances, devis, gestion documentaire, reporting.",
   directAnswerEn:
-    "Axion-IA se déplace à Roubaix pour auditer, former et implémenter des outils IA opérationnels dans les entreprises du territoire. Le tissu local — porté par des acteurs comme La Redoute, Kiabi ou les filières textiles de l'ENSAIT — combine contraintes métier historiques et ambitions numériques réelles. Nos interventions ciblent les processus manuels coûteux : relances, devis, gestion documentaire, reporting.",
+    "Axion-IA.com se déplace à Roubaix pour auditer, former et implémenter des outils IA opérationnels dans les entreprises du territoire. Le tissu local — porté par des acteurs comme La Redoute, Kiabi ou les filières textiles de l'ENSAIT — combine contraintes métier historiques et ambitions numériques réelles. Nos interventions ciblent les processus manuels coûteux : relances, devis, gestion documentaire, reporting.",
   seoHook: "commerce détail & informatique numérique",
   ecosystemFr:
     "Roubaix abrite La Redoute, Kiabi, Auchan Retail et Décathlon côté grands groupes, l'ENSAIT et l'IUT de Roubaix côté formation, et le pôle Euratechnologies côté numérique. L'Imaginarium et Roubaix Innovation structurent un tissu de PME et startups actif sur la métropole lilloise.",
@@ -51,7 +51,7 @@ export const ROUBAIX_COPY: VilleCopy = {
   services: {
     interventions: {
       fr: {
-        hero: "Axion-IA anime à Roubaix des formations IA en entreprise sur site, dans vos locaux. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés et configurés sur leur poste, prêts à servir leur travail réel dès le lendemain. Le tissu roubaisien — héritage VPC reconverti en e-commerce avec La Redoute et Damart, RetailTech de Blanchemaille by EuraTechnologies, datacenters RBX d'OVHcloud et filières textiles de l'écoquartier de l'Union — combine contraintes métier historiques et besoins numériques concrets. Le format d'entrée « Formation 4 heures » démarre à {{price:intervention-4h|flat}} pour 2 à 15 personnes. Différenciateur : chaque démo s'appuie sur vos propres documents anonymisés (relances, devis, fiches produit, reporting), pas sur des cas génériques recyclés.",
+        hero: "Axion-IA.com anime à Roubaix des formations IA en entreprise sur site, dans vos locaux. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés et configurés sur leur poste, prêts à servir leur travail réel dès le lendemain. Le tissu roubaisien — héritage VPC reconverti en e-commerce avec La Redoute et Damart, RetailTech de Blanchemaille by EuraTechnologies, datacenters RBX d'OVHcloud et filières textiles de l'écoquartier de l'Union — combine contraintes métier historiques et besoins numériques concrets. Le format d'entrée « Formation 4 heures » démarre à {{price:intervention-4h|flat}} pour 2 à 15 personnes. Différenciateur : chaque démo s'appuie sur vos propres documents anonymisés (relances, devis, fiches produit, reporting), pas sur des cas génériques recyclés.",
         whyHere: [
           "Roubaix concentre 8 500 établissements actifs autour du commerce de détail, de l'informatique et du numérique : nos sessions sont calibrées par métier, du marchand en ligne héritier de la VPC au studio de la Plaine Images.",
           "L'héritage e-commerce est partout — La Redoute (siège et centre logistique automatisé Quai 30), Damart, Auchan Retail, Décathlon, Kiabi : autant de cas d'usage réels pour des ateliers sur relances clients, devis, gestion documentaire et reporting.",
@@ -124,7 +124,7 @@ export const ROUBAIX_COPY: VilleCopy = {
           },
           {
             q: "Les outils installés sur les postes restent-ils utilisables après la session ?",
-            a: "Oui. Ce sont des comptes individuels que vos collaborateurs gardent : aucun verrou Axion-IA. Vous restez maître de vos abonnements et de vos données. La configuration réalisée pendant la session reste en place et reste reprenable par vos équipes.",
+            a: "Oui. Ce sont des comptes individuels que vos collaborateurs gardent : aucun verrou Axion-IA.com. Vous restez maître de vos abonnements et de vos données. La configuration réalisée pendant la session reste en place et reste reprenable par vos équipes.",
           },
           {
             q: "Pouvez-vous adapter le contenu à notre secteur — commerce, logistique ou textile ?",
@@ -140,14 +140,14 @@ export const ROUBAIX_COPY: VilleCopy = {
           },
           {
             q: "Que se passe-t-il en cas d'annulation ?",
-            a: "Plus l'annulation est anticipée, plus elle est neutre. Très anticipée : remboursement intégral. Quelques jours avant : participation partielle aux frais de consultant déjà bloqué. Très tardive : la session est reportable une fois sans frais sur les mois suivants.",
+            a: "L'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure). Au-delà de l'acompte, rien n'est dû à plus de 15 jours ouvrés avant la date ; entre 8 et 15 jours ouvrés, 50 % du prix HT restent dus, et 100 % à moins de 8 jours ouvrés (jamais moins que l'acompte). La session est reportable une fois sans frais, dans les 3 mois.",
           },
         ],
         guarantees:
-          "Créneau garanti dès la confirmation de réservation à Roubaix. En cas de problème technique de notre fait, session reportée et compensation. Outils opérationnels le soir même. Démos calibrées sur vos données anonymisées, vocabulaire ajusté à votre secteur roubaisien — commerce, logistique, textile ou numérique — et aucune session générique recyclée. Vous gardez la main sur vos comptes et vos données, sans dépendance Axion-IA.",
+          "Créneau garanti dès la confirmation de réservation à Roubaix. En cas de problème technique de notre fait, session reportée et compensation. Outils opérationnels le soir même. Démos calibrées sur vos données anonymisées, vocabulaire ajusté à votre secteur roubaisien — commerce, logistique, textile ou numérique — et aucune session générique recyclée. Vous gardez la main sur vos comptes et vos données, sans dépendance Axion-IA.com.",
       },
       en: {
-        hero: "Axion-IA anime à Roubaix des formations IA en entreprise sur site, dans vos locaux. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés et configurés sur leur poste, prêts à servir leur travail réel dès le lendemain. Le tissu roubaisien — héritage VPC reconverti en e-commerce avec La Redoute et Damart, RetailTech de Blanchemaille by EuraTechnologies, datacenters RBX d'OVHcloud et filières textiles de l'écoquartier de l'Union — combine contraintes métier historiques et besoins numériques concrets. Le format d'entrée « Formation 4 heures » démarre à {{price:intervention-4h|flat}} pour 2 à 15 personnes. Différenciateur : chaque démo s'appuie sur vos propres documents anonymisés (relances, devis, fiches produit, reporting), pas sur des cas génériques recyclés.",
+        hero: "Axion-IA.com anime à Roubaix des formations IA en entreprise sur site, dans vos locaux. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés et configurés sur leur poste, prêts à servir leur travail réel dès le lendemain. Le tissu roubaisien — héritage VPC reconverti en e-commerce avec La Redoute et Damart, RetailTech de Blanchemaille by EuraTechnologies, datacenters RBX d'OVHcloud et filières textiles de l'écoquartier de l'Union — combine contraintes métier historiques et besoins numériques concrets. Le format d'entrée « Formation 4 heures » démarre à {{price:intervention-4h|flat}} pour 2 à 15 personnes. Différenciateur : chaque démo s'appuie sur vos propres documents anonymisés (relances, devis, fiches produit, reporting), pas sur des cas génériques recyclés.",
         whyHere: [
           "Roubaix concentre 8 500 établissements actifs autour du commerce de détail, de l'informatique et du numérique : nos sessions sont calibrées par métier, du marchand en ligne héritier de la VPC au studio de la Plaine Images.",
           "L'héritage e-commerce est partout — La Redoute (siège et centre logistique automatisé Quai 30), Damart, Auchan Retail, Décathlon, Kiabi : autant de cas d'usage réels pour des ateliers sur relances clients, devis, gestion documentaire et reporting.",
@@ -220,7 +220,7 @@ export const ROUBAIX_COPY: VilleCopy = {
           },
           {
             q: "Les outils installés sur les postes restent-ils utilisables après la session ?",
-            a: "Oui. Ce sont des comptes individuels que vos collaborateurs gardent : aucun verrou Axion-IA. Vous restez maître de vos abonnements et de vos données. La configuration réalisée pendant la session reste en place et reste reprenable par vos équipes.",
+            a: "Oui. Ce sont des comptes individuels que vos collaborateurs gardent : aucun verrou Axion-IA.com. Vous restez maître de vos abonnements et de vos données. La configuration réalisée pendant la session reste en place et reste reprenable par vos équipes.",
           },
           {
             q: "Pouvez-vous adapter le contenu à notre secteur — commerce, logistique ou textile ?",
@@ -236,16 +236,16 @@ export const ROUBAIX_COPY: VilleCopy = {
           },
           {
             q: "Que se passe-t-il en cas d'annulation ?",
-            a: "Plus l'annulation est anticipée, plus elle est neutre. Très anticipée : remboursement intégral. Quelques jours avant : participation partielle aux frais de consultant déjà bloqué. Très tardive : la session est reportable une fois sans frais sur les mois suivants.",
+            a: "L'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure). Au-delà de l'acompte, rien n'est dû à plus de 15 jours ouvrés avant la date ; entre 8 et 15 jours ouvrés, 50 % du prix HT restent dus, et 100 % à moins de 8 jours ouvrés (jamais moins que l'acompte). La session est reportable une fois sans frais, dans les 3 mois.",
           },
         ],
         guarantees:
-          "Créneau garanti dès la confirmation de réservation à Roubaix. En cas de problème technique de notre fait, session reportée et compensation. Outils opérationnels le soir même. Démos calibrées sur vos données anonymisées, vocabulaire ajusté à votre secteur roubaisien — commerce, logistique, textile ou numérique — et aucune session générique recyclée. Vous gardez la main sur vos comptes et vos données, sans dépendance Axion-IA.",
+          "Créneau garanti dès la confirmation de réservation à Roubaix. En cas de problème technique de notre fait, session reportée et compensation. Outils opérationnels le soir même. Démos calibrées sur vos données anonymisées, vocabulaire ajusté à votre secteur roubaisien — commerce, logistique, textile ou numérique — et aucune session générique recyclée. Vous gardez la main sur vos comptes et vos données, sans dépendance Axion-IA.com.",
       },
     },
     sitesWeb: {
       fr: {
-        hero: "Roubaix est le berceau historique de la vente par correspondance française devenu pôle e-commerce, RetailTech et cloud souverain : La Redoute et Damart y ont leur siège, OVHcloud y est né en 1999 et y exploite ses datacenters RBX, et Blanchemaille by EuraTechnologies — l'incubateur 100 % e-commerce installé dans les anciens locaux de La Redoute — y concentre une cinquantaine de jeunes pousses du commerce connecté. Axion-IA conçoit à Roubaix des sites web et des plateformes SaaS augmentés par l'IA pour ce tissu : marchands en ligne, RetailTech de Blanchemaille, acteurs textile de l'écoquartier de l'Union et PME de distribution. UX/UI, mobile, e-commerce multi-CMS et briques IA (recherche sémantique, chatbot RAG, agents) — code sur mesure, hébergement en Union européenne conforme RGPD, zéro dépendance éditeur.",
+        hero: "Roubaix est le berceau historique de la vente par correspondance française devenu pôle e-commerce, RetailTech et cloud souverain : La Redoute et Damart y ont leur siège, OVHcloud y est né en 1999 et y exploite ses datacenters RBX, et Blanchemaille by EuraTechnologies — l'incubateur 100 % e-commerce installé dans les anciens locaux de La Redoute — y concentre une cinquantaine de jeunes pousses du commerce connecté. Axion-IA.com conçoit à Roubaix des sites web et des plateformes SaaS augmentés par l'IA pour ce tissu : marchands en ligne, RetailTech de Blanchemaille, acteurs textile de l'écoquartier de l'Union et PME de distribution. UX/UI, mobile, e-commerce multi-CMS et briques IA (recherche sémantique, chatbot RAG, agents) — code sur mesure, hébergement en Union européenne conforme RGPD, zéro dépendance éditeur.",
         whyHere: [
           "Roubaix concentre l'héritage VPC reconverti en e-commerce : La Redoute (siège + centre logistique automatisé Quai 30) et Damart (catalogue lancé en 1954) y côtoient une nouvelle génération de marchands en ligne — nos plateformes IA s'adressent directement à ce socle distribution.",
           "Blanchemaille by EuraTechnologies, incubateur RetailTech 100 % e-commerce installé dans les anciens locaux de La Redoute, regroupe une cinquantaine de structures du commerce connecté : nous y construisons des SaaS IA-native (search sémantique, recommandation, agents conversationnels) pour scale-ups et éditeurs.",
@@ -328,10 +328,10 @@ export const ROUBAIX_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Engagement Axion-IA à Roubaix : devis remis à partir de 24 à 48 h selon la complexité, périmètre et livrables définis avant signature. Conception UX/UI et mobile-first, e-commerce multi-CMS et briques IA (recherche sémantique, chatbot RAG, agents) développées sur vos données réelles. Hébergement en Union européenne conforme RGPD par défaut, infrastructure cloud souveraine type OVHcloud/SecNumCloud disponible selon votre métier. Code et contenus vous appartiennent, sans dépendance éditeur : la plateforme reste reprenable en interne ou par tout intégrateur de la métropole lilloise.",
+          "Engagement Axion-IA.com à Roubaix : devis remis à partir de 24 à 48 h selon la complexité, périmètre et livrables définis avant signature. Conception UX/UI et mobile-first, e-commerce multi-CMS et briques IA (recherche sémantique, chatbot RAG, agents) développées sur vos données réelles. Hébergement en Union européenne conforme RGPD par défaut, infrastructure cloud souveraine type OVHcloud/SecNumCloud disponible selon votre métier. Code et contenus vous appartiennent, sans dépendance éditeur : la plateforme reste reprenable en interne ou par tout intégrateur de la métropole lilloise.",
       },
       en: {
-        hero: "Roubaix is the historic cradle of French mail-order retail turned e-commerce, RetailTech and sovereign-cloud hub: La Redoute and Damart are headquartered here, OVHcloud was founded here in 1999 and runs its RBX datacenters here, and Blanchemaille by EuraTechnologies — the 100% e-commerce incubator set up in La Redoute's former premises — gathers some fifty connected-commerce startups. In Roubaix, Axion-IA designs AI-augmented websites and SaaS platforms for this fabric: online merchants, Blanchemaille RetailTech, textile players of the Union eco-district and distribution SMEs. UX/UI, mobile, multi-CMS e-commerce and AI building blocks (semantic search, RAG chatbot, agents) — custom code, EU hosting compliant with GDPR, zero vendor lock-in.",
+        hero: "Roubaix is the historic cradle of French mail-order retail turned e-commerce, RetailTech and sovereign-cloud hub: La Redoute and Damart are headquartered here, OVHcloud was founded here in 1999 and runs its RBX datacenters here, and Blanchemaille by EuraTechnologies — the 100% e-commerce incubator set up in La Redoute's former premises — gathers some fifty connected-commerce startups. In Roubaix, Axion-IA.com designs AI-augmented websites and SaaS platforms for this fabric: online merchants, Blanchemaille RetailTech, textile players of the Union eco-district and distribution SMEs. UX/UI, mobile, multi-CMS e-commerce and AI building blocks (semantic search, RAG chatbot, agents) — custom code, EU hosting compliant with GDPR, zero vendor lock-in.",
         whyHere: [
           "Roubaix concentrates a mail-order heritage reconverted into e-commerce: La Redoute (HQ + automated Quai 30 logistics centre) and Damart (catalogue launched in 1954) sit alongside a new generation of online merchants — our AI platforms speak directly to this distribution base.",
           "Blanchemaille by EuraTechnologies, the 100% e-commerce RetailTech incubator set up in La Redoute's former premises, gathers some fifty connected-commerce ventures: we build AI-native SaaS there (semantic search, recommendation, conversational agents) for scale-ups and software publishers.",
@@ -414,15 +414,15 @@ export const ROUBAIX_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Axion-IA commitment in Roubaix: quote delivered from 24 to 48 h depending on complexity, scope and deliverables defined before signature. UX/UI and mobile-first design, multi-CMS e-commerce and AI building blocks (semantic search, RAG chatbot, agents) developed on your real data. EU hosting GDPR-compliant by default, sovereign cloud infrastructure such as OVHcloud/SecNumCloud available depending on your business. Code and content belong to you, with no vendor lock-in: the platform remains reclaimable in-house or by any integrator of the Lille metropolitan area.",
+          "Axion-IA.com commitment in Roubaix: quote delivered from 24 to 48 h depending on complexity, scope and deliverables defined before signature. UX/UI and mobile-first design, multi-CMS e-commerce and AI building blocks (semantic search, RAG chatbot, agents) developed on your real data. EU hosting GDPR-compliant by default, sovereign cloud infrastructure such as OVHcloud/SecNumCloud available depending on your business. Code and content belong to you, with no vendor lock-in: the platform remains reclaimable in-house or by any integrator of the Lille metropolitan area.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA se déplace-t-il physiquement à Roubaix pour les audits et interventions ?",
-      a: "Oui. Williams et l'équipe Axion-IA se déplacent sur site à Roubaix pour les audits, interventions collectives et implémentations. Le format présentiel est privilégié pour les sessions de travail sur vos outils et données réels. Les échanges de cadrage peuvent se tenir en visioconférence selon votre préférence.",
+      q: "Intervenez-vous à Roubaix pour les audits et interventions ?",
+      a: "Oui. Williams et l'équipe Axion-IA.com interviennent sur site à Roubaix pour les audits, interventions collectives et implémentations. Le format présentiel est privilégié pour les sessions de travail sur vos outils et données réels. Les échanges de cadrage peuvent se tenir en visioconférence selon votre préférence.",
     },
     {
       q: "Quels sont les tarifs pour un audit IA d'une PME roubaisienne ?",
@@ -430,14 +430,14 @@ export const ROUBAIX_COPY: VilleCopy = {
     },
     {
       q: "Nos équipes travaillent en logistique et textile — vos interventions sont-elles adaptées à ces secteurs ?",
-      a: "Les interventions Axion-IA s'appuient sur des cas d'usage issus de votre secteur réel : gestion de commandes, suivi fournisseurs, contrôle qualité documentaire, relances clients. Aucun contenu générique — les exercices pratiques utilisent vos propres données ou des jeux de données représentatifs de votre activité.",
+      a: "Les interventions Axion-IA.com s'appuient sur des cas d'usage issus de votre secteur réel : gestion de commandes, suivi fournisseurs, contrôle qualité documentaire, relances clients. Aucun contenu générique — les exercices pratiques utilisent vos propres données ou des jeux de données représentatifs de votre activité.",
     },
     {
       q: "Quel budget prévoir pour une première implémentation IA dans une TPE roubaisienne ?",
       a: "Une implémentation démarre à {{price:impl-poc|entry}} — cela couvre le développement d'un outil ciblé (agent de relance, générateur de devis, assistant FAQ interne) et son intégration à vos outils existants. Pour une TPE, nous recommandons de commencer par un Audit sur place à {{price:audit-flash|flat}} pour valider le chantier avant d'engager le budget d'implémentation.",
     },
     {
-      q: "Comment Axion-IA garantit-il la conformité RGPD lors des interventions à Roubaix ?",
+      q: "Comment Axion-IA.com garantit-il la conformité RGPD lors des interventions à Roubaix ?",
       a: "Nos interventions respectent le RGPD : aucune donnée client n'est transmise à des modèles tiers sans accord explicite, les outils déployés peuvent fonctionner en environnement privé (on-premise ou cloud souverain). Nous documentons les flux de données dans chaque implémentation et fournissons les éléments nécessaires à votre DPO.",
     },
     {

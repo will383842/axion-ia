@@ -51,7 +51,7 @@ import {
   prixAffichable,
 } from "@/content/pricing";
 import { CLIENT_SECTORS } from "@/content/sectors";
-import { getVillesCoreIndexableNow } from "@/content/villes/core";
+import { getVillesCitablesMaillage } from "@/content/villes/core";
 import { buildServiceJsonLd, buildFaqJsonLd, buildHowToJsonLd } from "@/lib/seo";
 
 interface Props {
@@ -125,7 +125,7 @@ export function AuditDetailPage({ tier, locale }: Props): ReactNode {
     {
       icon: GraduationCap,
       label: isFr ? "Intervenant" : "Consultant",
-      value: isFr ? "Un expert IA Axion-IA" : "An Axion-IA AI expert",
+      value: isFr ? "Un expert IA Axion-IA.com" : "An Axion-IA.com AI expert",
     },
     {
       icon: ShieldCheck,
@@ -140,7 +140,7 @@ export function AuditDetailPage({ tier, locale }: Props): ReactNode {
   const serviceJsonLd = buildServiceJsonLd({
     locale,
     path,
-    name: `${isFr ? config.titleFr : config.titleEn} · Axion-IA`,
+    name: `${isFr ? config.titleFr : config.titleEn} · Axion-IA.com`,
     description: isFr ? config.promiseFr : config.promiseEn,
     serviceType: "AI audit",
   });
@@ -179,7 +179,7 @@ export function AuditDetailPage({ tier, locale }: Props): ReactNode {
     };
   });
 
-  const villes = getVillesCoreIndexableNow().slice(0, 48);
+  const villes = getVillesCitablesMaillage().slice(0, 48);
 
   return (
     <>
@@ -202,16 +202,16 @@ export function AuditDetailPage({ tier, locale }: Props): ReactNode {
           <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
             <div className="max-w-2xl">
               <h1 className="display-editorial text-fg">
-                {isFr ? config.titleFr : config.titleEn}{" "}
+                {isFr ? (config.h1Fr ?? config.titleFr) : config.titleEn}{" "}
                 <span
                   className="text-terracotta-deep mx-2 italic"
                   style={{ fontFamily: "var(--font-serif)" }}
                 >
-                  {isFr ? config.titleEmFr : config.titleEmEn}
+                  {isFr ? (config.h1EmFr ?? config.titleEmFr) : config.titleEmEn}
                 </span>
               </h1>
               <p className="text-fg-soft mt-6 text-lg leading-relaxed md:text-xl" data-speakable>
-                {isFr ? config.promiseFr : config.promiseEn}
+                {isFr ? (config.reponseDirecteFr ?? config.promiseFr) : config.promiseEn}
               </p>
               <ul className="mt-6 flex flex-wrap gap-2">
                 {(isFr ? config.chipsFr : config.chipsEn).map((chip) => (
@@ -442,8 +442,8 @@ export function AuditDetailPage({ tier, locale }: Props): ReactNode {
                     src={`/illustrations/secteurs/${s.slug}.avif`}
                     alt={
                       isFr
-                        ? `Audit IA « ${config.titleFr} » pour ${s.fullFr} — Axion-IA`
-                        : `AI audit "${config.titleEn}" for ${s.fullFr} — Axion-IA`
+                        ? `Audit IA « ${config.titleFr} » pour ${s.fullFr} — Axion-IA.com`
+                        : `AI audit "${config.titleEn}" for ${s.fullFr} — Axion-IA.com`
                     }
                     fill
                     sizes="(min-width: 1024px) 20vw, (min-width: 768px) 33vw, (min-width: 479px) 50vw, 100vw"

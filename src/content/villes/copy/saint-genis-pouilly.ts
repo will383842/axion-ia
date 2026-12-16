@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_GENIS_POUILLY_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Genis-Pouilly (01), commune du pays de Gex dans l'Ain, est positionnée à la frontière suisse immédiate (Genève). Proximité notable du CERN (Organisation européenne pour la recherche nucléaire). Tissu économie frontalière dynamique, PME tertiaires et technologiques, TPE artisans BTP, commerces. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Saint-Genis-Pouilly (01), commune du pays de Gex dans l'Ain, est positionnée à la frontière suisse immédiate (Genève). Proximité notable du CERN (Organisation européenne pour la recherche nucléaire). Tissu économie frontalière dynamique, PME tertiaires et technologiques, TPE artisans BTP, commerces. Axion-IA.com y mène ses missions auprès des organisations locales.",
   pitchEn:
-    "Saint-Genis-Pouilly (01), commune du pays de Gex dans l'Ain, est positionnée à la frontière suisse immédiate (Genève). Proximité notable du CERN (Organisation européenne pour la recherche nucléaire). Tissu économie frontalière dynamique, PME tertiaires et technologiques, TPE artisans BTP, commerces. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Saint-Genis-Pouilly (01), commune du pays de Gex dans l'Ain, est positionnée à la frontière suisse immédiate (Genève). Proximité notable du CERN (Organisation européenne pour la recherche nucléaire). Tissu économie frontalière dynamique, PME tertiaires et technologiques, TPE artisans BTP, commerces. Axion-IA.com y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Genis-Pouilly (01). Nous accompagnons tous types d'activités : PME tertiaires et technologiques pays de Gex (proximité CERN), économie frontalière Genève, TPE artisans BTP, commerçants, indépendants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Genis-Pouilly (01). Nous accompagnons tous types d'activités : PME tertiaires et technologiques pays de Gex (proximité CERN), économie frontalière Genève, TPE artisans BTP, commerçants, indépendants et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Genis-Pouilly (01). Nous accompagnons tous types d'activités : PME tertiaires et technologiques pays de Gex (proximité CERN), économie frontalière Genève, TPE artisans BTP, commerçants, indépendants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Genis-Pouilly (01). Nous accompagnons tous types d'activités : PME tertiaires et technologiques pays de Gex (proximité CERN), économie frontalière Genève, TPE artisans BTP, commerçants, indépendants et services aux entreprises.",
   seoHook: "économie frontalière & technologiques",
   ecosystemFr:
     "Saint-Genis-Pouilly est positionnée dans le pays de Gex, à la frontière suisse immédiate (Genève). Proximité du CERN (centre de recherche nucléaire international). Économie frontalière très dynamique : PME tertiaires et technologiques, commerces transfrontaliers, TPE artisanat BTP.",
@@ -48,8 +48,8 @@ export const SAINT_GENIS_POUILLY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Genis-Pouilly et pays de Gex ?",
-      a: "Oui, Axion-IA intervient à Saint-Genis-Pouilly et tout le pays de Gex (Ferney-Voltaire à 5 min, Gex à 10 min, Divonne-les-Bains, Prévessin-Moëns). Genève à 15 min. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Genis-Pouilly et pays de Gex ?",
+      a: "Oui. Nous intervenons à Saint-Genis-Pouilly et dans tout le pays de Gex (Ferney-Voltaire, Gex, Divonne-les-Bains, Prévessin-Moëns), sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME technologiques proximité CERN ?",
@@ -65,7 +65,7 @@ export const SAINT_GENIS_POUILLY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Genis-Pouilly ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Genis-Pouilly, comme partout en France, ou à distance.",
     },
   ],
 };

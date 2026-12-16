@@ -24,12 +24,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: "/recherche",
     title:
       locale === "fr"
-        ? "Recherche · articles, villes, services IA · Axion-IA"
-        : "Search · AI articles, cities, services · Axion-IA",
+        ? "Recherche · articles, villes, services IA · Axion-IA.com"
+        : "Search · AI articles, cities, services · Axion-IA.com",
     description:
       locale === "fr"
-        ? "Cherchez partout sur Axion-IA : articles, villes, services et base de connaissances."
-        : "Search across Axion-IA: articles, cities, services and knowledge base.",
+        ? "Cherchez partout sur Axion-IA.com : articles, villes, services et base de connaissances."
+        : "Search across Axion-IA.com: articles, cities, services and knowledge base.",
     alternates: { fr: "/recherche", en: "/search" },
   });
   return { ...meta, robots: { index: false, follow: true } };
@@ -66,8 +66,8 @@ export default async function SearchPage({ params, searchParams }: Props) {
         titleEm={isFr ? "base de connaissances" : "knowledge base"}
         description={
           isFr
-            ? "Cherchez partout sur Axion-IA : articles, villes, services et base de connaissances. Tapez un mot-clé, une ville ou un métier."
-            : "Search across Axion-IA: articles, cities, services and knowledge base. Type a keyword, a city or a profession."
+            ? "Cherchez partout sur Axion-IA.com : articles, villes, services et base de connaissances. Tapez un mot-clé, une ville ou un métier."
+            : "Search across Axion-IA.com: articles, cities, services and knowledge base. Type a keyword, a city or a profession."
         }
       />
       <Section>
@@ -83,8 +83,8 @@ export default async function SearchPage({ params, searchParams }: Props) {
               defaultValue={q}
               placeholder={
                 isFr
-                  ? "Ex : Grenoble, formation IA, audit, RAG…"
-                  : "e.g. Grenoble, AI training, audit, RAG…"
+                  ? "Ex : Lyon, formation IA, audit, RAG…"
+                  : "e.g. Lyon, AI training, audit, RAG…"
               }
               className="border-border bg-bg text-fg focus-visible:border-primary focus-visible:ring-primary/20 flex h-11 flex-1 rounded-sm border px-3 py-2 text-base focus-visible:ring-4 focus-visible:outline-none"
             />

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FLORENSAC_COPY: VilleCopy = {
   pitchFr:
-    "Florensac (34), commune viticole de l'Hérault entre Pézenas et Agde, au cœur du vignoble languedocien près du bassin de Thau. Cave coopérative réputée. Tissu TPE viticoles, PME négoce vin, artisans, commerces, tourisme littoral et œnotourisme. Axion-IA couvre les activités professionnelles du bassin.",
+    "Florensac (34), commune viticole de l'Hérault entre Pézenas et Agde, au cœur du vignoble languedocien près du bassin de Thau. Cave coopérative réputée. Tissu TPE viticoles, PME négoce vin, artisans, commerces, tourisme littoral et œnotourisme. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Florensac (34), commune viticole de l'Hérault entre Pézenas et Agde, au cœur du vignoble languedocien près du bassin de Thau. Cave coopérative réputée. Tissu TPE viticoles, PME négoce vin, artisans, commerces, tourisme littoral et œnotourisme. Axion-IA couvre les activités professionnelles du bassin.",
+    "Florensac (34), commune viticole de l'Hérault entre Pézenas et Agde, au cœur du vignoble languedocien près du bassin de Thau. Cave coopérative réputée. Tissu TPE viticoles, PME négoce vin, artisans, commerces, tourisme littoral et œnotourisme. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Florensac (34). Nous accompagnons tous types d'activités : domaines viticoles, caves coopératives, PME négoce vin, TPE artisans, commerçants, indépendants, professions libérales et acteurs du tourisme littoral héraultais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Florensac (34). Nous accompagnons tous types d'activités : domaines viticoles, caves coopératives, PME négoce vin, TPE artisans, commerçants, indépendants, professions libérales et acteurs du tourisme littoral héraultais.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Florensac (34). Nous accompagnons tous types d'activités : domaines viticoles, caves coopératives, PME négoce vin, TPE artisans, commerçants, indépendants, professions libérales et acteurs du tourisme littoral héraultais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Florensac (34). Nous accompagnons tous types d'activités : domaines viticoles, caves coopératives, PME négoce vin, TPE artisans, commerçants, indépendants, professions libérales et acteurs du tourisme littoral héraultais.",
   seoHook: "viticulture caves & négoce vin",
   ecosystemFr:
     "Florensac est une commune viticole de l'Hérault entre Pézenas et Agde, à proximité du bassin de Thau et du littoral méditerranéen. Cave coopérative historique. Tissu TPE domaines viticoles, PME négoce vin, artisans BTP, commerces de proximité, tourisme balnéaire (Agde, Cap d'Agde) et œnotourisme.",
@@ -48,8 +48,8 @@ export const FLORENSAC_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Florensac et secteur Agde-Pézenas ?",
-      a: "Oui, Axion-IA intervient à Florensac et tout le secteur Agde-Pézenas (Pomerols, Castelnau-de-Guers, Bessan, Marseillan). Couverture étendue au bassin de Thau et littoral héraultais.",
+      q: "Axion-IA.com intervient-il à Florensac et secteur Agde-Pézenas ?",
+      a: "Oui, Axion-IA.com intervient à Florensac et tout le secteur Agde-Pézenas (Pomerols, Castelnau-de-Guers, Bessan, Marseillan). Couverture étendue au bassin de Thau et littoral héraultais.",
     },
     {
       q: "Travaillez-vous avec les caves coopératives et domaines viticoles ?",
@@ -65,7 +65,7 @@ export const FLORENSAC_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission sur Florensac ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans le forfait secteur Agde-Pézenas.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

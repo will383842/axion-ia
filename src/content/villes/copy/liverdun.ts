@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LIVERDUN_COPY: VilleCopy = {
   pitchFr:
-    "Liverdun (54), cité médiévale perchée sur un méandre de la Moselle en Meurthe-et-Moselle, est connue pour son viaduc ferroviaire et son patrimoine historique. Tissu TPE/PME artisans, commerces, services, tourisme patrimonial, viticulture locale et acteurs résidentiels. Axion-IA collabore avec toutes les structures locales.",
+    "Liverdun (54), cité médiévale perchée sur un méandre de la Moselle en Meurthe-et-Moselle, est connue pour son viaduc ferroviaire et son patrimoine historique. Tissu TPE/PME artisans, commerces, services, tourisme patrimonial, viticulture locale et acteurs résidentiels. Axion-IA.com collabore avec toutes les structures locales.",
   pitchEn:
-    "Liverdun (54), cité médiévale perchée sur un méandre de la Moselle en Meurthe-et-Moselle, est connue pour son viaduc ferroviaire et son patrimoine historique. Tissu TPE/PME artisans, commerces, services, tourisme patrimonial, viticulture locale et acteurs résidentiels. Axion-IA collabore avec toutes les structures locales.",
+    "Liverdun (54), cité médiévale perchée sur un méandre de la Moselle en Meurthe-et-Moselle, est connue pour son viaduc ferroviaire et son patrimoine historique. Tissu TPE/PME artisans, commerces, services, tourisme patrimonial, viticulture locale et acteurs résidentiels. Axion-IA.com collabore avec toutes les structures locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Liverdun (54). Nous accompagnons tous types d'activités : TPE/PME artisans et commerces, professions de services, acteurs du tourisme patrimonial, viticulteurs et entrepreneurs liverdunois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Liverdun (54). Nous accompagnons tous types d'activités : TPE/PME artisans et commerces, professions de services, acteurs du tourisme patrimonial, viticulteurs et entrepreneurs liverdunois.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Liverdun (54). Nous accompagnons tous types d'activités : TPE/PME artisans et commerces, professions de services, acteurs du tourisme patrimonial, viticulteurs et entrepreneurs liverdunois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Liverdun (54). Nous accompagnons tous types d'activités : TPE/PME artisans et commerces, professions de services, acteurs du tourisme patrimonial, viticulteurs et entrepreneurs liverdunois.",
   ecosystemFr:
     "Liverdun est une cité médiévale perchée sur un méandre de la Moselle, à l'ouest de Nancy, célèbre pour son viaduc ferroviaire et son patrimoine. Tissu TPE/PME artisans, commerces de proximité, services, tourisme patrimonial, viticulture des Côtes-de-Toul, dynamique résidentielle.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const LIVERDUN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Liverdun ?",
-      a: "Oui, Axion-IA intervient à Liverdun et dans les communes voisines (Frouard, Pompey, Champigneulles, Toul). Consultants via gare SNCF Liverdun ou autoroute A31.",
+      q: "Axion-IA.com intervient-il à Liverdun ?",
+      a: "Oui, Axion-IA.com intervient à Liverdun et dans les communes voisines (Frouard, Pompey, Champigneulles, Toul).",
     },
     {
       q: "Travaillez-vous avec les artisans et commerçants liverdunois ?",
@@ -65,7 +65,7 @@ export const LIVERDUN_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Liverdun ?",
-      a: "Nos consultants se déplacent via gare SNCF Liverdun (ligne Nancy–Paris) ou autoroute A31. Position stratégique entre Nancy (20 min) et Toul (15 min).",
+      a: "Nos consultants interviennent sur site à Liverdun, après un premier échange de cadrage.",
     },
   ],
 };

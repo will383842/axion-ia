@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VIF_COPY: VilleCopy = {
   pitchFr:
-    "Vif (38), commune du sud grenoblois dans la vallée de la Gresse, conjugue caractère résidentiel péri-urbain et tissu local de TPE/PME. Activité économique mixte : artisanat BTP, commerces, professions libérales, agriculture résiduelle, services. Axion-IA y conduit ses missions auprès des entreprises locales du sud-grenoblois rural.",
+    "Vif (38), commune du sud grenoblois dans la vallée de la Gresse, conjugue caractère résidentiel péri-urbain et tissu local de TPE/PME. Activité économique mixte : artisanat BTP, commerces, professions libérales, agriculture résiduelle, services. Axion-IA.com y conduit ses missions auprès des entreprises locales du sud-grenoblois rural.",
   pitchEn:
-    "Vif (38), commune du sud grenoblois dans la vallée de la Gresse, conjugue caractère résidentiel péri-urbain et tissu local de TPE/PME. Activité économique mixte : artisanat BTP, commerces, professions libérales, agriculture résiduelle, services. Axion-IA y conduit ses missions auprès des entreprises locales du sud-grenoblois rural.",
+    "Vif (38), commune du sud grenoblois dans la vallée de la Gresse, conjugue caractère résidentiel péri-urbain et tissu local de TPE/PME. Activité économique mixte : artisanat BTP, commerces, professions libérales, agriculture résiduelle, services. Axion-IA.com y conduit ses missions auprès des entreprises locales du sud-grenoblois rural.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vif (38). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, agriculteurs et éleveurs de la vallée de la Gresse, professions libérales, indépendants, PME tertiaires et structures rurales du sud-grenoblois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vif (38). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, agriculteurs et éleveurs de la vallée de la Gresse, professions libérales, indépendants, PME tertiaires et structures rurales du sud-grenoblois.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vif (38). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, agriculteurs et éleveurs de la vallée de la Gresse, professions libérales, indépendants, PME tertiaires et structures rurales du sud-grenoblois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vif (38). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, agriculteurs et éleveurs de la vallée de la Gresse, professions libérales, indépendants, PME tertiaires et structures rurales du sud-grenoblois.",
   seoHook: "agriculture élevage & services aux",
   ecosystemFr:
     "Vif est positionnée dans la partie haute de la vallée de la Gresse, au sud immédiat de la Métropole grenobloise. Tissu économique péri-urbain mixte : TPE artisanat BTP (BTP rural, second œuvre), commerces de proximité, professions libérales installées, activité agricole résiduelle (élevage bovin, pâtures alpines périphériques). Position géographique vers Vercors et Trièves.",
@@ -48,8 +48,8 @@ export const VIF_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Vif et sud-grenoblois rural ?",
-      a: "Oui, Axion-IA intervient à Vif et tout le sud grenoblois rural (Varces-Allières-et-Risset, Saint-Paul-de-Varces, Le Gua, Miribel-Lanchâtre, Monestier-de-Clermont à 30 min). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Vif et sud-grenoblois rural ?",
+      a: "Oui. Axion-IA.com intervient à Vif et dans tout le sud grenoblois rural : Varces-Allières-et-Risset, Saint-Paul-de-Varces, Le Gua, Miribel-Lanchâtre et Monestier-de-Clermont. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les agriculteurs et éleveurs vifards ?",
@@ -65,7 +65,7 @@ export const VIF_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention rurale ?",
-      a: "Sur place ou à distance, selon votre besoin. Pour les missions de plusieurs jours en zone rurale, un hébergement local est possible.",
+      a: "Sur place ou à distance, selon votre besoin.",
     },
   ],
 };

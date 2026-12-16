@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const CAGNES_SUR_MER_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Cagnes-sur-Mer, quatrième commune des Alpes-Maritimes avec 53 354 habitants, intégrée à la Métropole Nice Côte d'Azur. Située entre Saint-Laurent-du-Var et Villeneuve-Loubet sur le littoral méditerranéen, la ville s'appuie sur un tissu de près de 6 000 établissements actifs orientés commerce, tourisme, BTP et services. Notre cabinet IA opérationnelle se déplace sur site pour auditer, prototyper et déployer des automatisations métier concrètes (devis, relances, planning, OCR factures), avec un focus marqué TPE-PME et un complément ETI ponctuel.",
+    "Axion-IA.com accompagne les TPE et PME de Cagnes-sur-Mer, quatrième commune des Alpes-Maritimes avec 53 354 habitants, intégrée à la Métropole Nice Côte d'Azur. Située entre Saint-Laurent-du-Var et Villeneuve-Loubet sur le littoral méditerranéen, la ville s'appuie sur un tissu de près de 6 000 établissements actifs orientés commerce, tourisme, BTP et services. Notre cabinet IA opérationnelle se déplace sur site pour auditer, prototyper et déployer des automatisations métier concrètes (devis, relances, planning, OCR factures), avec un focus marqué TPE-PME et un complément ETI ponctuel.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Cagnes-sur-Mer, quatrième commune des Alpes-Maritimes avec 53 354 habitants, intégrée à la Métropole Nice Côte d'Azur. Située entre Saint-Laurent-du-Var et Villeneuve-Loubet sur le littoral méditerranéen, la ville s'appuie sur un tissu de près de 6 000 établissements actifs orientés commerce, tourisme, BTP et services. Notre cabinet IA opérationnelle se déplace sur site pour auditer, prototyper et déployer des automatisations métier concrètes (devis, relances, planning, OCR factures), avec un focus marqué TPE-PME et un complément ETI ponctuel.",
+    "Axion-IA.com accompagne les TPE et PME de Cagnes-sur-Mer, quatrième commune des Alpes-Maritimes avec 53 354 habitants, intégrée à la Métropole Nice Côte d'Azur. Située entre Saint-Laurent-du-Var et Villeneuve-Loubet sur le littoral méditerranéen, la ville s'appuie sur un tissu de près de 6 000 établissements actifs orientés commerce, tourisme, BTP et services. Notre cabinet IA opérationnelle se déplace sur site pour auditer, prototyper et déployer des automatisations métier concrètes (devis, relances, planning, OCR factures), avec un focus marqué TPE-PME et un complément ETI ponctuel.",
   directAnswerFr:
-    "Axion-IA intervient à Cagnes-sur-Mer (Alpes-Maritimes, Métropole Nice Côte d'Azur) pour les TPE et PME locales du commerce de détail, de l'hôtellerie-restauration, du BTP et des activités immobilières. Williams se déplace sur site pour réaliser un Audit sur place 4h ({{price:audit-flash|flat}}), une intervention ciblée ({{price:intervention-4h|flat}}) ou une implémentation complète (à partir de {{price:impl-poc|entry}}). Toutes nos missions sont conduites en code custom (Python, Node, n8n self-host), sans no-code propriétaire, avec respect strict du RGPD et hébergement Europe.",
+    "Axion-IA.com intervient à Cagnes-sur-Mer (Alpes-Maritimes, Métropole Nice Côte d'Azur) pour les TPE et PME locales du commerce de détail, de l'hôtellerie-restauration, du BTP et des activités immobilières. Williams intervient sur site pour réaliser un Audit sur place 4h ({{price:audit-flash|flat}}), une intervention ciblée ({{price:intervention-4h|flat}}) ou une implémentation complète (à partir de {{price:impl-poc|entry}}). Toutes nos missions sont conduites en code custom (Python, Node, n8n self-host), sans no-code propriétaire, avec respect strict du RGPD et hébergement Europe.",
   directAnswerEn:
-    "Axion-IA intervient à Cagnes-sur-Mer (Alpes-Maritimes, Métropole Nice Côte d'Azur) pour les TPE et PME locales du commerce de détail, de l'hôtellerie-restauration, du BTP et des activités immobilières. Williams se déplace sur site pour réaliser un Audit sur place 4h ({{price:audit-flash|flat}}), une intervention ciblée ({{price:intervention-4h|flat}}) ou une implémentation complète (à partir de {{price:impl-poc|entry}}). Toutes nos missions sont conduites en code custom (Python, Node, n8n self-host), sans no-code propriétaire, avec respect strict du RGPD et hébergement Europe.",
+    "Axion-IA.com intervient à Cagnes-sur-Mer (Alpes-Maritimes, Métropole Nice Côte d'Azur) pour les TPE et PME locales du commerce de détail, de l'hôtellerie-restauration, du BTP et des activités immobilières. Williams intervient sur site pour réaliser un Audit sur place 4h ({{price:audit-flash|flat}}), une intervention ciblée ({{price:intervention-4h|flat}}) ou une implémentation complète (à partir de {{price:impl-poc|entry}}). Toutes nos missions sont conduites en code custom (Python, Node, n8n self-host), sans no-code propriétaire, avec respect strict du RGPD et hébergement Europe.",
   seoHook: "commerce, tourisme & BTP littoral",
   ecosystemFr:
     "Cagnes-sur-Mer concentre près de 6 000 établissements actifs autour du commerce de détail, du tourisme balnéaire (Cros-de-Cagnes), du BTP et des activités immobilières. La ville abrite l'Hippodrome de la Côte d'Azur inauguré en 1960, le Musée Renoir (ancienne résidence du peintre 1908-1919) et le Château-Musée Grimaldi. Sa position sur l'A8 (sorties 47 et 48) et ses deux gares SNCF (Cagnes-sur-Mer, Cros-de-Cagnes) la connectent au bassin d'emploi azuréen Nice-Antibes-Sophia Antipolis.",
@@ -51,7 +51,7 @@ export const CAGNES_SUR_MER_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Cagnes-sur-Mer des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, e-commerce multi-CMS, chatbot RAG ancré sur vos contenus, recherche sémantique et automatisations. Pensé pour le tissu local — commerçants et enseignes de l'orbite du Polygone Riviera, hôtellerie-restauration du Cros-de-Cagnes, agences immobilières du littoral, artisans BTP de la Z.A. Costamagna et PME agroalimentaires comme celles du Technopolis. Devis à partir de 24-48 h selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Cagnes-sur-Mer, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Cagnes-sur-Mer des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, e-commerce multi-CMS, chatbot RAG ancré sur vos contenus, recherche sémantique et automatisations. Pensé pour le tissu local — commerçants et enseignes de l'orbite du Polygone Riviera, hôtellerie-restauration du Cros-de-Cagnes, agences immobilières du littoral, artisans BTP de la Z.A. Costamagna et PME agroalimentaires comme celles du Technopolis. Devis à partir de 24-48 h selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Cagnes-sur-Mer, itérations à distance.",
         whyHere: [
           "Retail et e-commerce littoral : avec le Polygone Riviera (premier centre commercial à ciel ouvert de France, ~150 enseignes) à proximité, les commerçants cagnois ont besoin de vitrines omnicanal — boutique en ligne, click & collect, recherche produit sémantique — branchées sur WordPress, Shopify, WooCommerce ou PrestaShop.",
           "Tourisme et hôtellerie-restauration : pour le Cros-de-Cagnes, les hôtels et restaurants du bord de mer et les flux culturels du Musée Renoir et du Château-Musée Grimaldi, on construit réservation en ligne, FAQ multilingue automatisée et chatbot d'accueil.",
@@ -108,7 +108,7 @@ export const CAGNES_SUR_MER_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour acteurs du retail, du tourisme ou de l'événementiel (type Hippodrome de la Côte d'Azur) : refonte de plateformes, billetterie, design system, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour acteurs du retail, du tourisme ou de l'événementiel (type Hippodrome de la Côte d'Azur) : refonte de plateformes, billetterie, design system, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -137,7 +137,7 @@ export const CAGNES_SUR_MER_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site ou une boutique existante — un point clé pour les commerçants et hôtels cagnois en haute saison. Web Vitals, accessibilité et mobile contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la Métropole Nice Côte d'Azur ou repris en interne.",
       },
       en: {
-        hero: "In Cagnes-sur-Mer, Axion-IA designs and augments websites, online stores and SaaS platforms with built-in AI: bespoke UX/UI, multi-CMS e-commerce, RAG chatbot grounded in your content, semantic search and automations. Built for the local fabric — retailers around the Polygone Riviera mall, Cros-de-Cagnes hotels and restaurants, coastal real-estate agencies, BTP craftsmen of the Costamagna business park and agri-food SMEs like those at the Technopolis building. Quote from 24-48 h depending on complexity, EU/GDPR hosting, code and data yours. On-site Cagnes-sur-Mer kick-off, remote iterations.",
+        hero: "In Cagnes-sur-Mer, Axion-IA.com designs and augments websites, online stores and SaaS platforms with built-in AI: bespoke UX/UI, multi-CMS e-commerce, RAG chatbot grounded in your content, semantic search and automations. Built for the local fabric — retailers around the Polygone Riviera mall, Cros-de-Cagnes hotels and restaurants, coastal real-estate agencies, BTP craftsmen of the Costamagna business park and agri-food SMEs like those at the Technopolis building. Quote from 24-48 h depending on complexity, EU/GDPR hosting, code and data yours. On-site Cagnes-sur-Mer kick-off, remote iterations.",
         whyHere: [
           "Coastal retail and e-commerce: with Polygone Riviera (France's first open-air shopping centre, ~150 stores) nearby, Cagnes retailers need omnichannel storefronts — online shop, click & collect, semantic product search — plugged into WordPress, Shopify, WooCommerce or PrestaShop.",
           "Tourism and hospitality: for Cros-de-Cagnes, the seafront hotels and restaurants and the cultural footfall of the Renoir Museum and Château-Musée Grimaldi, we build online booking, automated multilingual FAQ and a welcome chatbot.",
@@ -194,7 +194,7 @@ export const CAGNES_SUR_MER_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Multi-year programmes for retail, tourism or events players (e.g. Hippodrome de la Côte d'Azur): platform rebuilds, ticketing, design system, dedicated Axion-IA product team.",
+              "Multi-year programmes for retail, tourism or events players (e.g. Hippodrome de la Côte d'Azur): platform rebuilds, ticketing, design system, dedicated Axion-IA.com product team.",
           },
         ],
         faq: [
@@ -227,28 +227,28 @@ export const CAGNES_SUR_MER_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA pour un audit IA à Cagnes-sur-Mer ?",
+      q: "Quels sont les tarifs Axion-IA.com pour un audit IA à Cagnes-sur-Mer ?",
       a: "L'Audit sur place 4h sur site à Cagnes-sur-Mer démarre à {{price:audit-flash|flat}} (cartographie processus + 3 quick wins). Une intervention ciblée est facturée {{price:intervention-4h|flat}}, une implémentation complète à partir de {{price:impl-poc|entry}}. Tarifs publics fixes, sans abonnement.",
     },
     {
-      q: "Williams se déplace-t-il vraiment à Cagnes-sur-Mer ?",
-      a: "Oui. Williams (fondateur Axion-IA) se déplace en personne à Cagnes-sur-Mer, généralement sous 5 jours ouvrés. L'accès s'effectue par l'A8 (sorties 47 ou 48), la gare SNCF de Cagnes-sur-Mer ou l'aéroport Nice Côte d'Azur situé à 13 km.",
+      q: "Intervenez-vous à Cagnes-sur-Mer ?",
+      a: "Oui. Nous intervenons sur place à Cagnes-sur-Mer, comme partout en France, ou à distance, généralement sous 5 jours ouvrés.",
     },
     {
-      q: "Quelles communes proches de Cagnes-sur-Mer couvrez-vous lors d'un déplacement ?",
-      a: "Lors d'un déplacement à Cagnes-sur-Mer, nous pouvons enchaîner des rendez-vous à Saint-Laurent-du-Var, Villeneuve-Loubet, La Colle-sur-Loup, Saint-Paul-de-Vence, Vence, La Gaude, Nice ou Antibes — toutes à moins de 25 minutes.",
+      q: "Quelles communes proches de Cagnes-sur-Mer couvrez-vous ?",
+      a: "Axion IA intervient partout en France, sur site ou à distance : à Cagnes-sur-Mer comme à Saint-Laurent-du-Var, Villeneuve-Loubet, La Colle-sur-Loup, Saint-Paul-de-Vence, Vence, La Gaude, Nice ou Antibes.",
     },
     {
-      q: "Quels secteurs cagnois Axion-IA accompagne-t-il en priorité ?",
+      q: "Quels secteurs cagnois Axion-IA.com accompagne-t-il en priorité ?",
       a: "Nos cas d'usage les plus fréquents à Cagnes-sur-Mer concernent le commerce de détail, l'hôtellerie-restauration du Cros-de-Cagnes, les artisans BTP, les agences immobilières et les cabinets de services aux entreprises — soit l'essentiel des 6 000 établissements actifs locaux.",
     },
     {
-      q: "Comment Axion-IA garantit-il la conformité RGPD à Cagnes-sur-Mer ?",
+      q: "Comment Axion-IA.com garantit-il la conformité RGPD à Cagnes-sur-Mer ?",
       a: "Toutes les implémentations IA livrées à Cagnes-sur-Mer reposent sur du code custom (Python, Node, n8n self-host) hébergé en Europe, avec minimisation des données, registre des traitements et clauses sous-traitance RGPD signées avant tout démarrage.",
     },
     {
-      q: "Axion-IA propose-t-il du no-code pour les TPE de Cagnes-sur-Mer ?",
-      a: "Non. Axion-IA ne propose pas de no-code propriétaire. Nous livrons exclusivement du code custom (Python, Node.js, n8n self-host) — vous restez propriétaire de vos automatisations, sans abonnement plateforme imposé.",
+      q: "Axion-IA.com propose-t-il du no-code pour les TPE de Cagnes-sur-Mer ?",
+      a: "Non. Axion-IA.com ne propose pas de no-code propriétaire. Nous livrons exclusivement du code custom (Python, Node.js, n8n self-host) — vous restez propriétaire de vos automatisations, sans abonnement plateforme imposé.",
     },
   ],
 };

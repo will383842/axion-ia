@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const DOL_DE_BRETAGNE_COPY: VilleCopy = {
   pitchFr:
-    "Dol-de-Bretagne (35), cité médiévale d'Ille-et-Vilaine célèbre pour sa cathédrale Saint-Samson, le marais de Dol et le Mont-Dol, conjugue tourisme patrimonial, artisanat, commerces de centre-ville historique, agriculture maraîchère et PME de services. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Dol-de-Bretagne (35), cité médiévale d'Ille-et-Vilaine célèbre pour sa cathédrale Saint-Samson, le marais de Dol et le Mont-Dol, conjugue tourisme patrimonial, artisanat, commerces de centre-ville historique, agriculture maraîchère et PME de services. Axion-IA.com y mène ses missions auprès des organisations locales.",
   pitchEn:
-    "Dol-de-Bretagne (35), cité médiévale d'Ille-et-Vilaine célèbre pour sa cathédrale Saint-Samson, le marais de Dol et le Mont-Dol, conjugue tourisme patrimonial, artisanat, commerces de centre-ville historique, agriculture maraîchère et PME de services. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Dol-de-Bretagne (35), cité médiévale d'Ille-et-Vilaine célèbre pour sa cathédrale Saint-Samson, le marais de Dol et le Mont-Dol, conjugue tourisme patrimonial, artisanat, commerces de centre-ville historique, agriculture maraîchère et PME de services. Axion-IA.com y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dol-de-Bretagne (35). Nous accompagnons TPE et PME : hôteliers-restaurateurs, commerces du centre historique, artisans, maraîchers du marais de Dol et PME de services. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dol-de-Bretagne (35). Nous accompagnons TPE et PME : hôteliers-restaurateurs, commerces du centre historique, artisans, maraîchers du marais de Dol et PME de services. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dol-de-Bretagne (35). Nous accompagnons TPE et PME : hôteliers-restaurateurs, commerces du centre historique, artisans, maraîchers du marais de Dol et PME de services. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dol-de-Bretagne (35). Nous accompagnons TPE et PME : hôteliers-restaurateurs, commerces du centre historique, artisans, maraîchers du marais de Dol et PME de services. Audit sur place sur mesure.",
   ecosystemFr:
     "Dol-de-Bretagne est une cité médiévale d'Ille-et-Vilaine entre Rennes et Saint-Malo, reconnue pour sa cathédrale Saint-Samson, le marais de Dol et le Mont-Dol. Son économie mêle tourisme patrimonial, hôtellerie-restauration, commerces du centre historique, artisanat, agriculture maraîchère fertile et PME de services aux entreprises.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const DOL_DE_BRETAGNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Dol-de-Bretagne et environs ?",
-      a: "Oui, Axion-IA intervient à Dol-de-Bretagne et dans tout le pays de Dol (Combourg, Pleine-Fougères, Pontorson, axe vers Saint-Malo et Mont-Saint-Michel). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Dol-de-Bretagne et environs ?",
+      a: "Oui, Axion-IA.com intervient à Dol-de-Bretagne et dans tout le pays de Dol (Combourg, Pleine-Fougères, Pontorson, axe vers Saint-Malo et Mont-Saint-Michel). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour un hôtel-restaurant à Dol ?",
@@ -65,7 +65,7 @@ export const DOL_DE_BRETAGNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Dol-de-Bretagne ?",
-      a: "Paris-Rennes en 1h25 (TGV direct), puis Rennes-Dol en 30 min (TER). Saint-Malo à 25 min. Mission sur site 1 à 5 jours selon le format.",
+      a: "Mission sur site 1 à 5 jours selon le format.",
     },
   ],
 };

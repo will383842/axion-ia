@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BEAUREPAIRE_COPY: VilleCopy = {
   pitchFr:
-    "Beaurepaire (38), commune du sud-Isère dans la plaine du Bas-Dauphiné, est positionnée entre Vienne et Romans-sur-Isère sur l'axe Lyon-Valence. Tissu agricole céréalier majeur, PME industrielles agroalimentaires, TPE artisans BTP, commerces. Axion-IA y mène ses missions auprès des organisations locales du Bas-Dauphiné méridional.",
+    "Beaurepaire (38), commune du sud-Isère dans la plaine du Bas-Dauphiné, est positionnée entre Vienne et Romans-sur-Isère sur l'axe Lyon-Valence. Tissu agricole céréalier majeur, PME industrielles agroalimentaires, TPE artisans BTP, commerces. Axion-IA.com y mène ses missions auprès des organisations locales du Bas-Dauphiné méridional.",
   pitchEn:
-    "Beaurepaire (38), commune du sud-Isère dans la plaine du Bas-Dauphiné, est positionnée entre Vienne et Romans-sur-Isère sur l'axe Lyon-Valence. Tissu agricole céréalier majeur, PME industrielles agroalimentaires, TPE artisans BTP, commerces. Axion-IA y mène ses missions auprès des organisations locales du Bas-Dauphiné méridional.",
+    "Beaurepaire (38), commune du sud-Isère dans la plaine du Bas-Dauphiné, est positionnée entre Vienne et Romans-sur-Isère sur l'axe Lyon-Valence. Tissu agricole céréalier majeur, PME industrielles agroalimentaires, TPE artisans BTP, commerces. Axion-IA.com y mène ses missions auprès des organisations locales du Bas-Dauphiné méridional.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beaurepaire (38). Nous accompagnons tous types d'activités : agriculteurs céréaliers Bas-Dauphiné, PME agroalimentaires, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises du sud-Isère plaine.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beaurepaire (38). Nous accompagnons tous types d'activités : agriculteurs céréaliers Bas-Dauphiné, PME agroalimentaires, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises du sud-Isère plaine.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beaurepaire (38). Nous accompagnons tous types d'activités : agriculteurs céréaliers Bas-Dauphiné, PME agroalimentaires, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises du sud-Isère plaine.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beaurepaire (38). Nous accompagnons tous types d'activités : agriculteurs céréaliers Bas-Dauphiné, PME agroalimentaires, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises du sud-Isère plaine.",
   seoHook: "TPE & PME Isère",
   ecosystemFr:
     "Beaurepaire est positionnée dans la plaine agricole du sud-Isère / Bas-Dauphiné, entre Vienne (35 min) et Romans-sur-Isère (40 min). Tissu agricole céréalier dominant (blé, maïs, tournesol), PME agroalimentaires de transformation locale, TPE artisanat BTP, commerces et services. Position de transit entre Lyon et Valence.",
@@ -48,8 +48,8 @@ export const BEAUREPAIRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Beaurepaire et plaine Bas-Dauphiné ?",
-      a: "Oui, Axion-IA intervient à Beaurepaire et toute la plaine sud-Isère Bas-Dauphiné. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Beaurepaire et plaine Bas-Dauphiné ?",
+      a: "Oui, Axion-IA.com intervient à Beaurepaire et toute la plaine sud-Isère Bas-Dauphiné. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les agriculteurs céréaliers ?",
@@ -65,7 +65,7 @@ export const BEAUREPAIRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Beaurepaire ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local possible.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Beaurepaire, comme partout en France, ou à distance.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BOMPAS_COPY: VilleCopy = {
   pitchFr:
-    "Bompas (66), commune résidentielle en périphérie nord-est de Perpignan, fait partie de Perpignan Méditerranée Métropole. Tissu TPE artisans, PME zones d'activités, commerces, agriculture, services. Axion-IA opère sur l'ensemble des activités professionnelles locales de l'agglomération perpignanaise.",
+    "Bompas (66), commune résidentielle en périphérie nord-est de Perpignan, fait partie de Perpignan Méditerranée Métropole. Tissu TPE artisans, PME zones d'activités, commerces, agriculture, services. Axion-IA.com opère sur l'ensemble des activités professionnelles locales de l'agglomération perpignanaise.",
   pitchEn:
-    "Bompas (66), commune résidentielle en périphérie nord-est de Perpignan, fait partie de Perpignan Méditerranée Métropole. Tissu TPE artisans, PME zones d'activités, commerces, agriculture, services. Axion-IA opère sur l'ensemble des activités professionnelles locales de l'agglomération perpignanaise.",
+    "Bompas (66), commune résidentielle en périphérie nord-est de Perpignan, fait partie de Perpignan Méditerranée Métropole. Tissu TPE artisans, PME zones d'activités, commerces, agriculture, services. Axion-IA.com opère sur l'ensemble des activités professionnelles locales de l'agglomération perpignanaise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bompas (66). Nous accompagnons tous types d'activités : TPE artisans, PME zones d'activités, commerçants, agriculteurs, indépendants et professions libérales de l'agglo Perpignan nord-est.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bompas (66). Nous accompagnons tous types d'activités : TPE artisans, PME zones d'activités, commerçants, agriculteurs, indépendants et professions libérales de l'agglo Perpignan nord-est.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bompas (66). Nous accompagnons tous types d'activités : TPE artisans, PME zones d'activités, commerçants, agriculteurs, indépendants et professions libérales de l'agglo Perpignan nord-est.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bompas (66). Nous accompagnons tous types d'activités : TPE artisans, PME zones d'activités, commerçants, agriculteurs, indépendants et professions libérales de l'agglo Perpignan nord-est.",
   seoHook: "zones d'activités & agriculture plaine",
   ecosystemFr:
     "Bompas est une commune résidentielle en croissance au nord-est de Perpignan, entre ville et plaine de la Salanque. Intégrée à Perpignan Méditerranée Métropole. Zones d'activités, TPE artisanat BTP, agriculture, commerces et services de proximité.",
@@ -48,8 +48,8 @@ export const BOMPAS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bompas et dans l'agglo Perpignan ?",
-      a: "Oui, Axion-IA intervient à Bompas et toute Perpignan Méditerranée Métropole (Perpignan à 8 min, Pia à 5 min, Canet-en-Roussillon à 10 min). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Bompas et dans l'agglo Perpignan ?",
+      a: "Oui. Nous intervenons à Bompas et dans toute Perpignan Méditerranée Métropole (Perpignan, Pia, Canet-en-Roussillon), sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME des zones d'activités ?",

@@ -28,6 +28,7 @@ import { ListeFaq, faqPrincipale } from "@/components/recrutement/landings/faq";
 import { chiffresApporteurs } from "@/components/recrutement/landings/chiffres";
 import { SectionsPrincipale } from "@/components/recrutement/landings/SectionsPrincipale";
 import { ShellLanding } from "@/components/recrutement/landings/ShellLanding";
+import { BlocAvisCollaborateurs } from "@/components/reviews/BlocAvisCollaborateurs";
 
 export const revalidate = 3600;
 
@@ -35,7 +36,7 @@ const PATH = "/apporteur-affaires-independant-formation-ia-entreprise";
 const DOSSIER = "/devenir-commercial-ia/candidature";
 const LANDING_MESURE = "apporteur-independant";
 
-const TITRE = "Apporteur d'affaires indépendant · la Journée IA · Axion-IA";
+const TITRE = "Apporteur d'affaires · la Journée IA · Axion-IA.com";
 const DESCRIPTION =
   "Apporteur d'affaires indépendant : présentez la Journée IA à des dirigeants que vous connaissez, nous faisons le reste. Sans CV, sans frais d'entrée.";
 
@@ -73,6 +74,7 @@ export default async function ApporteurAffairesPage({ params }: Props) {
       <ShellLanding landing={LANDING_MESURE}>
         <SectionsPrincipale p={p} faq={<ListeFaq items={faqPrincipale(p)} />} />
       </ShellLanding>
+      <BlocAvisCollaborateurs />
       <CreditsPhotos />
 
       <StickyMobileCta

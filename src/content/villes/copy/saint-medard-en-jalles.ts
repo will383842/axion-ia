@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_MEDARD_EN_JALLES_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Médard-en-Jalles, banlieue ouest de Bordeaux (33), est un pôle aéronautique et défense stratégique français — siège ArianeGroup, CEA Le Barp à proximité, Herakles, tissu sous-traitants spatial. Axion-IA y intervient pour les industriels aéronautique/défense et PME du bassin girondin.",
+    "Saint-Médard-en-Jalles, banlieue ouest de Bordeaux (33), est un pôle aéronautique et défense stratégique français — siège ArianeGroup, CEA Le Barp à proximité, Herakles, tissu sous-traitants spatial. Axion-IA.com y intervient pour les industriels aéronautique/défense et PME du bassin girondin.",
   pitchEn:
-    "Saint-Médard-en-Jalles, banlieue ouest de Bordeaux (33), est un pôle aéronautique et défense stratégique français — siège ArianeGroup, CEA Le Barp à proximité, Herakles, tissu sous-traitants spatial. Axion-IA y intervient pour les industriels aéronautique/défense et PME du bassin girondin.",
+    "Saint-Médard-en-Jalles, banlieue ouest de Bordeaux (33), est un pôle aéronautique et défense stratégique français — siège ArianeGroup, CEA Le Barp à proximité, Herakles, tissu sous-traitants spatial. Axion-IA.com y intervient pour les industriels aéronautique/défense et PME du bassin girondin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Médard-en-Jalles (33) en banlieue bordelaise. Nous accompagnons les industriels aéronautique-défense (ArianeGroup et sous-traitants), entreprises du spatial, PME tertiaires médardaises et structures de R&D sur leurs cas IA — diagnostic chiffré, démos sécurisées, plan d'action.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Médard-en-Jalles (33) en banlieue bordelaise. Nous accompagnons les industriels aéronautique-défense (ArianeGroup et sous-traitants), entreprises du spatial, PME tertiaires médardaises et structures de R&D sur leurs cas IA — diagnostic chiffré, démos sécurisées, plan d'action.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Médard-en-Jalles (33) en banlieue bordelaise. Nous accompagnons les industriels aéronautique-défense (ArianeGroup et sous-traitants), entreprises du spatial, PME tertiaires médardaises et structures de R&D sur leurs cas IA — diagnostic chiffré, démos sécurisées, plan d'action.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Médard-en-Jalles (33) en banlieue bordelaise. Nous accompagnons les industriels aéronautique-défense (ArianeGroup et sous-traitants), entreprises du spatial, PME tertiaires médardaises et structures de R&D sur leurs cas IA — diagnostic chiffré, démos sécurisées, plan d'action.",
   seoHook: "aéronautique spatial & défense propulsion",
   ecosystemFr:
     "Saint-Médard-en-Jalles concentre une partie majeure du pôle aéronautique-défense aquitain : site ArianeGroup (anciennement Herakles, propulsion solide), proximité CEA Le Barp (laser Mégajoule), sous-traitants spatial. Tissu PME tertiaires bordelais en périphérie, viticulture Médoc à proximité. Hub stratégique français pour le spatial.",
@@ -49,7 +49,7 @@ export const SAINT_MEDARD_EN_JALLES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Saint-Médard-en-Jalles (Gironde), Axion-IA conçoit des sites web et des plateformes SaaS augmentés par l'IA pour un tissu unique en France : la commune la plus étendue de Bordeaux Métropole est le berceau de l'industrie aérospatiale et l'un des points de chargement en propergol solide des missiles M51 de la Force Océanique Stratégique. Nous adressons les industriels propulsion-défense (ArianeGroup sur les sites Centre et Issac, Roxel avenue Gay-Lussac à Magudas, repris par MBDA en janvier 2025), leur chaîne de sous-traitants aéronautique-spatial de l'OIM Bordeaux Aéroparc, ainsi que les PME tertiaires et commerces des 742 établissements employeurs médardais. Conception UX/UI, applications mobiles, e-commerce multi-CMS et briques IA (chatbot RAG, recherche sémantique, agents) : code custom, hébergement UE conforme RGPD, zéro lock-in éditeur.",
+        hero: "À Saint-Médard-en-Jalles (Gironde), Axion-IA.com conçoit des sites web et des plateformes SaaS augmentés par l'IA pour un tissu unique en France : la commune la plus étendue de Bordeaux Métropole est le berceau de l'industrie aérospatiale et l'un des points de chargement en propergol solide des missiles M51 de la Force Océanique Stratégique. Nous adressons les industriels propulsion-défense (ArianeGroup sur les sites Centre et Issac, Roxel avenue Gay-Lussac à Magudas, repris par MBDA en janvier 2025), leur chaîne de sous-traitants aéronautique-spatial de l'OIM Bordeaux Aéroparc, ainsi que les PME tertiaires et commerces des 742 établissements employeurs médardais. Conception UX/UI, applications mobiles, e-commerce multi-CMS et briques IA (chatbot RAG, recherche sémantique, agents) : code custom, hébergement UE conforme RGPD, zéro lock-in éditeur.",
         whyHere: [
           "Saint-Médard concentre des donneurs d'ordre propulsion-défense où la confidentialité prime : ArianeGroup (matériaux composites bobinés et boucliers de rentrée à Issac, chargement M51 au Centre) et Roxel (propulsion tactique à Magudas) imposent des plateformes web/SaaS souveraines, données ne quittant jamais l'UE, sans dépendance éditeur.",
           "Le tissu de sous-traitants aéronautique-spatial de l'OIM Bordeaux Aéroparc (zones Galaxie) a besoin de portails fournisseurs, configurateurs techniques et SaaS qualité — domaines où un chatbot RAG sur documentation technique et la recherche sémantique font gagner du temps d'ingénierie.",
@@ -80,7 +80,7 @@ export const SAINT_MEDARD_EN_JALLES_COPY: VilleCopy = {
           {
             step: "Mise en ligne et transfert",
             detail:
-              "Déploiement, formation de vos équipes, remise du code et de la documentation. Vous gardez la pleine propriété de la stack — exécutable par tout intégrateur d'Aerospace Valley / BAAS ou repris en interne, sans verrou Axion-IA.",
+              "Déploiement, formation de vos équipes, remise du code et de la documentation. Vous gardez la pleine propriété de la stack — exécutable par tout intégrateur d'Aerospace Valley / BAAS ou repris en interne, sans verrou Axion-IA.com.",
           },
         ],
         pricing: [
@@ -128,14 +128,14 @@ export const SAINT_MEDARD_EN_JALLES_COPY: VilleCopy = {
           },
           {
             q: "Intervenez-vous au-delà de Saint-Médard, dans la métropole bordelaise ?",
-            a: "Oui. Saint-Médard-en-Jalles est la commune la plus étendue de Bordeaux Métropole ; nous intervenons aussi à Bordeaux, Mérignac, Le Haillan, Martignas-sur-Jalle et sur l'ensemble de l'OIM Aéroparc, à 13 km du centre de Bordeaux.",
+            a: "Oui. Saint-Médard-en-Jalles est la commune la plus étendue de Bordeaux Métropole ; nous intervenons aussi à Bordeaux, Mérignac, Le Haillan, Martignas-sur-Jalle et sur l'ensemble de l'OIM Aéroparc.",
           },
         ],
         guarantees:
-          "Devis détaillé à partir de 24-48 h selon la complexité, sans engagement. Code source et documentation remis en fin de mission : vous gardez la pleine propriété de la plateforme, transférable à tout intégrateur d'Aerospace Valley / BAAS ou repris en interne, sans verrou Axion-IA. Hébergement en Union européenne par défaut, conformité RGPD, DPO sur demande, protocoles de confidentialité renforcés pour les industriels propulsion-défense de Saint-Médard-en-Jalles. Aucune dépendance contractuelle imposée au-delà de ce que vous validez.",
+          "Devis détaillé à partir de 24-48 h selon la complexité, sans engagement. Code source et documentation remis en fin de mission : vous gardez la pleine propriété de la plateforme, transférable à tout intégrateur d'Aerospace Valley / BAAS ou repris en interne, sans verrou Axion-IA.com. Hébergement en Union européenne par défaut, conformité RGPD, DPO sur demande, protocoles de confidentialité renforcés pour les industriels propulsion-défense de Saint-Médard-en-Jalles. Aucune dépendance contractuelle imposée au-delà de ce que vous validez.",
       },
       en: {
-        hero: "In Saint-Médard-en-Jalles (Gironde), Axion-IA designs AI-augmented websites and SaaS platforms for a fabric unlike any other in France: the largest commune of Bordeaux Métropole is the birthplace of the aerospace industry and one of the sites where the solid propellant of the M51 missiles of France's Strategic Oceanic Force is loaded. We serve propulsion-defence manufacturers (ArianeGroup on the Centre and Issac sites, Roxel on Avenue Gay-Lussac in Magudas, taken over by MBDA in January 2025), their aerospace subcontracting chain across the OIM Bordeaux Aéroparc, plus the tertiary SMEs and shops among the town's 742 employer establishments. UX/UI design, mobile apps, multi-CMS e-commerce and AI building blocks (RAG chatbot, semantic search, agents): custom code, EU GDPR-compliant hosting, zero vendor lock-in.",
+        hero: "In Saint-Médard-en-Jalles (Gironde), Axion-IA.com designs AI-augmented websites and SaaS platforms for a fabric unlike any other in France: the largest commune of Bordeaux Métropole is the birthplace of the aerospace industry and one of the sites where the solid propellant of the M51 missiles of France's Strategic Oceanic Force is loaded. We serve propulsion-defence manufacturers (ArianeGroup on the Centre and Issac sites, Roxel on Avenue Gay-Lussac in Magudas, taken over by MBDA in January 2025), their aerospace subcontracting chain across the OIM Bordeaux Aéroparc, plus the tertiary SMEs and shops among the town's 742 employer establishments. UX/UI design, mobile apps, multi-CMS e-commerce and AI building blocks (RAG chatbot, semantic search, agents): custom code, EU GDPR-compliant hosting, zero vendor lock-in.",
         whyHere: [
           "Saint-Médard concentrates propulsion-defence buyers where confidentiality is paramount: ArianeGroup (wound and woven composites and re-entry heat shields at Issac, M51 loading at the Centre site) and Roxel (tactical propulsion at Magudas) require sovereign web/SaaS platforms, data never leaving the EU, with no vendor dependency.",
           "The aerospace subcontracting fabric of the OIM Bordeaux Aéroparc (Galaxie zones) needs supplier portals, technical configurators and quality SaaS — areas where a RAG chatbot on technical documentation and semantic search save engineering time.",
@@ -166,7 +166,7 @@ export const SAINT_MEDARD_EN_JALLES_COPY: VilleCopy = {
           {
             step: "Go-live and handover",
             detail:
-              "Deployment, training of your teams, delivery of code and documentation. You keep full ownership of the stack — executable by any Aerospace Valley / BAAS integrator or taken over in-house, with no Axion-IA lock-in.",
+              "Deployment, training of your teams, delivery of code and documentation. You keep full ownership of the stack — executable by any Aerospace Valley / BAAS integrator or taken over in-house, with no Axion-IA.com lock-in.",
           },
         ],
         pricing: [
@@ -218,15 +218,15 @@ export const SAINT_MEDARD_EN_JALLES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Detailed quote from 24-48 h depending on complexity, no commitment. Source code and documentation handed over at mission end: you keep full ownership of the platform, transferable to any Aerospace Valley / BAAS integrator or taken over in-house, with no Axion-IA lock-in. EU hosting by default, GDPR compliance, DPO on request, reinforced confidentiality protocols for the propulsion-defence manufacturers of Saint-Médard-en-Jalles. No contractual dependency imposed beyond what you validate.",
+          "Detailed quote from 24-48 h depending on complexity, no commitment. Source code and documentation handed over at mission end: you keep full ownership of the platform, transferable to any Aerospace Valley / BAAS integrator or taken over in-house, with no Axion-IA.com lock-in. EU hosting by default, GDPR compliance, DPO on request, reinforced confidentiality protocols for the propulsion-defence manufacturers of Saint-Médard-en-Jalles. No contractual dependency imposed beyond what you validate.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Médard-en-Jalles ?",
-      a: "Oui, Axion-IA intervient à Saint-Médard-en-Jalles et toute la métropole bordelaise (Bordeaux, Mérignac, Pessac, Talence, Le Bouscat). Spécialisation industriels aéronautique-défense et PME tertiaires aquitaines.",
+      q: "Axion-IA.com intervient-il à Saint-Médard-en-Jalles ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Médard-en-Jalles et toute la métropole bordelaise (Bordeaux, Mérignac, Pessac, Talence, Le Bouscat). Spécialisation industriels aéronautique-défense et PME tertiaires aquitaines.",
     },
     {
       q: "Travaillez-vous avec les industriels du spatial et de la défense ?",

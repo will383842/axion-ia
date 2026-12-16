@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const LANESTER_COPY: VilleCopy = {
   pitchFr:
-    "Lanester (56), 3e commune du Morbihan (23 263 habitants), forme avec Lorient une agglomération naval et portuaire majeure de Bretagne sud. Tissu économique structuré autour de la construction navale (Naval Group, Kership, Chantiers Piriou), de l'arsenal militaire et des zones d'activités Kerpont-Kerrous et Kerpont-Manebos. Axion-IA accompagne en priorité TPE et PME lanestériennes — commerce, artisanat, sous-traitance navale, services — puis les ETI.",
+    "Lanester (56), 3e commune du Morbihan (23 263 habitants), forme avec Lorient une agglomération naval et portuaire majeure de Bretagne sud. Tissu économique structuré autour de la construction navale (Naval Group, Kership, Chantiers Piriou), de l'arsenal militaire et des zones d'activités Kerpont-Kerrous et Kerpont-Manebos. Axion-IA.com accompagne en priorité TPE et PME lanestériennes — commerce, artisanat, sous-traitance navale, services — puis les ETI.",
   pitchEn:
-    "Lanester (56), 3e commune du Morbihan (23 263 habitants), forme avec Lorient une agglomération naval et portuaire majeure de Bretagne sud. Tissu économique structuré autour de la construction navale (Naval Group, Kership, Chantiers Piriou), de l'arsenal militaire et des zones d'activités Kerpont-Kerrous et Kerpont-Manebos. Axion-IA accompagne en priorité TPE et PME lanestériennes — commerce, artisanat, sous-traitance navale, services — puis les ETI.",
+    "Lanester (56), 3e commune du Morbihan (23 263 habitants), forme avec Lorient une agglomération naval et portuaire majeure de Bretagne sud. Tissu économique structuré autour de la construction navale (Naval Group, Kership, Chantiers Piriou), de l'arsenal militaire et des zones d'activités Kerpont-Kerrous et Kerpont-Manebos. Axion-IA.com accompagne en priorité TPE et PME lanestériennes — commerce, artisanat, sous-traitance navale, services — puis les ETI.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lanester (56) et dans l'agglomération de Lorient (Caudan, Hennebont, Lorient, Kervignac, Locmiquélic). Nous accompagnons en priorité les TPE et PME lanestériennes : commerces des zones Kerpont, artisans BTP, sous-traitants Naval Group, restaurateurs, professions libérales. ETI navales également couvertes. Audit sur place {{price:audit-flash|flat}}, code sur mesure (pas de no-code).",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lanester (56) et dans l'agglomération de Lorient (Caudan, Hennebont, Lorient, Kervignac, Locmiquélic). Nous accompagnons en priorité les TPE et PME lanestériennes : commerces des zones Kerpont, artisans BTP, sous-traitants Naval Group, restaurateurs, professions libérales. ETI navales également couvertes. Audit sur place {{price:audit-flash|flat}}, code sur mesure (pas de no-code).",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lanester (56) et dans l'agglomération de Lorient (Caudan, Hennebont, Lorient, Kervignac, Locmiquélic). Nous accompagnons en priorité les TPE et PME lanestériennes : commerces des zones Kerpont, artisans BTP, sous-traitants Naval Group, restaurateurs, professions libérales. ETI navales également couvertes. Audit sur place {{price:audit-flash|flat}}, code sur mesure (pas de no-code).",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lanester (56) et dans l'agglomération de Lorient (Caudan, Hennebont, Lorient, Kervignac, Locmiquélic). Nous accompagnons en priorité les TPE et PME lanestériennes : commerces des zones Kerpont, artisans BTP, sous-traitants Naval Group, restaurateurs, professions libérales. ETI navales également couvertes. Audit sur place {{price:audit-flash|flat}}, code sur mesure (pas de no-code).",
   seoHook: "construction navale, commerce & artisanat",
   ecosystemFr:
     "Lanester est séparée de Lorient par le Scorff et structurée autour de plusieurs pôles : le port militaire du Rohu, l'arsenal, les zones commerciales et artisanales Kerpont-Kerrous, Kerpont-Manebos et Lann-Gazec, ainsi qu'un grand centre commercial proche de Caudan. La construction navale civile et militaire (Naval Group, Kership Lorient construisant 12 navires anti-mines, Chantiers Piriou) tire un écosystème dense de sous-traitants TPE-PME.",
@@ -51,7 +51,7 @@ export const LANESTER_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Lanester des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la 3e commune du Morbihan (23 263 habitants), tournée vers la construction navale civile et militaire — Naval Group, Kership Lorient (ex-chantier STX, repris en 2016) et Chantiers Piriou — et un tissu dense de TPE du commerce et de l'artisanat des zones Kerpont. La zone industrielle du Rohu, face au site Naval Group, structure une filière de sous-traitants à digitaliser, tandis que le grand centre commercial proche de Caudan irrigue le commerce local. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou propriétaire. Kick-off en présentiel à Lanester, itérations à distance avec l'agglomération lorientaise.",
+        hero: "Axion-IA.com conçoit et augmente à Lanester des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la 3e commune du Morbihan (23 263 habitants), tournée vers la construction navale civile et militaire — Naval Group, Kership Lorient (ex-chantier STX, repris en 2016) et Chantiers Piriou — et un tissu dense de TPE du commerce et de l'artisanat des zones Kerpont. La zone industrielle du Rohu, face au site Naval Group, structure une filière de sous-traitants à digitaliser, tandis que le grand centre commercial proche de Caudan irrigue le commerce local. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou propriétaire. Kick-off en présentiel à Lanester, itérations à distance avec l'agglomération lorientaise.",
         whyHere: [
           "Écosystème naval structurant : autour de Naval Group, des Chantiers Piriou et de Kership Lorient — coentreprise Piriou/Naval Group qui construit coques de FREMM et navires jusqu'à 120 m — gravite une nuée de sous-traitants TPE-PME. Terrain idéal pour des portails fournisseurs, de la gestion documentaire qualité et des agents qui digèrent vos dossiers techniques sur la zone du Rohu.",
           "Zones d'activités Kerpont-Kerrous, Kerpont-Manebos et Lann-Gazec : commerces de détail et artisans BTP y sont concentrés, à deux pas du grand centre commercial proche de Caudan. On greffe l'IA sur l'existant — chatbot, devis automatisés, boutique WooCommerce ou Shopify — sans refonte coûteuse, ou on bâtit une vitrine mobile-first sur mesure pour capter le flux local.",
@@ -108,7 +108,7 @@ export const LANESTER_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands donneurs d'ordre navals comme Naval Group : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit, avec exigences de confidentialité défense et traçabilité on-premise.",
+              "Programmes pluriannuels pour les grands donneurs d'ordre navals comme Naval Group : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit, avec exigences de confidentialité défense et traçabilité on-premise.",
           },
         ],
         faq: [
@@ -137,7 +137,7 @@ export const LANESTER_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, vous savez ce que vous payez avant de signer. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals, accessibilité et performance mobile-first contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible, on-premise pour les données défense), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. Projet transférable à tout prestataire web de Lorient ou de Bretagne sud, ou repris en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Lanester des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la 3e commune du Morbihan (23 263 habitants), tournée vers la construction navale civile et militaire — Naval Group, Kership Lorient (ex-chantier STX, repris en 2016) et Chantiers Piriou — et un tissu dense de TPE du commerce et de l'artisanat des zones Kerpont. La zone industrielle du Rohu, face au site Naval Group, structure une filière de sous-traitants à digitaliser, tandis que le grand centre commercial proche de Caudan irrigue le commerce local. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou propriétaire. Kick-off en présentiel à Lanester, itérations à distance avec l'agglomération lorientaise.",
+        hero: "Axion-IA.com conçoit et augmente à Lanester des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la 3e commune du Morbihan (23 263 habitants), tournée vers la construction navale civile et militaire — Naval Group, Kership Lorient (ex-chantier STX, repris en 2016) et Chantiers Piriou — et un tissu dense de TPE du commerce et de l'artisanat des zones Kerpont. La zone industrielle du Rohu, face au site Naval Group, structure une filière de sous-traitants à digitaliser, tandis que le grand centre commercial proche de Caudan irrigue le commerce local. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou propriétaire. Kick-off en présentiel à Lanester, itérations à distance avec l'agglomération lorientaise.",
         whyHere: [
           "Écosystème naval structurant : autour de Naval Group, des Chantiers Piriou et de Kership Lorient — coentreprise Piriou/Naval Group qui construit coques de FREMM et navires jusqu'à 120 m — gravite une nuée de sous-traitants TPE-PME. Terrain idéal pour des portails fournisseurs, de la gestion documentaire qualité et des agents qui digèrent vos dossiers techniques sur la zone du Rohu.",
           "Zones d'activités Kerpont-Kerrous, Kerpont-Manebos et Lann-Gazec : commerces de détail et artisans BTP y sont concentrés, à deux pas du grand centre commercial proche de Caudan. On greffe l'IA sur l'existant — chatbot, devis automatisés, boutique WooCommerce ou Shopify — sans refonte coûteuse, ou on bâtit une vitrine mobile-first sur mesure pour capter le flux local.",
@@ -194,7 +194,7 @@ export const LANESTER_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands donneurs d'ordre navals comme Naval Group : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit, avec exigences de confidentialité défense et traçabilité on-premise.",
+              "Programmes pluriannuels pour les grands donneurs d'ordre navals comme Naval Group : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit, avec exigences de confidentialité défense et traçabilité on-premise.",
           },
         ],
         faq: [
@@ -227,7 +227,7 @@ export const LANESTER_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Lanester et l'agglo de Lorient ?",
+      q: "Axion-IA.com intervient-il à Lanester et l'agglo de Lorient ?",
       a: "Oui, nous intervenons à Lanester (56) et dans les communes proches : Lorient, Caudan, Hennebont, Kervignac, Locmiquélic. Déplacement sur les zones Kerpont, Lann-Gazec, centre, ou en visio selon préférence.",
     },
     {
@@ -236,7 +236,7 @@ export const LANESTER_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour démarrer une mission à Lanester ?",
-      a: "Williams se déplace à Lanester sous 5 jours ouvrés après confirmation. Audit sur place restitué sous 7 jours. Trajet depuis la gare de Lorient (5 min) ou aéroport Lorient Bretagne Sud (15 min).",
+      a: "Williams intervient à Lanester sous 5 jours ouvrés après confirmation. Audit sur place restitué sous 7 jours. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Comment garantissez-vous la conformité RGPD à Lanester ?",

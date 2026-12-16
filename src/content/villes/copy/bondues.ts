@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BONDUES_COPY: VilleCopy = {
   pitchFr:
-    "Bondues (59), commune française du département du Nord (région Hauts-de-France) dans la Métropole Européenne de Lille (MEL), est une ville résidentielle bourgeoise du Nord lillois (golf de Bondues, château du Vert-Bois, manoir de la Vigne). Tissu PME services aux entreprises, sièges sociaux, professions libérales, TPE commerces et artisans, services. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Bondues (59), commune française du département du Nord (région Hauts-de-France) dans la Métropole Européenne de Lille (MEL), est une ville résidentielle bourgeoise du Nord lillois (golf de Bondues, château du Vert-Bois, manoir de la Vigne). Tissu PME services aux entreprises, sièges sociaux, professions libérales, TPE commerces et artisans, services. Axion-IA.com répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Bondues (59), commune française du département du Nord (région Hauts-de-France) dans la Métropole Européenne de Lille (MEL), est une ville résidentielle bourgeoise du Nord lillois (golf de Bondues, château du Vert-Bois, manoir de la Vigne). Tissu PME services aux entreprises, sièges sociaux, professions libérales, TPE commerces et artisans, services. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Bondues (59), commune française du département du Nord (région Hauts-de-France) dans la Métropole Européenne de Lille (MEL), est une ville résidentielle bourgeoise du Nord lillois (golf de Bondues, château du Vert-Bois, manoir de la Vigne). Tissu PME services aux entreprises, sièges sociaux, professions libérales, TPE commerces et artisans, services. Axion-IA.com répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bondues (59). Nous accompagnons tous types d'activités : TPE commerçants et artisans, PME services aux entreprises et sièges sociaux du Nord lillois, professions libérales, dirigeants résidant dans le secteur résidentiel bourgeois de la métropole lilloise (MEL) entre Marcq-en-Barœul et Tourcoing.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bondues (59). Nous accompagnons tous types d'activités : TPE commerçants et artisans, PME services aux entreprises et sièges sociaux du Nord lillois, professions libérales, dirigeants résidant dans le secteur résidentiel bourgeois de la métropole lilloise (MEL) entre Marcq-en-Barœul et Tourcoing.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bondues (59). Nous accompagnons tous types d'activités : TPE commerçants et artisans, PME services aux entreprises et sièges sociaux du Nord lillois, professions libérales, dirigeants résidant dans le secteur résidentiel bourgeois de la métropole lilloise (MEL) entre Marcq-en-Barœul et Tourcoing.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bondues (59). Nous accompagnons tous types d'activités : TPE commerçants et artisans, PME services aux entreprises et sièges sociaux du Nord lillois, professions libérales, dirigeants résidant dans le secteur résidentiel bourgeois de la métropole lilloise (MEL) entre Marcq-en-Barœul et Tourcoing.",
   seoHook: "services aux & professions libérales",
   ecosystemFr:
     "Bondues est positionnée dans la Métropole Européenne de Lille (MEL), entre Marcq-en-Barœul (5 min sud) et Tourcoing (10 min nord-est). Commune résidentielle bourgeoise du Nord lillois structurée autour du golf de Bondues (18 trous), du château du Vert-Bois et du manoir de la Vigne. Tissu PME services aux entreprises, sièges sociaux, professions libérales, TPE commerces et artisans. Accès A22 et N17, proche Belgique (15 min frontière).",
@@ -48,8 +48,8 @@ export const BONDUES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bondues et Métropole Lille ?",
-      a: "Oui, Axion-IA intervient à Bondues et toute la Métropole Européenne de Lille (Marcq-en-Barœul, Tourcoing, Roubaix, Mouvaux, Wasquehal). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Bondues et Métropole Lille ?",
+      a: "Oui, Axion-IA.com intervient à Bondues et toute la Métropole Européenne de Lille (Marcq-en-Barœul, Tourcoing, Roubaix, Mouvaux, Wasquehal). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les sièges sociaux et PME du Nord lillois ?",
@@ -65,7 +65,7 @@ export const BONDUES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Bondues ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local possible.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Bondues, comme partout en France, ou à distance.",
     },
   ],
 };

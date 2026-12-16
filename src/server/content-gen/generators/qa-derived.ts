@@ -16,6 +16,7 @@
  * - Un seul LLM call (pas de quality loop multi-pass — économie tokens)
  */
 
+import { UnrecoverableError } from "bullmq";
 import { buildQAPageJsonLd } from "@/lib/seo-content-gen-factories";
 import { generate as routerGenerate } from "../providers/provider-router";
 import { hashPrompt } from "../provenance/provenance-logger";
@@ -31,6 +32,7 @@ import { checkDoctrine } from "../quality/doctrine-check";
 import { evaluateSoft404 } from "../quality/soft-404-gate";
 import { sanitizeContentGenHtml } from "../shared/html-sanitizer";
 import { parseLlmJson } from "../shared/parse-llm-json";
+import { generateAvecRelance } from "../shared/relance-sortie";
 import { escapeLlmInput, escapeSlugInput } from "../shared/prompt-input-escape";
 import { logStep } from "../shared/generation-log";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
@@ -48,27 +50,29 @@ const QUALITY_THRESHOLD = 55;
 const MAX_QUALITY_ITERATIONS = 2;
 const BUDGET_CAP_USD = 0.08;
 
-const SYSTEM_PROMPT =
-  injectBrandVoice(`Tu es Manon, la plume IA d'Axion-IA (assistance IA générative supervisée par l'équipe), partenaire IA de bout en bout des petites et moyennes entreprises françaises.
+const SYSTEM_PROMPT = injectBrandVoice(
+  `Tu es Manon, la plume IA d'Axion-IA (assistance IA générative supervisée par l'équipe), partenaire IA de bout en bout des organisations françaises.
 Produis une page FAQ détaillée en français optimisée AEO/GEO 2026. Règles absolues :
 - La question principale est fournie par l'utilisateur — tu DOIS y répondre directement.
 - directAnswer : OBLIGATOIREMENT 40 à 80 mots (idéal 50-70), réponse concise et actionnable (cible Google Featured Snippet). NE JAMAIS sous 40 mots : ajoute le « comment » concret jusqu'au plancher.
 - answerHtml : réponse étendue 350-550 mots, HTML valide, enrichie de contexte Axion-IA.
-  Structure : <p> intro answer-first + 2-3 <h2> sections thématiques (chacune avec son <p data-aeo="answer">) + <ul>/<ol> points clés + <p> conclusion CTA. Développe réellement chaque section (pas de remplissage) : enjeux concrets, exemple opérationnel dans une petite entreprise, ce que ça change pour un dirigeant.
+  Structure : <p> intro answer-first + 2-3 <h2> sections thématiques (chacune avec son <p data-aeo="answer">) + <ul>/<ol> points clés + <p> conclusion CTA. Développe réellement chaque section (pas de remplissage) : enjeux concrets, exemple opérationnel dans l'organisation du public visé, ce que ça change pour son décideur.
 - Sous CHAQUE <h2>, commence la section par une réponse autonome de 40 à 60 mots, en une phrase complète qui répond directement au titre de la section et reste citable hors contexte. Enveloppe-la dans <p data-aeo="answer">…</p>. Le reste du développement suit ensuite.
 - ${REGLE_CHIFFRES_SOURCES}
 - À la première occurrence d'un terme technique, encadre-le avec <dfn> ou <span class="glossary-term" title="définition courte">terme</span>.
 - Quand c'est pertinent (1 à 2 max), utilise un encadré : <aside class="callout callout-warning"><p class="callout-label">Attention</p><p>…</p></aside>. Variantes de classe : callout-info, callout-note, callout-warning, callout-danger.
 - relatedFaq : 4-5 questions similaires fréquentes avec réponses directes de 40-60 mots chacune (2-3 phrases, citables hors contexte).
-- 0 délai chiffré, 0 mention de frais de déplacement, 0 prix en dur.
+- 0 délai chiffré, 0 prix en dur.
 - 0 numéro de téléphone : utiliser uniquement contact@axion-ia.com.
 - INTERDIT (marketing-hype, doctrine §21 — un seul de ces mots fait REJETER le contenu) : « unique », « meilleur », « la meilleure », « leader », « n°1 », « révolutionnaire », « exceptionnel », « incroyable », « incontournable », « garanti », « sans risque », « instantané ». Reste factuel et sobre.
-- "metaTitle": "OBLIGATOIREMENT 50 à 60 caractères (compte les espaces), keyword principal au tout début. NE JAMAIS sous 50 caractères : si trop court, ajoute une précision utile (bénéfice, secteur). NE PAS dépasser 60."
+- "metaTitle": "OBLIGATOIREMENT 40 à 49 caractères (compte les espaces), sans « Axion-IA » (la page l'ajoute), keyword principal au tout début. NE JAMAIS sous 40 caractères : si trop court, ajoute une précision utile (bénéfice, secteur). NE PAS dépasser 49."
 - "metaDescription": "OBLIGATOIREMENT 140 à 160 caractères (compte les espaces), phrase complète avec bénéfice clair + keyword naturel. NE JAMAIS sous 140 caractères : développe jusqu'à la fourchette. NE PAS dépasser 160."
 - "keyTakeaway": 1 à 2 phrases = LE point clé à retenir (synthèse autonome, citable telle quelle par une IA).
 - "expertTake": 1 à 2 phrases = prise de position d'expert (perspective/insight concret), SANS statistique inventée, signée par l'expert nommé dans le prompt utilisateur.
 - Output JSON strict :
-  { title, metaTitle, metaDescription, slug, directAnswer, answerHtml, relatedFaq:[{q,a}×4-5], tags, keyTakeaway, expertTake }`);
+  { title, metaTitle, metaDescription, slug, directAnswer, answerHtml, relatedFaq:[{q,a}×4-5], tags, keyTakeaway, expertTake }`,
+  "qa_derived",
+);
 
 /** Injecte le QAPage JSON-LD + structure Speakable dans le bodyHtml final. */
 function buildQABodyHtml(
@@ -117,7 +121,8 @@ export const qaDerivedGenerator: Generator = {
 
   async generate(input: GeneratorBaseInput): Promise<GeneratorOutput> {
     if (!input.primaryKeyword) {
-      throw new Error("qa_derived requires primaryKeyword (= la question principale)");
+      // Échec déterministe : un rejeu BullMQ donnerait le même résultat → non rejouable.
+      throw new UnrecoverableError("qa_derived requires primaryKeyword (= la question principale)");
     }
 
     const question = input.primaryKeyword;
@@ -156,6 +161,8 @@ export const qaDerivedGenerator: Generator = {
     // 2. Quality loop (max 2 passes pour Q/R — anti-thin HCU clé ici)
     let iteration = 0;
     let accumulatedCostUsd = 0;
+    // Lot CG-L23 : dernière sortie restée coupée après relances → relecture humaine.
+    let sortieTronquee = false;
     let lastOutput = "";
     type QaDerivedParsed = {
       title: string;
@@ -199,17 +206,23 @@ ${sectionChiffresVerifies()}
         SYSTEM_PROMPT + getIntentPromptAddendum(input.targetSearchIntent) + userPrompt,
       );
 
-      const llmResult = await routerGenerate({
-        jobId: input.jobId,
-        contentType: "qa_derived",
-        role: "text",
-        systemPrompt: SYSTEM_PROMPT + getIntentPromptAddendum(input.targetSearchIntent),
-        userPrompt,
-        maxTokens: 2048,
-        temperature: iteration === 0 ? 0.65 : 0.5,
-      });
+      const llmResult = await generateAvecRelance(
+        routerGenerate,
+        {
+          jobId: input.jobId,
+          contentType: "qa_derived",
+          role: "text",
+          blogClaudeRole: "court",
+          systemPrompt: SYSTEM_PROMPT + getIntentPromptAddendum(input.targetSearchIntent),
+          userPrompt,
+          maxTokens: 2048,
+          temperature: iteration === 0 ? 0.65 : 0.5,
+        },
+        { controleMeta: true, coutDejaEngageUsd: accumulatedCostUsd },
+      );
 
       accumulatedCostUsd += llmResult.costUsd;
+
       lastTokensInput = llmResult.tokensInput;
       lastTokensOutput = llmResult.tokensOutput;
       lastCitations = llmResult.citations ?? [];
@@ -218,6 +231,7 @@ ${sectionChiffresVerifies()}
 
       try {
         parsed = parseLlmJson<QaDerivedParsed>(lastOutput);
+        sortieTronquee = llmResult.tronque === true;
       } catch {
         prevFeedback =
           "La réponse précédente n'était pas du JSON valide. Retourne UNIQUEMENT un objet JSON valide, sans balise markdown.";
@@ -233,7 +247,7 @@ ${sectionChiffresVerifies()}
       if (input.primaryKeyword) {
         const mt = (parsed.metaTitle ?? "").trim();
         if (mt.length < 15 || !mt.toLowerCase().includes(input.primaryKeyword.toLowerCase())) {
-          prevFeedback = `Le metaTitle "${mt || "(vide)"}" doit contenir le mot-clé "${input.primaryKeyword}" (50-60 caractères, mot-clé au début).`;
+          prevFeedback = `Le metaTitle "${mt || "(vide)"}" doit contenir le mot-clé "${input.primaryKeyword}" (40-49 caractères, sans « Axion-IA », mot-clé au début).`;
           if (accumulatedCostUsd >= BUDGET_CAP_USD) break;
           continue;
         }
@@ -380,6 +394,7 @@ ${sectionChiffresVerifies()}
       wordCount,
       readingTimeMinutes,
       totalTokens: lastTokensInput + lastTokensOutput,
+      ...(sortieTronquee ? { sortieTronquee: true } : {}),
       totalCostUsd: accumulatedCostUsd,
       citations: lastCitations,
       promptHash: lastPromptHash,

@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const SAVIGNY_LE_TEMPLE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Savigny-le-Temple (77176, Seine-et-Marne, 31 148 habitants en 2023), cinquième ville la plus peuplée du département et l'une des plus jeunes de France (36,2 % de moins de 20 ans). Issue du développement de la ville nouvelle de Sénart à partir des années 1970, la commune accueille des zones industrielles, logistiques et tertiaires structurées autour de la gare RER D Savigny-le-Temple-Nandy. Le tissu local est dominé à près de 79 % par les services (commerce, hôtellerie, services aux entreprises).",
+    "Axion-IA.com accompagne les TPE et PME de Savigny-le-Temple (77176, Seine-et-Marne, 31 148 habitants en 2023), cinquième ville la plus peuplée du département et l'une des plus jeunes de France (36,2 % de moins de 20 ans). Issue du développement de la ville nouvelle de Sénart à partir des années 1970, la commune accueille des zones industrielles, logistiques et tertiaires structurées autour de la gare RER D Savigny-le-Temple-Nandy. Le tissu local est dominé à près de 79 % par les services (commerce, hôtellerie, services aux entreprises).",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Savigny-le-Temple (77176, Seine-et-Marne, 31 148 habitants en 2023), cinquième ville la plus peuplée du département et l'une des plus jeunes de France (36,2 % de moins de 20 ans). Issue du développement de la ville nouvelle de Sénart à partir des années 1970, la commune accueille des zones industrielles, logistiques et tertiaires structurées autour de la gare RER D Savigny-le-Temple-Nandy. Le tissu local est dominé à près de 79 % par les services (commerce, hôtellerie, services aux entreprises).",
+    "Axion-IA.com accompagne les TPE et PME de Savigny-le-Temple (77176, Seine-et-Marne, 31 148 habitants en 2023), cinquième ville la plus peuplée du département et l'une des plus jeunes de France (36,2 % de moins de 20 ans). Issue du développement de la ville nouvelle de Sénart à partir des années 1970, la commune accueille des zones industrielles, logistiques et tertiaires structurées autour de la gare RER D Savigny-le-Temple-Nandy. Le tissu local est dominé à près de 79 % par les services (commerce, hôtellerie, services aux entreprises).",
   directAnswerFr:
-    "Axion-IA se déplace à Savigny-le-Temple pour accompagner les TPE, PME et plus ponctuellement ETI dans le cadrage, le prototypage et l'industrialisation de cas d'usage IA. Nous intervenons partout en France, sur place ou à distance. Audit sur place dès {{price:audit-flash|flat}}, Formation 4 h dès {{price:intervention-4h|flat}}, Implémentation dès {{price:intervention-dirigeants|flat}}. Cibles prioritaires : entrepôts logistiques de Sénart, commerces de détail, restauration, services aux entreprises et artisans BTP. Livrables en code custom, conformes RGPD.",
+    "Axion-IA.com se déplace à Savigny-le-Temple pour accompagner les TPE, PME et plus ponctuellement ETI dans le cadrage, le prototypage et l'industrialisation de cas d'usage IA. Nous intervenons partout en France, sur place ou à distance. Audit sur place dès {{price:audit-flash|flat}}, Formation 4 h dès {{price:intervention-4h|flat}}, Implémentation dès {{price:intervention-dirigeants|flat}}. Cibles prioritaires : entrepôts logistiques de Sénart, commerces de détail, restauration, services aux entreprises et artisans BTP. Livrables en code custom, conformes RGPD.",
   directAnswerEn:
-    "Axion-IA se déplace à Savigny-le-Temple pour accompagner les TPE, PME et plus ponctuellement ETI dans le cadrage, le prototypage et l'industrialisation de cas d'usage IA. Nous intervenons partout en France, sur place ou à distance. Audit sur place dès {{price:audit-flash|flat}}, Formation 4 h dès {{price:intervention-4h|flat}}, Implémentation dès {{price:intervention-dirigeants|flat}}. Cibles prioritaires : entrepôts logistiques de Sénart, commerces de détail, restauration, services aux entreprises et artisans BTP. Livrables en code custom, conformes RGPD.",
+    "Axion-IA.com se déplace à Savigny-le-Temple pour accompagner les TPE, PME et plus ponctuellement ETI dans le cadrage, le prototypage et l'industrialisation de cas d'usage IA. Nous intervenons partout en France, sur place ou à distance. Audit sur place dès {{price:audit-flash|flat}}, Formation 4 h dès {{price:intervention-4h|flat}}, Implémentation dès {{price:intervention-dirigeants|flat}}. Cibles prioritaires : entrepôts logistiques de Sénart, commerces de détail, restauration, services aux entreprises et artisans BTP. Livrables en code custom, conformes RGPD.",
   seoHook: "logistique Sénart & services PME",
   ecosystemFr:
     "Savigny-le-Temple est intégrée à la ville nouvelle de Sénart, ce qui en a fait un pôle logistique et tertiaire majeur du sud de l'Île-de-France depuis les années 1970 (la population est passée de 828 habitants en 1968 à plus de 31 000 aujourd'hui). Les zones d'activités locales mélangent logistique, industrie légère et services aux entreprises. Près de 79 % du tissu économique repose sur les services, en particulier le commerce de détail, l'hôtellerie-restauration et les services aux entreprises. La commune fait partie de la communauté d'agglomération Grand Paris Sud Seine-Essonne-Sénart.",
@@ -51,7 +51,7 @@ export const SAVIGNY_LE_TEMPLE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit des sites web et des plateformes SaaS augmentés par l'IA pour les entreprises de Savigny-le-Temple, l'un des plus grands pôles d'activités de la ville nouvelle de Sénart (Grand Paris Sud). Notre terrain : les entrepôts du P.A. du Bois des Saints-Pères (ID Logistics France), les industriels agroalimentaires (site de transformation du lait des Maîtres Laitiers du Cotentin, Domalait Production), les sites cosmétique-pharma de Fareva au 1 rue des Sources, et les enseignes du P.A. de Savigny-le-Temple (~224 entreprises : Decathlon, Lidl, La Poste, GRDF). Nous construisons des portails clients, des plateformes métier et des applications IA-native en code custom, hébergées en UE et conformes RGPD — pas de no-code, pas de lock-in éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et des plateformes SaaS augmentés par l'IA pour les entreprises de Savigny-le-Temple, l'un des plus grands pôles d'activités de la ville nouvelle de Sénart (Grand Paris Sud). Notre terrain : les entrepôts du P.A. du Bois des Saints-Pères (ID Logistics France), les industriels agroalimentaires (site de transformation du lait des Maîtres Laitiers du Cotentin, Domalait Production), les sites cosmétique-pharma de Fareva au 1 rue des Sources, et les enseignes du P.A. de Savigny-le-Temple (~224 entreprises : Decathlon, Lidl, La Poste, GRDF). Nous construisons des portails clients, des plateformes métier et des applications IA-native en code custom, hébergées en UE et conformes RGPD — pas de no-code, pas de lock-in éditeur.",
         whyHere: [
           "Filière dominante : la logistique (~93 établissements transport/entreposage à Savigny-le-Temple). Pour les exploitants type ID Logistics du Bois des Saints-Pères, nous développons des portails WMS/TMS sur mesure, du suivi de commandes temps réel et des assistants IA de recherche documentaire (bons de transport, litiges, douane).",
           "Pôle agroalimentaire : pour des acteurs comme le site de transformation du lait des Maîtres Laitiers du Cotentin ou Domalait Production (découpe et conditionnement de fromage), nous construisons des plateformes de traçabilité lots/DLC, de prise de commande B2B restauration-GMS et des chatbots de support client connectés à l'ERP.",
@@ -82,7 +82,7 @@ export const SAVIGNY_LE_TEMPLE_COPY: VilleCopy = {
           {
             step: "Mise en production et transfert",
             detail:
-              "Go-live, mesure des performances (vitesse, Web Vitals, conversion), formation de vos équipes et remise de la documentation. Vous gardez le code et les accès — aucune dépendance Axion-IA.",
+              "Go-live, mesure des performances (vitesse, Web Vitals, conversion), formation de vos équipes et remise de la documentation. Vous gardez le code et les accès — aucune dépendance Axion-IA.com.",
           },
         ],
         pricing: [
@@ -134,10 +134,10 @@ export const SAVIGNY_LE_TEMPLE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code custom intégralement transférable : vous conservez le code source, les accès et la documentation, sans lock-in éditeur ni dépendance Axion-IA. Hébergement en UE par défaut et conformité RGPD, avec souveraineté renforcée pour les données logistiques, agroalimentaires et cosmétique-pharma de Sénart. Performances web tenues (vitesse, Web Vitals, accessibilité mobile) et recette d'acceptation sur site à Savigny-le-Temple. Devis à partir de 24-48 h selon la complexité, sans engagement.",
+          "Code custom intégralement transférable : vous conservez le code source, les accès et la documentation, sans lock-in éditeur ni dépendance Axion-IA.com. Hébergement en UE par défaut et conformité RGPD, avec souveraineté renforcée pour les données logistiques, agroalimentaires et cosmétique-pharma de Sénart. Performances web tenues (vitesse, Web Vitals, accessibilité mobile) et recette d'acceptation sur site à Savigny-le-Temple. Devis à partir de 24-48 h selon la complexité, sans engagement.",
       },
       en: {
-        hero: "Axion-IA builds AI-augmented websites and SaaS platforms for businesses in Savigny-le-Temple, one of the largest activity hubs of the Sénart new town (Grand Paris Sud). Our ground: the warehouses of the P.A. du Bois des Saints-Pères (ID Logistics France), agri-food manufacturers (the Maîtres Laitiers du Cotentin milk-processing site, Domalait Production), Fareva's cosmetics-pharma sites at 1 rue des Sources, and the retailers of the P.A. de Savigny-le-Temple (~224 companies: Decathlon, Lidl, La Poste, GRDF). We build client portals, line-of-business platforms and AI-native applications in custom code, EU-hosted and GDPR-compliant — no no-code, no vendor lock-in.",
+        hero: "Axion-IA.com builds AI-augmented websites and SaaS platforms for businesses in Savigny-le-Temple, one of the largest activity hubs of the Sénart new town (Grand Paris Sud). Our ground: the warehouses of the P.A. du Bois des Saints-Pères (ID Logistics France), agri-food manufacturers (the Maîtres Laitiers du Cotentin milk-processing site, Domalait Production), Fareva's cosmetics-pharma sites at 1 rue des Sources, and the retailers of the P.A. de Savigny-le-Temple (~224 companies: Decathlon, Lidl, La Poste, GRDF). We build client portals, line-of-business platforms and AI-native applications in custom code, EU-hosted and GDPR-compliant — no no-code, no vendor lock-in.",
         whyHere: [
           "Dominant sector: logistics (~93 transport/warehousing establishments in Savigny-le-Temple). For operators like ID Logistics at the Bois des Saints-Pères, we develop custom WMS/TMS client portals, real-time order tracking and AI document-search assistants (transport notes, disputes, customs).",
           "Agri-food hub: for players such as the Maîtres Laitiers du Cotentin milk-processing site or Domalait Production (cheese cutting and packaging), we build lot/use-by traceability platforms, B2B ordering for catering and retail, and ERP-connected support chatbots.",
@@ -168,7 +168,7 @@ export const SAVIGNY_LE_TEMPLE_COPY: VilleCopy = {
           {
             step: "Go-live and handover",
             detail:
-              "Go-live, performance measurement (speed, Web Vitals, conversion), team training and documentation delivery. You keep the code and the access — no Axion-IA dependency.",
+              "Go-live, performance measurement (speed, Web Vitals, conversion), team training and documentation delivery. You keep the code and the access — no Axion-IA.com dependency.",
           },
         ],
         pricing: [
@@ -220,14 +220,14 @@ export const SAVIGNY_LE_TEMPLE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Fully transferable custom code: you keep the source code, the access and the documentation, with no vendor lock-in or Axion-IA dependency. EU hosting by default and GDPR compliance, with reinforced sovereignty for Sénart logistics, agri-food and cosmetics-pharma data. Web performance held (speed, Web Vitals, mobile accessibility) and on-site acceptance in Savigny-le-Temple. Quote from 24-48 hours depending on complexity, no commitment.",
+          "Fully transferable custom code: you keep the source code, the access and the documentation, with no vendor lock-in or Axion-IA.com dependency. EU hosting by default and GDPR compliance, with reinforced sovereignty for Sénart logistics, agri-food and cosmetics-pharma data. Web performance held (speed, Web Vitals, mobile accessibility) and on-site acceptance in Savigny-le-Temple. Quote from 24-48 hours depending on complexity, no commitment.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA à Savigny-le-Temple (77176) ?",
+      q: "Quels sont les tarifs Axion-IA.com à Savigny-le-Temple (77176) ?",
       a: "Audit sur place dès {{price:audit-flash|flat}}, Formation 4 h dès {{price:intervention-4h|flat}}, Implémentation et 1-to-1 dirigeant dès {{price:intervention-dirigeants|flat}}. Tarifs publics fixes, sans engagement.",
     },
     {
@@ -236,10 +236,10 @@ export const SAVIGNY_LE_TEMPLE_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous dans les communes proches de Savigny-le-Temple ?",
-      a: "Oui, nous nous déplaçons aussi à Nandy, Vert-Saint-Denis, Cesson, Combs-la-Ville, Lieusaint, Moissy-Cramayel et Réau, au même tarif.",
+      a: "Oui, nous nous déplaçons aussi à Nandy, Vert-Saint-Denis, Cesson, Combs-la-Ville, Lieusaint, Moissy-Cramayel et Réau.",
     },
     {
-      q: "Comment Axion-IA garantit-il la conformité RGPD à Savigny-le-Temple ?",
+      q: "Comment Axion-IA.com garantit-il la conformité RGPD à Savigny-le-Temple ?",
       a: "Chaque mission inclut une cartographie des traitements, un choix d'hébergement UE et une documentation prête pour audit CNIL. Notre code custom (pas de no-code) facilite la maintenance et l'audit.",
     },
     {

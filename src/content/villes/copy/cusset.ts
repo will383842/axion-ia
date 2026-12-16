@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CUSSET_COPY: VilleCopy = {
   pitchFr:
-    "Cusset (03), commune en banlieue immédiate de Vichy dans l'Allier, est une cité médiévale du Bourbonnais (halles médiévales, enceinte fortifiée). Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces, professions libérales. Axion-IA opère sur l'ensemble des activités professionnelles locales de l'agglomération vichyssoise.",
+    "Cusset (03), commune en banlieue immédiate de Vichy dans l'Allier, est une cité médiévale du Bourbonnais (halles médiévales, enceinte fortifiée). Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces, professions libérales. Axion-IA.com opère sur l'ensemble des activités professionnelles locales de l'agglomération vichyssoise.",
   pitchEn:
-    "Cusset (03), commune en banlieue immédiate de Vichy dans l'Allier, est une cité médiévale du Bourbonnais (halles médiévales, enceinte fortifiée). Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces, professions libérales. Axion-IA opère sur l'ensemble des activités professionnelles locales de l'agglomération vichyssoise.",
+    "Cusset (03), commune en banlieue immédiate de Vichy dans l'Allier, est une cité médiévale du Bourbonnais (halles médiévales, enceinte fortifiée). Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces, professions libérales. Axion-IA.com opère sur l'ensemble des activités professionnelles locales de l'agglomération vichyssoise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cusset (03). Nous accompagnons tous types d'activités : PME tertiaires et industrielles agglomération Vichy, TPE artisans BTP, commerçants, professions libérales et services aux entreprises du Bourbonnais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cusset (03). Nous accompagnons tous types d'activités : PME tertiaires et industrielles agglomération Vichy, TPE artisans BTP, commerçants, professions libérales et services aux entreprises du Bourbonnais.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cusset (03). Nous accompagnons tous types d'activités : PME tertiaires et industrielles agglomération Vichy, TPE artisans BTP, commerçants, professions libérales et services aux entreprises du Bourbonnais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cusset (03). Nous accompagnons tous types d'activités : PME tertiaires et industrielles agglomération Vichy, TPE artisans BTP, commerçants, professions libérales et services aux entreprises du Bourbonnais.",
   seoHook: "tertiaires agglomération & industrielles",
   ecosystemFr:
     "Cusset est en banlieue immédiate de Vichy, cité médiévale du Bourbonnais (halles, enceinte fortifiée). Tissu PME tertiaires/industrielles, professions libérales, TPE artisanat BTP, commerces.",
@@ -48,8 +48,8 @@ export const CUSSET_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Cusset et agglomération Vichy ?",
-      a: "Oui, Axion-IA intervient à Cusset et toute l'agglomération Vichy (Vichy à 5 min, Bellerive-sur-Allier, Abrest). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Cusset et agglomération Vichy ?",
+      a: "Oui. Nous intervenons à Cusset et dans toute l'agglomération de Vichy (Vichy, Bellerive-sur-Allier, Abrest), sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME tertiaires et industrielles ?",
@@ -65,7 +65,7 @@ export const CUSSET_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Cusset ?",
-      a: "Clermont-Ferrand (1h) ou Lyon (2h).",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Cusset, comme partout en France, ou à distance.",
     },
   ],
 };

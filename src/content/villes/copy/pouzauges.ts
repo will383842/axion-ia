@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const POUZAUGES_COPY: VilleCopy = {
   pitchFr:
-    "Pouzauges (85), petite ville du bocage vendéen perchée sur les collines à l'est de la Vendée, structure un bassin économique rural-industriel où prospèrent TPE artisans, PME agroalimentaires et industrielles, commerces, professions libérales et prestataires du haut bocage. Axion-IA collabore avec toutes les structures locales.",
+    "Pouzauges (85), petite ville du bocage vendéen perchée sur les collines à l'est de la Vendée, structure un bassin économique rural-industriel où prospèrent TPE artisans, PME agroalimentaires et industrielles, commerces, professions libérales et prestataires du haut bocage. Axion-IA.com collabore avec toutes les structures locales.",
   pitchEn:
-    "Pouzauges (85), petite ville du bocage vendéen perchée sur les collines à l'est de la Vendée, structure un bassin économique rural-industriel où prospèrent TPE artisans, PME agroalimentaires et industrielles, commerces, professions libérales et prestataires du haut bocage. Axion-IA collabore avec toutes les structures locales.",
+    "Pouzauges (85), petite ville du bocage vendéen perchée sur les collines à l'est de la Vendée, structure un bassin économique rural-industriel où prospèrent TPE artisans, PME agroalimentaires et industrielles, commerces, professions libérales et prestataires du haut bocage. Axion-IA.com collabore avec toutes les structures locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pouzauges (85). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et industrielles (volaille, charcuterie, laiterie), commerces, professions libérales et prestataires du haut bocage vendéen.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pouzauges (85). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et industrielles (volaille, charcuterie, laiterie), commerces, professions libérales et prestataires du haut bocage vendéen.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pouzauges (85). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et industrielles (volaille, charcuterie, laiterie), commerces, professions libérales et prestataires du haut bocage vendéen.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pouzauges (85). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et industrielles (volaille, charcuterie, laiterie), commerces, professions libérales et prestataires du haut bocage vendéen.",
   seoHook: "agroalimentaire & industrie mécanique",
   ecosystemFr:
     "Pouzauges est la capitale du haut bocage vendéen, perchée sur les collines à 290 m d'altitude. Bassin économique structuré autour de l'agroalimentaire (volaille, charcuterie, produits laitiers), de l'industrie mécanique, de l'artisanat BTP et d'un tissu PME familial dynamique typique du modèle économique vendéen.",
@@ -48,8 +48,8 @@ export const POUZAUGES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Pouzauges et dans le haut bocage vendéen ?",
-      a: "Oui, Axion-IA intervient à Pouzauges et dans tout le haut bocage vendéen (Les Herbiers, Chantonnay, Mortagne-sur-Sèvre, Tiffauges, La Châtaigneraie). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Pouzauges et dans le haut bocage vendéen ?",
+      a: "Oui, Axion-IA.com intervient à Pouzauges et dans tout le haut bocage vendéen (Les Herbiers, Chantonnay, Mortagne-sur-Sèvre, Tiffauges, La Châtaigneraie). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME agroalimentaires du bocage ?",
@@ -65,7 +65,7 @@ export const POUZAUGES_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission IA à Pouzauges ?",
-      a: "Nos consultants interviennent directement dans vos locaux à Pouzauges. Nous intervenons partout en France, sur place ou à distance. Pouzauges est à 35 km de Cholet et 25 km de l'A87.",
+      a: "Nos consultants interviennent directement dans vos locaux à Pouzauges. Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BOURG_SAINT_MAURICE_COPY: VilleCopy = {
   pitchFr:
-    "Bourg-Saint-Maurice (73), commune de Haute-Tarentaise en Savoie, est la porte d'accès à la station Les Arcs et au domaine Paradiski. Sports de montagne majeurs, funiculaire vers Arc 1600, gare SNCF TGV direct Paris (hiver). Tissu tourisme sports d'hiver, hôtellerie montagne, remontées mécaniques, TPE commerces station, services saisonniers. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Bourg-Saint-Maurice (73), commune de Haute-Tarentaise en Savoie, est la porte d'accès à la station Les Arcs et au domaine Paradiski. Sports de montagne majeurs, funiculaire vers Arc 1600, gare SNCF TGV direct Paris (hiver). Tissu tourisme sports d'hiver, hôtellerie montagne, remontées mécaniques, TPE commerces station, services saisonniers. Axion-IA.com répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Bourg-Saint-Maurice (73), commune de Haute-Tarentaise en Savoie, est la porte d'accès à la station Les Arcs et au domaine Paradiski. Sports de montagne majeurs, funiculaire vers Arc 1600, gare SNCF TGV direct Paris (hiver). Tissu tourisme sports d'hiver, hôtellerie montagne, remontées mécaniques, TPE commerces station, services saisonniers. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Bourg-Saint-Maurice (73), commune de Haute-Tarentaise en Savoie, est la porte d'accès à la station Les Arcs et au domaine Paradiski. Sports de montagne majeurs, funiculaire vers Arc 1600, gare SNCF TGV direct Paris (hiver). Tissu tourisme sports d'hiver, hôtellerie montagne, remontées mécaniques, TPE commerces station, services saisonniers. Axion-IA.com répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bourg-Saint-Maurice (73). Nous accompagnons TPE et PME de la Haute-Tarentaise : opérateurs touristiques Les Arcs/Paradiski, hôteliers et résidences de montagne, exploitants remontées mécaniques, commerçants de station, prestataires saisonniers et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bourg-Saint-Maurice (73). Nous accompagnons TPE et PME de la Haute-Tarentaise : opérateurs touristiques Les Arcs/Paradiski, hôteliers et résidences de montagne, exploitants remontées mécaniques, commerçants de station, prestataires saisonniers et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bourg-Saint-Maurice (73). Nous accompagnons TPE et PME de la Haute-Tarentaise : opérateurs touristiques Les Arcs/Paradiski, hôteliers et résidences de montagne, exploitants remontées mécaniques, commerçants de station, prestataires saisonniers et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bourg-Saint-Maurice (73). Nous accompagnons TPE et PME de la Haute-Tarentaise : opérateurs touristiques Les Arcs/Paradiski, hôteliers et résidences de montagne, exploitants remontées mécaniques, commerçants de station, prestataires saisonniers et services aux entreprises.",
   seoHook: "tourisme sports & hôtellerie résidences",
   ecosystemFr:
     "Bourg-Saint-Maurice est la commune centre de la Haute-Tarentaise (7 300 habitants), porte d'accès à la station Les Arcs et au domaine Paradiski (425 km de pistes). Le funiculaire relie la ville à Arc 1600. Gare SNCF avec TGV direct Paris en saison d'hiver. Économie dominée par le tourisme de sports d'hiver, l'hôtellerie de montagne, les remontées mécaniques et les services saisonniers.",
@@ -48,8 +48,8 @@ export const BOURG_SAINT_MAURICE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bourg-Saint-Maurice et en Haute-Tarentaise ?",
-      a: "Oui, Axion-IA intervient à Bourg-Saint-Maurice et dans toute la Haute-Tarentaise (Les Arcs, La Rosière, Sainte-Foy-Tarentaise, Séez, Villaroger). Couverture étendue jusqu'à Tignes et Val-d'Isère.",
+      q: "Axion-IA.com intervient-il à Bourg-Saint-Maurice et en Haute-Tarentaise ?",
+      a: "Oui, Axion-IA.com intervient à Bourg-Saint-Maurice et dans toute la Haute-Tarentaise (Les Arcs, La Rosière, Sainte-Foy-Tarentaise, Séez, Villaroger). Couverture étendue jusqu'à Tignes et Val-d'Isère.",
     },
     {
       q: "Travaillez-vous avec les opérateurs touristiques Les Arcs et Paradiski ?",
@@ -65,7 +65,7 @@ export const BOURG_SAINT_MAURICE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Bourg-Saint-Maurice ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Interventions possibles en station ou en vallée. Pour les missions multi-jours, hébergement local. Visio possible hors saison.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Interventions possibles en station ou en vallée. Visio possible hors saison.",
     },
   ],
 };

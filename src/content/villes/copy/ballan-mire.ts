@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BALLAN_MIRE_COPY: VilleCopy = {
   pitchFr:
-    "Ballan-Miré (37), commune résidentielle du sud-ouest de Tours Métropole en Indre-et-Loire, allie cadre de vie verdoyant et proximité immédiate de l'agglomération tourangelle. Tissu TPE artisans BTP, PME tertiaires et services, commerces de proximité, professions libérales. Axion-IA collabore avec toutes les structures locales.",
+    "Ballan-Miré (37), commune résidentielle du sud-ouest de Tours Métropole en Indre-et-Loire, allie cadre de vie verdoyant et proximité immédiate de l'agglomération tourangelle. Tissu TPE artisans BTP, PME tertiaires et services, commerces de proximité, professions libérales. Axion-IA.com collabore avec toutes les structures locales.",
   pitchEn:
-    "Ballan-Miré (37), commune résidentielle du sud-ouest de Tours Métropole en Indre-et-Loire, allie cadre de vie verdoyant et proximité immédiate de l'agglomération tourangelle. Tissu TPE artisans BTP, PME tertiaires et services, commerces de proximité, professions libérales. Axion-IA collabore avec toutes les structures locales.",
+    "Ballan-Miré (37), commune résidentielle du sud-ouest de Tours Métropole en Indre-et-Loire, allie cadre de vie verdoyant et proximité immédiate de l'agglomération tourangelle. Tissu TPE artisans BTP, PME tertiaires et services, commerces de proximité, professions libérales. Axion-IA.com collabore avec toutes les structures locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ballan-Miré (37). Nous accompagnons tous types d'activités : TPE artisans BTP, PME tertiaires de Tours Métropole sud-ouest, commerçants, professions libérales et services aux entreprises ballanais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ballan-Miré (37). Nous accompagnons tous types d'activités : TPE artisans BTP, PME tertiaires de Tours Métropole sud-ouest, commerçants, professions libérales et services aux entreprises ballanais.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ballan-Miré (37). Nous accompagnons tous types d'activités : TPE artisans BTP, PME tertiaires de Tours Métropole sud-ouest, commerçants, professions libérales et services aux entreprises ballanais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ballan-Miré (37). Nous accompagnons tous types d'activités : TPE artisans BTP, PME tertiaires de Tours Métropole sud-ouest, commerçants, professions libérales et services aux entreprises ballanais.",
   seoHook: "tertiaires services & professions libérales",
   ecosystemFr:
     "Ballan-Miré est une commune résidentielle du sud-ouest de Tours Métropole, prisée pour son cadre verdoyant. Tissu TPE artisanat BTP, PME tertiaires et services, commerces de proximité, professions libérales, économie péri-urbaine Tours.",
@@ -48,8 +48,8 @@ export const BALLAN_MIRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Ballan-Miré et sud-ouest Tours ?",
-      a: "Oui, Axion-IA intervient à Ballan-Miré et tout le sud-ouest de Tours Métropole (Joué-lès-Tours à 8 min, Savonnières, Villandry à 10 min). Tours centre à 12 min.",
+      q: "Axion-IA.com intervient-il à Ballan-Miré et sud-ouest Tours ?",
+      a: "Oui. Nous intervenons sur place à Ballan-Miré et dans tout le sud-ouest de Tours Métropole (Joué-lès-Tours, Savonnières, Villandry), comme partout en France, ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME tertiaires de Ballan-Miré ?",
@@ -65,7 +65,7 @@ export const BALLAN_MIRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Ballan-Miré ?",
-      a: "Nos consultants interviennent sur site à Ballan-Miré (Tours centre à 12 min).",
+      a: "Axion IA intervient sur site à Ballan-Miré, après un échange de cadrage.",
     },
   ],
 };

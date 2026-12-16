@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHATEL_GUYON_COPY: VilleCopy = {
   pitchFr:
-    "Châtel-Guyon (63), station thermale du Puy-de-Dôme dans l'aire urbaine de Riom, est réputée pour son thermalisme et son offre bien-être. Tissu thermalisme/santé, hôtellerie/hébergement, professions santé, TPE commerces, tourisme thermal. Axion-IA accompagne tout le tissu professionnel local.",
+    "Châtel-Guyon (63), station thermale du Puy-de-Dôme dans l'aire urbaine de Riom, est réputée pour son thermalisme et son offre bien-être. Tissu thermalisme/santé, hôtellerie/hébergement, professions santé, TPE commerces, tourisme thermal. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Châtel-Guyon (63), station thermale du Puy-de-Dôme dans l'aire urbaine de Riom, est réputée pour son thermalisme et son offre bien-être. Tissu thermalisme/santé, hôtellerie/hébergement, professions santé, TPE commerces, tourisme thermal. Axion-IA accompagne tout le tissu professionnel local.",
+    "Châtel-Guyon (63), station thermale du Puy-de-Dôme dans l'aire urbaine de Riom, est réputée pour son thermalisme et son offre bien-être. Tissu thermalisme/santé, hôtellerie/hébergement, professions santé, TPE commerces, tourisme thermal. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châtel-Guyon (63). Nous accompagnons TPE et PME : établissements thermaux, hôtels et hébergements, professionnels de santé, commerçants et artisans, acteurs tourisme bien-être. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châtel-Guyon (63). Nous accompagnons TPE et PME : établissements thermaux, hôtels et hébergements, professionnels de santé, commerçants et artisans, acteurs tourisme bien-être. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châtel-Guyon (63). Nous accompagnons TPE et PME : établissements thermaux, hôtels et hébergements, professionnels de santé, commerçants et artisans, acteurs tourisme bien-être. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châtel-Guyon (63). Nous accompagnons TPE et PME : établissements thermaux, hôtels et hébergements, professionnels de santé, commerçants et artisans, acteurs tourisme bien-être. Audit sur place sur mesure.",
   seoHook: "station thermale",
   ecosystemFr:
     "Châtel-Guyon est une station thermale historique du Puy-de-Dôme, à 5 min de Riom et 20 min de Clermont-Ferrand. Tissu thermalisme/bien-être, hôtellerie, professions santé, TPE commerces, tourisme thermal.",
@@ -48,8 +48,8 @@ export const CHATEL_GUYON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Châtel-Guyon et alentours ?",
-      a: "Oui, Axion-IA intervient à Châtel-Guyon et tout le nord Clermont Métropole (Riom à 5 min, Clermont-Ferrand à 20 min, Vichy à 30 min). Aéroport Clermont à 25 min.",
+      q: "Axion-IA.com intervient-il à Châtel-Guyon et alentours ?",
+      a: "Oui, Axion-IA.com intervient à Châtel-Guyon et dans tout le nord de Clermont Métropole (Riom, Clermont-Ferrand, Vichy).",
     },
     {
       q: "Travaillez-vous avec les établissements thermaux ?",
@@ -65,7 +65,7 @@ export const CHATEL_GUYON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Châtel-Guyon ?",
-      a: "Clermont-Ferrand (20 min). Aéroport Clermont à 25 min. Coûts de déplacement à part, tarification transparente.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Châtel-Guyon, comme partout en France, ou à distance.",
     },
   ],
 };

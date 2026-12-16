@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MUTZIG_COPY: VilleCopy = {
   pitchFr:
-    "Mutzig (67), commune de 6 087 habitants en Bas-Rhin, située dans la vallée de la Bruche en bordure du Piémont des Vosges, est ancrée dans l'héritage de la brasserie historique et un tissu d'industrie agroalimentaire et de PME locales. Tissu TPE/PME industrie agroalimentaire, artisanat, commerces, restauration, services. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Mutzig (67), commune de 6 087 habitants en Bas-Rhin, située dans la vallée de la Bruche en bordure du Piémont des Vosges, est ancrée dans l'héritage de la brasserie historique et un tissu d'industrie agroalimentaire et de PME locales. Tissu TPE/PME industrie agroalimentaire, artisanat, commerces, restauration, services. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Mutzig (67), commune de 6 087 habitants en Bas-Rhin, située dans la vallée de la Bruche en bordure du Piémont des Vosges, est ancrée dans l'héritage de la brasserie historique et un tissu d'industrie agroalimentaire et de PME locales. Tissu TPE/PME industrie agroalimentaire, artisanat, commerces, restauration, services. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Mutzig (67), commune de 6 087 habitants en Bas-Rhin, située dans la vallée de la Bruche en bordure du Piémont des Vosges, est ancrée dans l'héritage de la brasserie historique et un tissu d'industrie agroalimentaire et de PME locales. Tissu TPE/PME industrie agroalimentaire, artisanat, commerces, restauration, services. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mutzig (67). Nous accompagnons tous types d'activités : TPE/PME industrie agroalimentaire et artisans de la vallée de la Bruche, commerces, restaurateurs, professions de services et acteurs économiques du Piémont des Vosges.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mutzig (67). Nous accompagnons tous types d'activités : TPE/PME industrie agroalimentaire et artisans de la vallée de la Bruche, commerces, restaurateurs, professions de services et acteurs économiques du Piémont des Vosges.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mutzig (67). Nous accompagnons tous types d'activités : TPE/PME industrie agroalimentaire et artisans de la vallée de la Bruche, commerces, restaurateurs, professions de services et acteurs économiques du Piémont des Vosges.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mutzig (67). Nous accompagnons tous types d'activités : TPE/PME industrie agroalimentaire et artisans de la vallée de la Bruche, commerces, restaurateurs, professions de services et acteurs économiques du Piémont des Vosges.",
   ecosystemFr:
     "Mutzig est une commune de la vallée de la Bruche, en bordure du Piémont des Vosges, marquée par l'héritage de la brasserie historique et un tissu industriel agroalimentaire structurant. Tissu TPE/PME industrie, artisanat, commerces de proximité, restauration, services aux entreprises et particuliers.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const MUTZIG_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Mutzig ?",
-      a: "Oui, Axion-IA intervient à Mutzig et dans la vallée de la Bruche (Molsheim, Obernai, Schirmeck, Wasselonne). Consultants via A352 ou gares SNCF de Molsheim. Bassin industriel et artisanal du Piémont des Vosges.",
+      q: "Axion-IA.com intervient-il à Mutzig ?",
+      a: "Oui, Axion-IA.com intervient à Mutzig et dans la vallée de la Bruche (Molsheim, Obernai, Schirmeck, Wasselonne). Bassin industriel et artisanal du Piémont des Vosges.",
     },
     {
       q: "Travaillez-vous avec les TPE/PME industrie agroalimentaire ?",
@@ -65,7 +65,7 @@ export const MUTZIG_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Mutzig ?",
-      a: "Nos consultants se déplacent via autoroute A352 (5 min) ou gares SNCF de Molsheim. Bassin industriel et artisanal de la vallée de la Bruche, proximité de Strasbourg (30 min).",
+      a: "Nous intervenons sur place à Mutzig, comme partout en France, ou à distance.",
     },
   ],
 };

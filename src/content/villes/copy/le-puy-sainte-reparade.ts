@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_PUY_SAINTE_REPARADE_COPY: VilleCopy = {
   pitchFr:
-    "Le Puy-Sainte-Réparade (13), commune viticole de la vallée de la Durance au nord d'Aix-en-Provence, conjugue domaines AOC Coteaux d'Aix prestigieux, agriculture, TPE artisans, PME tertiaires et professions libérales. Bassin résidentiel haut de gamme. Axion-IA accompagne tout le tissu professionnel local de la vallée de la Durance.",
+    "Le Puy-Sainte-Réparade (13), commune viticole de la vallée de la Durance au nord d'Aix-en-Provence, conjugue domaines AOC Coteaux d'Aix prestigieux, agriculture, TPE artisans, PME tertiaires et professions libérales. Bassin résidentiel haut de gamme. Axion-IA.com accompagne tout le tissu professionnel local de la vallée de la Durance.",
   pitchEn:
-    "Le Puy-Sainte-Réparade (13), commune viticole de la vallée de la Durance au nord d'Aix-en-Provence, conjugue domaines AOC Coteaux d'Aix prestigieux, agriculture, TPE artisans, PME tertiaires et professions libérales. Bassin résidentiel haut de gamme. Axion-IA accompagne tout le tissu professionnel local de la vallée de la Durance.",
+    "Le Puy-Sainte-Réparade (13), commune viticole de la vallée de la Durance au nord d'Aix-en-Provence, conjugue domaines AOC Coteaux d'Aix prestigieux, agriculture, TPE artisans, PME tertiaires et professions libérales. Bassin résidentiel haut de gamme. Axion-IA.com accompagne tout le tissu professionnel local de la vallée de la Durance.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Puy-Sainte-Réparade (13). Nous accompagnons TPE artisans, viticulteurs AOC, PME tertiaires, exploitations agricoles et professions libérales de la vallée de la Durance. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Puy-Sainte-Réparade (13). Nous accompagnons TPE artisans, viticulteurs AOC, PME tertiaires, exploitations agricoles et professions libérales de la vallée de la Durance. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Puy-Sainte-Réparade (13). Nous accompagnons TPE artisans, viticulteurs AOC, PME tertiaires, exploitations agricoles et professions libérales de la vallée de la Durance. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Puy-Sainte-Réparade (13). Nous accompagnons TPE artisans, viticulteurs AOC, PME tertiaires, exploitations agricoles et professions libérales de la vallée de la Durance. Audit sur place sur mesure.",
   seoHook: "viticulture AOC & PME vallée Durance",
   ecosystemFr:
     "Le Puy-Sainte-Réparade s'étend dans la vallée de la Durance au nord d'Aix-en-Provence. Économie locale dominée par les domaines viticoles AOC Coteaux d'Aix-en-Provence (dont des propriétés prestigieuses), l'agriculture, l'oléiculture, les TPE artisans, les PME tertiaires et les professions libérales. Cadre rural de qualité, attractif pour cadres et résidences haut de gamme.",
@@ -48,8 +48,8 @@ export const LE_PUY_SAINTE_REPARADE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Puy-Sainte-Réparade et dans la vallée de la Durance ?",
-      a: "Oui, Axion-IA intervient au Puy-Sainte-Réparade et dans toute la vallée de la Durance (Pertuis à 15 min, Aix à 20 min, Saint-Cannat, Rognes, Meyrargues). Couverture complète nord aixois.",
+      q: "Axion-IA.com intervient-il au Puy-Sainte-Réparade et dans la vallée de la Durance ?",
+      a: "Axion IA intervient partout en France, sur site ou à distance, y compris au Puy-Sainte-Réparade. Couverture complète nord aixois.",
     },
     {
       q: "Quel est le tarif d'un audit IA au Puy-Sainte-Réparade ?",
@@ -65,7 +65,7 @@ export const LE_PUY_SAINTE_REPARADE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA au Puy-Sainte-Réparade ?",
-      a: "Nos consultants interviennent sur site au Puy-Sainte-Réparade sous 5 jours ouvrés. Aix à 20 min, gare TGV à 30 min.",
+      a: "Nos consultants interviennent sur site au Puy-Sainte-Réparade sous 5 jours ouvrés.",
     },
   ],
 };

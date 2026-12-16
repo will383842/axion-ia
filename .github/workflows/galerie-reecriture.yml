@@ -1,0 +1,413 @@
+# G9-11 : réécriture des fiches de la galerie. Lancement MANUEL SEULEMENT
+# (aucun déclencheur automatique), par le propriétaire du dépôt, depuis main.
+#
+#   proposer : lit les pages PUBLIQUES, appelle l'API Claude, produit des
+#              artefacts. Aucun accès base, aucun accès serveur.
+#   appliquer : source « proposer » (fiches d'un run proposer) ou « depot » (le
+#              fichier docs/image-bank/propositions-essai/fiches-validees.json,
+#              versionné sur main, rédigé hors API payante ; aucun chemin saisi).
+#              Mêmes garde-fous : sauvegarde complète sur le serveur relue avant
+#              écriture, liste blanche de champs (faq et liens compris), lignes FR
+#              publiées seulement, contrôles automatiques rejoués, journal AVANT.
+#              Sauvegarde complète JSON (FR + EN) gardée sur le SERVEUR, relue,
+#              PUIS écriture ligne par ligne. En artefact : seulement les valeurs
+#              AVANT des lignes FR publiées visées.
+#   retablir : remet les anciennes valeurs à partir d'une sauvegarde.
+#   verifier : lit les pages en ligne.
+#
+# Calibration (10 fiches, puis arrêt) :
+#   gh workflow run galerie-reecriture.yml -R will383842/axion-ia --ref main \
+#     -f etape=proposer -f lots=L0
+#
+# Secrets : ANTHROPIC_API_KEY_COMPTE_B (repli ANTHROPIC_API_KEY_COMPTE_A si le
+# compte B est à sec) pour proposer ; HETZNER_SSH_KEY, HETZNER_HOST et
+# COOLIFY_APP_UUID pour appliquer et retablir. Dépôt PUBLIC : aucune valeur
+# n'est écrite ici, et aucune saisie libre n'est recopiée dans un script.
+
+name: Galerie · réécriture des fiches
+
+on:
+  workflow_dispatch:
+    inputs:
+      etape:
+        description: "Étape"
+        type: choice
+        options: [proposer, appliquer, retablir, verifier]
+        default: proposer
+      lots:
+        description: "proposer : L0 (calibration, 10 fiches), L1…L7, LP, séparés par des virgules, ou tous"
+        default: "L0"
+      plafond_usd:
+        description: "proposer : dépense maximale cumulée en dollars (jamais plus de 90)"
+        default: "90"
+      parallele:
+        description: "proposer : fiches traitées en même temps (baisser en cas de 429)"
+        type: choice
+        options: ["3", "6", "12", "18"]
+        default: "6"
+      reprise_run_id:
+        description: "proposer : numéro d'un run précédent à reprendre (rien n'est repayé)"
+        default: ""
+      refaire:
+        description: "proposer : slugs à recalculer, séparés par des virgules"
+        default: ""
+      source:
+        description: "appliquer : proposer (fiches du run source_run_id) ou depot (fichier versionné sur main)"
+        type: choice
+        options: [proposer, depot]
+        default: proposer
+      source_run_id:
+        description: "appliquer (source proposer) : run « proposer » ; retablir : run « appliquer »"
+        default: ""
+      slugs:
+        description: "appliquer : limiter à ces slugs (commencer par 3 fiches)"
+        default: ""
+      confirmation:
+        description: "appliquer : APPLIQUER LES FICHES VALIDEES ; retablir : RETABLIR LA SAUVEGARDE"
+        default: ""
+
+permissions:
+  contents: read
+  actions: read
+  checks: read
+
+concurrency:
+  group: galerie-reecriture
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: "24"
+  PNPM_VERSION: 10.33.4
+  SKIP_ENV_VALIDATION: "true"
+  CHAINE: scripts/image-bank/reecriture
+
+jobs:
+  proposer:
+    name: Proposer (aucune écriture en base)
+    if: inputs.etape == 'proposer' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v5
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # Une relance du même run remettrait sa dépense à zéro : refusée.
+      - name: Premier essai seulement
+        run: |
+          [ "$GITHUB_RUN_ATTEMPT" = "1" ] || { echo "::error::Ne relancez pas ce run : lancez-en un nouveau avec reprise_run_id."; exit 1; }
+
+      - name: Reprendre un run précédent
+        if: inputs.reprise_run_id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.reprise_run_id }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN" =~ ^[0-9]+$ ]] || { echo "::error::reprise_run_id doit être un nombre."; exit 1; }
+          node "$CHAINE/origine.mjs" --run "$RUN"
+          gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n galerie-g9-11-propositions -D travail
+
+      # Plafond cumulé : la dépense de tous les runs précédents est relue. Illisible = refus.
+      - name: Dépense déjà engagée
+        id: budget
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node "$CHAINE/budget.mjs" --dossier travail
+
+      - name: Mesure d'unicité avant
+        run: |
+          set -euo pipefail
+          [ -f travail/unicite-avant.json ] || pnpm exec tsx "$CHAINE/unicite.mjs" --source prod --sortie travail/unicite-avant.json
+
+      - name: Proposer
+        env:
+          ANTHROPIC_API_KEY_COMPTE_B: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_B }}
+          ANTHROPIC_API_KEY_COMPTE_A: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_A }}
+          LOTS: ${{ inputs.lots }}
+          PLAFOND: ${{ inputs.plafond_usd }}
+          PARALLELE: ${{ inputs.parallele }}
+          REFAIRE: ${{ inputs.refaire }}
+        run: |
+          set -euo pipefail
+          pnpm exec tsx "$CHAINE/proposer.mjs" --dossier travail \
+            --lots "$LOTS" --plafond-usd "$PLAFOND" --deja-usd "$DEJA_USD" --parallele "$PARALLELE" --refaire "$REFAIRE"
+
+      - name: Mesure d'unicité après et résumé
+        if: always()
+        run: |
+          pnpm exec tsx "$CHAINE/unicite.mjs" --source dossier --dossier travail --sortie travail/unicite-apres.json || true
+          if [ ! -f travail/tableau.md ]; then echo "::error::travail/tableau.md absent : la chaîne n'a pas abouti."; exit 1; fi
+          cat travail/tableau.md >> "$GITHUB_STEP_SUMMARY"
+
+      # Le cumul est aussi écrit en annotation : elle survit à l'expiration de l'artefact.
+      - name: Report du cumul
+        if: always() && steps.budget.outcome == 'success'
+        run: node "$CHAINE/budget.mjs" --dossier travail --reporter
+
+      - name: Artefact de la dépense
+        if: always() && steps.budget.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: galerie-g9-11-depense
+          path: travail/depense.json
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Artefact des propositions
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: galerie-g9-11-propositions
+          path: travail/
+          retention-days: 30
+
+  appliquer:
+    name: Appliquer (sauvegarde puis écriture)
+    if: inputs.etape == 'appliquer' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Phrase de confirmation
+        env:
+          CONFIRMATION: ${{ inputs.confirmation }}
+          RUN: ${{ inputs.source_run_id }}
+          SOURCE: ${{ inputs.source }}
+        run: |
+          set -euo pipefail
+          [ "$CONFIRMATION" = "APPLIQUER LES FICHES VALIDEES" ] || { echo "::error::Phrase de confirmation absente ou inexacte."; exit 1; }
+          case "$SOURCE" in
+            proposer) [[ "$RUN" =~ ^[0-9]+$ ]] || { echo "::error::source_run_id doit être un nombre."; exit 1; } ;;
+            depot) [ -z "$RUN" ] || { echo "::error::source depot : laissez source_run_id vide."; exit 1; } ;;
+            *) echo "::error::source inconnue."; exit 1 ;;
+          esac
+
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v5
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Fiches validées du run « proposer », recontrôlées
+        if: inputs.source == 'proposer'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.source_run_id }}
+          SLUGS: ${{ inputs.slugs }}
+        run: |
+          set -euo pipefail
+          node "$CHAINE/origine.mjs" --run "$RUN"
+          gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n galerie-g9-11-propositions -D source
+          pnpm exec tsx "$CHAINE/controler.mjs" --fiches source/fiches-validees.json --sortie a-appliquer.json --slugs "$SLUGS"
+
+      # Source « depot » : le fichier du dépôt, tel que le checkout de main le porte.
+      # Chemin fixe dans le script, aucune saisie libre. Mêmes contrôles que ci-dessus :
+      # une fiche qui les rate est écartée et listée, jamais corrigée.
+      - name: Fiches validées du dépôt, recontrôlées
+        if: inputs.source == 'depot'
+        env:
+          SLUGS: ${{ inputs.slugs }}
+        run: |
+          set -euo pipefail
+          FICHIER=docs/image-bank/propositions-essai/fiches-validees.json
+          sha256sum "$FICHIER" | tee -a "$GITHUB_STEP_SUMMARY"
+          pnpm exec tsx "$CHAINE/controler.mjs" --fiches "$FICHIER" --sortie a-appliquer.json --slugs "$SLUGS"
+
+      - name: Accès au serveur et conteneur
+        env:
+          HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+          HOTE: ${{ secrets.HETZNER_HOST || '178.105.55.15' }}
+          COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
+        run: |
+          set -euo pipefail
+          [ -n "$HETZNER_SSH_KEY" ] && [ -n "$HOTE" ] && [ -n "$COOLIFY_APP_UUID" ] || { echo "::error::Secrets HETZNER_SSH_KEY, HETZNER_HOST ou COOLIFY_APP_UUID manquants."; exit 1; }
+          mkdir -p ~/.ssh
+          printf '%s\n' "$HETZNER_SSH_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -H -T 8 "$HOTE" >> ~/.ssh/known_hosts 2>/dev/null
+          printf 'Host serveur\n  HostName %s\n  User root\n  BatchMode yes\n' "$HOTE" >> ~/.ssh/config
+          NOM=$(ssh serveur 'docker ps --format "{{.Names}}"' | awk -v u="$COOLIFY_APP_UUID" 'index($1, u) == 1 {print $1; exit}')
+          [[ "$NOM" =~ ^[A-Za-z0-9_.-]+$ ]] || { echo "::error::Conteneur introuvable."; exit 1; }
+          echo "CONTENEUR=$NOM" >> "$GITHUB_ENV"
+          echo "HORODATAGE=$(date -u +%Y%m%dT%H%M%SZ)-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
+
+      # La sauvegarde complète ne quitte JAMAIS le serveur (dépôt public). C'est la
+      # copie du serveur, relue, qui sert ensuite à l'extrait et à l'écriture.
+      - name: Sauvegarde complète sur le serveur, relue AVANT toute écriture
+        run: |
+          set -euo pipefail
+          ssh serveur "mkdir -p /tmp/g911-$HORODATAGE"
+          scp "$CHAINE/appliquer.cjs" a-appliquer.json "serveur:/tmp/g911-$HORODATAGE/"
+          ssh serveur bash -s <<EOF
+          set -euo pipefail
+          umask 077
+          mkdir -p /root/sauvegardes/galerie-g9-11
+          chmod 700 /root/sauvegardes/galerie-g9-11
+          docker cp /tmp/g911-$HORODATAGE/appliquer.cjs '$CONTENEUR':/tmp/appliquer-$HORODATAGE.cjs
+          docker cp /tmp/g911-$HORODATAGE/a-appliquer.json '$CONTENEUR':/tmp/fiches-$HORODATAGE.json
+          docker exec '$CONTENEUR' node /tmp/appliquer-$HORODATAGE.cjs exporter --sortie /tmp/sauvegarde-$HORODATAGE.json
+          docker exec '$CONTENEUR' cat /tmp/sauvegarde-$HORODATAGE.json > /root/sauvegardes/galerie-g9-11/$HORODATAGE.json
+          chmod 600 /root/sauvegardes/galerie-g9-11/$HORODATAGE.json
+          docker exec -i '$CONTENEUR' sh -c 'cat > /tmp/relue-$HORODATAGE.json' < /root/sauvegardes/galerie-g9-11/$HORODATAGE.json
+          docker exec '$CONTENEUR' node /tmp/appliquer-$HORODATAGE.cjs extraire --sauvegarde /tmp/relue-$HORODATAGE.json --fiches /tmp/fiches-$HORODATAGE.json --sortie /tmp/avant-$HORODATAGE.json
+          docker exec '$CONTENEUR' cat /tmp/avant-$HORODATAGE.json > /tmp/g911-$HORODATAGE/avant.json
+          EOF
+          mkdir -p sauvegarde
+          scp "serveur:/tmp/g911-$HORODATAGE/avant.json" sauvegarde/sauvegarde.json
+          jq -e '.version == 1 and (.traductions | length) > 0 and (.images | length) > 0
+            and all(.traductions[]; .languageCode == "fr" and .isPublished == true and (has("embeddedText") | not))' sauvegarde/sauvegarde.json >/dev/null
+
+      # Les valeurs AVANT des seules lignes visées, hors du serveur avant la première écriture.
+      - name: Artefact des valeurs avant
+        uses: actions/upload-artifact@v7
+        with:
+          name: galerie-g9-11-sauvegarde
+          path: sauvegarde/sauvegarde.json
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Écrire les fiches
+        env:
+          CONFIRMATION: ${{ inputs.confirmation }}
+        run: |
+          set -euo pipefail
+          mkdir -p journal
+          # La phrase a été comparée mot pour mot à la première étape.
+          # Le journal s'écrit au fil de l'eau sur le serveur : une coupure ne le perd pas.
+          ssh serveur bash -s <<EOF | tee journal/application.log
+          set -euo pipefail
+          umask 077
+          rc=0
+          docker exec '$CONTENEUR' node /tmp/appliquer-$HORODATAGE.cjs ecrire --sauvegarde /tmp/relue-$HORODATAGE.json --fiches /tmp/fiches-$HORODATAGE.json --confirmation '$CONFIRMATION' > /root/sauvegardes/galerie-g9-11/$HORODATAGE.journal.log || rc=\$?
+          cat /root/sauvegardes/galerie-g9-11/$HORODATAGE.journal.log
+          exit \$rc
+          EOF
+
+      - name: Extraire le journal
+        if: always() && env.HORODATAGE != ''
+        run: |
+          mkdir -p journal
+          scp "serveur:/root/sauvegardes/galerie-g9-11/$HORODATAGE.journal.log" journal/application.log || true
+          if [ -f journal/application.log ]; then sed -n 's/^J //p' journal/application.log > journal/journal.jsonl; fi
+
+      - name: Artefact du journal
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: galerie-g9-11-journal
+          path: journal/
+          if-no-files-found: ignore
+          retention-days: 90
+
+      - name: Nettoyer les copies temporaires
+        if: always() && env.HORODATAGE != ''
+        run: |
+          ssh serveur "docker exec -u 0 '$CONTENEUR' sh -c 'rm -f /tmp/*$HORODATAGE*'" || true
+          ssh serveur "rm -rf /tmp/g911-$HORODATAGE" || true
+
+  retablir:
+    name: Rétablir une sauvegarde
+    if: inputs.etape == 'retablir' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Phrase de confirmation
+        env:
+          CONFIRMATION: ${{ inputs.confirmation }}
+          RUN: ${{ inputs.source_run_id }}
+        run: |
+          set -euo pipefail
+          [ "$CONFIRMATION" = "RETABLIR LA SAUVEGARDE" ] || { echo "::error::Phrase de confirmation absente ou inexacte."; exit 1; }
+          [[ "$RUN" =~ ^[0-9]+$ ]] || { echo "::error::source_run_id doit être un nombre."; exit 1; }
+
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Sauvegarde et journal du run « appliquer »
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.source_run_id }}
+        run: |
+          set -euo pipefail
+          node scripts/image-bank/reecriture/origine.mjs --run "$RUN"
+          gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n galerie-g9-11-sauvegarde -D source
+          gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n galerie-g9-11-journal -D source
+          [ -s source/sauvegarde.json ] && [ -s source/journal.jsonl ]
+
+      - name: Accès au serveur et conteneur
+        env:
+          HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+          HOTE: ${{ secrets.HETZNER_HOST || '178.105.55.15' }}
+          COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
+        run: |
+          set -euo pipefail
+          [ -n "$HETZNER_SSH_KEY" ] && [ -n "$HOTE" ] && [ -n "$COOLIFY_APP_UUID" ] || { echo "::error::Secrets HETZNER_SSH_KEY, HETZNER_HOST ou COOLIFY_APP_UUID manquants."; exit 1; }
+          mkdir -p ~/.ssh
+          printf '%s\n' "$HETZNER_SSH_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -H -T 8 "$HOTE" >> ~/.ssh/known_hosts 2>/dev/null
+          printf 'Host serveur\n  HostName %s\n  User root\n  BatchMode yes\n' "$HOTE" >> ~/.ssh/config
+          NOM=$(ssh serveur 'docker ps --format "{{.Names}}"' | awk -v u="$COOLIFY_APP_UUID" 'index($1, u) == 1 {print $1; exit}')
+          [[ "$NOM" =~ ^[A-Za-z0-9_.-]+$ ]] || { echo "::error::Conteneur introuvable."; exit 1; }
+          echo "CONTENEUR=$NOM" >> "$GITHUB_ENV"
+          echo "HORODATAGE=$(date -u +%Y%m%dT%H%M%SZ)-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
+
+      - name: Rétablir
+        env:
+          CONFIRMATION: ${{ inputs.confirmation }}
+        run: |
+          set -euo pipefail
+          ssh serveur "mkdir -p /tmp/g911-$HORODATAGE"
+          scp "$CHAINE/retablir.cjs" source/sauvegarde.json source/journal.jsonl "serveur:/tmp/g911-$HORODATAGE/"
+          for f in retablir.cjs sauvegarde.json journal.jsonl; do
+            ssh serveur "docker cp /tmp/g911-$HORODATAGE/$f '$CONTENEUR':/tmp/$HORODATAGE-$f"
+          done
+          ssh serveur "docker exec '$CONTENEUR' node /tmp/$HORODATAGE-retablir.cjs --sauvegarde /tmp/$HORODATAGE-sauvegarde.json --journal /tmp/$HORODATAGE-journal.jsonl --confirmation '$CONFIRMATION'"
+
+      - name: Nettoyer les copies temporaires
+        if: always() && env.HORODATAGE != ''
+        run: |
+          ssh serveur "docker exec -u 0 '$CONTENEUR' sh -c 'rm -f /tmp/*$HORODATAGE*'" || true
+          ssh serveur "rm -rf /tmp/g911-$HORODATAGE" || true
+
+  verifier:
+    name: Vérifier les pages en ligne
+    if: inputs.etape == 'verifier' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v5
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Vérifier
+        run: pnpm exec tsx "$CHAINE/verifier-prod.mjs" --dossier verification | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: galerie-g9-11-verification
+          path: verification/
+          retention-days: 30

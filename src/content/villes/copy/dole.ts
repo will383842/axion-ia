@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const DOLE_COPY: VilleCopy = {
   pitchFr:
-    "Dole (39), sous-préfecture du Jura et ville natale de Louis Pasteur, conjugue patrimoine et industrie. Adossée au canal du Rhône au Rhin, son économie repose sur l'agroalimentaire, la métallurgie, la plasturgie et un tissu dense de TPE artisanales et commerces. Axion-IA accompagne en priorité les TPE puis les PME doloises.",
+    "Dole (39), sous-préfecture du Jura et ville natale de Louis Pasteur, conjugue patrimoine et industrie. Adossée au canal du Rhône au Rhin, son économie repose sur l'agroalimentaire, la métallurgie, la plasturgie et un tissu dense de TPE artisanales et commerces. Axion-IA.com accompagne en priorité les TPE puis les PME doloises.",
   pitchEn:
-    "Dole (39), sous-préfecture du Jura et ville natale de Louis Pasteur, conjugue patrimoine et industrie. Adossée au canal du Rhône au Rhin, son économie repose sur l'agroalimentaire, la métallurgie, la plasturgie et un tissu dense de TPE artisanales et commerces. Axion-IA accompagne en priorité les TPE puis les PME doloises.",
+    "Dole (39), sous-préfecture du Jura et ville natale de Louis Pasteur, conjugue patrimoine et industrie. Adossée au canal du Rhône au Rhin, son économie repose sur l'agroalimentaire, la métallurgie, la plasturgie et un tissu dense de TPE artisanales et commerces. Axion-IA.com accompagne en priorité les TPE puis les PME doloises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dole (39) auprès des TPE en priorité, puis des PME : agroalimentaire jurassien, métallurgie, plasturgie, artisans du BTP, commerces et professions libérales. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences à vos équipes, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dole (39) auprès des TPE en priorité, puis des PME : agroalimentaire jurassien, métallurgie, plasturgie, artisans du BTP, commerces et professions libérales. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences à vos équipes, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dole (39) auprès des TPE en priorité, puis des PME : agroalimentaire jurassien, métallurgie, plasturgie, artisans du BTP, commerces et professions libérales. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences à vos équipes, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dole (39) auprès des TPE en priorité, puis des PME : agroalimentaire jurassien, métallurgie, plasturgie, artisans du BTP, commerces et professions libérales. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences à vos équipes, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
   seoHook: "agroalimentaire & métallurgie jura",
   ecosystemFr:
     "Dole est le premier pôle économique du Jura, structuré autour du canal du Rhône au Rhin et de ses zones industrielles. Le tissu local mêle PME agroalimentaires, métallurgie, plasturgie et un réseau dense de TPE artisanales, commerces de centre historique et professions libérales. L'héritage pastorien ancre une culture d'innovation et de rigueur scientifique dans le bassin dolois.",
@@ -53,7 +53,7 @@ export const DOLE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Dole des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le premier pôle économique du Jura — agroalimentaire jurassien, métallurgie et plasturgie autour du parc Innovia (70 hectares d'éco-activités) et du complexe chimique de Tavaux où INOVYN emploie environ 630 personnes, sans oublier le tissu dense de TPE artisanales et de commerces du centre historique, ville natale de Louis Pasteur. Adossés au canal du Rhône au Rhin et à l'échangeur autoroutier, vos flux logistiques méritent des outils en ligne à la hauteur. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Dole, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Dole des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le premier pôle économique du Jura — agroalimentaire jurassien, métallurgie et plasturgie autour du parc Innovia (70 hectares d'éco-activités) et du complexe chimique de Tavaux où INOVYN emploie environ 630 personnes, sans oublier le tissu dense de TPE artisanales et de commerces du centre historique, ville natale de Louis Pasteur. Adossés au canal du Rhône au Rhin et à l'échangeur autoroutier, vos flux logistiques méritent des outils en ligne à la hauteur. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Dole, itérations à distance.",
         whyHere: [
           "Pôle agroalimentaire jurassien structurant, fédéré par le Grand Dole autour de ses producteurs et transformateurs : ces acteurs ont besoin de vente directe en ligne, de portails B2B revendeurs et de traçabilité amont-aval. On construit la boutique e-commerce (WooCommerce, Shopify ou PrestaShop) ou on greffe une recherche sémantique sur vos fiches produits et appellations.",
           "Écosystème industriel d'avant-garde sur le parc Innovia — 70 hectares dédiés aux éco-activités, à la biotech et aux nouvelles énergies, avec Ynsect et sa filière de protéines d'insectes pour l'alimentation animale : pour ces acteurs technologiques, on développe des plateformes SaaS IA-native branchées sur le SI (ERP, MES, qualité, R&D).",
@@ -110,7 +110,7 @@ export const DOLE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs industriels du Grand Dole, de la chimie et de la biotech : refonte de plateformes, design system unifié, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs industriels du Grand Dole, de la chimie et de la biotech : refonte de plateformes, design system unifié, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const DOLE_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison de production agroalimentaire ou d'activité du centre dolois. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in, aucun abonnement imposé. Solution transférable à tout prestataire de Bourgogne-Franche-Comté ou reprise en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Dole des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le premier pôle économique du Jura — agroalimentaire jurassien, métallurgie et plasturgie autour du parc Innovia (70 hectares d'éco-activités) et du complexe chimique de Tavaux où INOVYN emploie environ 630 personnes, sans oublier le tissu dense de TPE artisanales et de commerces du centre historique, ville natale de Louis Pasteur. Adossés au canal du Rhône au Rhin et à l'échangeur autoroutier, vos flux logistiques méritent des outils en ligne à la hauteur. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Dole, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Dole des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le premier pôle économique du Jura — agroalimentaire jurassien, métallurgie et plasturgie autour du parc Innovia (70 hectares d'éco-activités) et du complexe chimique de Tavaux où INOVYN emploie environ 630 personnes, sans oublier le tissu dense de TPE artisanales et de commerces du centre historique, ville natale de Louis Pasteur. Adossés au canal du Rhône au Rhin et à l'échangeur autoroutier, vos flux logistiques méritent des outils en ligne à la hauteur. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Dole, itérations à distance.",
         whyHere: [
           "Pôle agroalimentaire jurassien structurant, fédéré par le Grand Dole autour de ses producteurs et transformateurs : ces acteurs ont besoin de vente directe en ligne, de portails B2B revendeurs et de traçabilité amont-aval. On construit la boutique e-commerce (WooCommerce, Shopify ou PrestaShop) ou on greffe une recherche sémantique sur vos fiches produits et appellations.",
           "Écosystème industriel d'avant-garde sur le parc Innovia — 70 hectares dédiés aux éco-activités, à la biotech et aux nouvelles énergies, avec Ynsect et sa filière de protéines d'insectes pour l'alimentation animale : pour ces acteurs technologiques, on développe des plateformes SaaS IA-native branchées sur le SI (ERP, MES, qualité, R&D).",
@@ -196,7 +196,7 @@ export const DOLE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs industriels du Grand Dole, de la chimie et de la biotech : refonte de plateformes, design system unifié, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs industriels du Grand Dole, de la chimie et de la biotech : refonte de plateformes, design system unifié, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -229,8 +229,8 @@ export const DOLE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Dole et dans le Jura ?",
-      a: "Oui, Axion-IA intervient à Dole et tout le bassin jurassien (Tavaux, Choisey, Authume, Foucherans). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Dole et dans le Jura ?",
+      a: "Oui, Axion-IA.com intervient à Dole et tout le bassin jurassien (Tavaux, Choisey, Authume, Foucherans). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les PME agroalimentaires ?",

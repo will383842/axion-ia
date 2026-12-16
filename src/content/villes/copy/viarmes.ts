@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VIARMES_COPY: VilleCopy = {
   pitchFr:
-    "Viarmes (95), commune résidentielle du Pays de France dans le Val-d'Oise, en lisière de la forêt de Carnelle, allie cadre verdoyant et vie économique locale. Tissu TPE commerces et artisanat, PME services, professions libérales, restauration, services à la personne. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Viarmes (95), commune résidentielle du Pays de France dans le Val-d'Oise, en lisière de la forêt de Carnelle, allie cadre verdoyant et vie économique locale. Tissu TPE commerces et artisanat, PME services, professions libérales, restauration, services à la personne. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Viarmes (95), commune résidentielle du Pays de France dans le Val-d'Oise, en lisière de la forêt de Carnelle, allie cadre verdoyant et vie économique locale. Tissu TPE commerces et artisanat, PME services, professions libérales, restauration, services à la personne. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Viarmes (95), commune résidentielle du Pays de France dans le Val-d'Oise, en lisière de la forêt de Carnelle, allie cadre verdoyant et vie économique locale. Tissu TPE commerces et artisanat, PME services, professions libérales, restauration, services à la personne. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Viarmes (95). Nous accompagnons TPE et PME : commerçants et artisans du centre-bourg, PME services du Pays de France, professions libérales, restaurateurs, prestataires services à la personne nord Val-d'Oise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Viarmes (95). Nous accompagnons TPE et PME : commerçants et artisans du centre-bourg, PME services du Pays de France, professions libérales, restaurateurs, prestataires services à la personne nord Val-d'Oise. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Viarmes (95). Nous accompagnons TPE et PME : commerçants et artisans du centre-bourg, PME services du Pays de France, professions libérales, restaurateurs, prestataires services à la personne nord Val-d'Oise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Viarmes (95). Nous accompagnons TPE et PME : commerçants et artisans du centre-bourg, PME services du Pays de France, professions libérales, restaurateurs, prestataires services à la personne nord Val-d'Oise. Audit sur place sur mesure.",
   seoHook: "commerce détail & services aux",
   ecosystemFr:
     "Viarmes est une commune résidentielle du Pays de France, en lisière de la forêt de Carnelle, appréciée pour son cadre de vie verdoyant et sa proximité avec Luzarches et Beaumont-sur-Oise. Tissu TPE commerces et artisanat, PME services, professions libérales, restauration, services à la personne.",
@@ -48,8 +48,8 @@ export const VIARMES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Viarmes et dans le Pays de France ?",
-      a: "Oui, Axion-IA intervient à Viarmes et tout le Pays de France (Luzarches à 5 min, Beaumont-sur-Oise à 10 min, aéroport CDG à 20 min, Paris Gare du Nord à 40 min). Gare Transilien Viarmes ligne H.",
+      q: "Axion-IA.com intervient-il à Viarmes et dans le Pays de France ?",
+      a: "Oui. Axion-IA.com intervient à Viarmes et dans tout le Pays de France, notamment à Luzarches et à Beaumont-sur-Oise.",
     },
     {
       q: "Travaillez-vous avec les commerçants et artisans de Viarmes ?",
@@ -65,7 +65,7 @@ export const VIARMES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Viarmes ?",
-      a: "Luzarches (5 min). Beaumont-sur-Oise (10 min). Aéroport CDG (20 min). Paris Gare du Nord (40 min via ligne H).",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Viarmes, comme partout en France, ou à distance.",
     },
   ],
 };

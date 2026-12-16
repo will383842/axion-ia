@@ -1,13 +1,13 @@
 ---
 name: axionia-prospection
 description: >-
-  Implémenter, étendre, vérifier ou auditer le module « Prospection & Base Entreprises » d'Axion-IA :
+  Implémenter, étendre, vérifier ou auditer le module « Prospection & Base Entreprises » d'Axion-IA.com :
   collecte de bout en bout des entreprises françaises **département par département**, filtrable par
   **secteur d'activité (code NAF/APE : BTP, santé, droit…)** et par **taille (TPE/PME/ETI/GE)**, avec
   **enrichissement gratuit** (dirigeants **+ responsables de secteur/équipe**, email, téléphone, ville),
   **pilotage depuis la console d'administration** et **suivi de couverture** (taux « déjà fait » et % de
   contacts utilisables, agrégés **département → région → France**). Périmètre **V1 = constitution de base
-  + export uniquement** (aucun cold-outreach / envoi d'email depuis Axion-IA en V1). **Sources 100 %
+  + export uniquement** (aucun cold-outreach / envoi d'email depuis Axion-IA.com en V1). **Sources 100 %
   GRATUITES** : fichiers **Stock Sirene** open data (backbone d'exhaustivité) + delta quotidien + API
   recherche-entreprises (ciblage) + INPI RNE (dirigeants) + Annuaire administration (contacts publics) +
   BODACC + BAN (géocodage) ; email/téléphone via mini-crawl du **site public** de l'entreprise. **Aucune
@@ -31,7 +31,7 @@ description: >-
   `axionia/_PROSPECTION-BASE-ENTREPRISES/**` (specs détaillées).
 ---
 
-# Axion-IA — Module Prospection & Base Entreprises
+# Axion-IA.com — Module Prospection & Base Entreprises
 
 Ce skill pilote l'implémentation, l'extension et la vérification du module de collecte d'entreprises
 françaises **à l'intérieur du codebase `axionia`** (Next.js 16), en **autopilot de bout en bout**

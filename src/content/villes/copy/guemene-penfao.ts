@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GUEMENE_PENFAO_COPY: VilleCopy = {
   pitchFr:
-    "Guémené-Penfao (44), bourg du nord Loire-Atlantique aux confins du Morbihan et de l'Ille-et-Vilaine, est un pôle de services rural entre Redon et Blain. Tissu de TPE artisanales, exploitations agricoles et d'élevage, commerces, PME agroalimentaires et forestières. Axion-IA collabore avec toutes les structures locales du pays de Redon.",
+    "Guémené-Penfao (44), bourg du nord Loire-Atlantique aux confins du Morbihan et de l'Ille-et-Vilaine, est un pôle de services rural entre Redon et Blain. Tissu de TPE artisanales, exploitations agricoles et d'élevage, commerces, PME agroalimentaires et forestières. Axion-IA.com collabore avec toutes les structures locales du pays de Redon.",
   pitchEn:
-    "Guémené-Penfao (44), bourg du nord Loire-Atlantique aux confins du Morbihan et de l'Ille-et-Vilaine, est un pôle de services rural entre Redon et Blain. Tissu de TPE artisanales, exploitations agricoles et d'élevage, commerces, PME agroalimentaires et forestières. Axion-IA collabore avec toutes les structures locales du pays de Redon.",
+    "Guémené-Penfao (44), bourg du nord Loire-Atlantique aux confins du Morbihan et de l'Ille-et-Vilaine, est un pôle de services rural entre Redon et Blain. Tissu de TPE artisanales, exploitations agricoles et d'élevage, commerces, PME agroalimentaires et forestières. Axion-IA.com collabore avec toutes les structures locales du pays de Redon.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Guémené-Penfao (44). Nous accompagnons tous types d'activités : exploitations agricoles et d'élevage, TPE artisans BTP et bois, commerçants du bourg, PME agroalimentaires, professionnels de santé et services aux entreprises du nord Loire-Atlantique. Audit sur place accessible.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Guémené-Penfao (44). Nous accompagnons tous types d'activités : exploitations agricoles et d'élevage, TPE artisans BTP et bois, commerçants du bourg, PME agroalimentaires, professionnels de santé et services aux entreprises du nord Loire-Atlantique. Audit sur place accessible.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Guémené-Penfao (44). Nous accompagnons tous types d'activités : exploitations agricoles et d'élevage, TPE artisans BTP et bois, commerçants du bourg, PME agroalimentaires, professionnels de santé et services aux entreprises du nord Loire-Atlantique. Audit sur place accessible.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Guémené-Penfao (44). Nous accompagnons tous types d'activités : exploitations agricoles et d'élevage, TPE artisans BTP et bois, commerçants du bourg, PME agroalimentaires, professionnels de santé et services aux entreprises du nord Loire-Atlantique. Audit sur place accessible.",
   seoHook: "agriculture élevage & filière bois",
   ecosystemFr:
     "Guémené-Penfao est un bourg de plus de 5 200 habitants au carrefour de trois départements (Loire-Atlantique, Morbihan, Ille-et-Vilaine). L'économie locale s'appuie sur l'agriculture (élevage bovin, polyculture), la filière bois (forêt de la Bretesche), l'artisanat BTP, le commerce de bourg et les services de proximité. Pôle de santé rural avec médecins, pharmaciens et paramédicaux.",
@@ -48,8 +48,8 @@ export const GUEMENE_PENFAO_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Guémené-Penfao ?",
-      a: "Oui, Axion-IA intervient à Guémené-Penfao et dans tout le nord Loire-Atlantique (Plessé, Blain, Redon, Derval). Nos consultants se déplacent sur site pour accompagner TPE, PME, exploitants agricoles et commerçants locaux.",
+      q: "Axion-IA.com intervient-il à Guémené-Penfao ?",
+      a: "Oui, Axion-IA.com intervient à Guémené-Penfao et dans tout le nord Loire-Atlantique (Plessé, Blain, Redon, Derval). Nos consultants se déplacent sur site pour accompagner TPE, PME, exploitants agricoles et commerçants locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une exploitation agricole à Guémené-Penfao ?",
@@ -64,8 +64,8 @@ export const GUEMENE_PENFAO_COPY: VilleCopy = {
       a: "Oui, nous accompagnons médecins, pharmaciens et paramédicaux de Guémené-Penfao sur des cas IA pratiques : agents IA prise de rendez-vous, automatisation secrétariat, gestion planning, outils de communication patients. RGPD strictement respecté.",
     },
     {
-      q: "Comment se déroule une mission IA depuis Nantes ou Rennes ?",
-      a: "Nos consultants viennent de Nantes (1h via N137) ou Rennes (1h10). La gare TER de Redon est à 20 min. Pour les missions multi-jours, hébergement local possible.",
+      q: "Comment se déroule une mission à Guémené-Penfao ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Guémené-Penfao, comme partout en France, ou à distance.",
     },
   ],
 };

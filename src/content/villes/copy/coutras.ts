@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const COUTRAS_COPY: VilleCopy = {
   pitchFr:
-    "Coutras (33), commune du Libournais au carrefour ferroviaire Bordeaux-Angoulême-Périgueux, combine tissu industriel, vignoble bordelais, artisanat et commerce de bourg actif. Axion-IA répond aux besoins de toutes les entreprises : TPE viticoles, PME industrielles, artisans, commerçants et professions libérales du nord Libournais.",
+    "Coutras (33), commune du Libournais au carrefour ferroviaire Bordeaux-Angoulême-Périgueux, combine tissu industriel, vignoble bordelais, artisanat et commerce de bourg actif. Axion-IA.com répond aux besoins de toutes les entreprises : TPE viticoles, PME industrielles, artisans, commerçants et professions libérales du nord Libournais.",
   pitchEn:
-    "Coutras (33), commune du Libournais au carrefour ferroviaire Bordeaux-Angoulême-Périgueux, combine tissu industriel, vignoble bordelais, artisanat et commerce de bourg actif. Axion-IA répond aux besoins de toutes les entreprises : TPE viticoles, PME industrielles, artisans, commerçants et professions libérales du nord Libournais.",
+    "Coutras (33), commune du Libournais au carrefour ferroviaire Bordeaux-Angoulême-Périgueux, combine tissu industriel, vignoble bordelais, artisanat et commerce de bourg actif. Axion-IA.com répond aux besoins de toutes les entreprises : TPE viticoles, PME industrielles, artisans, commerçants et professions libérales du nord Libournais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Coutras (33). Nous accompagnons TPE et PME du nord Libournais : vignerons, PME industrielles, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Coutras (33). Nous accompagnons TPE et PME du nord Libournais : vignerons, PME industrielles, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Coutras (33). Nous accompagnons TPE et PME du nord Libournais : vignerons, PME industrielles, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Coutras (33). Nous accompagnons TPE et PME du nord Libournais : vignerons, PME industrielles, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
   seoHook: "vignoble bordelais",
   ecosystemFr:
     "Coutras est un noeud ferroviaire majeur du Libournais (croisement lignes Bordeaux-Angoulême et Coutras-Périgueux). Tissu PME industriel, vignoble bordelais, commerce de bourg dynamique et artisanat. Proximité Libourne (15 min) et Périgueux (50 min).",
@@ -48,8 +48,8 @@ export const COUTRAS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Coutras et dans le Libournais ?",
-      a: "Oui, Axion-IA intervient à Coutras et dans tout le nord Libournais (Libourne, Saint-Denis-de-Pile, Izon). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Coutras et dans le Libournais ?",
+      a: "Oui, Axion-IA.com intervient à Coutras et dans tout le nord Libournais (Libourne, Saint-Denis-de-Pile, Izon). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Coutras  ?",
@@ -65,7 +65,7 @@ export const COUTRAS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Coutras ?",
-      a: "Nos consultants interviennent dans vos locaux ou en visio. Gare SNCF Coutras accessible. Tarifs et planning fixés en amont, livrables documentés.",
+      a: "Nos consultants interviennent dans vos locaux ou en visio. Tarifs et planning fixés en amont, livrables documentés.",
     },
   ],
 };

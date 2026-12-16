@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const TARARE_COPY: VilleCopy = {
   pitchFr:
-    "Tarare (69), commune du nord-ouest lyonnais dans le Rhône, est historiquement réputée pour la mousseline de Tarare (tradition textile fine, savoir-faire local). Tissu PME industrielles diversifiées (héritage textile), TPE artisans BTP, commerces, agriculture montagne (monts du Beaujolais ouest). Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Tarare (69), commune du nord-ouest lyonnais dans le Rhône, est historiquement réputée pour la mousseline de Tarare (tradition textile fine, savoir-faire local). Tissu PME industrielles diversifiées (héritage textile), TPE artisans BTP, commerces, agriculture montagne (monts du Beaujolais ouest). Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   pitchEn:
-    "Tarare (69), commune du nord-ouest lyonnais dans le Rhône, est historiquement réputée pour la mousseline de Tarare (tradition textile fine, savoir-faire local). Tissu PME industrielles diversifiées (héritage textile), TPE artisans BTP, commerces, agriculture montagne (monts du Beaujolais ouest). Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Tarare (69), commune du nord-ouest lyonnais dans le Rhône, est historiquement réputée pour la mousseline de Tarare (tradition textile fine, savoir-faire local). Tissu PME industrielles diversifiées (héritage textile), TPE artisans BTP, commerces, agriculture montagne (monts du Beaujolais ouest). Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tarare (69). Nous accompagnons tous types d'activités : PME industrielles (héritage textile mousseline de Tarare), agriculteurs montagne, TPE artisans BTP, commerçants, indépendants et services aux entreprises du NO lyonnais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tarare (69). Nous accompagnons tous types d'activités : PME industrielles (héritage textile mousseline de Tarare), agriculteurs montagne, TPE artisans BTP, commerçants, indépendants et services aux entreprises du NO lyonnais.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tarare (69). Nous accompagnons tous types d'activités : PME industrielles (héritage textile mousseline de Tarare), agriculteurs montagne, TPE artisans BTP, commerçants, indépendants et services aux entreprises du NO lyonnais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tarare (69). Nous accompagnons tous types d'activités : PME industrielles (héritage textile mousseline de Tarare), agriculteurs montagne, TPE artisans BTP, commerçants, indépendants et services aux entreprises du NO lyonnais.",
   seoHook: "industrielles & agriculture montagne",
   ecosystemFr:
     "Tarare est positionnée dans le NO lyonnais (monts du Beaujolais ouest, col des Sauvages). Héritage textile réputé : la mousseline de Tarare (tradition textile fine, savoir-faire local historique). Tissu PME industrielles diversifiées contemporaines, agriculture montagne, TPE artisanat BTP, commerces.",
@@ -48,8 +48,8 @@ export const TARARE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Tarare et NO lyonnais ?",
-      a: "Oui, Axion-IA intervient à Tarare et tout le NO lyonnais (L'Arbresle à 15 min, Amplepuis, Thizy-les-Bourgs, Pontcharra-sur-Turdine). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Tarare et NO lyonnais ?",
+      a: "Oui. Axion-IA.com intervient à Tarare et dans tout le nord-ouest lyonnais, notamment à L'Arbresle, Amplepuis, Thizy-les-Bourgs et Pontcharra-sur-Turdine.",
     },
     {
       q: "Travaillez-vous avec les PME textile mousseline de Tarare ?",
@@ -65,7 +65,7 @@ export const TARARE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Tarare ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local possible.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Tarare, comme partout en France, ou à distance.",
     },
   ],
 };

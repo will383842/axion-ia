@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const NANTERRE_COPY: VilleCopy = {
   pitchFr:
-    "Nanterre concentre des sièges financiers majeurs — Société Générale, Natixis — et un tissu de PME en pleine structuration. Axion-IA intervient sur site pour auditer, implémenter et former vos équipes à l'IA opérationnelle, sans détour par une agence intermédiaire.",
+    "Nanterre concentre des sièges financiers majeurs — Société Générale, Natixis — et un tissu de PME en pleine structuration. Axion-IA.com intervient sur site pour auditer, implémenter et former vos équipes à l'IA opérationnelle, sans détour par une agence intermédiaire.",
   pitchEn:
-    "Nanterre concentre des sièges financiers majeurs — Société Générale, Natixis — et un tissu de PME en pleine structuration. Axion-IA intervient sur site pour auditer, implémenter et former vos équipes à l'IA opérationnelle, sans détour par une agence intermédiaire.",
+    "Nanterre concentre des sièges financiers majeurs — Société Générale, Natixis — et un tissu de PME en pleine structuration. Axion-IA.com intervient sur site pour auditer, implémenter et former vos équipes à l'IA opérationnelle, sans détour par une agence intermédiaire.",
   directAnswerFr:
-    "Nanterre accueille les sièges de Société Générale et Natixis, ainsi que l'Université Paris Nanterre et son laboratoire EconomiX. Les entreprises du 92 font face à des processus métier lourds et des équipes sans ressources DSI dédiées. Axion-IA se déplace à Nanterre pour auditer vos flux, identifier trois chantiers IA prioritaires et les implémenter — avec des tarifs publics, sans ambiguïté.",
+    "Nanterre accueille les sièges de Société Générale et Natixis, ainsi que l'Université Paris Nanterre et son laboratoire EconomiX. Les entreprises du 92 font face à des processus métier lourds et des équipes sans ressources DSI dédiées. Axion-IA.com se déplace à Nanterre pour auditer vos flux, identifier trois chantiers IA prioritaires et les implémenter — avec des tarifs publics, sans ambiguïté.",
   directAnswerEn:
-    "Nanterre accueille les sièges de Société Générale et Natixis, ainsi que l'Université Paris Nanterre et son laboratoire EconomiX. Les entreprises du 92 font face à des processus métier lourds et des équipes sans ressources DSI dédiées. Axion-IA se déplace à Nanterre pour auditer vos flux, identifier trois chantiers IA prioritaires et les implémenter — avec des tarifs publics, sans ambiguïté.",
+    "Nanterre accueille les sièges de Société Générale et Natixis, ainsi que l'Université Paris Nanterre et son laboratoire EconomiX. Les entreprises du 92 font face à des processus métier lourds et des équipes sans ressources DSI dédiées. Axion-IA.com se déplace à Nanterre pour auditer vos flux, identifier trois chantiers IA prioritaires et les implémenter — avec des tarifs publics, sans ambiguïté.",
   seoHook: "activités financières & sièges sociaux",
   ecosystemFr:
     "Nanterre s'inscrit dans l'orbite de La Défense et accueille des groupes comme TotalEnergies et Bouygues, aux côtés de l'incubateur POLD et du pôle Systematic Paris-Region. Quelque 12 000 établissements actifs et 2 800 créations annuelles composent ce bassin B2B dense.",
@@ -51,7 +51,7 @@ export const NANTERRE_COPY: VilleCopy = {
   services: {
     interventions: {
       fr: {
-        hero: "La formation IA en entreprise d'Axion-IA à Nanterre se déroule sur site, dans vos locaux, en formats d'une demi-journée à deux journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés et configurés sur leur poste de travail, calibrés pour leur métier réel. Dans un bassin où dominent la finance, les sièges sociaux et le conseil — de la frange ouest de La Défense à la ZAC Seine Arche — nous adaptons chaque session au vocabulaire et aux flux documentaires de vos services. Du format quatre heures pour une petite équipe à la conférence plénière, chaque participant est autonome sur ses outils dès le lendemain matin, sans aide extérieure.",
+        hero: "La formation IA en entreprise d'Axion-IA.com à Nanterre se déroule sur site, dans vos locaux, en formats d'une demi-journée à deux journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés et configurés sur leur poste de travail, calibrés pour leur métier réel. Dans un bassin où dominent la finance, les sièges sociaux et le conseil — de la frange ouest de La Défense à la ZAC Seine Arche — nous adaptons chaque session au vocabulaire et aux flux documentaires de vos services. Du format quatre heures pour une petite équipe à la conférence plénière, chaque participant est autonome sur ses outils dès le lendemain matin, sans aide extérieure.",
         whyHere: [
           "Nanterre concentre des sièges financiers et tertiaires majeurs — Société Générale, Natixis, ainsi que VINCI (QG mondial « L'Archipel », 74 000 m² près de la gare RER E Nanterre-La Folie) et Faurecia Sièges d'Automobile au parc des Champs-Pierreux : autant d'équipes que nous formons par métier, finance, conseil ou production.",
           "Toute la commune est couverte en présentiel : Nanterre-Préfecture, ZAC Seine Arche, secteur L'Archipel/La Folie, parc des Champs-Pierreux et l'éco-quartier des Groues (76 hectares en chantier, appelés à accueillir 12 000 emplois).",
@@ -124,7 +124,7 @@ export const NANTERRE_COPY: VilleCopy = {
           },
           {
             q: "Les outils installés sur les postes restent-ils utilisables après la session ?",
-            a: "Oui. Ce sont des comptes individuels (gratuits ou avec abonnement employé) sur des outils IA grand public, configurés pour le cas d'usage de chacun. Aucun lock-in Axion-IA : vous gardez la main sur les comptes, les paramétrages et les données.",
+            a: "Oui. Ce sont des comptes individuels (gratuits ou avec abonnement employé) sur des outils IA grand public, configurés pour le cas d'usage de chacun. Aucun lock-in Axion-IA.com : vous gardez la main sur les comptes, les paramétrages et les données.",
           },
           {
             q: "Pouvez-vous adapter le contenu à un métier financier ou de conseil ?",
@@ -136,14 +136,14 @@ export const NANTERRE_COPY: VilleCopy = {
           },
           {
             q: "Quel délai pour organiser une session à Nanterre ?",
-            a: "Une session se planifie généralement sous deux semaines après confirmation, selon les disponibilités mutuelles. Nanterre est accessible depuis Paris en moins de 20 minutes via le RER A ou le métro, à 4 km de Paris-Saint-Lazare, ce qui simplifie la logistique d'intervention sur site.",
+            a: "Une session se planifie généralement sous deux semaines après confirmation, selon les disponibilités mutuelles.",
           },
         ],
         guarantees:
           "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, session reportée et compensation. Outils opérationnels le soir même : si vos collaborateurs ne sont pas autonomes le lendemain matin sur les outils installés, séance de remédiation prévue. Vocabulaire ajusté à votre secteur nanterrien — finance, conseil, R&D, informatique — et aux flux documentaires de vos services, aucune session générique recyclée. Devis HT remis avant toute intervention, périmètre et livrables fixés au contrat. Kick-off et formation toujours en présentiel dans vos locaux à Nanterre.",
       },
       en: {
-        hero: "La formation IA en entreprise d'Axion-IA à Nanterre se déroule sur site, dans vos locaux, en formats d'une demi-journée à deux journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés et configurés sur leur poste de travail, calibrés pour leur métier réel. Dans un bassin où dominent la finance, les sièges sociaux et le conseil — de la frange ouest de La Défense à la ZAC Seine Arche — nous adaptons chaque session au vocabulaire et aux flux documentaires de vos services. Du format quatre heures pour une petite équipe à la conférence plénière, chaque participant est autonome sur ses outils dès le lendemain matin, sans aide extérieure.",
+        hero: "La formation IA en entreprise d'Axion-IA.com à Nanterre se déroule sur site, dans vos locaux, en formats d'une demi-journée à deux journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés et configurés sur leur poste de travail, calibrés pour leur métier réel. Dans un bassin où dominent la finance, les sièges sociaux et le conseil — de la frange ouest de La Défense à la ZAC Seine Arche — nous adaptons chaque session au vocabulaire et aux flux documentaires de vos services. Du format quatre heures pour une petite équipe à la conférence plénière, chaque participant est autonome sur ses outils dès le lendemain matin, sans aide extérieure.",
         whyHere: [
           "Nanterre concentre des sièges financiers et tertiaires majeurs — Société Générale, Natixis, ainsi que VINCI (QG mondial « L'Archipel », 74 000 m² près de la gare RER E Nanterre-La Folie) et Faurecia Sièges d'Automobile au parc des Champs-Pierreux : autant d'équipes que nous formons par métier, finance, conseil ou production.",
           "Toute la commune est couverte en présentiel : Nanterre-Préfecture, ZAC Seine Arche, secteur L'Archipel/La Folie, parc des Champs-Pierreux et l'éco-quartier des Groues (76 hectares en chantier, appelés à accueillir 12 000 emplois).",
@@ -216,7 +216,7 @@ export const NANTERRE_COPY: VilleCopy = {
           },
           {
             q: "Les outils installés sur les postes restent-ils utilisables après la session ?",
-            a: "Oui. Ce sont des comptes individuels (gratuits ou avec abonnement employé) sur des outils IA grand public, configurés pour le cas d'usage de chacun. Aucun lock-in Axion-IA : vous gardez la main sur les comptes, les paramétrages et les données.",
+            a: "Oui. Ce sont des comptes individuels (gratuits ou avec abonnement employé) sur des outils IA grand public, configurés pour le cas d'usage de chacun. Aucun lock-in Axion-IA.com : vous gardez la main sur les comptes, les paramétrages et les données.",
           },
           {
             q: "Pouvez-vous adapter le contenu à un métier financier ou de conseil ?",
@@ -228,7 +228,7 @@ export const NANTERRE_COPY: VilleCopy = {
           },
           {
             q: "Quel délai pour organiser une session à Nanterre ?",
-            a: "Une session se planifie généralement sous deux semaines après confirmation, selon les disponibilités mutuelles. Nanterre est accessible depuis Paris en moins de 20 minutes via le RER A ou le métro, à 4 km de Paris-Saint-Lazare, ce qui simplifie la logistique d'intervention sur site.",
+            a: "Une session se planifie généralement sous deux semaines après confirmation, selon les disponibilités mutuelles.",
           },
         ],
         guarantees:
@@ -237,7 +237,7 @@ export const NANTERRE_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "À Nanterre, le tissu B2B se joue sur deux fronts : les grands sièges de la frange ouest de La Défense — VINCI et son QG mondial « L'Archipel » (74 000 m²) qui enjambe la gare RER E Nanterre-La Folie, Faurecia Sièges d'Automobile au parc des Champs-Pierreux, les directions tertiaires de Nanterre-Préfecture — et l'éco-quartier des Groues, 76 hectares en chantier appelés à accueillir 12 000 emplois, PME, startups et fab-labs. Axion-IA conçoit pour ces acteurs des sites web et plateformes SaaS augmentés par l'IA : portails clients, chatbots RAG, recherche sémantique et automatisations métier, en code sur mesure, hébergés en UE et conformes RGPD, sans verrou éditeur.",
+        hero: "À Nanterre, le tissu B2B se joue sur deux fronts : les grands sièges de la frange ouest de La Défense — VINCI et son QG mondial « L'Archipel » (74 000 m²) qui enjambe la gare RER E Nanterre-La Folie, Faurecia Sièges d'Automobile au parc des Champs-Pierreux, les directions tertiaires de Nanterre-Préfecture — et l'éco-quartier des Groues, 76 hectares en chantier appelés à accueillir 12 000 emplois, PME, startups et fab-labs. Axion-IA.com conçoit pour ces acteurs des sites web et plateformes SaaS augmentés par l'IA : portails clients, chatbots RAG, recherche sémantique et automatisations métier, en code sur mesure, hébergés en UE et conformes RGPD, sans verrou éditeur.",
         whyHere: [
           "Les grands sièges nanterriens (VINCI « L'Archipel », Faurecia Sièges d'Automobile aux Champs-Pierreux, établissements Société Générale) ont des intranets, extranets fournisseurs et portails métier lourds : nous y greffons recherche sémantique et agents IA sans remplacer le SI existant.",
           "L'arrivée du terminus RER E Nanterre-La Folie (ouvert en mai 2024) et la livraison progressive de l'éco-quartier des Groues attirent un front de PME, startups et fab-labs qui ont besoin de sites vitrines, plateformes e-commerce et SaaS IA-native rapides à mettre en ligne.",
@@ -268,7 +268,7 @@ export const NANTERRE_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne et passation",
             detail:
-              "Tests d'acceptation avec vos équipes à Nanterre, mise en production, formation des administrateurs et remise de la documentation. Vous gardez le code, les modèles et la main — aucune dépendance Axion-IA imposée.",
+              "Tests d'acceptation avec vos équipes à Nanterre, mise en production, formation des administrateurs et remise de la documentation. Vous gardez le code, les modèles et la main — aucune dépendance Axion-IA.com imposée.",
           },
         ],
         pricing: [
@@ -323,7 +323,7 @@ export const NANTERRE_COPY: VilleCopy = {
           "Devis remis à partir de 24-48 h selon la complexité, périmètre et livrables fixés au contrat. Hébergement en Union européenne par défaut, conformité RGPD et AI Act documentée et livrée avec le projet, DPO sur demande. Vous restez propriétaire du code, des modèles et des données : la plateforme est portable, maintenable en interne ou par tout intégrateur des Hauts-de-Seine, sans verrou éditeur ni dépendance contractuelle imposée. Kick-off et recette toujours en présentiel à Nanterre.",
       },
       en: {
-        hero: "In Nanterre, the B2B fabric plays out on two fronts: the major headquarters on the western edge of La Défense — VINCI and its global HQ \"L'Archipel\" (74,000 m²) straddling the Nanterre-La Folie RER E station, Faurecia Sièges d'Automobile in the Champs-Pierreux business park, the tertiary offices of Nanterre-Préfecture — and the Les Groues eco-district, 76 hectares under construction set to host 12,000 jobs, SMEs, startups and fab-labs. Axion-IA builds AI-augmented websites and SaaS platforms for these players: client portals, RAG chatbots, semantic search and business automations, custom-coded, EU-hosted and GDPR-compliant, with no vendor lock-in.",
+        hero: "In Nanterre, the B2B fabric plays out on two fronts: the major headquarters on the western edge of La Défense — VINCI and its global HQ \"L'Archipel\" (74,000 m²) straddling the Nanterre-La Folie RER E station, Faurecia Sièges d'Automobile in the Champs-Pierreux business park, the tertiary offices of Nanterre-Préfecture — and the Les Groues eco-district, 76 hectares under construction set to host 12,000 jobs, SMEs, startups and fab-labs. Axion-IA.com builds AI-augmented websites and SaaS platforms for these players: client portals, RAG chatbots, semantic search and business automations, custom-coded, EU-hosted and GDPR-compliant, with no vendor lock-in.",
         whyHere: [
           "Nanterre's large headquarters (VINCI \"L'Archipel\", Faurecia Sièges d'Automobile at Champs-Pierreux, Société Générale establishments) run heavy intranets, supplier extranets and business portals: we graft semantic search and AI agents onto them without replacing the existing IT system.",
           "The opening of the Nanterre-La Folie RER E terminus (May 2024) and the gradual delivery of the Les Groues eco-district are drawing a wave of SMEs, startups and fab-labs that need showcase sites, e-commerce platforms and AI-native SaaS quick to go live.",
@@ -354,7 +354,7 @@ export const NANTERRE_COPY: VilleCopy = {
           {
             step: "Acceptance, go-live and handover",
             detail:
-              "Acceptance tests with your Nanterre teams, go-live, admin training and documentation handover. You keep the code, the models and control — no imposed Axion-IA dependency.",
+              "Acceptance tests with your Nanterre teams, go-live, admin training and documentation handover. You keep the code, the models and control — no imposed Axion-IA.com dependency.",
           },
         ],
         pricing: [
@@ -417,8 +417,8 @@ export const NANTERRE_COPY: VilleCopy = {
       a: "L'Audit sur place (4h) démarre à {{price:audit-flash|flat}} — il couvre la cartographie de vos processus et l'identification des chantiers IA prioritaires. Pour une PME du 92 avec plusieurs services à analyser, des formules étendues existent. Tarifs publics complets consultables sur axion-ia.fr/audits.",
     },
     {
-      q: "Williams se déplace-t-il physiquement à Nanterre ou l'intervention est-elle à distance ?",
-      a: "Axion-IA intervient sur site chez le client à Nanterre — en présentiel dans vos locaux, que vous soyez sur ZAC Seine Arche, La Défense ou ailleurs dans le 92. Les formats hybrides (présentiel + distanciel) sont possibles selon le programme retenu.",
+      q: "Intervenez-vous à Nanterre sur place ou à distance ?",
+      a: "Oui. Nous intervenons sur site chez le client à Nanterre, en présentiel dans vos locaux, que vous soyez sur ZAC Seine Arche, La Défense ou ailleurs dans le 92. Les formats hybrides (présentiel + distanciel) sont possibles selon le programme retenu.",
     },
     {
       q: "Une ETI multi-sites avec siège à Nanterre peut-elle déployer l'IA progressivement ?",
@@ -426,14 +426,14 @@ export const NANTERRE_COPY: VilleCopy = {
     },
     {
       q: "Quel délai entre la prise de contact et le premier audit à Nanterre ?",
-      a: "L'Audit sur place (4h) se planifie généralement sous deux semaines après confirmation. Le calendrier dépend des disponibilités mutuelles, pas d'une file d'attente géographique — Nanterre est accessible depuis Paris en moins de 20 minutes via le RER A ou le métro.",
+      a: "L'audit sur place (4 h) se planifie généralement sous deux semaines après confirmation. Le calendrier dépend des disponibilités mutuelles, pas d'une file d'attente géographique.",
     },
     {
-      q: "Comment Axion-IA garantit-il la conformité RGPD lors d'une implémentation à Nanterre ?",
+      q: "Comment Axion-IA.com garantit-il la conformité RGPD lors d'une implémentation à Nanterre ?",
       a: "Nos implémentations s'appuient sur des architectures souveraines ou hébergées en France (OVHcloud, Scaleway). Aucune donnée client ne transite vers des LLM tiers sans accord explicite. Un volet conformité RGPD et AI Act est intégré à chaque mission d'implémentation, documenté et livré avec le projet.",
     },
     {
-      q: "Axion-IA propose-t-il des interventions collectives pour les équipes financières de Nanterre ?",
+      q: "Axion-IA.com propose-t-il des interventions collectives pour les équipes financières de Nanterre ?",
       a: "Oui. Nos interventions collectives sont adaptables aux métiers de la finance, de l'assurance et du conseil — secteurs dominants à Nanterre. Le format collectif (1 journée) démarre à {{price:intervention-4h|flat}}. Les contenus couvrent les usages IA concrets : analyse de données, automatisation de reporting, assistance documentaire.",
     },
   ],

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_PRIEST_COPY: VilleCopy = {
   pitchFr:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Saint-Priest : sous-traitants industriels de l'est lyonnais, PME du Parc Technologique de Lyon, prestataires logistiques. On structure des automatisations concrètes, pas des promesses de plateforme.",
+    "Cabinet d'experts IA seniors, Axion-IA.com accompagne les TPE et PME de Saint-Priest : sous-traitants industriels de l'est lyonnais, PME du Parc Technologique de Lyon, prestataires logistiques. On structure des automatisations concrètes, pas des promesses de plateforme.",
   pitchEn:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Saint-Priest : sous-traitants industriels de l'est lyonnais, PME du Parc Technologique de Lyon, prestataires logistiques. On structure des automatisations concrètes, pas des promesses de plateforme.",
+    "Cabinet d'experts IA seniors, Axion-IA.com accompagne les TPE et PME de Saint-Priest : sous-traitants industriels de l'est lyonnais, PME du Parc Technologique de Lyon, prestataires logistiques. On structure des automatisations concrètes, pas des promesses de plateforme.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Saint-Priest, dans le Rhône, pour les TPE et PME de l'est lyonnais : sous-traitants industriels et de la mécanique, PME tech et de services du Parc Technologique de Lyon, prestataires logistiques et d'entreposage, dans un bassin marqué par la proximité de grands industriels comme Bosch et Volvo (Renault Trucks). Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives (devis, ordres de service, plannings, relances), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés ; les PME en priorité après les TPE, les ETI en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Saint-Priest, dans le Rhône, pour les TPE et PME de l'est lyonnais : sous-traitants industriels et de la mécanique, PME tech et de services du Parc Technologique de Lyon, prestataires logistiques et d'entreposage, dans un bassin marqué par la proximité de grands industriels comme Bosch et Volvo (Renault Trucks). Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives (devis, ordres de service, plannings, relances), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés ; les PME en priorité après les TPE, les ETI en complément.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Saint-Priest, dans le Rhône, pour les TPE et PME de l'est lyonnais : sous-traitants industriels et de la mécanique, PME tech et de services du Parc Technologique de Lyon, prestataires logistiques et d'entreposage, dans un bassin marqué par la proximité de grands industriels comme Bosch et Volvo (Renault Trucks). Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives (devis, ordres de service, plannings, relances), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés ; les PME en priorité après les TPE, les ETI en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Saint-Priest, dans le Rhône, pour les TPE et PME de l'est lyonnais : sous-traitants industriels et de la mécanique, PME tech et de services du Parc Technologique de Lyon, prestataires logistiques et d'entreposage, dans un bassin marqué par la proximité de grands industriels comme Bosch et Volvo (Renault Trucks). Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives (devis, ordres de service, plannings, relances), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés ; les PME en priorité après les TPE, les ETI en complément.",
   seoHook: "industrie & logistique est lyonnais",
   ecosystemFr:
     "Saint-Priest, au cœur de l'est de la métropole de Lyon, est un pôle industriel et logistique majeur. Son Parc Technologique de Lyon réunit PME tech, bureaux d'études et entreprises de services, tandis que ses zones d'activités concentrent sous-traitance mécanique, travail des métaux et plateformes logistiques. Le bassin profite de la proximité de grands industriels comme Bosch et Volvo (Renault Trucks). Ce maillage dense de petites structures, soumises à la pression de cadence de la filière industrielle, constitue une cible naturelle pour des automatisations IA à effet rapide.",
@@ -53,7 +53,7 @@ export const SAINT_PRIEST_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Saint-Priest, Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA pour le tissu industriel et logistique le plus dense de l'est lyonnais : sous-traitants mécaniques et du travail des métaux de la ZI Mi-Plaine (2e zone industrielle de France par l'emploi), prestataires logistiques et de commerce de gros, PME tech et bureaux d'études du Parc Technologique de Lyon-Porte des Alpes, fournisseurs gravitant autour de Renault Trucks, Montabert ou Boehringer Ingelheim. Vitrines de devis B2B, portails fournisseurs, configurateurs techniques, espaces clients connectés à l'ERP : du code sur mesure, un chatbot RAG nourri de vos catalogues et fiches techniques, hébergement en Union européenne et conformité RGPD dès la conception.",
+        hero: "À Saint-Priest, Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour le tissu industriel et logistique le plus dense de l'est lyonnais : sous-traitants mécaniques et du travail des métaux de la ZI Mi-Plaine (2e zone industrielle de France par l'emploi), prestataires logistiques et de commerce de gros, PME tech et bureaux d'études du Parc Technologique de Lyon-Porte des Alpes, fournisseurs gravitant autour de Renault Trucks, Montabert ou Boehringer Ingelheim. Vitrines de devis B2B, portails fournisseurs, configurateurs techniques, espaces clients connectés à l'ERP : du code sur mesure, un chatbot RAG nourri de vos catalogues et fiches techniques, hébergement en Union européenne et conformité RGPD dès la conception.",
         whyHere: [
           "La ZI Mi-Plaine de Saint-Priest concentre des centaines de sous-traitants mécaniques, métalliers et logisticiens dont le site web se résume souvent à une plaquette : nous le transformons en outil de captation de devis B2B et de qualification des demandes d'appels d'offres des donneurs d'ordre.",
           "Les PME tech et bureaux d'études du Parc Technologique de Lyon (écosystème Renault Trucks, Boehringer Ingelheim, Schneider Electric, Capgemini) attendent des plateformes rapides, sobres et documentées — pas des sites marketing : nous livrons des SaaS métier avec recherche sémantique sur vos référentiels techniques.",
@@ -132,14 +132,14 @@ export const SAINT_PRIEST_COPY: VilleCopy = {
           },
           {
             q: "Quel délai pour un devis à Saint-Priest ?",
-            a: "Un devis est remis à partir de 24 à 48 h selon la complexité du projet. La desserte par le tram T2, la rocade est et l'A43 nous permet de venir cadrer le projet sur site, de la ZI Mi-Plaine au Parc Technologique de Lyon, sans friction d'agenda.",
+            a: "Un devis est remis à partir de 24 à 48 h selon la complexité du projet.",
           },
         ],
         guarantees:
           "Devis à partir de 24 à 48 h selon la complexité, scope écrit avant signature. Sites et plateformes construits pour la performance (Web Vitals stricts) et la citabilité par les moteurs IA. Hébergement en Union européenne, conformité RGPD et AI Act cadrées dès la conception. Aucun verrou éditeur : code, contenus et données restent les vôtres, transférables à tout intégrateur de la métropole lyonnaise. Votre équipe est formée à l'édition et au pilotage du chatbot pour rester autonome après la mise en ligne.",
       },
       en: {
-        hero: "In Saint-Priest, Axion-IA builds AI-augmented websites and SaaS platforms for the densest industrial and logistics fabric in eastern Lyon: mechanical and metalworking subcontractors of the ZI Mi-Plaine (France's second largest industrial zone by employment), logistics and wholesale operators, tech SMEs and engineering offices of the Parc Technologique de Lyon-Porte des Alpes, suppliers orbiting Renault Trucks, Montabert or Boehringer Ingelheim. B2B quote front-ends, supplier portals, technical configurators, customer areas connected to your ERP: custom code, a RAG chatbot fed with your catalogues and datasheets, hosting in the European Union and GDPR compliance by design.",
+        hero: "In Saint-Priest, Axion-IA.com builds AI-augmented websites and SaaS platforms for the densest industrial and logistics fabric in eastern Lyon: mechanical and metalworking subcontractors of the ZI Mi-Plaine (France's second largest industrial zone by employment), logistics and wholesale operators, tech SMEs and engineering offices of the Parc Technologique de Lyon-Porte des Alpes, suppliers orbiting Renault Trucks, Montabert or Boehringer Ingelheim. B2B quote front-ends, supplier portals, technical configurators, customer areas connected to your ERP: custom code, a RAG chatbot fed with your catalogues and datasheets, hosting in the European Union and GDPR compliance by design.",
         whyHere: [
           "Saint-Priest's ZI Mi-Plaine concentrates hundreds of mechanical subcontractors, metalworkers and logistics firms whose website is often just a brochure: we turn it into a tool for capturing B2B quotes and qualifying the tender requests from prime contractors.",
           "The tech SMEs and engineering offices of the Parc Technologique de Lyon (Renault Trucks, Boehringer Ingelheim, Schneider Electric, Capgemini ecosystem) expect fast, lean, documented platforms — not marketing sites: we deliver business SaaS with semantic search over your technical references.",
@@ -233,8 +233,8 @@ export const SAINT_PRIEST_COPY: VilleCopy = {
       a: "Oui. Les sous-traitants industriels et PME mécaniques de Saint-Priest et de l'est lyonnais figurent parmi nos cibles prioritaires. Nous automatisons leurs flux administratifs et leur reporting, sans intervenir sur leurs lignes de production.",
     },
     {
-      q: "Axion-IA se déplace-t-il sur site à Saint-Priest ?",
-      a: "Oui, nos experts IA interviennent dans vos locaux, des zones industrielles au Parc Technologique de Lyon. L'audit terrain reste le meilleur moyen de cibler des automatisations réellement utiles à votre métier.",
+      q: "Intervenez-vous sur site à Saint-Priest ?",
+      a: "Oui. Nous intervenons dans vos locaux, des zones industrielles au Parc Technologique de Lyon. L'audit terrain reste le meilleur moyen de cibler des automatisations réellement utiles à votre métier.",
     },
     {
       q: "Accompagnez-vous les PME tech du Parc Technologique de Lyon ?",
@@ -242,7 +242,7 @@ export const SAINT_PRIEST_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour une première intervention à Saint-Priest ?",
-      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités. La desserte par le tramway T2 et la rocade est nous permettent d'être réactifs sur tout l'est de la métropole lyonnaise.",
+      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités.",
     },
     {
       q: "Comment garantissez-vous la conformité RGPD à Saint-Priest ?",

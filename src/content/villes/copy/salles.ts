@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SALLES_COPY: VilleCopy = {
   pitchFr:
-    "Salles (33), commune de la forêt landaise traversée par la Leyre, combine exploitation forestière, artisanat BTP, commerces de bourg et services aux habitants. Axion-IA accompagne tout le tissu professionnel local du sud Bordeaux et de la vallée de la Leyre.",
+    "Salles (33), commune de la forêt landaise traversée par la Leyre, combine exploitation forestière, artisanat BTP, commerces de bourg et services aux habitants. Axion-IA.com accompagne tout le tissu professionnel local du sud Bordeaux et de la vallée de la Leyre.",
   pitchEn:
-    "Salles (33), commune de la forêt landaise traversée par la Leyre, combine exploitation forestière, artisanat BTP, commerces de bourg et services aux habitants. Axion-IA accompagne tout le tissu professionnel local du sud Bordeaux et de la vallée de la Leyre.",
+    "Salles (33), commune de la forêt landaise traversée par la Leyre, combine exploitation forestière, artisanat BTP, commerces de bourg et services aux habitants. Axion-IA.com accompagne tout le tissu professionnel local du sud Bordeaux et de la vallée de la Leyre.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Salles (33). Nous accompagnons TPE et PME de la vallée de la Leyre : entreprises forestières, artisans BTP, commerçants, professions libérales et prestataires de services. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Salles (33). Nous accompagnons TPE et PME de la vallée de la Leyre : entreprises forestières, artisans BTP, commerçants, professions libérales et prestataires de services. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Salles (33). Nous accompagnons TPE et PME de la vallée de la Leyre : entreprises forestières, artisans BTP, commerçants, professions libérales et prestataires de services. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Salles (33). Nous accompagnons TPE et PME de la vallée de la Leyre : entreprises forestières, artisans BTP, commerçants, professions libérales et prestataires de services. Audit sur place sur mesure.",
   seoHook: "exploitation forestière & commerce bourg",
   ecosystemFr:
     "Salles est une commune étendue de la forêt landaise, traversée par la Leyre. Exploitation forestière (pin maritime, sylviculture), artisanat BTP, commerces de bourg, services à la personne et tourisme nature (canoë, randonnée). Accès A63 vers Bordeaux et Bayonne.",
@@ -48,8 +48,8 @@ export const SALLES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Salles ?",
-      a: "Oui, Axion-IA intervient à Salles et dans la vallée de la Leyre (Belin-Béliet, Le Barp, Mios, Biganos). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Salles ?",
+      a: "Oui, Axion-IA.com intervient à Salles et dans la vallée de la Leyre (Belin-Béliet, Le Barp, Mios, Biganos). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Tarifs audit IA à Salles  : quel budget prévoir ?",

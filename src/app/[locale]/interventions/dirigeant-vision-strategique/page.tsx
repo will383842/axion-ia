@@ -6,6 +6,7 @@ import { routing, type Locale } from "@/i18n/routing";
 import { InterventionDetailPage } from "@/components/sections/InterventionDetailPage";
 import { INTERVENTION_DETAIL_CONFIGS } from "@/content/intervention-detail-configs";
 import { buildProductMetadata } from "@/lib/seo";
+import { metadataCanoniqueVersCoaching } from "@/lib/seo/coaching-canonical";
 
 // Sprint 14.10.7 (Will 2026-05-12) — wrapper page détail Vision IA stratégique.
 
@@ -20,20 +21,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!hasLocale(routing.locales, locale)) return {};
   const c = INTERVENTION_DETAIL_CONFIGS[SLUG];
   const isFr = locale === "fr";
-  return buildProductMetadata({
+  const meta = await buildProductMetadata({
     locale,
     path: isFr
       ? "/interventions/dirigeant-vision-strategique"
       : "/interventions/executive-strategic-vision",
     title: isFr
-      ? "Vision IA stratégique · 1 jour 1-to-1 · sur devis · Axion-IA"
-      : "Strategic AI vision · 1 day 1-on-1 · on request · Axion-IA",
+      ? "Vision IA stratégique · 1 jour 1-to-1 · Axion-IA.com"
+      : "Strategic AI vision · 1 day 1-on-1 · Axion-IA.com",
     description: isFr ? c.promiseFr : c.promiseEn,
     alternates: {
       fr: "/interventions/dirigeant-vision-strategique",
       en: "/interventions/executive-strategic-vision",
     },
   });
+  // V2-08 : le coaching dirigeant se lit sur la page de référence `/un-a-un`.
+  return metadataCanoniqueVersCoaching(meta, locale);
 }
 
 export default async function DirigeantVisionStrategiquePage({ params }: Props) {

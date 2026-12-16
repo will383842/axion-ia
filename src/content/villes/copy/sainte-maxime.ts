@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINTE_MAXIME_COPY: VilleCopy = {
   pitchFr:
-    "Sainte-Maxime (83), station balnéaire du Var face au golfe de Saint-Tropez, compte plus de 14 100 habitants. Tourisme balnéaire haut de gamme, plaisance, port, tissu de TPE artisanales, PME hôtellerie-restauration, commerces de luxe et services. Axion-IA accompagne tout le tissu professionnel local.",
+    "Sainte-Maxime (83), station balnéaire du Var face au golfe de Saint-Tropez, compte plus de 14 100 habitants. Tourisme balnéaire haut de gamme, plaisance, port, tissu de TPE artisanales, PME hôtellerie-restauration, commerces de luxe et services. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Sainte-Maxime (83), station balnéaire du Var face au golfe de Saint-Tropez, compte plus de 14 100 habitants. Tourisme balnéaire haut de gamme, plaisance, port, tissu de TPE artisanales, PME hôtellerie-restauration, commerces de luxe et services. Axion-IA accompagne tout le tissu professionnel local.",
+    "Sainte-Maxime (83), station balnéaire du Var face au golfe de Saint-Tropez, compte plus de 14 100 habitants. Tourisme balnéaire haut de gamme, plaisance, port, tissu de TPE artisanales, PME hôtellerie-restauration, commerces de luxe et services. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sainte-Maxime (83). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME hôtellerie-restauration, professionnels du tourisme balnéaire et de la plaisance, commerces et services golfe de Saint-Tropez.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sainte-Maxime (83). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME hôtellerie-restauration, professionnels du tourisme balnéaire et de la plaisance, commerces et services golfe de Saint-Tropez.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sainte-Maxime (83). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME hôtellerie-restauration, professionnels du tourisme balnéaire et de la plaisance, commerces et services golfe de Saint-Tropez.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sainte-Maxime (83). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME hôtellerie-restauration, professionnels du tourisme balnéaire et de la plaisance, commerces et services golfe de Saint-Tropez.",
   seoHook: "station balnéaire",
   ecosystemFr:
     "Sainte-Maxime est une station balnéaire prisée du Var, face à Saint-Tropez, mêlant tourisme haut de gamme, plaisance et économie résidentielle. Tissu de TPE artisanales, PME hôtellerie-restauration, commerces et services. Saint-Tropez à 15 min en bateau, Fréjus à 25 min, A8 via Le Muy.",
@@ -48,8 +48,8 @@ export const SAINTE_MAXIME_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Sainte-Maxime et dans le golfe de Saint-Tropez ?",
-      a: "Oui, Axion-IA intervient à Sainte-Maxime et dans tout le golfe de Saint-Tropez (Saint-Tropez, Grimaud, Cogolin, Port Grimaud). Consultants accessibles via A8 (Le Muy à 20 min) ou Cannes (50 min).",
+      q: "Axion-IA.com intervient-il à Sainte-Maxime et dans le golfe de Saint-Tropez ?",
+      a: "Oui, Axion-IA.com intervient à Sainte-Maxime et dans tout le golfe de Saint-Tropez (Saint-Tropez, Grimaud, Cogolin, Port Grimaud).",
     },
     {
       q: "Quels services IA pour les hôtels et restaurants de Sainte-Maxime ?",

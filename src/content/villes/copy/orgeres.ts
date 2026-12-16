@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ORGERES_COPY: VilleCopy = {
   pitchFr:
-    "Orgères (35), commune résidentielle au sud de Rennes en Ille-et-Vilaine, accueille un tissu de TPE artisanales, commerces de proximité, PME de services, professions libérales et exploitations agricoles périurbaines. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Orgères (35), commune résidentielle au sud de Rennes en Ille-et-Vilaine, accueille un tissu de TPE artisanales, commerces de proximité, PME de services, professions libérales et exploitations agricoles périurbaines. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Orgères (35), commune résidentielle au sud de Rennes en Ille-et-Vilaine, accueille un tissu de TPE artisanales, commerces de proximité, PME de services, professions libérales et exploitations agricoles périurbaines. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Orgères (35), commune résidentielle au sud de Rennes en Ille-et-Vilaine, accueille un tissu de TPE artisanales, commerces de proximité, PME de services, professions libérales et exploitations agricoles périurbaines. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orgères (35). Nous accompagnons TPE et PME : artisans, commerçants, PME de services, professions libérales et exploitants agricoles du sud rennais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orgères (35). Nous accompagnons TPE et PME : artisans, commerçants, PME de services, professions libérales et exploitants agricoles du sud rennais. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orgères (35). Nous accompagnons TPE et PME : artisans, commerçants, PME de services, professions libérales et exploitants agricoles du sud rennais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orgères (35). Nous accompagnons TPE et PME : artisans, commerçants, PME de services, professions libérales et exploitants agricoles du sud rennais. Audit sur place sur mesure.",
   ecosystemFr:
     "Orgères est une commune résidentielle en croissance au sud de Rennes Métropole (Ille-et-Vilaine), desservie par l'axe routier vers Nantes. Son économie locale repose sur l'artisanat, les commerces de centre-bourg, les services aux entreprises, les professions libérales et une agriculture périurbaine active.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const ORGERES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Orgères et sud rennais ?",
-      a: "Oui, Axion-IA intervient à Orgères et dans tout le sud de Rennes Métropole (Chartres-de-Bretagne, Bruz, Vern-sur-Seiche, Janzé). Nos consultants rejoignent Rennes en 1h25 depuis Paris (TGV) puis Orgères en 15 min.",
+      q: "Axion-IA.com intervient-il à Orgères et sud rennais ?",
+      a: "Oui, Axion-IA.com intervient à Orgères et dans tout le sud de Rennes Métropole (Chartres-de-Bretagne, Bruz, Vern-sur-Seiche, Janzé). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Orgères ?",
@@ -64,8 +64,8 @@ export const ORGERES_COPY: VilleCopy = {
       a: "Gestion agenda augmentée, CRM patients ou clients, automatisation administrative et comptable, dictée IA, reporting intelligent et agents conversationnels pour les professions libérales orgéroises.",
     },
     {
-      q: "Comment Orgères est-elle desservie depuis Paris ?",
-      a: "Paris-Rennes en 1h25 (TGV direct). Orgères est à 15 min du centre de Rennes (D163) et à 15 min de l'aéroport Rennes-Saint-Jacques. Mission sur site ou visio selon vos préférences.",
+      q: "Comment se déroule une mission à Orgères ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Orgères, comme partout en France, ou à distance.",
     },
   ],
 };

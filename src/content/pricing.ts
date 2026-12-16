@@ -1,4 +1,4 @@
-// Source de vérité unique des tarifs publics Axion-IA — Sprint 14.10.2 (2026-05-08).
+// Source de vérité unique des tarifs publics Axion-IA.com — Sprint 14.10.2 (2026-05-08).
 //
 // Décision Will 2026-05-08 : aucun prix hardcodé dans les pages ou copy ville.
 // Tous les prix affichés (audit, interventions, implémentation) viennent de ce
@@ -358,8 +358,7 @@ export const AUDIT_TIERS: ReadonlyArray<PricingTier> = [
 //   - Sous-tiers tarifaires par nombre de participants.
 //   - Conférence devient 1 jour (au lieu d'une ½ journée).
 //   - Nouveau format « Approfondie » 2 jours avec 3 sous-tiers.
-//   - Frais déplacement / hébergement / repas en sus systématiquement
-//     (cf. INTERVENTION_FEES_NOTE).
+//   - Frais annexes : jamais sur une page publique (CGV uniquement).
 // ============================================================================
 
 // ============================================================================
@@ -480,6 +479,12 @@ export const JOURNEE_IA_TIER: PricingTier = {
   descriptionEn: "One day in your company to put AI to work with your team.",
   audienceSizes: ["tpe", "pme"],
 };
+
+/**
+ * Décision de Williams du 13/12/2026 : outre-mer et entreprises françaises à l'étranger.
+ * Écrit seulement dans les CGV (art. 47.5) et le savoir interne ; jamais sur une page publique.
+ */
+export const PRIX_JOURNEE_IA_OUTRE_MER_ETRANGER_HT = 1690;
 
 /**
  * R7 — INTERRUPTEUR DES PRIX PUBLICS (ordre de Williams du 08/11/2026) :
@@ -834,9 +839,9 @@ export const IMPLEMENTATION_TIERS: ReadonlyArray<PricingTier> = [
 ];
 
 // ============================================================================
-// MAINTENANCE — support post-livraison récurrent
-// Sprint 14.10.5 (Will 2026-05-08) — Toute prestation inclut 30 jours de
-// support corrigé gratuit. Au-delà, contrat optionnel `maintenance-standard`.
+// MAINTENANCE — contrat optionnel `maintenance-standard`
+// Décision Williams 2026-11-20 : aucun support ni suivi n'est inclus après une
+// prestation. Le contrat de maintenance reste une option payante sur devis.
 // ============================================================================
 
 export const MAINTENANCE_TIERS: ReadonlyArray<PricingTier> = [
@@ -849,10 +854,8 @@ export const MAINTENANCE_TIERS: ReadonlyArray<PricingTier> = [
     recurrenceEn: "/month",
     durationFr: "4 h/mois forfait",
     durationEn: "4 h/month flat",
-    descriptionFr:
-      "Contrat de maintenance optionnel après les 30 jours de support post-livraison inclus. Forfait 4 h/mois.",
-    descriptionEn:
-      "Optional maintenance contract after the 30-day included post-delivery support. 4 h/month flat.",
+    descriptionFr: "Contrat de maintenance optionnel, sur devis. Forfait 4 h/mois.",
+    descriptionEn: "Optional maintenance contract, on quote. 4 h/month flat.",
   },
 ];
 
@@ -946,7 +949,7 @@ export function commissionFormation(jours: number): number {
 }
 
 /**
- * Barème de commissions du réseau commercial Axion-IA. Décision Will 2026-06-08 :
+ * Barème de commissions du réseau commercial Axion-IA.com. Décision Will 2026-06-08 :
  * formations = commission fixe par vente ; audit/implémentation = % de la
  * facture ; 1-to-1 = 30 % depuis le 2026-10-07 (contrat 2.3, annexe 1). Affiché en clair sur les
  * pages publiques /devenir-commercial-ia (transparence = conversion candidats).
@@ -1069,7 +1072,7 @@ export function getCommissionById(id: string): CommercialCommission {
   return found;
 }
 
-/** Catalogue complet des prestations Axion-IA — facilite la dérivation et la
+/** Catalogue complet des prestations Axion-IA.com — facilite la dérivation et la
  *  recherche par id depuis n'importe quel consommateur. */
 export const PRICING_CATEGORIES = {
   audit: AUDIT_TIERS,
@@ -1457,8 +1460,8 @@ export const PRICING = {
 // 3 CATÉGORIES (offres générales / par métier / par secteur d'activité) et les
 // PRIX SONT PUBLICS — prix fixe HT par groupe (2 à 15 participants), identique
 // pour toutes les formations d'une même case (catégorie × durée). Fin de l'axe
-// gamme (IA/Claude) et des tranches 16-30 / 2-12. Intra-entreprise, hors frais
-// de déplacement. Source : `Downloads/Titres_Formations_Axion-IA.md`.
+// gamme (IA/Claude) et des tranches 16-30 / 2-12. Intra-entreprise.
+// Source : `Downloads/Titres_Formations_Axion-IA.md`.
 // ============================================================================
 
 /** Prix HT (€) d'une case, ou `undefined` si la combinaison n'existe pas. */

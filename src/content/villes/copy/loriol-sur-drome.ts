@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LORIOL_SUR_DROME_COPY: VilleCopy = {
   pitchFr:
-    "Loriol-sur-Drôme (26), commune limitrophe de Livron-sur-Drôme dans la Drôme, est positionnée sur l'axe A7 au sud de Valence. Tissu PME industrielles et logistiques, agriculture vallée du Rhône (vergers), TPE artisans BTP, commerces. Axion-IA collabore avec toutes les structures locales du sud-Valence drômois.",
+    "Loriol-sur-Drôme (26), commune limitrophe de Livron-sur-Drôme dans la Drôme, est positionnée sur l'axe A7 au sud de Valence. Tissu PME industrielles et logistiques, agriculture vallée du Rhône (vergers), TPE artisans BTP, commerces. Axion-IA.com collabore avec toutes les structures locales du sud-Valence drômois.",
   pitchEn:
-    "Loriol-sur-Drôme (26), commune limitrophe de Livron-sur-Drôme dans la Drôme, est positionnée sur l'axe A7 au sud de Valence. Tissu PME industrielles et logistiques, agriculture vallée du Rhône (vergers), TPE artisans BTP, commerces. Axion-IA collabore avec toutes les structures locales du sud-Valence drômois.",
+    "Loriol-sur-Drôme (26), commune limitrophe de Livron-sur-Drôme dans la Drôme, est positionnée sur l'axe A7 au sud de Valence. Tissu PME industrielles et logistiques, agriculture vallée du Rhône (vergers), TPE artisans BTP, commerces. Axion-IA.com collabore avec toutes les structures locales du sud-Valence drômois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Loriol-sur-Drôme (26). Nous accompagnons tous types d'activités : PME industrielles et logistiques axe A7, agriculteurs et arboriculteurs vallée du Rhône, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Loriol-sur-Drôme (26). Nous accompagnons tous types d'activités : PME industrielles et logistiques axe A7, agriculteurs et arboriculteurs vallée du Rhône, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Loriol-sur-Drôme (26). Nous accompagnons tous types d'activités : PME industrielles et logistiques axe A7, agriculteurs et arboriculteurs vallée du Rhône, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Loriol-sur-Drôme (26). Nous accompagnons tous types d'activités : PME industrielles et logistiques axe A7, agriculteurs et arboriculteurs vallée du Rhône, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises.",
   seoHook: "vallée du",
   ecosystemFr:
     "Loriol-sur-Drôme forme avec Livron-sur-Drôme une zone limitrophe sud de Valence sur l'axe A7. Tissu PME industrielles et logistiques (transit vallée Rhône), agriculture importante (vergers, vallée du Rhône), TPE artisanat BTP, commerces et services aux entreprises. Position de transit Lyon-Marseille.",
@@ -48,8 +48,8 @@ export const LORIOL_SUR_DROME_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Loriol-sur-Drôme et sud Valence ?",
-      a: "Oui, Axion-IA intervient à Loriol-sur-Drôme et tout le sud-Valence (Livron-sur-Drôme limitrophe, Crest à 25 min, La Voulte-sur-Rhône). Nos consultants viennent de Lyon (1h15) ou Valence (15 min).",
+      q: "Axion-IA.com intervient-il à Loriol-sur-Drôme et sud Valence ?",
+      a: "Oui, Axion-IA.com intervient à Loriol-sur-Drôme et dans tout le sud de Valence : Livron-sur-Drôme, Crest, La Voulte-sur-Rhône.",
     },
     {
       q: "Travaillez-vous avec les arboriculteurs vallée Rhône ?",
@@ -64,8 +64,8 @@ export const LORIOL_SUR_DROME_COPY: VilleCopy = {
       a: "Pour les TPE artisans BTP et commerçants à Loriol-sur-Drôme, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : automatisation devis, agents IA prise de RDV.",
     },
     {
-      q: "Comment se passe une mission depuis Lyon ou Valence ?",
-      a: "Nos consultants viennent de Lyon (1h15 A7) ou Valence (15 min). Pour les multi-jours, hébergement local possible.",
+      q: "Comment se déroule une mission Axion-IA.com à Loriol-sur-Drôme ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

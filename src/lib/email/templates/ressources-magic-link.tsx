@@ -33,7 +33,7 @@ export function RessourcesMagicLinkEmail({
       locale={locale}
     >
       <Text style={emailStyles.paragraphStyle}>
-        Vos documents Axion-IA — supports, programmes, livrables — sont accessibles par le lien
+        Vos documents Axion-IA.com — supports, programmes, livrables — sont accessibles par le lien
         ci-dessous, sans mot de passe.
       </Text>
       <Text style={emailStyles.paragraphStyle}>

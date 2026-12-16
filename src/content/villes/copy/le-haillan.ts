@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_HAILLAN_COPY: VilleCopy = {
   pitchFr:
-    "Le Haillan (33), commune de l'ouest de Bordeaux Métropole, abrite des zones d'activités tertiaires dynamiques, des sièges d'entreprises et un tissu résidentiel de qualité. Axion-IA opère pour toutes les structures économiques de la commune : PME tertiaires, TPE artisans, commerces, professions libérales et entreprises de services.",
+    "Le Haillan (33), commune de l'ouest de Bordeaux Métropole, abrite des zones d'activités tertiaires dynamiques, des sièges d'entreprises et un tissu résidentiel de qualité. Axion-IA.com opère pour toutes les structures économiques de la commune : PME tertiaires, TPE artisans, commerces, professions libérales et entreprises de services.",
   pitchEn:
-    "Le Haillan (33), commune de l'ouest de Bordeaux Métropole, abrite des zones d'activités tertiaires dynamiques, des sièges d'entreprises et un tissu résidentiel de qualité. Axion-IA opère pour toutes les structures économiques de la commune : PME tertiaires, TPE artisans, commerces, professions libérales et entreprises de services.",
+    "Le Haillan (33), commune de l'ouest de Bordeaux Métropole, abrite des zones d'activités tertiaires dynamiques, des sièges d'entreprises et un tissu résidentiel de qualité. Axion-IA.com opère pour toutes les structures économiques de la commune : PME tertiaires, TPE artisans, commerces, professions libérales et entreprises de services.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Haillan (33). Nous accompagnons TPE et PME de l'ouest bordelais : PME tertiaires (conseil, IT, communication), artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Haillan (33). Nous accompagnons TPE et PME de l'ouest bordelais : PME tertiaires (conseil, IT, communication), artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Haillan (33). Nous accompagnons TPE et PME de l'ouest bordelais : PME tertiaires (conseil, IT, communication), artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Haillan (33). Nous accompagnons TPE et PME de l'ouest bordelais : PME tertiaires (conseil, IT, communication), artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
   seoHook: "proche bordeaux",
   ecosystemFr:
     "Le Haillan fait partie de l'arc ouest de Bordeaux Métropole. Zones d'activités tertiaires (sièges entreprises, cabinets conseil, agences communication), proximité Mérignac (aéroport, centre commercial), tissu TPE résidentiel et commerces de proximité.",
@@ -48,8 +48,8 @@ export const LE_HAILLAN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Haillan et ouest Bordeaux ?",
-      a: "Oui, Axion-IA intervient au Haillan et dans tout l'ouest bordelais (Mérignac, Saint-Médard-en-Jalles, Martignas-sur-Jalle). Nos consultants se déplacent depuis Bordeaux centre (15 min) ou Paris (TGV 2h).",
+      q: "Axion-IA.com intervient-il au Haillan et ouest Bordeaux ?",
+      a: "Oui, Axion-IA.com intervient au Haillan et dans tout l'ouest bordelais (Mérignac, Saint-Médard-en-Jalles, Martignas-sur-Jalle). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA au Haillan ?",
@@ -65,7 +65,7 @@ export const LE_HAILLAN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission au Haillan ?",
-      a: "Nos consultants interviennent dans vos locaux au Haillan ou en visio. Depuis Bordeaux centre (15 min). Proche aéroport Mérignac (10 min). Livrables documentés.",
+      a: "Nos consultants interviennent dans vos locaux au Haillan ou en visio. Livrables documentés.",
     },
   ],
 };

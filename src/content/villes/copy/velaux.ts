@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VELAUX_COPY: VilleCopy = {
   pitchFr:
-    "Velaux (13), commune résidentielle au nord de l'étang de Berre entre Aix-en-Provence et Marignane, accueille cadres et familles travaillant dans le bassin Aix-Marseille-Marignane. Tissu de TPE artisans, professions libérales, commerçants, PME tertiaires et services aux entreprises. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Velaux (13), commune résidentielle au nord de l'étang de Berre entre Aix-en-Provence et Marignane, accueille cadres et familles travaillant dans le bassin Aix-Marseille-Marignane. Tissu de TPE artisans, professions libérales, commerçants, PME tertiaires et services aux entreprises. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Velaux (13), commune résidentielle au nord de l'étang de Berre entre Aix-en-Provence et Marignane, accueille cadres et familles travaillant dans le bassin Aix-Marseille-Marignane. Tissu de TPE artisans, professions libérales, commerçants, PME tertiaires et services aux entreprises. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Velaux (13), commune résidentielle au nord de l'étang de Berre entre Aix-en-Provence et Marignane, accueille cadres et familles travaillant dans le bassin Aix-Marseille-Marignane. Tissu de TPE artisans, professions libérales, commerçants, PME tertiaires et services aux entreprises. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Velaux (13). Nous accompagnons TPE artisans, professions libérales, commerçants, PME tertiaires et services aux entreprises du bassin de Berre. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Velaux (13). Nous accompagnons TPE artisans, professions libérales, commerçants, PME tertiaires et services aux entreprises du bassin de Berre. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Velaux (13). Nous accompagnons TPE artisans, professions libérales, commerçants, PME tertiaires et services aux entreprises du bassin de Berre. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Velaux (13). Nous accompagnons TPE artisans, professions libérales, commerçants, PME tertiaires et services aux entreprises du bassin de Berre. Audit sur place sur mesure.",
   seoHook: "professions libérales & artisanat services",
   ecosystemFr:
     "Velaux est une commune résidentielle dynamique au nord de l'étang de Berre, sur l'axe Aix-Marignane. Tissu dense de TPE artisans et commerces de proximité, professions libérales, PME tertiaires et résidents cadres travaillant à Aix, Marseille, Vitrolles, Marignane (aéronautique) ou sur le technopôle de l'Arbois.",
@@ -48,8 +48,8 @@ export const VELAUX_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Velaux et autour de l'étang de Berre ?",
-      a: "Oui, Axion-IA intervient à Velaux et dans tout le pourtour nord de l'étang de Berre (Coudoux, La Fare-les-Oliviers, Ventabren, Vitrolles, Cabriès, Rognac, Berre-l'Étang). Accès A7-A8 immédiat.",
+      q: "Axion-IA.com intervient-il à Velaux et autour de l'étang de Berre ?",
+      a: "Oui, Axion-IA.com intervient à Velaux et dans tout le pourtour nord de l'étang de Berre (Coudoux, La Fare-les-Oliviers, Ventabren, Vitrolles, Cabriès, Rognac, Berre-l'Étang).",
     },
     {
       q: "Tarifs audit IA à Velaux  : quel budget prévoir ?",
@@ -65,7 +65,7 @@ export const VELAUX_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une intervention à Velaux ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Velaux est à 20 min d'Aix et 15 min de Marignane via A7-A8.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

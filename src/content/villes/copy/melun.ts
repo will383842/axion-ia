@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const MELUN_COPY: VilleCopy = {
   pitchFr:
-    "Melun (77), 45 995 habitants en 2023, préfecture de Seine-et-Marne, située à 41 km au sud-est de Paris dans une boucle de la Seine. Troisième commune du département après Meaux et Chelles. Tissu mêlant TPE commerçants centre-ville, PME services et BTP, professions libérales, administrations et secteur hospitalier. Axion-IA accompagne ces structures sur leurs cas IA concrets.",
+    "Melun (77), 45 995 habitants en 2023, préfecture de Seine-et-Marne, située à 41 km au sud-est de Paris dans une boucle de la Seine. Troisième commune du département après Meaux et Chelles. Tissu mêlant TPE commerçants centre-ville, PME services et BTP, professions libérales, administrations et secteur hospitalier. Axion-IA.com accompagne ces structures sur leurs cas IA concrets.",
   pitchEn:
-    "Melun (77), 45 995 habitants en 2023, préfecture de Seine-et-Marne, située à 41 km au sud-est de Paris dans une boucle de la Seine. Troisième commune du département après Meaux et Chelles. Tissu mêlant TPE commerçants centre-ville, PME services et BTP, professions libérales, administrations et secteur hospitalier. Axion-IA accompagne ces structures sur leurs cas IA concrets.",
+    "Melun (77), 45 995 habitants en 2023, préfecture de Seine-et-Marne, située à 41 km au sud-est de Paris dans une boucle de la Seine. Troisième commune du département après Meaux et Chelles. Tissu mêlant TPE commerçants centre-ville, PME services et BTP, professions libérales, administrations et secteur hospitalier. Axion-IA.com accompagne ces structures sur leurs cas IA concrets.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Melun (77). Nous accompagnons en priorité les TPE commerçants et artisans du centre-ville et de Vaux-le-Pénil, puis les PME services, BTP et logistique, professions libérales, administrations et acteurs du secteur hospitalier. Les ETI restent éligibles. Audit sur place dès {{price:audit-flash|flat}}, tarifs publics consultables en ligne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Melun (77). Nous accompagnons en priorité les TPE commerçants et artisans du centre-ville et de Vaux-le-Pénil, puis les PME services, BTP et logistique, professions libérales, administrations et acteurs du secteur hospitalier. Les ETI restent éligibles. Audit sur place dès {{price:audit-flash|flat}}, tarifs publics consultables en ligne.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Melun (77). Nous accompagnons en priorité les TPE commerçants et artisans du centre-ville et de Vaux-le-Pénil, puis les PME services, BTP et logistique, professions libérales, administrations et acteurs du secteur hospitalier. Les ETI restent éligibles. Audit sur place dès {{price:audit-flash|flat}}, tarifs publics consultables en ligne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Melun (77). Nous accompagnons en priorité les TPE commerçants et artisans du centre-ville et de Vaux-le-Pénil, puis les PME services, BTP et logistique, professions libérales, administrations et acteurs du secteur hospitalier. Les ETI restent éligibles. Audit sur place dès {{price:audit-flash|flat}}, tarifs publics consultables en ligne.",
   seoHook: "préfecture 77, services & administrations Seine-et-Marne",
   ecosystemFr:
     "Melun, préfecture de Seine-et-Marne, structure l'économie du sud du département. La ville polarise commerces de centre-ville, services administratifs, secteur hospitalier en expansion (depuis 2018), professions libérales et BTP. Les zones d'activités voisines, notamment à Vaux-le-Pénil, accueillent PME services, logistique et industrie légère. Position stratégique sur les axes Paris-Lyon-Marseille (rail) et A5/A6 (route).",
@@ -50,7 +50,7 @@ export const MELUN_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Melun des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Que vous soyez sous-traitant de la supply chain aéronautique gravitant autour du site Safran Aircraft Engines de Villaroche, PME industrielle du Parc d'activités de Vaux-le-Pénil, cabinet libéral ou acteur de la santé du Groupe Hospitalier Sud Île-de-France, nous livrons un produit qui vous appartient. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Melun, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Melun des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Que vous soyez sous-traitant de la supply chain aéronautique gravitant autour du site Safran Aircraft Engines de Villaroche, PME industrielle du Parc d'activités de Vaux-le-Pénil, cabinet libéral ou acteur de la santé du Groupe Hospitalier Sud Île-de-France, nous livrons un produit qui vous appartient. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Melun, itérations à distance.",
         whyHere: [
           "Projets web & SaaS melunais : sous-traitants et fournisseurs de la supply chain aéronautique autour de Safran Aircraft Engines (site de Villaroche, Réau), PME industrielles et logistiques du Parc d'activités de Vaux-le-Pénil (2e parc de Seine-et-Marne, ~250 entreprises).",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA, pour commerces du centre-ville, cabinets libéraux et acteurs administratifs de la préfecture.",
@@ -107,7 +107,7 @@ export const MELUN_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit, pour grands donneurs d'ordre industriels et institutionnels du sud-77.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit, pour grands donneurs d'ordre industriels et institutionnels du sud-77.",
           },
         ],
         faq: [
@@ -136,7 +136,7 @@ export const MELUN_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de l'agglomération Melun Val de Seine ou repris en interne.",
       },
       en: {
-        hero: "In Melun, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Whether you are a subcontractor in the aerospace supply chain orbiting the Safran Aircraft Engines Villaroche site, an industrial SME in the Vaux-le-Pénil business park, a professional practice or a player in the Groupe Hospitalier Sud Île-de-France, we deliver a product that you own. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Melun kick-off, remote iterations.",
+        hero: "In Melun, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Whether you are a subcontractor in the aerospace supply chain orbiting the Safran Aircraft Engines Villaroche site, an industrial SME in the Vaux-le-Pénil business park, a professional practice or a player in the Groupe Hospitalier Sud Île-de-France, we deliver a product that you own. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Melun kick-off, remote iterations.",
         whyHere: [
           "Melun web & SaaS projects: subcontractors and suppliers in the aerospace supply chain around Safran Aircraft Engines (Villaroche site, Réau), industrial and logistics SMEs of the Vaux-le-Pénil business park (2nd-largest park in Seine-et-Marne, ~250 companies).",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick, for town-centre retailers, professional practices and administrative bodies of the préfecture.",
@@ -193,7 +193,7 @@ export const MELUN_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA product team, for major industrial and institutional contractors of southern Seine-et-Marne.",
+              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA.com product team, for major industrial and institutional contractors of southern Seine-et-Marne.",
           },
         ],
         faq: [
@@ -226,8 +226,8 @@ export const MELUN_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Melun ?",
-      a: "Oui, Axion-IA intervient à Melun et dans les communes limitrophes : Dammarie-lès-Lys, Le Mée-sur-Seine, La Rochette, Vaux-le-Pénil, Maincy, Rubelles, Vert-Saint-Denis, Voisenon. Trajet Paris-Melun en 25 min par Transilien R.",
+      q: "Axion-IA.com intervient-il à Melun ?",
+      a: "Oui, Axion-IA.com intervient à Melun et dans les communes limitrophes : Dammarie-lès-Lys, Le Mée-sur-Seine, La Rochette, Vaux-le-Pénil, Maincy, Rubelles, Vert-Saint-Denis, Voisenon.",
     },
     {
       q: "Quels sont les tarifs pour une mission IA à Melun ?",
@@ -242,11 +242,11 @@ export const MELUN_COPY: VilleCopy = {
       a: "Oui. Pour les cabinets libéraux : agents IA prise de RDV, classification documents, automatisation factures. Pour le secteur hospitalier : aide à la gestion administrative, classification de dossiers, conformité RGPD santé renforcée.",
     },
     {
-      q: "Comment Axion-IA garantit-il la conformité RGPD à Melun ?",
+      q: "Comment Axion-IA.com garantit-il la conformité RGPD à Melun ?",
       a: "Toutes les solutions livrées à Melun respectent le RGPD : hébergement UE, minimisation des données, journalisation, DPA contractuel. Pour les acteurs de santé, attention particulière aux données sensibles. Code custom, pas de boîte noire.",
     },
     {
-      q: "Quelles communes proches couvrez-vous depuis Melun ?",
+      q: "Quelles communes proches couvrez-vous autour de Melun ?",
       a: "Nous couvrons aussi Dammarie-lès-Lys, Le Mée-sur-Seine, Vaux-le-Pénil, Voisenon, Vert-Saint-Denis, La Rochette, Maincy, Rubelles, ainsi que l'ensemble de l'arrondissement de Melun.",
     },
   ],

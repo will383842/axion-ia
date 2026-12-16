@@ -4,6 +4,7 @@
 
 import type { JobOffer } from "../../../prisma/generated/client";
 import { phraseEtapesIntervenant } from "./etapes-intervenant";
+import { estOffreVivier } from "./offre-ouverte";
 import {
   applicantCountryLabel,
   contractTypeLabel,
@@ -15,16 +16,14 @@ export type FaqOffreItem = { id: string; question: string; answer: string };
 
 /**
  * Ce que l'annonce dit de la disponibilité du poste (décision de Will,
- * 2026-10-11). Les annonces restent en ligne pour constituer un vivier : aucun
- * poste n'est forcément ouvert le jour où la personne postule, et l'entreprise
- * ne recrute pas encore régulièrement — ne PAS écrire « nous recrutons
- * régulièrement », ce serait faux. Le Code du travail (art. L5331-3) interdit
- * de laisser croire qu'un poste est disponible ; cette phrase dit ce qui est,
- * sans bandeau.
+ * 2026-10-11, reprise le 2026-12-09). Ces annonces restent des annonces dans Google
+ * (JobPosting) : le texte visible doit donc concorder avec le balisage et dire
+ * honnêtement ce qui est — une réception continue des candidatures, sans promettre
+ * un poste immédiatement disponible (Code du travail, art. L5331-3).
  */
 export const RECRUTEMENT_REGULIER = {
-  fr: "Nous préparons nos prochains recrutements : chaque candidature est étudiée et conservée pour le moment où ce poste s'ouvrira.",
-  en: "We are preparing our next hires: every application is reviewed and kept for when this role opens.",
+  fr: "Recrutement permanent : nous recevons les candidatures en continu.",
+  en: "Ongoing recruitment: we accept applications on a rolling basis.",
 } as const;
 
 // FAQ par offre (AEO / AI Overviews) : questions/réponses FACTUELLES dérivées des
@@ -39,9 +38,11 @@ export function buildOfferFaq(
    * L14 — offre d'intervenant : la réponse « candidature » dit les vraies étapes
    * au lieu de « CV optionnel ». Absent, la FAQ est celle d'avant, mot pour mot.
    */
-  opts?: { readonly intervenant?: boolean },
+  opts?: { readonly intervenant?: boolean; readonly vivier?: boolean },
 ): Array<{ id: string; question: string; answer: string }> {
   const items: Array<{ id: string; question: string; answer: string }> = [];
+  // Phrase de vivier : seulement quand l'offre n'est pas ouverte (par défaut).
+  const vivier = opts?.vivier ?? estOffreVivier(o.slug);
   const cityPart = o.city ? (isFr ? ` à ${o.city}` : ` in ${o.city}`) : "";
 
   // Pays éligibles calculés AVANT la réponse télétravail : quand une offre à
@@ -147,8 +148,8 @@ export function buildOfferFaq(
           ? `Vous postulez en ligne en quelques minutes via le bouton « Postuler ». Le parcours comporte ensuite plusieurs étapes. ${phraseEtapesIntervenant("fr", { freelance: false })}`
           : `Apply online in a few minutes via the « Apply » button. The process then has several steps. ${phraseEtapesIntervenant("en", { freelance: false })}`
         : isFr
-          ? `Vous postulez en ligne en quelques minutes via le bouton « Postuler ». Le CV est optionnel : ce qui compte, c'est votre motivation et ce que vous savez faire. ${RECRUTEMENT_REGULIER.fr}`
-          : `Apply online in a few minutes via the « Apply » button. A CV is optional — what matters is your motivation and skills. ${RECRUTEMENT_REGULIER.en}`,
+          ? `Vous postulez en ligne en quelques minutes via le bouton « Postuler ». Le CV est optionnel : ce qui compte, c'est votre motivation et ce que vous savez faire.${vivier ? ` ${RECRUTEMENT_REGULIER.fr}` : ""}`
+          : `Apply online in a few minutes via the « Apply » button. A CV is optional — what matters is your motivation and skills.${vivier ? ` ${RECRUTEMENT_REGULIER.en}` : ""}`,
   });
 
   return items;

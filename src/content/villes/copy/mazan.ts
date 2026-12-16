@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MAZAN_COPY: VilleCopy = {
   pitchFr:
-    "Mazan (84), commune du Comtat Venaissin au pied sud du Mont Ventoux, compte près de 6 285 habitants. Vignoble AOC Ventoux, agriculture, tourisme oenologique et patrimonial, tissu de TPE artisanales, domaines viticoles familiaux, PME agroalimentaires et commerces de proximité. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Mazan (84), commune du Comtat Venaissin au pied sud du Mont Ventoux, compte près de 6 285 habitants. Vignoble AOC Ventoux, agriculture, tourisme oenologique et patrimonial, tissu de TPE artisanales, domaines viticoles familiaux, PME agroalimentaires et commerces de proximité. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Mazan (84), commune du Comtat Venaissin au pied sud du Mont Ventoux, compte près de 6 285 habitants. Vignoble AOC Ventoux, agriculture, tourisme oenologique et patrimonial, tissu de TPE artisanales, domaines viticoles familiaux, PME agroalimentaires et commerces de proximité. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Mazan (84), commune du Comtat Venaissin au pied sud du Mont Ventoux, compte près de 6 285 habitants. Vignoble AOC Ventoux, agriculture, tourisme oenologique et patrimonial, tissu de TPE artisanales, domaines viticoles familiaux, PME agroalimentaires et commerces de proximité. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mazan (84). Nous accompagnons tous types d'activités : TPE artisans et exploitations agricoles, domaines viticoles AOC Ventoux, PME agroalimentaires, hébergements touristiques, commerces et services du Comtat Venaissin. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mazan (84). Nous accompagnons tous types d'activités : TPE artisans et exploitations agricoles, domaines viticoles AOC Ventoux, PME agroalimentaires, hébergements touristiques, commerces et services du Comtat Venaissin. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mazan (84). Nous accompagnons tous types d'activités : TPE artisans et exploitations agricoles, domaines viticoles AOC Ventoux, PME agroalimentaires, hébergements touristiques, commerces et services du Comtat Venaissin. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mazan (84). Nous accompagnons tous types d'activités : TPE artisans et exploitations agricoles, domaines viticoles AOC Ventoux, PME agroalimentaires, hébergements touristiques, commerces et services du Comtat Venaissin. Audit sur place sur mesure.",
   seoHook: "viticulture ventoux & agriculture maraîchage",
   ecosystemFr:
     "Mazan est un pôle agricole et viticole du Comtat Venaissin, au pied sud du Mont Ventoux. Vignoble AOC Ventoux, vergers et maraîchage, tourisme patrimonial et oenologique. Tissu de TPE artisans, domaines viticoles familiaux, PME agroalimentaires et hébergements. Carpentras à 10 min, Avignon à 35 min.",
@@ -48,8 +48,8 @@ export const MAZAN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Mazan et dans le Comtat Venaissin ?",
-      a: "Oui, Axion-IA intervient à Mazan et dans tout le Comtat Venaissin (Carpentras, Pernes-les-Fontaines, Caromb, Bedoin). Consultants accessibles en 10 min depuis Carpentras et 35 min depuis Avignon.",
+      q: "Axion-IA.com intervient-il à Mazan et dans le Comtat Venaissin ?",
+      a: "Oui, Axion-IA.com intervient à Mazan et dans tout le Comtat Venaissin (Carpentras, Pernes-les-Fontaines, Caromb, Bedoin). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les domaines viticoles AOC Ventoux ?",
@@ -65,7 +65,7 @@ export const MAZAN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Mazan ?",
-      a: "Nos consultants interviennent depuis Carpentras (10 min) ou Avignon (35 min). Déplacement sur site dans vos locaux professionnels, domaine viticole, exploitation, hébergement ou commerce. Comtat Venaissin bien desservi.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Sur site, nous travaillons dans vos locaux professionnels, votre domaine viticole, votre exploitation ou votre commerce.",
     },
   ],
 };

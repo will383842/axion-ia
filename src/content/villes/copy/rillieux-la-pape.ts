@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const RILLIEUX_LA_PAPE_COPY: VilleCopy = {
   pitchFr:
-    "Rillieux-la-Pape (69), commune du plateau nord-est de la Métropole de Lyon, mêle zones industrielles, logistique et tissu résidentiel. Son économie repose sur des PME industrielles et logistiques, des TPE artisanales du BTP, des commerces et des services aux entreprises. Axion-IA accompagne en priorité les TPE puis les PME rilliardes.",
+    "Rillieux-la-Pape (69), commune du plateau nord-est de la Métropole de Lyon, mêle zones industrielles, logistique et tissu résidentiel. Son économie repose sur des PME industrielles et logistiques, des TPE artisanales du BTP, des commerces et des services aux entreprises. Axion-IA.com accompagne en priorité les TPE puis les PME rilliardes.",
   pitchEn:
-    "Rillieux-la-Pape (69), commune du plateau nord-est de la Métropole de Lyon, mêle zones industrielles, logistique et tissu résidentiel. Son économie repose sur des PME industrielles et logistiques, des TPE artisanales du BTP, des commerces et des services aux entreprises. Axion-IA accompagne en priorité les TPE puis les PME rilliardes.",
+    "Rillieux-la-Pape (69), commune du plateau nord-est de la Métropole de Lyon, mêle zones industrielles, logistique et tissu résidentiel. Son économie repose sur des PME industrielles et logistiques, des TPE artisanales du BTP, des commerces et des services aux entreprises. Axion-IA.com accompagne en priorité les TPE puis les PME rilliardes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rillieux-la-Pape (69) auprès des TPE en priorité, puis des PME : industrie et sous-traitance, logistique et transport, artisans du BTP, commerces et services aux entreprises du nord-est lyonnais. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rillieux-la-Pape (69) auprès des TPE en priorité, puis des PME : industrie et sous-traitance, logistique et transport, artisans du BTP, commerces et services aux entreprises du nord-est lyonnais. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rillieux-la-Pape (69) auprès des TPE en priorité, puis des PME : industrie et sous-traitance, logistique et transport, artisans du BTP, commerces et services aux entreprises du nord-est lyonnais. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rillieux-la-Pape (69) auprès des TPE en priorité, puis des PME : industrie et sous-traitance, logistique et transport, artisans du BTP, commerces et services aux entreprises du nord-est lyonnais. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
   seoHook: "industrie & logistique nord lyon",
   ecosystemFr:
     "Rillieux-la-Pape s'inscrit dans la Métropole de Lyon, sur le plateau nord-est, avec des zones d'activités industrielles et logistiques structurantes. Le tissu local mêle PME industrielles et de transport, sous-traitance mécanique, TPE artisanales du bâtiment, commerces de proximité et services aux entreprises. Proximité immédiate de Lyon offrant un accès direct aux donneurs d'ordre métropolitains.",
@@ -53,7 +53,7 @@ export const RILLIEUX_LA_PAPE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Rillieux-la-Pape, sur le plateau nord-est de la Métropole de Lyon, est un territoire de production : quatre zones d'activité — PERICA (près de 300 entreprises et 5 000 emplois, industrie et services aux entreprises), Sermenaz (PME et services près de l'A46), Champ du Roy (commerce et artisanat, dont Castorama) et le futur quartier Ostérode (15 ha sur ancienne friche militaire, environ 1 000 emplois visés d'ici 2028). Axion-IA y conçoit des sites web et des plateformes SaaS augmentées par l'IA pour ce tissu de TPE et PME industrielles, logistiques et artisanales — sous-traitance mécanique, transport, BTP, commerce de proximité — avec un code sur mesure, un hébergement en Union européenne conforme au RGPD et zéro verrou éditeur.",
+        hero: "Rillieux-la-Pape, sur le plateau nord-est de la Métropole de Lyon, est un territoire de production : quatre zones d'activité — PERICA (près de 300 entreprises et 5 000 emplois, industrie et services aux entreprises), Sermenaz (PME et services près de l'A46), Champ du Roy (commerce et artisanat, dont Castorama) et le futur quartier Ostérode (15 ha sur ancienne friche militaire, environ 1 000 emplois visés d'ici 2028). Axion-IA.com y conçoit des sites web et des plateformes SaaS augmentées par l'IA pour ce tissu de TPE et PME industrielles, logistiques et artisanales — sous-traitance mécanique, transport, BTP, commerce de proximité — avec un code sur mesure, un hébergement en Union européenne conforme au RGPD et zéro verrou éditeur.",
         whyHere: [
           "Le tissu rilliard est dominé par la production et la sous-traitance : des ateliers de mécanique de précision comme Monin Mécanique (armement, hydraulique, aéronautique, spatial) aux industriels de PERICA (Cotelle, Gravotech Marking, Petavit). Pour eux, un site web n'est pas une vitrine décorative mais un portail de devis, de suivi de commande et de catalogue technique connecté à l'atelier.",
           "La logistique et le transport structurent le plateau, à l'intersection de l'A46, l'A6 et l'A42 avec le périphérique nord immédiat. Nous construisons des outils SaaS de suivi de livraison, de planification de tournées et de portail transporteur, calibrés pour les flux d'entrepôt de la zone (Champ du Roy, Castorama).",
@@ -84,7 +84,7 @@ export const RILLIEUX_LA_PAPE_COPY: VilleCopy = {
           {
             step: "Mise en ligne et transfert",
             detail:
-              "Déploiement, formation de votre équipe à l'administration du site et des outils IA, remise de la documentation. Vous gardez la main sur le code et les contenus, sans dépendance contractuelle à Axion-IA.",
+              "Déploiement, formation de votre équipe à l'administration du site et des outils IA, remise de la documentation. Vous gardez la main sur le code et les contenus, sans dépendance contractuelle à Axion-IA.com.",
           },
         ],
         pricing: [
@@ -132,14 +132,14 @@ export const RILLIEUX_LA_PAPE_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et qui garde la main après la livraison ?",
-            a: "Hébergement en Union européenne par défaut, conforme au RGPD. À la livraison, vous récupérez le code, les contenus et les accès : votre équipe administre le site et les outils IA en autonomie, sans verrou éditeur ni dépendance contractuelle à Axion-IA. Nous intervenons partout en France, sur place ou à distance.",
+            a: "Hébergement en Union européenne par défaut, conforme au RGPD. À la livraison, vous récupérez le code, les contenus et les accès : votre équipe administre le site et les outils IA en autonomie, sans verrou éditeur ni dépendance contractuelle à Axion-IA.com. Nous intervenons partout en France, sur place ou à distance.",
           },
         ],
         guarantees:
-          "Devis chiffré à partir de 24-48 h selon la complexité, tarifs publics sans devis opaque. Conception UX/UI mobile-first, e-commerce multi-CMS (WordPress, Shopify) ou code sur mesure selon votre besoin, briques IA intégrées (chatbot RAG, génération de devis, recherche sémantique). Hébergement en Union européenne conforme au RGPD par défaut. À la livraison, code, contenus et accès vous reviennent intégralement : aucune dépendance à Axion-IA, portabilité totale vers tout intégrateur de la région lyonnaise ou vos équipes internes.",
+          "Devis chiffré à partir de 24-48 h selon la complexité, tarifs publics sans devis opaque. Conception UX/UI mobile-first, e-commerce multi-CMS (WordPress, Shopify) ou code sur mesure selon votre besoin, briques IA intégrées (chatbot RAG, génération de devis, recherche sémantique). Hébergement en Union européenne conforme au RGPD par défaut. À la livraison, code, contenus et accès vous reviennent intégralement : aucune dépendance à Axion-IA.com, portabilité totale vers tout intégrateur de la région lyonnaise ou vos équipes internes.",
       },
       en: {
-        hero: "Rillieux-la-Pape, on the north-east plateau of the Métropole de Lyon, is a production-driven territory: four activity zones — PERICA (nearly 300 companies and 5,000 jobs, industry and business services), Sermenaz (SMEs and services near the A46), Champ du Roy (retail and trades, including Castorama) and the future Ostérode district (15 hectares on a former military site, around 1,000 jobs targeted by 2028). Axion-IA designs AI-augmented websites and SaaS platforms for this fabric of industrial, logistics and trade micro-businesses and SMEs — precision subcontracting, transport, construction, local retail — with custom code, European Union hosting compliant with GDPR and zero vendor lock-in.",
+        hero: "Rillieux-la-Pape, on the north-east plateau of the Métropole de Lyon, is a production-driven territory: four activity zones — PERICA (nearly 300 companies and 5,000 jobs, industry and business services), Sermenaz (SMEs and services near the A46), Champ du Roy (retail and trades, including Castorama) and the future Ostérode district (15 hectares on a former military site, around 1,000 jobs targeted by 2028). Axion-IA.com designs AI-augmented websites and SaaS platforms for this fabric of industrial, logistics and trade micro-businesses and SMEs — precision subcontracting, transport, construction, local retail — with custom code, European Union hosting compliant with GDPR and zero vendor lock-in.",
         whyHere: [
           "The Rillieux fabric is dominated by production and subcontracting: from precision machining workshops such as Monin Mécanique (defence, hydraulics, aeronautics, space) to PERICA industrials (Cotelle, Gravotech Marking, Petavit). For them a website is not a decorative showcase but a quote, order-tracking and technical-catalogue portal connected to the workshop.",
           "Logistics and transport structure the plateau, at the junction of the A46, A6 and A42 with the immediate north ring road. We build SaaS tools for delivery tracking, route planning and carrier portals, calibrated for the area's warehouse flows (Champ du Roy, Castorama).",
@@ -170,7 +170,7 @@ export const RILLIEUX_LA_PAPE_COPY: VilleCopy = {
           {
             step: "Go-live and handover",
             detail:
-              "Deployment, training of your team to administer the site and AI tools, documentation handed over. You keep control of the code and content, with no contractual dependency on Axion-IA.",
+              "Deployment, training of your team to administer the site and AI tools, documentation handed over. You keep control of the code and content, with no contractual dependency on Axion-IA.com.",
           },
         ],
         pricing: [
@@ -218,19 +218,19 @@ export const RILLIEUX_LA_PAPE_COPY: VilleCopy = {
           },
           {
             q: "Where is the data hosted and who keeps control after delivery?",
-            a: "European Union hosting by default, GDPR compliant. On delivery you receive the code, content and access: your team administers the site and AI tools autonomously, with no vendor lock-in or contractual dependency on Axion-IA. We work anywhere in France, on site or remotely.",
+            a: "European Union hosting by default, GDPR compliant. On delivery you receive the code, content and access: your team administers the site and AI tools autonomously, with no vendor lock-in or contractual dependency on Axion-IA.com. We work anywhere in France, on site or remotely.",
           },
         ],
         guarantees:
-          "Costed quote from 24-48 h depending on complexity, public pricing with no opaque quotes. Mobile-first UX/UI design, multi-CMS e-commerce (WordPress, Shopify) or custom code as needed, integrated AI blocks (RAG chatbot, quote generation, semantic search). European Union hosting compliant with GDPR by default. On delivery, code, content and access return fully to you: no dependency on Axion-IA, full portability to any Lyon-area integrator or your in-house teams.",
+          "Costed quote from 24-48 h depending on complexity, public pricing with no opaque quotes. Mobile-first UX/UI design, multi-CMS e-commerce (WordPress, Shopify) or custom code as needed, integrated AI blocks (RAG chatbot, quote generation, semantic search). European Union hosting compliant with GDPR by default. On delivery, code, content and access return fully to you: no dependency on Axion-IA.com, full portability to any Lyon-area integrator or your in-house teams.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Rillieux-la-Pape et dans le nord-est lyonnais ?",
-      a: "Oui, Axion-IA intervient à Rillieux-la-Pape et tout le nord-est de la Métropole de Lyon (Caluire-et-Cuire, Sathonay, Vaulx-en-Velin). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Rillieux-la-Pape et dans le nord-est lyonnais ?",
+      a: "Oui, Axion-IA.com intervient à Rillieux-la-Pape et tout le nord-est de la Métropole de Lyon (Caluire-et-Cuire, Sathonay, Vaulx-en-Velin). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les PME industrielles et logistiques ?",
@@ -246,7 +246,7 @@ export const RILLIEUX_LA_PAPE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Rillieux-la-Pape ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Rillieux-la-Pape, comme partout en France, ou à distance.",
     },
     {
       q: "Vos interventions sont-elles conformes au RGPD ?",

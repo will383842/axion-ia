@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHATEAUNEUF_LES_MARTIGUES_COPY: VilleCopy = {
   pitchFr:
-    "Châteauneuf-les-Martigues (13), commune du pourtour de l'étang de Berre, accueille un tissu industriel pétrochimie, aéronautique (Eurocopter à proximité immédiate à Marignane) et logistique. TPE artisans, PME industrielles, sous-traitants aéronautiques et commerces de proximité. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Châteauneuf-les-Martigues (13), commune du pourtour de l'étang de Berre, accueille un tissu industriel pétrochimie, aéronautique (Eurocopter à proximité immédiate à Marignane) et logistique. TPE artisans, PME industrielles, sous-traitants aéronautiques et commerces de proximité. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Châteauneuf-les-Martigues (13), commune du pourtour de l'étang de Berre, accueille un tissu industriel pétrochimie, aéronautique (Eurocopter à proximité immédiate à Marignane) et logistique. TPE artisans, PME industrielles, sous-traitants aéronautiques et commerces de proximité. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Châteauneuf-les-Martigues (13), commune du pourtour de l'étang de Berre, accueille un tissu industriel pétrochimie, aéronautique (Eurocopter à proximité immédiate à Marignane) et logistique. TPE artisans, PME industrielles, sous-traitants aéronautiques et commerces de proximité. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châteauneuf-les-Martigues (13). Nous accompagnons TPE artisans, PME industrielles, sous-traitants aéronautiques, pétrochimie et commerces du pourtour de l'étang de Berre. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châteauneuf-les-Martigues (13). Nous accompagnons TPE artisans, PME industrielles, sous-traitants aéronautiques, pétrochimie et commerces du pourtour de l'étang de Berre. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châteauneuf-les-Martigues (13). Nous accompagnons TPE artisans, PME industrielles, sous-traitants aéronautiques, pétrochimie et commerces du pourtour de l'étang de Berre. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châteauneuf-les-Martigues (13). Nous accompagnons TPE artisans, PME industrielles, sous-traitants aéronautiques, pétrochimie et commerces du pourtour de l'étang de Berre. Audit sur place sur mesure.",
   seoHook: "TPE & PME Bouches-du-Rhône",
   ecosystemFr:
     "Châteauneuf-les-Martigues est positionnée entre Martigues et Marignane, au cœur de la zone industrielle de l'étang de Berre. Pôle pétrochimie (raffineries, complexe industriel), aéronautique avec Airbus Helicopters (Eurocopter) à Marignane voisine, logistique portuaire, sous-traitants industriels. Tissu de TPE artisans et commerces de proximité.",
@@ -48,8 +48,8 @@ export const CHATEAUNEUF_LES_MARTIGUES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Châteauneuf-les-Martigues et autour de l'étang de Berre ?",
-      a: "Oui, Axion-IA intervient à Châteauneuf-les-Martigues et dans tout le pourtour de l'étang de Berre (Martigues, Marignane, Vitrolles, Istres, Fos-sur-Mer, Berre-l'Étang). Proximité aéroport Marseille-Provence et axe A55.",
+      q: "Axion-IA.com intervient-il à Châteauneuf-les-Martigues et autour de l'étang de Berre ?",
+      a: "Oui, Axion-IA.com intervient à Châteauneuf-les-Martigues et dans tout le pourtour de l'étang de Berre (Martigues, Marignane, Vitrolles, Istres, Fos-sur-Mer, Berre-l'Étang).",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Châteauneuf-les-Martigues  ?",
@@ -64,8 +64,8 @@ export const CHATEAUNEUF_LES_MARTIGUES_COPY: VilleCopy = {
       a: "Oui, nous intervenons en pétrochimie et industrie lourde sur maintenance prédictive capteurs, optimisation énergétique, gestion documentaire HSE, agents IA support technique, sécurité opérationnelle.",
     },
     {
-      q: "Comment se déplace Axion-IA à Châteauneuf-les-Martigues ?",
-      a: "Châteauneuf-les-Martigues est à 15 min de l'aéroport Marseille-Provence et 35 min de Marseille via A55. Nos consultants se déplacent dans vos locaux.",
+      q: "Comment se déroule une mission à Châteauneuf-les-Martigues ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Châteauneuf-les-Martigues, comme partout en France, ou à distance.",
     },
   ],
 };

@@ -10,6 +10,22 @@ vi.mock("@/features/admin-submissions/reply-actions", () => ({
   replyToSubmissionAction: vi.fn(),
   getReplyDeliveryStatusAction: vi.fn(),
   retryFailedReplyAction: vi.fn(),
+  apercuReponseAction: vi.fn(async () => ({ ok: false, error: "x" })),
+}));
+// Éditeur remplacé par un champ simple (ProseMirror n'est pas l'objet de ce fichier).
+vi.mock("../EditeurReponse", () => ({
+  default: ({ id, onChange }: { id: string; onChange: (d: unknown) => void }) => (
+    <textarea
+      id={id}
+      aria-label="Message"
+      onChange={(e) =>
+        onChange({
+          type: "doc",
+          content: [{ type: "paragraph", content: [{ type: "text", text: e.target.value }] }],
+        })
+      }
+    />
+  ),
 }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }),
@@ -28,21 +44,23 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function ouvrir(): void {
+async function ouvrir(): Promise<void> {
+  window.localStorage.clear();
   render(<ReplyComposer {...props} />);
   fireEvent.click(screen.getByRole("button", { name: "Répondre" }));
+  await screen.findByLabelText("Message");
 }
 
 describe("ReplyComposer — fenêtre", () => {
-  it("🔴 la fenêtre est bornée à la hauteur de l'écran et défile", () => {
-    ouvrir();
+  it("🔴 la fenêtre est bornée à la hauteur de l'écran et défile", async () => {
+    await ouvrir();
     const panneau = screen.getByRole("dialog").firstElementChild as HTMLElement;
     expect(panneau.className).toMatch(/max-h-\[calc\(100dvh/);
     expect(panneau.className).toContain("overflow-y-auto");
   });
 
-  it("🔴 le bouton « Envoyer » est dans un pied collant", () => {
-    ouvrir();
+  it("🔴 le bouton « Envoyer » est dans un pied collant", async () => {
+    await ouvrir();
     const pied = screen.getByRole("button", { name: "Envoyer" }).parentElement as HTMLElement;
     expect(pied.className).toContain("sticky");
     expect(pied.className).toContain("bottom-0");
@@ -50,9 +68,9 @@ describe("ReplyComposer — fenêtre", () => {
 });
 
 describe("ReplyComposer — brouillon", () => {
-  it("🔴 demande confirmation avant de fermer un brouillon non vide, et garde la fenêtre si on refuse", () => {
+  it("🔴 demande confirmation avant de fermer un brouillon non vide, et garde la fenêtre si on refuse", async () => {
     const confirmer = vi.spyOn(window, "confirm").mockReturnValue(false);
-    ouvrir();
+    await ouvrir();
     fireEvent.change(document.getElementById("reply-body") as HTMLTextAreaElement, {
       target: { value: "Bonjour" },
     });
@@ -61,9 +79,9 @@ describe("ReplyComposer — brouillon", () => {
     expect(screen.queryByRole("dialog")).not.toBeNull();
   });
 
-  it("ferme quand on confirme", () => {
+  it("ferme quand on confirme", async () => {
     vi.spyOn(window, "confirm").mockReturnValue(true);
-    ouvrir();
+    await ouvrir();
     fireEvent.change(document.getElementById("reply-body") as HTMLTextAreaElement, {
       target: { value: "Bonjour" },
     });
@@ -71,9 +89,9 @@ describe("ReplyComposer — brouillon", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("ne demande rien quand le brouillon est vide", () => {
+  it("ne demande rien quand le brouillon est vide", async () => {
     const confirmer = vi.spyOn(window, "confirm");
-    ouvrir();
+    await ouvrir();
     fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
     expect(confirmer).not.toHaveBeenCalled();
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -84,20 +102,21 @@ describe("ReplyComposer — la fermeture vide vraiment le brouillon", () => {
   const corps = () => document.getElementById("reply-body") as HTMLTextAreaElement;
   const note = () => document.getElementById("reply-note") as HTMLTextAreaElement;
 
-  it("🔴 après une fermeture confirmée, le corps et la note interne sont vides à la réouverture", () => {
+  it("🔴 après une fermeture confirmée, le corps et la note interne sont vides à la réouverture", async () => {
     vi.spyOn(window, "confirm").mockReturnValue(true);
-    ouvrir();
+    await ouvrir();
     fireEvent.change(corps(), { target: { value: "Bonjour" } });
     fireEvent.change(note(), { target: { value: "À rappeler" } });
     fireEvent.click(screen.getByRole("button", { name: "Fermer" }));
     fireEvent.click(screen.getByRole("button", { name: "Répondre" }));
+    await screen.findByLabelText("Message");
     expect(corps().value).toBe("");
     expect(note().value).toBe("");
   });
 
-  it("🔴 un refus de la confirmation garde le brouillon", () => {
+  it("🔴 un refus de la confirmation garde le brouillon", async () => {
     vi.spyOn(window, "confirm").mockReturnValue(false);
-    ouvrir();
+    await ouvrir();
     fireEvent.change(corps(), { target: { value: "Bonjour" } });
     fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
     expect(corps().value).toBe("Bonjour");

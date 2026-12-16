@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const SANNOIS_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Sannois, commune du Val-d'Oise située à 15 km au nord-ouest de Paris. Avec près de 27 000 habitants sur 4,78 km² et une densité supérieure à 5 600 hab/km², la ville s'inscrit dans l'agglomération Val Parisis et bénéficie des autoroutes A15 et A115 et de la ligne J.",
+    "Axion-IA.com accompagne les TPE et PME de Sannois, commune du Val-d'Oise située à 15 km au nord-ouest de Paris. Avec près de 27 000 habitants sur 4,78 km² et une densité supérieure à 5 600 hab/km², la ville s'inscrit dans l'agglomération Val Parisis et bénéficie des autoroutes A15 et A115 et de la ligne J.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Sannois, commune du Val-d'Oise située à 15 km au nord-ouest de Paris. Avec près de 27 000 habitants sur 4,78 km² et une densité supérieure à 5 600 hab/km², la ville s'inscrit dans l'agglomération Val Parisis et bénéficie des autoroutes A15 et A115 et de la ligne J.",
+    "Axion-IA.com accompagne les TPE et PME de Sannois, commune du Val-d'Oise située à 15 km au nord-ouest de Paris. Avec près de 27 000 habitants sur 4,78 km² et une densité supérieure à 5 600 hab/km², la ville s'inscrit dans l'agglomération Val Parisis et bénéficie des autoroutes A15 et A115 et de la ligne J.",
   directAnswerFr:
-    "À Sannois, Axion-IA aide les TPE, PME et ETI à intégrer l'IA dans leurs processus métiers : audits sur site, automatisations administratives, formations dirigeants. La population active locale (13 458 personnes en âge de travailler) est majoritairement composée de professions intermédiaires, employés et cadres, terrain idéal pour automatiser saisies, devis et reportings. Nos services démarrent à {{price:intervention-4h|flat}} avec un code custom et un retour sur investissement mesurable.",
+    "À Sannois, Axion-IA.com aide les TPE, PME et ETI à intégrer l'IA dans leurs processus métiers : audits sur site, automatisations administratives, formations dirigeants. La population active locale (13 458 personnes en âge de travailler) est majoritairement composée de professions intermédiaires, employés et cadres, terrain idéal pour automatiser saisies, devis et reportings. Nos services démarrent à {{price:intervention-4h|flat}} avec un code custom et un retour sur investissement mesurable.",
   directAnswerEn:
-    "À Sannois, Axion-IA aide les TPE, PME et ETI à intégrer l'IA dans leurs processus métiers : audits sur site, automatisations administratives, formations dirigeants. La population active locale (13 458 personnes en âge de travailler) est majoritairement composée de professions intermédiaires, employés et cadres, terrain idéal pour automatiser saisies, devis et reportings. Nos services démarrent à {{price:intervention-4h|flat}} avec un code custom et un retour sur investissement mesurable.",
+    "À Sannois, Axion-IA.com aide les TPE, PME et ETI à intégrer l'IA dans leurs processus métiers : audits sur site, automatisations administratives, formations dirigeants. La population active locale (13 458 personnes en âge de travailler) est majoritairement composée de professions intermédiaires, employés et cadres, terrain idéal pour automatiser saisies, devis et reportings. Nos services démarrent à {{price:intervention-4h|flat}} avec un code custom et un retour sur investissement mesurable.",
   seoHook: "tertiaire Val Parisis & services aux entreprises",
   ecosystemFr:
     "Sannois forme un grand centre urbain du Val-d'Oise intégré à l'aire d'attraction de Paris et à l'agglomération Val Parisis. La commune accueille un tissu dense de commerces, services et professions tertiaires, avec un revenu médian (24 250 € en 2022) supérieur à la moyenne départementale, signe d'un environnement favorable aux TPE et PME.",
@@ -51,7 +51,7 @@ export const SANNOIS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Sannois, Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu économique singulier : une commune de ~27 000 habitants au tissu massivement micro-entrepreneurial (1 948 entreprises recensées, dont plus de 70 % en commerce et services et 419 TPE de 1 à 9 salariés), mais dotée d'un vrai point de gravité numérique avec Le Tremplin Val Parisis — l'ancienne Pépinière de Sannois, structure digitale de 700 m² implantée face à la gare, animée par le réseau Wacano et sa communauté de 350+ entreprises. Nous outillons aussi bien les commerçants du marché de la place du Général Leclerc que les jeunes pousses incubées en accélérateur Digital, Levée de fonds ou International. Code custom, UX/UI soignée, mobile-first, e-commerce multi-CMS, hébergement UE conforme RGPD, zéro lock-in éditeur.",
+        hero: "À Sannois, Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu économique singulier : une commune de ~27 000 habitants au tissu massivement micro-entrepreneurial (1 948 entreprises recensées, dont plus de 70 % en commerce et services et 419 TPE de 1 à 9 salariés), mais dotée d'un vrai point de gravité numérique avec Le Tremplin Val Parisis — l'ancienne Pépinière de Sannois, structure digitale de 700 m² implantée face à la gare, animée par le réseau Wacano et sa communauté de 350+ entreprises. Nous outillons aussi bien les commerçants du marché de la place du Général Leclerc que les jeunes pousses incubées en accélérateur Digital, Levée de fonds ou International. Code custom, UX/UI soignée, mobile-first, e-commerce multi-CMS, hébergement UE conforme RGPD, zéro lock-in éditeur.",
         whyHere: [
           "Le Tremplin Val Parisis (ex-Pépinière de Sannois), incubateur digital de 700 m² face à la gare géré par Wacano, concentre des jeunes pousses tech, santé et environnement : elles ont besoin de plateformes SaaS IA-native (chatbot RAG, search sémantique, agents) construites vite et bien pour leurs accélérateurs Levée de fonds et International.",
           "Le tissu de Sannois est massivement composé de TPE de commerce et services (419 entreprises de 1 à 9 salariés, plus de 70 % en commerce-services) : pour ces indépendants et commerçants, un site vitrine ou e-commerce rapide, mobile-first et bien référencé localement pèse plus qu'un grand projet — nous le couplons à de l'IA utile (FAQ générée, prise de RDV, devis assistés).",
@@ -82,7 +82,7 @@ export const SANNOIS_COPY: VilleCopy = {
           {
             step: "Mise en ligne & autonomie",
             detail:
-              "Déploiement, formation à la prise en main et remise de la documentation. Vous gardez la main complète sur le code et les contenus — aucune dépendance Axion-IA, transférable à tout prestataire ou repris en interne.",
+              "Déploiement, formation à la prise en main et remise de la documentation. Vous gardez la main complète sur le code et les contenus — aucune dépendance Axion-IA.com, transférable à tout prestataire ou repris en interne.",
           },
         ],
         pricing: [
@@ -134,10 +134,10 @@ export const SANNOIS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis clair à partir de 24 à 48 h selon la complexité, périmètre et livrables définis avant signature, sans montant caché. Code custom et contenus restent intégralement votre propriété — aucune dépendance Axion-IA, transférable à tout prestataire du Val Parisis ou repris en interne. Hébergement UE par défaut, conformité RGPD dès la conception. Sites et plateformes pensés mobile-first, performants (Web Vitals) et référencés localement autour de Sannois et de l'agglomération Val Parisis. UX/UI, développement, e-commerce multi-CMS et intégration IA assurés en interne, sans sous-traitance opaque.",
+          "Devis clair à partir de 24 à 48 h selon la complexité, périmètre et livrables définis avant signature, sans montant caché. Code custom et contenus restent intégralement votre propriété — aucune dépendance Axion-IA.com, transférable à tout prestataire du Val Parisis ou repris en interne. Hébergement UE par défaut, conformité RGPD dès la conception. Sites et plateformes pensés mobile-first, performants (Web Vitals) et référencés localement autour de Sannois et de l'agglomération Val Parisis. UX/UI, développement, e-commerce multi-CMS et intégration IA assurés en interne, sans sous-traitance opaque.",
       },
       en: {
-        hero: "In Sannois, Axion-IA designs AI-augmented websites and SaaS platforms for a distinctive local economy: a town of ~27,000 residents with a heavily micro-business fabric (1,948 registered companies, over 70% in retail and services, and 419 very small firms of 1 to 9 staff), yet anchored by a genuine digital hub — Le Tremplin Val Parisis, the former Pépinière de Sannois, a 700 m² digital facility set right opposite the train station and run by the Wacano network and its community of 350+ companies. We equip both the merchants of the Place du Général Leclerc market and the young startups in its Digital, Fundraising and International accelerators. Custom code, careful UX/UI, mobile-first, multi-CMS e-commerce, EU GDPR-compliant hosting, no vendor lock-in.",
+        hero: "In Sannois, Axion-IA.com designs AI-augmented websites and SaaS platforms for a distinctive local economy: a town of ~27,000 residents with a heavily micro-business fabric (1,948 registered companies, over 70% in retail and services, and 419 very small firms of 1 to 9 staff), yet anchored by a genuine digital hub — Le Tremplin Val Parisis, the former Pépinière de Sannois, a 700 m² digital facility set right opposite the train station and run by the Wacano network and its community of 350+ companies. We equip both the merchants of the Place du Général Leclerc market and the young startups in its Digital, Fundraising and International accelerators. Custom code, careful UX/UI, mobile-first, multi-CMS e-commerce, EU GDPR-compliant hosting, no vendor lock-in.",
         whyHere: [
           "Le Tremplin Val Parisis (former Pépinière de Sannois), a 700 m² digital incubator opposite the station run by Wacano, concentrates young tech, health and environment startups: they need AI-native SaaS platforms (RAG chatbot, semantic search, agents) built fast and well for their Fundraising and International accelerators.",
           "Sannois's fabric is overwhelmingly very small retail and services firms (419 companies of 1 to 9 staff, over 70% in retail-services): for these independents and shopkeepers, a fast, mobile-first, well-ranked vitrine or e-commerce site matters more than a large project — we pair it with useful AI (generated FAQ, booking, assisted quotes).",
@@ -168,7 +168,7 @@ export const SANNOIS_COPY: VilleCopy = {
           {
             step: "Go-live & autonomy",
             detail:
-              "Deployment, hands-on training and documentation handover. You keep full control of the code and content — no Axion-IA dependency, transferable to any provider or taken in-house.",
+              "Deployment, hands-on training and documentation handover. You keep full control of the code and content — no Axion-IA.com dependency, transferable to any provider or taken in-house.",
           },
         ],
         pricing: [
@@ -220,34 +220,34 @@ export const SANNOIS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Clear quote from 24 to 48 hours depending on complexity, with scope and deliverables defined before signature and no hidden amount. Custom code and content remain entirely your property — no Axion-IA dependency, transferable to any Val Parisis provider or taken in-house. EU hosting by default, GDPR compliance by design. Sites and platforms built mobile-first, performant (Web Vitals) and locally ranked around Sannois and the Val Parisis agglomeration. UX/UI, development, multi-CMS e-commerce and AI integration handled in-house, with no opaque subcontracting.",
+          "Clear quote from 24 to 48 hours depending on complexity, with scope and deliverables defined before signature and no hidden amount. Custom code and content remain entirely your property — no Axion-IA.com dependency, transferable to any Val Parisis provider or taken in-house. EU hosting by default, GDPR compliance by design. Sites and platforms built mobile-first, performant (Web Vitals) and locally ranked around Sannois and the Val Parisis agglomeration. UX/UI, development, multi-CMS e-commerce and AI integration handled in-house, with no opaque subcontracting.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les délais d'intervention d'Axion-IA à Sannois ?",
-      a: "Williams se déplace sur site à Sannois dans les 5 jours ouvrés suivant la validation. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Quels sont les délais d'intervention d'Axion-IA.com à Sannois ?",
+      a: "Williams intervient sur site à Sannois dans les 5 jours ouvrés suivant la validation, comme partout en France.",
     },
     {
-      q: "Quels sont les tarifs des services d'Axion-IA à Sannois ?",
+      q: "Quels sont les tarifs des services d'Axion-IA.com à Sannois ?",
       a: "Audit sur place à partir de {{price:audit-flash|flat}}, Formation 4 h dès {{price:intervention-4h|flat}} et sessions un-à-un dirigeants à partir de {{price:intervention-dirigeants|flat}}. Tous nos tarifs sont publics sur axion-ia.com.",
     },
     {
-      q: "Axion-IA intervient-elle dans les communes voisines de Sannois ?",
+      q: "Axion-IA.com intervient-elle dans les communes voisines de Sannois ?",
       a: "Oui, nous nous déplaçons dans toute l'agglomération Val Parisis et autour : Argenteuil, Saint-Gratien, Ermont, Franconville, Eaubonne et les communes du Val-d'Oise sud.",
     },
     {
-      q: "Comment Axion-IA assure-t-elle la conformité RGPD à Sannois ?",
+      q: "Comment Axion-IA.com assure-t-elle la conformité RGPD à Sannois ?",
       a: "Toutes nos interventions à Sannois respectent strictement le RGPD : code custom hébergé en Europe, traitements documentés et registre fourni au client.",
     },
     {
-      q: "Axion-IA travaille-t-elle avec les TPE tertiaires et commerciales de Sannois ?",
+      q: "Axion-IA.com travaille-t-elle avec les TPE tertiaires et commerciales de Sannois ?",
       a: "Oui, le commerce de détail, les services administratifs et la restauration locale sont des terrains prioritaires. Nous automatisons devis, planning, facturation et reportings pour les TPE et PME locales.",
     },
     {
-      q: "Axion-IA propose-t-elle des formations IA à Sannois ?",
+      q: "Axion-IA.com propose-t-elle des formations IA à Sannois ?",
       a: "Oui, des sessions un-à-un pour dirigeants de TPE et PME de Sannois, à partir de {{price:intervention-dirigeants|flat}}, pour comprendre et intégrer concrètement les bénéfices de l'IA.",
     },
   ],

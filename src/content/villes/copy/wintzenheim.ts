@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const WINTZENHEIM_COPY: VilleCopy = {
   pitchFr:
-    "Wintzenheim (68), commune de la première couronne ouest de Colmar dans le Haut-Rhin, est porte d'entrée du vignoble alsacien (grand cru Hengst) sur la Route des Vins. Tissu de TPE/PME en viticulture, œnotourisme, artisanat, commerce et services. Axion-IA y intervient pour tous types d'activités.",
+    "Wintzenheim (68), commune de la première couronne ouest de Colmar dans le Haut-Rhin, est porte d'entrée du vignoble alsacien (grand cru Hengst) sur la Route des Vins. Tissu de TPE/PME en viticulture, œnotourisme, artisanat, commerce et services. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Wintzenheim (68), commune de la première couronne ouest de Colmar dans le Haut-Rhin, est porte d'entrée du vignoble alsacien (grand cru Hengst) sur la Route des Vins. Tissu de TPE/PME en viticulture, œnotourisme, artisanat, commerce et services. Axion-IA y intervient pour tous types d'activités.",
+    "Wintzenheim (68), commune de la première couronne ouest de Colmar dans le Haut-Rhin, est porte d'entrée du vignoble alsacien (grand cru Hengst) sur la Route des Vins. Tissu de TPE/PME en viticulture, œnotourisme, artisanat, commerce et services. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Wintzenheim (68). Nous accompagnons TPE et PME : domaines viticoles, acteurs de l'œnotourisme, hôtels-restaurants, artisans, commerçants et prestataires de services de l'agglomération colmarienne et de la Route des Vins. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Wintzenheim (68). Nous accompagnons TPE et PME : domaines viticoles, acteurs de l'œnotourisme, hôtels-restaurants, artisans, commerçants et prestataires de services de l'agglomération colmarienne et de la Route des Vins. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Wintzenheim (68). Nous accompagnons TPE et PME : domaines viticoles, acteurs de l'œnotourisme, hôtels-restaurants, artisans, commerçants et prestataires de services de l'agglomération colmarienne et de la Route des Vins. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Wintzenheim (68). Nous accompagnons TPE et PME : domaines viticoles, acteurs de l'œnotourisme, hôtels-restaurants, artisans, commerçants et prestataires de services de l'agglomération colmarienne et de la Route des Vins. Audit sur place sur mesure.",
   seoHook: "vignoble alsacien",
   ecosystemFr:
     "Wintzenheim s'inscrit en première couronne ouest de Colmar, au sein de Colmar Agglomération. Porte d'entrée du vignoble alsacien sur la Route des Vins, la commune accueille le grand cru Hengst, plusieurs domaines viticoles et coopératives. Économie locale tirée par la viticulture, l'œnotourisme, l'hôtellerie-restauration, l'artisanat BTP et les services de proximité. Proximité immédiate du tissu industriel et tertiaire colmarien.",
@@ -48,8 +48,8 @@ export const WINTZENHEIM_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Wintzenheim et autour de Colmar ?",
-      a: "Oui, Axion-IA intervient à Wintzenheim et sur toute Colmar Agglomération (Colmar, Ingersheim, Turckheim, Eguisheim, Kaysersberg). Accès direct via A35 et gare TGV Colmar (Paris à 2h20).",
+      q: "Axion-IA.com intervient-il à Wintzenheim et autour de Colmar ?",
+      a: "Oui, Axion-IA.com intervient à Wintzenheim et sur toute Colmar Agglomération (Colmar, Ingersheim, Turckheim, Eguisheim, Kaysersberg).",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Wintzenheim  ?",

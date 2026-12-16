@@ -24,6 +24,7 @@ vi.mock("../api", () => ({
 }));
 
 import { refreshUpcomingCalendlyEvents, MAX_PER_RUN } from "../refresh";
+import { ERASED_PLACEHOLDER } from "@/lib/rgpd-erase";
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -41,6 +42,22 @@ function bornePassee(): Date {
 }
 
 describe("refreshUpcomingCalendlyEvents", () => {
+  it("ne retient pas à l'écart une réservation SANS nom d'invité (ligne pas encore enrichie)", async () => {
+    findManyMock.mockResolvedValueOnce([]);
+    await refreshUpcomingCalendlyEvents();
+    const where = (findManyMock.mock.calls[0]![0] as { where: Record<string, unknown> }).where;
+    // 🔴 `NOT: { inviteeName: X }` écarte aussi les lignes dont le nom est NULL (mesuré sur Postgres :
+    // 1 ligne sans le NOT, 0 avec). Or ce sont justement elles que le sondage doit enrichir : une
+    // réservation créée pendant un hoquet de l'API Calendly n'avait ni nom ni e-mail, et n'était
+    // JAMAIS reprise — la personne ne recevait ni confirmation ni rappel.
+    expect(where["NOT"]).toBeUndefined();
+    expect(where["AND"]).toEqual(
+      expect.arrayContaining([
+        { OR: [{ inviteeName: null }, { inviteeName: { not: ERASED_PLACEHOLDER } }] },
+      ]),
+    );
+  });
+
   it("sans jeton, ne lit même pas la base", async () => {
     delete process.env.CALENDLY_API_TOKEN;
     const res = await refreshUpcomingCalendlyEvents();

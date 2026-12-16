@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VEAUCHE_COPY: VilleCopy = {
   pitchFr:
-    "Veauche (42), commune de la plaine du Forez intégrée à Saint-Étienne Métropole, est connue pour son héritage industriel verrier (production de verre, conditionnement bouteilles, ancré localement). Tissu PME industrielles diversifiées, TPE artisans BTP, agriculture périphérique, commerces. Axion-IA couvre les activités professionnelles du bassin.",
+    "Veauche (42), commune de la plaine du Forez intégrée à Saint-Étienne Métropole, est connue pour son héritage industriel verrier (production de verre, conditionnement bouteilles, ancré localement). Tissu PME industrielles diversifiées, TPE artisans BTP, agriculture périphérique, commerces. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Veauche (42), commune de la plaine du Forez intégrée à Saint-Étienne Métropole, est connue pour son héritage industriel verrier (production de verre, conditionnement bouteilles, ancré localement). Tissu PME industrielles diversifiées, TPE artisans BTP, agriculture périphérique, commerces. Axion-IA couvre les activités professionnelles du bassin.",
+    "Veauche (42), commune de la plaine du Forez intégrée à Saint-Étienne Métropole, est connue pour son héritage industriel verrier (production de verre, conditionnement bouteilles, ancré localement). Tissu PME industrielles diversifiées, TPE artisans BTP, agriculture périphérique, commerces. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Veauche (42). Nous accompagnons tous types d'activités : PME industrielles diversifiées (héritage verrier fort), TPE artisans BTP, commerçants, agriculteurs plaine Forez, indépendants et services aux entreprises de Saint-Étienne Métropole.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Veauche (42). Nous accompagnons tous types d'activités : PME industrielles diversifiées (héritage verrier fort), TPE artisans BTP, commerçants, agriculteurs plaine Forez, indépendants et services aux entreprises de Saint-Étienne Métropole.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Veauche (42). Nous accompagnons tous types d'activités : PME industrielles diversifiées (héritage verrier fort), TPE artisans BTP, commerçants, agriculteurs plaine Forez, indépendants et services aux entreprises de Saint-Étienne Métropole.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Veauche (42). Nous accompagnons tous types d'activités : PME industrielles diversifiées (héritage verrier fort), TPE artisans BTP, commerçants, agriculteurs plaine Forez, indépendants et services aux entreprises de Saint-Étienne Métropole.",
   seoHook: "proche saint-étienne",
   ecosystemFr:
     "Veauche est intégrée à Saint-Étienne Métropole, dans la plaine du Forez à l'ouest de Saint-Étienne. Héritage industriel verrier important (production de verre, bouteilles, conditionnement — savoir-faire local ancré). Tissu PME industrielles diversifiées contemporaines, agriculture plaine Forez, TPE artisanat BTP, commerces.",
@@ -48,8 +48,8 @@ export const VEAUCHE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Veauche et plaine Forez ?",
-      a: "Oui, Axion-IA intervient à Veauche et toute la plaine du Forez (Andrézieux-Bouthéon limitrophe, Saint-Galmier, Saint-Just-Saint-Rambert). Couverture Saint-Étienne Métropole. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Veauche et plaine Forez ?",
+      a: "Oui, Axion-IA.com intervient à Veauche et toute la plaine du Forez (Andrézieux-Bouthéon limitrophe, Saint-Galmier, Saint-Just-Saint-Rambert). Couverture Saint-Étienne Métropole. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME filière verre à Veauche ?",
@@ -65,7 +65,7 @@ export const VEAUCHE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Veauche ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local possible.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Veauche, comme partout en France, ou à distance.",
     },
   ],
 };

@@ -81,7 +81,7 @@ describe("1) pièces chiffrées au repos", () => {
 
   it("le dépôt écrit le contenu CHIFFRÉ", () => {
     const src = readFileSync(resolve(__dirname, "../donnees.ts"), "utf8");
-    expect(src).toContain("octets: chiffrerContenuPiece(octets)");
+    expect(src).toContain("octets: chiffrerContenuPiece(controle.octets)");
     expect(src).not.toContain("octets: Buffer.from(octets)");
   });
 

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LONGUENESSE_COPY: VilleCopy = {
   pitchFr:
-    "Longuenesse (62), commune de l'agglomération de Saint-Omer dans le Pas-de-Calais, accueille zones commerciales, PME de services, TPE artisanales et professions libérales du bassin audomarois. Axion-IA y intervient pour tous types d'activités.",
+    "Longuenesse (62), commune de l'agglomération de Saint-Omer dans le Pas-de-Calais, accueille zones commerciales, PME de services, TPE artisanales et professions libérales du bassin audomarois. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Longuenesse (62), commune de l'agglomération de Saint-Omer dans le Pas-de-Calais, accueille zones commerciales, PME de services, TPE artisanales et professions libérales du bassin audomarois. Axion-IA y intervient pour tous types d'activités.",
+    "Longuenesse (62), commune de l'agglomération de Saint-Omer dans le Pas-de-Calais, accueille zones commerciales, PME de services, TPE artisanales et professions libérales du bassin audomarois. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Longuenesse (62). Nous accompagnons TPE commerçantes, PME de services, professions libérales et artisans de l'agglomération de Saint-Omer. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Longuenesse (62). Nous accompagnons TPE commerçantes, PME de services, professions libérales et artisans de l'agglomération de Saint-Omer. Audit sur place sur mesure, intervention sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Longuenesse (62). Nous accompagnons TPE commerçantes, PME de services, professions libérales et artisans de l'agglomération de Saint-Omer. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Longuenesse (62). Nous accompagnons TPE commerçantes, PME de services, professions libérales et artisans de l'agglomération de Saint-Omer. Audit sur place sur mesure, intervention sur site ou en visio.",
   seoHook: "commerce détail & professions libérales",
   ecosystemFr:
     "Longuenesse est la principale extension urbaine de Saint-Omer, concentrant zones commerciales, centres de services et activités tertiaires de l'agglomération audomaroise. TPE artisanales, PME de services aux entreprises, professions libérales santé et juridiques, et commerces de proximité.",
@@ -48,12 +48,12 @@ export const LONGUENESSE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Longuenesse et Saint-Omer ?",
-      a: "Oui, Axion-IA intervient à Longuenesse et dans toute l'agglomération audomaroise (Saint-Omer, Arques, Blendecques, Wizernes). Déplacements sur site ou sessions en visio.",
+      q: "Axion-IA.com intervient-il à Longuenesse et Saint-Omer ?",
+      a: "Oui, Axion-IA.com intervient à Longuenesse et dans toute l'agglomération audomaroise (Saint-Omer, Arques, Blendecques, Wizernes). Déplacements sur site ou sessions en visio.",
     },
     {
       q: "Tarifs audit IA à Longuenesse  : quel budget prévoir ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME audomaroises. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME audomaroises. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous les commerces de Longuenesse ?",
@@ -65,7 +65,7 @@ export const LONGUENESSE_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour démarrer une mission à Longuenesse ?",
-      a: "Intervention sous 5 jours ouvrés après validation. Gare Saint-Omer accessible TER depuis Lille (50 min). Nos consultants se déplacent sur site.",
+      a: "Intervention sous 5 jours ouvrés après validation. Nos consultants se déplacent sur site.",
     },
   ],
 };

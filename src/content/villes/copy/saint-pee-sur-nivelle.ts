@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_PEE_SUR_NIVELLE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Pée-sur-Nivelle (64), commune du Labourd en Pays Basque, 7 264 habitants. Village basque au pied de la Rhune, lac de Saint-Pée, tourisme vert, TPE agricoles, artisans du terroir et commerces locaux. Axion-IA y mène ses missions auprès des organisations locales du Labourd.",
+    "Saint-Pée-sur-Nivelle (64), commune du Labourd en Pays Basque, 7 264 habitants. Village basque au pied de la Rhune, lac de Saint-Pée, tourisme vert, TPE agricoles, artisans du terroir et commerces locaux. Axion-IA.com y mène ses missions auprès des organisations locales du Labourd.",
   pitchEn:
-    "Saint-Pée-sur-Nivelle (64), commune du Labourd en Pays Basque, 7 264 habitants. Village basque au pied de la Rhune, lac de Saint-Pée, tourisme vert, TPE agricoles, artisans du terroir et commerces locaux. Axion-IA y mène ses missions auprès des organisations locales du Labourd.",
+    "Saint-Pée-sur-Nivelle (64), commune du Labourd en Pays Basque, 7 264 habitants. Village basque au pied de la Rhune, lac de Saint-Pée, tourisme vert, TPE agricoles, artisans du terroir et commerces locaux. Axion-IA.com y mène ses missions auprès des organisations locales du Labourd.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pée-sur-Nivelle (64). Nous accompagnons TPE, PME et artisans du Labourd : agriculture basque, tourisme vert, produits du terroir, hébergements. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pée-sur-Nivelle (64). Nous accompagnons TPE, PME et artisans du Labourd : agriculture basque, tourisme vert, produits du terroir, hébergements. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pée-sur-Nivelle (64). Nous accompagnons TPE, PME et artisans du Labourd : agriculture basque, tourisme vert, produits du terroir, hébergements. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pée-sur-Nivelle (64). Nous accompagnons TPE, PME et artisans du Labourd : agriculture basque, tourisme vert, produits du terroir, hébergements. Audit sur place sur mesure.",
   seoHook: "agriculture basque & tourisme vert",
   ecosystemFr:
     "Saint-Pée-sur-Nivelle est un village du Labourd au pied de la Rhune, 7 264 habitants. Lac de loisirs (base nautique), tourisme vert (petit train de la Rhune), TPE agricoles basques (élevage, piment d'Espelette), artisans du terroir, hébergements ruraux (gîtes, campings) et commerces de village.",
@@ -48,8 +48,8 @@ export const SAINT_PEE_SUR_NIVELLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Pée-sur-Nivelle ?",
-      a: "Oui, Axion-IA intervient à Saint-Pée-sur-Nivelle et dans tout le Labourd (Espelette, Cambo, Ustaritz, Saint-Jean-de-Luz). Nous intervenons partout en France, sur place ou à distance. Saint-Pée est à 10 min de la gare de Saint-Jean-de-Luz et 20 min de l'aéroport Biarritz Pays Basque.",
+      q: "Axion-IA.com intervient-il à Saint-Pée-sur-Nivelle ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Pée-sur-Nivelle et dans tout le Labourd (Espelette, Cambo, Ustaritz, Saint-Jean-de-Luz). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les hébergeurs ruraux de Saint-Pée ?",

@@ -12,11 +12,15 @@
  * boucle qualité »), restée ouverte pour tous les autres types de contenu.
  */
 
+import {
+  autoPublicationBlogActive,
+  autoPublicationNewsActive,
+  type PolitiquesRelecture,
+} from "./relecture-obligatoire";
+
 /** Sous-ensemble de `policies` (clé ContentGenConfig) utile à la décision. */
-export interface AutoPublishPolicies {
-  readonly factoryAutoPublishAllBlogTypes?: boolean;
+export interface AutoPublishPolicies extends PolitiquesRelecture {
   readonly factoryAutoPromoteTier1MinScore?: number;
-  readonly newsAutoPublish?: boolean;
 }
 
 export interface JudgeOutcomeInput {
@@ -28,6 +32,12 @@ export interface JudgeOutcomeInput {
   readonly doctrineCheckPassed: boolean | null;
   readonly isRss: boolean;
   readonly policies: AutoPublishPolicies;
+  /**
+   * Plan 365 : les conditions de publication automatique avant la porte sont réunies
+   * (`verifierConditionsAvantPorte`). Ouvre « approuvé » pour ce seul contenu ; la porte est
+   * rejouée à la publication. Absent = faux.
+   */
+  readonly plan365AutoPublication?: boolean;
 }
 
 export type JudgeOutcome =
@@ -51,10 +61,12 @@ export function resolveJudgeOutcome(input: JudgeOutcomeInput): JudgeOutcome {
     // `doctrineCheckPassed === false` ⇒ blockingFail : doublon sémantique,
     // bénéfice insuffisant, plagiat, intent — jamais d'auto-publication.
     if (input.doctrineCheckPassed === false) return "needs_review";
+    // C2 (2026-11) : relecture d'abord. Absent ou « vrai » hérité ne suffit plus : il faut
+    // l'autorisation explicite `publicationSansRelectureAutorisee` (cf. relecture-obligatoire.ts).
     const allowed = input.isRss
-      ? input.policies.newsAutoPublish !== false
-      : input.policies.factoryAutoPublishAllBlogTypes !== false;
-    return allowed ? "approved" : "needs_review";
+      ? autoPublicationNewsActive(input.policies)
+      : autoPublicationBlogActive(input.policies);
+    return allowed || input.plan365AutoPublication === true ? "approved" : "needs_review";
   }
   return "needs_review";
 }

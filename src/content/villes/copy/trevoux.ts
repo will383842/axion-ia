@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const TREVOUX_COPY: VilleCopy = {
   pitchFr:
-    "Trévoux (01), commune du val de Saône dans l'Ain, est une ancienne capitale historique de la principauté de Dombes (patrimoine architectural remarquable, Parlement de Dombes). Tissu PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA y travaille avec les organisations du territoire du val de Saône Ain.",
+    "Trévoux (01), commune du val de Saône dans l'Ain, est une ancienne capitale historique de la principauté de Dombes (patrimoine architectural remarquable, Parlement de Dombes). Tissu PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA.com y travaille avec les organisations du territoire du val de Saône Ain.",
   pitchEn:
-    "Trévoux (01), commune du val de Saône dans l'Ain, est une ancienne capitale historique de la principauté de Dombes (patrimoine architectural remarquable, Parlement de Dombes). Tissu PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA y travaille avec les organisations du territoire du val de Saône Ain.",
+    "Trévoux (01), commune du val de Saône dans l'Ain, est une ancienne capitale historique de la principauté de Dombes (patrimoine architectural remarquable, Parlement de Dombes). Tissu PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA.com y travaille avec les organisations du territoire du val de Saône Ain.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trévoux (01). Nous accompagnons tous types d'activités : PME tertiaires val de Saône Ain, acteurs tourisme patrimonial Dombes, TPE artisans BTP, commerçants, professions libérales et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trévoux (01). Nous accompagnons tous types d'activités : PME tertiaires val de Saône Ain, acteurs tourisme patrimonial Dombes, TPE artisans BTP, commerçants, professions libérales et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trévoux (01). Nous accompagnons tous types d'activités : PME tertiaires val de Saône Ain, acteurs tourisme patrimonial Dombes, TPE artisans BTP, commerçants, professions libérales et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trévoux (01). Nous accompagnons tous types d'activités : PME tertiaires val de Saône Ain, acteurs tourisme patrimonial Dombes, TPE artisans BTP, commerçants, professions libérales et services aux entreprises.",
   seoHook: "tertiaires val & tourisme patrimonial",
   ecosystemFr:
     "Trévoux est une ancienne capitale de la principauté de Dombes (patrimoine architectural : Parlement de Dombes, château). Position val de Saône Ain. Tissu PME tertiaires, tourisme patrimonial, TPE artisanat BTP, commerces, professions libérales.",
@@ -48,8 +48,8 @@ export const TREVOUX_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Trévoux et val de Saône Ain ?",
-      a: "Oui, Axion-IA intervient à Trévoux et tout le val de Saône Ain (Reyrieux, Jassans-Riottier, Villefranche à 15 min). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Trévoux et val de Saône Ain ?",
+      a: "Oui, Axion-IA.com intervient à Trévoux et dans tout le val de Saône Ain (Reyrieux, Jassans-Riottier, Villefranche). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les acteurs tourisme patrimoine Dombes ?",
@@ -65,7 +65,7 @@ export const TREVOUX_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Trévoux ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Trévoux, comme partout en France, ou à distance.",
     },
   ],
 };

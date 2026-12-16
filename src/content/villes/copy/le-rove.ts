@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_ROVE_COPY: VilleCopy = {
   pitchFr:
-    "Le Rove (13), commune de la Côte Bleue à l'ouest de Marseille, conjugue calanques préservées (Niolon, La Vesse), élevage caprin traditionnel (chèvre du Rove, brousse AOP) et tissu de TPE tourisme, restauration, plaisance et commerces de proximité. Cadre nature aux portes de Marseille. Axion-IA accompagne tout le tissu professionnel local.",
+    "Le Rove (13), commune de la Côte Bleue à l'ouest de Marseille, conjugue calanques préservées (Niolon, La Vesse), élevage caprin traditionnel (chèvre du Rove, brousse AOP) et tissu de TPE tourisme, restauration, plaisance et commerces de proximité. Cadre nature aux portes de Marseille. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Le Rove (13), commune de la Côte Bleue à l'ouest de Marseille, conjugue calanques préservées (Niolon, La Vesse), élevage caprin traditionnel (chèvre du Rove, brousse AOP) et tissu de TPE tourisme, restauration, plaisance et commerces de proximité. Cadre nature aux portes de Marseille. Axion-IA accompagne tout le tissu professionnel local.",
+    "Le Rove (13), commune de la Côte Bleue à l'ouest de Marseille, conjugue calanques préservées (Niolon, La Vesse), élevage caprin traditionnel (chèvre du Rove, brousse AOP) et tissu de TPE tourisme, restauration, plaisance et commerces de proximité. Cadre nature aux portes de Marseille. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Rove (13). Nous accompagnons TPE tourisme et restauration, PME services, éleveurs de chèvres du Rove, plaisanciers et commerces de proximité de la Côte Bleue. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Rove (13). Nous accompagnons TPE tourisme et restauration, PME services, éleveurs de chèvres du Rove, plaisanciers et commerces de proximité de la Côte Bleue. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Rove (13). Nous accompagnons TPE tourisme et restauration, PME services, éleveurs de chèvres du Rove, plaisanciers et commerces de proximité de la Côte Bleue. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Rove (13). Nous accompagnons TPE tourisme et restauration, PME services, éleveurs de chèvres du Rove, plaisanciers et commerces de proximité de la Côte Bleue. Audit sur place sur mesure.",
   seoHook: "tourisme restauration & élevage caprin",
   ecosystemFr:
     "Le Rove est positionnée à l'ouest immédiat de Marseille, sur la Côte Bleue, avec ses calanques (Niolon, La Vesse, L'Erevine) et son identité agricole forte (chèvre du Rove, brousse du Rove AOP, fromage de tradition provençale). Tissu économique de TPE tourisme (locations saisonnières, restauration), élevage caprin et fromageries artisanales, plaisance et clubs de plongée, PME services, commerces de proximité et viticulture côtière.",
@@ -48,8 +48,8 @@ export const LE_ROVE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Rove et sur la Côte Bleue ?",
-      a: "Oui, Axion-IA intervient au Rove et dans toute la Côte Bleue (Ensuès-la-Redonne, Carry-le-Rouet, Sausset-les-Pins, Niolon, Marseille L'Estaque). Proximité Marseille via A55 et TER Côte Bleue.",
+      q: "Axion-IA.com intervient-il au Rove et sur la Côte Bleue ?",
+      a: "Oui, Axion-IA.com intervient au Rove et dans toute la Côte Bleue (Ensuès-la-Redonne, Carry-le-Rouet, Sausset-les-Pins, Niolon, Marseille L'Estaque). Axion IA intervient partout en France, sur site ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA au Rove ?",
@@ -64,8 +64,8 @@ export const LE_ROVE_COPY: VilleCopy = {
       a: "Oui, nous intervenons en plaisance, plongée et locations sur gestion planning sorties mer et réservations, content marketing calanques (Niolon, La Vesse), fiches Google Business multilingues, agents conversationnels accueil, SAV.",
     },
     {
-      q: "Comment se déplace Axion-IA au Rove ?",
-      a: "Le Rove est à 20 min de Marseille via A55 et accessible par le TER Côte Bleue. Nos consultants se déplacent dans vos locaux. Coûts de déplacement à part, tarification transparente.",
+      q: "Comment se déroule une mission au Rove ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place au Rove, comme partout en France, ou à distance.",
     },
   ],
 };

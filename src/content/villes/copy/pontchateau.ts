@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PONTCHATEAU_COPY: VilleCopy = {
   pitchFr:
-    "Pontchâteau (44), bourg historique de Loire-Atlantique situé entre Nantes et Saint-Nazaire aux portes du parc naturel régional de Brière, concentre un tissu de TPE artisans BTP, PME agroalimentaires, commerces ruraux et exploitations agricoles (élevage, maraîchage). Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Pontchâteau (44), bourg historique de Loire-Atlantique situé entre Nantes et Saint-Nazaire aux portes du parc naturel régional de Brière, concentre un tissu de TPE artisans BTP, PME agroalimentaires, commerces ruraux et exploitations agricoles (élevage, maraîchage). Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Pontchâteau (44), bourg historique de Loire-Atlantique situé entre Nantes et Saint-Nazaire aux portes du parc naturel régional de Brière, concentre un tissu de TPE artisans BTP, PME agroalimentaires, commerces ruraux et exploitations agricoles (élevage, maraîchage). Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Pontchâteau (44), bourg historique de Loire-Atlantique situé entre Nantes et Saint-Nazaire aux portes du parc naturel régional de Brière, concentre un tissu de TPE artisans BTP, PME agroalimentaires, commerces ruraux et exploitations agricoles (élevage, maraîchage). Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pontchâteau (44). Nous accompagnons tous types d'activités : TPE artisans BTP, PME agroalimentaires, exploitants agricoles (élevage, maraîchage), commerçants de centre-bourg, professions libérales, acteurs du tourisme Brière et services aux entreprises du bassin Nantes-Saint-Nazaire.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pontchâteau (44). Nous accompagnons tous types d'activités : TPE artisans BTP, PME agroalimentaires, exploitants agricoles (élevage, maraîchage), commerçants de centre-bourg, professions libérales, acteurs du tourisme Brière et services aux entreprises du bassin Nantes-Saint-Nazaire.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pontchâteau (44). Nous accompagnons tous types d'activités : TPE artisans BTP, PME agroalimentaires, exploitants agricoles (élevage, maraîchage), commerçants de centre-bourg, professions libérales, acteurs du tourisme Brière et services aux entreprises du bassin Nantes-Saint-Nazaire.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pontchâteau (44). Nous accompagnons tous types d'activités : TPE artisans BTP, PME agroalimentaires, exploitants agricoles (élevage, maraîchage), commerçants de centre-bourg, professions libérales, acteurs du tourisme Brière et services aux entreprises du bassin Nantes-Saint-Nazaire.",
   seoHook: "TPE & PME Loire-Atlantique",
   ecosystemFr:
     "Pontchâteau est un bourg-centre de Loire-Atlantique positionné sur l'axe Nantes-Saint-Nazaire (N165/N171), aux portes du parc naturel régional de Brière. Calvaire de la Madeleine (site de pèlerinage). Économie rurale diversifiée : élevage bovin/laitier, maraîchage, agroalimentaire, artisanat BTP, commerces de proximité, tourisme vert Brière.",
@@ -48,8 +48,8 @@ export const PONTCHATEAU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Pontchâteau et en Brière ?",
-      a: "Oui, Axion-IA intervient à Pontchâteau et toute la zone Brière / nord estuaire Loire (Savenay, Campbon, Crossac, Herbignac). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Pontchâteau et en Brière ?",
+      a: "Oui, Axion-IA.com intervient à Pontchâteau et toute la zone Brière / nord estuaire Loire (Savenay, Campbon, Crossac, Herbignac). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les exploitations agricoles et éleveurs ?",
@@ -65,7 +65,7 @@ export const PONTCHATEAU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Pontchâteau ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local possible.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Pontchâteau, comme partout en France, ou à distance.",
     },
   ],
 };

@@ -80,31 +80,25 @@ describe("images de partage rapatriées", () => {
     expect(tropLourdes).toEqual([]);
   });
 
-  it("un article du manifeste sert l'image rapatriée, PAS la photo du tiers", () => {
+  it("le manifeste n'est plus lu : un article du manifeste sert l'illustration de rubrique", () => {
     const [slug] = entrees[0]!;
 
     const fragment = resoudreImagePartageArticle(
-      { slug, featuredImage: "https://images.unsplash.com/photo-123?w=1080" },
+      {
+        slug,
+        categorySlug: "blog-audits-ia",
+        featuredImage: "https://images.unsplash.com/photo-123?w=1080",
+      },
       "https://axion-ia.com",
     );
 
-    expect(fragment.ogImage).toBe(`https://axion-ia.com${OG_BLOG_RAPATRIE[slug]}`);
+    expect(fragment.ogImage).toBe("https://axion-ia.com/api/og/article/audit");
     expect(fragment.ogImage).not.toContain("unsplash");
     expect(fragment.ogImageWidth).toBe(OG_IMAGE_LARGEUR);
     expect(fragment.ogImageHeight).toBe(OG_IMAGE_HAUTEUR);
   });
 
-  it("un article ABSENT du manifeste garde exactement le comportement d'avant", () => {
-    const fragment = resoudreImagePartageArticle(
-      { slug: "article-cree-apres-le-rapatriement", featuredImage: "/images/hero.webp" },
-      "https://axion-ia.com",
-    );
-
-    expect(fragment.ogImage).toBe("https://axion-ia.com/images/hero.webp");
-    expect(fragment.ogImageWidth).toBeUndefined();
-  });
-
-  it("la surcharge console reste au-dessus de l'image rapatriée", () => {
+  it("la surcharge console reste au-dessus de l'illustration", () => {
     const [slug] = entrees[0]!;
 
     const fragment = resoudreImagePartageArticle(

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FLEURY_MEROGIS_COPY: VilleCopy = {
   pitchFr:
-    "Fleury-Mérogis (91), commune de l'Essonne disposant de zones d'activités économiques actives, allie tissu industriel et logistique à un cadre semi-rural. PME industrielles, TPE artisanat BTP, logistique et entreposage, commerces de proximité, services aux entreprises. Axion-IA collabore avec toutes les structures locales.",
+    "Fleury-Mérogis (91), commune de l'Essonne disposant de zones d'activités économiques actives, allie tissu industriel et logistique à un cadre semi-rural. PME industrielles, TPE artisanat BTP, logistique et entreposage, commerces de proximité, services aux entreprises. Axion-IA.com collabore avec toutes les structures locales.",
   pitchEn:
-    "Fleury-Mérogis (91), commune de l'Essonne disposant de zones d'activités économiques actives, allie tissu industriel et logistique à un cadre semi-rural. PME industrielles, TPE artisanat BTP, logistique et entreposage, commerces de proximité, services aux entreprises. Axion-IA collabore avec toutes les structures locales.",
+    "Fleury-Mérogis (91), commune de l'Essonne disposant de zones d'activités économiques actives, allie tissu industriel et logistique à un cadre semi-rural. PME industrielles, TPE artisanat BTP, logistique et entreposage, commerces de proximité, services aux entreprises. Axion-IA.com collabore avec toutes les structures locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fleury-Mérogis (91). Nous accompagnons TPE et PME : PME industrielles zones d'activités, entreprises logistique et entreposage, artisans BTP, commerçants de proximité, prestataires services aux entreprises. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fleury-Mérogis (91). Nous accompagnons TPE et PME : PME industrielles zones d'activités, entreprises logistique et entreposage, artisans BTP, commerçants de proximité, prestataires services aux entreprises. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fleury-Mérogis (91). Nous accompagnons TPE et PME : PME industrielles zones d'activités, entreprises logistique et entreposage, artisans BTP, commerçants de proximité, prestataires services aux entreprises. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fleury-Mérogis (91). Nous accompagnons TPE et PME : PME industrielles zones d'activités, entreprises logistique et entreposage, artisans BTP, commerçants de proximité, prestataires services aux entreprises. Audit sur place sur mesure.",
   seoHook: "industrielles zones & logistique entreposage",
   ecosystemFr:
     "Fleury-Mérogis est une commune de l'Essonne dotée de zones d'activités économiques avec un tissu industriel, logistique et artisanal. PME industrielles, entreprises logistique et entreposage, TPE artisanat BTP, commerces de proximité, services aux entreprises.",
@@ -48,8 +48,8 @@ export const FLEURY_MEROGIS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Fleury-Mérogis et environs ?",
-      a: "Oui, Axion-IA intervient à Fleury-Mérogis et alentours (Sainte-Geneviève-des-Bois à 5 min, Évry-Courcouronnes à 10 min, Orly à 15 min, Paris à 30 min).",
+      q: "Axion-IA.com intervient-il à Fleury-Mérogis et environs ?",
+      a: "Oui. Nous intervenons sur place à Fleury-Mérogis et alentours (Sainte-Geneviève-des-Bois, Évry-Courcouronnes, Orly), comme partout en France, ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles des zones d'activités ?",
@@ -65,7 +65,7 @@ export const FLEURY_MEROGIS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Fleury-Mérogis ?",
-      a: "Évry-Courcouronnes (10 min). Aéroport Paris-Orly (15 min). Paris centre (30 min). Coûts de déplacement à part, tarification transparente.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Fleury-Mérogis, comme partout en France, ou à distance.",
     },
   ],
 };

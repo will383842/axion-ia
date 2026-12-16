@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const EYGUIERES_COPY: VilleCopy = {
   pitchFr:
-    "Eyguières (13), village provençal au pied des Alpilles entre Salon-de-Provence et Cavaillon, vit de l'agriculture (oliveraies, vergers, maraîchage), de l'artisanat et du tourisme rural. Tissu de TPE agricoles, artisans, commerçants et PME services. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Eyguières (13), village provençal au pied des Alpilles entre Salon-de-Provence et Cavaillon, vit de l'agriculture (oliveraies, vergers, maraîchage), de l'artisanat et du tourisme rural. Tissu de TPE agricoles, artisans, commerçants et PME services. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Eyguières (13), village provençal au pied des Alpilles entre Salon-de-Provence et Cavaillon, vit de l'agriculture (oliveraies, vergers, maraîchage), de l'artisanat et du tourisme rural. Tissu de TPE agricoles, artisans, commerçants et PME services. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Eyguières (13), village provençal au pied des Alpilles entre Salon-de-Provence et Cavaillon, vit de l'agriculture (oliveraies, vergers, maraîchage), de l'artisanat et du tourisme rural. Tissu de TPE agricoles, artisans, commerçants et PME services. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Eyguières (13). Nous accompagnons TPE agricoles, artisans, commerçants, PME de services et acteurs du tourisme rural des Alpilles. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Eyguières (13). Nous accompagnons TPE agricoles, artisans, commerçants, PME de services et acteurs du tourisme rural des Alpilles. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Eyguières (13). Nous accompagnons TPE agricoles, artisans, commerçants, PME de services et acteurs du tourisme rural des Alpilles. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Eyguières (13). Nous accompagnons TPE agricoles, artisans, commerçants, PME de services et acteurs du tourisme rural des Alpilles. Audit sur place sur mesure.",
   seoHook: "agriculture oliveraies & artisanat métiers",
   ecosystemFr:
     "Eyguières est un village agricole au sud des Alpilles, à mi-chemin entre Salon-de-Provence et Cavaillon. Économie portée par l'agriculture (oliveraies AOC Vallée des Baux, vergers, maraîchage bio), l'artisanat local, le tourisme rural (gîtes, randonnées Alpilles) et un tissu de TPE/PME services.",
@@ -48,8 +48,8 @@ export const EYGUIERES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Eyguières et dans les Alpilles ?",
-      a: "Oui, Axion-IA intervient à Eyguières et dans tout le massif des Alpilles (Mouriès, Aureille, Saint-Rémy-de-Provence, Les Baux-de-Provence). Couverture Métropole Aix-Marseille-Provence et Pays d'Arles.",
+      q: "Axion-IA.com intervient-il à Eyguières et dans les Alpilles ?",
+      a: "Oui, Axion-IA.com intervient à Eyguières et dans tout le massif des Alpilles (Mouriès, Aureille, Saint-Rémy-de-Provence, Les Baux-de-Provence). Couverture Métropole Aix-Marseille-Provence et Pays d'Arles.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour un exploitant agricole ?",
@@ -64,8 +64,8 @@ export const EYGUIERES_COPY: VilleCopy = {
       a: "Oui, nous accompagnons gîtes, chambres d'hôtes et prestataires agritourisme : agents conversationnels réservation multilingues, optimisation planning saisonnier, marketing IA ciblé, gestion avis clients automatisée.",
     },
     {
-      q: "Comment se déplace Axion-IA à Eyguières ?",
-      a: "Nos consultants se déplacent dans vos locaux. Eyguières est à 15 min de Salon-de-Provence et 40 min d'Aix via A7.",
+      q: "Comment se déroule une mission à Eyguières ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Eyguières, comme partout en France, ou à distance.",
     },
   ],
 };

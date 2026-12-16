@@ -13,13 +13,17 @@
 import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { prefetchPourHref } from "@/lib/prefetch-appel";
 import { trackFunnel } from "@/lib/tracking";
+import { classeEvenementAppel } from "@/lib/appel/evenement-appel";
 
 interface StickyMobileCtaProps {
   /** Cible du CTA principal (path interne i18n). */
   href: string;
   /** Label visible sur le bouton. */
   label: string;
+  /** H10 : emplacement mesuré (événement Plausible « Appel clic », sans JS) quand `href` est `/appel`. */
+  evenementDepuis?: string;
   /** Tracking analytics — émis comme data-cta. */
   track?: string;
   /** Scroll Y minimum avant apparition (px). Défaut 600 (~1 hero passé). */
@@ -31,7 +35,7 @@ interface StickyMobileCtaProps {
    */
   suivi?: { landing: string };
   /**
-   * `terracotta` : pages du tunnel apporteurs. La charte d'Axion-IA est
+   * `terracotta` : pages du tunnel apporteurs. La charte d'Axion-IA.com est
    * terracotta (le bleu est réservé aux liens) ; le bouton par défaut reste
    * celui des autres pages du site.
    */
@@ -50,6 +54,7 @@ interface StickyMobileCtaProps {
 export function StickyMobileCta({
   href,
   label,
+  evenementDepuis,
   track,
   threshold = 600,
   suivi,
@@ -60,6 +65,7 @@ export function StickyMobileCta({
     couleur === "terracotta"
       ? "bg-terracotta text-paper hover:bg-terracotta-deep focus-visible:ring-terracotta-on-mocha"
       : "bg-primary text-primary-fg hover:bg-primary-hover focus-visible:ring-primary";
+  const classeEvenement = evenementDepuis ? classeEvenementAppel(evenementDepuis) : "";
   const [visible, setVisible] = useState(false);
   const landingSuivi = suivi?.landing;
   const auClic = landingSuivi
@@ -133,10 +139,11 @@ export function StickyMobileCta({
         >
           <Link
             href={href as never}
+            prefetch={prefetchPourHref(href)}
             onClick={auClic}
             {...(track ? { "data-cta": track } : {})}
             {...(visible ? {} : { tabIndex: -1 })}
-            className={`${teinte} flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 py-3.5 text-sm font-semibold tracking-tight whitespace-nowrap focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none sm:px-6`}
+            className={`${classeEvenement} ${teinte} flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 py-3.5 text-sm font-semibold tracking-tight whitespace-nowrap focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none sm:px-6`}
           >
             {label}
             <ArrowRight aria-hidden="true" className="h-4 w-4" />
@@ -157,10 +164,11 @@ export function StickyMobileCta({
       >
         <Link
           href={href as never}
+          prefetch={prefetchPourHref(href)}
           onClick={auClic}
           {...(track ? { "data-cta": `${track}-desktop` } : {})}
           {...(visible ? {} : { tabIndex: -1 })}
-          className={`${teinte} inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold tracking-tight whitespace-nowrap shadow-[0_12px_28px_-8px_rgba(0,0,0,0.35)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none ${
+          className={`${classeEvenement} ${teinte} inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold tracking-tight whitespace-nowrap shadow-[0_12px_28px_-8px_rgba(0,0,0,0.35)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none ${
             visible ? "pointer-events-auto" : "pointer-events-none"
           }`}
         >

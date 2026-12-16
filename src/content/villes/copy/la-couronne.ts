@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_COURONNE_COPY: VilleCopy = {
   pitchFr:
-    "La Couronne (16), commune au sud de l'agglomération d'Angoulême en Charente, pôle industriel et résidentiel du GrandAngoulême. Tissu de TPE artisans, PME industrielles, papeterie, commerces de proximité et services. Axion-IA collabore avec toutes les structures locales de l'agglomération angoumoisine.",
+    "La Couronne (16), commune au sud de l'agglomération d'Angoulême en Charente, pôle industriel et résidentiel du GrandAngoulême. Tissu de TPE artisans, PME industrielles, papeterie, commerces de proximité et services. Axion-IA.com collabore avec toutes les structures locales de l'agglomération angoumoisine.",
   pitchEn:
-    "La Couronne (16), commune au sud de l'agglomération d'Angoulême en Charente, pôle industriel et résidentiel du GrandAngoulême. Tissu de TPE artisans, PME industrielles, papeterie, commerces de proximité et services. Axion-IA collabore avec toutes les structures locales de l'agglomération angoumoisine.",
+    "La Couronne (16), commune au sud de l'agglomération d'Angoulême en Charente, pôle industriel et résidentiel du GrandAngoulême. Tissu de TPE artisans, PME industrielles, papeterie, commerces de proximité et services. Axion-IA.com collabore avec toutes les structures locales de l'agglomération angoumoisine.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Couronne (16). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles, professionnels de la papeterie et de l'imprimerie, commerçants et indépendants de cette commune dynamique de l'agglomération d'Angoulême.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Couronne (16). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles, professionnels de la papeterie et de l'imprimerie, commerçants et indépendants de cette commune dynamique de l'agglomération d'Angoulême.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Couronne (16). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles, professionnels de la papeterie et de l'imprimerie, commerçants et indépendants de cette commune dynamique de l'agglomération d'Angoulême.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Couronne (16). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles, professionnels de la papeterie et de l'imprimerie, commerçants et indépendants de cette commune dynamique de l'agglomération d'Angoulême.",
   seoHook: "industrie papetière & industrielles",
   ecosystemFr:
     "La Couronne est une commune industrielle et résidentielle du sud de l'agglomération GrandAngoulême. Héritage papetier charentais (industrie du papier), PME industrielles, TPE artisans BTP, zones d'activités économiques, commerces de proximité. Proximité de la N10 et des zones logistiques.",
@@ -48,8 +48,8 @@ export const LA_COURONNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à La Couronne et dans le sud d'Angoulême ?",
-      a: "Oui, Axion-IA intervient à La Couronne et tout le sud de l'agglomération GrandAngoulême. Nos consultants accèdent facilement via la gare TGV d'Angoulême à 12 min ou la N10.",
+      q: "Axion-IA.com intervient-il à La Couronne et dans le sud d'Angoulême ?",
+      a: "Oui, Axion-IA.com intervient à La Couronne et tout le sud de l'agglomération GrandAngoulême.",
     },
     {
       q: "Quels services IA pour les PME industrielles à La Couronne ?",
@@ -65,7 +65,7 @@ export const LA_COURONNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à La Couronne ?",
-      a: "Nos consultants accèdent à La Couronne via la gare TGV d'Angoulême (12 min, Paris 2h05 direct) ou la N10. Mission sur site dans vos locaux industriels, bureau ou commerce.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans vos locaux industriels, bureau ou commerce.",
     },
   ],
 };

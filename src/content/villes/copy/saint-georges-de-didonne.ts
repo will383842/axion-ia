@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_GEORGES_DE_DIDONNE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Georges-de-Didonne (17), station balnéaire de la Côte de Beauté en Charente-Maritime, voisine de Royan sur l'estuaire de la Gironde. Tissu de TPE artisans, PME tourisme et hôtellerie, commerces saisonniers, services et professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales de la station didonnaise.",
+    "Saint-Georges-de-Didonne (17), station balnéaire de la Côte de Beauté en Charente-Maritime, voisine de Royan sur l'estuaire de la Gironde. Tissu de TPE artisans, PME tourisme et hôtellerie, commerces saisonniers, services et professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales de la station didonnaise.",
   pitchEn:
-    "Saint-Georges-de-Didonne (17), station balnéaire de la Côte de Beauté en Charente-Maritime, voisine de Royan sur l'estuaire de la Gironde. Tissu de TPE artisans, PME tourisme et hôtellerie, commerces saisonniers, services et professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales de la station didonnaise.",
+    "Saint-Georges-de-Didonne (17), station balnéaire de la Côte de Beauté en Charente-Maritime, voisine de Royan sur l'estuaire de la Gironde. Tissu de TPE artisans, PME tourisme et hôtellerie, commerces saisonniers, services et professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales de la station didonnaise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Georges-de-Didonne (17). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme et hôtellerie-restauration, commerçants saisonniers, professions libérales et indépendants de cette station balnéaire de la Côte de Beauté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Georges-de-Didonne (17). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme et hôtellerie-restauration, commerçants saisonniers, professions libérales et indépendants de cette station balnéaire de la Côte de Beauté.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Georges-de-Didonne (17). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme et hôtellerie-restauration, commerçants saisonniers, professions libérales et indépendants de cette station balnéaire de la Côte de Beauté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Georges-de-Didonne (17). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme et hôtellerie-restauration, commerçants saisonniers, professions libérales et indépendants de cette station balnéaire de la Côte de Beauté.",
   seoHook: "tourisme balnéaire & commerce saisonnier",
   ecosystemFr:
     "Saint-Georges-de-Didonne est une station balnéaire familiale de la Côte de Beauté, en bordure de l'estuaire de la Gironde. Économie touristique (hôtellerie, restauration, campings, plages), commerces saisonniers, TPE artisans BTP, professions libérales. Phare de la Coubre à proximité, site naturel attractif.",
@@ -48,8 +48,8 @@ export const SAINT_GEORGES_DE_DIDONNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Georges-de-Didonne ?",
-      a: "Oui, Axion-IA intervient à Saint-Georges-de-Didonne et sur toute la Côte de Beauté (Royan, Vaux-sur-Mer, Meschers-sur-Gironde). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Georges-de-Didonne ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Georges-de-Didonne et sur toute la Côte de Beauté (Royan, Vaux-sur-Mer, Meschers-sur-Gironde). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour le tourisme à Saint-Georges-de-Didonne ?",

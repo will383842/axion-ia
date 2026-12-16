@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MONDELANGE_COPY: VilleCopy = {
   pitchFr:
-    "Mondelange (57), commune mosellane de la vallée de la Moselle, formant avec Hagondange un pôle urbain de tradition sidérurgique reconvertie. Tissu TPE/PME industrie, sous-traitance métallurgique, logistique, BTP, commerces, services et nombreux frontaliers luxembourgeois. Axion-IA y intervient pour tous types d''activités.",
+    "Mondelange (57), commune mosellane de la vallée de la Moselle, formant avec Hagondange un pôle urbain de tradition sidérurgique reconvertie. Tissu TPE/PME industrie, sous-traitance métallurgique, logistique, BTP, commerces, services et nombreux frontaliers luxembourgeois. Axion-IA.com y intervient pour tous types d''activités.",
   pitchEn:
-    "Mondelange (57), commune mosellane de la vallée de la Moselle, formant avec Hagondange un pôle urbain de tradition sidérurgique reconvertie. Tissu TPE/PME industrie, sous-traitance métallurgique, logistique, BTP, commerces, services et nombreux frontaliers luxembourgeois. Axion-IA y intervient pour tous types d''activités.",
+    "Mondelange (57), commune mosellane de la vallée de la Moselle, formant avec Hagondange un pôle urbain de tradition sidérurgique reconvertie. Tissu TPE/PME industrie, sous-traitance métallurgique, logistique, BTP, commerces, services et nombreux frontaliers luxembourgeois. Axion-IA.com y intervient pour tous types d''activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d''experts IA seniors qui intervient à Mondelange (57). Nous accompagnons tous types d''activités : TPE/PME industrie et sous-traitance, logistique, artisans BTP, commerces de proximité, professions de services et entrepreneurs frontaliers de l''agglomération Hagondange-Mondelange.",
+    "Axion-IA.com est un cabinet d''experts IA seniors qui intervient à Mondelange (57). Nous accompagnons tous types d''activités : TPE/PME industrie et sous-traitance, logistique, artisans BTP, commerces de proximité, professions de services et entrepreneurs frontaliers de l''agglomération Hagondange-Mondelange.",
   directAnswerEn:
-    "Axion-IA est un cabinet d''experts IA seniors qui intervient à Mondelange (57). Nous accompagnons tous types d''activités : TPE/PME industrie et sous-traitance, logistique, artisans BTP, commerces de proximité, professions de services et entrepreneurs frontaliers de l''agglomération Hagondange-Mondelange.",
+    "Axion-IA.com est un cabinet d''experts IA seniors qui intervient à Mondelange (57). Nous accompagnons tous types d''activités : TPE/PME industrie et sous-traitance, logistique, artisans BTP, commerces de proximité, professions de services et entrepreneurs frontaliers de l''agglomération Hagondange-Mondelange.",
   ecosystemFr:
     "Mondelange est une commune mosellane de la vallée de la Moselle, intégrée à l''agglomération Hagondange-Mondelange à l''héritage sidérurgique reconverti. Tissu TPE/PME industrie, logistique, BTP, commerces de proximité, services. Forte dynamique frontalière liée au bassin économique luxembourgeois proche.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const MONDELANGE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Mondelange ?",
-      a: "Oui, Axion-IA intervient à Mondelange et dans toute l''agglomération Hagondange-Mondelange (Hagondange, Talange, Maizières-lès-Metz, Richemont). Consultants via gare SNCF Hagondange ou autoroute A31. Metz accessible en 20 min.",
+      q: "Axion-IA.com intervient-il à Mondelange ?",
+      a: "Oui, Axion-IA.com intervient à Mondelange et dans toute l''agglomération Hagondange-Mondelange (Hagondange, Talange, Maizières-lès-Metz, Richemont).",
     },
     {
       q: "Travaillez-vous avec les TPE/PME industrielles et logistiques ?",
@@ -65,7 +65,7 @@ export const MONDELANGE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Mondelange ?",
-      a: "Nos consultants se déplacent via gare SNCF Hagondange (ligne Metz–Luxembourg–TGV) ou autoroute A31. Metz à 20 min, Thionville à 15 min, Luxembourg à 45 min.",
+      a: "Nous intervenons sur place à Mondelange, comme partout en France, ou à distance.",
     },
   ],
 };

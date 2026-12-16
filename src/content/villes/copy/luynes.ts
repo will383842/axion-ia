@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LUYNES_COPY: VilleCopy = {
   pitchFr:
-    "Luynes (37), commune de l'ouest de Tours Métropole en bords de Loire, est connue pour son château médiéval surplombant la vallée et son vignoble AOC Touraine. Tissu TPE artisans, viticulteurs, commerces, professions libérales et PME de services. Axion-IA y travaille avec les organisations du territoire.",
+    "Luynes (37), commune de l'ouest de Tours Métropole en bords de Loire, est connue pour son château médiéval surplombant la vallée et son vignoble AOC Touraine. Tissu TPE artisans, viticulteurs, commerces, professions libérales et PME de services. Axion-IA.com y travaille avec les organisations du territoire.",
   pitchEn:
-    "Luynes (37), commune de l'ouest de Tours Métropole en bords de Loire, est connue pour son château médiéval surplombant la vallée et son vignoble AOC Touraine. Tissu TPE artisans, viticulteurs, commerces, professions libérales et PME de services. Axion-IA y travaille avec les organisations du territoire.",
+    "Luynes (37), commune de l'ouest de Tours Métropole en bords de Loire, est connue pour son château médiéval surplombant la vallée et son vignoble AOC Touraine. Tissu TPE artisans, viticulteurs, commerces, professions libérales et PME de services. Axion-IA.com y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Luynes (37). Nous accompagnons tous types d'activités : viticulteurs AOC Touraine, TPE artisans BTP, commerçants, professions libérales, hébergeurs touristiques bords de Loire, indépendants et PME de services de Tours Métropole ouest.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Luynes (37). Nous accompagnons tous types d'activités : viticulteurs AOC Touraine, TPE artisans BTP, commerçants, professions libérales, hébergeurs touristiques bords de Loire, indépendants et PME de services de Tours Métropole ouest.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Luynes (37). Nous accompagnons tous types d'activités : viticulteurs AOC Touraine, TPE artisans BTP, commerçants, professions libérales, hébergeurs touristiques bords de Loire, indépendants et PME de services de Tours Métropole ouest.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Luynes (37). Nous accompagnons tous types d'activités : viticulteurs AOC Touraine, TPE artisans BTP, commerçants, professions libérales, hébergeurs touristiques bords de Loire, indépendants et PME de services de Tours Métropole ouest.",
   seoHook: "viticulture touraine & tourisme patrimonial",
   ecosystemFr:
     "Luynes est une commune résidentielle de l'ouest de Tours Métropole (5 062 habitants), dominée par son château médiéval (XIIe-XVe siècle) surplombant la Loire. Vignoble AOC Touraine, aqueduc gallo-romain. Tissu TPE/PME : viticulture, artisanat BTP, commerces de proximité, hébergement touristique, professions libérales, services aux entreprises.",
@@ -48,8 +48,8 @@ export const LUYNES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Luynes et ouest de Tours ?",
-      a: "Oui, Axion-IA intervient à Luynes et tout l'ouest de Tours Métropole (Saint-Étienne-de-Chigny, Fondettes, Saint-Cyr-sur-Loire, Savonnières). Consultants depuis Tours centre (15 min) ou gare TGV Saint-Pierre-des-Corps (20 min).",
+      q: "Axion-IA.com intervient-il à Luynes et ouest de Tours ?",
+      a: "Oui, Axion-IA.com intervient à Luynes et tout l'ouest de Tours Métropole (Saint-Étienne-de-Chigny, Fondettes, Saint-Cyr-sur-Loire, Savonnières). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les viticulteurs AOC Touraine à Luynes ?",
@@ -64,8 +64,8 @@ export const LUYNES_COPY: VilleCopy = {
       a: "Pour les TPE artisans BTP et commerçants à Luynes, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : automatisation devis, agents IA prise de RDV, classification photos, gestion stocks.",
     },
     {
-      q: "Comment se passe une mission depuis Tours ?",
-      a: "Nos consultants interviennent depuis Tours centre (15 min D952 bords de Loire). Cadre exceptionnel en surplomb de Loire. Pour les multi-jours, hébergement local possible.",
+      q: "Comment se déroule une mission Axion-IA.com à Luynes ?",
+      a: "Nous intervenons partout en France, sur place ou à distance. Cadre exceptionnel en surplomb de Loire.",
     },
   ],
 };

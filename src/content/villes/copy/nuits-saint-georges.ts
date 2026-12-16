@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const NUITS_SAINT_GEORGES_COPY: VilleCopy = {
   pitchFr:
-    "Nuits-Saint-Georges (21), capitale de la Côte de Nuits au cœur de la Bourgogne viticole, est réputée pour ses grands crus classés Climats du vignoble de Bourgogne (UNESCO). Tissu viticulture et négoce vins, oenotourisme, TPE artisans tonnellerie, PME services aux domaines, commerces centre-bourg. Axion-IA y travaille avec les organisations du territoire.",
+    "Nuits-Saint-Georges (21), capitale de la Côte de Nuits au cœur de la Bourgogne viticole, est réputée pour ses grands crus classés Climats du vignoble de Bourgogne (UNESCO). Tissu viticulture et négoce vins, oenotourisme, TPE artisans tonnellerie, PME services aux domaines, commerces centre-bourg. Axion-IA.com y travaille avec les organisations du territoire.",
   pitchEn:
-    "Nuits-Saint-Georges (21), capitale de la Côte de Nuits au cœur de la Bourgogne viticole, est réputée pour ses grands crus classés Climats du vignoble de Bourgogne (UNESCO). Tissu viticulture et négoce vins, oenotourisme, TPE artisans tonnellerie, PME services aux domaines, commerces centre-bourg. Axion-IA y travaille avec les organisations du territoire.",
+    "Nuits-Saint-Georges (21), capitale de la Côte de Nuits au cœur de la Bourgogne viticole, est réputée pour ses grands crus classés Climats du vignoble de Bourgogne (UNESCO). Tissu viticulture et négoce vins, oenotourisme, TPE artisans tonnellerie, PME services aux domaines, commerces centre-bourg. Axion-IA.com y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nuits-Saint-Georges (21). Nous accompagnons TPE et PME de la Côte de Nuits : viticulteurs et domaines viticoles, négociants en vins, acteurs de l'oenotourisme, artisans tonneliers, prestataires services aux domaines et commerçants du centre-bourg.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nuits-Saint-Georges (21). Nous accompagnons TPE et PME de la Côte de Nuits : viticulteurs et domaines viticoles, négociants en vins, acteurs de l'oenotourisme, artisans tonneliers, prestataires services aux domaines et commerçants du centre-bourg.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nuits-Saint-Georges (21). Nous accompagnons TPE et PME de la Côte de Nuits : viticulteurs et domaines viticoles, négociants en vins, acteurs de l'oenotourisme, artisans tonneliers, prestataires services aux domaines et commerçants du centre-bourg.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nuits-Saint-Georges (21). Nous accompagnons TPE et PME de la Côte de Nuits : viticulteurs et domaines viticoles, négociants en vins, acteurs de l'oenotourisme, artisans tonneliers, prestataires services aux domaines et commerçants du centre-bourg.",
   seoHook: "viticulture domaines & négoce vins",
   ecosystemFr:
     "Nuits-Saint-Georges est la capitale de la Côte de Nuits (5 235 habitants), cœur des grands crus de Bourgogne inscrits au patrimoine mondial UNESCO (Climats du vignoble). Économie dominée par la viticulture, le négoce de vins, l'oenotourisme et les services aux domaines viticoles. Présence de TPE artisanales (tonnellerie, embouteillage) et de commerces de proximité.",
@@ -48,8 +48,8 @@ export const NUITS_SAINT_GEORGES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Nuits-Saint-Georges et en Côte de Nuits ?",
-      a: "Oui, Axion-IA intervient à Nuits-Saint-Georges et sur toute la Côte de Nuits (Vosne-Romanée, Gevrey-Chambertin, Vougeot, Chambolle-Musigny). Consultants depuis Dijon (25 min) ou Beaune (15 min).",
+      q: "Axion-IA.com intervient-il à Nuits-Saint-Georges et en Côte de Nuits ?",
+      a: "Oui, Axion-IA.com intervient à Nuits-Saint-Georges et sur toute la Côte de Nuits (Vosne-Romanée, Gevrey-Chambertin, Vougeot, Chambolle-Musigny). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les viticulteurs et domaines viticoles ?",
@@ -65,7 +65,7 @@ export const NUITS_SAINT_GEORGES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Nuits-Saint-Georges ?",
-      a: "Nos consultants se déplacent à Nuits-Saint-Georges (25 min depuis Dijon, 15 min depuis Beaune). Interventions dans vos locaux domaine, caveau ou bureau. Visio possible pour le suivi.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Interventions dans vos locaux domaine, caveau ou bureau. Visio possible pour le suivi.",
     },
   ],
 };

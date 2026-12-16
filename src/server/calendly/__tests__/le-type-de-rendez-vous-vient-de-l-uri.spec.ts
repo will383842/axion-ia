@@ -246,12 +246,14 @@ describe("lecture de la charge brute", () => {
       utmMedium: null,
       utmCampaign: null,
       utmContent: "diagnostic",
+      utmTerm: null,
     });
     expect(utmDuTracking(null)).toEqual({
       utmSource: null,
       utmMedium: null,
       utmCampaign: null,
       utmContent: null,
+      utmTerm: null,
     });
   });
 });

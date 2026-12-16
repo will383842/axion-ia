@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FLERS_COPY: VilleCopy = {
   pitchFr:
-    "Flers (61), sous-préfecture de l'Orne en Normandie, est une ville industrielle historiquement liée au textile (drap, toile), aujourd'hui reconvertie vers la mécanique, l'agroalimentaire et les services. Tissu TPE artisans, PME industrielles reconverties, commerces centre-ville. Axion-IA opère pour toutes les structures économiques de la commune du bocage ornais.",
+    "Flers (61), sous-préfecture de l'Orne en Normandie, est une ville industrielle historiquement liée au textile (drap, toile), aujourd'hui reconvertie vers la mécanique, l'agroalimentaire et les services. Tissu TPE artisans, PME industrielles reconverties, commerces centre-ville. Axion-IA.com opère pour toutes les structures économiques de la commune du bocage ornais.",
   pitchEn:
-    "Flers (61), sous-préfecture de l'Orne en Normandie, est une ville industrielle historiquement liée au textile (drap, toile), aujourd'hui reconvertie vers la mécanique, l'agroalimentaire et les services. Tissu TPE artisans, PME industrielles reconverties, commerces centre-ville. Axion-IA opère pour toutes les structures économiques de la commune du bocage ornais.",
+    "Flers (61), sous-préfecture de l'Orne en Normandie, est une ville industrielle historiquement liée au textile (drap, toile), aujourd'hui reconvertie vers la mécanique, l'agroalimentaire et les services. Tissu TPE artisans, PME industrielles reconverties, commerces centre-ville. Axion-IA.com opère pour toutes les structures économiques de la commune du bocage ornais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Flers (61). Nous accompagnons tous types d'activités : TPE artisans BTP et commerces, PME industrielles reconverties (mécanique, agroalimentaire), professions libérales, services aux entreprises du bocage ornais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Flers (61). Nous accompagnons tous types d'activités : TPE artisans BTP et commerces, PME industrielles reconverties (mécanique, agroalimentaire), professions libérales, services aux entreprises du bocage ornais. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Flers (61). Nous accompagnons tous types d'activités : TPE artisans BTP et commerces, PME industrielles reconverties (mécanique, agroalimentaire), professions libérales, services aux entreprises du bocage ornais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Flers (61). Nous accompagnons tous types d'activités : TPE artisans BTP et commerces, PME industrielles reconverties (mécanique, agroalimentaire), professions libérales, services aux entreprises du bocage ornais. Audit sur place sur mesure.",
   seoHook: "industrie reconvertie & bocage normand",
   ecosystemFr:
     "Flers est la sous-préfecture ouest de l'Orne, au coeur du bocage normand. Ancienne capitale textile reconvertie vers la mécanique, l'agroalimentaire et les services. Tissu TPE artisans, PME industrielles, commerces de centre-ville et professions libérales.",
@@ -48,8 +48,8 @@ export const FLERS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Flers et dans le bocage ornais ?",
-      a: "Oui, Axion-IA intervient à Flers et tout le bocage ornais (Condé-en-Normandie à 15 km, Domfront, Tinchebray). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Flers et dans le bocage ornais ?",
+      a: "Oui, Axion-IA.com intervient à Flers et dans tout le bocage ornais (Condé-en-Normandie, Domfront, Tinchebray). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles de Flers ?",

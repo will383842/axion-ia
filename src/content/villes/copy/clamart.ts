@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CLAMART_COPY: VilleCopy = {
   pitchFr:
-    "Clamart (92), commune résidentielle du sud des Hauts-de-Seine aux portes de Paris, conjugue cadre de vie soigné et tissu économique tertiaire dense, dopé par la proximité du CEA et un pôle santé important (hôpitaux, cliniques, professions médicales). Son tissu mêle PME de services, TPE et commerces de proximité. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME clamartoises pour automatiser leurs processus et déployer une IA sobre et souveraine.",
+    "Clamart (92), commune résidentielle du sud des Hauts-de-Seine aux portes de Paris, conjugue cadre de vie soigné et tissu économique tertiaire dense, dopé par la proximité du CEA et un pôle santé important (hôpitaux, cliniques, professions médicales). Son tissu mêle PME de services, TPE et commerces de proximité. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME clamartoises pour automatiser leurs processus et déployer une IA sobre et souveraine.",
   pitchEn:
-    "Clamart (92), commune résidentielle du sud des Hauts-de-Seine aux portes de Paris, conjugue cadre de vie soigné et tissu économique tertiaire dense, dopé par la proximité du CEA et un pôle santé important (hôpitaux, cliniques, professions médicales). Son tissu mêle PME de services, TPE et commerces de proximité. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME clamartoises pour automatiser leurs processus et déployer une IA sobre et souveraine.",
+    "Clamart (92), commune résidentielle du sud des Hauts-de-Seine aux portes de Paris, conjugue cadre de vie soigné et tissu économique tertiaire dense, dopé par la proximité du CEA et un pôle santé important (hôpitaux, cliniques, professions médicales). Son tissu mêle PME de services, TPE et commerces de proximité. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME clamartoises pour automatiser leurs processus et déployer une IA sobre et souveraine.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Clamart (92, Hauts-de-Seine). Nous accompagnons en priorité les TPE, puis les PME du sud parisien : professions de santé et acteurs médicaux, PME tertiaires et de conseil, prestataires de services, artisans et commerces de proximité. Audit, interventions sur site, implémentation et coaching un-à-un — avec des automatisations concrètes, conformes RGPD, et un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Clamart (92, Hauts-de-Seine). Nous accompagnons en priorité les TPE, puis les PME du sud parisien : professions de santé et acteurs médicaux, PME tertiaires et de conseil, prestataires de services, artisans et commerces de proximité. Audit, interventions sur site, implémentation et coaching un-à-un — avec des automatisations concrètes, conformes RGPD, et un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Clamart (92, Hauts-de-Seine). Nous accompagnons en priorité les TPE, puis les PME du sud parisien : professions de santé et acteurs médicaux, PME tertiaires et de conseil, prestataires de services, artisans et commerces de proximité. Audit, interventions sur site, implémentation et coaching un-à-un — avec des automatisations concrètes, conformes RGPD, et un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Clamart (92, Hauts-de-Seine). Nous accompagnons en priorité les TPE, puis les PME du sud parisien : professions de santé et acteurs médicaux, PME tertiaires et de conseil, prestataires de services, artisans et commerces de proximité. Audit, interventions sur site, implémentation et coaching un-à-un — avec des automatisations concrètes, conformes RGPD, et un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
   seoHook: "santé & tertiaire sud Paris",
   ecosystemFr:
     "Clamart est une commune résidentielle prisée du sud des Hauts-de-Seine, dont l'économie s'appuie sur un solide pôle santé (hôpital, cliniques, cabinets médicaux et paramédicaux) et un tertiaire de services renforcé par la proximité du CEA et des grands centres de recherche du plateau de Saclay. Le tissu local rassemble PME de conseil et de services, TPE indépendantes, professions libérales et commerces de proximité, dans un bassin sud-parisien dense, très bien relié au cœur de la capitale.",
@@ -53,7 +53,7 @@ export const CLAMART_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Clamart (92) ne se résume pas à une banlieue résidentielle du sud des Hauts-de-Seine : son tissu économique se concentre sur le parc d'affaires Noveos (à cheval sur Clamart et Antony), où le Club des entreprises réunit depuis 2013 MBDA, Renault, Coca-Cola Entreprise, Optic 2000 et MicroPort CRM, aux côtés de Schlumberger, Mondelez et Lafarge. À cela s'ajoute un pôle santé de premier plan avec l'Hôpital Antoine-Béclère (AP-HP, 411 lits) et un dense tissu de TPE-PME de services (~3 500 entreprises, dont 95 % de moins de 10 salariés). Axion-IA conçoit à Clamart des sites web et plateformes SaaS augmentés par l'IA — défense et industrie de Noveos, dispositifs médicaux (MicroPort CRM, Audioptic), santé hospitalière, agroalimentaire et services du sud parisien.",
+        hero: "Clamart (92) ne se résume pas à une banlieue résidentielle du sud des Hauts-de-Seine : son tissu économique se concentre sur le parc d'affaires Noveos (à cheval sur Clamart et Antony), où le Club des entreprises réunit depuis 2013 MBDA, Renault, Coca-Cola Entreprise, Optic 2000 et MicroPort CRM, aux côtés de Schlumberger, Mondelez et Lafarge. À cela s'ajoute un pôle santé de premier plan avec l'Hôpital Antoine-Béclère (AP-HP, 411 lits) et un dense tissu de TPE-PME de services (~3 500 entreprises, dont 95 % de moins de 10 salariés). Axion-IA.com conçoit à Clamart des sites web et plateformes SaaS augmentés par l'IA — défense et industrie de Noveos, dispositifs médicaux (MicroPort CRM, Audioptic), santé hospitalière, agroalimentaire et services du sud parisien.",
         whyHere: [
           "Le parc Noveos est notre point d'ancrage clamartois : nous concevons des plateformes web et SaaS IA-native pour les grands comptes de son Club d'entreprises (MBDA, Renault, Coca-Cola Entreprise, Optic 2000, MicroPort CRM) comme pour leurs PME sous-traitantes et prestataires.",
           "Forte composante dispositifs médicaux et optique réglementés (MicroPort CRM en rythmologie cardiaque, Optic 2000, Audioptic) : nous bâtissons des sites et back-offices intégrant traçabilité documentaire, hébergement UE conforme RGPD et données de santé manipulées avec prudence.",
@@ -84,7 +84,7 @@ export const CLAMART_COPY: VilleCopy = {
           {
             step: "Mise en production et transfert",
             detail:
-              "Mise en ligne, formation de vos équipes à l'administration du site et des outils IA, remise de la documentation. Vous gardez la pleine maîtrise du code et des données — pas de dépendance durable à Axion-IA.",
+              "Mise en ligne, formation de vos équipes à l'administration du site et des outils IA, remise de la documentation. Vous gardez la pleine maîtrise du code et des données — pas de dépendance durable à Axion-IA.com.",
           },
         ],
         pricing: [
@@ -115,7 +115,7 @@ export const CLAMART_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Axion-IA conçoit-il des sites pour les entreprises du parc Noveos à Clamart ?",
+            q: "Axion-IA.com conçoit-il des sites pour les entreprises du parc Noveos à Clamart ?",
             a: "Oui. Le parc d'affaires Noveos, qui regroupe via son Club d'entreprises MBDA, Renault, Coca-Cola Entreprise, Optic 2000 et MicroPort CRM, est notre principal point d'ancrage à Clamart. Nous concevons des sites web et plateformes SaaS augmentés par l'IA pour ces grands comptes comme pour leurs PME prestataires et sous-traitantes.",
           },
           {
@@ -132,14 +132,14 @@ export const CLAMART_COPY: VilleCopy = {
           },
           {
             q: "Combien de temps avant de recevoir un devis et de démarrer ?",
-            a: "Le devis est transmis à partir de 24 à 48 h selon la complexité du projet. Le kick-off a ensuite lieu sur site à Clamart — bureaux du parc Noveos, cabinet médical proche d'Antoine-Béclère ou commerce du centre — la ville étant desservie par le tramway T6 et bientôt par la gare Grand Paris Express Ligne 15 à Fort d'Issy-Vanves-Clamart.",
+            a: "Le devis est transmis à partir de 24 à 48 h selon la complexité du projet. Le démarrage a ensuite lieu sur site à Clamart : bureaux du parc Noveos, cabinet médical proche d'Antoine-Béclère ou commerce du centre.",
           },
         ],
         guarantees:
           "Engagement contractuel : périmètre, livrables et calendrier fixés à la signature ; devis transmis à partir de 24 à 48 h selon la complexité. Hébergement des données en Union européenne, conforme RGPD, avec une attention particulière pour les acteurs réglementés de Clamart (défense Noveos, dispositifs médicaux MicroPort CRM / Audioptic, santé Antoine-Béclère). Vous gardez la pleine propriété du code, des contenus et des données, sans verrou éditeur : votre site ou plateforme reste maintenable par vos équipes ou tout intégrateur.",
       },
       en: {
-        hero: "Clamart (92) is more than a residential suburb in southern Hauts-de-Seine: its economic fabric centres on the Noveos business park (straddling Clamart and Antony), where the employers' club has gathered MBDA, Renault, Coca-Cola Entreprise, Optic 2000 and MicroPort CRM since 2013, alongside Schlumberger, Mondelez and Lafarge. Add a leading healthcare hub with the Antoine-Béclère hospital (AP-HP, 411 beds) and a dense fabric of service micro-businesses and SMEs (~3,500 firms, 95% under 10 staff). In Clamart, Axion-IA designs AI-augmented websites and SaaS platforms — for Noveos defence and industry, medical devices (MicroPort CRM, Audioptic), hospital healthcare, food-processing and southern Paris services.",
+        hero: "Clamart (92) is more than a residential suburb in southern Hauts-de-Seine: its economic fabric centres on the Noveos business park (straddling Clamart and Antony), where the employers' club has gathered MBDA, Renault, Coca-Cola Entreprise, Optic 2000 and MicroPort CRM since 2013, alongside Schlumberger, Mondelez and Lafarge. Add a leading healthcare hub with the Antoine-Béclère hospital (AP-HP, 411 beds) and a dense fabric of service micro-businesses and SMEs (~3,500 firms, 95% under 10 staff). In Clamart, Axion-IA.com designs AI-augmented websites and SaaS platforms — for Noveos defence and industry, medical devices (MicroPort CRM, Audioptic), hospital healthcare, food-processing and southern Paris services.",
         whyHere: [
           "The Noveos park is our Clamart anchor: we design IA-native web and SaaS platforms for the large accounts of its employers' club (MBDA, Renault, Coca-Cola Entreprise, Optic 2000, MicroPort CRM) as well as for their subcontracting SMEs and suppliers.",
           "Strong regulated medical-device and optics component (MicroPort CRM in cardiac rhythm management, Optic 2000, Audioptic): we build sites and back-offices with documentary traceability, GDPR-compliant EU hosting and health data handled with care.",
@@ -170,7 +170,7 @@ export const CLAMART_COPY: VilleCopy = {
           {
             step: "Go-live and handover",
             detail:
-              "Launch, training of your teams to administer the site and AI tools, documentation handover. You keep full control of the code and data — no lasting dependency on Axion-IA.",
+              "Launch, training of your teams to administer the site and AI tools, documentation handover. You keep full control of the code and data — no lasting dependency on Axion-IA.com.",
           },
         ],
         pricing: [
@@ -201,7 +201,7 @@ export const CLAMART_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Does Axion-IA design websites for companies in the Noveos park in Clamart?",
+            q: "Does Axion-IA.com design websites for companies in the Noveos park in Clamart?",
             a: "Yes. The Noveos business park, whose employers' club gathers MBDA, Renault, Coca-Cola Entreprise, Optic 2000 and MicroPort CRM, is our main anchor in Clamart. We design AI-augmented websites and SaaS platforms for these large accounts as well as for their SME suppliers and subcontractors.",
           },
           {
@@ -218,7 +218,7 @@ export const CLAMART_COPY: VilleCopy = {
           },
           {
             q: "How soon will I get a quote and start?",
-            a: "The quote is sent from 24 to 48 hours depending on project complexity. Kick-off then takes place on site in Clamart — Noveos park offices, a practice near Antoine-Béclère or a town-centre shop — the town being served by the T6 tram and soon by the Grand Paris Express Line 15 station at Fort d'Issy-Vanves-Clamart.",
+            a: "The quote is sent from 24 to 48 hours depending on project complexity. Kick-off then takes place on site in Clamart — Noveos park offices, a practice near Antoine-Béclère or a town-centre shop.",
           },
         ],
         guarantees:
@@ -229,8 +229,8 @@ export const CLAMART_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Clamart et dans les Hauts-de-Seine ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Clamart et des communes voisines : Issy-les-Moulineaux, Meudon, Châtillon, Fontenay-aux-Roses. Nous nous déplaçons sur site et travaillons aussi en visio.",
+      q: "Axion-IA.com intervient-il à Clamart et dans les Hauts-de-Seine ?",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME de Clamart et des communes voisines : Issy-les-Moulineaux, Meudon, Châtillon, Fontenay-aux-Roses. Nous nous déplaçons sur site et travaillons aussi en visio.",
     },
     {
       q: "Travaillez-vous avec les professions de santé et les cabinets médicaux ?",
@@ -246,7 +246,7 @@ export const CLAMART_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Clamart ?",
-      a: "Clamart est à environ 15 min de Paris-Montparnasse par le Transilien. Nous nous déplaçons sur site.",
+      a: "Axion IA intervient sur site à Clamart, après un échange de cadrage.",
     },
     {
       q: "Proposez-vous un accompagnement individuel pour les dirigeants ?",

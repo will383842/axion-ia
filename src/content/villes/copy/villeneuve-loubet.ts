@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLENEUVE_LOUBET_COPY: VilleCopy = {
   pitchFr:
-    "Villeneuve-Loubet (06), commune littorale des Alpes-Maritimes entre Nice et Antibes, est connue pour la Marina Baie des Anges et le musée Escoffier (père de la cuisine moderne). Tissu TPE artisans, PME tourisme/hôtellerie balnéaire, commerçants, professions libérales et services. Axion-IA répond aux besoins de toutes les entreprises du bassin villeneuvois.",
+    "Villeneuve-Loubet (06), commune littorale des Alpes-Maritimes entre Nice et Antibes, est connue pour la Marina Baie des Anges et le musée Escoffier (père de la cuisine moderne). Tissu TPE artisans, PME tourisme/hôtellerie balnéaire, commerçants, professions libérales et services. Axion-IA.com répond aux besoins de toutes les entreprises du bassin villeneuvois.",
   pitchEn:
-    "Villeneuve-Loubet (06), commune littorale des Alpes-Maritimes entre Nice et Antibes, est connue pour la Marina Baie des Anges et le musée Escoffier (père de la cuisine moderne). Tissu TPE artisans, PME tourisme/hôtellerie balnéaire, commerçants, professions libérales et services. Axion-IA répond aux besoins de toutes les entreprises du bassin villeneuvois.",
+    "Villeneuve-Loubet (06), commune littorale des Alpes-Maritimes entre Nice et Antibes, est connue pour la Marina Baie des Anges et le musée Escoffier (père de la cuisine moderne). Tissu TPE artisans, PME tourisme/hôtellerie balnéaire, commerçants, professions libérales et services. Axion-IA.com répond aux besoins de toutes les entreprises du bassin villeneuvois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villeneuve-Loubet (06). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme balnéaire et hôtellerie, commerçants, restaurateurs, professions libérales, indépendants et services aux entreprises du littoral entre Nice et Antibes.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villeneuve-Loubet (06). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme balnéaire et hôtellerie, commerçants, restaurateurs, professions libérales, indépendants et services aux entreprises du littoral entre Nice et Antibes.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villeneuve-Loubet (06). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme balnéaire et hôtellerie, commerçants, restaurateurs, professions libérales, indépendants et services aux entreprises du littoral entre Nice et Antibes.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villeneuve-Loubet (06). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme balnéaire et hôtellerie, commerçants, restaurateurs, professions libérales, indépendants et services aux entreprises du littoral entre Nice et Antibes.",
   seoHook: "tourisme balnéaire & restauration gastronomie",
   ecosystemFr:
     "Villeneuve-Loubet est commune littorale des Alpes-Maritimes (~17 550 hab) entre Nice et Antibes, avec deux pôles : village historique (château médiéval, musée Escoffier) et front de mer (Marina Baie des Anges, plages). PME tourisme balnéaire, hébergements, restauration, TPE artisans BTP, professions libérales, commerces et services résidentiels.",
@@ -48,8 +48,8 @@ export const VILLENEUVE_LOUBET_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Villeneuve-Loubet et littoral azuréen ?",
-      a: "Oui, Axion-IA intervient à Villeneuve-Loubet et sur tout le littoral azuréen (Cagnes-sur-Mer, Antibes, Nice, Saint-Laurent-du-Var). Villeneuve-Loubet est à 10 min de l'aéroport Nice-Côte d'Azur. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Villeneuve-Loubet et littoral azuréen ?",
+      a: "Oui, Axion-IA.com intervient à Villeneuve-Loubet et sur tout le littoral azuréen (Cagnes-sur-Mer, Antibes, Nice, Saint-Laurent-du-Var). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les hébergeurs de la Marina Baie des Anges ?",
@@ -61,11 +61,11 @@ export const VILLENEUVE_LOUBET_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Villeneuve-Loubet  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE artisans, hébergeurs et PME villeneuvoises. Tarifs publics transparents, sans frais cachés.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE artisans, hébergeurs et PME villeneuvoises. Tarifs publics transparents, sans frais cachés.",
     },
     {
       q: "Comment se passe une mission à Villeneuve-Loubet ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Villeneuve-Loubet, entre Nice (15 min) et Antibes (20 min), est à 10 min de l'aéroport Nice-Côte d'Azur. Tarifs publics.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Tarifs publics.",
     },
   ],
 };

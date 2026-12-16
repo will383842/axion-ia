@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CERET_COPY: VilleCopy = {
   pitchFr:
-    "Céret (66), capitale de la cerise et haut lieu de l'art moderne (musée Picasso, Chagall, Soutine), est la sous-préfecture du Vallespir au pied des Pyrénées catalanes. Tissu TPE artisans, PME arboriculture et agroalimentaire, commerces, tourisme culturel, artisanat d'art. Axion-IA opère sur l'ensemble des activités professionnelles locales du Vallespir.",
+    "Céret (66), capitale de la cerise et haut lieu de l'art moderne (musée Picasso, Chagall, Soutine), est la sous-préfecture du Vallespir au pied des Pyrénées catalanes. Tissu TPE artisans, PME arboriculture et agroalimentaire, commerces, tourisme culturel, artisanat d'art. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du Vallespir.",
   pitchEn:
-    "Céret (66), capitale de la cerise et haut lieu de l'art moderne (musée Picasso, Chagall, Soutine), est la sous-préfecture du Vallespir au pied des Pyrénées catalanes. Tissu TPE artisans, PME arboriculture et agroalimentaire, commerces, tourisme culturel, artisanat d'art. Axion-IA opère sur l'ensemble des activités professionnelles locales du Vallespir.",
+    "Céret (66), capitale de la cerise et haut lieu de l'art moderne (musée Picasso, Chagall, Soutine), est la sous-préfecture du Vallespir au pied des Pyrénées catalanes. Tissu TPE artisans, PME arboriculture et agroalimentaire, commerces, tourisme culturel, artisanat d'art. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du Vallespir.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Céret (66). Nous accompagnons tous types d'activités : TPE artisans et artisanat d'art, PME arboriculture et agroalimentaire, commerçants, acteurs du tourisme culturel, indépendants et professions libérales du Vallespir.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Céret (66). Nous accompagnons tous types d'activités : TPE artisans et artisanat d'art, PME arboriculture et agroalimentaire, commerçants, acteurs du tourisme culturel, indépendants et professions libérales du Vallespir.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Céret (66). Nous accompagnons tous types d'activités : TPE artisans et artisanat d'art, PME arboriculture et agroalimentaire, commerçants, acteurs du tourisme culturel, indépendants et professions libérales du Vallespir.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Céret (66). Nous accompagnons tous types d'activités : TPE artisans et artisanat d'art, PME arboriculture et agroalimentaire, commerçants, acteurs du tourisme culturel, indépendants et professions libérales du Vallespir.",
   seoHook: "arboriculture & tourisme culturel",
   ecosystemFr:
     "Céret est la sous-préfecture du Vallespir, au pied des Pyrénées catalanes. Ville d'art (musée d'art moderne : Picasso, Chagall, Soutine, Matisse) et capitale de la cerise. Arboriculture (cerises, pêches), artisanat d'art, tourisme culturel, commerces de centre-ville, professions libérales.",
@@ -48,8 +48,8 @@ export const CERET_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Céret et dans le Vallespir ?",
-      a: "Oui, Axion-IA intervient à Céret et tout le Vallespir (Le Boulou à 10 min, Amélie-les-Bains, Arles-sur-Tech, Prats-de-Mollo). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Céret et dans le Vallespir ?",
+      a: "Oui, Axion-IA.com intervient à Céret et dans tout le Vallespir (Le Boulou, Amélie-les-Bains, Arles-sur-Tech, Prats-de-Mollo). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les arboriculteurs et producteurs de cerises ?",

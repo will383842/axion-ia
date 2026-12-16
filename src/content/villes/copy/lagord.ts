@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LAGORD_COPY: VilleCopy = {
   pitchFr:
-    "Lagord (17), commune au nord de l'agglomération de La Rochelle en Charente-Maritime, pôle résidentiel prisé et dynamique. Tissu de TPE artisans, PME tertiaires, commerces de proximité, services à la personne et professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales de l'agglomération rochelaise.",
+    "Lagord (17), commune au nord de l'agglomération de La Rochelle en Charente-Maritime, pôle résidentiel prisé et dynamique. Tissu de TPE artisans, PME tertiaires, commerces de proximité, services à la personne et professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales de l'agglomération rochelaise.",
   pitchEn:
-    "Lagord (17), commune au nord de l'agglomération de La Rochelle en Charente-Maritime, pôle résidentiel prisé et dynamique. Tissu de TPE artisans, PME tertiaires, commerces de proximité, services à la personne et professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales de l'agglomération rochelaise.",
+    "Lagord (17), commune au nord de l'agglomération de La Rochelle en Charente-Maritime, pôle résidentiel prisé et dynamique. Tissu de TPE artisans, PME tertiaires, commerces de proximité, services à la personne et professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales de l'agglomération rochelaise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lagord (17). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, prestataires de services, commerçants, professions libérales et indépendants de cette commune résidentielle du nord de l'agglomération de La Rochelle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lagord (17). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, prestataires de services, commerçants, professions libérales et indépendants de cette commune résidentielle du nord de l'agglomération de La Rochelle.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lagord (17). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, prestataires de services, commerçants, professions libérales et indépendants de cette commune résidentielle du nord de l'agglomération de La Rochelle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lagord (17). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, prestataires de services, commerçants, professions libérales et indépendants de cette commune résidentielle du nord de l'agglomération de La Rochelle.",
   seoHook: "services aux & professions libérales",
   ecosystemFr:
     "Lagord est une commune résidentielle prisée du nord de l'agglomération de La Rochelle. PME tertiaires, TPE artisans BTP, commerces de proximité, services à la personne, professions libérales et de santé. Cadre de vie attractif, croissance démographique soutenue, proximité du centre de La Rochelle.",
@@ -48,8 +48,8 @@ export const LAGORD_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Lagord ?",
-      a: "Oui, Axion-IA intervient à Lagord et toute l'agglomération de La Rochelle nord (Nieul-sur-Mer, Puilboreau, Saint-Xandre, Dompierre-sur-Mer). Nos consultants accèdent facilement via la gare TGV de La Rochelle à 10 min.",
+      q: "Axion-IA.com intervient-il à Lagord ?",
+      a: "Oui, Axion-IA.com intervient à Lagord et toute l'agglomération de La Rochelle nord (Nieul-sur-Mer, Puilboreau, Saint-Xandre, Dompierre-sur-Mer).",
     },
     {
       q: "Quels services IA pour les professions libérales à Lagord ?",
@@ -65,7 +65,7 @@ export const LAGORD_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Lagord ?",
-      a: "Nos consultants accèdent à Lagord via la gare TGV de La Rochelle (10 min, Paris 2h50 direct). Mission sur site dans vos locaux, cabinet ou commerce.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans vos locaux, cabinet ou commerce.",
     },
   ],
 };

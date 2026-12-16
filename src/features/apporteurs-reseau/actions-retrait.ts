@@ -1,6 +1,6 @@
 "use server";
 
-// Retirer / remettre / supprimer définitivement un dossier d'apporteur (2026-10-07).
+// Retirer / remettre / effacer (neutraliser) un dossier d'apporteur (2026-10-07).
 // Fichier À PART de `actions-apporteurs.ts` (une autre session y travaille) ; même garde :
 // administrateurs seulement, contrôlée ICI et pas seulement à l'écran. Le métier et ses
 // contrôles vivent dans `retrait.ts`.
@@ -11,21 +11,23 @@ import * as Sentry from "@sentry/nextjs";
 
 import { auth } from "@/auth";
 import { adminPath } from "@/lib/admin-path";
+import { peutEngager } from "@/server/auth/habilitations";
 import {
   remettreDansLeReseau,
   retirerDuReseau,
   supprimerDefinitivement,
   type Issue,
 } from "./retrait";
+import { erreurNeutre } from "./nom-erreur-neutre";
 
-const ROLES = new Set(["super_admin", "admin"]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function adminOuRefus(): Promise<{ id: string } | { refus: string }> {
   const session = await auth();
   if (!session?.user?.id) return { refus: "Session expirée : reconnectez-vous." };
   const role = (session.user as { role?: string }).role ?? "";
-  if (!ROLES.has(role)) return { refus: "Réservé aux administrateurs." };
+  // Même droit que les autres gestes qui engagent le dossier : un seul registre, aucun rôle ajouté.
+  if (!peutEngager(role, "facturer")) return { refus: "Réservé aux administrateurs." };
   return { id: session.user.id };
 }
 
@@ -50,13 +52,23 @@ async function executer(
     if (r.ok) rafraichir(id);
     return r;
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteur-retrait", step: etape } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteur-retrait", step: etape },
+    });
     return { ok: false, message: "L'opération a échoué. Réessayez dans un instant." };
   }
 }
 
-export async function retirerDuReseauAction(input: { apporteurId: string }): Promise<Issue> {
-  return executer(input?.apporteurId, retirerDuReseau, "retirer");
+export async function retirerDuReseauAction(input: {
+  apporteurId: string;
+  motif?: string;
+}): Promise<Issue> {
+  const motif = typeof input?.motif === "string" ? input.motif.slice(0, 2000) : "";
+  return executer(
+    input?.apporteurId,
+    (id, adminId) => retirerDuReseau(id, adminId, motif),
+    "retirer",
+  );
 }
 
 export async function remettreDansLeReseauAction(input: { apporteurId: string }): Promise<Issue> {
@@ -89,12 +101,17 @@ const champ = (fd: FormData, nom: string, max: number) => {
 function retourFiche(apporteurId: string, r: Issue): never {
   const id = UUID.test(apporteurId) ? apporteurId.toLowerCase() : "";
   const cle = r.ok ? "retrait" : "retraitErreur";
-  redirect(`${adminPath("fr", `apporteurs/${id}`)}?${cle}=${encodeURIComponent(r.message)}`);
+  redirect(
+    `${adminPath("fr", `apporteurs/${id}`)}?onglet=fin&${cle}=${encodeURIComponent(r.message)}#retour-retrait`,
+  );
 }
 
 export async function retirerDuReseauFormAction(fd: FormData): Promise<void> {
   const id = champ(fd, "apporteurId", 64);
-  retourFiche(id, await retirerDuReseauAction({ apporteurId: id }));
+  retourFiche(
+    id,
+    await retirerDuReseauAction({ apporteurId: id, motif: champ(fd, "motif", 2000) }),
+  );
 }
 
 export async function remettreDansLeReseauFormAction(fd: FormData): Promise<void> {
@@ -107,7 +124,7 @@ export async function supprimerDefinitivementFormAction(fd: FormData): Promise<v
   if (fd.get("compris") !== "oui") {
     retourFiche(id, {
       ok: false,
-      message: "Cochez « Je comprends que la suppression est définitive ».",
+      message: "Cochez « Je comprends que l'effacement ne peut pas être annulé ».",
     });
   }
   const r = await supprimerDefinitivementAction({

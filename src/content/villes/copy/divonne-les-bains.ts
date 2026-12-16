@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const DIVONNE_LES_BAINS_COPY: VilleCopy = {
   pitchFr:
-    "Divonne-les-Bains (01), commune du pays de Gex dans l'Ain, est une station thermale historique avec casino, positionnée à la frontière suisse avec vue sur le lac Léman et le Mont-Blanc. Tissu tourisme thermal haut de gamme, économie frontalière Genève, PME tertiaires, TPE artisans BTP, commerces. Axion-IA collabore avec toutes les structures locales.",
+    "Divonne-les-Bains (01), commune du pays de Gex dans l'Ain, est une station thermale historique avec casino, positionnée à la frontière suisse avec vue sur le lac Léman et le Mont-Blanc. Tissu tourisme thermal haut de gamme, économie frontalière Genève, PME tertiaires, TPE artisans BTP, commerces. Axion-IA.com collabore avec toutes les structures locales.",
   pitchEn:
-    "Divonne-les-Bains (01), commune du pays de Gex dans l'Ain, est une station thermale historique avec casino, positionnée à la frontière suisse avec vue sur le lac Léman et le Mont-Blanc. Tissu tourisme thermal haut de gamme, économie frontalière Genève, PME tertiaires, TPE artisans BTP, commerces. Axion-IA collabore avec toutes les structures locales.",
+    "Divonne-les-Bains (01), commune du pays de Gex dans l'Ain, est une station thermale historique avec casino, positionnée à la frontière suisse avec vue sur le lac Léman et le Mont-Blanc. Tissu tourisme thermal haut de gamme, économie frontalière Genève, PME tertiaires, TPE artisans BTP, commerces. Axion-IA.com collabore avec toutes les structures locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Divonne-les-Bains (01). Nous accompagnons tous types d'activités : acteurs tourisme thermal haut de gamme et casino, PME tertiaires pays de Gex, économie frontalière Genève, TPE artisans BTP, commerçants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Divonne-les-Bains (01). Nous accompagnons tous types d'activités : acteurs tourisme thermal haut de gamme et casino, PME tertiaires pays de Gex, économie frontalière Genève, TPE artisans BTP, commerçants et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Divonne-les-Bains (01). Nous accompagnons tous types d'activités : acteurs tourisme thermal haut de gamme et casino, PME tertiaires pays de Gex, économie frontalière Genève, TPE artisans BTP, commerçants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Divonne-les-Bains (01). Nous accompagnons tous types d'activités : acteurs tourisme thermal haut de gamme et casino, PME tertiaires pays de Gex, économie frontalière Genève, TPE artisans BTP, commerçants et services aux entreprises.",
   seoHook: "tourisme thermal & hôtellerie golf",
   ecosystemFr:
     "Divonne-les-Bains est une station thermale historique du pays de Gex avec casino, à la frontière suisse (vue lac Léman et Mont-Blanc). Tissu tourisme thermal haut de gamme (thermes, hôtellerie, casino, golf), économie frontalière Genève, PME tertiaires, TPE artisanat BTP, commerces.",
@@ -48,8 +48,8 @@ export const DIVONNE_LES_BAINS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Divonne-les-Bains et pays de Gex ?",
-      a: "Oui, Axion-IA intervient à Divonne-les-Bains et tout le pays de Gex (Gex à 15 min, Ferney-Voltaire, Saint-Genis-Pouilly, Prévessin-Moëns). Genève à 20 min.",
+      q: "Axion-IA.com intervient-il à Divonne-les-Bains et pays de Gex ?",
+      a: "Oui. Nous intervenons à Divonne-les-Bains et dans tout le pays de Gex (Gex, Ferney-Voltaire, Saint-Genis-Pouilly, Prévessin-Moëns), sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les acteurs tourisme thermal et casino ?",
@@ -65,7 +65,7 @@ export const DIVONNE_LES_BAINS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Divonne-les-Bains ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Divonne-les-Bains, comme partout en France, ou à distance.",
     },
   ],
 };

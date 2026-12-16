@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const RUNGIS_COPY: VilleCopy = {
   pitchFr:
-    "Rungis (94), mondialement connue pour son Marché international (MIN), est le premier pôle de logistique alimentaire d'Europe. Grossistes et négoce alimentaire, logistique frigorifique, TPE artisanat alimentaire, PME transport et distribution, restauration professionnelle. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Rungis (94), mondialement connue pour son Marché international (MIN), est le premier pôle de logistique alimentaire d'Europe. Grossistes et négoce alimentaire, logistique frigorifique, TPE artisanat alimentaire, PME transport et distribution, restauration professionnelle. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Rungis (94), mondialement connue pour son Marché international (MIN), est le premier pôle de logistique alimentaire d'Europe. Grossistes et négoce alimentaire, logistique frigorifique, TPE artisanat alimentaire, PME transport et distribution, restauration professionnelle. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Rungis (94), mondialement connue pour son Marché international (MIN), est le premier pôle de logistique alimentaire d'Europe. Grossistes et négoce alimentaire, logistique frigorifique, TPE artisanat alimentaire, PME transport et distribution, restauration professionnelle. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rungis (94). Nous accompagnons TPE et PME : grossistes et négociants alimentaires du MIN, entreprises de logistique frigorifique, artisans alimentaires, PME transport et distribution, restaurateurs professionnels. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rungis (94). Nous accompagnons TPE et PME : grossistes et négociants alimentaires du MIN, entreprises de logistique frigorifique, artisans alimentaires, PME transport et distribution, restaurateurs professionnels. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rungis (94). Nous accompagnons TPE et PME : grossistes et négociants alimentaires du MIN, entreprises de logistique frigorifique, artisans alimentaires, PME transport et distribution, restaurateurs professionnels. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rungis (94). Nous accompagnons TPE et PME : grossistes et négociants alimentaires du MIN, entreprises de logistique frigorifique, artisans alimentaires, PME transport et distribution, restaurateurs professionnels. Audit sur place sur mesure.",
   seoHook: "grossistes négoce & logistique frigorifique",
   ecosystemFr:
     "Rungis est le siège du Marché international de Rungis (MIN), premier marché de produits frais au monde. Tissu grossistes alimentaires, logistique frigorifique, TPE artisanat alimentaire, PME transport et distribution, restauration professionnelle.",
@@ -48,8 +48,8 @@ export const RUNGIS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Rungis et au MIN ?",
-      a: "Oui, Axion-IA intervient à Rungis et dans l'enceinte du Marché international (MIN). Orly à 5 min, Créteil à 15 min, Paris-Denfert à 20 min via RER B.",
+      q: "Axion-IA.com intervient-il à Rungis et au MIN ?",
+      a: "Oui, Axion-IA.com intervient à Rungis et dans l'enceinte du Marché international (MIN).",
     },
     {
       q: "Travaillez-vous avec les grossistes alimentaires du MIN ?",
@@ -65,7 +65,7 @@ export const RUNGIS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Rungis ?",
-      a: "Paris-Denfert-Rochereau (20 min RER B, gare Pont de Rungis). Aéroport Orly à 5 min.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Rungis, comme partout en France, ou à distance.",
     },
   ],
 };

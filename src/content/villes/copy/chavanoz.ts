@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHAVANOZ_COPY: VilleCopy = {
   pitchFr:
-    "Chavanoz (38), commune du Nord-Isère dans l'aire lyonnaise est, fait partie du tissu péri-urbain de la zone Pont-de-Chéruy / Charvieu-Chavagneux. Tissu PME industrielles, TPE artisans BTP, commerces, agriculture périphérique. Axion-IA couvre les activités professionnelles du bassin du Nord-Isère limitrophe Rhône.",
+    "Chavanoz (38), commune du Nord-Isère dans l'aire lyonnaise est, fait partie du tissu péri-urbain de la zone Pont-de-Chéruy / Charvieu-Chavagneux. Tissu PME industrielles, TPE artisans BTP, commerces, agriculture périphérique. Axion-IA.com couvre les activités professionnelles du bassin du Nord-Isère limitrophe Rhône.",
   pitchEn:
-    "Chavanoz (38), commune du Nord-Isère dans l'aire lyonnaise est, fait partie du tissu péri-urbain de la zone Pont-de-Chéruy / Charvieu-Chavagneux. Tissu PME industrielles, TPE artisans BTP, commerces, agriculture périphérique. Axion-IA couvre les activités professionnelles du bassin du Nord-Isère limitrophe Rhône.",
+    "Chavanoz (38), commune du Nord-Isère dans l'aire lyonnaise est, fait partie du tissu péri-urbain de la zone Pont-de-Chéruy / Charvieu-Chavagneux. Tissu PME industrielles, TPE artisans BTP, commerces, agriculture périphérique. Axion-IA.com couvre les activités professionnelles du bassin du Nord-Isère limitrophe Rhône.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chavanoz (38). Nous accompagnons tous types d'activités : PME industrielles Nord-Isère, TPE artisans BTP, commerçants, agriculteurs périphériques, indépendants, professions libérales et services aux entreprises de la Communauté de communes Lyon Saint-Exupéry en Dauphiné.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chavanoz (38). Nous accompagnons tous types d'activités : PME industrielles Nord-Isère, TPE artisans BTP, commerçants, agriculteurs périphériques, indépendants, professions libérales et services aux entreprises de la Communauté de communes Lyon Saint-Exupéry en Dauphiné.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chavanoz (38). Nous accompagnons tous types d'activités : PME industrielles Nord-Isère, TPE artisans BTP, commerçants, agriculteurs périphériques, indépendants, professions libérales et services aux entreprises de la Communauté de communes Lyon Saint-Exupéry en Dauphiné.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chavanoz (38). Nous accompagnons tous types d'activités : PME industrielles Nord-Isère, TPE artisans BTP, commerçants, agriculteurs périphériques, indépendants, professions libérales et services aux entreprises de la Communauté de communes Lyon Saint-Exupéry en Dauphiné.",
   seoHook: "frontalier avec",
   ecosystemFr:
     "Chavanoz est positionnée en bordure Nord-Isère, dans l'aire d'attraction est de Lyon, à proximité immédiate de Pont-de-Chéruy et de la frontière avec le Rhône. Tissu péri-urbain mixte : PME industrielles, TPE artisanat BTP, commerces de proximité, agriculture résiduelle. Accès rapide aéroport Lyon-Saint-Exupéry (20 min).",
@@ -48,8 +48,8 @@ export const CHAVANOZ_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Chavanoz et aire Lyon est ?",
-      a: "Oui, Axion-IA intervient à Chavanoz et toute la zone Pont-de-Chéruy / Charvieu-Chavagneux / Villette-d'Anthon. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Chavanoz et aire Lyon est ?",
+      a: "Oui, Axion-IA.com intervient à Chavanoz et toute la zone Pont-de-Chéruy / Charvieu-Chavagneux / Villette-d'Anthon. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles Nord-Isère ?",
@@ -65,7 +65,7 @@ export const CHAVANOZ_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Chavanoz ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local possible (hôtels Lyon-Saint-Exupéry).",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Chavanoz, comme partout en France, ou à distance.",
     },
   ],
 };

@@ -298,6 +298,36 @@ describe("contrat contresigné", () => {
     expect(l.status).toBe("in_progress");
   });
 
+  it("🔴 une marque « sans-nouvelles » laissée par un désarchivage manuel n'empêche pas l'archivage du contrat contresigné", async () => {
+    const l = db.lignes.find((x) => x.id === "dossier-complet")!;
+    // Rangée « sans nouvelles » puis désarchivée à la main : la marque reste.
+    l.details[MARQUE_ARCHIVAGE_AUTO] = "2026-09-01T00:00:00.000Z";
+    l.details[MARQUE_ARCHIVAGE_AUTO_MOTIF] = "sans-nouvelles";
+    const r = await archiverApporteursTermines({
+      appliquer: true,
+      depuis: null,
+      maintenant: MAINTENANT,
+    });
+    expect(r.archivees).toBe(2);
+    expect(r.laisseesOuvertes).toBe(0);
+    expect(l.status).toBe("archived");
+    expect(l.details[MARQUE_ARCHIVAGE_AUTO]).toBe(MAINTENANT.toISOString());
+    expect(l.details[MARQUE_ARCHIVAGE_AUTO_MOTIF]).toBe("contrat-contresigne");
+  });
+
+  it("🔑 une marque d'un AUTRE motif (contrat, non retenu) reste respectée", async () => {
+    const l = db.lignes.find((x) => x.id === "dossier-complet")!;
+    l.details[MARQUE_ARCHIVAGE_AUTO] = "2026-09-01T00:00:00.000Z";
+    l.details[MARQUE_ARCHIVAGE_AUTO_MOTIF] = "non-retenu";
+    const r = await archiverApporteursTermines({
+      appliquer: true,
+      depuis: null,
+      maintenant: MAINTENANT,
+    });
+    expect(l.status).toBe("in_progress");
+    expect(r.laisseesOuvertes).toBe(1);
+  });
+
   it("l'essai à blanc compte, et n'écrit rien", async () => {
     const r = await archiverApporteursTermines({
       appliquer: false,

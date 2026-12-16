@@ -13,7 +13,7 @@
  * - FR uniquement (EN désactivé sur la plateforme).
  */
 
-import * as Sentry from "@sentry/nextjs";
+import { capturerException, capturerMessage } from "@/lib/observability/sentry-capture";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "../../../prisma/generated/client";
 import { generate as routerGenerate } from "../content-gen/providers/provider-router";
@@ -197,7 +197,7 @@ export async function generateAndPersistAnalysis(
 
     if (res.costUsd > BUDGET_CAP_USD) {
       // Continue quand même (1 seul call), mais trace l'anomalie de coût.
-      Sentry.captureMessage("observatoire analysis cost over cap", {
+      capturerMessage("observatoire analysis cost over cap", {
         level: "warning",
         tags: { area: "observatoire" },
         extra: { costUsd: res.costUsd },
@@ -253,7 +253,7 @@ export async function generateAndPersistAnalysis(
 
     return { ok: true, regenerated: true, basedOnTotal: snapshot.totalResponses };
   } catch (e) {
-    Sentry.captureException(e, {
+    capturerException(e, {
       tags: { area: "observatoire", action: "generateAndPersistAnalysis" },
     });
     return { ok: false, reason: "exception" };

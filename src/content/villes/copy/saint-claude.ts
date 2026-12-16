@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_CLAUDE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Claude (39), sous-préfecture du Jura nichée dans le Haut-Jura, est historiquement la capitale française des pipes et du diamant, avec un savoir-faire reconnu en tournerie et plasturgie. TPE artisans, PME de tournerie et plasturgie, commerçants, professions libérales, acteurs du tourisme de montagne et indépendants composent son tissu économique. Axion-IA y déploie son expertise pour toutes les organisations du Haut-Jura.",
+    "Saint-Claude (39), sous-préfecture du Jura nichée dans le Haut-Jura, est historiquement la capitale française des pipes et du diamant, avec un savoir-faire reconnu en tournerie et plasturgie. TPE artisans, PME de tournerie et plasturgie, commerçants, professions libérales, acteurs du tourisme de montagne et indépendants composent son tissu économique. Axion-IA.com y déploie son expertise pour toutes les organisations du Haut-Jura.",
   pitchEn:
-    "Saint-Claude (39), sous-préfecture du Jura nichée dans le Haut-Jura, est historiquement la capitale française des pipes et du diamant, avec un savoir-faire reconnu en tournerie et plasturgie. TPE artisans, PME de tournerie et plasturgie, commerçants, professions libérales, acteurs du tourisme de montagne et indépendants composent son tissu économique. Axion-IA y déploie son expertise pour toutes les organisations du Haut-Jura.",
+    "Saint-Claude (39), sous-préfecture du Jura nichée dans le Haut-Jura, est historiquement la capitale française des pipes et du diamant, avec un savoir-faire reconnu en tournerie et plasturgie. TPE artisans, PME de tournerie et plasturgie, commerçants, professions libérales, acteurs du tourisme de montagne et indépendants composent son tissu économique. Axion-IA.com y déploie son expertise pour toutes les organisations du Haut-Jura.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Claude (39), sous-préfecture du Jura. Nous accompagnons tous types d'activités : TPE artisans, PME de tournerie et plasturgie, pipiers, commerçants, acteurs du tourisme de montagne du Haut-Jura, professions libérales et indépendants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Claude (39), sous-préfecture du Jura. Nous accompagnons tous types d'activités : TPE artisans, PME de tournerie et plasturgie, pipiers, commerçants, acteurs du tourisme de montagne du Haut-Jura, professions libérales et indépendants.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Claude (39), sous-préfecture du Jura. Nous accompagnons tous types d'activités : TPE artisans, PME de tournerie et plasturgie, pipiers, commerçants, acteurs du tourisme de montagne du Haut-Jura, professions libérales et indépendants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Claude (39), sous-préfecture du Jura. Nous accompagnons tous types d'activités : TPE artisans, PME de tournerie et plasturgie, pipiers, commerçants, acteurs du tourisme de montagne du Haut-Jura, professions libérales et indépendants.",
   seoHook: "tournerie plasturgie & artisanat d'art",
   ecosystemFr:
     "Saint-Claude est la capitale historique de la pipe et du diamant, au coeur du Haut-Jura. L'économie locale repose sur la tournerie (bois, plastique, corne), la plasturgie, l'artisanat d'art, le commerce de centre-ville et le tourisme de montagne (ski de fond, randonnée, Parc naturel régional du Haut-Jura). La commune est un pôle de services pour les villages du Haut-Jura environnant.",
@@ -48,8 +48,8 @@ export const SAINT_CLAUDE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Claude et dans le Haut-Jura ?",
-      a: "Oui, Axion-IA intervient à Saint-Claude et dans tout le Haut-Jura (Morez, Les Rousses, Lavans-lès-Saint-Claude, Septmoncel). Couverture également Lons-le-Saunier à 1h, Oyonnax à 30 min et Genève à 1h15.",
+      q: "Axion-IA.com intervient-il à Saint-Claude et dans le Haut-Jura ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Claude et dans tout le Haut-Jura (Morez, Les Rousses, Lavans-lès-Saint-Claude, Septmoncel).",
     },
     {
       q: "Travaillez-vous avec les entreprises de tournerie et plasturgie ?",

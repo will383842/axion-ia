@@ -18,9 +18,9 @@ import type { VilleCopy } from "./types";
 
 export const GRENOBLE_COPY: VilleCopy = {
   pitchFr:
-    "Grenoble, capitale française de la micro-nanoélectronique et 'Silicon Valley européenne', regroupe 6 400 entreprises actives, le pôle R&D mondial Minatec (CEA-Leti, ESRF, ILL), les sites majeurs de STMicroelectronics, Soitec et Schneider Electric, ainsi que Naver Labs Europe et l'Ensimag. Axion-IA y accompagne les PME deep-tech, les spin-offs et les directions IA des grands groupes industriels.",
+    "Grenoble, capitale française de la micro-nanoélectronique et 'Silicon Valley européenne', regroupe 6 400 entreprises actives, le pôle R&D mondial Minatec (CEA-Leti, ESRF, ILL), les sites majeurs de STMicroelectronics, Soitec et Schneider Electric, ainsi que Naver Labs Europe et l'Ensimag. Axion-IA.com y accompagne les PME deep-tech, les spin-offs et les directions IA des grands groupes industriels.",
   pitchEn:
-    "Grenoble, France's micro-nanoelectronics capital and 'European Silicon Valley', brings together 6,400 active businesses, the global R&D hub Minatec (CEA-Leti, ESRF, ILL), major sites of STMicroelectronics, Soitec and Schneider Electric, plus Naver Labs Europe and Ensimag. Axion-IA supports deep-tech SMEs, spin-offs and large industrial group AI leadership there.",
+    "Grenoble, France's micro-nanoelectronics capital and 'European Silicon Valley', brings together 6,400 active businesses, the global R&D hub Minatec (CEA-Leti, ESRF, ILL), major sites of STMicroelectronics, Soitec and Schneider Electric, plus Naver Labs Europe and Ensimag. Axion-IA.com supports deep-tech SMEs, spin-offs and large industrial group AI leadership there.",
 
   servicesContext: {
     audit: {
@@ -40,15 +40,15 @@ export const GRENOBLE_COPY: VilleCopy = {
       en: "Individual AI coaching in Grenoble — from {{price:intervention-dirigeants|compact}} excl. VAT. A senior consultant dedicated to your case, at your Science Peninsula, Inovallée or Grenoble basin premises: deep-tech engineer, researcher, R&D director or spin-off founder who wants to progress alone, on their own data and constraints.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour TPE, PME et ETI grenobloises — site vitrine premium pour deeptech Minatec et spin-offs CEA-Leti, espace client interactif, dashboard métier connecté à votre CRM/ERP/PLM. Architectes seniors, design system Axion-IA, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Grenoble SMEs and mid-caps — premium showcase site for Minatec deeptech and CEA-Leti spin-offs, interactive customer space, business dashboard connected to your CRM/ERP/PLM. Senior experts, Axion-IA design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour TPE, PME et ETI grenobloises — site vitrine premium pour deeptech Minatec et spin-offs CEA-Leti, espace client interactif, dashboard métier connecté à votre CRM/ERP/PLM. Architectes seniors, design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Grenoble SMEs and mid-caps — premium showcase site for Minatec deeptech and CEA-Leti spin-offs, interactive customer space, business dashboard connected to your CRM/ERP/PLM. Senior experts, Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Grenoble (38) sur site, couvrant la ville et le bassin grenoblois (Meylan, Échirolles, Saint-Martin-d'Hères, Inovallée). Nous accompagnons les TPE tech et les spin-offs CEA/CNRS, les PME industrielles et de services, les ETI deep-tech (Soitec, Poma, Petzl et leurs sous-traitants) ainsi que les grands groupes (STMicroelectronics, Schneider Electric, Atos) sur leurs chantiers IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action béton. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Grenoble (38) sur site, couvrant la ville et le bassin grenoblois (Meylan, Échirolles, Saint-Martin-d'Hères, Inovallée). Nous accompagnons les TPE tech et les spin-offs CEA/CNRS, les PME industrielles et de services, les ETI deep-tech (Soitec, Poma, Petzl et leurs sous-traitants) ainsi que les grands groupes (STMicroelectronics, Schneider Electric, Atos) sur leurs chantiers IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action béton. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA is an senior AI experts consultancy that intervenes in Grenoble (38) on site, covering the city and the Grenoble basin (Meylan, Échirolles, Saint-Martin-d'Hères, Inovallée). We support deep-tech micro-businesses and CEA/CNRS spin-offs, industrial and services SMEs, deep-tech mid-caps (Soitec, Poma, Petzl and their supply chains) plus large groups (STMicroelectronics, Schneider Electric, Atos) on their operational AI initiatives — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an senior AI experts consultancy that intervenes in Grenoble (38) on site, covering the city and the Grenoble basin (Meylan, Échirolles, Saint-Martin-d'Hères, Inovallée). We support deep-tech micro-businesses and CEA/CNRS spin-offs, industrial and services SMEs, deep-tech mid-caps (Soitec, Poma, Petzl and their supply chains) plus large groups (STMicroelectronics, Schneider Electric, Atos) on their operational AI initiatives — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "nano, hydrogène & sports nature",
 
@@ -77,14 +77,14 @@ export const GRENOBLE_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA à Grenoble cartographie précisément ce qui peut être automatisé dans vos processus — qu'il s'agisse de R&D documentaire chez une spin-off CEA-Leti, de planification de production chez un équipementier industriel ou de qualification de leads chez un éditeur logiciel d'Inovallée — et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI s'adaptent à toutes les tailles, des TPE deeptech aux directions IA des grands groupes grenoblois.",
+        hero: "L'audit IA Axion-IA.com à Grenoble cartographie précisément ce qui peut être automatisé dans vos processus — qu'il s'agisse de R&D documentaire chez une spin-off CEA-Leti, de planification de production chez un équipementier industriel ou de qualification de leads chez un éditeur logiciel d'Inovallée — et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI s'adaptent à toutes les tailles, des TPE deeptech aux directions IA des grands groupes grenoblois.",
         whyHere: [
           "Grenoble est le premier pôle deeptech de province en France : nos audits y adressent des cas d'usage uniques à forte densité R&D (automatisation de la veille brevets, traitement de rapports d'analyse, génération de documentation technique).",
           "Tissu industriel sur-représenté chez nos clients grenoblois : sous-traitants semi-conducteurs (bassin Crolles), fournisseurs Schneider Electric, startups Minalogic, PME électronique et mécatronique.",
           "Nos consultants interviennent sur la Presqu'île scientifique, à Inovallée (Meylan/Montbonnot), dans les zones industrielles d'Échirolles et à l'Université Grenoble Alpes.",
           "Restitutions toujours en présentiel : ateliers d'idéation dans vos locaux, lecture du livrable avec votre comité de direction ou votre responsable R&D, plan d'attaque remis en main propre.",
           "Tarifs publics affichés — aucun devis opaque : vous savez exactement ce que vous payez avant de signer, quelle que soit votre taille.",
-          "Votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit : aucun lock-in Axion-IA.",
+          "Votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit : aucun lock-in Axion-IA.com.",
         ],
         methodology: [
           {
@@ -141,7 +141,7 @@ export const GRENOBLE_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure un audit IA Axion-IA à Grenoble ?",
+            q: "Combien de temps dure un audit IA Axion-IA.com à Grenoble ?",
             a: "La durée varie selon le niveau retenu : un Audit sur place tient sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons avec vous le rythme dès le brief de cadrage initial.",
           },
           {
@@ -169,14 +169,14 @@ export const GRENOBLE_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA's AI audit in Grenoble precisely maps what can be automated in your processes — whether documentary R&D at a CEA-Leti spin-off, production planning at an industrial equipment manufacturer or lead qualification at an Inovallée software editor — and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from deep-tech micro-businesses to large industrial group AI leadership.",
+        hero: "Axion-IA.com's AI audit in Grenoble precisely maps what can be automated in your processes — whether documentary R&D at a CEA-Leti spin-off, production planning at an industrial equipment manufacturer or lead qualification at an Inovallée software editor — and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from deep-tech micro-businesses to large industrial group AI leadership.",
         whyHere: [
           "Grenoble is France's leading provincial deep-tech hub: our audits address unique high-R&D-density use cases (patent intelligence automation, analysis report processing, technical documentation generation).",
           "Industrial fabric over-represented in our Grenoble cases: semiconductor sub-contractors (Crolles basin), Schneider Electric suppliers, Minalogic start-ups, electronics and mechatronics SMEs.",
           "Our consultants work on the Science Peninsula, at Inovallée (Meylan/Montbonnot), in the Échirolles industrial zones and at Université Grenoble Alpes.",
           "Read-outs always in person: ideation workshops at your offices, deliverable walk-through with your executive committee or R&D lead, action plan handed over face to face.",
           "Public pricing displayed — no opaque quotes: you know exactly what you pay before signing, whatever your size.",
-          "Your action plan is executable with any vendor or in-house after our audit: no Axion-IA lock-in.",
+          "Your action plan is executable with any vendor or in-house after our audit: no Axion-IA.com lock-in.",
         ],
         methodology: [
           {
@@ -233,7 +233,7 @@ export const GRENOBLE_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA AI audit take in Grenoble?",
+            q: "How long does an Axion-IA.com AI audit take in Grenoble?",
             a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on the cadence at the initial framing brief.",
           },
           {
@@ -263,7 +263,7 @@ export const GRENOBLE_COPY: VilleCopy = {
     },
     interventions: {
       fr: {
-        hero: "Les interventions IA Axion-IA à Grenoble se déclinent en formats sur site d'une à plusieurs journées, adaptés aux profils spécifiques du bassin grenoblois : ingénieurs R&D, équipes de production industrielle, cadres deep-tech et directions de PME. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés et configurés pour leur travail réel.",
+        hero: "Les interventions IA Axion-IA.com à Grenoble se déclinent en formats sur site d'une à plusieurs journées, adaptés aux profils spécifiques du bassin grenoblois : ingénieurs R&D, équipes de production industrielle, cadres deep-tech et directions de PME. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés et configurés pour leur travail réel.",
         whyHere: [
           "Grenoble présente un profil de participants unique en province : ingénieurs issus de l'Ensimag, de Phelma ou de Grenoble INP, chercheurs CEA-Leti et Inria, équipes produit de start-ups Minalogic. Nos sessions sont calibrées pour ce niveau technique élevé.",
           "Couverture complète du bassin : Presqu'île scientifique, Inovallée à Meylan, campus UGA Saint-Martin-d'Hères, zones industrielles d'Échirolles et de Fontaine, Sassenage, Crolles.",
@@ -327,7 +327,7 @@ export const GRENOBLE_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure une intervention Axion-IA à Grenoble ?",
+            q: "Combien de temps dure une intervention Axion-IA.com à Grenoble ?",
             a: "Cela dépend du format choisi. Le format collectif (1 journée) se déroule sur une journée, le format approfondi sur deux journées consécutives. La Conférence et le format Dirigeants tiennent sur une journée. Pour un programme multi-formats, le rythme est défini ensemble en cadrage.",
           },
           {
@@ -336,7 +336,7 @@ export const GRENOBLE_COPY: VilleCopy = {
           },
           {
             q: "Les outils installés sur les postes restent-ils utilisables après la session ?",
-            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma ou Perplexity selon le profil. Aucun lock-in Axion-IA, vous gardez la main.",
+            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma ou Perplexity selon le profil. Aucun lock-in Axion-IA.com, vous gardez la main.",
           },
           {
             q: "Pouvez-vous adapter le contenu à notre secteur industriel ?",
@@ -348,14 +348,14 @@ export const GRENOBLE_COPY: VilleCopy = {
           },
           {
             q: "Que se passe-t-il en cas d'annulation ?",
-            a: "Plus l'annulation est anticipée, plus elle est neutre. Très anticipée : remboursement intégral. Quelques jours avant : participation partielle aux frais consultant déjà bloqué. Très tardive : la session est reportable une fois sans frais sur les mois suivants.",
+            a: "L'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure). Au-delà de l'acompte, rien n'est dû à plus de 15 jours ouvrés avant la date ; entre 8 et 15 jours ouvrés, 50 % du prix HT restent dus, et 100 % à moins de 8 jours ouvrés (jamais moins que l'acompte). La session est reportable une fois sans frais, dans les 3 mois.",
           },
         ],
         guarantees:
           "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, session reportée et compensation. Outils opérationnels le soir même. Vocabulaire ajusté à votre secteur grenoblois, aucune session générique recyclée.",
       },
       en: {
-        hero: "Axion-IA's AI sessions in Grenoble come in on-site formats from one to several days, tailored to the Grenoble basin's specific profiles: R&D engineers, industrial production teams, deep-tech managers and SME leadership. Your staff don't leave with slides: they leave with AI tools installed and configured for their real work.",
+        hero: "Axion-IA.com's AI sessions in Grenoble come in on-site formats from one to several days, tailored to the Grenoble basin's specific profiles: R&D engineers, industrial production teams, deep-tech managers and SME leadership. Your staff don't leave with slides: they leave with AI tools installed and configured for their real work.",
         whyHere: [
           "Grenoble presents a unique provincial participant profile: engineers from Ensimag, Phelma or Grenoble INP, CEA-Leti and Inria researchers, Minalogic start-up product teams. Our sessions are calibrated for this high technical level.",
           "Full basin coverage: Science Peninsula, Inovallée in Meylan, UGA campus Saint-Martin-d'Hères, Échirolles and Fontaine industrial zones, Sassenage, Crolles.",
@@ -419,7 +419,7 @@ export const GRENOBLE_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA session in Grenoble take?",
+            q: "How long does an Axion-IA.com session in Grenoble take?",
             a: "It depends on the chosen format. The one-day format runs over a day, the two-day format over two consecutive days. The Talk and Executives format fit in a day. For a multi-format program, the rhythm is defined together at framing.",
           },
           {
@@ -428,7 +428,7 @@ export const GRENOBLE_COPY: VilleCopy = {
           },
           {
             q: "Do the tools installed on workstations remain usable after the session?",
-            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma or Perplexity per profile. No Axion-IA lock-in, you keep control.",
+            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma or Perplexity per profile. No Axion-IA.com lock-in, you keep control.",
           },
           {
             q: "Can you adapt content to our industrial sector?",
@@ -440,7 +440,7 @@ export const GRENOBLE_COPY: VilleCopy = {
           },
           {
             q: "What happens with a cancellation?",
-            a: "The earlier the cancellation, the more neutral it is. Very early: full refund. A few days before: partial participation to consultant slot already blocked. Very late: the session is rebookable once free of charge in the following months.",
+            a: "The deposit set in the quote, once paid, is kept in the event of cancellation, whatever the notice (except statutory withdrawal and cancellation on our side). Beyond the deposit, nothing more is due more than 15 working days before the date; between 8 and 15 working days, 50% of the price excl. VAT is due, and 100% under 8 working days (never less than the deposit). The session can be rescheduled once free of charge, within 3 months.",
           },
         ],
         guarantees:
@@ -449,7 +449,7 @@ export const GRENOBLE_COPY: VilleCopy = {
     },
     implementation: {
       fr: {
-        hero: "L'implémentation IA Axion-IA à Grenoble met vos cas d'usage en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Mode hybride sur site / distance, avec un kick-off obligatoire dans vos locaux grenoblois. Les cas typiques couvrent aussi bien l'automatisation documentaire R&D que l'intégration IA dans vos outils métier (PLM, ERP, outils de tests, CRM).",
+        hero: "L'implémentation IA Axion-IA.com à Grenoble met vos cas d'usage en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Mode hybride sur site / distance, avec un kick-off obligatoire dans vos locaux grenoblois. Les cas typiques couvrent aussi bien l'automatisation documentaire R&D que l'intégration IA dans vos outils métier (PLM, ERP, outils de tests, CRM).",
         whyHere: [
           "Grenoble concentre une densité rare d'implémentations IA industrielles : automatisation de la veille brevets, traitement de rapports ESRF/ILL, intégration IA dans les outils PLM des équipementiers, génération de documentation technique dans les PDFs.",
           "Le kick-off se tient systématiquement en présentiel dans vos locaux grenoblois : alignement des équipes techniques et métier, accès aux données, validation des intégrations avec votre DSI.",
@@ -479,11 +479,6 @@ export const GRENOBLE_COPY: VilleCopy = {
             detail:
               "Sur site Grenoble : tests d'acceptation utilisateurs, formation des ambassadeurs IA internes, livraison du runbook documentation, plan de monitoring de quelques semaines.",
           },
-          {
-            step: "Suivi post-go-live",
-            detail:
-              "À distance : surveillance des métriques de production, ajustements fins, mesure du ROI réel par rapport à la prédiction du SOW. Rapport final remis à clôture, mission close.",
-          },
         ],
         pricing: [
           {
@@ -508,12 +503,12 @@ export const GRENOBLE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise (5 000+ collab)",
             price: "Grand programme multi-déploiement",
             detail:
-              "Programmes annuels pour les grands groupes grenoblois : cas d'usage cascadés, gouvernance IA centralisée, équipe dédiée Axion-IA en mode régie.",
+              "Programmes annuels pour les grands groupes grenoblois : cas d'usage cascadés, gouvernance IA centralisée, équipe dédiée Axion-IA.com en mode régie.",
           },
         ],
         faq: [
           {
-            q: "Combien de temps dure une implémentation Axion-IA à Grenoble ?",
+            q: "Combien de temps dure une implémentation Axion-IA.com à Grenoble ?",
             a: "Cela dépend de l'ampleur. Un POC pour une start-up peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
@@ -541,7 +536,7 @@ export const GRENOBLE_COPY: VilleCopy = {
           "Forfait fixe sur SOW : pas de dérive horaire cachée. Livraison dans les délais convenus à la signature, avec compensation contractuelle en cas de retard de notre fait. Aucun lock-in technologique : vos modèles, vos données, votre runbook. Vos ambassadeurs IA internes formés sont pleinement autonomes après le go-live.",
       },
       en: {
-        hero: "Axion-IA's AI implementation in Grenoble brings your use cases to production with contractually-costed ROI, team training included. Hybrid on-site / remote mode, with a mandatory kick-off at your Grenoble offices. Typical cases range from R&D documentary automation to AI integration in your business tools (PLM, ERP, test toolchains, CRM).",
+        hero: "Axion-IA.com's AI implementation in Grenoble brings your use cases to production with contractually-costed ROI, team training included. Hybrid on-site / remote mode, with a mandatory kick-off at your Grenoble offices. Typical cases range from R&D documentary automation to AI integration in your business tools (PLM, ERP, test toolchains, CRM).",
         whyHere: [
           "Grenoble concentrates a rare density of industrial AI implementations: patent intelligence automation, ESRF/ILL report processing, AI integration in equipment manufacturer PLM tools, technical documentation generation from PDFs.",
           "Kick-off always happens in person at your Grenoble offices: technical and business team alignment, data access, integration validation with your IT team.",
@@ -571,11 +566,6 @@ export const GRENOBLE_COPY: VilleCopy = {
             detail:
               "On site Grenoble: user acceptance tests, training of internal AI ambassadors, runbook documentation delivery, multi-week monitoring plan.",
           },
-          {
-            step: "Post-go-live follow-up",
-            detail:
-              "Remote: production metrics monitoring, fine adjustments, real ROI vs SOW prediction measurement. Final report delivered at closure, mission closed.",
-          },
         ],
         pricing: [
           {
@@ -600,12 +590,12 @@ export const GRENOBLE_COPY: VilleCopy = {
             sizeLabel: "Large enterprise (5,000+ staff)",
             price: "Multi-deployment large program",
             detail:
-              "Annual programs for Grenoble large groups: cascaded use cases, centralised AI governance, dedicated Axion-IA team in retainer mode.",
+              "Annual programs for Grenoble large groups: cascaded use cases, centralised AI governance, dedicated Axion-IA.com team in retainer mode.",
           },
         ],
         faq: [
           {
-            q: "How long does an Axion-IA implementation in Grenoble take?",
+            q: "How long does an Axion-IA.com implementation in Grenoble take?",
             a: "It depends on scope. A start-up POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
@@ -636,7 +626,7 @@ export const GRENOBLE_COPY: VilleCopy = {
 
     unAUn: {
       fr: {
-        hero: "Le coaching IA individuel Axion-IA à Grenoble s'adresse à l'ingénieur, chercheur, directeur R&D ou fondateur de spin-off qui veut progresser sur l'IA à son rythme, sur ses propres données techniques — sans session collective. À partir de {{price:intervention-dirigeants|flat}}, un consultant senior est entièrement dédié à vous dans vos locaux de la Presqu'île scientifique, d'Inovallée, de Meylan ou du bassin grenoblois.",
+        hero: "Le coaching IA individuel Axion-IA.com à Grenoble s'adresse à l'ingénieur, chercheur, directeur R&D ou fondateur de spin-off qui veut progresser sur l'IA à son rythme, sur ses propres données techniques — sans session collective. À partir de {{price:intervention-dirigeants|flat}}, un consultant senior est entièrement dédié à vous dans vos locaux de la Presqu'île scientifique, d'Inovallée, de Meylan ou du bassin grenoblois.",
         whyHere: [
           "Grenoble héberge une forte densité d'ingénieurs et chercheurs (CEA-Leti, Ensimag, Phelma, Inria) dont le niveau technique est trop élevé pour une session collective standardisée — le coaching individuel est calibré sur leur expertise.",
           "Les spin-offs de la Presqu'île scientifique et de Minalogic traitent souvent des données industrielles propriétaires (spécifications semi-conducteurs, brevets, rapports ESRF) trop sensibles pour un cadre collectif.",
@@ -700,7 +690,7 @@ export const GRENOBLE_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Qu'est-ce que le coaching IA individuel Axion-IA à Grenoble ?",
+            q: "Qu'est-ce que le coaching IA individuel Axion-IA.com à Grenoble ?",
             a: "C'est une session IA sur-mesure dédiée à une seule personne dans vos locaux grenoblois. Un consultant senior vous accompagne sur vos propres cas techniques ou business — spin-off, PME deeptech, ETI industrielle — pendant une journée entière. À partir de {{price:intervention-dirigeants|flat}}.",
           },
           {
@@ -721,10 +711,10 @@ export const GRENOBLE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Confidentialité stricte : vos données techniques et enjeux stratégiques ne quittent pas vos locaux grenoblois. Aucun lock-in : les outils installés sont vos comptes personnels, aucune dépendance Axion-IA après la session.",
+          "Confidentialité stricte : vos données techniques et enjeux stratégiques ne quittent pas vos locaux grenoblois. Aucun lock-in : les outils installés sont vos comptes personnels, aucune dépendance Axion-IA.com après la session.",
       },
       en: {
-        hero: "Axion-IA's individual AI coaching in Grenoble is for the engineer, researcher, R&D director or spin-off founder who wants to progress on AI at their own pace, on their own technical data — without a group session. From {{price:intervention-dirigeants|compact}} excl. VAT, a senior consultant is entirely dedicated to you at your Science Peninsula, Inovallée, Meylan or Grenoble basin premises.",
+        hero: "Axion-IA.com's individual AI coaching in Grenoble is for the engineer, researcher, R&D director or spin-off founder who wants to progress on AI at their own pace, on their own technical data — without a group session. From {{price:intervention-dirigeants|compact}} excl. VAT, a senior consultant is entirely dedicated to you at your Science Peninsula, Inovallée, Meylan or Grenoble basin premises.",
         whyHere: [
           "Grenoble hosts a high density of engineers and researchers (CEA-Leti, Ensimag, Phelma, Inria) whose technical level is too high for a standardised group session — individual coaching is calibrated to their expertise.",
           "Science Peninsula and Minalogic spin-offs often handle proprietary industrial data (semiconductor specifications, patents, ESRF reports) too sensitive for a group setting.",
@@ -788,7 +778,7 @@ export const GRENOBLE_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "What is Axion-IA's individual AI coaching in Grenoble?",
+            q: "What is Axion-IA.com's individual AI coaching in Grenoble?",
             a: "It is a bespoke AI session dedicated to one person at your Grenoble premises. A senior consultant accompanies you on your own technical or business cases — spin-off, deep-tech SME, industrial mid-cap — for a full day. From {{price:intervention-dirigeants|compact}} excl. VAT.",
           },
           {
@@ -804,21 +794,17 @@ export const GRENOBLE_COPY: VilleCopy = {
             a: "No. Coaching adapts to your level — from beginner to advanced practitioner wishing to go further. The initial framing brief allows adjusting the programme before the session.",
           },
           {
-            q: "Are travel costs included?",
-            a: "No. These costs are communicated on a prior quote before confirmation.",
-          },
-          {
             q: "Can we organise several individual coachings for an R&D team?",
             a: "Yes. Some Grenoble mid-caps and spin-offs organise several individual sessions for their key engineers or researchers rather than a group session. Volume discount possible — to be specified at framing.",
           },
         ],
         guarantees:
-          "Strict confidentiality: your technical data and strategic challenges do not leave your Grenoble premises. No lock-in: installed tools are your personal accounts, no Axion-IA dependency after the session.",
+          "Strict confidentiality: your technical data and strategic challenges do not leave your Grenoble premises. No lock-in: installed tools are your personal accounts, no Axion-IA.com dependency after the session.",
       },
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Grenoble des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Grenoble, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Grenoble des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Grenoble, itérations à distance.",
         whyHere: [
           "Projets web & SaaS grenoblois : micro-nanoélectronique & deeptech (CEA-Leti, STMicroelectronics, Soitec, Minatec), cleantech (Tenerrdis), recherche IA (Naver Labs), scale-ups French Tech in the Alps.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
@@ -875,7 +861,7 @@ export const GRENOBLE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -904,7 +890,7 @@ export const GRENOBLE_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région grenobloise ou repris en interne.",
       },
       en: {
-        hero: "In Grenoble, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Grenoble kick-off, remote iterations.",
+        hero: "In Grenoble, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Grenoble kick-off, remote iterations.",
         whyHere: [
           "Grenoble web & SaaS projects: micro-nanoelectronics & deeptech (CEA-Leti, STMicroelectronics, Soitec, Minatec), cleantech (Tenerrdis), AI research (Naver Labs), French Tech in the Alps scale-ups.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
@@ -961,7 +947,7 @@ export const GRENOBLE_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA product team.",
+              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA.com product team.",
           },
         ],
         faq: [
@@ -994,11 +980,11 @@ export const GRENOBLE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Combien coûte un audit IA à Grenoble avec Axion-IA ?",
-      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Les tarifs sont publics et affichés sur la page Audit, calibrés selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre. Aucun supplément géographique : le tarif est identique à Grenoble et partout en France.",
+      q: "Combien coûte un audit IA à Grenoble avec Axion-IA.com ?",
+      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Les tarifs sont publics et affichés sur la page Audit, calibrés selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre.",
     },
     {
-      q: "Axion-IA travaille-t-il avec les entreprises de Minalogic et de la French Tech in the Alps ?",
+      q: "Axion-IA.com travaille-t-il avec les entreprises de Minalogic et de la French Tech in the Alps ?",
       a: "Oui. Nous accompagnons régulièrement des membres de Minalogic, des start-ups de la French Tech in the Alps (~450 membres) et des spin-offs du campus GIANT (CEA-Leti, CNRS, Inria). Notre Audit sur place et nos formats collectifs (1 journée) sont calibrés pour les structures deeptech à fort potentiel.",
     },
     {
@@ -1010,7 +996,7 @@ export const GRENOBLE_COPY: VilleCopy = {
       a: "Nous avons mené des missions dans les secteurs R&D embarquée, systèmes électroniques industriels et logiciels métier sur le bassin grenoblois. Nos cas clients récents sont consultables dans la rubrique Cas concrets, filtrables par secteur et ville d'intervention.",
     },
     {
-      q: "Quelle est la différence entre Axion-IA et les cabinets conseil traditionnels pour une PME grenobloise ?",
+      q: "Quelle est la différence entre Axion-IA.com et les cabinets conseil traditionnels pour une PME grenobloise ?",
       a: "Nos consultants sont d'anciens praticiens IA, pas des consultants généralistes. Tarifs publics affichés, aucun devis opaque à six chiffres. Méthode condensée avec démos sur vos vraies données dès la première rencontre. Aucun lock-in : vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez.",
     },
     {

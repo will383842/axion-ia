@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SOLLIES_PONT_COPY: VilleCopy = {
   pitchFr:
-    "Solliès-Pont (83, Var), capitale de la cerise de Solliès et terre de la figue AOP au cœur de la vallée du Gapeau, vit d'arboriculture, de maraîchage et d'agroalimentaire. Son tissu est fait de TPE agricoles, coopératives fruitières, PME de transformation, commerces de bourg et artisans BTP. Axion-IA accompagne en priorité ces TPE puis les PME locales, les ETI étant rares dans la vallée.",
+    "Solliès-Pont (83, Var), capitale de la cerise de Solliès et terre de la figue AOP au cœur de la vallée du Gapeau, vit d'arboriculture, de maraîchage et d'agroalimentaire. Son tissu est fait de TPE agricoles, coopératives fruitières, PME de transformation, commerces de bourg et artisans BTP. Axion-IA.com accompagne en priorité ces TPE puis les PME locales, les ETI étant rares dans la vallée.",
   pitchEn:
-    "Solliès-Pont (83, Var), capitale de la cerise de Solliès et terre de la figue AOP au cœur de la vallée du Gapeau, vit d'arboriculture, de maraîchage et d'agroalimentaire. Son tissu est fait de TPE agricoles, coopératives fruitières, PME de transformation, commerces de bourg et artisans BTP. Axion-IA accompagne en priorité ces TPE puis les PME locales, les ETI étant rares dans la vallée.",
+    "Solliès-Pont (83, Var), capitale de la cerise de Solliès et terre de la figue AOP au cœur de la vallée du Gapeau, vit d'arboriculture, de maraîchage et d'agroalimentaire. Son tissu est fait de TPE agricoles, coopératives fruitières, PME de transformation, commerces de bourg et artisans BTP. Axion-IA.com accompagne en priorité ces TPE puis les PME locales, les ETI étant rares dans la vallée.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Solliès-Pont (83) et dans toute la vallée du Gapeau. Nous accompagnons en priorité les TPE arboricoles et de la cerise de Solliès, puis les coopératives fruitières et PME agroalimentaires, et plus marginalement les ETI. Nous diagnostiquons un cas d'usage IA concret — traçabilité AOP, prévision de récolte, gestion des stocks, relation client — avant tout déploiement, sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Solliès-Pont (83) et dans toute la vallée du Gapeau. Nous accompagnons en priorité les TPE arboricoles et de la cerise de Solliès, puis les coopératives fruitières et PME agroalimentaires, et plus marginalement les ETI. Nous diagnostiquons un cas d'usage IA concret — traçabilité AOP, prévision de récolte, gestion des stocks, relation client — avant tout déploiement, sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Solliès-Pont (83) et dans toute la vallée du Gapeau. Nous accompagnons en priorité les TPE arboricoles et de la cerise de Solliès, puis les coopératives fruitières et PME agroalimentaires, et plus marginalement les ETI. Nous diagnostiquons un cas d'usage IA concret — traçabilité AOP, prévision de récolte, gestion des stocks, relation client — avant tout déploiement, sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Solliès-Pont (83) et dans toute la vallée du Gapeau. Nous accompagnons en priorité les TPE arboricoles et de la cerise de Solliès, puis les coopératives fruitières et PME agroalimentaires, et plus marginalement les ETI. Nous diagnostiquons un cas d'usage IA concret — traçabilité AOP, prévision de récolte, gestion des stocks, relation client — avant tout déploiement, sur site ou en visio.",
   seoHook: "cerise AOP & agroalimentaire",
   ecosystemFr:
     "Solliès-Pont est la capitale française de la cerise de Solliès et un haut lieu de la figue AOP, dans la vallée du Gapeau. Économie maraîchère et oléicole : TPE agricoles, coopératives fruitières, PME agroalimentaires, négoce de fruits, commerces de proximité et artisans BTP. La commune s'inscrit dans l'aire toulonnaise et le bassin de Hyères, où la saisonnalité agricole structure l'activité et les besoins en pilotage.",
@@ -52,8 +52,8 @@ export const SOLLIES_PONT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Solliès-Pont et dans la vallée du Gapeau ?",
-      a: "Oui, Axion-IA intervient à Solliès-Pont et dans toute la vallée du Gapeau (Solliès-Toucas, Solliès-Ville, La Farlède, Belgentier, Cuers). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Solliès-Pont et dans la vallée du Gapeau ?",
+      a: "Oui, Axion-IA.com intervient à Solliès-Pont et dans toute la vallée du Gapeau (Solliès-Toucas, Solliès-Ville, La Farlède, Belgentier, Cuers). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les exploitations de cerise de Solliès et de figue AOP ?",
@@ -73,7 +73,7 @@ export const SOLLIES_PONT_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une mission à Solliès-Pont ?",
-      a: "Nous démarrons généralement sous quelques jours ouvrés. La gare TGV de Toulon est à 25 min (Paris 3h50) et l'aéroport Toulon-Hyères à 20 min.",
+      a: "Nous démarrons généralement sous quelques jours ouvrés.",
     },
   ],
 };

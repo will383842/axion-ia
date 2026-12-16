@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PONT_AUDEMER_COPY: VilleCopy = {
   pitchFr:
-    "Pont-Audemer (27), sous-préfecture de l'Eure surnommée la « Venise normande » pour ses canaux de la Risle. Tissu TPE artisans, PME industrie et tannerie historique, commerces centre-ville, tourisme fluvial, services aux entreprises. Axion-IA couvre les activités professionnelles du bassin.",
+    "Pont-Audemer (27), sous-préfecture de l'Eure surnommée la « Venise normande » pour ses canaux de la Risle. Tissu TPE artisans, PME industrie et tannerie historique, commerces centre-ville, tourisme fluvial, services aux entreprises. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Pont-Audemer (27), sous-préfecture de l'Eure surnommée la « Venise normande » pour ses canaux de la Risle. Tissu TPE artisans, PME industrie et tannerie historique, commerces centre-ville, tourisme fluvial, services aux entreprises. Axion-IA couvre les activités professionnelles du bassin.",
+    "Pont-Audemer (27), sous-préfecture de l'Eure surnommée la « Venise normande » pour ses canaux de la Risle. Tissu TPE artisans, PME industrie et tannerie historique, commerces centre-ville, tourisme fluvial, services aux entreprises. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pont-Audemer (27). Nous accompagnons tous types d'activités : TPE artisans, PME industrie et cuir, commerces centre-ville Venise normande, tourisme fluvial, indépendants et services aux entreprises du Pays Risle-Charentonne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pont-Audemer (27). Nous accompagnons tous types d'activités : TPE artisans, PME industrie et cuir, commerces centre-ville Venise normande, tourisme fluvial, indépendants et services aux entreprises du Pays Risle-Charentonne.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pont-Audemer (27). Nous accompagnons tous types d'activités : TPE artisans, PME industrie et cuir, commerces centre-ville Venise normande, tourisme fluvial, indépendants et services aux entreprises du Pays Risle-Charentonne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pont-Audemer (27). Nous accompagnons tous types d'activités : TPE artisans, PME industrie et cuir, commerces centre-ville Venise normande, tourisme fluvial, indépendants et services aux entreprises du Pays Risle-Charentonne.",
   seoHook: "TPE & PME Eure",
   ecosystemFr:
     "Pont-Audemer est une sous-préfecture de l'Eure surnommée la « Venise normande » grâce aux canaux de la Risle qui traversent son centre médiéval. Économie historiquement liée à la tannerie et au cuir, aujourd'hui diversifiée : industrie, commerces de centre-ville labellisé, tourisme fluvial et patrimonial, artisanat, services aux entreprises.",
@@ -48,8 +48,8 @@ export const PONT_AUDEMER_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Pont-Audemer et dans le Pays Risle-Charentonne ?",
-      a: "Oui, Axion-IA intervient à Pont-Audemer et dans tout le Pays Risle-Charentonne (Montfort-sur-Risle, Cormeilles, Thiberville). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Pont-Audemer et dans le Pays Risle-Charentonne ?",
+      a: "Oui, Axion-IA.com intervient à Pont-Audemer et dans tout le Pays Risle-Charentonne (Montfort-sur-Risle, Cormeilles, Thiberville). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les commerces du centre-ville Venise normande ?",
@@ -65,7 +65,7 @@ export const PONT_AUDEMER_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Pont-Audemer ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local possible Venise normande.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Pont-Audemer, comme partout en France, ou à distance.",
     },
   ],
 };

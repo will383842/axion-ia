@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CAPPELLE_LA_GRANDE_COPY: VilleCopy = {
   pitchFr:
-    "Cappelle-la-Grande (59), commune de 7 839 habitants dans le Nord, intégrée à l'agglomération de Dunkerque, est une ville résidentielle adossée au pôle industrialo-portuaire dunkerquois et à son tissu TPE/PME de services, commerces et artisanat. Tissu TPE/PME services, commerces de proximité, artisanat, restauration, sous-traitance industrielle, professions libérales. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Cappelle-la-Grande (59), commune de 7 839 habitants dans le Nord, intégrée à l'agglomération de Dunkerque, est une ville résidentielle adossée au pôle industrialo-portuaire dunkerquois et à son tissu TPE/PME de services, commerces et artisanat. Tissu TPE/PME services, commerces de proximité, artisanat, restauration, sous-traitance industrielle, professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Cappelle-la-Grande (59), commune de 7 839 habitants dans le Nord, intégrée à l'agglomération de Dunkerque, est une ville résidentielle adossée au pôle industrialo-portuaire dunkerquois et à son tissu TPE/PME de services, commerces et artisanat. Tissu TPE/PME services, commerces de proximité, artisanat, restauration, sous-traitance industrielle, professions libérales. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Cappelle-la-Grande (59), commune de 7 839 habitants dans le Nord, intégrée à l'agglomération de Dunkerque, est une ville résidentielle adossée au pôle industrialo-portuaire dunkerquois et à son tissu TPE/PME de services, commerces et artisanat. Tissu TPE/PME services, commerces de proximité, artisanat, restauration, sous-traitance industrielle, professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cappelle-la-Grande (59). Nous accompagnons tous types d'activités : TPE/PME services et commerces cappellois, artisans, restaurateurs, professions libérales, sous-traitants industriels et acteurs économiques de l'agglomération de Dunkerque.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cappelle-la-Grande (59). Nous accompagnons tous types d'activités : TPE/PME services et commerces cappellois, artisans, restaurateurs, professions libérales, sous-traitants industriels et acteurs économiques de l'agglomération de Dunkerque.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cappelle-la-Grande (59). Nous accompagnons tous types d'activités : TPE/PME services et commerces cappellois, artisans, restaurateurs, professions libérales, sous-traitants industriels et acteurs économiques de l'agglomération de Dunkerque.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cappelle-la-Grande (59). Nous accompagnons tous types d'activités : TPE/PME services et commerces cappellois, artisans, restaurateurs, professions libérales, sous-traitants industriels et acteurs économiques de l'agglomération de Dunkerque.",
   ecosystemFr:
     "Cappelle-la-Grande est une commune résidentielle de l'agglomération de Dunkerque, structurée autour des services de proximité, des commerces et de l'artisanat, en lien direct avec le pôle industrialo-portuaire dunkerquois. Tissu TPE/PME services, commerces, artisanat, restauration, sous-traitance, professions libérales et services aux entreprises.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const CAPPELLE_LA_GRANDE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Cappelle-la-Grande ?",
-      a: "Oui, Axion-IA intervient à Cappelle-la-Grande et dans l'agglomération de Dunkerque (Dunkerque, Saint-Pol-sur-Mer, Grande-Synthe, Coudekerque-Branche). Consultants via A16 ou gare SNCF de Dunkerque. Bassin résidentiel adossé au pôle portuaire et industriel.",
+      q: "Axion-IA.com intervient-il à Cappelle-la-Grande ?",
+      a: "Oui, Axion-IA.com intervient à Cappelle-la-Grande et dans l'agglomération de Dunkerque (Dunkerque, Saint-Pol-sur-Mer, Grande-Synthe, Coudekerque-Branche). Bassin résidentiel adossé au pôle portuaire et industriel.",
     },
     {
       q: "Travaillez-vous avec les TPE/PME services et commerces ?",
@@ -65,7 +65,7 @@ export const CAPPELLE_LA_GRANDE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Cappelle-la-Grande ?",
-      a: "Nos consultants se déplacent via autoroute A16 (5 min) ou gare SNCF de Dunkerque (12 min). Bassin résidentiel de l'agglomération de Dunkerque, proximité immédiate du port et des zones industrielles.",
+      a: "Une mission à Cappelle-la-Grande démarre par un échange de cadrage, puis se déroule sur site ou à distance, avec des livrables remis et documentés.",
     },
   ],
 };

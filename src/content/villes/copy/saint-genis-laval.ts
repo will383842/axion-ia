@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_GENIS_LAVAL_COPY: VilleCopy = {
   pitchFr:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Saint-Genis-Laval : acteurs de la santé et de la recherche du sud lyonnais, PME de la ZI de Sacuny, commerces et artisans. On structure des automatisations concrètes, pas des promesses de plateforme.",
+    "Cabinet d'experts IA seniors, Axion-IA.com accompagne les TPE et PME de Saint-Genis-Laval : acteurs de la santé et de la recherche du sud lyonnais, PME de la ZI de Sacuny, commerces et artisans. On structure des automatisations concrètes, pas des promesses de plateforme.",
   pitchEn:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Saint-Genis-Laval : acteurs de la santé et de la recherche du sud lyonnais, PME de la ZI de Sacuny, commerces et artisans. On structure des automatisations concrètes, pas des promesses de plateforme.",
+    "Cabinet d'experts IA seniors, Axion-IA.com accompagne les TPE et PME de Saint-Genis-Laval : acteurs de la santé et de la recherche du sud lyonnais, PME de la ZI de Sacuny, commerces et artisans. On structure des automatisations concrètes, pas des promesses de plateforme.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Saint-Genis-Laval, dans le Rhône, pour les TPE et PME de la banlieue sud de Lyon : acteurs de la santé et de la recherche (Observatoire de Lyon, campus et établissements de soins du sud lyonnais), PME industrielles et de services de la ZI de Sacuny, commerces et artisans de proximité. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives (devis, prises de rendez-vous, comptes rendus, relances), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés ; les PME en priorité après les TPE, les ETI en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Saint-Genis-Laval, dans le Rhône, pour les TPE et PME de la banlieue sud de Lyon : acteurs de la santé et de la recherche (Observatoire de Lyon, campus et établissements de soins du sud lyonnais), PME industrielles et de services de la ZI de Sacuny, commerces et artisans de proximité. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives (devis, prises de rendez-vous, comptes rendus, relances), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés ; les PME en priorité après les TPE, les ETI en complément.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Saint-Genis-Laval, dans le Rhône, pour les TPE et PME de la banlieue sud de Lyon : acteurs de la santé et de la recherche (Observatoire de Lyon, campus et établissements de soins du sud lyonnais), PME industrielles et de services de la ZI de Sacuny, commerces et artisans de proximité. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives (devis, prises de rendez-vous, comptes rendus, relances), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés ; les PME en priorité après les TPE, les ETI en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Saint-Genis-Laval, dans le Rhône, pour les TPE et PME de la banlieue sud de Lyon : acteurs de la santé et de la recherche (Observatoire de Lyon, campus et établissements de soins du sud lyonnais), PME industrielles et de services de la ZI de Sacuny, commerces et artisans de proximité. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives (devis, prises de rendez-vous, comptes rendus, relances), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés ; les PME en priorité après les TPE, les ETI en complément.",
   seoHook: "santé, recherche & industrie sud lyonnais",
   ecosystemFr:
     "Saint-Genis-Laval, dans le sud de la métropole de Lyon, conjugue une forte présence de la santé et de la recherche — l'Observatoire de Lyon y est installé, aux côtés d'établissements de soins et de campus — et une activité industrielle structurée par la zone d'activités de Sacuny. Ce profil mêle PME scientifiques et médicales, sous-traitants industriels, commerces et artisans de proximité. Pour ces petites structures, souvent submergées par la gestion administrative et la prise de rendez-vous, l'IA bien cadrée libère un temps précieux.",
@@ -53,7 +53,7 @@ export const SAINT_GENIS_LAVAL_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Saint-Genis-Laval des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, prise de rendez-vous en ligne, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le sud lyonnais, où la santé et la recherche astrophysique de l'Observatoire de Lyon côtoient les PME industrielles de la zone d'activités de Sacuny, les commerces et les artisans de proximité fédérés par l'association d'entreprises AEZA. On fait tout, du design à la mise en production : sites vitrines, boutiques e-commerce et plateformes SaaS IA-native. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou ni abonnement imposé. Kick-off en présentiel à Saint-Genis-Laval, du quartier de l'Observatoire à Sacuny, puis itérations à distance via le tramway T2 et le métro B prolongé vers les Hôpitaux Sud.",
+        hero: "Axion-IA.com conçoit et augmente à Saint-Genis-Laval des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, prise de rendez-vous en ligne, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le sud lyonnais, où la santé et la recherche astrophysique de l'Observatoire de Lyon côtoient les PME industrielles de la zone d'activités de Sacuny, les commerces et les artisans de proximité fédérés par l'association d'entreprises AEZA. On fait tout, du design à la mise en production : sites vitrines, boutiques e-commerce et plateformes SaaS IA-native. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou ni abonnement imposé. Nous intervenons dans vos locaux à Saint-Genis-Laval, du quartier de l'Observatoire à Sacuny, comme partout en France, puis itérations à distance.",
         whyHere: [
           "Forte densité d'acteurs de la santé et du soin (cabinets, structures médicales, proximité des Hôpitaux Sud desservis par le métro B prolongé) : on construit des sites mobile-first avec prise de rendez-vous en ligne sécurisée, chatbots qualifiés et parcours patient fluide, sous une gouvernance des données de santé strictement RGPD et conforme à l'AI Act, hébergée en UE.",
           "Pôle de recherche scientifique structuré autour de l'Observatoire de Lyon, qui abrite le Centre de Recherche Astrophysique de Lyon (CRAL) et un laboratoire de géologie rattachés à l'Université Claude-Bernard-Lyon-1 : nos plateformes SaaS et nos moteurs de recherche sémantique valorisent publications, corpus techniques, bases documentaires et jeux de données d'observation et d'instrumentation.",
@@ -110,7 +110,7 @@ export const SAINT_GENIS_LAVAL_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs et établissements de la métropole, du secteur hospitalier des Hôpitaux Sud aux groupes industriels : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs et établissements de la métropole, du secteur hospitalier des Hôpitaux Sud aux groupes industriels : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const SAINT_GENIS_LAVAL_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (remis à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, vous validez le périmètre avant de démarrer. Mise en ligne sans interruption de service quand on augmente un site existant. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure, hébergement UE possible, conformes RGPD et AI Act, avec une gouvernance renforcée pour les données de santé et de recherche : propriété totale, aucun verrou ni abonnement imposé. L'ensemble reste transférable à tout prestataire du bassin sud lyonnais ou repris en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Saint-Genis-Laval des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, prise de rendez-vous en ligne, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le sud lyonnais, où la santé et la recherche astrophysique de l'Observatoire de Lyon côtoient les PME industrielles de la zone d'activités de Sacuny, les commerces et les artisans de proximité fédérés par l'association d'entreprises AEZA. On fait tout, du design à la mise en production : sites vitrines, boutiques e-commerce et plateformes SaaS IA-native. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou ni abonnement imposé. Kick-off en présentiel à Saint-Genis-Laval, du quartier de l'Observatoire à Sacuny, puis itérations à distance via le tramway T2 et le métro B prolongé vers les Hôpitaux Sud.",
+        hero: "Axion-IA.com conçoit et augmente à Saint-Genis-Laval des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, prise de rendez-vous en ligne, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le sud lyonnais, où la santé et la recherche astrophysique de l'Observatoire de Lyon côtoient les PME industrielles de la zone d'activités de Sacuny, les commerces et les artisans de proximité fédérés par l'association d'entreprises AEZA. On fait tout, du design à la mise en production : sites vitrines, boutiques e-commerce et plateformes SaaS IA-native. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou ni abonnement imposé. Nous intervenons dans vos locaux à Saint-Genis-Laval, du quartier de l'Observatoire à Sacuny, comme partout en France, puis itérations à distance.",
         whyHere: [
           "Forte densité d'acteurs de la santé et du soin (cabinets, structures médicales, proximité des Hôpitaux Sud desservis par le métro B prolongé) : on construit des sites mobile-first avec prise de rendez-vous en ligne sécurisée, chatbots qualifiés et parcours patient fluide, sous une gouvernance des données de santé strictement RGPD et conforme à l'AI Act, hébergée en UE.",
           "Pôle de recherche scientifique structuré autour de l'Observatoire de Lyon, qui abrite le Centre de Recherche Astrophysique de Lyon (CRAL) et un laboratoire de géologie rattachés à l'Université Claude-Bernard-Lyon-1 : nos plateformes SaaS et nos moteurs de recherche sémantique valorisent publications, corpus techniques, bases documentaires et jeux de données d'observation et d'instrumentation.",
@@ -196,7 +196,7 @@ export const SAINT_GENIS_LAVAL_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs et établissements de la métropole, du secteur hospitalier des Hôpitaux Sud aux groupes industriels : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs et établissements de la métropole, du secteur hospitalier des Hôpitaux Sud aux groupes industriels : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -233,8 +233,8 @@ export const SAINT_GENIS_LAVAL_COPY: VilleCopy = {
       a: "Oui. Cabinets, établissements de soins et structures médicales du sud lyonnais figurent parmi nos cibles. Nous automatisons rendez-vous, comptes rendus et tâches administratives, avec une gouvernance des données de santé strictement conforme au RGPD.",
     },
     {
-      q: "Axion-IA se déplace-t-il sur site à Saint-Genis-Laval ?",
-      a: "Oui, nos experts IA interviennent dans vos locaux, du quartier de l'Observatoire à la ZI de Sacuny. L'audit terrain reste la meilleure façon de cibler des automatisations réellement utiles à votre métier.",
+      q: "Intervenez-vous à Saint-Genis-Laval ?",
+      a: "Oui. Nous intervenons sur place à Saint-Genis-Laval, comme partout en France, ou à distance.",
     },
     {
       q: "Quelles entreprises accompagnez-vous en priorité ici ?",
@@ -242,7 +242,7 @@ export const SAINT_GENIS_LAVAL_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour une première intervention à Saint-Genis-Laval ?",
-      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités. La desserte par le tramway T2 et le métro B nous permet d'être réactifs sur tout le sud de la métropole lyonnaise.",
+      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités.",
     },
     {
       q: "Comment garantissez-vous la conformité RGPD à Saint-Genis-Laval ?",

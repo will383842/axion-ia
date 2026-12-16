@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const TRETS_COPY: VilleCopy = {
   pitchFr:
-    "Trets (13), commune provençale à l'est d'Aix-en-Provence dans les Bouches-du-Rhône, au pied de la montagne Sainte-Victoire, conjugue agriculture, artisanat et vie résidentielle. TPE viticulteurs et artisans, PME services, commerces de bourg et professions libérales. Axion-IA répond aux besoins de toutes les entreprises de l'est aixois.",
+    "Trets (13), commune provençale à l'est d'Aix-en-Provence dans les Bouches-du-Rhône, au pied de la montagne Sainte-Victoire, conjugue agriculture, artisanat et vie résidentielle. TPE viticulteurs et artisans, PME services, commerces de bourg et professions libérales. Axion-IA.com répond aux besoins de toutes les entreprises de l'est aixois.",
   pitchEn:
-    "Trets (13), commune provençale à l'est d'Aix-en-Provence dans les Bouches-du-Rhône, au pied de la montagne Sainte-Victoire, conjugue agriculture, artisanat et vie résidentielle. TPE viticulteurs et artisans, PME services, commerces de bourg et professions libérales. Axion-IA répond aux besoins de toutes les entreprises de l'est aixois.",
+    "Trets (13), commune provençale à l'est d'Aix-en-Provence dans les Bouches-du-Rhône, au pied de la montagne Sainte-Victoire, conjugue agriculture, artisanat et vie résidentielle. TPE viticulteurs et artisans, PME services, commerces de bourg et professions libérales. Axion-IA.com répond aux besoins de toutes les entreprises de l'est aixois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trets (13). Nous accompagnons TPE viticulteurs et artisans, PME de services de l'est d'Aix-en-Provence, commerçants et professions libérales au pied de la Sainte-Victoire. Audit sur place sur mesure, sans engagement.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trets (13). Nous accompagnons TPE viticulteurs et artisans, PME de services de l'est d'Aix-en-Provence, commerçants et professions libérales au pied de la Sainte-Victoire. Audit sur place sur mesure, sans engagement.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trets (13). Nous accompagnons TPE viticulteurs et artisans, PME de services de l'est d'Aix-en-Provence, commerçants et professions libérales au pied de la Sainte-Victoire. Audit sur place sur mesure, sans engagement.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trets (13). Nous accompagnons TPE viticulteurs et artisans, PME de services de l'est d'Aix-en-Provence, commerçants et professions libérales au pied de la Sainte-Victoire. Audit sur place sur mesure, sans engagement.",
   seoHook: "viticulture, Sainte-Victoire & artisanat",
   ecosystemFr:
     "Trets est une commune provençale au pied de la Sainte-Victoire, à l'est d'Aix-en-Provence. Économie locale autour de la viticulture (AOC Côtes de Provence Sainte-Victoire), de l'artisanat et des services. TPE viticulteurs, artisans du bâtiment, commerces de bourg, professions libérales.",
@@ -48,8 +48,8 @@ export const TRETS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Trets et est d'Aix-en-Provence ?",
-      a: "Oui, Axion-IA intervient à Trets et dans tout l'est aixois (Fuveau à 10 min, Gardanne à 20 min, Auriol à 15 min, Aix à 25 min). Couverture complète piémont Sainte-Victoire.",
+      q: "Axion-IA.com intervient-il à Trets et est d'Aix-en-Provence ?",
+      a: "Oui, Axion-IA.com intervient à Trets et dans tout l'est aixois (Fuveau, Gardanne, Auriol, Aix). Couverture complète piémont Sainte-Victoire.",
     },
     {
       q: "Quels sont les tarifs pour un audit IA à Trets ?",

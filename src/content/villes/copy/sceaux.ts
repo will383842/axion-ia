@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const SCEAUX_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Sceaux, commune des Hauts-de-Seine en Île-de-France, dans l'automatisation de leurs processus métier grâce à du code IA sur mesure. Située à 9,8 km au sud-ouest de Notre-Dame de Paris, Sceaux compte 20 884 habitants (2023, +7,96 % depuis 2017). La ville accueille la Faculté Jean-Monnet (droit, économie, gestion) de l'Université Paris-Saclay et l'IUT de Sceaux, dans un environnement de services, commerces de proximité et activités juridiques. Nous intervenons sur site rapidement via le RER B.",
+    "Axion-IA.com accompagne les TPE et PME de Sceaux, commune des Hauts-de-Seine en Île-de-France, dans l'automatisation de leurs processus métier grâce à du code IA sur mesure. Située à 9,8 km au sud-ouest de Notre-Dame de Paris, Sceaux compte 20 884 habitants (2023, +7,96 % depuis 2017). La ville accueille la Faculté Jean-Monnet (droit, économie, gestion) de l'Université Paris-Saclay et l'IUT de Sceaux, dans un environnement de services, commerces de proximité et activités juridiques.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Sceaux, commune des Hauts-de-Seine en Île-de-France, dans l'automatisation de leurs processus métier grâce à du code IA sur mesure. Située à 9,8 km au sud-ouest de Notre-Dame de Paris, Sceaux compte 20 884 habitants (2023, +7,96 % depuis 2017). La ville accueille la Faculté Jean-Monnet (droit, économie, gestion) de l'Université Paris-Saclay et l'IUT de Sceaux, dans un environnement de services, commerces de proximité et activités juridiques. Nous intervenons sur site rapidement via le RER B.",
+    "Axion-IA.com accompagne les TPE et PME de Sceaux, commune des Hauts-de-Seine en Île-de-France, dans l'automatisation de leurs processus métier grâce à du code IA sur mesure. Située à 9,8 km au sud-ouest de Notre-Dame de Paris, Sceaux compte 20 884 habitants (2023, +7,96 % depuis 2017). La ville accueille la Faculté Jean-Monnet (droit, économie, gestion) de l'Université Paris-Saclay et l'IUT de Sceaux, dans un environnement de services, commerces de proximité et activités juridiques.",
   directAnswerFr:
-    "Axion-IA, cabinet IA pour TPE et PME francophones, se déplace à Sceaux (Hauts-de-Seine, Île-de-France) pour réaliser audits, interventions et accompagnements sur site. Nous développons du code IA sur mesure — pas de no-code — adapté aux activités scéennes : services juridiques et comptables, commerces de proximité, professions libérales, enseignement supérieur (Faculté Jean-Monnet Paris-Saclay, IUT, lycées Lakanal, Marie-Curie, Florian). Desserte RER B (gares Sceaux et Robinson terminus) facilitant nos interventions sous 5 jours. Tarifs publics : Audit sur place {{price:audit-flash|flat}}, Intervention {{price:intervention-4h|flat}}.",
+    "Axion-IA.com, cabinet IA pour TPE et PME francophones, se déplace à Sceaux (Hauts-de-Seine, Île-de-France) pour réaliser audits, interventions et accompagnements sur site. Nous développons du code IA sur mesure — pas de no-code — adapté aux activités scéennes : services juridiques et comptables, commerces de proximité, professions libérales, enseignement supérieur (Faculté Jean-Monnet Paris-Saclay, IUT, lycées Lakanal, Marie-Curie, Florian). Desserte RER B (gares Sceaux et Robinson terminus) facilitant nos interventions sous 5 jours. Tarifs publics : Audit sur place {{price:audit-flash|flat}}, Intervention {{price:intervention-4h|flat}}.",
   directAnswerEn:
-    "Axion-IA, cabinet IA pour TPE et PME francophones, se déplace à Sceaux (Hauts-de-Seine, Île-de-France) pour réaliser audits, interventions et accompagnements sur site. Nous développons du code IA sur mesure — pas de no-code — adapté aux activités scéennes : services juridiques et comptables, commerces de proximité, professions libérales, enseignement supérieur (Faculté Jean-Monnet Paris-Saclay, IUT, lycées Lakanal, Marie-Curie, Florian). Desserte RER B (gares Sceaux et Robinson terminus) facilitant nos interventions sous 5 jours. Tarifs publics : Audit sur place {{price:audit-flash|flat}}, Intervention {{price:intervention-4h|flat}}.",
+    "Axion-IA.com, cabinet IA pour TPE et PME francophones, se déplace à Sceaux (Hauts-de-Seine, Île-de-France) pour réaliser audits, interventions et accompagnements sur site. Nous développons du code IA sur mesure — pas de no-code — adapté aux activités scéennes : services juridiques et comptables, commerces de proximité, professions libérales, enseignement supérieur (Faculté Jean-Monnet Paris-Saclay, IUT, lycées Lakanal, Marie-Curie, Florian). Desserte RER B (gares Sceaux et Robinson terminus) facilitant nos interventions sous 5 jours. Tarifs publics : Audit sur place {{price:audit-flash|flat}}, Intervention {{price:intervention-4h|flat}}.",
   seoHook: "services juridiques & enseignement",
   ecosystemFr:
     "Sceaux concentre des activités de services (juridiques, comptables, conseil), un commerce de proximité dense et un pôle d'enseignement supérieur structurant : Faculté Jean-Monnet de l'Université Paris-Saclay (droit, économie, gestion), IUT de Sceaux, lycées Lakanal, Marie-Curie et Florian. Le Parc de Sceaux (181 hectares, dessiné par André Le Nôtre) constitue un repère identitaire local. La commune est entourée de Fontenay-aux-Roses, Bagneux, Bourg-la-Reine, Le Plessis-Robinson, Châtenay-Malabry et Antony — un sud-Hauts-de-Seine au tissu PME et libéral dense.",
@@ -36,8 +36,8 @@ export const SCEAUX_COPY: VilleCopy = {
       en: "Audit sur place 4h à Sceaux pour TPE et PME des Hauts-de-Seine — diagnostic des processus de cabinet (juridique, comptable, conseil), facturation, gestion clients et CRM. À partir de {{price:audit-flash|flat}}, livrable sous 5 jours.",
     },
     interventions: {
-      fr: "Intervention sur site à Sceaux pour automatiser un goulot précis (relecture documents juridiques, génération de devis cabinet, suivi mandats). Tarif public {{price:intervention-4h|flat}}, déplacement sous 5 jours via RER B.",
-      en: "Intervention sur site à Sceaux pour automatiser un goulot précis (relecture documents juridiques, génération de devis cabinet, suivi mandats). Tarif public {{price:intervention-4h|flat}}, déplacement sous 5 jours via RER B.",
+      fr: "Intervention sur site à Sceaux pour automatiser un goulot précis (relecture documents juridiques, génération de devis cabinet, suivi mandats). Tarif public {{price:intervention-4h|flat}}, ville desservie par le RER B.",
+      en: "Intervention sur site à Sceaux pour automatiser un goulot précis (relecture documents juridiques, génération de devis cabinet, suivi mandats). Tarif public {{price:intervention-4h|flat}}, ville desservie par le RER B.",
     },
     implementation: {
       fr: "Implémentation IA code-first à Sceaux : intégration outils métier (logiciels juridiques, comptables, CRM), agents internes, automatisations pour cabinets et commerces. À partir de {{price:impl-poc|entry}}.",
@@ -51,7 +51,7 @@ export const SCEAUX_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Sceaux des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune des Hauts-de-Seine (20 884 habitants) où dominent les cabinets juridiques et comptables, les professions libérales, le commerce du centre-ville et un pôle d'enseignement supérieur structurant : Faculté Jean-Monnet de l'Université Paris-Saclay, IUT de Sceaux, lycées Lakanal, Marie-Curie et Florian. Du marché de la place du Général-de-Gaulle aux abords du Parc de Sceaux dessiné par Le Nôtre, nous calibrons des expériences soignées. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Sceaux, itérations à distance via le RER B (Châtelet en ~25 min).",
+        hero: "Axion-IA.com conçoit et augmente à Sceaux des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune des Hauts-de-Seine (20 884 habitants) où dominent les cabinets juridiques et comptables, les professions libérales, le commerce du centre-ville et un pôle d'enseignement supérieur structurant : Faculté Jean-Monnet de l'Université Paris-Saclay, IUT de Sceaux, lycées Lakanal, Marie-Curie et Florian. Du marché de la place du Général-de-Gaulle aux abords du Parc de Sceaux dessiné par Le Nôtre, nous calibrons des expériences soignées. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Sceaux, puis itérations à distance.",
         whyHere: [
           "Tissu dense de cabinets juridiques, comptables et de conseil, prolongé par la Faculté Jean-Monnet (droit, économie, gestion) de Paris-Saclay : on bâtit des portails clients sécurisés, des espaces documentaires avec recherche sémantique et des assistants RAG qui répondent sur vos propres dossiers et jurisprudences, sans jamais exposer de données sensibles hors UE.",
           "Pôle d'enseignement supérieur de référence avec l'IUT de Sceaux et les lycées Lakanal, Marie-Curie et Florian : un public exigeant, mobile et connecté pour des sites institutionnels rapides (Web Vitals tenus), des plateformes pédagogiques et des outils d'admission ou d'orientation pensés mobile-first et accessibles.",
@@ -108,7 +108,7 @@ export const SCEAUX_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour grands employeurs et institutions (enseignement supérieur Paris-Saclay, sièges sociaux, collectivités) : refonte de plateformes, design system, recherche sémantique à grande échelle, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour grands employeurs et institutions (enseignement supérieur Paris-Saclay, sièges sociaux, collectivités) : refonte de plateformes, design system, recherche sémantique à grande échelle, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -137,7 +137,7 @@ export const SCEAUX_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, périmètre et prix arrêtés avant de démarrer. Mise en ligne sans downtime quand on augmente l'existant, sans interrompre un cabinet ou une boutique du centre-ville. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in propriétaire, aucun abonnement imposé, ensemble transférable à tout prestataire des Hauts-de-Seine ou repris en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Sceaux des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune des Hauts-de-Seine (20 884 habitants) où dominent les cabinets juridiques et comptables, les professions libérales, le commerce du centre-ville et un pôle d'enseignement supérieur structurant : Faculté Jean-Monnet de l'Université Paris-Saclay, IUT de Sceaux, lycées Lakanal, Marie-Curie et Florian. Du marché de la place du Général-de-Gaulle aux abords du Parc de Sceaux dessiné par Le Nôtre, nous calibrons des expériences soignées. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Sceaux, itérations à distance via le RER B (Châtelet en ~25 min).",
+        hero: "Axion-IA.com conçoit et augmente à Sceaux des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune des Hauts-de-Seine (20 884 habitants) où dominent les cabinets juridiques et comptables, les professions libérales, le commerce du centre-ville et un pôle d'enseignement supérieur structurant : Faculté Jean-Monnet de l'Université Paris-Saclay, IUT de Sceaux, lycées Lakanal, Marie-Curie et Florian. Du marché de la place du Général-de-Gaulle aux abords du Parc de Sceaux dessiné par Le Nôtre, nous calibrons des expériences soignées. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Sceaux, puis itérations à distance.",
         whyHere: [
           "Tissu dense de cabinets juridiques, comptables et de conseil, prolongé par la Faculté Jean-Monnet (droit, économie, gestion) de Paris-Saclay : on bâtit des portails clients sécurisés, des espaces documentaires avec recherche sémantique et des assistants RAG qui répondent sur vos propres dossiers et jurisprudences, sans jamais exposer de données sensibles hors UE.",
           "Pôle d'enseignement supérieur de référence avec l'IUT de Sceaux et les lycées Lakanal, Marie-Curie et Florian : un public exigeant, mobile et connecté pour des sites institutionnels rapides (Web Vitals tenus), des plateformes pédagogiques et des outils d'admission ou d'orientation pensés mobile-first et accessibles.",
@@ -194,7 +194,7 @@ export const SCEAUX_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour grands employeurs et institutions (enseignement supérieur Paris-Saclay, sièges sociaux, collectivités) : refonte de plateformes, design system, recherche sémantique à grande échelle, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour grands employeurs et institutions (enseignement supérieur Paris-Saclay, sièges sociaux, collectivités) : refonte de plateformes, design system, recherche sémantique à grande échelle, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -227,19 +227,19 @@ export const SCEAUX_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs d'Axion-IA pour une intervention à Sceaux ?",
+      q: "Quels sont les tarifs d'Axion-IA.com pour une intervention à Sceaux ?",
       a: "Audit sur place 4h dès {{price:audit-flash|flat}}, Formation 4 h dès {{price:intervention-4h|flat}}, implémentation et sessions un-à-un dès {{price:intervention-dirigeants|flat}}.",
     },
     {
       q: "Quels délais pour une intervention sur site à Sceaux ?",
-      a: "Williams se déplace à Sceaux sous 5 jours ouvrés après validation du devis. Audit livré sous 5 jours après la visite. Implémentation : 2 à 6 semaines selon périmètre.",
+      a: "Williams intervient à Sceaux sous 5 jours ouvrés après validation du devis. Audit livré sous 5 jours après la visite. Implémentation : 2 à 6 semaines selon périmètre.",
     },
     {
       q: "Intervenez-vous dans les communes proches de Sceaux ?",
       a: "Oui, nous nous déplaçons également à Antony, Bourg-la-Reine, Fontenay-aux-Roses, Bagneux, Châtenay-Malabry et Le Plessis-Robinson, ainsi que plus largement dans le sud des Hauts-de-Seine.",
     },
     {
-      q: "Comment Axion-IA garantit-elle la conformité RGPD à Sceaux ?",
+      q: "Comment Axion-IA.com garantit-elle la conformité RGPD à Sceaux ?",
       a: "Sensibilité forte sur les données juridiques, comptables et fiscales : code IA hébergé sur infrastructures UE conformes RGPD, contrat DPA, minimisation des données, journalisation. Pas de SaaS no-code opaque exposant les dossiers clients.",
     },
     {
@@ -248,7 +248,7 @@ export const SCEAUX_COPY: VilleCopy = {
     },
     {
       q: "Pourquoi du code IA sur mesure plutôt qu'un outil no-code à Sceaux ?",
-      a: "Le code custom Axion-IA s'intègre durablement à vos logiciels métier (gestion de cabinet, comptabilité, CRM), reste votre propriété et garantit un contrôle RGPD complet sur des données sensibles — particulièrement pertinent pour les cabinets juridiques et comptables scéens.",
+      a: "Le code custom Axion-IA.com s'intègre durablement à vos logiciels métier (gestion de cabinet, comptabilité, CRM), reste votre propriété et garantit un contrôle RGPD complet sur des données sensibles — particulièrement pertinent pour les cabinets juridiques et comptables scéens.",
     },
   ],
 };

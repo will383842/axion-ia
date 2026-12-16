@@ -66,6 +66,8 @@ import {
   type ClientZohoMail,
   type MessageZoho,
 } from "@/server/zoho-mail/client";
+import { enregistrerMessagesApporteurs } from "@/features/apporteurs-reseau/messages-recus";
+import { reponseRevientAuxContacts } from "./reponse-laissee-aux-contacts";
 import { GABARIT_INVITATION } from "./relance-invitation-etat";
 
 /** Retire les relances d'attente d'une adresse (`annulerRelancesLeadApporteur`). */
@@ -95,6 +97,8 @@ export interface CompteRenduReponses {
   /** Déjà enregistrés par un passage précédent (recouvrement). */
   readonly dejaConnues: number;
   readonly erreurs: number;
+  /** Messages d'un apporteur (tout état de dossier) enregistrés sur sa fiche (2026-11-27). */
+  readonly messagesApporteurs?: number;
   /** Le plafond de pages a été atteint avant de remonter jusqu'au curseur. */
   readonly tronque?: true;
 }
@@ -364,6 +368,18 @@ export async function passerReponsesEntrantes(
       } catch {
         entetes = null; // l'objet seul décidera
       }
+      // Lot L5b (critique C18) : le message répond à une de NOS réponses « contact » (en-tête
+      // `<reponse-<id>@axion-ia.com>` d'une demande qui n'est pas celle d'un apporteur) : il revient
+      // au relevé des contacts, qui le range sur la bonne fiche. Sans effet tant que
+      // `CONTACTS_REPONSES_RECUES_ENABLED` n'est pas « true » (aucune lecture de base).
+      if (await reponseRevientAuxContacts(entetes)) {
+        // Elle reste une réponse humaine de la personne : ses relances d'attente s'arrêtent quand même.
+        if (!estReponseAutomatique({ entetes, objet: objetEnregistre(m.subject) })) {
+          const adresse = adresseExpediteur(m.fromAddress);
+          if (adresse) await arreterRelancesAttente(opts.annulerRelances, adresse);
+        }
+        continue;
+      }
       const objet = objetEnregistre(m.subject);
       const auto = estReponseAutomatique({ entetes, objet });
       const internetMessageId = entetes?.["message-id"]?.[0]?.trim().slice(0, 500) || null;
@@ -436,6 +452,12 @@ export async function passerReponsesEntrantes(
     await arreterRelancesAttente(opts.annulerRelances, h.adresse);
   }
 
+  // Tout e-mail d'un apporteur (adresse d'une fiche `ApporteurReseau`, quel que soit l'état du
+  // dossier, avec ou sans invitation) est tracé sur sa fiche. Un échec ou une table pas encore
+  // migrée garde le curseur en place : le passage suivant relit ces messages.
+  const suivi = await enregistrerMessagesApporteurs(liste.messages, client);
+  erreurs += suivi.erreurs + (suivi.tableAbsente ? 1 : 0);
+
   // Le curseur n'avance que sur un passage SANS erreur : un message raté est
   // relu au passage suivant (le recouvrement ne suffirait pas après 2 h).
   if (erreurs === 0) {
@@ -461,6 +483,7 @@ export async function passerReponsesEntrantes(
     enregistrees,
     dejaConnues,
     erreurs,
+    messagesApporteurs: suivi.enregistres,
     ...(liste.complet ? {} : { tronque: true as const }),
   };
 }

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LEGUEVIN_COPY: VilleCopy = {
   pitchFr:
-    "Léguevin (31), commune dynamique de l'ouest toulousain avec près de 10 000 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales, quelques activités agricoles. Axion-IA opère pour toutes les structures économiques de la commune de la couronne ouest de Toulouse.",
+    "Léguevin (31), commune dynamique de l'ouest toulousain avec près de 10 000 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales, quelques activités agricoles. Axion-IA.com opère pour toutes les structures économiques de la commune de la couronne ouest de Toulouse.",
   pitchEn:
-    "Léguevin (31), commune dynamique de l'ouest toulousain avec près de 10 000 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales, quelques activités agricoles. Axion-IA opère pour toutes les structures économiques de la commune de la couronne ouest de Toulouse.",
+    "Léguevin (31), commune dynamique de l'ouest toulousain avec près de 10 000 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales, quelques activités agricoles. Axion-IA.com opère pour toutes les structures économiques de la commune de la couronne ouest de Toulouse.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Léguevin (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants de l'ouest Toulouse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Léguevin (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants de l'ouest Toulouse. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Léguevin (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants de l'ouest Toulouse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Léguevin (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants de l'ouest Toulouse. Audit sur place sur mesure.",
   seoHook: "artisanat & commerce détail",
   ecosystemFr:
     "Léguevin est une commune en croissance de l'ouest de Toulouse, sur l'axe de la RN124. Tissu TPE artisans, PME de services, commerces de centre-bourg, professions libérales, activités agricoles périurbaines. Proximité de Pibrac et Brax.",
@@ -48,8 +48,8 @@ export const LEGUEVIN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Léguevin ?",
-      a: "Oui, Axion-IA intervient à Léguevin et dans tout l'ouest de Toulouse (Pibrac, Brax, Fonsorbes). Nos consultants se déplacent en 25 min depuis Toulouse.",
+      q: "Axion-IA.com intervient-il à Léguevin ?",
+      a: "Oui, Axion-IA.com intervient à Léguevin et dans tout l'ouest de Toulouse (Pibrac, Brax, Fonsorbes). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Léguevin ?",
@@ -61,7 +61,7 @@ export const LEGUEVIN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA à Léguevin ?",
-      a: "Nos consultants se déplacent à Léguevin depuis Toulouse (25 min RN124). Intervention 1 journée minimum, atelier pratique dans vos locaux. Équipes autonomes.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Intervention 1 journée minimum, atelier pratique dans vos locaux. Équipes autonomes.",
     },
     {
       q: "Proposez-vous du coaching individuel à Léguevin ?",

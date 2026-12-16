@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLEBON_SUR_YVETTE_COPY: VilleCopy = {
   pitchFr:
-    "Villebon-sur-Yvette (91), commune de l'Essonne sur le plateau de Saclay, conjugue zone d'activités et centre commercial Villebon 2 (un des plus grands d'Île-de-France). Proximité immédiate Courtaboeuf, Orsay, Palaiseau. Tissu TPE/PME commerce, services aux entreprises, ingénierie, professions libérales. Axion-IA y intervient pour tous types d'activités.",
+    "Villebon-sur-Yvette (91), commune de l'Essonne sur le plateau de Saclay, conjugue zone d'activités et centre commercial Villebon 2 (un des plus grands d'Île-de-France). Proximité immédiate Courtaboeuf, Orsay, Palaiseau. Tissu TPE/PME commerce, services aux entreprises, ingénierie, professions libérales. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Villebon-sur-Yvette (91), commune de l'Essonne sur le plateau de Saclay, conjugue zone d'activités et centre commercial Villebon 2 (un des plus grands d'Île-de-France). Proximité immédiate Courtaboeuf, Orsay, Palaiseau. Tissu TPE/PME commerce, services aux entreprises, ingénierie, professions libérales. Axion-IA y intervient pour tous types d'activités.",
+    "Villebon-sur-Yvette (91), commune de l'Essonne sur le plateau de Saclay, conjugue zone d'activités et centre commercial Villebon 2 (un des plus grands d'Île-de-France). Proximité immédiate Courtaboeuf, Orsay, Palaiseau. Tissu TPE/PME commerce, services aux entreprises, ingénierie, professions libérales. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villebon-sur-Yvette (91). Nous accompagnons TPE et PME : enseignes commerciales Villebon 2, PME ingénierie et services de la zone Courtaboeuf, professions libérales, artisans, indépendants du plateau de Saclay. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villebon-sur-Yvette (91). Nous accompagnons TPE et PME : enseignes commerciales Villebon 2, PME ingénierie et services de la zone Courtaboeuf, professions libérales, artisans, indépendants du plateau de Saclay. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villebon-sur-Yvette (91). Nous accompagnons TPE et PME : enseignes commerciales Villebon 2, PME ingénierie et services de la zone Courtaboeuf, professions libérales, artisans, indépendants du plateau de Saclay. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villebon-sur-Yvette (91). Nous accompagnons TPE et PME : enseignes commerciales Villebon 2, PME ingénierie et services de la zone Courtaboeuf, professions libérales, artisans, indépendants du plateau de Saclay. Audit sur place sur mesure.",
   seoHook: "commerce & ingénierie services",
   ecosystemFr:
     "Villebon-sur-Yvette est positionnée sur le plateau de Saclay, à proximité de la zone d'activités de Courtaboeuf (plus grande ZA d'Île-de-France). Le centre commercial Villebon 2 est un pôle commercial majeur. Tissu PME ingénierie, services aux entreprises, commerces, professions libérales, TPE artisans.",
@@ -48,8 +48,8 @@ export const VILLEBON_SUR_YVETTE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Villebon-sur-Yvette et sur le plateau de Saclay ?",
-      a: "Oui, Axion-IA intervient à Villebon-sur-Yvette et sur tout le plateau de Saclay (Orsay, Palaiseau, Les Ulis, Courtaboeuf). Couverture zone d'activités et communes résidentielles.",
+      q: "Axion-IA.com intervient-il à Villebon-sur-Yvette et sur le plateau de Saclay ?",
+      a: "Oui, Axion-IA.com intervient à Villebon-sur-Yvette et sur tout le plateau de Saclay (Orsay, Palaiseau, Les Ulis, Courtaboeuf). Couverture zone d'activités et communes résidentielles.",
     },
     {
       q: "Travaillez-vous avec les enseignes commerciales de Villebon 2 ?",
@@ -65,7 +65,7 @@ export const VILLEBON_SUR_YVETTE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Villebon-sur-Yvette ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Aéroport Orly à 20 min.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Villebon-sur-Yvette, comme partout en France, ou à distance.",
     },
   ],
 };

@@ -5,22 +5,22 @@ import type { VilleCopy } from "./types";
 
 export const LES_MUREAUX_COPY: VilleCopy = {
   pitchFr:
-    "Les Mureaux (78), ville des Yvelines en bord de Seine, est un haut lieu du spatial français : ArianeGroup y assemble les étages des fusées Ariane. Autour de ce pôle aéronautique et spatial gravite un dense réseau de TPE et PME — sous-traitants mécaniques, usineurs, fournisseurs de produits métalliques, prestataires techniques et commerces. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME muriautines, l'ETI restant marginale, pour fiabiliser un quotidien industriel exigeant.",
+    "Les Mureaux (78), ville des Yvelines en bord de Seine, est un haut lieu du spatial français : ArianeGroup y assemble les étages des fusées Ariane. Autour de ce pôle aéronautique et spatial gravite un dense réseau de TPE et PME — sous-traitants mécaniques, usineurs, fournisseurs de produits métalliques, prestataires techniques et commerces. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME muriautines, l'ETI restant marginale, pour fiabiliser un quotidien industriel exigeant.",
   pitchEn:
-    "Les Mureaux (78), ville des Yvelines en bord de Seine, est un haut lieu du spatial français : ArianeGroup y assemble les étages des fusées Ariane. Autour de ce pôle aéronautique et spatial gravite un dense réseau de TPE et PME — sous-traitants mécaniques, usineurs, fournisseurs de produits métalliques, prestataires techniques et commerces. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME muriautines, l'ETI restant marginale, pour fiabiliser un quotidien industriel exigeant.",
+    "Les Mureaux (78), ville des Yvelines en bord de Seine, est un haut lieu du spatial français : ArianeGroup y assemble les étages des fusées Ariane. Autour de ce pôle aéronautique et spatial gravite un dense réseau de TPE et PME — sous-traitants mécaniques, usineurs, fournisseurs de produits métalliques, prestataires techniques et commerces. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME muriautines, l'ETI restant marginale, pour fiabiliser un quotidien industriel exigeant.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Mureaux (78). Nous accompagnons en priorité les TPE — sous-traitants mécaniques, usineurs, artisans, commerces, indépendants — puis les PME industrielles de la filière aéronautique et spatiale, et plus marginalement les ETI. Nos consultants se déplacent sur site depuis Paris pour auditer vos processus, former vos équipes et déployer des automatisations concrètes (contrôle qualité, documentation technique, devis, planification). Tarifs publics, frais de déplacement transparents.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Mureaux (78). Nous accompagnons en priorité les TPE — sous-traitants mécaniques, usineurs, artisans, commerces, indépendants — puis les PME industrielles de la filière aéronautique et spatiale, et plus marginalement les ETI. Nous intervenons partout en France, sur place ou à distance. Tarifs publics.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Mureaux (78). Nous accompagnons en priorité les TPE — sous-traitants mécaniques, usineurs, artisans, commerces, indépendants — puis les PME industrielles de la filière aéronautique et spatiale, et plus marginalement les ETI. Nos consultants se déplacent sur site depuis Paris pour auditer vos processus, former vos équipes et déployer des automatisations concrètes (contrôle qualité, documentation technique, devis, planification). Tarifs publics, frais de déplacement transparents.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Mureaux (78). Nous accompagnons en priorité les TPE — sous-traitants mécaniques, usineurs, artisans, commerces, indépendants — puis les PME industrielles de la filière aéronautique et spatiale, et plus marginalement les ETI. Nous intervenons partout en France, sur place ou à distance. Tarifs publics.",
   seoHook: "aéronautique-spatial & sous-traitance",
   ecosystemFr:
-    "Les Mureaux structurent leur économie autour du site ArianeGroup, où s'assemblent les étages des lanceurs Ariane, faisant de la ville un point névralgique du spatial européen. Cette présence irrigue un réseau dense de TPE et PME : usinage de précision, fabrication de produits métalliques, mécanique, prestataires d'ingénierie et services techniques, complété par les commerces et l'artisanat du bord de Seine. Cet écosystème industriel génère des tâches répétitives — contrôle qualité, documentation technique, devis, suivi de production — que l'IA fiabilise. Axion-IA y privilégie les TPE et PME, où l'automatisation d'un atelier change concrètement le quotidien.",
+    "Les Mureaux structurent leur économie autour du site ArianeGroup, où s'assemblent les étages des lanceurs Ariane, faisant de la ville un point névralgique du spatial européen. Cette présence irrigue un réseau dense de TPE et PME : usinage de précision, fabrication de produits métalliques, mécanique, prestataires d'ingénierie et services techniques, complété par les commerces et l'artisanat du bord de Seine. Cet écosystème industriel génère des tâches répétitives — contrôle qualité, documentation technique, devis, suivi de production — que l'IA fiabilise. Axion-IA.com y privilégie les TPE et PME, où l'automatisation d'un atelier change concrètement le quotidien.",
   ecosystemEn:
-    "Les Mureaux structurent leur économie autour du site ArianeGroup, où s'assemblent les étages des lanceurs Ariane, faisant de la ville un point névralgique du spatial européen. Cette présence irrigue un réseau dense de TPE et PME : usinage de précision, fabrication de produits métalliques, mécanique, prestataires d'ingénierie et services techniques, complété par les commerces et l'artisanat du bord de Seine. Cet écosystème industriel génère des tâches répétitives — contrôle qualité, documentation technique, devis, suivi de production — que l'IA fiabilise. Axion-IA y privilégie les TPE et PME, où l'automatisation d'un atelier change concrètement le quotidien.",
+    "Les Mureaux structurent leur économie autour du site ArianeGroup, où s'assemblent les étages des lanceurs Ariane, faisant de la ville un point névralgique du spatial européen. Cette présence irrigue un réseau dense de TPE et PME : usinage de précision, fabrication de produits métalliques, mécanique, prestataires d'ingénierie et services techniques, complété par les commerces et l'artisanat du bord de Seine. Cet écosystème industriel génère des tâches répétitives — contrôle qualité, documentation technique, devis, suivi de production — que l'IA fiabilise. Axion-IA.com y privilégie les TPE et PME, où l'automatisation d'un atelier change concrètement le quotidien.",
   distancesFr:
-    "Gare des Mureaux (ligne J) à ~40 min de Paris-Saint-Lazare. Paris-Saint-Lazare à 38 km, aéroport de Paris-Charles-de-Gaulle à 55 km, Cergy à 25 km, Mantes-la-Jolie à 20 km. Nos consultants rejoignent Les Mureaux et la vallée de Seine depuis Paris.",
+    "Gare des Mureaux (ligne J) à ~40 min de Paris-Saint-Lazare. Paris-Saint-Lazare à 38 km, aéroport de Paris-Charles-de-Gaulle à 55 km, Cergy à 25 km, Mantes-la-Jolie à 20 km. Nous intervenons partout en France, sur place ou à distance.",
   distancesEn:
-    "Gare des Mureaux (ligne J) à ~40 min de Paris-Saint-Lazare. Paris-Saint-Lazare à 38 km, aéroport de Paris-Charles-de-Gaulle à 55 km, Cergy à 25 km, Mantes-la-Jolie à 20 km. Nos consultants rejoignent Les Mureaux et la vallée de Seine depuis Paris.",
+    "Gare des Mureaux (ligne J) à ~40 min de Paris-Saint-Lazare. Paris-Saint-Lazare à 38 km, aéroport de Paris-Charles-de-Gaulle à 55 km, Cergy à 25 km, Mantes-la-Jolie à 20 km. Nous intervenons partout en France, sur place ou à distance.",
   topSectorsNaf: [
     "Construction aéronautique et spatiale",
     "Usinage et mécanique de précision",
@@ -53,7 +53,7 @@ export const LES_MUREAUX_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente aux Mureaux (78) des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, portails de devis et catalogues techniques, agents et automatisations. Le tissu muriautin est dominé par la sous-traitance aéronautique-spatiale gravitant autour d'ArianeGroup (siège et assemblage des étages d'Ariane 6, en bord de Seine) et par la logistique industrielle de la Z.I. des Garennes (Carl Zeiss Vision, Phoenix Pharma, Eiffage Énergie). Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel aux Mureaux, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente aux Mureaux (78) des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, portails de devis et catalogues techniques, agents et automatisations. Le tissu muriautin est dominé par la sous-traitance aéronautique-spatiale gravitant autour d'ArianeGroup (siège et assemblage des étages d'Ariane 6, en bord de Seine) et par la logistique industrielle de la Z.I. des Garennes (Carl Zeiss Vision, Phoenix Pharma, Eiffage Énergie). Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel aux Mureaux, itérations à distance.",
         whyHere: [
           "Sous-traitants ArianeGroup (usineurs, mécanique de précision, fournisseurs de produits métalliques) : portails B2B avec devis automatisés, catalogues de pièces techniques et traçabilité documentaire, là où le contrôle qualité et la documentation pèsent lourd.",
           "Logistique et industrie de la Z.I. des Garennes (32 hectares, ~248 entreprises) : Phoenix Pharma (répartition pharmaceutique), Carl Zeiss Vision (verres et lunettes), Eiffage Énergie Systèmes, Loxam, Rexel — e-commerce B2B, portails commande et suivi, catalogues.",
@@ -110,7 +110,7 @@ export const LES_MUREAUX_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour donneurs d'ordre et grands sites de la filière spatiale/défense : refonte de portails fournisseurs, design system d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour donneurs d'ordre et grands sites de la filière spatiale/défense : refonte de portails fournisseurs, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const LES_MUREAUX_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la vallée de Seine ou repris en interne. Adapté à la confidentialité des fournisseurs ArianeGroup comme aux distributeurs de la Z.I. des Garennes.",
       },
       en: {
-        hero: "In Les Mureaux (78), Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, quote portals and technical catalogues, agents and automations. The local fabric is dominated by aerospace subcontracting around ArianeGroup (its HQ and Ariane 6 stage assembly, on the banks of the Seine) and by the industrial logistics of the Z.I. des Garennes (Carl Zeiss Vision, Phoenix Pharma, Eiffage Énergie). Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Les Mureaux kick-off, remote iterations.",
+        hero: "In Les Mureaux (78), Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, quote portals and technical catalogues, agents and automations. The local fabric is dominated by aerospace subcontracting around ArianeGroup (its HQ and Ariane 6 stage assembly, on the banks of the Seine) and by the industrial logistics of the Z.I. des Garennes (Carl Zeiss Vision, Phoenix Pharma, Eiffage Énergie). Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Les Mureaux kick-off, remote iterations.",
         whyHere: [
           "ArianeGroup subcontractors (precision machinists, metalwork, metal-part suppliers): B2B portals with automated quotes, technical part catalogues and documentary traceability, where quality control and documentation weigh heavily.",
           "Logistics and industry of the Z.I. des Garennes (32 hectares, ~248 companies): Phoenix Pharma (pharmaceutical distribution), Carl Zeiss Vision (lenses and eyewear), Eiffage Énergie Systèmes, Loxam, Rexel — B2B e-commerce, ordering and tracking portals, catalogues.",
@@ -196,7 +196,7 @@ export const LES_MUREAUX_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes for prime contractors and major sites in the space/defence supply chain: supplier portal rebuilds, enterprise design system, dedicated Axion-IA product team.",
+              "Multi-year programmes for prime contractors and major sites in the space/defence supply chain: supplier portal rebuilds, enterprise design system, dedicated Axion-IA.com product team.",
           },
         ],
         faq: [
@@ -229,8 +229,8 @@ export const LES_MUREAUX_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il aux Mureaux et dans la vallée de Seine ?",
-      a: "Oui. Nos consultants se déplacent aux Mureaux et dans les communes voisines (Verneuil-sur-Seine, Meulan-en-Yvelines, Aubergenville, Mantes-la-Jolie), depuis Paris.",
+      q: "Axion-IA.com intervient-il aux Mureaux et dans la vallée de Seine ?",
+      a: "Oui. Nous intervenons aux Mureaux et dans les communes voisines : Verneuil-sur-Seine, Meulan-en-Yvelines, Aubergenville, Mantes-la-Jolie.",
     },
     {
       q: "Travaillez-vous avec les sous-traitants de la filière spatiale ?",
@@ -249,8 +249,8 @@ export const LES_MUREAUX_COPY: VilleCopy = {
       a: "Sous 5 jours ouvrés après validation. Nous planifions un premier rendez-vous sur site, suivi d'un audit puis d'un plan d'action chiffré.",
     },
     {
-      q: "Faut-il une implantation locale d'Axion-IA pour intervenir ?",
-      a: "Non. Axion-IA n'a pas d'agence aux Mureaux : nos experts IA se déplacent depuis Paris, avec des frais de transport transparents distincts du forfait.",
+      q: "Faut-il une implantation locale d'Axion-IA.com pour intervenir ?",
+      a: "Non. Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

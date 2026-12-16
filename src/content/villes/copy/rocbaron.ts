@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ROCBARON_COPY: VilleCopy = {
   pitchFr:
-    "Rocbaron (83), commune du Centre-Var ancrée dans le terroir viticole des Côtes de Provence, conjugue tradition agricole et essor résidentiel dans la plaine du Caramy. TPE artisans, PME viticoles, exploitations agricoles, professions libérales et commerces de proximité au cœur d'un bassin de vie tourné vers Brignoles. Axion-IA accompagne tout le tissu professionnel local.",
+    "Rocbaron (83), commune du Centre-Var ancrée dans le terroir viticole des Côtes de Provence, conjugue tradition agricole et essor résidentiel dans la plaine du Caramy. TPE artisans, PME viticoles, exploitations agricoles, professions libérales et commerces de proximité au cœur d'un bassin de vie tourné vers Brignoles. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Rocbaron (83), commune du Centre-Var ancrée dans le terroir viticole des Côtes de Provence, conjugue tradition agricole et essor résidentiel dans la plaine du Caramy. TPE artisans, PME viticoles, exploitations agricoles, professions libérales et commerces de proximité au cœur d'un bassin de vie tourné vers Brignoles. Axion-IA accompagne tout le tissu professionnel local.",
+    "Rocbaron (83), commune du Centre-Var ancrée dans le terroir viticole des Côtes de Provence, conjugue tradition agricole et essor résidentiel dans la plaine du Caramy. TPE artisans, PME viticoles, exploitations agricoles, professions libérales et commerces de proximité au cœur d'un bassin de vie tourné vers Brignoles. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rocbaron (83). Nous accompagnons TPE artisans, PME viticoles, exploitations agricoles, professions libérales et commerces du Centre-Var. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rocbaron (83). Nous accompagnons TPE artisans, PME viticoles, exploitations agricoles, professions libérales et commerces du Centre-Var. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rocbaron (83). Nous accompagnons TPE artisans, PME viticoles, exploitations agricoles, professions libérales et commerces du Centre-Var. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rocbaron (83). Nous accompagnons TPE artisans, PME viticoles, exploitations agricoles, professions libérales et commerces du Centre-Var. Audit sur place sur mesure.",
   seoHook: "viticulture domaines & artisanat",
   ecosystemFr:
     "Rocbaron est positionnée dans le Centre-Var, au cœur de la plaine du Caramy, à proximité de Brignoles, La Roquebrussanne et Forcalqueiret. Commune dont l'activité économique repose sur la viticulture (AOP Côtes de Provence), les TPE artisans (BTP, services), PME tertiaires, exploitations agricoles, professions libérales et commerces de proximité. Bassin d'emploi tourné vers Brignoles et Toulon.",
@@ -48,8 +48,8 @@ export const ROCBARON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Rocbaron et dans le Centre-Var ?",
-      a: "Oui, Axion-IA intervient à Rocbaron et dans tout le Centre-Var (Brignoles, La Roquebrussanne, Forcalqueiret, Garéoult, Néoules). Accès direct via A57 et axes départementaux.",
+      q: "Axion-IA.com intervient-il à Rocbaron et dans le Centre-Var ?",
+      a: "Oui, Axion-IA.com intervient à Rocbaron et dans tout le Centre-Var (Brignoles, La Roquebrussanne, Forcalqueiret, Garéoult, Néoules).",
     },
     {
       q: "Tarifs audit IA à Rocbaron  : quel budget prévoir ?",
@@ -65,7 +65,7 @@ export const ROCBARON_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une intervention à Rocbaron ?",
-      a: "Nous intervenons partout en France, sur place ou à distance, dans vos locaux ou domaines. Rocbaron est à 15 min de Brignoles et 40 min de Toulon via A57.",
+      a: "Nous intervenons partout en France, sur place ou à distance, dans vos locaux ou domaines.",
     },
   ],
 };

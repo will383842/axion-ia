@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const CHALON_SUR_SAONE_COPY: VilleCopy = {
   pitchFr:
-    "Chalon-sur-Saône (71), sous-préfecture de Saône-et-Loire (45 102 habitants), est un pôle industriel et logistique de Bourgogne-Franche-Comté entre Dijon et Lyon. Tissu historique métallurgie, mécanique et verrerie (Saint-Gobain, Framatome, Pinette Emidecau). Axion-IA accompagne en priorité les TPE et PME chalonnaises — commerce, artisanat, sous-traitance industrielle, services — puis les ETI locales.",
+    "Chalon-sur-Saône (71), sous-préfecture de Saône-et-Loire (45 102 habitants), est un pôle industriel et logistique de Bourgogne-Franche-Comté entre Dijon et Lyon. Tissu historique métallurgie, mécanique et verrerie (Saint-Gobain, Framatome, Pinette Emidecau). Axion-IA.com accompagne en priorité les TPE et PME chalonnaises — commerce, artisanat, sous-traitance industrielle, services — puis les ETI locales.",
   pitchEn:
-    "Chalon-sur-Saône (71), sous-préfecture de Saône-et-Loire (45 102 habitants), est un pôle industriel et logistique de Bourgogne-Franche-Comté entre Dijon et Lyon. Tissu historique métallurgie, mécanique et verrerie (Saint-Gobain, Framatome, Pinette Emidecau). Axion-IA accompagne en priorité les TPE et PME chalonnaises — commerce, artisanat, sous-traitance industrielle, services — puis les ETI locales.",
+    "Chalon-sur-Saône (71), sous-préfecture de Saône-et-Loire (45 102 habitants), est un pôle industriel et logistique de Bourgogne-Franche-Comté entre Dijon et Lyon. Tissu historique métallurgie, mécanique et verrerie (Saint-Gobain, Framatome, Pinette Emidecau). Axion-IA.com accompagne en priorité les TPE et PME chalonnaises — commerce, artisanat, sous-traitance industrielle, services — puis les ETI locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chalon-sur-Saône (71) et dans son agglomération (Champforgeuil, Saint-Marcel, Châtenoy-le-Royal, Crissey, Fragnes-La Loyère). Nous accompagnons en priorité les TPE et PME chalonnaises de la sous-traitance mécanique, du commerce, de l'artisanat et des services, ainsi que les ETI implantées en Zone Nord ou Zone Sud. Audit sur place {{price:audit-flash|flat}}, intervention {{price:intervention-4h|flat}}, code sur mesure — pas de no-code.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chalon-sur-Saône (71) et dans son agglomération (Champforgeuil, Saint-Marcel, Châtenoy-le-Royal, Crissey, Fragnes-La Loyère). Nous accompagnons en priorité les TPE et PME chalonnaises de la sous-traitance mécanique, du commerce, de l'artisanat et des services, ainsi que les ETI implantées en Zone Nord ou Zone Sud. Audit sur place {{price:audit-flash|flat}}, intervention {{price:intervention-4h|flat}}, code sur mesure — pas de no-code.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chalon-sur-Saône (71) et dans son agglomération (Champforgeuil, Saint-Marcel, Châtenoy-le-Royal, Crissey, Fragnes-La Loyère). Nous accompagnons en priorité les TPE et PME chalonnaises de la sous-traitance mécanique, du commerce, de l'artisanat et des services, ainsi que les ETI implantées en Zone Nord ou Zone Sud. Audit sur place {{price:audit-flash|flat}}, intervention {{price:intervention-4h|flat}}, code sur mesure — pas de no-code.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chalon-sur-Saône (71) et dans son agglomération (Champforgeuil, Saint-Marcel, Châtenoy-le-Royal, Crissey, Fragnes-La Loyère). Nous accompagnons en priorité les TPE et PME chalonnaises de la sous-traitance mécanique, du commerce, de l'artisanat et des services, ainsi que les ETI implantées en Zone Nord ou Zone Sud. Audit sur place {{price:audit-flash|flat}}, intervention {{price:intervention-4h|flat}}, code sur mesure — pas de no-code.",
   seoHook: "sous-traitance mécanique, commerce & services",
   ecosystemFr:
     "Chalon-sur-Saône est structurée autour de deux zones industrielles historiques : Zone Nord (post-1950) et Zone Sud (1974). Le tissu économique mélange mécanique et métallurgie (héritage Kodak Pathé, présence Saint-Gobain, Framatome, Pinette Emidecau Industries), commerce de centre-ville, artisanat et services. Le canal du Centre relie la Saône et l'agglo bénéficie de l'axe A6 Paris-Lyon. Les TPE-PME locales dominent largement le nombre d'établissements.",
@@ -51,7 +51,7 @@ export const CHALON_SUR_SAONE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Chalon-sur-Saône des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos documents, recherche sémantique, agents et automatisations. Notre terrain : l'industrie de SaôneOr et du Grand Chalon — sous-traitance des donneurs d'ordre comme Framatome (composants nucléaires lourds, Chalon et Saint-Marcel), agroalimentaire (Vicky Foods), thermique (usine Atlantic de Virey-le-Grand), plasturgie (SGT), commerce et services. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Chalon-sur-Saône, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Chalon-sur-Saône des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos documents, recherche sémantique, agents et automatisations. Notre terrain : l'industrie de SaôneOr et du Grand Chalon — sous-traitance des donneurs d'ordre comme Framatome (composants nucléaires lourds, Chalon et Saint-Marcel), agroalimentaire (Vicky Foods), thermique (usine Atlantic de Virey-le-Grand), plasturgie (SGT), commerce et services. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Chalon-sur-Saône, itérations à distance.",
         whyHere: [
           "Tissu chalonnais à dominante industrielle : sous-traitants et fournisseurs de Framatome (cuves, générateurs de vapeur, projets EPR / Hinkley Point C / Sizewell C), de Saint-Gobain SEVA (superalliages) et des usines de SaôneOr — des portails fournisseurs et catalogues techniques où l'IA fait gagner un temps réel.",
           "Vague d'implantations récentes sur SaôneOr (label France 2030 « clé en main ») : Vicky Foods, Atlantic (pompes à chaleur, Virey-le-Grand), SGT — ces sites neufs ont besoin de sites vitrine, portails RH/recrutement et applications métier dès l'ouverture.",
@@ -108,7 +108,7 @@ export const CHALON_SUR_SAONE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands sites du bassin (nucléaire, thermique Atlantic, logistique A6/Saône) : refonte de plateformes, design system d'entreprise, équipe Axion-IA dédiée en mode produit.",
+              "Programmes pluriannuels pour les grands sites du bassin (nucléaire, thermique Atlantic, logistique A6/Saône) : refonte de plateformes, design system d'entreprise, équipe Axion-IA.com dédiée en mode produit.",
           },
         ],
         faq: [
@@ -137,7 +137,7 @@ export const CHALON_SUR_SAONE_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire du Grand Chalon ou repris en interne — y compris pour les exigences de traçabilité des donneurs d'ordre industriels du bassin.",
       },
       en: {
-        hero: "In Chalon-sur-Saône, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your documents, semantic search, agents and automations. Our turf: the industry of SaôneOr and the Grand Chalon — subcontractors of prime contractors like Framatome (heavy nuclear components, Chalon and Saint-Marcel), food processing (Vicky Foods), thermal (Atlantic's Virey-le-Grand plant), plastics (SGT), retail and services. Quote from 24-48 h depending on complexity, EU hosting, code and data yours. On-site Chalon-sur-Saône kick-off, remote iterations.",
+        hero: "In Chalon-sur-Saône, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your documents, semantic search, agents and automations. Our turf: the industry of SaôneOr and the Grand Chalon — subcontractors of prime contractors like Framatome (heavy nuclear components, Chalon and Saint-Marcel), food processing (Vicky Foods), thermal (Atlantic's Virey-le-Grand plant), plastics (SGT), retail and services. Quote from 24-48 h depending on complexity, EU hosting, code and data yours. On-site Chalon-sur-Saône kick-off, remote iterations.",
         whyHere: [
           "Predominantly industrial Chalon fabric: subcontractors and suppliers of Framatome (vessels, steam generators, EPR / Hinkley Point C / Sizewell C projects), Saint-Gobain SEVA (superalloys) and the SaôneOr factories — supplier portals and technical catalogues where AI saves real time.",
           "Recent wave of openings at SaôneOr (France 2030 'turnkey' label): Vicky Foods, Atlantic (heat pumps, Virey-le-Grand), SGT — these new sites need showcase sites, HR/recruitment portals and business apps from day one.",
@@ -194,7 +194,7 @@ export const CHALON_SUR_SAONE_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes for the area's large sites (nuclear, Atlantic thermal, A6/Saône logistics): platform rebuilds, enterprise design system, dedicated Axion-IA product team.",
+              "Multi-year programmes for the area's large sites (nuclear, Atlantic thermal, A6/Saône logistics): platform rebuilds, enterprise design system, dedicated Axion-IA.com product team.",
           },
         ],
         faq: [
@@ -227,7 +227,7 @@ export const CHALON_SUR_SAONE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Chalon-sur-Saône et son agglomération ?",
+      q: "Axion-IA.com intervient-il à Chalon-sur-Saône et son agglomération ?",
       a: "Oui, nous intervenons à Chalon-sur-Saône (71) et dans les communes proches : Champforgeuil, Saint-Marcel, Châtenoy-le-Royal, Crissey, Fragnes-La Loyère. Nos consultants se déplacent sur site (Zone Nord, Zone Sud, centre-ville) ou interviennent en visio.",
     },
     {
@@ -236,10 +236,10 @@ export const CHALON_SUR_SAONE_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour démarrer une mission IA à Chalon-sur-Saône ?",
-      a: "Williams se déplace à Chalon-sur-Saône sous 5 jours ouvrés après confirmation. L'Audit sur place est restitué sous 7 jours. Les interventions sur site démarrent selon planning convenu (généralement 2 à 4 semaines).",
+      a: "Williams intervient à Chalon-sur-Saône sous 5 jours ouvrés après confirmation. L'Audit sur place est restitué sous 7 jours. Les interventions sur site démarrent selon planning convenu (généralement 2 à 4 semaines).",
     },
     {
-      q: "Comment Axion-IA garantit la conformité RGPD à Chalon ?",
+      q: "Comment Axion-IA.com garantit la conformité RGPD à Chalon ?",
       a: "Conformité RGPD intégrée dès l'audit : cartographie données, base légale, durée conservation, sécurité technique. Hébergement UE (OVH/Scaleway France), DPA fourni. Adapté aux exigences industrielles (traçabilité atelier, données clients).",
     },
     {

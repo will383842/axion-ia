@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MONTARGIS_COPY: VilleCopy = {
   pitchFr:
-    "Montargis (45), sous-prefecture du Loiret surnommee la Venise du Gatinais pour ses canaux, est un pole economique du sud de l'Ile-de-France elargie. Tissu de TPE et PME du commerce, de l'agroalimentaire, des services aux entreprises, de l'artisanat et du tourisme fluvial. Axion-IA y intervient pour tous types d'activites.",
+    "Montargis (45), sous-prefecture du Loiret surnommee la Venise du Gatinais pour ses canaux, est un pole economique du sud de l'Ile-de-France elargie. Tissu de TPE et PME du commerce, de l'agroalimentaire, des services aux entreprises, de l'artisanat et du tourisme fluvial. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Montargis (45), sous-prefecture du Loiret surnommee la Venise du Gatinais pour ses canaux, est un pole economique du sud de l'Ile-de-France elargie. Tissu de TPE et PME du commerce, de l'agroalimentaire, des services aux entreprises, de l'artisanat et du tourisme fluvial. Axion-IA y intervient pour tous types d'activites.",
+    "Montargis (45), sous-prefecture du Loiret surnommee la Venise du Gatinais pour ses canaux, est un pole economique du sud de l'Ile-de-France elargie. Tissu de TPE et PME du commerce, de l'agroalimentaire, des services aux entreprises, de l'artisanat et du tourisme fluvial. Axion-IA.com y intervient pour tous types d'activites.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Montargis (45). Nous accompagnons TPE et PME : commercants, artisans, PME agroalimentaires, prestataires de services et acteurs du tourisme de cette sous-prefecture du Loiret. Audit sur place des {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Montargis (45). Nous accompagnons TPE et PME : commercants, artisans, PME agroalimentaires, prestataires de services et acteurs du tourisme de cette sous-prefecture du Loiret. Audit sur place des {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Montargis (45). Nous accompagnons TPE et PME : commercants, artisans, PME agroalimentaires, prestataires de services et acteurs du tourisme de cette sous-prefecture du Loiret. Audit sur place des {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Montargis (45). Nous accompagnons TPE et PME : commercants, artisans, PME agroalimentaires, prestataires de services et acteurs du tourisme de cette sous-prefecture du Loiret. Audit sur place des {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Montargis est la sous-prefecture du Loiret, surnommee la Venise du Gatinais grace a ses 131 ponts et passerelles enjambant canaux et rivieres. Pole economique du Gatinais, son tissu repose sur le commerce de centre-ville, l'agroalimentaire (celebres pralines de Montargis), les services aux entreprises, l'artisanat et le tourisme fluvial. Communes voisines : Amilly, Chalette-sur-Loing, Villemandeur, Pannes, Conflans-sur-Loing.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const MONTARGIS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Montargis et dans le Gatinais ?",
-      a: "Oui, Axion-IA intervient a Montargis et dans tout le bassin montargois (Amilly, Chalette-sur-Loing, Villemandeur, Pannes). Nos consultants rejoignent Montargis via la gare TER ou l'A77 depuis Paris en 1 h 15.",
+      q: "Axion-IA.com intervient-il a Montargis et dans le Gatinais ?",
+      a: "Oui, Axion-IA.com intervient a Montargis et dans tout le bassin montargois (Amilly, Chalette-sur-Loing, Villemandeur, Pannes). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA a Montargis ?",

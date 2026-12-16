@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LACANAU_COPY: VilleCopy = {
   pitchFr:
-    "Lacanau (33), station balnéaire océane réputée pour le surf et son lac, allie tourisme de plein air, hôtellerie-restauration saisonnière, artisanat BTP et commerces. Axion-IA y intervient pour tous types d'activités de la côte médocaine.",
+    "Lacanau (33), station balnéaire océane réputée pour le surf et son lac, allie tourisme de plein air, hôtellerie-restauration saisonnière, artisanat BTP et commerces. Axion-IA.com y intervient pour tous types d'activités de la côte médocaine.",
   pitchEn:
-    "Lacanau (33), station balnéaire océane réputée pour le surf et son lac, allie tourisme de plein air, hôtellerie-restauration saisonnière, artisanat BTP et commerces. Axion-IA y intervient pour tous types d'activités de la côte médocaine.",
+    "Lacanau (33), station balnéaire océane réputée pour le surf et son lac, allie tourisme de plein air, hôtellerie-restauration saisonnière, artisanat BTP et commerces. Axion-IA.com y intervient pour tous types d'activités de la côte médocaine.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lacanau (33). Nous accompagnons TPE et PME de la station balnéaire : écoles de surf, hébergeurs touristiques, restaurateurs, commerçants saisonniers, artisans BTP et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lacanau (33). Nous accompagnons TPE et PME de la station balnéaire : écoles de surf, hébergeurs touristiques, restaurateurs, commerçants saisonniers, artisans BTP et professions libérales. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lacanau (33). Nous accompagnons TPE et PME de la station balnéaire : écoles de surf, hébergeurs touristiques, restaurateurs, commerçants saisonniers, artisans BTP et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lacanau (33). Nous accompagnons TPE et PME de la station balnéaire : écoles de surf, hébergeurs touristiques, restaurateurs, commerçants saisonniers, artisans BTP et professions libérales. Audit sur place sur mesure.",
   seoHook: "tourisme surf & hébergement saisonnier",
   ecosystemFr:
     "Lacanau est une station balnéaire océane du Médoc, célèbre pour le Lacanau Pro (surf). Économie saisonnière : surf schools, campings, résidences touristiques, restaurants, commerces de plage. Lac de Lacanau (activités nautiques). Artisanat BTP et professions libérales toute l'année.",
@@ -48,8 +48,8 @@ export const LACANAU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Lacanau ?",
-      a: "Oui, Axion-IA intervient à Lacanau et sur la côte médocaine (Carcans, Hourtin, Le Porge). Nos consultants se déplacent depuis Bordeaux (50 min) ou Paris (TGV 2h + 50 min).",
+      q: "Axion-IA.com intervient-il à Lacanau ?",
+      a: "Oui, Axion-IA.com intervient à Lacanau et sur la côte médocaine (Carcans, Hourtin, Le Porge). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Lacanau  ?",
@@ -65,7 +65,7 @@ export const LACANAU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Lacanau ?",
-      a: "Nos consultants interviennent dans vos locaux ou en visio. Depuis Bordeaux (50 min). Missions adaptées aux saisonnalités touristiques.",
+      a: "Nos consultants interviennent dans vos locaux ou en visio. Missions adaptées aux saisonnalités touristiques.",
     },
   ],
 };

@@ -11,19 +11,28 @@
 
 import type { Metadata } from "next";
 
-import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
+import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
-import { OUTILS_RESERVES } from "@/features/apporteurs-reseau/outils-communication";
+import {
+  OUTILS_RESERVES,
+  textePageEnLigne,
+} from "@/features/apporteurs-reseau/outils-communication";
+import {
+  lireAccordPage,
+  lireVuePageEquipe,
+} from "@/features/apporteurs-reseau/page-equipe-lecture";
+import { SITE_URL } from "@/lib/site-url";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
 import { Coquille, EcranEtat } from "../Coquille";
+import { EspaceCadre } from "../EspaceCadre";
 
 import { OutilsCommunication } from "./OutilsCommunication";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "Mes outils de communication — Axion-IA" },
+  title: { absolute: "Mes outils de communication — Axion-IA.com" },
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
 };
@@ -35,7 +44,7 @@ interface PageProps {
 export default async function OutilsCommunicationPage({ params }: PageProps) {
   const { id, jeton } = await params;
   const dossier =
-    id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierParLien(id, jeton);
+    id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierOuAccueil(id, jeton);
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") {
     return (
       <Coquille>
@@ -48,24 +57,60 @@ export default async function OutilsCommunicationPage({ params }: PageProps) {
     );
   }
   const nomComplet = `${dossier.prenom} ${dossier.nom}`.trim();
+  const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
+  // [F2b] Page en ligne : un texte court et facultatif avec son adresse. Lecture jamais bloquante.
+  const vuePage = await lireVuePageEquipe(dossier).catch(() => null);
+  const textePage =
+    vuePage?.etat === "en_ligne" && vuePage.slug
+      ? textePageEnLigne(await lireAccordPage(dossier), `${SITE_URL}/fr/equipe/${vuePage.slug}`)
+      : null;
 
   return (
-    <Coquille titre="Mes outils de communication">
+    <EspaceCadre
+      actif="documents"
+      base={base}
+      id={dossier.id}
+      jeton={jeton}
+      prenom={dossier.prenom}
+      titre="Mes outils de communication"
+    >
       <p className="text-fg-soft mt-5 text-[16px] leading-relaxed">
-        Des pièces prêtes à l&apos;emploi, conformes à la charte de marque : téléchargez-les ou
-        copiez-les, sans rien retoucher. La mention « apporteur d&apos;affaires indépendant » y
-        figure déjà.
+        Prêtes à l&apos;emploi : téléchargez ou copiez, sans rien retoucher. La mention «
+        Collaborateur Axion-IA.com » y figure déjà.
       </p>
-      <OutilsCommunication
-        nomComplet={nomComplet}
-        lienCharte={`/apporteur/dossier/${dossier.id}/${jeton}/charte`}
-      />
+      {textePage ? (
+        <section
+          className="bg-paper border-border mt-5 rounded-2xl border p-4"
+          aria-labelledby="page-en-ligne"
+        >
+          <h2 id="page-en-ligne" className="font-serif text-[20px] font-medium">
+            Ma page web
+          </h2>
+          <p className="mt-1 text-[16px]">
+            Un texte prêt à publier, si vous le souhaitez. Vous pouvez le modifier librement.
+          </p>
+          <textarea
+            readOnly
+            rows={4}
+            value={textePage}
+            aria-label="Texte prêt à publier"
+            className="border-border bg-sand mt-3 w-full rounded-xl border p-3 text-[16px]"
+          />
+          <a
+            href={`${base}/ma-page`}
+            className="text-terracotta-deep mt-3 inline-flex min-h-[48px] items-center text-[17px] font-bold underline underline-offset-4"
+          >
+            Mon QR code et ma page web
+          </a>
+        </section>
+      ) : null}
+      <OutilsCommunication nomComplet={nomComplet} lienCharte={`${base}/charte`} />
       <a
-        href={`/apporteur/dossier/${dossier.id}/${jeton}`}
+        href={base}
         className="text-terracotta-deep mt-8 inline-flex min-h-[48px] items-center gap-2 text-[17px] font-bold underline underline-offset-4"
       >
         ← Retour à mon espace
       </a>
-    </Coquille>
+    </EspaceCadre>
   );
 }

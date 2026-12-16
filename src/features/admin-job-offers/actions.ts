@@ -50,6 +50,8 @@ function pingOfferIndexing(
 ): void {
   const url = `${SITE_URL}/fr/carrieres/${slug}`;
   pingIndexNow([url], `joboffer:${event}`);
+  // Toute offre publiée porte un JobPosting (décision de Will, 09/12/2026), vivier compris :
+  // même chemin pour toutes, URL_UPDATED à la publication, URL_DELETED à l'archivage.
   // Guard : sur publish, ne pinger Google que si l'offre est réellement indexable.
   if (event === "publish" && offer && !isJobOfferIndexable(offer)) return;
   void enqueueGoogleIndexingForUrls({

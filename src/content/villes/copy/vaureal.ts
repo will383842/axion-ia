@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VAUREAL_COPY: VilleCopy = {
   pitchFr:
-    "Vauréal, commune résidentielle du Val-d'Oise (95) au cœur de la ville nouvelle de Cergy-Pontoise. Tissu TPE artisans, commerçants de quartier, PME de services, professions libérales et indépendants. Axion-IA opère pour toutes les structures économiques de la commune du bassin Cergy-Pontoise.",
+    "Vauréal, commune résidentielle du Val-d'Oise (95) au cœur de la ville nouvelle de Cergy-Pontoise. Tissu TPE artisans, commerçants de quartier, PME de services, professions libérales et indépendants. Axion-IA.com opère pour toutes les structures économiques de la commune du bassin Cergy-Pontoise.",
   pitchEn:
-    "Vauréal, commune résidentielle du Val-d'Oise (95) au cœur de la ville nouvelle de Cergy-Pontoise. Tissu TPE artisans, commerçants de quartier, PME de services, professions libérales et indépendants. Axion-IA opère pour toutes les structures économiques de la commune du bassin Cergy-Pontoise.",
+    "Vauréal, commune résidentielle du Val-d'Oise (95) au cœur de la ville nouvelle de Cergy-Pontoise. Tissu TPE artisans, commerçants de quartier, PME de services, professions libérales et indépendants. Axion-IA.com opère pour toutes les structures économiques de la commune du bassin Cergy-Pontoise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vauréal (95). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, PME de services, professions libérales et indépendants de l'agglomération Cergy-Pontoise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vauréal (95). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, PME de services, professions libérales et indépendants de l'agglomération Cergy-Pontoise. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vauréal (95). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, PME de services, professions libérales et indépendants de l'agglomération Cergy-Pontoise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vauréal (95). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, PME de services, professions libérales et indépendants de l'agglomération Cergy-Pontoise. Audit sur place sur mesure.",
   seoHook: "artisanat rénovation & commerce quartier",
   ecosystemFr:
     "Vauréal est une commune résidentielle de la ville nouvelle de Cergy-Pontoise (200 000 hab), entre Jouy-le-Moutier et Cergy. Son tissu économique s'appuie sur les commerces de quartier, TPE artisanales, PME de services aux entreprises, professions libérales et indépendants. Accès direct RER A branche Cergy.",
@@ -48,8 +48,8 @@ export const VAUREAL_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Vauréal dans le Val-d'Oise ?",
-      a: "Oui, Axion-IA intervient à Vauréal et dans toute l'agglomération Cergy-Pontoise (Cergy, Jouy-le-Moutier, Pontoise, Osny, Saint-Ouen-l'Aumône). Nos consultants se déplacent sur site ou en visio.",
+      q: "Axion-IA.com intervient-il à Vauréal dans le Val-d'Oise ?",
+      a: "Oui, Axion-IA.com intervient à Vauréal et dans toute l'agglomération Cergy-Pontoise (Cergy, Jouy-le-Moutier, Pontoise, Osny, Saint-Ouen-l'Aumône). Nos consultants se déplacent sur site ou en visio.",
     },
     {
       q: "Quel est le prix d'un audit IA à Vauréal ?",

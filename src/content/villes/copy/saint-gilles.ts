@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_GILLES_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Gilles (30), porte de la Petite Camargue gardoise, abrite une abbatiale classée UNESCO (chemin de Compostelle). Tissu TPE/PME agriculture Camargue (riz, taureaux, chevaux), viticulture Costières de Nîmes, commerces, artisanat et tourisme patrimonial. Axion-IA y déploie son expertise pour toutes les organisations de la Petite Camargue.",
+    "Saint-Gilles (30), porte de la Petite Camargue gardoise, abrite une abbatiale classée UNESCO (chemin de Compostelle). Tissu TPE/PME agriculture Camargue (riz, taureaux, chevaux), viticulture Costières de Nîmes, commerces, artisanat et tourisme patrimonial. Axion-IA.com y déploie son expertise pour toutes les organisations de la Petite Camargue.",
   pitchEn:
-    "Saint-Gilles (30), porte de la Petite Camargue gardoise, abrite une abbatiale classée UNESCO (chemin de Compostelle). Tissu TPE/PME agriculture Camargue (riz, taureaux, chevaux), viticulture Costières de Nîmes, commerces, artisanat et tourisme patrimonial. Axion-IA y déploie son expertise pour toutes les organisations de la Petite Camargue.",
+    "Saint-Gilles (30), porte de la Petite Camargue gardoise, abrite une abbatiale classée UNESCO (chemin de Compostelle). Tissu TPE/PME agriculture Camargue (riz, taureaux, chevaux), viticulture Costières de Nîmes, commerces, artisanat et tourisme patrimonial. Axion-IA.com y déploie son expertise pour toutes les organisations de la Petite Camargue.",
   directAnswerFr:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Saint-Gilles (30). Nous accompagnons les TPE, PME et ETI locales : exploitants agricoles Camargue, viticulteurs Costières de Nîmes, commerçants, artisans, acteurs touristiques et professions libérales de la Petite Camargue gardoise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Saint-Gilles (30). Nous accompagnons les TPE, PME et ETI locales : exploitants agricoles Camargue, viticulteurs Costières de Nîmes, commerçants, artisans, acteurs touristiques et professions libérales de la Petite Camargue gardoise. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Saint-Gilles (30). Nous accompagnons les TPE, PME et ETI locales : exploitants agricoles Camargue, viticulteurs Costières de Nîmes, commerçants, artisans, acteurs touristiques et professions libérales de la Petite Camargue gardoise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Saint-Gilles (30). Nous accompagnons les TPE, PME et ETI locales : exploitants agricoles Camargue, viticulteurs Costières de Nîmes, commerçants, artisans, acteurs touristiques et professions libérales de la Petite Camargue gardoise. Audit sur place sur mesure.",
   seoHook: "agriculture camargue & viticulture costières",
   ecosystemFr:
     "Saint-Gilles (~14 700 hab) est la porte de la Petite Camargue gardoise, à 20 min de Nîmes. Agriculture camarguaise (riziculture, élevage taureau/cheval), viticulture Costières de Nîmes, tourisme patrimonial (abbatiale UNESCO), commerces et artisanat. Économie agri-touristique structurante.",
@@ -48,8 +48,8 @@ export const SAINT_GILLES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Gilles et en Petite Camargue ?",
-      a: "Oui, Axion-IA intervient à Saint-Gilles et dans toute la Petite Camargue gardoise (Vauvert, Aimargues, Beauvoisin, Le Grau-du-Roi). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Gilles et en Petite Camargue ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Gilles et dans toute la Petite Camargue gardoise (Vauvert, Aimargues, Beauvoisin, Le Grau-du-Roi). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les agriculteurs de la Camargue gardoise ?",

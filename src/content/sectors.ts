@@ -1,7 +1,7 @@
 /**
  * SSOT — Secteurs CLIENT (industrie du client : santé / BTP / juridique…).
  *
- * ⚠️ NE PAS confondre avec les 5 ACTIVITÉS Axion-IA (`ServiceSector` /
+ * ⚠️ NE PAS confondre avec les 5 ACTIVITÉS Axion-IA.com (`ServiceSector` /
  * `Verticale` : audits / interventions_formations / implementations / un_a_un /
  * sites_web_augmentes — cf. `src/content/knowledge/services.ts`).
  *

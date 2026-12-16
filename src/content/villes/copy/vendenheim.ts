@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VENDENHEIM_COPY: VilleCopy = {
   pitchFr:
-    "Vendenheim (67), commune de 6 137 habitants en Bas-Rhin, située au nord de l'agglomération de Strasbourg, est ancrée dans un dense tissu de zones d'activités économiques, logistique et commerciales. Tissu TPE/PME logistique, services aux entreprises, commerces, artisanat, industrie légère. Axion-IA collabore avec toutes les structures locales.",
+    "Vendenheim (67), commune de 6 137 habitants en Bas-Rhin, située au nord de l'agglomération de Strasbourg, est ancrée dans un dense tissu de zones d'activités économiques, logistique et commerciales. Tissu TPE/PME logistique, services aux entreprises, commerces, artisanat, industrie légère. Axion-IA.com collabore avec toutes les structures locales.",
   pitchEn:
-    "Vendenheim (67), commune de 6 137 habitants en Bas-Rhin, située au nord de l'agglomération de Strasbourg, est ancrée dans un dense tissu de zones d'activités économiques, logistique et commerciales. Tissu TPE/PME logistique, services aux entreprises, commerces, artisanat, industrie légère. Axion-IA collabore avec toutes les structures locales.",
+    "Vendenheim (67), commune de 6 137 habitants en Bas-Rhin, située au nord de l'agglomération de Strasbourg, est ancrée dans un dense tissu de zones d'activités économiques, logistique et commerciales. Tissu TPE/PME logistique, services aux entreprises, commerces, artisanat, industrie légère. Axion-IA.com collabore avec toutes les structures locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vendenheim (67). Nous accompagnons tous types d'activités : TPE/PME logistique et services aux entreprises du nord strasbourgeois, artisans, commerces, industriels légers et acteurs économiques des zones d'activités de l'Eurométropole.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vendenheim (67). Nous accompagnons tous types d'activités : TPE/PME logistique et services aux entreprises du nord strasbourgeois, artisans, commerces, industriels légers et acteurs économiques des zones d'activités de l'Eurométropole.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vendenheim (67). Nous accompagnons tous types d'activités : TPE/PME logistique et services aux entreprises du nord strasbourgeois, artisans, commerces, industriels légers et acteurs économiques des zones d'activités de l'Eurométropole.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vendenheim (67). Nous accompagnons tous types d'activités : TPE/PME logistique et services aux entreprises du nord strasbourgeois, artisans, commerces, industriels légers et acteurs économiques des zones d'activités de l'Eurométropole.",
   ecosystemFr:
     "Vendenheim est une commune de l'Eurométropole de Strasbourg située au nord, marquée par d'importantes zones d'activités économiques, logistique, commerce de gros et industrie légère. Tissu TPE/PME logistique, services aux entreprises, artisanat, commerces de proximité, intégré au bassin de vie strasbourgeois.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const VENDENHEIM_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Vendenheim ?",
-      a: "Oui, Axion-IA intervient à Vendenheim et dans le nord de l'Eurométropole strasbourgeoise (Strasbourg, Schiltigheim, Reichstett, Mundolsheim). Consultants via A4/A35 ou tram. Accès direct aux zones d'activités.",
+      q: "Axion-IA.com intervient-il à Vendenheim ?",
+      a: "Oui, Axion-IA.com intervient à Vendenheim et dans le nord de l'Eurométropole strasbourgeoise (Strasbourg, Schiltigheim, Reichstett, Mundolsheim).",
     },
     {
       q: "Travaillez-vous avec les TPE/PME logistique et commerce de gros ?",
@@ -65,7 +65,7 @@ export const VENDENHEIM_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Vendenheim ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Vendenheim est desservie par les autoroutes A4/A35 et le tram strasbourgeois, à 15 min de la gare TGV de Strasbourg et au plus près des zones d'activités.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

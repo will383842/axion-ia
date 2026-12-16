@@ -19,12 +19,18 @@ import {
   buildPrimaryImageOfPage,
   buildWebPageJsonLd,
 } from "@/lib/seo";
+import { TermesGlossaireLies } from "@/components/marketing/TermesGlossaireLies";
+import { termesPourOffre } from "@/content/maillage-glossaire";
 
 interface Props {
   params: Promise<{ locale: string }>;
 }
 
 const SLUG = "chatbot" as const;
+
+// ISR (plan infographies S-3, D7) : sans `revalidate`, la page était figée au build, quand la base est un
+// bouchon : une infographie reçue ensuite n'y apparaîtrait qu'au déploiement suivant.
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -104,6 +110,7 @@ export default async function ChatbotPage({ params }: Props) {
       />
 
       <ImplementationSubPageExtras isFr={isFr} slug={SLUG} />
+      <TermesGlossaireLies locale={locale} termes={termesPourOffre("implementation", SLUG)} />
     </>
   );
 }

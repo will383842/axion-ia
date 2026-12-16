@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MERVILLE_COPY: VilleCopy = {
   pitchFr:
-    "Merville (59), commune française du département du Nord (région Hauts-de-France) en Flandre française sur les bords de la Lys, est un pôle agricole de la plaine de la Lys (maraîchage, élevage, cultures) avec aérodrome Merville-Calonne. Tissu TPE exploitations agricoles, PME agroalimentaire et services, commerces, artisans BTP, services aux entreprises. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Merville (59), commune française du département du Nord (région Hauts-de-France) en Flandre française sur les bords de la Lys, est un pôle agricole de la plaine de la Lys (maraîchage, élevage, cultures) avec aérodrome Merville-Calonne. Tissu TPE exploitations agricoles, PME agroalimentaire et services, commerces, artisans BTP, services aux entreprises. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   pitchEn:
-    "Merville (59), commune française du département du Nord (région Hauts-de-France) en Flandre française sur les bords de la Lys, est un pôle agricole de la plaine de la Lys (maraîchage, élevage, cultures) avec aérodrome Merville-Calonne. Tissu TPE exploitations agricoles, PME agroalimentaire et services, commerces, artisans BTP, services aux entreprises. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Merville (59), commune française du département du Nord (région Hauts-de-France) en Flandre française sur les bords de la Lys, est un pôle agricole de la plaine de la Lys (maraîchage, élevage, cultures) avec aérodrome Merville-Calonne. Tissu TPE exploitations agricoles, PME agroalimentaire et services, commerces, artisans BTP, services aux entreprises. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Merville (59). Nous accompagnons tous types d'activités : TPE exploitations agricoles maraîchage/élevage plaine de la Lys, PME agroalimentaire et services, commerçants, artisans BTP et services aux entreprises de la Flandre française entre Béthune et Hazebrouck.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Merville (59). Nous accompagnons tous types d'activités : TPE exploitations agricoles maraîchage/élevage plaine de la Lys, PME agroalimentaire et services, commerçants, artisans BTP et services aux entreprises de la Flandre française entre Béthune et Hazebrouck.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Merville (59). Nous accompagnons tous types d'activités : TPE exploitations agricoles maraîchage/élevage plaine de la Lys, PME agroalimentaire et services, commerçants, artisans BTP et services aux entreprises de la Flandre française entre Béthune et Hazebrouck.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Merville (59). Nous accompagnons tous types d'activités : TPE exploitations agricoles maraîchage/élevage plaine de la Lys, PME agroalimentaire et services, commerçants, artisans BTP et services aux entreprises de la Flandre française entre Béthune et Hazebrouck.",
   seoHook: "agriculture & agroalimentaire transformation",
   ecosystemFr:
     "Merville est positionnée en Flandre française sur les bords de la Lys, entre Béthune (15 min sud) et Hazebrouck (15 min nord). Pôle agricole de la plaine de la Lys structuré autour du maraîchage, élevage et grandes cultures, avec aérodrome Merville-Calonne. Tissu TPE/PME exploitations agricoles, agroalimentaire, commerces de proximité, artisans BTP, services. Accès A25 vers Lille (35 min), proche Belgique frontalière.",
@@ -48,8 +48,8 @@ export const MERVILLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Merville et plaine de la Lys ?",
-      a: "Oui, Axion-IA intervient à Merville et toute la plaine de la Lys (Estaires, Laventie, Hazebrouck, Bailleul). Nos consultants viennent de Lille (35 min A25), Béthune (15 min) ou en visio selon vos contraintes.",
+      q: "Axion-IA.com intervient-il à Merville et plaine de la Lys ?",
+      a: "Oui, Axion-IA.com intervient à Merville et toute la plaine de la Lys (Estaires, Laventie, Hazebrouck, Bailleul). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les exploitations agricoles flamandes ?",
@@ -64,8 +64,8 @@ export const MERVILLE_COPY: VilleCopy = {
       a: "Pour les TPE artisans BTP et commerçants à Merville, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : automatisation devis, agents IA prise de RDV, classification photos chantiers, gestion stocks, marketing local.",
     },
     {
-      q: "Comment se passe une mission depuis Lille ou Béthune ?",
-      a: "Nos consultants viennent de Lille (35 min A25), Béthune (15 min) ou Hazebrouck (15 min). Pour les multi-jours, hébergement local possible.",
+      q: "Comment se déroule une mission Axion-IA.com à Merville ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

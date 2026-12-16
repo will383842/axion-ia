@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLEFRANCHE_SUR_SAONE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Villefranche-sur-Saône (69), capitale du Beaujolais. Entre négoce du vin, industrie agroalimentaire, commerce de gros et logistique le long de la Saône, Caladois et Beaujolais forment un bassin productif dense. Nous y déployons une IA concrète au service des petites structures rhodaniennes.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Villefranche-sur-Saône (69), capitale du Beaujolais. Entre négoce du vin, industrie agroalimentaire, commerce de gros et logistique le long de la Saône, Caladois et Beaujolais forment un bassin productif dense. Nous y déployons une IA concrète au service des petites structures rhodaniennes.",
   pitchEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Villefranche-sur-Saône (69), capitale du Beaujolais. Entre négoce du vin, industrie agroalimentaire, commerce de gros et logistique le long de la Saône, Caladois et Beaujolais forment un bassin productif dense. Nous y déployons une IA concrète au service des petites structures rhodaniennes.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Villefranche-sur-Saône (69), capitale du Beaujolais. Entre négoce du vin, industrie agroalimentaire, commerce de gros et logistique le long de la Saône, Caladois et Beaujolais forment un bassin productif dense. Nous y déployons une IA concrète au service des petites structures rhodaniennes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villefranche-sur-Saône (69), dans le Rhône. Nous accompagnons en priorité les TPE puis les PME du Beaujolais : domaines viticoles et négoce du vin, agroalimentaire, commerce de gros, artisans et commerces. Audit sur place sur site, tarifs publics, intervention partout en France. Les ETI restent un cas marginal de notre clientèle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villefranche-sur-Saône (69), dans le Rhône. Nous accompagnons en priorité les TPE puis les PME du Beaujolais : domaines viticoles et négoce du vin, agroalimentaire, commerce de gros, artisans et commerces. Audit sur place sur site, tarifs publics, intervention partout en France. Les ETI restent un cas marginal de notre clientèle.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villefranche-sur-Saône (69), dans le Rhône. Nous accompagnons en priorité les TPE puis les PME du Beaujolais : domaines viticoles et négoce du vin, agroalimentaire, commerce de gros, artisans et commerces. Audit sur place sur site, tarifs publics, intervention partout en France. Les ETI restent un cas marginal de notre clientèle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villefranche-sur-Saône (69), dans le Rhône. Nous accompagnons en priorité les TPE puis les PME du Beaujolais : domaines viticoles et négoce du vin, agroalimentaire, commerce de gros, artisans et commerces. Audit sur place sur site, tarifs publics, intervention partout en France. Les ETI restent un cas marginal de notre clientèle.",
   seoHook: "vin & négoce du Beaujolais",
   ecosystemFr:
     "Villefranche-sur-Saône, capitale du Beaujolais, structure un bassin viticole et productif majeur du Rhône. Domaines, maisons de négoce du vin et coopératives côtoient l'industrie agroalimentaire, le commerce de gros et la logistique facilités par la Saône et l'A6. Autour de ce socle gravite un tissu dense de TPE artisanales et de commerces, terrain idéal pour des automatisations IA pragmatiques au service des petites entreprises caladoises.",
@@ -53,7 +53,7 @@ export const VILLEFRANCHE_SUR_SAONE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA pour les entreprises de Villefranche-sur-Saône (69), capitale du Beaujolais. Ici, le besoin web est très concret : portails B2B de commande pour le négoce du vin et le commerce de gros, boutiques en ligne pour les domaines et les marques agroalimentaires, plateformes logistiques pour les acteurs de la Z.I. Nord-Est et du port fluvial sur la Saône. La ville a même créé l'incubateur e-cité, dédié aux start-up de la vente en ligne — preuve que le e-commerce caladois est un vrai métier. Nous y déployons UX/UI, développement mobile, e-commerce multi-CMS et IA (chatbot, recherche sémantique, recommandation) sur du code maîtrisé, hébergé dans l'Union européenne et conforme RGPD.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour les entreprises de Villefranche-sur-Saône (69), capitale du Beaujolais. Ici, le besoin web est très concret : portails B2B de commande pour le négoce du vin et le commerce de gros, boutiques en ligne pour les domaines et les marques agroalimentaires, plateformes logistiques pour les acteurs de la Z.I. Nord-Est et du port fluvial sur la Saône. La ville a même créé l'incubateur e-cité, dédié aux start-up de la vente en ligne — preuve que le e-commerce caladois est un vrai métier. Nous y déployons UX/UI, développement mobile, e-commerce multi-CMS et IA (chatbot, recherche sémantique, recommandation) sur du code maîtrisé, hébergé dans l'Union européenne et conforme RGPD.",
         whyHere: [
           "Le négoce et le commerce de gros structurent le bassin caladois : maisons comme Mommessin (Blacé) ou Bouchard Aîné, cave coopérative Oedoria, distributeurs et grossistes des 25 ZAE de l'agglomération. Ces acteurs ont besoin de portails B2B de commande, de catalogues connectés à leur gestion et de tarifs clients dynamiques — pas d'une vitrine décorative.",
           "Villefranche a lancé e-cité, un incubateur entièrement dédié aux start-up du e-commerce. Nous parlons le même langage que ces porteurs de projet : tunnel d'achat, marketplace, SaaS de vente en ligne, intégration paiement et logistique — et nous y greffons l'IA (moteur de recommandation, recherche sémantique produit, support client automatisé).",
@@ -82,9 +82,9 @@ export const VILLEFRANCHE_SUR_SAONE_COPY: VilleCopy = {
               "Tests sur vos vraies données et formation de votre équipe (commercial, web, expédition) à l'administration du site. Vous repartez autonome, avec la documentation et les accès à votre nom.",
           },
           {
-            step: "Mise en ligne et suivi",
+            step: "Mise en ligne",
             detail:
-              "Déploiement sur hébergement Union européenne conforme RGPD, suivi des performances (Web Vitals, conversion) et ajustements. Maintenance optionnelle, jamais imposée.",
+              "Déploiement sur hébergement Union européenne conforme RGPD. Maintenance optionnelle, jamais imposée.",
           },
         ],
         pricing: [
@@ -139,7 +139,7 @@ export const VILLEFRANCHE_SUR_SAONE_COPY: VilleCopy = {
           "Devis à partir de 24-48 h selon la complexité. Hébergement Union européenne conforme RGPD par défaut, code et données restant intégralement votre propriété, sans verrou éditeur ni dépendance contractuelle obligatoire. Nous couvrons l'ensemble de la chaîne — UX/UI, développement mobile, e-commerce multi-CMS et IA — avec un kick-off sur place à Villefranche-sur-Saône. Les performances (Web Vitals, accessibilité, conformité) sont vérifiées avant mise en ligne ; maintenance et évolutions restent optionnelles, exécutables par vos équipes ou tout intégrateur de votre choix.",
       },
       en: {
-        hero: "Axion-IA builds AI-augmented websites and SaaS platforms for businesses in Villefranche-sur-Saône (69), capital of the Beaujolais. Here the web need is very concrete: B2B ordering portals for wine merchants and wholesalers, online stores for estates and food brands, logistics platforms for players in the Z.I. Nord-Est industrial zone and the river port on the Saône. The city even created the e-cité incubator, dedicated to online-sales start-ups — proof that local e-commerce is a real trade. We deploy UX/UI, mobile development, multi-CMS e-commerce and AI (chatbot, semantic search, recommendation) on owned code, hosted in the European Union and GDPR-compliant.",
+        hero: "Axion-IA.com builds AI-augmented websites and SaaS platforms for businesses in Villefranche-sur-Saône (69), capital of the Beaujolais. Here the web need is very concrete: B2B ordering portals for wine merchants and wholesalers, online stores for estates and food brands, logistics platforms for players in the Z.I. Nord-Est industrial zone and the river port on the Saône. The city even created the e-cité incubator, dedicated to online-sales start-ups — proof that local e-commerce is a real trade. We deploy UX/UI, mobile development, multi-CMS e-commerce and AI (chatbot, semantic search, recommendation) on owned code, hosted in the European Union and GDPR-compliant.",
         whyHere: [
           "Wine merchanting and wholesale trade structure the Caladois economy: houses such as Mommessin (Blacé) or Bouchard Aîné, the Oedoria cooperative cellar, and distributors across the agglomeration's 25 business zones. These players need B2B ordering portals, catalogues connected to their management systems and dynamic customer pricing — not a decorative showcase.",
           "Villefranche launched e-cité, an incubator entirely dedicated to e-commerce start-ups. We speak the same language as these founders: checkout funnel, marketplace, online-sales SaaS, payment and logistics integration — with AI grafted on (recommendation engine, semantic product search, automated customer support).",
@@ -168,9 +168,9 @@ export const VILLEFRANCHE_SUR_SAONE_COPY: VilleCopy = {
               "Testing on your real data and training your team (sales, web, shipping) to administer the site. You leave autonomous, with documentation and access in your name.",
           },
           {
-            step: "Go-live and follow-up",
+            step: "Go-live",
             detail:
-              "Deployment on GDPR-compliant European Union hosting, performance tracking (Web Vitals, conversion) and adjustments. Optional maintenance, never imposed.",
+              "Deployment on GDPR-compliant European Union hosting. Optional maintenance, never imposed.",
           },
         ],
         pricing: [
@@ -229,8 +229,8 @@ export const VILLEFRANCHE_SUR_SAONE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Villefranche-sur-Saône ?",
-      a: "Oui, Axion-IA intervient à Villefranche-sur-Saône et dans tout le Beaujolais. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Villefranche-sur-Saône ?",
+      a: "Oui, Axion-IA.com intervient à Villefranche-sur-Saône et dans tout le Beaujolais. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Combien coûte un audit IA à Villefranche-sur-Saône ?",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CARRIERES_SUR_SEINE_COPY: VilleCopy = {
   pitchFr:
-    "Carrières-sur-Seine (78), commune résidentielle des Yvelines à 6 km de Paris, ancien site de carrières de pierre devenu quartier prisé en bord de Seine. Tissu TPE commerces et artisanat, PME services et conseil, professions libérales, immobilier, restauration. Axion-IA y intervient pour tous types d'activités.",
+    "Carrières-sur-Seine (78), commune résidentielle des Yvelines à 6 km de Paris, ancien site de carrières de pierre devenu quartier prisé en bord de Seine. Tissu TPE commerces et artisanat, PME services et conseil, professions libérales, immobilier, restauration. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Carrières-sur-Seine (78), commune résidentielle des Yvelines à 6 km de Paris, ancien site de carrières de pierre devenu quartier prisé en bord de Seine. Tissu TPE commerces et artisanat, PME services et conseil, professions libérales, immobilier, restauration. Axion-IA y intervient pour tous types d'activités.",
+    "Carrières-sur-Seine (78), commune résidentielle des Yvelines à 6 km de Paris, ancien site de carrières de pierre devenu quartier prisé en bord de Seine. Tissu TPE commerces et artisanat, PME services et conseil, professions libérales, immobilier, restauration. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Carrières-sur-Seine (78). Nous accompagnons TPE et PME : commerçants et artisans du centre-ville, PME services et conseil boucle de Seine, professions libérales, agences immobilières, restaurateurs Yvelines Est. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Carrières-sur-Seine (78). Nous accompagnons TPE et PME : commerçants et artisans du centre-ville, PME services et conseil boucle de Seine, professions libérales, agences immobilières, restaurateurs Yvelines Est. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Carrières-sur-Seine (78). Nous accompagnons TPE et PME : commerçants et artisans du centre-ville, PME services et conseil boucle de Seine, professions libérales, agences immobilières, restaurateurs Yvelines Est. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Carrières-sur-Seine (78). Nous accompagnons TPE et PME : commerçants et artisans du centre-ville, PME services et conseil boucle de Seine, professions libérales, agences immobilières, restaurateurs Yvelines Est. Audit sur place sur mesure.",
   seoHook: "commerce détail & services conseil",
   ecosystemFr:
     "Carrières-sur-Seine est une commune résidentielle des Yvelines à 6 km de Paris, en bord de Seine, connue pour ses anciennes carrières de pierre calcaire reconverties. Tissu TPE commerces et artisanat, PME services et conseil, professions libérales, immobilier, restauration.",
@@ -48,8 +48,8 @@ export const CARRIERES_SUR_SEINE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Carrières-sur-Seine et en boucle de Seine ?",
-      a: "Oui, Axion-IA intervient à Carrières-sur-Seine et toute la boucle de Seine (Chatou à 3 min, Nanterre à 5 min, Paris La Défense à 10 min, Paris Saint-Lazare à 15 min transilien J/L).",
+      q: "Axion-IA.com intervient-il à Carrières-sur-Seine et en boucle de Seine ?",
+      a: "Oui, Axion-IA.com intervient à Carrières-sur-Seine et dans toute la boucle de Seine (Chatou, Nanterre, Paris La Défense, Paris Saint-Lazare).",
     },
     {
       q: "Travaillez-vous avec les commerçants et artisans de Carrières-sur-Seine ?",
@@ -65,7 +65,7 @@ export const CARRIERES_SUR_SEINE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Carrières-sur-Seine ?",
-      a: "Chatou (3 min). Nanterre (5 min). Paris La Défense (10 min). Paris Saint-Lazare (15 min transilien J/L).",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Carrières-sur-Seine, comme partout en France, ou à distance.",
     },
   ],
 };

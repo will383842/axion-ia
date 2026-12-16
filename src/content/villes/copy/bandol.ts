@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BANDOL_COPY: VilleCopy = {
   pitchFr:
-    "Bandol (83), station balnéaire chic de la côte ouest-varoise, est mondialement réputée pour son vignoble AOC Bandol (rouges et rosés de garde) et son port de plaisance. Tissu de TPE viticulteurs, restaurateurs, hôteliers, professionnels du nautisme et PME du tourisme haut de gamme. Axion-IA y travaille avec les organisations du territoire.",
+    "Bandol (83), station balnéaire chic de la côte ouest-varoise, est mondialement réputée pour son vignoble AOC Bandol (rouges et rosés de garde) et son port de plaisance. Tissu de TPE viticulteurs, restaurateurs, hôteliers, professionnels du nautisme et PME du tourisme haut de gamme. Axion-IA.com y travaille avec les organisations du territoire.",
   pitchEn:
-    "Bandol (83), station balnéaire chic de la côte ouest-varoise, est mondialement réputée pour son vignoble AOC Bandol (rouges et rosés de garde) et son port de plaisance. Tissu de TPE viticulteurs, restaurateurs, hôteliers, professionnels du nautisme et PME du tourisme haut de gamme. Axion-IA y travaille avec les organisations du territoire.",
+    "Bandol (83), station balnéaire chic de la côte ouest-varoise, est mondialement réputée pour son vignoble AOC Bandol (rouges et rosés de garde) et son port de plaisance. Tissu de TPE viticulteurs, restaurateurs, hôteliers, professionnels du nautisme et PME du tourisme haut de gamme. Axion-IA.com y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bandol (83). Nous accompagnons TPE viticulteurs AOC Bandol, restaurateurs, hôteliers, professionnels du nautisme et PME du tourisme haut de gamme de la côte ouest-varoise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bandol (83). Nous accompagnons TPE viticulteurs AOC Bandol, restaurateurs, hôteliers, professionnels du nautisme et PME du tourisme haut de gamme de la côte ouest-varoise. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bandol (83). Nous accompagnons TPE viticulteurs AOC Bandol, restaurateurs, hôteliers, professionnels du nautisme et PME du tourisme haut de gamme de la côte ouest-varoise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bandol (83). Nous accompagnons TPE viticulteurs AOC Bandol, restaurateurs, hôteliers, professionnels du nautisme et PME du tourisme haut de gamme de la côte ouest-varoise. Audit sur place sur mesure.",
   seoHook: "viticulture bandol & tourisme haut",
   ecosystemFr:
     "Bandol est une station balnéaire historique et un terroir viticole majeur. Économie tirée par l'AOC Bandol (mourvèdre, vins de garde reconnus à l'export), le tourisme haut de gamme, la restauration gastronomique, le nautisme (port plaisance), le casino et le commerce de proximité. Tissu de TPE/PME viticulture-tourisme.",
@@ -48,8 +48,8 @@ export const BANDOL_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bandol et sur la côte ouest-varoise ?",
-      a: "Oui, Axion-IA intervient à Bandol et sur toute la côte ouest-varoise (Sanary-sur-Mer, Saint-Cyr-sur-Mer, Six-Fours-les-Plages, Le Castellet, Le Beausset). Gare TER en centre-ville.",
+      q: "Axion-IA.com intervient-il à Bandol et sur la côte ouest-varoise ?",
+      a: "Oui, Axion-IA.com intervient à Bandol et sur toute la côte ouest-varoise (Sanary-sur-Mer, Saint-Cyr-sur-Mer, Six-Fours-les-Plages, Le Castellet, Le Beausset).",
     },
     {
       q: "Quel est le tarif d'un audit IA pour un domaine AOC Bandol ?",

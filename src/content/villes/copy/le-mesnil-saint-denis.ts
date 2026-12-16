@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_MESNIL_SAINT_DENIS_COPY: VilleCopy = {
   pitchFr:
-    "Le Mesnil-Saint-Denis (78), commune résidentielle verdoyante à 28 km au sud-ouest de Paris dans les Yvelines, accueille TPE artisans, PME de services, commerces de proximité, professions libérales et prestataires IT. Axion-IA accompagne tout le tissu professionnel local du sud Yvelines.",
+    "Le Mesnil-Saint-Denis (78), commune résidentielle verdoyante à 28 km au sud-ouest de Paris dans les Yvelines, accueille TPE artisans, PME de services, commerces de proximité, professions libérales et prestataires IT. Axion-IA.com accompagne tout le tissu professionnel local du sud Yvelines.",
   pitchEn:
-    "Le Mesnil-Saint-Denis (78), commune résidentielle verdoyante à 28 km au sud-ouest de Paris dans les Yvelines, accueille TPE artisans, PME de services, commerces de proximité, professions libérales et prestataires IT. Axion-IA accompagne tout le tissu professionnel local du sud Yvelines.",
+    "Le Mesnil-Saint-Denis (78), commune résidentielle verdoyante à 28 km au sud-ouest de Paris dans les Yvelines, accueille TPE artisans, PME de services, commerces de proximité, professions libérales et prestataires IT. Axion-IA.com accompagne tout le tissu professionnel local du sud Yvelines.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Mesnil-Saint-Denis (78). Nous accompagnons TPE et PME : prestataires IT sud Yvelines, artisans du bâtiment, commerces de centre-ville, professions libérales et PME de services de cette commune résidentielle entre Trappes et Chevreuse.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Mesnil-Saint-Denis (78). Nous accompagnons TPE et PME : prestataires IT sud Yvelines, artisans du bâtiment, commerces de centre-ville, professions libérales et PME de services de cette commune résidentielle entre Trappes et Chevreuse.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Mesnil-Saint-Denis (78). Nous accompagnons TPE et PME : prestataires IT sud Yvelines, artisans du bâtiment, commerces de centre-ville, professions libérales et PME de services de cette commune résidentielle entre Trappes et Chevreuse.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Mesnil-Saint-Denis (78). Nous accompagnons TPE et PME : prestataires IT sud Yvelines, artisans du bâtiment, commerces de centre-ville, professions libérales et PME de services de cette commune résidentielle entre Trappes et Chevreuse.",
   seoHook: "informatique conseil & artisanat bâtiment",
   ecosystemFr:
     "Le Mesnil-Saint-Denis est une commune résidentielle verdoyante du sud des Yvelines, entre Trappes et la vallée de Chevreuse. Cadre de vie prisé à 28 km de Paris. Tissu économique : TPE artisanat et services, PME informatique et conseil (proximité Technocentre Renault et Saint-Quentin-en-Yvelines), commerces de centre-bourg, professions libérales santé et juridique, entreprises de services à la personne.",
@@ -48,8 +48,8 @@ export const LE_MESNIL_SAINT_DENIS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Mesnil-Saint-Denis et dans le sud Yvelines ?",
-      a: "Oui, Axion-IA intervient au Mesnil-Saint-Denis et dans tout le sud des Yvelines (Trappes à 8 min, Saint-Quentin-en-Yvelines à 10 min, Chevreuse, Versailles à 20 min). Nos consultants se déplacent via A12/N10.",
+      q: "Axion-IA.com intervient-il au Mesnil-Saint-Denis et dans le sud Yvelines ?",
+      a: "Oui, Axion-IA.com intervient au Mesnil-Saint-Denis et dans tout le sud des Yvelines (Trappes, Saint-Quentin-en-Yvelines, Chevreuse, Versailles), sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les PME informatiques près de Saint-Quentin-en-Yvelines ?",
@@ -57,7 +57,7 @@ export const LE_MESNIL_SAINT_DENIS_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA au Mesnil-Saint-Denis ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du sud Yvelines, il identifie les cas d'usage IA à fort ROI pour votre activité (IT, artisanat, commerce, professions libérales). Tarifs publics.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du sud Yvelines, il identifie les cas d'usage IA à fort ROI pour votre activité (IT, artisanat, commerce, professions libérales). Tarifs publics.",
     },
     {
       q: "Travaillez-vous avec les artisans et commerçants du Mesnil-Saint-Denis ?",
@@ -65,7 +65,7 @@ export const LE_MESNIL_SAINT_DENIS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission au Mesnil-Saint-Denis ?",
-      a: "Nos consultants interviennent au Mesnil-Saint-Denis via A12/N10 (40 min depuis Paris). Gare de La Verrière (RER C) à 10 min.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place au Mesnil-Saint-Denis, comme partout en France, ou à distance.",
     },
   ],
 };

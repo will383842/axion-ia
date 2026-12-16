@@ -23,9 +23,9 @@ import type { VilleCopy } from "./types";
 
 export const ARGENTEUIL_COPY: VilleCopy = {
   pitchFr:
-    "Argenteuil regroupe 9 045 établissements actifs, une gare Transilien (Paris Saint-Lazare en ~12 min) et un tissu PME diversifié : commerce, BTP, services. Berceau de l'Impressionnisme et ancienne capitale aéronautique (site Dassault Aviation 1952-2025), la ville se réinvente avec un tissu de TPE/PME dynamiques que les outils IA transforment en avantage compétitif. Axion-IA y intervient sur site.",
+    "Argenteuil regroupe 9 045 établissements actifs, une gare Transilien (Paris Saint-Lazare en ~12 min) et un tissu PME diversifié : commerce, BTP, services. Berceau de l'Impressionnisme et ancienne capitale aéronautique (site Dassault Aviation 1952-2025), la ville se réinvente avec un tissu de TPE/PME dynamiques que les outils IA transforment en avantage compétitif. Axion-IA.com y intervient sur site.",
   pitchEn:
-    "Argenteuil hosts 9,045 active businesses, a Transilien rail link to Paris Saint-Lazare (~12 min) and a diverse SME base spanning commerce, construction and services. Birthplace of Impressionism and former aerospace hub (Dassault Aviation 1952-2025), the city is reinventing itself around a dynamic micro-business and SME fabric where AI tools deliver competitive edge. Axion-IA delivers on site.",
+    "Argenteuil hosts 9,045 active businesses, a Transilien rail link to Paris Saint-Lazare (~12 min) and a diverse SME base spanning commerce, construction and services. Birthplace of Impressionism and former aerospace hub (Dassault Aviation 1952-2025), the city is reinventing itself around a dynamic micro-business and SME fabric where AI tools deliver competitive edge. Axion-IA.com delivers on site.",
 
   servicesContext: {
     audit: {
@@ -37,23 +37,23 @@ export const ARGENTEUIL_COPY: VilleCopy = {
       en: "AI sessions in Argenteuil: on-site formats from one to several days. Your staff leave autonomous with AI tools installed on their workstations.",
     },
     implementation: {
-      fr: "Implémentation IA à Argenteuil : on déploie l'IA dans vos outils existants (CRM, ERP, mails, outils BTP) avec ROI chiffré contractuel. Vos équipes gardent la main, pas de dépendance Axion-IA.",
-      en: "AI implementation in Argenteuil: we deploy AI into your existing tools (CRM, ERP, email, construction tools) with contractually-costed ROI. Your teams stay in control, no Axion-IA dependency.",
+      fr: "Implémentation IA à Argenteuil : on déploie l'IA dans vos outils existants (CRM, ERP, mails, outils BTP) avec ROI chiffré contractuel. Vos équipes gardent la main, pas de dépendance Axion-IA.com.",
+      en: "AI implementation in Argenteuil: we deploy AI into your existing tools (CRM, ERP, email, construction tools) with contractually-costed ROI. Your teams stay in control, no Axion-IA.com dependency.",
     },
     unAUn: {
       fr: "Accompagnement individuel IA à Argenteuil : un consultant dédié pour le dirigeant, l'indépendant ou le manager qui veut monter en compétences IA à son rythme, sur ses vrais cas métier. Format flexible, présentiel ou distance.",
       en: "Individual AI coaching in Argenteuil: a dedicated consultant for the executive, freelancer or manager who wants to build AI skills at their own pace, on their real business cases. Flexible format, in-person or remote.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour TPE/PME argenteuillaises et du Val-d'Oise — site vitrine pour commerçants, artisans et acteurs BTP, espace client pour cabinets de services, dashboard métier connecté à votre CRM/ERP ou outil de gestion BTP. Architectes seniors, design system Axion-IA, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Argenteuil and Val-d'Oise micro-businesses/SMEs — showcase site for traders, craftspeople and construction firms, customer space for service practices, business dashboard connected to your CRM/ERP or construction management tool. Senior experts, Axion-IA design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour TPE/PME argenteuillaises et du Val-d'Oise — site vitrine pour commerçants, artisans et acteurs BTP, espace client pour cabinets de services, dashboard métier connecté à votre CRM/ERP ou outil de gestion BTP. Architectes seniors, design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Argenteuil and Val-d'Oise micro-businesses/SMEs — showcase site for traders, craftspeople and construction firms, customer space for service practices, business dashboard connected to your CRM/ERP or construction management tool. Senior experts, Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Argenteuil (95) sur site — quartiers résidentiels, zones d'activités, Parc du Val d'Argent et communes du bassin (Bezons, Sartrouville, Colombes, Cormeilles-en-Parisis). Nous accompagnons les TPE, PME, ETI et grandes entreprises argenteuillaises (commerce, BTP, services, industrie en reconversion) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Argenteuil (95) sur site — quartiers résidentiels, zones d'activités, Parc du Val d'Argent et communes du bassin (Bezons, Sartrouville, Colombes, Cormeilles-en-Parisis). Nous accompagnons les TPE, PME, ETI et grandes entreprises argenteuillaises (commerce, BTP, services, industrie en reconversion) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA is a senior AI experts consultancy that intervenes in Argenteuil (95) on site — residential districts, business parks, Parc du Val d'Argent and basin communes (Bezons, Sartrouville, Colombes, Cormeilles-en-Parisis). We support Argenteuil micro-businesses, SMEs, mid-caps and large enterprises (commerce, construction, services, industrial reconversion) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is a senior AI experts consultancy that intervenes in Argenteuil (95) on site — residential districts, business parks, Parc du Val d'Argent and basin communes (Bezons, Sartrouville, Colombes, Cormeilles-en-Parisis). We support Argenteuil micro-businesses, SMEs, mid-caps and large enterprises (commerce, construction, services, industrial reconversion) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "commerce, transport & construction",
   topSectorsNaf: [
@@ -65,9 +65,9 @@ export const ARGENTEUIL_COPY: VilleCopy = {
   ],
 
   distancesFr:
-    "Gare d'Argenteuil (Transilien ligne J) : Paris Saint-Lazare en ~12 min. RER C accessible via correspondance Épinay-sur-Seine (T11 tramway). Aéroport Paris-Charles de Gaulle à ~30 km. Accès rapide A15 et A86 vers les bassins d'emplois du Grand Paris (La Défense à ~8 km, Cergy à ~20 km).",
+    "Argenteuil est au cœur des bassins d'emplois du Grand Paris, entre La Défense et Cergy. Axion IA intervient partout en France, sur site ou à distance, y compris à Argenteuil.",
   distancesEn:
-    "Argenteuil station (Transilien line J): Paris Saint-Lazare in ~12 min. RER C accessible via Épinay-sur-Seine connection (T11 tram). Paris-Charles de Gaulle Airport ~30 km. Fast A15 and A86 motorway access to Grand Paris employment hubs (La Défense ~8 km, Cergy ~20 km).",
+    "Argenteuil sits at the heart of the Grand Paris employment hubs, between La Défense and Cergy. Axion-IA.com works anywhere in France, on site or remotely, including in Argenteuil.",
 
   ecosystemFr:
     "Tissu B2B diversifié — 9 045 établissements actifs, 2 690 créations d'entreprises par an. Dominante commerce/transports (61,9 %), BTP (23,6 %), secteur public et santé (8,8 %), industrie héritée de Dassault Aviation (5,4 %). Parc du Val d'Argent (industrie/logistique/tertiaire), site Dassault en reconversion urbaine. Rayonnement Cap Digital (numérique/IA) et Mov'eo (mobilité/aéronautique). Connexion rapide La Défense et Grand Paris.",
@@ -77,7 +77,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Argenteuil ?",
-      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, calibrés selon votre taille (TPE, PME, ETI, grande entreprise). Aucun supplément géographique : le tarif est identique à Argenteuil et partout en France.",
+      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, calibrés selon votre taille (TPE, PME, ETI, grande entreprise).",
     },
     {
       q: "Avez-vous des clients dans le secteur BTP à Argenteuil ?",
@@ -85,7 +85,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
     },
     {
       q: "Pouvez-vous intervenir dans les communes voisines (Bezons, Sartrouville, Colombes) ?",
-      a: "Oui. Tout le bassin argentin est notre zone d'intervention : Bezons (3 km), Sannois (3 km), Houilles (4 km), Cormeilles-en-Parisis (4 km), Sartrouville (5 km), Colombes (5 km), Bois-Colombes (6 km). Aucun supplément de zone.",
+      a: "Oui. Tout le bassin argentin est notre zone d'intervention : Bezons, Sannois, Houilles, Cormeilles-en-Parisis, Sartrouville, Colombes, Bois-Colombes.",
     },
     {
       q: "Quels secteurs sont prioritaires à Argenteuil pour une mission IA ?",
@@ -97,7 +97,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous aussi vers La Défense ou Cergy pour les entreprises d'Argenteuil qui ont des sites multiples ?",
-      a: "Oui. La géographie du Grand Paris est notre terrain courant : La Défense (~8 km), Cergy (~20 km), Saint-Denis (~12 km), le bassin Saint-Lazare. Si votre entreprise argenteuillaise a des équipes réparties, nous adaptons le format pour couvrir les différents sites.",
+      a: "Oui. Axion IA intervient partout en France, sur site ou à distance. La géographie du Grand Paris est notre terrain courant : La Défense, Cergy, Saint-Denis, le bassin Saint-Lazare. Si votre entreprise argenteuillaise a des équipes réparties, nous adaptons le format pour couvrir les différents sites.",
     },
   ],
 
@@ -107,14 +107,14 @@ export const ARGENTEUIL_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA cartographie ce qui peut être automatisé dans votre entreprise argenteuillaise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des commerçants et artisans du Val-d'Oise aux PME du BTP, des services et de la logistique implantées dans le bassin Seine–Saint-Lazare.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise argenteuillaise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des commerçants et artisans du Val-d'Oise aux PME du BTP, des services et de la logistique implantées dans le bassin Seine–Saint-Lazare.",
         whyHere: [
           "Argenteuil est la 3e ville d'Île-de-France hors Paris (9 045 établissements actifs, 2 690 créations par an) : tissu PME dense et diversifié qui représente exactement le profil où l'IA opérationnelle délivre le ROI le plus rapide.",
           "Tissu B2B local sur-représenté chez nos clients : commerce de gros et distribution, BTP et construction (23,6 % des établissements), services aux entreprises et TPE de services qui ont besoin d'automatiser pour rester compétitifs.",
           "Nos consultants se déplacent sur l'ensemble du bassin : Argenteuil, Bezons, Sartrouville, Colombes, Cormeilles-en-Parisis, Houilles, Sannois et jusqu'à La Défense pour les structures multi-sites.",
           "Restitutions toujours en présentiel : ateliers d'idéation dans vos locaux argenteuillais, lecture du livrable avec votre direction, plan d'action remis en main propre.",
           "Aucun jeu de devis opaque : tarifs publics affichés, vous savez exactement ce que vous payez avant de signer.",
-          "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.",
+          "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.com.",
         ],
         methodology: [
           {
@@ -171,7 +171,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure un audit IA Axion-IA à Argenteuil ?",
+            q: "Combien de temps dure un audit IA Axion-IA.com à Argenteuil ?",
             a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
           },
           {
@@ -188,7 +188,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
           },
           {
             q: "Intervenez-vous aussi sur les sites des communes voisines (Bezons, Sartrouville, Colombes) ?",
-            a: "Oui. Tout le bassin argentin est notre zone d'intervention : Bezons, Sartrouville, Colombes, Cormeilles-en-Parisis, Houilles, Sannois et au-delà vers La Défense. Aucun supplément de zone.",
+            a: "Oui. Tout le bassin argentin est notre zone d'intervention : Bezons, Sartrouville, Colombes, Cormeilles-en-Parisis, Houilles, Sannois et au-delà vers La Défense.",
           },
           {
             q: "Faut-il être déjà avancé sur l'IA pour solliciter un audit ?",
@@ -199,14 +199,14 @@ export const ARGENTEUIL_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA's AI audit maps what can be automated at your Argenteuil business and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Val-d'Oise traders and craftspeople to construction, services and logistics SMEs in the Seine–Saint-Lazare basin.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Argenteuil business and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Val-d'Oise traders and craftspeople to construction, services and logistics SMEs in the Seine–Saint-Lazare basin.",
         whyHere: [
           "Argenteuil is Île-de-France's 3rd largest city outside Paris (9,045 active businesses, 2,690 creations per year): a dense, diverse SME fabric that is precisely the profile where operational AI delivers the fastest ROI.",
           "Local B2B fabric over-represented in our cases: wholesale commerce and distribution, BTP and construction (23.6% of businesses), business services and micro-firms that need to automate to stay competitive.",
           "Our consultants travel across the full basin: Argenteuil, Bezons, Sartrouville, Colombes, Cormeilles-en-Parisis, Houilles, Sannois and through to La Défense for multi-site structures.",
           "Read-outs always in person: ideation workshops at your Argenteuil offices, deliverable walk-through with your leadership, action plan handed over face to face.",
           "No opaque quote game: public pricing, you know exactly what you pay before signing.",
-          "You keep control: your action plan is executable with any vendor or in-house after our audit — no Axion-IA lock-in.",
+          "You keep control: your action plan is executable with any vendor or in-house after our audit — no Axion-IA.com lock-in.",
         ],
         methodology: [
           {
@@ -263,7 +263,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA AI audit take in Argenteuil?",
+            q: "How long does an Axion-IA.com AI audit take in Argenteuil?",
             a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on cadence at the framing brief.",
           },
           {
@@ -280,7 +280,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
           },
           {
             q: "Do you cover neighbouring communes (Bezons, Sartrouville, Colombes)?",
-            a: "Yes. The full Argenteuil basin is our territory: Bezons, Sartrouville, Colombes, Cormeilles-en-Parisis, Houilles, Sannois and through to La Défense. No zone surcharge.",
+            a: "Yes. The full Argenteuil basin is our territory: Bezons, Sartrouville, Colombes, Cormeilles-en-Parisis, Houilles, Sannois and through to La Défense.",
           },
           {
             q: "Do I need AI maturity to engage you?",
@@ -293,7 +293,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
     },
     interventions: {
       fr: {
-        hero: "Les interventions IA Axion-IA à Argenteuil se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — en chantier, en boutique, au bureau ou en déplacement clientèle.",
+        hero: "Les interventions IA Axion-IA.com à Argenteuil se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — en chantier, en boutique, au bureau ou en déplacement clientèle.",
         whyHere: [
           "Le tissu TPE/PME argenteuillais est l'environnement idéal pour les interventions IA : entreprises de taille humaine où chaque collaborateur formé multiplie immédiatement l'impact sur la productivité collective.",
           "Tous les quartiers et zones d'activités couverts en présentiel : centre-ville, Parc du Val d'Argent, zone industrielle, quartiers résidentiels et communes du bassin (Bezons, Sartrouville, Colombes).",
@@ -357,7 +357,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure une intervention Axion-IA à Argenteuil ?",
+            q: "Combien de temps dure une intervention Axion-IA.com à Argenteuil ?",
             a: "Cela dépend du format choisi. Le format collectif (1 journée) se déroule sur une journée, le format approfondi (2 jours) sur deux journées consécutives. La Conférence et le format Dirigeants tiennent sur une journée. Pour un programme multi-formats, le rythme est défini ensemble en cadrage.",
           },
           {
@@ -366,7 +366,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
           },
           {
             q: "Les outils installés restent-ils utilisables après la session ?",
-            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA, vous gardez la main.",
+            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA.com, vous gardez la main.",
           },
           {
             q: "Pouvez-vous adapter le contenu au secteur commerce ou BTP du bassin argentin ?",
@@ -378,14 +378,14 @@ export const ARGENTEUIL_COPY: VilleCopy = {
           },
           {
             q: "Que se passe-t-il en cas d'annulation ?",
-            a: "Plus l'annulation est anticipée, plus elle est neutre. Très anticipée : remboursement intégral. Quelques jours avant : participation partielle aux frais consultant déjà bloqué. Très tardive : la session est reportable une fois sans frais sur les mois suivants.",
+            a: "L'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure). Au-delà de l'acompte, rien n'est dû à plus de 15 jours ouvrés avant la date ; entre 8 et 15 jours ouvrés, 50 % du prix HT restent dus, et 100 % à moins de 8 jours ouvrés (jamais moins que l'acompte). La session est reportable une fois sans frais, dans les 3 mois.",
           },
         ],
         guarantees:
           "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, session reportée et compensation. Outils opérationnels le soir même. Vocabulaire et démos ajustés à votre secteur — commerce, BTP, logistique, services — aucune session générique recyclée.",
       },
       en: {
-        hero: "Axion-IA's AI sessions in Argenteuil come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work — on a building site, in a shop, at the office or with clients.",
+        hero: "Axion-IA.com's AI sessions in Argenteuil come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work — on a building site, in a shop, at the office or with clients.",
         whyHere: [
           "Argenteuil's SME and micro-business fabric is the ideal environment for AI sessions: human-scale firms where every trained staff member immediately multiplies the impact on collective productivity.",
           "All districts and business zones covered in person: town centre, Val d'Argent business park, industrial zone, residential areas and basin communes (Bezons, Sartrouville, Colombes).",
@@ -449,7 +449,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA session in Argenteuil take?",
+            q: "How long does an Axion-IA.com session in Argenteuil take?",
             a: "It depends on the chosen format. The one-day format runs over a day, the two-day format over two consecutive days. The Talk and Executives formats fit in a day. For a multi-format program, the rhythm is defined together at framing.",
           },
           {
@@ -458,7 +458,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
           },
           {
             q: "Do the tools installed on workstations remain usable after the session?",
-            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA lock-in, you keep control.",
+            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA.com lock-in, you keep control.",
           },
           {
             q: "Can you adapt content to the Argenteuil construction or commerce sector?",
@@ -470,7 +470,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
           },
           {
             q: "What happens with a cancellation?",
-            a: "The earlier the cancellation, the more neutral it is. Very early: full refund. A few days before: partial participation to consultant slot already blocked. Very late: the session is rebookable once free of charge in the following months.",
+            a: "The deposit set in the quote, once paid, is kept in the event of cancellation, whatever the notice (except statutory withdrawal and cancellation on our side). Beyond the deposit, nothing more is due more than 15 working days before the date; between 8 and 15 working days, 50% of the price excl. VAT is due, and 100% under 8 working days (never less than the deposit). The session can be rescheduled once free of charge, within 3 months.",
           },
         ],
         guarantees:
@@ -479,7 +479,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
     },
     implementation: {
       fr: {
-        hero: "L'implémentation IA Axion-IA à Argenteuil met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux argenteuillais — Parc du Val d'Argent, zone d'activités ou commune du bassin.",
+        hero: "L'implémentation IA Axion-IA.com à Argenteuil met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux argenteuillais — Parc du Val d'Argent, zone d'activités ou commune du bassin.",
         whyHere: [
           "Argenteuil et son bassin concentrent un tissu PME dense (9 045 établissements) avec des besoins d'automatisation réels : devis, commandes, suivi chantiers, relation clients — des workflows récurrents où l'IA délivre un ROI mesurable dès les premières semaines.",
           "Le kick-off se passe systématiquement en présentiel dans vos locaux argenteuillais : alignement des équipes, accès aux données opérationnelles, validation des intégrations CRM/ERP/outils métier.",
@@ -509,11 +509,6 @@ export const ARGENTEUIL_COPY: VilleCopy = {
             detail:
               "Sur site Argenteuil : tests d'acceptation utilisateurs, formation des ambassadeurs internes, livraison du runbook documentation, plan de monitoring sur les premières semaines d'exploitation.",
           },
-          {
-            step: "Suivi post-go-live",
-            detail:
-              "À distance : surveillance des métriques de production, ajustements fins, mesure du ROI réel par rapport à la prédiction du SOW. Rapport final remis à clôture de mission.",
-          },
         ],
         pricing: [
           {
@@ -538,12 +533,12 @@ export const ARGENTEUIL_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Grand programme multi-déploiement",
             detail:
-              "Programmes annuels pour grands comptes du bassin : cas d'usage cascadés multi-sites, gouvernance IA centralisée, équipe dédiée Axion-IA en mode régie.",
+              "Programmes annuels pour grands comptes du bassin : cas d'usage cascadés multi-sites, gouvernance IA centralisée, équipe dédiée Axion-IA.com en mode régie.",
           },
         ],
         faq: [
           {
-            q: "Combien de temps dure une implémentation Axion-IA à Argenteuil ?",
+            q: "Combien de temps dure une implémentation Axion-IA.com à Argenteuil ?",
             a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
@@ -556,7 +551,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
           },
           {
             q: "Mes données commerciales ou opérationnelles restent-elles chez moi ?",
-            a: "Toujours chez vous. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée si vous préférez. Aucune donnée métier hébergée chez Axion-IA.",
+            a: "Toujours chez vous. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée si vous préférez. Aucune donnée métier hébergée chez Axion-IA.com.",
           },
           {
             q: "Quels modèles IA utilisez-vous ?",
@@ -571,7 +566,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
           "Forfait fixe sur SOW : pas de dérive horaire cachée. Livraison dans les délais convenus à la signature, avec compensation contractuelle en cas de retard de notre fait. Aucun lock-in technologique : vos modèles, vos données, votre runbook. Vos ambassadeurs internes formés sont autonomes après go-live.",
       },
       en: {
-        hero: "Axion-IA's AI implementation in Argenteuil brings your AI use cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off at your Argenteuil offices — Val d'Argent business park, activity zone or basin commune.",
+        hero: "Axion-IA.com's AI implementation in Argenteuil brings your AI use cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off at your Argenteuil offices — Val d'Argent business park, activity zone or basin commune.",
         whyHere: [
           "Argenteuil and its basin concentrate a dense SME fabric (9,045 businesses) with real automation needs: quotes, orders, site tracking, client relations — recurring workflows where AI delivers measurable ROI within the first weeks.",
           "Kick-off always happens in person at your Argenteuil offices: team alignment, access to operational data, CRM/ERP/business tool integration validation.",
@@ -601,11 +596,6 @@ export const ARGENTEUIL_COPY: VilleCopy = {
             detail:
               "On site Argenteuil: user acceptance tests, training of internal ambassadors, runbook documentation delivery, monitoring plan for the first weeks of operation.",
           },
-          {
-            step: "Post-go-live follow-up",
-            detail:
-              "Remote: production metrics monitoring, fine adjustments, real ROI vs SOW prediction measurement. Final report delivered at mission closure.",
-          },
         ],
         pricing: [
           {
@@ -630,12 +620,12 @@ export const ARGENTEUIL_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-deployment large program",
             detail:
-              "Annual programs for basin large accounts: cascaded multi-site use cases, centralized AI governance, dedicated Axion-IA team in retainer mode.",
+              "Annual programs for basin large accounts: cascaded multi-site use cases, centralized AI governance, dedicated Axion-IA.com team in retainer mode.",
           },
         ],
         faq: [
           {
-            q: "How long does an Axion-IA implementation in Argenteuil take?",
+            q: "How long does an Axion-IA.com implementation in Argenteuil take?",
             a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months. The SOW signed at framing fixes the precise schedule.",
           },
           {
@@ -648,7 +638,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
           },
           {
             q: "Does my commercial or operational data stay with me?",
-            a: "Always with you. AI models deployed on your infra (private cloud, on-premise, dedicated server) or on dedicated infra if you prefer. No business data hosted at Axion-IA.",
+            a: "Always with you. AI models deployed on your infra (private cloud, on-premise, dedicated server) or on dedicated infra if you prefer. No business data hosted at Axion-IA.com.",
           },
           {
             q: "Which AI models do you use?",
@@ -665,13 +655,13 @@ export const ARGENTEUIL_COPY: VilleCopy = {
     },
     unAUn: {
       fr: {
-        hero: "L'accompagnement individuel IA Axion-IA à Argenteuil s'adresse au dirigeant, au manager ou à l'indépendant qui veut monter en compétences IA à son rythme — sur ses vrais cas métier du commerce, du BTP ou des services. Format flexible : une à plusieurs journées, sur site dans le bassin argentin ou à distance selon votre emploi du temps.",
+        hero: "L'accompagnement individuel IA Axion-IA.com à Argenteuil s'adresse au dirigeant, au manager ou à l'indépendant qui veut monter en compétences IA à son rythme — sur ses vrais cas métier du commerce, du BTP ou des services. Format flexible : une à plusieurs journées, sur site dans le bassin argentin ou à distance selon votre emploi du temps.",
         whyHere: [
           "Le tissu argentin est majoritairement composé de TPE et d'indépendants : un accompagnement individuel est souvent plus efficace qu'une session collective pour des profils isolés ou des dirigeants sans équipe dédiée.",
           "Chaque session est construite autour de VOS cas métier réels : devis, emails clients, qualification de chantiers, reporting, gestion administrative — pas de générique.",
           "Flexibilité maximale : le format s'adapte à votre emploi du temps de dirigeant — matinée, journée complète, séances étalées dans le temps.",
           "Accompagnement de la gare d'Argenteuil à La Défense : si vous avez des rendez-vous clients dans le Grand Paris, nous adaptons les sessions à votre géographie professionnelle.",
-          "Suivi dans la durée possible : plusieurs séances progressives pour ancrer les pratiques IA dans votre quotidien opérationnel.",
+          "Coaching dans la durée possible : plusieurs séances progressives pour ancrer les pratiques IA dans votre quotidien opérationnel.",
           "Tarif d'entrée accessible aux indépendants et micro-entrepreneurs argenteuillais — voir la grille tarifaire publique.",
         ],
         methodology: [
@@ -689,11 +679,6 @@ export const ARGENTEUIL_COPY: VilleCopy = {
             step: "Installation et prise en main",
             detail:
               "Chaque outil est installé, configuré et testé avec vous. Vous partez autonome, avec des prompts personnalisés sauvegardés pour vos tâches récurrentes.",
-          },
-          {
-            step: "Suivi et ajustements",
-            detail:
-              "Une session de suivi quelques semaines après pour ancrer les habitudes, corriger les difficultés rencontrées et ouvrir de nouveaux cas d'usage.",
           },
           {
             step: "Bilan de progression",
@@ -754,16 +739,16 @@ export const ARGENTEUIL_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Sessions sur mesure : chaque séance est construite autour de VOS cas métier réels. Outils opérationnels en fin de séance : vous repartez autonome avec des outils configurés, pas avec des slides. Suivi garanti : une séance de suivi incluse dans tout programme multi-séances.",
+          "Sessions sur mesure : chaque séance est construite autour de VOS cas métier réels. Outils opérationnels en fin de séance : vous repartez autonome avec des outils configurés, pas avec des slides.",
       },
       en: {
-        hero: "Axion-IA's individual AI coaching in Argenteuil is for the executive, manager or freelancer who wants to build AI skills at their own pace — on their real business cases in commerce, construction or services. Flexible format: one to several days, on site in the Argenteuil basin or remote depending on your schedule.",
+        hero: "Axion-IA.com's individual AI coaching in Argenteuil is for the executive, manager or freelancer who wants to build AI skills at their own pace — on their real business cases in commerce, construction or services. Flexible format: one to several days, on site in the Argenteuil basin or remote depending on your schedule.",
         whyHere: [
           "Argenteuil's fabric is predominantly made up of micro-businesses and self-employed people: individual coaching is often more effective than a group session for isolated profiles or executives without a dedicated team.",
           "Every session is built around YOUR real business cases: quotes, client emails, site qualification, reporting, admin management — nothing generic.",
           "Maximum flexibility: the format adapts to your executive schedule — morning, full day, staggered sessions over time.",
           "From Argenteuil station to La Défense: if you have client meetings across Grand Paris, we adapt sessions to your professional geography.",
-          "Long-term follow-up available: multiple progressive sessions to embed AI practices in your daily operations.",
+          "Long-term coaching available: multiple progressive sessions to embed AI practices in your daily operations.",
           "Entry-level pricing accessible to Argenteuil freelancers and micro-entrepreneurs — see public pricing grid.",
         ],
         methodology: [
@@ -781,11 +766,6 @@ export const ARGENTEUIL_COPY: VilleCopy = {
             step: "Installation and onboarding",
             detail:
               "Each tool is installed, configured and tested with you. You leave autonomous, with personalised prompts saved for your recurring tasks.",
-          },
-          {
-            step: "Follow-up and adjustments",
-            detail:
-              "A follow-up session a few weeks later to anchor habits, fix encountered difficulties and open new use cases.",
           },
           {
             step: "Progress review",
@@ -842,16 +822,16 @@ export const ARGENTEUIL_COPY: VilleCopy = {
           },
           {
             q: "What if I see no concrete result after the first session?",
-            a: "Axion-IA quality commitment.",
+            a: "Axion-IA.com quality commitment.",
           },
         ],
         guarantees:
-          "Tailor-made sessions: each session is built around YOUR real business cases. Operational tools at session end: you leave autonomous with configured tools, not with slides. Follow-up guaranteed: one follow-up session included in any multi-session programme.",
+          "Tailor-made sessions: each session is built around YOUR real business cases. Operational tools at session end: you leave autonomous with configured tools, not with slides.",
       },
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Argenteuil des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Argenteuil, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Argenteuil des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Argenteuil, itérations à distance.",
         whyHere: [
           "Projets web & SaaS argenteuillais : PME diversifiées (commerce, BTP, services), héritage industriel & aéronautique, proximité directe Paris (Saint-Lazare ~12 min), tissu TPE/PME dynamique du Val-d'Oise.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
@@ -908,7 +888,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -937,7 +917,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région parisienne ou repris en interne.",
       },
       en: {
-        hero: "In Argenteuil, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Argenteuil kick-off, remote iterations.",
+        hero: "In Argenteuil, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Argenteuil kick-off, remote iterations.",
         whyHere: [
           "Argenteuil web & SaaS projects: diversified SMEs (retail, construction, services), industrial & aeronautics heritage, direct Paris proximity (Saint-Lazare ~12 min), dynamic Val-d'Oise SME fabric.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
@@ -994,7 +974,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA product team.",
+              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA.com product team.",
           },
         ],
         faq: [

@@ -5,22 +5,22 @@ import type { VilleCopy } from "./types";
 
 export const CHAMPIGNY_SUR_MARNE_COPY: VilleCopy = {
   pitchFr:
-    "Architectes IA seniors, Axion-IA accompagne les TPE et PME de Champigny-sur-Marne, grande ville des bords de Marne dans le Val-de-Marne. Sur ce territoire à l'héritage métallurgique et mécanique, riche en artisans, commerces et petites industries, et bientôt mieux relié par le Grand Paris Express, nous aidons les petites entreprises à transformer une envie d'IA en automatisations concrètes : devis, plannings, suivi qualité, relances. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale.",
+    "Architectes IA seniors, Axion-IA.com accompagne les TPE et PME de Champigny-sur-Marne, grande ville des bords de Marne dans le Val-de-Marne. Sur ce territoire à l'héritage métallurgique et mécanique, riche en artisans, commerces et petites industries, et bientôt mieux relié par le Grand Paris Express, nous aidons les petites entreprises à transformer une envie d'IA en automatisations concrètes : devis, plannings, suivi qualité, relances. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale.",
   pitchEn:
-    "Architectes IA seniors, Axion-IA accompagne les TPE et PME de Champigny-sur-Marne, grande ville des bords de Marne dans le Val-de-Marne. Sur ce territoire à l'héritage métallurgique et mécanique, riche en artisans, commerces et petites industries, et bientôt mieux relié par le Grand Paris Express, nous aidons les petites entreprises à transformer une envie d'IA en automatisations concrètes : devis, plannings, suivi qualité, relances. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale.",
+    "Architectes IA seniors, Axion-IA.com accompagne les TPE et PME de Champigny-sur-Marne, grande ville des bords de Marne dans le Val-de-Marne. Sur ce territoire à l'héritage métallurgique et mécanique, riche en artisans, commerces et petites industries, et bientôt mieux relié par le Grand Paris Express, nous aidons les petites entreprises à transformer une envie d'IA en automatisations concrètes : devis, plannings, suivi qualité, relances. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Champigny-sur-Marne, dans le Val-de-Marne, en bord de Marne. Sur ce territoire hérité de la métallurgie et de la mécanique, dense en artisans, commerces et petites industries, nous diagnostiquons les tâches répétitives avant d'automatiser ce qui compte : chiffrage de devis, plannings, suivi qualité, relances. Un interlocuteur senior unique, des livrables sobres, un ROI vérifiable. Les ETI sont accompagnées plus à la marge.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Champigny-sur-Marne, dans le Val-de-Marne, en bord de Marne. Sur ce territoire hérité de la métallurgie et de la mécanique, dense en artisans, commerces et petites industries, nous diagnostiquons les tâches répétitives avant d'automatiser ce qui compte : chiffrage de devis, plannings, suivi qualité, relances. Un interlocuteur senior unique, des livrables sobres, un ROI vérifiable. Les ETI sont accompagnées plus à la marge.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Champigny-sur-Marne, dans le Val-de-Marne, en bord de Marne. Sur ce territoire hérité de la métallurgie et de la mécanique, dense en artisans, commerces et petites industries, nous diagnostiquons les tâches répétitives avant d'automatiser ce qui compte : chiffrage de devis, plannings, suivi qualité, relances. Un interlocuteur senior unique, des livrables sobres, un ROI vérifiable. Les ETI sont accompagnées plus à la marge.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Champigny-sur-Marne, dans le Val-de-Marne, en bord de Marne. Sur ce territoire hérité de la métallurgie et de la mécanique, dense en artisans, commerces et petites industries, nous diagnostiquons les tâches répétitives avant d'automatiser ce qui compte : chiffrage de devis, plannings, suivi qualité, relances. Un interlocuteur senior unique, des livrables sobres, un ROI vérifiable. Les ETI sont accompagnées plus à la marge.",
   seoHook: "métallurgie & artisanat",
   ecosystemFr:
-    "Champigny-sur-Marne, l'une des plus grandes villes du Val-de-Marne, s'est construite le long de la Marne et de ses guinguettes, avec un passé industriel fort dans la métallurgie, la mécanique et la transformation des métaux. Son tissu actuel mêle ateliers et petites industries, artisans du bâtiment, commerces de proximité et sociétés de services, à l'aube d'un désenclavement par le Grand Paris Express. Ces TPE et PME affrontent des tâches répétitives — devis, plannings, suivi qualité, relances — qui se prêtent bien à des automatisations ciblées et rentables qu'Axion-IA priorise, l'ETI restant marginale.",
+    "Champigny-sur-Marne, l'une des plus grandes villes du Val-de-Marne, s'est construite le long de la Marne et de ses guinguettes, avec un passé industriel fort dans la métallurgie, la mécanique et la transformation des métaux. Son tissu actuel mêle ateliers et petites industries, artisans du bâtiment, commerces de proximité et sociétés de services, à l'aube d'un désenclavement par le Grand Paris Express. Ces TPE et PME affrontent des tâches répétitives — devis, plannings, suivi qualité, relances — qui se prêtent bien à des automatisations ciblées et rentables qu'Axion-IA.com priorise, l'ETI restant marginale.",
   ecosystemEn:
-    "Champigny-sur-Marne, l'une des plus grandes villes du Val-de-Marne, s'est construite le long de la Marne et de ses guinguettes, avec un passé industriel fort dans la métallurgie, la mécanique et la transformation des métaux. Son tissu actuel mêle ateliers et petites industries, artisans du bâtiment, commerces de proximité et sociétés de services, à l'aube d'un désenclavement par le Grand Paris Express. Ces TPE et PME affrontent des tâches répétitives — devis, plannings, suivi qualité, relances — qui se prêtent bien à des automatisations ciblées et rentables qu'Axion-IA priorise, l'ETI restant marginale.",
+    "Champigny-sur-Marne, l'une des plus grandes villes du Val-de-Marne, s'est construite le long de la Marne et de ses guinguettes, avec un passé industriel fort dans la métallurgie, la mécanique et la transformation des métaux. Son tissu actuel mêle ateliers et petites industries, artisans du bâtiment, commerces de proximité et sociétés de services, à l'aube d'un désenclavement par le Grand Paris Express. Ces TPE et PME affrontent des tâches répétitives — devis, plannings, suivi qualité, relances — qui se prêtent bien à des automatisations ciblées et rentables qu'Axion-IA.com priorise, l'ETI restant marginale.",
   distancesFr:
-    "Champigny-sur-Marne est desservie par le RER A (Champigny) et le RER E (Les Boullereaux-Champigny), à une vingtaine de minutes de Paris, et sera prochainement reliée à la ligne 15 du Grand Paris Express. L'A4 et l'A86 bordent la commune, la gare de Lyon est à une dizaine de kilomètres et l'aéroport de Paris-Orly à une vingtaine. Cette desserte permet à Axion-IA d'intervenir sur site sans logistique lourde.",
+    "Champigny-sur-Marne est desservie par le RER A (Champigny) et le RER E (Les Boullereaux-Champigny), à une vingtaine de minutes de Paris, et sera prochainement reliée à la ligne 15 du Grand Paris Express. L'A4 et l'A86 bordent la commune, la gare de Lyon est à une dizaine de kilomètres et l'aéroport de Paris-Orly à une vingtaine. Cette desserte permet à Axion-IA.com d'intervenir sur site sans logistique lourde.",
   distancesEn:
-    "Champigny-sur-Marne est desservie par le RER A (Champigny) et le RER E (Les Boullereaux-Champigny), à une vingtaine de minutes de Paris, et sera prochainement reliée à la ligne 15 du Grand Paris Express. L'A4 et l'A86 bordent la commune, la gare de Lyon est à une dizaine de kilomètres et l'aéroport de Paris-Orly à une vingtaine. Cette desserte permet à Axion-IA d'intervenir sur site sans logistique lourde.",
+    "Champigny-sur-Marne est desservie par le RER A (Champigny) et le RER E (Les Boullereaux-Champigny), à une vingtaine de minutes de Paris, et sera prochainement reliée à la ligne 15 du Grand Paris Express. L'A4 et l'A86 bordent la commune, la gare de Lyon est à une dizaine de kilomètres et l'aéroport de Paris-Orly à une vingtaine. Cette desserte permet à Axion-IA.com d'intervenir sur site sans logistique lourde.",
   topSectorsNaf: [
     "Métallurgie et travail des métaux",
     "Construction et artisanat du bâtiment",
@@ -53,7 +53,7 @@ export const CHAMPIGNY_SUR_MARNE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Champigny-sur-Marne des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, demande de devis qualifiée, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Pour les PME du BTP du Parc du Marché Rollay, les distributeurs et industriels de la ZAC des Nations (Zone Franche Urbaine) et les commerces des bords de Marne, à l'aube de la gare Champigny Centre du Grand Paris Express (lignes 15 Sud et Est, début 2027). Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Champigny-sur-Marne, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Champigny-sur-Marne des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, demande de devis qualifiée, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Pour les PME du BTP du Parc du Marché Rollay, les distributeurs et industriels de la ZAC des Nations (Zone Franche Urbaine) et les commerces des bords de Marne, à l'aube de la gare Champigny Centre du Grand Paris Express (lignes 15 Sud et Est, début 2027). Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Champigny-sur-Marne, itérations à distance.",
         whyHere: [
           "Projets web & SaaS campinois ancrés sur le tissu réel : PME du BTP et de la construction du Parc du Marché Rollay, négoce et distribution B2B (SONEPAR France Distribution), instrumentation et services (AQUALABO Services), prestataires de santé à domicile (ELIVIE, OXYVIE).",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA : un vrai site vitrine ou e-commerce pour les ~700 commerces et les artisans héritiers de la métallurgie campinoise.",
@@ -110,7 +110,7 @@ export const CHAMPIGNY_SUR_MARNE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit, par exemple pour un grand donneur d'ordre lié au chantier Grand Paris Express et au SMR de la ligne 15.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit, par exemple pour un grand donneur d'ordre lié au chantier Grand Paris Express et au SMR de la ligne 15.",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const CHAMPIGNY_SUR_MARNE_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals, accessibilité et SEO/AEO local contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire du Val-de-Marne — du Marché Rollay à la ZAC des Nations — ou repris en interne.",
       },
       en: {
-        hero: "In Champigny-sur-Marne, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, qualified quote requests, RAG chatbot grounded in your content, semantic search, agents and automations. For the construction SMEs of the Marché Rollay business park, the B2B distributors and industrials of the ZAC des Nations (Urban Free Zone) and the shops along the banks of the Marne, on the eve of the Champigny Centre Grand Paris Express station (lines 15 South and East, early 2027). Quote from 24-48 h depending on complexity, EU hosting, code and data yours. On-site Champigny-sur-Marne kick-off, remote iterations.",
+        hero: "In Champigny-sur-Marne, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, qualified quote requests, RAG chatbot grounded in your content, semantic search, agents and automations. For the construction SMEs of the Marché Rollay business park, the B2B distributors and industrials of the ZAC des Nations (Urban Free Zone) and the shops along the banks of the Marne, on the eve of the Champigny Centre Grand Paris Express station (lines 15 South and East, early 2027). Quote from 24-48 h depending on complexity, EU hosting, code and data yours. On-site Champigny-sur-Marne kick-off, remote iterations.",
         whyHere: [
           "Champigny web & SaaS projects rooted in the real fabric: construction and building SMEs of the Marché Rollay park, B2B trade and distribution (SONEPAR France Distribution), instrumentation and services (AQUALABO Services), home-healthcare providers (ELIVIE, OXYVIE).",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick: a genuine showcase or e-commerce site for the ~700 shops and the craftspeople heir to Champigny's metalworking past.",
@@ -196,7 +196,7 @@ export const CHAMPIGNY_SUR_MARNE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform redesigns, enterprise design system, dedicated Axion-IA product team, for instance for a major contractor tied to the Grand Paris Express works and the line 15 maintenance site (SMR).",
+              "Multi-year programmes: platform redesigns, enterprise design system, dedicated Axion-IA.com product team, for instance for a major contractor tied to the Grand Paris Express works and the line 15 maintenance site (SMR).",
           },
         ],
         faq: [
@@ -229,7 +229,7 @@ export const CHAMPIGNY_SUR_MARNE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA accompagne-t-il les petites entreprises de Champigny-sur-Marne ?",
+      q: "Axion-IA.com accompagne-t-il les petites entreprises de Champigny-sur-Marne ?",
       a: "Oui. Notre priorité va aux TPE puis aux PME de Champigny-sur-Marne : ateliers, artisans du bâtiment, commerces et sociétés de services. Nous accompagnons les ETI plus à la marge. L'objectif est d'apporter des automatisations utiles, sans complexité inutile.",
     },
     {
@@ -238,7 +238,7 @@ export const CHAMPIGNY_SUR_MARNE_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous sur site à Champigny-sur-Marne ?",
-      a: "Oui. Champigny est desservie par le RER A et le RER E, à une vingtaine de minutes de Paris, et bordée par l'A4 et l'A86. Un expert senior se déplace dans vos locaux pour les ateliers de cadrage et les étapes clés, le reste pouvant être mené à distance.",
+      a: "Oui. Un expert senior se déplace dans vos locaux pour les ateliers de cadrage et les étapes clés, le reste pouvant être mené à distance.",
     },
     {
       q: "Par où commencer un projet IA à Champigny-sur-Marne ?",

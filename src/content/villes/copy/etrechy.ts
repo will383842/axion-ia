@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ETRECHY_COPY: VilleCopy = {
   pitchFr:
-    "Étréchy (91), commune semi-rurale de la Vallée de la Juine en Essonne, dessert le sud du département via le RER C. Résidentielle avec tissu TPE artisans, commerces de proximité, PME services, professions libérales. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Étréchy (91), commune semi-rurale de la Vallée de la Juine en Essonne, dessert le sud du département via le RER C. Résidentielle avec tissu TPE artisans, commerces de proximité, PME services, professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Étréchy (91), commune semi-rurale de la Vallée de la Juine en Essonne, dessert le sud du département via le RER C. Résidentielle avec tissu TPE artisans, commerces de proximité, PME services, professions libérales. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Étréchy (91), commune semi-rurale de la Vallée de la Juine en Essonne, dessert le sud du département via le RER C. Résidentielle avec tissu TPE artisans, commerces de proximité, PME services, professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Étréchy (91). Nous accompagnons TPE et PME : artisans BTP Vallée de la Juine, commerces de proximité, professions libérales, PME services locaux, exploitants agricoles du sud Essonne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Étréchy (91). Nous accompagnons TPE et PME : artisans BTP Vallée de la Juine, commerces de proximité, professions libérales, PME services locaux, exploitants agricoles du sud Essonne. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Étréchy (91). Nous accompagnons TPE et PME : artisans BTP Vallée de la Juine, commerces de proximité, professions libérales, PME services locaux, exploitants agricoles du sud Essonne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Étréchy (91). Nous accompagnons TPE et PME : artisans BTP Vallée de la Juine, commerces de proximité, professions libérales, PME services locaux, exploitants agricoles du sud Essonne. Audit sur place sur mesure.",
   seoHook: "artisanat second & commerce proximité",
   ecosystemFr:
     "Étréchy est une commune résidentielle semi-rurale de la Vallée de la Juine, au sud de l'Essonne. Gare RER C reliant Paris et Étampes. Tissu économique de proximité : TPE artisans BTP, commerces, professions libérales, PME services, agriculture céréalière et maraîchage résiduel.",
@@ -48,8 +48,8 @@ export const ETRECHY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Étréchy et dans la Vallée de la Juine ?",
-      a: "Oui, Axion-IA intervient à Étréchy et dans la Vallée de la Juine : Étampes à 10 min, Dourdan à 15 min, Massy TGV à 25 min, Paris centre à 50 min en RER C.",
+      q: "Axion-IA.com intervient-il à Étréchy et dans la Vallée de la Juine ?",
+      a: "Oui, Axion-IA.com intervient à Étréchy et dans la Vallée de la Juine (Étampes, Dourdan, Massy).",
     },
     {
       q: "Accompagnez-vous les artisans BTP du sud Essonne ?",
@@ -65,7 +65,7 @@ export const ETRECHY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Étréchy ?",
-      a: "Paris centre (50 min RER C). Massy TGV (25 min). Étampes (10 min).",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Étréchy, comme partout en France, ou à distance.",
     },
   ],
 };

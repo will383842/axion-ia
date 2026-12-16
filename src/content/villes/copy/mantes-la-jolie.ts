@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MANTES_LA_JOLIE_COPY: VilleCopy = {
   pitchFr:
-    "Mantes-la-Jolie (78), ville d'art au bord de la Seine dominée par sa collégiale Notre-Dame, est un pôle industriel des Yvelines marqué par la proximité de l'usine Renault de Flins. Son tissu mêle sous-traitance automobile, mécanique, logistique fluviale et routière, BTP et commerce, porté par de nombreuses TPE et PME. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME mantaises, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
+    "Mantes-la-Jolie (78), ville d'art au bord de la Seine dominée par sa collégiale Notre-Dame, est un pôle industriel des Yvelines marqué par la proximité de l'usine Renault de Flins. Son tissu mêle sous-traitance automobile, mécanique, logistique fluviale et routière, BTP et commerce, porté par de nombreuses TPE et PME. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME mantaises, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
   pitchEn:
-    "Mantes-la-Jolie (78), ville d'art au bord de la Seine dominée par sa collégiale Notre-Dame, est un pôle industriel des Yvelines marqué par la proximité de l'usine Renault de Flins. Son tissu mêle sous-traitance automobile, mécanique, logistique fluviale et routière, BTP et commerce, porté par de nombreuses TPE et PME. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME mantaises, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
+    "Mantes-la-Jolie (78), ville d'art au bord de la Seine dominée par sa collégiale Notre-Dame, est un pôle industriel des Yvelines marqué par la proximité de l'usine Renault de Flins. Son tissu mêle sous-traitance automobile, mécanique, logistique fluviale et routière, BTP et commerce, porté par de nombreuses TPE et PME. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME mantaises, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mantes-la-Jolie (78) auprès des TPE et PME : sous-traitance automobile et mécanique liée à Renault Flins, logistique de la Seine, BTP, commerce et services. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mantes-la-Jolie (78) auprès des TPE et PME : sous-traitance automobile et mécanique liée à Renault Flins, logistique de la Seine, BTP, commerce et services. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mantes-la-Jolie (78) auprès des TPE et PME : sous-traitance automobile et mécanique liée à Renault Flins, logistique de la Seine, BTP, commerce et services. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mantes-la-Jolie (78) auprès des TPE et PME : sous-traitance automobile et mécanique liée à Renault Flins, logistique de la Seine, BTP, commerce et services. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
   seoHook: "sous-traitance auto & logistique Seine",
   ecosystemFr:
     "Mantes-la-Jolie, au bord de la Seine dans l'ouest des Yvelines, conjugue patrimoine (collégiale Notre-Dame) et fort tissu industriel structuré par la proximité de l'usine Renault de Flins. L'économie locale repose sur la sous-traitance automobile et mécanique, la logistique fluviale et routière, le BTP, le commerce et les services. Cette concentration de TPE et PME industrielles et de services, à la charnière entre l'Île-de-France et la Normandie, constitue un terrain propice à une IA appliquée à la production, à la qualité et à la gestion des flux.",
@@ -53,7 +53,7 @@ export const MANTES_LA_JOLIE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Mantes-la-Jolie (78), l'économie ne tient pas qu'à la collégiale Notre-Dame et à la Seine : elle se joue dans la ZAC Mantes Innovaparc de Buchelay (58 ha, vouée à terme à 2 500 emplois), à l'Écopôle Seine Aval dédié aux éco-industries, et autour d'un noyau industriel de précision — Safran Electronics & Defense à Mantes-la-Ville, Sulzer Pompes France, les implantations Airbus Defence and Space, Renault et Ciments Calcia. Axion-IA conçoit pour ce tissu des sites web et plateformes SaaS augmentés par l'IA : portails B2B pour sous-traitants aéronautiques et automobiles, espaces de devis et de suivi commandes, catalogues techniques recherchables — code sur mesure, hébergement UE conforme RGPD, sans verrou éditeur.",
+        hero: "À Mantes-la-Jolie (78), l'économie ne tient pas qu'à la collégiale Notre-Dame et à la Seine : elle se joue dans la ZAC Mantes Innovaparc de Buchelay (58 ha, vouée à terme à 2 500 emplois), à l'Écopôle Seine Aval dédié aux éco-industries, et autour d'un noyau industriel de précision — Safran Electronics & Defense à Mantes-la-Ville, Sulzer Pompes France, les implantations Airbus Defence and Space, Renault et Ciments Calcia. Axion-IA.com conçoit pour ce tissu des sites web et plateformes SaaS augmentés par l'IA : portails B2B pour sous-traitants aéronautiques et automobiles, espaces de devis et de suivi commandes, catalogues techniques recherchables — code sur mesure, hébergement UE conforme RGPD, sans verrou éditeur.",
         whyHere: [
           "Le Mantois est un bassin de mécanique et d'aéronautique de précision : Safran Electronics & Defense (~320 salariés à Mantes-la-Ville) et les implantations Airbus Defence and Space ou Sulzer Pompes France exigent des portails fournisseurs et des catalogues techniques B2B robustes — pas de simple vitrine, des plateformes qui gèrent références, plans et appels d'offres.",
           "La ZAC Mantes Innovaparc (Buchelay) et l'Écopôle Seine Aval, aménagés par l'EPAMSA, attirent PME et artisans (centre Actinéos, Quatuor Park) qui ont besoin d'un site rapide, mobile et bien référencé pour exister face à des donneurs d'ordre situés à La Défense et à Paris.",
@@ -115,7 +115,7 @@ export const MANTES_LA_JOLIE_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Axion-IA conçoit-il des sites web et plateformes SaaS à Mantes-la-Jolie ?",
+            q: "Axion-IA.com conçoit-il des sites web et plateformes SaaS à Mantes-la-Jolie ?",
             a: "Oui. Nous concevons sites vitrines, e-commerce et plateformes SaaS augmentées par l'IA à Mantes-la-Jolie et dans le Mantois (Buchelay, Limay, Mantes-la-Ville, Magnanville, Rosny-sur-Seine). Nous couvrons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'intégration IA, avec un kick-off sur site.",
           },
           {
@@ -139,7 +139,7 @@ export const MANTES_LA_JOLIE_COPY: VilleCopy = {
           "Devis établi à partir de 24-48 h selon la complexité, sans engagement. Hébergement en Union européenne conforme RGPD par défaut. Vous restez propriétaire du code, des contenus et des accès : aucun verrou éditeur, site et plateforme transférables à tout prestataire des Yvelines ou repris en interne. Nous couvrons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'intégration IA, avec un kick-off sur site à Mantes-la-Jolie et la formation de votre équipe pour la rendre autonome après la mise en ligne.",
       },
       en: {
-        hero: "In Mantes-la-Jolie (78), the economy isn't only the Notre-Dame collegiate church and the Seine: it plays out in the Mantes Innovaparc business park in Buchelay (58 ha, ultimately targeting 2,500 jobs), at the Écopôle Seine Aval dedicated to eco-industries, and around a precision-engineering core — Safran Electronics & Defense in Mantes-la-Ville, Sulzer Pompes France, and the Airbus Defence and Space, Renault and Ciments Calcia sites. Axion-IA builds AI-augmented websites and SaaS platforms for this fabric: B2B portals for aerospace and automotive subcontractors, quoting and order-tracking areas, searchable technical catalogues — custom code, EU hosting, GDPR-compliant, no vendor lock-in.",
+        hero: "In Mantes-la-Jolie (78), the economy isn't only the Notre-Dame collegiate church and the Seine: it plays out in the Mantes Innovaparc business park in Buchelay (58 ha, ultimately targeting 2,500 jobs), at the Écopôle Seine Aval dedicated to eco-industries, and around a precision-engineering core — Safran Electronics & Defense in Mantes-la-Ville, Sulzer Pompes France, and the Airbus Defence and Space, Renault and Ciments Calcia sites. Axion-IA.com builds AI-augmented websites and SaaS platforms for this fabric: B2B portals for aerospace and automotive subcontractors, quoting and order-tracking areas, searchable technical catalogues — custom code, EU hosting, GDPR-compliant, no vendor lock-in.",
         whyHere: [
           "The Mantois is a precision mechanical and aerospace basin: Safran Electronics & Defense (~320 staff in Mantes-la-Ville) and the Airbus Defence and Space or Sulzer Pompes France sites need robust supplier portals and B2B technical catalogues — not a simple brochure site, but platforms handling part references, drawings and tenders.",
           "The Mantes Innovaparc ZAC (Buchelay) and the Écopôle Seine Aval, developed by the EPAMSA, attract SMEs and craftspeople (Actinéos centre, Quatuor Park) who need a fast, mobile, well-ranked site to exist against principals based in La Défense and Paris.",
@@ -201,7 +201,7 @@ export const MANTES_LA_JOLIE_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Does Axion-IA build websites and SaaS platforms in Mantes-la-Jolie?",
+            q: "Does Axion-IA.com build websites and SaaS platforms in Mantes-la-Jolie?",
             a: "Yes. We build brochure sites, e-commerce and AI-augmented SaaS platforms in Mantes-la-Jolie and the Mantois (Buchelay, Limay, Mantes-la-Ville, Magnanville, Rosny-sur-Seine). We cover UX/UI, mobile, multi-CMS e-commerce and AI integration, with an on-site kick-off.",
           },
           {
@@ -229,8 +229,8 @@ export const MANTES_LA_JOLIE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Mantes-la-Jolie ?",
-      a: "Oui, Axion-IA intervient à Mantes-la-Jolie et dans le Mantois (Limay, Magnanville, Buchelay, Rosny-sur-Seine, Flins). Nos experts IA seniors se déplacent sur site ou travaillent en visio.",
+      q: "Axion-IA.com intervient-il à Mantes-la-Jolie ?",
+      a: "Oui, Axion-IA.com intervient à Mantes-la-Jolie et dans le Mantois (Limay, Magnanville, Buchelay, Rosny-sur-Seine, Flins). Nos experts IA seniors se déplacent sur site ou travaillent en visio.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Mantes-la-Jolie ?",
@@ -245,12 +245,12 @@ export const MANTES_LA_JOLIE_COPY: VilleCopy = {
       a: "Pour la logistique et le BTP : optimisation des tournées, gestion des stocks, automatisation des devis et planning de chantier assisté, calibrés selon votre taille et votre budget.",
     },
     {
-      q: "Faut-il être une grande entreprise pour travailler avec Axion-IA ?",
+      q: "Faut-il être une grande entreprise pour travailler avec Axion-IA.com ?",
       a: "Non. Nous priorisons les TPE puis les PME de Mantes-la-Jolie ; les ETI sont accompagnées en complément. Chaque mission est calibrée selon votre taille, votre budget et vos cas d'usage réels.",
     },
     {
       q: "Comment se déroule une mission à Mantes-la-Jolie ?",
-      a: "Nous démarrons par un audit, puis intervenons sur site ou en visio, à 35 min de Paris-Saint-Lazare. Livrables documentés, équipes formées, aucune dépendance technique imposée.",
+      a: "Nous démarrons par un audit, puis intervenons sur site ou en visio. Livrables documentés, équipes formées, aucune dépendance technique imposée.",
     },
   ],
 };

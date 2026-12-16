@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LILLERS_COPY: VilleCopy = {
   pitchFr:
-    "Lillers (62), bourg de l'Artois dans le Pas-de-Calais, combine agriculture, TPE artisanales, commerces de proximité et PME de services rurales. Axion-IA y mène ses missions auprès des organisations locales du bassin artésien.",
+    "Lillers (62), bourg de l'Artois dans le Pas-de-Calais, combine agriculture, TPE artisanales, commerces de proximité et PME de services rurales. Axion-IA.com y mène ses missions auprès des organisations locales du bassin artésien.",
   pitchEn:
-    "Lillers (62), bourg de l'Artois dans le Pas-de-Calais, combine agriculture, TPE artisanales, commerces de proximité et PME de services rurales. Axion-IA y mène ses missions auprès des organisations locales du bassin artésien.",
+    "Lillers (62), bourg de l'Artois dans le Pas-de-Calais, combine agriculture, TPE artisanales, commerces de proximité et PME de services rurales. Axion-IA.com y mène ses missions auprès des organisations locales du bassin artésien.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lillers (62). Nous accompagnons TPE artisanales, PME agricoles et agroalimentaires, commerçants et professions libérales de l'Artois. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lillers (62). Nous accompagnons TPE artisanales, PME agricoles et agroalimentaires, commerçants et professions libérales de l'Artois. Audit sur place sur mesure, intervention sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lillers (62). Nous accompagnons TPE artisanales, PME agricoles et agroalimentaires, commerçants et professions libérales de l'Artois. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lillers (62). Nous accompagnons TPE artisanales, PME agricoles et agroalimentaires, commerçants et professions libérales de l'Artois. Audit sur place sur mesure, intervention sur site ou en visio.",
   seoHook: "agriculture agroalimentaire & commerce détail",
   ecosystemFr:
     "Lillers est un bourg de l'Artois entre Béthune et Saint-Pol-sur-Ternoise. Économie agricole (grandes cultures, maraîchage), TPE artisanales BTP, commerces de centre-bourg, professions libérales et PME agroalimentaires. Centre hospitalier local structurant pour l'emploi.",
@@ -48,12 +48,12 @@ export const LILLERS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Lillers et dans l'Artois ?",
-      a: "Oui, Axion-IA intervient à Lillers et dans tout l'Artois (Béthune, Isbergues, Auchel, Saint-Pol-sur-Ternoise). Déplacements sur site ou sessions en visio.",
+      q: "Axion-IA.com intervient-il à Lillers et dans l'Artois ?",
+      a: "Oui, Axion-IA.com intervient à Lillers et dans tout l'Artois (Béthune, Isbergues, Auchel, Saint-Pol-sur-Ternoise). Déplacements sur site ou sessions en visio.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Lillers  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME de l'Artois. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME de l'Artois. Tarifs publics.",
     },
     {
       q: "L'IA peut-elle aider les exploitations agricoles à Lillers ?",
@@ -65,7 +65,7 @@ export const LILLERS_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour démarrer une mission à Lillers ?",
-      a: "Intervention sous 5 jours ouvrés après validation. Gare de Lillers (TER Béthune-Lille). Nos consultants se déplacent depuis Lille (50 min).",
+      a: "Intervention sous 5 jours ouvrés après validation. Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

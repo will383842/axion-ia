@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ENTRELACS_COPY: VilleCopy = {
   pitchFr:
-    "Entrelacs (73), commune nouvelle en Savoie située entre Aix-les-Bains et Annecy, à proximité du lac du Bourget. Tourisme lacustre, agriculture et viticulture savoyarde, TPE artisanat, commerces de proximité, hôtellerie. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Entrelacs (73), commune nouvelle en Savoie située entre Aix-les-Bains et Annecy, à proximité du lac du Bourget. Tourisme lacustre, agriculture et viticulture savoyarde, TPE artisanat, commerces de proximité, hôtellerie. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Entrelacs (73), commune nouvelle en Savoie située entre Aix-les-Bains et Annecy, à proximité du lac du Bourget. Tourisme lacustre, agriculture et viticulture savoyarde, TPE artisanat, commerces de proximité, hôtellerie. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Entrelacs (73), commune nouvelle en Savoie située entre Aix-les-Bains et Annecy, à proximité du lac du Bourget. Tourisme lacustre, agriculture et viticulture savoyarde, TPE artisanat, commerces de proximité, hôtellerie. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Entrelacs (73). Nous accompagnons TPE et PME : acteurs du tourisme lacustre, exploitations viticoles et agricoles savoyardes, artisans, commerçants et hôteliers du bassin Aix-les-Bains.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Entrelacs (73). Nous accompagnons TPE et PME : acteurs du tourisme lacustre, exploitations viticoles et agricoles savoyardes, artisans, commerçants et hôteliers du bassin Aix-les-Bains.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Entrelacs (73). Nous accompagnons TPE et PME : acteurs du tourisme lacustre, exploitations viticoles et agricoles savoyardes, artisans, commerçants et hôteliers du bassin Aix-les-Bains.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Entrelacs (73). Nous accompagnons TPE et PME : acteurs du tourisme lacustre, exploitations viticoles et agricoles savoyardes, artisans, commerçants et hôteliers du bassin Aix-les-Bains.",
   seoHook: "tourisme lacustre & agriculture viticulture",
   ecosystemFr:
     "Entrelacs, commune nouvelle issue de la fusion de plusieurs villages entre Aix-les-Bains et Annecy, bénéficie de la proximité du lac du Bourget. Économie marquée par le tourisme lacustre, l'agriculture et la viticulture savoyarde (crus de Savoie). TPE artisanat local actif, commerces de proximité, hôtellerie saisonnière et résidentielle. Position géographique privilégiée entre deux pôles touristiques majeurs de Savoie.",
@@ -48,8 +48,8 @@ export const ENTRELACS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Entrelacs et bassin Aix-les-Bains ?",
-      a: "Oui, Axion-IA intervient à Entrelacs et tout le bassin Aix-les-Bains (Aix-les-Bains, Grésy-sur-Aix, Drumettaz-Clarafond, Albens). Couverture étendue Savoie, Chambéry et Annecy.",
+      q: "Axion-IA.com intervient-il à Entrelacs et bassin Aix-les-Bains ?",
+      a: "Oui, Axion-IA.com intervient à Entrelacs et tout le bassin Aix-les-Bains (Aix-les-Bains, Grésy-sur-Aix, Drumettaz-Clarafond, Albens). Couverture étendue Savoie, Chambéry et Annecy.",
     },
     {
       q: "Accompagnez-vous les acteurs du tourisme lacustre à Entrelacs ?",
@@ -61,11 +61,11 @@ export const ENTRELACS_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE touristique à Entrelacs ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour une TPE à Entrelacs. Diagnostic complet en une journée : cartographie processus automatisables, ROI chiffré, feuille de route IA priorisée. Déplacement sur site.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour une TPE à Entrelacs. Diagnostic complet en une journée : cartographie processus automatisables, ROI chiffré, feuille de route IA priorisée. Déplacement sur site.",
     },
     {
       q: "Comment se déroule une mission IA à Entrelacs ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les missions multi-jours, hébergement sur place si nécessaire.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Pour les missions de plusieurs jours, un hébergement sur place est possible si nécessaire.",
     },
   ],
 };

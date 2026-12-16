@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GUENANGE_COPY: VilleCopy = {
   pitchFr:
-    "Guénange (57), commune de 8 083 habitants dans la vallée de la Fensch en Moselle, ancien bassin sidérurgique reconverti au sud de Thionville. Tissu TPE artisans, PME industrielles et de services, commerces de proximité, professions libérales et indépendants. Axion-IA y intervient pour tous types d''activités du nord mosellan.",
+    "Guénange (57), commune de 8 083 habitants dans la vallée de la Fensch en Moselle, ancien bassin sidérurgique reconverti au sud de Thionville. Tissu TPE artisans, PME industrielles et de services, commerces de proximité, professions libérales et indépendants. Axion-IA.com y intervient pour tous types d''activités du nord mosellan.",
   pitchEn:
-    "Guénange (57), commune de 8 083 habitants dans la vallée de la Fensch en Moselle, ancien bassin sidérurgique reconverti au sud de Thionville. Tissu TPE artisans, PME industrielles et de services, commerces de proximité, professions libérales et indépendants. Axion-IA y intervient pour tous types d''activités du nord mosellan.",
+    "Guénange (57), commune de 8 083 habitants dans la vallée de la Fensch en Moselle, ancien bassin sidérurgique reconverti au sud de Thionville. Tissu TPE artisans, PME industrielles et de services, commerces de proximité, professions libérales et indépendants. Axion-IA.com y intervient pour tous types d''activités du nord mosellan.",
   directAnswerFr:
-    "Axion-IA est un cabinet d''experts IA seniors qui intervient à Guénange (57). Nous accompagnons TPE artisans, PME industrielles et de services, commerçants, professions libérales et indépendants de la vallée de la Fensch et du nord mosellan. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d''experts IA seniors qui intervient à Guénange (57). Nous accompagnons TPE artisans, PME industrielles et de services, commerçants, professions libérales et indépendants de la vallée de la Fensch et du nord mosellan. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   directAnswerEn:
-    "Axion-IA est un cabinet d''experts IA seniors qui intervient à Guénange (57). Nous accompagnons TPE artisans, PME industrielles et de services, commerçants, professions libérales et indépendants de la vallée de la Fensch et du nord mosellan. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d''experts IA seniors qui intervient à Guénange (57). Nous accompagnons TPE artisans, PME industrielles et de services, commerçants, professions libérales et indépendants de la vallée de la Fensch et du nord mosellan. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   seoHook: "industrie sous-traitance & artisanat",
   ecosystemFr:
     "Guénange est une commune de la vallée de la Fensch, ancien bassin sidérurgique reconverti, au sud de Thionville. Tissu TPE artisans BTP, PME industrielles de sous-traitance, services aux entreprises, commerces de bourg, professions libérales (santé, juridique) et indépendants. Reconversion économique post-sidérurgie avec diversification vers les services et la logistique transfrontalière.",
@@ -48,8 +48,8 @@ export const GUENANGE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Guénange et dans la vallée de la Fensch ?",
-      a: "Oui, Axion-IA intervient à Guénange et dans toute la vallée de la Fensch (Thionville, Hayange, Yutz, Florange). Nos consultants se déplacent depuis Metz ou Luxembourg, accès rapide A31 et liaison ferroviaire Thionville.",
+      q: "Axion-IA.com intervient-il à Guénange et dans la vallée de la Fensch ?",
+      a: "Oui, Axion-IA.com intervient à Guénange et dans toute la vallée de la Fensch (Thionville, Hayange, Yutz, Florange). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d''un audit IA à Guénange ?",
@@ -64,8 +64,8 @@ export const GUENANGE_COPY: VilleCopy = {
       a: "Nous proposons audit sur place 4h ({{price:audit-flash|flat}}), interventions sur site demi-journée ou journée, coaching dirigeant 1-to-1 et implémentation clé en main. Formats adaptés aux contraintes des TPE artisans et commerçants de la vallée.",
     },
     {
-      q: "Comment se passe une mission Axion-IA à Guénange ?",
-      a: "Nos consultants interviennent depuis Metz (30 min) ou Luxembourg (35 min). Guénange est dans la vallée de la Fensch, accès direct A31. Sessions sur site ou en visio selon vos préférences, déplacements sans surcoût hébergement.",
+      q: "Comment se passe une mission Axion-IA.com à Guénange ?",
+      a: "Nous intervenons partout en France, sur place ou à distance. Sessions sur site ou en visio selon vos préférences.",
     },
   ],
 };

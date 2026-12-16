@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CASTRES_COPY: VilleCopy = {
   pitchFr:
-    "Castres (81), deuxième ville du Tarn, abrite le siège mondial du groupe Pierre Fabre, pilier de l'industrie pharmaceutique et cosmétique, dans une tradition textile et un tissu solide de TPE et PME locales. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME castraises pour automatiser leurs processus métier et déployer une IA souveraine, sobre et réellement utile au quotidien.",
+    "Castres (81), deuxième ville du Tarn, abrite le siège mondial du groupe Pierre Fabre, pilier de l'industrie pharmaceutique et cosmétique, dans une tradition textile et un tissu solide de TPE et PME locales. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME castraises pour automatiser leurs processus métier et déployer une IA souveraine, sobre et réellement utile au quotidien.",
   pitchEn:
-    "Castres (81), deuxième ville du Tarn, abrite le siège mondial du groupe Pierre Fabre, pilier de l'industrie pharmaceutique et cosmétique, dans une tradition textile et un tissu solide de TPE et PME locales. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME castraises pour automatiser leurs processus métier et déployer une IA souveraine, sobre et réellement utile au quotidien.",
+    "Castres (81), deuxième ville du Tarn, abrite le siège mondial du groupe Pierre Fabre, pilier de l'industrie pharmaceutique et cosmétique, dans une tradition textile et un tissu solide de TPE et PME locales. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME castraises pour automatiser leurs processus métier et déployer une IA souveraine, sobre et réellement utile au quotidien.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Castres (81, Tarn). Nous accompagnons en priorité les TPE, puis les PME du territoire — sous-traitants et fournisseurs de la filière pharmaceutique et cosmétique gravitant autour de Pierre Fabre, artisans, commerçants, cabinets de services et PME textile ou agroalimentaires. Audit, interventions sur site, implémentation et coaching un-à-un : nous concevons des automatisations concrètes et conformes RGPD, avec un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Castres (81, Tarn). Nous accompagnons en priorité les TPE, puis les PME du territoire — sous-traitants et fournisseurs de la filière pharmaceutique et cosmétique gravitant autour de Pierre Fabre, artisans, commerçants, cabinets de services et PME textile ou agroalimentaires. Audit, interventions sur site, implémentation et coaching un-à-un : nous concevons des automatisations concrètes et conformes RGPD, avec un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Castres (81, Tarn). Nous accompagnons en priorité les TPE, puis les PME du territoire — sous-traitants et fournisseurs de la filière pharmaceutique et cosmétique gravitant autour de Pierre Fabre, artisans, commerçants, cabinets de services et PME textile ou agroalimentaires. Audit, interventions sur site, implémentation et coaching un-à-un : nous concevons des automatisations concrètes et conformes RGPD, avec un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Castres (81, Tarn). Nous accompagnons en priorité les TPE, puis les PME du territoire — sous-traitants et fournisseurs de la filière pharmaceutique et cosmétique gravitant autour de Pierre Fabre, artisans, commerçants, cabinets de services et PME textile ou agroalimentaires. Audit, interventions sur site, implémentation et coaching un-à-un : nous concevons des automatisations concrètes et conformes RGPD, avec un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
   seoHook: "pharma, cosmétique & textile",
   ecosystemFr:
     "Castres structure son économie autour du groupe Pierre Fabre, dont le siège mondial irrigue toute une filière pharmaceutique et cosmétique : laboratoires, sous-traitants, logistique santé et services associés. La ville conserve un héritage textile vivace (mégisserie, confection) et un tissu agroalimentaire de proximité. La zone industrielle de Mélou et le pôle Cancer-Bio-Santé concentrent l'activité, tandis que les TPE artisanales, les commerces du centre et les cabinets de services composent le quotidien économique local.",
@@ -53,7 +53,7 @@ export const CASTRES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Castres (81, Tarn) abrite le siège mondial du groupe Pierre Fabre — premier employeur privé du Tarn, environ 10 200 collaborateurs, 3,2 Md€ de chiffre d'affaires dont 71 % à l'international — dont le nouveau Campus Chartreuse de 10 000 m² ancre durablement la filière pharma et dermo-cosmétique sur le territoire. Autour gravite un écosystème numérique structuré par le Castres-Mazamet Technopole (e-santé, chimie fine, services IT) et un tissu dense de TPE et PME réparties sur les zones de Mélou et de la Chartreuse. Axion-IA conçoit pour ces acteurs des sites web et plateformes SaaS augmentés par l'IA — code sur mesure, UX/UI, mobile, e-commerce multi-CMS — hébergés en Union européenne et conformes au RGPD.",
+        hero: "Castres (81, Tarn) abrite le siège mondial du groupe Pierre Fabre — premier employeur privé du Tarn, environ 10 200 collaborateurs, 3,2 Md€ de chiffre d'affaires dont 71 % à l'international — dont le nouveau Campus Chartreuse de 10 000 m² ancre durablement la filière pharma et dermo-cosmétique sur le territoire. Autour gravite un écosystème numérique structuré par le Castres-Mazamet Technopole (e-santé, chimie fine, services IT) et un tissu dense de TPE et PME réparties sur les zones de Mélou et de la Chartreuse. Axion-IA.com conçoit pour ces acteurs des sites web et plateformes SaaS augmentés par l'IA — code sur mesure, UX/UI, mobile, e-commerce multi-CMS — hébergés en Union européenne et conformes au RGPD.",
         whyHere: [
           "La filière dermo-cosmétique et pharmaceutique de l'écosystème Pierre Fabre (marques Avène, Klorane, Ducray) génère un besoin de portails B2B, d'espaces revendeurs et de catalogues produits e-commerce que nous bâtissons avec recherche sémantique et assistants IA, dans le respect des exigences réglementaires du secteur santé.",
           "Le Castres-Mazamet Technopole concentre environ 500 emplois numériques (infogérance, cloud, hébergement, conception web) et des acteurs comme Albiant IT, Thales ou Consort NT : nous outillons leurs équipes avec des chatbots RAG, des copilotes et des intégrations IA sur leurs propres plateformes.",
@@ -120,7 +120,7 @@ export const CASTRES_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les entreprises du Castres-Mazamet Technopole ?",
-            a: "Oui. Le technopole concentre environ 500 emplois numériques (cloud, infogérance, hébergement, conception web) et des acteurs comme Albiant IT, Thales ou Consort NT. Nous outillons ces équipes avec des plateformes SaaS IA-native, des chatbots RAG et des intégrations sur leurs propres produits, depuis Le Causse Espace d'Entreprises ou le campus La Borde Basse.",
+            a: "Oui. Le technopole concentre environ 500 emplois numériques (cloud, infogérance, hébergement, conception web) et des acteurs comme Albiant IT, Thales ou Consort NT. Nous intervenons partout en France, sur place ou à distance.",
           },
           {
             q: "Vos sites et plateformes sont-ils conformes au RGPD et hébergés en Europe ?",
@@ -132,14 +132,14 @@ export const CASTRES_COPY: VilleCopy = {
           },
           {
             q: "Combien de temps pour obtenir un devis et où nous rencontrez-vous ?",
-            a: "Le devis est remis à partir de 24 à 48 h selon la complexité du projet. Nous nous déplaçons sur site à Castres et dans le sud du Tarn — Campus Chartreuse, zones de Mélou et de la Chartreuse, centre-ville — l'A69 Castres-Toulouse facilitant aussi les échanges avec le bassin toulousain.",
+            a: "Le devis est remis à partir de 24 à 48 h selon la complexité du projet. Nous intervenons sur site à Castres et dans le sud du Tarn (Campus Chartreuse, zones de Mélou et de la Chartreuse, centre-ville), ou à distance.",
           },
         ],
         guarantees:
           "Tous nos sites et plateformes sont hébergés en Union européenne et conformes au RGPD, un point déterminant pour les acteurs castrais de la santé, de la dermo-cosmétique et de l'e-santé. Vous gardez la propriété intégrale du code et l'autonomie complète : aucun verrou éditeur, aucune dépendance contractuelle imposée. Le devis est remis à partir de 24 à 48 h selon la complexité, sur la base d'un périmètre clair et de tarifs publics. Vos équipes sont formées à l'administration de l'outil et peuvent reprendre la main en interne ou avec tout prestataire de leur choix.",
       },
       en: {
-        hero: "Castres (81, Tarn) is home to the global headquarters of the Pierre Fabre group — the Tarn's leading private employer, around 10,200 staff, €3.2bn revenue with 71% generated internationally — whose new 10,000 sqm Campus Chartreuse durably anchors the pharma and dermo-cosmetics industry in the area. Around it sits a digital ecosystem structured by the Castres-Mazamet Technopole (e-health, fine chemistry, IT services) and a dense fabric of micro-businesses and SMEs spread across the Mélou and Chartreuse zones. Axion-IA builds AI-augmented websites and SaaS platforms for these players — custom code, UX/UI, mobile, multi-CMS e-commerce — hosted in the European Union and GDPR-compliant.",
+        hero: "Castres (81, Tarn) is home to the global headquarters of the Pierre Fabre group — the Tarn's leading private employer, around 10,200 staff, €3.2bn revenue with 71% generated internationally — whose new 10,000 sqm Campus Chartreuse durably anchors the pharma and dermo-cosmetics industry in the area. Around it sits a digital ecosystem structured by the Castres-Mazamet Technopole (e-health, fine chemistry, IT services) and a dense fabric of micro-businesses and SMEs spread across the Mélou and Chartreuse zones. Axion-IA.com builds AI-augmented websites and SaaS platforms for these players — custom code, UX/UI, mobile, multi-CMS e-commerce — hosted in the European Union and GDPR-compliant.",
         whyHere: [
           "The dermo-cosmetics and pharmaceutical chain of the Pierre Fabre ecosystem (Avène, Klorane, Ducray brands) drives demand for B2B portals, reseller spaces and product e-commerce catalogues that we build with semantic search and AI assistants, respecting the regulatory requirements of the health sector.",
           "The Castres-Mazamet Technopole concentrates around 500 digital jobs (managed services, cloud, hosting, web design) and players such as Albiant IT, Thales and Consort NT: we equip their teams with RAG chatbots, copilots and AI integrations on their own platforms.",
@@ -218,7 +218,7 @@ export const CASTRES_COPY: VilleCopy = {
           },
           {
             q: "How fast is a quote and where do you meet us?",
-            a: "The quote is delivered from 24 to 48 hours depending on project complexity. We travel on site in Castres and the southern Tarn — Campus Chartreuse, Mélou and Chartreuse zones, town centre — with the A69 Castres-Toulouse motorway also easing exchanges with the Toulouse area.",
+            a: "The quote is delivered from 24 to 48 hours depending on project complexity. Axion-IA.com works anywhere in France, on site or remotely, including in Castres and the southern Tarn — Campus Chartreuse, Mélou and Chartreuse zones, town centre.",
           },
         ],
         guarantees:
@@ -229,8 +229,8 @@ export const CASTRES_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Castres et dans le Tarn ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Castres et de tout le sud du Tarn (Mazamet, Labruguière, Aussillon, Saïx). Nous nous déplaçons sur site et travaillons aussi en visio.",
+      q: "Axion-IA.com intervient-il à Castres et dans le Tarn ?",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME de Castres et de tout le sud du Tarn (Mazamet, Labruguière, Aussillon, Saïx). Axion IA intervient partout en France, sur site ou à distance.",
     },
     {
       q: "Travaillez-vous avec la filière pharmaceutique et cosmétique locale ?",
@@ -243,10 +243,6 @@ export const CASTRES_COPY: VilleCopy = {
     {
       q: "Vos solutions IA sont-elles conformes au RGPD ?",
       a: "Oui. Toutes nos implémentations à Castres respectent le RGPD et privilégient des architectures souveraines. Vous gardez la maîtrise de vos données et la propriété des outils déployés.",
-    },
-    {
-      q: "Comment se déroule une mission à Castres ?",
-      a: "Toulouse est à environ 1h15 par l'autoroute Castres-Toulouse. Nous nous déplaçons sur site à Castres.",
     },
     {
       q: "Proposez-vous un accompagnement individuel pour les dirigeants ?",

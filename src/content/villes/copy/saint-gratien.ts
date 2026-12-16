@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_GRATIEN_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME de Saint-Gratien, commune résidentielle du Val-d'Oise voisine d'Enghien-les-Bains et de son lac. Dans ce nord parisien dense et bien desservi, le tissu économique repose sur le commerce de proximité, la restauration, l'artisanat du bâtiment, les services aux particuliers et les professions libérales. Nous y ancrons l'IA dans le concret : devis automatisés, relances, prise de rendez-vous, gestion administrative.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME de Saint-Gratien, commune résidentielle du Val-d'Oise voisine d'Enghien-les-Bains et de son lac. Dans ce nord parisien dense et bien desservi, le tissu économique repose sur le commerce de proximité, la restauration, l'artisanat du bâtiment, les services aux particuliers et les professions libérales. Nous y ancrons l'IA dans le concret : devis automatisés, relances, prise de rendez-vous, gestion administrative.",
   pitchEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME de Saint-Gratien, commune résidentielle du Val-d'Oise voisine d'Enghien-les-Bains et de son lac. Dans ce nord parisien dense et bien desservi, le tissu économique repose sur le commerce de proximité, la restauration, l'artisanat du bâtiment, les services aux particuliers et les professions libérales. Nous y ancrons l'IA dans le concret : devis automatisés, relances, prise de rendez-vous, gestion administrative.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME de Saint-Gratien, commune résidentielle du Val-d'Oise voisine d'Enghien-les-Bains et de son lac. Dans ce nord parisien dense et bien desservi, le tissu économique repose sur le commerce de proximité, la restauration, l'artisanat du bâtiment, les services aux particuliers et les professions libérales. Nous y ancrons l'IA dans le concret : devis automatisés, relances, prise de rendez-vous, gestion administrative.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Gratien (Val-d'Oise). Nous accompagnons en priorité les TPE et PME locales : commerces de proximité, restaurants, artisans du bâtiment, professions libérales et services aux particuliers du nord parisien, près d'Enghien-les-Bains. Audit pragmatique, formation des équipes sur site et implémentation d'outils concrets, sans jargon. Les ETI restent une cible marginale de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Gratien (Val-d'Oise). Nous accompagnons en priorité les TPE et PME locales : commerces de proximité, restaurants, artisans du bâtiment, professions libérales et services aux particuliers du nord parisien, près d'Enghien-les-Bains. Audit pragmatique, formation des équipes sur site et implémentation d'outils concrets, sans jargon. Les ETI restent une cible marginale de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Gratien (Val-d'Oise). Nous accompagnons en priorité les TPE et PME locales : commerces de proximité, restaurants, artisans du bâtiment, professions libérales et services aux particuliers du nord parisien, près d'Enghien-les-Bains. Audit pragmatique, formation des équipes sur site et implémentation d'outils concrets, sans jargon. Les ETI restent une cible marginale de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Gratien (Val-d'Oise). Nous accompagnons en priorité les TPE et PME locales : commerces de proximité, restaurants, artisans du bâtiment, professions libérales et services aux particuliers du nord parisien, près d'Enghien-les-Bains. Audit pragmatique, formation des équipes sur site et implémentation d'outils concrets, sans jargon. Les ETI restent une cible marginale de notre activité.",
   seoHook: "commerce & services de proximité",
   ecosystemFr:
     "Saint-Gratien, commune résidentielle du Val-d'Oise, s'inscrit dans le bassin de vie dense du nord parisien, aux côtés d'Enghien-les-Bains et de son lac, d'Argenteuil et de Sannois. Son économie locale repose sur le commerce de centre-ville, la restauration, l'artisanat du bâtiment, les services aux particuliers et les professions libérales installées au plus près des habitants. Ce maillage de TPE et de petites PME, souvent sans fonction support dédiée, tire un bénéfice immédiat de l'IA pour automatiser devis, relances et gestion du quotidien.",
@@ -53,7 +53,7 @@ export const SAINT_GRATIEN_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Saint-Gratien des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, prise de rendez-vous en ligne, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune résidentielle du Val-d'Oise voisine d'Enghien-les-Bains et de son lac, membre de la communauté d'agglomération Plaine Vallée, où le tissu est fait de commerces de centre-ville, de restaurants, d'artisans du bâtiment et de professions libérales installées au plus près des habitants, du Parc des Champeaux aux abords de la gare du Transilien H. On fait tout : design, e-commerce, plateforme SaaS et automatisations, avec ou sans brique IA, sur le CMS de votre choix ou en code sur mesure. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Saint-Gratien, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Saint-Gratien des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, prise de rendez-vous en ligne, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune résidentielle du Val-d'Oise voisine d'Enghien-les-Bains et de son lac, membre de la communauté d'agglomération Plaine Vallée, où le tissu est fait de commerces de centre-ville, de restaurants, d'artisans du bâtiment et de professions libérales installées au plus près des habitants, du Parc des Champeaux aux abords de la gare du Transilien H. On fait tout : design, e-commerce, plateforme SaaS et automatisations, avec ou sans brique IA, sur le CMS de votre choix ou en code sur mesure. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Saint-Gratien, itérations à distance.",
         whyHere: [
           "Commerce de proximité et restauration de centre-ville dominent l'économie gratiennoise, autour de l'avenue Aristide-Briand et des rues marchandes proches du Parc des Champeaux : on construit des vitrines e-commerce et des sites de réservation directe multi-CMS (WordPress, Shopify, PrestaShop), avec gestion d'avis et click-and-collect, pour capter une clientèle résidentielle qui réserve et compare d'abord sur mobile.",
           "Artisanat du bâtiment dense et sans fonction support dédiée dans tout l'est du Val-d'Oise : on greffe l'IA sur l'existant — devis intelligents, relances automatisées, prise de RDV de chantier — via un simple plugin WooCommerce, une API ou un widget, sans imposer de refonte coûteuse à un couvreur, un plombier ou un électricien gratiennois.",
@@ -110,7 +110,7 @@ export const SAINT_GRATIEN_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs et groupes du nord parisien : refonte de plateformes, design system mutualisé, équipe dédiée Axion-IA en mode produit, sur le bassin Plaine Vallée et au-delà.",
+              "Programmes pluriannuels pour les grands employeurs et groupes du nord parisien : refonte de plateformes, design system mutualisé, équipe dédiée Axion-IA.com en mode produit, sur le bassin Plaine Vallée et au-delà.",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const SAINT_GRATIEN_COPY: VilleCopy = {
           "Devis ferme en forfait fixe, à partir de 24-48 h selon la complexité : pas de dérive horaire cachée. Mise en ligne sans interruption de service quand on augmente un site existant, y compris en pleine saison touristique près d'Enghien. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure, hébergement UE possible, conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé. L'ensemble reste transférable à tout prestataire local du Val-d'Oise ou repris en interne par vos équipes gratiennoises.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Saint-Gratien des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, prise de rendez-vous en ligne, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune résidentielle du Val-d'Oise voisine d'Enghien-les-Bains et de son lac, membre de la communauté d'agglomération Plaine Vallée, où le tissu est fait de commerces de centre-ville, de restaurants, d'artisans du bâtiment et de professions libérales installées au plus près des habitants, du Parc des Champeaux aux abords de la gare du Transilien H. On fait tout : design, e-commerce, plateforme SaaS et automatisations, avec ou sans brique IA, sur le CMS de votre choix ou en code sur mesure. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Saint-Gratien, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Saint-Gratien des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, prise de rendez-vous en ligne, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune résidentielle du Val-d'Oise voisine d'Enghien-les-Bains et de son lac, membre de la communauté d'agglomération Plaine Vallée, où le tissu est fait de commerces de centre-ville, de restaurants, d'artisans du bâtiment et de professions libérales installées au plus près des habitants, du Parc des Champeaux aux abords de la gare du Transilien H. On fait tout : design, e-commerce, plateforme SaaS et automatisations, avec ou sans brique IA, sur le CMS de votre choix ou en code sur mesure. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Saint-Gratien, itérations à distance.",
         whyHere: [
           "Commerce de proximité et restauration de centre-ville dominent l'économie gratiennoise, autour de l'avenue Aristide-Briand et des rues marchandes proches du Parc des Champeaux : on construit des vitrines e-commerce et des sites de réservation directe multi-CMS (WordPress, Shopify, PrestaShop), avec gestion d'avis et click-and-collect, pour capter une clientèle résidentielle qui réserve et compare d'abord sur mobile.",
           "Artisanat du bâtiment dense et sans fonction support dédiée dans tout l'est du Val-d'Oise : on greffe l'IA sur l'existant — devis intelligents, relances automatisées, prise de RDV de chantier — via un simple plugin WooCommerce, une API ou un widget, sans imposer de refonte coûteuse à un couvreur, un plombier ou un électricien gratiennois.",
@@ -196,7 +196,7 @@ export const SAINT_GRATIEN_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs et groupes du nord parisien : refonte de plateformes, design system mutualisé, équipe dédiée Axion-IA en mode produit, sur le bassin Plaine Vallée et au-delà.",
+              "Programmes pluriannuels pour les grands employeurs et groupes du nord parisien : refonte de plateformes, design system mutualisé, équipe dédiée Axion-IA.com en mode produit, sur le bassin Plaine Vallée et au-delà.",
           },
         ],
         faq: [
@@ -229,8 +229,8 @@ export const SAINT_GRATIEN_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Gratien et dans l'est du Val-d'Oise ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Saint-Gratien et des communes voisines (Enghien-les-Bains, Argenteuil, Sannois, Ermont). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Gratien et dans l'est du Val-d'Oise ?",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME de Saint-Gratien et des communes voisines (Enghien-les-Bains, Argenteuil, Sannois, Ermont). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les commerces et restaurants de Saint-Gratien ?",
@@ -246,7 +246,7 @@ export const SAINT_GRATIEN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Gratien ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Gratien, comme partout en France, ou à distance.",
     },
   ],
 };

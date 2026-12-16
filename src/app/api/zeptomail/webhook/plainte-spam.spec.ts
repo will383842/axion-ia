@@ -115,6 +115,8 @@ describe("L2c — plainte pour spam", () => {
   it("rebond dur : chemin inchangé, aucune opposition", async () => {
     await POST(requete(evenement("hardbounce")));
     expect(p.opposition).not.toHaveBeenCalled();
+    // Rattachement à l'envoi seulement : le motif de l'évènement ne dit pas « adresse inexistante »,
+    // donc aucune ligne non rattachée n'est consignée (défaut 1c).
     expect(p.emailLogFindFirst).toHaveBeenCalledTimes(1);
     expect(p.creerOuDedup.mock.calls[0]![0]).toMatchObject({ code: "email_rebond_dur" });
   });

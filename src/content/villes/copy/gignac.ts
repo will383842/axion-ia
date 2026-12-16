@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GIGNAC_COPY: VilleCopy = {
   pitchFr:
-    "Gignac (34), bourg de la vallée de l'Hérault entre Montpellier et Lodève, connu pour son pont classé et son vignoble AOC Languedoc (Terrasses du Larzac). Carrefour commercial A750. Tissu TPE commerçants, PME viticoles, artisans, professions libérales, services. Axion-IA collabore avec toutes les structures locales.",
+    "Gignac (34), bourg de la vallée de l'Hérault entre Montpellier et Lodève, connu pour son pont classé et son vignoble AOC Languedoc (Terrasses du Larzac). Carrefour commercial A750. Tissu TPE commerçants, PME viticoles, artisans, professions libérales, services. Axion-IA.com collabore avec toutes les structures locales.",
   pitchEn:
-    "Gignac (34), bourg de la vallée de l'Hérault entre Montpellier et Lodève, connu pour son pont classé et son vignoble AOC Languedoc (Terrasses du Larzac). Carrefour commercial A750. Tissu TPE commerçants, PME viticoles, artisans, professions libérales, services. Axion-IA collabore avec toutes les structures locales.",
+    "Gignac (34), bourg de la vallée de l'Hérault entre Montpellier et Lodève, connu pour son pont classé et son vignoble AOC Languedoc (Terrasses du Larzac). Carrefour commercial A750. Tissu TPE commerçants, PME viticoles, artisans, professions libérales, services. Axion-IA.com collabore avec toutes les structures locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gignac (34). Nous accompagnons TPE commerçants, PME viticoles Terrasses du Larzac, artisans, professions libérales et services de la vallée de l'Hérault.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gignac (34). Nous accompagnons TPE commerçants, PME viticoles Terrasses du Larzac, artisans, professions libérales et services de la vallée de l'Hérault.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gignac (34). Nous accompagnons TPE commerçants, PME viticoles Terrasses du Larzac, artisans, professions libérales et services de la vallée de l'Hérault.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gignac (34). Nous accompagnons TPE commerçants, PME viticoles Terrasses du Larzac, artisans, professions libérales et services de la vallée de l'Hérault.",
   ecosystemFr:
     "Gignac est un bourg de la vallée de l'Hérault, carrefour entre Montpellier et Lodève (A750). Pont de Gignac classé Monument Historique. Vignoble AOC Terrasses du Larzac réputé. Zone commerciale active, marché hebdomadaire. Tissu TPE commerçants, PME viticoles, artisans, professions libérales.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const GIGNAC_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Gignac ?",
-      a: "Oui, Axion-IA intervient à Gignac et dans toute la vallée de l'Hérault (Saint-André-de-Sangonis, Aniane, Clermont-l'Hérault, Montpeyroux). Nos consultants viennent depuis Montpellier en 35 min.",
+      q: "Axion-IA.com intervient-il à Gignac ?",
+      a: "Oui, Axion-IA.com intervient à Gignac et dans toute la vallée de l'Hérault (Saint-André-de-Sangonis, Aniane, Clermont-l'Hérault, Montpeyroux). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Proposez-vous un audit IA pour les domaines viticoles Terrasses du Larzac ?",

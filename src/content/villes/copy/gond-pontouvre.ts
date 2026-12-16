@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GOND_PONTOUVRE_COPY: VilleCopy = {
   pitchFr:
-    "Gond-Pontouvre (16), commune au nord de l'agglomération d'Angoulême en Charente, pôle résidentiel et commercial du GrandAngoulême. Tissu de TPE artisans, PME commerciales et tertiaires, zones d'activités, commerces de proximité et services. Axion-IA collabore avec toutes les structures locales de l'agglomération angoumoisine.",
+    "Gond-Pontouvre (16), commune au nord de l'agglomération d'Angoulême en Charente, pôle résidentiel et commercial du GrandAngoulême. Tissu de TPE artisans, PME commerciales et tertiaires, zones d'activités, commerces de proximité et services. Axion-IA.com collabore avec toutes les structures locales de l'agglomération angoumoisine.",
   pitchEn:
-    "Gond-Pontouvre (16), commune au nord de l'agglomération d'Angoulême en Charente, pôle résidentiel et commercial du GrandAngoulême. Tissu de TPE artisans, PME commerciales et tertiaires, zones d'activités, commerces de proximité et services. Axion-IA collabore avec toutes les structures locales de l'agglomération angoumoisine.",
+    "Gond-Pontouvre (16), commune au nord de l'agglomération d'Angoulême en Charente, pôle résidentiel et commercial du GrandAngoulême. Tissu de TPE artisans, PME commerciales et tertiaires, zones d'activités, commerces de proximité et services. Axion-IA.com collabore avec toutes les structures locales de l'agglomération angoumoisine.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gond-Pontouvre (16). Nous accompagnons tous types d'activités : TPE artisans, PME commerciales, prestataires de services, commerçants et indépendants de cette commune résidentielle du nord de l'agglomération d'Angoulême.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gond-Pontouvre (16). Nous accompagnons tous types d'activités : TPE artisans, PME commerciales, prestataires de services, commerçants et indépendants de cette commune résidentielle du nord de l'agglomération d'Angoulême.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gond-Pontouvre (16). Nous accompagnons tous types d'activités : TPE artisans, PME commerciales, prestataires de services, commerçants et indépendants de cette commune résidentielle du nord de l'agglomération d'Angoulême.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gond-Pontouvre (16). Nous accompagnons tous types d'activités : TPE artisans, PME commerciales, prestataires de services, commerçants et indépendants de cette commune résidentielle du nord de l'agglomération d'Angoulême.",
   seoHook: "commerce zones & services aux",
   ecosystemFr:
     "Gond-Pontouvre est une commune résidentielle et commerciale du nord de l'agglomération GrandAngoulême. Zones d'activités économiques, PME commerciales et tertiaires, TPE artisans BTP, commerces de proximité, services à la personne. Accès direct à l'axe Angoulême-Limoges.",
@@ -48,8 +48,8 @@ export const GOND_PONTOUVRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Gond-Pontouvre ?",
-      a: "Oui, Axion-IA intervient à Gond-Pontouvre et toute l'agglomération GrandAngoulême nord. Nos consultants accèdent facilement via la gare TGV d'Angoulême à 10 min (Paris 2h05 direct).",
+      q: "Axion-IA.com intervient-il à Gond-Pontouvre ?",
+      a: "Oui, Axion-IA.com intervient à Gond-Pontouvre et toute l'agglomération GrandAngoulême nord.",
     },
     {
       q: "Quels services IA pour les commerces à Gond-Pontouvre ?",
@@ -65,7 +65,7 @@ export const GOND_PONTOUVRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Gond-Pontouvre ?",
-      a: "Nos consultants accèdent à Gond-Pontouvre via la gare TGV d'Angoulême (10 min, Paris 2h05 direct). Mission sur site dans vos locaux, bureau ou commerce.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans vos locaux, bureau ou commerce.",
     },
   ],
 };

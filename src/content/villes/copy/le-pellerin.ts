@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_PELLERIN_COPY: VilleCopy = {
   pitchFr:
-    "Le Pellerin (44), commune de l'estuaire de la Loire au sud-ouest de Nantes, fait partie de Nantes Métropole. Tissu de TPE artisanales, commerces de proximité, PME logistiques portuaires, exploitations agricoles maraîchères et viticoles. Axion-IA y intervient pour tous types d'activités de l'estuaire nantais.",
+    "Le Pellerin (44), commune de l'estuaire de la Loire au sud-ouest de Nantes, fait partie de Nantes Métropole. Tissu de TPE artisanales, commerces de proximité, PME logistiques portuaires, exploitations agricoles maraîchères et viticoles. Axion-IA.com y intervient pour tous types d'activités de l'estuaire nantais.",
   pitchEn:
-    "Le Pellerin (44), commune de l'estuaire de la Loire au sud-ouest de Nantes, fait partie de Nantes Métropole. Tissu de TPE artisanales, commerces de proximité, PME logistiques portuaires, exploitations agricoles maraîchères et viticoles. Axion-IA y intervient pour tous types d'activités de l'estuaire nantais.",
+    "Le Pellerin (44), commune de l'estuaire de la Loire au sud-ouest de Nantes, fait partie de Nantes Métropole. Tissu de TPE artisanales, commerces de proximité, PME logistiques portuaires, exploitations agricoles maraîchères et viticoles. Axion-IA.com y intervient pour tous types d'activités de l'estuaire nantais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Pellerin (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME logistiques de l'estuaire, exploitations maraîchères et viticoles, professions libérales, services aux entreprises de Nantes Métropole sud-Loire. Audit sur place accessible.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Pellerin (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME logistiques de l'estuaire, exploitations maraîchères et viticoles, professions libérales, services aux entreprises de Nantes Métropole sud-Loire. Audit sur place accessible.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Pellerin (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME logistiques de l'estuaire, exploitations maraîchères et viticoles, professions libérales, services aux entreprises de Nantes Métropole sud-Loire. Audit sur place accessible.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Pellerin (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME logistiques de l'estuaire, exploitations maraîchères et viticoles, professions libérales, services aux entreprises de Nantes Métropole sud-Loire. Audit sur place accessible.",
   seoHook: "proche nantes",
   ecosystemFr:
     "Le Pellerin est une commune de plus de 5 300 habitants sur la rive sud de l'estuaire de la Loire, membre de Nantes Métropole. L'économie locale mêle agriculture (maraîchage, viticulture muscadet), activités portuaires et logistiques liées à l'estuaire, artisanat BTP et commerces de proximité. Le bac de Loire relie la commune à Couëron et au nord de l'agglomération.",
@@ -48,8 +48,8 @@ export const LE_PELLERIN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Pellerin et dans l'estuaire nantais ?",
-      a: "Oui, Axion-IA intervient au Pellerin et dans toute la zone estuaire de Nantes Métropole (Bouaye, Saint-Jean-de-Boiseau, Couëron, Indre). Nos consultants se déplacent sur site depuis Nantes centre en 20 minutes.",
+      q: "Axion-IA.com intervient-il au Pellerin et dans l'estuaire nantais ?",
+      a: "Oui, Axion-IA.com intervient au Pellerin et dans toute la zone estuaire de Nantes Métropole (Bouaye, Saint-Jean-de-Boiseau, Couëron, Indre). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une exploitation viticole au Pellerin ?",
@@ -64,8 +64,8 @@ export const LE_PELLERIN_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les TPE artisans BTP et commerçants du Pellerin sur des cas IA concrets : automatisation devis, planification chantiers, gestion stocks, communication locale et agents IA de prise de rendez-vous.",
     },
     {
-      q: "Comment accédez-vous au Pellerin pour vos interventions ?",
-      a: "Nos consultants se déplacent depuis Nantes centre (20 min D723) ou via le bac de Loire depuis Couëron. L'aéroport Nantes Atlantique est à 15 min.",
+      q: "Comment se déroule une mission au Pellerin ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place au Pellerin, comme partout en France, ou à distance.",
     },
   ],
 };

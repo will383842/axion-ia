@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLEPARISIS_COPY: VilleCopy = {
   pitchFr:
-    "Villeparisis (77270), commune de 26 946 habitants (2023) située au nord-ouest de la Seine-et-Marne, à la frontière du Val-d'Oise et de la Seine-Saint-Denis. Intégrée à la Communauté d'agglomération Roissy Pays de France, elle bénéficie d'une desserte RER B (gare Villeparisis - Mitry-le-Neuf) et d'une proximité directe avec l'aéroport Paris-Charles-de-Gaulle. Le tissu économique repose sur plusieurs parcs d'activité (ZAC de l'Ambrésis, zone Salengro) regroupant commerces, restauration, transports terrestres, construction et grandes enseignes. Communes limitrophes : Mitry-Mory, Claye-Souilly, Courtry, Le Pin, Vaujours et Tremblay-en-France. Axion-IA accompagne TPE/PME et ETI locales.",
+    "Villeparisis (77270), commune de 26 946 habitants (2023) située au nord-ouest de la Seine-et-Marne, à la frontière du Val-d'Oise et de la Seine-Saint-Denis. Intégrée à la Communauté d'agglomération Roissy Pays de France, elle bénéficie d'une desserte RER B (gare Villeparisis - Mitry-le-Neuf) et d'une proximité directe avec l'aéroport Paris-Charles-de-Gaulle. Le tissu économique repose sur plusieurs parcs d'activité (ZAC de l'Ambrésis, zone Salengro) regroupant commerces, restauration, transports terrestres, construction et grandes enseignes. Communes limitrophes : Mitry-Mory, Claye-Souilly, Courtry, Le Pin, Vaujours et Tremblay-en-France. Axion-IA.com accompagne TPE/PME et ETI locales.",
   pitchEn:
-    "Villeparisis (77270), commune de 26 946 habitants (2023) située au nord-ouest de la Seine-et-Marne, à la frontière du Val-d'Oise et de la Seine-Saint-Denis. Intégrée à la Communauté d'agglomération Roissy Pays de France, elle bénéficie d'une desserte RER B (gare Villeparisis - Mitry-le-Neuf) et d'une proximité directe avec l'aéroport Paris-Charles-de-Gaulle. Le tissu économique repose sur plusieurs parcs d'activité (ZAC de l'Ambrésis, zone Salengro) regroupant commerces, restauration, transports terrestres, construction et grandes enseignes. Communes limitrophes : Mitry-Mory, Claye-Souilly, Courtry, Le Pin, Vaujours et Tremblay-en-France. Axion-IA accompagne TPE/PME et ETI locales.",
+    "Villeparisis (77270), commune de 26 946 habitants (2023) située au nord-ouest de la Seine-et-Marne, à la frontière du Val-d'Oise et de la Seine-Saint-Denis. Intégrée à la Communauté d'agglomération Roissy Pays de France, elle bénéficie d'une desserte RER B (gare Villeparisis - Mitry-le-Neuf) et d'une proximité directe avec l'aéroport Paris-Charles-de-Gaulle. Le tissu économique repose sur plusieurs parcs d'activité (ZAC de l'Ambrésis, zone Salengro) regroupant commerces, restauration, transports terrestres, construction et grandes enseignes. Communes limitrophes : Mitry-Mory, Claye-Souilly, Courtry, Le Pin, Vaujours et Tremblay-en-France. Axion-IA.com accompagne TPE/PME et ETI locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villeparisis (77270) et dans le bassin Roissy Pays de France. Nous accompagnons en priorité les TPE (artisans BTP, commerces, restauration, cabinets libéraux), PME logistique et transport (proximité CDG), ainsi que les ETI quand le besoin se présente. Code custom (Python, TypeScript, FastAPI), pas de no-code rigide. Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, Implémentation et Coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Déplacement consultant sous 5 jours ouvrés. Conformité RGPD documentée.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villeparisis (77270) et dans le bassin Roissy Pays de France. Nous accompagnons en priorité les TPE (artisans BTP, commerces, restauration, cabinets libéraux), PME logistique et transport (proximité CDG), ainsi que les ETI quand le besoin se présente. Code custom (Python, TypeScript, FastAPI), pas de no-code rigide. Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, Implémentation et Coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Conformité RGPD documentée.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villeparisis (77270) et dans le bassin Roissy Pays de France. Nous accompagnons en priorité les TPE (artisans BTP, commerces, restauration, cabinets libéraux), PME logistique et transport (proximité CDG), ainsi que les ETI quand le besoin se présente. Code custom (Python, TypeScript, FastAPI), pas de no-code rigide. Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, Implémentation et Coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Déplacement consultant sous 5 jours ouvrés. Conformité RGPD documentée.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villeparisis (77270) et dans le bassin Roissy Pays de France. Nous accompagnons en priorité les TPE (artisans BTP, commerces, restauration, cabinets libéraux), PME logistique et transport (proximité CDG), ainsi que les ETI quand le besoin se présente. Code custom (Python, TypeScript, FastAPI), pas de no-code rigide. Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, Implémentation et Coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Conformité RGPD documentée.",
   seoHook: "RER B, parcs d'activité & proximité CDG",
   ecosystemFr:
     "Villeparisis appartient à la Communauté d'agglomération Roissy Pays de France, structurée autour de l'aéroport Paris-Charles-de-Gaulle. Le tissu local concentre commerces (grandes enseignes en zones d'activité), restauration, transports terrestres (proximité plateforme CDG et A104), construction et BTP, professions libérales et PME services. Les principaux parcs d'activité — ZAC de l'Ambrésis et zone Salengro — accueillent entreprises de logistique, distribution et services. Les bus Roissy Est et Apolo 7 complètent la desserte RER B. Communes limitrophes : Mitry-Mory, Claye-Souilly, Courtry, Le Pin, Vaujours et Tremblay-en-France (siège de l'aéroport CDG).",
@@ -44,14 +44,14 @@ export const VILLEPARISIS_COPY: VilleCopy = {
       en: "Implémentation IA à Villeparisis en code custom : automatisation devis artisan BTP, chatbot client commerce, suivi commande restaurant/hôtel proche CDG, optimisation tournées logistique, classification documents transport.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Villeparisis : sessions sur site (accès RER B direct) ou en visio pour dirigeants TPE/PME, artisans et responsables logistique. Dès {{price:intervention-dirigeants|flat}}.",
-      en: "Coaching 1-to-1 à Villeparisis : sessions sur site (accès RER B direct) ou en visio pour dirigeants TPE/PME, artisans et responsables logistique. Dès {{price:intervention-dirigeants|flat}}.",
+      fr: "Coaching 1-to-1 à Villeparisis : sessions sur site ou en visio pour dirigeants TPE/PME, artisans et responsables logistique. Dès {{price:intervention-dirigeants|flat}}.",
+      en: "Coaching 1-to-1 à Villeparisis : sessions sur site ou en visio pour dirigeants TPE/PME, artisans et responsables logistique. Dès {{price:intervention-dirigeants|flat}}.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA pour le tissu économique réel de Villeparisis (77270) : enseignes et e-commerçants de la ZAC de l'Ambrésis et de la zone commerciale Salengro (Bricoman, Electro Dépôt, Maxi Zoo, Basic-Fit et leurs voisins de l'avenue Jean Monnet), PME de transport routier et d'entrepôt orientées Paris-CDG (Ekol Logistiques, Distribution Wissem, Foselev Île-de-France), artisans BTP nourris par la filière construction locale et acteurs de l'industrie du plâtre héritée des carrières de gypse Le Pin–Villeparisis. Code custom (TypeScript, Python, FastAPI), chatbot RAG, search produit, agents conversationnels, hébergement en Union européenne conforme RGPD, aucun verrou éditeur — vos équipes gardent la main après la livraison.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour le tissu économique réel de Villeparisis (77270) : enseignes et e-commerçants de la ZAC de l'Ambrésis et de la zone commerciale Salengro (Bricoman, Electro Dépôt, Maxi Zoo, Basic-Fit et leurs voisins de l'avenue Jean Monnet), PME de transport routier et d'entrepôt orientées Paris-CDG (Ekol Logistiques, Distribution Wissem, Foselev Île-de-France), artisans BTP nourris par la filière construction locale et acteurs de l'industrie du plâtre héritée des carrières de gypse Le Pin–Villeparisis. Code custom (TypeScript, Python, FastAPI), chatbot RAG, search produit, agents conversationnels, hébergement en Union européenne conforme RGPD, aucun verrou éditeur — vos équipes gardent la main après la livraison.",
         whyHere: [
           "La ZAC de l'Ambrésis (≈28 ha, ~121 entreprises sur l'avenue Jean Monnet et la rue de l'Industrie) concentre des enseignes retail à fort flux — Bricoman, Electro Dépôt, Maxi Zoo, Basic-Fit — pour qui un site e-commerce/click-and-collect avec recherche produit IA et chatbot SAV change directement le panier moyen et la charge du comptoir.",
           "Villeparisis est une porte logistique de Paris-Charles-de-Gaulle (RER B Villeparisis–Mitry-le-Neuf, A104, RN3, ~15 km de CDG) : les PME transport/entrepôt comme Ekol Logistiques, Distribution Wissem ou l'ESAT Les Ateliers de l'Ambrésis ont besoin de portails de suivi de commande, d'extranets transporteurs et d'agents de traitement documentaire (CMR, douane, bordereaux), pas d'un site vitrine.",
@@ -67,7 +67,7 @@ export const VILLEPARISIS_COPY: VilleCopy = {
           {
             step: "Kick-off à Villeparisis",
             detail:
-              "Première venue sur site, accessible en RER B (gare Villeparisis–Mitry-le-Neuf) ou via l'A104, pour observer vos vrais flux : comptoir et stock pour le retail de l'Ambrésis, quai et tournées pour les transporteurs orientés CDG, atelier et chantiers pour les artisans. On part de vos écrans et documents, pas d'un cahier des charges théorique.",
+              "Première intervention sur site pour observer vos vrais flux : comptoir et stock pour le retail de l'Ambrésis, quai et tournées pour les transporteurs orientés CDG, atelier et chantiers pour les artisans. On part de vos écrans et documents, pas d'un cahier des charges théorique.",
           },
           {
             step: "Maquettage UX/UI + démos IA sur vos données",
@@ -82,7 +82,7 @@ export const VILLEPARISIS_COPY: VilleCopy = {
           {
             step: "Recette sur site + passation",
             detail:
-              "Tests d'acceptation et formation de vos équipes dans vos locaux villeparisiens, livraison de la documentation runbook et du code. Vous repartez autonomes — aucune dépendance Axion-IA, hébergement UE/RGPD à votre nom.",
+              "Tests d'acceptation et formation de vos équipes dans vos locaux villeparisiens, livraison de la documentation runbook et du code. Vous repartez autonomes — aucune dépendance Axion-IA.com, hébergement UE/RGPD à votre nom.",
           },
         ],
         pricing: [
@@ -108,7 +108,7 @@ export const VILLEPARISIS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme plateforme multi-sites",
             detail:
-              "Pour grands comptes du bassin CDG et groupes industriels (type Placo/Saint-Gobain dans la filière gypse locale) : portails clients/fournisseurs cascadés multi-sites, copilotes internes, équipe Axion-IA dédiée.",
+              "Pour grands comptes du bassin CDG et groupes industriels (type Placo/Saint-Gobain dans la filière gypse locale) : portails clients/fournisseurs cascadés multi-sites, copilotes internes, équipe Axion-IA.com dédiée.",
           },
         ],
         faq: [
@@ -122,7 +122,7 @@ export const VILLEPARISIS_COPY: VilleCopy = {
           },
           {
             q: "Quels délais pour un devis et un premier rendez-vous à Villeparisis ?",
-            a: "Devis à partir de 24-48 h selon la complexité. Le kick-off se tient sur place à Villeparisis — accès direct en RER B (gare Villeparisis–Mitry-le-Neuf) ou via l'A104 — ou en visio si vous préférez démarrer plus vite.",
+            a: "Devis à partir de 24-48 h selon la complexité.",
           },
           {
             q: "Travaillez-vous avec les artisans BTP et la filière matériaux locale ?",
@@ -137,7 +137,7 @@ export const VILLEPARISIS_COPY: VilleCopy = {
           "Périmètre et livrables fixés au démarrage, sans dérive horaire cachée. Devis à partir de 24-48 h selon la complexité. Hébergement en Union européenne par défaut, conformité RGPD documentée, DPO sur demande. Le code, les données et la documentation restent intégralement chez vous, transférables à tout intégrateur d'Île-de-France ou repris en interne — aucun verrou éditeur. UX/UI, version mobile, e-commerce multi-CMS et briques IA (chatbot RAG, recherche sémantique, agents) sont inclus dans notre périmètre, calibrés sur le métier réel de votre entreprise à Villeparisis.",
       },
       en: {
-        hero: "Axion-IA builds AI-augmented websites and SaaS platforms for the real economic fabric of Villeparisis (77270): retailers and e-merchants of the ZAC de l'Ambrésis and the Salengro retail park (Bricoman, Electro Dépôt, Maxi Zoo, Basic-Fit and their neighbours on avenue Jean Monnet), road-transport and warehousing SMEs geared to Paris-CDG (Ekol Logistiques, Distribution Wissem, Foselev Île-de-France), BTP craftsmen fed by the local construction sector and players of the plaster industry inherited from the Le Pin–Villeparisis gypsum quarries. Custom code (TypeScript, Python, FastAPI), RAG chatbot, product search, conversational agents, EU hosting GDPR-compliant, no vendor lock-in — your teams stay in control after delivery.",
+        hero: "Axion-IA.com builds AI-augmented websites and SaaS platforms for the real economic fabric of Villeparisis (77270): retailers and e-merchants of the ZAC de l'Ambrésis and the Salengro retail park (Bricoman, Electro Dépôt, Maxi Zoo, Basic-Fit and their neighbours on avenue Jean Monnet), road-transport and warehousing SMEs geared to Paris-CDG (Ekol Logistiques, Distribution Wissem, Foselev Île-de-France), BTP craftsmen fed by the local construction sector and players of the plaster industry inherited from the Le Pin–Villeparisis gypsum quarries. Custom code (TypeScript, Python, FastAPI), RAG chatbot, product search, conversational agents, EU hosting GDPR-compliant, no vendor lock-in — your teams stay in control after delivery.",
         whyHere: [
           "The ZAC de l'Ambrésis (~28 ha, ~121 companies along avenue Jean Monnet and rue de l'Industrie) concentrates high-traffic retail chains — Bricoman, Electro Dépôt, Maxi Zoo, Basic-Fit — for whom an e-commerce/click-and-collect site with AI product search and an after-sales chatbot directly shifts average basket and counter workload.",
           "Villeparisis is a logistics gateway to Paris-Charles-de-Gaulle (RER B Villeparisis–Mitry-le-Neuf, A104, RN3, ~15 km from CDG): transport/warehousing SMEs such as Ekol Logistiques, Distribution Wissem or the ESAT Les Ateliers de l'Ambrésis need order-tracking portals, carrier extranets and document-processing agents (CMR, customs, dispatch notes), not a brochure site.",
@@ -153,7 +153,7 @@ export const VILLEPARISIS_COPY: VilleCopy = {
           {
             step: "Kick-off in Villeparisis",
             detail:
-              "First on-site visit, reachable by RER B (Villeparisis–Mitry-le-Neuf station) or via the A104, to observe your real flows: counter and stock for Ambrésis retail, dock and rounds for CDG-geared carriers, workshop and sites for craftsmen. We start from your screens and documents, not a theoretical spec.",
+              "First on-site visit, to observe your real flows: counter and stock for Ambrésis retail, dock and rounds for CDG-geared carriers, workshop and sites for craftsmen. We start from your screens and documents, not a theoretical spec.",
           },
           {
             step: "UX/UI mock-ups + AI demos on your data",
@@ -168,7 +168,7 @@ export const VILLEPARISIS_COPY: VilleCopy = {
           {
             step: "On-site acceptance + handover",
             detail:
-              "Acceptance tests and team training at your Villeparisis premises, runbook documentation and code delivered. You leave autonomous — no Axion-IA dependency, EU/GDPR hosting in your name.",
+              "Acceptance tests and team training at your Villeparisis premises, runbook documentation and code delivered. You leave autonomous — no Axion-IA.com dependency, EU/GDPR hosting in your name.",
           },
         ],
         pricing: [
@@ -194,7 +194,7 @@ export const VILLEPARISIS_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-site platform program",
             detail:
-              "For CDG-area large accounts and industrial groups (such as Placo/Saint-Gobain in the local gypsum sector): cascaded multi-site client/supplier portals, internal copilots, dedicated Axion-IA team.",
+              "For CDG-area large accounts and industrial groups (such as Placo/Saint-Gobain in the local gypsum sector): cascaded multi-site client/supplier portals, internal copilots, dedicated Axion-IA.com team.",
           },
         ],
         faq: [
@@ -208,7 +208,7 @@ export const VILLEPARISIS_COPY: VilleCopy = {
           },
           {
             q: "How fast can you provide a quote and a first meeting in Villeparisis?",
-            a: "Quote from 24-48 h depending on complexity. The kick-off is held on site in Villeparisis — direct access by RER B (Villeparisis–Mitry-le-Neuf station) or via the A104 — or by video call if you prefer to start sooner.",
+            a: "Quote from 24-48 h depending on complexity. The kick-off is held on site in Villeparisis, or by video call if you prefer to start sooner.",
           },
           {
             q: "Do you work with BTP craftsmen and the local materials sector?",
@@ -227,7 +227,7 @@ export const VILLEPARISIS_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Villeparisis et dans les communes limitrophes ?",
+      q: "Axion-IA.com intervient-il à Villeparisis et dans les communes limitrophes ?",
       a: "Oui. Nous intervenons à Villeparisis (77270) et dans les communes limitrophes : Mitry-Mory, Claye-Souilly, Courtry, Le Pin, Vaujours et Tremblay-en-France.",
     },
     {
@@ -240,7 +240,7 @@ export const VILLEPARISIS_COPY: VilleCopy = {
     },
     {
       q: "Quelles garanties RGPD pour les données traitées à Villeparisis ?",
-      a: "Axion-IA documente chaque traitement IA (registre RGPD, finalité, base légale, durée de conservation, sous-traitants). Aucune donnée client/salarié n'est envoyée à un LLM externe sans pseudonymisation. Cabinet conforme AI Act 2024/1689.",
+      a: "Axion-IA.com documente chaque traitement IA (registre RGPD, finalité, base légale, durée de conservation, sous-traitants). Aucune donnée client/salarié n'est envoyée à un LLM externe sans pseudonymisation. Cabinet conforme AI Act 2024/1689.",
     },
     {
       q: "Quels secteurs locaux accompagnez-vous à Villeparisis ?",
@@ -248,7 +248,7 @@ export const VILLEPARISIS_COPY: VilleCopy = {
     },
     {
       q: "Accompagnez-vous les PME logistique et transport autour de Paris-CDG ?",
-      a: "Oui. Villeparisis est à 15 km de Paris-Charles-de-Gaulle et 5 min de Tremblay-en-France (plateforme CDG). Nous travaillons avec PME transport routier, logistique entrepôt et prestataires aéroportuaires. Cas typiques : RAG documents douane, classification incidents, agents IA suivi flotte.",
+      a: "Oui. Nous travaillons avec PME transport routier, logistique entrepôt et prestataires aéroportuaires. Cas typiques : RAG documents douane, classification incidents, agents IA suivi flotte.",
     },
   ],
 };

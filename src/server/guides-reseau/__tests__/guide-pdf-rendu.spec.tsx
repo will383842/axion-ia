@@ -4,6 +4,11 @@ import { describe, it, expect } from "vitest";
 import { rendreGuidePdf } from "../guide-pdf";
 import { pagesDuPdf, empreinteTexte, validerContenu, type ContenuGuide } from "../fabrique-pdf";
 import { createHash } from "node:crypto";
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { sousTitreCouverture, LIEN_CONTACT } from "../guide-pdf";
 
 const contenu: ContenuGuide = {
   code: "gde-essai-01",
@@ -24,9 +29,13 @@ describe("rendu du guide", () => {
     const pdf = await rendreGuidePdf(contenu);
     expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");
     const pages = pagesDuPdf(pdf);
-    expect(pages).toBeGreaterThanOrEqual(2);
-    expect(pages).toBeLessThanOrEqual(5);
-    expect(pdf.toString("latin1")).not.toMatch(/\/Subtype\s*\/Image/);
+    // couverture + sommaire + contenu + fin
+    expect(pages).toBeGreaterThanOrEqual(4);
+    expect(pages).toBeLessThanOrEqual(6);
+    // seule image permise : le logo de la marque (une seule)
+    expect((pdf.toString("latin1").match(/\/Subtype\s*\/Image/g) ?? []).length).toBeLessThanOrEqual(
+      2,
+    );
     expect(pdf.length).toBeLessThan(5 * 1024 * 1024);
   }, 30_000);
   it("le texte le plus long permis tient dans 30 pages", async () => {
@@ -55,4 +64,45 @@ describe("rendu du guide", () => {
         .digest("hex");
     expect(await h()).toBe(await h());
   }, 30_000);
+
+  const quatre: ContenuGuide = {
+    ...contenu,
+    titre: "Mieux piloter son activité avec l'IA",
+    sections: ["Pourquoi", "Comment", "Par où commencer", "Les pièges"].map((titre) => ({
+      titre,
+      paragraphes: ["Un paragraphe de contenu. ".repeat(12).trim(), "Un second paragraphe."],
+      puces: ["Premier point à retenir", "Second point à retenir"],
+    })),
+  };
+  const texte = (pdf: Buffer): string | null => {
+    const f = join(mkdtempSync(join(tmpdir(), "guide-")), "g.pdf");
+    writeFileSync(f, pdf);
+    if (spawnSync("pdftotext", ["-v"]).error) return null;
+    return execFileSync("pdftotext", ["-layout", f, "-"]).toString("utf8");
+  };
+  it("guide de 4 sections : couverture, sommaire et page de fin présents", async () => {
+    const pdf = await rendreGuidePdf(quatre);
+    expect(pdf.length).toBeGreaterThan(5_000);
+    expect(pagesDuPdf(pdf)).toBeGreaterThanOrEqual(4);
+    expect(pdf.toString("latin1")).toContain(LIEN_CONTACT);
+    const brut = texte(pdf);
+    if (brut === null) return;
+    const t = brut.replace(/\s+/g, " "); // pdftotext absent : contrôle de texte ignoré
+    expect(t.toLowerCase()).toContain("guide pratique");
+    expect(t).toContain("Mieux piloter son activité avec l'IA");
+    expect(t).toContain("Sommaire");
+    expect(t.toLowerCase()).toContain("à retenir");
+    expect(t).toContain("Aller plus loin");
+    expect(t).not.toMatch(/Grenoble|généré par|garanti/i);
+    expect(t).not.toMatch(/€|\/reserver/);
+  }, 30_000);
+  it("sous-titre coupé au mot", () => {
+    const long = {
+      ...contenu,
+      sections: [{ ...contenu.sections[0]!, paragraphes: ["mot ".repeat(80)] }],
+    };
+    const st = sousTitreCouverture(long);
+    expect(st.length).toBeLessThanOrEqual(152);
+    expect(st.endsWith("mot…")).toBe(true);
+  });
 });

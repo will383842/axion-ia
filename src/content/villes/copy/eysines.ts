@@ -10,13 +10,13 @@ import type { VilleCopy } from "./types";
 
 export const EYSINES_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME d'Eysines (24 825 habitants, Gironde) dans l'adoption concrète de l'IA. Surnommée historiquement « le potager de Bordeaux » et toujours marquée par le maraîchage (pomme de terre, citrouille, une vingtaine d'exploitations), la commune combine aujourd'hui agriculture spécialisée, commerces, artisanat et services à 8 km au nord-ouest de Bordeaux. Nous intervenons sur site, en code custom, pour automatiser devis, suivi commandes, planification et reporting. L'approche couvre aussi les ETI implantées dans Bordeaux Métropole.",
+    "Axion-IA.com accompagne les TPE et PME d'Eysines (24 825 habitants, Gironde) dans l'adoption concrète de l'IA. Surnommée historiquement « le potager de Bordeaux » et toujours marquée par le maraîchage (pomme de terre, citrouille, une vingtaine d'exploitations), la commune combine aujourd'hui agriculture spécialisée, commerces, artisanat et services à 8 km au nord-ouest de Bordeaux. Nous intervenons sur site, en code custom, pour automatiser devis, suivi commandes, planification et reporting. L'approche couvre aussi les ETI implantées dans Bordeaux Métropole.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME d'Eysines (24 825 habitants, Gironde) dans l'adoption concrète de l'IA. Surnommée historiquement « le potager de Bordeaux » et toujours marquée par le maraîchage (pomme de terre, citrouille, une vingtaine d'exploitations), la commune combine aujourd'hui agriculture spécialisée, commerces, artisanat et services à 8 km au nord-ouest de Bordeaux. Nous intervenons sur site, en code custom, pour automatiser devis, suivi commandes, planification et reporting. L'approche couvre aussi les ETI implantées dans Bordeaux Métropole.",
+    "Axion-IA.com accompagne les TPE et PME d'Eysines (24 825 habitants, Gironde) dans l'adoption concrète de l'IA. Surnommée historiquement « le potager de Bordeaux » et toujours marquée par le maraîchage (pomme de terre, citrouille, une vingtaine d'exploitations), la commune combine aujourd'hui agriculture spécialisée, commerces, artisanat et services à 8 km au nord-ouest de Bordeaux. Nous intervenons sur site, en code custom, pour automatiser devis, suivi commandes, planification et reporting. L'approche couvre aussi les ETI implantées dans Bordeaux Métropole.",
   directAnswerFr:
-    "Axion-IA, cabinet IA pour TPE et PME francophones, se déplace à Eysines (Gironde, Bordeaux Métropole) pour des audits, interventions ciblées et implémentations sur mesure. Nous démarrons par un Audit sur place 4 h à {{price:audit-flash|flat}} qui cartographie les processus automatisables (suivi récoltes maraîchères, devis artisans, planning équipes terrain) avant toute Formation 4 h dès {{price:intervention-4h|flat}}. Nos livrables sont en code custom — pas de no-code — et respectent strictement le RGPD.",
+    "Axion-IA.com, cabinet IA pour TPE et PME francophones, se déplace à Eysines (Gironde, Bordeaux Métropole) pour des audits, interventions ciblées et implémentations sur mesure. Nous démarrons par un Audit sur place 4 h à {{price:audit-flash|flat}} qui cartographie les processus automatisables (suivi récoltes maraîchères, devis artisans, planning équipes terrain) avant toute Formation 4 h dès {{price:intervention-4h|flat}}. Nos livrables sont en code custom — pas de no-code — et respectent strictement le RGPD.",
   directAnswerEn:
-    "Axion-IA, cabinet IA pour TPE et PME francophones, se déplace à Eysines (Gironde, Bordeaux Métropole) pour des audits, interventions ciblées et implémentations sur mesure. Nous démarrons par un Audit sur place 4 h à {{price:audit-flash|flat}} qui cartographie les processus automatisables (suivi récoltes maraîchères, devis artisans, planning équipes terrain) avant toute Formation 4 h dès {{price:intervention-4h|flat}}. Nos livrables sont en code custom — pas de no-code — et respectent strictement le RGPD.",
+    "Axion-IA.com, cabinet IA pour TPE et PME francophones, se déplace à Eysines (Gironde, Bordeaux Métropole) pour des audits, interventions ciblées et implémentations sur mesure. Nous démarrons par un Audit sur place 4 h à {{price:audit-flash|flat}} qui cartographie les processus automatisables (suivi récoltes maraîchères, devis artisans, planning équipes terrain) avant toute Formation 4 h dès {{price:intervention-4h|flat}}. Nos livrables sont en code custom — pas de no-code — et respectent strictement le RGPD.",
   seoHook: "maraîchage & artisanat de proximité",
   ecosystemFr:
     "Eysines s'étend sur 12,01 km² au sein de Bordeaux Métropole et conserve une identité agricole forte : héritage maraîcher dit « potager de Bordeaux », avec environ vingt exploitations encore actives en pomme de terre et citrouille. Le tissu économique mêle commerces de proximité, construction, artisanat et services tertiaires. Le Domaine du Pinsan (50 hectares) accueille équipements sportifs et culturels intercommunaux, structurant la vie économique locale.",
@@ -55,7 +55,7 @@ export const EYSINES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Eysines des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de Bordeaux Métropole héritière du « potager de Bordeaux », où la zone maraîchère de 162 hectares le long de la jalle (une quinzaine d'exploitations en pomme de terre et citrouille, la SICA Maraîchère et son circuit de paniers) côtoie le marché dominical de Migron, place Florale, et la ZAC Carès-Cantinolle qui réunit des dizaines de PME, artisans et services. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Cadrage en présentiel à Eysines, itérations à distance, sans verrou ni abonnement imposé.",
+        hero: "Axion-IA.com conçoit et augmente à Eysines des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de Bordeaux Métropole héritière du « potager de Bordeaux », où la zone maraîchère de 162 hectares le long de la jalle (une quinzaine d'exploitations en pomme de terre et citrouille, la SICA Maraîchère et son circuit de paniers) côtoie le marché dominical de Migron, place Florale, et la ZAC Carès-Cantinolle qui réunit des dizaines de PME, artisans et services. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Cadrage en présentiel à Eysines, itérations à distance, sans verrou ni abonnement imposé.",
         whyHere: [
           "Héritage maraîcher toujours vivant : la zone maraîchère de 162 hectares le long de la jalle abrite une quinzaine d'exploitations en pomme de terre et citrouille, et la SICA Maraîchère fédère des producteurs en circuit court avec livraison de paniers — terrain idéal pour des boutiques e-commerce de producteurs, des systèmes d'abonnement aux paniers et une traçabilité récolte automatisée par agent.",
           "Commerce de proximité animé par le marché dominical de Migron, place Florale, qui rassemble plus de soixante commerçants et producteurs : bouchers, primeurs, fromagers, fleuristes. Pour ces étals et les boutiques du cœur de ville, on bâtit des vitrines e-commerce mobile-first, click-and-collect et réservation en ligne, avec un chatbot multilingue qui répond aux questions d'horaires et de disponibilités.",
@@ -112,7 +112,7 @@ export const EYSINES_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs régionaux : refonte de plateformes, design system mutualisé, recherche sémantique à l'échelle et équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs régionaux : refonte de plateformes, design system mutualisé, recherche sémantique à l'échelle et équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -141,7 +141,7 @@ export const EYSINES_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas de régie surprise. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison maraîchère ou pendant le pic du marché de Migron. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in. Le projet reste transférable à tout prestataire de Bordeaux Métropole ou repris en interne par vos équipes d'Eysines.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Eysines des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de Bordeaux Métropole héritière du « potager de Bordeaux », où la zone maraîchère de 162 hectares le long de la jalle (une quinzaine d'exploitations en pomme de terre et citrouille, la SICA Maraîchère et son circuit de paniers) côtoie le marché dominical de Migron, place Florale, et la ZAC Carès-Cantinolle qui réunit des dizaines de PME, artisans et services. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Cadrage en présentiel à Eysines, itérations à distance, sans verrou ni abonnement imposé.",
+        hero: "Axion-IA.com conçoit et augmente à Eysines des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de Bordeaux Métropole héritière du « potager de Bordeaux », où la zone maraîchère de 162 hectares le long de la jalle (une quinzaine d'exploitations en pomme de terre et citrouille, la SICA Maraîchère et son circuit de paniers) côtoie le marché dominical de Migron, place Florale, et la ZAC Carès-Cantinolle qui réunit des dizaines de PME, artisans et services. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Cadrage en présentiel à Eysines, itérations à distance, sans verrou ni abonnement imposé.",
         whyHere: [
           "Héritage maraîcher toujours vivant : la zone maraîchère de 162 hectares le long de la jalle abrite une quinzaine d'exploitations en pomme de terre et citrouille, et la SICA Maraîchère fédère des producteurs en circuit court avec livraison de paniers — terrain idéal pour des boutiques e-commerce de producteurs, des systèmes d'abonnement aux paniers et une traçabilité récolte automatisée par agent.",
           "Commerce de proximité animé par le marché dominical de Migron, place Florale, qui rassemble plus de soixante commerçants et producteurs : bouchers, primeurs, fromagers, fleuristes. Pour ces étals et les boutiques du cœur de ville, on bâtit des vitrines e-commerce mobile-first, click-and-collect et réservation en ligne, avec un chatbot multilingue qui répond aux questions d'horaires et de disponibilités.",
@@ -198,7 +198,7 @@ export const EYSINES_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs régionaux : refonte de plateformes, design system mutualisé, recherche sémantique à l'échelle et équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs régionaux : refonte de plateformes, design system mutualisé, recherche sémantique à l'échelle et équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -231,19 +231,19 @@ export const EYSINES_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA pour une intervention à Eysines ?",
+      q: "Quels sont les tarifs Axion-IA.com pour une intervention à Eysines ?",
       a: "À Eysines, l'Audit sur place 4 h démarre à {{price:audit-flash|flat}} et la Formation 4 h à {{price:intervention-4h|flat}}. Les implémentations et sessions 1-to-1 commencent à {{price:intervention-dirigeants|flat}}. Tous nos tarifs sont publics et sans engagement.",
     },
     {
-      q: "Sous quel délai Axion-IA intervient à Eysines ?",
+      q: "Sous quel délai Axion-IA.com intervient à Eysines ?",
       a: `Pour les TPE, PME et ETI d'Eysines, l'Audit sur place est planifié sous 5 jours ouvrés. ${DELAI_ACCES_PHRASE} La date de la formation est convenue avec vous.`,
     },
     {
-      q: "Couvrez-vous Bordeaux, Le Bouscat et Mérignac depuis Eysines ?",
-      a: "Oui, nous nous déplaçons sans surcoût dans les communes limitrophes d'Eysines : Bordeaux, Le Bouscat, Bruges, Le Haillan, Mérignac, Le Taillan-Médoc et Blanquefort.",
+      q: "Intervenez-vous à Bordeaux, Le Bouscat et Mérignac ?",
+      a: "Oui, nous intervenons dans vos locaux dans les communes limitrophes d'Eysines : Bordeaux, Le Bouscat, Bruges, Le Haillan, Mérignac, Le Taillan-Médoc et Blanquefort.",
     },
     {
-      q: "Comment Axion-IA garantit-il la conformité RGPD à Eysines ?",
+      q: "Comment Axion-IA.com garantit-il la conformité RGPD à Eysines ?",
       a: "Toutes nos solutions IA déployées à Eysines sont en code custom hébergé UE, avec registre de traitement, minimisation des données et clauses sous-traitant signées. Pas de transfert hors-UE par défaut.",
     },
     {

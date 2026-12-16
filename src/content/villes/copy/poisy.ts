@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const POISY_COPY: VilleCopy = {
   pitchFr:
-    "Poisy (74), commune de l'ouest de l'agglomération d'Annecy en Haute-Savoie, accueille le campus ISETA (lycée agricole et technologique). Tissu agriculture et formation agricole, PME tertiaires bassin annécien, TPE artisanat, commerces de proximité, professions libérales. Axion-IA collabore avec toutes les structures locales.",
+    "Poisy (74), commune de l'ouest de l'agglomération d'Annecy en Haute-Savoie, accueille le campus ISETA (lycée agricole et technologique). Tissu agriculture et formation agricole, PME tertiaires bassin annécien, TPE artisanat, commerces de proximité, professions libérales. Axion-IA.com collabore avec toutes les structures locales.",
   pitchEn:
-    "Poisy (74), commune de l'ouest de l'agglomération d'Annecy en Haute-Savoie, accueille le campus ISETA (lycée agricole et technologique). Tissu agriculture et formation agricole, PME tertiaires bassin annécien, TPE artisanat, commerces de proximité, professions libérales. Axion-IA collabore avec toutes les structures locales.",
+    "Poisy (74), commune de l'ouest de l'agglomération d'Annecy en Haute-Savoie, accueille le campus ISETA (lycée agricole et technologique). Tissu agriculture et formation agricole, PME tertiaires bassin annécien, TPE artisanat, commerces de proximité, professions libérales. Axion-IA.com collabore avec toutes les structures locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Poisy (74). Nous accompagnons TPE et PME : acteurs agricoles et formation (ISETA), PME tertiaires ouest Annecy, artisans, commerçants, professions libérales du bassin annécien.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Poisy (74). Nous accompagnons TPE et PME : acteurs agricoles et formation (ISETA), PME tertiaires ouest Annecy, artisans, commerçants, professions libérales du bassin annécien.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Poisy (74). Nous accompagnons TPE et PME : acteurs agricoles et formation (ISETA), PME tertiaires ouest Annecy, artisans, commerçants, professions libérales du bassin annécien.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Poisy (74). Nous accompagnons TPE et PME : acteurs agricoles et formation (ISETA), PME tertiaires ouest Annecy, artisans, commerçants, professions libérales du bassin annécien.",
   seoHook: "agriculture formation & tertiaires bassin",
   ecosystemFr:
     "Poisy est une commune résidentielle de l'ouest d'Annecy, connue pour le campus ISETA (lycée agricole et technologique, formation agroalimentaire). Tissu agriculture/formation, PME tertiaires bassin annécien, TPE artisanat, commerces, professions libérales (cabinets, indépendants).",
@@ -46,8 +46,8 @@ export const POISY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Poisy et ouest Annecy ?",
-      a: "Oui, Axion-IA intervient à Poisy et tout l'ouest du bassin annécien (Annecy à 10 min, Rumilly à 15 min). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Poisy et ouest Annecy ?",
+      a: "Oui, Axion-IA.com intervient à Poisy et dans tout l'ouest du bassin annécien (Annecy, Rumilly). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Combien coûte un audit IA à Poisy  ?",

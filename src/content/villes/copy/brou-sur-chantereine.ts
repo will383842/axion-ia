@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BROU_SUR_CHANTEREINE_COPY: VilleCopy = {
   pitchFr:
-    "Brou-sur-Chantereine (77), commune résidentielle de Seine-et-Marne limitrophe de Chelles, bien desservie par le RER E et la Francilienne. TPE artisanat, commerces de proximité, PME services, professions libérales, logistique. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Brou-sur-Chantereine (77), commune résidentielle de Seine-et-Marne limitrophe de Chelles, bien desservie par le RER E et la Francilienne. TPE artisanat, commerces de proximité, PME services, professions libérales, logistique. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Brou-sur-Chantereine (77), commune résidentielle de Seine-et-Marne limitrophe de Chelles, bien desservie par le RER E et la Francilienne. TPE artisanat, commerces de proximité, PME services, professions libérales, logistique. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Brou-sur-Chantereine (77), commune résidentielle de Seine-et-Marne limitrophe de Chelles, bien desservie par le RER E et la Francilienne. TPE artisanat, commerces de proximité, PME services, professions libérales, logistique. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brou-sur-Chantereine (77). Nous accompagnons TPE et PME : artisans, commerçants de proximité, prestataires de services, professions libérales, entreprises logistique de l'agglomération chelloise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brou-sur-Chantereine (77). Nous accompagnons TPE et PME : artisans, commerçants de proximité, prestataires de services, professions libérales, entreprises logistique de l'agglomération chelloise. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brou-sur-Chantereine (77). Nous accompagnons TPE et PME : artisans, commerçants de proximité, prestataires de services, professions libérales, entreprises logistique de l'agglomération chelloise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brou-sur-Chantereine (77). Nous accompagnons TPE et PME : artisans, commerçants de proximité, prestataires de services, professions libérales, entreprises logistique de l'agglomération chelloise. Audit sur place sur mesure.",
   seoHook: "services & logistique entreposage",
   ecosystemFr:
     "Brou-sur-Chantereine est une commune résidentielle limitrophe de Chelles, bien connectée par le RER E et la Francilienne. Tissu TPE artisanat, commerces de proximité, PME services, professions libérales, activités logistiques.",
@@ -48,8 +48,8 @@ export const BROU_SUR_CHANTEREINE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Brou-sur-Chantereine ?",
-      a: "Oui, Axion-IA intervient à Brou-sur-Chantereine et toute l'agglomération chelloise (Chelles à 5 min, RER E à 8 min, Marne-la-Vallée à 15 min, Paris à 30 min).",
+      q: "Axion-IA.com intervient-il à Brou-sur-Chantereine ?",
+      a: "Oui, Axion-IA.com intervient à Brou-sur-Chantereine et dans toute l'agglomération chelloise (Chelles, Marne-la-Vallée).",
     },
     {
       q: "Accompagnez-vous les artisans et petits commerces ?",

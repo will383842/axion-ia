@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SOISY_SUR_SEINE_COPY: VilleCopy = {
   pitchFr:
-    "Soisy-sur-Seine (91), commune résidentielle entre Seine et forêt de Sénart à 24 km au sud-est de Paris, est intégrée au bassin d'emploi Évry-Corbeil. Tissu TPE artisans, PME tertiaires, commerces, professions libérales et indépendants. Axion-IA répond aux besoins de toutes les entreprises du sud francilien.",
+    "Soisy-sur-Seine (91), commune résidentielle entre Seine et forêt de Sénart à 24 km au sud-est de Paris, est intégrée au bassin d'emploi Évry-Corbeil. Tissu TPE artisans, PME tertiaires, commerces, professions libérales et indépendants. Axion-IA.com répond aux besoins de toutes les entreprises du sud francilien.",
   pitchEn:
-    "Soisy-sur-Seine (91), commune résidentielle entre Seine et forêt de Sénart à 24 km au sud-est de Paris, est intégrée au bassin d'emploi Évry-Corbeil. Tissu TPE artisans, PME tertiaires, commerces, professions libérales et indépendants. Axion-IA répond aux besoins de toutes les entreprises du sud francilien.",
+    "Soisy-sur-Seine (91), commune résidentielle entre Seine et forêt de Sénart à 24 km au sud-est de Paris, est intégrée au bassin d'emploi Évry-Corbeil. Tissu TPE artisans, PME tertiaires, commerces, professions libérales et indépendants. Axion-IA.com répond aux besoins de toutes les entreprises du sud francilien.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Soisy-sur-Seine (91). Nous accompagnons tous types d'activités : TPE artisans, commerçants, professions libérales, PME tertiaires, indépendants et structures du bassin Évry-Corbeil en bord de Seine et lisière de la forêt de Sénart.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Soisy-sur-Seine (91). Nous accompagnons tous types d'activités : TPE artisans, commerçants, professions libérales, PME tertiaires, indépendants et structures du bassin Évry-Corbeil en bord de Seine et lisière de la forêt de Sénart.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Soisy-sur-Seine (91). Nous accompagnons tous types d'activités : TPE artisans, commerçants, professions libérales, PME tertiaires, indépendants et structures du bassin Évry-Corbeil en bord de Seine et lisière de la forêt de Sénart.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Soisy-sur-Seine (91). Nous accompagnons tous types d'activités : TPE artisans, commerçants, professions libérales, PME tertiaires, indépendants et structures du bassin Évry-Corbeil en bord de Seine et lisière de la forêt de Sénart.",
   seoHook: "professions libérales & artisanat second",
   ecosystemFr:
     "Soisy-sur-Seine (7 418 hab) est une commune résidentielle entre bords de Seine et forêt de Sénart, intégrée à la communauté d'agglomération Grand Paris Sud. Proximité d'Évry-Courcouronnes (préfecture, Génopole, université) et Corbeil-Essonnes. Tissu TPE artisanat, professions libérales, PME tertiaires et commerces de proximité.",
@@ -48,8 +48,8 @@ export const SOISY_SUR_SEINE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Soisy-sur-Seine ?",
-      a: "Oui, Axion-IA intervient à Soisy-sur-Seine et tout le bassin Évry-Corbeil (Évry-Courcouronnes, Corbeil-Essonnes, Ris-Orangis, Saint-Germain-lès-Corbeil). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Soisy-sur-Seine ?",
+      a: "Oui, Axion-IA.com intervient à Soisy-sur-Seine et tout le bassin Évry-Corbeil (Évry-Courcouronnes, Corbeil-Essonnes, Ris-Orangis, Saint-Germain-lès-Corbeil). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Tarifs audit IA à Soisy-sur-Seine  : quel budget prévoir ?",
@@ -61,11 +61,11 @@ export const SOISY_SUR_SEINE_COPY: VilleCopy = {
     },
     {
       q: "Quels services pour les PME du bassin Évry-Corbeil ?",
-      a: "Pour les PME du bassin Évry-Corbeil, nous proposons les 5 services Axion-IA : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure.",
+      a: "Pour les PME du bassin Évry-Corbeil, nous proposons les 5 services Axion-IA.com : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure.",
     },
     {
       q: "Comment se déroule une mission à Soisy-sur-Seine ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local possible.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Soisy-sur-Seine, comme partout en France, ou à distance.",
     },
   ],
 };

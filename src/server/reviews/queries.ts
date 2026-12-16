@@ -10,6 +10,8 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import type { Prisma, ServiceSector } from "../../../prisma/generated/client";
 import { RATING_BEST } from "@/lib/reviews/config";
+import { ligneDeOffre, offreDeAvis } from "@/lib/reviews/offre-avis";
+import type { OffreAvis } from "@/lib/reviews/offres";
 
 function isStubBuild(): boolean {
   return process.env.DATABASE_URL?.includes("stub.invalid") ?? false;
@@ -28,6 +30,13 @@ export const PUBLIC_REVIEW_SELECT = {
   departmentCode: true,
   regionSlug: true,
   serviceLine: true,
+  offre: true,
+  origine: true,
+  entrepriseAffichee: true,
+  dateExperience: true,
+  premierePublicationAt: true,
+  authorRole: true,
+  companySize: true,
   rating: true,
   title: true,
   comment: true,
@@ -46,11 +55,21 @@ export type PublicReview = Prisma.CustomerReviewGetPayload<{
   select: typeof PUBLIC_REVIEW_SELECT;
 }>;
 
+/**
+ * Plus aucun tri éditorial (lot L2) : ni par note, ni « mis en avant ». Les anciennes
+ * valeurs restent acceptées par le type (liens déjà partagés) mais donnent l'ordre
+ * chronologique.
+ */
 export type ReviewSort = "recent" | "rating_desc" | "rating_asc" | "featured";
 
 export interface ReviewFilters {
   rating?: number;
+  /** Ancienne ligne de service (anciens liens uniquement) : préférer `offre`. */
   serviceLine?: ServiceSector;
+  /** Offre notée (7 valeurs). Un avis sans `offre` est lu par son ancienne ligne de service. */
+  offre?: OffreAvis;
+  /** Plusieurs offres à la fois (ex. mise en place + transformation). */
+  offres?: readonly OffreAvis[];
   clientSector?: string;
   citySlug?: string;
   departmentCode?: string;
@@ -68,6 +87,18 @@ function buildWhere(filters: ReviewFilters): Prisma.CustomerReviewWhereInput {
   const where: Prisma.CustomerReviewWhereInput = { status: "published" };
   if (filters.rating) where.rating = filters.rating;
   if (filters.serviceLine) where.serviceLine = filters.serviceLine;
+  const offres = filters.offres ?? (filters.offre ? [filters.offre] : []);
+  if (offres.length > 0) {
+    const ET: Prisma.CustomerReviewWhereInput[] = (where.AND as never) ?? [];
+    ET.push({
+      OR: offres.flatMap((o): Prisma.CustomerReviewWhereInput[] => {
+        const ligne = ligneDeOffre(o);
+        // Avis sans `offre` : on lit l'ancienne ligne de service.
+        return [{ offre: o }, ...(ligne ? [{ offre: null, serviceLine: ligne }] : [])];
+      }),
+    });
+    where.AND = ET;
+  }
   if (filters.clientSector) where.clientSector = filters.clientSector;
   if (filters.citySlug) where.citySlug = filters.citySlug;
   if (filters.departmentCode) where.departmentCode = filters.departmentCode;
@@ -86,18 +117,16 @@ function buildWhere(filters: ReviewFilters): Prisma.CustomerReviewWhereInput {
   return where;
 }
 
-function orderByFor(sort: ReviewSort | undefined): Prisma.CustomerReviewOrderByWithRelationInput[] {
-  switch (sort) {
-    case "rating_desc":
-      return [{ rating: "desc" }, { publishedAt: "desc" }];
-    case "rating_asc":
-      return [{ rating: "asc" }, { publishedAt: "desc" }];
-    case "featured":
-      return [{ featured: "desc" }, { publishedAt: "desc" }];
-    case "recent":
-    default:
-      return [{ publishedAt: "desc" }, { createdAt: "desc" }];
-  }
+/**
+ * Ordre public UNIQUE : chronologique sur la première publication (jamais réécrite),
+ * à défaut la date de publication, puis la création. Quel que soit le tri demandé.
+ */
+export function orderByFor(_sort?: ReviewSort): Prisma.CustomerReviewOrderByWithRelationInput[] {
+  return [
+    { premierePublicationAt: { sort: "desc", nulls: "last" } },
+    { publishedAt: "desc" },
+    { createdAt: "desc" },
+  ];
 }
 
 export interface PublishedReviewsResult {
@@ -148,7 +177,7 @@ export async function getRelatedReviews(review: PublicReview, limit = 3): Promis
   if (or.length === 0) return [];
   return prisma.customerReview.findMany({
     where: { status: "published", id: { not: review.id }, OR: or },
-    orderBy: [{ featured: "desc" }, { publishedAt: "desc" }],
+    orderBy: orderByFor(),
     take: limit,
     select: PUBLIC_REVIEW_SELECT,
   });
@@ -165,7 +194,7 @@ export interface AggregateRatingData {
 /** Portée d'un agrégat (global si vide, ou par service/secteur/ville/région). */
 export type AggregateScope = Pick<
   ReviewFilters,
-  "serviceLine" | "clientSector" | "citySlug" | "departmentCode" | "regionSlug"
+  "serviceLine" | "offre" | "offres" | "clientSector" | "citySlug" | "departmentCode" | "regionSlug"
 >;
 
 /** Note agrégée + répartition sur les avis publiés. null si aucun avis. Stub-aware. */
@@ -214,7 +243,32 @@ async function facetCounts(
     .sort((a, b) => b.count - a.count);
 }
 
+/** Avis publiés par offre (avis sans `offre` : lus par leur ancienne ligne de service). */
+export async function getOffreFacets(): Promise<ReviewFacet[]> {
+  if (isStubBuild()) return [];
+  const [parOffre, parLigne] = await Promise.all([
+    prisma.customerReview.groupBy({
+      by: ["offre"],
+      where: { status: "published", offre: { not: null } },
+      _count: { _all: true },
+    }),
+    prisma.customerReview.groupBy({
+      by: ["serviceLine"],
+      where: { status: "published", offre: null, serviceLine: { not: null } },
+      _count: { _all: true },
+    }),
+  ]);
+  const total = new Map<string, number>();
+  for (const g of parOffre) total.set(g.offre!, (total.get(g.offre!) ?? 0) + g._count._all);
+  for (const g of parLigne) {
+    const o = offreDeAvis({ offre: null, serviceLine: g.serviceLine });
+    if (o) total.set(o, (total.get(o) ?? 0) + g._count._all);
+  }
+  return [...total.entries()]
+    .map(([key, count]) => ({ key, count }))
+    .sort((a, b) => b.count - a.count);
+}
+
 export const getCityFacets = () => facetCounts("citySlug");
 export const getSectorFacets = () => facetCounts("clientSector");
-export const getServiceFacets = () => facetCounts("serviceLine");
 export const getDepartmentFacets = () => facetCounts("departmentCode");

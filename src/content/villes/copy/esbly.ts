@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ESBLY_COPY: VilleCopy = {
   pitchFr:
-    "Esbly (77), commune périurbaine à la confluence de la Marne et du Grand Morin en Seine-et-Marne, accueille un tissu de TPE artisans, commerces de proximité, PME de services, professions libérales et activités liées au tourisme fluvial. Axion-IA y conduit ses missions auprès des entreprises locales de l'est francilien.",
+    "Esbly (77), commune périurbaine à la confluence de la Marne et du Grand Morin en Seine-et-Marne, accueille un tissu de TPE artisans, commerces de proximité, PME de services, professions libérales et activités liées au tourisme fluvial. Axion-IA.com y conduit ses missions auprès des entreprises locales de l'est francilien.",
   pitchEn:
-    "Esbly (77), commune périurbaine à la confluence de la Marne et du Grand Morin en Seine-et-Marne, accueille un tissu de TPE artisans, commerces de proximité, PME de services, professions libérales et activités liées au tourisme fluvial. Axion-IA y conduit ses missions auprès des entreprises locales de l'est francilien.",
+    "Esbly (77), commune périurbaine à la confluence de la Marne et du Grand Morin en Seine-et-Marne, accueille un tissu de TPE artisans, commerces de proximité, PME de services, professions libérales et activités liées au tourisme fluvial. Axion-IA.com y conduit ses missions auprès des entreprises locales de l'est francilien.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Esbly (77). Nous accompagnons TPE et PME : artisans, commerçants, PME de services de la vallée de la Marne, professions libérales et acteurs touristiques de cette commune à la confluence Marne — Grand Morin.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Esbly (77). Nous accompagnons TPE et PME : artisans, commerçants, PME de services de la vallée de la Marne, professions libérales et acteurs touristiques de cette commune à la confluence Marne — Grand Morin.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Esbly (77). Nous accompagnons TPE et PME : artisans, commerçants, PME de services de la vallée de la Marne, professions libérales et acteurs touristiques de cette commune à la confluence Marne — Grand Morin.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Esbly (77). Nous accompagnons TPE et PME : artisans, commerçants, PME de services de la vallée de la Marne, professions libérales et acteurs touristiques de cette commune à la confluence Marne — Grand Morin.",
   seoHook: "artisanat bâtiment & commerce proximité",
   ecosystemFr:
     "Esbly est une commune périurbaine de Seine-et-Marne située à la confluence de la Marne et du Grand Morin, entre Meaux et Lagny-sur-Marne. Tissu économique : TPE artisanat bâtiment et services, commerces de centre-bourg, PME prestataires de services, professions libérales (santé, immobilier), activités liées au tourisme fluvial et de plein air. Gare Transilien P reliant Paris Est en 35 min.",
@@ -48,12 +48,12 @@ export const ESBLY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Esbly et dans la vallée de la Marne ?",
-      a: "Oui, Axion-IA intervient à Esbly et dans toute la vallée de la Marne en Seine-et-Marne (Lagny-sur-Marne à 10 min, Meaux à 15 min, Crécy-la-Chapelle). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Esbly et dans la vallée de la Marne ?",
+      a: "Oui, Axion-IA.com intervient à Esbly et dans toute la vallée de la Marne en Seine-et-Marne (Lagny-sur-Marne, Meaux, Crécy-la-Chapelle), sur place ou à distance.",
     },
     {
       q: "Combien coûte un audit IA à Esbly  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME d'Esbly et de l'est Seine-et-Marne, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME d'Esbly et de l'est Seine-et-Marne, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous les artisans et commerçants à Esbly ?",
@@ -65,7 +65,7 @@ export const ESBLY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Esbly ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Esbly, comme partout en France, ou à distance.",
     },
   ],
 };

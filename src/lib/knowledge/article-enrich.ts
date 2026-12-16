@@ -137,7 +137,7 @@ export interface SourceRef {
 
 const SITE_HOSTS = new Set(["axion-ia.com", "www.axion-ia.com"]);
 
-/** Lien http(s) externe (≠ Axion-IA, ≠ relatif, ≠ ancre). */
+/** Lien http(s) externe (≠ Axion-IA.com, ≠ relatif, ≠ ancre). */
 function isExternalHttp(href: string): boolean {
   try {
     const u = new URL(href);
@@ -270,7 +270,7 @@ const ACCENTS_MAP: Record<string, string> = {
   æ: "ae",
 };
 
-function slugifyHeading(text: string): string {
+export function slugifyHeading(text: string): string {
   const base = text
     .toLowerCase()
     .replace(/[àâäáãéèêëîïíôöóõûüùúçñœæ]/g, (c) => ACCENTS_MAP[c] ?? c)

@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const MAROMME_COPY: VilleCopy = {
   pitchFr:
-    "Maromme (76), commune de l'agglomeration rouennaise en Seine-Maritime, reunit pres de 11 000 habitants. Ville residentielle et commercante au nord de Rouen, elle accueille des TPE de services, des PME commerciales, des artisans et des professions liberales. Axion-IA y intervient pour tous types d'activites.",
+    "Maromme (76), commune de l'agglomeration rouennaise en Seine-Maritime, reunit pres de 11 000 habitants. Ville residentielle et commercante au nord de Rouen, elle accueille des TPE de services, des PME commerciales, des artisans et des professions liberales. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Maromme (76), commune de l'agglomeration rouennaise en Seine-Maritime, reunit pres de 11 000 habitants. Ville residentielle et commercante au nord de Rouen, elle accueille des TPE de services, des PME commerciales, des artisans et des professions liberales. Axion-IA y intervient pour tous types d'activites.",
+    "Maromme (76), commune de l'agglomeration rouennaise en Seine-Maritime, reunit pres de 11 000 habitants. Ville residentielle et commercante au nord de Rouen, elle accueille des TPE de services, des PME commerciales, des artisans et des professions liberales. Axion-IA.com y intervient pour tous types d'activites.",
   seoHook: "commerce, services & agglo Rouen",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Maromme (76). Nous accompagnons les TPE, PME et professions liberales de l'agglo rouennaise nord : commercants, artisans, prestataires de services et independants. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Maromme (76). Nous accompagnons les TPE, PME et professions liberales de l'agglo rouennaise nord : commercants, artisans, prestataires de services et independants. Audit sur place a partir de {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Maromme (76). Nous accompagnons les TPE, PME et professions liberales de l'agglo rouennaise nord : commercants, artisans, prestataires de services et independants. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Maromme (76). Nous accompagnons les TPE, PME et professions liberales de l'agglo rouennaise nord : commercants, artisans, prestataires de services et independants. Audit sur place a partir de {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Maromme fait partie de la Metropole Rouen Normandie (~500 000 hab), en rive droite de la Seine. Tissu economique de proximite : commerces de centre-ville, TPE de services, artisanat, professions liberales et PME tertiaires. Acces direct tramway T1 vers Rouen centre.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const MAROMME_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Maromme et dans l'agglo de Rouen ?",
-      a: "Oui, Axion-IA intervient a Maromme et dans toute la metropole rouennaise (Rouen, Deville-les-Rouen, Notre-Dame-de-Bondeville, Canteleu). Consultants depuis Rouen (10 min) ou Paris (1h20).",
+      q: "Axion-IA.com intervient-il a Maromme et dans l'agglo de Rouen ?",
+      a: "Oui, Axion-IA.com intervient a Maromme et dans toute la metropole rouennaise (Rouen, Deville-les-Rouen, Notre-Dame-de-Bondeville, Canteleu). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les commercants de Maromme ?",

@@ -9,6 +9,7 @@
 // AUCUN prix en dur (matrice pricing.ts). AUCUN avis/note fabriqué (E-E-A-T).
 // Financement gaté Phase B (jamais logo OPCO/FT, jamais CPF).
 
+import { altSecteur } from "@/content/secteurs/alt-secteurs";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import {
@@ -74,10 +75,11 @@ import {
   type FormationBracket,
 } from "@/content/pricing";
 import { CLIENT_SECTORS } from "@/content/sectors";
-import { getVillesCoreIndexableNow } from "@/content/villes/core";
+import { getVillesCitablesMaillage } from "@/content/villes/core";
 import { buildCourseJsonLd, buildHowToJsonLd, buildServiceJsonLd, SITE_URL } from "@/lib/seo";
 import { UnsplashCredit } from "@/components/media/UnsplashCredit";
-import { ServiceReviewsSection } from "@/components/reviews/ServiceReviewsSection";
+import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { PORTEES } from "@/lib/reviews/portees";
 import { UnifiedContactForm } from "@/components/forms/UnifiedContactForm";
 import { isQualiopiCertificationObtenue } from "@/server/qualiopi/config/flag";
 import { formatMentionMarqueQualiopi } from "@/server/qualiopi/legal/legal-mentions";
@@ -193,7 +195,7 @@ export function FormationDetailPage({
   const reconnaissance = getFormationReconnaissance(f);
   const accessibilite = getFormationAccessibilite(f, referentHandicap);
   // « reste à charge » = mention financement (OPCO), pas un tarif produit.
-  const financeMention = "Finançable OPCO — jusqu’à 0 € de reste à charge selon votre situation."; // price-exempt
+  const financeMention = "Financement : solutions indiquées au premier échange.";
 
   // ── FAQ : spécifiques (SSOT) + génériques DÉRIVÉES des faits (centralisé, DRY,
   //    toujours en phase avec la durée/le format/le matériel) + financement gaté.
@@ -234,7 +236,7 @@ export function FormationDetailPage({
         {
           question: "Cette formation est-elle finançable ?",
           reponse:
-            "Oui, en tout ou partie selon votre situation. En tant qu'organisme certifié Qualiopi, nos formations IA sont éligibles aux financements de la formation professionnelle (OPCO pour les salariés, France Travail pour les demandeurs d'emploi). Nous étudions votre prise en charge et montons le dossier avec vous.",
+            "Des solutions de financement existent selon votre situation : nous vous les indiquons lors du premier échange.",
         },
       ]
     : [];
@@ -267,7 +269,7 @@ export function FormationDetailPage({
       label: "Groupe",
       value: `Intra-entreprise — vos équipes uniquement, ${effectif.toLowerCase()}`,
     },
-    { icon: GraduationCap, label: "Intervenant", value: "Un formateur IA expert Axion-IA" },
+    { icon: GraduationCap, label: "Intervenant", value: "Un formateur IA expert Axion-IA.com" },
     { icon: Target, label: "Public visé", value: f.publicViseFr },
     { icon: CheckCircle2, label: "Prérequis", value: prerequis },
     { icon: Laptop, label: "Matériel", value: materiel },
@@ -307,7 +309,7 @@ export function FormationDetailPage({
   const serviceJsonLd = buildServiceJsonLd({
     locale,
     path,
-    name: `${f.titreFr} · Axion-IA`,
+    name: `${f.titreFr} · Axion-IA.com`,
     description: f.accrocheFr,
     serviceType: "AI training",
     area: "Worldwide",
@@ -355,7 +357,7 @@ export function FormationDetailPage({
       (x) => x.id !== f.id && !x.seminaire && x.categorie !== f.categorie && x.duree === f.duree,
     ),
   ].slice(0, 4);
-  const villes = getVillesCoreIndexableNow().slice(0, 48);
+  const villes = getVillesCitablesMaillage().slice(0, 48);
 
   const breadcrumbItems = [
     { href: "/formations", label: "Formations IA" },
@@ -496,7 +498,7 @@ export function FormationDetailPage({
                   <div className="border-border mt-5 flex flex-col items-center gap-2 border-t pt-5">
                     <Image
                       src="/qualiopi/qualiopi-actions-de-formation-axion-ia.webp"
-                      alt="Logo Qualiopi — Axion-IA, organisme de formation certifié : la certification qualité a été délivrée au titre des actions de formation."
+                      alt="Logo Qualiopi — Axion-IA.com, organisme de formation certifié : la certification qualité a été délivrée au titre des actions de formation."
                       width={700}
                       height={423}
                       className="h-auto w-full max-w-[220px] object-contain"
@@ -507,13 +509,6 @@ export function FormationDetailPage({
                         className="text-terracotta underline"
                       >
                         Certifié Qualiopi
-                      </Link>{" "}
-                      ·{" "}
-                      <Link
-                        href={"/financement-opco-france-travail" as never}
-                        className="text-terracotta underline"
-                      >
-                        Financer cette formation
                       </Link>
                     </p>
                   </div>
@@ -858,7 +853,7 @@ export function FormationDetailPage({
 
       {/* ── AVIS CLIENTS RÉELS — DB, hide-if-empty, stub-safe (jamais d'avis
           fabriqué, doctrine E-E-A-T). Même section que audit/implementation. */}
-      <ServiceReviewsSection serviceLine="interventions_formations" />
+      <BlocAvis portee={PORTEES["formation-fiche"]} />
 
       {/* ── MODALITÉS — cartes à icônes (AVANT les secteurs) ─────────────── */}
       <Section
@@ -961,7 +956,7 @@ export function FormationDetailPage({
                 <div className="relative aspect-[16/10] overflow-hidden">
                   <Image
                     src={`/illustrations/secteurs/${s.slug}.avif`}
-                    alt={`Formation IA « ${f.titreFr} » pour ${s.fullFr} — Axion-IA`}
+                    alt={altSecteur(s.slug)}
                     fill
                     sizes="(min-width: 1024px) 20vw, (min-width: 768px) 33vw, (min-width: 479px) 50vw, 100vw"
                     loading="lazy"
@@ -1001,12 +996,6 @@ export function FormationDetailPage({
                 if (typeof price !== "number") return null;
                 return (
                   <li key={b} className="relative">
-                    {i === 0 && brackets.length > 1 ? (
-                      <span className="bg-terracotta text-mocha-fg shadow-subtle absolute -top-3 left-6 z-10 inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold tracking-wide uppercase">
-                        <Sparkles aria-hidden="true" className="h-3 w-3" />
-                        Le plus choisi
-                      </span>
-                    ) : null}
                     <article
                       className={`bg-paper hover:shadow-card relative flex h-full flex-col rounded-3xl border-2 p-7 transition-all lg:p-8 ${
                         i === 0 && brackets.length > 1
@@ -1029,7 +1018,11 @@ export function FormationDetailPage({
                         ) : null}
                       </p>
                       <p className="text-fg-soft mt-4 text-base leading-relaxed">
-                        {formatDureeFr(f)}, dans vos locaux. {f.accrocheFr}
+                        {formatDureeFr(f)},{" "}
+                        {getFormationModalites(f).includes("distanciel")
+                          ? "sur site ou à distance"
+                          : "sur site"}
+                        . {f.accrocheFr}
                       </p>
                       <div className="mt-auto pt-6">
                         <Cta href="/appel" size="lg" className="w-full justify-center">
@@ -1104,7 +1097,7 @@ export function FormationDetailPage({
           <div className="mx-auto grid max-w-5xl grid-cols-1 items-center gap-8 lg:grid-cols-[0.9fr_1.1fr]">
             <Image
               src="/qualiopi/axion-ia-qualiopi.png"
-              alt="Logo Qualiopi — Axion-IA, organisme de formation certifié (catégorie : actions de formation)"
+              alt="Logo Qualiopi — Axion-IA.com, organisme de formation certifié (catégorie : actions de formation)"
               width={520}
               height={347}
               quality={90}
@@ -1124,9 +1117,6 @@ export function FormationDetailPage({
               <div className="flex flex-wrap gap-3">
                 <Cta href="/certification-qualiopi" variant="outline" size="md">
                   Notre certification Qualiopi
-                </Cta>
-                <Cta href="/financement-opco-france-travail" variant="outline" size="md">
-                  Financer cette formation
                 </Cta>
               </div>
             </div>

@@ -31,33 +31,10 @@ import { estApporteur, FILTRE_APPORTEUR_PRISMA } from "@/lib/commercial-applicat
 import { decryptPii } from "@/lib/pii-crypto";
 import { motsDuNom, nomCorrespond } from "@/lib/calendly/nom-fiche";
 import { estRendezVousApporteur } from "./appel-apporteur";
-import {
-  rattacherEchange,
-  type AdaptateurRattachement,
-  type LigneEchange,
-} from "./rattachement-echange";
+import type { AdaptateurRattachement } from "./rattachement-echange";
 
 /** Combien de dossiers apporteur on relit pour chercher un nom (repli). */
 const PLAFOND_LECTURE_NOMS = 600;
-
-/** La ligne à rattacher (la forme commune, `LigneEchange`). */
-export interface LigneARattacher extends LigneEchange {
-  id: string;
-  eventTypeName: string | null | undefined;
-  /**
-   * Le type classé (2026-10-04), quand l'appelant le connaît. Double verrou :
-   * classé « apporteur » OU nommé apporteur (`estRendezVousApporteur`).
-   */
-  typeRendezVous?: string | null | undefined;
-  inviteeEmail: string | null | undefined;
-  /**
-   * Le nom CONFIRMÉ par l'API Calendly — jamais celui de la capture publique.
-   * Sert au repli « même nom, autre adresse » (adresse relais Indeed).
-   */
-  inviteeName?: string | null | undefined;
-  linkedSubmissionId: string | null | undefined;
-  linkedJobApplicationId: string | null | undefined;
-}
 
 /**
  * Les fiches apporteur (non supprimées) dont le NOM correspond à celui confirmé par
@@ -79,6 +56,14 @@ export interface FichePourNom {
  * passage qui compare plusieurs noms (le rattrapage) ne relit pas la table à chaque ligne.
  */
 export async function chargerFichesPourNoms(): Promise<FichePourNom[]> {
+  return (await chargerFichesPourNomsAvecPlafond()).fiches;
+}
+
+/** Comme `chargerFichesPourNoms`, et dit si la lecture a touché son plafond (liste tronquée). */
+export async function chargerFichesPourNomsAvecPlafond(): Promise<{
+  fiches: FichePourNom[];
+  plafondAtteint: boolean;
+}> {
   const lignes = await prisma.submission.findMany({
     where: { deletedAt: null, ...FILTRE_APPORTEUR_PRISMA },
     orderBy: { submittedAt: "desc" },
@@ -93,9 +78,12 @@ export async function chargerFichesPourNoms(): Promise<FichePourNom[]> {
       return null;
     }
   };
-  return lignes
-    .filter((l) => estApporteur(l.details))
-    .map((l) => ({ id: l.id, nom: clair(l.contactName), email: clair(l.contactEmail) }));
+  return {
+    fiches: lignes
+      .filter((l) => estApporteur(l.details))
+      .map((l) => ({ id: l.id, nom: clair(l.contactName), email: clair(l.contactEmail) })),
+    plafondAtteint: lignes.length >= PLAFOND_LECTURE_NOMS,
+  };
 }
 
 /** Les fiches de `liste` dont le nom correspond (vide si le nom ne suffit pas à chercher). */
@@ -107,18 +95,6 @@ export function fichesAuNomDans(
   if (mots.length === 0) return [];
   return liste.filter((f) => nomCorrespond(mots, f.nom, f.email)).map((f) => f.id);
 }
-
-export type IssueRattachement =
-  | { rattache: true; submissionId: string; parNom?: true }
-  | {
-      rattache: false;
-      motif:
-        | "pas_un_echange_apporteur"
-        | "deja_rattache"
-        | "sans_adresse"
-        | "aucun_dossier_apporteur"
-        | "rattache_entre_temps";
-    };
 
 /**
  * La famille `apporteur` du moteur commun (FAC-7) : un échange apporteur, et la demande
@@ -140,29 +116,3 @@ export const ADAPTATEUR_APPORTEUR: AdaptateurRattachement = {
   fichesParNom: (nom) => fichesApporteurAuNom(nom),
   colonne: "linkedSubmissionId",
 };
-
-/**
- * Rattache un échange apporteur au dossier apporteur le plus récent de la même
- * personne. Idempotent ; n'écrit que sur une ligne qui n'est rattachée à rien.
- *
- * Peut lever (base injoignable, clé d'empreinte absente en production) :
- * l'appelant l'enveloppe, un rattachement raté ne doit jamais faire échouer
- * l'enrichissement.
- */
-export async function rattacherEchangeApporteur(
-  ligne: LigneARattacher,
-): Promise<IssueRattachement> {
-  const r = await rattacherEchange(ADAPTATEUR_APPORTEUR, ligne);
-  if (r.rattache) {
-    return r.parNom
-      ? { rattache: true, submissionId: r.ficheId, parNom: true }
-      : { rattache: true, submissionId: r.ficheId };
-  }
-  const motif =
-    r.motif === "pas_un_echange_de_la_famille"
-      ? "pas_un_echange_apporteur"
-      : r.motif === "aucune_fiche"
-        ? "aucun_dossier_apporteur"
-        : r.motif;
-  return { rattache: false, motif };
-}

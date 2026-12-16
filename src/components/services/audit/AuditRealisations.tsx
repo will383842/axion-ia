@@ -1,6 +1,6 @@
 /**
  * AuditRealisations — bande « Réalisations » en défilement infini (droite →
- * gauche), placée juste après AuditWhyChooseUs (« Le seul partenaire qui
+ * gauche), placée juste après AuditWhyChooseUs (« Un partenaire qui
  * maîtrise toute la chaîne IA, de bout en bout »).
  *
  * Refonte 2026-05-31 (Will) — 8 projets diversifiés, NON cliquables, qui
@@ -48,7 +48,7 @@ const SEGMENT_LABEL: Record<Segment, { fr: string; en: string }> = {
 };
 
 // 8 réalisations diversifiées — TPE / PME / ETI, secteurs variés. Images = banque
-// Axion-IA existante (public/images), choisies pour coller au cas d'usage.
+// Axion-IA.com existante (public/images), choisies pour coller au cas d'usage.
 const REALISATIONS: ReadonlyArray<Realisation> = [
   {
     segment: "TPE",

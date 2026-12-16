@@ -1,3 +1,5 @@
+> **Charte (2026-12-06)** : `docs/charte/CHARTE-AXION-IA-COM.md` fait foi pour les couleurs, la typographie, la voix et le nom « Axion-IA.com ». Les couleurs et le bleu cités plus bas sont périmés : en cas d'écart, la charte gagne.
+
 # Mobile & accessibilité WCAG 2.2 AA — espace apprenant & player
 
 > Spécification **transversale et opposable** pour l'accessibilité et le responsive de tout le front apprenant LMS : tableau de bord (`/apprendre`), sommaire de cours, **lecteur vidéo (player)**, **moteur de quiz** (12 types), déverrouillage, certificats, authentification apprenant.

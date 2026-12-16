@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BOHAIN_EN_VERMANDOIS_COPY: VilleCopy = {
   pitchFr:
-    "Bohain-en-Vermandois (02), commune du Vermandois en Aisne, berceau historique du tissage et du textile, aujourd'hui tournée vers la sous-traitance industrielle, le commerce et les services. Tissu TPE/PME industrie, artisans BTP, commerces de proximité, professions de services, agriculture céréalière et savoir-faire textile résiduel. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Bohain-en-Vermandois (02), commune du Vermandois en Aisne, berceau historique du tissage et du textile, aujourd'hui tournée vers la sous-traitance industrielle, le commerce et les services. Tissu TPE/PME industrie, artisans BTP, commerces de proximité, professions de services, agriculture céréalière et savoir-faire textile résiduel. Axion-IA.com répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Bohain-en-Vermandois (02), commune du Vermandois en Aisne, berceau historique du tissage et du textile, aujourd'hui tournée vers la sous-traitance industrielle, le commerce et les services. Tissu TPE/PME industrie, artisans BTP, commerces de proximité, professions de services, agriculture céréalière et savoir-faire textile résiduel. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Bohain-en-Vermandois (02), commune du Vermandois en Aisne, berceau historique du tissage et du textile, aujourd'hui tournée vers la sous-traitance industrielle, le commerce et les services. Tissu TPE/PME industrie, artisans BTP, commerces de proximité, professions de services, agriculture céréalière et savoir-faire textile résiduel. Axion-IA.com répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bohain-en-Vermandois (02). Nous accompagnons tous types d'activités : TPE/PME industrie et sous-traitance, ateliers textile, artisans BTP, commerces de proximité, professions de services et exploitations agricoles du Vermandois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bohain-en-Vermandois (02). Nous accompagnons tous types d'activités : TPE/PME industrie et sous-traitance, ateliers textile, artisans BTP, commerces de proximité, professions de services et exploitations agricoles du Vermandois.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bohain-en-Vermandois (02). Nous accompagnons tous types d'activités : TPE/PME industrie et sous-traitance, ateliers textile, artisans BTP, commerces de proximité, professions de services et exploitations agricoles du Vermandois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bohain-en-Vermandois (02). Nous accompagnons tous types d'activités : TPE/PME industrie et sous-traitance, ateliers textile, artisans BTP, commerces de proximité, professions de services et exploitations agricoles du Vermandois.",
   ecosystemFr:
     "Bohain-en-Vermandois est une commune axonaise du Vermandois, berceau historique du tissage et du textile (mouchoirs, foulards), aujourd'hui diversifiée vers la sous-traitance industrielle et les services. Tissu TPE/PME industrie, ateliers textile, BTP, commerces, services, agriculture céréalière du Vermandois.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const BOHAIN_EN_VERMANDOIS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bohain-en-Vermandois ?",
-      a: "Oui, Axion-IA intervient à Bohain-en-Vermandois et dans tout le Vermandois axonais (Saint-Quentin, Le Catelet, Vermand, Beaurevoir). Consultants via gare SNCF Bohain ou autoroute A26 (sortie Saint-Quentin).",
+      q: "Axion-IA.com intervient-il à Bohain-en-Vermandois ?",
+      a: "Oui, Axion-IA.com intervient à Bohain-en-Vermandois et dans tout le Vermandois axonais (Saint-Quentin, Le Catelet, Vermand, Beaurevoir).",
     },
     {
       q: "Travaillez-vous avec les ateliers textile et la sous-traitance ?",
@@ -65,7 +65,7 @@ export const BOHAIN_EN_VERMANDOIS_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Bohain-en-Vermandois ?",
-      a: "Nos consultants se déplacent via gare SNCF Bohain (ligne Paris-Nord–Maubeuge) ou autoroute A26. Saint-Quentin à 25 min, Cambrai à 30 min, Lille à 1h15.",
+      a: "Une mission à Bohain-en-Vermandois démarre par un échange de cadrage, puis se déroule sur site ou à distance, avec des livrables remis et documentés.",
     },
   ],
 };

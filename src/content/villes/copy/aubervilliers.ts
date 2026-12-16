@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const AUBERVILLIERS_COPY: VilleCopy = {
   pitchFr:
-    "Aubervilliers (93), 88 365 habitants en 2023, commune dense de Seine-Saint-Denis limitrophe de Paris 18e et 19e, La Courneuve, Pantin et Saint-Denis. Traversée par le canal Saint-Denis, partie de la Plaine Saint-Denis. Tissu mêlant TPE commerçants et grossistes, PME logistique et BTP, professions libérales, services aux entreprises sur le Parc du Millénaire et la ZAC Canal Porte d'Aubervilliers. Axion-IA accompagne ces structures sur leurs cas IA concrets.",
+    "Aubervilliers (93), 88 365 habitants en 2023, commune dense de Seine-Saint-Denis limitrophe de Paris 18e et 19e, La Courneuve, Pantin et Saint-Denis. Traversée par le canal Saint-Denis, partie de la Plaine Saint-Denis. Tissu mêlant TPE commerçants et grossistes, PME logistique et BTP, professions libérales, services aux entreprises sur le Parc du Millénaire et la ZAC Canal Porte d'Aubervilliers. Axion-IA.com accompagne ces structures sur leurs cas IA concrets.",
   pitchEn:
-    "Aubervilliers (93), 88 365 habitants en 2023, commune dense de Seine-Saint-Denis limitrophe de Paris 18e et 19e, La Courneuve, Pantin et Saint-Denis. Traversée par le canal Saint-Denis, partie de la Plaine Saint-Denis. Tissu mêlant TPE commerçants et grossistes, PME logistique et BTP, professions libérales, services aux entreprises sur le Parc du Millénaire et la ZAC Canal Porte d'Aubervilliers. Axion-IA accompagne ces structures sur leurs cas IA concrets.",
+    "Aubervilliers (93), 88 365 habitants en 2023, commune dense de Seine-Saint-Denis limitrophe de Paris 18e et 19e, La Courneuve, Pantin et Saint-Denis. Traversée par le canal Saint-Denis, partie de la Plaine Saint-Denis. Tissu mêlant TPE commerçants et grossistes, PME logistique et BTP, professions libérales, services aux entreprises sur le Parc du Millénaire et la ZAC Canal Porte d'Aubervilliers. Axion-IA.com accompagne ces structures sur leurs cas IA concrets.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubervilliers (93). Nous accompagnons en priorité les TPE commerçants, grossistes et artisans, puis les PME logistique, BTP, services et tertiaire installées sur le Parc du Millénaire, la ZAC Canal Porte d'Aubervilliers, le Campus Condorcet ou les EMGP. Les ETI restent éligibles. Audit sur place dès {{price:audit-flash|flat}}, tarifs publics consultables en ligne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubervilliers (93). Nous accompagnons en priorité les TPE commerçants, grossistes et artisans, puis les PME logistique, BTP, services et tertiaire installées sur le Parc du Millénaire, la ZAC Canal Porte d'Aubervilliers, le Campus Condorcet ou les EMGP. Les ETI restent éligibles. Audit sur place dès {{price:audit-flash|flat}}, tarifs publics consultables en ligne.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubervilliers (93). Nous accompagnons en priorité les TPE commerçants, grossistes et artisans, puis les PME logistique, BTP, services et tertiaire installées sur le Parc du Millénaire, la ZAC Canal Porte d'Aubervilliers, le Campus Condorcet ou les EMGP. Les ETI restent éligibles. Audit sur place dès {{price:audit-flash|flat}}, tarifs publics consultables en ligne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubervilliers (93). Nous accompagnons en priorité les TPE commerçants, grossistes et artisans, puis les PME logistique, BTP, services et tertiaire installées sur le Parc du Millénaire, la ZAC Canal Porte d'Aubervilliers, le Campus Condorcet ou les EMGP. Les ETI restent éligibles. Audit sur place dès {{price:audit-flash|flat}}, tarifs publics consultables en ligne.",
   seoHook: "commerce de gros, logistique & tertiaire Plaine Saint-Denis",
   ecosystemFr:
     "Aubervilliers s'appuie sur des zones d'activités structurantes : le Parc du Millénaire (bureaux), la ZAC Canal Porte d'Aubervilliers (commerces et bureaux), les EMGP (studios télévision et industries créatives) et le Campus Condorcet (enseignement supérieur et recherche). Héritière d'une longue histoire industrielle (verrerie Saint-Gobain dès 1866, manufacture d'allumettes, parfumerie L.T. Piver, aéroplanes Henry Potez), la ville concentre aujourd'hui commerce de gros, logistique, BTP et services tertiaires.",
@@ -50,7 +50,7 @@ export const AUBERVILLIERS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Aubervilliers des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, catalogues e-commerce multilingues, chatbot RAG ancré sur vos produits, recherche visuelle de modèles, agents et automatisations. Pensé d'abord pour le commerce de gros prêt-à-porter du CIFA et du district textile (négociants wenzhou, import-export, marketplaces B2B), mais aussi pour la logistique de la zone EMGP, le BTP et le tertiaire du Parc du Millénaire. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Aubervilliers, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Aubervilliers des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, catalogues e-commerce multilingues, chatbot RAG ancré sur vos produits, recherche visuelle de modèles, agents et automatisations. Pensé d'abord pour le commerce de gros prêt-à-porter du CIFA et du district textile (négociants wenzhou, import-export, marketplaces B2B), mais aussi pour la logistique de la zone EMGP, le BTP et le tertiaire du Parc du Millénaire. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Aubervilliers, itérations à distance.",
         whyHere: [
           "Capitale européenne du gros prêt-à-porter : le CIFA - Fashion Business Center (~280 grossistes, ~40 000 m²) et le district textile (~1 200 négociants, pour beaucoup originaires de Wenzhou) génèrent un besoin massif de catalogues e-commerce, fiches produits en masse et synchronisation marketplaces — notre terrain de jeu prioritaire.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma, parcours mobile-first — et e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop, Magento), pas seulement la brique IA.",
@@ -107,7 +107,7 @@ export const AUBERVILLIERS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands comptes implantés à Aubervilliers (logistique type GEODIS/XPO, services Parc du Millénaire, opérateurs EMGP) : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands comptes implantés à Aubervilliers (logistique type GEODIS/XPO, services Parc du Millénaire, opérateurs EMGP) : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -136,7 +136,7 @@ export const AUBERVILLIERS_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente une boutique existante. Web Vitals, accessibilité et qualité des traductions FR/中文 contrôlés à la livraison. Code source, bases catalogue et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la Plaine Saint-Denis ou repris en interne.",
       },
       en: {
-        hero: "In Aubervilliers, Axion-IA designs and augments websites, online stores and SaaS platforms with built-in AI: bespoke UX/UI, multilingual e-commerce catalogues, RAG chatbot grounded in your products, visual model search, agents and automations. Built first for the wholesale ready-to-wear trade of the CIFA Fashion Business Center and the textile district (Wenzhou traders, import-export, B2B marketplaces), but also for logistics in the EMGP zone, construction and Parc du Millénaire tertiary firms. Quote from 24-48 h depending on project complexity, EU/GDPR hosting, code and data yours. On-site Aubervilliers kick-off, remote iterations.",
+        hero: "In Aubervilliers, Axion-IA.com designs and augments websites, online stores and SaaS platforms with built-in AI: bespoke UX/UI, multilingual e-commerce catalogues, RAG chatbot grounded in your products, visual model search, agents and automations. Built first for the wholesale ready-to-wear trade of the CIFA Fashion Business Center and the textile district (Wenzhou traders, import-export, B2B marketplaces), but also for logistics in the EMGP zone, construction and Parc du Millénaire tertiary firms. Quote from 24-48 h depending on project complexity, EU/GDPR hosting, code and data yours. On-site Aubervilliers kick-off, remote iterations.",
         whyHere: [
           "Europe's wholesale ready-to-wear capital: the CIFA Fashion Business Center (~280 wholesalers, ~40,000 m²) and the textile district (~1,200 traders, many from Wenzhou) drive massive demand for e-commerce catalogues, bulk product sheets and marketplace sync — our priority ground here.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype, mobile-first journeys — and multi-CMS e-commerce (Shopify, WooCommerce, PrestaShop, Magento), not just the AI brick.",
@@ -193,7 +193,7 @@ export const AUBERVILLIERS_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product program",
             detail:
-              "Multi-year programs for large accounts based in Aubervilliers (logistics such as GEODIS/XPO, Parc du Millénaire services, EMGP operators): platform rebuilds, enterprise design system, dedicated Axion-IA team in product mode.",
+              "Multi-year programs for large accounts based in Aubervilliers (logistics such as GEODIS/XPO, Parc du Millénaire services, EMGP operators): platform rebuilds, enterprise design system, dedicated Axion-IA.com team in product mode.",
           },
         ],
         faq: [
@@ -226,8 +226,8 @@ export const AUBERVILLIERS_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Aubervilliers ?",
-      a: "Oui, Axion-IA intervient à Aubervilliers et dans les communes limitrophes : Saint-Denis, La Courneuve, Pantin, Paris 18e et 19e. Nos consultants se déplacent sur le Parc du Millénaire, la ZAC Canal Porte d'Aubervilliers, les EMGP ou le Campus Condorcet.",
+      q: "Axion-IA.com intervient-il à Aubervilliers ?",
+      a: "Oui, Axion-IA.com intervient à Aubervilliers et dans les communes limitrophes : Saint-Denis, La Courneuve, Pantin, Paris 18e et 19e. Nos consultants se déplacent sur le Parc du Millénaire, la ZAC Canal Porte d'Aubervilliers, les EMGP ou le Campus Condorcet.",
     },
     {
       q: "Quels sont les tarifs pour une mission IA à Aubervilliers ?",
@@ -242,12 +242,12 @@ export const AUBERVILLIERS_COPY: VilleCopy = {
       a: "Oui, les TPE commerçants et grossistes sont notre cible prioritaire. Cas typiques : automatisation catalogue, gestion stocks, agents IA réponse client, classification factures, prédiction réassort.",
     },
     {
-      q: "Comment Axion-IA garantit-il la conformité RGPD à Aubervilliers ?",
+      q: "Comment Axion-IA.com garantit-il la conformité RGPD à Aubervilliers ?",
       a: "Toutes les solutions livrées à Aubervilliers respectent le RGPD : hébergement UE, minimisation des données, journalisation des traitements, DPA contractuel. Code custom, pas de boîte noire.",
     },
     {
-      q: "Quelles communes proches couvrez-vous depuis Aubervilliers ?",
-      a: "Nous intervenons aussi à Saint-Denis, Pantin, La Courneuve, Bobigny, Paris 18e et 19e, Saint-Ouen-sur-Seine. Métro 7/12 ou tramway T3b suffisent pour la majorité des déplacements.",
+      q: "Quelles communes proches couvrez-vous autour d'Aubervilliers ?",
+      a: "Nous intervenons aussi à Saint-Denis, Pantin, La Courneuve, Bobigny, Paris 18e et 19e, Saint-Ouen-sur-Seine.",
     },
   ],
 };

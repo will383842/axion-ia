@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLABE_COPY: VilleCopy = {
   pitchFr:
-    "Villabé (91), commune de l'Essonne à 31 km au sud-est de Paris, dispose d'importantes zones d'activités commerciales et logistiques. Tissu TPE artisanales, commerces, PME distribution et logistique, services aux entreprises. Axion-IA accompagne entreprises et indépendants de la zone Villabé–Corbeil.",
+    "Villabé (91), commune de l'Essonne à 31 km au sud-est de Paris, dispose d'importantes zones d'activités commerciales et logistiques. Tissu TPE artisanales, commerces, PME distribution et logistique, services aux entreprises. Axion-IA.com accompagne entreprises et indépendants de la zone Villabé–Corbeil.",
   pitchEn:
-    "Villabé (91), commune de l'Essonne à 31 km au sud-est de Paris, dispose d'importantes zones d'activités commerciales et logistiques. Tissu TPE artisanales, commerces, PME distribution et logistique, services aux entreprises. Axion-IA accompagne entreprises et indépendants de la zone Villabé–Corbeil.",
+    "Villabé (91), commune de l'Essonne à 31 km au sud-est de Paris, dispose d'importantes zones d'activités commerciales et logistiques. Tissu TPE artisanales, commerces, PME distribution et logistique, services aux entreprises. Axion-IA.com accompagne entreprises et indépendants de la zone Villabé–Corbeil.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villabé (91). Nous accompagnons tous types d'activités : TPE artisanales, commerces, PME distribution et logistique, services aux entreprises, indépendants et professions libérales de la zone Villabé–Corbeil.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villabé (91). Nous accompagnons tous types d'activités : TPE artisanales, commerces, PME distribution et logistique, services aux entreprises, indépendants et professions libérales de la zone Villabé–Corbeil.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villabé (91). Nous accompagnons tous types d'activités : TPE artisanales, commerces, PME distribution et logistique, services aux entreprises, indépendants et professions libérales de la zone Villabé–Corbeil.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villabé (91). Nous accompagnons tous types d'activités : TPE artisanales, commerces, PME distribution et logistique, services aux entreprises, indépendants et professions libérales de la zone Villabé–Corbeil.",
   seoHook: "commerce grande & logistique transport",
   ecosystemFr:
     "Villabé est positionnée sur l'axe logistique sud-Essonne, à 31 km au sud-est de Paris. Zones d'activités commerciales dynamiques, enseignes distribution, PME logistique et transport, TPE artisanales, commerces. Bassin d'emploi élargi vers Corbeil-Essonnes, Évry-Courcouronnes et Lisses.",
@@ -48,8 +48,8 @@ export const VILLABE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Villabé et zone Corbeil ?",
-      a: "Oui, Axion-IA intervient à Villabé et toute la zone Corbeil-Essonnes (Lisses, Évry-Courcouronnes, Ris-Orangis, Courcouronnes). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Villabé et zone Corbeil ?",
+      a: "Oui, Axion-IA.com intervient à Villabé et toute la zone Corbeil-Essonnes (Lisses, Évry-Courcouronnes, Ris-Orangis, Courcouronnes). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services pour les TPE et commerces villabéens ?",
@@ -65,7 +65,7 @@ export const VILLABE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Villabé ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Accès direct A6 et Francilienne N104.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Villabé, comme partout en France, ou à distance.",
     },
   ],
 };

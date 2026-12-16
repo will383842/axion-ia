@@ -1,7 +1,11 @@
 // Composant stats Site Explorer — Sprint Site Explorer Admin 2026-05-22.
 // Server Component pur.
 
+import Link from "next/link";
+import { adminPath } from "@/lib/admin-path";
 import type { SiteRouteStats } from "@/server/actions/site-explorer/site-routes";
+
+const LIEN_GOOGLE = () => adminPath("fr", "content-gen/pilotage?onglet=google");
 
 interface Props {
   stats: SiteRouteStats;
@@ -40,8 +44,6 @@ export function SiteExplorerStats({ stats }: Props) {
         <StatCard label="Indexables" value={stats.indexableCount} color="emerald" />
         <StatCard label="Noindex" value={stats.noindexCount} color="amber" />
         <StatCard label="GSC demandés" value={stats.gscRequestedCount} color="blue" />
-        <StatCard label="Clics GSC (28j)" value={stats.gscClicksTotal} color="purple" />
-        <StatCard label="Impressions GSC" value={stats.gscImpressionsTotal} color="purple" />
         <StatCard label="Parfaites" value={stats.byQuality.green ?? 0} color="green" />
         <StatCard label="À retoucher" value={stats.byQuality.orange ?? 0} color="orange" />
         <StatCard label="Cassées" value={stats.byQuality.red ?? 0} color="red" />
@@ -83,6 +85,11 @@ export function SiteExplorerStats({ stats }: Props) {
 
       <div className="text-xs text-[color:var(--color-admin-fg-muted)]">
         Dernière inspection HTTP : {formatDate(stats.lastScanAt)}
+        {" · "}
+        Clics et affichages : voir l&apos;
+        <Link href={LIEN_GOOGLE()} className="underline">
+          onglet Google
+        </Link>
       </div>
     </div>
   );

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_MITRE_LES_REMPARTS_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Mitre-les-Remparts (13), village fortifié médiéval sur les rives de l'étang de Berre, conserve un patrimoine historique remarquable. Tissu de TPE artisans, commerçants, PME services et agriculture. Proximité immédiate de la zone industrialo-portuaire de Fos-sur-Mer. Axion-IA y travaille avec les organisations du territoire.",
+    "Saint-Mitre-les-Remparts (13), village fortifié médiéval sur les rives de l'étang de Berre, conserve un patrimoine historique remarquable. Tissu de TPE artisans, commerçants, PME services et agriculture. Proximité immédiate de la zone industrialo-portuaire de Fos-sur-Mer. Axion-IA.com y travaille avec les organisations du territoire.",
   pitchEn:
-    "Saint-Mitre-les-Remparts (13), village fortifié médiéval sur les rives de l'étang de Berre, conserve un patrimoine historique remarquable. Tissu de TPE artisans, commerçants, PME services et agriculture. Proximité immédiate de la zone industrialo-portuaire de Fos-sur-Mer. Axion-IA y travaille avec les organisations du territoire.",
+    "Saint-Mitre-les-Remparts (13), village fortifié médiéval sur les rives de l'étang de Berre, conserve un patrimoine historique remarquable. Tissu de TPE artisans, commerçants, PME services et agriculture. Proximité immédiate de la zone industrialo-portuaire de Fos-sur-Mer. Axion-IA.com y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Mitre-les-Remparts (13). Nous accompagnons TPE artisans, commerçants, PME de services, exploitants agricoles et entreprises du bassin Fos-étang de Berre. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Mitre-les-Remparts (13). Nous accompagnons TPE artisans, commerçants, PME de services, exploitants agricoles et entreprises du bassin Fos-étang de Berre. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Mitre-les-Remparts (13). Nous accompagnons TPE artisans, commerçants, PME de services, exploitants agricoles et entreprises du bassin Fos-étang de Berre. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Mitre-les-Remparts (13). Nous accompagnons TPE artisans, commerçants, PME de services, exploitants agricoles et entreprises du bassin Fos-étang de Berre. Audit sur place sur mesure.",
   seoHook: "TPE & PME Bouches-du-Rhône",
   ecosystemFr:
     "Saint-Mitre-les-Remparts est un village fortifié médiéval entre l'étang de Berre et l'étang d'Engrenier. Proximité de la ZIP de Fos-sur-Mer (industries lourdes, pétrochimie). Économie locale : agriculture (maraîchage, oliveraies), artisanat, tourisme patrimonial et résidentiel de cadres travaillant sur Fos-Istres-Martigues.",
@@ -48,8 +48,8 @@ export const SAINT_MITRE_LES_REMPARTS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Mitre-les-Remparts ?",
-      a: "Oui, Axion-IA intervient à Saint-Mitre-les-Remparts et dans tout le bassin Fos-étang de Berre (Istres, Fos-sur-Mer, Martigues, Port-de-Bouc). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Mitre-les-Remparts ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Mitre-les-Remparts et dans tout le bassin Fos-étang de Berre (Istres, Fos-sur-Mer, Martigues, Port-de-Bouc). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Combien coûte un audit IA à Saint-Mitre-les-Remparts  ?",
@@ -65,7 +65,7 @@ export const SAINT_MITRE_LES_REMPARTS_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une intervention à Saint-Mitre-les-Remparts ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Saint-Mitre est à 10 min d'Istres et 45 min de Marseille par A55.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

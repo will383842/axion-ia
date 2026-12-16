@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LUZARCHES_COPY: VilleCopy = {
   pitchFr:
-    "Luzarches (95), bourg historique du Pays de France au nord du Val-d'Oise, conjugue patrimoine médiéval et tissu économique local dynamique. Tissu TPE commerces de proximité et artisanat, PME services, professions libérales, restauration, prestataires BTP et agriculture. Axion-IA y intervient pour tous types d'activités.",
+    "Luzarches (95), bourg historique du Pays de France au nord du Val-d'Oise, conjugue patrimoine médiéval et tissu économique local dynamique. Tissu TPE commerces de proximité et artisanat, PME services, professions libérales, restauration, prestataires BTP et agriculture. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Luzarches (95), bourg historique du Pays de France au nord du Val-d'Oise, conjugue patrimoine médiéval et tissu économique local dynamique. Tissu TPE commerces de proximité et artisanat, PME services, professions libérales, restauration, prestataires BTP et agriculture. Axion-IA y intervient pour tous types d'activités.",
+    "Luzarches (95), bourg historique du Pays de France au nord du Val-d'Oise, conjugue patrimoine médiéval et tissu économique local dynamique. Tissu TPE commerces de proximité et artisanat, PME services, professions libérales, restauration, prestataires BTP et agriculture. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Luzarches (95). Nous accompagnons TPE et PME : commerçants et artisans centre-bourg, PME services aux entreprises, professions libérales, restaurateurs, prestataires BTP et exploitants agricoles Pays de France. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Luzarches (95). Nous accompagnons TPE et PME : commerçants et artisans centre-bourg, PME services aux entreprises, professions libérales, restaurateurs, prestataires BTP et exploitants agricoles Pays de France. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Luzarches (95). Nous accompagnons TPE et PME : commerçants et artisans centre-bourg, PME services aux entreprises, professions libérales, restaurateurs, prestataires BTP et exploitants agricoles Pays de France. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Luzarches (95). Nous accompagnons TPE et PME : commerçants et artisans centre-bourg, PME services aux entreprises, professions libérales, restaurateurs, prestataires BTP et exploitants agricoles Pays de France. Audit sur place sur mesure.",
   seoHook: "commerce détail & services aux",
   ecosystemFr:
     "Luzarches est un bourg historique du Pays de France, au nord du Val-d'Oise, réputé pour son patrimoine médiéval et son marché. Tissu TPE commerces de proximité et artisanat, PME services, professions libérales, restauration, prestataires BTP et agriculture.",
@@ -48,8 +48,8 @@ export const LUZARCHES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Luzarches et Pays de France ?",
-      a: "Oui, Axion-IA intervient à Luzarches et tout le Pays de France (Chantilly à 10 min, Sarcelles à 20 min, Paris Gare du Nord à 45 min). Gare Transilien H Luzarches (terminus).",
+      q: "Axion-IA.com intervient-il à Luzarches et Pays de France ?",
+      a: "Oui. Nous intervenons à Luzarches et dans tout le Pays de France (Chantilly, Sarcelles), sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les commerçants et artisans de Luzarches ?",
@@ -64,8 +64,8 @@ export const LUZARCHES_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Outils IA planification chantier, devis automatisés, suivi temps et facturation.",
     },
     {
-      q: "Comment se passe une mission depuis Chantilly ou Paris ?",
-      a: "Chantilly (10 min). Sarcelles (20 min). Paris Gare du Nord (45 min). CDG (20 min). Coûts de déplacement à part, tarification transparente.",
+      q: "Comment se déroule une mission Axion-IA.com à Luzarches ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

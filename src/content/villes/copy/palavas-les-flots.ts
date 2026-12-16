@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PALAVAS_LES_FLOTS_COPY: VilleCopy = {
   pitchFr:
-    "Palavas-les-Flots (34), station balnéaire mythique de Montpellier, plage emblématique du littoral héraultais (Albert Dubout). Port de pêche et de plaisance, tourisme estival, casino. Tissu TPE commerçants saisonniers, PME hôtellerie-restauration, artisans, professions libérales. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Palavas-les-Flots (34), station balnéaire mythique de Montpellier, plage emblématique du littoral héraultais (Albert Dubout). Port de pêche et de plaisance, tourisme estival, casino. Tissu TPE commerçants saisonniers, PME hôtellerie-restauration, artisans, professions libérales. Axion-IA.com y mène ses missions auprès des organisations locales.",
   pitchEn:
-    "Palavas-les-Flots (34), station balnéaire mythique de Montpellier, plage emblématique du littoral héraultais (Albert Dubout). Port de pêche et de plaisance, tourisme estival, casino. Tissu TPE commerçants saisonniers, PME hôtellerie-restauration, artisans, professions libérales. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Palavas-les-Flots (34), station balnéaire mythique de Montpellier, plage emblématique du littoral héraultais (Albert Dubout). Port de pêche et de plaisance, tourisme estival, casino. Tissu TPE commerçants saisonniers, PME hôtellerie-restauration, artisans, professions libérales. Axion-IA.com y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Palavas-les-Flots (34). Nous accompagnons TPE commerçants, PME hôtellerie-restauration, acteurs du tourisme balnéaire, pêcheurs professionnels et professions libérales du littoral montpelliérain.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Palavas-les-Flots (34). Nous accompagnons TPE commerçants, PME hôtellerie-restauration, acteurs du tourisme balnéaire, pêcheurs professionnels et professions libérales du littoral montpelliérain.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Palavas-les-Flots (34). Nous accompagnons TPE commerçants, PME hôtellerie-restauration, acteurs du tourisme balnéaire, pêcheurs professionnels et professions libérales du littoral montpelliérain.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Palavas-les-Flots (34). Nous accompagnons TPE commerçants, PME hôtellerie-restauration, acteurs du tourisme balnéaire, pêcheurs professionnels et professions libérales du littoral montpelliérain.",
   ecosystemFr:
     "Palavas-les-Flots est la station balnéaire mythique de Montpellier, immortalisée par le dessinateur Albert Dubout. Port de pêche et de plaisance, casino, tourisme estival intense. Tissu TPE commerçants saisonniers, PME hôtellerie-restauration, pêcheurs professionnels, artisans, professions libérales.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const PALAVAS_LES_FLOTS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Palavas-les-Flots ?",
-      a: "Oui, Axion-IA intervient à Palavas-les-Flots et sur tout le littoral montpelliérain (Pérols, Carnon, La Grande-Motte, Villeneuve-lès-Maguelone). Nos consultants se déplacent depuis Montpellier en 12 min.",
+      q: "Axion-IA.com intervient-il à Palavas-les-Flots ?",
+      a: "Oui, Axion-IA.com intervient à Palavas-les-Flots et sur tout le littoral montpelliérain (Pérols, Carnon, La Grande-Motte, Villeneuve-lès-Maguelone). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Proposez-vous des audits IA pour l'hôtellerie-restauration balnéaire ?",

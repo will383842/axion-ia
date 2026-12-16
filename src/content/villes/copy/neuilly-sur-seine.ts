@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const NEUILLY_SUR_SEINE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Neuilly-sur-Seine, commune des Hauts-de-Seine de 59 538 habitants intégrée à la Métropole du Grand Paris et à l'EPT Paris Ouest La Défense. Frontalière de Paris à l'est, Levallois-Perret au nord et Courbevoie au nord-ouest, la ville concentre cabinets de conseil, sièges sociaux, agences de communication et professions libérales. Notre cabinet IA opérationnelle se déplace sur site pour auditer, prototyper et déployer des automatisations métier (devis, relances, knowledge base, OCR), avec un focus marqué TPE-PME et un complément ETI ponctuel.",
+    "Axion-IA.com accompagne les TPE et PME de Neuilly-sur-Seine, commune des Hauts-de-Seine de 59 538 habitants intégrée à la Métropole du Grand Paris et à l'EPT Paris Ouest La Défense. Frontalière de Paris à l'est, Levallois-Perret au nord et Courbevoie au nord-ouest, la ville concentre cabinets de conseil, sièges sociaux, agences de communication et professions libérales. Notre cabinet IA opérationnelle se déplace sur site pour auditer, prototyper et déployer des automatisations métier (devis, relances, knowledge base, OCR), avec un focus marqué TPE-PME et un complément ETI ponctuel.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Neuilly-sur-Seine, commune des Hauts-de-Seine de 59 538 habitants intégrée à la Métropole du Grand Paris et à l'EPT Paris Ouest La Défense. Frontalière de Paris à l'est, Levallois-Perret au nord et Courbevoie au nord-ouest, la ville concentre cabinets de conseil, sièges sociaux, agences de communication et professions libérales. Notre cabinet IA opérationnelle se déplace sur site pour auditer, prototyper et déployer des automatisations métier (devis, relances, knowledge base, OCR), avec un focus marqué TPE-PME et un complément ETI ponctuel.",
+    "Axion-IA.com accompagne les TPE et PME de Neuilly-sur-Seine, commune des Hauts-de-Seine de 59 538 habitants intégrée à la Métropole du Grand Paris et à l'EPT Paris Ouest La Défense. Frontalière de Paris à l'est, Levallois-Perret au nord et Courbevoie au nord-ouest, la ville concentre cabinets de conseil, sièges sociaux, agences de communication et professions libérales. Notre cabinet IA opérationnelle se déplace sur site pour auditer, prototyper et déployer des automatisations métier (devis, relances, knowledge base, OCR), avec un focus marqué TPE-PME et un complément ETI ponctuel.",
   directAnswerFr:
-    "Axion-IA intervient à Neuilly-sur-Seine (Hauts-de-Seine, EPT Paris Ouest La Défense) auprès des TPE, PME et professions libérales du quartier d'affaires axial Champs-Élysées / La Défense. Williams se déplace sur site (métro ligne 1, stations Porte Maillot, Les Sablons, Pont de Neuilly) pour un Audit sur place 4h à {{price:audit-flash|flat}}, une intervention ciblée à {{price:intervention-4h|flat}} ou une implémentation complète à partir de {{price:impl-poc|entry}}, livrée en code custom (Python, Node, n8n self-host), conforme RGPD, hébergée en Europe et sans no-code propriétaire.",
+    "Axion-IA.com intervient à Neuilly-sur-Seine (Hauts-de-Seine, EPT Paris Ouest La Défense) auprès des TPE, PME et professions libérales du quartier d'affaires axial Champs-Élysées / La Défense. Williams intervient sur site pour un Audit sur place 4h à {{price:audit-flash|flat}}, une intervention ciblée à {{price:intervention-4h|flat}} ou une implémentation complète à partir de {{price:impl-poc|entry}}, livrée en code custom (Python, Node, n8n self-host), conforme RGPD, hébergée en Europe et sans no-code propriétaire.",
   directAnswerEn:
-    "Axion-IA intervient à Neuilly-sur-Seine (Hauts-de-Seine, EPT Paris Ouest La Défense) auprès des TPE, PME et professions libérales du quartier d'affaires axial Champs-Élysées / La Défense. Williams se déplace sur site (métro ligne 1, stations Porte Maillot, Les Sablons, Pont de Neuilly) pour un Audit sur place 4h à {{price:audit-flash|flat}}, une intervention ciblée à {{price:intervention-4h|flat}} ou une implémentation complète à partir de {{price:impl-poc|entry}}, livrée en code custom (Python, Node, n8n self-host), conforme RGPD, hébergée en Europe et sans no-code propriétaire.",
+    "Axion-IA.com intervient à Neuilly-sur-Seine (Hauts-de-Seine, EPT Paris Ouest La Défense) auprès des TPE, PME et professions libérales du quartier d'affaires axial Champs-Élysées / La Défense. Williams intervient sur site pour un Audit sur place 4h à {{price:audit-flash|flat}}, une intervention ciblée à {{price:intervention-4h|flat}} ou une implémentation complète à partir de {{price:impl-poc|entry}}, livrée en code custom (Python, Node, n8n self-host), conforme RGPD, hébergée en Europe et sans no-code propriétaire.",
   seoHook: "conseil, sièges sociaux & professions libérales",
   ecosystemFr:
     "Neuilly-sur-Seine s'est imposée comme prolongement résidentiel et tertiaire de l'axe Champs-Élysées / La Défense via la RN 13 (Avenue Charles-de-Gaulle). La commune se classe troisième nationale en concentration de richesse parmi les communes de plus de 20 000 habitants. Le tissu local est dominé par les cabinets de conseil, agences de communication, services financiers, professions libérales (avocats, notaires, médecins) et sièges sociaux, dans un cadre bordé par le Bois de Boulogne et l'Île de la Jatte.",
@@ -51,12 +51,12 @@ export const NEUILLY_SUR_SEINE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit des sites web et des plateformes SaaS augmentés par l'IA pour le tissu de Neuilly-sur-Seine, l'un des quartiers d'affaires les plus denses de France — environ 13 000 entreprises sur 3,7 km² le long de l'avenue Charles-de-Gaulle (RN 13), entre les Champs-Élysées et La Défense. Ici les enjeux digitaux sont ceux des sièges de marques de luxe et de cosmétique (Chanel, Sephora-LVMH, Dior), des médias et de la publicité (Groupe M6, RTL, JCDecaux), des cabinets de conseil et d'audit (Deloitte, PwC, Bureau Veritas), des marques agroalimentaires (Orangina Suntory) et d'une forte densité de professions libérales d'affaires (avocats, notaires). Nous livrons des interfaces e-commerce multilingues, des portails clients sécurisés et des moteurs de recherche sémantique RAG en code custom, hébergés en Europe et conformes RGPD, sans verrou éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et des plateformes SaaS augmentés par l'IA pour le tissu de Neuilly-sur-Seine, l'un des quartiers d'affaires les plus denses de France — environ 13 000 entreprises sur 3,7 km² le long de l'avenue Charles-de-Gaulle (RN 13), entre les Champs-Élysées et La Défense. Ici les enjeux digitaux sont ceux des sièges de marques de luxe et de cosmétique (Chanel, Sephora-LVMH, Dior), des médias et de la publicité (Groupe M6, RTL, JCDecaux), des cabinets de conseil et d'audit (Deloitte, PwC, Bureau Veritas), des marques agroalimentaires (Orangina Suntory) et d'une forte densité de professions libérales d'affaires (avocats, notaires). Nous livrons des interfaces e-commerce multilingues, des portails clients sécurisés et des moteurs de recherche sémantique RAG en code custom, hébergés en Europe et conformes RGPD, sans verrou éditeur.",
         whyHere: [
           "Capitale française des sièges de luxe et de cosmétique : Chanel (135 avenue Charles-de-Gaulle), Sephora-LVMH (rue Ybry) et Dior imposent des standards e-commerce, fiches produit multilingues, configurateurs et expériences mobiles que nous outillons avec de la recherche sémantique et de la génération de contenu IA.",
           "Pôle médias, broadcast et publicité avec le Groupe M6 (89 avenue Charles-de-Gaulle), RTL et JCDecaux : portails de contenu à fort trafic, gestion d'actifs média (DAM), recommandation et modération assistées par IA exigent des plateformes performantes et observables.",
           "Concentration de cabinets de conseil et d'audit — Deloitte, PwC, Bureau Veritas — et de professions libérales d'affaires (avocats, notaires) : nous construisons des portails clients sécurisés, des bases de connaissances RAG et des assistants documentaires avec un cloisonnement RGPD strict des données sensibles.",
-          "Densité exceptionnelle d'environ 13 000 entreprises sur 3,7 km² desservie par la ligne 1 (Pont de Neuilly, Les Sablons, Porte Maillot) à deux pas de La Défense : intervention sur site rapide, kick-off et recette en présentiel dans vos locaux neuilléens.",
+          "Densité exceptionnelle d'environ 13 000 entreprises sur 3,7 km² : intervention sur site, kick-off et recette en présentiel dans vos locaux neuilléens.",
         ],
         methodology: [
           {
@@ -82,7 +82,7 @@ export const NEUILLY_SUR_SEINE_COPY: VilleCopy = {
           {
             step: "Transfert et autonomie",
             detail:
-              "Formation de vos équipes (marketing, juridique, éditorial), remise de la documentation et des accès, transfert complet du code. Vous restez propriétaire de la plateforme, sans dépendance Axion-IA ni abonnement éditeur imposé.",
+              "Formation de vos équipes (marketing, juridique, éditorial), remise de la documentation et des accès, transfert complet du code. Vous restez propriétaire de la plateforme, sans dépendance Axion-IA.com ni abonnement éditeur imposé.",
           },
         ],
         pricing: [
@@ -126,7 +126,7 @@ export const NEUILLY_SUR_SEINE_COPY: VilleCopy = {
           },
           {
             q: "Intervenez-vous sur site à Neuilly-sur-Seine ?",
-            a: "Oui. Williams se déplace dans vos locaux de l'avenue Charles-de-Gaulle, de l'Île de la Jatte ou du quartier Ybry, par la ligne 1 (Pont de Neuilly, Les Sablons, Porte Maillot). Kick-off et recette se font en présentiel ; les communes voisines (Levallois-Perret, Courbevoie, Puteaux, La Défense, Paris 16e et 17e) sont couvertes lors d'un même déplacement.",
+            a: "Oui. Williams intervient dans vos locaux de l'avenue Charles-de-Gaulle, de l'Île de la Jatte ou du quartier Ybry. Kick-off et recette se font en présentiel ; les communes voisines (Levallois-Perret, Courbevoie, Puteaux, La Défense, Paris 16e et 17e) sont également couvertes.",
           },
           {
             q: "Sous quel délai recevons-nous un devis et quelle technologie utilisez-vous ?",
@@ -134,15 +134,15 @@ export const NEUILLY_SUR_SEINE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24-48 h selon la complexité. Conception UX/UI, développement web et mobile, e-commerce multi-CMS et briques IA livrés en code custom, hébergés en Europe et conformes RGPD dès la conception — un prérequis pour les marques de luxe, les cabinets d'audit et les professions libérales de Neuilly-sur-Seine. Vous restez intégralement propriétaire du code et de la plateforme, sans verrou éditeur ni dépendance Axion-IA : la solution est reprenable par vos équipes ou tout prestataire francilien après la mission.",
+          "Devis remis à partir de 24-48 h selon la complexité. Conception UX/UI, développement web et mobile, e-commerce multi-CMS et briques IA livrés en code custom, hébergés en Europe et conformes RGPD dès la conception — un prérequis pour les marques de luxe, les cabinets d'audit et les professions libérales de Neuilly-sur-Seine. Vous restez intégralement propriétaire du code et de la plateforme, sans verrou éditeur ni dépendance Axion-IA.com : la solution est reprenable par vos équipes ou tout prestataire francilien après la mission.",
       },
       en: {
-        hero: "Axion-IA designs AI-augmented websites and SaaS platforms for Neuilly-sur-Seine, one of France's densest business districts — around 13,000 companies across 3.7 km² along avenue Charles-de-Gaulle (RN 13), between the Champs-Élysées and La Défense. Here the digital stakes are those of luxury and cosmetics headquarters (Chanel, Sephora-LVMH, Dior), media and advertising groups (Groupe M6, RTL, JCDecaux), consulting and audit firms (Deloitte, PwC, Bureau Veritas), branded food and beverage (Orangina Suntory) and a high density of business legal professions (lawyers, notaries). We deliver multilingual e-commerce interfaces, secure client portals and RAG semantic search engines in custom code, hosted in Europe and GDPR-compliant, with no vendor lock-in.",
+        hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms for Neuilly-sur-Seine, one of France's densest business districts — around 13,000 companies across 3.7 km² along avenue Charles-de-Gaulle (RN 13), between the Champs-Élysées and La Défense. Here the digital stakes are those of luxury and cosmetics headquarters (Chanel, Sephora-LVMH, Dior), media and advertising groups (Groupe M6, RTL, JCDecaux), consulting and audit firms (Deloitte, PwC, Bureau Veritas), branded food and beverage (Orangina Suntory) and a high density of business legal professions (lawyers, notaries). We deliver multilingual e-commerce interfaces, secure client portals and RAG semantic search engines in custom code, hosted in Europe and GDPR-compliant, with no vendor lock-in.",
         whyHere: [
           "French capital of luxury and cosmetics headquarters: Chanel (135 avenue Charles-de-Gaulle), Sephora-LVMH (rue Ybry) and Dior set e-commerce, multilingual product page, configurator and mobile-experience standards that we power with semantic search and AI content generation.",
           "Media, broadcast and advertising hub with Groupe M6 (89 avenue Charles-de-Gaulle), RTL and JCDecaux: high-traffic content portals, digital asset management (DAM), AI-assisted recommendation and moderation demand performant, observable platforms.",
           "Concentration of consulting and audit firms — Deloitte, PwC, Bureau Veritas — and business legal professions (lawyers, notaries): we build secure client portals, RAG knowledge bases and document assistants with strict GDPR isolation of sensitive data.",
-          "Exceptional density of around 13,000 companies over 3.7 km² served by metro line 1 (Pont de Neuilly, Les Sablons, Porte Maillot) next to La Défense: fast on-site work, kick-off and acceptance in person at your Neuilly offices.",
+          "Exceptional density of around 13,000 companies over 3.7 km². Axion-IA.com works anywhere in France, on site or remotely, including in Neuilly-sur-Seine: kick-off and acceptance in person at your offices.",
         ],
         methodology: [
           {
@@ -168,7 +168,7 @@ export const NEUILLY_SUR_SEINE_COPY: VilleCopy = {
           {
             step: "Handover and autonomy",
             detail:
-              "Training for your teams (marketing, legal, editorial), documentation and access handover, full code transfer. You remain the platform owner, with no Axion-IA dependency or imposed vendor subscription.",
+              "Training for your teams (marketing, legal, editorial), documentation and access handover, full code transfer. You remain the platform owner, with no Axion-IA.com dependency or imposed vendor subscription.",
           },
         ],
         pricing: [
@@ -212,7 +212,7 @@ export const NEUILLY_SUR_SEINE_COPY: VilleCopy = {
           },
           {
             q: "Do you work on site in Neuilly-sur-Seine?",
-            a: "Yes. Williams travels to your offices on avenue Charles-de-Gaulle, Île de la Jatte or the Ybry district via metro line 1 (Pont de Neuilly, Les Sablons, Porte Maillot). Kick-off and acceptance happen in person; neighboring towns (Levallois-Perret, Courbevoie, Puteaux, La Défense, Paris 16th and 17th) are covered in the same visit.",
+            a: "Yes. Axion-IA.com works anywhere in France, on site or remotely, including at your offices on avenue Charles-de-Gaulle, Île de la Jatte or the Ybry district, and in neighboring towns (Levallois-Perret, Courbevoie, Puteaux, La Défense, Paris 16th and 17th).",
           },
           {
             q: "How fast is a quote and what technology do you use?",
@@ -220,34 +220,34 @@ export const NEUILLY_SUR_SEINE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote issued from 24-48 h depending on complexity. UX/UI design, web and mobile development, multi-CMS e-commerce and AI building blocks delivered in custom code, hosted in Europe and GDPR-compliant from the design stage — a prerequisite for Neuilly-sur-Seine's luxury brands, audit firms and legal professions. You remain the full owner of the code and platform, with no vendor lock-in or Axion-IA dependency: the solution can be taken over by your teams or any Île-de-France provider after the engagement.",
+          "Quote issued from 24-48 h depending on complexity. UX/UI design, web and mobile development, multi-CMS e-commerce and AI building blocks delivered in custom code, hosted in Europe and GDPR-compliant from the design stage — a prerequisite for Neuilly-sur-Seine's luxury brands, audit firms and legal professions. You remain the full owner of the code and platform, with no vendor lock-in or Axion-IA.com dependency: the solution can be taken over by your teams or any Île-de-France provider after the engagement.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA pour un audit IA à Neuilly-sur-Seine ?",
+      q: "Quels sont les tarifs Axion-IA.com pour un audit IA à Neuilly-sur-Seine ?",
       a: "L'Audit sur place 4h sur site à Neuilly-sur-Seine démarre à {{price:audit-flash|flat}}. Une intervention ciblée est facturée {{price:intervention-4h|flat}}, une implémentation complète à partir de {{price:impl-poc|entry}}. Tarifs publics fixes, devis signé avant démarrage, aucun abonnement.",
     },
     {
-      q: "Williams se déplace-t-il à Neuilly-sur-Seine ?",
-      a: "Oui, Williams se déplace sur site à Neuilly-sur-Seine sous 5 jours ouvrés (souvent moins, étant basé à Paris). L'accès s'effectue par la ligne 1 (Pont de Neuilly, Les Sablons, Porte Maillot), le tramway T3b ou la RN 13.",
+      q: "Intervenez-vous à Neuilly-sur-Seine ?",
+      a: "Oui. Nous intervenons sur site à Neuilly-sur-Seine sous 5 jours ouvrés.",
     },
     {
       q: "Quelles communes proches de Neuilly-sur-Seine couvrez-vous ?",
-      a: "Lors d'un déplacement à Neuilly-sur-Seine, nous couvrons aussi Levallois-Perret, Courbevoie, Puteaux, La Défense, Paris 16e et Paris 17e — toutes à moins de 15 minutes en transport.",
+      a: "Axion IA intervient partout en France, sur site ou à distance : à Neuilly-sur-Seine comme à Levallois-Perret, Courbevoie, Puteaux, La Défense, Paris 16e et Paris 17e.",
     },
     {
-      q: "Quels secteurs neuilléens Axion-IA accompagne-t-il en priorité ?",
+      q: "Quels secteurs neuilléens Axion-IA.com accompagne-t-il en priorité ?",
       a: "Nos cas d'usage les plus fréquents à Neuilly-sur-Seine concernent les cabinets de conseil, agences de communication et publicité, cabinets d'avocats et notaires, sièges sociaux d'ETI, services financiers et cabinets médicaux libéraux.",
     },
     {
-      q: "Comment Axion-IA garantit-il la conformité RGPD à Neuilly-sur-Seine ?",
+      q: "Comment Axion-IA.com garantit-il la conformité RGPD à Neuilly-sur-Seine ?",
       a: "Toutes les implémentations livrées à Neuilly-sur-Seine reposent sur du code custom hébergé en Europe, avec minimisation des données, registre des traitements, AIPD si nécessaire et clauses sous-traitance RGPD signées avant démarrage — essentiel pour avocats et professions de santé.",
     },
     {
-      q: "Axion-IA propose-t-il du no-code aux entreprises de Neuilly-sur-Seine ?",
+      q: "Axion-IA.com propose-t-il du no-code aux entreprises de Neuilly-sur-Seine ?",
       a: "Non. Nous livrons exclusivement du code custom (Python, Node.js, n8n self-host) — vous restez propriétaire des automatisations, sans abonnement plateforme imposé, ce qui est critique pour les cabinets gérant des données sensibles client.",
     },
   ],

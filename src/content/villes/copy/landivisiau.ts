@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LANDIVISIAU_COPY: VilleCopy = {
   pitchFr:
-    "Landivisiau (29), commune du Pays de Léon dans le nord Finistère, accueille la base aéronavale de Landivisiau et un tissu agroalimentaire breton dense. TPE artisans, PME agroalimentaires et de sous-traitance aéronautique, commerces, services et activités liées à la Défense. Axion-IA opère pour entreprises et indépendants du secteur du Pays de Léon et du nord Finistère.",
+    "Landivisiau (29), commune du Pays de Léon dans le nord Finistère, accueille la base aéronavale de Landivisiau et un tissu agroalimentaire breton dense. TPE artisans, PME agroalimentaires et de sous-traitance aéronautique, commerces, services et activités liées à la Défense. Axion-IA.com opère pour entreprises et indépendants du secteur du Pays de Léon et du nord Finistère.",
   pitchEn:
-    "Landivisiau (29), commune du Pays de Léon dans le nord Finistère, accueille la base aéronavale de Landivisiau et un tissu agroalimentaire breton dense. TPE artisans, PME agroalimentaires et de sous-traitance aéronautique, commerces, services et activités liées à la Défense. Axion-IA opère pour entreprises et indépendants du secteur du Pays de Léon et du nord Finistère.",
+    "Landivisiau (29), commune du Pays de Léon dans le nord Finistère, accueille la base aéronavale de Landivisiau et un tissu agroalimentaire breton dense. TPE artisans, PME agroalimentaires et de sous-traitance aéronautique, commerces, services et activités liées à la Défense. Axion-IA.com opère pour entreprises et indépendants du secteur du Pays de Léon et du nord Finistère.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Landivisiau (29). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME agroalimentaires bretonnes, sous-traitants aéronautiques, indépendants, professions libérales, prestataires liés à la base aéronavale et services aux entreprises du Pays de Léon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Landivisiau (29). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME agroalimentaires bretonnes, sous-traitants aéronautiques, indépendants, professions libérales, prestataires liés à la base aéronavale et services aux entreprises du Pays de Léon.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Landivisiau (29). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME agroalimentaires bretonnes, sous-traitants aéronautiques, indépendants, professions libérales, prestataires liés à la base aéronavale et services aux entreprises du Pays de Léon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Landivisiau (29). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME agroalimentaires bretonnes, sous-traitants aéronautiques, indépendants, professions libérales, prestataires liés à la base aéronavale et services aux entreprises du Pays de Léon.",
   seoHook: "pays de léon",
   ecosystemFr:
     "Landivisiau (9 426 hab) est un pôle économique du Pays de Léon, dans le nord Finistère. La base aéronavale (BAN Landivisiau, chasse embarquée Marine nationale) structure l'économie locale avec ses sous-traitants et prestataires. Tissu PME agroalimentaires bretonnes (élevage, transformation viande, légumes), TPE artisans BTP, commerces de centre-bourg et services. Morlaix à 20 min, Brest à 35 min.",
@@ -48,8 +48,8 @@ export const LANDIVISIAU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Landivisiau et dans le Pays de Léon ?",
-      a: "Oui, Axion-IA intervient à Landivisiau et tout le Pays de Léon (Saint-Pol-de-Léon, Roscoff, Plouescat, Lesneven, Landerneau). Nos consultants viennent depuis Brest (35 min N12) ou Morlaix (20 min N12).",
+      q: "Axion-IA.com intervient-il à Landivisiau et dans le Pays de Léon ?",
+      a: "Oui, Axion-IA.com intervient à Landivisiau et tout le Pays de Léon (Saint-Pol-de-Léon, Roscoff, Plouescat, Lesneven, Landerneau). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME agroalimentaires du nord Finistère ?",
@@ -65,7 +65,7 @@ export const LANDIVISIAU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Landivisiau ?",
-      a: "Nos consultants arrivent depuis Brest (35 min N12) ou par TER gare de Landivisiau. Pour les multi-jours, hébergement local possible (hôtels Landivisiau ou Morlaix).",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

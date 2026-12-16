@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const VERRIERES_LE_BUISSON_COPY: VilleCopy = {
   pitchFr:
-    "Verrières-le-Buisson (91), commune résidentielle verdoyante du nord de l'Essonne en limite des Hauts-de-Seine, bénéficie de la proximité d'Antony et du pôle Massy-Saclay. Tissu professions libérales, TPE conseil et services, PME tertiaires, commerces de proximité, artisanat. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Verrières-le-Buisson (91), commune résidentielle verdoyante du nord de l'Essonne en limite des Hauts-de-Seine, bénéficie de la proximité d'Antony et du pôle Massy-Saclay. Tissu professions libérales, TPE conseil et services, PME tertiaires, commerces de proximité, artisanat. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Verrières-le-Buisson (91), commune résidentielle verdoyante du nord de l'Essonne en limite des Hauts-de-Seine, bénéficie de la proximité d'Antony et du pôle Massy-Saclay. Tissu professions libérales, TPE conseil et services, PME tertiaires, commerces de proximité, artisanat. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Verrières-le-Buisson (91), commune résidentielle verdoyante du nord de l'Essonne en limite des Hauts-de-Seine, bénéficie de la proximité d'Antony et du pôle Massy-Saclay. Tissu professions libérales, TPE conseil et services, PME tertiaires, commerces de proximité, artisanat. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Verrières-le-Buisson (91). Nous accompagnons TPE et PME : professions libérales, cabinets conseil, PME tertiaires, commerçants de proximité, artisans nord Essonne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Verrières-le-Buisson (91). Nous accompagnons TPE et PME : professions libérales, cabinets conseil, PME tertiaires, commerçants de proximité, artisans nord Essonne. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Verrières-le-Buisson (91). Nous accompagnons TPE et PME : professions libérales, cabinets conseil, PME tertiaires, commerçants de proximité, artisans nord Essonne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Verrières-le-Buisson (91). Nous accompagnons TPE et PME : professions libérales, cabinets conseil, PME tertiaires, commerçants de proximité, artisans nord Essonne. Audit sur place sur mesure.",
   seoHook: "TPE & PME Essonne",
   ecosystemFr:
-    "Verrières-le-Buisson est une commune résidentielle verdoyante du nord de l'Essonne, en limite des Hauts-de-Seine (Antony, Châtenay-Malabry). Proximité Massy TGV et pôle Paris-Saclay. Tissu professions libérales, TPE conseil, PME tertiaires, commerces, artisanat.",
+    "Verrières-le-Buisson est une commune résidentielle verdoyante du nord de l'Essonne, en limite des Hauts-de-Seine (Antony, Châtenay-Malabry). Voisinage du pôle Paris-Saclay. Tissu professions libérales, TPE conseil, PME tertiaires, commerces, artisanat.",
   ecosystemEn:
-    "Verrières-le-Buisson est une commune résidentielle verdoyante du nord de l'Essonne, en limite des Hauts-de-Seine (Antony, Châtenay-Malabry). Proximité Massy TGV et pôle Paris-Saclay. Tissu professions libérales, TPE conseil, PME tertiaires, commerces, artisanat.",
+    "Verrières-le-Buisson est une commune résidentielle verdoyante du nord de l'Essonne, en limite des Hauts-de-Seine (Antony, Châtenay-Malabry). Voisinage du pôle Paris-Saclay. Tissu professions libérales, TPE conseil, PME tertiaires, commerces, artisanat.",
   distancesFr:
     "Antony à 5 min. Massy TGV à 10 min. Paris centre à 25 min. Aéroport Paris-Orly à 15 min.",
   distancesEn:
@@ -48,8 +48,8 @@ export const VERRIERES_LE_BUISSON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Verrières-le-Buisson et nord Essonne ?",
-      a: "Oui, Axion-IA intervient à Verrières-le-Buisson et tout le nord Essonne (Antony à 5 min, Massy TGV à 10 min, Paris centre à 25 min). Aéroport Orly à 15 min.",
+      q: "Axion-IA.com intervient-il à Verrières-le-Buisson et nord Essonne ?",
+      a: "Oui, Axion-IA.com intervient à Verrières-le-Buisson et dans tout le nord Essonne (Antony, Massy, Paris centre).",
     },
     {
       q: "Travaillez-vous avec les professions libérales et cabinets conseil ?",
@@ -65,7 +65,7 @@ export const VERRIERES_LE_BUISSON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Verrières-le-Buisson ?",
-      a: "Antony (5 min). Massy TGV (10 min). Paris centre (25 min). Aéroport Orly (15 min).",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Verrières-le-Buisson, comme partout en France, ou à distance.",
     },
   ],
 };

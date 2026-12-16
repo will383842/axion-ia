@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SOYAUX_COPY: VilleCopy = {
   pitchFr:
-    "Soyaux (16), commune de l'agglomération d'Angoulême en Charente, deuxième ville du GrandAngoulême. Tissu de TPE artisans, PME tertiaires, services aux entreprises, commerces de proximité et équipements publics. Axion-IA répond aux besoins des activités professionnelles présentes de l'agglomération angoumoisine.",
+    "Soyaux (16), commune de l'agglomération d'Angoulême en Charente, deuxième ville du GrandAngoulême. Tissu de TPE artisans, PME tertiaires, services aux entreprises, commerces de proximité et équipements publics. Axion-IA.com répond aux besoins des activités professionnelles présentes de l'agglomération angoumoisine.",
   pitchEn:
-    "Soyaux (16), commune de l'agglomération d'Angoulême en Charente, deuxième ville du GrandAngoulême. Tissu de TPE artisans, PME tertiaires, services aux entreprises, commerces de proximité et équipements publics. Axion-IA répond aux besoins des activités professionnelles présentes de l'agglomération angoumoisine.",
+    "Soyaux (16), commune de l'agglomération d'Angoulême en Charente, deuxième ville du GrandAngoulême. Tissu de TPE artisans, PME tertiaires, services aux entreprises, commerces de proximité et équipements publics. Axion-IA.com répond aux besoins des activités professionnelles présentes de l'agglomération angoumoisine.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Soyaux (16). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, prestataires de services, commerçants et indépendants de cette commune résidentielle stratégique de l'agglomération d'Angoulême.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Soyaux (16). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, prestataires de services, commerçants et indépendants de cette commune résidentielle stratégique de l'agglomération d'Angoulême.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Soyaux (16). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, prestataires de services, commerçants et indépendants de cette commune résidentielle stratégique de l'agglomération d'Angoulême.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Soyaux (16). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, prestataires de services, commerçants et indépendants de cette commune résidentielle stratégique de l'agglomération d'Angoulême.",
   seoHook: "services aux & services personne",
   ecosystemFr:
     "Soyaux est la deuxième commune de l'agglomération GrandAngoulême, à caractère résidentiel avec un tissu économique de services. PME tertiaires, TPE artisans BTP, commerces de proximité, services à la personne, professions libérales. Proximité immédiate du centre d'Angoulême et de ses zones d'activités.",
@@ -48,8 +48,8 @@ export const SOYAUX_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Soyaux et dans l'agglomération d'Angoulême ?",
-      a: "Oui, Axion-IA intervient à Soyaux et toute l'agglomération GrandAngoulême (Angoulême, La Couronne, Saint-Yrieix, Ruelle-sur-Touvre, Gond-Pontouvre). La gare TGV d'Angoulême est à 10 min.",
+      q: "Axion-IA.com intervient-il à Soyaux et dans l'agglomération d'Angoulême ?",
+      a: "Oui, Axion-IA.com intervient à Soyaux et toute l'agglomération GrandAngoulême (Angoulême, La Couronne, Saint-Yrieix, Ruelle-sur-Touvre, Gond-Pontouvre).",
     },
     {
       q: "Quels services IA pour les PME tertiaires à Soyaux ?",
@@ -65,7 +65,7 @@ export const SOYAUX_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Soyaux ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans vos locaux, bureau ou commerce à Soyaux, commune à 10 min de la gare TGV d'Angoulême.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

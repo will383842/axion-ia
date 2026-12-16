@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHAMBRAY_LES_TOURS_COPY: VilleCopy = {
   pitchFr:
-    "Chambray-lès-Tours (37), commune du sud de Tours Métropole en Indre-et-Loire, concentre plusieurs zones commerciales et zones d'activités majeures de l'agglomération tourangelle. Tissu TPE commerces, PME tertiaires et logistique, services aux entreprises. Axion-IA accompagne tout le tissu professionnel local.",
+    "Chambray-lès-Tours (37), commune du sud de Tours Métropole en Indre-et-Loire, concentre plusieurs zones commerciales et zones d'activités majeures de l'agglomération tourangelle. Tissu TPE commerces, PME tertiaires et logistique, services aux entreprises. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Chambray-lès-Tours (37), commune du sud de Tours Métropole en Indre-et-Loire, concentre plusieurs zones commerciales et zones d'activités majeures de l'agglomération tourangelle. Tissu TPE commerces, PME tertiaires et logistique, services aux entreprises. Axion-IA accompagne tout le tissu professionnel local.",
+    "Chambray-lès-Tours (37), commune du sud de Tours Métropole en Indre-et-Loire, concentre plusieurs zones commerciales et zones d'activités majeures de l'agglomération tourangelle. Tissu TPE commerces, PME tertiaires et logistique, services aux entreprises. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chambray-lès-Tours (37). Nous accompagnons tous types d'activités : TPE commerces des zones commerciales sud Tours, PME tertiaires et logistique, prestataires de services aux entreprises de Tours Métropole.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chambray-lès-Tours (37). Nous accompagnons tous types d'activités : TPE commerces des zones commerciales sud Tours, PME tertiaires et logistique, prestataires de services aux entreprises de Tours Métropole.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chambray-lès-Tours (37). Nous accompagnons tous types d'activités : TPE commerces des zones commerciales sud Tours, PME tertiaires et logistique, prestataires de services aux entreprises de Tours Métropole.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chambray-lès-Tours (37). Nous accompagnons tous types d'activités : TPE commerces des zones commerciales sud Tours, PME tertiaires et logistique, prestataires de services aux entreprises de Tours Métropole.",
   seoHook: "commerce détail & logistique distribution",
   ecosystemFr:
     "Chambray-lès-Tours est le pôle commercial sud de Tours Métropole avec plusieurs zones d'activités et centres commerciaux majeurs (La Vrillonnerie, Auchan Sud). TPE commerces de détail, PME tertiaires, logistique et distribution, services aux entreprises.",
@@ -48,8 +48,8 @@ export const CHAMBRAY_LES_TOURS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Chambray-lès-Tours et sud Tours ?",
-      a: "Oui, Axion-IA intervient à Chambray-lès-Tours et tout le sud de Tours Métropole (Joué-lès-Tours à 5 min, Saint-Avertin, La Riche). Tours centre à 10 min.",
+      q: "Axion-IA.com intervient-il à Chambray-lès-Tours et sud Tours ?",
+      a: "Oui, Axion-IA.com intervient à Chambray-lès-Tours et dans tout le sud de Tours Métropole (Joué-lès-Tours, Saint-Avertin, La Riche, Tours centre).",
     },
     {
       q: "Travaillez-vous avec les commerces des zones d'activités ?",
@@ -65,7 +65,7 @@ export const CHAMBRAY_LES_TOURS_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Chambray-lès-Tours ?",
-      a: "Nos consultants interviennent sur site à Chambray-lès-Tours (Tours centre à 10 min).",
+      a: "Axion IA intervient sur site à Chambray-lès-Tours, après un échange de cadrage.",
     },
   ],
 };

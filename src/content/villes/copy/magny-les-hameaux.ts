@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MAGNY_LES_HAMEAUX_COPY: VilleCopy = {
   pitchFr:
-    "Magny-les-Hameaux (78), commune résidentielle au cœur de la vallée de Chevreuse dans les Yvelines, à 27 km au sud-ouest de Paris. Tissu de TPE artisans, PME tertiaires, professions libérales, consultants indépendants et commerces de proximité adossés au parc naturel régional. Axion-IA répond aux besoins des activités professionnelles présentes du plateau de Saclay et de la haute vallée de Chevreuse.",
+    "Magny-les-Hameaux (78), commune résidentielle au cœur de la vallée de Chevreuse dans les Yvelines, à 27 km au sud-ouest de Paris. Tissu de TPE artisans, PME tertiaires, professions libérales, consultants indépendants et commerces de proximité adossés au parc naturel régional. Axion-IA.com répond aux besoins des activités professionnelles présentes du plateau de Saclay et de la haute vallée de Chevreuse.",
   pitchEn:
-    "Magny-les-Hameaux (78), commune résidentielle au cœur de la vallée de Chevreuse dans les Yvelines, à 27 km au sud-ouest de Paris. Tissu de TPE artisans, PME tertiaires, professions libérales, consultants indépendants et commerces de proximité adossés au parc naturel régional. Axion-IA répond aux besoins des activités professionnelles présentes du plateau de Saclay et de la haute vallée de Chevreuse.",
+    "Magny-les-Hameaux (78), commune résidentielle au cœur de la vallée de Chevreuse dans les Yvelines, à 27 km au sud-ouest de Paris. Tissu de TPE artisans, PME tertiaires, professions libérales, consultants indépendants et commerces de proximité adossés au parc naturel régional. Axion-IA.com répond aux besoins des activités professionnelles présentes du plateau de Saclay et de la haute vallée de Chevreuse.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Magny-les-Hameaux (78). Nous accompagnons TPE et PME : consultants, professions libérales, PME tertiaires, artisans et commerces de cette commune résidentielle de la vallée de Chevreuse, proche du plateau de Saclay. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Magny-les-Hameaux (78). Nous accompagnons TPE et PME : consultants, professions libérales, PME tertiaires, artisans et commerces de cette commune résidentielle de la vallée de Chevreuse, proche du plateau de Saclay. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Magny-les-Hameaux (78). Nous accompagnons TPE et PME : consultants, professions libérales, PME tertiaires, artisans et commerces de cette commune résidentielle de la vallée de Chevreuse, proche du plateau de Saclay. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Magny-les-Hameaux (78). Nous accompagnons TPE et PME : consultants, professions libérales, PME tertiaires, artisans et commerces de cette commune résidentielle de la vallée de Chevreuse, proche du plateau de Saclay. Audit sur place sur mesure.",
   seoHook: "conseil services & professions libérales",
   ecosystemFr:
     "Magny-les-Hameaux est une commune résidentielle verdoyante de la haute vallée de Chevreuse, dans le parc naturel régional. Présence du site historique de Port-Royal-des-Champs. Tissu économique : TPE artisans, PME tertiaires et consultants, professions libérales, commerces de proximité. Proximité du plateau de Saclay (pôle scientifique Paris-Saclay). Communes voisines : Saint-Rémy-lès-Chevreuse, Voisins-le-Bretonneux, Châteaufort, Chevreuse.",
@@ -48,8 +48,8 @@ export const MAGNY_LES_HAMEAUX_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Magny-les-Hameaux dans les Yvelines ?",
-      a: "Oui, Axion-IA intervient à Magny-les-Hameaux et dans toute la vallée de Chevreuse (Saint-Rémy-lès-Chevreuse, Chevreuse, Voisins-le-Bretonneux, Châteaufort). Nos consultants se déplacent sur site ou en visio.",
+      q: "Axion-IA.com intervient-il à Magny-les-Hameaux dans les Yvelines ?",
+      a: "Oui, Axion-IA.com intervient à Magny-les-Hameaux et dans toute la vallée de Chevreuse (Saint-Rémy-lès-Chevreuse, Chevreuse, Voisins-le-Bretonneux, Châteaufort). Nos consultants se déplacent sur site ou en visio.",
     },
     {
       q: "Quel est le prix d'un audit IA à Magny-les-Hameaux ?",
@@ -65,7 +65,7 @@ export const MAGNY_LES_HAMEAUX_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Magny-les-Hameaux ?",
-      a: "Nos consultants rejoignent Magny-les-Hameaux via le RER B (terminus Saint-Rémy-lès-Chevreuse à 5 min) ou par l'A12/N10. Intervention sur site ou en visio.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

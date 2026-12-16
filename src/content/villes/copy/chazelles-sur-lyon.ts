@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHAZELLES_SUR_LYON_COPY: VilleCopy = {
   pitchFr:
-    "Chazelles-sur-Lyon (42), commune des monts du Lyonnais dans la Loire, est historiquement réputée comme l'une des capitales françaises du chapeau en feutre (filière chapellerie traditionnelle, savoir-faire local). Tissu PME industrielles diversifiées (héritage textile/chapellerie), TPE artisans BTP, commerces. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Chazelles-sur-Lyon (42), commune des monts du Lyonnais dans la Loire, est historiquement réputée comme l'une des capitales françaises du chapeau en feutre (filière chapellerie traditionnelle, savoir-faire local). Tissu PME industrielles diversifiées (héritage textile/chapellerie), TPE artisans BTP, commerces. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Chazelles-sur-Lyon (42), commune des monts du Lyonnais dans la Loire, est historiquement réputée comme l'une des capitales françaises du chapeau en feutre (filière chapellerie traditionnelle, savoir-faire local). Tissu PME industrielles diversifiées (héritage textile/chapellerie), TPE artisans BTP, commerces. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Chazelles-sur-Lyon (42), commune des monts du Lyonnais dans la Loire, est historiquement réputée comme l'une des capitales françaises du chapeau en feutre (filière chapellerie traditionnelle, savoir-faire local). Tissu PME industrielles diversifiées (héritage textile/chapellerie), TPE artisans BTP, commerces. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chazelles-sur-Lyon (42). Nous accompagnons tous types d'activités : PME industrielles diversifiées (filière chapellerie/textile historique), TPE artisans BTP, commerçants, agriculteurs monts du Lyonnais, indépendants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chazelles-sur-Lyon (42). Nous accompagnons tous types d'activités : PME industrielles diversifiées (filière chapellerie/textile historique), TPE artisans BTP, commerçants, agriculteurs monts du Lyonnais, indépendants et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chazelles-sur-Lyon (42). Nous accompagnons tous types d'activités : PME industrielles diversifiées (filière chapellerie/textile historique), TPE artisans BTP, commerçants, agriculteurs monts du Lyonnais, indépendants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chazelles-sur-Lyon (42). Nous accompagnons tous types d'activités : PME industrielles diversifiées (filière chapellerie/textile historique), TPE artisans BTP, commerçants, agriculteurs monts du Lyonnais, indépendants et services aux entreprises.",
   seoHook: "TPE & PME Loire",
   ecosystemFr:
     "Chazelles-sur-Lyon est positionnée dans les monts du Lyonnais (Loire). Réputation historique : capitale française du chapeau en feutre (filière chapellerie traditionnelle, savoir-faire artisanal local conservé — Musée du Chapeau notable). Tissu PME industrielles diversifiées contemporaines, agriculture monts Lyonnais, TPE artisanat BTP, commerces.",
@@ -48,8 +48,8 @@ export const CHAZELLES_SUR_LYON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Chazelles-sur-Lyon et monts du Lyonnais ?",
-      a: "Oui, Axion-IA intervient à Chazelles-sur-Lyon et tous les monts du Lyonnais Loire (Saint-Symphorien-sur-Coise, Sainte-Foy-l'Argentière). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Chazelles-sur-Lyon et monts du Lyonnais ?",
+      a: "Oui, Axion-IA.com intervient à Chazelles-sur-Lyon et tous les monts du Lyonnais Loire (Saint-Symphorien-sur-Coise, Sainte-Foy-l'Argentière). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec la filière chapellerie historique ?",
@@ -65,7 +65,7 @@ export const CHAZELLES_SUR_LYON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Chazelles-sur-Lyon ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local possible. Coûts de déplacement séparés du forfait, tarifs transparents.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Chazelles-sur-Lyon, comme partout en France, ou à distance.",
     },
   ],
 };

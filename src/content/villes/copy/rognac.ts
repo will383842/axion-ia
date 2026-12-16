@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ROGNAC_COPY: VilleCopy = {
   pitchFr:
-    "Rognac (13), commune dynamique au nord de l'étang de Berre dans les Bouches-du-Rhône, dispose de zones d'activités attractives entre Aix-en-Provence et l'aéroport Marseille Provence. TPE artisans, PME logistique et services, commerces de bourg. Axion-IA y intervient pour tous types d'activités du nord de l'étang de Berre.",
+    "Rognac (13), commune dynamique au nord de l'étang de Berre dans les Bouches-du-Rhône, dispose de zones d'activités attractives entre Aix-en-Provence et l'aéroport Marseille Provence. TPE artisans, PME logistique et services, commerces de bourg. Axion-IA.com y intervient pour tous types d'activités du nord de l'étang de Berre.",
   pitchEn:
-    "Rognac (13), commune dynamique au nord de l'étang de Berre dans les Bouches-du-Rhône, dispose de zones d'activités attractives entre Aix-en-Provence et l'aéroport Marseille Provence. TPE artisans, PME logistique et services, commerces de bourg. Axion-IA y intervient pour tous types d'activités du nord de l'étang de Berre.",
+    "Rognac (13), commune dynamique au nord de l'étang de Berre dans les Bouches-du-Rhône, dispose de zones d'activités attractives entre Aix-en-Provence et l'aéroport Marseille Provence. TPE artisans, PME logistique et services, commerces de bourg. Axion-IA.com y intervient pour tous types d'activités du nord de l'étang de Berre.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rognac (13). Nous accompagnons TPE artisans, PME logistique et services des zones d'activités du nord de l'étang de Berre, commerces de proximité et entreprises de la zone aéroportuaire. Audit sur place sur mesure, sans engagement.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rognac (13). Nous accompagnons TPE artisans, PME logistique et services des zones d'activités du nord de l'étang de Berre, commerces de proximité et entreprises de la zone aéroportuaire. Audit sur place sur mesure, sans engagement.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rognac (13). Nous accompagnons TPE artisans, PME logistique et services des zones d'activités du nord de l'étang de Berre, commerces de proximité et entreprises de la zone aéroportuaire. Audit sur place sur mesure, sans engagement.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rognac (13). Nous accompagnons TPE artisans, PME logistique et services des zones d'activités du nord de l'étang de Berre, commerces de proximité et entreprises de la zone aéroportuaire. Audit sur place sur mesure, sans engagement.",
   seoHook: "logistique, zones d'activités & étang de Berre",
   ecosystemFr:
     "Rognac est une commune au nord de l'étang de Berre, dotée de zones d'activités dynamiques entre Aix-en-Provence et l'aéroport Marseille Provence. TPE artisans du bâtiment, PME logistique et transport, commerces de bourg et prestataires de services. Connexion rapide A7/A55.",
@@ -48,8 +48,8 @@ export const ROGNAC_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Rognac et étang de Berre nord ?",
-      a: "Oui, Axion-IA intervient à Rognac et sur tout le nord de l'étang de Berre (Berre-l'Étang à 5 min, Vitrolles à 5 min, Velaux à 10 min). Couverture complète zone aéroportuaire.",
+      q: "Axion-IA.com intervient-il à Rognac et étang de Berre nord ?",
+      a: "Oui, Axion-IA.com intervient à Rognac et sur tout le nord de l'étang de Berre (Berre-l'Étang, Vitrolles, Velaux). Couverture complète zone aéroportuaire.",
     },
     {
       q: "Quels sont les tarifs pour un audit IA à Rognac ?",

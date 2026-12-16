@@ -20,6 +20,7 @@
 //  - force-dynamic justifié : SSR pure read DB temps réel, pas de cache.
 
 import { auth } from "@/auth";
+import { peutEcrire } from "@/server/auth/habilitations";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { readContentGenConfig } from "@/server/actions/content-gen/_settings";
@@ -75,6 +76,8 @@ async function triggerRecomputeAction(): Promise<void> {
   "use server";
   const session = await auth();
   if (!session?.user) return;
+  // Une session ne suffit pas : une Server Action est appelable hors de la page.
+  if (!peutEcrire((session.user as { role?: string }).role)) return;
   if (!contentWebVitalsMonitorQueue) return; // BULLMQ_DISABLED en dev
   await contentWebVitalsMonitorQueue.add(
     "tick",

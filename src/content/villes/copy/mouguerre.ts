@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MOUGUERRE_COPY: VilleCopy = {
   pitchFr:
-    "Mouguerre (64), commune de l'agglomération de Bayonne, 5 428 habitants. Zone d'activités économiques, TPE artisans, PME logistique et services, commerces de proximité. Axion-IA opère pour toutes les structures économiques de la commune de l'agglomération Pays Basque.",
+    "Mouguerre (64), commune de l'agglomération de Bayonne, 5 428 habitants. Zone d'activités économiques, TPE artisans, PME logistique et services, commerces de proximité. Axion-IA.com opère pour toutes les structures économiques de la commune de l'agglomération Pays Basque.",
   pitchEn:
-    "Mouguerre (64), commune de l'agglomération de Bayonne, 5 428 habitants. Zone d'activités économiques, TPE artisans, PME logistique et services, commerces de proximité. Axion-IA opère pour toutes les structures économiques de la commune de l'agglomération Pays Basque.",
+    "Mouguerre (64), commune de l'agglomération de Bayonne, 5 428 habitants. Zone d'activités économiques, TPE artisans, PME logistique et services, commerces de proximité. Axion-IA.com opère pour toutes les structures économiques de la commune de l'agglomération Pays Basque.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mouguerre (64). Nous accompagnons TPE, PME et artisans de l'agglomération bayonnaise : logistique, services, artisanat, commerces. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mouguerre (64). Nous accompagnons TPE, PME et artisans de l'agglomération bayonnaise : logistique, services, artisanat, commerces. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mouguerre (64). Nous accompagnons TPE, PME et artisans de l'agglomération bayonnaise : logistique, services, artisanat, commerces. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mouguerre (64). Nous accompagnons TPE, PME et artisans de l'agglomération bayonnaise : logistique, services, artisanat, commerces. Audit sur place sur mesure.",
   seoHook: "agglomération pays basque",
   ecosystemFr:
     "Mouguerre est une commune de 5 428 habitants dans l'agglomération bayonnaise. Zone d'activités économiques (artisanat, logistique, services), TPE artisans BTP, PME transport et distribution, commerces de proximité. Accès autoroutier A63/A64 direct. Bassin d'emploi commun Bayonne-Anglet-Biarritz.",
@@ -48,8 +48,8 @@ export const MOUGUERRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Mouguerre ?",
-      a: "Oui, Axion-IA intervient à Mouguerre et dans toute l'agglomération Pays Basque (Bayonne, Anglet, Biarritz, Saint-Pierre-d'Irube, Boucau). Déplacement inclus dans l'agglo bayonnaise.",
+      q: "Axion-IA.com intervient-il à Mouguerre ?",
+      a: "Oui, Axion-IA.com intervient à Mouguerre et dans toute l'agglomération Pays Basque (Bayonne, Anglet, Biarritz, Saint-Pierre-d'Irube, Boucau).",
     },
     {
       q: "Quels services IA pour les PME logistique de Mouguerre ?",
@@ -65,7 +65,7 @@ export const MOUGUERRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Mouguerre ?",
-      a: "Nos consultants accèdent à Mouguerre via la gare de Bayonne (TGV 4h30 Paris, 10 min voiture) ou l'aéroport Biarritz Pays Basque (15 min). Mission sur site dans vos entrepôts ou locaux.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans vos entrepôts ou locaux.",
     },
   ],
 };

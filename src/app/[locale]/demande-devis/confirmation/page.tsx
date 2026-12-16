@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const base = await buildProductMetadata({
     locale,
     path: isFr ? "/demande-devis/confirmation" : "/request-quote/confirmation",
-    title: isFr ? "Demande envoyée · Axion-IA" : "Request sent · Axion-IA",
+    title: isFr ? "Demande envoyée · Axion-IA.com" : "Request sent · Axion-IA.com",
     description: isFr
       ? "Votre demande de devis a bien été reçue. Williams vous recontactera."
       : "Your quote request has been received. Williams will get back to you.",
@@ -53,8 +53,8 @@ export default async function ConfirmationPage({ params }: Props) {
             </h1>
             <p className="text-fg-soft mt-5 text-lg leading-relaxed">
               {isFr
-                ? "Merci, votre demande de devis qualifiée est entre nos mains. Williams vous recontactera pour un appel de cadrage personnalisé."
-                : "Thank you, your qualified quote request is in our hands. Williams will get back to you for a personalized scoping call."}
+                ? "Merci, votre demande de devis qualifiée est entre nos mains. Williams vous recontactera pour échanger sur votre besoin."
+                : "Thank you, your qualified quote request is in our hands. Williams will get back to you to discuss your need."}
             </p>
             <p className="text-fg-muted mt-4 text-sm">
               {isFr
@@ -77,7 +77,9 @@ export default async function ConfirmationPage({ params }: Props) {
           "@context": "https://schema.org",
           "@type": "Order",
           orderStatus: "http://schema.org/OrderProcessing",
-          name: isFr ? "Demande de devis reçue · Axion-IA" : "Quote request received · Axion-IA",
+          name: isFr
+            ? "Demande de devis reçue · Axion-IA.com"
+            : "Quote request received · Axion-IA.com",
         }}
         scriptId="jsonld-order-confirm"
       />

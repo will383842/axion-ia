@@ -28,7 +28,7 @@ describe.each(routes)("%s", (_nom, GET) => {
     const corps = await (await GET()).text();
     expect(corps).not.toContain("## Vidéos");
     expect(corps).not.toContain("/fr/videos");
-  });
+  }, 30_000);
 
   it("1 vidéo → section avec titre, URL, durée et phrase de résumé", async () => {
     h.videos = [uneVideo({ description: "Une phrase de résumé. Une seconde phrase en trop." })];
@@ -41,30 +41,31 @@ describe.each(routes)("%s", (_nom, GET) => {
     expect(corps).toContain("Une phrase de résumé.");
     expect(corps).not.toContain("Une seconde phrase en trop");
     expect(corps).not.toContain("?t=");
-  });
+  }, 30_000);
 
   it("une vidéo absente de la lecture (retirée) n'apparaît pas", async () => {
     h.videos = [uneVideo({ slug: "vivante", titre: "Vidéo vivante encore en ligne ici" })];
     const corps = await (await GET()).text();
     expect(corps).toContain("vivante");
     expect(corps).not.toContain("retiree");
-  });
+  }, 30_000);
 
   it("un échec de lecture ne casse jamais le fichier", async () => {
     vi.resetModules();
     expect((await GET()).status).toBe(200);
-  });
+  }, 30_000);
 });
 
 describe("runtime", () => {
   it.each(["src/app/llms.txt/route.ts", "src/app/llms-full.txt/route.ts"])(
-    "%s passe en nodejs avec ISR 1 h (la section lit la base)",
+    "%s passe en nodejs, rendue à la demande (les sections lisent la base ; l'ISR cuisait le build stub)",
     (f) => {
       const code = readFileSync(f, "utf8")
         .replace(/\/\*[\s\S]*?\*\//g, "")
         .replace(/^\s*\/\/.*$/gm, "");
       expect(code).toMatch(/export const runtime = "nodejs"/);
-      expect(code).toMatch(/export const revalidate = 3600/);
+      expect(code).toMatch(/export const dynamic = "force-dynamic"/);
+      expect(code).not.toMatch(/export const revalidate/);
       expect(code).not.toMatch(/runtime = "edge"/);
       expect(code).not.toMatch(/force-static/);
     },

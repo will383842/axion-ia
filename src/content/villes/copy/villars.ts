@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLARS_COPY: VilleCopy = {
   pitchFr:
-    "Villars (42), commune en banlieue nord-ouest de Saint-Étienne dans la Loire, est intégrée à Saint-Étienne Métropole. Tissu péri-urbain mixte : PME tertiaires et industrielles, TPE artisans BTP, commerces, professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales stéphanoises.",
+    "Villars (42), commune en banlieue nord-ouest de Saint-Étienne dans la Loire, est intégrée à Saint-Étienne Métropole. Tissu péri-urbain mixte : PME tertiaires et industrielles, TPE artisans BTP, commerces, professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales stéphanoises.",
   pitchEn:
-    "Villars (42), commune en banlieue nord-ouest de Saint-Étienne dans la Loire, est intégrée à Saint-Étienne Métropole. Tissu péri-urbain mixte : PME tertiaires et industrielles, TPE artisans BTP, commerces, professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales stéphanoises.",
+    "Villars (42), commune en banlieue nord-ouest de Saint-Étienne dans la Loire, est intégrée à Saint-Étienne Métropole. Tissu péri-urbain mixte : PME tertiaires et industrielles, TPE artisans BTP, commerces, professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales stéphanoises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villars (42). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Saint-Étienne Métropole, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la banlieue nord-ouest stéphanoise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villars (42). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Saint-Étienne Métropole, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la banlieue nord-ouest stéphanoise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villars (42). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Saint-Étienne Métropole, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la banlieue nord-ouest stéphanoise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villars (42). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Saint-Étienne Métropole, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la banlieue nord-ouest stéphanoise.",
   seoHook: "proche saint-étienne",
   ecosystemFr:
     "Villars est intégrée à Saint-Étienne Métropole, en banlieue nord-ouest immédiate de Saint-Étienne. Tissu péri-urbain mixte : PME tertiaires et industrielles diversifiées, TPE artisanat BTP, commerces de proximité, professions libérales installées (médecins, avocats, expert-comptables), agriculture résiduelle.",
@@ -48,8 +48,8 @@ export const VILLARS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Villars et nord-ouest Saint-Étienne ?",
-      a: "Oui, Axion-IA intervient à Villars et toute la banlieue nord-ouest stéphanoise (Saint-Étienne à 10 min, La Talaudière à 5 min, Sorbiers). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Villars et nord-ouest Saint-Étienne ?",
+      a: "Oui. Axion-IA.com intervient à Villars et dans toute la banlieue nord-ouest stéphanoise : Saint-Étienne, La Talaudière, Sorbiers. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME tertiaires et industrielles ?",
@@ -65,7 +65,7 @@ export const VILLARS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Villars ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local possible. Coûts de déplacement séparés du forfait, tarifs transparents.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Villars, comme partout en France, ou à distance.",
     },
   ],
 };

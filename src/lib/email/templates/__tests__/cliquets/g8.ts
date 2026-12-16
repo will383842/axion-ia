@@ -16,7 +16,7 @@ export const GROUPE_G8 = {
       "candidature-reponse",
       "candidature-entretien-rappel",
     ],
-    salutationNomComplet: ["candidature-recue"],
+    salutationNomComplet: [],
     signatureDansLeCorps: [],
     repondezDansLeCorps: [],
     delaiEnDur: [],

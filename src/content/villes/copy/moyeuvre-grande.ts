@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MOYEUVRE_GRANDE_COPY: VilleCopy = {
   pitchFr:
-    "Moyeuvre-Grande (57), commune mosellane de la Vallée de l'Orne, héritière d'un passé sidérurgique majeur reconverti vers les services, le commerce et la sous-traitance industrielle. Tissu TPE/PME industrie, commerces, BTP, services et artisanat. Axion-IA couvre les activités professionnelles du bassin.",
+    "Moyeuvre-Grande (57), commune mosellane de la Vallée de l'Orne, héritière d'un passé sidérurgique majeur reconverti vers les services, le commerce et la sous-traitance industrielle. Tissu TPE/PME industrie, commerces, BTP, services et artisanat. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Moyeuvre-Grande (57), commune mosellane de la Vallée de l'Orne, héritière d'un passé sidérurgique majeur reconverti vers les services, le commerce et la sous-traitance industrielle. Tissu TPE/PME industrie, commerces, BTP, services et artisanat. Axion-IA couvre les activités professionnelles du bassin.",
+    "Moyeuvre-Grande (57), commune mosellane de la Vallée de l'Orne, héritière d'un passé sidérurgique majeur reconverti vers les services, le commerce et la sous-traitance industrielle. Tissu TPE/PME industrie, commerces, BTP, services et artisanat. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Moyeuvre-Grande (57). Nous accompagnons tous types d'activités : TPE/PME industrie et sous-traitance, artisans BTP, commerces de proximité, professions de services et entrepreneurs de la Vallée de l'Orne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Moyeuvre-Grande (57). Nous accompagnons tous types d'activités : TPE/PME industrie et sous-traitance, artisans BTP, commerces de proximité, professions de services et entrepreneurs de la Vallée de l'Orne.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Moyeuvre-Grande (57). Nous accompagnons tous types d'activités : TPE/PME industrie et sous-traitance, artisans BTP, commerces de proximité, professions de services et entrepreneurs de la Vallée de l'Orne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Moyeuvre-Grande (57). Nous accompagnons tous types d'activités : TPE/PME industrie et sous-traitance, artisans BTP, commerces de proximité, professions de services et entrepreneurs de la Vallée de l'Orne.",
   ecosystemFr:
     "Moyeuvre-Grande est une commune mosellane de la Vallée de l'Orne, marquée par un héritage sidérurgique reconverti vers le tertiaire et la sous-traitance. Tissu TPE/PME industrie, BTP, commerces de proximité, services, artisanat. Proximité immédiate de Rombas et de l'agglomération de Metz.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const MOYEUVRE_GRANDE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Moyeuvre-Grande ?",
-      a: "Oui, Axion-IA intervient à Moyeuvre-Grande et dans toute la Vallée de l'Orne (Rombas, Amnéville, Clouange, Rosselange). Consultants via gare SNCF Moyeuvre-Grande ou autoroute A4/A31.",
+      q: "Axion-IA.com intervient-il à Moyeuvre-Grande ?",
+      a: "Oui, Axion-IA.com intervient à Moyeuvre-Grande et dans toute la Vallée de l'Orne (Rombas, Amnéville, Clouange, Rosselange).",
     },
     {
       q: "Travaillez-vous avec les PME industrielles et sous-traitants de la Vallée de l'Orne ?",
@@ -65,7 +65,7 @@ export const MOYEUVRE_GRANDE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Moyeuvre-Grande ?",
-      a: "Nos consultants se déplacent via gare SNCF Moyeuvre-Grande (ligne Metz–Conflans) ou autoroute A4/A31. Metz à 25 min, Thionville à 20 min.",
+      a: "Axion IA intervient partout en France, sur site ou à distance.",
     },
   ],
 };

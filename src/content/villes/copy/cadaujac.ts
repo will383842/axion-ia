@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const CADAUJAC_COPY: VilleCopy = {
   pitchFr:
-    "Cadaujac (33), commune viticole des Graves au sud immédiat de Bordeaux, allie vignoble AOC Pessac-Léognan, artisanat BTP, commerces et professions libérales dans un cadre résidentiel en croissance. Axion-IA couvre les activités professionnelles du bassin du sud bordelais.",
+    "Cadaujac (33), commune viticole des Graves au sud immédiat de Bordeaux, allie vignoble AOC Pessac-Léognan, artisanat BTP, commerces et professions libérales dans un cadre résidentiel en croissance. Axion-IA.com couvre les activités professionnelles du bassin du sud bordelais.",
   pitchEn:
-    "Cadaujac (33), commune viticole des Graves au sud immédiat de Bordeaux, allie vignoble AOC Pessac-Léognan, artisanat BTP, commerces et professions libérales dans un cadre résidentiel en croissance. Axion-IA couvre les activités professionnelles du bassin du sud bordelais.",
+    "Cadaujac (33), commune viticole des Graves au sud immédiat de Bordeaux, allie vignoble AOC Pessac-Léognan, artisanat BTP, commerces et professions libérales dans un cadre résidentiel en croissance. Axion-IA.com couvre les activités professionnelles du bassin du sud bordelais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cadaujac (33). Nous accompagnons TPE et PME du sud bordelais : vignerons des Graves et Pessac-Léognan, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cadaujac (33). Nous accompagnons TPE et PME du sud bordelais : vignerons des Graves et Pessac-Léognan, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cadaujac (33). Nous accompagnons TPE et PME du sud bordelais : vignerons des Graves et Pessac-Léognan, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cadaujac (33). Nous accompagnons TPE et PME du sud bordelais : vignerons des Graves et Pessac-Léognan, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
   seoHook: "viticulture graves & services personne",
   ecosystemFr:
-    "Cadaujac est une commune viticole des Graves, en limite sud de Bordeaux Métropole. Vignoble AOC Pessac-Léognan et Graves, tissu TPE artisanat BTP en croissance, commerces et professions libérales. Proximité Léognan, Villenave-d'Ornon et A62.",
+    "Cadaujac est une commune viticole des Graves, en limite sud de Bordeaux Métropole. Vignoble AOC Pessac-Léognan et Graves, tissu TPE artisanat BTP en croissance, commerces et professions libérales. Proximité de Léognan et de Villenave-d'Ornon.",
   ecosystemEn:
-    "Cadaujac est une commune viticole des Graves, en limite sud de Bordeaux Métropole. Vignoble AOC Pessac-Léognan et Graves, tissu TPE artisanat BTP en croissance, commerces et professions libérales. Proximité Léognan, Villenave-d'Ornon et A62.",
+    "Cadaujac est une commune viticole des Graves, en limite sud de Bordeaux Métropole. Vignoble AOC Pessac-Léognan et Graves, tissu TPE artisanat BTP en croissance, commerces et professions libérales. Proximité de Léognan et de Villenave-d'Ornon.",
   distancesFr:
     "Bordeaux centre à 20 min (A62/rocade). Léognan à 10 min. Gare Bordeaux Saint-Jean à 25 min. Aéroport Bordeaux-Mérignac à 30 min.",
   distancesEn:
@@ -48,8 +48,8 @@ export const CADAUJAC_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Cadaujac ?",
-      a: "Oui, Axion-IA intervient à Cadaujac et dans les Graves (Léognan, Martillac, Villenave-d'Ornon). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Cadaujac ?",
+      a: "Oui, Axion-IA.com intervient à Cadaujac et dans les Graves (Léognan, Martillac, Villenave-d'Ornon). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Cadaujac  ?",

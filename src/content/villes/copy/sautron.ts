@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAUTRON_COPY: VilleCopy = {
   pitchFr:
-    "Sautron (44), commune résidentielle à l'ouest de Nantes en Loire-Atlantique, accueille un tissu de TPE artisanales, commerces de proximité, PME tertiaires et professions libérales. Axion-IA collabore avec toutes les structures locales du bassin nantais ouest.",
+    "Sautron (44), commune résidentielle à l'ouest de Nantes en Loire-Atlantique, accueille un tissu de TPE artisanales, commerces de proximité, PME tertiaires et professions libérales. Axion-IA.com collabore avec toutes les structures locales du bassin nantais ouest.",
   pitchEn:
-    "Sautron (44), commune résidentielle à l'ouest de Nantes en Loire-Atlantique, accueille un tissu de TPE artisanales, commerces de proximité, PME tertiaires et professions libérales. Axion-IA collabore avec toutes les structures locales du bassin nantais ouest.",
+    "Sautron (44), commune résidentielle à l'ouest de Nantes en Loire-Atlantique, accueille un tissu de TPE artisanales, commerces de proximité, PME tertiaires et professions libérales. Axion-IA.com collabore avec toutes les structures locales du bassin nantais ouest.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sautron (44). Nous accompagnons les TPE, indépendants, PME tertiaires, professions libérales et commerçants de cette commune résidentielle de l'ouest nantais sur leurs cas IA opérationnels. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sautron (44). Nous accompagnons les TPE, indépendants, PME tertiaires, professions libérales et commerçants de cette commune résidentielle de l'ouest nantais sur leurs cas IA opérationnels. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sautron (44). Nous accompagnons les TPE, indépendants, PME tertiaires, professions libérales et commerçants de cette commune résidentielle de l'ouest nantais sur leurs cas IA opérationnels. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sautron (44). Nous accompagnons les TPE, indépendants, PME tertiaires, professions libérales et commerçants de cette commune résidentielle de l'ouest nantais sur leurs cas IA opérationnels. Audit sur place sur mesure.",
   seoHook: "artisanat & professions libérales",
   ecosystemFr:
     "Sautron est une commune résidentielle prisée à l'ouest de Nantes Métropole. Cadre verdoyant attractif pour les professions libérales, TPE artisanales, PME tertiaires et commerces de proximité. Proximité immédiate du pôle tertiaire d'Orvault et du centre de Nantes (15 min).",
@@ -48,8 +48,8 @@ export const SAUTRON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Sautron ?",
-      a: "Oui, Axion-IA intervient à Sautron et toute Nantes Métropole (Orvault, Saint-Herblain, Nantes centre, Couëron). Couverture complète Loire-Atlantique, accès TGV Paris (2h15).",
+      q: "Axion-IA.com intervient-il à Sautron ?",
+      a: "Oui, Axion-IA.com intervient à Sautron et toute Nantes Métropole (Orvault, Saint-Herblain, Nantes centre, Couëron).",
     },
     {
       q: "Accompagnez-vous les TPE et professions libérales de Sautron ?",
@@ -57,11 +57,11 @@ export const SAUTRON_COPY: VilleCopy = {
     },
     {
       q: "Quels services IA pour les PME nantaises ouest ?",
-      a: "Pour les PME tertiaires de l'ouest nantais, nous proposons les 5 services Axion-IA : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure. Tarifs publics.",
+      a: "Pour les PME tertiaires de l'ouest nantais, nous proposons les 5 services Axion-IA.com : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure. Tarifs publics.",
     },
     {
       q: "Comment se déroule une mission à Sautron ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les missions multi-jours, hébergement local.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Sautron, comme partout en France, ou à distance.",
     },
     {
       q: "L'audit sur place {{price:audit-flash|flat}} est-il adapté aux indépendants ?",

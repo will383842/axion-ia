@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const BARENTIN_COPY: VilleCopy = {
   pitchFr:
-    "Barentin (76), commune de la vallee du Commerce en Seine-Maritime, reunit plus de 12 000 habitants. Ancienne cite textile reconvertie, son economie repose sur les TPE de services, les PME industrielles et logistiques, le commerce de centre-ville et les activites tertiaires. Axion-IA y intervient pour tous types d'activites.",
+    "Barentin (76), commune de la vallee du Commerce en Seine-Maritime, reunit plus de 12 000 habitants. Ancienne cite textile reconvertie, son economie repose sur les TPE de services, les PME industrielles et logistiques, le commerce de centre-ville et les activites tertiaires. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Barentin (76), commune de la vallee du Commerce en Seine-Maritime, reunit plus de 12 000 habitants. Ancienne cite textile reconvertie, son economie repose sur les TPE de services, les PME industrielles et logistiques, le commerce de centre-ville et les activites tertiaires. Axion-IA y intervient pour tous types d'activites.",
+    "Barentin (76), commune de la vallee du Commerce en Seine-Maritime, reunit plus de 12 000 habitants. Ancienne cite textile reconvertie, son economie repose sur les TPE de services, les PME industrielles et logistiques, le commerce de centre-ville et les activites tertiaires. Axion-IA.com y intervient pour tous types d'activites.",
   seoHook: "industrie reconvertie, commerce & tertiaire",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Barentin (76). Nous accompagnons les TPE, PME et collectivites de la vallee du Commerce : commercants, artisans, prestataires de services, professions liberales et acteurs industriels. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Barentin (76). Nous accompagnons les TPE, PME et collectivites de la vallee du Commerce : commercants, artisans, prestataires de services, professions liberales et acteurs industriels. Audit sur place a partir de {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Barentin (76). Nous accompagnons les TPE, PME et collectivites de la vallee du Commerce : commercants, artisans, prestataires de services, professions liberales et acteurs industriels. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Barentin (76). Nous accompagnons les TPE, PME et collectivites de la vallee du Commerce : commercants, artisans, prestataires de services, professions liberales et acteurs industriels. Audit sur place a partir de {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Barentin est situee dans la vallee du Commerce, a 20 km au nord-ouest de Rouen. Ancienne capitale du textile normand, la ville a reussi sa reconversion vers les services, le commerce de centre-ville, la logistique et les PME industrielles diversifiees. Acces rapide A150 vers Rouen et Le Havre.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const BARENTIN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Barentin et dans la vallee du Commerce ?",
-      a: "Oui, Axion-IA intervient a Barentin et dans toute la vallee du Commerce (Pavilly, Duclair, Yvetot). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il a Barentin et dans la vallee du Commerce ?",
+      a: "Oui, Axion-IA.com intervient a Barentin et dans toute la vallee du Commerce (Pavilly, Duclair, Yvetot). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les commercants de Barentin ?",

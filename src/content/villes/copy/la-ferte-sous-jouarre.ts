@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_FERTE_SOUS_JOUARRE_COPY: VilleCopy = {
   pitchFr:
-    "La Ferté-sous-Jouarre, commune de Seine-et-Marne (77) à la confluence de la Marne et du Petit Morin, 65 km à l'est de Paris. Tissu TPE artisans, commerçants de centre-bourg, PME agroalimentaires et industrielles, professions libérales et indépendants. Axion-IA couvre les activités professionnelles du bassin du bassin fertois.",
+    "La Ferté-sous-Jouarre, commune de Seine-et-Marne (77) à la confluence de la Marne et du Petit Morin, 65 km à l'est de Paris. Tissu TPE artisans, commerçants de centre-bourg, PME agroalimentaires et industrielles, professions libérales et indépendants. Axion-IA.com couvre les activités professionnelles du bassin du bassin fertois.",
   pitchEn:
-    "La Ferté-sous-Jouarre, commune de Seine-et-Marne (77) à la confluence de la Marne et du Petit Morin, 65 km à l'est de Paris. Tissu TPE artisans, commerçants de centre-bourg, PME agroalimentaires et industrielles, professions libérales et indépendants. Axion-IA couvre les activités professionnelles du bassin du bassin fertois.",
+    "La Ferté-sous-Jouarre, commune de Seine-et-Marne (77) à la confluence de la Marne et du Petit Morin, 65 km à l'est de Paris. Tissu TPE artisans, commerçants de centre-bourg, PME agroalimentaires et industrielles, professions libérales et indépendants. Axion-IA.com couvre les activités professionnelles du bassin du bassin fertois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Ferté-sous-Jouarre (77). Nous accompagnons tous types d'activités : TPE artisans, commerçants, PME agroalimentaires et industrielles, professions libérales et indépendants du bassin fertois. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Ferté-sous-Jouarre (77). Nous accompagnons tous types d'activités : TPE artisans, commerçants, PME agroalimentaires et industrielles, professions libérales et indépendants du bassin fertois. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Ferté-sous-Jouarre (77). Nous accompagnons tous types d'activités : TPE artisans, commerçants, PME agroalimentaires et industrielles, professions libérales et indépendants du bassin fertois. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Ferté-sous-Jouarre (77). Nous accompagnons tous types d'activités : TPE artisans, commerçants, PME agroalimentaires et industrielles, professions libérales et indépendants du bassin fertois. Audit sur place sur mesure.",
   seoHook: "commerce centre-bourg & artisanat rénovation",
   ecosystemFr:
     "La Ferté-sous-Jouarre est une commune historique à la confluence de la Marne et du Petit Morin, connue pour ses meulières. Son tissu économique repose sur les commerces de centre-bourg, TPE artisanales, PME agroalimentaires, petite industrie et professions libérales. Proximité avec Jouarre, Saâcy-sur-Marne et Château-Thierry. Pôle de centralité du nord-est seine-et-marnais.",
@@ -48,8 +48,8 @@ export const LA_FERTE_SOUS_JOUARRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à La Ferté-sous-Jouarre en Seine-et-Marne ?",
-      a: "Oui, Axion-IA intervient à La Ferté-sous-Jouarre et dans tout le bassin fertois (Jouarre, Saâcy-sur-Marne, Changis-sur-Marne, Château-Thierry). Nos consultants se déplacent sur site ou en visio.",
+      q: "Axion-IA.com intervient-il à La Ferté-sous-Jouarre en Seine-et-Marne ?",
+      a: "Oui, Axion-IA.com intervient à La Ferté-sous-Jouarre et dans tout le bassin fertois (Jouarre, Saâcy-sur-Marne, Changis-sur-Marne, Château-Thierry). Nos consultants se déplacent sur site ou en visio.",
     },
     {
       q: "Quel est le prix d'un audit IA à La Ferté-sous-Jouarre ?",

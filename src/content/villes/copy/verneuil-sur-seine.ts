@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VERNEUIL_SUR_SEINE_COPY: VilleCopy = {
   pitchFr:
-    "Verneuil-sur-Seine (78), commune résidentielle des Yvelines en bords de Seine, offre un cadre de vie prisé entre forêt et fleuve. Tissu de TPE/PME tertiaires, professions libérales, commerces de proximité, artisans et services aux particuliers. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Verneuil-sur-Seine (78), commune résidentielle des Yvelines en bords de Seine, offre un cadre de vie prisé entre forêt et fleuve. Tissu de TPE/PME tertiaires, professions libérales, commerces de proximité, artisans et services aux particuliers. Axion-IA.com y mène ses missions auprès des organisations locales.",
   pitchEn:
-    "Verneuil-sur-Seine (78), commune résidentielle des Yvelines en bords de Seine, offre un cadre de vie prisé entre forêt et fleuve. Tissu de TPE/PME tertiaires, professions libérales, commerces de proximité, artisans et services aux particuliers. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Verneuil-sur-Seine (78), commune résidentielle des Yvelines en bords de Seine, offre un cadre de vie prisé entre forêt et fleuve. Tissu de TPE/PME tertiaires, professions libérales, commerces de proximité, artisans et services aux particuliers. Axion-IA.com y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Verneuil-sur-Seine (78). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, professions libérales, commerçants de proximité, indépendants et entreprises de la boucle de Seine yvelinoise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Verneuil-sur-Seine (78). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, professions libérales, commerçants de proximité, indépendants et entreprises de la boucle de Seine yvelinoise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Verneuil-sur-Seine (78). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, professions libérales, commerçants de proximité, indépendants et entreprises de la boucle de Seine yvelinoise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Verneuil-sur-Seine (78). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, professions libérales, commerçants de proximité, indépendants et entreprises de la boucle de Seine yvelinoise.",
   seoHook: "services tertiaires & professions libérales",
   ecosystemFr:
     "Verneuil-sur-Seine est une commune résidentielle en bords de Seine, entre forêt de Verneuil et fleuve. Tissu économique à dominante tertiaire : TPE/PME services, professions libérales (santé, conseil, immobilier), commerces de centre-ville, artisans BTP. Proximité de Poissy (industrie automobile historique), Les Mureaux et Meulan-en-Yvelines. Accès Transilien vers Paris-Saint-Lazare.",
@@ -48,8 +48,8 @@ export const VERNEUIL_SUR_SEINE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Verneuil-sur-Seine et boucle de Seine ?",
-      a: "Oui, Axion-IA intervient à Verneuil-sur-Seine et toute la boucle de Seine yvelinoise (Les Mureaux, Meulan-en-Yvelines, Triel-sur-Seine, Poissy, Orgeval). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Verneuil-sur-Seine et boucle de Seine ?",
+      a: "Oui, Axion-IA.com intervient à Verneuil-sur-Seine et toute la boucle de Seine yvelinoise (Les Mureaux, Meulan-en-Yvelines, Triel-sur-Seine, Poissy, Orgeval). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les professions libérales à Verneuil-sur-Seine ?",
@@ -65,7 +65,7 @@ export const VERNEUIL_SUR_SEINE_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous aussi à Poissy et Les Mureaux ?",
-      a: "Oui, Axion-IA couvre tout le secteur Seine aval yvelinois : Poissy, Les Mureaux, Meulan-en-Yvelines, Triel-sur-Seine, Orgeval, Villennes-sur-Seine. Déplacement inclus dans le forfait pour les missions locales.",
+      a: "Oui, Axion-IA.com couvre tout le secteur Seine aval yvelinois : Poissy, Les Mureaux, Meulan-en-Yvelines, Triel-sur-Seine, Orgeval, Villennes-sur-Seine.",
     },
   ],
 };

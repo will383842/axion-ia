@@ -18,6 +18,7 @@
 import * as Sentry from "@sentry/nextjs";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { submitToIndexNow, type IndexNowResult } from "@/lib/indexnow";
+import { planifierControlePublication } from "@/server/seo-pilotage/controle-publication/planifier";
 import { purgerToutEdge, revalidateAndPurge } from "@/server/cache/revalidate-and-purge";
 import { EXPIRATION_IMMEDIATE } from "@/server/cache/expiration-immediate";
 import { BESOINS } from "@/content/videos/besoins";
@@ -111,8 +112,8 @@ export function urlsAImpacter(e: EffetPublication): string[] {
 const FENETRE_PURGE_LARGE_S = 60;
 const CLE_PURGE_LARGE = "videos:purge-large";
 /** Tentatives max d'un retrait qui attend la fin de la fenêtre (purge, ou purge de rattrapage). */
-const TENTATIVES_PURGE_LARGE = 3;
-const MARGE_ATTENTE_MS = 1_000;
+export const TENTATIVES_PURGE_LARGE = 3;
+export const MARGE_ATTENTE_MS = 1_000;
 
 let repliMemoire: { debut: number; expire: number } | null = null;
 const repliVivant = () => (repliMemoire && repliMemoire.expire > Date.now() ? repliMemoire : null);
@@ -121,7 +122,7 @@ const repliVivant = () => (repliMemoire && repliMemoire.expire > Date.now() ? re
  * `SET videos:purge-large <debut> PX 60000 NX` (partagé entre processus). Redis injoignable →
  * repli sur un état en mémoire (par processus).
  */
-const verrouPurgeLargeParDefaut: VerrouPurgeLarge = {
+export const verrouPurgeLargeParDefaut: VerrouPurgeLarge = {
   async prendre(debutMs) {
     try {
       return (
@@ -269,6 +270,13 @@ export async function apresPublication(
         { slug: effet.slug, configure },
       );
     }
+  }
+
+  // V5-1 : contrôle de la page vidéo ~60 s après la mise en ligne (jamais pour un retrait).
+  if (effet.type === "publication") {
+    await planifierControlePublication([
+      { url: `${siteUrl}/fr/videos/${effet.slug}`, type: "video", origine: "video" },
+    ]);
   }
 
   // IndexNow : l'URL de la page seulement.

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PACY_SUR_EURE_COPY: VilleCopy = {
   pitchFr:
-    "Pacy-sur-Eure (27), bourg de l'Eure niché dans la vallée de l'Eure entre Évreux et Vernon, carrefour entre Normandie et Île-de-France. Tissu TPE artisans, PME services et commerce, agriculture vallée de l'Eure, professions libérales. Axion-IA y travaille avec les organisations du territoire.",
+    "Pacy-sur-Eure (27), bourg de l'Eure niché dans la vallée de l'Eure entre Évreux et Vernon, carrefour entre Normandie et Île-de-France. Tissu TPE artisans, PME services et commerce, agriculture vallée de l'Eure, professions libérales. Axion-IA.com y travaille avec les organisations du territoire.",
   pitchEn:
-    "Pacy-sur-Eure (27), bourg de l'Eure niché dans la vallée de l'Eure entre Évreux et Vernon, carrefour entre Normandie et Île-de-France. Tissu TPE artisans, PME services et commerce, agriculture vallée de l'Eure, professions libérales. Axion-IA y travaille avec les organisations du territoire.",
+    "Pacy-sur-Eure (27), bourg de l'Eure niché dans la vallée de l'Eure entre Évreux et Vernon, carrefour entre Normandie et Île-de-France. Tissu TPE artisans, PME services et commerce, agriculture vallée de l'Eure, professions libérales. Axion-IA.com y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pacy-sur-Eure (27). Nous accompagnons tous types d'activités : TPE artisans, PME services et commerce, exploitants agricoles vallée de l'Eure, professions libérales, indépendants et services aux entreprises du secteur Évreux-Vernon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pacy-sur-Eure (27). Nous accompagnons tous types d'activités : TPE artisans, PME services et commerce, exploitants agricoles vallée de l'Eure, professions libérales, indépendants et services aux entreprises du secteur Évreux-Vernon.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pacy-sur-Eure (27). Nous accompagnons tous types d'activités : TPE artisans, PME services et commerce, exploitants agricoles vallée de l'Eure, professions libérales, indépendants et services aux entreprises du secteur Évreux-Vernon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pacy-sur-Eure (27). Nous accompagnons tous types d'activités : TPE artisans, PME services et commerce, exploitants agricoles vallée de l'Eure, professions libérales, indépendants et services aux entreprises du secteur Évreux-Vernon.",
   seoHook: "commerce proximité & agriculture vallée",
   ecosystemFr:
     "Pacy-sur-Eure est un bourg de la vallée de l'Eure, entre Évreux (20 min) et Vernon (15 min), carrefour entre Normandie et Île-de-France. Tissu TPE/PME de proximité : artisans, commerces, professions libérales, services. Agriculture vallée de l'Eure (maraîchage, céréales). Cadre de vie prisé, population en croissance.",
@@ -48,8 +48,8 @@ export const PACY_SUR_EURE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Pacy-sur-Eure et dans la vallée de l'Eure ?",
-      a: "Oui, Axion-IA intervient à Pacy-sur-Eure et dans toute la vallée de l'Eure (Évreux, Vernon, Bueil, Ivry-la-Bataille). Nos consultants se déplacent depuis Paris (1h20 A13) ou Évreux (20 min).",
+      q: "Axion-IA.com intervient-il à Pacy-sur-Eure et dans la vallée de l'Eure ?",
+      a: "Oui, Axion-IA.com intervient à Pacy-sur-Eure et dans toute la vallée de l'Eure (Évreux, Vernon, Bueil, Ivry-la-Bataille). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les exploitants agricoles de la vallée de l'Eure ?",
@@ -64,8 +64,8 @@ export const PACY_SUR_EURE_COPY: VilleCopy = {
       a: "Pour les TPE et professions libérales à Pacy-sur-Eure, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : automatisation comptabilité, gestion agenda, classification documents, chatbot cabinet.",
     },
     {
-      q: "Comment se passe une mission depuis Paris ou Évreux ?",
-      a: "Nos consultants viennent de Paris (1h20 A13, ou train via Vernon-Giverny à 20 min) ou d'Évreux (20 min). Pour les multi-jours, hébergement local possible. Coûts de déplacement séparés du forfait, tarifs transparents.",
+      q: "Comment se déroule une mission à Pacy-sur-Eure ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Pacy-sur-Eure, comme partout en France, ou à distance.",
     },
   ],
 };

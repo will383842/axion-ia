@@ -13,7 +13,60 @@ interface Payload {
   prenom?: string;
   nomFamille?: string;
   submissionId: string;
+  /** [E2] Demande venue de la page d'un collaborateur : accusé fusionné (champ facultatif). */
+  equipe?: EquipePayload;
 }
+
+interface EquipePayload {
+  prenom: string;
+  accord?: "f" | "m";
+  informe: boolean;
+  rappelSouhaite: boolean;
+  /** Chaîne complète, ex. `equipe-marie-lyon-email`. */
+  depuis: string;
+  /** [DEM-1g] Jour de Paris où Axion-IA.com rappelle, ex. `lundi 7 décembre` (facultatif). */
+  rappelLe?: string;
+}
+
+/** Jour + quantième + mois, rien d'autre : la valeur est insérée telle quelle dans l'e-mail. */
+const JOUR_RAPPEL =
+  /^(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) (1er|[1-9]|[12]\d|3[01]) (janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)$/;
+
+/** Lecture défensive du champ `equipe` (jamais de confiance à la charge). */
+function lireEquipe(v: unknown): EquipePayload | null {
+  if (!v || typeof v !== "object") return null;
+  const e = v as Record<string, unknown>;
+  if (typeof e.prenom !== "string" || e.prenom === "") return null;
+  if (typeof e.depuis !== "string" || e.depuis === "") return null;
+  return {
+    prenom: e.prenom,
+    ...(e.accord === "f" || e.accord === "m" ? { accord: e.accord } : {}),
+    informe: e.informe === true,
+    rappelSouhaite: e.rappelSouhaite === true,
+    depuis: e.depuis,
+    ...(typeof e.rappelLe === "string" && JOUR_RAPPEL.test(e.rappelLe)
+      ? { rappelLe: e.rappelLe }
+      : {}),
+  };
+}
+
+/** Textes de l'accusé fusionné (§14.3, #13). */
+const EQUIPE_FR = {
+  objet: "Axion-IA.com a bien reçu votre message",
+  recu: "Axion-IA.com a bien reçu votre message et vous répond.",
+  informe: (prenom: string, accord: "f" | "m" | undefined) =>
+    accord === "f"
+      ? `${prenom}, collaboratrice du réseau Axion-IA.com, en est informée.`
+      : accord === "m"
+        ? `${prenom}, collaborateur du réseau Axion-IA.com, en est informé.`
+        : `${prenom}, du réseau des collaborateurs d'Axion-IA.com, peut en être informé(e).`,
+  rappel: (prenom: string, accord: "f" | "m" | undefined, rappelLe?: string) =>
+    `Vous avez indiqué souhaiter, si possible, être rappelé par ${prenom} : ${prenom} est ${accord === "f" ? "informée" : accord === "m" ? "informé" : "informé(e)"} de votre souhait. ${rappelLe ? EQUIPE_FR.rappelLe(rappelLe) : "Axion-IA.com vous rappelle dans tous les cas."}`,
+  /** [DEM-1g] Phrase F2 de l'e-mail : Axion-IA.com seule, toujours une date. */
+  rappelLe: (jour: string) => `Axion-IA.com vous rappelle le ${jour}, entre 9 h et 19 h.`,
+  question: "Une simple question ? Répondez à cet e-mail.",
+  cta: "Réserver un appel (45 min, gratuit)",
+} as const;
 
 const COPY = {
   fr: {
@@ -34,6 +87,8 @@ const COPY = {
     // moitié du défaut : un bouton qui annonce autre chose que ce qu'il ouvre.
     next: "Pour les sujets urgents (intervention sous 7 jours), réservez directement un appel avec nous.",
     cta: "Réserver un appel",
+    // Lot L3b : un accusé automatique tombe parfois dans les indésirables.
+    indesirables: "Si vous ne voyez pas notre réponse, vérifiez vos indésirables.",
     // Ajout du 2026-11-06 (ordre de Will) : le formulaire accepte n'importe quelle
     // adresse ; si quelqu'un a saisi celle d'un tiers, ce tiers sait quoi faire.
     pasVous:
@@ -46,14 +101,19 @@ const COPY = {
     body: "Your message has arrived. We will get back to you.",
     next: "For urgent topics (session within 7 days), book a call with us directly.",
     cta: "Book a call",
+    indesirables: "If you do not see our reply, please check your spam folder.",
     pasVous:
       "If you did not send this message, please ignore it or reply to us: we will erase your data.",
     refRow: (id: string) => `Reference: ${id}`,
   },
 } as const;
 
-export const contactConfirmedSubject = (locale: Locale, _p: Record<string, unknown>): string =>
-  locale === "fr" ? "Message bien reçu" : "Message received";
+export const contactConfirmedSubject = (locale: Locale, p: Record<string, unknown>): string =>
+  locale === "fr"
+    ? lireEquipe(p["equipe"])
+      ? EQUIPE_FR.objet
+      : "Message bien reçu"
+    : "Message received";
 
 export function ContactConfirmedEmail({
   locale,
@@ -64,6 +124,8 @@ export function ContactConfirmedEmail({
 }) {
   const p = payload as unknown as Payload;
   const t = COPY[locale];
+  // EN désactivé (AGENTS.md) : l'accusé fusionné n'existe qu'en français, l'anglais garde son texte.
+  const equipe = locale === "fr" ? lireEquipe(p.equipe) : null;
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
   return (
     <EmailLayout
@@ -77,20 +139,36 @@ export function ContactConfirmedEmail({
       // directement par notre calendrier de réservation ») atterrissait sur
       // autre chose. La page de réservation du site est `/appel`.
       cta={{
-        label: t.cta,
-        href: `${baseUrl}/${locale === "en" ? "en/book-a-call" : "fr/appel"}?depuis=email-contact`,
+        label: equipe ? EQUIPE_FR.cta : t.cta,
+        href: equipe
+          ? `${baseUrl}/fr/appel?depuis=${equipe.depuis}`
+          : `${baseUrl}/${locale === "en" ? "en/book-a-call" : "fr/appel"}?depuis=email-contact`,
       }}
       locale={locale}
     >
-      <Text style={emailStyles.paragraphStyle}>{t.body}</Text>
+      <Text style={emailStyles.paragraphStyle}>
+        {equipe
+          ? equipe.informe
+            ? `${EQUIPE_FR.recu} ${EQUIPE_FR.informe(equipe.prenom, equipe.accord)}`
+            : EQUIPE_FR.recu
+          : t.body}
+      </Text>
+      {equipe?.informe && equipe.rappelSouhaite ? (
+        <Text style={emailStyles.paragraphStyle}>
+          {EQUIPE_FR.rappel(equipe.prenom, equipe.accord, equipe.rappelLe)}
+        </Text>
+      ) : equipe?.rappelLe ? (
+        <Text style={emailStyles.paragraphStyle}>{EQUIPE_FR.rappelLe(equipe.rappelLe)}</Text>
+      ) : null}
       <PiecesJointesRecues locale={locale} payload={payload} />
       <Text style={{ ...emailStyles.paragraphStyle, color: emailStyles.COLORS.textMuted }}>
         {t.refRow(p.submissionId)}
       </Text>
+      <Text style={emailStyles.paragraphStyle}>{t.indesirables}</Text>
       <Text style={emailStyles.paragraphStyle}>
         {salutation(p, locale)}
         <br />
-        {t.next}
+        {equipe ? EQUIPE_FR.question : t.next}
       </Text>
       <Text style={{ ...emailStyles.paragraphStyle, color: emailStyles.COLORS.textMuted }}>
         {t.pasVous}

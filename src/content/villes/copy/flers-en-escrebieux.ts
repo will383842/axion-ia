@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FLERS_EN_ESCREBIEUX_COPY: VilleCopy = {
   pitchFr:
-    "Flers-en-Escrebieux (59), commune de l'agglomération de Douai dans le bassin minier du Nord, compte 5 424 habitants. Tissu TPE artisans BTP, PME logistiques (A21/A1), commerces de proximité, services aux entreprises et professions libérales. Axion-IA accompagne tout le tissu professionnel local.",
+    "Flers-en-Escrebieux (59), commune de l'agglomération de Douai dans le bassin minier du Nord, compte 5 424 habitants. Tissu TPE artisans BTP, PME logistiques (A21/A1), commerces de proximité, services aux entreprises et professions libérales. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Flers-en-Escrebieux (59), commune de l'agglomération de Douai dans le bassin minier du Nord, compte 5 424 habitants. Tissu TPE artisans BTP, PME logistiques (A21/A1), commerces de proximité, services aux entreprises et professions libérales. Axion-IA accompagne tout le tissu professionnel local.",
+    "Flers-en-Escrebieux (59), commune de l'agglomération de Douai dans le bassin minier du Nord, compte 5 424 habitants. Tissu TPE artisans BTP, PME logistiques (A21/A1), commerces de proximité, services aux entreprises et professions libérales. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Flers-en-Escrebieux (59). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants centre-ville, PME logistiques et transport (carrefour A21/A1), professions libérales, services aux entreprises et acteurs de la reconversion du bassin minier du Douaisis.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Flers-en-Escrebieux (59). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants centre-ville, PME logistiques et transport (carrefour A21/A1), professions libérales, services aux entreprises et acteurs de la reconversion du bassin minier du Douaisis.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Flers-en-Escrebieux (59). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants centre-ville, PME logistiques et transport (carrefour A21/A1), professions libérales, services aux entreprises et acteurs de la reconversion du bassin minier du Douaisis.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Flers-en-Escrebieux (59). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants centre-ville, PME logistiques et transport (carrefour A21/A1), professions libérales, services aux entreprises et acteurs de la reconversion du bassin minier du Douaisis.",
   seoHook: "artisanat rénovation & logistique transport",
   ecosystemFr:
     "Flers-en-Escrebieux fait partie de la communauté d'agglomération du Douaisis, héritière du bassin minier inscrit à l'UNESCO. Économie en reconversion tertiaire et logistique grâce au nœud autoroutier A21/A1. TPE artisanat BTP, PME transport, commerces de proximité et professions libérales composent le tissu local.",
@@ -48,8 +48,8 @@ export const FLERS_EN_ESCREBIEUX_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Flers-en-Escrebieux et dans le Douaisis ?",
-      a: "Oui, Axion-IA intervient à Flers-en-Escrebieux et toute l'agglomération du Douaisis (Douai, Sin-le-Noble, Dechy, Lambres-lez-Douai). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Flers-en-Escrebieux et dans le Douaisis ?",
+      a: "Oui, Axion-IA.com intervient à Flers-en-Escrebieux et toute l'agglomération du Douaisis (Douai, Sin-le-Noble, Dechy, Lambres-lez-Douai). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les entreprises logistiques du nœud A21/A1 ?",
@@ -65,7 +65,7 @@ export const FLERS_EN_ESCREBIEUX_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Flers-en-Escrebieux ?",
-      a: "Depuis Lille : 35 min via A1. Depuis Paris : TGV Douai en 50 min. Missions sur site à Flers-en-Escrebieux ou en visio.",
+      a: "Missions sur site à Flers-en-Escrebieux ou en visio.",
     },
   ],
 };

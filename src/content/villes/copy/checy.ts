@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHECY_COPY: VilleCopy = {
   pitchFr:
-    "Checy (45), commune de l'agglomeration d'Orleans en bords de Loire a l'est, allie cadre ligérien et dynamisme economique metropolitain. Tissu TPE/PME industrie, services, commerce, artisanat, viticulture. Axion-IA y intervient pour tous types d'activites.",
+    "Checy (45), commune de l'agglomeration d'Orleans en bords de Loire a l'est, allie cadre ligérien et dynamisme economique metropolitain. Tissu TPE/PME industrie, services, commerce, artisanat, viticulture. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Checy (45), commune de l'agglomeration d'Orleans en bords de Loire a l'est, allie cadre ligérien et dynamisme economique metropolitain. Tissu TPE/PME industrie, services, commerce, artisanat, viticulture. Axion-IA y intervient pour tous types d'activites.",
+    "Checy (45), commune de l'agglomeration d'Orleans en bords de Loire a l'est, allie cadre ligérien et dynamisme economique metropolitain. Tissu TPE/PME industrie, services, commerce, artisanat, viticulture. Axion-IA.com y intervient pour tous types d'activites.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Checy (45). Nous accompagnons TPE et PME : entreprises industrielles, prestataires de services, commercants, artisans et viticulteurs de l'est de l'agglomeration orleanaise. Audit sur place des {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Checy (45). Nous accompagnons TPE et PME : entreprises industrielles, prestataires de services, commercants, artisans et viticulteurs de l'est de l'agglomeration orleanaise. Audit sur place des {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Checy (45). Nous accompagnons TPE et PME : entreprises industrielles, prestataires de services, commercants, artisans et viticulteurs de l'est de l'agglomeration orleanaise. Audit sur place des {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Checy (45). Nous accompagnons TPE et PME : entreprises industrielles, prestataires de services, commercants, artisans et viticulteurs de l'est de l'agglomeration orleanaise. Audit sur place des {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Checy est situee en bords de Loire a l'est d'Orleans Metropole, sur l'axe logistique Orleans-Montargis. L'economie locale s'appuie sur des PME industrielles, les services aux entreprises, le commerce, l'artisanat du batiment et la viticulture AOC Orleans-Clery en bordure du Val de Loire UNESCO.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const CHECY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Checy et dans l'est de l'agglomeration orleanaise ?",
-      a: "Oui, Axion-IA intervient a Checy et dans tout l'est d'Orleans Metropole (Bou, Mardie, Combleux, Saint-Jean-de-Braye). Orleans centre a 12 min, Paris a 1h25 A10/A19.",
+      q: "Axion-IA.com intervient-il a Checy et dans l'est de l'agglomeration orleanaise ?",
+      a: "Oui, Axion-IA.com intervient a Checy et dans tout l'est d'Orleans Metropole (Bou, Mardie, Combleux, Saint-Jean-de-Braye). Nous intervenons sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA a Checy ?",

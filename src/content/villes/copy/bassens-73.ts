@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BASSENS_73_COPY: VilleCopy = {
   pitchFr:
-    "Bassens (73), commune résidentielle de l'agglomération de Chambéry en Savoie, abrite un tissu dynamique de PME tertiaires, professions libérales, TPE artisanat BTP, commerces de proximité et services aux entreprises. Axion-IA accompagne tout le tissu professionnel local du Grand Chambéry.",
+    "Bassens (73), commune résidentielle de l'agglomération de Chambéry en Savoie, abrite un tissu dynamique de PME tertiaires, professions libérales, TPE artisanat BTP, commerces de proximité et services aux entreprises. Axion-IA.com accompagne tout le tissu professionnel local du Grand Chambéry.",
   pitchEn:
-    "Bassens (73), commune résidentielle de l'agglomération de Chambéry en Savoie, abrite un tissu dynamique de PME tertiaires, professions libérales, TPE artisanat BTP, commerces de proximité et services aux entreprises. Axion-IA accompagne tout le tissu professionnel local du Grand Chambéry.",
+    "Bassens (73), commune résidentielle de l'agglomération de Chambéry en Savoie, abrite un tissu dynamique de PME tertiaires, professions libérales, TPE artisanat BTP, commerces de proximité et services aux entreprises. Axion-IA.com accompagne tout le tissu professionnel local du Grand Chambéry.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bassens (73). Nous accompagnons TPE et PME : cabinets de professions libérales, PME tertiaires, artisans BTP, commerçants de proximité et prestataires de services aux entreprises du Grand Chambéry. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bassens (73). Nous accompagnons TPE et PME : cabinets de professions libérales, PME tertiaires, artisans BTP, commerçants de proximité et prestataires de services aux entreprises du Grand Chambéry. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bassens (73). Nous accompagnons TPE et PME : cabinets de professions libérales, PME tertiaires, artisans BTP, commerçants de proximité et prestataires de services aux entreprises du Grand Chambéry. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bassens (73). Nous accompagnons TPE et PME : cabinets de professions libérales, PME tertiaires, artisans BTP, commerçants de proximité et prestataires de services aux entreprises du Grand Chambéry. Audit sur place sur mesure.",
   seoHook: "tertiaires & professions libérales",
   ecosystemFr:
     "Bassens est une commune résidentielle intégrée à Grand Chambéry Métropole (~130 000 hab). Forte densité de professions libérales (santé, juridique, comptabilité), PME tertiaires (conseil, IT, formation), TPE artisanat BTP et commerces de proximité. Accessibilité directe au centre-ville de Chambéry (5 min) et aux axes A43/A41.",
@@ -48,8 +48,8 @@ export const BASSENS_73_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bassens et Grand Chambéry ?",
-      a: "Oui, Axion-IA intervient à Bassens et dans toute l'agglomération Grand Chambéry (Chambéry, La Ravoire, Le Bourget-du-Lac, La Motte-Servolex, Cognin). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Bassens et Grand Chambéry ?",
+      a: "Oui, Axion-IA.com intervient à Bassens et dans toute l'agglomération Grand Chambéry (Chambéry, La Ravoire, Le Bourget-du-Lac, La Motte-Servolex, Cognin). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les professions libérales à Bassens ?",
@@ -65,7 +65,7 @@ export const BASSENS_73_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Bassens ?",
-      a: "Nos consultants interviennent directement dans vos locaux à Bassens ou en visio. Nous intervenons partout en France, sur place ou à distance. Hébergement local possible pour les missions multi-jours. Tarifs et planning convenus en amont.",
+      a: "Nos consultants interviennent directement dans vos locaux à Bassens ou en visio. Nous intervenons partout en France, sur place ou à distance. Tarifs et planning convenus en amont.",
     },
   ],
 };

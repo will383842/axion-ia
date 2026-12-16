@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SATHONAY_CAMP_COPY: VilleCopy = {
   pitchFr:
-    "Sathonay-Camp (69), commune en banlieue nord de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Héritage d'un ancien camp militaire (reconversion urbaine). Tissu PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA y intervient pour tous types d'activités du nord lyonnais.",
+    "Sathonay-Camp (69), commune en banlieue nord de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Héritage d'un ancien camp militaire (reconversion urbaine). Tissu PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA.com y intervient pour tous types d'activités du nord lyonnais.",
   pitchEn:
-    "Sathonay-Camp (69), commune en banlieue nord de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Héritage d'un ancien camp militaire (reconversion urbaine). Tissu PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA y intervient pour tous types d'activités du nord lyonnais.",
+    "Sathonay-Camp (69), commune en banlieue nord de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Héritage d'un ancien camp militaire (reconversion urbaine). Tissu PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA.com y intervient pour tous types d'activités du nord lyonnais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sathonay-Camp (69). Nous accompagnons tous types d'activités : PME tertiaires nord lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la Métropole de Lyon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sathonay-Camp (69). Nous accompagnons tous types d'activités : PME tertiaires nord lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la Métropole de Lyon.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sathonay-Camp (69). Nous accompagnons tous types d'activités : PME tertiaires nord lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la Métropole de Lyon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sathonay-Camp (69). Nous accompagnons tous types d'activités : PME tertiaires nord lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la Métropole de Lyon.",
   seoHook: "tertiaires nord",
   ecosystemFr:
     "Sathonay-Camp est intégrée à la Métropole de Lyon, en banlieue nord. Héritage d'un ancien camp militaire (reconversion urbaine contemporaine). Tissu péri-urbain : PME tertiaires, TPE artisanat BTP, commerces de proximité, professions libérales.",
@@ -48,8 +48,8 @@ export const SATHONAY_CAMP_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Sathonay-Camp et nord lyonnais ?",
-      a: "Oui, Axion-IA intervient à Sathonay-Camp et tout le nord lyonnais (Rillieux-la-Pape limitrophe, Caluire-et-Cuire, Fontaines-sur-Saône). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Sathonay-Camp et nord lyonnais ?",
+      a: "Oui, Axion-IA.com intervient à Sathonay-Camp et tout le nord lyonnais (Rillieux-la-Pape limitrophe, Caluire-et-Cuire, Fontaines-sur-Saône). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les professions libérales sathonards ?",
@@ -65,7 +65,7 @@ export const SATHONAY_CAMP_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Sathonay-Camp ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Sathonay-Camp, comme partout en France, ou à distance.",
     },
   ],
 };

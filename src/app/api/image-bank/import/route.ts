@@ -12,7 +12,7 @@
 // Flow :
 //   1. Auth admin (session NextAuth rôle ≥ editor).
 //   2. Parse multipart + validation Zod (≤ 50 MB, formats acceptés).
-//   3. Écriture dans /tmp/{uuid} (stockage temporaire sécurisé).
+//   3. Écriture dans getImportTmpDir() (volume commun app/worker en production).
 //   4. Enqueue job BullMQ `image-bank-import` (pipeline Sharp variants).
 //   5. Réponse immédiate 202 { jobId, slug, status: "queued" }.
 //
@@ -26,7 +26,6 @@
 
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
-import os from "node:os";
 import path from "node:path";
 
 import { NextResponse, type NextRequest } from "next/server";
@@ -35,6 +34,7 @@ import { auth } from "@/auth";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { enqueueImageBankImport } from "@/server/queue/queues";
 import { UPLOAD_BYTES_MAX, ACCEPTED_INPUT_FORMATS } from "@/server/image-bank/constants";
+import { getImportTmpDir } from "@/server/image-bank/utils/paths";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -193,7 +193,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     );
   }
 
-  const tmpDir = path.join(os.tmpdir(), "axion-image-bank");
+  const tmpDir = getImportTmpDir();
   await fs.mkdir(tmpDir, { recursive: true });
   const tmpFilePath = path.join(tmpDir, `${uuid}-${path.basename(originalFilename)}`);
 

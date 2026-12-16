@@ -45,7 +45,12 @@ const courrierUpdateMany = vi.fn();
 const transaction = vi.fn();
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    calendlyEvent: { updateMany: (...a: unknown[]) => updateMany(...a) },
+    calendlyEvent: {
+      updateMany: (...a: unknown[]) => updateMany(...a),
+      // C7a : les URI des rendez-vous du titulaire, pour supprimer leur arrivée.
+      findMany: async () => [],
+    },
+    rendezVousArrivee: { updateMany: async () => ({ count: 0 }) },
     // Le suivi après l'appel (2026-09-27) : sa note part avec le reste.
     rendezVousSuivi: { updateMany: (...a: unknown[]) => suiviUpdateMany(...a) },
     // Questionnaire de pré-audit (2026-10-24) : réponses effacées avec la personne.

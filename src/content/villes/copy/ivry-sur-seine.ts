@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const IVRY_SUR_SEINE_COPY: VilleCopy = {
   pitchFr:
-    "Ivry-sur-Seine (65 064 habitants en 2023, Val-de-Marne) est une commune historiquement industrielle de la rive gauche de la Seine, située à environ 5 km du centre de Paris. Axion-IA y accompagne en priorité les TPE et PME du tissu local — commerces, ateliers, agences, prestataires de services — souvent installées dans la ZAC Ivry Confluences (145 hectares, projet lancé en 2008). Notre approche code custom, sans no-code, vise des automatisations concrètes et durables.",
+    "Ivry-sur-Seine (65 064 habitants en 2023, Val-de-Marne) est une commune historiquement industrielle de la rive gauche de la Seine, située à environ 5 km du centre de Paris. Axion-IA.com y accompagne en priorité les TPE et PME du tissu local — commerces, ateliers, agences, prestataires de services — souvent installées dans la ZAC Ivry Confluences (145 hectares, projet lancé en 2008). Notre approche code custom, sans no-code, vise des automatisations concrètes et durables.",
   pitchEn:
-    "Ivry-sur-Seine (65 064 habitants en 2023, Val-de-Marne) est une commune historiquement industrielle de la rive gauche de la Seine, située à environ 5 km du centre de Paris. Axion-IA y accompagne en priorité les TPE et PME du tissu local — commerces, ateliers, agences, prestataires de services — souvent installées dans la ZAC Ivry Confluences (145 hectares, projet lancé en 2008). Notre approche code custom, sans no-code, vise des automatisations concrètes et durables.",
+    "Ivry-sur-Seine (65 064 habitants en 2023, Val-de-Marne) est une commune historiquement industrielle de la rive gauche de la Seine, située à environ 5 km du centre de Paris. Axion-IA.com y accompagne en priorité les TPE et PME du tissu local — commerces, ateliers, agences, prestataires de services — souvent installées dans la ZAC Ivry Confluences (145 hectares, projet lancé en 2008). Notre approche code custom, sans no-code, vise des automatisations concrètes et durables.",
   directAnswerFr:
-    "Axion-IA se déplace à Ivry-sur-Seine (Val-de-Marne, 65 064 habitants) pour accompagner principalement les TPE et PME locales dans l'adoption de l'IA opérationnelle. La ville, marquée par sa désindustrialisation progressive depuis les années 1960, se reconvertit autour du projet d'aménagement Ivry Confluences. Notre cœur de cible : petits commerces, agences, artisans, cabinets et PME présentes dans le bassin d'Ivry. Les ETI sont accompagnées de manière plus ponctuelle. Nos interventions sont planifiées sous 5 jours ouvrés après validation.",
+    "Axion-IA.com se déplace à Ivry-sur-Seine (Val-de-Marne, 65 064 habitants) pour accompagner principalement les TPE et PME locales dans l'adoption de l'IA opérationnelle. La ville, marquée par sa désindustrialisation progressive depuis les années 1960, se reconvertit autour du projet d'aménagement Ivry Confluences. Notre cœur de cible : petits commerces, agences, artisans, cabinets et PME présentes dans le bassin d'Ivry. Les ETI sont accompagnées de manière plus ponctuelle. Nos interventions sont planifiées sous 5 jours ouvrés après validation.",
   directAnswerEn:
-    "Axion-IA se déplace à Ivry-sur-Seine (Val-de-Marne, 65 064 habitants) pour accompagner principalement les TPE et PME locales dans l'adoption de l'IA opérationnelle. La ville, marquée par sa désindustrialisation progressive depuis les années 1960, se reconvertit autour du projet d'aménagement Ivry Confluences. Notre cœur de cible : petits commerces, agences, artisans, cabinets et PME présentes dans le bassin d'Ivry. Les ETI sont accompagnées de manière plus ponctuelle. Nos interventions sont planifiées sous 5 jours ouvrés après validation.",
+    "Axion-IA.com se déplace à Ivry-sur-Seine (Val-de-Marne, 65 064 habitants) pour accompagner principalement les TPE et PME locales dans l'adoption de l'IA opérationnelle. La ville, marquée par sa désindustrialisation progressive depuis les années 1960, se reconvertit autour du projet d'aménagement Ivry Confluences. Notre cœur de cible : petits commerces, agences, artisans, cabinets et PME présentes dans le bassin d'Ivry. Les ETI sont accompagnées de manière plus ponctuelle. Nos interventions sont planifiées sous 5 jours ouvrés après validation.",
   seoHook: "TPE PME tertiaire & reconversion industrielle",
   ecosystemFr:
     "Le tissu économique d'Ivry-sur-Seine est en pleine reconversion : après une longue tradition industrielle, la ville mise sur le projet Ivry Confluences (145 ha, mixte logement-bureaux-commerces) pour attirer un nouveau tissu de TPE-PME tertiaires, services, ESS et économie créative. Le bassin local reste dense en commerces de proximité, ateliers, agences et prestataires B2B. Les sociétés présentes ou voisines (Fnac Darty, E.Leclerc) côtoient un tissu majoritaire de petites structures, qui constituent notre cible principale.",
@@ -51,7 +51,7 @@ export const IVRY_SUR_SEINE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit à Ivry-sur-Seine (Val-de-Marne, plus de 4 000 entreprises, ~33 000 emplois) des sites web et plateformes SaaS augmentés par l'IA pour un tissu en pleine mutation : siège omnicanal de Fnac Darty au Port d'Ivry, village audiovisuel Ivrywood / Studio Kremlin né dans les anciennes usines Stockvis, ZAC Ivry Confluences (145 ha, 340 000 m² tertiaires et productifs aménagés par Sadev 94), pôle silver-économie de l'hôpital Charles-Foix (AP-HP) et acteurs numériques de la Z.A.E. Cap de Seine (DocaPoste, Essilor, Softeam). Nous construisons en code custom — UX/UI, mobile, e-commerce multi-CMS, chatbot RAG, recherche sémantique — hébergés en UE, conformes RGPD, sans verrou éditeur.",
+        hero: "Axion-IA.com conçoit à Ivry-sur-Seine (Val-de-Marne, plus de 4 000 entreprises, ~33 000 emplois) des sites web et plateformes SaaS augmentés par l'IA pour un tissu en pleine mutation : siège omnicanal de Fnac Darty au Port d'Ivry, village audiovisuel Ivrywood / Studio Kremlin né dans les anciennes usines Stockvis, ZAC Ivry Confluences (145 ha, 340 000 m² tertiaires et productifs aménagés par Sadev 94), pôle silver-économie de l'hôpital Charles-Foix (AP-HP) et acteurs numériques de la Z.A.E. Cap de Seine (DocaPoste, Essilor, Softeam). Nous construisons en code custom — UX/UI, mobile, e-commerce multi-CMS, chatbot RAG, recherche sémantique — hébergés en UE, conformes RGPD, sans verrou éditeur.",
         whyHere: [
           "Le Port d'Ivry abrite le siège du groupe Fnac Darty (distribution omnicanale, 13 pays) : nous concevons des plateformes e-commerce et des moteurs de recherche produit IA pour les TPE/PME du retail et de la distribution culturelle qui gravitent dans son sillage.",
           "Ivrywood / Studio Kremlin (4 plateaux de tournage, post-production, incubateur audiovisuel d'Alios Développement) fait d'Ivry un pôle production de contenus : nous outillons les studios, agences et indépendants de l'audiovisuel avec des sites portfolio, des SaaS de gestion de tournage et des assistants IA de dérushage/sous-titrage.",
@@ -108,7 +108,7 @@ export const IVRY_SUR_SEINE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme plateforme & gouvernance IA",
             detail:
-              "Pour grands comptes et sièges implantés à Ivry (groupe Fnac Darty, futurs occupants tertiaires Confluences/Caisse des Dépôts) : plateformes multi-sites, gouvernance IA centralisée, intégrations SI complexes, équipe Axion-IA dédiée.",
+              "Pour grands comptes et sièges implantés à Ivry (groupe Fnac Darty, futurs occupants tertiaires Confluences/Caisse des Dépôts) : plateformes multi-sites, gouvernance IA centralisée, intégrations SI complexes, équipe Axion-IA.com dédiée.",
           },
         ],
         faq: [
@@ -122,7 +122,7 @@ export const IVRY_SUR_SEINE_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les PME qui s'implantent dans la ZAC Ivry Confluences ?",
-            a: "Oui. La ZAC Ivry Confluences (145 ha, 340 000 m² tertiaires et productifs aménagés par Sadev 94, arrivée de la Caisse des Dépôts) attire des PME de services et d'industrie légère. Nous y déployons portails clients, intranets IA et automatisation des process commerciaux, en code sur mesure intégré à vos outils existants.",
+            a: "Oui. La ZAC Ivry Confluences, avec 145 ha et 340 000 m² tertiaires et productifs aménagés par Sadev 94 et l'arrivée de la Caisse des Dépôts, attire des PME de services et d'industrie légère. Nous y déployons portails clients, intranets IA et automatisation des process commerciaux, en code sur mesure intégré à vos outils existants.",
           },
           {
             q: "Vos plateformes santé et silver-économie sont-elles conformes RGPD ?",
@@ -130,14 +130,14 @@ export const IVRY_SUR_SEINE_COPY: VilleCopy = {
           },
           {
             q: "Quels délais pour un devis sur un projet de site ou SaaS à Ivry-sur-Seine ?",
-            a: "Nous transmettons un devis à partir de 24-48 h selon la complexité du projet. Le kick-off se tient sur site à Ivry-sur-Seine (Ivry-Port, ZAC Confluences, Cap de Seine ou centre-ville), facilement accessible par la ligne 7, le RER C et le tramway T9.",
+            a: "Nous transmettons un devis à partir de 24-48 h selon la complexité du projet.",
           },
         ],
         guarantees:
           "Devis à partir de 24-48 h selon la complexité. Développement en code custom, sans no-code : UX/UI, mobile-first, e-commerce multi-CMS et fonctions IA (chatbot RAG, recherche sémantique) sur mesure. Hébergement en Union européenne par défaut, conformité RGPD pensée dès la conception (minimisation, traçabilité, accessibilité). Aucun verrou éditeur : code, contenus et accès restent intégralement chez vous, repris en interne ou confiés à tout intégrateur. Respect d'un budget de performance Web Vitals strict pour des pages rapides et bien indexées.",
       },
       en: {
-        hero: "In Ivry-sur-Seine (Val-de-Marne, over 4,000 businesses, ~33,000 jobs), Axion-IA builds AI-augmented websites and SaaS platforms for a fast-changing local economy: Fnac Darty's omnichannel head office at Port d'Ivry, the Ivrywood / Studio Kremlin audiovisual village born in the former Stockvis factories, the Ivry Confluences urban project (145 ha, 340,000 sqm of tertiary and productive space developed by Sadev 94), the silver-economy hub of Charles-Foix hospital (AP-HP) and the digital players of the Cap de Seine business park (DocaPoste, Essilor, Softeam). We build in custom code — UX/UI, mobile, multi-CMS e-commerce, RAG chatbot, semantic search — hosted in the EU, GDPR-compliant, with no vendor lock-in.",
+        hero: "In Ivry-sur-Seine (Val-de-Marne, over 4,000 businesses, ~33,000 jobs), Axion-IA.com builds AI-augmented websites and SaaS platforms for a fast-changing local economy: Fnac Darty's omnichannel head office at Port d'Ivry, the Ivrywood / Studio Kremlin audiovisual village born in the former Stockvis factories, the Ivry Confluences urban project (145 ha, 340,000 sqm of tertiary and productive space developed by Sadev 94), the silver-economy hub of Charles-Foix hospital (AP-HP) and the digital players of the Cap de Seine business park (DocaPoste, Essilor, Softeam). We build in custom code — UX/UI, mobile, multi-CMS e-commerce, RAG chatbot, semantic search — hosted in the EU, GDPR-compliant, with no vendor lock-in.",
         whyHere: [
           "Port d'Ivry hosts the Fnac Darty group head office (omnichannel distribution, 13 countries): we build e-commerce platforms and AI product-search engines for the retail and cultural-distribution SMEs in its orbit.",
           "Ivrywood / Studio Kremlin (4 soundstages, post-production, Alios Développement's audiovisual incubator) makes Ivry a content-production hub: we equip studios, agencies and freelancers with portfolio sites, shoot-management SaaS and AI assistants for rushes sorting and subtitling.",
@@ -194,7 +194,7 @@ export const IVRY_SUR_SEINE_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Platform & AI governance program",
             detail:
-              "For large accounts and head offices based in Ivry (Fnac Darty group, future Confluences/Caisse des Dépôts tertiary occupants): multi-site platforms, centralized AI governance, complex IS integrations, dedicated Axion-IA team.",
+              "For large accounts and head offices based in Ivry (Fnac Darty group, future Confluences/Caisse des Dépôts tertiary occupants): multi-site platforms, centralized AI governance, complex IS integrations, dedicated Axion-IA.com team.",
           },
         ],
         faq: [
@@ -216,7 +216,7 @@ export const IVRY_SUR_SEINE_COPY: VilleCopy = {
           },
           {
             q: "How fast is a quote for a website or SaaS project in Ivry-sur-Seine?",
-            a: "We send a quote from 24-48 h depending on project complexity. The kick-off takes place on site in Ivry-sur-Seine (Ivry-Port, ZAC Confluences, Cap de Seine or town centre), easily reached via metro line 7, RER C and tram T9.",
+            a: "We send a quote from 24-48 h depending on project complexity. Axion-IA.com works anywhere in France, on site or remotely, including in Ivry-sur-Seine (Ivry-Port, ZAC Confluences, Cap de Seine or town centre).",
           },
         ],
         guarantees:
@@ -227,28 +227,28 @@ export const IVRY_SUR_SEINE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA à Ivry-sur-Seine ?",
-      a: "Tarifs publics : Audit sur place 4h dès {{price:audit-flash|flat}}, Formation 4 h dès {{price:intervention-4h|flat}}, implémentation ou 1-to-1 dès {{price:intervention-dirigeants|flat}}. Mêmes tarifs partout en France, sans surcoût de déplacement caché.",
+      q: "Quels sont les tarifs Axion-IA.com à Ivry-sur-Seine ?",
+      a: "Tarifs publics : Audit sur place 4h dès {{price:audit-flash|flat}}, Formation 4 h dès {{price:intervention-4h|flat}}, implémentation ou 1-to-1 dès {{price:intervention-dirigeants|flat}}.",
     },
     {
       q: "Quels délais pour une intervention à Ivry-sur-Seine ?",
-      a: "Nous intervenons à Ivry-sur-Seine dans les 5 jours ouvrés après validation. La desserte par la ligne 7, le RER C et le tramway T9 facilite l'accès depuis Paris.",
+      a: "Nous intervenons à Ivry-sur-Seine dans les 5 jours ouvrés après validation.",
     },
     {
-      q: "Quelles communes proches couvrez-vous depuis Ivry-sur-Seine ?",
-      a: "Depuis Ivry-sur-Seine, nous couvrons les communes limitrophes : Paris, Charenton-le-Pont, Alfortville, Vitry-sur-Seine, Le Kremlin-Bicêtre et Villejuif. Tout le sud-est parisien est accessible facilement.",
+      q: "Quelles communes proches couvrez-vous autour d'Ivry-sur-Seine ?",
+      a: "Nous intervenons dans vos locaux à Ivry-sur-Seine et dans les communes limitrophes : Paris, Charenton-le-Pont, Alfortville, Vitry-sur-Seine, Le Kremlin-Bicêtre et Villejuif.",
     },
     {
       q: "Quels secteurs locaux accompagnez-vous à Ivry-sur-Seine ?",
       a: "Priorité aux TPE et PME du commerce de détail, des services aux entreprises, de la construction, du numérique et de la logistique, qui dominent le bassin d'Ivry et de la ZAC Ivry Confluences. Les ETI sont accompagnées de manière plus ponctuelle.",
     },
     {
-      q: "Comment Axion-IA assure-t-il la conformité RGPD à Ivry-sur-Seine ?",
+      q: "Comment Axion-IA.com assure-t-il la conformité RGPD à Ivry-sur-Seine ?",
       a: "Toutes nos solutions IA déployées à Ivry-sur-Seine respectent le RGPD : hébergement européen, minimisation des données, traçabilité des accès. La conformité est pensée dès la conception (privacy by design).",
     },
     {
       q: "Vous déplacez-vous sur site à Ivry-sur-Seine ?",
-      a: "Oui, notre équipe se déplace directement à Ivry-sur-Seine pour audits, interventions et implémentations. Le métro ligne 7 (4 stations sur la commune) rend le déplacement très simple depuis Paris.",
+      a: "Oui, nous intervenons directement à Ivry-sur-Seine pour audits, interventions et implémentations.",
     },
   ],
 };

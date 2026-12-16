@@ -1,5 +1,6 @@
 // RSS 2.0 feed for case studies (per locale).
 
+import { reponseConditionnelle } from "@/lib/http/lecture-conditionnelle";
 import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
 import { CASE_STUDIES } from "@/content/case-studies";
 import { routing, type Locale } from "@/i18n/routing";
@@ -12,7 +13,7 @@ interface RouteContext {
   params: Promise<{ locale: string }>;
 }
 
-export async function GET(_req: Request, { params }: RouteContext) {
+export async function GET(req: Request, { params }: RouteContext) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) {
     return new Response("Unknown locale", { status: 404 });
@@ -36,7 +37,7 @@ export async function GET(_req: Request, { params }: RouteContext) {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Axion-IA · ${isFr ? "Cas concrets" : "Case studies"} ${locale.toUpperCase()}</title>
+    <title>Axion-IA.com · ${isFr ? "Cas concrets" : "Case studies"} ${locale.toUpperCase()}</title>
     <link>${SITE_URL}/${locale}/cas-concrets</link>
     <description>${isFr ? "Résultats clients chiffrés et témoignages." : "Quantified client results and testimonials."}</description>
     <language>${locale === "fr" ? "fr-FR" : "en-US"}</language>
@@ -45,8 +46,8 @@ ${items}
   </channel>
 </rss>`;
 
-  return new Response(xml, {
-    status: 200,
+  // H6 : ETag (empreinte du flux servi) → 304 sur lecture conditionnelle.
+  return reponseConditionnelle(req, xml, {
     headers: {
       "Content-Type": "application/rss+xml; charset=utf-8",
       "Cache-Control": "public, max-age=900, stale-while-revalidate=86400, stale-if-error=604800",

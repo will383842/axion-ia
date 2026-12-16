@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LOIRE_AUTHION_COPY: VilleCopy = {
   pitchFr:
-    "Loire-Authion (49), commune nouvelle de plus de 16 700 habitants à l'est d'Angers, regroupe Brain-sur-l'Authion, Andard, La Bohalle, La Daguenière et Corné. Premier pôle horticole de France (bassin d'Angers), tissu PME pépinières et horticulture, TPE artisanales, exploitations maraîchères, commerces. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Loire-Authion (49), commune nouvelle de plus de 16 700 habitants à l'est d'Angers, regroupe Brain-sur-l'Authion, Andard, La Bohalle, La Daguenière et Corné. Premier pôle horticole de France (bassin d'Angers), tissu PME pépinières et horticulture, TPE artisanales, exploitations maraîchères, commerces. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Loire-Authion (49), commune nouvelle de plus de 16 700 habitants à l'est d'Angers, regroupe Brain-sur-l'Authion, Andard, La Bohalle, La Daguenière et Corné. Premier pôle horticole de France (bassin d'Angers), tissu PME pépinières et horticulture, TPE artisanales, exploitations maraîchères, commerces. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Loire-Authion (49), commune nouvelle de plus de 16 700 habitants à l'est d'Angers, regroupe Brain-sur-l'Authion, Andard, La Bohalle, La Daguenière et Corné. Premier pôle horticole de France (bassin d'Angers), tissu PME pépinières et horticulture, TPE artisanales, exploitations maraîchères, commerces. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Loire-Authion (49). Nous accompagnons tous types d'activités : PME horticoles et pépinières du bassin d'Angers, TPE artisans, exploitations maraîchères, commerçants, professions libérales et services aux entreprises de l'est angevin. Audit sur place accessible.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Loire-Authion (49). Nous accompagnons tous types d'activités : PME horticoles et pépinières du bassin d'Angers, TPE artisans, exploitations maraîchères, commerçants, professions libérales et services aux entreprises de l'est angevin. Audit sur place accessible.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Loire-Authion (49). Nous accompagnons tous types d'activités : PME horticoles et pépinières du bassin d'Angers, TPE artisans, exploitations maraîchères, commerçants, professions libérales et services aux entreprises de l'est angevin. Audit sur place accessible.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Loire-Authion (49). Nous accompagnons tous types d'activités : PME horticoles et pépinières du bassin d'Angers, TPE artisans, exploitations maraîchères, commerçants, professions libérales et services aux entreprises de l'est angevin. Audit sur place accessible.",
   seoHook: "bassin horticole de",
   ecosystemFr:
     "Loire-Authion se situe dans le val d'Authion à l'est d'Angers, au cœur du premier bassin horticole de France. L'économie locale est dominée par l'horticulture et les pépinières (roses, plantes ornementales, semences), complétée par le maraîchage, l'arboriculture fruitière, l'artisanat BTP, les commerces et les services. Le pôle végétal angevin (Végépolys Valley) irrigue tout le territoire.",
@@ -48,8 +48,8 @@ export const LOIRE_AUTHION_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Loire-Authion et dans le bassin horticole angevin ?",
-      a: "Oui, Axion-IA intervient à Loire-Authion et dans tout le bassin horticole angevin (Mazé-Milon, Beaufort-en-Anjou, Les Ponts-de-Cé, Trélazé). Nos consultants se déplacent depuis Angers centre en 15 minutes.",
+      q: "Axion-IA.com intervient-il à Loire-Authion et dans le bassin horticole angevin ?",
+      a: "Oui, Axion-IA.com intervient à Loire-Authion et dans tout le bassin horticole angevin (Mazé-Milon, Beaufort-en-Anjou, Les Ponts-de-Cé, Trélazé). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "L'IA peut-elle aider les pépinières et horticulteurs du val d'Authion ?",
@@ -64,8 +64,8 @@ export const LOIRE_AUTHION_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les exploitations maraîchères et fruitières de Loire-Authion sur des cas IA concrets : prédiction météo et récolte, automatisation irrigation, gestion stocks et commercialisation circuits courts, traçabilité phytosanitaire.",
     },
     {
-      q: "Comment vos consultants se rendent-ils à Loire-Authion ?",
-      a: "Nos consultants viennent d'Angers centre (15 min D347). La gare TGV Angers Saint-Laud est à 20 min. L'A11 est à 10 min. Pour les missions multi-jours, hébergement local possible.",
+      q: "Intervenez-vous sur site à Loire-Authion ?",
+      a: "Oui. Nous intervenons sur place à Loire-Authion, comme partout en France, ou à distance.",
     },
   ],
 };

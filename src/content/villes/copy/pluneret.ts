@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PLUNERET_COPY: VilleCopy = {
   pitchFr:
-    "Pluneret (56), commune du Pays d'Auray aux portes du golfe du Morbihan, mêle tissu résidentiel, TPE artisanales, PME de services et activités liées au nautisme et au tourisme côtier. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Pluneret (56), commune du Pays d'Auray aux portes du golfe du Morbihan, mêle tissu résidentiel, TPE artisanales, PME de services et activités liées au nautisme et au tourisme côtier. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Pluneret (56), commune du Pays d'Auray aux portes du golfe du Morbihan, mêle tissu résidentiel, TPE artisanales, PME de services et activités liées au nautisme et au tourisme côtier. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Pluneret (56), commune du Pays d'Auray aux portes du golfe du Morbihan, mêle tissu résidentiel, TPE artisanales, PME de services et activités liées au nautisme et au tourisme côtier. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pluneret (56). Nous accompagnons tous types d'activités : TPE artisanales, PME de services, professions libérales, commerces de proximité, acteurs du nautisme et du tourisme du Pays d'Auray et du golfe du Morbihan.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pluneret (56). Nous accompagnons tous types d'activités : TPE artisanales, PME de services, professions libérales, commerces de proximité, acteurs du nautisme et du tourisme du Pays d'Auray et du golfe du Morbihan.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pluneret (56). Nous accompagnons tous types d'activités : TPE artisanales, PME de services, professions libérales, commerces de proximité, acteurs du nautisme et du tourisme du Pays d'Auray et du golfe du Morbihan.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pluneret (56). Nous accompagnons tous types d'activités : TPE artisanales, PME de services, professions libérales, commerces de proximité, acteurs du nautisme et du tourisme du Pays d'Auray et du golfe du Morbihan.",
   ecosystemFr:
     "Pluneret est une commune dynamique du Pays d'Auray, entre le pôle urbain d'Auray et le golfe du Morbihan. Le tissu économique repose sur les services, l'artisanat, le commerce de proximité et les activités nautiques et touristiques. La proximité du site mégalithique de Sainte-Anne-d'Auray et du golfe attire une fréquentation touristique soutenue.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const PLUNERET_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Pluneret et dans le Pays d'Auray ?",
-      a: "Oui, Axion-IA intervient à Pluneret et dans tout le Pays d'Auray (Auray, Brec'h, Sainte-Anne-d'Auray, Crac'h, Carnac). Couverture golfe du Morbihan et axe Auray-Vannes.",
+      q: "Axion-IA.com intervient-il à Pluneret et dans le Pays d'Auray ?",
+      a: "Oui, Axion-IA.com intervient à Pluneret et dans tout le Pays d'Auray (Auray, Brec'h, Sainte-Anne-d'Auray, Crac'h, Carnac). Couverture golfe du Morbihan et axe Auray-Vannes.",
     },
     {
       q: "Travaillez-vous avec les acteurs du nautisme et du tourisme à Pluneret ?",
@@ -65,7 +65,7 @@ export const PLUNERET_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Pluneret ?",
-      a: "Nous intervenons partout en France, sur place ou à distance : dans vos locaux à Pluneret ou en visio. Pour les missions multi-jours, hébergement local possible.",
+      a: "Nous intervenons partout en France, sur place ou à distance : dans vos locaux à Pluneret ou en visio.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const DAX_COPY: VilleCopy = {
   pitchFr:
-    "Dax (40), sur les rives de l'Adour dans les Landes, est la première ville thermale de France : son économie est portée par le thermalisme, l'hôtellerie, le tourisme et un fort esprit rugby (US Dax). Son tissu mêle établissements thermaux, hébergement, santé, commerces et un dense réseau de TPE et PME. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME dacquoises pour automatiser leurs processus et déployer une IA sobre et souveraine.",
+    "Dax (40), sur les rives de l'Adour dans les Landes, est la première ville thermale de France : son économie est portée par le thermalisme, l'hôtellerie, le tourisme et un fort esprit rugby (US Dax). Son tissu mêle établissements thermaux, hébergement, santé, commerces et un dense réseau de TPE et PME. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME dacquoises pour automatiser leurs processus et déployer une IA sobre et souveraine.",
   pitchEn:
-    "Dax (40), sur les rives de l'Adour dans les Landes, est la première ville thermale de France : son économie est portée par le thermalisme, l'hôtellerie, le tourisme et un fort esprit rugby (US Dax). Son tissu mêle établissements thermaux, hébergement, santé, commerces et un dense réseau de TPE et PME. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME dacquoises pour automatiser leurs processus et déployer une IA sobre et souveraine.",
+    "Dax (40), sur les rives de l'Adour dans les Landes, est la première ville thermale de France : son économie est portée par le thermalisme, l'hôtellerie, le tourisme et un fort esprit rugby (US Dax). Son tissu mêle établissements thermaux, hébergement, santé, commerces et un dense réseau de TPE et PME. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME dacquoises pour automatiser leurs processus et déployer une IA sobre et souveraine.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dax (40, Landes). Nous accompagnons en priorité les TPE, puis les PME du bassin de l'Adour : établissements thermaux et acteurs de la santé, hôtellerie et hébergement touristique, restauration, commerces, artisans et cabinets de services. Audit, interventions sur site, implémentation et coaching un-à-un — avec des automatisations concrètes, conformes RGPD, et un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dax (40, Landes). Nous accompagnons en priorité les TPE, puis les PME du bassin de l'Adour : établissements thermaux et acteurs de la santé, hôtellerie et hébergement touristique, restauration, commerces, artisans et cabinets de services. Audit, interventions sur site, implémentation et coaching un-à-un — avec des automatisations concrètes, conformes RGPD, et un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dax (40, Landes). Nous accompagnons en priorité les TPE, puis les PME du bassin de l'Adour : établissements thermaux et acteurs de la santé, hôtellerie et hébergement touristique, restauration, commerces, artisans et cabinets de services. Audit, interventions sur site, implémentation et coaching un-à-un — avec des automatisations concrètes, conformes RGPD, et un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dax (40, Landes). Nous accompagnons en priorité les TPE, puis les PME du bassin de l'Adour : établissements thermaux et acteurs de la santé, hôtellerie et hébergement touristique, restauration, commerces, artisans et cabinets de services. Audit, interventions sur site, implémentation et coaching un-à-un — avec des automatisations concrètes, conformes RGPD, et un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
   seoHook: "thermalisme, tourisme & santé",
   ecosystemFr:
     "Dax est la première destination thermale de France, accueillant chaque année des dizaines de milliers de curistes. Son économie repose sur les établissements thermaux, un dense parc hôtelier et de résidences, la restauration et un secteur santé important lié aux soins. Autour gravitent des TPE et PME de services, des commerces de centre-ville dynamisés par la fréquentation touristique et un artisanat actif. Ce tissu, marqué par une forte saisonnalité, cherche à optimiser l'accueil, la réservation et la gestion de la relation client.",
@@ -53,7 +53,7 @@ export const DAX_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Dax des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, réservation directe, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la première ville thermale de France, où l'économie vit au rythme des curistes, du péloïde TERDAX, du thermalisme, de l'hôtellerie et d'un tissu dense de TPE du commerce de centre-ville et de l'artisanat, sur les rives de l'Adour. Nous tissons vos parcours de réservation de cures, vos boutiques de produits landais et vos automatisations d'accueil dans une seule plateforme cohérente. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Dax, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Dax des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, réservation directe, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la première ville thermale de France, où l'économie vit au rythme des curistes, du péloïde TERDAX, du thermalisme, de l'hôtellerie et d'un tissu dense de TPE du commerce de centre-ville et de l'artisanat, sur les rives de l'Adour. Nous tissons vos parcours de réservation de cures, vos boutiques de produits landais et vos automatisations d'accueil dans une seule plateforme cohérente. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Dax, itérations à distance.",
         whyHere: [
           "Première destination thermale de France : autour de la Fontaine chaude et de la Régie Municipale des Boues qui prépare le péloïde TERDAX, les dix-sept établissements thermaux et résidences de cure accueillent chaque saison des dizaines de milliers de curistes. Terrain idéal pour des portails de réservation directe de cures, un parcours d'accueil curiste augmenté à l'IA et un suivi multilingue des séjours, branchés sur vos plannings.",
           "Forte saisonnalité touristique et clientèle de passage venue par la gare TGV ou l'aéroport de Biarritz : nos chatbots RAG et agents conversationnels, multilingues par défaut, absorbent les pics de demandes de l'hôtellerie, des résidences de cure et de la restauration du cœur de ville sans surcharger les petites équipes dacquoises, avec relances et confirmations automatisées.",
@@ -74,7 +74,7 @@ export const DAX_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native : moteur de réservation directe de cures et séjours, e-commerce de produits landais et thermaux, chatbot RAG multilingue, recherche sémantique, agents administratifs branchés sur votre SI. Démos hebdomadaires en visio depuis Dax.",
+              "Greffe IA sur l'existant ou build IA-native : moteur de réservation directe de cures et séjours, e-commerce de produits landais et thermaux, chatbot RAG multilingue, recherche sémantique, agents administratifs branchés sur votre SI. Démos hebdomadaires en visio.",
           },
           {
             step: "Recette + mise en ligne",
@@ -110,7 +110,7 @@ export const DAX_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands opérateurs thermaux et groupes hôteliers de Nouvelle-Aquitaine : refonte de plateformes de réservation, design system mutualisé et équipe dédiée Axion-IA en mode produit, intégrée à vos cycles de saison.",
+              "Programmes pluriannuels pour les grands opérateurs thermaux et groupes hôteliers de Nouvelle-Aquitaine : refonte de plateformes de réservation, design system mutualisé et équipe dédiée Axion-IA.com en mode produit, intégrée à vos cycles de saison.",
           },
         ],
         faq: [
@@ -136,10 +136,10 @@ export const DAX_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison de cures. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act pour les données sensibles des curistes : propriété totale, aucun lock-in, aucun abonnement imposé. Solution documentée, reprenable en interne ou transférable à tout prestataire de Nouvelle-Aquitaine, sans dépendance durable à Axion-IA.",
+          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison de cures. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act pour les données sensibles des curistes : propriété totale, aucun lock-in, aucun abonnement imposé. Solution documentée, reprenable en interne ou transférable à tout prestataire de Nouvelle-Aquitaine, sans dépendance durable à Axion-IA.com.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Dax des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, réservation directe, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la première ville thermale de France, où l'économie vit au rythme des curistes, du péloïde TERDAX, du thermalisme, de l'hôtellerie et d'un tissu dense de TPE du commerce de centre-ville et de l'artisanat, sur les rives de l'Adour. Nous tissons vos parcours de réservation de cures, vos boutiques de produits landais et vos automatisations d'accueil dans une seule plateforme cohérente. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Dax, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Dax des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, réservation directe, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la première ville thermale de France, où l'économie vit au rythme des curistes, du péloïde TERDAX, du thermalisme, de l'hôtellerie et d'un tissu dense de TPE du commerce de centre-ville et de l'artisanat, sur les rives de l'Adour. Nous tissons vos parcours de réservation de cures, vos boutiques de produits landais et vos automatisations d'accueil dans une seule plateforme cohérente. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Dax, itérations à distance.",
         whyHere: [
           "Première destination thermale de France : autour de la Fontaine chaude et de la Régie Municipale des Boues qui prépare le péloïde TERDAX, les dix-sept établissements thermaux et résidences de cure accueillent chaque saison des dizaines de milliers de curistes. Terrain idéal pour des portails de réservation directe de cures, un parcours d'accueil curiste augmenté à l'IA et un suivi multilingue des séjours, branchés sur vos plannings.",
           "Forte saisonnalité touristique et clientèle de passage venue par la gare TGV ou l'aéroport de Biarritz : nos chatbots RAG et agents conversationnels, multilingues par défaut, absorbent les pics de demandes de l'hôtellerie, des résidences de cure et de la restauration du cœur de ville sans surcharger les petites équipes dacquoises, avec relances et confirmations automatisées.",
@@ -160,7 +160,7 @@ export const DAX_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native : moteur de réservation directe de cures et séjours, e-commerce de produits landais et thermaux, chatbot RAG multilingue, recherche sémantique, agents administratifs branchés sur votre SI. Démos hebdomadaires en visio depuis Dax.",
+              "Greffe IA sur l'existant ou build IA-native : moteur de réservation directe de cures et séjours, e-commerce de produits landais et thermaux, chatbot RAG multilingue, recherche sémantique, agents administratifs branchés sur votre SI. Démos hebdomadaires en visio.",
           },
           {
             step: "Recette + mise en ligne",
@@ -196,7 +196,7 @@ export const DAX_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands opérateurs thermaux et groupes hôteliers de Nouvelle-Aquitaine : refonte de plateformes de réservation, design system mutualisé et équipe dédiée Axion-IA en mode produit, intégrée à vos cycles de saison.",
+              "Programmes pluriannuels pour les grands opérateurs thermaux et groupes hôteliers de Nouvelle-Aquitaine : refonte de plateformes de réservation, design system mutualisé et équipe dédiée Axion-IA.com en mode produit, intégrée à vos cycles de saison.",
           },
         ],
         faq: [
@@ -222,15 +222,15 @@ export const DAX_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison de cures. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act pour les données sensibles des curistes : propriété totale, aucun lock-in, aucun abonnement imposé. Solution documentée, reprenable en interne ou transférable à tout prestataire de Nouvelle-Aquitaine, sans dépendance durable à Axion-IA.",
+          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison de cures. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act pour les données sensibles des curistes : propriété totale, aucun lock-in, aucun abonnement imposé. Solution documentée, reprenable en interne ou transférable à tout prestataire de Nouvelle-Aquitaine, sans dépendance durable à Axion-IA.com.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Dax et dans les Landes ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Dax et des communes voisines : Saint-Paul-lès-Dax, Saint-Pandelon, Narrosse, Tercis-les-Bains. Nous nous déplaçons sur site et travaillons aussi en visio.",
+      q: "Axion-IA.com intervient-il à Dax et dans les Landes ?",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME de Dax et des communes voisines : Saint-Paul-lès-Dax, Saint-Pandelon, Narrosse, Tercis-les-Bains. Nous nous déplaçons sur site et travaillons aussi en visio.",
     },
     {
       q: "Travaillez-vous avec les thermes et l'hôtellerie ?",
@@ -246,7 +246,7 @@ export const DAX_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Dax ?",
-      a: "Dax est à environ 1h de Bordeaux en TGV et à 40 min de Bayonne. Nous nous déplaçons sur site.",
+      a: "Nous intervenons sur site à Dax.",
     },
     {
       q: "Proposez-vous un accompagnement individuel pour les dirigeants ?",

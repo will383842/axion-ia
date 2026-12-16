@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const RABASTENS_COPY: VilleCopy = {
   pitchFr:
-    "Rabastens (81), cité médiévale sur les bords du Tarn au coeur du vignoble de Gaillac, près de 6 000 habitants. Tissu TPE viticoles et artisans, PME services, commerces de bourg, professions libérales et agriculture. Axion-IA accompagne tout le tissu professionnel local du bassin rabastinois.",
+    "Rabastens (81), cité médiévale sur les bords du Tarn au coeur du vignoble de Gaillac, près de 6 000 habitants. Tissu TPE viticoles et artisans, PME services, commerces de bourg, professions libérales et agriculture. Axion-IA.com accompagne tout le tissu professionnel local du bassin rabastinois.",
   pitchEn:
-    "Rabastens (81), cité médiévale sur les bords du Tarn au coeur du vignoble de Gaillac, près de 6 000 habitants. Tissu TPE viticoles et artisans, PME services, commerces de bourg, professions libérales et agriculture. Axion-IA accompagne tout le tissu professionnel local du bassin rabastinois.",
+    "Rabastens (81), cité médiévale sur les bords du Tarn au coeur du vignoble de Gaillac, près de 6 000 habitants. Tissu TPE viticoles et artisans, PME services, commerces de bourg, professions libérales et agriculture. Axion-IA.com accompagne tout le tissu professionnel local du bassin rabastinois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rabastens (81). Nous accompagnons TPE vignerons et artisans, PME de services, commerçants, exploitants agricoles et professions libérales du vignoble tarnais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rabastens (81). Nous accompagnons TPE vignerons et artisans, PME de services, commerçants, exploitants agricoles et professions libérales du vignoble tarnais. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rabastens (81). Nous accompagnons TPE vignerons et artisans, PME de services, commerçants, exploitants agricoles et professions libérales du vignoble tarnais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rabastens (81). Nous accompagnons TPE vignerons et artisans, PME de services, commerçants, exploitants agricoles et professions libérales du vignoble tarnais. Audit sur place sur mesure.",
   seoHook: "viticulture gaillac & agriculture grandes",
   ecosystemFr:
-    "Rabastens (5 867 hab) est une cité médiévale sur les bords du Tarn, au coeur du vignoble AOC Gaillac. Économie mixte viticulture-agriculture, commerces de bourg, artisanat et services. Proximité Toulouse (35 min A68), Albi (30 min), Gaillac (10 min). Commune résidentielle attractive entre Toulouse et Albi.",
+    "Rabastens (5 867 hab) est une cité médiévale sur les bords du Tarn, au coeur du vignoble AOC Gaillac. Économie mixte viticulture-agriculture, commerces de bourg, artisanat et services. Commune résidentielle attractive entre Toulouse et Albi.",
   ecosystemEn:
-    "Rabastens (5 867 hab) est une cité médiévale sur les bords du Tarn, au coeur du vignoble AOC Gaillac. Économie mixte viticulture-agriculture, commerces de bourg, artisanat et services. Proximité Toulouse (35 min A68), Albi (30 min), Gaillac (10 min). Commune résidentielle attractive entre Toulouse et Albi.",
+    "Rabastens (5 867 hab) est une cité médiévale sur les bords du Tarn, au coeur du vignoble AOC Gaillac. Économie mixte viticulture-agriculture, commerces de bourg, artisanat et services. Commune résidentielle attractive entre Toulouse et Albi.",
   distancesFr:
     "Toulouse centre à 35 min (A68). Gaillac à 10 min. Albi à 30 min. Gare SNCF Rabastens-Couffouleux (TER Toulouse-Albi). Aéroport Toulouse-Blagnac à 40 min. Lavaur à 20 min.",
   distancesEn:
@@ -48,8 +48,8 @@ export const RABASTENS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Rabastens ?",
-      a: "Oui, Axion-IA intervient à Rabastens et dans tout le vignoble gaillacois (Gaillac, Lisle-sur-Tarn, Couffouleux, Saint-Sulpice). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Rabastens ?",
+      a: "Oui, Axion-IA.com intervient à Rabastens et dans tout le vignoble gaillacois (Gaillac, Lisle-sur-Tarn, Couffouleux, Saint-Sulpice). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour un vigneron à Rabastens ?",
@@ -57,7 +57,7 @@ export const RABASTENS_COPY: VilleCopy = {
     },
     {
       q: "L'IA peut-elle aider les exploitants agricoles du Tarnais ?",
-      a: "Oui, l'IA optimise gestion parcellaire, prévision récoltes, automatisation comptabilité, suivi PAC, relation fournisseurs. Axion-IA adapte chaque solution au contexte agricole et viticole local.",
+      a: "Oui, l'IA optimise gestion parcellaire, prévision récoltes, automatisation comptabilité, suivi PAC, relation fournisseurs. Axion-IA.com adapte chaque solution au contexte agricole et viticole local.",
     },
     {
       q: "Quels services pour les commerçants de Rabastens ?",

@@ -274,9 +274,8 @@ const OUTILS_EN: ReadonlyArray<readonly [string, number]> = [
 
 const FR: TextesPageGuide = {
   meta: {
-    title: `Guide IA entreprise 2026 · PDF gratuit de ${GUIDE_IA_PAGES} pages`,
-    description:
-      "Le guide gratuit pour décider avant de déployer l'IA : usages qui marchent, coûts réels, données, AI Act, retour sur investissement, et 13 outils à recopier. Envoyé par e-mail.",
+    title: "Guide IA gratuit : décider avant de déployer",
+    description: `Guide IA gratuit : ${GUIDE_IA_PAGES} pages pour décider avant de déployer l’IA. Usages, coûts réels, données, 13 outils à recopier. Reçu par e-mail en quelques minutes.`,
   },
   filAriane: NOM_GUIDE.fr,
   hero: {
@@ -288,7 +287,7 @@ const FR: TextesPageGuide = {
     envoi: "Envoyé par e-mail dans les minutes qui suivent, gratuitement.",
     reperes: ["13 outils à recopier", "Sources publiques citées", "PME, ETI, grands groupes"],
     altCouverture:
-      "Couverture du Guide IA entreprise d'Axion-IA, édition septembre 2026 : tout ce qu'un dirigeant doit savoir avant de déployer l'intelligence artificielle, pour les TPE, PME, ETI et grands groupes.",
+      "Couverture noire du « Guide IA entreprise », édition 2026, avec une sphère orange au centre",
   },
   ensuite: {
     titre: "Ce qui se passe ensuite",
@@ -316,21 +315,21 @@ const FR: TextesPageGuide = {
         src: APERCUS_SRC[5],
         titre: "L'essentiel en une page",
         legende: "10 idées clés, et une seule chose à faire lundi matin selon votre taille.",
-        alt: "Page 5 du guide : les 10 idées clés à retenir avant de déployer l'IA, et une seule chose à faire lundi matin pour une PME, une ETI ou un grand groupe.",
+        alt: "Page 5 du guide : dix idées clés à retenir avant de déployer l'IA, présentées en dix cartes numérotées",
       },
       {
         page: 15,
         src: APERCUS_SRC[15],
         titre: "La matrice des usages par fonction",
         legende: "Par où commencer, service par service, avec la couleur des données.",
-        alt: "Page 15 du guide : tableau des usages éprouvés de l'IA par fonction de l'entreprise, avec la sensibilité des données et la difficulté de chaque usage.",
+        alt: "Page 15 du guide : tableau des usages de l'IA par fonction de l'entreprise, avec niveau de difficulté",
       },
       {
         page: 27,
         src: APERCUS_SRC[27],
         titre: "La gouvernance selon votre taille",
         legende: "Qui décide quoi, du référent de PME au comité de groupe.",
-        alt: "Page 27 du guide : la gouvernance de l'IA selon la taille de l'entreprise, ce qui se décide au niveau du groupe et dans chaque filiale, et un modèle de registre des usages.",
+        alt: "Page 27 du guide : la gouvernance de l'IA selon la taille de l'entreprise, avec un exemple de registre des usages",
       },
       {
         page: 38,
@@ -414,7 +413,7 @@ const FR: TextesPageGuide = {
       ["Titre", "Guide IA entreprise 2026"],
       ["Édition", "Septembre 2026 · version 1"],
       ["Rythme", "Mise à jour semestrielle"],
-      ["Éditeur", "Axion-IA · Grenoble"],
+      ["Éditeur", "Axion-IA.com · France"],
       ["Format", `PDF · ${GUIDE_IA_PAGES} pages · en français`],
       ["Accès", "Gratuit, envoyé par e-mail"],
     ],
@@ -466,7 +465,7 @@ const FR: TextesPageGuide = {
       {
         question: "Puis-je le partager avec mes équipes ?",
         answer:
-          "Oui. La reproduction et la diffusion sont autorisées, en tout ou partie, à condition de citer la source : « Axion-IA, Guide IA entreprise 2026 ».",
+          "Oui. La reproduction et la diffusion sont autorisées, en tout ou partie, à condition de citer la source : « Axion-IA.com, Guide IA entreprise 2026 ».",
       },
       {
         question: "Le guide est-il mis à jour ?",
@@ -480,15 +479,15 @@ const FR: TextesPageGuide = {
     titre: "Passer de la lecture à l'action",
     intro: "Deux étapes, reprises de la dernière page du guide.",
     diagnostic: {
-      titre: "Faire le point en ligne",
+      titre: "Score IA TPE-PME",
       texte:
         "Un questionnaire gratuit, sans inscription, pour situer votre maturité et repérer vos premiers usages.",
-      cta: "Faire le point en ligne",
+      cta: "Score IA TPE-PME",
     },
     appel: {
       titre: "Parler de votre projet",
       texte:
-        "Un diagnostic de 45 minutes, en visio, gratuit et sans engagement, sur votre situation, vos priorités ou vos pilotes en cours.",
+        "Un Diagnostic IA de 45 minutes, en visio, gratuit et sans engagement, sur votre situation, vos priorités ou vos pilotes en cours.",
       cta: "Demander un appel",
     },
   },
@@ -511,7 +510,7 @@ const EN: TextesPageGuide = {
     envoi: "Sent to you by email within minutes, free.",
     reperes: ["13 ready-to-use tools", "Public sources cited", "SMEs, mid-caps, large groups"],
     altCouverture:
-      "Cover of Axion-IA's Enterprise AI guide, September 2026 edition, for SMEs, mid-caps and large groups (in French).",
+      "Cover of Axion-IA.com's Enterprise AI guide, September 2026 edition, for SMEs, mid-caps and large groups (in French).",
   },
   ensuite: {
     titre: "What happens next",
@@ -628,7 +627,7 @@ const EN: TextesPageGuide = {
       ["Title", "Guide IA entreprise 2026"],
       ["Edition", "September 2026 · version 1"],
       ["Updates", "Every six months"],
-      ["Publisher", "Axion-IA · Grenoble"],
+      ["Publisher", "Axion-IA.com · France"],
       ["Format", `PDF · ${GUIDE_IA_PAGES} pages · in French`],
       ["Access", "Free, sent by email"],
     ],
@@ -680,7 +679,7 @@ const EN: TextesPageGuide = {
       {
         question: "Can I share it with my teams?",
         answer:
-          "Yes. Reproduction and sharing are allowed, in whole or in part, with credit to the source: “Axion-IA, Guide IA entreprise 2026”.",
+          "Yes. Reproduction and sharing are allowed, in whole or in part, with credit to the source: “Axion-IA.com, Guide IA entreprise 2026”.",
       },
       {
         question: "Is the guide updated?",
@@ -693,9 +692,9 @@ const EN: TextesPageGuide = {
     titre: "From reading to action",
     intro: "Two steps, taken from the last page of the guide.",
     diagnostic: {
-      titre: "Take stock online",
+      titre: "Score IA TPE-PME",
       texte: "A free questionnaire, no sign-up, to assess your maturity and spot your first uses.",
-      cta: "Take stock online",
+      cta: "Score IA TPE-PME",
     },
     appel: {
       titre: "Talk about your project",

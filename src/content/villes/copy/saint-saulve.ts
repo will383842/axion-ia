@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_SAULVE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Saulve (59), commune de l'agglomération de Valenciennes dans le Hainaut, entre bassin minier et zone industrielle reconvertie. Tissu TPE/PME industrie automobile et ferroviaire, logistique, BTP, services aux entreprises, commerces et professions libérales du Valenciennois. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Saint-Saulve (59), commune de l'agglomération de Valenciennes dans le Hainaut, entre bassin minier et zone industrielle reconvertie. Tissu TPE/PME industrie automobile et ferroviaire, logistique, BTP, services aux entreprises, commerces et professions libérales du Valenciennois. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Saint-Saulve (59), commune de l'agglomération de Valenciennes dans le Hainaut, entre bassin minier et zone industrielle reconvertie. Tissu TPE/PME industrie automobile et ferroviaire, logistique, BTP, services aux entreprises, commerces et professions libérales du Valenciennois. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Saint-Saulve (59), commune de l'agglomération de Valenciennes dans le Hainaut, entre bassin minier et zone industrielle reconvertie. Tissu TPE/PME industrie automobile et ferroviaire, logistique, BTP, services aux entreprises, commerces et professions libérales du Valenciennois. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Saulve (59). Nous accompagnons TPE et PME du Valenciennois : sous-traitance automobile et ferroviaire, logistique, BTP, services aux entreprises, commerces de proximité et professions libérales.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Saulve (59). Nous accompagnons TPE et PME du Valenciennois : sous-traitance automobile et ferroviaire, logistique, BTP, services aux entreprises, commerces de proximité et professions libérales.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Saulve (59). Nous accompagnons TPE et PME du Valenciennois : sous-traitance automobile et ferroviaire, logistique, BTP, services aux entreprises, commerces de proximité et professions libérales.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Saulve (59). Nous accompagnons TPE et PME du Valenciennois : sous-traitance automobile et ferroviaire, logistique, BTP, services aux entreprises, commerces de proximité et professions libérales.",
   ecosystemFr:
     "Saint-Saulve est une commune de l'agglomération de Valenciennes (Hainaut), à la jonction du bassin minier UNESCO et du pôle industriel reconverti du Valenciennois. L'économie locale bénéficie de la dynamique automobile (pôle de compétitivité i-Trans) et ferroviaire, de la logistique, du BTP et des services. Tissu TPE/PME diversifié, commerces de proximité, professions libérales.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const SAINT_SAULVE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Saulve et dans le Valenciennois ?",
-      a: "Oui, Axion-IA intervient à Saint-Saulve et dans toute l'agglomération de Valenciennes (Anzin, Petite-Forêt, Marly, Bruay-sur-l'Escaut, Condé-sur-l'Escaut). Nous intervenons partout en France, sur place ou à distance. Saint-Saulve est à 10 min de la gare TGV de Valenciennes et desservie par les autoroutes A2 et A23.",
+      q: "Axion-IA.com intervient-il à Saint-Saulve et dans le Valenciennois ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Saulve et dans toute l'agglomération de Valenciennes (Anzin, Petite-Forêt, Marly, Bruay-sur-l'Escaut, Condé-sur-l'Escaut). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les TPE et PME de la sous-traitance automobile ?",
@@ -57,7 +57,7 @@ export const SAINT_SAULVE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Saint-Saulve  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du Valenciennois, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics, sans engagement.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du Valenciennois, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics, sans engagement.",
     },
     {
       q: "Quels services IA pour la logistique dans le Valenciennois ?",
@@ -65,7 +65,7 @@ export const SAINT_SAULVE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Saint-Saulve ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Saint-Saulve est à 5 min de Valenciennes centre, 10 min de la gare TGV et desservie par les autoroutes A2/A23. Intervention sur site ou en visio.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site ou en visio.",
     },
   ],
 };

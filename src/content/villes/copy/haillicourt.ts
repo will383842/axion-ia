@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const HAILLICOURT_COPY: VilleCopy = {
   pitchFr:
-    "Haillicourt (62), commune du bassin minier du Pas-de-Calais, reunit pres de 5 060 habitants. Situee entre Bruay-la-Buissiere et Bethune, son economie repose sur les TPE artisanales, les PME de services, le commerce de proximite et les services a la personne. Axion-IA y intervient pour tous types d'activites.",
+    "Haillicourt (62), commune du bassin minier du Pas-de-Calais, reunit pres de 5 060 habitants. Situee entre Bruay-la-Buissiere et Bethune, son economie repose sur les TPE artisanales, les PME de services, le commerce de proximite et les services a la personne. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Haillicourt (62), commune du bassin minier du Pas-de-Calais, reunit pres de 5 060 habitants. Situee entre Bruay-la-Buissiere et Bethune, son economie repose sur les TPE artisanales, les PME de services, le commerce de proximite et les services a la personne. Axion-IA y intervient pour tous types d'activites.",
+    "Haillicourt (62), commune du bassin minier du Pas-de-Calais, reunit pres de 5 060 habitants. Situee entre Bruay-la-Buissiere et Bethune, son economie repose sur les TPE artisanales, les PME de services, le commerce de proximite et les services a la personne. Axion-IA.com y intervient pour tous types d'activites.",
   seoHook: "bassin minier, artisanat & services",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Haillicourt (62). Nous accompagnons les TPE, PME et ETI du bassin minier bethunois : artisans, commercants, prestataires de services et services a la personne. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Haillicourt (62). Nous accompagnons les TPE, PME et ETI du bassin minier bethunois : artisans, commercants, prestataires de services et services a la personne. Audit sur place a partir de {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Haillicourt (62). Nous accompagnons les TPE, PME et ETI du bassin minier bethunois : artisans, commercants, prestataires de services et services a la personne. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Haillicourt (62). Nous accompagnons les TPE, PME et ETI du bassin minier bethunois : artisans, commercants, prestataires de services et services a la personne. Audit sur place a partir de {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Haillicourt est situee dans le bassin minier entre Bruay-la-Buissiere (2 km) et Bethune (8 km). Tissu economique compose de TPE artisanales BTP, PME de services, commerces de centre-bourg, services a la personne et professions de sante. Heritage minier reconverti.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const HAILLICOURT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Haillicourt et dans le bassin minier ?",
-      a: "Oui, Axion-IA intervient a Haillicourt et dans tout le bassin minier (Bruay-la-Buissiere, Bethune, Houdain, Divion). Consultants depuis Lille (1h TER) ou Paris (TGV via Lens 1h45).",
+      q: "Axion-IA.com intervient-il a Haillicourt et dans le bassin minier ?",
+      a: "Oui, Axion-IA.com intervient a Haillicourt et dans tout le bassin minier (Bruay-la-Buissiere, Bethune, Houdain, Divion). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les services a la personne a Haillicourt ?",

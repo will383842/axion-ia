@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_MARCEL_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Marcel (71), commune de l'agglomération de Chalon-sur-Saône en Saône-et-Loire, abrite d'importantes zones industrielles et tertiaires. Tissu TPE/PME industrie, métallurgie, logistique, services aux entreprises, artisans BTP. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Saint-Marcel (71), commune de l'agglomération de Chalon-sur-Saône en Saône-et-Loire, abrite d'importantes zones industrielles et tertiaires. Tissu TPE/PME industrie, métallurgie, logistique, services aux entreprises, artisans BTP. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Saint-Marcel (71), commune de l'agglomération de Chalon-sur-Saône en Saône-et-Loire, abrite d'importantes zones industrielles et tertiaires. Tissu TPE/PME industrie, métallurgie, logistique, services aux entreprises, artisans BTP. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Saint-Marcel (71), commune de l'agglomération de Chalon-sur-Saône en Saône-et-Loire, abrite d'importantes zones industrielles et tertiaires. Tissu TPE/PME industrie, métallurgie, logistique, services aux entreprises, artisans BTP. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Marcel (71). Nous accompagnons tous types d'activités : TPE/PME des zones industrielles Grand Chalon, sous-traitants industrie, logisticiens, artisans BTP et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Marcel (71). Nous accompagnons tous types d'activités : TPE/PME des zones industrielles Grand Chalon, sous-traitants industrie, logisticiens, artisans BTP et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Marcel (71). Nous accompagnons tous types d'activités : TPE/PME des zones industrielles Grand Chalon, sous-traitants industrie, logisticiens, artisans BTP et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Marcel (71). Nous accompagnons tous types d'activités : TPE/PME des zones industrielles Grand Chalon, sous-traitants industrie, logisticiens, artisans BTP et services aux entreprises.",
   seoHook: "agglomération chalon-sur-",
   ecosystemFr:
     "Saint-Marcel est une commune industrielle de l'agglomération Chalon-sur-Saône dotée de zones industrielles majeures. Tissu TPE/PME industrie, métallurgie, sous-traitance, logistique, services aux entreprises, artisanat BTP.",
@@ -48,8 +48,8 @@ export const SAINT_MARCEL_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Marcel et agglomération Chalon ?",
-      a: "Oui, Axion-IA intervient à Saint-Marcel et toute l'agglomération du Grand Chalon (Chalon-sur-Saône, Saint-Rémy, Châtenoy-le-Royal). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Marcel et agglomération Chalon ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Marcel et toute l'agglomération du Grand Chalon (Chalon-sur-Saône, Saint-Rémy, Châtenoy-le-Royal). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles et sous-traitants ?",
@@ -65,7 +65,7 @@ export const SAINT_MARCEL_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Saint-Marcel ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Coûts de déplacement séparés du forfait, tarifs transparents.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Tarifs transparents.",
     },
   ],
 };
