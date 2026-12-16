@@ -16,6 +16,7 @@
 import { unstable_cache } from "next/cache";
 
 import { listMapPoints, listPublishedMembers } from "./collaborateurs";
+import { listPointsProvisoires } from "./provisoire-lecture";
 import { filtrerFichesCarte, type FiltreCarte } from "./carte-filtre";
 import { construireHubEquipe, fichesCarteDepuisPoints, membresIndexablesEquipe } from "./hub";
 import type { FichePublique } from "./types";
@@ -32,8 +33,18 @@ export interface CarteCollaborateurs {
 }
 
 async function lireToutesLesFiches(): Promise<FichePublique[]> {
-  const [membres, points] = await Promise.all([listPublishedMembers(), listMapPoints()]);
-  return construireHubEquipe(membres, points).fichesCarte;
+  const [membres, points, provisoires] = await Promise.all([
+    listPublishedMembers(),
+    listMapPoints(),
+    // Pages provisoires visibles (interrupteurs `equipe.page_provisoire` ET `equipe.provisoire_sur_carte` ; sinon `[]`).
+    // Points seulement : jamais dans les listes du hub, ni dans le plan du site (`membresIndexablesEquipe`).
+    listPointsProvisoires(),
+  ]);
+  const dejaPresents = new Set(points.map((p) => p.slug));
+  return construireHubEquipe(membres, [
+    ...points,
+    ...provisoires.filter((p) => !dejaPresents.has(p.slug)),
+  ]).fichesCarte;
 }
 
 async function lireFichesEnCache(): Promise<FichePublique[]> {
