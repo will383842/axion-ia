@@ -8,6 +8,7 @@
 
 import { taillePourPrompt } from "@/server/content-gen/brand/positionnement";
 import { generate as routerGenerate } from "../providers/provider-router";
+import { maxTokensChemin } from "../providers/blog-claude-budgets";
 import { hashPrompt } from "../provenance/provenance-logger";
 import { retrieve as kbRetrieve } from "../kb-client";
 import { computeReadabilityFr } from "../quality/readability";
@@ -179,7 +180,7 @@ ${sectionChiffresVerifies()}
           blogClaudeRole: "court",
           systemPrompt: SYSTEM_PROMPT + getIntentPromptAddendum(input.targetSearchIntent),
           userPrompt,
-          maxTokens: 5000,
+          maxTokens: maxTokensChemin("faq_standalone", 5000, 12_500),
           temperature: 0.6,
         },
         { controleMeta: true, coutDejaEngageUsd: accumulatedCostUsd },

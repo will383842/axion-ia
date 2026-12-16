@@ -31,6 +31,7 @@ import {
   PATTERN_SEO_META_STATIQUES,
   PATTERN_SEO_GSC_TYPES,
   PATTERN_SEO_APPARENCES,
+  PATTERN_SEO_ETALONNAGE_MARQUE,
   PATTERN_SEO_HOTE,
   PATTERN_SEO_TENDANCES,
   PATTERN_SEO_OPPORTUNITES,
@@ -2145,6 +2146,12 @@ export async function bootRepeatableJobs(): Promise<void> {
       {
         tache: "jsonld-validateur",
         pattern: PATTERN_SEO_JSONLD_VALIDATEUR,
+        tz: FUSEAU_SEO_PILOTAGE,
+      },
+      // P-gsc-5 : à la FIN (un ancien worker ignore le nom). Éteint par `GSC_MARQUE_OFFICIELLE_ENABLED`.
+      {
+        tache: "etalonnage-marque",
+        pattern: PATTERN_SEO_ETALONNAGE_MARQUE,
         tz: FUSEAU_SEO_PILOTAGE,
       },
     ] as const;

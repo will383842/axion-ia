@@ -35,6 +35,7 @@ import { hashPrompt } from "../provenance/provenance-logger";
 import { buildPh3PromptAugmentation } from "../prompt-augmentation";
 import { consigneJourneeIA } from "../knowledge/journee-ia-fiche";
 import { generate as routerGenerate } from "../providers/provider-router";
+import { MAX_TOKENS_EXPANSION_CLAUDE, maxTokensChemin } from "../providers/blog-claude-budgets";
 import { retrieve as kbRetrieve } from "../kb-client";
 import { sanitizeContentGenHtml } from "../shared/html-sanitizer";
 import { parseLlmJson } from "../shared/parse-llm-json";
@@ -313,7 +314,7 @@ ${sectionChiffresVerifies()}## Output attendu (JSON strict, sans balise markdown
         blogClaudeRole: "ecriture",
         systemPrompt: systemPromptWithBrandVoice,
         userPrompt,
-        maxTokens: 8000,
+        maxTokens: maxTokensChemin(config.contentTypeSlug, 8000, MAX_TOKENS_EXPANSION_CLAUDE),
         temperature: iteration === 0 ? 0.7 : iteration === 1 ? 0.5 : 0.3,
       },
       { controleMeta: true, coutDejaEngageUsd: accumulatedCostUsd },
