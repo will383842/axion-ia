@@ -114,7 +114,7 @@ export const NUMERO_DECLARATION_ACTIVITE = "84381100438";
 export const MENTION_DECLARATION_OF = `Enregistré sous le numéro ${NUMERO_DECLARATION_ACTIVITE}. Cet enregistrement ne vaut pas agrément de l’État.`;
 
 /** Le bloc « En bref » de l'accueil (le prix est un jeton). */
-export const EN_BREF_ACCUEIL = `Axion-IA.com, partenaire IA des ${CIBLE_PUBLIQUE} fondé par Williams Jullin, intervient ${ZONE_LANGUES_JOURNEE_IA}. Sa Journée IA se déroule dans les locaux de l’entreprise pour {{PRIX}}. Le matin, l’audit cartographie l’entreprise et repère ses plus gros gains, classés par priorité. L’après-midi, les équipes sont formées sur leurs propres tâches, avec une attestation par participant. Le rapport, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, chiffre ces gains en heures et en euros. Premier pas possible : un Diagnostic IA, un échange gratuit et sans engagement, en visio ou par téléphone.`;
+export const EN_BREF_ACCUEIL = `Axion-IA.com, partenaire IA des ${CIBLE_PUBLIQUE} fondé par Williams Jullin, intervient ${ZONE_LANGUES_JOURNEE_IA}. Sa Journée IA se déroule dans les locaux de l’entreprise pour {{PRIX}}. Le matin, l’audit cartographie l’entreprise et repère ses plus gros gains, classés par priorité. L’après-midi, les équipes sont formées sur leurs propres tâches, avec une attestation par participant. Le rapport, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, chiffre ces gains en heures et en euros. Premier pas possible : un échange gratuit et sans engagement, en visio ou par téléphone.`;
 
 /**
  * La présentation officielle d'Axion-IA.com (décision du dirigeant, 20/11/2026). SOURCE UNIQUE :
