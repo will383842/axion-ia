@@ -346,4 +346,40 @@ describe("tâche sondes", () => {
     expect(serie?.etat).toBe("donnees");
     expect(serie?.points).toEqual([point]);
   });
+
+  it("historique CrUX : une panne d'écriture de l'historique ne fait pas perdre le relevé du jour", async () => {
+    const f = vi.fn(async (url: string) => {
+      if (!String(url).includes("queryHistoryRecord")) return rep("<html></html>");
+      return new Response(
+        JSON.stringify({
+          record: {
+            metrics: { largest_contentful_paint: { percentilesTimeseries: { p75s: [1000] } } },
+            collectionPeriods: [{ lastDate: { year: 2026, month: 12, day: 8 } }],
+          },
+        }),
+        { status: 200 },
+      );
+    });
+    const upsert = vi.fn(async ({ where }: { where: { key: string } }) => {
+      if (where.key === "seo_crux_historique") throw new Error("base indisponible");
+      return {};
+    });
+    const prisma = {
+      contentGenConfig: { upsert, findUnique: vi.fn(async () => null) },
+    } as never;
+    const r = await tacheSondes({
+      prisma,
+      env: { SEO_SONDES_ENABLED: "true", CRUX_API_KEY: "k" },
+      fetcher: f as never,
+      pause: sansPause,
+      lireCertificat: async () => null,
+      maintenant: () => new Date("2026-12-16T07:00:00Z"),
+    });
+    const cles = (upsert.mock.calls as unknown as [{ where: { key: string } }][]).map(
+      (c) => c[0].where.key,
+    );
+    expect(cles).toContain("seo_sondes_dernier");
+    expect(r.issue).toBe("fait");
+    expect(r.issue === "fait" ? r.statuts["cruxHistorique"] : null).toBe("erreur");
+  });
 });

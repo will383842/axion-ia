@@ -154,15 +154,21 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
           series: seriesFinales,
         }),
       ) as object;
-      await deps.prisma.contentGenConfig.upsert({
-        where: { key: CLE_CONFIG_CRUX_HISTORIQUE },
-        create: {
-          key: CLE_CONFIG_CRUX_HISTORIQUE,
-          value: jsonH,
-          description: "Historique CrUX hebdomadaire (p75), remplacé chaque semaine.",
-        },
-        update: { value: jsonH },
-      });
+      // Écriture annexe : une panne ici ne doit pas faire perdre le relevé quotidien des sondes
+      // (écrit plus bas). Statut « erreur » ; le prochain passage retente (releveLe inchangé).
+      try {
+        await deps.prisma.contentGenConfig.upsert({
+          where: { key: CLE_CONFIG_CRUX_HISTORIQUE },
+          create: {
+            key: CLE_CONFIG_CRUX_HISTORIQUE,
+            value: jsonH,
+            description: "Historique CrUX hebdomadaire (p75), remplacé chaque semaine.",
+          },
+          update: { value: jsonH },
+        });
+      } catch {
+        cruxHistorique = { statut: "erreur" };
+      }
     }
   }
   const safeBrowsing = await sans(() =>
