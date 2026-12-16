@@ -38,12 +38,17 @@ import { doubleConditionArticleVerifiee } from "@/server/content-gen/quality/dou
 import { appliquerPointFinalPorte } from "@/server/content-gen/porte-qualite-point-final-io";
 import { appliquerSeoAvantPublication } from "@/server/content-gen/quality/seo-avant-publication-io";
 import { appliquerFaitsAvantPublication } from "@/server/content-gen/quality/faits-avant-publication-io";
+import {
+  chercherDoublonSujet,
+  estJobDuPlan,
+} from "@/server/content-gen/plan-365/controle-doublon-io";
+import { motifEcarteDoublon } from "@/server/content-gen/quality/garde-doublon-sujet";
 import { exigeRelectureHumaine } from "@/server/content-gen/quality/relecture-journee-ia";
 import { analyserArticleCas } from "@/server/content-gen/quality/controle-cas";
 import { publicationSansPreuveFactCheck } from "@/server/content-gen/fact-check/fact-check-claude-drapeau";
 import { Queue, Worker, DelayedError, type Job } from "bullmq";
 import { reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
-import { lirePlafondPublicationEnv } from "./plafond-publication-env";
+import { lirePlafondPublicationEnv, plafondPublicationFixe } from "./plafond-publication-env";
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
 import { slugify } from "@/lib/slug";
@@ -167,13 +172,12 @@ function getQaExtractQueue(): Queue {
 //   < 1000 articles publiés → cap 150/jour (support ~100/jour + marge de drainage)
 //   < 5000 articles publiés → cap 300/jour
 //   ≥ 5000 articles publiés → cap 1000/jour
-// Override explicite prioritaire : env MAX_PUBLISH_PER_DAY, puis ContentGenConfig.
+// Override explicite : env MAX_PUBLISH_PER_DAY et ContentGenConfig (console) ; la plus basse gagne.
 async function getEffectivePublishCap(): Promise<number> {
   const envCap = lirePlafondPublicationEnv(process.env.MAX_PUBLISH_PER_DAY);
-  if (envCap !== null) return envCap;
-  // D-P5-5 follow-up: lire depuis ContentGenConfig (priorite 2, avant rampe)
-  const dbCap = await readContentGenConfig<number>("MAX_PUBLISH_PER_DAY", 0);
-  if (dbCap > 0) return dbCap;
+  const dbCap = await readContentGenConfig<unknown>("MAX_PUBLISH_PER_DAY", 0);
+  const fixe = plafondPublicationFixe(envCap, dbCap);
+  if (fixe !== null) return fixe;
   const totalPublished = await prisma.article.count({ where: { status: "published" } });
   if (totalPublished < 1000) return 150;
   if (totalPublished < 5000) return 300;
@@ -1014,6 +1018,40 @@ async function executePublishPipeline(
       );
       await markPublishJobFailed(reviewQueueId, `duplicate_slug: ${slugCandidate}`);
       await retirerFicheApprouvee(reviewQueueId, "rejected", `[doublon de slug] ${slugCandidate}`);
+      return;
+    }
+  }
+  // Sujet imposé du plan : DERNIER contrôle avant publication, sur le titre et le slug finaux
+  // (le texte rédigé peut avoir dérivé du titre demandé), contre tous les contenus publiés et en
+  // file. Un doublon n'est jamais publié : le job est écarté avec son motif, la fiche rejetée, et
+  // les sujets suivants ne sont pas bloqués. Refresh et article existant : hors champ.
+  if (!refreshArticleId && !existingArticle && estJobDuPlan(cgJob.inputPayload)) {
+    const doublonSujet = await chercherDoublonSujet({
+      titre: title,
+      jobId: cgJob.id,
+      jobCreeLe: cgJob.createdAt,
+    });
+    if (doublonSujet) {
+      const motif = motifEcarteDoublon(doublonSujet, "avant publication");
+      await logStep(cgJob.id, "validation", `Publication refusée : ${motif}`, {
+        duplicate: true,
+        regle: doublonSujet.regle,
+      });
+      try {
+        await prisma.contentGenJob.updateMany({
+          where: {
+            id: cgJob.id,
+            status: { in: ["approved", "publishing", "needs_review"] },
+          },
+          data: { status: "cancelled", errorMessage: motif },
+        });
+      } catch (e) {
+        console.warn(
+          `[publish] could not cancel duplicate job ${cgJob.id}:`,
+          e instanceof Error ? e.message : String(e),
+        );
+      }
+      await retirerFicheApprouvee(reviewQueueId, "rejected", `[doublon] ${doublonSujet.detail}`);
       return;
     }
   }

@@ -5,7 +5,7 @@
  * `repli` (Bing seulement si IndexNow échoue partout) n'envoyait JAMAIS rien à Bing. Les articles
  * partent à l'API Bing directe à chaque ping (volume : quelques URL par publication).
  */
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const hoisted = vi.hoisted(() => ({
   processeur: null as null | ((job: { data: unknown }) => Promise<void>),
@@ -35,6 +35,16 @@ vi.mock("@/server/content-gen/shared/content-gen-alerts", () => ({
 vi.mock("@/server/queue/lib/sentry-worker", () => ({ captureWorkerError: vi.fn() }));
 
 describe("content-indexnow-worker : Bing direct", () => {
+  let startIndexNowWorker: typeof import("../content-indexnow-worker").startIndexNowWorker;
+
+  // L'import froid du worker dépasse le délai par défaut de 5 s sur le runner de CI.
+  beforeAll(async () => {
+    process.env["REDIS_URL"] = "redis://localhost:6379";
+    process.env["INDEXNOW_KEY"] = "k".repeat(32);
+    process.env["NEXT_PUBLIC_SITE_URL"] = "https://axion-ia.com";
+    ({ startIndexNowWorker } = await import("../content-indexnow-worker"));
+  }, 60_000);
+
   beforeEach(() => {
     hoisted.signaler.mockReset();
     hoisted.signaler.mockResolvedValue({
@@ -57,5 +67,5 @@ describe("content-indexnow-worker : Bing direct", () => {
     });
     expect(hoisted.signaler).toHaveBeenCalledTimes(1);
     expect(hoisted.signaler.mock.calls[0]![4]).toMatchObject({ bing: "toujours" });
-  });
+  }, 60_000);
 });

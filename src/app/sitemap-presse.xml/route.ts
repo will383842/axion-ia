@@ -23,6 +23,7 @@
 // `generateSitemaps()` (l'ancien `/sitemap/presse.xml` n'est plus émis).
 
 import sitemap from "@/app/sitemap";
+import { SitemapDbIndisponibleError, reponseSitemap503 } from "@/lib/seo/sitemap-erreur";
 
 // Rendu DYNAMIQUE au runtime (cf. en-tête). Volontairement PAS `force-static` :
 // la version pré-rendue au build stub.invalid serait vide (bug d'origine).
@@ -48,7 +49,16 @@ export async function GET(): Promise<Response> {
   // Réutilise le builder presse existant (default export metadata sitemap). Le
   // filtrage EN (`filterEnIfDisabled`) et les alternates hreflang sont déjà
   // appliqués côté builder → on sérialise tel quel.
-  const entries = await sitemap({ id: Promise.resolve("presse") });
+  let entries: Awaited<ReturnType<typeof sitemap>>;
+  try {
+    entries = await sitemap({ id: Promise.resolve("presse"), strict: true });
+  } catch (err) {
+    if (err instanceof SitemapDbIndisponibleError) {
+      console.error(`[sitemap-presse] ${err.message} — réponse 503`);
+      return reponseSitemap503();
+    }
+    throw err;
+  }
 
   const urlBlocks: string[] = [];
   for (const e of entries) {

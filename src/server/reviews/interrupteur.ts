@@ -33,6 +33,20 @@ export async function lireAffichageAvis(): Promise<boolean> {
   }
 }
 
+/**
+ * Variante stricte pour les routes qui doivent distinguer « éteint » de « panne » (sitemap-avis :
+ * 503 et non 404). Même règle que `lireAffichageAvis`, mais l'erreur de base REMONTE.
+ */
+export async function lireAffichageAvisStrict(): Promise<boolean> {
+  if (isStubBuild()) return false;
+  if (cacheAffichage && Date.now() - cacheAffichage.at < TTL_MS) return cacheAffichage.actif;
+  const ligne = await prisma.siteSetting.findUnique({ where: { key: CLE_AFFICHAGE_AVIS } });
+  const valeur = ligne?.value as { actif?: unknown } | null | undefined;
+  const actif = valeur?.actif === true;
+  cacheAffichage = { at: Date.now(), actif };
+  return actif;
+}
+
 /** Lien d'avis de la fiche Google (vide = pas de bouton). Jamais d'exception. */
 export async function lireLienAvisGoogle(): Promise<string> {
   if (isStubBuild()) return "";

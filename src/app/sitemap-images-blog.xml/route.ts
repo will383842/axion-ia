@@ -19,6 +19,11 @@
 
 import { prisma } from "@/lib/prisma";
 import {
+  SitemapDbIndisponibleError,
+  estPanneBase,
+  reponseSitemap503,
+} from "@/lib/seo/sitemap-erreur";
+import {
   ARTICLE_PLAN_BLOG_WHERE,
   articleEstAuPlanBlog,
   segmentArticleAuPlan,
@@ -64,8 +69,10 @@ async function fetchArticles(): Promise<Row[]> {
       orderBy: { publishedAt: "desc" },
       take: MAX_URLS,
     });
-  } catch {
-    return [];
+  } catch (err) {
+    // Panne ≠ « aucune image » : la route répond 503 (jamais un plan vide en 200).
+    if (!estPanneBase(err)) throw err;
+    throw new SitemapDbIndisponibleError("images-blog");
   }
 }
 
@@ -167,7 +174,16 @@ function blocUrl(pageUrl: string, lastmod: string, imageUrl: string): string {
 }
 
 export async function GET(): Promise<Response> {
-  const rows = await fetchArticles();
+  let rows: Awaited<ReturnType<typeof fetchArticles>>;
+  try {
+    rows = await fetchArticles();
+  } catch (err) {
+    if (err instanceof SitemapDbIndisponibleError) {
+      console.error(`[sitemap-images-blog] ${err.message} — réponse 503`);
+      return reponseSitemap503();
+    }
+    throw err;
+  }
   const actualites = await fetchActualites();
   const casMasques = await slugsCasNonConformes();
   const urlBlocks: string[] = [];
