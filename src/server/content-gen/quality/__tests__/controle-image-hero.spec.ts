@@ -150,3 +150,14 @@ describe("helpers", () => {
     expect(controleImageHeroActif(eteint)).toBe(false);
   });
 });
+
+describe("image d'un autre site", () => {
+  it("Unsplash : motifs notés, aucune barrière (publication non bloquée)", async () => {
+    const r = await controlerImageHero({
+      image: "https://images.unsplash.com/photo-1?w=1080",
+      origine: ORIGINE,
+    });
+    expect(r.motifs).toContain("hote-non-autorise");
+    expect(barriereImageHero(r)).toBeNull();
+  });
+});
