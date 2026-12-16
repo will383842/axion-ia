@@ -1,7 +1,7 @@
 import { ServicesGrid } from "@/components/services/ServicesGrid";
 import { serviceOfficial, type ServiceId } from "@/content/services";
 
-// Strip compact « 5 activités Axion-IA » pour l'espace presse.
+// Strip compact « 5 activités Axion-IA.com » pour l'espace presse.
 //
 // Depuis 2026-07-06, ce composant n'est plus qu'un WRAPPER de `ServicesGrid`
 // (variante `strip`) : la SSOT visuelle (icône + couleur d'accent par service)

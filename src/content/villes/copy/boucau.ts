@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BOUCAU_COPY: VilleCopy = {
   pitchFr:
-    "Boucau (64), commune de l'agglomération de Bayonne sur les bords de l'Adour, 8 968 habitants. Ancien site sidérurgique reconverti, tissu de TPE artisans, PME industrielles, commerces et activités portuaires. Axion-IA collabore avec toutes les structures locales de l'agglomération bayonnaise.",
+    "Boucau (64), commune de l'agglomération de Bayonne sur les bords de l'Adour, 8 968 habitants. Ancien site sidérurgique reconverti, tissu de TPE artisans, PME industrielles, commerces et activités portuaires. Axion-IA.com collabore avec toutes les structures locales de l'agglomération bayonnaise.",
   pitchEn:
-    "Boucau (64), commune de l'agglomération de Bayonne sur les bords de l'Adour, 8 968 habitants. Ancien site sidérurgique reconverti, tissu de TPE artisans, PME industrielles, commerces et activités portuaires. Axion-IA collabore avec toutes les structures locales de l'agglomération bayonnaise.",
+    "Boucau (64), commune de l'agglomération de Bayonne sur les bords de l'Adour, 8 968 habitants. Ancien site sidérurgique reconverti, tissu de TPE artisans, PME industrielles, commerces et activités portuaires. Axion-IA.com collabore avec toutes les structures locales de l'agglomération bayonnaise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Boucau (64). Nous accompagnons TPE, PME et artisans de l'agglomération bayonnaise : industrie, commerce, artisanat, activités portuaires. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Boucau (64). Nous accompagnons TPE, PME et artisans de l'agglomération bayonnaise : industrie, commerce, artisanat, activités portuaires. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Boucau (64). Nous accompagnons TPE, PME et artisans de l'agglomération bayonnaise : industrie, commerce, artisanat, activités portuaires. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Boucau (64). Nous accompagnons TPE, PME et artisans de l'agglomération bayonnaise : industrie, commerce, artisanat, activités portuaires. Audit sur place sur mesure.",
   seoHook: "industrie reconversion & logistique portuaire",
   ecosystemFr:
     "Boucau est une commune de 8 968 habitants sur les bords de l'Adour, en agglomération bayonnaise. Ancien site des Forges de l'Adour reconverti, tissu industriel résiduel, PME logistique portuaire, TPE artisans BTP, commerces de proximité et services. Bassin d'emploi commun Bayonne-Anglet-Biarritz.",
@@ -48,8 +48,8 @@ export const BOUCAU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Boucau et dans l'agglo de Bayonne ?",
-      a: "Oui, Axion-IA intervient à Boucau et dans toute l'agglomération Pays Basque (Bayonne, Anglet, Biarritz, Saint-Pierre-d'Irube, Mouguerre).",
+      q: "Axion-IA.com intervient-il à Boucau et dans l'agglo de Bayonne ?",
+      a: "Oui, Axion-IA.com intervient à Boucau et dans toute l'agglomération Pays Basque (Bayonne, Anglet, Biarritz, Saint-Pierre-d'Irube, Mouguerre).",
     },
     {
       q: "Quels services IA pour les PME industrielles de Boucau ?",

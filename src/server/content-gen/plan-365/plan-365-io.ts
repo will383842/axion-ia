@@ -151,6 +151,10 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
     env: process.env,
     maintenant: () => new Date(),
     compterEnAttenteRelecture: () =>
+      prisma.contentGenJob.count({
+        where: { status: "needs_review", idempotencyKey: { startsWith: PREFIXE_CLE_PLAN_365 } },
+      }),
+    compterFileRelectureTotale: () =>
       prisma.contentGenJob.count({ where: { status: "needs_review" } }),
     compterPlanCreesDepuis: (debut) =>
       prisma.contentGenJob.count({

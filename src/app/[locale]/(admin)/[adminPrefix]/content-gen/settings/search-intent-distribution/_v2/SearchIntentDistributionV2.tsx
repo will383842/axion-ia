@@ -2,6 +2,7 @@
 //
 // Search intent distribution V2 — AdminPageShell + AdminPageHeader + AdminCard.
 
+import { FormulaireAction } from "@/components/admin/content-gen/FormulaireAction";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
 import { updateSearchIntentDistribution } from "@/server/actions/content-gen/policies";
 
@@ -20,7 +21,7 @@ interface Props {
 export function SearchIntentDistributionV2({ cfg }: Props): React.ReactElement {
   async function save(formData: FormData) {
     "use server";
-    await updateSearchIntentDistribution({
+    return updateSearchIntentDistribution({
       informational: Number(formData.get("informational") ?? 0),
       commercial: Number(formData.get("commercial") ?? 0),
       local: Number(formData.get("local") ?? 0),
@@ -39,7 +40,7 @@ export function SearchIntentDistributionV2({ cfg }: Props): React.ReactElement {
       />
 
       <AdminCard>
-        <form action={save}>
+        <FormulaireAction action={save} messageSucces="Réglages enregistrés.">
           <div className="admin-filters-grid">
             {(
               [
@@ -73,7 +74,7 @@ export function SearchIntentDistributionV2({ cfg }: Props): React.ReactElement {
               Enregistrer
             </button>
           </div>
-        </form>
+        </FormulaireAction>
       </AdminCard>
     </AdminPageShell>
   );

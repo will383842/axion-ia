@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const LENS_COPY: VilleCopy = {
   pitchFr:
-    "Lens (32 920 habitants, 62300), sous-préfecture du Pas-de-Calais en région Hauts-de-France, cœur de la Communauté d'agglomération de Lens-Liévin (36 communes, 242 591 habitants), forme avec Douai la 10e agglomération française. Axion-IA, cabinet IA pour TPE et PME francophones, se déplace sur place pour accompagner les artisans, commerçants et PME issues du bassin minier reconverti : santé, logistique, services tertiaires, commerce de détail, métallurgie et industrie agroalimentaire. Notre code est custom (pas de no-code) : automatisation de devis, relances clients, comptes-rendus de chantier, suivi opérationnel. Tarifs publics dès {{price:audit-flash|flat}}.",
+    "Lens (32 920 habitants, 62300), sous-préfecture du Pas-de-Calais en région Hauts-de-France, cœur de la Communauté d'agglomération de Lens-Liévin (36 communes, 242 591 habitants), forme avec Douai la 10e agglomération française. Axion-IA.com, cabinet IA pour TPE et PME francophones, se déplace sur place pour accompagner les artisans, commerçants et PME issues du bassin minier reconverti : santé, logistique, services tertiaires, commerce de détail, métallurgie et industrie agroalimentaire. Notre code est custom (pas de no-code) : automatisation de devis, relances clients, comptes-rendus de chantier, suivi opérationnel. Tarifs publics dès {{price:audit-flash|flat}}.",
   pitchEn:
-    "Lens (32 920 habitants, 62300), sous-préfecture du Pas-de-Calais en région Hauts-de-France, cœur de la Communauté d'agglomération de Lens-Liévin (36 communes, 242 591 habitants), forme avec Douai la 10e agglomération française. Axion-IA, cabinet IA pour TPE et PME francophones, se déplace sur place pour accompagner les artisans, commerçants et PME issues du bassin minier reconverti : santé, logistique, services tertiaires, commerce de détail, métallurgie et industrie agroalimentaire. Notre code est custom (pas de no-code) : automatisation de devis, relances clients, comptes-rendus de chantier, suivi opérationnel. Tarifs publics dès {{price:audit-flash|flat}}.",
+    "Lens (32 920 habitants, 62300), sous-préfecture du Pas-de-Calais en région Hauts-de-France, cœur de la Communauté d'agglomération de Lens-Liévin (36 communes, 242 591 habitants), forme avec Douai la 10e agglomération française. Axion-IA.com, cabinet IA pour TPE et PME francophones, se déplace sur place pour accompagner les artisans, commerçants et PME issues du bassin minier reconverti : santé, logistique, services tertiaires, commerce de détail, métallurgie et industrie agroalimentaire. Notre code est custom (pas de no-code) : automatisation de devis, relances clients, comptes-rendus de chantier, suivi opérationnel. Tarifs publics dès {{price:audit-flash|flat}}.",
   directAnswerFr:
-    "À Lens (62300, Pas-de-Calais, Hauts-de-France), Axion-IA accompagne les TPE et PME du bassin minier reconverti : commerces de centre-ville, artisans BTP, PME logistiques, professionnels de santé, restaurateurs et industries agroalimentaires. Nous déployons des automatisations sur mesure (code custom Node/Python/Postgres, pas de no-code) pour libérer du temps sur les tâches administratives répétitives. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}. Nous nous déplaçons chez vous, partout en France.",
+    "À Lens (62300, Pas-de-Calais, Hauts-de-France), Axion-IA.com accompagne les TPE et PME du bassin minier reconverti : commerces de centre-ville, artisans BTP, PME logistiques, professionnels de santé, restaurateurs et industries agroalimentaires. Nous déployons des automatisations sur mesure (code custom Node/Python/Postgres, pas de no-code) pour libérer du temps sur les tâches administratives répétitives. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}. Nous nous déplaçons chez vous, partout en France.",
   directAnswerEn:
-    "À Lens (62300, Pas-de-Calais, Hauts-de-France), Axion-IA accompagne les TPE et PME du bassin minier reconverti : commerces de centre-ville, artisans BTP, PME logistiques, professionnels de santé, restaurateurs et industries agroalimentaires. Nous déployons des automatisations sur mesure (code custom Node/Python/Postgres, pas de no-code) pour libérer du temps sur les tâches administratives répétitives. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}. Nous nous déplaçons chez vous, partout en France.",
+    "À Lens (62300, Pas-de-Calais, Hauts-de-France), Axion-IA.com accompagne les TPE et PME du bassin minier reconverti : commerces de centre-ville, artisans BTP, PME logistiques, professionnels de santé, restaurateurs et industries agroalimentaires. Nous déployons des automatisations sur mesure (code custom Node/Python/Postgres, pas de no-code) pour libérer du temps sur les tâches administratives répétitives. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}. Nous nous déplaçons chez vous, partout en France.",
   seoHook: "TPE/PME bassin minier Lens-Liévin",
   ecosystemFr:
     "Lens forme avec Liévin, Avion, Sallaumines, Loos-en-Gohelle, Loison-sous-Lens, Éleu-dit-Leauwette et Vendin-le-Vieil le cœur de la Communauté d'agglomération Lens-Liévin. L'écosystème économique, longtemps dominé par l'extraction houillère, s'est reconverti vers la santé, le tertiaire, la logistique, la métallurgie et l'agroalimentaire. L'ouverture du musée Louvre-Lens en décembre 2012 a accéléré la dynamique touristique et culturelle locale. Le tissu local est dominé par les TPE et PME, avec quelques ETI industrielles.",
@@ -52,7 +52,7 @@ export const LENS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Lens et l'agglomération Lens-Liévin ont basculé du charbon vers les services et la logistique : la plate-forme trimodale Delta 3 à Dourges (rail, route, voie d'eau, ~330 000 m² d'entrepôts) héberge les opérations de Décathlon, Kiabi, Leroy Merlin, Dachser ou Oxybul, et le Centre Hospitalier de Lens reste le premier employeur du territoire avec environ 2 500 salariés. Axion-IA conçoit à Lens des sites web et plateformes SaaS augmentés par l'IA pour ce tissu logistique, e-commerce, santé et touristique : portails transporteurs, suivi de commandes, vitrines marchandes multi-CMS, chatbots RAG — code custom, hébergement en Union européenne et conformité RGPD, sans verrou éditeur.",
+        hero: "Lens et l'agglomération Lens-Liévin ont basculé du charbon vers les services et la logistique : la plate-forme trimodale Delta 3 à Dourges (rail, route, voie d'eau, ~330 000 m² d'entrepôts) héberge les opérations de Décathlon, Kiabi, Leroy Merlin, Dachser ou Oxybul, et le Centre Hospitalier de Lens reste le premier employeur du territoire avec environ 2 500 salariés. Axion-IA.com conçoit à Lens des sites web et plateformes SaaS augmentés par l'IA pour ce tissu logistique, e-commerce, santé et touristique : portails transporteurs, suivi de commandes, vitrines marchandes multi-CMS, chatbots RAG — code custom, hébergement en Union européenne et conformité RGPD, sans verrou éditeur.",
         whyHere: [
           "La logistique e-commerce structure l'économie locale autour de Delta 3 et du pôle Euralogistic (campus CCI Artois) : nos sites et SaaS IA y adressent des besoins concrets — portails d'expédition, suivi colis temps réel, OMS/WMS, automatisation des avis d'expédition pour les flux Décathlon, Kiabi ou Dachser.",
           "Le Centre Hospitalier de Lens et le tissu santé/action sociale (premier secteur d'emploi du bassin) appellent des plateformes web RGPD strictes : prise de rendez-vous, portails patients, documentation interne — hébergement de données en Union européenne, jamais de SaaS no-code américain non maîtrisé.",
@@ -83,7 +83,7 @@ export const LENS_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne et passation",
             detail:
-              "Recette sur site à Lens, mise en production avec hébergement en Union européenne, formation de vos équipes et remise de la documentation. Vous gardez la main complète sur le code et l'infrastructure, sans dépendance contractuelle à Axion-IA.",
+              "Recette sur site à Lens, mise en production avec hébergement en Union européenne, formation de vos équipes et remise de la documentation. Vous gardez la main complète sur le code et l'infrastructure, sans dépendance contractuelle à Axion-IA.com.",
           },
         ],
         pricing: [
@@ -138,7 +138,7 @@ export const LENS_COPY: VilleCopy = {
           "Code custom (UX/UI, mobile, e-commerce multi-CMS et briques IA), hébergement des données en Union européenne et conformité RGPD par défaut, DPA sur demande. Devis remis à partir de 24 à 48 heures selon la complexité, kick-off sur site à Lens ou sur Delta 3 / Euralogistic à Dourges. Vous restez propriétaire intégral du code et de l'infrastructure : la plateforme est reprenable par vos équipes ou tout prestataire des Hauts-de-France, sans dépendance contractuelle ni verrou éditeur.",
       },
       en: {
-        hero: "Lens and the Lens-Liévin agglomeration have shifted from coal to services and logistics: the Delta 3 trimodal platform in Dourges (rail, road, waterway, ~330,000 sq m of warehouses) hosts the operations of Décathlon, Kiabi, Leroy Merlin, Dachser and Oxybul, while Lens Hospital remains the territory's largest employer with around 2,500 staff. In Lens, Axion-IA designs AI-augmented websites and SaaS platforms for this logistics, e-commerce, healthcare and tourism fabric: carrier portals, order tracking, multi-CMS storefronts, RAG chatbots — custom code, European Union hosting and GDPR compliance, with no vendor lock-in.",
+        hero: "Lens and the Lens-Liévin agglomeration have shifted from coal to services and logistics: the Delta 3 trimodal platform in Dourges (rail, road, waterway, ~330,000 sq m of warehouses) hosts the operations of Décathlon, Kiabi, Leroy Merlin, Dachser and Oxybul, while Lens Hospital remains the territory's largest employer with around 2,500 staff. In Lens, Axion-IA.com designs AI-augmented websites and SaaS platforms for this logistics, e-commerce, healthcare and tourism fabric: carrier portals, order tracking, multi-CMS storefronts, RAG chatbots — custom code, European Union hosting and GDPR compliance, with no vendor lock-in.",
         whyHere: [
           "E-commerce logistics structures the local economy around Delta 3 and the Euralogistic hub (CCI Artois campus): our AI websites and SaaS address concrete needs — shipping portals, real-time parcel tracking, OMS/WMS, automated dispatch notices for Décathlon, Kiabi or Dachser flows.",
           "Lens Hospital and the wider healthcare/social sector (the basin's top employment sector) require strict GDPR-compliant web platforms: appointment booking, patient portals, internal documentation — data hosted in the European Union, never an unmastered US no-code SaaS.",
@@ -169,7 +169,7 @@ export const LENS_COPY: VilleCopy = {
           {
             step: "Acceptance, go-live and handover",
             detail:
-              "Acceptance on site in Lens, go-live with European Union hosting, team training and documentation handover. You retain full control of the code and infrastructure, with no contractual dependency on Axion-IA.",
+              "Acceptance on site in Lens, go-live with European Union hosting, team training and documentation handover. You retain full control of the code and infrastructure, with no contractual dependency on Axion-IA.com.",
           },
         ],
         pricing: [
@@ -228,7 +228,7 @@ export const LENS_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA pour une intervention à Lens ?",
+      q: "Quels sont les tarifs Axion-IA.com pour une intervention à Lens ?",
       a: "Audit sur place dès {{price:audit-flash|flat}} (4 heures sur site), intervention dès {{price:intervention-4h|flat}}, implémentation IA dès {{price:impl-poc|entry}}. Tarifs publics consultables sur axion-ia.com/tarifs, sans coût d'abonnement caché.",
     },
     {
@@ -236,11 +236,11 @@ export const LENS_COPY: VilleCopy = {
       a: "Nous intervenons à Lens sous 5 jours ouvrés après validation. Nous nous déplaçons chez vous, partout en France.",
     },
     {
-      q: "Axion-IA couvre-t-il Liévin, Avion ou Loos-en-Gohelle autour de Lens ?",
+      q: "Axion-IA.com couvre-t-il Liévin, Avion ou Loos-en-Gohelle autour de Lens ?",
       a: "Oui, nous couvrons l'ensemble de la Communauté d'agglomération Lens-Liévin (36 communes) : Liévin, Avion, Sallaumines, Loos-en-Gohelle, Loison-sous-Lens, Éleu-dit-Leauwette et Vendin-le-Vieil notamment.",
     },
     {
-      q: "Comment Axion-IA assure-t-il la conformité RGPD à Lens ?",
+      q: "Comment Axion-IA.com assure-t-il la conformité RGPD à Lens ?",
       a: "Hébergement des données en France, DPA contractuel, minimisation des données collectées, documentation des traitements. Le code étant custom (pas de SaaS no-code US), vous restez maître de l'infrastructure.",
     },
     {

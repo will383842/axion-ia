@@ -1,3 +1,4 @@
+import type * as React from "react";
 import { Link } from "@/i18n/navigation";
 import { nomsRegions, villesPhares } from "@/lib/equipe/villes-phares";
 import { HAUTEUR_CARTE, LARGEUR_CARTE } from "@/lib/equipe/geo";
@@ -24,12 +25,27 @@ const LIBELLES_LEGENDE: Readonly<Record<Categorie, string>> = {
   partenaire: "Partenaires",
 };
 
+/** Position en pour cent de la carte : les repères sont des éléments HTML, à taille fixe (comme la maquette). */
+function positionCss(p: PointCarte): React.CSSProperties {
+  const pct = (v: number, max: number) =>
+    `${Math.min(100, Math.max(0, (v / max) * 100)).toFixed(1)}%`;
+  return {
+    "--x": pct(p.x, LARGEUR_CARTE),
+    "--y": pct(p.y, HAUTEUR_CARTE),
+    // Même position en nombre (0 à 1) : l'étiquette du téléphone reste à 8 px des bords de la carte.
+    "--xn": Math.min(1, Math.max(0, p.x / LARGEUR_CARTE)).toFixed(3),
+  } as React.CSSProperties;
+}
+
 export function ReseauFiche({
   ville,
+  prenom,
   carte,
   ici,
 }: {
   ville?: string | undefined;
+  /** Prénom de la personne : l'étiquette « Prénom · vous êtes ici » au-dessus de son point. */
+  prenom?: string | undefined;
   /** Points réels de la carte des membres (même source que le hub) ; absent ou vide : villes où Axion-IA.com intervient. */
   carte?: DonneesCarte | undefined;
   /** Position de la personne dont on lit la page (ville choisie seulement). */
@@ -86,20 +102,7 @@ export function ReseauFiche({
             <path d={FOND_FRANCE_PATH} className="frl" />
             <path d={FOND_FRANCE_PATH} fill="url(#fiche-pts)" />
             {avecMembres
-              ? metropole.map((a) => {
-                  const cat = a.personnes[0]?.categorie;
-                  if (!cat) return null;
-                  return (
-                    <g key={a.ancre} transform={`translate(${a.centre.x - 11},${a.centre.y - 11})`}>
-                      <FormeCategorie
-                        forme={CATEGORIES[cat].forme}
-                        couleur={varCss(jetonsDe(cat).forme)}
-                        contour="var(--color-bg)"
-                        taille={22}
-                      />
-                    </g>
-                  );
-                })
+              ? null
               : villes.map((v) =>
                   v.point ? (
                     <circle
@@ -111,8 +114,35 @@ export function ReseauFiche({
                     />
                   ) : null,
                 )}
-            {ici ? <circle cx={ici.x} cy={ici.y} r={16} className="pin-ici" /> : null}
           </svg>
+          {avecMembres
+            ? metropole.map((a) => {
+                const cat = a.personnes[0]?.categorie;
+                if (!cat) return null;
+                return (
+                  <span key={a.ancre} className="pt-m" style={positionCss(a.centre)}>
+                    <FormeCategorie
+                      forme={CATEGORIES[cat].forme}
+                      couleur={varCss(jetonsDe(cat).forme)}
+                      contour="var(--color-bg)"
+                      taille={26}
+                    />
+                  </span>
+                );
+              })
+            : null}
+          {ici ? (
+            <span className="pin-ici-h" style={positionCss(ici)}>
+              <svg viewBox="0 0 36 36" width="38" height="38" aria-hidden="true" focusable="false">
+                <use href="#m-pin" />
+              </svg>
+            </span>
+          ) : null}
+          {ici && prenom ? (
+            <span className="ici-l" aria-hidden="true" style={positionCss(ici)}>
+              {prenom} · vous êtes ici
+            </span>
+          ) : null}
         </div>
         <div className="rt">
           <dl className={avecMembres ? "rn rn3" : "rn"} aria-label="Axion-IA.com en chiffres">
@@ -160,13 +190,14 @@ export function ReseauFiche({
               {ici ? (
                 <li>
                   <svg
-                    viewBox="0 0 20 20"
-                    width="20"
-                    height="20"
+                    viewBox="0 0 36 36"
+                    width="30"
+                    height="30"
                     aria-hidden="true"
                     focusable="false"
+                    className="pin-ici-u"
                   >
-                    <circle cx="10" cy="10" r="7" className="pin-ici" />
+                    <use href="#m-pin" />
                   </svg>
                   Vous êtes ici
                 </li>

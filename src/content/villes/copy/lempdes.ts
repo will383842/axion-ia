@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LEMPDES_COPY: VilleCopy = {
   pitchFr:
-    "Lempdes (63), commune de l'est de l'agglomération clermontoise en Puy-de-Dôme, dispose d'une zone d'activités importante à proximité immédiate de l'aéroport Clermont-Ferrand Auvergne. Logistique aéroportuaire, zones d'activités industrielles, PME tertiaires, TPE artisanat, commerces. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Lempdes (63), commune de l'est de l'agglomération clermontoise en Puy-de-Dôme, dispose d'une zone d'activités importante à proximité immédiate de l'aéroport Clermont-Ferrand Auvergne. Logistique aéroportuaire, zones d'activités industrielles, PME tertiaires, TPE artisanat, commerces. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Lempdes (63), commune de l'est de l'agglomération clermontoise en Puy-de-Dôme, dispose d'une zone d'activités importante à proximité immédiate de l'aéroport Clermont-Ferrand Auvergne. Logistique aéroportuaire, zones d'activités industrielles, PME tertiaires, TPE artisanat, commerces. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Lempdes (63), commune de l'est de l'agglomération clermontoise en Puy-de-Dôme, dispose d'une zone d'activités importante à proximité immédiate de l'aéroport Clermont-Ferrand Auvergne. Logistique aéroportuaire, zones d'activités industrielles, PME tertiaires, TPE artisanat, commerces. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lempdes (63). Nous accompagnons TPE et PME : entreprises logistique aéroportuaire, PME industrielles et tertiaires des zones d'activités, artisans, commerçants et sociétés de services de l'est clermontois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lempdes (63). Nous accompagnons TPE et PME : entreprises logistique aéroportuaire, PME industrielles et tertiaires des zones d'activités, artisans, commerçants et sociétés de services de l'est clermontois.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lempdes (63). Nous accompagnons TPE et PME : entreprises logistique aéroportuaire, PME industrielles et tertiaires des zones d'activités, artisans, commerçants et sociétés de services de l'est clermontois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lempdes (63). Nous accompagnons TPE et PME : entreprises logistique aéroportuaire, PME industrielles et tertiaires des zones d'activités, artisans, commerçants et sociétés de services de l'est clermontois.",
   seoHook: "logistique aéroportuaire & zones d'activités",
   ecosystemFr:
     "Lempdes bénéficie d'une localisation stratégique à l'est de Clermont-Ferrand, à proximité immédiate de l'aéroport Clermont-Ferrand Auvergne. La commune concentre des zones d'activités importantes avec logistique aéroportuaire, PME industrielles, sociétés tertiaires et bureaux. Tissu TPE artisanat actif, commerces de proximité. Accès rapide Pont-du-Château et Cournon-d'Auvergne.",
@@ -48,8 +48,8 @@ export const LEMPDES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Lempdes et est Clermont ?",
-      a: "Oui, Axion-IA intervient à Lempdes et toute la zone est de l'agglomération clermontoise (Pont-du-Château, Cournon-d'Auvergne, Aulnat). Couverture étendue Clermont Auvergne Métropole et périmètre aéroport.",
+      q: "Axion-IA.com intervient-il à Lempdes et est Clermont ?",
+      a: "Oui, Axion-IA.com intervient à Lempdes et toute la zone est de l'agglomération clermontoise (Pont-du-Château, Cournon-d'Auvergne, Aulnat). Couverture étendue Clermont Auvergne Métropole et périmètre aéroport.",
     },
     {
       q: "Accompagnez-vous les entreprises de logistique aéroportuaire ?",
@@ -64,7 +64,7 @@ export const LEMPDES_COPY: VilleCopy = {
       a: "Pour les TPE artisans et commerçants à Lempdes, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : automatisation devis, agents IA prise de RDV, gestion stocks, classification documents.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Lempdes ?",
+      q: "Comment se déroule une mission Axion-IA.com à Lempdes ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

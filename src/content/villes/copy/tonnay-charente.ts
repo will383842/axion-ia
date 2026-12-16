@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const TONNAY_CHARENTE_COPY: VilleCopy = {
   pitchFr:
-    "Tonnay-Charente (17), commune en bords de Charente en Charente-Maritime, connue pour son pont suspendu historique. Tissu de TPE artisans, PME industrielles et logistiques, commerces de proximité, agriculture et services. Axion-IA répond aux besoins des activités professionnelles présentes du bassin Rochefort-Tonnay.",
+    "Tonnay-Charente (17), commune en bords de Charente en Charente-Maritime, connue pour son pont suspendu historique. Tissu de TPE artisans, PME industrielles et logistiques, commerces de proximité, agriculture et services. Axion-IA.com répond aux besoins des activités professionnelles présentes du bassin Rochefort-Tonnay.",
   pitchEn:
-    "Tonnay-Charente (17), commune en bords de Charente en Charente-Maritime, connue pour son pont suspendu historique. Tissu de TPE artisans, PME industrielles et logistiques, commerces de proximité, agriculture et services. Axion-IA répond aux besoins des activités professionnelles présentes du bassin Rochefort-Tonnay.",
+    "Tonnay-Charente (17), commune en bords de Charente en Charente-Maritime, connue pour son pont suspendu historique. Tissu de TPE artisans, PME industrielles et logistiques, commerces de proximité, agriculture et services. Axion-IA.com répond aux besoins des activités professionnelles présentes du bassin Rochefort-Tonnay.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tonnay-Charente (17). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles et logistiques, agriculteurs, commerçants et indépendants de cette commune stratégique entre Rochefort et La Rochelle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tonnay-Charente (17). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles et logistiques, agriculteurs, commerçants et indépendants de cette commune stratégique entre Rochefort et La Rochelle.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tonnay-Charente (17). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles et logistiques, agriculteurs, commerçants et indépendants de cette commune stratégique entre Rochefort et La Rochelle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tonnay-Charente (17). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles et logistiques, agriculteurs, commerçants et indépendants de cette commune stratégique entre Rochefort et La Rochelle.",
   seoHook: "bassin rochefort-tonnay",
   ecosystemFr:
     "Tonnay-Charente est une commune en bords de Charente, entre Rochefort et Saintes, connue pour son pont suspendu classé. Zones d'activités industrielles et logistiques, agriculture (céréales, vignes), TPE artisans BTP, commerces de proximité, port fluvial historique.",
@@ -48,8 +48,8 @@ export const TONNAY_CHARENTE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Tonnay-Charente ?",
-      a: "Oui, Axion-IA intervient à Tonnay-Charente et tout le bassin Rochefort-Tonnay. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Tonnay-Charente ?",
+      a: "Oui, Axion-IA.com intervient à Tonnay-Charente et tout le bassin Rochefort-Tonnay. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les PME logistiques à Tonnay-Charente ?",

@@ -62,6 +62,25 @@ describe("GET /equipe/photo/[fichier]", () => {
     // interrupteur du logo éteint (aucun réglage) : la variante avec logo n'est pas servie
   });
 
+  it("(1b) ETag fort, 304 sur If-None-Match identique, 200 si l'ETag diffère", async () => {
+    m.findFirst.mockResolvedValue(ok);
+    const r = await appel(`${NOM}.webp`);
+    const etag = r.headers.get("etag");
+    expect(etag).toBe('"1a2b3c4d-1024-webp-n"');
+    const get = (inm: string) =>
+      GET(new Request("http://x", { headers: { "If-None-Match": inm } }), {
+        params: Promise.resolve({ fichier: `${NOM}.webp` }),
+      });
+    const r304 = await get(etag as string);
+    expect(r304.status).toBe(304);
+    expect(r304.headers.get("etag")).toBe(etag);
+    expect(r304.headers.get("cache-control")).toBe("public, max-age=300, s-maxage=300");
+    expect(await r304.text()).toBe("");
+    const r200 = await get('"autre"');
+    expect(r200.status).toBe(200);
+    expect(Buffer.from(await r200.arrayBuffer()).toString()).toBe("octets-webp");
+  });
+
   it("(2) avif : image/avif", async () => {
     m.findFirst.mockResolvedValue(ok);
     const r = await appel(`${NOM}.avif`);

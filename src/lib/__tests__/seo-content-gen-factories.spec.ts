@@ -21,9 +21,9 @@ import {
 const MANON_FIXTURE = {
   slug: "manon",
   displayName: "Manon",
-  jobTitle: "Plume éditoriale d'Axion-IA",
+  jobTitle: "Plume éditoriale d'Axion-IA.com",
   photoUrl1024: "/auteurs/manon.png",
-  photoAlt: "Manon — portrait du personnage éditorial fictif d'Axion-IA",
+  photoAlt: "Manon — portrait du personnage éditorial fictif d'Axion-IA.com",
   knowsAbout: ["Intelligence artificielle opérationnelle"],
   personaDisclaimer: "Manon est une persona éditoriale fictive.",
 };
@@ -54,7 +54,7 @@ describe("buildPersonManonJsonLd", () => {
     const ld = buildPersonManonJsonLd(MANON_FIXTURE);
     expect(ld["@type"]).toBe("Organization");
     expect(ld["@id"]).toMatch(/\/fr\/equipe\/manon#person$/);
-    expect(ld["name"]).toBe("Plume IA d'Axion-IA");
+    expect(ld["name"]).toBe("Plume IA d'Axion-IA.com");
     expect(ld["sameAs"]).toBeUndefined(); // doctrine v2.1 — zéro réseau social
   });
 
@@ -131,7 +131,7 @@ describe("buildQAPageJsonLd", () => {
       locale: "fr",
       publishedAt: "2026-05-14",
     });
-    expect(ld["@type"]).toBe("QAPage");
+    expect(ld["@type"]).toBe("WebPage");
     const main = ld["mainEntity"] as Record<string, unknown>;
     expect(main["@type"]).toBe("Question");
     const speakable = ld["speakable"] as Record<string, unknown>;

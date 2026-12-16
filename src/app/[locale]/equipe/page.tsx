@@ -1,5 +1,5 @@
 /**
- * Hub `/fr/equipe` — « L'équipe d'Axion-IA ».
+ * Hub `/fr/equipe` — « L'équipe d'Axion-IA.com ».
  *
  * Liste les personnes par catégorie (une catégorie vide n'a pas de section) : Williams
  * (statique, toujours en tête de Direction) puis les collaborateurs publiés en base. La carte
@@ -17,7 +17,7 @@ import { routing, type Locale } from "@/i18n/routing";
 import { JsonLdGraph } from "@/components/marketing/JsonLdGraph";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { HubShell } from "@/components/equipe/hub-maquette/HubShell";
-import { CarteHub, ListeParRegion } from "@/components/equipe/hub-maquette/CarteHub";
+import { CarteHub } from "@/components/equipe/hub-maquette/CarteHub";
 import {
   HeroHub,
   SectionCarte,
@@ -33,10 +33,11 @@ import { buildProductMetadata } from "@/lib/seo";
 import { buildEquipeHubJsonLd } from "@/lib/seo/equipe-hub-jsonld";
 import { FOUNDER } from "@/lib/brand";
 import { preparerCarte } from "@/components/equipe/carte-donnees";
+import { lireCarteCollaborateurs } from "@/lib/equipe/carte-source";
 import type { Categorie } from "@/lib/equipe/types";
 import { construireHubEquipe } from "@/lib/equipe/hub";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
-import { listMapPoints, listPublishedMembers } from "@/lib/equipe/collaborateurs";
+import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import { lireHubsIndexables } from "@/lib/equipe/hubs-type-lecture";
 import {
   HUB_APPORTEURS_LIEN,
@@ -64,7 +65,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: "/equipe",
-    // Le titre porte la marque : pas de second « · Axion-IA » apposé.
+    // Le titre porte la marque : pas de second « · Axion-IA.com » apposé.
     title: HUB_META_TITRE,
     description: HUB_META_DESCRIPTION,
     alternates: { fr: "/equipe" },
@@ -77,9 +78,10 @@ export default async function HubEquipePage({ params }: Props) {
   setRequestLocale(locale as Locale);
 
   // Lectures stub-aware : sur la base stub, `[]` sans appeler Prisma (Williams reste présent).
-  const [membres, points, miniFiches, hubsType] = await Promise.all([
+  const [membres, laCarte, miniFiches, hubsType] = await Promise.all([
     listPublishedMembers(),
-    listMapPoints(),
+    // G7 : la carte vient de la source unique (cache `carte-collaborateurs`, expiré à chaque publication).
+    lireCarteCollaborateurs(),
     // Petite fiche de la carte : éteinte par défaut (`equipe.mini_fiche_carte`), visible au plus tard 1 h après (ISR).
     interrupteurEquipeActif(CLES_EQUIPE.miniFicheCarte),
     // F2 : hubs par type INDEXABLES (N ≥ 2) ; interrupteur `equipe.hubs_par_type` éteint → `[]`, page inchangée.
@@ -88,16 +90,16 @@ export default async function HubEquipePage({ params }: Props) {
   // Section → hub de son type, seulement quand le type de la base correspond exactement à la catégorie.
   const hubDeSection = (id: string): string | null =>
     hubsType.find((h) => h.type.slug.replaceAll("_", "-") === id)?.hubSlug ?? null;
-  const hub = construireHubEquipe(membres, points);
-  const { sections, fichesCarte, indexables } = hub;
+  const hub = construireHubEquipe(membres, []);
+  const { sections, indexables } = hub;
+  const fichesCarte = laCarte.fiches;
   // Le titre de la carte n'est rendu que si au moins un point est réellement placé.
   const carte = preparerCarte(fichesCarte, [], { avecDirigeant: false });
   const pointsCarte = carte.total;
   const nbVilles = carte.regions.reduce((n, r) => n + r.villes.length, 0);
   // Williams est présenté dans « Qui dirige » : il ne compte pas parmi les collaborateurs de la grille.
-  const nbCollaborateurs = sections
-    .flatMap((s) => s.fiches)
-    .filter((f) => !f.estDirigeantPrincipal).length;
+  const fichesCompteur = sections.flatMap((s) => s.fiches).filter((f) => !f.estDirigeantPrincipal);
+  const nbCollaborateurs = fichesCompteur.length;
   const groupes: GroupePersonnes[] = sections.map(({ categorie, fiches: groupe }) => {
     const hubSection = hubDeSection(categorie.id);
     return {
@@ -120,6 +122,7 @@ export default async function HubEquipePage({ params }: Props) {
         reponse={HUB_REPONSE}
         majIso={HUB_DATE_MAJ}
         nbCollaborateurs={nbCollaborateurs}
+        accordsCollaborateurs={fichesCompteur.map((f) => f.accord)}
         nbVilles={nbVilles}
         carteDispo={pointsCarte > 0}
         appelHref="/appel"
@@ -137,8 +140,11 @@ export default async function HubEquipePage({ params }: Props) {
             fiches={fichesCarte}
             miniFiches={miniFiches}
             hrefFiche={(slug) => `/${locale}/equipe/${slug}`}
+            taille="grande"
+            avecListe
+            // Cette page émet déjà son propre ItemList : jamais deux sur la même page.
+            jsonLd={false}
           />
-          <ListeParRegion fiches={fichesCarte} hrefFiche={(slug) => `/${locale}/equipe/${slug}`} />
         </SectionCarte>
       ) : null}
 

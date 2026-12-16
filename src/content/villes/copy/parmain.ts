@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PARMAIN_COPY: VilleCopy = {
   pitchFr:
-    "Parmain (95), commune résidentielle verdoyante des bords de l'Oise dans le Val-d'Oise, offre un cadre de vie privilégié à proximité de L'Isle-Adam et de la forêt. Tissu TPE commerces et artisanat, PME services, professions libérales, restauration, services à la personne. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Parmain (95), commune résidentielle verdoyante des bords de l'Oise dans le Val-d'Oise, offre un cadre de vie privilégié à proximité de L'Isle-Adam et de la forêt. Tissu TPE commerces et artisanat, PME services, professions libérales, restauration, services à la personne. Axion-IA.com y mène ses missions auprès des organisations locales.",
   pitchEn:
-    "Parmain (95), commune résidentielle verdoyante des bords de l'Oise dans le Val-d'Oise, offre un cadre de vie privilégié à proximité de L'Isle-Adam et de la forêt. Tissu TPE commerces et artisanat, PME services, professions libérales, restauration, services à la personne. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Parmain (95), commune résidentielle verdoyante des bords de l'Oise dans le Val-d'Oise, offre un cadre de vie privilégié à proximité de L'Isle-Adam et de la forêt. Tissu TPE commerces et artisanat, PME services, professions libérales, restauration, services à la personne. Axion-IA.com y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Parmain (95). Nous accompagnons TPE et PME : commerçants et artisans locaux, PME services bords de l'Oise, professions libérales, restaurateurs, prestataires services à la personne vallée de l'Oise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Parmain (95). Nous accompagnons TPE et PME : commerçants et artisans locaux, PME services bords de l'Oise, professions libérales, restaurateurs, prestataires services à la personne vallée de l'Oise. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Parmain (95). Nous accompagnons TPE et PME : commerçants et artisans locaux, PME services bords de l'Oise, professions libérales, restaurateurs, prestataires services à la personne vallée de l'Oise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Parmain (95). Nous accompagnons TPE et PME : commerçants et artisans locaux, PME services bords de l'Oise, professions libérales, restaurateurs, prestataires services à la personne vallée de l'Oise. Audit sur place sur mesure.",
   seoHook: "commerce détail & services aux",
   ecosystemFr:
     "Parmain est une commune résidentielle verdoyante des bords de l'Oise, voisine de L'Isle-Adam, appréciée pour son cadre de vie boisé et sa qualité de vie. Tissu TPE commerces et artisanat, PME services, professions libérales, restauration, services à la personne.",
@@ -48,8 +48,8 @@ export const PARMAIN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Parmain et vallée de l'Oise ?",
-      a: "Oui, Axion-IA intervient à Parmain et dans toute la vallée de l'Oise (L'Isle-Adam, Beaumont-sur-Oise, Cergy-Pontoise).",
+      q: "Axion-IA.com intervient-il à Parmain et vallée de l'Oise ?",
+      a: "Oui, Axion-IA.com intervient à Parmain et dans toute la vallée de l'Oise (L'Isle-Adam, Beaumont-sur-Oise, Cergy-Pontoise).",
     },
     {
       q: "Travaillez-vous avec les commerçants et artisans de Parmain ?",
@@ -64,7 +64,7 @@ export const PARMAIN_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Parmain ?",
+      q: "Comment se déroule une mission Axion-IA.com à Parmain ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

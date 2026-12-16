@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const PAVILLY_COPY: VilleCopy = {
   pitchFr:
-    "Pavilly (76), commune du pays de Caux en Seine-Maritime, reunit pres de 6 030 habitants. Bourg-centre entre Rouen et Yvetot, elle accueille des TPE de services, des commerces de proximite, des artisans, des professions liberales et des acteurs agricoles. Axion-IA y intervient pour tous types d'activites.",
+    "Pavilly (76), commune du pays de Caux en Seine-Maritime, reunit pres de 6 030 habitants. Bourg-centre entre Rouen et Yvetot, elle accueille des TPE de services, des commerces de proximite, des artisans, des professions liberales et des acteurs agricoles. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Pavilly (76), commune du pays de Caux en Seine-Maritime, reunit pres de 6 030 habitants. Bourg-centre entre Rouen et Yvetot, elle accueille des TPE de services, des commerces de proximite, des artisans, des professions liberales et des acteurs agricoles. Axion-IA y intervient pour tous types d'activites.",
+    "Pavilly (76), commune du pays de Caux en Seine-Maritime, reunit pres de 6 030 habitants. Bourg-centre entre Rouen et Yvetot, elle accueille des TPE de services, des commerces de proximite, des artisans, des professions liberales et des acteurs agricoles. Axion-IA.com y intervient pour tous types d'activites.",
   seoHook: "commerce, artisanat & pays de Caux",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Pavilly (76). Nous accompagnons les TPE, PME et independants du pays de Caux : commercants, artisans, professions liberales, prestataires de services et exploitants agricoles. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Pavilly (76). Nous accompagnons les TPE, PME et independants du pays de Caux : commercants, artisans, professions liberales, prestataires de services et exploitants agricoles. Audit sur place a partir de {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Pavilly (76). Nous accompagnons les TPE, PME et independants du pays de Caux : commercants, artisans, professions liberales, prestataires de services et exploitants agricoles. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Pavilly (76). Nous accompagnons les TPE, PME et independants du pays de Caux : commercants, artisans, professions liberales, prestataires de services et exploitants agricoles. Audit sur place a partir de {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Pavilly est un bourg-centre du pays de Caux, a mi-chemin entre Rouen et Yvetot. Pole de services et de commerce pour un bassin rural : commerces de proximite, artisanat, professions liberales, TPE de services et activites agricoles. Acces D6015 et proximite A150.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const PAVILLY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Pavilly et dans le pays de Caux ?",
-      a: "Oui, Axion-IA intervient a Pavilly et dans tout le pays de Caux (Barentin, Yvetot, Duclair). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il a Pavilly et dans le pays de Caux ?",
+      a: "Oui, Axion-IA.com intervient a Pavilly et dans tout le pays de Caux (Barentin, Yvetot, Duclair). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les commercants de Pavilly ?",

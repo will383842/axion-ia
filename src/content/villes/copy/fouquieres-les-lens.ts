@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const FOUQUIERES_LES_LENS_COPY: VilleCopy = {
   pitchFr:
-    "Fouquieres-les-Lens (62), commune du bassin minier du Pas-de-Calais, reunit pres de 6 090 habitants. Situee aux portes de Lens, son economie repose sur les TPE de services, les PME commerciales, l'artisanat et les activites de proximite. Axion-IA y intervient pour tous types d'activites.",
+    "Fouquieres-les-Lens (62), commune du bassin minier du Pas-de-Calais, reunit pres de 6 090 habitants. Situee aux portes de Lens, son economie repose sur les TPE de services, les PME commerciales, l'artisanat et les activites de proximite. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Fouquieres-les-Lens (62), commune du bassin minier du Pas-de-Calais, reunit pres de 6 090 habitants. Situee aux portes de Lens, son economie repose sur les TPE de services, les PME commerciales, l'artisanat et les activites de proximite. Axion-IA y intervient pour tous types d'activites.",
+    "Fouquieres-les-Lens (62), commune du bassin minier du Pas-de-Calais, reunit pres de 6 090 habitants. Situee aux portes de Lens, son economie repose sur les TPE de services, les PME commerciales, l'artisanat et les activites de proximite. Axion-IA.com y intervient pour tous types d'activites.",
   seoHook: "bassin minier, services & commerce",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Fouquieres-les-Lens (62). Nous accompagnons les TPE, PME et ETI du bassin minier lensois : artisans, commercants, prestataires de services et professions liberales. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Fouquieres-les-Lens (62). Nous accompagnons les TPE, PME et ETI du bassin minier lensois : artisans, commercants, prestataires de services et professions liberales. Audit sur place a partir de {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Fouquieres-les-Lens (62). Nous accompagnons les TPE, PME et ETI du bassin minier lensois : artisans, commercants, prestataires de services et professions liberales. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Fouquieres-les-Lens (62). Nous accompagnons les TPE, PME et ETI du bassin minier lensois : artisans, commercants, prestataires de services et professions liberales. Audit sur place a partir de {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Fouquieres-les-Lens jouxte Lens (3 km) dans le bassin minier. Tissu economique compose de TPE de services, PME commerciales, artisans BTP, professions liberales et petits commerces de proximite. Beneficie du dynamisme de l'agglomeration lensoise et du Louvre-Lens.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const FOUQUIERES_LES_LENS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Fouquieres-les-Lens et dans le Lensois ?",
-      a: "Oui, Axion-IA intervient a Fouquieres-les-Lens et dans toute l'agglomeration lensoise (Lens, Lievin, Henin-Beaumont, Noyelles-sous-Lens). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il a Fouquieres-les-Lens et dans le Lensois ?",
+      a: "Oui, Axion-IA.com intervient a Fouquieres-les-Lens et dans toute l'agglomeration lensoise (Lens, Lievin, Henin-Beaumont, Noyelles-sous-Lens). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les artisans de Fouquieres-les-Lens ?",

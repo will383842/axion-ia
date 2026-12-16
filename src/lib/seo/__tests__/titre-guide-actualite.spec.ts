@@ -20,12 +20,12 @@ async function titreRendu(titre: string) {
     ogType: "article",
   });
   const t = meta.title;
-  return typeof t === "string" ? `${t} · Axion-IA` : (t as { absolute: string }).absolute;
+  return typeof t === "string" ? `${t} · Axion-IA.com` : (t as { absolute: string }).absolute;
 }
 
-describe("guides — libellé « · Guide Axion-IA »", () => {
+describe("guides — libellé « · Guide Axion-IA.com »", () => {
   it("titre court : le libellé est conservé (≤ 60)", () => {
-    expect(titreGuideAvecLibelle(titreDe(30))).toBe(`${titreDe(30)} · Guide Axion-IA`);
+    expect(titreGuideAvecLibelle(titreDe(30))).toBe(`${titreDe(30)} · Guide Axion-IA.com`);
   });
 
   it("titre moyen (le libellé ferait dépasser 60) : titre seul, puis règle du blog", async () => {
@@ -48,7 +48,7 @@ describe("actualités — la page ne précolle plus la marque", () => {
       path.join(process.cwd(), "src/app/[locale]/actualites/[slug]/page.tsx"),
       "utf8",
     );
-    expect(src).not.toMatch(/t\.metaTitle \?\? `\$\{t\.title\} · Axion-IA`/);
+    expect(src).not.toMatch(/t\.metaTitle \?\? `\$\{t\.title\} · Axion-IA.com`/);
     expect(src).toMatch(/title: t\.metaTitle \?\? t\.title,/);
   });
 

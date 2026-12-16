@@ -77,7 +77,11 @@ describe("plafonds de poids apporteur : les deux rouges", () => {
     const tout = JSON.parse(
       readFileSync(join(RACINE, "scripts/ci/plafonds-poids-apporteur.json"), "utf8"),
     ).routes as Record<string, { mesure_ko: number; plafond_ko: number }>;
-    for (const r of ["/[locale]/equipe/[slug]", "/[locale]/devenir-commercial-ia"]) {
+    for (const r of [
+      "/[locale]/equipe",
+      "/[locale]/equipe/[slug]",
+      "/[locale]/devenir-commercial-ia",
+    ]) {
       expect(tout[r], r).toBeDefined();
       expect(tout[r]!.plafond_ko).toBeCloseTo(tout[r]!.mesure_ko + 5, 1);
     }
@@ -94,6 +98,18 @@ describe("plafonds de poids apporteur : les deux rouges", () => {
     const r = lance(VERIF, faux({ sauf: "/[locale]/devenir-commercial-ia" }));
     expect(r.status).toBe(1);
     expect(r.stderr).toContain("plafond sans page mesurée");
+  });
+
+  // ZA-W2 : le hub est contrôlé en correspondance exacte (pas ses sous-routes hors préfixes).
+  it("rouge : le hub /equipe n'est plus mesuré", () => {
+    const r = lance(VERIF, faux({ sauf: "/[locale]/equipe" }));
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain("/[locale]/equipe");
+  });
+
+  it("vert : /equipe/retrait/… reste hors périmètre (exact, pas préfixe)", () => {
+    const r = lance(VERIF, faux({ en_plus: ["/[locale]/equipe/retrait/[jeton]"] }));
+    expect(r.status).toBe(0); // hors périmètre : /equipe/retrait n'est ni exact ni sous un préfixe
   });
 
   it("vert : une page hors des trois préfixes n'a pas à avoir de plafond", () => {

@@ -37,9 +37,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: "/avis/deposer",
-    title: "Déposer un avis client · Axion-IA",
+    title: "Déposer un avis client · Axion-IA.com",
     description:
-      "Partagez votre retour d'expérience sur Axion-IA. Chaque avis est vérifié par notre équipe avant publication (authenticité contrôlée, conforme RGPD).",
+      "Partagez votre retour d'expérience sur Axion-IA.com. Chaque avis est vérifié par notre équipe avant publication (authenticité contrôlée, conforme RGPD).",
     alternates: { fr: "/avis/deposer", en: "/avis/deposer" },
   });
 }
@@ -56,8 +56,9 @@ export default async function DeposerAvisPage({ params }: Props) {
   const webPageJsonLd = buildWebPageJsonLd({
     locale,
     path: "/avis/deposer",
-    name: "Déposer un avis client · Axion-IA",
-    description: "Formulaire de dépôt d'un avis client Axion-IA, vérifié avant publication (RGPD).",
+    name: "Déposer un avis client · Axion-IA.com",
+    description:
+      "Formulaire de dépôt d'un avis client Axion-IA.com, vérifié avant publication (RGPD).",
     speakable: true,
   });
 
@@ -88,7 +89,7 @@ export default async function DeposerAvisPage({ params }: Props) {
         titleEm="avis"
         titleAs="h1"
         tone="halo-warm"
-        description="Votre retour compte. Partagez votre expérience avec Axion-IA — chaque avis est vérifié avant publication."
+        description="Votre retour compte. Partagez votre expérience avec Axion-IA.com — chaque avis est vérifié avant publication."
       >
         <Breadcrumbs
           items={[

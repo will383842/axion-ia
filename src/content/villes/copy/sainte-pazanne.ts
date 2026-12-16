@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINTE_PAZANNE_COPY: VilleCopy = {
   pitchFr:
-    "Sainte-Pazanne (44), bourg central du Pays de Retz en Loire-Atlantique, carrefour entre Nantes, Pornic et Machecoul. Tissu TPE artisans et commerçants, PME services et bâtiment, exploitations agricoles, professions libérales, services de santé. Axion-IA accompagne entreprises et indépendants du Pays de Retz.",
+    "Sainte-Pazanne (44), bourg central du Pays de Retz en Loire-Atlantique, carrefour entre Nantes, Pornic et Machecoul. Tissu TPE artisans et commerçants, PME services et bâtiment, exploitations agricoles, professions libérales, services de santé. Axion-IA.com accompagne entreprises et indépendants du Pays de Retz.",
   pitchEn:
-    "Sainte-Pazanne (44), bourg central du Pays de Retz en Loire-Atlantique, carrefour entre Nantes, Pornic et Machecoul. Tissu TPE artisans et commerçants, PME services et bâtiment, exploitations agricoles, professions libérales, services de santé. Axion-IA accompagne entreprises et indépendants du Pays de Retz.",
+    "Sainte-Pazanne (44), bourg central du Pays de Retz en Loire-Atlantique, carrefour entre Nantes, Pornic et Machecoul. Tissu TPE artisans et commerçants, PME services et bâtiment, exploitations agricoles, professions libérales, services de santé. Axion-IA.com accompagne entreprises et indépendants du Pays de Retz.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sainte-Pazanne (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME services et bâtiment, exploitations agricoles, professions libérales et services de santé du Pays de Retz.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sainte-Pazanne (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME services et bâtiment, exploitations agricoles, professions libérales et services de santé du Pays de Retz.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sainte-Pazanne (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME services et bâtiment, exploitations agricoles, professions libérales et services de santé du Pays de Retz.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sainte-Pazanne (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME services et bâtiment, exploitations agricoles, professions libérales et services de santé du Pays de Retz.",
   seoHook: "artisanat commerce & bâtiment construction",
   ecosystemFr:
     "Sainte-Pazanne est le bourg central du Pays de Retz, carrefour routier entre Nantes, Pornic et Machecoul. Tissu TPE artisans, commerçants, PME bâtiment et services, exploitations agricoles, professions libérales et services de santé. Dynamisme résidentiel et commercial.",
@@ -48,8 +48,8 @@ export const SAINTE_PAZANNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Sainte-Pazanne et Pays de Retz ?",
-      a: "Oui, Axion-IA intervient à Sainte-Pazanne et tout le Pays de Retz (Pornic, Machecoul, Chaumes-en-Retz, Saint-Philbert-de-Grand-Lieu). Nous intervenons partout en France, sur place ou à distance. Couverture complète sud-ouest Loire-Atlantique.",
+      q: "Axion-IA.com intervient-il à Sainte-Pazanne et Pays de Retz ?",
+      a: "Oui, Axion-IA.com intervient à Sainte-Pazanne et tout le Pays de Retz (Pornic, Machecoul, Chaumes-en-Retz, Saint-Philbert-de-Grand-Lieu). Nous intervenons partout en France, sur place ou à distance. Couverture complète sud-ouest Loire-Atlantique.",
     },
     {
       q: "Accompagnez-vous les PME du bâtiment à Sainte-Pazanne ?",

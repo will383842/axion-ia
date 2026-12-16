@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLE_LA_GRAND_COPY: VilleCopy = {
   pitchFr:
-    "Ville-la-Grand (74), commune frontalière de Haute-Savoie dans l'agglomération Annemasse au coeur du Grand Genève. Position stratégique à 10 min de Genève, tissu services transfrontaliers, PME tertiaires, commerces, TPE artisanat BTP, zones d'activités économiques. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Ville-la-Grand (74), commune frontalière de Haute-Savoie dans l'agglomération Annemasse au coeur du Grand Genève. Position stratégique à 10 min de Genève, tissu services transfrontaliers, PME tertiaires, commerces, TPE artisanat BTP, zones d'activités économiques. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Ville-la-Grand (74), commune frontalière de Haute-Savoie dans l'agglomération Annemasse au coeur du Grand Genève. Position stratégique à 10 min de Genève, tissu services transfrontaliers, PME tertiaires, commerces, TPE artisanat BTP, zones d'activités économiques. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Ville-la-Grand (74), commune frontalière de Haute-Savoie dans l'agglomération Annemasse au coeur du Grand Genève. Position stratégique à 10 min de Genève, tissu services transfrontaliers, PME tertiaires, commerces, TPE artisanat BTP, zones d'activités économiques. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ville-la-Grand (74). Nous accompagnons TPE et PME : prestataires services transfrontaliers Grand Genève, PME tertiaires, commerçants, artisans BTP, entreprises des zones d'activités de l'agglomération Annemasse.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ville-la-Grand (74). Nous accompagnons TPE et PME : prestataires services transfrontaliers Grand Genève, PME tertiaires, commerçants, artisans BTP, entreprises des zones d'activités de l'agglomération Annemasse.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ville-la-Grand (74). Nous accompagnons TPE et PME : prestataires services transfrontaliers Grand Genève, PME tertiaires, commerçants, artisans BTP, entreprises des zones d'activités de l'agglomération Annemasse.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ville-la-Grand (74). Nous accompagnons TPE et PME : prestataires services transfrontaliers Grand Genève, PME tertiaires, commerçants, artisans BTP, entreprises des zones d'activités de l'agglomération Annemasse.",
   seoHook: "agglomération annemasse",
   ecosystemFr:
     "Ville-la-Grand est une commune frontalière de l'agglomération Annemasse, au coeur du Grand Genève franco-suisse. Tissu services transfrontaliers (conseil, comptabilité, logistique), PME tertiaires, commerces, TPE artisanat BTP, zones d'activités à forte dynamique économique.",
@@ -48,8 +48,8 @@ export const VILLE_LA_GRAND_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Ville-la-Grand et Grand Genève ?",
-      a: "Oui, Axion-IA intervient à Ville-la-Grand et dans tout le Grand Genève (Annemasse, Genève).",
+      q: "Axion-IA.com intervient-il à Ville-la-Grand et Grand Genève ?",
+      a: "Oui, Axion-IA.com intervient à Ville-la-Grand et dans tout le Grand Genève (Annemasse, Genève).",
     },
     {
       q: "Tarifs audit IA à Ville-la-Grand  : quel budget prévoir ?",

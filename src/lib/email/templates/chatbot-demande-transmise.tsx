@@ -32,7 +32,7 @@ const COPY = {
     rappel:
       "Vous avez demandé à être recontacté depuis notre assistant. Votre demande est arrivée et une personne de l'équipe vous répondra.",
     question:
-      "Votre question a été transmise à un membre de l'équipe : l'assistant n'avait pas de réponse fiable à vous donner, et nous préférons vous répondre juste plutôt que vite.",
+      "Votre question a été transmise à une personne de l'équipe Axion-IA.com : l'assistant n'avait pas de réponse fiable à vous donner, et nous préférons vous répondre juste plutôt que vite.",
     delai: "Nous répondons en général sous deux jours ouvrés.",
     rappelExtrait: "Votre message :",
     contact: "Pour ajouter quelque chose, répondez simplement à ce message.",

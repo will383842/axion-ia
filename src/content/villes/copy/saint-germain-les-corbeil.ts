@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_GERMAIN_LES_CORBEIL_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Germain-lès-Corbeil (91), commune résidentielle des bords de Seine à 29 km au sud-est de Paris, bénéficie de la proximité d'Évry-Courcouronnes (préfecture) et de Corbeil-Essonnes. Tissu TPE artisans, PME de services, commerces et professions libérales. Axion-IA y mène ses missions auprès des organisations locales de la vallée de Seine essonnienne.",
+    "Saint-Germain-lès-Corbeil (91), commune résidentielle des bords de Seine à 29 km au sud-est de Paris, bénéficie de la proximité d'Évry-Courcouronnes (préfecture) et de Corbeil-Essonnes. Tissu TPE artisans, PME de services, commerces et professions libérales. Axion-IA.com y mène ses missions auprès des organisations locales de la vallée de Seine essonnienne.",
   pitchEn:
-    "Saint-Germain-lès-Corbeil (91), commune résidentielle des bords de Seine à 29 km au sud-est de Paris, bénéficie de la proximité d'Évry-Courcouronnes (préfecture) et de Corbeil-Essonnes. Tissu TPE artisans, PME de services, commerces et professions libérales. Axion-IA y mène ses missions auprès des organisations locales de la vallée de Seine essonnienne.",
+    "Saint-Germain-lès-Corbeil (91), commune résidentielle des bords de Seine à 29 km au sud-est de Paris, bénéficie de la proximité d'Évry-Courcouronnes (préfecture) et de Corbeil-Essonnes. Tissu TPE artisans, PME de services, commerces et professions libérales. Axion-IA.com y mène ses missions auprès des organisations locales de la vallée de Seine essonnienne.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Germain-lès-Corbeil (91). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, professions libérales, PME de services aux entreprises, indépendants et structures de la vallée de Seine entre Corbeil-Essonnes et Évry-Courcouronnes.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Germain-lès-Corbeil (91). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, professions libérales, PME de services aux entreprises, indépendants et structures de la vallée de Seine entre Corbeil-Essonnes et Évry-Courcouronnes.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Germain-lès-Corbeil (91). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, professions libérales, PME de services aux entreprises, indépendants et structures de la vallée de Seine entre Corbeil-Essonnes et Évry-Courcouronnes.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Germain-lès-Corbeil (91). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, professions libérales, PME de services aux entreprises, indépendants et structures de la vallée de Seine entre Corbeil-Essonnes et Évry-Courcouronnes.",
   seoHook: "artisanat second & commerce proximité",
   ecosystemFr:
     "Saint-Germain-lès-Corbeil (7 469 hab) s'inscrit dans le bassin d'emploi Évry-Corbeil au sud de l'Essonne. Commune résidentielle en bord de Seine, elle bénéficie de la dynamique économique d'Évry-Courcouronnes (préfecture, Génopole) et de Corbeil-Essonnes. Tissu TPE artisanat, commerces, professions libérales et PME de services.",
@@ -48,8 +48,8 @@ export const SAINT_GERMAIN_LES_CORBEIL_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Germain-lès-Corbeil ?",
-      a: "Oui, Axion-IA intervient à Saint-Germain-lès-Corbeil et toute la vallée de Seine essonnienne (Corbeil-Essonnes, Évry-Courcouronnes, Ris-Orangis, Soisy-sur-Seine). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Germain-lès-Corbeil ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Germain-lès-Corbeil et toute la vallée de Seine essonnienne (Corbeil-Essonnes, Évry-Courcouronnes, Ris-Orangis, Soisy-sur-Seine). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Tarifs audit IA à Saint-Germain-lès-Corbeil  : quel budget prévoir ?",
@@ -61,10 +61,10 @@ export const SAINT_GERMAIN_LES_CORBEIL_COPY: VilleCopy = {
     },
     {
       q: "Quels services pour les PME autour d'Évry-Corbeil ?",
-      a: "Pour les PME du bassin Évry-Corbeil, nous proposons les 5 services Axion-IA : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure.",
+      a: "Pour les PME du bassin Évry-Corbeil, nous proposons les 5 services Axion-IA.com : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure.",
     },
     {
-      q: "Axion-IA respecte-t-il le RGPD lors de ses missions à Saint-Germain-lès-Corbeil ?",
+      q: "Axion-IA.com respecte-t-il le RGPD lors de ses missions à Saint-Germain-lès-Corbeil ?",
       a: "Oui, toutes nos missions respectent strictement le RGPD. Les données restent hébergées en France, nos consultants signent un accord de confidentialité, et nous auditons la conformité IA de vos outils existants.",
     },
   ],

@@ -2,94 +2,92 @@ import type { FicheTextes } from "../types";
 import { APPEL_DIAGNOSTIC } from "./commun";
 
 /**
- * S07 : les textes de `TEXTES-CLIENTS-CLARTE.md` § S07. Aucun montant : tout est sur devis. Aucune durée (le
- * catalogue n'en donne pas pour le pilote). Vocabulaire retiré : agents, CRM et ERP, intégrations, sans code,
- * cas d’usage, déploiement transverse, grand programme.
+ * S07 « Mettre l'IA au travail » : les textes de la MAQUETTE validée par Will
+ * (`docs/maquettes-reference/fiches/S07-mise-en-place.html`), mot pour mot. Aucun montant : tout est sur devis.
+ * Aucune durée. La page est dessinée sur mesure (`rendu/s07-mise-en-place.tsx`), qui lit aussi les trois
+ * constantes ci-dessous (cachet, formats de mission, étapes) : `FicheTextes` ne les exprime pas.
  */
+
+/** Le cachet rond du hero : « Pilote » en grand, « d’abord » en dessous. */
+export const CACHET_S07 = { grand: "Pilote", petit: "d’abord" } as const;
+
+/** Titre de la bande des six tuiles : le mot en italique est l'accent. */
+export const TITRE_TUILES_S07 = { avant: "Ce que nous ", accent: "mettons en place" } as const;
+
+/** « Quatre formats de mission » : le format, puis ce qu'il couvre. */
+export const TITRE_FORMATS_S07 = {
+  avant: "Quatre ",
+  accent: "formats",
+  apres: " de mission",
+} as const;
+export const FORMATS_S07: readonly { format: string; texte: string }[] = [
+  { format: "Pilote IA", texte: "Un cas d’usage prioritaire" },
+  { format: "PME", texte: "Plusieurs cas, équipes formées" },
+  { format: "ETI", texte: "Déploiement transverse" },
+  { format: "Grand programme", texte: "Programme annuel" },
+];
+
+/** « Comment ça se passe » : trois étapes numérotées. */
+export const TITRE_ETAPES_S07 = { avant: "Comment ", accent: "ça se passe" } as const;
+export const ETAPES_S07: readonly string[] = [
+  "Nous choisissons un cas d’usage prioritaire avec vous.",
+  "Nous réalisons un pilote, que vous testez en conditions réelles.",
+  "Nous étendons ce qui fonctionne, puis nous en assurons la maintenance.",
+];
+
+/** La pastille sous les étapes. */
+export const PASTILLE_S07 = "Sur devis";
+
 export function ficheMiseEnPlace(): FicheTextes {
   return {
     cle: "mise-en-place",
     titreDocument: "Mise en place · Axion-IA.com",
     carteStyle: "tuiles",
+    contactCompact: true,
     hero: {
-      avant: "Les tâches répétitives, ",
-      accent: "faites par l’IA",
+      avant: "Mettre l’IA ",
+      accent: "au travail",
       apres: "",
-      chapo: "Axion-IA.com installe l’IA dans vos outils, et l’essaie d’abord sur un cas.",
+      chapo: "Un pilote d’abord, pour essayer avant de généraliser.",
       pastilles: [],
-      arche: "IA",
-      hauteur: 60,
+      arche: "",
     },
-    avant: [
-      {
-        type: "note",
-        largeur: 136, // l'arche du bandeau descend sous le bas du bandeau, à droite
-        texte:
-          "Nous installons l’outil d’IA dans votre entreprise, relié à vos logiciels. Exemple : un assistant qui lit les bons de commande reçus par e-mail et les saisit dans votre logiciel.",
-      },
-    ],
+    avant: [],
     cartes: [
       {
-        numero: "1",
-        titre: "Assistants",
-        texte: "Ils font à votre place une tâche qui revient chaque jour.",
+        numero: "A",
+        titre: "Assistants et agents",
+        texte: "Des assistants qui prennent en charge des tâches répétitives.",
       },
       {
-        numero: "2",
-        titre: "Assistant pour vos clients",
-        texte: "Il répond à leurs questions sur votre site.",
+        numero: "B",
+        titre: "Chatbot",
+        texte: "Un assistant sur votre site, jour et nuit, sans refaire le site.",
       },
       {
-        numero: "3",
-        titre: "Vos logiciels de gestion et de suivi clients",
-        texte: "L’IA branchée sur ceux que vous avez déjà.",
+        numero: "C",
+        titre: "CRM et ERP",
+        texte: "L’IA reliée aux outils que vous utilisez déjà.",
       },
       {
-        numero: "4",
+        numero: "D",
         titre: "Documents",
-        texte: "Lire, trier et rédiger vos documents courants.",
+        texte: "Lecture, tri et rédaction de vos documents courants.",
       },
       {
-        numero: "5",
-        titre: "Logiciels reliés",
-        texte: "Une information saisie une fois passe partout.",
+        numero: "E",
+        titre: "Intégrations",
+        texte: "Vos logiciels reliés entre eux, sans ressaisie.",
       },
       {
-        numero: "6",
-        titre: "Automatisations simples",
-        texte: "Sans gros développement.",
+        numero: "F",
+        titre: "Sans code",
+        texte: "Des automatisations simples, sans développement lourd.",
       },
     ],
-    apres: [
-      {
-        type: "note",
-        titre: "D’abord un essai. ",
-        texte:
-          "Nous choisissons avec vous la tâche qui rapporte le plus et nous l’installons. Vos équipes l’essaient en conditions réelles.",
-      },
-      {
-        type: "note",
-        titre: "Puis on étend ce qui marche. ",
-        texte:
-          "Plusieurs tâches et formation de vos équipes (PME), déploiement dans toute l’entreprise (ETI), programme annuel (grands groupes).",
-      },
-      {
-        type: "note",
-        titre: "Et on l’entretient. ",
-        texte: "Contrat de maintenance possible, sur devis.",
-      },
-      {
-        type: "note",
-        texte:
-          "Des outils qui tournent dans vos logiciels, essayés sur un vrai cas avant d’être étendus.",
-        pastille: "Sur devis",
-      },
-      {
-        type: "note",
-        texte:
-          "Vous ne savez pas par où commencer : la Journée IA repère vos 3 à 5 meilleures tâches. Son prix est déduit d’un devis de mise en place signé ensuite, sous conditions (voir la fiche Journée IA).",
-      },
-    ],
+    apres: [],
     appel: APPEL_DIAGNOSTIC,
+    bonus:
+      "Sites vitrines et boutiques en ligne (Shopify, WooCommerce, PrestaShop, WordPress, Magento ou autre). Hébergement en Union européenne, conforme RGPD ; vos contenus ne servent pas à entraîner de modèle tiers.",
   };
 }

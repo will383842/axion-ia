@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CORNEBARRIEU_COPY: VilleCopy = {
   pitchFr:
-    "Cornebarrieu (31), commune à proximité immédiate de l'aéroport Toulouse-Blagnac, près de 9 000 habitants. Tissu TPE et PME aéronautiques, sous-traitants industriels, services aux entreprises, professions libérales, commerces. Axion-IA répond aux besoins de toutes les entreprises du pôle aéroportuaire toulousain.",
+    "Cornebarrieu (31), commune à proximité immédiate de l'aéroport Toulouse-Blagnac, près de 9 000 habitants. Tissu TPE et PME aéronautiques, sous-traitants industriels, services aux entreprises, professions libérales, commerces. Axion-IA.com répond aux besoins de toutes les entreprises du pôle aéroportuaire toulousain.",
   pitchEn:
-    "Cornebarrieu (31), commune à proximité immédiate de l'aéroport Toulouse-Blagnac, près de 9 000 habitants. Tissu TPE et PME aéronautiques, sous-traitants industriels, services aux entreprises, professions libérales, commerces. Axion-IA répond aux besoins de toutes les entreprises du pôle aéroportuaire toulousain.",
+    "Cornebarrieu (31), commune à proximité immédiate de l'aéroport Toulouse-Blagnac, près de 9 000 habitants. Tissu TPE et PME aéronautiques, sous-traitants industriels, services aux entreprises, professions libérales, commerces. Axion-IA.com répond aux besoins de toutes les entreprises du pôle aéroportuaire toulousain.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cornebarrieu (31). Nous accompagnons TPE et PME aéronautiques, sous-traitants industriels, professions libérales et commerçants du pôle aéroportuaire Toulouse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cornebarrieu (31). Nous accompagnons TPE et PME aéronautiques, sous-traitants industriels, professions libérales et commerçants du pôle aéroportuaire Toulouse. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cornebarrieu (31). Nous accompagnons TPE et PME aéronautiques, sous-traitants industriels, professions libérales et commerçants du pôle aéroportuaire Toulouse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cornebarrieu (31). Nous accompagnons TPE et PME aéronautiques, sous-traitants industriels, professions libérales et commerçants du pôle aéroportuaire Toulouse. Audit sur place sur mesure.",
   seoHook: "TPE & PME Hte-Garonne",
   ecosystemFr:
     "Cornebarrieu est une commune stratégique du pôle aéroportuaire toulousain. PME aéronautiques et sous-traitants, TPE de services aux entreprises, zone Aéroconstellation, professions libérales, commerces. Un tissu d'entreprises tourné vers l'aéronautique et ses sous-traitants.",
@@ -48,8 +48,8 @@ export const CORNEBARRIEU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Cornebarrieu ?",
-      a: "Oui, Axion-IA intervient à Cornebarrieu et dans tout le pôle aéroportuaire (Blagnac, Beauzelle, Aussonne). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Cornebarrieu ?",
+      a: "Oui, Axion-IA.com intervient à Cornebarrieu et dans tout le pôle aéroportuaire (Blagnac, Beauzelle, Aussonne). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Cornebarrieu ?",

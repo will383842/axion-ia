@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MORNANT_COPY: VilleCopy = {
   pitchFr:
-    "Mornant (69), commune du sud-ouest lyonnais dans le Rhône, est un bourg-centre du pays mornantais. Tissu mixte : PME tertiaires, agriculture (viticulture coteaux du Lyonnais), TPE artisans BTP, commerces. Axion-IA y mène ses missions auprès des organisations locales du SO lyonnais.",
+    "Mornant (69), commune du sud-ouest lyonnais dans le Rhône, est un bourg-centre du pays mornantais. Tissu mixte : PME tertiaires, agriculture (viticulture coteaux du Lyonnais), TPE artisans BTP, commerces. Axion-IA.com y mène ses missions auprès des organisations locales du SO lyonnais.",
   pitchEn:
-    "Mornant (69), commune du sud-ouest lyonnais dans le Rhône, est un bourg-centre du pays mornantais. Tissu mixte : PME tertiaires, agriculture (viticulture coteaux du Lyonnais), TPE artisans BTP, commerces. Axion-IA y mène ses missions auprès des organisations locales du SO lyonnais.",
+    "Mornant (69), commune du sud-ouest lyonnais dans le Rhône, est un bourg-centre du pays mornantais. Tissu mixte : PME tertiaires, agriculture (viticulture coteaux du Lyonnais), TPE artisans BTP, commerces. Axion-IA.com y mène ses missions auprès des organisations locales du SO lyonnais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mornant (69). Nous accompagnons tous types d'activités : PME tertiaires SO lyonnais, viticulteurs coteaux du Lyonnais, agriculteurs, TPE artisans BTP, commerçants et services aux entreprises du pays mornantais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mornant (69). Nous accompagnons tous types d'activités : PME tertiaires SO lyonnais, viticulteurs coteaux du Lyonnais, agriculteurs, TPE artisans BTP, commerçants et services aux entreprises du pays mornantais.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mornant (69). Nous accompagnons tous types d'activités : PME tertiaires SO lyonnais, viticulteurs coteaux du Lyonnais, agriculteurs, TPE artisans BTP, commerçants et services aux entreprises du pays mornantais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mornant (69). Nous accompagnons tous types d'activités : PME tertiaires SO lyonnais, viticulteurs coteaux du Lyonnais, agriculteurs, TPE artisans BTP, commerçants et services aux entreprises du pays mornantais.",
   seoHook: "pays mornantais",
   ecosystemFr:
     "Mornant est le bourg-centre du pays mornantais (SO lyonnais). Tissu mixte : PME tertiaires, agriculture et viticulture (coteaux du Lyonnais — AOC Coteaux-du-Lyonnais), TPE artisanat BTP, commerces de proximité.",
@@ -48,7 +48,7 @@ export const MORNANT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Mornant et pays mornantais ?",
+      q: "Axion-IA.com intervient-il à Mornant et pays mornantais ?",
       a: "Oui. Nous intervenons à Mornant et dans tout le pays mornantais, sud-ouest lyonnais (Brignais, Givors, Saint-Laurent-d'Agny).",
     },
     {
@@ -64,7 +64,7 @@ export const MORNANT_COPY: VilleCopy = {
       a: "Pour les TPE artisans BTP et commerçants à Mornant, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Mornant ?",
+      q: "Comment se déroule une mission Axion-IA.com à Mornant ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

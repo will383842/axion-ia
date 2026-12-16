@@ -3,7 +3,7 @@
  *
  * Renforce le signal d'autorité Person/Organization en ajoutant des liens
  * `sameAs` vers Wikidata + sources externes croisées. Permet à Google
- * Knowledge Panel + AI Overviews + Perplexity de relier l'entité Axion-IA
+ * Knowledge Panel + AI Overviews + Perplexity de relier l'entité Axion-IA.com
  * (et la persona Manon) à une identité unique cross-platform.
  *
  * Pattern : on lit les Q-numbers Wikidata depuis env vars Coolify :
@@ -21,7 +21,7 @@
 const WIKIDATA_BASE_URL = "https://www.wikidata.org/wiki";
 
 /**
- * Construit le tableau `sameAs` pour le schema Organization Axion-IA.
+ * Construit le tableau `sameAs` pour le schema Organization Axion-IA.com.
  * Inclut Wikidata si Q-number configuré + sources externes statiques
  * (LinkedIn, GitHub, etc.) qui peuvent être ajoutées en dur ici.
  */

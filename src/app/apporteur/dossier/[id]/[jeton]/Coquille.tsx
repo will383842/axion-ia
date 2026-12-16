@@ -10,6 +10,7 @@ import {
   icone,
 } from "@/components/dossier-en-ligne/Coquille";
 
+import { LiensLegaux } from "./_communs/LiensLegaux";
 import { LienAide } from "./LienAide";
 import { ADRESSE_CONTACT, TEXTES } from "./textes";
 
@@ -37,6 +38,8 @@ export function Coquille({
       {children}
       {/* Sur toutes les pages PERSONNELLES (avec un titre), jamais sur un écran neutre. */}
       {titre !== undefined && !sansAide ? <LienAide /> : null}
+      {/* Les pages légales, sur les mêmes pages : sans fuite du lien personnel. */}
+      {titre !== undefined ? <LiensLegaux className="border-border mt-8 border-t pt-4" /> : null}
     </CoquilleCommune>
   );
 }

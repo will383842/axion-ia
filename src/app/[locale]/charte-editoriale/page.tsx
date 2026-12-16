@@ -65,11 +65,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: isFr ? "/charte-editoriale" : "/editorial-policy",
     title: isFr
-      ? "Charte éditoriale & transparence IA — Axion-IA"
-      : "Editorial policy & AI transparency — Axion-IA",
+      ? "Charte éditoriale & transparence IA — Axion-IA.com"
+      : "Editorial policy & AI transparency — Axion-IA.com",
     description: isFr
-      ? `Mission éditoriale Axion-IA, process de revue, sources, transparence IA (AI Act art. 50), corrections et indépendance. Charte publique mise à jour ${LAST_REVIEWED}.`
-      : `Axion-IA editorial mission, review process, sources, AI transparency (EU AI Act art. 50), corrections and independence. Public policy updated ${LAST_REVIEWED}.`,
+      ? `Mission éditoriale Axion-IA.com, process de revue, sources, transparence IA (AI Act art. 50), corrections et indépendance. Charte publique mise à jour ${LAST_REVIEWED}.`
+      : `Axion-IA.com editorial mission, review process, sources, AI transparency (EU AI Act art. 50), corrections and independence. Public policy updated ${LAST_REVIEWED}.`,
     alternates: { fr: "/charte-editoriale", en: "/editorial-policy" },
   });
 }
@@ -85,10 +85,10 @@ export default async function CharteEditorialePage({ params }: Props) {
   const webPageJsonLd = buildWebPageJsonLd({
     locale: locale as Locale,
     path,
-    name: isFr ? "Charte éditoriale Axion-IA" : "Axion-IA editorial policy",
+    name: isFr ? "Charte éditoriale Axion-IA.com" : "Axion-IA.com editorial policy",
     description: isFr
-      ? "Charte éditoriale publique d'Axion-IA — mission, sources, transparence IA, corrections."
-      : "Axion-IA public editorial policy — mission, sources, AI transparency, corrections.",
+      ? "Charte éditoriale publique d'Axion-IA.com — mission, sources, transparence IA, corrections."
+      : "Axion-IA.com public editorial policy — mission, sources, AI transparency, corrections.",
     inLanguage: isFr ? "fr-FR" : "en-US",
     datePublished: "2026-05-18",
     speakable: {
@@ -102,14 +102,14 @@ export default async function CharteEditorialePage({ params }: Props) {
 
   // Article JSON-LD (EEAT) — la charte EST un document éditorial signé : author
   // Person (Williams) + publisher Organization + dateModified = dateRoute(). Renforce la
-  // citabilité IA (« quelle est la politique éditoriale d'Axion-IA ? »).
+  // citabilité IA (« quelle est la politique éditoriale d'Axion-IA.com ? »).
   const articleJsonLd = buildArticleJsonLd({
     locale: isFr ? "fr" : "en",
     path,
-    headline: isFr ? "Charte éditoriale Axion-IA" : "Axion-IA editorial policy",
+    headline: isFr ? "Charte éditoriale Axion-IA.com" : "Axion-IA.com editorial policy",
     description: isFr
-      ? "Mission, process de revue, sources, transparence IA (AI Act art. 50), corrections et indépendance éditoriale d'Axion-IA."
-      : "Axion-IA editorial mission, review process, sources, AI transparency (EU AI Act art. 50), corrections and editorial independence.",
+      ? "Mission, process de revue, sources, transparence IA (AI Act art. 50), corrections et indépendance éditoriale d'Axion-IA.com."
+      : "Axion-IA.com editorial mission, review process, sources, AI transparency (EU AI Act art. 50), corrections and editorial independence.",
     datePublished: "2026-05-18",
     dateModified: dateRoute("/charte-editoriale"),
     articleSection: isFr ? "Transparence éditoriale" : "Editorial transparency",
@@ -186,7 +186,7 @@ export default async function CharteEditorialePage({ params }: Props) {
         titleAs="h1"
         eyebrow={isFr ? "EEAT & transparence" : "EEAT & transparency"}
         title={isFr ? "Charte éditoriale" : "Editorial policy"}
-        titleEm={isFr ? "Axion-IA" : "Axion-IA"}
+        titleEm={isFr ? "Axion-IA.com" : "Axion-IA.com"}
         description={
           isFr
             ? "Comment nous produisons, révisons et publions nos contenus. Cette charte est publique, datée et susceptible d'évolution — la version courante fait foi."
@@ -213,8 +213,8 @@ export default async function CharteEditorialePage({ params }: Props) {
         <Container className="text-fg max-w-3xl space-y-5 text-lg leading-relaxed">
           <p data-aeo="tldr" className="tldr-answer">
             {isFr
-              ? "Axion-IA est un cabinet IA opérationnel B2B. Nos contenus visent à éclairer les décisions IA des dirigeants et équipes : audits, méthodologies, cas concrets, comparatifs. Aucun objectif de divertissement, aucun click-bait, aucune information non-vérifiée."
-              : "Axion-IA is an operational B2B AI consultancy. Our content aims to inform AI decisions for executives and teams: audits, methodologies, case studies, comparisons. No entertainment, no click-bait, no unverified claims."}
+              ? "Axion-IA.com est un cabinet IA opérationnel B2B. Nos contenus visent à éclairer les décisions IA des dirigeants et équipes : audits, méthodologies, cas concrets, comparatifs. Aucun objectif de divertissement, aucun click-bait, aucune information non-vérifiée."
+              : "Axion-IA.com is an operational B2B AI consultancy. Our content aims to inform AI decisions for executives and teams: audits, methodologies, case studies, comparisons. No entertainment, no click-bait, no unverified claims."}
           </p>
           <p>
             {isFr
@@ -387,7 +387,7 @@ export default async function CharteEditorialePage({ params }: Props) {
         }
         cta={
           <Cta href="/contact" size="lg">
-            {isFr ? "Contacter Axion-IA" : "Contact Axion-IA"}
+            {isFr ? "Contacter Axion-IA.com" : "Contact Axion-IA.com"}
           </Cta>
         }
         tone="dark"

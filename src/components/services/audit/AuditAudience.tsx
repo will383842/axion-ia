@@ -123,7 +123,7 @@ function CardCtas({ card, isFr }: { card: AudienceCard; isFr: boolean }): ReactN
       {/* Plus d'infos sur le déroulement → page détail du tier (les 3 cartes) */}
       <Link
         href={card.detailHref as never}
-        className="text-fg-muted hover:text-terracotta-deep mt-1 inline-flex items-center gap-1.5 text-[13px] font-medium underline-offset-2 hover:underline"
+        className="text-fg-muted hover:text-terracotta-deep mt-1 inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium underline-offset-2 hover:underline"
       >
         {isFr ? (card.detailLabelFr ?? "Plus d'infos sur le déroulement") : "More on how it works"}
         <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />

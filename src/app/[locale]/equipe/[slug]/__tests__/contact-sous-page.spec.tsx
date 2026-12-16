@@ -120,18 +120,43 @@ describe("sous-page de contact [E1b]", () => {
     expect(m.title).toEqual({ absolute: "Écrire à Marie-Hélène-Joséphine" });
   });
 
-  it("(3) rend le titre, la case de rappel, la ligne légale une seule fois, rien d'interdit", async () => {
+  it("(3) rend la structure demandée, la ligne légale une seule fois, rien d'interdit", async () => {
     const html = renderToStaticMarkup(await SousPage({ params: params() }));
     expect(html).toContain("Écrire à Marie</h1>");
-    expect(html).toContain("Je souhaite, si possible, être rappelé par Marie");
-    expect(html).toContain("SIRET de votre entreprise (facultatif)");
     expect(html).toContain(
-      "Votre message arrive chez Axion-IA.com, qui vous répond et vous rappelle. Marie, collaboratrice du réseau Axion-IA.com, peut en être informée.",
+      "Quelques lignes suffisent. Votre message arrive chez Axion-IA.com, qui vous répond.",
+    );
+    expect(html).toContain("Mise en relation");
+    expect(html).toContain("Lyon");
+    expect(html).toContain("Revenir à la page de Marie");
+    expect(html).toContain('href="/equipe/marie-lyon"');
+    for (const libelle of [
+      "Prénom et nom",
+      "Entreprise",
+      "SIRET (facultatif)",
+      "Pas de SIRET ? Le nom de l&#x27;entreprise suffit.",
+      "E-mail",
+      "Téléphone (facultatif)",
+      "Je souhaite, si possible, être rappelée par Marie",
+      "Votre message",
+      "politique de confidentialité",
+      "Envoyer à Axion-IA.com",
+      "Axion-IA.com peut transmettre votre message et vos coordonnées à Marie",
+      "Réserver un appel",
+      "Ce qui se passe ensuite",
+    ]) {
+      expect(html).toContain(libelle);
+    }
+    expect(html.match(/<li>Vous écrivez à Marie|<ol class="text-fg-soft/g)?.length).toBeGreaterThan(
+      0,
     );
     const ligne =
       "Les collaborateurs d&#x27;Axion-IA.com exercent sous leur propre statut professionnel.";
     expect(html.split(ligne).length - 1).toBe(1);
-    expect(html.replace(ligne, "")).not.toMatch(/indépendant|freelance|apporteur d/i);
+    expect(html.replace(ligne, "")).not.toMatch(
+      /indépendant|freelance|apporteur|réseau|commercial/i,
+    );
+    expect(html).not.toMatch(/Dupont|nom de famille/i);
     // Le nom du ContactPage suit le titre.
     expect(html).toContain("Écrire à Marie, collaboratrice Axion-IA.com à Lyon");
   });
@@ -141,12 +166,12 @@ describe("sous-page de contact [E1b]", () => {
       type: "membre",
       membre: membre({ categoryAnswers: { commun: { presenteeComme: "collaborateur" } } }),
     });
-    expect(renderToStaticMarkup(await SousPage({ params: params() }))).toContain(
-      "Marie, collaborateur du réseau Axion-IA.com, peut en être informé.",
-    );
+    const m = renderToStaticMarkup(await SousPage({ params: params() }));
+    expect(m).toContain("Quelques lignes suffisent. Votre message arrive");
+    expect(m).toContain("être rappelé par Marie");
     resoudre.mockResolvedValue({ type: "membre", membre: membre({ categoryAnswers: null }) });
-    expect(renderToStaticMarkup(await SousPage({ params: params() }))).toContain(
-      "Marie, du réseau des collaborateurs d&#x27;Axion-IA.com, peut en être informé(e).",
-    );
+    const n = renderToStaticMarkup(await SousPage({ params: params() }));
+    expect(n).toContain("Quelques lignes suffisent. Votre message arrive");
+    expect(n).toContain("être rappelé(e) par Marie");
   });
 });

@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const CORTE_COPY: VilleCopy = {
   pitchFr:
-    "Corte (2B), sous-préfecture et cœur historique de la Corse, abrite l'Université de Corse Pasquale Paoli et sa citadelle emblématique. TPE artisans, PME de services, commerçants de centre-ville, acteurs touristiques et professions libérales forment le tissu économique local. Axion-IA couvre les activités professionnelles du bassin du centre Corse.",
+    "Corte (2B), sous-préfecture et cœur historique de la Corse, abrite l'Université de Corse Pasquale Paoli et sa citadelle emblématique. TPE artisans, PME de services, commerçants de centre-ville, acteurs touristiques et professions libérales forment le tissu économique local. Axion-IA.com couvre les activités professionnelles du bassin du centre Corse.",
   pitchEn:
-    "Corte (2B), sous-préfecture et cœur historique de la Corse, abrite l'Université de Corse Pasquale Paoli et sa citadelle emblématique. TPE artisans, PME de services, commerçants de centre-ville, acteurs touristiques et professions libérales forment le tissu économique local. Axion-IA couvre les activités professionnelles du bassin du centre Corse.",
+    "Corte (2B), sous-préfecture et cœur historique de la Corse, abrite l'Université de Corse Pasquale Paoli et sa citadelle emblématique. TPE artisans, PME de services, commerçants de centre-ville, acteurs touristiques et professions libérales forment le tissu économique local. Axion-IA.com couvre les activités professionnelles du bassin du centre Corse.",
   seoHook: "université, tourisme & artisanat corse",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Corte (2B). Nous accompagnons tous types d'activités : TPE artisans, PME de services, commerçants, acteurs touristiques, professions libérales et structures liées à l'Université de Corse. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Corte (2B). Nous accompagnons tous types d'activités : TPE artisans, PME de services, commerçants, acteurs touristiques, professions libérales et structures liées à l'Université de Corse. Audit sur place sur mesure, démarrage sous 5 jours.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Corte (2B). Nous accompagnons tous types d'activités : TPE artisans, PME de services, commerçants, acteurs touristiques, professions libérales et structures liées à l'Université de Corse. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Corte (2B). Nous accompagnons tous types d'activités : TPE artisans, PME de services, commerçants, acteurs touristiques, professions libérales et structures liées à l'Université de Corse. Audit sur place sur mesure, démarrage sous 5 jours.",
   ecosystemFr:
     "Corte est la capitale historique de la Corse et siège de l'Université de Corse Pasquale Paoli (environ 4 700 étudiants). Sous-préfecture de Haute-Corse, la ville domine le centre montagneux de l'île. L'économie repose sur les services universitaires, le tourisme culturel et de montagne (citadelle, gorges de la Restonica, vallée du Tavignano), le commerce de proximité, l'artisanat et les services publics.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const CORTE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Corte et dans le centre Corse ?",
-      a: "Oui, Axion-IA intervient à Corte et dans tout le centre Corse (Venaco, Vivario, Ghisoni, Aléria).",
+      q: "Axion-IA.com intervient-il à Corte et dans le centre Corse ?",
+      a: "Oui, Axion-IA.com intervient à Corte et dans tout le centre Corse (Venaco, Vivario, Ghisoni, Aléria).",
     },
     {
       q: "Accompagnez-vous les structures liées à l'Université de Corse ?",
@@ -57,14 +57,14 @@ export const CORTE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Corte  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME cortenaises, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME cortenaises, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
     },
     {
       q: "Quels services IA pour les acteurs touristiques de Corte ?",
       a: "Pour les acteurs touristiques de Corte (hébergeurs, restaurateurs, guides), nous proposons : agents IA réservation et accueil multilingue, automatisation planning saisonnier, chatbot visiteurs citadelle et Restonica. Audit sur place {{price:audit-flash|flat}}.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Corte ?",
+      q: "Comment se déroule une mission Axion-IA.com à Corte ?",
       a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nous intervenons partout en France, sur place ou à distance. Livrable actionnable.",
     },
   ],

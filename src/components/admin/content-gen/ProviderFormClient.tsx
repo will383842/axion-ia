@@ -4,6 +4,7 @@
 
 import { useState, useTransition } from "react";
 import type { updatePlafondsBlogClaude } from "@/server/actions/content-gen/providers";
+import type { ResultatAction } from "@/server/actions/content-gen/_roles";
 import { AdminFormError } from "@/components/admin/ui/AdminFormError";
 
 interface ProviderRow {
@@ -26,8 +27,8 @@ interface ProviderRow {
 
 interface Props {
   row: ProviderRow;
-  saveAction: (formData: FormData) => Promise<void>;
-  resetSpendAction: (formData: FormData) => Promise<void>;
+  saveAction: (formData: FormData) => Promise<ResultatAction | void>;
+  resetSpendAction: (formData: FormData) => Promise<ResultatAction | void>;
   saveBlogAction?: (formData: FormData) => ReturnType<typeof updatePlafondsBlogClaude>;
 }
 
@@ -98,7 +99,8 @@ export function ProviderFormClient({
     setSaveError(null);
     startSaveTransition(async () => {
       try {
-        await saveAction(fd);
+        const r = await saveAction(fd);
+        if (r && !r.ok) setSaveError(r.message);
       } catch (err: unknown) {
         if (
           err != null &&
@@ -135,11 +137,20 @@ export function ProviderFormClient({
 
   function handleReset(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    // Confirmation chiffrée : l'opération remet à zéro la métrique qui gouverne le plafond.
+    if (
+      !window.confirm(
+        `Remettre à 0 la dépense du mois de « ${row.provider} » (actuellement ${formatUsdFr(spent)}) ? Le plafond repart de zéro : cette action est tracée et irréversible.`,
+      )
+    ) {
+      return;
+    }
     const fd = new FormData(e.currentTarget);
     setResetError(null);
     startResetTransition(async () => {
       try {
-        await resetSpendAction(fd);
+        const r = await resetSpendAction(fd);
+        if (r && !r.ok) setResetError(r.message);
       } catch (err: unknown) {
         if (
           err != null &&

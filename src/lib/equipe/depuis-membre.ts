@@ -8,7 +8,10 @@
  *  - LinkedIn seulement avec consentement LinkedIn daté et URL https ;
  *  - aucun e-mail : la ligne publique n'en porte pas.
  */
+import { secteursSupplementaires } from "@/lib/equipe/secteurs-liens";
 import { getRegionByDepartement, getVilleCore, isVilleIndexable } from "@/content/villes/core";
+import { reponseFaqExemples } from "./exemples-concrets";
+import { faqLocalisee, type LieuFaq } from "./faq-locale";
 import { CATEGORIES } from "./categories";
 import type {
   CleIcone,
@@ -21,7 +24,19 @@ import type {
 import { MODELE_NEUTRE, remplirPrenom, type ModeleCategorie } from "./modeles-categorie";
 import { accordPourPhoto, adressePhoto } from "./photo-adresse";
 import { phraseLieu, villeAffichable } from "./presence";
-import { lieuApres, reponseCourte, titreFiche } from "./reponse-courte";
+import { normaliserMarque } from "./normaliser-marque";
+import { faqClient } from "./faq-client";
+import { metaBesoinVilleV3, metaSeoV3, titreBesoinVilleV3, titreSeoV3 } from "./titre-meta-v3";
+import { arriveeDepuis, mentionDepuis, roleCollaborateur } from "./depuis-arrivee";
+import { libelleRole } from "./libelle-role";
+import { nomDepartementSansArticle } from "./departements";
+import {
+  altPortrait,
+  lieuApres,
+  lieuApresAvecDepartement,
+  reponseCourte,
+  titreFiche,
+} from "./reponse-courte";
 import { jetonDeUrl } from "@/server/equipe/photo-variantes";
 import { categorieAUnModele, categoriePublique } from "./depuis-membre-categorie";
 import { estLieuPropre, estTextePropre, fichePublique } from "./regles";
@@ -43,9 +58,9 @@ export interface ExtensionContenuR2c2 {
 
 const TITRE_MAX = 60;
 
-/** « {prénom}, {fonction} · Axion-IA », 60 caractères au plus (fonction tronquée au besoin). */
+/** « {prénom}, {fonction} · Axion-IA.com », 60 caractères au plus (fonction tronquée au besoin). */
 export function titreCollaborateur(prenom: string, fonction: string): string {
-  const suffixe = " · Axion-IA";
+  const suffixe = " · Axion-IA.com";
   if (!fonction) return `${prenom}${suffixe}`;
   const entete = `${prenom}, `;
   const place = Math.max(0, TITRE_MAX - entete.length - suffixe.length);
@@ -54,7 +69,6 @@ export function titreCollaborateur(prenom: string, fonction: string): string {
   return `${entete}${f}${suffixe}`;
 }
 
-const META_MAX = 155;
 const MARQUE = "Axion-IA.com";
 
 /**
@@ -62,32 +76,17 @@ const MARQUE = "Axion-IA.com";
  * (« {Prénom}, collaboratrice à {Ville} »). Titre absolu : la route n'ajoute aucun suffixe.
  */
 export function titreFicheV2(f: Parameters<typeof titreFiche>[0]): string {
-  const h1 = titreFiche(f);
-  if (h1.length <= TITRE_MAX) return h1;
-  return h1.replace(` ${MARQUE}`, "");
-}
-
-/**
- * Méta description d'une fiche v2 (155 caractères au plus) ; au-delà, sans « et comment joindre
- * Axion-IA.com ». Accord neutre : « du réseau des collaborateurs d'Axion-IA.com ».
- */
-export function metaFicheV2(f: Parameters<typeof titreFiche>[0]): string {
-  const lieu = lieuApres(f);
-  const pos = lieu ? ` ${lieu}` : "";
-  const tete =
-    f.accord === "f"
-      ? `${f.nom}, collaboratrice du réseau ${MARQUE}${pos}`
-      : f.accord === "m"
-        ? `${f.nom}, collaborateur du réseau ${MARQUE}${pos}`
-        : `${f.nom}, du réseau des collaborateurs d'${MARQUE}${pos}`;
-  const secteurs =
-    f.accord === "f"
-      ? "les secteurs qu'elle connaît"
-      : f.accord === "m"
-        ? "les secteurs qu'il connaît"
-        : "ses secteurs";
-  const complet = `${tete} : son parcours, ${secteurs} et comment joindre ${MARQUE}.`;
-  return complet.length <= META_MAX ? complet : `${tete} : son parcours, ${secteurs}.`;
+  const sansMarque = (t: string) => t.replace(` ${MARQUE}`, "");
+  const simple = titreFiche(f);
+  // Avec le département quand il tient (« … à Nantes, Loire-Atlantique »), jamais coupé au milieu d'un mot.
+  const enrichi = (() => {
+    const lieu = lieuApresAvecDepartement(f);
+    const base = lieuApres(f);
+    return lieu && base && lieu !== base ? simple.replace(base, lieu) : simple;
+  })();
+  for (const t of [enrichi, sansMarque(enrichi)]) if (t.length <= TITRE_MAX) return t;
+  if (simple.length <= TITRE_MAX) return simple;
+  return sansMarque(simple);
 }
 
 function nombreDeMots(t: string): number {
@@ -131,7 +130,13 @@ export interface MembrePublic {
 function estHttps(valeur: string | null): valeur is string {
   if (valeur === null) return false;
   try {
-    return new URL(valeur.trim()).protocol === "https:";
+    const u = new URL(valeur.trim());
+    // sameAs : uniquement un profil personnel linkedin.com/in/<identifiant> (jamais une page, société ou autre réseau).
+    return (
+      u.protocol === "https:" &&
+      /^(?:[a-z]{2,3}\.|www\.)?linkedin\.com$/i.test(u.hostname) &&
+      /^\/in\/[^/]+\/?$/.test(u.pathname)
+    );
   } catch {
     return false;
   }
@@ -172,15 +177,33 @@ function sectionsDeCategorie(
  * Jamais de « (NN) » dans le libellé.
  */
 export function villePublique(
-  m: Pick<MembrePublic, "afficherVille" | "citySlug" | "locationLabel" | "category">,
+  m: Pick<MembrePublic, "afficherVille" | "citySlug" | "locationLabel" | "category"> &
+    Partial<Pick<MembrePublic, "departmentCode">>,
 ): string | null {
   const apporteur = m.category === "apporteur";
   if (apporteur && !m.afficherVille) return null;
   const nom = m.citySlug ? getVilleCore(m.citySlug)?.nameFr : undefined;
   if (nom) return nom;
-  if (apporteur) return null;
-  const libelle = (m.locationLabel ?? "").replace(/\s*\([^)]*\)\s*$/, "").trim();
-  return libelle === "" ? null : libelle;
+  const brut = m.locationLabel ?? "";
+  const libelle = brut.replace(/\s*\([^)]*\)\s*$/, "").trim();
+  if (libelle === "") return null;
+  // Commune de moins de 5 000 habitants (`CommuneGeo`, sans `citySlug`) : sa ville s'affiche quand la personne
+  // l'a choisi. Un libellé qui n'est que le NOM du département n'est pas une ville.
+  if (apporteur) {
+    // Seul un libellé résolu (« Commune (NN) », département de la fiche) est une ville : une saisie libre
+    // (« 12 rue des Lilas ») n'est jamais publiée.
+    const code = /\(([0-9AB]{2,3})\)\s*$/i.exec(brut)?.[1];
+    if (!code || code !== (m.departmentCode ?? null)) return null;
+    const dep = nomDepartementSansArticle(m.departmentCode ?? null);
+    const norm = (t: string) =>
+      t
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+    return dep && norm(dep) === norm(libelle) ? null : libelle;
+  }
+  return libelle;
 }
 
 /**
@@ -221,11 +244,15 @@ export function accordDe(m: Pick<MembrePublic, "categoryAnswers">): Accord {
 export interface OptionsFiche {
   /** Textes en vigueur par identifiant de QUESTION (`lireTextesEnVigueur`, TXT-1). */
   textes?: Readonly<Record<string, string>>;
-  anneeArrivee?: number;
+  /** Contresignature du contrat par Axion-IA.com (`ApporteurReseau.signeParSocieteAt`) ; absente = aucune mention. */
+  arriveeLe?: Date;
+  /** Promesse des 4 heures permise (`promesseQuatreHeures`) ; absente = rien promis dans la FAQ. */
+  promesse?: boolean;
 }
 
 /** Les réponses v2 : texte en vigueur, sinon réponse brute ; chaque texte passe la règle de la fiche publique. */
 function contenuV2(m: MembrePublic, ville: string, options: OptionsFiche): ContenuV2 {
+  const arrivee = arriveeDepuis(options.arriveeLe);
   const brutes = objet(objet(m.categoryAnswers)["categorie"]);
   const textes = options.textes ?? {};
   const ficheDeGrenoble = /grenobl/i.test(ville) && estLieuPropre(ville);
@@ -265,6 +292,11 @@ function contenuV2(m: MembrePublic, ville: string, options: OptionsFiche): Conte
     const phrase = n <= 3 ? texte(`secteur_${n}_phrase`) : undefined;
     if (nom) secteurs.push({ nom, phrase: phrase ?? "" });
   }
+  const autresSecteurs = secteursSupplementaires(
+    brut("secteurs_choix"),
+    brut("secteur_autre"),
+    secteurs.map((x) => x.nom),
+  ).filter(propre);
   const citations = ["terrain_phrase", "terrain_temps_perdu", "terrain_comprendre"]
     .map(propreBrut)
     .filter((t): t is string => t !== undefined);
@@ -290,8 +322,9 @@ function contenuV2(m: MembrePublic, ville: string, options: OptionsFiche): Conte
     langues,
     etapes,
     secteurs,
+    ...(autresSecteurs.length > 0 ? { autresSecteurs } : {}),
     citations,
-    ...(options.anneeArrivee !== undefined ? { anneeArrivee: options.anneeArrivee } : {}),
+    ...(arrivee ? { arrivee } : {}),
     ...(region ? { regionNom: region.nameFr, regionSlug: region.slug } : {}),
     villeIndexee,
   };
@@ -307,7 +340,13 @@ function avecPoint(t: string): string {
  * une question sans réponse est retirée. La 4e (« Comment joindre ») est un texte commun.
  * Accord « n » : le prénom remplace le pronom (jamais d'accord deviné).
  */
-export function faqV2(prenom: string, accord: Accord, v2: ContenuV2): QuestionFiche[] {
+export function faqV2(
+  prenom: string,
+  accord: Accord,
+  v2: ContenuV2,
+  slug?: string,
+  lieu?: LieuFaq,
+): QuestionFiche[] {
   const pronom = accord === "f" ? "elle" : accord === "m" ? "il" : null;
   const venu = accord === "f" ? "venue" : "venu";
   const faq: QuestionFiche[] = [];
@@ -337,9 +376,23 @@ export function faqV2(prenom: string, accord: Accord, v2: ContenuV2): QuestionFi
       question: pronom
         ? `Quels secteurs ${prenom} connaît-${pronom} ?`
         : `Quels sont les secteurs que connaît ${prenom} ?`,
-      answer: v2.secteurs.map((s) => avecPoint(`${s.nom} : ${s.phrase}`)).join(" "),
+      answer: [
+        ...v2.secteurs.map((s) => avecPoint(`${s.nom} : ${s.phrase}`)),
+        ...(v2.autresSecteurs && v2.autresSecteurs.length > 0
+          ? [avecPoint(`Et aussi : ${v2.autresSecteurs.join(", ")}`)]
+          : []),
+      ].join(" "),
       origine: "personne",
     });
+  }
+  if (slug) {
+    faq.push({
+      id: "faq-exemples",
+      question: `Que peut changer concrètement Axion-IA.com dans mon entreprise avec ${prenom} ?`,
+      answer: reponseFaqExemples(slug),
+      origine: "commun",
+    });
+    if (lieu) faq.push(...faqLocalisee(prenom, slug, lieu));
   }
   faq.push({
     id: "faq-joindre",
@@ -362,6 +415,7 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
   const linkedinOk =
     m.category !== "apporteur" && m.linkedinConsentAt !== null && estHttps(m.linkedinUrl);
   const ville = villePublique(m) ?? "";
+  const arrivee = arriveeDepuis(options.arriveeLe);
   const reponse = (m.headline ?? "").trim() || premierParagraphe(m.bioMd);
 
   const fiche: FicheCollaborateur = {
@@ -370,7 +424,10 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
     prenom: m.firstName,
     estDirigeantPrincipal: false,
     accord: v2 ? accordDe(m) : "n",
-    fonction: m.jobTitle,
+    // Un collaborateur (« apporteur ») n'a JAMAIS d'intitulé libre en public : on dit « collaboratrice /
+    // collaborateur d'Axion-IA.com » (`libelleRole`, `jobTitleV2`), jamais ce que la personne a saisi.
+    fonction:
+      m.category === "apporteur" ? "" : m.jobTitle ? normaliserMarque(m.jobTitle) : m.jobTitle,
     reponseQui: reponse,
     afficherSurCarte: m.showOnMap,
     ...(ville ? { ville } : {}),
@@ -394,15 +451,15 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
   const pubBase = fichePublique(fiche);
   const villePropre = villeAffichable(pubBase?.ville) ?? "";
   const v2Contenu = v2 ? contenuV2(m, villePropre, options) : undefined;
-  // GAB-2 : la réponse courte et le titre sont assemblés UNE fois, ici ; `photo.alt` reprend le titre
+  // GAB-2 : la réponse courte et le titre sont assemblés UNE fois, ici ; `photo.alt` est « Portrait de … »
   // (jamais `photoAlt`) ; la fiche publique, la méta description et le JSON-LD héritent de cette phrase.
   let pub = pubBase;
   if (v2Contenu && pubBase) {
     fiche.reponseQui = reponseCourte(pubBase, v2Contenu);
-    if (fiche.photo) fiche.photo = { ...fiche.photo, alt: titreFiche(pubBase) };
+    if (fiche.photo) fiche.photo = { ...fiche.photo, alt: altPortrait(pubBase) };
     pub = fichePublique(fiche);
   }
-  const fonctionPropre = pub?.fonction ?? "";
+  const fonctionPropre = normaliserMarque(pub?.fonction ?? "");
   const reponsePropre = pub?.reponseQui ?? "";
   const propre = (t: string): boolean => estTextePropre(t);
 
@@ -427,7 +484,19 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
   const sectionsCategorie = sectionsDeCategorie(prenomPublic, competences, modele);
   // Réponses propres à la personne d'abord (aucune à ce jour), puis les réponses modèles.
   const faqPersonne: ContenuFiche["faq"] = [];
-  const faqModele: ContenuFiche["faq"] = modele.faq.map((q) => ({
+  // La direction n'a pas de FAQ modèle : la question d'exemples n'y est pas ajoutée.
+  const faqExemples =
+    m.category === "direction"
+      ? []
+      : [
+          {
+            id: "exemples",
+            question: `Que peut changer concrètement Axion-IA.com dans mon entreprise avec ${prenomPublic} ?`,
+            answer: reponseFaqExemples(m.slug),
+          },
+        ];
+  const regionFaq = m.departmentCode ? getRegionByDepartement(m.departmentCode) : undefined;
+  const faqModele: ContenuFiche["faq"] = [...faqExemples, ...modele.faq].map((q) => ({
     id: `modele-${q.id}`,
     question: remplirPrenom(q.question, prenomPublic),
     answer: remplirPrenom(q.answer, prenomPublic),
@@ -498,29 +567,78 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
   const contenu: ContenuFiche & ExtensionContenuR2c2 = {
     ...extension,
     ...(v2Contenu ? { v2: v2Contenu } : {}),
-    titreSeo:
-      v2Contenu && pub
-        ? titreFicheV2(pub)
-        : titreCollaborateur(pub?.nom ?? m.firstName.trim(), fonctionPropre),
-    metaDescription:
-      (v2Contenu && pub ? metaFicheV2(pub) : "") ||
-      reponsePropre ||
-      (fonctionPropre
-        ? `${m.firstName}, ${fonctionPropre} chez Axion-IA.`
-        : `${m.firstName}, de l'équipe Axion-IA.`),
-    sousTitre: fonctionPropre,
+    // P0-2 (G2) : titre et méta d'une fiche publique viennent de `titre-meta-v3` (une seule source, lue
+    // aussi par le contrôle seo-local via le dossier d'examen).
+    titreSeo: normaliserMarque(
+      pub
+        ? m.category === "apporteur"
+          ? titreBesoinVilleV3({ ...pub, fonction: "" })
+          : titreSeoV3(pub)
+        : titreCollaborateur(m.firstName.trim(), fonctionPropre),
+    ),
+    metaDescription: normaliserMarque(
+      (pub
+        ? m.category === "apporteur"
+          ? metaBesoinVilleV3({
+              ...pub,
+              fonction: "",
+              ...(arrivee
+                ? {
+                    // Minuscule sur la seule initiale : « Axion-IA.com » garde sa casse.
+                    depuis: `${roleCollaborateur(pub.accord).charAt(0).toLowerCase()}${roleCollaborateur(pub.accord).slice(1)} depuis ${arrivee.moisAnnee}`,
+                  }
+                : {}),
+            })
+          : metaSeoV3(pub)
+        : "") ||
+        reponsePropre ||
+        (fonctionPropre
+          ? `${m.firstName}, ${fonctionPropre} chez Axion-IA.com.`
+          : `${m.firstName}, de l'équipe Axion-IA.com.`),
+    ),
+    sousTitre:
+      m.category === "apporteur" && pub
+        ? (mentionDepuis(pub.accord, arrivee) ?? libelleRole(pub))
+        : fonctionPropre,
     dateMiseAJour: m.updatedAt.toISOString(),
     publishedAt: m.publishedAt ? m.publishedAt.toISOString() : null,
     pastilles: competences.slice(0, 4),
     identite,
     ...(competences.length > 0 ? { competences } : {}),
     ...(sectionsCategorie.length > 0 ? { sectionsCategorie } : {}),
-    faq: v2Contenu ? faqV2(prenomPublic, fiche.accord, v2Contenu) : [...faqPersonne, ...faqModele],
+    faq: (() => {
+      const base = v2Contenu
+        ? faqV2(prenomPublic, fiche.accord, v2Contenu, m.slug, {
+            ...(villePropre ? { ville: villePropre } : {}),
+            ...(regionFaq ? { region: regionFaq } : {}),
+          })
+        : [...faqPersonne, ...faqModele];
+      // Les questions d'un dirigeant (besoin + ville), pour un collaborateur seulement ; « Comment joindre » reste en dernier.
+      if (m.category !== "apporteur") return base;
+      const client = faqClient(
+        prenomPublic,
+        fiche.accord,
+        {
+          ...(villePropre ? { ville: villePropre } : {}),
+          departement: pub?.departement,
+        },
+        options.promesse === true,
+      );
+      // Une seule question par intention : avec une ville, la FAQ localisée pose déjà « Qui peut m'aider… à
+      // {ville} ? » (contact + comment démarrer) ; on ne répète ni « Qui contacter » ni « Comment automatiser ».
+      // Test sur la ville et non sur l'id : la FAQ localisée n'affiche jamais Grenoble, et la fiche ne doit pas
+      // la faire revenir par la FAQ client.
+      const clientRetenu = villePropre
+        ? client.filter((q) => q.id !== "faq-client-contact" && q.id !== "faq-client-automatiser")
+        : client;
+      const joindre = base.filter((q) => q.id === "faq-joindre");
+      return [...base.filter((q) => q.id !== "faq-joindre"), ...clientRetenu, ...joindre];
+    })(),
     appelFinal: {
       titre: "Parlons de votre projet",
       texte:
         modele.actions.length > 0 && !modele.actions.some((a) => a.href === "/appel")
-          ? "Décrivez votre besoin : l'équipe Axion-IA vous répond et organise la suite avec vous."
+          ? "Décrivez votre besoin : l'équipe Axion-IA.com vous répond et organise la suite avec vous."
           : `Réservez un appel pour voir ensemble ce que l'IA peut faire concrètement dans votre entreprise.`,
       bouton: "Réserver un appel",
       boutonSecondaire: "Nous écrire",

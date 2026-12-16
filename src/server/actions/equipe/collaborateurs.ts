@@ -10,7 +10,7 @@
  *  - tout ce qui change ce que voit le public appelle `revalidatePath` (fiche et hub).
  */
 import { redirect } from "next/navigation";
-import { revaliderFicheEquipe } from "@/lib/equipe/revalider";
+import { revaliderFicheEquipe, revaliderFichesEquipe } from "@/lib/equipe/revalider";
 import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
 
 import { prisma } from "@/lib/prisma";
@@ -27,9 +27,10 @@ import {
   idSchema,
   slugSchema,
 } from "@/lib/equipe/console/schemas";
-import { cheminsHubDeCategorie } from "@/lib/equipe/hubs-type-lecture";
+import { cheminsFichesDeCategorie, cheminsHubDeCategorie } from "@/lib/equipe/hubs-type-lecture";
 import { exigerAdministrateur, type AdministrateurEquipe } from "@/server/equipe-garde";
 import { publierFicheEquipe, signalerFicheAuxMoteurs } from "@/server/equipe/publier";
+import { signalerRetraitAuxMoteurs } from "@/lib/equipe/signaler-retrait";
 import { pageModifieeSurLeFond } from "@/server/equipe/textes-page";
 import { decryptPii } from "@/lib/pii-crypto";
 import { envoyerPageEnLigne } from "@/features/apporteurs-reseau/envois";
@@ -81,11 +82,37 @@ const SANS_LIEU: Lieu = {
   longitude: null,
 };
 
-/** Ville (table City) ou département (moyenne de ses villes), arrondi à 2 décimales. */
+/** Centre d'un département : moyenne de ses villes, arrondie à 2 décimales ; `null` si aucune ville. */
+async function centreDuDepartement(
+  tx: Tx,
+  departmentCode: string,
+): Promise<{ departmentName: string; latitude: number; longitude: number } | null> {
+  const villes = await tx.city.findMany({
+    where: { departmentCode },
+    select: { departmentName: true, latitude: true, longitude: true },
+    take: 500,
+  });
+  if (villes.length === 0) return null;
+  const moy = (cle: "latitude" | "longitude") =>
+    arrondi2(villes.reduce((somme, v) => somme + v[cle], 0) / villes.length);
+  return {
+    departmentName: villes[0]!.departmentName,
+    latitude: moy("latitude"),
+    longitude: moy("longitude"),
+  };
+}
+
+/**
+ * Ville (table City) ou département (moyenne de ses villes), arrondi à 2 décimales.
+ * `masquerVille` (G7) : la ville est connue mais la personne ne l'affiche pas (apporteur sans « Afficher ma
+ * ville ») : la position enregistrée est le CENTRE DU DÉPARTEMENT, jamais celle de la ville, pour qu'elle ne
+ * puisse pas être devinée depuis la base ni depuis une carte.
+ */
 async function resoudreLieu(
   tx: Tx,
   citySlug: string | null,
   departmentCode: string | null,
+  masquerVille = false,
 ): Promise<Lieu | "inconnu"> {
   if (citySlug !== null) {
     const ville = await tx.city.findUnique({
@@ -93,29 +120,24 @@ async function resoudreLieu(
       select: { slug: true, name: true, departmentCode: true, latitude: true, longitude: true },
     });
     if (!ville) return "inconnu";
+    const centre = masquerVille ? await centreDuDepartement(tx, ville.departmentCode) : null;
     return {
       citySlug: ville.slug,
       departmentCode: ville.departmentCode,
       locationLabel: `${ville.name} (${ville.departmentCode})`,
-      latitude: arrondi2(ville.latitude),
-      longitude: arrondi2(ville.longitude),
+      latitude: centre ? centre.latitude : masquerVille ? null : arrondi2(ville.latitude),
+      longitude: centre ? centre.longitude : masquerVille ? null : arrondi2(ville.longitude),
     };
   }
   if (departmentCode !== null) {
-    const villes = await tx.city.findMany({
-      where: { departmentCode },
-      select: { departmentName: true, latitude: true, longitude: true },
-      take: 500,
-    });
-    if (villes.length === 0) return "inconnu";
-    const moy = (cle: "latitude" | "longitude") =>
-      arrondi2(villes.reduce((somme, v) => somme + v[cle], 0) / villes.length);
+    const centre = await centreDuDepartement(tx, departmentCode);
+    if (!centre) return "inconnu";
     return {
       citySlug: null,
       departmentCode,
-      locationLabel: `${villes[0]!.departmentName} (${departmentCode})`,
-      latitude: moy("latitude"),
-      longitude: moy("longitude"),
+      locationLabel: `${centre.departmentName} (${departmentCode})`,
+      latitude: centre.latitude,
+      longitude: centre.longitude,
     };
   }
   return SANS_LIEU;
@@ -203,6 +225,20 @@ export async function rechercherLieux(q: string): Promise<ResultatAction<{ lieux
   };
 }
 
+/**
+ * B1 : la ville n'entre dans l'adresse d'une page d'APPORTEUR que si la personne a coché « Afficher ma ville ».
+ * La console ne pose pas cette case : une fiche créée ici la porte à `false` (défaut de la colonne), donc
+ * adresse par département. Pour une fiche existante, la vraie valeur de la colonne décide. Les autres catégories
+ * gardent la règle d'origine (ville connue = ville dans l'adresse) : la case ne les concerne pas.
+ */
+function villeDansLAdresse(
+  categorie: string,
+  citySlug: string | null,
+  afficherVilleReel: boolean,
+): boolean {
+  return categorie === "apporteur" ? afficherVilleReel : citySlug !== null;
+}
+
 export async function proposerSlugCollaborateur(entree: {
   firstName: string;
   category: string;
@@ -228,12 +264,22 @@ export async function proposerSlugCollaborateur(entree: {
     lieu.citySlug !== null ? (lieu.locationLabel ?? "").replace(/\s*\(.*\)$/, "") : null;
   const exclure =
     entree.excluId && idSchema.safeParse(entree.excluId).success ? entree.excluId : undefined;
+  // Fiche existante (modification) : la vraie case ; sinon (création) : décochée.
+  const afficherVilleReel =
+    exclure !== undefined
+      ? ((
+          await prisma.teamMember.findUnique({
+            where: { id: exclure },
+            select: { afficherVille: true },
+          })
+        )?.afficherVille ?? false)
+      : false;
   const slug = await premierSlugLibre(
     prisma,
     racineSlugPage(parse.data.firstName, {
       ville: villeDuLieu,
       codeDepartement: lieu.departmentCode,
-      afficherVille: lieu.citySlug !== null,
+      afficherVille: villeDansLAdresse(parse.data.category, lieu.citySlug, afficherVilleReel),
     }) ?? "collaborateur",
     exclure,
   );
@@ -322,7 +368,8 @@ export async function creerCollaborateur(
   const maintenant = new Date();
   try {
     return await prisma.$transaction(async (tx) => {
-      const lieu = await resoudreLieu(tx, v.citySlug, v.departmentCode);
+      // G7 : une fiche d'apporteur est créée sans « Afficher ma ville » : position = centre du département.
+      const lieu = await resoudreLieu(tx, v.citySlug, v.departmentCode, v.category === "apporteur");
       if (lieu === "inconnu")
         return {
           ok: false as const,
@@ -355,7 +402,8 @@ export async function creerCollaborateur(
           racineSlugPage(v.firstName, {
             ville: villeDuLieu,
             codeDepartement: lieu.departmentCode,
-            afficherVille: lieu.citySlug !== null,
+            // La console ne pose pas la case : la fiche est créée avec `afficherVille = false` (colonne).
+            afficherVille: villeDansLAdresse(v.category, lieu.citySlug, false),
           }) ?? "collaborateur",
         );
         if (!slug) return { ok: false as const, erreur: "Aucun slug libre trouvé." };
@@ -421,6 +469,8 @@ export async function modifierCollaborateur(
   let extras: string[] = [];
   let slugFinal: string | null = null;
   let ancienneAdresse: string | null = null;
+  // Ancienne catégorie (lue AVANT la mise à jour) si elle change : ses fiches restantes sont revalidées.
+  let ancienTypeAQuitter: string | null = null;
   try {
     const res = await prisma.$transaction(async (tx) => {
       const actuel = await tx.teamMember.findUnique({ where: { id: idOk.data } });
@@ -445,7 +495,15 @@ export async function modifierCollaborateur(
         };
       }
 
-      const lieu = await resoudreLieu(tx, v.citySlug, v.departmentCode);
+      // G7 : même règle que `creerCollaborateur` (qui part de `afficherVille = false`) : un apporteur sans
+      // « Afficher ma ville » est au centre de son département ; dès que la case est cochée (colonne), la
+      // position réelle de la ville est rétablie à l'enregistrement suivant.
+      const lieu = await resoudreLieu(
+        tx,
+        v.citySlug,
+        v.departmentCode,
+        v.category === "apporteur" && !actuel.afficherVille,
+      );
       if (lieu === "inconnu")
         return {
           ok: false as const,
@@ -592,6 +650,7 @@ export async function modifierCollaborateur(
         // F2 : changement de catégorie → le hub de l'ANCIEN type est purgé aussi (le nouveau l'est par la fiche).
         const hubAncienType =
           actuel.category !== v.category ? await cheminsHubDeCategorie(actuel.category) : [];
+        if (actuel.category !== v.category) ancienTypeAQuitter = actuel.category;
         extras = [
           ...new Set([
             ...hubAncienType,
@@ -607,7 +666,19 @@ export async function modifierCollaborateur(
       const ordre = ancienneAdresse
         ? [ancienneAdresse, ...aRevalider.filter((s) => s !== ancienneAdresse)]
         : aRevalider;
-      for (const s of ordre) await revalider(s, extras);
+      // Les `extras` (hubs, zones) ne partent qu'avec le premier appel : les rejouer au second doublerait la purge.
+      for (const [i, s] of ordre.entries()) await revalider(s, i === 0 ? extras : []);
+      // Fiches restantes de l'ANCIEN type (leur fil dépend du nombre de fiches du type) : appel séparé.
+      if (ancienTypeAQuitter) {
+        try {
+          await revaliderFichesEquipe(
+            await cheminsFichesDeCategorie(ancienTypeAQuitter),
+            "equipe-ancien-type",
+          );
+        } catch {
+          // Jamais bloquant : l'ISR reprend la main.
+        }
+      }
       if (slugFinal && ancienneAdresse) {
         await signalerFicheAuxMoteurs(slugFinal, [
           `/fr/equipe/${ancienneAdresse}`,
@@ -755,7 +826,8 @@ export async function depublierCollaborateur(
   if (res.ok && aRevalider) {
     await revalider(aRevalider, extras);
     // Les moteurs apprennent le retrait ; une panne ne défait jamais le retrait.
-    await signalerFicheAuxMoteurs(aRevalider, extras).catch(() => false);
+    // B3 : annoncé dès que la mise en ligne l'a été, quel que soit l'interrupteur `equipe.signalement_moteurs`.
+    await signalerRetraitAuxMoteurs(aRevalider, extras).catch(() => false);
   }
   return res;
 }
@@ -844,7 +916,8 @@ export async function retirerConsentementCollaborateur(
 
 /**
  * EFFACEMENT RÉEL, sur demande de la personne (RGPD) : exception décidée par le propriétaire à la
- * règle de non-suppression, pour les fiches collaborateurs seulement. Administrateur seulement,
+ * règle de non-suppression, pour les fiches collaborateurs seulement. Rôle `super_admin` seulement
+ * (audit ZA S2 : « jamais de purge sans Will » ; publier et dépublier restent ouverts à `admin`),
  * confirmation explicite (« EFFACER ») revérifiée ici.
  */
 export async function effacerCollaborateurDefinitivement(
@@ -854,6 +927,9 @@ export async function effacerCollaborateurDefinitivement(
 ): Promise<ResultatAction<{ photosNonSupprimees: number }>> {
   const admin = await adminOuRefus();
   if (!admin) return { ok: false, erreur: ERREUR_ACCES };
+  if (admin.role !== "super_admin") {
+    return { ok: false, erreur: "L'effacement définitif est réservé au super-administrateur." };
+  }
   const idOk = idSchema.safeParse(id);
   if (!idOk.success) return { ok: false, erreur: "Identifiant invalide." };
   if (typeof confirmation !== "string") return { ok: false, erreur: "Confirmation manquante." };

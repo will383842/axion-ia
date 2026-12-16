@@ -6,6 +6,10 @@ import { readFile, unlink } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
 
+import { SITE_URL } from "@/lib/site-url";
+import { urlLicenceDesImages } from "@/lib/licence-images";
+import { alt, echapper } from "@/server/epingles/xmp";
+
 export const DIMENSIONS_PHOTO = {
   1024: { largeur: 1024, hauteur: 1280 },
   640: { largeur: 640, hauteur: 800 },
@@ -103,4 +107,30 @@ export async function composerLogo(
   return sharp(image)
     .composite([{ input: logo, left: largeur - cote - marge, top: hauteur - cote - marge }])
     .toBuffer();
+}
+
+/**
+ * XMP des variantes publiques (WebP et AVIF, avec et sans logo) : crédit, droit d'auteur, conditions
+ * d'usage et page de la personne, lus par Google Images et Bing Images. Pure : aucune horloge.
+ * `WebStatement` = page de LICENCE des images (jamais l'URL de la page) ; `LicensorURL` = contact.
+ */
+export function xmpPhotoEquipe(): string {
+  return [
+    '<x:xmpmeta xmlns:x="adobe:ns:meta/">',
+    '<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">',
+    '<rdf:Description rdf:about=""',
+    ' xmlns:dc="http://purl.org/dc/elements/1.1/"',
+    ' xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/"',
+    ' xmlns:xmpRights="http://ns.adobe.com/xap/1.0/rights/"',
+    ' xmlns:plus="http://ns.useplus.org/ldf/xmp/1.0/">',
+    "<photoshop:Credit>Axion-IA.com</photoshop:Credit>",
+    alt("dc:rights", "© Axion-IA.com"),
+    alt("xmpRights:UsageTerms", "réutilisation sur demande"),
+    "<xmpRights:Marked>True</xmpRights:Marked>",
+    `<xmpRights:WebStatement>${echapper(urlLicenceDesImages())}</xmpRights:WebStatement>`,
+    `<plus:Licensor><rdf:Seq><rdf:li rdf:parseType="Resource"><plus:LicensorURL>${echapper(`${SITE_URL}/fr/contact`)}</plus:LicensorURL></rdf:li></rdf:Seq></plus:Licensor>`,
+    "</rdf:Description>",
+    "</rdf:RDF>",
+    "</x:xmpmeta>",
+  ].join("");
 }

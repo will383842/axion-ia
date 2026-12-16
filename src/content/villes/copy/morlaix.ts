@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const MORLAIX_COPY: VilleCopy = {
   pitchFr:
-    "Morlaix (29), sous-préfecture du Finistère dominée par son viaduc monumental, au fond d'un estuaire ouvert sur la Manche. Tissu de TPE artisanales, PME agroalimentaires, commerces de centre-bourg, professions libérales et acteurs du tourisme culturel (Manufacture des Tabacs, maisons à pondalez). Axion-IA y intervient pour tous types d'activités.",
+    "Morlaix (29), sous-préfecture du Finistère dominée par son viaduc monumental, au fond d'un estuaire ouvert sur la Manche. Tissu de TPE artisanales, PME agroalimentaires, commerces de centre-bourg, professions libérales et acteurs du tourisme culturel (Manufacture des Tabacs, maisons à pondalez). Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Morlaix (29), sous-préfecture du Finistère dominée par son viaduc monumental, au fond d'un estuaire ouvert sur la Manche. Tissu de TPE artisanales, PME agroalimentaires, commerces de centre-bourg, professions libérales et acteurs du tourisme culturel (Manufacture des Tabacs, maisons à pondalez). Axion-IA y intervient pour tous types d'activités.",
+    "Morlaix (29), sous-préfecture du Finistère dominée par son viaduc monumental, au fond d'un estuaire ouvert sur la Manche. Tissu de TPE artisanales, PME agroalimentaires, commerces de centre-bourg, professions libérales et acteurs du tourisme culturel (Manufacture des Tabacs, maisons à pondalez). Axion-IA.com y intervient pour tous types d'activités.",
   seoHook: "agroalimentaire, tourisme & artisanat",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Morlaix (29). Nous accompagnons TPE et PME : artisans, commerces de centre-ville, PME agroalimentaires, acteurs du tourisme et professions libérales de cette sous-préfecture du nord-Finistère au pied du viaduc. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Morlaix (29). Nous accompagnons TPE et PME : artisans, commerces de centre-ville, PME agroalimentaires, acteurs du tourisme et professions libérales de cette sous-préfecture du nord-Finistère au pied du viaduc. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Morlaix (29). Nous accompagnons TPE et PME : artisans, commerces de centre-ville, PME agroalimentaires, acteurs du tourisme et professions libérales de cette sous-préfecture du nord-Finistère au pied du viaduc. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Morlaix (29). Nous accompagnons TPE et PME : artisans, commerces de centre-ville, PME agroalimentaires, acteurs du tourisme et professions libérales de cette sous-préfecture du nord-Finistère au pied du viaduc. Audit sur place sur mesure.",
   ecosystemFr:
     "Morlaix est une sous-préfecture historique du nord-Finistère, connue pour son viaduc ferroviaire à deux niveaux et son patrimoine médiéval (maisons à pondalez). La Manufacture des Tabacs reconvertie accueille un pôle culturel. L'agroalimentaire breton (légumes, produits laitiers) et le tourisme structurent l'économie locale. Communes voisines : Saint-Martin-des-Champs, Plourin-lès-Morlaix, Garlan, Sainte-Sève, Taulé.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const MORLAIX_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Morlaix ?",
-      a: "Oui, Axion-IA intervient à Morlaix et dans tout le pays de Morlaix (Saint-Martin-des-Champs, Plourin-lès-Morlaix, Garlan, Taulé, Plougonven). Nos consultants se déplacent sur site ou en visio.",
+      q: "Axion-IA.com intervient-il à Morlaix ?",
+      a: "Oui, Axion-IA.com intervient à Morlaix et dans tout le pays de Morlaix (Saint-Martin-des-Champs, Plourin-lès-Morlaix, Garlan, Taulé, Plougonven). Nos consultants se déplacent sur site ou en visio.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Morlaix  ?",

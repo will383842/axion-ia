@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const EYBENS_COPY: VilleCopy = {
   pitchFr:
-    "Eybens (38), banlieue sud-est de l'agglomération grenobloise, est intégrée à la métropole grenobloise. Son territoire est traversé par l'historique route Napoléon (retour de l'Empereur depuis l'Île d'Elbe en 1815). Tissu PME tertiaires, TPE artisans, professions libérales et commerces. Axion-IA y conduit ses missions auprès des entreprises locales du bassin grenoblois.",
+    "Eybens (38), banlieue sud-est de l'agglomération grenobloise, est intégrée à la métropole grenobloise. Son territoire est traversé par l'historique route Napoléon (retour de l'Empereur depuis l'Île d'Elbe en 1815). Tissu PME tertiaires, TPE artisans, professions libérales et commerces. Axion-IA.com y conduit ses missions auprès des entreprises locales du bassin grenoblois.",
   pitchEn:
-    "Eybens (38), banlieue sud-est de l'agglomération grenobloise, est intégrée à la métropole grenobloise. Son territoire est traversé par l'historique route Napoléon (retour de l'Empereur depuis l'Île d'Elbe en 1815). Tissu PME tertiaires, TPE artisans, professions libérales et commerces. Axion-IA y conduit ses missions auprès des entreprises locales du bassin grenoblois.",
+    "Eybens (38), banlieue sud-est de l'agglomération grenobloise, est intégrée à la métropole grenobloise. Son territoire est traversé par l'historique route Napoléon (retour de l'Empereur depuis l'Île d'Elbe en 1815). Tissu PME tertiaires, TPE artisans, professions libérales et commerces. Axion-IA.com y conduit ses missions auprès des entreprises locales du bassin grenoblois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Eybens (38). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, professions libérales (médecins, avocats, expert-comptables), PME tertiaires eybinois, indépendants et entreprises de la métropole grenobloise en zone sud-est.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Eybens (38). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, professions libérales (médecins, avocats, expert-comptables), PME tertiaires eybinois, indépendants et entreprises de la métropole grenobloise en zone sud-est.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Eybens (38). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, professions libérales (médecins, avocats, expert-comptables), PME tertiaires eybinois, indépendants et entreprises de la métropole grenobloise en zone sud-est.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Eybens (38). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, professions libérales (médecins, avocats, expert-comptables), PME tertiaires eybinois, indépendants et entreprises de la métropole grenobloise en zone sud-est.",
   seoHook: "professions libérales & tertiaires services",
   ecosystemFr:
     "Eybens est adhérente à l'intercommunalité de la métropole grenobloise (« La Métro », 450 000 hab). Tissu essentiellement urbain de PME tertiaires, professions libérales, commerces de proximité. Position stratégique sud-est de l'agglomération grenobloise, traversée par la route Napoléon (axe historique vers Gap et Provence). Tissu TPE artisanat BTP dense.",
@@ -46,8 +46,8 @@ export const EYBENS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Eybens et sud-est grenoblois ?",
-      a: "Oui, Axion-IA intervient à Eybens et tout le sud-est grenoblois (Échirolles, Pont-de-Claix, Poisat, Bresson, Brié-et-Angonnes).",
+      q: "Axion-IA.com intervient-il à Eybens et sud-est grenoblois ?",
+      a: "Oui, Axion-IA.com intervient à Eybens et tout le sud-est grenoblois (Échirolles, Pont-de-Claix, Poisat, Bresson, Brié-et-Angonnes).",
     },
     {
       q: "Accompagnez-vous les professions libérales eybinois ?",
@@ -59,7 +59,7 @@ export const EYBENS_COPY: VilleCopy = {
     },
     {
       q: "Quels services pour les PME tertiaires de l'agglomération grenobloise ?",
-      a: "Pour les PME tertiaires de l'agglomération grenobloise sud-est, nous proposons les 5 services Axion-IA : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure.",
+      a: "Pour les PME tertiaires de l'agglomération grenobloise sud-est, nous proposons les 5 services Axion-IA.com : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure.",
     },
     {
       q: "Comment se déroule une intervention ?",

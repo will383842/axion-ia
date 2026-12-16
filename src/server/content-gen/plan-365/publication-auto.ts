@@ -4,7 +4,7 @@
  * Un article du plan 365 (généré par l'API, ou déposé après rédaction hors application) se publie
  * sans relecture humaine SEULEMENT si la vérification des faits ET la porte qualité réussissent
  * toutes les deux. Sinon il attend sa décision (`needs_review`). Cette règle ne vaut QUE pour
- * l'origine `plan365` : elle n'ouvre rien aux autres contenus (la case
+ * l'origine `plan365` : pour les autres contenus, elle n'ouvre que l'indexation des articles de blog vérifiés (`quality/double-condition-article.ts`), jamais la publication sans relecture (la case
  * `publicationSansRelectureAutorisee` garde son sens pour eux, et ne libère toujours pas le plan).
  *
  * Réglage dédié `CONTENT_PLAN_365_PUBLICATION_AUTO`, ÉTEINT par défaut, « true » exact.

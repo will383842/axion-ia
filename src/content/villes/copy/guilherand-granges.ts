@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GUILHERAND_GRANGES_COPY: VilleCopy = {
   pitchFr:
-    "Guilherand-Granges (07), commune de l'Ardèche positionnée face à Valence (rive droite du Rhône), fait partie de l'agglomération valentinoise. Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces. Axion-IA y mène ses missions auprès des organisations locales de l'agglomération Valence.",
+    "Guilherand-Granges (07), commune de l'Ardèche positionnée face à Valence (rive droite du Rhône), fait partie de l'agglomération valentinoise. Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces. Axion-IA.com y mène ses missions auprès des organisations locales de l'agglomération Valence.",
   pitchEn:
-    "Guilherand-Granges (07), commune de l'Ardèche positionnée face à Valence (rive droite du Rhône), fait partie de l'agglomération valentinoise. Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces. Axion-IA y mène ses missions auprès des organisations locales de l'agglomération Valence.",
+    "Guilherand-Granges (07), commune de l'Ardèche positionnée face à Valence (rive droite du Rhône), fait partie de l'agglomération valentinoise. Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces. Axion-IA.com y mène ses missions auprès des organisations locales de l'agglomération Valence.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Guilherand-Granges (07). Nous accompagnons tous types d'activités : PME tertiaires et industrielles agglomération Valence, TPE artisans BTP, commerçants, professions libérales et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Guilherand-Granges (07). Nous accompagnons tous types d'activités : PME tertiaires et industrielles agglomération Valence, TPE artisans BTP, commerçants, professions libérales et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Guilherand-Granges (07). Nous accompagnons tous types d'activités : PME tertiaires et industrielles agglomération Valence, TPE artisans BTP, commerçants, professions libérales et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Guilherand-Granges (07). Nous accompagnons tous types d'activités : PME tertiaires et industrielles agglomération Valence, TPE artisans BTP, commerçants, professions libérales et services aux entreprises.",
   seoHook: "tertiaires agglomération & industrielles",
   ecosystemFr:
     "Guilherand-Granges est face à Valence (rive droite Rhône, Ardèche). Tissu PME tertiaires/industrielles agglomération valentinoise, TPE artisanat BTP, commerces, professions libérales.",
@@ -48,8 +48,8 @@ export const GUILHERAND_GRANGES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Guilherand-Granges et agglomération Valence ?",
-      a: "Oui, Axion-IA intervient à Guilherand-Granges et toute l'agglomération valentinoise (Valence face rive, Bourg-lès-Valence, Romans). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Guilherand-Granges et agglomération Valence ?",
+      a: "Oui, Axion-IA.com intervient à Guilherand-Granges et toute l'agglomération valentinoise (Valence face rive, Bourg-lès-Valence, Romans). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME tertiaires et industrielles ?",
@@ -64,7 +64,7 @@ export const GUILHERAND_GRANGES_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Guilherand-Granges ?",
+      q: "Comment se déroule une mission Axion-IA.com à Guilherand-Granges ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

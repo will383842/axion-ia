@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_BOUSCAT_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME du Bouscat (25 081 habitants, Gironde), commune de Bordeaux Métropole située à 5 km au nord-ouest de Bordeaux. Le tissu économique local mêle commerces de détail, services, professions libérales et petites unités de production. Nous intervenons sur site pour automatiser devis, relances, comptabilité fournisseurs et reporting avec du code IA sur mesure, sans solution no-code générique.",
+    "Axion-IA.com accompagne les TPE et PME du Bouscat (25 081 habitants, Gironde), commune de Bordeaux Métropole située à 5 km au nord-ouest de Bordeaux. Le tissu économique local mêle commerces de détail, services, professions libérales et petites unités de production. Nous intervenons sur site pour automatiser devis, relances, comptabilité fournisseurs et reporting avec du code IA sur mesure, sans solution no-code générique.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME du Bouscat (25 081 habitants, Gironde), commune de Bordeaux Métropole située à 5 km au nord-ouest de Bordeaux. Le tissu économique local mêle commerces de détail, services, professions libérales et petites unités de production. Nous intervenons sur site pour automatiser devis, relances, comptabilité fournisseurs et reporting avec du code IA sur mesure, sans solution no-code générique.",
+    "Axion-IA.com accompagne les TPE et PME du Bouscat (25 081 habitants, Gironde), commune de Bordeaux Métropole située à 5 km au nord-ouest de Bordeaux. Le tissu économique local mêle commerces de détail, services, professions libérales et petites unités de production. Nous intervenons sur site pour automatiser devis, relances, comptabilité fournisseurs et reporting avec du code IA sur mesure, sans solution no-code générique.",
   directAnswerFr:
-    "Au Bouscat, Axion-IA propose aux TPE et PME locales des audits IA, des interventions d'automatisation et des implémentations de code IA sur mesure. Notre offre démarre à {{price:intervention-4h|flat}} pour une formation collective, calibrée pour les structures de 1 à 50 salariés. Pas de no-code : du code propriétaire conforme RGPD, intégré à vos outils existants.",
+    "Au Bouscat, Axion-IA.com propose aux TPE et PME locales des audits IA, des interventions d'automatisation et des implémentations de code IA sur mesure. Notre offre démarre à {{price:intervention-4h|flat}} pour une formation collective, calibrée pour les structures de 1 à 50 salariés. Pas de no-code : du code propriétaire conforme RGPD, intégré à vos outils existants.",
   directAnswerEn:
-    "Au Bouscat, Axion-IA propose aux TPE et PME locales des audits IA, des interventions d'automatisation et des implémentations de code IA sur mesure. Notre offre démarre à {{price:intervention-4h|flat}} pour une formation collective, calibrée pour les structures de 1 à 50 salariés. Pas de no-code : du code propriétaire conforme RGPD, intégré à vos outils existants.",
+    "Au Bouscat, Axion-IA.com propose aux TPE et PME locales des audits IA, des interventions d'automatisation et des implémentations de code IA sur mesure. Notre offre démarre à {{price:intervention-4h|flat}} pour une formation collective, calibrée pour les structures de 1 à 50 salariés. Pas de no-code : du code propriétaire conforme RGPD, intégré à vos outils existants.",
   seoHook: "commerce détail & services aux entreprises",
   ecosystemFr:
     "Le Bouscat est limitrophe de Bordeaux, Bruges et Eysines, et membre de Bordeaux Métropole. Avec 4 750 habitants/km², la commune concentre commerces de proximité, professions libérales (santé, droit, expertise comptable), services aux entreprises et quelques unités artisanales. L'Hippodrome du Bouscat, le stade Sainte-Germaine et le Castel d'Andorte rythment la vie locale. L'accès rapide à la rocade bordelaise (sortie 7) connecte les entreprises locales à l'ensemble du bassin métropolitain.",
@@ -50,7 +50,7 @@ export const LE_BOUSCAT_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente au Bouscat des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, mobile-first, prise de rendez-vous en ligne, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune résidentielle dense de Bordeaux Métropole (25 081 habitants, 4 750 hab/km²), limitrophe de Bordeaux, Bruges et Eysines, où l'économie repose sur le commerce de proximité de l'avenue de la Libération, les professions libérales de santé et de droit, l'expertise comptable et les services aux entreprises. La vie locale est rythmée par l'Hippodrome du Bouscat, le stade Sainte-Germaine et le parc de la Chêneraie. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel au Bouscat, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente au Bouscat des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, mobile-first, prise de rendez-vous en ligne, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune résidentielle dense de Bordeaux Métropole (25 081 habitants, 4 750 hab/km²), limitrophe de Bordeaux, Bruges et Eysines, où l'économie repose sur le commerce de proximité de l'avenue de la Libération, les professions libérales de santé et de droit, l'expertise comptable et les services aux entreprises. La vie locale est rythmée par l'Hippodrome du Bouscat, le stade Sainte-Germaine et le parc de la Chêneraie. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel au Bouscat, itérations à distance.",
         whyHere: [
           "Forte densité de professions libérales — santé humaine, cabinets juridiques et d'expertise comptable, nombreux autour de l'avenue de la Libération et des abords du parc de la Chêneraie : on déploie des sites de prise de rendez-vous en ligne, des portails patients et clients, et des chatbots RAG multilingues qui répondent 24/7 aux demandes courantes sans mobiliser le secrétariat ni saturer le standard téléphonique.",
           "Commerce de détail et restauration de centre-ville, le long de l'avenue de la Libération et autour des marchés et de la place Gambetta : vitrines e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), click-and-collect, fiches produits enrichies et recherche sémantique pour exister face aux grandes enseignes voisines de Bruges et d'Eysines et capter la clientèle de proximité sur smartphone.",
@@ -107,7 +107,7 @@ export const LE_BOUSCAT_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs et réseaux régionaux : refonte de plateformes, design system mutualisé, équipe dédiée Axion-IA en mode produit à l'échelle de Bordeaux Métropole, avec gouvernance et roadmap partagées.",
+              "Programmes pluriannuels pour les grands employeurs et réseaux régionaux : refonte de plateformes, design system mutualisé, équipe dédiée Axion-IA.com en mode produit à l'échelle de Bordeaux Métropole, avec gouvernance et roadmap partagées.",
           },
         ],
         faq: [
@@ -136,7 +136,7 @@ export const LE_BOUSCAT_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant — un cabinet de santé ou un commerce du Bouscat ne perd jamais son canal de réservation. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou technique, aucun abonnement imposé, projet transférable à tout prestataire de Bordeaux Métropole ou repris en interne.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente au Bouscat des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, mobile-first, prise de rendez-vous en ligne, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune résidentielle dense de Bordeaux Métropole (25 081 habitants, 4 750 hab/km²), limitrophe de Bordeaux, Bruges et Eysines, où l'économie repose sur le commerce de proximité de l'avenue de la Libération, les professions libérales de santé et de droit, l'expertise comptable et les services aux entreprises. La vie locale est rythmée par l'Hippodrome du Bouscat, le stade Sainte-Germaine et le parc de la Chêneraie. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel au Bouscat, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente au Bouscat des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, mobile-first, prise de rendez-vous en ligne, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune résidentielle dense de Bordeaux Métropole (25 081 habitants, 4 750 hab/km²), limitrophe de Bordeaux, Bruges et Eysines, où l'économie repose sur le commerce de proximité de l'avenue de la Libération, les professions libérales de santé et de droit, l'expertise comptable et les services aux entreprises. La vie locale est rythmée par l'Hippodrome du Bouscat, le stade Sainte-Germaine et le parc de la Chêneraie. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel au Bouscat, itérations à distance.",
         whyHere: [
           "Forte densité de professions libérales — santé humaine, cabinets juridiques et d'expertise comptable, nombreux autour de l'avenue de la Libération et des abords du parc de la Chêneraie : on déploie des sites de prise de rendez-vous en ligne, des portails patients et clients, et des chatbots RAG multilingues qui répondent 24/7 aux demandes courantes sans mobiliser le secrétariat ni saturer le standard téléphonique.",
           "Commerce de détail et restauration de centre-ville, le long de l'avenue de la Libération et autour des marchés et de la place Gambetta : vitrines e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), click-and-collect, fiches produits enrichies et recherche sémantique pour exister face aux grandes enseignes voisines de Bruges et d'Eysines et capter la clientèle de proximité sur smartphone.",
@@ -193,7 +193,7 @@ export const LE_BOUSCAT_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs et réseaux régionaux : refonte de plateformes, design system mutualisé, équipe dédiée Axion-IA en mode produit à l'échelle de Bordeaux Métropole, avec gouvernance et roadmap partagées.",
+              "Programmes pluriannuels pour les grands employeurs et réseaux régionaux : refonte de plateformes, design system mutualisé, équipe dédiée Axion-IA.com en mode produit à l'échelle de Bordeaux Métropole, avec gouvernance et roadmap partagées.",
           },
         ],
         faq: [
@@ -226,7 +226,7 @@ export const LE_BOUSCAT_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs d'Axion-IA pour une intervention au Bouscat ?",
+      q: "Quels sont les tarifs d'Axion-IA.com pour une intervention au Bouscat ?",
       a: "Nos tarifs publics commencent à {{price:audit-flash|flat}} pour un Audit sur place (4 h sur site), {{price:intervention-4h|flat}} pour une formation collective et {{price:intervention-dirigeants|flat}} pour une implémentation ou une session un-à-un. Devis personnalisé sous 48 h.",
     },
     {
@@ -238,11 +238,11 @@ export const LE_BOUSCAT_COPY: VilleCopy = {
       a: "Une formation collective se planifie sous 5 à 10 jours ouvrés. Une implémentation complète (intégration ERP/CRM, automatisations chaînées) prend généralement 3 à 6 semaines selon le périmètre validé en audit.",
     },
     {
-      q: "Comment Axion-IA garantit-il la conformité RGPD au Bouscat ?",
+      q: "Comment Axion-IA.com garantit-il la conformité RGPD au Bouscat ?",
       a: "Le code IA est développé en interne, hébergé en Europe (UE), sans transfert de données hors UE. Nous fournissons un registre de traitement, une analyse d'impact si nécessaire et une convention de sous-traitance signée avant démarrage.",
     },
     {
-      q: "Quels secteurs Axion-IA accompagne-t-il au Bouscat ?",
+      q: "Quels secteurs Axion-IA.com accompagne-t-il au Bouscat ?",
       a: "Le tissu local du Bouscat (commerce de détail, santé humaine, professions libérales, services aux entreprises, restauration) correspond à notre cœur de cible : TPE et PME de 1 à 50 salariés qui veulent industrialiser leurs processus administratifs.",
     },
     {

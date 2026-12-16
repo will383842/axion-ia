@@ -15,6 +15,7 @@ const h = vi.hoisted(() => ({
   appUpdateMany: vi.fn(async (_a?: unknown) => ({ count: 1 })),
   inviter: vi.fn(),
   inviteFindFirst: vi.fn(),
+  programmer: vi.fn(),
 }));
 
 vi.mock("../annuaire", () => ({
@@ -28,6 +29,7 @@ vi.mock("../page-equipe-regles", () => ({
 }));
 vi.mock("../page-equipe-invitation", () => ({
   invitationAutoActive: async () => h.auto.v,
+  programmerInvitationPageApresContresignature: (...a: unknown[]) => h.programmer(...a),
 }));
 vi.mock("../alerte-telegram", () => ({ alerterContresignature: vi.fn() }));
 vi.mock("../apercu-envoi", () => ({ apercu: vi.fn() }));
@@ -127,6 +129,15 @@ describe("contresignature : un seul chemin pour la page équipe", () => {
     expect(h.inviter).not.toHaveBeenCalled();
     expect(h.inviteFindFirst).not.toHaveBeenCalled();
     expect(h.envoyer).toHaveBeenCalledTimes(1);
+  });
+
+  it("la contresignature programme l'invitation à créer sa page, et un échec ne la gêne pas", async () => {
+    await appliquerDecision(ID, "contresigner", null);
+    expect(h.programmer).toHaveBeenCalledTimes(1);
+    expect(h.programmer.mock.calls[0]![0]).toBe(ID);
+    h.programmer.mockRejectedValueOnce(new Error("redis en panne"));
+    const r = await appliquerDecision(ID, "contresigner", null);
+    expect(r.ok).toBe(true);
   });
 
   it("drapeau éteint : le contenu de l'e-mail reste inchangé (pas de phrase)", async () => {

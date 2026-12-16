@@ -121,6 +121,7 @@ export function construireListeStudio(
           category: "apporteur",
           afficherVille: m.afficherVille,
           citySlug: m.citySlug,
+          departmentCode: m.departmentCode,
           locationLabel: m.locationLabel,
         }),
         choisitLaVille: m.afficherVille,

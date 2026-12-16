@@ -69,6 +69,7 @@ const fiche = () => ({
   publishedAt: null,
   updatedAt: new Date("2026-12-05T10:00:00Z"),
   photoKind: "reelle",
+  photoUrl256: "https://x/256.avif",
   photoEtat: "validee",
   photoConsentAt: new Date("2026-12-01T10:00:00Z"),
   photoValideeAt: new Date("2026-12-02T10:00:00Z"),

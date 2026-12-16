@@ -1,4 +1,4 @@
-// « Ma page » v2, état `accord_a_renouveler` : encadré, champs pré-remplis par les réponses v1, photo existante.
+// « Ma page web » v2, état `accord_a_renouveler` : encadré, champs pré-remplis par les réponses v1, photo existante.
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -39,6 +39,7 @@ vi.mock("@/server/equipe/page-exemple-serveur", () => ({
 vi.mock("./actions", () => ({ demanderMaPageAction: vi.fn() }));
 vi.mock("./actions-v2", () => ({
   enregistrerBrouillonAction: vi.fn(),
+  enregistrerBrouillonAutoAction: vi.fn(),
   preparerMaPageAction: vi.fn(),
   refuserMaPageAction: vi.fn(),
   annulerRefusAction: vi.fn(),

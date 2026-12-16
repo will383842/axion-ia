@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_SATURNIN_LES_AVIGNON_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Saturnin-lès-Avignon (84), commune de l'agglomération du Grand Avignon en première couronne est, compte près de 5 206 habitants. Tissu résidentiel et économique mixte, zones d'activités, TPE artisanales, PME services, commerces de proximité et professions libérales. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Saint-Saturnin-lès-Avignon (84), commune de l'agglomération du Grand Avignon en première couronne est, compte près de 5 206 habitants. Tissu résidentiel et économique mixte, zones d'activités, TPE artisanales, PME services, commerces de proximité et professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Saint-Saturnin-lès-Avignon (84), commune de l'agglomération du Grand Avignon en première couronne est, compte près de 5 206 habitants. Tissu résidentiel et économique mixte, zones d'activités, TPE artisanales, PME services, commerces de proximité et professions libérales. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Saint-Saturnin-lès-Avignon (84), commune de l'agglomération du Grand Avignon en première couronne est, compte près de 5 206 habitants. Tissu résidentiel et économique mixte, zones d'activités, TPE artisanales, PME services, commerces de proximité et professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Saturnin-lès-Avignon (84). Nous accompagnons tous types d'activités : TPE artisans, PME services, commerces, professions libérales et exploitations agricoles de l'agglo Grand Avignon est. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Saturnin-lès-Avignon (84). Nous accompagnons tous types d'activités : TPE artisans, PME services, commerces, professions libérales et exploitations agricoles de l'agglo Grand Avignon est. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Saturnin-lès-Avignon (84). Nous accompagnons tous types d'activités : TPE artisans, PME services, commerces, professions libérales et exploitations agricoles de l'agglo Grand Avignon est. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Saturnin-lès-Avignon (84). Nous accompagnons tous types d'activités : TPE artisans, PME services, commerces, professions libérales et exploitations agricoles de l'agglo Grand Avignon est. Audit sur place sur mesure.",
   seoHook: "artisanat & services commerce",
   ecosystemFr:
     "Saint-Saturnin-lès-Avignon est positionnée en première couronne est d'Avignon, dans l'agglomération du Grand Avignon. Zones d'activités, agriculture maraîchère et fruitière, commerces et services de proximité. Tissu de TPE artisans, PME services, professions libérales. Avignon centre à 10 min, Carpentras à 25 min.",
@@ -48,8 +48,8 @@ export const SAINT_SATURNIN_LES_AVIGNON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Saturnin-lès-Avignon et dans le Grand Avignon ?",
-      a: "Oui, Axion-IA intervient à Saint-Saturnin-lès-Avignon et dans toute l'agglomération du Grand Avignon (Avignon, Le Pontet, Morières-lès-Avignon, Vedène, Sorgues). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Saturnin-lès-Avignon et dans le Grand Avignon ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Saturnin-lès-Avignon et dans toute l'agglomération du Grand Avignon (Avignon, Le Pontet, Morières-lès-Avignon, Vedène, Sorgues). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les TPE artisans et professions libérales ?",

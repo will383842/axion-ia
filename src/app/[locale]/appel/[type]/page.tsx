@@ -53,7 +53,7 @@ export async function generateMetadata({ params }: Pick<Props, "params">): Promi
   // Diagnostic IA (cf. /appel), son titre doit dire la même chose.
   const choix = brut === "projet" ? "diagnostic" : brut;
   return {
-    title: { absolute: `${configDuChoix(choix).nom} · réservation · Axion-IA` },
+    title: { absolute: `${configDuChoix(choix).nom} · réservation · Axion-IA.com` },
     robots: { index: false, follow: false },
   };
 }

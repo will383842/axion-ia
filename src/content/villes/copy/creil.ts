@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CREIL_COPY: VilleCopy = {
   pitchFr:
-    "Creil, sous-préfecture de l'Oise (60), constitue le hub ferroviaire stratégique entre Paris et la Picardie. Tissu industriel aéronautique périphérique (Safran, Dassault à proximité), logistique massive (Roissy à 40 min) et PME services. Axion-IA y intervient sur tout le bassin creillois élargi.",
+    "Creil, sous-préfecture de l'Oise (60), constitue le hub ferroviaire stratégique entre Paris et la Picardie. Tissu industriel aéronautique périphérique (Safran, Dassault à proximité), logistique massive (Roissy à 40 min) et PME services. Axion-IA.com y intervient sur tout le bassin creillois élargi.",
   pitchEn:
-    "Creil, sous-préfecture de l'Oise (60), constitue le hub ferroviaire stratégique entre Paris et la Picardie. Tissu industriel aéronautique périphérique (Safran, Dassault à proximité), logistique massive (Roissy à 40 min) et PME services. Axion-IA y intervient sur tout le bassin creillois élargi.",
+    "Creil, sous-préfecture de l'Oise (60), constitue le hub ferroviaire stratégique entre Paris et la Picardie. Tissu industriel aéronautique périphérique (Safran, Dassault à proximité), logistique massive (Roissy à 40 min) et PME services. Axion-IA.com y intervient sur tout le bassin creillois élargi.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Creil (60) et tout le bassin sud-Oise. Nous accompagnons les industriels aéronautiques et sous-traitants, opérateurs logistiques, PME tertiaires creilloises et entreprises de services sur leurs cas IA — diagnostic ROI, automatisations production, agents conversationnels.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Creil (60) et tout le bassin sud-Oise. Nous accompagnons les industriels aéronautiques et sous-traitants, opérateurs logistiques, PME tertiaires creilloises et entreprises de services sur leurs cas IA — diagnostic ROI, automatisations production, agents conversationnels.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Creil (60) et tout le bassin sud-Oise. Nous accompagnons les industriels aéronautiques et sous-traitants, opérateurs logistiques, PME tertiaires creilloises et entreprises de services sur leurs cas IA — diagnostic ROI, automatisations production, agents conversationnels.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Creil (60) et tout le bassin sud-Oise. Nous accompagnons les industriels aéronautiques et sous-traitants, opérateurs logistiques, PME tertiaires creilloises et entreprises de services sur leurs cas IA — diagnostic ROI, automatisations production, agents conversationnels.",
   seoHook: "agglomération creil sud",
   ecosystemFr:
     "Creil rayonne sur le sud de l'Oise : tissu aéronautique périphérique (proximité Plateforme Roissy-Tremblay, sous-traitants Safran), logistique d'envergure (entrepôts e-commerce, transit ferroviaire), PME tertiaires (banques, assurances, conseil). Communauté d'agglomération Creil Sud Oise (CASCO).",
@@ -49,7 +49,7 @@ export const CREIL_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Creil, sous-préfecture de l'Oise et ville-centre de l'Agglomération Creil Sud Oise (ACSO), porte un tissu de plus de 6 000 entreprises réparties sur 26 zones d'activités, héritier d'un passé industriel lourd — rotatives d'imprimerie Marinoni puis Goss, sidérurgie ArcelorMittal Montataire, plasturgie et mécanique — aujourd'hui en pleine bascule vers la logistique et le tertiaire. Axion-IA conçoit et déploie des sites web et plateformes SaaS augmentés par l'IA pour les industriels, logisticiens et PME du bassin creillois : code sur mesure, e-commerce multi-CMS, agents conversationnels RAG, hébergement en Union européenne conforme RGPD, sans verrou éditeur.",
+        hero: "Creil, sous-préfecture de l'Oise et ville-centre de l'Agglomération Creil Sud Oise (ACSO), porte un tissu de plus de 6 000 entreprises réparties sur 26 zones d'activités, héritier d'un passé industriel lourd — rotatives d'imprimerie Marinoni puis Goss, sidérurgie ArcelorMittal Montataire, plasturgie et mécanique — aujourd'hui en pleine bascule vers la logistique et le tertiaire. Axion-IA.com conçoit et déploie des sites web et plateformes SaaS augmentés par l'IA pour les industriels, logisticiens et PME du bassin creillois : code sur mesure, e-commerce multi-CMS, agents conversationnels RAG, hébergement en Union européenne conforme RGPD, sans verrou éditeur.",
         whyHere: [
           "Le bassin creillois reste industriel avant tout : sidérurgie ArcelorMittal Montataire (~1,4 Mt/an), maintenance des rotatives Manroland Goss Web Systems France, plasturgie, métallurgie et mécanique. Nous construisons des portails techniques, configurateurs produits et SaaS de suivi de production pour ces métiers — pas des vitrines génériques.",
           "La logistique et le commerce de zone pèsent lourd autour de Creil : Parc des Marches de l'Oise (~100 sociétés, ~2 000 salariés), zone commerciale de Saint-Maximin (330+ enseignes, 5 200 emplois), Zone du Renoir trimodale (route/voie d'eau/fer). Nous y livrons des plateformes e-commerce, des back-offices de gestion d'entrepôt et des agents IA service client.",
@@ -80,7 +80,7 @@ export const CREIL_COPY: VilleCopy = {
           {
             step: "Passation et autonomie",
             detail:
-              "Formation de vos équipes à l'administration du site/SaaS, remise de la documentation et des accès. Vous gardez la main complète : code, contenus et briques IA sont à vous, reprenables en interne ou par tout intégrateur de l'Oise, sans dépendance Axion-IA.",
+              "Formation de vos équipes à l'administration du site/SaaS, remise de la documentation et des accès. Vous gardez la main complète : code, contenus et briques IA sont à vous, reprenables en interne ou par tout intégrateur de l'Oise, sans dépendance Axion-IA.com.",
           },
         ],
         pricing: [
@@ -128,14 +128,14 @@ export const CREIL_COPY: VilleCopy = {
           },
           {
             q: "À qui appartiennent le code et les données après le projet ?",
-            a: "À vous, intégralement. Code source, contenus, modèles et briques IA vous sont remis et restent reprenables en interne ou par tout intégrateur de l'Oise, sans verrou éditeur ni abonnement Axion-IA imposé. L'hébergement est provisionné en Union européenne par défaut, conforme RGPD, ce qui est essentiel pour les industriels et les acteurs du Pôle Interarmées de Creil-Senlis soumis à des exigences de souveraineté.",
+            a: "À vous, intégralement. Code source, contenus, modèles et briques IA vous sont remis et restent reprenables en interne ou par tout intégrateur de l'Oise, sans verrou éditeur ni abonnement Axion-IA.com imposé. L'hébergement est provisionné en Union européenne par défaut, conforme RGPD, ce qui est essentiel pour les industriels et les acteurs du Pôle Interarmées de Creil-Senlis soumis à des exigences de souveraineté.",
           },
         ],
         guarantees:
           "Engagement contractuel : périmètre et livrables définis au devis, livraison dans les délais convenus à la signature. UX/UI desktop et mobile, e-commerce multi-CMS et briques IA inclus selon le scope retenu. Hébergement en Union européenne par défaut, conformité RGPD, DPO sur demande. Aucun verrou éditeur : code, contenus et briques IA vous appartiennent et sont reprenables en interne ou par tout intégrateur de l'Oise.",
       },
       en: {
-        hero: "Creil, sub-prefecture of the Oise and central town of the Creil Sud Oise agglomeration (ACSO), carries a fabric of more than 6,000 businesses across 26 activity zones, heir to a heavy industrial past — Marinoni then Goss printing presses, ArcelorMittal Montataire steelmaking, plastics processing and mechanics — now shifting fast toward logistics and services. Axion-IA designs and deploys AI-augmented websites and SaaS platforms for the manufacturers, logistics operators and SMEs of the Creil basin: custom code, multi-CMS e-commerce, RAG conversational agents, European Union hosting compliant with GDPR, no vendor lock-in.",
+        hero: "Creil, sub-prefecture of the Oise and central town of the Creil Sud Oise agglomeration (ACSO), carries a fabric of more than 6,000 businesses across 26 activity zones, heir to a heavy industrial past — Marinoni then Goss printing presses, ArcelorMittal Montataire steelmaking, plastics processing and mechanics — now shifting fast toward logistics and services. Axion-IA.com designs and deploys AI-augmented websites and SaaS platforms for the manufacturers, logistics operators and SMEs of the Creil basin: custom code, multi-CMS e-commerce, RAG conversational agents, European Union hosting compliant with GDPR, no vendor lock-in.",
         whyHere: [
           "The Creil basin remains industrial first: ArcelorMittal Montataire steelmaking (~1.4 Mt/year), maintenance of the Manroland Goss Web Systems France printing presses, plastics, metallurgy and mechanics. We build technical portals, product configurators and production-tracking SaaS for these trades — not generic showcases.",
           "Logistics and retail-zone commerce weigh heavily around Creil: Parc des Marches de l'Oise (~100 companies, ~2,000 staff), Saint-Maximin retail zone (330+ outlets, 5,200 jobs), the trimodal Zone du Renoir (road/waterway/rail). There we deliver e-commerce platforms, warehouse-management back-offices and AI customer-service agents.",
@@ -166,7 +166,7 @@ export const CREIL_COPY: VilleCopy = {
           {
             step: "Handover and autonomy",
             detail:
-              "Training of your teams on administering the site/SaaS, handover of documentation and access. You keep full control: code, content and AI components are yours, recoverable in-house or by any Oise integrator, with no Axion-IA dependency.",
+              "Training of your teams on administering the site/SaaS, handover of documentation and access. You keep full control: code, content and AI components are yours, recoverable in-house or by any Oise integrator, with no Axion-IA.com dependency.",
           },
         ],
         pricing: [
@@ -214,7 +214,7 @@ export const CREIL_COPY: VilleCopy = {
           },
           {
             q: "Who owns the code and data after the project?",
-            a: "You do, entirely. Source code, content, models and AI components are handed over and remain recoverable in-house or by any Oise integrator, with no vendor lock-in or imposed Axion-IA subscription. Hosting is provisioned in the European Union by default, GDPR-compliant, which is essential for manufacturers and players of the Creil-Senlis Joint Forces Hub subject to sovereignty requirements.",
+            a: "You do, entirely. Source code, content, models and AI components are handed over and remain recoverable in-house or by any Oise integrator, with no vendor lock-in or imposed Axion-IA.com subscription. Hosting is provisioned in the European Union by default, GDPR-compliant, which is essential for manufacturers and players of the Creil-Senlis Joint Forces Hub subject to sovereignty requirements.",
           },
         ],
         guarantees:
@@ -225,8 +225,8 @@ export const CREIL_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Creil et dans le sud de l'Oise ?",
-      a: "Oui, Axion-IA intervient à Creil et tout le bassin sud-Oise (Nogent-sur-Oise, Montataire, Chantilly, Senlis). Couverture également les villes de la CA Creil Sud Oise et plateforme aéroportuaire Roissy-CDG à proximité.",
+      q: "Axion-IA.com intervient-il à Creil et dans le sud de l'Oise ?",
+      a: "Oui, Axion-IA.com intervient à Creil et tout le bassin sud-Oise (Nogent-sur-Oise, Montataire, Chantilly, Senlis). Couverture également les villes de la CA Creil Sud Oise et plateforme aéroportuaire Roissy-CDG à proximité.",
     },
     {
       q: "Travaillez-vous avec les industriels aéronautiques de la région ?",

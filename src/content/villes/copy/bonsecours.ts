@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const BONSECOURS_COPY: VilleCopy = {
   pitchFr:
-    "Bonsecours (76), commune de l'agglomeration rouennaise en Seine-Maritime, reunit pres de 6 440 habitants. Connue pour sa basilique et son panorama sur Rouen, elle accueille des professions liberales, des TPE de services, des commerces de proximite et des artisans. Axion-IA y intervient pour tous types d'activites.",
+    "Bonsecours (76), commune de l'agglomeration rouennaise en Seine-Maritime, reunit pres de 6 440 habitants. Connue pour sa basilique et son panorama sur Rouen, elle accueille des professions liberales, des TPE de services, des commerces de proximite et des artisans. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Bonsecours (76), commune de l'agglomeration rouennaise en Seine-Maritime, reunit pres de 6 440 habitants. Connue pour sa basilique et son panorama sur Rouen, elle accueille des professions liberales, des TPE de services, des commerces de proximite et des artisans. Axion-IA y intervient pour tous types d'activites.",
+    "Bonsecours (76), commune de l'agglomeration rouennaise en Seine-Maritime, reunit pres de 6 440 habitants. Connue pour sa basilique et son panorama sur Rouen, elle accueille des professions liberales, des TPE de services, des commerces de proximite et des artisans. Axion-IA.com y intervient pour tous types d'activites.",
   seoHook: "professions liberales, panorama & residentiel",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Bonsecours (76). Nous accompagnons les TPE, PME et professions liberales de l'agglo rouennaise : medecins, avocats, commercants, artisans et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Bonsecours (76). Nous accompagnons les TPE, PME et professions liberales de l'agglo rouennaise : medecins, avocats, commercants, artisans et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Bonsecours (76). Nous accompagnons les TPE, PME et professions liberales de l'agglo rouennaise : medecins, avocats, commercants, artisans et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Bonsecours (76). Nous accompagnons les TPE, PME et professions liberales de l'agglo rouennaise : medecins, avocats, commercants, artisans et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Bonsecours est une commune residentielle sur les hauteurs de Rouen, connue pour sa basilique et son panorama exceptionnel. Partie de la Metropole Rouen Normandie, son tissu economique comprend des professions liberales, TPE de services, commerces, artisanat et acteurs du tourisme religieux.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const BONSECOURS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Bonsecours et dans l'agglo de Rouen ?",
-      a: "Oui, Axion-IA intervient a Bonsecours et dans toute la metropole rouennaise (Rouen, Le Mesnil-Esnard, Darnetal, Bihorel). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il a Bonsecours et dans l'agglo de Rouen ?",
+      a: "Oui, Axion-IA.com intervient a Bonsecours et dans toute la metropole rouennaise (Rouen, Le Mesnil-Esnard, Darnetal, Bihorel). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les professions liberales de Bonsecours ?",

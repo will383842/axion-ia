@@ -166,6 +166,13 @@ export interface GeneratorOutput {
    * tranche perdue). Optionnel : absent = pas de plan connu, pas de contrôle.
    */
   readonly plannedH2Count?: number;
+  /**
+   * Lot CG-L23 — vrai quand une sortie du modèle est restée COUPÉE par la limite
+   * de jetons après les relances de `shared/relance-sortie.ts`. Le worker envoie
+   * alors la fiche en relecture humaine (barrière `sortie-tronquee`), jamais en
+   * publication automatique. Absent = aucune coupure.
+   */
+  readonly sortieTronquee?: boolean;
 }
 
 export interface Generator<TInput extends GeneratorBaseInput = GeneratorBaseInput> {

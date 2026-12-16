@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const REICHSHOFFEN_COPY: VilleCopy = {
   pitchFr:
-    "Reichshoffen (67), commune de 5 418 habitants au nord de l'Alsace, est un pôle industriel ferroviaire historique du Bas-Rhin. Constructeur ferroviaire de référence depuis le XIXe siècle. Tissu industrie ferroviaire et métallurgie, PME sous-traitants industriels, TPE artisans, commerces, services aux entreprises. Axion-IA collabore avec toutes les structures locales.",
+    "Reichshoffen (67), commune de 5 418 habitants au nord de l'Alsace, est un pôle industriel ferroviaire historique du Bas-Rhin. Constructeur ferroviaire de référence depuis le XIXe siècle. Tissu industrie ferroviaire et métallurgie, PME sous-traitants industriels, TPE artisans, commerces, services aux entreprises. Axion-IA.com collabore avec toutes les structures locales.",
   pitchEn:
-    "Reichshoffen (67), commune de 5 418 habitants au nord de l'Alsace, est un pôle industriel ferroviaire historique du Bas-Rhin. Constructeur ferroviaire de référence depuis le XIXe siècle. Tissu industrie ferroviaire et métallurgie, PME sous-traitants industriels, TPE artisans, commerces, services aux entreprises. Axion-IA collabore avec toutes les structures locales.",
+    "Reichshoffen (67), commune de 5 418 habitants au nord de l'Alsace, est un pôle industriel ferroviaire historique du Bas-Rhin. Constructeur ferroviaire de référence depuis le XIXe siècle. Tissu industrie ferroviaire et métallurgie, PME sous-traitants industriels, TPE artisans, commerces, services aux entreprises. Axion-IA.com collabore avec toutes les structures locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Reichshoffen (67). Nous accompagnons tous types d'activités : TPE/PME industrielles, sous-traitants ferroviaires et métallurgie, artisans, commerçants et services aux entreprises du nord de l'Alsace (Outre-Forêt).",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Reichshoffen (67). Nous accompagnons tous types d'activités : TPE/PME industrielles, sous-traitants ferroviaires et métallurgie, artisans, commerçants et services aux entreprises du nord de l'Alsace (Outre-Forêt).",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Reichshoffen (67). Nous accompagnons tous types d'activités : TPE/PME industrielles, sous-traitants ferroviaires et métallurgie, artisans, commerçants et services aux entreprises du nord de l'Alsace (Outre-Forêt).",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Reichshoffen (67). Nous accompagnons tous types d'activités : TPE/PME industrielles, sous-traitants ferroviaires et métallurgie, artisans, commerçants et services aux entreprises du nord de l'Alsace (Outre-Forêt).",
   seoHook: "frontalier allemande",
   ecosystemFr:
     "Reichshoffen est un pôle industriel ferroviaire historique du nord de l'Alsace. Constructeur ferroviaire de référence (matériel roulant TER, tram-train, métro). Tissu industrie métallurgique, PME sous-traitants industriels, TPE artisans, commerces, services aux entreprises. Patrimoine industriel et bataille 1870.",
@@ -48,8 +48,8 @@ export const REICHSHOFFEN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Reichshoffen et Outre-Forêt ?",
-      a: "Oui, Axion-IA intervient à Reichshoffen et tout le nord de l'Alsace (Niederbronn-les-Bains, Haguenau, Wissembourg, Soultz-sous-Forêts). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Reichshoffen et Outre-Forêt ?",
+      a: "Oui, Axion-IA.com intervient à Reichshoffen et tout le nord de l'Alsace (Niederbronn-les-Bains, Haguenau, Wissembourg, Soultz-sous-Forêts). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les acteurs de l'industrie ferroviaire ?",

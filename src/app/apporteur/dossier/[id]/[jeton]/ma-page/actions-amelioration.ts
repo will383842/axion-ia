@@ -1,5 +1,5 @@
 /**
- * « Redemander une mise en forme » dans « Ma page » (RED-3). Lien du dossier revérifié, fiche en
+ * « Redemander une mise en forme » dans « Ma page web » (RED-3). Lien du dossier revérifié, fiche en
  * aperçu seulement, trois demandes par mois (mois de Paris) et 10 minutes entre deux demandes :
  * limites tenues ICI, côté serveur.
  *

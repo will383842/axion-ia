@@ -32,10 +32,10 @@ export const COPY_PAGE_PRECISIONS = {
   photo: (m: string) =>
     `Votre photo : ${m}. Vous pouvez en choisir une autre depuis le même écran.`,
   rienNePresse:
-    "Rien ne presse. Vous retrouvez votre page dans votre espace, rubrique « Ma page » : vous pouvez la modifier, puis la renvoyer avec « C'est bon pour moi, envoyer à Axion-IA.com ». Si vous préférez la garder telle qu'elle est, cliquez simplement sur ce même bouton.",
+    "Rien ne presse. Vous retrouvez votre page dans votre espace, rubrique « Ma page web » : vous pouvez la modifier, puis la renvoyer avec « C'est bon pour moi, envoyer à Axion-IA.com ». Si vous préférez la garder telle qu'elle est, cliquez simplement sur ce même bouton.",
   sansLien:
-    "Ouvrez votre espace depuis le dernier e-mail que nous vous avons envoyé, rubrique « Ma page ».",
-  cta: "Ouvrir Ma page",
+    "Ouvrez votre espace depuis le dernier e-mail que nous vous avons envoyé, rubrique « Ma page web ».",
+  cta: "Ouvrir Ma page web",
 } as const;
 
 export const apporteurPagePrecisionsSubject = (): string => COPY_PAGE_PRECISIONS.subject;

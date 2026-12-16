@@ -48,20 +48,56 @@ export async function adressesConnuesDeLApporteur(
   apporteurId: string,
   emailActuel: string | null,
 ): Promise<string[]> {
+  // Les adresses quittées par un changement d'adresse e-mail (plan 2026-12-12) : les e-mails qui leur ont été
+  // envoyés restent rattachés à la personne. Lecture à part : une table absente ou illisible ne rend pas la fiche muette.
+  const quittees = await adressesQuitteesParChangement(apporteurId);
   try {
     const a = await prisma.apporteurReseau.findUnique({
       where: { id: apporteurId },
       select: { submissionId: true },
     });
     const submissionId = a?.submissionId ?? null;
-    if (!submissionId) return normaliserAdresses([emailActuel]);
+    if (!submissionId) return normaliserAdresses([emailActuel, ...quittees]);
     const candidature = await prisma.submission.findUnique({
       where: { id: submissionId },
       select: { contactEmail: true },
     });
-    return normaliserAdresses([emailActuel, dechiffrer(candidature?.contactEmail)]);
+    return normaliserAdresses([emailActuel, dechiffrer(candidature?.contactEmail), ...quittees]);
   } catch {
-    return normaliserAdresses([emailActuel]);
+    return normaliserAdresses([emailActuel, ...quittees]);
+  }
+}
+
+/**
+ * Les ANCIENNES adresses des changements d'adresse e-mail confirmés (ligne `confirmee`), déchiffrées : ce sont les
+ * adresses que la personne a QUITTÉES. On ne lit ni les lignes remises en arrière (`annulee_retour`), ni la
+ * nouvelle adresse : celles-ci peuvent être l'adresse d'un tiers (un pirate qui a demandé le changement) et
+ * rattacheraient à la fiche une boîte qui n'est pas la sienne (correction de la PR 3592). Chiffrées en `enc:v2`
+ * avec donnée liée : on déchiffre avec la même. Jamais d'erreur.
+ */
+async function adressesQuitteesParChangement(apporteurId: string): Promise<string[]> {
+  try {
+    const lignes = await prisma.apporteurChangementEmail.findMany({
+      where: { apporteurId, statut: "confirmee" },
+      select: { id: true, ancienEmail: true },
+    });
+    const adresses: Array<string | null> = [];
+    for (const l of lignes) {
+      adresses.push(dechiffrerAvecDonneeLiee(l.ancienEmail, `changement-email:${l.id}:ancien`));
+    }
+    return adresses.filter((x): x is string => x !== null);
+  } catch {
+    return [];
+  }
+}
+
+function dechiffrerAvecDonneeLiee(v: string | null | undefined, aad: string): string | null {
+  if (!v) return null;
+  try {
+    const clair = decryptPii(v, { aad });
+    return typeof clair === "string" && clair.length > 0 ? clair : null;
+  } catch {
+    return null;
   }
 }
 

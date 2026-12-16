@@ -31,6 +31,8 @@ import {
   CLE_ANCIENNES_ADRESSES_HUB,
   anciennesAdressesDepuisValeur,
 } from "@/lib/equipe/hubs-type-lecture";
+import { cheminsFichesDeCategorie } from "@/lib/equipe/hubs-type-lecture";
+import { revaliderFichesEquipe } from "@/lib/equipe/revalider";
 import { motifAdresseHubPrise } from "@/server/equipe/types/slugs-hubs";
 
 /** Chemin de la console des types (le préfixe d'administration vient du formulaire, vérifié). */
@@ -139,6 +141,13 @@ export async function creerTypeAction(fd: FormData): Promise<void> {
   viderCacheTypesCollaborateur();
   await journal(adminId, "equipe.type.cree", { type: v.slug, hub: v.hubSlug });
   await purgerHubs([v.hubSlug]);
+  // Un type créé peut recevoir des fiches existantes : leur niveau 3 du fil change (ISR 24 h sinon).
+  // Appel SÉPARÉ de la purge des hubs, par lots, jamais bloquant.
+  try {
+    await revaliderFichesEquipe(await cheminsFichesDeCategorie(v.slug), "equipe-fiches-du-type");
+  } catch {
+    // L'ISR (24 h au plus) reprend la main.
+  }
   redirect(retour(fd, `?ok=${encodeURIComponent(v.slug)}`));
 }
 
@@ -226,5 +235,17 @@ export async function modifierTypeAction(fd: FormData): Promise<void> {
     ...(actuel.actif !== v.actif ? { actif: v.actif } : {}),
   });
   await purgerHubs(changeAdresse ? [v.hubSlug, actuel.hubSlug] : [v.hubSlug]);
+  // Les fiches du type (ISR 24 h) gardent sinon un niveau 3 vers un hub 404, 301 ou à l'ancien libellé.
+  // Appel SÉPARÉ de la purge des hubs, par lots, jamais bloquant.
+  if (changeAdresse || actuel.actif !== v.actif || actuel.libellePublic !== v.libellePublic) {
+    try {
+      await revaliderFichesEquipe(
+        await cheminsFichesDeCategorie(typeSlug),
+        "equipe-fiches-du-type",
+      );
+    } catch {
+      // L'ISR (24 h au plus) reprend la main.
+    }
+  }
   redirect(retour(fd, `?ok=${encodeURIComponent(typeSlug)}`));
 }

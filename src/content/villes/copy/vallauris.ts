@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const VALLAURIS_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Vallauris (06220, Alpes-Maritimes, 29 259 habitants en 2023), commune réputée pour sa céramique d'art revitalisée par Pablo Picasso et abritant le Musée national Picasso. À 13,04 km² et 2 244 habitants au km², Vallauris combine ateliers de poterie, commerces touristiques, hôtellerie-restauration et services tertiaires, à proximité immédiate du pôle technologique de Sophia Antipolis. Williams intervient sur site pour automatiser vos processus en code custom — pas de no-code.",
+    "Axion-IA.com accompagne les TPE et PME de Vallauris (06220, Alpes-Maritimes, 29 259 habitants en 2023), commune réputée pour sa céramique d'art revitalisée par Pablo Picasso et abritant le Musée national Picasso. À 13,04 km² et 2 244 habitants au km², Vallauris combine ateliers de poterie, commerces touristiques, hôtellerie-restauration et services tertiaires, à proximité immédiate du pôle technologique de Sophia Antipolis. Williams intervient sur site pour automatiser vos processus en code custom — pas de no-code.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Vallauris (06220, Alpes-Maritimes, 29 259 habitants en 2023), commune réputée pour sa céramique d'art revitalisée par Pablo Picasso et abritant le Musée national Picasso. À 13,04 km² et 2 244 habitants au km², Vallauris combine ateliers de poterie, commerces touristiques, hôtellerie-restauration et services tertiaires, à proximité immédiate du pôle technologique de Sophia Antipolis. Williams intervient sur site pour automatiser vos processus en code custom — pas de no-code.",
+    "Axion-IA.com accompagne les TPE et PME de Vallauris (06220, Alpes-Maritimes, 29 259 habitants en 2023), commune réputée pour sa céramique d'art revitalisée par Pablo Picasso et abritant le Musée national Picasso. À 13,04 km² et 2 244 habitants au km², Vallauris combine ateliers de poterie, commerces touristiques, hôtellerie-restauration et services tertiaires, à proximité immédiate du pôle technologique de Sophia Antipolis. Williams intervient sur site pour automatiser vos processus en code custom — pas de no-code.",
   directAnswerFr:
-    "À Vallauris (Alpes-Maritimes, 06220), Axion-IA conçoit des automatisations IA sur mesure en code custom pour les TPE et PME locales — ateliers de céramique d'art, commerces touristiques, hôtels et restaurants, agences immobilières, services tertiaires et acteurs proches du pôle Sophia Antipolis. Williams intervient sur place pour un Audit sur place dès {{price:audit-flash|flat}}, une Formation 4 h dès {{price:intervention-4h|flat}}, ou un accompagnement un-à-un dès {{price:intervention-dirigeants|flat}}.",
+    "À Vallauris (Alpes-Maritimes, 06220), Axion-IA.com conçoit des automatisations IA sur mesure en code custom pour les TPE et PME locales — ateliers de céramique d'art, commerces touristiques, hôtels et restaurants, agences immobilières, services tertiaires et acteurs proches du pôle Sophia Antipolis. Williams intervient sur place pour un Audit sur place dès {{price:audit-flash|flat}}, une Formation 4 h dès {{price:intervention-4h|flat}}, ou un accompagnement un-à-un dès {{price:intervention-dirigeants|flat}}.",
   directAnswerEn:
-    "À Vallauris (Alpes-Maritimes, 06220), Axion-IA conçoit des automatisations IA sur mesure en code custom pour les TPE et PME locales — ateliers de céramique d'art, commerces touristiques, hôtels et restaurants, agences immobilières, services tertiaires et acteurs proches du pôle Sophia Antipolis. Williams intervient sur place pour un Audit sur place dès {{price:audit-flash|flat}}, une Formation 4 h dès {{price:intervention-4h|flat}}, ou un accompagnement un-à-un dès {{price:intervention-dirigeants|flat}}.",
+    "À Vallauris (Alpes-Maritimes, 06220), Axion-IA.com conçoit des automatisations IA sur mesure en code custom pour les TPE et PME locales — ateliers de céramique d'art, commerces touristiques, hôtels et restaurants, agences immobilières, services tertiaires et acteurs proches du pôle Sophia Antipolis. Williams intervient sur place pour un Audit sur place dès {{price:audit-flash|flat}}, une Formation 4 h dès {{price:intervention-4h|flat}}, ou un accompagnement un-à-un dès {{price:intervention-dirigeants|flat}}.",
   seoHook: "céramique d'art, tourisme & services",
   ecosystemFr:
     "Vallauris, 29 259 habitants en 2023 dans les Alpes-Maritimes, présente une économie tertiaire dominante structurée autour de l'artisanat céramique (héritage Picasso, Musée national Picasso, biennale de céramique), du tourisme côtier à Golfe-Juan, de l'hôtellerie-restauration, et des services liés à la proximité du pôle technologique de Sophia Antipolis. La commune est limitrophe d'Antibes, Mougins, Valbonne, Le Cannet et Cannes, ce qui en fait un carrefour économique de la Côte d'Azur.",
@@ -52,7 +52,7 @@ export const VALLAURIS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Vallauris Golfe-Juan, Axion-IA conçoit et augmente des sites web, applications et plateformes SaaS avec l'IA intégrée, calibrés pour les trois pôles de la commune : les ateliers et galeries de céramique d'art du centre (héritage Madoura, AOC poterie, Biennale internationale), l'économie de la grande plaisance et du refit superyacht de Golfe-Juan (Port Camille Rayon, chantier MB92) et les prestataires de la zone d'activités rattachée à Sophia Antipolis. UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, e-commerce multi-CMS et automatisations. Devis à partir de 24-48 h selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Vallauris, itérations à distance.",
+        hero: "À Vallauris Golfe-Juan, Axion-IA.com conçoit et augmente des sites web, applications et plateformes SaaS avec l'IA intégrée, calibrés pour les trois pôles de la commune : les ateliers et galeries de céramique d'art du centre (héritage Madoura, AOC poterie, Biennale internationale), l'économie de la grande plaisance et du refit superyacht de Golfe-Juan (Port Camille Rayon, chantier MB92) et les prestataires de la zone d'activités rattachée à Sophia Antipolis. UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, e-commerce multi-CMS et automatisations. Devis à partir de 24-48 h selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Vallauris, itérations à distance.",
         whyHere: [
           "Céramique d'art et métiers d'art (label Ville et Métiers d'Art, AOC poterie depuis 1920, sillage Atelier Madoura/Picasso, Biennale internationale) : boutiques en ligne de pièces uniques, catalogue multilingue FR/EN/IT, fiches produits enrichies par IA et diffusion marketplaces pour les ~520 entreprises du centre.",
           "Grande plaisance et refit superyacht à Golfe-Juan : sites et portails pour les ~40 acteurs nautiques autour de Port Camille Rayon (838 anneaux, 11 ha, concession D-Marin) et du chantier MB92 — réservation d'anneaux, devis de chantier, suivi de flotte, espaces clients.",
@@ -109,7 +109,7 @@ export const VALLAURIS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes pour opérateurs de marinas multi-sites type D-Marin, design system d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels : refonte de plateformes pour opérateurs de marinas multi-sites type D-Marin, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -138,7 +138,7 @@ export const VALLAURIS_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals, accessibilité et multilingue (FR/EN/IT) contrôlés à la livraison — un atout pour la clientèle internationale des ateliers de céramique et des ports de Golfe-Juan. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire des Alpes-Maritimes ou repris en interne.",
       },
       en: {
-        hero: "In Vallauris Golfe-Juan, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI, calibrated for the town's three economic poles: the art-ceramics workshops and galleries of the centre (Madoura heritage, pottery AOC, International Ceramic Biennial), the superyacht and marina economy of Golfe-Juan (Port Camille Rayon, MB92 shipyard), and the service providers of the activity zone tied to Sophia Antipolis. Bespoke UX/UI, RAG chatbot grounded in your content, semantic search, multi-CMS e-commerce and automations. Quote from 24-48 h depending on complexity, EU/GDPR hosting, code and data yours. On-site Vallauris kick-off, remote iterations.",
+        hero: "In Vallauris Golfe-Juan, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI, calibrated for the town's three economic poles: the art-ceramics workshops and galleries of the centre (Madoura heritage, pottery AOC, International Ceramic Biennial), the superyacht and marina economy of Golfe-Juan (Port Camille Rayon, MB92 shipyard), and the service providers of the activity zone tied to Sophia Antipolis. Bespoke UX/UI, RAG chatbot grounded in your content, semantic search, multi-CMS e-commerce and automations. Quote from 24-48 h depending on complexity, EU/GDPR hosting, code and data yours. On-site Vallauris kick-off, remote iterations.",
         whyHere: [
           "Art ceramics and crafts (Town and Crafts Arts label, pottery AOC since 1920, Atelier Madoura/Picasso legacy, International Biennial): online stores for one-off pieces, FR/EN/IT multilingual catalogues, AI-enriched product sheets and marketplace distribution for the ~520 businesses of the centre.",
           "Superyacht refit and marina economy in Golfe-Juan: sites and portals for the ~40 nautical players around Port Camille Rayon (838 berths, 11 ha, D-Marin concession) and the MB92 shipyard — berth booking, yard quotes, fleet tracking, client areas.",
@@ -195,7 +195,7 @@ export const VALLAURIS_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform rebuilds for multi-site marina operators like D-Marin, enterprise design system, dedicated Axion-IA product team.",
+              "Multi-year programmes: platform rebuilds for multi-site marina operators like D-Marin, enterprise design system, dedicated Axion-IA.com product team.",
           },
         ],
         faq: [
@@ -228,7 +228,7 @@ export const VALLAURIS_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA pour un audit à Vallauris ?",
+      q: "Quels sont les tarifs Axion-IA.com pour un audit à Vallauris ?",
       a: "Nos audits à Vallauris débutent à {{price:audit-flash|flat}} pour un Audit sur place de 4 heures sur site. La formation collective démarre à {{price:intervention-4h|flat}} et l'accompagnement un-à-un dirigeant à {{price:intervention-dirigeants|flat}}. Tarifs publics et fermes.",
     },
     {
@@ -236,7 +236,7 @@ export const VALLAURIS_COPY: VilleCopy = {
       a: "Williams intervient sur site à Vallauris, généralement sous 5 jours ouvrés. La formation collective cible un workflow concret : facturation, planning, relances, intégration CRM.",
     },
     {
-      q: "Axion-IA intervient-elle dans les communes proches de Vallauris ?",
+      q: "Axion-IA.com intervient-elle dans les communes proches de Vallauris ?",
       a: "Oui, nous intervenons dans les communes limitrophes — Antibes, Mougins, Valbonne, Le Cannet et Cannes — ainsi qu'à Sophia Antipolis, Nice, Grasse et sur l'ensemble des Alpes-Maritimes.",
     },
     {
@@ -244,12 +244,12 @@ export const VALLAURIS_COPY: VilleCopy = {
       a: "Pour les ateliers céramique et artisans d'art, nous automatisons la gestion des commandes en ligne, le suivi client, la facturation, le catalogue produits multilingue (FR/EN/IT) et la diffusion sur les marketplaces, en code custom respectant la singularité de chaque atelier.",
     },
     {
-      q: "Comment Axion-IA assure-t-elle la conformité RGPD à Vallauris ?",
+      q: "Comment Axion-IA.com assure-t-elle la conformité RGPD à Vallauris ?",
       a: "Toutes nos solutions sont développées en code custom avec hébergement Europe et chiffrement. La conformité RGPD est intégrée dès l'audit : registre des traitements, minimisation, droit à l'effacement.",
     },
     {
       q: "Faites-vous du no-code pour les TPE de Vallauris ?",
-      a: "Non. Axion-IA développe exclusivement en code custom (TypeScript, Python, API natives). Cette approche évite les dépendances plateforme et garantit la pérennité et la conformité RGPD des automatisations, particulièrement importantes pour les commerces touristiques saisonniers.",
+      a: "Non. Axion-IA.com développe exclusivement en code custom (TypeScript, Python, API natives). Cette approche évite les dépendances plateforme et garantit la pérennité et la conformité RGPD des automatisations, particulièrement importantes pour les commerces touristiques saisonniers.",
     },
   ],
 };

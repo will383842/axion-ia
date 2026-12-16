@@ -121,9 +121,9 @@ export const FICHE_DEVENIR_APPORTEUR = {
           `Un rapport sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`,
           ": les gains chiffrés et un plan d'action sur 90 jours.",
         ),
-        l("La garantie d'Axion-IA.com", `: « ${GARANTIE_PHRASE} »`),
+        l("Le remboursement d'Axion-IA.com", `: « ${GARANTIE_PHRASE} »`),
       ],
-      note: "Cette garantie engage Axion-IA.com envers son client. Vous n'avez pas à la présenter : nous le faisons.",
+      note: "Ce remboursement engage Axion-IA.com envers son client. Vous n'avez pas à la présenter : nous le faisons.",
     },
   },
   verso: {
@@ -237,7 +237,7 @@ export const FICHE_COMMENT_CA_SE_PASSE = {
     ),
     l(
       "Vous déclarez l'entreprise depuis votre espace.",
-      "Il faut : le numéro SIRET de l'établissement, le nom et la fonction de la personne rencontrée, son e-mail, son téléphone et la date du contact. Cinq minutes suffisent.",
+      "Il faut : le numéro SIRET de l'établissement, le prénom, le nom et le poste de la personne rencontrée, son e-mail, sa ligne directe ou son portable, l'adresse de l'établissement et la date du contact. Cinq minutes suffisent.",
     ),
     l(
       `Elle vous est réservée ${RESERVATION_PROVISOIRE_JOURS} jours.`,

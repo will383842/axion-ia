@@ -49,5 +49,10 @@ export const THOMAS_V2: FicheV2Fixture = {
       reseaux: "Club des entrepreneurs de l'Ouest nantais",
     },
   },
-  anneeArrivee: 2026,
+  arrivee: {
+    moisAnnee: "décembre 2026",
+    moisAnneeCourt: "déc. 2026",
+    aaaaMm: "2026-12",
+    annee: 2026,
+  },
 };

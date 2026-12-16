@@ -28,7 +28,7 @@
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { describe, it, expect } from "vitest";
-import { formatNotificationPlain } from "../format";
+import { formatNotificationPlain, lignesContactReplied } from "../format";
 import { formatNotificationClient, type EvenementClient } from "../format-clients";
 import {
   aDetailComplet,
@@ -312,12 +312,27 @@ const PAYLOADS: Record<NotificationCategory, Record<string, unknown>> = {
   BACKUP_SUCCESS: { type: "db" },
   BACKUP_FAILED: { type: "db" },
   INCIDENT_DETECTED: { title: "Incident" },
+  SEO_ALERTE_GRAVE: { cle: "robots-txt-modifie", titre: "t", quoi: "q", action: "a" },
   SECURITY_ALERT: { kind: "test", details: {} },
   STRIPE_EVENT: { eventType: "payment_intent.succeeded", amount: 1200 },
   STRIPE_WEBHOOK_SIGNATURE_FAIL: {},
   MONITORING_ALERT: { kind: "test", details: {} },
   CRM_SYNC_ALERT: { kind: "backlog", count: 3 },
   DATA_INCIDENT_ALERT: { numero: 7, palier: "declare", echeance: "2026-10-14T09:00:00.000Z" },
+  REPONSE_NON_REMISE: {
+    submissionId: "sub_1",
+    typeDemande: "Audit IA",
+    nature: "adresse-inexistante",
+    envoyeeLe: "2026-12-11T09:30:00.000Z",
+    recueLe: "2026-12-09T08:00:00.000Z",
+  },
+  CONTACT_REPLIED: {
+    submissionId: "sub_1",
+    typeDemande: "Audit IA",
+    recueLe: "2026-12-09T08:00:00.000Z",
+    receivedAt: "2026-12-11T07:47:00.000Z",
+    etat: "prospect",
+  },
 };
 
 /** Catégories qui concernent une personne : elles doivent porter un lien console. */
@@ -369,6 +384,51 @@ describe("Telegram (hub) — aucune coordonnée ni texte saisi, quelle que soit 
   });
 });
 
+describe("🔴 CONTACT_REPLIED — une entrée PIÈGE ne ressort ni dans le texte ni dans le payload", () => {
+  const PIEGES = [
+    "Dupont Jeanne",
+    "jeanne.dupont@exemple.fr",
+    "06 98 76 54 32",
+    "Objet piège : devis confidentiel",
+    "Extrait piège : appelez-moi demain",
+  ];
+  const piege = {
+    ...(PAYLOADS.CONTACT_REPLIED as Record<string, unknown>),
+    contactName: "Dupont Jeanne",
+    contactEmail: "jeanne.dupont@exemple.fr",
+    contactPhone: "06 98 76 54 32",
+    subject: "Objet piège : devis confidentiel",
+    excerpt: "Extrait piège : appelez-moi demain",
+  };
+
+  it("le texte (brut et MarkdownV2) ne contient aucune de ces chaînes", () => {
+    const evenement = {
+      category: "CONTACT_REPLIED",
+      payload: piege,
+    } as unknown as NotificationEvent;
+    const { text } = formatNotificationPlain(evenement, "info");
+    const brut = [text, ...lignesContactReplied(piege as never)].join("\n");
+    for (const interdit of PIEGES) {
+      expect(brut, `« ${interdit} »`).not.toContain(interdit);
+    }
+    for (const fragment of ["Dupont", "Jeanne", "jeanne.", "exemple.fr", "98 76", "confidentiel"]) {
+      expect(brut, `« ${fragment} »`).not.toContain(fragment);
+    }
+  });
+
+  it("le payload généré (hors entrée piège) ne porte aucune de ces chaînes", () => {
+    const propre = JSON.stringify(PAYLOADS.CONTACT_REPLIED);
+    for (const interdit of PIEGES) expect(propre).not.toContain(interdit);
+    expect(Object.keys(PAYLOADS.CONTACT_REPLIED).sort()).toEqual([
+      "etat",
+      "receivedAt",
+      "recueLe",
+      "submissionId",
+      "typeDemande",
+    ]);
+  });
+});
+
 // ─── 1 bis. L'EXCEPTION, explicite : le salon « Clients » (décision Will 15/10) ─
 
 describe("Telegram — le salon « Clients » est la SEULE exception, et elle est bornée", () => {
@@ -385,6 +445,12 @@ describe("Telegram — le salon « Clients » est la SEULE exception, et elle es
 
   it("🔴 seules les catégories du groupe « clients » peuvent l'emprunter", () => {
     for (const c of ALL_NOTIFICATION_CATEGORIES) {
+      // Seule exception : l'alerte de livraison (L4b). Elle PART au salon « Clients » mais n'a
+      // ni gabarit complet ni doublon privé : aucune donnée personnelle dans son payload.
+      if (c === "REPONSE_NON_REMISE" || c === "CONTACT_REPLIED") {
+        expect(estCategorieClient(c), c).toBe(false);
+        continue;
+      }
       expect(estCategorieClient(c), c).toBe(telegramGroupFor(c) === "clients");
     }
   });

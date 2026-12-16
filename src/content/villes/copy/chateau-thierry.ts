@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHATEAU_THIERRY_COPY: VilleCopy = {
   pitchFr:
-    "Château-Thierry (02), sous-préfecture de l''Aisne sur les bords de la Marne, porte sud du vignoble de Champagne et ville natale de Jean de La Fontaine. Tissu TPE/PME viticulture champenoise, agroalimentaire, tourisme, BTP, commerces de proximité, services et artisanat. Axion-IA y intervient pour tous types d''activités.",
+    "Château-Thierry (02), sous-préfecture de l''Aisne sur les bords de la Marne, porte sud du vignoble de Champagne et ville natale de Jean de La Fontaine. Tissu TPE/PME viticulture champenoise, agroalimentaire, tourisme, BTP, commerces de proximité, services et artisanat. Axion-IA.com y intervient pour tous types d''activités.",
   pitchEn:
-    "Château-Thierry (02), sous-préfecture de l''Aisne sur les bords de la Marne, porte sud du vignoble de Champagne et ville natale de Jean de La Fontaine. Tissu TPE/PME viticulture champenoise, agroalimentaire, tourisme, BTP, commerces de proximité, services et artisanat. Axion-IA y intervient pour tous types d''activités.",
+    "Château-Thierry (02), sous-préfecture de l''Aisne sur les bords de la Marne, porte sud du vignoble de Champagne et ville natale de Jean de La Fontaine. Tissu TPE/PME viticulture champenoise, agroalimentaire, tourisme, BTP, commerces de proximité, services et artisanat. Axion-IA.com y intervient pour tous types d''activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d''experts IA seniors qui intervient à Château-Thierry (02). Nous accompagnons tous types d''activités : TPE/PME viticulture champenoise, vignerons et caves, agroalimentaire, professionnels du tourisme et patrimoine, artisans BTP, commerces de proximité et professions de services.",
+    "Axion-IA.com est un cabinet d''experts IA seniors qui intervient à Château-Thierry (02). Nous accompagnons tous types d''activités : TPE/PME viticulture champenoise, vignerons et caves, agroalimentaire, professionnels du tourisme et patrimoine, artisans BTP, commerces de proximité et professions de services.",
   directAnswerEn:
-    "Axion-IA est un cabinet d''experts IA seniors qui intervient à Château-Thierry (02). Nous accompagnons tous types d''activités : TPE/PME viticulture champenoise, vignerons et caves, agroalimentaire, professionnels du tourisme et patrimoine, artisans BTP, commerces de proximité et professions de services.",
+    "Axion-IA.com est un cabinet d''experts IA seniors qui intervient à Château-Thierry (02). Nous accompagnons tous types d''activités : TPE/PME viticulture champenoise, vignerons et caves, agroalimentaire, professionnels du tourisme et patrimoine, artisans BTP, commerces de proximité et professions de services.",
   ecosystemFr:
     "Château-Thierry est une sous-préfecture de l''Aisne, ville-pôle de l''Omois et porte sud du vignoble de Champagne. Tradition viticole champenoise (vignerons, caves, coopératives), agroalimentaire, tourisme patrimonial (La Fontaine, château médiéval, mémoire 14-18). Tissu TPE/PME viticulture, BTP, commerces, services et artisanat.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const CHATEAU_THIERRY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Château-Thierry ?",
-      a: "Oui, Axion-IA intervient à Château-Thierry et dans tout l''Omois et le sud-Aisne (Charly-sur-Marne, Condé-en-Brie, Fère-en-Tardenois).",
+      q: "Axion-IA.com intervient-il à Château-Thierry ?",
+      a: "Oui, Axion-IA.com intervient à Château-Thierry et dans tout l''Omois et le sud-Aisne (Charly-sur-Marne, Condé-en-Brie, Fère-en-Tardenois).",
     },
     {
       q: "Travaillez-vous avec les vignerons champenois et caves ?",

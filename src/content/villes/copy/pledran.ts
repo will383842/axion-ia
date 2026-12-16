@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PLEDRAN_COPY: VilleCopy = {
   pitchFr:
-    "Plédran (22), commune résidentielle de l'agglomération de Saint-Brieuc dans les Côtes-d'Armor, allie cadre de vie péri-urbain et dynamisme économique de la métropole briochine. TPE artisans, PME de services, commerces de proximité, professions libérales et exploitants agricoles composent son tissu économique. Axion-IA répond aux besoins de toutes les entreprises de l'agglomération briochine.",
+    "Plédran (22), commune résidentielle de l'agglomération de Saint-Brieuc dans les Côtes-d'Armor, allie cadre de vie péri-urbain et dynamisme économique de la métropole briochine. TPE artisans, PME de services, commerces de proximité, professions libérales et exploitants agricoles composent son tissu économique. Axion-IA.com répond aux besoins de toutes les entreprises de l'agglomération briochine.",
   pitchEn:
-    "Plédran (22), commune résidentielle de l'agglomération de Saint-Brieuc dans les Côtes-d'Armor, allie cadre de vie péri-urbain et dynamisme économique de la métropole briochine. TPE artisans, PME de services, commerces de proximité, professions libérales et exploitants agricoles composent son tissu économique. Axion-IA répond aux besoins de toutes les entreprises de l'agglomération briochine.",
+    "Plédran (22), commune résidentielle de l'agglomération de Saint-Brieuc dans les Côtes-d'Armor, allie cadre de vie péri-urbain et dynamisme économique de la métropole briochine. TPE artisans, PME de services, commerces de proximité, professions libérales et exploitants agricoles composent son tissu économique. Axion-IA.com répond aux besoins de toutes les entreprises de l'agglomération briochine.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Plédran (22). Nous accompagnons tous types d'activités : TPE artisans, PME de services de l'agglomération briochine, commerces de proximité, professions libérales, indépendants et exploitants agricoles du secteur.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Plédran (22). Nous accompagnons tous types d'activités : TPE artisans, PME de services de l'agglomération briochine, commerces de proximité, professions libérales, indépendants et exploitants agricoles du secteur.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Plédran (22). Nous accompagnons tous types d'activités : TPE artisans, PME de services de l'agglomération briochine, commerces de proximité, professions libérales, indépendants et exploitants agricoles du secteur.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Plédran (22). Nous accompagnons tous types d'activités : TPE artisans, PME de services de l'agglomération briochine, commerces de proximité, professions libérales, indépendants et exploitants agricoles du secteur.",
   seoHook: "services aux & artisanat bâtiment",
   ecosystemFr:
     "Plédran est une commune résidentielle de l'agglomération de Saint-Brieuc, à 7 km du centre-ville. L'économie locale repose sur les services aux habitants, l'artisanat BTP, le commerce de proximité, les professions libérales et l'agriculture péri-urbaine. La proximité de Saint-Brieuc offre un accès direct aux zones d'activités et pôles d'emploi de la métropole.",
@@ -48,8 +48,8 @@ export const PLEDRAN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Plédran et dans l'agglomération de Saint-Brieuc ?",
-      a: "Oui, Axion-IA intervient à Plédran et dans toute l'agglomération de Saint-Brieuc (Ploufragan, Trégueux, Plérin, Langueux, Yffiniac).",
+      q: "Axion-IA.com intervient-il à Plédran et dans l'agglomération de Saint-Brieuc ?",
+      a: "Oui, Axion-IA.com intervient à Plédran et dans toute l'agglomération de Saint-Brieuc (Ploufragan, Trégueux, Plérin, Langueux, Yffiniac).",
     },
     {
       q: "Travaillez-vous avec les PME de services de l'agglomération briochine ?",

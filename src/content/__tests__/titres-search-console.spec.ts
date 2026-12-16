@@ -14,16 +14,18 @@ const lire = (p: string) => readFileSync(p, "utf8");
 describe("titres Search Console", () => {
   it("Williams : titre court, marque en fin, description 150-160", () => {
     expect(WILLIAMS_TITRE_SEO.length).toBeLessThan(60);
-    expect(WILLIAMS_TITRE_SEO.endsWith("Axion-IA")).toBe(true);
+    expect(WILLIAMS_TITRE_SEO.endsWith("Axion-IA.com")).toBe(true);
     expect(WILLIAMS_META_DESCRIPTION.length).toBeGreaterThanOrEqual(150);
     expect(WILLIAMS_META_DESCRIPTION.length).toBeLessThanOrEqual(155);
   });
 
-  it("Auvergne-Rhône-Alpes : le titre porte « Formation IA » et « chez vous »", () => {
+  it("Auvergne-Rhône-Alpes : le titre porte « Formation IA » et la marque « Axion-IA.com »", () => {
     const r = REGIONS.find((x) => x.slug === "auvergne-rhone-alpes")!;
     const t = titreRegion(r);
     expect(t).toContain("Formation IA");
-    expect(t).toContain("chez vous");
+    // « , chez vous » ne tient plus avec la marque complète (« Axion-IA.com », +4 signes) : le
+    // titre le plus long de la chaîne qui tient dans 60 signes remplace l'ancien.
+    expect(t.endsWith("Axion-IA.com")).toBe(true);
     expect(t.length).toBeLessThanOrEqual(60);
   });
 
@@ -34,10 +36,10 @@ describe("titres Search Console", () => {
       .exec(apropos)![1]!
       .replace("${FOUNDER.fullName}", "Williams Jullin");
     const devenir = lire("src/app/[locale]/devenir-commercial-ia/page.tsx");
-    // Un seul titre pour les deux branches (montant publié ou non) : le terme cherché,
-    // « commercial IA », est en tête.
+    // Un seul titre pour les deux branches (montant publié ou non) : lot 1b, « Rejoindre
+    // l'équipe Axion-IA.com » (plus de « commercial indépendant » ni d'« apporteur » au titre).
     const t2 = /const TITRE_META = "([^"]+)"/.exec(devenir)![1]!;
-    expect(t2.startsWith("Commercial IA")).toBe(true);
+    expect(t2).toBe("Rejoindre l'équipe Axion-IA.com");
     expect(devenir.match(/title: TITRE_META/g)).toHaveLength(2);
     const d2 = /"(Devenez commercial IA indépendant : présentez la Journée IA[^"]+)"/.exec(
       devenir,
@@ -47,7 +49,7 @@ describe("titres Search Console", () => {
       expect(t).toContain("Axion-IA");
     }
     // /a-propos est la page de la marque : la marque est en tête (exception assumée).
-    expect(t2.endsWith("Axion-IA")).toBe(true);
+    expect(t2.endsWith("Axion-IA.com")).toBe(true);
     for (const d of [d1, d2]) {
       expect(d.length).toBeGreaterThanOrEqual(150);
       expect(d.length).toBeLessThanOrEqual(158);

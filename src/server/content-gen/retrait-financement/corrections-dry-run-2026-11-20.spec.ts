@@ -488,11 +488,11 @@ describe("A7 — gabarit FAQ : la question de financement est aussi proposée", 
 describe("A5 — phrase et question standard sans mot interdit (validées par Williams le 20/11)", () => {
   it("valeurs validées par Williams (P8)", () => {
     expect(PHRASE_FR).toBe(
-      "Tarifs : sur devis, établi après un Diagnostic IA gratuit de 45 minutes.",
+      "Tarifs : sur devis, établi après un Diagnostic IA gratuit et sans engagement.",
     );
     expect(QUESTION_FR).toBe("Comment obtenir un devis ?");
     expect(PHRASE_EN).toBe(
-      "Pricing: a fixed quote, set after a free 45-minute AI Diagnostic call.",
+      "Pricing: a fixed quote, set after a free, no-obligation AI Diagnostic call.",
     );
     expect(QUESTION_EN).toBe("How do I get a quote?");
   });

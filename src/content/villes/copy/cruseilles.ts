@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CRUSEILLES_COPY: VilleCopy = {
   pitchFr:
-    "Cruseilles (74), bourg dynamique du Genevois haut-savoyard situé entre Annecy et Genève, concentre un tissu de TPE/PME artisanales, commerces de proximité, professions libérales et entreprises de services transfrontaliers. Axion-IA opère pour toutes les structures économiques de la commune du bassin genevois franco-suisse.",
+    "Cruseilles (74), bourg dynamique du Genevois haut-savoyard situé entre Annecy et Genève, concentre un tissu de TPE/PME artisanales, commerces de proximité, professions libérales et entreprises de services transfrontaliers. Axion-IA.com opère pour toutes les structures économiques de la commune du bassin genevois franco-suisse.",
   pitchEn:
-    "Cruseilles (74), bourg dynamique du Genevois haut-savoyard situé entre Annecy et Genève, concentre un tissu de TPE/PME artisanales, commerces de proximité, professions libérales et entreprises de services transfrontaliers. Axion-IA opère pour toutes les structures économiques de la commune du bassin genevois franco-suisse.",
+    "Cruseilles (74), bourg dynamique du Genevois haut-savoyard situé entre Annecy et Genève, concentre un tissu de TPE/PME artisanales, commerces de proximité, professions libérales et entreprises de services transfrontaliers. Axion-IA.com opère pour toutes les structures économiques de la commune du bassin genevois franco-suisse.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cruseilles (74). Nous accompagnons TPE et PME : artisans BTP, commerces du bourg, professions libérales, PME de services transfrontaliers du Genevois et entreprises touristiques du secteur Salève-Vuache.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cruseilles (74). Nous accompagnons TPE et PME : artisans BTP, commerces du bourg, professions libérales, PME de services transfrontaliers du Genevois et entreprises touristiques du secteur Salève-Vuache.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cruseilles (74). Nous accompagnons TPE et PME : artisans BTP, commerces du bourg, professions libérales, PME de services transfrontaliers du Genevois et entreprises touristiques du secteur Salève-Vuache.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cruseilles (74). Nous accompagnons TPE et PME : artisans BTP, commerces du bourg, professions libérales, PME de services transfrontaliers du Genevois et entreprises touristiques du secteur Salève-Vuache.",
   seoHook: "artisanat second & commerce proximité",
   ecosystemFr:
     "Cruseilles est un bourg-centre du Genevois haut-savoyard, positionné à mi-chemin entre Annecy (20 min) et Genève (25 min). Tissu économique diversifié : TPE artisanat BTP portées par la croissance résidentielle, commerces de proximité animant le centre-bourg, professions libérales, PME tertiaires liées à l'économie transfrontalière et activités touristiques autour du plateau des Bornes et du Salève.",
@@ -48,7 +48,7 @@ export const CRUSEILLES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Cruseilles et dans le Genevois ?",
+      q: "Axion-IA.com intervient-il à Cruseilles et dans le Genevois ?",
       a: "Oui. Nous intervenons à Cruseilles et dans tout le Genevois haut-savoyard (Saint-Julien-en-Genevois, Annecy, Genève), sur place ou à distance.",
     },
     {
@@ -57,7 +57,7 @@ export const CRUSEILLES_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Cruseilles  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du Genevois, il identifie les cas d'usage IA à fort ROI pour votre activité (artisanat, commerce, professions libérales, services transfrontaliers). Tarifs publics.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du Genevois, il identifie les cas d'usage IA à fort ROI pour votre activité (artisanat, commerce, professions libérales, services transfrontaliers). Tarifs publics.",
     },
     {
       q: "Travaillez-vous avec les professions libérales du secteur ?",

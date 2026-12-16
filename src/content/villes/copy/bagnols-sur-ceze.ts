@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BAGNOLS_SUR_CEZE_COPY: VilleCopy = {
   pitchFr:
-    "Bagnols-sur-Cèze (30), sous-préfecture du Gard, bénéficie de la proximité du site nucléaire de Marcoule (CEA/Orano). Tissu TPE/PME sous-traitance industrielle, commerces centre-ville, services aux entreprises, artisanat BTP et viticulture Côtes du Rhône gardoises. Axion-IA opère pour toutes les structures économiques de la commune du nord Gard.",
+    "Bagnols-sur-Cèze (30), sous-préfecture du Gard, bénéficie de la proximité du site nucléaire de Marcoule (CEA/Orano). Tissu TPE/PME sous-traitance industrielle, commerces centre-ville, services aux entreprises, artisanat BTP et viticulture Côtes du Rhône gardoises. Axion-IA.com opère pour toutes les structures économiques de la commune du nord Gard.",
   pitchEn:
-    "Bagnols-sur-Cèze (30), sous-préfecture du Gard, bénéficie de la proximité du site nucléaire de Marcoule (CEA/Orano). Tissu TPE/PME sous-traitance industrielle, commerces centre-ville, services aux entreprises, artisanat BTP et viticulture Côtes du Rhône gardoises. Axion-IA opère pour toutes les structures économiques de la commune du nord Gard.",
+    "Bagnols-sur-Cèze (30), sous-préfecture du Gard, bénéficie de la proximité du site nucléaire de Marcoule (CEA/Orano). Tissu TPE/PME sous-traitance industrielle, commerces centre-ville, services aux entreprises, artisanat BTP et viticulture Côtes du Rhône gardoises. Axion-IA.com opère pour toutes les structures économiques de la commune du nord Gard.",
   directAnswerFr:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Bagnols-sur-Cèze (30). Nous accompagnons les TPE, PME et ETI locales : sous-traitants nucléaire Marcoule, artisans BTP, commerçants, viticulteurs Côtes du Rhône, professions libérales et services aux entreprises du nord Gard. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Bagnols-sur-Cèze (30). Nous accompagnons les TPE, PME et ETI locales : sous-traitants nucléaire Marcoule, artisans BTP, commerçants, viticulteurs Côtes du Rhône, professions libérales et services aux entreprises du nord Gard. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Bagnols-sur-Cèze (30). Nous accompagnons les TPE, PME et ETI locales : sous-traitants nucléaire Marcoule, artisans BTP, commerçants, viticulteurs Côtes du Rhône, professions libérales et services aux entreprises du nord Gard. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Bagnols-sur-Cèze (30). Nous accompagnons les TPE, PME et ETI locales : sous-traitants nucléaire Marcoule, artisans BTP, commerçants, viticulteurs Côtes du Rhône, professions libérales et services aux entreprises du nord Gard. Audit sur place sur mesure.",
   seoHook: "sous-traitance industrielle & artisanat",
   ecosystemFr:
     "Bagnols-sur-Cèze est la sous-préfecture du nord Gard (~18 000 hab), adossée au site nucléaire de Marcoule (CEA, Orano). Tissu dense de TPE/PME sous-traitantes industrielles, artisanat BTP, commerces centre-ville dynamique, viticulture Côtes du Rhône gardoises, services aux entreprises et professions libérales.",
@@ -48,8 +48,8 @@ export const BAGNOLS_SUR_CEZE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bagnols-sur-Cèze et nord Gard ?",
-      a: "Oui, Axion-IA intervient à Bagnols-sur-Cèze et dans tout le nord Gard (Pont-Saint-Esprit, Laudun-l'Ardoise, Roquemaure). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Bagnols-sur-Cèze et nord Gard ?",
+      a: "Oui, Axion-IA.com intervient à Bagnols-sur-Cèze et dans tout le nord Gard (Pont-Saint-Esprit, Laudun-l'Ardoise, Roquemaure). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les sous-traitants nucléaire de Marcoule ?",

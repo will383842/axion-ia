@@ -21,7 +21,8 @@ name: Build & Deploy · GHCR + Coolify (axion-ia.com)
 #   GH Actions job `purge` : Cloudflare cache purge
 #       ↓
 #   GH Actions job `deploy_worker` (needs deploy, seulement si le site a fini) : POST Coolify du worker
-#       (tourne EN PARALLÈLE de `lhci`, `warm` et `indexnow`, qui ne dépendent que de `deploy`)
+#       (tourne EN PARALLÈLE de `lhci`, `warm` et `indexnow`, qui ne dépendent que de `deploy` ;
+#       même groupe de concurrence que `deploy` : jamais deux POST Coolify en même temps)
 #   GH Actions job `lhci` : Lighthouse CI gate post-deploy
 #
 # Action humaine OneTime requise :
@@ -43,45 +44,38 @@ name: Build & Deploy · GHCR + Coolify (axion-ia.com)
 # Manual trigger : workflow_dispatch (Actions tab → Run workflow).
 
 on:
-  # 2026-10-08 (décision de Will) — MISE EN LIGNE À HEURES FIXES : 12 h, 17 h et
-  # 22 h, heure de Paris. 2026-10-18 (Will) : + TROIS créneaux de nuit, 1 h 07,
-  # 3 h 07 et 5 h 07 (Paris). Une fusion sur `main` ne déclenche PLUS rien.
-  # Avant : chaque fusion lançait son propre build de ~50 min, et une fusion
-  # pendant un build en vol l'annulait (`cancel-in-progress`) : fusions au
-  # compte-gouttes, des heures perdues à attendre un créneau (« famine »).
-  # Désormais on fusionne à toute heure, et chaque créneau emporte TOUT ce qui
-  # est sur `main`. Le job `precheck` ne laisse passer que le bon créneau
-  # (GitHub ne connaît que l'UTC : les deux jeux de crons couvrent l'heure
-  # d'été et l'heure d'hiver) et saute si la prod sert déjà le dernier commit.
-  # Mise en ligne d'urgence, à la demande de Will :
+  # 2026-12-13 (décision de Will) — MISE EN LIGNE À LA FUSION, PAR LOTS.
+  # Pourquoi : GitHub ne déclenche presque plus les `schedule` du dépôt (4 passages
+  # planifiés constatés sur ~490 attendus en une journée) : le cron seul ne mettait
+  # plus rien en ligne. Le déclencheur `push` sur `main` devient le déclencheur
+  # principal ; le cron reste un FILET de secours.
+  # Règles (Will) : jamais une mise en ligne par fusion (on veut du lot), JAMAIS un
+  # build en cours tué (cf. AGENTS.md : famine, « DEUX conteneurs »), une seule
+  # migration par mise en ligne. Tout est tenu par `precheck` :
+  #   · un autre run plus ancien en cours/en file (hors run dont le job `deploy` du site est
+  #     terminé) => ce run est SAUTÉ (son build n'annule donc jamais l'autre) ;
+  #   · le job final `relance` du run en cours relance (`workflow_dispatch`, relance=true)
+  #     un passage si `main` a avancé depuis le SHA mis en ligne : une fusion arrivée
+  #     pendant un build n'est jamais perdue, elle part juste après, en un seul lot ;
+  #   · la prod sert déjà ce commit => sauté ; échec déjà constaté sur ce SHA => sauté ;
+  #   · plus d'UNE nouvelle migration prisma/migrations/* entre la prod et ce commit
+  #     => ÉCHEC net avec un message (voir `precheck`).
+  # Lancement à la demande, sans aucun contrôle (urgence, sur demande de Will) :
   #   gh workflow run deploy-coolify.yml
-  # (toujours exécutée, sans contrôle d'heure ni de commit).
-  # ⛔ NE PAS remettre `push: branches: [main]` sans l'accord de Will.
+  # Historique : 2026-12-10 train horaire (cron seul), 2026-12-13 toutes les 10 min
+  # (minutes 3, 13, 23… : GitHub perd davantage de passages aux minutes rondes).
+  push:
+    branches: [main]
   schedule:
-    # Heure d'été (UTC+2) : 12 h, 17 h, 22 h à Paris.
-    - cron: "7 10 * * *"
-    - cron: "7 15 * * *"
-    - cron: "7 20 * * *"
-    # Heure d'été (UTC+2), nuit : 1 h 07 (23:07 UTC la veille), 3 h 07, 5 h 07.
-    - cron: "7 23 * * *"
-    - cron: "7 1 * * *"
-    - cron: "7 3 * * *"
-    # 2026-10-26 (Will) : + 2 h 07 (le cron « 7 0 » de l'hiver, déjà listé plus bas, la couvre en été) et 8 h 07 (06:07 UTC) ; 5 h 07 existe déjà.
-    - cron: "7 6 * * *"
-    # Heure d'hiver (UTC+1) : 12 h, 17 h, 22 h à Paris.
-    - cron: "7 11 * * *"
-    - cron: "7 16 * * *"
-    - cron: "7 21 * * *"
-    # Heure d'hiver (UTC+1), nuit : 1 h 07 (00:07 UTC), 3 h 07, 5 h 07.
-    - cron: "7 0 * * *"
-    - cron: "7 2 * * *"
-    - cron: "7 4 * * *"
-    # 2026-10-26 (Will) : + 2 h 07 (le cron « 7 1 » de l'été, déjà listé plus haut, la couvre en hiver) et 8 h 07 (07:07 UTC).
-    - cron: "7 7 * * *"
+    - cron: "3-59/10 * * * *"
   workflow_dispatch:
     inputs:
       skip_deploy:
         description: "Build & push image only — skip Coolify deploy + CF purge + LHCI (use for first run before Coolify reconfig)"
+        type: boolean
+        default: false
+      relance:
+        description: "Relance automatique du job `relance` (main a avancé pendant un run) : soumise aux mêmes contrôles que push/schedule. Ne pas cocher à la main."
         type: boolean
         default: false
 
@@ -97,28 +91,33 @@ permissions:
 #
 # 2026-06-10 (Will) — concurrence SCINDÉE au niveau JOB pour regrouper les
 # pushes rapprochés en un seul deploy SANS rouvrir le P0-01 :
-#   - job `build`  → groupe `build-*`, cancel-in-progress: TRUE. Un push plus
-#     récent annule le build obsolète en cours. AUCUN effet de bord (le build
-#     ne touche jamais Coolify) → économise les builds redondants de 25-90 min.
-#   - job `deploy` → groupe `deploy-coolify`, cancel-in-progress: FALSE.
-#     L'étape qui POST Coolify reste SÉRIALISÉE (un POST à la fois, jamais
-#     annulée) → P0-01 toujours prévenu.
-# Net : N pushes rapprochés ⇒ au plus 1 build complet + 1 deploy (le plus
-# récent, qui contient tout — `main` est linéaire). ⚠️ NE PAS remettre une
+#   - job `build`  → groupe `build-*`, cancel-in-progress: TRUE (filet seulement).
+#     Depuis le 2026-12-13, `precheck` saute tout run quand un run plus ancien
+#     est en cours : un build en cours n'est JAMAIS annulé par un push (décision de
+#     Will) ; la fusion sautée part via le job `relance`. L'annulation de groupe ne
+#     sert plus que de dernier filet. Le build ne touche jamais Coolify.
+#   - jobs `deploy` ET `deploy_worker` → même groupe `deploy-coolify`, cancel-in-progress: FALSE.
+#     Les deux seuls jobs qui POSTent Coolify sont SÉRIALISÉS (un POST à la fois, jamais
+#     annulé en cours) → P0-01 toujours prévenu. Le build du passage suivant, lui, tourne
+#     pendant la mise en ligne du worker ; seul son POST du site attend.
+# Net : N pushes rapprochés ⇒ 1 build + 1 deploy à la fois, puis UNE relance qui
+# emporte tout le reste (le plus récent ; `main` est linéaire). ⚠️ NE PAS remettre une
 # `concurrency` au niveau workflow ni passer le job `deploy` à `true` (= P0-01).
 
 jobs:
   # ───────────────────────────────────────────────────────────────────────
-  # Créneau de mise en ligne (2026-10-08) : un run planifié ne passe que s'il
-  # vient du jeu de crons de la saison en cours (été ou hiver), s'il ne part
-  # pas plus de 90 min après l'heure de son cron (créneau rejoué), ET si la prod
-  # ne sert pas déjà le dernier commit de `main`. Un lancement manuel
+  # Train de mise en ligne (2026-12-10, toutes les 10 min depuis 2026-12-13) : un run planifié ne passe que si la prod ne sert
+  # pas déjà le dernier commit de `main` ET si aucun autre run de ce workflow
+  # n'est en cours (ni en file). Toute heure est valable. Un lancement manuel
   # (workflow_dispatch) passe toujours.
   # ───────────────────────────────────────────────────────────────────────
   precheck:
     name: Créneau de mise en ligne
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
     outputs:
       go: ${{ steps.creneau.outputs.go }}
     steps:
@@ -126,40 +125,58 @@ jobs:
         id: creneau
         env:
           EVENT: ${{ github.event_name }}
-          CRON: ${{ github.event.schedule }}
           SHA: ${{ github.sha }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          RELANCE: ${{ inputs.relance }}
+          REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
         run: |
           set -u
-          if [ "${EVENT}" != "schedule" ]; then
+          # Lancement manuel (hors relance automatique) : passe toujours, sans contrôle.
+          if [ "${EVENT}" = "workflow_dispatch" ] && [ "${RELANCE}" != "true" ]; then
             echo "go=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          # Le cron déclencheur (et non l'heure d'exécution, que GitHub peut
-          # retarder) dit à quel jeu il appartient.
-          heure_utc=$(echo "${CRON}" | awk '{print $2}')
-          minute_utc=$(echo "${CRON}" | awk '{print $1}')
-          # 2026-10-10 — un créneau REJOUÉ trop tard est refusé. GitHub a lancé
-          # le cron « 7 20 » à 23:58 UTC le 09/10 : 3 h 51 après son heure, soit
-          # une mise en ligne en pleine nuit que personne n'attendait. On compare
-          # l'heure RÉELLE d'exécution à l'heure du cron (aujourd'hui, ou hier si
-          # le run a franchi minuit UTC) ; au-delà de 90 min, rien à faire.
-          # Créneaux de nuit : le cron « 7 23 » (1 h 07 Paris en été) lancé à
-          # 00:20 UTC le lendemain donne « aujourd'hui 23:07 » > maintenant, donc
-          # on recule d'un jour : retard 73 min, accepté.
-          maintenant=$(date -u +%s)
-          prevu=$(date -u -d "$(date -u +%F) ${heure_utc}:${minute_utc}:00" +%s)
-          if [ "${prevu}" -gt "${maintenant}" ]; then
-            prevu=$((prevu - 86400))
+          # Un autre run de ce workflow en cours ou en file : on ne le double pas
+          # (le groupe `build-*` annulerait son build, `deploy` serait serialisé).
+          # Ferme-en-cas-de-doute : réponse illisible = on saute ce passage.
+          # Seuls les runs PLUS ANCIENS (id plus petit) comptent : deux runs lancés ensemble
+          # (push + relance) ne se sautent pas mutuellement, le plus ancien passe.
+          autres=$(gh api "repos/${REPO}/actions/workflows/deploy-coolify.yml/runs?per_page=100" \
+            --jq "[.workflow_runs[] | select((.status==\"in_progress\" or .status==\"queued\" or .status==\"waiting\" or .status==\"pending\") and .id != ${RUN_ID} and .id < ${RUN_ID})] | length" 2>/dev/null || echo "illisible")
+          # Exception (analyse goulots 11/12, élargie le 16/12) : un run dont le job du SITE est terminé
+          # ne bloque plus le passage suivant. Son worker peut encore partir : le job `deploy` du
+          # passage suivant l'attend (même groupe de concurrence `deploy-coolify`).
+          if [ "${autres}" != "0" ] && [ "${autres}" != "illisible" ]; then
+            ids=$(gh api "repos/${REPO}/actions/workflows/deploy-coolify.yml/runs?per_page=100" \
+              --jq ".workflow_runs[] | select((.status==\"in_progress\" or .status==\"queued\" or .status==\"waiting\" or .status==\"pending\") and .id != ${RUN_ID} and .id < ${RUN_ID}) | .id" 2>/dev/null || echo "illisible")
+            if [ "${ids}" != "illisible" ]; then
+              autres=0
+              for id in ${ids}; do
+                fini=$(gh api "repos/${REPO}/actions/runs/${id}/jobs?per_page=100" \
+                  --jq '[.jobs[] | select(.name=="Trigger Coolify deploy") | select(.status=="completed")] | length' 2>/dev/null || echo "0")
+                [ "${fini}" = "1" ] || autres=$((autres + 1))
+              done
+            fi
           fi
-          retard=$(( (maintenant - prevu) / 60 ))
-          if [ "${retard}" -gt 90 ]; then
-            echo "::notice::Cron « ${CRON} » exécuté à $(date -u +%H:%M) UTC, ${retard} min après son heure prévue (max 90) : créneau rejoué trop tard, rien à faire. Mise en ligne au prochain créneau, ou à la demande (gh workflow run deploy-coolify.yml)."
-            echo "go=false" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          decalage=$(TZ=Europe/Paris date +%z)
-          case "${decalage}:${heure_utc}" in
-            +0200:10|+0200:15|+0200:20|+0200:23|+0200:0|+0200:1|+0200:3|+0200:6|+0100:11|+0100:16|+0100:21|+0100:0|+0100:1|+0100:2|+0100:4|+0100:7) ;;
+          case "${autres}" in
+            0) ;;
             *)
-              echo "::notice::Cron « ${CRON} » hors saison (Paris ${decalage}) : rien à faire."
+              echo "::notice::Un autre run de deploy-coolify.yml est déjà en cours (${autres}) : passage sauté, le suivant reprendra."
+              echo "go=false" >> "$GITHUB_OUTPUT"; exit 0 ;;
+          esac
+          # Le dernier passage PLANIFIÉ a échoué sur ce même commit : on ne le rejoue pas
+          # (sinon jusqu'à 144 échecs et notifications par jour si `main` ne compile plus).
+          # Un nouveau commit, ou un lancement manuel, relance. Illisible = on continue.
+          echecs=$(gh api "repos/${REPO}/actions/workflows/deploy-coolify.yml/runs?event=schedule&status=completed&head_sha=${SHA}&per_page=100" \
+            --jq '[.workflow_runs[] | select(.conclusion=="failure"), select(.conclusion=="timed_out"), select(.conclusion=="startup_failure")] | length' 2>/dev/null || echo "0")
+          echecs_push=$(gh api "repos/${REPO}/actions/workflows/deploy-coolify.yml/runs?event=push&status=completed&head_sha=${SHA}&per_page=100" \
+            --jq '[.workflow_runs[] | select(.conclusion=="failure"), select(.conclusion=="timed_out"), select(.conclusion=="startup_failure")] | length' 2>/dev/null || echo "0")
+          echecs=$(( ${echecs:-0} + ${echecs_push:-0} ))
+          case "${echecs}" in
+            0|"") ;;
+            *)
+              echo "::notice::Un passage (planifié ou à la fusion) a déjà échoué sur ${SHA} : passage sauté jusqu'au prochain commit (ou lancement manuel)."
               echo "go=false" >> "$GITHUB_OUTPUT"; exit 0 ;;
           esac
           prod=$(curl -fsSI --max-time 20 https://axion-ia.com/fr | tr -d '\r' \
@@ -170,6 +187,51 @@ jobs:
                 echo "::notice::La prod sert déjà ${prod} : rien de nouveau à mettre en ligne."
                 echo "go=false" >> "$GITHUB_OUTPUT"; exit 0 ;;
             esac
+          else
+            # En-tête absent (curl en échec ou trop lent) : pour le filet planifié (toutes les
+            # 10 min), on ne reconstruit pas le même commit à chaque passage. Pour `push` et
+            # `relance`, on laisse passer : une fusion ne doit pas être perdue (le job `build`
+            # est de toute façon serialisé par les contrôles ci-dessus).
+            if [ "${EVENT}" = "schedule" ]; then
+              echo "::notice::Empreinte de la prod illisible : passage planifié sauté (lancement manuel possible)."
+              echo "go=false" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+            echo "::notice::Empreinte de la prod illisible : on continue (${EVENT}), garde migrations non évaluée."
+          fi
+          # UNE SEULE migration par mise en ligne (décision de Will, 2026-12-13). On compare les
+          # dossiers prisma/migrations/* de la prod et de ce commit. Plus d'une nouvelle migration
+          # => ÉCHEC net (pas de saut silencieux : un run rouge se voit), car l'entrypoint de l'app
+          # applique tout d'un coup et le worker atterrit ~50 min avant l'app (AGENTS.md, « DEUX
+          # conteneurs »). Déblocage : fusionner les changements par lots d'une migration, ou
+          # lancement manuel `gh workflow run deploy-coolify.yml` (sur demande de Will).
+          # CHOIX : API illisible (ou prod illisible) = on LAISSE PASSER ; la garde ne bloque
+          # jamais sur une panne d'API. L'échec envoie aussi une alerte Telegram (même route que
+          # `notify`), sinon il resterait silencieux (build et notify sautés).
+          prod_complet=""
+          if [ -n "${prod}" ]; then
+            prod_complet=$(gh api "repos/${REPO}/commits/${prod}" --jq .sha 2>/dev/null || true)
+          fi
+          if [ -n "${prod_complet}" ]; then
+            avant=$(gh api "repos/${REPO}/git/trees/${prod_complet}:prisma/migrations" --jq '.tree[] | select(.type=="tree") | .path' 2>/dev/null) || avant="illisible"
+            apres=$(gh api "repos/${REPO}/git/trees/${SHA}:prisma/migrations" --jq '.tree[] | select(.type=="tree") | .path' 2>/dev/null) || apres="illisible"
+            if [ "${avant}" != "illisible" ] && [ "${apres}" != "illisible" ]; then
+              nouvelles=$(comm -13 <(printf '%s\n' "${avant}" | sort) <(printf '%s\n' "${apres}" | sort) | sed '/^$/d')
+              nb=$(printf '%s\n' "${nouvelles}" | sed '/^$/d' | wc -l | tr -d ' ')
+              if [ "${nb:-0}" -gt 1 ]; then
+                echo "::error::${nb} nouvelles migrations entre la prod (${prod}) et ${SHA} : une seule par mise en ligne. Migrations : $(printf '%s' "${nouvelles}" | tr '\n' ' ')"
+                echo "::error::Fusionner par lots d'une migration, ou lancement manuel : gh workflow run deploy-coolify.yml (sur demande de Will)."
+                # Alerte Telegram (jamais bloquante) : le secret ne s'écrit nulle part.
+                if [ -n "${REVALIDATE_SECRET:-}" ]; then
+                  payload=$(jq -nc --arg sha "${SHA:0:8}" --arg nb "${nb}" \
+                    --arg runUrl "${GITHUB_SERVER_URL}/${REPO}/actions/runs/${RUN_ID}" \
+                    '{success:false,sha:$sha,branch:"main",actor:"precheck",subject:("Mise en ligne BLOQUEE : " + $nb + " nouvelles migrations (une seule par mise en ligne)"),buildResult:"skipped",deployResult:"plusieurs migrations",runUrl:$runUrl}')
+                  curl -sS -o /dev/null -m 20 -X POST "https://axion-ia.com/api/internal/deploy-notify" \
+                    -H "Content-Type: application/json" -H "X-Revalidate-Secret: ${REVALIDATE_SECRET}" \
+                    --data "${payload}" || echo "::warning::Alerte migrations non délivrée."
+                fi
+                echo "go=false" >> "$GITHUB_OUTPUT"; exit 1
+              fi
+            fi
           fi
           echo "go=true" >> "$GITHUB_OUTPUT"
 
@@ -311,7 +373,7 @@ jobs:
         uses: docker/setup-buildx-action@v3
 
       - name: Login to GHCR
-        uses: docker/login-action@v4.6.0
+        uses: docker/login-action@v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -474,6 +536,8 @@ jobs:
     concurrency:
       group: deploy-coolify
       cancel-in-progress: false
+      # Sans `queue: max`, GitHub ne garde qu'UN job en attente par groupe et annule l'ancien.
+      queue: max
     # Skip deploy si workflow_dispatch + input skip_deploy=true (1er run avant
     # reconfiguration Coolify en mode "Docker Image").
     if: github.event_name != 'workflow_dispatch' || inputs.skip_deploy != true
@@ -835,8 +899,11 @@ jobs:
   # job `deploy` a vu le site `finished` (sortie `site_fini`), même si une étape ultérieure
   # de `deploy` (purge, retrait d'image) a rougi. `!cancelled()` et non success()/always() :
   # success() exclurait un `deploy` rouge APRÈS un site fini ; always() ignorerait l'annulation.
-  # Groupe de concurrence propre, jamais annulé en cours (comme `deploy`).
-  # Échec ici = site en ligne, worker non redéployé : `gh run rerun <run_id> --failed`.
+  # MÊME groupe de concurrence que `deploy` (2026-12-16) : depuis que `relance` et `precheck`
+  # n'attendent plus ce job, deux groupes distincts laisseraient ce POST croiser celui du site du
+  # passage suivant (« Coolify au repos » lit puis poste, sans verrou). Jamais annulé en cours.
+  # `queue: max` (les deux jobs) : un job en attente n'est jamais annulé par le suivant.
+  # Échec ici = site en ligne, worker non redéployé : « Redeploy » du worker dans Coolify.
   # ───────────────────────────────────────────────────────────────────────
   deploy_worker:
     name: Mise en ligne du worker (après le site)
@@ -845,8 +912,10 @@ jobs:
     permissions: {}
     if: ${{ !cancelled() && needs.deploy.outputs.site_fini == 'true' }}
     concurrency:
-      group: deploy-coolify-worker
+      group: deploy-coolify
       cancel-in-progress: false
+      # Sans `queue: max`, GitHub ne garde qu'UN job en attente par groupe et annule l'ancien.
+      queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -984,6 +1053,47 @@ jobs:
           exit 1
 
   # ───────────────────────────────────────────────────────────────────────
+  # Relance (2026-12-13) : une fusion arrivée PENDANT ce run a vu son propre run sauté par
+  # `precheck` (un seul déploiement à la fois, un build n'est jamais tué). Dès que le job du SITE
+  # est terminé (le worker n'est plus attendu, 2026-12-16), si `main` a avancé depuis le commit déployé, on relance UN passage
+  # (`workflow_dispatch`, relance=true, soumis aux mêmes contrôles). Il emporte tout ce qui est
+  # arrivé entre-temps (`main` est linéaire) : une seule file d'attente, toujours le plus récent.
+  # Part aussi après un échec ou une annulation du run, mais seulement si `main` a avancé :
+  # jamais de boucle (un run déjà sur le SHA de main ne relance rien).
+  # ───────────────────────────────────────────────────────────────────────
+  relance:
+    name: Relance si main a avancé
+    needs: [precheck, deploy]
+    # Part même si le run a échoué ou été annulé (une fusion sautée par `precheck` pendant ce run
+    # ne doit pas rester sans mise en ligne) ; seulement si ce run était un VRAI passage (go) et si
+    # `main` a avancé : pas de boucle (un run sur le SHA de main ne relance rien).
+    if: ${{ always() && needs.precheck.outputs.go == 'true' }}
+    permissions:
+      actions: write
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: main a-t-il avancé depuis ce commit ?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -u
+          tete=$(gh api "repos/${REPO}/commits/main" --jq .sha 2>/dev/null || true)
+          if [ -z "${tete}" ]; then
+            echo "::warning::Tête de main illisible : pas de relance (le filet planifié ou la prochaine fusion reprendra)."
+            exit 0
+          fi
+          if [ "${tete}" = "${SHA}" ]; then
+            echo "main n'a pas bougé depuis ${SHA} : rien à relancer."
+            exit 0
+          fi
+          echo "main est passé de ${SHA} à ${tete} pendant ce run : relance d'un passage."
+          gh workflow run deploy-coolify.yml --repo "${REPO}" --ref main -f relance=true
+
+  # ───────────────────────────────────────────────────────────────────────
   # Lighthouse CI hard fail post-deploy — Audit E2E 2026-05-11 P0-CONF-17.
   # AGENTS.md déclare « Lighthouse CI gate les PR » mais `pnpm lhci` n'était
   # câblé nulle part. Cette gate :
@@ -1074,6 +1184,7 @@ jobs:
             --url=https://axion-ia.com/fr/implantations/ile-de-france/paris
             --url=https://axion-ia.com/fr/appel
             --url=https://axion-ia.com/fr/secteurs/btp_immobilier
+            --url=https://axion-ia.com/fr/equipe
           )
           LH_SETTINGS=(--settings.preset=desktop --settings.throttlingMethod=devtools)
 
@@ -1408,6 +1519,38 @@ jobs:
           if [ "${code}" != "200" ]; then
             echo "::warning::Revalidation index DB non confirmée (HTTP ${code}) — non bloquant. Vérifie que REVALIDATE_SECRET côté GitHub == côté Coolify (RUN)."
           fi
+
+      # ── Pages d'équipe et d'implantations (liste vide du build stub) ──────
+      # `/fr/equipe` et les pages région / département / ville des implantations listent des
+      # collaborateurs lus en base : pré-rendues VIDES sous le stub, elles le restaient jusqu'à
+      # `revalidate` (1 h). La route calcule elle-même les chemins depuis la vraie base et purge
+      # l'edge. ⛔ NE FAIT JAMAIS ÉCHOUER LA MISE EN LIGNE : `continue-on-error`, aucun `exit` non nul.
+      - name: Revalider les pages d'équipe (anti-liste-vide)
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          # Attend (5 min max, tours de 10 s) que la nouvelle version soit servie. Jamais bloquant.
+          servie=0
+          for _ in $(seq 1 30); do
+            sha=$(curl -fsSI --max-time 20 "${SITE}/fr" 2>/dev/null | tr -d '\r' | awk -F': ' 'tolower($1)=="x-axion-build-sha"{print $2}')
+            if [ -n "${sha}" ] && [[ "${GITHUB_SHA}" == "${sha}"* ]]; then servie=1; break; fi
+            sleep 10
+          done
+          if [ "${servie}" != "1" ]; then
+            echo "::warning::version non servie, revalidation tentée quand même"
+          fi
+          if [ -z "${REVALIDATE_SECRET:-}" ]; then
+            echo "::warning::REVALIDATE_SECRET absent — pages d'équipe non revalidées (l'ISR rattrape sous 1h)."
+            exit 0
+          fi
+          code=$(curl -sS -o /tmp/reval-equipe.json -w "%{http_code}" -m 60 -X POST \
+            -H "X-Revalidate-Secret: ${REVALIDATE_SECRET}" \
+            "${SITE}/api/internal/revalider-equipe" || echo "000")
+          echo "  HTTP ${code} — $(head -c 300 /tmp/reval-equipe.json 2>/dev/null || echo '(no body)')"
+          if [ "${code}" != "200" ]; then
+            echo "::warning::Revalidation des pages d'équipe non confirmée (HTTP ${code}) — non bloquant."
+          fi
+          exit 0
 
       # ── Préchauffage des épingles sur pages (lot S-5, plan infographies § 2.5) ──
       # Les pages sont construites sous la base bouchon : sans image épinglée. La route
@@ -1774,6 +1917,7 @@ jobs:
           BUILD_RESULT: ${{ needs.build.result }}
           TYPECHECK_RESULT: ${{ needs.typecheck.result }}
           DEPLOY_RESULT: ${{ needs.deploy.result }}
+          SITE_FINI: ${{ needs.deploy.outputs.site_fini }}
           WORKER_RESULT: ${{ needs.deploy_worker.result }}
         run: |
           set -u
@@ -1787,7 +1931,14 @@ jobs:
           # déploiera à sa place. Mesuré : Sentry AXION-IA-R, 31 « Échec
           # déploiement » en 14 jours, tous des runs annulés — zéro vrai échec.
           # Une alarme qui sonne à chaque fusion rapprochée finit ignorée.
-          if [ "${BUILD_RESULT}" = "cancelled" ] || [ "${TYPECHECK_RESULT}" = "cancelled" ] || [ "${DEPLOY_RESULT}" = "cancelled" ] || [ "${WORKER_RESULT}" = "cancelled" ]; then
+          # Exception (2026-12-16) : site EN LIGNE et worker pas redéployé = toujours alerter, même si
+          # le job est « cancelled » (délai du job dépassé, annulation) : un worker resté ancien ne
+          # bloque pas le passage suivant, il faut donc que quelqu'un le sache.
+          worker_en_retard=false
+          if [ "${SITE_FINI}" = "true" ] && [ "${WORKER_RESULT}" != "success" ]; then
+            worker_en_retard=true
+          fi
+          if [ "${worker_en_retard}" = "false" ] && { [ "${BUILD_RESULT}" = "cancelled" ] || [ "${TYPECHECK_RESULT}" = "cancelled" ] || [ "${DEPLOY_RESULT}" = "cancelled" ] || [ "${WORKER_RESULT}" = "cancelled" ]; }; then
             echo "::notice::Run annulé (remplacé par un run plus récent) — aucune notification."
             exit 0
           fi
@@ -1811,7 +1962,7 @@ jobs:
           # Site déployé (deploy=success) mais worker « skipped » = worker pas redéployé (ex. réponse
           # du POST du site sans deployment_uuid) : compte comme NON réussi. Avec skip_deploy, deploy
           # est « skipped » : worker « skipped » reste normal. Libellé seulement si deploy=success.
-          if [ "${DEPLOY_RESULT}" = "success" ] && [ "${WORKER_RESULT}" != "success" ]; then
+          if [ "${worker_en_retard}" = "true" ] || { [ "${DEPLOY_RESULT}" = "success" ] && [ "${WORKER_RESULT}" != "success" ]; }; then
             deployLabel="${DEPLOY_RESULT} (worker : ${WORKER_RESULT})"
           fi
 
@@ -1825,7 +1976,9 @@ jobs:
             --arg buildResult "${BUILD_RESULT}" \
             --arg deployResult "${deployLabel}" \
             --arg runUrl "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
-            '{success:$success,sha:$sha,branch:$branch,actor:$actor,subject:$subject,buildResult:$buildResult,deployResult:$deployResult,runUrl:$runUrl}')
+            --arg runId "${GITHUB_RUN_ID}" \
+            --arg cible "site" \
+            '{success:$success,sha:$sha,branch:$branch,actor:$actor,subject:$subject,buildResult:$buildResult,deployResult:$deployResult,runUrl:$runUrl,runId:$runId,cible:$cible}')
 
           # `|| echo 000` : une app injoignable ne doit pas teinter le run.
           code=$(curl -sS -o /tmp/notify.out -w '%{http_code}' -m 20 \

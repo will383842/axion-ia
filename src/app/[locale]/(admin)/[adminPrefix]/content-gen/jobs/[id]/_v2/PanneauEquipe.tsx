@@ -23,7 +23,12 @@ export function PanneauEquipe({
         {j.raison ? ` — ${j.raison}` : ""} · {j.renvois} renvoi(s) · coût {usd(j.coutTotalUsd)} sur
         un plafond de {usd(j.plafondUsd)}
       </p>
-      <div className="admin-table-wrapper">
+      <div
+        className="admin-table-wrapper"
+        tabIndex={0}
+        role="region"
+        aria-label="Équipe éditoriale du job"
+      >
         <table className="admin-table">
           <thead>
             <tr>

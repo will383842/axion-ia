@@ -12,6 +12,7 @@ import { timingSafeEqual } from "node:crypto";
 
 import { resumerNavigateur } from "@/lib/navigateur";
 import { lireDossierParLien } from "../donnees";
+import { JETON_EMPRUNT } from "../emprunt/jeton-emprunt";
 import { dateFrancaise, etatDeLaPage } from "../signature-regles";
 import {
   AvenantPageErreur,
@@ -49,6 +50,14 @@ export async function deciderAvenantPage(e: {
   empreinteLue: string;
   maintenant?: Date;
 }): Promise<ResultatDecisionPage> {
+  // « Voir en tant que » sur un apporteur RÉEL : aucune réponse à un avenant, même en « Agir comme
+  // lui » (décision de Will, N1). Contrôlé AVANT toute lecture ; import paresseux, rien sinon.
+  if (e.jeton === JETON_EMPRUNT) {
+    const { signatureInterditeEnEmprunt } = await import("../emprunt/verification");
+    if (await signatureInterditeEnEmprunt(e.apporteurId, "avenant_page")) {
+      return { ok: false, raison: "refus", message: LIBELLE_REFUS_AVENANT_PAGE.signature_emprunt };
+    }
+  }
   const dossier = await lireDossierParLien(e.apporteurId, e.jeton);
   // Mode restreint (retiré du réseau) : aucune acceptation (résilié : plus de lien).
   if (!dossier || dossier.restreint)

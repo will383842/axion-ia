@@ -1,4 +1,4 @@
-// SSOT VISUELLE des 5 services Axion-IA — icône + accent couleur.
+// SSOT VISUELLE des 5 services Axion-IA.com — icône + accent couleur.
 //
 // Pendant de `src/content/services.ts` (qui est la SSOT TEXTE : noms + hrefs).
 // Ici vit tout ce qui est VISUEL et doit rester identique sur les centaines de

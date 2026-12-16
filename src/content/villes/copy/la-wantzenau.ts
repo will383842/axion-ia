@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_WANTZENAU_COPY: VilleCopy = {
   pitchFr:
-    "La Wantzenau (67), commune du nord de l''Eurométropole de Strasbourg en Alsace, célèbre pour sa gastronomie réputée (poularde, tradition winstub étoilée) et son cadre naturel entre Ill et Rhin, conjugue patrimoine gastronomique, économie résidentielle aisée et activités périurbaines strasbourgeoises. Tissu de TPE/PME hôtellerie-restauration gastronomique, commerce de proximité, artisanat de qualité, services aux entreprises et professions libérales. Axion-IA y intervient pour tous types d''activités.",
+    "La Wantzenau (67), commune du nord de l''Eurométropole de Strasbourg en Alsace, célèbre pour sa gastronomie réputée (poularde, tradition winstub étoilée) et son cadre naturel entre Ill et Rhin, conjugue patrimoine gastronomique, économie résidentielle aisée et activités périurbaines strasbourgeoises. Tissu de TPE/PME hôtellerie-restauration gastronomique, commerce de proximité, artisanat de qualité, services aux entreprises et professions libérales. Axion-IA.com y intervient pour tous types d''activités.",
   pitchEn:
-    "La Wantzenau (67), commune du nord de l''Eurométropole de Strasbourg en Alsace, célèbre pour sa gastronomie réputée (poularde, tradition winstub étoilée) et son cadre naturel entre Ill et Rhin, conjugue patrimoine gastronomique, économie résidentielle aisée et activités périurbaines strasbourgeoises. Tissu de TPE/PME hôtellerie-restauration gastronomique, commerce de proximité, artisanat de qualité, services aux entreprises et professions libérales. Axion-IA y intervient pour tous types d''activités.",
+    "La Wantzenau (67), commune du nord de l''Eurométropole de Strasbourg en Alsace, célèbre pour sa gastronomie réputée (poularde, tradition winstub étoilée) et son cadre naturel entre Ill et Rhin, conjugue patrimoine gastronomique, économie résidentielle aisée et activités périurbaines strasbourgeoises. Tissu de TPE/PME hôtellerie-restauration gastronomique, commerce de proximité, artisanat de qualité, services aux entreprises et professions libérales. Axion-IA.com y intervient pour tous types d''activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d''experts IA seniors qui intervient à La Wantzenau (67). Nous accompagnons TPE et PME : restaurateurs gastronomiques, commerçants, artisans, professions libérales et prestataires de services de l''Eurométropole de Strasbourg. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d''experts IA seniors qui intervient à La Wantzenau (67). Nous accompagnons TPE et PME : restaurateurs gastronomiques, commerçants, artisans, professions libérales et prestataires de services de l''Eurométropole de Strasbourg. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d''experts IA seniors qui intervient à La Wantzenau (67). Nous accompagnons TPE et PME : restaurateurs gastronomiques, commerçants, artisans, professions libérales et prestataires de services de l''Eurométropole de Strasbourg. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d''experts IA seniors qui intervient à La Wantzenau (67). Nous accompagnons TPE et PME : restaurateurs gastronomiques, commerçants, artisans, professions libérales et prestataires de services de l''Eurométropole de Strasbourg. Audit sur place sur mesure.",
   seoHook: "gastronomie restauration & hôtellerie charme",
   ecosystemFr:
     "La Wantzenau est une commune de l''Eurométropole de Strasbourg, située au nord de l''agglomération entre l''Ill et le Rhin. La ville est mondialement connue dans la sphère gastronomique pour ses restaurants étoilés et sa tradition culinaire alsacienne (poularde, foie gras, choucroute). L''économie locale repose sur la gastronomie haut de gamme, l''hôtellerie de charme, le commerce de proximité aisé, l''artisanat de qualité, les professions libérales et les services aux PME strasbourgeoises.",
@@ -48,8 +48,8 @@ export const LA_WANTZENAU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à La Wantzenau et dans l''Eurométropole de Strasbourg ?",
-      a: "Oui, Axion-IA intervient à La Wantzenau et sur toute l''Eurométropole de Strasbourg (Hoenheim, Schiltigheim, Bischheim, Reichstett).",
+      q: "Axion-IA.com intervient-il à La Wantzenau et dans l''Eurométropole de Strasbourg ?",
+      a: "Oui, Axion-IA.com intervient à La Wantzenau et sur toute l''Eurométropole de Strasbourg (Hoenheim, Schiltigheim, Bischheim, Reichstett).",
     },
     {
       q: "Quel est le tarif d''un audit IA à La Wantzenau ?",

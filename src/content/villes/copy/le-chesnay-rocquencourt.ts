@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_CHESNAY_ROCQUENCOURT_COPY: VilleCopy = {
   pitchFr:
-    "Le Chesnay-Rocquencourt, commune nouvelle des Yvelines (78) en proximité immédiate de Versailles, concentre tissu résidentiel haut de gamme, professions libérales (médecins, avocats, conseil), TPE/PME tertiaires et sièges d'entreprises. Axion-IA y intervient pour les TPE, indépendants et PME du bassin versaillais.",
+    "Le Chesnay-Rocquencourt, commune nouvelle des Yvelines (78) en proximité immédiate de Versailles, concentre tissu résidentiel haut de gamme, professions libérales (médecins, avocats, conseil), TPE/PME tertiaires et sièges d'entreprises. Axion-IA.com y intervient pour les TPE, indépendants et PME du bassin versaillais.",
   pitchEn:
-    "Le Chesnay-Rocquencourt, commune nouvelle des Yvelines (78) en proximité immédiate de Versailles, concentre tissu résidentiel haut de gamme, professions libérales (médecins, avocats, conseil), TPE/PME tertiaires et sièges d'entreprises. Axion-IA y intervient pour les TPE, indépendants et PME du bassin versaillais.",
+    "Le Chesnay-Rocquencourt, commune nouvelle des Yvelines (78) en proximité immédiate de Versailles, concentre tissu résidentiel haut de gamme, professions libérales (médecins, avocats, conseil), TPE/PME tertiaires et sièges d'entreprises. Axion-IA.com y intervient pour les TPE, indépendants et PME du bassin versaillais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Chesnay-Rocquencourt (78). Nous accompagnons les TPE et professions libérales (médecins, avocats, expert-comptables, conseil), les PME tertiaires chesnaysiennes et entreprises du bassin Versailles Grand Parc sur leurs cas IA opérationnels.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Chesnay-Rocquencourt (78). Nous accompagnons les TPE et professions libérales (médecins, avocats, expert-comptables, conseil), les PME tertiaires chesnaysiennes et entreprises du bassin Versailles Grand Parc sur leurs cas IA opérationnels.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Chesnay-Rocquencourt (78). Nous accompagnons les TPE et professions libérales (médecins, avocats, expert-comptables, conseil), les PME tertiaires chesnaysiennes et entreprises du bassin Versailles Grand Parc sur leurs cas IA opérationnels.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Chesnay-Rocquencourt (78). Nous accompagnons les TPE et professions libérales (médecins, avocats, expert-comptables, conseil), les PME tertiaires chesnaysiennes et entreprises du bassin Versailles Grand Parc sur leurs cas IA opérationnels.",
   seoHook: "professions libérales & services aux",
   ecosystemFr:
     "Le Chesnay-Rocquencourt s'intègre à l'agglomération Versailles Grand Parc, l'un des bassins tertiaires les plus denses de l'ouest francilien. Concentration exceptionnelle de professions libérales (médecins, avocats, expertise-comptable, conseil), TPE/PME services aux entreprises, sièges d'entreprises de taille moyenne. Proximité immédiate Château de Versailles.",
@@ -49,7 +49,7 @@ export const LE_CHESNAY_ROCQUENCOURT_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Le Chesnay-Rocquencourt, commune nouvelle des Yvelines née de la fusion du Chesnay et de Rocquencourt (2019, ~31 900 habitants, agglomération Versailles Grand Parc), abrite le siège national de l'Inria au Domaine de Voluceau — berceau de la recherche informatique française depuis le Plan Calcul de 1967, aujourd'hui hôte de l'Agence des programmes numériques et de l'INESIA. Autour gravitent ~3 180 entreprises : professions libérales (médecins, avocats, expertise-comptable, conseil), commerce de Westfield Parly 2 et services hospitaliers de l'André-Mignot. Axion-IA y conçoit des sites web et plateformes SaaS augmentés par l'IA, du cabinet libéral chesnaycourtois aux structures du bassin versaillais.",
+        hero: "Le Chesnay-Rocquencourt, commune nouvelle des Yvelines née de la fusion du Chesnay et de Rocquencourt (2019, ~31 900 habitants, agglomération Versailles Grand Parc), abrite le siège national de l'Inria au Domaine de Voluceau — berceau de la recherche informatique française depuis le Plan Calcul de 1967, aujourd'hui hôte de l'Agence des programmes numériques et de l'INESIA. Autour gravitent ~3 180 entreprises : professions libérales (médecins, avocats, expertise-comptable, conseil), commerce de Westfield Parly 2 et services hospitaliers de l'André-Mignot. Axion-IA.com y conçoit des sites web et plateformes SaaS augmentés par l'IA, du cabinet libéral chesnaycourtois aux structures du bassin versaillais.",
         whyHere: [
           "Une ville où l'informatique est un patrimoine local : le siège de l'Inria au Domaine de Voluceau (Agence des programmes numériques, INESIA) fait du Chesnay-Rocquencourt un terrain naturel pour des plateformes web IA-native — chatbots RAG, recherche sémantique, agents conversationnels — exigeantes sur la rigueur et la souveraineté.",
           "Une forte densité de professions libérales (cabinets médicaux et juridiques, expertise-comptable, conseil) du bassin résidentiel versaillais : sites vitrine et portails de prise de rendez-vous, espaces clients sécurisés, assistants conversationnels filtrant les demandes — avec hébergement UE et respect du secret professionnel.",
@@ -80,7 +80,7 @@ export const LE_CHESNAY_ROCQUENCOURT_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne et passation",
             detail:
-              "Recette sur site au Chesnay-Rocquencourt : tests utilisateurs, vérification performance et conformité, formation de vos équipes, remise de la documentation. Vous gardez la pleine maîtrise du code, des modèles et des intégrations — aucun verrou Axion-IA.",
+              "Recette sur site au Chesnay-Rocquencourt : tests utilisateurs, vérification performance et conformité, formation de vos équipes, remise de la documentation. Vous gardez la pleine maîtrise du code, des modèles et des intégrations — aucun verrou Axion-IA.com.",
           },
         ],
         pricing: [
@@ -111,7 +111,7 @@ export const LE_CHESNAY_ROCQUENCOURT_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Axion-IA conçoit-il des sites web et SaaS au Chesnay-Rocquencourt ?",
+            q: "Axion-IA.com conçoit-il des sites web et SaaS au Chesnay-Rocquencourt ?",
             a: "Oui. Nous concevons sites vitrine, boutiques e-commerce multi-CMS et plateformes SaaS augmentées par l'IA au Chesnay-Rocquencourt et dans toute l'agglomération Versailles Grand Parc (Versailles, Viroflay, Vélizy-Villacoublay, Buc, Bièvres). Nous couvrons l'UX/UI, le mobile et l'intégration IA (chatbot RAG, recherche sémantique, agents conversationnels), avec hébergement UE conforme au RGPD.",
           },
           {
@@ -132,10 +132,10 @@ export const LE_CHESNAY_ROCQUENCOURT_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Hébergement en Union européenne conforme au RGPD par défaut, DPO sur demande, et respect du secret professionnel pour les cabinets médicaux et juridiques du bassin versaillais. Code, modèles, intégrations et contenus restent intégralement votre propriété, transférables à tout intégrateur ou repris en interne — aucun verrou Axion-IA. Conception UX/UI, mobile et e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) couverts. Devis remis à partir de 24-48 h selon la complexité ; kick-off toujours sur site au Chesnay-Rocquencourt.",
+          "Hébergement en Union européenne conforme au RGPD par défaut, DPO sur demande, et respect du secret professionnel pour les cabinets médicaux et juridiques du bassin versaillais. Code, modèles, intégrations et contenus restent intégralement votre propriété, transférables à tout intégrateur ou repris en interne — aucun verrou Axion-IA.com. Conception UX/UI, mobile et e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) couverts. Devis remis à partir de 24-48 h selon la complexité ; kick-off toujours sur site au Chesnay-Rocquencourt.",
       },
       en: {
-        hero: "Le Chesnay-Rocquencourt, a Yvelines commune formed by the 2019 merger of Le Chesnay and Rocquencourt (~31,900 residents, Versailles Grand Parc agglomeration), hosts Inria's national headquarters at the Domaine de Voluceau — the cradle of French computer-science research since the 1967 Plan Calcul, now home to the Digital Programs Agency and INESIA. Around it sit ~3,180 businesses: professional practices (doctors, lawyers, accountants, consultants), retail at Westfield Parly 2 and hospital services at André-Mignot. Axion-IA builds AI-augmented websites and SaaS platforms here, from the local practitioner's office to organisations across the Versailles basin.",
+        hero: "Le Chesnay-Rocquencourt, a Yvelines commune formed by the 2019 merger of Le Chesnay and Rocquencourt (~31,900 residents, Versailles Grand Parc agglomeration), hosts Inria's national headquarters at the Domaine de Voluceau — the cradle of French computer-science research since the 1967 Plan Calcul, now home to the Digital Programs Agency and INESIA. Around it sit ~3,180 businesses: professional practices (doctors, lawyers, accountants, consultants), retail at Westfield Parly 2 and hospital services at André-Mignot. Axion-IA.com builds AI-augmented websites and SaaS platforms here, from the local practitioner's office to organisations across the Versailles basin.",
         whyHere: [
           "A town where computing is local heritage: Inria's headquarters at the Domaine de Voluceau (Digital Programs Agency, INESIA) makes Le Chesnay-Rocquencourt a natural ground for AI-native web platforms — RAG chatbots, semantic search, conversational agents — demanding on rigour and data sovereignty.",
           "A high density of professional practices (medical and legal offices, accountants, consultants) in the affluent Versailles residential basin: showcase sites and booking portals, secure client areas, conversational assistants triaging requests — with EU hosting and respect for professional secrecy.",
@@ -166,7 +166,7 @@ export const LE_CHESNAY_ROCQUENCOURT_COPY: VilleCopy = {
           {
             step: "Acceptance, go-live and handover",
             detail:
-              "Acceptance on site in Le Chesnay-Rocquencourt: user testing, performance and compliance checks, team training, documentation handover. You retain full control of the code, models and integrations — no Axion-IA lock-in.",
+              "Acceptance on site in Le Chesnay-Rocquencourt: user testing, performance and compliance checks, team training, documentation handover. You retain full control of the code, models and integrations — no Axion-IA.com lock-in.",
           },
         ],
         pricing: [
@@ -197,7 +197,7 @@ export const LE_CHESNAY_ROCQUENCOURT_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Does Axion-IA build websites and SaaS in Le Chesnay-Rocquencourt?",
+            q: "Does Axion-IA.com build websites and SaaS in Le Chesnay-Rocquencourt?",
             a: "Yes. We build showcase sites, multi-CMS e-commerce stores and AI-augmented SaaS platforms in Le Chesnay-Rocquencourt and across the Versailles Grand Parc agglomeration (Versailles, Viroflay, Vélizy-Villacoublay, Buc, Bièvres). We cover UX/UI, mobile and AI integration (RAG chatbot, semantic search, conversational agents), with EU GDPR-compliant hosting.",
           },
           {
@@ -218,15 +218,15 @@ export const LE_CHESNAY_ROCQUENCOURT_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "EU hosting compliant with GDPR by default, DPO on request, and respect for professional secrecy for medical and legal practices in the Versailles basin. Code, models, integrations and content remain entirely your property, transferable to any integrator or taken in-house — no Axion-IA lock-in. UX/UI, mobile and multi-CMS e-commerce (Shopify, WooCommerce, PrestaShop) covered. Quote provided from 24-48 hours depending on complexity; kick-off always on site in Le Chesnay-Rocquencourt.",
+          "EU hosting compliant with GDPR by default, DPO on request, and respect for professional secrecy for medical and legal practices in the Versailles basin. Code, models, integrations and content remain entirely your property, transferable to any integrator or taken in-house — no Axion-IA.com lock-in. UX/UI, mobile and multi-CMS e-commerce (Shopify, WooCommerce, PrestaShop) covered. Quote provided from 24-48 hours depending on complexity; kick-off always on site in Le Chesnay-Rocquencourt.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Chesnay-Rocquencourt ?",
-      a: "Oui, Axion-IA intervient au Chesnay-Rocquencourt et toute l'agglomération Versailles Grand Parc (Versailles, Viroflay, Vélizy-Villacoublay, Buc, Bièvres). Nous couvrons l'ouest des Yvelines, partout en France.",
+      q: "Axion-IA.com intervient-il au Chesnay-Rocquencourt ?",
+      a: "Oui, Axion-IA.com intervient au Chesnay-Rocquencourt et toute l'agglomération Versailles Grand Parc (Versailles, Viroflay, Vélizy-Villacoublay, Buc, Bièvres). Nous couvrons l'ouest des Yvelines, partout en France.",
     },
     {
       q: "Accompagnez-vous les professions libérales (médecins, avocats) ?",
@@ -238,7 +238,7 @@ export const LE_CHESNAY_ROCQUENCOURT_COPY: VilleCopy = {
     },
     {
       q: "Quels formats pour les PME tertiaires du bassin versaillais ?",
-      a: "Pour les PME tertiaires au Chesnay et Versailles, nous proposons les 5 services Axion-IA : audit Stratégique PME, interventions sur site (1-2 j formations équipes), implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure.",
+      a: "Pour les PME tertiaires au Chesnay et Versailles, nous proposons les 5 services Axion-IA.com : audit Stratégique PME, interventions sur site (1-2 j formations équipes), implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure.",
     },
     {
       q: "Comment se passe une mission pour un cabinet médical ?",

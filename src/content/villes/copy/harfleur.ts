@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const HARFLEUR_COPY: VilleCopy = {
   pitchFr:
-    "Harfleur (76), commune historique de l'agglomeration havraise en Seine-Maritime, reunit pres de 8 290 habitants. Ancien port medieval, la ville accueille des TPE de services, des PME commerciales, des artisans, des professions liberales et des acteurs lies au port du Havre. Axion-IA y intervient pour tous types d'activites.",
+    "Harfleur (76), commune historique de l'agglomeration havraise en Seine-Maritime, reunit pres de 8 290 habitants. Ancien port medieval, la ville accueille des TPE de services, des PME commerciales, des artisans, des professions liberales et des acteurs lies au port du Havre. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Harfleur (76), commune historique de l'agglomeration havraise en Seine-Maritime, reunit pres de 8 290 habitants. Ancien port medieval, la ville accueille des TPE de services, des PME commerciales, des artisans, des professions liberales et des acteurs lies au port du Havre. Axion-IA y intervient pour tous types d'activites.",
+    "Harfleur (76), commune historique de l'agglomeration havraise en Seine-Maritime, reunit pres de 8 290 habitants. Ancien port medieval, la ville accueille des TPE de services, des PME commerciales, des artisans, des professions liberales et des acteurs lies au port du Havre. Axion-IA.com y intervient pour tous types d'activites.",
   seoHook: "port historique, commerce & agglo Le Havre",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Harfleur (76). Nous accompagnons les TPE, PME et professions liberales de l'agglo havraise : commercants, artisans, prestataires de services et acteurs portuaires. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Harfleur (76). Nous accompagnons les TPE, PME et professions liberales de l'agglo havraise : commercants, artisans, prestataires de services et acteurs portuaires. Audit sur place a partir de {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Harfleur (76). Nous accompagnons les TPE, PME et professions liberales de l'agglo havraise : commercants, artisans, prestataires de services et acteurs portuaires. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Harfleur (76). Nous accompagnons les TPE, PME et professions liberales de l'agglo havraise : commercants, artisans, prestataires de services et acteurs portuaires. Audit sur place a partir de {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Harfleur est situee a l'entree de l'agglomeration havraise, ancien port medieval devenu ville residentielle et commercante. Tissu de TPE de services, PME commerciales, artisanat, professions liberales et acteurs logistiques lies au port du Havre. Acces tramway et A29.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const HARFLEUR_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Harfleur et dans l'agglo du Havre ?",
-      a: "Oui, Axion-IA intervient a Harfleur et dans toute l'agglomeration havraise (Le Havre, Gonfreville-l'Orcher, Montivilliers, Sainte-Adresse). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il a Harfleur et dans l'agglo du Havre ?",
+      a: "Oui, Axion-IA.com intervient a Harfleur et dans toute l'agglomeration havraise (Le Havre, Gonfreville-l'Orcher, Montivilliers, Sainte-Adresse). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les commercants de Harfleur ?",

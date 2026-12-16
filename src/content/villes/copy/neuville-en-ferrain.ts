@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const NEUVILLE_EN_FERRAIN_COPY: VilleCopy = {
   pitchFr:
-    "Neuville-en-Ferrain (59), commune de la Métropole Européenne de Lille limitrophe de Tourcoing et de la frontière belge (Mouscron-Rekkem à 2 min). Tissu économique : TPE et PME du commerce de gros, logistique transfrontalière, services aux entreprises, artisanat, sous-traitance industrielle textile-confection. Axion-IA répond aux besoins des activités professionnelles présentes de l'agglo tourquennoise et transfrontalière.",
+    "Neuville-en-Ferrain (59), commune de la Métropole Européenne de Lille limitrophe de Tourcoing et de la frontière belge (Mouscron-Rekkem à 2 min). Tissu économique : TPE et PME du commerce de gros, logistique transfrontalière, services aux entreprises, artisanat, sous-traitance industrielle textile-confection. Axion-IA.com répond aux besoins des activités professionnelles présentes de l'agglo tourquennoise et transfrontalière.",
   pitchEn:
-    "Neuville-en-Ferrain (59), commune de la Métropole Européenne de Lille limitrophe de Tourcoing et de la frontière belge (Mouscron-Rekkem à 2 min). Tissu économique : TPE et PME du commerce de gros, logistique transfrontalière, services aux entreprises, artisanat, sous-traitance industrielle textile-confection. Axion-IA répond aux besoins des activités professionnelles présentes de l'agglo tourquennoise et transfrontalière.",
+    "Neuville-en-Ferrain (59), commune de la Métropole Européenne de Lille limitrophe de Tourcoing et de la frontière belge (Mouscron-Rekkem à 2 min). Tissu économique : TPE et PME du commerce de gros, logistique transfrontalière, services aux entreprises, artisanat, sous-traitance industrielle textile-confection. Axion-IA.com répond aux besoins des activités professionnelles présentes de l'agglo tourquennoise et transfrontalière.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Neuville-en-Ferrain (59). Nous accompagnons TPE et PME : commerce de gros transfrontalier, logistique franco-belge, sous-traitance textile-confection, services aux entreprises, artisans et commerçants de proximité de l'agglo tourquennoise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Neuville-en-Ferrain (59). Nous accompagnons TPE et PME : commerce de gros transfrontalier, logistique franco-belge, sous-traitance textile-confection, services aux entreprises, artisans et commerçants de proximité de l'agglo tourquennoise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Neuville-en-Ferrain (59). Nous accompagnons TPE et PME : commerce de gros transfrontalier, logistique franco-belge, sous-traitance textile-confection, services aux entreprises, artisans et commerçants de proximité de l'agglo tourquennoise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Neuville-en-Ferrain (59). Nous accompagnons TPE et PME : commerce de gros transfrontalier, logistique franco-belge, sous-traitance textile-confection, services aux entreprises, artisans et commerçants de proximité de l'agglo tourquennoise.",
   seoHook: "commerce gros & logistique franco-belge",
   ecosystemFr:
     "Neuville-en-Ferrain est une commune de la Métropole Européenne de Lille, limitrophe de Tourcoing et directement accolée à la frontière belge (Mouscron-Rekkem à 2 min). L'économie locale repose sur le commerce de gros et la logistique transfrontalière franco-belge, la sous-traitance industrielle textile-confection héritée du bassin roubaisien-tourquennois, les services aux entreprises B2B, le commerce de détail et l'artisanat. Zone d'activité attractive pour TPE et PME cross-border.",
@@ -48,8 +48,8 @@ export const NEUVILLE_EN_FERRAIN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Neuville-en-Ferrain et à la frontière belge ?",
-      a: "Oui, Axion-IA intervient à Neuville-en-Ferrain et dans toute l'agglomération de Tourcoing (Roubaix, Wattrelos, Bondues, Halluin, Linselles), incluant les flux transfrontaliers vers Mouscron-Rekkem. Nos consultants couvrent l'ensemble du bassin lillois-tourquennois et franco-belge.",
+      q: "Axion-IA.com intervient-il à Neuville-en-Ferrain et à la frontière belge ?",
+      a: "Oui, Axion-IA.com intervient à Neuville-en-Ferrain et dans toute l'agglomération de Tourcoing (Roubaix, Wattrelos, Bondues, Halluin, Linselles), incluant les flux transfrontaliers vers Mouscron-Rekkem. Nos consultants couvrent l'ensemble du bassin lillois-tourquennois et franco-belge.",
     },
     {
       q: "Accompagnez-vous les grossistes et logisticiens transfrontaliers ?",
@@ -57,7 +57,7 @@ export const NEUVILLE_EN_FERRAIN_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Neuville-en-Ferrain  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de l'agglo tourquennoise et transfrontalières, il identifie les cas d'usage IA à fort ROI pour votre activité (commerce de gros, logistique, textile, services B2B). Tarifs publics, sans engagement.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de l'agglo tourquennoise et transfrontalières, il identifie les cas d'usage IA à fort ROI pour votre activité (commerce de gros, logistique, textile, services B2B). Tarifs publics, sans engagement.",
     },
     {
       q: "Quels services IA pour les sous-traitants textile à Neuville-en-Ferrain ?",

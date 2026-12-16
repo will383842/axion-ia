@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const SETE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA intervient à Sète (45 337 habitants, Hérault), ville singulière enclavée entre la Méditerranée et l'étang de Thau, à 37 km de Montpellier. Cabinet IA dédié aux TPE et PME francophones, nous concevons du code custom (pas de no-code) pour le tissu portuaire (pêche, conchyliculture, transports maritimes), le tourisme et la restauration, et les activités viticoles environnantes, dans une agglomération (Sète Agglopôle Méditerranée, 95 662 habitants) reliée à Marseillan par un lido de 12 km.",
+    "Axion-IA.com intervient à Sète (45 337 habitants, Hérault), ville singulière enclavée entre la Méditerranée et l'étang de Thau, à 37 km de Montpellier. Cabinet IA dédié aux TPE et PME francophones, nous concevons du code custom (pas de no-code) pour le tissu portuaire (pêche, conchyliculture, transports maritimes), le tourisme et la restauration, et les activités viticoles environnantes, dans une agglomération (Sète Agglopôle Méditerranée, 95 662 habitants) reliée à Marseillan par un lido de 12 km.",
   pitchEn:
-    "Axion-IA intervient à Sète (45 337 habitants, Hérault), ville singulière enclavée entre la Méditerranée et l'étang de Thau, à 37 km de Montpellier. Cabinet IA dédié aux TPE et PME francophones, nous concevons du code custom (pas de no-code) pour le tissu portuaire (pêche, conchyliculture, transports maritimes), le tourisme et la restauration, et les activités viticoles environnantes, dans une agglomération (Sète Agglopôle Méditerranée, 95 662 habitants) reliée à Marseillan par un lido de 12 km.",
+    "Axion-IA.com intervient à Sète (45 337 habitants, Hérault), ville singulière enclavée entre la Méditerranée et l'étang de Thau, à 37 km de Montpellier. Cabinet IA dédié aux TPE et PME francophones, nous concevons du code custom (pas de no-code) pour le tissu portuaire (pêche, conchyliculture, transports maritimes), le tourisme et la restauration, et les activités viticoles environnantes, dans une agglomération (Sète Agglopôle Méditerranée, 95 662 habitants) reliée à Marseillan par un lido de 12 km.",
   directAnswerFr:
-    "À Sète, Axion-IA accompagne en priorité les TPE puis les PME (et ponctuellement les ETI) de l'agglopôle : pêcheurs, conchyliculteurs de l'étang de Thau, transitaires du port (commerce, pêche, plaisance), hôteliers-restaurateurs du front de mer, viticulteurs et agences immobilières. Nous intervenons partout en France, sur place ou à distance. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}, sans devis caché et sans no-code.",
+    "À Sète, Axion-IA.com accompagne en priorité les TPE puis les PME (et ponctuellement les ETI) de l'agglopôle : pêcheurs, conchyliculteurs de l'étang de Thau, transitaires du port (commerce, pêche, plaisance), hôteliers-restaurateurs du front de mer, viticulteurs et agences immobilières. Nous intervenons partout en France, sur place ou à distance. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}, sans devis caché et sans no-code.",
   directAnswerEn:
-    "À Sète, Axion-IA accompagne en priorité les TPE puis les PME (et ponctuellement les ETI) de l'agglopôle : pêcheurs, conchyliculteurs de l'étang de Thau, transitaires du port (commerce, pêche, plaisance), hôteliers-restaurateurs du front de mer, viticulteurs et agences immobilières. Nous intervenons partout en France, sur place ou à distance. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}, sans devis caché et sans no-code.",
+    "À Sète, Axion-IA.com accompagne en priorité les TPE puis les PME (et ponctuellement les ETI) de l'agglopôle : pêcheurs, conchyliculteurs de l'étang de Thau, transitaires du port (commerce, pêche, plaisance), hôteliers-restaurateurs du front de mer, viticulteurs et agences immobilières. Nous intervenons partout en France, sur place ou à distance. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}, sans devis caché et sans no-code.",
   seoHook: "port de Sète & conchyliculture de Thau",
   ecosystemFr:
     "Le tissu économique sétois s'articule autour du port (commerce, pêche, plaisance), de la conchyliculture sur l'étang de Thau (huîtres et moules de Bouzigues), du tourisme balnéaire (lido de 12 km vers Marseillan), de la restauration de spécialités locales et de la viticulture. Sète Agglopôle Méditerranée fédère une unité urbaine de 95 662 habitants. Les communes membres incluent Frontignan, Marseillan, Bouzigues, Loupian, Mèze et Balaruc-les-Bains. Cette diversité TPE/PME maritime, agricole et touristique constitue un terrain unique pour des solutions IA codées sur mesure.",
@@ -50,7 +50,7 @@ export const SETE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA à Sète, premier port d'Occitanie et 2e port de commerce et de pêche français en Méditerranée (~5,8 Mt de marchandises en 2024, 10 terminaux). Nous codons sur mesure pour le tissu maritime et conchylicole de l'étang de Thau — transitaires et opérateurs du port Sète-Frontignan Sud de France, ostréiculteurs et mytiliculteurs de Bouzigues (Médithau, Tarbouriech, Le Corsaire de Thau), mareyeurs de la criée, ainsi que l'agroalimentaire (Saipol), le tourisme balnéaire et la viticulture de Sète Agglopôle Méditerranée. Hébergement UE/RGPD, e-commerce multi-CMS, UX/UI et mobile inclus, zéro no-code, zéro lock-in.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA à Sète, premier port d'Occitanie et 2e port de commerce et de pêche français en Méditerranée (~5,8 Mt de marchandises en 2024, 10 terminaux). Nous codons sur mesure pour le tissu maritime et conchylicole de l'étang de Thau — transitaires et opérateurs du port Sète-Frontignan Sud de France, ostréiculteurs et mytiliculteurs de Bouzigues (Médithau, Tarbouriech, Le Corsaire de Thau), mareyeurs de la criée, ainsi que l'agroalimentaire (Saipol), le tourisme balnéaire et la viticulture de Sète Agglopôle Méditerranée. Hébergement UE/RGPD, e-commerce multi-CMS, UX/UI et mobile inclus, zéro no-code, zéro lock-in.",
         whyHere: [
           "L'économie sétoise est avant tout maritime et conchylicole : la filière huîtres-moules de Thau (~380-450 entreprises, ~2 000 emplois, ~7 000 t d'huîtres/an) a un besoin direct de portails de vente directe, de traçabilité sanitaire et de réservation dégustation — d'autant plus depuis la crise Norovirus de fin 2025, qui a rendu la traçabilité lot par lot critique pour des producteurs comme Médithau (bio) ou Tarbouriech.",
           "Le port de Sète-Frontignan Sud de France et ses 10 terminaux (frigorifique, bétail, rouliers, vracs, conteneurs, véhicules) concentrent transitaires, agents maritimes et logisticiens multimodaux (rail, route, canal Rhône-Sète) : autant de PME qui ont besoin d'outils web de suivi d'expédition, de portails clients et d'automatisation documentaire douanière.",
@@ -81,7 +81,7 @@ export const SETE_COPY: VilleCopy = {
           {
             step: "Recette et passation à Sète",
             detail:
-              "Tests d'acceptation en présentiel, formation de votre équipe sur leur poste, remise de la documentation. Vous gardez la main complète sur le code, le CMS et les modèles — aucune dépendance Axion-IA, transférable à tout intégrateur d'Occitanie.",
+              "Tests d'acceptation en présentiel, formation de votre équipe sur leur poste, remise de la documentation. Vous gardez la main complète sur le code, le CMS et les modèles — aucune dépendance Axion-IA.com, transférable à tout intégrateur d'Occitanie.",
           },
         ],
         pricing: [
@@ -133,10 +133,10 @@ export const SETE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Hébergement des données en UE par défaut, conformité RGPD et registre des traitements, DPA signé avant démarrage. Devis à partir de 24-48 h selon la complexité, périmètre et livrables définis avant signature. Nous revendiquons l'UX/UI, le mobile et l'e-commerce multi-CMS autant que l'IA — du tunnel de vente directe d'huîtres de Thau à la plateforme de suivi d'expédition portuaire. Code, CMS et modèles restent intégralement chez vous, transférables à tout intégrateur d'Occitanie : zéro no-code verrouillé, zéro lock-in Axion-IA.",
+          "Hébergement des données en UE par défaut, conformité RGPD et registre des traitements, DPA signé avant démarrage. Devis à partir de 24-48 h selon la complexité, périmètre et livrables définis avant signature. Nous revendiquons l'UX/UI, le mobile et l'e-commerce multi-CMS autant que l'IA — du tunnel de vente directe d'huîtres de Thau à la plateforme de suivi d'expédition portuaire. Code, CMS et modèles restent intégralement chez vous, transférables à tout intégrateur d'Occitanie : zéro no-code verrouillé, zéro lock-in Axion-IA.com.",
       },
       en: {
-        hero: "Axion-IA designs AI-augmented websites and SaaS platforms in Sète, Occitanie's leading port and France's 2nd Mediterranean commercial and fishing port (~5.8 Mt of cargo in 2024, 10 terminals). We build custom code for the maritime and shellfish-farming fabric of the Thau lagoon — freight forwarders and operators of the Sète-Frontignan Sud de France port, Bouzigues oyster and mussel growers (Médithau, Tarbouriech, Le Corsaire de Thau), fish-auction wholesalers, plus agribusiness (Saipol), seaside tourism and the wine sector of Sète Agglopôle Méditerranée. EU/GDPR hosting, multi-CMS e-commerce, UX/UI and mobile included, no no-code, no lock-in.",
+        hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms in Sète, Occitanie's leading port and France's 2nd Mediterranean commercial and fishing port (~5.8 Mt of cargo in 2024, 10 terminals). We build custom code for the maritime and shellfish-farming fabric of the Thau lagoon — freight forwarders and operators of the Sète-Frontignan Sud de France port, Bouzigues oyster and mussel growers (Médithau, Tarbouriech, Le Corsaire de Thau), fish-auction wholesalers, plus agribusiness (Saipol), seaside tourism and the wine sector of Sète Agglopôle Méditerranée. EU/GDPR hosting, multi-CMS e-commerce, UX/UI and mobile included, no no-code, no lock-in.",
         whyHere: [
           "Sète's economy is above all maritime and shellfish-based: the Thau oyster-mussel sector (~380-450 firms, ~2,000 jobs, ~7,000 t of oysters/year) directly needs direct-sale portals, health traceability and tasting bookings — all the more since the late-2025 Norovirus crisis made lot-by-lot traceability critical for growers such as Médithau (organic) or Tarbouriech.",
           "The Sète-Frontignan Sud de France port and its 10 terminals (refrigerated, cattle, ro-ro, bulk, container, vehicles) concentrate freight forwarders, shipping agents and multimodal logisticians (rail, road, Rhône-Sète canal): SMEs that need web tools for shipment tracking, client portals and customs document automation.",
@@ -167,7 +167,7 @@ export const SETE_COPY: VilleCopy = {
           {
             step: "Acceptance and handover in Sète",
             detail:
-              "In-person acceptance tests, training your team on their workstations, documentation handed over. You keep full control of code, CMS and models — no Axion-IA dependency, transferable to any Occitanie integrator.",
+              "In-person acceptance tests, training your team on their workstations, documentation handed over. You keep full control of code, CMS and models — no Axion-IA.com dependency, transferable to any Occitanie integrator.",
           },
         ],
         pricing: [
@@ -219,7 +219,7 @@ export const SETE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Data hosted in the EU by default, GDPR compliance and processing register, DPA signed before kick-off. Quote from 24-48 h depending on complexity, scope and deliverables defined before signature. We claim UX/UI, mobile and multi-CMS e-commerce as much as AI — from a Thau oyster direct-sale funnel to a port shipment-tracking platform. Code, CMS and models stay entirely with you, transferable to any Occitanie integrator: no locked no-code, no Axion-IA lock-in.",
+          "Data hosted in the EU by default, GDPR compliance and processing register, DPA signed before kick-off. Quote from 24-48 h depending on complexity, scope and deliverables defined before signature. We claim UX/UI, mobile and multi-CMS e-commerce as much as AI — from a Thau oyster direct-sale funnel to a port shipment-tracking platform. Code, CMS and models stay entirely with you, transferable to any Occitanie integrator: no locked no-code, no Axion-IA.com lock-in.",
       },
     },
   },
@@ -234,11 +234,11 @@ export const SETE_COPY: VilleCopy = {
       a: "Williams intervient à Sète sous 5 à 7 jours ouvrés après brief. Audit sur place livré en 4 heures sur site, implémentations entre 2 et 6 semaines selon le périmètre.",
     },
     {
-      q: "Axion-IA intervient-elle dans les communes autour de Sète ?",
+      q: "Axion-IA.com intervient-elle dans les communes autour de Sète ?",
       a: "Oui, nous couvrons Sète Agglopôle Méditerranée (unité urbaine de 95 662 habitants) : Frontignan, Marseillan, Bouzigues, Loupian, Mèze et Balaruc-les-Bains, ainsi que l'aire montpelliéraine. Axion IA intervient partout en France, sur site ou à distance.",
     },
     {
-      q: "Comment Axion-IA garantit la conformité RGPD à Sète ?",
+      q: "Comment Axion-IA.com garantit la conformité RGPD à Sète ?",
       a: "Hébergement des données en UE, registre des traitements, clause DPA signée avant tout démarrage. Notre approche code custom permet un contrôle précis des flux, particulièrement utile pour la traçabilité conchylicole et la gestion d'agences immobilières.",
     },
     {

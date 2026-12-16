@@ -197,10 +197,40 @@ describe("lecture partagée des avenants ENREGISTRÉS", () => {
     await changerStatut(l.id, "enregistre", { enregistreAt: new Date("2026-12-01T00:00:00Z") });
     const carte = await lireAvenantsEnregistres([A, B]);
     expect([...carte.keys()]).toEqual([A]);
-    expect((await lireAvenantEnregistre(A)) as { statut: string }).toMatchObject({
-      statut: "enregistre",
-    });
+    // La lecture rend la LISTE des avenants enregistrés (un seul ici).
+    expect((await lireAvenantEnregistre(A)) as { statut: string }[]).toMatchObject([
+      { statut: "enregistre" },
+    ]);
     expect(await lireAvenantEnregistre(B)).toBeNull();
+  });
+
+  it("un apporteur à deux avenants enregistrés : la carte porte les DEUX, du plus ancien au plus récent", async () => {
+    // Deux lignes enregistrées (n° 1 puis n° 2), insérées dans le désordre : jamais « le dernier seul ».
+    lignes.push(
+      {
+        id: "n2",
+        apporteurId: A,
+        statut: "enregistre",
+        numero: 2,
+        enregistreAt: new Date("2027-02-01T10:00:00Z"),
+        versionCible: "2.11",
+      },
+      {
+        id: "n1",
+        apporteurId: A,
+        statut: "enregistre",
+        numero: 1,
+        enregistreAt: new Date("2026-12-01T10:00:00Z"),
+        versionCible: "2.8",
+      },
+    );
+    const liste = (await lireAvenantsEnregistres([A])).get(A) as { id: string }[];
+    expect(liste).toHaveLength(2);
+    expect(new Set(liste.map((l) => l.id))).toEqual(new Set(["n1", "n2"]));
+    const { prisma } = await import("@/lib/prisma");
+    expect(vi.mocked(prisma.apporteurAvenant.findMany)).toHaveBeenLastCalledWith(
+      expect.objectContaining({ orderBy: { enregistreAt: "asc" } }),
+    );
   });
 
   it("liste vide : aucune requête, carte vide", async () => {

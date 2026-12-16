@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const OTHIS_COPY: VilleCopy = {
   pitchFr:
-    "Othis (77), commune résidentielle du nord Seine-et-Marne aux portes de Roissy-CDG, accueille des TPE artisanales, PME de services logistiques et transport, commerçants de proximité, professions libérales et prestataires liés au hub aéroportuaire. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Othis (77), commune résidentielle du nord Seine-et-Marne aux portes de Roissy-CDG, accueille des TPE artisanales, PME de services logistiques et transport, commerçants de proximité, professions libérales et prestataires liés au hub aéroportuaire. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Othis (77), commune résidentielle du nord Seine-et-Marne aux portes de Roissy-CDG, accueille des TPE artisanales, PME de services logistiques et transport, commerçants de proximité, professions libérales et prestataires liés au hub aéroportuaire. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Othis (77), commune résidentielle du nord Seine-et-Marne aux portes de Roissy-CDG, accueille des TPE artisanales, PME de services logistiques et transport, commerçants de proximité, professions libérales et prestataires liés au hub aéroportuaire. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Othis (77). Nous accompagnons TPE et PME : prestataires logistiques Roissy, TPE artisanales, PME de services, commerçants de proximité et professions libérales du nord Seine-et-Marne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Othis (77). Nous accompagnons TPE et PME : prestataires logistiques Roissy, TPE artisanales, PME de services, commerçants de proximité et professions libérales du nord Seine-et-Marne.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Othis (77). Nous accompagnons TPE et PME : prestataires logistiques Roissy, TPE artisanales, PME de services, commerçants de proximité et professions libérales du nord Seine-et-Marne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Othis (77). Nous accompagnons TPE et PME : prestataires logistiques Roissy, TPE artisanales, PME de services, commerçants de proximité et professions libérales du nord Seine-et-Marne.",
   seoHook: "transport logistique & artisanat rénovation",
   ecosystemFr:
     "Othis se situe dans le nord de la Seine-et-Marne, à proximité immédiate de l'aéroport Roissy-Charles de Gaulle. Commune résidentielle limitrophe de Dammartin-en-Goële et Moussy-le-Neuf. Tissu économique marqué par la logistique aéroportuaire, les TPE artisanales BTP, les PME de transport et services, les commerces de bourg et les professions libérales. Accès direct N2 et A1 vers Paris et Roissy.",
@@ -48,8 +48,8 @@ export const OTHIS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Othis et dans le nord Seine-et-Marne ?",
-      a: "Oui, Axion-IA intervient à Othis et dans tout le nord Seine-et-Marne (Dammartin-en-Goële, Moussy-le-Neuf, Saint-Mard, Villeneuve-sous-Dammartin). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Othis et dans le nord Seine-et-Marne ?",
+      a: "Oui, Axion-IA.com intervient à Othis et dans tout le nord Seine-et-Marne (Dammartin-en-Goële, Moussy-le-Neuf, Saint-Mard, Villeneuve-sous-Dammartin). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les PME logistiques du bassin Roissy ?",
@@ -64,7 +64,7 @@ export const OTHIS_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les TPE artisanales BTP d'Othis (maçons, plombiers, couvreurs, peintres) sur leurs cas IA pratiques : automatisation devis chantier, agents IA rendez-vous, gestion planning équipes, suivi chantier photo.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Othis ?",
+      q: "Comment se déroule une mission Axion-IA.com à Othis ?",
       a: "Nous intervenons partout en France, sur place ou à distance. Intervention dans vos locaux, atelier pratique avec vos équipes. Sessions en visio également possibles.",
     },
   ],

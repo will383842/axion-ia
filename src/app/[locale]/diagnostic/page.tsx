@@ -62,7 +62,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   return {
-    // `{ absolute }` : le titre porte DÉJÀ la marque (le gabarit racine ajouterait « · Axion-IA »).
+    // `{ absolute }` : le titre porte DÉJÀ la marque (le gabarit racine ajouterait « · Axion-IA.com »).
     title: { absolute: TITRE_PAGE },
     description: DESCRIPTION_PAGE,
     alternates: {

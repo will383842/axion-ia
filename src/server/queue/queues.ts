@@ -30,6 +30,7 @@ import {
   PATTERN_SEO_META_STATIQUES,
   PATTERN_SEO_GSC_TYPES,
   PATTERN_SEO_APPARENCES,
+  PATTERN_SEO_ETALONNAGE_MARQUE,
   PATTERN_SEO_HOTE,
   PATTERN_SEO_TENDANCES,
   PATTERN_SEO_OPPORTUNITES,
@@ -298,6 +299,18 @@ export const PATTERN_REPONSES_ENTRANTES = "*/15 * * * *";
  * même minute.
  */
 export const PATTERN_EMAILS_ZOHO_ENVOYES = "4,19,34,49 * * * *";
+/**
+ * Relevé des réponses des CONTACTS du site (lot L5b, 2026-12) : toutes les 15 minutes, décalé de :00
+ * (apporteurs), :04 (envoyés) et :07 (candidats) — jamais deux lectures de la même boîte à la même minute.
+ */
+export const PATTERN_CONTACTS_REPONSES_ENTRANTES = "11,26,41,56 * * * *";
+/**
+ * Lot L4e : sonde de livraison, une fois par jour. 06:17 UTC envoie le message de contrôle ; 06:27,
+ * 06:37 et 06:52 le cherchent dans la boîte (le dernier passage conclut « non reçu »). Hors des
+ * minutes des autres relevés Zoho (:00, :04, :07 et leurs pas de 15 minutes). Posée MÊME
+ * interrupteur éteint : le passage sort alors sans appel réseau.
+ */
+export const PATTERN_SONDE_LIVRAISON = "17,27,37,52 6 * * *";
 /** DEM-1c : reprise des demandes à l'échéance de la fenêtre de rappel (toutes les 5 minutes). */
 export const PATTERN_DEMANDES_REPRISE = "*/5 * * * *";
 /** E7b : relances de l'entreprise après une demande d'une page (jours ouvrés, 8 h UTC). */
@@ -1951,6 +1964,19 @@ export async function bootRepeatableJobs(): Promise<void> {
         pattern: PATTERN_EMAILS_ZOHO_ENVOYES,
         jobId: "apporteur-emails-zoho-envoyes-cron",
       },
+      // Lot L5b : posée MÊME interrupteur éteint — le passage se tait alors, sans appel réseau ni lecture
+      // de base. La charge reste `{ type, tick }` : aucune donnée d'un e-mail dans Redis.
+      {
+        type: "contacts-reponses-entrantes" as const,
+        pattern: PATTERN_CONTACTS_REPONSES_ENTRANTES,
+        jobId: "apporteur-contacts-reponses-entrantes-cron",
+      },
+      // L4e : posée MÊME interrupteur éteint (`SONDE_LIVRAISON_ENABLED`) — rien n'est envoyé ni lu.
+      {
+        type: "sonde-livraison" as const,
+        pattern: PATTERN_SONDE_LIVRAISON,
+        jobId: "apporteur-sonde-livraison-cron",
+      },
       // DEM-1c : posée MÊME interrupteur éteint — le passage sort alors sans écrire.
       {
         type: "demandes-reprise" as const,
@@ -2113,6 +2139,12 @@ export async function bootRepeatableJobs(): Promise<void> {
       {
         tache: "inspection-hors-liste",
         pattern: PATTERN_SEO_INSPECTION_HORS_LISTE,
+        tz: FUSEAU_SEO_PILOTAGE,
+      },
+      // P-gsc-5 : à la FIN (un ancien worker ignore le nom). Éteint par `GSC_MARQUE_OFFICIELLE_ENABLED`.
+      {
+        tache: "etalonnage-marque",
+        pattern: PATTERN_SEO_ETALONNAGE_MARQUE,
         tz: FUSEAU_SEO_PILOTAGE,
       },
     ] as const;

@@ -622,6 +622,7 @@ export const anthropicProvider: IProvider = {
         durationMs,
         cacheReadInputTokens,
         cacheCreationInputTokens,
+        ...(stopReason === "max_tokens" ? { tronque: true } : {}),
       };
     } finally {
       // UNE seule ligne par appel (réservée avant l'appel) : on la SOLDE ici, y compris

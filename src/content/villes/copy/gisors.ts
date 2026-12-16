@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GISORS_COPY: VilleCopy = {
   pitchFr:
-    "Gisors (27), sous-préfecture de l'Eure et capitale historique du Vexin normand, dominée par son château fort médiéval. Tissu TPE artisans, PME agriculture et agroalimentaire Vexin, commerces centre-ville, services aux entreprises, professions libérales. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Gisors (27), sous-préfecture de l'Eure et capitale historique du Vexin normand, dominée par son château fort médiéval. Tissu TPE artisans, PME agriculture et agroalimentaire Vexin, commerces centre-ville, services aux entreprises, professions libérales. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Gisors (27), sous-préfecture de l'Eure et capitale historique du Vexin normand, dominée par son château fort médiéval. Tissu TPE artisans, PME agriculture et agroalimentaire Vexin, commerces centre-ville, services aux entreprises, professions libérales. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Gisors (27), sous-préfecture de l'Eure et capitale historique du Vexin normand, dominée par son château fort médiéval. Tissu TPE artisans, PME agriculture et agroalimentaire Vexin, commerces centre-ville, services aux entreprises, professions libérales. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gisors (27). Nous accompagnons tous types d'activités : TPE artisans, PME agriculture et agroalimentaire Vexin normand, commerces centre-ville, professions libérales, indépendants et services aux entreprises de l'arrondissement des Andelys.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gisors (27). Nous accompagnons tous types d'activités : TPE artisans, PME agriculture et agroalimentaire Vexin normand, commerces centre-ville, professions libérales, indépendants et services aux entreprises de l'arrondissement des Andelys.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gisors (27). Nous accompagnons tous types d'activités : TPE artisans, PME agriculture et agroalimentaire Vexin normand, commerces centre-ville, professions libérales, indépendants et services aux entreprises de l'arrondissement des Andelys.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gisors (27). Nous accompagnons tous types d'activités : TPE artisans, PME agriculture et agroalimentaire Vexin normand, commerces centre-ville, professions libérales, indépendants et services aux entreprises de l'arrondissement des Andelys.",
   seoHook: "frontalier entre",
   ecosystemFr:
     "Gisors est la sous-préfecture de l'Eure et la capitale historique du Vexin normand, dominée par son imposant château fort. Économie portée par l'agriculture (grandes cultures céréalières du Vexin), l'agroalimentaire, le commerce de centre-ville, les professions libérales et un tissu TPE/PME de services. Position frontière entre Normandie et Île-de-France.",
@@ -48,8 +48,8 @@ export const GISORS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Gisors et dans le Vexin normand ?",
-      a: "Oui, Axion-IA intervient à Gisors et dans tout le Vexin normand (Étrépagny, Écouis, Lyons-la-Forêt, Les Andelys). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Gisors et dans le Vexin normand ?",
+      a: "Oui, Axion-IA.com intervient à Gisors et dans tout le Vexin normand (Étrépagny, Écouis, Lyons-la-Forêt, Les Andelys). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les exploitations agricoles du Vexin ?",

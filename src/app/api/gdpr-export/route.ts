@@ -28,7 +28,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { exporterCandidaturesPour } from "@/server/careers/candidature-rgpd";
 import { trouverDemandesPodcast } from "@/features/podcast-request/rgpd";
 import { exporterDemandesTour } from "@/features/tour-de-france/rgpd";
-import { decryptPii, decryptPiiObject } from "@/lib/pii-crypto";
+import { decryptPiiObject } from "@/lib/pii-crypto";
 import { CLE_IDENTITE, lireIdentiteDetails } from "@/server/contact/identite-contact";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
@@ -50,6 +50,11 @@ import { exporterFormateurIndependantPour } from "@/lib/rgpd-formateur-independa
 import { exporterAvisPour } from "@/lib/rgpd-avis";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { ipVisiteurOuNull } from "@/lib/client-ip";
+import {
+  AVERTISSEMENT_ENVOIS_AUTRE_DEMANDE,
+  exporterReponsesEnvoyees,
+  exporterReponsesRecues,
+} from "@/lib/rgpd-echanges";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -364,6 +369,53 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       )
     : [];
 
+  // A0-01 — l'historique des photos de l'apporteur (déposées, refusées, publiées, retirées) : états, motifs, dates,
+  // verdict de l'examen automatique. Ni les octets, ni le chemin de l'original (privé), ni le jeton, ni l'empreinte.
+  const photosEquipe = lookupHash
+    ? await ouAvertir(
+        "photosEquipe",
+        (async () => {
+          const dossiers = (
+            await prisma.apporteurReseau.findMany({
+              where: { emailHash: lookupHash },
+              select: { id: true },
+            })
+          ).map((d) => d.id);
+          const fiches = (
+            await prisma.teamMember.findMany({
+              where: {
+                OR: [{ contactEmailHash: lookupHash }, { apporteurReseauId: { in: dossiers } }],
+              },
+              select: { id: true },
+            })
+          ).map((f) => f.id);
+          return prisma.teamMemberPhoto.findMany({
+            where: { OR: [{ memberId: { in: fiches } }, { apporteurId: { in: dossiers } }] },
+            orderBy: { creeAt: "desc" },
+            select: {
+              etat: true,
+              origine: true,
+              format: true,
+              largeur: true,
+              hauteur: true,
+              examenVerdict: true,
+              examenCodes: true,
+              refusMotif: true,
+              raisonNonPublication: true,
+              examenModele: true,
+              examenAt: true,
+              publieeAt: true,
+              remplaceeAt: true,
+              retireeAt: true,
+              retraitOrigine: true,
+              retraitMotif: true,
+              creeAt: true,
+            },
+          });
+        })(),
+      )
+    : [];
+
   // Lot L16a — formateur indépendant : sa fiche, IBAN MASQUÉ, pièces sans
   // octets. `null` tant que `formateurs.dossier_en_ligne` est éteint.
   const formateurIndependant = await exporterFormateurIndependantPour(email);
@@ -583,16 +635,61 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   // invitation d'apporteur, relevées dans la boîte Zoho : ce que NOUS en
   // gardons (date, objet, extrait). Par l'empreinte de l'expéditeur, posée à
   // l'enregistrement : c'est la clé que l'effacement utilise aussi.
-  const reponsesRecues = lookupHash
-    ? await ouAvertir(
-        "reponsesRecues",
-        prisma.submissionInboundReply.findMany({
-          where: { fromEmailHash: lookupHash },
-          orderBy: { receivedAt: "desc" },
-          select: { receivedAt: true, subject: true, excerpt: true, auto: true },
-        }),
-      )
-    : [];
+  // Lot L7 — la personne a droit au texte ENTIER de ses réponses (`corps_chiffre`,
+  // déchiffré) et à celles que nous lui avons envoyées (`submission_replies`).
+  // Lues par l'empreinte de l'expéditeur ET par les fiches de la personne.
+  const idsFiches = submissions.map((s) => s.id);
+  const reponsesRecuesLues = await ouAvertir(
+    "reponsesRecues",
+    prisma.submissionInboundReply.findMany({
+      where: {
+        OR: [
+          ...(lookupHash ? [{ fromEmailHash: lookupHash }] : []),
+          ...(idsFiches.length > 0 ? [{ submissionId: { in: idsFiches } }] : []),
+        ],
+      },
+      orderBy: { receivedAt: "desc" },
+      select: {
+        receivedAt: true,
+        fromEmailHash: true,
+        subject: true,
+        excerpt: true,
+        corpsChiffre: true,
+        auto: true,
+        piecesJointes: true,
+      },
+    }),
+  );
+  const reponsesRecues = exporterReponsesRecues(reponsesRecuesLues, lookupHash);
+  avertissements.push(...reponsesRecues.avertissements);
+  const reponsesEnvoyeesLues =
+    idsFiches.length > 0
+      ? await ouAvertir(
+          "reponsesEnvoyees",
+          prisma.submissionReply.findMany({
+            where: { submissionId: { in: idsFiches } },
+            orderBy: { repliedAt: "desc" },
+            select: {
+              repliedAt: true,
+              sentAt: true,
+              toEmail: true,
+              subject: true,
+              bodyText: true,
+              deliveryStatus: true,
+              failedAt: true,
+              internalNote: true,
+              livraisonEvenement: true,
+              livraisonLe: true,
+              livraisonMotif: true,
+            },
+          }),
+        )
+      : [];
+  const reponsesEnvoyees = exporterReponsesEnvoyees(reponsesEnvoyeesLues, lookupHash);
+  avertissements.push(...reponsesEnvoyees.avertissements);
+  // `toEmail` est chiffré sans empreinte : les envois partis depuis la fiche
+  // d'une autre demande ne sont pas cherchables (les reçus le sont, par empreinte).
+  avertissements.push(AVERTISSEMENT_ENVOIS_AUTRE_DEMANDE);
 
   return NextResponse.json({
     ok: true,
@@ -615,6 +712,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     reseauApporteurs,
     /** Votre fiche « Équipe » (page demandée depuis l'espace apporteur), si vous en avez une. */
     fichesEquipe,
+    /** L'historique de vos photos (états, motifs, dates), sans les fichiers. */
+    photosEquipe,
     ...(formateurIndependant ? { formateurIndependant } : {}),
     /** Vos avis clients, vos avis collaborateurs (séparés) et les invitations à donner un avis. */
     avis: {
@@ -633,16 +732,14 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     /** Messages vous concernant en attente d'envoi ou de validation interne. */
     emailsEnAttente,
     /**
-     * Vos réponses par e-mail à notre invitation (réseau d'apporteurs) : ce que
-     * nous en conservons — la date, l'objet et un court extrait, jamais le
-     * message entier ni ses pièces jointes.
+     * Vos réponses par e-mail à nos messages : date, objet, extrait et TEXTE
+     * ENTIER déchiffré (pièces jointes : leur nombre seulement, elles ne sont
+     * pas copiées). Conservées tant que votre dossier existe, avec une revue au
+     * plus tard 3 ans après le dernier échange ; jamais supprimées automatiquement.
      */
-    reponsesRecues: reponsesRecues.map((r) => ({
-      recueLe: r.receivedAt,
-      objet: r.subject,
-      extrait: r.excerpt ? decryptPii(r.excerpt) : null,
-      reponseAutomatique: r.auto,
-    })),
+    reponsesRecues: reponsesRecues.reponses,
+    /** Les réponses que nous vous avons envoyées depuis la console : date, objet, texte, état. */
+    reponsesEnvoyees: reponsesEnvoyees.reponses,
     candidatures: candidatures.candidatures,
     /** Demandes de tournage de podcast deposees via le formulaire public. */
     podcast: podcast.demandes,

@@ -78,11 +78,17 @@ export function tierNaissancePublication(input: {
    * la sortie générée par le serveur et le verdict de la porte rendu à l'instant. Absent = faux.
    */
   readonly doubleConditionPlan365Verifiee?: boolean;
+  /**
+   * Décision du 2026-12-13 : même règle pour tout article de blog (hors actualités RSS), calculée
+   * par `doubleConditionArticleVerifiee` côté serveur. Additif ; jamais issu de l'entrée du job.
+   */
+  readonly doubleConditionArticleVerifiee?: boolean;
 }): "tier_1_indexable" | "tier_2_noindex_follow" {
   if (typeof input.reviewedBy === "string" && input.reviewedBy.trim().length > 0) {
     return "tier_1_indexable";
   }
-  return input.doubleConditionPlan365Verifiee === true
+  return input.doubleConditionPlan365Verifiee === true ||
+    input.doubleConditionArticleVerifiee === true
     ? "tier_1_indexable"
     : "tier_2_noindex_follow";
 }

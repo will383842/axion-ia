@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PONTOISE_COPY: VilleCopy = {
   pitchFr:
-    "Pontoise, préfecture du Val-d'Oise (95), concentre administrations préfectorales, hôpital René-Dubos, université CY Cergy Paris et tissu dense de TPE/PME locales. Axion-IA y intervient pour les artisans, indépendants, PME tertiaires et services publics du bassin Cergy-Pontoise.",
+    "Pontoise, préfecture du Val-d'Oise (95), concentre administrations préfectorales, hôpital René-Dubos, université CY Cergy Paris et tissu dense de TPE/PME locales. Axion-IA.com y intervient pour les artisans, indépendants, PME tertiaires et services publics du bassin Cergy-Pontoise.",
   pitchEn:
-    "Pontoise, préfecture du Val-d'Oise (95), concentre administrations préfectorales, hôpital René-Dubos, université CY Cergy Paris et tissu dense de TPE/PME locales. Axion-IA y intervient pour les artisans, indépendants, PME tertiaires et services publics du bassin Cergy-Pontoise.",
+    "Pontoise, préfecture du Val-d'Oise (95), concentre administrations préfectorales, hôpital René-Dubos, université CY Cergy Paris et tissu dense de TPE/PME locales. Axion-IA.com y intervient pour les artisans, indépendants, PME tertiaires et services publics du bassin Cergy-Pontoise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pontoise (95). Nous accompagnons les TPE et indépendants (cabinets juridiques, expert-comptables, artisans), les PME tertiaires pontoisiennes, les services publics et structures hospitalières/universitaires sur leurs cas IA opérationnels. Vos équipes restent autonomes après notre mission.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pontoise (95). Nous accompagnons les TPE et indépendants (cabinets juridiques, expert-comptables, artisans), les PME tertiaires pontoisiennes, les services publics et structures hospitalières/universitaires sur leurs cas IA opérationnels. Vos équipes restent autonomes après notre mission.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pontoise (95). Nous accompagnons les TPE et indépendants (cabinets juridiques, expert-comptables, artisans), les PME tertiaires pontoisiennes, les services publics et structures hospitalières/universitaires sur leurs cas IA opérationnels. Vos équipes restent autonomes après notre mission.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pontoise (95). Nous accompagnons les TPE et indépendants (cabinets juridiques, expert-comptables, artisans), les PME tertiaires pontoisiennes, les services publics et structures hospitalières/universitaires sur leurs cas IA opérationnels. Vos équipes restent autonomes après notre mission.",
   seoHook: "administration services & santé hôpital",
   ecosystemFr:
     "Pontoise concentre la fonction administrative du Val-d'Oise (préfecture, tribunal, sous-préfecture services régionaux) au sein de l'agglomération Cergy-Pontoise (200 000 hab). Université CY Cergy Paris (20 000 étudiants), hôpital René-Dubos (CH référence Val-d'Oise), tissu dense PME tertiaires et TPE artisanales.",
@@ -49,7 +49,7 @@ export const PONTOISE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Pontoise cumule une fonction administrative et judiciaire rare pour une ville de sa taille — préfecture du Val-d'Oise, Tribunal administratif de Cergy-Pontoise, Tribunal de commerce rue Victor Hugo — un Centre Hospitalier de référence (René-Dubos), un pôle académique IA réel (CY Cergy Paris Université, ENSEA, laboratoire ETIS UMR CNRS 8051) et, en rive gauche de l'Oise, les parcs d'activités du Vert-Galant et des Béthunes. Axion-IA y conçoit des sites web et plateformes SaaS augmentés par l'IA pour les cabinets juridiques et comptables, les structures de santé, les services publics et les PME industrielles du bassin Cergy-Pontoise. Code sur mesure, hébergement UE conforme RGPD, zéro lock-in éditeur.",
+        hero: "Pontoise cumule une fonction administrative et judiciaire rare pour une ville de sa taille — préfecture du Val-d'Oise, Tribunal administratif de Cergy-Pontoise, Tribunal de commerce rue Victor Hugo — un Centre Hospitalier de référence (René-Dubos), un pôle académique IA réel (CY Cergy Paris Université, ENSEA, laboratoire ETIS UMR CNRS 8051) et, en rive gauche de l'Oise, les parcs d'activités du Vert-Galant et des Béthunes. Axion-IA.com y conçoit des sites web et plateformes SaaS augmentés par l'IA pour les cabinets juridiques et comptables, les structures de santé, les services publics et les PME industrielles du bassin Cergy-Pontoise. Code sur mesure, hébergement UE conforme RGPD, zéro lock-in éditeur.",
         whyHere: [
           "Tissu de professions juridiques et comptables dense autour des juridictions pontoisiennes (Tribunal administratif de Cergy-Pontoise, Tribunal de commerce rue Victor Hugo) : nous construisons des sites et portails clients avec espace documentaire sécurisé, prise de rendez-vous et assistant IA de pré-qualification, sous confidentialité RGPD stricte.",
           "Pôle santé structurant autour du Centre Hospitalier René-Dubos et de son écosystème de praticiens libéraux : sites de prise de contact patients, portails de pré-admission, chatbots d'orientation et FAQ médicale encadrée — sans aucune donnée de santé exposée à des modèles non maîtrisés.",
@@ -80,7 +80,7 @@ export const PONTOISE_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne et passation",
             detail:
-              "Tests d'acceptation avec vos équipes, mise en production, formation à l'administration du site et remise de la documentation. Vous gardez la pleine propriété du code et des accès — aucune dépendance Axion-IA.",
+              "Tests d'acceptation avec vos équipes, mise en production, formation à l'administration du site et remise de la documentation. Vous gardez la pleine propriété du code et des accès — aucune dépendance Axion-IA.com.",
           },
         ],
         pricing: [
@@ -132,10 +132,10 @@ export const PONTOISE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité, après cadrage. Conception UX/UI, mobile et e-commerce multi-CMS intégrées au même projet que les briques IA. Hébergement en Union européenne et conformité RGPD par défaut, DPO sur demande. Vous conservez la pleine propriété du code, des accès et de la documentation : la plateforme est maintenable en interne ou par tout prestataire du bassin Cergy-Pontoise, sans dépendance ni lock-in Axion-IA. Pour les cabinets juridiques, structures de santé liées au CH René-Dubos et services publics du Val-d'Oise, confidentialité stricte et cloisonnement des données appliqués dès la conception.",
+          "Devis remis à partir de 24 à 48 h selon la complexité, après cadrage. Conception UX/UI, mobile et e-commerce multi-CMS intégrées au même projet que les briques IA. Hébergement en Union européenne et conformité RGPD par défaut, DPO sur demande. Vous conservez la pleine propriété du code, des accès et de la documentation : la plateforme est maintenable en interne ou par tout prestataire du bassin Cergy-Pontoise, sans dépendance ni lock-in Axion-IA.com. Pour les cabinets juridiques, structures de santé liées au CH René-Dubos et services publics du Val-d'Oise, confidentialité stricte et cloisonnement des données appliqués dès la conception.",
       },
       en: {
-        hero: "Pontoise combines an administrative and judicial role that is rare for a city of its size — préfecture of Val-d'Oise, Cergy-Pontoise administrative court, commercial court on rue Victor Hugo — a reference hospital (René-Dubos), a genuine academic AI hub (CY Cergy Paris Université, ENSEA, the ETIS laboratory UMR CNRS 8051) and, on the left bank of the Oise, the Vert-Galant and Béthunes business parks. Axion-IA designs AI-augmented websites and SaaS platforms there for law and accounting firms, healthcare structures, public services and industrial SMEs across the Cergy-Pontoise area. Custom code, EU hosting, GDPR-compliant, no vendor lock-in.",
+        hero: "Pontoise combines an administrative and judicial role that is rare for a city of its size — préfecture of Val-d'Oise, Cergy-Pontoise administrative court, commercial court on rue Victor Hugo — a reference hospital (René-Dubos), a genuine academic AI hub (CY Cergy Paris Université, ENSEA, the ETIS laboratory UMR CNRS 8051) and, on the left bank of the Oise, the Vert-Galant and Béthunes business parks. Axion-IA.com designs AI-augmented websites and SaaS platforms there for law and accounting firms, healthcare structures, public services and industrial SMEs across the Cergy-Pontoise area. Custom code, EU hosting, GDPR-compliant, no vendor lock-in.",
         whyHere: [
           "A dense fabric of legal and accounting professionals around Pontoise's courts (Cergy-Pontoise administrative court, commercial court on rue Victor Hugo): we build sites and client portals with a secure document area, online booking and an AI pre-qualification assistant, under strict GDPR confidentiality.",
           "A structuring healthcare hub around the René-Dubos Hospital and its ecosystem of private practitioners: patient contact sites, pre-admission portals, triage chatbots and supervised medical FAQs — with no health data exposed to uncontrolled models.",
@@ -166,7 +166,7 @@ export const PONTOISE_COPY: VilleCopy = {
           {
             step: "Acceptance, go-live and handover",
             detail:
-              "Acceptance tests with your teams, production launch, admin training and documentation handover. You keep full ownership of the code and access — no Axion-IA dependency.",
+              "Acceptance tests with your teams, production launch, admin training and documentation handover. You keep full ownership of the code and access — no Axion-IA.com dependency.",
           },
         ],
         pricing: [
@@ -218,15 +218,15 @@ export const PONTOISE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote delivered from 24 to 48 hours depending on complexity, after framing. UX/UI, mobile and multi-CMS e-commerce design built into the same project as the AI blocks. EU hosting and GDPR compliance by default, DPO on request. You keep full ownership of the code, access and documentation: the platform is maintainable in-house or by any provider in the Cergy-Pontoise area, with no dependency or Axion-IA lock-in. For law firms, healthcare structures linked to René-Dubos Hospital and Val-d'Oise public services, strict confidentiality and data partitioning are applied from the design stage.",
+          "Quote delivered from 24 to 48 hours depending on complexity, after framing. UX/UI, mobile and multi-CMS e-commerce design built into the same project as the AI blocks. EU hosting and GDPR compliance by default, DPO on request. You keep full ownership of the code, access and documentation: the platform is maintainable in-house or by any provider in the Cergy-Pontoise area, with no dependency or Axion-IA.com lock-in. For law firms, healthcare structures linked to René-Dubos Hospital and Val-d'Oise public services, strict confidentiality and data partitioning are applied from the design stage.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Pontoise et Cergy-Pontoise ?",
-      a: "Oui, Axion-IA intervient à Pontoise et toute l'agglomération Cergy-Pontoise (Cergy, Osny, Jouy-le-Moutier, Vauréal, Saint-Ouen-l'Aumône). Couverture complète Val-d'Oise.",
+      q: "Axion-IA.com intervient-il à Pontoise et Cergy-Pontoise ?",
+      a: "Oui, Axion-IA.com intervient à Pontoise et toute l'agglomération Cergy-Pontoise (Cergy, Osny, Jouy-le-Moutier, Vauréal, Saint-Ouen-l'Aumône). Couverture complète Val-d'Oise.",
     },
     {
       q: "Travaillez-vous avec les TPE et indépendants pontoisiens ?",
@@ -238,7 +238,7 @@ export const PONTOISE_COPY: VilleCopy = {
     },
     {
       q: "Quels services pour les PME tertiaires de Cergy-Pontoise ?",
-      a: "Pour les PME tertiaires de Cergy-Pontoise, nous proposons les 5 services Axion-IA : audit IA (Sur place à Stratégique), interventions sur site (formations équipes), implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure.",
+      a: "Pour les PME tertiaires de Cergy-Pontoise, nous proposons les 5 services Axion-IA.com : audit IA (Sur place à Stratégique), interventions sur site (formations équipes), implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure.",
     },
     {
       q: "Quels formats pour les services publics et hôpitaux ?",

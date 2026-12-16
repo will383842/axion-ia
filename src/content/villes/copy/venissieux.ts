@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const VENISSIEUX_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Vénissieux, troisième commune la plus peuplée du Rhône (65 502 habitants en 2023) après Lyon et Villeurbanne, intégrée à la Métropole de Lyon. La ville héberge des sites industriels structurants (Renault Trucks au Parilly, Bosch, anciennement Veninov) et un tissu dense de sous-traitants automobile, métallurgie, logistique et BTP. Williams livre du code Python/TypeScript sur mesure — pas du no-code à l'année — adapté aux contraintes industrielles 4.0 et aux donneurs d'ordre automobiles.",
+    "Axion-IA.com accompagne les TPE et PME de Vénissieux, troisième commune la plus peuplée du Rhône (65 502 habitants en 2023) après Lyon et Villeurbanne, intégrée à la Métropole de Lyon. La ville héberge des sites industriels structurants (Renault Trucks au Parilly, Bosch, anciennement Veninov) et un tissu dense de sous-traitants automobile, métallurgie, logistique et BTP. Williams livre du code Python/TypeScript sur mesure — pas du no-code à l'année — adapté aux contraintes industrielles 4.0 et aux donneurs d'ordre automobiles.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Vénissieux, troisième commune la plus peuplée du Rhône (65 502 habitants en 2023) après Lyon et Villeurbanne, intégrée à la Métropole de Lyon. La ville héberge des sites industriels structurants (Renault Trucks au Parilly, Bosch, anciennement Veninov) et un tissu dense de sous-traitants automobile, métallurgie, logistique et BTP. Williams livre du code Python/TypeScript sur mesure — pas du no-code à l'année — adapté aux contraintes industrielles 4.0 et aux donneurs d'ordre automobiles.",
+    "Axion-IA.com accompagne les TPE et PME de Vénissieux, troisième commune la plus peuplée du Rhône (65 502 habitants en 2023) après Lyon et Villeurbanne, intégrée à la Métropole de Lyon. La ville héberge des sites industriels structurants (Renault Trucks au Parilly, Bosch, anciennement Veninov) et un tissu dense de sous-traitants automobile, métallurgie, logistique et BTP. Williams livre du code Python/TypeScript sur mesure — pas du no-code à l'année — adapté aux contraintes industrielles 4.0 et aux donneurs d'ordre automobiles.",
   directAnswerFr:
-    "Axion-IA est un cabinet IA français qui sert les TPE et PME de Vénissieux et de la Métropole de Lyon. Williams intervient sur site dans le Rhône pour livrer trois prestations : Audit sur place 4h à {{price:audit-flash|flat}} (cartographie des processus automatisables, y compris pour sous-traitants Renault Trucks ou Bosch), Formation 4 h à {{price:intervention-4h|flat}} (automatisation d'un workflow ciblé : reporting MES, qualité fournisseurs, gestion d'OF) et Implémentation longue (raccordement à l'ERP/MES existant). Tous les tarifs sont publics. Contrat DPA, hébergement UE.",
+    "Axion-IA.com est un cabinet IA français qui sert les TPE et PME de Vénissieux et de la Métropole de Lyon. Williams intervient sur site dans le Rhône pour livrer trois prestations : Audit sur place 4h à {{price:audit-flash|flat}} (cartographie des processus automatisables, y compris pour sous-traitants Renault Trucks ou Bosch), Formation 4 h à {{price:intervention-4h|flat}} (automatisation d'un workflow ciblé : reporting MES, qualité fournisseurs, gestion d'OF) et Implémentation longue (raccordement à l'ERP/MES existant). Tous les tarifs sont publics. Contrat DPA, hébergement UE.",
   directAnswerEn:
-    "Axion-IA est un cabinet IA français qui sert les TPE et PME de Vénissieux et de la Métropole de Lyon. Williams intervient sur site dans le Rhône pour livrer trois prestations : Audit sur place 4h à {{price:audit-flash|flat}} (cartographie des processus automatisables, y compris pour sous-traitants Renault Trucks ou Bosch), Formation 4 h à {{price:intervention-4h|flat}} (automatisation d'un workflow ciblé : reporting MES, qualité fournisseurs, gestion d'OF) et Implémentation longue (raccordement à l'ERP/MES existant). Tous les tarifs sont publics. Contrat DPA, hébergement UE.",
+    "Axion-IA.com est un cabinet IA français qui sert les TPE et PME de Vénissieux et de la Métropole de Lyon. Williams intervient sur site dans le Rhône pour livrer trois prestations : Audit sur place 4h à {{price:audit-flash|flat}} (cartographie des processus automatisables, y compris pour sous-traitants Renault Trucks ou Bosch), Formation 4 h à {{price:intervention-4h|flat}} (automatisation d'un workflow ciblé : reporting MES, qualité fournisseurs, gestion d'OF) et Implémentation longue (raccordement à l'ERP/MES existant). Tous les tarifs sont publics. Contrat DPA, hébergement UE.",
   seoHook: "automobile (Renault Trucks), équipementiers et logistique",
   ecosystemFr:
     "Vénissieux a connu une industrialisation forte au XXe siècle, passant d'un village agricole et viticole à un pôle automobile majeur. Le site Renault Trucks au quartier du Parilly et la présence de Bosch ancrent une filière équipementier et métallurgie. Les zones d'activité Chêne-Velin (commerciale et industrielle) et Parilly concentrent la sous-traitance. La desserte par le métro D (terminus Gare de Vénissieux), le tramway T4 vers Lyon 8e, et le boulevard Urbain Sud relient la commune au reste de la Métropole de Lyon en moins de 25 minutes.",
@@ -50,7 +50,7 @@ export const VENISSIEUX_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA pour le tissu productif de Vénissieux, 3e commune du Rhône avec plus de 3 000 entreprises. Ici le besoin n'est pas une vitrine décorative : c'est un portail fournisseur pour un équipementier comme Aldes (siège mondial du génie climatique à Vénissieux), un configurateur ou un extranet pour la sous-traitance poids lourds gravitant autour de Renault Trucks, ou une plateforme de commande B2B pour les négociants et logisticiens de la ZI Lyon Sud-Est et du Marché de Gros Lyon-Corbas. Nous livrons du code sur mesure — UX/UI, mobile, e-commerce multi-CMS et briques IA (chatbot RAG, recherche sémantique, génération de documents) — hébergé en UE, sans dépendance éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour le tissu productif de Vénissieux, 3e commune du Rhône avec plus de 3 000 entreprises. Ici le besoin n'est pas une vitrine décorative : c'est un portail fournisseur pour un équipementier comme Aldes (siège mondial du génie climatique à Vénissieux), un configurateur ou un extranet pour la sous-traitance poids lourds gravitant autour de Renault Trucks, ou une plateforme de commande B2B pour les négociants et logisticiens de la ZI Lyon Sud-Est et du Marché de Gros Lyon-Corbas. Nous livrons du code sur mesure — UX/UI, mobile, e-commerce multi-CMS et briques IA (chatbot RAG, recherche sémantique, génération de documents) — hébergé en UE, sans dépendance éditeur.",
         whyHere: [
           "Vénissieux est une commune industrielle, pas un quartier d'affaires : nos plateformes s'adressent aux équipementiers (Aldes, génie climatique et ventilation), à la filière poids lourds (Renault Trucks et son réseau de sous-traitants) et à la métallurgie-mécanique, avec des intégrations ERP/MES qu'un site vitrine standard n'aborde jamais.",
           "La reconversion de l'ancien site Bosch en Campus industriel de Vénissieux (industrie 4.0, 11 ha au Puisoz) crée une demande concrète de portails techniques, d'extranets fournisseurs et de SaaS de suivi de production que nous développons en code maîtrisé, pas en no-code verrouillé.",
@@ -81,7 +81,7 @@ export const VENISSIEUX_COPY: VilleCopy = {
           {
             step: "Autonomie",
             detail:
-              "Passation : votre équipe ou tout intégrateur de la Métropole de Lyon peut reprendre le code. Aucun verrou Axion-IA.",
+              "Passation : votre équipe ou tout intégrateur de la Métropole de Lyon peut reprendre le code. Aucun verrou Axion-IA.com.",
           },
         ],
         pricing: [
@@ -128,20 +128,20 @@ export const VENISSIEUX_COPY: VilleCopy = {
             a: "Hébergement en Union européenne par défaut (OVHcloud, Scaleway), contrat DPA et conformité RGPD. Point important pour les sous-traitants poids lourds et équipementiers de Vénissieux soumis à des NDA constructeurs : aucune donnée client n'alimente l'entraînement de modèles tiers.",
           },
           {
-            q: "Sommes-nous dépendants d'Axion-IA après la livraison ?",
+            q: "Sommes-nous dépendants d'Axion-IA.com après la livraison ?",
             a: "Non. Le code est livré et documenté (runbook), l'hébergement est à votre nom, et vos équipes ou tout intégrateur de la Métropole de Lyon peuvent reprendre la plateforme. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA sans verrou éditeur ni abonnement caché.",
           },
         ],
         guarantees:
-          "Engagement contractuel sur le périmètre et le calendrier fixés à la signature. Devis remis à partir de 24-48 h selon la complexité. Hébergement en UE par défaut, contrat DPA et conformité RGPD, aucune donnée alimentant l'entraînement de modèles tiers — critique pour les équipementiers et sous-traitants poids lourds de Vénissieux soumis à des NDA. Code et documentation livrés et portables : votre IT ou tout intégrateur de la Métropole de Lyon peut reprendre la plateforme, sans verrou Axion-IA. Nous couvrons l'UX/UI, le mobile, l'e-commerce multi-CMS et les briques IA en code sur mesure.",
+          "Engagement contractuel sur le périmètre et le calendrier fixés à la signature. Devis remis à partir de 24-48 h selon la complexité. Hébergement en UE par défaut, contrat DPA et conformité RGPD, aucune donnée alimentant l'entraînement de modèles tiers — critique pour les équipementiers et sous-traitants poids lourds de Vénissieux soumis à des NDA. Code et documentation livrés et portables : votre IT ou tout intégrateur de la Métropole de Lyon peut reprendre la plateforme, sans verrou Axion-IA.com. Nous couvrons l'UX/UI, le mobile, l'e-commerce multi-CMS et les briques IA en code sur mesure.",
       },
       en: {
-        hero: "Axion-IA builds AI-augmented websites and SaaS platforms for Vénissieux's productive fabric — the Rhône's 3rd-largest town, home to more than 3,000 companies. The need here isn't a decorative showcase: it's a supplier portal for an equipment maker like Aldes (whose global HVAC headquarters sits in Vénissieux), a configurator or extranet for the heavy-truck subcontractors orbiting Renault Trucks, or a B2B ordering platform for the wholesalers and logistics firms of the Lyon Sud-Est industrial zone and the Lyon-Corbas wholesale market. We deliver custom code — UX/UI, mobile, multi-CMS e-commerce and AI building blocks (RAG chatbot, semantic search, document generation) — hosted in the EU, with no vendor lock-in.",
+        hero: "Axion-IA.com builds AI-augmented websites and SaaS platforms for Vénissieux's productive fabric — the Rhône's 3rd-largest town, home to more than 3,000 companies. The need here isn't a decorative showcase: it's a supplier portal for an equipment maker like Aldes (whose global HVAC headquarters sits in Vénissieux), a configurator or extranet for the heavy-truck subcontractors orbiting Renault Trucks, or a B2B ordering platform for the wholesalers and logistics firms of the Lyon Sud-Est industrial zone and the Lyon-Corbas wholesale market. We deliver custom code — UX/UI, mobile, multi-CMS e-commerce and AI building blocks (RAG chatbot, semantic search, document generation) — hosted in the EU, with no vendor lock-in.",
         whyHere: [
           "Vénissieux is an industrial town, not a business district: our platforms target equipment makers (Aldes, HVAC and ventilation), the heavy-truck supply chain (Renault Trucks and its subcontractors) and metalworking-mechanics, with ERP/MES integrations a standard showcase site never touches.",
           "The conversion of the former Bosch site into the Vénissieux Industrial Campus (Industry 4.0, 11 ha at Puisoz) creates concrete demand for technical portals, supplier extranets and production-tracking SaaS, which we build in controlled code, not locked-in no-code.",
           "The Lyon Sud-Est industrial zone (Vénissieux–Corbas–Saint-Priest, ~900 companies, ~21,000 jobs) and the Lyon-Corbas wholesale market concentrate B2B trade and logistics: we deploy multi-CMS e-commerce, per-client negotiated catalogues and high-volume ordering spaces there.",
-          "Axion-IA works anywhere in France, on site or remotely, from Parilly workshops to the industrial-zone offices.",
+          "Axion-IA.com works anywhere in France, on site or remotely, from Parilly workshops to the industrial-zone offices.",
         ],
         methodology: [
           {
@@ -167,7 +167,7 @@ export const VENISSIEUX_COPY: VilleCopy = {
           {
             step: "Autonomy",
             detail:
-              "Handover: your team or any Métropole de Lyon integrator can take over the code. No Axion-IA lock-in.",
+              "Handover: your team or any Métropole de Lyon integrator can take over the code. No Axion-IA.com lock-in.",
           },
         ],
         pricing: [
@@ -214,19 +214,19 @@ export const VENISSIEUX_COPY: VilleCopy = {
             a: "EU hosting by default (OVHcloud, Scaleway), DPA contract and GDPR compliance. Important for Vénissieux heavy-truck subcontractors and equipment makers under manufacturer NDAs: no client data feeds third-party model training.",
           },
           {
-            q: "Are we dependent on Axion-IA after delivery?",
+            q: "Are we dependent on Axion-IA.com after delivery?",
             a: "No. The code is delivered and documented (runbook), hosting is in your name, and your teams or any Métropole de Lyon integrator can take over the platform. We cover UX/UI, mobile, multi-CMS e-commerce and AI with no vendor lock-in or hidden subscription.",
           },
         ],
         guarantees:
-          "Contractual commitment on scope and schedule fixed at signature. Quote provided from 24-48 h depending on complexity. EU hosting by default, DPA contract and GDPR compliance, no data feeding third-party model training — critical for Vénissieux equipment makers and heavy-truck subcontractors under NDAs. Code and documentation delivered and portable: your IT or any Métropole de Lyon integrator can take over the platform, with no Axion-IA lock-in. We cover UX/UI, mobile, multi-CMS e-commerce and AI building blocks in custom code.",
+          "Contractual commitment on scope and schedule fixed at signature. Quote provided from 24-48 h depending on complexity. EU hosting by default, DPA contract and GDPR compliance, no data feeding third-party model training — critical for Vénissieux equipment makers and heavy-truck subcontractors under NDAs. Code and documentation delivered and portable: your IT or any Métropole de Lyon integrator can take over the platform, with no Axion-IA.com lock-in. We cover UX/UI, mobile, multi-CMS e-commerce and AI building blocks in custom code.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs pour une mission Axion-IA à Vénissieux ?",
+      q: "Quels sont les tarifs pour une mission Axion-IA.com à Vénissieux ?",
       a: "Audit sur place 4h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, Implémentation sur devis. Tarifs publics sur axion-ia.com — pas de package opaque, pas d'abonnement caché.",
     },
     {
@@ -234,15 +234,15 @@ export const VENISSIEUX_COPY: VilleCopy = {
       a: "Williams intervient sur site à Vénissieux sous 5 à 10 jours ouvrés après signature. Pour les sous-traitants soumis aux audits qualité IATF 16949, un onboarding documentaire préalable peut allonger légèrement le démarrage.",
     },
     {
-      q: "Axion-IA intervient-il dans les communes limitrophes de Vénissieux ?",
+      q: "Axion-IA.com intervient-il dans les communes limitrophes de Vénissieux ?",
       a: "Oui — nous couvrons Lyon (notamment 7e et 8e), Saint-Fons, Saint-Priest, Corbas, Feyzin, Bron et l'ensemble de la Métropole de Lyon.",
     },
     {
-      q: "Comment Axion-IA assure la conformité RGPD pour un industriel de Vénissieux ?",
+      q: "Comment Axion-IA.com assure la conformité RGPD pour un industriel de Vénissieux ?",
       a: "Contrat DPA signé avant mission, hébergement UE (OVHcloud, Scaleway), traitement minimisé et journalisé. Aucune donnée client n'alimente d'entraînement de modèle tiers — point critique pour les sous-traitants automobile soumis à des NDA constructeurs.",
     },
     {
-      q: "Pour quels secteurs locaux Axion-IA est-il pertinent à Vénissieux ?",
+      q: "Pour quels secteurs locaux Axion-IA.com est-il pertinent à Vénissieux ?",
       a: "Sous-traitance automobile (équipementiers Renault Trucks, Bosch), métallurgie et travail des métaux, logistique industrielle de la rocade Est, BTP et second œuvre, et négoce B2B des zones Chêne-Velin et Parilly.",
     },
     {
