@@ -51,6 +51,8 @@ export interface SondeExplorationResultat {
   readonly defautsConfirmes: ReadonlyArray<DefautConfirme>;
   /** Chemins « dernière page + 1 » qui n'ont pas répondu 404. */
   readonly paginationSans404: ReadonlyArray<string>;
+  /** Candidats au recontrôle laissés de côté au-delà de RECONTROLE_MAX (0 si tous recontrôlés). */
+  readonly recontroleAbandonnes: number;
 }
 
 const PAUSE_MS = 150;
@@ -203,5 +205,6 @@ export async function sondeExploration(deps: DepsExploration): Promise<SondeExpl
     echantillon,
     defautsConfirmes,
     paginationSans404,
+    recontroleAbandonnes: Math.max(0, candidats.length - RECONTROLE_MAX),
   };
 }

@@ -1,7 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { sondeExploration } from "../exploration";
-import { alerteParDefaut, cheminsExplores, paginationPlusUn, tacheSondes } from "../tache";
+import { PAGES_STRATEGIQUES } from "../../inspection/priorites";
+import { RECONTROLE_MAX, sondeExploration } from "../exploration";
+import {
+  EXPLORATION_MAX,
+  alerteParDefaut,
+  cheminsExplores,
+  paginationPlusUn,
+  tacheSondes,
+} from "../tache";
 
 const notify = vi.hoisted(() => vi.fn(async (_arg: unknown) => ({ channels: {} })));
 vi.mock("@/server/notifications", () => ({ notify }));
@@ -224,7 +231,85 @@ describe("retouches de relecture", () => {
     ).toEqual(tirages[0]);
   });
 
+  it("rotation sur une liste longue : le premier élément avance d'exactement un quota par semaine", () => {
+    const urls = Array.from({ length: 400 }, (_, i) => `https://axion-ia.com/zz/r${i}`);
+    const plans = [{ plan: "/sitemap/pages.xml", urls }];
+    const quota = EXPLORATION_MAX - PAGES_STRATEGIQUES.length; // un seul plan
+    const mardis = ["2026-12-15", "2026-12-22", "2026-12-29", "2027-01-05"];
+    const index = mardis.map((m) => {
+      const t = cheminsExplores(plans, new Date(`${m}T06:00:00Z`), "axion-ia.com").filter((c) =>
+        c.startsWith("/zz/r"),
+      );
+      expect(t).toHaveLength(quota);
+      return Number((t[0] ?? "").replace("/zz/r", ""));
+    });
+    for (let i = 1; i < index.length; i += 1) {
+      expect(((index[i] ?? 0) - (index[i - 1] ?? 0) + 400) % 400).toBe(quota);
+    }
+    // Ancienne formule fautive (jourN * quota) % longueur : avance de 7 quotas par semaine, donc rouge ici.
+    const jourN = (m: string) => Math.floor(new Date(`${m}T06:00:00Z`).getTime() / 86_400_000);
+    expect(
+      ((jourN(mardis[1] ?? "") * quota) % 400) - ((jourN(mardis[0] ?? "") * quota) % 400),
+    ).not.toBe(quota);
+  });
+
+  it("recontrôle : les candidats au-delà de RECONTROLE_MAX sont comptés, pas passés sous silence", async () => {
+    const n = RECONTROLE_MAX + 5;
+    const chemins = Array.from({ length: n }, (_, i) => `/fr/c${i}`);
+    const etat = Object.fromEntries(chemins.map((c) => [c, 404]));
+    const { f } = site(etat, etat);
+    const r = await sondeExploration(base(f, chemins, { chemins }));
+    expect(r.recontroleAbandonnes).toBe(5);
+    expect(r.defautsConfirmes).toHaveLength(RECONTROLE_MAX);
+  });
+
+  it("alerte : dedupTtlSec d'un jour, abandonnés dits, liste bornée sous la coupe de 800 caractères", async () => {
+    notify.mockClear();
+    const defauts = Array.from({ length: 20 }, (_, i) => ({
+      chemin: `/fr/une/page/au/chemin/assez/long/pour/depasser/${i}`,
+      motif: "404" as const,
+      cfCacheStatus: "HIT",
+    }));
+    await alerteParDefaut(defauts, 7);
+    const arg = notify.mock.calls[0]?.[0] as unknown as {
+      dedupTtlSec: number;
+      payload: { details: { urls: string[]; nonListees: number; recontroleAbandonnes: number } };
+    };
+    expect(arg.dedupTtlSec).toBe(86_400);
+    const d = arg.payload.details;
+    expect(d.recontroleAbandonnes).toBe(7);
+    expect(d.urls.length + d.nonListees).toBe(20);
+    expect(d.nonListees).toBeGreaterThan(0);
+    expect(JSON.stringify(arg.payload.details).length).toBeLessThanOrEqual(800);
+  });
+
+  it("la tâche appelle alerteParDefaut quand `alerter` est absent", async () => {
+    notify.mockClear();
+    const index =
+      "<sitemapindex><sitemap><loc>https://axion-ia.com/sitemap/pages.xml</loc></sitemap></sitemapindex>";
+    const pages = "<urlset><url><loc>https://axion-ia.com/fr/casse</loc></url></urlset>";
+    const f = vi.fn(async (u: string) => {
+      if (u.endsWith("/sitemap.xml")) return rep(index);
+      if (u.endsWith("/sitemap/pages.xml")) return rep(pages);
+      if (u.endsWith("/api/internal/revalidate")) return rep("{}");
+      return rep("<html></html>", {
+        status: new URL(u).pathname === "/fr/casse" ? 404 : 200,
+        headers: { "cf-cache-status": "HIT" },
+      });
+    });
+    await tacheSondes({
+      prisma: { contentGenConfig: { upsert: vi.fn(async () => ({})) } } as never,
+      env: { SEO_SONDES_ENABLED: "true", REVALIDATE_SECRET: "sec" },
+      fetcher: f as never,
+      pause: sansPause,
+      attendre: async () => {},
+      lireCertificat: async () => null,
+    });
+    expect(notify).toHaveBeenCalledTimes(1);
+  });
+
   it("alerte par défaut : un appel notify MONITORING_ALERT, sans donnée sensible", async () => {
+    notify.mockClear();
     await alerteParDefaut([{ chemin: "/fr/a", motif: "statut", cfCacheStatus: "HIT" }]);
     expect(notify).toHaveBeenCalledTimes(1);
     const arg = notify.mock.calls[0]?.[0] as unknown as {

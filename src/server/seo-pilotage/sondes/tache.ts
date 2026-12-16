@@ -55,8 +55,9 @@ export interface DepsSondes {
   /**
    * Alerte d'un défaut confirmé (chemin et cf-cache-status seulement). Par défaut : Telegram « Technique »
    * via `notify` (`alerteParDefaut`) ; le défaut est aussi écrit dans le relevé (`defautsConfirmes`).
+   * Le second argument est le nombre de candidats non recontrôlés (au-delà de RECONTROLE_MAX).
    */
-  readonly alerter?: (defauts: ReadonlyArray<DefautConfirme>) => Promise<void>;
+  readonly alerter?: (defauts: ReadonlyArray<DefautConfirme>, abandonnes?: number) => Promise<void>;
 }
 
 function locs(xml: string): string[] {
@@ -182,7 +183,26 @@ async function sans<T>(f: () => Promise<T>): Promise<T | { statut: "erreur" }> {
  * Alerte par défaut : le canal Telegram « Technique » existant (`notify`, catégorie MONITORING_ALERT,
  * comme le battement). Chemins, motif et cf-cache-status seulement ; dédoublonnée par jour.
  */
-export async function alerteParDefaut(defauts: ReadonlyArray<DefautConfirme>): Promise<void> {
+/** Le formateur Telegram coupe « Détails » à 800 caractères : on garde la liste dessous, et on dit le reste. */
+const DETAILS_MAX_CARACTERES = 800;
+
+function detailsBornes(defauts: ReadonlyArray<DefautConfirme>, abandonnes: number) {
+  const lignes = defauts.map((d) => `${d.chemin} (${d.motif}, cf-cache-status ${d.cfCacheStatus})`);
+  for (let n = Math.min(lignes.length, 20); n >= 0; n -= 1) {
+    const d = {
+      urls: lignes.slice(0, n),
+      nonListees: lignes.length - n,
+      recontroleAbandonnes: abandonnes,
+    };
+    if (n === 0 || JSON.stringify(d).length <= DETAILS_MAX_CARACTERES - 120) return d;
+  }
+  return { urls: [], nonListees: lignes.length, recontroleAbandonnes: abandonnes };
+}
+
+export async function alerteParDefaut(
+  defauts: ReadonlyArray<DefautConfirme>,
+  abandonnes = 0,
+): Promise<void> {
   const { notify } = await import("@/server/notifications");
   const jour = new Date().toISOString().slice(0, 10);
   await notify({
@@ -191,12 +211,12 @@ export async function alerteParDefaut(defauts: ReadonlyArray<DefautConfirme>): P
       kind: "seo_sondes_defaut_persistant",
       details: {
         titre: `${defauts.length} URL du plan en défaut persistant`,
-        urls: defauts
-          .slice(0, 20)
-          .map((d) => `${d.chemin} (${d.motif}, cf-cache-status ${d.cfCacheStatus})`),
+        ...detailsBornes(defauts, abandonnes),
       },
     },
     dedupKey: `seo_sondes_defaut:${jour}`,
+    // Un seul message par jour : la clé change chaque jour, le TTL couvre le jour entier.
+    dedupTtlSec: 86_400,
   });
 }
 
@@ -242,7 +262,9 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
 
   if ("defautsConfirmes" in exploration && exploration.defautsConfirmes.length > 0) {
     const alerter = deps.alerter ?? alerteParDefaut;
-    await alerter(exploration.defautsConfirmes).catch(() => undefined);
+    await alerter(exploration.defautsConfirmes, exploration.recontroleAbandonnes).catch(
+      () => undefined,
+    );
   }
 
   const prives = await sans(() =>
