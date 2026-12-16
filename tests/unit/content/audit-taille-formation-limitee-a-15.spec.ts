@@ -78,13 +78,11 @@ describe("la limite de 15 personnes ne qualifie que la formation", () => {
     expect(fautes).toEqual([]);
   });
 
-  it("l'audit ne qualifie pas sa cible par une borne de taille sur la page Journée IA et la FAQ des prix", () => {
-    for (const f of [
-      "src/app/[locale]/journee-ia/contenu.ts",
-      "src/app/[locale]/prix-audit-ia/contenu.ts",
-    ]) {
+  it("l'audit ne qualifie pas sa cible par une borne de taille dans la FAQ des prix", () => {
+    // journee-ia/contenu.ts porte encore la borne (lot 3) : plus exigée ici, ni inversée.
+    for (const f of ["src/app/[locale]/prix-audit-ia/contenu.ts"]) {
       expect(readFileSync(resolve(RACINE, f), "utf8")).toMatch(
-        /entreprises de 2 à 250 salariés|2 à 250 salariés|convient aux entreprises, associations et collectivités/,
+        /convient aux entreprises, associations et collectivités/,
       );
     }
   });

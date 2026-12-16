@@ -84,6 +84,20 @@ const MOTIFS: ReadonlyArray<readonly [string, RegExp]> = [
     /[àa]\s+l['’]étranger|\babroad\b|purely abroad|based abroad/i,
   ],
   [
+    "« outre-mer compris » (zone : Partout en France)",
+    /outre-mer compris|overseas[^.]{0,20}included/i,
+  ],
+  [
+    "délai chiffré du coaching « sous 7 jours » (délai précisé au devis)",
+    /sous 7 jours|within 7 days/i,
+  ],
+  [
+    "question « à l'international » (aucune réponse publique sur l'étranger)",
+    /à l['’]international ou seulement|internationally or only/i,
+  ],
+  ["« devis ferme » (devis écrit)", /devis ferme|fast firm quote|firm quote/i],
+  ["durée « 2 à 4 h » de l'audit (aucune durée publique)", /2 à 4 ?h\b/i],
+  [
     "« Île-de-France en priorité » (E1)",
     /Île-de-France en priorité|Paris and Greater Paris first|premier terrain/i,
   ],

@@ -1189,7 +1189,7 @@ export default async function FormationsHub({ params }: Props) {
                 {
                   number: isFr ? "Toute la France" : "All France",
                   labelFr: "partout en France",
-                  labelEn: "anywhere in France, overseas territories included",
+                  labelEn: "anywhere in France",
                 },
                 {
                   number: isFr ? "4 h à 2 jours" : "4 h to 2 days",
@@ -1449,11 +1449,6 @@ export default async function FormationsHub({ params }: Props) {
                         "Un programme standardisé et transversal, mais jamais théorique : la méthode AXION est démontrée en direct, puis chacun l'applique à ses propres tâches récurrentes pendant les exercices. Vos collaborateurs apprennent à maîtriser ChatGPT, Claude et Gemini et à créer leurs assistants. Méthode de prompting installée durablement.",
                     },
                     {
-                      id: "couverture-international",
-                      question: "Intervenez-vous à l'international ou seulement en France ?",
-                      answer: "Oui, partout en France.",
-                    },
-                    {
                       // ⚠️ Cette réponse promettait « on rembourse intégralement » si
                       // la formation ne servait à rien, et affirmait que « 100 % de nos
                       // clients » en ressortaient autonomes. Les deux ont été retirés le
@@ -1517,7 +1512,7 @@ export default async function FormationsHub({ params }: Props) {
                     {
                       id: "coverage-france",
                       question: "Do you work anywhere in France?",
-                      answer: "Yes, anywhere in France, overseas territories included.",
+                      answer: "Yes, anywhere in France.",
                     },
                     {
                       id: "coverage-formation-vs-organisme",
@@ -1525,11 +1520,6 @@ export default async function FormationsHub({ params }: Props) {
                         "How do your trainings differ from a classic training organization?",
                       answer:
                         "Each format includes a pedagogical dimension on your real documents and real business cases (vs theoretical scenarios of classic organizations). Your staff learn to master ChatGPT, Claude, Mistral, AI agents and automations by working directly on their recurring tasks. Prompting methodology installed durably.",
-                    },
-                    {
-                      id: "coverage-international",
-                      question: "Do you intervene internationally or only in France?",
-                      answer: "Yes, anywhere in France, overseas territories included.",
                     },
                     {
                       // Miroir EN de la correction du 2026-08-12 — voir le commentaire

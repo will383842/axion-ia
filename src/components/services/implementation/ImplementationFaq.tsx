@@ -95,7 +95,7 @@ export function ImplementationFaq({
           id: "q-prix",
           question: "How does it work, budget-wise?",
           answer:
-            "Always fixed-fee: a firm quote before any kick-off, with no overrun. The amount depends on scope — from a simple automation to several connected automations or custom AI for mid-caps and enterprise. We scope it together in a first chat, no commitment.",
+            "Always fixed-fee: a written quote before any kick-off, with no overrun. The amount depends on scope — from a simple automation to several connected automations or custom AI for mid-caps and enterprise. We scope it together in a first chat, no commitment.",
         },
         {
           id: "q-proprio",

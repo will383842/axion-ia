@@ -113,17 +113,6 @@ const FAQS_BY_SERVICE: Record<
         a: "Every format includes a pedagogical dimension: demos on your real data, concrete cases, prompting methodology, hands-on AI tools. The difference with a classic training organization: your staff leave with operational tools installed and configured on their workstations, not just theory.",
       },
     },
-    {
-      id: "interventions-international",
-      fr: {
-        q: "Intervenez-vous à l'international ou seulement en France ?",
-        a: "Oui, partout en France.",
-      },
-      en: {
-        q: "Do you intervene internationally or only in France?",
-        a: "Yes, anywhere in France, overseas territories included.",
-      },
-    },
   ],
   implementation: [
     {

@@ -8,6 +8,7 @@
 // Les phrases déjà en ligne sont importées (`journee-ia-commun.ts`, landing de la Journée IA), jamais
 // recopiées.
 
+import { PREMIER_CONTACT } from "@/content/offre";
 import { DATE_MISE_A_JOUR_PRIX_AUDIT_IA } from "@/content/prix-audit-ia-date";
 import { DELAI_RAPPORT_JOURS_OUVRES, RAPPORT_COMPLET } from "@/content/journee-ia-commun";
 import { PHRASE_AUDIT_APPROFONDI, reponseReference } from "@/content/questions-reference";
@@ -19,7 +20,7 @@ export { DATE_MISE_A_JOUR_PRIX_AUDIT_IA };
 export const TITRE = "Combien coûte un audit IA pour une entreprise ? · Axion-IA.com";
 
 /** Réponse directe en trois phrases : première ligne de la page, de la meta description et de l'extrait. */
-export const REPONSE_DIRECTE = `L’audit IA d’Axion-IA.com est compris dans la Journée IA, au prix unique de {{PRIX}}. L’audit du matin convient aux entreprises, associations et collectivités ; seule la formation de l’après-midi est limitée à 15 personnes. La journée comprend l’audit le matin (2 à 4 h selon la structuration de l’entreprise), la formation l’après-midi, puis le rapport complet sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés.`;
+export const REPONSE_DIRECTE = `L’audit IA d’Axion-IA.com est compris dans la Journée IA, au prix unique de {{PRIX}}. L’audit du matin convient aux entreprises, associations et collectivités ; seule la formation de l’après-midi est limitée à 15 personnes. La journée comprend l’audit le matin, la formation l’après-midi, puis le rapport complet sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés.`;
 
 export const DESCRIPTION_META =
   "Un audit IA pour une entreprise : {{PRIX}}, prix unique, compris dans la Journée IA (audit et formation de l’après-midi jusqu’à 15 personnes). Formation et automatisation : sur devis écrit.";
@@ -39,7 +40,7 @@ export const TEXTES = {
     titre: "Ce que comprend la Journée IA",
     intro: `L’audit de la Journée IA n’a pas de prix à part : il est compris dans la Journée IA. Une seule somme, pour toute l’équipe. ${PHRASE_AUDIT_APPROFONDI}`,
     elements: [
-      "L’audit le matin, 2 à 4 h selon la structuration de l’entreprise : l’entreprise est passée en revue service par service, avec vous.",
+      "L’audit le matin : l’entreprise est passée en revue service par service, avec vous.",
       "La formation l’après-midi, pour votre équipe (jusqu’à 15 personnes), sur vos propres dossiers.",
       "Vos 3 à 5 priorités, écrites dans le rapport détaillé.",
       RAPPORT_COMPLET,
@@ -137,7 +138,6 @@ export const FAQ: ReadonlyArray<QuestionPrix> = [
   {
     id: "prix-audit-ia-premier-pas",
     question: "Comment démarrer, avant de décider ?",
-    reponse:
-      "Le premier pas est un échange, en visio ou par téléphone, gratuit et sans engagement. Il permet de voir si la Journée IA convient à votre entreprise.",
+    reponse: `Le premier pas est ${PREMIER_CONTACT}. Il permet de voir si la Journée IA convient à votre entreprise.`,
   },
 ];

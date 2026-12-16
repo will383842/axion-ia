@@ -100,8 +100,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         : "1-to-1 individual AI coaching · executive or team member",
     description:
       loc === "fr"
-        ? "Coaching IA individuel : une journée en tête-à-tête, dirigeant ou collaborateur, sur vos vraies tâches. Partout en France, outre-mer compris."
-        : `A one-on-one day with an AI expert: executive or team-member coaching. Quantified report within 7 days. Across France, overseas included. On request.`,
+        ? "Coaching IA individuel : une journée en tête-à-tête, dirigeant ou collaborateur, sur vos vraies tâches. Partout en France."
+        : `A one-on-one day with an AI expert: executive or team-member coaching. Quantified report, timing set in the quote. Across France. On request.`,
     alternates: { fr: "/un-a-un", en: "/one-to-one" },
   });
 }
@@ -209,8 +209,8 @@ export default async function UnAUnHubPage({ params }: Props) {
     path,
     name: isFr ? "Coaching IA individuel 1-to-1" : "1-to-1 individual AI coaching",
     description: isFr
-      ? `Accompagnement IA en tête-à-tête : 1 personne, 1 expert Axion-IA.com, 1 journée préparée en amont sur votre métier. Deux formules — dirigeant ou collaborateur. Sous 7 jours, votre livrable personnalisé : note de cadrage stratégique, ou cahier de prompts et plan d'action. Partout en France, outre-mer compris. Sur devis.`
-      : `One-on-one AI coaching: 1 person, 1 Axion-IA.com expert, 1 day prepared in advance for your role. Two formats — executive or team member. Within 7 days, your personalised deliverable: strategic framing note, or prompt playbook and action plan. Anywhere in France, overseas territories included. On request.`,
+      ? `Accompagnement IA en tête-à-tête : 1 personne, 1 expert Axion-IA.com, 1 journée préparée en amont sur votre métier. Deux formules — dirigeant ou collaborateur. Votre livrable personnalisé (délai précisé au devis) : note de cadrage stratégique, ou cahier de prompts et plan d'action. Partout en France. Sur devis.`
+      : `One-on-one AI coaching: 1 person, 1 Axion-IA.com expert, 1 day prepared in advance for your role. Two formats — executive or team member. Your personalised deliverable (timing set in the quote): strategic framing note, or prompt playbook and action plan. Anywhere in France. On request.`,
     serviceType: isFr ? "Coaching IA individuel" : "Individual AI coaching",
     areasServed: buildServiceAreasServed(loc),
   });
@@ -222,8 +222,8 @@ export default async function UnAUnHubPage({ params }: Props) {
     path,
     name: isFr ? "Coaching IA individuel 1-to-1" : "1-to-1 individual AI coaching",
     description: isFr
-      ? "Hub du coaching IA individuel Axion-IA.com : deux formules (dirigeant ou collaborateur clé), 1 journée en tête-à-tête, livrable personnalisé sous 7 jours, partout en France, outre-mer compris."
-      : "Hub of Axion-IA.com individual AI coaching: two formats (executive or key team member), 1 one-on-one day, personalised deliverable within 7 days, anywhere in France, overseas territories included.",
+      ? "Hub du coaching IA individuel Axion-IA.com : deux formules (dirigeant ou collaborateur clé), 1 journée en tête-à-tête, livrable personnalisé (délai précisé au devis), partout en France."
+      : "Hub of Axion-IA.com individual AI coaching: two formats (executive or key team member), 1 one-on-one day, personalised deliverable (timing set in the quote), anywhere in France.",
     speakable: true,
     extra: { primaryImageOfPage: buildPrimaryImageOfPage("/un-a-un") },
   });
@@ -264,10 +264,10 @@ export default async function UnAUnHubPage({ params }: Props) {
           : "A free, no-commitment conversation, then your coach spends the day with you: a strategy day for an executive (AI landscape of your sector, prioritised levers), a hands-on day on your real files for a team member.",
       },
       {
-        name: isFr ? "Livrable sous 7 jours" : "Deliverable within 7 days",
+        name: isFr ? "Livrable : délai précisé au devis" : "Deliverable: timing set in the quote",
         text: isFr
-          ? "Sous 7 jours, vous recevez votre livrable personnalisé : la note de cadrage stratégique (dirigeant) ou votre cahier de prompts et plan d'action (collaborateur)."
-          : "Within 7 days, you receive your personalised deliverable: the strategic framing note (executive) or your prompt playbook and action plan (team member).",
+          ? "Vous recevez votre livrable personnalisé (délai précisé au devis) : la note de cadrage stratégique (dirigeant) ou votre cahier de prompts et plan d'action (collaborateur)."
+          : "You receive your personalised deliverable (timing set in the quote): the strategic framing note (executive) or your prompt playbook and action plan (team member).",
       },
     ],
   });
@@ -800,8 +800,8 @@ export default async function UnAUnHubPage({ params }: Props) {
               </p>
               <p className="text-fg-soft mt-5 text-lg leading-relaxed">
                 {isFr
-                  ? "Une journée entière consacrée à votre situation. Côté dirigeant : on prend de la hauteur — panorama IA de votre secteur préparé en amont, 5 à 10 leviers hiérarchisés, scénarios à 3 ans. Côté collaborateur : on pratique sur vos vrais dossiers, et vous repartez avec 3 à 5 méthodes maîtrisées, utilisables dès le lendemain. Puis, sous 7 jours, votre livrable personnalisé : note de cadrage stratégique, ou cahier de prompts et plan d'action. Un seul cap : du temps gagné et des décisions plus claires."
-                  : "A full day dedicated to your situation. Executive side: we take the high view — an AI landscape of your sector prepared in advance, 5 to 10 prioritised levers, 3-year scenarios. Team-member side: hands-on practice on your real files, and you leave with 3 to 5 mastered methods, usable the next day. Then, within 7 days, your personalised deliverable: strategic framing note, or prompt playbook and action plan. One single goal: time saved and clearer decisions."}
+                  ? "Une journée entière consacrée à votre situation. Côté dirigeant : on prend de la hauteur — panorama IA de votre secteur préparé en amont, 5 à 10 leviers hiérarchisés, scénarios à 3 ans. Côté collaborateur : on pratique sur vos vrais dossiers, et vous repartez avec 3 à 5 méthodes maîtrisées, utilisables dès le lendemain. Puis votre livrable personnalisé (délai précisé au devis) : note de cadrage stratégique, ou cahier de prompts et plan d'action. Un seul cap : du temps gagné et des décisions plus claires."
+                  : "A full day dedicated to your situation. Executive side: we take the high view — an AI landscape of your sector prepared in advance, 5 to 10 prioritised levers, 3-year scenarios. Team-member side: hands-on practice on your real files, and you leave with 3 to 5 mastered methods, usable the next day. Then your personalised deliverable (timing set in the quote): strategic framing note, or prompt playbook and action plan. One single goal: time saved and clearer decisions."}
               </p>
             </div>
 
@@ -813,7 +813,7 @@ export default async function UnAUnHubPage({ params }: Props) {
                     alt={
                       isFr
                         ? "Williams Jullin, fondateur d'Axion-IA.com, assis sur un muret de pierre en chemise vert sauge, devant un bâtiment en pierres"
-                        : "Williams, Axion-IA.com founder and AI coach — portrait in front of olive tree, Mediterranean atmosphere. Coaches executives and key team members one-on-one, anywhere in France, overseas territories included."
+                        : "Williams, Axion-IA.com founder and AI coach — portrait in front of olive tree, Mediterranean atmosphere. Coaches executives and key team members one-on-one, anywhere in France."
                     }
                     width={800}
                     height={1000}
@@ -842,8 +842,8 @@ export default async function UnAUnHubPage({ params }: Props) {
               [
                 {
                   number: isFr ? "Toute la France" : "All France",
-                  labelFr: "partout en France, outre-mer compris",
-                  labelEn: "anywhere in France, overseas territories included",
+                  labelFr: "partout en France",
+                  labelEn: "anywhere in France",
                 },
                 {
                   number: isFr ? "Dès le 1ᵉʳ jour" : "From day one",
@@ -952,10 +952,12 @@ export default async function UnAUnHubPage({ params }: Props) {
               },
               {
                 id: "step-4-rapport",
-                title: isFr ? "Livrable sous 7 jours" : "Deliverable within 7 days",
+                title: isFr
+                  ? "Livrable : délai précisé au devis"
+                  : "Deliverable: timing set in the quote",
                 description: isFr
-                  ? "Note de cadrage stratégique (dirigeant) ou cahier de prompts et plan d'action (collaborateur), remis sous 7 jours."
-                  : "Strategic framing note (executive) or prompt playbook and action plan (team member), delivered within 7 days.",
+                  ? "Note de cadrage stratégique (dirigeant) ou cahier de prompts et plan d'action (collaborateur), remis dans un délai précisé au devis."
+                  : "Strategic framing note (executive) or prompt playbook and action plan (team member), delivered in the timing set in the quote.",
               },
             ]}
           />
@@ -999,13 +1001,13 @@ export default async function UnAUnHubPage({ params }: Props) {
                       id: "benefice-jour",
                       question: "Qu'est-ce que je repars avec à la fin de la journée ?",
                       answer:
-                        "Côté collaborateur : 3 à 5 méthodes pratiquées sur vos vrais dossiers pendant la journée, utilisables dès le lendemain. Côté dirigeant : une vision claire — le panorama IA de votre secteur et 5 à 10 leviers hiérarchisés. Puis, sous 7 jours, votre livrable personnalisé : note de cadrage stratégique, ou cahier de prompts et plan d'action.",
+                        "Côté collaborateur : 3 à 5 méthodes pratiquées sur vos vrais dossiers pendant la journée, utilisables dès le lendemain. Côté dirigeant : une vision claire — le panorama IA de votre secteur et 5 à 10 leviers hiérarchisés. Puis votre livrable personnalisé (délai précisé au devis) : note de cadrage stratégique, ou cahier de prompts et plan d'action.",
                     },
                     {
                       id: "rapport",
                       question: "Recevez-vous un compte-rendu après la journée ?",
                       answer:
-                        "Oui, et c'est LE livrable clé, remis sous 7 jours. Pour un dirigeant : la note de cadrage stratégique — panorama IA de votre secteur, sourcé, et vos 5 à 10 leviers hiérarchisés par impact et urgence. Pour un collaborateur : votre cahier de prompts personnel et un plan d'action.",
+                        "Oui, et c'est LE livrable clé, remis dans un délai précisé au devis. Pour un dirigeant : la note de cadrage stratégique — panorama IA de votre secteur, sourcé, et vos 5 à 10 leviers hiérarchisés par impact et urgence. Pour un collaborateur : votre cahier de prompts personnel et un plan d'action.",
                     },
                     {
                       id: "duree",
@@ -1022,7 +1024,7 @@ export default async function UnAUnHubPage({ params }: Props) {
                     {
                       id: "couverture",
                       question: "Intervenez-vous partout en France ?",
-                      answer: "Oui, partout en France, outre-mer compris.",
+                      answer: "Oui, partout en France.",
                     },
                     {
                       // ⚠️ Même correction que sur /formations le 2026-08-12 : cette
@@ -1035,7 +1037,7 @@ export default async function UnAUnHubPage({ params }: Props) {
                       id: "garantie",
                       question: "Garantie de résultat ?",
                       answer:
-                        "Non, et personne de sérieux ne peut en donner une : nos conditions générales posent une obligation de moyens, et les gains évoqués restent indicatifs — ils dépendent de vos dossiers et de ce que vous appliquez ensuite. Ce que nous engageons figure au devis : une journée en tête-à-tête sur votre poste réel et le livrable écrit sous 7 jours. En cas d'imprévu de votre côté, la journée est reportable une fois sans frais ; l'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure).",
+                        "Non, et personne de sérieux ne peut en donner une : nos conditions générales posent une obligation de moyens, et les gains évoqués restent indicatifs — ils dépendent de vos dossiers et de ce que vous appliquez ensuite. Ce que nous engageons figure au devis : une journée en tête-à-tête sur votre poste réel et le livrable écrit, dans un délai précisé au devis. En cas d'imprévu de votre côté, la journée est reportable une fois sans frais ; l'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure).",
                     },
                   ]
                 : [
@@ -1055,13 +1057,13 @@ export default async function UnAUnHubPage({ params }: Props) {
                       id: "day-benefit",
                       question: "What do I leave with at the end of the day?",
                       answer:
-                        "Real value from day one. We map out your organisation and set up concrete processes, usable right away, that save you time immediately. Then, within 7 days, a quantified report lists the automations to put in place and the expected gains (time, money).",
+                        "Real value from day one. We map out your organisation and set up concrete processes, usable right away, that save you time immediately. Then a quantified report, with timing set in the quote, lists the automations to put in place and the expected gains (time, money).",
                     },
                     {
                       id: "report",
                       question: "Do you provide a report after the day?",
                       answer:
-                        "Yes, and it's THE key deliverable. Within 7 days, you receive a complete, detailed report: all the concrete, real automations to put in place, prioritised, with the expected gains quantified (time saved, money saved).",
+                        "Yes, and it's THE key deliverable. You receive (timing set in the quote) a complete, detailed report: all the concrete, real automations to put in place, prioritised, with the expected gains quantified (time saved, money saved).",
                     },
                     {
                       id: "duration",
@@ -1078,7 +1080,7 @@ export default async function UnAUnHubPage({ params }: Props) {
                     {
                       id: "coverage",
                       question: "Do you cover all of France?",
-                      answer: "Yes, anywhere in France, overseas territories included.",
+                      answer: "Yes, anywhere in France.",
                     },
                     {
                       // Miroir EN de la correction du 2026-08-12 — voir le commentaire
@@ -1088,7 +1090,7 @@ export default async function UnAUnHubPage({ params }: Props) {
                       id: "guarantee",
                       question: "Guarantee?",
                       answer:
-                        "No, and no serious provider can give one: our terms set an obligation of means, and any gains mentioned are indicative — they depend on your own files and on what you apply afterwards. What we do commit to is written in the quote: a one-to-one day on your actual workstation and the written deliverable within 7 days. If something unexpected comes up on your side, the day can be postponed once at no cost; the deposit set in the quote, once paid, is kept in the event of cancellation, whatever the notice (except statutory withdrawal and cancellation on our side).",
+                        "No, and no serious provider can give one: our terms set an obligation of means, and any gains mentioned are indicative — they depend on your own files and on what you apply afterwards. What we do commit to is written in the quote: a one-to-one day on your actual workstation and the written deliverable, with timing set in the quote. If something unexpected comes up on your side, the day can be postponed once at no cost; the deposit set in the quote, once paid, is kept in the event of cancellation, whatever the notice (except statutory withdrawal and cancellation on our side).",
                     },
                   ]
             }

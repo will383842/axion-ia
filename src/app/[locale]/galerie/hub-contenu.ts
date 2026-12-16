@@ -303,7 +303,7 @@ export const HUB_PAR_MODULE_FR: Readonly<Record<Module, ContenuHub>> = {
       },
       {
         question: "Intervenez-vous loin des grandes villes ?",
-        answer: "Oui, partout en France, outre-mer compris.",
+        answer: "Oui, partout en France.",
       },
     ],
   },
@@ -312,7 +312,7 @@ export const HUB_PAR_MODULE_FR: Readonly<Record<Module, ContenuHub>> = {
     titre: "Images par ville sur l'IA en entreprise, licence CC BY",
     meta: "Votre entreprise est loin d'une grande métropole ? Nous venons partout en France. Parcourez les visuels par ville, à créditer, hors images à droits réservés.",
     intro:
-      "Vous vous demandez si un accompagnement sur l'IA peut venir jusqu'à votre atelier, votre boutique ou vos bureaux ? Cette rubrique réunit les visuels liés à des villes et à leurs environs. Une image porte le nom d'un lieu, mais l'accompagnement n'est pas réservé à ces villes. Notre start-up française intervient partout en France, outre-mer compris, avec ses collaborateurs. La Journée IA se déroule dans les locaux de votre entreprise. Vous préparez une présentation locale ou un article sur votre territoire ? Reprenez ces images sous licence Creative Commons CC BY, avec leur crédit. Les images à droits réservés font exception.",
+      "Vous vous demandez si un accompagnement sur l'IA peut venir jusqu'à votre atelier, votre boutique ou vos bureaux ? Cette rubrique réunit les visuels liés à des villes et à leurs environs. Une image porte le nom d'un lieu, mais l'accompagnement n'est pas réservé à ces villes. Notre start-up française intervient partout en France, avec ses collaborateurs. La Journée IA se déroule dans les locaux de votre entreprise. Vous préparez une présentation locale ou un article sur votre territoire ? Reprenez ces images sous licence Creative Commons CC BY, avec leur crédit. Les images à droits réservés font exception.",
     faq: [
       {
         question: "Ma commune n'apparaît pas : pouvez-vous venir ?",

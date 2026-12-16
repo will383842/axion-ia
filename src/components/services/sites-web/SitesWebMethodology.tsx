@@ -32,7 +32,7 @@ export function SitesWebMethodology({ isFr }: SitesWebMethodologyProps): ReactNo
         },
         {
           id: "s2",
-          name: "Devis ferme rapide",
+          name: "Devis écrit rapide",
           text: "Périmètre exact, modules choisis, prix fixe, délai précisé au devis. Pas d'ambiguïté avant la signature.",
         },
         {
@@ -59,7 +59,7 @@ export function SitesWebMethodology({ isFr }: SitesWebMethodologyProps): ReactNo
         },
         {
           id: "s2",
-          name: "Fast firm quote",
+          name: "Fast written quote",
           text: "Exact scope, chosen modules, fixed price, timeline set out in the quote. No ambiguity before signing.",
         },
         {

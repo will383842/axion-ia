@@ -9,6 +9,7 @@
  * (cf. `buildFaqJsonLd`).
  */
 
+import { PREMIER_CONTACT } from "@/content/offre";
 import { DELAI_RAPPORT_JOURS_OUVRES } from "@/content/journee-ia-commun";
 import type { ReactNode } from "react";
 import { Section } from "@/components/layout/Section";
@@ -39,7 +40,7 @@ function buildFrFaqs(): ReadonlyArray<AuditFaqItem> {
     {
       id: "duree-reservation",
       question: "Comment démarre un audit IA avec Axion-IA.com ?",
-      answer: `Un audit IA avec Axion-IA.com démarre par un échange, en visio ou par téléphone, gratuit et sans engagement. Pour la plupart des entreprises, nous planifions ensuite La Journée IA dans vos locaux, avec un rapport complet remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. Pour un audit plus approfondi, vous recevez d'abord un devis écrit sous 48 h ouvrées.`,
+      answer: `Un audit IA avec Axion-IA.com démarre par ${PREMIER_CONTACT}. Pour la plupart des entreprises, nous planifions ensuite La Journée IA dans vos locaux, avec un rapport complet remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. Pour un audit plus approfondi, vous recevez d'abord un devis écrit sous 48 h ouvrées.`,
     },
     {
       id: "remote-onsite",

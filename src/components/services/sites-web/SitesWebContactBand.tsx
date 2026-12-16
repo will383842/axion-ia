@@ -31,7 +31,7 @@ export function SitesWebContactBand({
     variant === "quote"
       ? {
           eyebrow: isFr ? "Prêt·e à augmenter votre site ?" : "Ready to augment your site?",
-          titleA: isFr ? "Un devis ferme," : "A firm quote,",
+          titleA: isFr ? "Un devis écrit," : "A written quote,",
           titleB: isFr ? "sous 24-48 h" : "in 24-48 h",
           desc: isFr
             ? "Décrivez votre site ou votre projet : on revient vers vous avec un périmètre précis, un forfait fixe et un délai précisé au devis. Forfait fixe, pas de régie, code et données à vous."

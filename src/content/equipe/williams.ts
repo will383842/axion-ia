@@ -121,7 +121,7 @@ export const WILLIAMS_IDENTITE: ReadonlyArray<{
     valeur: "Journée IA, mise en place, automatisation, formation, coaching",
     icone: "services",
   },
-  { terme: "Zone", valeur: "Partout en France, outre-mer compris", icone: "zone" },
+  { terme: "Zone", valeur: "Partout en France", icone: "zone" },
   { terme: "Expérience", valeur: "Plus de trente ans de direction", icone: "experience" },
   { terme: "Méthode", valeur: "Chiffrer, Essayer, Trancher", icone: "methode" },
   { terme: "Données", valeur: "Hébergées dans l'Union européenne", icone: "donnees" },
@@ -146,7 +146,7 @@ export const WILLIAMS_PASTILLES_DETAILLEES: ReadonlyArray<{ libelle: string; ico
 export const WILLIAMS_CHIFFRES_CLES: ReadonlyArray<ChiffreCle> = [
   { valeur: "30+", libelle: "ans de direction d'entreprises", icone: "experience" },
   { valeur: "IA", libelle: "appliquée à l'entreprise, à plein temps", icone: "competences" },
-  { valeur: "France", libelle: "partout, outre-mer compris", icone: "zone" },
+  { valeur: "France", libelle: "partout en France", icone: "zone" },
   { valeur: "45 min", libelle: "de Diagnostic IA pour commencer", icone: "contact" },
 ];
 
@@ -613,7 +613,7 @@ export const WILLIAMS_VOUS_ETES: {
  */
 export const WILLIAMS_PARTOUT_EN_FRANCE: { readonly question: string; readonly reponse: string } = {
   question: `${FOUNDER.fullName} intervient-il dans ma ville ?`,
-  reponse: `Oui. L'équipe d'Axion-IA.com, que dirige ${FOUNDER.fullName}, intervient sur place partout en France, outre-mer compris, et à distance par visio ou par téléphone. La Journée IA se déroule dans les locaux de l'entreprise, quelle que soit sa ville. Le Diagnostic IA de 45 minutes, lui, se fait entièrement à distance.`,
+  reponse: `Oui. L'équipe d'Axion-IA.com, que dirige ${FOUNDER.fullName}, intervient sur place partout en France, et à distance par visio ou par téléphone. La Journée IA se déroule dans les locaux de l'entreprise, quelle que soit sa ville. Le Diagnostic IA de 45 minutes, lui, se fait entièrement à distance.`,
 };
 
 /**
@@ -673,7 +673,7 @@ export function buildWilliamsFaq({
       id: "toute-la-france",
       question: "Axion-IA.com intervient-elle dans toute la France ?",
       answer:
-        "Oui. L'équipe d'Axion-IA.com intervient partout en France, outre-mer compris : la Journée IA se déroule dans vos locaux, le Diagnostic IA de 45 minutes se fait en visio ou par téléphone.",
+        "Oui. L'équipe d'Axion-IA.com intervient partout en France : la Journée IA se déroule dans vos locaux, le Diagnostic IA de 45 minutes se fait en visio ou par téléphone.",
     },
     {
       id: "hebergement-des-donnees",
@@ -695,7 +695,7 @@ export function buildWilliamsFaq({
       id: "contact",
       question: `Comment contacter ${FOUNDER.fullName} ?`,
       answer:
-        "En réservant un Diagnostic IA de 45 minutes depuis le site, ou par le formulaire de contact. L'équipe d'Axion-IA.com répond partout en France, outre-mer compris.",
+        "En réservant un Diagnostic IA de 45 minutes depuis le site, ou par le formulaire de contact. L'équipe d'Axion-IA.com répond partout en France.",
     },
   ];
 }

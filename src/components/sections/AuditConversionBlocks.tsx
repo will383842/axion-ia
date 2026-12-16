@@ -145,7 +145,7 @@ export function WhyAxionIA({ isFr }: { isFr: boolean }): ReactNode {
         {
           icon: Wallet,
           title: "Clear quote, no black box",
-          body: "A clear, firm quote before we start. No opaque quote landing at €30k after 3 framing meetings. You know where you're going before signing." /* price-exempt: competitor opaque quote (foil), not an Axion-IA.com price */,
+          body: "A clear, written quote before we start. No opaque quote landing at €30k after 3 framing meetings. You know where you're going before signing." /* price-exempt: competitor opaque quote (foil), not an Axion-IA.com price */,
         },
         {
           icon: Layers,

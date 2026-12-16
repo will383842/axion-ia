@@ -973,7 +973,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
       {
         src: "/illustrations/home-bandeau-team.avif",
         nameFr: "Équipe Axion-IA.com — audit Flash IA",
-        nameEn: "Axion-IA.com team — Flash AI audit for small businesses and SMEs",
+        nameEn: "Axion-IA.com team — Flash AI audit",
         altFr:
           "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
         altEn:
@@ -1122,7 +1122,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         altFr:
           "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
         altEn:
-          "Axion-IA.com team specialized in 1-on-1 support for French small business and SME executives — personalized framing, confidential AI methodology, report within 7 days.",
+          "Axion-IA.com team specialized in 1-on-1 support for French small business and SME executives — personalized framing, confidential AI methodology, report (timing set in the quote).",
         width: 1961,
         height: 802,
         representativeOfPage: true,
