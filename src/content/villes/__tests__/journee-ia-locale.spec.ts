@@ -11,6 +11,7 @@
  */
 
 import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { VILLES_CORE } from "@/content/villes/core";
@@ -43,6 +44,7 @@ import {
   titreRegion,
   titreVille,
   wikidataVilleUrl,
+  WIKIDATA_VILLES,
 } from "@/content/villes/journee-ia-locale";
 
 const PRIX = formatTierPrice(JOURNEE_IA_TIER, "fr");
@@ -201,10 +203,48 @@ describe("textes visibles d'une ville", () => {
     }
   });
 
-  it("Wikidata : URL de résolution par l'article Wikipédia FR", () => {
-    expect(wikidataVilleUrl("Saint-Malo")).toBe(
-      "https://www.wikidata.org/wiki/Special:GoToLinkedPage?site=frwiki&page=Saint-Malo",
-    );
+  it("Wikidata : entité Q… vérifiée ou omission, jamais GoToLinkedPage", () => {
+    for (const v of VILLES_CORE) {
+      const url = wikidataVilleUrl(v.slug);
+      if (url !== null)
+        expect(url, v.slug).toMatch(/^https:\/\/www\.wikidata\.org\/entity\/Q[1-9]\d*$/);
+    }
+    for (const [slug, q] of Object.entries(WIKIDATA_VILLES)) {
+      expect(
+        VILLES_CORE.some((v) => v.slug === slug),
+        `${slug} n'est pas un slug de VILLES_CORE`,
+      ).toBe(true);
+      expect(q, slug).toMatch(/^Q[1-9]\d*$/);
+      expect(wikidataVilleUrl(slug)).toBe(`https://www.wikidata.org/entity/${q}`);
+    }
+    expect(wikidataVilleUrl("ville-inconnue")).toBeNull();
+  });
+
+  it("Special:GoToLinkedPage n'apparaît plus dans le code source", () => {
+    const racine = path.resolve(__dirname, "../../../..");
+    const cibles = [
+      "src/content/villes/journee-ia-locale.ts",
+      "src/lib/seo/ville-service-jsonld.ts",
+      "src/app/[locale]/implantations/[region]/[ville]/page.tsx",
+    ];
+    for (const c of cibles) {
+      expect(readFileSync(path.join(racine, c), "utf8"), c).not.toContain("Special:GoToLinkedPage");
+    }
+  });
+
+  it("garde : aucun LocalBusiness sans adresse dans les pages ville", () => {
+    const racine = path.resolve(__dirname, "../../../..");
+    for (const c of [
+      "src/lib/seo/ville-service-jsonld.ts",
+      "src/app/[locale]/implantations/[region]/[ville]/page.tsx",
+    ]) {
+      const src = readFileSync(path.join(racine, c), "utf8").replace(
+        /\/\*[\s\S]*?\*\/|\/\/.*$/gm,
+        "",
+      );
+      expect(src, c).not.toMatch(/["']LocalBusiness["']/);
+      expect(src, c).not.toContain("buildLocalBusinessJsonLd");
+    }
   });
 });
 

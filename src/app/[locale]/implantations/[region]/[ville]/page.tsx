@@ -215,7 +215,7 @@ export default async function VillePage({ params }: Props) {
     description,
     ville,
     region,
-    wikidataUrl: wikidataVilleUrl(ville.nameFr),
+    wikidataUrl: wikidataVilleUrl(ville.slug),
     filAriane: [
       { name: "Accueil", href: "/" },
       { name: "Implantations", href: "/implantations" },
