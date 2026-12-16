@@ -1,5 +1,5 @@
 {
-  "commentaire": "Pages témoins de la garde O3 : chemins du site seulement, 1 à 3 par gabarit. `depuis` + `motif` = première (ou dernière) adresse de la page `depuis` dont le chemin satisfait `motif`.",
+  "commentaire": "Pages témoins de la garde O3 : chemins du site seulement, 1 à 3 par gabarit. `depuis` + `motif` = première (ou dernière) adresse de la page `depuis` dont le chemin satisfait `motif` (les pages fixes de /fr/carrieres, liées avant et après la liste des offres, sont exclues du motif des offres).",
   "temoins": [
     { "gabarit": "accueil", "chemin": "/fr" },
     { "gabarit": "a-propos", "chemin": "/fr/a-propos" },
@@ -9,13 +9,13 @@
     {
       "gabarit": "offre-premiere",
       "depuis": "/fr/carrieres",
-      "motif": "^/fr/carrieres/[^/]+$",
+      "motif": "^/fr/carrieres/(?!candidature-spontanee$|widget-builder$|widget$)[^/]+$",
       "rang": "premier"
     },
     {
       "gabarit": "offre-derniere",
       "depuis": "/fr/carrieres",
-      "motif": "^/fr/carrieres/[^/]+$",
+      "motif": "^/fr/carrieres/(?!candidature-spontanee$|widget-builder$|widget$)[^/]+$",
       "rang": "dernier"
     },
     { "gabarit": "implantations", "chemin": "/fr/implantations" },

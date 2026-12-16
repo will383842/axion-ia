@@ -13,6 +13,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import {
   comparer,
   mesurerHtml,
+  resoudreTemoin,
+  verdict,
   type Mesure,
 } from "../../src/server/seo-pilotage/donnees-structurees/garde";
 
@@ -30,15 +32,6 @@ async function lire(base: string, chemin: string): Promise<string> {
   return r.text();
 }
 
-function resoudre(html: string, motif: string, rang: "premier" | "dernier"): string | null {
-  const re = new RegExp(motif);
-  const chemins = [...html.matchAll(/<a\b[^>]*?\bhref="(\/[^"#?]*)"/gi)]
-    .map((m) => m[1] ?? "")
-    .filter((c) => re.test(c));
-  const uniques = [...new Set(chemins)];
-  return (rang === "dernier" ? uniques[uniques.length - 1] : uniques[0]) ?? null;
-}
-
 async function mesurer(base: string, sortie: string): Promise<void> {
   const liste = JSON.parse(
     readFileSync(new URL("./temoins-gabarits.json", import.meta.url), "utf8"),
@@ -47,7 +40,7 @@ async function mesurer(base: string, sortie: string): Promise<void> {
   for (const t of liste.temoins) {
     let chemin = t.chemin ?? null;
     if (!chemin && t.depuis && t.motif) {
-      chemin = resoudre(await lire(base, t.depuis), t.motif, t.rang ?? "premier");
+      chemin = resoudreTemoin(await lire(base, t.depuis), t.motif, t.rang ?? "premier");
     }
     if (!chemin) {
       console.log(`::warning::témoin ${t.gabarit} : aucune adresse trouvée, ignoré`);
@@ -67,11 +60,9 @@ function comparerFichiers(refPath: string, prPath: string): number {
     console.log("Garde JSON-LD : aucune réduction.");
     return 0;
   }
-  const voulue = process.env["SEO_REDUCTION_VOULUE"] === "true";
-  for (const r of regressions) {
-    console.log(`::${voulue ? "warning" : "error"}::[${r.gabarit}] ${r.regle} — ${r.detail}`);
-  }
-  return voulue ? 0 : 1;
+  const { code, lignes } = verdict(regressions, process.env["SEO_REDUCTION_VOULUE"] === "true");
+  for (const l of lignes) console.log(l);
+  return code;
 }
 
 const [cmd, a, b] = process.argv.slice(2);

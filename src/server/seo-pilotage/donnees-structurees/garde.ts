@@ -50,7 +50,7 @@ export function compterLiensInternes(html: string, hote = "axion-ia.com"): numbe
     if (href.startsWith("/") && !href.startsWith("//")) chemin = href;
     else {
       const abs = new RegExp(
-        `^https?://(?:www\\.)?${hote.replace(/\./g, "\\.")}(/[^#]*)?`,
+        `^https?://(?:www\\.)?${hote.replace(/\./g, "\\.")}(?::\\d+)?(?=[/?#]|$)(/[^#]*)?`,
         "i",
       ).exec(href);
       if (abs) chemin = abs[1] ?? "/";
@@ -107,4 +107,33 @@ export function comparer(base: Mesure, pr: Mesure): Regression[] {
     }
   }
   return sortie;
+}
+
+/**
+ * Adresse d'un témoin résolu par motif : premier (ou dernier) lien `href="/…"` de la page `depuis`
+ * dont le chemin satisfait `motif`. `null` si aucun.
+ */
+export function resoudreTemoin(
+  html: string,
+  motif: string,
+  rang: "premier" | "dernier" = "premier",
+): string | null {
+  const re = new RegExp(motif);
+  const chemins = [...html.matchAll(/<a\b[^>]*?\bhref="(\/[^"#?]*)"/gi)]
+    .map((m) => m[1] ?? "")
+    .filter((c) => re.test(c));
+  const uniques = [...new Set(chemins)];
+  return (rang === "dernier" ? uniques[uniques.length - 1] : uniques[0]) ?? null;
+}
+
+/** Verdict de la garde : l'étiquette humaine `seo-reduction-voulue` rend les régressions avertissements. */
+export function verdict(
+  regressions: readonly Regression[],
+  reductionVoulue: boolean,
+): { code: 0 | 1; lignes: string[] } {
+  const niveau = reductionVoulue ? "warning" : "error";
+  return {
+    code: regressions.length > 0 && !reductionVoulue ? 1 : 0,
+    lignes: regressions.map((r) => `::${niveau}::[${r.gabarit}] ${r.regle} — ${r.detail}`),
+  };
 }

@@ -1,6 +1,8 @@
 // @vitest-environment node
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { comparer, compterLiensInternes, mesurerHtml } from "../garde";
+import { comparer, compterLiensInternes, mesurerHtml, resoudreTemoin, verdict } from "../garde";
 
 const ld = (...blocs: string[]) =>
   blocs.map((b) => `<script type="application/ld+json">${b}</script>`).join("");
@@ -57,5 +59,69 @@ describe("garde O3 — comparaison", () => {
   it("page témoin manquante → signalée ; gabarit nouveau → ignoré", () => {
     expect(comparer(base, {})[0]).toMatchObject({ regle: "page-manquante" });
     expect(comparer({}, base)).toEqual([]);
+  });
+});
+
+describe("garde O3 — liens internes, hôte exact", () => {
+  it("un hôte qui ne fait que commencer par le domaine du site n'est pas interne", () => {
+    const h = `<a href="https://axion-ia.com.exemple.test/x">a</a><a href="https://axion-ia.community/y">b</a><a href="https://www.axion-ia.com/z">c</a><a href="https://axion-ia.com">d</a>`;
+    expect(compterLiensInternes(h)).toBe(2);
+    expect(
+      compterLiensInternes(
+        `<a href="https://axion-ia.com.exemple.test/x">a</a><a href="https://axion-ia.community/y">b</a>`,
+      ),
+    ).toBe(0);
+  });
+});
+
+describe("garde O3 — étiquette seo-reduction-voulue", () => {
+  const r = comparer(
+    { g: mesurerHtml(ld('{"@type":"JobPosting"}')) },
+    { g: mesurerHtml("<html></html>") },
+  );
+  it("sans étiquette : erreur, sortie 1", () => {
+    const v = verdict(r, false);
+    expect(v.code).toBe(1);
+    expect(v.lignes[0]).toMatch(/^::error::\[g\] type-disparu/);
+  });
+  it("avec étiquette : avertissement seulement, sortie 0", () => {
+    const v = verdict(r, true);
+    expect(v.code).toBe(0);
+    expect(v.lignes[0]).toMatch(/^::warning::\[g\] type-disparu/);
+  });
+  it("aucune régression : sortie 0 même sans étiquette", () => {
+    expect(verdict([], false)).toEqual({ code: 0, lignes: [] });
+  });
+});
+
+describe("garde O3 — témoins d'offres résolus sur la page carrières", () => {
+  // Fixture inventée, dans l'ordre réel de la page : lien « candidature spontanée » du bandeau,
+  // liste des offres, puis lien vers le configurateur du widget en bas de page.
+  const carrieres = [
+    '<a href="/fr/carrieres">Carrières</a>',
+    '<a href="#offres">Voir les offres</a>',
+    '<a href="/fr/carrieres/candidature-spontanee">Candidature spontanée</a>',
+    '<a href="/fr/carrieres/offre-essai-a">Offre A</a>',
+    '<a href="/fr/carrieres/offre-essai-b">Offre B</a>',
+    '<a href="/fr/carrieres/widget-builder">Widget</a>',
+    '<a href="/fr/carrieres/widget">Widget</a>',
+  ].join("");
+  const liste = JSON.parse(
+    readFileSync(join(process.cwd(), "scripts/seo/temoins-gabarits.json"), "utf8"),
+  ) as { temoins: { gabarit: string; motif?: string; rang?: "premier" | "dernier" }[] };
+  const offres = liste.temoins.filter((t) => t.gabarit.startsWith("offre-"));
+  it("la liste porte deux témoins d'offre", () => {
+    expect(offres).toHaveLength(2);
+  });
+  it.each(offres.map((t) => [t.gabarit, t] as const))(
+    "%s résout une offre, jamais une page fixe de /fr/carrieres",
+    (_g, t) => {
+      const chemin = resoudreTemoin(carrieres, t.motif ?? "", t.rang ?? "premier");
+      expect(chemin).toMatch(/^\/fr\/carrieres\/offre-essai-[ab]$/);
+    },
+  );
+  it("premier et dernier désignent deux offres différentes", () => {
+    const [a, b] = offres.map((t) => resoudreTemoin(carrieres, t.motif ?? "", t.rang));
+    expect(a).not.toBe(b);
   });
 });
