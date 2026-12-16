@@ -24,7 +24,7 @@ const base: ContexteAffectation = {
   avenantV2Accepte: true,
   recueAt: RECUE,
   maintenant: min(RECUE, 30),
-  entrepriseDejaCliente: false,
+  entrepriseDejaClienteALaReception: false,
   reservationAutreAt: null,
   gestes: [],
   actuelle: null,
@@ -76,17 +76,40 @@ describe("D13 révisée : réservation à la date de RÉCEPTION, avec ou sans SI
     });
   });
   it("elle tombe si l'entreprise était déjà cliente", () => {
-    expect(evalue({ entrepriseDejaCliente: true })).toEqual({
+    expect(evalue({ entrepriseDejaClienteALaReception: true })).toEqual({
       affectation: "aucune",
       motif: "deja_cliente",
     });
-    expect(evalue({ entrepriseDejaCliente: true, actuelle: "provisoire" }).affectation).toBe(
-      "perdue",
+    expect(
+      evalue({ entrepriseDejaClienteALaReception: true, actuelle: "provisoire" }).affectation,
+    ).toBe("perdue");
+    // déjà cliente À LA RÉCEPTION (valeur datée, stable) : même une gardée tombe
+    expect(
+      evalue({ entrepriseDejaClienteALaReception: true, actuelle: "gardee" }).affectation,
+    ).toBe("perdue");
+  });
+  it("devis émis APRÈS le geste : l'appelant passe false (état à la réception), elle reste gardée", () => {
+    const geste = [{ geste: "joint" as const, gesteAt: min(RECUE, 10) }];
+    expect(
+      evalue({
+        entrepriseDejaClienteALaReception: false,
+        gestes: geste,
+        actuelle: "gardee",
+        maintenant: min(RECUE, 60 * 24 * 30),
+      }),
+    ).toEqual({ affectation: "gardee", motif: "geste_dans_la_priorite" });
+  });
+  it("gardée : un contrôle devenu impossible ou un avenant lu faux ne la retirent pas", () => {
+    const gestes = [{ geste: "pas_joint" as const, gesteAt: min(RECUE, 10) }];
+    expect(
+      evalue({ entrepriseDejaClienteALaReception: null, gestes, actuelle: "gardee" }).affectation,
+    ).toBe("gardee");
+    expect(evalue({ avenantV2Accepte: false, gestes, actuelle: "gardee" }).affectation).toBe(
+      "gardee",
     );
-    expect(evalue({ entrepriseDejaCliente: true, actuelle: "gardee" }).affectation).toBe("perdue");
   });
   it("contrôle impossible : à trancher, jamais d'affectation sur un doute", () => {
-    expect(evalue({ entrepriseDejaCliente: null })).toEqual({
+    expect(evalue({ entrepriseDejaClienteALaReception: null })).toEqual({
       affectation: "a_trancher",
       motif: "controle_impossible",
     });
