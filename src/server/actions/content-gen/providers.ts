@@ -140,12 +140,18 @@ export async function updateProvider(input: UpdateProviderInput): Promise<void> 
     const existing = await prisma.providerConfig.findUnique({
       where: { id: input.id },
       select: {
+        provider: true,
         enabled: true,
         model: true,
         monthlyCapUsd: true,
         rateLimitRpm: true,
       },
     });
+    // Audit CG-complétude, constat 10 : un plafond à 0 ouvrait le plafond (« illimité »).
+    // Seul Unsplash (gratuit) l'accepte ; pour couper un provider, on le désactive.
+    if (input.monthlyCapUsd <= 0 && existing?.provider !== "unsplash") {
+      throw new Error("monthly_cap_zero_refused");
+    }
     const oldValue = existing
       ? {
           enabled: existing.enabled,
