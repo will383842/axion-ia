@@ -4,7 +4,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
-import { PLAN_365 } from "./donnees";
+import { PLAN_COMPLET } from "./plan-complet";
 import { PREFIXE_CLE_PLAN_365 } from "./plan-365";
 import { CLE_REMISES_PLAN_365, PREFIXE_REMISE_EN_JEU, type JobPlanVue } from "./reprise";
 import { construireVuePlan365, type VuePlan365 } from "./vue-console";
@@ -39,7 +39,7 @@ export async function lireVuePlan365(maintenant: Date = new Date()): Promise<Vue
       retryCount: l.retryCount,
     }));
   return construireVuePlan365({
-    plan: PLAN_365,
+    plan: PLAN_COMPLET,
     jobs,
     dejaEnfiles: new Set(lignes.map((l) => l.idempotencyKey.slice(PREFIXE_CLE_PLAN_365.length))),
     remisEnJeu: new Set(
@@ -82,7 +82,7 @@ export async function remettreJobEnJeu(jobId: string): Promise<ResultatRemise> {
 
 /** Remet en jeu un sujet au titre daté périmé : il redevient dû (titre inchangé, à la charge de la personne). */
 export async function remettrePerimeEnJeu(idSujet: string): Promise<ResultatRemise> {
-  if (!PLAN_365.some((s) => s.id === idSujet)) return { ok: false, raison: "Sujet inconnu" };
+  if (!PLAN_COMPLET.some((s) => s.id === idSujet)) return { ok: false, raison: "Sujet inconnu" };
   const l = await prisma.contentGenConfig.findUnique({
     where: { key: cle },
     select: { value: true },

@@ -12,6 +12,8 @@ export interface SujetPlan365 {
   readonly cible: "PME" | "TPE";
   readonly secteurSlug: string | null;
   readonly activiteSlug: string | null;
+  /** Liste prioritaire (titres 2027) : prise avant le plan 365, sans jour cible contraignant. */
+  readonly prioritaire?: boolean;
   /** La question porte une date : périmée si trop en retard. */
   readonly titreDate: boolean;
   /**

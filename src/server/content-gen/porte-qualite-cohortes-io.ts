@@ -53,7 +53,10 @@ export function accesCohortesDepuisPrisma(p: PrismaClient): AccesCohortes {
           status: "live",
           removedAt: null,
           pathRendered: { startsWith: "/fr/blog/" },
-          NOT: { pathRendered: { contains: "[" } },
+          // L5 : une page noindex (isIndexable = false) ne sera jamais indexée par construction ;
+          // elle n'entre pas dans le dénominateur du taux d'indexation (sinon le coupe-circuit
+          // se déclenche sur des pages qui ne devaient pas l'être). `null` (inconnu) reste compté.
+          NOT: [{ pathRendered: { contains: "[" } }, { isIndexable: false }],
           createdAt: { gte: debut, lt: finExclue },
         },
         select: { pathRendered: true, createdAt: true },
