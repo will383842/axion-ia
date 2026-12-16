@@ -1,0 +1,162 @@
+name: Diagnostic de la clé IndexNow (empreintes, lecture seule)
+
+# P-bing-1 : prouver, par des codes de retour et des empreintes, pourquoi Microsoft répond 403
+# (« UserForbiddedToAccessSite ») et dire si la faute est chez nous.
+#
+# LANCEMENT MANUEL SEULEMENT, UNE FOIS. Dépôt PUBLIC : la clé n'est JAMAIS écrite, ni dans le
+# journal, ni dans le résumé, ni dans un artefact.
+#   - la première commande masque le secret ;
+#   - seules des empreintes de 12 caractères (SHA-256, `scripts/seo/empreinte-cle.sh`) sont écrites ;
+#   - le nom du fichier de clé du dossier public n'est jamais écrit ;
+#   - aucune trace shell, aucun affichage de l'environnement, aucun SSH ;
+#   - des codes HTTP et le champ `errorCode` de Microsoft, jamais un corps de réponse entier.
+# Garde : tests/unit/ci/diagnostic-cle-indexnow.spec.ts (exécute le vrai script avec un curl factice).
+#
+# Empreintes : E1 secret GitHub · E2 NOM du fichier statique · E3 CONTENU du fichier statique ·
+# E4 clé servie par le conteneur du SITE · E5 contenu servi à l'adresse de clé.
+# E6 (conteneur du WORKER) : ligne « indexnow: empreinte … » au démarrage du worker, dans les
+# journaux Coolify ; même calcul (src/lib/indexnow-empreinte.ts).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnostic:
+    name: Empreintes de la clé IndexNow
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Diagnostic (aucune valeur de clé ne sort)
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+        run: |
+          echo "::add-mask::${INDEXNOW_KEY}"
+          set -uo pipefail
+          EMP="scripts/seo/empreinte-cle.sh"
+          SITE="https://axion-ia.com"
+          TMP="${RUNNER_TEMP:-/tmp}"
+          RESUME="${GITHUB_STEP_SUMMARY:-/dev/null}"
+          FORMAT_CLE='^[a-zA-Z0-9-]{8,128}$'
+          emp() { printf '%s' "$1" | bash "$EMP"; }
+
+          if [ -z "${INDEXNOW_KEY:-}" ]; then
+            echo "::error::Le secret INDEXNOW_KEY est absent du dépôt."
+            echo "Secret INDEXNOW_KEY absent : rien à comparer." >> "$RESUME"
+            exit 1
+          fi
+
+          # E1 : le secret GitHub.
+          E1=$(printf '%s' "$INDEXNOW_KEY" | bash "$EMP")
+          LONGUEUR=${#INDEXNOW_KEY}
+          if [[ "$INDEXNOW_KEY" =~ $FORMAT_CLE ]]; then FORMAT="OK"; else FORMAT="KO"; fi
+
+          # E2, E3 : le fichier statique du dossier public (checkout).
+          E2="-"; E3="-"; FICHIER="aucun"; ANOMALIES=""
+          candidats=()
+          for f in public/*.txt; do
+            [ -f "$f" ] || continue
+            nom=$(basename "$f" .txt)
+            if [[ "$nom" =~ $FORMAT_CLE ]] && [[ "$nom" =~ [0-9] ]]; then candidats+=("$f"); fi
+          done
+          if [ "${#candidats[@]}" -eq 1 ]; then
+            f="${candidats[0]}"
+            nom=$(basename "$f" .txt)
+            echo "::add-mask::${nom}"
+            contenu=$(cat "$f")
+            [ -n "$contenu" ] && echo "::add-mask::${contenu}"
+            FICHIER="1 (fichier de clé du dossier public)"
+            E2=$(emp "$nom")
+            E3=$(emp "$contenu")
+            [ "$(head -c 3 "$f" | od -An -tx1 | tr -d ' \n')" = "efbbbf" ] && ANOMALIES="${ANOMALIES} BOM ;"
+            [ "$(tail -c 1 "$f" | od -An -tx1 | tr -d ' \n')" = "0a" ] && ANOMALIES="${ANOMALIES} saut de ligne final ;"
+            [ "$nom" = "$contenu" ] || ANOMALIES="${ANOMALIES} nom différent du contenu ;"
+          elif [ "${#candidats[@]}" -gt 1 ]; then
+            FICHIER="${#candidats[@]} candidats (ambigu)"
+          fi
+          [ -n "$ANOMALIES" ] || ANOMALIES=" aucune"
+
+          # E4 : clé servie par le conteneur du SITE.
+          E4="-"
+          code_api=$(curl -s -m 20 -o "$TMP/cle-api" -w '%{http_code}' "$SITE/api/indexnow/key" || echo 000)
+          valeur_api=$(head -c 200 "$TMP/cle-api" 2>/dev/null || true)
+          if [ "$code_api" = "200" ] && [[ "$valeur_api" =~ $FORMAT_CLE ]]; then
+            echo "::add-mask::${valeur_api}"
+            E4=$(emp "$valeur_api")
+          fi
+          rm -f "$TMP/cle-api"
+
+          # C1, E5 : l'adresse de clé construite à partir du secret (celle que reçoit Microsoft).
+          E5="-"
+          URL_CLE="$SITE/${INDEXNOW_KEY}.txt"
+          retour=$(curl -s -m 20 -o "$TMP/cle-pub" -w '%{http_code} %{content_type}' "$URL_CLE" || echo "000 -")
+          C1="${retour%% *}"
+          TYPE="${retour#* }"
+          valeur_pub=$(head -c 200 "$TMP/cle-pub" 2>/dev/null || true)
+          if [ "$C1" = "200" ] && [[ "$valeur_pub" =~ $FORMAT_CLE ]]; then
+            echo "::add-mask::${valeur_pub}"
+            E5=$(emp "$valeur_pub")
+          fi
+          rm -f "$TMP/cle-pub"
+          TYPE=$(printf '%s' "$TYPE" | tr -cd 'A-Za-z0-9/;=. -' | head -c 60)
+
+          # Envoi test d'UNE adresse à deux points d'accès ; seuls le code et `errorCode` sont gardés.
+          corps=$(jq -n --arg host "axion-ia.com" --arg key "$INDEXNOW_KEY" \
+            --arg loc "$URL_CLE" --arg url "$SITE/fr" \
+            '{host:$host,key:$key,keyLocation:$loc,urlList:[$url]}')
+          envoyer() {
+            local c e
+            c=$(printf '%s' "$corps" | curl -s -m 30 -o "$TMP/retour" -w '%{http_code}' \
+              -H 'Content-Type: application/json; charset=utf-8' --data-binary @- "$1" || echo 000)
+            e=$(jq -r '.errorCode // empty' "$TMP/retour" 2>/dev/null | tr -cd 'A-Za-z0-9_ .-' | head -c 60 || true)
+            rm -f "$TMP/retour"
+            printf '%s|%s' "$c" "$e"
+          }
+          R_INDEXNOW=$(envoyer "https://api.indexnow.org/indexnow")
+          R_BING=$(envoyer "https://www.bing.com/indexnow")
+          C_INDEXNOW="${R_INDEXNOW%%|*}"; ERR_INDEXNOW="${R_INDEXNOW#*|}"
+          C_BING="${R_BING%%|*}";         ERR_BING="${R_BING#*|}"
+
+          TOUT_EGAL="non"
+          if [ "$E1" = "$E2" ] && [ "$E1" = "$E3" ] && [ "$E1" = "$E4" ] && [ "$E1" = "$E5" ]; then TOUT_EGAL="oui"; fi
+
+          # Verdict, selon la règle écrite de la fiche P-bing-1.
+          if [ "$E1" != "$E2" ] || [ "$C1" != "200" ]; then
+            VERDICT="(a) Clé désalignée : appliquer R23 (rotation)."
+          elif { [ "$C_BING" = "200" ] || [ "$C_BING" = "202" ]; } && [ "$C_INDEXNOW" = "403" ]; then
+            VERDICT="(c) Bing direct accepte, api.indexnow.org refuse : mettre Bing direct en tête de la cascade (P-bing-2)."
+          elif [ "$TOUT_EGAL" = "oui" ] && { [ "$C_INDEXNOW" = "403" ] || [ "$C_BING" = "403" ]; }; then
+            VERDICT="(b) Clé alignée, refus côté Microsoft : ticket à ouvrir par Will, avec ce tableau (sans clé)."
+          else
+            VERDICT="Aucune des trois règles ne s'applique : lire le tableau (E4 ou E5 absent, ou aucun refus constaté)."
+          fi
+
+          {
+            echo "## Diagnostic de la clé IndexNow"
+            echo
+            echo "Aucune valeur de clé n'est écrite : empreintes de 12 caractères (SHA-256) seulement."
+            echo
+            echo "| Mesure | Valeur |"
+            echo "| --- | --- |"
+            echo "| E1 · secret GitHub | \`$E1\` (longueur $LONGUEUR, format $FORMAT) |"
+            echo "| E2 · nom du fichier statique | \`$E2\` |"
+            echo "| E3 · contenu du fichier statique | \`$E3\` |"
+            echo "| E4 · clé servie par le conteneur du site | \`$E4\` (HTTP $code_api) |"
+            echo "| E5 · contenu servi à l'adresse de clé | \`$E5\` |"
+            echo "| C1 · adresse de clé construite du secret | HTTP $C1, type \`$TYPE\` |"
+            echo "| Fichier statique du dossier public | $FICHIER ; anomalies :$ANOMALIES |"
+            echo "| E1 = E2 = E3 = E4 = E5 | $TOUT_EGAL |"
+            echo "| api.indexnow.org | HTTP $C_INDEXNOW ${ERR_INDEXNOW:+(errorCode : $ERR_INDEXNOW)} |"
+            echo "| www.bing.com | HTTP $C_BING ${ERR_BING:+(errorCode : $ERR_BING)} |"
+            echo "| E6 · conteneur du worker | à lire dans les journaux Coolify du worker : ligne « indexnow: empreinte … » |"
+            echo
+            echo "**Verdict** : $VERDICT"
+          } >> "$RESUME"
+          # La ligne du verdict aussi dans le journal du run (aucune clé, aucune empreinte).
+          echo "Verdict : $VERDICT"
+          echo "Diagnostic terminé : voir le résumé du run."
