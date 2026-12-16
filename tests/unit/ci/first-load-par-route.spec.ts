@@ -55,6 +55,16 @@ describe("first-load-par-route (manifeste factice)", () => {
     expect(plafondDeRoute("/blog")).toBeNull();
   });
 
+  it("signale un chunk listé mais absent du disque (mesure sous-estimée)", () => {
+    ecrire(
+      "server/app/apporteur/absent/page_client-reference-manifest.js",
+      manifeste("/apporteur/absent/page", ["static/chunks/fantome.js"]),
+    );
+    const ligne = mesurer(dir).find((r: { route: string }) => r.route === "/apporteur/absent");
+    expect(ligne.absents).toBe(1);
+    expect(formater([ligne])).toContain("mesure sous-estimée");
+  });
+
   it("build absent : aucune ligne, pas d'exception", () => {
     expect(mesurer(path.join(dir, "inexistant"))).toEqual([]);
   });

@@ -64,8 +64,18 @@ export function mesurer(dossierBuild) {
       for (const liste of Object.values(m.entryJSFiles ?? {}))
         for (const x of liste) if (x.endsWith(".js")) fichiers.add(x);
       let total = 0;
-      for (const x of fichiers) total += taille(x);
-      lignes.push({ route, ko: +(total / 1024).toFixed(1), chunks: fichiers.size, plafond });
+      let absents = 0;
+      for (const x of fichiers) {
+        total += taille(x);
+        if (!fs.existsSync(path.join(next, x))) absents++;
+      }
+      lignes.push({
+        route,
+        ko: +(total / 1024).toFixed(1),
+        chunks: fichiers.size,
+        absents,
+        plafond,
+      });
     }
   }
   return lignes.sort((a, b) => a.route.localeCompare(b.route));
@@ -74,7 +84,9 @@ export function mesurer(dossierBuild) {
 export function formater(lignes) {
   const l = ["route | Ko gz | plafond | état", "--- | --- | --- | ---"];
   for (const r of lignes)
-    l.push(`${r.route} | ${r.ko} | ${r.plafond} | ${r.ko > r.plafond ? "au-dessus (info)" : "ok"}`);
+    l.push(
+      `${r.route} | ${r.ko} | ${r.plafond} | ${r.ko > r.plafond ? "au-dessus (info)" : "ok"}${r.absents ? ` | ${r.absents} chunk(s) absent(s) : mesure sous-estimée` : ""}`,
+    );
   return l.join("\n");
 }
 
@@ -83,7 +95,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const dir = args.find((a) => !a.startsWith("--")) ?? ".";
   const lignes = mesurer(dir);
   if (!lignes.length)
-    console.warn("Aucune route mesurée : build absent ou manifestes introuvables.");
+    console.error("Aucune route mesurée : build absent ou manifestes introuvables.");
   console.log(args.includes("--json") ? JSON.stringify(lignes, null, 1) : formater(lignes));
-  console.log("\nInformatif : non bloquant (ADR 0084, mesure avant blocage).");
+  // stderr : la sortie --json reste du JSON valide.
+  console.error("\nInformatif : non bloquant (ADR 0084, mesure avant blocage).");
 }
