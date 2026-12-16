@@ -13,12 +13,14 @@ import { Prisma, EmailLogStatus, type PrismaClient } from "../../../../prisma/ge
 import { adminPath } from "@/lib/admin-path";
 import { destinataireRapportHebdo } from "@/lib/destinataires-internes";
 import { PAGES_STRATEGIQUES } from "../inspection/priorites";
+import { CLE_APPARENCES, type ValeurApparences } from "../ingestion/apparences";
 import { enDate, enJour } from "../ingestion/dates";
 import { buildStub, pilotageSeoActif } from "../interrupteur";
 import { collecterSectionPilotage } from "../rapport-donnees";
 import { HOTE_PAR_DEFAUT, requeteBornee, type Fetcher } from "../sondes/http";
 import { construireCourrielAlertes } from "./courriel";
 import {
+  alertesApparences,
   alertesChute,
   alertesCollecte,
   alertesDepense,
@@ -252,6 +254,13 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     };
   });
 
+  const apparences = await sans<ValeurApparences | null>(async () => {
+    if (env["GSC_APPARENCES_ENABLED"] !== "true") return null;
+    const ligne = await d.prisma.contentGenConfig.findUnique({ where: { key: CLE_APPARENCES } });
+    const v = ligne?.value as ValeurApparences | null | undefined;
+    return v && typeof v === "object" && typeof v.debut === "string" ? v : null;
+  });
+
   const [pages, depense] = await Promise.all([
     sans(() => sonderPages(fetcher, pause)),
     sans(() => (d.lireDepense ?? (() => lireDepenseReelle(d.prisma, maintenant)))()),
@@ -261,6 +270,7 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     ...alertesPagesEnPanne(pages),
     ...alertesDesindexation(inspections, maintenant),
     ...alertesChute(donnees?.courante ?? null, donnees?.precedente ?? null),
+    ...alertesApparences(apparences),
     ...alertesExploration(statsExploration, maintenant),
     ...alertesSondeurRobots(sondeurRobots, maintenant),
     ...alertesCollecte(runs, maintenant),

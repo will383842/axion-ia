@@ -164,6 +164,61 @@ describe("apparences", () => {
   });
 });
 
+describe("apparences : relevé court (P-gsc-3)", () => {
+  it("requête courte en all, 10 jours, jours incomplets exclus, relevé 90 j inchangé", async () => {
+    const store = new Map<string, unknown>();
+    const prisma = {
+      contentGenConfig: {
+        upsert: vi.fn(
+          async ({ where, create }: { where: { key: string }; create: { value: unknown } }) => {
+            store.set(where.key, create.value);
+          },
+        ),
+      },
+    } as unknown as DepsApparences["prisma"];
+    const appels: GscSearchAnalyticsParams[] = [];
+    const recherche = vi.fn(async (p: GscSearchAnalyticsParams): Promise<GscLotResultat> => {
+      appels.push(p);
+      if (p.dataState === "all") {
+        return {
+          etat: "ok",
+          complet: true,
+          premierJourIncomplet: "2026-11-27",
+          rows: [
+            { keys: ["2026-11-25", "X"], clicks: 1, impressions: 50, ctr: 0, position: 1 },
+            { keys: ["2026-11-27", "X"], clicks: 1, impressions: 3, ctr: 0, position: 1 },
+            { keys: ["2026-11-28", "X"], clicks: 1, impressions: 2, ctr: 0, position: 1 },
+          ],
+        };
+      }
+      return ok([{ keys: ["2026-11-20", "X"], clicks: 2, impressions: 9, ctr: 0.2, position: 4 }]);
+    });
+    await tacheApparences({
+      prisma,
+      recherche,
+      env,
+      maintenant: () => new Date("2026-11-28T10:00:00Z"),
+    });
+    const courts = appels.filter((p) => p.dataState === "all");
+    expect(courts.length).toBeGreaterThan(0);
+    expect(courts[0]!.dimensions).toEqual(["date", "searchAppearance"]);
+    expect(courts[0]!.startDate).toBe("2026-11-19");
+    expect(courts[0]!.endDate).toBe("2026-11-28");
+    const finals = appels.filter((p) => p.dataState === "final");
+    expect(finals.every((p) => p.startDate === "2026-08-28")).toBe(true);
+    const v = store.get("gsc:apparences") as {
+      types: Record<string, { lignes: unknown[] }>;
+      court: {
+        premierJourIncomplet: string;
+        types: Record<string, { lignes: { date: string }[] }>;
+      };
+    };
+    expect(v.types["web"]?.lignes).toHaveLength(1);
+    expect(v.court.premierJourIncomplet).toBe("2026-11-27");
+    expect(v.court.types["web"]?.lignes.map((l) => l.date)).toEqual(["2026-11-25"]);
+  });
+});
+
 describe("les lecteurs ne lisent que web", () => {
   it.each([
     "opportunites/tache.ts",

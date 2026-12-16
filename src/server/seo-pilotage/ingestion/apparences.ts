@@ -23,6 +23,8 @@ import { ajouterJours, enJour } from "./dates";
 
 export const CLE_APPARENCES = "gsc:apparences";
 export const JOURS_APPARENCES = 90;
+/** Relevé court : nombre de jours lus, en `dataState: all`. */
+export const JOURS_APPARENCES_COURT = 10;
 /** Borne dure par type : jamais plus de lignes que ça dans la ligne de config. */
 export const LIGNES_MAX_PAR_TYPE = 2000;
 /** Les données finales ont ~3 jours de retard : la fenêtre se termine à J-3. */
@@ -41,11 +43,22 @@ export interface ApparencesType {
   readonly lignes: ReadonlyArray<LigneApparence>;
 }
 
+/** Relevé court (P-gsc-3) : 10 derniers jours en `dataState: all`, jours incomplets déjà écartés. */
+export interface ApparencesCourt {
+  readonly debut: string;
+  readonly fin: string;
+  /** Premier jour incomplet signalé par l'API (jours >= ce jour écartés), si fourni. */
+  readonly premierJourIncomplet?: string;
+  readonly types: Readonly<Record<string, ApparencesType>>;
+}
+
 export interface ValeurApparences {
   readonly calculeLe: string;
   readonly debut: string;
   readonly fin: string;
   readonly types: Readonly<Record<string, ApparencesType>>;
+  /** Optionnel : absent tant que le relevé court n'a pas tourné ou a été refusé. */
+  readonly court?: ApparencesCourt;
 }
 
 export interface DepsApparences {
@@ -79,6 +92,36 @@ function lignes(r: GscLotResultat, parDate: boolean): LigneApparence[] {
   return out;
 }
 
+/** Relevé court : date × apparence, `all`, sans les jours >= `first_incomplete_date`. `null` = non disponible. */
+async function releveCourt(
+  recherche: NonNullable<DepsApparences["recherche"]>,
+  aujourdhui: string,
+): Promise<ApparencesCourt | null> {
+  const fin = aujourdhui;
+  const debut = ajouterJours(fin, -(JOURS_APPARENCES_COURT - 1));
+  const base = { startDate: debut, endDate: fin, dataState: "all" as const, rowLimit: 5000 };
+  const types: Record<string, ApparencesType> = {};
+  let premier: string | undefined;
+  for (const type of TYPES_RECHERCHE as ReadonlyArray<GscTypeRecherche>) {
+    const r = await recherche({ ...base, type, dimensions: ["date", "searchAppearance"] });
+    if (r.etat === "quota" || r.etat === "refus" || r.etat === "identifiants_absents") return null;
+    if (r.etat !== "ok") {
+      types[type] = { etat: "indisponible", parDate: false, lignes: [] };
+      continue;
+    }
+    if (r.premierJourIncomplet && (!premier || r.premierJourIncomplet < premier)) {
+      premier = r.premierJourIncomplet;
+    }
+    types[type] = { etat: "ok", parDate: true, lignes: lignes(r, true) };
+  }
+  if (premier) {
+    for (const [t, v] of Object.entries(types)) {
+      types[t] = { ...v, lignes: v.lignes.filter((l) => l.date !== null && l.date < premier!) };
+    }
+  }
+  return { debut, fin, ...(premier ? { premierJourIncomplet: premier } : {}), types };
+}
+
 export async function tacheApparences(deps: DepsApparences): Promise<IssueApparences> {
   if ((deps.env ?? process.env)["GSC_APPARENCES_ENABLED"] !== "true") {
     return { issue: "saute", motif: "eteinte" };
@@ -108,11 +151,13 @@ export async function tacheApparences(deps: DepsApparences): Promise<IssueAppare
         ? { etat: "ok", parDate, lignes: lignes(r, parDate) }
         : { etat: "indisponible", parDate: false, lignes: [] };
   }
+  const court = await releveCourt(recherche, enJour(maintenant));
   const valeur: ValeurApparences = {
     calculeLe: maintenant.toISOString(),
     debut,
     fin,
     types,
+    ...(court ? { court } : {}),
   };
   const json = JSON.parse(JSON.stringify(valeur)) as object;
   await deps.prisma.contentGenConfig.upsert({

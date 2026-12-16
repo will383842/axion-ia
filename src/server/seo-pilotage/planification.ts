@@ -52,8 +52,8 @@ export const PATTERN_SEO_SONDES = "7 9 * * 2";
 export const PATTERN_SEO_LIENS = "37 11 1 * *";
 /** Types de recherche image/vidéo/Discover/Actualités (lot 24) : tous les jours, 07 h 17 à Paris, après l'ingestion web de 06 h 37. Éteinte par `GSC_TYPES_ENABLED`. */
 export const PATTERN_SEO_GSC_TYPES = "17 7 * * *";
-/** Apparences dans les résultats (lot 24) : le mardi, 07 h 27 à Paris. Éteinte par `GSC_APPARENCES_ENABLED`. */
-export const PATTERN_SEO_APPARENCES = "27 7 * * 2";
+/** Apparences dans les résultats (lot 24, P-gsc-3) : tous les jours, 07 h 27 à Paris (relevé court de 10 jours pour voir une chute en 24-48 h). Éteinte par `GSC_APPARENCES_ENABLED`. */
+export const PATTERN_SEO_APPARENCES = "27 7 * * *";
 /** Hôte (lot 25) : tous les jours, 07 h 27 à Paris ; jamais sur la minute 0. Éteinte par `HOTE_ENABLED`. */
 export const PATTERN_SEO_HOTE = "27 7 * * *";
 /** Contrôle des images (lot 30) : le lundi, 12 h 07 à Paris, après la citabilité de 11 h 37 ; jamais sur la minute 0. Éteint par `CONTROLE_IMAGES_ENABLED`. */
