@@ -25,6 +25,7 @@
  * les deux sens, cf. AGENTS.md).
  */
 
+import { AsyncLocalStorage } from "node:async_hooks";
 import { UnrecoverableError } from "bullmq";
 
 export const DELAI_JOB_DEFAUT_MS = 20 * 60_000;
@@ -52,23 +53,35 @@ export class DelaiJobDepasseError extends UnrecoverableError {
   }
 }
 
-/** Jobs dont le travail tourne encore ; l'entrée disparaît quand il se termine. */
-const enCours = new Map<string, { controller: AbortController; delaiMs: number }>();
+/**
+ * Contexte du job, porté par la chaîne asynchrone de son travail : aucune table
+ * partagée à tenir à jour ni à vider.
+ */
+const contexte = new AsyncLocalStorage<{
+  jobId: string;
+  controller: AbortController;
+  delaiMs: number;
+}>();
+
+function contexteDuJob(jobId: string) {
+  const e = contexte.getStore();
+  return e?.jobId === jobId ? e : undefined;
+}
 
 /** Signal d'annulation du job en cours (undefined hors délai géré). */
 export function signalDuJob(jobId: string): AbortSignal | undefined {
-  return enCours.get(jobId)?.controller.signal;
+  return contexteDuJob(jobId)?.controller.signal;
 }
 
 /** Message d'échec à enregistrer si le délai du job est dépassé, sinon null. */
 export function messageDelaiDepasse(jobId: string): string | null {
-  const e = enCours.get(jobId);
+  const e = contexteDuJob(jobId);
   return e?.controller.signal.aborted ? new DelaiJobDepasseError(e.delaiMs).message : null;
 }
 
 /** À appeler avant toute écriture irréversible : lève si le délai est dépassé. */
 export function leverSiDelaiDepasse(jobId: string): void {
-  const e = enCours.get(jobId);
+  const e = contexteDuJob(jobId);
   if (e?.controller.signal.aborted) throw new DelaiJobDepasseError(e.delaiMs);
 }
 
@@ -79,18 +92,11 @@ export async function executerAvecDelai<T>(
   onDelai: () => Promise<void>,
 ): Promise<T> {
   const controller = new AbortController();
-  enCours.set(jobId, { controller, delaiMs });
   let minuteur: ReturnType<typeof setTimeout> | undefined;
-  const travailEnCours = travail(controller.signal);
-  // Le travail abandonné peut échouer plus tard : on évite le rejet non géré,
-  // et on libère l'entrée seulement quand il est vraiment terminé.
-  const termine = travailEnCours.then(
-    () => undefined,
-    () => undefined,
+  // Si le travail abandonné échoue plus tard, Promise.race l'a déjà pris en charge.
+  const travailEnCours = contexte.run({ jobId, controller, delaiMs }, () =>
+    travail(controller.signal),
   );
-  void termine.then(() => {
-    if (enCours.get(jobId)?.controller === controller) enCours.delete(jobId);
-  });
   const depasse = new Promise<never>((_, rejeter) => {
     minuteur = setTimeout(() => {
       controller.abort();
