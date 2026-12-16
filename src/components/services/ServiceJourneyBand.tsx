@@ -91,14 +91,14 @@ export function ServiceJourneyBand({
                     // inutile pour le crawl, et confuse au clavier).
                     <span
                       aria-current="page"
-                      className="bg-terracotta/10 text-terracotta-deep rounded-full px-3 py-1 font-semibold"
+                      className="bg-terracotta/10 text-terracotta-deep inline-flex min-h-11 items-center rounded-full px-3 font-semibold"
                     >
                       {label}
                     </span>
                   ) : (
                     <Link
                       href={s.href as never}
-                      className="text-fg-soft hover:text-terracotta-deep hover:bg-terracotta/5 rounded-full px-3 py-1 underline-offset-4 transition hover:underline"
+                      className="text-fg-soft hover:text-terracotta-deep hover:bg-terracotta/5 inline-flex min-h-11 items-center rounded-full px-3 underline-offset-4 transition hover:underline"
                     >
                       {label}
                     </Link>
@@ -113,7 +113,7 @@ export function ServiceJourneyBand({
             Vous ne savez pas par où commencer ?{" "}
             <Link
               href="/journee-ia"
-              className="text-terracotta font-semibold underline underline-offset-4"
+              className="text-terracotta inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
             >
               Audit IA le matin, formation de vos équipes l’après-midi : la Journée IA
             </Link>
