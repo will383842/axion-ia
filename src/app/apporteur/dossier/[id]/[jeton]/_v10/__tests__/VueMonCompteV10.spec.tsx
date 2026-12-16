@@ -110,9 +110,9 @@ describe("Mon compte V10 : les cartes", () => {
     expect(t).toContain("Accès");
     expect(t).toContain("Suppression");
     expect(t).toContain("10 ans après la clôture");
-    expect(t).toContain("au plus tard 5 ans");
-    expect(t).toContain("6 mois après le refus");
-    expect(t).toContain("24 mois sans activité");
+    expect(t).toContain("le temps de notre relation et des obligations légales");
+    const rgpd = t.slice(t.indexOf("Mes données personnelles"), t.indexOf("Mes documents"));
+    expect(rgpd).not.toMatch(/6 mois|24 mois|5 ans/);
     expect(html).toContain(`${BASE}/aide?sujet=autre`);
     expect(t.indexOf("Mes données personnelles")).toBeLessThan(t.indexOf("Mes documents"));
   });
@@ -121,6 +121,7 @@ describe("Mon compte V10 : les cartes", () => {
     const html = await rendre(CTX_CONSOLE);
     expect(texte(html)).toContain("Mes données personnelles");
     expect(html).not.toContain("/aide?sujet=autre");
+    expect(html).not.toContain("/fr/politique-confidentialite");
   });
 
   it("Ma photo et Ma page mènent à Ma page (DS-18 pas livré)", async () => {

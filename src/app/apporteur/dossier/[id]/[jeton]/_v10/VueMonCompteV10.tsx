@@ -13,12 +13,7 @@ import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-car
 import { depotAutorise } from "@/features/apporteurs-reseau/dossier-ferme";
 import type { PieceVue } from "@/features/apporteurs-reseau/donnees";
 import { AIDE_PIECE, LIBELLE_PIECE, PIECES_VIGILANCE } from "@/features/apporteurs-reseau/regles";
-import {
-  DUREE_COMPTABLE_ANS,
-  DUREE_CONTRAT_TERMINE_ANS,
-  DUREE_INACTIF_MOIS,
-  DUREE_REFUSE_MOIS,
-} from "@/features/apporteurs-reseau/purge-rgpd-regles";
+import { DUREE_COMPTABLE_ANS } from "@/features/apporteurs-reseau/purge-rgpd-regles";
 import { dateFrancaise, libelleMotif } from "@/features/apporteurs-reseau/signature-regles";
 
 import { DepotPiece } from "../DepotPiece";
@@ -239,9 +234,7 @@ export async function VueMonCompteV10({
           <h3 className="text-fg text-[18px] font-bold">{T.donnees.durees.titre}</h3>
           <ul className="text-fg-soft grid gap-1 text-[18px] leading-relaxed">
             <li>{T.donnees.durees.comptable(DUREE_COMPTABLE_ANS)}</li>
-            <li>{T.donnees.durees.contrat(DUREE_CONTRAT_TERMINE_ANS)}</li>
-            <li>{T.donnees.durees.refuse(DUREE_REFUSE_MOIS)}</li>
-            <li>{T.donnees.durees.inactif(DUREE_INACTIF_MOIS)}</li>
+            <li>{T.donnees.durees.autres}</li>
           </ul>
         </div>
         {lien(`${espace}/aide?sujet=autre`, T.donnees.demander)}

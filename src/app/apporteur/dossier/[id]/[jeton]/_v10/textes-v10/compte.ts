@@ -73,16 +73,14 @@ export const TEXTES_COMPTE_V10 = {
     suppression: {
       titre: "Suppression",
       texte:
-        "Vous pouvez demander l'effacement de vos données. Nous le traitons à la main, sauf ce que la loi nous oblige à garder (factures, contrat signé).",
+        "Vous pouvez demander l'effacement de vos données. Nous répondons dans le délai légal d'un mois (prolongeable de deux mois), dans les limites de nos obligations légales : factures et contrat signé sont gardés.",
     },
     durees: {
       titre: "Durées de conservation",
       comptable: (ans: number) =>
         `Factures, relevés et contrat signé : ${ans} ans après la clôture de l'exercice.`,
-      contrat: (ans: number) =>
-        `Pièce d'identité et RIB après la fin du contrat : au plus tard ${ans} ans.`,
-      refuse: (mois: number) => `Dossier refusé : ${mois} mois après le refus.`,
-      inactif: (mois: number) => `Dossier jamais signé et inactif : ${mois} mois sans activité.`,
+      autres:
+        "Pièces d'identité et RIB : gardées chiffrées le temps de notre relation et des obligations légales et comptables.",
     },
     demander: "Faire une demande sur mes données",
     politique: "Lire la politique de confidentialité",
