@@ -499,7 +499,8 @@ export async function reserveCostCap(
   } catch (err) {
     if (err instanceof ProviderError) throw err;
     const code = err instanceof Error && "code" in err ? (err as { code: string }).code : "";
-    if (code === "P2021" || code === "P2010") {
+    // P2021 seul : P2010 (requête brute échouée) peut être une vraie panne SQL, à ne pas taire.
+    if (code === "P2021") {
       warnCostGuardBypassed(provider, "reserveCostCap: table absente");
       return 0;
     }
