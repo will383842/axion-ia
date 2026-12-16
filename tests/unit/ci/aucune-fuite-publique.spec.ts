@@ -160,12 +160,18 @@ function lignesDeCode(texte: string): { n: number; t: string }[] {
 
 type L = { n: number; t: string };
 
-/** Secrets déclarés dans un bloc `env:` (`NOM: ${{ secrets.X }}`), pour les lignes données. */
+/** Remplace, avant le découpage, une expression `${{ }}` qui cite un secret. */
+const MARQUEUR_SECRET = "__EXPR_SECRET__";
+
+/**
+ * Secrets déclarés dans un bloc `env:` (`NOM: ${{ secrets.X }}`), pour les lignes données.
+ * Toute expression `${{ }}` qui contient `secrets.` compte, repli compris (`${{ secrets.A || secrets.B }}`).
+ */
 function secretsDeclares(lignes: L[]): string[] {
   const noms: string[] = [];
   for (const { t } of lignes) {
     const m =
-      /^\s*(?:-\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*:\s*["']?\$\{\{\s*secrets\.[A-Za-z0-9_]+\s*\}\}/.exec(
+      /^\s*(?:-\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*:\s*["']?\$\{\{[^}]*\bsecrets\.[A-Za-z0-9_]+[^}]*\}\}/.exec(
         t,
       );
     if (m?.[1]) noms.push(m[1]);
@@ -465,18 +471,23 @@ export function analyser(texte: string): Constat[] {
     for (const c of cmds) {
       if (/^\s*[A-Za-z_][A-Za-z0-9_]*\s*:\s*\$\{\{/.test(c.t) && !/\brun\s*:/.test(c.t)) continue; // déclaration d'env
       const cite_ = (x: string) =>
-        /\$\{\{\s*secrets\./.test(x) ||
+        /\$\{\{[^}]*\bsecrets\./.test(x) ||
+        x.includes(MARQUEUR_SECRET) ||
         [...secrets].some((nom) => new RegExp(`\\$\\{?${nom}\\b`).test(x));
       if (!cite_(c.t)) continue;
       // La source du flux est le secret lui-même (echo, printf, cat, ici-chaîne), puis un outil de
       // transformation ; ou une sous-chaîne `${NOM:0:4}`. Un secret passé à curl ne compte pas.
       // Une commande se coupe d'abord sur `;`, `&&`, `||` et sur les parenthèses / apostrophes inverses
       // (substitution `$(echo "$X" | base64)`), puis chaque morceau sur `|`.
+      // Les `||` et `&&` d'une expression `${{ }}` ne coupent rien : on la remplace d'abord par un
+      // marqueur (qui garde « contient un secret »). En tête de morceau, `then`, `do`, `else`, `{`
+      // et `(` précèdent la vraie commande : on les retire avant de chercher echo, printf ou cat.
       const morceaux = c.t
         .replace(/^(?:-\s+)?(?:run\s*:\s*\|?\s*)?/, "")
+        .replace(/\$\{\{[^}]*\}\}/g, (e) => (/\bsecrets\./.test(e) ? MARQUEUR_SECRET : "__EXPR__"))
         .replace(/\$\(|`|\(|\)/g, ";")
         .split(/&&|\|\||;/)
-        .map((x) => x.trim());
+        .map((x) => x.trim().replace(/^(?:(?:then|do|else)\b\s*|[{(]\s*)+/, ""));
       const outil = /\b(?:base64|cut|xxd|rev|od)\b/;
       const source = (x: string) => /^(?:echo|printf|cat)\b|<<</.test(x);
       const transforme =
@@ -660,6 +671,32 @@ describe("workflows : aucune fuite publique", () => {
       expect(regles(`${ENTETE}${env}        run: true; echo "$JETON" | cut -c1-4\n`)).toContain(
         "secret-transforme",
       );
+    });
+
+    it("5 rouge. env défini par une expression avec repli : ${{ secrets.A || secrets.B }}", () => {
+      const yml = `${ENTETE}      - env:\n          JETON: \${{ secrets.A || secrets.B }}\n        run: echo "$JETON" | base64\n`;
+      expect(regles(yml)).toContain("secret-transforme");
+    });
+
+    it("5 rouge. le || d'une expression ${{ }} ne coupe pas la commande", () => {
+      const yml = `${ENTETE}      - run: echo "\${{ secrets.A || secrets.B }}" | base64\n`;
+      expect(regles(yml)).toContain("secret-transforme");
+      const et = `${ENTETE}      - run: echo "\${{ secrets.A && secrets.B }}" | cut -c1-4\n`;
+      expect(regles(et)).toContain("secret-transforme");
+    });
+
+    it("5 rouge. then, do, else, { et ( en tête de morceau n'abritent pas la commande", () => {
+      const env = `      - env:\n          JETON: \${{ secrets.JETON }}\n`;
+      for (const corps of [
+        'if true; then echo "$JETON" | base64; fi',
+        'for i in 1; do echo "$JETON" | cut -c1-4; done',
+        'if false; then true; else echo "$JETON" | base64; fi',
+        '{ echo "$JETON" | base64; }',
+        '(echo "$JETON" | base64)',
+      ])
+        expect(regles(`${ENTETE}${env}        run: ${corps}\n`), corps).toContain(
+          "secret-transforme",
+        );
     });
 
     it("5 vert. un secret simplement passé en variable n'est pas transformé", () => {
