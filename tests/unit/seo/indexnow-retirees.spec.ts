@@ -1,7 +1,7 @@
 /**
  * IndexNow : signaler les adresses retirées du plan du site (P-bing-4).
  */
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import {
   PLAFOND_RETIREES,
   adressesRetirees,
@@ -14,6 +14,7 @@ import {
   retireesEnAttente,
   type EtatEnvois,
 } from "@/lib/seo/indexnow-delta";
+import { verifierRetirees } from "../../../scripts/daily-indexnow-resubmit";
 
 const NOW = new Date("2026-12-16T02:00:00Z");
 const u = (i: number) => `https://axion-ia.com/p/${i}`;
@@ -178,5 +179,78 @@ describe("chute du plan : référence figée au plus 3 jours", () => {
   it("l'état de chute survit à la sérialisation", () => {
     const e = { ...avecPlan(plan(3)), chuteDepuis: { jour: "2026-12-16", taille: 2 } };
     expect(lireEtat(JSON.stringify(e))?.chuteDepuis).toEqual({ jour: "2026-12-16", taille: 2 });
+  });
+});
+
+describe("attente séparée du plan : pas de fausse chute le lendemain", () => {
+  it("chute acceptée, attente passée à appliquerRetirees, jour suivant sans chute", () => {
+    const jour = (n: number) => new Date(`2026-12-${String(16 + n)}T02:00:00Z`);
+    let etat = avecPlan(plan(100));
+    const courant = plan(50);
+    for (const n of [0, 1, 2]) {
+      etat = appliquerRetirees(etat, courant, [], false, true, jour(n));
+    }
+    const c = choisirRetirees(etat, courant, jour(3));
+    expect(c.chuteAcceptee).toBe(true);
+    expect(c.candidates).toHaveLength(50);
+    // Lot refusé : les 50 restent en attente, mais le plan de référence = plan courant.
+    const attente = retireesEnAttente(c.candidates, new Map(), [], false);
+    etat = appliquerRetirees(etat, courant, [], false, false, jour(3), attente);
+    expect(etat.planPrecedent).toEqual([...courant].sort());
+    expect(etat.retireesEnAttente).toHaveLength(50);
+    const lendemain = choisirRetirees(etat, courant, jour(4));
+    expect(lendemain.chute).toBe(false);
+    expect(lendemain.candidates).toHaveLength(50);
+  });
+
+  it("une adresse en attente revenue au plan est oubliée ; l'attente survit à la sérialisation", () => {
+    const etat = { ...avecPlan(plan(3)), retireesEnAttente: [u(1), u(7)] };
+    expect(choisirRetirees(etat, plan(3), NOW).candidates).toEqual([u(7)]);
+    expect(lireEtat(JSON.stringify(etat))?.retireesEnAttente).toEqual([u(1), u(7)]);
+  });
+
+  it("429, 403, 408 restent en attente ; 200 et 418 sont abandonnées", () => {
+    const codes = new Map([
+      [u(1), 429],
+      [u(2), 403],
+      [u(3), 408],
+      [u(4), 200],
+      [u(5), 418],
+    ]);
+    expect(retireesEnAttente([u(1), u(2), u(3), u(4), u(5)], codes, [], false)).toEqual([
+      u(1),
+      u(2),
+      u(3),
+    ]);
+  });
+});
+
+describe("verifierRetirees", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("HEAD en redirect manual, délai borné, hôte étranger écarté, plafond respecté", async () => {
+    const appels: Array<{ url: string; init: RequestInit }> = [];
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      appels.push({ url, init });
+      return { status: url.endsWith("/1") ? 200 : url.endsWith("/2") ? 301 : 410 };
+    });
+    const cands = [u(0), u(1), u(2), "https://autre.example/x", u(3)];
+    const r = await verifierRetirees(cands, "axion-ia.com", 2);
+    expect(r.retenues).toEqual([u(0), u(2)]);
+    expect(appels.map((a) => a.url)).not.toContain("https://autre.example/x");
+    for (const a of appels) {
+      expect(a.init.method).toBe("HEAD");
+      expect(a.init.redirect).toBe("manual");
+      expect(a.init.signal).toBeInstanceOf(AbortSignal);
+    }
+  });
+
+  it("erreur réseau ou délai : code -1, jamais retenue", async () => {
+    vi.stubGlobal("fetch", async () => {
+      throw new Error("timeout");
+    });
+    const r = await verifierRetirees([u(0)], "axion-ia.com", 5);
+    expect(r.retenues).toEqual([]);
+    expect(r.codes.get(u(0))).toBe(-1);
   });
 });

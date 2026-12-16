@@ -55,6 +55,11 @@ export interface EtatEnvois {
    * référence : aucune retirée n'est signalée (cache évincé ou premier passage).
    */
   readonly planPrecedent?: ReadonlyArray<string> | undefined;
+  /**
+   * Retirées vues mais pas encore signalées (lot refusé, plafond, vérification en échec) :
+   * champ SÉPARÉ du plan, pour ne jamais fausser la mesure de chute du lendemain.
+   */
+  readonly retireesEnAttente?: ReadonlyArray<string> | undefined;
   /** Adresse retirée → jour UTC de son signalement (une seule fois par adresse). */
   readonly retireesEnvoyees?: Record<string, string> | undefined;
   /**
@@ -83,6 +88,9 @@ export function lireEtat(brut: string | null | undefined): EtatEnvois | null {
       journal: Array.isArray(o.journal) ? o.journal : [],
       planPrecedent: Array.isArray(o.planPrecedent)
         ? o.planPrecedent.filter((u): u is string => typeof u === "string")
+        : undefined,
+      retireesEnAttente: Array.isArray(o.retireesEnAttente)
+        ? o.retireesEnAttente.filter((u): u is string => typeof u === "string")
         : undefined,
       retireesEnvoyees:
         typeof o.retireesEnvoyees === "object" && o.retireesEnvoyees !== null
@@ -221,6 +229,7 @@ export function appliquerEnvoi(
     journal: [...base.journal, entree].slice(-JOURNAL_MAX),
     // Conserve la mémoire des retirées : `appliquerRetirees` la met à jour.
     planPrecedent: base.planPrecedent,
+    retireesEnAttente: base.retireesEnAttente,
     retireesEnvoyees: base.retireesEnvoyees,
     chuteDepuis: base.chuteDepuis,
   };
@@ -248,6 +257,9 @@ export const SEUIL_CHUTE_PLAN = 0.2;
 
 /** Codes HTTP qui justifient de signaler une retirée. */
 export const CODES_RETIREE: ReadonlyArray<number> = [404, 410, 301, 308];
+
+/** Codes passagers (limite de débit, refus, délai) : l'adresse reste en attente, pas abandonnée. */
+export const CODES_EN_ATTENTE: ReadonlyArray<number> = [429, 403, 408];
 
 /** Jours de chute stable après lesquels le nouveau plan devient la référence. */
 export const JOURS_CHUTE_STABLE = 3;
@@ -326,7 +338,16 @@ export function choisirRetirees(
     }
   }
   const deja = etat?.retireesEnvoyees ?? {};
-  const candidates = adressesRetirees(precedent, courant).filter((u) => !(u in deja));
+  // Candidates = diff du plan + attente des jours précédents (hors adresses revenues au plan).
+  const present = new Set(courant);
+  const candidates = [
+    ...new Set([
+      ...adressesRetirees(precedent, courant),
+      ...(etat?.retireesEnAttente ?? []).filter((u) => !present.has(u)),
+    ]),
+  ]
+    .filter((u) => !(u in deja))
+    .sort();
   return { aSignaler: [], chute: false, sansReference: false, chuteAcceptee, candidates };
 }
 
@@ -345,9 +366,9 @@ export function retenirParCodeHttp(
 }
 
 /**
- * Retirées à garder en attente dans le plan de référence : celles qui n'ont pas été signalées
- * pour une raison passagère (lot refusé, au-delà du plafond, pas vérifiées, HEAD en erreur
- * ou sans réponse). Une adresse revenue en 200 ou à un autre code définitif est abandonnée.
+ * Retirées à garder en attente (champ `retireesEnAttente`) : celles qui n'ont pas été signalées
+ * pour une raison passagère (lot refusé, au-delà du plafond, pas vérifiées, HEAD en erreur,
+ * 429, 403, 408 ou sans réponse). Une adresse revenue en 200 ou à un autre code définitif est abandonnée.
  */
 export function retireesEnAttente(
   candidates: ReadonlyArray<string>,
@@ -359,7 +380,13 @@ export function retireesEnAttente(
   return candidates.filter((u) => {
     if (parties.has(u)) return false;
     const c = codes.get(u);
-    return c === undefined || c < 0 || c >= 500 || CODES_RETIREE.includes(c);
+    return (
+      c === undefined ||
+      c < 0 ||
+      c >= 500 ||
+      CODES_EN_ATTENTE.includes(c) ||
+      CODES_RETIREE.includes(c)
+    );
   });
 }
 
@@ -397,8 +424,11 @@ export function appliquerRetirees(
   return {
     ...etat,
     quota,
-    // Les retirées non signalées restent dans la référence : elles seront redemandées demain.
-    planPrecedent: chute ? etat.planPrecedent : [...new Set([...courant, ...enAttente])].sort(),
+    // Le plan de référence reste le plan seul ; l'attente a son propre champ.
+    planPrecedent: chute ? etat.planPrecedent : [...new Set(courant)].sort(),
+    retireesEnAttente: chute
+      ? etat.retireesEnAttente
+      : [...new Set(enAttente.filter((u) => !present.has(u)))].sort(),
     retireesEnvoyees: memoire,
     chuteDepuis,
   };

@@ -206,11 +206,12 @@ async function pingBatch(urls: string[], host: string, key: string): Promise<str
 }
 
 /** Code HTTP actuel d'une adresse, sans suivre les redirections (un 301 doit rester un 301). */
-async function codeHttp(url: string): Promise<number> {
+export async function codeHttp(url: string): Promise<number> {
   try {
     const res = await fetch(url, {
       method: "HEAD",
       redirect: "manual",
+      signal: AbortSignal.timeout(10_000),
       headers: { "User-Agent": "axion-ia-indexnow-resubmit-bot/1.0" },
     });
     return res.status;
@@ -220,7 +221,7 @@ async function codeHttp(url: string): Promise<number> {
 }
 
 /** Vérifie les candidates par petits groupes ; s'arrête dès que le plafond de retenues est atteint. */
-async function verifierRetirees(
+export async function verifierRetirees(
   candidates: ReadonlyArray<string>,
   host: string,
   plafond: number,
