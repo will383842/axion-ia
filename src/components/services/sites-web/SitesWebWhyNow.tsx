@@ -39,9 +39,7 @@ export function SitesWebWhyNow({ isFr }: SitesWebWhyNowProps): ReactNode {
     {
       icon: BadgeCheck,
       headline: isFr ? "Forfait fixe, pas un pari" : "Fixed fee, not a bet",
-      sub: isFr
-        ? "Devis écrit sous 24-48 h, vous possédez le code."
-        : "Written quote in 24-48 h, you own the code.",
+      sub: isFr ? "Devis écrit, vous possédez le code." : "Written quote, you own the code.",
     },
   ];
 

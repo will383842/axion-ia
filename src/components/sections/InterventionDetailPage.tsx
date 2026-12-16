@@ -339,10 +339,10 @@ export function InterventionDetailPage({ slug, locale }: Props): ReactNode {
             ? isBookable
               ? prixVisible
                 ? `${priceFr} pour ${config.groupSizeFr.toLowerCase()}. Réservez directement votre date sur le calendrier. Acompte 50 % à la confirmation du créneau, solde après l'intervention.`
-                : "Sur devis. Réservez un appel : le devis et le planning suivent sous 48 h ouvrées."
+                : "Sur devis. Réservez un appel : le devis et le planning suivent, sans engagement."
               : prixVisible
-                ? `${priceFr} pour ${config.groupSizeFr.toLowerCase()}. Un échange gratuit où l'on cadre votre besoin, devis et planning sous 48 h ouvrées. Aucun engagement avant signature.`
-                : `Sur devis selon votre contexte. Un échange gratuit où l'on cadre votre besoin, devis et planning sous 48 h ouvrées. Aucun engagement avant signature.`
+                ? `${priceFr} pour ${config.groupSizeFr.toLowerCase()}. Un échange gratuit où l'on cadre votre besoin, devis et planning ensuite. Aucun engagement avant signature.`
+                : `Sur devis selon votre contexte. Un échange gratuit où l'on cadre votre besoin, devis et planning ensuite. Aucun engagement avant signature.`
             : isBookable
               ? prixVisible
                 ? `${priceEn} for ${config.groupSizeEn.toLowerCase()}. Book your date directly on the calendar. 50 % deposit on slot confirmation, balance after the session.`

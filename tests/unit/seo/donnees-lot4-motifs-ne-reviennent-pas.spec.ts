@@ -104,6 +104,11 @@ const MOTIFS: ReadonlyArray<readonly [string, RegExp]> = [
   ["« devis ferme » (devis écrit)", /devis ferme|fast firm quote|firm quote/i],
   ["durée « 2 à 4 h » de l'audit (aucune durée publique)", /2 à 4 ?h\b/i],
   [
+    "délai de devis chiffré « 48 h » / « 24-48 h » (délai précisé au devis)",
+    /sous 48 ?h|24-48 ?h|within 48 ?h|in 24-48/i,
+  ],
+  ["durée « 45 minutes » du premier échange", /Diagnostic IA de 45 min|45 minutes/i],
+  [
     "« Île-de-France en priorité » (E1)",
     /Île-de-France en priorité|Paris and Greater Paris first|premier terrain/i,
   ],

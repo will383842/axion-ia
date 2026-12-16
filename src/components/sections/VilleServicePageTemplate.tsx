@@ -235,7 +235,7 @@ export async function buildPageMetadata(
         isFr,
       })
     : isFr
-      ? `Axion-IA.com délivre ${meta.nameFr.toLowerCase()} à ${ville.nameFr} sur site. Devis sous 48 h ouvrées, calendrier en temps réel, vous gardez la main sur vos données.`
+      ? `Axion-IA.com délivre ${meta.nameFr.toLowerCase()} à ${ville.nameFr} sur site. Devis écrit, calendrier en temps réel, vous gardez la main sur vos données.`
       : `Axion-IA.com delivers ${meta.nameEn.toLowerCase()} in ${ville.nameFr} on site. Quote within 48 business hours, real-time calendar, you keep control of your data.`;
 
   const result = await buildProductMetadata({
@@ -807,8 +807,8 @@ export async function renderVilleServicePage({
         description={
           isSitesWeb
             ? isFr
-              ? `Un appel pour cadrer votre site ou plateforme à ${ville.nameFr} : on identifie les briques IA à plus fort ROI, puis devis écrit à partir de 24-48 h selon la complexité du projet. Code et données à vous.`
-              : `A call to scope your site or platform in ${ville.nameFr}: we identify the highest-ROI AI bricks, then a written quote from 24-48 h depending on project complexity. Code and data yours.`
+              ? `Un appel pour cadrer votre site ou plateforme à ${ville.nameFr} : on identifie les briques IA à plus fort ROI, puis devis écrit, délai précisé au devis. Code et données à vous.`
+              : `A call to scope your site or platform in ${ville.nameFr}: we identify the highest-ROI AI bricks, then a written quote, timeline set out in the quote. Code and data yours.`
             : isFr
               ? `Réservez un appel pour cadrer ${meta.nameFr.toLowerCase()} à ${ville.nameFr} : on identifie vos priorités IA, puis on planifie la suite ensemble.`
               : `Book a call to scope ${meta.nameEn.toLowerCase()} in ${ville.nameFr}: we identify your AI priorities, then plan the next steps together.`

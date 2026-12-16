@@ -15,6 +15,7 @@ import {
   remplacerJetons,
 } from "@/content/journee-ia-commun";
 
+import { PREMIER_CONTACT } from "@/content/offre";
 import { CONTENU as ACCUEIL } from "../_accueil/contenu";
 import { CONTENU as JOURNEE } from "../journee-ia/contenu";
 
@@ -117,6 +118,6 @@ export const FAQ = [
   {
     id: "faq-gratuit",
     question: "Y a-t-il un premier pas gratuit ?",
-    reponse: "Oui : un échange, en visio ou par téléphone, gratuit et sans engagement.",
+    reponse: `Oui : ${PREMIER_CONTACT}.`,
   },
 ] as const;

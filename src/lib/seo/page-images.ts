@@ -322,7 +322,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         altFr:
           "Portrait de Williams Jullin, fondateur d'Axion-IA.com. Illustration de la page des cas concrets.",
         altEn:
-          "Portrait of Williams, Axion-IA.com founder. Personally drives client AI missions and guarantees the authenticity of quantified results presented on Axion-IA.com.",
+          "Portrait of Williams, Axion-IA.com founder. The Axion-IA.com team delivers client AI missions.",
         width: 800,
         height: 1000,
       },
@@ -569,7 +569,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         altFr:
           "Williams, fondateur d'Axion-IA.com — engage la démarche qualité Qualiopi et garantit le sérieux des formations IA proposées aux entreprises françaises.",
         altEn:
-          "Williams, Axion-IA.com founder — drives the Qualiopi quality approach and guarantees the seriousness of the AI trainings offered to French companies.",
+          "Williams, Axion-IA.com founder — the team that delivers AI trainings for French companies.",
         width: 2048,
         height: 2048,
         slot: "portrait",
@@ -600,7 +600,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         altFr:
           "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan",
         altEn:
-          "Portrait of Williams, Axion-IA.com founder. Personally conducts strategic AI audits for French SME, mid-cap and large enterprise executives — AI mapping, quantified ROI, 6-12 month roadmap.",
+          "Portrait of Williams, Axion-IA.com founder. The Axion-IA.com team conducts strategic AI audits for French SME, mid-cap and large enterprise executives — AI mapping, quantified ROI, 6-12 month roadmap.",
         width: 800,
         height: 1000,
       },
@@ -652,7 +652,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         altFr:
           "Portrait de Williams Jullin, fondateur d'Axion-IA.com. Illustration de la page sur les agents IA.",
         altEn:
-          "Portrait of Williams, Axion-IA.com founder. Personally drives agentic AI projects for small business and SME executives — framework choice, orchestration, guardrails, secure production deployment.",
+          "Portrait of Williams, Axion-IA.com founder. The Axion-IA.com team drives agentic AI projects for small business and SME executives — framework choice, orchestration, guardrails, secure production deployment.",
         width: 800,
         height: 1000,
       },
@@ -710,7 +710,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         altFr:
           "Portrait de Williams Jullin, fondateur d'Axion-IA.com. Illustration de la page sur l'IA sur mesure.",
         altEn:
-          "Portrait of Williams, Axion-IA.com founder. Personally drives custom AI projects for small business and SME executives — business scoping, architecture choice, secure production deployment.",
+          "Portrait of Williams, Axion-IA.com founder. The Axion-IA.com team drives custom AI projects for small business and SME executives — business scoping, architecture choice, secure production deployment.",
         width: 800,
         height: 1000,
       },
@@ -739,7 +739,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         altFr:
           "Portrait de Williams Jullin, fondateur d'Axion-IA.com. Illustration de la page sur l'automatisation des processus.",
         altEn:
-          "Portrait of Williams, Axion-IA.com founder. Personally drives AI process automation projects for small business and SME executives — flow mapping, step-by-step ROI, change management.",
+          "Portrait of Williams, Axion-IA.com founder. The Axion-IA.com team drives AI process automation projects for small business and SME executives — flow mapping, step-by-step ROI, change management.",
         width: 800,
         height: 1000,
       },
@@ -768,7 +768,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         altFr:
           "Portrait de Williams Jullin, fondateur d'Axion-IA.com. Illustration de la page sur la structuration des données.",
         altEn:
-          "Portrait of Williams, Axion-IA.com founder. Personally drives AI data structuring projects for small business and SME executives — data audit, modeling, governance, progressive quality improvement.",
+          "Portrait of Williams, Axion-IA.com founder. The Axion-IA.com team drives AI data structuring projects for small business and SME executives — data audit, modeling, governance, progressive quality improvement.",
         width: 800,
         height: 1000,
       },
@@ -844,7 +844,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         altFr:
           "Portrait de Williams Jullin, fondateur d'Axion-IA.com. Illustration de la page sur les intégrations par API.",
         altEn:
-          "Portrait of Williams, Axion-IA.com founder. Personally drives API AI integration projects for small business and SME executives — architecture, security, LLM cost monitoring, fallbacks and guardrails.",
+          "Portrait of Williams, Axion-IA.com founder. The Axion-IA.com team drives API AI integration projects for small business and SME executives — architecture, security, LLM cost monitoring, fallbacks and guardrails.",
         width: 800,
         height: 1000,
       },
@@ -873,7 +873,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         altFr:
           "Portrait de Williams Jullin, fondateur d'Axion-IA.com. Illustration de la page sur le traitement de documents.",
         altEn:
-          "Portrait of Williams, Axion-IA.com founder. Personally drives AI document processing projects for small business and SME executives — architecture, multimodal LLM selection, extraction quality, human oversight.",
+          "Portrait of Williams, Axion-IA.com founder. The Axion-IA.com team drives AI document processing projects for small business and SME executives — architecture, multimodal LLM selection, extraction quality, human oversight.",
         width: 800,
         height: 1000,
       },
@@ -902,7 +902,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         altFr:
           "Portrait de Williams Jullin, fondateur d'Axion-IA.com. Illustration de la page sur l'intégration CRM et ERP.",
         altEn:
-          "Portrait of Williams, Axion-IA.com founder. Personally drives CRM and ERP AI integration projects for small business and SME executives — connectors, data mapping, quality oversight, commercial ROI.",
+          "Portrait of Williams, Axion-IA.com founder. The Axion-IA.com team drives CRM and ERP AI integration projects for small business and SME executives — connectors, data mapping, quality oversight, commercial ROI.",
         width: 800,
         height: 1000,
       },
@@ -931,7 +931,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         altFr:
           "Portrait de Williams Jullin, fondateur d'Axion-IA.com. Illustration de la page sur les chatbots.",
         altEn:
-          "Portrait of Williams, Axion-IA.com founder. Personally drives conversational AI chatbot projects for small business and SME executives — LLM selection, knowledge base, guardrails, production deployment.",
+          "Portrait of Williams, Axion-IA.com founder. The Axion-IA.com team drives conversational AI chatbot projects for small business and SME executives — LLM selection, knowledge base, guardrails, production deployment.",
         width: 800,
         height: 1000,
       },
@@ -960,7 +960,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         altFr:
           "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan",
         altEn:
-          "Portrait of Williams, Axion-IA.com founder. Personally conducts Targeted AI audits for small business and SME executives — department-by-department diagnosis, quantified use cases, 90-day action plan.",
+          "Portrait of Williams, Axion-IA.com founder. The Axion-IA.com team conducts Targeted AI audits for small business and SME executives — department-by-department diagnosis, quantified use cases, 90-day action plan.",
         width: 800,
         height: 1000,
       },
@@ -989,7 +989,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         altFr:
           "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan",
         altEn:
-          "Portrait of Williams, Axion-IA.com founder. Personally conducts Flash AI audits for small business and SME executives — accelerated diagnosis, AI use case prioritization, actionable recommendations.",
+          "Portrait of Williams, Axion-IA.com founder. The Axion-IA.com team conducts Flash AI audits for small business and SME executives — accelerated diagnosis, AI use case prioritization, actionable recommendations.",
         width: 800,
         height: 1000,
       },
@@ -1018,7 +1018,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         altFr:
           "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan",
         altEn:
-          "Portrait of Williams, Axion-IA.com founder. Personally conducts strategic AI audits for SME executives — enterprise AI vision, governance, value-driven use case prioritization, 6-12 month implementation plan.",
+          "Portrait of Williams, Axion-IA.com founder. The Axion-IA.com team conducts strategic AI audits for SME executives — enterprise AI vision, governance, value-driven use case prioritization, 6-12 month implementation plan.",
         width: 800,
         height: 1000,
       },
@@ -1047,7 +1047,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         altFr:
           "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan",
         altEn:
-          "Portrait of Williams, Axion-IA.com founder. Personally conducts mid-cap strategic AI audits — executive committee interviews, multi-BU AI governance, AI Act compliance, multi-year strategic AI plan.",
+          "Portrait of Williams, Axion-IA.com founder. The Axion-IA.com team conducts mid-cap strategic AI audits — executive committee interviews, multi-BU AI governance, AI Act compliance, multi-year strategic AI plan.",
         width: 800,
         height: 1000,
       },
@@ -1105,7 +1105,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         altFr:
           "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan",
         altEn:
-          "Portrait of Williams, Axion-IA.com founder. Personally runs individual 1-on-1 AI coachings — 20-min framing video, bespoke journey by role, sessions invoiced per unit.",
+          "Portrait of Williams, Axion-IA.com founder. The Axion-IA.com team runs individual 1-on-1 AI coachings — 20-min framing video, bespoke journey by role, sessions invoiced per unit.",
         width: 800,
         height: 1000,
       },
@@ -1135,7 +1135,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         altFr:
           "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan",
         altEn:
-          "Portrait of Williams, Axion-IA.com founder. Personally supports small business and SME executives in 1-on-1 on the 2 formats (strategic AI vision, Claude mastery). Total confidentiality.",
+          "Portrait of Williams, Axion-IA.com founder. The Axion-IA.com team supports small business and SME executives in 1-on-1 on the 2 formats (strategic AI vision, Claude mastery). Total confidentiality.",
         width: 800,
         height: 1000,
       },

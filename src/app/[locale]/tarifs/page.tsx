@@ -154,7 +154,7 @@ export default async function PricingPage({ params }: Props) {
   const metaDescription = descriptionMeta(isFr);
 
   const heroDesc = isFr
-    ? `${RAPPORT_COMPLET} ${GARANTIE_PHRASE} Tout le reste — formations, audit approfondi, accompagnement individuel, mise en place de l'IA — est sur devis écrit, sous 48 h ouvrées.`
+    ? `${RAPPORT_COMPLET} ${GARANTIE_PHRASE} Tout le reste — formations, audit approfondi, accompagnement individuel, mise en place de l'IA — est sur devis écrit, délai précisé au devis.`
     : `Full report within ${DELAI_RAPPORT_JOURS_OUVRES} business days after the day. If the gains identified in the report do not reach ${seuilEn} per year, the day is refunded in full on written request. Everything else — trainings, in-depth audit, 1-to-1 support, AI deployment — is on written quote, within 48 business hours.`;
 
   // Accompagnement individuel : Collaborateur & Dirigeant × 1 jour + coaching régulier.
@@ -209,7 +209,7 @@ export default async function PricingPage({ params }: Props) {
         ? "Quand votre situation demande plus qu'une journée : cartographie détaillée, gains chiffrés action par action, feuille de route."
         : "When your situation needs more than a day: detailed mapping, gains costed action by action, roadmap.",
       detail: isFr
-        ? "Un autre cadrage que La Journée IA : périmètre, durée et livrables sont fixés ensemble, puis chiffrés sur devis écrit sous 48 h ouvrées."
+        ? "Un autre cadrage que La Journée IA : périmètre, durée et livrables sont fixés ensemble, puis chiffrés sur devis écrit."
         : "A different scope from the AI Day: perimeter, duration and deliverables are set together, then priced on written quote within 48 business hours.",
       ctaLabel: isFr ? "Voir l'audit IA" : "See the AI audit",
     },
@@ -219,7 +219,7 @@ export default async function PricingPage({ params }: Props) {
       eyebrow: isFr ? "Mise en production" : "Production deployment",
       title: serviceOfficial(SERVICE_BY_ID.implementation, isFr),
       description: isFr
-        ? "Pilote, assistant sur vos documents, agents IA, automatisations, IA sur mesure. Mise en production en 4 à 12 semaines."
+        ? "Pilote, assistant sur vos documents, agents IA, automatisations, IA sur mesure. Délai précisé au devis."
         : "Pilot, assistant on your documents, AI agents, automations, custom AI. In production in 4 to 12 weeks.",
       detail: isFr
         ? "Chaque chantier est chiffré sur devis écrit, après un premier échange gratuit."
@@ -235,8 +235,8 @@ export default async function PricingPage({ params }: Props) {
         ? "Plateforme web conçue pour l'IA, ou IA greffée sur votre outil existant (assistant sur vos documents, recherche, automatisations, agents)."
         : "AI-native custom web platform or AI graft on your existing stack (document assistant, semantic search, automations, agents).",
       detail: isFr
-        ? "Devis écrit sous 48 h après un premier échange gratuit. Le périmètre varie selon vos outils, vos intégrations et la complexité : c'est pourquoi nous établissons un devis plutôt qu'une fourchette."
-        : "Written quote within 48 h after a free first call. Scope varies with your tools, integrations and complexity — that's why we write a quote rather than a range.",
+        ? "Devis écrit après un premier échange gratuit. Le périmètre varie selon vos outils, vos intégrations et la complexité : c'est pourquoi nous établissons un devis plutôt qu'une fourchette."
+        : "Written quote after a free first call. Scope varies with your tools, integrations and complexity — that's why we write a quote rather than a range.",
       ctaLabel: isFr ? "Voir les plateformes web" : "See web platforms",
     },
   ];
@@ -255,7 +255,7 @@ export default async function PricingPage({ params }: Props) {
         {
           id: "tarifs-publics",
           question: "Pourquoi un devis plutôt qu'une grille ?",
-          answer: `Parce que deux entreprises n'ont jamais le même besoin : taille de l'équipe, outils en place, objectifs. Le devis écrit part de votre situation et arrive sous 48 h ouvrées, sans engagement. Une seule prestation a un prix affiché : La Journée IA, ${prixJournee}.`,
+          answer: `Parce que deux entreprises n'ont jamais le même besoin : taille de l'équipe, outils en place, objectifs. Le devis écrit part de votre situation et vous est remis avant tout engagement. Une seule prestation a un prix affiché : La Journée IA, ${prixJournee}.`,
         },
         {
           id: "tva",
@@ -512,7 +512,7 @@ export default async function PricingPage({ params }: Props) {
         eyebrow={isFr ? "Prêt à démarrer ?" : "Ready to start?"}
         title={isFr ? "Un devis" : "A"}
         titleEm={isFr ? "écrit" : "written quote"}
-        titleTail={isFr ? " sous 48 h ouvrées." : " within 48 business hours."}
+        titleTail={isFr ? ", délai précisé au devis." : ", timeline set out in the quote."}
         description={
           isFr
             ? "Décrivez votre besoin en 2 minutes — réponse argumentée, chiffrée, sans engagement."

@@ -40,7 +40,7 @@ function buildFrFaqs(): ReadonlyArray<AuditFaqItem> {
     {
       id: "duree-reservation",
       question: "Comment démarre un audit IA avec Axion-IA.com ?",
-      answer: `Un audit IA avec Axion-IA.com démarre par ${PREMIER_CONTACT}. Pour la plupart des entreprises, nous planifions ensuite La Journée IA dans vos locaux, avec un rapport complet remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. Pour un audit plus approfondi, vous recevez d'abord un devis écrit sous 48 h ouvrées.`,
+      answer: `Un audit IA avec Axion-IA.com démarre par ${PREMIER_CONTACT}. Pour la plupart des entreprises, nous planifions ensuite La Journée IA dans vos locaux, avec un rapport complet remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. Pour un audit plus approfondi, vous recevez d'abord un devis écrit.`,
     },
     {
       id: "remote-onsite",

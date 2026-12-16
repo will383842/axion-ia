@@ -58,7 +58,7 @@ export function ImplementationFaq({
           id: "q-delai",
           question: "Combien de temps avant que ça tourne chez moi ?",
           answer:
-            "Entre 2 et 6 semaines selon la complexité, à compter de la signature du devis. Une automatisation simple (lecture de factures, chatbot site web) : 2 semaines. Un projet plus structurant (assistant commercial connecté à votre CRM) : 4 à 6 semaines.",
+            "Délai précisé au devis, de quelques jours pour un projet simple à plusieurs mois pour une intégration complexe. Une automatisation simple (lecture de factures, chatbot site web) : 2 semaines. Un projet plus structurant (assistant commercial connecté à votre CRM) : 4 à 6 semaines.",
         },
         {
           id: "q-donnees",

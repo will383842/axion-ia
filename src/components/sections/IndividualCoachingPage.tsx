@@ -440,7 +440,7 @@ export function IndividualCoachingPage({ slug, locale }: Props): ReactNode {
         title={isFr ? "Diagnostic IA de 45 minutes" : "45-minute preliminary call"}
         description={
           isFr
-            ? "On vous appelle, on comprend votre contexte et votre poste, on chiffre. Devis sous 48 h ouvrées. Aucun engagement avant signature."
+            ? "On vous appelle, on comprend votre contexte et votre poste, on chiffre. Devis écrit. Aucun engagement avant signature."
             : "We call you, understand your context and workstation, quote. Quote within 48 business hours. No commitment before signing."
         }
         cta={

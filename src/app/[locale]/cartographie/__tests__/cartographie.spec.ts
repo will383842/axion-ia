@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 
 import { DEROULE_JOURNEE_IA, RAPPORT_COMPLET } from "@/content/journee-ia-commun";
 import { MOTS_INTERDITS_LLMS } from "@/app/_llms/faits-communs";
+import { PREMIER_CONTACT } from "@/content/offre";
 import { routing } from "@/i18n/routing";
 
 import { CONTENU as ACCUEIL } from "../../_accueil/contenu";
@@ -65,9 +66,7 @@ describe("contenu /cartographie", () => {
   it("renvoie vers la Journée IA et le diagnostic gratuit", () => {
     expect(page).toContain('href="/journee-ia"');
     expect(page).toContain("lienDiagnostic(");
-    expect(JSON.stringify(FAQ)).toContain(
-      "un échange, en visio ou par téléphone, gratuit et sans engagement",
-    );
+    expect(JSON.stringify(FAQ)).toContain(PREMIER_CONTACT);
   });
 });
 

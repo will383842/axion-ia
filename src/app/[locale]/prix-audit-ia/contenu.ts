@@ -8,7 +8,7 @@
 // Les phrases déjà en ligne sont importées (`journee-ia-commun.ts`, landing de la Journée IA), jamais
 // recopiées.
 
-import { PREMIER_CONTACT } from "@/content/offre";
+import { MICRO_TEXTE_RDV, PREMIER_CONTACT } from "@/content/offre";
 import { DATE_MISE_A_JOUR_PRIX_AUDIT_IA } from "@/content/prix-audit-ia-date";
 import { DELAI_RAPPORT_JOURS_OUVRES, RAPPORT_COMPLET } from "@/content/journee-ia-commun";
 import { PHRASE_AUDIT_APPROFONDI, reponseReference } from "@/content/questions-reference";
@@ -33,7 +33,7 @@ export const TEXTES = {
   surtitre: "Prix de l’audit IA",
   h1: "Combien coûte un audit IA pour une entreprise ?",
   cta: "Réserver un échange",
-  microTexte: "Échange gratuit · en visio ou par téléphone · sans engagement",
+  microTexte: MICRO_TEXTE_RDV,
   tva: "Prix hors taxes : la TVA au taux en vigueur s’ajoute sur la facture.",
 
   compris: {
