@@ -214,6 +214,19 @@ describe("diagnostic-cle-indexnow.yml : exécution du vrai script (curl factice)
     expect(r.resume).not.toMatch(/appliquer R23/);
   });
 
+  it("aucun fichier candidat dans public/ (E2 = « - », C1 = 200) → « non concluant », jamais la rotation", () => {
+    const r = lancer({
+      nomFichier: "lisez-moi",
+      contenuFichier: "texte",
+      cleApi: CLE,
+      codeCle: "200",
+      codesPost: { indexnow: "200", bing: "200" },
+    });
+    expect(r.resume).toMatch(/non concluant/i);
+    expect(r.resume).not.toMatch(/appliquer R23/);
+    expect(r.sortie).not.toMatch(/appliquer R23/);
+  });
+
   it("le résumé donne les empreintes (12 caractères) et jamais le nom du fichier de clé", () => {
     const e = execFileSync("bash", ["scripts/seo/empreinte-cle.sh"], {
       input: CLE,
