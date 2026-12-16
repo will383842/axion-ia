@@ -289,6 +289,22 @@ describe("publierFicheEquipe", () => {
     expect(publication[0].data.details).toEqual({ depuis: "a_valider", acteur: "admin" });
   });
 
+  it("bascule d'une page provisoire : mêmes fiche et adresse, mise en ligne provisoire éteinte, premier signalement", async () => {
+    m.tm.findUnique.mockResolvedValue(
+      fiche({ provisoireEnLigneAt: new Date("2026-12-01T10:00:00Z") }),
+    );
+    const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
+    expect(r).toMatchObject({ ok: true, slug: "camille-lyon" });
+    const data = m.tm.updateMany.mock.calls[0]![0].data;
+    expect(data).toMatchObject({
+      status: "publie",
+      provisoireEnLigneAt: null,
+      publishedAt: MAINTENANT,
+    });
+    // L'adresse est celle de la page provisoire : jamais réécrite à la publication.
+    expect(data).not.toHaveProperty("slug");
+  });
+
   it("département connu, coordonnées nulles : showOnMap vrai ; département nul : faux", async () => {
     m.tm.findUnique.mockResolvedValue(fiche({ latitude: null, longitude: null }));
     await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
