@@ -107,7 +107,12 @@ describe("onglet Dépenses", () => {
       (x.textContent ?? "").startsWith("Ce mois :"),
     )?.textContent;
     expect(jauge ?? "").toContain("11,20");
-    expect(jauge ?? "").toContain("80,00");
+    expect(jauge ?? "").toContain("(14 %)");
+    // La console n'affiche aucun montant de plafond : le secret GitHub fait foi.
+    expect(jauge ?? "").not.toContain("80,00");
+    expect(screen.getAllByText("secret GitHub").length).toBe(2);
+    expect(screen.queryByText("30,00 $")).toBeNull();
+    expect(screen.queryByText("80,00 $")).toBeNull();
     expect(screen.getByText(/Dernier passage/).textContent).toContain("compte A");
   });
 

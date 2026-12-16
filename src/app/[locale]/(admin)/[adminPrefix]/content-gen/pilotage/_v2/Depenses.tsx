@@ -132,24 +132,28 @@ function Journal({ j }: { readonly j: DepensesJournal }) {
   );
 }
 
-/** Jauge SVG rendue côté serveur : la valeur est AUSSI écrite en toutes lettres à côté (jamais la couleur seule). */
+/**
+ * Jauge SVG rendue côté serveur : la valeur est AUSSI écrite en toutes lettres à côté (jamais la
+ * couleur seule). Aucun montant de plafond n'est affiché (dépôt public, le secret GitHub fait foi) :
+ * seulement le consommé et la part, déduite du reste à consommer.
+ */
 function Jauge({
   libelle,
   consomme,
-  plafondUsd,
+  restant,
 }: {
   readonly libelle: string;
   readonly consomme: number;
-  readonly plafondUsd: number;
+  readonly restant: number;
 }) {
-  const plafond = plafondUsd * 10000;
-  const part = plafond > 0 ? Math.min(1, consomme / plafond) : 0;
+  const total = consomme + restant;
+  const atteint = restant <= 0;
+  const part = atteint ? 1 : total > 0 ? Math.min(1, consomme / total) : 0;
   const pct = Math.round(part * 100);
-  const atteint = consomme >= plafond;
   return (
     <div>
       <p className="text-sm">
-        <strong>{libelle}</strong> : {formaterDollars(consomme)} sur {formaterDollars(plafond)}
+        <strong>{libelle}</strong> : {formaterDollars(consomme)}
         {atteint ? " — plafond atteint" : ` (${pct} %)`}
       </p>
       <svg
@@ -172,7 +176,7 @@ function Jauge({
   );
 }
 
-function JournalEquipeBloc({ e, j }: { readonly e: DepensesEquipe; readonly j: JournalEquipe }) {
+function JournalEquipeBloc({ j }: { readonly j: JournalEquipe }) {
   const colonnesComptes: AdminTableColumn<JournalEquipe["parCompte"][number]>[] = [
     { key: "c", header: "Compte", cell: (l) => <strong>{l.compte}</strong> },
     { key: "n", header: "Passages", align: "right", cell: (l) => l.passages },
@@ -188,20 +192,30 @@ function JournalEquipeBloc({ e, j }: { readonly e: DepensesEquipe; readonly j: J
       ) : null}
       {/* Les jauges restent affichées à zéro en début de mois : jamais masquées. */}
       <div className="space-y-3">
-        <Jauge libelle="Ce mois" consomme={j.moisUnites} plafondUsd={e.plafondMensuelUsd} />
+        <Jauge libelle="Ce mois" consomme={j.moisUnites} restant={j.restantMoisUnites} />
         <Jauge
           libelle="Cette semaine"
           consomme={j.semaineUnites}
-          plafondUsd={e.plafondSemaineUsd}
+          restant={j.restantSemaineUnites}
         />
-        <Jauge libelle="Aujourd'hui" consomme={j.jourUnites} plafondUsd={e.plafondJourUsd} />
+        <Jauge libelle="Aujourd'hui" consomme={j.jourUnites} restant={j.restantJourUnites} />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <AdminStatCard
+            label="Plafond par passage"
+            value="secret GitHub"
+            meta="le plafond appliqué est celui du secret GitHub"
+          />
+          <AdminStatCard
+            label="Plafond du mois"
+            value="secret GitHub"
+            meta="le plafond appliqué est celui du secret GitHub"
+          />
+        </div>
         <p className="text-sm">
-          Plafond par passage : <strong>{formaterDollars(e.plafondPassageUsd * 10000)}</strong>
           {j.dernierPassage ? (
             <>
-              {" "}
-              · Dernier passage : <strong>{formaterDollars(j.dernierPassage.unites)}</strong>{" "}
-              (compte {j.dernierPassage.compte})
+              Dernier passage : <strong>{formaterDollars(j.dernierPassage.unites)}</strong> (compte{" "}
+              {j.dernierPassage.compte})
             </>
           ) : null}
         </p>
@@ -302,7 +316,7 @@ function Equipe({ e }: { readonly e: DepensesEquipe }) {
   return (
     <div className="space-y-6">
       {e.journal ? (
-        <JournalEquipeBloc e={e} j={e.journal} />
+        <JournalEquipeBloc j={e.journal} />
       ) : (
         <Indisponible quoi="Le journal des dépenses de l'équipe" />
       )}
