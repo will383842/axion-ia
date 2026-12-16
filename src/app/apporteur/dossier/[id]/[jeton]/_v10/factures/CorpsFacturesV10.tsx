@@ -5,7 +5,7 @@
 // calcule aucun montant et ne retire jamais la TVA : il affiche le régime de la fiche et la
 // date d'encaissement retenue par `autofacture-donnees.ts`.
 //
-// ⚠️ NON BRANCHÉ : la page `factures/page.tsx` est dans la PR #3537 (zone interdite à ce lot).
+// ⚠️ NON BRANCHÉ : la page `factures/page.tsx` est dans la PR 3537 (zone interdite à ce lot).
 // Le branchement (cadre `CadreV10`, onglets, interrupteur) reste à faire après sa fusion.
 // Mode console : aucun jeton, les PDF deviennent du texte non cliquable.
 
