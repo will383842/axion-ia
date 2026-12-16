@@ -25,7 +25,7 @@ alerte_telegram() {
   echo "::add-mask::$TELEGRAM_BOT_TOKEN"
   printf 'url = "https://api.telegram.org/bot%s/sendMessage"\ndata-urlencode = "chat_id=%s"\n' \
     "$TELEGRAM_BOT_TOKEN" "$TELEGRAM_CHAT_ID" |
-    curl -sS -o /dev/null --max-time 20 -K - --data-urlencode "text=$texte" ||
+    curl -q -sS -o /dev/null --max-time 20 -K - --data-urlencode "text=$texte" ||
     echo "::warning::Alerte Telegram en échec."
 }
 
@@ -69,7 +69,7 @@ for X in $autorises; do
   fi
   echo "::add-mask::$cle"
   code="$(printf 'header = "x-api-key: %s"\n' "$cle" |
-    curl -sS -o "$TMP/corps-$X" -w '%{http_code}' --max-time 30 -K - \
+    curl -q -sS -o "$TMP/corps-$X" -w '%{http_code}' --max-time 30 -K - \
       -H "anthropic-version: 2023-06-01" -H "content-type: application/json" \
       --data "{\"model\":\"$MODELE\",\"max_tokens\":1,\"messages\":[{\"role\":\"user\",\"content\":\"ok\"}]}" \
       "$URL" 2>/dev/null)" || code="000"
