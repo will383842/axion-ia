@@ -25,8 +25,8 @@ afterEach(() => {
 
 describe("AcceptationAvenant", () => {
   it("« J'accepte » reste désactivé tant que les deux cases ne sont pas cochées", () => {
-    render(<AcceptationAvenant id="ID" jeton="J" empreinteLue="SHA" />);
-    expect(screen.getByRole("button", { name: "J'accepte" })).toBeDisabled();
+    render(<AcceptationAvenant id="ID" jeton="J" empreinteLue="SHA" version="2.8" />);
+    expect(screen.getByRole("button", { name: "Accepter" })).toBeDisabled();
     expect(
       screen.getByRole("button", { name: "Je préfère garder ma version actuelle" }),
     ).toBeEnabled();
@@ -35,9 +35,9 @@ describe("AcceptationAvenant", () => {
 
   it("les deux cases cochées activent « J'accepte » et l'action est appelée", async () => {
     h.accepter.mockResolvedValue({ ok: true });
-    render(<AcceptationAvenant id="ID" jeton="J" empreinteLue="SHA" />);
+    render(<AcceptationAvenant id="ID" jeton="J" empreinteLue="SHA" version="2.8" />);
     for (const c of screen.getAllByRole("checkbox")) fireEvent.click(c);
-    const bouton = screen.getByRole("button", { name: "J'accepte" });
+    const bouton = screen.getByRole("button", { name: "Accepter" });
     expect(bouton).toBeEnabled();
     fireEvent.click(bouton);
     await screen.findByText("Votre acceptation est bien reçue");
@@ -47,9 +47,9 @@ describe("AcceptationAvenant", () => {
 
   it("après acceptation, l'écran ne dit jamais « enregistrée »", async () => {
     h.accepter.mockResolvedValue({ ok: true });
-    render(<AcceptationAvenant id="ID" jeton="J" empreinteLue="SHA" />);
+    render(<AcceptationAvenant id="ID" jeton="J" empreinteLue="SHA" version="2.8" />);
     for (const c of screen.getAllByRole("checkbox")) fireEvent.click(c);
-    fireEvent.click(screen.getByRole("button", { name: "J'accepte" }));
+    fireEvent.click(screen.getByRole("button", { name: "Accepter" }));
     await screen.findByText("Votre acceptation est bien reçue");
     // La date d'effet n'est pas acquise : l'enregistrement est postérieur.
     expect(screen.queryByText(/acceptation est enregistrée/i)).not.toBeInTheDocument();
@@ -57,7 +57,7 @@ describe("AcceptationAvenant", () => {
 
   it("« garder ma version » demande une confirmation avant l'envoi", async () => {
     h.decliner.mockResolvedValue({ ok: true });
-    render(<AcceptationAvenant id="ID" jeton="J" empreinteLue="SHA" />);
+    render(<AcceptationAvenant id="ID" jeton="J" empreinteLue="SHA" version="2.8" />);
     fireEvent.click(screen.getByRole("button", { name: "Je préfère garder ma version actuelle" }));
     // Premier clic : rien n'est envoyé, la confirmation est demandée.
     expect(h.decliner).not.toHaveBeenCalled();
@@ -70,12 +70,23 @@ describe("AcceptationAvenant", () => {
   });
 
   it("« Annuler » referme la confirmation sans rien envoyer", () => {
-    render(<AcceptationAvenant id="ID" jeton="J" empreinteLue="SHA" />);
+    render(<AcceptationAvenant id="ID" jeton="J" empreinteLue="SHA" version="2.8" />);
     fireEvent.click(screen.getByRole("button", { name: "Je préfère garder ma version actuelle" }));
     fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
     expect(
       screen.getByRole("button", { name: "Je préfère garder ma version actuelle" }),
     ).toBeEnabled();
     expect(h.decliner).not.toHaveBeenCalled();
+  });
+
+  it("IMP-34 : barre collante « Accepter » / « Plus tard » ; « Plus tard » ne décide rien", () => {
+    const { container } = render(
+      <AcceptationAvenant id="ID" jeton="J" empreinteLue="SHA" version="2.11" />,
+    );
+    const barre = container.querySelector("[data-barre-avenant]")!;
+    expect(barre.className).toContain("sticky");
+    const plus = screen.getByRole("link", { name: "Plus tard" });
+    expect(plus.getAttribute("href")).toBe("/apporteur/dossier/ID/J");
+    expect(barre.contains(plus)).toBe(true);
   });
 });

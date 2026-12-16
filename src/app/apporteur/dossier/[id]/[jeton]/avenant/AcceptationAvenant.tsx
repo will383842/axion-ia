@@ -35,11 +35,14 @@ export function AcceptationAvenant({
   id,
   jeton,
   empreinteLue,
+  version,
 }: {
   id: string;
   jeton: string;
   /** SHA-256 du texte de l'avenant affiché : renvoyé tel quel à l'acceptation. */
   empreinteLue: string;
+  /** Version cible de l'avenant (celle de la ligne en base). */
+  version: string;
 }) {
   const router = useRouter();
   const [cases, setCases] = useState<string[]>([]);
@@ -94,7 +97,7 @@ export function AcceptationAvenant({
           Votre acceptation est bien reçue
         </h2>
         <p className="text-fg-soft mt-3 text-[18px] leading-relaxed">
-          Merci. La version 2.8 s&apos;appliquera à partir de la date d&apos;effet
+          Merci. La version {version} s&apos;appliquera à partir de la date d&apos;effet
           qu&apos;Axion-IA.com vous indiquera par e-mail.
         </p>
       </section>
@@ -174,27 +177,38 @@ export function AcceptationAvenant({
           </button>
         </div>
       ) : (
-        <div className="mt-5 grid gap-3">
-          <button
-            type="button"
-            className={boutonPrincipal}
-            disabled={enCours || !completes}
-            onClick={() => envoyer(accepterAvenantAction, "accepte")}
+        <>
+          <div className="mt-5">
+            <button
+              type="button"
+              className={boutonSecondaire}
+              disabled={enCours}
+              onClick={() => {
+                setErreur(null);
+                setConfirmeRefus(true);
+              }}
+            >
+              Je préfère garder ma version actuelle
+            </button>
+          </div>
+          {/* Barre collante : « Accepter » reste à portée du pouce, sans descendre tout le texte. */}
+          <div
+            data-barre-avenant=""
+            className="bg-paper border-border sticky bottom-0 z-40 mt-6 flex gap-3 border-t px-1 py-3"
           >
-            J&apos;accepte
-          </button>
-          <button
-            type="button"
-            className={boutonSecondaire}
-            disabled={enCours}
-            onClick={() => {
-              setErreur(null);
-              setConfirmeRefus(true);
-            }}
-          >
-            Je préfère garder ma version actuelle
-          </button>
-        </div>
+            <button
+              type="button"
+              className={`${boutonPrincipal} flex-1`}
+              disabled={enCours || !completes}
+              onClick={() => envoyer(accepterAvenantAction, "accepte")}
+            >
+              Accepter
+            </button>
+            <a href={`/apporteur/dossier/${id}/${jeton}`} className={`${boutonSecondaire} flex-1`}>
+              Plus tard
+            </a>
+          </div>
+        </>
       )}
     </section>
   );
