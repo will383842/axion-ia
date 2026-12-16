@@ -16,7 +16,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { BLOC_MIN_COUNT } from "@/lib/reviews/config";
-import { lireAffichageAvis } from "./interrupteur";
+import { lireAffichageAvis, lireAffichageAvisStrict } from "./interrupteur";
 
 export interface StatsAvisPublies {
   /** Nombre d'avis publiés. */
@@ -62,6 +62,28 @@ export async function statsAvisPublies(): Promise<StatsAvisPublies> {
 /** Vrai si le bouton est allumé ET qu'au moins 3 avis sont publiés (BLOC_MIN_COUNT). */
 export async function avisPublies(): Promise<boolean> {
   return (await statsAvisPublies()).count >= BLOC_MIN_COUNT;
+}
+
+/**
+ * Variante stricte : une panne de base LÈVE (bouton ou comptage) au lieu de rendre « aucun avis ».
+ * Réservée à `sitemap-avis.xml`, qui répond 503 en panne et 404 seulement si « aucun avis » est vrai.
+ */
+export async function avisPubliesStrict(): Promise<boolean> {
+  if (isStubBuild()) return false;
+  if (!(await lireAffichageAvisStrict())) return false;
+  if (cache && Date.now() - cache.at < TTL_MS) return cache.data.count >= BLOC_MIN_COUNT;
+  const r = await prisma.customerReview.aggregate({
+    where: { status: "published" },
+    _count: { _all: true },
+    _avg: { rating: true },
+  });
+  const avg = r._avg?.rating ?? 0;
+  const data: StatsAvisPublies = {
+    count: r._count?._all ?? 0,
+    avg: Math.round(avg * 100) / 100,
+  };
+  cache = { at: Date.now(), data };
+  return data.count >= BLOC_MIN_COUNT;
 }
 
 /** Tests uniquement : vide le cache mémoire. */

@@ -18,7 +18,6 @@ vi.mock("@/lib/prisma", () => ({
     pressRelease: { findMany },
   },
 }));
-vi.mock("@/server/reviews/presence", () => ({ avisPublies: async () => true }));
 vi.mock("@/server/reviews/queries", () => ({
   getOffreFacets: async () => [],
   getCityFacets: async () => [],
@@ -32,6 +31,8 @@ vi.mock("@/server/epingles/sitemap", () => ({
   lireEpinglesPourSitemap: async () => [],
   entreesEpinglesSitemap: () => [],
 }));
+
+vi.mock("@/server/reviews/presence", () => ({ avisPubliesStrict: async () => true }));
 
 const ROUTES: ReadonlyArray<readonly [string, string]> = [
   ["carrieres", "@/app/sitemap-carrieres.xml/route"],
@@ -98,6 +99,26 @@ describe.each(ROUTES)("sitemap %s", (_nom, chemin) => {
     expect(findMany).not.toHaveBeenCalled();
   });
 });
+
+describe.each(ROUTES.filter(([nom]) => !nom.startsWith("news")))(
+  "sitemap %s · hors panne",
+  (nom, chemin) => {
+    it("erreur de requête ordinaire (pas une panne) → pas de 503, l'erreur remonte", async () => {
+      if (nom === "avis") {
+        vi.doMock("@/server/reviews/presence", () => ({ avisPubliesStrict: async () => true }));
+      }
+      findMany.mockRejectedValue(new Error("bug de requête"));
+      const sortie = await (
+        await charger(chemin)
+      )().then(
+        (r) => r.status,
+        () => "rejet",
+      );
+      expect(sortie).toBe("rejet");
+      vi.doUnmock("@/server/reviews/presence");
+    });
+  },
+);
 
 describe.each(ROUTES.filter(([nom]) => nom.startsWith("news")))(
   "sitemap %s · hors panne",

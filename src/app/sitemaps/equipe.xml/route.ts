@@ -7,6 +7,11 @@ import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import { ficheDepuisWilliams } from "@/lib/equipe/adaptateurs";
 import { membresIndexablesEquipe } from "@/lib/equipe/hub";
 import { SITE_URL } from "@/lib/seo";
+import {
+  SitemapDbIndisponibleError,
+  estPanneBase,
+  reponseSitemap503,
+} from "@/lib/seo/sitemap-erreur";
 import { escapeXml } from "@/lib/xml";
 
 export const runtime = "nodejs";
@@ -16,8 +21,13 @@ export async function GET(): Promise<Response> {
   let membres: Awaited<ReturnType<typeof listPublishedMembers>> = [];
   try {
     membres = membresIndexablesEquipe(await listPublishedMembers());
-  } catch {
-    membres = [];
+  } catch (err) {
+    // Panne ≠ « aucune fiche » : 503 + Retry-After + no-store (Williams seul en 200 serait un plan réduit mis en cache).
+    if (!estPanneBase(err)) throw err;
+    console.error(
+      `[sitemap-equipe] ${new SitemapDbIndisponibleError("equipe").message} — réponse 503`,
+    );
+    return reponseSitemap503();
   }
 
   const williams = ficheDepuisWilliams().fiche.slug;

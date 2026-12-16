@@ -115,10 +115,17 @@ describe("GET /sitemaps/equipe.xml", () => {
     expect(base.findMany).not.toHaveBeenCalled();
   });
 
-  it("base en panne : Williams seul, réponse 200", async () => {
-    base.findMany.mockRejectedValue(new Error("panne"));
+  it("panne de base → 503 + Retry-After + no-store, sans <url>", async () => {
+    base.findMany.mockRejectedValue(Object.assign(new Error("injoignable"), { code: "P1001" }));
     const r = await GET();
-    expect(r.status).toBe(200);
-    expect(await r.text()).toContain("/fr/equipe/williams");
+    expect(r.status).toBe(503);
+    expect(r.headers.get("Retry-After")).toBe("300");
+    expect(r.headers.get("Cache-Control")).toBe("no-store");
+    expect(await r.text()).not.toContain("<url>");
+  });
+
+  it("erreur ordinaire (pas une panne) → l'erreur remonte", async () => {
+    base.findMany.mockRejectedValue(new Error("bug de requête"));
+    await expect(GET()).rejects.toThrow("bug de requête");
   });
 });

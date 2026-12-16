@@ -17,7 +17,11 @@
 // Fail-soft + stub-safe (ADR 0026) : XML vide valide si DB absente / build stub.
 
 import { prisma } from "@/lib/prisma";
-import { SitemapDbIndisponibleError, reponseSitemap503 } from "@/lib/seo/sitemap-erreur";
+import {
+  SitemapDbIndisponibleError,
+  estPanneBase,
+  reponseSitemap503,
+} from "@/lib/seo/sitemap-erreur";
 import {
   ARTICLE_PLAN_BLOG_WHERE,
   articleEstAuPlanBlog,
@@ -60,8 +64,9 @@ async function fetchArticles(): Promise<Row[]> {
       orderBy: { publishedAt: "desc" },
       take: MAX_URLS,
     });
-  } catch {
+  } catch (err) {
     // Panne ≠ « aucune image » : la route répond 503 (jamais un plan vide en 200).
+    if (!estPanneBase(err)) throw err;
     throw new SitemapDbIndisponibleError("images-blog");
   }
 }
