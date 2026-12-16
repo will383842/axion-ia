@@ -37,6 +37,11 @@ import {
   type IaGenerative,
 } from "@/server/seo-pilotage/lecture-unique/ia-generative";
 import {
+  lireGeoConcurrents,
+  lireSaisieConcurrents,
+  type GeoConcurrents,
+} from "@/server/seo-pilotage/lecture-unique/geo-concurrents";
+import {
   lireCalendrierGoogle,
   type CalendrierGoogle,
 } from "@/server/seo-pilotage/lecture-unique/calendrier-google";
@@ -158,6 +163,10 @@ export async function chargerAujourdhui(
 export interface DonneesIaBing {
   /** G7 : imports « IA générative » (Google) et « AI Performance » (Bing). */
   readonly iaGenerative?: IaGenerative;
+  /** G8 : concurrents dans les réponses d'IA (`null` = illisible). */
+  readonly geoConcurrents?: GeoConcurrents | null;
+  /** G8 : liste saisie, pour le formulaire (`null` = illisible). */
+  readonly saisieConcurrents?: { actif: boolean; texte: string } | null;
   readonly robots: RobotsIa | null;
   readonly bing: BingSemaines | null;
   readonly indexNow: IndexNowJours | null;
@@ -193,13 +202,16 @@ export async function chargerObjectifs(): Promise<VueObjectifs> {
 export async function chargerIaBing(): Promise<DonneesIaBing> {
   await requireAdmin();
   const maintenant = new Date();
-  const [robots, bing, indexNow, iaGenerative] = await Promise.all([
-    lireRobotsIa(prisma, maintenant),
-    lireBingSemaines(prisma, maintenant),
-    lireIndexNowJours(prisma, maintenant),
-    lireIaGenerative(prisma, maintenant),
-  ]);
-  return { robots, bing, indexNow, iaGenerative };
+  const [robots, bing, indexNow, iaGenerative, geoConcurrents, saisieConcurrents] =
+    await Promise.all([
+      lireRobotsIa(prisma, maintenant),
+      lireBingSemaines(prisma, maintenant),
+      lireIndexNowJours(prisma, maintenant),
+      lireIaGenerative(prisma, maintenant),
+      lireGeoConcurrents(prisma, maintenant),
+      lireSaisieConcurrents(prisma),
+    ]);
+  return { robots, bing, indexNow, iaGenerative, geoConcurrents, saisieConcurrents };
 }
 
 /** Onglet « Prospects » (G1) : conversions par page d'arrivée × objectif. `null` = illisible. Lecture seule. */
