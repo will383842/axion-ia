@@ -382,7 +382,7 @@ export function buildNewsArticleJsonLd(input: NewsArticleJsonLdInput): Record<st
 }
 
 // ============================================================
-// 6. QAPage (Q/R post-process auto — § 29 master prompt v1.7)
+// 6. Q/R (WebPage + Question ; QAPage retiré, P-dc-2 lot 1)
 // ============================================================
 
 export interface QAPageJsonLdInput {
@@ -399,7 +399,6 @@ export interface QAPageJsonLdInput {
    */
   readonly dateModified?: Date | string;
   readonly parentArticleUrl?: string;
-  readonly upvoteCount?: number;
   readonly speakableCssSelectors?: ReadonlyArray<string>;
   /**
    * Q/R générée par le content-gen (Track B) → ajoute le flag AI Act art. 50
@@ -437,8 +436,8 @@ export function buildQAPageJsonLd(input: QAPageJsonLdInput): Record<string, unkn
     : {};
   return {
     "@context": "https://schema.org",
-    "@type": "QAPage",
-    "@id": `${url}#qapage`,
+    "@type": "WebPage",
+    "@id": `${url}#webpage`,
     url,
     inLanguage: input.locale === "fr" ? "fr-FR" : "en-US",
     datePublished: new Date(input.publishedAt).toISOString(),
@@ -447,19 +446,9 @@ export function buildQAPageJsonLd(input: QAPageJsonLdInput): Record<string, unkn
     mainEntity: {
       "@type": "Question",
       name: input.question,
-      // GSC Rich Results 2026-07-03 — champs requis/recommandés QAPage :
-      //  - `answerCount` (REQUIS) : sans lui l'élément est INVALIDE (pas de rich
-      //    result). 1 = la réponse acceptée (pas de réponses communautaires).
-      //  - `text` / `author` / `datePublished` sur la Question et l'Answer
-      //    (recommandés) : fournis honnêtement (auteur = Manon, la persona éditoriale
-      //    nommée déjà porteuse du `author` de niveau page ; date = date de relecture).
-      //  - `upvoteCount` (recommandé, GSC 2026-07-07 « Champ upvoteCount manquant
-      //    dans mainEntity.acceptedAnswer ») : émis à `0` par défaut. 0 = compte
-      //    HONNÊTE de votes communautaires réels (le site n'a pas de mécanisme de
-      //    vote) → lève le warning SANS fabriquer de faux votes (politique
-      //    anti-fabrication respectée).
+      // P-dc-2 lot 1 — la page est un WebPage : pas de QAPage (invalide sans
+      // réponses d'utilisateurs), donc ni `answerCount` ni `upvoteCount`.
       text: input.question,
-      answerCount: 1,
       author: { "@id": `${SITE_URL}/fr/equipe/manon#person` },
       datePublished: new Date(input.publishedAt).toISOString(),
       acceptedAnswer: {
@@ -468,7 +457,6 @@ export function buildQAPageJsonLd(input: QAPageJsonLdInput): Record<string, unkn
         url: input.parentArticleUrl ?? url,
         author: { "@id": `${SITE_URL}/fr/equipe/manon#person` },
         datePublished: new Date(input.publishedAt).toISOString(),
-        upvoteCount: input.upvoteCount ?? 0,
       },
       ...(input.parentArticleUrl
         ? { isPartOf: { "@type": "WebPage", url: input.parentArticleUrl } }
