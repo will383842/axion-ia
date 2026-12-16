@@ -2,8 +2,12 @@
 # Repris d'axion-crm-pro (claude-credit-api.yml, PR #804, #805, #806), avec les pièges déjà payés là-bas :
 #   - claude-code-action renvoie « credit balance » alors que la clé marche : on lance la CLI directement ;
 #   - le bac à sable de la CLI exige bubblewrap + socat et l'autorisation des espaces de noms (AppArmor) ;
-#   - GITHUB_TOKEN ne peut pas créer de PR : Claude pousse une branche, la session pilote ouvre la PR
+#   - GITHUB_TOKEN ne peut pas créer de PR : la branche est poussée, la session pilote ouvre la PR
 #     (et la CI se déclenche normalement, puisque la PR est ouverte par un humain) ;
+#   - P-autonomie-12 : l'AGENT NE TIENT AUCUN JETON GITHUB. Il commite en local ; l'étape « Pousser les
+#     branches commitées » (hors agent, `if: always()`) pousse après contrôle : nom de branche conforme à la
+#     consigne, jamais `main`, aucun chemin sous `.github/`, `.claude/`, `prisma/migrations/`, `.env*`,
+#     `.secrets/` (sinon run rouge, rien de poussé). Le checkout ne garde pas le jeton (`persist-credentials: false`) ;
 #   - aucun pas après Claude ne reçoit de secret, SAUF la relance sur le compte suivant (rare : crédit épuisé) ;
 #     la sortie du modèle n'est jamais affichée.
 # Déclenchement MANUEL seulement, par le propriétaire du dépôt, depuis main. Plusieurs exécutions peuvent tourner en parallèle.
@@ -55,11 +59,11 @@ jobs:
     timeout-minutes: 150
     permissions:
       contents: write
-      pull-requests: write
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - uses: pnpm/action-setup@v5
         with:
@@ -177,7 +181,6 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ steps.choix.outputs.compte == 'B' && secrets.ANTHROPIC_API_KEY_COMPTE_B || steps.choix.outputs.compte == 'C' && secrets.ANTHROPIC_API_KEY_COMPTE_C || secrets.ANTHROPIC_API_KEY_COMPTE_A }}
           COMPTE_DEMANDE: ${{ steps.choix.outputs.compte }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
           MODELE: ${{ inputs.modele }}
           TOURS: ${{ inputs.tours_max }}
@@ -189,7 +192,7 @@ jobs:
           f="$RUNNER_TEMP/execution-run1.json"
           source "$RUNNER_TEMP/diagnostic.sh"
           diagnostic_cle
-          env -u GITHUB_ENV -u GITHUB_STEP_SUMMARY -u GITHUB_PATH -u GITHUB_OUTPUT timeout 4200 claude -p "Ta consigne est dans le fichier .consigne-claude.md à la racine du dépôt. Lis-le et exécute-le. Ne le committe jamais. Tu ne peux pas ouvrir de PR : pousse la branche demandée et écris le corps de PR dans le fichier versionné demandé. Les dépendances sont DÉJÀ installées et le client Prisma généré : ne relance pas pnpm install (le magasin pnpm est en lecture seule) ; lance directement pnpm typecheck, pnpm lint, pnpm vitest run <fichiers>. Si tu changes de branche et que pnpm-lock.yaml diffère, signale-le dans le corps de PR au lieu de réinstaller." \
+          env -u GITHUB_ENV -u GITHUB_STEP_SUMMARY -u GITHUB_PATH -u GITHUB_OUTPUT timeout 4200 claude -p "Ta consigne est dans le fichier .consigne-claude.md à la racine du dépôt. Lis-le et exécute-le. Ne le committe jamais. Tu ne peux ni pousser ni ouvrir de PR : commite en local sur la branche demandée (une étape suivante, hors de ton accès, la pousse après contrôle) et écris le corps de PR dans le fichier versionné demandé. Les dépendances sont DÉJÀ installées et le client Prisma généré : ne relance pas pnpm install (le magasin pnpm est en lecture seule) ; lance directement pnpm typecheck, pnpm lint, pnpm vitest run <fichiers>. Si tu changes de branche et que pnpm-lock.yaml diffère, signale-le dans le corps de PR au lieu de réinstaller." \
             --model "$MODELE" --max-turns "$TOURS" \
             --allowedTools Bash,Read,Edit,Write,Glob,Grep,Agent,TodoWrite \
             --output-format json > "$RUNNER_TEMP/brut-run1.json" 2> "$RUNNER_TEMP/err-run1.txt" || true
@@ -240,7 +243,6 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ steps.bascule.outputs.suivant == 'B' && secrets.ANTHROPIC_API_KEY_COMPTE_B || steps.bascule.outputs.suivant == 'C' && secrets.ANTHROPIC_API_KEY_COMPTE_C || steps.bascule.outputs.suivant == 'A' && secrets.ANTHROPIC_API_KEY_COMPTE_A || '' }}
           COMPTE_DEMANDE: ${{ steps.bascule.outputs.suivant }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
           MODELE: ${{ inputs.modele }}
           TOURS: ${{ inputs.tours_max }}
@@ -252,7 +254,7 @@ jobs:
           f="$RUNNER_TEMP/execution-run2.json"
           source "$RUNNER_TEMP/diagnostic.sh"
           diagnostic_cle
-          env -u GITHUB_ENV -u GITHUB_STEP_SUMMARY -u GITHUB_PATH -u GITHUB_OUTPUT timeout 4200 claude -p "Ta consigne est dans le fichier .consigne-claude.md à la racine du dépôt. Lis-le et exécute-le. Ne le committe jamais. Tu ne peux pas ouvrir de PR : pousse la branche demandée et écris le corps de PR dans le fichier versionné demandé. Les dépendances sont DÉJÀ installées et le client Prisma généré : ne relance pas pnpm install (le magasin pnpm est en lecture seule) ; lance directement pnpm typecheck, pnpm lint, pnpm vitest run <fichiers>. Si tu changes de branche et que pnpm-lock.yaml diffère, signale-le dans le corps de PR au lieu de réinstaller." \
+          env -u GITHUB_ENV -u GITHUB_STEP_SUMMARY -u GITHUB_PATH -u GITHUB_OUTPUT timeout 4200 claude -p "Ta consigne est dans le fichier .consigne-claude.md à la racine du dépôt. Lis-le et exécute-le. Ne le committe jamais. Tu ne peux ni pousser ni ouvrir de PR : commite en local sur la branche demandée (une étape suivante, hors de ton accès, la pousse après contrôle) et écris le corps de PR dans le fichier versionné demandé. Les dépendances sont DÉJÀ installées et le client Prisma généré : ne relance pas pnpm install (le magasin pnpm est en lecture seule) ; lance directement pnpm typecheck, pnpm lint, pnpm vitest run <fichiers>. Si tu changes de branche et que pnpm-lock.yaml diffère, signale-le dans le corps de PR au lieu de réinstaller." \
             --model "$MODELE" --max-turns "$TOURS" \
             --allowedTools Bash,Read,Edit,Write,Glob,Grep,Agent,TodoWrite \
             --output-format json > "$RUNNER_TEMP/brut-run2.json" 2> "$RUNNER_TEMP/err-run2.txt" || true
@@ -267,6 +269,61 @@ jobs:
             echo "conclusion=failure" >> "$GITHUB_OUTPUT"; exit 1
           fi
           rm -f "$RUNNER_TEMP/err-run2.txt"
+
+      # P-autonomie-12 : poussée HORS AGENT. L'agent a commité en local ; seule cette étape tient le jeton.
+      # Les commits sont repris dans un dépôt NEUF (ni hooks, ni config, ni remote de l'agent) et la config
+      # git globale et système est neutralisée : rien de ce que l'agent a pu écrire ne tourne avec le jeton.
+      - name: Pousser les branches commitées (hors agent, après contrôle)
+        id: pousser
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_CONFIG_SYSTEM: /dev/null
+          GIT_TERMINAL_PROMPT: "0"
+        run: |
+          set -u
+          depot="https://github.com/${GITHUB_REPOSITORY}.git"
+          robot_email=$(cat "$RUNNER_TEMP/robot-email.txt" 2>/dev/null || true)
+          debut=$(cat "$RUNNER_TEMP/robot-debut.txt" 2>/dev/null || echo 0)
+          [ -n "$robot_email" ] || { echo "::error::Identité du robot introuvable : rien n'est poussé."; exit 1; }
+          consigne=$(jq -r '.inputs.consigne // empty' "$GITHUB_EVENT_PATH")
+          zone="$RUNNER_TEMP/poussee"
+          rm -rf "$zone"; git init -q "$zone"; cd "$zone"
+          git fetch -q --no-tags "$GITHUB_WORKSPACE" '+refs/heads/*:refs/depot/*'
+          git fetch -q --no-tags "$depot" '+refs/heads/main:refs/remotes/origin/main'
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          pousses=""; refus=0
+          while read -r ref; do
+            b="${ref#refs/depot/}"
+            [ "$b" = "main" ] && continue
+            read -r ce ct < <(git log -1 --format='%ce %ct' "$ref")
+            { [ "$ce" = "$robot_email" ] && [ "${ct:-0}" -ge "$debut" ]; } || continue
+            if ! [[ "$b" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]{0,119}$ ]] || [[ "$b" == *..* ]] || [[ "$b" == */ ]] || [[ "$b" == *.lock ]]; then
+              echo "::error::Nom de branche non conforme : rien n'est poussé pour cette branche."; refus=1; continue
+            fi
+            if ! grep -Fq -- "$b" <<<"$consigne"; then
+              echo "::error::La branche $b n'est pas celle que la consigne demande : rien n'est poussé."; refus=1; continue
+            fi
+            interdit=0
+            while IFS= read -r -d '' p; do
+              case "$p" in
+                .github/*|.claude/*|prisma/migrations/*|.secrets/*|.env|.env.*|*/.env|*/.env.*) interdit=1 ;;
+              esac
+            done < <(git diff --name-only --no-renames -z "refs/remotes/origin/main...$ref")
+            if [ "$interdit" = "1" ]; then
+              echo "::error::Chemin interdit dans la branche $b (.github, .claude, prisma/migrations, .env*, .secrets) : rien n'est poussé."; refus=1; continue
+            fi
+            if GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" \
+                 git -c core.hooksPath=/dev/null push -q "$depot" "$ref:refs/heads/$b" 2>/dev/null; then
+              pousses="$pousses $b"; echo "Poussée : $b"
+            else
+              echo "::error::Poussée refusée pour la branche $b."; refus=1
+            fi
+          done < <(git for-each-ref --format='%(refname)' refs/depot/)
+          echo "branches=${pousses# }" >> "$GITHUB_OUTPUT"
+          [ "$refus" = "0" ] || exit 1
 
       - name: Bilan (nombres seulement, aucun secret)
         if: always()
@@ -296,12 +353,15 @@ jobs:
           C2: ${{ steps.run2.outputs.conclusion }}
           F1: ${{ steps.run1.outputs.execution_file }}
           F2: ${{ steps.run2.outputs.execution_file }}
+          POUSSEES: ${{ steps.pousser.outputs.branches }}
+          POUSSEE: ${{ steps.pousser.outcome }}
         run: |
           if [ "$C1" != "success" ] && [ "$C2" != "success" ]; then
             echo "::error::Aucune exécution de Claude n'a réussi : voir le diagnostic de l'étape « Claude (premier compte) »."; exit 1; fi
           # Toute consigne doit pousser une branche (code, ou verdict/<nom> pour une relecture) : sinon, échec.
-          git ls-remote --heads origin | sort > "$RUNNER_TEMP/branches-apres.txt"
-          candidates=$(comm -13 "$RUNNER_TEMP/branches-avant.txt" "$RUNNER_TEMP/branches-apres.txt" | awk '{print $2}' | sed 's#refs/heads/##')
+          # Les branches viennent de l'étape de poussée (hors agent) : une poussée refusée rend le run rouge.
+          if [ "$POUSSEE" != "success" ]; then echo "::error::La poussée contrôlée a échoué ou a refusé une branche."; exit 1; fi
+          candidates="$POUSSEES"
           # Le push d'une AUTRE session ne doit pas faire passer un robot qui n'a rien poussé : on ne garde
           # que les branches dont le commit de tête a pour committer le robot de CE run, daté après son départ.
           robot_email=$(cat "$RUNNER_TEMP/robot-email.txt" 2>/dev/null || true)
