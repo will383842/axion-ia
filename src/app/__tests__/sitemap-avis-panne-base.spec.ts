@@ -59,6 +59,11 @@ describe("sitemap-avis.xml · présence lue en strict", () => {
     expect((await appeler()).status).toBe(503);
   });
 
+  it("panne P2037 (trop de connexions) en lisant la présence → 503", async () => {
+    h.findUnique.mockRejectedValue(panne("P2037"));
+    expect((await appeler()).status).toBe(503);
+  });
+
   it("erreur ordinaire (pas une panne) → remonte, ni 503 ni 404", async () => {
     h.findUnique.mockRejectedValue(new Error("bug de requête"));
     await expect(appeler()).rejects.toThrow("bug de requête");

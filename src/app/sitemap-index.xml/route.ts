@@ -277,13 +277,10 @@ export async function GET(): Promise<Response> {
   // au runtime via ISR/revalidate).
   // P-sitemap-4 : une PANNE de base (SitemapDbIndisponibleError) répond 503 no-store ;
   // seule une erreur autre que la panne tombe en « 0 ».
-  // Durcissement 2026-07-03 — le sitemap-index NE DOIT JAMAIS 500 (c'est l'entrée
-  // que Google lit à chaque crawl). Le fail-soft de `knowledge-sitemap.ts` couvre
-  // P2021/P1001/P1012/ECONNREFUSED, mais PAS un `PrismaClientInitializationError`
-  // (« Can't reach database server ») qui remonterait ici et 500-erait l'index
-  // entier lors d'un hoquet DB (restart/migration deploy). On isole donc le gating :
-  // si le compte échoue, on omet le sitemap-knowledge conditionnel et on sert
-  // l'index quand même (il réapparaît au prochain render réussi via ISR).
+  // Le sitemap-index ne doit jamais 500 (c'est l'entrée lue à chaque crawl) : une PANNE de
+  // base (estPanneBase, y compris PrismaClientInitializationError) lève SitemapDbIndisponibleError
+  // et l'index répond 503 + Retry-After + no-store ; seule une erreur hors panne retombe en « 0 »
+  // (plan omis, il réapparaît au prochain render réussi via ISR).
   let kbEmittableCount = 0;
   try {
     kbEmittableCount = (
