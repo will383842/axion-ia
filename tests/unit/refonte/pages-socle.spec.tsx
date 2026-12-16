@@ -169,7 +169,7 @@ describe("composants du socle (rendu serveur)", () => {
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain('aria-labelledby="t"');
     expect(html.match(/<h1/g)).toHaveLength(1);
-    expect(html).toContain('href="/appel?depuis=tarifs"');
+    expect(html).toContain('href="/fr/appel?depuis=tarifs"');
     expect(html).toContain("/refonte/socle-2027.css");
     expect(trouverInterdits(html.replace(/<[^>]+>/g, " "))).toEqual([]);
   });
@@ -198,6 +198,8 @@ describe("composants du socle (rendu serveur)", () => {
     );
     expect(fil).toContain('"@type":"BreadcrumbList"');
     expect(fil).toContain('aria-current="page"');
+    expect(fil).toContain('href="/fr"');
+    expect(fil).not.toMatch(/href="\/(?!fr)/);
   });
 
   it("aucune valeur interdite ni prix en dur dans le texte du socle", () => {

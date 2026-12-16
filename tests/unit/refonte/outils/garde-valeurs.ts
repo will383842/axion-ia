@@ -14,14 +14,17 @@ const SP = "[\\s  ]";
 
 /** Formes interdites, une ligne par décision du registre. */
 export const INTERDITS: ReadonlyArray<Interdit> = [
-  { nom: "Diagnostic IA", motif: /diagnostic ia|ai diagnosis/i },
+  { nom: "Diagnostic IA", motif: /diagnostic\sia|ai\sdiagnosis/i },
   {
     nom: "durée du premier échange",
     motif: new RegExp(`\\b(?:30${SP}?[-–]${SP}?)?45${SP}?min`, "i"),
   },
   { nom: "4 470", motif: new RegExp(`4${SP}?470`) },
-  { nom: "multiples (3/5/6/7 fois, ×7)", motif: /\b[3567] fois\b|×\s?7/i },
-  { nom: "prix ferme", motif: /prix ferme/i },
+  {
+    nom: "multiples (3/5/6/7 fois, ×7)",
+    motif: /\b(?:[3567]|trois|cinq|six|sept)\sfois\b|[×x]\s?7\b/i,
+  },
+  { nom: "prix ferme", motif: /prix\sferme/i },
   { nom: "sans remise", motif: /sans remise/i },
   { nom: "tout compris", motif: /tout compris/i },
   { nom: "« à partir de » devant un prix", motif: /à partir de\s+\d/i },
@@ -36,13 +39,13 @@ export const INTERDITS: ReadonlyArray<Interdit> = [
   { nom: "Grenoble", motif: /grenoble/i },
   {
     nom: "PME et TPE (ordre, formules)",
-    motif: /PME et TPE|TPE et PME|TPE-PME|Partenaire IA des PME/i,
+    motif: /PME\set\sTPE|TPE\set\sPME|TPE-PME|Partenaire\sIA\sdes\sPME/i,
   },
   { nom: "de 2 à 250 salariés", motif: /de 2 à 250 salariés/i },
   { nom: "heures perdues / temps perdu", motif: /heures perdues|temps perdu/i },
   { nom: "patron", motif: /\bpatrons?\b/i },
   { nom: "depuis 2023", motif: /depuis 2023/i },
-  { nom: "certifié Qualiopi", motif: /certifi[ée]e? qualiopi/i },
+  { nom: "certifié Qualiopi", motif: /certifi[ée]e?s?\squaliopi/i },
   {
     nom: "CPF / OPCO près de « Journée IA »",
     motif: /journée ia[^.]{0,120}\b(?:CPF|OPCO)\b|\b(?:CPF|OPCO)\b[^.]{0,120}journée ia/i,

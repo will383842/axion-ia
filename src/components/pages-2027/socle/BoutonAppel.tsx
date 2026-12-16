@@ -7,7 +7,7 @@ import { RDV } from "@/components/nav/v2027/nav-registre";
  * `prefetch={false}` : une seule adresse d'appel préchargée par page. `depuis` = origine du clic (`?depuis=`).
  */
 export function BoutonAppel({ depuis, micro = false }: { depuis: string; micro?: boolean }) {
-  const href = `${RDV.href}?depuis=${encodeURIComponent(depuis)}`;
+  const href = `/fr${RDV.href}?depuis=${encodeURIComponent(depuis)}`;
   return (
     <>
       <Link href={href} prefetch={false} className="p27-btn">
