@@ -29,7 +29,7 @@ import { SPRITE_FICHE_SVG } from "./sprite-fiche";
 import { Link } from "@/i18n/navigation";
 import { nomDepartement } from "@/lib/equipe/departements";
 import { enRegion } from "@/content/villes/journee-ia-locale";
-import { phraseMessageArrive } from "@/lib/equipe/phrase-message-arrive";
+import { phraseAccroche } from "@/lib/equipe/promesse-reponse";
 import { depuisEquipe, lieuApres } from "@/lib/equipe/reponse-courte";
 import { PortraitCollaborateur } from "./PortraitCollaborateur";
 import { PreuvesFiche, RubanFiche } from "./PreuvesFiche";
@@ -124,6 +124,7 @@ export function ProfilCollaborateur({
   carteFrance,
   filAriane = false,
   contactPage = false,
+  promesse = false,
   hub,
 }: {
   fiche: FichePublique;
@@ -136,6 +137,8 @@ export function ProfilCollaborateur({
   filAriane?: boolean;
   /** Page de contact de la personne allumée (`equipe.contact_page`) : « Écrire à Prénom » mène à `/equipe/<slug>/contact`. */
   contactPage?: boolean;
+  /** Promesse des 4 heures permise (`promesseQuatreHeures`) ; défaut : rien promis. */
+  promesse?: boolean;
   /** Hub du type de la personne, seulement s'il est indexable (N ≥ 2) : 4e niveau du fil d'Ariane et lien discret. */
   hub?: { href: string; libelle: string };
 }) {
@@ -257,6 +260,7 @@ export function ProfilCollaborateur({
         contenu={contenu}
         filAriane={filAriane}
         {...(hub && !fiche.estDirigeantPrincipal ? { hub } : {})}
+        promesse={promesse}
         {...contactPerso}
       />
       <RubanFiche secteurs={v2?.secteurs.map((x) => x.nom) ?? []} lieux={lieux} />
@@ -284,7 +288,9 @@ export function ProfilCollaborateur({
 
       {v2 ? (
         <MiseEnRelation
-          {...(fiche.estDirigeantPrincipal ? {} : { prenom: fiche.nom, accord: fiche.accord })}
+          {...(fiche.estDirigeantPrincipal
+            ? {}
+            : { prenom: fiche.nom, accord: fiche.accord, promesse })}
         />
       ) : null}
 
@@ -420,12 +426,12 @@ export function ProfilCollaborateur({
 
       {v2 ? (
         <BandeauAppel
-          titre={`Écrire à ${fiche.nom} ou réserver une visio`}
+          titre={`Écrire à ${fiche.nom}`}
           texte="Sans engagement."
           {...(fiche.estDirigeantPrincipal
             ? {}
             : {
-                note: `${phraseMessageArrive(fiche.nom, fiche.accord)} Vous recevez aussitôt un e-mail d'Axion-IA.com pour réserver une visio si vous le souhaitez.`,
+                note: `${phraseAccroche(fiche.nom, fiche.accord, promesse)} Vous pouvez aussi réserver une visio.`,
               })}
           {...(citation
             ? {
