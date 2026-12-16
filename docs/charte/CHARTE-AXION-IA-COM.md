@@ -1005,7 +1005,7 @@ h1 .accent {
 
 ![Trame de points](apercus/d20.webp)
 
-- **Usage** : fond d'une carte ou d'un schéma sur sombre (points ivoire tous les 22 px sur dégradé mocha) ; cadre en pointillés pour un encart (outre-mer, « à venir ») ; sur clair, séparateur en pointillés de 3 px.
+- **Usage** : fond d'une carte ou d'un schéma sur sombre (points ivoire tous les 22 px sur dégradé mocha) ; cadre en pointillés pour un encart (« à venir ») ; sur clair, séparateur en pointillés de 3 px.
 - **Maximum** : 1 trame par écran.
 
 ```css
@@ -4263,7 +4263,8 @@ Base : la signature e-mail actuelle, mise à la charte :
 
 L'offre principale d'Axion-IA.com. Source de vérité des décisions : décisions de la direction du 10/12/2026. Les textes viennent de `src/content/journee-ia-commun.ts` et de `src/content/offre.ts`, jamais retapés.
 
-- **Nom** : « La Journée IA ». Le prix (1 490 € HT, dans vos locaux, partout en France, outre-mer compris ; la journée se fait en français ou en anglais) est lu dans `pricing.ts`.
+- **Nom** : « La Journée IA ». Le prix (1 490 € HT, dans vos locaux, partout en France) est lu dans `pricing.ts`.
+- Le tarif hors métropole (1 690 € HT) n'apparaît que dans les CGV, article 47.5 ; jamais ailleurs.
 - **Ce que le client obtient** (les 6 gains, concrets, zéro terme technique) :
   1. au moins 10 000 € de gains identifiés par an, sinon la journée est remboursée intégralement (sur demande écrite, conditions : CGV art. 47.10) ;
   2. la formation de vos équipes l'après-midi, jusqu'à 15 personnes, avec une attestation par personne ;

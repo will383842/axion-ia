@@ -85,7 +85,11 @@ describe("lot 1 — aucun motif corrigé ne revient dans les fichiers du lot", (
     }
     expect(bloc).toContain("gains identifiés");
     expect(bloc).toContain("PREMIER_CONTACT");
-    expect(bloc).toContain("outre-mer compris");
+    expect(bloc).not.toContain("outre-mer compris");
+    expect(bloc).toContain(
+      "Le prix (1 490 € HT, dans vos locaux, partout en France) est lu dans `pricing.ts`.",
+    );
+    expect(bloc).toContain("n'apparaît que dans les CGV, article 47.5");
   });
 
   it("guide-conviction : prix sans « une fois » et zone lue de la source", () => {
