@@ -22,11 +22,12 @@ export const WHERE_EN_RELECTURE = { status: "pending" } as const;
 export const WHERE_APPROUVE_A_PUBLIER: {
   status: "approved";
   promotedToTier1At: null;
-  job: { status: { in: ("approved" | "publishing")[] } };
+  job: { status: { in: ("approved" | "publishing" | "needs_review")[] } };
 } = {
   status: "approved",
   promotedToTier1At: null,
-  job: { status: { in: ["approved", "publishing"] } },
+  // Une approbation à la main laisse la génération en `needs_review` jusqu'à la publication.
+  job: { status: { in: ["approved", "publishing", "needs_review"] } },
 };
 
 /** Même définition que /publications : articles au statut publié. */
