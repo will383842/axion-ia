@@ -100,7 +100,11 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
     // plan du site (K8 : `lecture-unique/lastmod-reel.ts`) s'ajoutera à cette liste.
     nom: "empreintes de pages (seoPageEmpreinte.findMany)",
     re: /seoPageEmpreinte\.findMany\b/,
-    canoniques: ["src/server/seo-pilotage/empreintes/suivi.ts"],
+    canoniques: [
+      "src/server/seo-pilotage/empreintes/suivi.ts",
+      // R22 : compteur hebdomadaire (lecture seule, ne garde que des nombres, jamais une empreinte).
+      "src/server/seo-pilotage/empreintes/compteur-equipe.ts",
+    ],
     dette: [],
   },
   {
