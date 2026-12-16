@@ -143,7 +143,11 @@ export async function creerPageProvisoire(
   if (exclusion !== null) return { cree: false, motif: "exclu" };
   if (!accord) return { cree: false, motif: "sans_accord" };
 
-  const prenom = prenomPourLaPage(dossier.prenom, `${dossier.prenom} ${dossier.nom}`);
+  // Prénom et nom sont chiffrés au repos (`enc:v…`) : sans déchiffrement, le chiffré échoue toujours à la règle
+  // « lettres seulement » et aucune page n'est jamais créée (recette 3823, D1).
+  const prenomClair = decryptPii(dossier.prenom) ?? "";
+  const nomClair = decryptPii(dossier.nom) ?? "";
+  const prenom = prenomPourLaPage(prenomClair, `${prenomClair} ${nomClair}`);
   if (!prenom.ok) return { cree: false, motif: "prenom_refuse" };
 
   // Lieu : la commune seulement si choisie ET retrouvée par son code INSEE ; sinon le département.

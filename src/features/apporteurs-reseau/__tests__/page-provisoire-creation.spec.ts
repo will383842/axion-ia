@@ -37,7 +37,8 @@ vi.mock("@/lib/prisma", () => {
   return { prisma };
 });
 vi.mock("@/lib/pii-crypto", () => ({
-  decryptPii: (v: string) => v,
+  // Comme le vrai : un chiffré (`enc:…`) est rendu en clair, un clair (ancien) tel quel.
+  decryptPii: (v: string | null) => (v?.startsWith("enc:") ? v.slice(4) : v),
   encryptPii: (v: string) => `enc:${v}`,
 }));
 vi.mock("@/lib/security/email-hash", () => ({ hashEmailForLookup: (e: string) => `hash:${e}` }));
@@ -155,6 +156,38 @@ describe("creerPageProvisoire", () => {
       prenom: "Marie Dupont",
       nom: "Dupont",
       email: "m@x.invalid",
+      resilieAt: null,
+    });
+    expect(await creerPageProvisoire(ID, MAINTENANT)).toEqual({
+      cree: false,
+      motif: "prenom_refuse",
+    });
+  });
+
+  it("D1 : prénom et nom chiffrés au repos : déchiffrés avant la règle, la page est créée", async () => {
+    h.dossier.mockResolvedValue({
+      id: ID,
+      statut: "signe",
+      prenom: "enc:Marie",
+      nom: "enc:Dupont",
+      email: "enc:marie@example.invalid",
+      resilieAt: null,
+    });
+    const r = await creerPageProvisoire(ID, MAINTENANT);
+    expect(r).toEqual({ cree: true, slug: "marie-isere", memberId: "m1" });
+    const data = h.tmCreate.mock.calls[0]![0].data;
+    expect(data.firstName).toBe("Marie");
+    expect(JSON.stringify(data)).not.toContain("enc:Marie");
+    expect(JSON.stringify(data)).not.toContain("Dupont");
+  });
+
+  it("D1 : nom de famille chiffré toujours contrôlé (prénom saisi = nom complet)", async () => {
+    h.dossier.mockResolvedValue({
+      id: ID,
+      statut: "signe",
+      prenom: "enc:Marie Dupont",
+      nom: "enc:Dupont",
+      email: "enc:m@x.invalid",
       resilieAt: null,
     });
     expect(await creerPageProvisoire(ID, MAINTENANT)).toEqual({
