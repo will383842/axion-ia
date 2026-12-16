@@ -81,11 +81,20 @@ describe("D8b · job deploy_worker : déclenchement et concurrence", () => {
     expect(w).toContain("\n    permissions: {}\n");
   });
 
-  it("a son groupe, jamais annulé, et un délai", () => {
-    expect(w).toMatch(
-      /concurrency:\s*\n\s+group: deploy-coolify-worker\n\s+cancel-in-progress: false\n/,
-    );
+  it("partage le groupe du site, jamais annulé, et a un délai", () => {
+    // Groupes distincts = les deux POST Coolify peuvent partir en même temps depuis que le passage
+    // suivant n'attend plus le worker.
+    const groupe = /concurrency:\s*\n\s+group: deploy-coolify\n\s+cancel-in-progress: false\n/;
+    expect(w).toMatch(groupe);
+    expect(job("deploy")).toMatch(groupe);
     expect(w).toMatch(/timeout-minutes: \d+/);
+  });
+
+  it("aucun autre job ne POST Coolify hors de ce groupe", () => {
+    const posteurs = [...WORKFLOW.matchAll(/^ {2}([a-z_-]+):$/gm)]
+      .map((m) => m[1] ?? "")
+      .filter((nom) => job(nom).includes('/api/v1/deploy"'));
+    expect(posteurs).toEqual(["deploy", "deploy_worker"]);
   });
 
   it("enchaîne repos < POST < attente", () => {
@@ -157,6 +166,16 @@ describe("D8b · notify et jobs aval", () => {
     const n = job("notify");
     expect(n).toMatch(/needs: \[[^\]]*deploy_worker[^\]]*\]/);
     expect(n).toContain("WORKER_RESULT");
+  });
+
+  it("site en ligne et worker pas redéployé : alerte même si le job est annulé", () => {
+    const n = job("notify");
+    expect(n).toContain("SITE_FINI: ${{ needs.deploy.outputs.site_fini }}");
+    expect(n).toContain('[ "${SITE_FINI}" = "true" ] && [ "${WORKER_RESULT}" != "success" ]');
+    // Le silence « run annulé » est conditionné : il ne couvre pas un worker en retard.
+    expect(n).toContain(
+      'if [ "${worker_en_retard}" = "false" ] && { [ "${BUILD_RESULT}" = "cancelled" ]',
+    );
   });
 
   it("l'attente du worker renvoie au diagnostic pour mesurer la durée réelle", () => {

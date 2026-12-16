@@ -290,8 +290,8 @@ code serveur, 29 fichiers, aucune route nouvelle.
 
 **Règles de Will, tenues par le job `precheck`** (verrouillées par `tests/unit/ci/deploiement-a-heures-fixes.spec.ts`) :
 
-- **Pas une mise en ligne par fusion** : un seul déploiement à la fois. Si un run PLUS ANCIEN est en cours ou en file (hors queue Lighthouse une fois site + worker en ligne), le run de la fusion est SAUTÉ en quelques secondes. Un build en cours n'est **jamais tué** (le groupe `build-*` annule, mais `precheck` empêche tout chevauchement ; pas de `concurrency` au niveau du workflow, qui tiendrait le groupe pendant Lighthouse).
-- **Aucune fusion perdue** : le job `relance` (après site ET worker réussis) relance un passage (`gh workflow run`, `relance=true`, mêmes contrôles) si `main` a avancé depuis le commit déployé. Un seul passage en attente, toujours le plus récent : `main` est linéaire, il emporte tout le lot.
+- **Pas une mise en ligne par fusion** : un seul déploiement à la fois. Si un run PLUS ANCIEN est en cours ou en file (hors run dont le job `deploy` du site est terminé), le run de la fusion est SAUTÉ en quelques secondes. Un build en cours n'est **jamais tué** (le groupe `build-*` annule, mais `precheck` empêche tout chevauchement ; pas de `concurrency` au niveau du workflow, qui tiendrait le groupe pendant Lighthouse).
+- **Aucune fusion perdue** : le job `relance` (dès que le job `deploy` du site est terminé ; le worker n'est plus attendu depuis le 2026-12-16, et les jobs `deploy` et `deploy_worker` partagent le groupe `deploy-coolify` : jamais deux POST en même temps) relance un passage (`gh workflow run`, `relance=true`, mêmes contrôles) si `main` a avancé depuis le commit déployé. Un seul passage en attente, toujours le plus récent : `main` est linéaire, il emporte tout le lot.
 - Sauté aussi si la prod sert déjà `main`, ou si un passage (planifié ou à la fusion) a déjà échoué sur ce SHA.
 - **Une seule migration par mise en ligne** : si plus d'un dossier `prisma/migrations/*` est nouveau entre la prod et le commit, `precheck` ÉCHOUE avec un message (run rouge, build sauté, alerte Telegram). Choix : échec net plutôt que « déployer jusqu'à la première migration », qui exigerait de construire un commit intermédiaire. Une migration par lot. Déblocage : fusionner par lots d'une migration, ou lancement manuel `gh workflow run deploy-coolify.yml` (sur demande de Will ; il ne passe par aucun contrôle).
 
@@ -398,6 +398,12 @@ les deux sens.
 **Échec du worker après un site réussi** : `precheck` saute le créneau suivant (même SHA), donc rien
 ne le relance seul. Réparer par `gh run rerun <run_id> --failed` (relance les jobs en échec ; si `deploy` est vert, il relance `deploy_worker` puis `notify` ; si `deploy` est rouge, il relance aussi `deploy` (nouveau POST du site hors créneau) et ses suites lhci, warm, indexnow et deploy_worker)
 ou par « Redeploy » du worker dans Coolify.
+
+🔴 Depuis le 2026-12-16, le passage suivant n'attend plus le worker : un **nouveau site peut partir devant
+un worker resté ancien**. `notify` alerte sur Telegram dès que le site est en ligne et le worker pas
+redéployé (échec, annulation ou délai) : réparer sans attendre. Ne pas faire de `gh run rerun` tant qu'un
+job `deploy` attend : GitHub ne garde qu'un job en attente par groupe, le rerun annulerait cette mise en
+ligne du site.
 
 ⚠️ `gh run rerun --failed` relance **TOUS** les jobs en échec : si `deploy` est rouge (purge ou
 retrait d'image), le rerun relance aussi `deploy`, donc un **nouveau POST du site hors créneau**.
