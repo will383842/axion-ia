@@ -34,12 +34,24 @@ class Annulation extends Error {
 
 const estP2002 = (e: unknown) => (e as { code?: unknown } | null)?.code === "P2002";
 
+/**
+ * Une clé rejouée ne rend la ligne existante QUE si elle est encore `reservee` et porte la même
+ * demande (semaine, mode, compte, run). Ligne déjà soldée ⇒ refus : sinon un second passage sous
+ * la même clé dépenserait sans réservation (son solde serait « rejoué » ou refusé, jamais compté).
+ */
 async function dejaReservee(
   c: Pick<PrismaClient["seoEquipeDepense"], "findUnique">,
-  cleIdem: string,
+  d: Pick<DemandeReservation, "cleIdem" | "semaine" | "mode" | "compte" | "runId">,
 ): Promise<ResultatReservation | null> {
-  const l = await c.findUnique({ where: { cleIdem } });
-  return l ? { ok: true, id: l.id, accordeUsd: Number(l.reserveUsd), rejoue: true } : null;
+  const l = await c.findUnique({ where: { cleIdem: d.cleIdem } });
+  if (!l) return null;
+  const meme =
+    l.semaine === d.semaine &&
+    l.mode === d.mode &&
+    l.compte === d.compte &&
+    (l.runId ?? null) === (d.runId ?? null);
+  if (!meme || l.etat !== "reservee") return { ok: false, refus: "cle_deja_utilisee" };
+  return { ok: true, id: l.id, accordeUsd: Number(l.reserveUsd), rejoue: true };
 }
 
 export async function reserver(
@@ -55,7 +67,7 @@ export async function reserver(
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('seo_equipe_depense'))`;
 
         // Idempotence : une réservation rejouée rend la MÊME ligne, sans seconde réservation.
-        const existante = await dejaReservee(tx.seoEquipeDepense, d.cleIdem);
+        const existante = await dejaReservee(tx.seoEquipeDepense, d);
         if (existante) return existante;
 
         let accordeUsd = 0;
@@ -96,7 +108,7 @@ export async function reserver(
     if (e instanceof Annulation) return { ok: false, refus: e.refus };
     if (estP2002(e)) {
       // Deux demandes de même clé ont couru sans se voir : la seconde rend la ligne de la première.
-      const l = await dejaReservee(prisma.seoEquipeDepense, d.cleIdem);
+      const l = await dejaReservee(prisma.seoEquipeDepense, d);
       if (l) return l;
     }
     throw e;

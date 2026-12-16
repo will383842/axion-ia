@@ -20,6 +20,7 @@ export interface Cumuls {
 
 export type CodeRefus =
   | "entree_invalide"
+  | "cle_deja_utilisee"
   | "budget_insuffisant"
   | "plafond_passage"
   | "plafond_jour"

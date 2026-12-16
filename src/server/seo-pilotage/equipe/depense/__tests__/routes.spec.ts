@@ -90,6 +90,26 @@ describe("réservation", () => {
     expect(b.rejoue).toBe(true);
     expect(f.lignes).toHaveLength(1);
   });
+  it("clé rejouée sur une ligne déjà SOLDÉE ⇒ 409 cle_deja_utilisee (pas de dépense hors réservation)", async () => {
+    const { d, f } = deps();
+    await traiterDepense(req(reserver()), d);
+    f.lignes[0]!.etat = "soldee";
+    f.lignes[0]!.coutUsd = 12;
+    const r = await traiterDepense(req(reserver()), d);
+    expect(r.status).toBe(409);
+    expect(await r.json()).toMatchObject({ ok: false, refus: "cle_deja_utilisee" });
+    expect(f.lignes).toHaveLength(1);
+  });
+  it("clé rejouée avec une AUTRE demande (compte, run) ⇒ 409 cle_deja_utilisee", async () => {
+    const { d, f } = deps();
+    await traiterDepense(req(reserver()), d);
+    for (const autre of [{ compte: "B" }, { run_id: "999" }, { mode: "essai" }]) {
+      const r = await traiterDepense(req(reserver(autre)), d);
+      expect(r.status).toBe(409);
+      expect(await r.json()).toMatchObject({ refus: "cle_deja_utilisee" });
+    }
+    expect(f.lignes).toHaveLength(1);
+  });
   it("le compte B du même passage ne dépasse jamais 30 $ au total (plafond du passage)", async () => {
     const { d, f } = deps();
     await traiterDepense(req(reserver({ demande_usd: 28 })), d);
