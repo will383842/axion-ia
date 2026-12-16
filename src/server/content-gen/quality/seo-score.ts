@@ -9,7 +9,7 @@
  * - H1 unique présent                        : 8
  * - 3-8 H2 + structure stricte               : 10
  * - Primary keyword dans title + H1 + body 3+: 12
- * - Direct answer 40-80 mots                 : 8
+ * - Direct answer 40-60 mots (= critère B08)  : 8
  * - FAQ 4+ items                             : 8
  * - Internal links 3+                        : 6
  * - Word count ≥ 800 (article) / 2000 (guide): 10
@@ -95,21 +95,49 @@ function scoreMetaDescription(meta: string): { got: number; reason?: string } {
   return { got: 3, reason: `Meta ${len} chars trop court/long` };
 }
 
-function scoreH1Unique(html: string, hasPageH1?: boolean): { got: number; reason?: string } {
+function scoreH1Unique(
+  html: string,
+  hasPageH1?: boolean,
+  title?: string,
+): { got: number; reason?: string } {
   // Articles content-gen : le titre est rendu en <h1> au niveau page, le body
   // n'a pas de h1 (sanitizer FORBID). On crédite le h1 page-level garanti.
-  if (hasPageH1 && (html.match(/<h1[\s>]/gi)?.length ?? 0) === 0) return { got: 8 };
+  // Mesuré : le H1 de page EST le titre ; il n'existe que si le titre n'est pas vide.
+  if (hasPageH1 && (html.match(/<h1[\s>]/gi)?.length ?? 0) === 0) {
+    return title !== undefined && title.trim().length === 0
+      ? { got: 0, reason: "Titre vide : le H1 de page serait vide" }
+      : { got: 8 };
+  }
   const h1Matches = html.match(/<h1[\s>]/gi) ?? [];
   if (h1Matches.length === 1) return { got: 8 };
   if (h1Matches.length === 0) return { got: 0, reason: "Pas de H1" };
   return { got: 3, reason: `${h1Matches.length} H1 trouvés (cible 1)` };
 }
 
+/** H2 comptés pour la limite : le H2 « Sources » posé d'office en fin d'article n'en fait pas partie. */
+export function compterH2HorsSources(html: string): number {
+  let n = 0;
+  for (const m of html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2\s*>/gi)) {
+    const texte = (m[1] ?? "")
+      .replace(/<[^>]*>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase();
+    if (texte !== "sources") n++;
+  }
+  return n;
+}
+
 function scoreH2Structure(html: string): { got: number; reason?: string } {
-  const h2Count = (html.match(/<h2[\s>]/gi) ?? []).length;
+  const h2Count = compterH2HorsSources(html);
   if (h2Count >= 3 && h2Count <= 8) return { got: 10 };
   if (h2Count >= 2 && h2Count <= 10) return { got: 7, reason: `${h2Count} H2 (cible 3-8)` };
   return { got: 3, reason: `${h2Count} H2 hors cible 3-8` };
+}
+
+/** Échappe les métacaractères : un mot-clé comme « c++ » ou « ia (b2b) » ne doit jamais être une RegExp. */
+export function echapperRegExp(texte: string): string {
+  return texte.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 function scorePrimaryKeyword(
@@ -125,7 +153,8 @@ function scorePrimaryKeyword(
   const inH1 = hasPageH1
     ? title.toLowerCase().includes(kw)
     : (/<h1[^>]*>([^<]*)</.exec(bodyText.toLowerCase())?.[1]?.includes(kw) ?? false);
-  const bodyMatches = (bodyText.toLowerCase().match(new RegExp(kw, "g")) ?? []).length;
+  const bodyMatches = (bodyText.toLowerCase().match(new RegExp(echapperRegExp(kw), "g")) ?? [])
+    .length;
   let score = 0;
   if (inTitle) score += 4;
   if (inH1) score += 4;
@@ -139,10 +168,10 @@ function scorePrimaryKeyword(
 function scoreDirectAnswer(directAnswer: string | undefined): { got: number; reason?: string } {
   if (!directAnswer) return { got: 0, reason: "Pas de direct answer" };
   const wordCount = directAnswer.split(/\s+/).filter((w) => w.length > 0).length;
-  if (wordCount >= 40 && wordCount <= 80) return { got: 8 };
+  if (wordCount >= 40 && wordCount <= 60) return { got: 8 };
   if (wordCount >= 30 && wordCount <= 100)
-    return { got: 5, reason: `${wordCount} mots (cible 40-80)` };
-  return { got: 2, reason: `${wordCount} mots hors cible 40-80` };
+    return { got: 5, reason: `${wordCount} mots (cible 40-60)` };
+  return { got: 2, reason: `${wordCount} mots hors cible 40-60` };
 }
 
 function scoreFaq(faqCount: number | undefined): { got: number; reason?: string } {
@@ -220,7 +249,8 @@ function scoreCitations(
 
 function scoreCanonical(canonical: string | undefined): { got: number; reason?: string } {
   if (!canonical) return { got: 0, reason: "Canonical absent" };
-  if (canonical.startsWith("https://axion-ia.com/")) return { got: 3 };
+  if (/^https:\/\/axion-ia\.com\/[^\s]*[^\s/]$/.test(canonical) && !canonical.endsWith("/blog/"))
+    return { got: 3 };
   return { got: 1, reason: "Canonical pas en https://axion-ia.com/" };
 }
 
@@ -326,14 +356,18 @@ export function computeSeoScore(
   const checks = [
     { criterion: "Title 50-60 chars", max: 10, ...scoreTitle(input.title) },
     { criterion: "Meta 140-160 chars", max: 10, ...scoreMetaDescription(input.metaDescription) },
-    { criterion: "H1 unique", max: 8, ...scoreH1Unique(input.bodyHtml, input.hasPageH1) },
+    {
+      criterion: "H1 unique",
+      max: 8,
+      ...scoreH1Unique(input.bodyHtml, input.hasPageH1, input.title),
+    },
     { criterion: "3-8 H2", max: 10, ...scoreH2Structure(input.bodyHtml) },
     {
       criterion: "Primary KW title+H1+body",
       max: 12,
       ...scorePrimaryKeyword(input.bodyText, input.title, input.primaryKeyword, input.hasPageH1),
     },
-    { criterion: "Direct answer 40-80 mots", max: 8, ...scoreDirectAnswer(input.directAnswer) },
+    { criterion: "Direct answer 40-60 mots", max: 8, ...scoreDirectAnswer(input.directAnswer) },
     { criterion: "FAQ 4+", max: 8, ...scoreFaq(input.faqCount) },
     { criterion: "Internal links 3+", max: 6, ...scoreInternalLinks(input.internalLinkCount) },
     {
@@ -375,10 +409,14 @@ function computeSeoScoreEquipe(input: SeoScoreInput): SeoScoreResult {
   const checks = [
     { criterion: "Title 50-60 chars", max: 10, ...scoreTitle(input.title) },
     { criterion: "Meta 140-160 chars", max: 10, ...scoreMetaDescription(input.metaDescription) },
-    { criterion: "H1 unique", max: 8, ...scoreH1Unique(input.bodyHtml, input.hasPageH1) },
+    {
+      criterion: "H1 unique",
+      max: 8,
+      ...scoreH1Unique(input.bodyHtml, input.hasPageH1, input.title),
+    },
     { criterion: "3-8 H2", max: 10, ...scoreH2Structure(input.bodyHtml) },
     { criterion: "Primary KW title+H1+meta+p1+H2", max: 12, ...scorePrimaryKeywordEquipe(input) },
-    { criterion: "Direct answer 40-80 mots", max: 8, ...scoreDirectAnswer(input.directAnswer) },
+    { criterion: "Direct answer 40-60 mots", max: 8, ...scoreDirectAnswer(input.directAnswer) },
     { criterion: "FAQ 4+", max: 8, ...scoreFaq(input.faqCount) },
     { criterion: "Internal links 3+", max: 6, ...scoreInternalLinks(input.internalLinkCount) },
     {

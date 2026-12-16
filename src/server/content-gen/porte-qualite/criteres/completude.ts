@@ -42,7 +42,10 @@ export function evaluerB11(c: ContenuPorte, x: ContextePorte, r: ReglagesPorte):
     );
   }
 
-  const h2 = titres(html).filter((t) => t.niveau === 2).length;
+  // Le H2 « Sources » est posé d'office en fin d'article (appendSourcesSection) : hors limite.
+  const h2 = titres(html).filter(
+    (t) => t.niveau === 2 && t.texte.trim().toLowerCase() !== "sources",
+  ).length;
   preuves.push(`${h2} H2`);
   if (h2 < r.h2Min || h2 > r.h2Max) {
     raisons.push(`Il faut de ${r.h2Min} à ${r.h2Max} titres H2 (il y en a ${h2}).`);
