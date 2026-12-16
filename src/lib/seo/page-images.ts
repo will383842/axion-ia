@@ -119,7 +119,7 @@ const SECTOR_PAGE_IMAGES: readonly PageImagesManifest[] = CLIENT_SECTORS.map((s)
       slot: "hero",
     },
     {
-      src: "/illustrations/home-founder-william.avif",
+      src: "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif",
       nameFr: `Williams — Fondateur Axion-IA.com, référent IA pour ${s.labelFr}`,
       nameEn: `Williams — Axion-IA.com founder, AI lead for ${s.labelFr}`,
       altFr: `Portrait de Williams, fondateur d'Axion-IA.com, qui accompagne avec les collaborateurs d'Axion-IA.com ${s.fullFr} sur l'IA — audit, formation, implémentation, 1-to-1 et sites web augmentés, avec des cas d'usage métier chiffrés.`,
@@ -197,7 +197,7 @@ const SECTEURS_ACCUEIL: ReadonlyArray<readonly [string, string]> = [
 // Fichiers locaux déjà rendus par les pages (a-propos, journée IA) ou déjà servis
 // sur le site (portrait fondateur, bandeau équipe, photos sectorielles).
 const PORTRAIT_FONDATEUR_2026_12: PageImage = {
-  src: "/illustrations/home-founder-william.avif",
+  src: "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif",
   nameFr: "Williams Jullin — fondateur d'Axion-IA.com",
   nameEn: "Williams Jullin — Axion-IA.com founder",
   altFr: "Portrait de Williams Jullin, fondateur d'Axion-IA.com, spécialiste de l'IA pour les PME.",
@@ -316,7 +316,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         representativeOfPage: true,
       },
       {
-        src: "/illustrations/home-founder-william.avif",
+        src: "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif",
         nameFr: "Williams — Fondateur Axion-IA.com et garant des cas clients",
         nameEn: "Williams — Axion-IA.com founder, guarantor of client case studies",
         altFr:
@@ -667,7 +667,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         slot: "grid",
       },
       {
-        src: "/illustrations/home-founder-william.avif",
+        src: "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif",
         nameFr: "Williams — Fondateur Axion-IA.com, organisme certifié Qualiopi",
         nameEn: "Williams — Axion-IA.com founder, Qualiopi-certified provider",
         altFr:
@@ -698,7 +698,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         representativeOfPage: true,
       },
       {
-        src: "/illustrations/home-founder-william.avif",
+        src: "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif",
         nameFr: "Williams — Fondateur Axion-IA.com et auditeur IA",
         nameEn: "Williams — Axion-IA.com founder and AI auditor",
         altFr:
@@ -750,7 +750,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         representativeOfPage: true,
       },
       {
-        src: "/illustrations/home-founder-william.avif",
+        src: "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif",
         nameFr: "Williams — Fondateur Axion-IA.com, expert agents IA agentiques",
         nameEn: "Williams — Axion-IA.com founder, agentic AI expert",
         altFr:
@@ -808,7 +808,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         representativeOfPage: true,
       },
       {
-        src: "/illustrations/home-founder-william.avif",
+        src: "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif",
         nameFr: "Williams — Fondateur Axion-IA.com, expert IA sur-mesure",
         nameEn: "Williams — Axion-IA.com founder, custom AI expert",
         altFr:
@@ -837,7 +837,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         representativeOfPage: true,
       },
       {
-        src: "/illustrations/home-founder-william.avif",
+        src: "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif",
         nameFr: "Williams — Fondateur Axion-IA.com, expert automatisation processus IA",
         nameEn: "Williams — Axion-IA.com founder, AI process automation expert",
         altFr:
@@ -866,7 +866,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         representativeOfPage: true,
       },
       {
-        src: "/illustrations/home-founder-william.avif",
+        src: "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif",
         nameFr: "Williams — Fondateur Axion-IA.com, expert structuration données IA",
         nameEn: "Williams — Axion-IA.com founder, AI data structuring expert",
         altFr:
@@ -913,7 +913,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         representativeOfPage: true,
       },
       {
-        src: "/illustrations/home-founder-william.avif",
+        src: "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif",
         nameFr: "Williams — Fondateur Axion-IA.com",
         nameEn: "Williams — Axion-IA.com founder",
         altFr:
@@ -942,7 +942,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         representativeOfPage: true,
       },
       {
-        src: "/illustrations/home-founder-william.avif",
+        src: "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif",
         nameFr: "Williams — Fondateur Axion-IA.com, expert intégrations API IA",
         nameEn: "Williams — Axion-IA.com founder, API AI integrations expert",
         altFr:
@@ -971,7 +971,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         representativeOfPage: true,
       },
       {
-        src: "/illustrations/home-founder-william.avif",
+        src: "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif",
         nameFr: "Williams — Fondateur Axion-IA.com, expert traitement documents IA",
         nameEn: "Williams — Axion-IA.com founder, AI document processing expert",
         altFr:
@@ -1000,7 +1000,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         representativeOfPage: true,
       },
       {
-        src: "/illustrations/home-founder-william.avif",
+        src: "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif",
         nameFr: "Williams — Fondateur Axion-IA.com, expert intégration IA CRM/ERP",
         nameEn: "Williams — Axion-IA.com founder, CRM/ERP AI integration expert",
         altFr:
@@ -1029,7 +1029,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         representativeOfPage: true,
       },
       {
-        src: "/illustrations/home-founder-william.avif",
+        src: "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif",
         nameFr: "Williams — Fondateur Axion-IA.com, expert chatbots IA",
         nameEn: "Williams — Axion-IA.com founder, AI chatbots expert",
         altFr:
@@ -1058,7 +1058,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         representativeOfPage: true,
       },
       {
-        src: "/illustrations/home-founder-william.avif",
+        src: "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif",
         nameFr: "Williams — Fondateur Axion-IA.com, auditeur IA ciblé",
         nameEn: "Williams — Axion-IA.com founder, Targeted AI auditor",
         altFr:
@@ -1087,7 +1087,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         representativeOfPage: true,
       },
       {
-        src: "/illustrations/home-founder-william.avif",
+        src: "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif",
         nameFr: "Williams — Fondateur Axion-IA.com, auditeur Flash IA",
         nameEn: "Williams — Axion-IA.com founder, Flash AI auditor",
         altFr:
@@ -1116,7 +1116,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         representativeOfPage: true,
       },
       {
-        src: "/illustrations/home-founder-william.avif",
+        src: "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif",
         nameFr: "Williams — Fondateur Axion-IA.com, auditeur stratégique IA PME",
         nameEn: "Williams — Axion-IA.com founder, SME strategic AI auditor",
         altFr:
@@ -1145,7 +1145,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         representativeOfPage: true,
       },
       {
-        src: "/illustrations/home-founder-william.avif",
+        src: "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif",
         nameFr: "Williams — Fondateur Axion-IA.com, auditeur stratégique IA ETI",
         nameEn: "Williams — Axion-IA.com founder, mid-cap strategic AI auditor",
         altFr:
@@ -1174,7 +1174,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         representativeOfPage: true,
       },
       {
-        src: "/illustrations/home-founder-william.avif",
+        src: "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif",
         nameFr: "Williams — Fondateur Axion-IA.com et architecte sites web IA",
         nameEn: "Williams — Axion-IA.com founder and AI website architect",
         altFr:
@@ -1203,7 +1203,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         representativeOfPage: true,
       },
       {
-        src: "/illustrations/home-founder-william.avif",
+        src: "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif",
         nameFr: "Williams — Fondateur Axion-IA.com, coach IA individuel",
         nameEn: "Williams — Axion-IA.com founder, individual AI coach",
         altFr:
@@ -1232,7 +1232,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         representativeOfPage: true,
       },
       {
-        src: "/illustrations/home-founder-william.avif",
+        src: "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif",
         nameFr: "Williams — Fondateur Axion-IA.com, partenaire 1-to-1 des dirigeants TPE et PME",
         nameEn:
           "Williams — Axion-IA.com founder, 1-on-1 partner for small business and SME executives",
@@ -1318,7 +1318,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         slot: "grid" as const,
       })),
       {
-        src: "/illustrations/home-founder-william.avif",
+        src: "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif",
         nameFr: "Williams Jullin, fondateur d'Axion-IA.com",
         nameEn: "Williams Jullin, founder of Axion-IA.com",
         altFr:
@@ -1336,7 +1336,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
     path: "/presse",
     images: [
       {
-        src: "/illustrations/home-founder-william.avif",
+        src: "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif",
         nameFr: "Williams — Fondateur Axion-IA.com disponible pour interviews",
         nameEn: "Williams — Axion-IA.com founder available for interviews",
         altFr:
@@ -1397,7 +1397,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         height: 700,
         slot: "banner",
       },
-      // 🔴 Le portrait du fondateur (`/illustrations/home-founder-william.avif`,
+      // 🔴 Le portrait du fondateur (`/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif`,
       // slot `portrait`) a été retiré de CETTE page le 2026-08-14 : la citation
       // qu'il accompagnait a disparu avec la coupe de `/roi` au format tunnel.
       // Le fichier existe toujours et reste déclaré sur les pages qui l'affichent

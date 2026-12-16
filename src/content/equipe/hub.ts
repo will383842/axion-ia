@@ -113,7 +113,7 @@ export const FICHES_HUB_STATIQUES: ReadonlyArray<FicheCollaborateur> = [
     reponseQui: HUB_REPONSE,
     afficherSurCarte: false,
     photo: {
-      src: "/illustrations/home-founder-william.avif",
+      src: "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif",
       largeur: 2048,
       hauteur: 2048,
       alt: `${FOUNDER.fullName}, ${FOUNDER.jobTitleFr}`,

@@ -446,7 +446,7 @@ export default async function PressePage({ params, searchParams }: Props) {
         <PressSpokesperson
           person={spokesperson}
           photo={{
-            src: "/illustrations/home-founder-william.avif",
+            src: "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif",
             alt: isFr
               ? "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan"
               : "Portrait of Williams Jullin, Axion-IA.com founder, available for FR + EN press interviews.",
