@@ -79,7 +79,7 @@ describe("prix : lus dans la source unique, jamais écrits en dur", () => {
 describe("Qualiopi et marques retirées", () => {
   it("ni Qualiopi ni CodeTrendy dans le nouvel en-tête, le pied ni le registre", () => {
     for (const [fichier, code] of SOURCES) {
-      // Les chemins d'import (`@/server/qualiopi/legal/…`, mentions légales du NDA) ne sont pas du texte affiché.
+      // Les lignes d'import (chemins de modules, mentions légales du NDA) ne sont pas du texte affiché.
       const texte = code.replace(/^import .*$/gm, "");
       expect(texte, fichier).not.toMatch(/qualiopi|codetrendy/i);
     }
