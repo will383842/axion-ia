@@ -220,7 +220,9 @@ describe("ChampPhoto", () => {
     const input = await choisirFichier(container);
     await screen.findByTestId("cadre-photo");
     await waitFor(() =>
-      expect(input.validationMessage).toBe("Cadrez votre photo, puis cliquez sur Valider le cadrage"),
+      expect(input.validationMessage).toBe(
+        "Cadrez votre photo, puis cliquez sur Valider le cadrage",
+      ),
     );
     expect(input.checkValidity()).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: "Valider ce cadrage" }));
