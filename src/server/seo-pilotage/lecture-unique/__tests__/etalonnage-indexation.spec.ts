@@ -175,6 +175,21 @@ describe("dénominateur de l'export comparable à l'échantillon", () => {
     expect(i).toEqual({ part: 50, jour: "2026-12-10", comparable: false });
     expect(await lireEtalonnage(db, MAINTENANT)).toBeNull();
   });
+  it("un jour récent à motif partiel n'écarte pas un jour antérieur comparable", async () => {
+    const db = dbImport([
+      { date: "2026-12-12", motif: "indexe", nombre: 100 },
+      { date: "2026-12-12", motif: "non_indexe", nombre: 100 },
+      { date: "2026-12-12", motif: "noindex", nombre: 80 },
+      { date: "2026-12-12", motif: "explore_non_indexe", nombre: 20 },
+      { date: "2026-12-14", motif: "indexe", nombre: 100 },
+      { date: "2026-12-14", motif: "non_indexe", nombre: 100 },
+      { date: "2026-12-14", motif: "noindex", nombre: 30 },
+    ]);
+    const i = await lireImportPages(db, MAINTENANT);
+    expect(i?.jour).toBe("2026-12-12");
+    expect(i?.comparable).toBeUndefined();
+    expect(Math.round(i!.part)).toBe(83);
+  });
   it("sans motifs importés : deux valeurs affichées, pas d'alerte", async () => {
     const db = dbImport([
       { date: "2026-12-10", motif: "indexe", nombre: 40 },

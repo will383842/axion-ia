@@ -33,7 +33,12 @@ export interface Alerte {
   readonly action: string;
   /** Absent = « alerte ». « info » : à lire, sans urgence. */
   readonly niveau?: "alerte" | "info";
+  /** Durée d'anti-répétition propre (secondes) ; absent = durée par défaut de la tâche. */
+  readonly repetitionS?: number;
 }
+
+/** Plan « en attente » trop longtemps : un rappel par semaine n'apprend rien, 14 jours suffisent. */
+export const REPETITION_SITEMAP_ATTENTE_S = 14 * 24 * 3600;
 
 const pct = (n: number): string => `${Math.round(n * 100)} %`;
 
@@ -215,6 +220,7 @@ export function alertesSitemaps(
       action:
         "Ouvrir la Search Console (Plans du site), lire le détail du plan, corriger puis le renvoyer si besoin.",
       niveau: alerte ? "alerte" : "info",
+      ...(natures.includes("attente") ? { repetitionS: REPETITION_SITEMAP_ATTENTE_S } : {}),
     });
   }
   return sortie;

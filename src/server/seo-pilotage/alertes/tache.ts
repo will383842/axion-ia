@@ -341,7 +341,7 @@ export async function tacheAlertes(deps: DepsAlertes): Promise<IssueAlertes> {
   for (const a of detectees) {
     const cle = `${PREFIXE_CLE_REDIS}${a.cle}`;
     try {
-      const r = await deps.redis.set(cle, "1", "EX", TTL_ANTI_REPETITION_S, "NX");
+      const r = await deps.redis.set(cle, "1", "EX", a.repetitionS ?? TTL_ANTI_REPETITION_S, "NX");
       if (r === "OK") {
         nouvelles.push(a);
         posees.push(cle);

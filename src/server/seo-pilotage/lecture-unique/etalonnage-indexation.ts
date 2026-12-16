@@ -201,11 +201,19 @@ export async function lireImportPages(
       parJour.set(j, v);
     }
     const joursMotifs = [...parJour.keys()].filter((j) => parJour.get(j)!.motifs > 0).sort();
-    for (const j of [...parJour.keys()].sort().reverse()) {
+    // Jours porteurs des deux séries, du plus récent au plus ancien.
+    const jours = [...parJour.keys()]
+      .sort()
+      .reverse()
+      .filter((j) => {
+        const v = parJour.get(j)!;
+        return v.indexe !== undefined && v.non_indexe !== undefined && v.indexe + v.non_indexe > 0;
+      });
+    // Premier jour dont les motifs couvrent à peu près tout le « non indexé » : un export détail
+    // partiel (un seul motif) sur un jour récent ne rend pas la série non comparable.
+    for (const j of jours) {
       const v = parJour.get(j)!;
-      if (v.indexe === undefined || v.non_indexe === undefined) continue;
-      const total = v.indexe + v.non_indexe;
-      if (total <= 0) continue;
+      const total = v.indexe! + v.non_indexe!;
       // Les motifs sont datés du jour de l'import, la série du graphique Google, en retard de
       // quelques jours : instantané des motifs le plus proche, à date égale ou postérieure.
       const limite = new Date(Date.parse(j) + FENETRE_MOTIFS_JOURS * MS_JOUR)
@@ -213,18 +221,21 @@ export async function lireImportPages(
         .slice(0, 10);
       const jm = joursMotifs.find((d) => d >= j && d <= limite);
       const m = jm === undefined ? undefined : parJour.get(jm);
-      // Comparable seulement si les motifs couvrent à peu près tout le « non indexé ».
       if (
         m !== undefined &&
-        v.non_indexe > 0 &&
-        Math.abs(m.somme - v.non_indexe) <= v.non_indexe * TOLERANCE_SOMME_MOTIFS &&
-        m.exclus <= v.non_indexe
+        v.non_indexe! > 0 &&
+        Math.abs(m.somme - v.non_indexe!) <= v.non_indexe! * TOLERANCE_SOMME_MOTIFS &&
+        m.exclus <= v.non_indexe!
       ) {
         const indexables = total - m.exclus;
-        if (indexables > 0) return { part: (v.indexe / indexables) * 100, jour: j };
-        continue;
+        if (indexables > 0) return { part: (v.indexe! / indexables) * 100, jour: j };
       }
-      return { part: (v.indexe / total) * 100, jour: j, comparable: false };
+    }
+    // Aucun jour comparable : le plus récent, signalé non comparable.
+    if (jours.length > 0) {
+      const j = jours[0]!;
+      const v = parJour.get(j)!;
+      return { part: (v.indexe! / (v.indexe! + v.non_indexe!)) * 100, jour: j, comparable: false };
     }
     return null;
   } catch {

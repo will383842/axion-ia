@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { alertesSitemaps, type SitemapLu } from "../detecteurs";
+import { REPETITION_SITEMAP_ATTENTE_S, alertesSitemaps, type SitemapLu } from "../detecteurs";
 
 const MAINTENANT = new Date("2026-12-16T10:00:00Z");
 const base: SitemapLu = {
@@ -38,6 +38,16 @@ describe("alertesSitemaps", () => {
     expect(
       alertesSitemaps([{ ...base, enAttente: true }], MAINTENANT, vu("2026-12-14T11:00:00Z")),
     ).toEqual([]);
+  });
+  it("plan en attente : anti-répétition propre de 14 jours ; autres problèmes : défaut", () => {
+    const r = alertesSitemaps(
+      [{ ...base, enAttente: true }],
+      MAINTENANT,
+      vu("2026-12-14T09:00:00Z"),
+    );
+    expect(r[0]?.repetitionS).toBe(14 * 24 * 3600);
+    expect(REPETITION_SITEMAP_ATTENTE_S).toBe(14 * 24 * 3600);
+    expect(un({ erreurs: 2 })[0]?.repetitionS).toBeUndefined();
   });
   it("l'attente se date par la soumission, pas par la dernière lecture", () => {
     // Lue il y a 5 jours mais vue en attente seulement depuis 1 h : rien.
