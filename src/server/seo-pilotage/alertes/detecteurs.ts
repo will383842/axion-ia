@@ -331,7 +331,8 @@ const slug = (t: string): string =>
 
 /**
  * Chute d'un type de résultat enrichi (apparence) : moyenne des 3 derniers jours complets contre
- * celle des 14 jours précédents, par type de recherche. Série = relevé 90 j final, complété et
+ * les mêmes jours de semaine des 2 semaines précédentes (moyenne des décalages -7 et -14, pour
+ * ne pas confondre un creux de week-end avec une chute), par type de recherche. Série = relevé 90 j final, complété et
  * corrigé par le relevé court (`all`, jours incomplets déjà écartés). Un jour sans ligne vaut 0.
  * Passage à 0 = grave ; référence sous le plancher ou donnée absente = silence.
  */
@@ -372,9 +373,14 @@ export function alertesApparences(valeur: ValeurApparences | null): Alerte[] {
         for (let j = de; j <= a; j = ajouterJours(j, 1)) t += jours.get(j) ?? 0;
         return t;
       };
-      const total = somme(debutRef, finRef);
-      const ref = total / JOURS_APPARENCES_REFERENCE;
       const cour = somme(debutRecents, finComplet) / JOURS_APPARENCES_RECENTS;
+      // Référence : mêmes jours de semaine, décalages -7 et -14 (moyenne par jour).
+      const ref =
+        (somme(ajouterJours(debutRecents, -7), ajouterJours(finComplet, -7)) +
+          somme(ajouterJours(debutRecents, -14), ajouterJours(finComplet, -14))) /
+        (2 * JOURS_APPARENCES_RECENTS);
+      // Les planchers restent exprimés en total équivalent sur 14 jours.
+      const total = ref * JOURS_APPARENCES_REFERENCE;
       if (total < (cour === 0 ? PLANCHER_APPARENCE_DISPARITION : PLANCHER_APPARENCE_BAISSE))
         continue;
       const baisse = (ref - cour) / ref;
@@ -388,7 +394,7 @@ export function alertesApparences(valeur: ValeurApparences | null): Alerte[] {
           : `Chute du résultat enrichi « ${nom} » dans Google`,
         quoi: grave
           ? `Plus aucun affichage de « ${nom} » sur les ${JOURS_APPARENCES_RECENTS} derniers jours complets (jusqu'au ${finComplet}), contre ${Math.round(ref)} par jour en moyenne avant.`
-          : `Les affichages de « ${nom} » ont baissé de ${pct(baisse)} : ${Math.round(cour)} par jour sur les ${JOURS_APPARENCES_RECENTS} derniers jours complets (jusqu'au ${finComplet}), contre ${Math.round(ref)} par jour sur les ${JOURS_APPARENCES_REFERENCE} jours d'avant.`,
+          : `Les affichages de « ${nom} » ont baissé de ${pct(baisse)} : ${Math.round(cour)} par jour sur les ${JOURS_APPARENCES_RECENTS} derniers jours complets (jusqu'au ${finComplet}), contre ${Math.round(ref)} par jour sur les mêmes jours de semaine des 2 semaines d'avant.`,
         action:
           "Vérifier les données structurées des pages concernées (test des résultats enrichis de Google), puis le rapport « Améliorations » de Search Console.",
       });

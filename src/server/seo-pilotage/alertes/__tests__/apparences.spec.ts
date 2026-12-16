@@ -103,4 +103,28 @@ describe("alertesApparences", () => {
     expect(alertesApparences(sans)).toEqual([]);
     expect(alertesApparences(null)).toEqual([]);
   });
+
+  it("creux de week-end (mêmes jours des semaines d'avant aussi bas) : aucune alerte", () => {
+    const v = valeur(100, 100);
+    const creux = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay() % 6 === 0; // dim/sam
+    const maj = (l: LigneApparence): LigneApparence => ({
+      ...l,
+      impressions: creux(l.date!) ? 40 : 100,
+    });
+    const t = (x: { lignes: LigneApparence[] }) => ({
+      etat: "ok" as const,
+      parDate: true,
+      lignes: x.lignes.map(maj),
+    });
+    const court = v.court!;
+    const a = alertesApparences({
+      ...v,
+      types: { web: t(v.types["web"] as { lignes: LigneApparence[] }) },
+      court: { ...court, types: { web: t(court.types["web"] as { lignes: LigneApparence[] }) } },
+    });
+    expect(a).toEqual([]);
+  });
+  it("vraie chute sur les mêmes jours de semaine : alerte", () => {
+    expect(alertesApparences(valeur(100, 60))).toHaveLength(1);
+  });
 });
