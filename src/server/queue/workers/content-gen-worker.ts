@@ -23,6 +23,13 @@ import { entreesGuideConviction } from "@/server/content-gen/contenus-recents-se
 import { verifierConditionsAvantPorte } from "@/server/content-gen/plan-365/publication-auto";
 import { estJobEssaiClaude } from "@/server/content-gen/essai-claude";
 import { barriereJourneeIA } from "@/server/content-gen/quality/relecture-journee-ia";
+import {
+  DelaiJobDepasseError,
+  delaiJobMs,
+  executerAvecDelai,
+  leverSiDelaiDepasse,
+  messageDelaiDepasse,
+} from "../lib/delai-job";
 import { DelayedError, Queue, Worker, type Job, UnrecoverableError } from "bullmq";
 import { traiterChaineRelecture } from "@/server/content-gen/chaine/branchement/relecture-depot-io";
 import {
@@ -390,7 +397,47 @@ export function erreurNonRelancableCheminClaude(
   return null;
 }
 
+/**
+ * Enveloppe de délai maximal (cf. `../lib/delai-job.ts`). Au dépassement : job `failed`
+ * avec message clair, erreur non relançable (aucun second essai facturé), et l'exécution
+ * abandonnée est stoppée aux points de non-retour de `processJobInterne`.
+ */
 async function processJob(job: Job<ContentGenJobPayload>, token?: string): Promise<void> {
+  // Relecture d'un article DÉPOSÉ : pas de délai ici. Son repli en relecture humaine est géré par
+  // la chaîne et le gestionnaire `failed` ; un délai le laisserait bloqué, sans relance possible.
+  if (job.name === NOM_TACHE_RELECTURE) return processJobInterne(job, token);
+  const { contentGenJobId } = job.data;
+  const delaiMs = delaiJobMs();
+  return executerAvecDelai(
+    contentGenJobId,
+    delaiMs,
+    () => processJobInterne(job, token),
+    async () => {
+      const message = new DelaiJobDepasseError(delaiMs).message;
+      // Seuls les statuts « en cours de génération » sont basculés : un job déjà
+      // publié, approuvé, en publication ou annulé n'est jamais écrasé.
+      await prisma.contentGenJob.updateMany({
+        where: {
+          id: contentGenJobId,
+          status: {
+            in: [
+              "queued",
+              "running",
+              "generating_text",
+              "generating_image",
+              "running_qa",
+              "quality_improving",
+            ],
+          },
+        },
+        data: { status: "failed", errorMessage: message, completedAt: new Date() },
+      });
+      await logStepError(contentGenJobId, "error", message, { error_name: "DelaiJobDepasseError" });
+    },
+  );
+}
+
+async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string): Promise<void> {
   const { contentGenJobId, contentType, inputPayload } = job.data;
   // Intent EFFECTIF du job — réassignable. Le garde-fou (plus bas, après la
   // sélection du mot-clé) peut le remplacer par l'intent NATIF du mot-clé si la
@@ -511,6 +558,7 @@ async function processJob(job: Job<ContentGenJobPayload>, token?: string): Promi
             reason: dedup.reason,
           },
         );
+        leverSiDelaiDepasse(contentGenJobId);
         await prisma.contentGenJob.update({
           where: { id: contentGenJobId },
           data: {
@@ -642,6 +690,7 @@ async function processJob(job: Job<ContentGenJobPayload>, token?: string): Promi
         // naturellement via rotation `last_used_at ASC`. Pas d'erreur thrown :
         // le job est marqué cancelled (pas failed) pour éviter pollution
         // métriques "batch fail" Telegram (alertBatchFail).
+        leverSiDelaiDepasse(contentGenJobId);
         await prisma.contentGenJob.update({
           where: { id: contentGenJobId },
           data: {
@@ -924,6 +973,7 @@ async function processJob(job: Job<ContentGenJobPayload>, token?: string): Promi
             issue: avant.issue,
           },
         );
+        leverSiDelaiDepasse(contentGenJobId);
         await prisma.contentGenJob.update({
           where: { id: contentGenJobId },
           data: {
@@ -1047,6 +1097,7 @@ async function processJob(job: Job<ContentGenJobPayload>, token?: string): Promi
         await logStep(contentGenJobId, "validation", `Équipe éditoriale : ${premiere.arret}`, {
           issue: "plafond",
         });
+        leverSiDelaiDepasse(contentGenJobId);
         await prisma.contentGenJob.update({
           where: { id: contentGenJobId },
           data: {
@@ -1071,6 +1122,9 @@ async function processJob(job: Job<ContentGenJobPayload>, token?: string): Promi
     } else {
       output = await genererArticle();
     }
+    // Délai maximal : si le job a été abandonné pendant la génération, on s'arrête ici
+    // (aucune étape en aval, donc aucun coût ni écriture supplémentaire).
+    leverSiDelaiDepasse(contentGenJobId);
 
     // B.5 — Validation keyword dans le titre (warning si absent, pas de blocage).
     if (resolvedKeyword && output.title) {
@@ -1336,6 +1390,7 @@ async function processJob(job: Job<ContentGenJobPayload>, token?: string): Promi
           factCheckClaudeAboutiSansReserve = false;
           sourcesFactCheck = null;
           barriereB = null;
+          leverSiDelaiDepasse(contentGenJobId);
           const nouveau = await retoucherSortie(await genererArticle(consigneRenvoi(renvois)));
           return {
             output: nouveau,
@@ -2066,6 +2121,9 @@ async function processJob(job: Job<ContentGenJobPayload>, token?: string): Promi
     // cumulatif sur toutes les passes du job : on prend max(somme déclarée par cette exécution,
     // registre − registre au début de l'exécution), jamais les deux additionnés, ni les passes
     // précédentes recomptées. Éteinte : somme d'avant, inchangée.
+    // Dernier point avant l'écriture du résultat : un job abandonné par le délai ne
+    // passe jamais en `approved`/`needs_review` (donc jamais publié par erreur).
+    leverSiDelaiDepasse(contentGenJobId);
     const depenseDeclareeUsd = output.totalCostUsd + coutFactCheckUsd + coutFideliteLlmUsd;
     const depenseExecutionUsd =
       suiviEquipe && journalEquipe
@@ -2251,6 +2309,9 @@ async function processJob(job: Job<ContentGenJobPayload>, token?: string): Promi
   } catch (err) {
     // Report voulu (chaîne) : le job est déjà `queued`, rien n'a échoué.
     if (err instanceof Error && err.name === "DelayedError") throw err;
+    // Délai dépassé : l'enveloppe a déjà écrit `failed` et le journal. Ne rien réécrire : une
+    // relance réutilise le même job et ne doit pas être écrasée par ce travail abandonné.
+    if (messageDelaiDepasse(contentGenJobId)) throw err;
     const errMsg = err instanceof Error ? err.message : String(err);
     await logStepError(contentGenJobId, "error", errMsg, {
       error_name: err instanceof Error ? err.name : "Unknown",
