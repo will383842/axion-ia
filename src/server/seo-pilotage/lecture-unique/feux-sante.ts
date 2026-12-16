@@ -13,6 +13,7 @@ import type { LigneTache, VueAujourdhui } from "../ecran/aujourdhui";
 import type { VueInventaire } from "./inventaire";
 import { formaterDollars, type JournalEquipe } from "./depenses";
 import { PLAFOND_MENSUEL_EQUIPE_USD } from "./plafonds-equipe";
+import type { LigneControle } from "../ci-releve/lecture";
 import {
   CATALOGUE_TACHES,
   NON_VERIFIE_DEPENSES,
@@ -33,7 +34,9 @@ export type CleDomaine =
   | "depenses"
   | "inventaire"
   | "ecarts"
-  | "depenses-equipe";
+  | "depenses-equipe"
+  | "valeurs"
+  | "accessibilite";
 
 export interface FeuSante {
   readonly cle: CleDomaine;
@@ -412,4 +415,46 @@ function construireFeuxDomaines(
       onglet: d.onglet,
     };
   });
+}
+
+/** R12 : l'axe-core nocturne est jugé périmé au-delà de 3 jours sans passage lu. */
+export const PERIME_ACCESSIBILITE_JOURS = 3;
+
+/**
+ * R12 : feu « Accessibilité », lu sur la ligne axe-core des contrôles de la CI. `undefined` = non
+ * chargé (feu absent), `null` = illisible. Jamais un vert sans passage réussi daté.
+ */
+export function construireFeuAccessibilite(
+  lignes: ReadonlyArray<LigneControle> | null | undefined,
+  maintenant: string,
+): FeuSante | null {
+  if (lignes === undefined) return null;
+  const base = { cle: "accessibilite" as const, titre: "Accessibilité", onglet: "exploration" };
+  const axe = lignes?.find((l) => l.cle === "axe") ?? null;
+  if (axe === null || axe.etat === "indisponible" || axe.date === null) {
+    return {
+      ...base,
+      etat: "indisponible",
+      constat: axe?.constat ?? "Les contrôles d'accessibilité n'ont pas pu être lus.",
+      derniereReussite: null,
+    };
+  }
+  const age = Date.parse(maintenant) - Date.parse(axe.date);
+  const perime = Number.isFinite(age) && age > PERIME_ACCESSIBILITE_JOURS * 86_400_000;
+  if (axe.etat === "echec") {
+    return {
+      ...base,
+      etat: "alerte",
+      constat: `axe-core : ${axe.constat}`,
+      derniereReussite: null,
+    };
+  }
+  return {
+    ...base,
+    etat: perime ? "perime" : "ok",
+    constat: perime
+      ? `Dernier passage réussi d'axe-core il y a plus de ${String(PERIME_ACCESSIBILITE_JOURS)} jours.`
+      : `axe-core : ${axe.constat}`,
+    derniereReussite: axe.date,
+  };
 }
