@@ -1,4 +1,5 @@
 "use client";
+// use-client: useState/useTransition pour le second clic « Confirmer » et l'affichage du résultat de l'action.
 // Alertes du pilotage SEO déjà envoyées : « Vue », « Réglée », « Fausse alerte » (P-mesure-5).
 // « Réglée » et « Fausse » coupent les renvois : elles passent par un second clic « Confirmer ».
 // Le résultat s'écrit en clair (confirmation en `status`, échec en `alert`) ; jamais d'échec muet.
