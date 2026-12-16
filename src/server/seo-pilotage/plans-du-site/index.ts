@@ -7,3 +7,11 @@ export {
   type EtatPlans,
   type IssuePlans,
 } from "./tache";
+export * from "./index-coherence";
+export {
+  CLE_CONFIG_PLANS_INDEX,
+  tachePlansDuSiteIndex,
+  type DepsIndex,
+  type EtatIndex,
+  type IssueIndex,
+} from "./index-tache";

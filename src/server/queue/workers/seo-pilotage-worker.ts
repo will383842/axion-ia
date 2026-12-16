@@ -653,21 +653,34 @@ export async function runSeoPilotageJob(
     }
     if (tache === "plans-du-site") {
       // Interrupteur propre `SEO_PLANS_DU_SITE_ENABLED`, lu dans la tâche AVANT tout appel réseau.
-      const { plansDuSiteActif, tachePlansDuSite } =
+      const { plansDuSiteActif, tachePlansDuSite, tachePlansDuSiteIndex } =
         await import("@/server/seo-pilotage/plans-du-site");
       if (!plansDuSiteActif()) return { issue: "saute", motif: "eteint" };
       const { notify } = await import("@/server/notifications");
-      const b = await tachePlansDuSite({
+      const alerter = async (a: { titre: string; detail: string; cle: string }) => {
+        const r = await notify({
+          category: "MONITORING_ALERT",
+          payload: { kind: "seo_plans_du_site", details: { titre: a.titre, detail: a.detail } },
+          dedupKey: a.cle,
+        });
+        return Object.values(r.channels).includes("sent");
+      };
+      // P-sitemap-2 : cohérence de l'index (lecture seule, Search Console comprise).
+      const i = await tachePlansDuSiteIndex({
         prisma,
-        alerter: async (a) => {
-          const r = await notify({
-            category: "MONITORING_ALERT",
-            payload: { kind: "seo_plans_du_site", details: { titre: a.titre, detail: a.detail } },
-            dedupKey: a.cle,
-          });
-          return Object.values(r.channels).includes("sent");
+        alerter,
+        plansGoogle: async () => {
+          const { gscListerSitemaps } = await import("@/server/content-gen/seo/gsc-client");
+          const g = await gscListerSitemaps();
+          return g.etat === "ok" && g.sitemaps ? g.sitemaps.map((x) => x.chemin) : null;
         },
       });
+      if (i.issue === "fait") {
+        console.log(
+          `[seo-pilotage-worker] plans-du-site index : ${i.plans} plan(s), ${i.anomalies} anomalie(s), ${i.illisibles} illisible(s)`,
+        );
+      }
+      const b = await tachePlansDuSite({ prisma, alerter });
       if (b.issue === "saute") {
         console.log(`[seo-pilotage-worker] plans-du-site sauté : ${b.motif}`);
         return { issue: "saute", motif: b.motif };
