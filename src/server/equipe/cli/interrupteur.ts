@@ -9,6 +9,9 @@
 // Sans `--appliquer` : essai à blanc, rien n'est écrit. À lancer dans le conteneur worker.
 // Jamais importée par l'app ni par le worker.
 
+import { STATUTS_PARCOURS_PROVISOIRE } from "@/features/apporteurs-reseau/page-provisoire-regles";
+import { revaliderCheminsDepuisLeWorker } from "@/lib/equipe/revalider-distant";
+import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
 import { prisma } from "@/lib/prisma";
 import {
   ALLUMAGE_PAGES_COLLABORATEURS,
@@ -35,6 +38,51 @@ const CLES_PAGES_PUBLIQUES: readonly CleEquipe[] = [
  */
 const MESSAGE_BASCULE_HUBS =
   "Fils d'Ariane des fiches : mise à jour sous 24 h (aucune purge faite ici).";
+
+/** Ces interrupteurs décident si une page provisoire et son point de carte sont visibles. */
+const CLES_PROVISOIRES: readonly string[] = [
+  CLES_EQUIPE.pageProvisoire,
+  CLES_EQUIPE.provisoireSurCarte,
+];
+
+/**
+ * Recette 3823 D6 : la commande tourne hors de Next, donc sans `revalidatePath`. Sans revalidation, une personne
+ * restait sur la carte (lien vers une 404) jusqu'à 1 h après l'extinction. On passe par la route interne : la
+ * carte (étiquette), le hub, l'accueil, chaque page provisoire mise en ligne et les pages de sa zone.
+ */
+async function revaliderPagesProvisoires(sortie: (l: string) => void): Promise<void> {
+  let membres: Array<{
+    slug: string;
+    departmentCode: string | null;
+    citySlug: string | null;
+    afficherVille: boolean;
+  }> = [];
+  try {
+    membres = await prisma.teamMember.findMany({
+      where: {
+        category: "apporteur",
+        provisoireEnLigneAt: { not: null },
+        status: { in: [...STATUTS_PARCOURS_PROVISOIRE] },
+      },
+      select: { slug: true, departmentCode: true, citySlug: true, afficherVille: true },
+      take: 2000,
+    });
+  } catch {
+    sortie("Pages provisoires : liste illisible, seules la carte et /fr/equipe sont revalidées.");
+  }
+  const chemins = [
+    "/fr/equipe",
+    "/fr",
+    ...membres.map((m) => `/fr/equipe/${m.slug}`),
+    ...membres.flatMap((m) => cheminsZoneCollaborateur(m)),
+  ];
+  const ok = await revaliderCheminsDepuisLeWorker(chemins);
+  sortie(
+    ok
+      ? `Carte et ${membres.length} page(s) provisoire(s) revalidées.`
+      : "Revalidation distante en échec : la carte et les pages provisoires se mettent à jour sous 1 h.",
+  );
+}
 
 function formaterDate(d: Date): string {
   const p = (n: number) => String(n).padStart(2, "0");
@@ -141,6 +189,7 @@ export async function lancer(
       : `${cle} : éteint`,
   );
   if (cleEquipe === CLES_EQUIPE.hubsParType) sortie(MESSAGE_BASCULE_HUBS);
+  if (CLES_PROVISOIRES.includes(cleEquipe)) await revaliderPagesProvisoires(sortie);
   if ((CLES_PAGES_PUBLIQUES as readonly string[]).includes(cleEquipe)) {
     sortie("Pages à revalider : /fr/equipe et les fiches publiées");
   }
