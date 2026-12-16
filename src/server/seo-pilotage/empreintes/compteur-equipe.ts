@@ -4,6 +4,9 @@
  * Compte : pages publiées, présence de la photo, empreinte (système K7 : `seoPageEmpreinte`), doublons
  * d'empreinte (tolérés, mais comptés) et couverture par le plan `images-equipe.xml`.
  * Les plans sont LUS (jamais écrits) ; la table d'empreintes est lue sans jamais être modifiée.
+ * Le plan `equipe.xml` n'émet que des `/fr/equipe/<slug>` : le groupe « apporteurs » est ventilé
+ * selon la catégorie de la fiche en base (lue par le worker, qui injecte `lireFiches`).
+ * Liste des fiches illisible : rien n'est écrit (le relevé précédent reste), l'erreur remonte.
  *
  * Aucune donnée personnelle : seuls des COMPTEURS sont stockés (`ContentGenConfig`, clé
  * `seo:empreintes-equipe:<semaine>`, aucune migration). Ni chemin, ni nom, ni empreinte n'est gardé.
@@ -19,7 +22,8 @@ export const CLE_PREFIXE_COMPTEUR = "seo:empreintes-equipe:";
 export const PLAN_EQUIPE = `https://${HOTE_SITE}/sitemaps/equipe.xml`;
 export const PLAN_IMAGES_EQUIPE = `https://${HOTE_SITE}/sitemaps/images-equipe.xml`;
 export const PREFIXE_EQUIPE = "/fr/equipe";
-export const PREFIXE_APPORTEURS = "/fr/apporteur-affaires";
+/** Catégorie de fiche (côté base) qui range une page du plan équipe dans le groupe « apporteurs ». */
+export const CATEGORIE_APPORTEUR = "apporteur";
 const SEMAINES_GARDEES = 12;
 const RE_SEMAINE_COMPTEUR = /^\d{4}-S(0[1-9]|[1-4]\d|5[0-3])$/;
 
@@ -92,6 +96,8 @@ export function semaineDe(d: Date): string {
 
 export interface DepsCompteurEquipe {
   readonly prisma: Pick<PrismaClient, "contentGenConfig" | "seoPageEmpreinte">;
+  /** Fiches publiées indexables (slug + catégorie de la base). Lève si la base est illisible. */
+  readonly lireFiches: () => Promise<ReadonlyArray<{ slug: string; category: string }>>;
   readonly lireTexte?: (url: string) => Promise<string | null>;
   readonly maintenant?: () => Date;
   readonly env?: Readonly<Record<string, string | undefined>>;
@@ -115,6 +121,7 @@ const chemins = (urls: ReadonlyArray<string>): string[] =>
 
 export type IssueCompteurEquipe =
   | { readonly issue: "saute"; readonly motif: string }
+  | { readonly issue: "illisible"; readonly motif: "fiches_illisibles" }
   | { readonly issue: "fait"; readonly compteur: CompteurEquipe };
 
 export async function tacheCompteurEquipe(deps: DepsCompteurEquipe): Promise<IssueCompteurEquipe> {
@@ -131,15 +138,22 @@ export async function tacheCompteurEquipe(deps: DepsCompteurEquipe): Promise<Iss
   const photos: Set<string> | null =
     xmlImages === null ? null : new Set(chemins(extraireCouples(xmlImages).map((c) => c.page)));
 
+  // Base des fiches illisible : le plan ne montre alors que la fiche du fondateur. On ne compte pas,
+  // on n'écrit rien (le relevé précédent reste) et le worker rend l'échec visible.
+  let apporteursSlugs: Set<string>;
+  try {
+    const fiches = await deps.lireFiches();
+    apporteursSlugs = new Set(
+      fiches.filter((f) => f.category === CATEGORIE_APPORTEUR).map((f) => f.slug),
+    );
+  } catch {
+    return { issue: "illisible", motif: "fiches_illisibles" };
+  }
+
   let empreintes: Map<string, string> | null = null;
   try {
     const rows = await deps.prisma.seoPageEmpreinte.findMany({
-      where: {
-        OR: [
-          { chemin: { startsWith: PREFIXE_EQUIPE } },
-          { chemin: { startsWith: PREFIXE_APPORTEURS } },
-        ],
-      },
+      where: { chemin: { startsWith: PREFIXE_EQUIPE } },
       select: { chemin: true, empreinte: true },
     });
     empreintes = new Map(rows.map((r) => [r.chemin, r.empreinte]));
@@ -147,8 +161,11 @@ export async function tacheCompteurEquipe(deps: DepsCompteurEquipe): Promise<Iss
     if (!estTableAbsente(e)) throw e;
   }
 
-  const pagesEquipe = pagesPlan.filter((p) => estSous(p, PREFIXE_EQUIPE) && p !== PREFIXE_EQUIPE);
-  const pagesApporteurs = pagesPlan.filter((p) => estSous(p, PREFIXE_APPORTEURS));
+  const fiches = pagesPlan.filter((p) => estSous(p, PREFIXE_EQUIPE) && p !== PREFIXE_EQUIPE);
+  const estApporteur = (p: string): boolean =>
+    apporteursSlugs.has(p.slice(PREFIXE_EQUIPE.length + 1));
+  const pagesEquipe = fiches.filter((p) => !estApporteur(p));
+  const pagesApporteurs = fiches.filter(estApporteur);
   const equipe = compterGroupe({ pages: pagesEquipe, photos, empreintes });
   const apporteurs = compterGroupe({ pages: pagesApporteurs, photos, empreintes });
   const compteur: CompteurEquipe = {

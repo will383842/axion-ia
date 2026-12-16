@@ -14,7 +14,12 @@ const planImg = (...c: string[]) =>
   `<urlset>${c.map((x) => `<url><loc>${H}${x}</loc><image:image><image:loc>${H}/equipe/photo/a</image:loc></image:image></url>`).join("")}</urlset>`;
 
 function deps(
-  over: { xmlPlan?: string | null; xmlImg?: string | null; rows?: unknown[] | Error } = {},
+  over: {
+    xmlPlan?: string | null;
+    xmlImg?: string | null;
+    rows?: unknown[] | Error;
+    fiches?: Array<{ slug: string; category: string }> | Error;
+  } = {},
 ) {
   const upsert = vi.fn(async () => ({}));
   const rows = over.rows ?? [];
@@ -23,13 +28,17 @@ function deps(
     d: {
       env: { SEO_EMPREINTES_ENABLED: "true" },
       maintenant: () => new Date("2026-12-14T10:00:00Z"),
+      lireFiches:
+        over.fiches instanceof Error
+          ? vi.fn().mockRejectedValue(over.fiches)
+          : vi.fn(async () => over.fiches ?? [{ slug: "b", category: "apporteur" }]),
       lireTexte: async (u: string) =>
         u.includes("images-equipe")
           ? over.xmlImg === undefined
             ? planImg("/fr/equipe/a")
             : over.xmlImg
           : over.xmlPlan === undefined
-            ? plan("/fr/equipe", "/fr/equipe/a", "/fr/equipe/b", "/fr/apporteur-affaires")
+            ? plan("/fr/equipe", "/fr/equipe/a", "/fr/equipe/b")
             : over.xmlPlan,
       prisma: {
         contentGenConfig: { upsert },
@@ -91,12 +100,28 @@ describe("tacheCompteurEquipe", () => {
     });
     const r = await tacheCompteurEquipe(d);
     if (r.issue !== "fait") throw new Error("attendu fait");
-    expect(r.compteur.equipe).toMatchObject({ pages: 2, avecPhoto: 1, pagesEnDoublon: 2 });
-    expect(r.compteur.apporteurs.pages).toBe(1);
-    expect(r.compteur.couvertureImagesPct).toBe(50);
+    // `b` est un apporteur (catégorie de la fiche) : ventilé hors du groupe équipe.
+    expect(r.compteur.equipe).toMatchObject({ pages: 1, avecPhoto: 1, pagesEnDoublon: 0 });
+    expect(r.compteur.apporteurs).toMatchObject({ pages: 1, avecPhoto: 0, avecEmpreinte: 1 });
+    expect(r.compteur.couvertureImagesPct).toBe(100);
     const ecrit = JSON.stringify((upsert.mock.calls[0] as unknown as [object])[0]);
     expect(ecrit).not.toContain("/fr/equipe/a");
     expect(ecrit).not.toContain('"x"');
+  });
+  it("fiche inconnue de la liste (fondateur statique) : groupe équipe, jamais apporteurs", async () => {
+    const { d } = deps({ fiches: [] });
+    const r = await tacheCompteurEquipe(d);
+    if (r.issue !== "fait") throw new Error("attendu fait");
+    expect(r.compteur.equipe.pages).toBe(2);
+    expect(r.compteur.apporteurs.pages).toBe(0);
+  });
+  it("liste des fiches illisible : rien d'écrit (relevé précédent gardé), issue visible", async () => {
+    const { d, upsert } = deps({ fiches: new Error("base") });
+    expect(await tacheCompteurEquipe(d)).toEqual({
+      issue: "illisible",
+      motif: "fiches_illisibles",
+    });
+    expect(upsert).not.toHaveBeenCalled();
   });
   it("plan des pages illisible : sauté, rien d'écrit", async () => {
     const { d, upsert } = deps({ xmlPlan: null });

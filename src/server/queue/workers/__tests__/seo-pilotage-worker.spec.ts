@@ -416,3 +416,43 @@ describe("worker seo-pilotage — liens branchés (lot 21)", () => {
     }
   });
 });
+
+describe("worker seo-pilotage — compteur équipe (R22) indépendant du contrôle des images", () => {
+  const tacheControleImages = vi.fn();
+  const tacheCompteurEquipe = vi.fn();
+  beforeEach(() => {
+    process.env.CONTENT_PILOTAGE_SEO = "true";
+    tacheControleImages.mockReset();
+    tacheCompteurEquipe.mockReset();
+    tacheCompteurEquipe.mockResolvedValue({ issue: "saute", motif: "desactive" });
+    vi.doMock("@/server/seo-pilotage/images/tache", () => ({ tacheControleImages }));
+    vi.doMock("@/server/seo-pilotage/images/plans-images", () => ({
+      tacheControlePlansImages: vi.fn(async () => ({ issue: "saute", motif: "x" })),
+    }));
+    vi.doMock("@/server/seo-pilotage/empreintes", () => ({ tacheCompteurEquipe }));
+  });
+
+  it("contrôle des images éteint (saute) : le compteur est quand même appelé", async () => {
+    tacheControleImages.mockResolvedValue({ issue: "saute", motif: "desactive" });
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const r = await runSeoPilotageJob(job("controle-images"));
+    expect(r).toEqual({ issue: "saute", motif: "desactive" });
+    expect(tacheCompteurEquipe).toHaveBeenCalledTimes(1);
+  });
+
+  it("contrôle des images en échec : le compteur a déjà tourné", async () => {
+    tacheControleImages.mockRejectedValue(new Error("panne"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await runSeoPilotageJob(job("controle-images")).catch(() => {});
+    expect(tacheCompteurEquipe).toHaveBeenCalledTimes(1);
+  });
+
+  it("compteur en échec : le contrôle des images tourne quand même", async () => {
+    tacheCompteurEquipe.mockRejectedValue(new Error("panne"));
+    tacheControleImages.mockResolvedValue({ issue: "saute", motif: "desactive" });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    await runSeoPilotageJob(job("controle-images"));
+    expect(tacheControleImages).toHaveBeenCalledTimes(1);
+  });
+});
