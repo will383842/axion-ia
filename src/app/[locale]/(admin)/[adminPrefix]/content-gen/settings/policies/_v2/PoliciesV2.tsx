@@ -2,6 +2,7 @@
 //
 // Policies settings V2 — AdminPageShell + AdminPageHeader + AdminCard.
 
+import { FormulaireAction } from "@/components/admin/content-gen/FormulaireAction";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
 import { updatePolicies } from "@/server/actions/content-gen/policies";
 
@@ -25,7 +26,7 @@ interface Props {
 export function PoliciesV2({ cfg }: Props): React.ReactElement {
   async function save(formData: FormData) {
     "use server";
-    await updatePolicies({
+    return updatePolicies({
       rssAutoPublishMinScore: Number(formData.get("rssAutoPublishMinScore") ?? 0),
       plagiarismJaccardInternal: Number(formData.get("plagiarismJaccardInternal") ?? 0),
       plagiarismJaccardRss: Number(formData.get("plagiarismJaccardRss") ?? 0),
@@ -47,7 +48,7 @@ export function PoliciesV2({ cfg }: Props): React.ReactElement {
       />
 
       <AdminCard>
-        <form action={save}>
+        <FormulaireAction action={save} messageSucces="Réglages enregistrés.">
           <div className="admin-field">
             <label className="admin-label">
               <input
@@ -201,7 +202,7 @@ export function PoliciesV2({ cfg }: Props): React.ReactElement {
               Enregistrer
             </button>
           </div>
-        </form>
+        </FormulaireAction>
       </AdminCard>
     </AdminPageShell>
   );

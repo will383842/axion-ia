@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const RAISMES_COPY: VilleCopy = {
   pitchFr:
-    "Raismes (59), commune de l'agglomération de Valenciennes au cœur du parc naturel régional Scarpe-Escaut, dans le Nord. Tissu TPE artisans, PME industrielles et logistiques, commerces de proximité, professions libérales et indépendants. Axion-IA répond aux besoins de toutes les entreprises du Valenciennois.",
+    "Raismes (59), commune de l'agglomération de Valenciennes au cœur du parc naturel régional Scarpe-Escaut, dans le Nord. Tissu TPE artisans, PME industrielles et logistiques, commerces de proximité, professions libérales et indépendants. Axion-IA.com répond aux besoins de toutes les entreprises du Valenciennois.",
   pitchEn:
-    "Raismes (59), commune de l'agglomération de Valenciennes au cœur du parc naturel régional Scarpe-Escaut, dans le Nord. Tissu TPE artisans, PME industrielles et logistiques, commerces de proximité, professions libérales et indépendants. Axion-IA répond aux besoins de toutes les entreprises du Valenciennois.",
+    "Raismes (59), commune de l'agglomération de Valenciennes au cœur du parc naturel régional Scarpe-Escaut, dans le Nord. Tissu TPE artisans, PME industrielles et logistiques, commerces de proximité, professions libérales et indépendants. Axion-IA.com répond aux besoins de toutes les entreprises du Valenciennois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Raismes (59). Nous accompagnons TPE artisans, PME industrielles et logistiques, commerçants, professions libérales et indépendants du Valenciennois, parc naturel Scarpe-Escaut. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Raismes (59). Nous accompagnons TPE artisans, PME industrielles et logistiques, commerçants, professions libérales et indépendants du Valenciennois, parc naturel Scarpe-Escaut. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Raismes (59). Nous accompagnons TPE artisans, PME industrielles et logistiques, commerçants, professions libérales et indépendants du Valenciennois, parc naturel Scarpe-Escaut. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Raismes (59). Nous accompagnons TPE artisans, PME industrielles et logistiques, commerçants, professions libérales et indépendants du Valenciennois, parc naturel Scarpe-Escaut. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   seoHook: "industrie métallurgie & logistique routière",
   ecosystemFr:
     "Raismes est une commune de la Communauté d'agglomération Valenciennes Métropole, située au cœur du parc naturel régional Scarpe-Escaut. Tissu TPE artisans BTP, PME industrielles (métallurgie, mécanique héritage minier), logistique routière A23, écotourisme parc naturel, commerces de proximité et professions libérales. Reconversion verte du bassin minier.",
@@ -48,8 +48,8 @@ export const RAISMES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Raismes et dans le Valenciennois ?",
-      a: "Oui, Axion-IA intervient à Raismes et dans toute l'agglomération de Valenciennes (Anzin, Bruay-sur-l'Escaut, Valenciennes, Saint-Amand-les-Eaux). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Raismes et dans le Valenciennois ?",
+      a: "Oui, Axion-IA.com intervient à Raismes et dans toute l'agglomération de Valenciennes (Anzin, Bruay-sur-l'Escaut, Valenciennes, Saint-Amand-les-Eaux). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Raismes  ?",
@@ -64,7 +64,7 @@ export const RAISMES_COPY: VilleCopy = {
       a: "Nous proposons audit sur place 4h ({{price:audit-flash|flat}}), interventions sur site demi-journée ou journée, coaching dirigeant 1-to-1 et implémentation clé en main. Formats adaptés aux contraintes des TPE artisans et commerçants du Valenciennois.",
     },
     {
-      q: "Comment se passe une mission Axion-IA à Raismes ?",
+      q: "Comment se passe une mission Axion-IA.com à Raismes ?",
       a: "Nous intervenons partout en France, sur place ou à distance. Raismes fait partie de Valenciennes Métropole. Sessions sur site ou en visio selon vos préférences.",
     },
   ],

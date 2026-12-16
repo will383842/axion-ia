@@ -93,7 +93,7 @@ describe("V1-19 — un seul nom pour l'appel : « Diagnostic IA, 45 min »", () 
   it("la source unique et la réservation portent le nom", () => {
     expect(OFFRE_JOURNEE_IA.rendezVous.nom).toBe(NOM);
     expect(TYPES_RESERVABLES.diagnostic.nom).toBe(NOM);
-    expect(MICRO_TEXTE_RDV.startsWith(NOM)).toBe(true);
+    expect(MICRO_TEXTE_RDV).not.toMatch(/Diagnostic IA/);
     expect(DUREE_RDV_COURTE).toBe("45 min");
   });
 

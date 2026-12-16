@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_MARTIN_BOULOGNE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Martin-Boulogne (62), commune de l'agglomération boulonnaise dans le Pas-de-Calais, concentre un tissu de TPE commerciales, PME de services, professions libérales et activités tertiaires péri-urbaines. Axion-IA opère pour toutes les structures économiques de la commune du Boulonnais.",
+    "Saint-Martin-Boulogne (62), commune de l'agglomération boulonnaise dans le Pas-de-Calais, concentre un tissu de TPE commerciales, PME de services, professions libérales et activités tertiaires péri-urbaines. Axion-IA.com opère pour toutes les structures économiques de la commune du Boulonnais.",
   pitchEn:
-    "Saint-Martin-Boulogne (62), commune de l'agglomération boulonnaise dans le Pas-de-Calais, concentre un tissu de TPE commerciales, PME de services, professions libérales et activités tertiaires péri-urbaines. Axion-IA opère pour toutes les structures économiques de la commune du Boulonnais.",
+    "Saint-Martin-Boulogne (62), commune de l'agglomération boulonnaise dans le Pas-de-Calais, concentre un tissu de TPE commerciales, PME de services, professions libérales et activités tertiaires péri-urbaines. Axion-IA.com opère pour toutes les structures économiques de la commune du Boulonnais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Martin-Boulogne (62). Nous accompagnons TPE commerçantes, PME de services, professions libérales, artisans et entreprises tertiaires de l'agglomération boulonnaise. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Martin-Boulogne (62). Nous accompagnons TPE commerçantes, PME de services, professions libérales, artisans et entreprises tertiaires de l'agglomération boulonnaise. Audit sur place sur mesure, intervention sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Martin-Boulogne (62). Nous accompagnons TPE commerçantes, PME de services, professions libérales, artisans et entreprises tertiaires de l'agglomération boulonnaise. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Martin-Boulogne (62). Nous accompagnons TPE commerçantes, PME de services, professions libérales, artisans et entreprises tertiaires de l'agglomération boulonnaise. Audit sur place sur mesure, intervention sur site ou en visio.",
   seoHook: "commerce détail & professions libérales",
   ecosystemFr:
     "Saint-Martin-Boulogne fait partie de l'agglomération de Boulogne-sur-Mer, premier port de pêche de France. La commune concentre zones commerciales, services aux entreprises, professions libérales et PME tertiaires desservant le bassin boulonnais. TPE artisans BTP et commerces alimentent l'économie résidentielle.",
@@ -48,12 +48,12 @@ export const SAINT_MARTIN_BOULOGNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Martin-Boulogne ?",
-      a: "Oui, Axion-IA intervient à Saint-Martin-Boulogne et dans toute l'agglomération boulonnaise (Boulogne-sur-Mer, Outreau, Le Portel, Wimereux). Nos consultants se déplacent sur site ou en visio.",
+      q: "Axion-IA.com intervient-il à Saint-Martin-Boulogne ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Martin-Boulogne et dans toute l'agglomération boulonnaise (Boulogne-sur-Mer, Outreau, Le Portel, Wimereux). Nos consultants se déplacent sur site ou en visio.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Saint-Martin-Boulogne  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME du bassin boulonnais. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME du bassin boulonnais. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous les commerces de Saint-Martin-Boulogne ?",

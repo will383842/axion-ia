@@ -4746,7 +4746,7 @@ export const PLAN_365: ReadonlyArray<SujetPlan365> = [
     id: "C148",
     question:
       "Les contenus créés avec l'IA devront-ils être signalés comme tels, et à partir de quand ?",
-    motCle: "signaler contenu généré par IA",
+    motCle: "signaler un contenu écrit par une IA",
     intention: "information",
     modele: "actualite",
     cta: "diagnostic",
@@ -6512,7 +6512,7 @@ export const PLAN_365: ReadonlyArray<SujetPlan365> = [
     jourCible: "2027-09-29",
     id: "C126",
     question:
-      "Journée IA : comment les gains sont-ils chiffrés dans le rapport, et que se passe-t-il s'ils n'atteignent pas trois fois le prix HT ?",
+      "Journée IA : comment les gains sont-ils chiffrés dans le rapport, et que se passe-t-il s'ils n'atteignent pas le seuil de remboursement ?",
     motCle: "gains chiffrés après la Journée IA",
     intention: "information",
     modele: "faq",

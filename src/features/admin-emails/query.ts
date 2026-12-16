@@ -19,6 +19,7 @@
  * l'écran plutôt que de laisser croire à un archivage complet.
  */
 
+import { clauseEmailsApporteur, lireMembreDeLApporteur } from "./emails-de-l-apporteur";
 import { prisma } from "@/lib/prisma";
 import {
   clientFiltre,
@@ -102,6 +103,8 @@ export type FiltresEmails = {
    * appelants historiques n'ont pas à le fournir. Résolu comme la session, par les entités visées.
    */
   clientId?: string | null;
+  /** Dossier apporteur dont on veut le journal (fiche apporteur, « Voir tout »). Même garde que le client. */
+  apporteurId?: string | null;
   page: number;
 };
 
@@ -510,6 +513,13 @@ export async function chargerEmails(filtres: FiltresEmails): Promise<ChargementE
     const retenus =
       dejaFiltre === undefined ? idsClient : idsClient.filter((i) => dejaFiltre.includes(i));
     perimetre = { ...perimetre, entityId: { in: retenus } };
+  }
+
+  // Filtre par apporteur : les lignes rattachées à son dossier ou à sa fiche équipe. Un identifiant
+  // inconnu ne rend aucune ligne (la clause porte toujours un entityId précis).
+  if (filtres.apporteurId) {
+    const membreId = await lireMembreDeLApporteur(filtres.apporteurId);
+    perimetre = { ...perimetre, ...clauseEmailsApporteur(filtres.apporteurId, membreId) };
   }
 
   const where = {

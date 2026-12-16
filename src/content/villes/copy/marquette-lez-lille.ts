@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MARQUETTE_LEZ_LILLE_COPY: VilleCopy = {
   pitchFr:
-    "Marquette-lez-Lille (59), commune de la Métropole Européenne de Lille au nord de Lille sur les bords de la Deûle, dans le Nord. Tissu TPE artisans, PME industrielles et logistiques, commerces de proximité, professions libérales et indépendants. Axion-IA opère sur l'ensemble des activités professionnelles locales du nord lillois.",
+    "Marquette-lez-Lille (59), commune de la Métropole Européenne de Lille au nord de Lille sur les bords de la Deûle, dans le Nord. Tissu TPE artisans, PME industrielles et logistiques, commerces de proximité, professions libérales et indépendants. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du nord lillois.",
   pitchEn:
-    "Marquette-lez-Lille (59), commune de la Métropole Européenne de Lille au nord de Lille sur les bords de la Deûle, dans le Nord. Tissu TPE artisans, PME industrielles et logistiques, commerces de proximité, professions libérales et indépendants. Axion-IA opère sur l'ensemble des activités professionnelles locales du nord lillois.",
+    "Marquette-lez-Lille (59), commune de la Métropole Européenne de Lille au nord de Lille sur les bords de la Deûle, dans le Nord. Tissu TPE artisans, PME industrielles et logistiques, commerces de proximité, professions libérales et indépendants. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du nord lillois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marquette-lez-Lille (59). Nous accompagnons TPE artisans, PME industrielles et logistiques, commerçants, professions libérales et indépendants du nord lillois, bords de la Deûle. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marquette-lez-Lille (59). Nous accompagnons TPE artisans, PME industrielles et logistiques, commerçants, professions libérales et indépendants du nord lillois, bords de la Deûle. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marquette-lez-Lille (59). Nous accompagnons TPE artisans, PME industrielles et logistiques, commerçants, professions libérales et indépendants du nord lillois, bords de la Deûle. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marquette-lez-Lille (59). Nous accompagnons TPE artisans, PME industrielles et logistiques, commerçants, professions libérales et indépendants du nord lillois, bords de la Deûle. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   seoHook: "industrie chimie & logistique fluviale",
   ecosystemFr:
     "Marquette-lez-Lille est une commune de la Métropole Européenne de Lille située sur les bords de la Deûle, au nord immédiat de Lille. Tissu TPE artisans BTP, PME industrielles (chimie, agroalimentaire historique, papeterie), logistique fluviale et routière, commerces de proximité et professions libérales. Position stratégique sur l'axe Lille-Lambersart-Saint-André.",
@@ -48,8 +48,8 @@ export const MARQUETTE_LEZ_LILLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Marquette-lez-Lille et dans le nord lillois ?",
-      a: "Oui, Axion-IA intervient à Marquette-lez-Lille et dans tout le nord de la Métropole Européenne de Lille (Saint-André-lez-Lille, Lambersart, La Madeleine, Wambrechies). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Marquette-lez-Lille et dans le nord lillois ?",
+      a: "Oui, Axion-IA.com intervient à Marquette-lez-Lille et dans tout le nord de la Métropole Européenne de Lille (Saint-André-lez-Lille, Lambersart, La Madeleine, Wambrechies). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Marquette-lez-Lille  ?",
@@ -64,7 +64,7 @@ export const MARQUETTE_LEZ_LILLE_COPY: VilleCopy = {
       a: "Nous proposons audit sur place 4h ({{price:audit-flash|flat}}), interventions sur site demi-journée ou journée, coaching dirigeant 1-to-1 et implémentation clé en main. Formats adaptés aux contraintes des TPE artisans et commerçants nord lillois.",
     },
     {
-      q: "Comment se passe une mission Axion-IA à Marquette-lez-Lille ?",
+      q: "Comment se passe une mission Axion-IA.com à Marquette-lez-Lille ?",
       a: "Nous intervenons partout en France, sur place ou à distance. Marquette-lez-Lille fait partie de la MEL. Sessions sur site ou en visio selon vos préférences.",
     },
   ],

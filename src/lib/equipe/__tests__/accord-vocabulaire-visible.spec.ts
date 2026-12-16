@@ -13,7 +13,7 @@ describe("accord de « Ma page » : vocabulaire visible", () => {
     expect(ACCORD_PAGE_V2_TEXTE).not.toMatch(/ind[ée]pendan/i);
     expect(ACCORD_PAGE_V2_TEXTE).not.toMatch(/apporteurs?\s+d['’]affaires/i);
   });
-  it("passe la garde du vocabulaire public", () => {
+  it("passe la garde du vocabulaire public (« réseaux sociaux » n'est pas « réseau »)", () => {
     expect(motsInterdits(ACCORD_PAGE_V2_TEXTE, "public")).toEqual([]);
   });
   it("parle de collaboratrice ou de collaborateur, sans « ! »", () => {

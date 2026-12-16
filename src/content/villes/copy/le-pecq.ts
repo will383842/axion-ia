@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_PECQ_COPY: VilleCopy = {
   pitchFr:
-    "Le Pecq (78), commune des Yvelines en bords de Seine face à Saint-Germain-en-Laye, conjugue cadre résidentiel privilégié et tissu local de TPE/PME. Commerces de centre-ville, professions libérales, services, artisans. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Le Pecq (78), commune des Yvelines en bords de Seine face à Saint-Germain-en-Laye, conjugue cadre résidentiel privilégié et tissu local de TPE/PME. Commerces de centre-ville, professions libérales, services, artisans. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Le Pecq (78), commune des Yvelines en bords de Seine face à Saint-Germain-en-Laye, conjugue cadre résidentiel privilégié et tissu local de TPE/PME. Commerces de centre-ville, professions libérales, services, artisans. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Le Pecq (78), commune des Yvelines en bords de Seine face à Saint-Germain-en-Laye, conjugue cadre résidentiel privilégié et tissu local de TPE/PME. Commerces de centre-ville, professions libérales, services, artisans. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Pecq (78). Nous accompagnons tous types d'activités : TPE et PME tertiaires, professions libérales, commerces de centre-ville, restaurateurs, artisans, indépendants et services aux particuliers de cette commune résidentielle face à Saint-Germain-en-Laye.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Pecq (78). Nous accompagnons tous types d'activités : TPE et PME tertiaires, professions libérales, commerces de centre-ville, restaurateurs, artisans, indépendants et services aux particuliers de cette commune résidentielle face à Saint-Germain-en-Laye.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Pecq (78). Nous accompagnons tous types d'activités : TPE et PME tertiaires, professions libérales, commerces de centre-ville, restaurateurs, artisans, indépendants et services aux particuliers de cette commune résidentielle face à Saint-Germain-en-Laye.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Pecq (78). Nous accompagnons tous types d'activités : TPE et PME tertiaires, professions libérales, commerces de centre-ville, restaurateurs, artisans, indépendants et services aux particuliers de cette commune résidentielle face à Saint-Germain-en-Laye.",
   seoHook: "commerce proximité & professions libérales",
   ecosystemFr:
     "Le Pecq est une commune résidentielle en bords de Seine, directement face à Saint-Germain-en-Laye (pont du Pecq). Tissu économique dominé par les commerces de centre-ville, restaurants en bords de Seine, professions libérales (santé, conseil), TPE/PME tertiaires, artisans et services. Voisinage immédiat du centre commercial régional de Saint-Germain-en-Laye.",
@@ -48,8 +48,8 @@ export const LE_PECQ_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Pecq et Saint-Germain-en-Laye ?",
-      a: "Oui, Axion-IA intervient au Pecq et tout le secteur Saint-Germain-en-Laye (Marly-le-Roi, Le Vésinet, Chatou, Croissy-sur-Seine, Fourqueux). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il au Pecq et Saint-Germain-en-Laye ?",
+      a: "Oui, Axion-IA.com intervient au Pecq et tout le secteur Saint-Germain-en-Laye (Marly-le-Roi, Le Vésinet, Chatou, Croissy-sur-Seine, Fourqueux). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les restaurateurs et commerçants du Pecq ?",

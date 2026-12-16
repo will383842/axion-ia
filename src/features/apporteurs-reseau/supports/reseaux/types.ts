@@ -45,7 +45,7 @@ export type NatureVisuel =
   | "photo-activite"; // Google Business
 
 export interface SpecVisuel {
-  /** Identifiant stable, utilisé dans l'URL de 59 : `<réseau>/<id>`. Ex. « banniere-telephone ». */
+  /** Identifiant stable, utilisé dans l'URL de 59 : `<réseau>/<id>`. Ex. « couverture ». */
   id: string;
   nature: NatureVisuel;
   appareil: Appareil;
@@ -70,7 +70,7 @@ export interface SpecVisuel {
   format: "png";
   /** Plafond d'octets du réseau (le plus strict des réseaux qui reçoivent ce fichier). */
   octetsMax: number;
-  /** Nom de fichier proposé au téléchargement, sans accent : « axion-ia-com-facebook-banniere-telephone-camille.png ». */
+  /** Nom de fichier proposé au téléchargement, sans accent : « axion-ia-com-facebook-couverture-camille.png ». */
   nomFichier: (prenom: string) => string;
   /** Clé du gabarit qui le dessine (registre de `rendu.ts`). */
   gabarit: CleGabarit;
@@ -161,9 +161,9 @@ export interface PersonneKit {
   /** Jeton de la photo publique validée, ou null (pas de photo de profil sans photo). */
   jetonPhoto: string | null;
   /**
-   * Kit « sans page » : la personne n'a pas de page en ligne. Seul le PRÉNOM vient du dossier ; ni nom, ni photo,
-   * ni ville, ni secteur ; `accord` n'est alors qu'un repli de type (jamais lu : mention neutre) ; `url` est
-   * l'accueil d'Axion-IA.com ; la photo est remplacée par le monogramme de l'initiale.
+   * Kit « sans page » : la personne n'a pas de page en ligne. Seul le PRÉNOM vient du dossier ; ni nom, ni ville, ni secteur ;
+   * `accord` n'est alors qu'un repli de type (jamais lu : mention neutre) ; `url` est l'accueil d'Axion-IA.com ;
+   * la photo est celle de la fiche envoyée et acceptée (`jetonPhoto`), sinon le monogramme de l'initiale.
    */
   sansPage?: true;
   /**
@@ -182,7 +182,7 @@ export type EtatKit =
   /** Pas de page en ligne mais un dossier signé : kit sobre (prénom seul, accueil du site). `refusPage` : « Je ne souhaite pas de page ». */
   | { etat: "sans-page"; personne: PersonneKit; refusPage: boolean }
   | { etat: "page-hors-ligne" } // l'espace dit : « Votre kit s'ouvre quand votre page est en ligne. »
-  | { etat: "sans-accord" } // femme / homme non renseigné : « Indiquez-le dans Ma page. »
+  | { etat: "sans-accord" } // femme / homme non renseigné : « Indiquez-le dans Ma page web. »
   | { etat: "indisponible" }; // erreur de lecture : jamais d'exception vers la route
 
 export interface DescriptifPersonne {

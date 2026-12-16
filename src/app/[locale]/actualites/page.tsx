@@ -56,7 +56,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const base = await buildProductMetadata({
     locale,
     path: "/actualites",
-    title: "Actualités IA pour dirigeants : l’essentiel · Axion-IA",
+    title: "Actualités IA pour dirigeants : l’essentiel · Axion-IA.com",
     description:
       "Les nouveautés de l’IA qui comptent pour un dirigeant de PME ou d’ETI, expliquées sans jargon. Chaque brève cite sa source. Pas d’effet de mode.",
     alternates: { fr: "/actualites", en: "/actualites" },
@@ -165,7 +165,7 @@ export default async function ActualitesHub({ params }: Props) {
     "@context": "https://schema.org",
     "@type": "ItemList",
     "@id": `${SITE_URL}/fr/actualites#itemlist`,
-    name: "Actualités IA Axion-IA · veille hebdomadaire",
+    name: "Actualités IA Axion-IA.com · veille hebdomadaire",
     itemListElement: items.slice(0, 12).map((item, index) => ({
       "@type": "ListItem",
       position: index + 1,
@@ -178,7 +178,7 @@ export default async function ActualitesHub({ params }: Props) {
     locale: "fr",
     path: "/actualites",
     id: `${SITE_URL}/fr/actualites#collection`,
-    name: "Actualités IA — Axion-IA",
+    name: "Actualités IA — Axion-IA.com",
     inLanguage: "fr-FR",
     isPartOf: { "@id": `${SITE_URL}/fr#website` },
     description:
@@ -218,7 +218,7 @@ export default async function ActualitesHub({ params }: Props) {
         "Pour les dirigeants de PME et d'ETI : l'angle est toujours l'impact opérationnel concret — ce que l'actualité change pour vos arbitrages —, pas la prouesse technique.",
     },
     {
-      question: "Comment suivre les actualités IA d'Axion-IA ?",
+      question: "Comment suivre les actualités IA d'Axion-IA.com ?",
       answer:
         "Via cette page, mise à jour en continu, ou en vous abonnant au flux RSS de la section (axion-ia.com/fr/actualites/feed.xml) depuis votre lecteur (Feedly, Apple News…).",
     },

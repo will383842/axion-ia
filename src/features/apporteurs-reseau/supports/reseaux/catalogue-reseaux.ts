@@ -34,7 +34,7 @@ export function reseauDe(cle: string): ReseauKit | null {
   return (CLES_RESEAUX as readonly string[]).includes(cle) ? REGISTRE[cle as CleReseau] : null;
 }
 
-/** Kit « sans page » : retire les visuels dont la photo réelle est tout le visuel (Google Business). */
+/** Kit « sans page » et sans photo acceptée : retire les visuels dont la photo réelle est tout le visuel (Google Business). */
 function sansVraiePhoto(r: ReseauKit): ReseauKit {
   return { ...r, visuels: r.visuels.filter((v) => !visuelExigeVraiePhoto(v.gabarit)) };
 }
@@ -51,7 +51,7 @@ export function kitDe(p: PersonneKit, google: GoogleFiche | null = null): KitPer
     personne: p,
     descriptif,
     reseaux: RESEAUX.filter((r) => r.cle !== "google-business" || montrerGoogle)
-      .map((r) => (p.sansPage ? sansVraiePhoto(r) : r))
+      .map((r) => (p.sansPage && !p.jetonPhoto ? sansVraiePhoto(r) : r))
       .filter((r) => !p.sansPage || r.visuels.length > 0)
       .map((r) => {
         const etapes = parcoursPour(r, p);

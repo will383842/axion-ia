@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const CHELLES_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Chelles (54 620 habitants, 77500), deuxième commune de Seine-et-Marne après Meaux et porte est de la métropole parisienne. Située à 18 km de Paris et reliée au RER E (terminus Chelles-Gournay) avec la ligne Transilien P, la ville concentre commerces, logistique et services autour du centre Terre-Ciel. Notre équipe se déplace sur site pour automatiser devis, relances, suivis administratifs et processus métiers avec du code custom (pas de no-code), adapté aux dirigeants chellois.",
+    "Axion-IA.com accompagne les TPE et PME de Chelles (54 620 habitants, 77500), deuxième commune de Seine-et-Marne après Meaux et porte est de la métropole parisienne. Située à 18 km de Paris et reliée au RER E (terminus Chelles-Gournay) avec la ligne Transilien P, la ville concentre commerces, logistique et services autour du centre Terre-Ciel. Notre équipe se déplace sur site pour automatiser devis, relances, suivis administratifs et processus métiers avec du code custom (pas de no-code), adapté aux dirigeants chellois.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Chelles (54 620 habitants, 77500), deuxième commune de Seine-et-Marne après Meaux et porte est de la métropole parisienne. Située à 18 km de Paris et reliée au RER E (terminus Chelles-Gournay) avec la ligne Transilien P, la ville concentre commerces, logistique et services autour du centre Terre-Ciel. Notre équipe se déplace sur site pour automatiser devis, relances, suivis administratifs et processus métiers avec du code custom (pas de no-code), adapté aux dirigeants chellois.",
+    "Axion-IA.com accompagne les TPE et PME de Chelles (54 620 habitants, 77500), deuxième commune de Seine-et-Marne après Meaux et porte est de la métropole parisienne. Située à 18 km de Paris et reliée au RER E (terminus Chelles-Gournay) avec la ligne Transilien P, la ville concentre commerces, logistique et services autour du centre Terre-Ciel. Notre équipe se déplace sur site pour automatiser devis, relances, suivis administratifs et processus métiers avec du code custom (pas de no-code), adapté aux dirigeants chellois.",
   directAnswerFr:
-    "Axion-IA intervient à Chelles (Seine-et-Marne, 77500) pour les TPE et PME locales — commerces du centre-ville et de la zone Terre-Ciel, prestataires logistiques liés au RER E et à la future ligne 16 du Grand Paris Express prévue en 2028, artisans du bâtiment, professions libérales. Nous proposons un Audit sur place 4h dès {{price:audit-flash|flat}}, une Formation 4 h à partir de {{price:intervention-4h|flat}} et un accompagnement un-à-un dirigeant. Code custom uniquement, intervention sur site sous 5 jours ouvrés après confirmation, conformité RGPD documentée.",
+    "Axion-IA.com intervient à Chelles (Seine-et-Marne, 77500) pour les TPE et PME locales — commerces du centre-ville et de la zone Terre-Ciel, prestataires logistiques liés au RER E et à la future ligne 16 du Grand Paris Express prévue en 2028, artisans du bâtiment, professions libérales. Nous proposons un Audit sur place 4h dès {{price:audit-flash|flat}}, une Formation 4 h à partir de {{price:intervention-4h|flat}} et un accompagnement un-à-un dirigeant. Code custom uniquement, intervention sur site sous 5 jours ouvrés après confirmation, conformité RGPD documentée.",
   directAnswerEn:
-    "Axion-IA intervient à Chelles (Seine-et-Marne, 77500) pour les TPE et PME locales — commerces du centre-ville et de la zone Terre-Ciel, prestataires logistiques liés au RER E et à la future ligne 16 du Grand Paris Express prévue en 2028, artisans du bâtiment, professions libérales. Nous proposons un Audit sur place 4h dès {{price:audit-flash|flat}}, une Formation 4 h à partir de {{price:intervention-4h|flat}} et un accompagnement un-à-un dirigeant. Code custom uniquement, intervention sur site sous 5 jours ouvrés après confirmation, conformité RGPD documentée.",
+    "Axion-IA.com intervient à Chelles (Seine-et-Marne, 77500) pour les TPE et PME locales — commerces du centre-ville et de la zone Terre-Ciel, prestataires logistiques liés au RER E et à la future ligne 16 du Grand Paris Express prévue en 2028, artisans du bâtiment, professions libérales. Nous proposons un Audit sur place 4h dès {{price:audit-flash|flat}}, une Formation 4 h à partir de {{price:intervention-4h|flat}} et un accompagnement un-à-un dirigeant. Code custom uniquement, intervention sur site sous 5 jours ouvrés après confirmation, conformité RGPD documentée.",
   seoHook: "TPE & PME Chelles · commerce, logistique, services",
   ecosystemFr:
     "Chelles appartient à la communauté d'agglomération Paris-Vallée de la Marne (arrondissement de Torcy). Son tissu économique mêle commerces de proximité, centre commercial Terre-Ciel, activités logistiques portées par la position est-parisienne et services aux entreprises. Historiquement marquée par le filage du coton, l'horlogerie et l'extraction du plâtre, la ville a basculé vers une économie tertiaire et résidentielle, avec une part importante de TPE et professions libérales.",
@@ -52,7 +52,7 @@ export const CHELLES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Chelles, deuxième commune de Seine-et-Marne et porte est de la métropole parisienne, le tissu économique se concentre autour de trois réalités : la ZAC de la Tuilerie (≈200 entreprises, premier pôle d'emploi local, où voisinent Numatic International, FAUN Environnement et Jean Lefebvre Île-de-France), le pôle commercial Terre-Ciel (Carrefour, Leroy Merlin) et un nœud de mobilité de premier plan à Chelles-Gournay (RER E terminus, Transilien P, future ligne 16 du Grand Paris Express en 2028). Axion-IA conçoit pour ces commerces, logisticiens et fabricants des sites web et plateformes SaaS augmentés par l'IA — vitrines e-commerce multi-CMS, portails de suivi de commandes, agents de support — en code custom, hébergés en UE, sans dépendance éditeur.",
+        hero: "À Chelles, deuxième commune de Seine-et-Marne et porte est de la métropole parisienne, le tissu économique se concentre autour de trois réalités : la ZAC de la Tuilerie (≈200 entreprises, premier pôle d'emploi local, où voisinent Numatic International, FAUN Environnement et Jean Lefebvre Île-de-France), le pôle commercial Terre-Ciel (Carrefour, Leroy Merlin) et un nœud de mobilité de premier plan à Chelles-Gournay (RER E terminus, Transilien P, future ligne 16 du Grand Paris Express en 2028). Axion-IA.com conçoit pour ces commerces, logisticiens et fabricants des sites web et plateformes SaaS augmentés par l'IA — vitrines e-commerce multi-CMS, portails de suivi de commandes, agents de support — en code custom, hébergés en UE, sans dépendance éditeur.",
         whyHere: [
           "La logistique du dernier kilomètre est-parisien, portée par la ZAC de la Tuilerie et la proximité du RER E et de Roissy-CDG, génère un besoin de portails de suivi d'expédition, de prise de rendez-vous transporteur et de tableaux de bord temps réel que nous développons sur mesure.",
           "Le commerce de Terre-Ciel et du centre-ville (Carrefour, Leroy Merlin, indépendants) appelle des vitrines e-commerce click-and-collect, des moteurs de recherche produit sémantiques et des chatbots SAV reliés au stock — pas un thème générique recyclé.",
@@ -83,7 +83,7 @@ export const CHELLES_COPY: VilleCopy = {
           {
             step: "Mise en production et passation",
             detail:
-              "Déploiement, formation de vos équipes à l'administration du site, remise de la documentation runbook. Vous gardez la main complète sur le code, les contenus et les modèles IA — aucun verrou Axion-IA.",
+              "Déploiement, formation de vos équipes à l'administration du site, remise de la documentation runbook. Vous gardez la main complète sur le code, les contenus et les modèles IA — aucun verrou Axion-IA.com.",
           },
         ],
         pricing: [
@@ -131,14 +131,14 @@ export const CHELLES_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et le site, et qui en garde le contrôle ?",
-            a: "Hébergement en Union européenne, conformité RGPD documentée (DPA signé avant tout traitement). Le code, les contenus et les modèles IA restent intégralement chez vous, transférables à tout prestataire ou repris en interne. Aucun verrou éditeur, aucune licence Axion-IA imposée.",
+            a: "Hébergement en Union européenne, conformité RGPD documentée (DPA signé avant tout traitement). Le code, les contenus et les modèles IA restent intégralement chez vous, transférables à tout prestataire ou repris en interne. Aucun verrou éditeur, aucune licence Axion-IA.com imposée.",
           },
         ],
         guarantees:
           "Devis à partir de 24 à 48 h selon la complexité du projet. Sites et plateformes en code custom (pas de no-code propriétaire), maintenables et auditables. UX/UI et développement mobile-first, e-commerce multi-CMS et briques IA inclus dans notre périmètre. Hébergement en UE, conformité RGPD documentée. Le code source, les contenus et les modèles IA vous appartiennent et restent portables vers tout intégrateur ou vos équipes internes — aucune dépendance contractuelle continue obligatoire.",
       },
       en: {
-        hero: "In Chelles, the second-largest town in Seine-et-Marne and the eastern gateway to Greater Paris, the local economy revolves around three realities: the Tuilerie business park (~200 companies, the area's leading employment hub, home to Numatic International, FAUN Environnement and Jean Lefebvre Île-de-France), the Terre-Ciel retail centre (Carrefour, Leroy Merlin) and a major mobility node at Chelles-Gournay (RER E terminus, Transilien P, future Grand Paris Express Line 16 in 2028). Axion-IA builds AI-augmented websites and SaaS platforms for these retailers, logistics firms and manufacturers — multi-CMS e-commerce storefronts, order-tracking portals, support agents — in custom code, hosted in the EU, with no vendor lock-in.",
+        hero: "In Chelles, the second-largest town in Seine-et-Marne and the eastern gateway to Greater Paris, the local economy revolves around three realities: the Tuilerie business park (~200 companies, the area's leading employment hub, home to Numatic International, FAUN Environnement and Jean Lefebvre Île-de-France), the Terre-Ciel retail centre (Carrefour, Leroy Merlin) and a major mobility node at Chelles-Gournay (RER E terminus, Transilien P, future Grand Paris Express Line 16 in 2028). Axion-IA.com builds AI-augmented websites and SaaS platforms for these retailers, logistics firms and manufacturers — multi-CMS e-commerce storefronts, order-tracking portals, support agents — in custom code, hosted in the EU, with no vendor lock-in.",
         whyHere: [
           "The east-Paris last-mile logistics activity driven by the Tuilerie business park and the proximity of the RER E and Roissy-CDG generates demand for shipment-tracking portals, carrier booking and real-time dashboards that we build to measure.",
           "Retail at Terre-Ciel and the town centre (Carrefour, Leroy Merlin, independents) calls for click-and-collect e-commerce storefronts, semantic product search and stock-connected support chatbots — not a recycled generic theme.",
@@ -169,7 +169,7 @@ export const CHELLES_COPY: VilleCopy = {
           {
             step: "Go-live and handover",
             detail:
-              "Deployment, training of your teams on site administration, runbook documentation handed over. You keep full control of the code, content and AI models — no Axion-IA lock-in.",
+              "Deployment, training of your teams on site administration, runbook documentation handed over. You keep full control of the code, content and AI models — no Axion-IA.com lock-in.",
           },
         ],
         pricing: [
@@ -217,7 +217,7 @@ export const CHELLES_COPY: VilleCopy = {
           },
           {
             q: "Where are the data and site hosted, and who keeps control?",
-            a: "Hosting in the European Union, documented GDPR compliance (DPA signed before any processing). The code, content and AI models stay entirely with you, transferable to any provider or taken in-house. No vendor lock-in, no imposed Axion-IA license.",
+            a: "Hosting in the European Union, documented GDPR compliance (DPA signed before any processing). The code, content and AI models stay entirely with you, transferable to any provider or taken in-house. No vendor lock-in, no imposed Axion-IA.com license.",
           },
         ],
         guarantees:
@@ -240,7 +240,7 @@ export const CHELLES_COPY: VilleCopy = {
       a: "Oui — nous intervenons à Gagny, Montfermeil, Vaires-sur-Marne, Brou-sur-Chantereine, Courtry, Le Pin, Coubron, Neuilly-sur-Marne, Gournay-sur-Marne, Champs-sur-Marne et Noisiel.",
     },
     {
-      q: "Comment Axion-IA garantit-il la conformité RGPD à Chelles ?",
+      q: "Comment Axion-IA.com garantit-il la conformité RGPD à Chelles ?",
       a: "Nous appliquons les principes RGPD (minimisation, base légale, registre des traitements, sous-traitance documentée) à chaque mission. Les données restent hébergées en UE et un DPA est signé avant tout traitement.",
     },
     {
@@ -249,7 +249,7 @@ export const CHELLES_COPY: VilleCopy = {
     },
     {
       q: "Faites-vous du no-code à Chelles ?",
-      a: "Non. Axion-IA livre uniquement du code custom (Python, TypeScript, intégrations API), maintenable et auditable. Pas de plateforme no-code propriétaire qui vous enferme.",
+      a: "Non. Axion-IA.com livre uniquement du code custom (Python, TypeScript, intégrations API), maintenable et auditable. Pas de plateforme no-code propriétaire qui vous enferme.",
     },
   ],
 };

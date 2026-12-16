@@ -2,10 +2,13 @@
 // garde peut les lire sans passer par le rendu. Aucun mot de pression ni de
 // subordination ne doit y entrer (voir `INTERDITS_ESPACE` dans le test du cadre).
 
+/** Sous-titre de « Ma page web » (menu actuel et V10 : une seule source). */
+export const mapageSousTitre = "pour booster votre visibilité";
+
 export const ONGLETS = {
   accueil: "Accueil",
   entreprises: "Entreprises",
-  mapage: "Ma page",
+  mapage: "Ma page web",
   commissions: "Commissions",
   stats: "Stats",
   challenge: "Challenge",
@@ -45,6 +48,13 @@ export const MENU_COURT = {
 
 export type OngletMenu = keyof typeof MENU_LONG;
 
+/**
+ * Changement d'adresse e-mail allumé : l'entrée « Mon compte » menait à « Mes documents », ce qui trompait. Elle
+ * prend le nom de sa page ; « Mon compte » désigne alors le bloc qui porte l'adresse e-mail et le compte bancaire.
+ * Interrupteur éteint : les libellés d'avant, à l'identique.
+ */
+export const MENU_DOCUMENTS_RENOMME = { long: "Mes documents", court: "Pièces" } as const;
+
 /** Les liens sous le titre d'une rubrique : les pages qui n'ont plus d'entrée de menu. */
 export const SOUS_ONGLETS = {
   titre: "Dans cette rubrique",
@@ -55,7 +65,7 @@ export const SOUS_ONGLETS = {
   },
   documents: {
     documents: "Mes documents",
-    mapage: "Ma page sur le site",
+    mapage: "Ma page web",
     challenge: "Challenge du mois",
     aide: "Aide",
   },

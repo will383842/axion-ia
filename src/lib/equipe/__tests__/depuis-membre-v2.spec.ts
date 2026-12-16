@@ -51,7 +51,9 @@ function avecCategorie(f: FicheV2Fixture, ajouts: Record<string, string>): Membr
 
 describe("ficheDepuisMembre : contenu v2", () => {
   it("camille-v2 : contenu complet, accord f ; thomas-v2 : accord m", () => {
-    const c = ficheDepuisMembre(membre(CAMILLE_V2), { anneeArrivee: 2026 });
+    const c = ficheDepuisMembre(membre(CAMILLE_V2), {
+      arriveeLe: new Date("2026-12-14T10:00:00Z"),
+    });
     expect(c.fiche.accord).toBe("f");
     const v2 = c.contenu.v2!;
     expect(v2.intitule).toBe(CAMILLE_V2.jobTitle);
@@ -59,16 +61,16 @@ describe("ficheDepuisMembre : contenu v2", () => {
     expect(v2.etapes).toHaveLength(2);
     expect(v2.secteurs).toHaveLength(2);
     expect(v2.citations).toEqual([CAMILLE_V2.categoryAnswers.categorie["terrain_phrase"]]);
-    expect(v2.anneeArrivee).toBe(2026);
-    expect(v2.regionSlug).toBeTruthy();
-    expect(v2.regionNom).toBeTruthy();
+    expect(v2.arrivee?.moisAnnee).toBe("décembre 2026");
+    expect(v2.regionSlug).toBe("auvergne-rhone-alpes");
+    expect(v2.regionNom).toBe("Auvergne-Rhône-Alpes");
     const t = ficheDepuisMembre(membre(THOMAS_V2));
     expect(t.fiche.accord).toBe("m");
     expect(t.contenu.v2!.etapes).toHaveLength(4);
     expect(t.contenu.v2!.secteurs).toHaveLength(3);
     expect(t.contenu.v2!.citations).toHaveLength(3);
     expect(t.contenu.v2!.langues).toEqual(["anglais", "espagnol"]);
-    expect(t.contenu.v2!.anneeArrivee).toBeUndefined();
+    expect(t.contenu.v2!.arrivee).toBeUndefined();
   });
 
   it("accordDe : valeur inconnue ou absente → n", () => {

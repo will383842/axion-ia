@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LES_ESSARTS_LE_ROI_COPY: VilleCopy = {
   pitchFr:
-    "Les Essarts-le-Roi (78), commune résidentielle forestière au sud de Rambouillet dans les Yvelines, accueille TPE artisans, PME de services, commerces de proximité, professions libérales et auto-entrepreneurs. Axion-IA collabore avec toutes les structures locales du sud Yvelines.",
+    "Les Essarts-le-Roi (78), commune résidentielle forestière au sud de Rambouillet dans les Yvelines, accueille TPE artisans, PME de services, commerces de proximité, professions libérales et auto-entrepreneurs. Axion-IA.com collabore avec toutes les structures locales du sud Yvelines.",
   pitchEn:
-    "Les Essarts-le-Roi (78), commune résidentielle forestière au sud de Rambouillet dans les Yvelines, accueille TPE artisans, PME de services, commerces de proximité, professions libérales et auto-entrepreneurs. Axion-IA collabore avec toutes les structures locales du sud Yvelines.",
+    "Les Essarts-le-Roi (78), commune résidentielle forestière au sud de Rambouillet dans les Yvelines, accueille TPE artisans, PME de services, commerces de proximité, professions libérales et auto-entrepreneurs. Axion-IA.com collabore avec toutes les structures locales du sud Yvelines.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Essarts-le-Roi (78). Nous accompagnons TPE et PME : artisans du bâtiment, PME de services sud Yvelines, commerçants, professions libérales et auto-entrepreneurs de cette commune résidentielle forestière entre Rambouillet et Saint-Quentin-en-Yvelines.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Essarts-le-Roi (78). Nous accompagnons TPE et PME : artisans du bâtiment, PME de services sud Yvelines, commerçants, professions libérales et auto-entrepreneurs de cette commune résidentielle forestière entre Rambouillet et Saint-Quentin-en-Yvelines.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Essarts-le-Roi (78). Nous accompagnons TPE et PME : artisans du bâtiment, PME de services sud Yvelines, commerçants, professions libérales et auto-entrepreneurs de cette commune résidentielle forestière entre Rambouillet et Saint-Quentin-en-Yvelines.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Essarts-le-Roi (78). Nous accompagnons TPE et PME : artisans du bâtiment, PME de services sud Yvelines, commerçants, professions libérales et auto-entrepreneurs de cette commune résidentielle forestière entre Rambouillet et Saint-Quentin-en-Yvelines.",
   seoHook: "artisanat bâtiment & services conseil",
   ecosystemFr:
     "Les Essarts-le-Roi est une commune résidentielle forestière du sud des Yvelines, entre Rambouillet et le plateau de Saint-Quentin-en-Yvelines. Cadre de vie prisé en lisière de la forêt de Rambouillet. Tissu économique : TPE artisanat bâtiment et espaces verts, PME services et conseil, commerces de centre-bourg, professions libérales (santé, paramédical), auto-entrepreneurs et travailleurs indépendants en télétravail.",
@@ -48,8 +48,8 @@ export const LES_ESSARTS_LE_ROI_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il aux Essarts-le-Roi et autour de Rambouillet ?",
-      a: "Oui, Axion-IA intervient aux Essarts-le-Roi et dans tout le sud des Yvelines : Rambouillet, Saint-Quentin-en-Yvelines, Le Perray-en-Yvelines, Auffargis.",
+      q: "Axion-IA.com intervient-il aux Essarts-le-Roi et autour de Rambouillet ?",
+      a: "Oui, Axion-IA.com intervient aux Essarts-le-Roi et dans tout le sud des Yvelines : Rambouillet, Saint-Quentin-en-Yvelines, Le Perray-en-Yvelines, Auffargis.",
     },
     {
       q: "Accompagnez-vous les indépendants et auto-entrepreneurs du sud Yvelines ?",
@@ -57,7 +57,7 @@ export const LES_ESSARTS_LE_ROI_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA aux Essarts-le-Roi ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du sud Yvelines, il identifie les cas d'usage IA à fort ROI pour votre activité (artisanat, services, commerce, santé). Tarifs publics.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du sud Yvelines, il identifie les cas d'usage IA à fort ROI pour votre activité (artisanat, services, commerce, santé). Tarifs publics.",
     },
     {
       q: "Travaillez-vous avec les artisans du bâtiment des Yvelines ?",

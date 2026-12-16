@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_PATHUS_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Pathus (77), commune résidentielle du nord Seine-et-Marne proche de Dammartin-en-Goële et de l'aéroport Roissy-CDG, accueille des TPE artisanales, PME de services et de transport, commerçants de proximité et professions libérales. Axion-IA y intervient pour tous types d'activités.",
+    "Saint-Pathus (77), commune résidentielle du nord Seine-et-Marne proche de Dammartin-en-Goële et de l'aéroport Roissy-CDG, accueille des TPE artisanales, PME de services et de transport, commerçants de proximité et professions libérales. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Saint-Pathus (77), commune résidentielle du nord Seine-et-Marne proche de Dammartin-en-Goële et de l'aéroport Roissy-CDG, accueille des TPE artisanales, PME de services et de transport, commerçants de proximité et professions libérales. Axion-IA y intervient pour tous types d'activités.",
+    "Saint-Pathus (77), commune résidentielle du nord Seine-et-Marne proche de Dammartin-en-Goële et de l'aéroport Roissy-CDG, accueille des TPE artisanales, PME de services et de transport, commerçants de proximité et professions libérales. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pathus (77). Nous accompagnons TPE et PME : artisans du bâtiment, PME de transport et services, commerçants de proximité, professions libérales et prestataires du bassin nord Seine-et-Marne / Roissy.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pathus (77). Nous accompagnons TPE et PME : artisans du bâtiment, PME de transport et services, commerçants de proximité, professions libérales et prestataires du bassin nord Seine-et-Marne / Roissy.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pathus (77). Nous accompagnons TPE et PME : artisans du bâtiment, PME de transport et services, commerçants de proximité, professions libérales et prestataires du bassin nord Seine-et-Marne / Roissy.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pathus (77). Nous accompagnons TPE et PME : artisans du bâtiment, PME de transport et services, commerçants de proximité, professions libérales et prestataires du bassin nord Seine-et-Marne / Roissy.",
   seoHook: "artisanat rénovation & transport logistique",
   ecosystemFr:
     "Saint-Pathus est une commune résidentielle du nord Seine-et-Marne, limitrophe de Dammartin-en-Goële, Oissery et Marchémoret. Commune à forte croissance démographique, semi-rurale. Tissu économique de TPE artisanales BTP, PME de transport et logistique (proximité Roissy-CDG), commerces de centre-bourg, professions libérales et services à la personne. Accès N2 et N330 vers Paris et Roissy.",
@@ -48,8 +48,8 @@ export const SAINT_PATHUS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Pathus et dans le nord 77 ?",
-      a: "Oui, Axion-IA intervient à Saint-Pathus et dans tout le nord Seine-et-Marne (Dammartin-en-Goële, Othis, Moussy-le-Neuf, Saint-Mard, Oissery). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Pathus et dans le nord 77 ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Pathus et dans tout le nord Seine-et-Marne (Dammartin-en-Goële, Othis, Moussy-le-Neuf, Saint-Mard, Oissery). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les artisans BTP à Saint-Pathus ?",
@@ -64,7 +64,7 @@ export const SAINT_PATHUS_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les PME de transport et logistique du nord Seine-et-Marne (Saint-Pathus, Dammartin, Othis, axe Roissy) sur leurs cas IA : optimisation tournées, tracking automatisé, planification dispatch, reporting augmenté.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Saint-Pathus ?",
+      q: "Comment se déroule une mission Axion-IA.com à Saint-Pathus ?",
       a: "Nous intervenons partout en France, sur place ou à distance. Intervention dans vos locaux, atelier pratique avec vos équipes. Sessions en visio également possibles.",
     },
   ],

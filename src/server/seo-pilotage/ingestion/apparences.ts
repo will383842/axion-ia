@@ -3,9 +3,10 @@
  * (`searchAppearance`) par type de recherche, sur 90 jours, rangé dans UNE ligne de
  * `ContentGenConfig` (clé `gsc:apparences`). Aucune migration, aucune requête d'internaute.
  *
- * L'API n'accepte pas toujours `searchAppearance` combinée à d'autres dimensions : on essaie
- * date×apparence, puis, sur refus (400), l'apparence seule (`parDate: false`). Un type qui refuse
- * encore est « indisponible » pour lui seul, jamais « 0 ».
+ * L'API Search Console ne permet PAS de combiner `searchAppearance` avec une autre dimension.
+ * On liste donc d'abord les apparences (dimension `searchAppearance` seule), puis on interroge
+ * par date (dimension `date`) avec un filtre exact sur chaque apparence. Un type dont une requête
+ * échoue est « indisponible » pour lui seul, jamais « 0 » ni à moitié rempli.
  *
  * ÉTEINTE PAR DÉFAUT : sans `GSC_APPARENCES_ENABLED="true"` exact, saut avant tout appel.
  */
@@ -25,6 +26,8 @@ export const CLE_APPARENCES = "gsc:apparences";
 export const JOURS_APPARENCES = 90;
 /** Borne dure par type : jamais plus de lignes que ça dans la ligne de config. */
 export const LIGNES_MAX_PAR_TYPE = 2000;
+/** Borne dure d'apparences interrogées par type (une requête par apparence). */
+export const APPARENCES_MAX_PAR_TYPE = 20;
 /** Les données finales ont ~3 jours de retard : la fenêtre se termine à J-3. */
 const RETARD_JOURS = 3;
 
@@ -39,6 +42,12 @@ export interface ApparencesType {
   readonly etat: "ok" | "indisponible";
   readonly parDate: boolean;
   readonly lignes: ReadonlyArray<LigneApparence>;
+  /**
+   * Vrai quand la réponse dépassait `LIGNES_MAX_PAR_TYPE` : on a gardé les jours les PLUS RÉCENTS
+   * (par date) ou les plus gros (sans date), jamais les plus anciens. Les lecteurs ne comparent
+   * alors que des fenêtres entièrement couvertes.
+   */
+  readonly tronque?: boolean;
 }
 
 export interface ValeurApparences {
@@ -57,27 +66,40 @@ export interface DepsApparences {
 
 export type IssueApparences =
   | { readonly issue: "saute"; readonly motif: string }
-  | { readonly issue: "fait"; readonly ok: number; readonly indisponibles: number };
+  | {
+      readonly issue: "fait";
+      readonly ok: number;
+      readonly indisponibles: number;
+      /** Types dont la réponse a dépassé la borne : seuls les jours les plus récents sont gardés. */
+      readonly tronques: number;
+    };
 
 const n = (v: unknown): number => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : 0);
 
-function lignes(r: GscLotResultat, parDate: boolean): LigneApparence[] {
+function lignes(
+  parApparence: ReadonlyArray<{ readonly apparence: string; readonly r: GscLotResultat }>,
+): { readonly lignes: LigneApparence[]; readonly tronque: boolean } {
   const out: LigneApparence[] = [];
-  for (const l of r.rows) {
-    const k = l?.keys;
-    if (!Array.isArray(k) || k.some((x) => typeof x !== "string")) continue;
-    const apparence = (parDate ? k[1] : k[0]) as string | undefined;
-    if (!apparence) continue;
-    out.push({
-      date: parDate ? (k[0] as string) : null,
-      apparence: apparence.slice(0, 60),
-      clics: Math.round(n(l.clicks)),
-      impressions: Math.round(n(l.impressions)),
-    });
-    if (out.length >= LIGNES_MAX_PAR_TYPE) break;
+  for (const { apparence, r } of parApparence) {
+    for (const l of r.rows) {
+      const k = l?.keys;
+      if (!Array.isArray(k) || typeof k[0] !== "string" || !k[0]) continue;
+      out.push({
+        date: k[0],
+        apparence: apparence.slice(0, 60),
+        clics: Math.round(n(l.clicks)),
+        impressions: Math.round(n(l.impressions)),
+      });
+    }
   }
-  return out;
+  if (out.length <= LIGNES_MAX_PAR_TYPE) return { lignes: out, tronque: false };
+  // On garde les jours les plus récents, jamais les plus anciens.
+  out.sort((a, b) => (a.date ?? "").localeCompare(b.date ?? ""));
+  return { lignes: out.slice(-LIGNES_MAX_PAR_TYPE), tronque: true };
 }
+
+const fatal = (etat: string): boolean =>
+  etat === "quota" || etat === "refus" || etat === "identifiants_absents";
 
 export async function tacheApparences(deps: DepsApparences): Promise<IssueApparences> {
   if ((deps.env ?? process.env)["GSC_APPARENCES_ENABLED"] !== "true") {
@@ -91,22 +113,43 @@ export async function tacheApparences(deps: DepsApparences): Promise<IssueAppare
 
   const types: Record<string, ApparencesType> = {};
   for (const type of TYPES_RECHERCHE as ReadonlyArray<GscTypeRecherche>) {
-    let parDate = true;
-    let r = await recherche({ ...base, type, dimensions: ["date", "searchAppearance"] });
-    if (r.etat === "quota" || r.etat === "refus" || r.etat === "identifiants_absents") {
-      return { issue: "saute", motif: r.etat };
+    const liste = await recherche({ ...base, type, dimensions: ["searchAppearance"] });
+    if (fatal(liste.etat)) return { issue: "saute", motif: liste.etat };
+    if (liste.etat !== "ok") {
+      types[type] = { etat: "indisponible", parDate: false, lignes: [] };
+      continue;
     }
-    if (r.etat !== "ok") {
-      parDate = false;
-      r = await recherche({ ...base, type, dimensions: ["searchAppearance"] });
-      if (r.etat === "quota" || r.etat === "refus" || r.etat === "identifiants_absents") {
-        return { issue: "saute", motif: r.etat };
+    const noms = liste.rows
+      .map((l) => l?.keys?.[0])
+      .filter((x): x is string => typeof x === "string" && x.length > 0)
+      .slice(0, APPARENCES_MAX_PAR_TYPE);
+    const parApparence: Array<{ apparence: string; r: GscLotResultat }> = [];
+    let echec = false;
+    for (const apparence of noms) {
+      const r = await recherche({
+        ...base,
+        type,
+        dimensions: ["date"],
+        apparenceEquals: apparence,
+      });
+      if (fatal(r.etat)) return { issue: "saute", motif: r.etat };
+      if (r.etat !== "ok") {
+        echec = true;
+        break;
       }
+      parApparence.push({ apparence, r });
     }
-    types[type] =
-      r.etat === "ok"
-        ? { etat: "ok", parDate, lignes: lignes(r, parDate) }
-        : { etat: "indisponible", parDate: false, lignes: [] };
+    if (echec) {
+      types[type] = { etat: "indisponible", parDate: false, lignes: [] };
+      continue;
+    }
+    const l = lignes(parApparence);
+    types[type] = {
+      etat: "ok",
+      parDate: true,
+      lignes: l.lignes,
+      ...(l.tronque ? { tronque: true } : {}),
+    };
   }
   const valeur: ValeurApparences = {
     calculeLe: maintenant.toISOString(),
@@ -125,5 +168,6 @@ export async function tacheApparences(deps: DepsApparences): Promise<IssueAppare
     },
   });
   const ok = Object.values(types).filter((t) => t.etat === "ok").length;
-  return { issue: "fait", ok, indisponibles: Object.keys(types).length - ok };
+  const tronques = Object.values(types).filter((t) => t.tronque === true).length;
+  return { issue: "fait", ok, indisponibles: Object.keys(types).length - ok, tronques };
 }

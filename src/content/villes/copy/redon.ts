@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const REDON_COPY: VilleCopy = {
   pitchFr:
-    "Redon (35), sous-préfecture d'Ille-et-Vilaine à la confluence de la Vilaine et de l'Oust, est un carrefour fluvial et ferroviaire entre Bretagne et Pays de la Loire. Port fluvial historique, TPE artisans, PME industrielles agroalimentaires, commerces de centre-ville, professions libérales et exploitants agricoles. Axion-IA couvre les activités professionnelles du bassin du Pays de Redon.",
+    "Redon (35), sous-préfecture d'Ille-et-Vilaine à la confluence de la Vilaine et de l'Oust, est un carrefour fluvial et ferroviaire entre Bretagne et Pays de la Loire. Port fluvial historique, TPE artisans, PME industrielles agroalimentaires, commerces de centre-ville, professions libérales et exploitants agricoles. Axion-IA.com couvre les activités professionnelles du bassin du Pays de Redon.",
   pitchEn:
-    "Redon (35), sous-préfecture d'Ille-et-Vilaine à la confluence de la Vilaine et de l'Oust, est un carrefour fluvial et ferroviaire entre Bretagne et Pays de la Loire. Port fluvial historique, TPE artisans, PME industrielles agroalimentaires, commerces de centre-ville, professions libérales et exploitants agricoles. Axion-IA couvre les activités professionnelles du bassin du Pays de Redon.",
+    "Redon (35), sous-préfecture d'Ille-et-Vilaine à la confluence de la Vilaine et de l'Oust, est un carrefour fluvial et ferroviaire entre Bretagne et Pays de la Loire. Port fluvial historique, TPE artisans, PME industrielles agroalimentaires, commerces de centre-ville, professions libérales et exploitants agricoles. Axion-IA.com couvre les activités professionnelles du bassin du Pays de Redon.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Redon (35). Nous accompagnons tous types d'activités : TPE artisans et commerçants du centre-ville, PME agroalimentaires et industrielles du Pays de Redon, exploitants agricoles, professions libérales, indépendants et services aux entreprises de ce carrefour Bretagne-Pays de la Loire.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Redon (35). Nous accompagnons tous types d'activités : TPE artisans et commerçants du centre-ville, PME agroalimentaires et industrielles du Pays de Redon, exploitants agricoles, professions libérales, indépendants et services aux entreprises de ce carrefour Bretagne-Pays de la Loire.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Redon (35). Nous accompagnons tous types d'activités : TPE artisans et commerçants du centre-ville, PME agroalimentaires et industrielles du Pays de Redon, exploitants agricoles, professions libérales, indépendants et services aux entreprises de ce carrefour Bretagne-Pays de la Loire.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Redon (35). Nous accompagnons tous types d'activités : TPE artisans et commerçants du centre-ville, PME agroalimentaires et industrielles du Pays de Redon, exploitants agricoles, professions libérales, indépendants et services aux entreprises de ce carrefour Bretagne-Pays de la Loire.",
   seoHook: "pays de la",
   ecosystemFr:
     "Redon est un bourg-centre stratégique à la confluence Vilaine-Oust, carrefour ferroviaire (gare TGV Rennes-Nantes-Quimper) et fluvial historique. Sous-préfecture, la ville joue un rôle de pôle de services et de commerces pour tout le Pays de Redon. Tissu TPE artisans, PME agroalimentaires, agriculture, tourisme fluvial et nautisme.",
@@ -48,8 +48,8 @@ export const REDON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Redon et dans le Pays de Redon ?",
-      a: "Oui, Axion-IA intervient à Redon et dans tout le Pays de Redon (Allaire, Saint-Nicolas-de-Redon, Bains-sur-Oust, Pipriac). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Redon et dans le Pays de Redon ?",
+      a: "Oui, Axion-IA.com intervient à Redon et dans tout le Pays de Redon (Allaire, Saint-Nicolas-de-Redon, Bains-sur-Oust, Pipriac). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME agroalimentaires du Pays de Redon ?",

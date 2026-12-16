@@ -23,28 +23,29 @@ import { describe, expect, it } from "vitest";
 const RACINE = process.cwd();
 const WORKFLOW = readFileSync(join(RACINE, ".github", "workflows", "deploy-coolify.yml"), "utf8");
 
-// 2026-10-08 : la mise en ligne n'est plus déclenchée par une fusion (`push`),
-// mais à heures fixes (`schedule`) ou à la demande (`workflow_dispatch`) — cf.
-// `deploiement-a-heures-fixes.spec.ts`. Une retouche de `extensions/**` ne
-// coûte donc plus jamais un déploiement à elle seule : il n'y a plus de
-// `paths-ignore` à tenir.
+// 2026-12-13 : la mise en ligne repart sur `push` (main), avec un filet `schedule` et le
+// lancement manuel — cf. `deploiement-a-heures-fixes.spec.ts`. Les fusions sont groupées par
+// `precheck` (un seul déploiement à la fois), donc une retouche de `extensions/**` ne coûte pas
+// un déploiement à elle seule : il n'y a toujours pas de `paths-ignore` à tenir (et il ne doit
+// pas y en avoir : un code ignoré ne partirait pas en ligne).
 function bloqueOn(): string {
   return /\non:\s*\n((?:[ \t]+[^\n]*\n|\s*\n)+)/.exec(WORKFLOW)?.[1] ?? "";
 }
 
 describe("⛔ les chemins de l'extension ne déclenchent pas de mise en ligne", () => {
-  it("aucune fusion ne déclenche de mise en ligne (pas de déclencheur push)", () => {
-    expect(bloqueOn()).not.toMatch(/^\s{2}push:/m);
+  it("push sur main sans filtre de chemins (les fusions sont groupées par precheck)", () => {
+    expect(bloqueOn()).toMatch(/^\s{2}push:/m);
+    expect(bloqueOn()).not.toMatch(/paths(-ignore)?:/);
   });
 
-  it("contre-témoin : le site se déploie toujours (créneaux et lancement manuel)", () => {
+  it("contre-témoin : le site se déploie toujours (filet planifié et lancement manuel)", () => {
     expect(bloqueOn()).toMatch(/^\s{2}schedule:/m);
     expect(bloqueOn()).toMatch(/^\s{2}workflow_dispatch:/m);
   });
 
   it("la concurrence scindée du déploiement est inchangée", () => {
-    // Build : annulable (un push plus récent le remplace). Deploy : sérialisé,
-    // jamais annulé (correctif P0-01). Cette PR n'y touche pas.
+    // Build : annulable par groupe, mais `precheck` ne laisse jamais deux builds se chevaucher.
+    // Deploy : sérialisé, jamais annulé (correctif P0-01). Inchangé.
     const blocs = [
       ...WORKFLOW.matchAll(
         /\n\s+concurrency:\s*\n\s+group:\s*([^\n]+)\n\s+cancel-in-progress:\s*(\w+)/g,

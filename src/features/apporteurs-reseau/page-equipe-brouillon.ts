@@ -12,6 +12,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { estTableAbsente } from "@/lib/commercial-application/reponse-entrante";
+import { IDS_CHOIX_REDACTION } from "@/lib/equipe/donnees/choix-redaction";
 import {
   QUESTIONS_APPORTEUR_V2,
   QUESTIONS_COMMUNES_APPORTEUR_V2,
@@ -48,6 +49,8 @@ export interface BrouillonLu {
 export const BROUILLON_TOTAL_MAX = 20_000;
 /** `presenteeComme` n'a pas de longueur dans le tableau des questions : deux valeurs fermées (« collaboratrice » : 14 signes, « collaborateur » : 13). */
 const MAX_PRESENTEE_COMME = 14;
+/** Les choix « En quelques clics » : jusqu'à huit libellés joints par « ; » (le plus long fait ~200 signes). */
+const MAX_CHOIX_REDACTION = 300;
 
 /** Longueur maximale de chaque réponse connue de la v2 (communes + catégorie). */
 function plafonds(): Map<string, number> {
@@ -56,6 +59,8 @@ function plafonds(): Map<string, number> {
     m.set(q.id, q.id === "presenteeComme" ? MAX_PRESENTEE_COMME : q.max);
   }
   m.set("presenteeComme", MAX_PRESENTEE_COMME);
+  // Sans ces identifiants, `nettoyerReponses` effaçait les choix cochés à chaque enregistrement.
+  for (const id of IDS_CHOIX_REDACTION) m.set(id, MAX_CHOIX_REDACTION);
   return m;
 }
 

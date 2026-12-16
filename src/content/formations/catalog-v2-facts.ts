@@ -318,7 +318,7 @@ export function formationAccessibiliteDefaut(ref: ReferentHandicapContact): stri
   const qui = ref.nom
     ? `Notre référent handicap, ${ref.nom} (indicateur 26 du Référentiel national qualité),`
     : "Notre référent handicap (indicateur 26 du Référentiel national qualité)";
-  return `Axion-IA s'engage à rendre ses formations accessibles aux personnes en situation de handicap. ${qui} étudie avec vous toute demande d'adaptation pédagogique ou technique. Écrivez-lui à ${ref.email} avant l'inscription afin d'étudier ensemble les aménagements possibles.`;
+  return `Axion-IA.com s'engage à rendre ses formations accessibles aux personnes en situation de handicap. ${qui} étudie avec vous toute demande d'adaptation pédagogique ou technique. Écrivez-lui à ${ref.email} avant l'inscription afin d'étudier ensemble les aménagements possibles.`;
 }
 
 export function getFormationAccessibilite(f: FormationV2, ref: ReferentHandicapContact): string {

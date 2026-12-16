@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const L_ETANG_LA_VILLE_COPY: VilleCopy = {
   pitchFr:
-    "L'Étang-la-Ville (78), commune résidentielle verdoyante des Yvelines en lisière de la forêt de Marly, entre Saint-Germain-en-Laye et Versailles. Tissu de TPE artisans et commerçants, PME de services et conseil, professions libérales, immobilier et activités de bien-être. Axion-IA y intervient pour tous types d'activités.",
+    "L'Étang-la-Ville (78), commune résidentielle verdoyante des Yvelines en lisière de la forêt de Marly, entre Saint-Germain-en-Laye et Versailles. Tissu de TPE artisans et commerçants, PME de services et conseil, professions libérales, immobilier et activités de bien-être. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "L'Étang-la-Ville (78), commune résidentielle verdoyante des Yvelines en lisière de la forêt de Marly, entre Saint-Germain-en-Laye et Versailles. Tissu de TPE artisans et commerçants, PME de services et conseil, professions libérales, immobilier et activités de bien-être. Axion-IA y intervient pour tous types d'activités.",
+    "L'Étang-la-Ville (78), commune résidentielle verdoyante des Yvelines en lisière de la forêt de Marly, entre Saint-Germain-en-Laye et Versailles. Tissu de TPE artisans et commerçants, PME de services et conseil, professions libérales, immobilier et activités de bien-être. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à L'Étang-la-Ville (78). Nous accompagnons TPE et PME : artisans et commerçants, PME de services et conseil, professions libérales, agences immobilières et praticiens bien-être de cette commune résidentielle en forêt de Marly. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à L'Étang-la-Ville (78). Nous accompagnons TPE et PME : artisans et commerçants, PME de services et conseil, professions libérales, agences immobilières et praticiens bien-être de cette commune résidentielle en forêt de Marly. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à L'Étang-la-Ville (78). Nous accompagnons TPE et PME : artisans et commerçants, PME de services et conseil, professions libérales, agences immobilières et praticiens bien-être de cette commune résidentielle en forêt de Marly. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à L'Étang-la-Ville (78). Nous accompagnons TPE et PME : artisans et commerçants, PME de services et conseil, professions libérales, agences immobilières et praticiens bien-être de cette commune résidentielle en forêt de Marly. Audit sur place sur mesure.",
   seoHook: "commerce proximité & services aux",
   ecosystemFr:
     "L'Étang-la-Ville est une commune résidentielle verdoyante des Yvelines en lisière de la forêt de Marly, entre Saint-Germain-en-Laye et Versailles. Cadre naturel prisé, habitat pavillonnaire. Tissu économique : TPE artisans, commerces de proximité, PME de services et conseil, professions libérales, immobilier, bien-être. Communes voisines : Mareil-Marly, Saint-Germain-en-Laye, Noisy-le-Roi, Bailly.",
@@ -48,8 +48,8 @@ export const L_ETANG_LA_VILLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à L'Étang-la-Ville ?",
-      a: "Oui, Axion-IA intervient à L'Étang-la-Ville et dans tout le secteur de la forêt de Marly (Saint-Germain-en-Laye, Mareil-Marly, Noisy-le-Roi, Versailles), sur site ou en visio.",
+      q: "Axion-IA.com intervient-il à L'Étang-la-Ville ?",
+      a: "Oui, Axion-IA.com intervient à L'Étang-la-Ville et dans tout le secteur de la forêt de Marly (Saint-Germain-en-Laye, Mareil-Marly, Noisy-le-Roi, Versailles), sur site ou en visio.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à L'Étang-la-Ville  ?",

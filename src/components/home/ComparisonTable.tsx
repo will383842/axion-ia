@@ -45,7 +45,7 @@ export function ComparisonTable({ rows, cols }: ComparisonTableProps) {
     <>
       {/* Desktop : table sémantique full-width */}
       <table className="hidden w-full border-collapse text-left text-sm lg:table">
-        <caption className="sr-only">Tableau comparatif Axion-IA vs alternatives</caption>
+        <caption className="sr-only">Tableau comparatif Axion-IA.com vs alternatives</caption>
         <thead>
           <tr className="border-border-strong border-b">
             <th

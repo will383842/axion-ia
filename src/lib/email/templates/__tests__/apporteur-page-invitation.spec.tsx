@@ -1,4 +1,4 @@
-// B3a1 : le worker connaît l'e-mail « Votre page sur le site » (invitation, rappels, accord à renouveler).
+// B3a1 : le worker connaît l'e-mail « Votre page web » (invitation, rappels, accord à renouveler).
 import { describe, expect, it } from "vitest";
 
 import { formulesInterdites } from "@/features/apporteurs-reseau/challenge-textes-interdits";
@@ -19,7 +19,7 @@ const CAS = [
   {
     nom: "#1 invitation",
     payload: { prenom: "Camille", variante: "invitation", rappel: 0 },
-    objet: "Votre page sur Axion-IA.com : on la prépare ensemble ?",
+    objet: "Votre page web sur Axion-IA.com : on la prépare ensemble ?",
     corps: [
       "Bonjour Camille,",
       "Votre contrat est signé des deux côtés, et nous sommes heureux de vous compter parmi les collaborateurs et collaboratrices d'Axion-IA.com.",
@@ -34,7 +34,7 @@ const CAS = [
   {
     nom: "#2 rappel 1",
     payload: { prenom: "Camille", variante: "invitation", rappel: 1 },
-    objet: "Votre page sur le site, si vous le souhaitez toujours",
+    objet: "Votre page web, si vous le souhaitez toujours",
     corps: [
       "Il y a quelques jours, nous vous avons proposé une page à votre prénom sur le site d'Axion-IA.com. Nous vous en reparlons une fois, simplement au cas où notre message vous aurait échappé.",
       "Cette page reste facultative, et ne pas la demander n'a aucune conséquence.",
@@ -46,23 +46,23 @@ const CAS = [
   {
     nom: "#2 rappel 2",
     payload: { prenom: "Camille", variante: "invitation", rappel: 2 },
-    objet: "Votre page sur le site : notre dernier message à ce sujet",
+    objet: "Votre page web : notre dernier message à ce sujet",
     corps: [
-      "C'est notre dernier message au sujet de votre page sur le site d'Axion-IA.com. Si vous la souhaitez un jour, elle reste possible depuis votre espace, rubrique « Ma page », sans limite de date.",
+      "C'est notre dernier message au sujet de votre page sur le site d'Axion-IA.com. Si vous la souhaitez un jour, elle reste possible depuis votre espace, rubrique « Ma page web », sans limite de date.",
       "Elle est facultative : ne pas la demander n'a aucune conséquence.",
-      "Ouvrir Ma page",
+      "Ouvrir Ma page web",
     ],
     exemple: true,
   },
   {
     nom: "#5 accord à renouveler",
     payload: { prenom: "Camille", variante: "accord_v2", rappel: 2 },
-    objet: "Votre page sur le site : un nouvel accord, si vous le souhaitez",
+    objet: "Votre page web : un nouvel accord, si vous le souhaitez",
     corps: [
       "Merci pour les réponses de votre page. Avant de la mettre en ligne, nous avons fait évoluer les pages et l'accord qui les accompagne : votre page est présentée dans la rubrique « Collaborateurs », votre photo porte un petit logo Axion-IA.com, et votre page peut être présentée sur les réseaux sociaux d'Axion-IA.com.",
       "Nous ne publions rien sans votre nouvel accord. Vos réponses sont gardées. Quelques questions nouvelles complètent la page ; vous la voyez ensuite telle qu'elle sera publiée, avant de l'envoyer.",
       "Cette page reste facultative. Si vous ne la souhaitez plus, dites-le en un clic depuis le même écran.",
-      "Revoir ma page",
+      "Revoir ma page web",
     ],
     exemple: false,
   },
@@ -96,7 +96,7 @@ describe(NOM, () => {
       const r = await rendre(payload);
       expect(r.html).not.toMatch(/href="[^"]*\/apporteur\//);
       expect(plat(r.text)).toContain(
-        "Ouvrez votre espace depuis le dernier e-mail que nous vous avons envoyé, rubrique « Ma page ».",
+        "Ouvrez votre espace depuis le dernier e-mail que nous vous avons envoyé, rubrique « Ma page web ».",
       );
     });
 

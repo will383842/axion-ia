@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHALONNES_SUR_LOIRE_COPY: VilleCopy = {
   pitchFr:
-    "Chalonnes-sur-Loire (49), cité ligérienne au pied de la corniche angevine, compte plus de 6 600 habitants entre vignoble AOC et patrimoine Loire UNESCO. Axion-IA opère pour toutes les structures économiques de la commune : viticulture, tourisme, artisanat, commerces et services.",
+    "Chalonnes-sur-Loire (49), cité ligérienne au pied de la corniche angevine, compte plus de 6 600 habitants entre vignoble AOC et patrimoine Loire UNESCO. Axion-IA.com opère pour toutes les structures économiques de la commune : viticulture, tourisme, artisanat, commerces et services.",
   pitchEn:
-    "Chalonnes-sur-Loire (49), cité ligérienne au pied de la corniche angevine, compte plus de 6 600 habitants entre vignoble AOC et patrimoine Loire UNESCO. Axion-IA opère pour toutes les structures économiques de la commune : viticulture, tourisme, artisanat, commerces et services.",
+    "Chalonnes-sur-Loire (49), cité ligérienne au pied de la corniche angevine, compte plus de 6 600 habitants entre vignoble AOC et patrimoine Loire UNESCO. Axion-IA.com opère pour toutes les structures économiques de la commune : viticulture, tourisme, artisanat, commerces et services.",
   directAnswerFr:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Chalonnes-sur-Loire (49). Nous accompagnons les TPE viticoles, PME touristiques et commerçants chalonnais dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Chalonnes-sur-Loire (49). Nous accompagnons les TPE viticoles, PME touristiques et commerçants chalonnais dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict.",
   directAnswerEn:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Chalonnes-sur-Loire (49). Nous accompagnons les TPE viticoles, PME touristiques et commerçants chalonnais dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Chalonnes-sur-Loire (49). Nous accompagnons les TPE viticoles, PME touristiques et commerçants chalonnais dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict.",
   seoHook: "viticulture vignoble & tourisme fluvial",
   ecosystemFr:
     "Chalonnes-sur-Loire se situe au pied de la corniche angevine, surplomb spectaculaire de la Loire classée UNESCO. Vignoble AOC (Coteaux du Layon, Savennières) et domaines viticoles familiaux constituent le socle économique. Commerce de bourg, artisanat, tourisme fluvial (Loire à Vélo) et agriculture complètent le tissu local.",
@@ -48,8 +48,8 @@ export const CHALONNES_SUR_LOIRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Chalonnes-sur-Loire ?",
-      a: "Oui, Axion-IA intervient à Chalonnes-sur-Loire et sur toute la corniche angevine (Lys-Haut-Layon, Bouchemaine, Saint-Georges-sur-Loire). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
+      q: "Axion-IA.com intervient-il à Chalonnes-sur-Loire ?",
+      a: "Oui, Axion-IA.com intervient à Chalonnes-sur-Loire et sur toute la corniche angevine (Lys-Haut-Layon, Bouchemaine, Saint-Georges-sur-Loire). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
     },
     {
       q: "Tarifs audit IA à Chalonnes-sur-Loire  : quel budget prévoir ?",
@@ -61,7 +61,7 @@ export const CHALONNES_SUR_LOIRE_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs ciblez-vous à Chalonnes-sur-Loire ?",
-      a: "Axion-IA accompagne tous types d'activités à Chalonnes-sur-Loire : viticulture AOC, tourisme fluvial, commerce de bourg, artisanat et agriculture. Pas de restriction sectorielle.",
+      a: "Axion-IA.com accompagne tous types d'activités à Chalonnes-sur-Loire : viticulture AOC, tourisme fluvial, commerce de bourg, artisanat et agriculture. Pas de restriction sectorielle.",
     },
     {
       q: "Comment se déroule une mission IA à Chalonnes-sur-Loire ?",

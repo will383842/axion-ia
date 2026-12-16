@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BERNAY_COPY: VilleCopy = {
   pitchFr:
-    "Bernay (27), sous-préfecture de l'Eure en Normandie, ville d'art et d'histoire connue pour son abbatiale romane et ses brocantes réputées. Tissu TPE artisans, PME agriculture et agroalimentaire, commerces centre-ville, antiquaires, services aux entreprises. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Bernay (27), sous-préfecture de l'Eure en Normandie, ville d'art et d'histoire connue pour son abbatiale romane et ses brocantes réputées. Tissu TPE artisans, PME agriculture et agroalimentaire, commerces centre-ville, antiquaires, services aux entreprises. Axion-IA.com y mène ses missions auprès des organisations locales.",
   pitchEn:
-    "Bernay (27), sous-préfecture de l'Eure en Normandie, ville d'art et d'histoire connue pour son abbatiale romane et ses brocantes réputées. Tissu TPE artisans, PME agriculture et agroalimentaire, commerces centre-ville, antiquaires, services aux entreprises. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Bernay (27), sous-préfecture de l'Eure en Normandie, ville d'art et d'histoire connue pour son abbatiale romane et ses brocantes réputées. Tissu TPE artisans, PME agriculture et agroalimentaire, commerces centre-ville, antiquaires, services aux entreprises. Axion-IA.com y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bernay (27). Nous accompagnons tous types d'activités : TPE artisans, PME agriculture et agroalimentaire Pays de Bernay, commerces et antiquaires centre-ville, professions libérales, indépendants et services aux entreprises de l'Intercom Bernay Terres de Normandie.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bernay (27). Nous accompagnons tous types d'activités : TPE artisans, PME agriculture et agroalimentaire Pays de Bernay, commerces et antiquaires centre-ville, professions libérales, indépendants et services aux entreprises de l'Intercom Bernay Terres de Normandie.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bernay (27). Nous accompagnons tous types d'activités : TPE artisans, PME agriculture et agroalimentaire Pays de Bernay, commerces et antiquaires centre-ville, professions libérales, indépendants et services aux entreprises de l'Intercom Bernay Terres de Normandie.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bernay (27). Nous accompagnons tous types d'activités : TPE artisans, PME agriculture et agroalimentaire Pays de Bernay, commerces et antiquaires centre-ville, professions libérales, indépendants et services aux entreprises de l'Intercom Bernay Terres de Normandie.",
   seoHook: "agriculture bocage & agroalimentaire cidre",
   ecosystemFr:
     "Bernay est une sous-préfecture de l'Eure, ville d'art et d'histoire avec son abbatiale romane du XIe siècle et ses célèbres brocantes. Économie mixte : agriculture (bocage normand, élevage, cidre), agroalimentaire, commerces de centre-ville, antiquaires et brocanteurs, professions libérales. Intercom Bernay Terres de Normandie, tissu TPE/PME rural dynamique.",
@@ -48,8 +48,8 @@ export const BERNAY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bernay et dans le Pays de Bernay ?",
-      a: "Oui, Axion-IA intervient à Bernay et dans toute l'Intercom Bernay Terres de Normandie (Broglie, Beaumont-le-Roger, Brionne). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Bernay et dans le Pays de Bernay ?",
+      a: "Oui, Axion-IA.com intervient à Bernay et dans toute l'Intercom Bernay Terres de Normandie (Broglie, Beaumont-le-Roger, Brionne). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les exploitants agricoles du bocage normand ?",

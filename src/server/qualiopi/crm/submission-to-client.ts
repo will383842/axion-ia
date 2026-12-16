@@ -10,10 +10,11 @@
  * à la main raison sociale / nom / email / téléphone à chaque conversion.
  *
  * Ce module dérive les champs Client pré-remplis d'une Submission déjà
- * DÉCHIFFRÉE (le déchiffrement reste côté action, jamais ici). Le lead ne
- * devient PAS automatiquement un client : le résultat pré-remplit un formulaire
- * que l'admin valide (décision humaine explicite — un lead n'est pas un client,
- * et chaque `Client` consomme un numéro séquentiel immuable `AXI-CLI-NNN`).
+ * DÉCHIFFRÉE (le déchiffrement reste côté action, jamais ici). Le résultat
+ * pré-remplit un formulaire que l'admin valide (chaque `Client` consomme un numéro
+ * séquentiel immuable `AXI-CLI-NNN`). Depuis le lot L1a il n'y a plus de bouton
+ * « convertir » sur la fiche d'un message : une demande devient un prospect toute seule,
+ * et un prospect devient client quand un devis est accepté.
  *
  * Pur : aucune I/O, aucune dépendance Prisma runtime. Testable seul.
  */

@@ -33,7 +33,7 @@ interface FaqAccordionProps {
   /**
    * If provided, each open answer renders a "permalink" CTA pointing to
    * `${permalinkBase}/${item.id}`. Use on the public FAQ index where each
-   * question has its own dedicated, indexable page (QAPage schema).
+   * question has its own dedicated, indexable page (WebPage + Question schema).
    */
   permalinkBase?: string;
   /** Locale-aware label for the permalink CTA. Default: "Page dédiée". */

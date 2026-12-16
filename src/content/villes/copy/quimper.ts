@@ -8,13 +8,13 @@ import type { VilleCopy } from "./types";
 
 export const QUIMPER_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Quimper, préfecture du Finistère (64 385 habitants, troisième ville de Bretagne), dans l'intégration d'agents IA et l'automatisation de leurs processus métier. Située à la confluence de l'Odet, du Steïr, du Frout et du Jet, classée Ville d'art et d'histoire, Quimper combine un patrimoine fort (cathédrale Saint-Corentin, faïenceries) et une économie tertiarisée portée par les services, le tourisme, la santé et un tissu industriel historique (agroalimentaire, faïence, textile). Nous concevons pour les artisans, commerçants du centre historique, prestataires touristiques, PME agroalimentaires et professionnels de santé des solutions IA sur mesure en code custom francophone — jamais en no-code. Williams intervient sur site pour auditer, prototyper et déployer.",
+    "Axion-IA.com accompagne les TPE et PME de Quimper, préfecture du Finistère (64 385 habitants, troisième ville de Bretagne), dans l'intégration d'agents IA et l'automatisation de leurs processus métier. Située à la confluence de l'Odet, du Steïr, du Frout et du Jet, classée Ville d'art et d'histoire, Quimper combine un patrimoine fort (cathédrale Saint-Corentin, faïenceries) et une économie tertiarisée portée par les services, le tourisme, la santé et un tissu industriel historique (agroalimentaire, faïence, textile). Nous concevons pour les artisans, commerçants du centre historique, prestataires touristiques, PME agroalimentaires et professionnels de santé des solutions IA sur mesure en code custom francophone — jamais en no-code. Williams intervient sur site pour auditer, prototyper et déployer.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Quimper, préfecture du Finistère (64 385 habitants, troisième ville de Bretagne), dans l'intégration d'agents IA et l'automatisation de leurs processus métier. Située à la confluence de l'Odet, du Steïr, du Frout et du Jet, classée Ville d'art et d'histoire, Quimper combine un patrimoine fort (cathédrale Saint-Corentin, faïenceries) et une économie tertiarisée portée par les services, le tourisme, la santé et un tissu industriel historique (agroalimentaire, faïence, textile). Nous concevons pour les artisans, commerçants du centre historique, prestataires touristiques, PME agroalimentaires et professionnels de santé des solutions IA sur mesure en code custom francophone — jamais en no-code. Williams intervient sur site pour auditer, prototyper et déployer.",
+    "Axion-IA.com accompagne les TPE et PME de Quimper, préfecture du Finistère (64 385 habitants, troisième ville de Bretagne), dans l'intégration d'agents IA et l'automatisation de leurs processus métier. Située à la confluence de l'Odet, du Steïr, du Frout et du Jet, classée Ville d'art et d'histoire, Quimper combine un patrimoine fort (cathédrale Saint-Corentin, faïenceries) et une économie tertiarisée portée par les services, le tourisme, la santé et un tissu industriel historique (agroalimentaire, faïence, textile). Nous concevons pour les artisans, commerçants du centre historique, prestataires touristiques, PME agroalimentaires et professionnels de santé des solutions IA sur mesure en code custom francophone — jamais en no-code. Williams intervient sur site pour auditer, prototyper et déployer.",
   directAnswerFr:
-    "À Quimper (Finistère, Bretagne), Axion-IA déploie ses interventions IA chez les TPE et PME locales : commerces du centre historique, artisans, prestataires touristiques (cathédrale Saint-Corentin, faïenceries de Locmaria), PME agroalimentaires et de la transformation des produits de la mer, professionnels de santé, services. Nous codons des agents IA et automatisations sur mesure en code custom francophone (Python, Node) : devis, facturation, planning équipes, OCR factures fournisseurs, suivi qualité agroalimentaire, reporting. Cadrage clair, conformité RGPD by design. Williams intervient sur site pour cadrer, prototyper et transférer la solution à votre équipe.",
+    "À Quimper (Finistère, Bretagne), Axion-IA.com déploie ses interventions IA chez les TPE et PME locales : commerces du centre historique, artisans, prestataires touristiques (cathédrale Saint-Corentin, faïenceries de Locmaria), PME agroalimentaires et de la transformation des produits de la mer, professionnels de santé, services. Nous codons des agents IA et automatisations sur mesure en code custom francophone (Python, Node) : devis, facturation, planning équipes, OCR factures fournisseurs, suivi qualité agroalimentaire, reporting. Cadrage clair, conformité RGPD by design. Williams intervient sur site pour cadrer, prototyper et transférer la solution à votre équipe.",
   directAnswerEn:
-    "À Quimper (Finistère, Bretagne), Axion-IA déploie ses interventions IA chez les TPE et PME locales : commerces du centre historique, artisans, prestataires touristiques (cathédrale Saint-Corentin, faïenceries de Locmaria), PME agroalimentaires et de la transformation des produits de la mer, professionnels de santé, services. Nous codons des agents IA et automatisations sur mesure en code custom francophone (Python, Node) : devis, facturation, planning équipes, OCR factures fournisseurs, suivi qualité agroalimentaire, reporting. Cadrage clair, conformité RGPD by design. Williams intervient sur site pour cadrer, prototyper et transférer la solution à votre équipe.",
+    "À Quimper (Finistère, Bretagne), Axion-IA.com déploie ses interventions IA chez les TPE et PME locales : commerces du centre historique, artisans, prestataires touristiques (cathédrale Saint-Corentin, faïenceries de Locmaria), PME agroalimentaires et de la transformation des produits de la mer, professionnels de santé, services. Nous codons des agents IA et automatisations sur mesure en code custom francophone (Python, Node) : devis, facturation, planning équipes, OCR factures fournisseurs, suivi qualité agroalimentaire, reporting. Cadrage clair, conformité RGPD by design. Williams intervient sur site pour cadrer, prototyper et transférer la solution à votre équipe.",
   seoHook: "agroalimentaire, tourisme & artisanat d'art",
   ecosystemFr:
     "L'économie quimpéroise s'appuie sur un socle tertiaire (services aux entreprises, santé, administration préfectorale), un tourisme patrimonial soutenu (Ville d'art et d'histoire, quatre fleurs), et un tissu industriel historique : faïenceries de Locmaria, agroalimentaire et transformation halieutique, textile. La communauté d'agglomération Quimper Bretagne Occidentale rassemble 14 communes pour ~101 591 habitants, ce qui élargit le bassin économique au-delà de la ville-centre.",
@@ -53,7 +53,7 @@ export const QUIMPER_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Quimper concentre une économie où l'agroalimentaire pèse près de 45 % de l'emploi du bassin de Cornouaille (Hénaff, Entremont/Eurosérum, Bonduelle à Rosporden, Krampouz), doublée d'un pôle énergies nouvelles à l'Odet (Bolloré/Blue Solutions à Ergué-Gabéric, Sabella et ses hydroliennes), d'un tissu naval (Piriou, CDK Technologies) et d'un noyau numérique et électronique embarquée au technopôle Créac'h Gwen (Cimut, Interface Concept). Axion-IA y conçoit des sites web et plateformes SaaS augmentés par l'IA, en code custom francophone, pour ces PME industrielles, les prestataires touristiques (Ville d'art et d'histoire, Festival de Cornouaille) et les artisans d'art comme les faïenceries de Locmaria.",
+        hero: "Quimper concentre une économie où l'agroalimentaire pèse près de 45 % de l'emploi du bassin de Cornouaille (Hénaff, Entremont/Eurosérum, Bonduelle à Rosporden, Krampouz), doublée d'un pôle énergies nouvelles à l'Odet (Bolloré/Blue Solutions à Ergué-Gabéric, Sabella et ses hydroliennes), d'un tissu naval (Piriou, CDK Technologies) et d'un noyau numérique et électronique embarquée au technopôle Créac'h Gwen (Cimut, Interface Concept). Axion-IA.com y conçoit des sites web et plateformes SaaS augmentés par l'IA, en code custom francophone, pour ces PME industrielles, les prestataires touristiques (Ville d'art et d'histoire, Festival de Cornouaille) et les artisans d'art comme les faïenceries de Locmaria.",
         whyHere: [
           "Le technopôle Créac'h Gwen — pépinière ouverte en 1991, centre de recherche agroalimentaire ADRIA, laboratoire UBO-LUBEM — alimente un vivier de PME industrielles et numériques pour qui un site vitrine ne suffit plus : elles ont besoin de plateformes SaaS métier (suivi qualité, traçabilité, portails clients).",
           "La filière agroalimentaire et halieutique quimpéroise (Hénaff, Eurosérum, Bonduelle, équipementiers comme Capic ou Massilly Franpac) génère des besoins concrets en interfaces de traçabilité, catalogues B2B et recherche sémantique sur fiches produits, plutôt qu'en simples brochures en ligne.",
@@ -84,7 +84,7 @@ export const QUIMPER_COPY: VilleCopy = {
           {
             step: "Recette, transfert & autonomie",
             detail:
-              "Tests d'acceptation sur vos vraies données, formation de votre équipe quimpéroise, remise de la documentation. Vous gardez le code et les accès : aucun lock-in Axion-IA, la solution est reprise en interne ou par tout intégrateur breton.",
+              "Tests d'acceptation sur vos vraies données, formation de votre équipe quimpéroise, remise de la documentation. Vous gardez le code et les accès : aucun lock-in Axion-IA.com, la solution est reprise en interne ou par tout intégrateur breton.",
           },
         ],
         pricing: [
@@ -131,15 +131,15 @@ export const QUIMPER_COPY: VilleCopy = {
             a: "Oui. Nous intervenons auprès des PME numériques et industrielles de Créac'h Gwen (autour de la pépinière, d'ADRIA, du laboratoire UBO-LUBEM) et des acteurs deep-tech de la zone (Blue Solutions à l'Odet, Sabella, naval). Pour ces profils, nous développons des plateformes IA-native : documentation technique interrogeable, agents de support et portails fournisseurs sur mesure.",
           },
           {
-            q: "L'hébergement et les données sont-ils conformes au RGPD, et suis-je dépendant d'Axion-IA ensuite ?",
+            q: "L'hébergement et les données sont-ils conformes au RGPD, et suis-je dépendant d'Axion-IA.com ensuite ?",
             a: "Hébergement en Union européenne par défaut, chiffrement au repos et en transit, journalisation des accès et contrat de sous-traitance art. 28 RGPD signé avant tout traitement de données personnelles, briques IA comprises.",
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité, périmètre et livrables définis avant signature. Sites et plateformes développés en code custom (UX/UI, mobile, e-commerce multi-CMS et briques IA), hébergement en Union européenne et conformité RGPD by design. Vous conservez l'intégralité du code et des accès : aucun lock-in Axion-IA, la solution est reprise en interne ou par tout intégrateur breton. Kick-off et recette en présentiel à Quimper, du centre historique au technopôle Créac'h Gwen.",
+          "Devis remis à partir de 24 à 48 h selon la complexité, périmètre et livrables définis avant signature. Sites et plateformes développés en code custom (UX/UI, mobile, e-commerce multi-CMS et briques IA), hébergement en Union européenne et conformité RGPD by design. Vous conservez l'intégralité du code et des accès : aucun lock-in Axion-IA.com, la solution est reprise en interne ou par tout intégrateur breton. Kick-off et recette en présentiel à Quimper, du centre historique au technopôle Créac'h Gwen.",
       },
       en: {
-        hero: "Quimper's economy is built on agri-food, which accounts for nearly 45% of jobs across the Cornouaille basin (Hénaff, Entremont/Eurosérum, Bonduelle in Rosporden, Krampouz), alongside a new-energy cluster at l'Odet (Bolloré/Blue Solutions in Ergué-Gabéric, Sabella and its tidal turbines), a naval fabric (Piriou, CDK Technologies) and a digital and embedded-electronics core at the Créac'h Gwen technopole (Cimut, Interface Concept). Axion-IA designs AI-augmented websites and SaaS platforms here, in custom French-language code, for these industrial SMEs, tourism operators (City of Art and History, Festival de Cornouaille) and craft makers such as the Locmaria faience workshops.",
+        hero: "Quimper's economy is built on agri-food, which accounts for nearly 45% of jobs across the Cornouaille basin (Hénaff, Entremont/Eurosérum, Bonduelle in Rosporden, Krampouz), alongside a new-energy cluster at l'Odet (Bolloré/Blue Solutions in Ergué-Gabéric, Sabella and its tidal turbines), a naval fabric (Piriou, CDK Technologies) and a digital and embedded-electronics core at the Créac'h Gwen technopole (Cimut, Interface Concept). Axion-IA.com designs AI-augmented websites and SaaS platforms here, in custom French-language code, for these industrial SMEs, tourism operators (City of Art and History, Festival de Cornouaille) and craft makers such as the Locmaria faience workshops.",
         whyHere: [
           "The Créac'h Gwen technopole — incubator opened in 1991, the ADRIA agri-food research centre, the UBO-LUBEM laboratory — feeds a pool of industrial and digital SMEs for whom a showcase site is no longer enough: they need business SaaS platforms (quality tracking, traceability, client portals).",
           "Quimper's agri-food and seafood sector (Hénaff, Eurosérum, Bonduelle, equipment makers such as Capic or Massilly Franpac) generates concrete needs for traceability interfaces, B2B catalogues and semantic search over product sheets, rather than simple online brochures.",
@@ -170,7 +170,7 @@ export const QUIMPER_COPY: VilleCopy = {
           {
             step: "Acceptance, handover & autonomy",
             detail:
-              "Acceptance tests on your real data, training of your Quimper team, documentation handed over. You keep the code and the accesses: no Axion-IA lock-in, the solution is taken over in-house or by any Brittany integrator.",
+              "Acceptance tests on your real data, training of your Quimper team, documentation handed over. You keep the code and the accesses: no Axion-IA.com lock-in, the solution is taken over in-house or by any Brittany integrator.",
           },
         ],
         pricing: [
@@ -217,12 +217,12 @@ export const QUIMPER_COPY: VilleCopy = {
             a: "Yes. We work with the digital and industrial SMEs of Créac'h Gwen (around the incubator, ADRIA, the UBO-LUBEM laboratory) and the area's deep-tech players (Blue Solutions at l'Odet, Sabella, naval). For these profiles we build AI-native platforms: searchable technical documentation, support agents and custom supplier portals.",
           },
           {
-            q: "Are hosting and data GDPR-compliant, and am I dependent on Axion-IA afterwards?",
+            q: "Are hosting and data GDPR-compliant, and am I dependent on Axion-IA.com afterwards?",
             a: "Hosting in the European Union by default, encryption at rest and in transit, access logging and an Article 28 GDPR processing agreement signed before any personal-data processing, AI blocks included. You receive all the code and accesses: no lock-in — the solution is maintained in-house or by any Brittany integrator after our mission.",
           },
         ],
         guarantees:
-          "Quote delivered from 24 to 48 h depending on complexity, scope and deliverables defined before signature. Sites and platforms built in custom code (UX/UI, mobile, multi-CMS e-commerce and AI blocks), hosting in the European Union and GDPR compliance by design. You keep all the code and accesses: no Axion-IA lock-in, the solution is taken over in-house or by any Brittany integrator. Kick-off and acceptance in person in Quimper, from the historic centre to the Créac'h Gwen technopole.",
+          "Quote delivered from 24 to 48 h depending on complexity, scope and deliverables defined before signature. Sites and platforms built in custom code (UX/UI, mobile, multi-CMS e-commerce and AI blocks), hosting in the European Union and GDPR compliance by design. You keep all the code and accesses: no Axion-IA.com lock-in, the solution is taken over in-house or by any Brittany integrator. Kick-off and acceptance in person in Quimper, from the historic centre to the Créac'h Gwen technopole.",
       },
     },
   },
@@ -230,7 +230,7 @@ export const QUIMPER_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs pour un audit IA à Quimper ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site à Quimper, livré sous 5 jours ouvrés. Formation 4 h dès {{price:intervention-4h|flat}}, implémentation complète dès {{price:impl-poc|entry}}. Tous nos tarifs sont publics et fixes.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures sur site à Quimper, livré sous 5 jours ouvrés. Formation 4 h dès {{price:intervention-4h|flat}}, implémentation complète dès {{price:impl-poc|entry}}. Tous nos tarifs sont publics et fixes.",
     },
     {
       q: "Intervenez-vous à Quimper ?",
@@ -249,7 +249,7 @@ export const QUIMPER_COPY: VilleCopy = {
       a: "Oui. Nous nous déplaçons également à Pluguffan, Plomelin, Plonéis, Ergué-Gabéric et dans les autres communes de la communauté d'agglomération. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
-      q: "Comment Axion-IA garantit la conformité RGPD à Quimper ?",
+      q: "Comment Axion-IA.com garantit la conformité RGPD à Quimper ?",
       a: "Toutes nos automatisations sont conçues RGPD-by-design : hébergement UE, chiffrement au repos et en transit, journalisation des accès, contrat de sous-traitance art. 28 RGPD signé avant tout traitement de données personnelles. Aucun export hors UE par défaut.",
     },
   ],

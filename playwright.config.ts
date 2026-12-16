@@ -12,7 +12,20 @@ export default defineConfig({
   forbidOnly: isCI,
   retries: isCI ? 2 : 0,
   ...(isCI ? { workers: 4 } : {}),
-  reporter: isCI ? [["github"], ["html", { open: "never" }]] : "list",
+  reporter: isCI
+    ? [
+        ["github"],
+        ["html", { open: "never" }],
+        // Durées par fichier, pour équilibrer les tranches (accélération CI, L2b). Hors de
+        // `playwright-report/` (vidé par le reporter HTML) et de `test-results/`.
+        ["json", { outputFile: "rapports-e2e/resultats.json" }],
+      ]
+    : "list",
+  // Serveur chauffé avant le premier test (CI seulement, serveur local seulement : jamais sur
+  // une URL externe imposée par E2E_BASE_URL). Voir tests/e2e/chauffe-serveur.ts.
+  ...(isCI && !process.env["E2E_BASE_URL"]
+    ? { globalSetup: "./tests/e2e/chauffe-serveur.ts" }
+    : {}),
   use: {
     baseURL: process.env["E2E_BASE_URL"] ?? "http://localhost:3000",
     // 🔴 2026-08-22 — CAUSE RACINE : SANS CES DEUX LIGNES, LA VALEUR EST « AUCUNE

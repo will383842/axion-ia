@@ -136,11 +136,13 @@ describe.each(LES_DEUX)("DS-27 « Ma page web » : %s", (_nom, rendre) => {
     expect(t.replace(/Axion-IA\.com/g, "")).not.toContain("Axion-IA");
   });
 
-  it("interrupteur des fiches éteint : aucune entrée « Ma page web » (menu d'avant)", () => {
+  it("interrupteur des fiches éteint : le menu d'avant, sans l'entrée DS-27 juste après « Accueil »", () => {
     h.fiches = false;
     const html = rendre();
-    expect(liensLateraux(html).map(([l]) => l)).not.toContain("Ma page web");
-    expect(html).not.toContain('aria-label="Ma page web"');
+    // Lot 1 : l'ancienne entrée « Ma page » se lit désormais « Ma page web », à sa place d'avant (après « Entreprises »).
+    const liens = liensLateraux(html).map(([l]) => l);
+    expect(liens.indexOf("Ma page web")).toBeGreaterThan(liens.indexOf("Entreprises"));
+    expect(liens.filter((l) => l === "Ma page web")).toHaveLength(1);
   });
 });
 

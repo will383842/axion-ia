@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const SAINTE_ADRESSE_COPY: VilleCopy = {
   pitchFr:
-    "Sainte-Adresse (76), commune residentielle de prestige de l'agglomeration havraise en Seine-Maritime, reunit pres de 7 000 habitants. Surnommee le Nice havrais pour ses vues sur mer, elle accueille des professions liberales, des TPE de services, des commerces et des acteurs du tourisme. Axion-IA y intervient pour tous types d'activites.",
+    "Sainte-Adresse (76), commune residentielle de prestige de l'agglomeration havraise en Seine-Maritime, reunit pres de 7 000 habitants. Surnommee le Nice havrais pour ses vues sur mer, elle accueille des professions liberales, des TPE de services, des commerces et des acteurs du tourisme. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Sainte-Adresse (76), commune residentielle de prestige de l'agglomeration havraise en Seine-Maritime, reunit pres de 7 000 habitants. Surnommee le Nice havrais pour ses vues sur mer, elle accueille des professions liberales, des TPE de services, des commerces et des acteurs du tourisme. Axion-IA y intervient pour tous types d'activites.",
+    "Sainte-Adresse (76), commune residentielle de prestige de l'agglomeration havraise en Seine-Maritime, reunit pres de 7 000 habitants. Surnommee le Nice havrais pour ses vues sur mer, elle accueille des professions liberales, des TPE de services, des commerces et des acteurs du tourisme. Axion-IA.com y intervient pour tous types d'activites.",
   seoHook: "prestige littoral, professions liberales & tourisme",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Sainte-Adresse (76). Nous accompagnons les TPE, PME et professions liberales du Nice havrais : medecins, avocats, commercants, acteurs du tourisme et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Sainte-Adresse (76). Nous accompagnons les TPE, PME et professions liberales du Nice havrais : medecins, avocats, commercants, acteurs du tourisme et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Sainte-Adresse (76). Nous accompagnons les TPE, PME et professions liberales du Nice havrais : medecins, avocats, commercants, acteurs du tourisme et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Sainte-Adresse (76). Nous accompagnons les TPE, PME et professions liberales du Nice havrais : medecins, avocats, commercants, acteurs du tourisme et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Sainte-Adresse est la commune residentielle de prestige du Havre, surnommee le Nice havrais pour son front de mer et ses villas. Tissu economique domine par les professions liberales, TPE de services, commerces de proximite, hebergements touristiques et artisanat. Acces direct Le Havre centre.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const SAINTE_ADRESSE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Sainte-Adresse et dans l'agglo du Havre ?",
-      a: "Oui, Axion-IA intervient a Sainte-Adresse et dans toute l'agglomeration havraise (Le Havre, Harfleur, Octeville-sur-Mer, Gonfreville-l'Orcher). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il a Sainte-Adresse et dans l'agglo du Havre ?",
+      a: "Oui, Axion-IA.com intervient a Sainte-Adresse et dans toute l'agglomeration havraise (Le Havre, Harfleur, Octeville-sur-Mer, Gonfreville-l'Orcher). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les professions liberales de Sainte-Adresse ?",

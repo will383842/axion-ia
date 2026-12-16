@@ -6,6 +6,8 @@
  * rendue : jamais de titre de niveau 2 sans contenu.
  */
 
+import type { ArriveeCollaborateur } from "./depuis-arrivee";
+
 export interface LigneAvantApres {
   avant: string;
   apres: string;
@@ -109,10 +111,10 @@ export interface QuestionFiche {
   question: string;
   answer: string;
   /**
-   * Fiche v2 : « personne » = réponse de la personne (balisable `FAQPage`), « commun » = texte
+   * Fiche v2 : « personne » = réponse de la personne (balisable `FAQPage`), « locale » = question d'intention localisée (balisée aussi), « commun » = texte
    * commun d'Axion-IA.com (jamais balisé). Absent : fiche v1 ou dirigeant (comportement inchangé).
    */
-  origine?: "personne" | "commun";
+  origine?: "personne" | "commun" | "locale" | "client";
 }
 
 /**
@@ -128,13 +130,16 @@ export interface ContenuV2 {
   etapes: Array<{ periode: string; texte: string; annee?: number }>;
   /** 1 à 3 secteurs, gardés seulement si nom ET phrase. */
   secteurs: Array<{ nom: string; phrase: string }>;
+  /** Secteurs au-delà des 5 premiers (`secteurs_choix`), listés sans phrase. Absent s'il n'y en a pas. */
+  autresSecteurs?: string[];
   cheminIa?: string;
   pourquoiAxion?: string;
   zone?: string;
   regionAime?: string;
   /** Les `terrain_*` non vides, dans l'ordre, toujours en réponse brute. */
   citations: string[];
-  anneeArrivee?: number;
+  /** Mois et année de la contresignature du contrat par Axion-IA.com ; absent = aucune mention « depuis ». */
+  arrivee?: ArriveeCollaborateur;
   regionNom?: string;
   regionSlug?: string;
   villeIndexee?: { slug: string; regionSlug: string } | null;

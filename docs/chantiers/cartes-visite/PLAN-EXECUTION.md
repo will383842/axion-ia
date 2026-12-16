@@ -175,7 +175,7 @@ La route `/c/` n'a pas d'interrupteur non plus : une carte imprimée doit toujou
 
 ## 3. La carte (PDF)
 
-- IMPRIMEUR : 2 pages de 91 × 61 mm (recto, verso) = carte 85 × 55 mm + fond perdu 3 mm ; zone de sécurité 4,5 mm
+- IMPRIMEUR : 2 pages de 88 × 58 mm (recto, verso) = carte 85 × 55 mm + fond perdu 1,5 mm (gabarit Vistaprint) ; zone de sécurité 4,5 mm
   (géométrie de la maquette). Sans traits de coupe (ils tomberaient dans le fond perdu) : voir § 6.
 - PLANCHE A4 : 2 pages A4 (recto, verso), 10 cartes jointives (2 × 5), zone utile x 20→190 mm, y 11→286 mm
   (marges 20/11 mm), traits de coupe dans les marges seulement, comme la maquette (`.cell` à left 17/102 mm,
@@ -305,7 +305,7 @@ Fichiers :
 - `__tests__/carte-visite-donnees.spec.ts` : accord « f » de la fiche verrouille le choix ; « n » laisse le choix ;
   erreur Prisma → hors ligne, neutre, « n ».
 - `__tests__/carte-visite-pdf.spec.tsx` : `rendreCartePdf` rend un `Buffer` qui commence par `%PDF`, pour les deux
-  formats ; imprimeur 91 × 61 mm (257,95 × 172,91 pt), planche A4 ; 2 pages chacun ; props du `<Document>` neutres,
+  formats ; imprimeur 88 × 58 mm (249,45 × 164,41 pt), planche A4 ; 2 pages chacun ; props du `<Document>` neutres,
   sans aucune sentinelle ; `QRCode.create` reçoit l'URL exacte (espion) ; le fichier n'importe ni `donnees`, ni
   `prisma`, ni `DossierVue` (lecture du source).
 - `supports/carte/pdf/route.spec.ts` (calqué sur `challenge/affiche/[challengeId]/pdf/route.spec.ts`) : 404 neutre si

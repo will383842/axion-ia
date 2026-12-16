@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { TEAM_CONSENT_VERSIONS } from "@/lib/equipe/donnees";
-import { CODES_GARDE, gardesLegales, type CodeGarde, type EtatGardes } from "../gardes";
+import {
+  CODES_GARDE,
+  avertissementsMots,
+  gardesLegales,
+  type CodeGarde,
+  type EtatGardes,
+} from "../gardes";
 import { CODES_RAISONS } from "../libelles";
 
 const D = new Date("2026-12-01T10:00:00Z");
@@ -35,7 +41,7 @@ const DECLENCHEURS: Record<CodeGarde, Partial<EtatGardes>> = {
   retrait_effacement: { erasureRequestedAt: D },
   siren: { textesPersonne: ["Mon entreprise : SIRET 123 456 789 00012."] },
   coordonnee: { textesPersonne: ["Écrivez-moi : camille@example.test"] },
-  mot_interdit: { textesPage: ["Camille, apporteur d'affaires à Lyon"] },
+  mot_interdit: { textesPage: ["Camille connaît bien Grenoble"] },
   mention_ia: { textesPage: ["Texte généré par IA"] },
   prix: { textesPersonne: ["Une journée à 1 490 € HT."] },
 };
@@ -108,12 +114,28 @@ describe("étage 0 · les interdits", () => {
     }
   });
 
-  it("mot interdit : « indépendante » et « freelance » côté client", () => {
-    for (const t of ["Collaboratrice indépendante à Lyon", "Je suis freelance"]) {
-      const r = gardesLegales(propre({ textesPersonne: [t] }));
+  it("mot interdit : seuls les interdits durs bloquent (Grenoble, générée par IA)", () => {
+    for (const t of ["Je connais bien Grenoble", "Page générée par IA"]) {
+      const r = gardesLegales(propre({ textesPersonne: [t], villePropre: "Lyon" }));
       expect(r.ok).toBe(false);
       if (!r.ok) expect(r.codes).toContain("mot_interdit");
     }
+  });
+
+  it("le vocabulaire d'organisation ne bloque plus, mais est nommé en avertissement", () => {
+    const t = [
+      "Commercial en recrutement sur le territoire, indépendante, freelance, apporteur d'affaires",
+    ];
+    expect(gardesLegales(propre({ textesPersonne: t, textesPage: t }))).toEqual({ ok: true });
+    expect(avertissementsMots([], t, null)).toEqual(
+      expect.arrayContaining([
+        "« commercial »",
+        "« recrutement »",
+        "« territoire »",
+        "« indépendant »",
+        "« apporteur d'affaires »",
+      ]),
+    );
   });
 
   it("Grenoble n'est interdit que hors de la ville propre", () => {

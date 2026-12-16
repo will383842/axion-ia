@@ -278,6 +278,7 @@ test.describe("@apporteur parcours complet", () => {
       await page
         .locator('input[name="dateContact"]')
         .fill(new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Paris" }).format(new Date()));
+      await page.locator('input[name="prevenue"]').check(); // lot 4 : case obligatoire
       await capture(page, "reservation-formulaire");
       await page.getByRole("button", { name: "Déclarer cette entreprise" }).click();
       await expect(page.getByText("Déclaration reçue")).toBeVisible({ timeout: 60_000 });

@@ -2,7 +2,7 @@
  * Pass B P0-2 (5/5) — Boucle qualité content-gen.
  *
  * Smoke read-only : vérifie le rendu d'une Q/R post-process (`/fr/faq/[slug]`)
- * qui est la sortie typique d'une boucle qualité. Vérifie QAPage JSON-LD +
+ * qui est la sortie typique d'une boucle qualité. Vérifie WebPage + Question JSON-LD +
  * Speakable (checklist H7 BLOQUANT pour FAQ).
  */
 
@@ -13,7 +13,7 @@ const FAQ_SLUG = process.env["E2E_FAQ_SLUG"];
 test.describe("quality loop — QA derived smoke", () => {
   test.skip(!FAQ_SLUG, "E2E_FAQ_SLUG non défini — squelette Sprint S6.3");
 
-  test("QAPage JSON-LD + Speakable présents", async ({ page }) => {
+  test("WebPage + Question JSON-LD + Speakable présents", async ({ page }) => {
     const path = `/fr/faq/${FAQ_SLUG}`;
     const response = await page.goto(path);
     expect(response?.status()).toBe(200);
@@ -21,7 +21,9 @@ test.describe("quality loop — QA derived smoke", () => {
     const ldTexts = await page.locator('script[type="application/ld+json"]').allTextContents();
     const lds = ldTexts.map((s) => JSON.parse(s));
 
-    const qaLd = lds.find((ld) => ld["@type"] === "QAPage");
+    const qaLd = lds.find(
+      (ld) => ld["@type"] === "WebPage" && ld.mainEntity?.["@type"] === "Question",
+    );
     expect(qaLd).toBeDefined();
     expect(qaLd.mainEntity?.["@type"]).toBe("Question");
 

@@ -69,12 +69,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: "/guides",
     title:
       locale === "fr"
-        ? "Guides IA opérationnelle · piliers Axion-IA"
-        : "Operational AI guides · Axion-IA pillars",
+        ? "Guides IA opérationnelle · piliers Axion-IA.com"
+        : "Operational AI guides · Axion-IA.com pillars",
     description:
       locale === "fr"
-        ? "Guides piliers Axion-IA : étapes claires, exemples concrets, repères ROI pour cadrer vos chantiers IA en TPE, PME et ETI."
-        : "Axion-IA pillar guides: clear steps, concrete examples, ROI benchmarks to scope your AI initiatives for SMBs and mid-market.",
+        ? "Guides piliers Axion-IA.com : étapes claires, exemples concrets, repères ROI pour cadrer vos chantiers IA en TPE, PME et ETI."
+        : "Axion-IA.com pillar guides: clear steps, concrete examples, ROI benchmarks to scope your AI initiatives for SMBs and mid-market.",
   });
   return indexable ? meta : { ...meta, robots: ROBOTS_HUB_GUIDES_VIDE };
 }
@@ -97,7 +97,7 @@ export default async function GuidesHubPage({ params }: Props) {
   const itemListJsonLd = buildItemListJsonLd({
     locale: loc,
     path: "/guides",
-    name: isFr ? "Guides piliers Axion-IA" : "Axion-IA pillar guides",
+    name: isFr ? "Guides piliers Axion-IA.com" : "Axion-IA.com pillar guides",
     items: guides.map((g, idx) => ({
       position: idx + 1,
       name: g.title,
@@ -124,9 +124,9 @@ export default async function GuidesHubPage({ params }: Props) {
         locale: loc,
         path: "/guides",
         id: `${hubUrl}#collectionpage`,
-        name: isFr ? "Guides piliers Axion-IA" : "Axion-IA pillar guides",
+        name: isFr ? "Guides piliers Axion-IA.com" : "Axion-IA.com pillar guides",
         inLanguage: locale,
-        isPartOf: { "@type": "WebSite", name: "Axion-IA", url: SITE_URL },
+        isPartOf: { "@type": "WebSite", name: "Axion-IA.com", url: SITE_URL },
         speakable: { selectors: ['[data-aeo="guides-hub-intro"]'] },
       }),
       // Le fil visible (`<Breadcrumbs emitJsonLd={false}>`) ne ré-émet rien : un seul
@@ -236,7 +236,8 @@ export default async function GuidesHubPage({ params }: Props) {
                     href={`/guides/${g.slug}`}
                     title={g.title}
                     excerpt={
-                      g.excerpt || (isFr ? "Guide pilier Axion-IA." : "Axion-IA pillar guide.")
+                      g.excerpt ||
+                      (isFr ? "Guide pilier Axion-IA.com." : "Axion-IA.com pillar guide.")
                     }
                     publishedAt={g.publishedAt.toISOString().slice(0, 10)}
                     readingTime={
@@ -259,8 +260,8 @@ export default async function GuidesHubPage({ params }: Props) {
         title={isFr ? "Besoin d'un cadrage personnalisé ?" : "Need tailored scoping?"}
         description={
           isFr
-            ? "Un guide pose les repères. Le format collectif (1 journée) Axion-IA pose le plan d'action sur vos données réelles."
-            : "A guide sets the benchmarks. The Axion-IA group format sets the action plan on your real data."
+            ? "Un guide pose les repères. Le format collectif (1 journée) Axion-IA.com pose le plan d'action sur vos données réelles."
+            : "A guide sets the benchmarks. The Axion-IA.com group format sets the action plan on your real data."
         }
         cta={
           <Cta href="/formations" size="lg">

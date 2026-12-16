@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LES_ABRETS_EN_DAUPHINE_COPY: VilleCopy = {
   pitchFr:
-    "Les Abrets en Dauphiné (38), commune nouvelle issue de fusions communales en Nord-Isère / Bas-Dauphiné, fait partie de la Communauté de communes Les Vals du Dauphiné. Tissu PME industrielles, agriculture, TPE artisans BTP, commerces et services. Axion-IA y mène ses missions auprès des organisations locales du Bas-Dauphiné.",
+    "Les Abrets en Dauphiné (38), commune nouvelle issue de fusions communales en Nord-Isère / Bas-Dauphiné, fait partie de la Communauté de communes Les Vals du Dauphiné. Tissu PME industrielles, agriculture, TPE artisans BTP, commerces et services. Axion-IA.com y mène ses missions auprès des organisations locales du Bas-Dauphiné.",
   pitchEn:
-    "Les Abrets en Dauphiné (38), commune nouvelle issue de fusions communales en Nord-Isère / Bas-Dauphiné, fait partie de la Communauté de communes Les Vals du Dauphiné. Tissu PME industrielles, agriculture, TPE artisans BTP, commerces et services. Axion-IA y mène ses missions auprès des organisations locales du Bas-Dauphiné.",
+    "Les Abrets en Dauphiné (38), commune nouvelle issue de fusions communales en Nord-Isère / Bas-Dauphiné, fait partie de la Communauté de communes Les Vals du Dauphiné. Tissu PME industrielles, agriculture, TPE artisans BTP, commerces et services. Axion-IA.com y mène ses missions auprès des organisations locales du Bas-Dauphiné.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Abrets en Dauphiné (38). Nous accompagnons tous types d'activités : PME industrielles Bas-Dauphiné, TPE artisans BTP, commerçants, agriculteurs/éleveurs, indépendants, professions libérales et services aux entreprises des Vals du Dauphiné.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Abrets en Dauphiné (38). Nous accompagnons tous types d'activités : PME industrielles Bas-Dauphiné, TPE artisans BTP, commerçants, agriculteurs/éleveurs, indépendants, professions libérales et services aux entreprises des Vals du Dauphiné.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Abrets en Dauphiné (38). Nous accompagnons tous types d'activités : PME industrielles Bas-Dauphiné, TPE artisans BTP, commerçants, agriculteurs/éleveurs, indépendants, professions libérales et services aux entreprises des Vals du Dauphiné.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Abrets en Dauphiné (38). Nous accompagnons tous types d'activités : PME industrielles Bas-Dauphiné, TPE artisans BTP, commerçants, agriculteurs/éleveurs, indépendants, professions libérales et services aux entreprises des Vals du Dauphiné.",
   seoHook: "TPE & PME Isère",
   ecosystemFr:
     "Les Abrets en Dauphiné est une commune nouvelle (fusion) intégrée à la Communauté de communes Les Vals du Dauphiné, dans le Bas-Dauphiné Nord-Isère. Position géographique sur l'axe Lyon-Chambéry (A43). Tissu PME industrielles, activité agricole (élevage, céréales), commerces, TPE artisanat BTP. Position transit Lyon-Chambéry-Genève.",
@@ -48,8 +48,8 @@ export const LES_ABRETS_EN_DAUPHINE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il aux Abrets en Dauphiné et Vals du Dauphiné ?",
-      a: "Oui, Axion-IA intervient aux Abrets en Dauphiné et toute la Communauté de communes Les Vals du Dauphiné (La Tour-du-Pin, Les Avenières Veyrins-Thuellin, Le Pont-de-Beauvoisin, Virieu-sur-Bourbre). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il aux Abrets en Dauphiné et Vals du Dauphiné ?",
+      a: "Oui, Axion-IA.com intervient aux Abrets en Dauphiné et toute la Communauté de communes Les Vals du Dauphiné (La Tour-du-Pin, Les Avenières Veyrins-Thuellin, Le Pont-de-Beauvoisin, Virieu-sur-Bourbre). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles du Bas-Dauphiné ?",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BAILLARGUES_COPY: VilleCopy = {
   pitchFr:
-    "Baillargues (34), commune résidentielle de l'est de Montpellier, à proximité immédiate de la gare TGV Montpellier Sud de France. Zones d'activités, commerces, services. Tissu TPE commerçants, PME services et tertiaire, artisans, professions libérales. Axion-IA accompagne entreprises et indépendants.",
+    "Baillargues (34), commune résidentielle de l'est de Montpellier, à proximité immédiate de la gare TGV Montpellier Sud de France. Zones d'activités, commerces, services. Tissu TPE commerçants, PME services et tertiaire, artisans, professions libérales. Axion-IA.com accompagne entreprises et indépendants.",
   pitchEn:
-    "Baillargues (34), commune résidentielle de l'est de Montpellier, à proximité immédiate de la gare TGV Montpellier Sud de France. Zones d'activités, commerces, services. Tissu TPE commerçants, PME services et tertiaire, artisans, professions libérales. Axion-IA accompagne entreprises et indépendants.",
+    "Baillargues (34), commune résidentielle de l'est de Montpellier, à proximité immédiate de la gare TGV Montpellier Sud de France. Zones d'activités, commerces, services. Tissu TPE commerçants, PME services et tertiaire, artisans, professions libérales. Axion-IA.com accompagne entreprises et indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Baillargues (34). Nous accompagnons TPE commerçants, PME de services et tertiaire, artisans, professions libérales et entreprises de l'est montpelliérain proche gare TGV.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Baillargues (34). Nous accompagnons TPE commerçants, PME de services et tertiaire, artisans, professions libérales et entreprises de l'est montpelliérain proche gare TGV.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Baillargues (34). Nous accompagnons TPE commerçants, PME de services et tertiaire, artisans, professions libérales et entreprises de l'est montpelliérain proche gare TGV.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Baillargues (34). Nous accompagnons TPE commerçants, PME de services et tertiaire, artisans, professions libérales et entreprises de l'est montpelliérain proche gare TGV.",
   ecosystemFr:
     "Baillargues est une commune résidentielle dynamique de l'est de Montpellier, à proximité immédiate de la gare TGV Montpellier Sud de France (Paris en 3h20). Zones d'activités tertiaires et commerciales, tissu TPE commerçants, PME services, artisans BTP, professions libérales. Accès direct A9/A709.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const BAILLARGUES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Baillargues ?",
-      a: "Oui, Axion-IA intervient à Baillargues et dans toutes les communes est Montpellier (Le Crès, Castries, Vendargues, Mudaison). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Baillargues ?",
+      a: "Oui, Axion-IA.com intervient à Baillargues et dans toutes les communes est Montpellier (Le Crès, Castries, Vendargues, Mudaison). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services pour les PME de services tertiaires ?",

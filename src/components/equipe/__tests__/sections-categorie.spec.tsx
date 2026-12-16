@@ -139,7 +139,7 @@ describe("sections propres — collaborateur", () => {
       expect.arrayContaining([
         "Quel est le rôle de Camille auprès des entreprises ?",
         "Que faire après un message de Camille ?",
-        "Comment devenir collaborateur du réseau Axion-IA.com ?",
+        "Comment rejoindre l'équipe d'Axion-IA.com ?",
       ]),
     );
     expect(r.boutons.map((b) => b.texte)).toEqual(
@@ -175,7 +175,7 @@ describe("sections propres — collaborateur", () => {
   it("FAQ modèle : visible en HTML ET dans le JSON-LD", () => {
     const r = rendre(membre("apporteur"));
     expect(r.container.textContent).toContain("Quel est le lien entre Camille et Axion-IA.com ?");
-    expect(jsonFaq(r.graphe)).toContain("de collaborateurs d'Axion-IA.com");
+    expect(jsonFaq(r.graphe)).toContain("de l'équipe d'Axion-IA.com");
   });
 });
 
@@ -196,11 +196,11 @@ describe("sections propres — partenaire", () => {
 
 describe("FAQ modèle et direction", () => {
   it.each(["specialiste_ia", "developpeur", "apporteur", "autres"])(
-    "%s : 3 à 5 questions, prénom seul",
+    "%s : 3 à 5 questions (9 avec les 4 questions de client d'un collaborateur), prénom seul",
     (cat) => {
       const r = rendre(membre(cat));
       expect(r.contenu.faq.length).toBeGreaterThanOrEqual(3);
-      expect(r.contenu.faq.length).toBeLessThanOrEqual(5);
+      expect(r.contenu.faq.length).toBeLessThanOrEqual(cat === "apporteur" ? 9 : 5);
       expect(JSON.stringify(r.contenu.faq)).not.toContain("{prenom}");
     },
   );

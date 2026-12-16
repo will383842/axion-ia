@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_ISMIER_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Ismier (38), commune de la vallée du Grésivaudan en banlieue est de l'agglomération grenobloise, mêle résidentiel haut de gamme, tissu tertiaire et activités locales. Tissu PME tertiaires, TPE artisans BTP haut de gamme, professions libérales et commerces. Axion-IA y conduit ses missions auprès des entreprises locales du Grésivaudan.",
+    "Saint-Ismier (38), commune de la vallée du Grésivaudan en banlieue est de l'agglomération grenobloise, mêle résidentiel haut de gamme, tissu tertiaire et activités locales. Tissu PME tertiaires, TPE artisans BTP haut de gamme, professions libérales et commerces. Axion-IA.com y conduit ses missions auprès des entreprises locales du Grésivaudan.",
   pitchEn:
-    "Saint-Ismier (38), commune de la vallée du Grésivaudan en banlieue est de l'agglomération grenobloise, mêle résidentiel haut de gamme, tissu tertiaire et activités locales. Tissu PME tertiaires, TPE artisans BTP haut de gamme, professions libérales et commerces. Axion-IA y conduit ses missions auprès des entreprises locales du Grésivaudan.",
+    "Saint-Ismier (38), commune de la vallée du Grésivaudan en banlieue est de l'agglomération grenobloise, mêle résidentiel haut de gamme, tissu tertiaire et activités locales. Tissu PME tertiaires, TPE artisans BTP haut de gamme, professions libérales et commerces. Axion-IA.com y conduit ses missions auprès des entreprises locales du Grésivaudan.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Ismier (38). Nous accompagnons tous types d'activités : TPE artisans BTP haut de gamme, commerçants, professions libérales (médecins, avocats, expert-comptables), PME tertiaires saint-ismiéroises, indépendants et services aux entreprises du Grésivaudan.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Ismier (38). Nous accompagnons tous types d'activités : TPE artisans BTP haut de gamme, commerçants, professions libérales (médecins, avocats, expert-comptables), PME tertiaires saint-ismiéroises, indépendants et services aux entreprises du Grésivaudan.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Ismier (38). Nous accompagnons tous types d'activités : TPE artisans BTP haut de gamme, commerçants, professions libérales (médecins, avocats, expert-comptables), PME tertiaires saint-ismiéroises, indépendants et services aux entreprises du Grésivaudan.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Ismier (38). Nous accompagnons tous types d'activités : TPE artisans BTP haut de gamme, commerçants, professions libérales (médecins, avocats, expert-comptables), PME tertiaires saint-ismiéroises, indépendants et services aux entreprises du Grésivaudan.",
   seoHook: "tertiaires services & artisanat",
   ecosystemFr:
     "Saint-Ismier est positionnée dans la vallée du Grésivaudan, en zone résidentielle haut de gamme de l'agglomération grenobloise est. Proximité du parc technologique Inovallée (Meylan, 10 min) — accueille certaines structures innovation. Tissu PME tertiaires, TPE artisans BTP (haut de gamme, second œuvre), professions libérales installées, commerces de proximité et services péri-urbains.",
@@ -48,8 +48,8 @@ export const SAINT_ISMIER_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Ismier et Grésivaudan ?",
-      a: "Oui, Axion-IA intervient à Saint-Ismier et toute la vallée du Grésivaudan (Meylan, Montbonnot-Saint-Martin, Biviers, Crolles, Bernin). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Ismier et Grésivaudan ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Ismier et toute la vallée du Grésivaudan (Meylan, Montbonnot-Saint-Martin, Biviers, Crolles, Bernin). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les professions libérales saint-ismiéroises ?",
@@ -61,7 +61,7 @@ export const SAINT_ISMIER_COPY: VilleCopy = {
     },
     {
       q: "Quels services pour les PME tertiaires ?",
-      a: "Pour les PME tertiaires à Saint-Ismier (proximité Inovallée Meylan), nous proposons les 5 services Axion-IA : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure.",
+      a: "Pour les PME tertiaires à Saint-Ismier (proximité Inovallée Meylan), nous proposons les 5 services Axion-IA.com : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure.",
     },
     {
       q: "Comment se déroule une intervention ?",

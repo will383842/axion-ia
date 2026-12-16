@@ -36,7 +36,7 @@ const PATH = "/apporteur-affaires-independant-formation-ia-entreprise";
 const DOSSIER = "/devenir-commercial-ia/candidature";
 const LANDING_MESURE = "apporteur-independant";
 
-const TITRE = "Apporteur d'affaires indépendant · la Journée IA · Axion-IA";
+const TITRE = "Apporteur d'affaires · la Journée IA · Axion-IA.com";
 const DESCRIPTION =
   "Apporteur d'affaires indépendant : présentez la Journée IA à des dirigeants que vous connaissez, nous faisons le reste. Sans CV, sans frais d'entrée.";
 

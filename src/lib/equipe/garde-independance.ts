@@ -9,12 +9,13 @@ export type ProfilTexte = "public" | "prive";
 export const VOCABULAIRE_PUBLIC_INTERDIT: ReadonlyArray<{ motif: RegExp; libelle: string }> = [
   // Décision n° 63 : « indépendant » n'est permis que sur la page de recrutement (jamais sous cette garde).
   { motif: /\bind[ée]pendante?s?\b/i, libelle: "« indépendant »" },
-  // Décision n° 57 : la marque s'écrit « Axion-IA.com », jamais « Axion-IA » seul.
-  { motif: /\bAxion-IA(?!\.com)/i, libelle: "« Axion-IA » sans « .com »" },
-  { motif: /\bapporteurs?\s+d'affaires\b/i, libelle: "« apporteur d'affaires »" },
+  // « Axion-IA » sans « .com » ne bloque plus (décision du 14/12/2026) : `normaliserMarque` le corrige.
+  { motif: /\bapporteu(?:r|se)s?\b/i, libelle: "« apporteur d'affaires »" },
+  { motif: /\br[ée]seaux?\b(?!\s+sociaux)/i, libelle: "« réseau »" },
+  { motif: /\bfree-?lances?\b/i, libelle: "« freelance »" },
   { motif: /\bcommerciale?s?\b|\bcommerciaux\b/i, libelle: "« commercial »" },
-  { motif: /\bsalari[ée](?:e)?s?\b/i, libelle: "« salarié »" },
-  { motif: /\bemploy[ée](?:e)?s?\b/i, libelle: "« employé »" },
+  { motif: /\bsalari[ée]e?s?(?![\p{L}])/iu, libelle: "« salarié »" },
+  { motif: /\bemploy[ée]e?s?(?![\p{L}])/iu, libelle: "« employé »" },
   { motif: /\bembauch/i, libelle: "« embauch… »" },
   { motif: /\brecrues?\b/i, libelle: "« recrue »" },
   { motif: /\brecrutements?\b/i, libelle: "« recrutement »" },
@@ -42,6 +43,28 @@ export const VOCABULAIRE_PUBLIC_INTERDIT: ReadonlyArray<{ motif: RegExp; libelle
   { motif: /\baucun gain garanti\b/i, libelle: "« Aucun gain garanti »" },
 ];
 
+/** Décision de Will (14/12/2026) : permis dans les textes de la personne, jamais dans ceux d'Axion-IA.com. */
+export const LIBELLES_TOLERES_PERSONNE: ReadonlySet<string> = new Set([
+  "« commercial »",
+  "« couvre »",
+  "« réseau »",
+]);
+
+/**
+ * Décision de Will (14/12/2026) : le vocabulaire d'organisation ne BLOQUE plus la mise en ligne d'une page
+ * collaborateur à l'examen. Restent bloquants : les formules interdites (Grenoble…), « générée par IA »,
+ * « depuis 2023 » et « Aucun gain garanti ». La liste complète reste utilisée ailleurs.
+ */
+const LIBELLES_DURS_EXAMEN: ReadonlySet<string> = new Set([
+  "« générée par IA »",
+  "« généré / rédigé par une IA »",
+  "« depuis 2023 »",
+  "« Aucun gain garanti »",
+]);
+export const LIBELLES_NON_BLOQUANTS_EXAMEN: ReadonlySet<string> = new Set(
+  VOCABULAIRE_PUBLIC_INTERDIT.map((v) => v.libelle).filter((l) => !LIBELLES_DURS_EXAMEN.has(l)),
+);
+
 const GRENOBLE = "« Grenoble »";
 
 function normaliser(brut: string): string {
@@ -52,15 +75,57 @@ function normaliser(brut: string): string {
 export function motsInterdits(
   texte: string,
   profil: ProfilTexte,
-  options?: { villePropre?: string | null },
+  options?: {
+    villePropre?: string | null;
+    /** Texte écrit par la personne : « commercial », « couvre » (son passé) et « réseau » (réseaux sociaux, club) ne bloquent pas. */
+    texteDePersonne?: boolean;
+    /** « dur » : que les interdits durs ; « avertissements » : que le vocabulaire non bloquant à l'examen. */
+    portee?: "tout" | "dur" | "avertissements";
+  },
 ): string[] {
   const villePropreGrenoble = /grenoble/i.test(options?.villePropre ?? "");
-  const trouves = formulesInterdites(texte).filter((f) => !(villePropreGrenoble && f === GRENOBLE));
+  const portee = options?.portee ?? "tout";
+  const trouves =
+    portee === "avertissements"
+      ? []
+      : formulesInterdites(texte).filter((f) => !(villePropreGrenoble && f === GRENOBLE));
   if (profil === "public") {
     const propre = normaliser(texte);
     for (const v of VOCABULAIRE_PUBLIC_INTERDIT) {
+      const nonBloquant = LIBELLES_NON_BLOQUANTS_EXAMEN.has(v.libelle);
+      if (portee === "dur" && nonBloquant) continue;
+      if (portee === "avertissements" && !nonBloquant) continue;
+      if (options?.texteDePersonne && LIBELLES_TOLERES_PERSONNE.has(v.libelle)) continue;
       if (v.motif.test(propre)) trouves.push(v.libelle);
     }
   }
   return trouves;
+}
+
+/** Message du champ « intitulé du rôle » quand il porte un mot interdit en public. */
+export const MESSAGE_INTITULE_INTERDIT =
+  "Ce mot ne s'emploie pas sur une page : écrivez collaboratrice ou collaborateur d'Axion-IA.com";
+
+/**
+ * Mots refusés dans l'intitulé d'une fiche de la catégorie « apporteur » seulement : l'intitulé est une phrase
+ * libre de la PERSONNE, la liste publique complète (commercial, couvre, responsable de…) la refuserait à tort.
+ */
+const INTITULE_INTERDIT_APPORTEUR: ReadonlyArray<RegExp> = [
+  /\bapporteu(?:r|se)s?\b/i,
+  /\br[ée]seaux?\b(?!\s+sociaux)/i,
+  /\bfree-?lances?\b/i,
+  /\bind[ée]pendante?s?\b/i,
+  /\bsalari[ée]e?s?(?![\p{L}])/iu,
+  /\bemploy[ée]e?s?(?![\p{L}])/iu,
+];
+
+/** Vrai si l'intitulé d'une fiche « apporteur » ne porte aucun des mots de la liste dédiée. */
+export function intituleApporteurAdmis(intitule: string): boolean {
+  const propre = normaliser(intitule);
+  return !INTITULE_INTERDIT_APPORTEUR.some((m) => m.test(propre));
+}
+
+/** Vrai si l'intitulé du rôle d'une autre catégorie (texte de la personne) passe la garde publique. */
+export function intituleAdmis(intitule: string): boolean {
+  return motsInterdits(intitule, "public", { texteDePersonne: true }).length === 0;
 }

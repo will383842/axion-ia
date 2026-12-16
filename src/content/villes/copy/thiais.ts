@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const THIAIS_COPY: VilleCopy = {
   pitchFr:
-    "Thiais (94), commune du Val-de-Marne au sud de Paris, occupe une position logistique stratégique : voisine du Marché d'Intérêt National de Rungis, premier marché de produits frais au monde, et de l'aéroport d'Orly. La ville abrite le centre commercial Belle Épine et un dense tissu d'entreprises de logistique, distribution, commerce et services. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME de ce bassin pour intégrer concrètement l'intelligence artificielle.",
+    "Thiais (94), commune du Val-de-Marne au sud de Paris, occupe une position logistique stratégique : voisine du Marché d'Intérêt National de Rungis, premier marché de produits frais au monde, et de l'aéroport d'Orly. La ville abrite le centre commercial Belle Épine et un dense tissu d'entreprises de logistique, distribution, commerce et services. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME de ce bassin pour intégrer concrètement l'intelligence artificielle.",
   pitchEn:
-    "Thiais (94), commune du Val-de-Marne au sud de Paris, occupe une position logistique stratégique : voisine du Marché d'Intérêt National de Rungis, premier marché de produits frais au monde, et de l'aéroport d'Orly. La ville abrite le centre commercial Belle Épine et un dense tissu d'entreprises de logistique, distribution, commerce et services. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME de ce bassin pour intégrer concrètement l'intelligence artificielle.",
+    "Thiais (94), commune du Val-de-Marne au sud de Paris, occupe une position logistique stratégique : voisine du Marché d'Intérêt National de Rungis, premier marché de produits frais au monde, et de l'aéroport d'Orly. La ville abrite le centre commercial Belle Épine et un dense tissu d'entreprises de logistique, distribution, commerce et services. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME de ce bassin pour intégrer concrètement l'intelligence artificielle.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thiais, au sud de Paris dans le Val-de-Marne. Nous accompagnons en priorité les TPE puis les PME : acteurs de la logistique et de la distribution liés au MIN de Rungis voisin, commerces et enseignes autour de Belle Épine, transporteurs proches d'Orly, artisans et services aux entreprises. Nos missions couvrent l'audit du potentiel IA, l'automatisation des tâches administratives et logistiques, et l'accompagnement individuel des dirigeants, avec des tarifs publics et des livrables concrets.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thiais, au sud de Paris dans le Val-de-Marne. Nous accompagnons en priorité les TPE puis les PME : acteurs de la logistique et de la distribution liés au MIN de Rungis voisin, commerces et enseignes autour de Belle Épine, transporteurs proches d'Orly, artisans et services aux entreprises. Nos missions couvrent l'audit du potentiel IA, l'automatisation des tâches administratives et logistiques, et l'accompagnement individuel des dirigeants, avec des tarifs publics et des livrables concrets.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thiais, au sud de Paris dans le Val-de-Marne. Nous accompagnons en priorité les TPE puis les PME : acteurs de la logistique et de la distribution liés au MIN de Rungis voisin, commerces et enseignes autour de Belle Épine, transporteurs proches d'Orly, artisans et services aux entreprises. Nos missions couvrent l'audit du potentiel IA, l'automatisation des tâches administratives et logistiques, et l'accompagnement individuel des dirigeants, avec des tarifs publics et des livrables concrets.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thiais, au sud de Paris dans le Val-de-Marne. Nous accompagnons en priorité les TPE puis les PME : acteurs de la logistique et de la distribution liés au MIN de Rungis voisin, commerces et enseignes autour de Belle Épine, transporteurs proches d'Orly, artisans et services aux entreprises. Nos missions couvrent l'audit du potentiel IA, l'automatisation des tâches administratives et logistiques, et l'accompagnement individuel des dirigeants, avec des tarifs publics et des livrables concrets.",
   seoHook: "logistique Rungis & commerce",
   ecosystemFr:
     "Thiais doit son dynamisme à sa position au cœur d'un nœud logistique majeur : la proximité immédiate du MIN de Rungis, premier marché de produits frais au monde, et de l'aéroport d'Orly génère un écosystème dense de logistique, transport, distribution et import-export. Le centre commercial Belle Épine en fait aussi un pôle commercial important du sud parisien. Autour gravitent des PME de services, des artisans et des commerces, pour lesquels l'IA peut optimiser la gestion des flux, des stocks et de la relation client.",
@@ -53,7 +53,7 @@ export const THIAIS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Thiais des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos catalogues et procédures, recherche sémantique, suivi de commandes et agents d'automatisation. Pensé pour le tissu réel de la commune — logisticiens et transporteurs de la zone SENIA / ZAC Thiais-Orly (Lactalis Logistique, Kiloutou, Dat-Schaub France), distributeurs liés au MIN de Rungis voisin et enseignes du pôle Belle Épine. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE conforme RGPD, code et données à vous. Kick-off en présentiel à Thiais, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Thiais des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos catalogues et procédures, recherche sémantique, suivi de commandes et agents d'automatisation. Pensé pour le tissu réel de la commune — logisticiens et transporteurs de la zone SENIA / ZAC Thiais-Orly (Lactalis Logistique, Kiloutou, Dat-Schaub France), distributeurs liés au MIN de Rungis voisin et enseignes du pôle Belle Épine. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE conforme RGPD, code et données à vous. Kick-off en présentiel à Thiais, itérations à distance.",
         whyHere: [
           "Logistique & distribution SENIA / ZAC Thiais-Orly : portails de suivi de commandes, EDI et tableaux de bord pour des acteurs comme Lactalis Logistique, Kiloutou ou Dat-Schaub France, à l'heure de la mutation Grand Paris autour de la gare ligne 14 (en service depuis juin 2024).",
           "Distribution alimentaire et froid liés au MIN de Rungis voisin : sites de prise de commande B2B, traçabilité produits frais et recherche sémantique sur de gros catalogues import-export.",
@@ -110,7 +110,7 @@ export const THIAIS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour grands distributeurs et opérateurs logistiques du corridor Thiais-Orly : refonte de plateformes, design system d'entreprise, équipe Axion-IA dédiée en mode produit.",
+              "Programmes pluriannuels pour grands distributeurs et opérateurs logistiques du corridor Thiais-Orly : refonte de plateformes, design system d'entreprise, équipe Axion-IA.com dédiée en mode produit.",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const THIAIS_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire du Val-de-Marne ou repris en interne.",
       },
       en: {
-        hero: "In Thiais, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your catalogues and procedures, semantic search, order tracking and automation agents. Built for the town's real economy — logistics operators and hauliers of the SENIA / ZAC Thiais-Orly zone (Lactalis Logistique, Kiloutou, Dat-Schaub France), distributors tied to the neighbouring Rungis wholesale market, and retailers of the Belle Épine hub. Quote from 24-48 h depending on project complexity, EU GDPR-compliant hosting, code and data yours. On-site Thiais kick-off, remote iterations.",
+        hero: "In Thiais, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your catalogues and procedures, semantic search, order tracking and automation agents. Built for the town's real economy — logistics operators and hauliers of the SENIA / ZAC Thiais-Orly zone (Lactalis Logistique, Kiloutou, Dat-Schaub France), distributors tied to the neighbouring Rungis wholesale market, and retailers of the Belle Épine hub. Quote from 24-48 h depending on project complexity, EU GDPR-compliant hosting, code and data yours. On-site Thiais kick-off, remote iterations.",
         whyHere: [
           "SENIA / ZAC Thiais-Orly logistics & distribution: order-tracking portals, EDI and dashboards for operators such as Lactalis Logistique, Kiloutou or Dat-Schaub France, amid the Grand Paris redevelopment around the Line 14 station (in service since June 2024).",
           "Food and cold-chain distribution tied to the neighbouring Rungis wholesale market: B2B order-entry sites, fresh-produce traceability and semantic search over large import-export catalogues.",
@@ -196,7 +196,7 @@ export const THIAIS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes for large distributors and logistics operators of the Thiais-Orly corridor: platform rebuilds, enterprise design system, dedicated Axion-IA product team.",
+              "Multi-year programmes for large distributors and logistics operators of the Thiais-Orly corridor: platform rebuilds, enterprise design system, dedicated Axion-IA.com product team.",
           },
         ],
         faq: [
@@ -229,8 +229,8 @@ export const THIAIS_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Thiais et dans le sud du Val-de-Marne ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Thiais, Rungis, Orly, Chevilly-Larue et tout le sud parisien. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Thiais et dans le sud du Val-de-Marne ?",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME de Thiais, Rungis, Orly, Chevilly-Larue et tout le sud parisien. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les acteurs logistiques liés à Rungis ?",
@@ -245,7 +245,7 @@ export const THIAIS_COPY: VilleCopy = {
       a: "Audit sur place pour cadrer les priorités, intervention d'une journée pour rendre vos équipes autonomes, et coaching individuel. Tous nos tarifs sont publics et sans devis opaque.",
     },
     {
-      q: "Comment Axion-IA garantit-il la conformité RGPD à Thiais ?",
+      q: "Comment Axion-IA.com garantit-il la conformité RGPD à Thiais ?",
       a: "Chaque mission respecte le RGPD et l'AI Act européen : minimisation des données, hébergement maîtrisé et absence de dépendance technologique imposée à vos équipes.",
     },
   ],

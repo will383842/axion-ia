@@ -1,80 +1,41 @@
-// Image de partage de la fiche de Williams Jullin : le portrait recadré, le nom et la fonction.
-// Servie à /api/og/equipe-williams et référencée par `generateMetadata` du seul slug williams :
-// les autres fiches (dont manon) gardent l'image de partage générique `/api/og`. Ce n'est donc
-// volontairement PAS un fichier `opengraph-image` du segment [slug] (il s'appliquerait à tous).
-// Aucune requête base ici : l'image doit se générer avec les stubs de build.
-//
-// Runtime Node : le portrait est lu sur le disque (module scope, une seule fois). Satori ne
-// décode pas l'AVIF : on lit le JPEG du même portrait.
+// Image de partage du fondateur (Google Images, réseaux) : maquette validée par Will le 14/12/2026.
+// Servie à /api/og/equipe-williams, référencée par `generateMetadata` du seul slug williams.
+// Aucune requête base. Runtime Node : portrait, logo et polices sont lus sur le disque (module
+// scope). Satori ne décode pas l'AVIF : on lit le JPEG du même portrait canonique.
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { FOUNDER } from "@/lib/brand";
-import { WILLIAMS_FONCTION } from "@/content/equipe/williams";
+import { borner } from "@/lib/images/borne";
+import { imageFondateur } from "./gabarit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-static";
 
-// Les dimensions sont reprises telles quelles dans `generateMetadata` de la fiche (1200 × 630).
-const size = { width: 1200, height: 630 } as const;
-
-// hex-ok: l'image est rendue hors Tailwind ; valeurs miroir de globals.css.
-const TERRACOTTA = "#c24a1b"; // hex-ok: OG image, no Tailwind runtime
-const IVOIRE = "#faf8f3"; // hex-ok: OG image, no Tailwind runtime
-const MOCHA = "#2a2520"; // hex-ok: OG image, no Tailwind runtime
-
-const portrait = await readFile(
-  join(process.cwd(), "public", "illustrations", "home-founder-william.jpg"),
-  "base64",
-);
-const portraitSrc = `data:image/jpeg;base64,${portrait}`;
+const lire = (...chemin: string[]) => readFile(join(process.cwd(), "public", ...chemin));
+const [portraitBuf, logoBuf, manropeXB, manropeB] = await Promise.all([
+  lire("illustrations", "home-founder-william.jpg"),
+  lire("images", "axion-ia-logo-vectoriel-couleur.svg"),
+  lire("fonts", "Manrope-ExtraBold.ttf"),
+  lire("fonts", "Manrope-Bold.ttf"),
+]);
+const portraitSrc = `data:image/jpeg;base64,${portraitBuf.toString("base64")}`;
+const logoSrc = `data:image/svg+xml;base64,${logoBuf.toString("base64")}`;
 
 export async function GET() {
-  const nom = FOUNDER.fullName;
-  const fonction = WILLIAMS_FONCTION;
-
-  return new ImageResponse(
-    <div
-      style={{
-        width: "100%",
-        height: "100%",
-        display: "flex",
-        alignItems: "center",
-        background: IVOIRE,
-        padding: 72,
-        gap: 56,
-      }}
-    >
-      <img
-        alt={`Portrait de ${FOUNDER.fullName}`}
-        src={portraitSrc}
-        width={420}
-        height={420}
-        style={{ borderRadius: 32, objectFit: "cover" }}
-      />
-      <div style={{ display: "flex", flexDirection: "column", flex: 1, color: MOCHA }}>
-        <div style={{ display: "flex", fontSize: 28, color: TERRACOTTA, fontWeight: 600 }}>
-          Axion-IA
-        </div>
-        <div
-          style={{
-            display: "flex",
-            fontSize: 76,
-            lineHeight: 1.05,
-            marginTop: 24,
-            fontFamily: "serif",
-          }}
-        >
-          {nom}
-        </div>
-        <div style={{ display: "flex", fontSize: 34, marginTop: 20, opacity: 0.85 }}>
-          {fonction}
-        </div>
-        <div style={{ display: "flex", fontSize: 24, marginTop: "auto", opacity: 0.7 }}>
-          axion-ia.com
-        </div>
-      </div>
-    </div>,
-    { ...size },
-  );
+  const image = new ImageResponse(imageFondateur({ portraitSrc, logoSrc }), {
+    width: 1200,
+    height: 630,
+    fonts: [
+      { name: "Manrope", data: manropeB, weight: 700, style: "normal" },
+      { name: "Manrope", data: manropeXB, weight: 800, style: "normal" },
+    ],
+  });
+  // Borne de poids du système d'images : 300 Ko au plus (palette puis JPEG), même rendu, mêmes dimensions.
+  const { octets, typeMime } = await borner(Buffer.from(await image.arrayBuffer()));
+  return new Response(new Uint8Array(octets), {
+    headers: {
+      "Content-Type": typeMime,
+      "Cache-Control": image.headers.get("Cache-Control") ?? "public, max-age=31536000, immutable",
+    },
+  });
 }

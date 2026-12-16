@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINTRY_SUR_SEINE_COPY: VilleCopy = {
   pitchFr:
-    "Saintry-sur-Seine (91), commune résidentielle de l'Essonne en bord de Seine, à 30 km au sud-est de Paris. Tissu TPE artisanales, commerces de proximité, PME tertiaires, indépendants. Axion-IA opère pour entreprises et indépendants du secteur de la vallée de Seine essonnienne.",
+    "Saintry-sur-Seine (91), commune résidentielle de l'Essonne en bord de Seine, à 30 km au sud-est de Paris. Tissu TPE artisanales, commerces de proximité, PME tertiaires, indépendants. Axion-IA.com opère pour entreprises et indépendants du secteur de la vallée de Seine essonnienne.",
   pitchEn:
-    "Saintry-sur-Seine (91), commune résidentielle de l'Essonne en bord de Seine, à 30 km au sud-est de Paris. Tissu TPE artisanales, commerces de proximité, PME tertiaires, indépendants. Axion-IA opère pour entreprises et indépendants du secteur de la vallée de Seine essonnienne.",
+    "Saintry-sur-Seine (91), commune résidentielle de l'Essonne en bord de Seine, à 30 km au sud-est de Paris. Tissu TPE artisanales, commerces de proximité, PME tertiaires, indépendants. Axion-IA.com opère pour entreprises et indépendants du secteur de la vallée de Seine essonnienne.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saintry-sur-Seine (91). Nous accompagnons tous types d'activités : TPE artisanales, commerces de proximité, PME tertiaires, indépendants, professions libérales et services aux entreprises de la vallée de Seine.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saintry-sur-Seine (91). Nous accompagnons tous types d'activités : TPE artisanales, commerces de proximité, PME tertiaires, indépendants, professions libérales et services aux entreprises de la vallée de Seine.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saintry-sur-Seine (91). Nous accompagnons tous types d'activités : TPE artisanales, commerces de proximité, PME tertiaires, indépendants, professions libérales et services aux entreprises de la vallée de Seine.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saintry-sur-Seine (91). Nous accompagnons tous types d'activités : TPE artisanales, commerces de proximité, PME tertiaires, indépendants, professions libérales et services aux entreprises de la vallée de Seine.",
   seoHook: "artisanat commerce & tertiaires vallée",
   ecosystemFr:
     "Saintry-sur-Seine est une commune résidentielle en bord de Seine (Essonne), à 30 km au sud-est de Paris. Tissu TPE artisanales, commerces de proximité, PME tertiaires, indépendants. Bassin d'emploi élargi vers Corbeil-Essonnes, Évry-Courcouronnes et Melun.",
@@ -48,8 +48,8 @@ export const SAINTRY_SUR_SEINE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saintry-sur-Seine et vallée de Seine ?",
-      a: "Oui, Axion-IA intervient à Saintry-sur-Seine et toute la vallée de Seine essonnienne (Corbeil-Essonnes, Évry-Courcouronnes, Ris-Orangis, Morsang-sur-Seine). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saintry-sur-Seine et vallée de Seine ?",
+      a: "Oui, Axion-IA.com intervient à Saintry-sur-Seine et toute la vallée de Seine essonnienne (Corbeil-Essonnes, Évry-Courcouronnes, Ris-Orangis, Morsang-sur-Seine). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services pour les TPE et artisans saintryens ?",

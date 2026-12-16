@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_VESINET_COPY: VilleCopy = {
   pitchFr:
-    "Le Vésinet (78), ville-parc des Yvelines fondée en 1875 avec ses lacs et pelouses classés, est l'une des communes résidentielles les plus prisées de l'ouest parisien. Tissu de TPE/PME tertiaires, professions libérales haut de gamme, commerces de centre-ville, services aux particuliers. Axion-IA accompagne tout le tissu professionnel local.",
+    "Le Vésinet (78), ville-parc des Yvelines fondée en 1875 avec ses lacs et pelouses classés, est l'une des communes résidentielles les plus prisées de l'ouest parisien. Tissu de TPE/PME tertiaires, professions libérales haut de gamme, commerces de centre-ville, services aux particuliers. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Le Vésinet (78), ville-parc des Yvelines fondée en 1875 avec ses lacs et pelouses classés, est l'une des communes résidentielles les plus prisées de l'ouest parisien. Tissu de TPE/PME tertiaires, professions libérales haut de gamme, commerces de centre-ville, services aux particuliers. Axion-IA accompagne tout le tissu professionnel local.",
+    "Le Vésinet (78), ville-parc des Yvelines fondée en 1875 avec ses lacs et pelouses classés, est l'une des communes résidentielles les plus prisées de l'ouest parisien. Tissu de TPE/PME tertiaires, professions libérales haut de gamme, commerces de centre-ville, services aux particuliers. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Vésinet (78). Nous accompagnons tous types d'activités : TPE et PME tertiaires, professions libérales haut de gamme (santé, juridique, patrimoine), commerces de centre-ville, agences immobilières prestige, indépendants et services aux particuliers de cette ville-parc de l'ouest parisien.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Vésinet (78). Nous accompagnons tous types d'activités : TPE et PME tertiaires, professions libérales haut de gamme (santé, juridique, patrimoine), commerces de centre-ville, agences immobilières prestige, indépendants et services aux particuliers de cette ville-parc de l'ouest parisien.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Vésinet (78). Nous accompagnons tous types d'activités : TPE et PME tertiaires, professions libérales haut de gamme (santé, juridique, patrimoine), commerces de centre-ville, agences immobilières prestige, indépendants et services aux particuliers de cette ville-parc de l'ouest parisien.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Vésinet (78). Nous accompagnons tous types d'activités : TPE et PME tertiaires, professions libérales haut de gamme (santé, juridique, patrimoine), commerces de centre-ville, agences immobilières prestige, indépendants et services aux particuliers de cette ville-parc de l'ouest parisien.",
   seoHook: "professions libérales & immobilier prestige",
   ecosystemFr:
     "Le Vésinet est une ville-parc unique en France, conçue en 1875 par le comte de Choulot avec un plan paysager intégrant lacs artificiels (lac de la Station, lac Supérieur, lac des Ibis), pelouses classées et allées arborées. Commune résidentielle prestige de l'ouest parisien. Tissu économique dominé par les professions libérales haut de gamme (cabinets médicaux, juridiques, conseil en patrimoine), agences immobilières, commerces de centre-ville et services premium aux particuliers.",
@@ -48,8 +48,8 @@ export const LE_VESINET_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Vésinet et ouest parisien ?",
-      a: "Oui, Axion-IA intervient au Vésinet et tout l'ouest parisien (Chatou, Croissy-sur-Seine, Le Pecq, Saint-Germain-en-Laye, Marly-le-Roi, Montesson). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il au Vésinet et ouest parisien ?",
+      a: "Oui, Axion-IA.com intervient au Vésinet et tout l'ouest parisien (Chatou, Croissy-sur-Seine, Le Pecq, Saint-Germain-en-Laye, Marly-le-Roi, Montesson). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les professions libérales haut de gamme au Vésinet ?",

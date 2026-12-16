@@ -17,12 +17,16 @@ export function CorrigerCoordonnees({
   email,
   telephone,
   adresse,
+  marqueActive = false,
 }: {
   apporteurId: string;
   email: string | null;
   telephone: string | null;
   adresse: string | null;
+  /** Une contestation « sans retour » est active : le bouton « Adresse vérifiée par appel » est proposé. */
+  marqueActive?: boolean;
 }) {
+  const [verifAConfirmer, setVerifAConfirmer] = useState(false);
   const [retour, setRetour] = useState<{ ok: boolean; message: string } | null>(null);
   const [aConfirmer, setAConfirmer] = useState<Saisie | null>(null);
   const [enCours, demarrer] = useTransition();
@@ -32,6 +36,18 @@ export function CorrigerCoordonnees({
       const r = await corrigerCoordonneesAction({ apporteurId, ...s });
       setRetour(r);
       setAConfirmer(null);
+    });
+  }
+
+  function verifier() {
+    demarrer(async () => {
+      const r = await corrigerCoordonneesAction({
+        apporteurId,
+        email: email ?? "",
+        adresseVerifiee: true,
+      });
+      setRetour(r);
+      setVerifAConfirmer(false);
     });
   }
 
@@ -137,6 +153,50 @@ export function CorrigerCoordonnees({
             </button>
           </div>
         )}
+        {marqueActive ? (
+          <div className="rounded border border-[color:var(--color-admin-border)] p-[var(--space-admin-2)]">
+            <p>
+              L&apos;apporteur a contesté un changement d&apos;adresse : son accès est coupé. Après
+              l&apos;avoir appelé au numéro de sa fiche, vous pouvez lever le blocage sans changer
+              l&apos;adresse.
+            </p>
+            {verifAConfirmer ? (
+              <div role="alertdialog" aria-label="Confirmer l'adresse vérifiée par appel">
+                <p className="font-semibold">
+                  Je confirme avoir appelé l&apos;apporteur et vérifié que l&apos;adresse e-mail de
+                  la fiche est bien la sienne.
+                </p>
+                <div className="mt-[var(--space-admin-2)] flex gap-[var(--space-admin-2)]">
+                  <button
+                    type="button"
+                    className="admin-button"
+                    disabled={enCours}
+                    onClick={verifier}
+                  >
+                    Oui, adresse vérifiée
+                  </button>
+                  <button
+                    type="button"
+                    className="admin-button-secondary"
+                    disabled={enCours}
+                    onClick={() => setVerifAConfirmer(false)}
+                  >
+                    Revenir
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="admin-button-secondary mt-[var(--space-admin-2)]"
+                disabled={enCours}
+                onClick={() => setVerifAConfirmer(true)}
+              >
+                Adresse vérifiée par appel
+              </button>
+            )}
+          </div>
+        ) : null}
         {retour ? (
           <p
             role={retour.ok ? "status" : "alert"}

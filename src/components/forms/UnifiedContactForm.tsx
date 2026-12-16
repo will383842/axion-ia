@@ -86,7 +86,7 @@ import { cn } from "@/lib/utils";
 
 const LABELS = {
   fr: {
-    formAriaLabel: "Formulaire de contact Axion-IA",
+    formAriaLabel: "Formulaire de contact Axion-IA.com",
     typeLabel: "Votre demande porte sur",
     typeMore: "Autre sujet",
     nouveau: "Nouveau",
@@ -145,7 +145,7 @@ const LABELS = {
     companySectorPlaceholder: "Industrie, retail, santé…",
     budgetIndicative: "Budget pressenti",
     budgetIndicativePlaceholder:
-      "10-20 k€, ou à définir" /* price-exempt: placeholder budget saisi par le visiteur, pas un tarif Axion-IA */,
+      "10-20 k€, ou à définir" /* price-exempt: placeholder budget saisi par le visiteur, pas un tarif Axion-IA.com */,
     timingWeeks: "Timing souhaité",
     timingWeeksOptions: {
       "0-4": "0-4 semaines",
@@ -171,7 +171,7 @@ const LABELS = {
     sending: "Envoi…",
     successTitle: "Demande reçue.",
     successBody:
-      "Un consultant senior Axion-IA vous recontacte personnellement. Votre projet a notre entière attention.",
+      "Un consultant senior Axion-IA.com vous recontacte personnellement. Votre projet a notre entière attention.",
     failure: "Une erreur est survenue. Réessayez ou écrivez à contact@axion-ia.com.",
     captchaBlocked:
       "Le contrôle anti-spam (Cloudflare) est bloqué par votre navigateur ou une extension. Autorisez « challenges.cloudflare.com » (ou désactivez votre bloqueur pour ce site), puis réessayez — ou écrivez-nous directement à contact@axion-ia.com.",
@@ -188,7 +188,7 @@ const LABELS = {
     ],
   },
   en: {
-    formAriaLabel: "Axion-IA contact form",
+    formAriaLabel: "Axion-IA.com contact form",
     typeLabel: "Your request is about",
     typeMore: "Another topic",
     nouveau: "New",
@@ -244,7 +244,7 @@ const LABELS = {
     companySectorPlaceholder: "Industry, retail, healthcare…",
     budgetIndicative: "Indicative budget",
     budgetIndicativePlaceholder:
-      "10-20 k€, or TBD" /* price-exempt: visitor-entered budget placeholder, not an Axion-IA price */,
+      "10-20 k€, or TBD" /* price-exempt: visitor-entered budget placeholder, not an Axion-IA.com price */,
     timingWeeks: "Desired timing",
     timingWeeksOptions: {
       "0-4": "0-4 weeks",
@@ -270,7 +270,7 @@ const LABELS = {
     sending: "Sending…",
     successTitle: "Request received.",
     successBody:
-      "A senior Axion-IA consultant will get back to you personally. Your project has our full attention.",
+      "A senior Axion-IA.com consultant will get back to you personally. Your project has our full attention.",
     failure: "An error occurred. Try again or email contact@axion-ia.com.",
     captchaBlocked:
       "The anti-spam check (Cloudflare) is blocked by your browser or an extension. Allow « challenges.cloudflare.com » (or disable your blocker for this site) and try again — or email us directly at contact@axion-ia.com.",
@@ -942,7 +942,7 @@ function UnifiedContactFormBody({
               onClick={() => setMoreOpen((v) => !v)}
               aria-expanded={moreOpen}
               aria-controls="unified-type-more"
-              className="text-fg-soft hover:text-terracotta-deep focus-visible:ring-terracotta inline-flex items-center gap-1.5 rounded text-[13px] font-semibold focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+              className="text-fg-soft hover:text-terracotta-deep focus-visible:ring-terracotta inline-flex min-h-11 max-w-full items-center gap-1.5 rounded py-2 text-left text-sm leading-tight font-semibold focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
             >
               <ChevronDown
                 aria-hidden="true"

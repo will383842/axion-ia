@@ -434,18 +434,19 @@ export function assertPreEnTeteDistinct(preview: string, title: string, ou: stri
   }
 }
 
-// Palette — terracotta de marque (chaud, éditorial, pas orange criard), ivoire, serif.
+// Palette — charte Axion-IA.com § 13.2 (texte, ivoire, terracotta `#b23f16`, plus aucun lien bleu).
+// Valeurs gardées par `couleurs-charte.spec.tsx` contre `COULEURS_MARQUE` (miroir de globals.css).
 const C = {
-  text: "#241d15",
-  muted: "#6b6153", // assombri (était #7a6f60) — 4,5:1 sur ivoire, exigé §8 pied de page compris
-  heading: "#1c150e",
-  orange: "#c24a1b", // terracotta brique (accent éditorial du site) — CTA + accents
+  text: "#1a1815", // charte § 13.2 : texte
+  muted: "#524b41", // charte § 13.2 : texte secondaire (≥ 4,5:1 sur ivoire, pied de page compris)
+  heading: "#1a1815", // charte § 13.2 : titres dans la couleur du texte
+  orange: "#b23f16", // terracotta de la charte — bouton + lien + accents
   orangeDeep: "#8c3010", // terracotta foncé — hover / glow
   orangeSoft: "#f7ebe2", // halo terracotta doux (bandeau confiance)
   orangeTint: "#ecd9c9",
-  blue: "#1a4dd9", // liens texte inline (contraste)
+  lien: "#b23f16", // liens du corps : terracotta de la charte (jamais de bleu, § 13.2)
   border: "#eee2d2",
-  bgEmail: "#f6f1e8", // ivoire chaud
+  bgEmail: "#faf8f3", // ivoire de la charte (§ 13.2)
   card: "#ffffff",
   white: "#ffffff",
 } as const;
@@ -465,7 +466,7 @@ const topbar: React.CSSProperties = {
   lineHeight: "6px",
   fontSize: "1px",
   backgroundColor: C.orange,
-  backgroundImage: `linear-gradient(90deg, ${C.orange} 0%, #d1561f 55%, ${C.orangeDeep} 100%)`,
+  backgroundImage: `linear-gradient(90deg, ${C.orange} 0%, ${C.orangeDeep} 100%)`,
 };
 /**
  * 600 px — référentiel §8, et arbitrage Will du 2026-08-31.
@@ -525,7 +526,6 @@ const paragraphStyle: React.CSSProperties = {
 // CTA pill orange + glow (bulletproof via <Button> React Email).
 const ctaStyle: React.CSSProperties = {
   backgroundColor: C.orange,
-  backgroundImage: `linear-gradient(180deg, #cf5527 0%, ${C.orange} 100%)`,
   color: C.white,
   // 16 px de padding vertical + la hauteur de ligne ≈ 48 px de haut : au-dessus
   // des 44 × 44 px de zone tactile exigés au §3.8.
@@ -535,7 +535,7 @@ const ctaStyle: React.CSSProperties = {
   fontSize: "16px",
   fontWeight: 700,
   fontFamily: SANS,
-  boxShadow: "0 10px 22px -8px rgba(194,74,27,0.5)",
+  boxShadow: "0 10px 22px -8px rgba(178,63,22,0.5)",
 };
 /** Repli du CTA en texte brut — §3.8. Petit, discret, mais copiable. */
 const ctaFallbackStyle: React.CSSProperties = {
@@ -653,7 +653,7 @@ const DARK_MODE_STYLE = `
     .ax-trust { background-color: #2c1c12 !important; border-color: #5a3620 !important; }
     /* Lot 4 (2026-09-02) — le CORPS des gabarits. Les classes ci-dessus ne
        vivaient que dans le châssis ; les 42 gabarits posent des styles en
-       ligne (encre #241d15) et aucune classe. En mode sombre, la carte passait
+       ligne (encre #1a1815) et aucune classe. En mode sombre, la carte passait
        à #221b13 et chaque paragraphe restait presque noir : noir sur noir. On
        cible les descendants de la carte, en !important, ce qui prime sur un
        style en ligne — sans toucher à un seul gabarit. Le bouton, blanc sur
@@ -1304,7 +1304,7 @@ export const emailStyles = {
   COLORS: {
     text: C.text,
     textMuted: C.muted,
-    accent: C.blue,
+    accent: C.lien,
     terracotta: C.orange,
     border: C.border,
   },

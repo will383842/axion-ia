@@ -39,7 +39,26 @@ const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 const JETON = "jeton-valide";
 const BASE = `/apporteur/dossier/${ID}/${JETON}`;
 
+/**
+ * Le bloc des liens légaux (ajouté APRÈS l'instantané, lot « liens légaux ») est retiré avant la
+ * comparaison : tout le RESTE du cadre doit rester identique octet pour octet. Sa présence, une fois
+ * et une seule hors console (jamais en console), est exigée ici ; son contenu est verrouillé par `liens-legaux-sans-fuite.spec.tsx`.
+ */
+const BLOC_LIENS_LEGAUX = /<div data-liens-legaux=""[^>]*>.*?<\/a><\/div>/gs;
+
+function sansLiensLegaux(html: string, console_: boolean): string {
+  const attendus = console_ ? 0 : 1; // jamais dans la console d'administration
+  const trouves = html.match(BLOC_LIENS_LEGAUX) ?? [];
+  if (trouves.length !== attendus)
+    throw new Error(`liens légaux : ${trouves.length} bloc(s), ${attendus} attendu(s)`);
+  return html.replace(BLOC_LIENS_LEGAUX, "");
+}
+
 function rendre(actif: Onglet, console_: boolean): string {
+  return sansLiensLegaux(rendreBrut(actif, console_), console_);
+}
+
+function rendreBrut(actif: Onglet, console_: boolean): string {
   return renderToStaticMarkup(
     <EspaceCadre
       actif={actif}

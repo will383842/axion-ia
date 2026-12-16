@@ -30,8 +30,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: `/blog/tag/${slug}`,
-    title: isFr ? `Tag #${slug} · Axion-IA` : `Tag #${slug} · Axion-IA`,
-    description: isFr ? `Articles Axion-IA tagués #${slug}.` : `Axion-IA articles tagged #${slug}.`,
+    title: isFr ? `Tag #${slug} · Axion-IA.com` : `Tag #${slug} · Axion-IA.com`,
+    description: isFr
+      ? `Articles Axion-IA.com tagués #${slug}.`
+      : `Axion-IA.com articles tagged #${slug}.`,
   });
 }
 
@@ -47,8 +49,8 @@ export default async function BlogTagPage({ params }: Props) {
   const collectionJsonLd = buildCollectionPageJsonLd({
     locale: loc,
     path: `/blog/tag/${slug}`,
-    name: `#${slug} — ${isFr ? "Articles Axion-IA" : "Axion-IA articles"}`,
-    isPartOf: { "@type": "WebSite", name: "Axion-IA", url: SITE_URL },
+    name: `#${slug} — ${isFr ? "Articles Axion-IA.com" : "Axion-IA.com articles"}`,
+    isPartOf: { "@type": "WebSite", name: "Axion-IA.com", url: SITE_URL },
     hasPart: posts.map((p) => ({
       "@type": "Article",
       headline: p[loc].title,

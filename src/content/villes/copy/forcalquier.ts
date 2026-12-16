@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FORCALQUIER_COPY: VilleCopy = {
   pitchFr:
-    "Forcalquier (04), sous-préfecture des Alpes-de-Haute-Provence, est ville-phare de la Haute-Provence avec sa filière cosmétique naturelle, sa lavande et son marché provençal reconnu. Tissu TPE artisans, PME cosmétique/distillation, agriculteurs lavandicoles, commerçants et services. Axion-IA opère pour toutes les structures économiques de la commune du Pays de Forcalquier.",
+    "Forcalquier (04), sous-préfecture des Alpes-de-Haute-Provence, est ville-phare de la Haute-Provence avec sa filière cosmétique naturelle, sa lavande et son marché provençal reconnu. Tissu TPE artisans, PME cosmétique/distillation, agriculteurs lavandicoles, commerçants et services. Axion-IA.com opère pour toutes les structures économiques de la commune du Pays de Forcalquier.",
   pitchEn:
-    "Forcalquier (04), sous-préfecture des Alpes-de-Haute-Provence, est ville-phare de la Haute-Provence avec sa filière cosmétique naturelle, sa lavande et son marché provençal reconnu. Tissu TPE artisans, PME cosmétique/distillation, agriculteurs lavandicoles, commerçants et services. Axion-IA opère pour toutes les structures économiques de la commune du Pays de Forcalquier.",
+    "Forcalquier (04), sous-préfecture des Alpes-de-Haute-Provence, est ville-phare de la Haute-Provence avec sa filière cosmétique naturelle, sa lavande et son marché provençal reconnu. Tissu TPE artisans, PME cosmétique/distillation, agriculteurs lavandicoles, commerçants et services. Axion-IA.com opère pour toutes les structures économiques de la commune du Pays de Forcalquier.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Forcalquier (04). Nous accompagnons tous types d'activités : TPE artisans, PME cosmétique naturelle et distillation, agriculteurs lavandicoles, commerçants, indépendants et services aux entreprises de la sous-préfecture de Haute-Provence.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Forcalquier (04). Nous accompagnons tous types d'activités : TPE artisans, PME cosmétique naturelle et distillation, agriculteurs lavandicoles, commerçants, indépendants et services aux entreprises de la sous-préfecture de Haute-Provence.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Forcalquier (04). Nous accompagnons tous types d'activités : TPE artisans, PME cosmétique naturelle et distillation, agriculteurs lavandicoles, commerçants, indépendants et services aux entreprises de la sous-préfecture de Haute-Provence.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Forcalquier (04). Nous accompagnons tous types d'activités : TPE artisans, PME cosmétique naturelle et distillation, agriculteurs lavandicoles, commerçants, indépendants et services aux entreprises de la sous-préfecture de Haute-Provence.",
   seoHook: "cosmétique naturelle & lavande plantes",
   ecosystemFr:
     "Forcalquier est sous-préfecture des Alpes-de-Haute-Provence (~5 220 hab), pôle de la Haute-Provence entre Lure et Luberon. Filière cosmétique naturelle forte (laboratoires, distilleries huiles essentielles lavande), agriculteurs lavandicoles, TPE artisans BTP, marché provençal lundi très fréquenté, commerces et services sous-préfectoraux.",
@@ -48,8 +48,8 @@ export const FORCALQUIER_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Forcalquier et Pays de Forcalquier ?",
-      a: "Oui, Axion-IA intervient à Forcalquier et dans tout le Pays de Forcalquier (Banon, Reillanne, Mane, Pierrerue). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Forcalquier et Pays de Forcalquier ?",
+      a: "Oui, Axion-IA.com intervient à Forcalquier et dans tout le Pays de Forcalquier (Banon, Reillanne, Mane, Pierrerue). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les laboratoires cosmétiques de Haute-Provence ?",
@@ -61,7 +61,7 @@ export const FORCALQUIER_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Forcalquier  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE artisans, PME cosmétique et commerçants forcalquiérans. Tarifs publics transparents, sans frais cachés.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE artisans, PME cosmétique et commerçants forcalquiérans. Tarifs publics transparents, sans frais cachés.",
     },
     {
       q: "Comment se passe une mission à Forcalquier ?",

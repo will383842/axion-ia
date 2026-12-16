@@ -10,6 +10,7 @@ import { revalidatePath } from "next/cache";
 import * as Sentry from "@sentry/nextjs";
 
 import { auth } from "@/auth";
+import { getClientIp, getClientUserAgent } from "@/lib/client-ip";
 import { peutEngager } from "@/server/auth/habilitations";
 
 import { corrigerCoordonnees } from "./correction-coordonnees";
@@ -59,6 +60,8 @@ export async function corrigerCoordonneesAction(input: {
   email?: string;
   telephone?: string;
   adresse?: string;
+  /** Bouton « Adresse vérifiée par appel » : lève la marque d'une contestation, sans rien changer. */
+  adresseVerifiee?: boolean;
 }): Promise<{ ok: true; message: string } | { ok: false; message: string }> {
   const session = await auth();
   if (!session?.user?.id) return { ok: false, message: "Session expirée : reconnectez-vous." };
@@ -69,12 +72,17 @@ export async function corrigerCoordonneesAction(input: {
     return { ok: false, message: "Apporteur inconnu." };
   const texte = (v: unknown) => (typeof v === "string" ? v : null);
   try {
+    // Le contexte de la requête (IP, navigateur) part dans la trace du changement d'adresse, haché / résumé là-bas.
+    const [ip, userAgent] = await Promise.all([getClientIp(), getClientUserAgent()]);
     const r = await corrigerCoordonnees({
       apporteurId: input.apporteurId,
       email: texte(input.email),
       telephone: texte(input.telephone),
       adresse: texte(input.adresse),
+      adresseVerifiee: input.adresseVerifiee === true,
       acteurId: session.user.id,
+      ip,
+      userAgent,
     });
     if (r.ok) {
       revalidatePath("/[locale]/[adminPrefix]/apporteurs", "page");

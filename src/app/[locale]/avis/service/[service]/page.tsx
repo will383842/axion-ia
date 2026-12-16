@@ -1,5 +1,5 @@
 /**
- * Facette /avis/service/[service] — avis d'un service Axion-IA (indexable).
+ * Facette /avis/service/[service] — avis d'un service Axion-IA.com (indexable).
  * Par OFFRE (7 valeurs, dont Journée IA et Transformation). Ordre chronologique,
  * aucun balisage de note (la note agrégée n'est émise que sur le hub /avis).
  * notFound() si < FACET_MIN_COUNT avis (anti-thin / anti-doorway).
@@ -33,8 +33,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: `/avis/service/${service}`,
-    title: `Avis clients — ${label} · Axion-IA`,
-    description: `Retours d'expérience de clients Axion-IA sur nos prestations « ${label} ».`,
+    title: `Avis clients — ${label} · Axion-IA.com`,
+    description: `Retours d'expérience de clients Axion-IA.com sur nos prestations « ${label} ».`,
     alternates: { fr: `/avis/service/${service}`, en: `/avis/service/${service}` },
   });
 }
@@ -72,19 +72,19 @@ export default async function AvisServiceFacetPage({ params }: Props) {
           locale,
           path: `/avis/service/${service}`,
           name: `Avis clients — ${label}`,
-          description: `Avis clients sur le service ${label} d'Axion-IA.`,
+          description: `Avis clients sur le service ${label} d'Axion-IA.com.`,
         })}
       />
       <FacetReviewsPage
         eyebrow="Avis par service"
         title="Avis clients"
         titleEm={label}
-        description={`Ce que disent les clients d'Axion-IA de nos prestations « ${label} ».`}
-        answerQuestion={`Que pensent les clients du service ${label} d'Axion-IA ?`}
+        description={`Ce que disent les clients d'Axion-IA.com de nos prestations « ${label} ».`}
+        answerQuestion={`Que pensent les clients du service ${label} d'Axion-IA.com ?`}
         answerText={
           agg
-            ? `Le service « ${label} » d'Axion-IA obtient une note moyenne de ${agg.ratingValue.toLocaleString("fr-FR", { minimumFractionDigits: 1 })}/5 sur ${agg.reviewCount} avis clients.`
-            : `Retrouvez les retours d'expérience des clients d'Axion-IA sur le service « ${label} ».`
+            ? `Le service « ${label} » d'Axion-IA.com obtient une note moyenne de ${agg.ratingValue.toLocaleString("fr-FR", { minimumFractionDigits: 1 })}/5 sur ${agg.reviewCount} avis clients.`
+            : `Retrouvez les retours d'expérience des clients d'Axion-IA.com sur le service « ${label} ».`
         }
         breadcrumbLabel={label}
         breadcrumbHref={`/avis/service/${service}`}

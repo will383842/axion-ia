@@ -4,7 +4,7 @@
  */
 
 import type { EtatDeclaration } from "./declaration-libelles";
-import { type ReservationProvisoire, reservationOccupe } from "./regle-attribution";
+import { type ReservationProvisoire, jourParis, reservationOccupe } from "./regle-attribution";
 import { finDeProtection, RAPPEL_SANS_REPONSE_JOURS } from "./regles";
 
 export * from "./declaration-champs";
@@ -20,6 +20,40 @@ export * from "./declaration-libelles";
  * troisième argument, le résultat est celui d'avant.
  */
 export function etatPourApporteur(
+  p: {
+    statut: string;
+    contactEnvoyeAt: Date | null;
+    recueAt: Date;
+    protegeeJusquAt: Date | null;
+  },
+  maintenant: Date = new Date(),
+  reservation?: ReservationProvisoire | null,
+): { etat: EtatDeclaration; jusquAu: Date | null; joursRestants?: number } | null {
+  const e = etatBrut(p, maintenant, reservation);
+  if (!e) return null;
+  // Contrat 2.6 (sans ligne de réservation) : la sortie d'avant, à l'identique, sans cette clé.
+  if (!reservation) return e;
+  const n = joursRestantsParis(e.etat, e.jusquAu, maintenant);
+  return n === null ? e : { ...e, joursRestants: n };
+}
+
+/**
+ * Jours de Paris qui restent pour un rendez-vous : nombre de jours calendaires entre aujourd'hui et
+ * le jour du terme (0 = dernier jour : un rendez-vous réservé avant minuit compte). Calculé côté
+ * serveur, jamais dans le navigateur. `null` hors réservation en cours.
+ */
+export function joursRestantsParis(
+  etat: EtatDeclaration,
+  jusquAu: Date | null,
+  maintenant: Date,
+): number | null {
+  if (etat !== "reservee" || !jusquAu) return null;
+  const jour = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));
+  const n = Math.round((jour(jourParis(jusquAu)) - jour(jourParis(maintenant))) / 86_400_000);
+  return n >= 0 ? n : null;
+}
+
+function etatBrut(
   p: {
     statut: string;
     contactEnvoyeAt: Date | null;

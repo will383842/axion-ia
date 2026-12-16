@@ -7,7 +7,7 @@
  *
  * Doctrine :
  * - RSC pure (zero client JS) — toute interaction passe par <Link> Next.
- * - Pas de dep externe. Markup tailwind aligné design system Axion-IA.
+ * - Pas de dep externe. Markup tailwind aligné design system Axion-IA.com.
  * - Variants visuels distincts (articles / cities / cases) mais API unifiée.
  * - Silence si items vide (anti-doorway HCU 2024).
  */

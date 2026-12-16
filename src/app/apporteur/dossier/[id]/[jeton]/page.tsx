@@ -48,10 +48,13 @@ export const metadata: Metadata = {
 
 interface PageProps {
   params: Promise<{ id: string; jeton: string }>;
+  searchParams?: Promise<{ email?: string | string[] }>;
 }
 
-export default async function DossierApporteurPage({ params }: PageProps) {
+export default async function DossierApporteurPage({ params, searchParams }: PageProps) {
   const { id, jeton } = await params;
+  const brut = (await searchParams)?.email;
+  const codeEmail = typeof brut === "string" ? brut.slice(0, 20) : undefined;
   // Le lien d'EXEMPLE de l'aperçu de la console : un écran qui le dit, jamais un 404.
   if (id.toLowerCase() === ID_DOSSIER_EXEMPLE) {
     return (
@@ -88,5 +91,9 @@ export default async function DossierApporteurPage({ params }: PageProps) {
   };
   if (espaceV10Pour(dossier.id) && !dossier.restreint && etatDeLaPage(dossier.statut) === "signe")
     return await VueAccueilV10({ dossier, contexte }); // V10 : interrupteur éteint = ce fichier tel quel
-  return await VueAccueil({ dossier, contexte });
+  return await VueAccueil({
+    dossier,
+    ...(codeEmail !== undefined ? { codeEmail } : {}),
+    contexte,
+  });
 }

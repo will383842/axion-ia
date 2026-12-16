@@ -6,6 +6,8 @@
  * seule : jamais l'appel d'une personne précise.
  */
 import { phraseRappelEcran } from "@/lib/equipe/jour-rappel";
+import { motInforme } from "@/lib/equipe/ecrire-a";
+import type { AccordPersonne } from "@/lib/equipe/phrase-message-arrive";
 
 /** Ce que l'écran de confirmation de la sous-page sait (aucune coordonnée du collaborateur). */
 export interface IssueEquipe {
@@ -17,14 +19,19 @@ export interface IssueEquipe {
   rappelJour?: string;
 }
 
-export function corpsReussiteEquipe(prenom: string, e: IssueEquipe): string {
+export function corpsReussiteEquipe(
+  prenom: string,
+  e: IssueEquipe,
+  accord: AccordPersonne = "n",
+): string {
+  const informe = motInforme(accord);
   const rappel = e.rappelJour ? phraseRappelEcran(e.rappelJour) : "Axion-IA.com vous rappelle.";
   if (e.rappelSouhaite && e.avecCoordonnees) {
-    return `${rappel} ${prenom} est informé(e) de votre souhait.`;
+    return `${rappel} ${prenom} est ${informe} de votre souhait.`;
   }
   if (e.rappelSouhaite) return rappel;
   if (e.informe) {
-    return `Axion-IA.com a bien reçu votre message et vous répond. ${prenom} en est informé(e).`;
+    return `Axion-IA.com a bien reçu votre message et vous répond. ${prenom} en est ${informe}.`;
   }
   return "Axion-IA.com a bien reçu votre message et vous répond.";
 }

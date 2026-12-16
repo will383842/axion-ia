@@ -34,6 +34,7 @@ async function remplir(page: Page, siret: string, nom: string, extra: Record<str
     .fill(extra["email"] ?? "contact.fictif@exemple.invalid");
   await page.locator('input[name="personneTelephone"]').fill(extra["tel"] ?? "0639980001");
   await page.locator('input[name="dateContact"]').fill(extra["date"] ?? aujourdhuiParis());
+  await page.locator('input[name="prevenue"]').check(); // lot 4 : case obligatoire
 }
 
 let a: ApporteurSeme;

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const L_ISLE_D_ABEAU_COPY: VilleCopy = {
   pitchFr:
-    "L'Isle-d'Abeau (38), ville nouvelle créée en 1968 par décision du CIAT (gouvernement Pompidou), est le siège de la Communauté d'agglomération Porte de l'Isère (CAPI) et appartient à l'aire urbaine de Lyon (20 km). Tissu PME logistique, services aux entreprises, TPE artisans et commerces. Axion-IA y intervient pour tous secteurs Nord-Isère.",
+    "L'Isle-d'Abeau (38), ville nouvelle créée en 1968 par décision du CIAT (gouvernement Pompidou), est le siège de la Communauté d'agglomération Porte de l'Isère (CAPI) et appartient à l'aire urbaine de Lyon (20 km). Tissu PME logistique, services aux entreprises, TPE artisans et commerces. Axion-IA.com y intervient pour tous secteurs Nord-Isère.",
   pitchEn:
-    "L'Isle-d'Abeau (38), ville nouvelle créée en 1968 par décision du CIAT (gouvernement Pompidou), est le siège de la Communauté d'agglomération Porte de l'Isère (CAPI) et appartient à l'aire urbaine de Lyon (20 km). Tissu PME logistique, services aux entreprises, TPE artisans et commerces. Axion-IA y intervient pour tous secteurs Nord-Isère.",
+    "L'Isle-d'Abeau (38), ville nouvelle créée en 1968 par décision du CIAT (gouvernement Pompidou), est le siège de la Communauté d'agglomération Porte de l'Isère (CAPI) et appartient à l'aire urbaine de Lyon (20 km). Tissu PME logistique, services aux entreprises, TPE artisans et commerces. Axion-IA.com y intervient pour tous secteurs Nord-Isère.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à L'Isle-d'Abeau (38). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, PME tertiaires lilôtes, opérateurs logistiques (axe Lyon-Saint-Exupéry), industriels Nord-Isère, agriculteurs et services publics du siège CAPI.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à L'Isle-d'Abeau (38). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, PME tertiaires lilôtes, opérateurs logistiques (axe Lyon-Saint-Exupéry), industriels Nord-Isère, agriculteurs et services publics du siège CAPI.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à L'Isle-d'Abeau (38). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, PME tertiaires lilôtes, opérateurs logistiques (axe Lyon-Saint-Exupéry), industriels Nord-Isère, agriculteurs et services publics du siège CAPI.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à L'Isle-d'Abeau (38). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, PME tertiaires lilôtes, opérateurs logistiques (axe Lyon-Saint-Exupéry), industriels Nord-Isère, agriculteurs et services publics du siège CAPI.",
   seoHook: "agglomération porte",
   ecosystemFr:
     "L'Isle-d'Abeau est ville-centre de la Communauté d'agglomération Porte de l'Isère (CAPI, ~106 000 hab), troisième agglomération du département. Issue de la ville nouvelle conçue en 1968 sous Pompidou, elle a conservé son caractère urbanisé tout en gardant des zones agricoles. Tissu PME logistique (axe Lyon-Saint-Exupéry à 15 min), industriels, services aux entreprises et TPE.",
@@ -48,8 +48,8 @@ export const L_ISLE_D_ABEAU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à L'Isle-d'Abeau et CAPI ?",
-      a: "Oui, Axion-IA intervient à L'Isle-d'Abeau et toute la Communauté d'agglomération Porte de l'Isère (Villefontaine, Bourgoin-Jallieu, La Verpillière, Vaulx-Milieu, Saint-Quentin-Fallavier). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à L'Isle-d'Abeau et CAPI ?",
+      a: "Oui, Axion-IA.com intervient à L'Isle-d'Abeau et toute la Communauté d'agglomération Porte de l'Isère (Villefontaine, Bourgoin-Jallieu, La Verpillière, Vaulx-Milieu, Saint-Quentin-Fallavier). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les logisticiens et industriels CAPI ?",
@@ -64,7 +64,7 @@ export const L_ISLE_D_ABEAU_COPY: VilleCopy = {
       a: "Pour le siège CAPI et services publics à L'Isle-d'Abeau, nous proposons audit Stratégique, intervention 1-2 jours équipes, implémentation (agents conversationnels usagers, automatisations workflow, classification documents administratifs). RGPD strict, hébergement UE garanti.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à L'Isle-d'Abeau ?",
+      q: "Comment se déroule une mission Axion-IA.com à L'Isle-d'Abeau ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

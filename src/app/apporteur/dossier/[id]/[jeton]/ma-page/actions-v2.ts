@@ -1,5 +1,5 @@
 /**
- * Les actions de l'écran « Ma page » v2 : enregistrer le brouillon, préparer la page (fiche `en_apercu`).
+ * Les actions de l'écran « Ma page web » v2 : enregistrer le brouillon, préparer la page (fiche `en_apercu`).
  *
  * Le brouillon est enregistré AVANT toute validation : rien n'est jamais perdu. Les erreurs reviennent par
  * l'adresse (`?e=code1,code2`) ; aucune donnée personnelle dans Sentry ni dans les journaux.
@@ -14,6 +14,8 @@ import { redirect } from "next/navigation";
 
 import { getClientIp, getClientUserAgent } from "@/lib/client-ip";
 import { lireDossierParLien, type DossierVue } from "@/features/apporteurs-reseau/donnees";
+import { refusActeEnEmprunt } from "@/features/apporteurs-reseau/emprunt/garde-acte";
+import type { ActeInterditEnEmprunt } from "@/features/apporteurs-reseau/emprunt/verification";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { maPageV2Active } from "@/features/apporteurs-reseau/interrupteur-ma-page-v2";
 import { retirerPageEquipeDeLApporteur } from "@/features/apporteurs-reseau/page-equipe-retrait";
@@ -34,7 +36,7 @@ import {
   ficheAUnePhotoUtilisable,
   photoEspaceAReprendre,
 } from "@/features/apporteurs-reseau/page-equipe-photo-espace";
-import { validerApercu } from "@/features/apporteurs-reseau/page-equipe-apercu";
+import { pageDejaEnvoyee, validerApercu } from "@/features/apporteurs-reseau/page-equipe-apercu";
 import { annulerRefus, enregistrerRefus } from "@/features/apporteurs-reseau/page-equipe-refus";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import {
@@ -45,8 +47,10 @@ import {
   joindreSecteurs,
   schemaReponse,
 } from "@/lib/equipe/donnees/questionnaires";
+import { IDS_CHOIX_REDACTION, joindreChoix } from "@/lib/equipe/donnees/choix-redaction";
 import { questionsAmeliorables } from "@/lib/equipe/sections-page";
 import { prisma } from "@/lib/prisma";
+import { demanderPreparation } from "@/server/equipe/chef/demander";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { ecrireTexte, type ClientTextes } from "@/server/equipe/textes/ecrire";
 
@@ -84,6 +88,17 @@ function reponsesDuFormulaire(
     }
     const v = txt(fd, `q_${q.id}`);
     if (v) r[q.id] = v;
+  }
+  // Lot 2b : choix à cliquer. Valeurs hors liste écartées ; listes non affichées (interrupteur éteint) : l'ancien choix reste.
+  const afficheesChoix = fd.get("choix_redaction_present") === "oui";
+  for (const id of IDS_CHOIX_REDACTION) {
+    const v = afficheesChoix
+      ? joindreChoix(
+          id,
+          fd.getAll(`q_${id}`).map((x) => String(x)),
+        )
+      : (ancien[id] ?? "");
+    if (v) r[id] = v;
   }
   // Ancien brouillon (noms de secteur libres, sans case cochée) : le formulaire ne les rend plus, on les garde.
   if (!r["secteurs_choix"] && !ancien["secteurs_choix"]) {
@@ -135,6 +150,20 @@ async function contexte(
 }
 
 /**
+ * « Voir en tant que » sur un apporteur RÉEL : ces actes (consentement de publication, retrait, envoi
+ * de l'aperçu, refus) sont ceux de l'apporteur, même en « Agir comme lui ». Rend l'adresse de retour
+ * (code `?e=emprunt`, message clair) SANS rien écrire ; `null` : l'acte est permis.
+ */
+async function refusEmprunt(
+  ctx: Contexte,
+  fd: FormData,
+  acte: ActeInterditEnEmprunt,
+): Promise<string | null> {
+  const refus = await refusActeEnEmprunt(ctx.dossier.id, txt(fd, "jeton"), acte);
+  return refus ? `${ctx.base}/ma-page?e=emprunt` : null;
+}
+
+/**
  * La photo à enregistrer : le fichier déposé, sinon (choix « garder ») la photo de l'espace relue côté serveur pour CE
  * dossier. `reprise` dit que la photo vient de l'espace : un refus de contrôle devient alors « photo_espace ».
  */
@@ -156,13 +185,45 @@ async function photoAEnregistrer(
   return { photo: espace, reprise: espace !== null };
 }
 
-async function limiteBrouillonAtteinte(dossierId: string): Promise<boolean> {
+/**
+ * Brouillon manuel : une panne du limiteur laisse passer (jamais de réponses perdues). La préparation de la page,
+ * elle, garde « refuser » (elle écrit une fiche).
+ */
+async function limiteBrouillonAtteinte(
+  dossierId: string,
+  surPanne: "laisser-passer" | "refuser" = "laisser-passer",
+): Promise<boolean> {
   const r = await checkRateLimit(`apporteur-page-brouillon:id:${dossierId}`, {
     limit: 30,
     windowSec: 3600,
-    surPanne: "refuser",
+    surPanne,
   });
   return !r.allowed;
+}
+
+/** Limiteur propre à l'enregistrement automatique (une frappe arrêtée = un envoi) : 240 par heure. */
+async function limiteAutoAtteinte(dossierId: string): Promise<boolean> {
+  const r = await checkRateLimit(`apporteur-page-auto:${dossierId}`, {
+    limit: 240,
+    windowSec: 3600,
+    surPanne: "laisser-passer",
+  });
+  return !r.allowed;
+}
+
+const HEURE_PARIS = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: "Europe/Paris",
+  hour: "numeric",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** « 14 h 32 », heure de Paris. */
+function heureAffichee(d: Date): string {
+  const p = HEURE_PARIS.formatToParts(d);
+  const h = p.find((x) => x.type === "hour")?.value ?? "0";
+  const mn = p.find((x) => x.type === "minute")?.value ?? "00";
+  return `${h} h ${mn}`;
 }
 
 function signalerErreur(): void {
@@ -185,7 +246,8 @@ async function traiterBrouillon(fd: FormData): Promise<string> {
       photo,
     });
     if (!r.ok) return `${ctx.base}/ma-page?e=${reprise ? "photo_espace" : r.code}#groupe-photo`;
-    return `${ctx.base}/ma-page?ok=brouillon`;
+    // « Modifier mes réponses » : on reste dans le formulaire (sinon l'ancien aperçu réapparaît).
+    return `${ctx.base}/ma-page?ok=brouillon${fd.get("modifier") === "1" ? "&modifier=1" : ""}`;
   } catch {
     signalerErreur();
     return `${ctx.base}/ma-page?e=erreur`;
@@ -194,6 +256,31 @@ async function traiterBrouillon(fd: FormData): Promise<string> {
 
 export async function enregistrerBrouillonAction(fd: FormData): Promise<void> {
   redirect(await traiterBrouillon(fd));
+}
+
+/**
+ * Enregistrement AUTOMATIQUE (composant `EnregistrementAuto`) : mêmes réponses que « Enregistrer et revenir plus tard »,
+ * sans redirection. Ne lit JAMAIS la photo (ni celle du formulaire, ni celle de l'espace), ni l'accord, ni le
+ * consentement, ni l'IP : le texte seul est écrit, la photo du brouillon reste celle qui y est.
+ */
+export async function enregistrerBrouillonAutoAction(
+  fd: FormData,
+): Promise<{ ok: true; heure: string } | { ok: false }> {
+  try {
+    const { ctx } = await contexte(fd);
+    if (!ctx) return { ok: false };
+    if (await limiteAutoAtteinte(ctx.dossier.id)) return { ok: false };
+    const ancien = await lireBrouillon(ctx.dossier.id);
+    const r = await enregistrerBrouillon(ctx.dossier.id, {
+      reponses: reponsesDuFormulaire(fd, ancien?.reponses ?? {}),
+      afficherVille: fd.get("afficherVille") === "oui",
+      photo: null,
+    });
+    return r.ok ? { ok: true, heure: heureAffichee(new Date()) } : { ok: false };
+  } catch {
+    signalerErreur();
+    return { ok: false };
+  }
 }
 
 /** Codes d'erreur d'un champ refusé par le schéma v2 (jamais de contenu). */
@@ -261,13 +348,46 @@ async function ecrireLesOrigines(
   });
 }
 
+/** Statut actuel de la fiche du dossier (`null` : aucune, ou lecture impossible). Ne lève jamais. */
+async function statutDeLaFiche(apporteurId: string): Promise<string | null> {
+  try {
+    const f = await prisma.teamMember.findUnique({
+      where: { apporteurReseauId: apporteurId },
+      select: { status: true },
+    });
+    return f?.status ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Trace « l'apporteur a repris sa page pendant la relecture », visible en console. Ne lève jamais. */
+async function tracerReprisePendantRelecture(memberId: string): Promise<void> {
+  try {
+    await prisma.teamMemberEvent.create({
+      data: {
+        memberId,
+        action: "reprise_par_apporteur",
+        actor: "espace_apporteur",
+        details: { texte: "L'apporteur a repris sa page pendant la relecture" },
+      },
+    });
+  } catch {
+    // La trace ne bloque jamais la reprise.
+  }
+}
+
 async function traiterPreparation(fd: FormData): Promise<string> {
   const { ctx, retour } = await contexte(fd);
   if (!ctx) return retour;
   const { dossier, base } = ctx;
   const jeton = txt(fd, "jeton");
+  // L'accord de publication et de photo est l'accord de l'apporteur (consentement daté, avec l'IP de
+  // l'auteur de la requête) : jamais posé par l'administrateur. Le brouillon (texte), lui, reste permis.
+  const interdit = await refusEmprunt(ctx, fd, "consentement_publication");
+  if (interdit) return interdit;
   try {
-    if (await limiteBrouillonAtteinte(dossier.id)) return `${base}/ma-page?e=limite`;
+    if (await limiteBrouillonAtteinte(dossier.id, "refuser")) return `${base}/ma-page?e=limite`;
     const ancien = await lireBrouillon(dossier.id);
     const reponses = reponsesDuFormulaire(fd, ancien?.reponses ?? {});
     const afficherVille = fd.get("afficherVille") === "oui";
@@ -303,6 +423,11 @@ async function traiterPreparation(fd: FormData): Promise<string> {
       const v = reponses[q.id];
       if (v) categorie[q.id] = v;
     }
+    for (const id of IDS_CHOIX_REDACTION) {
+      const v = reponses[id];
+      if (v) categorie[id] = v;
+    }
+    const statutAvant = await statutDeLaFiche(dossier.id);
     const r = await demanderMaPage({
       apporteurId: dossier.id,
       jeton,
@@ -340,6 +465,10 @@ async function traiterPreparation(fd: FormData): Promise<string> {
     // Fiche déjà en ligne : rien n'a été modifié.
     if (!r.appliquee) return `${base}/ma-page`;
 
+    // Reprise pendant la relecture : la page quitte la file « à relire » ; l'équipe le voit dans l'historique
+    // de la fiche (aucun e-mail à l'apporteur).
+    if (statutAvant === "a_valider") await tracerReprisePendantRelecture(r.memberId);
+
     // 4. Les textes d'origine (une seule transaction), puis le brouillon est vidé.
     try {
       await ecrireLesOrigines(r.memberId, textesAmeliorables({ ...reponses }));
@@ -348,6 +477,13 @@ async function traiterPreparation(fd: FormData): Promise<string> {
       return `${base}/ma-page?e=erreur`;
     }
     await viderBrouillon(dossier.id);
+    // Lot 5 « Ma page web » : fiche avec accord v3 (lu en base) ET `equipe.preparation_auto` allumé = l'équipe d'agents
+    // IA la prépare. Éteint ou accord v2 : rien ne change (aperçu, puis Will). Ne lève jamais, ne publie jamais.
+    await demanderPreparation({
+      memberId: r.memberId,
+      origine: "preparation_apporteur",
+      demandePar: "personne",
+    }).catch(() => undefined);
     return `${base}/ma-page`;
   } catch {
     signalerErreur();
@@ -359,10 +495,12 @@ export async function preparerMaPageAction(fd: FormData): Promise<void> {
   redirect(await traiterPreparation(fd));
 }
 
-/** « Oui, retirer ma page » : la fonction unique de retrait, motif « personne » (immédiat). */
+/** « Oui, retirer ma page web » : la fonction unique de retrait, motif « personne » (immédiat). */
 export async function retirerMaPageAction(fd: FormData): Promise<void> {
   const { ctx, retour } = await contexte(fd, { exigerInterrupteur: false });
   if (!ctx) redirect(retour);
+  const interdit = await refusEmprunt(ctx, fd, "retrait_ma_page");
+  if (interdit) redirect(interdit);
   try {
     const r = await retirerPageEquipeDeLApporteur(ctx.dossier.id, "personne");
     if (r.etat === "retiree" || r.etat === "aucune_fiche")
@@ -378,6 +516,8 @@ export async function retirerMaPageAction(fd: FormData): Promise<void> {
 export async function refuserMaPageAction(fd: FormData): Promise<void> {
   const { ctx, retour } = await contexte(fd);
   if (!ctx) redirect(retour);
+  const interdit = await refusEmprunt(ctx, fd, "refus_ma_page");
+  if (interdit) redirect(interdit);
   try {
     await enregistrerRefus(ctx.dossier.id, "espace");
   } catch {
@@ -387,10 +527,12 @@ export async function refuserMaPageAction(fd: FormData): Promise<void> {
   redirect(`${ctx.base}/ma-page`);
 }
 
-/** « Finalement, je souhaite créer ma page » : le refus n'est plus actif ; le brouillon réapparaît. */
+/** « Finalement, je souhaite créer ma page web » : le refus n'est plus actif ; le brouillon réapparaît. */
 export async function annulerRefusAction(fd: FormData): Promise<void> {
   const { ctx, retour } = await contexte(fd);
   if (!ctx) redirect(retour);
+  const interdit = await refusEmprunt(ctx, fd, "annulation_refus_ma_page");
+  if (interdit) redirect(interdit);
   try {
     await annulerRefus(ctx.dossier.id);
   } catch {
@@ -407,11 +549,18 @@ export async function annulerRefusAction(fd: FormData): Promise<void> {
 export async function validerApercuAction(fd: FormData): Promise<void> {
   const { ctx, retour } = await contexte(fd);
   if (!ctx) redirect(retour);
+  const interdit = await refusEmprunt(ctx, fd, "validation_apercu");
+  if (interdit) redirect(interdit);
+  let envoyee = false;
   try {
-    await validerApercu(ctx.dossier);
+    const r = await validerApercu(ctx.dossier);
+    // Double clic : le premier a envoyé, le second ne fait rien. On ne dit « envoyée » que si la base le confirme.
+    envoyee = r.appliquee || (await pageDejaEnvoyee(ctx.dossier));
   } catch {
     signalerErreur();
     redirect(`${ctx.base}/ma-page?e=erreur`);
   }
-  redirect(`${ctx.base}/ma-page?ok=envoye`);
+  // Pas envoyée et pas en erreur (par ex. la fiche est passée « en préparation » entre l'affichage et le clic) :
+  // on revient à l'écran, qui montre l'état réel, sans code d'erreur.
+  redirect(envoyee ? `${ctx.base}/ma-page?ok=envoye` : `${ctx.base}/ma-page`);
 }

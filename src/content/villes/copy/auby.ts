@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AUBY_COPY: VilleCopy = {
   pitchFr:
-    "Auby (59), commune française du département du Nord (région Hauts-de-France) au nord de l'agglomération de Douai, conserve un héritage industriel métallurgique majeur (production de zinc, sidérurgie) et un tissu PME industriel actif. Tissu TPE artisanat BTP, PME industrie métallurgique et sous-traitance, commerces de proximité, services aux entreprises de la Douaisis. Axion-IA y travaille avec les organisations du territoire.",
+    "Auby (59), commune française du département du Nord (région Hauts-de-France) au nord de l'agglomération de Douai, conserve un héritage industriel métallurgique majeur (production de zinc, sidérurgie) et un tissu PME industriel actif. Tissu TPE artisanat BTP, PME industrie métallurgique et sous-traitance, commerces de proximité, services aux entreprises de la Douaisis. Axion-IA.com y travaille avec les organisations du territoire.",
   pitchEn:
-    "Auby (59), commune française du département du Nord (région Hauts-de-France) au nord de l'agglomération de Douai, conserve un héritage industriel métallurgique majeur (production de zinc, sidérurgie) et un tissu PME industriel actif. Tissu TPE artisanat BTP, PME industrie métallurgique et sous-traitance, commerces de proximité, services aux entreprises de la Douaisis. Axion-IA y travaille avec les organisations du territoire.",
+    "Auby (59), commune française du département du Nord (région Hauts-de-France) au nord de l'agglomération de Douai, conserve un héritage industriel métallurgique majeur (production de zinc, sidérurgie) et un tissu PME industriel actif. Tissu TPE artisanat BTP, PME industrie métallurgique et sous-traitance, commerces de proximité, services aux entreprises de la Douaisis. Axion-IA.com y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Auby (59). Nous accompagnons tous types d'activités : TPE artisans BTP de l'agglomération de Douai, PME industrie métallurgique (zinc, sidérurgie) et sous-traitance, commerçants, services aux entreprises de la Douaisis et du Nord.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Auby (59). Nous accompagnons tous types d'activités : TPE artisans BTP de l'agglomération de Douai, PME industrie métallurgique (zinc, sidérurgie) et sous-traitance, commerçants, services aux entreprises de la Douaisis et du Nord.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Auby (59). Nous accompagnons tous types d'activités : TPE artisans BTP de l'agglomération de Douai, PME industrie métallurgique (zinc, sidérurgie) et sous-traitance, commerçants, services aux entreprises de la Douaisis et du Nord.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Auby (59). Nous accompagnons tous types d'activités : TPE artisans BTP de l'agglomération de Douai, PME industrie métallurgique (zinc, sidérurgie) et sous-traitance, commerçants, services aux entreprises de la Douaisis et du Nord.",
   seoHook: "artisanat & industrie métallurgique",
   ecosystemFr:
     "Auby est positionnée à 10 min nord de Douai et 30 min sud-ouest de Lille, intégrée à la Communauté d'agglomération du Douaisis. Héritage industriel métallurgique structurant (production de zinc historique, sidérurgie) et tissu PME industriel actif autour de la sous-traitance, logistique, BTP. Accès A21 vers Lille (30 min) et Valenciennes, A1 vers Paris. Bassin minier Nord-Pas-de-Calais (UNESCO) à proximité.",
@@ -48,8 +48,8 @@ export const AUBY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Auby et agglomération de Douai ?",
-      a: "Oui, Axion-IA intervient à Auby et tout l'agglomération de Douai (Douai, Flers-en-Escrebieux, Roost-Warendin, Lambres-lez-Douai). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Auby et agglomération de Douai ?",
+      a: "Oui, Axion-IA.com intervient à Auby et tout l'agglomération de Douai (Douai, Flers-en-Escrebieux, Roost-Warendin, Lambres-lez-Douai). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les artisans BTP de la Douaisis ?",

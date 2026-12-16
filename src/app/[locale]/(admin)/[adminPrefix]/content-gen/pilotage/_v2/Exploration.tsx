@@ -11,6 +11,7 @@ import {
   AdminTable,
 } from "@/components/admin/ui";
 import type { AdminTableColumn } from "@/components/admin/ui";
+import type { VueSortiesPlan } from "@/server/seo-pilotage/lecture-unique/sorties-plan";
 import type {
   LigneFamilleInventaire,
   VueInventaire,
@@ -44,10 +45,90 @@ const voulues = (l: LigneFamilleInventaire): number =>
 const dateFr = (jour: string): string =>
   `${jour.slice(8, 10)}/${jour.slice(5, 7)}/${jour.slice(0, 4)}`;
 
+const CAUSES: Readonly<Record<string, string>> = {
+  retrait_base: "Page retirée en base",
+  interrupteur: "Interrupteur (anglais désactivé)",
+  noindex: "Page passée en noindex",
+  inconnue: "Cause inconnue",
+};
+
+/** Date du dernier plan sain relevé + signal si le registre plein a laissé des sorties non inscrites. */
+function ReleveSain({ sorties }: { readonly sorties: VueSortiesPlan }) {
+  return (
+    <>
+      {sorties.dernierJour ? (
+        <p className="text-sm">Dernier relevé sain : {dateFr(sorties.dernierJour)}</p>
+      ) : null}
+      {sorties.ignorees > 0 ? (
+        <p className="text-sm">
+          Le registre est plein : {nombre(sorties.ignorees)} sorties du dernier jour ne sont pas
+          listées (elles sont comptées dans le nombre du jour).
+        </p>
+      ) : null}
+    </>
+  );
+}
+
+function SortiesDuPlan({ sorties }: { readonly sorties: VueSortiesPlan | null | undefined }) {
+  if (sorties === undefined) return null;
+  return (
+    <section aria-labelledby="expl-sorties" className="space-y-2">
+      <h2 id="expl-sorties" className="text-base font-semibold">
+        Sorties du plan
+      </h2>
+      {sorties === null ? (
+        <p className="text-sm">
+          Aucune sortie relevée pour l&apos;instant (le registre n&apos;a pas encore passé, ou
+          n&apos;a pas pu être lu). Ce n&apos;est pas un zéro.
+        </p>
+      ) : sorties.total === 0 ? (
+        <>
+          <p className="text-sm">Aucune adresse n&apos;est sortie du plan du site.</p>
+          <ReleveSain sorties={sorties} />
+        </>
+      ) : (
+        <>
+          <ReleveSain sorties={sorties} />
+          <p className="text-sm">
+            {nombre(sorties.total)}{" "}
+            {sorties.total > 1 ? "adresses sont sorties" : "adresse est sortie"} du plan du site ;
+            la cause indiquée est présumée, jamais une certitude.
+            {sorties.tronquee
+              ? ` Les ${nombre(sorties.lignes.length)} plus récentes sont listées.`
+              : ""}
+          </p>
+          <AdminTable
+            columns={[
+              { key: "a", header: "Adresse", cell: (l: LigneSortieAffichee) => l.adresse },
+              {
+                key: "d",
+                header: "Sortie le",
+                cell: (l: LigneSortieAffichee) => dateFr(l.sortieLe),
+              },
+              {
+                key: "c",
+                header: "Cause présumée",
+                cell: (l: LigneSortieAffichee) => CAUSES[l.cause] ?? l.cause,
+              },
+            ]}
+            rows={sorties.lignes as LigneSortieAffichee[]}
+            getRowId={(l) => l.adresse}
+            caption="Adresses sorties du plan du site, avec leur cause présumée"
+          />
+        </>
+      )}
+    </section>
+  );
+}
+type LigneSortieAffichee = VueSortiesPlan["lignes"][number];
+
 export function Exploration({
   inventaire,
   adminPrefix,
+  sorties,
 }: {
+  /** Liste « Sorties du plan » ; `undefined` = non chargée (rien affiché), `null` = illisible. */
+  readonly sorties?: VueSortiesPlan | null | undefined;
   /** `null` = illisible, vide ou pas encore passé : jamais un zéro. */
   readonly inventaire: VueInventaire | null | undefined;
   readonly adminPrefix: string;
@@ -114,6 +195,7 @@ export function Exploration({
           Google tient pour « noindex »).
         </p>
       </section>
+      <SortiesDuPlan sorties={sorties} />
       <AdminCard variant="compact" as="section">
         <div className="space-y-1">
           <h2 className="text-base font-semibold">À classer</h2>

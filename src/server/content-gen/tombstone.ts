@@ -38,8 +38,8 @@ export interface ArticleTombstone {
 
 /**
  * Cherche un article disparu (archived ou rollback draft) par slug FR.
- * Retourne `null` si introuvable (true 404) ou si l'article est toujours
- * publié (le caller appelle d'abord findArticleBySlug, ce helper est un
+ * Retourne `null` si introuvable (true 404), si l'article n'a jamais été publié
+ * (publishedAt nul) ou s'il est toujours publié (le caller appelle d'abord findArticleBySlug, ce helper est un
  * fallback explicite).
  */
 export async function findArticleTombstone(slug: string): Promise<ArticleTombstone | null> {
@@ -49,6 +49,9 @@ export async function findArticleTombstone(slug: string): Promise<ArticleTombsto
       locale: "fr",
       article: {
         status: { in: ["archived", "draft"] },
+        // Un brouillon jamais publié n'a jamais eu d'URL publique : 404, pas « Ressource retirée »
+        // avec son titre (soft-404 + fuite du titre d'un brouillon).
+        publishedAt: { not: null },
       },
     },
     include: { article: true },

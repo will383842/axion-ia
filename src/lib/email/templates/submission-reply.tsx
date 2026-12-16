@@ -3,6 +3,14 @@
 // Branded Axion-IA. Template appelé par l'email-worker via le job
 // `"submission-reply"`. Le body est un markdown léger fourni par Will dans
 // l'admin, rendu en HTML (paragraphes + bold + italic + liens simples).
+//
+// Lot L3b : pour un CLIENT, la réponse est une LETTRE PERSONNELLE. Ni bandeau d'avis, ni réseaux
+// sociaux, ni lien de suivi : un seul lien d'action (le bouton vers /appel, sans paramètre), et la
+// signature de la charte (« Axion-IA.com, start-up française »). Famille « C » : c'est elle qui ne
+// rend pas le logo cliquable, donc le bouton reste le seul lien hors pied légal. Seuls les NOUVEAUX
+// envois changent (le HTML des anciens est figé en base). Le gabarit est déjà connu du worker
+// (registre `index.tsx`) : aucun nouveau gabarit, aucune charge nouvelle. L'habillage apporteur
+// reste celui d'avant (famille « B »).
 
 import { Hr, Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
@@ -12,13 +20,19 @@ import { EmailLayout, emailStyles } from "./_layout";
 // chantier recrutement en réclamait une troisième ; c'était le bon moment pour
 // n'en garder qu'une.
 import { paragraphes, preEnTeteDepuisCorps, rendreParagraphe } from "./_markdown-leger";
+import { corpsEnTexte, type CorpsReponse, type EnLigneCorps } from "../corps-reponse";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
   /** Sujet pré-rendu (h1 du mail). */
   subject: string;
   /** Body en markdown léger (paragraphes + ** + * + [link](url)). */
-  bodyMarkdown: string;
+  bodyMarkdown?: string;
+  /**
+   * Corps écrit dans l'éditeur de la console (document validé par `analyserCorps`). Prioritaire
+   * sur `bodyMarkdown`, gardé pour les réponses déjà enregistrées.
+   */
+  corps?: CorpsReponse;
   /** Signature optionnelle (défaut "Williams Jullin"). */
   signature?: string;
   /** Excerpt optionnel du message original du user (style "quote" mail). */
@@ -31,6 +45,51 @@ interface Payload {
    * Absent : réponse à un client, inchangée.
    */
   apporteur?: boolean;
+}
+
+/** Rend un fragment du document de l'éditeur : texte échappé par React, marques en balises. */
+function rendreEnLigne(n: EnLigneCorps, cle: number): React.ReactNode {
+  if (n.type === "hardBreak") return <br key={cle} />;
+  let noeud: React.ReactNode = n.text;
+  for (const m of n.marks ?? []) {
+    if (m.type === "bold") noeud = <strong>{noeud}</strong>;
+    else if (m.type === "italic") noeud = <em>{noeud}</em>;
+    else
+      noeud = (
+        <a
+          href={m.attrs.href}
+          style={{ color: emailStyles.COLORS.accent, textDecoration: "underline" }}
+        >
+          {noeud}
+        </a>
+      );
+  }
+  return <span key={cle}>{noeud}</span>;
+}
+
+function CorpsDocument({ corps }: { corps: CorpsReponse }) {
+  return (
+    <>
+      {(corps.content ?? []).map((b, i) =>
+        b.type === "paragraph" ? (
+          <Text key={i} style={emailStyles.paragraphStyle}>
+            {(b.content ?? []).map(rendreEnLigne)}
+          </Text>
+        ) : (
+          <ul key={i} style={{ ...emailStyles.paragraphStyle, paddingLeft: "22px" }}>
+            {b.content.map((e, j) => (
+              <li key={j} style={{ margin: "0 0 6px 0" }}>
+                {e.content.flatMap((p, k) => [
+                  ...(k > 0 ? [<br key={`sep-${k}`} />] : []),
+                  ...(p.content ?? []).map((n, m) => rendreEnLigne(n, k * 1000 + m)),
+                ])}
+              </li>
+            ))}
+          </ul>
+        ),
+      )}
+    </>
+  );
 }
 
 export const submissionReplySubject = (
@@ -50,9 +109,9 @@ export function SubmissionReplyEmail({
 }) {
   const p = payload as unknown as Payload;
   // Signature : « Williams » (JAMAIS « Williams Jullin » — règle de marque).
-  const signature = p.signature ?? "Williams\nAxion-IA.com · cabinet IA opérationnel";
+  const signature = p.signature ?? "Williams\nAxion-IA.com, start-up française";
   const [sigName, ...sigRest] = signature.split("\n");
-  const paragraphs = paragraphes(p.bodyMarkdown);
+  const paragraphs = p.corps ? [] : paragraphes(p.bodyMarkdown ?? "");
   const isEn = locale === "en";
   // Pré-en-tête (§3.5) : l'objet de ce message est SAISI par l'admin, et le
   // pré-en-tête le recopiait à l'identique — Gmail affichait donc deux fois la
@@ -64,7 +123,7 @@ export function SubmissionReplyEmail({
   // des astérisques ; et un repli couvre le corps vide, car un pré-en-tête vide
   // laisse Gmail afficher le début du HTML à la place.
   const preEnTete = preEnTeteDepuisCorps(
-    p.bodyMarkdown,
+    p.corps ? corpsEnTexte(p.corps) : (p.bodyMarkdown ?? ""),
     isEn ? "A reply from Williams." : "Une réponse de Williams.",
   );
 
@@ -72,21 +131,23 @@ export function SubmissionReplyEmail({
 
   return (
     <EmailLayout
-      famille="B"
+      famille={apporteur ? "B" : "C"}
       preview={preEnTete}
       title={p.subject}
       locale={locale}
       eyebrow={isEn ? "A note from Williams" : "Un mot de Williams"}
+      sansReseauxSociaux
       {...(apporteur
-        ? { sansReseauxSociaux: true }
+        ? {}
         : {
             cta: {
               label: isEn ? "Book a call" : "Réserver un appel",
+              // Sans paramètre de suivi (ni `depuis`, ni `utm_`) : c'est une lettre.
               href: `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com"}/fr/appel`,
             },
-            trust: true,
           })}
     >
+      {p.corps ? <CorpsDocument corps={p.corps} /> : null}
       {paragraphs.map((para, i) => (
         <Text key={i} style={emailStyles.paragraphStyle}>
           {rendreParagraphe(para)}

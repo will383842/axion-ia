@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  agregerRefusRecherche,
   agregerRobots,
   classerUserAgent,
   familleDeChemin,
@@ -52,7 +53,10 @@ describe("famille de chemin", () => {
     ["/fr/faq", "faq"],
     ["/robots.txt", "technique"],
     ["/sitemap-index.xml", "technique"],
-    ["/llms.txt", "technique"],
+    ["/llms.txt", "fichiers-ia"],
+    ["/llms-full.txt", "fichiers-ia"],
+    ["/api/markdown/faq/x", "fichiers-ia"],
+    ["/robots.txt", "technique"],
     ["/", "accueil"],
     ["", "autre"],
     ["/fr/inconnu-total", "autre"],
@@ -115,5 +119,57 @@ describe("agrégat : jamais d'IP, jamais de user-agent brut", () => {
   it("tolère des lignes malformées", () => {
     expect(agregerRobots([null, {}, { date: 3 }] as never)).toEqual([]);
     expect(agregerRobots(undefined as never)).toEqual([]);
+  });
+});
+
+describe("P-obs-7 : nouveaux robots", () => {
+  it.each([
+    [
+      "Mozilla/5.0 (Macintosh) Version/17 Safari/605 (Applebot/0.1; +http://www.apple.com/go/applebot)",
+      "applebot",
+      "recherche",
+    ],
+    ["Mozilla/5.0 (compatible; GoogleOther)", "googleother", "entrainement"],
+    ["Google-CloudVertexBot", "google-cloudvertexbot", "utilisateur"],
+    ["Mozilla/5.0 (compatible; OAI-AdsBot/1.0)", "oai-adsbot", "utilisateur"],
+  ])("%s → %s", (ua, robot, famille) => {
+    expect(classerUserAgent(ua)).toEqual({ robot, famille });
+  });
+
+  it("Google-Extended n'est pas un agent : jamais listé", () => {
+    expect(ROBOTS_IA.some((r) => /google-extended/i.test(r.jeton))).toBe(false);
+    expect(classerUserAgent("Google-Extended")).toBeNull();
+  });
+
+  it("llms.txt est compté à part des fichiers techniques", () => {
+    const r = agregerRobots([
+      { date: "2026-12-15", userAgent: "GPTBot/1.2", chemin: "/llms.txt", nombre: 3 },
+      { date: "2026-12-15", userAgent: "GPTBot/1.2", chemin: "/llms-full.txt?x=1", nombre: 2 },
+      { date: "2026-12-15", userAgent: "GPTBot/1.2", chemin: "/robots.txt", nombre: 4 },
+    ]);
+    expect(r.map((l) => [l.familleChemin, l.nombre])).toEqual([
+      ["fichiers-ia", 5],
+      ["technique", 4],
+    ]);
+  });
+});
+
+describe("P-obs-7 : refus des robots de recherche", () => {
+  it("ne retient que la famille recherche, compte 403 et 429", () => {
+    const l = (userAgent: string, statut: number, nombre: number) => ({
+      date: "2026-12-15",
+      userAgent,
+      chemin: "/fr",
+      nombre,
+      statut,
+    });
+    expect(
+      agregerRefusRecherche([
+        l("OAI-SearchBot/1.0", 200, 18),
+        l("OAI-SearchBot/1.0", 403, 1),
+        l("OAI-SearchBot/1.0", 429, 1),
+        l("GPTBot/1.2", 403, 50),
+      ]),
+    ).toEqual([{ robot: "oai-searchbot", requetes: 20, refus: 2 }]);
   });
 });

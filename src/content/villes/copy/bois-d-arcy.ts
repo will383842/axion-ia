@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BOIS_D_ARCY_COPY: VilleCopy = {
   pitchFr:
-    "Bois-d'Arcy (78), commune résidentielle des Yvelines à l'ouest immédiat de Versailles, accueille un tissu de TPE/PME tertiaires, artisans, commerces de proximité, professions libérales et services aux particuliers. Zone d'activités proche de Saint-Quentin-en-Yvelines. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Bois-d'Arcy (78), commune résidentielle des Yvelines à l'ouest immédiat de Versailles, accueille un tissu de TPE/PME tertiaires, artisans, commerces de proximité, professions libérales et services aux particuliers. Zone d'activités proche de Saint-Quentin-en-Yvelines. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Bois-d'Arcy (78), commune résidentielle des Yvelines à l'ouest immédiat de Versailles, accueille un tissu de TPE/PME tertiaires, artisans, commerces de proximité, professions libérales et services aux particuliers. Zone d'activités proche de Saint-Quentin-en-Yvelines. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Bois-d'Arcy (78), commune résidentielle des Yvelines à l'ouest immédiat de Versailles, accueille un tissu de TPE/PME tertiaires, artisans, commerces de proximité, professions libérales et services aux particuliers. Zone d'activités proche de Saint-Quentin-en-Yvelines. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bois-d'Arcy (78). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, commerçants de proximité, professions libérales, indépendants et entreprises de la zone Saint-Quentin-en-Yvelines ouest.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bois-d'Arcy (78). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, commerçants de proximité, professions libérales, indépendants et entreprises de la zone Saint-Quentin-en-Yvelines ouest.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bois-d'Arcy (78). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, commerçants de proximité, professions libérales, indépendants et entreprises de la zone Saint-Quentin-en-Yvelines ouest.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bois-d'Arcy (78). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, commerçants de proximité, professions libérales, indépendants et entreprises de la zone Saint-Quentin-en-Yvelines ouest.",
   seoHook: "artisanat second & services tertiaires",
   ecosystemFr:
     "Bois-d'Arcy est une commune résidentielle située entre Versailles et Saint-Quentin-en-Yvelines. Tissu économique mixte : TPE artisans (BTP, second œuvre), PME tertiaires, commerces de centre-ville, professions libérales, services aux particuliers. Proximité des zones d'activités de Saint-Quentin-en-Yvelines (technopôle, bureaux) et de Versailles (tourisme, administration).",
@@ -48,8 +48,8 @@ export const BOIS_D_ARCY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bois-d'Arcy et secteur Versailles ?",
-      a: "Oui, Axion-IA intervient à Bois-d'Arcy et tout le secteur Versailles / Saint-Quentin-en-Yvelines (Fontenay-le-Fleury, Saint-Cyr-l'École, Montigny-le-Bretonneux, Villepreux). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Bois-d'Arcy et secteur Versailles ?",
+      a: "Oui, Axion-IA.com intervient à Bois-d'Arcy et tout le secteur Versailles / Saint-Quentin-en-Yvelines (Fontenay-le-Fleury, Saint-Cyr-l'École, Montigny-le-Bretonneux, Villepreux). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les TPE artisans BTP à Bois-d'Arcy ?",
@@ -65,7 +65,7 @@ export const BOIS_D_ARCY_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous aussi à Saint-Quentin-en-Yvelines ?",
-      a: "Oui, Axion-IA couvre tout le périmètre SQY et Versailles : Montigny-le-Bretonneux, Guyancourt, Trappes, Élancourt, Villepreux, Fontenay-le-Fleury.",
+      a: "Oui, Axion-IA.com couvre tout le périmètre SQY et Versailles : Montigny-le-Bretonneux, Guyancourt, Trappes, Élancourt, Villepreux, Fontenay-le-Fleury.",
     },
   ],
 };

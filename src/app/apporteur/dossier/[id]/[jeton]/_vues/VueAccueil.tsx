@@ -30,10 +30,7 @@ import {
   piecesDeposables,
   valeursDuContrat,
 } from "@/features/apporteurs-reseau/signature";
-import {
-  lireProchainRendezVous,
-  lireStatsEspace,
-} from "@/features/apporteurs-reseau/stats-espace-lecture";
+import { lireStatsEspace } from "@/features/apporteurs-reseau/stats-espace-lecture";
 
 import { BarresMois } from "../BarresMois";
 import {
@@ -53,8 +50,10 @@ import { DepotPiece } from "../DepotPiece";
 import { DossierEnLigne, type DossierPublic } from "../DossierEnLigne";
 import { EspaceCadre } from "../EspaceCadre";
 import { TEXTES } from "../textes";
-import { texteEtat as texteEtatDeclaration } from "../textes-declaration";
+import { texteEtatAvecReste } from "../textes-declaration";
 import { TEXTES_ESPACE } from "../textes-espace";
+import { lireVueEmail } from "../changement-email-lecture";
+import { MonAdresseEmail } from "../MonAdresseEmail";
 import { MonCompteBancaire, type VueCompte } from "../MonCompteBancaire";
 import { lireSectionCompte } from "@/features/apporteurs-reseau/changement-iban-espace-lecture";
 import { dateReponseAuPlusTot } from "@/features/apporteurs-reseau/changement-iban-espace";
@@ -219,7 +218,7 @@ function Action({
   );
 }
 
-/** Le corps de l'accueil simplifié : à faire maintenant, que voulez-vous faire, premier jour, où en sont mes entreprises. */
+/** Le corps de l'accueil simplifié : à faire maintenant, que voulez-vous faire, où en sont mes entreprises. */
 function AccueilSimple({
   dossier,
   contexte,
@@ -230,7 +229,6 @@ function AccueilSimple({
   commissions,
   prochainVirement,
   declarations,
-  prochainRdv,
   pourDemarrer,
 }: {
   dossier: DossierVue;
@@ -245,7 +243,6 @@ function AccueilSimple({
     montants: { htCents: number } | null;
   } | null;
   declarations: Awaited<ReturnType<typeof lireDeclarationsDe>>;
-  prochainRdv: { denomination: string; le: Date } | null;
   /** « Pour démarrer » (DS-26) : les trois étapes, `null` en console (lecture seule, aucun lien). */
   pourDemarrer: readonly EtapeEtat[] | null;
 }) {
@@ -348,51 +345,6 @@ function AccueilSimple({
         </div>
       </section>
 
-      {declarations.length === 0 ? (
-        <section
-          aria-labelledby="premier-jour"
-          className="bg-paper border-terracotta mt-6 rounded-2xl border-2 p-5 text-[18px]"
-          data-premier-jour=""
-        >
-          <h2 id="premier-jour" className="font-serif text-[24px] font-medium">
-            {ACCUEIL.jourTitre}
-          </h2>
-          <ol className="mt-2 grid gap-1">
-            <li>
-              {lienDocument(contexte, "/guide") ? (
-                <a
-                  href={lienDocument(contexte, "/guide") ?? undefined}
-                  target="_blank"
-                  rel="noopener"
-                  className={`${LIEN} text-[18px]`}
-                >
-                  {ACCUEIL.jour1}
-                </a>
-              ) : (
-                <p className="py-2">
-                  <LienInerte texte={ACCUEIL.jour1} />
-                </p>
-              )}
-            </li>
-            {aDesFiches ? (
-              <li>
-                <a
-                  href={lienOnglet(contexte, "/supports#remettre")}
-                  className={`${LIEN} text-[18px]`}
-                >
-                  {ACCUEIL.jour2}
-                </a>
-              </li>
-            ) : null}
-            <li>
-              <a href={`${base}/entreprises#declarer`} className={`${LIEN} text-[18px]`}>
-                {ACCUEIL.jour3}
-              </a>
-            </li>
-          </ol>
-        </section>
-      ) : null}
-
       <section aria-labelledby="mes-entreprises" className="mt-6">
         <h2 id="mes-entreprises" className="font-serif text-[24px] font-medium">
           {ACCUEIL.entreprisesTitre}
@@ -408,17 +360,12 @@ function AccueilSimple({
               >
                 <p className="min-w-0 text-[18px] font-bold break-words">{d.denomination}</p>
                 <span className="text-fg-soft min-w-0 text-right text-[18px] font-semibold">
-                  {texteEtatDeclaration(d.etat, d.jusquAu, jourParis)}
+                  {texteEtatAvecReste(d.etat, d.jusquAu, d.joursRestants, jourParis)}
                 </span>
               </li>
             ))}
           </ul>
         )}
-        {prochainRdv ? (
-          <p className="mt-3 text-[18px]">
-            {ACCUEIL.prochainRdv(prochainRdv.denomination, jourParis(prochainRdv.le))}
-          </p>
-        ) : null}
         <a href={lienOnglet(contexte, "/entreprises")} className={`${LIEN} mt-2 text-[18px]`}>
           {ACCUEIL.toutesLesEntreprises} →
         </a>
@@ -430,9 +377,12 @@ function AccueilSimple({
 export async function VueAccueil({
   dossier,
   contexte,
+  codeEmail,
 }: {
   dossier: DossierVue;
   contexte: ContexteEspace;
+  /** La valeur de `?email=` (retour de « Mon adresse e-mail ») : un code fermé, jamais une adresse. */
+  codeEmail?: string;
 }): Promise<React.JSX.Element | null> {
   // MODE RESTREINT (2026-10-07) : retiré du réseau ou contrat résilié, avec de l'argent
   // encore en jeu. Seul le dépôt des attestations de vigilance reste ouvert — ni signature,
@@ -541,9 +491,9 @@ export async function VueAccueil({
       declarations,
       espaceCommissions,
       stats,
-      prochainRdv,
       pagePossible,
       demandesAccueil,
+      vueEmail,
     ] = await Promise.all([
       // Les attestations ne sont « demandées » qu'à l'approche du seuil : avant, pas de dépôt proposé.
       vigilanceDemandeeA(dossier.id),
@@ -558,15 +508,25 @@ export async function VueAccueil({
         ? lireEspaceCommissions({ id: dossier.id, regimeTva: dossier.regimeTva }, maintenant)
         : Promise.resolve(null),
       commissions ? lireStatsEspace(dossier.id, maintenant, 12) : Promise.resolve(null),
-      lireProchainRendezVous(dossier.id, maintenant),
-      // « Ma page sur le site » : proposée seulement si la clause est en vigueur pour ce contrat.
+      // « Ma page web » : proposée seulement si la clause est en vigueur pour ce contrat.
       pageEquipeDemandable(dossier),
       // DEM-1e : lien et encart seulement pour la personne elle-même, et seulement si
       // `equipe.fenetre_rappel` est allumé (éteint : le HTML d'avant, à l'identique).
       contexte.mode === "apporteur"
         ? lireAccueilDemandes(dossier.id, maintenant)
         : Promise.resolve(null),
+      // « Mon adresse e-mail » : interrupteur éteint, `null` sans rien lire (l'écran n'apparaît pas).
+      lireVueEmail(dossier.id),
     ]);
+    const blocEmail = vueEmail ? (
+      <MonAdresseEmail
+        id={dossier.id}
+        jeton={contexte.mode === "apporteur" ? contexte.jeton : null}
+        vue={vueEmail}
+        {...(codeEmail !== undefined ? { code: codeEmail } : {})}
+        console={estConsole(contexte)}
+      />
+    ) : null;
 
     // Le virement annoncé le plus proche : celui dont l'échéance vient en premier.
     const virements = espaceCommissions
@@ -609,7 +569,6 @@ export async function VueAccueil({
             commissions={commissions}
             prochainVirement={prochainVirement}
             declarations={declarations}
-            prochainRdv={prochainRdv}
             pourDemarrer={pourDemarrer}
           />
           {contexte.mode === "apporteur" ? (
@@ -674,6 +633,7 @@ export async function VueAccueil({
                 <CompteEtat vue={sectionCompte} />
               )
             ) : null}
+            {blocEmail}
           </div>
           {dossier.aContratSigne ? (
             estConsole(contexte) ? (
@@ -804,16 +764,6 @@ export async function VueAccueil({
               {stats.verseCentsPeriode > 0 ? euros(stats.verseCentsPeriode) : "—"}
             </Vignette>
           ) : null}
-          <Vignette libelle="Prochain rendez-vous" fond="bg-sand text-fg">
-            {prochainRdv ? (
-              <>
-                <p className="truncate">{prochainRdv.denomination}</p>
-                <p className="text-[14px] font-semibold">{jourParis(prochainRdv.le)}</p>
-              </>
-            ) : (
-              "—"
-            )}
-          </Vignette>
         </section>
 
         {/* 4. Les versements des six derniers mois, et le détail dans l'onglet « Stats ». */}
@@ -847,7 +797,7 @@ export async function VueAccueil({
                 >
                   <p className="min-w-0 text-[17px] font-bold break-words">{d.denomination}</p>
                   <span className="text-fg-soft min-w-0 text-right text-[18px] font-semibold">
-                    {texteEtatDeclaration(d.etat, d.jusquAu, jourParis)}
+                    {texteEtatAvecReste(d.etat, d.jusquAu, d.joursRestants, jourParis)}
                   </span>
                 </li>
               ))}
@@ -876,7 +826,7 @@ export async function VueAccueil({
           <LienReglementsPassesConsole />
         )}
 
-        {/* 6 ter. Ma page sur le site (lot 39) : un seul bloc, vers l'écran dédié. */}
+        {/* 6 ter. Ma page web (lot 39) : un seul bloc, vers l'écran dédié. */}
         {pagePossible ? (
           <section className="bg-paper border-border mt-6 rounded-2xl border p-4">
             <h2 className="font-serif text-[22px] font-medium">{TEXTES_PAGE.titre}</h2>
@@ -908,6 +858,7 @@ export async function VueAccueil({
             <CompteEtat vue={sectionCompte} />
           )
         ) : null}
+        {blocEmail}
         {dossier.aContratSigne ? (
           estConsole(contexte) ? (
             <p className="mt-5 text-[17px] font-bold">

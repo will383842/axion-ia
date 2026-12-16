@@ -32,8 +32,8 @@ export const FAQ_CATEGORY_RESOURCES: Record<string, ReadonlyArray<FaqResourceLin
   general: [
     {
       href: "/a-propos",
-      labelFr: "À propos d'Axion-IA",
-      labelEn: "About Axion-IA",
+      labelFr: "À propos d'Axion-IA.com",
+      labelEn: "About Axion-IA.com",
       descFr: "Mission, approche et périmètre d'intervention.",
       descEn: "Mission, approach and scope of work.",
     },

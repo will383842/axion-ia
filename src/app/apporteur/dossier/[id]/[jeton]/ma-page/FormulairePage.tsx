@@ -1,7 +1,7 @@
 "use client";
 // use-client: aperçu local de la photo, réduction avant envoi, case d'accord et état d'envoi.
 
-// Formulaire de l'écran « Ma page sur le site » (lot 39, PR 4). Pensé pour le téléphone : champs de 48 px
+// Formulaire de l'écran « Ma page web » (lot 39, PR 4). Pensé pour le téléphone : champs de 48 px
 // et plus, texte de 16 px (pas de zoom automatique sur iPhone), un seul bouton d'envoi en bas. La photo se
 // choisit dans la bibliothèque, l'appareil photo ou les fichiers (Android comme iPhone) ; elle est réduite dans
 // le navigateur avant l'envoi, car une photo de téléphone dépasse souvent la limite de 5 Mo. Les champs ne sont

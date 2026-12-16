@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CORMELLES_LE_ROYAL_COPY: VilleCopy = {
   pitchFr:
-    "Cormelles-le-Royal (14), commune de l'agglomération de Caen sud dans le Calvados, est un pôle d'activités économiques majeur avec ses zones commerciales et tertiaires. Tissu TPE artisans BTP, PME services aux entreprises, commerces, professions libérales, indépendants, prestataires. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Cormelles-le-Royal (14), commune de l'agglomération de Caen sud dans le Calvados, est un pôle d'activités économiques majeur avec ses zones commerciales et tertiaires. Tissu TPE artisans BTP, PME services aux entreprises, commerces, professions libérales, indépendants, prestataires. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Cormelles-le-Royal (14), commune de l'agglomération de Caen sud dans le Calvados, est un pôle d'activités économiques majeur avec ses zones commerciales et tertiaires. Tissu TPE artisans BTP, PME services aux entreprises, commerces, professions libérales, indépendants, prestataires. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Cormelles-le-Royal (14), commune de l'agglomération de Caen sud dans le Calvados, est un pôle d'activités économiques majeur avec ses zones commerciales et tertiaires. Tissu TPE artisans BTP, PME services aux entreprises, commerces, professions libérales, indépendants, prestataires. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cormelles-le-Royal (14). Nous accompagnons tous types d'activités : TPE artisans BTP, PME services et tertiaires de l'agglomération caennaise sud, commerçants zones commerciales, professions libérales, indépendants et prestataires informatiques.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cormelles-le-Royal (14). Nous accompagnons tous types d'activités : TPE artisans BTP, PME services et tertiaires de l'agglomération caennaise sud, commerçants zones commerciales, professions libérales, indépendants et prestataires informatiques.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cormelles-le-Royal (14). Nous accompagnons tous types d'activités : TPE artisans BTP, PME services et tertiaires de l'agglomération caennaise sud, commerçants zones commerciales, professions libérales, indépendants et prestataires informatiques.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cormelles-le-Royal (14). Nous accompagnons tous types d'activités : TPE artisans BTP, PME services et tertiaires de l'agglomération caennaise sud, commerçants zones commerciales, professions libérales, indépendants et prestataires informatiques.",
   seoHook: "services aux & commerce zones",
   ecosystemFr:
     "Cormelles-le-Royal est une commune de l'agglomération caennaise sud, pôle d'activités économiques majeur. Zones commerciales et tertiaires attractives. Tissu TPE artisans BTP, PME services aux entreprises, commerces, professions libérales, prestataires informatiques. Proximité immédiate périphérique Caen sud.",
@@ -48,8 +48,8 @@ export const CORMELLES_LE_ROYAL_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Cormelles-le-Royal et sud agglo Caen ?",
-      a: "Oui, Axion-IA intervient à Cormelles-le-Royal et toute l'agglomération caennaise sud (Ifs, Fleury-sur-Orne, Bretteville-sur-Laize). Consultants sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Cormelles-le-Royal et sud agglo Caen ?",
+      a: "Oui, Axion-IA.com intervient à Cormelles-le-Royal et toute l'agglomération caennaise sud (Ifs, Fleury-sur-Orne, Bretteville-sur-Laize). Consultants sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les PME tertiaires et prestataires informatiques ?",

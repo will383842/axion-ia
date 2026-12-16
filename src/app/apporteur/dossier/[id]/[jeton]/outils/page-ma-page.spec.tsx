@@ -1,5 +1,5 @@
-// [F2b] Onglet Outils : « Ma page sur le site » n'apparaît que pour une page EN LIGNE, avec un texte
-// prêt à publier (adresse + mention contractuelle) et le lien vers « Ma page ». Serveur seulement.
+// [F2b] Onglet Outils : « Ma page web » n'apparaît que pour une page EN LIGNE, avec un texte
+// prêt à publier (adresse + mention contractuelle) et le lien vers « Ma page web ». Serveur seulement.
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -42,11 +42,11 @@ beforeEach(() => {
   h.accord = "m";
 });
 
-describe("section « Ma page sur le site »", () => {
-  it("page en ligne : titre, phrase, texte prêt à publier, lien vers Ma page", async () => {
+describe("section « Ma page web »", () => {
+  it("page en ligne : titre, phrase, texte prêt à publier, lien vers Ma page web", async () => {
     const html = renderToStaticMarkup(await Page(params));
     const t = texte(html);
-    expect(t).toContain("Ma page sur le site");
+    expect(t).toContain("Ma page web");
     expect(t).toContain("Un texte prêt à publier, si vous le souhaitez.");
     expect(t).toContain("Vous pouvez le modifier librement.");
     expect(html).toContain("<textarea");
@@ -54,17 +54,15 @@ describe("section « Ma page sur le site »", () => {
     expect(html).toContain(
       `Ma page de présentation est en ligne sur le site d&#x27;Axion-IA.com : ${SITE_URL}/fr/equipe/marie-lyon`,
     );
-    expect(t).toContain("Apporteur d'affaires indépendant — réseau Axion-IA.com");
+    expect(t).toContain("Collaborateur Axion-IA.com");
     expect(html).toContain(`href="/apporteur/dossier/${ID}/jeton-valide/ma-page"`);
-    expect(t).toContain("Mon QR code et ma page");
+    expect(t).toContain("Mon QR code et ma page web");
   });
 
   it("accord féminin : la mention est au féminin", async () => {
     h.accord = "f";
     const html = renderToStaticMarkup(await Page(params));
-    expect(html).toContain(
-      `/fr/equipe/marie-lyon\nApporteuse d&#x27;affaires indépendante — réseau Axion-IA.com</textarea>`,
-    );
+    expect(html).toContain(`/fr/equipe/marie-lyon\nCollaboratrice Axion-IA.com</textarea>`);
   });
 
   it.each([
@@ -76,8 +74,8 @@ describe("section « Ma page sur le site »", () => {
   ])("%s : aucune section, le reste de la page est intact", async (_c, vue) => {
     h.vue = vue;
     const t = texte(renderToStaticMarkup(await Page(params)));
-    expect(t).not.toContain("Ma page sur le site");
-    expect(t).not.toContain("Mon QR code et ma page");
+    expect(t).not.toContain("Un texte prêt à publier");
+    expect(t).not.toContain("Mon QR code et ma page web");
     expect(t).toContain("Mes outils de communication");
   });
 
@@ -86,6 +84,6 @@ describe("section « Ma page sur le site »", () => {
     vi.mocked(mod.lireVuePageEquipe).mockRejectedValueOnce(new Error("base indisponible"));
     const t = texte(renderToStaticMarkup(await Page(params)));
     expect(t).toContain("Mes outils de communication");
-    expect(t).not.toContain("Ma page sur le site");
+    expect(t).not.toContain("Un texte prêt à publier");
   });
 });

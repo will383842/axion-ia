@@ -151,3 +151,26 @@ describe("consigne de rédaction", () => {
 
 const EMPREINTE_REDACTION = "f09247b09ac108522564c459f0889351a078c5d6e163923c6c7a6eab1aef4990";
 const EMPREINTE_CONTROLE = "0a0528e97c4d787060ac0c19e21ab37494387f18029d9ad1ac685a07a39faa1a";
+
+describe("règle du rôle de l'apporteur (décision de Will, 14/12)", () => {
+  it("la consigne v3 porte la règle : présente, met en relation, ne réalise ni Journée IA ni formation", () => {
+    const t = construireConsigneRedaction(lyonne, "pc-redaction-v3");
+    expect(t).toContain("il PRÉSENTE Axion-IA.com et met l'entreprise en relation avec l'équipe");
+    expect(t).toContain("il ne réalise ni la Journée IA ni aucune formation");
+    expect(t).toContain("présenter, faire connaître, mettre en relation, orienter, introduire");
+    expect(t).toContain("titre, la meta, l'accroche et toutes les sections");
+  });
+
+  it("avertissement non bloquant sur « j'accompagne … découverte de l'intelligence artificielle » et « je forme »", async () => {
+    const { avertirRoleApporteur } = await import("../controles");
+    expect(
+      avertirRoleApporteur(
+        "J'accompagne les entreprises de Nantes dans la découverte de l'intelligence artificielle.",
+      ),
+    ).toBe(true);
+    expect(avertirRoleApporteur("Je forme les équipes.")).toBe(true);
+    expect(
+      avertirRoleApporteur("Je présente Axion-IA.com et je mets en relation avec l'équipe."),
+    ).toBe(false);
+  });
+});

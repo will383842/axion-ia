@@ -23,7 +23,7 @@ export const FACEBOOK: ReseauKit = {
         "Votre couverture et votre photo de profil sont prêtes, à vos couleurs. La même image sert sur téléphone et sur ordinateur.",
       action: {
         type: "telecharger",
-        visuels: ["banniere-telephone", "photo-profil"],
+        visuels: ["couverture", "photo-profil"],
       },
     },
     {

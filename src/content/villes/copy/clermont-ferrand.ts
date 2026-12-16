@@ -26,9 +26,9 @@ import type { VilleCopy } from "./types";
 
 export const CLERMONT_FERRAND_COPY: VilleCopy = {
   pitchFr:
-    "Clermont-Ferrand héberge le siège mondial de Michelin (CAC 40) et celui de Limagrain (4e semencier mondial), un tissu industriel héritage pneumatique-agroalimentaire-aéronautique unique en France. Axion-IA y intervient sur site auprès des TPE, PME, ETI et grands groupes auvergnats — du sous-traitant automobile clermontois au cabinet libéral du plateau de Gergovie.",
+    "Clermont-Ferrand héberge le siège mondial de Michelin (CAC 40) et celui de Limagrain (4e semencier mondial), un tissu industriel héritage pneumatique-agroalimentaire-aéronautique unique en France. Axion-IA.com y intervient sur site auprès des TPE, PME, ETI et grands groupes auvergnats — du sous-traitant automobile clermontois au cabinet libéral du plateau de Gergovie.",
   pitchEn:
-    "Clermont-Ferrand hosts Michelin's world headquarters (CAC 40) and Limagrain's (4th-largest seed company globally), an industrial fabric shaped by tyres, agri-food and aerospace unique in France. Axion-IA delivers on site to micro-businesses, SMEs, mid-caps and large groups in the Auvergne — from Clermont automotive sub-contractors to professional practices across the plateau.",
+    "Clermont-Ferrand hosts Michelin's world headquarters (CAC 40) and Limagrain's (4th-largest seed company globally), an industrial fabric shaped by tyres, agri-food and aerospace unique in France. Axion-IA.com delivers on site to micro-businesses, SMEs, mid-caps and large groups in the Auvergne — from Clermont automotive sub-contractors to professional practices across the plateau.",
 
   servicesContext: {
     audit: {
@@ -48,15 +48,15 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
       en: "Individual AI coaching in Clermont-Ferrand — from {{price:intervention-dirigeants|compact}} excl. VAT. A senior consultant dedicated to your case, at your Technopôle La Pardieu or industrial basin premises: executive, manager or technical expert who wants to progress alone, at their pace, on their real business context.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI clermontoises et auvergnates — site vitrine premium pour sous-traitants Michelin et acteurs aéronautique (Auvergne Aéronautique), espace client pour coopératives Limagrain et filière agro AOP, dashboard métier connecté à votre ERP industriel, GPAO ou CRM. Architectes seniors, design system Axion-IA, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Clermont-Ferrand and Auvergne SMEs/mid-caps — premium showcase site for Michelin sub-contractors and aerospace players (Auvergne Aéronautique), customer space for Limagrain cooperatives and AOP agri-food chain, business dashboard connected to your industrial ERP, GPAO or CRM. Senior experts, Axion-IA design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI clermontoises et auvergnates — site vitrine premium pour sous-traitants Michelin et acteurs aéronautique (Auvergne Aéronautique), espace client pour coopératives Limagrain et filière agro AOP, dashboard métier connecté à votre ERP industriel, GPAO ou CRM. Architectes seniors, design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Clermont-Ferrand and Auvergne SMEs/mid-caps — premium showcase site for Michelin sub-contractors and aerospace players (Auvergne Aéronautique), customer space for Limagrain cooperatives and AOP agri-food chain, business dashboard connected to your industrial ERP, GPAO or CRM. Senior experts, Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Clermont-Ferrand (63) sur site — Technopôle La Pardieu, campus des Cézeaux, sites industriels du bassin clermontois. Nous accompagnons les TPE, PME, ETI et grandes entreprises de l'agglomération (industrie pneumatique-héritage, sous-traitance Michelin, agroalimentaire AOP, aéronautique, biotechnologies) sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Clermont-Ferrand (63) sur site — Technopôle La Pardieu, campus des Cézeaux, sites industriels du bassin clermontois. Nous accompagnons les TPE, PME, ETI et grandes entreprises de l'agglomération (industrie pneumatique-héritage, sous-traitance Michelin, agroalimentaire AOP, aéronautique, biotechnologies) sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA is a senior AI experts consultancy delivering on site in Clermont-Ferrand (63) — Technopôle La Pardieu, campus des Cézeaux, industrial sites across the Clermont basin. We support micro-businesses, SMEs, mid-caps and large groups (tyre-heritage manufacturing, Michelin supply chain, AOP agri-food, aerospace, biotech) on their operational AI cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is a senior AI experts consultancy delivering on site in Clermont-Ferrand (63) — Technopôle La Pardieu, campus des Cézeaux, industrial sites across the Clermont basin. We support micro-businesses, SMEs, mid-caps and large groups (tyre-heritage manufacturing, Michelin supply chain, AOP agri-food, aerospace, biotech) on their operational AI cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "pneumatique, agro & santé",
 
@@ -85,14 +85,14 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA cartographie ce qui peut être automatisé dans votre organisation clermontoise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles — du sous-traitant TPE du bassin Michelin aux ETI agroalimentaires du Puy-de-Dôme, en passant par les structures de services, de santé et de recherche présentes sur le Technopôle La Pardieu et le campus des Cézeaux.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre organisation clermontoise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles — du sous-traitant TPE du bassin Michelin aux ETI agroalimentaires du Puy-de-Dôme, en passant par les structures de services, de santé et de recherche présentes sur le Technopôle La Pardieu et le campus des Cézeaux.",
         whyHere: [
           "Clermont-Ferrand concentre une industrie manufacturière structurante sans équivalent hors Île-de-France : siège Michelin (CAC 40), Limagrain, Auvergne Aéronautique, filière agro AOP — autant de donneurs d'ordres et sous-traitants pour lesquels l'IA représente un levier de compétitivité concret.",
           "L'écosystème universitaire (UCA, ISIMA, Sigma Clermont) produit chaque année des jeunes ingénieurs IA — les TPE, PME et ETI locales ont besoin d'un audit structuré pour canaliser ces ressources vers des cas d'usage à ROI démontré.",
           "Le Technopôle La Pardieu et le Biopôle Clermont-Limagne accueillent des PME et ETI dans le conseil, les services, la biotech et l'agro — exactement les secteurs où l'IA de traitement documentaire et d'automatisation de workflows génère les gains les plus rapides.",
           "Restitutions toujours en présentiel à Clermont-Ferrand, dans vos locaux : ateliers d'idéation avec votre comité de direction, livrable PDF remis en main propre, plan d'action exécutable immédiatement.",
           "Tarifs publics affichés, pas de devis opaque. Vous savez exactement ce que vous payez avant de signer — différenciateur décisif face aux cabinets traditionnels présents à Lyon ou Paris.",
-          "Votre plan d'action post-audit est exécutable avec n'importe quel prestataire ou en interne — aucun lock-in, aucune dépendance créée envers Axion-IA.",
+          "Votre plan d'action post-audit est exécutable avec n'importe quel prestataire ou en interne — aucun lock-in, aucune dépendance créée envers Axion-IA.com.",
         ],
         methodology: [
           {
@@ -149,7 +149,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure un audit IA Axion-IA à Clermont-Ferrand ?",
+            q: "Combien de temps dure un audit IA Axion-IA.com à Clermont-Ferrand ?",
             a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs journées ou semaines. Nous calons avec vous le rythme dès le brief de cadrage.",
           },
           {
@@ -177,14 +177,14 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA's AI audit maps what can be automated in your Clermont-Ferrand organisation and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size — from TPE sub-contractors in the Michelin basin to Puy-de-Dôme agri-food mid-caps and research-intensive structures on Technopôle La Pardieu.",
+        hero: "Axion-IA.com's AI audit maps what can be automated in your Clermont-Ferrand organisation and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size — from TPE sub-contractors in the Michelin basin to Puy-de-Dôme agri-food mid-caps and research-intensive structures on Technopôle La Pardieu.",
         whyHere: [
           "Clermont-Ferrand hosts a manufacturing fabric unmatched outside Île-de-France: Michelin HQ (CAC 40), Limagrain, Auvergne Aéronautique, AOP agri-food chains — prime clients and sub-contractors for whom AI is a concrete competitiveness lever.",
           "The university ecosystem (UCA, ISIMA, Sigma Clermont) trains AI engineers every year; local SMEs and mid-caps need a structured audit to channel those skills toward ROI-proven use cases.",
           "Technopôle La Pardieu and Biopôle Clermont-Limagne host consulting, services, biotech and agri-food SMEs — exactly the sectors where document-processing and workflow-automation AI delivers the fastest gains.",
           "Read-outs always in person in Clermont-Ferrand, at your offices: ideation workshops with your leadership, deliverable handed over face to face, immediately actionable plan.",
           "Public pricing, no opaque quote: you know exactly what you pay before signing — a decisive differentiator vs Lyon- or Paris-based traditional consulting firms.",
-          "Your post-audit action plan is executable with any vendor or in-house — no lock-in, no dependency created on Axion-IA.",
+          "Your post-audit action plan is executable with any vendor or in-house — no lock-in, no dependency created on Axion-IA.com.",
         ],
         methodology: [
           {
@@ -241,7 +241,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA AI audit take in Clermont-Ferrand?",
+            q: "How long does an Axion-IA.com AI audit take in Clermont-Ferrand?",
             a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several days or weeks. We agree on the cadence at the framing brief.",
           },
           {
@@ -272,7 +272,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
 
     interventions: {
       fr: {
-        hero: "Les interventions IA Axion-IA à Clermont-Ferrand se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — qu'ils soient ingénieurs bureau d'études chez un équipementier, techniciens qualité d'une PME agro ou chargés de clientèle d'un cabinet de services.",
+        hero: "Les interventions IA Axion-IA.com à Clermont-Ferrand se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — qu'ils soient ingénieurs bureau d'études chez un équipementier, techniciens qualité d'une PME agro ou chargés de clientèle d'un cabinet de services.",
         whyHere: [
           "Clermont-Ferrand concentre des profils de collaborateurs particulièrement adaptés aux interventions IA pratiques : ingénieurs industriels, techniciens agro, chercheurs UCA-ISIMA, commerciaux PME services — tous producteurs de documents structurés que l'IA traite avec un gain immédiat.",
           "Déplacement sur site dans l'ensemble du bassin clermontois : Technopôle La Pardieu, campus des Cézeaux, sites industriels de Cournon-d'Auvergne, zones d'activité de Chamalières, Aubière, Riom.",
@@ -336,7 +336,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure une intervention Axion-IA à Clermont-Ferrand ?",
+            q: "Combien de temps dure une intervention Axion-IA.com à Clermont-Ferrand ?",
             a: "Cela dépend du format choisi. Le format d'une journée se déroule sur une journée, le format approfondi sur deux journées consécutives. La Conférence et le format Dirigeants tiennent sur une journée. Pour un programme multi-formats, le rythme est défini ensemble en cadrage.",
           },
           {
@@ -345,7 +345,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
           },
           {
             q: "Les outils installés sur les postes restent-ils utilisables après la session ?",
-            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA, vous gardez la main.",
+            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA.com, vous gardez la main.",
           },
           {
             q: "Pouvez-vous adapter le contenu à notre secteur industriel ou agroalimentaire ?",
@@ -364,7 +364,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
           "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, session reportée et compensation. Outils opérationnels le soir même. Vocabulaire ajusté à votre secteur clermontois (industrie, agro, biotech, services), aucune session générique recyclée.",
       },
       en: {
-        hero: "Axion-IA's AI sessions in Clermont-Ferrand come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work — whether they are R&D engineers at a tier-1 supplier, quality technicians at an agri-food SME or account managers at a services firm.",
+        hero: "Axion-IA.com's AI sessions in Clermont-Ferrand come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work — whether they are R&D engineers at a tier-1 supplier, quality technicians at an agri-food SME or account managers at a services firm.",
         whyHere: [
           "Clermont-Ferrand hosts staff profiles particularly well-suited to hands-on AI sessions: industrial engineers, agri-food technicians, UCA-ISIMA researchers, service-sector account managers — all heavy producers of structured documents that AI processes with immediate gains.",
           "On-site delivery across the entire Clermont basin: Technopôle La Pardieu, campus des Cézeaux, Cournon-d'Auvergne industrial sites, Chamalières, Aubière, Riom business parks.",
@@ -428,7 +428,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA session in Clermont-Ferrand take?",
+            q: "How long does an Axion-IA.com session in Clermont-Ferrand take?",
             a: "It depends on the chosen format. The one-day format runs over a day, the two-day format over two consecutive days. The Talk and Executives format fit in a day. For a multi-format programme, the rhythm is defined together at framing.",
           },
           {
@@ -437,7 +437,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
           },
           {
             q: "Do the tools installed on workstations remain usable after the session?",
-            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA lock-in, you keep control.",
+            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA.com lock-in, you keep control.",
           },
           {
             q: "Can you adapt content to our industrial or agri-food sector?",
@@ -459,7 +459,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
 
     implementation: {
       fr: {
-        hero: "L'implémentation IA Axion-IA à Clermont-Ferrand met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux clermontois — Technopôle La Pardieu, site industriel ou campus selon votre implantation.",
+        hero: "L'implémentation IA Axion-IA.com à Clermont-Ferrand met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux clermontois — Technopôle La Pardieu, site industriel ou campus selon votre implantation.",
         whyHere: [
           "Clermont-Ferrand concentre des cas d'implémentation IA à fort ROI industriel : lecture automatisée de cahiers des charges donneurs d'ordres (filière Michelin-Airbus), contrôle qualité assisté IA, génération de rapports techniques, classification documentaire agroalimentaire — des périmètres que nous maîtrisons.",
           "Le kick-off se passe en présentiel dans vos locaux clermontois : alignement des équipes techniques et opérationnelles, accès aux données, validation des intégrations ERP industriel / GPAO / CRM / messagerie.",
@@ -513,12 +513,12 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Grand programme multi-déploiement",
             detail:
-              "Programmes annuels pour grands comptes clermontois : cas d'usage cascadés sur plusieurs sites, gouvernance IA centralisée, équipe dédiée Axion-IA en mode régie.",
+              "Programmes annuels pour grands comptes clermontois : cas d'usage cascadés sur plusieurs sites, gouvernance IA centralisée, équipe dédiée Axion-IA.com en mode régie.",
           },
         ],
         faq: [
           {
-            q: "Combien de temps dure une implémentation Axion-IA à Clermont-Ferrand ?",
+            q: "Combien de temps dure une implémentation Axion-IA.com à Clermont-Ferrand ?",
             a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
@@ -546,7 +546,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
           "Forfait fixe sur SOW : pas de dérive horaire cachée. Livraison dans les délais convenus à la signature, avec compensation contractuelle en cas de retard de notre fait. Aucun lock-in technologique : vos modèles, vos données, votre runbook. Vos ambassadeurs internes formés sont autonomes après go-live.",
       },
       en: {
-        hero: "Axion-IA's AI implementation in Clermont-Ferrand brings your AI cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off at your Clermont premises — Technopôle La Pardieu, industrial site or campus depending on your location.",
+        hero: "Axion-IA.com's AI implementation in Clermont-Ferrand brings your AI cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off at your Clermont premises — Technopôle La Pardieu, industrial site or campus depending on your location.",
         whyHere: [
           "Clermont-Ferrand hosts high-ROI industrial AI implementation cases: automated reading of customer tender documents (Michelin-Airbus supply chain), AI-assisted quality control, technical report generation, agri-food document classification — scopes we master.",
           "Kick-off always in person at your Clermont premises: alignment of technical and operational teams, data access, industrial ERP / GPAO / CRM / email integration validation.",
@@ -600,12 +600,12 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-deployment large program",
             detail:
-              "Annual programs for Clermont large accounts: cascaded use cases across multiple sites, centralized AI governance, dedicated Axion-IA team in retainer mode.",
+              "Annual programs for Clermont large accounts: cascaded use cases across multiple sites, centralized AI governance, dedicated Axion-IA.com team in retainer mode.",
           },
         ],
         faq: [
           {
-            q: "How long does an Axion-IA implementation in Clermont-Ferrand take?",
+            q: "How long does an Axion-IA.com implementation in Clermont-Ferrand take?",
             a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
@@ -636,7 +636,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
 
     unAUn: {
       fr: {
-        hero: "Le coaching IA individuel Axion-IA à Clermont-Ferrand s'adresse au dirigeant, manager ou expert technique qui veut progresser sur l'IA à son rythme, sur ses propres cas métier — sans partager sa session avec d'autres participants. À partir de {{price:intervention-dirigeants|flat}}, un consultant senior est entièrement dédié à vous dans vos locaux du Technopôle La Pardieu, d'un site industriel ou d'un cabinet du bassin clermontois.",
+        hero: "Le coaching IA individuel Axion-IA.com à Clermont-Ferrand s'adresse au dirigeant, manager ou expert technique qui veut progresser sur l'IA à son rythme, sur ses propres cas métier — sans partager sa session avec d'autres participants. À partir de {{price:intervention-dirigeants|flat}}, un consultant senior est entièrement dédié à vous dans vos locaux du Technopôle La Pardieu, d'un site industriel ou d'un cabinet du bassin clermontois.",
         whyHere: [
           "Clermont-Ferrand compte de nombreux dirigeants de TPE, PME et ETI (sous-traitance Michelin, agroalimentaire AOP, biotech) qui préfèrent une montée en compétences privée, centrée sur leurs propres données et processus industriels, sans exposer leurs enjeux stratégiques à un groupe.",
           "Les ingénieurs et responsables R&D du campus des Cézeaux et du Biopôle Clermont-Limagne bénéficient d'un accompagnement individuel calibré sur leur niveau technique élevé — loin d'une session pédagogique standardisée.",
@@ -700,7 +700,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Qu'est-ce que le coaching IA individuel Axion-IA à Clermont-Ferrand ?",
+            q: "Qu'est-ce que le coaching IA individuel Axion-IA.com à Clermont-Ferrand ?",
             a: "C'est une session IA sur-mesure dédiée à une seule personne — dirigeant, manager ou expert — dans vos locaux clermontois. Un consultant senior vous accompagne sur vos propres cas métier (industrie, agro, biotech, services) pendant une journée entière. À partir de {{price:intervention-dirigeants|flat}}.",
           },
           {
@@ -721,10 +721,10 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Confidentialité stricte : vos données et vos enjeux ne quittent pas vos locaux clermontois. Aucun lock-in : les outils installés sont vos comptes personnels, aucune dépendance Axion-IA après la session.",
+          "Confidentialité stricte : vos données et vos enjeux ne quittent pas vos locaux clermontois. Aucun lock-in : les outils installés sont vos comptes personnels, aucune dépendance Axion-IA.com après la session.",
       },
       en: {
-        hero: "Axion-IA's individual AI coaching in Clermont-Ferrand is for the executive, manager or technical expert who wants to progress on AI at their own pace, on their own business cases — without sharing the session with other participants. From {{price:intervention-dirigeants|compact}} excl. VAT, a senior consultant is entirely dedicated to you at your Technopôle La Pardieu, industrial basin or practice premises.",
+        hero: "Axion-IA.com's individual AI coaching in Clermont-Ferrand is for the executive, manager or technical expert who wants to progress on AI at their own pace, on their own business cases — without sharing the session with other participants. From {{price:intervention-dirigeants|compact}} excl. VAT, a senior consultant is entirely dedicated to you at your Technopôle La Pardieu, industrial basin or practice premises.",
         whyHere: [
           "Clermont-Ferrand has many SME and mid-cap executives (Michelin subcontracting, AOP agri-food, biotech) who prefer private skills development, focused on their own data and industrial processes, without exposing their strategic challenges to a group.",
           "R&D engineers and managers at campus des Cézeaux and Biopôle Clermont-Limagne benefit from individual coaching calibrated to their high technical level — far from a standardised pedagogical session.",
@@ -788,7 +788,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "What is Axion-IA's individual AI coaching in Clermont-Ferrand?",
+            q: "What is Axion-IA.com's individual AI coaching in Clermont-Ferrand?",
             a: "It is a bespoke AI session dedicated to one person — executive, manager or expert — at your Clermont premises. A senior consultant accompanies you on your own business cases (manufacturing, agri-food, biotech, services) for a full day. From {{price:intervention-dirigeants|compact}} excl. VAT.",
           },
           {
@@ -809,12 +809,12 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Strict confidentiality: your data and your challenges do not leave your Clermont premises. No lock-in: installed tools are your personal accounts, no Axion-IA dependency after the session.",
+          "Strict confidentiality: your data and your challenges do not leave your Clermont premises. No lock-in: installed tools are your personal accounts, no Axion-IA.com dependency after the session.",
       },
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Clermont-Ferrand des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Clermont-Ferrand, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Clermont-Ferrand des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Clermont-Ferrand, itérations à distance.",
         whyHere: [
           "Projets web & SaaS clermontois : industrie (siège mondial Michelin), agroalimentaire & semences (Limagrain, 4e semencier mondial), aéronautique, sous-traitance, PME et ETI auvergnates.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
@@ -871,7 +871,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -900,7 +900,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région clermontoise ou repris en interne.",
       },
       en: {
-        hero: "In Clermont-Ferrand, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Clermont-Ferrand kick-off, remote iterations.",
+        hero: "In Clermont-Ferrand, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Clermont-Ferrand kick-off, remote iterations.",
         whyHere: [
           "Clermont-Ferrand web & SaaS projects: industry (Michelin world HQ), agri-food & seeds (Limagrain, world's 4th seed company), aeronautics, subcontracting, Auvergne SMEs and mid-caps.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
@@ -957,7 +957,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA product team.",
+              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA.com product team.",
           },
         ],
         faq: [
@@ -994,7 +994,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
       a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre.",
     },
     {
-      q: "Axion-IA intervient-il sur les sites industriels du bassin clermontois ?",
+      q: "Axion-IA.com intervient-il sur les sites industriels du bassin clermontois ?",
       a: "Oui. Nous couvrons l'ensemble de l'agglomération : Technopôle La Pardieu, campus des Cézeaux, zones industrielles des Gravanches, Cournon-d'Auvergne, Chamalières, Aubière, Riom et les communes du bassin jusqu'à Issoire.",
     },
     {

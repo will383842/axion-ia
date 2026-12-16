@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CONDAT_SUR_VIENNE_COPY: VilleCopy = {
   pitchFr:
-    "Condat-sur-Vienne (87), commune de l'agglomération sud de Limoges en Haute-Vienne, au confluent de la Vienne et de la Briance. Tissu TPE artisans, PME zones d'activités, commerces, professions libérales, agriculture périurbaine. Axion-IA y intervient pour tous types d'activités de la couronne sud limougeaude.",
+    "Condat-sur-Vienne (87), commune de l'agglomération sud de Limoges en Haute-Vienne, au confluent de la Vienne et de la Briance. Tissu TPE artisans, PME zones d'activités, commerces, professions libérales, agriculture périurbaine. Axion-IA.com y intervient pour tous types d'activités de la couronne sud limougeaude.",
   pitchEn:
-    "Condat-sur-Vienne (87), commune de l'agglomération sud de Limoges en Haute-Vienne, au confluent de la Vienne et de la Briance. Tissu TPE artisans, PME zones d'activités, commerces, professions libérales, agriculture périurbaine. Axion-IA y intervient pour tous types d'activités de la couronne sud limougeaude.",
+    "Condat-sur-Vienne (87), commune de l'agglomération sud de Limoges en Haute-Vienne, au confluent de la Vienne et de la Briance. Tissu TPE artisans, PME zones d'activités, commerces, professions libérales, agriculture périurbaine. Axion-IA.com y intervient pour tous types d'activités de la couronne sud limougeaude.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Condat-sur-Vienne (87). Nous accompagnons TPE artisans, PME des zones d'activités sud Limoges, commerçants, professions libérales et exploitants agricoles périurbains. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Condat-sur-Vienne (87). Nous accompagnons TPE artisans, PME des zones d'activités sud Limoges, commerçants, professions libérales et exploitants agricoles périurbains. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Condat-sur-Vienne (87). Nous accompagnons TPE artisans, PME des zones d'activités sud Limoges, commerçants, professions libérales et exploitants agricoles périurbains. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Condat-sur-Vienne (87). Nous accompagnons TPE artisans, PME des zones d'activités sud Limoges, commerçants, professions libérales et exploitants agricoles périurbains. Audit sur place sur mesure.",
   seoHook: "commerce grande & services aux",
   ecosystemFr:
     "Condat-sur-Vienne est située au confluent de la Vienne et de la Briance, en couronne sud de Limoges Métropole. Zones d'activités commerciales et artisanales dynamiques, TPE BTP, PME services aux entreprises, commerces, agriculture périurbaine. Un tissu favorable à la logistique et au transport.",
@@ -48,8 +48,8 @@ export const CONDAT_SUR_VIENNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Condat-sur-Vienne ?",
-      a: "Oui, Axion-IA intervient à Condat-sur-Vienne et dans toute la couronne sud de Limoges (Solignac, Boisseuil, Isle, Le Vigen). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Condat-sur-Vienne ?",
+      a: "Oui, Axion-IA.com intervient à Condat-sur-Vienne et dans toute la couronne sud de Limoges (Solignac, Boisseuil, Isle, Le Vigen). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Condat-sur-Vienne ?",

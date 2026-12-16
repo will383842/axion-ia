@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_PHILBERT_DE_GRAND_LIEU_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Philbert-de-Grand-Lieu (44), commune de Loire-Atlantique en bordure du lac de Grand-Lieu (plus grand lac naturel de plaine en hiver en France, réserve naturelle), abrite une abbatiale carolingienne du IXe siècle. Tissu de TPE artisans, PME agroalimentaires, exploitations agricoles (maraîchage, élevage), commerces et tourisme nature. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Saint-Philbert-de-Grand-Lieu (44), commune de Loire-Atlantique en bordure du lac de Grand-Lieu (plus grand lac naturel de plaine en hiver en France, réserve naturelle), abrite une abbatiale carolingienne du IXe siècle. Tissu de TPE artisans, PME agroalimentaires, exploitations agricoles (maraîchage, élevage), commerces et tourisme nature. Axion-IA.com répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Saint-Philbert-de-Grand-Lieu (44), commune de Loire-Atlantique en bordure du lac de Grand-Lieu (plus grand lac naturel de plaine en hiver en France, réserve naturelle), abrite une abbatiale carolingienne du IXe siècle. Tissu de TPE artisans, PME agroalimentaires, exploitations agricoles (maraîchage, élevage), commerces et tourisme nature. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Saint-Philbert-de-Grand-Lieu (44), commune de Loire-Atlantique en bordure du lac de Grand-Lieu (plus grand lac naturel de plaine en hiver en France, réserve naturelle), abrite une abbatiale carolingienne du IXe siècle. Tissu de TPE artisans, PME agroalimentaires, exploitations agricoles (maraîchage, élevage), commerces et tourisme nature. Axion-IA.com répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Philbert-de-Grand-Lieu (44). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires, maraîchers et éleveurs du sud nantais, commerçants, professions libérales, acteurs du tourisme nature lac de Grand-Lieu et services aux entreprises du pays de Retz.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Philbert-de-Grand-Lieu (44). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires, maraîchers et éleveurs du sud nantais, commerçants, professions libérales, acteurs du tourisme nature lac de Grand-Lieu et services aux entreprises du pays de Retz.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Philbert-de-Grand-Lieu (44). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires, maraîchers et éleveurs du sud nantais, commerçants, professions libérales, acteurs du tourisme nature lac de Grand-Lieu et services aux entreprises du pays de Retz.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Philbert-de-Grand-Lieu (44). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires, maraîchers et éleveurs du sud nantais, commerçants, professions libérales, acteurs du tourisme nature lac de Grand-Lieu et services aux entreprises du pays de Retz.",
   seoHook: "pays maraîcher nantais",
   ecosystemFr:
     "Saint-Philbert-de-Grand-Lieu est un bourg-centre du sud Loire-Atlantique en bordure du lac de Grand-Lieu (plus grand lac naturel de plaine en hiver en France, réserve naturelle nationale ornithologique). Abbatiale carolingienne (IXe siècle, monument historique). Économie : maraîchage (pays maraîcher nantais), élevage, agroalimentaire, artisanat BTP, commerces, tourisme nature/ornithologie.",
@@ -48,8 +48,8 @@ export const SAINT_PHILBERT_DE_GRAND_LIEU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Philbert-de-Grand-Lieu et sud nantais ?",
-      a: "Oui, Axion-IA intervient à Saint-Philbert-de-Grand-Lieu et tout le sud nantais / pays de Retz (La Chevrolière, Pont-Saint-Martin, Machecoul, Bouaye, Les Sorinières). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Philbert-de-Grand-Lieu et sud nantais ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Philbert-de-Grand-Lieu et tout le sud nantais / pays de Retz (La Chevrolière, Pont-Saint-Martin, Machecoul, Bouaye, Les Sorinières). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les maraîchers du pays nantais ?",

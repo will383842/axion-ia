@@ -202,3 +202,20 @@ describe("mention IA", () => {
     }
   });
 });
+
+describe("retirerDerogation", () => {
+  it("retire la marque posée par la même personne au même instant, rien d'autre", async () => {
+    const { retirerDerogation } = await import("../derogation-reserves");
+    const sortie = {
+      title: "T",
+      derogationReserves: { par: "u-1", le: "2026-12-16T00:00:00.000Z" },
+    };
+    expect(retirerDerogation(sortie, { par: "u-1", le: "2026-12-16T00:00:00.000Z" })).toEqual({
+      title: "T",
+    });
+    expect(retirerDerogation(sortie, { par: "u-2", le: "2026-12-16T00:00:00.000Z" })).toBeNull();
+    expect(retirerDerogation(sortie, { par: "u-1", le: "autre" })).toBeNull();
+    expect(retirerDerogation({ title: "T" }, { par: "u-1", le: "x" })).toBeNull();
+    expect(sortie.derogationReserves).toBeDefined();
+  });
+});

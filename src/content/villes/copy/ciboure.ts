@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CIBOURE_COPY: VilleCopy = {
   pitchFr:
-    "Ciboure (64), commune de la Côte Basque face à Saint-Jean-de-Luz, 5 951 habitants. Port de pêche historique, lieu de naissance de Maurice Ravel, tourisme balnéaire, TPE artisans marins et commerces locaux. Axion-IA collabore avec toutes les structures locales de la baie de Saint-Jean-de-Luz.",
+    "Ciboure (64), commune de la Côte Basque face à Saint-Jean-de-Luz, 5 951 habitants. Port de pêche historique, lieu de naissance de Maurice Ravel, tourisme balnéaire, TPE artisans marins et commerces locaux. Axion-IA.com collabore avec toutes les structures locales de la baie de Saint-Jean-de-Luz.",
   pitchEn:
-    "Ciboure (64), commune de la Côte Basque face à Saint-Jean-de-Luz, 5 951 habitants. Port de pêche historique, lieu de naissance de Maurice Ravel, tourisme balnéaire, TPE artisans marins et commerces locaux. Axion-IA collabore avec toutes les structures locales de la baie de Saint-Jean-de-Luz.",
+    "Ciboure (64), commune de la Côte Basque face à Saint-Jean-de-Luz, 5 951 habitants. Port de pêche historique, lieu de naissance de Maurice Ravel, tourisme balnéaire, TPE artisans marins et commerces locaux. Axion-IA.com collabore avec toutes les structures locales de la baie de Saint-Jean-de-Luz.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ciboure (64). Nous accompagnons TPE, PME et artisans de la baie de Saint-Jean-de-Luz : pêche, tourisme, restauration, artisanat marin. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ciboure (64). Nous accompagnons TPE, PME et artisans de la baie de Saint-Jean-de-Luz : pêche, tourisme, restauration, artisanat marin. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ciboure (64). Nous accompagnons TPE, PME et artisans de la baie de Saint-Jean-de-Luz : pêche, tourisme, restauration, artisanat marin. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ciboure (64). Nous accompagnons TPE, PME et artisans de la baie de Saint-Jean-de-Luz : pêche, tourisme, restauration, artisanat marin. Audit sur place sur mesure.",
   seoHook: "pêche mareyage & tourisme balnéaire",
   ecosystemFr:
     "Ciboure est une commune de 5 951 habitants sur la Côte Basque, face à Saint-Jean-de-Luz de l'autre côté de la baie. Port de pêche (Socoa), lieu de naissance de Ravel, tourisme balnéaire et culturel, TPE artisans marins, restauration de poissons, hébergements et commerces de bord de mer.",
@@ -48,8 +48,8 @@ export const CIBOURE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Ciboure et à Saint-Jean-de-Luz ?",
-      a: "Oui, Axion-IA intervient à Ciboure et Saint-Jean-de-Luz (baie commune).",
+      q: "Axion-IA.com intervient-il à Ciboure et à Saint-Jean-de-Luz ?",
+      a: "Oui, Axion-IA.com intervient à Ciboure et Saint-Jean-de-Luz (baie commune).",
     },
     {
       q: "Quels services IA pour les professionnels de la pêche à Ciboure ?",

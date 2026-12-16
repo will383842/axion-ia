@@ -1,10 +1,15 @@
+import { Link } from "@/i18n/navigation";
+import { roleCollaborateur } from "@/lib/equipe/depuis-arrivee";
 import { Fragment } from "react";
 import type { ReactNode } from "react";
 import type { ContenuV2 } from "@/lib/equipe/contenu";
+import { lienDuSecteur } from "@/lib/equipe/secteurs-liens";
 import { nomDepartement } from "@/lib/equipe/departements";
 import { SECTIONS_PAGE, titreDeSection, type SectionPageDef } from "@/lib/equipe/sections-page";
 import type { Accord } from "@/lib/equipe/types";
-import { Ill, ParagraphesPersonne, SectionPersonne } from "./SectionPersonne";
+export { illDeSecteur } from "./ill-de-secteur";
+import { illDeSecteur } from "./ill-de-secteur";
+import { BasculeMobile, Ill, ParagraphesPersonne, SectionPersonne } from "./SectionPersonne";
 
 /**
  * Sections rendues par cette brique : « Qui est X » (qui porte aussi le texte « venue à l'IA » et « sa région »,
@@ -33,15 +38,6 @@ function lieuDe(p: PersonneA): string | null {
  * Composant serveur. Chaque section est absente si sa réponse l'est ; l'ordre est celui de
  * `SECTIONS_PAGE`, les titres en viennent (aucun titre en dur).
  */
-/** Pictogramme d'un secteur d'après son nom (BTP, artisanat, commerce) ; repli : la mesure. */
-function illDeSecteur(nom: string, rang: number): string {
-  const n = nom.toLowerCase();
-  if (/b[aâ]timent|btp|chantier|plaqui|électric|menuis|second/.test(n)) return "ill-btp";
-  if (/artisan|atelier|fabric|industri/.test(n)) return "ill-rabot";
-  if (/commerce|négoce|boutique|vente|magasin/.test(n)) return "ill-store";
-  return ["ill-mesure", "ill-integrer", "ill-coach"][rang % 3] ?? "ill-mesure";
-}
-
 const FICHES_K = ["k1", "k2", "k3", "k4", "k5"] as const;
 
 export function SectionsPersonneA({
@@ -50,7 +46,10 @@ export function SectionsPersonneA({
   portrait,
   tuiles,
   note = "Le travail est réalisé par Axion-IA.com.",
+  apresPresentation,
 }: {
+  /** Posé juste après « Qui est X » (et son « En bref »), avant les sections propres à la personne. */
+  apresPresentation?: ReactNode;
   personne: PersonneA;
   v2: ContenuV2;
   /** Portrait rond du bloc « en bref » (photo ou initiales), posé par la page. */
@@ -81,7 +80,10 @@ export function SectionsPersonneA({
       ];
       if (lieu) lignes.push(["Lieu", lieu]);
       if (v2.secteurs.length > 0) {
-        lignes.push(["Secteurs connus", v2.secteurs.map((s) => s.nom).join(", ")]);
+        lignes.push([
+          "Secteurs connus",
+          [...v2.secteurs.map((s) => s.nom), ...(v2.autresSecteurs ?? [])].join(", "),
+        ]);
       }
       if (v2.langues.length > 0) lignes.push(["Langues", v2.langues.join(", ")]);
       if (v2.reseaux) lignes.push(["Club", v2.reseaux]);
@@ -90,11 +92,23 @@ export function SectionsPersonneA({
         for (const t of tuiles.slice(0, 5)) lignes.push([t.terme, t.valeur]);
       }
       return (
-        <SectionPersonne id="presentation" titre={titre("presentation")} fond="fond" grille="qg">
+        <SectionPersonne
+          id="presentation"
+          titre={titre("presentation")}
+          fond="fond"
+          grille="qg"
+          classe="rpl"
+        >
           <div>
             <h2 id="presentation-titre">{titre("presentation")}</h2>
             <div className="hist rv">
-              <ParagraphesPersonne texte={texte} ouverture surligner />
+              <ParagraphesPersonne
+                texte={texte}
+                ouverture
+                surligner
+                replierApres={1}
+                libelleBascule="Lire la suite"
+              />
             </div>
           </div>
           <aside className="fk" aria-label={`${prenom} en bref`}>
@@ -106,7 +120,10 @@ export function SectionsPersonneA({
             <h3 className="sr">En bref</h3>
             <dl>
               {lignes.map(([terme, valeur], i) => (
-                <div key={terme} className={`k pose ${FICHES_K[i] ?? "k5"}`}>
+                <div
+                  key={terme}
+                  className={`k pose ${FICHES_K[i] ?? "k5"}${terme === "Secteurs connus" && v2.secteurs.length > 0 ? "\x20dbl" : ""}`}
+                >
                   <dt>{terme}</dt>
                   <dd
                     data-origine={
@@ -126,15 +143,18 @@ export function SectionsPersonneA({
       );
     },
     parcours: () => {
-      if (v2.etapes.length === 0 && v2.anneeArrivee === undefined) return null;
+      if (v2.etapes.length === 0 && v2.arrivee === undefined) return null;
       const aEtapes = v2.etapes.length > 0;
       return (
-        <SectionPersonne id="parcours" titre={titre("parcours")} fond="tendre">
-          <div className={aEtapes && v2.anneeArrivee !== undefined ? "pg" : "pg pg1"}>
+        <SectionPersonne id="parcours" titre={titre("parcours")} fond="tendre" classe="rpl">
+          <div className={aEtapes && v2.arrivee !== undefined ? "pg" : "pg pg1"}>
             {aEtapes ? (
               <div className="rv">
-                <h3>Avant Axion-IA.com</h3>
-                <ol className="frise">
+                <h3>
+                  Avant <span className="whitespace-nowrap">Axion-IA.com</span>
+                </h3>
+                <BasculeMobile libelle="Voir le parcours" />
+                <ol className="frise sup">
                   {v2.etapes.map((e, i) => (
                     <li key={i}>
                       <span data-origine="personne" className="dt">
@@ -146,7 +166,7 @@ export function SectionsPersonneA({
                 </ol>
               </div>
             ) : null}
-            {v2.anneeArrivee !== undefined ? (
+            {v2.arrivee !== undefined ? (
               <div className="ap inc rv">
                 <svg
                   viewBox="0 0 48 48"
@@ -157,7 +177,7 @@ export function SectionsPersonneA({
                 >
                   <use href="#i-q" />
                 </svg>
-                <h3>Avec Axion-IA.com depuis {v2.anneeArrivee}</h3>
+                <h3>{`${roleCollaborateur(accord)} depuis ${v2.arrivee.moisAnnee}`}</h3>
               </div>
             ) : null}
           </div>
@@ -166,23 +186,55 @@ export function SectionsPersonneA({
     },
     secteurs: () =>
       v2.secteurs.length === 0 ? null : (
-        <SectionPersonne id="secteurs" titre={titre("secteurs")} fond="sol">
+        <SectionPersonne id="secteurs" titre={titre("secteurs")} fond="sol" classe="rpl">
           <ul className="sg">
             {v2.secteurs.map((s, i) => (
-              <li key={i} className={`sc c${(i % 3) + 1} hv rv`}>
+              <li key={i} className={`sc c${(i % 3) + 1} hv rv${i >= 3 ? "\x20sup" : ""}`}>
                 <Ill id={illDeSecteur(s.nom, i)} />
                 <h3 data-origine="personne">{s.nom}</h3>
                 {s.phrase ? <p data-origine="personne">{s.phrase}</p> : null}
               </li>
             ))}
           </ul>
+          {v2.secteurs.length > 3 || (v2.autresSecteurs && v2.autresSecteurs.length > 0) ? (
+            <BasculeMobile
+              libelle={`Voir les ${v2.secteurs.length + (v2.autresSecteurs?.length ?? 0)} secteurs`}
+            />
+          ) : null}
+          {v2.autresSecteurs && v2.autresSecteurs.length > 0 ? (
+            <div className="sup mt-6" data-origine="personne">
+              <h3 className="text-base font-semibold">Et aussi</h3>
+              <ul className="mt-3 flex list-none flex-wrap gap-2 p-0">
+                {v2.autresSecteurs.map((nom) => {
+                  const lien = lienDuSecteur(nom);
+                  return (
+                    <li
+                      key={nom}
+                      className="max-w-full rounded-full border px-3 py-1 text-sm [overflow-wrap:anywhere]"
+                    >
+                      {lien ? (
+                        <Link href={lien as never} className="underline">
+                          {nom}
+                        </Link>
+                      ) : (
+                        nom
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ) : null}
         </SectionPersonne>
       ),
   };
   return (
     <>
       {ordre.map((s) => (
-        <Fragment key={s.id}>{rendu[s.id as IdSectionA]()}</Fragment>
+        <Fragment key={s.id}>
+          {rendu[s.id as IdSectionA]()}
+          {s.id === "presentation" ? apresPresentation : null}
+        </Fragment>
       ))}
     </>
   );

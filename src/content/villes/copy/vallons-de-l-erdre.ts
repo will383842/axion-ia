@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VALLONS_DE_L_ERDRE_COPY: VilleCopy = {
   pitchFr:
-    "Vallons-de-l'Erdre (44), commune nouvelle du nord de la Loire-Atlantique, née de la fusion de Bonnœuvre, Freigné, Maumusson, Saint-Mars-la-Jaille, Saint-Sulpice-des-Landes et Vritz. Tissu TPE artisans et commerçants, exploitations agricoles, PME agroalimentaires, services de proximité. Axion-IA collabore avec toutes les structures locales du nord Loire-Atlantique.",
+    "Vallons-de-l'Erdre (44), commune nouvelle du nord de la Loire-Atlantique, née de la fusion de Bonnœuvre, Freigné, Maumusson, Saint-Mars-la-Jaille, Saint-Sulpice-des-Landes et Vritz. Tissu TPE artisans et commerçants, exploitations agricoles, PME agroalimentaires, services de proximité. Axion-IA.com collabore avec toutes les structures locales du nord Loire-Atlantique.",
   pitchEn:
-    "Vallons-de-l'Erdre (44), commune nouvelle du nord de la Loire-Atlantique, née de la fusion de Bonnœuvre, Freigné, Maumusson, Saint-Mars-la-Jaille, Saint-Sulpice-des-Landes et Vritz. Tissu TPE artisans et commerçants, exploitations agricoles, PME agroalimentaires, services de proximité. Axion-IA collabore avec toutes les structures locales du nord Loire-Atlantique.",
+    "Vallons-de-l'Erdre (44), commune nouvelle du nord de la Loire-Atlantique, née de la fusion de Bonnœuvre, Freigné, Maumusson, Saint-Mars-la-Jaille, Saint-Sulpice-des-Landes et Vritz. Tissu TPE artisans et commerçants, exploitations agricoles, PME agroalimentaires, services de proximité. Axion-IA.com collabore avec toutes les structures locales du nord Loire-Atlantique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vallons-de-l'Erdre (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, exploitations agricoles, PME agroalimentaires, services de proximité et entreprises du nord Loire-Atlantique.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vallons-de-l'Erdre (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, exploitations agricoles, PME agroalimentaires, services de proximité et entreprises du nord Loire-Atlantique.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vallons-de-l'Erdre (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, exploitations agricoles, PME agroalimentaires, services de proximité et entreprises du nord Loire-Atlantique.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vallons-de-l'Erdre (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, exploitations agricoles, PME agroalimentaires, services de proximité et entreprises du nord Loire-Atlantique.",
   seoHook: "agriculture élevage & agroalimentaire",
   ecosystemFr:
     "Vallons-de-l'Erdre est une commune nouvelle rurale du nord Loire-Atlantique, à la frontière du Maine-et-Loire. Agriculture, élevage, agroalimentaire. Tissu TPE artisans, commerçants, exploitations agricoles, services de proximité. Bassin de vie entre Ancenis et Châteaubriant.",
@@ -48,8 +48,8 @@ export const VALLONS_DE_L_ERDRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Vallons-de-l'Erdre et nord Loire-Atlantique ?",
-      a: "Oui, Axion-IA intervient à Vallons-de-l'Erdre et tout le nord Loire-Atlantique (Ancenis, Châteaubriant, Nort-sur-Erdre). Nous intervenons partout en France, sur place ou à distance. Couverture complète du secteur rural nord.",
+      q: "Axion-IA.com intervient-il à Vallons-de-l'Erdre et nord Loire-Atlantique ?",
+      a: "Oui, Axion-IA.com intervient à Vallons-de-l'Erdre et tout le nord Loire-Atlantique (Ancenis, Châteaubriant, Nort-sur-Erdre). Nous intervenons partout en France, sur place ou à distance. Couverture complète du secteur rural nord.",
     },
     {
       q: "Accompagnez-vous les exploitations agricoles et d'élevage ?",

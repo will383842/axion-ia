@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Newspaper, ImageDown, Mail, ArrowRight } from "lucide-react";
 
-// Section pont « Que se passe-t-il vraiment à Axion-IA ? » — ton SOBRE/institutionnel
+// Section pont « Que se passe-t-il vraiment à Axion-IA.com ? » — ton SOBRE/institutionnel
 // (décision Will 2026-06-22), réécriture originale (aucun plagiat). Invite le
 // journaliste à parcourir les communiqués, récupérer les visuels de marque et
 // contacter les relations presse. Liens d'ancre internes (même page) → <a href="#">.

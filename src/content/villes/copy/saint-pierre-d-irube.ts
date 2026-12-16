@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_PIERRE_D_IRUBE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Pierre-d'Irube (64), commune de l'agglomération de Bayonne, 5 900 habitants. Tissu résidentiel et commercial adossé au bassin d'emploi bayonnais, TPE artisans, PME de services et commerces de proximité. Axion-IA couvre les activités professionnelles du bassin de l'agglomération Pays Basque.",
+    "Saint-Pierre-d'Irube (64), commune de l'agglomération de Bayonne, 5 900 habitants. Tissu résidentiel et commercial adossé au bassin d'emploi bayonnais, TPE artisans, PME de services et commerces de proximité. Axion-IA.com couvre les activités professionnelles du bassin de l'agglomération Pays Basque.",
   pitchEn:
-    "Saint-Pierre-d'Irube (64), commune de l'agglomération de Bayonne, 5 900 habitants. Tissu résidentiel et commercial adossé au bassin d'emploi bayonnais, TPE artisans, PME de services et commerces de proximité. Axion-IA couvre les activités professionnelles du bassin de l'agglomération Pays Basque.",
+    "Saint-Pierre-d'Irube (64), commune de l'agglomération de Bayonne, 5 900 habitants. Tissu résidentiel et commercial adossé au bassin d'emploi bayonnais, TPE artisans, PME de services et commerces de proximité. Axion-IA.com couvre les activités professionnelles du bassin de l'agglomération Pays Basque.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pierre-d'Irube (64). Nous accompagnons TPE, PME et artisans de l'agglomération bayonnaise : services, artisanat, commerces, professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pierre-d'Irube (64). Nous accompagnons TPE, PME et artisans de l'agglomération bayonnaise : services, artisanat, commerces, professions libérales. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pierre-d'Irube (64). Nous accompagnons TPE, PME et artisans de l'agglomération bayonnaise : services, artisanat, commerces, professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pierre-d'Irube (64). Nous accompagnons TPE, PME et artisans de l'agglomération bayonnaise : services, artisanat, commerces, professions libérales. Audit sur place sur mesure.",
   seoHook: "restauration",
   ecosystemFr:
     "Saint-Pierre-d'Irube est une commune résidentielle de 5 900 habitants dans l'agglomération bayonnaise. Tissu de TPE artisans BTP, PME de services aux entreprises, commerces de proximité, professions libérales et quelques zones d'activités. Bassin d'emploi commun Bayonne-Anglet-Biarritz.",
@@ -48,8 +48,8 @@ export const SAINT_PIERRE_D_IRUBE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Pierre-d'Irube ?",
-      a: "Oui, Axion-IA intervient à Saint-Pierre-d'Irube et dans toute l'agglomération Pays Basque (Bayonne, Anglet, Biarritz, Boucau, Mouguerre).",
+      q: "Axion-IA.com intervient-il à Saint-Pierre-d'Irube ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Pierre-d'Irube et dans toute l'agglomération Pays Basque (Bayonne, Anglet, Biarritz, Boucau, Mouguerre).",
     },
     {
       q: "Quels services IA pour les PME de services de Saint-Pierre-d'Irube ?",

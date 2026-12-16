@@ -26,8 +26,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: isFr ? c.pathFr : c.pathEn,
     title: isFr
-      ? "Recommandation de produits par l’IA · Axion-IA"
-      : "AI product recommendation for your site · Axion-IA",
+      ? "Recommandation de produits par l’IA · Axion-IA.com"
+      : "AI product recommendation for your site · Axion-IA.com",
     description: isFr
       ? "Votre site propose à chaque visiteur les produits qui vont avec ce qu’il regarde. Recommandation par l’IA, sans cookie tiers. Parlez-nous de votre boutique."
       : "An AI recommendation engine that understands visitor intent and suggests the right products — automatic cross-sell, higher cart, no third-party cookie.",

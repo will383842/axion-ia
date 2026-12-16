@@ -42,12 +42,12 @@ export function calculerEtapes(
 ): readonly EtapeEtat[] {
   return [
     { cle: "page", fait: signaux.pageEnLigne, href: `${base}/ma-page` },
-    { cle: "carte", fait: signaux.carteFaite, href: `${base}/supports` },
     {
       cle: "reseaux",
       fait: signaux.reseauxFaits,
       href: kitAllume ? `${base}/supports/kit-reseaux` : `${base}/supports`,
     },
+    { cle: "carte", fait: signaux.carteFaite, href: `${base}/supports` },
   ];
 }
 
@@ -56,14 +56,17 @@ export function toutEstFait(etapes: readonly EtapeEtat[]): boolean {
   return etapes.every((e) => e.fait);
 }
 
+/** La page web est publiée ? Une erreur de lecture vaut « non » : on n'invente pas un « fait ». */
+export async function lirePageEnLigne(dossier: DossierVue): Promise<boolean> {
+  return (async () => (await lireVuePageEquipe(dossier)).slug !== null)().catch(() => false);
+}
+
 /** Lecture seule. Une erreur de lecture ne casse jamais l'accueil : l'étape reste « à faire ». */
 export async function lirePourDemarrer(
   dossier: DossierVue,
   base: string,
 ): Promise<readonly EtapeEtat[]> {
-  const pageEnLigne = await (async () => (await lireVuePageEquipe(dossier)).slug !== null)().catch(
-    () => false,
-  );
+  const pageEnLigne = await lirePageEnLigne(dossier);
   return calculerEtapes(
     { pageEnLigne, carteFaite: false, reseauxFaits: false },
     base,

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const JOUY_LE_MOUTIER_COPY: VilleCopy = {
   pitchFr:
-    "Jouy-le-Moutier, commune du Val-d'Oise (95) au sein de l'agglomération Cergy-Pontoise, réunit TPE artisans du bâtiment, PME de services, commerçants de proximité, professions libérales et indépendants. Axion-IA y intervient pour tous types d'activités du bassin Cergy-Pontoise.",
+    "Jouy-le-Moutier, commune du Val-d'Oise (95) au sein de l'agglomération Cergy-Pontoise, réunit TPE artisans du bâtiment, PME de services, commerçants de proximité, professions libérales et indépendants. Axion-IA.com y intervient pour tous types d'activités du bassin Cergy-Pontoise.",
   pitchEn:
-    "Jouy-le-Moutier, commune du Val-d'Oise (95) au sein de l'agglomération Cergy-Pontoise, réunit TPE artisans du bâtiment, PME de services, commerçants de proximité, professions libérales et indépendants. Axion-IA y intervient pour tous types d'activités du bassin Cergy-Pontoise.",
+    "Jouy-le-Moutier, commune du Val-d'Oise (95) au sein de l'agglomération Cergy-Pontoise, réunit TPE artisans du bâtiment, PME de services, commerçants de proximité, professions libérales et indépendants. Axion-IA.com y intervient pour tous types d'activités du bassin Cergy-Pontoise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Jouy-le-Moutier (95). Nous accompagnons tous types d'activités : TPE artisans BTP, PME tertiaires, commerçants de proximité, professions libérales et indépendants du bassin Cergy-Pontoise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Jouy-le-Moutier (95). Nous accompagnons tous types d'activités : TPE artisans BTP, PME tertiaires, commerçants de proximité, professions libérales et indépendants du bassin Cergy-Pontoise. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Jouy-le-Moutier (95). Nous accompagnons tous types d'activités : TPE artisans BTP, PME tertiaires, commerçants de proximité, professions libérales et indépendants du bassin Cergy-Pontoise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Jouy-le-Moutier (95). Nous accompagnons tous types d'activités : TPE artisans BTP, PME tertiaires, commerçants de proximité, professions libérales et indépendants du bassin Cergy-Pontoise. Audit sur place sur mesure.",
   seoHook: "artisanat rénovation & commerce proximité",
   ecosystemFr:
     "Jouy-le-Moutier est une commune résidentielle de l'agglomération Cergy-Pontoise (200 000 hab), bordée par l'Oise et les coteaux boisés du Vexin. Son tissu économique comprend TPE artisans BTP, commerces de quartier, PME tertiaires, professions libérales et indépendants. Proximité directe avec Cergy, Vauréal et Pontoise.",
@@ -48,8 +48,8 @@ export const JOUY_LE_MOUTIER_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Jouy-le-Moutier dans le Val-d'Oise ?",
-      a: "Oui, Axion-IA intervient à Jouy-le-Moutier et dans toute l'agglomération Cergy-Pontoise (Cergy, Vauréal, Pontoise, Osny, Saint-Ouen-l'Aumône). Nos consultants se déplacent sur site ou en visio.",
+      q: "Axion-IA.com intervient-il à Jouy-le-Moutier dans le Val-d'Oise ?",
+      a: "Oui, Axion-IA.com intervient à Jouy-le-Moutier et dans toute l'agglomération Cergy-Pontoise (Cergy, Vauréal, Pontoise, Osny, Saint-Ouen-l'Aumône). Nos consultants se déplacent sur site ou en visio.",
     },
     {
       q: "Quel est le prix d'un audit IA à Jouy-le-Moutier ?",

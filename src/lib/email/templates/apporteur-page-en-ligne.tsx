@@ -1,10 +1,10 @@
-// E-mail au COLLABORATEUR — « Votre page est en ligne » (#6), fiche F1a des pages des collaborateurs.
+// E-mail au COLLABORATEUR — « Votre page web est en ligne » (#6), fiche F1a des pages des collaborateurs.
 //
 // Livré au worker AVANT son émetteur : rien ne l'envoie encore. L'émetteur pose `gabaritRepli: "equipe-page-en-ligne"`
 // (gabarit ancien, rendu sans lien à jeton, qui reste vrai) ; ce gabarit-ci ne l'utilise pas lui-même.
 //
 // La charge ne porte aucun jeton : `lienEspace` est ajouté par l'émetteur (`avecLienEspace`) et les deux liens
-// « Signaler une correction » / « Retirer ma page » en sont dérivés. Sans `lienEspace`, les deux phrases renvoient
+// « Signaler une correction » / « Retirer ma page web » en sont dérivés. Sans `lienEspace`, les deux phrases renvoient
 // à l'espace sans lien. `adresse` n'est un lien que si elle est en https sur axion-ia.com.
 //
 // Aucun compte à rebours, aucune date limite, aucune injonction. Aucun module serveur importé : le gabarit est
@@ -28,26 +28,26 @@ interface Payload {
 }
 
 export const COPY_PAGE_EN_LIGNE = {
-  subject: "Votre page est en ligne sur Axion-IA.com",
-  preview: "Votre page est en ligne. Vous pouvez la corriger ou la retirer quand vous voulez.",
-  title: "Votre page est en ligne",
-  bouton: "Voir ma page",
-  laVoici: "Votre page est en ligne. La voici : ",
+  subject: "Votre page web est en ligne sur Axion-IA.com",
+  preview: "Votre page web est en ligne. Vous pouvez la corriger ou la retirer quand vous voulez.",
+  title: "Votre page web est en ligne",
+  bouton: "Voir ma page web",
+  laVoici: "Votre page web est en ligne. La voici : ",
   sansAdresse:
-    "Votre page est en ligne. Vous la retrouvez depuis votre espace, rubrique « Ma page ».",
+    "Votre page web est en ligne. Vous la retrouvez depuis votre espace, rubrique « Ma page web ».",
   modifieeSurLeFond:
     "Avant la mise en ligne, nous avons fait quelques corrections de forme sur votre page, sans en changer le sens. Si quelque chose ne vous convient pas, signalez-le : nous corrigeons.",
   correctionIntro: "Une erreur, un mot à changer ? ",
   correctionLien: "Signaler une correction",
   correctionApres: " — depuis votre espace.",
   correctionSansLien:
-    "Vous pouvez signaler une correction depuis votre espace, rubrique « Ma page ».",
+    "Vous pouvez signaler une correction depuis votre espace, rubrique « Ma page web ».",
   retraitIntro: "Vous pouvez retirer votre page à tout moment, sans motif : ",
-  retraitLien: "Retirer ma page",
+  retraitLien: "Retirer ma page web",
   retraitApres: ". Elle est alors retirée du site sans délai.",
   retraitSansLien:
-    "Vous pouvez retirer votre page à tout moment, sans motif, depuis votre espace, rubrique « Ma page ». Elle est alors retirée du site sans délai.",
-  qr: "Le lien de votre page et son QR code sont dans votre espace, rubrique « Ma page ». Vous pouvez les utiliser si vous le souhaitez, sur votre carte de visite, dans votre signature d'e-mail ou auprès des dirigeants que vous rencontrez.",
+    "Vous pouvez retirer votre page à tout moment, sans motif, depuis votre espace, rubrique « Ma page web ». Elle est alors retirée du site sans délai.",
+  qr: "Le lien de votre page et son QR code sont dans votre espace, rubrique « Ma page web ». Vous pouvez les utiliser si vous le souhaitez, sur votre carte de visite, dans votre signature d'e-mail ou auprès des dirigeants que vous rencontrez.",
   demandesSansAvenant:
     "Si une entreprise écrit à Axion-IA.com depuis votre page, Axion-IA.com lui répond et peut vous en informer par e-mail. Si vous joignez vous-même cette entreprise, vous pouvez la déclarer depuis votre espace, comme toute entreprise que vous avez jointe. C'est toujours facultatif.",
   demandesAvecAvenant:

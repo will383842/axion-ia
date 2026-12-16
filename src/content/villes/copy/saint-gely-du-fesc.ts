@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_GELY_DU_FESC_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Gély-du-Fesc (34), commune résidentielle prisée au nord de Montpellier, adossée aux garrigues du Pic Saint-Loup. Cadre de vie attractif, forte croissance démographique, vignoble Pic Saint-Loup. Tissu TPE professions libérales, PME services, artisans, commerces de proximité. Axion-IA y travaille avec les organisations du territoire.",
+    "Saint-Gély-du-Fesc (34), commune résidentielle prisée au nord de Montpellier, adossée aux garrigues du Pic Saint-Loup. Cadre de vie attractif, forte croissance démographique, vignoble Pic Saint-Loup. Tissu TPE professions libérales, PME services, artisans, commerces de proximité. Axion-IA.com y travaille avec les organisations du territoire.",
   pitchEn:
-    "Saint-Gély-du-Fesc (34), commune résidentielle prisée au nord de Montpellier, adossée aux garrigues du Pic Saint-Loup. Cadre de vie attractif, forte croissance démographique, vignoble Pic Saint-Loup. Tissu TPE professions libérales, PME services, artisans, commerces de proximité. Axion-IA y travaille avec les organisations du territoire.",
+    "Saint-Gély-du-Fesc (34), commune résidentielle prisée au nord de Montpellier, adossée aux garrigues du Pic Saint-Loup. Cadre de vie attractif, forte croissance démographique, vignoble Pic Saint-Loup. Tissu TPE professions libérales, PME services, artisans, commerces de proximité. Axion-IA.com y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Gély-du-Fesc (34). Nous accompagnons TPE professions libérales, PME de services, artisans, commerces de proximité et acteurs du vignoble Pic Saint-Loup dans le nord Montpellier.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Gély-du-Fesc (34). Nous accompagnons TPE professions libérales, PME de services, artisans, commerces de proximité et acteurs du vignoble Pic Saint-Loup dans le nord Montpellier.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Gély-du-Fesc (34). Nous accompagnons TPE professions libérales, PME de services, artisans, commerces de proximité et acteurs du vignoble Pic Saint-Loup dans le nord Montpellier.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Gély-du-Fesc (34). Nous accompagnons TPE professions libérales, PME de services, artisans, commerces de proximité et acteurs du vignoble Pic Saint-Loup dans le nord Montpellier.",
   ecosystemFr:
     "Saint-Gély-du-Fesc est une commune résidentielle en forte croissance au nord de Montpellier, au pied des garrigues du Pic Saint-Loup. Cadre de vie prisé des familles et cadres, elle accueille de nombreuses professions libérales (santé, conseil, juridique), des PME de services, des artisans et commerces de proximité. Le vignoble AOC Pic Saint-Loup, l'un des plus réputés du Languedoc, est à proximité immédiate.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const SAINT_GELY_DU_FESC_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Gély-du-Fesc ?",
-      a: "Oui, Axion-IA intervient à Saint-Gély-du-Fesc et dans toutes les communes nord Montpellier (Grabels, Clapiers, Jacou, Prades-le-Lez, Saint-Clément-de-Rivière). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Gély-du-Fesc ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Gély-du-Fesc et dans toutes les communes nord Montpellier (Grabels, Clapiers, Jacou, Prades-le-Lez, Saint-Clément-de-Rivière). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Proposez-vous des audits IA pour les professions libérales ?",

@@ -7,7 +7,7 @@ import {
 import { formulesInterdites } from "@/features/apporteurs-reseau/challenge-textes-interdits";
 import {
   controlerGroupesV2,
-  evaluerIndexabilite,
+  evaluerCompletude,
   ORDRE_AFFICHAGE_MA_PAGE_V2,
   QUESTIONNAIRE_VERSION_COURANTE,
   QUESTIONNAIRES,
@@ -166,9 +166,9 @@ describe("questionnaire v2 « Ma page »", () => {
       linkedinConsentAt: null,
       websiteUrl: null,
     };
-    const r = evaluerIndexabilite(membre);
+    const r = evaluerCompletude(membre);
     expect(r.elementsPropres).toBe(3);
-    expect(r.indexable).toBe(true);
+    expect(r.complete).toBe(true);
   });
 
   it("structure : ordre, répartition, tenue de la photo", () => {

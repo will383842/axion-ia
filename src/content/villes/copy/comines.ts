@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const COMINES_COPY: VilleCopy = {
   pitchFr:
-    "Comines (59), commune frontalière de la Belgique sur les bords de la Lys, dans le Nord en Métropole Européenne de Lille. Tissu TPE artisans, PME industrielles et logistiques, commerces transfrontaliers, professions libérales et indépendants. Axion-IA y déploie son expertise pour toutes les organisations du nord lillois.",
+    "Comines (59), commune frontalière de la Belgique sur les bords de la Lys, dans le Nord en Métropole Européenne de Lille. Tissu TPE artisans, PME industrielles et logistiques, commerces transfrontaliers, professions libérales et indépendants. Axion-IA.com y déploie son expertise pour toutes les organisations du nord lillois.",
   pitchEn:
-    "Comines (59), commune frontalière de la Belgique sur les bords de la Lys, dans le Nord en Métropole Européenne de Lille. Tissu TPE artisans, PME industrielles et logistiques, commerces transfrontaliers, professions libérales et indépendants. Axion-IA y déploie son expertise pour toutes les organisations du nord lillois.",
+    "Comines (59), commune frontalière de la Belgique sur les bords de la Lys, dans le Nord en Métropole Européenne de Lille. Tissu TPE artisans, PME industrielles et logistiques, commerces transfrontaliers, professions libérales et indépendants. Axion-IA.com y déploie son expertise pour toutes les organisations du nord lillois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Comines (59). Nous accompagnons TPE artisans, PME industrielles et logistiques, commerçants transfrontaliers, professions libérales et indépendants du nord lillois, frontière belge sur la Lys. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Comines (59). Nous accompagnons TPE artisans, PME industrielles et logistiques, commerçants transfrontaliers, professions libérales et indépendants du nord lillois, frontière belge sur la Lys. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Comines (59). Nous accompagnons TPE artisans, PME industrielles et logistiques, commerçants transfrontaliers, professions libérales et indépendants du nord lillois, frontière belge sur la Lys. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Comines (59). Nous accompagnons TPE artisans, PME industrielles et logistiques, commerçants transfrontaliers, professions libérales et indépendants du nord lillois, frontière belge sur la Lys. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   seoHook: "vallée lys",
   ecosystemFr:
     "Comines est une commune frontalière de la Belgique située sur les bords de la Lys, intégrée à la Métropole Européenne de Lille. Tissu TPE artisans BTP, PME industrielles (textile historique, plasturgie, agroalimentaire), logistique transfrontalière, commerces de proximité et professions libérales. Position stratégique au cœur de l'Eurométropole Lille-Kortrijk-Tournai.",
@@ -48,8 +48,8 @@ export const COMINES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Comines et dans le nord lillois ?",
-      a: "Oui, Axion-IA intervient à Comines et dans tout le nord de la Métropole Européenne de Lille (Wervicq-Sud, Halluin, Tourcoing, Roncq). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Comines et dans le nord lillois ?",
+      a: "Oui, Axion-IA.com intervient à Comines et dans tout le nord de la Métropole Européenne de Lille (Wervicq-Sud, Halluin, Tourcoing, Roncq). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Comines  ?",
@@ -64,7 +64,7 @@ export const COMINES_COPY: VilleCopy = {
       a: "Nous proposons audit sur place 4h ({{price:audit-flash|flat}}), interventions sur site demi-journée ou journée, coaching dirigeant 1-to-1 et implémentation clé en main. Formats adaptés aux contraintes des TPE artisans et commerçants transfrontaliers.",
     },
     {
-      q: "Comment se passe une mission Axion-IA à Comines ?",
+      q: "Comment se passe une mission Axion-IA.com à Comines ?",
       a: "Nous intervenons partout en France, sur place ou à distance. Sessions sur site ou en visio selon vos préférences.",
     },
   ],

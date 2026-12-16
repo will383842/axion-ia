@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GRAULHET_COPY: VilleCopy = {
   pitchFr:
-    "Graulhet (81), cité historique du cuir et de la mégisserie sur les bords du Dadou, plus de 13 000 habitants. Tissu TPE artisans cuir, PME industrielles en reconversion, commerces, services et professions libérales. Axion-IA opère pour toutes les structures économiques de la commune du bassin graulhétois.",
+    "Graulhet (81), cité historique du cuir et de la mégisserie sur les bords du Dadou, plus de 13 000 habitants. Tissu TPE artisans cuir, PME industrielles en reconversion, commerces, services et professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune du bassin graulhétois.",
   pitchEn:
-    "Graulhet (81), cité historique du cuir et de la mégisserie sur les bords du Dadou, plus de 13 000 habitants. Tissu TPE artisans cuir, PME industrielles en reconversion, commerces, services et professions libérales. Axion-IA opère pour toutes les structures économiques de la commune du bassin graulhétois.",
+    "Graulhet (81), cité historique du cuir et de la mégisserie sur les bords du Dadou, plus de 13 000 habitants. Tissu TPE artisans cuir, PME industrielles en reconversion, commerces, services et professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune du bassin graulhétois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Graulhet (81). Nous accompagnons TPE artisans, PME industrielles et de services, commerçants et professions libérales du bassin graulhétois. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Graulhet (81). Nous accompagnons TPE artisans, PME industrielles et de services, commerçants et professions libérales du bassin graulhétois. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Graulhet (81). Nous accompagnons TPE artisans, PME industrielles et de services, commerçants et professions libérales du bassin graulhétois. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Graulhet (81). Nous accompagnons TPE artisans, PME industrielles et de services, commerçants et professions libérales du bassin graulhétois. Audit sur place sur mesure.",
   seoHook: "industrie cuir & artisanat métiers",
   ecosystemFr:
     "Graulhet (13 129 hab) est la cité historique du cuir et de la mégisserie en France, sur les bords du Dadou. Reconversion économique en cours : filière cuir résiduelle, PME industrie-services, artisanat, commerces et économie sociale. Située entre Albi (30 min), Castres (30 min) et Toulouse (1h via A68). Zone d'activités de la Courtinière.",
@@ -48,8 +48,8 @@ export const GRAULHET_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Graulhet ?",
-      a: "Oui, Axion-IA intervient à Graulhet et dans tout le bassin du Dadou (Briatexte, Busque, Puylaurens). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Graulhet ?",
+      a: "Oui, Axion-IA.com intervient à Graulhet et dans tout le bassin du Dadou (Briatexte, Busque, Puylaurens). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Graulhet ?",
@@ -57,7 +57,7 @@ export const GRAULHET_COPY: VilleCopy = {
     },
     {
       q: "L'IA peut-elle aider les entreprises du cuir à Graulhet ?",
-      a: "Oui, l'IA optimise traçabilité matières, gestion production, contrôle qualité, automatisation facturation et logistique. Axion-IA adapte chaque solution au contexte spécifique de la filière cuir graulhétoise.",
+      a: "Oui, l'IA optimise traçabilité matières, gestion production, contrôle qualité, automatisation facturation et logistique. Axion-IA.com adapte chaque solution au contexte spécifique de la filière cuir graulhétoise.",
     },
     {
       q: "Accompagnez-vous les PME en reconversion industrielle ?",

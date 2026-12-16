@@ -79,6 +79,9 @@ vi.mock("@/lib/equipe/depuis-membre", () => ({
 vi.mock("@/lib/equipe/regles", () => ({ fichePublique: h.fichePublique }));
 
 vi.mock("@/server/equipe/demandes/enregistrer", () => ({ enregistrerDemandePage: h.enregistrer }));
+vi.mock("@/server/equipe/demandes/copie-interne", () => ({
+  envoyerCopieInterne: async () => ({ mis: true, nom: "" }),
+}));
 
 import { submitContactEquipeAction } from "../actions-equipe";
 
@@ -96,6 +99,7 @@ function formulaire(extra: Record<string, string> = {}): FormData {
   fd.set("email", "camille@example.invalid");
   fd.set("telephone", "+33 6 39 98 12 34");
   fd.set("ville", "Lyon");
+  fd.set("companyName", "Société Exemple");
   fd.set("message", "Bonjour, une question.");
   fd.set("locale", "fr");
   fd.set("consent", "true");

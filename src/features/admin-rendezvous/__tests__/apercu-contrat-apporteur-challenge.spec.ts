@@ -20,7 +20,10 @@ vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string | null) => v }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     calendlyEvent: { findUnique: vi.fn(async () => h.evt) },
-    apporteurReseau: { findUnique: vi.fn(async () => h.relie) },
+    apporteurReseau: {
+      findUnique: vi.fn(async () => h.relie),
+      findMany: vi.fn(async () => (h.relie ? [h.relie] : [])),
+    },
     submission: {
       findUnique: vi.fn(async () => ({ contactName: "Léa Martin", contactEmail: "lea@x.fr" })),
     },

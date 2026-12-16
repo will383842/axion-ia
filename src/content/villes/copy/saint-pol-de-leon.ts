@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_POL_DE_LEON_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Pol-de-Léon (29), capitale historique de la Ceinture dorée du nord Finistère, est le premier bassin légumier de France avec ses coopératives maraîchères et ses criées. TPE agricoles, PME agroalimentaires, commerces de centre-ville, artisans, professions libérales et acteurs du tourisme patrimonial composent son tissu économique. Axion-IA y intervient pour tous types d'activités de la Ceinture dorée.",
+    "Saint-Pol-de-Léon (29), capitale historique de la Ceinture dorée du nord Finistère, est le premier bassin légumier de France avec ses coopératives maraîchères et ses criées. TPE agricoles, PME agroalimentaires, commerces de centre-ville, artisans, professions libérales et acteurs du tourisme patrimonial composent son tissu économique. Axion-IA.com y intervient pour tous types d'activités de la Ceinture dorée.",
   pitchEn:
-    "Saint-Pol-de-Léon (29), capitale historique de la Ceinture dorée du nord Finistère, est le premier bassin légumier de France avec ses coopératives maraîchères et ses criées. TPE agricoles, PME agroalimentaires, commerces de centre-ville, artisans, professions libérales et acteurs du tourisme patrimonial composent son tissu économique. Axion-IA y intervient pour tous types d'activités de la Ceinture dorée.",
+    "Saint-Pol-de-Léon (29), capitale historique de la Ceinture dorée du nord Finistère, est le premier bassin légumier de France avec ses coopératives maraîchères et ses criées. TPE agricoles, PME agroalimentaires, commerces de centre-ville, artisans, professions libérales et acteurs du tourisme patrimonial composent son tissu économique. Axion-IA.com y intervient pour tous types d'activités de la Ceinture dorée.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pol-de-Léon (29). Nous accompagnons tous types d'activités : TPE maraîchères et agricoles de la Ceinture dorée, PME agroalimentaires et coopératives légumières, commerçants de centre-ville, artisans, professions libérales, acteurs du tourisme patrimonial et indépendants du secteur.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pol-de-Léon (29). Nous accompagnons tous types d'activités : TPE maraîchères et agricoles de la Ceinture dorée, PME agroalimentaires et coopératives légumières, commerçants de centre-ville, artisans, professions libérales, acteurs du tourisme patrimonial et indépendants du secteur.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pol-de-Léon (29). Nous accompagnons tous types d'activités : TPE maraîchères et agricoles de la Ceinture dorée, PME agroalimentaires et coopératives légumières, commerçants de centre-ville, artisans, professions libérales, acteurs du tourisme patrimonial et indépendants du secteur.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pol-de-Léon (29). Nous accompagnons tous types d'activités : TPE maraîchères et agricoles de la Ceinture dorée, PME agroalimentaires et coopératives légumières, commerçants de centre-ville, artisans, professions libérales, acteurs du tourisme patrimonial et indépendants du secteur.",
   seoHook: "légumes primeurs & agroalimentaire",
   ecosystemFr:
     "Saint-Pol-de-Léon est la capitale de la Ceinture dorée, premier bassin de production de légumes primeurs en France (artichauts, choux-fleurs, échalotes). La ville abrite le siège de grandes coopératives maraîchères et une criée historique. Le tourisme patrimonial (cathédrale, chapelle du Kreisker) et les commerces de centre-bourg complètent une économie tournée vers la terre et la mer.",
@@ -48,8 +48,8 @@ export const SAINT_POL_DE_LEON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Pol-de-Léon et dans la Ceinture dorée ?",
-      a: "Oui, Axion-IA intervient à Saint-Pol-de-Léon et dans toute la Ceinture dorée du nord Finistère (Roscoff, Cléder, Plouescat, Sibiril). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Pol-de-Léon et dans la Ceinture dorée ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Pol-de-Léon et dans toute la Ceinture dorée du nord Finistère (Roscoff, Cléder, Plouescat, Sibiril). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les coopératives maraîchères et les PME agroalimentaires ?",

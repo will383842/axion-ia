@@ -326,7 +326,8 @@ function declarationValide(lien: { id: string; jeton: string }): Record<string, 
   };
   const r = validerDeclaration(champs, new Date());
   if (!r.ok) throw new Error(`Le témoin de déclaration n'est plus valide : ${r.message}`);
-  return { ...lien, ...champs };
+  // Lot 4 : la case « Je l'ai prévenue… » est obligatoire (hors validerDeclaration) ; l'écran l'envoie.
+  return { ...lien, ...champs, prevenue: "on" };
 }
 const IBAN_ESSAI = "FR7630006000011234567890189";
 /** Un autre IBAN valide : le changement de compte refuse « c'est déjà le compte de votre fiche ». */
@@ -669,7 +670,8 @@ const ROUTES: Route[] = [
     appel: faire(
       () => import("@/app/apporteur/dossier/[id]/[jeton]/supports/fiche/[cle]/pdf/route"),
     ),
-    fixe: () => ({ cle: "journee-ia" }),
+    // « services » : fiche générique, toujours servie. La Journée IA est derrière son propre interrupteur (éteint).
+    fixe: () => ({ cle: "services" }),
     temoin200: true,
   },
   {
@@ -1247,6 +1249,14 @@ const PAGES: PageDef[] = [
     neutre: "invalide",
   },
   {
+    // La fiche seule, chargée dans l'iframe « Mobile » de l'aperçu : mêmes gardes que l'aperçu.
+    nom: "ma-page/apercu/cadre",
+    charger: () =>
+      import("@/app/apporteur/dossier/[id]/[jeton]/ma-page/apercu/cadre/page") as never,
+    temoin: "rend",
+    neutre: "invalide",
+  },
+  {
     nom: "ma-page/corriger",
     charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/ma-page/corriger/page") as never,
     temoin: "rend",
@@ -1660,6 +1670,48 @@ const ACTIONS: Action[] = [
     attendu: (i) => expect(i).toBe('OK:{"ok":true}'),
     ecrit: true,
   },
+  // ── actions-email.ts (changement d'adresse e-mail ; interrupteur allumé le temps de l'appel) ──
+  {
+    nom: "demanderChangementEmailAction",
+    famille: "signe-sans-changement",
+    appel: async (c) => {
+      const { demanderChangementEmailAction } = await import(`${D}/actions-email`);
+      const ancien = process.env["APPORTEUR_CHANGEMENT_EMAIL_ENABLED"];
+      process.env["APPORTEUR_CHANGEMENT_EMAIL_ENABLED"] = "true";
+      try {
+        return await demanderChangementEmailAction(
+          formulaire({ id: c.id, jeton: c.jeton, email: "nouvelle-isolation@exemple.test" }),
+        );
+      } finally {
+        if (ancien === undefined) delete process.env["APPORTEUR_CHANGEMENT_EMAIL_ENABLED"];
+        else process.env["APPORTEUR_CHANGEMENT_EMAIL_ENABLED"] = ancien;
+      }
+    },
+    attendu: (i) =>
+      expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>?email=envoye#email"),
+    ecrit: true,
+  },
+  {
+    nom: "annulerChangementEmailAction",
+    famille: "signe",
+    appel: async (c) => {
+      const { annulerChangementEmailAction } = await import(`${D}/actions-email`);
+      const ancien = process.env["APPORTEUR_CHANGEMENT_EMAIL_ENABLED"];
+      process.env["APPORTEUR_CHANGEMENT_EMAIL_ENABLED"] = "true";
+      try {
+        // Aucune demande d'adresse n'est semée : le témoin atteint le cœur (lien franchi) et reçoit « impossible ».
+        return await annulerChangementEmailAction(
+          formulaire({ id: c.id, jeton: c.jeton, demandeId: randomUUID() }),
+        );
+      } finally {
+        if (ancien === undefined) delete process.env["APPORTEUR_CHANGEMENT_EMAIL_ENABLED"];
+        else process.env["APPORTEUR_CHANGEMENT_EMAIL_ENABLED"] = ancien;
+      }
+    },
+    attendu: (i) =>
+      expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>?email=impossible#email"),
+    ecrit: false,
+  },
   // ── actions-deconnexion.ts ─────────────────────────────────────────────────
   {
     nom: "seDeconnecterAction",
@@ -1805,6 +1857,24 @@ const ACTIONS: Action[] = [
     },
     attendu: (i) =>
       expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/ma-page?ok=brouillon"),
+    ecrit: true,
+  },
+  {
+    nom: "enregistrerBrouillonAutoAction",
+    famille: "signe",
+    appel: async (c) => {
+      const { enregistrerBrouillonAutoAction } = await import(`${D}/ma-page/actions-v2`);
+      return enregistrerBrouillonAutoAction(
+        formulaire({
+          id: c.id,
+          jeton: c.jeton,
+          q_prenom: "Test",
+          q_presentation: "Bonjour, je recommande.",
+        }),
+      );
+    },
+    // Sans redirection : renvoie un objet. L'heure (Paris) varie, d'où le motif.
+    attendu: (i) => expect(i).toMatch(/^OK:\{"ok":true,"heure":"\d{1,2} h \d{2}"\}$/),
     ecrit: true,
   },
   {

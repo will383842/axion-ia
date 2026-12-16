@@ -1,4 +1,4 @@
-// « Ma page » v2 : rendu serveur (Prisma et interrupteur simulés).
+// « Ma page web » v2 : rendu serveur (Prisma et interrupteur simulés).
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -33,6 +33,7 @@ vi.mock("@/server/equipe/page-exemple-serveur", () => ({
 vi.mock("./actions", () => ({ demanderMaPageAction: vi.fn() }));
 vi.mock("./actions-v2", () => ({
   enregistrerBrouillonAction: vi.fn(),
+  enregistrerBrouillonAutoAction: vi.fn(),
   preparerMaPageAction: vi.fn(),
 }));
 
@@ -126,7 +127,7 @@ describe("Ma page v2", () => {
     expect(html).toContain(
       "Améliore cette photo de profil professionnelle : garde mon visage et mes traits STRICTEMENT identiques, ne change ni mes traits ni mon âge ; tenue professionnelle indispensable (veste ou chemise), fond neutre et lumineux, cadrage buste, lumière douce, rendu naturel.",
     );
-    expect(html).not.toMatch(/page web|SEO|GEO/);
+    expect(html).not.toMatch(/(?<!Ma |ma |Votre |votre )page web|SEO|GEO/);
   });
 
   it("(b3) brouillon : les secteurs déjà cochés restent cochés", async () => {
@@ -203,10 +204,10 @@ describe("Ma page v2", () => {
     expect(html).toMatch(/Encore \d+ caractères : quelques phrases de plus suffisent/);
   });
 
-  it("(e3) le formulaire porte noValidate et aucun minLength ni required", async () => {
+  it("(e3) le formulaire porte noValidate et aucun minLength ni required (seul aria-required du champ « Autre »)", async () => {
     const html = await rendre();
     expect(html).toMatch(/<form[^>]*noValidate=""/);
-    expect(html).not.toMatch(/minLength|minlength|required/);
+    expect(html).not.toMatch(/minLength|minlength|(?<!aria-)required/);
   });
 
   it("(f) le bouton brouillon porte formNoValidate ; un seul formulaire natif", async () => {
@@ -224,7 +225,7 @@ describe("Ma page v2", () => {
   });
 });
 
-describe("textes de « Ma page » v2", () => {
+describe("textes de « Ma page web » v2", () => {
   it("aucune formule interdite, tout texte visible dit « Axion-IA.com »", () => {
     const valeurs: string[] = [];
     const parcourir = (v: unknown) => {

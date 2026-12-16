@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AUCHEL_COPY: VilleCopy = {
   pitchFr:
-    "Auchel (62), commune du bassin minier du Pas-de-Calais, a entamé sa reconversion vers l'artisanat, le commerce et les services. TPE, PME de proximité et professions libérales. Axion-IA y travaille avec les organisations du territoire du bassin minier.",
+    "Auchel (62), commune du bassin minier du Pas-de-Calais, a entamé sa reconversion vers l'artisanat, le commerce et les services. TPE, PME de proximité et professions libérales. Axion-IA.com y travaille avec les organisations du territoire du bassin minier.",
   pitchEn:
-    "Auchel (62), commune du bassin minier du Pas-de-Calais, a entamé sa reconversion vers l'artisanat, le commerce et les services. TPE, PME de proximité et professions libérales. Axion-IA y travaille avec les organisations du territoire du bassin minier.",
+    "Auchel (62), commune du bassin minier du Pas-de-Calais, a entamé sa reconversion vers l'artisanat, le commerce et les services. TPE, PME de proximité et professions libérales. Axion-IA.com y travaille avec les organisations du territoire du bassin minier.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Auchel (62). Nous accompagnons TPE artisanales, PME de services, commerçants et professions libérales du bassin minier béthunois. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Auchel (62). Nous accompagnons TPE artisanales, PME de services, commerçants et professions libérales du bassin minier béthunois. Audit sur place sur mesure, intervention sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Auchel (62). Nous accompagnons TPE artisanales, PME de services, commerçants et professions libérales du bassin minier béthunois. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Auchel (62). Nous accompagnons TPE artisanales, PME de services, commerçants et professions libérales du bassin minier béthunois. Audit sur place sur mesure, intervention sur site ou en visio.",
   seoHook: "commerce détail & services aux",
   ecosystemFr:
     "Auchel est une commune minière entre Béthune et Bruay-la-Buissière. Économie reconvertie vers le commerce de proximité, l'artisanat BTP, les services aux particuliers et les professions libérales. Tissu de TPE et micro-entreprises caractéristique du bassin minier en transformation.",
@@ -48,12 +48,12 @@ export const AUCHEL_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Auchel ?",
-      a: "Oui, Axion-IA intervient à Auchel et dans tout le bassin minier béthunois (Bruay-la-Buissière, Béthune, Lillers, Barlin). Déplacements sur site ou sessions en visio.",
+      q: "Axion-IA.com intervient-il à Auchel ?",
+      a: "Oui, Axion-IA.com intervient à Auchel et dans tout le bassin minier béthunois (Bruay-la-Buissière, Béthune, Lillers, Barlin). Déplacements sur site ou sessions en visio.",
     },
     {
       q: "Combien coûte un audit IA à Auchel  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME du bassin minier. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME du bassin minier. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous les artisans BTP d'Auchel ?",

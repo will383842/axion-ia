@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const PETIT_CAUX_COPY: VilleCopy = {
   pitchFr:
-    "Petit-Caux (76), commune nouvelle de la cote d'Albatre en Seine-Maritime, reunit pres de 9 510 habitants. Issue de la fusion de plusieurs villages littoraux, elle accueille des TPE de services, des PME touristiques, des commerces, des artisans et des acteurs agricoles. Axion-IA y intervient pour tous types d'activites.",
+    "Petit-Caux (76), commune nouvelle de la cote d'Albatre en Seine-Maritime, reunit pres de 9 510 habitants. Issue de la fusion de plusieurs villages littoraux, elle accueille des TPE de services, des PME touristiques, des commerces, des artisans et des acteurs agricoles. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Petit-Caux (76), commune nouvelle de la cote d'Albatre en Seine-Maritime, reunit pres de 9 510 habitants. Issue de la fusion de plusieurs villages littoraux, elle accueille des TPE de services, des PME touristiques, des commerces, des artisans et des acteurs agricoles. Axion-IA y intervient pour tous types d'activites.",
+    "Petit-Caux (76), commune nouvelle de la cote d'Albatre en Seine-Maritime, reunit pres de 9 510 habitants. Issue de la fusion de plusieurs villages littoraux, elle accueille des TPE de services, des PME touristiques, des commerces, des artisans et des acteurs agricoles. Axion-IA.com y intervient pour tous types d'activites.",
   seoHook: "tourisme littoral, agriculture & artisanat",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Petit-Caux (76). Nous accompagnons les TPE, PME et independants de la cote d'Albatre : acteurs du tourisme, commercants, artisans, exploitants agricoles et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Petit-Caux (76). Nous accompagnons les TPE, PME et independants de la cote d'Albatre : acteurs du tourisme, commercants, artisans, exploitants agricoles et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Petit-Caux (76). Nous accompagnons les TPE, PME et independants de la cote d'Albatre : acteurs du tourisme, commercants, artisans, exploitants agricoles et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Petit-Caux (76). Nous accompagnons les TPE, PME et independants de la cote d'Albatre : acteurs du tourisme, commercants, artisans, exploitants agricoles et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Petit-Caux est une commune nouvelle littorale issue de la fusion de Belleville-sur-Mer, Berneval-le-Grand et d'autres villages entre Dieppe et Le Treport. Economie mixte : tourisme balneaire, agriculture, artisanat, commerces et services. Plages de galets et falaises de craie.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const PETIT_CAUX_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Petit-Caux et sur la cote d'Albatre ?",
-      a: "Oui, Axion-IA intervient a Petit-Caux et sur toute la cote d'Albatre (Dieppe, Le Treport, Eu, Criel-sur-Mer). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il a Petit-Caux et sur la cote d'Albatre ?",
+      a: "Oui, Axion-IA.com intervient a Petit-Caux et sur toute la cote d'Albatre (Dieppe, Le Treport, Eu, Criel-sur-Mer). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les hebergeurs touristiques de Petit-Caux ?",

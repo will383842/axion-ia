@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BLOIS_COPY: VilleCopy = {
   pitchFr:
-    "Blois (41), ville royale au cœur des châteaux de la Loire, conjugue tourisme patrimonial, industrie cosmétique et parfumerie, héritage chocolatier (Poulain) et tissu de PME en Val de Loire. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME blésoises, les ETI en complément.",
+    "Blois (41), ville royale au cœur des châteaux de la Loire, conjugue tourisme patrimonial, industrie cosmétique et parfumerie, héritage chocolatier (Poulain) et tissu de PME en Val de Loire. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME blésoises, les ETI en complément.",
   pitchEn:
-    "Blois (41), ville royale au cœur des châteaux de la Loire, conjugue tourisme patrimonial, industrie cosmétique et parfumerie, héritage chocolatier (Poulain) et tissu de PME en Val de Loire. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME blésoises, les ETI en complément.",
+    "Blois (41), ville royale au cœur des châteaux de la Loire, conjugue tourisme patrimonial, industrie cosmétique et parfumerie, héritage chocolatier (Poulain) et tissu de PME en Val de Loire. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME blésoises, les ETI en complément.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Blois et dans tout le Val de Loire. Nous accompagnons en priorité les TPE et PME locales — acteurs du tourisme et du patrimoine, industrie cosmétique et parfumerie, agroalimentaire, commerces et services — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Blois et dans tout le Val de Loire. Nous accompagnons en priorité les TPE et PME locales — acteurs du tourisme et du patrimoine, industrie cosmétique et parfumerie, agroalimentaire, commerces et services — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Blois et dans tout le Val de Loire. Nous accompagnons en priorité les TPE et PME locales — acteurs du tourisme et du patrimoine, industrie cosmétique et parfumerie, agroalimentaire, commerces et services — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Blois et dans tout le Val de Loire. Nous accompagnons en priorité les TPE et PME locales — acteurs du tourisme et du patrimoine, industrie cosmétique et parfumerie, agroalimentaire, commerces et services — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   seoHook: "tourisme Loire, cosmétique & PME",
   ecosystemFr:
     "Blois mêle économie touristique des châteaux de la Loire, industrie cosmétique et parfumerie, héritage agroalimentaire (chocolaterie Poulain) et un tissu dense de TPE/PME. Le commerce, les services et l'artisanat structurent le quotidien économique blésois.",
@@ -53,7 +53,7 @@ export const BLOIS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Blois des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Le tissu blésois mêle l'automobile (Phinia Delphi France, Valeo), la cosmétique-parfumerie de la Cosmetic Valley (Sisley/Francos), les services de paiement (R&D Worldline) et le tourisme des Châteaux de la Loire — autant de fronts où un site augmenté change la donne. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Blois, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Blois des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Le tissu blésois mêle l'automobile (Phinia Delphi France, Valeo), la cosmétique-parfumerie de la Cosmetic Valley (Sisley/Francos), les services de paiement (R&D Worldline) et le tourisme des Châteaux de la Loire — autant de fronts où un site augmenté change la donne. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Blois, itérations à distance.",
         whyHere: [
           "Projets web & SaaS blésois : configurateurs et portails fournisseurs pour l'aftermarket auto (Phinia Delphi France, Valeo), boutiques cosmétique-parfumerie multilingues pour la filière Cosmetic Valley (Sisley/Francos), interfaces métier pour les services de paiement (R&D Worldline) et sites de réservation pour les hôtels et sites patrimoniaux du Val de Loire.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA. Un atout face au vivier local de profils web formés à l'IUT de Blois (BUT MMI, Licence Pro UX2i).",
@@ -110,7 +110,7 @@ export const BLOIS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les sites majeurs du bassin blésois et de Loir-et-Cher : refonte de plateformes, design system d'entreprise, interfaces des services de paiement (Worldline), équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les sites majeurs du bassin blésois et de Loir-et-Cher : refonte de plateformes, design system d'entreprise, interfaces des services de paiement (Worldline), équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const BLOIS_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en haute saison touristique du Val de Loire. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire du bassin blésois — ou repris par vos équipes en interne.",
       },
       en: {
-        hero: "In Blois, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. The Blois fabric blends automotive (Phinia Delphi France, Valeo), the cosmetics-perfumery of the Cosmetic Valley (Sisley/Francos), payment services (Worldline R&D) and Loire Valley château tourism — all fronts where an augmented site makes the difference. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Blois kick-off, remote iterations.",
+        hero: "In Blois, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. The Blois fabric blends automotive (Phinia Delphi France, Valeo), the cosmetics-perfumery of the Cosmetic Valley (Sisley/Francos), payment services (Worldline R&D) and Loire Valley château tourism — all fronts where an augmented site makes the difference. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Blois kick-off, remote iterations.",
         whyHere: [
           "Blois web & SaaS projects: configurators and supplier portals for the automotive aftermarket (Phinia Delphi France, Valeo), multilingual cosmetics-perfumery stores for the Cosmetic Valley sector (Sisley/Francos), business interfaces for payment services (Worldline R&D) and booking sites for Loire Valley hotels and heritage venues.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick. An asset alongside the local pool of web profiles trained at IUT de Blois (BUT MMI, UX2i degree).",
@@ -196,7 +196,7 @@ export const BLOIS_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product program",
             detail:
-              "Multi-year programs for major sites in the Blois and Loir-et-Cher area: platform redesigns, enterprise design system, payment-service interfaces (Worldline), dedicated Axion-IA team in product mode.",
+              "Multi-year programs for major sites in the Blois and Loir-et-Cher area: platform redesigns, enterprise design system, payment-service interfaces (Worldline), dedicated Axion-IA.com team in product mode.",
           },
         ],
         faq: [
@@ -229,8 +229,8 @@ export const BLOIS_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Blois et dans le Val de Loire ?",
-      a: "Oui, Axion-IA se déplace sur site à Blois, Vendôme, Chambord et dans tout le Loir-et-Cher. Nous accompagnons en priorité les TPE et PME, puis les ETI en complément.",
+      q: "Axion-IA.com intervient-il à Blois et dans le Val de Loire ?",
+      a: "Oui, Axion-IA.com se déplace sur site à Blois, Vendôme, Chambord et dans tout le Loir-et-Cher. Nous accompagnons en priorité les TPE et PME, puis les ETI en complément.",
     },
     {
       q: "Travaillez-vous avec les acteurs du tourisme et des châteaux de la Loire ?",
@@ -245,7 +245,7 @@ export const BLOIS_COPY: VilleCopy = {
       a: "Oui. Audit sur place à tarif public, intervention d'une journée pour outiller l'équipe, automatisation de la relation client et des tâches administratives répétitives.",
     },
     {
-      q: "Faut-il être une grande entreprise pour travailler avec Axion-IA à Blois ?",
+      q: "Faut-il être une grande entreprise pour travailler avec Axion-IA.com à Blois ?",
       a: "Non. Notre cœur de cible, ce sont les TPE et PME blésoises. On démarre petit avec un Audit sur place à tarif public et un ROI quantifié avant tout engagement.",
     },
     {

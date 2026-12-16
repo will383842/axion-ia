@@ -32,7 +32,7 @@ export default async function NouveauClientPage({ params, searchParams }: PagePr
 
   const base = `/${locale}/${adminPrefix}/qualiopi/clients`;
 
-  // Pré-remplissage depuis une demande de contact (« Convertir en client »).
+  // Pré-remplissage depuis une demande de contact (ancien bouton de la fiche d'un message).
   // L'URL ne porte QUE l'id : la Submission est rechargée et DÉCHIFFRÉE côté
   // serveur (getSubmissionDetailAction) — aucune PII ne transite par l'URL.
   let initialValues: ClientFormInitialValues | undefined;

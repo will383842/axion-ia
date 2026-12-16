@@ -94,6 +94,12 @@ describe("commande interrupteur", () => {
     await run("equipe.contact_page", "allumer", "--par", "a@exemple.test", "--appliquer");
     expect(sortie.join("\n")).toContain("Pages à revalider : /fr/equipe et les fiches publiées");
   });
+  it("hubs par type : aucune purge affirmée hors de Next, seulement « sous 24 h »", async () => {
+    await run("equipe.hubs_par_type", "allumer", "--par", "a@exemple.test", "--appliquer");
+    const texte = sortie.join("\n");
+    expect(texte).toContain("mise à jour sous 24 h");
+    expect(texte).not.toMatch(/purgées de l'edge/);
+  });
   it("examen : allumage d'un interrupteur de la liste", async () => {
     expect(
       await run("equipe.examen_pages", "allumer", "--par", "a@exemple.test", "--appliquer"),

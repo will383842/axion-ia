@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ROYAN_COPY: VilleCopy = {
   pitchFr:
-    "Royan (17), station balnéaire emblématique de la Côte de Beauté en Charente-Maritime, architecture moderniste des années 50, estuaire de la Gironde. Tissu de TPE artisans, PME tourisme et hôtellerie, commerces saisonniers, conchyliculture, services et professions libérales. Axion-IA y intervient pour tous types d'activités du bassin royannais.",
+    "Royan (17), station balnéaire emblématique de la Côte de Beauté en Charente-Maritime, architecture moderniste des années 50, estuaire de la Gironde. Tissu de TPE artisans, PME tourisme et hôtellerie, commerces saisonniers, conchyliculture, services et professions libérales. Axion-IA.com y intervient pour tous types d'activités du bassin royannais.",
   pitchEn:
-    "Royan (17), station balnéaire emblématique de la Côte de Beauté en Charente-Maritime, architecture moderniste des années 50, estuaire de la Gironde. Tissu de TPE artisans, PME tourisme et hôtellerie, commerces saisonniers, conchyliculture, services et professions libérales. Axion-IA y intervient pour tous types d'activités du bassin royannais.",
+    "Royan (17), station balnéaire emblématique de la Côte de Beauté en Charente-Maritime, architecture moderniste des années 50, estuaire de la Gironde. Tissu de TPE artisans, PME tourisme et hôtellerie, commerces saisonniers, conchyliculture, services et professions libérales. Axion-IA.com y intervient pour tous types d'activités du bassin royannais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Royan (17). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme et hôtellerie-restauration, commerçants saisonniers, professionnels de la conchyliculture, indépendants et services de la Côte de Beauté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Royan (17). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme et hôtellerie-restauration, commerçants saisonniers, professionnels de la conchyliculture, indépendants et services de la Côte de Beauté.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Royan (17). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme et hôtellerie-restauration, commerçants saisonniers, professionnels de la conchyliculture, indépendants et services de la Côte de Beauté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Royan (17). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme et hôtellerie-restauration, commerçants saisonniers, professionnels de la conchyliculture, indépendants et services de la Côte de Beauté.",
   seoHook: "bassin royannais",
   ecosystemFr:
     "Royan est une station balnéaire majeure de la Côte de Beauté, classée pour son architecture moderniste des années 50. Économie touristique (hôtellerie, restauration, plages), conchyliculture estuaire de la Gironde, commerces saisonniers, TPE artisans BTP, PME services, professions libérales. Bac Royan-Le Verdon reliant la Gironde.",
@@ -48,8 +48,8 @@ export const ROYAN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Royan et sur la Côte de Beauté ?",
-      a: "Oui, Axion-IA intervient à Royan et sur toute la Côte de Beauté (Saint-Georges-de-Didonne, Vaux-sur-Mer, Meschers, Saint-Palais-sur-Mer). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Royan et sur la Côte de Beauté ?",
+      a: "Oui, Axion-IA.com intervient à Royan et sur toute la Côte de Beauté (Saint-Georges-de-Didonne, Vaux-sur-Mer, Meschers, Saint-Palais-sur-Mer). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour le tourisme et l'hôtellerie à Royan ?",

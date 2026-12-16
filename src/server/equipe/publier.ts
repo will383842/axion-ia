@@ -45,6 +45,8 @@ export type ResultatPublication =
 
 const MESSAGE_ACCORD_V2 =
   "Mise en ligne impossible : l'accord de publication v2 de la personne n'est pas enregistré.";
+const MESSAGE_EN_PREPARATION =
+  "Les agents préparent encore cette page : attendez qu'elle soit à valider.";
 const MESSAGE_APERCU = "Mise en ligne impossible : la personne relit encore l'aperçu de sa page.";
 
 export const MESSAGE_SLUG_VILLE_NON_CONSENTIE =
@@ -89,7 +91,30 @@ export function refusMiseEnLigne(m: {
     return MESSAGE_ACCORD_V2;
   }
   if (m.status === "en_apercu") return MESSAGE_APERCU;
+  if (m.status === "en_preparation") return MESSAGE_EN_PREPARATION;
   return null;
+}
+
+export const MESSAGE_PHOTO_OBLIGATOIRE =
+  "La photo est obligatoire : ajoutez ou validez une vraie photo avant la mise en ligne.";
+
+/**
+ * Décision de Will (13/12/2026) : la photo est le SEUL blocage de publication. Condition, pour TOUTE fiche :
+ * `photoKind = "reelle"`, une variante publique affichable (`photoUrl256`) et l'accord photo (`photoConsentAt`).
+ * Une fiche d'apporteur exige en plus `photoValideeAt` (posée par `validerPhoto`, qui refuse les fiches non liées
+ * à un apporteur) : c'est `photoBloquePublication`, vérifiée juste après. Le forçage de l'examen ne la contourne
+ * jamais (elle est vérifiée dans la transaction, après lui).
+ */
+export function photoObligatoireManque(m: {
+  photoConsentAt: Date | null;
+  photoKind: string;
+  photoUrl256: string | null;
+}): boolean {
+  return !(
+    m.photoConsentAt !== null &&
+    m.photoKind === "reelle" &&
+    (m.photoUrl256 ?? "").trim() !== ""
+  );
 }
 
 export async function publierFicheEquipe(
@@ -148,6 +173,9 @@ export async function publierFicheEquipe(
     // trouver dans l'adresse de sa page (URL, canonique, plan du site, JSON-LD, noms de fichiers).
     if (adresseContientLaVilleNonConsentie(m)) {
       return { ok: false as const, erreur: MESSAGE_SLUG_VILLE_NON_CONSENTIE };
+    }
+    if (photoObligatoireManque(m)) {
+      return { ok: false as const, erreur: MESSAGE_PHOTO_OBLIGATOIRE };
     }
     // Lot 39 : une fiche liée à un apporteur ne se publie qu'avec une photo validée par un administrateur.
     if (photoBloquePublication(m)) {

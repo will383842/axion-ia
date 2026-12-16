@@ -52,7 +52,11 @@ import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options"
 import { buildWeightedSequence } from "@/server/content-gen/scheduler/type-sequence";
 // Fix 2026-07-18 — resync des compteurs de campagne (failedCount/publishedCount).
 import { syncCampaignCounters } from "@/server/content-gen/campaigns/sync-counters";
-import { isContentTypeRegistered } from "@/server/content-gen/generators/registered-types";
+import {
+  isContentTypeRegistered,
+  isCampaignExcludedContentType,
+  typesGenerablesParCampagne,
+} from "@/server/content-gen/generators/registered-types";
 import { alertCampaignDone } from "@/server/content-gen/shared/content-gen-alerts";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 import type {
@@ -187,10 +191,10 @@ function sampleWeighted<K extends string>(
  * (le worker tranchera, mais on log) pour ne pas générer un vide silencieux.
  */
 function registeredTypeDist(dist: Record<ContentType, number>): Record<ContentType, number> {
-  const filtered = Object.fromEntries(
-    Object.entries(dist).filter(([t]) => isContentTypeRegistered(t as ContentType)),
-  ) as Record<ContentType, number>;
-  const dropped = Object.keys(dist).filter((t) => !isContentTypeRegistered(t as ContentType));
+  const filtered = typesGenerablesParCampagne(dist) as Record<ContentType, number>;
+  const dropped = Object.keys(dist).filter(
+    (t) => !isContentTypeRegistered(t as ContentType) || isCampaignExcludedContentType(t),
+  );
   if (dropped.length > 0) {
     console.warn(
       `[orchestrator] types non générables ignorés (CLI-only/absents): ${dropped.join(", ")}`,
@@ -653,6 +657,8 @@ async function processSequentialCampaign(
       contentType = typeSeq[slotIndex] ?? sampleWeighted(typeDist, slotIndex);
     }
     if (!contentType) continue;
+    // Mode « par type » : un type exclu des campagnes (blog_from_rss) est ignoré.
+    if (isCampaignExcludedContentType(contentType)) continue;
     const aud = sampleAudienceMix(audienceMix, slotIndex);
     const searchIntent = intentMix ? sampleWeighted(intentMix, slotIndex, 73) : "informational";
     const serviceSector = sampleServiceSector(
@@ -745,6 +751,8 @@ async function processParallelCampaign(
       contentType = typeSeq[slotIndex] ?? sampleWeighted(typeDist, slotIndex);
     }
     if (!contentType) continue;
+    // Mode « par type » : un type exclu des campagnes (blog_from_rss) est ignoré.
+    if (isCampaignExcludedContentType(contentType)) continue;
     const aud = sampleAudienceMix(audienceMix, slotIndex);
     const searchIntent = intentMix ? sampleWeighted(intentMix, slotIndex, 73) : "informational";
     const serviceSector = sampleServiceSector(

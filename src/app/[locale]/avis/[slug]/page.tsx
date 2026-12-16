@@ -80,8 +80,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
   const author = reviewAuthorName(review);
   const title = review.title
-    ? `${review.title} — avis de ${author} · Axion-IA`
-    : `Avis de ${author} sur Axion-IA`;
+    ? `${review.title} — avis de ${author} · Axion-IA.com`
+    : `Avis de ${author} sur Axion-IA.com`;
   return buildProductMetadata({
     locale,
     path: `/avis/${slug}`,
@@ -123,7 +123,7 @@ export default async function AvisDetailPage({ params }: Props) {
 
   // Snippet-0 : résumé factuel dérivé UNIQUEMENT des données de l'avis.
   const takeaway = review.title ?? firstSentence(review.comment);
-  const answerBody = `${author} attribue la note de ${review.rating}/5 à Axion-IA${
+  const answerBody = `${author} attribue la note de ${review.rating}/5 à Axion-IA.com${
     svc ? ` pour ${svc.libelle.toLowerCase()}` : ""
   }${cityLabel ? `, à ${cityLabel}` : ""}. « ${takeaway} »`;
 
@@ -131,11 +131,11 @@ export default async function AvisDetailPage({ params }: Props) {
   // AGGREGATE_MIN_COUNT (5) avis — pas de note moyenne en dessous.
   const contextPhrase =
     svc && serviceAgg && serviceAgg.reviewCount >= AGGREGATE_MIN_COUNT
-      ? `Axion-IA est noté ${fmtNote(serviceAgg.ratingValue)}/5 sur ${serviceAgg.reviewCount} avis pour ${svc.libelle.toLowerCase()}.`
+      ? `Axion-IA.com est noté ${fmtNote(serviceAgg.ratingValue)}/5 sur ${serviceAgg.reviewCount} avis pour ${svc.libelle.toLowerCase()}.`
       : sectorLabel && sectorAgg && sectorAgg.reviewCount >= AGGREGATE_MIN_COUNT
-        ? `Dans le secteur ${sectorLabel.toLowerCase()}, Axion-IA affiche ${fmtNote(sectorAgg.ratingValue)}/5 sur ${sectorAgg.reviewCount} avis clients.`
+        ? `Dans le secteur ${sectorLabel.toLowerCase()}, Axion-IA.com affiche ${fmtNote(sectorAgg.ratingValue)}/5 sur ${sectorAgg.reviewCount} avis clients.`
         : cityLabel && cityAgg && cityAgg.reviewCount >= AGGREGATE_MIN_COUNT
-          ? `À ${cityLabel}, Axion-IA affiche ${fmtNote(cityAgg.ratingValue)}/5 sur ${cityAgg.reviewCount} avis clients.`
+          ? `À ${cityLabel}, Axion-IA.com affiche ${fmtNote(cityAgg.ratingValue)}/5 sur ${cityAgg.reviewCount} avis clients.`
           : null;
 
   // Maillage interne : uniquement les facettes ≥ FACET_MIN_COUNT (sinon lien mort).
@@ -194,7 +194,7 @@ export default async function AvisDetailPage({ params }: Props) {
         />
         <div className="mt-6 max-w-2xl">
           <AnswerCard
-            question={`Que retient ${author} de son expérience avec Axion-IA ?`}
+            question={`Que retient ${author} de son expérience avec Axion-IA.com ?`}
             locale="fr"
             sourceLabel={`Avis ${review.origine === "invitation" ? "à expérience vérifiée · " : ""}${libelleDatePublication(date)}`}
           >
@@ -286,7 +286,7 @@ export default async function AvisDetailPage({ params }: Props) {
             {/* Notre réponse */}
             {review.replyBody ? (
               <div className="border-l-terracotta bg-sand/60 mt-6 rounded-lg border border-l-2 p-4">
-                <p className="text-terracotta-deep text-sm font-semibold">Réponse d’Axion-IA</p>
+                <p className="text-terracotta-deep text-sm font-semibold">Réponse d’Axion-IA.com</p>
                 <p className="text-fg-soft mt-1 whitespace-pre-wrap">{review.replyBody}</p>
                 {review.repliedAt ? (
                   <p className="text-fg-muted mt-2 text-xs">

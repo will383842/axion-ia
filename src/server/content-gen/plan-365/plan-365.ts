@@ -227,7 +227,10 @@ export function chargeUtilePlan365(s: SujetPlan365): {
 export interface PortsPlan365 {
   readonly env: Readonly<Record<string, string | undefined>>;
   readonly maintenant: () => Date;
+  /** Jobs du plan seuls en attente de relecture : c'est ce compte qui arrête le tick. */
   readonly compterEnAttenteRelecture: () => Promise<number>;
+  /** Tous les jobs en attente de relecture (RSS, campagnes, dépôts compris) : alerte seulement. */
+  readonly compterFileRelectureTotale: () => Promise<number>;
   readonly compterPlanCreesDepuis: (debut: Date) => Promise<number>;
   readonly identifiantsDejaEnfiles: () => Promise<ReadonlySet<string>>;
   /** Prend UNE des places du jour (compteur atomique, au plus `maxParJour`). */
@@ -301,7 +304,9 @@ async function signalerEtat(ports: PortsPlan365, plan: ReadonlyArray<SujetPlan36
     ports.identifiantsDejaEnfiles(),
     ports.remisEnJeu(),
   ]);
+  const fileTotale = await ports.compterFileRelectureTotale();
   const resume: ResumeEtatPlan = {
+    ...(fileTotale >= FILE_RELECTURE_MAX_PLAN ? { fileRelectureTotale: fileTotale } : {}),
     reportes: sujetsDus(plan, jour, enfiles, remis).filter((s) => s.jourCible < jour).length,
     perimes: sujetsPerimes(plan, jour, enfiles, remis).length,
     bloques: jobs.filter((j) => !diagnostiquerJobPlan(j).reprenable).length,

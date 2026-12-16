@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const HETTANGE_GRANDE_COPY: VilleCopy = {
   pitchFr:
-    "Hettange-Grande (57), commune frontalière du Luxembourg au nord de Thionville, carrefour transfrontalier dynamique. Tissu TPE/PME services aux frontaliers, commerce, BTP, professions libérales, artisanat et transport. Axion-IA couvre les activités professionnelles du bassin.",
+    "Hettange-Grande (57), commune frontalière du Luxembourg au nord de Thionville, carrefour transfrontalier dynamique. Tissu TPE/PME services aux frontaliers, commerce, BTP, professions libérales, artisanat et transport. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Hettange-Grande (57), commune frontalière du Luxembourg au nord de Thionville, carrefour transfrontalier dynamique. Tissu TPE/PME services aux frontaliers, commerce, BTP, professions libérales, artisanat et transport. Axion-IA couvre les activités professionnelles du bassin.",
+    "Hettange-Grande (57), commune frontalière du Luxembourg au nord de Thionville, carrefour transfrontalier dynamique. Tissu TPE/PME services aux frontaliers, commerce, BTP, professions libérales, artisanat et transport. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Hettange-Grande (57). Nous accompagnons tous types d'activités : TPE/PME services aux frontaliers, commerces, artisans BTP, professions libérales, transporteurs et acteurs transfrontaliers du nord mosellan.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Hettange-Grande (57). Nous accompagnons tous types d'activités : TPE/PME services aux frontaliers, commerces, artisans BTP, professions libérales, transporteurs et acteurs transfrontaliers du nord mosellan.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Hettange-Grande (57). Nous accompagnons tous types d'activités : TPE/PME services aux frontaliers, commerces, artisans BTP, professions libérales, transporteurs et acteurs transfrontaliers du nord mosellan.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Hettange-Grande (57). Nous accompagnons tous types d'activités : TPE/PME services aux frontaliers, commerces, artisans BTP, professions libérales, transporteurs et acteurs transfrontaliers du nord mosellan.",
   ecosystemFr:
     "Hettange-Grande est une commune frontalière du Luxembourg au nord de Thionville, bourg-centre du Pays des Trois Frontières. Économie dynamisée par le flux transfrontalier (travailleurs frontaliers Luxembourg). Tissu TPE/PME services, commerce, BTP, professions libérales, artisanat et transport.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const HETTANGE_GRANDE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Hettange-Grande ?",
-      a: "Oui, Axion-IA intervient à Hettange-Grande et dans tout le Pays des Trois Frontières (Volmerange-les-Mines, Ottange, Fontoy, Audun-le-Tiche).",
+      q: "Axion-IA.com intervient-il à Hettange-Grande ?",
+      a: "Oui, Axion-IA.com intervient à Hettange-Grande et dans tout le Pays des Trois Frontières (Volmerange-les-Mines, Ottange, Fontoy, Audun-le-Tiche).",
     },
     {
       q: "Travaillez-vous avec les entreprises liées au flux frontalier Luxembourg ?",

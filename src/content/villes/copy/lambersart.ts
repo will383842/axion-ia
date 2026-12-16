@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LAMBERSART_COPY: VilleCopy = {
   pitchFr:
-    "Lambersart, ville du Nord (59) en banlieue ouest immédiate de Lille (MEL), mêle résidentiel haut de gamme, professions libérales, TPE/PME tertiaires et tissu commercial dense. Axion-IA y intervient pour les TPE, indépendants, PME et cabinets professionnels du bassin lillois.",
+    "Lambersart, ville du Nord (59) en banlieue ouest immédiate de Lille (MEL), mêle résidentiel haut de gamme, professions libérales, TPE/PME tertiaires et tissu commercial dense. Axion-IA.com y intervient pour les TPE, indépendants, PME et cabinets professionnels du bassin lillois.",
   pitchEn:
-    "Lambersart, ville du Nord (59) en banlieue ouest immédiate de Lille (MEL), mêle résidentiel haut de gamme, professions libérales, TPE/PME tertiaires et tissu commercial dense. Axion-IA y intervient pour les TPE, indépendants, PME et cabinets professionnels du bassin lillois.",
+    "Lambersart, ville du Nord (59) en banlieue ouest immédiate de Lille (MEL), mêle résidentiel haut de gamme, professions libérales, TPE/PME tertiaires et tissu commercial dense. Axion-IA.com y intervient pour les TPE, indépendants, PME et cabinets professionnels du bassin lillois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lambersart (59) en métropole lilloise. Nous accompagnons les TPE indépendantes (commerces, artisans, professions libérales), les PME tertiaires lambersartoises (cabinets juridiques, expert-comptables, agences conseil) et structures du bassin Lille-Roubaix-Tourcoing sur leurs cas IA opérationnels.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lambersart (59) en métropole lilloise. Nous accompagnons les TPE indépendantes (commerces, artisans, professions libérales), les PME tertiaires lambersartoises (cabinets juridiques, expert-comptables, agences conseil) et structures du bassin Lille-Roubaix-Tourcoing sur leurs cas IA opérationnels.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lambersart (59) en métropole lilloise. Nous accompagnons les TPE indépendantes (commerces, artisans, professions libérales), les PME tertiaires lambersartoises (cabinets juridiques, expert-comptables, agences conseil) et structures du bassin Lille-Roubaix-Tourcoing sur leurs cas IA opérationnels.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lambersart (59) en métropole lilloise. Nous accompagnons les TPE indépendantes (commerces, artisans, professions libérales), les PME tertiaires lambersartoises (cabinets juridiques, expert-comptables, agences conseil) et structures du bassin Lille-Roubaix-Tourcoing sur leurs cas IA opérationnels.",
   seoHook: "professions libérales & commerces premium",
   ecosystemFr:
     "Lambersart s'intègre à la Métropole Européenne de Lille (MEL, 1,2 M habitants), un des écosystèmes économiques majeurs du nord de l'Europe. Tissu résidentiel haut de gamme, concentration professions libérales (médecins, avocats, cabinets conseil), commerces premium, PME tertiaires. Proximité immédiate Lille centre (10 min) et Euralille.",
@@ -49,7 +49,7 @@ export const LAMBERSART_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Lambersart, les sites web et plateformes SaaS augmentés par l'IA d'Axion-IA s'adressent à trois réalités locales distinctes : les acteurs tech du parc du Pont Royal (Thales SIX GTS France et son écosystème équipements de communication / trafic aérien, l'ESN OPEN-Sopra Steria, Engie), les PME BTP et services industriels de la zone de La Cessoie (Nord France Constructions, Soc Nord Inox, Cofrino froid industriel, Sixense, Pro Impec), et les professions libérales et commerces de proximité du Canon d'Or et des berges de la Deûle. On conçoit des plateformes IA-native — chatbot RAG, recherche sémantique, agents conversationnels, espaces clients — en code custom, UX/UI et mobile soignés, e-commerce multi-CMS, hébergées en UE et conformes RGPD, sans verrou éditeur.",
+        hero: "À Lambersart, les sites web et plateformes SaaS augmentés par l'IA d'Axion-IA.com s'adressent à trois réalités locales distinctes : les acteurs tech du parc du Pont Royal (Thales SIX GTS France et son écosystème équipements de communication / trafic aérien, l'ESN OPEN-Sopra Steria, Engie), les PME BTP et services industriels de la zone de La Cessoie (Nord France Constructions, Soc Nord Inox, Cofrino froid industriel, Sixense, Pro Impec), et les professions libérales et commerces de proximité du Canon d'Or et des berges de la Deûle. On conçoit des plateformes IA-native — chatbot RAG, recherche sémantique, agents conversationnels, espaces clients — en code custom, UX/UI et mobile soignés, e-commerce multi-CMS, hébergées en UE et conformes RGPD, sans verrou éditeur.",
         whyHere: [
           "Le parc du Pont Royal (avenue du Bois, ~113 établissements, extension de ~23 000 m²) concentre un pôle numérique et industriel exigeant — Thales SIX GTS France, OPEN-Sopra Steria, Engie — pour qui une plateforme IA doit tenir des standards de sécurité, de souveraineté et d'intégration que nous traitons en code custom, pas en template.",
           "La zone de La Cessoie (~6,75 ha, ~164 établissements BTP et services industriels : Nord France Constructions, Soc Nord Inox, Cofrino, Sixense Engineering, Pro Impec) a besoin de sites vitrines crédibles, de portails de devis/chantier et d'e-commerce pièces ou prestations — des outils métier, pas des plaquettes.",
@@ -135,7 +135,7 @@ export const LAMBERSART_COPY: VilleCopy = {
           "Code, modèles IA et hébergement vous appartiennent intégralement : zéro verrou éditeur, stack transférable à tout intégrateur de la Métropole Européenne de Lille ou reprise en interne. Hébergement en Union européenne par défaut et conformité RGPD — un prérequis pour les données sensibles des acteurs défense/aéro du Pont Royal, des cabinets médicaux et juridiques de Lambersart et des e-commerces de proximité. Devis à partir de 24-48 h selon la complexité, périmètre et tarifs publics annoncés avant signature, sans dépendance contractuelle imposée après la mise en ligne.",
       },
       en: {
-        hero: "In Lambersart, Axion-IA's AI-augmented websites and SaaS platforms address three distinct local realities: the tech players of the Pont Royal business park (Thales SIX GTS France and its communications-equipment / air-traffic ecosystem, the OPEN-Sopra Steria IT services firm, Engie), the construction and industrial-services SMEs of the La Cessoie zone (Nord France Constructions, Soc Nord Inox, Cofrino industrial refrigeration, Sixense, Pro Impec), and the independent professionals and local shops of the Canon d'Or district and the banks of the Deûle. We design AI-native platforms — RAG chatbots, semantic search, conversational agents, client portals — in custom code, with polished UX/UI and mobile, multi-CMS e-commerce, hosted in the EU and GDPR-compliant, with no vendor lock-in.",
+        hero: "In Lambersart, Axion-IA.com's AI-augmented websites and SaaS platforms address three distinct local realities: the tech players of the Pont Royal business park (Thales SIX GTS France and its communications-equipment / air-traffic ecosystem, the OPEN-Sopra Steria IT services firm, Engie), the construction and industrial-services SMEs of the La Cessoie zone (Nord France Constructions, Soc Nord Inox, Cofrino industrial refrigeration, Sixense, Pro Impec), and the independent professionals and local shops of the Canon d'Or district and the banks of the Deûle. We design AI-native platforms — RAG chatbots, semantic search, conversational agents, client portals — in custom code, with polished UX/UI and mobile, multi-CMS e-commerce, hosted in the EU and GDPR-compliant, with no vendor lock-in.",
         whyHere: [
           "The Pont Royal park (avenue du Bois, ~113 establishments, ~23,000 sq m extension) concentrates a demanding digital and industrial hub — Thales SIX GTS France, OPEN-Sopra Steria, Engie — for whom an AI platform must meet security, sovereignty and integration standards we handle in custom code, not templates.",
           "The La Cessoie zone (~6.75 ha, ~164 construction and industrial-services establishments: Nord France Constructions, Soc Nord Inox, Cofrino, Sixense Engineering, Pro Impec) needs credible showcase sites, quote/site-management portals and parts or services e-commerce — operational tools, not brochures.",
@@ -225,8 +225,8 @@ export const LAMBERSART_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Lambersart et MEL ?",
-      a: "Oui, Axion-IA intervient à Lambersart et toute la Métropole Européenne de Lille (Lille, Roubaix, Tourcoing, Villeneuve-d'Ascq, Marcq-en-Barœul). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Lambersart et MEL ?",
+      a: "Oui, Axion-IA.com intervient à Lambersart et toute la Métropole Européenne de Lille (Lille, Roubaix, Tourcoing, Villeneuve-d'Ascq, Marcq-en-Barœul). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les professions libérales (médecins, avocats) ?",
@@ -238,7 +238,7 @@ export const LAMBERSART_COPY: VilleCopy = {
     },
     {
       q: "Quels formats pour les PME tertiaires de la MEL ?",
-      a: "Pour les PME tertiaires de la MEL, nous proposons les 5 services Axion-IA : audit IA (Sur place à Stratégique), interventions sur site (formations équipes), implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure. Tarifs publics.",
+      a: "Pour les PME tertiaires de la MEL, nous proposons les 5 services Axion-IA.com : audit IA (Sur place à Stratégique), interventions sur site (formations équipes), implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure. Tarifs publics.",
     },
     {
       q: "Comment se déroule une mission à Lambersart ?",

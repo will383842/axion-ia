@@ -20,7 +20,7 @@ import {
 import { FadeInOnView } from "@/components/motion/FadeInOnView";
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Grille UNIQUE des 5 services Axion-IA — LA source du visuel « nos activités ».
+// Grille UNIQUE des 5 services Axion-IA.com — LA source du visuel « nos activités ».
 //
 // Avant ce composant, la grille était réimplémentée à la main sur ≥ 3 pages
 // (home, visibilité, presse) avec 3 jeux d'icônes divergents, 2 schémas de

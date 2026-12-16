@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const ALLAUCH_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME d'Allauch, commune de 21 443 habitants située à 12 km de Marseille dans les Bouches-du-Rhône. Nous intervenons auprès des artisans, commerçants et petites industries de la zone d'activités de Fontvieille (agro-alimentaire, nougats, cafés, petite industrie de pointe) ainsi que des laboratoires pharmaceutiques type Laphal. Nos consultants se déplacent sur site pour auditer vos processus, automatiser vos tâches administratives et former vos équipes à l'IA opérationnelle.",
+    "Axion-IA.com accompagne les TPE et PME d'Allauch, commune de 21 443 habitants située à 12 km de Marseille dans les Bouches-du-Rhône. Nous intervenons auprès des artisans, commerçants et petites industries de la zone d'activités de Fontvieille (agro-alimentaire, nougats, cafés, petite industrie de pointe) ainsi que des laboratoires pharmaceutiques type Laphal. Nos consultants se déplacent sur site pour auditer vos processus, automatiser vos tâches administratives et former vos équipes à l'IA opérationnelle.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME d'Allauch, commune de 21 443 habitants située à 12 km de Marseille dans les Bouches-du-Rhône. Nous intervenons auprès des artisans, commerçants et petites industries de la zone d'activités de Fontvieille (agro-alimentaire, nougats, cafés, petite industrie de pointe) ainsi que des laboratoires pharmaceutiques type Laphal. Nos consultants se déplacent sur site pour auditer vos processus, automatiser vos tâches administratives et former vos équipes à l'IA opérationnelle.",
+    "Axion-IA.com accompagne les TPE et PME d'Allauch, commune de 21 443 habitants située à 12 km de Marseille dans les Bouches-du-Rhône. Nous intervenons auprès des artisans, commerçants et petites industries de la zone d'activités de Fontvieille (agro-alimentaire, nougats, cafés, petite industrie de pointe) ainsi que des laboratoires pharmaceutiques type Laphal. Nos consultants se déplacent sur site pour auditer vos processus, automatiser vos tâches administratives et former vos équipes à l'IA opérationnelle.",
   directAnswerFr:
-    "À Allauch, Axion-IA intervient directement sur site pour les TPE et PME locales — artisans nougatiers, producteurs de chips, fromagers de chèvre, commerces des trois centres urbains et entreprises de la zone d'activités de Fontvieille (créée en 1981). Notre cabinet propose des audits IA dès {{price:audit-flash|flat}}, des interventions d'automatisation dès {{price:intervention-4h|flat}} et des formations dirigeants dès {{price:intervention-dirigeants|flat}}. Code source custom par défaut, conformité RGPD garantie. Nous couvrons également Aubagne, Plan-de-Cuques, Marseille, Mimet, Peypin, Roquevaire, Cadolive et Saint-Savournin.",
+    "À Allauch, Axion-IA.com intervient directement sur site pour les TPE et PME locales — artisans nougatiers, producteurs de chips, fromagers de chèvre, commerces des trois centres urbains et entreprises de la zone d'activités de Fontvieille (créée en 1981). Notre cabinet propose des audits IA dès {{price:audit-flash|flat}}, des interventions d'automatisation dès {{price:intervention-4h|flat}} et des formations dirigeants dès {{price:intervention-dirigeants|flat}}. Code source custom par défaut, conformité RGPD garantie. Nous couvrons également Aubagne, Plan-de-Cuques, Marseille, Mimet, Peypin, Roquevaire, Cadolive et Saint-Savournin.",
   directAnswerEn:
-    "À Allauch, Axion-IA intervient directement sur site pour les TPE et PME locales — artisans nougatiers, producteurs de chips, fromagers de chèvre, commerces des trois centres urbains et entreprises de la zone d'activités de Fontvieille (créée en 1981). Notre cabinet propose des audits IA dès {{price:audit-flash|flat}}, des interventions d'automatisation dès {{price:intervention-4h|flat}} et des formations dirigeants dès {{price:intervention-dirigeants|flat}}. Code source custom par défaut, conformité RGPD garantie. Nous couvrons également Aubagne, Plan-de-Cuques, Marseille, Mimet, Peypin, Roquevaire, Cadolive et Saint-Savournin.",
+    "À Allauch, Axion-IA.com intervient directement sur site pour les TPE et PME locales — artisans nougatiers, producteurs de chips, fromagers de chèvre, commerces des trois centres urbains et entreprises de la zone d'activités de Fontvieille (créée en 1981). Notre cabinet propose des audits IA dès {{price:audit-flash|flat}}, des interventions d'automatisation dès {{price:intervention-4h|flat}} et des formations dirigeants dès {{price:intervention-dirigeants|flat}}. Code source custom par défaut, conformité RGPD garantie. Nous couvrons également Aubagne, Plan-de-Cuques, Marseille, Mimet, Peypin, Roquevaire, Cadolive et Saint-Savournin.",
   seoHook: "commerce détail & restauration",
   ecosystemFr:
     "Le tissu économique d'Allauch s'appuie sur la zone d'activités de Fontvieille spécialisée en agro-alimentaire et petite industrie de pointe, le laboratoire pharmaceutique Laphal (plus de 130 emplois) ainsi que des entreprises complémentaires comme Irex et IPP Pharma. La commune compte environ 100 commerces répartis sur trois centres urbains, et un artisanat dynamique autour du nougat provençal, de La Chips d'Allauch (depuis 1976) et des fromages de chèvre. La majorité des actifs travaille sur l'agglomération Aix-Marseille.",
@@ -52,7 +52,7 @@ export const ALLAUCH_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Allauch des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de 21 443 habitants à 12 km de Marseille, où le tissu mêle artisans agro-alimentaires (nougat provençal, confiserie Moulin Bleu, La Chips d'Allauch depuis 1976, chèvrerie d'Allauch), une centaine de commerces répartis sur trois centres urbains et la trentaine d'entreprises du Parc d'Activités de Fontvieille (5 hectares, environ 300 emplois). Devis ferme à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Allauch, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Allauch des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de 21 443 habitants à 12 km de Marseille, où le tissu mêle artisans agro-alimentaires (nougat provençal, confiserie Moulin Bleu, La Chips d'Allauch depuis 1976, chèvrerie d'Allauch), une centaine de commerces répartis sur trois centres urbains et la trentaine d'entreprises du Parc d'Activités de Fontvieille (5 hectares, environ 300 emplois). Devis ferme à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Allauch, itérations à distance.",
         whyHere: [
           "Artisanat agro-alimentaire à forte identité — nougat provençal, confiserie Moulin Bleu (dernier confiseur du village), La Chips d'Allauch depuis 1976, fromages de la chèvrerie d'Allauch : on construit des boutiques e-commerce sur mesure (WooCommerce, Shopify ou code dédié) pour vendre ces produits du terroir en ligne, avec fiches produits, traçabilité, gestion des stocks et expédition au-delà du marché local.",
           "Une centaine de commerces dispersés sur trois centres urbains (le village historique et ses ruelles, Logis-Neuf, Pas-de-Trets) et une fréquentation touristique tirée par l'esplanade des moulins à vent et Notre-Dame du Château : nos vitrines mobile-first et nos chatbots multilingues calibrés pour le commerce de détail et la restauration captent une clientèle qui cherche en ligne avant de monter au village.",
@@ -109,7 +109,7 @@ export const ALLAUCH_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs de l'agglomération Aix-Marseille : refonte de plateformes, design system unifié, gouvernance des données et équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs de l'agglomération Aix-Marseille : refonte de plateformes, design system unifié, gouvernance des données et équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -138,7 +138,7 @@ export const ALLAUCH_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée ni de surprise à la livraison. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison touristique. Web Vitals et accessibilité contrôlés et documentés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou propriétaire. L'ensemble est transférable à tout prestataire de l'agglomération Aix-Marseille ou repris en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Allauch des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de 21 443 habitants à 12 km de Marseille, où le tissu mêle artisans agro-alimentaires (nougat provençal, confiserie Moulin Bleu, La Chips d'Allauch depuis 1976, chèvrerie d'Allauch), une centaine de commerces répartis sur trois centres urbains et la trentaine d'entreprises du Parc d'Activités de Fontvieille (5 hectares, environ 300 emplois). Devis ferme à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Allauch, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Allauch des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de 21 443 habitants à 12 km de Marseille, où le tissu mêle artisans agro-alimentaires (nougat provençal, confiserie Moulin Bleu, La Chips d'Allauch depuis 1976, chèvrerie d'Allauch), une centaine de commerces répartis sur trois centres urbains et la trentaine d'entreprises du Parc d'Activités de Fontvieille (5 hectares, environ 300 emplois). Devis ferme à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Allauch, itérations à distance.",
         whyHere: [
           "Artisanat agro-alimentaire à forte identité — nougat provençal, confiserie Moulin Bleu (dernier confiseur du village), La Chips d'Allauch depuis 1976, fromages de la chèvrerie d'Allauch : on construit des boutiques e-commerce sur mesure (WooCommerce, Shopify ou code dédié) pour vendre ces produits du terroir en ligne, avec fiches produits, traçabilité, gestion des stocks et expédition au-delà du marché local.",
           "Une centaine de commerces dispersés sur trois centres urbains (le village historique et ses ruelles, Logis-Neuf, Pas-de-Trets) et une fréquentation touristique tirée par l'esplanade des moulins à vent et Notre-Dame du Château : nos vitrines mobile-first et nos chatbots multilingues calibrés pour le commerce de détail et la restauration captent une clientèle qui cherche en ligne avant de monter au village.",
@@ -195,7 +195,7 @@ export const ALLAUCH_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs de l'agglomération Aix-Marseille : refonte de plateformes, design system unifié, gouvernance des données et équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs de l'agglomération Aix-Marseille : refonte de plateformes, design system unifié, gouvernance des données et équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -228,15 +228,15 @@ export const ALLAUCH_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA pour une intervention à Allauch ?",
+      q: "Quels sont les tarifs Axion-IA.com pour une intervention à Allauch ?",
       a: "Les interventions IA à Allauch débutent à {{price:intervention-4h|flat}} pour une formation collective. Un Audit sur place est proposé dès {{price:audit-flash|flat}} et une implémentation complète à partir de {{price:impl-poc|entry}}. Tous nos tarifs sont publics sur axion-ia.com.",
     },
     {
-      q: "Sous quel délai Axion-IA intervient-il à Allauch ?",
+      q: "Sous quel délai Axion-IA.com intervient-il à Allauch ?",
       a: "Nous nous déplaçons sur site à Allauch sous 5 jours ouvrés après la prise de contact.",
     },
     {
-      q: "Axion-IA couvre-t-il les communes voisines d'Allauch ?",
+      q: "Axion-IA.com couvre-t-il les communes voisines d'Allauch ?",
       a: "Oui, nous intervenons aussi à Plan-de-Cuques, Marseille, Aubagne, Mimet, Peypin, Roquevaire, Cadolive et Saint-Savournin — les huit communes limitrophes d'Allauch dans les Bouches-du-Rhône.",
     },
     {

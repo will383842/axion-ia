@@ -26,7 +26,7 @@ import {
 // ============================================================================
 // Hub /secteurs — Phase 3 SEO secteurs (2026-06-21). Pilier listant les 10
 // secteurs client (santé, BTP, juridique…). Chaque carte mène au pilier
-// /secteurs/[secteur], qui déroule les 5 activités Axion-IA contextualisées
+// /secteurs/[secteur], qui déroule les 5 activités Axion-IA.com contextualisées
 // par la pain-matrix sectorielle (contenu unique par combo → anti-doorway HCU :
 // pas de page « gabarit ville-swap », mais du contenu métier réellement différencié).
 // ============================================================================
@@ -42,8 +42,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!hasLocale(routing.locales, locale)) return {};
   const isFr = locale === "fr";
   const title = isFr
-    ? "L’IA par secteur d’activité : ce qu’elle change · Axion-IA"
-    : "AI by business sector · industry use cases · Axion-IA";
+    ? "L’IA par secteur : ce qu’elle change · Axion-IA.com"
+    : "AI by business sector · industry use cases · Axion-IA.com";
   return {
     ...(await buildProductMetadata({
       locale,
@@ -92,8 +92,8 @@ export default async function SecteursHub({ params }: Props) {
     locale: loc,
     path: "/secteurs",
     name: isFr
-      ? "L’IA par secteur d’activité : ce qu’elle change · Axion-IA"
-      : "AI by business sector · industry use cases · Axion-IA",
+      ? "L’IA par secteur : ce qu’elle change · Axion-IA.com"
+      : "AI by business sector · industry use cases · Axion-IA.com",
     description: isFr
       ? "Comptabilité, BTP, santé, commerce, RH… Pour chaque métier, ce que l’IA change dans la journée. Choisissez votre secteur et voyez par où commencer."
       : "AI applied to your sector: accounting, construction, healthcare, legal, retail, industry, HR, public sector… Concrete use cases, quantified benefits and a roadmap per industry.",
@@ -105,8 +105,8 @@ export default async function SecteursHub({ params }: Props) {
     locale: loc,
     path: "/secteurs",
     name: isFr
-      ? "Secteurs d'activité couverts par Axion-IA"
-      : "Business sectors covered by Axion-IA",
+      ? "Secteurs d'activité couverts par Axion-IA.com"
+      : "Business sectors covered by Axion-IA.com",
     items: CLIENT_SECTORS.map((s, idx) => ({
       position: idx + 1,
       name: s.labelFr,
@@ -149,8 +149,8 @@ export default async function SecteursHub({ params }: Props) {
                     src={`/illustrations/secteurs/${s.slug}.avif`}
                     alt={
                       isFr
-                        ? `${s.labelFr} et intelligence artificielle — Axion-IA accompagne ${s.fullFr}.`
-                        : `${s.labelFr} and artificial intelligence — Axion-IA supports ${s.fullFr}.`
+                        ? `${s.labelFr} et intelligence artificielle — Axion-IA.com accompagne ${s.fullFr}.`
+                        : `${s.labelFr} and artificial intelligence — Axion-IA.com supports ${s.fullFr}.`
                     }
                     width={1600}
                     height={1000}

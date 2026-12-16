@@ -1,7 +1,7 @@
 "use client";
 // use-client: une seule étape visible à la fois, sans démonter aucun champ.
 
-// Assistant pas à pas de « Ma page » v2. Toutes les étapes restent DANS le même formulaire natif : on ne fait que
+// Assistant pas à pas de « Ma page web » v2. Toutes les étapes restent DANS le même formulaire natif : on ne fait que
 // poser l'attribut `hidden` sur celles qu'on ne regarde pas (les champs gardent leur valeur et partent tous à
 // l'envoi, « Enregistrer et continuer plus tard » compris). Sans JavaScript, `<noscript>` rend tout visible.
 // Aucun import hors React : le poids du paquet client de la route compte.
@@ -59,7 +59,7 @@ export function AssistantEtapes({
   libelleNav: string;
   /** Toujours visible : « Enregistrer et continuer plus tard ». */
   brouillon: ReactNode;
-  /** Visible à la dernière étape seulement : « Préparer ma page ». */
+  /** Visible à la dernière étape seulement : « Préparer ma page web ». */
   final: ReactNode;
   children: ReactNode;
 }) {

@@ -558,7 +558,8 @@ function avecMedias(
   if (portee === "linkedin") return [...zone];
   const jeton = jetonDeUrl(m.photoUrl1024 ?? m.photoUrl256);
   const photo = jeton ? { jeton, accord: accordPourPhoto(m.categoryAnswers) } : null;
-  return [...zone, ...cheminsMediasFiche(m.slug, photo)];
+  // Médias AVANT la zone : une photo à purger (RGPD) ne doit jamais passer derrière les départements voisins (E2).
+  return [...cheminsMediasFiche(m.slug, photo), ...zone];
 }
 
 /** Même action que le rattrapage du worker (`retenterRevalidations`, page-equipe-retrait.ts). */

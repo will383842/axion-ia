@@ -102,6 +102,7 @@ function faux(
       ),
     },
     teamPageRefus: { findUnique: vi.fn(async () => refus) },
+    apporteurReseau: { findUnique: vi.fn(async () => null) },
   };
 }
 

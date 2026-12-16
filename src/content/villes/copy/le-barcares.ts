@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_BARCARES_COPY: VilleCopy = {
   pitchFr:
-    "Le Barcarès (66), station balnéaire méditerranéenne célèbre pour le Lydia (seul paquebot ensablé au monde), fait partie de la Communauté de communes Perpignan Méditerranée Métropole. Tissu TPE tourisme, PME hôtellerie-restauration, commerces saisonniers, activités nautiques. Axion-IA y déploie son expertise pour toutes les organisations du littoral nord catalan.",
+    "Le Barcarès (66), station balnéaire méditerranéenne célèbre pour le Lydia (seul paquebot ensablé au monde), fait partie de la Communauté de communes Perpignan Méditerranée Métropole. Tissu TPE tourisme, PME hôtellerie-restauration, commerces saisonniers, activités nautiques. Axion-IA.com y déploie son expertise pour toutes les organisations du littoral nord catalan.",
   pitchEn:
-    "Le Barcarès (66), station balnéaire méditerranéenne célèbre pour le Lydia (seul paquebot ensablé au monde), fait partie de la Communauté de communes Perpignan Méditerranée Métropole. Tissu TPE tourisme, PME hôtellerie-restauration, commerces saisonniers, activités nautiques. Axion-IA y déploie son expertise pour toutes les organisations du littoral nord catalan.",
+    "Le Barcarès (66), station balnéaire méditerranéenne célèbre pour le Lydia (seul paquebot ensablé au monde), fait partie de la Communauté de communes Perpignan Méditerranée Métropole. Tissu TPE tourisme, PME hôtellerie-restauration, commerces saisonniers, activités nautiques. Axion-IA.com y déploie son expertise pour toutes les organisations du littoral nord catalan.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Barcarès (66). Nous accompagnons tous types d'activités : TPE tourisme balnéaire, PME hôtellerie-restauration, commerces saisonniers, activités nautiques, indépendants et professions libérales du littoral nord catalan.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Barcarès (66). Nous accompagnons tous types d'activités : TPE tourisme balnéaire, PME hôtellerie-restauration, commerces saisonniers, activités nautiques, indépendants et professions libérales du littoral nord catalan.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Barcarès (66). Nous accompagnons tous types d'activités : TPE tourisme balnéaire, PME hôtellerie-restauration, commerces saisonniers, activités nautiques, indépendants et professions libérales du littoral nord catalan.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Barcarès (66). Nous accompagnons tous types d'activités : TPE tourisme balnéaire, PME hôtellerie-restauration, commerces saisonniers, activités nautiques, indépendants et professions libérales du littoral nord catalan.",
   seoHook: "tourisme hôtellerie & campings résidences",
   ecosystemFr:
     "Le Barcarès est une station balnéaire du littoral nord catalan, connue pour le Lydia (paquebot échoué devenu restaurant-discothèque). Économie touristique saisonnière : campings, résidences, restauration, nautisme, kitesurf. Étang de Leucate à proximité (sports de glisse).",
@@ -48,8 +48,8 @@ export const LE_BARCARES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Barcarès et sur le littoral nord catalan ?",
-      a: "Oui, Axion-IA intervient au Barcarès et sur tout le littoral nord catalan (Saint-Laurent-de-la-Salanque, Leucate, Torreilles, Canet-en-Roussillon), sur place ou à distance.",
+      q: "Axion-IA.com intervient-il au Barcarès et sur le littoral nord catalan ?",
+      a: "Oui, Axion-IA.com intervient au Barcarès et sur tout le littoral nord catalan (Saint-Laurent-de-la-Salanque, Leucate, Torreilles, Canet-en-Roussillon), sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les campings et résidences de vacances ?",

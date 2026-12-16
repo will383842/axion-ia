@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PARENTIS_EN_BORN_COPY: VilleCopy = {
   pitchFr:
-    "Parentis-en-Born (40), troisième ville du pays de Born dans les Landes, s'étend sur la rive est du lac de Parentis-Biscarrosse (deuxième lac landais). Exploitation pétrolière historique, forêt landaise, tourisme lacustre, agriculture, TPE artisans, commerces. Axion-IA y travaille avec les organisations du territoire.",
+    "Parentis-en-Born (40), troisième ville du pays de Born dans les Landes, s'étend sur la rive est du lac de Parentis-Biscarrosse (deuxième lac landais). Exploitation pétrolière historique, forêt landaise, tourisme lacustre, agriculture, TPE artisans, commerces. Axion-IA.com y travaille avec les organisations du territoire.",
   pitchEn:
-    "Parentis-en-Born (40), troisième ville du pays de Born dans les Landes, s'étend sur la rive est du lac de Parentis-Biscarrosse (deuxième lac landais). Exploitation pétrolière historique, forêt landaise, tourisme lacustre, agriculture, TPE artisans, commerces. Axion-IA y travaille avec les organisations du territoire.",
+    "Parentis-en-Born (40), troisième ville du pays de Born dans les Landes, s'étend sur la rive est du lac de Parentis-Biscarrosse (deuxième lac landais). Exploitation pétrolière historique, forêt landaise, tourisme lacustre, agriculture, TPE artisans, commerces. Axion-IA.com y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Parentis-en-Born (40). Nous accompagnons TPE et PME du tourisme lacustre, exploitants forestiers, entreprises pétrolières et parapétrolières, agriculteurs, commerçants, artisans BTP et professions libérales du pays de Born.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Parentis-en-Born (40). Nous accompagnons TPE et PME du tourisme lacustre, exploitants forestiers, entreprises pétrolières et parapétrolières, agriculteurs, commerçants, artisans BTP et professions libérales du pays de Born.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Parentis-en-Born (40). Nous accompagnons TPE et PME du tourisme lacustre, exploitants forestiers, entreprises pétrolières et parapétrolières, agriculteurs, commerçants, artisans BTP et professions libérales du pays de Born.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Parentis-en-Born (40). Nous accompagnons TPE et PME du tourisme lacustre, exploitants forestiers, entreprises pétrolières et parapétrolières, agriculteurs, commerçants, artisans BTP et professions libérales du pays de Born.",
   seoHook: "lac, pétrole & forêt landaise",
   ecosystemFr:
     "Parentis-en-Born est la troisième ville du pays de Born, sur la rive est du lac de Parentis-Biscarrosse (3 540 ha, deuxième des Landes). La commune est historiquement liée à l'exploitation pétrolière (gisement découvert en 1954, toujours actif). Économie diversifiée : filière pétrolière et parapétrolière, exploitation forestière landaise, tourisme lacustre, agriculture (maïs, élevage), TPE artisans, commerces de bourg.",
@@ -48,8 +48,8 @@ export const PARENTIS_EN_BORN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Parentis-en-Born et le pays de Born ?",
-      a: "Oui, Axion-IA intervient à Parentis-en-Born et tout le pays de Born (Biscarrosse, Mimizan, Sainte-Eulalie-en-Born, Gastes, Ychoux). Couverture lac, forêt et bourg. Nous nous déplaçons chez vous, partout en France.",
+      q: "Axion-IA.com intervient-il à Parentis-en-Born et le pays de Born ?",
+      a: "Oui, Axion-IA.com intervient à Parentis-en-Born et tout le pays de Born (Biscarrosse, Mimizan, Sainte-Eulalie-en-Born, Gastes, Ychoux). Couverture lac, forêt et bourg. Nous nous déplaçons chez vous, partout en France.",
     },
     {
       q: "Proposez-vous des audits IA pour les entreprises pétrolières ?",

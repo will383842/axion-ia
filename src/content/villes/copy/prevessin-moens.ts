@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PREVESSIN_MOENS_COPY: VilleCopy = {
   pitchFr:
-    "Prévessin-Moëns (01), commune du pays de Gex dans l'Ain, est positionnée à la frontière suisse avec proximité immédiate du CERN (site principal Meyrin/Prévessin). Tissu économie frontalière dynamique, PME tertiaires et technologiques, TPE artisans BTP, commerces. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Prévessin-Moëns (01), commune du pays de Gex dans l'Ain, est positionnée à la frontière suisse avec proximité immédiate du CERN (site principal Meyrin/Prévessin). Tissu économie frontalière dynamique, PME tertiaires et technologiques, TPE artisans BTP, commerces. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Prévessin-Moëns (01), commune du pays de Gex dans l'Ain, est positionnée à la frontière suisse avec proximité immédiate du CERN (site principal Meyrin/Prévessin). Tissu économie frontalière dynamique, PME tertiaires et technologiques, TPE artisans BTP, commerces. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Prévessin-Moëns (01), commune du pays de Gex dans l'Ain, est positionnée à la frontière suisse avec proximité immédiate du CERN (site principal Meyrin/Prévessin). Tissu économie frontalière dynamique, PME tertiaires et technologiques, TPE artisans BTP, commerces. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Prévessin-Moëns (01). Nous accompagnons tous types d'activités : PME technologiques (proximité CERN site Prévessin), économie frontalière Genève, TPE artisans BTP, commerçants et services aux entreprises pays de Gex.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Prévessin-Moëns (01). Nous accompagnons tous types d'activités : PME technologiques (proximité CERN site Prévessin), économie frontalière Genève, TPE artisans BTP, commerçants et services aux entreprises pays de Gex.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Prévessin-Moëns (01). Nous accompagnons tous types d'activités : PME technologiques (proximité CERN site Prévessin), économie frontalière Genève, TPE artisans BTP, commerçants et services aux entreprises pays de Gex.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Prévessin-Moëns (01). Nous accompagnons tous types d'activités : PME technologiques (proximité CERN site Prévessin), économie frontalière Genève, TPE artisans BTP, commerçants et services aux entreprises pays de Gex.",
   seoHook: "technologiques & économie frontalière",
   ecosystemFr:
     "Prévessin-Moëns est positionnée dans le pays de Gex, à la frontière suisse. Proximité immédiate du CERN (site principal côté français à Prévessin). Économie frontalière dynamique : PME technologiques et tertiaires, commerces transfrontaliers, TPE artisanat BTP.",
@@ -48,8 +48,8 @@ export const PREVESSIN_MOENS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Prévessin-Moëns et pays de Gex ?",
-      a: "Oui, Axion-IA intervient à Prévessin-Moëns et dans tout le pays de Gex (Saint-Genis-Pouilly, Ferney-Voltaire, Gex, Divonne) et sur la zone frontalière autour de Genève.",
+      q: "Axion-IA.com intervient-il à Prévessin-Moëns et pays de Gex ?",
+      a: "Oui, Axion-IA.com intervient à Prévessin-Moëns et dans tout le pays de Gex (Saint-Genis-Pouilly, Ferney-Voltaire, Gex, Divonne) et sur la zone frontalière autour de Genève.",
     },
     {
       q: "Travaillez-vous avec les PME technologiques CERN ?",

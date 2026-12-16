@@ -60,8 +60,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!r) return {};
   const isFr = locale === "fr";
   const title = isFr
-    ? `${r.service.labelFr} pour ${r.sector.labelFr} · Axion-IA`
-    : `${r.service.labelFr} for ${r.sector.labelFr} · Axion-IA`;
+    ? `${r.service.labelFr} pour ${r.sector.labelFr} · Axion-IA.com`
+    : `${r.service.labelFr} for ${r.sector.labelFr} · Axion-IA.com`;
   const base = await buildProductMetadata({
     locale,
     path: `/secteurs/${r.sector.slug}/${r.service.slug}`,

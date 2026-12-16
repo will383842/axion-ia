@@ -67,6 +67,9 @@ export type GabaritApporteur =
   // Pages des collaborateurs, bloc c, E4a : livré au worker avant son émetteur E4b.
   | "apporteur-demande-via-page"
   | "apporteur-challenge-annonce"
+  | "apporteur-declaration-accuse"
+  | "apporteur-reservation-j10"
+  | "apporteur-reservation-terminee"
   | "apporteur-avenant-propose"
   | "apporteur-avenant-relance"
   | "apporteur-avenant-enregistre"
@@ -75,7 +78,23 @@ export type GabaritApporteur =
   | "apporteur-compte-change"
   | "apporteur-compte-refuse"
   | "apporteur-compte-expire"
-  | "apporteur-coordonnees-corrigees";
+  | "apporteur-coordonnees-corrigees"
+  // Changement d'adresse e-mail (lot 1 du plan 2026-12-12) : livrés au worker AVANT leur émetteur (lot 2).
+  | "apporteur-email-a-confirmer"
+  | "apporteur-email-alerte-ancienne"
+  | "apporteur-email-deja-utilisee"
+  | "apporteur-email-change"
+  | "apporteur-email-demande-bloquee";
+
+function GABARITS_CHANGEMENT_EMAIL_LISTE(): GabaritApporteur[] {
+  return [
+    "apporteur-email-a-confirmer",
+    "apporteur-email-alerte-ancienne",
+    "apporteur-email-deja-utilisee",
+    "apporteur-email-change",
+    "apporteur-email-demande-bloquee",
+  ];
+}
 
 function GABARITS_COMPTE_BANCAIRE_LISTE(): GabaritApporteur[] {
   return [
@@ -95,6 +114,8 @@ const GABARITS_SANS_LIEN_ESPACE: ReadonlySet<string> = new Set([
   ...GABARITS_COMPTE_BANCAIRE_LISTE(),
   // Correction de l'adresse e-mail depuis la console : aucun lien personnel non plus.
   "apporteur-coordonnees-corrigees",
+  // Changement d'adresse e-mail : aucun lien personnel non plus (liens signés propres, plan 2026-12-12).
+  ...GABARITS_CHANGEMENT_EMAIL_LISTE(),
 ]);
 
 export const GABARITS_APPORTEUR: readonly GabaritApporteur[] = [
@@ -143,10 +164,16 @@ export const GABARITS_APPORTEUR: readonly GabaritApporteur[] = [
   "apporteur-demande-avis",
   // Annonce d'une prime exceptionnelle (A2) : livrée au worker AVANT son émetteur (A3).
   "apporteur-challenge-annonce",
+  // Réservation d'une entreprise (lot 2 de la déclaration) : livrés au worker AVANT leurs émetteurs, interrupteur éteint.
+  "apporteur-declaration-accuse",
+  "apporteur-reservation-j10",
+  "apporteur-reservation-terminee",
   // Changement de compte bancaire (lot 4 du plan changement d'IBAN) : jamais de repli (`gabaritRepli`), voir §6.1.
   ...GABARITS_COMPTE_BANCAIRE_LISTE(),
   // Correction des coordonnées depuis la console : jamais de repli non plus (un repli dirait faux).
   "apporteur-coordonnees-corrigees",
+  // Changement d'adresse e-mail : jamais de repli non plus ; livrés AVANT leur émetteur (lot 2).
+  ...GABARITS_CHANGEMENT_EMAIL_LISTE(),
 ];
 
 export interface EnvoiApporteur {
@@ -223,6 +250,10 @@ const GABARITS_VERS_L_APPORTEUR: ReadonlySet<string> = new Set([
   "apporteur-demande-via-page",
   // Annonce d'une prime exceptionnelle (A2) : information à l'apporteur sous contrat, jamais à une fiche retirée.
   "apporteur-challenge-annonce",
+  // Réservation d'une entreprise : information à l'apporteur sous contrat, jamais à une fiche retirée.
+  "apporteur-declaration-accuse",
+  "apporteur-reservation-j10",
+  "apporteur-reservation-terminee",
   // « apporteur-lien-espace » n'y est PAS (2026-10-09) : envoyé à SA demande depuis
   // « Retrouver mon espace », qui décide lui-même qui le reçoit (fiche retirée comprise,
   // pour qu'elle puisse encore déposer ses attestations).

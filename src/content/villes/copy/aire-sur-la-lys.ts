@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AIRE_SUR_LA_LYS_COPY: VilleCopy = {
   pitchFr:
-    "Aire-sur-la-Lys (62), cité historique du Pas-de-Calais au beffroi inscrit UNESCO, mêle patrimoine, agriculture, TPE artisanales et PME de services sur les bords de la Lys. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Aire-sur-la-Lys (62), cité historique du Pas-de-Calais au beffroi inscrit UNESCO, mêle patrimoine, agriculture, TPE artisanales et PME de services sur les bords de la Lys. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Aire-sur-la-Lys (62), cité historique du Pas-de-Calais au beffroi inscrit UNESCO, mêle patrimoine, agriculture, TPE artisanales et PME de services sur les bords de la Lys. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Aire-sur-la-Lys (62), cité historique du Pas-de-Calais au beffroi inscrit UNESCO, mêle patrimoine, agriculture, TPE artisanales et PME de services sur les bords de la Lys. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aire-sur-la-Lys (62). Nous accompagnons TPE artisanales, PME agroalimentaires, commerçants et professions libérales de la vallée de la Lys. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aire-sur-la-Lys (62). Nous accompagnons TPE artisanales, PME agroalimentaires, commerçants et professions libérales de la vallée de la Lys. Audit sur place sur mesure, intervention sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aire-sur-la-Lys (62). Nous accompagnons TPE artisanales, PME agroalimentaires, commerçants et professions libérales de la vallée de la Lys. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aire-sur-la-Lys (62). Nous accompagnons TPE artisanales, PME agroalimentaires, commerçants et professions libérales de la vallée de la Lys. Audit sur place sur mesure, intervention sur site ou en visio.",
   seoHook: "agriculture agroalimentaire & commerce détail",
   ecosystemFr:
     "Aire-sur-la-Lys est une cité historique au confluent de la Lys et de la Laquette, dont le beffroi est inscrit au patrimoine UNESCO. Économie mêlant agriculture (grandes cultures), agroalimentaire, commerces de bourg, TPE artisanales et professions libérales. Sous-préfecture naturelle du secteur.",
@@ -48,12 +48,12 @@ export const AIRE_SUR_LA_LYS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Aire-sur-la-Lys ?",
-      a: "Oui, Axion-IA intervient à Aire-sur-la-Lys et dans la vallée de la Lys (Saint-Omer, Isbergues, Lillers, Thérouanne). Déplacements sur site ou sessions en visio.",
+      q: "Axion-IA.com intervient-il à Aire-sur-la-Lys ?",
+      a: "Oui, Axion-IA.com intervient à Aire-sur-la-Lys et dans la vallée de la Lys (Saint-Omer, Isbergues, Lillers, Thérouanne). Déplacements sur site ou sessions en visio.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Aire-sur-la-Lys  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME de la vallée de la Lys. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME de la vallée de la Lys. Tarifs publics.",
     },
     {
       q: "L'IA peut-elle aider les exploitations agricoles près d'Aire-sur-la-Lys ?",

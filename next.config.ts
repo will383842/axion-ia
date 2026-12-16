@@ -4,6 +4,7 @@ import withBundleAnalyzer from "@next/bundle-analyzer";
 import createNextIntlPlugin from "next-intl/plugin";
 import { readdirSync } from "node:fs";
 import { etendreRedirections } from "./src/lib/redirections/etendre";
+import { redirectionsAnciensVisuels } from "./src/lib/redirections/anciens-visuels";
 import { REDIRECTION_SECTEURS_PRESTATIONS_VIDES } from "./src/lib/redirections/secteurs-prestations-vides";
 import { CAS_CONCRETS_AFFICHES } from "./src/content/preuves-sociales";
 
@@ -96,6 +97,10 @@ const nextConfig: NextConfig = {
   // (sitemap.ts). N'est PAS inliné dans les bundles client.
   env: {
     BUILD_TIME: BUILD_TIME_ISO,
+    // P-obs-5 : release Sentry du navigateur = SHA du build (même valeur que
+    // `SENTRY_RELEASE` du runtime). NEXT_PUBLIC_ : inlinée dans le bundle client
+    // (un SHA de commit public, pas un secret). `dev` hors build d'image.
+    NEXT_PUBLIC_SENTRY_RELEASE: process.env["SENTRY_RELEASE"] ?? process.env["BUILD_SHA"] ?? "dev",
   },
   // P1-22 (audit re-run 2026-05-15 AGENT 7) — compress: false.
   // Caddy 2 compresse avec brotli 9 + zstd + gzip 6 en amont (Caddyfile
@@ -297,6 +302,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return etendreRedirections(
       [
+        // Anciennes images de partage → cartes `/api/og` (301, fichiers conservés).
+        ...redirectionsAnciensVisuels(),
         // Ancienne fiche PDF d'apporteur retirée du dépôt public (PR #2399) : les e-mails déjà
         // envoyés pointaient dessus. 302 (temporaire, pas mis en mémoire) vers la page publique
         // des apporteurs, plutôt qu'un 404 sec ; la fiche actuelle s'ouvre par le lien personnel.
@@ -545,6 +552,17 @@ const nextConfig: NextConfig = {
         // 27/10 : ne JAMAIS retirer ces 308. Les redirections de `next.config`
         // passent AVANT le proxy : la règle 0bis ne les localise pas en
         // `/fr/tourdefrance-ia`. Gardées par `src/app/tour-france-ia/__tests__/`.
+        // Tour France IA éteint (2026-12-13) : variantes de langue vers la Journée IA.
+        {
+          source: "/:locale(fr|en)/tour-france-ia/:path*",
+          destination: "/fr/journee-ia",
+          permanent: true,
+        },
+        {
+          source: "/:locale(fr|en)/tour-france-ia",
+          destination: "/fr/journee-ia",
+          permanent: true,
+        },
         {
           source: "/tourdefrance-ia",
           destination: "/tour-france-ia",
@@ -1032,6 +1050,21 @@ const nextConfig: NextConfig = {
       },
     );
   },
+  // Aperçu signé : la page publique reste en ISR ; seule l'adresse portant `?apercu=` est servie par la route
+  // dynamique `[slug]/apercu` (le jeton est vérifié là, jamais ici).
+  async rewrites() {
+    return {
+      beforeFiles: [
+        {
+          source: "/fr/equipe/:slug",
+          has: [{ type: "query", key: "apercu" }],
+          destination: "/fr/equipe/:slug/apercu",
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   async headers() {
     return [
       { source: "/:path*", headers: [...securityHeaders, ...cdnHeaders] },
@@ -1049,7 +1082,10 @@ const nextConfig: NextConfig = {
       // le texte. La route reste protégée par son jeton HMAC (10 min), `no-store`
       // et `noindex`.
       {
-        source: "/((?!api\\/content-gen\\/preview\\/|.*\\/carrieres\\/widget(?:\\/|$)).*)",
+        // 2026-12-11 : l'aperçu « Mobile » de Ma page web charge `…/ma-page/apercu/cadre` dans une iframe
+        // same-origin (390 px) : ce chemin reçoit `SAMEORIGIN` (règle plus bas), jamais `DENY`.
+        source:
+          "/((?!api\\/content-gen\\/preview\\/|.*\\/carrieres\\/widget(?:\\/|$)|apporteur\\/dossier\\/[^/]+\\/[^/]+\\/ma-page\\/apercu\\/cadre\\/?$).*)",
         headers: [{ key: "X-Frame-Options", value: "DENY" }],
       },
       // ADR 0063 (2026-10-01) — lien public d'une page envoyée au client,
@@ -1081,6 +1117,16 @@ const nextConfig: NextConfig = {
               "frame-ancestors 'none'",
             ].join("; "),
           },
+        ],
+      },
+      // Aperçu signé d'une fiche collaborateur (`?apercu=<jeton>`, contrôle du rendu avant publication) : jamais
+      // mis en cache, jamais indexé, quoi que dise la page. Placée APRÈS `/:path*` : la dernière règle gagne.
+      {
+        source: "/fr/equipe/:slug",
+        has: [{ type: "query", key: "apercu" }],
+        headers: [
+          { key: "Cache-Control", value: "private, no-store, max-age=0" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
         ],
       },
       // Logos et images des e-mails (`public/email/`) : publics, non sensibles. L'aperçu d'e-mail
@@ -1264,6 +1310,30 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      // Aperçu « Mobile » de Ma page web (2026-12-11) : la fiche seule, chargée dans une iframe de 390 px par
+      // la page d'aperçu. Seul chemin de l'espace apporteur autorisé en cadre, et par le site LUI-MÊME seulement
+      // (`frame-ancestors 'self'` + `SAMEORIGIN`). Placée APRÈS la règle de l'espace : la dernière gagne.
+      {
+        source: "/apporteur/dossier/:id/:jeton/ma-page/apercu/cadre",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          {
+            key: "Content-Security-Policy",
+            value: [
+              "default-src 'self'",
+              `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'"}`,
+              "style-src 'self' 'unsafe-inline'",
+              "img-src 'self' data: blob:",
+              "font-src 'self'",
+              "connect-src 'self'",
+              "form-action 'self'",
+              "frame-ancestors 'self'",
+              "base-uri 'none'",
+              "object-src 'none'",
+            ].join("; "),
+          },
+        ],
+      },
       // Liens d'avis à jeton (chantier « Avis », M19) — `/fr/avis/donner/<id>/<jeton>` et
       // `/fr/avis/collaborateur/<id>/<jeton>`. Le jeton est dans l'adresse : `same-origin` (le
       // Referer ne sort pas du site) et JAMAIS `no-referrer` (le navigateur enverrait `Origin: null`
@@ -1355,16 +1425,25 @@ const sentryProject = process.env["SENTRY_PROJECT"];
 const sentryBuildOptions = {
   ...(sentryOrg ? { org: sentryOrg } : {}),
   ...(sentryProject ? { project: sentryProject } : {}),
-  // Silencieux quand pas en CI pour ne pas polluer dev local.
-  silent: !process.env["CI"],
-  // Skip upload si toggle d'audit OU si AUTH_TOKEN absent (CI sans secrets).
-  disableServerWebpackPlugin: sentryDisableAutoUpload || !process.env["SENTRY_AUTH_TOKEN"],
-  disableClientWebpackPlugin: sentryDisableAutoUpload || !process.env["SENTRY_AUTH_TOKEN"],
+  // Non silencieux : un échec d'envoi des cartes de source doit se lire dans le
+  // journal du build.
+  silent: false,
+  // Pas d'envoi si toggle d'audit OU si AUTH_TOKEN absent (CI sans secrets).
+  // @sentry/nextjs 10.70 : `disableServerWebpackPlugin`, `disableClientWebpackPlugin`
+  // et `hideSourceMaps` n'existent plus (sans effet) ; l'interrupteur est
+  // `sourcemaps.disable` (vérifié dans types.d.ts du paquet).
   // Tunnel optionnel — bypass adblockers (ajouter une route /monitoring si désiré
   // Sprint 16). Pour l'instant on n'active pas pour éviter d'augmenter la
   // surface d'attaque sans monitoring tunnelé en place.
   // tunnelRoute: "/monitoring",
-  hideSourceMaps: true,
+  // P-obs-5 : `sourcemaps.disable` coupe tout (génération, envoi, suppression)
+  // sans jeton ; avec jeton, `deleteSourcemapsAfterUpload` supprime les .map une
+  // fois envoyés. Filet : le Dockerfile supprime tout `.map` restant de `.next`
+  // après le build, côté serveur comme côté client.
+  sourcemaps: {
+    disable: sentryDisableAutoUpload || !process.env["SENTRY_AUTH_TOKEN"],
+    deleteSourcemapsAfterUpload: true,
+  },
   widenClientFileUpload: true,
   reactComponentAnnotation: { enabled: false },
   // Perf (lot 1 socle [locale]) : pas d'injection du manifeste de routes côté

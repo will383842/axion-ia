@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AJACCIO_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME d'Ajaccio, préfecture de la Corse-du-Sud et ville natale de Napoléon. Hôtellerie, restauration, port de commerce, tourisme insulaire, commerce et services : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME d'Ajaccio, préfecture de la Corse-du-Sud et ville natale de Napoléon. Hôtellerie, restauration, port de commerce, tourisme insulaire, commerce et services : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
   pitchEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME d'Ajaccio, préfecture de la Corse-du-Sud et ville natale de Napoléon. Hôtellerie, restauration, port de commerce, tourisme insulaire, commerce et services : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME d'Ajaccio, préfecture de la Corse-du-Sud et ville natale de Napoléon. Hôtellerie, restauration, port de commerce, tourisme insulaire, commerce et services : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME d'Ajaccio en priorité, les PME ensuite. Nous ciblons l'économie touristique insulaire (hôtellerie, restauration, locations), le commerce, les services portuaires et les services aux entreprises. Audit sur place sur mesure avec ROI chiffré, puis accompagnement sur site ou en visio, vos équipes restant autonomes.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME d'Ajaccio en priorité, les PME ensuite. Nous ciblons l'économie touristique insulaire (hôtellerie, restauration, locations), le commerce, les services portuaires et les services aux entreprises. Audit sur place sur mesure avec ROI chiffré, puis accompagnement sur site ou en visio, vos équipes restant autonomes.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME d'Ajaccio en priorité, les PME ensuite. Nous ciblons l'économie touristique insulaire (hôtellerie, restauration, locations), le commerce, les services portuaires et les services aux entreprises. Audit sur place sur mesure avec ROI chiffré, puis accompagnement sur site ou en visio, vos équipes restant autonomes.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME d'Ajaccio en priorité, les PME ensuite. Nous ciblons l'économie touristique insulaire (hôtellerie, restauration, locations), le commerce, les services portuaires et les services aux entreprises. Audit sur place sur mesure avec ROI chiffré, puis accompagnement sur site ou en visio, vos équipes restant autonomes.",
   seoHook: "tourisme insulaire & port",
   ecosystemFr:
     "Ajaccio, préfecture de la Corse-du-Sud, vit d'une économie fortement saisonnière : hôtellerie, restauration, locations touristiques et croisières via le port de commerce et de voyageurs. Le tourisme balnéaire et patrimonial (cité impériale napoléonienne, golfe d'Ajaccio) côtoie un tissu de TPE et PME de services, de BTP et de commerce, soutenu par l'Université de Corse Pasquale Paoli.",
@@ -53,7 +53,7 @@ export const AJACCIO_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Ajaccio des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, réservation directe, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie insulaire où le port de croisière a accueilli 336 290 voyageurs en 2025 et où le tissu est fait de TPE du tourisme, du BTP et des services. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Ajaccio, itérations à distance pour limiter les contraintes insulaires.",
+        hero: "Axion-IA.com conçoit et augmente à Ajaccio des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, réservation directe, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie insulaire où le port de croisière a accueilli 336 290 voyageurs en 2025 et où le tissu est fait de TPE du tourisme, du BTP et des services. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Ajaccio, itérations à distance pour limiter les contraintes insulaires.",
         whyHere: [
           "Économie maritime captive : transporteurs comme Corsica Linea (siège bd Roi Jérôme, 9 navires) et Air Corsica (aéroport Napoléon Bonaparte) structurent l'accès à l'île — un terrain idéal pour des portails de réservation directe et des parcours clients augmentés à l'IA.",
           "Pic estival et clientèle de croisière internationale (jusqu'à plusieurs milliers de visiteurs débarqués par escale, ~221 escales prévues en 2026) : nos chatbots et agents conversationnels sont multilingues par défaut, calibrés pour l'hôtellerie, la restauration et le commerce de centre-ville.",
@@ -110,7 +110,7 @@ export const AJACCIO_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs régionaux (Collectivité de Corse, centres hospitaliers Notre-Dame de la Miséricorde et Castelluccio, opérateurs de transport) : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs régionaux (Collectivité de Corse, centres hospitaliers Notre-Dame de la Miséricorde et Castelluccio, opérateurs de transport) : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const AJACCIO_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison de croisière. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire d'Ajaccio et de la Corse-du-Sud ou repris en interne.",
       },
       en: {
-        hero: "In Ajaccio, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, direct booking, multilingual RAG chatbot grounded in your content, semantic search, agents and automations. Built for an island economy where the cruise port welcomed 336,290 travellers in 2025 and the business fabric is made of tourism, construction and service micro-businesses. Quote from 24-48 h depending on complexity, EU hosting, code and data yours. On-site Ajaccio kick-off, remote iterations to ease island constraints.",
+        hero: "In Ajaccio, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, direct booking, multilingual RAG chatbot grounded in your content, semantic search, agents and automations. Built for an island economy where the cruise port welcomed 336,290 travellers in 2025 and the business fabric is made of tourism, construction and service micro-businesses. Quote from 24-48 h depending on complexity, EU hosting, code and data yours. On-site Ajaccio kick-off, remote iterations to ease island constraints.",
         whyHere: [
           "Captive maritime economy: carriers such as Corsica Linea (HQ on boulevard Roi Jérôme, 9 ships) and Air Corsica (Napoléon Bonaparte airport) structure access to the island — ideal ground for direct booking portals and AI-augmented customer journeys.",
           "Summer peak and international cruise clientele (up to several thousand visitors disembarking per call, ~221 calls forecast for 2026): our chatbots and conversational agents are multilingual by default, calibrated for hospitality, restaurants and city-centre retail.",
@@ -196,7 +196,7 @@ export const AJACCIO_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes for major regional employers (Collectivité de Corse, Notre-Dame de la Miséricorde and Castelluccio hospitals, transport operators): platform rebuilds, design system, dedicated Axion-IA team in product mode.",
+              "Multi-year programmes for major regional employers (Collectivité de Corse, Notre-Dame de la Miséricorde and Castelluccio hospitals, transport operators): platform rebuilds, design system, dedicated Axion-IA.com team in product mode.",
           },
         ],
         faq: [
@@ -229,8 +229,8 @@ export const AJACCIO_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il en Corse, à Ajaccio ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME d'Ajaccio et de la Corse-du-Sud. Nous nous déplaçons sur site et travaillons aussi en visio pour limiter les contraintes insulaires. Tarifs publics.",
+      q: "Axion-IA.com intervient-il en Corse, à Ajaccio ?",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME d'Ajaccio et de la Corse-du-Sud. Nous nous déplaçons sur site et travaillons aussi en visio pour limiter les contraintes insulaires. Tarifs publics.",
     },
     {
       q: "Quels gains IA pour un hôtel ou restaurant ajaccien saisonnier ?",

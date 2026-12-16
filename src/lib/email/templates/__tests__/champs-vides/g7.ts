@@ -19,4 +19,10 @@ export const CHAMPS_VIDES_G7: readonly string[] = [
   // EXCEPTION VOULUE (relecture #2414, point 3) : e-mail de sécurité, il lève sans ses deux liens
   // plutôt que de partir sans moyen de bloquer la demande. Ne pas « corriger » : le gabarit doit lever.
   "apporteur-compte-a-confirmer|vide|rendu-leve", // champs : lienConfirmer, lienBloquer
+  // MÊME EXCEPTION VOULUE (changement d'adresse e-mail, plan 2026-12-12, lot 1) : e-mails de sécurité, ils lèvent
+  // sans leur lien signé (ou, pour `change`, sans savoir quelle boîte les reçoit) plutôt que de partir sans bouton
+  // ou de dire faux. Ne pas « corriger » : le gabarit doit lever.
+  "apporteur-email-a-confirmer|vide|rendu-leve", // champ : lienConfirmerEmail
+  "apporteur-email-alerte-ancienne|vide|rendu-leve", // champs : lienOpposerEmail, nouveauMasque
+  "apporteur-email-change|vide|rendu-leve", // champs : pourAdresse, lienOpposerEmail, nouveauMasque
 ];

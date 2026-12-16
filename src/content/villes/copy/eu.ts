@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const EU_COPY: VilleCopy = {
   pitchFr:
-    "Eu (76), cite historique de Seine-Maritime, reunit pres de 6 500 habitants. Dotee de son chateau royal et de sa foret domaniale, la ville est un pole de services et de tourisme patrimonial aux portes du Treport. TPE de services, PME commerciales, artisans et acteurs du tourisme. Axion-IA y intervient pour tous types d'activites.",
+    "Eu (76), cite historique de Seine-Maritime, reunit pres de 6 500 habitants. Dotee de son chateau royal et de sa foret domaniale, la ville est un pole de services et de tourisme patrimonial aux portes du Treport. TPE de services, PME commerciales, artisans et acteurs du tourisme. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Eu (76), cite historique de Seine-Maritime, reunit pres de 6 500 habitants. Dotee de son chateau royal et de sa foret domaniale, la ville est un pole de services et de tourisme patrimonial aux portes du Treport. TPE de services, PME commerciales, artisans et acteurs du tourisme. Axion-IA y intervient pour tous types d'activites.",
+    "Eu (76), cite historique de Seine-Maritime, reunit pres de 6 500 habitants. Dotee de son chateau royal et de sa foret domaniale, la ville est un pole de services et de tourisme patrimonial aux portes du Treport. TPE de services, PME commerciales, artisans et acteurs du tourisme. Axion-IA.com y intervient pour tous types d'activites.",
   seoHook: "patrimoine, tourisme & foret",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Eu (76). Nous accompagnons les TPE, PME et independants de la cote du Treport : commercants, artisans, acteurs du tourisme patrimonial et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Eu (76). Nous accompagnons les TPE, PME et independants de la cote du Treport : commercants, artisans, acteurs du tourisme patrimonial et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Eu (76). Nous accompagnons les TPE, PME et independants de la cote du Treport : commercants, artisans, acteurs du tourisme patrimonial et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Eu (76). Nous accompagnons les TPE, PME et independants de la cote du Treport : commercants, artisans, acteurs du tourisme patrimonial et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Eu est une cite historique situee aux portes du Treport et de Mers-les-Bains, dotee d'un chateau royal (musee Louis-Philippe) et d'une foret domaniale. Pole de services pour le bassin local : commerces, professions liberales, TPE de services, artisanat, tourisme patrimonial et balneaire.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const EU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Eu et sur la cote du Treport ?",
-      a: "Oui, Axion-IA intervient a Eu et sur toute la cote (Le Treport, Mers-les-Bains, Criel-sur-Mer). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il a Eu et sur la cote du Treport ?",
+      a: "Oui, Axion-IA.com intervient a Eu et sur toute la cote (Le Treport, Mers-les-Bains, Criel-sur-Mer). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les acteurs du tourisme a Eu ?",

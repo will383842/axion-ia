@@ -5,7 +5,7 @@
 import "server-only";
 
 import { googleFiche } from "./google-fiche";
-import { rendreVisuel } from "./rendu/rendu";
+import { rendreApercuReduit, rendreVisuel, type ApercuKit } from "./rendu/rendu";
 import { specVisuel } from "./zones";
 import type { CleReseau, FichierKit, PersonneKit } from "./types";
 
@@ -13,7 +13,9 @@ export { kitDe } from "./catalogue-reseaux";
 export { googleFiche } from "./google-fiche";
 export { lirePersonneKit } from "./personne";
 export type * from "./types";
+export type { ApercuKit };
 export { CLES_RESEAUX } from "./types";
+export { idVisuelActuel } from "./zones";
 
 /**
  * Rendu d'un visuel. `null` = visuel inconnu ou pas encore disponible : la route répond 404.
@@ -30,5 +32,24 @@ export async function rendreVisuelKit(
     if (specVisuel(reseau, visuel)?.reserveConsole) return null;
     if ((await googleFiche()) === null) return null;
   }
-  return rendreVisuel(p, reseau, visuel, { format: opts?.format ?? "png" });
+  return rendreVisuel(p, reseau, visuel, {
+    format: opts?.format ?? "png",
+  });
+}
+
+/**
+ * L'APERÇU réduit (WebP) d'un visuel, pour l'espace et la console : mêmes garde-fous que `rendreVisuelKit`, rendu
+ * réduit et mis en cache (mémoire + disque du conteneur). Le téléchargement passe toujours par `rendreVisuelKit`.
+ */
+export async function rendreApercuVisuelKit(
+  p: PersonneKit,
+  reseau: CleReseau,
+  visuel: string,
+  opts?: { signal?: AbortSignal },
+): Promise<ApercuKit | null> {
+  if (reseau === "google-business") {
+    if (specVisuel(reseau, visuel)?.reserveConsole) return null;
+    if ((await googleFiche()) === null) return null;
+  }
+  return rendreApercuReduit(p, reseau, visuel, opts?.signal ? { signal: opts.signal } : {});
 }

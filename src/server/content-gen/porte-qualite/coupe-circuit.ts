@@ -135,6 +135,11 @@ export interface EtatCoupeCircuit {
   readonly alertes: Readonly<Partial<Record<CodeMotifCoupe, string>>>;
   readonly rearmeLe: string | null;
   readonly rearmePar: string | null;
+  /**
+   * Dernière vérification dont TOUTES les sources ont été lues sans erreur (ISO).
+   * Absent tant qu'aucune n'a abouti. Stocké dans le JSON existant (pas de migration).
+   */
+  readonly derniereVerificationOk?: string;
 }
 
 export const ETAT_COUPE_CIRCUIT_INACTIF: EtatCoupeCircuit = Object.freeze({
@@ -182,6 +187,9 @@ export function lireEtatCoupeCircuit(brut: unknown): Source<EtatCoupeCircuit> {
       alertes: lireAlertes(brut.alertes),
       rearmeLe: typeof brut.rearmeLe === "string" && brut.rearmeLe ? brut.rearmeLe : null,
       rearmePar: typeof brut.rearmePar === "string" && brut.rearmePar ? brut.rearmePar : null,
+      ...(typeof brut.derniereVerificationOk === "string" && brut.derniereVerificationOk
+        ? { derniereVerificationOk: brut.derniereVerificationOk }
+        : {}),
     },
   };
 }
@@ -688,7 +696,18 @@ export interface DepsVerificationCoupeCircuit {
   ) => Promise<boolean>;
   readonly maintenant: () => Date;
   readonly journal: (message: string, detail?: Record<string, unknown>) => void;
+  /**
+   * Alerte « vérification impossible » (une source bloquante en erreur). Une seule
+   * par passage ; l'appelant la dédoublonne par jour via `jour` (AAAA-MM-JJ UTC).
+   */
+  readonly notifierIndisponible?: (
+    sources: ReadonlyArray<SourceBloquante>,
+    jour: string,
+  ) => Promise<boolean>;
 }
+
+/** Sources dont la lecture en erreur rend la vérification « indisponible ». */
+export type SourceBloquante = "faute_doctrine" | "actions_manuelles" | "cohortes";
 
 export type IssueVerificationCoupeCircuit =
   "eteint" | "sans_declenchement" | "declenche" | "indisponible" | "erreur";
@@ -704,6 +723,7 @@ function etatsEquivalents(a: EtatCoupeCircuit, b: EtatCoupeCircuit): boolean {
   return (
     a.actif === b.actif &&
     a.depuis === b.depuis &&
+    a.derniereVerificationOk === b.derniereVerificationOk &&
     a.motifs.join("|") === b.motifs.join("|") &&
     ORDRE_MOTIFS.every((code) => a.alertes[code] === b.alertes[code])
   );
@@ -739,15 +759,22 @@ export async function executerVerificationCoupeCircuit(
   }
 
   try {
-    const [actionsBrut, fauteBrut] = await Promise.all([
-      deps.lireConfig(CLE_ACTIONS_MANUELLES).catch(() => null),
-      deps.lireConfig(CLE_FAUTE_DOCTRINE_PUBLIEE).catch(() => null),
+    // Une lecture EN ERREUR n'est pas une valeur ABSENTE : absente = null (comportement
+    // inchangé), en erreur = indicateur inconnu, signalé plus bas.
+    const [actionsLue, fauteLue] = await Promise.allSettled([
+      deps.lireConfig(CLE_ACTIONS_MANUELLES),
+      deps.lireConfig(CLE_FAUTE_DOCTRINE_PUBLIEE),
     ]);
-    const action = lireActionManuelle(actionsBrut);
+    const sourcesEnErreur: SourceBloquante[] = [];
+    if (actionsLue.status === "rejected") sourcesEnErreur.push("actions_manuelles");
+    if (fauteLue.status === "rejected") sourcesEnErreur.push("faute_doctrine");
+    const action = lireActionManuelle(actionsLue.status === "fulfilled" ? actionsLue.value : null);
+    const fauteBrut = fauteLue.status === "fulfilled" ? fauteLue.value : null;
     let cohortes: ReadonlyArray<CohortePorte> = [];
     try {
       cohortes = await deps.lireCohortes();
     } catch {
+      sourcesEnErreur.push("cohortes");
       deps.journal("porte_coupe_circuit_cohortes_indisponibles");
     }
 
@@ -755,13 +782,36 @@ export async function executerVerificationCoupeCircuit(
     const indicateurs: IndicateursPilotage = {
       ...indicateursDepuisCohortes(cohortes, maintenant),
       actionManuelleSignalee: action.etat === "ok" ? action.valeur.signalee : null,
-      fauteDoctrinePubliee: lireFauteDoctrinePubliee(fauteBrut),
+      fauteDoctrinePubliee:
+        fauteLue.status === "fulfilled" ? lireFauteDoctrinePubliee(fauteBrut) : null,
     };
     const resultat = evaluerCoupeCircuit(indicateurs);
     const fusionne = fusionnerEvaluation(etatLu.valeur, resultat, maintenant);
 
+    // Un déclenchement constaté sur les sources lisibles garde la priorité. Sinon,
+    // une source bloquante en erreur : on ne peut PAS dire « tout va bien ».
+    if (!resultat.declenche && sourcesEnErreur.length > 0) {
+      deps.journal("porte_coupe_circuit_verification_indisponible", { sources: sourcesEnErreur });
+      try {
+        await deps.notifierIndisponible?.(sourcesEnErreur, maintenant.toISOString().slice(0, 10));
+      } catch {
+        deps.journal("porte_coupe_circuit_alerte_indisponible_echec");
+      }
+      return { issue: "indisponible", etat: null, alertesEnvoyees: [] };
+    }
+    const verifieOk: Partial<EtatCoupeCircuit> =
+      sourcesEnErreur.length === 0 ? { derniereVerificationOk: maintenant.toISOString() } : {};
+
     if (!resultat.declenche) {
-      return { issue: "sans_declenchement", etat: fusionne, alertesEnvoyees: [] };
+      const etatOk: EtatCoupeCircuit = { ...fusionne, ...verifieOk };
+      if (!etatsEquivalents(etatLu.valeur, etatOk)) {
+        await deps.ecrireConfig(
+          CLE_COUPE_CIRCUIT,
+          etatOk,
+          "Porte qualité — dernière vérification du coupe-circuit réussie",
+        );
+      }
+      return { issue: "sans_declenchement", etat: etatOk, alertesEnvoyees: [] };
     }
 
     const aAlerter = motifsAAlerter(fusionne.motifs, fusionne.alertes, maintenant);
@@ -778,7 +828,7 @@ export async function executerVerificationCoupeCircuit(
       const maintenantIso = maintenant.toISOString();
       for (const code of aAlerter) alertes[code] = maintenantIso;
     }
-    const nouvelEtat: EtatCoupeCircuit = { ...fusionne, alertes };
+    const nouvelEtat: EtatCoupeCircuit = { ...fusionne, ...verifieOk, alertes };
 
     if (!etatsEquivalents(etatLu.valeur, nouvelEtat)) {
       await deps.ecrireConfig(

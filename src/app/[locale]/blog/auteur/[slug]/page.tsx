@@ -39,10 +39,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: `/blog/auteur/${slug}`,
-    title: isFr ? `Articles de ${author} · Axion-IA` : `Articles by ${author} · Axion-IA`,
+    title: isFr ? `Articles de ${author} · Axion-IA.com` : `Articles by ${author} · Axion-IA.com`,
     description: isFr
-      ? `Articles publiés par ${author} sur le blog Axion-IA.`
-      : `Articles by ${author} on the Axion-IA blog.`,
+      ? `Articles publiés par ${author} sur le blog Axion-IA.com.`
+      : `Articles by ${author} on the Axion-IA.com blog.`,
   });
 }
 
@@ -109,7 +109,7 @@ export default async function BlogAuthorPage({ params }: Props) {
             {[
               { icon: FileText, label: `${posts.length} ${isFr ? "articles" : "articles"}` },
               { icon: BookOpenCheck, label: isFr ? "Méthodologie testée" : "Field-tested method" },
-              { icon: Briefcase, label: "Axion-IA" },
+              { icon: Briefcase, label: "Axion-IA.com" },
               { icon: Clock, label: isFr ? "Lecture 6-12 min" : "6-12 min read" },
             ].map((pill) => {
               const Icon = pill.icon;
@@ -130,7 +130,7 @@ export default async function BlogAuthorPage({ params }: Props) {
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Cta>
             <Cta href="/a-propos" variant="outline" size="lg">
-              {isFr ? "À propos d'Axion-IA" : "About Axion-IA"}
+              {isFr ? "À propos d'Axion-IA.com" : "About Axion-IA.com"}
             </Cta>
           </div>
         </Container>

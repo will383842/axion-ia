@@ -9,6 +9,8 @@ const m = vi.hoisted(() => ({
   motif: null as string | null,
   purge: vi.fn(async (_c: string[], _r?: unknown, _x?: string) => ({})),
   journal: vi.fn(async (_a: unknown) => ({})),
+  fiches: vi.fn(async (_t: string) => [] as string[]),
+  revaliderFiches: vi.fn(async (_c: ReadonlyArray<string>, _x?: string) => undefined),
 }));
 
 vi.mock("@/auth", () => ({
@@ -21,6 +23,11 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/server/cache/revalidate-and-purge", () => ({ revalidateAndPurge: m.purge }));
+vi.mock("@/lib/equipe/hubs-type-lecture", async (orig) => ({
+  ...(await orig<typeof import("@/lib/equipe/hubs-type-lecture")>()),
+  cheminsFichesDeCategorie: m.fiches,
+}));
+vi.mock("@/lib/equipe/revalider", () => ({ revaliderFichesEquipe: m.revaliderFiches }));
 vi.mock("@/server/equipe/types/slugs-hubs", () => ({
   motifAdresseHubPrise: async () => m.motif,
 }));
@@ -94,6 +101,21 @@ describe("créer un type", () => {
     });
     expect(m.journal).toHaveBeenCalledOnce();
     expect(m.purge.mock.calls[0]![0]).toContain("/fr/equipe/comptabilite");
+  });
+
+  it("créer un type revalide les fiches de ce type (niveau 3 du fil), après la purge des hubs", async () => {
+    m.fiches.mockResolvedValueOnce(["/fr/equipe/camille", "/fr/equipe/lea"]);
+    await expect(creerTypeAction(form({ slug: "comptable" }))).rejects.toThrow("?ok=comptable");
+    expect(m.fiches).toHaveBeenCalledWith("comptable");
+    expect(m.revaliderFiches).toHaveBeenCalledWith(
+      ["/fr/equipe/camille", "/fr/equipe/lea"],
+      "equipe-fiches-du-type",
+    );
+  });
+
+  it("la revalidation des fiches ne bloque jamais la création", async () => {
+    m.fiches.mockRejectedValueOnce(new Error("base indisponible"));
+    await expect(creerTypeAction(form({ slug: "comptable" }))).rejects.toThrow("?ok=comptable");
   });
 
   it("administrateur simple : refusé, rien n'est écrit", async () => {

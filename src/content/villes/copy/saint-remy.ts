@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_REMY_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Rémy (71), commune résidentielle de l'agglomération de Chalon-sur-Saône en Saône-et-Loire, bénéficie de la dynamique économique chalonnaise. Tissu TPE/PME tertiaires, artisans BTP, commerces de proximité, professions libérales et services aux entreprises. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Saint-Rémy (71), commune résidentielle de l'agglomération de Chalon-sur-Saône en Saône-et-Loire, bénéficie de la dynamique économique chalonnaise. Tissu TPE/PME tertiaires, artisans BTP, commerces de proximité, professions libérales et services aux entreprises. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Saint-Rémy (71), commune résidentielle de l'agglomération de Chalon-sur-Saône en Saône-et-Loire, bénéficie de la dynamique économique chalonnaise. Tissu TPE/PME tertiaires, artisans BTP, commerces de proximité, professions libérales et services aux entreprises. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Saint-Rémy (71), commune résidentielle de l'agglomération de Chalon-sur-Saône en Saône-et-Loire, bénéficie de la dynamique économique chalonnaise. Tissu TPE/PME tertiaires, artisans BTP, commerces de proximité, professions libérales et services aux entreprises. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Rémy (71). Nous accompagnons tous types d'activités : TPE/PME tertiaires agglomération Chalon-sur-Saône, artisans BTP, commerçants, professions libérales et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Rémy (71). Nous accompagnons tous types d'activités : TPE/PME tertiaires agglomération Chalon-sur-Saône, artisans BTP, commerçants, professions libérales et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Rémy (71). Nous accompagnons tous types d'activités : TPE/PME tertiaires agglomération Chalon-sur-Saône, artisans BTP, commerçants, professions libérales et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Rémy (71). Nous accompagnons tous types d'activités : TPE/PME tertiaires agglomération Chalon-sur-Saône, artisans BTP, commerçants, professions libérales et services aux entreprises.",
   seoHook: "tertiaires grand & artisanat",
   ecosystemFr:
     "Saint-Rémy est une commune résidentielle de l'agglomération Chalon-sur-Saône, bénéficiant de la dynamique économique du Grand Chalon. Tissu TPE/PME tertiaires, artisans BTP, commerces de proximité, professions libérales.",
@@ -48,8 +48,8 @@ export const SAINT_REMY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Rémy et agglomération Chalon ?",
-      a: "Oui, Axion-IA intervient à Saint-Rémy et toute l'agglomération du Grand Chalon (Chalon-sur-Saône, Châtenoy-le-Royal, Saint-Marcel). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Rémy et agglomération Chalon ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Rémy et toute l'agglomération du Grand Chalon (Chalon-sur-Saône, Châtenoy-le-Royal, Saint-Marcel). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les professions libérales ?",

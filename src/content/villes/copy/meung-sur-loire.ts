@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MEUNG_SUR_LOIRE_COPY: VilleCopy = {
   pitchFr:
-    "Meung-sur-Loire (45), commune des bords de Loire en Loiret, est un bourg historique de la Beauce ligérienne dominé par le château de Meung (résidence épiscopale XIIe siècle). Tissu TPE artisans, commerçants, PME agricoles et viticoles, tourisme patrimonial Loire. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Meung-sur-Loire (45), commune des bords de Loire en Loiret, est un bourg historique de la Beauce ligérienne dominé par le château de Meung (résidence épiscopale XIIe siècle). Tissu TPE artisans, commerçants, PME agricoles et viticoles, tourisme patrimonial Loire. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Meung-sur-Loire (45), commune des bords de Loire en Loiret, est un bourg historique de la Beauce ligérienne dominé par le château de Meung (résidence épiscopale XIIe siècle). Tissu TPE artisans, commerçants, PME agricoles et viticoles, tourisme patrimonial Loire. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Meung-sur-Loire (45), commune des bords de Loire en Loiret, est un bourg historique de la Beauce ligérienne dominé par le château de Meung (résidence épiscopale XIIe siècle). Tissu TPE artisans, commerçants, PME agricoles et viticoles, tourisme patrimonial Loire. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Meung-sur-Loire (45). Nous accompagnons tous types d'activités : TPE artisans et commerçants du bourg, PME agricoles et viticoles de Beauce ligérienne, acteurs du tourisme patrimonial (château de Meung, bords de Loire), indépendants, professions libérales et services aux entreprises du bassin orléanais ouest.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Meung-sur-Loire (45). Nous accompagnons tous types d'activités : TPE artisans et commerçants du bourg, PME agricoles et viticoles de Beauce ligérienne, acteurs du tourisme patrimonial (château de Meung, bords de Loire), indépendants, professions libérales et services aux entreprises du bassin orléanais ouest.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Meung-sur-Loire (45). Nous accompagnons tous types d'activités : TPE artisans et commerçants du bourg, PME agricoles et viticoles de Beauce ligérienne, acteurs du tourisme patrimonial (château de Meung, bords de Loire), indépendants, professions libérales et services aux entreprises du bassin orléanais ouest.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Meung-sur-Loire (45). Nous accompagnons tous types d'activités : TPE artisans et commerçants du bourg, PME agricoles et viticoles de Beauce ligérienne, acteurs du tourisme patrimonial (château de Meung, bords de Loire), indépendants, professions libérales et services aux entreprises du bassin orléanais ouest.",
   seoHook: "artisanat services & agriculture viticulture",
   ecosystemFr:
     "Meung-sur-Loire est un bourg historique des bords de Loire en Loiret, dominé par le château de Meung (résidence des évêques d'Orléans dès le XIIe siècle, lieu de détention de François Villon). Commune de la Beauce ligérienne, entre Orléans et Beaugency. Tissu TPE artisans BTP, commerçants, PME agricoles et viticoles (vignoble orléanais), tourisme patrimonial Val de Loire UNESCO.",
@@ -48,8 +48,8 @@ export const MEUNG_SUR_LOIRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Meung-sur-Loire et bords de Loire ?",
-      a: "Oui, Axion-IA intervient à Meung-sur-Loire et tout le Val de Loire orléanais (Beaugency, Cléry-Saint-André, Baule, Dry). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Meung-sur-Loire et bords de Loire ?",
+      a: "Oui, Axion-IA.com intervient à Meung-sur-Loire et tout le Val de Loire orléanais (Beaugency, Cléry-Saint-André, Baule, Dry). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les acteurs du tourisme patrimonial (château de Meung, Val de Loire) ?",

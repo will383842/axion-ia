@@ -7,6 +7,7 @@ import {
 } from "../hub";
 import type { MembrePublic } from "../depuis-membre";
 import type { PointCarteMembre } from "../collaborateurs";
+import { CAMILLE_V2 } from "../__fixtures__/camille-v2";
 
 const membre = (p: Partial<MembrePublic> & { slug: string }): MembrePublic => ({
   category: "developpeur",
@@ -80,10 +81,10 @@ describe("hub avec collaborateurs", () => {
     expect(h.total).toBe(4);
   });
 
-  it("une fiche noindex est visible sur le hub mais absente du JSON-LD", () => {
+  it("une fiche pauvre est visible sur le hub ET dans le JSON-LD (jamais cachée)", () => {
     const h = construireHubEquipe([membre({ slug: "camille" })], []);
     expect(h.sections.flatMap((s) => s.fiches).map((f) => f.slug)).toContain("camille");
-    expect(h.indexables.map((i) => i.slug)).toEqual(["williams"]);
+    expect(h.indexables.map((i) => i.slug)).toEqual(["williams", "camille"]);
   });
 });
 
@@ -114,7 +115,7 @@ describe("points de carte", () => {
 });
 
 describe("sitemap", () => {
-  it("seules les fiches publiées ET indexables entrent ; jamais questionnaire ni retrait", () => {
+  it("toutes les fiches publiées entrent (pauvres ou semblables comprises) ; jamais questionnaire ni retrait", () => {
     const riche = membre({
       slug: "riche",
       photoKind: "reelle",
@@ -132,10 +133,10 @@ describe("sitemap", () => {
       membre({ slug: "retrait" }),
     ];
     const s = fichesSitemapEquipe([riche, pauvre, slugRefuse, ...reserves]);
-    expect(s.map((x) => x.slug)).toEqual(["riche"]);
+    expect(s.map((x) => x.slug)).toEqual(["riche", "pauvre"]);
     // C3 : le filtre est partagé ; `fichesSitemapEquipe` n'en est que la projection.
     const m = membresIndexablesEquipe([riche, pauvre, slugRefuse, ...reserves]);
-    expect(m.map((x) => x.slug)).toEqual(["riche"]);
+    expect(m.map((x) => x.slug)).toEqual(["riche", "pauvre"]);
     expect(s).toEqual(m.map((x) => ({ slug: x.slug, lastModified: x.updatedAt })));
   });
 });
@@ -150,9 +151,56 @@ describe("[DUP-1b] plan du site et similarité", () => {
     skills: ["a", "b", "c"],
     websiteUrl: "https://exemple.fr",
   };
-  it("une fiche au-dessus du seuil est absente du plan du site ; en dessous, elle y reste", () => {
+  it("une fiche au-dessus du seuil de ressemblance reste dans le plan du site (doublons tolérés)", () => {
     const proche = membre({ ...riche, slug: "proche", similariteMax: 0.31 });
     const loin = membre({ ...riche, slug: "loin", similariteMax: 0.29 });
-    expect(fichesSitemapEquipe([proche, loin]).map((x) => x.slug)).toEqual(["loin"]);
+    expect(fichesSitemapEquipe([proche, loin]).map((x) => x.slug)).toEqual(["proche", "loin"]);
+  });
+
+  it("1 seul élément propre et 60 % de ressemblance : dans le plan du site, le plan des images et llms.txt", () => {
+    const pauvreEtSemblable = membre({
+      slug: "semblable",
+      photoKind: "reelle",
+      photoConsentAt: new Date("2026-10-01"),
+      photoUrl256: "https://x/256.avif",
+      photoUrl1024: "https://x/1024.avif",
+      skills: ["a", "b", "c"],
+      similariteMax: 0.6,
+    });
+    // Plan du site, plan des images (images-equipe) et llms.txt (_llms/collaborateurs) lisent TOUS ce filtre unique.
+    expect(membresIndexablesEquipe([pauvreEtSemblable]).map((x) => x.slug)).toEqual(["semblable"]);
+    expect(fichesSitemapEquipe([pauvreEtSemblable]).map((x) => x.slug)).toEqual(["semblable"]);
+  });
+});
+
+describe("collaborateur : l'intitulé libre ne sort jamais sur le hub ni sur la carte", () => {
+  const apporteuse = membre({
+    slug: "camille",
+    category: "apporteur",
+    jobTitle: "Apporteuse d'affaires IA",
+    questionnaireVersion: "v2",
+    citySlug: "lyon",
+    locationLabel: "Lyon",
+    departmentCode: "69",
+    showOnMap: true,
+    categoryAnswers: {
+      ...CAMILLE_V2.categoryAnswers,
+      categorie: { ...CAMILLE_V2.categoryAnswers.categorie, intitule: "Apporteuse d'affaires IA" },
+    } as unknown as MembrePublic["categoryAnswers"],
+  });
+
+  it("hub et carte de France : libelleRole, jamais « apporteuse »", () => {
+    const h = construireHubEquipe(
+      [apporteuse],
+      [point({ slug: "camille", category: "apporteur" })],
+    );
+    const fiches = [...h.sections.flatMap((x) => x.fiches), ...h.fichesCarte];
+    expect(fiches.some((f) => f.slug === "camille")).toBe(true);
+    expect(fiches.map((f) => f.ligneCarte ?? "").join("|")).not.toMatch(/apporteu/i);
+    const carte = fichesCarteDepuisPoints(
+      [point({ slug: "camille", category: "apporteur" })],
+      [apporteuse],
+    );
+    expect(carte.map((f) => f.ligneCarte ?? "").join("|")).not.toMatch(/apporteu/i);
   });
 });

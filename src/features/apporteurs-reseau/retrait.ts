@@ -29,6 +29,7 @@ import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
 import { ERASED_PLACEHOLDER } from "@/lib/rgpd-erase";
 
+import { neutraliserChangementsEmail } from "./changement-email-effacement";
 import { retirerPageEquipeDeLApporteur } from "./page-equipe-retrait";
 
 /** Statuts d'un dossier ENGAGÉ : signé par l'apporteur, ou au-delà. */
@@ -419,6 +420,10 @@ async function supprimerLeDossier(
         },
       });
       if (count !== 1) throw new DossierModifie();
+      // Changements d'adresse e-mail (plan 2026-12-12) : les adresses des lignes sont vidées (ancienne et nouvelle,
+      // chiffrées et masquées), la ligne reste (preuve de sécurité). Dans la transaction : tout ou rien. La table
+      // existe : le socle (lot 1) est en ligne avant ce code.
+      await neutraliserChangementsEmail(tx, apporteurId, maintenant);
       // Marque de classement : upsert (jamais de suppression) ; le dossier sort des listes par défaut.
       const MOTIF = "Dossier effacé (jamais engagé)";
       await tx.apporteurReseauRetrait.upsert({

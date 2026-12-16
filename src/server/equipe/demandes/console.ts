@@ -188,6 +188,8 @@ export interface LigneDemandePage {
   recueAt: Date;
   pageDe: string;
   pageMemberId: string | null;
+  /** Dossier apporteur du collaborateur de la page (lien console) ; `null` si inconnu. */
+  apporteurId: string | null;
   entreprise: string;
   rappelSouhaite: boolean | null;
   emailCollaborateur: string;
@@ -436,6 +438,7 @@ export async function lireDemandesPages(
         recueAt,
         pageDe: pageDe(parId.get(d.memberId)),
         pageMemberId: d.memberId,
+        apporteurId: d.apporteurId ?? parId.get(d.memberId)?.apporteurReseauId ?? null,
         entreprise: s?.companyName?.trim() || "entreprise non indiquée",
         rappelSouhaite: d.rappelSouhaite,
         emailCollaborateur: etatEmailCollaborateur(
@@ -480,6 +483,7 @@ export async function lireDemandesPages(
           recueAt: e.capturedAt,
           pageDe: pageDe(m),
           pageMemberId: m.id,
+          apporteurId: m.apporteurReseauId ?? null,
           entreprise: entrepriseDeLaReservation(e.rawPayload),
           rappelSouhaite: null,
           emailCollaborateur: "—",

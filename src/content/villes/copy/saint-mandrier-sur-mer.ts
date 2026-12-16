@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_MANDRIER_SUR_MER_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Mandrier-sur-Mer (83), presqu'île fermant la rade de Toulon au sud, est marquée par la présence de la Marine nationale (école des fusiliers marins) et son port de pêche et plaisance. Tissu de TPE pêcheurs, restaurateurs, commerçants, artisans et PME tourisme, nautisme et services à la défense. Axion-IA y travaille avec les organisations du territoire.",
+    "Saint-Mandrier-sur-Mer (83), presqu'île fermant la rade de Toulon au sud, est marquée par la présence de la Marine nationale (école des fusiliers marins) et son port de pêche et plaisance. Tissu de TPE pêcheurs, restaurateurs, commerçants, artisans et PME tourisme, nautisme et services à la défense. Axion-IA.com y travaille avec les organisations du territoire.",
   pitchEn:
-    "Saint-Mandrier-sur-Mer (83), presqu'île fermant la rade de Toulon au sud, est marquée par la présence de la Marine nationale (école des fusiliers marins) et son port de pêche et plaisance. Tissu de TPE pêcheurs, restaurateurs, commerçants, artisans et PME tourisme, nautisme et services à la défense. Axion-IA y travaille avec les organisations du territoire.",
+    "Saint-Mandrier-sur-Mer (83), presqu'île fermant la rade de Toulon au sud, est marquée par la présence de la Marine nationale (école des fusiliers marins) et son port de pêche et plaisance. Tissu de TPE pêcheurs, restaurateurs, commerçants, artisans et PME tourisme, nautisme et services à la défense. Axion-IA.com y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Mandrier-sur-Mer (83). Nous accompagnons TPE pêcheurs, restaurateurs, commerçants, artisans et PME du tourisme, du nautisme et des services à la défense de la presqu'île et de la rade de Toulon. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Mandrier-sur-Mer (83). Nous accompagnons TPE pêcheurs, restaurateurs, commerçants, artisans et PME du tourisme, du nautisme et des services à la défense de la presqu'île et de la rade de Toulon. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Mandrier-sur-Mer (83). Nous accompagnons TPE pêcheurs, restaurateurs, commerçants, artisans et PME du tourisme, du nautisme et des services à la défense de la presqu'île et de la rade de Toulon. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Mandrier-sur-Mer (83). Nous accompagnons TPE pêcheurs, restaurateurs, commerçants, artisans et PME du tourisme, du nautisme et des services à la défense de la presqu'île et de la rade de Toulon. Audit sur place sur mesure.",
   seoHook: "marine nationale & tourisme balnéaire",
   ecosystemFr:
     "Saint-Mandrier-sur-Mer est une presqu'île fermant la rade de Toulon, dominée par la présence forte de la Marine nationale (école des fusiliers marins, base aéronavale). Tourisme balnéaire, pêche artisanale, port de plaisance, nautisme. Tissu de TPE/PME tourisme, restauration, commerce de proximité et services aux familles de militaires.",
@@ -48,8 +48,8 @@ export const SAINT_MANDRIER_SUR_MER_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Mandrier-sur-Mer et autour de la rade de Toulon ?",
-      a: "Oui, Axion-IA intervient à Saint-Mandrier-sur-Mer et autour de la rade de Toulon (La Seyne-sur-Mer, Six-Fours-les-Plages, Toulon, Ollioules). Liaison directe par navette maritime vers Toulon centre.",
+      q: "Axion-IA.com intervient-il à Saint-Mandrier-sur-Mer et autour de la rade de Toulon ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Mandrier-sur-Mer et autour de la rade de Toulon (La Seyne-sur-Mer, Six-Fours-les-Plages, Toulon, Ollioules). Liaison directe par navette maritime vers Toulon centre.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour un restaurant ou hôtel mandréen ?",

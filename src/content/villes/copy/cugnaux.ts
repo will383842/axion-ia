@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CUGNAUX_COPY: VilleCopy = {
   pitchFr:
-    "Cugnaux (31), commune de la banlieue sud-ouest de Toulouse en Haute-Garonne, vit au rythme du bassin aéronautique toulousain. Tissu périurbain : TPE artisans BTP, commerces de proximité, PME services et sous-traitance industrielle gravitant autour d'Airbus et de ses donneurs d'ordre. Axion-IA accompagne en priorité les TPE puis les PME cugnalaises.",
+    "Cugnaux (31), commune de la banlieue sud-ouest de Toulouse en Haute-Garonne, vit au rythme du bassin aéronautique toulousain. Tissu périurbain : TPE artisans BTP, commerces de proximité, PME services et sous-traitance industrielle gravitant autour d'Airbus et de ses donneurs d'ordre. Axion-IA.com accompagne en priorité les TPE puis les PME cugnalaises.",
   pitchEn:
-    "Cugnaux (31), commune de la banlieue sud-ouest de Toulouse en Haute-Garonne, vit au rythme du bassin aéronautique toulousain. Tissu périurbain : TPE artisans BTP, commerces de proximité, PME services et sous-traitance industrielle gravitant autour d'Airbus et de ses donneurs d'ordre. Axion-IA accompagne en priorité les TPE puis les PME cugnalaises.",
+    "Cugnaux (31), commune de la banlieue sud-ouest de Toulouse en Haute-Garonne, vit au rythme du bassin aéronautique toulousain. Tissu périurbain : TPE artisans BTP, commerces de proximité, PME services et sous-traitance industrielle gravitant autour d'Airbus et de ses donneurs d'ordre. Axion-IA.com accompagne en priorité les TPE puis les PME cugnalaises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cugnaux (31) auprès des TPE en priorité, puis des PME : artisans du BTP, commerces de proximité, sous-traitants aéronautiques et prestataires de services du sud-ouest toulousain. Nous diagnostiquons, déployons et transférons des automatisations concrètes sur site, sans jargon, avec un ROI mesurable et une conformité RGPD stricte. Les ETI restent un cas marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cugnaux (31) auprès des TPE en priorité, puis des PME : artisans du BTP, commerces de proximité, sous-traitants aéronautiques et prestataires de services du sud-ouest toulousain. Nous diagnostiquons, déployons et transférons des automatisations concrètes sur site, sans jargon, avec un ROI mesurable et une conformité RGPD stricte. Les ETI restent un cas marginal de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cugnaux (31) auprès des TPE en priorité, puis des PME : artisans du BTP, commerces de proximité, sous-traitants aéronautiques et prestataires de services du sud-ouest toulousain. Nous diagnostiquons, déployons et transférons des automatisations concrètes sur site, sans jargon, avec un ROI mesurable et une conformité RGPD stricte. Les ETI restent un cas marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cugnaux (31) auprès des TPE en priorité, puis des PME : artisans du BTP, commerces de proximité, sous-traitants aéronautiques et prestataires de services du sud-ouest toulousain. Nous diagnostiquons, déployons et transférons des automatisations concrètes sur site, sans jargon, avec un ROI mesurable et une conformité RGPD stricte. Les ETI restent un cas marginal de notre activité.",
   seoHook: "périurbain & sous-traitance aéro",
   ecosystemFr:
     "Cugnaux fait partie de la couronne sud-ouest de Toulouse Métropole, à proximité immédiate du pôle aéronautique de Blagnac. Le tissu local mêle TPE artisanales du bâtiment, commerces de centre-bourg, professions libérales et PME de sous-traitance industrielle qui fournissent les grands donneurs d'ordre aéronautiques. Population dynamique, fort résidentiel périurbain, zones d'activités tournées vers les services aux entreprises.",
@@ -53,7 +53,7 @@ export const CUGNAUX_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Cugnaux des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune du sud-ouest de Toulouse, à 15 minutes de la rocade ouest et du pôle aéronautique de Blagnac, irriguée par la ZAC de Francazal Sud (parc d'activités d'environ 6 hectares desservi par la RD15) et la zone industrielle du Casque, dont le tissu mêle artisans du BTP, commerces de centre-bourg et PME de sous-traitance industrielle gravitant autour des donneurs d'ordre aéro. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Cadrage en présentiel à Cugnaux, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Cugnaux des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune du sud-ouest de Toulouse, à 15 minutes de la rocade ouest et du pôle aéronautique de Blagnac, irriguée par la ZAC de Francazal Sud (parc d'activités d'environ 6 hectares desservi par la RD15) et la zone industrielle du Casque, dont le tissu mêle artisans du BTP, commerces de centre-bourg et PME de sous-traitance industrielle gravitant autour des donneurs d'ordre aéro. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Cadrage en présentiel à Cugnaux, itérations à distance.",
         whyHere: [
           "Sous-traitance aéronautique et mécanique de précision : les PME cugnalaises qui fournissent les donneurs d'ordre de Blagnac et gravitent autour de l'ancienne base de Francazal ont besoin de portails clients B2B, de traçabilité documentaire et de plateformes connectées à leur SI — on les construit IA-native ou greffées sur l'existant, avec contrôle qualité par vision et agents de suivi de commandes.",
           "Forte densité d'artisans du BTP et de la construction résidentielle périurbaine, nombreux dans la ZAC de Francazal Sud et la zone du Casque : on déploie des sites vitrines avec devis en ligne, prise de RDV intelligente et relances automatisées, taillés pour des TPE sans service informatique qui consultent et répondent depuis le chantier sur smartphone.",
@@ -110,7 +110,7 @@ export const CUGNAUX_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs du bassin aéronautique toulousain : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit, avec gouvernance et conformité RGPD/AI Act intégrées.",
+              "Programmes pluriannuels pour les grands employeurs du bassin aéronautique toulousain : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit, avec gouvernance et conformité RGPD/AI Act intégrées.",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const CUGNAUX_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas de régie. Mise en ligne sans downtime quand on augmente l'existant, sans couper votre activité commerciale. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé, transférable à tout prestataire de la région toulousaine ou repris en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Cugnaux des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune du sud-ouest de Toulouse, à 15 minutes de la rocade ouest et du pôle aéronautique de Blagnac, irriguée par la ZAC de Francazal Sud (parc d'activités d'environ 6 hectares desservi par la RD15) et la zone industrielle du Casque, dont le tissu mêle artisans du BTP, commerces de centre-bourg et PME de sous-traitance industrielle gravitant autour des donneurs d'ordre aéro. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Cadrage en présentiel à Cugnaux, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Cugnaux des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune du sud-ouest de Toulouse, à 15 minutes de la rocade ouest et du pôle aéronautique de Blagnac, irriguée par la ZAC de Francazal Sud (parc d'activités d'environ 6 hectares desservi par la RD15) et la zone industrielle du Casque, dont le tissu mêle artisans du BTP, commerces de centre-bourg et PME de sous-traitance industrielle gravitant autour des donneurs d'ordre aéro. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Cadrage en présentiel à Cugnaux, itérations à distance.",
         whyHere: [
           "Sous-traitance aéronautique et mécanique de précision : les PME cugnalaises qui fournissent les donneurs d'ordre de Blagnac et gravitent autour de l'ancienne base de Francazal ont besoin de portails clients B2B, de traçabilité documentaire et de plateformes connectées à leur SI — on les construit IA-native ou greffées sur l'existant, avec contrôle qualité par vision et agents de suivi de commandes.",
           "Forte densité d'artisans du BTP et de la construction résidentielle périurbaine, nombreux dans la ZAC de Francazal Sud et la zone du Casque : on déploie des sites vitrines avec devis en ligne, prise de RDV intelligente et relances automatisées, taillés pour des TPE sans service informatique qui consultent et répondent depuis le chantier sur smartphone.",
@@ -196,7 +196,7 @@ export const CUGNAUX_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs du bassin aéronautique toulousain : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit, avec gouvernance et conformité RGPD/AI Act intégrées.",
+              "Programmes pluriannuels pour les grands employeurs du bassin aéronautique toulousain : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit, avec gouvernance et conformité RGPD/AI Act intégrées.",
           },
         ],
         faq: [
@@ -229,8 +229,8 @@ export const CUGNAUX_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Cugnaux et dans le sud-ouest toulousain ?",
-      a: "Oui, Axion-IA intervient à Cugnaux et toute la couronne sud-ouest de Toulouse (Tournefeuille, Plaisance-du-Touch, Villeneuve-Tolosane). Nous intervenons sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Cugnaux et dans le sud-ouest toulousain ?",
+      a: "Oui, Axion-IA.com intervient à Cugnaux et toute la couronne sud-ouest de Toulouse (Tournefeuille, Plaisance-du-Touch, Villeneuve-Tolosane). Nous intervenons sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les TPE et artisans de Cugnaux ?",

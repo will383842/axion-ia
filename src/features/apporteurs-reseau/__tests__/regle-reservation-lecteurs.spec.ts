@@ -1,5 +1,5 @@
 // Lot 5a : `presentation_reservation.regle` (VarChar(20), sans énumération) peut valoir « reservation ».
-// Les lecteurs acceptent les DEUX valeurs ; rien n'écrit encore « reservation » (lot 5b).
+// Les lecteurs acceptent les DEUX valeurs ; le lot 5b l'écrit, interrupteur allumé seulement.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -36,9 +36,10 @@ describe("lecteurs de presentation_reservation.regle", () => {
     }
   });
 
-  it("rien n'écrit « reservation » dans ce lot", () => {
+  it("lot 5b : seule la règle choisie par regleDe (interrupteur 5b) fait écrire « reservation »", () => {
     const src = lire("reservation-presentation.ts");
-    expect(src).toMatch(/regle: REGLE_RENDEZ_VOUS/);
-    expect(src).not.toMatch(/regle: REGLE_RESERVATION/);
+    expect(src).toMatch(/regle: typeof REGLE_RENDEZ_VOUS[^\n]*= REGLE_RENDEZ_VOUS/);
+    const pres = lire("presentations.ts");
+    expect(pres).toMatch(/reservationSuffit: reservationSuffitActive\(\)/);
   });
 });

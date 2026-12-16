@@ -20,7 +20,7 @@ const EMAIL_CONTACT = EMAIL_LEGAL.contactEmail;
  * Pied de page v6 — refonte du 2026-11-11 d'après la maquette validée par Williams
  * (`_chantier-entete-pied/maquette-entete-pied.html`).
  *
- * - Quatre colonnes : Nos prestations · Ressources (sorties de l'en-tête) · Axion-IA ·
+ * - Quatre colonnes : Nos prestations · Ressources (sorties de l'en-tête) · Axion-IA.com ·
  *   Informations légales. Les 18 régions sortent des colonnes : une seule ligne
  *   « toutes nos régions » mène au hub `/implantations`.
  * - Fond sable clair (il était mocha sombre) : la palette [d1] ne veut qu'un seul
@@ -82,11 +82,11 @@ export async function Footer() {
     // Hub /avis — absent tant qu'aucun avis n'est publié (le hub rend alors 404).
     ...(avisEnLigne ? [{ href: "/avis", label: isFr ? "Avis clients" : "Client reviews" }] : []),
     { href: "/presse", label: isFr ? "Presse" : "Press" },
-    // Réseau d'apporteurs d'affaires (décision Will B5, 2026-09-19) : un apporteur
-    // est un indépendant qui recommande, pas un salarié — il n'est donc PAS rangé
-    // sous « Carrières ». Cible `/devenir-commercial-ia` (page indexée) et non la
-    // landing Facebook `/apporteur-affaires` de la maquette, qui est une page de
-    // canal publicitaire.
+    // « Rejoindre l'équipe » (décision Will B5, 2026-09-19) : une collaboratrice ou un collaborateur
+    // n'est pas un salarié, ce lien n'est donc PAS rangé sous « Carrières ». Cible
+    // `/devenir-commercial-ia` (page indexée), et non la landing de canal publicitaire de la maquette.
+    // Le lien « Vous êtes collaboratrice ou collaborateur d'Axion-IA.com ? » plus bas mène, lui, à
+    // l'espace des personnes déjà dans l'équipe.
     {
       href: "/devenir-commercial-ia",
       label: isFr ? "Rejoindre l'équipe" : "Join the team",
@@ -99,7 +99,7 @@ export async function Footer() {
     },
   ];
 
-  // Sous-groupe « Carrières » de la colonne Axion-IA : les seuls emplois salariés.
+  // Sous-groupe « Carrières » de la colonne Axion-IA.com : les seuls emplois salariés.
   const careers = {
     title: isFr ? "Carrières" : "Careers",
     items: [{ href: "/carrieres", label: isFr ? "Nos offres d'emploi" : "Our job openings" }],
@@ -214,7 +214,7 @@ export async function Footer() {
               </li>
             ))}
             <li>
-              <a href="/sitemap.xml" className={lienTexteCn}>
+              <a href="/sitemap-index.xml" className={lienTexteCn}>
                 {t("footer.siteMap")}
               </a>
             </li>
@@ -250,13 +250,13 @@ export async function Footer() {
               </Link>
             </div>
             {/*
-              Espace apporteur — ajouté 2026-10-10, même raison. Français seulement
-              (l'espace n'existe pas en anglais). `NextLink` et NON le `Link` de
+              Lien pour les collaboratrices et collaborateurs — ajouté 2026-10-10, même raison. Français
+              seulement (la page d'arrivée n'existe pas en anglais ; c'est un texte adressé aux collaborateurs). `NextLink` et NON le `Link` de
               `@/i18n/navigation` : `/apporteur/*` est HORS du routage localisé.
             */}
             {isFr && (
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                <span>Vous êtes apporteur d&apos;affaires ?</span>
+                <span>Vous êtes collaboratrice ou collaborateur d&apos;Axion-IA.com ?</span>
                 <NextLink
                   href="/apporteur/dossier/retrouver"
                   prefetch={false}
@@ -297,7 +297,7 @@ interface FooterColumnProps {
   title: string;
   items: ReadonlyArray<{ href: string; label: string }>;
   // Sous-section optionnelle sous la liste principale (intertitre + liens),
-  // ex. « Carrières » dans la colonne Axion-IA.
+  // ex. « Carrières » dans la colonne Axion-IA.com.
   subgroup?: { title: string; items: ReadonlyArray<{ href: string; label: string }> };
 }
 function FooterColumn({ title, items, subgroup }: FooterColumnProps) {

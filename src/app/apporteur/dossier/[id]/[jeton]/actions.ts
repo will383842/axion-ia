@@ -53,6 +53,8 @@ import {
 } from "@/features/apporteurs-reseau/signature";
 
 import { depotAutorise, MESSAGE_DOSSIER_FERME } from "@/features/apporteurs-reseau/dossier-ferme";
+import { SIREN_SOCIETE } from "@/features/apporteurs-reseau/dossier-essai";
+import { refusActeEnEmprunt } from "@/features/apporteurs-reseau/emprunt/garde-acte";
 import { TEXTES } from "./textes";
 
 export type Resultat = { ok: true } | { ok: false; message: string };
@@ -184,6 +186,18 @@ export async function enregistrerActiviteAction(fd: FormData): Promise<Resultat>
   if (!(await debitAutorise("activite"))) return TROP;
   const dossier = await dossierModifiableParLien(lien(fd.get("id")), lien(fd.get("jeton")));
   if (!dossier) return NEUTRE;
+
+  // « Voir en tant que » sur un apporteur RÉEL : l'IBAN (argent) n'est jamais saisi par l'administrateur,
+  // ni le SIREN de la Société (un dossier réel qui le porterait passerait pour un essai). Rien n'est écrit.
+  const jetonLu = lien(fd.get("jeton"));
+  if (champ(fd, "iban", 50) !== "") {
+    const refus = await refusActeEnEmprunt(dossier.id, jetonLu, "iban_saisie");
+    if (refus) return { ok: false, message: refus };
+  }
+  if (champ(fd, "siren", 20).replace(/\s+/g, "").startsWith(SIREN_SOCIETE)) {
+    const refus = await refusActeEnEmprunt(dossier.id, jetonLu, "siren_societe");
+    if (refus) return { ok: false, message: refus };
+  }
 
   // Un SIREN (9 chiffres) OU le SIRET de l'établissement (14 chiffres) : plusieurs activités =
   // un SIREN, plusieurs SIRET (2026-10-08). Le SIREN se déduit du SIRET. Sans SIRET, rien ne change.

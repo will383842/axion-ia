@@ -40,7 +40,7 @@ export function ProvidersV2({ rows }: Props): React.ReactElement {
     const rateLimitRpm = formData.get("rateLimitRpm")
       ? Number(formData.get("rateLimitRpm"))
       : undefined;
-    await updateProvider({
+    return updateProvider({
       id: String(formData.get("id")),
       enabled: formData.get("enabled") === "on",
       model: String(formData.get("model")),
@@ -61,7 +61,7 @@ export function ProvidersV2({ rows }: Props): React.ReactElement {
 
   async function resetSpend(formData: FormData) {
     "use server";
-    await resetProviderSpend(String(formData.get("id")));
+    return resetProviderSpend(String(formData.get("id")));
   }
 
   return (

@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_BRIEUC_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA intervient à Saint-Brieuc, préfecture des Côtes-d'Armor (44 364 habitants, agglomération 154 167 habitants), pour accompagner en priorité les TPE et PME bretonnes. La ville s'appuie sur deux technopôles structurants — le Zoopôle (biotechnologies, santé animale) et le Véhipôle (filière automobile) — ainsi que sur le port du Légué. Connectée à Paris par TGV (environ 2h37) et à 12 km de l'aéroport Saint-Brieuc Armor (Trémuson), la ville bénéficie de la RN 12 (E50) et d'une rocade de contournement. Nous codons en propre, sans solution no-code propriétaire.",
+    "Axion-IA.com intervient à Saint-Brieuc, préfecture des Côtes-d'Armor (44 364 habitants, agglomération 154 167 habitants), pour accompagner en priorité les TPE et PME bretonnes. La ville s'appuie sur deux technopôles structurants — le Zoopôle (biotechnologies, santé animale) et le Véhipôle (filière automobile) — ainsi que sur le port du Légué. Connectée à Paris par TGV (environ 2h37) et à 12 km de l'aéroport Saint-Brieuc Armor (Trémuson), la ville bénéficie de la RN 12 (E50) et d'une rocade de contournement. Nous codons en propre, sans solution no-code propriétaire.",
   pitchEn:
-    "Axion-IA intervient à Saint-Brieuc, préfecture des Côtes-d'Armor (44 364 habitants, agglomération 154 167 habitants), pour accompagner en priorité les TPE et PME bretonnes. La ville s'appuie sur deux technopôles structurants — le Zoopôle (biotechnologies, santé animale) et le Véhipôle (filière automobile) — ainsi que sur le port du Légué. Connectée à Paris par TGV (environ 2h37) et à 12 km de l'aéroport Saint-Brieuc Armor (Trémuson), la ville bénéficie de la RN 12 (E50) et d'une rocade de contournement. Nous codons en propre, sans solution no-code propriétaire.",
+    "Axion-IA.com intervient à Saint-Brieuc, préfecture des Côtes-d'Armor (44 364 habitants, agglomération 154 167 habitants), pour accompagner en priorité les TPE et PME bretonnes. La ville s'appuie sur deux technopôles structurants — le Zoopôle (biotechnologies, santé animale) et le Véhipôle (filière automobile) — ainsi que sur le port du Légué. Connectée à Paris par TGV (environ 2h37) et à 12 km de l'aéroport Saint-Brieuc Armor (Trémuson), la ville bénéficie de la RN 12 (E50) et d'une rocade de contournement. Nous codons en propre, sans solution no-code propriétaire.",
   directAnswerFr:
-    "Axion-IA se déplace à Saint-Brieuc (Côtes-d'Armor, 44 364 habitants) pour accompagner en priorité les TPE puis les PME locales. La ville héberge deux technopôles — Zoopôle (santé animale, biotechnologies) et Véhipôle (automobile) — et le port commercial du Légué. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, tarifs publics affichés sur axion-ia.com. Code custom, hébergement UE, conformité RGPD documentée. Les ETI restent un complément : notre cible prioritaire reste TPE puis PME, plus représentatives du tissu briochin.",
+    "Axion-IA.com se déplace à Saint-Brieuc (Côtes-d'Armor, 44 364 habitants) pour accompagner en priorité les TPE puis les PME locales. La ville héberge deux technopôles — Zoopôle (santé animale, biotechnologies) et Véhipôle (automobile) — et le port commercial du Légué. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, tarifs publics affichés sur axion-ia.com. Code custom, hébergement UE, conformité RGPD documentée. Les ETI restent un complément : notre cible prioritaire reste TPE puis PME, plus représentatives du tissu briochin.",
   directAnswerEn:
-    "Axion-IA se déplace à Saint-Brieuc (Côtes-d'Armor, 44 364 habitants) pour accompagner en priorité les TPE puis les PME locales. La ville héberge deux technopôles — Zoopôle (santé animale, biotechnologies) et Véhipôle (automobile) — et le port commercial du Légué. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, tarifs publics affichés sur axion-ia.com. Code custom, hébergement UE, conformité RGPD documentée. Les ETI restent un complément : notre cible prioritaire reste TPE puis PME, plus représentatives du tissu briochin.",
+    "Axion-IA.com se déplace à Saint-Brieuc (Côtes-d'Armor, 44 364 habitants) pour accompagner en priorité les TPE puis les PME locales. La ville héberge deux technopôles — Zoopôle (santé animale, biotechnologies) et Véhipôle (automobile) — et le port commercial du Légué. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, tarifs publics affichés sur axion-ia.com. Code custom, hébergement UE, conformité RGPD documentée. Les ETI restent un complément : notre cible prioritaire reste TPE puis PME, plus représentatives du tissu briochin.",
   seoHook: "Zoopôle biotech & Véhipôle automobile",
   ecosystemFr:
     "Saint-Brieuc structure son économie autour de deux technopôles emblématiques : le Zoopôle (biotechnologies, santé animale) et le Véhipôle (filière automobile). Le port du Légué, dont l'expansion remonte à 1819, reste une infrastructure commerciale et de plaisance importante. Historiquement, l'arrivée du chemin de fer en 1865 a transformé la ville (Paris en 17 heures contre 6 jours auparavant en diligence). L'agglomération briochine compte 154 167 habitants, ce qui en fait le principal pôle d'emploi du département. Les Côtes-d'Armor mêlent agro-alimentaire, services et industrie légère.",
@@ -50,7 +50,7 @@ export const SAINT_BRIEUC_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Saint-Brieuc des sites web, applications métier et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Ici, nos projets épousent la signature briochine — la filière santé animale et sécurité sanitaire des aliments du Zoopôle de Ploufragan (ANSES, LABOCEA, ISPAIA), la filière automobile du Véhipôle, l'industrie (Le Joint Français) et l'agroalimentaire breton. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE conforme RGPD, code et données à vous. Kick-off en présentiel à Saint-Brieuc, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Saint-Brieuc des sites web, applications métier et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Ici, nos projets épousent la signature briochine — la filière santé animale et sécurité sanitaire des aliments du Zoopôle de Ploufragan (ANSES, LABOCEA, ISPAIA), la filière automobile du Véhipôle, l'industrie (Le Joint Français) et l'agroalimentaire breton. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE conforme RGPD, code et données à vous. Kick-off en présentiel à Saint-Brieuc, itérations à distance.",
         whyHere: [
           "Projets web & SaaS calibrés pour le tissu briochin : sous-traitants et entreprises du Zoopôle (santé animale, biotech, sécurité alimentaire — autour de l'ANSES Ploufragan, LABOCEA, ISPAIA), équipementiers du Véhipôle, industrie type Le Joint Français, agroalimentaire et acteurs du port du Légué.",
           "Données sensibles d'épidémiosurveillance, de traçabilité sanitaire et de biosécurité (filières avicole et porcine) : hébergement strictement UE, chaîne IA souveraine RGPD, registre des traitements documenté — un vrai atout pour les acteurs gravitant autour des laboratoires de référence de Ploufragan.",
@@ -81,7 +81,7 @@ export const SAINT_BRIEUC_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé, aucune dépendance Axion-IA : transférable à tout prestataire breton ou repris en interne.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé, aucune dépendance Axion-IA.com : transférable à tout prestataire breton ou repris en interne.",
           },
         ],
         pricing: [
@@ -107,7 +107,7 @@ export const SAINT_BRIEUC_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les rares grands employeurs du territoire (industrie type Joint Français/Hutchinson, organismes de la Technopole Saint-Brieuc Armor) : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les rares grands employeurs du territoire (industrie type Joint Français/Hutchinson, organismes de la Technopole Saint-Brieuc Armor) : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -136,7 +136,7 @@ export const SAINT_BRIEUC_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans interruption de service quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Hébergement UE conforme RGPD, particulièrement adapté aux données sensibles des filières santé animale et agroalimentaire du Zoopôle. Code source, bases et modèles livrés dans votre infrastructure : propriété totale, aucun abonnement imposé, transférable à tout prestataire breton ou repris en interne. Nous codons en propre, sans solution no-code propriétaire.",
       },
       en: {
-        hero: "In Saint-Brieuc, Axion-IA designs and augments websites, business applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Here our projects match the local signature — the animal-health and food-safety cluster of the Ploufragan Zoopôle (ANSES, LABOCEA, ISPAIA), the Véhipôle automotive supply chain, industry (Le Joint Français) and Breton agri-food. Quote from 24-48 h depending on project complexity, EU hosting, GDPR-compliant, code and data yours. On-site Saint-Brieuc kick-off, remote iterations.",
+        hero: "In Saint-Brieuc, Axion-IA.com designs and augments websites, business applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Here our projects match the local signature — the animal-health and food-safety cluster of the Ploufragan Zoopôle (ANSES, LABOCEA, ISPAIA), the Véhipôle automotive supply chain, industry (Le Joint Français) and Breton agri-food. Quote from 24-48 h depending on project complexity, EU hosting, GDPR-compliant, code and data yours. On-site Saint-Brieuc kick-off, remote iterations.",
         whyHere: [
           "Web & SaaS projects calibrated for the Saint-Brieuc fabric: suppliers and companies of the Zoopôle (animal health, biotech, food safety — around ANSES Ploufragan, LABOCEA, ISPAIA), Véhipôle automotive suppliers, industry such as Le Joint Français, agri-food and the players of the Légué port.",
           "Sensitive epidemiological surveillance, sanitary traceability and biosecurity data (poultry and pig sectors): strictly EU hosting, GDPR-sovereign AI chain, documented processing register — a real asset for the players orbiting the Ploufragan reference laboratories.",
@@ -167,7 +167,7 @@ export const SAINT_BRIEUC_COPY: VilleCopy = {
           {
             step: "Delivery + autonomy",
             detail:
-              "Code, databases and models delivered into your infra (EU hosting possible). No imposed subscription, no Axion-IA lock-in: transferable to any Breton provider or taken in-house.",
+              "Code, databases and models delivered into your infra (EU hosting possible). No imposed subscription, no Axion-IA.com lock-in: transferable to any Breton provider or taken in-house.",
           },
         ],
         pricing: [
@@ -193,7 +193,7 @@ export const SAINT_BRIEUC_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes for the territory's few large employers (industry such as Le Joint Français/Hutchinson, organisations of the Technopole Saint-Brieuc Armor): platform rebuilds, enterprise design system, dedicated Axion-IA product team.",
+              "Multi-year programmes for the territory's few large employers (industry such as Le Joint Français/Hutchinson, organisations of the Technopole Saint-Brieuc Armor): platform rebuilds, enterprise design system, dedicated Axion-IA.com product team.",
           },
         ],
         faq: [
@@ -226,7 +226,7 @@ export const SAINT_BRIEUC_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA pour une intervention à Saint-Brieuc ?",
+      q: "Quels sont les tarifs Axion-IA.com pour une intervention à Saint-Brieuc ?",
       a: "Audit sur place dès {{price:audit-flash|flat}} (4 heures), intervention sur site dès {{price:intervention-4h|flat}}. Tarifs publics sur axion-ia.com — pas de devis opaque.",
     },
     {

@@ -21,8 +21,8 @@ export const PHRASE_REALISE =
 export const PHRASE_STATUT_JE = "J'exerce sous mon propre statut professionnel.";
 export const PHRASE_DIAGNOSTIC = `${APPEL_DIAGNOSTIC.titre}${APPEL_DIAGNOSTIC.accent}, ${APPEL_DIAGNOSTIC.texte}`;
 
-/** Kit « sans page » : la mention de la personne, sans accord (aucune page, donc aucun « collaborateur / collaboratrice » choisi). */
-export const MENTION_SANS_PAGE = "Réseau Axion-IA.com";
+/** Kit « sans page » : la mention de la personne, sans accord (aucune page, donc aucun « collaborateur / collaboratrice » choisi) : « Avec Axion-IA.com à Nantes ». */
+export const MENTION_SANS_PAGE = "Avec Axion-IA.com";
 
 export const PLAFONDS = {
   titre: 220,
@@ -79,7 +79,7 @@ export function descriptifDe(p: PersonneKit): DescriptifPersonne {
         avecStatut ? PHRASE_STATUT_JE : "",
       ].join(" "),
     );
-  const lien = p.sansPage ? `Axion-IA.com : ${p.url}` : `Ma page : ${p.url}`;
+  const lien = p.sansPage ? `Axion-IA.com : ${p.url}` : `Ma page web : ${p.url}`;
   const essais: [boolean, boolean][] = [
     [true, true],
     [false, true],

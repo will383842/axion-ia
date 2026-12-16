@@ -1,5 +1,5 @@
 /**
- * Centralized JSON-LD graph factory — pages ville × service Axion-IA.
+ * Centralized JSON-LD graph factory — pages ville × service Axion-IA.com.
  * Phase C 2026-05-20 — SEO/AEO/GEO perfection maximale France.
  *
  * Source unique de vérité pour TOUT le structured data émis sur :
@@ -138,8 +138,8 @@ export function buildVilleServiceJsonLdGraph(
       locale,
       path,
       name: isFr
-        ? `${serviceNameFr} à ${ville.nameFr} · Axion-IA`
-        : `${serviceNameEn} in ${ville.nameFr} · Axion-IA`,
+        ? `${serviceNameFr} à ${ville.nameFr} · Axion-IA.com`
+        : `${serviceNameEn} in ${ville.nameFr} · Axion-IA.com`,
       description: hero,
       serviceType: serviceNameEn,
       ...(typeof priceEur === "number" ? { priceEur } : {}),
@@ -162,7 +162,7 @@ export function buildVilleServiceJsonLdGraph(
   // ── 2. (retiré le 2026-11-11) LocalBusiness / ProfessionalService ──────────
   // Le nœud déclarait une `PostalAddress` dont la localité était la ville servie et un
   // `sameAs` vers la page Wikipédia/Wikidata DE LA VILLE : une fausse implantation par
-  // ville. Axion-IA n'a pas de bureau dans chaque commune ; la zone servie est portée
+  // ville. Axion-IA.com n'a pas de bureau dans chaque commune ; la zone servie est portée
   // par `Service.areaServed` (ci-dessus), et l'entreprise par `#organization` (layout).
 
   // ── 3. BreadcrumbList ──────────────────────────────────────────────────────
@@ -217,8 +217,8 @@ export function buildVilleServiceJsonLdGraph(
         locale,
         path,
         name: isFr
-          ? `Comment se déroule ${serviceNameFr.toLowerCase()} à ${ville.nameFr} avec Axion-IA`
-          : `How ${serviceNameEn.toLowerCase()} in ${ville.nameFr} works with Axion-IA`,
+          ? `Comment se déroule ${serviceNameFr.toLowerCase()} à ${ville.nameFr} avec Axion-IA.com`
+          : `How ${serviceNameEn.toLowerCase()} in ${ville.nameFr} works with Axion-IA.com`,
         description: (directAnswer ?? hero).slice(0, 200),
         totalTime: SERVICE_DURATION[service],
         ...(typeof priceEur === "number"
@@ -253,8 +253,8 @@ export function buildVilleServiceJsonLdGraph(
       locale,
       path,
       name: isFr
-        ? `${serviceNameFr} à ${ville.nameFr} · Axion-IA`
-        : `${serviceNameEn} in ${ville.nameFr} · Axion-IA`,
+        ? `${serviceNameFr} à ${ville.nameFr} · Axion-IA.com`
+        : `${serviceNameEn} in ${ville.nameFr} · Axion-IA.com`,
       // abstract = cible extraction position 0 / AI Overviews (< 160 chars answer-ready)
       abstract: abstractText,
       // alternativeHeadline = signal requête courte ("audit IA Lyon", "IA Lyon")
@@ -315,7 +315,7 @@ export function buildVilleServiceJsonLdGraph(
 //      précisé : la ville (nœud `City`, `sameAs` Wikidata DANS ce nœud) ou la région ;
 //   2. `BreadcrumbList` ;
 //   3. `WebPage`, `about` → le Service.
-// Aucun `LocalBusiness`, aucune adresse, aucun `Review`/`AggregateRating` : Axion-IA
+// Aucun `LocalBusiness`, aucune adresse, aucun `Review`/`AggregateRating` : Axion-IA.com
 // n'a pas de bureau dans chaque ville, elle vient dans les locaux de l'entreprise.
 
 const LOCALE_FR = "fr" as const;

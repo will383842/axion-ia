@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_YRIEIX_LA_PERCHE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Yrieix-la-Perche (87), sous-préfecture du sud de la Haute-Vienne, est historiquement liée au kaolin et à la porcelaine limousine. Tissu TPE artisans, PME manufacturières, commerces centre-ville, agriculture (élevage limousin), professions libérales et services. Axion-IA collabore avec toutes les structures locales du sud Haute-Vienne.",
+    "Saint-Yrieix-la-Perche (87), sous-préfecture du sud de la Haute-Vienne, est historiquement liée au kaolin et à la porcelaine limousine. Tissu TPE artisans, PME manufacturières, commerces centre-ville, agriculture (élevage limousin), professions libérales et services. Axion-IA.com collabore avec toutes les structures locales du sud Haute-Vienne.",
   pitchEn:
-    "Saint-Yrieix-la-Perche (87), sous-préfecture du sud de la Haute-Vienne, est historiquement liée au kaolin et à la porcelaine limousine. Tissu TPE artisans, PME manufacturières, commerces centre-ville, agriculture (élevage limousin), professions libérales et services. Axion-IA collabore avec toutes les structures locales du sud Haute-Vienne.",
+    "Saint-Yrieix-la-Perche (87), sous-préfecture du sud de la Haute-Vienne, est historiquement liée au kaolin et à la porcelaine limousine. Tissu TPE artisans, PME manufacturières, commerces centre-ville, agriculture (élevage limousin), professions libérales et services. Axion-IA.com collabore avec toutes les structures locales du sud Haute-Vienne.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Yrieix-la-Perche (87). Nous accompagnons tous types d'activités : TPE artisans, PME manufacturières, éleveurs limousins, commerçants, professions libérales, indépendants et services aux entreprises du sud Haute-Vienne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Yrieix-la-Perche (87). Nous accompagnons tous types d'activités : TPE artisans, PME manufacturières, éleveurs limousins, commerçants, professions libérales, indépendants et services aux entreprises du sud Haute-Vienne.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Yrieix-la-Perche (87). Nous accompagnons tous types d'activités : TPE artisans, PME manufacturières, éleveurs limousins, commerçants, professions libérales, indépendants et services aux entreprises du sud Haute-Vienne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Yrieix-la-Perche (87). Nous accompagnons tous types d'activités : TPE artisans, PME manufacturières, éleveurs limousins, commerçants, professions libérales, indépendants et services aux entreprises du sud Haute-Vienne.",
   seoHook: "industrie céramique & agriculture élevage",
   ecosystemFr:
     "Saint-Yrieix-la-Perche (6 830 hab) est sous-préfecture du sud Haute-Vienne, berceau historique du kaolin (découvert en 1768, fondement de la porcelaine de Limoges). Tissu PME manufacturières, TPE artisans, agriculture d'élevage (race limousine), commerces centre-ville, professions libérales. Position carrefour entre Limoges (40 min), Périgueux (50 min) et Brive (50 min).",
@@ -48,8 +48,8 @@ export const SAINT_YRIEIX_LA_PERCHE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Yrieix-la-Perche et sud Haute-Vienne ?",
-      a: "Oui, Axion-IA intervient à Saint-Yrieix-la-Perche et tout le sud Haute-Vienne (Nexon, Châlus, Pierre-Buffière, Coussac-Bonneval). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Yrieix-la-Perche et sud Haute-Vienne ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Yrieix-la-Perche et tout le sud Haute-Vienne (Nexon, Châlus, Pierre-Buffière, Coussac-Bonneval). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Saint-Yrieix ?",

@@ -70,32 +70,42 @@ const faqPage = (g: ReadonlyArray<Record<string, unknown>>) =>
 describe("FAQ v2 (GAB-8)", () => {
   it("libellés exacts, accord féminin (Camille)", () => {
     const { contenu } = ficheDepuisMembre(membre(CAMILLE_V2));
-    expect(contenu.faq.map((q) => q.question)).toEqual([
+    expect(contenu.faq.filter((q) => q.origine !== "client").map((q) => q.question)).toEqual([
       "Pourquoi Camille a-t-elle choisi de travailler avec Axion-IA.com ?",
       "Comment Camille est-elle venue à l'IA ?",
       "Quels secteurs Camille connaît-elle ?",
+      "Que peut changer concrètement Axion-IA.com dans mon entreprise avec Camille ?",
+      expect.stringMatching(/^Qui peut m'aider à mettre l'IA dans mon entreprise /),
+      expect.stringMatching(/^Que peut faire l'IA pour une entreprise /),
       "Comment joindre Camille ?",
     ]);
-    expect(contenu.faq.map((q) => q.origine)).toEqual([
+    expect(contenu.faq.filter((q) => q.origine !== "client").map((q) => q.origine)).toEqual([
       "personne",
       "personne",
       "personne",
       "commun",
+      "locale",
+      "locale",
+      "commun",
     ]);
-    expect(contenu.faq[3]!.answer).toBe(
+    expect(contenu.faq.filter((q) => q.origine !== "client")[6]!.answer).toBe(
       "Écrivez à Axion-IA.com depuis cette page ou réservez un appel avec Axion-IA.com. Axion-IA.com vous répond et organise la suite.",
     );
   });
 
   it("accord masculin (Thomas) : il, venu", () => {
-    const q = ficheDepuisMembre(membre(THOMAS_V2)).contenu.faq.map((x) => x.question);
+    const q = ficheDepuisMembre(membre(THOMAS_V2))
+      .contenu.faq.filter((q) => q.origine !== "client")
+      .map((x) => x.question);
     expect(q[0]).toBe("Pourquoi Thomas a-t-il choisi de travailler avec Axion-IA.com ?");
     expect(q[1]).toBe("Comment Thomas est-il venu à l'IA ?");
     expect(q[2]).toBe("Quels secteurs Thomas connaît-il ?");
   });
 
   it("accord neutre : le prénom remplace le pronom", () => {
-    const q = ficheDepuisMembre(membre(CAMILLE_V2, [], "autre")).contenu.faq.map((x) => x.question);
+    const q = ficheDepuisMembre(membre(CAMILLE_V2, [], "autre"))
+      .contenu.faq.filter((q) => q.origine !== "client")
+      .map((x) => x.question);
     expect(q[0]).toBe("Pourquoi Camille a choisi de travailler avec Axion-IA.com ?");
     expect(q.join(" ")).not.toMatch(/-elle|-il|venue|venu /);
   });
@@ -103,10 +113,36 @@ describe("FAQ v2 (GAB-8)", () => {
   it("réponses = réponses de la personne ; secteurs « nom : phrase » ; question sans réponse retirée", () => {
     const r = ficheDepuisMembre(membre(CAMILLE_V2));
     const brut = CAMILLE_V2.categoryAnswers.categorie;
-    expect(r.contenu.faq[0]!.answer).toBe(r.contenu.v2!.pourquoiAxion);
-    expect(r.contenu.faq[2]!.answer).toContain(`${brut["secteur_1_nom"]} : `);
-    const sans = ficheDepuisMembre(membre(CAMILLE_V2, ["chemin_ia", ...SECTEURS])).contenu.faq;
-    expect(sans.map((q) => q.id)).toEqual(["faq-pourquoi-axion", "faq-joindre"]);
+    expect(r.contenu.faq.filter((q) => q.origine !== "client")[0]!.answer).toBe(
+      r.contenu.v2!.pourquoiAxion,
+    );
+    expect(r.contenu.faq.filter((q) => q.origine !== "client")[2]!.answer).toContain(
+      `${brut["secteur_1_nom"]} : `,
+    );
+    const sans = ficheDepuisMembre(
+      membre(CAMILLE_V2, ["chemin_ia", ...SECTEURS]),
+    ).contenu.faq.filter((q) => q.origine !== "client");
+    expect(sans.map((q) => q.id)).toEqual([
+      "faq-pourquoi-axion",
+      "faq-exemples",
+      "faq-local-ville",
+      "faq-local-region",
+      "faq-joindre",
+    ]);
+  });
+
+  it("fiche avec ville et région : une seule question par intention, aucune contradiction", () => {
+    const { contenu } = ficheDepuisMembre(membre(CAMILLE_V2));
+    const ids = contenu.faq.map((q) => q.id);
+    expect(ids).toContain("faq-local-ville");
+    expect(ids).toContain("faq-local-region");
+    expect(ids).not.toContain("faq-client-contact");
+    expect(ids).not.toContain("faq-client-automatiser");
+    expect(ids).toContain("faq-client-role");
+    expect(new Set(ids).size).toBe(ids.length);
+    const qs = contenu.faq.map((q) => q.question.toLowerCase());
+    expect(new Set(qs).size).toBe(qs.length);
+    expect(JSON.stringify(contenu.faq)).not.toContain("Camille vous accompagne, puis forme");
   });
 
   it("les ancres des questions ne doublent aucun id de section de la page (id DOM unique)", () => {
@@ -116,15 +152,21 @@ describe("FAQ v2 (GAB-8)", () => {
     }
   });
 
-  it("3 réponses → FAQPage à 3 entrées, la question 4 n'y est jamais", () => {
+  it("3 réponses + 2 questions localisées → FAQPage à 5 entrées, « Comment joindre » n'y est jamais", () => {
     const f = faqPage(graphe(membre(CAMILLE_V2), true));
-    expect(f?.mainEntity).toHaveLength(3);
+    // 3 réponses de la personne + 2 questions localisées + 2 questions client (contact et automatiser sont
+    // déjà portés par la question locale « Qui peut m'aider… à {ville} ? »).
+    expect(f?.mainEntity).toHaveLength(7);
     expect(f!.mainEntity.map((e) => e.name)).not.toContain("Comment joindre Camille ?");
   });
 
-  it("2 réponses → pas de FAQPage ; non indexable → pas de FAQPage", () => {
-    expect(faqPage(graphe(membre(CAMILLE_V2, ["chemin_ia"]), true))).toBeUndefined();
-    expect(faqPage(graphe(membre(CAMILLE_V2), false))).toBeUndefined();
+  it("2 réponses : le FAQPage ne porte que les questions locales et client ; option « indexable » ignorée", () => {
+    const f = faqPage(graphe(membre(CAMILLE_V2, ["chemin_ia"]), true));
+    expect(f?.mainEntity.map((e) => e.name)).not.toContain(
+      "Comment Camille est-elle venue à l'IA ?",
+    );
+    expect(f?.mainEntity.some((e) => e.name === "Que fait Camille pour moi ?")).toBe(true);
+    expect(faqPage(graphe(membre(CAMILLE_V2), false))).toBeDefined();
   });
 
   it("H2 « Questions fréquentes sur {Prénom} » par défaut (aucun en-tête propre)", () => {

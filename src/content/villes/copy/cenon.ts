@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const CENON_COPY: VilleCopy = {
   pitchFr:
-    "Cenon (33), 26 834 habitants, commune de la rive droite de la Garonne intégrée à Bordeaux Métropole (28 communes). Voisine d'Artigues-près-Bordeaux, Floirac et Lormont, desservie par la gare TER Cenon et les lignes A et E du tramway TBM, elle réunit un tissu de TPE commerce de détail, restauration, artisanat BTP et services aux entreprises de l'aire bordelaise. Axion-IA accompagne ces dirigeants TPE/PME locaux.",
+    "Cenon (33), 26 834 habitants, commune de la rive droite de la Garonne intégrée à Bordeaux Métropole (28 communes). Voisine d'Artigues-près-Bordeaux, Floirac et Lormont, desservie par la gare TER Cenon et les lignes A et E du tramway TBM, elle réunit un tissu de TPE commerce de détail, restauration, artisanat BTP et services aux entreprises de l'aire bordelaise. Axion-IA.com accompagne ces dirigeants TPE/PME locaux.",
   pitchEn:
-    "Cenon (33), 26 834 habitants, commune de la rive droite de la Garonne intégrée à Bordeaux Métropole (28 communes). Voisine d'Artigues-près-Bordeaux, Floirac et Lormont, desservie par la gare TER Cenon et les lignes A et E du tramway TBM, elle réunit un tissu de TPE commerce de détail, restauration, artisanat BTP et services aux entreprises de l'aire bordelaise. Axion-IA accompagne ces dirigeants TPE/PME locaux.",
+    "Cenon (33), 26 834 habitants, commune de la rive droite de la Garonne intégrée à Bordeaux Métropole (28 communes). Voisine d'Artigues-près-Bordeaux, Floirac et Lormont, desservie par la gare TER Cenon et les lignes A et E du tramway TBM, elle réunit un tissu de TPE commerce de détail, restauration, artisanat BTP et services aux entreprises de l'aire bordelaise. Axion-IA.com accompagne ces dirigeants TPE/PME locaux.",
   directAnswerFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, intervient à Cenon (33) auprès des TPE/PME de la rive droite bordelaise et de Bordeaux Métropole. Nous accompagnons en priorité les TPE artisans BTP, commerçants, restaurateurs, services aux entreprises et PME tertiaires installés à Cenon, Lormont, Floirac et Artigues-près-Bordeaux. Audits, interventions et coaching 1-to-1 livrés sur site via la gare TER ou le tramway A/E, sans implantation locale.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, intervient à Cenon (33) auprès des TPE/PME de la rive droite bordelaise et de Bordeaux Métropole. Nous accompagnons en priorité les TPE artisans BTP, commerçants, restaurateurs, services aux entreprises et PME tertiaires installés à Cenon, Lormont, Floirac et Artigues-près-Bordeaux. Audits, interventions et coaching 1-to-1 livrés sur site via la gare TER ou le tramway A/E, sans implantation locale.",
   directAnswerEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, intervient à Cenon (33) auprès des TPE/PME de la rive droite bordelaise et de Bordeaux Métropole. Nous accompagnons en priorité les TPE artisans BTP, commerçants, restaurateurs, services aux entreprises et PME tertiaires installés à Cenon, Lormont, Floirac et Artigues-près-Bordeaux. Audits, interventions et coaching 1-to-1 livrés sur site via la gare TER ou le tramway A/E, sans implantation locale.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, intervient à Cenon (33) auprès des TPE/PME de la rive droite bordelaise et de Bordeaux Métropole. Nous accompagnons en priorité les TPE artisans BTP, commerçants, restaurateurs, services aux entreprises et PME tertiaires installés à Cenon, Lormont, Floirac et Artigues-près-Bordeaux. Audits, interventions et coaching 1-to-1 livrés sur site via la gare TER ou le tramway A/E, sans implantation locale.",
   seoHook: "TPE commerce & artisanat BTP rive droite Bordeaux",
   ecosystemFr:
     "Cenon appartient à Bordeaux Métropole (28 communes) et occupe la rive droite de la Garonne, en bordure de Lormont, Floirac et Artigues-près-Bordeaux. Le tissu local est dominé par des TPE commerce de détail, restauration, artisans BTP, services de proximité et PME tertiaires gravitant autour du centre bordelais accessible en tramway A et E.",
@@ -50,7 +50,7 @@ export const CENON_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Cenon des sites web, boutiques en ligne, applications et plateformes SaaS dopées à l'IA : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la rive droite de la Garonne, dans les Hauts de Garonne (Cenon, Lormont, Floirac), où un tissu dense de TPE — commerce de détail, restauration, artisans BTP et services aux entreprises — gravite autour de Bordeaux Métropole, à 10 minutes du centre bordelais par le tramway A. Le Club d'Entreprises de Cenon, qui réunit plus de 200 sociétés au Rocher de Palmer, illustre ce dynamisme local. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Cenon, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Cenon des sites web, boutiques en ligne, applications et plateformes SaaS dopées à l'IA : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la rive droite de la Garonne, dans les Hauts de Garonne (Cenon, Lormont, Floirac), où un tissu dense de TPE — commerce de détail, restauration, artisans BTP et services aux entreprises — gravite autour de Bordeaux Métropole, à 10 minutes du centre bordelais par le tramway A. Le Club d'Entreprises de Cenon, qui réunit plus de 200 sociétés au Rocher de Palmer, illustre ce dynamisme local. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Cenon, itérations à distance.",
         whyHere: [
           "Économie de proximité connectée au cœur bordelais : avec les tramways A et E, la gare TER Cenon et le Rocher de Palmer comme point de repère, vos clients arbitrent entre vous et les enseignes du centre. Un site rapide, mobile-first et une réservation directe en ligne, dopés par une recherche sémantique, deviennent décisifs pour capter une demande locale qui consulte d'abord sur smartphone.",
           "Forte densité d'artisans BTP et de travaux spécialisés sur les Hauts de Garonne, entre Cenon, Lormont et Floirac : on greffe l'IA sur l'existant — génération de devis, suivi de chantier, relances clients, automatisations métier — via widget, API ou plugin sur votre CMS, sans imposer de refonte lourde ni d'abonnement à une TPE.",
@@ -107,7 +107,7 @@ export const CENON_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les employeurs structurants de l'aire bordelaise et les acteurs fédérés autour du Club d'Entreprises de Cenon : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les employeurs structurants de l'aire bordelaise et les acteurs fédérés autour du Club d'Entreprises de Cenon : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -133,10 +133,10 @@ export const CENON_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même pour un commerce ou un restaurant cenonnais en pleine activité. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement ni verrou propriétaire imposé. L'ensemble est transférable à tout prestataire de Bordeaux Métropole ou repris en interne par vos équipes, à tout moment et sans dépendance à Axion-IA.",
+          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même pour un commerce ou un restaurant cenonnais en pleine activité. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement ni verrou propriétaire imposé. L'ensemble est transférable à tout prestataire de Bordeaux Métropole ou repris en interne par vos équipes, à tout moment et sans dépendance à Axion-IA.com.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Cenon des sites web, boutiques en ligne, applications et plateformes SaaS dopées à l'IA : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la rive droite de la Garonne, dans les Hauts de Garonne (Cenon, Lormont, Floirac), où un tissu dense de TPE — commerce de détail, restauration, artisans BTP et services aux entreprises — gravite autour de Bordeaux Métropole, à 10 minutes du centre bordelais par le tramway A. Le Club d'Entreprises de Cenon, qui réunit plus de 200 sociétés au Rocher de Palmer, illustre ce dynamisme local. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Cenon, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Cenon des sites web, boutiques en ligne, applications et plateformes SaaS dopées à l'IA : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la rive droite de la Garonne, dans les Hauts de Garonne (Cenon, Lormont, Floirac), où un tissu dense de TPE — commerce de détail, restauration, artisans BTP et services aux entreprises — gravite autour de Bordeaux Métropole, à 10 minutes du centre bordelais par le tramway A. Le Club d'Entreprises de Cenon, qui réunit plus de 200 sociétés au Rocher de Palmer, illustre ce dynamisme local. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Cenon, itérations à distance.",
         whyHere: [
           "Économie de proximité connectée au cœur bordelais : avec les tramways A et E, la gare TER Cenon et le Rocher de Palmer comme point de repère, vos clients arbitrent entre vous et les enseignes du centre. Un site rapide, mobile-first et une réservation directe en ligne, dopés par une recherche sémantique, deviennent décisifs pour capter une demande locale qui consulte d'abord sur smartphone.",
           "Forte densité d'artisans BTP et de travaux spécialisés sur les Hauts de Garonne, entre Cenon, Lormont et Floirac : on greffe l'IA sur l'existant — génération de devis, suivi de chantier, relances clients, automatisations métier — via widget, API ou plugin sur votre CMS, sans imposer de refonte lourde ni d'abonnement à une TPE.",
@@ -193,7 +193,7 @@ export const CENON_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les employeurs structurants de l'aire bordelaise et les acteurs fédérés autour du Club d'Entreprises de Cenon : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les employeurs structurants de l'aire bordelaise et les acteurs fédérés autour du Club d'Entreprises de Cenon : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -219,14 +219,14 @@ export const CENON_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même pour un commerce ou un restaurant cenonnais en pleine activité. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement ni verrou propriétaire imposé. L'ensemble est transférable à tout prestataire de Bordeaux Métropole ou repris en interne par vos équipes, à tout moment et sans dépendance à Axion-IA.",
+          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même pour un commerce ou un restaurant cenonnais en pleine activité. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement ni verrou propriétaire imposé. L'ensemble est transférable à tout prestataire de Bordeaux Métropole ou repris en interne par vos équipes, à tout moment et sans dépendance à Axion-IA.com.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Cenon et sur la rive droite de Bordeaux Métropole ?",
+      q: "Axion-IA.com intervient-il à Cenon et sur la rive droite de Bordeaux Métropole ?",
       a: "Oui, nous intervenons à Cenon et dans les communes voisines de Bordeaux Métropole : Lormont, Floirac, Artigues-près-Bordeaux et Bordeaux centre. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
@@ -242,7 +242,7 @@ export const CENON_COPY: VilleCopy = {
       a: "Délai standard : 5 jours ouvrés après validation du périmètre. Une intervention urgente en agglomération bordelaise reste possible sous 48-72h selon la disponibilité consultant.",
     },
     {
-      q: "Comment Axion-IA assure-t-il la conformité RGPD à Cenon ?",
+      q: "Comment Axion-IA.com assure-t-il la conformité RGPD à Cenon ?",
       a: "Hébergement UE, minimisation des données, DPA contractuel, logs anonymisés et passage en revue conformité RGPD/AI Act à chaque livraison auprès de nos clients TPE/PME cenonnais.",
     },
     {

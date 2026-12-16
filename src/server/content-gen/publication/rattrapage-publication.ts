@@ -1,0 +1,242 @@
+/**
+ * Rattrapage des fiches « approuvées » qui n'ont jamais été publiées (suite de la PR 3619).
+ *
+ * Avant la PR 3619, une approbation dont l'envoi dans la file `content-publish` échouait laissait la fiche
+ * `approved` à vie : le worker ne la voyait jamais. Ce module les retrouve et les remet en file.
+ *
+ * Module SANS « use server » (la Server Action est dans `actions/content-gen/rattrapage.ts`).
+ *
+ * Sûreté et idempotence :
+ *  - une fiche est candidate seulement si elle est `approved`, non promue, sans article créé pour son job, avec un job
+ *    encore en relecture / approuvé / en publication (jamais publié, échoué, annulé ou en quarantaine),
+ *    et approuvée depuis plus de `DELAI_GRACE_MS` (une approbation en cours d'envoi n'est pas touchée) ;
+ *  - les contenus d'actualité (RSS) de plus de 7 jours sont EXCLUS (mis de côté, jamais supprimés ni modifiés) ;
+ *  - une fiche dont le job de publication est encore vivant dans Redis est comptée « déjà en file » ;
+ *  - l'envoi réutilise `enqueuePublish` (jobId stable `publish-<id>`) et le worker est lui-même
+ *    idempotent (article déjà créé = rien de plus) : deux clics ou deux administrateurs ne publient
+ *    jamais deux fois ;
+ *  - la première erreur Redis (`redis_delai`, `redis_absent`) arrête le lot ; le reste est compté en échec.
+ */
+import type { Prisma } from "../../../../prisma/generated/client";
+import {
+  enqueuePublish,
+  estErreurRedisIndisponible,
+  publicationEnVol,
+} from "./enfiler-publication";
+
+/** Une approbation plus récente peut être en train d'être enfilée par l'action qui vient de la poser. */
+export const DELAI_GRACE_MS = 15 * 60 * 1000;
+/** Plafond par passage : le bouton se relance pour la suite (le compteur dit ce qui reste). */
+export const PLAFOND_RATTRAPAGE = 200;
+
+/** Contenus d'actualité (digest RSS) : au-delà de cet âge, ils ne sont plus rattrapés (jamais supprimés). */
+export const AGE_MAX_ACTUALITE_JOURS = 7;
+/** Types de contenu d'actualité soumis à la limite d'âge. */
+export const TYPES_ACTUALITE = ["blog_from_rss"] as const;
+export const RAISON_ACTUALITE_PERIMEE = `Actualité de plus de ${AGE_MAX_ACTUALITE_JOURS} jours : elle paraîtrait comme neuve. Laissée en l'état, ni supprimée ni modifiée.`;
+
+function baseCondition(maintenant: Date): Prisma.ReviewQueueWhereInput {
+  return {
+    status: "approved",
+    promotedToTier1At: null,
+    reviewedAt: { lt: new Date(maintenant.getTime() - DELAI_GRACE_MS) },
+  };
+}
+
+function actualitePerimee(maintenant: Date): Prisma.ContentGenJobWhereInput {
+  return {
+    contentType: { in: [...TYPES_ACTUALITE] },
+    createdAt: { lt: new Date(maintenant.getTime() - AGE_MAX_ACTUALITE_JOURS * 86_400_000) },
+  };
+}
+
+const STATUTS_JOB = ["needs_review", "approved", "publishing"] as const;
+
+/** Fiches PUBLIABLES : actualités de plus de 7 jours exclues. */
+export function conditionFichesARattraper(
+  maintenant: Date = new Date(),
+): Prisma.ReviewQueueWhereInput {
+  return {
+    ...baseCondition(maintenant),
+    job: {
+      status: { in: [...STATUTS_JOB] },
+      outputBlogPostId: null,
+      NOT: actualitePerimee(maintenant),
+    },
+  };
+}
+
+/** Fiches mises de côté : mêmes critères, mais actualité périmée. */
+export function conditionFichesMisesDeCote(
+  maintenant: Date = new Date(),
+): Prisma.ReviewQueueWhereInput {
+  return {
+    ...baseCondition(maintenant),
+    job: {
+      status: { in: [...STATUTS_JOB] },
+      outputBlogPostId: null,
+      ...actualitePerimee(maintenant),
+    },
+  };
+}
+
+export interface FicheRattrapage {
+  id: string;
+  jobId: string;
+  contentType: string;
+  /** Date de génération du contenu (âge pris en compte pour les actualités). */
+  createdAt: Date;
+  titre: string | null;
+}
+
+export interface LigneBrute {
+  id: string;
+  jobId: string;
+  job: { contentType: string; createdAt: Date; outputJsonRaw: unknown };
+}
+
+export interface PortRattrapage {
+  reviewQueue: {
+    findMany(args: {
+      where: Prisma.ReviewQueueWhereInput;
+      select: {
+        id: true;
+        jobId: true;
+        job: { select: { contentType: true; createdAt: true; outputJsonRaw: true } };
+      };
+      orderBy: { reviewedAt: "asc" };
+      take: number;
+    }): Promise<LigneBrute[]>;
+  };
+  article: {
+    findMany(args: {
+      where: { generatedByJobId: { in: string[] } };
+      select: { generatedByJobId: true };
+    }): Promise<Array<{ generatedByJobId: string | null }>>;
+  };
+}
+
+/** Plafond de lecture du compteur : au-delà, l'écran affiche « N ou plus ». */
+const PLAFOND_COMPTEUR = 2000;
+/** Lignes détaillées affichées par tableau sur la page. */
+export const PLAFOND_AFFICHAGE = 50;
+
+function titreDe(raw: unknown): string | null {
+  if (raw === null || typeof raw !== "object") return null;
+  const t = (raw as Record<string, unknown>)["title"];
+  return typeof t === "string" && t.trim().length > 0 ? t : null;
+}
+
+async function lister(
+  db: PortRattrapage,
+  where: Prisma.ReviewQueueWhereInput,
+  take: number,
+): Promise<FicheRattrapage[]> {
+  const candidates = await db.reviewQueue.findMany({
+    where,
+    select: {
+      id: true,
+      jobId: true,
+      job: { select: { contentType: true, createdAt: true, outputJsonRaw: true } },
+    },
+    orderBy: { reviewedAt: "asc" },
+    take,
+  });
+  if (candidates.length === 0) return [];
+  // Article.generatedByJobId n'a pas de relation Prisma : on exclut ici les jobs déjà publiés.
+  const publies = await db.article.findMany({
+    where: { generatedByJobId: { in: candidates.map((c) => c.jobId) } },
+    select: { generatedByJobId: true },
+  });
+  const dejaPublies = new Set(publies.map((a) => a.generatedByJobId));
+  return candidates
+    .filter((c) => !dejaPublies.has(c.jobId))
+    .map((c) => ({
+      id: c.id,
+      jobId: c.jobId,
+      contentType: c.job.contentType,
+      createdAt: c.job.createdAt,
+      titre: titreDe(c.job.outputJsonRaw),
+    }));
+}
+
+/** Fiches publiables (article jamais créé, actualités périmées exclues), les plus anciennes d'abord. */
+export function listerFichesARattraper(
+  db: PortRattrapage,
+  take: number,
+  maintenant: Date = new Date(),
+): Promise<FicheRattrapage[]> {
+  return lister(db, conditionFichesARattraper(maintenant), take);
+}
+
+/** Fiches mises de côté (actualités de plus de 7 jours) : lecture seule. */
+export function listerFichesMisesDeCote(
+  db: PortRattrapage,
+  take: number,
+  maintenant: Date = new Date(),
+): Promise<FicheRattrapage[]> {
+  return lister(db, conditionFichesMisesDeCote(maintenant), take);
+}
+
+/** Compte seulement les publiables ; les mises de côté sont comptées à part. */
+export async function compterFichesARattraper(
+  db: PortRattrapage,
+  maintenant: Date = new Date(),
+): Promise<{ nombre: number; plafonne: boolean }> {
+  const l = await listerFichesARattraper(db, PLAFOND_COMPTEUR, maintenant);
+  return { nombre: l.length, plafonne: l.length >= PLAFOND_COMPTEUR };
+}
+
+export interface BilanRattrapage {
+  /** Fiches remises dans la file de publication. */
+  readonly enfilees: number;
+  /** Fiches dont un job de publication était déjà vivant : rien touché. */
+  readonly dejaEnFile: number;
+  /** Fiches non traitées (erreur, ou Redis injoignable : le reste du lot n'est pas tenté). */
+  readonly echecs: number;
+  /** Premier message d'erreur rencontré, pour l'écran et le journal. */
+  readonly premiereErreur: string | null;
+  readonly arretRedis: boolean;
+}
+
+export interface DepsRattrapage {
+  enfiler?: (id: string) => Promise<void>;
+  enVol?: (id: string) => Promise<boolean>;
+  signaler?: (e: unknown, id: string) => void;
+}
+
+export async function rattraperPublications(
+  db: PortRattrapage,
+  deps: DepsRattrapage = {},
+  maintenant: Date = new Date(),
+): Promise<BilanRattrapage> {
+  const enfiler = deps.enfiler ?? ((id: string) => enqueuePublish(id, true));
+  const enVol = deps.enVol ?? publicationEnVol;
+  const fiches = await listerFichesARattraper(db, PLAFOND_RATTRAPAGE, maintenant);
+  let enfilees = 0;
+  let dejaEnFile = 0;
+  let echecs = 0;
+  let premiereErreur: string | null = null;
+  let arretRedis = false;
+  for (let i = 0; i < fiches.length; i++) {
+    const id = fiches[i]!.id;
+    try {
+      if (await enVol(id)) {
+        dejaEnFile++;
+        continue;
+      }
+      await enfiler(id);
+      enfilees++;
+    } catch (e) {
+      echecs++;
+      premiereErreur ??= e instanceof Error ? e.message : String(e);
+      deps.signaler?.(e, id);
+      if (estErreurRedisIndisponible(e)) {
+        arretRedis = true;
+        echecs += fiches.length - i - 1;
+        break;
+      }
+    }
+  }
+  return { enfilees, dejaEnFile, echecs, premiereErreur, arretRedis };
+}

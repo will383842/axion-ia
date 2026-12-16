@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LONGVIC_COPY: VilleCopy = {
   pitchFr:
-    "Longvic (21), commune de Dijon Métropole au sud de Dijon connue pour son ancienne base aérienne et ses zones d'activités, est un pôle industriel et logistique dynamique. TPE artisanat et services, PME industrielles et logistiques, commerces de centre-bourg, professions libérales, prestataires aéronautiques et défense. Axion-IA collabore avec toutes les structures locales.",
+    "Longvic (21), commune de Dijon Métropole au sud de Dijon connue pour son ancienne base aérienne et ses zones d'activités, est un pôle industriel et logistique dynamique. TPE artisanat et services, PME industrielles et logistiques, commerces de centre-bourg, professions libérales, prestataires aéronautiques et défense. Axion-IA.com collabore avec toutes les structures locales.",
   pitchEn:
-    "Longvic (21), commune de Dijon Métropole au sud de Dijon connue pour son ancienne base aérienne et ses zones d'activités, est un pôle industriel et logistique dynamique. TPE artisanat et services, PME industrielles et logistiques, commerces de centre-bourg, professions libérales, prestataires aéronautiques et défense. Axion-IA collabore avec toutes les structures locales.",
+    "Longvic (21), commune de Dijon Métropole au sud de Dijon connue pour son ancienne base aérienne et ses zones d'activités, est un pôle industriel et logistique dynamique. TPE artisanat et services, PME industrielles et logistiques, commerces de centre-bourg, professions libérales, prestataires aéronautiques et défense. Axion-IA.com collabore avec toutes les structures locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Longvic (21). Nous accompagnons TPE et PME : artisans et prestataires de services, PME industrielles et logistiques des zones d'activités Dijon Métropole, commerçants de centre-bourg, professions libérales, prestataires aéronautiques et défense. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Longvic (21). Nous accompagnons TPE et PME : artisans et prestataires de services, PME industrielles et logistiques des zones d'activités Dijon Métropole, commerçants de centre-bourg, professions libérales, prestataires aéronautiques et défense. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Longvic (21). Nous accompagnons TPE et PME : artisans et prestataires de services, PME industrielles et logistiques des zones d'activités Dijon Métropole, commerçants de centre-bourg, professions libérales, prestataires aéronautiques et défense. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Longvic (21). Nous accompagnons TPE et PME : artisans et prestataires de services, PME industrielles et logistiques des zones d'activités Dijon Métropole, commerçants de centre-bourg, professions libérales, prestataires aéronautiques et défense. Audit sur place sur mesure.",
   seoHook: "industrielles logistiques & artisanat",
   ecosystemFr:
     "Longvic est une commune de Dijon Métropole au sud immédiat de Dijon, marquée par l'ancienne base aérienne 102 et plusieurs zones d'activités industrielles et logistiques. Tissu TPE artisanat et services, PME industrielles et logistiques (sud agglomération dijonnaise), commerce de centre-bourg, professions libérales, prestataires aéronautiques et défense.",
@@ -48,8 +48,8 @@ export const LONGVIC_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Longvic et sud Dijon Métropole ?",
-      a: "Oui, Axion-IA intervient à Longvic et dans tout le sud de Dijon Métropole, ainsi qu'à Dijon et Beaune.",
+      q: "Axion-IA.com intervient-il à Longvic et sud Dijon Métropole ?",
+      a: "Oui, Axion-IA.com intervient à Longvic et dans tout le sud de Dijon Métropole, ainsi qu'à Dijon et Beaune.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles et logistiques de Longvic ?",
@@ -64,7 +64,7 @@ export const LONGVIC_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, automatisation reporting et conformité, gestion documentaire, suivi qualité, optimisation cycles production pour la filière aéronautique et défense liée à l'ancienne base aérienne 102.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Longvic ?",
+      q: "Comment se déroule une mission Axion-IA.com à Longvic ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

@@ -46,8 +46,8 @@ export async function generateMetadata({
     path: "/formations/secteurs",
     title:
       locale === "fr"
-        ? "Formation IA par secteur : santé, BTP, commerce · Axion-IA"
-        : "Industry-specific AI trainings · Axion-IA",
+        ? "Formation IA par secteur : santé, BTP… · Axion-IA.com"
+        : "Industry-specific AI trainings · Axion-IA.com",
     description:
       locale === "fr"
         ? `${formations.length} formations IA par secteur, de la santé au BTP, du commerce à la banque. Vos équipes repartent avec des usages concrets. ${PRIX_PUBLICS_AFFICHES && typeof min === "number" ? `Par groupe, dès ${formatMontantPublic(min, "fr")}.` : "Sur devis, par groupe."}`

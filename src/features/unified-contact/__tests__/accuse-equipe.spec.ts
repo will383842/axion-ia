@@ -79,6 +79,9 @@ vi.mock("@/lib/equipe/depuis-membre", () => ({
 vi.mock("@/lib/equipe/regles", () => ({ fichePublique: h.fichePublique }));
 
 vi.mock("@/server/equipe/demandes/enregistrer", () => ({ enregistrerDemandePage: h.enregistrer }));
+vi.mock("@/server/equipe/demandes/copie-interne", () => ({
+  envoyerCopieInterne: async () => ({ mis: true, nom: "" }),
+}));
 
 import { submitContactEquipeAction } from "../actions-equipe";
 import { submitUnifiedContactAction } from "../actions";
@@ -93,6 +96,7 @@ function formulaire(extra: Record<string, string> = {}): FormData {
   fd.set("email", "camille@example.invalid");
   fd.set("telephone", "+33 6 39 98 12 34");
   fd.set("ville", "Lyon");
+  fd.set("companyName", "Société Exemple");
   fd.set("message", "Bonjour, une question.");
   fd.set("locale", "fr");
   fd.set("consent", "true");
@@ -184,10 +188,10 @@ describe("accusé fusionné d'une demande venue d'une page [E2]", () => {
     expect(h.enqueueEmail).not.toHaveBeenCalled();
   });
 
-  it("Telegram : `pageDe` = « Page de {Prénom} », sans coordonnées du collaborateur", async () => {
+  it("Telegram : `pageDe` = prénom (le libellé « Page de » vient du format) + identifiant réseau, sans coordonnées", async () => {
     await submitContactEquipeAction("marie-lyon", ETAT, formulaire());
     const p = h.notify.mock.calls[0]![0].payload;
-    expect(p.pageDe).toBe("Page de Marie");
-    expect(JSON.stringify(p)).not.toMatch(/a-1|m-1/);
+    expect(p.pageDe).toBe("Marie · apporteur a-1");
+    expect(JSON.stringify(p)).not.toMatch(/m-1/);
   });
 });

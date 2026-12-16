@@ -1,4 +1,4 @@
-// Formulaire « Ma page » v2 : composant SERVEUR, formulaire NATIF (`<form action=…>`), aucun état client ici.
+// Formulaire « Ma page web » v2 : composant SERVEUR, formulaire NATIF (`<form action=…>`), aucun état client ici.
 // Les valeurs viennent du brouillon (`defaultValue`) ; le bouton « Enregistrer » ignore la validation du navigateur
 // (`formNoValidate`) pour que rien ne se perde. Parcours pas à pas : `AssistantEtapes` (une étape visible à la fois,
 // toutes dans le même formulaire, masquées par `hidden`), `ParcoursEtapes`, `ChampsSecteurs` et `ChampPhoto` sont
@@ -25,11 +25,19 @@ import {
   type Question,
 } from "@/lib/equipe/donnees/questionnaires";
 
-import { enregistrerBrouillonAction, preparerMaPageAction } from "./actions-v2";
+import {
+  enregistrerBrouillonAction,
+  enregistrerBrouillonAutoAction,
+  preparerMaPageAction,
+} from "./actions-v2";
 import { AssistantEtapes, type EtapeAssistant } from "./AssistantEtapes";
 import { BoutonCopier } from "./BoutonCopier";
+import { BoutonExemple } from "./BoutonExemple";
+import { ChampPeriode } from "./ChampPeriode";
 import { ChampPhoto } from "./ChampPhoto";
+import { ChampsChoixRedaction } from "./ChampsChoixRedaction";
 import { ChampsSecteurs } from "./ChampsSecteurs";
+import { EnregistrementAuto } from "./EnregistrementAuto";
 import { ParcoursEtapes } from "./ParcoursEtapes";
 import { Picto } from "./Pictos";
 import { ReprisePhotoEspace } from "./ReprisePhotoEspace";
@@ -73,19 +81,29 @@ function Marque({ necessaire }: { necessaire: boolean }) {
   );
 }
 
+const RE_PERIODE = /^etape_\d_periode$/;
+const AIDE_DEFAUT = (q: Question) =>
+  q.aide ??
+  T.aideParDefaut[q.id] ??
+  (q.id.endsWith("_texte") ? T.aideParDefaut["etape_texte"] : undefined);
+
 function Question({
   q,
   valeur,
   libelle,
   erreur,
+  annee,
 }: {
   q: Question;
   valeur: string;
   libelle?: ReactNode;
   /** Message sous le champ quand l'envoi l'a refusé (jamais une règle de plus : la règle reste celle du serveur). */
   erreur?: string | undefined;
+  annee: number;
 }) {
   const necessaire = q.obligatoire || q.id === "secteurs_choix";
+  // « Précisez le secteur » : le champ n'apparaît que si « Autre » est coché, et il est alors nécessaire.
+  const siAutre = q.id === "secteur_autre";
   const titreQ = libelle ?? q.libelle;
   const id = `q-${q.id}`;
   const nom = `q_${q.id}`;
@@ -99,7 +117,16 @@ function Question({
       ) : (
         <label htmlFor={id} className={etiquette}>
           {titreQ}
-          <Marque necessaire={necessaire} />
+          {siAutre ? (
+            <span
+              data-necessaire-si-autre=""
+              className="border-border text-fg-soft ml-2 rounded-md border px-2 py-0.5 align-middle text-[16px] font-normal"
+            >
+              {T.necessaireSiAutre}
+            </span>
+          ) : (
+            <Marque necessaire={necessaire} />
+          )}
         </label>
       )}
       {q.id === "presenteeComme" ? (
@@ -143,8 +170,26 @@ function Question({
             </label>
           ))}
         </div>
+      ) : RE_PERIODE.test(q.id) ? (
+        <div className="mt-2">
+          <ChampPeriode
+            nom={nom}
+            id={id}
+            valeur={valeur}
+            anneeCourante={annee}
+            max={q.max}
+            textes={T.periode}
+          />
+        </div>
       ) : q.max <= 120 ? (
-        <input id={id} name={nom} maxLength={q.max} defaultValue={valeur} className={champ} />
+        <input
+          id={id}
+          name={nom}
+          maxLength={q.max}
+          defaultValue={valeur}
+          className={champ}
+          {...(siAutre ? { "aria-required": true } : {})}
+        />
       ) : (
         <textarea
           id={id}
@@ -160,22 +205,30 @@ function Question({
           {erreur}
         </p>
       ) : null}
-      {q.aide ? <p className={aideCls}>{q.aide}</p> : null}
-      {q.exemple || q.aEviter ? (
+      {AIDE_DEFAUT(q) ? <p className={aideCls}>{AIDE_DEFAUT(q)}</p> : null}
+      {q.exemple && !RE_PERIODE.test(q.id) ? (
+        <div className="bg-sand mt-2 rounded-xl p-3">
+          <p className="text-[18px]">
+            <span className="font-semibold">{T.exemple}</span> {q.exemple}
+          </p>
+          {q.id !== "presenteeComme" && q.id !== "secteurs_choix" ? (
+            <BoutonExemple
+              cible={id}
+              texte={q.exemple}
+              libelle={T.reprendreExemple}
+              fait={T.exempleRepris}
+            />
+          ) : null}
+        </div>
+      ) : null}
+      {q.aEviter ? (
         <details className="mt-1">
           <summary className="text-terracotta-deep inline-flex min-h-[44px] cursor-pointer items-center text-[18px] font-semibold underline underline-offset-4">
-            {T.voirExemple}
+            {T.voirAEviter}
           </summary>
-          {q.exemple ? (
-            <p className="text-fg-soft mt-1 text-[18px]">
-              {T.exemple} {q.exemple}
-            </p>
-          ) : null}
-          {q.aEviter ? (
-            <p className="text-fg-soft mt-1 text-[18px]">
-              {T.aEviter} {q.aEviter}
-            </p>
-          ) : null}
+          <p className="text-fg-soft mt-1 text-[18px]">
+            {T.aEviter} {q.aEviter}
+          </p>
         </details>
       ) : null}
     </div>
@@ -223,15 +276,21 @@ export function FormulaireMaPageV2({
   lienExemple,
   reprisePhoto = false,
   erreurs = [],
+  choixRedaction = false,
+  modeModifier = false,
 }: {
   id: string;
   jeton: string;
+  /** « Modifier mes réponses » (`?modifier=1`) : l'enregistrement revient dans le formulaire, pas à l'ancien aperçu. */
+  modeModifier?: boolean;
   brouillon: BrouillonLu | null;
   lienExemple: string;
   /** La photo déjà déposée dans l'espace est proposée (décidé par la page, côté serveur). */
   reprisePhoto?: boolean;
   /** Codes `?e=` du retour du serveur : le premier ouvre l'étape du champ en cause. */
   erreurs?: readonly string[];
+  /** Interrupteur `equipe.redaction_choix` : éteint (défaut) = formulaire inchangé. */
+  choixRedaction?: boolean;
 }) {
   const champsFautifs = new Set(
     erreurs
@@ -247,6 +306,7 @@ export function FormulaireMaPageV2({
     return T.erreurs[codeDuChamp.get(q.id) ?? ""];
   };
   const reponses = brouillon?.reponses ?? {};
+  const anneeCourante = new Date().getFullYear();
   const questionsDuGroupe = (g: GroupeMaPage): Question[] =>
     ORDRE_AFFICHAGE_MA_PAGE_V2.map((qid) => TOUTES.get(qid)).filter(
       (q): q is Question => q !== undefined && q.groupe === g && !/^secteur_[1-5]_nom$/.test(q.id),
@@ -277,6 +337,7 @@ export function FormulaireMaPageV2({
         valeur={reponses[q.id] ?? ""}
         libelle={libelle}
         erreur={messageDuChamp(q, reponses[q.id] ?? "")}
+        annee={anneeCourante}
       />
       {q.id === "lieu" ? (
         <div>
@@ -477,7 +538,12 @@ export function FormulaireMaPageV2({
     return etape(
       g,
       titreNet,
-      <div className="grid gap-5">{qs.map((q) => ligneQuestion(q))}</div>,
+      <div className="grid gap-5">
+        {qs.map((q) => ligneQuestion(q))}
+        {g === "presentation" && choixRedaction ? (
+          <ChampsChoixRedaction reponses={reponses} />
+        ) : null}
+      </div>,
       infos.aide,
       facultatif || g === "terrain" || g === "pour_finir",
     );
@@ -522,6 +588,7 @@ export function FormulaireMaPageV2({
     <form noValidate action={preparerMaPageAction} encType="multipart/form-data" className="mt-6">
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="jeton" value={jeton} />
+      {modeModifier ? <input type="hidden" name="modifier" value="1" /> : null}
 
       <p>
         <a
@@ -533,7 +600,10 @@ export function FormulaireMaPageV2({
           {T.voirPageExemple}
         </a>
       </p>
-      <p className="text-fg-soft text-[18px]">{T.necessaireLigne}</p>
+      <p className="bg-sage-soft mt-3 rounded-xl p-3 text-[18px]" data-message-ia="haut">
+        {T.messageIA}
+      </p>
+      <p className="text-fg-soft mt-3 text-[18px]">{T.necessaireLigne}</p>
 
       <div className="mt-4">
         <AssistantEtapes
@@ -546,14 +616,21 @@ export function FormulaireMaPageV2({
           faite={T.etapeFaite}
           libelleNav="Les groupes de questions"
           brouillon={
-            <button
-              type="submit"
-              formAction={enregistrerBrouillonAction}
-              formNoValidate
-              className="border-terracotta text-terracotta-deep hover:bg-terracotta-soft focus-visible:outline-terracotta inline-flex min-h-[52px] w-full items-center justify-center rounded-2xl border-2 px-6 text-[18px] font-bold focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid"
-            >
-              {T.boutonBrouillon}
-            </button>
+            <>
+              <button
+                type="submit"
+                formAction={enregistrerBrouillonAction}
+                formNoValidate
+                className="border-terracotta text-terracotta-deep hover:bg-terracotta-soft focus-visible:outline-terracotta inline-flex min-h-[52px] w-full items-center justify-center rounded-2xl border-2 px-6 text-[18px] font-bold focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid"
+              >
+                {T.boutonBrouillon}
+              </button>
+              <EnregistrementAuto
+                enregistrer={enregistrerBrouillonAutoAction}
+                enregistre={T.autoEnregistre}
+                echec={T.autoEchec}
+              />
+            </>
           }
           final={
             <>
@@ -563,6 +640,9 @@ export function FormulaireMaPageV2({
               >
                 {T.boutonPreparer}
               </button>
+              <p className={aideCls} data-message-ia="envoi">
+                {T.messageIA}
+              </p>
               <p className={aideCls}>{T.sousBouton}</p>
             </>
           }

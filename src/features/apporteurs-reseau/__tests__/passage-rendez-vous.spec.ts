@@ -73,6 +73,12 @@ vi.mock("../envois", () => ({
   }),
 }));
 vi.mock("../jeton", () => ({ urlDossier: () => null }));
+// Points d'appel des e-mails de réservation : on juge QUI les appelle et QUAND (le contenu a sa spec).
+vi.mock("../emails-reservation", () => ({
+  envoyerRappelDixJours: vi.fn(async () => true),
+  envoyerFinReservation: vi.fn(async () => true),
+  envoyerAccuseDeclaration: vi.fn(async () => true),
+}));
 vi.mock("../alerte-vigilance", () => ({ alerterPiecesVigilanceDeposees: vi.fn(async () => 0) }));
 vi.mock("../commissions", () => ({
   libererSiPiecesValides: vi.fn(async () => 0),
@@ -274,6 +280,7 @@ import { planResiliation, executerResiliation } from "../resiliation";
 import { alerterDeclarationsSansReponse } from "../attribution-annonce";
 import { regleDe } from "../regle-attribution";
 import { envoyer } from "../envois";
+import { envoyerFinReservation, envoyerRappelDixJours } from "../emails-reservation";
 import { prisma } from "@/lib/prisma";
 
 const JOUR = 86_400_000;
@@ -357,6 +364,8 @@ beforeEach(() => {
   db.apresLecture = null;
   db.apresLectureRes = null;
   vi.mocked(envoyer).mockClear();
+  vi.mocked(envoyerRappelDixJours).mockClear();
+  vi.mocked(envoyerFinReservation).mockClear();
 });
 
 describe("confirmation par le silence : intacte pour 2.6, jamais pour une réservation", () => {
@@ -1288,5 +1297,44 @@ describe("surveillance du passage (#2464, points 5, 10 et 22)", () => {
     } finally {
       lire.mockImplementation((async () => []) as never);
     }
+  });
+});
+
+describe("points d'appel des e-mails de réservation (passage quotidien)", () => {
+  it("rappel des 10 jours : sans rendez-vous, appelé une fois par passage pour cette présentation", async () => {
+    db.pres.push(pres());
+    db.res.push(reservation());
+    await passerReseauApporteurs(j(RECUE, 50));
+    expect(envoyerRappelDixJours).toHaveBeenCalledTimes(1);
+    expect(envoyerRappelDixJours).toHaveBeenCalledWith("P1");
+  });
+
+  it("rappel des 10 jours : rendez-vous déjà pris (pas encore tenu) → aucun rappel « sans rendez-vous »", async () => {
+    db.pres.push(pres());
+    db.res.push(reservation({ rendezVousPrisAt: j(RECUE, 40) }));
+    await passerReseauApporteurs(j(RECUE, 50));
+    expect(envoyerRappelDixJours).not.toHaveBeenCalled();
+  });
+
+  it("fin de réservation : appelée quand l'échéance passe la présentation à « terminée »", async () => {
+    db.pres.push(pres());
+    db.res.push(reservation());
+    await passerReseauApporteurs(MAINT);
+    expect(db.pres[0]!.statut).toBe("terminee");
+    expect(envoyerFinReservation).toHaveBeenCalledWith("P1");
+  });
+
+  it("fin de réservation : rattrapage d'une échue récente dont l'e-mail n'était pas parti", async () => {
+    db.pres.push(pres({ statut: "terminee" }));
+    db.res.push(reservation({ echueAt: j(MAINT, -2) }));
+    await passerReseauApporteurs(MAINT);
+    expect(envoyerFinReservation).toHaveBeenCalledWith("P1");
+  });
+
+  it("fin de réservation : rendez-vous pris et non tenu → réservation gardée, aucun e-mail de fin", async () => {
+    db.pres.push(pres());
+    db.res.push(reservation({ rendezVousPrisAt: j(RECUE, 40) }));
+    await passerReseauApporteurs(MAINT);
+    expect(envoyerFinReservation).not.toHaveBeenCalled();
   });
 });

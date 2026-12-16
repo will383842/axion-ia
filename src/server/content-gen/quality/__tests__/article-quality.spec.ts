@@ -30,14 +30,25 @@ describe("appendSourcesSection — citations d'autorité garanties (round 4)", (
 });
 
 describe("articlePageSeoDefaults — SEO page-level garanti", () => {
-  it("crédite Person Manon + H1 + canonical + hero, et dérive le contentKind", () => {
+  it("mesure : canonical si slug valide, 0 image avant le publish, contentKind dérivé", () => {
     const d = articlePageSeoDefaults("audit-ia-grenoble", "faq_geo");
     expect(d.hasPersonManonJsonLd).toBe(true);
     expect(d.hasPageH1).toBe(true);
     expect(d.canonical).toBe("https://axion-ia.com/fr/blog/audit-ia-grenoble");
+    expect(d.imageCount).toBe(0);
+    expect(d.imagesWithAlt).toBe(0);
+    expect(d.contentKind).toBe("faq"); // faq_geo → faq
+  });
+
+  it("ne crédite pas de canonical pour un slug vide ou mal formé", () => {
+    expect(articlePageSeoDefaults("", "blog_article").canonical).toBeUndefined();
+    expect(articlePageSeoDefaults("A b/c", "blog_article").canonical).toBeUndefined();
+  });
+
+  it("compte l'image seulement si l'appelant la mesure", () => {
+    const d = articlePageSeoDefaults("a-b", "blog_article", { count: 1, withAlt: 1 });
     expect(d.imageCount).toBe(1);
     expect(d.imagesWithAlt).toBe(1);
-    expect(d.contentKind).toBe("faq"); // faq_geo → faq
   });
 
   it("mappe le contentKind par type", () => {

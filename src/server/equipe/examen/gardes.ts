@@ -43,7 +43,6 @@ const PRIX =
   /(\d[\d\s.,]*\s?(€|euros?|EUR)|\b(HT|TTC)\b|\bgratuit|\btarif|\bprix\b|\bcommission|\bremise)/i;
 const MENTION_IA =
   /(?:g[ée]n[ée]r[ée]|r[ée]dig[ée]|[ée]crit|cr[ée][ée]|produit)e?s? par (?:l'|l’|une? |des )?(?:ia|intelligence artificielle)|texte g[ée]n[ée]r[ée]/i;
-const INDEPENDANCE = /\bind[ée]pendant(?:e)?s?\b|\bfreelances?\b/i;
 const MOT_SIREN = /\b(?:siren|siret|rcs)\b[\s:.n°o-]*\d/i;
 /** Suite de chiffres, avec espaces, points ou espaces insécables entre eux. */
 const SUITE_CHIFFRES = /\d(?:[\s  .]?\d)+/g;
@@ -68,6 +67,7 @@ export function codesDeTextes(
 ): CodeGarde[] {
   const codes = new Set<CodeGarde>();
   const tous = [...textesPersonne, ...textesPage];
+  const dePersonne = new Set<string>(textesPersonne);
   if (tous.some(contientNumeroEntreprise)) codes.add("siren");
   if (
     textesPersonne.some((t) => EMAIL.test(t) || TELEPHONE.test(t) || LIEN.test(t) || RESEAU.test(t))
@@ -75,13 +75,42 @@ export function codesDeTextes(
     codes.add("coordonnee");
   }
   if (
-    tous.some((t) => motsInterdits(t, "public", { villePropre }).length > 0 || INDEPENDANCE.test(t))
+    tous.some(
+      (t) =>
+        motsInterdits(t, "public", {
+          villePropre,
+          texteDePersonne: dePersonne.has(t),
+          portee: "dur",
+        }).length > 0,
+    )
   ) {
     codes.add("mot_interdit");
   }
   if (tous.some((t) => MENTION_IA.test(t))) codes.add("mention_ia");
   if (tous.some((t) => PRIX.test(t))) codes.add("prix");
   return CODES_GARDE.filter((c) => codes.has(c));
+}
+
+/**
+ * Avertissements NON bloquants : les mots d'organisation trouvés (« commercial », « recrutement »…), nommés
+ * pour la console. Ne change jamais le résultat de `gardesLegales`.
+ */
+export function avertissementsMots(
+  textesPersonne: ReadonlyArray<string>,
+  textesPage: ReadonlyArray<string>,
+  villePropre: string | null,
+): string[] {
+  const dePersonne = new Set<string>(textesPersonne);
+  const trouves = new Set<string>();
+  for (const t of [...textesPersonne, ...textesPage]) {
+    for (const m of motsInterdits(t, "public", {
+      villePropre,
+      texteDePersonne: dePersonne.has(t),
+      portee: "avertissements",
+    }))
+      trouves.add(m);
+  }
+  return [...trouves];
 }
 
 /** Étage 0 : les onze codes, rendus dans l'ordre de la liste fermée. Un seul « non » bloque la page. */

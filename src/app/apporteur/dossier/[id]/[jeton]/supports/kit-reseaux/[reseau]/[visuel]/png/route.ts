@@ -17,8 +17,10 @@ import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
 import {
   CLES_RESEAUX,
+  idVisuelActuel,
   kitDe,
   lirePersonneKit,
+  rendreApercuVisuelKit,
   rendreVisuelKit,
 } from "@/features/apporteurs-reseau/supports/reseaux";
 
@@ -47,19 +49,23 @@ export async function GET(
   requete: Request,
   { params }: { params: Promise<{ id: string; jeton: string; reseau: string; visuel: string }> },
 ): Promise<Response> {
-  const { id, jeton, reseau, visuel } = await params;
+  const { id, jeton, reseau, visuel: visuelDemande } = await params;
   if (!kitReseauxActif()) return introuvable();
   // Liste blanche AVANT tout accès : un réseau ou un visuel de forme inconnue ne coûte ni débit ni base.
   const cle = CLES_RESEAUX.find((c) => c === reseau);
-  if (!cle || !/^[a-z0-9-]{1,60}$/.test(visuel)) return introuvable();
+  if (!cle || !/^[a-z0-9-]{1,60}$/.test(visuelDemande)) return introuvable();
+  // Anciens liens et favoris : l'identifiant d'hier devient celui d'aujourd'hui AVANT la liste blanche.
+  const visuel = idVisuelActuel(cle, visuelDemande);
   let ip: string | null = null;
   try {
     ip = hashIp(await getClientIp());
   } catch {
     ip = null;
   }
+  // 120 : un kit complet compte une quarantaine d'images (4 réseaux, photos, couvertures) ; 20 bloquait l'apporteur
+  // qui les prend toutes d'un coup (429, vu en Gate B).
   const debit = await checkRateLimit(`apporteur-dossier:kit-reseaux:${ip ?? "sans-ip"}`, {
-    limit: 20,
+    limit: 120,
     windowSec: 900,
     surPanne: "laisser-passer",
   });
@@ -74,6 +80,24 @@ export async function GET(
     if (etat.etat !== "pret" && etat.etat !== "sans-page") return introuvable();
     const catalogue = kitDe(etat.personne).reseaux.find((r) => r.cle === cle);
     if (!catalogue?.visuels.some((v) => v.id === visuel)) return introuvable();
+    // `?apercu=1` : l'aperçu affiché dans l'espace, WebP réduit (le téléchargement reste le PNG exact). Son
+    // rendu attend son tour dans la file des aperçus ; un téléchargement ne la traverse jamais.
+    const apercu = q.get("apercu") === "1" && q.get("dl") !== "1";
+    if (apercu) {
+      // Rendu réduit, mis en cache (mémoire + disque du conteneur) : voir `rendreApercuReduit`.
+      const reduit = await rendreApercuVisuelKit(etat.personne, cle, visuel, {
+        signal: requete.signal,
+      });
+      if (!reduit) return introuvable();
+      return new Response(new Uint8Array(reduit.octets), {
+        status: 200,
+        headers: {
+          "Content-Type": reduit.type,
+          "Content-Length": String(reduit.octets.length),
+          ...ENTETES_PRIVES,
+        },
+      });
+    }
     const fichier = await rendreVisuelKit(etat.personne, cle, visuel);
     if (!fichier) return introuvable();
     return new Response(new Uint8Array(fichier.octets), {

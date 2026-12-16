@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FAMECK_COPY: VilleCopy = {
   pitchFr:
-    "Fameck (57), commune mosellane de la Vallée de la Fensch dans l'agglomération de Thionville, héritière d'un passé sidérurgique majeur reconverti vers le commerce, les services et la sous-traitance industrielle. Tissu TPE/PME industrie, commerces, BTP, services, et nombreux frontaliers du Luxembourg. Axion-IA couvre les activités professionnelles du bassin.",
+    "Fameck (57), commune mosellane de la Vallée de la Fensch dans l'agglomération de Thionville, héritière d'un passé sidérurgique majeur reconverti vers le commerce, les services et la sous-traitance industrielle. Tissu TPE/PME industrie, commerces, BTP, services, et nombreux frontaliers du Luxembourg. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Fameck (57), commune mosellane de la Vallée de la Fensch dans l'agglomération de Thionville, héritière d'un passé sidérurgique majeur reconverti vers le commerce, les services et la sous-traitance industrielle. Tissu TPE/PME industrie, commerces, BTP, services, et nombreux frontaliers du Luxembourg. Axion-IA couvre les activités professionnelles du bassin.",
+    "Fameck (57), commune mosellane de la Vallée de la Fensch dans l'agglomération de Thionville, héritière d'un passé sidérurgique majeur reconverti vers le commerce, les services et la sous-traitance industrielle. Tissu TPE/PME industrie, commerces, BTP, services, et nombreux frontaliers du Luxembourg. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fameck (57). Nous accompagnons tous types d'activités : TPE/PME industrie et sous-traitance, artisans BTP, commerces de proximité, professions de services et entrepreneurs frontaliers de la Vallée de la Fensch.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fameck (57). Nous accompagnons tous types d'activités : TPE/PME industrie et sous-traitance, artisans BTP, commerces de proximité, professions de services et entrepreneurs frontaliers de la Vallée de la Fensch.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fameck (57). Nous accompagnons tous types d'activités : TPE/PME industrie et sous-traitance, artisans BTP, commerces de proximité, professions de services et entrepreneurs frontaliers de la Vallée de la Fensch.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fameck (57). Nous accompagnons tous types d'activités : TPE/PME industrie et sous-traitance, artisans BTP, commerces de proximité, professions de services et entrepreneurs frontaliers de la Vallée de la Fensch.",
   ecosystemFr:
     "Fameck est une commune mosellane de la Vallée de la Fensch, intégrée à l'agglomération de Thionville, héritière d'une tradition sidérurgique reconvertie. Tissu TPE/PME industrie, sous-traitance, BTP, commerces de proximité, services, artisanat. Forte dynamique frontalière vers le Luxembourg.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const FAMECK_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Fameck ?",
-      a: "Oui, Axion-IA intervient à Fameck et dans toute la Vallée de la Fensch et l'agglomération de Thionville (Hayange, Florange, Uckange, Serémange-Erzange).",
+      q: "Axion-IA.com intervient-il à Fameck ?",
+      a: "Oui, Axion-IA.com intervient à Fameck et dans toute la Vallée de la Fensch et l'agglomération de Thionville (Hayange, Florange, Uckange, Serémange-Erzange).",
     },
     {
       q: "Travaillez-vous avec les PME industrielles et sous-traitants ?",

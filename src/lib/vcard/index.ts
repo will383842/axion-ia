@@ -211,7 +211,7 @@ export function buildVCard(): string {
     // Le carnet d'adresses d'iOS propose un bouton WhatsApp direct si ce champ
     // est présent — d'où sa place ici, en plus du numéro.
     `X-SOCIALPROFILE;TYPE=whatsapp:${p.whatsapp}`,
-    `CATEGORIES:${escapeValue("Axion-IA")},${escapeValue("Intelligence artificielle")}`,
+    `CATEGORIES:${escapeValue("Axion-IA.com")},${escapeValue("Intelligence artificielle")}`,
 
     `PHOTO;ENCODING=b;TYPE=JPEG:${PHOTO_JPEG_BASE64}`,
     `REV:${p.revision}`,

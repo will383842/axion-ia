@@ -726,6 +726,19 @@ export async function appliquerDecision(
           "La contresignature n'a pas pu être enregistrée : rien n'est parti. Réessayez dans un instant.",
       };
     }
+    // La mention « depuis <mois année> » de la fiche publique naît ici : on la revalide (fail-soft, jamais bloquant).
+    try {
+      const membre = await prisma.teamMember.findUnique({
+        where: { apporteurReseauId: apporteurId },
+        select: { slug: true },
+      });
+      if (membre?.slug) {
+        const { revalidatePath } = await import("next/cache");
+        revalidatePath(`/fr/equipe/${membre.slug}`);
+      }
+    } catch (err) {
+      signalerErreurReseau("contresignature : revalidation de la fiche", err);
+    }
     // Voie preuve : aucune comparaison de nom n'a eu lieu, pas de trace « ne_correspond_pas »
     // (la trace contresignature_preuve ci-dessous porte la voie).
     if (prep.alerteNom && !prep.preuve) {

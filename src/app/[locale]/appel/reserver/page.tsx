@@ -77,7 +77,7 @@ import { identiteDuJetonReservation } from "@/server/qualiopi/formateurs-indepen
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "Confirmer votre rendez-vous · Axion-IA" },
+  title: { absolute: "Confirmer votre rendez-vous · Axion-IA.com" },
   robots: { index: false, follow: false },
 };
 

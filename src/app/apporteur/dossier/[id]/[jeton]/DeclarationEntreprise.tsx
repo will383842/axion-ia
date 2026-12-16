@@ -35,6 +35,7 @@ function Champ({
   longueur,
   type = "text",
   mode,
+  obligatoire = true,
   ...reste
 }: {
   uid: string;
@@ -43,6 +44,7 @@ function Champ({
   longueur: number;
   type?: string;
   mode?: "numeric" | "email" | "tel";
+  obligatoire?: boolean;
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "name" | "type" | "maxLength">) {
   return (
     <div>
@@ -55,7 +57,7 @@ function Champ({
         type={type}
         {...(mode ? { inputMode: mode } : {})}
         autoComplete="off"
-        required
+        required={obligatoire}
         maxLength={longueur}
         className={champ}
         {...reste}
@@ -91,6 +93,8 @@ export function DeclarationEntreprise({
   const [enCours, demarrer] = useTransition();
   const [erreur, setErreur] = useState<string | null>(null);
   const [recue, setRecue] = useState(false);
+  // Lot 4 : le prénom de la personne, si l'e-mail automatique est programmé.
+  const [prenomContact, setPrenomContact] = useState<string | null>(null);
   const [denomination, setDenomination] = useState(prerempli?.denomination ?? "");
   const [adresse, setAdresse] = useState({ rue: "", codePostal: "", ville: "" });
   // L'adresse reprise du registre, pour savoir si l'apporteur l'a retouchée (« modifiee »).
@@ -147,11 +151,18 @@ export function DeclarationEntreprise({
       setErreur(controle.message);
       return;
     }
+    if (fd.get("prevenue") !== "on") {
+      setErreur(T.prevenueObligatoire);
+      return;
+    }
     setErreur(null);
     demarrer(async () => {
       try {
         const r = await declarerEntrepriseAction(fd);
         if (r.ok) {
+          setPrenomContact(
+            r.contactAuto ? String(fd.get("personnePrenom") ?? "").trim() || null : null,
+          );
           formulaire.reset();
           setDenomination("");
           setAdresse({ rue: "", codePostal: "", ville: "" });
@@ -174,6 +185,9 @@ export function DeclarationEntreprise({
       <section className="bg-paper shadow-card mt-5 rounded-2xl p-4 sm:p-5" aria-live="polite">
         <p className="font-serif text-[22px] font-medium">{T.confirmationTitre}</p>
         <p className="text-fg-soft mt-1 text-[18px]">{T.confirmationLigne}</p>
+        {prenomContact ? (
+          <p className="text-fg-soft mt-1 text-[18px]">{T.contactAuto(prenomContact)}</p>
+        ) : null}
         <button type="button" className={`${bouton} mt-4`} onClick={() => setRecue(false)}>
           {T.autre}
         </button>
@@ -271,6 +285,7 @@ export function DeclarationEntreprise({
             longueur={30}
             type="tel"
             mode="tel"
+            obligatoire={false}
             defaultValue={prerempli?.personneTelephone}
           />
           <Champ
@@ -282,6 +297,10 @@ export function DeclarationEntreprise({
             max={aujourdhui}
           />
         </fieldset>
+        <label className="flex items-start gap-3 text-[18px]">
+          <input type="checkbox" name="prevenue" required className="mt-1 h-5 w-5 shrink-0" />
+          <span>{T.prevenue}</span>
+        </label>
         {erreur ? (
           <p
             role="alert"

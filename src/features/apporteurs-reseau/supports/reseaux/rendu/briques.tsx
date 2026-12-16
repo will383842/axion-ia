@@ -10,8 +10,10 @@ import type { CSSProperties, ReactElement, ReactNode } from "react";
 import satori from "satori";
 import { CONTOURS_DEPARTEMENTS } from "@/components/equipe/contours-departements";
 import { OFFRE_MARQUE, SOCLE_MARQUE, accrocheDe } from "../textes/accroche";
+import { couleursAffiche } from "../../affiche-journee-ia";
 import type { PersonneKit } from "../types";
 import type { ContexteGabarit } from "./contexte";
+import type { Mesureur } from "./mesure";
 import { RATIO_LOGO } from "./logo";
 import { LARGEURS_MOYENNES, type ClePolice } from "./polices";
 
@@ -32,8 +34,8 @@ export const SOCLE = {
 
 type RVBA = readonly [number, number, number, number];
 export interface FamilleKit {
-  /** Mot devant « Axion-IA.com » dans l'étiquette ; « Réseau » pour le kit sans page (aucun accord connu). */
-  accord: "collaboratrice" | "collaborateur" | "Réseau";
+  /** Mot devant « Axion-IA.com » dans l'étiquette ; vide pour le kit sans page (aucun accord connu : « avec Axion-IA.com à Lyon »). */
+  accord: "collaboratrice" | "collaborateur" | "";
   vif: string;
   solaire: string;
   tendre: string;
@@ -43,39 +45,46 @@ export interface FamilleKit {
   hA2: RVBA;
 }
 
-/** ELLE : prune + or. LUI : vert profond + anis. Clé = `PersonneKit.palette`. */
+const hexVersRvba = (hex: string, alpha: number): RVBA => [
+  parseInt(hex.slice(1, 3), 16),
+  parseInt(hex.slice(3, 5), 16),
+  parseInt(hex.slice(5, 7), 16),
+  alpha,
+];
+
+/**
+ * Les couleurs des bannières SONT celles de la famille de la personne (charte § 5.1) : on les LIT dans
+ * `couleursAffiche` (la même fonction que l'image de partage et l'affiche), on n'en tient pas une 2e table.
+ * ELLE : prune #8c1d5e + or #e5a419. LUI : vert profond #1c5b38 + anis #bcc93c. Accord non précisé : brique
+ * #b23f16 + safran #ffb000. Clé = `PersonneKit.palette`.
+ */
+function famille(
+  palette: PersonneKit["palette"],
+  accord: FamilleKit["accord"],
+  tendre: string,
+): FamilleKit {
+  const c = couleursAffiche(palette === "defaut" ? null : palette);
+  const h = c.halos;
+  const hA = hexVersRvba(h?.a ?? c.perso, palette === "collaborateur" ? 0.88 : 0.82);
+  return {
+    accord,
+    vif: c.perso,
+    solaire: c.clair,
+    tendre,
+    hA,
+    hB: hexVersRvba(h?.b ?? c.clair, palette === "collaborateur" ? 0.3 : 0.34),
+    hC: h
+      ? hexVersRvba(h.c, palette === "collaborateur" ? 0.66 : 0.78)
+      : hexVersRvba(SOCLE.mocha, 0.7),
+    hA2: [hA[0], hA[1], hA[2], +(hA[3] * 0.55).toFixed(3)],
+  };
+}
+
 export const FAMILLES_KIT: Readonly<Record<PersonneKit["palette"], FamilleKit>> = {
-  /** Couleurs par défaut du site (charte) : brique + or sur mocha. Kit sans page. */
-  defaut: {
-    accord: "Réseau",
-    vif: "#b23f16",
-    solaire: "#e5a419",
-    tendre: "#ffcfb0",
-    hA: [178, 63, 22, 0.82],
-    hB: [229, 164, 25, 0.34],
-    hC: [42, 37, 32, 0.7],
-    hA2: [178, 63, 22, 0.451],
-  },
-  collaboratrice: {
-    accord: "collaboratrice",
-    vif: "#8c1d5e",
-    solaire: "#e5a419",
-    tendre: "#ffcfb0",
-    hA: [140, 29, 94, 0.82],
-    hB: [229, 164, 25, 0.34],
-    hC: [178, 63, 22, 0.78],
-    hA2: [140, 29, 94, 0.451],
-  },
-  collaborateur: {
-    accord: "collaborateur",
-    vif: "#1c5b38",
-    solaire: "#bcc93c",
-    tendre: "#d4efb4",
-    hA: [28, 110, 66, 0.88],
-    hB: [188, 201, 60, 0.3],
-    hC: [178, 63, 22, 0.66],
-    hA2: [28, 110, 66, 0.484],
-  },
+  /** Kit sans page : brique + safran sur mocha (aucun accord connu). */
+  defaut: famille("defaut", "", "#ffcfb0"),
+  collaboratrice: famille("collaboratrice", "collaboratrice", "#ffcfb0"),
+  collaborateur: famille("collaborateur", "collaborateur", "#d4efb4"),
 };
 
 export const familleDe = (ctx: ContexteGabarit): FamilleKit => FAMILLES_KIT[ctx.p.palette];
@@ -85,6 +94,23 @@ const rgba = ([r, g, b, a]: RVBA): string => `rgba(${r},${g},${b},${+a.toFixed(3
 /** `--sh` des pages : 0 22px 44px -26px rgba(26,24,21,.7), mis à l'échelle k du visuel. */
 const OMBRE = (k = 1): string =>
   `0 ${Math.round(22 * k)}px ${Math.round(44 * k)}px -${Math.round(26 * k)}px rgba(26,24,21,.7)`;
+
+/**
+ * `transform` d'une rotation de `rot` degrés autour du centre `(cx, cy)` (coordonnées du fichier). Satori arrondit
+ * les coefficients de sa matrice à 2 décimales (cos 3° → 1,00 ; sin 3° → 0,05) : le centre de l'élément dérive
+ * alors de `Δ·c`, jusqu'à 7 px loin de l'angle haut gauche (cartes, étiquette, rubans décalés de plusieurs pixels
+ * par rapport à Chromium, donc aux maquettes). Une translation PLACÉE AVANT la rotation absorbe exactement cet
+ * écart : le centre retombe là où la maquette le met. Mesuré sur le SVG de satori.
+ */
+export function rotationExacte(rot: number, cx: number, cy: number): string {
+  const r = (rot * Math.PI) / 180;
+  const arrondi = (v: number) => Math.round(v * 100) / 100;
+  const da = arrondi(Math.cos(r)) - Math.cos(r);
+  const db = arrondi(Math.sin(r)) - Math.sin(r);
+  const dx = -(da * cx - db * cy);
+  const dy = -(db * cx + da * cy);
+  return `translate(${dx.toFixed(3)}px, ${dy.toFixed(3)}px) rotate(${rot}deg)`;
+}
 
 const D = (style: CSSProperties, enfants?: ReactNode, key?: string): ReactElement => (
   <div key={key} style={{ display: "flex", ...style }}>
@@ -232,7 +258,14 @@ export function Prenom(
   const texte = `${ctx.p.nom},`;
   const mesure = ctx.mesurer(800);
   const T = ajuster(taille, largeurMax, (t) => mesure(texte, t, -0.045));
-  const feutre = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 20" preserveAspectRatio="none" width="100%" height="100%"><path d="M4 12C60 4 120 16 180 8s90 2 116 4" fill="none" stroke="${SOCLE.corail}" stroke-width="${Math.max(5, T * 0.052)}" stroke-linecap="round"/></svg>`;
+  // Largeur EXACTE du texte (avance réelle, lettrage compris) : satori l'arrondit à l'entier supérieur, ce qui
+  // allongeait le feutre (104 % de cette largeur) de plusieurs pixels par rapport à Chromium.
+  const largeurTexte = mesure(texte, T, -0.045);
+  const wFeutre = largeurTexte * 1.04;
+  const hFeutre = T * 0.14;
+  // Pixels explicites : `width="100%"` rendait le trait à l'échelle 1 (10 px) au lieu de l'échelle non uniforme de
+  // Chromium (≈ 14 px d'épaisseur verticale, `preserveAspectRatio="none"`).
+  const feutre = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${wFeutre} ${hFeutre}" width="${wFeutre}" height="${hFeutre}"><g transform="scale(${wFeutre / 300} ${hFeutre / 20})"><path d="M4 12C60 4 120 16 180 8s90 2 116 4" fill="none" stroke="${SOCLE.corail}" stroke-width="${Math.max(5, T * 0.052)}" stroke-linecap="round"/></g></svg>`;
   return D(
     { position: "absolute", left: x, top: y, flexDirection: "column", paddingBottom: T * 0.1 },
     [
@@ -242,9 +275,11 @@ export function Prenom(
           fontWeight: 800,
           fontSize: T,
           lineHeight: 0.9,
-          letterSpacing: "-0.045em",
+          // Satori ne crène pas : le crénage de Chromium est rattrapé en le répartissant sur les lettres.
+          letterSpacing: `${(-0.045 + mesure.crenage(texte) / [...texte].length) * T}px`,
           color: SOCLE.ivoire,
           whiteSpace: "nowrap",
+          width: largeurTexte,
         },
         texte,
         "t",
@@ -252,12 +287,12 @@ export function Prenom(
       D(
         {
           position: "absolute",
-          left: "-2%",
-          width: "104%",
+          left: -largeurTexte * 0.02,
+          width: wFeutre,
           bottom: -T * 0.04,
-          height: T * 0.14,
+          height: hFeutre,
         },
-        svgImg(feutre, 10, 10, { width: "100%", height: "100%", objectFit: "fill" }),
+        svgImg(feutre, wFeutre, hFeutre, { objectFit: "fill" }),
         "f",
       ),
     ],
@@ -265,36 +300,76 @@ export function Prenom(
 }
 
 // ── 3.3 étiquette ─────────────────────────────────────────────────────────────────────────────
-/** « collaboratrice Axion-IA.com à Lyon » : pilule −2° (`.sous`), fond or / anis, texte `#1a1815`. */
+/**
+ * « collaboratrice Axion-IA.com à Lyon » : pilule −2° (`.sous`), fond or / anis, texte `#1a1815`.
+ * `deuxLignes` : « collaboratrice » / « Axion-IA.com à Lyon » (formats étroits : le texte garde sa taille).
+ * La largeur ET la hauteur de la pilule sont écrites dans le style : les tests lisent les boîtes dans l'arbre.
+ */
 export function Etiquette(
   ctx: ContexteGabarit,
   x: number,
   y: number,
   taille: number,
   largeurMax = Number.POSITIVE_INFINITY,
+  { deuxLignes = false, lignesMax = 2 }: { deuxLignes?: boolean; lignesMax?: 2 | 3 } = {},
 ): ReactElement {
-  const texte = `${familleDe(ctx).accord} Axion-IA.com${ctx.p.lieu ? ` ${ctx.p.lieu}` : ""}`;
+  const F = familleDe(ctx);
   const mesure = ctx.mesurer(700);
-  const t = ajuster(taille, largeurMax, (s) => mesure(texte, s, -0.02) + 1.4 * s);
+  // Sans accord connu (kit sans page) : « avec Axion-IA.com à Lyon », jamais « Gaëlle, Axion-IA.com à Lyon ».
+  const mot = F.accord || "avec";
+  const lieu = ctx.p.lieu ? ` ${ctx.p.lieu}` : "";
+  const court = ctx.p.lieuCourt ?? "";
+  // Candidats, du plus court au plus haut : une ligne, deux lignes (accord / « Axion-IA.com à Lyon »), trois lignes
+  // (accord / « Axion-IA.com » / lieu : le lieu long d'un département, « dans le Rhône »). On prend le premier qui
+  // tient à la taille voulue : le texte garde sa taille plutôt que de rétrécir ; `deuxLignes` saute la première.
+  // Repli quand rien ne tient avec le lieu complet (« dans les Alpes-de-Haute-Provence ») : le lieu court (« Alpes-de-
+  // Haute-Provence », la ville seule) en ligne raccourcie ; en dernier recours, pas de lieu du tout.
+  const candidats: string[][] = [];
+  const ajouter = (fin: string, avecTrois: string | null) => {
+    if (!deuxLignes) candidats.push([`${mot} ${fin}`]);
+    candidats.push([mot, fin]);
+    if (avecTrois && lignesMax >= 3) candidats.push([mot, "Axion-IA.com", avecTrois]);
+  };
+  ajouter(`Axion-IA.com${lieu}`, lieu ? lieu.trim() : null);
+  if (court) candidats.push([mot, `Axion-IA.com · ${court}`]);
+  if (lieu) ajouter("Axion-IA.com", null);
+  const tient = (l: string[]) =>
+    Math.max(...l.map((x) => mesure(x, taille, -0.02))) + 1.4 * taille <= largeurMax;
+  const lignes = candidats.find(tient) ?? candidats.filter((c) => c.length <= lignesMax).at(-1)!;
+  const plusLarge = (s: number) => Math.max(...lignes.map((l) => mesure(l, s, -0.02)));
+  const t = ajuster(taille, largeurMax, (s) => plusLarge(s) + 1.4 * s);
+  const w = plusLarge(t) + 1.4 * t;
+  const h = t * 1.12 * lignes.length + t * 0.6;
   return D(
     {
       position: "absolute",
       left: x,
       top: y,
+      flexDirection: "column",
       padding: `${t * 0.28}px ${t * 0.7}px ${t * 0.32}px`,
-      borderRadius: 999,
-      background: familleDe(ctx).solaire,
+      width: w,
+      height: h,
+      borderRadius: lignes.length > 1 ? t * 0.9 : 999,
+      background: F.solaire,
       color: SOCLE.texte,
       fontFamily: "Manrope",
       fontWeight: 700,
       fontSize: t,
       lineHeight: 1.12,
-      letterSpacing: "-0.02em",
       whiteSpace: "nowrap",
-      transform: "rotate(-2deg)",
+      transform: rotationExacte(-2, x + w / 2, y + h / 2),
       boxShadow: OMBRE(),
     },
-    texte,
+    lignes.map((l, i) =>
+      D(
+        {
+          letterSpacing: `${(-0.02 + mesure.crenage(l) / [...l].length) * t}px`,
+          whiteSpace: "nowrap",
+        },
+        l,
+        `e${i}`,
+      ),
+    ),
   );
 }
 
@@ -325,11 +400,10 @@ export function Photo(
 }
 
 /**
- * Kit « sans page » : à la place de la photo, le monogramme de l'INITIALE du prénom (aplat de la famille, lettre
- * ivoire). `null` hors kit sans page : jamais un faux visage.
+ * Sans photo (kit « sans page » ou photo non fournie) : à la place de la photo, le monogramme de l'INITIALE du
+ * prénom (aplat de la famille, lettre ivoire). Jamais un faux visage.
  */
-export function Monogramme(ctx: ContexteGabarit, w: number, h: number): ReactElement | null {
-  if (!ctx.p.sansPage) return null;
+export function Monogramme(ctx: ContexteGabarit, w: number, h: number): ReactElement {
   const initiale = Array.from(ctx.p.nom.trim())[0]?.toLocaleUpperCase("fr-FR") ?? "A";
   return D(
     {
@@ -356,8 +430,7 @@ export function Arche(
   w: number,
   h: number,
   k: number,
-): ReactElement | null {
-  if (!ctx.photo && !ctx.p.sansPage) return null;
+): ReactElement {
   const rb = Math.round(32 * k);
   return D(
     {
@@ -389,7 +462,7 @@ const larg = (c: string): number =>
 const cachets = new Map<string, Promise<ReactElement>>();
 
 /**
- * Cachet rond brique « Réseau Axion-IA.com · Lyon · » avec le A. Commun aux deux familles.
+ * Cachet rond brique « Axion-IA.com · Lyon · » avec le A. Commun aux deux familles.
  *
  * Le texte circulaire est posé lettre par lettre (satori ne sait pas `textPath`), puis les lettres sont dessinées
  * dans leur PROPRE image, à l'origine, et collées sur le disque : mesuré, satori fait pivoter un texte autour d'un
@@ -404,9 +477,7 @@ export function Cachet(
   rot = -12,
   { texte = true }: { texte?: boolean } = {},
 ): Promise<ReactElement> {
-  const lettres = texte
-    ? `Réseau Axion-IA.com · ${ctx.p.lieuCourt ? `${ctx.p.lieuCourt} · ` : ""}`
-    : "";
+  const lettres = texte ? `Axion-IA.com · ${ctx.p.lieuCourt ? `${ctx.p.lieuCourt} · ` : ""}` : "";
   const cle = `${lettres}|${d}|${rot}|${texte}`;
   let anneau = cachets.get(cle);
   if (!anneau) {
@@ -527,7 +598,7 @@ export function CarteDep(
       borderRadius: 26 * k,
       background: SOCLE.ivoire,
       boxShadow: OMBRE(k),
-      transform: `rotate(${rot}deg)`,
+      transform: rotationExacte(rot, x + w / 2, y + h / 2),
     },
     [
       sil,
@@ -571,7 +642,7 @@ export function CarteMetier(
       background: SOCLE.brique,
       color: "#ffffff",
       boxShadow: OMBRE(k),
-      transform: `rotate(${rot}deg)`,
+      transform: rotationExacte(rot, x + w / 2, y + h / 2),
     },
     [
       D(
@@ -612,7 +683,11 @@ export function Ruban(
   couleur: string,
   items: readonly string[],
   taille: number,
-  { decalage = 0, texte = true }: { decalage?: number; texte?: boolean } = {},
+  {
+    decalage = 0,
+    texte = true,
+    mesure,
+  }: { decalage?: number; texte?: boolean; mesure?: Mesureur } = {},
 ): ReactElement {
   const suite = texte
     ? [...items, ...items, ...items].flatMap((t, i) => [
@@ -631,7 +706,22 @@ export function Ruban(
               `p${i}`,
             )
           : null,
-        D({ flexShrink: 0, whiteSpace: "nowrap" }, t, `t${i}`),
+        // Satori ARRONDIT à l'entier supérieur la largeur d'un texte (« Partout en France » : 212 px au lieu de
+        // 208,9) : sur un ruban de 7 à 12 éléments la dérive atteint 15 px. Largeur explicite = avance réelle.
+        D(
+          {
+            flexShrink: 0,
+            whiteSpace: "nowrap",
+            ...(mesure
+              ? {
+                  width: mesure(t, taille),
+                  letterSpacing: `${(mesure.crenage(t) / [...t].length) * taille}px`,
+                }
+              : {}),
+          },
+          t,
+          `t${i}`,
+        ),
       ])
     : null;
   return D(
@@ -645,7 +735,7 @@ export function Ruban(
       fontWeight: 800,
       fontSize: taille,
       lineHeight: 1,
-      transform: `rotate(${rot}deg)`,
+      transform: rotationExacte(rot, x + w / 2, y + h / 2),
       boxShadow: OMBRE(),
     },
     D({ alignItems: "center", flexShrink: 0, marginLeft: -decalage }, suite),
@@ -674,7 +764,7 @@ export function RubanSecteurs(
     SOCLE.texte,
     [...ctx.p.secteurs, "Journée IA", "Formation", "Intégration"],
     taille,
-    { decalage, texte },
+    { decalage, texte, mesure: ctx.mesurer(800) },
   );
 }
 /** Ruban offre (LinkedIn, TikTok) : la société et ses offres passent avant les secteurs. */
@@ -690,10 +780,12 @@ export function RubanOffre(
 ): ReactElement {
   return Ruban(x, y, w, h, rot, familleDe(ctx).solaire, SOCLE.texte, OFFRE_MARQUE, taille, {
     decalage,
+    mesure: ctx.mesurer(800),
   });
 }
 /** Ruban socle : brique, texte blanc. Dit la SOCIÉTÉ et le RÉSEAU NATIONAL. */
 export function RubanSocle(
+  ctx: ContexteGabarit,
   x: number,
   y: number,
   w: number,
@@ -708,13 +800,7 @@ export function RubanSocle(
 
 // ── 3.9 anneaux ───────────────────────────────────────────────────────────────────────────────
 /** Photo ronde à DOUBLE ANNEAU : or / anis (aplat) dehors, prune / vert dedans, liserés encre et ivoire chaud. */
-export function Anneaux(
-  ctx: ContexteGabarit,
-  cx: number,
-  cy: number,
-  R: number,
-): ReactElement | null {
-  if (!ctx.photo && !ctx.p.sansPage) return null;
+export function Anneaux(ctx: ContexteGabarit, cx: number, cy: number, R: number): ReactElement {
   const F = familleDe(ctx);
   const u = R / 540;
   const rings = `<svg xmlns="http://www.w3.org/2000/svg" width="${2 * R}" height="${2 * R}" viewBox="0 0 1080 1080"><circle cx="540" cy="540" r="540" fill="${F.solaire}"/><circle cx="540" cy="540" r="504" fill="${SOCLE.encre}"/><circle cx="540" cy="540" r="494" fill="${F.vif}"/><circle cx="540" cy="540" r="460" fill="${SOCLE.ivoireChaud}"/></svg>`;
@@ -756,7 +842,7 @@ export function AnneauxLogo(ctx: ContexteGabarit, cx: number, cy: number, R: num
       {Anneaux(ctx, cx, cy, R)}
     </div>,
     <div key="l" style={{ display: "flex" }}>
-      {LogoCentre(ctx, cx, cy + (350 * R) / 540, (660 * R) / 540)}
+      {LogoCentre(ctx, cx, cy + (392 * R) / 540, (560 * R) / 540)}
     </div>,
   ]);
 }

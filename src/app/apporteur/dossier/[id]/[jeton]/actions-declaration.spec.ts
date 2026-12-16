@@ -36,6 +36,7 @@ function formulaire(): FormData {
   const fd = new FormData();
   fd.set("id", ID);
   fd.set("jeton", JETON);
+  fd.set("prevenue", "on");
   fd.set("siret", "73282932000074");
   fd.set("personnePrenom", "Claire");
   fd.set("personneNomFamille", "Durand");

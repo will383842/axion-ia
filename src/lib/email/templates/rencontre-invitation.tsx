@@ -102,7 +102,10 @@ export function RencontreInvitationEmail({
       {lien ? (
         <Text style={emailStyles.paragraphStyle}>
           Pour nous rejoindre :{" "}
-          <Link href={lien} style={{ color: emailStyles.COLORS.accent }}>
+          <Link
+            href={lien}
+            style={{ color: emailStyles.COLORS.accent, textDecoration: "underline" }}
+          >
             ouvrir la visio
           </Link>
           .

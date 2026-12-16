@@ -4,6 +4,33 @@ import { CONTOURS_DEPARTEMENTS, pointDansContour } from "./contours-departements
 /** Distance minimale (repère du contour, cadre de 200) entre deux étiquettes de ville. */
 const DISTANCE_ETIQUETTE = 40;
 
+/** Largeur de rendu (px) la plus étroite prévue pour la carte : les étiquettes y doivent déjà tenir sans se toucher. */
+const LARGEUR_RENDU_MIN_PX = 240;
+/** Hauteur d'une étiquette (px) et marge de respiration entre deux étiquettes. */
+const HAUTEUR_ETIQUETTE_PX = 28;
+const MARGE_ETIQUETTE_PX = 6;
+
+/** Largeur estimée (px) d'une étiquette : ~8,5 px par caractère (15 px gras) + 20 px de remplissage. */
+export function largeurEtiquettePx(nom: string): number {
+  return Math.ceil(nom.length * 8.5 + 20);
+}
+
+/**
+ * Vrai si les rectangles de deux étiquettes (centrées sur leur point, même décalage vertical) se chevauchent
+ * à la plus petite largeur de rendu. Valable pour toute ville : la première posée (la ville principale) gagne.
+ */
+export function etiquettesSeChevauchent(
+  a: { nom: string; x: number; y: number },
+  b: { nom: string; x: number; y: number },
+  largeurCadre = 216,
+): boolean {
+  const pxParUnite = LARGEUR_RENDU_MIN_PX / largeurCadre;
+  const dx = Math.abs(a.x - b.x) * pxParUnite;
+  const dy = Math.abs(a.y - b.y) * pxParUnite;
+  const demiLarg = (largeurEtiquettePx(a.nom) + largeurEtiquettePx(b.nom)) / 2 + MARGE_ETIQUETTE_PX;
+  return dx < demiLarg && dy < HAUTEUR_ETIQUETTE_PX + MARGE_ETIQUETTE_PX;
+}
+
 /** Une ville de la carte d'un département (nom, position dans le repère du contour). */
 export interface VilleDeCarte {
   nom: string;
@@ -44,13 +71,17 @@ export function villesDuDepartement(
   );
   const ici = toutes.find((v) => v.nameFr.toLowerCase() === choisie.toLowerCase());
   const autres = toutes.filter((v) => v !== ici);
+  const largeurCadre = CONTOURS_DEPARTEMENTS[dep]!.w + 16;
   const retenues: VilleDeCarte[] = [];
   for (const v of [...(ici ? [ici] : []), ...autres].slice(0, max)) {
     const pt = pointDansContour(dep, v.geo.lat, v.geo.lon);
     if (!pt) continue;
     // Une étiquette par zone : une ville à moins de DISTANCE_ETIQUETTE d'une étiquette déjà posée n'a que son point.
     const libre = retenues.every(
-      (r) => !r.etiquette || Math.hypot(r.x - pt.x, r.y - pt.y) >= DISTANCE_ETIQUETTE,
+      (r) =>
+        !r.etiquette ||
+        (Math.hypot(r.x - pt.x, r.y - pt.y) >= DISTANCE_ETIQUETTE &&
+          !etiquettesSeChevauchent(r, { nom: v.nameFr, ...pt }, largeurCadre)),
     );
     retenues.push({ nom: v.nameFr, ...pt, ici: v === ici, etiquette: libre });
   }

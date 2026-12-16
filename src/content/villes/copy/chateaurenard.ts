@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHATEAURENARD_COPY: VilleCopy = {
   pitchFr:
-    "Châteaurenard (13), capitale historique du marché des fruits et légumes provençaux entre Avignon et Salon-de-Provence, vit autour de son MIN (Marché d'Intérêt National) et de l'agriculture maraîchère. TPE agricoles, négociants, transporteurs, PME agroalimentaires et commerces de proximité. Axion-IA accompagne tout le tissu professionnel local.",
+    "Châteaurenard (13), capitale historique du marché des fruits et légumes provençaux entre Avignon et Salon-de-Provence, vit autour de son MIN (Marché d'Intérêt National) et de l'agriculture maraîchère. TPE agricoles, négociants, transporteurs, PME agroalimentaires et commerces de proximité. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Châteaurenard (13), capitale historique du marché des fruits et légumes provençaux entre Avignon et Salon-de-Provence, vit autour de son MIN (Marché d'Intérêt National) et de l'agriculture maraîchère. TPE agricoles, négociants, transporteurs, PME agroalimentaires et commerces de proximité. Axion-IA accompagne tout le tissu professionnel local.",
+    "Châteaurenard (13), capitale historique du marché des fruits et légumes provençaux entre Avignon et Salon-de-Provence, vit autour de son MIN (Marché d'Intérêt National) et de l'agriculture maraîchère. TPE agricoles, négociants, transporteurs, PME agroalimentaires et commerces de proximité. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châteaurenard (13). Nous accompagnons TPE agricoles, négociants du MIN, transporteurs frigorifiques, PME agroalimentaires et commerces de la plaine de la Durance. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châteaurenard (13). Nous accompagnons TPE agricoles, négociants du MIN, transporteurs frigorifiques, PME agroalimentaires et commerces de la plaine de la Durance. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châteaurenard (13). Nous accompagnons TPE agricoles, négociants du MIN, transporteurs frigorifiques, PME agroalimentaires et commerces de la plaine de la Durance. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châteaurenard (13). Nous accompagnons TPE agricoles, négociants du MIN, transporteurs frigorifiques, PME agroalimentaires et commerces de la plaine de la Durance. Audit sur place sur mesure.",
   seoHook: "agriculture maraîchère & négoce fruits",
   ecosystemFr:
     "Châteaurenard est au cœur de la plaine maraîchère entre Avignon et Cavaillon. Son MIN (Marché d'Intérêt National) est l'un des principaux pôles d'expédition de fruits et légumes provençaux. Agriculture intensive (tomates, melons, fraises, salades), négoce, transport frigorifique, conditionnement, PME agroalimentaires. Tissu dense de TPE artisans.",
@@ -48,8 +48,8 @@ export const CHATEAURENARD_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Châteaurenard et dans la plaine maraîchère ?",
-      a: "Oui, Axion-IA intervient à Châteaurenard et dans toute la plaine maraîchère (Cavaillon, Noves, Eyragues, Saint-Andiol, Rognonas, Barbentane), comme partout en France.",
+      q: "Axion-IA.com intervient-il à Châteaurenard et dans la plaine maraîchère ?",
+      a: "Oui, Axion-IA.com intervient à Châteaurenard et dans toute la plaine maraîchère (Cavaillon, Noves, Eyragues, Saint-Andiol, Rognonas, Barbentane), comme partout en France.",
     },
     {
       q: "Tarifs audit IA à Châteaurenard  : quel budget prévoir ?",

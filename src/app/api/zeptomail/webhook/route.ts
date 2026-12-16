@@ -39,8 +39,14 @@ import {
 } from "@/server/email/bounce-service";
 import { estAdresseDuDomaineDEnvoi } from "@/server/email/domaine-d-envoi";
 import { consignerRebondDur } from "@/server/email/rebond-dur";
+import {
+  demandesDeLAdresse,
+  noterPlainteSurReponses,
+  noterRebondSurReponses,
+} from "@/server/email/livraison-reponse";
 import { enregistrerOppositionPourAdresse } from "@/server/email/opposition";
 import { redactEmail } from "@/lib/pii-redaction";
+import { masquerMotifLivraison } from "@/lib/email/etat-livraison";
 import { noterRebondSurAbonne } from "@/server/newsletter/rebonds";
 import { noterAppelRecu, noterAppelWebhook } from "@/server/email/webhook-battement";
 import { ipDepuisEntetes } from "@/lib/client-ip";
@@ -312,14 +318,20 @@ async function traiterRebond(
           select: { id: true },
         });
         if (demandes.length > 0) {
-          await prisma.submissionReply.updateMany({
-            where: {
-              submissionId: { in: demandes.map((d) => d.id) },
-              sentAt: { gte: depuis, lte: survenuLe },
-              deliveryStatus: "sent",
-            },
-            data: { deliveryStatus: "bounced" },
-          });
+          // Lot L4b — dur : « rejetée » sur la DERNIÈRE réponse partie dans la fenêtre seulement ;
+          // mou : état inchangé, l'événement est noté. Voir `livraison-reponse.ts`. Filet à part :
+          // un échec ici ne retire rien au reste (l'alerte ci-dessous part quand même).
+          try {
+            await noterRebondSurReponses({
+              demandeIds: demandes.map((d) => d.id),
+              type: rebond.type,
+              survenuLe,
+              depuis,
+              motif: rebond.motif ?? rebond.diagnostic,
+            });
+          } catch {
+            // Même doctrine : jamais d'erreur rendue à ZeptoMail.
+          }
         }
       }
     } catch {
@@ -384,9 +396,11 @@ async function traiterRebond(
       niveau: "important",
       titre: "Un e-mail a définitivement rebondi",
       message:
-        `L'adresse « ${rebond.destinataire ?? "inconnue"} » a refusé définitivement un envoi` +
-        `${rebond.sujet !== null ? ` (« ${rebond.sujet} »)` : ""}. ` +
-        `Motif du serveur : ${rebond.motif ?? rebond.diagnostic ?? "non communiqué"}. ` +
+        // 🔴 L4b (critique C14) : adresse MASQUÉE, objet retiré. Si ce niveau part un jour par
+        // e-mail groupé, aucune adresse ne voyage. Le motif du serveur est masqué aussi (un
+        // diagnostic SMTP cite souvent l'adresse).
+        `L'adresse « ${rebond.destinataire !== null ? redactEmail(rebond.destinataire) : "inconnue"} » a refusé définitivement un envoi. ` +
+        `Motif du serveur : ${masquerMotifLivraison(rebond.motif ?? rebond.diagnostic) ?? "non communiqué"}. ` +
         `${rattache ? "L'envoi correspondant est marqué « rebond »." : bloquee ? "Aucun envoi n'a pu être rattaché — l'adresse est bloquée quand même (plus aucun envoi). Si elle est correcte, lever le blocage depuis « E-mails envoyés »." : estAdresseDuDomaineDEnvoi(rebond.destinataire ?? "") ? "Adresse du domaine d'envoi : jamais bloquée, alerte seule — vérifier la boîte et les MX." : "Aucun envoi n'a pu être rattaché — le rebond est consigné ici."} ` +
         `Tant que l'adresse n'est pas corrigée, cette personne ne recevra ni convocation, ni attestation.` +
         (reponseCandidatRejetee
@@ -413,6 +427,13 @@ async function traiterPlainte(destinataire: string | null): Promise<Response> {
   try {
     const r = await enregistrerOppositionPourAdresse(destinataire, { origine: "plainte-spam" });
     opposee = r.ok;
+  } catch {
+    // Même doctrine que le reste de la route.
+  }
+  // Lot L4b — la dernière réponse écrite à la main, partie dans les 30 jours, passe « signalée
+  // comme indésirable ». Filet à part : l'opposition et l'alerte ci-dessous ne dépendent pas de lui.
+  try {
+    await noterPlainteSurReponses({ demandeIds: await demandesDeLAdresse(destinataire) });
   } catch {
     // Même doctrine que le reste de la route.
   }

@@ -8,7 +8,7 @@ import { prisma } from "@/lib/prisma";
 export interface ContexteCarte {
   /** La page publique de la personne est en ligne MAINTENANT (même source que le lien du QR). */
   pageEnLigne: boolean;
-  /** Palette de la fiche si elle est en ligne, sinon `null`. */
+  /** Palette de la fiche (`presenteeComme`), en ligne ou non ; `null` si elle ne dit rien. */
   palette: PaletteFiche | null;
   /** « f » ou « m » : la fiche tranche ; « n » : elle ne dit rien (le choix revient à l'onglet). */
   accordPage: "f" | "m" | "n";
@@ -29,7 +29,7 @@ export async function lireContexteCarte(dossierId: string): Promise<ContexteCart
     const enLigne = !!r && r.type === "membre" && r.membre.category === "apporteur";
     return {
       pageEnLigne: enLigne,
-      palette: enLigne ? paletteDe(f.categoryAnswers) : null,
+      palette: paletteDe(f.categoryAnswers),
       accordPage,
     };
   } catch {

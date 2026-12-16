@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VIEUX_CONDE_COPY: VilleCopy = {
   pitchFr:
-    "Vieux-Condé (59), commune du Nord en agglomération Valenciennes, est située sur les bords de l'Escaut près de la frontière belge. Tissu mixte : TPE artisans BTP, PME industrielles, commerces de proximité, professions libérales, services péri-urbains. Axion-IA collabore avec toutes les structures locales.",
+    "Vieux-Condé (59), commune du Nord en agglomération Valenciennes, est située sur les bords de l'Escaut près de la frontière belge. Tissu mixte : TPE artisans BTP, PME industrielles, commerces de proximité, professions libérales, services péri-urbains. Axion-IA.com collabore avec toutes les structures locales.",
   pitchEn:
-    "Vieux-Condé (59), commune du Nord en agglomération Valenciennes, est située sur les bords de l'Escaut près de la frontière belge. Tissu mixte : TPE artisans BTP, PME industrielles, commerces de proximité, professions libérales, services péri-urbains. Axion-IA collabore avec toutes les structures locales.",
+    "Vieux-Condé (59), commune du Nord en agglomération Valenciennes, est située sur les bords de l'Escaut près de la frontière belge. Tissu mixte : TPE artisans BTP, PME industrielles, commerces de proximité, professions libérales, services péri-urbains. Axion-IA.com collabore avec toutes les structures locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vieux-Condé (59). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles, commerçants de proximité, professions libérales, indépendants et services aux entreprises du Valenciennois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vieux-Condé (59). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles, commerçants de proximité, professions libérales, indépendants et services aux entreprises du Valenciennois.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vieux-Condé (59). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles, commerçants de proximité, professions libérales, indépendants et services aux entreprises du Valenciennois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vieux-Condé (59). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles, commerçants de proximité, professions libérales, indépendants et services aux entreprises du Valenciennois.",
   seoHook: "industrielles & logistique fluviale",
   ecosystemFr:
     "Vieux-Condé est intégrée à l'agglomération de Valenciennes, sur les bords de l'Escaut. Tissu péri-urbain frontalier : TPE artisanat BTP, PME industrielles (sous-traitance auto, métallurgie, logistique fluviale Escaut), commerces de proximité, professions libérales, échanges transfrontaliers belges.",
@@ -48,8 +48,8 @@ export const VIEUX_CONDE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Vieux-Condé et Valenciennois ?",
-      a: "Oui, Axion-IA intervient à Vieux-Condé et tout le Valenciennois (Condé-sur-l'Escaut limitrophe, Valenciennes, Anzin, Bruay-sur-l'Escaut). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Vieux-Condé et Valenciennois ?",
+      a: "Oui, Axion-IA.com intervient à Vieux-Condé et tout le Valenciennois (Condé-sur-l'Escaut limitrophe, Valenciennes, Anzin, Bruay-sur-l'Escaut). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les TPE artisans BTP vieux-condéens ?",

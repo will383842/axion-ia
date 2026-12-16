@@ -37,7 +37,7 @@ export interface AuditMethodologyDialogProps {
 }
 
 export function AuditMethodologyDialog({ isFr }: AuditMethodologyDialogProps): ReactNode {
-  // Titres en voix « on » (Axion-IA) et descriptions librement reformulées —
+  // Titres en voix « on » (Axion-IA.com) et descriptions librement reformulées —
   // volontairement distincts des intitulés génériques du marché (anti-plagiat).
   const steps: ReadonlyArray<Step> = [
     {

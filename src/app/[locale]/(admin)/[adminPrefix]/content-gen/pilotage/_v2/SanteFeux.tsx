@@ -9,7 +9,11 @@ import type { VueAujourdhui } from "@/server/seo-pilotage/ecran/aujourdhui";
 import { construireAFaireMaintenant } from "@/server/seo-pilotage/lecture-unique/a-faire-maintenant";
 import type { VueInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
 import type { OpportunitePageValeur } from "@/server/seo-pilotage/lecture-unique/opportunites-valeur";
-import { construireFeuxSante } from "@/server/seo-pilotage/lecture-unique/feux-sante";
+import type { JournalEquipe } from "@/server/seo-pilotage/lecture-unique/depenses";
+import {
+  construireFeuxSante,
+  texteAFaireEquipe,
+} from "@/server/seo-pilotage/lecture-unique/feux-sante";
 
 const LIEN =
   "inline-block min-h-[44px] py-2 font-semibold underline text-[color:var(--color-admin-accent)]";
@@ -42,6 +46,7 @@ export function SanteFeux({
   maintenant,
   opportunites,
   inventaire,
+  depensesEquipe,
 }: {
   readonly vue: VueAujourdhui;
   readonly base: string;
@@ -51,9 +56,12 @@ export function SanteFeux({
   readonly opportunites?: ReadonlyArray<OpportunitePageValeur> | null | undefined;
   /** Inventaire des adresses (K6) ; `null` = illisible, absent = non chargé : le feu « Écarts » dit « indisponible ». */
   readonly inventaire?: VueInventaire | null | undefined;
+  /** Dépenses de l'équipe (argent) : `null` = illisible, absent = non chargé ou rôle sans accès. */
+  readonly depensesEquipe?: JournalEquipe | null | undefined;
 }) {
   const aFaire = construireAFaireMaintenant(vue, undefined, opportunites);
-  const feux = construireFeuxSante(vue, maintenant, inventaire);
+  const feux = construireFeuxSante(vue, maintenant, inventaire, depensesEquipe);
+  const aFaireEquipe = texteAFaireEquipe(depensesEquipe ?? null);
   const href = (onglet: string): string => `${base}?onglet=${onglet}`;
   return (
     <div className="space-y-6">
@@ -63,7 +71,13 @@ export function SanteFeux({
         <h2 id="sante-afaire" className="text-base font-semibold">
           À faire maintenant
         </h2>
-        {aFaire.lignes.length === 0 ? (
+        {aFaireEquipe ? (
+          <p className="text-sm">
+            <strong>Problème : </strong>
+            {aFaireEquipe}
+          </p>
+        ) : null}
+        {aFaire.lignes.length === 0 && !aFaireEquipe ? (
           <p className="text-sm">
             {aFaire.incomplet
               ? "Aucun problème repéré, mais la liste des textes à valider n'a pas pu être lue : ce n'est pas un « rien à faire »."

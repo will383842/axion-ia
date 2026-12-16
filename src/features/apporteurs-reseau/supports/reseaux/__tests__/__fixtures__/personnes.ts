@@ -54,7 +54,7 @@ export const CAMILLE_REF: PersonneKit = {
   jetonPhoto: "0123456789abcdef0123456789abcdef",
   metier: 12,
   codeDep: "69",
-  pointVille: pointDansContour("69", 45.764, 4.8357),
+  pointVille: { x: 96, y: 127 }, // point des maquettes
 };
 
 export const THOMAS_REF: PersonneKit = {
@@ -71,7 +71,7 @@ export const THOMAS_REF: PersonneKit = {
   jetonPhoto: "fedcba9876543210fedcba9876543210",
   metier: 9,
   codeDep: "44",
-  pointVille: pointDansContour("44", 47.2184, -1.5536),
+  pointVille: { x: 125, y: 113 }, // point des maquettes
 };
 
 export const PERSONNES_REF = [CAMILLE_REF, THOMAS_REF] as const;

@@ -15,11 +15,16 @@ import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-car
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
+import { afficheJourneeIaActive } from "@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
 import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
+import { lireKitPourVue } from "@/features/apporteurs-reseau/supports/kit-pour-vue";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 
+import { lirePageEnLigne } from "@/features/apporteurs-reseau/pour-demarrer/etat";
+
+import { BandeauPageWeb } from "../_communs/BandeauPageWeb";
 import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
 import { VuePourMesClientsV10 } from "../_v10/VuePourMesClientsV10";
@@ -63,6 +68,7 @@ export default async function MesSupportsPage({ params, searchParams }: PageProp
   }
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
   const code = carteVisiteActive() ? await assurerCodeCarte(dossier.id).catch(() => null) : null;
+  const pageFaite = await lirePageEnLigne(dossier);
   const cadre = (titre: string, enfants: React.ReactNode) => (
     <EspaceCadre
       actif="supports"
@@ -72,6 +78,7 @@ export default async function MesSupportsPage({ params, searchParams }: PageProp
       prenom={dossier.prenom}
       titre={titre}
     >
+      {pageFaite ? null : <BandeauPageWeb base={base} />}
       {enfants}
     </EspaceCadre>
   );
@@ -80,7 +87,8 @@ export default async function MesSupportsPage({ params, searchParams }: PageProp
     const q = (Array.isArray(brut) ? brut[0] : brut) ?? "";
     const contexteCarte = code ? await lireContexteCarte(dossier.id) : null;
     const demande = (await searchParams).accord;
-    const choisi = (Array.isArray(demande) ? demande[0] : demande) === "f" ? "f" : "m";
+    const brutChoix = Array.isArray(demande) ? demande[0] : demande;
+    const choisi = brutChoix === "f" || brutChoix === "m" ? brutChoix : null;
     const ctx = { mode: "apporteur", id: dossier.id, jeton, base } as const;
     // V10 (DS-11) : « Pour mes clients » ; éteint, la suite est inchangée.
     if (espaceV10Pour(dossier.id))
@@ -108,7 +116,7 @@ export default async function MesSupportsPage({ params, searchParams }: PageProp
             identite: identiteCarteDe(dossier),
             code,
             contexteCarte,
-            accord: contexteCarte.accordPage === "n" ? choisi : contexteCarte.accordPage,
+            accord: choisi,
           })
         : null;
     return cadre(
@@ -119,6 +127,8 @@ export default async function MesSupportsPage({ params, searchParams }: PageProp
         carte={carte}
         accord={code && contexteCarte?.accordPage === "n" ? choisi : null}
         kitReseaux={kitReseauxActif()}
+        {...(kitReseauxActif() ? await lireKitPourVue(dossier.id, dossier.prenom) : {})}
+        afficheJourneeIa={await afficheJourneeIaActive()}
       />,
     );
   }
@@ -130,8 +140,8 @@ export default async function MesSupportsPage({ params, searchParams }: PageProp
   }
   const contexteCarte = await lireContexteCarte(dossier.id);
   const demande = (await searchParams).accord;
-  const choisi = (Array.isArray(demande) ? demande[0] : demande) === "f" ? "f" : "m";
-  const accord = contexteCarte.accordPage === "n" ? choisi : contexteCarte.accordPage;
+  const brutChoix = Array.isArray(demande) ? demande[0] : demande;
+  const accord = brutChoix === "f" || brutChoix === "m" ? brutChoix : null;
   return cadre(
     "Ma carte de visite",
     await VueSupports({

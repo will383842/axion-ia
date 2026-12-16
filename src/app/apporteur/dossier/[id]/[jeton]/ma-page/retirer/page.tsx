@@ -1,4 +1,4 @@
-// « Retirer ma page ? » : confirmation avant le retrait (page en ligne, en aperçu ou à valider).
+// « Retirer ma page web ? » : confirmation avant le retrait (page en ligne, en aperçu ou à valider).
 // Serveur, jamais indexée. Le retrait lui-même passe par la fonction unique `retirerPageEquipeDeLApporteur`.
 
 import type { Metadata } from "next";
@@ -20,7 +20,7 @@ import { TEXTES_MA_PAGE_V2 as T } from "../textes-v2";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "Retirer ma page — Axion-IA.com" },
+  title: { absolute: "Retirer ma page web — Axion-IA.com" },
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
 };

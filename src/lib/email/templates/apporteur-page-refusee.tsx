@@ -2,7 +2,7 @@
 // depuis la console, « À valider » → « Refuser cette fiche »).
 //
 // Le mot de l'administrateur arrive dans la charge (`note`, texte libre rendu échappé). Aucune injonction, aucun
-// délai : la personne peut modifier sa page et la renvoyer. Le lien vers « Ma page » est `lienEspace`, ajouté par
+// délai : la personne peut modifier sa page et la renvoyer. Le lien vers « Ma page web » est `lienEspace`, ajouté par
 // `avecLienEspace` ; sans lui, la phrase `sansLien` renvoie au dernier e-mail reçu.
 // Repli (`gabaritRepli`) : `apporteur-page-precisions`, qui rend le mot dans `texteLibre` — vrai pour un worker
 // qui ne connaîtrait pas encore ce gabarit.
@@ -27,10 +27,10 @@ export const COPY_PAGE_REFUSEE = {
   intro: "Merci pour votre page. Elle n'a pas été retenue en l'état.",
   motLabel: "Le mot d'Axion-IA.com : ",
   suite:
-    "Rien ne presse. Vous pouvez la modifier depuis votre espace, rubrique « Ma page », puis la renvoyer.",
+    "Rien ne presse. Vous pouvez la modifier depuis votre espace, rubrique « Ma page web », puis la renvoyer.",
   sansLien:
-    "Ouvrez votre espace depuis le dernier e-mail que nous vous avons envoyé, rubrique « Ma page ».",
-  cta: "Modifier ma page",
+    "Ouvrez votre espace depuis le dernier e-mail que nous vous avons envoyé, rubrique « Ma page web ».",
+  cta: "Modifier ma page web",
 } as const;
 
 export const apporteurPageRefuseeSubject = (): string => COPY_PAGE_REFUSEE.subject;

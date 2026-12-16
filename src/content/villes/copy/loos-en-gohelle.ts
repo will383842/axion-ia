@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const LOOS_EN_GOHELLE_COPY: VilleCopy = {
   pitchFr:
-    "Loos-en-Gohelle (62), ville pionniere du developpement durable dans le Pas-de-Calais, reunit pres de 6 800 habitants. Connue pour ses terrils jumeaux inscrits au patrimoine mondial UNESCO, son economie associe TPE eco-responsables, PME innovantes, economie sociale et solidaire et services. Axion-IA y intervient pour tous types d'activites.",
+    "Loos-en-Gohelle (62), ville pionniere du developpement durable dans le Pas-de-Calais, reunit pres de 6 800 habitants. Connue pour ses terrils jumeaux inscrits au patrimoine mondial UNESCO, son economie associe TPE eco-responsables, PME innovantes, economie sociale et solidaire et services. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Loos-en-Gohelle (62), ville pionniere du developpement durable dans le Pas-de-Calais, reunit pres de 6 800 habitants. Connue pour ses terrils jumeaux inscrits au patrimoine mondial UNESCO, son economie associe TPE eco-responsables, PME innovantes, economie sociale et solidaire et services. Axion-IA y intervient pour tous types d'activites.",
+    "Loos-en-Gohelle (62), ville pionniere du developpement durable dans le Pas-de-Calais, reunit pres de 6 800 habitants. Connue pour ses terrils jumeaux inscrits au patrimoine mondial UNESCO, son economie associe TPE eco-responsables, PME innovantes, economie sociale et solidaire et services. Axion-IA.com y intervient pour tous types d'activites.",
   seoHook: "terrils UNESCO, innovation durable & ESS",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Loos-en-Gohelle (62). Nous accompagnons les TPE, PME et ETI de cette ville pionniere du developpement durable : acteurs ESS, entreprises eco-innovantes, artisans et services. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Loos-en-Gohelle (62). Nous accompagnons les TPE, PME et ETI de cette ville pionniere du developpement durable : acteurs ESS, entreprises eco-innovantes, artisans et services. Audit sur place a partir de {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Loos-en-Gohelle (62). Nous accompagnons les TPE, PME et ETI de cette ville pionniere du developpement durable : acteurs ESS, entreprises eco-innovantes, artisans et services. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Loos-en-Gohelle (62). Nous accompagnons les TPE, PME et ETI de cette ville pionniere du developpement durable : acteurs ESS, entreprises eco-innovantes, artisans et services. Audit sur place a partir de {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Loos-en-Gohelle est reconnue nationalement pour sa transition ecologique (terrils jumeaux UNESCO, base 11/19). Tissu economique oriente developpement durable : PME eco-innovantes, structures ESS, TPE artisanales, commerces responsables et services. Proximite Lens (5 km) et Lievin.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const LOOS_EN_GOHELLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Loos-en-Gohelle pres des terrils UNESCO ?",
-      a: "Oui, Axion-IA intervient a Loos-en-Gohelle et dans tout le bassin lensois (Lens, Lievin, Henin-Beaumont). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il a Loos-en-Gohelle pres des terrils UNESCO ?",
+      a: "Oui, Axion-IA.com intervient a Loos-en-Gohelle et dans tout le bassin lensois (Lens, Lievin, Henin-Beaumont). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les structures ESS de Loos-en-Gohelle ?",

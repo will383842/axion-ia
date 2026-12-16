@@ -16,7 +16,7 @@ export interface FicheV2Fixture {
     readonly categorie: Readonly<Record<string, string>>;
   };
   /** Année de contresignature (donnée du site, pas une réponse). */
-  readonly anneeArrivee: number;
+  readonly arrivee: { moisAnnee: string; moisAnneeCourt: string; aaaaMm: string; annee: number };
 }
 
 export const CAMILLE_V2: FicheV2Fixture = {
@@ -48,5 +48,10 @@ export const CAMILLE_V2: FicheV2Fixture = {
       terrain_phrase: "L'IA, c'est pour les grandes entreprises, pas pour nous.",
     },
   },
-  anneeArrivee: 2026,
+  arrivee: {
+    moisAnnee: "décembre 2026",
+    moisAnneeCourt: "déc. 2026",
+    aaaaMm: "2026-12",
+    annee: 2026,
+  },
 };

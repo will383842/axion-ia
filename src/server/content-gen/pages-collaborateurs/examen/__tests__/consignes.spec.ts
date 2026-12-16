@@ -134,7 +134,7 @@ describe("codes : listes fermées", () => {
       [CODES_SEO_MODELE, CODES_GEO_MODELE, CODES_IMAGE_MODELE, CODES_ARBITRE].map((l) => l.length),
     ).toEqual([6, 6, 5, 5]);
     expect([CODES_SEO_CODE, CODES_GEO_CODE, CODES_IMAGE_CODE].map((l) => l.length)).toEqual([
-      10, 6, 8,
+      14, 6, 8,
     ]);
   });
 

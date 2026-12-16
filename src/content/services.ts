@@ -1,4 +1,4 @@
-// SSOT — nom officiel UNIQUE de chacun des 5 services Axion-IA.
+// SSOT — nom officiel UNIQUE de chacun des 5 services Axion-IA.com.
 // Arbitré par Will le 2026-06-10, resserré le 2026-07-28 (audit positionnement).
 // TOUT affichage du nom d'un service DOIT dériver d'ici (footer, pages, H1,
 // JSON-LD, KB, sitemap, llms.txt, home…).
@@ -16,7 +16,7 @@
 // service (« Sites web & SaaS Native IA » / « Sites web Native IA » / « Sites
 // web & SaaS IA » / « Sites web augmentés IA » / « Sites web & SaaS augmentés
 // par l'IA »). Conséquence : les moteurs IA (ChatGPT Search, Perplexity, AI
-// Overviews) n'arrivaient pas à consolider une entité « service Axion-IA ».
+// Overviews) n'arrivaient pas à consolider une entité « service Axion-IA.com ».
 //
 // Trois décisions :
 //   1. `footerFr/footerEn` SUPPRIMÉS — aucune contrainte de layout ne les

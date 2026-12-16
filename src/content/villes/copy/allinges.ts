@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ALLINGES_COPY: VilleCopy = {
   pitchFr:
-    "Allinges (74), commune résidentielle du Chablais haut-savoyard entre Thonon-les-Bains et le lac Léman, accueille un tissu de TPE/PME tertiaires, artisans BTP, commerces, professions libérales et entreprises liées au tourisme lacustre et thermal. Axion-IA collabore avec toutes les structures locales du bassin thononais.",
+    "Allinges (74), commune résidentielle du Chablais haut-savoyard entre Thonon-les-Bains et le lac Léman, accueille un tissu de TPE/PME tertiaires, artisans BTP, commerces, professions libérales et entreprises liées au tourisme lacustre et thermal. Axion-IA.com collabore avec toutes les structures locales du bassin thononais.",
   pitchEn:
-    "Allinges (74), commune résidentielle du Chablais haut-savoyard entre Thonon-les-Bains et le lac Léman, accueille un tissu de TPE/PME tertiaires, artisans BTP, commerces, professions libérales et entreprises liées au tourisme lacustre et thermal. Axion-IA collabore avec toutes les structures locales du bassin thononais.",
+    "Allinges (74), commune résidentielle du Chablais haut-savoyard entre Thonon-les-Bains et le lac Léman, accueille un tissu de TPE/PME tertiaires, artisans BTP, commerces, professions libérales et entreprises liées au tourisme lacustre et thermal. Axion-IA.com collabore avec toutes les structures locales du bassin thononais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Allinges (74). Nous accompagnons TPE et PME : PME tertiaires du Chablais, artisans BTP, commerçants, professions libérales, entreprises touristiques et de services du bassin thononais proche Genève.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Allinges (74). Nous accompagnons TPE et PME : PME tertiaires du Chablais, artisans BTP, commerçants, professions libérales, entreprises touristiques et de services du bassin thononais proche Genève.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Allinges (74). Nous accompagnons TPE et PME : PME tertiaires du Chablais, artisans BTP, commerçants, professions libérales, entreprises touristiques et de services du bassin thononais proche Genève.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Allinges (74). Nous accompagnons TPE et PME : PME tertiaires du Chablais, artisans BTP, commerçants, professions libérales, entreprises touristiques et de services du bassin thononais proche Genève.",
   seoHook: "tertiaires chablais & artisanat construction",
   ecosystemFr:
     "Allinges est située dans le Chablais, entre Thonon-les-Bains (5 min) et le sud du lac Léman. Commune résidentielle en croissance, elle bénéficie de la proximité genevoise et de l'attractivité touristique lémanique. Tissu économique : PME tertiaires, TPE artisanat BTP portées par la construction résidentielle, commerces de proximité, professions libérales, entreprises touristiques et thermales du Chablais.",
@@ -48,8 +48,8 @@ export const ALLINGES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Allinges et dans le Chablais ?",
-      a: "Oui. Axion-IA intervient à Allinges et dans tout le Chablais haut-savoyard : Thonon-les-Bains, Évian-les-Bains, Sciez et Bons-en-Chablais. Nous intervenons sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Allinges et dans le Chablais ?",
+      a: "Oui. Axion-IA.com intervient à Allinges et dans tout le Chablais haut-savoyard : Thonon-les-Bains, Évian-les-Bains, Sciez et Bons-en-Chablais. Nous intervenons sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les entreprises touristiques du Chablais ?",
@@ -57,7 +57,7 @@ export const ALLINGES_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Allinges  : quel budget prévoir ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du Chablais, il identifie les cas d'usage IA à fort ROI pour votre activité (tertiaire, tourisme, BTP, professions libérales). Tarifs publics.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du Chablais, il identifie les cas d'usage IA à fort ROI pour votre activité (tertiaire, tourisme, BTP, professions libérales). Tarifs publics.",
     },
     {
       q: "Travaillez-vous avec les artisans BTP d'Allinges ?",

@@ -48,8 +48,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: "/interventions/individuel",
     title:
       loc === "fr"
-        ? "Coaching IA 1-to-1 · managers, indépendants · Axion-IA"
-        : "Individual AI coaching · 1-on-1 · managers, independents · Axion-IA",
+        ? "Coaching IA 1-to-1 · managers, indépendants · Axion-IA.com"
+        : "Individual AI coaching · 1-on-1 · managers · Axion-IA.com",
     description:
       loc === "fr"
         ? "Coaching IA personnel 1-to-1 pour managers et indépendants. Format adapté à votre besoin, sur devis. Diagnostic IA de 45 min, devis sous 48 h."

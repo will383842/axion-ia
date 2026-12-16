@@ -29,8 +29,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: `/avis/secteur/${secteur}`,
-    title: `Avis clients Axion-IA — secteur ${label}`,
-    description: `Retours d'expérience de clients Axion-IA dans le secteur ${label}.`,
+    title: `Avis clients Axion-IA.com — secteur ${label}`,
+    description: `Retours d'expérience de clients Axion-IA.com dans le secteur ${label}.`,
     alternates: { fr: `/avis/secteur/${secteur}`, en: `/avis/secteur/${secteur}` },
   });
 }
@@ -61,20 +61,20 @@ export default async function AvisSecteurFacetPage({ params }: Props) {
         data={buildCollectionPageJsonLd({
           locale,
           path: `/avis/secteur/${secteur}`,
-          name: `Avis clients Axion-IA — secteur ${label}`,
-          description: `Avis clients d'Axion-IA dans le secteur ${label}.`,
+          name: `Avis clients Axion-IA.com — secteur ${label}`,
+          description: `Avis clients d'Axion-IA.com dans le secteur ${label}.`,
         })}
       />
       <FacetReviewsPage
         eyebrow="Avis par secteur"
         title="Avis clients —"
         titleEm={label}
-        description={`Ce que disent les clients d'Axion-IA dans le secteur ${label}.`}
-        answerQuestion={`Axion-IA a-t-il de bons avis dans le secteur ${label} ?`}
+        description={`Ce que disent les clients d'Axion-IA.com dans le secteur ${label}.`}
+        answerQuestion={`Axion-IA.com a-t-il de bons avis dans le secteur ${label} ?`}
         answerText={
           agg
-            ? `Dans le secteur ${label}, Axion-IA obtient une note moyenne de ${agg.ratingValue.toLocaleString("fr-FR", { minimumFractionDigits: 1 })}/5 sur ${agg.reviewCount} avis clients.`
-            : `Retrouvez les avis des clients d'Axion-IA dans le secteur ${label}.`
+            ? `Dans le secteur ${label}, Axion-IA.com obtient une note moyenne de ${agg.ratingValue.toLocaleString("fr-FR", { minimumFractionDigits: 1 })}/5 sur ${agg.reviewCount} avis clients.`
+            : `Retrouvez les avis des clients d'Axion-IA.com dans le secteur ${label}.`
         }
         breadcrumbLabel={label}
         breadcrumbHref={`/avis/secteur/${secteur}`}

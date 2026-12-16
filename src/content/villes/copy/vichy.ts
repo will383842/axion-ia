@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VICHY_COPY: VilleCopy = {
   pitchFr:
-    "À Vichy (03), reine des villes d'eaux, Axion-IA accompagne les TPE et PME du thermalisme, du bien-être et du tourisme santé. Établissements thermaux et spas, hôtellerie et résidences de cure, instituts de cosmétique et de soins dans le sillage de la marque Vichy, restauration, commerces et professions libérales : nous concevons des usages IA concrets qui allègent la gestion sans rien retirer à la qualité d'accueil.",
+    "À Vichy (03), reine des villes d'eaux, Axion-IA.com accompagne les TPE et PME du thermalisme, du bien-être et du tourisme santé. Établissements thermaux et spas, hôtellerie et résidences de cure, instituts de cosmétique et de soins dans le sillage de la marque Vichy, restauration, commerces et professions libérales : nous concevons des usages IA concrets qui allègent la gestion sans rien retirer à la qualité d'accueil.",
   pitchEn:
-    "À Vichy (03), reine des villes d'eaux, Axion-IA accompagne les TPE et PME du thermalisme, du bien-être et du tourisme santé. Établissements thermaux et spas, hôtellerie et résidences de cure, instituts de cosmétique et de soins dans le sillage de la marque Vichy, restauration, commerces et professions libérales : nous concevons des usages IA concrets qui allègent la gestion sans rien retirer à la qualité d'accueil.",
+    "À Vichy (03), reine des villes d'eaux, Axion-IA.com accompagne les TPE et PME du thermalisme, du bien-être et du tourisme santé. Établissements thermaux et spas, hôtellerie et résidences de cure, instituts de cosmétique et de soins dans le sillage de la marque Vichy, restauration, commerces et professions libérales : nous concevons des usages IA concrets qui allègent la gestion sans rien retirer à la qualité d'accueil.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vichy (Allier) auprès des TPE et PME, en priorité les très petites entreprises, puis les PME. Nous accompagnons les établissements thermaux et spas, l'hôtellerie de cure, les instituts de cosmétique et de bien-être, la restauration et les commerces de cette destination thermale de renom. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vichy (Allier) auprès des TPE et PME, en priorité les très petites entreprises, puis les PME. Nous accompagnons les établissements thermaux et spas, l'hôtellerie de cure, les instituts de cosmétique et de bien-être, la restauration et les commerces de cette destination thermale de renom. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vichy (Allier) auprès des TPE et PME, en priorité les très petites entreprises, puis les PME. Nous accompagnons les établissements thermaux et spas, l'hôtellerie de cure, les instituts de cosmétique et de bien-être, la restauration et les commerces de cette destination thermale de renom. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vichy (Allier) auprès des TPE et PME, en priorité les très petites entreprises, puis les PME. Nous accompagnons les établissements thermaux et spas, l'hôtellerie de cure, les instituts de cosmétique et de bien-être, la restauration et les commerces de cette destination thermale de renom. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
   seoHook: "thermalisme & bien-être",
   ecosystemFr:
     "Vichy bâtit son économie sur le thermalisme et le bien-être, héritage de la reine des villes d'eaux : établissements thermaux, spas et résidences de cure rythment l'activité saisonnière. La notoriété mondiale de l'eau minérale et de la cosmétique de marque Vichy irrigue un tissu d'instituts de soins et d'esthétique. Le pôle sportif du CREPS, l'hôtellerie et un tourisme santé en croissance complètent un écosystème de TPE et PME de services où l'IA optimise réservations, accueil et fidélisation.",
@@ -53,7 +53,7 @@ export const VICHY_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Vichy des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, moteur de réservation de cures, vitrines e-commerce, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la reine des villes d'eaux, où le thermalisme, le bien-être et le tourisme santé rythment une activité saisonnière portée par la Compagnie de Vichy (France Thermes), l'hôtellerie de cure, les spas et les instituts, dans le sillage de l'usine L'Oréal Cosmétique Active Production qui fabrique ici les marques Vichy et La Roche-Posay. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Vichy, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Vichy des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, moteur de réservation de cures, vitrines e-commerce, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la reine des villes d'eaux, où le thermalisme, le bien-être et le tourisme santé rythment une activité saisonnière portée par la Compagnie de Vichy (France Thermes), l'hôtellerie de cure, les spas et les instituts, dans le sillage de l'usine L'Oréal Cosmétique Active Production qui fabrique ici les marques Vichy et La Roche-Posay. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Vichy, itérations à distance.",
         whyHere: [
           "Économie thermale saisonnière pilotée par la Compagnie de Vichy (France Thermes), l'un des premiers employeurs privés de l'agglomération : les établissements de cure et résidences de curistes connaissent des pics calés sur le calendrier des soins. Terrain idéal pour un moteur de réservation directe et un parcours patient augmenté à l'IA, qui lisse les plannings du quartier thermal et réduit les appels à l'accueil.",
           "Clientèle de cure fidèle et multilingue affluant vers les bords de l'Allier et le parc des Sources : nos chatbots RAG et agents conversationnels répondent par défaut en plusieurs langues, calibrés pour l'accueil thermal, les spas et l'hôtellerie de bien-être, avec recherche sémantique sur vos protocoles de soin et suivi personnalisé du curiste de saison en saison.",
@@ -110,7 +110,7 @@ export const VICHY_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands acteurs du thermalisme, de la cosmétique (filière L'Oréal Cosmétique Active) et de l'industrie locale : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit, gouvernance data et IA.",
+              "Programmes pluriannuels pour les grands acteurs du thermalisme, de la cosmétique (filière L'Oréal Cosmétique Active) et de l'industrie locale : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit, gouvernance data et IA.",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const VICHY_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison thermale ou en pic de trafic e-commerce. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale de votre code et de vos données, aucun abonnement imposé, aucun verrou technique. Architecture documentée et transférable à tout prestataire de la région Auvergne-Rhône-Alpes ou reprise en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Vichy des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, moteur de réservation de cures, vitrines e-commerce, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la reine des villes d'eaux, où le thermalisme, le bien-être et le tourisme santé rythment une activité saisonnière portée par la Compagnie de Vichy (France Thermes), l'hôtellerie de cure, les spas et les instituts, dans le sillage de l'usine L'Oréal Cosmétique Active Production qui fabrique ici les marques Vichy et La Roche-Posay. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Vichy, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Vichy des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, moteur de réservation de cures, vitrines e-commerce, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la reine des villes d'eaux, où le thermalisme, le bien-être et le tourisme santé rythment une activité saisonnière portée par la Compagnie de Vichy (France Thermes), l'hôtellerie de cure, les spas et les instituts, dans le sillage de l'usine L'Oréal Cosmétique Active Production qui fabrique ici les marques Vichy et La Roche-Posay. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Vichy, itérations à distance.",
         whyHere: [
           "Économie thermale saisonnière pilotée par la Compagnie de Vichy (France Thermes), l'un des premiers employeurs privés de l'agglomération : les établissements de cure et résidences de curistes connaissent des pics calés sur le calendrier des soins. Terrain idéal pour un moteur de réservation directe et un parcours patient augmenté à l'IA, qui lisse les plannings du quartier thermal et réduit les appels à l'accueil.",
           "Clientèle de cure fidèle et multilingue affluant vers les bords de l'Allier et le parc des Sources : nos chatbots RAG et agents conversationnels répondent par défaut en plusieurs langues, calibrés pour l'accueil thermal, les spas et l'hôtellerie de bien-être, avec recherche sémantique sur vos protocoles de soin et suivi personnalisé du curiste de saison en saison.",
@@ -196,7 +196,7 @@ export const VICHY_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands acteurs du thermalisme, de la cosmétique (filière L'Oréal Cosmétique Active) et de l'industrie locale : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit, gouvernance data et IA.",
+              "Programmes pluriannuels pour les grands acteurs du thermalisme, de la cosmétique (filière L'Oréal Cosmétique Active) et de l'industrie locale : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit, gouvernance data et IA.",
           },
         ],
         faq: [
@@ -229,8 +229,8 @@ export const VICHY_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Vichy et dans l'Allier ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Vichy et de son agglomération thermale. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Vichy et dans l'Allier ?",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME de Vichy et de son agglomération thermale. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les établissements thermaux et de bien-être ?",

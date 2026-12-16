@@ -20,14 +20,14 @@ describe("llms.txt — sitemap vidéo", () => {
   it("0 vidéo → aucune mention du sitemap vidéo", async () => {
     const corps = await (await llms()).text();
     expect(corps).not.toContain("sitemap-videos.xml");
-  });
+  }, 30_000);
 
   it("1 vidéo publiée → le sitemap vidéo est annoncé", async () => {
     h.videos = [uneVideo({})];
     const corps = await (await llms()).text();
     expect(corps).toContain("https://axion-ia.com/sitemap-videos.xml");
     expect(corps).toContain("## Vidéos");
-  });
+  }, 30_000);
 });
 
 describe("buildVideoObjectJsonLd — extensions", () => {

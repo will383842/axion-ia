@@ -3,6 +3,7 @@
 // (ongletsVisibles : les entrées actuelles, plus « Ma page web » après « Accueil », lot DS-27).
 // Affiché seulement quand `espaceV10Pour(id)` est vrai (aiguillage d'une ligne dans EspaceCadre).
 
+import { changementEmailActif } from "@/features/apporteurs-reseau/interrupteur-changement-email";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 
 import { seDeconnecterAction } from "../actions-deconnexion";
@@ -10,12 +11,14 @@ import { entreeDuMenu, menuSimplifie, ongletsVisibles, type EspaceCadre } from "
 import { estConsole, lienOnglet, type ContexteEspace } from "../_vues/contexte";
 import {
   MENU_COURT,
+  MENU_DOCUMENTS_RENOMME,
   MENU_LONG,
   ONGLETS,
   SOUS_ONGLETS,
   type Onglet,
   type OngletMenu,
 } from "../textes-espace";
+import { LiensLegaux } from "../_communs/LiensLegaux";
 import { BoutonPrincipal } from "./blocs/BoutonPrincipal";
 import { OngletsSoulignes, type OngletSouligne } from "./blocs/OngletsSoulignes";
 import { PastilleInitiales } from "./blocs/PastilleInitiales";
@@ -63,6 +66,9 @@ const TEXTE_BARRE = "text-[1.125rem]";
 
 function libelle(o: Onglet, court: boolean): string {
   if (!menuSimplifie()) return ONGLETS[o];
+  if (o === "documents" && changementEmailActif()) {
+    return court ? MENU_DOCUMENTS_RENOMME.court : MENU_DOCUMENTS_RENOMME.long;
+  }
   return (court ? MENU_COURT : MENU_LONG)[o as OngletMenu] ?? ONGLETS[o];
 }
 
@@ -168,7 +174,7 @@ function LienBarre({ o, actif, href }: { o: Onglet; actif: boolean; href: string
 
 /** Le cadre commun des pages de l'espace, nouveau dessin. */
 export function CadreV10(p: PropsCadre): React.JSX.Element {
-  const { actif, id, prenom, titre, signeLe, ongletsSansLien = [], children } = p;
+  const { actif, id, prenom, titre, sousTitre, signeLe, ongletsSansLien = [], children } = p;
   const contexte: ContexteEspace = p.contexte ?? {
     mode: "apporteur",
     id,
@@ -303,7 +309,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
           {aMonCompte && lien("documents") !== null ? (
             <a
               href={lien("documents") ?? undefined}
-              aria-label={T.monCompte}
+              aria-label={changementEmailActif() ? MENU_DOCUMENTS_RENOMME.long : T.monCompte}
               aria-current={actifMenu === "documents" ? "page" : undefined}
               className="flex size-12 items-center justify-center"
             >
@@ -320,6 +326,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
         <h1 className="text-[clamp(2.25rem,1.6rem+2vw,3.5rem)] leading-tight font-extrabold">
           {titre}
         </h1>
+        {sousTitre ? <p className="mt-1 text-[1em] opacity-80">{sousTitre}</p> : null}
         {sousOnglets.length > 1 ? (
           <div className="mt-4">
             <OngletsSoulignes etiquette={SOUS_ONGLETS.titre} onglets={sousOnglets} />
@@ -351,6 +358,10 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
           ) : null}
           {enConsole ? null : <Deconnexion id={id} jeton={jeton} surMocha={false} />}
         </footer>
+        {/* Toutes largeurs : les pages légales, sans fuite du lien personnel. */}
+        {enConsole ? null : (
+          <LiensLegaux className="border-border mt-10 border-t pt-4 min-[900px]:mt-12" />
+        )}
       </main>
 
       {/* Téléphone : la barre du bas. */}

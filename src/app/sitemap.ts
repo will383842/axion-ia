@@ -32,6 +32,8 @@ import {
 } from "@/lib/seo/indexabilite-plan";
 import { AUTOMATISATION_SLUGS_FR, AUTOMATISATION_SLUGS_EN } from "@/content/automatisations";
 import { getIndexableRegions } from "@/content/regions";
+import { getRegionByDepartement } from "@/content/villes/core";
+import { tousLesCodesDepartement } from "@/lib/equipe/departements-limitrophes";
 import { VILLES, getIndexableVilles, isVilleIndexable } from "@/content/villes";
 import {
   getIndexableBlogPosts,
@@ -53,7 +55,7 @@ import { slugsCasNonConformes } from "@/server/content-gen/quality/controle-cas-
 import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import { fichesSitemapEquipe } from "@/lib/equipe/hub";
 import { lireHubsIndexables } from "@/lib/equipe/hubs-type-lecture";
-import { SitemapDbIndisponibleError } from "@/lib/seo/sitemap-erreur";
+import { SitemapDbIndisponibleError, estPanneBase } from "@/lib/seo/sitemap-erreur";
 // Sprint S+4-A 2026-05-18 — glossary extension (60 termes /glossaire/[slug]).
 import {
   GLOSSARY_UPDATED_ISO,
@@ -429,7 +431,7 @@ export async function generateSitemaps(): Promise<Array<{ id: string }>> {
     // même pattern que knowledge/news/carrieres. Le `case "blog"` du switch ci-dessous
     // est CONSERVÉ : le nouveau Route Handler réutilise ce builder via `sitemap({id:"blog"})`.
     // Audit final P1-12 fix : split sitemap-faq.xml dédié (auparavant bundled
-    // `help.xml`). QAPage Speakable distincte.
+    // `help.xml`). Q/R Speakable distinctes.
     //
     // Audit Sitemap+IndexNow 2026-05-15 (AGENT 4 §4.1.3 P0-3) : "news" RETIRÉ
     // d'ici car la convention `MetadataRoute.Sitemap` Next 16 ne supporte pas
@@ -701,7 +703,9 @@ async function construireSitemap(props: {
       return filterEnIfDisabled(buildGlossarySitemap(editorialFor("glossaire")));
     case "presse":
       // `publishedAt` réel par communiqué côté builder ; défaut ici.
-      return filterEnIfDisabled(await buildPresseSitemap(editorialFor("presse")));
+      return filterEnIfDisabled(
+        await buildPresseSitemap(editorialFor("presse"), props.strict === true),
+      );
     case "implementation":
       return filterEnIfDisabled(buildImplementationSitemap(editorialFor("implementation")));
     case "implantations":
@@ -974,8 +978,7 @@ function buildPagesSitemap(
   });
   // L'auteur des articles est Williams Jullin : la cible du `@id` d'auteur est sa fiche, déjà
   // déclarée plus haut (`/fr/equipe/williams`).
-  // Fiches des collaborateurs publiés : SEULES les indexables (`evaluerIndexabilite`).
-  // Une fiche `noindex` reste visible sur le hub mais n'entre jamais ici. Base stub : liste vide.
+  // Fiches des collaborateurs publiés : toutes (jamais cachées des moteurs). Base stub : liste vide.
   for (const f of fichesEquipe) {
     entries.push({
       url: `${SITE_URL}/fr/equipe/${f.slug}`,
@@ -1018,6 +1021,13 @@ function buildPagesSitemap(
         priority: 0.7,
       });
     }
+  }
+  // Une URL ne sort qu'UNE fois au plan (`/fr/equipe/williams` sortait deux fois) : la première entrée, la plus riche, est gardée.
+  const vues = new Set<string>();
+  for (let i = 0; i < entries.length; i++) {
+    const u = entries[i]!.url;
+    if (vues.has(u)) entries.splice(i--, 1);
+    else vues.add(u);
   }
   return entries;
 }
@@ -1103,11 +1113,14 @@ async function buildBlogSitemap(now: Date, strict = false): Promise<MetadataRout
           `(plafond ${BLOG_SITEMAP_MAX_URLS}, limite Google 50k) — planifier le chunking runtime du sitemap blog.`,
       );
     }
-  } catch {
+  } catch (err) {
     // Mode strict (Route Handler runtime) : on NE sert PAS un plan sans articles
     // en 200, la route répond 503. Mode tolérant (build SSG, stub.invalid) :
     // best-effort, la DB peut être down.
-    if (strict) throw new SitemapDbIndisponibleError("blog");
+    if (strict) {
+      if (estPanneBase(err)) throw new SitemapDbIndisponibleError("blog");
+      throw err;
+    }
     dbArticles = [];
   }
 
@@ -1262,10 +1275,10 @@ function buildHelpSitemap(now: Date): MetadataRoute.Sitemap {
 }
 
 /**
- * Audit final P1-12 fix — sub-sitemap dédié FAQ (QAPage Speakable).
+ * Audit final P1-12 fix — sub-sitemap dédié FAQ (Q/R Speakable).
  *
  * Auparavant bundled dans `help.xml`. La séparation permet à Google /
- * Bing AI / Perplexity d'isoler les Q/R structurées (QAPage Speakable)
+ * Bing AI / Perplexity d'isoler les Q/R structurées (Q/R Speakable)
  * du centre-aide rédactionnel. Volume V1 modéré, scale 100+ Q/R post
  * Q/R post-process auto § 29 (commit S6.1 `a2f9638`).
  *
@@ -1493,7 +1506,7 @@ function buildGlossarySitemap(_now: Date): MetadataRoute.Sitemap {
  * canoniques typés `lancement-plateforme-axion-ia-2026` non traduits — la
  * traduction est dans le titre + body, pas l'URL).
  */
-async function buildPresseSitemap(_now: Date): Promise<MetadataRoute.Sitemap> {
+async function buildPresseSitemap(_now: Date, strict = false): Promise<MetadataRoute.Sitemap> {
   // DB-driven (même source que la page). Slug par locale via la translation
   // correspondante (FR canonique requis, EN miroir si présent + EN activé).
   // try/catch défensif : une table absente / DB down ne doit jamais casser le
@@ -1515,7 +1528,12 @@ async function buildPresseSitemap(_now: Date): Promise<MetadataRoute.Sitemap> {
         translations: { select: { locale: true, slug: true, body: true } },
       },
     });
-  } catch {
+  } catch (err) {
+    // Mode strict (route runtime) : panne ≠ « aucun communiqué » → 503, pas un plan vide.
+    if (strict) {
+      if (estPanneBase(err)) throw new SitemapDbIndisponibleError("presse");
+      throw err;
+    }
     rows = [];
   }
 
@@ -1733,6 +1751,27 @@ function buildImplantationsHubSitemap(now: Date): MetadataRoute.Sitemap {
       priority: 0.7,
       alternates: { languages: langs },
     });
+  }
+
+  // G5 : une page par département (tous, même sans collaborateur), toujours indexable.
+  for (const code of tousLesCodesDepartement()) {
+    const region = getRegionByDepartement(code);
+    if (!region) continue;
+    const frUrl = `${SITE_URL}/fr/implantations/${region.slug}/departement/${code.toLowerCase()}`;
+    const enUrl = `${SITE_URL}/en/locations/${region.slug}/department/${code.toLowerCase()}`;
+    // EN désactivé : /en/ redirige en 301, donc ni URL ni hreflang EN (cf. AGENTS.md).
+    const langs = EN_LOCALE_DISABLED
+      ? { fr: frUrl, "x-default": frUrl }
+      : { fr: frUrl, en: enUrl, "x-default": frUrl };
+    for (const url of EN_LOCALE_DISABLED ? [frUrl] : [frUrl, enUrl]) {
+      entries.push({
+        url,
+        lastModified: now,
+        changeFrequency: "weekly",
+        priority: 0.5,
+        alternates: { languages: langs },
+      });
+    }
   }
 
   return entries;

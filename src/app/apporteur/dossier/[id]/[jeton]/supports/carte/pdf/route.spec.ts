@@ -128,19 +128,19 @@ describe("la carte de visite en PDF", () => {
   });
   it("accord : choisi dans l'onglet si la page ne dit rien", async () => {
     await appel("format=recto&accord=f");
-    expect((h.modeles[0] as { mention: string }).mention).toBe(
-      "Apporteuse d'affaires indépendante",
-    );
+    expect((h.modeles[0] as { mention: string }).mention).toBe("Collaboratrice Axion-IA.com");
+    expect((h.modeles[0] as { cle: string }).cle).toBe("collaboratrice");
     await appel("format=recto&accord=zz");
-    expect((h.modeles[1] as { mention: string }).mention).toBe("Apporteur d'affaires indépendant");
+    expect((h.modeles[1] as { mention: string }).mention).toBe("Collaborateur Axion-IA.com");
+    expect((h.modeles[1] as { cle: string }).cle).toBe("neutre");
   });
   it("accord « m » de la page : `accord=f` est ignoré", async () => {
     h.contexte.accordPage = "m";
     await appel("format=recto&accord=f");
-    expect((h.modeles[0] as { mention: string }).mention).toBe("Apporteur d'affaires indépendant");
+    expect((h.modeles[0] as { mention: string }).mention).toBe("Collaborateur Axion-IA.com");
   });
-  it("QR : l'adresse stable /c/<code> ; palette neutre si la page est hors ligne", async () => {
-    h.contexte = { pageEnLigne: false, palette: "collaboratrice", accordPage: "n" };
+  it("QR : l'adresse stable /c/<code> ; palette neutre sans fiche ni choix", async () => {
+    h.contexte = { pageEnLigne: false, palette: null, accordPage: "n" };
     await appel();
     const mod = h.modeles[0] as { urlQr: string; cle: string; libelleQr: string };
     expect(mod.urlQr).toBe("https://axion-ia.com/c/abcdefghjk");

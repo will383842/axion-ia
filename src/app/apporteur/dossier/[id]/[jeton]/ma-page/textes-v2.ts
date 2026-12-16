@@ -1,4 +1,4 @@
-/** Textes de l'écran « Ma page » v2 (questions, brouillon, messages d'erreur). Français simple. */
+/** Textes de l'écran « Ma page web » v2 (questions, brouillon, messages d'erreur). Français simple. */
 const JOUR_PARIS = new Intl.DateTimeFormat("fr-FR", {
   timeZone: "Europe/Paris",
   day: "2-digit",
@@ -7,34 +7,38 @@ const JOUR_PARIS = new Intl.DateTimeFormat("fr-FR", {
 });
 
 export const TEXTES_MA_PAGE_V2 = {
-  retiree: "Votre page est retirée.",
+  retiree: "Votre page web est retirée.",
   retrait: {
-    titre: "Retirer ma page ?",
+    titre: "Retirer ma page web ?",
     texte:
       "Votre page sera retirée du site tout de suite, et votre photo publiée effacée. Vous pourrez en demander une nouvelle plus tard. Ce retrait n'a aucun effet sur votre contrat ni sur vos commissions. Les demandes déjà reçues par votre page restent dans votre espace.",
-    oui: "Oui, retirer ma page",
-    non: "Non, garder ma page",
+    oui: "Oui, retirer ma page web",
+    non: "Non, garder ma page web",
     oui_demande: "Oui, retirer ma demande",
   },
   enLigne: {
-    titre: "Votre page est en ligne.",
+    titre: "Votre page web est en ligne.",
     qrAlt: "QR code de votre page",
     qrSvg: "Télécharger le QR code (SVG)",
     qrPng: "Télécharger le QR code (image PNG)",
     qrLigne: "Ce QR code mène directement à votre page. Il ne compte rien et ne suit personne.",
     corriger: "Signaler une correction",
-    retirer: "Retirer ma page",
+    retirer: "Retirer ma page web",
   },
-  intro:
-    "Axion-IA.com peut vous présenter sur son site, dans la rubrique « Collaborateurs » : une page à votre prénom, avec votre photo et vos réponses. Vous pouvez vous arrêter et reprendre quand vous voulez.",
-  introPictos: ["Gratuit", "Facultatif", "Vous validez avant publication"],
+  intro: "Une page à votre prénom sur le site d'Axion-IA.com. Reprenez quand vous voulez.",
+  introPictos: ["Gratuit", "Facultatif", "Vérifiée avant publication"],
   pourquoiPage: "Pourquoi une page ?",
   reprise: (date: Date) =>
     `Vous aviez commencé le ${JOUR_PARIS.format(date)} : vos réponses sont gardées.`,
+  autoEnregistre: "Enregistré à {heure}",
+  autoEchec: "Pas encore enregistré, nouvel essai…",
+  modificationsEnAttente: "Vous avez des modifications enregistrées, pas encore envoyées.",
+  reprendreModifications: "Reprendre mes modifications",
   brouillonOk: "Vos réponses sont enregistrées. Vous pouvez revenir quand vous voulez.",
   necessaire: "nécessaire pour publier",
   necessaireLigne: "* nécessaire pour publier",
   facultatif: "facultatif",
+  necessaireSiAutre: "nécessaire si vous cochez « Autre »",
   etapeSur: "Étape {n} sur {total}",
   precedent: "Précédent",
   suivant: "Suivant",
@@ -56,10 +60,10 @@ export const TEXTES_MA_PAGE_V2 = {
     recente: { court: "Récente", ok: true },
   } as Record<string, { court: string; ok: boolean }>,
   accordResume: [
-    { picto: "page", texte: "Ma page sur le site" },
+    { picto: "page", texte: "Ma page web" },
     { picto: "photo", texte: "Ma photo, avec un petit logo" },
     { picto: "reseaux", texte: "Présentée sur les réseaux sociaux" },
-    { picto: "relire", texte: "Je relis avant la publication" },
+    { picto: "relire", texte: "Vérifiée par Axion-IA.com avant publication" },
     { picto: "retirer", texte: "Je la retire quand je veux" },
   ],
   lireAccord: "Lire l'accord complet",
@@ -67,6 +71,7 @@ export const TEXTES_MA_PAGE_V2 = {
   voirExemple: "Voir un exemple",
   exemple: "Exemple :",
   aEviter: "À éviter :",
+  voirAEviter: "Voir ce qu'il vaut mieux éviter",
   exemplesPhoto: "Trois exemples de bonne photo",
   photoTitre: "Votre photo",
   photoEnregistree: "Votre photo est enregistrée. Vous pouvez la changer.",
@@ -79,7 +84,34 @@ export const TEXTES_MA_PAGE_V2 = {
   avertissementPetite:
     "Votre photo est un peu petite : elle risque d'être floue sur un grand écran. Vous pouvez la garder, ou en choisir une plus grande.",
   boutonBrouillon: "Enregistrer et continuer plus tard",
-  boutonPreparer: "Préparer ma page",
+  /** Message de l'espace privé de l'apporteur (pas une mention publique) : en haut du questionnaire et près du bouton d'envoi. */
+  messageIA:
+    "Nos agents IA améliorent votre page pour qu'elle soit la meilleure possible : écrivez simplement, nous nous occupons de la mise en forme et du style. Axion-IA.com la vérifie avant de la publier.",
+  reprendreExemple: "Reprendre cet exemple",
+  exempleRepris: "Exemple repris : à adapter",
+  aideParDefaut: {
+    etape_texte: "Votre poste et le lieu, en quelques mots.",
+    langues: "Seulement les langues que vous parlez vraiment.",
+    secteur_autre: "Le nom du secteur, en quelques mots.",
+    terrain_temps_perdu: "Ce que vous voyez dans les entreprises que vous rencontrez.",
+    terrain_comprendre: "Une seule phrase, simple.",
+  } as Record<string, string>,
+  periode: {
+    debut: "Début",
+    fin: "Fin",
+    mois: "Mois (facultatif)",
+    annee: "Année",
+    sansMois: "Sans le mois",
+    sansAnnee: "Choisir l'année",
+    enCours: "C'est en cours (pas de fin)",
+    exemple: "Exemple : mars 2009 – juin 2024. Le mois est facultatif : l'année suffit.",
+    votrePeriode: "Votre période :",
+    secours: "Votre période, telle que vous l'aviez écrite",
+    secoursAide:
+      "Nous la gardons telle quelle. Choisissez dans les listes ci-dessous pour la remplacer.",
+    finAvantDebut: "La fin ne peut pas être avant le début. Vérifiez les dates.",
+  },
+  boutonPreparer: "Préparer ma page web",
   sousBouton:
     "Nous mettons vos réponses en forme, puis vous voyez votre page avant de l'envoyer à Axion-IA.com.",
   manque: "Il manque quelque chose avant de préparer votre page",
@@ -116,7 +148,7 @@ export const TEXTES_MA_PAGE_V2 = {
   accordTitre: "Votre page attend un nouvel accord",
   accordTexte:
     "Nous avons fait évoluer les pages et leur accord de publication. Vos réponses sont gardées. Quelques questions nouvelles complètent la page ; vous la voyez ensuite telle qu'elle sera publiée, avant de l'envoyer.",
-  refusAnnuler: "Finalement, je souhaite créer ma page",
+  refusAnnuler: "Finalement, je souhaite créer ma page web",
   erreurs: {
     prenom: "Indiquez votre prénom seulement, sans votre nom de famille.",
     presenteeComme: "Répondez « Une femme » ou « Un homme ».",
@@ -140,13 +172,14 @@ export const TEXTES_MA_PAGE_V2 = {
     limite: "Trop de tentatives. Réessayez dans une heure : vos réponses sont gardées.",
     erreur:
       "Votre page n'a pas pu être enregistrée de notre côté. Réessayez dans quelques minutes : vos réponses sont gardées.",
+    emprunt: "Cette action doit être faite par l'apporteur lui-même.",
     indisponible:
       "Cette demande n'est pas disponible pour le moment. Si vous pensez qu'il s'agit d'une erreur, écrivez-nous depuis votre espace.",
   } as Record<string, string>,
   /** Sous un champ trop court : « Encore N caractères ». */
   encore: (n: number) =>
     `Encore ${n} caractère${n > 1 ? "s" : ""} : quelques phrases de plus suffisent.`,
-  preparationTitre: "Nous préparons votre page",
+  preparationTitre: "Nous préparons votre page web",
   preparationTexte:
     "Nous mettons vos réponses en forme, sans en changer le sens. Cela prend en général moins d'une minute. Cette page se met à jour toute seule.",
   actualiser: "Actualiser",
@@ -154,7 +187,7 @@ export const TEXTES_MA_PAGE_V2 = {
     "Votre page est prête. Vous pouvez la regarder, la corriger si vous le souhaitez, puis l'envoyer à Axion-IA.com.",
   apercuRepli:
     "La mise en forme automatique n'a pas abouti. Votre page est montrée avec vos mots, tels que vous les avez écrits. Vous pouvez redemander une mise en forme, ou l'envoyer telle quelle.",
-  voirApercu: "Voir l'aperçu de ma page",
+  voirApercu: "Voir l'aperçu de ma page web",
   envoyer: "C'est bon pour moi, envoyer à Axion-IA.com",
   corriger: "Corriger un texte",
   redemander: "Redemander une mise en forme",
@@ -167,10 +200,26 @@ export const TEXTES_MA_PAGE_V2 = {
   } as Record<string, string>,
   modifier: "Modifier mes réponses",
   enRelecture:
-    "Merci. Votre page est chez Axion-IA.com. Nous vous écrivons dès qu'elle est en ligne.",
+    "Merci. Axion-IA.com relit votre page et vous prévient par e-mail dès qu'elle est en ligne.",
+  /** Titre de l'état « envoyée » (relecture par l'équipe). */
+  envoyeeTitre: "Envoyée à Axion-IA.com",
+  /** Lot 6 : 48 h après la demande, la page n'est pas encore en ligne. */
+  dernierRegard: "Votre page web demande un dernier regard de l'équipe d'Axion-IA.com.",
   revoirApercu: "Revoir l'aperçu",
   bandeauApercu: "Aperçu : votre page n'est pas encore en ligne.",
-  revenir: "← Revenir à Ma page",
+  vueChoix: "Voir l'aperçu sur",
+  /** Les 4 étapes visibles de Ma page web (décision de Will, 11/12/2026). */
+  etapes: ["Votre photo", "Votre prénom et quelques lignes", "L'aperçu", "Envoyer"],
+  etats: {
+    "a-faire": "À faire",
+    preparation: "En préparation",
+    apercu: "Aperçu prêt",
+    relecture: "En relecture",
+    "en-ligne": "En ligne",
+  },
+  vueOrdinateur: "Ordinateur",
+  vueMobile: "Mobile",
+  revenir: "← Revenir à Ma page web",
   precisionsTitre: "Axion-IA.com vous propose quelques précisions :",
   precisionsMot: "Un mot de Williams : ",
   nonRetenue: "Votre page n'a pas été retenue en l'état.",

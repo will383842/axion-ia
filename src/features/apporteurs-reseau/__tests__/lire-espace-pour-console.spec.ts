@@ -45,6 +45,7 @@ vi.mock("@/lib/prisma", () => {
   return {
     prisma: {
       apporteurReseau: { findUnique: (...a: unknown[]) => m.findUnique(...a), ...m.ecritures },
+      apporteurAvenant: { findMany: async () => [] },
       pieceApporteur: modele(),
       commissionApporteur: modele(),
       activityLog: modele(),

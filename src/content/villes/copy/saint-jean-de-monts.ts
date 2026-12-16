@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_JEAN_DE_MONTS_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Jean-de-Monts (85), grande station balnéaire de la côte vendéenne, rassemble près de 8 900 habitants à l'année. Plages immenses, forêt domaniale, haute densité touristique (campings, hôtels, résidences). Tissu de TPE et PME tourisme, commerce saisonnier, santé et services. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Saint-Jean-de-Monts (85), grande station balnéaire de la côte vendéenne, rassemble près de 8 900 habitants à l'année. Plages immenses, forêt domaniale, haute densité touristique (campings, hôtels, résidences). Tissu de TPE et PME tourisme, commerce saisonnier, santé et services. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Saint-Jean-de-Monts (85), grande station balnéaire de la côte vendéenne, rassemble près de 8 900 habitants à l'année. Plages immenses, forêt domaniale, haute densité touristique (campings, hôtels, résidences). Tissu de TPE et PME tourisme, commerce saisonnier, santé et services. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Saint-Jean-de-Monts (85), grande station balnéaire de la côte vendéenne, rassemble près de 8 900 habitants à l'année. Plages immenses, forêt domaniale, haute densité touristique (campings, hôtels, résidences). Tissu de TPE et PME tourisme, commerce saisonnier, santé et services. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean-de-Monts (85). Nous accompagnons tous types d'activités : TPE et PME touristiques, campings, hôteliers-restaurateurs, commerces saisonniers, thalasso et bien-être, services de proximité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean-de-Monts (85). Nous accompagnons tous types d'activités : TPE et PME touristiques, campings, hôteliers-restaurateurs, commerces saisonniers, thalasso et bien-être, services de proximité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean-de-Monts (85). Nous accompagnons tous types d'activités : TPE et PME touristiques, campings, hôteliers-restaurateurs, commerces saisonniers, thalasso et bien-être, services de proximité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean-de-Monts (85). Nous accompagnons tous types d'activités : TPE et PME touristiques, campings, hôteliers-restaurateurs, commerces saisonniers, thalasso et bien-être, services de proximité.",
   seoHook: "station balnéaire",
   ecosystemFr:
     "Saint-Jean-de-Monts est l'une des premières stations balnéaires de Vendée avec 8 km de plages et une forêt domaniale de 830 ha. Économie dominée par le tourisme : plus de 100 000 estivants en été, forte densité campings et résidences. Noirmoutier à 20 min, Challans à 15 min, Nantes à 1h.",
@@ -48,8 +48,8 @@ export const SAINT_JEAN_DE_MONTS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Jean-de-Monts et sur la côte vendéenne ?",
-      a: "Oui, Axion-IA intervient à Saint-Jean-de-Monts et sur toute la côte vendéenne (Noirmoutier, Saint-Hilaire-de-Riez, Les Sables-d'Olonne). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Jean-de-Monts et sur la côte vendéenne ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Jean-de-Monts et sur toute la côte vendéenne (Noirmoutier, Saint-Hilaire-de-Riez, Les Sables-d'Olonne). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les campings de Saint-Jean-de-Monts ?",

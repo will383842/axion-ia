@@ -11,10 +11,9 @@
  *
  * Réutilise l'existant : encadré chiffre clé = `aside.ax-stat` (déjà défini dans les prompts
  * des blogs), réponse directe = `<p data-aeo="answer">`, prix = jeton de `consigne-prix.ts`,
- * rendez-vous = `DUREE_RDV` de `content/offre.ts`.
+ * premier échange = sans durée annoncée.
  */
 
-import { DUREE_RDV } from "@/content/offre";
 import { lisibiliteV2Active, type EnvLisibiliteV2 } from "../quality/lisibilite-v2";
 
 /** Marqueur du bloc : sert à l'idempotence (jamais deux fois dans un même prompt). */
@@ -48,7 +47,7 @@ Le lecteur est le décideur du public visé (toute organisation : TPE, PME, ETI,
    - Chiffre clé : ${ENCADRES_LISIBILITE.chiffreCle} UNIQUEMENT si un chiffre figure dans les sources fournies, avec sa source ; sinon n'en mettez aucun.
 7. TRANSITIONS QUI RELANCENT : terminez chaque section par une phrase qui ouvre la suivante (une question, ou « Reste un point : … »). Pas de « En conclusion » au milieu du texte.
 8. CONCLUSION ACTIONNABLE : une dernière section « Par où commencer ? » avec 3 actions concrètes, à faire cette semaine, en liste numérotée <ol>, chacune commençant par un verbe, et seulement des actions de préparation faisables sans compétence technique (lister des tâches, choisir un usage, désigner un référent).
-9. APPEL À L'ACTION SANS PRIX : proposez, avec sobriété et sans pression, le Diagnostic IA gratuit de ${DUREE_RDV}, sans engagement, comme premier pas, puis la Journée IA d'Axion-IA UNIQUEMENT si une fiche Journée IA figure dans ce prompt ou dans la demande (citée sans montant) ; un seul paragraphe, aucune réservation ni paiement en ligne. Jamais de prix, de frais de déplacement, de promesse de résultat ni de délai chiffré hors des durées données plus haut.
+9. APPEL À L'ACTION SANS PRIX : proposez, avec sobriété et sans pression, le Diagnostic IA gratuit, sans engagement, comme premier pas, puis la Journée IA d'Axion-IA UNIQUEMENT si une fiche Journée IA figure dans ce prompt ou dans la demande (citée sans montant) ; un seul paragraphe, aucune réservation ni paiement en ligne. Jamais de prix, de frais de déplacement, de promesse de résultat ni de délai chiffré hors des durées données plus haut.
 10. HONNÊTETÉ : aucun chiffre sans source fournie, aucun faux témoignage, aucun témoignage ni cas client inventé, aucune promesse de gain. Écrivez « souvent », « selon les cas » plutôt que d'inventer un pourcentage.
 Vérification interne avant de répondre : relisez à voix haute ; coupez toute phrase de plus de 30 mots ; supprimez tout mot que le lecteur devrait chercher.`;
 

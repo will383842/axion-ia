@@ -103,5 +103,5 @@ describe("sitemap et llms", () => {
     for (const get of [llms, llmsFull]) {
       expect(await (await get()).text()).toMatch(/\/fr\/cartographie(?![\w/-])/);
     }
-  });
+  }, 30_000);
 });

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLEFONTAINE_COPY: VilleCopy = {
   pitchFr:
-    "Villefontaine (38), ville-centre de l'unité urbaine née de la ville nouvelle de L'Isle-d'Abeau, est à 24 km de Lyon dans l'aire urbaine lyonnaise. Tissu PME logistique (axe Lyon-Saint-Exupéry), industrie, TPE artisanat, commerces et services. Axion-IA y intervient pour tous types d'activités du Nord-Isère.",
+    "Villefontaine (38), ville-centre de l'unité urbaine née de la ville nouvelle de L'Isle-d'Abeau, est à 24 km de Lyon dans l'aire urbaine lyonnaise. Tissu PME logistique (axe Lyon-Saint-Exupéry), industrie, TPE artisanat, commerces et services. Axion-IA.com y intervient pour tous types d'activités du Nord-Isère.",
   pitchEn:
-    "Villefontaine (38), ville-centre de l'unité urbaine née de la ville nouvelle de L'Isle-d'Abeau, est à 24 km de Lyon dans l'aire urbaine lyonnaise. Tissu PME logistique (axe Lyon-Saint-Exupéry), industrie, TPE artisanat, commerces et services. Axion-IA y intervient pour tous types d'activités du Nord-Isère.",
+    "Villefontaine (38), ville-centre de l'unité urbaine née de la ville nouvelle de L'Isle-d'Abeau, est à 24 km de Lyon dans l'aire urbaine lyonnaise. Tissu PME logistique (axe Lyon-Saint-Exupéry), industrie, TPE artisanat, commerces et services. Axion-IA.com y intervient pour tous types d'activités du Nord-Isère.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villefontaine (38). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants centre-ville, indépendants et professions libérales, PME logistiques (axe Lyon-Saint-Exupéry), industriels et sous-traitants Nord-Isère, agriculteurs et services aux entreprises de l'aire urbaine lyonnaise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villefontaine (38). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants centre-ville, indépendants et professions libérales, PME logistiques (axe Lyon-Saint-Exupéry), industriels et sous-traitants Nord-Isère, agriculteurs et services aux entreprises de l'aire urbaine lyonnaise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villefontaine (38). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants centre-ville, indépendants et professions libérales, PME logistiques (axe Lyon-Saint-Exupéry), industriels et sous-traitants Nord-Isère, agriculteurs et services aux entreprises de l'aire urbaine lyonnaise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villefontaine (38). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants centre-ville, indépendants et professions libérales, PME logistiques (axe Lyon-Saint-Exupéry), industriels et sous-traitants Nord-Isère, agriculteurs et services aux entreprises de l'aire urbaine lyonnaise.",
   seoHook: "agglomération porte",
   ecosystemFr:
     "Villefontaine s'inscrit dans le tissu économique de la ville nouvelle de L'Isle-d'Abeau, intégrée à la Communauté d'agglomération Porte de l'Isère (CAPI) et à l'aire urbaine de Lyon. Proximité immédiate plateforme aéroportuaire Lyon-Saint-Exupéry (15 min) génère une activité logistique, services aux entreprises et industrielle dense. Tissu TPE artisanat BTP et commerces de proximité.",
@@ -48,8 +48,8 @@ export const VILLEFONTAINE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Villefontaine et CAPI ?",
-      a: "Oui, Axion-IA intervient à Villefontaine et toute la Communauté d'agglomération Porte de l'Isère (L'Isle-d'Abeau, Bourgoin-Jallieu, La Verpillière, Vaulx-Milieu). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Villefontaine et CAPI ?",
+      a: "Oui, Axion-IA.com intervient à Villefontaine et toute la Communauté d'agglomération Porte de l'Isère (L'Isle-d'Abeau, Bourgoin-Jallieu, La Verpillière, Vaulx-Milieu). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les opérateurs logistiques Saint-Exupéry ?",
@@ -61,7 +61,7 @@ export const VILLEFONTAINE_COPY: VilleCopy = {
     },
     {
       q: "Quels services pour les PME de la ville nouvelle de L'Isle-d'Abeau ?",
-      a: "Pour les PME tertiaires et industrielles de la CAPI (ville nouvelle), nous proposons les 5 services Axion-IA : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure.",
+      a: "Pour les PME tertiaires et industrielles de la CAPI (ville nouvelle), nous proposons les 5 services Axion-IA.com : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure.",
     },
     {
       q: "Comment se déroule une intervention ?",

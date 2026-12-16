@@ -1,5 +1,5 @@
 /**
- * KB Doctrines transverses & briefs cross-sectoriels — Axion-IA
+ * KB Doctrines transverses & briefs cross-sectoriels — Axion-IA.com
  * Sprint S+5 Phase B3 — 2026-05-20
  *
  * 6 entries : 2 doctrines internes, 2 briefs sectoriels, 1 FAQ AI Act, 1 template ROI.
@@ -18,10 +18,10 @@ export const DOCTRINES_CROSS_KB_ENTRIES: ReadonlyArray<SectorKbEntry> = [
     type: "doctrine",
     domain: "internal",
     audience: "will_only",
-    titleFr: "Doctrine — Zéro Lock-in Fournisseur IA chez Axion-IA",
-    titleEn: "Doctrine — Zero Vendor Lock-in at Axion-IA (internal)",
+    titleFr: "Doctrine — Zéro Lock-in Fournisseur IA chez Axion-IA.com",
+    titleEn: "Doctrine — Zero Vendor Lock-in at Axion-IA.com (internal)",
     summaryFr:
-      "Position officielle d'Axion-IA : toute recommandation IA doit garantir la portabilité des données et l'indépendance du client vis-à-vis d'un fournisseur unique. Cette doctrine guide chaque mission d'audit, d'intervention et d'implémentation.",
+      "Position officielle d'Axion-IA.com : toute recommandation IA doit garantir la portabilité des données et l'indépendance du client vis-à-vis d'un fournisseur unique. Cette doctrine guide chaque mission d'audit, d'intervention et d'implémentation.",
     bodyMarkdownFr: `## Définition du lock-in IA
 
 Le lock-in fournisseur désigne la situation dans laquelle une organisation devient techniquement ou contractuellement dépendante d'un acteur IA unique au point que le changement de fournisseur engendrerait des coûts disproportionnés (migration, réentraînement, perte de données historiques, incompatibilités API).
@@ -34,19 +34,19 @@ Trois formes principales sont identifiées dans le contexte IA d'entreprise :
 
 **3. API propriétaires opaques.** L'absence de documentation publique, de versioning sémantique et de garantie de stabilité crée une dépendance opérationnelle : les ruptures de contrat API (deprecations non annoncées, changements de comportement silencieux) exposent l'organisation à des arrêts de service non anticipés.
 
-## Principes Axion-IA
+## Principes Axion-IA.com
 
-**A — Recommandations agnostiques par défaut.** Axion-IA ne recommande pas un fournisseur IA unique lorsqu'une alternative ouverte ou multi-fournisseur permet d'atteindre les mêmes objectifs métier. Toute recommandation d'outil propriétaire doit être documentée avec une justification ROI explicite et un plan de sortie (exit plan) à 12 et 36 mois.
+**A — Recommandations agnostiques par défaut.** Axion-IA.com ne recommande pas un fournisseur IA unique lorsqu'une alternative ouverte ou multi-fournisseur permet d'atteindre les mêmes objectifs métier. Toute recommandation d'outil propriétaire doit être documentée avec une justification ROI explicite et un plan de sortie (exit plan) à 12 et 36 mois.
 
-**B — Contrats avec clause portabilité données.** Axion-IA exige, pour le compte de ses clients, que tout contrat SaaS IA souscrit dans le cadre d'une implémentation comporte une clause garantissant l'export des données dans un format ouvert (JSON, CSV, Parquet) sous 30 jours en cas de résiliation. Cette exigence s'aligne sur les obligations du Data Act UE (règlement 2023/2854, applicable aux services data B2B depuis septembre 2025).
+**B — Contrats avec clause portabilité données.** Axion-IA.com exige, pour le compte de ses clients, que tout contrat SaaS IA souscrit dans le cadre d'une implémentation comporte une clause garantissant l'export des données dans un format ouvert (JSON, CSV, Parquet) sous 30 jours en cas de résiliation. Cette exigence s'aligne sur les obligations du Data Act UE (règlement 2023/2854, applicable aux services data B2B depuis septembre 2025).
 
-**C — Open source quand pertinent.** Lorsque le contexte technique et les contraintes de sécurité le permettent (données sensibles, on-premise requis, budget limité), Axion-IA privilégie les modèles open weights (Mistral, LLaMA, Falcon) déployables en infrastructure propre. Ce choix élimine structurellement le lock-in d'API et réduit les coûts récurrents.
+**C — Open source quand pertinent.** Lorsque le contexte technique et les contraintes de sécurité le permettent (données sensibles, on-premise requis, budget limité), Axion-IA.com privilégie les modèles open weights (Mistral, LLaMA, Falcon) déployables en infrastructure propre. Ce choix élimine structurellement le lock-in d'API et réduit les coûts récurrents.
 
-**D — Surveillance active du marché.** Le marché IA évolue rapidement (cycles de 6-18 mois entre générations de modèles). Les recommandations Axion-IA incluent systématiquement une clause de révision annuelle des choix technologiques.
+**D — Surveillance active du marché.** Le marché IA évolue rapidement (cycles de 6-18 mois entre générations de modèles). Les recommandations Axion-IA.com incluent systématiquement une clause de révision annuelle des choix technologiques.
 
 ## Cas pratiques — Refus de partenariat fournisseur
 
-Axion-IA refuse tout accord commercial avec un fournisseur IA lorsque :
+Axion-IA.com refuse tout accord commercial avec un fournisseur IA lorsque :
 
 - Le partenariat imposerait de recommander exclusivement ce fournisseur, indépendamment de l'adéquation au besoin client.
 - Les termes d'utilisation du fournisseur autorisent le réentraînement sur les données client sans consentement explicite (violation RGPD).
@@ -85,10 +85,10 @@ Cette doctrine s'appuie sur le cadre juridique suivant :
     type: "doctrine",
     domain: "commercial",
     audience: "public",
-    titleFr: "Doctrine — Tarifs Publics vs Devis Opaque : Pourquoi Axion-IA Publie ses Prix",
-    titleEn: "Doctrine — Public Pricing vs Opaque Quotes: Why Axion-IA Publishes its Rates",
+    titleFr: "Doctrine — Tarifs Publics vs Devis Opaque : Pourquoi Axion-IA.com Publie ses Prix",
+    titleEn: "Doctrine — Public Pricing vs Opaque Quotes: Why Axion-IA.com Publishes its Rates",
     summaryFr:
-      "Axion-IA publie sa grille tarifaire pour les prestations standard. Cette page explique pourquoi cette transparence est un avantage concurrentiel et un acte de confiance envers les décideurs B2B.",
+      "Axion-IA.com publie sa grille tarifaire pour les prestations standard. Cette page explique pourquoi cette transparence est un avantage concurrentiel et un acte de confiance envers les décideurs B2B.",
     bodyMarkdownFr: `## Contexte : le marché du conseil IA sans prix affiché
 
 La très grande majorité des cabinets de conseil IA en France n'affiche aucun tarif public. La logique dominante est celle du « devis sur demande » systématique, qui contraint l'acheteur à entrer dans un cycle commercial (Diagnostic IA, proposition formelle, relance) avant d'obtenir la moindre indication de budget.
@@ -101,9 +101,9 @@ Cette pratique est compréhensible pour les projets complexes sur-mesure, où le
 
 **Réduction de la friction d'achat.** Selon les données Bpifrance sur les comportements d'achat B2B des PME et ETI (baromètre Bpifrance Le Lab 2023), 67 % des dirigeants de PME déclarent que l'absence de prix indicatif constitue un frein à l'initiation d'un processus d'achat dans les services professionnels. La transparence tarifaire réduit ce frein structurel.
 
-**Signal de confiance.** Publier ses prix est un engagement : Axion-IA s'engage à respecter la grille pour les périmètres standard, sans surprice en cours de mission. C'est un marqueur de professionnalisme aligné avec les pratiques des SaaS B2B (Stripe, Intercom, HubSpot publient des grilles détaillées) qui ont démontré que la transparence augmente les taux de conversion.
+**Signal de confiance.** Publier ses prix est un engagement : Axion-IA.com s'engage à respecter la grille pour les périmètres standard, sans surprice en cours de mission. C'est un marqueur de professionnalisme aligné avec les pratiques des SaaS B2B (Stripe, Intercom, HubSpot publient des grilles détaillées) qui ont démontré que la transparence augmente les taux de conversion.
 
-**Positionnement différenciant.** Sur le marché du conseil IA en France, afficher des prix clairs est encore rare. Ce choix positionne Axion-IA comme un acteur qui fait confiance à sa valeur créée plutôt qu'à l'opacité commerciale.
+**Positionnement différenciant.** Sur le marché du conseil IA en France, afficher des prix clairs est encore rare. Ce choix positionne Axion-IA.com comme un acteur qui fait confiance à sa valeur créée plutôt qu'à l'opacité commerciale.
 
 ## Comparatif : cabinets opaques vs SaaS transparents
 
@@ -111,13 +111,13 @@ Cette pratique est compréhensible pour les projets complexes sur-mesure, où le
 |---|---|---|
 | Cabinet traditionnel sans prix | Devis uniquement | Friction élevée, cycle long |
 | SaaS B2B (Stripe, HubSpot) | Grille publique complète | Qualification automatique |
-| **Axion-IA** | **Grille standard + devis grands comptes** | **Équilibre friction/qualif** |
+| **Axion-IA.com** | **Grille standard + devis grands comptes** | **Équilibre friction/qualif** |
 
-## Position Axion-IA
+## Position Axion-IA.com
 
 **Prestations standard** (audit IA, intervention secteur, diagnostic) : tarification par journée ou forfait, publiée sur le site. Ces prix s'appliquent directement pour les périmètres courants (PME, ETI).
 
-**Projets sur-mesure grands comptes** : devis établi après cadrage, sur la base de la grille standard proratisée au volume et à la complexité. Aucun tarif inventé en fonction du budget perçu du client — Axion-IA applique la même méthodologie de calcul indépendamment de la taille de l'organisation.
+**Projets sur-mesure grands comptes** : devis établi après cadrage, sur la base de la grille standard proratisée au volume et à la complexité. Aucun tarif inventé en fonction du budget perçu du client — Axion-IA.com applique la même méthodologie de calcul indépendamment de la taille de l'organisation.
 
 **Engagement transparence** : toute évolution tarifaire est publiée avec un préavis de 30 jours. Les contrats en cours ne sont pas affectés par une hausse de grille.
 
@@ -176,7 +176,7 @@ Points de vigilance :
 - **Traçabilité de la décision** : si un algorithme recommande une décision de vinification (date de vendange, assemblage), l'exploitant reste seul responsable de la conformité au cahier des charges. L'auditabilité de la décision IA est donc critique.
 - **Données sensibles** : les données de rendement par parcelle et les formules d'assemblage constituent des secrets commerciaux — les solutions cloud doivent garantir la confidentialité des données propriétaires.
 
-## Opportunités pour Axion-IA
+## Opportunités pour Axion-IA.com
 
 Les domaines viticoles haut-de-gamme sont des cibles pertinentes pour des missions d'audit IA (cartographie des usages existants, évaluation de la maturité data) et d'intervention (accompagnement à la sélection et déploiement d'outils de précision viticole). La contrainte AOC/AOP nécessite une expertise réglementaire spécifique intégrée à chaque mission.
 `,
@@ -239,9 +239,9 @@ La France dispose d'un écosystème ESR (Enseignement Supérieur et Recherche) d
 
 **Rapport Villani et stratégie nationale IA.** Le rapport Villani de 2018 « Donner un sens à l'intelligence artificielle » a fondé la stratégie nationale IA française, intégrant un volet ESR structurant (clusters 3IA, chaires IA, bourses ANRT). La stratégie IA 2.0 annoncée en 2021 amplifie ces investissements (~1,5 Md€ sur 5 ans).
 
-## Opportunités pour Axion-IA
+## Opportunités pour Axion-IA.com
 
-Les établissements ESR publics sont soumis aux règles de la commande publique (MAPA au-dessus de 40 k€ HT). Les missions Axion-IA les plus pertinentes dans ce secteur : audits des usages IA existants (conformité RGPD, intégrité des données), interventions de montée en compétence des équipes pédagogiques et administratives, et accompagnement à la rédaction de politiques d'usage de l'IA générative.
+Les établissements ESR publics sont soumis aux règles de la commande publique (MAPA au-dessus de 40 k€ HT). Les missions Axion-IA.com les plus pertinentes dans ce secteur : audits des usages IA existants (conformité RGPD, intégrité des données), interventions de montée en compétence des équipes pédagogiques et administratives, et accompagnement à la rédaction de politiques d'usage de l'IA générative.
 `,
     sources: [
       "https://www.inria.fr/fr/intelligence-artificielle-inria",
@@ -382,7 +382,7 @@ Ce template permet d'estimer le ROI d'un audit IA avant de prendre la décision 
 | Poste | Valeur à renseigner | Exemple ETI 200 sal. |
 |---|---|---|
 | Durée de l'audit (jours) | [ ] jours | 5 jours |
-| **Coût de l'audit Axion-IA** | sur devis | sur devis (parlons-en lors du rendez-vous gratuit de 45 minutes) |
+| **Coût de l'audit Axion-IA.com** | sur devis | sur devis (parlons-en lors d'un premier échange gratuit et sans engagement) |
 | Coût interne (temps équipe client) | [ ] jours × salaire chargé | 3 j × 500 € = 1 500 € |
 | **Investissement total** | **[ ]** | **[coût de l'audit] + 1 500 €** |
 
@@ -453,11 +453,11 @@ Au-delà des pénalités évitées, un audit IA produit une valeur de conformit�
 ## Mode d'emploi
 
 1. **Renseignez la Section A** avec le périmètre de l'audit souhaité.
-2. **Demandez votre devis Axion-IA** pour confirmer le tarif applicable à votre contexte.
-3. **Complétez les Sections B et C** lors du cadrage avec le consultant Axion-IA (les données nécessaires sont collectées lors de la réunion de lancement, sans accès aux systèmes).
+2. **Demandez votre devis Axion-IA.com** pour confirmer le tarif applicable à votre contexte.
+3. **Complétez les Sections B et C** lors du cadrage avec le consultant Axion-IA.com (les données nécessaires sont collectées lors de la réunion de lancement, sans accès aux systèmes).
 4. **Présentez la Section D** à votre direction pour appuyer la décision de démarrage.
 
-*Ce modèle est fourni à titre indicatif. Les estimations réelles dépendent de votre contexte organisationnel, technologique et réglementaire spécifique. Axion-IA ne garantit pas les montants indiqués dans la colonne "Exemple".*
+*Ce modèle est fourni à titre indicatif. Les estimations réelles dépendent de votre contexte organisationnel, technologique et réglementaire spécifique. Axion-IA.com ne garantit pas les montants indiqués dans la colonne "Exemple".*
 `,
     sources: [
       "https://www.ibm.com/reports/data-breach",

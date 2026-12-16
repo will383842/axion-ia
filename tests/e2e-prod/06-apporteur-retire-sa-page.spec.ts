@@ -14,11 +14,11 @@ test("page en ligne : l'espace propose le retrait et le QR code", async ({ page 
   test.skip(d.slug === null, "ESSAI_6_SLUG non fourni.");
   expect((await page.request.get(`/fr/equipe/${d.slug}`)).status()).toBe(200);
   await page.goto(d.maPage);
-  await expect(page.getByText("Votre page est en ligne.")).toBeVisible();
+  await expect(page.getByText("Votre page web est en ligne.")).toBeVisible();
   await expect(page.getByRole("link", { name: "Retirer ma page" })).toBeVisible();
   await expect(page.getByRole("link", { name: /Télécharger le QR code/ }).first()).toBeVisible();
   await page.getByRole("link", { name: "Retirer ma page" }).click();
-  await expect(page.getByRole("heading", { name: "Retirer ma page ?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Retirer ma page web ?" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Non, garder ma page" })).toBeVisible();
 });
 
@@ -41,7 +41,7 @@ test("retrait confirmé : 404 en moins d'une minute, absente des plans et du llm
 
   await page.goto(`${d.maPage}/retirer`);
   await page.getByRole("button", { name: /Oui, retirer ma (page|demande)/ }).click();
-  await expect(page.getByText("Votre page est retirée.")).toBeVisible();
+  await expect(page.getByText("Votre page web est retirée.")).toBeVisible();
 
   // Attendu après #3411 : 404 (et plus 308 vers /fr/equipe).
   await expect(async () => {

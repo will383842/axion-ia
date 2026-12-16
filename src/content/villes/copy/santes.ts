@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SANTES_COPY: VilleCopy = {
   pitchFr:
-    "Santes (59), commune résidentielle de l'agglomération Lille sud, entre Haubourdin et Wavrin, intégrée à la Métropole Européenne de Lille. Tissu économique : TPE et PME de services aux entreprises du sud lillois, artisanat, commerce de proximité, professions libérales, activités logistiques liées au canal de la Deûle et à la proximité de la zone commerciale Lomme-Englos. Axion-IA opère pour toutes les structures économiques de la commune du sud de la métropole lilloise.",
+    "Santes (59), commune résidentielle de l'agglomération Lille sud, entre Haubourdin et Wavrin, intégrée à la Métropole Européenne de Lille. Tissu économique : TPE et PME de services aux entreprises du sud lillois, artisanat, commerce de proximité, professions libérales, activités logistiques liées au canal de la Deûle et à la proximité de la zone commerciale Lomme-Englos. Axion-IA.com opère pour toutes les structures économiques de la commune du sud de la métropole lilloise.",
   pitchEn:
-    "Santes (59), commune résidentielle de l'agglomération Lille sud, entre Haubourdin et Wavrin, intégrée à la Métropole Européenne de Lille. Tissu économique : TPE et PME de services aux entreprises du sud lillois, artisanat, commerce de proximité, professions libérales, activités logistiques liées au canal de la Deûle et à la proximité de la zone commerciale Lomme-Englos. Axion-IA opère pour toutes les structures économiques de la commune du sud de la métropole lilloise.",
+    "Santes (59), commune résidentielle de l'agglomération Lille sud, entre Haubourdin et Wavrin, intégrée à la Métropole Européenne de Lille. Tissu économique : TPE et PME de services aux entreprises du sud lillois, artisanat, commerce de proximité, professions libérales, activités logistiques liées au canal de la Deûle et à la proximité de la zone commerciale Lomme-Englos. Axion-IA.com opère pour toutes les structures économiques de la commune du sud de la métropole lilloise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Santes (59). Nous accompagnons TPE et PME : prestataires de services B2B du sud lillois, artisans, commerçants, professions libérales et PME logistiques du canal de la Deûle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Santes (59). Nous accompagnons TPE et PME : prestataires de services B2B du sud lillois, artisans, commerçants, professions libérales et PME logistiques du canal de la Deûle.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Santes (59). Nous accompagnons TPE et PME : prestataires de services B2B du sud lillois, artisans, commerçants, professions libérales et PME logistiques du canal de la Deûle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Santes (59). Nous accompagnons TPE et PME : prestataires de services B2B du sud lillois, artisans, commerçants, professions libérales et PME logistiques du canal de la Deûle.",
   seoHook: "services aux & artisanat bâtiment",
   ecosystemFr:
     "Santes est une commune résidentielle du sud de la Métropole Européenne de Lille, entre Haubourdin et Wavrin, à proximité du canal de la Deûle. L'économie locale combine TPE et PME de services aux entreprises (conseil, informatique, gestion), artisanat du bâtiment, commerces de proximité, professions libérales et activités logistiques (canal de la Deûle, proximité zones d'activités Lomme-Englos et Seclin). Cadre périurbain recherché par les dirigeants lillois installés en sud métropole.",
@@ -48,8 +48,8 @@ export const SANTES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Santes et dans le sud de la métropole lilloise ?",
-      a: "Oui, Axion-IA intervient à Santes et dans tout le sud de la Métropole Européenne de Lille (Haubourdin, Wavrin, Seclin, Gondecourt, Don, Emmerin). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Santes et dans le sud de la métropole lilloise ?",
+      a: "Oui, Axion-IA.com intervient à Santes et dans tout le sud de la Métropole Européenne de Lille (Haubourdin, Wavrin, Seclin, Gondecourt, Don, Emmerin). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les professions libérales et TPE de services ?",
@@ -57,7 +57,7 @@ export const SANTES_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Santes  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du sud lillois, il identifie les cas d'usage IA à fort ROI pour votre activité (services, professions libérales, artisanat, commerce, logistique). Tarifs publics, sans engagement.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du sud lillois, il identifie les cas d'usage IA à fort ROI pour votre activité (services, professions libérales, artisanat, commerce, logistique). Tarifs publics, sans engagement.",
     },
     {
       q: "Quels services IA pour les PME logistiques du canal de la Deûle ?",

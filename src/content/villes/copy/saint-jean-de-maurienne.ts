@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_JEAN_DE_MAURIENNE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Jean-de-Maurienne (73), sous-préfecture de Savoie, est le centre de la vallée de la Maurienne — plus grande vallée alpine intra-européenne. Industrie aluminium historique, accès cols alpins majeurs (Galibier, Croix-de-Fer). Tissu industrie métallurgie, tourisme montagne, administration, TPE artisanat, commerces de vallée. Axion-IA accompagne entreprises et indépendants.",
+    "Saint-Jean-de-Maurienne (73), sous-préfecture de Savoie, est le centre de la vallée de la Maurienne — plus grande vallée alpine intra-européenne. Industrie aluminium historique, accès cols alpins majeurs (Galibier, Croix-de-Fer). Tissu industrie métallurgie, tourisme montagne, administration, TPE artisanat, commerces de vallée. Axion-IA.com accompagne entreprises et indépendants.",
   pitchEn:
-    "Saint-Jean-de-Maurienne (73), sous-préfecture de Savoie, est le centre de la vallée de la Maurienne — plus grande vallée alpine intra-européenne. Industrie aluminium historique, accès cols alpins majeurs (Galibier, Croix-de-Fer). Tissu industrie métallurgie, tourisme montagne, administration, TPE artisanat, commerces de vallée. Axion-IA accompagne entreprises et indépendants.",
+    "Saint-Jean-de-Maurienne (73), sous-préfecture de Savoie, est le centre de la vallée de la Maurienne — plus grande vallée alpine intra-européenne. Industrie aluminium historique, accès cols alpins majeurs (Galibier, Croix-de-Fer). Tissu industrie métallurgie, tourisme montagne, administration, TPE artisanat, commerces de vallée. Axion-IA.com accompagne entreprises et indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean-de-Maurienne (73). Nous accompagnons TPE et PME de la vallée de la Maurienne : industriels aluminium et métallurgie, acteurs du tourisme montagne et cols alpins, administration sous-préfectorale, artisans, commerçants et services de vallée.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean-de-Maurienne (73). Nous accompagnons TPE et PME de la vallée de la Maurienne : industriels aluminium et métallurgie, acteurs du tourisme montagne et cols alpins, administration sous-préfectorale, artisans, commerçants et services de vallée.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean-de-Maurienne (73). Nous accompagnons TPE et PME de la vallée de la Maurienne : industriels aluminium et métallurgie, acteurs du tourisme montagne et cols alpins, administration sous-préfectorale, artisans, commerçants et services de vallée.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean-de-Maurienne (73). Nous accompagnons TPE et PME de la vallée de la Maurienne : industriels aluminium et métallurgie, acteurs du tourisme montagne et cols alpins, administration sous-préfectorale, artisans, commerçants et services de vallée.",
   seoHook: "industrie aluminium & tourisme montagne",
   ecosystemFr:
     "Saint-Jean-de-Maurienne est la sous-préfecture de Savoie et le centre de la vallée de la Maurienne, plus grande vallée alpine intra-européenne. Historiquement marquée par l'industrie de l'aluminium, la ville est aussi la porte d'accès aux cols alpins majeurs (Galibier, Croix-de-Fer, col du Télégraphe). Tissu industriel métallurgie, tourisme montagne/cyclisme, administration, TPE artisanat et commerces de vallée.",
@@ -48,8 +48,8 @@ export const SAINT_JEAN_DE_MAURIENNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Jean-de-Maurienne et en Maurienne ?",
-      a: "Oui, Axion-IA intervient à Saint-Jean-de-Maurienne et dans toute la vallée de la Maurienne (Saint-Michel-de-Maurienne, Modane, La Chambre, Saint-Étienne-de-Cuines, Valloire). Couverture étendue jusqu'à la frontière italienne.",
+      q: "Axion-IA.com intervient-il à Saint-Jean-de-Maurienne et en Maurienne ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Jean-de-Maurienne et dans toute la vallée de la Maurienne (Saint-Michel-de-Maurienne, Modane, La Chambre, Saint-Étienne-de-Cuines, Valloire). Couverture étendue jusqu'à la frontière italienne.",
     },
     {
       q: "Travaillez-vous avec les industriels aluminium et métallurgie ?",

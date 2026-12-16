@@ -6,15 +6,18 @@
 import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-carte-visite";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 import { mesCommissionsActive } from "@/features/apporteurs-reseau/interrupteur-mes-commissions";
+import { changementEmailActif } from "@/features/apporteurs-reseau/interrupteur-changement-email";
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
 
 import { seDeconnecterAction } from "./actions-deconnexion";
 import { CadreV10 } from "./_v10/CadreV10";
+import { LiensLegaux } from "./_communs/LiensLegaux";
 import { icone } from "./Coquille";
 import { estConsole, lienOnglet, type ContexteEspace } from "./_vues/contexte";
 import {
   MENU_COURT,
+  MENU_DOCUMENTS_RENOMME,
   MENU_LONG,
   ONGLETS,
   SOUS_ONGLETS,
@@ -107,6 +110,9 @@ export function entreeDuMenu(actif: Onglet): OngletMenu {
 
 function libelleMenu(o: Onglet, court: boolean): string {
   if (!menuSimplifie()) return ONGLETS[o];
+  if (o === "documents" && changementEmailActif()) {
+    return court ? MENU_DOCUMENTS_RENOMME.court : MENU_DOCUMENTS_RENOMME.long;
+  }
   return (court ? MENU_COURT : MENU_LONG)[o as OngletMenu] ?? ONGLETS[o];
 }
 
@@ -270,6 +276,8 @@ export function EspaceCadre(p: {
   jeton?: string;
   prenom: string;
   titre: string;
+  /** Une ligne sous le titre (« Ma page web : pour booster votre visibilité »). */
+  sousTitre?: string;
   /**
    * Absent : l'espace de l'apporteur, rendu exactement comme avant. `console` : la vue
    * administrateur en lecture seule : aucun formulaire, aucune déconnexion, liens sous
@@ -281,7 +289,7 @@ export function EspaceCadre(p: {
   children: React.ReactNode;
 }): React.JSX.Element {
   if (espaceV10Pour(p.id)) return <CadreV10 {...p} />; // V10 : interrupteur éteint = ce fichier tel quel
-  const { actif, id, prenom, titre, contexte, ongletsSansLien = [], children } = p;
+  const { actif, id, prenom, titre, sousTitre, contexte, ongletsSansLien = [], children } = p;
   const base = contexte?.base ?? p.base;
   const enConsole = contexte !== undefined && estConsole(contexte);
   // Hors console, `jeton` vient de l'apporteur ; en console, on n'en lit jamais.
@@ -290,7 +298,7 @@ export function EspaceCadre(p: {
   const lien = (o: Onglet): string | null =>
     enConsole && ongletsSansLien.includes(o) ? null : CHEMIN[o];
   const visibles = ongletsVisibles();
-  // Les onglets du bas : tout sauf factures, aide, « Ma page » et « Supports » (six au plus, toujours ;
+  // Les onglets du bas : tout sauf factures, aide, « Ma page web » et « Supports » (six au plus, toujours ;
   // « Supports » vit dans la colonne d'ordinateur et se rejoint depuis « Documents » sur téléphone).
   const simplifie = menuSimplifie();
   // Menu simplifié : « Ma page web » (DS-27) reste HORS de la barre du bas, qui garde quatre cases :
@@ -391,7 +399,7 @@ export function EspaceCadre(p: {
                 avecMapageEnTete && "max-[399px]:px-1",
               )}
             >
-              {MENU_COURT.documents}
+              {changementEmailActif() ? MENU_DOCUMENTS_RENOMME.court : MENU_COURT.documents}
             </a>
           ) : null}
           {simplifie ? null : visibles.includes("factures") && lien("factures") !== null ? (
@@ -440,6 +448,7 @@ export function EspaceCadre(p: {
         >
           {titre}
         </h1>
+        {sousTitre ? <p className="text-fg-soft mt-1 text-[16px]">{sousTitre}</p> : null}
         {sousOnglets.length > 1 ? (
           <nav aria-label={SOUS_ONGLETS.titre} className="mt-4 flex flex-wrap gap-2">
             {sousOnglets.map((o) =>
@@ -464,6 +473,8 @@ export function EspaceCadre(p: {
           </nav>
         ) : null}
         {children}
+        {/* Les pages légales, sans fuite du lien personnel. */}
+        {enConsole ? null : <LiensLegaux className="border-border mt-10 border-t pt-4" />}
       </main>
 
       {/* Téléphone : les onglets du bas, sans factures ni aide. */}

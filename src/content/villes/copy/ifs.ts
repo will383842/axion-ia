@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const IFS_COPY: VilleCopy = {
   pitchFr:
-    "Ifs (14), commune de l'agglomération de Caen sud dans le Calvados, est une ville résidentielle dynamique en forte croissance démographique. Tissu TPE artisans BTP, PME services aux entreprises, commerces zones commerciales, professions libérales, indépendants. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Ifs (14), commune de l'agglomération de Caen sud dans le Calvados, est une ville résidentielle dynamique en forte croissance démographique. Tissu TPE artisans BTP, PME services aux entreprises, commerces zones commerciales, professions libérales, indépendants. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Ifs (14), commune de l'agglomération de Caen sud dans le Calvados, est une ville résidentielle dynamique en forte croissance démographique. Tissu TPE artisans BTP, PME services aux entreprises, commerces zones commerciales, professions libérales, indépendants. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Ifs (14), commune de l'agglomération de Caen sud dans le Calvados, est une ville résidentielle dynamique en forte croissance démographique. Tissu TPE artisans BTP, PME services aux entreprises, commerces zones commerciales, professions libérales, indépendants. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ifs (14). Nous accompagnons tous types d'activités : TPE artisans BTP, PME services aux entreprises de l'agglomération caennaise, commerçants zones commerciales sud Caen, professions libérales, indépendants et prestataires du secteur tertiaire.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ifs (14). Nous accompagnons tous types d'activités : TPE artisans BTP, PME services aux entreprises de l'agglomération caennaise, commerçants zones commerciales sud Caen, professions libérales, indépendants et prestataires du secteur tertiaire.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ifs (14). Nous accompagnons tous types d'activités : TPE artisans BTP, PME services aux entreprises de l'agglomération caennaise, commerçants zones commerciales sud Caen, professions libérales, indépendants et prestataires du secteur tertiaire.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ifs (14). Nous accompagnons tous types d'activités : TPE artisans BTP, PME services aux entreprises de l'agglomération caennaise, commerçants zones commerciales sud Caen, professions libérales, indépendants et prestataires du secteur tertiaire.",
   seoHook: "services aux & commerce zones",
   ecosystemFr:
     "Ifs est une commune de l'agglomération caennaise sud, en forte croissance démographique. Zones commerciales et d'activités attractives (Ifs–Fleury). Tissu TPE artisans BTP, PME services aux entreprises, commerces, professions libérales, indépendants. Proximité immédiate Caen centre et campus universitaire.",
@@ -48,8 +48,8 @@ export const IFS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Ifs et sud agglomération Caen ?",
-      a: "Oui, Axion-IA intervient à Ifs et toute l'agglomération caennaise sud (Fleury-sur-Orne, Cormelles-le-Royal, Mondeville, Hérouville-Saint-Clair). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Ifs et sud agglomération Caen ?",
+      a: "Oui, Axion-IA.com intervient à Ifs et toute l'agglomération caennaise sud (Fleury-sur-Orne, Cormelles-le-Royal, Mondeville, Hérouville-Saint-Clair). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME tertiaires de l'agglomération caennaise ?",

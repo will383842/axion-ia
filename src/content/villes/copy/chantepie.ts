@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHANTEPIE_COPY: VilleCopy = {
   pitchFr:
-    "Chantepie (35), commune résidentielle au sud-est de Rennes en Ille-et-Vilaine, accueille des zones d'activités tertiaires dynamiques en périphérie immédiate de la métropole. Tissu de TPE/PME tertiaires, services aux entreprises, artisans BTP, commerces et professions libérales. Axion-IA accompagne tout le tissu professionnel local du sud-est rennais.",
+    "Chantepie (35), commune résidentielle au sud-est de Rennes en Ille-et-Vilaine, accueille des zones d'activités tertiaires dynamiques en périphérie immédiate de la métropole. Tissu de TPE/PME tertiaires, services aux entreprises, artisans BTP, commerces et professions libérales. Axion-IA.com accompagne tout le tissu professionnel local du sud-est rennais.",
   pitchEn:
-    "Chantepie (35), commune résidentielle au sud-est de Rennes en Ille-et-Vilaine, accueille des zones d'activités tertiaires dynamiques en périphérie immédiate de la métropole. Tissu de TPE/PME tertiaires, services aux entreprises, artisans BTP, commerces et professions libérales. Axion-IA accompagne tout le tissu professionnel local du sud-est rennais.",
+    "Chantepie (35), commune résidentielle au sud-est de Rennes en Ille-et-Vilaine, accueille des zones d'activités tertiaires dynamiques en périphérie immédiate de la métropole. Tissu de TPE/PME tertiaires, services aux entreprises, artisans BTP, commerces et professions libérales. Axion-IA.com accompagne tout le tissu professionnel local du sud-est rennais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chantepie (35). Nous accompagnons TPE et PME : entreprises tertiaires des zones d'activités sud-est rennais, services aux entreprises, artisans BTP, commerçants, professions libérales et indépendants de Rennes Métropole sud.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chantepie (35). Nous accompagnons TPE et PME : entreprises tertiaires des zones d'activités sud-est rennais, services aux entreprises, artisans BTP, commerçants, professions libérales et indépendants de Rennes Métropole sud.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chantepie (35). Nous accompagnons TPE et PME : entreprises tertiaires des zones d'activités sud-est rennais, services aux entreprises, artisans BTP, commerçants, professions libérales et indépendants de Rennes Métropole sud.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chantepie (35). Nous accompagnons TPE et PME : entreprises tertiaires des zones d'activités sud-est rennais, services aux entreprises, artisans BTP, commerçants, professions libérales et indépendants de Rennes Métropole sud.",
   seoHook: "tertiaires services & bureaux d'études",
   ecosystemFr:
     "Chantepie est une commune périurbaine au sud-est immédiat de Rennes, intégrée à Rennes Métropole. Forte croissance démographique, zones d'activités tertiaires (services B2B, bureaux d'études, informatique), TPE artisanat BTP portées par la pression immobilière, commerces de proximité, professions libérales. Desserte métro ligne b (station Chantepie-Rosa Parks) et rocade sud de Rennes.",
@@ -48,8 +48,8 @@ export const CHANTEPIE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Chantepie ?",
-      a: "Oui, Axion-IA intervient à Chantepie et dans tout le sud-est de Rennes Métropole (Vern-sur-Seiche, Cesson-Sévigné, Noyal-Châtillon-sur-Seiche). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Chantepie ?",
+      a: "Oui, Axion-IA.com intervient à Chantepie et dans tout le sud-est de Rennes Métropole (Vern-sur-Seiche, Cesson-Sévigné, Noyal-Châtillon-sur-Seiche). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les PME tertiaires de Chantepie ?",
@@ -57,7 +57,7 @@ export const CHANTEPIE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Chantepie  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du sud-est rennais, il identifie les cas d'usage IA à fort ROI pour votre activité (tertiaire, BTP, informatique, professions libérales). Tarifs publics.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du sud-est rennais, il identifie les cas d'usage IA à fort ROI pour votre activité (tertiaire, BTP, informatique, professions libérales). Tarifs publics.",
     },
     {
       q: "Travaillez-vous avec les entreprises informatiques du secteur ?",

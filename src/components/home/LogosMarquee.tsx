@@ -21,7 +21,7 @@ interface LogosMarqueeProps {
 //   - <section aria-labelledby> avec heading sr-only
 //   - <ul role="list"> + role="listitem" sur chaque entry
 //   - <figure>/<figcaption sr-only> par logo (sémantique image+légende)
-//   - alt text descriptif riche (nom + statut "client Axion-IA")
+//   - alt text descriptif riche (nom + statut "client Axion-IA.com")
 //   - data-client attribute pour analytics tracking
 //   - aria-hidden=false (logos = contenu informatif, pas décoratif)
 //   - sizes hint pour next/image (même si SVG, optimise les variants)
@@ -32,7 +32,7 @@ export function LogosMarquee({ logos, className }: LogosMarqueeProps) {
   return (
     <ul
       role="list"
-      aria-label={`Logos de ${logos.length} entreprises clientes d'Axion-IA`}
+      aria-label={`Logos de ${logos.length} entreprises clientes d'Axion-IA.com`}
       className={cn(
         "grid items-center justify-items-center gap-x-3 gap-y-4 sm:gap-x-4 sm:gap-y-5",
         "grid-cols-4 sm:grid-cols-5",
@@ -48,7 +48,7 @@ export function LogosMarquee({ logos, className }: LogosMarqueeProps) {
           <figure className="flex h-full w-full items-center justify-center">
             <Image
               src={logo.src}
-              alt={`Logo ${logo.name} — entreprise cliente d'Axion-IA`}
+              alt={`Logo ${logo.name} — entreprise cliente d'Axion-IA.com`}
               width={logo.width ?? 200}
               height={logo.height ?? 60}
               loading="lazy"

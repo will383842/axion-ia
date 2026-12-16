@@ -20,9 +20,12 @@ beforeEach(() => viderCachePlans());
 
 const H = "https://axion-ia.com";
 const URL1 = `${H}/fr/blog/mon-article`;
-const LD = `<script type="application/ld+json">{"@type":"Article"}</script>`;
+// N11 : toute page de contenu porte désormais un fil d'Ariane dont le dernier élément est sa propre adresse.
+const ldPour = (u: string) =>
+  `<script type="application/ld+json">{"@graph":[{"@type":"Article"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"${H}/fr"},{"@type":"ListItem","position":2,"name":"Article","item":"${u}"}]}]}</script>`;
+const LD = ldPour(URL1);
 const page = (o: { robots?: string; canon?: string; ld?: string } = {}) =>
-  `<html><head>${o.robots ? `<meta name="robots" content="${o.robots}">` : ""}<link rel="canonical" href="${o.canon ?? URL1}">${o.ld ?? LD}</head><body></body></html>`;
+  `<html><head>${o.robots ? `<meta name="robots" content="${o.robots}">` : ""}<link rel="canonical" href="${o.canon ?? URL1}">${o.ld ?? ldPour(o.canon ?? URL1)}</head><body></body></html>`;
 const plan = (...urls: string[]) =>
   `<urlset>${urls.map((u) => `<url><loc>${u}</loc></url>`).join("")}</urlset>`;
 const ok = (corps: string, enTeteRobots: string | null = null): ReponseLue => ({

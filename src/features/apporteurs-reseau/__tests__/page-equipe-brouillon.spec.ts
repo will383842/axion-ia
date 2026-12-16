@@ -111,6 +111,40 @@ describe("nettoyerReponses", () => {
   });
 });
 
+describe("choix « En quelques clics » (A1)", () => {
+  const CHOIX = {
+    types_entreprises: "artisans ; PME",
+    qualites: "l'écoute ; la rigueur",
+    facon_travailler: "par téléphone",
+  };
+  it("nettoyerReponses garde les trois listes de choix, et retire toujours les clés inconnues", () => {
+    const r = nettoyerReponses({ prenom: "Camille", ...CHOIX, inconnue: "x", linkedin: "y" });
+    expect(r).toEqual({ prenom: "Camille", ...CHOIX });
+  });
+  it("tronque un choix à 300 signes", () => {
+    expect(nettoyerReponses({ qualites: "a".repeat(400) })["qualites"]).toHaveLength(300);
+  });
+  it("enregistrerBrouillon écrit les choix dans la ligne", async () => {
+    await enregistrerBrouillon(ID, { reponses: { ...CHOIX }, afficherVille: false });
+    expect(m.upsert.mock.calls[0]![0].update.reponses).toEqual(CHOIX);
+  });
+});
+
+describe("le texte seul n'efface jamais la photo (A6)", () => {
+  it("photo absente : ni photoChemin ni photoAvertissement dans l'écriture, aucun fichier retiré", async () => {
+    m.findUnique.mockResolvedValue({ photoChemin: "brouillons/existante.jpg" });
+    await enregistrerBrouillon(ID, {
+      reponses: { prenom: "Camille" },
+      afficherVille: false,
+      photo: null,
+    });
+    const { update } = m.upsert.mock.calls[0]![0];
+    expect(update).not.toHaveProperty("photoChemin");
+    expect(update).not.toHaveProperty("photoAvertissement");
+    expect(m.traiter).not.toHaveBeenCalled();
+  });
+});
+
 describe("enregistrerBrouillon", () => {
   it("écrit la photo sous racinePrivee()/brouillons/<uuid>.<ext> et l'ancienne est retirée du disque", async () => {
     await enregistrerBrouillon(ID, {

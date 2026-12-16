@@ -22,7 +22,7 @@ export const PATH = "/cartographie";
 
 export { DATE_MISE_A_JOUR_CARTOGRAPHIE };
 
-export const TITRE = "Cartographie IA de l’entreprise, sur place · Axion-IA";
+export const TITRE = "Cartographie IA de l’entreprise, sur place · Axion-IA.com";
 
 /** Définition en une phrase : première ligne de la page, de la meta description et de l'extrait. */
 export const DEFINITION = DEFINITION_CARTOGRAPHIE;
@@ -31,7 +31,7 @@ export const DESCRIPTION_META =
   "La cartographie IA passe votre entreprise en revue service par service, dans vos locaux, et repère vos gains. Le rapport les chiffre en heures et en euros.";
 
 export const OG_IMAGE_ALT =
-  "La cartographie de l’entreprise d’Axion-IA : service par service, gains classés par priorité";
+  "La cartographie de l’entreprise d’Axion-IA.com : service par service, gains classés par priorité";
 
 /** « Par vos tâches, pas par un outil », tel que la FAQ de l'accueil le dit. */
 const REPONSE_COMMENCER =

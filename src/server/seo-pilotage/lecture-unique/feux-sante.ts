@@ -11,6 +11,8 @@
  */
 import type { LigneTache, VueAujourdhui } from "../ecran/aujourdhui";
 import type { VueInventaire } from "./inventaire";
+import { formaterDollars, type JournalEquipe } from "./depenses";
+import { PLAFOND_MENSUEL_EQUIPE_USD } from "./plafonds-equipe";
 import {
   CATALOGUE_TACHES,
   NON_VERIFIE_DEPENSES,
@@ -28,7 +30,8 @@ export type CleDomaine =
   | "equipe"
   | "depenses"
   | "inventaire"
-  | "ecarts";
+  | "ecarts"
+  | "depenses-equipe";
 
 export interface FeuSante {
   readonly cle: CleDomaine;
@@ -196,7 +199,116 @@ function lireEcarts(inventaire: VueInventaire | null | undefined): Lecture {
   return { etat: "ok", constat: "Aucun écart sur les adresses à indexer." };
 }
 
+/** Une dépense non soldée depuis plus de 3 h est un signal (le runner a pu être tué). */
+export const HEURES_NON_SOLDEE_SIGNAL = 3;
+/** Part du plafond du mois à partir de laquelle le feu passe à « attention ». */
+export const PART_MOIS_ATTENTION = 0.7;
+
+const dollars = formaterDollars;
+
+/**
+ * Feu « Dépenses de l'équipe » (L8). `null` = table absente ou illisible : « indisponible »,
+ * jamais vert. Rouge : dépassement ou plafond atteint. Orange : ≥ 70 % du mois ou une ligne non
+ * soldée depuis plus de 3 h. Vert : le reste (lecture réussie).
+ */
+export function construireFeuEquipe(journal: JournalEquipe | null): FeuSante {
+  const base = {
+    cle: "depenses-equipe" as const,
+    titre: "Dépenses de l'équipe",
+    onglet: "depenses",
+  };
+  if (journal === null) {
+    return {
+      ...base,
+      etat: "indisponible",
+      constat: "Les dépenses de l'équipe n'ont pas pu être lues : pas de relevé.",
+      derniereReussite: null,
+    };
+  }
+  const plafondMois = PLAFOND_MENSUEL_EQUIPE_USD * 10000;
+  if (journal.depassements.length > 0) {
+    return {
+      ...base,
+      etat: "alerte",
+      constat: "Une dépense a dépassé sa réservation : vérifier le détail dans l'onglet Dépenses.",
+      derniereReussite: null,
+    };
+  }
+  // Rouge seulement pour le plafond du MOIS. Le plafond par passage (30 $) égale celui du jour : une
+  // réservation normale en cours viderait le reste du jour sans que rien ne soit anormal. Jour ou
+  // semaine atteint, une fois le passage soldé : orange (réserve Opus de la relecture du 09/12).
+  if (journal.restantMoisUnites === 0) {
+    return {
+      ...base,
+      etat: "alerte",
+      constat: "Le plafond du mois de l'équipe est atteint : plus aucune dépense n'est accordée.",
+      derniereReussite: null,
+    };
+  }
+  if (
+    journal.nonSoldees.length === 0 &&
+    (journal.restantJourUnites === 0 || journal.restantSemaineUnites === 0)
+  ) {
+    return {
+      ...base,
+      etat: "attention",
+      constat:
+        "Le plafond du jour ou de la semaine de l'équipe est atteint : plus de dépense jusqu'à la prochaine période.",
+      derniereReussite: null,
+    };
+  }
+  const vieilles = journal.nonSoldees.filter(
+    (n) => n.ageHeures === null || n.ageHeures >= HEURES_NON_SOLDEE_SIGNAL,
+  );
+  if (vieilles.length > 0) {
+    return {
+      ...base,
+      etat: "attention",
+      constat: `${vieilles.length} dépense${vieilles.length > 1 ? "s" : ""} non soldée${vieilles.length > 1 ? "s" : ""} depuis plus de ${HEURES_NON_SOLDEE_SIGNAL} h, comptée${vieilles.length > 1 ? "s" : ""} au maximum.`,
+      derniereReussite: null,
+    };
+  }
+  if (journal.moisUnites >= plafondMois * PART_MOIS_ATTENTION) {
+    return {
+      ...base,
+      etat: "attention",
+      constat: `${dollars(journal.moisUnites)} dépensés ce mois-ci sur ${dollars(plafondMois)} : 70 % du plafond atteint.`,
+      derniereReussite: null,
+    };
+  }
+  return {
+    ...base,
+    etat: "ok",
+    constat: journal.aucunPassagePaye
+      ? "Aucun passage payé ce mois-ci."
+      : `${dollars(journal.moisUnites)} dépensés ce mois-ci sur ${dollars(plafondMois)}.`,
+    derniereReussite: null,
+  };
+}
+
+/** L'unique « À faire » de l'équipe : la plus ancienne dépense non soldée depuis plus de 3 h. */
+export function texteAFaireEquipe(journal: JournalEquipe | null): string | null {
+  if (journal === null) return null;
+  const vieilles = journal.nonSoldees
+    .filter((n) => n.ageHeures === null || n.ageHeures >= HEURES_NON_SOLDEE_SIGNAL)
+    .sort((a, b) => (b.ageHeures ?? Infinity) - (a.ageHeures ?? Infinity));
+  const n = vieilles[0];
+  if (!n) return null;
+  return `Une dépense n'a pas été soldée : vérifier le passage ${n.runId ?? "inconnu"}.`;
+}
+
 export function construireFeuxSante(
+  vue: Pick<VueAujourdhui, "problemes" | "nonVerifie" | "taches">,
+  maintenantIso: string,
+  inventaire?: VueInventaire | null,
+  /** `undefined` = non chargé (éditeur, ou onglet autre) : aucun feu d'argent. `null` = illisible. */
+  equipe?: JournalEquipe | null,
+): ReadonlyArray<FeuSante> {
+  const feux = construireFeuxDomaines(vue, maintenantIso, inventaire);
+  return equipe === undefined ? feux : [...feux, construireFeuEquipe(equipe)];
+}
+
+function construireFeuxDomaines(
   vue: Pick<VueAujourdhui, "problemes" | "nonVerifie" | "taches">,
   maintenantIso: string,
   inventaire?: VueInventaire | null,

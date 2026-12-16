@@ -32,7 +32,7 @@ import {
   lettresVivantes,
   M,
   missionAcceptee,
-  SCAN_FICTIF,
+  SCAN_PDF_FICTIF,
   signerConvention,
   signerMaLettre,
 } from "../fixtures/formateurs/missions-gestes";
@@ -202,7 +202,7 @@ test.describe("@formateurs E34 — signatures", () => {
             documentGenereId: id,
             porteur,
             methode,
-            ...(methode === "papier_scanne" ? { imageDataUrl: SCAN_FICTIF } : {}),
+            ...(methode === "papier_scanne" ? { scanPdf: { octets: SCAN_PDF_FICTIF } } : {}),
             partiesRequises: ["sous_traitant", "axionia"],
           },
         ]);
@@ -290,7 +290,7 @@ test.describe("@formateurs E34 — signatures", () => {
           signataire: { nom: "Camille Image", email },
         },
         methode: "papier_scanne",
-        imageDataUrl: SCAN_FICTIF,
+        scanPdf: { octets: SCAN_PDF_FICTIF },
         partiesRequises: ["beneficiaire"],
       },
     ]);

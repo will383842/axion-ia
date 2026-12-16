@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LANGUIDIC_COPY: VilleCopy = {
   pitchFr:
-    "Languidic (56), vaste commune de l'arrière-pays lorientais réputée pour son agriculture et son terroir, accueille un tissu de TPE/PME agricoles, agroalimentaires, artisans BTP, commerces, professions libérales et entreprises tertiaires du bassin lorientais. Axion-IA y intervient pour tous types d'activités de l'agglomération de Lorient.",
+    "Languidic (56), vaste commune de l'arrière-pays lorientais réputée pour son agriculture et son terroir, accueille un tissu de TPE/PME agricoles, agroalimentaires, artisans BTP, commerces, professions libérales et entreprises tertiaires du bassin lorientais. Axion-IA.com y intervient pour tous types d'activités de l'agglomération de Lorient.",
   pitchEn:
-    "Languidic (56), vaste commune de l'arrière-pays lorientais réputée pour son agriculture et son terroir, accueille un tissu de TPE/PME agricoles, agroalimentaires, artisans BTP, commerces, professions libérales et entreprises tertiaires du bassin lorientais. Axion-IA y intervient pour tous types d'activités de l'agglomération de Lorient.",
+    "Languidic (56), vaste commune de l'arrière-pays lorientais réputée pour son agriculture et son terroir, accueille un tissu de TPE/PME agricoles, agroalimentaires, artisans BTP, commerces, professions libérales et entreprises tertiaires du bassin lorientais. Axion-IA.com y intervient pour tous types d'activités de l'agglomération de Lorient.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Languidic (56). Nous accompagnons TPE et PME : exploitations agricoles, PME agroalimentaires, artisans BTP, commerçants, professions libérales et entreprises tertiaires de l'arrière-pays lorientais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Languidic (56). Nous accompagnons TPE et PME : exploitations agricoles, PME agroalimentaires, artisans BTP, commerçants, professions libérales et entreprises tertiaires de l'arrière-pays lorientais.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Languidic (56). Nous accompagnons TPE et PME : exploitations agricoles, PME agroalimentaires, artisans BTP, commerçants, professions libérales et entreprises tertiaires de l'arrière-pays lorientais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Languidic (56). Nous accompagnons TPE et PME : exploitations agricoles, PME agroalimentaires, artisans BTP, commerçants, professions libérales et entreprises tertiaires de l'arrière-pays lorientais.",
   seoHook: "agriculture élevage & agroalimentaire terroir",
   ecosystemFr:
     "Languidic se situe dans l'arrière-pays lorientais, à 20 km au nord-est de Lorient, dans l'agglomération Lorient Agglomération. Commune rurale étendue (8 042 habitants) au terroir agricole reconnu (élevage, céréales, légumes), elle bénéficie de la proximité du pôle économique lorientais. Tissu économique : exploitations agricoles, PME agroalimentaires, TPE artisans BTP, commerces de proximité, professions libérales et entreprises tertiaires liées au bassin lorientais.",
@@ -48,8 +48,8 @@ export const LANGUIDIC_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Languidic et dans l'agglomération de Lorient ?",
-      a: "Oui, Axion-IA intervient à Languidic et dans toute Lorient Agglomération (Lorient, Hennebont, Lanester, Caudan, Plœmeur), y compris l'arrière-pays lorientais.",
+      q: "Axion-IA.com intervient-il à Languidic et dans l'agglomération de Lorient ?",
+      a: "Oui, Axion-IA.com intervient à Languidic et dans toute Lorient Agglomération (Lorient, Hennebont, Lanester, Caudan, Plœmeur), y compris l'arrière-pays lorientais.",
     },
     {
       q: "Accompagnez-vous les exploitations agricoles et agroalimentaires de Languidic ?",
@@ -57,7 +57,7 @@ export const LANGUIDIC_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Languidic  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de l'arrière-pays lorientais, il identifie les cas d'usage IA à fort ROI pour votre activité (agriculture, agroalimentaire, BTP, commerce, libéral). Tarifs publics.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de l'arrière-pays lorientais, il identifie les cas d'usage IA à fort ROI pour votre activité (agriculture, agroalimentaire, BTP, commerce, libéral). Tarifs publics.",
     },
     {
       q: "Travaillez-vous avec les artisans BTP de Languidic ?",

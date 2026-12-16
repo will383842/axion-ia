@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_VILLE_AUX_DAMES_COPY: VilleCopy = {
   pitchFr:
-    "La Ville-aux-Dames (37), commune résidentielle de l'est de Tours Métropole en bords de Loire, accueille la zone d'activités des Granges et un tissu diversifié de TPE tertiaires, PME de services, commerces et professions libérales. Axion-IA y travaille avec les organisations du territoire.",
+    "La Ville-aux-Dames (37), commune résidentielle de l'est de Tours Métropole en bords de Loire, accueille la zone d'activités des Granges et un tissu diversifié de TPE tertiaires, PME de services, commerces et professions libérales. Axion-IA.com y travaille avec les organisations du territoire.",
   pitchEn:
-    "La Ville-aux-Dames (37), commune résidentielle de l'est de Tours Métropole en bords de Loire, accueille la zone d'activités des Granges et un tissu diversifié de TPE tertiaires, PME de services, commerces et professions libérales. Axion-IA y travaille avec les organisations du territoire.",
+    "La Ville-aux-Dames (37), commune résidentielle de l'est de Tours Métropole en bords de Loire, accueille la zone d'activités des Granges et un tissu diversifié de TPE tertiaires, PME de services, commerces et professions libérales. Axion-IA.com y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Ville-aux-Dames (37). Nous accompagnons tous types d'activités : TPE tertiaires et de services, PME de la zone d'activités des Granges, commerçants, artisans BTP, professions libérales, indépendants et entreprises de Tours Métropole est.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Ville-aux-Dames (37). Nous accompagnons tous types d'activités : TPE tertiaires et de services, PME de la zone d'activités des Granges, commerçants, artisans BTP, professions libérales, indépendants et entreprises de Tours Métropole est.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Ville-aux-Dames (37). Nous accompagnons tous types d'activités : TPE tertiaires et de services, PME de la zone d'activités des Granges, commerçants, artisans BTP, professions libérales, indépendants et entreprises de Tours Métropole est.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Ville-aux-Dames (37). Nous accompagnons tous types d'activités : TPE tertiaires et de services, PME de la zone d'activités des Granges, commerçants, artisans BTP, professions libérales, indépendants et entreprises de Tours Métropole est.",
   seoHook: "services aux & professions libérales",
   ecosystemFr:
     "La Ville-aux-Dames est une commune résidentielle attractive de l'est de Tours Métropole (5 606 habitants), en bords de Loire. La zone d'activités des Granges accueille TPE et PME tertiaires. Tissu économique diversifié : services aux entreprises, commerces de proximité, artisanat BTP, professions libérales.",
@@ -48,8 +48,8 @@ export const LA_VILLE_AUX_DAMES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à La Ville-aux-Dames et est de Tours ?",
-      a: "Oui, Axion-IA intervient à La Ville-aux-Dames et tout l'est de Tours Métropole (Saint-Pierre-des-Corps, Montlouis-sur-Loire, Saint-Avertin). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à La Ville-aux-Dames et est de Tours ?",
+      a: "Oui, Axion-IA.com intervient à La Ville-aux-Dames et tout l'est de Tours Métropole (Saint-Pierre-des-Corps, Montlouis-sur-Loire, Saint-Avertin). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services pour les TPE et PME de la ZA des Granges ?",
@@ -60,7 +60,7 @@ export const LA_VILLE_AUX_DAMES_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les professions libérales (cabinets médicaux, juridiques, comptables) sur leurs cas IA : automatisation prise de RDV, classification dossiers, agents conversationnels patients/clients, rédaction assistée. Audit sur place {{price:audit-flash|flat}}.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à La Ville-aux-Dames ?",
+      q: "Comment se déroule une mission Axion-IA.com à La Ville-aux-Dames ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
     {

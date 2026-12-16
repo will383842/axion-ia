@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FEIGNIES_COPY: VilleCopy = {
   pitchFr:
-    "Feignies (59), commune du département du Nord (région Hauts-de-France) dans l'agglomération de Maubeuge-Val de Sambre, à proximité de la frontière belge et des fortifications Vauban. Tissu TPE artisanat BTP, PME industrie métallurgique et sous-traitance automobile, commerces, services et activités liées au bassin transfrontalier franco-belge. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Feignies (59), commune du département du Nord (région Hauts-de-France) dans l'agglomération de Maubeuge-Val de Sambre, à proximité de la frontière belge et des fortifications Vauban. Tissu TPE artisanat BTP, PME industrie métallurgique et sous-traitance automobile, commerces, services et activités liées au bassin transfrontalier franco-belge. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Feignies (59), commune du département du Nord (région Hauts-de-France) dans l'agglomération de Maubeuge-Val de Sambre, à proximité de la frontière belge et des fortifications Vauban. Tissu TPE artisanat BTP, PME industrie métallurgique et sous-traitance automobile, commerces, services et activités liées au bassin transfrontalier franco-belge. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Feignies (59), commune du département du Nord (région Hauts-de-France) dans l'agglomération de Maubeuge-Val de Sambre, à proximité de la frontière belge et des fortifications Vauban. Tissu TPE artisanat BTP, PME industrie métallurgique et sous-traitance automobile, commerces, services et activités liées au bassin transfrontalier franco-belge. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Feignies (59). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrie métallurgique et sous-traitance automobile, commerçants, services et entreprises du bassin transfrontalier Maubeuge-Val de Sambre.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Feignies (59). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrie métallurgique et sous-traitance automobile, commerçants, services et entreprises du bassin transfrontalier Maubeuge-Val de Sambre.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Feignies (59). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrie métallurgique et sous-traitance automobile, commerçants, services et entreprises du bassin transfrontalier Maubeuge-Val de Sambre.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Feignies (59). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrie métallurgique et sous-traitance automobile, commerçants, services et entreprises du bassin transfrontalier Maubeuge-Val de Sambre.",
   ecosystemFr:
     "Feignies est une commune de l'agglomération Maubeuge-Val de Sambre, proche de la frontière belge et des fortifications Vauban classées UNESCO. Tissu TPE/PME artisanat BTP, industrie métallurgique, sous-traitance automobile (filière historique Sambre-Avesnois), commerces de proximité, services. Accès N2 vers Maubeuge (5 min), Valenciennes (30 min), Mons (Belgique, 20 min).",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const FEIGNIES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Feignies et Maubeuge ?",
-      a: "Oui, Axion-IA intervient à Feignies et dans toute l'agglomération Maubeuge-Val de Sambre (Louvroil, Jeumont, Hautmont, Ferrière-la-Grande). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Feignies et Maubeuge ?",
+      a: "Oui, Axion-IA.com intervient à Feignies et dans toute l'agglomération Maubeuge-Val de Sambre (Louvroil, Jeumont, Hautmont, Ferrière-la-Grande). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels tarifs pour un audit IA à Feignies ?",

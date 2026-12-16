@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const URRUGNE_COPY: VilleCopy = {
   pitchFr:
-    "Urrugne (64), commune du Pays Basque sur la corniche basque, 10 661 habitants. Frontière espagnole, agriculture basque, tourisme balnéaire, artisanat local et commerces transfrontaliers. Axion-IA y intervient pour tous types d'activités de la côte basque sud.",
+    "Urrugne (64), commune du Pays Basque sur la corniche basque, 10 661 habitants. Frontière espagnole, agriculture basque, tourisme balnéaire, artisanat local et commerces transfrontaliers. Axion-IA.com y intervient pour tous types d'activités de la côte basque sud.",
   pitchEn:
-    "Urrugne (64), commune du Pays Basque sur la corniche basque, 10 661 habitants. Frontière espagnole, agriculture basque, tourisme balnéaire, artisanat local et commerces transfrontaliers. Axion-IA y intervient pour tous types d'activités de la côte basque sud.",
+    "Urrugne (64), commune du Pays Basque sur la corniche basque, 10 661 habitants. Frontière espagnole, agriculture basque, tourisme balnéaire, artisanat local et commerces transfrontaliers. Axion-IA.com y intervient pour tous types d'activités de la côte basque sud.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Urrugne (64). Nous accompagnons TPE, PME et artisans de la corniche basque : agriculture, tourisme, commerces transfrontaliers, artisanat. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Urrugne (64). Nous accompagnons TPE, PME et artisans de la corniche basque : agriculture, tourisme, commerces transfrontaliers, artisanat. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Urrugne (64). Nous accompagnons TPE, PME et artisans de la corniche basque : agriculture, tourisme, commerces transfrontaliers, artisanat. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Urrugne (64). Nous accompagnons TPE, PME et artisans de la corniche basque : agriculture, tourisme, commerces transfrontaliers, artisanat. Audit sur place sur mesure.",
   seoHook: "agriculture basque & tourisme balnéaire",
   ecosystemFr:
     "Urrugne est une commune du Labourd sur la corniche basque, 10 661 habitants, à la frontière espagnole (Hendaye/Irún). Tissu de TPE agricoles basques, artisans (produits du terroir, piment d'Espelette), PME tourisme balnéaire, commerces transfrontaliers, hébergements saisonniers et services aux particuliers.",
@@ -48,8 +48,8 @@ export const URRUGNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Urrugne et sur la corniche basque ?",
-      a: "Oui, Axion-IA intervient à Urrugne et sur toute la corniche basque sud (Hendaye, Ciboure, Saint-Jean-de-Luz).",
+      q: "Axion-IA.com intervient-il à Urrugne et sur la corniche basque ?",
+      a: "Oui, Axion-IA.com intervient à Urrugne et sur toute la corniche basque sud (Hendaye, Ciboure, Saint-Jean-de-Luz).",
     },
     {
       q: "Quels services IA pour les producteurs du terroir basque à Urrugne ?",

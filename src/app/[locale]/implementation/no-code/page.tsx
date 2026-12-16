@@ -55,7 +55,7 @@ export default async function NoCodePage({ params }: Props) {
   const copy = a[loc];
   const path = loc === "fr" ? a.pathFr : a.pathEn;
   const isFr = loc === "fr";
-  // ImageObject @graph — Sprint AEO Phase 5. Positionnement honnête : Axion-IA
+  // ImageObject @graph — Sprint AEO Phase 5. Positionnement honnête : Axion-IA.com
   // fait du code custom par défaut ; intégration IA dans no-code existant
   // (n8n, Make, Zapier, Bubble, Airtable) uniquement sur demande client.
   const imagesJsonLd = buildPageImageGraphJsonLd({

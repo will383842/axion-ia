@@ -121,6 +121,7 @@ describe("estSollicitationSoumiseAOpposition — table de vérité", () => {
       "apporteur-apres-echange",
       // 2026-12-09 (R-03) : l'annonce d'un challenge honore l'opposition.
       "apporteur-challenge-annonce",
+      "apporteur-declaration-accuse",
       "apporteur-demande-avis",
       "apporteur-invitation-appel",
       "apporteur-invitation-relance",
@@ -129,6 +130,9 @@ describe("estSollicitationSoumiseAOpposition — table de vérité", () => {
       "apporteur-issue-absent",
       // Pages collaborateurs (B3a1) : invitation et rappels de la page, sollicitation facultative.
       "apporteur-page-invitation",
+      // 2026-12-10 : lot 2 de la déclaration, information sur la réservation.
+      "apporteur-reservation-j10",
+      "apporteur-reservation-terminee",
       // 2026-12-04 — premier message à l'entreprise présentée : l'opposition le retient.
       "avis-demande-client",
       // Pages des collaborateurs, E7a : relances J+2 / J+7 d'une entreprise qui a écrit depuis une page.

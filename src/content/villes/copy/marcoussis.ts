@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MARCOUSSIS_COPY: VilleCopy = {
   pitchFr:
-    "Marcoussis (91), commune du Hurepoix en Essonne connue pour le centre national du rugby (FFR), accueille un tissu de TPE artisans, commerces, professions libérales, PME de services et activités liées au sport. Axion-IA y intervient pour tous types d'activités du Hurepoix essonnien.",
+    "Marcoussis (91), commune du Hurepoix en Essonne connue pour le centre national du rugby (FFR), accueille un tissu de TPE artisans, commerces, professions libérales, PME de services et activités liées au sport. Axion-IA.com y intervient pour tous types d'activités du Hurepoix essonnien.",
   pitchEn:
-    "Marcoussis (91), commune du Hurepoix en Essonne connue pour le centre national du rugby (FFR), accueille un tissu de TPE artisans, commerces, professions libérales, PME de services et activités liées au sport. Axion-IA y intervient pour tous types d'activités du Hurepoix essonnien.",
+    "Marcoussis (91), commune du Hurepoix en Essonne connue pour le centre national du rugby (FFR), accueille un tissu de TPE artisans, commerces, professions libérales, PME de services et activités liées au sport. Axion-IA.com y intervient pour tous types d'activités du Hurepoix essonnien.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marcoussis (91). Nous accompagnons tous types d'activités : TPE artisans, commerçants de proximité, professions libérales, PME de services, indépendants et structures du Hurepoix essonnien. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marcoussis (91). Nous accompagnons tous types d'activités : TPE artisans, commerçants de proximité, professions libérales, PME de services, indépendants et structures du Hurepoix essonnien. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marcoussis (91). Nous accompagnons tous types d'activités : TPE artisans, commerçants de proximité, professions libérales, PME de services, indépendants et structures du Hurepoix essonnien. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marcoussis (91). Nous accompagnons tous types d'activités : TPE artisans, commerçants de proximité, professions libérales, PME de services, indépendants et structures du Hurepoix essonnien. Audit sur place sur mesure.",
   seoHook: "professions libérales & services bureaux",
   ecosystemFr:
     "Marcoussis est une commune du Hurepoix en Essonne, mondialement connue pour le centre national du rugby (FFR). Tissu économique diversifié : TPE artisans BTP, commerces de centre-bourg, professions libérales, PME tertiaires et bureaux d'études, activités sportives et de loisirs. Proximité du plateau de Courtabœuf (Les Ulis) et de la zone Paris-Saclay.",
@@ -48,8 +48,8 @@ export const MARCOUSSIS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Marcoussis et dans le Hurepoix ?",
-      a: "Oui, Axion-IA intervient à Marcoussis et tout le Hurepoix (Linas, Montlhéry, Nozay, Les Ulis, Arpajon). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Marcoussis et dans le Hurepoix ?",
+      a: "Oui, Axion-IA.com intervient à Marcoussis et tout le Hurepoix (Linas, Montlhéry, Nozay, Les Ulis, Arpajon). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les TPE et artisans de Marcoussis ?",

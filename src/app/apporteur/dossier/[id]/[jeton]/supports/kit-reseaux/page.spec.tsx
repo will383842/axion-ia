@@ -76,7 +76,9 @@ vi.mock("@/features/apporteurs-reseau/supports/reseaux", () => {
         long: "Long démo",
       },
       reseaux: [
-        reseau("facebook", "Facebook", [spec("banniere-telephone", "Bannière pour téléphone")]),
+        reseau("facebook", "Facebook", [
+          spec("couverture", "Couverture (ordinateur et téléphone)"),
+        ]),
         reseau("instagram", "Instagram", []),
         reseau("linkedin", "LinkedIn", []),
         reseau("tiktok", "TikTok", []),
@@ -120,15 +122,24 @@ describe("la page « Mon kit réseaux »", () => {
     expect(metadata.robots).toMatchObject({ index: false, follow: false });
   });
 
-  it("apporteur signé : un onglet par réseau du kit, l'écran du premier, ses images et ses textes", async () => {
+  it("apporteur signé : les images de chaque réseau tout de suite, puis étapes et textes repliés", async () => {
     const x = await rendre();
     const t = texte(x);
+    expect(x).not.toContain("data-onglet=");
     for (const c of ["facebook", "instagram", "linkedin", "tiktok"])
-      expect(x).toContain(`data-onglet="${c}"`);
+      expect(x).toContain(`data-detail-reseau="${c}"`);
     expect(x).toContain('data-reseau="facebook"');
     expect(t).toContain("Ouvrez Facebook");
-    expect(x).toContain("/supports/kit-reseaux/facebook/banniere-telephone/png");
+    expect(x).toContain("/supports/kit-reseaux/facebook/couverture/png");
     expect(x).toContain("dl=1");
+    // Aperçu image réduit (WebP), paresseux, au-dessus du bouton de téléchargement (qui reste).
+    expect(x).toMatch(
+      /<img[^>]*src="[^"]*\/supports\/kit-reseaux\/facebook\/couverture\/png\?apercu=1"[^>]*loading="lazy"/,
+    );
+    expect(x).toContain('data-apercu-visuel="couverture"');
+    expect(x.indexOf("data-apercu-visuel")).toBeLessThan(x.indexOf("dl=1"));
+    // Les images avant le premier repli.
+    expect(x.indexOf("data-apercu-visuel")).toBeLessThan(x.indexOf("<details"));
     expect(x).toContain("Court démo");
     expect(x).toMatch(/value="https:\/\/axion-ia\.com\/fr\/equipe\/lea"/);
     expect(x).toContain("data-prompt-photo");
@@ -145,7 +156,7 @@ describe("la page « Mon kit réseaux »", () => {
     expect(x).toContain(`href="/apporteur/dossier/${ID}/jeton-valide/ma-page"`);
     expect(t).toContain("Créer ma page");
     expect(x).toContain('data-kit-sans-page="invitation"');
-    expect(x).toContain("/supports/kit-reseaux/facebook/banniere-telephone/png");
+    expect(x).toContain("/supports/kit-reseaux/facebook/couverture/png");
     expect(x).not.toContain("data-sans-photo");
     expect(x).toMatch(/value="https:\/\/axion-ia\.com"/);
     expect(x).not.toContain("/fr/equipe/");
@@ -160,7 +171,7 @@ describe("la page « Mon kit réseaux »", () => {
     expect(x).toContain('data-kit-sans-page="refus"');
     expect(texte(x)).not.toContain("Avec votre page, vos visuels");
     expect(x).toContain("/ma-page");
-    const bandeau = x.slice(x.indexOf("data-kit-sans-page"), x.indexOf('<nav class="mt-8"'));
+    const bandeau = x.slice(x.indexOf("data-kit-sans-page"), x.indexOf("data-visuels-reseaux"));
     expect(bandeau).not.toContain("border-2");
   });
 
@@ -169,25 +180,24 @@ describe("la page « Mon kit réseaux »", () => {
     expect(x).not.toContain("data-kit-sans-page");
   });
 
-  it("l'onglet demandé par l'adresse change d'écran ; un réseau inconnu retombe sur le premier", async () => {
+  it("le réseau demandé par l'adresse ouvre son détail ; un réseau inconnu n'en ouvre aucun", async () => {
     const x = await rendre({ reseau: "instagram" });
-    expect(x).toContain('data-reseau="instagram"');
-    expect(x).not.toContain('data-reseau="facebook"');
-    expect(texte(x)).toContain("Les images de ce réseau arrivent bientôt.");
-    expect(await rendre({ reseau: "myspace" })).toContain('data-reseau="facebook"');
+    expect(x).toMatch(/<details[^>]*open=""[^>]*data-detail-reseau="instagram"/);
+    expect(x).toContain('data-reseau="facebook"');
+    expect(await rendre({ reseau: "myspace" })).not.toMatch(/<details[^>]*open=""/);
   });
 
-  it("l'onglet Google est masqué si kitDe ne renvoie pas google, affiché sinon", async () => {
-    expect(await rendre()).not.toContain('data-onglet="google-business"');
-    expect(await rendre({ reseau: "google-business" })).toContain('data-reseau="facebook"');
+  it("Google Business n'apparaît jamais, même si kitDe le renvoyait (décision de Will : éteint)", async () => {
+    expect(await rendre()).not.toContain("google-business");
     h.google = true;
-    expect(await rendre()).toContain('data-onglet="google-business"');
-    expect(await rendre({ reseau: "google-business" })).toContain('data-reseau="google-business"');
+    const x = await rendre({ reseau: "google-business" });
+    expect(x).not.toContain("google-business");
+    expect(texte(x)).not.toContain("Google Business");
   });
 
   it.each([
     ["page-hors-ligne", "Votre kit s'ouvre quand votre page est en ligne."],
-    ["sans-accord", "Indiquez-le dans Ma page"],
+    ["sans-accord", "Indiquez-le dans Ma page web"],
     ["indisponible", "pas disponible pour le moment"],
   ] as const)("kit %s : message, aucun onglet", async (etat, phrase) => {
     h.etat = etat;
@@ -284,14 +294,14 @@ describe("la vue du kit", () => {
     expect(x).toContain("data-lien-inerte");
   });
 
-  it("fiche sans photo validée : pas de lien vers une image que la route refuserait (404)", () => {
+  it("fiche sans photo validée : les images restent proposées (monogramme de l'initiale, pas de 404)", () => {
     const sansPhoto = {
       ...(kit as object),
       personne: { url: "https://x.test/p", jetonPhoto: null },
     } as never;
     const x = renderToStaticMarkup(<VueKitReseaux ctx={ctx} kit={sansPhoto} />);
-    expect(x).not.toContain("/png");
-    expect(x).toContain("data-sans-photo");
+    expect(x).toContain("/png");
+    expect(x).not.toContain("data-sans-photo");
   });
 
   it("aucun texte sous 18 px", () => {

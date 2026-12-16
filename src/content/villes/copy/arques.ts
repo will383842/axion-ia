@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ARQUES_COPY: VilleCopy = {
   pitchFr:
-    "Arques (62), commune industrielle du Pas-de-Calais célèbre pour son ascenseur à bateaux et sa cristallerie, accueille PME industrielles, TPE artisanales et services. Axion-IA opère pour entreprises et indépendants du secteur de l'agglomération audomaroise.",
+    "Arques (62), commune industrielle du Pas-de-Calais célèbre pour son ascenseur à bateaux et sa cristallerie, accueille PME industrielles, TPE artisanales et services. Axion-IA.com opère pour entreprises et indépendants du secteur de l'agglomération audomaroise.",
   pitchEn:
-    "Arques (62), commune industrielle du Pas-de-Calais célèbre pour son ascenseur à bateaux et sa cristallerie, accueille PME industrielles, TPE artisanales et services. Axion-IA opère pour entreprises et indépendants du secteur de l'agglomération audomaroise.",
+    "Arques (62), commune industrielle du Pas-de-Calais célèbre pour son ascenseur à bateaux et sa cristallerie, accueille PME industrielles, TPE artisanales et services. Axion-IA.com opère pour entreprises et indépendants du secteur de l'agglomération audomaroise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Arques (62). Nous accompagnons PME industrielles, TPE artisanales, commerçants et professions libérales de l'agglomération de Saint-Omer. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Arques (62). Nous accompagnons PME industrielles, TPE artisanales, commerçants et professions libérales de l'agglomération de Saint-Omer. Audit sur place sur mesure, intervention sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Arques (62). Nous accompagnons PME industrielles, TPE artisanales, commerçants et professions libérales de l'agglomération de Saint-Omer. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Arques (62). Nous accompagnons PME industrielles, TPE artisanales, commerçants et professions libérales de l'agglomération de Saint-Omer. Audit sur place sur mesure, intervention sur site ou en visio.",
   seoHook: "industrie verrière & industrielles mécaniques",
   ecosystemFr:
     "Arques est une commune industrielle de l'agglomération audomaroise, connue pour son ascenseur à bateaux des Fontinettes et la cristallerie Arc (anciennement Arc International). Tissu PME industrielles (verrerie, mécanique), TPE artisanales, commerces et services liés au bassin industriel.",
@@ -48,12 +48,12 @@ export const ARQUES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Arques ?",
-      a: "Oui, Axion-IA intervient à Arques et dans toute l'agglomération audomaroise (Saint-Omer, Longuenesse, Blendecques, Wizernes). Déplacements sur site ou sessions en visio.",
+      q: "Axion-IA.com intervient-il à Arques ?",
+      a: "Oui, Axion-IA.com intervient à Arques et dans toute l'agglomération audomaroise (Saint-Omer, Longuenesse, Blendecques, Wizernes). Déplacements sur site ou sessions en visio.",
     },
     {
       q: "Tarifs audit IA à Arques  : quel budget prévoir ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux PME industrielles et TPE du bassin audomarois.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux PME industrielles et TPE du bassin audomarois.",
     },
     {
       q: "L'IA peut-elle aider les PME industrielles d'Arques ?",

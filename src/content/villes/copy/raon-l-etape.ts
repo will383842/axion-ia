@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const RAON_L_ETAPE_COPY: VilleCopy = {
   pitchFr:
-    "Raon-l''Étape (88), commune vosgienne de la vallée de la Meurthe, ville-carrefour entre Saint-Dié-des-Vosges et Baccarat, héritière d''une longue tradition papetière et de la filière bois. Tissu TPE/PME industrie papier/bois, scieries, sous-traitance, BTP, commerces de proximité, services et artisanat. Axion-IA y intervient pour tous types d''activités.",
+    "Raon-l''Étape (88), commune vosgienne de la vallée de la Meurthe, ville-carrefour entre Saint-Dié-des-Vosges et Baccarat, héritière d''une longue tradition papetière et de la filière bois. Tissu TPE/PME industrie papier/bois, scieries, sous-traitance, BTP, commerces de proximité, services et artisanat. Axion-IA.com y intervient pour tous types d''activités.",
   pitchEn:
-    "Raon-l''Étape (88), commune vosgienne de la vallée de la Meurthe, ville-carrefour entre Saint-Dié-des-Vosges et Baccarat, héritière d''une longue tradition papetière et de la filière bois. Tissu TPE/PME industrie papier/bois, scieries, sous-traitance, BTP, commerces de proximité, services et artisanat. Axion-IA y intervient pour tous types d''activités.",
+    "Raon-l''Étape (88), commune vosgienne de la vallée de la Meurthe, ville-carrefour entre Saint-Dié-des-Vosges et Baccarat, héritière d''une longue tradition papetière et de la filière bois. Tissu TPE/PME industrie papier/bois, scieries, sous-traitance, BTP, commerces de proximité, services et artisanat. Axion-IA.com y intervient pour tous types d''activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d''experts IA seniors qui intervient à Raon-l''Étape (88). Nous accompagnons tous types d''activités : TPE/PME industrie papier/bois, scieries et filière forêt, sous-traitants, artisans BTP, commerces de proximité et professions de services de la vallée de la Meurthe.",
+    "Axion-IA.com est un cabinet d''experts IA seniors qui intervient à Raon-l''Étape (88). Nous accompagnons tous types d''activités : TPE/PME industrie papier/bois, scieries et filière forêt, sous-traitants, artisans BTP, commerces de proximité et professions de services de la vallée de la Meurthe.",
   directAnswerEn:
-    "Axion-IA est un cabinet d''experts IA seniors qui intervient à Raon-l''Étape (88). Nous accompagnons tous types d''activités : TPE/PME industrie papier/bois, scieries et filière forêt, sous-traitants, artisans BTP, commerces de proximité et professions de services de la vallée de la Meurthe.",
+    "Axion-IA.com est un cabinet d''experts IA seniors qui intervient à Raon-l''Étape (88). Nous accompagnons tous types d''activités : TPE/PME industrie papier/bois, scieries et filière forêt, sous-traitants, artisans BTP, commerces de proximité et professions de services de la vallée de la Meurthe.",
   ecosystemFr:
     "Raon-l''Étape est une commune vosgienne de la vallée de la Meurthe, à la croisée des routes entre Saint-Dié-des-Vosges et Baccarat. Tradition forte de papeterie et de filière bois (scieries, exploitations forestières, transformation). Tissu TPE/PME industrie, sous-traitance, BTP, commerces, services et artisanat.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const RAON_L_ETAPE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Raon-l''Étape ?",
-      a: "Oui, Axion-IA intervient à Raon-l''Étape et dans toute la vallée de la Meurthe (Saint-Dié-des-Vosges, Baccarat, Étival-Clairefontaine, Senones).",
+      q: "Axion-IA.com intervient-il à Raon-l''Étape ?",
+      a: "Oui, Axion-IA.com intervient à Raon-l''Étape et dans toute la vallée de la Meurthe (Saint-Dié-des-Vosges, Baccarat, Étival-Clairefontaine, Senones).",
     },
     {
       q: "Travaillez-vous avec les PME papetières et la filière bois ?",

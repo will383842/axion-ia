@@ -1,14 +1,16 @@
-// « Ma page » v2 (composant SERVEUR) : intro, reprise du brouillon, messages d'erreur, formulaire.
+// « Ma page web » v2 (composant SERVEUR) : intro, reprise du brouillon, messages d'erreur, formulaire.
 // États rendus ici : formulaire, refus, et (B2c1) attente, aperçu prêt ou de repli, en relecture. Les autres états
 // (en ligne…) restent ceux de la v1 tant que leurs fiches ne sont pas en ligne.
 
 import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
 import type { VuePageEquipeV2 } from "@/features/apporteurs-reseau/page-equipe-lecture";
 
+import { BandeauPageWeb } from "../_communs/BandeauPageWeb";
 import { EspaceCadre } from "../EspaceCadre";
 
 import { annulerRefusAction, refuserMaPageAction, validerApercuAction } from "./actions-v2";
 import { BoutonRedemander } from "./BoutonRedemander";
+import { EtapesMaPage, etatAffiche } from "./EtapesMaPage";
 import { FormulaireMaPageV2 } from "./FormulaireMaPageV2";
 import { Picto } from "./Pictos";
 import type { QrPage } from "./qr-page";
@@ -30,6 +32,8 @@ const BOUTON_PLEIN =
   "bg-terracotta hover:bg-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[52px] w-full items-center justify-center rounded-2xl px-6 text-[18px] font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid sm:w-auto";
 const BOUTON_CONTOUR =
   "border-terracotta text-terracotta-deep hover:bg-terracotta-soft focus-visible:outline-terracotta inline-flex min-h-[52px] w-full items-center justify-center rounded-2xl border-2 px-6 text-[18px] font-bold focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid sm:w-auto";
+const LIEN_DISCRET_SANS_MARGE =
+  "text-terracotta-deep inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4";
 const LIEN_DISCRET =
   "text-terracotta-deep mt-3 inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4";
 
@@ -64,6 +68,7 @@ export function MaPageV2({
   lienExemple,
   enLigne,
   redemande,
+  choixRedaction = false,
   reprisePhoto = false,
 }: {
   dossier: DossierVue;
@@ -76,6 +81,8 @@ export function MaPageV2({
   enLigne?: QrPage;
   /** « Redemander une mise en forme » : interrupteur de la mise en forme allumé, et limite du mois atteinte. */
   redemande?: { actif: boolean; limiteAtteinte: boolean };
+  /** Interrupteur `equipe.redaction_choix` : les réponses à cliquer (lot 2b). */
+  choixRedaction?: boolean;
   /** La photo déjà déposée dans l'espace est proposée dans le formulaire. */
   reprisePhoto?: boolean;
 }) {
@@ -137,11 +144,18 @@ export function MaPageV2({
         prenom={dossier.prenom}
         titre={T1.titre}
       >
+        <EtapesMaPage etat="en-ligne" />
         <p role="status" className="bg-sage-soft mt-5 rounded-xl p-3 text-[18px] font-semibold">
           {L.titre}
         </p>
         <p className="mt-4 text-[18px] break-all">
-          <a href={enLigne.adresse} className={lien}>
+          <a
+            href={enLigne.adresse}
+            target="_blank"
+            rel="noreferrer noopener"
+            referrerPolicy="no-referrer"
+            className={lien}
+          >
             {enLigne.adresse}
           </a>
         </p>
@@ -175,6 +189,21 @@ export function MaPageV2({
     );
   }
 
+  // A3 : le brouillon est VIDÉ à chaque envoi ; s'il existe encore ici, il date d'après la fiche (modifications
+  // enregistrées, pas encore envoyées). Jamais perdues, jamais confondues avec l'aperçu affiché.
+  const encadreBrouillon = vue.brouillon ? (
+    <section
+      className="bg-terracotta-soft mt-5 rounded-2xl p-4"
+      aria-live="polite"
+      data-modifications-en-attente=""
+    >
+      <p className="text-[18px] leading-relaxed font-bold">{T.modificationsEnAttente}</p>
+      <a href={`${base}/ma-page?modifier=1`} className={`${BOUTON_PLEIN} mt-3`}>
+        {T.reprendreModifications}
+      </a>
+    </section>
+  ) : null;
+
   // B2c1 : attente, aperçu prêt ou de repli, en relecture.
   if (
     vue.etat === "preparation" ||
@@ -191,27 +220,48 @@ export function MaPageV2({
         prenom={dossier.prenom}
         titre={T1.titre}
       >
+        <EtapesMaPage etat={etatAffiche(vue.etat, false)} />
         {vue.etat === "preparation" ? (
           <>
             <meta httpEquiv="refresh" content="6" />
             <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">
               <h2 className="font-serif text-[20px] font-medium">{T.preparationTitre}</h2>
-              <p className="mt-1 text-[18px] leading-relaxed">{T.preparationTexte}</p>
+              <p className="mt-1 text-[18px] leading-relaxed">
+                {vue.agentsPreparent
+                  ? "Nos agents IA préparent votre page web… Vous la retrouverez ici dans quelques instants."
+                  : T.preparationTexte}
+              </p>
             </section>
-            <a href={`${base}/ma-page`} className={LIEN_DISCRET}>
-              {T.actualiser}
-            </a>
+            <div className="mt-3 flex flex-col items-start">
+              <a href={`${base}/ma-page`} className={LIEN_DISCRET_SANS_MARGE}>
+                {T.actualiser}
+              </a>
+            </div>
           </>
         ) : vue.etat === "en_relecture" ? (
-          <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">
-            <p className="text-[18px] font-bold">{T.enRelecture}</p>
-            <a href={`${base}/ma-page/apercu`} className={LIEN_DISCRET}>
-              {T.revoirApercu}
+          <section
+            className="bg-sage-soft mt-5 rounded-2xl p-4"
+            aria-live="polite"
+            data-page-envoyee=""
+          >
+            {encadreBrouillon}
+            <h2 className="text-[20px] font-bold">{T.envoyeeTitre}</h2>
+            <p className="mt-1 text-[18px] leading-relaxed">
+              {vue.dernierRegard ? T.dernierRegard : T.enRelecture}
+            </p>
+            <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+              <a href={`${base}/ma-page/apercu`} className={BOUTON_CONTOUR}>
+                {T.revoirApercu}
+              </a>
+            </div>
+            <a href={`${base}/ma-page?modifier=1`} className={LIEN_DISCRET}>
+              {T.modifier}
             </a>
           </section>
         ) : (
           <>
             <BlocPrecisions vue={vue} />
+            {encadreBrouillon}
             <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">
               <p className="text-[18px] leading-relaxed font-bold">
                 {vue.etat === "apercu_repli" ? T.apercuRepli : T.apercuPret}
@@ -254,12 +304,14 @@ export function MaPageV2({
             />
           </>
         )}
-        <a
-          href={base}
-          className="text-terracotta-deep mt-8 inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4"
-        >
-          {T1.retour}
-        </a>
+        <div className="mt-8 flex flex-col items-start">
+          <a
+            href={base}
+            className="text-terracotta-deep inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4"
+          >
+            {T1.retour}
+          </a>
+        </div>
       </EspaceCadre>
     );
   }
@@ -273,6 +325,8 @@ export function MaPageV2({
       prenom={dossier.prenom}
       titre={T1.titre}
     >
+      {vue.slug === null ? <BandeauPageWeb base={base} /> : null}
+      <EtapesMaPage etat="a-faire" />
       <p className="text-fg-soft mt-5 text-[18px] leading-relaxed">{T.intro}</p>
       <ul className="mt-4 grid gap-2 sm:grid-cols-3">
         {(["gratuit", "facultatif", "valider"] as const).map((p, i) => (
@@ -380,6 +434,8 @@ export function MaPageV2({
         lienExemple={lienExemple}
         reprisePhoto={reprisePhoto && !erreurs.includes("photo_espace")}
         erreurs={erreurs}
+        choixRedaction={choixRedaction}
+        modeModifier={recherche["modifier"] === "1"}
       />
       <a
         href={base}

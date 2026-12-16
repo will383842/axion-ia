@@ -1,4 +1,4 @@
-// Refus d'une page depuis la console : « Ma page » dit que la page n'a pas été retenue, cite le mot, montre le formulaire.
+// Refus d'une page depuis la console : « Ma page web » dit que la page n'a pas été retenue, cite le mot, montre le formulaire.
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
@@ -14,6 +14,7 @@ vi.mock("./actions-v2", () => ({
   refuserMaPageAction: vi.fn(),
   validerApercuAction: vi.fn(),
   enregistrerBrouillonAction: vi.fn(),
+  enregistrerBrouillonAutoAction: vi.fn(),
   preparerMaPageAction: vi.fn(),
 }));
 
@@ -46,7 +47,7 @@ function rendre(vue: Partial<VuePageEquipeV2>): string {
   );
 }
 
-describe("état non_retenue dans « Ma page »", () => {
+describe("état non_retenue dans « Ma page web »", () => {
   const html = rendre({ nonRetenue: { note: "Dites-nous en plus sur votre parcours." } });
 
   it("affiche la phrase du refus avec le mot de l'administrateur", () => {

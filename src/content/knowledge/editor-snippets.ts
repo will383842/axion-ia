@@ -57,7 +57,7 @@ export const EDITOR_SNIPPETS: readonly EditorSnippet[] = [
     id: "cta-internal-formations",
     label: "CTA — Formations IA",
     trigger: "/cta-formations",
-    html: `<p class="cta-internal"><a href="/formations" rel="noopener"><strong>Découvrir les formations IA Axion-IA →</strong></a></p>`,
+    html: `<p class="cta-internal"><a href="/formations" rel="noopener"><strong>Découvrir les formations IA Axion-IA.com →</strong></a></p>`,
   },
   {
     id: "cta-internal-un-a-un",
@@ -69,13 +69,13 @@ export const EDITOR_SNIPPETS: readonly EditorSnippet[] = [
     id: "cta-internal-audit",
     label: "CTA — Audit IA",
     trigger: "/cta-audit",
-    html: `<p class="cta-internal"><a href="/audit" rel="noopener"><strong>Réserver un audit IA Axion-IA →</strong></a></p>`,
+    html: `<p class="cta-internal"><a href="/audit" rel="noopener"><strong>Réserver un audit IA Axion-IA.com →</strong></a></p>`,
   },
   {
     id: "cta-internal-implementation",
     label: "CTA — Implémentation IA",
     trigger: "/cta-implementation",
-    html: `<p class="cta-internal"><a href="/implementation" rel="noopener"><strong>Déployer l'IA en production avec Axion-IA →</strong></a></p>`,
+    html: `<p class="cta-internal"><a href="/implementation" rel="noopener"><strong>Déployer l'IA en production avec Axion-IA.com →</strong></a></p>`,
   },
   {
     id: "cta-internal-sites-web",

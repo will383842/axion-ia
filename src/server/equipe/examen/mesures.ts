@@ -98,7 +98,7 @@ export function mesurerPage(e: EntreeMesures & { reponseCourte?: string }): Mesu
     longueurMeta: e.meta.length,
     nombreH1: e.titres.filter((t) => t.niveau === 1).length,
     sautsHn: sauts,
-    niveauHnTropProfond: e.titres.some((t) => t.niveau >= 5),
+    niveauHnTropProfond: e.titres.some((t) => t.niveau >= 6),
     motsPersonne,
     motsReponseCourte: e.reponseCourte === undefined ? null : compterMots(e.reponseCourte),
     motsParReponseFaq: e.reponsesFaq.map(compterMots),

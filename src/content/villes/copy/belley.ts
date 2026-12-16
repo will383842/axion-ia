@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BELLEY_COPY: VilleCopy = {
   pitchFr:
-    "Belley (01), sous-préfecture de l'Ain dans le Bugey sud, est la ville natale du gastronome Jean Anthelme Brillat-Savarin. Tissu administration et services publics, agriculture et viticulture Bugey (AOC vin du Bugey), TPE artisans BTP, commerces. Axion-IA y intervient pour tous types d'activités du Bugey.",
+    "Belley (01), sous-préfecture de l'Ain dans le Bugey sud, est la ville natale du gastronome Jean Anthelme Brillat-Savarin. Tissu administration et services publics, agriculture et viticulture Bugey (AOC vin du Bugey), TPE artisans BTP, commerces. Axion-IA.com y intervient pour tous types d'activités du Bugey.",
   pitchEn:
-    "Belley (01), sous-préfecture de l'Ain dans le Bugey sud, est la ville natale du gastronome Jean Anthelme Brillat-Savarin. Tissu administration et services publics, agriculture et viticulture Bugey (AOC vin du Bugey), TPE artisans BTP, commerces. Axion-IA y intervient pour tous types d'activités du Bugey.",
+    "Belley (01), sous-préfecture de l'Ain dans le Bugey sud, est la ville natale du gastronome Jean Anthelme Brillat-Savarin. Tissu administration et services publics, agriculture et viticulture Bugey (AOC vin du Bugey), TPE artisans BTP, commerces. Axion-IA.com y intervient pour tous types d'activités du Bugey.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Belley (01). Nous accompagnons tous types d'activités : administration sous-préfecture, viticulteurs AOC Bugey, agriculteurs, TPE artisans BTP, commerçants, professions libérales et services aux entreprises du Bugey sud.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Belley (01). Nous accompagnons tous types d'activités : administration sous-préfecture, viticulteurs AOC Bugey, agriculteurs, TPE artisans BTP, commerçants, professions libérales et services aux entreprises du Bugey sud.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Belley (01). Nous accompagnons tous types d'activités : administration sous-préfecture, viticulteurs AOC Bugey, agriculteurs, TPE artisans BTP, commerçants, professions libérales et services aux entreprises du Bugey sud.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Belley (01). Nous accompagnons tous types d'activités : administration sous-préfecture, viticulteurs AOC Bugey, agriculteurs, TPE artisans BTP, commerçants, professions libérales et services aux entreprises du Bugey sud.",
   seoHook: "administration & viticulture vin",
   ecosystemFr:
     "Belley est la sous-préfecture de l'Ain dans le Bugey sud. Ville natale du gastronome Brillat-Savarin. Tissu administration/services publics, agriculture et viticulture Bugey (AOC vin du Bugey — vins pétillants et tranquilles), TPE artisanat BTP, commerces.",
@@ -48,8 +48,8 @@ export const BELLEY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Belley et Bugey sud ?",
-      a: "Oui, Axion-IA intervient à Belley et tout le Bugey sud (Virignin, Culoz, Seyssel). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Belley et Bugey sud ?",
+      a: "Oui, Axion-IA.com intervient à Belley et tout le Bugey sud (Virignin, Culoz, Seyssel). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les viticulteurs AOC Bugey ?",

@@ -37,10 +37,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const base = await buildProductMetadata({
     locale,
     path: "/blog/categorie",
-    title: isFr ? "Catégories du blog · Axion-IA" : "Blog categories · Axion-IA",
+    title: isFr ? "Catégories du blog · Axion-IA.com" : "Blog categories · Axion-IA.com",
     description: isFr
-      ? "Toutes les thématiques du blog Axion-IA : formations, coaching, audits, implémentation et sites web augmentés par l'IA. Choisissez une catégorie."
-      : "All Axion-IA blog topics: training, coaching, audits, implementation and AI-enhanced websites.",
+      ? "Toutes les thématiques du blog Axion-IA.com : formations, coaching, audits, implémentation et sites web augmentés par l'IA. Choisissez une catégorie."
+      : "All Axion-IA.com blog topics: training, coaching, audits, implementation and AI-enhanced websites.",
     // NOTE-SEO-GEO-HUB §4 : flux RSS déclaré en autodiscovery sur les pages du blog.
     rssFeed: `/${locale}/blog/feed.xml`,
   });
@@ -81,8 +81,8 @@ export default async function BlogCategoriesHub({ params }: Props) {
   // JSON-LD et sous `#axion-direct-answer` (speakable).
   const title = isFr ? "Toutes les thématiques" : "All topics";
   const intro = isFr
-    ? `Le blog Axion-IA réunit ${totalArticles} article${totalArticles > 1 ? "s" : ""} répartis en ${categories.length} catégories : formations, audit, implémentation, coaching et sites web augmentés par l'IA. Chaque catégorie rassemble une méthode et des cas d'usage concrets pour les dirigeants de TPE et PME, partout en France.`
-    : `The Axion-IA blog gathers ${totalArticles} article${totalArticles > 1 ? "s" : ""} across ${categories.length} categories: training, audit, implementation, coaching and AI-enhanced websites. Each category bundles a method and concrete use cases for small and mid-sized business leaders across France.`;
+    ? `Le blog Axion-IA.com réunit ${totalArticles} article${totalArticles > 1 ? "s" : ""} répartis en ${categories.length} catégories : formations, audit, implémentation, coaching et sites web augmentés par l'IA. Chaque catégorie rassemble une méthode et des cas d'usage concrets pour les dirigeants de TPE et PME, partout en France.`
+    : `The Axion-IA.com blog gathers ${totalArticles} article${totalArticles > 1 ? "s" : ""} across ${categories.length} categories: training, audit, implementation, coaching and AI-enhanced websites. Each category bundles a method and concrete use cases for small and mid-sized business leaders across France.`;
 
   const { collection: collectionJsonLd, itemList: itemListJsonLd } = buildCategoryHubJsonLd({
     locale: loc,

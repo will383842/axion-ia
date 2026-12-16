@@ -28,7 +28,11 @@ export function rubriquesAnnoncees(): ReadonlyArray<RubriqueGalerie> {
     const m = /^\?module=([^&]+)$/.exec(chemin)?.[1];
     if (m && isValidModule(m) && !modules.includes(m as Module)) modules.push(m as Module);
   }
-  return modules.map((module) => ({ module, libelle: MODULE_LABELS_FR[module] }));
+  // Le nom s'écrit « Axion-IA.com » dans ce que lisent les IA (le libellé de la galerie reste inchangé).
+  return modules.map((module) => ({
+    module,
+    libelle: MODULE_LABELS_FR[module].replace(/Axion-IA(?!\.com)/g, "Axion-IA.com"),
+  }));
 }
 
 /** Les rubriques qui ont au moins une image visible dans le hub français. */

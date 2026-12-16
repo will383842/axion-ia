@@ -1,5 +1,5 @@
-// Parcours — « Déclarer une entreprise » : prénom ET nom (séparés), SIRET, ADRESSE, poste, « ligne directe ou
-// portable » et e-mail sont OBLIGATOIRES (décision de Will, 09/12/2026). Personnage fictif : Camille Fictif.
+// Parcours — « Déclarer une entreprise » : prénom ET nom (séparés), SIRET, ADRESSE, poste et e-mail sont
+// OBLIGATOIRES (décision de Will, 09/12/2026) ; le téléphone est FACULTATIF (décision de Will, 10/12/2026). Personnage fictif : Camille Fictif.
 // Données 100 % fictives, bac à sable local. Le pré-remplissage de l'adresse lit le registre public : si le
 // registre est injoignable depuis la machine de test, ce seul scénario se saute avec sa raison écrite.
 import { expect, test, type Page } from "@playwright/test";
@@ -40,6 +40,7 @@ async function remplirReste(page: Page, extra: { tel?: string } = {}) {
   await page.locator('input[name="personneEmail"]').fill("camille.fictif@exemple.invalid");
   await page.locator('input[name="personneTelephone"]').fill(extra.tel ?? "06 39 98 12 34");
   await page.locator('input[name="dateContact"]').fill(aujourdhuiParis());
+  await page.locator('input[name="prevenue"]').check(); // lot 4 : case obligatoire
 }
 
 test.describe.serial("@apporteur déclaration — champs obligatoires", () => {
@@ -86,7 +87,7 @@ test.describe.serial("@apporteur déclaration — champs obligatoires", () => {
     expect(r.coordonnees?.origine).toBe("registre");
   });
 
-  test("un champ manquant est refusé : prénom, nom, poste, adresse, e-mail, ligne directe", async ({
+  test("un champ manquant est refusé : prénom, nom, poste, adresse, e-mail ; le téléphone est facultatif", async ({
     page,
   }) => {
     await ouvrir(page);
@@ -98,7 +99,6 @@ test.describe.serial("@apporteur déclaration — champs obligatoires", () => {
       "adresseCodePostal",
       "adresseVille",
       "personneEmail",
-      "personneTelephone",
     ]) {
       await page.locator('input[name="siret"]').fill(SIRET_FICTIF);
       await page.locator('input[name="denomination"]').fill("Entreprise Refusée Fictive");
@@ -115,6 +115,10 @@ test.describe.serial("@apporteur déclaration — champs obligatoires", () => {
       ).toBe(true);
       await expect(page.getByText("Déclaration reçue")).toHaveCount(0);
     }
+    // Le téléphone est facultatif : le champ n'est pas obligatoire et porte son libellé.
+    const tel = page.locator('input[name="personneTelephone"]');
+    await expect(tel).not.toHaveAttribute("required", /.*/);
+    await expect(page.getByText("Téléphone (facultatif)")).toBeVisible();
     await capture(page, "p20-02-champ-manquant");
   });
 

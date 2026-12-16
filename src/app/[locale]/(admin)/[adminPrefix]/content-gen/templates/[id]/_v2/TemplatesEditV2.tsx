@@ -11,6 +11,11 @@ import {
 } from "@/components/admin/content-gen/template-labels";
 import { enqueueDirectGen } from "@/server/actions/content-gen/enqueue";
 import { upsertTemplate } from "@/server/actions/content-gen/templates";
+import {
+  TemplateVersionsPanel,
+  type VersionAffichee,
+} from "@/components/admin/content-gen/TemplateVersionsPanel";
+import { restaurerVersionTemplate } from "@/server/actions/content-gen/template-versions";
 import type {
   ContentType,
   ExpansionMode,
@@ -41,9 +46,15 @@ interface TemplateData {
 
 interface Props {
   template: TemplateData;
+  versions?: ReadonlyArray<VersionAffichee>;
+  peutRestaurer?: boolean;
 }
 
-export function TemplatesEditV2({ template }: Props): React.ReactElement {
+export function TemplatesEditV2({
+  template,
+  versions = [],
+  peutRestaurer = false,
+}: Props): React.ReactElement {
   const id = template.id;
 
   async function save(formData: FormData) {
@@ -90,6 +101,11 @@ export function TemplatesEditV2({ template }: Props): React.ReactElement {
       templateId: id,
       ...(ville ? { anchorVilleSlug: ville } : {}),
     });
+  }
+
+  async function restaurer(historyId: string) {
+    "use server";
+    return restaurerVersionTemplate(id, historyId);
   }
 
   return (
@@ -157,8 +173,17 @@ export function TemplatesEditV2({ template }: Props): React.ReactElement {
         </form>
       </AdminCard>
 
-      <AdminCard>
+      <AdminCard className="mb-[var(--space-admin-5)]">
         <TemplateForm initial={template} action={save} />
+      </AdminCard>
+
+      <AdminCard>
+        <h2 className="admin-h2">Versions précédentes</h2>
+        <TemplateVersionsPanel
+          versions={versions}
+          peutRestaurer={peutRestaurer}
+          restaurer={restaurer}
+        />
       </AdminCard>
     </AdminPageShell>
   );

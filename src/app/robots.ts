@@ -52,7 +52,7 @@ const COMMON_DISALLOW = [
   // sous /logos/clients/*.svg. Affichés via le bandeau preuve-sociale
   // (ClientLogosBand) haut de page, Google Images les indexait comme image
   // représentative des pages (ex: jardiland.svg sur /fr/implantations/guadeloupe)
-  // → SERP off-brand (marques tierces multicolores au lieu du logo Axion-IA).
+  // → SERP off-brand (marques tierces multicolores au lieu du logo Axion-IA.com).
   // Disallow longest-match > Allow `/` : empêche Googlebot-Image de les fetcher.
   // Les logos restent visibles pour les visiteurs (le navigateur ignore robots.txt).
   "/logos/clients/",

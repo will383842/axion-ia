@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const AULNAY_SOUS_BOIS_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME d'Aulnay-sous-Bois (93600, Seine-Saint-Denis, 87 599 habitants en 2023) dans leur transition vers une IA opérationnelle, code custom et conforme RGPD. Quatrième ville du département, Aulnay concentre un tissu mixte de PME logistiques autour de Garonor et Parinor, de commerces de gros, d'artisans du BTP et de prestataires de services tertiaires. Le Centre hospitalier Robert-Ballanger emploie plus de 2 240 personnes. La fermeture en 2014 de l'usine PSA a réorienté le territoire vers la logistique (entrepôts SEGRO) et le Grand Paris Express ligne 16.",
+    "Axion-IA.com accompagne les TPE et PME d'Aulnay-sous-Bois (93600, Seine-Saint-Denis, 87 599 habitants en 2023) dans leur transition vers une IA opérationnelle, code custom et conforme RGPD. Quatrième ville du département, Aulnay concentre un tissu mixte de PME logistiques autour de Garonor et Parinor, de commerces de gros, d'artisans du BTP et de prestataires de services tertiaires. Le Centre hospitalier Robert-Ballanger emploie plus de 2 240 personnes. La fermeture en 2014 de l'usine PSA a réorienté le territoire vers la logistique (entrepôts SEGRO) et le Grand Paris Express ligne 16.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME d'Aulnay-sous-Bois (93600, Seine-Saint-Denis, 87 599 habitants en 2023) dans leur transition vers une IA opérationnelle, code custom et conforme RGPD. Quatrième ville du département, Aulnay concentre un tissu mixte de PME logistiques autour de Garonor et Parinor, de commerces de gros, d'artisans du BTP et de prestataires de services tertiaires. Le Centre hospitalier Robert-Ballanger emploie plus de 2 240 personnes. La fermeture en 2014 de l'usine PSA a réorienté le territoire vers la logistique (entrepôts SEGRO) et le Grand Paris Express ligne 16.",
+    "Axion-IA.com accompagne les TPE et PME d'Aulnay-sous-Bois (93600, Seine-Saint-Denis, 87 599 habitants en 2023) dans leur transition vers une IA opérationnelle, code custom et conforme RGPD. Quatrième ville du département, Aulnay concentre un tissu mixte de PME logistiques autour de Garonor et Parinor, de commerces de gros, d'artisans du BTP et de prestataires de services tertiaires. Le Centre hospitalier Robert-Ballanger emploie plus de 2 240 personnes. La fermeture en 2014 de l'usine PSA a réorienté le territoire vers la logistique (entrepôts SEGRO) et le Grand Paris Express ligne 16.",
   directAnswerFr:
-    "Axion-IA intervient à Aulnay-sous-Bois auprès des TPE, PME et plus ponctuellement ETI pour cadrer, prototyper et industrialiser des cas d'usage IA en code custom (pas de no-code). Nous intervenons partout en France, sur place ou à distance. Audit sur place à partir de {{price:audit-flash|flat}}, Formation 4 h dès {{price:intervention-4h|flat}}, Implémentation dès {{price:impl-poc|entry}}. Cibles prioritaires : entrepôts logistiques de Garonor et Parinor, commerces de gros, cabinets dentaires et médicaux du secteur Robert-Ballanger, artisans BTP. Tous nos livrables intègrent un plan RGPD documenté.",
+    "Axion-IA.com intervient à Aulnay-sous-Bois auprès des TPE, PME et plus ponctuellement ETI pour cadrer, prototyper et industrialiser des cas d'usage IA en code custom (pas de no-code). Nous intervenons partout en France, sur place ou à distance. Audit sur place à partir de {{price:audit-flash|flat}}, Formation 4 h dès {{price:intervention-4h|flat}}, Implémentation dès {{price:impl-poc|entry}}. Cibles prioritaires : entrepôts logistiques de Garonor et Parinor, commerces de gros, cabinets dentaires et médicaux du secteur Robert-Ballanger, artisans BTP. Tous nos livrables intègrent un plan RGPD documenté.",
   directAnswerEn:
-    "Axion-IA intervient à Aulnay-sous-Bois auprès des TPE, PME et plus ponctuellement ETI pour cadrer, prototyper et industrialiser des cas d'usage IA en code custom (pas de no-code). Nous intervenons partout en France, sur place ou à distance. Audit sur place à partir de {{price:audit-flash|flat}}, Formation 4 h dès {{price:intervention-4h|flat}}, Implémentation dès {{price:impl-poc|entry}}. Cibles prioritaires : entrepôts logistiques de Garonor et Parinor, commerces de gros, cabinets dentaires et médicaux du secteur Robert-Ballanger, artisans BTP. Tous nos livrables intègrent un plan RGPD documenté.",
+    "Axion-IA.com intervient à Aulnay-sous-Bois auprès des TPE, PME et plus ponctuellement ETI pour cadrer, prototyper et industrialiser des cas d'usage IA en code custom (pas de no-code). Nous intervenons partout en France, sur place ou à distance. Audit sur place à partir de {{price:audit-flash|flat}}, Formation 4 h dès {{price:intervention-4h|flat}}, Implémentation dès {{price:impl-poc|entry}}. Cibles prioritaires : entrepôts logistiques de Garonor et Parinor, commerces de gros, cabinets dentaires et médicaux du secteur Robert-Ballanger, artisans BTP. Tous nos livrables intègrent un plan RGPD documenté.",
   seoHook: "logistique Garonor & commerce gros",
   ecosystemFr:
     "Aulnay-sous-Bois s'est restructurée après la fermeture de l'usine PSA en 2014 (160 hectares reconvertis). Le territoire est aujourd'hui marqué par les zones logistiques Garonor et Parinor (parmi les plus importantes d'Europe), des entrepôts SEGRO sur l'ancien site PSA, et la future gare du Grand Paris Express ligne 16 (mise en service prévue fin 2027). Le tissu local est constitué majoritairement de TPE et PME de services, de logistique et de commerce de gros, complété par le Centre hospitalier Robert-Ballanger (2 240 salariés). La ville fait partie de la Métropole du Grand Paris et de l'EPT Paris Terres d'Envol.",
@@ -51,7 +51,7 @@ export const AULNAY_SOUS_BOIS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Aulnay-sous-Bois, le web professionnel se joue d'abord sur la logistique et le commerce : les opérateurs de Garonor et du SEGRO Logistics Park ont besoin de portails clients, de suivi d'expédition et d'agents documentaires reliés à leur TMS/WMS ; les enseignes de O'Parinor (hypermarché Carrefour, 180+ boutiques) cherchent des vitrines e-commerce et du click-and-collect ; les industriels de la ZI Les Mardelles, à l'image du site L'Oréal, ont des exigences de traçabilité réglementaire que peu d'agences savent traduire en interfaces. Axion-IA conçoit pour ces acteurs des sites et plateformes SaaS augmentés par l'IA — UX/UI, mobile, e-commerce multi-CMS, chatbot RAG, recherche sémantique — en code custom, hébergés en Europe et conformes RGPD.",
+        hero: "À Aulnay-sous-Bois, le web professionnel se joue d'abord sur la logistique et le commerce : les opérateurs de Garonor et du SEGRO Logistics Park ont besoin de portails clients, de suivi d'expédition et d'agents documentaires reliés à leur TMS/WMS ; les enseignes de O'Parinor (hypermarché Carrefour, 180+ boutiques) cherchent des vitrines e-commerce et du click-and-collect ; les industriels de la ZI Les Mardelles, à l'image du site L'Oréal, ont des exigences de traçabilité réglementaire que peu d'agences savent traduire en interfaces. Axion-IA.com conçoit pour ces acteurs des sites et plateformes SaaS augmentés par l'IA — UX/UI, mobile, e-commerce multi-CMS, chatbot RAG, recherche sémantique — en code custom, hébergés en Europe et conformes RGPD.",
         whyHere: [
           "Tissu logistique dominant : Garonor (plus de 200 entreprises, ~330 000 m², face à l'A1) et SEGRO Logistics Park concentrent des transporteurs et messagers qui ont besoin de portails de tracking, d'EDI et d'agents IA branchés sur leur WMS/TMS plutôt que de simples sites vitrines.",
           "Pôle retail O'Parinor : avec son hypermarché Carrefour et plus de 180 boutiques drainant ~12 millions de visiteurs par an, le centre racheté par Sofidy-Klépierre en 2024 génère une demande continue de boutiques en ligne, de click-and-collect et de moteurs de recommandation produits.",
@@ -137,7 +137,7 @@ export const AULNAY_SOUS_BOIS_COPY: VilleCopy = {
           "Tous nos sites et plateformes SaaS livrés à Aulnay-sous-Bois sont en code custom, hébergés en Europe par défaut, avec un plan RGPD documenté. Devis à partir de 24-48 h selon la complexité. Vous conservez la pleine propriété du code, des contenus et des intégrations (e-commerce multi-CMS, portails logistiques, agents IA) — aucun lock-in éditeur, reprise possible en interne ou par tout intégrateur francilien. UX/UI, version mobile et conformité incluses dès la conception.",
       },
       en: {
-        hero: "In Aulnay-sous-Bois, professional web work revolves first around logistics and retail: operators at Garonor and the SEGRO Logistics Park need customer portals, shipment tracking and document agents wired into their TMS/WMS; the retailers of O'Parinor (Carrefour hypermarket, 180+ stores) want e-commerce storefronts and click-and-collect; the manufacturers of the ZI Les Mardelles, like the L'Oréal site, face regulatory traceability requirements that few agencies know how to turn into interfaces. Axion-IA builds AI-augmented websites and SaaS platforms for these players — UX/UI, mobile, multi-CMS e-commerce, RAG chatbot, semantic search — in custom code, hosted in Europe and GDPR-compliant.",
+        hero: "In Aulnay-sous-Bois, professional web work revolves first around logistics and retail: operators at Garonor and the SEGRO Logistics Park need customer portals, shipment tracking and document agents wired into their TMS/WMS; the retailers of O'Parinor (Carrefour hypermarket, 180+ stores) want e-commerce storefronts and click-and-collect; the manufacturers of the ZI Les Mardelles, like the L'Oréal site, face regulatory traceability requirements that few agencies know how to turn into interfaces. Axion-IA.com builds AI-augmented websites and SaaS platforms for these players — UX/UI, mobile, multi-CMS e-commerce, RAG chatbot, semantic search — in custom code, hosted in Europe and GDPR-compliant.",
         whyHere: [
           "Dominant logistics fabric: Garonor (over 200 companies, ~330,000 m², facing the A1) and the SEGRO Logistics Park concentrate carriers and couriers needing tracking portals, EDI and AI agents wired into their WMS/TMS rather than mere brochure sites.",
           "O'Parinor retail hub: with its Carrefour hypermarket and 180+ stores drawing ~12 million visitors a year, the centre acquired by Sofidy-Klépierre in 2024 generates steady demand for online stores, click-and-collect and product recommendation engines.",
@@ -208,7 +208,7 @@ export const AULNAY_SOUS_BOIS_COPY: VilleCopy = {
           },
           {
             q: "What's the lead time for a website or SaaS quote in Aulnay-sous-Bois?",
-            a: "The quote is issued from 24-48 h depending on project complexity, after an initial framing exchange. Axion-IA works anywhere in France, on site or remotely, including in Aulnay, to understand your flows before pricing.",
+            a: "The quote is issued from 24-48 h depending on project complexity, after an initial framing exchange. Axion-IA.com works anywhere in France, on site or remotely, including in Aulnay, to understand your flows before pricing.",
           },
           {
             q: "Do you handle the traceability constraints of ZI Les Mardelles manufacturers?",
@@ -227,7 +227,7 @@ export const AULNAY_SOUS_BOIS_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA à Aulnay-sous-Bois ?",
+      q: "Quels sont les tarifs Axion-IA.com à Aulnay-sous-Bois ?",
       a: "Audit sur place dès {{price:audit-flash|flat}}, Formation 4 h dès {{price:intervention-4h|flat}}, Implémentation et 1-to-1 dirigeant dès {{price:intervention-dirigeants|flat}}. Tarifs publics fixes, sans engagement.",
     },
     {
@@ -239,7 +239,7 @@ export const AULNAY_SOUS_BOIS_COPY: VilleCopy = {
       a: "Oui, nous nous déplaçons aussi à Sevran, Le Blanc-Mesnil, Villepinte, Gonesse, Bondy, Livry-Gargan et Les Pavillons-sous-Bois.",
     },
     {
-      q: "Comment Axion-IA garantit-il la conformité RGPD à Aulnay-sous-Bois ?",
+      q: "Comment Axion-IA.com garantit-il la conformité RGPD à Aulnay-sous-Bois ?",
       a: "Chaque mission inclut une analyse des traitements, une cartographie des données et une recommandation d'hébergement UE. Le code custom évite l'enfermement no-code et facilite l'audit CNIL.",
     },
     {

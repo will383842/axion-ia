@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const COURDIMANCHE_COPY: VilleCopy = {
   pitchFr:
-    "Courdimanche (95), commune de l'agglomération de Cergy-Pontoise à 30 km au nord-ouest de Paris. Tissu TPE artisans et prestataires, PME tertiaire et logistique, commerces, professions libérales et structures de l'économie sociale. Axion-IA y travaille avec les organisations du territoire du pôle cergypontain.",
+    "Courdimanche (95), commune de l'agglomération de Cergy-Pontoise à 30 km au nord-ouest de Paris. Tissu TPE artisans et prestataires, PME tertiaire et logistique, commerces, professions libérales et structures de l'économie sociale. Axion-IA.com y travaille avec les organisations du territoire du pôle cergypontain.",
   pitchEn:
-    "Courdimanche (95), commune de l'agglomération de Cergy-Pontoise à 30 km au nord-ouest de Paris. Tissu TPE artisans et prestataires, PME tertiaire et logistique, commerces, professions libérales et structures de l'économie sociale. Axion-IA y travaille avec les organisations du territoire du pôle cergypontain.",
+    "Courdimanche (95), commune de l'agglomération de Cergy-Pontoise à 30 km au nord-ouest de Paris. Tissu TPE artisans et prestataires, PME tertiaire et logistique, commerces, professions libérales et structures de l'économie sociale. Axion-IA.com y travaille avec les organisations du territoire du pôle cergypontain.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Courdimanche (95). Nous accompagnons tous types d'activités : TPE artisans et prestataires, PME tertiaire et logistique, commerces de proximité, professions libérales et structures de l'agglomération de Cergy-Pontoise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Courdimanche (95). Nous accompagnons tous types d'activités : TPE artisans et prestataires, PME tertiaire et logistique, commerces de proximité, professions libérales et structures de l'agglomération de Cergy-Pontoise. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Courdimanche (95). Nous accompagnons tous types d'activités : TPE artisans et prestataires, PME tertiaire et logistique, commerces de proximité, professions libérales et structures de l'agglomération de Cergy-Pontoise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Courdimanche (95). Nous accompagnons tous types d'activités : TPE artisans et prestataires, PME tertiaire et logistique, commerces de proximité, professions libérales et structures de l'agglomération de Cergy-Pontoise. Audit sur place sur mesure.",
   seoHook: "services aux & logistique transport",
   ecosystemFr:
     "Courdimanche fait partie de l'agglomération de Cergy-Pontoise, deuxième pôle économique d'Île-de-France après La Défense. Son tissu associe TPE artisans, PME tertiaire, logistique, commerces et professions libérales. Communes voisines : Cergy, Pontoise, Vauréal, Menucourt, Boisemont.",
@@ -48,8 +48,8 @@ export const COURDIMANCHE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Courdimanche dans le Val-d'Oise ?",
-      a: "Oui, Axion-IA intervient à Courdimanche et dans toute l'agglomération de Cergy-Pontoise (Cergy, Pontoise, Vauréal, Menucourt, Boisemont). Nos consultants se déplacent sur site ou en visio.",
+      q: "Axion-IA.com intervient-il à Courdimanche dans le Val-d'Oise ?",
+      a: "Oui, Axion-IA.com intervient à Courdimanche et dans toute l'agglomération de Cergy-Pontoise (Cergy, Pontoise, Vauréal, Menucourt, Boisemont). Nos consultants se déplacent sur site ou en visio.",
     },
     {
       q: "Quel est le prix d'un audit IA à Courdimanche ?",

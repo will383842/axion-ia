@@ -1,36 +1,54 @@
 /**
- * Quota d'inspection d'URL PARTAGÉ (P5). Google accorde 2 000 inspections par jour et par
- * propriété, et 600 par minute. UN seul compteur Redis par jour du Pacifique
- * (`gsc:inspection:quota:<jour>`, un hash : un champ par usage), quatre usages qui ne se
- * mangent pas entre eux : suivi après publication (200), rotation (1 400), console manuelle (400) et,
- * quand son interrupteur est allumé, inspection hors liste (400, prise sur la rotation : 1 000).
+ * Quota d'inspection d'URL PARTAGÉ (P5, P-gsc-7). Google accorde 2 000 inspections par jour et par
+ * propriété, et 600 par minute. UN compteur Redis par propriété et par jour du Pacifique
+ * (`gsc:inspection:quota:<propriete>:<jour>`, un hash : un champ par usage). Répartition :
+ * suivi 150, vérificateur 200, enrichis 100, diagnostic 150, rotation 1 000 (dont hors liste 300 quand
+ * son interrupteur est allumé), manuel 200, réserve 200. La réserve n'est JAMAIS prise automatiquement.
+ *
+ * Bascule : l'ancienne clé `gsc:inspection:quota:<jour>` (sans propriété) est additionnée par le script
+ * Lua à la nouvelle, pour le décompte par usage comme pour la somme ; seules les écritures vont à la nouvelle.
  *
  * La réservation est ATOMIQUE (script Lua) : deux workers ne peuvent pas dépasser le plafond.
  * Module sans I/O direct : le magasin est injecté.
  */
 export const CLE_QUOTA_PREFIXE = "gsc:inspection:quota:";
 export const PLAFOND_JOUR = 2000;
+/** Propriété par défaut (nom d'hôte du site, public). */
+export const PROPRIETE_PAR_DEFAUT = "axion-ia.com";
 export const QUOTA_PAR_USAGE = {
-  suivi: 200,
-  rotation: 1400,
-  hors_liste: 400,
-  manuel: 400,
+  suivi: 150,
+  verificateur: 200,
+  enrichis: 100,
+  diagnostic: 150,
+  rotation: 1000,
+  hors_liste: 300,
+  manuel: 200,
+  reserve: 200,
 } as const;
 export type UsageQuota = keyof typeof QUOTA_PAR_USAGE;
+/** Usages que le code prend tout seul : tous sauf la réserve. */
+export type UsageAutomatique = Exclude<UsageQuota, "reserve">;
 
 /**
- * Part réellement accordée à la rotation : 1 400, ou 1 000 quand l'inspection hors liste est allumée
- * (ses 400 sont prises sur la rotation, jamais sur le suivi ni la console). Le plafond de 2 000 reste
- * vérifié dans le script Lua sur la somme de TOUS les champs : un ancien worker qui ignore
- * `hors_liste` ne peut pas faire dépasser le total.
+ * Plafond de la somme des prises AUTOMATIQUES : 2 000 moins la réserve. `hors_liste` est une part de
+ * la rotation : allumé, la rotation cède sa part (`partRotation`), la somme des plafonds reste 1 800.
+ */
+export const PLAFOND_AUTOMATIQUE = PLAFOND_JOUR - QUOTA_PAR_USAGE.reserve;
+
+/**
+ * Part réellement accordée à la rotation : 1 000, ou 700 quand l'inspection hors liste est allumée
+ * (ses 300 sont prises sur la rotation, jamais sur un autre usage). Le plafond total reste vérifié dans
+ * le script Lua sur la somme de TOUS les champs.
  */
 export function partRotation(horsListeActif: boolean): number {
   return QUOTA_PAR_USAGE.rotation - (horsListeActif ? QUOTA_PAR_USAGE.hors_liste : 0);
 }
 
 export interface OptionsReservation {
-  /** Interrupteur « hors liste » allumé : la rotation cède 400. */
+  /** Interrupteur « hors liste » allumé : la rotation cède 300. */
   readonly horsListeActif?: boolean;
+  /** Propriété Search Console ; défaut : le site. */
+  readonly propriete?: string;
 }
 /** 600 par minute chez Google ; on reste à la moitié (5 appels par seconde). */
 export const DEBIT_MAX_PAR_MINUTE = 300;
@@ -48,7 +66,13 @@ export function jourPacifique(date: Date): string {
   return FORMAT_PACIFIQUE.format(date);
 }
 
-export function cleQuota(jour: string): string {
+/** Clé du jour pour une propriété (nouvelle forme). */
+export function cleQuota(jour: string, propriete: string = PROPRIETE_PAR_DEFAUT): string {
+  return `${CLE_QUOTA_PREFIXE}${propriete}:${jour}`;
+}
+
+/** Ancienne clé, sans propriété : lue (additionnée) le temps de la bascule, jamais écrite. */
+export function cleQuotaAncienne(jour: string): string {
   return `${CLE_QUOTA_PREFIXE}${jour}`;
 }
 
@@ -60,59 +84,100 @@ export interface MagasinQuota {
     n: number,
     plafondUsage: number,
     plafondTotal: number,
+    cleAncienne?: string,
   ): Promise<number>;
+  /** Lit les compteurs (champ → compte) de une ou plusieurs clés, additionnés. */
+  lire?(cles: readonly string[]): Promise<Record<string, number>>;
+}
+
+function clesDuJour(maintenant: Date, propriete?: string): { cle: string; ancienne: string } {
+  const jour = jourPacifique(maintenant);
+  return { cle: cleQuota(jour, propriete), ancienne: cleQuotaAncienne(jour) };
 }
 
 export async function reserverInspections(
   magasin: MagasinQuota,
-  usage: UsageQuota,
+  usage: UsageAutomatique,
   n: number,
   maintenant: Date,
   options: OptionsReservation = {},
 ): Promise<number> {
+  // La réserve n'est jamais prise automatiquement (aussi pour un appelant non typé).
+  if ((usage as UsageQuota) === "reserve") return 0;
   const demande = Math.floor(n);
   if (!(demande > 0)) return 0;
   // Exploitation : allumer `SEO_INSPECTION_HORS_LISTE_ENABLED` de préférence AVANT 07 h 00 (Paris). Allumé en
-  // cours de journée après que la rotation a pris 1 400, le hors liste prend 400 et la console manuelle tombe à 0
-  // (le total reste ≤ 2 000).
+  // cours de journée après que la rotation a pris 1 000, le hors liste prend 300 (le total reste ≤ 1 800).
+  const { cle, ancienne } = clesDuJour(maintenant, options.propriete);
   return magasin.reserver(
-    cleQuota(jourPacifique(maintenant)),
+    cle,
     usage,
     demande,
     usage === "rotation" ? partRotation(options.horsListeActif === true) : QUOTA_PAR_USAGE[usage],
-    PLAFOND_JOUR,
+    PLAFOND_AUTOMATIQUE,
+    ancienne,
   );
 }
 
 /**
  * Suivi après publication (existant) : il passe par le MÊME compteur que la rotation. `max` est
- * le plafond que l'appelant s'était fixé ; il ne peut pas dépasser la part du suivi (200).
+ * le plafond que l'appelant s'était fixé ; il ne peut pas dépasser la part du suivi (150).
  */
 export async function reserverSuivi(
   magasin: MagasinQuota,
   n: number,
   max: number,
   maintenant: Date,
+  propriete?: string,
 ): Promise<number> {
   const demande = Math.floor(n);
   if (!(demande > 0)) return 0;
+  const { cle, ancienne } = clesDuJour(maintenant, propriete);
   return magasin.reserver(
-    cleQuota(jourPacifique(maintenant)),
+    cle,
     "suivi",
     demande,
     Math.min(Math.max(0, Math.floor(max)), QUOTA_PAR_USAGE.suivi),
-    PLAFOND_JOUR,
+    PLAFOND_AUTOMATIQUE,
+    ancienne,
   );
 }
 
+export interface ConsommationUsage {
+  readonly usage: UsageQuota;
+  readonly plafond: number;
+  readonly consomme: number;
+  readonly reste: number;
+}
+
+/** Lecture « consommation par usage » du jour (nouvelle + ancienne clé additionnées). */
+export async function consommationParUsage(
+  magasin: MagasinQuota,
+  maintenant: Date,
+  options: OptionsReservation = {},
+): Promise<ConsommationUsage[]> {
+  const { cle, ancienne } = clesDuJour(maintenant, options.propriete);
+  const h = (await magasin.lire?.([cle, ancienne])) ?? {};
+  return (Object.keys(QUOTA_PAR_USAGE) as UsageQuota[]).map((usage) => {
+    const plafond =
+      usage === "rotation" ? partRotation(options.horsListeActif === true) : QUOTA_PAR_USAGE[usage];
+    const consomme = Math.max(0, Math.floor(h[usage] ?? 0));
+    return { usage, plafond, consomme, reste: Math.max(0, plafond - consomme) };
+  });
+}
+
 const SCRIPT_RESERVER = `
-local h = redis.call('HGETALL', KEYS[1])
 local total = 0
 local deja = 0
-for i = 1, #h, 2 do
-  local v = tonumber(h[i + 1]) or 0
-  total = total + v
-  if h[i] == ARGV[1] then deja = v end
+for k = 1, 2 do
+  if KEYS[k] then
+    local h = redis.call('HGETALL', KEYS[k])
+    for i = 1, #h, 2 do
+      local v = tonumber(h[i + 1]) or 0
+      total = total + v
+      if h[i] == ARGV[1] then deja = deja + v end
+    end
+  end
 end
 local n = tonumber(ARGV[2])
 local accorde = math.min(n, tonumber(ARGV[3]) - deja, tonumber(ARGV[4]) - total)
@@ -126,13 +191,33 @@ return accorde
 
 interface RedisEval {
   eval(script: string, numKeys: number, ...args: Array<string | number>): Promise<unknown>;
+  hgetall?(cle: string): Promise<Record<string, string>>;
 }
 
 export function magasinQuotaRedis(redis: RedisEval): MagasinQuota {
   return {
-    reserver: async (cle, usage, n, plafondUsage, plafondTotal) => {
-      const r = await redis.eval(SCRIPT_RESERVER, 1, cle, usage, n, plafondUsage, plafondTotal);
+    reserver: async (cle, usage, n, plafondUsage, plafondTotal, cleAncienne) => {
+      const cles = cleAncienne ? [cle, cleAncienne] : [cle];
+      const r = await redis.eval(
+        SCRIPT_RESERVER,
+        cles.length,
+        ...cles,
+        usage,
+        n,
+        plafondUsage,
+        plafondTotal,
+      );
       return Number(r) || 0;
+    },
+    lire: async (cles) => {
+      const somme: Record<string, number> = {};
+      for (const cle of cles) {
+        const h = (await redis.hgetall?.(cle)) ?? {};
+        for (const [champ, v] of Object.entries(h)) {
+          somme[champ] = (somme[champ] ?? 0) + (Number(v) || 0);
+        }
+      }
+      return somme;
     },
   };
 }

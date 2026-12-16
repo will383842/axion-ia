@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_DOULCHARD_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Doulchard (18), commune de l'agglomération de Bourges nord dans le Cher, concentre zones d'activités commerciales et tertiaires. TPE artisans, PME tertiaires, grandes surfaces, logistique, services aux entreprises. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Saint-Doulchard (18), commune de l'agglomération de Bourges nord dans le Cher, concentre zones d'activités commerciales et tertiaires. TPE artisans, PME tertiaires, grandes surfaces, logistique, services aux entreprises. Axion-IA.com répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Saint-Doulchard (18), commune de l'agglomération de Bourges nord dans le Cher, concentre zones d'activités commerciales et tertiaires. TPE artisans, PME tertiaires, grandes surfaces, logistique, services aux entreprises. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Saint-Doulchard (18), commune de l'agglomération de Bourges nord dans le Cher, concentre zones d'activités commerciales et tertiaires. TPE artisans, PME tertiaires, grandes surfaces, logistique, services aux entreprises. Axion-IA.com répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Doulchard (18). Nous accompagnons TPE artisans, PME tertiaires des zones d'activités, commerces, acteurs logistique et toutes les activités de l'agglomération nord de Bourges. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Doulchard (18). Nous accompagnons TPE artisans, PME tertiaires des zones d'activités, commerces, acteurs logistique et toutes les activités de l'agglomération nord de Bourges. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Doulchard (18). Nous accompagnons TPE artisans, PME tertiaires des zones d'activités, commerces, acteurs logistique et toutes les activités de l'agglomération nord de Bourges. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Doulchard (18). Nous accompagnons TPE artisans, PME tertiaires des zones d'activités, commerces, acteurs logistique et toutes les activités de l'agglomération nord de Bourges. Audit sur place sur mesure.",
   seoHook: "zones d'activités & tertiaires services",
   ecosystemFr:
     "Saint-Doulchard est la principale commune périurbaine nord de Bourges, avec des zones d'activités commerciales et tertiaires majeures. Tissu de TPE artisans, PME tertiaires et de services, grandes surfaces, logistique, professions libérales. Dynamique agglo Bourges Plus.",
@@ -48,8 +48,8 @@ export const SAINT_DOULCHARD_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Doulchard et agglo Bourges ?",
-      a: "Oui, Axion-IA intervient à Saint-Doulchard et dans toute l'agglomération Bourges Plus (Bourges, Saint-Germain-du-Puy, La Chapelle-Saint-Ursin, Trouy). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Doulchard et agglo Bourges ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Doulchard et dans toute l'agglomération Bourges Plus (Bourges, Saint-Germain-du-Puy, La Chapelle-Saint-Ursin, Trouy). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME des zones d'activités ?",

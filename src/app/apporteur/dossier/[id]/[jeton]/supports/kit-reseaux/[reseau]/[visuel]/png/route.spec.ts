@@ -11,6 +11,8 @@ const h = vi.hoisted(() => ({
   google: false,
   fichier: null as Record<string, unknown> | null,
   appels: [] as unknown[][],
+  appelsApercu: [] as unknown[][],
+  apercu: null as Record<string, unknown> | null,
 }));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => "203.0.113.9" }));
 vi.mock("@/lib/security/ip-hash", () => ({ hashIp: () => "hash" }));
@@ -24,14 +26,24 @@ vi.mock("@/features/apporteurs-reseau/donnees", () => ({
 vi.mock("@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux", () => ({
   kitReseauxActif: () => h.actif,
 }));
-vi.mock("@/features/apporteurs-reseau/supports/reseaux", () => ({
+vi.mock("@/features/apporteurs-reseau/supports/reseaux", async () => ({
+  // La vraie table d'alias : le test garde ainsi le lien avec `zones.ts`.
+  idVisuelActuel: (
+    await vi.importActual<typeof import("@/features/apporteurs-reseau/supports/reseaux/zones")>(
+      "@/features/apporteurs-reseau/supports/reseaux/zones",
+    )
+  ).idVisuelActuel,
   CLES_RESEAUX: ["facebook", "instagram", "linkedin", "tiktok", "google-business"],
   lirePersonneKit: vi.fn(async () => h.etat),
   kitDe: () => ({
     reseaux: [
-      { cle: "facebook", visuels: [{ id: "banniere-telephone" }, { id: "photo-profil" }] },
+      { cle: "facebook", visuels: [{ id: "couverture" }, { id: "photo-profil" }] },
       ...(h.google ? [{ cle: "google-business", visuels: [{ id: "photo-activite" }] }] : []),
     ],
+  }),
+  rendreApercuVisuelKit: vi.fn(async (...a: unknown[]) => {
+    h.appelsApercu.push(a);
+    return h.apercu;
   }),
   rendreVisuelKit: vi.fn(async (...a: unknown[]) => {
     h.appels.push(a);
@@ -44,8 +56,8 @@ import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { GET } from "./route";
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
-const NOM = "axion-ia-com-facebook-banniere-telephone-lea.png";
-const appel = (reseau = "facebook", visuel = "banniere-telephone", q = "", id = ID) =>
+const NOM = "axion-ia-com-facebook-couverture-lea.png";
+const appel = (reseau = "facebook", visuel = "couverture", q = "", id = ID) =>
   GET(new Request(`https://axion-ia.com/x?${q}`), {
     params: Promise.resolve({ id, jeton: "jeton-valide", reseau, visuel }),
   });
@@ -55,6 +67,8 @@ beforeEach(() => {
   h.permis = true;
   h.google = false;
   h.appels.length = 0;
+  h.appelsApercu.length = 0;
+  h.apercu = { octets: Buffer.from([0x52, 0x49, 0x46, 0x46]), type: "image/webp" };
   h.etat = { etat: "pret", personne: { nom: "Lea" } };
   h.fichier = {
     octets: Buffer.from([0x89, 0x50, 0x4e, 0x47]),
@@ -67,6 +81,17 @@ beforeEach(() => {
 });
 
 describe("les images du kit réseaux", () => {
+  it("?apercu=1 : le WebP réduit du rendu d'aperçu, jamais le PNG ; le téléchargement n'est pas touché", async () => {
+    const rep = await appel("facebook", "couverture", "apercu=1");
+    expect(rep.status).toBe(200);
+    expect(rep.headers.get("Content-Type")).toBe("image/webp");
+    expect(h.appelsApercu).toHaveLength(1);
+    expect(h.appels).toHaveLength(0);
+    const dl = await appel("facebook", "couverture", "apercu=1&dl=1");
+    expect(dl.headers.get("Content-Type")).toBe("image/png");
+    expect(h.appels[0]?.slice(1)).toEqual(["facebook", "couverture"]);
+  });
+
   it("apporteur signé : PNG de rendreVisuelKit, privé, non indexé, nom fourni par l'API", async () => {
     const r = await appel();
     expect(r.status).toBe(200);
@@ -75,7 +100,15 @@ describe("les images du kit réseaux", () => {
     expect(r.headers.get("X-Robots-Tag")).toContain("noindex");
     expect(r.headers.get("Content-Disposition")).toBe(`inline; filename="${NOM}"`);
     expect(r.headers.get("Content-Disposition")).not.toMatch(/Marchand/);
-    expect(h.appels[0]?.slice(1)).toEqual(["facebook", "banniere-telephone"]);
+    // Un téléchargement ne passe jamais par la file des aperçus.
+    expect(h.appels[0]?.slice(1)).toEqual(["facebook", "couverture"]);
+  });
+
+  it("ancien identifiant (banniere-telephone) : 200, rendu demandé sous l'identifiant d'aujourd'hui ; inconnu : 404", async () => {
+    const r = await appel("facebook", "banniere-telephone", "dl=1");
+    expect(r.status).toBe(200);
+    expect(h.appels[0]?.slice(1)).toEqual(["facebook", "couverture"]);
+    expect((await appel("facebook", "banniere-inconnue")).status).toBe(404);
   });
 
   it("sans page : servi aussi, avec le prénom du dossier ; dossier retiré : 404", async () => {

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_MEMMIE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Memmie (51), commune limitrophe de Châlons-en-Champagne, bénéficie de zones commerciales et d'activités importantes. TPE commerces et services, PME distribution et logistique, artisans BTP, entreprises tertiaires, professions libérales du bassin châlonnais. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Saint-Memmie (51), commune limitrophe de Châlons-en-Champagne, bénéficie de zones commerciales et d'activités importantes. TPE commerces et services, PME distribution et logistique, artisans BTP, entreprises tertiaires, professions libérales du bassin châlonnais. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Saint-Memmie (51), commune limitrophe de Châlons-en-Champagne, bénéficie de zones commerciales et d'activités importantes. TPE commerces et services, PME distribution et logistique, artisans BTP, entreprises tertiaires, professions libérales du bassin châlonnais. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Saint-Memmie (51), commune limitrophe de Châlons-en-Champagne, bénéficie de zones commerciales et d'activités importantes. TPE commerces et services, PME distribution et logistique, artisans BTP, entreprises tertiaires, professions libérales du bassin châlonnais. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Memmie (51). Nous accompagnons TPE et PME : commerces de zone, PME distribution et logistique, artisans BTP, entreprises tertiaires, professions libérales du bassin châlonnais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Memmie (51). Nous accompagnons TPE et PME : commerces de zone, PME distribution et logistique, artisans BTP, entreprises tertiaires, professions libérales du bassin châlonnais. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Memmie (51). Nous accompagnons TPE et PME : commerces de zone, PME distribution et logistique, artisans BTP, entreprises tertiaires, professions libérales du bassin châlonnais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Memmie (51). Nous accompagnons TPE et PME : commerces de zone, PME distribution et logistique, artisans BTP, entreprises tertiaires, professions libérales du bassin châlonnais. Audit sur place sur mesure.",
   seoHook: "commerce détail & distribution logistique",
   ecosystemFr:
     "Saint-Memmie est une commune résidentielle et commerciale limitrophe de Châlons-en-Champagne, chef-lieu de la Marne. Zones d'activités et commerciales dynamiques. Tissu TPE/PME : commerce, distribution, logistique, BTP, tertiaire, professions libérales.",
@@ -48,8 +48,8 @@ export const SAINT_MEMMIE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Memmie et Châlons-en-Champagne ?",
-      a: "Oui, Axion-IA intervient à Saint-Memmie et dans toute l'agglomération châlonnaise.",
+      q: "Axion-IA.com intervient-il à Saint-Memmie et Châlons-en-Champagne ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Memmie et dans toute l'agglomération châlonnaise.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Saint-Memmie  ?",

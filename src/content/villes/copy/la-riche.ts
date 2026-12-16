@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_RICHE_COPY: VilleCopy = {
   pitchFr:
-    "La Riche (37), commune de l'agglomération tourangelle en Indre-et-Loire, abrite le prieuré Saint-Cosme (dernière demeure de Ronsard, monument historique). Tissu TPE artisans BTP, PME tertiaires et services, commerces, économie résidentielle péri-urbaine Tours. Axion-IA y travaille avec les organisations du territoire.",
+    "La Riche (37), commune de l'agglomération tourangelle en Indre-et-Loire, abrite le prieuré Saint-Cosme (dernière demeure de Ronsard, monument historique). Tissu TPE artisans BTP, PME tertiaires et services, commerces, économie résidentielle péri-urbaine Tours. Axion-IA.com y travaille avec les organisations du territoire.",
   pitchEn:
-    "La Riche (37), commune de l'agglomération tourangelle en Indre-et-Loire, abrite le prieuré Saint-Cosme (dernière demeure de Ronsard, monument historique). Tissu TPE artisans BTP, PME tertiaires et services, commerces, économie résidentielle péri-urbaine Tours. Axion-IA y travaille avec les organisations du territoire.",
+    "La Riche (37), commune de l'agglomération tourangelle en Indre-et-Loire, abrite le prieuré Saint-Cosme (dernière demeure de Ronsard, monument historique). Tissu TPE artisans BTP, PME tertiaires et services, commerces, économie résidentielle péri-urbaine Tours. Axion-IA.com y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Riche (37). Nous accompagnons tous types d'activités : TPE artisans BTP, PME tertiaires de Tours Métropole, commerçants, professions libérales et acteurs tourisme patrimonial (prieuré Saint-Cosme).",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Riche (37). Nous accompagnons tous types d'activités : TPE artisans BTP, PME tertiaires de Tours Métropole, commerçants, professions libérales et acteurs tourisme patrimonial (prieuré Saint-Cosme).",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Riche (37). Nous accompagnons tous types d'activités : TPE artisans BTP, PME tertiaires de Tours Métropole, commerçants, professions libérales et acteurs tourisme patrimonial (prieuré Saint-Cosme).",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Riche (37). Nous accompagnons tous types d'activités : TPE artisans BTP, PME tertiaires de Tours Métropole, commerçants, professions libérales et acteurs tourisme patrimonial (prieuré Saint-Cosme).",
   seoHook: "tertiaires services & professions libérales",
   ecosystemFr:
     "La Riche est une commune de l'agglomération tourangelle, connue pour le prieuré Saint-Cosme (dernière demeure de Ronsard, monument historique). Tissu TPE artisanat BTP, PME tertiaires et services, commerces de proximité, professions libérales, économie péri-urbaine Tours.",
@@ -48,8 +48,8 @@ export const LA_RICHE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à La Riche et agglo Tours ?",
-      a: "Oui, Axion-IA intervient à La Riche et dans toute l'agglomération tourangelle (Tours centre, Fondettes, Saint-Cyr-sur-Loire, Joué-lès-Tours).",
+      q: "Axion-IA.com intervient-il à La Riche et agglo Tours ?",
+      a: "Oui, Axion-IA.com intervient à La Riche et dans toute l'agglomération tourangelle (Tours centre, Fondettes, Saint-Cyr-sur-Loire, Joué-lès-Tours).",
     },
     {
       q: "Travaillez-vous avec les PME tertiaires de La Riche ?",

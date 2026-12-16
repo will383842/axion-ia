@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const AULNOY_LEZ_VALENCIENNES_COPY: VilleCopy = {
   pitchFr:
-    "Aulnoy-lez-Valenciennes (59), commune de l'agglomeration valenciennoise, reunit pres de 7 080 habitants. Elle accueille l'Universite Polytechnique Hauts-de-France (UPHF), moteur d'innovation locale. Tissu economique de TPE artisans, PME tertiaires, commerces et services aux entreprises. Axion-IA y intervient pour tous types d'activites.",
+    "Aulnoy-lez-Valenciennes (59), commune de l'agglomeration valenciennoise, reunit pres de 7 080 habitants. Elle accueille l'Universite Polytechnique Hauts-de-France (UPHF), moteur d'innovation locale. Tissu economique de TPE artisans, PME tertiaires, commerces et services aux entreprises. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Aulnoy-lez-Valenciennes (59), commune de l'agglomeration valenciennoise, reunit pres de 7 080 habitants. Elle accueille l'Universite Polytechnique Hauts-de-France (UPHF), moteur d'innovation locale. Tissu economique de TPE artisans, PME tertiaires, commerces et services aux entreprises. Axion-IA y intervient pour tous types d'activites.",
+    "Aulnoy-lez-Valenciennes (59), commune de l'agglomeration valenciennoise, reunit pres de 7 080 habitants. Elle accueille l'Universite Polytechnique Hauts-de-France (UPHF), moteur d'innovation locale. Tissu economique de TPE artisans, PME tertiaires, commerces et services aux entreprises. Axion-IA.com y intervient pour tous types d'activites.",
   seoHook: "universite UPHF, tertiaire & innovation",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Aulnoy-lez-Valenciennes (59). Nous accompagnons les TPE, PME et ETI du Valenciennois : PME tertiaires, startups UPHF, artisans, commercants et professions liberales. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Aulnoy-lez-Valenciennes (59). Nous accompagnons les TPE, PME et ETI du Valenciennois : PME tertiaires, startups UPHF, artisans, commercants et professions liberales. Audit sur place a partir de {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Aulnoy-lez-Valenciennes (59). Nous accompagnons les TPE, PME et ETI du Valenciennois : PME tertiaires, startups UPHF, artisans, commercants et professions liberales. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Aulnoy-lez-Valenciennes (59). Nous accompagnons les TPE, PME et ETI du Valenciennois : PME tertiaires, startups UPHF, artisans, commercants et professions liberales. Audit sur place a partir de {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Aulnoy-lez-Valenciennes heberge le campus principal de l'UPHF (Universite Polytechnique Hauts-de-France), pole d'enseignement superieur et de recherche (ingenierie, numerique, transports). Ce voisinage universitaire nourrit un ecosysteme de startups, PME tertiaires, commerces etudiants et services aux entreprises du Valenciennois.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const AULNOY_LEZ_VALENCIENNES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Aulnoy-lez-Valenciennes et dans le Valenciennois ?",
-      a: "Oui, Axion-IA intervient a Aulnoy-lez-Valenciennes et dans tout le Valenciennois (Valenciennes, Marly, Petite-Foret, Anzin). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il a Aulnoy-lez-Valenciennes et dans le Valenciennois ?",
+      a: "Oui, Axion-IA.com intervient a Aulnoy-lez-Valenciennes et dans tout le Valenciennois (Valenciennes, Marly, Petite-Foret, Anzin). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les startups issues de l'UPHF ?",
