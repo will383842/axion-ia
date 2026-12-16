@@ -37,8 +37,23 @@ describe.each(WORKFLOWS)("%s : aucun chiffre Search Console en clair", (nom) => 
 
   it("n'affiche aucune ligne de CSV dans le journal ni le résumé", () => {
     const fautives = lignes.filter((l) =>
-      /(^|[;&|(]\s*)(head|tail|cat|sed|awk)\b[^|]*(\.csv|\$\{?fichier)/.test(l),
+      /(^|[;&|(]\s*)(head|tail|cat|sed|awk|grep|cut|column|tee)\b[^|]*(\.csv|\$\{?fichier)/.test(l),
     );
     expect(fautives).toEqual([]);
+  });
+});
+
+describe("entrées et restes du dépôt", () => {
+  it("efface les anciens CSV versionnés avant tout abandon faute de secrets", () => {
+    const lignes = lignesExecutables("gsc-search-analytics-weekly.yml");
+    const effacement = lignes.indexOf("rm -f _AUDIT/search-analytics-*.csv");
+    const abandon = lignes.findIndex((l) => l.startsWith('if [ -z "${GSC_OAUTH_REFRESH_TOKEN'));
+    expect(effacement).toBeGreaterThan(-1);
+    expect(abandon).toBeGreaterThan(effacement);
+  });
+
+  it("ne passe pas les pages mesurées par env:, affiché dans le journal", () => {
+    const lignes = lignesExecutables("meta-mesure.yml");
+    expect(lignes.filter((l) => l.includes("inputs.urls }}"))).toEqual([]);
   });
 });

@@ -51,9 +51,6 @@ jobs:
           GSC_OAUTH_CLIENT_SECRET: ${{ secrets.GSC_OAUTH_CLIENT_SECRET }}
           GSC_OAUTH_REFRESH_TOKEN: ${{ secrets.GSC_OAUTH_REFRESH_TOKEN }}
           GSC_PROPERTY_URL: ${{ vars.GSC_PROPERTY_URL }}
-          # Passées par l'environnement, jamais interpolées dans le script shell.
-          ENTREE_URLS: ${{ inputs.urls }}
-          ENTREE_DATE: ${{ inputs.date }}
         run: |
           set -euo pipefail
           if [ -z "${GSC_OAUTH_REFRESH_TOKEN:-}" ] || [ -z "${GSC_OAUTH_CLIENT_ID:-}" ] || [ -z "${GSC_OAUTH_CLIENT_SECRET:-}" ]; then
@@ -61,7 +58,9 @@ jobs:
             exit 1
           fi
           mkdir -p work sortie
-          printf '%s\n' "$ENTREE_URLS" > work/urls.txt
+          # Lues dans le fichier d'événement : une variable `env:` s'affiche dans le journal public.
+          jq -r '.inputs.urls' "$GITHUB_EVENT_PATH" > work/urls.txt
+          ENTREE_DATE=$(jq -r '.inputs.date' "$GITHUB_EVENT_PATH")
           node scripts/perf/meta-mesure.mjs --urls work/urls.txt --date "$ENTREE_DATE" --out-dir sortie
 
       - name: Chiffrer (dépôt public, rien ne sort en clair)

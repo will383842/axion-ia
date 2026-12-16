@@ -78,8 +78,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          persist-credentials: true
+          persist-credentials: false
 
       - name: Setup Node
         uses: actions/setup-node@v7
@@ -94,6 +93,8 @@ jobs:
           GSC_PROPERTY_URL: ${{ vars.GSC_PROPERTY_URL }}
         run: |
           set -euo pipefail
+          # Les anciens CSV versionnés ne doivent pas être pris pour celui du jour.
+          rm -f _AUDIT/search-analytics-*.csv
           if [ -z "${GSC_OAUTH_REFRESH_TOKEN:-}" ]; then
             echo "::warning::GSC_OAUTH_* secrets absent — skipping export"
             exit 0
@@ -101,8 +102,6 @@ jobs:
           if [ -z "${GSC_PROPERTY_URL:-}" ]; then
             echo "::warning::GSC_PROPERTY_URL var absent — defaulting to sc-domain:axion-ia.com"
           fi
-          # Les anciens CSV versionnés ne doivent pas être pris pour celui du jour.
-          rm -f _AUDIT/search-analytics-*.csv
           node scripts/perf/export-gsc-search-analytics.mjs
 
       # Suivi galerie (G6) : totaux seulement (le depot est public, les journaux
@@ -174,7 +173,8 @@ jobs:
         run: |
           set -uo pipefail
           fichier=$(ls -1 _AUDIT/search-analytics-*.csv 2>/dev/null | tail -1 || true)
-          if [ -z "$fichier" ]; then
+          # Sans fichier chiffré (étape en échec), ne jamais annoncer un succès.
+          if [ -z "$fichier" ] || [ ! -s upload/search-analytics.csv.gz.enc ]; then
             echo "### GSC — aucun export produit cette semaine" >> "$GITHUB_STEP_SUMMARY"
             echo "" >> "$GITHUB_STEP_SUMMARY"
             echo "Les secrets \`GSC_OAUTH_*\` sont-ils toujours posés ?" >> "$GITHUB_STEP_SUMMARY"
