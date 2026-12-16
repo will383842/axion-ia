@@ -438,6 +438,9 @@ export function assemblerJournalEquipe(
  * (déploiement en cours, migration pas passée) ou toute autre panne : `null` = « indisponible »,
  * jamais 0 $. Les lignes sont lues sur la plus ancienne des trois bornes (jour, semaine, mois).
  */
+/** Au-delà, la lecture est refusée (jamais de total tronqué). */
+const LIMITE_LIGNES_EQUIPE = 2000;
+
 export async function lireJournalEquipe(
   db: LecteurDepensesBrut,
   maintenant: Date = new Date(),
@@ -465,9 +468,22 @@ export async function lireJournalEquipe(
       FROM seo_equipe_depenses
       WHERE reserve_le >= ${bas}
       ORDER BY reserve_le DESC
-      LIMIT 2000`);
+      LIMIT ${LIMITE_LIGNES_EQUIPE + 1}`);
+    // Lecture coupée : les totaux seraient TROP BAS en silence → « indisponible », jamais un faux total.
+    if (lignes.length > LIMITE_LIGNES_EQUIPE) {
+      console.warn(
+        "[depenses-equipe] plus de %d lignes dans la fenêtre : lecture refusée",
+        LIMITE_LIGNES_EQUIPE,
+      );
+      return null;
+    }
     return assemblerJournalEquipe(lignes, p, maintenant);
-  } catch {
+  } catch (e) {
+    // Aucun montant au journal ; le nom de l'erreur suffit à distinguer table absente et faute de SQL.
+    console.warn(
+      "[depenses-equipe] lecture impossible :",
+      e instanceof Error ? e.name : "inconnue",
+    );
     return null;
   }
 }

@@ -11,7 +11,7 @@
  */
 import type { LigneTache, VueAujourdhui } from "../ecran/aujourdhui";
 import type { VueInventaire } from "./inventaire";
-import type { JournalEquipe } from "./depenses";
+import { formaterDollars, type JournalEquipe } from "./depenses";
 import { PLAFOND_MENSUEL_EQUIPE_USD } from "./plafonds-equipe";
 import {
   CATALOGUE_TACHES,
@@ -204,8 +204,7 @@ export const HEURES_NON_SOLDEE_SIGNAL = 3;
 /** Part du plafond du mois à partir de laquelle le feu passe à « attention ». */
 export const PART_MOIS_ATTENTION = 0.7;
 
-const dollars = (unites: number): string =>
-  `${new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Math.floor(unites / 100) / 100)} $`;
+const dollars = formaterDollars;
 
 /**
  * Feu « Dépenses de l'équipe » (L8). `null` = table absente ou illisible : « indisponible »,
@@ -227,10 +226,6 @@ export function construireFeuEquipe(journal: JournalEquipe | null): FeuSante {
     };
   }
   const plafondMois = PLAFOND_MENSUEL_EQUIPE_USD * 10000;
-  const atteint =
-    journal.restantMoisUnites === 0 ||
-    journal.restantSemaineUnites === 0 ||
-    journal.restantJourUnites === 0;
   if (journal.depassements.length > 0) {
     return {
       ...base,
@@ -239,11 +234,26 @@ export function construireFeuEquipe(journal: JournalEquipe | null): FeuSante {
       derniereReussite: null,
     };
   }
-  if (atteint) {
+  // Rouge seulement pour le plafond du MOIS. Le plafond par passage (30 $) égale celui du jour : une
+  // réservation normale en cours viderait le reste du jour sans que rien ne soit anormal. Jour ou
+  // semaine atteint, une fois le passage soldé : orange (réserve Opus de la relecture du 09/12).
+  if (journal.restantMoisUnites === 0) {
     return {
       ...base,
       etat: "alerte",
-      constat: "Un plafond de l'équipe est atteint : plus aucune dépense n'est accordée.",
+      constat: "Le plafond du mois de l'équipe est atteint : plus aucune dépense n'est accordée.",
+      derniereReussite: null,
+    };
+  }
+  if (
+    journal.nonSoldees.length === 0 &&
+    (journal.restantJourUnites === 0 || journal.restantSemaineUnites === 0)
+  ) {
+    return {
+      ...base,
+      etat: "attention",
+      constat:
+        "Le plafond du jour ou de la semaine de l'équipe est atteint : plus de dépense jusqu'à la prochaine période.",
       derniereReussite: null,
     };
   }

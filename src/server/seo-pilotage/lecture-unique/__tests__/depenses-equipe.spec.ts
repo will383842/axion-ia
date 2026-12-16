@@ -143,6 +143,12 @@ describe("lireJournalEquipe", () => {
     };
     expect(await lireJournalEquipe(db as never, MAINTENANT)).toBeNull();
   });
+  it("plus de 2 000 lignes : null (total tronqué = trop bas), jamais un faux total", async () => {
+    const db = {
+      $queryRaw: vi.fn().mockResolvedValue(Array.from({ length: 2001 }, () => ligne())),
+    };
+    expect(await lireJournalEquipe(db as never, MAINTENANT)).toBeNull();
+  });
   it("lit les lignes brutes et assemble", async () => {
     const db = { $queryRaw: vi.fn().mockResolvedValue([ligne()]) };
     const j = await lireJournalEquipe(db as never, MAINTENANT);

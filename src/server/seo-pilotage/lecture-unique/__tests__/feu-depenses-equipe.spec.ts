@@ -66,6 +66,25 @@ describe("construireFeuEquipe", () => {
   });
 });
 
+describe("plafonds jour et semaine : orange, jamais rouge", () => {
+  it("jour atteint, rien en cours : attention", () => {
+    const f = feu([ligne({ cout: "300000", reserveLe: "2026-12-09T08:00:00Z" })]);
+    expect(f.etat).toBe("attention");
+  });
+  it("jour vidé par une réservation en cours : pas de rouge", () => {
+    const f = feu([
+      ligne({
+        etat: "reservee",
+        cout: null,
+        soldeLe: null,
+        reserve: "300000",
+        reserveLe: "2026-12-09T11:30:00Z",
+      }),
+    ]);
+    expect(f.etat).not.toBe("alerte");
+  });
+});
+
 describe("texteAFaireEquipe", () => {
   it("un seul « À faire » : le run de la dépense non soldée (> 3 h)", () => {
     const j = assemblerJournalEquipe(
