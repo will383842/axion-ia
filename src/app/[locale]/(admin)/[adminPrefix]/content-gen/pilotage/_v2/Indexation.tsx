@@ -148,7 +148,7 @@ export function Indexation({ donnees }: { readonly donnees: IndexationEcran | nu
 
 function dateLue(v: string | null): string {
   const t = v ? Date.parse(v) : NaN;
-  return Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : "—";
+  return Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : "indisponible";
 }
 
 export function SitemapsSante({ donnees }: { readonly donnees: SitemapsEcran | null }) {
