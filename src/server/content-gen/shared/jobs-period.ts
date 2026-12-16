@@ -21,7 +21,9 @@ function decalageParis(t: number): number {
   }).formatToParts(new Date(t))) {
     if (part.type !== "literal") p[part.type] = Number(part.value);
   }
-  return Date.UTC(p["year"]!, p["month"]! - 1, p["day"]!, p["hour"]!, p["minute"]!, p["second"]!) - t;
+  return (
+    Date.UTC(p["year"]!, p["month"]! - 1, p["day"]!, p["hour"]!, p["minute"]!, p["second"]!) - t
+  );
 }
 
 /** Instant UTC du minuit de Paris (les bascules d'heure ont lieu à 2 h/3 h, jamais à minuit). */
