@@ -4,17 +4,27 @@
  *
  * Défauts cherchés : adresse présente dans deux plans de pages ; `hreflang` composé (`fr-FR`) au lieu de `fr` ;
  * image hors de nos hôtes ou servie par l'optimiseur `/_next/image` ; plus de 1 000 images pour une même page ;
- * `loc` non canonique (hôte `www`, barre finale, requête, ancre, http).
+ * `loc` non canonique (hôte `www`, barre finale, requête, ancre, http, majuscule, plus de 2 048 caractères) ;
+ * balises ignorées par Google encore émises (`image:caption`, `image:title`, `image:license`,
+ * `image:geo_location`, `changefreq`, `priority`).
  */
 import { decoderEntites, normaliserUrl } from "../coherence-plan/analyser";
 
 export const IMAGES_PAR_PAGE_MAX = 1_000;
+export const LOC_LONGUEUR_MAX = 2_048;
 const HOTES_NOS = new Set(["axion-ia.com", "www.axion-ia.com"]);
+/** Images des offres d'emploi (carrières) : comptées à part, sans alerte, tant que leur retrait n'est pas décidé. */
+const HOTES_UNSPLASH = /(^|\.)unsplash\.com$/i;
+/** Balises que Google ignore (poids seulement) ; leur retrait est porté par un autre chantier : compté, sans alerte. */
+const BALISES_IGNOREES =
+  /<(image:caption|image:title|image:license|image:geo_location|changefreq|priority)\b/gi;
 
 export type MotifQualite =
   | "doublon_entre_plans"
   | "hreflang_compose"
   | "image_hors_hote"
+  | "image_unsplash"
+  | "balise_ignoree"
   | "image_via_optimiseur"
   | "trop_d_images"
   | "loc_non_canonique";
@@ -45,6 +55,7 @@ export function locEstCanonique(loc: string): boolean {
   }
   if (u.protocol !== "https:" || u.hostname !== "axion-ia.com" || u.port) return false;
   if (u.hash || u.search) return false;
+  if (loc.length > LOC_LONGUEUR_MAX || /[A-Z]/.test(u.pathname)) return false;
   return u.pathname === "/" || !u.pathname.endsWith("/");
 }
 
@@ -70,13 +81,15 @@ export function defautsDUnPlan(chemin: string, xml: string): DefautQualite[] {
         noter("image_hors_hote", src);
         continue;
       }
-      if (!HOTES_NOS.has(u.hostname)) noter("image_hors_hote", `${u.hostname}${u.pathname}`);
+      if (HOTES_UNSPLASH.test(u.hostname)) noter("image_unsplash", `${u.hostname}${u.pathname}`);
+      else if (!HOTES_NOS.has(u.hostname)) noter("image_hors_hote", `${u.hostname}${u.pathname}`);
       else if (u.pathname.startsWith("/_next/image")) noter("image_via_optimiseur", u.pathname);
     }
   }
   for (const m of xml.matchAll(/hreflang="([^"]+)"/gi)) {
     if (/^[a-z]{2}-[A-Za-z]{2}$/.test(m[1]!)) noter("hreflang_compose", m[1]!);
   }
+  for (const m of xml.matchAll(BALISES_IGNOREES)) noter("balise_ignoree", m[1]!);
   for (const [motif, c] of compte) out.push({ motif, chemin, exemple: c.exemple, nombre: c.n });
   return out;
 }
@@ -112,16 +125,24 @@ export function doublonsEntrePlans(
   }));
 }
 
-/** Un plan d'images déclare des `<image:image>` ; les autres sont des plans de pages. */
-export function estPlanDePages(xml: string): boolean {
-  return !/<image:image\b/i.test(xml);
+/**
+ * Plan d'images = plan dédié (`images` dans son chemin), qui répète les pages par construction. Un plan de pages
+ * qui annote des images (carrières, avis) reste un plan de pages : `/fr/carrieres` en double entre `pages.xml` et
+ * `sitemap-carrieres.xml` doit être vu.
+ */
+export function estPlanDePages(chemin: string): boolean {
+  return !/images/i.test(chemin);
 }
 
 /**
  * Défauts relevés mais sans alerte : l'optimiseur `/_next/image` est un choix assumé du plan d'images du blog
  * (GEO-101, essai réel en production : 200, image/jpeg). Il reste compté et lisible dans le résumé.
  */
-export const MOTIFS_INFO: ReadonlySet<MotifQualite> = new Set(["image_via_optimiseur"]);
+export const MOTIFS_INFO: ReadonlySet<MotifQualite> = new Set([
+  "image_via_optimiseur",
+  "image_unsplash",
+  "balise_ignoree",
+]);
 
 export function libelleQualite(m: MotifQualite): string {
   switch (m) {
@@ -131,6 +152,10 @@ export function libelleQualite(m: MotifQualite): string {
       return "hreflang composé (fr-FR au lieu de fr)";
     case "image_hors_hote":
       return "images hors de nos hôtes";
+    case "image_unsplash":
+      return "images Unsplash (comptées à part, sans alerte tant que leur retrait n'est pas décidé)";
+    case "balise_ignoree":
+      return "balises ignorées par Google encore émises (image:caption, changefreq…)";
     case "image_via_optimiseur":
       return "images servies par l'optimiseur /_next/image";
     case "trop_d_images":
