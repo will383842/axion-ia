@@ -1,6 +1,6 @@
 # Charte Axion-IA.com : le document unique
 
-**Version 3.2, 06/12/2026.** C'est la seule source de vérité pour tout ce qu'on crée ou modifie : site, e-mails, PDF, documents commerciaux, réseaux sociaux, vidéos, console, Studio, imprimés. Toutes les autres chartes sont vidées et renvoient ici (liste au § 22).
+**Version 3.5, 16/12/2026.** C'est la seule source de vérité pour tout ce qu'on crée ou modifie : site, e-mails, PDF, documents commerciaux, réseaux sociaux, vidéos, console, Studio, imprimés. Toutes les autres chartes sont vidées et renvoient ici (liste au § 22).
 
 - Copie dans le dépôt du site : `docs/charte/CHARTE-AXION-IA-COM.md`, avec la **page visuelle** `docs/charte/charte-axion-ia-com.html` (chaque recette et chaque bloc montrés en vrai) et les aperçus `docs/charte/apercus/`.
 - Original : dans un dépôt interne.
@@ -1005,7 +1005,7 @@ h1 .accent {
 
 ![Trame de points](apercus/d20.webp)
 
-- **Usage** : fond d'une carte ou d'un schéma sur sombre (points ivoire tous les 22 px sur dégradé mocha) ; cadre en pointillés pour un encart (outre-mer, « à venir ») ; sur clair, séparateur en pointillés de 3 px.
+- **Usage** : fond d'une carte ou d'un schéma sur sombre (points ivoire tous les 22 px sur dégradé mocha) ; cadre en pointillés pour un encart (« à venir ») ; sur clair, séparateur en pointillés de 3 px.
 - **Maximum** : 1 trame par écran.
 
 ```css
@@ -1675,7 +1675,7 @@ Sur mocha, encre et aplat, le bouton principal devient ivoire chaud à texte bri
         >
         <div>
           <h3>On en parle</h3>
-          <p>Un appel de 45 minutes, gratuit, si vous le souhaitez.</p>
+          <p>Un échange gratuit, en visio ou par téléphone, si vous le souhaitez.</p>
         </div>
       </li>
     </ol>
@@ -4259,6 +4259,27 @@ Base : la signature e-mail actuelle, mise à la charte :
 
 ---
 
+## 13 bis. La Journée IA (offre)
+
+L'offre principale d'Axion-IA.com. Source de vérité des décisions : décisions de la direction du 10/12/2026. Les textes viennent de `src/content/journee-ia-commun.ts` et de `src/content/offre.ts`, jamais retapés.
+
+- **Nom** : « La Journée IA ». Le prix (1 490 € HT, dans vos locaux, partout en France) est lu dans `pricing.ts`.
+- Le tarif hors métropole (1 690 € HT) n'apparaît que dans les CGV, article 47.5 ; jamais ailleurs.
+- **Ce que le client obtient** (les 6 gains, concrets, zéro terme technique) :
+  1. au moins 10 000 € de gains identifiés par an, sinon la journée est remboursée intégralement (sur demande écrite, conditions : CGV art. 47.10) ;
+  2. la formation de vos équipes l'après-midi, jusqu'à 15 personnes, avec une attestation par personne ;
+  3. Le Bras droit IA, « votre assistant intelligent » : mis à votre disposition dès que vous êtes client, il vous fait gagner des heures chaque semaine. Plus de productivité, plus de rentabilité ;
+  4. son entreprise mise en avant : une page sur Axion-IA.com avec un lien vers son site (jamais « backlink », « dofollow » ni « SEO » côté client) ;
+  5. le rapport : tout ce que l'entreprise peut gagner, en heures et en euros, avec le plan ;
+  6. la déduction : « Vos 1 490 € HT sont déduits » si l'entreprise confie à Axion-IA une automatisation ou une intégration dans les 60 jours (conditions : CGV art. 47.7 ; pas les formations ni les audits). Jamais sur l'accueil ; jamais « journée offerte ».
+- **Le Bras droit IA** : nom choisi par Williams le 10/12 (il remplace « L'Établi IA »). Sous-titre « votre assistant intelligent ». Il sert tous les jours. Phrase de référence : « Le Bras droit IA, votre assistant intelligent : mis à votre disposition dès que vous êtes client, il vous fait gagner des heures chaque semaine. Plus de productivité, plus de rentabilité. » On le présente par ses gains (des heures gagnées chaque semaine, productivité, rentabilité) et comme mis à disposition dès que l'on est client ; ni « gratuit », ni « payant », ni prix ; **jamais de durée ni de date** (ni « 1 an », ni « bientôt ») : décision de la direction du 13/12/2026.
+- **Règle de remboursement, mot pour mot** (`REGLE_REMBOURSEMENT.phrase`) : « Si les gains identifiés dans votre rapport n’atteignent pas 10 000 € HT par an, la journée vous est remboursée intégralement (prix TVA comprise, hors dépassements ; conditions : CGV art. 47.10), sur demande écrite. » 10 000 € est le plancher, pas le plafond.
+- **Premier contact** : « un échange, en visio ou par téléphone, gratuit, sans engagement ». « Diagnostic IA » est le nom interne : le public lit « un échange » (`PREMIER_CONTACT` dans `src/content/offre.ts`). **Jamais de durée.**
+- **Bouton** : « Réserver un appel » (vers `/appel`), un seul bouton principal par écran (V12).
+- **Version apporteur** : jamais de lien ni de bouton qui contourne l'apporteur (pas de « Réserver un appel », pas d'`axion-ia.com/appel`). L'appel à l'action est l'apporteur : prénom, téléphone en grand, QR de sa page. La version générique garde `/appel`.
+- **Interdits** : jamais « prix ferme » ; jamais « 45 minutes » ni aucune durée pour le premier contact ; jamais « garanti », « offert », « GRATUIT 1 AN », « chiffre d'affaires » comme résultat promis ; jamais « TPE et PME » seuls (entreprises, associations, collectivités, organisations) ; jamais « partout en France » seul quand la place le permet ; jamais « Grenoble » ; jamais de fausse urgence, faux témoignage ni fausse rareté ; jamais l'étranger ni son prix en public : uniquement dans les CGV (décision de la direction du 13/12/2026).
+- **Avant toute mise en ligne ou impression** des 6 gains : Le Bras droit IA ouvert chez un vrai client et son nom vérifié (INPI, EUIPO) ; la page entreprise réellement livrée ; les CGV (art. 47.7 et 47.10) publiées avec la déduction. Tant que ce n'est pas fait, le public garde la garantie actuelle des CGV. La règle des 10 000 € est déjà en vigueur.
+
 ## 14. Accessibilité
 
 - **Contrastes** : 4,5:1 pour le texte courant ; 3:1 pour le texte de 24 px et plus (ou 19 px en gras), les icônes, les contours de champs et les éléments d'interface. Seuls les couples du § 5.4.
@@ -4369,7 +4390,7 @@ Adapter une page, c'est d'abord **choisir ses blocs** (§ 8 bis), puis les rempl
 
 ## 17. Gouvernance
 
-- **Version en vigueur** : 3.4 du 15/12/2026.
+- **Version en vigueur** : 3.5 du 16/12/2026.
 - **Comment demander un changement** : on écrit la demande (ce qui change, pourquoi, une capture). **La direction décide.** Puis on modifie **d'abord cette charte** (les copies de la charte, dans le même lot), on ajoute une ligne au journal, et **seulement ensuite** les pages, e-mails, gabarits ou le Studio. Aucune page ne change de style avant la charte.
 - **Comment adapter une page existante** : § 16.
 - **Qui fait quoi** : la session qui modifie la charte met aussi à jour `docs/charte/charte-axion-ia-com.html` et les aperçus si une recette du § 8 ou un bloc du § 8 bis change, et la liste des changements du Studio si le Studio est concerné.
@@ -4385,6 +4406,7 @@ Adapter une page, c'est d'abord **choisir ses blocs** (§ 8 bis), puis les rempl
 | 3.2     | 06/12/2026 | Pages du site : mobile d’abord ; largeurs de contrôle de 320 à 2560 px ; portables de 13 à 14 pouces et écrans de 15 à 17 pouces (§ 13.1).                                                                                                                                                                                                                                                                     |
 | 3.3     | 08/12/2026 | Échelle typographique du fondateur et de Rejoindre (§ 5.5) ; palette du fondateur (§ 5.5 et § 15) : terracotta `#9a3412`, doré `#c9a227` sur nuit `#1c1917`, page `/fr/equipe/williams` seulement ; décision de la direction du 07/12/2026, maquette v8 validée le 08/12/2026.                                                                                                                                 |
 | 3.4     | 15/12/2026 | Images : format 1200 × 675 à zone sûre 1200 × 630, aucun prix ni montant, JPEG ou PNG sous 300 Ko, métadonnées de crédit, `ImageObject` et `alt` soignés, mot « réseau » interdit (§ 13.5) ; articles : illustration de rubrique, fin des photos Unsplash ; style unique des cartes (§ 10).                                                                                                                    |
+| 3.5     | 16/12/2026 | § 13 bis La Journée IA (offre) ; premier contact sans durée (§ 8, exemple « On en parle »).                                                                                                                                                                                                                                                                                                                    |
 
 ---
 
