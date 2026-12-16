@@ -20040,6 +20040,10 @@ model TeamMember {
   photoEffaceeAt          DateTime? @map("photo_effacee_at") @db.Timestamptz(3)
   /// Date à laquelle la fiche cachée sera effacée (retrait + 30 jours) ; null = aucune échéance.
   effacementPrevuAt       DateTime? @map("effacement_prevu_at") @db.Timestamptz(3)
+  /// Page provisoire à la contresignature : date de mise en ligne ; null = pas de page provisoire visible. ADDITIVE, nullable, jamais lue par le worker.
+  provisoireEnLigneAt     DateTime? @map("provisoire_en_ligne_at") @db.Timestamptz(3)
+  /// Version du gabarit de texte de la page provisoire (ex. `provisoire-v1`).
+  provisoireGabarit       String?   @map("provisoire_gabarit") @db.VarChar(40)
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -20479,50 +20483,56 @@ model TeamPageInvitation {
 /// Demande reçue par une page de collaborateur : une demande = une `Submission`. Sans clé étrangère.
 /// rgpd: technique — identifiants, SIRET/SIREN de l'établissement, dates et états ; aucun nom, e-mail, téléphone ni message (la personne est dans submissions, traitée par eraseSubmissionsForEmail)
 model TeamMemberDemande {
-  id                  String    @id @default(uuid()) @db.Uuid
-  submissionId        String    @unique @map("submission_id") @db.Uuid
-  memberId            String    @map("member_id") @db.Uuid
+  id                        String    @id @default(uuid()) @db.Uuid
+  submissionId              String    @unique @map("submission_id") @db.Uuid
+  memberId                  String    @map("member_id") @db.Uuid
   /// Copie de `TeamMember.apporteurReseauId` au moment de la demande.
-  apporteurId         String?   @map("apporteur_id") @db.Uuid
-  siret               String?   @db.Char(14)
-  siren               String?   @db.Char(9)
-  rappelSouhaite      Boolean   @default(false) @map("rappel_souhaite")
+  apporteurId               String?   @map("apporteur_id") @db.Uuid
+  siret                     String?   @db.Char(14)
+  siren                     String?   @db.Char(9)
+  rappelSouhaite            Boolean   @default(false) @map("rappel_souhaite")
   /// Motif fermé : `avec_coordonnees` | `sans_coordonnees_deja_suivie` | `sans_coordonnees_sans_siret` | `non_envoye_pause` | `non_envoye_accord_manquant` | `non_envoye_interrupteur` | `non_envoye_opposition` | `non_envoye_erreur`
-  informe             String    @db.VarChar(40)
-  transmiseAt         DateTime? @map("transmise_at") @db.Timestamptz(3)
-  avenantPageId       String?   @map("avenant_page_id") @db.Uuid
-  fenetreFinAt        DateTime? @map("fenetre_fin_at") @db.Timestamptz(3)
-  fenetreRetireeAt    DateTime? @map("fenetre_retiree_at") @db.Timestamptz(3)
-  fenetreRetireeMotif String?   @map("fenetre_retiree_motif")
-  rappelAxionAt       DateTime? @map("rappel_axion_at") @db.Timestamptz(3)
+  informe                   String    @db.VarChar(40)
+  transmiseAt               DateTime? @map("transmise_at") @db.Timestamptz(3)
+  avenantPageId             String?   @map("avenant_page_id") @db.Uuid
+  fenetreFinAt              DateTime? @map("fenetre_fin_at") @db.Timestamptz(3)
+  fenetreRetireeAt          DateTime? @map("fenetre_retiree_at") @db.Timestamptz(3)
+  fenetreRetireeMotif       String?   @map("fenetre_retiree_motif")
+  rappelAxionAt             DateTime? @map("rappel_axion_at") @db.Timestamptz(3)
   /// Identifiant d'administrateur, jamais un nom.
-  rappelAxionPar      String?   @map("rappel_axion_par") @db.VarChar(64)
+  rappelAxionPar            String?   @map("rappel_axion_par") @db.VarChar(64)
   /// `joint` | `pas_joint`
-  rappelAxionIssue    String?   @map("rappel_axion_issue") @db.VarChar(20)
-  relance1At          DateTime? @map("relance1_at") @db.Timestamptz(3)
-  relance2At          DateTime? @map("relance2_at") @db.Timestamptz(3)
-  relancesArreteesAt  DateTime? @map("relances_arretees_at") @db.Timestamptz(3)
+  rappelAxionIssue          String?   @map("rappel_axion_issue") @db.VarChar(20)
+  relance1At                DateTime? @map("relance1_at") @db.Timestamptz(3)
+  relance2At                DateTime? @map("relance2_at") @db.Timestamptz(3)
+  relancesArreteesAt        DateTime? @map("relances_arretees_at") @db.Timestamptz(3)
   /// `visio` | `joint` | `repondu_ailleurs` | `archivee` | `opposition` | `interrupteur`
-  relancesMotif       String?   @map("relances_motif") @db.VarChar(30)
+  relancesMotif             String?   @map("relances_motif") @db.VarChar(30)
   /// Id `cuid` de `calendly_events`.
-  calendlyEventId     String?   @map("calendly_event_id")
-  presentationId      String?   @map("presentation_id") @db.Uuid
-  declareeAt          DateTime? @map("declaree_at") @db.Timestamptz(3)
+  calendlyEventId           String?   @map("calendly_event_id")
+  presentationId            String?   @map("presentation_id") @db.Uuid
+  declareeAt                DateTime? @map("declaree_at") @db.Timestamptz(3)
   /// Fin des 4 heures ouvrées offertes à la personne ; vide = pas de fenêtre.
-  fenetreRappelFinAt  DateTime? @map("fenetre_rappel_fin_at") @db.Timestamptz(3)
+  fenetreRappelFinAt        DateTime? @map("fenetre_rappel_fin_at") @db.Timestamptz(3)
   /// Clic « J'ai rappelé le client » : un fait, jamais une mesure.
-  rappelPersonneAt    DateTime? @map("rappel_personne_at") @db.Timestamptz(3)
+  rappelPersonneAt          DateTime? @map("rappel_personne_at") @db.Timestamptz(3)
   /// Début du tour d'Axion-IA.com inscrit au journal.
-  repriseAt           DateTime? @map("reprise_at") @db.Timestamptz(3)
+  repriseAt                 DateTime? @map("reprise_at") @db.Timestamptz(3)
   /// `echeance` | `will` | `sans_fenetre` | `email_non_remis` (texte, pas d'énumération Postgres)
-  repriseMotif        String?   @map("reprise_motif") @db.VarChar(20)
+  repriseMotif              String?   @map("reprise_motif") @db.VarChar(20)
   /// `systeme` ou identifiant d'administrateur, jamais un nom.
-  reprisePar          String?   @map("reprise_par") @db.VarChar(64)
+  reprisePar                String?   @map("reprise_par") @db.VarChar(64)
+  /// Affectation de l'entreprise à la personne : `provisoire` | `gardee` | `perdue` | `a_trancher` | `aucune` (null = jamais évaluée).
+  affectation               String?   @db.VarChar(16)
+  /// Date de la dernière évaluation de l'affectation (la réception de la demande sert d'horodatage de réservation).
+  affectationAt             DateTime? @map("affectation_at") @db.Timestamptz(3)
+  /// Empreinte de recherche de l'e-mail de l'entreprise (`hashEmailForLookup`), jamais l'adresse.
+  affectationEmpreinteEmail String?   @map("affectation_empreinte_email") @db.VarChar(64)
   /// `en_cours` | `devis` | `commande` | `sans_suite` | `deja_cliente` | `doublon`
-  issue               String    @default("en_cours") @db.VarChar(20)
-  issueAt             DateTime? @map("issue_at") @db.Timestamptz(3)
-  creeAt              DateTime  @default(now()) @map("cree_at") @db.Timestamptz(3)
-  majAt               DateTime  @default(now()) @updatedAt @map("maj_at") @db.Timestamptz(3)
+  issue                     String    @default("en_cours") @db.VarChar(20)
+  issueAt                   DateTime? @map("issue_at") @db.Timestamptz(3)
+  creeAt                    DateTime  @default(now()) @map("cree_at") @db.Timestamptz(3)
+  majAt                     DateTime  @default(now()) @updatedAt @map("maj_at") @db.Timestamptz(3)
 
   @@index([memberId, creeAt])
   @@index([siren])
@@ -20532,6 +20542,8 @@ model TeamMemberDemande {
   @@index([calendlyEventId])
   @@index([fenetreRappelFinAt])
   @@index([repriseAt])
+  @@index([affectation, affectationAt])
+  @@index([affectationEmpreinteEmail])
   @@map("team_member_demandes")
 }
 
@@ -20570,6 +20582,53 @@ model ApporteurAffectationForcee {
   @@index([apporteurId])
   @@index([siren])
   @@map("apporteur_affectations_forcees")
+}
+
+/// Accord et lieu public choisis à la signature pour la page provisoire. Sans clé étrangère (comme `TeamMember.apporteurReseauId`).
+/// rgpd: dossier-client — consentement facultatif à la page provisoire et preuve (case, IP hachée, navigateur, empreinte du texte), département ou commune choisis ; pièce de consentement conservée avec le dossier
+model ApporteurPageProvisoireAccord {
+  id              String    @id @default(uuid()) @db.Uuid
+  apporteurId     String    @unique @map("apporteur_id") @db.Uuid
+  accordAt        DateTime  @map("accord_at") @db.Timestamptz(3)
+  /// « team-publication-provisoire-v1 »
+  version         String    @db.VarChar(64)
+  /// Case cochée, IP hachée, navigateur, empreinte SHA-256 du texte.
+  preuve          Json?
+  departementCode String    @map("departement_code") @db.VarChar(3)
+  /// Code INSEE de la commune choisie ; null = département seul.
+  communeInsee    String?   @map("commune_insee") @db.VarChar(5)
+  afficherVille   Boolean   @default(false) @map("afficher_ville")
+  retireAt        DateTime? @map("retire_at") @db.Timestamptz(3)
+  creeAt          DateTime  @default(now()) @map("cree_at") @db.Timestamptz(3)
+  majAt           DateTime  @default(now()) @updatedAt @map("maj_at") @db.Timestamptz(3)
+
+  @@map("apporteur_page_provisoire_accords")
+}
+
+/// Suivi d'une demande de page par la personne : un geste (joint, pas joint, prévu), son choix, une note facultative de 280 caractères au plus. Sans clé étrangère.
+/// rgpd: dossier-client — geste de suivi d'une demande d'entreprise (date, choix fermé, note libre de 280 caractères, SIRET) ; la note est écrite par la personne et peut citer un interlocuteur
+model TeamMemberSuivi {
+  id            String    @id @default(uuid()) @db.Uuid
+  demandeId     String    @map("demande_id") @db.Uuid
+  memberId      String    @map("member_id") @db.Uuid
+  apporteurId   String?   @map("apporteur_id") @db.Uuid
+  /// `joint` | `pas_joint` | `prevu`
+  geste         String    @db.VarChar(12)
+  gesteAt       DateTime  @default(now()) @map("geste_at") @db.Timestamptz(3)
+  /// Code court (lettres minuscules et tiret bas) ; sa liste est tenue par le code.
+  choix         String?   @db.VarChar(40)
+  note          String?   @db.VarChar(280)
+  /// Date de rappel annoncée (geste `prevu`).
+  rappelPrevuAt DateTime? @map("rappel_prevu_at") @db.Timestamptz(3)
+  /// SIRET saisi par la personne, sinon complété en console.
+  siret         String?   @db.Char(14)
+  creeAt        DateTime  @default(now()) @map("cree_at") @db.Timestamptz(3)
+
+  @@index([demandeId, gesteAt])
+  @@index([memberId, gesteAt])
+  @@index([rappelPrevuAt])
+  @@index([siret])
+  @@map("team_member_suivis")
 }
 
 /// Avenant « Demandes reçues par votre page » proposé à l'apporteur. Sans clé étrangère.

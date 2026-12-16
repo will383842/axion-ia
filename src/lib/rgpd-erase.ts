@@ -2623,6 +2623,20 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
       "(art. 17(3)(b) et (e) RGPD, art. L.123-22 du code de commerce), en ajout et changement de statut seulement.",
   },
   {
+    // 2026-12-16 — socle page provisoire : table créée vide, aucun écrivain encore.
+    modele: "ApporteurPageProvisoireAccord",
+    motif:
+      "preuve du consentement à la page provisoire (date, case cochée, empreinte du texte, lieu choisi) : conservée pour démontrer le consentement " +
+      "(art. 7.1 et 17(3)(e) RGPD) ; en ajout et changement de statut seulement, l'accord est retiré par `retire_at`, jamais supprimé.",
+  },
+  {
+    // 2026-12-16 — socle suivi des demandes de page : table créée vide, aucun écrivain encore.
+    modele: "TeamMemberSuivi",
+    motif:
+      "suivi commercial d'une demande d'entreprise (geste, choix, note, SIRET) : sert à établir la réservation et la commission d'un apport " +
+      "(art. 17(3)(b) et (e) RGPD) ; la neutralisation de la note libre est livrée avec l'écran de suivi, avant le premier écrivain.",
+  },
+  {
     // 2026-10-08 — SIRET de l'établissement d'un apporteur : comme son SIREN (gardé sur la fiche).
     modele: "ApporteurReseauSiret",
     motif:

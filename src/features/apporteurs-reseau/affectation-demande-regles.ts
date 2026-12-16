@@ -1,0 +1,249 @@
+/**
+ * Affectation d'une demande venue d'une page, et son suivi — règles PURES (aucun écran, aucun appel, aucun
+ * changement de comportement tant qu'un lot suivant ne les importe pas).
+ *
+ * Décisions de Will (D11 à D19 acceptées, D13 RÉVISÉE) :
+ *  · D13 révisée : une demande SANS SIRET est réservée à la date de RÉCEPTION. Elle cède devant une réservation
+ *    ANTÉRIEURE d'une autre personne et tombe si l'entreprise était déjà cliente ;
+ *  · la priorité de la personne dure 4 HEURES OUVRÉES (`lib/heures-ouvrees`), JAMAIS une obligation ;
+ *  · un premier geste (joint OU pas joint) garde l'entreprise ; un rappel seulement « prévu » ne la garde pas ;
+ *  · alerte console si aucune suite 5 jours ouvrés après la date de rappel annoncée ;
+ *  · note facultative de 280 caractères ; SIRET saisi par la personne, sinon complété en console ;
+ *  · sans avenant v2 accepté : la règle actuelle s'applique (aucune affectation).
+ */
+import { ajouterMinutesOuvrees } from "@/lib/heures-ouvrees";
+import { ajouterJoursOuvres } from "@/lib/jours-ouvres";
+import { checkSiretFormat, normalizeSiret } from "@/lib/siret";
+
+/** Priorité offerte à la personne : 4 heures ouvrées, jamais une obligation. */
+export const PRIORITE_MINUTES_OUVREES = 240;
+/** Alerte console : aucune suite 5 jours ouvrés après la date de rappel annoncée. */
+export const DELAI_ALERTE_SUITE_JOURS_OUVRES = 5;
+/** Longueur maximale de la note (caractères, pas octets). */
+export const NOTE_SUIVI_MAX = 280;
+
+export const AFFECTATIONS = ["provisoire", "gardee", "perdue", "a_trancher", "aucune"] as const;
+export type Affectation = (typeof AFFECTATIONS)[number];
+
+export const GESTES_SUIVI = ["joint", "pas_joint", "prevu"] as const;
+export type GesteSuivi = (typeof GESTES_SUIVI)[number];
+
+/** Fin de la priorité : 4 heures ouvrées après la réception (hors plage, le compteur attend l'ouverture). */
+export function finPriorite(recueAt: Date): Date {
+  return ajouterMinutesOuvrees(recueAt, PRIORITE_MINUTES_OUVREES);
+}
+
+/**
+ * Horodatage de la réservation : TOUJOURS la réception de la demande, avec ou sans SIRET (D13 révisée).
+ * Fonction nommée pour qu'aucun appelant ne retombe sur la date d'identification du SIRET.
+ */
+export function horodatageReservation(recueAt: Date): Date {
+  return recueAt;
+}
+
+/** Un geste compte-t-il comme « premier geste » qui garde l'entreprise ? Joint OU pas joint, jamais « prévu ». */
+export function gardeLEntreprise(geste: GesteSuivi): boolean {
+  return geste === "joint" || geste === "pas_joint";
+}
+
+export interface GesteDate {
+  geste: GesteSuivi;
+  gesteAt: Date;
+}
+
+/** Date du premier geste qui garde l'entreprise, à partir de la réception ; `null` s'il n'y en a pas. */
+export function premierGesteGardeAt(gestes: readonly GesteDate[], recueAt: Date): Date | null {
+  let premier: Date | null = null;
+  for (const g of gestes) {
+    if (!gardeLEntreprise(g.geste)) continue;
+    // Un geste daté d'avant la réception ne peut pas répondre à la demande.
+    if (g.gesteAt.getTime() < recueAt.getTime()) continue;
+    if (premier === null || g.gesteAt.getTime() < premier.getTime()) premier = g.gesteAt;
+  }
+  return premier;
+}
+
+export type MotifAffectation =
+  | "avenant_non_accepte"
+  | "deja_cliente"
+  | "controle_impossible"
+  | "reservation_anterieure"
+  | "horodatage_egal"
+  | "geste_dans_la_priorite"
+  | "priorite_en_cours"
+  | "priorite_depassee_sans_geste"
+  | "deja_perdue";
+
+export interface ContexteAffectation {
+  /** Avenant `demandes-page-v2` accepté par la personne (D12). */
+  avenantV2Accepte: boolean;
+  /** Réception de la demande. */
+  recueAt: Date;
+  maintenant: Date;
+  /**
+   * L'entreprise est-elle déjà cliente (art. 3.3 : facture de moins de 24 mois, devis de moins de 6 mois, devis signé
+   * non facturé) ? `null` : contrôle impossible, la décision est renvoyée à un humain. Sans SIRET, l'appelant
+   * contrôle par le nom et la ville ; `false` veut dire « aucune correspondance connue ».
+   */
+  entrepriseDejaCliente: boolean | null;
+  /** Réservation d'UNE AUTRE personne sur la même entreprise (jamais son nom ici) : son horodatage seulement. */
+  reservationAutreAt: Date | null;
+  /** Gestes déjà notés par la personne. */
+  gestes: readonly GesteDate[];
+  /** Affectation déjà posée (null : première évaluation). */
+  actuelle: Affectation | null;
+}
+
+export interface ResultatAffectation {
+  affectation: Affectation;
+  motif: MotifAffectation;
+}
+
+/**
+ * Évalue l'affectation. Fonction pure et rejouable : à la réception, à l'identification du SIRET, à chaque geste, à
+ * l'échéance de la priorité.
+ *
+ * Ordre : avenant → déjà cliente → contrôle impossible → autre réservation antérieure → priorité et geste.
+ * `perdue` est TERMINALE. Une entreprise jamais affectée qui se révèle indisponible reste `aucune` ; une entreprise
+ * déjà affectée (provisoire ou gardée) qui se révèle indisponible devient `perdue` (« elle cède », « elle tombe »).
+ */
+export function evaluerAffectation(c: ContexteAffectation): ResultatAffectation {
+  if (c.actuelle === "perdue") return { affectation: "perdue", motif: "deja_perdue" };
+  const dejaAffectee = c.actuelle === "provisoire" || c.actuelle === "gardee";
+  const indisponible = (motif: MotifAffectation): ResultatAffectation => ({
+    affectation: dejaAffectee ? "perdue" : "aucune",
+    motif,
+  });
+
+  if (!c.avenantV2Accepte) return { affectation: "aucune", motif: "avenant_non_accepte" };
+  if (c.entrepriseDejaCliente === true) return indisponible("deja_cliente");
+  if (c.entrepriseDejaCliente === null)
+    return { affectation: "a_trancher", motif: "controle_impossible" };
+
+  if (c.reservationAutreAt) {
+    const autre = c.reservationAutreAt.getTime();
+    const moi = horodatageReservation(c.recueAt).getTime();
+    if (autre < moi) return indisponible("reservation_anterieure");
+    if (autre === moi) return { affectation: "a_trancher", motif: "horodatage_egal" };
+  }
+
+  const fin = finPriorite(c.recueAt);
+  const geste = premierGesteGardeAt(c.gestes, c.recueAt);
+  if (geste && geste.getTime() <= fin.getTime()) {
+    return { affectation: "gardee", motif: "geste_dans_la_priorite" };
+  }
+  if (c.maintenant.getTime() > fin.getTime()) {
+    return { affectation: "perdue", motif: "priorite_depassee_sans_geste" };
+  }
+  return { affectation: "provisoire", motif: "priorite_en_cours" };
+}
+
+/* ───────────────────────── Suivi ───────────────────────── */
+
+/** Date d'alerte : 5 jours ouvrés après la date de rappel annoncée. */
+export function echeanceAlerteSuite(rappelPrevuAt: Date): Date {
+  return ajouterJoursOuvres(rappelPrevuAt, DELAI_ALERTE_SUITE_JOURS_OUVRES);
+}
+
+export interface GesteSuiviComplet extends GesteDate {
+  rappelPrevuAt?: Date | null;
+}
+
+/**
+ * Alerte console : le dernier rappel « prévu » date de plus de 5 jours ouvrés et aucun geste « joint » ou « pas joint »
+ * n'a été noté depuis l'annonce. Un nouveau « prévu » remplace le précédent (la date annoncée change).
+ */
+export function alerteSuiviSansSuite(
+  gestes: readonly GesteSuiviComplet[],
+  maintenant: Date,
+): { alerte: boolean; echeance: Date | null } {
+  let dernier: GesteSuiviComplet | null = null;
+  for (const g of gestes) {
+    if (g.geste !== "prevu" || !g.rappelPrevuAt) continue;
+    if (!dernier || g.gesteAt.getTime() > dernier.gesteAt.getTime()) dernier = g;
+  }
+  if (!dernier || !dernier.rappelPrevuAt) return { alerte: false, echeance: null };
+  const echeance = echeanceAlerteSuite(dernier.rappelPrevuAt);
+  const annonceAt = dernier.gesteAt.getTime();
+  const suite = gestes.some((g) => gardeLEntreprise(g.geste) && g.gesteAt.getTime() >= annonceAt);
+  return { alerte: !suite && maintenant.getTime() > echeance.getTime(), echeance };
+}
+
+/** Note facultative : rognée, vide = `null`, jamais plus de 280 caractères (refus, pas de coupure silencieuse). */
+export function validerNoteSuivi(
+  brut: string | null | undefined,
+): { ok: true; note: string | null } | { ok: false; motif: "trop_longue" } {
+  const note = (brut ?? "").trim();
+  if (!note) return { ok: true, note: null };
+  if ([...note].length > NOTE_SUIVI_MAX) return { ok: false, motif: "trop_longue" };
+  return { ok: true, note };
+}
+
+/** Code court du choix : lettres minuscules et tiret bas, 40 caractères au plus (la liste est tenue par l'écran). */
+export function choixSuiviValide(choix: string | null | undefined): boolean {
+  return typeof choix === "string" && /^[a-z][a-z_]{0,39}$/.test(choix);
+}
+
+export type MotifGesteRefuse =
+  | "geste_inconnu"
+  | "rappel_manquant"
+  | "rappel_dans_le_passe"
+  | "choix_invalide"
+  | "note_trop_longue";
+
+export interface SaisieSuivi {
+  geste: string;
+  gesteAt: Date;
+  choix?: string | null;
+  note?: string | null;
+  rappelPrevuAt?: Date | null;
+}
+
+export interface SuiviValide {
+  geste: GesteSuivi;
+  gesteAt: Date;
+  choix: string | null;
+  note: string | null;
+  /** Posée seulement pour un geste « prévu » ; vidée sinon. */
+  rappelPrevuAt: Date | null;
+}
+
+/** Contrôle d'une saisie de suivi. Un geste « prévu » exige une date de rappel postérieure au geste. */
+export function validerSuivi(
+  s: SaisieSuivi,
+): { ok: true; suivi: SuiviValide } | { ok: false; motif: MotifGesteRefuse } {
+  if (!(GESTES_SUIVI as readonly string[]).includes(s.geste))
+    return { ok: false, motif: "geste_inconnu" };
+  const geste = s.geste as GesteSuivi;
+  const note = validerNoteSuivi(s.note);
+  if (!note.ok) return { ok: false, motif: "note_trop_longue" };
+  const choix = s.choix ?? null;
+  if (choix !== null && !choixSuiviValide(choix)) return { ok: false, motif: "choix_invalide" };
+  let rappelPrevuAt: Date | null = null;
+  if (geste === "prevu") {
+    if (!s.rappelPrevuAt) return { ok: false, motif: "rappel_manquant" };
+    if (s.rappelPrevuAt.getTime() <= s.gesteAt.getTime())
+      return { ok: false, motif: "rappel_dans_le_passe" };
+    rappelPrevuAt = s.rappelPrevuAt;
+  }
+  return { ok: true, suivi: { geste, gesteAt: s.gesteAt, choix, note: note.note, rappelPrevuAt } };
+}
+
+/**
+ * SIRET retenu : celui que la personne a saisi s'il est valable, sinon celui que la console a complété.
+ * Un SIRET invalide n'est jamais retenu (le champ est facultatif : `null`).
+ */
+export function siretRetenu(
+  saisiParLaPersonne: string | null | undefined,
+  completeEnConsole: string | null | undefined,
+): { siret: string; source: "personne" | "console" } | null {
+  for (const [brut, source] of [
+    [saisiParLaPersonne, "personne"],
+    [completeEnConsole, "console"],
+  ] as const) {
+    if (!brut || !normalizeSiret(brut)) continue;
+    const c = checkSiretFormat(brut);
+    if (c.ok) return { siret: c.value, source };
+  }
+  return null;
+}
