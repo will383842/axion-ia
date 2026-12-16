@@ -51,13 +51,34 @@ function workflows(): ReadonlyArray<{ nom: string; contenu: string }> {
     .map((f) => ({ nom: f, contenu: readFileSync(join(DOSSIER, f), "utf8") }));
 }
 
+/**
+ * Seule exception (P-autonomie-3) : le job « pousser » du secours SEO pousse des branches
+ * `seo-equipe/<semaine>-<chantier>` (jamais `main`, jamais forcé), après contrôle des chemins.
+ */
+const POUSSEE_DE_BRANCHES_DE_TRAVAIL: Readonly<Record<string, RegExp>> = {
+  "seo-equipe-api.yml": /^git push -q origin "\$cand:refs\/heads\/\$nom" 2>\/dev\/null; then$/,
+};
+
 describe("workflows GitHub Actions", () => {
   it("🔴 aucun ne fait `git push` — la protection de branche le refuserait", () => {
     const fautifs = workflows()
-      .filter((w) => lignesExecutables(w.contenu).some((l) => /(^|[;&|\s])git\s+push\b/.test(l)))
+      .filter((w) =>
+        lignesExecutables(w.contenu).some(
+          (l) =>
+            /(^|[;&|\s])git\s+push\b/.test(l) &&
+            !(POUSSEE_DE_BRANCHES_DE_TRAVAIL[w.nom]?.test(l) ?? false),
+        ),
+      )
       .map((w) => w.nom);
 
     expect(fautifs).toEqual([]);
+  });
+
+  it("l'exception du secours SEO ne pousse que des branches seo-equipe/<semaine>-*, jamais main", () => {
+    const w = workflows().find((x) => x.nom === "seo-equipe-api.yml");
+    const contenu = w?.contenu ?? "";
+    expect(contenu).toMatch(/\^refs\/heads\/seo-equipe\/\$\{SEMAINE\}-/);
+    expect(contenu).not.toMatch(/git push[^\n]*(main|--force|\s-f\b)/);
   });
 
   it("🔴 aucun ne committe — un commit sans push ne sert à rien, et avec push il échoue", () => {

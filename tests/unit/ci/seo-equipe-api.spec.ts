@@ -21,6 +21,12 @@ const racine = process.cwd();
 const YAML = readFileSync(path.join(racine, ".github", "workflows", "seo-equipe-api.yml"), "utf8");
 const SCRIPT = readFileSync(path.join(racine, "scripts", "seo-equipe", "verifier-cles.sh"), "utf8");
 const TOUT = `${YAML}\n${SCRIPT}`;
+// Fichier de réglages factice pour les tests qui exécutent l'étape Passage (P-autonomie-3 l'exige).
+const REGLAGES_FACTICE = path.join(
+  mkdtempSync(path.join(tmpdir(), "seo-reglages-")),
+  "reglages-agent.json",
+);
+writeFileSync(REGLAGES_FACTICE, "{}");
 
 describe("seo-equipe-api.yml : garde et déclenchement", () => {
   it("se déclenche à la demande et le mardi", () => {
@@ -475,9 +481,9 @@ describe("P-autonomie-1 : le chef lit son dossier dans un fichier, l'agent ne ti
     expect(b).toContain("-u GH_TOKEN");
   });
 
-  it("le job est en lecture seule : plus aucun contents: write", () => {
-    expect(YAML).not.toMatch(/contents:\s*write/);
-    const job = YAML.slice(YAML.indexOf("  secours:"));
+  it("le job de l'agent est en lecture seule : aucun contents: write (seul le job « pousser » écrit)", () => {
+    const job = YAML.slice(YAML.indexOf("  secours:"), YAML.indexOf("\n  pousser:"));
+    expect(job).not.toMatch(/contents:\s*write/);
     expect(job).toMatch(/permissions:\n\s+contents: read/);
   });
 
@@ -664,6 +670,7 @@ describe("étape Passage : dernier compte autorisé épuisé", () => {
           ...process.env,
           PATH: `${bin}:${process.env.PATH}`,
           RUNNER_TEMP: dossier,
+          REGLAGES_FICHIER: REGLAGES_FACTICE,
           GITHUB_OUTPUT: path.join(dossier, "out"),
           GITHUB_STEP_SUMMARY: path.join(dossier, "sum"),
           PLAFOND_PASSAGE_USD: "30",
@@ -710,6 +717,7 @@ describe("plafond mensuel réel : budget = min(plafond passage, plafond mensuel 
         ...process.env,
         PATH: `${bin}:${process.env.PATH}`,
         RUNNER_TEMP: dossier,
+        REGLAGES_FICHIER: REGLAGES_FACTICE,
         GITHUB_OUTPUT: sortie,
         GITHUB_STEP_SUMMARY: path.join(dossier, "sum"),
         SITE_URL: `http://127.0.0.1:${port}`,
@@ -845,6 +853,7 @@ describe("P-autonomie-1 : l'agent tourne dans le même job, sans sudo, sans curl
             HOME: home,
             PATH: `${bin}:${process.env.PATH}`,
             RUNNER_TEMP: dossier,
+            REGLAGES_FICHIER: REGLAGES_FACTICE,
             GITHUB_OUTPUT: path.join(dossier, "out"),
             GITHUB_STEP_SUMMARY: path.join(dossier, "sum"),
             ...envPlus,
@@ -971,5 +980,202 @@ describe("P-autonomie-1 : l'agent tourne dans le même job, sans sudo, sans curl
       expect(r.code).toBe(0);
       expect(r.requetes).toBe(1);
     });
+  });
+});
+
+describe("P-autonomie-3 : vrai confinement du secours, poussée hors de portée de l'agent", () => {
+  const debutPousser = YAML.indexOf("\n  pousser:");
+  const SECOURS = YAML.slice(YAML.indexOf("  secours:"), debutPousser);
+  const POUSSER = YAML.slice(debutPousser);
+  const bloc = (marque: string) => {
+    const i = YAML.indexOf(marque);
+    expect(i, marque).toBeGreaterThan(-1);
+    const fin = YAML.indexOf("\n      - ", i + 10);
+    return YAML.slice(i, fin === -1 ? undefined : fin);
+  };
+
+  it("le job « pousser » existe et ne dépend que du job de l'agent", () => {
+    expect(debutPousser).toBeGreaterThan(-1);
+    expect(POUSSER).toMatch(/needs: secours/);
+    expect(POUSSER).toMatch(/permissions:\n\s+contents: write/);
+    expect(POUSSER).toMatch(/github\.ref == 'refs\/heads\/main'/);
+  });
+
+  it("le job de l'agent : contents: read, checkout sans jeton, aucun GH_TOKEN ni GITHUB_TOKEN", () => {
+    expect(SECOURS).not.toMatch(/contents:\s*write/);
+    expect(SECOURS).toMatch(/permissions:\n\s+contents: read/);
+    expect(SECOURS).toContain("persist-credentials: false");
+    expect(SECOURS).not.toMatch(/GH_TOKEN:|GITHUB_TOKEN:|secrets\.GITHUB_TOKEN|github\.token/);
+  });
+
+  it("l'agent est lancé avec --settings (bac à sable, réseau restreint, aucun contournement)", () => {
+    const p = bloc("id: passage");
+    expect(p).toContain('--settings "$REGLAGES_FICHIER"');
+    expect(p).toMatch(/--disallowedTools WebFetch,WebSearch/);
+    const allowed = p.match(/--allowedTools (\S+)/)?.[1] ?? "";
+    expect(allowed).not.toMatch(/WebFetch|WebSearch/);
+    const r = bloc("id: reglages");
+    expect(r).toContain("$RUNNER_TEMP/reglages-agent.json");
+    expect(r).toMatch(/enabled: true/);
+    expect(r).toMatch(/allowUnsandboxedCommands: false/);
+    expect(r).toMatch(/allowedDomains: \["api\.anthropic\.com", "axion-ia\.com"\]/);
+    expect(r).not.toMatch(/github\.com/);
+    // Le fichier n'est pas versionné dans .claude/ (les sessions locales ne changent pas).
+    expect(YAML).not.toMatch(/\.claude\/settings/);
+    expect(YAML.indexOf("id: reglages")).toBeLessThan(YAML.indexOf("id: passage"));
+  });
+
+  it("aucun git push dans le job de l'agent ; la poussée vient du job « pousser », jamais forcée", () => {
+    expect(SECOURS).not.toMatch(/git push/);
+    expect(POUSSER).toMatch(/git push -q origin/);
+    expect(POUSSER).not.toMatch(/push[^\n]*(--force|-f\b|\+refs|\+\$)/);
+  });
+
+  it("le job « pousser » n'exécute aucun code des branches : checkout de main et contrôle par le script de main", () => {
+    expect(POUSSER).toMatch(/ref: main/);
+    expect(POUSSER).toContain("persist-credentials: false");
+    expect(POUSSER).toContain("bash scripts/seo-equipe/chemins-autorises.sh");
+    expect(POUSSER).not.toMatch(/git (checkout|switch)|pnpm|npm |node |npx /);
+    expect(POUSSER).toMatch(/--no-renames/);
+    expect(POUSSER).toMatch(/120000\|160000/);
+    expect(POUSSER).toMatch(/-gt 3/);
+    expect(POUSSER).toMatch(/\^refs\/heads\/seo-equipe\/\$\{SEMAINE\}-/);
+  });
+
+  it("le paquet passe par le cache du run, jamais par un artefact, et sans git lancé dans la copie de l'agent", () => {
+    expect(YAML).not.toMatch(/upload-artifact|download-artifact/);
+    const p = bloc("id: prepa");
+    expect(p).toMatch(/git init -q --bare/);
+    expect(p).not.toMatch(/git -C "\$GITHUB_WORKSPACE"|cd "\$GITHUB_WORKSPACE"/);
+    expect(p).toMatch(/GIT_CONFIG_GLOBAL=\/dev\/null/);
+    expect(YAML).toMatch(
+      /key: seo-equipe-pousse-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}/,
+    );
+    expect(POUSSER).toMatch(/fail-on-cache-miss: true/);
+  });
+
+  it("réglages absents : l'agent n'est jamais lancé (aucune dépense)", async () => {
+    const dossier = mkdtempSync(path.join(tmpdir(), "seo-sans-reglages-"));
+    const bin = path.join(dossier, "bin");
+    execFileSync("mkdir", ["-p", bin]);
+    try {
+      writeFileSync(
+        path.join(bin, "claude"),
+        '#!/usr/bin/env bash\ntouch "$RUNNER_TEMP/claude-lance"\n',
+      );
+      chmodSync(path.join(bin, "claude"), 0o755);
+      writeFileSync(path.join(dossier, "reste-mois"), "100");
+      const r = await execFileP("bash", ["-c", corpsEtape(YAML, "passage")], {
+        cwd: racine,
+        env: {
+          ...process.env,
+          PATH: `${bin}:${process.env.PATH}`,
+          RUNNER_TEMP: dossier,
+          REGLAGES_FICHIER: path.join(dossier, "absent.json"),
+          GITHUB_OUTPUT: path.join(dossier, "out"),
+          GITHUB_STEP_SUMMARY: path.join(dossier, "sum"),
+          PLAFOND_PASSAGE_USD: "30",
+          COMPTES: "A",
+          ANTHROPIC_API_KEY_COMPTE_A: "kA",
+        },
+      }).catch((e: { code: number }) => e);
+      expect("code" in r ? r.code : 0).not.toBe(0);
+      expect(() => readFileSync(path.join(dossier, "claude-lance"))).toThrow();
+    } finally {
+      rmSync(dossier, { recursive: true, force: true });
+    }
+  });
+
+  it("le prompt dit à l'agent qu'il ne pousse pas et que la liste blanche décide", () => {
+    const p = bloc("id: passage");
+    expect(p).toMatch(/ne pousse pas/);
+    expect(p).toContain("scripts/seo-equipe/chemins-autorises.txt");
+  });
+});
+
+describe("chemins-autorises.sh : comportement réel", () => {
+  const SCRIPT_CHEMINS = path.join(racine, "scripts", "seo-equipe", "chemins-autorises.sh");
+  const LISTE = path.join(racine, "scripts", "seo-equipe", "chemins-autorises.txt");
+  const verifier = (chemins: string[], liste = LISTE) => {
+    try {
+      const out = execFileSync("bash", [SCRIPT_CHEMINS], {
+        input: chemins.map((c) => `${c}\0`).join(""),
+        env: { PATH: process.env.PATH ?? "", LISTE_CHEMINS: liste },
+        encoding: "utf8",
+      });
+      return { code: 0, out };
+    } catch (e) {
+      const err = e as { status: number; stdout: string };
+      return { code: err.status, out: err.stdout };
+    }
+  };
+
+  it("fichiers de la liste blanche : acceptés", () => {
+    expect(
+      verifier(["src/content/blog/exemple.mdx", "src/app/[locale]/exemple/page.tsx"]).code,
+    ).toBe(0);
+  });
+
+  it.each([
+    ".github/workflows/x.yml",
+    "tests/a.spec.ts",
+    "src/content/__tests__/a.ts",
+    "src/lib/seo/titre.spec.ts",
+    "prisma/schema.prisma",
+    ".claude/settings.json",
+    "src/proxy.ts",
+    "package.json",
+    "scripts/seo-equipe/chemins-autorises.txt",
+    "docs/equipe-seo-geo/GARDE-FOUS.md",
+    "Dockerfile",
+    ".env.local",
+    "src/server/autre.ts",
+    "src/content/../../.github/x.yml",
+  ])("%s : refusé, rien n'est autorisé", (c) => {
+    const r = verifier(["src/content/ok.mdx", c]);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain("refusé");
+  });
+
+  it("aucun fichier : refusé (fermé par défaut)", () => {
+    expect(verifier([]).code).toBe(2);
+  });
+
+  it("liste absente ou sans « refuser » : refusé", () => {
+    const d = mkdtempSync(path.join(tmpdir(), "chemins-"));
+    try {
+      expect(verifier(["src/content/a.mdx"], path.join(d, "absente.txt")).code).toBe(2);
+      const amputee = path.join(d, "liste.txt");
+      writeFileSync(amputee, "autoriser src/content/*\n");
+      expect(verifier(["src/content/a.mdx"], amputee).code).toBe(2);
+    } finally {
+      rmSync(d, { recursive: true, force: true });
+    }
+  });
+
+  it("la liste noire versionnée garde toutes les entrées de P-autonomie-7", () => {
+    const liste = readFileSync(LISTE, "utf8");
+    for (const m of [
+      "tests/*",
+      "*/__tests__/*",
+      "*.spec.ts",
+      "*.test.ts",
+      ".github/*",
+      "prisma/*",
+      ".claude/*",
+      "docs/equipe-seo-geo/*",
+      "src/proxy.ts",
+      "Dockerfile*",
+      ".dockerignore",
+      "package.json",
+      "pnpm-lock.yaml",
+      "eslint.config.mjs",
+      "vitest.config.*",
+      "next.config.*",
+      "scripts/*",
+      ".env*",
+    ]) {
+      expect(liste, m).toContain(`\nrefuser ${m}\n`);
+    }
   });
 });

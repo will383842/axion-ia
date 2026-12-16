@@ -1,0 +1,40 @@
+# P-autonomie-3 (partagé avec P-autonomie-7) : chemins qu'une branche seo-equipe/* a le droit de toucher.
+# Lu par scripts/seo-equipe/chemins-autorises.sh. Motifs bash : « * » couvre aussi « / ».
+# Une ligne « refuser <motif> » est ABSOLUE (vérifiée d'abord) ; une ligne « autoriser <motif> » ouvre un chemin.
+# Tout chemin qui ne correspond à aucun « autoriser » est refusé (liste blanche, fermée par défaut).
+# Retirer une entrée « refuser » fait rougir tests/unit/ci/seo-equipe-api.spec.ts.
+
+refuser tests/*
+refuser __tests__/*
+refuser */__tests__/*
+refuser *.spec.ts
+refuser *.spec.tsx
+refuser *.test.ts
+refuser *.test.tsx
+refuser .github/*
+refuser prisma/*
+refuser .claude/*
+refuser docs/equipe-seo-geo/*
+refuser src/proxy.ts
+refuser Dockerfile*
+refuser */Dockerfile*
+refuser .dockerignore
+refuser package.json
+refuser */package.json
+refuser pnpm-lock.yaml
+refuser eslint.config.mjs
+refuser vitest.config.*
+refuser next.config.*
+refuser scripts/*
+refuser .env*
+refuser */.env*
+refuser .git*
+refuser .husky/*
+refuser public/robots.txt
+refuser src/app/robots.ts
+refuser src/app/sitemap*
+
+autoriser src/content/*
+autoriser src/app/*/page.tsx
+autoriser src/lib/seo/*
+autoriser .pr/*.md
