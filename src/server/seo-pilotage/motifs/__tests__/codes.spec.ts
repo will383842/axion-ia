@@ -108,7 +108,12 @@ describe("codes de motifs", () => {
     expect(m({ coverageState: "Truc inédit", pageFetchState: "SUCCESSFUL" })).toBe(
       "autre:Truc inédit",
     );
-    expect(m({ pageFetchState: "INCONNU_X" })).toBe("autre:INCONNU_X");
+    expect(m({ pageFetchState: "SOFT_404" })).toBe("soft_404");
+    // Couverture vide + état absent de la table : rien de décisif, jamais « autre: ».
+    for (const etat of ["SUCCESSFUL", "UNSPECIFIED", "INTERNAL_CRAWL_ERROR", "INCONNU_X"]) {
+      expect(m({ pageFetchState: etat })).toBeNull();
+      expect(m({ coverageState: "", pageFetchState: etat })).toBeNull();
+    }
   });
 
   it("tolère la casse, les accents et la ponctuation", () => {

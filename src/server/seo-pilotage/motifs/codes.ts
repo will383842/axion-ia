@@ -237,11 +237,14 @@ const CODE_DEPUIS_FETCH: Readonly<Record<string, CodeMotif>> = {
 };
 
 /**
- * Code canonique d'une inspection. PUR. `pageFetchState` (énumération stable de l'API) prime sur le
- * texte libre `coverageState` ; une URL indexée dont le blocage robots.txt est signalé reste
- * `indexe_bloque_robots` (le texte de couverture, lui, le dit déjà). Inconnu → `autre:<brut>`.
+ * Code canonique d'une inspection. PUR. Priorité : (1) le texte de couverture reconnu l'emporte, sauf si
+ * `pageFetchState` donne un code précis autre que `robots_txt` (dans ce cas il prime : `indexe_bloque_robots`
+ * reste donc reconnu quand le blocage robots.txt est signalé) ; (2) sinon `pageFetchState` connu ;
+ * (3) sinon texte de couverture inconnu → `autre:<brut>`. Couverture vide ET `pageFetchState` absent de la
+ * table (SUCCESSFUL, UNSPECIFIED, INTERNAL_CRAWL_ERROR…) : `null`, Google n'a rien dit de décisif et
+ * l'appelant ne doit pas écraser un motif connu.
  */
-export function motifDepuisInspection(e: EtatsInspection): string {
+export function motifDepuisInspection(e: EtatsInspection): string | null {
   const fetch = (e.pageFetchState ?? "").trim().toUpperCase();
   const code = CODE_DEPUIS_FETCH[fetch];
   const couverture = e.coverageState?.trim() ?? "";
@@ -254,6 +257,5 @@ export function motifDepuisInspection(e: EtatsInspection): string {
   }
   if (code) return code;
   if (couverture) return codeMotif(couverture);
-  const brut = fetch || (e.indexingState ?? "").trim() || (e.robotsTxtState ?? "").trim();
-  return codeMotif(brut);
+  return null;
 }

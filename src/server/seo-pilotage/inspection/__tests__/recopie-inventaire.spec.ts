@@ -48,6 +48,34 @@ describe("recopie du motif dans l'inventaire", () => {
     expect(data).not.toHaveProperty("codeChangeLe");
   });
 
+  it("couverture nulle + SUCCESSFUL : dernierCode inchangé, pas de codeChangeLe", async () => {
+    const { prisma, update } = prismaInventaire("noindex");
+    await recopierDansInventaire(
+      prisma as never,
+      "https://axion-ia.com/fr/a",
+      { couverture: null, verdict: null, pageFetchState: "SUCCESSFUL" },
+      QUAND,
+    );
+    const data = update.mock.calls[0]![0].data;
+    expect(data).not.toHaveProperty("dernierCode");
+    expect(data).not.toHaveProperty("codePrecedent");
+    expect(data).not.toHaveProperty("codeChangeLe");
+  });
+
+  it("pageFetchState SOFT_404 seul : code soft_404, changement daté", async () => {
+    const { prisma, update } = prismaInventaire("indexe");
+    await recopierDansInventaire(
+      prisma as never,
+      "https://axion-ia.com/fr/a",
+      { couverture: null, verdict: null, pageFetchState: "SOFT_404" },
+      QUAND,
+    );
+    const data = update.mock.calls[0]![0].data;
+    expect(data.dernierCode).toBe("soft_404");
+    expect(data.codePrecedent).toBe("indexe");
+    expect(data.codeChangeLe).toBe(QUAND);
+  });
+
   it("première inspection (aucun code avant) : pas de « précédent »", async () => {
     const { prisma, update } = prismaInventaire(null);
     await recopierDansInventaire(

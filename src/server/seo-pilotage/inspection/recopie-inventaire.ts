@@ -35,15 +35,12 @@ export async function recopierStatut(
     const ligne = await table.findUnique({ where: { adresse }, select: { dernierCode: true } });
     if (!ligne) return "inconnue";
     // Google n'a rien dit de la couverture : on ne remplace pas un motif connu par du vide.
-    const code =
-      r.couverture || r.pageFetchState
-        ? motifDepuisInspection({
-            coverageState: r.couverture,
-            pageFetchState: r.pageFetchState,
-            indexingState: r.indexingState,
-            robotsTxtState: r.robotsTxtState,
-          })
-        : null;
+    const code = motifDepuisInspection({
+      coverageState: r.couverture,
+      pageFetchState: r.pageFetchState,
+      indexingState: r.indexingState,
+      robotsTxtState: r.robotsTxtState,
+    });
     const change = code !== null && ligne.dernierCode !== null && code !== ligne.dernierCode;
     await table.update({
       where: { adresse },
