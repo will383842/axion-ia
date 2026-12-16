@@ -113,7 +113,7 @@ import { enqueuePublish } from "@/server/content-gen/publication/enfiler-publica
 import { reporterAuLendemain, reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
 import {
   depenseDuJourParisUsd,
-  plafondJourUsd,
+  plafondJourUsdEffectif,
   verifierPlafondJour,
 } from "@/server/content-gen/queue/plafond-jour";
 import { sweepNeedsReviewSansFiche } from "@/server/content-gen/recovery/backlog-recovery";
@@ -547,13 +547,13 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     throw err;
   }
 
-  // Plafond de dépense PAR JOUR (CONTENT_GEN_PLAFOND_JOUR_USD, défaut 15 $), journée de Paris, toutes
+  // Plafond de dépense PAR JOUR (réglage de la console, sinon CONTENT_GEN_PLAFOND_JOUR_USD, sinon 15 $), journée de Paris, toutes
   // générations confondues. Avant `running` : le job reste `queued`, reporté au lendemain matin sans
   // consommer d'essai. Un brouillon déjà payé passe toujours ; registre illisible = on reporte.
   {
     const verdictJour = await verifierPlafondJour(
       () => depenseDuJourParisUsd(),
-      plafondJourUsd(process.env),
+      await plafondJourUsdEffectif(process.env),
       reprendreBrouillon(
         dbJob.outputJsonRaw as Record<string, unknown> | null,
         typeof (dbJob.outputJsonRaw as Record<string, unknown> | null)?.["judgeIssues"] === "string"

@@ -74,6 +74,7 @@ import { deleteCampaignPermanently } from "../coverage";
 import {
   updateBatchSettings,
   updateMaxPublishPerDay,
+  updateVolumeBudget,
   updatePolicies,
   updateLlmsTxt,
   updateQualityLoop,
@@ -108,6 +109,7 @@ describe("rôle editor refusé par un retour (défaut 1)", () => {
     const vide = {} as never;
     await expect(updateBatchSettings(vide)).resolves.toEqual(REFUS);
     await expect(updateMaxPublishPerDay(10)).resolves.toEqual(REFUS);
+    await expect(updateVolumeBudget(vide)).resolves.toEqual(REFUS);
     await expect(updatePolicies(vide)).resolves.toEqual(REFUS);
     await expect(updateLlmsTxt("x")).resolves.toEqual(REFUS);
     await expect(updateQualityLoop(vide)).resolves.toEqual(REFUS);
