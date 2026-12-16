@@ -18,7 +18,7 @@
 - **Toutes les clés vides** ⇒ **aucune dépense**, alerte Telegram **« toutes les clés API sont vides »**, verrou mis à **`echoue`** pour que la **routine forfait Max reprenne**.
 - **JAMAIS d'échec silencieux** : un passage qui n'a pas tourné finit en rouge, avec une alerte, et le dit dans le rapport.
 - Une clé n'apparaît jamais dans un journal, un message ou un fichier.
-- Plafonds : 30 $ par passage (arrêt propre à 24 $), 30 $ par jour, 35 $ par semaine, 80 $ par mois.
+- Plafonds : par passage (arrêt propre à 80 % du plafond du passage), par jour, par semaine et par mois. Les montants ne sont pas écrits dans le dépôt (public) : ils sont dans les secrets du dépôt et les variables d'environnement du serveur.
 
 ## 3. Aucune fusion par l'équipe
 

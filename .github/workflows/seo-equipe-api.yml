@@ -166,6 +166,8 @@ jobs:
         id: cles
         if: steps.verrou.outputs.pris == 'true' && steps.verrou.outputs.plafond_mois != 'true' && steps.dossier.outcome == 'success'
         env:
+          # Pré-filtre grossier seulement : verifier-cles.sh relit AUTORISES strictement (A, B, C exacts)
+          # et n'ouvre que ces comptes ; c'est SA sortie `restants` qui décide ce que le passage reçoit.
           ANTHROPIC_API_KEY_COMPTE_A: ${{ (contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'A') || !(contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'B') || contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'C'))) && secrets.ANTHROPIC_API_KEY_COMPTE_A || '' }}
           ANTHROPIC_API_KEY_COMPTE_B: ${{ contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'B') && secrets.ANTHROPIC_API_KEY_COMPTE_B || '' }}
           ANTHROPIC_API_KEY_COMPTE_C: ${{ contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'C') && secrets.ANTHROPIC_API_KEY_COMPTE_C || '' }}
@@ -228,9 +230,12 @@ jobs:
         id: passage
         if: steps.cles.outputs.etat == 'ok'
         env:
-          ANTHROPIC_API_KEY_COMPTE_A: ${{ (contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'A') || !(contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'B') || contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'C'))) && secrets.ANTHROPIC_API_KEY_COMPTE_A || '' }}
-          ANTHROPIC_API_KEY_COMPTE_B: ${{ contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'B') && secrets.ANTHROPIC_API_KEY_COMPTE_B || '' }}
-          ANTHROPIC_API_KEY_COMPTE_C: ${{ contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'C') && secrets.ANTHROPIC_API_KEY_COMPTE_C || '' }}
+          # Seules les clés VALIDÉES par verifier-cles.sh (sortie `restants`, lettres A/B/C exactes)
+          # entrent dans le shell. Jamais contains() sur la variable brute : il ignore la casse et
+          # cherche une sous-chaîne (« tous sauf B » ouvrirait B).
+          ANTHROPIC_API_KEY_COMPTE_A: ${{ contains(format(' {0} ', steps.cles.outputs.restants), ' A ') && secrets.ANTHROPIC_API_KEY_COMPTE_A || '' }}
+          ANTHROPIC_API_KEY_COMPTE_B: ${{ contains(format(' {0} ', steps.cles.outputs.restants), ' B ') && secrets.ANTHROPIC_API_KEY_COMPTE_B || '' }}
+          ANTHROPIC_API_KEY_COMPTE_C: ${{ contains(format(' {0} ', steps.cles.outputs.restants), ' C ') && secrets.ANTHROPIC_API_KEY_COMPTE_C || '' }}
           COMPTES: ${{ steps.cles.outputs.restants }}
           AUTORISES: ${{ vars.COMPTES_ROBOT_AUTORISES || 'A' }}
           DOSSIER_FICHIER: ${{ runner.temp }}/dossier-resume.json

@@ -540,6 +540,12 @@ export const env = createEnv({
     // dit) — `src/server/partages/config.ts`. Ne casse pas `SKIP_ENV_VALIDATION`.
     // Les clés d'accès dédiées (jeton R2 limité à ce seul compartiment) sont
     // OBLIGATOIRES : jamais de repli sur `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY`.
+    // Plafonds de dépense de l'équipe SEO (affichage console). Dépôt public : aucune valeur par
+    // défaut. Absente ou invalide = « plafond non renseigné » — `plafonds-equipe.ts`.
+    SEO_EQUIPE_PLAFOND_PASSAGE_USD: z.string().optional(),
+    SEO_EQUIPE_PLAFOND_JOUR_USD: z.string().optional(),
+    SEO_EQUIPE_PLAFOND_SEMAINE_USD: z.string().optional(),
+    SEO_EQUIPE_PLAFOND_MENSUEL_USD: z.string().optional(),
     R2_PARTAGES_BUCKET_NAME: z.string().optional(),
     R2_PARTAGES_ACCESS_KEY_ID: z.string().optional(),
     R2_PARTAGES_SECRET_ACCESS_KEY: z.string().optional(),
@@ -865,6 +871,10 @@ export const env = createEnv({
     NEXT_PUBLIC_CHATBOT_PAGES: z.string().optional(),
   },
   runtimeEnv: {
+    SEO_EQUIPE_PLAFOND_PASSAGE_USD: process.env.SEO_EQUIPE_PLAFOND_PASSAGE_USD,
+    SEO_EQUIPE_PLAFOND_JOUR_USD: process.env.SEO_EQUIPE_PLAFOND_JOUR_USD,
+    SEO_EQUIPE_PLAFOND_SEMAINE_USD: process.env.SEO_EQUIPE_PLAFOND_SEMAINE_USD,
+    SEO_EQUIPE_PLAFOND_MENSUEL_USD: process.env.SEO_EQUIPE_PLAFOND_MENSUEL_USD,
     NODE_ENV: process.env.NODE_ENV,
     IMAGE_BANK_STORAGE_PATH: process.env.IMAGE_BANK_STORAGE_PATH,
     EDITORIAL_STORAGE_PATH: process.env.EDITORIAL_STORAGE_PATH,

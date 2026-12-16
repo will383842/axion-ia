@@ -624,14 +624,16 @@ describe("seo-equipe-api.yml : expressions valides pour GitHub Actions", () => {
     }
   });
 
-  it("le filtre des comptes n'utilise que contains() sur la variable brute", () => {
+  it("le passage n'exporte que les clés validées par verifier-cles.sh (sortie restants)", () => {
     expect(YAML).not.toMatch(/replace\(/);
-    expect(YAML).toContain(
-      "contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'B') && secrets.ANTHROPIC_API_KEY_COMPTE_B || ''",
-    );
-    expect(YAML).toContain(
-      "contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'A') || !(contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'B') || contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'C'))",
-    );
+    // Étape « passage » : jamais contains() sur la variable brute (insensible à la casse, sous-chaîne).
+    const passage = YAML.slice(YAML.indexOf("id: passage"), YAML.indexOf("id: passage") + 2500);
+    expect(passage).not.toMatch(/contains\(vars\.COMPTES_ROBOT_AUTORISES/);
+    for (const X of ["A", "B", "C"]) {
+      expect(passage).toContain(
+        `ANTHROPIC_API_KEY_COMPTE_${X}: \${{ contains(format(' {0} ', steps.cles.outputs.restants), ' ${X} ') && secrets.ANTHROPIC_API_KEY_COMPTE_${X} || '' }}`,
+      );
+    }
   });
 });
 

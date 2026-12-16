@@ -50,6 +50,8 @@ export interface PlanFiche {
   readonly ecrireRaison: boolean;
   /** Fiche aujourd'hui PUBLIÉE que ce passage remet en brouillon (son URL publique disparaît). */
   readonly repasseeEnBrouillon: boolean;
+  /** Slug fr RÉEL de la traduction (celui de l'URL publique), posé par `upsertFact`. */
+  readonly slugPublic?: string;
 }
 
 /**
@@ -178,9 +180,18 @@ export async function upsertFact(prisma: PrismaClient, fact: KbFact): Promise<Pl
   const violations = verifierDoctrineFiche({ fait: factText });
   const existante = await prisma.knowledgeEntry.findUnique({
     where: { slug: entrySlug },
-    select: { status: true, deletedAt: true, briefMarkdown: true },
+    select: {
+      status: true,
+      deletedAt: true,
+      briefMarkdown: true,
+      translations: { where: { locale: "fr" }, select: { slug: true } },
+    },
   });
-  const plan = planifierFiche(existante, violations);
+  const plan: PlanFiche = {
+    ...planifierFiche(existante, violations),
+    // L'URL publique suit le slug de la TRADUCTION fr existante, pas une valeur devinée.
+    slugPublic: existante?.translations?.[0]?.slug ?? `${entrySlug}-fr`,
+  };
   if (plan.raison) {
     console.warn(`[seed-kb-facts] ${fact.id} bloquée (brouillon) — ${plan.raison}`);
   }
@@ -446,7 +457,7 @@ export async function seedKbFacts(prisma: PrismaClient): Promise<number> {
     upserted++;
     if (plan.raison) bloquees++;
     if (plan.retiree) retirees++;
-    if (plan.repasseeEnBrouillon) repassees.push(`kb-fact-${fact.id}-fr`);
+    if (plan.repasseeEnBrouillon) repassees.push(plan.slugPublic ?? `kb-fact-${fact.id}-fr`);
   }
   if (repassees.length > 0) {
     // Même rapport que les retraits : ces URL publiques viennent de disparaître (brouillon).

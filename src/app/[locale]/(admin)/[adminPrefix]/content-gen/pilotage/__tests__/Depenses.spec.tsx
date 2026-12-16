@@ -5,11 +5,25 @@ import { Depenses } from "../_v2/Depenses";
 import {
   assemblerDepensesEquipe,
   assemblerDepensesJournal,
-  assemblerJournalEquipe,
+  assemblerJournalEquipe as assemblerBrut,
   assemblerRapportsEquipe,
   type LigneEquipeBrute,
 } from "@/server/seo-pilotage/lecture-unique/depenses";
 import { periodesDepenses } from "@/server/seo-pilotage/lecture-unique/periodes-paris";
+import { lirePlafondsEquipe } from "@/server/seo-pilotage/lecture-unique/plafonds-equipe";
+
+// Valeurs INVENTÉES pour les tests (aucun rapport avec les plafonds réels).
+const PF = lirePlafondsEquipe({
+  SEO_EQUIPE_PLAFOND_PASSAGE_USD: "12",
+  SEO_EQUIPE_PLAFOND_JOUR_USD: "6",
+  SEO_EQUIPE_PLAFOND_SEMAINE_USD: "25",
+  SEO_EQUIPE_PLAFOND_MENSUEL_USD: "56",
+});
+const assemblerJournalEquipe = (
+  l: Parameters<typeof assemblerBrut>[0],
+  p: Parameters<typeof assemblerBrut>[1],
+  m: Date,
+) => assemblerBrut(l, p, m, PF);
 
 const P = periodesDepenses(new Date("2026-12-09T12:00:00Z"));
 const LUE = "2026-12-09T12:00:00.000Z";
@@ -107,13 +121,36 @@ describe("onglet Dépenses", () => {
       (x.textContent ?? "").startsWith("Ce mois :"),
     )?.textContent;
     expect(jauge ?? "").toContain("11,20");
-    expect(jauge ?? "").toContain("(14 %)");
-    // La console n'affiche aucun montant de plafond : le secret GitHub fait foi.
-    expect(jauge ?? "").not.toContain("80,00");
+    expect(jauge ?? "").toContain("(20 %)");
+    // La console n'affiche aucun montant de plafond.
+    expect(jauge ?? "").not.toContain("56,00");
     expect(screen.getAllByText("secret GitHub").length).toBe(2);
-    expect(screen.queryByText("30,00 $")).toBeNull();
-    expect(screen.queryByText("80,00 $")).toBeNull();
+    expect(screen.queryByText("12,00 $")).toBeNull();
+    expect(screen.queryByText("56,00 $")).toBeNull();
     expect(screen.getByText(/Dernier passage/).textContent).toContain("compte A");
+  });
+
+  it("équipe : plafond non renseigné = « plafond non renseigné », sans pourcentage", () => {
+    const j = assemblerBrut([ligneEquipe()], P, MAINT, lirePlafondsEquipe({}));
+    render(
+      <Depenses
+        donnees={{
+          journal: null,
+          equipe: assemblerDepensesEquipe(
+            j,
+            assemblerRapportsEquipe([], P.debutMois),
+            lirePlafondsEquipe({}),
+          ),
+        }}
+        lueLe={LUE}
+      />,
+    );
+    const jauge = [...document.querySelectorAll("p")].find((x) =>
+      (x.textContent ?? "").startsWith("Ce mois :"),
+    )?.textContent;
+    expect(jauge ?? "").toContain("plafond non renseigné");
+    expect(jauge ?? "").not.toContain("%");
+    expect(jauge ?? "").not.toContain("atteint");
   });
 
   it("équipe : aucune ligne = « aucun passage payé » et trois jauges affichées à zéro", () => {

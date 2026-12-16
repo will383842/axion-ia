@@ -248,7 +248,9 @@ describe("équipe SEO/GEO : consignes communes", () => {
     const t = lire(GARDE_FOUS);
     expect(t).toMatch(/R11 \(prospects\) et R12 \(auditeur\)/);
     expect(t).toMatch(/Aucun nom de concurrent dans le dépôt/);
-    expect(t).toMatch(/30 \$ par jour, 35 \$ par semaine/);
+    // Dépôt public : aucun montant de plafond, seulement la liste des périodes.
+    expect(t).toMatch(/Plafonds : par passage .*, par jour, par semaine et par mois/);
+    expect(t).not.toMatch(/\d\s*\$/);
   });
 
   it("CONSIGNE.md décrit le déroulé complet d'un passage", () => {

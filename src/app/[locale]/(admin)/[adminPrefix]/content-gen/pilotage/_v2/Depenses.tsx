@@ -134,7 +134,7 @@ function Journal({ j }: { readonly j: DepensesJournal }) {
 
 /**
  * Jauge SVG rendue côté serveur : la valeur est AUSSI écrite en toutes lettres à côté (jamais la
- * couleur seule). Aucun montant de plafond n'est affiché (dépôt public, le secret GitHub fait foi) :
+ * couleur seule). Aucun montant de plafond n'est affiché (dépôt public ; plafond lu dans l'environnement serveur) :
  * seulement le consommé et la part, déduite du reste à consommer.
  */
 function Jauge({
@@ -144,8 +144,18 @@ function Jauge({
 }: {
   readonly libelle: string;
   readonly consomme: number;
-  readonly restant: number;
+  readonly restant: number | null;
 }) {
+  if (restant === null) {
+    // Plafond non renseigné : le consommé seul, ni pourcentage ni conclusion.
+    return (
+      <div>
+        <p className="text-sm">
+          <strong>{libelle}</strong> : {formaterDollars(consomme)} — plafond non renseigné
+        </p>
+      </div>
+    );
+  }
   const total = consomme + restant;
   const atteint = restant <= 0;
   const part = atteint ? 1 : total > 0 ? Math.min(1, consomme / total) : 0;

@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { PLAFOND_MENSUEL_EQUIPE_USD, PLAFOND_PASSAGE_EQUIPE_USD } from "../plafonds-equipe";
 
 const RACINE = path.resolve(__dirname, "../../../../..");
 const yml = readFileSync(path.join(RACINE, ".github/workflows/seo-equipe-api.yml"), "utf8");
@@ -67,11 +66,5 @@ describe("plafonds de l'équipe SEO : secrets, jamais de montant dans le dépôt
     const etape = /name: Poster le rapport[\s\S]*?(?=\n {6}- name: Bilan)/.exec(code)?.[0] ?? "";
     expect(etape).toMatch(/COUT="\$\(cat "\$RUNNER_TEMP\/cout-passage"/);
     expect(etape).not.toMatch(/read -r COUT/);
-  });
-
-  // Les constantes servent à l'AFFICHAGE de la console ; le secret fait foi et peut les contredire.
-  it("les constantes d'affichage restent des nombres positifs", () => {
-    expect(PLAFOND_PASSAGE_EQUIPE_USD).toBeGreaterThan(0);
-    expect(PLAFOND_MENSUEL_EQUIPE_USD).toBeGreaterThanOrEqual(PLAFOND_PASSAGE_EQUIPE_USD);
   });
 });
