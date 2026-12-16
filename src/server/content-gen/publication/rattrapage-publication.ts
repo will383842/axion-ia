@@ -10,6 +10,7 @@
  *  - une fiche est candidate seulement si elle est `approved`, non promue, sans article créé pour son job, avec un job
  *    encore en relecture / approuvé / en publication (jamais publié, échoué, annulé ou en quarantaine),
  *    et approuvée depuis plus de `DELAI_GRACE_MS` (une approbation en cours d'envoi n'est pas touchée) ;
+ *  - les contenus d'actualité (RSS) de plus de 7 jours sont EXCLUS (mis de côté, jamais supprimés ni modifiés) ;
  *  - une fiche dont le job de publication est encore vivant dans Redis est comptée « déjà en file » ;
  *  - l'envoi réutilise `enqueuePublish` (jobId stable `publish-<id>`) et le worker est lui-même
  *    idempotent (article déjà créé = rien de plus) : deux clics ou deux administrateurs ne publient
@@ -28,28 +29,84 @@ export const DELAI_GRACE_MS = 15 * 60 * 1000;
 /** Plafond par passage : le bouton se relance pour la suite (le compteur dit ce qui reste). */
 export const PLAFOND_RATTRAPAGE = 200;
 
-export function conditionFichesARattraper(
-  maintenant: Date = new Date(),
-): Prisma.ReviewQueueWhereInput {
+/** Contenus d'actualité (digest RSS) : au-delà de cet âge, ils ne sont plus rattrapés (jamais supprimés). */
+export const AGE_MAX_ACTUALITE_JOURS = 7;
+/** Types de contenu d'actualité soumis à la limite d'âge. */
+export const TYPES_ACTUALITE = ["blog_from_rss"] as const;
+export const RAISON_ACTUALITE_PERIMEE = `Actualité de plus de ${AGE_MAX_ACTUALITE_JOURS} jours : elle paraîtrait comme neuve. Laissée en l'état, ni supprimée ni modifiée.`;
+
+function baseCondition(maintenant: Date): Prisma.ReviewQueueWhereInput {
   return {
     status: "approved",
     promotedToTier1At: null,
     reviewedAt: { lt: new Date(maintenant.getTime() - DELAI_GRACE_MS) },
+  };
+}
+
+function actualitePerimee(maintenant: Date): Prisma.ContentGenJobWhereInput {
+  return {
+    contentType: { in: [...TYPES_ACTUALITE] },
+    createdAt: { lt: new Date(maintenant.getTime() - AGE_MAX_ACTUALITE_JOURS * 86_400_000) },
+  };
+}
+
+const STATUTS_JOB = ["needs_review", "approved", "publishing"] as const;
+
+/** Fiches PUBLIABLES : actualités de plus de 7 jours exclues. */
+export function conditionFichesARattraper(
+  maintenant: Date = new Date(),
+): Prisma.ReviewQueueWhereInput {
+  return {
+    ...baseCondition(maintenant),
     job: {
-      status: { in: ["needs_review", "approved", "publishing"] },
+      status: { in: [...STATUTS_JOB] },
       outputBlogPostId: null,
+      NOT: actualitePerimee(maintenant),
     },
   };
+}
+
+/** Fiches mises de côté : mêmes critères, mais actualité périmée. */
+export function conditionFichesMisesDeCote(
+  maintenant: Date = new Date(),
+): Prisma.ReviewQueueWhereInput {
+  return {
+    ...baseCondition(maintenant),
+    job: {
+      status: { in: [...STATUTS_JOB] },
+      outputBlogPostId: null,
+      ...actualitePerimee(maintenant),
+    },
+  };
+}
+
+export interface FicheRattrapage {
+  id: string;
+  jobId: string;
+  contentType: string;
+  /** Date de génération du contenu (âge pris en compte pour les actualités). */
+  createdAt: Date;
+  titre: string | null;
+}
+
+export interface LigneBrute {
+  id: string;
+  jobId: string;
+  job: { contentType: string; createdAt: Date; outputJsonRaw: unknown };
 }
 
 export interface PortRattrapage {
   reviewQueue: {
     findMany(args: {
       where: Prisma.ReviewQueueWhereInput;
-      select: { id: true; jobId: true };
+      select: {
+        id: true;
+        jobId: true;
+        job: { select: { contentType: true; createdAt: true; outputJsonRaw: true } };
+      };
       orderBy: { reviewedAt: "asc" };
       take: number;
-    }): Promise<Array<{ id: string; jobId: string }>>;
+    }): Promise<LigneBrute[]>;
   };
   article: {
     findMany(args: {
@@ -61,16 +118,27 @@ export interface PortRattrapage {
 
 /** Plafond de lecture du compteur : au-delà, l'écran affiche « N ou plus ». */
 const PLAFOND_COMPTEUR = 2000;
+/** Lignes détaillées affichées par tableau sur la page. */
+export const PLAFOND_AFFICHAGE = 50;
 
-/** Fiches approuvées sans publication (article jamais créé), les plus anciennes d'abord. */
-export async function listerFichesARattraper(
+function titreDe(raw: unknown): string | null {
+  if (raw === null || typeof raw !== "object") return null;
+  const t = (raw as Record<string, unknown>)["title"];
+  return typeof t === "string" && t.trim().length > 0 ? t : null;
+}
+
+async function lister(
   db: PortRattrapage,
+  where: Prisma.ReviewQueueWhereInput,
   take: number,
-  maintenant: Date = new Date(),
-): Promise<Array<{ id: string; jobId: string }>> {
+): Promise<FicheRattrapage[]> {
   const candidates = await db.reviewQueue.findMany({
-    where: conditionFichesARattraper(maintenant),
-    select: { id: true, jobId: true },
+    where,
+    select: {
+      id: true,
+      jobId: true,
+      job: { select: { contentType: true, createdAt: true, outputJsonRaw: true } },
+    },
     orderBy: { reviewedAt: "asc" },
     take,
   });
@@ -81,9 +149,36 @@ export async function listerFichesARattraper(
     select: { generatedByJobId: true },
   });
   const dejaPublies = new Set(publies.map((a) => a.generatedByJobId));
-  return candidates.filter((c) => !dejaPublies.has(c.jobId));
+  return candidates
+    .filter((c) => !dejaPublies.has(c.jobId))
+    .map((c) => ({
+      id: c.id,
+      jobId: c.jobId,
+      contentType: c.job.contentType,
+      createdAt: c.job.createdAt,
+      titre: titreDe(c.job.outputJsonRaw),
+    }));
 }
 
+/** Fiches publiables (article jamais créé, actualités périmées exclues), les plus anciennes d'abord. */
+export function listerFichesARattraper(
+  db: PortRattrapage,
+  take: number,
+  maintenant: Date = new Date(),
+): Promise<FicheRattrapage[]> {
+  return lister(db, conditionFichesARattraper(maintenant), take);
+}
+
+/** Fiches mises de côté (actualités de plus de 7 jours) : lecture seule. */
+export function listerFichesMisesDeCote(
+  db: PortRattrapage,
+  take: number,
+  maintenant: Date = new Date(),
+): Promise<FicheRattrapage[]> {
+  return lister(db, conditionFichesMisesDeCote(maintenant), take);
+}
+
+/** Compte seulement les publiables ; les mises de côté sont comptées à part. */
 export async function compterFichesARattraper(
   db: PortRattrapage,
   maintenant: Date = new Date(),

@@ -1,7 +1,7 @@
 // L'AFFICHE A4 de la Journée IA, version apporteur, en vrai PDF vectoriel (recto + verso). Reprise de la maquette
 // validée `AFFICHE-APPORTEUR-MAQUETTE.html` : mêmes textes, mêmes proportions, mêmes couleurs. Module SERVEUR : il ne
 // lit ni la base ni le dossier, tout vient du `ModeleAffiche` (pur). Deux sorties comme les autres fiches :
-// « bureau » = A4 exact ; « imprimeur » = A4 + 3 mm de fond perdu (les fonds vont jusqu'au bord, le contenu reste en
+// « bureau » = A4 exact ; « imprimeur » = A4 + 1,5 mm de fond perdu (les fonds vont jusqu'au bord, le contenu reste en
 // dedans). Polices incorporées, logo en chemins, QR en rectangles.
 
 import {

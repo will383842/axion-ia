@@ -94,7 +94,6 @@ for (const m of [
 }
 
 import { GABARITS_ARTICLE } from "@/server/content-gen/blog/gabarits";
-import { PHOTOS_REPLI } from "@/lib/blog/photos-repli";
 import type { ArticleGabaritProps } from "@/components/article-v2/types";
 
 const { ArticleGabarit } = await import("@/components/article-v2/ArticleGabarit");
@@ -189,12 +188,13 @@ describe("composants communs (S2)", () => {
     expect(html).toContain("utm_source=axion-ia");
   });
 
-  it("PhotoArticle : sans photo d'article, photo de repli de la banque, jamais de SVG", () => {
+  it("PhotoArticle : sans photo d'article, illustration de rubrique (jamais une photo de repli), jamais de SVG", () => {
     for (const code of GABARITS_ARTICLE) {
       const html = rendre(
         <PhotoArticle gabarit={code} src={null} alt={null} titre="Titre de l'article" />,
       );
-      expect(html).toContain(PHOTOS_REPLI[code].src);
+      expect(html).toContain("/api/og/article/generale");
+      expect(html).not.toContain("axion-ia-photo-");
       expect(html).not.toContain("<svg");
       expect(html).not.toContain("<figcaption>");
     }

@@ -1,9 +1,13 @@
 import Image from "next/image";
 import { UnsplashCredit } from "@/components/media/UnsplashCredit";
-import { PHOTOS_REPLI, type GabaritPage } from "@/lib/blog/photos-repli";
+import type { GabaritPage } from "@/lib/blog/photos-repli";
+import {
+  altIllustrationParCategorie,
+  urlIllustrationArticle,
+} from "@/lib/seo/illustration-article";
 
 interface PhotoArticleProps {
-  readonly gabarit: GabaritPage;
+  readonly gabarit?: GabaritPage;
   readonly src: string | null;
   readonly alt: string | null;
   readonly titre: string;
@@ -14,13 +18,12 @@ interface PhotoArticleProps {
 }
 
 /**
- * `figure.visuel > div.visuel__cadre` : vraie photo, ratio 16/10 réservé (CLS = 0),
- * `loading="eager"` + `fetchPriority="high"` (élément LCP probable). Sans photo d'article,
- * photo de repli de la banque du site : jamais un dessin, un SVG ni un aplat. La sélection
- * des images et le crédit Unsplash ne sont pas modifiés.
+ * `figure.visuel > div.visuel__cadre` : ratio 16/10 réservé (CLS = 0), `loading="eager"` +
+ * `fetchPriority="high"` (élément LCP probable). Un ancien article garde sa photo (et son crédit
+ * Unsplash) ; sans photo, c'est l'illustration de rubrique (PNG 1200 × 675 servi tel quel,
+ * `unoptimized`), jamais une photo de repli.
  */
 export function PhotoArticle({
-  gabarit,
   src,
   alt,
   titre,
@@ -28,10 +31,9 @@ export function PhotoArticle({
   photographerUrl,
   etiquette,
 }: PhotoArticleProps) {
-  const repli = src ? null : PHOTOS_REPLI[gabarit];
-  const source = src ?? repli!.src;
-  // L'alt n'est jamais le titre (doublon du h1) quand il manque : texte descriptif du repli.
-  const texte = src ? (alt ?? titre) : repli!.alt; // repli : alt vide (décor, voir photos-repli)
+  const source = src ?? urlIllustrationArticle(null);
+  const estIllustration = source.startsWith("/api/og/article/");
+  const texte = estIllustration ? (alt ?? altIllustrationParCategorie(null)) : (alt ?? titre);
   return (
     <figure className="visuel">
       <div className="visuel__cadre">
@@ -39,6 +41,7 @@ export function PhotoArticle({
           src={source}
           alt={texte}
           fill
+          unoptimized={estIllustration}
           loading="eager"
           fetchPriority="high"
           sizes="(min-width: 1024px) 800px, calc(100vw - 32px)"
@@ -50,7 +53,7 @@ export function PhotoArticle({
           </span>
         ) : null}
       </div>
-      {src && photographerName ? (
+      {!estIllustration && photographerName ? (
         <figcaption>
           <UnsplashCredit photographerName={photographerName} photographerUrl={photographerUrl} />
         </figcaption>
