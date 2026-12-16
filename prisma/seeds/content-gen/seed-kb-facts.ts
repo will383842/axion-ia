@@ -12,6 +12,7 @@
  */
 
 import { randomUUID } from "node:crypto";
+import { appendFileSync } from "node:fs";
 import type { PrismaClient } from "../../generated/client";
 import { generateEmbedding, buildEmbeddingInput } from "../../../src/lib/knowledge/embeddings";
 import { KB_AUDITS } from "../../../src/server/content-gen/kb/audits";
@@ -313,8 +314,71 @@ export async function upsertFact(prisma: PrismaClient, fact: KbFact): Promise<Pl
  * Périmètre strict `kb-fact-` : ne touche jamais les entrées nées de la
  * factory/ingest (slugs différents).
  */
-async function reconcileDeletedFacts(prisma: PrismaClient): Promise<number> {
+/** Seule la valeur exacte « true » confirme (même règle que les interrupteurs du dépôt). */
+export function retraitsConfirmes(env: Readonly<Record<string, string | undefined>>): boolean {
+  return env.SEED_RETRAITS_CONFIRMES === "true";
+}
+
+/**
+ * Entrées `kb-fact-*` qui vont être archivées ET sont publiques aujourd'hui. Même prédicat que
+ * `publicEntryFilter` (src/lib/knowledge/public-fetch.ts) : recopié ici pour ne pas importer le client
+ * Prisma applicatif dans le seed ; un test compare les deux (aucune dérive possible sans test rouge).
+ */
+export function filtreRetraitsPublics(keptSlugs: string[], now: Date) {
+  return {
+    slug: { startsWith: "kb-fact-", notIn: keptSlugs },
+    status: "published" as const,
+    audience: "public" as const,
+    confidentiality: "public" as const,
+    deletedAt: null,
+    publishedAt: { lte: now },
+    OR: [{ embargoUntil: null }, { embargoUntil: { lte: now } }],
+  };
+}
+
+export interface BilanReconciliation {
+  readonly archives: number;
+  readonly retraitsPublics: number;
+  /** Vrai : des retraits publics non confirmés ont arrêté l'archivage (le reste du seed continue). */
+  readonly arrete: boolean;
+}
+
+/**
+ * Garde « URL qui vont disparaître » (P-technique-3) : avant d'archiver, liste les slugs publics qui
+ * vont sortir (ce sont des URL publiques : aucune donnée privée, aucun texte de fiche). Liste non vide
+ * et `SEED_RETRAITS_CONFIRMES` différent de « true » : on n'archive RIEN, le seed continue (code 0).
+ * Un seed sans retrait public se comporte exactement comme avant.
+ */
+export async function reconcileDeletedFacts(
+  prisma: PrismaClient,
+  opts: {
+    confirme?: boolean;
+    ecrire?: (ligne: string) => void;
+    maintenant?: Date;
+  } = {},
+): Promise<BilanReconciliation> {
+  const confirme = opts.confirme ?? retraitsConfirmes(process.env);
+  const ecrire = opts.ecrire ?? ecrireRapportRetraits;
   const keptSlugs = ALL_KB_FACTS.map((f) => `kb-fact-${f.id}`);
+
+  const publics = await prisma.knowledgeEntry.findMany({
+    where: filtreRetraitsPublics(keptSlugs, opts.maintenant ?? new Date()),
+    select: { slug: true },
+    orderBy: { slug: "asc" },
+  });
+  const slugs = publics.map((e: { slug: string }) => e.slug);
+
+  if (slugs.length > 0) {
+    ecrire(`[seed-kb-facts][retraits] ${slugs.length} URL publique(s) vont disparaître :`);
+    for (const slug of slugs) ecrire(`- /fr/connaissances/${slug}`);
+    if (!confirme) {
+      ecrire(
+        "[seed-kb-facts][retraits] NON CONFIRMÉ : aucun fait archivé. Pour confirmer, relancer avec confirmer_retraits = true.",
+      );
+      return { archives: 0, retraitsPublics: slugs.length, arrete: true };
+    }
+  }
+
   const result = await prisma.knowledgeEntry.updateMany({
     where: {
       slug: { startsWith: "kb-fact-", notIn: keptSlugs },
@@ -322,7 +386,14 @@ async function reconcileDeletedFacts(prisma: PrismaClient): Promise<number> {
     },
     data: { deletedAt: new Date(), status: "archived" },
   });
-  return result.count;
+  return { archives: result.count, retraitsPublics: slugs.length, arrete: false };
+}
+
+/** Sortie standard + résumé de l'étape GitHub Actions quand il existe (seed lancé sur le runner). */
+function ecrireRapportRetraits(ligne: string): void {
+  console.log(ligne);
+  const resume = process.env.GITHUB_STEP_SUMMARY;
+  if (resume) appendFileSync(resume, `${ligne}\n`);
 }
 
 export async function seedKbFacts(prisma: PrismaClient): Promise<number> {
@@ -348,7 +419,7 @@ export async function seedKbFacts(prisma: PrismaClient): Promise<number> {
     );
   }
 
-  const reconciled = await reconcileDeletedFacts(prisma);
+  const { archives: reconciled } = await reconcileDeletedFacts(prisma);
   if (reconciled > 0) {
     console.log(
       `[seed-kb-facts] ${reconciled} fait(s) kb-fact-* absent(s) des fichiers TS → soft-deleted (archived).`,
