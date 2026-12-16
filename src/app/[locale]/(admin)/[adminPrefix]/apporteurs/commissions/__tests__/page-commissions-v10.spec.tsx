@@ -28,6 +28,12 @@ vi.mock("@/features/apporteurs-reseau/actions-commissions", () => {
     marquerVerseAction: f,
   };
 });
+vi.mock("@/features/apporteurs-reseau/actions-commission-test", () => ({
+  creerCommissionTestAction: async () => undefined,
+}));
+vi.mock("@/features/apporteurs-reseau/commission-test", () => ({
+  lireApporteursSignes: async () => [],
+}));
 vi.mock("@/features/apporteurs-reseau/actions-etablissement", () => ({
   deciderAttributionAction: async () => undefined,
 }));

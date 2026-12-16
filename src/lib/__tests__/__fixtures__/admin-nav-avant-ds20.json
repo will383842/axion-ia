@@ -584,6 +584,13 @@
       "epingle": true
     },
     {
+      "href": "/fr/p/commandes",
+      "label": "Commandes",
+      "icon": "WandSparkles",
+      "group": "content",
+      "epingle": true
+    },
+    {
       "href": "/fr/p/blog",
       "label": "Blog",
       "icon": "PenLine",
@@ -1995,6 +2002,13 @@
       "icon": "CalendarRange",
       "group": "content",
       "external": true,
+      "epingle": true
+    },
+    {
+      "href": "/fr/p/commandes",
+      "label": "Commandes",
+      "icon": "WandSparkles",
+      "group": "content",
       "epingle": true
     },
     {
