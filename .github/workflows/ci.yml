@@ -329,7 +329,7 @@ jobs:
       needs.portee.outputs.lourd == 'true'
     continue-on-error: true
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 12
     permissions:
       contents: read
     steps:
@@ -345,10 +345,8 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # Sans le client généré, les imports vers `prisma/generated` ne se résolvent pas.
-      - run: pnpm prisma:generate
       - name: Liste qui serait lancée
-        timeout-minutes: 2
+        timeout-minutes: 8
         env:
           BASE_REF: ${{ github.base_ref }}
         run: node scripts/ci/tests-cibles-ombre.mjs lister

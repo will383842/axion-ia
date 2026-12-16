@@ -14,8 +14,10 @@ import {
   mkdirSync,
   readFileSync,
   readdirSync,
+  statSync,
   writeFileSync,
 } from "node:fs";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 const RACINE = process.cwd();
@@ -24,6 +26,8 @@ const LISTE = path.join(SORTIE, "liste.json");
 const COMPARAISON = path.join(SORTIE, "comparaison.json");
 
 const SEUIL_FICHIERS = 60;
+// Borne de la sélection : sous le délai de l'étape dans ci.yml (8 min).
+const DELAI_S = Number(process.env.OMBRE_DELAI_S) || 360;
 const CHEMINS_TOUT =
   /^(package\.json|pnpm-lock\.yaml|vitest\.(config|setup)\.ts|tsconfig|prisma\/|messages\/|\.github\/|src\/env\.ts|src\/lib\/(prisma|redis)\.ts|next\.config\.ts|tests\/(setup|helpers|fixtures|__mocks__)\/)/;
 const FICHIER_DE_TEST = /\.(spec|test)\.[cm]?[jt]sx?$/;
@@ -77,49 +81,185 @@ function raisonsDeToutLancer(diff, base) {
   return raisons;
 }
 
-/** La sélection de `vitest related`, sans exécuter les tests (`listFiles`). */
-async function selectionner(modifies) {
+/** Les fichiers de test de la configuration Vitest (`include` / `exclude`). */
+async function fichiersDeTest() {
   const { createVitest } = await import("vitest/node");
-  const vitest = await createVitest("test", {
-    watch: false,
-    related: modifies,
-    passWithNoTests: true,
-  });
+  const vitest = await createVitest("test", { watch: false });
   try {
-    const tous = (await vitest.globTestSpecs()).map((s) => s.moduleId);
-    const lies = (await vitest.listFiles()).map((s) => s.moduleId);
-    const gardes = tous.filter((f) => relatif(f).startsWith("tests/unit/ci/"));
-    const lecteurs = tous.filter((f) => LIT_DES_FICHIERS.test(readFileSync(f, "utf8")));
-    const liste = [...new Set([...lies, ...gardes, ...lecteurs].map(relatif))].sort();
-    return {
-      liste,
-      total: tous.length,
-      lies: lies.length,
-      gardes: gardes.length,
-      lecteurs: lecteurs.length,
-    };
+    return (await vitest.globTestSpecs()).map((s) => path.resolve(s.moduleId));
   } finally {
     await vitest.close();
   }
 }
 
+const EXTENSIONS = ["", ".mjs", ".js", ".mts", ".ts", ".jsx", ".tsx", ".json"];
+const ALIAS = { "server-only": "vitest.server-only-stub.ts" };
+const estUnFichier = (f) => statSync(f, { throwIfNoEntry: false })?.isFile() === true;
+
+/** Un import local (relatif, `@/`, alias de vitest.config.ts) vers son fichier ; sinon `null`. */
+function resoudre(specifieur, depuis) {
+  const nom = specifieur.split("?")[0];
+  let base;
+  if (nom.startsWith("@/")) base = path.join(RACINE, "src", nom.slice(2));
+  else if (Object.hasOwn(ALIAS, nom)) base = path.join(RACINE, ALIAS[nom]);
+  else if (nom.startsWith(".")) base = path.resolve(path.dirname(depuis), nom);
+  else return null;
+  const candidats = [
+    ...EXTENSIONS.map((e) => base + e),
+    // `./x.js` écrit dans un fichier TypeScript désigne `./x.ts`.
+    ...(/\.jsx?$/.test(base) ? [".ts", ".tsx"].map((e) => base.replace(/\.jsx?$/, e)) : []),
+    ...EXTENSIONS.slice(1).map((e) => path.join(base, `index${e}`)),
+  ];
+  return candidats.find(estUnFichier) ?? null;
+}
+
+/**
+ * Les imports d'un fichier, lus dans l'arbre syntaxique. La transpilation retire d'abord les
+ * imports de types seuls. `preProcessFile` ne convient pas : il rate des imports dynamiques.
+ * Un gabarit `./x/${nom}.ts` est rendu avec `*` à la place de la variable, comme le fait Vite.
+ */
+function importsDe(ts, fichier, code) {
+  if (!/\.[cm]?[jt]sx?$/.test(fichier)) return [];
+  const js = ts.transpileModule(code, {
+    fileName: fichier,
+    compilerOptions: {
+      target: ts.ScriptTarget.ESNext,
+      module: ts.ModuleKind.ESNext,
+      jsx: ts.JsxEmit.ReactJSX,
+    },
+  }).outputText;
+  const trouves = [];
+  const noter = (n) => {
+    if (!n) return;
+    if (ts.isStringLiteralLike(n)) trouves.push(n.text);
+    else if (ts.isTemplateExpression(n)) {
+      trouves.push(n.head.text + n.templateSpans.map((t) => `*${t.literal.text}`).join(""));
+    }
+  };
+  const visiter = (n) => {
+    if (ts.isImportDeclaration(n) || ts.isExportDeclaration(n)) noter(n.moduleSpecifier);
+    else if (ts.isCallExpression(n) && n.expression.kind === ts.SyntaxKind.ImportKeyword) {
+      noter(n.arguments[0]);
+    }
+    ts.forEachChild(n, visiter);
+  };
+  visiter(ts.createSourceFile("m.js", js, ts.ScriptTarget.ESNext, false, ts.ScriptKind.JS));
+  return trouves;
+}
+
+/** Les fichiers désignés par un import : un seul, ou tous ceux que couvre un gabarit. */
+function cibles(specifieur, depuis) {
+  if (!specifieur.includes("*")) return [resoudre(specifieur, depuis)].filter(Boolean);
+  let motif;
+  if (specifieur.startsWith("@/")) motif = path.join(RACINE, "src", specifieur.slice(2));
+  else if (specifieur.startsWith(".")) motif = path.resolve(path.dirname(depuis), specifieur);
+  else return [];
+  const fixe = motif.slice(0, motif.indexOf("*"));
+  const dossier = fixe.endsWith(path.sep) ? fixe : path.dirname(fixe);
+  if (!existsSync(dossier)) return [];
+  // Comme Vite : une variable ne traverse pas un `/`.
+  const forme = new RegExp(
+    `^${motif
+      .split("*")
+      .map((m) => m.replace(/[.+?^${}()|[\]\\]/g, "\\$&"))
+      .join("[^/\\\\]*")}$`,
+  );
+  return readdirSync(dossier, { recursive: true })
+    .map((f) => path.join(dossier, f))
+    .filter((f) => forme.test(f) && estUnFichier(f));
+}
+
+/**
+ * UN seul graphe INVERSE (fichier -> fichiers qui l'importent) pour toute la suite : chaque
+ * fichier est lu et ses imports résolus une seule fois. Même règle que `vitest related` :
+ * un test est lié s'il est modifié, ou s'il atteint un fichier modifié par ses imports.
+ */
+async function selectionner(modifies) {
+  const ts = (await import("typescript")).default;
+  const tous = await fichiersDeTest();
+  const tests = new Set(tous);
+  const importeurs = new Map();
+  const lecteurs = [];
+  const vus = new Set(tous);
+  const file = [...tous];
+  for (let i = 0; i < file.length; i += 32) {
+    // La lecture asynchrone rend la main entre deux lots : le délai peut se déclencher.
+    await Promise.all(
+      file.slice(i, i + 32).map(async (fichier) => {
+        const code = await readFile(fichier, "utf8");
+        if (tests.has(fichier) && LIT_DES_FICHIERS.test(code)) lecteurs.push(fichier);
+        for (const cible of importsDe(ts, fichier, code).flatMap((i) => cibles(i, fichier))) {
+          if (cible.includes(`${path.sep}node_modules${path.sep}`)) continue;
+          if (!importeurs.has(cible)) importeurs.set(cible, []);
+          importeurs.get(cible).push(fichier);
+          if (!vus.has(cible)) {
+            vus.add(cible);
+            file.push(cible);
+          }
+        }
+      }),
+    );
+  }
+  const atteints = new Set(modifies);
+  for (const fichier of atteints) {
+    for (const parent of importeurs.get(fichier) ?? []) atteints.add(parent);
+  }
+  const lies = tous.filter((f) => atteints.has(f));
+  const gardes = tous.filter((f) => relatif(f).startsWith("tests/unit/ci/"));
+  const liste = [...new Set([...lies, ...gardes, ...lecteurs].map(relatif))].sort();
+  return {
+    liste,
+    total: tous.length,
+    lies: lies.length,
+    gardes: gardes.length,
+    lecteurs: lecteurs.length,
+    fichiersAnalyses: file.length,
+  };
+}
+
+function borner(promesse, secondes) {
+  let minuteur;
+  const delai = new Promise((_, rejeter) => {
+    minuteur = setTimeout(
+      () => rejeter(new Error(`délai dépassé (${secondes} s)`)),
+      secondes * 1000,
+    );
+  });
+  return Promise.race([promesse, delai]).finally(() => clearTimeout(minuteur));
+}
+
 async function lister() {
   const debut = Date.now();
-  const resultat = { decision: "tout", raisons: ["liste non calculée"], modifies: 0, liste: null };
-  // Écrit AVANT le calcul : une coupure (délai dépassé) laisse une trace « tout ».
+  const resultat = { decision: "tout", raisons: ["diff non calculé"], modifies: 0, liste: null };
   ecrire(LISTE, resultat);
   try {
+    // Diff et raisons d'abord, écrits AVANT la sélection : une coupure les laisse en trace.
     const diff = diffDeLaPr();
     const raisons = raisonsDeToutLancer(diff, process.env.BASE_REF);
-    resultat.modifies = diff.length;
+    Object.assign(resultat, {
+      modifies: diff.length,
+      fichiersModifies: diff.map((d) => d.fichier),
+      raisons: [...raisons, "sélection non terminée"],
+    });
+    ecrire(LISTE, resultat);
+    console.log(`Diff : ${diff.length} fichier(s). Raisons de tout lancer : ${raisons.length}.`);
     const modifies = diff.map((d) => path.join(RACINE, d.fichier)).filter((f) => existsSync(f));
-    // La liste ciblée est calculée même quand la décision est « tout » (à titre indicatif).
-    Object.assign(resultat, await selectionner(modifies));
-    resultat.decision = raisons.length ? "tout" : "ciblés";
-    resultat.raisons = raisons;
+    try {
+      // La liste ciblée est calculée même quand la décision est « tout » (à titre indicatif).
+      Object.assign(resultat, await borner(selectionner(modifies), DELAI_S));
+      resultat.decision = raisons.length ? "tout" : "ciblés";
+      resultat.raisons = raisons;
+    } catch (e) {
+      resultat.raisons = [
+        ...raisons,
+        `liste incalculable : ${String(e?.message ?? e).slice(0, 500)}`,
+      ];
+    }
   } catch (e) {
-    resultat.raisons = [`liste incalculable : ${String(e?.message ?? e).slice(0, 500)}`];
-    console.log(`::warning::Ombre : ${resultat.raisons[0].replace(/\s+/g, " ")}`);
+    resultat.raisons = [`diff incalculable : ${String(e?.message ?? e).slice(0, 500)}`];
+  }
+  if (!resultat.liste) {
+    console.log(`::warning::Ombre : ${resultat.raisons.at(-1).replace(/\s+/g, " ")}`);
   }
   resultat.secondes = Math.round((Date.now() - debut) / 1000);
   ecrire(LISTE, resultat);
@@ -129,10 +269,11 @@ async function lister() {
     `- Décision : **${resultat.decision}**`,
     ...resultat.raisons.map((r) => `- Raison : ${r}`),
     `- Fichiers de la PR : ${resultat.modifies}`,
+    `- Durée : ${resultat.secondes} s`,
     ...(resultat.liste
       ? [
           `- Liste ciblée : ${resultat.liste.length} fichiers de test sur ${resultat.total} (liés ${resultat.lies}, tests/unit/ci ${resultat.gardes}, lecteurs de fichiers ${resultat.lecteurs})`,
-          `- Calcul : ${resultat.secondes} s`,
+          `- Fichiers analysés : ${resultat.fichiersAnalyses}`,
           "",
           ...bloc("Liste ciblée", resultat.liste),
         ]
