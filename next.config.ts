@@ -1428,19 +1428,22 @@ const sentryBuildOptions = {
   // Non silencieux : un échec d'envoi des cartes de source doit se lire dans le
   // journal du build.
   silent: false,
-  // Skip upload si toggle d'audit OU si AUTH_TOKEN absent (CI sans secrets).
-  disableServerWebpackPlugin: sentryDisableAutoUpload || !process.env["SENTRY_AUTH_TOKEN"],
-  disableClientWebpackPlugin: sentryDisableAutoUpload || !process.env["SENTRY_AUTH_TOKEN"],
+  // Pas d'envoi si toggle d'audit OU si AUTH_TOKEN absent (CI sans secrets).
+  // @sentry/nextjs 10.70 : `disableServerWebpackPlugin`, `disableClientWebpackPlugin`
+  // et `hideSourceMaps` n'existent plus (sans effet) ; l'interrupteur est
+  // `sourcemaps.disable` (vérifié dans types.d.ts du paquet).
   // Tunnel optionnel — bypass adblockers (ajouter une route /monitoring si désiré
   // Sprint 16). Pour l'instant on n'active pas pour éviter d'augmenter la
   // surface d'attaque sans monitoring tunnelé en place.
   // tunnelRoute: "/monitoring",
-  hideSourceMaps: true,
-  // P-obs-5 : `hideSourceMaps` retire la référence aux .map dans les bundles clients ;
-  // `deleteSourcemapsAfterUpload` supprime les .map une fois envoyés à Sentry. Sans
-  // jeton, rien n'est envoyé ni supprimé par le plugin (il est coupé) : ne pas en
-  // déduire que l'image publique ne contient jamais de .map.
-  sourcemaps: { deleteSourcemapsAfterUpload: true },
+  // P-obs-5 : `sourcemaps.disable` coupe tout (génération, envoi, suppression)
+  // sans jeton ; avec jeton, `deleteSourcemapsAfterUpload` supprime les .map une
+  // fois envoyés. Filet : le Dockerfile supprime tout `.map` restant de `.next`
+  // après le build, côté serveur comme côté client.
+  sourcemaps: {
+    disable: sentryDisableAutoUpload || !process.env["SENTRY_AUTH_TOKEN"],
+    deleteSourcemapsAfterUpload: true,
+  },
   widenClientFileUpload: true,
   reactComponentAnnotation: { enabled: false },
   // Perf (lot 1 socle [locale]) : pas d'injection du manifeste de routes côté

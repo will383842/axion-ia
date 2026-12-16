@@ -445,7 +445,7 @@ jobs:
             server_actions_key=${{ secrets.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY }}
             sentry_auth_token=${{ secrets.SENTRY_AUTH_TOKEN }}
             sentry_org=${{ secrets.SENTRY_ORG_SLUG }}
-            sentry_project=${{ secrets.SENTRY_PROJECT_SLUG }}
+            sentry_project=${{ vars.SENTRY_PROJECT_SLUG || 'axion-ia' }}
           # Cache de layers Docker en REGISTRY (GHCR) — ré-activé 2026-06-22.
           #
           # Historique : `cache-to type=gha` (inline) construisait un gros tarball

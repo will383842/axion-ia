@@ -153,8 +153,15 @@ async function fetchSentryAlerts(): Promise<{
   err: string | null;
 }> {
   const token = process.env["SENTRY_READ_TOKEN"] || process.env["SENTRY_AUTH_TOKEN"];
-  const orgSlug = process.env["SENTRY_ORG_SLUG"] ?? "axion-ia-prod";
-  const projectSlug = process.env["SENTRY_PROJECT_SLUG"] ?? "axion-ia";
+  const orgSlug = process.env["SENTRY_ORG_SLUG"]?.trim();
+  const projectSlug = process.env["SENTRY_PROJECT_SLUG"]?.trim() || "axion-ia";
+  if (!orgSlug) {
+    return {
+      alerts: [],
+      configured: false,
+      err: "SENTRY_ORG_SLUG manquant — organisation Sentry non configurée",
+    };
+  }
   if (!token) {
     return {
       alerts: [],

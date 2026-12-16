@@ -32,7 +32,7 @@ describe("jeton Sentry de build", () => {
   it("SENTRY_ORG et SENTRY_PROJECT passent en secrets BuildKit, jamais en build-args", () => {
     const wf = lire(".github/workflows/deploy-coolify.yml");
     expect(wf).toContain("sentry_org=${{ secrets.SENTRY_ORG_SLUG }}");
-    expect(wf).toContain("sentry_project=${{ secrets.SENTRY_PROJECT_SLUG }}");
+    expect(wf).toContain("sentry_project=${{ vars.SENTRY_PROJECT_SLUG || 'axion-ia' }}");
     expect(wf).not.toMatch(/^\s*SENTRY_(ORG|PROJECT)=/m);
     expect(sansCommentaires).not.toMatch(/^\s*ARG\s+SENTRY_(ORG|PROJECT)/m);
     expect(sansCommentaires).toContain("--mount=type=secret,id=sentry_org");

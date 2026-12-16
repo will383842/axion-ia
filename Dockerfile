@@ -220,7 +220,8 @@ ENV BUILD_SHA=${BUILD_SHA:-dev}
 # INERTE si le secret est absent : variable vide → `next.config.ts` coupe
 # l'envoi et le build passe. La release envoyée = BUILD_SHA, la même que celle
 # que le runtime déclare (ENV SENTRY_RELEASE de l'étage runner). Les .map sont
-# supprimés après envoi par le plugin (`deleteSourcemapsAfterUpload`).
+# supprimés après envoi par le plugin (`deleteSourcemapsAfterUpload`), puis tout `.map`
+# restant de `.next` (serveur compris) est supprimé avant la copie vers l'image.
 RUN --mount=type=secret,id=server_actions_key \
     --mount=type=secret,id=sentry_auth_token \
     --mount=type=secret,id=sentry_org \
@@ -232,7 +233,7 @@ RUN --mount=type=secret,id=server_actions_key \
     NEXT_PUBLIC_SENTRY_RELEASE="${BUILD_SHA:-dev}" \
     SENTRY_ORG="$(cat /run/secrets/sentry_org 2>/dev/null || true)" \
     SENTRY_PROJECT="$(cat /run/secrets/sentry_project 2>/dev/null || true)" \
-    pnpm build
+    pnpm build && find .next -name '*.map' -delete
 
 # -----------------------------------------------------------------------------
 # Audit deploy-unstuck 2026-05-18 — fresh Prisma CLI standalone install.
