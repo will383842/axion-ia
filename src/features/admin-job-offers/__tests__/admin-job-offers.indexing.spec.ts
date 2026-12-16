@@ -57,7 +57,9 @@ vi.mock("@/lib/careers/offre-ouverte", () => ({
   estOffreVivier: () => false,
 }));
 vi.mock("bullmq", () => ({
-  Queue: vi.fn(() => ({ add: ajout, getJob: async () => undefined })),
+  Queue: vi.fn(function () {
+    return { add: ajout, getJob: async () => undefined };
+  }),
 }));
 vi.mock("@/server/seo-pilotage/controle-publication/planifier", () => ({
   planifierControlePublication: async () => 0,
@@ -164,6 +166,18 @@ describe("upsert : URL_DELETED vers Google", () => {
       formulaire({ status: "draft", slug: "monteur-video", tier: "tier_1_indexable" }),
     );
     expect(evenements().filter((e) => e.startsWith("delete"))).toEqual([]);
+  });
+
+  it("interrupteur allumé → un appel en file pour le delete (témoin positif)", async () => {
+    reelEnqueue.actif = true;
+    vi.stubEnv("GOOGLE_INDEXING_API_ENABLED", "true");
+    vi.stubEnv("REDIS_URL", "redis://test:6379");
+    await upsertJobOfferAction(
+      { ok: false, error: "" },
+      formulaire({ status: "published", slug: "monteur-video", tier: "tier_2_noindex_follow" }),
+    );
+    await new Promise((r) => setTimeout(r, 10));
+    expect(ajout).toHaveBeenCalledTimes(1);
   });
 
   it("interrupteur éteint → rien en file, même pour un delete", async () => {
