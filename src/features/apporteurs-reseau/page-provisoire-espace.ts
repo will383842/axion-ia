@@ -11,14 +11,12 @@ export async function pageProvisoireEnLigne(apporteurId: string): Promise<boolea
   try {
     const m = await prisma.teamMember.findUnique({
       where: { apporteurReseauId: apporteurId },
-      select: { status: true, provisoireEnLigneAt: true, showOnMap: true },
+      select: { status: true, provisoireEnLigneAt: true },
     });
-    return (
-      !!m &&
-      STATUTS_PARCOURS_PROVISOIRE.has(m.status) &&
-      m.provisoireEnLigneAt !== null &&
-      m.showOnMap
-    );
+    // Pas de condition sur `showOnMap` : le point de carte peut manquer (aucune coordonnée) ou avoir été masqué
+    // alors que l'adresse de la page répond encore. Proposer le retrait d'une page déjà invisible est sans
+    // risque ; le cacher pendant qu'elle est publique trahirait la promesse « depuis mon espace ».
+    return !!m && STATUTS_PARCOURS_PROVISOIRE.has(m.status) && m.provisoireEnLigneAt !== null;
   } catch {
     return false;
   }

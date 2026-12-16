@@ -33,10 +33,6 @@ describe("pageProvisoireEnLigne", () => {
   it.each([
     ["aucune fiche", null],
     ["page retirée", { status: "retire", provisoireEnLigneAt: null, showOnMap: false }],
-    [
-      "page déjà masquée de la carte",
-      { status: "provisoire", provisoireEnLigneAt: new Date(), showOnMap: false },
-    ],
     ["jamais mise en ligne", { status: "provisoire", provisoireEnLigneAt: null, showOnMap: true }],
     [
       "page validée (le geste existe déjà dans « Ma page web »)",
@@ -45,6 +41,15 @@ describe("pageProvisoireEnLigne", () => {
   ])("%s : non", async (_nom, fiche) => {
     h.findUnique.mockResolvedValue(fiche);
     expect(await pageProvisoireEnLigne("A1")).toBe(false);
+  });
+
+  it("point de carte absent ou masqué : le retrait reste proposé tant que la page est en ligne", async () => {
+    h.findUnique.mockResolvedValue({
+      status: "provisoire",
+      provisoireEnLigneAt: new Date(),
+      showOnMap: false,
+    });
+    expect(await pageProvisoireEnLigne("A1")).toBe(true);
   });
 
   it("panne de lecture : non, sans exception", async () => {
