@@ -2,16 +2,23 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { PALIERS_FORMATION, TAUX_BPS, CONFERENCE_SANS_COMMISSION_DEPUIS } from "../../regles";
-import { PREFIXE_AUTOFACTURE } from "../../commissions";
-import { ECHEANCE_JOURS } from "../../autofacture-donnees";
+import {
+  PALIERS_FORMATION,
+  TAUX_BPS,
+  CONFERENCE_SANS_COMMISSION_DEPUIS,
+  calculerCommission,
+} from "../../regles";
+import { PREFIXE_AUTOFACTURE, formaterAutofacture } from "../../commissions";
+import { ECHEANCE_JOURS, echeancePaiement, jourParis } from "../../autofacture-donnees";
 import {
   APPROCHE_VIGILANCE_CENTS,
   SEUIL_VIGILANCE_CENTS,
   etatSeuilVigilance,
 } from "@/lib/vigilance";
 import {
+  DEBUT_NUMERO_AUTOFACTURE,
   DELAI_VERSEMENT_JOURS,
+  GRILLE_AFFICHEE_VERSION,
   GRILLE_AFFICHEE,
   LIBELLE_COMMISSION_DUE,
   LIBELLE_VERSEMENT,
@@ -52,6 +59,18 @@ describe("règles affichées : chaque valeur égale sa source", () => {
     }
     expect(Number.isFinite(CONFERENCE_SANS_COMMISSION_DEPUIS.getTime())).toBe(true);
   });
+  it("grille : ce qui est affiché est ce que le calcul v3 paie", () => {
+    expect(GRILLE_AFFICHEE_VERSION).toBe("v3");
+    const apres = new Date(CONFERENCE_SANS_COMMISSION_DEPUIS.getTime() + JOUR);
+    const ht = 1_000_000;
+    for (const l of GRILLE_AFFICHEE) {
+      if (l.activite === "formation") continue;
+      const activite = l.activite === "coaching" ? "un_a_un" : l.activite;
+      const c = calculerCommission({ activite, factureHtCents: ht, signeeAt: apres });
+      if (l.tauxBps === 0) expect(c.statut).toBe("aucune");
+      else expect(c).toMatchObject({ statut: "calculee", montantCents: (ht * l.tauxBps) / 10_000 });
+    }
+  });
   it("vigilance : 4 000 € / 5 000 € lus dans vigilance.ts", () => {
     expect(PIECES_DEMANDEES_CENTS).toBe(APPROCHE_VIGILANCE_CENTS);
     expect(VERSEMENT_BLOQUE_CENTS).toBe(SEUIL_VIGILANCE_CENTS);
@@ -65,6 +84,8 @@ describe("règles affichées : chaque valeur égale sa source", () => {
   });
   it("autofacture : préfixe et délai égaux à ceux du serveur", () => {
     expect(PREFIXE_AUTOFACTURE_AFFICHE).toBe(PREFIXE_AUTOFACTURE);
+    expect(DEBUT_NUMERO_AUTOFACTURE).toBe("AXI-APP-");
+    expect(formaterAutofacture(2026, 1).startsWith(DEBUT_NUMERO_AUTOFACTURE)).toBe(true);
     expect(DELAI_VERSEMENT_JOURS).toBe(ECHEANCE_JOURS);
   });
 });
@@ -84,12 +105,22 @@ describe("versement", () => {
     );
     expect(LIBELLE_COMMISSION_DUE).toContain("100 %");
   });
-  it("aucune date rendue ne dépasse l'encaissement + 30 jours", () => {
-    for (const iso of ["2026-12-16T10:00:00Z", "2026-03-28T23:30:00Z", "2027-01-31T00:00:00Z"]) {
-      const e = new Date(iso);
+  it("aucune date rendue ne dépasse l'encaissement + 30 jours de Paris (heure par heure, changements d'heure compris)", () => {
+    const jourPlus30 = (d: Date) => {
+      const [a, m, j] = jourParis(d).split("-").map(Number);
+      return new Date(Date.UTC(a!, m! - 1, j! + 30)).toISOString().slice(0, 10);
+    };
+    // Défaut corrigé (relecture du 16/12) : 30 × 24 h rendaient le 10/04 pour le 10/03 à 23 h 30 de Paris.
+    expect(jourParis(dateLimiteVersement(new Date("2026-03-10T22:30:00Z")))).toBe("2026-04-09");
+    expect(jourParis(dateLimiteVersement(new Date("2026-10-10T22:30:00Z")))).toBe("2026-11-10");
+    const debut = Date.UTC(2026, 0, 1);
+    for (let t = debut; t < debut + 800 * JOUR; t += 3600 * 1000) {
+      const e = new Date(t);
       const limite = dateLimiteVersement(e);
-      expect(limite.getTime()).toBeLessThanOrEqual(e.getTime() + 30 * JOUR);
-      expect(limite.getTime()).toBeGreaterThan(e.getTime());
+      // Le jour de Paris affiché est exactement le jour de Paris de l'encaissement + 30.
+      expect(jourParis(limite)).toBe(jourPlus30(e));
+      // Même date que l'échéance de l'autofacture (serveur).
+      expect(limite.getTime()).toBe(echeancePaiement(e).getTime());
     }
     expect(Number.isNaN(dateLimiteVersement(new Date("n'importe quoi")).getTime())).toBe(true);
   });
@@ -101,7 +132,7 @@ describe("textes interdits dans le module", () => {
     (motif) => {
       // Le test lui-même ne contient pas la source : on lit le fichier du module.
       const lignes = SOURCE.split("\n").filter(
-        (l) => !l.trim().startsWith("*") && !l.trim().startsWith("//") && !l.includes("Jamais"),
+        (l) => !l.trim().startsWith("*") && !l.trim().startsWith("//"),
       );
       expect(lignes.join("\n").toLowerCase()).not.toContain(motif.toLowerCase());
     },

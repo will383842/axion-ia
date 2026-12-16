@@ -16,7 +16,7 @@
  * au plus).
  */
 
-import { ajouterJours, TAUX_BPS, PALIERS_FORMATION } from "../regles";
+import { TAUX_BPS, PALIERS_FORMATION, type GrilleCommission } from "../regles";
 import { APPROCHE_VIGILANCE_CENTS, SEUIL_VIGILANCE_CENTS } from "@/lib/vigilance";
 
 // ── Grille et taux ─────────────────────────────────────────────────────────
@@ -42,6 +42,14 @@ export type LigneGrilleAffichee =
  * commission » (PLAN-IMPLEMENTATION, IMP-02). Voir l'écart signalé dans la PR : `TAUX_BPS.un_a_un`
  * vaut encore 30 % dans `regles.ts` (affiché, non payé).
  */
+/**
+ * ⚠️ ARGENT : `GRILLE_AFFICHEE` est la grille v3 (contrat 2.8) SEULE. Un signataire v2 sans avenant
+ * (`grilleDeLaCommande` = "v2") est payé autrement par `calculerCommissionSelonGrille` : coaching
+ * 30 %, conférence 500 € par conférence, développement web sans commission. Ne la montrer qu'à un
+ * apporteur en grille v3 ; la grille v2 affichée reste à écrire (lot écran, IMP-13).
+ */
+export const GRILLE_AFFICHEE_VERSION: GrilleCommission = "v3";
+
 export const GRILLE_AFFICHEE: readonly LigneGrilleAffichee[] = [
   {
     activite: "audit",
@@ -88,7 +96,7 @@ export const VERSEMENT_BLOQUE_LIBELLE = eurosRonds(VERSEMENT_BLOQUE_CENTS);
 
 export type RegimeTvaAffiche = "assujetti" | "franchise_293b";
 
-/** Libellé du régime de TVA d'un apporteur. Jamais « non assujetti ». */
+/** Libellé du régime de TVA d'un apporteur (aucun libellé négatif, cf. test). */
 export function libelleRegimeTva(regime: RegimeTvaAffiche | null | undefined): string {
   if (regime === "franchise_293b") return "franchise en base, art. 293 B du CGI";
   if (regime === "assujetti") return "assujetti à la TVA";
@@ -107,14 +115,32 @@ export const LIBELLE_COMMISSION_DUE =
 /** Libellé neutre du versement : aucun jour du mois, aucune date fixe. */
 export const LIBELLE_VERSEMENT = `par virement groupé, au plus tard ${DELAI_VERSEMENT_JOURS} jours après l'encaissement`;
 
-/** Dernier jour de versement : l'encaissement plus 30 jours (`Invalid Date` si la date est illisible). */
+/**
+ * Dernier jour de versement : le jour CALENDAIRE de Paris de l'encaissement plus 30 jours, rendu à
+ * midi UTC (même règle que `echeancePaiement` du serveur, recopiée car ce module est pur ; un test
+ * les compare heure par heure). Ajouter 30 × 24 h affichait, au passage à l'heure d'été, un jour
+ * de Paris au-delà de +30 (encaissement le 10/03 à 23 h 30 : « 10/04 » au lieu du 09/04).
+ * `Invalid Date` si la date est illisible.
+ */
 export function dateLimiteVersement(encaissement: Date): Date {
-  return ajouterJours(encaissement, DELAI_VERSEMENT_JOURS);
+  if (Number.isNaN(encaissement.getTime())) return new Date(Number.NaN);
+  const [a, m, j] = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Paris",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  })
+    .format(encaissement)
+    .split("-")
+    .map(Number);
+  return new Date(Date.UTC(a!, m! - 1, j! + DELAI_VERSEMENT_JOURS, 12));
 }
 
 // ── Autofacture ────────────────────────────────────────────────────────────
 
 /** Préfixe de la série d'autofactures (`commissions.ts`, `PREFIXE_AUTOFACTURE`). */
 export const PREFIXE_AUTOFACTURE_AFFICHE = "AXI-APP";
+/** Début d'un numéro d'autofacture tel qu'imprimé (`AXI-APP-2026-0001`), tiret compris. */
+export const DEBUT_NUMERO_AUTOFACTURE = `${PREFIXE_AUTOFACTURE_AFFICHE}-`;
 /** La date portée par l'autofacture est celle de l'encaissement (`dateEncaissementRetenue`). */
 export const LIBELLE_DATE_AUTOFACTURE = "date d'encaissement";
