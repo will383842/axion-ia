@@ -113,6 +113,28 @@ describe("bail de 3 h", () => {
     ).toBe(true);
   });
 
+  it("forme {passage, type} : une conclusion SANS run_id ne libère jamais le verrou d'un autre", async () => {
+    const c = fauxConfig();
+    await poserVerrouPassage(c as never, passage("pris"), T0);
+    await poserVerrouPassage(c as never, passage("pris", { detenteur: "200" }), plus(4 * H));
+    const { detenteur: _d, ...sansRunId } = passage("echoue");
+    expect((await poserVerrouPassage(c as never, sansRunId, plus(5 * H))).ok).toBe(false);
+    expect(c.lignes.get(cleVerrouPassage("hebdo", "2026-12-16"))!.value).toMatchObject({
+      etat: "pris",
+      detenteur: "200",
+    });
+    expect(c.lignes.get(cleBailType("hebdo"))!.value).toMatchObject({
+      etat: "pris",
+      detenteur: "200",
+    });
+    // Prise sans run_id : refusée, rien n'est écrit.
+    const vide = fauxConfig();
+    expect((await poserVerrouPassage(vide as never, { ...sansRunId, etat: "pris" }, T0)).ok).toBe(
+      false,
+    );
+    expect(vide.lignes.size).toBe(0);
+  });
+
   it("fini : la date reste fermée, le type est libéré pour une autre date", async () => {
     const c = fauxConfig();
     await poserVerrouPassage(c as never, passage("pris"), T0);
@@ -226,6 +248,9 @@ describe("route /verrou", () => {
     { passage: "2026-12-16", type: "hebdo", semaine: "2026-S51", mode: "secours", etat: "pris" },
     { passage: "2026-12-16", type: "hebdo", mode: "secours", etat: "pris", run_id: 12 },
     { passage: "2026-12-16", type: "hebdo", mode: "secours", etat: "pris", run_id: "x".repeat(41) },
+    // run_id obligatoire pour la forme {passage, type} (prise comme conclusion).
+    { passage: "2026-12-16", type: "hebdo", mode: "secours", etat: "pris" },
+    { passage: "2026-12-16", type: "hebdo", mode: "secours", etat: "fini" },
   ])("corps invalide ⇒ 400 (%j)", async (corps) => {
     const c = fauxConfig();
     expect((await traiterVerrou(req(corps), deps(c))).status).toBe(400);

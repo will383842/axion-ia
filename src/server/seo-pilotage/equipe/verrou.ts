@@ -101,6 +101,11 @@ interface Pose {
   passage?: string | undefined;
   /** Bail de type : un verrou « fini » se reprend (le type est de nouveau libre). */
   repriseSiFini?: boolean;
+  /**
+   * Forme `{passage, type}` : le `run_id` est obligatoire et la conclusion exige le MÊME `run_id`
+   * que le détenteur (pas de tolérance « sans run_id » : cette forme n'a pas d'ancien appelant).
+   */
+  detenteurStrict?: boolean;
 }
 
 async function poser(config: Config, e: Pose, maintenant: Date): Promise<ResultatVerrou> {
@@ -151,9 +156,11 @@ async function poser(config: Config, e: Pose, maintenant: Date): Promise<Resulta
     actuel.mode !== e.mode ||
     // Détenteurs connus des deux côtés et différents : refus. Une conclusion SANS run_id (ancien
     // workflow, routine) reste acceptée, comme avant P-autonomie-6 (compatibilité ascendante).
-    (actuel.detenteur !== undefined &&
-      e.detenteur !== undefined &&
-      actuel.detenteur !== e.detenteur)
+    (e.detenteurStrict === true
+      ? e.detenteur === undefined || actuel.detenteur !== e.detenteur
+      : actuel.detenteur !== undefined &&
+        e.detenteur !== undefined &&
+        actuel.detenteur !== e.detenteur)
   )
     return refus(libelle, actuel);
   const { bail: _bail, ...sansBail } = valeur;
@@ -207,12 +214,15 @@ export async function poserVerrouPassage(
   maintenant: Date = new Date(),
 ): Promise<ResultatVerrou> {
   const libelle = `Passage ${e.type} du ${e.passage}`;
+  // Sans run_id, rien ne distinguerait un passage repris du nouveau détenteur : refus net.
+  if (!e.detenteur) return { ok: false, message: `${libelle} : run_id requis.` };
   const date: Pose = {
     key: cleVerrouPassage(e.type, e.passage),
     libelle,
     mode: e.mode,
     etat: e.etat,
     detenteur: e.detenteur,
+    detenteurStrict: true,
   };
   const bail: Pose = {
     key: cleBailType(e.type),
@@ -222,6 +232,7 @@ export async function poserVerrouPassage(
     detenteur: e.detenteur,
     passage: e.passage,
     repriseSiFini: true,
+    detenteurStrict: true,
   };
 
   if (e.etat === "pris") {
