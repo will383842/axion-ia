@@ -189,16 +189,33 @@ const MESSAGES_ARTICLE: Record<string, string> = {
 
 export async function updateArticle(input: UpdateArticleInput): Promise<ResultatAction> {
   const session = await requireAdmin();
-  // Sprint Final P1-3 — Zod runtime validation (structurel) avant les checks métier.
+  // Sprint Final P1-3 — Zod runtime validation (structurel) AVANT les checks métier :
+  // une entrée mal formée (titre absent, corps non texte) ne doit pas faire lever `.length`.
+  const verdict = UpdateArticleInputSchema.safeParse(input);
+  if (!verdict.success) {
+    // Les longueurs gardent leur phrase précise ; tout autre défaut reste générique.
+    const champ = verdict.error.issues[0]?.path[0];
+    const precis =
+      champ === "title"
+        ? MESSAGES_ARTICLE.title_length
+        : champ === "body" && verdict.error.issues[0]?.code === "too_small"
+          ? MESSAGES_ARTICLE.body_too_short
+          : champ === "metaTitle"
+            ? MESSAGES_ARTICLE.meta_title_length
+            : champ === "metaDescription"
+              ? MESSAGES_ARTICLE.meta_description_length
+              : undefined;
+    return {
+      ok: false,
+      message: precis ?? "Valeurs invalides : vérifiez les champs de l'article.",
+    };
+  }
   if (input.title.length < 3 || input.title.length > 255) {
     return { ok: false, message: MESSAGES_ARTICLE.title_length! };
   }
   if (input.body.length < 50) return { ok: false, message: MESSAGES_ARTICLE.body_too_short! };
   if (input.metaTitle && input.metaTitle.length > 70) {
     return { ok: false, message: MESSAGES_ARTICLE.meta_title_length! };
-  }
-  if (!UpdateArticleInputSchema.safeParse(input).success) {
-    return { ok: false, message: "Valeurs invalides : vérifiez les champs de l'article." };
   }
   try {
     if (input.metaDescription && input.metaDescription.length > 160)

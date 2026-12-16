@@ -35,7 +35,7 @@ export function TemplateVersionsPanel({ versions, peutRestaurer, restaurer }: Pr
 
   function onRestaurer(v: VersionAffichee): void {
     const ok = window.confirm(
-      `Restaurer la version ${v.version} ?\n\nElle sera copiée comme nouvelle version active du modèle. La version actuelle reste conservée dans l'historique.`,
+      `Restaurer la version ${v.version} ?\n\nElle sera copiée comme nouvelle version du modèle, qui sera réactivé s'il était désactivé. La version actuelle reste conservée dans l'historique.`,
     );
     if (!ok) return;
     startTransition(async () => {
