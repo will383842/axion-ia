@@ -62,5 +62,30 @@ export const TEXTES_COMPTE_V10 = {
     phrase: "Tout ce que nous vous avons remis.",
     avenantSigne: "Preuve d'acceptation de l'avenant",
   },
+  donnees: {
+    titre: "Mes données personnelles",
+    phrase: "Ce que nous gardons sur vous, et comment le demander ou le faire effacer.",
+    acces: {
+      titre: "Accès",
+      texte:
+        "Vous pouvez demander une copie des données que nous gardons sur vous : identité, entreprises déclarées, commissions, documents remis.",
+    },
+    suppression: {
+      titre: "Suppression",
+      texte:
+        "Vous pouvez demander l'effacement de vos données. Nous le traitons à la main, sauf ce que la loi nous oblige à garder (factures, contrat signé).",
+    },
+    durees: {
+      titre: "Durées de conservation",
+      comptable: (ans: number) =>
+        `Factures, relevés et contrat signé : ${ans} ans après la clôture de l'exercice.`,
+      contrat: (ans: number) =>
+        `Pièce d'identité et RIB après la fin du contrat : au plus tard ${ans} ans.`,
+      refuse: (mois: number) => `Dossier refusé : ${mois} mois après le refus.`,
+      inactif: (mois: number) => `Dossier jamais signé et inactif : ${mois} mois sans activité.`,
+    },
+    demander: "Faire une demande sur mes données",
+    politique: "Lire la politique de confidentialité",
+  },
   lectureSeule: "Vue de l'équipe : en lecture seule.",
 } as const;

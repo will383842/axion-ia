@@ -103,6 +103,26 @@ describe("Mon compte V10 : les cartes", () => {
     expect([...pos].sort((a, b) => a - b)).toEqual(pos);
   });
 
+  it("IMP-16 : rubrique RGPD (accès, suppression, durées lues des règles) et lien vers l'aide", async () => {
+    const html = await rendre();
+    const t = texte(html);
+    expect(t).toContain("Mes données personnelles");
+    expect(t).toContain("Accès");
+    expect(t).toContain("Suppression");
+    expect(t).toContain("10 ans après la clôture");
+    expect(t).toContain("au plus tard 5 ans");
+    expect(t).toContain("6 mois après le refus");
+    expect(t).toContain("24 mois sans activité");
+    expect(html).toContain(`${BASE}/aide?sujet=autre`);
+    expect(t.indexOf("Mes données personnelles")).toBeLessThan(t.indexOf("Mes documents"));
+  });
+
+  it("IMP-16 : en console, la rubrique RGPD est lisible mais sans lien actif", async () => {
+    const html = await rendre(CTX_CONSOLE);
+    expect(texte(html)).toContain("Mes données personnelles");
+    expect(html).not.toContain("/aide?sujet=autre");
+  });
+
   it("Ma photo et Ma page mènent à Ma page (DS-18 pas livré)", async () => {
     const html = await rendre();
     expect(html.match(new RegExp(`href="${BASE}/ma-page"`, "g"))?.length).toBeGreaterThanOrEqual(2);
