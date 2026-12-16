@@ -3,6 +3,7 @@ import { render } from "@testing-library/react";
 import { CONDITION_GARANTIE, GARANTIE_PHRASE } from "@/content/journee-ia-commun";
 import { FOUNDER } from "@/lib/brand";
 import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
+import { motsInterdits } from "@/lib/equipe/garde-independance";
 import { QuiDirigeFiche } from "../QuiDirigeFiche";
 import { ServicesEtDirection } from "../ServicesEtDirection";
 
@@ -92,9 +93,10 @@ describe("ServicesEtDirection (GAB-6)", () => {
     expect(img?.getAttribute("loading")).toBe("lazy");
     // Maquettes : le titre, une phrase, trois liens (le rôle détaillé et les blocs de parcours n'y sont plus).
     expect(carte?.querySelector("p")?.textContent).toBe(
-      `Axion-IA.com est dirigée par ${FOUNDER.fullName}. Start-up française, elle aide les entreprises à gagner en rentabilité avec l'IA : la Journée IA, puis l'intégration de l'IA dans leurs outils.`,
+      `Axion-IA.com a été fondée par ${FOUNDER.fullName}, qui la dirige. Start-up française, elle aide les entreprises à gagner en rentabilité avec l'IA : la Journée IA, puis l'intégration de l'IA dans leurs outils.`,
     );
     expect(carte?.querySelector("ul")).toBeNull();
+    expect(motsInterdits(carte?.querySelector("p")?.textContent ?? "", "public")).toEqual([]);
   });
 
   it("(e) trois liens dans l'ordre, libellés et href exacts, pictogramme, jamais rel=me", () => {
