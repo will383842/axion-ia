@@ -209,7 +209,18 @@ describe("jsonld-validation (gate schema CI)", () => {
         authorName: "Autre Personne",
       }) as { author: { "@id"?: string } };
       // P-ia-13 : l'auteur non-fondateur reçoit son PROPRE `@id`, jamais celui du fondateur.
-      expect(articleAutre.author["@id"]).toBeTruthy();
+      expect(articleAutre.author["@id"]).toMatch(/\/fr\/equipe\/invite#person$/);
+      const articleAutreEn = buildArticleJsonLdGenerique({
+        locale: "en",
+        path: "/blog/invite",
+        headline: "A title",
+        description: "A description.",
+        datePublished: "2026-08-17",
+        authorSlug: "invite",
+        authorName: "Autre Personne",
+      }) as { author: { "@id"?: string } };
+      // Un seul identifiant par personne : le même en FR et en EN.
+      expect(articleAutreEn.author["@id"]).toBe(articleAutre.author["@id"]);
       expect(articleAutre.author["@id"]).not.toBe(FOUNDER_PERSON_ID);
     });
 
