@@ -230,9 +230,9 @@ function collecterImageObjects(html: string): NoeudImageObject[] {
   return sortie;
 }
 
-const TYPES_NOEUD_PRINCIPAL = /^(?:Article|BlogPosting)$/;
+const TYPES_NOEUD_PRINCIPAL = /^(?:Article|BlogPosting|Service|Product|Course)$/;
 
-/** Fichiers désignés par la propriété `image` du seul noeud BlogPosting ou Article. */
+/** Fichiers désignés par la propriété `image` du seul noeud principal (Article, BlogPosting, Service, Product, Course). */
 function imagesJsonLd(html: string): Set<string> {
   const fichiers = new Set<string>();
   const ajouter = (v: unknown, profondeur: number): void => {
@@ -332,13 +332,17 @@ export function analyserPage(html: string, options: OptionsAnalyse = {}): PageAn
 
   const ldPrincipal = imagesJsonLd(html);
 
+  // Si l'image principale ne correspond à aucun <img>, la première image fait office de hero.
+  const heroSansCorrespondance =
+    ldPrincipal.size > 0 && !brutes.some((b) => ldPrincipal.has(b.fichier));
+
   const comptes = new Map<string, number>();
   for (const b of brutes) {
     const k = normaliser(b.alt ?? "");
     if (k) comptes.set(k, (comptes.get(k) ?? 0) + 1);
   }
 
-  const images: ImageReleve[] = brutes.map((b) => {
+  const images: ImageReleve[] = brutes.map((b, i) => {
     const d: DefautImage[] = [];
     if (b.alt === null) d.push("alt_absent");
     else if (b.alt.trim() === "") d.push("alt_vide");
@@ -360,7 +364,7 @@ export function analyserPage(html: string, options: OptionsAnalyse = {}): PageAn
     if (texteLegende.some((t) => /^mise en situation/.test(normaliser(t.replace(/<[^>]*>/g, " ")))))
       d.push("legende_mise_en_situation");
     if (b.alt !== null && normaliser(b.alt).includes("generee par ia")) d.push("alt_genere_par_ia");
-    if (estArticle && ldPrincipal.has(b.fichier)) {
+    if (estArticle && (ldPrincipal.has(b.fichier) || (heroSansCorrespondance && i === 0))) {
       // Dimensions de l'ImageObject d'abord, celles d'affichage (width/height) en repli.
       const l = obj?.largeur || Number.parseInt(attr(b.balise, "width") ?? "", 10) || null;
       const h = obj?.hauteur || Number.parseInt(attr(b.balise, "height") ?? "", 10) || null;

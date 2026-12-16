@@ -134,8 +134,8 @@ describe("P-images-3 : tous les plans d'images sont lus", () => {
 
 describe("P-images-3 : cas limites", () => {
   const ld = (o: object) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`;
-  it("og:image : seule l'image du noeud principal compte (pas celle de l'éditeur)", () => {
-    const og = `<meta property="og:image" content="${H}/og.png">`;
+  it("og:image : l'image de l'éditeur ne compte pas comme image du noeud principal", () => {
+    const og = `<meta property="og:image" content="${H}/logo.png">`;
     const html = `${og}${ld({
       "@graph": [
         {
@@ -146,7 +146,7 @@ describe("P-images-3 : cas limites", () => {
         { "@type": "Organization", image: `${H}/logo.png` },
       ],
     })}`;
-    expect(analyserPage(html).ogDiffereJsonLd).toBe(false);
+    expect(analyserPage(html).ogDiffereJsonLd).toBe(true);
   });
   it("image d'article trop petite : seulement l'image principale, ImageObject d'abord", () => {
     const html = `${ld({ "@type": "Article", image: `${H}/i/une.webp` })}${ld({
@@ -158,6 +158,11 @@ describe("P-images-3 : cas limites", () => {
     const a = analyserPage(html, { chemin: "/fr/blog/x" });
     expect(a.images[0]!.defauts).not.toContain("image_article_trop_petite");
     expect(a.images[1]!.defauts).not.toContain("image_article_trop_petite");
+  });
+  it("Service : image principale sans <img> correspondant, la première image sert de hero", () => {
+    const html = `${ld({ "@type": "Service", image: `${H}/i/absente.webp` })}<img src="/i/hero.webp" alt="${ALT}" width="400" height="200">`;
+    const a = analyserPage(html, { chemin: "/fr/blog/x" });
+    expect(a.images[0]!.defauts).toContain("image_article_trop_petite");
   });
   it("image:loc : cherchée dans src/srcset seulement, pas dans tout le HTML", () => {
     const html = `<html><a href="/i/seule-dans-lien.webp">x</a><picture><source srcset="/i/a-480.webp 480w, /i/dans-srcset.webp 960w"><img src="/i/a.webp" alt="x"></picture></html>`;
