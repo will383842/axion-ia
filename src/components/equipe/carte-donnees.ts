@@ -108,7 +108,10 @@ export function estPlacable(f: FichePublique, avecDirigeant = false): boolean {
 export function preparerCarte(
   fiches: ReadonlyArray<FichePublique>,
   villes: ReadonlyArray<VilleConnue> = [],
-  { avecDirigeant = false }: { avecDirigeant?: boolean } = {},
+  {
+    avecDirigeant = false,
+    distanceFusion = DISTANCE_FUSION,
+  }: { avecDirigeant?: boolean; distanceFusion?: number } = {},
 ): DonneesCarte {
   type Place = {
     f: FichePublique;
@@ -173,7 +176,7 @@ export function preparerCarte(
         : g.outreMer === null &&
           g.centre !== null &&
           p.pos !== null &&
-          Math.hypot(g.centre.x - p.pos.x, g.centre.y - p.pos.y) < DISTANCE_FUSION,
+          Math.hypot(g.centre.x - p.pos.x, g.centre.y - p.pos.y) < distanceFusion,
     );
     if (proche) proche.ps.push(p);
     else groupes.push({ centre: p.pos, outreMer: p.outreMer, ps: [p] });

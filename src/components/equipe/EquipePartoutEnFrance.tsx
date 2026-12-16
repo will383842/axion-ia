@@ -12,6 +12,8 @@ import { Container } from "@/components/layout/Container";
 import { preparerCarte } from "./carte-donnees";
 import { CarteFrance } from "./CarteFrance";
 
+/** Le grand compteur n'a de sens qu'à partir de ce nombre de personnes. */
+const SEUIL_COMPTEUR = 5;
 const ID_TITRE = "accueil-equipe-titre";
 
 export function EquipePartoutEnFrance({
@@ -38,24 +40,26 @@ export function EquipePartoutEnFrance({
               id={ID_TITRE}
               className="text-fg text-[28px] leading-[1.06] font-extrabold tracking-[-0.03em] text-balance md:text-[40px] lg:text-5xl"
             >
-              Une équipe partout en France
+              Votre interlocuteur Axion-IA.com près de chez vous
             </h2>
             <p className="text-fg-soft mt-4 max-w-xl text-lg leading-relaxed">
-              Choisissez un point : voici la personne près de chez vous.
+              Touchez un point : voici la personne près de chez vous.
             </p>
           </div>
-          <p
-            className="bg-terracotta-soft text-terracotta-deep rounded-3xl px-6 py-4 text-center"
-            data-testid="equipe-france-chiffres"
-          >
-            <span className="block text-4xl leading-none font-extrabold">{carte.total}</span>
-            <span className="mt-1 block text-sm font-bold">
-              {pluriel ? "collaboratrices et collaborateurs" : "collaboratrice ou collaborateur"}
-              {nbVilles > 1 ? ` · ${nbVilles} villes` : ""}
-            </span>
-          </p>
+          {carte.total >= SEUIL_COMPTEUR ? (
+            <p
+              className="bg-terracotta-soft text-terracotta-deep rounded-3xl px-6 py-4 text-center"
+              data-testid="equipe-france-chiffres"
+            >
+              <span className="block text-4xl leading-none font-extrabold">{carte.total}</span>
+              <span className="mt-1 block text-sm font-bold">
+                {pluriel ? "collaboratrices et collaborateurs" : "collaboratrice ou collaborateur"}
+                {nbVilles > 1 ? ` · ${nbVilles} villes` : ""}
+              </span>
+            </p>
+          ) : null}
         </div>
-        <CarteFrance fiches={fiches} idTitre={ID_TITRE} />
+        <CarteFrance fiches={fiches} idTitre={ID_TITRE} pointsEnLiens />
         <p className="mt-8 text-center">
           <Link
             href="/equipe"

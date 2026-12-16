@@ -274,11 +274,11 @@ export const CONTENU = {
   },
 
   france: {
-    titre: "Axion-IA disponible partout en France",
+    titre: "Axion-IA.com disponible partout en France",
     texte:
       "La Journée IA se passe dans vos locaux, où que vous soyez ; l’appel gratuit, en visio ou par téléphone.",
     lien: "Où nous intervenons, partout en France",
-    ariaCarte: "Carte de France : Axion-IA intervient partout en France, outre-mer compris",
+    ariaCarte: "Carte de France : Axion-IA.com intervient partout en France, outre-mer compris",
   },
 
   faq: {
