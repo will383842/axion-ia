@@ -1,0 +1,67 @@
+import { test, expect } from "@playwright/test";
+import { activerApercu, axeSansErreur, eteindreApercu, liensDuMain } from "./outils";
+
+/**
+ * Accueil v2027, en APERÇU ADMIN (clé `accueil` à « ancienne » : le public ne voit que l'ancien).
+ * Projet `chromium` seulement (cookie d'aperçu `Secure`). Aperçu allumé : H1, noindex, 0 erreur console, axe sans
+ * erreur grave ni critique, aucun débordement horizontal, chaque lien de <main> en 200 (ou redirection attendue).
+ * Aperçu éteint : aucun marqueur `data-refonte="2027"`.
+ */
+test.skip(
+  ({ browserName }) => browserName !== "chromium",
+  "cookie d'aperçu Secure : chromium seulement",
+);
+
+const TAILLES = [
+  { nom: "téléphone 390 px", largeur: 390, hauteur: 844 },
+  { nom: "ordinateur 1 440 px", largeur: 1440, hauteur: 900 },
+] as const;
+
+for (const t of TAILLES) {
+  test(`aperçu allumé, ${t.nom} : H1, noindex, console, axe, débordement`, async ({ page }) => {
+    const erreurs: string[] = [];
+    page.on("console", (m) => {
+      if (m.type() === "error") erreurs.push(m.text());
+    });
+    page.on("pageerror", (e) => erreurs.push(e.message));
+    await activerApercu(page);
+    await page.setViewportSize({ width: t.largeur, height: t.hauteur });
+    const r = await page.goto("/fr");
+    expect(r?.ok()).toBe(true);
+    await expect(page.locator('[data-refonte="2027"][data-page="accueil"]')).toHaveCount(1);
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator("h1")).toContainText("Mettez l’IA au travail");
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      ),
+    ).toBe(true);
+    await axeSansErreur(page);
+    expect(erreurs).toEqual([]);
+  });
+}
+
+test("aperçu allumé : chaque lien interne de <main> répond 200 (redirections suivies)", async ({
+  page,
+}) => {
+  await activerApercu(page);
+  await page.goto("/fr");
+  const liens = await liensDuMain(page);
+  expect(liens.length).toBeGreaterThan(30);
+  for (const href of liens) {
+    const rep = await page.request.get(href, { maxRedirects: 5 });
+    expect(rep.status(), href).toBeLessThan(400);
+  }
+});
+
+test("aperçu éteint : l'accueil public ne porte aucune trace de la nouvelle version", async ({
+  page,
+}) => {
+  await activerApercu(page);
+  await eteindreApercu(page);
+  await page.goto("/fr");
+  const html = await page.content();
+  expect(html).not.toContain('data-refonte="2027"');
+  expect(html).not.toContain("/refonte/pages/accueil.css");
+});
