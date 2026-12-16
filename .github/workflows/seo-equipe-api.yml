@@ -299,9 +299,6 @@ jobs:
           bash "$CONFINE" verifier || { echo "::error::Confinement non vérifié : aucun lancement de l'agent."; exit 1; }
           NODE_BIN="$(dirname "$(command -v node)")"
           CLAUDE="$(command -v claude)"
-          # Échec fermé : le budget accordé est posé comme coût AVANT le lancement (annulation, timeout du job) ;
-          # il est remplacé par le coût lu en fin de passage.
-          printf '%s' "$plafond" > "$RUNNER_TEMP/cout-passage"
           # Au moindre doute sur la fin de l'agent : le plafond accordé reste le coût, et l'étape échoue
           # (Bilan déclare alors le plafond par passage).
           echec_ferme() {
@@ -309,6 +306,9 @@ jobs:
             echo "::error::$1 : coût non lu, plafond déclaré."
             exit 1
           }
+          # Échec fermé : le budget accordé est posé comme coût AVANT le lancement (annulation, timeout du job) ;
+          # il est remplacé par le coût lu en fin de passage.
+          printf '%s' "$plafond" > "$RUNNER_TEMP/cout-passage"
           for i in "${!liste[@]}"; do
             X="${liste[$i]}"
             v="ANTHROPIC_API_KEY_COMPTE_$X"
