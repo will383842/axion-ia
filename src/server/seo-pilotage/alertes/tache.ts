@@ -165,8 +165,8 @@ async function lireDepenseReelle(
   maintenant: Date,
 ): Promise<Depense | null> {
   const [{ CLES_PILOTAGE, lireSousPlafondsPilotage }, ledger] = await Promise.all([
-    import("@/server/content-gen/providers/blog-claude-plafonds"),
-    import("@/server/content-gen/providers/blog-claude-ledger"),
+    import("../adaptateur/axion-server-content-gen-providers-blog-claude-plafonds"),
+    import("../adaptateur/axion-server-content-gen-providers-blog-claude-ledger"),
   ]);
   const lignes = await prisma.contentGenConfig.findMany({
     where: { key: { in: [CLES_PILOTAGE.jour, CLES_PILOTAGE.mois] } },
@@ -366,7 +366,10 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
       ? await sans(async () => {
           const lister =
             d.listerSitemaps ??
-            (async () => (await import("@/server/content-gen/seo/gsc-client")).gscListerSitemaps());
+            (async () =>
+              (
+                await import("../adaptateur/axion-server-content-gen-seo-gsc-client")
+              ).gscListerSitemaps());
           const r = await lister();
           const liste = r.etat === "ok" && r.sitemaps ? [...r.sitemaps] : null;
           if (liste) vuEnAttenteLe = await dateursAttente(d.redis, liste, maintenant);
@@ -453,7 +456,7 @@ async function notifierGraveParDefaut(a: {
   action: string;
   lien: string;
 }): Promise<void> {
-  const { notify } = await import("@/server/notifications");
+  const { notify } = await import("../adaptateur/axion-server-notifications");
   // `sync: true` : en sévérité « error », notify détache l'envoi et rend « queued » ; on veut le vrai résultat.
   const r = await notify({
     sync: true,
@@ -599,7 +602,7 @@ async function journaliserParDefaut(e: {
   erreur?: string;
   jobId: string;
 }): Promise<void> {
-  const { cloturerJournal } = await import("@/server/email/email-log");
+  const { cloturerJournal } = await import("../adaptateur/axion-server-email-email-log");
   await cloturerJournal({
     template: JOURNAL_GABARIT,
     recipient: e.destinataire,
