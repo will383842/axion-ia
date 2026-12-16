@@ -1,5 +1,5 @@
 // @vitest-environment node
-// Recette #3825 : D1 (SIRET seul sans coordonnées), D2 (refus affichés), D3 (note sans espace).
+// Recette de la PR 3825 : D1 (SIRET seul sans coordonnées), D2 (refus affichés), D3 (note sans espace).
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 

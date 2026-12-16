@@ -1,5 +1,5 @@
 // @vitest-environment node
-// Recette #3825, D2 : un refus du formulaire de suivi recharge la page avec son code ; D1 : SIRET seul.
+// Recette de la PR 3825, D2 : un refus du formulaire de suivi recharge la page avec son code ; D1 : SIRET seul.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
