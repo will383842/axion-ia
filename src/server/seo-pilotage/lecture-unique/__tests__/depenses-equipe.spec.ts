@@ -2,6 +2,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  assemblerDepensesEquipe,
   assemblerJournalEquipe,
   lireDepenses,
   lireJournalEquipe,
@@ -170,6 +171,24 @@ describe("assemblerJournalEquipe : réservations non soldées jamais perdues", (
     expect(j.nonSoldees[0]).toMatchObject({ id: "r1", reserveUnites: 275000 });
     expect(j.moisUnites).toBe(275000);
     expect(j.aucunPassagePaye).toBe(false);
+    // Les totaux concordent : le compte figure aussi dans parCompte, sans âge inventé.
+    expect(j.parCompte.reduce((t, c) => t + c.moisUnites, 0)).toBe(j.moisUnites);
+    expect(j.nonSoldees[0]!.ageHeures).toBeNull();
+  });
+
+  it("alerte « rapport et journal diffèrent » : une réservation du mois précédent ne la coupe pas", () => {
+    const j = assemblerJournalEquipe(
+      [reservee({ reserveLe: "2026-11-20T08:00:00Z" })],
+      P,
+      MAINTENANT,
+    );
+    const rapports = { moisUnites: j.moisUnites + 500000 } as never;
+    expect(assemblerDepensesEquipe(j, rapports).rapportDiffere).toBe(true);
+    const duMois = assemblerJournalEquipe([reservee()], P, MAINTENANT);
+    expect(
+      assemblerDepensesEquipe(duMois, { moisUnites: duMois.moisUnites + 500000 } as never)
+        .rapportDiffere,
+    ).toBe(false);
   });
 
   it("réservation du mois précédent jamais soldée : signalée avec son âge", () => {

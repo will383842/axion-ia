@@ -257,7 +257,9 @@ export function construireFeuEquipe(journal: JournalEquipe | null): FeuSante {
       derniereReussite: null,
     };
   }
-  const vieilles = journal.nonSoldees.filter((n) => n.ageHeures >= HEURES_NON_SOLDEE_SIGNAL);
+  const vieilles = journal.nonSoldees.filter(
+    (n) => n.ageHeures === null || n.ageHeures >= HEURES_NON_SOLDEE_SIGNAL,
+  );
   if (vieilles.length > 0) {
     return {
       ...base,
@@ -288,8 +290,8 @@ export function construireFeuEquipe(journal: JournalEquipe | null): FeuSante {
 export function texteAFaireEquipe(journal: JournalEquipe | null): string | null {
   if (journal === null) return null;
   const vieilles = journal.nonSoldees
-    .filter((n) => n.ageHeures >= HEURES_NON_SOLDEE_SIGNAL)
-    .sort((a, b) => b.ageHeures - a.ageHeures);
+    .filter((n) => n.ageHeures === null || n.ageHeures >= HEURES_NON_SOLDEE_SIGNAL)
+    .sort((a, b) => (b.ageHeures ?? Infinity) - (a.ageHeures ?? Infinity));
   const n = vieilles[0];
   if (!n) return null;
   return `Une dépense n'a pas été soldée : vérifier le passage ${n.runId ?? "inconnu"}.`;

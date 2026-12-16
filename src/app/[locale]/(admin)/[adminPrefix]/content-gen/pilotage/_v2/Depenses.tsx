@@ -213,7 +213,11 @@ function JournalEquipeBloc({ e, j }: { readonly e: DepensesEquipe; readonly j: J
           </AdminBadge>{" "}
           compte {n.compte}
           {n.runId ? `, passage ${n.runId}` : ""} : comptée au maximum (
-          {formaterDollars(n.reserveUnites)}), réservée il y a {n.ageHeures} h.
+          {formaterDollars(n.reserveUnites)}),{" "}
+          {n.ageHeures === null
+            ? "date de réservation illisible"
+            : `réservée il y a ${n.ageHeures} h`}
+          .
         </p>
       ))}
       {j.depassements.map((d, k) => (

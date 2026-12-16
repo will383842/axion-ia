@@ -111,7 +111,7 @@ describe("onglet Dépenses", () => {
     expect(screen.getByText(/Dernier passage/).textContent).toContain("compte A");
   });
 
-  it("équipe : aucune ligne = « aucun passage payé », jamais « 0 $ » ambigu", () => {
+  it("équipe : aucune ligne = « aucun passage payé » et trois jauges affichées à zéro", () => {
     render(
       <Depenses
         donnees={{

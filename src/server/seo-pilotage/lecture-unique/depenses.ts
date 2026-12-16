@@ -300,7 +300,10 @@ export interface LigneNonSoldee {
   readonly runId: string | null;
   /** Comptée AU MAXIMUM (la réservation) tant qu'elle n'est pas soldée. */
   readonly reserveUnites: Unites;
-  readonly ageHeures: number;
+  /** `null` = date de réservation illisible : l'âge n'est jamais inventé. */
+  readonly ageHeures: number | null;
+  /** Réservée ce mois-ci (ou date illisible) : seules celles-là coupent l'alerte « rapport et journal diffèrent ». */
+  readonly dansMois: boolean;
 }
 
 export interface LigneDepassement {
@@ -380,12 +383,17 @@ export function assemblerJournalEquipe(
       if (l.etat === "reservee") {
         mois += compte_;
         lignesMois += 1;
+        const c = comptes.get(l.compte) ?? { moisUnites: 0, passages: 0 };
+        c.moisUnites += compte_;
+        c.passages += 1;
+        comptes.set(l.compte, c);
         nonSoldees.push({
           id: l.id,
           compte: l.compte,
           runId: l.runId,
           reserveUnites: reserve,
-          ageHeures: 0,
+          ageHeures: null,
+          dansMois: true,
         });
       }
       continue;
@@ -412,6 +420,7 @@ export function assemblerJournalEquipe(
         runId: l.runId,
         reserveUnites: reserve,
         ageHeures: Math.max(0, Math.floor((maintenant.getTime() - quand) / 3_600_000)),
+        dansMois: quand >= p.debutMois.getTime(),
       });
     } else if (l.soldeLe !== null && connu) {
       const t = horodatage(l.soldeLe);
@@ -511,7 +520,7 @@ export function assemblerDepensesEquipe(
     journal !== null &&
     rapports !== null &&
     rapports.moisUnites !== null &&
-    journal.nonSoldees.length === 0 &&
+    !journal.nonSoldees.some((n) => n.dansMois) &&
     Math.abs(rapports.moisUnites - journal.moisUnites) > ECART_RAPPORT_UNITES;
   return {
     plafondPassageUsd: PLAFOND_PASSAGE_EQUIPE_USD,
