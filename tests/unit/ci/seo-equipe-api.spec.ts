@@ -4,7 +4,7 @@
  */
 
 import { execFile, execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { chmodSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -165,6 +165,7 @@ describe("verifier-cles.sh : comportement réel contre un faux serveur", () => {
             ANTHROPIC_API_KEY_COMPTE_C: "",
             ANTHROPIC_TEST_URL: `http://127.0.0.1:${port}/v1/messages`,
             GITHUB_OUTPUT: sortie,
+            AUTORISES: "A B C", // ces cas testent la bascule ; le filtre a ses propres tests plus bas
             ...cles,
           },
         },
@@ -229,16 +230,89 @@ describe("verifier-cles.sh : comportement réel contre un faux serveur", () => {
   });
 });
 
-describe("seo-equipe-api.yml : plafonds", () => {
-  it("plafond par passage 30 $, mensuel 80 $, tours par rôle", () => {
-    expect(YAML).toMatch(/PLAFOND_PASSAGE_USD: "30"/);
-    expect(YAML).toMatch(/PLAFOND_MENSUEL_USD: "80"/);
+describe("seo-equipe-api.yml : plafonds (P-produit-1b)", () => {
+  it("plafonds lus dans des SECRETS (pas des variables), jamais au niveau workflow", () => {
+    const haut = YAML.slice(0, YAML.indexOf("\njobs:"))
+      .split("\n")
+      .filter((l) => !l.trim().startsWith("#"))
+      .join("\n");
+    expect(haut).not.toMatch(/PLAFOND/);
+    expect(haut).not.toContain("secrets.");
+    expect(YAML).toContain("secrets.SEO_EQUIPE_PLAFOND_PASSAGE_USD");
+    expect(YAML).toContain("secrets.SEO_EQUIPE_PLAFOND_MENSUEL_USD");
+    // Aucune ligne env: n'évalue une variable de plafond ni le coût d'une sortie d'étape.
+    for (const l of YAML.split("\n")) {
+      if (!/^\s+[A-Z_]+: .*\$\{\{/.test(l)) continue;
+      expect(l, l).not.toMatch(/vars\.[A-Z_]*PLAFOND/);
+      expect(l, l).not.toMatch(/outputs\.cout/);
+    }
+    expect(YAML).not.toMatch(/vars\.[A-Z_]*PLAFOND/);
+    expect(YAML).not.toMatch(/outputs\.cout/);
+    expect(YAML).not.toMatch(/PLAFOND_[A-Z]+_USD: .*(\|\||"\d)/);
+  });
+
+  it("le plafond du passage n'est lu que par les étapes qui en ont besoin", () => {
+    const etapes = YAML.split(/\n {6}- /).slice(1);
+    for (const e of etapes) {
+      const nom = e.split("\n")[0]!;
+      const lit = (v: string) => new RegExp(`${v}: \\$\\{\\{ secrets\\.`).test(e);
+      if (/id: passage/.test(e)) {
+        expect(lit("PLAFOND_PASSAGE_USD"), nom).toBe(true);
+        expect(lit("PLAFOND_MENSUEL_USD"), nom).toBe(false);
+      }
+      if (/Alerte|Bilan|Toutes les clés|Tester les clés/.test(nom)) {
+        expect(lit("PLAFOND_PASSAGE_USD"), nom).toBe(false);
+        expect(lit("PLAFOND_MENSUEL_USD"), nom).toBe(false);
+      }
+    }
+  });
+
+  it("le coût passe par un fichier de $RUNNER_TEMP, jamais par outputs ni env", () => {
+    expect(YAML).not.toMatch(/echo "cout=[^"]*" >> "\$GITHUB_OUTPUT"/);
+    expect(corpsEtape(YAML, "passage")).toContain("$RUNNER_TEMP/cout-passage");
+    expect(YAML.slice(YAML.indexOf("- name: Bilan"))).toContain("$RUNNER_TEMP/cout-passage");
+  });
+
+  it("claude ne reçoit aucune variable de plafond", () => {
+    const l = YAML.split("\n").find((x) => x.includes('ANTHROPIC_API_KEY="${!v}"')) ?? "";
+    expect(l).toContain("-u PLAFOND_PASSAGE_USD");
+    expect(l).toContain("-u PLAFOND_MENSUEL_USD");
+  });
+
+  it("variable de plafond absente ou non numérique : arrêt propre, aucune dépense", () => {
+    const i = YAML.indexOf("id: jeton");
+    const bloc = YAML.slice(i, YAML.indexOf("- uses: actions/checkout", i));
+    expect(bloc).toContain("PLAFOND_PASSAGE_USD");
+    expect(bloc).toContain("PLAFOND_MENSUEL_USD");
+    expect(bloc).toMatch(/Plafonds absents ou invalides[^\n]*aucune dépense/);
+    expect(bloc).toContain("present=false");
+  });
+
+  it("tours par rôle, plafond de budget et lecture du coût", () => {
     expect(YAML).toMatch(/TOURS_CHEF: "60"/);
     expect(YAML).toMatch(/TOURS_SPECIALISTE: "80"/);
     expect(YAML).toMatch(/TOURS_RELECTEUR: "40"/);
     expect(YAML).toContain("--max-turns");
     expect(YAML).toContain("--max-budget-usd");
     expect(YAML).toContain("total_cost_usd");
+  });
+
+  it("aucun montant dans le journal ni le résumé (dépôt public)", () => {
+    // Textes réellement émis : arguments d'echo et message d'alerte (pas les calculs awk).
+    const textes = [...YAML.matchAll(/(?:\becho|alerte) "((?:[^"\\]|\\.)*)"/g)]
+      .map((m) => m[1]!)
+      .filter((t) => !t.startsWith("cout=")); // cout= va vers $GITHUB_OUTPUT, jamais au journal
+    expect(textes.length).toBeGreaterThan(5);
+    for (const t of textes) {
+      expect(t, t).not.toMatch(/\\\$|\$ US|\$cumul|\$depense|\$reste|\$COUT|\$PLAFOND/);
+      expect(t, t).not.toMatch(/coût=|\d\s*\\?\$/);
+    }
+    expect(YAML).not.toMatch(/Coût du passage|coût :/);
+    expect(YAML).not.toMatch(/GITHUB_STEP_SUMMARY[^\n]*\$(COUT|depense|cumul)/);
+  });
+
+  it("le coût part seulement au serveur (verrou), jamais en sortie publique", () => {
+    expect(YAML).toMatch(/\\"cout_usd\\":\$COUT/);
   });
 });
 
@@ -263,7 +337,9 @@ describe("seo-equipe-api.yml : sécurité (dépôt public)", () => {
     expect(TOUT).toContain("::add-mask::");
     // Chaque occurrence d'un secret dans le YAML est une valeur d'env: (clé: ${{ secrets.X }}).
     for (const l of YAML.split("\n").filter((x) => x.includes("${{ secrets."))) {
-      expect(l, l).toMatch(/^\s+[A-Z_]+: \$\{\{ secrets\.[A-Z_]+ \}\}$/);
+      expect(l, l).toMatch(
+        /^\s+[A-Z_]+: \$\{\{ (secrets\.[A-Z_]+|\(?[^}]*&& secrets\.ANTHROPIC_API_KEY_COMPTE_[ABC] \|\| '')\s*\}\}$/,
+      );
     }
     // curl lit l'en-tête secret sur stdin : aucune clé dans la ligne de commande.
     expect(SCRIPT).toMatch(/printf 'header = "x-api-key: %s"/);
@@ -279,5 +355,621 @@ describe("seo-equipe-api.yml : sécurité (dépôt public)", () => {
   it("permissions minimales", () => {
     expect(YAML).toMatch(/^permissions:\n {2}contents: read$/m);
     expect(YAML).not.toMatch(/pull-requests:\s*write|id-token|packages:/);
+  });
+});
+
+describe("P-autonomie-2 : seulement les comptes autorisés (A par défaut)", () => {
+  it("le YAML lit vars.COMPTES_ROBOT_AUTORISES avec le défaut 'A'", () => {
+    expect(YAML).toContain("vars.COMPTES_ROBOT_AUTORISES || 'A'");
+    expect(YAML).toMatch(/AUTORISES: \$\{\{ vars\.COMPTES_ROBOT_AUTORISES \|\| 'A' \}\}/);
+  });
+
+  it("les clés B et C ne sont jamais exportées sans filtre dans env:", () => {
+    for (const X of ["B", "C"]) {
+      const l = YAML.split("\n").filter((x) => x.includes(`ANTHROPIC_API_KEY_COMPTE_${X}: `));
+      expect(l.length).toBeGreaterThan(0);
+      for (const ligne of l) {
+        expect(ligne, ligne).toContain(`&& secrets.ANTHROPIC_API_KEY_COMPTE_${X} || ''`);
+        expect(ligne).not.toMatch(/: \$\{\{ secrets\./);
+      }
+    }
+  });
+
+  it("l'étape Passage reçoit la liste des comptes autorisés", () => {
+    const i = YAML.indexOf("id: passage");
+    expect(YAML.slice(i, i + 1500)).toContain("AUTORISES:");
+  });
+});
+
+describe("verifier-cles.sh : comptes autorisés (comportement réel)", () => {
+  async function lancer(autorises: string | undefined, cles: Record<string, string>) {
+    const dossier = mkdtempSync(path.join(tmpdir(), "seo-aut-"));
+    const appels: string[] = [];
+    const srv = createServer((req, res) => {
+      appels.push(String(req.headers["x-api-key"] ?? ""));
+      res.writeHead(200, { "content-type": "application/json" }).end("{}");
+    });
+    await new Promise<void>((ok) => srv.listen(0, "127.0.0.1", ok));
+    const port = (srv.address() as AddressInfo).port;
+    const sortie = path.join(dossier, "out");
+    const env: NodeJS.ProcessEnv = {
+      ...process.env,
+      ANTHROPIC_API_KEY_COMPTE_A: "",
+      ANTHROPIC_API_KEY_COMPTE_B: "",
+      ANTHROPIC_API_KEY_COMPTE_C: "",
+      ANTHROPIC_TEST_URL: `http://127.0.0.1:${port}/v1/messages`,
+      GITHUB_OUTPUT: sortie,
+      ...cles,
+    };
+    if (autorises === undefined) delete env.AUTORISES;
+    else env.AUTORISES = autorises;
+    try {
+      const r = await execFileP(
+        "bash",
+        [path.join(racine, "scripts/seo-equipe/verifier-cles.sh")],
+        {
+          env,
+        },
+      );
+      let out = "";
+      try {
+        out = readFileSync(sortie, "utf8");
+      } catch {
+        /* aucune sortie */
+      }
+      return { stdout: r.stdout + r.stderr, out, appels };
+    } finally {
+      srv.close();
+      rmSync(dossier, { recursive: true, force: true });
+    }
+  }
+
+  it("A vide, B plein, AUTORISES=A → aucun compte choisi, B jamais essayé", async () => {
+    const r = await lancer("A", { ANTHROPIC_API_KEY_COMPTE_B: "kB" });
+    expect(r.out).toContain("etat=vide");
+    expect(r.appels).toEqual([]);
+    expect(r.stdout).toContain("Compte B non autorisé : ignoré");
+  });
+
+  it("AUTORISES='A B' → B utilisable", async () => {
+    const r = await lancer("A B", { ANTHROPIC_API_KEY_COMPTE_B: "kB" });
+    expect(r.out).toContain("etat=ok");
+    expect(r.out).toContain("restants=B");
+  });
+
+  it("variable absente, vide ou invalide → A seul", async () => {
+    for (const v of [undefined, "", "zz ??"]) {
+      const r = await lancer(v, {
+        ANTHROPIC_API_KEY_COMPTE_A: "kA",
+        ANTHROPIC_API_KEY_COMPTE_B: "kB",
+      });
+      expect(r.out).toContain("restants=A\n");
+      expect(r.appels).toEqual(["kA"]);
+    }
+  });
+
+  it("l'ordre de la liste est respecté", async () => {
+    const r = await lancer("B,A", {
+      ANTHROPIC_API_KEY_COMPTE_A: "kA",
+      ANTHROPIC_API_KEY_COMPTE_B: "kB",
+    });
+    expect(r.out).toContain("restants=B A");
+    expect(r.out).toContain("compte=B");
+  });
+});
+
+describe("P-autonomie-1 : le chef lit son dossier dans un fichier, l'agent ne tient aucun jeton", () => {
+  const bloc = (marque: string) => {
+    const i = YAML.indexOf(marque);
+    expect(i, marque).toBeGreaterThan(-1);
+    const fin = YAML.indexOf("\n      - ", i + 10);
+    return YAML.slice(i, fin === -1 ? undefined : fin);
+  };
+  const passage = () => bloc("id: passage");
+
+  it("l'étape Passage ne reçoit ni SEO_EQUIPE_JETON ni GH_TOKEN ni GITHUB_TOKEN", () => {
+    const b = passage();
+    const env = b.slice(0, b.indexOf("run: |"));
+    expect(env).not.toMatch(/SEO_EQUIPE_JETON|GH_TOKEN|GITHUB_TOKEN|secrets\.GITHUB/);
+    expect(b).toContain("-u SEO_EQUIPE_JETON");
+    expect(b).toContain("-u GH_TOKEN");
+  });
+
+  it("le job est en lecture seule : plus aucun contents: write", () => {
+    expect(YAML).not.toMatch(/contents:\s*write/);
+    const job = YAML.slice(YAML.indexOf("  secours:"));
+    expect(job).toMatch(/permissions:\n\s+contents: read/);
+  });
+
+  it("le dépôt est extrait sans garder le jeton (persist-credentials: false)", () => {
+    const b = bloc("- uses: actions/checkout@v6");
+    expect(b).toContain("persist-credentials: false");
+  });
+
+  it("le dossier résumé est téléchargé dans un fichier hors dépôt, avant Passage, jamais affiché", () => {
+    const b = bloc("- name: Télécharger le dossier résumé");
+    expect(b).toContain("format=resume");
+    expect(b).toContain("/api/admin/seo-equipe/dossier");
+    expect(b).toContain("$RUNNER_TEMP/dossier-resume.json");
+    expect(b).toContain("chmod 600");
+    expect(b).not.toMatch(/\bcat\b|upload-artifact/);
+    expect(b).toMatch(/!= 200|!= "200"|"\$code" = "200"/);
+    expect(YAML.indexOf("Télécharger le dossier résumé")).toBeLessThan(YAML.indexOf("id: passage"));
+  });
+
+  it("dossier absent ou HTTP différent de 200 : échec, aucune dépense (Passage ne tourne pas)", () => {
+    const b = bloc("- name: Télécharger le dossier résumé");
+    expect(b).toContain("exit 1");
+    // Le test des clés (donc Passage, qui n'a lieu que si etat == 'ok') attend le dossier.
+    const i = YAML.indexOf("id: cles");
+    expect(YAML.slice(i, i + 400)).toMatch(/steps\.dossier\.outcome == 'success'/);
+  });
+
+  it("le prompt de Passage donne le fichier du dossier et celui du rapport", () => {
+    const b = passage();
+    expect(b).toContain("$DOSSIER_FICHIER");
+    expect(b).toContain("$RAPPORT_FICHIER");
+    expect(YAML).toMatch(/RAPPORT_FICHIER: \$\{\{ runner\.temp \}\}\/rapport\.json/);
+  });
+
+  it("le rapport est posté par une étape du workflow : always(), jq, 200 Ko, route /rapport", () => {
+    const b = bloc("- name: Poster le rapport");
+    expect(b).toMatch(/if: always\(\)/);
+    expect(b).toContain("jq");
+    expect(b).toMatch(/200000|204800/);
+    expect(b).toContain("/api/admin/seo-equipe/rapport");
+    expect(b).toContain("SEO_EQUIPE_JETON");
+    expect(b).not.toMatch(/\bcat\b/);
+  });
+
+  it("le fichier dossier est supprimé en fin de passage", () => {
+    expect(YAML).toMatch(/rm -f "\$RUNNER_TEMP\/dossier-resume\.json"/);
+  });
+
+  it("CONSIGNE.md : en mode secours, dossier lu dans un fichier et rapport écrit dans un fichier", () => {
+    const c = readFileSync(path.join(racine, "docs/equipe-seo-geo/CONSIGNE.md"), "utf8");
+    expect(c).toMatch(/DOSSIER_FICHIER/);
+    expect(c).toMatch(/RAPPORT_FICHIER/);
+  });
+});
+
+/** Corps (`run: |`) de l'étape portant l'`id` donné, désindenté. */
+function corpsEtape(yaml: string, id: string): string {
+  const i = yaml.indexOf(`id: ${id}\n`);
+  if (i < 0) throw new Error(`étape ${id} absente`);
+  const apres = yaml.slice(i);
+  const r = apres.indexOf("run: |\n");
+  if (r < 0) throw new Error(`étape ${id} sans run`);
+  const lignes: string[] = [];
+  for (const l of apres.slice(r + 7).split("\n")) {
+    if (l.trim() !== "" && !l.startsWith("          ")) break;
+    lignes.push(l.slice(10));
+  }
+  return lignes.join("\n");
+}
+
+describe("seo-equipe-api.yml : expressions valides pour GitHub Actions", () => {
+  // Fonctions réellement disponibles (actionlint les liste ainsi) : replace() n'en fait pas partie.
+  const CONNUES = new Set([
+    "always",
+    "cancelled",
+    "contains",
+    "endswith",
+    "failure",
+    "format",
+    "fromjson",
+    "hashfiles",
+    "join",
+    "startswith",
+    "success",
+    "tojson",
+  ]);
+
+  it("aucune fonction d'expression inconnue dans ${{ … }}", () => {
+    const expressions = [...YAML.matchAll(/\$\{\{([\s\S]*?)\}\}/g)].map((m) => m[1]!);
+    expect(expressions.length).toBeGreaterThan(0);
+    for (const e of expressions) {
+      const sansTextes = e.replace(/'(?:[^']|'')*'/g, "''");
+      for (const f of sansTextes.matchAll(/([A-Za-z_][A-Za-z0-9_]*)\s*\(/g)) {
+        expect(
+          CONNUES.has(f[1]!.toLowerCase()),
+          `fonction inconnue « ${f[1]} » dans ${e.trim()}`,
+        ).toBe(true);
+      }
+    }
+  });
+
+  it("le filtre des comptes n'utilise que contains() sur la variable brute", () => {
+    expect(YAML).not.toMatch(/replace\(/);
+    expect(YAML).toContain(
+      "contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'B') && secrets.ANTHROPIC_API_KEY_COMPTE_B || ''",
+    );
+    expect(YAML).toContain(
+      "contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'A') || !(contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'B') || contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'C'))",
+    );
+  });
+});
+
+describe("verifier-cles.sh : liste des comptes lue strictement", () => {
+  async function essayer(autorises: string) {
+    const dossier = mkdtempSync(path.join(tmpdir(), "seo-strict-"));
+    const appels: string[] = [];
+    const srv = createServer((req, res) => {
+      appels.push(String(req.headers["x-api-key"] ?? ""));
+      res.writeHead(200, { "content-type": "application/json" }).end("{}");
+    });
+    await new Promise<void>((ok) => srv.listen(0, "127.0.0.1", ok));
+    const port = (srv.address() as AddressInfo).port;
+    const sortie = path.join(dossier, "out");
+    try {
+      await execFileP("bash", [path.join(racine, "scripts/seo-equipe/verifier-cles.sh")], {
+        env: {
+          ...process.env,
+          ANTHROPIC_API_KEY_COMPTE_A: "kA",
+          ANTHROPIC_API_KEY_COMPTE_B: "kB",
+          ANTHROPIC_API_KEY_COMPTE_C: "kC",
+          ANTHROPIC_TEST_URL: `http://127.0.0.1:${port}/v1/messages`,
+          GITHUB_OUTPUT: sortie,
+          AUTORISES: autorises,
+        },
+      });
+      return { appels, out: readFileSync(sortie, "utf8") };
+    } finally {
+      srv.close();
+      rmSync(dossier, { recursive: true, force: true });
+    }
+  }
+
+  it.each(["aucun", "tous sauf B", "A, tous", "AB", "A;B", "tout", "a b"])(
+    "« %s » n'autorise aucun compte de plus : repli sur A seul",
+    async (valeur) => {
+      const r = await essayer(valeur);
+      expect(r.appels).toEqual(["kA"]);
+      expect(r.out).toContain("restants=A\n");
+    },
+  );
+
+  it("une liste exacte (virgules et espaces) est respectée", async () => {
+    const r = await essayer("C , A");
+    expect(r.appels).toEqual(["kC", "kA"]);
+  });
+});
+
+describe("étape Passage : dernier compte autorisé épuisé", () => {
+  it("ne promet pas une clé suivante quand il n'y en a plus", () => {
+    const corps = corpsEtape(YAML, "passage");
+    expect(corps).toMatch(/Crédit du compte \$X épuisé/);
+    expect(SCRIPT).toMatch(/Crédit du compte \$X épuisé/);
+  });
+
+  it("comportement : un seul compte, crédit épuisé → pas de « clé suivante »", async () => {
+    const dossier = mkdtempSync(path.join(tmpdir(), "seo-passage-"));
+    try {
+      const bin = path.join(dossier, "bin");
+      execFileSync("mkdir", ["-p", bin]);
+      writeFileSync(
+        path.join(bin, "claude"),
+        `#!/usr/bin/env bash\necho '{"type":"result","subtype":"error","is_error":true,"result":"credit balance is too low","total_cost_usd":0}'\n`,
+      );
+      chmodSync(path.join(bin, "claude"), 0o755);
+      writeFileSync(
+        path.join(bin, "sudo"),
+        '#!/usr/bin/env bash\ncase "$*" in *"-n true"*) exit 1;; esac\n',
+      );
+      chmodSync(path.join(bin, "sudo"), 0o755);
+      writeFileSync(path.join(dossier, "reste-mois"), "100.0000");
+      const r = await execFileP("bash", ["-c", corpsEtape(YAML, "passage")], {
+        cwd: racine,
+        env: {
+          ...process.env,
+          PATH: `${bin}:${process.env.PATH}`,
+          RUNNER_TEMP: dossier,
+          GITHUB_OUTPUT: path.join(dossier, "out"),
+          GITHUB_STEP_SUMMARY: path.join(dossier, "sum"),
+          PLAFOND_PASSAGE_USD: "30",
+          TOURS_CHEF: "1",
+          COMPTES: "A",
+          AUTORISES: "A",
+          ANTHROPIC_API_KEY_COMPTE_A: "kA",
+        },
+      }).catch((e: { stdout: string; stderr: string }) => e);
+      const sortie = `${r.stdout}${r.stderr}`;
+      expect(sortie).toMatch(/Crédit du compte A épuisé/);
+      expect(sortie).not.toMatch(/clé suivante/);
+    } finally {
+      rmSync(dossier, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("plafond mensuel réel : budget = min(plafond passage, plafond mensuel − cumul)", () => {
+  async function passer(opts: { passage: string; mensuel: string; cumul: number }) {
+    const dossier = mkdtempSync(path.join(tmpdir(), "seo-budget-"));
+    const srv = createServer((_req, res) => {
+      res
+        .writeHead(200, { "content-type": "application/json" })
+        .end(JSON.stringify({ cumul_mois_usd: opts.cumul }));
+    });
+    await new Promise<void>((ok) => srv.listen(0, "127.0.0.1", ok));
+    const port = (srv.address() as AddressInfo).port;
+    try {
+      const bin = path.join(dossier, "bin");
+      execFileSync("mkdir", ["-p", bin]);
+      writeFileSync(
+        path.join(bin, "claude"),
+        `#!/usr/bin/env bash\nwhile [ $# -gt 0 ]; do [ "$1" = "--max-budget-usd" ] && echo "$2" > "$RUNNER_TEMP/budget-vu"; shift; done\necho '{"type":"result","subtype":"success","is_error":false,"result":"x","total_cost_usd":1.5}'\n`,
+      );
+      chmodSync(path.join(bin, "claude"), 0o755);
+      writeFileSync(
+        path.join(bin, "sudo"),
+        '#!/usr/bin/env bash\ncase "$*" in *"-n true"*) exit 1;; esac\n',
+      );
+      chmodSync(path.join(bin, "sudo"), 0o755);
+      const sortie = path.join(dossier, "out");
+      const env = {
+        ...process.env,
+        PATH: `${bin}:${process.env.PATH}`,
+        RUNNER_TEMP: dossier,
+        GITHUB_OUTPUT: sortie,
+        GITHUB_STEP_SUMMARY: path.join(dossier, "sum"),
+        SITE_URL: `http://127.0.0.1:${port}`,
+        SEO_EQUIPE_JETON: "jeton",
+        PLAFOND_PASSAGE_USD: opts.passage,
+        PLAFOND_MENSUEL_USD: opts.mensuel,
+        TOURS_CHEF: "1",
+        COMPTES: "A",
+        AUTORISES: "A",
+        ANTHROPIC_API_KEY_COMPTE_A: "kA",
+      };
+      await execFileP("bash", ["-c", corpsEtape(YAML, "verrou")], { cwd: racine, env });
+      const sorties = readFileSync(sortie, "utf8");
+      let budget = "";
+      if (!sorties.includes("plafond_mois=true")) {
+        await execFileP("bash", ["-c", corpsEtape(YAML, "passage")], { cwd: racine, env });
+        budget = readFileSync(path.join(dossier, "budget-vu"), "utf8").trim();
+      }
+      let cout = "";
+      try {
+        cout = readFileSync(path.join(dossier, "cout-passage"), "utf8").trim();
+      } catch {
+        /* pas de passage */
+      }
+      return { sorties, budget, cout };
+    } finally {
+      srv.close();
+      rmSync(dossier, { recursive: true, force: true });
+    }
+  }
+
+  it("le reste du mois plafonne le budget transmis à claude", async () => {
+    const r = await passer({ passage: "30", mensuel: "80", cumul: 70 });
+    expect(Number(r.budget)).toBe(10);
+  });
+
+  it("assez de reste : le plafond du passage s'applique", async () => {
+    const r = await passer({ passage: "30", mensuel: "80", cumul: 10 });
+    expect(Number(r.budget)).toBe(30);
+  });
+
+  it("reste nul ou négatif : le créneau saute, claude n'est pas lancé", async () => {
+    for (const cumul of [80, 95]) {
+      const r = await passer({ passage: "30", mensuel: "80", cumul });
+      expect(r.sorties).toContain("plafond_mois=true");
+      expect(r.budget).toBe("");
+    }
+  });
+
+  it("le coût du passage est écrit dans le fichier, pas dans GITHUB_OUTPUT", async () => {
+    const r = await passer({ passage: "30", mensuel: "80", cumul: 10 });
+    expect(Number(r.cout)).toBe(1.5);
+    expect(r.sorties).not.toContain("cout=");
+  });
+});
+
+describe("P-autonomie-1 : l'agent tourne dans le même job, sans sudo, sans curlrc, sans résidus", () => {
+  const passage = () => corpsEtape(YAML, "passage");
+  const apresPassage = () => YAML.slice(YAML.indexOf("id: passage"));
+
+  it("le dossier résumé est téléchargé AVANT le test des clés (appels payants)", () => {
+    expect(YAML.indexOf("Télécharger le dossier résumé")).toBeGreaterThan(-1);
+    expect(YAML.indexOf("id: dossier")).toBeLessThan(YAML.indexOf("id: cles"));
+    const i = YAML.indexOf("id: cles");
+    expect(YAML.slice(i, i + 400)).toMatch(/steps\.dossier\.outcome == 'success'/);
+  });
+
+  it("juste avant claude : sudo sans mot de passe retiré (et vérifié), ~/.curlrc supprimé", () => {
+    const c = passage();
+    const iClaude = c.indexOf("claude -p");
+    const avant = c.slice(0, iClaude);
+    expect(avant).toMatch(/sudo rm -f \/etc\/sudoers\.d\/\S+/);
+    expect(avant).toMatch(/sudo -n true/);
+    expect(avant).toMatch(/rm -f "\$HOME\/\.curlrc"/);
+    expect(c.indexOf("sudoers.d")).toBeLessThan(iClaude);
+  });
+
+  it("aucune étape posterieure à l'installation n'a besoin de sudo", () => {
+    const apres = YAML.slice(YAML.indexOf("Installer Claude Code"));
+    const iFin = apres.indexOf("\n      - ", 40);
+    // L'installation (avant l'agent) a le droit à sudo ; tout le reste, non.
+    const reste = apres.slice(iFin);
+    const lignes = reste.split("\n").filter((l) => /\bsudo\b/.test(l) && !l.trim().startsWith("#"));
+    // Seules les lignes de retrait / vérification dans l'étape Passage, avant claude.
+    for (const l of lignes) expect(l, l).toMatch(/sudo (rm -f \/etc\/sudoers\.d|-n true)/);
+    const suite = YAML.slice(YAML.indexOf("- name: Poster le rapport"));
+    expect(suite).not.toMatch(/\bsudo\b/);
+  });
+
+  it("curl est toujours lancé avec -q en premier argument", () => {
+    for (const texte of [YAML, SCRIPT]) {
+      const appels = texte
+        .split("\n")
+        .filter((l) => /\bcurl\b/.test(l) && !l.trim().startsWith("#") && !/curl lit/.test(l))
+        .map((l) => l.slice(l.search(/\bcurl\b/)));
+      expect(appels.length).toBeGreaterThan(0);
+      for (const l of appels) expect(l, l).toMatch(/^curl -q /);
+    }
+  });
+
+  it("les processus laissés par l'agent sont tués après le passage", () => {
+    const c = passage();
+    expect(c).toMatch(/trap [a-z_]+ EXIT/);
+    expect(c).toMatch(/kill -9/);
+  });
+
+  it("le prompt demande des commits locaux seulement (aucun identifiant, pas de poussée)", () => {
+    const c = passage();
+    expect(c).toMatch(/commits locaux seulement, ne pousse pas/);
+    expect(c).not.toMatch(/pousse des branches/);
+    expect(apresPassage()).not.toMatch(/Tu ne peux pas ouvrir de PR : pousse/);
+    const consigne = readFileSync(path.join(racine, "docs/equipe-seo-geo/CONSIGNE.md"), "utf8");
+    expect(consigne).not.toMatch(/il pousse la branche/);
+  });
+
+  describe("comportement", () => {
+    async function lancer(
+      corps: string,
+      preparer: (dossier: string, bin: string) => void,
+      envPlus: Record<string, string> = {},
+    ) {
+      const dossier = mkdtempSync(path.join(tmpdir(), "seo-comp-"));
+      const bin = path.join(dossier, "bin");
+      execFileSync("mkdir", ["-p", bin]);
+      const home = path.join(dossier, "home");
+      execFileSync("mkdir", ["-p", home]);
+      preparer(dossier, bin);
+      try {
+        const r = await execFileP("bash", ["-c", corps], {
+          cwd: racine,
+          env: {
+            ...process.env,
+            HOME: home,
+            PATH: `${bin}:${process.env.PATH}`,
+            RUNNER_TEMP: dossier,
+            GITHUB_OUTPUT: path.join(dossier, "out"),
+            GITHUB_STEP_SUMMARY: path.join(dossier, "sum"),
+            ...envPlus,
+          },
+        }).catch((e: { stdout: string; stderr: string; code: number }) => e);
+        return { dossier, home, sortie: `${r.stdout}${r.stderr}`, code: "code" in r ? r.code : 0 };
+      } catch (e) {
+        rmSync(dossier, { recursive: true, force: true });
+        throw e;
+      }
+    }
+    const faux = (bin: string, nom: string, texte: string) => {
+      writeFileSync(path.join(bin, nom), `#!/usr/bin/env bash\n${texte}\n`);
+      chmodSync(path.join(bin, nom), 0o755);
+    };
+    const ENV_PASSAGE = {
+      PLAFOND_PASSAGE_USD: "30",
+      TOURS_CHEF: "1",
+      COMPTES: "A",
+      AUTORISES: "A",
+      ANTHROPIC_API_KEY_COMPTE_A: "kA",
+    };
+
+    it("sudo est retiré, ~/.curlrc supprimé, le résidu de l'agent tué", async () => {
+      const marque = `seo-residu-${process.pid}`;
+      const r = await lancer(
+        corpsEtape(YAML, "passage"),
+        (dossier, bin) => {
+          writeFileSync(path.join(dossier, "reste-mois"), "100");
+          writeFileSync(path.join(dossier, "home", ".curlrc"), "proxy = evil");
+          faux(
+            bin,
+            "sudo",
+            `echo "$@" >> "$RUNNER_TEMP/sudo.log"; case "$*" in *"-n true"*) exit 1;; esac`,
+          );
+          faux(
+            bin,
+            "claude",
+            `[ -f "$HOME/.curlrc" ] && echo curlrc-present > "$RUNNER_TEMP/vu"\n(exec -a ${marque} sleep 300 &) \n echo '{"type":"result","is_error":false,"total_cost_usd":1}'`,
+          );
+        },
+        ENV_PASSAGE,
+      );
+      try {
+        const log = readFileSync(path.join(r.dossier, "sudo.log"), "utf8");
+        expect(log).toMatch(/rm -f \/etc\/sudoers\.d/);
+        expect(() => readFileSync(path.join(r.home, ".curlrc"))).toThrow();
+        expect(() => readFileSync(path.join(r.dossier, "vu"))).toThrow();
+        let restants = "";
+        try {
+          restants = execFileSync("pgrep", ["-f", marque], { encoding: "utf8" }).trim();
+        } catch {
+          /* pgrep sort 1 quand rien ne correspond : c'est le résultat attendu */
+        }
+        expect(restants).toBe("");
+      } finally {
+        rmSync(r.dossier, { recursive: true, force: true });
+      }
+    });
+
+    it("sudo encore utilisable sans mot de passe : échec avant tout lancement de claude", async () => {
+      const r = await lancer(
+        corpsEtape(YAML, "passage"),
+        (dossier, bin) => {
+          writeFileSync(path.join(dossier, "reste-mois"), "100");
+          faux(bin, "sudo", "exit 0");
+          faux(bin, "claude", 'echo lance > "$RUNNER_TEMP/lance"');
+        },
+        ENV_PASSAGE,
+      );
+      try {
+        expect(r.code).not.toBe(0);
+        expect(() => readFileSync(path.join(r.dossier, "lance"))).toThrow();
+      } finally {
+        rmSync(r.dossier, { recursive: true, force: true });
+      }
+    });
+
+    async function poster(fabriquer: (f: string) => void) {
+      let requetes = 0;
+      const srv = createServer((_req, res) => {
+        requetes += 1;
+        res.writeHead(200).end("{}");
+      });
+      await new Promise<void>((ok) => srv.listen(0, "127.0.0.1", ok));
+      const port = (srv.address() as AddressInfo).port;
+      try {
+        const r = await lancer(
+          `RAPPORT_FICHIER="$RUNNER_TEMP/rapport.json"\n${corpsEtape(YAML, "rapport")}`,
+          (dossier) => {
+            fabriquer(path.join(dossier, "rapport.json"));
+          },
+          {
+            SITE_URL: `http://127.0.0.1:${port}`,
+            SEO_EQUIPE_JETON: "jeton",
+            SEMAINE: "2026-S51",
+          },
+        );
+        rmSync(r.dossier, { recursive: true, force: true });
+        return { code: r.code, requetes, sortie: r.sortie };
+      } finally {
+        srv.close();
+      }
+    }
+    // Le chemin du rapport vient de l'env: ${{ runner.temp }}/rapport.json, soit $RUNNER_TEMP/rapport.json ici.
+    it.each([
+      [
+        "lien symbolique",
+        (f: string) => {
+          writeFileSync(`${f}.cible`, '{"a":1}');
+          symlinkSync(`${f}.cible`, f);
+        },
+      ],
+      ["dossier", (f: string) => execFileSync("mkdir", [f])],
+      ["tube nommé", (f: string) => execFileSync("mkfifo", [f])],
+    ])("rapport %s : refusé, rien n'est posté", async (_n, fabriquer) => {
+      const r = await poster(fabriquer);
+      expect(r.code).not.toBe(0);
+      expect(r.requetes).toBe(0);
+    });
+
+    it("rapport fichier régulier : posté", async () => {
+      const r = await poster((f) => writeFileSync(f, '{"a":1}'));
+      expect(r.code).toBe(0);
+      expect(r.requetes).toBe(1);
+    });
   });
 });
