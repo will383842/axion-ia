@@ -98,6 +98,54 @@ describe("enregistrerDeploiement", () => {
     expect(b.update).toEqual({ succes: true, creeLe: expect.any(Date) });
   });
 
+  it("un échec après un succès sur le même SHA, run différent : deux lignes, l'échec reste visible", async () => {
+    const p = faux();
+    const env = { SEO_JOURNAL_DEPLOIEMENTS_ENABLED: "true" };
+    const ok = { sha: "abc12345", success: true, runId: "100", cible: "site" };
+    const ko = { sha: "abc12345", success: false, runId: "101", cible: "site" };
+    await enregistrerDeploiement(p as never, ok, env);
+    await enregistrerDeploiement(p as never, ko, env);
+    const [a, b] = p.seoDeploiement.upsert.mock.calls.map((c) => c[0]);
+    expect(a.where.cle).not.toBe(b.where.cle);
+    expect(b.update).toEqual({});
+    expect(b.create).toMatchObject({ succes: false, runId: "101" });
+  });
+
+  it("sur P2002 (course sur la clé unique), relance l'upsert une fois", async () => {
+    const p = faux();
+    p.seoDeploiement.upsert
+      .mockRejectedValueOnce(Object.assign(new Error("unique"), { code: "P2002" }))
+      .mockResolvedValueOnce({});
+    const r = await enregistrerDeploiement(p as never, ENTREE, {
+      SEO_JOURNAL_DEPLOIEMENTS_ENABLED: "true",
+    });
+    expect(r.issue).toBe("fait");
+    expect(p.seoDeploiement.upsert).toHaveBeenCalledTimes(2);
+  });
+
+  it("ne relance qu'une fois : deux P2002 de suite rendent « erreur »", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const p = faux();
+    p.seoDeploiement.upsert.mockRejectedValue(
+      Object.assign(new Error("unique"), { code: "P2002" }),
+    );
+    const r = await enregistrerDeploiement(p as never, ENTREE, {
+      SEO_JOURNAL_DEPLOIEMENTS_ENABLED: "true",
+    });
+    expect(r.issue).toBe("erreur");
+    expect(p.seoDeploiement.upsert).toHaveBeenCalledTimes(2);
+    warn.mockRestore();
+  });
+
+  it("ne relance pas pour une autre erreur", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const p = faux();
+    p.seoDeploiement.upsert.mockRejectedValue(new Error("P2021"));
+    await enregistrerDeploiement(p as never, ENTREE, { SEO_JOURNAL_DEPLOIEMENTS_ENABLED: "true" });
+    expect(p.seoDeploiement.upsert).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
+  });
+
   it("avale l'erreur de base en journalisant sans donnée", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const p = faux();

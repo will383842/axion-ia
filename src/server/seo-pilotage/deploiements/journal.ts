@@ -49,8 +49,8 @@ export async function enregistrerDeploiement(
 ): Promise<IssueJournal> {
   if (!journalActif(env)) return { issue: "saute", motif: "interrupteur_eteint" };
   if (env["DATABASE_URL"]?.includes("stub.invalid")) return { issue: "saute", motif: "build_stub" };
-  try {
-    await prisma.seoDeploiement.upsert({
+  const ecrire = () =>
+    prisma.seoDeploiement.upsert({
       where: { cle: cleDeploiement(e) },
       update: e.success ? { succes: true, creeLe: new Date() } : {},
       create: {
@@ -63,6 +63,14 @@ export async function enregistrerDeploiement(
         branche: e.branch ?? null,
       },
     });
+  try {
+    try {
+      await ecrire();
+    } catch (err) {
+      // P2002 : deux écritures concurrentes sur la même clé ; la ligne existe maintenant, l'upsert passe en `update`.
+      if ((err as { code?: unknown } | null)?.code !== "P2002") throw err;
+      await ecrire();
+    }
     return { issue: "fait" };
   } catch {
     // Sans donnée : ni SHA, ni message de la base.
