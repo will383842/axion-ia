@@ -1,5 +1,5 @@
 {
-  "total": 226,
+  "total": 225,
   "parFichier": {
     "src/app/[locale]/(admin)/[adminPrefix]/blog/BlogForm.tsx": 1,
     "src/app/[locale]/(admin)/[adminPrefix]/case-studies/CaseStudyForm.tsx": 1,
