@@ -29,6 +29,7 @@
 // tentait de COMPLÉTER un job dont il avait rendu le lock → erreurs « job not
 // in active state » (cf. bullmq/dist/esm/classes/worker.js : DelayedError est
 // intercepté et n'émet PAS l'event `failed`).
+import { lierTagsArticle } from "./lib-tags-article";
 import {
   doubleConditionPlan365Verifiee,
   verifierConditionsAvantPorte,
@@ -1719,24 +1720,7 @@ async function executePublishPipeline(
     // Catégorisation 2026-06-16 — persiste les tags générés par le LLM
     // (upsert ArticleTag par slug puis liens article↔tag). Fail-soft.
     if (generatedTags.length > 0) {
-      const tagIds: string[] = [];
-      for (const name of generatedTags) {
-        const tagSlug = slugify(name);
-        if (!tagSlug) continue;
-        const tag = await tx.articleTag.upsert({
-          where: { slug: tagSlug },
-          update: {},
-          create: { slug: tagSlug, nameFr: name, nameEn: name },
-          select: { id: true },
-        });
-        tagIds.push(tag.id);
-      }
-      if (tagIds.length > 0) {
-        await tx.articleTagOnArticle.createMany({
-          data: tagIds.map((tagId) => ({ articleId: a.id, tagId })),
-          skipDuplicates: true,
-        });
-      }
+      await lierTagsArticle(tx, a.id, generatedTags, slugify);
     }
 
     // Translation FR (en V1 — EN exclu doctrine v1.2).
