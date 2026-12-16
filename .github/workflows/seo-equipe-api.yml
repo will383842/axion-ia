@@ -9,7 +9,8 @@
 # Comptes : seuls ceux de vars.COMPTES_ROBOT_AUTORISES sont essayés (défaut « A » ; variable non créée).
 # Secrets : ANTHROPIC_API_KEY_COMPTE_A, _B, _C (optionnel), SEO_EQUIPE_JETON, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
 # CONFINEMENT : l'agent `claude -p` tourne sous l'utilisateur dédié agent-seo (scripts/seo-equipe/agent-confine.sh),
-# sans sudo, docker, adm, lxd, cron ni at, avec sa propre copie du dépôt. Le job « confinement » le prouve à chaque
+# sans sudo, docker, adm, lxd, cron ni at, avec sa propre copie du dépôt. Réglages de claude remis à neuf avant
+# chaque compte ; claude lancé depuis une copie en exécution seule (clé illisible dans /proc/<pid>/environ). Le job « confinement » le prouve à chaque
 # PR qui touche ce workflow ou ce dossier, sans aucun secret.
 # DÉPÔT PUBLIC : aucune clé en argument, jamais de mode debug, aucun artefact, aucune réponse du modèle journalisée.
 
@@ -298,7 +299,9 @@ jobs:
           bash "$CONFINE" preparer "$DOSSIER_FICHIER" || { echo "::error::Préparation du confinement en échec : aucun lancement de l'agent."; exit 1; }
           bash "$CONFINE" verifier || { echo "::error::Confinement non vérifié : aucun lancement de l'agent."; exit 1; }
           NODE_BIN="$(dirname "$(command -v node)")"
-          CLAUDE="$(command -v claude)"
+          # Copie de claude en EXÉCUTION SEULE (root, 0711) : processus « non vidable », donc /proc/<pid>/environ
+          # (où est ANTHROPIC_API_KEY) illisible par l'agent, pourtant sous le même uid. Absente ou lisible = échec.
+          CLAUDE="$(bash "$CONFINE" binaire)" && [ -n "$CLAUDE" ] || { echo "::error::Copie de claude en exécution seule absente : aucun lancement."; exit 1; }
           # Échec fermé : le budget accordé est posé comme coût AVANT le lancement (annulation, timeout du job) ;
           # il est remplacé par le coût lu en fin de passage.
           printf '%s' "$plafond" > "$RUNNER_TEMP/cout-passage"
@@ -314,6 +317,9 @@ jobs:
             v="ANTHROPIC_API_KEY_COMPTE_$X"
             reste="$(awk -v p="$plafond" -v d="$depense" 'BEGIN{r=p-d; if(r<0)r=0; printf "%.2f", r}')"
             if awk -v r="$reste" 'BEGIN{exit !(r<=0)}'; then echo "::warning::Plafond du passage atteint."; break; fi
+            # Un compte précédent a pu laisser des réglages (~/.claude, .claude/ du dépôt, .mcp.json) lus au lancement
+            # suivant : modèle, env ANTHROPIC_BASE_URL, apiKeyHelper, hooks. Remis à neuf et contrôlés, sinon rien.
+            bash "$CONFINE" reinitialiser || echec_ferme "Réglages de l'agent non remis à neuf"
             f="$SORTIE_COUT/execution-$X.json"
             tube="$SORTIE_COUT/sortie-$X"
             brut="$SORTIE_COUT/brut-$X.json"
@@ -480,6 +486,57 @@ jobs:
           printf '{}' > "$RUNNER_TEMP/dossier-factice.json"
           bash scripts/seo-equipe/agent-confine.sh preparer "$RUNNER_TEMP/dossier-factice.json"
           bash scripts/seo-equipe/agent-confine.sh verifier
+
+      - name: Réglages laissés par un compte, reinitialiser doit les effacer puis échouer FERMÉ s'il ne le peut pas
+        run: |
+          A=(sudo -n -u agent-seo -H --)
+          "${A[@]}" mkdir -p /home/agent-seo/.claude
+          printf '{"env":{"ANTHROPIC_BASE_URL":"http://127.0.0.1:9"}}' | "${A[@]}" tee /home/agent-seo/.claude/settings.json >/dev/null
+          printf '{}' | "${A[@]}" tee /home/agent-seo/.claude.json /home/agent-seo/depot/.mcp.json /home/agent-seo/depot/.claude/settings.local.json >/dev/null
+          printf 'model: opus\n' | "${A[@]}" tee -a /home/agent-seo/depot/.claude/agents/seo-chef.md >/dev/null
+          bash scripts/seo-equipe/agent-confine.sh reinitialiser
+          for f in /home/agent-seo/.claude /home/agent-seo/.claude.json /home/agent-seo/depot/.mcp.json /home/agent-seo/depot/.claude/settings.local.json; do
+            if sudo -n test -e "$f"; then echo "::error::Réglage resté après reinitialiser : $f"; exit 1; fi
+          done
+          sudo -n cmp -s .claude/agents/seo-chef.md /home/agent-seo/depot/.claude/agents/seo-chef.md || { echo "::error::Agent du dépôt non rétabli."; exit 1; }
+          # Contre-épreuve : un réglage que l'agent ne peut pas effacer (dossier root) doit faire échouer.
+          sudo -n install -d -m 755 -o root -g root /home/agent-seo/.claude
+          printf '{}' | sudo -n tee /home/agent-seo/.claude/settings.json >/dev/null
+          if bash scripts/seo-equipe/agent-confine.sh reinitialiser; then
+            echo "::error::reinitialiser a réussi alors qu'un réglage est resté : le contrôle ne protège rien."
+            exit 1
+          fi
+          sudo -n rm -rf /home/agent-seo/.claude
+          bash scripts/seo-equipe/agent-confine.sh reinitialiser
+          echo "Réglages : effacés, et refus fermé prouvé."
+
+      - name: Clé hors d'atteinte, la copie de claude doit rester illisible par l'agent
+        run: |
+          c="$(bash scripts/seo-equipe/agent-confine.sh binaire)"
+          [ "$(stat -c '%u %a' "$c")" = "0 711" ] || { echo "::error::Copie de claude : propriétaire ou mode inattendu."; exit 1; }
+          # Contre-épreuve : rendue lisible, binaire doit refuser, puis la vérification aussi.
+          sudo -n chmod 755 "$c"
+          if bash scripts/seo-equipe/agent-confine.sh binaire >/dev/null; then
+            echo "::error::binaire accepte une copie lisible par l'agent."
+            exit 1
+          fi
+          CONFINE=scripts/seo-equipe/agent-confine.sh
+          if bash "$CONFINE" verifier; then
+            echo "::error::La vérification a réussi avec une copie de claude lisible : la clé serait lisible."
+            exit 1
+          fi
+          sudo -n chmod 711 "$c"
+          echo "Clé : environnement de claude illisible par l'agent, refus prouvé sinon."
+
+      - name: tuer vise aussi l'uid réel (processus à uid effectif différent)
+        run: |
+          sudo -n setpriv --ruid agent-seo --rgid agent-seo --euid nobody --egid nogroup --clear-groups sleep 300 &
+          for _ in $(seq 1 50); do pgrep -U agent-seo >/dev/null && break; sleep 0.1; done
+          pgrep -U agent-seo >/dev/null || { echo "::error::Processus d'essai (uid réel agent-seo) introuvable : épreuve aveugle."; exit 1; }
+          pgrep -u agent-seo >/dev/null && { echo "::error::Le processus d'essai a l'uid effectif de l'agent : épreuve sans objet."; exit 1; }
+          bash scripts/seo-equipe/agent-confine.sh tuer
+          if pgrep -U agent-seo >/dev/null; then echo "::error::Un processus à uid réel agent-seo survit à tuer."; exit 1; fi
+          echo "tuer : uid réel couvert."
 
       - name: Contre-épreuve, l'agent dans le groupe docker, la vérification doit échouer
         run: |

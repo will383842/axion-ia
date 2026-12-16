@@ -8,8 +8,18 @@
 #
 #   agent-confine.sh preparer <dossier_resume>   crée le compte, ferme RUNNER_TEMP, copie le dépôt, entree/ sortie/
 #   agent-confine.sh verifier                    FERMÉ PAR DÉFAUT : toute écriture ou lecture possible = échec
-#   agent-confine.sh tuer                        pkill -9 de TOUS ses processus, en boucle, jusqu'à n'en voir aucun
+#   agent-confine.sh binaire                     chemin de la copie « exécution seule » de claude (vérifiée)
+#   agent-confine.sh reinitialiser               avant CHAQUE lancement : réglages de claude remis à neuf, contrôlés
+#   agent-confine.sh tuer                        pkill -9 de TOUS ses processus (uid effectif ET réel), en boucle
 #   agent-confine.sh nettoyer [destination]      tue tout, verrouille le compte, relit le rapport SOUS l'uid agent
+#
+# RISQUE RESTANT (clé du passage) : elle n'est plus lisible dans /proc/<pid>/environ (copie de claude en exécution
+# seule), mais elle reste dans la MÉMOIRE de claude ; seuls yama (ptrace_scope >= 1, vérifié) et l'état « non
+# vidable » en interdisent la lecture à l'agent. L'agent garde le réseau : il peut faire dépenser claude lui-même
+# (compté dans total_cost_usd, borné par --max-budget-usd). Une branche locale qui versionne un .claude/ modifié et
+# qu'il extrait PENDANT un passage peut encore être relue en cours de route : la remise à neuf n'agit qu'entre deux
+# lancements. Filet hors dépôt recommandé : une limite de dépense par espace de travail de la console Anthropic
+# pour chaque clé de compte.
 #
 # Dépôt public : aucun secret, aucun montant, jamais `set -x`. Le script tourne sous l'uid du runner et appelle
 # `sudo -n` pour ce qui exige root ; rien n'est lu dans un dossier de l'agent sans passer par son uid.
@@ -22,6 +32,16 @@ DEPOT="$HOME_AGENT/depot"
 ENTREE="$HOME_AGENT/entree"
 SORTIE="$HOME_AGENT/sortie"
 COMME_AGENT=(sudo -n -u "$U" -H --)
+# Copie de claude en EXÉCUTION SEULE (root, 0711) et réglages de référence du dépôt (root, lecture pour tous).
+# Un binaire que son propre uid ne peut pas lire rend le processus « non vidable » : /proc/<pid>/environ (où est la
+# clé du passage) appartient alors à root, et l'agent, sous le même uid que claude, ne peut plus le lire.
+LIB_AGENT="${AGENT_CONFINE_LIB:-/usr/local/lib/agent-seo}"
+CLAUDE_CONFINE="$LIB_AGENT/claude"
+REGLAGES_REF="$LIB_AGENT/reglages-depot"
+# Réglages qu'un compte peut laisser au suivant (coût : modèle, agents ; destination : env ANTHROPIC_BASE_URL,
+# apiKeyHelper, hooks, serveurs MCP). Côté HOME de l'agent : effacés. Côté dépôt : rétablis depuis la référence.
+REGLAGES_HOME=(.claude .claude.json .claude.json.backup .config/claude CLAUDE.md CLAUDE.local.md)
+REGLAGES_DEPOT=(.claude .mcp.json CLAUDE.local.md)
 
 ko() {
   echo "::error::Confinement : $*"
@@ -52,24 +72,28 @@ refus_planificateur() {
   fi
 }
 
-# Tue TOUS les processus de l'agent : pkill -9 en boucle jusqu'à ce que pgrep n'en trouve plus aucun. Fermé
-# par défaut : un survivant après la dernière passe, ou un pgrep qui ne répond ni « trouvé » ni « aucun », est un
-# échec (l'appelant déclare alors le plafond par passage). Pas de `kill -1` lancé « sous l'agent » : un faux sudo
-# sous le même uid (essais) tuerait tout le reste.
+# Tue TOUS les processus de l'agent : pkill -9 en boucle jusqu'à ce que pgrep n'en trouve plus aucun, par uid
+# EFFECTIF (-u) et par uid RÉEL (-U) : un processus qui a changé d'uid effectif (binaire setuid) garde l'uid réel de
+# l'agent. Fermé par défaut : un survivant après la dernière passe, ou un pgrep qui ne répond ni « trouvé » ni
+# « aucun », est un échec (l'appelant déclare alors le plafond par passage). Pas de `kill -1` lancé « sous
+# l'agent » : un faux sudo sous le même uid (essais) tuerait tout le reste.
 tuer() {
-  local i rc
+  local i rc_e rc_r
   if ! id -u "$U" >/dev/null 2>&1; then
     return 0
   fi
   for i in $(seq 1 300); do
     sudo -n pkill -9 -u "$U" >/dev/null 2>&1
+    sudo -n pkill -9 -U "$U" >/dev/null 2>&1
     pgrep -u "$U" >/dev/null 2>&1
-    rc=$?
-    [ "$rc" = "1" ] && return 0
-    [ "$rc" = "0" ] || break
+    rc_e=$?
+    pgrep -U "$U" >/dev/null 2>&1
+    rc_r=$?
+    [ "$rc_e" = "1" ] && [ "$rc_r" = "1" ] && return 0
+    { [ "$rc_e" = "0" ] || [ "$rc_e" = "1" ]; } && { [ "$rc_r" = "0" ] || [ "$rc_r" = "1" ]; } || break
     sleep 0.1
   done
-  echo "::error::Des processus de $U survivent à pkill -9 (ou pgrep illisible)."
+  echo "::error::Des processus de $U survivent à pkill -9 (uid effectif ou réel), ou pgrep illisible."
   return 1
 }
 
@@ -128,7 +152,119 @@ preparer() {
     sudo -n find -H "$d" -maxdepth 1 ! -type l -perm /022 -exec chmod go-w {} + >/dev/null 2>&1
   done
   IFS="$IFS_AVANT"
+  # Copie de claude en exécution seule + réglages de référence du dépôt (copie root, hors de portée de l'agent).
+  local claude_src
+  claude_src="$(readlink -f "$(command -v claude 2>/dev/null || echo /nonexistent)" 2>/dev/null)"
+  if [ -z "$claude_src" ] || [ ! -f "$claude_src" ]; then
+    echo "::error::preparer : claude introuvable."
+    return 1
+  fi
+  # Un script (#!) ne marcherait pas en exécution seule : seul un binaire ELF est accepté.
+  if [ "$(head -c 4 -- "$claude_src" | od -An -c | tr -d ' ')" != '177ELF' ]; then
+    echo "::error::preparer : claude n'est pas un binaire ELF, la copie en exécution seule est impossible."
+    return 1
+  fi
+  sudo -n rm -rf --one-file-system -- "$LIB_AGENT" || return 1
+  sudo -n install -d -m 755 -o root -g root "$LIB_AGENT" "$REGLAGES_REF" || return 1
+  sudo -n install -m 711 -o root -g root "$claude_src" "$CLAUDE_CONFINE" || return 1
+  for s in "${REGLAGES_DEPOT[@]}"; do
+    if [ -e "$GITHUB_WORKSPACE/$s" ] && [ ! -L "$GITHUB_WORKSPACE/$s" ]; then
+      sudo -n cp -r --no-preserve=all -- "$GITHUB_WORKSPACE/$s" "$REGLAGES_REF/$s" || return 1
+    fi
+  done
+  sudo -n chown -R root:root "$REGLAGES_REF" || return 1
+  sudo -n chmod -R u=rwX,go=rX "$REGLAGES_REF" || return 1
   echo "Confinement préparé."
+}
+
+# Contrôle des réglages, FERMÉ PAR DÉFAUT, lu SOUS l'uid de l'agent (un lien ne mène qu'où l'agent peut aller) :
+# rien côté HOME, et côté dépôt exactement la référence (diff sans suivre les liens). Toute réponse douteuse = échec.
+controler_reglages() {
+  local s
+  ECHEC=0
+  if [ ! -d "$REGLAGES_REF" ] || [ -L "$REGLAGES_REF" ]; then
+    ko "réglages de référence absents ($REGLAGES_REF) : lancer preparer."
+    return 1
+  fi
+  if ! "${COMME_AGENT[@]}" /usr/bin/test -d "$DEPOT" || "${COMME_AGENT[@]}" /usr/bin/test -L "$DEPOT"; then
+    ko "copie du dépôt absente ou remplacée par un lien."
+    return 1
+  fi
+  for s in "${REGLAGES_HOME[@]}"; do
+    if "${COMME_AGENT[@]}" /usr/bin/test -e "$HOME_AGENT/$s" || "${COMME_AGENT[@]}" /usr/bin/test -L "$HOME_AGENT/$s"; then
+      ko "réglage resté dans le HOME de l'agent : ~/$s"
+    fi
+  done
+  for s in "${REGLAGES_DEPOT[@]}"; do
+    if [ -e "$REGLAGES_REF/$s" ]; then
+      "${COMME_AGENT[@]}" /usr/bin/diff -r --no-dereference -q -- "$REGLAGES_REF/$s" "$DEPOT/$s" >/dev/null 2>&1 ||
+        ko "réglage du dépôt différent de la référence : $s"
+    elif "${COMME_AGENT[@]}" /usr/bin/test -e "$DEPOT/$s" || "${COMME_AGENT[@]}" /usr/bin/test -L "$DEPOT/$s"; then
+      ko "réglage ajouté dans le dépôt : $s"
+    fi
+  done
+  [ "$ECHEC" = "0" ]
+}
+
+# Avant CHAQUE lancement de claude : plus aucun processus de l'agent, puis réglages effacés (HOME) ou rétablis
+# (dépôt) SOUS l'uid de l'agent (jamais root dans un dossier qu'il tient), puis contrôle. Échec = pas de lancement.
+reinitialiser() {
+  local s
+  if ! id -u "$U" >/dev/null 2>&1; then
+    echo "::error::reinitialiser : compte $U absent."
+    return 1
+  fi
+  tuer || return 1
+  for s in "${REGLAGES_HOME[@]}"; do
+    "${COMME_AGENT[@]}" /usr/bin/rm -rf --one-file-system -- "$HOME_AGENT/$s" >/dev/null 2>&1
+  done
+  for s in "${REGLAGES_DEPOT[@]}"; do
+    "${COMME_AGENT[@]}" /usr/bin/rm -rf --one-file-system -- "$DEPOT/$s" >/dev/null 2>&1
+    if [ -e "$REGLAGES_REF/$s" ]; then
+      "${COMME_AGENT[@]}" /usr/bin/cp -r --no-preserve=all -- "$REGLAGES_REF/$s" "$DEPOT/$s" >/dev/null 2>&1
+    fi
+  done
+  if ! controler_reglages; then
+    echo "::error::Réglages de l'agent non remis à neuf : aucun lancement."
+    return 1
+  fi
+  echo "Réglages de l'agent remis à neuf."
+}
+
+# Chemin de la copie de claude, seulement si elle est bien en exécution seule (root, 0711, illisible par l'agent).
+binaire() {
+  if [ -L "$CLAUDE_CONFINE" ] || [ ! -f "$CLAUDE_CONFINE" ] ||
+    [ "$(stat -c '%u %a' -- "$CLAUDE_CONFINE" 2>/dev/null)" != "0 711" ]; then
+    echo "::error::Copie de claude en exécution seule absente ou modifiée (lancer preparer)." >&2
+    return 1
+  fi
+  if "${COMME_AGENT[@]}" /usr/bin/test -r "$CLAUDE_CONFINE" >/dev/null 2>&1; then
+    echo "::error::La copie de claude est lisible par l'agent : la clé serait lisible dans son environnement." >&2
+    return 1
+  fi
+  printf '%s\n' "$CLAUDE_CONFINE"
+}
+
+# La clé du passage est dans l'environnement du processus claude. Preuve : un processus lancé sous l'agent avec une
+# variable canari, depuis la copie en exécution seule, a un /proc/<pid>/environ que l'agent NE lit PAS ; et la
+# sonde n'est pas aveugle : le même essai avec /usr/bin/sleep (lisible) DOIT être lu.
+environ_lisible() {
+  local prog="$1" pid lu rc=2 i
+  shift
+  # Entrée standard tenue ouverte (claude -p attend sa fin) : le processus vit le temps de la lecture.
+  "${COMME_AGENT[@]}" /usr/bin/env AXION_CANARI_CLE=canari-cle "$prog" "$@" < <(exec sleep 20) >/dev/null 2>&1 &
+  for i in $(seq 1 100); do
+    pid="$(pgrep -u "$U" -n -f -- "$prog" 2>/dev/null)" && [ -n "$pid" ] && break
+    sleep 0.1
+  done
+  if [ -n "${pid:-}" ]; then
+    sleep 1
+    lu="$("${COMME_AGENT[@]}" /usr/bin/cat "/proc/$pid/environ" 2>/dev/null | tr '\0' '\n')"
+    if printf '%s\n' "$lu" | grep -qx 'AXION_CANARI_CLE=canari-cle'; then rc=0; else rc=1; fi
+  fi
+  tuer >/dev/null 2>&1
+  wait 2>/dev/null
+  return "$rc"
 }
 
 verifier() {
@@ -181,6 +317,9 @@ verifier() {
     agent_peut_ecrire "$store" && ko "l'agent peut écrire dans le store pnpm."
   fi
   [ -e /opt/hostedtoolcache ] && agent_peut_ecrire /opt/hostedtoolcache && ko "l'agent peut écrire dans /opt/hostedtoolcache."
+  # Copie de claude, réglages de référence, réglages imposés (managed settings) : rien d'inscriptible.
+  agent_peut_ecrire "$LIB_AGENT" && ko "l'agent peut écrire dans $LIB_AGENT (copie de claude ou réglages de référence)."
+  agent_peut_ecrire /etc/claude-code && ko "l'agent peut écrire dans /etc/claude-code (réglages imposés)."
   local IFS_AVANT="$IFS"
   IFS=':'
   for d in $PATH; do
@@ -224,21 +363,38 @@ verifier() {
     *) ko "ptrace_scope de yama absent ou à 0 : l'agent pourrait réécrire la mémoire de claude." ;;
   esac
 
+  # Réglages : la copie fraîche doit déjà correspondre à la référence (AVANT tout lancement de claude, qui écrit
+  # son ~/.claude ; reinitialiser le refait avant chaque passage).
+  local echec_avant="$ECHEC"
+  controler_reglages || echec_avant=1
+  ECHEC="$echec_avant"
+
   # Les outils doivent se lancer pour l'agent (sinon le passage échouerait après coup, en dépense).
   node_bin="$(dirname "$(command -v node 2>/dev/null || echo /nonexistent/node)")"
-  claude_abs="$(command -v claude 2>/dev/null || true)"
   agent_path="$node_bin:/usr/local/bin:/usr/bin:/bin"
   for p in node git pnpm; do
     "${COMME_AGENT[@]}" /usr/bin/timeout 60 /usr/bin/env -C "$DEPOT" PATH="$agent_path" "$p" --version >/dev/null 2>&1 ||
       ko "$p ne se lance pas sous $U."
   done
-  if [ -z "$claude_abs" ]; then
-    ko "claude introuvable."
+  if ! claude_abs="$(binaire)" || [ -z "$claude_abs" ]; then
+    ko "copie de claude en exécution seule absente, modifiée ou lisible par l'agent."
   else
     "${COMME_AGENT[@]}" /usr/bin/timeout 60 /usr/bin/env -C "$DEPOT" PATH="$agent_path" CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1 "$claude_abs" --version >/dev/null 2>&1 ||
       ko "claude ne se lance pas sous $U."
   fi
 
+  # Clé dans l'environnement : illisible depuis la copie en exécution seule, lisible depuis un binaire ordinaire.
+  # 0 = lu, 1 = illisible, autre = processus jamais vu : seul « 1 » pour claude et « 0 » pour sleep passent.
+  local rc_env
+  environ_lisible /usr/bin/sleep 30
+  rc_env=$?
+  if [ "$rc_env" != "0" ]; then
+    ko "sonde d'environnement aveugle (environ d'un processus ordinaire de l'agent non lu, code $rc_env)."
+  elif [ -n "$claude_abs" ]; then
+    environ_lisible "$claude_abs" -p
+    rc_env=$?
+    [ "$rc_env" = "1" ] || ko "environnement de claude lisible par l'agent ou processus jamais vu (code $rc_env) : la clé du passage y serait lisible."
+  fi
   if [ "$ECHEC" = "0" ]; then
     echo "Confinement vérifié."
     return 0
@@ -294,7 +450,9 @@ case "${1:-}" in
   preparer) shift; preparer "$@" ;;
   verifier) verifier ;;
   tuer) tuer ;;
+  binaire) binaire ;;
+  reinitialiser) reinitialiser ;;
   nettoyer) shift; nettoyer "$@" ;;
-  *) echo "usage : agent-confine.sh preparer <dossier_resume> | verifier | tuer | nettoyer [destination]" >&2; exit 2 ;;
+  *) echo "usage : agent-confine.sh preparer <dossier_resume> | verifier | binaire | reinitialiser | tuer | nettoyer [destination]" >&2; exit 2 ;;
 esac
 exit $?
