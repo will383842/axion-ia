@@ -495,8 +495,8 @@ export function buildAdminNav(
     /**
      * Lot DS-20 — groupe « Apporteurs d'affaires » en sept entrées. Absent = la barre d'avant,
      * caractère pour caractère. Posé par le layout seulement quand `APPORTEUR_CONSOLE_V10_ENABLED`
-     * est allumé (cf. `entreesApporteursV10`) ; la palette ⌘K ne le passe jamais et trouve donc
-     * toutes les anciennes pages.
+     * est allumé (cf. `entreesApporteursV10`) ; la palette ⌘K reçoit la même valeur (IMP-17) et
+     * trouve toujours toutes les anciennes pages : celles sorties du rail gardent leur ligne.
      */
     readonly apporteursV10?: EntreesApporteursNav | undefined;
   } = {},
