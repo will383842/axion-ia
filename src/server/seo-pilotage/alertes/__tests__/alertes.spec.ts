@@ -325,6 +325,37 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
     echec = false;
     expect(await tacheAlertes(f.deps)).toMatchObject({ envoyees: 1 });
   });
+  it("envoi raté : aucun état écrit, l'alerte repart au passage suivant", async () => {
+    let echec = true;
+    const f = fabrique({
+      depense: async () => ({ jourUsd: 1.9, moisUsd: 0, plafondJourUsd: 2, plafondMoisUsd: 30 }),
+      envoyer: async () => {
+        if (echec) throw new Error("smtp");
+        return { messageId: "m3" };
+      },
+    });
+    // Base d'états en mémoire : lecture possible, toute écriture est comptée.
+    let stocke: unknown = null;
+    const upsert = vi.fn(async (a: { update: { value: unknown } }) => {
+      stocke = a.update.value;
+      return {};
+    });
+    const cfg = f.deps.prisma.contentGenConfig as unknown as Record<string, unknown>;
+    cfg["findUnique"] = vi.fn(async (a: { where: { key: string } }) =>
+      a.where.key === "exploration_stats_gsc" || a.where.key === "exploration_sondeur_robots"
+        ? null
+        : stocke === null
+          ? null
+          : { value: stocke },
+    );
+    cfg["upsert"] = upsert;
+    await expect(tacheAlertes(f.deps)).rejects.toThrow("smtp");
+    // Envoi raté : l'alerte n'est pas tenue pour envoyée, aucune écriture d'état.
+    expect(upsert).not.toHaveBeenCalled();
+    echec = false;
+    expect(await tacheAlertes(f.deps)).toMatchObject({ envoyees: 1 });
+    expect(f.envoyer).toHaveBeenCalledTimes(2);
+  });
   it("Redis illisible : on se tait", async () => {
     const f = fabrique({
       depense: async () => ({ jourUsd: 1.9, moisUsd: 0, plafondJourUsd: 2, plafondMoisUsd: 30 }),
