@@ -1,6 +1,6 @@
 // Nœuds JSON-LD de l'accueil v2027, construits à UN seul endroit (fonction pure, testable sans rendre la page).
 // Mêmes fabriques que l'ancienne page : WebPage, Service de la Journée IA (même objet que la landing), FAQPage
-// (même liste que le texte visible), graphe d'images ; en plus, l'ItemList des prestations (maquette, FICHE-SEO v4).
+// (même liste que le texte visible) ; en plus, l'ItemList des prestations (maquette, FICHE-SEO v4).
 // `Organization`, `WebSite` et `Person` restent émis par le layout : référencés par `@id`, jamais redéclarés.
 
 import { DATE_MISE_A_JOUR_JOURNEE_IA } from "@/content/journee-ia-commun";
@@ -11,7 +11,6 @@ import {
   SITE_URL,
   buildFaqJsonLd,
   buildItemListJsonLd,
-  buildPageImageGraphJsonLd,
   buildWebPageJsonLd,
   urlOgParDefaut,
 } from "@/lib/seo";
@@ -69,9 +68,7 @@ export function jsonLdAccueil2027() {
     dateModified: DATE_MISE_A_JOUR_JOURNEE_IA,
   });
 
-  const images = buildPageImageGraphJsonLd({ locale: "fr", path: "/" });
-
-  return images
-    ? [webPage, service, prestations, faq, images]
-    : [webPage, service, prestations, faq];
+  // Pas de graphe d'images : celui de l'ancienne page décrit ses photos (Unsplash, AVIF), absentes de la nouvelle
+  // version ; l'image de la page est `primaryImageOfPage` (carte d'aperçu).
+  return [webPage, service, prestations, faq];
 }

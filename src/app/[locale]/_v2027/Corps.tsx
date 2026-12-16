@@ -45,22 +45,11 @@ function avecLiens(r: string): ReactNode[] {
 }
 
 export async function CorpsAccueil2027() {
-  // Équipe publiée (base absente ou stub : liste vide, la carte de repli est une image).
+  // Équipe publiée, même lecture que l'ancienne page (base absente ou stub : liste vide).
   const fiches = await lireEquipeAccueil();
+  // Une seule carte : le composant existant, non modifié. Aucune fiche publiée (base absente ou vide) : pas de carte.
   const carte =
-    fiches.length > 0 ? (
-      <CarteFrance fiches={fiches} idTitre="t-france" pointsEnLiens />
-    ) : (
-      <img
-        className="carte-fond"
-        src="/refonte/pages/accueil/visuels/carte-france-fond.svg"
-        alt=""
-        width={1000}
-        height={1215}
-        loading="lazy"
-        decoding="async"
-      />
-    );
+    fiches.length > 0 ? <CarteFrance fiches={fiches} idTitre="t-france" pointsEnLiens /> : null;
   return (
     <CadrePage2027 cle="accueil">
       <FeuillePage2027 cle="accueil" />
@@ -1773,8 +1762,8 @@ export async function CorpsAccueil2027() {
         </div>
       </section>
       <section className="band sable" id="france" aria-labelledby="t-france">
-        <div className="in fr-grid">
-          <div className="carte-w">{carte}</div>
+        <div className={`in fr-grid${carte ? "" : "sans-carte"}`}>
+          {carte ? <div className="carte-w">{carte}</div> : null}
           <div className="fr-tx">
             <h2 className="h2" id="t-france">
               Chez vous, partout en <em className="acc">France</em>

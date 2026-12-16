@@ -145,6 +145,12 @@ describe("accueil v2027 : structure et SEO", () => {
       (n) => n["@type"] === "ItemList",
     ) as { itemListElement: unknown[] };
     expect(liste.itemListElement).toHaveLength(6);
+    // chaque nœud a un @type (aucun graphe imbriqué, aucun nœud sans type)
+    expect(
+      (jsonLdAccueil2027() as unknown as Array<Record<string, unknown>>).every(
+        (n) => typeof n["@type"] === "string" && !("@graph" in n),
+      ),
+    ).toBe(true);
   });
 
   it('le corps porte le marqueur data-refonte="2027" et la clé « accueil »', async () => {
