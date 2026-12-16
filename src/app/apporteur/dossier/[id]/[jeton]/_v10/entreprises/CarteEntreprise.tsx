@@ -108,7 +108,7 @@ export function CarteEntreprise({
                 className={`${l.montant ? "text-sage" : "text-fg-soft"} mt-1 flex items-center gap-2 text-[18px] font-bold`}
               >
                 {l.montant ? <Icone nom="coche" taille={18} /> : null}
-                <span>{l.texte}</span>
+                <span className={l.montant ? "whitespace-nowrap" : undefined}>{l.texte}</span>
               </span>
             ))}
           </span>

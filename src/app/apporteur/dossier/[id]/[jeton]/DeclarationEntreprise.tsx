@@ -93,6 +93,7 @@ export function DeclarationEntreprise({
   const [enCours, demarrer] = useTransition();
   const [erreur, setErreur] = useState<string | null>(null);
   const [recue, setRecue] = useState(false);
+  const [caseManquante, setCaseManquante] = useState(false);
   // Lot 4 : le prénom de la personne, si l'e-mail automatique est programmé.
   const [prenomContact, setPrenomContact] = useState<string | null>(null);
   const [denomination, setDenomination] = useState(prerempli?.denomination ?? "");
@@ -152,9 +153,13 @@ export function DeclarationEntreprise({
       return;
     }
     if (fd.get("prevenue") !== "on") {
-      setErreur(T.prevenueObligatoire);
+      // Case obligatoire : l'envoi est bloqué, la faute est dite à côté de la case et le focus y va.
+      setErreur(null);
+      setCaseManquante(true);
+      formulaire.querySelector<HTMLInputElement>('input[name="prevenue"]')?.focus();
       return;
     }
+    setCaseManquante(false);
     setErreur(null);
     demarrer(async () => {
       try {
@@ -298,9 +303,29 @@ export function DeclarationEntreprise({
           />
         </fieldset>
         <label className="flex items-start gap-3 text-[18px]">
-          <input type="checkbox" name="prevenue" required className="mt-1 h-5 w-5 shrink-0" />
+          <input
+            type="checkbox"
+            name="prevenue"
+            required
+            aria-required="true"
+            aria-invalid={caseManquante}
+            aria-describedby={caseManquante ? `${uid}-prevenue-err` : undefined}
+            onChange={(e) => {
+              if (e.target.checked) setCaseManquante(false);
+            }}
+            className="mt-1 h-5 w-5 shrink-0"
+          />
           <span>{T.prevenue}</span>
         </label>
+        {caseManquante ? (
+          <p
+            id={`${uid}-prevenue-err`}
+            role="alert"
+            className="text-error text-[18px] font-semibold"
+          >
+            {T.prevenueObligatoire}
+          </p>
+        ) : null}
         {erreur ? (
           <p
             role="alert"
