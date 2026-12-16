@@ -9,7 +9,7 @@
 import { dayKeyInParis } from "@/lib/calendar-grid";
 import { detecterInterditsSurface } from "@/lib/contenu/interdits-publication";
 import { FILE_RELECTURE_MAX } from "../chaine/journee";
-import { levenshteinSimilarity } from "../quality/dedup-guard";
+import { detecterDoublonSujet, type ContenuExistant } from "../quality/garde-doublon-sujet";
 import { evaluerSujetCible } from "../sujet-cible";
 import {
   budgetPermetUnArticle,
@@ -133,7 +133,19 @@ export function sujetsDus(
     .filter((s) => s.jourCible <= horizon && !dejaEnfiles.has(s.id))
     .filter((s) => remisEnJeu.has(s.id) || !estPerime(s, aujourdhui))
     .slice()
-    .sort((a, b) => (a.jourCible === b.jourCible ? a.n - b.n : a.jourCible < b.jourCible ? -1 : 1));
+    .sort(comparerSujets);
+}
+
+/**
+ * Liste prioritaire (titres 2027) AVANT le plan 365, dans l'ordre de la liste ; puis le plan par
+ * jour cible. Aucune limite n'est relevée : les deux listes partagent les mêmes places du jour.
+ */
+function comparerSujets(a: SujetPlan365, b: SujetPlan365): number {
+  const pa = a.prioritaire === true;
+  const pb = b.prioritaire === true;
+  if (pa !== pb) return pa ? -1 : 1;
+  if (pa) return a.n - b.n;
+  return a.jourCible === b.jourCible ? a.n - b.n : a.jourCible < b.jourCible ? -1 : 1;
 }
 
 /** Sujets au titre daté périmé, jamais enfilés, pas remis en jeu : à montrer en console. */
@@ -155,7 +167,7 @@ export function sujetsPerimes(
 export type RefusPreControle =
   | { readonly code: "regle_de_marque"; readonly detail: string }
   | { readonly code: "interdit_publication"; readonly detail: string }
-  | { readonly code: "doublon_publie"; readonly detail: string };
+  | { readonly code: "doublon_publie" | "doublon_en_file"; readonly detail: string };
 
 function normaliserTexte(t: string): string {
   return t
@@ -189,7 +201,11 @@ export function tacheDuSujet(s: SujetPlan365): string | null {
 export function preControleSujet(
   s: SujetPlan365,
   publies: ReadonlyArray<{ readonly titre: string; readonly slug: string }>,
-  opts: { readonly financementPublicAutorise: boolean },
+  opts: {
+    readonly financementPublicAutorise: boolean;
+    /** Contenus déjà en file (jobs non publiés) : un sujet ne double pas ce qui va sortir. */
+    readonly enFile?: ReadonlyArray<{ readonly titre: string; readonly slug: string }>;
+  },
 ): RefusPreControle | null {
   // 1. Règles de marque. `sans_lien_ia` est ignoré : filtre écrit pour le vivier automatique
   //    de mots-clés, pas pour un plan choisi (mesuré, plan § 7.2). Les autres raisons bloquent.
@@ -211,16 +227,18 @@ export function preControleSujet(
     const i = interdits[0]!;
     return { code: "interdit_publication", detail: `${i.champ}: ${i.code}` };
   }
-  // 3. Doublon avec un article publié.
-  const motCleNorm = normaliserTexte(s.motCle);
-  for (const p of publies) {
-    if (levenshteinSimilarity(s.question, p.titre) >= 0.85) {
-      return { code: "doublon_publie", detail: `titre proche de « ${p.slug} »` };
-    }
-    if (motCleNorm.length > 0 && ` ${normaliserTexte(p.slug)} `.includes(` ${motCleNorm} `)) {
-      return { code: "doublon_publie", detail: `mot-clé contenu dans « ${p.slug} »` };
-    }
-  }
+  // 3. Doublon ou cannibalisation d'un contenu publié ou déjà en file (garde étendue, mêmes règles
+  //    qu'avant l'écriture payante et avant la publication : `quality/garde-doublon-sujet`).
+  const corpus: ContenuExistant[] = [
+    ...publies.map((p) => ({ titre: p.titre, slug: p.slug, source: "publie" as const })),
+    ...(opts.enFile ?? []).map((p) => ({
+      titre: p.titre,
+      slug: p.slug,
+      source: "en_file" as const,
+    })),
+  ];
+  const doublon = detecterDoublonSujet({ titre: s.question, motCle: s.motCle }, corpus);
+  if (doublon) return { code: doublon.code, detail: doublon.detail };
   return null;
 }
 
@@ -275,6 +293,8 @@ export interface PortsPlan365 {
   /** Prend UNE des places du jour (compteur atomique, au plus `maxParJour`). */
   readonly prendreVerrouJour: (jour: string, maxParJour: number) => Promise<boolean>;
   readonly articlesPublies: () => Promise<ReadonlyArray<{ titre: string; slug: string }>>;
+  /** Contenus en file (jobs en attente, en cours ou en relecture, tous sujets confondus). */
+  readonly contenusEnFile?: () => Promise<ReadonlyArray<{ titre: string; slug: string }>>;
   readonly ecarter: (s: SujetPlan365, refus: RefusPreControle) => Promise<void>;
   readonly enfiler: (s: SujetPlan365) => Promise<"enfile" | "deja_present">;
   /** Rend la place du jour prise par `prendreVerrouJour` quand aucun job n'a été créé ni repris. */
@@ -346,7 +366,10 @@ async function signalerEtat(ports: PortsPlan365, plan: ReadonlyArray<SujetPlan36
   const fileTotale = await ports.compterFileRelectureTotale();
   const resume: ResumeEtatPlan = {
     ...(fileTotale >= FILE_RELECTURE_MAX_PLAN ? { fileRelectureTotale: fileTotale } : {}),
-    reportes: sujetsDus(plan, jour, enfiles, remis).filter((s) => s.jourCible < jour).length,
+    // La liste prioritaire attend par construction derrière la cadence : pas un « report ».
+    reportes: sujetsDus(plan, jour, enfiles, remis).filter(
+      (s) => s.jourCible < jour && s.prioritaire !== true,
+    ).length,
     perimes: sujetsPerimes(plan, jour, enfiles, remis).length,
     bloques: jobs.filter((j) => !diagnostiquerJobPlan(j).reprenable).length,
     enReprise: jobs.filter((j) => diagnostiquerJobPlan(j).reprenable).length,
@@ -399,6 +422,7 @@ async function tickInterne(
   // Lecture fermée AVANT le verrou : une erreur passagère ici fait lever le tick sans
   // avoir pris le jour (D2), rien n'est enfilé.
   const publies = await ports.articlesPublies();
+  const enFile = ports.contenusEnFile ? await ports.contenusEnFile() : [];
 
   const jour = jourParis(maintenant);
   if (!(await ports.prendreVerrouJour(jour, parJour))) {
@@ -417,7 +441,10 @@ async function tickInterne(
       }
     }
     for (const s of dus.slice(0, ESSAIS_PAR_TICK_MAX)) {
-      const refus = preControleSujet(s, publies, { financementPublicAutorise: false });
+      const refus = preControleSujet(s, publies, {
+        financementPublicAutorise: false,
+        enFile,
+      });
       if (refus) {
         await ports.ecarter(s, refus);
         ports.journal("plan365_ecarte", { id: s.id, code: refus.code, detail: refus.detail });

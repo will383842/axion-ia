@@ -1,0 +1,117 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const { jobsFind, articlesFind } = vi.hoisted(() => ({ jobsFind: vi.fn(), articlesFind: vi.fn() }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    contentGenJob: { findMany: jobsFind },
+    articleTranslation: { findMany: articlesFind },
+  },
+}));
+
+import { chercherDoublonSujet, estJobDuPlan } from "../controle-doublon-io";
+
+const AVANT = new Date("2026-12-16T10:00:00Z");
+
+beforeEach(() => {
+  jobsFind.mockReset();
+  articlesFind.mockReset();
+  articlesFind.mockResolvedValue([]);
+  jobsFind.mockResolvedValue([]);
+});
+
+describe("controle-doublon-io", () => {
+  it("reconnaît un job du plan à sa charge", () => {
+    expect(estJobDuPlan({ plan365: { id: "C490" } })).toBe(true);
+    expect(estJobDuPlan({ title: "x" })).toBe(false);
+  });
+
+  it("doublon d'un article publié (toutes dates) : trouvé", async () => {
+    articlesFind.mockResolvedValue([{ title: "Budget IA : le dossier", slug: "budget-ia" }]);
+    const d = await chercherDoublonSujet({
+      titre: "Budget IA : le dossier",
+      jobId: "j1",
+      jobCreeLe: AVANT,
+    });
+    expect(d?.code).toBe("doublon_publie");
+  });
+
+  it("doublon d'un job en file : trouvé ; le job lui-même et les plus récents sont exclus par la requête", async () => {
+    jobsFind.mockResolvedValue([{ inputPayload: { title: "Budget IA : le dossier" } }]);
+    const d = await chercherDoublonSujet({
+      titre: "Budget IA : le dossier",
+      jobId: "j1",
+      jobCreeLe: AVANT,
+    });
+    expect(d?.code).toBe("doublon_en_file");
+    const where = jobsFind.mock.calls[0]![0].where;
+    expect(where.id).toEqual({ not: "j1" });
+    expect(where.createdAt).toEqual({ lt: AVANT });
+    expect(where.status.in).toEqual(
+      expect.arrayContaining(["queued", "running", "needs_review", "approved", "publishing"]),
+    );
+    expect(where.status.in).not.toContain("published");
+  });
+
+  it("les news RSS en file (rssTitle) comptent aussi", async () => {
+    jobsFind.mockResolvedValue([{ inputPayload: { rssTitle: "Budget IA : le dossier" } }]);
+    const d = await chercherDoublonSujet({
+      titre: "Budget IA : le dossier",
+      jobId: "j1",
+      jobCreeLe: AVANT,
+    });
+    expect(d?.code).toBe("doublon_en_file");
+  });
+
+  it("sujet distinct : null", async () => {
+    articlesFind.mockResolvedValue([{ title: "Autre chose", slug: "autre" }]);
+    expect(
+      await chercherDoublonSujet({
+        titre: "Budget IA : le dossier",
+        jobId: "j1",
+        jobCreeLe: AVANT,
+      }),
+    ).toBeNull();
+  });
+
+  it("panne de lecture : échec ouvert (null), jamais une exception", async () => {
+    articlesFind.mockRejectedValue(new Error("db"));
+    expect(
+      await chercherDoublonSujet({ titre: "x y z w", jobId: "j1", jobCreeLe: AVANT }),
+    ).toBeNull();
+  });
+});
+
+describe("branchement : le contrôle est posé aux bons endroits, dans le bon ordre", () => {
+  const racine = join(__dirname, "../../../../..");
+  const lire = (f: string) => readFileSync(join(racine, f), "utf8");
+
+  it("rédaction : après le dedup pré-IA, AVANT le générateur payant", () => {
+    const s = lire("src/server/queue/workers/content-gen-worker.ts");
+    const garde = s.indexOf("chercherDoublonSujet({");
+    expect(garde).toBeGreaterThan(s.indexOf("await checkDedup({"));
+    expect(garde).toBeGreaterThan(-1);
+    expect(garde).toBeLessThan(s.indexOf("const generator = getGenerator(contentType)"));
+    expect(s.slice(garde, garde + 1200)).toContain('status: "cancelled"');
+  });
+
+  it("publication : après le contrôle du slug, AVANT toute écriture d'article", () => {
+    const s = lire("src/server/queue/workers/content-publish-worker.ts");
+    const garde = s.indexOf("chercherDoublonSujet({");
+    expect(garde).toBeGreaterThan(s.indexOf("[doublon de slug]"));
+    expect(garde).toBeLessThan(s.indexOf("prisma.$transaction"));
+    expect(s.slice(garde, garde + 1800)).toContain('status: "cancelled"');
+  });
+
+  it("choix du sujet : le port réel lit les contenus en file", () => {
+    expect(lire("src/server/content-gen/plan-365/plan-365-io.ts")).toContain(
+      "contenusEnFile: () => lireContenusEnFile({})",
+    );
+  });
+
+  it("le générateur lit le plan complet (liste prioritaire + plan 365)", () => {
+    const s = lire("src/server/queue/workers/content-orchestrator-worker.ts");
+    expect(s).toContain("tickPlan365(creerPortsPlan365(getContentGenQueue()), PLAN_COMPLET");
+  });
+});

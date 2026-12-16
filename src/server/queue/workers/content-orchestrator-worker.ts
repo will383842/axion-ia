@@ -48,7 +48,7 @@ import { readKillSwitchFailSafe } from "@/server/content-gen/config-store";
 import { publicationAutoPlan365Allumee } from "@/server/content-gen/plan-365/publication-auto";
 import { tickPlan365 } from "@/server/content-gen/plan-365/plan-365";
 import { creerPortsPlan365 } from "@/server/content-gen/plan-365/plan-365-io";
-import { PLAN_365 } from "@/server/content-gen/plan-365/donnees";
+import { PLAN_COMPLET } from "@/server/content-gen/plan-365/plan-complet";
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
 import { buildWeightedSequence } from "@/server/content-gen/scheduler/type-sequence";
 // Fix 2026-07-18 — resync des compteurs de campagne (failedCount/publishedCount).
@@ -940,7 +940,7 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
   try {
     // Ce que la reprise a déjà pris (allowedNow - globalRoom) est retiré de la place du plan.
     const placePlan365 = Math.max(0, allowedPlan365 - (allowedNow - globalRoom));
-    const r = await tickPlan365(creerPortsPlan365(getContentGenQueue()), PLAN_365, placePlan365);
+    const r = await tickPlan365(creerPortsPlan365(getContentGenQueue()), PLAN_COMPLET, placePlan365);
     globalRoom = Math.max(0, globalRoom - r.placesConsommees);
     if (r.issue !== "eteint") {
       console.log(`[orchestrator] plan365 ${r.issue}${r.id ? ` ${r.id}` : ""}`);
