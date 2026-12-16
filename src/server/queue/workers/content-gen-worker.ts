@@ -102,6 +102,7 @@ import {
   creerFicheRelecture,
   erreurNonRelancableOpenAI,
   plafondJobUsd,
+  coutAEnregistrerPourEchec,
   reprendreBrouillon,
   sauvegarderBrouillon,
   verifierBudgetJob,
@@ -2484,12 +2485,16 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     await logStepError(contentGenJobId, "error", errMsg, {
       error_name: err instanceof Error ? err.name : "Unknown",
     });
+    // Appels déjà payés avant l'échec : le coût du registre est inscrit sur le job (sinon la
+    // console affiche « Coût : — » alors que de l'argent est parti).
+    const coutEchecUsd = await coutAEnregistrerPourEchec(contentGenJobId, coutCumuleJobUsd);
     await prisma.contentGenJob.update({
       where: { id: contentGenJobId },
       data: {
         status: "failed",
         errorMessage: errMsg,
         completedAt: new Date(),
+        ...(coutEchecUsd !== undefined ? { costUsd: coutEchecUsd } : {}),
       },
     });
     // P1-17 — alerte batch fail : si 5 jobs failed consécutifs sur même type
