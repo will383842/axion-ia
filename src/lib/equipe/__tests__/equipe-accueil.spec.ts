@@ -22,6 +22,10 @@ vi.mock("../collaborateurs", () => ({
   listMapPoints: async () => lecture.points,
   lireNouveauxArrivants: async () => new Set<string>(),
 }));
+vi.mock("@/server/equipe/interrupteurs", () => ({
+  CLES_EQUIPE: { nouvelArrivant: "equipe.nouvel_arrivant" },
+  interrupteurEquipeActif: async () => false,
+}));
 
 import { lireEquipeAccueil } from "../carte-source";
 

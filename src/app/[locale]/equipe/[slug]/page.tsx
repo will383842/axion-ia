@@ -133,9 +133,13 @@ const ficheDuMembre = cache(async (slug: string, membre: MembrePublic) => {
   }
 });
 
-/** Contrat contresigné depuis moins de 60 jours, ni résilié ni effacé (règle unique : `nouvel-arrivant.ts`). Erreur : faux. */
+/**
+ * Contrat contresigné depuis moins de 60 jours, ni résilié ni effacé (règle unique : `nouvel-arrivant.ts`).
+ * Interrupteur `equipe.nouvel_arrivant` éteint ou erreur : faux.
+ */
 const membreNouvelArrivant = cache(async (slug: string): Promise<boolean> => {
   try {
+    if (!(await interrupteurEquipeActif(CLES_EQUIPE.nouvelArrivant))) return false;
     return (await lireNouveauxArrivants([slug])).has(slug);
   } catch {
     return false;

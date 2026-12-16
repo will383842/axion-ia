@@ -21,6 +21,7 @@ import { provisoiresDuDepartement, type ProvisoireDuDepartement } from "./provis
 import { filtrerFichesCarte, type FiltreCarte } from "./carte-filtre";
 import { construireHubEquipe, fichesCarteDepuisPoints, membresIndexablesEquipe } from "./hub";
 import type { FichePublique } from "./types";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
 import { ETIQUETTE_CARTE_COLLABORATEURS } from "./carte-etiquette";
 
@@ -35,6 +36,9 @@ export interface CarteCollaborateurs {
 
 /** Pose `nouvelArrivant: true` sur les fiches contresignées depuis moins de 60 jours ; les autres sont inchangées. */
 async function avecNouveauxArrivants(fiches: FichePublique[]): Promise<FichePublique[]> {
+  // Interrupteur `equipe.nouvel_arrivant` éteint (ou illisible) : aucune mention, aucune lecture.
+  if (!(await interrupteurEquipeActif(CLES_EQUIPE.nouvelArrivant).catch(() => false)))
+    return fiches;
   // Une lecture en échec ne fait jamais tomber la carte : sans la mention, la carte reste juste.
   const recents = await lireNouveauxArrivants(fiches.map((f) => f.slug)).catch(
     () => new Set<string>(),
