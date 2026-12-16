@@ -5,7 +5,7 @@ import { analyserJournalCaddy, verifierRobotParDnsInverse } from "../caddy";
 import { classerRobotExploration } from "../robots";
 import { instantaneEstPerime, tacheExploration } from "../tache";
 
-const ENV_OK = { CLOUDFLARE_API_TOKEN: "jeton-test", CLOUDFLARE_ZONE_ID: "zone-test" };
+const ENV_OK = { CLOUDFLARE_ANALYTICS_TOKEN: "jeton-test", CLOUDFLARE_ZONE_ID: "zone-test" };
 const NOW = () => new Date("2026-12-04T06:00:00Z");
 
 const groupes = (jour: string) => [

@@ -11,6 +11,7 @@
 import { JOURS_RELUS, URL_GRAPHQL_CLOUDFLARE, fenetreJours } from "../geo/robots-cloudflare";
 import { ROBOTS_IA } from "../geo/robots-ia";
 import { classerRobotExploration, type LigneExploration } from "./robots";
+import { jetonAnalytiqueCloudflare, RAISON_JETON_LECTURE_ABSENT } from "./jeton-cloudflare";
 
 const DELAI_MS = 20_000;
 const LIMITE_LIGNES = 10_000;
@@ -89,9 +90,12 @@ export async function collecterExplorationCloudflare(
   deps: DepsExplorationCloudflare = {},
 ): Promise<CollecteExploration> {
   const env = deps.env ?? process.env;
-  const jeton = env["CLOUDFLARE_API_TOKEN"];
+  const jeton = jetonAnalytiqueCloudflare(env);
   const zone = env["CLOUDFLARE_ZONE_ID"];
-  if (!jeton || !zone) {
+  if (!jeton) {
+    return { statut: "indisponible", raison: RAISON_JETON_LECTURE_ABSENT };
+  }
+  if (!zone) {
     return { statut: "indisponible", raison: "Jeton ou zone Cloudflare non configurés." };
   }
   if (env["DATABASE_URL"]?.includes("stub.invalid")) {

@@ -9,7 +9,7 @@ import { categorieGaspillage, partGaspillee, pagesSansPassage } from "../gaspill
 import { blocageCouvreUnePage, construirePropositions } from "../propositions";
 import { tacheExplorationDossiers } from "../tache-dossiers";
 
-const ENV_OK = { CLOUDFLARE_API_TOKEN: "jeton-test", CLOUDFLARE_ZONE_ID: "zone-test" };
+const ENV_OK = { CLOUDFLARE_ANALYTICS_TOKEN: "jeton-test", CLOUDFLARE_ZONE_ID: "zone-test" };
 const NOW = () => new Date("2026-12-07T06:00:00Z");
 const ADMIN = "admin-secret-x1";
 const UA_G = "Mozilla/5.0 Googlebot/2.1";
