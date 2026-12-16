@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHANTELOUP_LES_VIGNES_COPY: VilleCopy = {
   pitchFr:
-    "Chanteloup-les-Vignes (78), commune des bords de Seine entre Poissy et Conflans-Sainte-Honorine, compte plus de 10 800 habitants. TPE artisanat BTP, PME services et maintenance, commerces de quartier, professions libérales, restauration rapide. Axion-IA y travaille avec les organisations du territoire.",
+    "Chanteloup-les-Vignes (78), commune des bords de Seine entre Poissy et Conflans-Sainte-Honorine, compte plus de 10 800 habitants. TPE artisanat BTP, PME services et maintenance, commerces de quartier, professions libérales, restauration rapide. Axion-IA.com y travaille avec les organisations du territoire.",
   pitchEn:
-    "Chanteloup-les-Vignes (78), commune des bords de Seine entre Poissy et Conflans-Sainte-Honorine, compte plus de 10 800 habitants. TPE artisanat BTP, PME services et maintenance, commerces de quartier, professions libérales, restauration rapide. Axion-IA y travaille avec les organisations du territoire.",
+    "Chanteloup-les-Vignes (78), commune des bords de Seine entre Poissy et Conflans-Sainte-Honorine, compte plus de 10 800 habitants. TPE artisanat BTP, PME services et maintenance, commerces de quartier, professions libérales, restauration rapide. Axion-IA.com y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chanteloup-les-Vignes (78). Nous accompagnons TPE et PME : artisans BTP, PME services et maintenance, commerçants de quartier, professions libérales, restaurateurs. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chanteloup-les-Vignes (78). Nous accompagnons TPE et PME : artisans BTP, PME services et maintenance, commerçants de quartier, professions libérales, restaurateurs. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chanteloup-les-Vignes (78). Nous accompagnons TPE et PME : artisans BTP, PME services et maintenance, commerçants de quartier, professions libérales, restaurateurs. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chanteloup-les-Vignes (78). Nous accompagnons TPE et PME : artisans BTP, PME services et maintenance, commerçants de quartier, professions libérales, restaurateurs. Audit sur place sur mesure.",
   seoHook: "services maintenance & commerce quartier",
   ecosystemFr:
     "Chanteloup-les-Vignes est une commune des bords de Seine entre Poissy et Conflans-Sainte-Honorine, bénéficiant du programme de renouvellement urbain ANRU. Tissu TPE artisanat BTP, PME services et maintenance, commerces de quartier, professions libérales.",
@@ -48,8 +48,8 @@ export const CHANTELOUP_LES_VIGNES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Chanteloup-les-Vignes et boucle de Seine ?",
-      a: "Oui, Axion-IA intervient à Chanteloup-les-Vignes et dans la boucle de Seine (Poissy, Conflans-Sainte-Honorine, Cergy-Pontoise).",
+      q: "Axion-IA.com intervient-il à Chanteloup-les-Vignes et boucle de Seine ?",
+      a: "Oui, Axion-IA.com intervient à Chanteloup-les-Vignes et dans la boucle de Seine (Poissy, Conflans-Sainte-Honorine, Cergy-Pontoise).",
     },
     {
       q: "Travaillez-vous avec les TPE artisans BTP de Chanteloup ?",

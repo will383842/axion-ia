@@ -133,7 +133,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     painStatement:
       "Vous êtes expert-comptable et vous voulez intégrer l'IA dans votre pratique, mais vous ne savez pas par où commencer sans prendre de risque.",
     benefitMeasured:
-      "En une journée 1-to-1, définir votre feuille de route IA personnelle et tester les 2 premiers outils sur vos vrais dossiers.",
+      "En une journée 1-to-1, définir votre feuille de route IA personnelle et essayer les 2 premiers outils sur deux tâches de votre activité.",
     beforeScenario:
       "Vous lisez des articles sur l'IA comptable depuis 6 mois. Vous avez testé 2-3 outils mais rien n'a vraiment collé avec votre façon de travailler.",
     afterScenario:
@@ -805,7 +805,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
       "trésorerie",
     ],
     objection:
-      "Le coaching c'est pour les start-up parisiennes, pas pour un patron de boîte du bâtiment comme moi.",
+      "Le coaching c'est pour les start-up parisiennes, pas pour un dirigeant d'entreprise du bâtiment comme moi.",
     objectionReply:
       "On part de vos chantiers et de vos devis réels, pas de théorie. Une journée 1-to-1 calée sur votre agenda, prolongeable en coaching régulier — et vous gagnez du temps dès la première session.",
     kpiLabel: "heures/semaine de dirigeant récupérées sur le chiffrage",
@@ -1019,7 +1019,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     painStatement:
       "Vous êtes avocat ou notaire associé et vous voulez intégrer l'IA à votre pratique, mais pas au prix du secret professionnel ni d'une erreur dans un acte.",
     benefitMeasured:
-      "En une journée 1-to-1, définir votre feuille de route IA personnelle et tester 2 outils sur vos vrais dossiers — recherche et rédaction — sans exposer aucune donnée client.",
+      "En une journée 1-to-1, définir votre feuille de route IA personnelle et essayer 2 outils sur deux tâches de votre activité — recherche et rédaction — sans exposer aucune donnée client.",
     beforeScenario:
       "Vous êtes associé d'une étude notariale. Vous avez testé un ou deux outils sur des actes types, mais sans savoir s'ils respectent le secret professionnel ni jusqu'où vous pouvez leur confier un dossier.",
     afterScenario:
@@ -1036,7 +1036,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     ],
     objection: "Je n'ai pas le temps pour du coaching, mes dossiers passent avant.",
     objectionReply:
-      "Une journée 1-to-1 calée sur vos disponibilités, prolongeable en coaching régulier. Elle vise les tâches les plus chronophages — recherche et trames — pour vous rendre du temps dès le départ.",
+      "Une journée 1-to-1 calée sur vos disponibilités, prolongeable en coaching régulier. Elle vise les tâches les plus chronophages — recherche et trames — pour alléger votre quotidien dès le départ.",
     kpiLabel: "heures de recherche et de rédaction récupérées par semaine",
     typicalBudgetSignal: "Moins cher qu'un abonnement annuel à une base documentaire juridique",
   },
@@ -1293,7 +1293,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     ],
     objection: "Une heure, c'est trop court pour que ça change quoi que ce soit à mon entreprise.",
     objectionReply:
-      "Une heure suffit pour repérer le gros gisement de temps perdu et le premier outil à mettre en place. Pas de blabla, du concret.",
+      "Une heure suffit pour repérer le premier gain à aller chercher et l'outil qui le permet à mettre en place. Pas de blabla, du concret.",
     kpiLabel: "heures/semaine récupérées sur l'administratif",
     typicalBudgetSignal: "Moins qu'une demi-journée de votre temps facturé client",
   },

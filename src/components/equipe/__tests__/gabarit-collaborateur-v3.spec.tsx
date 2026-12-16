@@ -172,9 +172,9 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
     const attendu: Array<[number, string]> = [
       [1, "Camille, collaboratrice Axion-IA.com à Lyon"],
       [2, "Comment se passe la mise en relation"],
-      [3, "1. Vous écrivez à Camille depuis cette page"],
-      [3, "2. Axion-IA.com vous envoie aussitôt un e-mail pour réserver une visio"],
-      [3, "3. Axion-IA.com étudie votre besoin, fait la proposition et réalise le travail"],
+      [3, "1. Vous écrivez à Camille"],
+      [3, "2. Axion-IA.com reçoit votre message et vous répond"],
+      [3, "3. Axion-IA.com étudie le besoin, fait la proposition et réalise le travail"],
       [2, "Qui est Camille ?"],
       [2, "Ce qu'Axion-IA.com réalise pour les entreprises"],
       [3, "La Journée IA"],
@@ -194,7 +194,7 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       [2, "Ce que Camille entend sur le terrain"],
       [2, "Pourquoi Camille a choisi de travailler avec Axion-IA.com"],
       [2, "Axion-IA.com partout en France"],
-      [2, "Écrire à Camille ou réserver une visio"],
+      [2, "Écrire à Camille"],
       [2, "Qui dirige Axion-IA.com"],
       [2, "Devenir collaborateur d'Axion-IA.com"],
     ];
@@ -221,7 +221,7 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       .map(([, t]) => t);
     const services = h2.indexOf("Ce qu'Axion-IA.com réalise pour les entreprises");
     expect(h2.indexOf(FAQ)).toBeGreaterThan(services);
-    const appel = h2.indexOf("Écrire à Camille ou réserver une visio");
+    const appel = h2.indexOf("Écrire à Camille");
     expect(appel).toBeGreaterThan(h2.indexOf(FAQ));
     expect(h2.indexOf("Qui dirige Axion-IA.com")).toBe(appel + 1);
     expect(h2.indexOf("Devenir collaborateur d'Axion-IA.com")).toBe(appel + 2);
@@ -406,14 +406,17 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       expect(personne).toBeDefined();
       expect(personne).toHaveProperty("affiliation");
       const secteurs = c.contenu.v2?.secteurs.map((s) => s.nom) ?? [];
-      expect(personne?.["knowsAbout"]).toEqual(secteurs);
+      // knowsAbout = les secteurs affichés + les besoins (IA en entreprise, formation, automatisation).
+      expect(personne?.["knowsAbout"]).toEqual(expect.arrayContaining(secteurs));
       for (const s of secteurs) expect(c.texte).toContain(s);
       const langues = c.contenu.v2?.langues ?? [];
       if (langues.length > 0) expect(personne?.["knowsLanguage"]).toEqual(langues);
       else expect(personne).not.toHaveProperty("knowsLanguage");
       const faq = c.graphe.find((n) => n["@type"] === "FAQPage");
       const entrees = (faq?.["mainEntity"] as unknown[] | undefined) ?? [];
-      expect(entrees).toHaveLength(5);
+      // 5 questions de la personne + 2 questions de client (contact et automatiser sont déjà dans la
+      // question localisée de la ville) : contenu visible = FAQPage.
+      expect(entrees).toHaveLength(7);
     }
     // La FAQ ne dépend plus de l'ancienne indexabilité (13/12/2026) : l'option est ignorée.
     const ancienneOption = rendre(membre(fixtureAvec(CAMILLE_V2)), { indexable: false });

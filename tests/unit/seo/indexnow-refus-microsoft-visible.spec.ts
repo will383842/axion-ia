@@ -78,6 +78,16 @@ describe("alerteRefusMicrosoft", () => {
     expect(alerte).toContain("accepté par https://yandex.com/indexnow");
   });
 
+  it("agrégateur seul en 403, Yandex accepte : n'accuse ni Bing ni Copilot", () => {
+    const alerte = alerteRefusMicrosoft(
+      { accepted: "https://yandex.com/indexnow", attempts: [], echecs: [e403(ENDPOINT_MICROSOFT)] },
+      12,
+      true,
+    );
+    expect(alerte).toContain("L'agrégateur IndexNow refuse");
+    expect(alerte).not.toContain("Microsoft (Bing, Copilot) refuse");
+  });
+
   it("api 403 + bing 200 : l'agrégateur refuse, Bing direct accepte, jamais « Bing refuse »", () => {
     const alerte = alerteRefusMicrosoft(
       { accepted: ENDPOINT_BING, attempts: [], echecs: [e403(ENDPOINT_MICROSOFT)] },
@@ -260,6 +270,12 @@ describe("alerte microsoft-refus", () => {
     expect(corps()).toHaveLength(1);
     expect(corps()[0]).toContain("microsoft-refus");
     expect(corps()[0]).toContain("par jour");
+  });
+
+  it("api 403 + bing 200 → aucune alerte microsoft-refus", async () => {
+    reseau((u) => (u === BING ? 200 : 403));
+    await signalerAuxMoteurs(HOST, CLE, URLS, "test", { bing: "repli" });
+    expect(corps().join("")).not.toContain("microsoft-refus");
   });
 
   it("403 + Yandex 5xx → alerte 5xx ET alerte microsoft-refus", async () => {

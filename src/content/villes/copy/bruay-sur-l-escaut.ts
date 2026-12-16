@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BRUAY_SUR_L_ESCAUT_COPY: VilleCopy = {
   pitchFr:
-    "Bruay-sur-l'Escaut (59), commune de 11 644 habitants de l'agglomération de Valenciennes dans le Nord, ancien fief du bassin minier du Hainaut sur les rives de l'Escaut. Tissu TPE artisans, PME industrielles et logistique, commerces de proximité, sous-traitance automobile et BTP. Axion-IA y déploie son expertise pour toutes les organisations du Valenciennois.",
+    "Bruay-sur-l'Escaut (59), commune de 11 644 habitants de l'agglomération de Valenciennes dans le Nord, ancien fief du bassin minier du Hainaut sur les rives de l'Escaut. Tissu TPE artisans, PME industrielles et logistique, commerces de proximité, sous-traitance automobile et BTP. Axion-IA.com y déploie son expertise pour toutes les organisations du Valenciennois.",
   pitchEn:
-    "Bruay-sur-l'Escaut (59), commune de 11 644 habitants de l'agglomération de Valenciennes dans le Nord, ancien fief du bassin minier du Hainaut sur les rives de l'Escaut. Tissu TPE artisans, PME industrielles et logistique, commerces de proximité, sous-traitance automobile et BTP. Axion-IA y déploie son expertise pour toutes les organisations du Valenciennois.",
+    "Bruay-sur-l'Escaut (59), commune de 11 644 habitants de l'agglomération de Valenciennes dans le Nord, ancien fief du bassin minier du Hainaut sur les rives de l'Escaut. Tissu TPE artisans, PME industrielles et logistique, commerces de proximité, sous-traitance automobile et BTP. Axion-IA.com y déploie son expertise pour toutes les organisations du Valenciennois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bruay-sur-l'Escaut (59). Nous accompagnons TPE artisans, PME industrielles, sous-traitants automobile, logisticiens, commerçants et indépendants du Valenciennois, héritier du bassin minier du Hainaut. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bruay-sur-l'Escaut (59). Nous accompagnons TPE artisans, PME industrielles, sous-traitants automobile, logisticiens, commerçants et indépendants du Valenciennois, héritier du bassin minier du Hainaut. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bruay-sur-l'Escaut (59). Nous accompagnons TPE artisans, PME industrielles, sous-traitants automobile, logisticiens, commerçants et indépendants du Valenciennois, héritier du bassin minier du Hainaut. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bruay-sur-l'Escaut (59). Nous accompagnons TPE artisans, PME industrielles, sous-traitants automobile, logisticiens, commerçants et indépendants du Valenciennois, héritier du bassin minier du Hainaut. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   seoHook: "bassin minier du",
   ecosystemFr:
     "Bruay-sur-l'Escaut s'inscrit dans le bassin économique de Valenciennes Métropole, terre de reconversion post-minière tournée vers l'automobile (proximité PSA Trith-Saint-Léger, Toyota Onnaing), la logistique de l'Escaut canalisé, l'industrie ferroviaire (Alstom Petite-Forêt) et la sous-traitance B2B. Tissu TPE artisans BTP, PME mécanique de précision, commerces de centre-bourg et services de proximité.",
@@ -48,8 +48,8 @@ export const BRUAY_SUR_L_ESCAUT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bruay-sur-l'Escaut et dans le Valenciennois ?",
-      a: "Oui, Axion-IA intervient à Bruay-sur-l'Escaut et dans toute l'agglomération de Valenciennes (Anzin, Petite-Forêt, Trith-Saint-Léger, Saint-Saulve). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Bruay-sur-l'Escaut et dans le Valenciennois ?",
+      a: "Oui, Axion-IA.com intervient à Bruay-sur-l'Escaut et dans toute l'agglomération de Valenciennes (Anzin, Petite-Forêt, Trith-Saint-Léger, Saint-Saulve). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Bruay-sur-l'Escaut  ?",
@@ -64,7 +64,7 @@ export const BRUAY_SUR_L_ESCAUT_COPY: VilleCopy = {
       a: "Nous proposons audit sur place 4h ({{price:audit-flash|flat}}), interventions sur site demi-journée ou journée, coaching dirigeant 1-to-1 et implémentation clé en main. Formats adaptés aux contraintes des artisans BTP, commerçants et indépendants du Hainaut.",
     },
     {
-      q: "Comment se passe une mission Axion-IA à Bruay-sur-l'Escaut ?",
+      q: "Comment se passe une mission Axion-IA.com à Bruay-sur-l'Escaut ?",
       a: "Nous intervenons partout en France, sur place ou à distance. Sessions sur site dans vos locaux du Valenciennois ou en visio selon vos préférences, formats adaptés au tempo PME industrielles.",
     },
   ],

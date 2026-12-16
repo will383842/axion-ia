@@ -46,6 +46,7 @@ import { chargeClientAvant, emettreFaitClient } from "@/server/partners-sync/pro
 import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
 import { decryptPii, encryptPii, PII_DECRYPT_PLACEHOLDER } from "@/lib/pii-crypto";
 import { deleteFromR2 } from "@/lib/r2-storage";
+import { prefixesStockageEmail } from "@/lib/email-manuel/pieces-jointes";
 import { CONSENT_FORM_REFS } from "@/lib/consents";
 import { CONSERVATION_VISIO } from "@/content/visio-annonce-textes";
 import {
@@ -121,6 +122,14 @@ export async function eraseSubmissionsForEmail(email: string): Promise<EraseSubm
       details: {},
     },
   });
+  // L'empreinte de l'e-mail de l'interlocuteur posée à l'affectation d'une demande de page est une donnée
+  // personnelle pseudonymisée : même empreinte, même sort que `contactEmailHash`.
+  if (lookupHash) {
+    await prisma.teamMemberDemande.updateMany({
+      where: { affectationEmpreinteEmail: lookupHash },
+      data: { affectationEmpreinteEmail: null },
+    });
+  }
   return { anonymized: result.count };
 }
 
@@ -1437,6 +1446,12 @@ export interface NeutralisationEmailsManuels {
    */
   readonly clesStockage: readonly string[];
   /**
+   * Dossiers à lister dans le stockage ; rien n'y est supprimé ici. Trois par e-mail (définitif,
+   * temporaire, refusées), triés et sans doublon : ils retrouvent aussi les copies qu'aucune ligne
+   * n'indexe (copie définitive orpheline après un échec d'envoi).
+   */
+  readonly prefixesStockage: readonly string[];
+  /**
    * E-mails écrits depuis la fiche de la personne mais envoyés à UNE AUTRE adresse (assistante,
    * collègue). Listés, jamais touchés sauf option `aussiRattachesAutreAdresse` (le fondateur décide).
    */
@@ -1613,6 +1628,9 @@ async function neutraliserLignesEmailsManuels(
  * Les e-mails écrits depuis la fiche de la personne mais envoyés à une AUTRE adresse sont LISTÉS
  * (`rattachesAutreAdresse`) et laissés intacts ; avec `aussiRattachesAutreAdresse: true`, leur contenu
  * est vidé (l'adresse du tiers est gardée) et le journal reçoit `<id>:contenu`.
+ *
+ * Rend aussi `prefixesStockage` : le fondateur liste les objets sous ces dossiers dans le stockage
+ * avant de décider ; rien n'est supprimé automatiquement.
  */
 export async function neutraliserEmailsManuelsPour(
   email: string,
@@ -1624,6 +1642,7 @@ export async function neutraliserEmailsManuelsPour(
       emailsNeutralises: 0,
       piecesJointesNeutralisees: 0,
       clesStockage: [],
+      prefixesStockage: [],
       rattachesAutreAdresse: [],
     };
   }
@@ -1699,10 +1718,20 @@ export async function neutraliserEmailsManuelsPour(
         }
       }
       const toutesPieces = [...pieces, ...piecesContenu];
+      // Dossiers de TOUS les e-mails touchés (déjà neutralisés ou non), pour que la seconde passe
+      // rende la même liste ; les « autres » seulement si l'option les efface.
+      const idsConcernes = [
+        ...ids,
+        ...(options.aussiRattachesAutreAdresse === true ? autres.map((l) => l.id) : []),
+      ];
+      const prefixesStockage = [
+        ...new Set(idsConcernes.flatMap((id) => prefixesStockageEmail(id))),
+      ].sort();
       return {
         emailsNeutralises: modifies.length,
         piecesJointesNeutralisees: toutesPieces.length,
         clesStockage: toutesPieces.map((x) => x.cleStockage),
+        prefixesStockage,
         rattachesAutreAdresse: autres.map((l) => l.id),
       };
     },
@@ -2621,6 +2650,20 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     motif:
       "avenant au contrat et preuve de son acceptation (date, case cochée, empreinte du texte) : pièce contractuelle conservée comme le contrat signé " +
       "(art. 17(3)(b) et (e) RGPD, art. L.123-22 du code de commerce), en ajout et changement de statut seulement.",
+  },
+  {
+    // 2026-12-16 — socle page provisoire : table créée vide, aucun écrivain encore.
+    modele: "ApporteurPageProvisoireAccord",
+    motif:
+      "preuve du consentement à la page provisoire (date, case cochée, empreinte du texte, lieu choisi) : conservée pour démontrer le consentement " +
+      "(art. 7.1 et 17(3)(e) RGPD) ; en ajout et changement de statut seulement, l'accord est retiré par `retire_at`, jamais supprimé.",
+  },
+  {
+    // 2026-12-16 — socle suivi des demandes de page : table créée vide, aucun écrivain encore.
+    modele: "TeamMemberSuivi",
+    motif:
+      "suivi commercial d'une demande d'entreprise (geste, choix, note, SIRET) : sert à établir la réservation et la commission d'un apport " +
+      "(art. 17(3)(b) et (e) RGPD) ; la neutralisation de la note libre est livrée avec l'écran de suivi, avant le premier écrivain.",
   },
   {
     // 2026-10-08 — SIRET de l'établissement d'un apporteur : comme son SIREN (gardé sur la fiche).

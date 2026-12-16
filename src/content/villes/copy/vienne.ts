@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VIENNE_COPY: VilleCopy = {
   pitchFr:
-    "Vienne (38), cité gallo-romaine de la vallée du Rhône célèbre pour son théâtre antique et son festival Jazz à Vienne, conjugue tourisme patrimonial, commerce de centre-ville, artisanat, agroalimentaire et logistique fluviale au sud de Lyon. Son tissu est porté par des TPE et PME locales. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME viennoises, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
+    "Vienne (38), cité gallo-romaine de la vallée du Rhône célèbre pour son théâtre antique et son festival Jazz à Vienne, conjugue tourisme patrimonial, commerce de centre-ville, artisanat, agroalimentaire et logistique fluviale au sud de Lyon. Son tissu est porté par des TPE et PME locales. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME viennoises, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
   pitchEn:
-    "Vienne (38), cité gallo-romaine de la vallée du Rhône célèbre pour son théâtre antique et son festival Jazz à Vienne, conjugue tourisme patrimonial, commerce de centre-ville, artisanat, agroalimentaire et logistique fluviale au sud de Lyon. Son tissu est porté par des TPE et PME locales. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME viennoises, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
+    "Vienne (38), cité gallo-romaine de la vallée du Rhône célèbre pour son théâtre antique et son festival Jazz à Vienne, conjugue tourisme patrimonial, commerce de centre-ville, artisanat, agroalimentaire et logistique fluviale au sud de Lyon. Son tissu est porté par des TPE et PME locales. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME viennoises, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vienne (38) auprès des TPE et PME : tourisme et patrimoine, hôtellerie-restauration, commerce de centre-ville, artisanat, agroalimentaire et logistique de la vallée du Rhône. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vienne (38) auprès des TPE et PME : tourisme et patrimoine, hôtellerie-restauration, commerce de centre-ville, artisanat, agroalimentaire et logistique de la vallée du Rhône. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vienne (38) auprès des TPE et PME : tourisme et patrimoine, hôtellerie-restauration, commerce de centre-ville, artisanat, agroalimentaire et logistique de la vallée du Rhône. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vienne (38) auprès des TPE et PME : tourisme et patrimoine, hôtellerie-restauration, commerce de centre-ville, artisanat, agroalimentaire et logistique de la vallée du Rhône. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
   seoHook: "tourisme patrimonial & vallée du Rhône",
   ecosystemFr:
     "Vienne, au sud de Lyon sur les rives du Rhône, s'appuie sur un patrimoine antique exceptionnel (théâtre romain, temple d'Auguste) et le festival Jazz à Vienne, moteurs d'un tourisme culturel fort. Le tissu économique mêle hôtellerie-restauration, commerce de centre-ville, artisanat, agroalimentaire et logistique fluviale et routière le long de l'axe rhodanien. Cette diversité de TPE et PME, entre patrimoine et corridor logistique, offre un terrain fertile pour une IA appliquée à l'accueil, à la vente et à la gestion.",
@@ -53,7 +53,7 @@ export const VIENNE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Vienne (38), Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu où cohabitent l'agroalimentaire de masse (site laitier Candia / Sodiaal / Yoplait / Logoplaste, ~600 salariés, 1 à 1,5 million de litres traités par jour), le tertiaire d'ingénierie de l'Espace Saint-Germain (~25 000 m² de bureaux, Ingerop, Saint-Gobain), la logistique fluviale du Rhône (port Vienne Sud de Salaise-Sablons, ~860 000 tonnes/an) et un tourisme patrimonial intense porté par le théâtre antique romain et le festival Jazz à Vienne. Nous construisons en code maîtrisé : vitrines, e-commerce multi-CMS, portails de réservation et applications métier avec IA intégrée (recherche sémantique, agents conversationnels, recommandation), hébergés en UE et conformes RGPD, sans dépendance technique imposée aux dirigeants viennois.",
+        hero: "À Vienne (38), Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu où cohabitent l'agroalimentaire de masse (site laitier Candia / Sodiaal / Yoplait / Logoplaste, ~600 salariés, 1 à 1,5 million de litres traités par jour), le tertiaire d'ingénierie de l'Espace Saint-Germain (~25 000 m² de bureaux, Ingerop, Saint-Gobain), la logistique fluviale du Rhône (port Vienne Sud de Salaise-Sablons, ~860 000 tonnes/an) et un tourisme patrimonial intense porté par le théâtre antique romain et le festival Jazz à Vienne. Nous construisons en code maîtrisé : vitrines, e-commerce multi-CMS, portails de réservation et applications métier avec IA intégrée (recherche sémantique, agents conversationnels, recommandation), hébergés en UE et conformes RGPD, sans dépendance technique imposée aux dirigeants viennois.",
         whyHere: [
           "Pour les acteurs du tourisme et du patrimoine — billetterie du théâtre antique, hôtels et restaurants saturés pendant Jazz à Vienne, sites du Musée de l'Industrie Textile — nous déployons des portails de réservation multilingues avec agent conversationnel et recommandation d'itinéraires, calibrés sur les pics de fréquentation estivale.",
           "Pour l'agroalimentaire et l'artisanat (filière laitière autour du site Candia, 3 200 artisans rattachés à la Maison de l'Artisanat de l'Espace Saint-Germain), nous construisons des e-commerce multi-CMS et catalogues produits enrichis par l'IA : fiches générées, recherche par usage, gestion des stocks et des commandes B2B.",
@@ -84,7 +84,7 @@ export const VIENNE_COPY: VilleCopy = {
           {
             step: "Mise en ligne & passation",
             detail:
-              "Déploiement, formation de votre équipe à l'administration du site ou de la plateforme, documentation remise. Vous gardez la main : code et données vous appartiennent, sans verrou éditeur ni dépendance à Axion-IA.",
+              "Déploiement, formation de votre équipe à l'administration du site ou de la plateforme, documentation remise. Vous gardez la main : code et données vous appartiennent, sans verrou éditeur ni dépendance à Axion-IA.com.",
           },
         ],
         pricing: [
@@ -128,7 +128,7 @@ export const VIENNE_COPY: VilleCopy = {
           },
           {
             q: "Mes données et mon site restent-ils sous mon contrôle ?",
-            a: "Oui. Code et données vous appartiennent, hébergement en Union européenne par défaut et conformité RGPD. Pas de verrou éditeur : vous pouvez faire évoluer ou reprendre votre site avec n'importe quel prestataire de la région Auvergne-Rhône-Alpes ou en interne, sans dépendance à Axion-IA.",
+            a: "Oui. Code et données vous appartiennent, hébergement en Union européenne par défaut et conformité RGPD. Pas de verrou éditeur : vous pouvez faire évoluer ou reprendre votre site avec n'importe quel prestataire de la région Auvergne-Rhône-Alpes ou en interne, sans dépendance à Axion-IA.com.",
           },
           {
             q: "Travaillez-vous avec les ETI tertiaires et logistiques de l'agglomération ?",
@@ -136,10 +136,10 @@ export const VIENNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24 à 48 h selon la complexité. Sites et plateformes développés en code maîtrisé, hébergés en Union européenne par défaut et conformes RGPD. Vous restez propriétaire du code et des données, sans verrou éditeur ni dépendance à Axion-IA : votre projet est repris ou maintenu par tout prestataire de la région ou par vos équipes. Nous couvrons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA intégrée, avec une exigence de performance (Web Vitals) et de référencement local pour Vienne et la vallée du Rhône.",
+          "Devis à partir de 24 à 48 h selon la complexité. Sites et plateformes développés en code maîtrisé, hébergés en Union européenne par défaut et conformes RGPD. Vous restez propriétaire du code et des données, sans verrou éditeur ni dépendance à Axion-IA.com : votre projet est repris ou maintenu par tout prestataire de la région ou par vos équipes. Nous couvrons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA intégrée, avec une exigence de performance (Web Vitals) et de référencement local pour Vienne et la vallée du Rhône.",
       },
       en: {
-        hero: "In Vienne (38), Axion-IA designs AI-augmented websites and SaaS platforms for an economy where mass food processing (the Candia / Sodiaal / Yoplait / Logoplaste dairy site, ~600 staff, 1 to 1.5 million litres processed daily), engineering and service firms at the Espace Saint-Germain business park (~25,000 m² of offices, Ingerop, Saint-Gobain), Rhône river logistics (the Vienne Sud port at Salaise-Sablons, ~860,000 tonnes/year) and intense heritage tourism around the Roman antique theatre and the Jazz à Vienne festival all coexist. We build in controlled code: showcase sites, multi-CMS e-commerce, booking portals and business applications with integrated AI (semantic search, conversational agents, recommendation), hosted in the EU and GDPR-compliant, with no technical dependency imposed on Vienne business owners.",
+        hero: "In Vienne (38), Axion-IA.com designs AI-augmented websites and SaaS platforms for an economy where mass food processing (the Candia / Sodiaal / Yoplait / Logoplaste dairy site, ~600 staff, 1 to 1.5 million litres processed daily), engineering and service firms at the Espace Saint-Germain business park (~25,000 m² of offices, Ingerop, Saint-Gobain), Rhône river logistics (the Vienne Sud port at Salaise-Sablons, ~860,000 tonnes/year) and intense heritage tourism around the Roman antique theatre and the Jazz à Vienne festival all coexist. We build in controlled code: showcase sites, multi-CMS e-commerce, booking portals and business applications with integrated AI (semantic search, conversational agents, recommendation), hosted in the EU and GDPR-compliant, with no technical dependency imposed on Vienne business owners.",
         whyHere: [
           "For tourism and heritage players — antique theatre ticketing, hotels and restaurants saturated during Jazz à Vienne, the Textile Industry Museum — we deploy multilingual booking portals with conversational agent and itinerary recommendation, calibrated for summer attendance peaks.",
           "For food processing and crafts (the dairy sector around the Candia site, 3,200 artisans tied to the Espace Saint-Germain Crafts House), we build multi-CMS e-commerce and AI-enriched product catalogues: generated listings, use-based search, stock and B2B order management.",
@@ -170,7 +170,7 @@ export const VIENNE_COPY: VilleCopy = {
           {
             step: "Go-live & handover",
             detail:
-              "Deployment, training of your team to administer the site or platform, documentation handed over. You stay in control: code and data are yours, with no vendor lock-in or dependency on Axion-IA.",
+              "Deployment, training of your team to administer the site or platform, documentation handed over. You stay in control: code and data are yours, with no vendor lock-in or dependency on Axion-IA.com.",
           },
         ],
         pricing: [
@@ -214,7 +214,7 @@ export const VIENNE_COPY: VilleCopy = {
           },
           {
             q: "Do my data and site stay under my control?",
-            a: "Yes. Code and data are yours, hosting in the European Union by default and GDPR compliance. No vendor lock-in: you can evolve or take over your site with any Auvergne-Rhône-Alpes provider or in-house, with no dependency on Axion-IA.",
+            a: "Yes. Code and data are yours, hosting in the European Union by default and GDPR compliance. No vendor lock-in: you can evolve or take over your site with any Auvergne-Rhône-Alpes provider or in-house, with no dependency on Axion-IA.com.",
           },
           {
             q: "Do you work with the tertiary and logistics mid-caps of the agglomeration?",
@@ -222,15 +222,15 @@ export const VIENNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote from 24 to 48 hours depending on complexity. Sites and platforms developed in controlled code, hosted in the European Union by default and GDPR-compliant. You remain owner of the code and data, with no vendor lock-in or dependency on Axion-IA: your project is taken over or maintained by any regional provider or your own teams. We cover UX/UI, mobile, multi-CMS e-commerce and integrated AI, with a performance requirement (Web Vitals) and local SEO for Vienne and the Rhône valley.",
+          "Quote from 24 to 48 hours depending on complexity. Sites and platforms developed in controlled code, hosted in the European Union by default and GDPR-compliant. You remain owner of the code and data, with no vendor lock-in or dependency on Axion-IA.com: your project is taken over or maintained by any regional provider or your own teams. We cover UX/UI, mobile, multi-CMS e-commerce and integrated AI, with a performance requirement (Web Vitals) and local SEO for Vienne and the Rhône valley.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Vienne ?",
-      a: "Oui, Axion-IA intervient à Vienne et dans le sud lyonnais (Pont-Évêque, Chasse-sur-Rhône, Givors, Estrablin). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Vienne ?",
+      a: "Oui, Axion-IA.com intervient à Vienne et dans le sud lyonnais (Pont-Évêque, Chasse-sur-Rhône, Givors, Estrablin). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Vienne ?",
@@ -245,7 +245,7 @@ export const VIENNE_COPY: VilleCopy = {
       a: "Pour les commerces et artisans : automatisation des devis, gestion des stocks, présence en ligne enrichie par l'IA et fidélisation client, calibrés selon votre taille et votre budget.",
     },
     {
-      q: "Faut-il être une grande entreprise pour travailler avec Axion-IA ?",
+      q: "Faut-il être une grande entreprise pour travailler avec Axion-IA.com ?",
       a: "Non. Nous priorisons les TPE puis les PME de Vienne ; les ETI sont accompagnées en complément. Chaque mission est calibrée selon votre taille, votre budget et vos cas d'usage réels.",
     },
     {

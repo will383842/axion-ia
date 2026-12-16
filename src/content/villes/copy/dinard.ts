@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const DINARD_COPY: VilleCopy = {
   pitchFr:
-    "Dinard (35), station balnéaire de prestige sur la Côte d'Émeraude en Ille-et-Vilaine, est réputée pour son festival du film britannique et ses villas Belle Époque. Tissu de TPE/PME tourisme, hôtellerie-restauration, commerces, professions libérales et services. Axion-IA opère pour entreprises et indépendants du secteur du littoral nord breton.",
+    "Dinard (35), station balnéaire de prestige sur la Côte d'Émeraude en Ille-et-Vilaine, est réputée pour son festival du film britannique et ses villas Belle Époque. Tissu de TPE/PME tourisme, hôtellerie-restauration, commerces, professions libérales et services. Axion-IA.com opère pour entreprises et indépendants du secteur du littoral nord breton.",
   pitchEn:
-    "Dinard (35), station balnéaire de prestige sur la Côte d'Émeraude en Ille-et-Vilaine, est réputée pour son festival du film britannique et ses villas Belle Époque. Tissu de TPE/PME tourisme, hôtellerie-restauration, commerces, professions libérales et services. Axion-IA opère pour entreprises et indépendants du secteur du littoral nord breton.",
+    "Dinard (35), station balnéaire de prestige sur la Côte d'Émeraude en Ille-et-Vilaine, est réputée pour son festival du film britannique et ses villas Belle Époque. Tissu de TPE/PME tourisme, hôtellerie-restauration, commerces, professions libérales et services. Axion-IA.com opère pour entreprises et indépendants du secteur du littoral nord breton.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dinard (35). Nous accompagnons TPE et PME : hôteliers et restaurateurs de la Côte d'Émeraude, commerces touristiques, agences immobilières, professions libérales, services aux entreprises et acteurs culturels du littoral nord breton.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dinard (35). Nous accompagnons TPE et PME : hôteliers et restaurateurs de la Côte d'Émeraude, commerces touristiques, agences immobilières, professions libérales, services aux entreprises et acteurs culturels du littoral nord breton.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dinard (35). Nous accompagnons TPE et PME : hôteliers et restaurateurs de la Côte d'Émeraude, commerces touristiques, agences immobilières, professions libérales, services aux entreprises et acteurs culturels du littoral nord breton.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dinard (35). Nous accompagnons TPE et PME : hôteliers et restaurateurs de la Côte d'Émeraude, commerces touristiques, agences immobilières, professions libérales, services aux entreprises et acteurs culturels du littoral nord breton.",
   seoHook: "station balnéaire",
   ecosystemFr:
     "Dinard est une station balnéaire de prestige sur la Côte d'Émeraude, face à Saint-Malo. Économie portée par le tourisme haut de gamme (hôtellerie, thalassothérapie, festival du film britannique), l'immobilier de villégiature (villas Belle Époque), commerces, professions libérales et services. Aéroport Dinard-Pleurtuit-Saint-Malo à 5 min. Barrage de la Rance vers Saint-Malo.",
@@ -48,8 +48,8 @@ export const DINARD_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Dinard ?",
-      a: "Oui, Axion-IA intervient à Dinard et sur toute la Côte d'Émeraude (Saint-Malo, Saint-Lunaire, Saint-Briac-sur-Mer, Pleurtuit). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Dinard ?",
+      a: "Oui, Axion-IA.com intervient à Dinard et sur toute la Côte d'Émeraude (Saint-Malo, Saint-Lunaire, Saint-Briac-sur-Mer, Pleurtuit). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les hôteliers et restaurateurs de Dinard ?",
@@ -57,7 +57,7 @@ export const DINARD_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Dinard  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du littoral dinardais, il identifie les cas d'usage IA à fort ROI pour votre activité (tourisme, hôtellerie, commerce, immobilier). Tarifs publics.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du littoral dinardais, il identifie les cas d'usage IA à fort ROI pour votre activité (tourisme, hôtellerie, commerce, immobilier). Tarifs publics.",
     },
     {
       q: "Travaillez-vous avec les agences immobilières de Dinard ?",

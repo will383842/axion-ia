@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BOURG_DE_PEAGE_COPY: VilleCopy = {
   pitchFr:
-    "Bourg-de-Péage (26), commune voisine de Romans-sur-Isère dans la Drôme, est intégrée à Valence Romans Agglo. Historiquement liée à la filière chaussure du bassin Romans, elle a diversifié vers un tissu PME industrielles, tertiaires, TPE artisans BTP et commerces. Axion-IA y intervient pour tous types d'activités drômoises.",
+    "Bourg-de-Péage (26), commune voisine de Romans-sur-Isère dans la Drôme, est intégrée à Valence Romans Agglo. Historiquement liée à la filière chaussure du bassin Romans, elle a diversifié vers un tissu PME industrielles, tertiaires, TPE artisans BTP et commerces. Axion-IA.com y intervient pour tous types d'activités drômoises.",
   pitchEn:
-    "Bourg-de-Péage (26), commune voisine de Romans-sur-Isère dans la Drôme, est intégrée à Valence Romans Agglo. Historiquement liée à la filière chaussure du bassin Romans, elle a diversifié vers un tissu PME industrielles, tertiaires, TPE artisans BTP et commerces. Axion-IA y intervient pour tous types d'activités drômoises.",
+    "Bourg-de-Péage (26), commune voisine de Romans-sur-Isère dans la Drôme, est intégrée à Valence Romans Agglo. Historiquement liée à la filière chaussure du bassin Romans, elle a diversifié vers un tissu PME industrielles, tertiaires, TPE artisans BTP et commerces. Axion-IA.com y intervient pour tous types d'activités drômoises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bourg-de-Péage (26). Nous accompagnons tous types d'activités : PME industrielles (héritage filière chaussure Romans) et tertiaires, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises du bassin Romans-Valence.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bourg-de-Péage (26). Nous accompagnons tous types d'activités : PME industrielles (héritage filière chaussure Romans) et tertiaires, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises du bassin Romans-Valence.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bourg-de-Péage (26). Nous accompagnons tous types d'activités : PME industrielles (héritage filière chaussure Romans) et tertiaires, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises du bassin Romans-Valence.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bourg-de-Péage (26). Nous accompagnons tous types d'activités : PME industrielles (héritage filière chaussure Romans) et tertiaires, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises du bassin Romans-Valence.",
   seoHook: "bassin romans",
   ecosystemFr:
     "Bourg-de-Péage est intégrée à Valence Romans Agglo, formant avec Romans-sur-Isère un bassin économique historique. Tradition industrielle filière chaussure (savoir-faire local maroquinerie/cuir), diversifiée vers PME industrielles diverses, tertiaire, TPE artisanat BTP, commerces et agriculture périphérique (vallée de l'Isère).",
@@ -48,8 +48,8 @@ export const BOURG_DE_PEAGE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bourg-de-Péage et bassin Romans ?",
-      a: "Oui, Axion-IA intervient à Bourg-de-Péage et le bassin Romans-Valence (Romans-sur-Isère limitrophe, Valence, Saint-Paul-lès-Romans). Couverture Valence Romans Agglo. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Bourg-de-Péage et bassin Romans ?",
+      a: "Oui, Axion-IA.com intervient à Bourg-de-Péage et le bassin Romans-Valence (Romans-sur-Isère limitrophe, Valence, Saint-Paul-lès-Romans). Couverture Valence Romans Agglo. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME filière cuir/chaussure ?",

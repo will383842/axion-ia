@@ -80,8 +80,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: "/sites-web-augmentes",
     title: isFr
-      ? "Chatbot IA pour site web : il répond aux clients · Axion-IA"
-      : "AI-augmented websites & SaaS platforms · Axion-IA",
+      ? "Chatbot IA : votre site répond aux clients · Axion-IA.com"
+      : "AI-augmented websites & SaaS platforms · Axion-IA.com",
     description: isFr
       ? "Vos clients posent toujours les mêmes questions ? Un assistant IA leur répond sur votre site, à partir de vos contenus. Sans refonte de votre site actuel."
       : "AI-augmented websites and SaaS platforms: RAG chatbot grounded in your content, agents, semantic search, automations. Any stack, EU hosting, quote in 24-48 h.",
@@ -107,8 +107,8 @@ export default async function SitesWebAugmentesHub({ params }: Props) {
     locale: loc,
     path: "/sites-web-augmentes",
     name: isFr
-      ? "Chatbot IA pour site web : il répond aux clients · Axion-IA"
-      : "AI-augmented websites & SaaS platforms · Axion-IA",
+      ? "Chatbot IA : votre site répond aux clients · Axion-IA.com"
+      : "AI-augmented websites & SaaS platforms · Axion-IA.com",
     description: isFr
       ? "Vos clients posent toujours les mêmes questions ? Un assistant IA leur répond sur votre site, à partir de vos contenus. Sans refonte de votre site actuel."
       : "Integration of artificial intelligence into existing websites and SaaS platforms, or design of bespoke AI-native platforms: RAG chatbot, semantic search, autonomous agents, business automations, editorial generation, personalisation. Any modern stack, EU hosting.",
@@ -122,8 +122,8 @@ export default async function SitesWebAugmentesHub({ params }: Props) {
     locale: loc,
     path: "/sites-web-augmentes",
     name: isFr
-      ? "Services d'augmentation IA pour sites web & plateformes SaaS — Axion-IA"
-      : "AI augmentation services for websites & SaaS platforms — Axion-IA",
+      ? "Services d'augmentation IA pour sites web & plateformes SaaS — Axion-IA.com"
+      : "AI augmentation services for websites & SaaS platforms — Axion-IA.com",
     items: [
       {
         position: 1,
@@ -182,8 +182,8 @@ export default async function SitesWebAugmentesHub({ params }: Props) {
     locale: loc,
     path: "/sites-web-augmentes",
     name: isFr
-      ? "Chatbot IA pour site web : il répond aux clients · Axion-IA"
-      : "AI-augmented websites & SaaS platforms · Axion-IA",
+      ? "Chatbot IA : votre site répond aux clients · Axion-IA.com"
+      : "AI-augmented websites & SaaS platforms · Axion-IA.com",
     description: isFr
       ? "Vos clients posent toujours les mêmes questions ? Un assistant IA leur répond sur votre site, à partir de vos contenus. Sans refonte de votre site actuel."
       : "AI-augmented websites and SaaS platforms: RAG chatbot grounded in your content, agents, semantic search, automations. Any stack, EU hosting, quote in 24-48 h.",

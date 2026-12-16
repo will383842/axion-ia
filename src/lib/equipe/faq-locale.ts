@@ -85,7 +85,7 @@ export function faqLocalisee(prenom: string, slug: string, lieu: LieuFaq): Quest
         slug,
         2,
         (s) =>
-          `Pour une TPE ou une PME ${enRegion(region)}${ville ? `, comme ${aVille(ville)}` : ""}, Axion-IA.com commence par la Journée IA, qui analyse l'entreprise. Elle débouche sur des solutions concrètes : ${s}. ${prenom} vous accompagne, puis forme votre équipe.`,
+          `Pour une TPE ou une PME ${enRegion(region)}${ville ? `, comme ${aVille(ville)}` : ""}, Axion-IA.com commence par la Journée IA, qui analyse l'entreprise. Elle débouche sur des solutions concrètes : ${s}. ${prenom} vous met en relation avec Axion-IA.com, qui vous accompagne puis forme votre équipe.`,
       ),
       origine: "locale",
     });

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FRANCHEVILLE_COPY: VilleCopy = {
   pitchFr:
-    "Francheville (69), commune en banlieue ouest immédiate de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Tissu péri-urbain résidentiel : PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA répond aux besoins de toutes les entreprises de l'ouest lyonnais.",
+    "Francheville (69), commune en banlieue ouest immédiate de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Tissu péri-urbain résidentiel : PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA.com répond aux besoins de toutes les entreprises de l'ouest lyonnais.",
   pitchEn:
-    "Francheville (69), commune en banlieue ouest immédiate de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Tissu péri-urbain résidentiel : PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA répond aux besoins de toutes les entreprises de l'ouest lyonnais.",
+    "Francheville (69), commune en banlieue ouest immédiate de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Tissu péri-urbain résidentiel : PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA.com répond aux besoins de toutes les entreprises de l'ouest lyonnais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Francheville (69). Nous accompagnons tous types d'activités : PME tertiaires Métropole de Lyon ouest, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la banlieue ouest lyonnaise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Francheville (69). Nous accompagnons tous types d'activités : PME tertiaires Métropole de Lyon ouest, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la banlieue ouest lyonnaise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Francheville (69). Nous accompagnons tous types d'activités : PME tertiaires Métropole de Lyon ouest, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la banlieue ouest lyonnaise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Francheville (69). Nous accompagnons tous types d'activités : PME tertiaires Métropole de Lyon ouest, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la banlieue ouest lyonnaise.",
   seoHook: "tertiaires métropole & professions libérales",
   ecosystemFr:
     "Francheville est intégrée à la Métropole de Lyon (~1,4 M hab), en banlieue ouest immédiate de Lyon (sur les contreforts des monts d'Or au sud). Tissu péri-urbain résidentiel : PME tertiaires, TPE artisanat BTP, commerces de proximité, professions libérales installées, agriculture résiduelle.",
@@ -48,8 +48,8 @@ export const FRANCHEVILLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Francheville et ouest lyonnais ?",
-      a: "Oui, Axion-IA intervient à Francheville et toute la banlieue ouest lyonnaise (Sainte-Foy-lès-Lyon limitrophe, Tassin-la-Demi-Lune, Oullins, Pierre-Bénite). Couverture Métropole de Lyon. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Francheville et ouest lyonnais ?",
+      a: "Oui, Axion-IA.com intervient à Francheville et toute la banlieue ouest lyonnaise (Sainte-Foy-lès-Lyon limitrophe, Tassin-la-Demi-Lune, Oullins, Pierre-Bénite). Couverture Métropole de Lyon. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les professions libérales franchevillois ?",

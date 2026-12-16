@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const TRITH_SAINT_LEGER_COPY: VilleCopy = {
   pitchFr:
-    "Trith-Saint-Léger (59), commune du Nord dans l'agglomération de Valenciennes, est une ville sidérurgique historique de la vallée de l'Escaut. Tissu mixte : TPE artisans BTP, PME industrielles (métallurgie, mécanique, sous-traitance automobile), commerces de proximité, professions libérales, services aux entreprises. Axion-IA y intervient pour tous types d'activités.",
+    "Trith-Saint-Léger (59), commune du Nord dans l'agglomération de Valenciennes, est une ville sidérurgique historique de la vallée de l'Escaut. Tissu mixte : TPE artisans BTP, PME industrielles (métallurgie, mécanique, sous-traitance automobile), commerces de proximité, professions libérales, services aux entreprises. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Trith-Saint-Léger (59), commune du Nord dans l'agglomération de Valenciennes, est une ville sidérurgique historique de la vallée de l'Escaut. Tissu mixte : TPE artisans BTP, PME industrielles (métallurgie, mécanique, sous-traitance automobile), commerces de proximité, professions libérales, services aux entreprises. Axion-IA y intervient pour tous types d'activités.",
+    "Trith-Saint-Léger (59), commune du Nord dans l'agglomération de Valenciennes, est une ville sidérurgique historique de la vallée de l'Escaut. Tissu mixte : TPE artisans BTP, PME industrielles (métallurgie, mécanique, sous-traitance automobile), commerces de proximité, professions libérales, services aux entreprises. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trith-Saint-Léger (59). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles métallurgie-mécanique, sous-traitants automobile, commerçants de proximité, professions libérales et services aux entreprises de l'agglomération valenciennoise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trith-Saint-Léger (59). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles métallurgie-mécanique, sous-traitants automobile, commerçants de proximité, professions libérales et services aux entreprises de l'agglomération valenciennoise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trith-Saint-Léger (59). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles métallurgie-mécanique, sous-traitants automobile, commerçants de proximité, professions libérales et services aux entreprises de l'agglomération valenciennoise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trith-Saint-Léger (59). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles métallurgie-mécanique, sous-traitants automobile, commerçants de proximité, professions libérales et services aux entreprises de l'agglomération valenciennoise.",
   seoHook: "vallée escaut",
   ecosystemFr:
     "Trith-Saint-Léger est intégrée à l'agglomération de Valenciennes Métropole, dans la vallée industrielle de l'Escaut. Tissu péri-urbain industriel : TPE artisanat BTP, PME industrielles historiques (métallurgie, mécanique, sous-traitance automobile pour Toyota Onnaing), commerces de proximité, professions libérales, services B2B de l'agglomération.",
@@ -48,8 +48,8 @@ export const TRITH_SAINT_LEGER_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Trith-Saint-Léger et Valenciennes Métropole ?",
-      a: "Oui, Axion-IA intervient à Trith-Saint-Léger et toute l'agglomération valenciennoise (Valenciennes, Anzin, Denain, Onnaing). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Trith-Saint-Léger et Valenciennes Métropole ?",
+      a: "Oui, Axion-IA.com intervient à Trith-Saint-Léger et toute l'agglomération valenciennoise (Valenciennes, Anzin, Denain, Onnaing). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les PME industrielles métallurgie-mécanique ?",

@@ -32,6 +32,8 @@ import { getIndexableRegions } from "@/content/regions";
 import { SECTOR_PHOTO_CREDITS } from "@/content/secteurs/sector-photos";
 import type { ClientSectorSlug } from "@/content/sectors";
 import { buildProductMetadata } from "@/lib/seo";
+import { EquipePartoutEnFrance } from "@/components/equipe/EquipePartoutEnFrance";
+import { lireEquipeAccueil } from "@/lib/equipe/carte-source";
 import { CarteFrance } from "./_accueil/CarteFrance";
 import { SchemaCourriels, SchemaDevis, SchemaRelances } from "./_accueil/Schemas";
 import { CONTENU, DESCRIPTION_META, OG_EYEBROW, OG_IMAGE_ALT, TITRE } from "./_accueil/contenu";
@@ -134,6 +136,8 @@ export default async function Home({ params }: HomeProps) {
   const { blocJournee: journee, blocAppel: appel } = deuxFacons;
   const regions = getIndexableRegions();
   const dateMaj = new Date(`${DATE_MISE_A_JOUR_JOURNEE_IA}T12:00:00Z`);
+  // Équipe publiée (même filtre que le plan des pages) ; base absente ou stub : [] et la section ne rend rien.
+  const equipe = await lireEquipeAccueil();
 
   return (
     <div className={styles.v4}>
@@ -150,16 +154,22 @@ export default async function Home({ params }: HomeProps) {
           </HeroBadge>
           <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14 xl:gap-16">
             <div className="max-w-2xl">
-              <h1 id="hero-heading" className="display-editorial text-fg">
-                {heros.titrePartie1}{" "}
-                <em className="italic-editorial text-terracotta not-italic">
-                  <span className="italic">{heros.titreEm}</span>
-                </em>
-                {heros.titrePartie2}
-              </h1>
-              <p className="text-fg-soft mt-8 max-w-2xl text-lg leading-relaxed sm:text-xl">
-                {heros.sousTitre}
-              </p>
+              {/* CLS : hauteur RÉSERVÉE pour titre + sous-titre sous 640 px (rem, mesurée sur le build de
+                  production : la valeur la plus haute entre la police web, le repli calibré et deux replis
+                  non calibrés). Les boutons ne descendent donc jamais quand la police web remplace le repli,
+                  quelles que soient les métriques de la police de repli de l'appareil. */}
+              <div className="min-h-[39.4rem] min-[390px]:min-h-[34.9rem] min-[412px]:min-h-[32.8rem] sm:min-h-0">
+                <h1 id="hero-heading" className="display-editorial text-fg">
+                  {heros.titrePartie1}{" "}
+                  <em className="italic-editorial text-terracotta not-italic">
+                    <span className="italic">{heros.titreEm}</span>
+                  </em>
+                  {heros.titrePartie2}
+                </h1>
+                <p className="text-fg-soft mt-8 max-w-2xl text-lg leading-relaxed sm:text-xl">
+                  {heros.sousTitre}
+                </p>
+              </div>
               {/* v5 : libellés sur une ligne dès 640 px ; si la colonne est trop étroite, le 2e bouton passe
                   dessous au lieu de couper son libellé (mesuré à 1024 et 1280 px). */}
               <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
@@ -171,7 +181,10 @@ export default async function Home({ params }: HomeProps) {
                   <CalendarDays className="h-5 w-5 shrink-0" aria-hidden="true" />
                   Je réserve un appel
                 </Link>
-                <Link href="/journee-ia" className={`${BOUTON_CONTOUR} sm:whitespace-nowrap`}>
+                <Link
+                  href="/journee-ia"
+                  className={`${BOUTON_CONTOUR} max-[429px]:min-h-[5.4375rem] sm:whitespace-nowrap`}
+                >
                   {T(heros.lienJournee)}
                 </Link>
               </div>
@@ -184,7 +197,7 @@ export default async function Home({ params }: HomeProps) {
                 src="/illustrations/home-hero-equipe.avif"
                 aspectRatio="3:2"
                 filenameTarget="public/illustrations/home-hero-equipe.avif"
-                caption="L'équipe Axion-IA — l'IA au service de l'humain"
+                caption="L'équipe Axion-IA.com — l'IA au service de l'humain"
                 alt="Une douzaine de personnes souriantes en pulls terracotta, réunies sur un canapé sous l'enseigne Axion-IA.com"
                 priority
                 // Audit SEO 2026-11-11 (I5) : seule image LCP de l'accueil (desktop).
@@ -328,7 +341,7 @@ export default async function Home({ params }: HomeProps) {
               </p>
             </article>
 
-            {/* Carte blanche : l'appel de 45 minutes. */}
+            {/* Carte blanche : l'échange gratuit. */}
             <article
               id="appel"
               className={`${styles.blanche} ${styles.carte} flex flex-col gap-3 rounded-3xl p-6 sm:p-8 lg:sticky lg:top-24 lg:col-span-5`}
@@ -633,6 +646,9 @@ export default async function Home({ params }: HomeProps) {
         </Container>
       </section>
 
+      {/* ───────────── 6 bis. UNE ÉQUIPE PARTOUT EN FRANCE (carte de l'équipe, serveur pur) ───────────── */}
+      <EquipePartoutEnFrance fiches={equipe} />
+
       {/* ───────────── 7. QUESTIONS FRÉQUENTES ───────────── */}
       <section id="questions" aria-labelledby="h-questions" className={FOND_SABLE}>
         <Container className="max-w-4xl">
@@ -749,7 +765,7 @@ export default async function Home({ params }: HomeProps) {
       <StickyMobileCta
         href="/appel"
         evenementDepuis="accueil-mobile"
-        label="Échanger 45 min — sans engagement"
+        label="Échanger, sans engagement"
         track="home-sticky-mobile"
         threshold={600}
       />

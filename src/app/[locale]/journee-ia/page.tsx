@@ -1,4 +1,4 @@
-// La Journée IA — offre phare d'Axion-IA. Page d'atterrissage d'après la maquette validée
+// La Journée IA — offre phare d'Axion-IA.com. Page d'atterrissage d'après la maquette validée
 // `PAGE-FINIE-JOURNEE-IA.html` (09/11/2026).
 //
 // Page statique, serveur seulement (aucun « use client » ici, aucune base) : tout le texte vient de

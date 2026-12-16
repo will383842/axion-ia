@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LES_ANDELYS_COPY: VilleCopy = {
   pitchFr:
-    "Les Andelys (27), commune de l'Eure en Normandie dominée par le Château-Gaillard de Richard Cœur de Lion, sur les bords de Seine. Tissu TPE artisans, PME tourisme et patrimoine, agriculture, commerces, services aux entreprises, professions libérales. Axion-IA couvre les activités professionnelles du bassin.",
+    "Les Andelys (27), commune de l'Eure en Normandie dominée par le Château-Gaillard de Richard Cœur de Lion, sur les bords de Seine. Tissu TPE artisans, PME tourisme et patrimoine, agriculture, commerces, services aux entreprises, professions libérales. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Les Andelys (27), commune de l'Eure en Normandie dominée par le Château-Gaillard de Richard Cœur de Lion, sur les bords de Seine. Tissu TPE artisans, PME tourisme et patrimoine, agriculture, commerces, services aux entreprises, professions libérales. Axion-IA couvre les activités professionnelles du bassin.",
+    "Les Andelys (27), commune de l'Eure en Normandie dominée par le Château-Gaillard de Richard Cœur de Lion, sur les bords de Seine. Tissu TPE artisans, PME tourisme et patrimoine, agriculture, commerces, services aux entreprises, professions libérales. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Andelys (27). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme et patrimoine Château-Gaillard, agriculture bords de Seine, commerces, professions libérales, indépendants et services aux entreprises de Seine Normandie Agglomération.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Andelys (27). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme et patrimoine Château-Gaillard, agriculture bords de Seine, commerces, professions libérales, indépendants et services aux entreprises de Seine Normandie Agglomération.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Andelys (27). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme et patrimoine Château-Gaillard, agriculture bords de Seine, commerces, professions libérales, indépendants et services aux entreprises de Seine Normandie Agglomération.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Andelys (27). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme et patrimoine Château-Gaillard, agriculture bords de Seine, commerces, professions libérales, indépendants et services aux entreprises de Seine Normandie Agglomération.",
   seoHook: "tourisme patrimonial & agriculture boucles",
   ecosystemFr:
     "Les Andelys est une commune de l'Eure sur les bords de Seine, dominée par les ruines du Château-Gaillard édifié par Richard Cœur de Lion en 1196. Économie portée par le tourisme patrimonial et fluvial, l'agriculture des boucles de Seine, les commerces, les professions libérales et un tissu TPE/PME diversifié. Seine Normandie Agglomération.",
@@ -48,8 +48,8 @@ export const LES_ANDELYS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il aux Andelys et dans Seine Normandie Agglomération ?",
-      a: "Oui, Axion-IA intervient aux Andelys et dans toute Seine Normandie Agglomération (Gaillon, Vernon, Étrépagny). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il aux Andelys et dans Seine Normandie Agglomération ?",
+      a: "Oui, Axion-IA.com intervient aux Andelys et dans toute Seine Normandie Agglomération (Gaillon, Vernon, Étrépagny). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les acteurs du tourisme patrimonial et fluvial ?",
@@ -64,7 +64,7 @@ export const LES_ANDELYS_COPY: VilleCopy = {
       a: "Pour les TPE artisans et commerçants aux Andelys, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : automatisation devis, gestion stocks, chatbot accueil, classification photos, facturation.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA aux Andelys ?",
+      q: "Comment se déroule une mission Axion-IA.com aux Andelys ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

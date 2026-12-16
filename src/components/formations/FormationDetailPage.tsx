@@ -269,7 +269,7 @@ export function FormationDetailPage({
       label: "Groupe",
       value: `Intra-entreprise — vos équipes uniquement, ${effectif.toLowerCase()}`,
     },
-    { icon: GraduationCap, label: "Intervenant", value: "Un formateur IA expert Axion-IA" },
+    { icon: GraduationCap, label: "Intervenant", value: "Un formateur IA expert Axion-IA.com" },
     { icon: Target, label: "Public visé", value: f.publicViseFr },
     { icon: CheckCircle2, label: "Prérequis", value: prerequis },
     { icon: Laptop, label: "Matériel", value: materiel },
@@ -309,7 +309,7 @@ export function FormationDetailPage({
   const serviceJsonLd = buildServiceJsonLd({
     locale,
     path,
-    name: `${f.titreFr} · Axion-IA`,
+    name: `${f.titreFr} · Axion-IA.com`,
     description: f.accrocheFr,
     serviceType: "AI training",
     area: "Worldwide",
@@ -498,7 +498,7 @@ export function FormationDetailPage({
                   <div className="border-border mt-5 flex flex-col items-center gap-2 border-t pt-5">
                     <Image
                       src="/qualiopi/qualiopi-actions-de-formation-axion-ia.webp"
-                      alt="Logo Qualiopi — Axion-IA, organisme de formation certifié : la certification qualité a été délivrée au titre des actions de formation."
+                      alt="Logo Qualiopi — Axion-IA.com, organisme de formation certifié : la certification qualité a été délivrée au titre des actions de formation."
                       width={700}
                       height={423}
                       className="h-auto w-full max-w-[220px] object-contain"
@@ -1097,7 +1097,7 @@ export function FormationDetailPage({
           <div className="mx-auto grid max-w-5xl grid-cols-1 items-center gap-8 lg:grid-cols-[0.9fr_1.1fr]">
             <Image
               src="/qualiopi/axion-ia-qualiopi.png"
-              alt="Logo Qualiopi — Axion-IA, organisme de formation certifié (catégorie : actions de formation)"
+              alt="Logo Qualiopi — Axion-IA.com, organisme de formation certifié (catégorie : actions de formation)"
               width={520}
               height={347}
               quality={90}

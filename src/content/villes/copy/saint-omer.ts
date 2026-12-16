@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_OMER_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Omer (62), sous-préfecture du Pas-de-Calais, est un pôle administratif et économique de l'Audomarois avec son patrimoine remarquable (cathédrale, marais audomarois classé Ramsar). Tissu TPE artisanales, PME agroalimentaires et industrielles, commerces, tourisme et services publics. Axion-IA couvre les activités professionnelles du bassin de l'Audomarois.",
+    "Saint-Omer (62), sous-préfecture du Pas-de-Calais, est un pôle administratif et économique de l'Audomarois avec son patrimoine remarquable (cathédrale, marais audomarois classé Ramsar). Tissu TPE artisanales, PME agroalimentaires et industrielles, commerces, tourisme et services publics. Axion-IA.com couvre les activités professionnelles du bassin de l'Audomarois.",
   pitchEn:
-    "Saint-Omer (62), sous-préfecture du Pas-de-Calais, est un pôle administratif et économique de l'Audomarois avec son patrimoine remarquable (cathédrale, marais audomarois classé Ramsar). Tissu TPE artisanales, PME agroalimentaires et industrielles, commerces, tourisme et services publics. Axion-IA couvre les activités professionnelles du bassin de l'Audomarois.",
+    "Saint-Omer (62), sous-préfecture du Pas-de-Calais, est un pôle administratif et économique de l'Audomarois avec son patrimoine remarquable (cathédrale, marais audomarois classé Ramsar). Tissu TPE artisanales, PME agroalimentaires et industrielles, commerces, tourisme et services publics. Axion-IA.com couvre les activités professionnelles du bassin de l'Audomarois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Omer (62). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et industrielles, commerçants, professionnels du tourisme, indépendants, professions libérales et services aux entreprises de l'Audomarois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Omer (62). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et industrielles, commerçants, professionnels du tourisme, indépendants, professions libérales et services aux entreprises de l'Audomarois.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Omer (62). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et industrielles, commerçants, professionnels du tourisme, indépendants, professions libérales et services aux entreprises de l'Audomarois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Omer (62). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et industrielles, commerçants, professionnels du tourisme, indépendants, professions libérales et services aux entreprises de l'Audomarois.",
   seoHook: "agroalimentaire maraîchage & artisanat",
   ecosystemFr:
     "Saint-Omer est la sous-préfecture de l'Audomarois, pôle administratif et économique du nord du Pas-de-Calais. Le marais audomarois (classé Ramsar, réserve de biosphère UNESCO) soutient une filière maraîchère et touristique. Tissu PME agroalimentaires, industrielles (verrerie, cristallerie historique), TPE artisanat, commerces centre-ville, services publics et santé. Proximité Calais (40 min), Boulogne (45 min), Lille (1h).",
@@ -48,8 +48,8 @@ export const SAINT_OMER_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Omer et dans l'Audomarois ?",
-      a: "Oui, Axion-IA intervient à Saint-Omer et dans tout l'Audomarois (Arques, Longuenesse, Blendecques, Wizernes). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Omer et dans l'Audomarois ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Omer et dans tout l'Audomarois (Arques, Longuenesse, Blendecques, Wizernes). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services pour les TPE artisans et commerçants de Saint-Omer ?",

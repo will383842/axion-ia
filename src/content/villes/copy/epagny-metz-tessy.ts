@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const EPAGNY_METZ_TESSY_COPY: VilleCopy = {
   pitchFr:
-    "Epagny Metz-Tessy (74), commune nouvelle au nord d'Annecy en Haute-Savoie, accueille la zone commerciale Grand Épagny, pôle majeur du commerce et des services du bassin annécien. Tissu varié de PME tertiaires, enseignes commerciales, TPE artisans, logistique et services. Axion-IA répond aux besoins des activités professionnelles présentes du nord Annecy.",
+    "Epagny Metz-Tessy (74), commune nouvelle au nord d'Annecy en Haute-Savoie, accueille la zone commerciale Grand Épagny, pôle majeur du commerce et des services du bassin annécien. Tissu varié de PME tertiaires, enseignes commerciales, TPE artisans, logistique et services. Axion-IA.com répond aux besoins des activités professionnelles présentes du nord Annecy.",
   pitchEn:
-    "Epagny Metz-Tessy (74), commune nouvelle au nord d'Annecy en Haute-Savoie, accueille la zone commerciale Grand Épagny, pôle majeur du commerce et des services du bassin annécien. Tissu varié de PME tertiaires, enseignes commerciales, TPE artisans, logistique et services. Axion-IA répond aux besoins des activités professionnelles présentes du nord Annecy.",
+    "Epagny Metz-Tessy (74), commune nouvelle au nord d'Annecy en Haute-Savoie, accueille la zone commerciale Grand Épagny, pôle majeur du commerce et des services du bassin annécien. Tissu varié de PME tertiaires, enseignes commerciales, TPE artisans, logistique et services. Axion-IA.com répond aux besoins des activités professionnelles présentes du nord Annecy.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Epagny Metz-Tessy (74). Nous accompagnons TPE et PME : commerces et enseignes de la zone Grand Épagny, entreprises tertiaires, prestataires logistiques, artisans et professions de services du bassin annécien.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Epagny Metz-Tessy (74). Nous accompagnons TPE et PME : commerces et enseignes de la zone Grand Épagny, entreprises tertiaires, prestataires logistiques, artisans et professions de services du bassin annécien.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Epagny Metz-Tessy (74). Nous accompagnons TPE et PME : commerces et enseignes de la zone Grand Épagny, entreprises tertiaires, prestataires logistiques, artisans et professions de services du bassin annécien.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Epagny Metz-Tessy (74). Nous accompagnons TPE et PME : commerces et enseignes de la zone Grand Épagny, entreprises tertiaires, prestataires logistiques, artisans et professions de services du bassin annécien.",
   seoHook: "commerce grande & tertiaires services",
   ecosystemFr:
     "Epagny Metz-Tessy, commune nouvelle créée en 2016, est située au nord immédiat d'Annecy. La zone commerciale Grand Épagny est l'un des plus grands pôles commerciaux de Haute-Savoie, attirant PME tertiaires, enseignes de grande distribution, logisticiens, TPE artisanales et prestataires de services sur un axe stratégique vers La Roche-sur-Foron et Genève.",
@@ -48,8 +48,8 @@ export const EPAGNY_METZ_TESSY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Epagny Metz-Tessy et dans le bassin annécien ?",
-      a: "Oui, Axion-IA intervient à Epagny Metz-Tessy et dans tout le bassin annécien (Annecy, Meythet, Cran-Gevrier, Seynod, Pringy). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Epagny Metz-Tessy et dans le bassin annécien ?",
+      a: "Oui, Axion-IA.com intervient à Epagny Metz-Tessy et dans tout le bassin annécien (Annecy, Meythet, Cran-Gevrier, Seynod, Pringy). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les enseignes commerciales de la zone Grand Épagny ?",
@@ -57,7 +57,7 @@ export const EPAGNY_METZ_TESSY_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Epagny Metz-Tessy ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}, adapté aux TPE et PME d'Epagny Metz-Tessy. Diagnostic complet des opportunités IA dans votre activité (commerce, services, logistique), ROI chiffré et plan d'action concret sous 5 jours ouvrés.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}, adapté aux TPE et PME d'Epagny Metz-Tessy. Diagnostic complet des opportunités IA dans votre activité (commerce, services, logistique), ROI chiffré et plan d'action concret sous 5 jours ouvrés.",
     },
     {
       q: "Accompagnez-vous les entreprises de logistique à Epagny Metz-Tessy ?",
@@ -65,7 +65,7 @@ export const EPAGNY_METZ_TESSY_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching IA individuel pour dirigeants à Epagny ?",
-      a: "Oui, le coaching 1-to-1 Axion-IA est disponible à Epagny Metz-Tessy. Sessions dans vos locaux ou en visio, adaptées à votre secteur (commerce, tertiaire, logistique). Format flexible demi-journée ou journée complète.",
+      a: "Oui, le coaching 1-to-1 Axion-IA.com est disponible à Epagny Metz-Tessy. Sessions dans vos locaux ou en visio, adaptées à votre secteur (commerce, tertiaire, logistique). Format flexible demi-journée ou journée complète.",
     },
   ],
 };

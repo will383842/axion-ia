@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LOURDES_COPY: VilleCopy = {
   pitchFr:
-    "Lourdes (65), ville de pèlerinage mondial dans les Hautes-Pyrénées, deuxième destination touristique de France après Paris. Sanctuaires mariaux, hôtellerie de masse, tourisme religieux et montagne. Tissu PME hôtelières, TPE commerces souvenirs, restauration, artisans, professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Lourdes (65), ville de pèlerinage mondial dans les Hautes-Pyrénées, deuxième destination touristique de France après Paris. Sanctuaires mariaux, hôtellerie de masse, tourisme religieux et montagne. Tissu PME hôtelières, TPE commerces souvenirs, restauration, artisans, professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Lourdes (65), ville de pèlerinage mondial dans les Hautes-Pyrénées, deuxième destination touristique de France après Paris. Sanctuaires mariaux, hôtellerie de masse, tourisme religieux et montagne. Tissu PME hôtelières, TPE commerces souvenirs, restauration, artisans, professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Lourdes (65), ville de pèlerinage mondial dans les Hautes-Pyrénées, deuxième destination touristique de France après Paris. Sanctuaires mariaux, hôtellerie de masse, tourisme religieux et montagne. Tissu PME hôtelières, TPE commerces souvenirs, restauration, artisans, professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lourdes (65). Nous accompagnons tous types d'activités : PME hôtelières et d'accueil pèlerins, TPE commerces, restaurants, artisans, indépendants, professions libérales et acteurs du tourisme religieux et montagne pyrénéen.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lourdes (65). Nous accompagnons tous types d'activités : PME hôtelières et d'accueil pèlerins, TPE commerces, restaurants, artisans, indépendants, professions libérales et acteurs du tourisme religieux et montagne pyrénéen.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lourdes (65). Nous accompagnons tous types d'activités : PME hôtelières et d'accueil pèlerins, TPE commerces, restaurants, artisans, indépendants, professions libérales et acteurs du tourisme religieux et montagne pyrénéen.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lourdes (65). Nous accompagnons tous types d'activités : PME hôtelières et d'accueil pèlerins, TPE commerces, restaurants, artisans, indépendants, professions libérales et acteurs du tourisme religieux et montagne pyrénéen.",
   seoHook: "hôtellerie accueil & commerce souvenirs",
   ecosystemFr:
     "Lourdes est la capitale mondiale du pèlerinage marial, deuxième destination touristique de France (~3,5 millions de pèlerins/an). Sanctuaires Notre-Dame de Lourdes. Première capacité hôtelière de France après Paris. Tissu PME hôtellerie et accueil, TPE commerces souvenirs, restauration, artisans BTP, tourisme montagne (Pic du Jer, Pic du Midi via col du Tourmalet).",
@@ -48,8 +48,8 @@ export const LOURDES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Lourdes et Hautes-Pyrénées ?",
-      a: "Oui, Axion-IA intervient à Lourdes et dans toutes les Hautes-Pyrénées (Tarbes, Bagnères-de-Bigorre, Argelès-Gazost, Cauterets). Couverture étendue aux vallées pyrénéennes et stations thermales.",
+      q: "Axion-IA.com intervient-il à Lourdes et Hautes-Pyrénées ?",
+      a: "Oui, Axion-IA.com intervient à Lourdes et dans toutes les Hautes-Pyrénées (Tarbes, Bagnères-de-Bigorre, Argelès-Gazost, Cauterets). Couverture étendue aux vallées pyrénéennes et stations thermales.",
     },
     {
       q: "Travaillez-vous avec les hôtels et structures d'accueil pèlerins ?",

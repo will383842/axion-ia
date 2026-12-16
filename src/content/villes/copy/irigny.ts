@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const IRIGNY_COPY: VilleCopy = {
   pitchFr:
-    "Irigny (69), commune en banlieue sud de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Position vallée du Rhône résidentielle. Tissu PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA répond aux besoins des activités professionnelles présentes du sud lyonnais.",
+    "Irigny (69), commune en banlieue sud de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Position vallée du Rhône résidentielle. Tissu PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA.com répond aux besoins des activités professionnelles présentes du sud lyonnais.",
   pitchEn:
-    "Irigny (69), commune en banlieue sud de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Position vallée du Rhône résidentielle. Tissu PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA répond aux besoins des activités professionnelles présentes du sud lyonnais.",
+    "Irigny (69), commune en banlieue sud de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Position vallée du Rhône résidentielle. Tissu PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA.com répond aux besoins des activités professionnelles présentes du sud lyonnais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Irigny (69). Nous accompagnons tous types d'activités : PME tertiaires sud lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la Métropole de Lyon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Irigny (69). Nous accompagnons tous types d'activités : PME tertiaires sud lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la Métropole de Lyon.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Irigny (69). Nous accompagnons tous types d'activités : PME tertiaires sud lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la Métropole de Lyon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Irigny (69). Nous accompagnons tous types d'activités : PME tertiaires sud lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la Métropole de Lyon.",
   seoHook: "tertiaires sud",
   ecosystemFr:
     "Irigny est intégrée à la Métropole de Lyon, en banlieue sud (entre Pierre-Bénite et Vernaison). Tissu péri-urbain résidentiel : PME tertiaires, TPE artisanat BTP, commerces de proximité, professions libérales installées, agriculture résiduelle.",
@@ -48,8 +48,8 @@ export const IRIGNY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Irigny et sud lyonnais ?",
-      a: "Oui, Axion-IA intervient à Irigny et dans tout le sud lyonnais (Pierre-Bénite, Oullins, Brignais, Vernaison).",
+      q: "Axion-IA.com intervient-il à Irigny et sud lyonnais ?",
+      a: "Oui, Axion-IA.com intervient à Irigny et dans tout le sud lyonnais (Pierre-Bénite, Oullins, Brignais, Vernaison).",
     },
     {
       q: "Accompagnez-vous les professions libérales irignois ?",

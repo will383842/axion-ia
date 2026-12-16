@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const JANZE_COPY: VilleCopy = {
   pitchFr:
-    "Janzé (35), commune dynamique du sud-est de Rennes en Ille-et-Vilaine, est connue pour son marché aux volailles (label rouge poulet de Janzé) et son tissu agroalimentaire. TPE et PME agricoles, éleveurs label rouge, ateliers agroalimentaires, artisans du bâtiment, commerces de centre-bourg, professions libérales et services. Axion-IA accompagne tout le tissu professionnel local.",
+    "Janzé (35), commune dynamique du sud-est de Rennes en Ille-et-Vilaine, est connue pour son marché aux volailles (label rouge poulet de Janzé) et son tissu agroalimentaire. TPE et PME agricoles, éleveurs label rouge, ateliers agroalimentaires, artisans du bâtiment, commerces de centre-bourg, professions libérales et services. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Janzé (35), commune dynamique du sud-est de Rennes en Ille-et-Vilaine, est connue pour son marché aux volailles (label rouge poulet de Janzé) et son tissu agroalimentaire. TPE et PME agricoles, éleveurs label rouge, ateliers agroalimentaires, artisans du bâtiment, commerces de centre-bourg, professions libérales et services. Axion-IA accompagne tout le tissu professionnel local.",
+    "Janzé (35), commune dynamique du sud-est de Rennes en Ille-et-Vilaine, est connue pour son marché aux volailles (label rouge poulet de Janzé) et son tissu agroalimentaire. TPE et PME agricoles, éleveurs label rouge, ateliers agroalimentaires, artisans du bâtiment, commerces de centre-bourg, professions libérales et services. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Janzé (35). Nous accompagnons TPE et PME : éleveurs label rouge poulet de Janzé, ateliers agroalimentaires, artisans du bâtiment, commerces de centre-bourg, professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Janzé (35). Nous accompagnons TPE et PME : éleveurs label rouge poulet de Janzé, ateliers agroalimentaires, artisans du bâtiment, commerces de centre-bourg, professions libérales. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Janzé (35). Nous accompagnons TPE et PME : éleveurs label rouge poulet de Janzé, ateliers agroalimentaires, artisans du bâtiment, commerces de centre-bourg, professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Janzé (35). Nous accompagnons TPE et PME : éleveurs label rouge poulet de Janzé, ateliers agroalimentaires, artisans du bâtiment, commerces de centre-bourg, professions libérales. Audit sur place sur mesure.",
   seoHook: "proche rennes",
   ecosystemFr:
     "Janzé est une commune du sud-est de Rennes, en Ille-et-Vilaine, connue pour son marché aux volailles et sa filière label rouge poulet de Janzé. Tissu TPE/PME : élevage label rouge, agroalimentaire, artisanat du bâtiment, commerces de centre-bourg, services à la personne, professions libérales.",
@@ -48,8 +48,8 @@ export const JANZE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Janzé et dans le sud-est rennais ?",
-      a: "Oui, Axion-IA intervient à Janzé et dans tout le sud-est de Rennes (Châteaugiron, Retiers, La Guerche-de-Bretagne, Argentré-du-Plessis).",
+      q: "Axion-IA.com intervient-il à Janzé et dans le sud-est rennais ?",
+      a: "Oui, Axion-IA.com intervient à Janzé et dans tout le sud-est de Rennes (Châteaugiron, Retiers, La Guerche-de-Bretagne, Argentré-du-Plessis).",
     },
     {
       q: "Tarifs audit IA à Janzé  : quel budget prévoir ?",

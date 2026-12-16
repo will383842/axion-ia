@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const N_UX_LES_MINES_COPY: VilleCopy = {
   pitchFr:
-    "Nœux-les-Mines (62), commune du Pas-de-Calais dans l'agglomération de Béthune (région Hauts-de-France), est issue du bassin minier reconverti inscrit UNESCO. Connue pour son stade nautique Loisinord (unique piste de ski synthétique du nord de la France). Tissu TPE artisanat BTP et services, PME industrie reconvertie, commerces de proximité, acteurs du tourisme sportif. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Nœux-les-Mines (62), commune du Pas-de-Calais dans l'agglomération de Béthune (région Hauts-de-France), est issue du bassin minier reconverti inscrit UNESCO. Connue pour son stade nautique Loisinord (unique piste de ski synthétique du nord de la France). Tissu TPE artisanat BTP et services, PME industrie reconvertie, commerces de proximité, acteurs du tourisme sportif. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Nœux-les-Mines (62), commune du Pas-de-Calais dans l'agglomération de Béthune (région Hauts-de-France), est issue du bassin minier reconverti inscrit UNESCO. Connue pour son stade nautique Loisinord (unique piste de ski synthétique du nord de la France). Tissu TPE artisanat BTP et services, PME industrie reconvertie, commerces de proximité, acteurs du tourisme sportif. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Nœux-les-Mines (62), commune du Pas-de-Calais dans l'agglomération de Béthune (région Hauts-de-France), est issue du bassin minier reconverti inscrit UNESCO. Connue pour son stade nautique Loisinord (unique piste de ski synthétique du nord de la France). Tissu TPE artisanat BTP et services, PME industrie reconvertie, commerces de proximité, acteurs du tourisme sportif. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nœux-les-Mines (62). Nous accompagnons tous types d'activités : TPE artisans BTP et services du bassin minier reconverti, PME industrie et sous-traitance, commerçants de proximité, acteurs du tourisme sportif (Loisinord), prestataires de l'agglomération béthunoise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nœux-les-Mines (62). Nous accompagnons tous types d'activités : TPE artisans BTP et services du bassin minier reconverti, PME industrie et sous-traitance, commerçants de proximité, acteurs du tourisme sportif (Loisinord), prestataires de l'agglomération béthunoise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nœux-les-Mines (62). Nous accompagnons tous types d'activités : TPE artisans BTP et services du bassin minier reconverti, PME industrie et sous-traitance, commerçants de proximité, acteurs du tourisme sportif (Loisinord), prestataires de l'agglomération béthunoise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nœux-les-Mines (62). Nous accompagnons tous types d'activités : TPE artisans BTP et services du bassin minier reconverti, PME industrie et sous-traitance, commerçants de proximité, acteurs du tourisme sportif (Loisinord), prestataires de l'agglomération béthunoise.",
   seoHook: "artisanat & industrie reconvertie",
   ecosystemFr:
     "Nœux-les-Mines est intégrée à l'agglomération béthunoise, dans le bassin minier reconverti inscrit au patrimoine mondial UNESCO. La base de loisirs Loisinord (stade nautique, piste de ski synthétique) fait de la commune un pôle de tourisme sportif unique dans le nord. Tissu TPE/PME : artisanat BTP, industrie reconvertie, commerces, services. Accès A26 vers Béthune (10 min) et Lille (35 min).",
@@ -48,8 +48,8 @@ export const N_UX_LES_MINES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Nœux-les-Mines et dans l'agglo béthunoise ?",
-      a: "Oui, Axion-IA intervient à Nœux-les-Mines et dans toute l'agglomération béthunoise (Béthune, Bruay-la-Buissière, Barlin, Labourse). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Nœux-les-Mines et dans l'agglo béthunoise ?",
+      a: "Oui, Axion-IA.com intervient à Nœux-les-Mines et dans toute l'agglomération béthunoise (Béthune, Bruay-la-Buissière, Barlin, Labourse). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les TPE artisans BTP du bassin minier ?",

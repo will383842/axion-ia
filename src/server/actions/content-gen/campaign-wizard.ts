@@ -25,7 +25,7 @@ import { requireAdminWriteRateLimited } from "./_auth";
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
 function adminBase(): string {
-  return `/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/campaigns`;
+  return `/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/coverage`;
 }
 
 // ─── Constantes ContentType — Sprint v7 Phase 8 (21 sliders 6 sections) ────

@@ -42,8 +42,8 @@ export async function generateMetadata({
     path: "/formations/metiers",
     title:
       locale === "fr"
-        ? "Formation IA par métier, sur vos vraies tâches · Axion-IA"
-        : "Role-specific AI trainings · Axion-IA",
+        ? "Formation IA par métier, sur vos tâches · Axion-IA.com"
+        : "Role-specific AI trainings · Axion-IA.com",
     description:
       locale === "fr"
         ? `${formations.length} formations IA par métier : RH, marketing, ventes, finance, juridique, production, achats, relation client, IT. Usages concrets. ${PRIX_PUBLICS_AFFICHES && typeof min === "number" ? `Par groupe, dès ${formatMontantPublic(min, "fr")}.` : "Sur devis."}`

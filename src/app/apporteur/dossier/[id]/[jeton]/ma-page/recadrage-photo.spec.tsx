@@ -219,11 +219,16 @@ describe("ChampPhoto", () => {
     const { container } = render(<ChampPhoto {...props} />);
     const input = await choisirFichier(container);
     await screen.findByTestId("cadre-photo");
-    expect(input.validationMessage).toBe("Cadrez votre photo, puis cliquez sur Valider le cadrage");
+    await waitFor(() =>
+      expect(input.validationMessage).toBe(
+        "Cadrez votre photo, puis cliquez sur Valider le cadrage",
+      ),
+    );
     expect(input.checkValidity()).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: "Valider ce cadrage" }));
     await waitFor(() => expect(screen.queryByTestId("cadre-photo")).toBeNull());
-    expect(input.checkValidity()).toBe(true);
+    // La validité se lève dans un effet qui suit le retrait du cadre : on l'attend (flaky sous charge CI).
+    await waitFor(() => expect(input.checkValidity()).toBe(true));
   });
   it("photo déjà en 4:5 : pas de cadrage exigé", async () => {
     simuler(1000, 1250);

@@ -24,16 +24,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: "/contact",
-    // Le titre DOIT finir par « · Axion-IA » (sinon le template layout ré-appose
-    // la marque → « … · Axion-IA · Axion-IA », bug audit 2026-07-06).
+    // Le titre DOIT finir par « · Axion-IA.com » (sinon le template layout ré-appose
+    // la marque → « … · Axion-IA.com · Axion-IA.com », bug audit 2026-07-06).
     title:
       locale === "fr"
-        ? "Contacter Axion-IA : devis, projet, question · Axion-IA"
-        : "Contact · Axion-IA",
+        ? "Nous contacter : devis, projet, question · Axion-IA.com"
+        : "Contact · Axion-IA.com",
     description:
       locale === "fr"
         ? "Parlez-nous de votre projet IA : un seul formulaire pour un devis, un audit ou une formation. Vous préférez parler ? Réservez un Diagnostic IA gratuit."
-        : "Contact Axion-IA — a single form for quote, audit, implementation, training, 1-on-1, partnership.",
+        : "Contact Axion-IA.com — a single form for quote, audit, implementation, training, 1-on-1, partnership.",
   });
 }
 
@@ -78,7 +78,7 @@ export default async function Contact({ params }: Props) {
         titleLead: "Parlons de ",
         titleEm: "votre projet IA",
         subtitle:
-          "Un seul formulaire pour un devis, un audit, une formation, une mise en place de l’IA ou un partenariat : un humain d’Axion-IA lit votre message et vous répond. Vous préférez parler tout de suite ? Réservez un Diagnostic IA gratuit de 45 minutes, en visio ou par téléphone.",
+          "Un seul formulaire pour un devis, un audit, une formation, une mise en place de l’IA ou un partenariat : un humain d’Axion-IA.com lit votre message et vous répond. Vous préférez parler tout de suite ? Réservez un Diagnostic IA gratuit de 45 minutes, en visio ou par téléphone.",
         altLead: "Vous préférez un autre canal ?",
         emailLabel: "Nous écrire",
         callLabel: "Réserver un appel",
@@ -96,7 +96,7 @@ export default async function Contact({ params }: Props) {
         ],
         faq: [
           {
-            question: "Qui lit les messages envoyés à Axion-IA ?",
+            question: "Qui lit les messages envoyés à Axion-IA.com ?",
             answer:
               "Chaque message est lu par un consultant senior — jamais par un robot, jamais par un standard externalisé.",
           },
@@ -141,7 +141,7 @@ export default async function Contact({ params }: Props) {
         ],
         faq: [
           {
-            question: "Who reads the messages sent to Axion-IA?",
+            question: "Who reads the messages sent to Axion-IA.com?",
             answer:
               "Every message is read by a senior consultant — never a bot, never an outsourced call centre.",
           },
@@ -174,10 +174,10 @@ export default async function Contact({ params }: Props) {
     url: `${SITE_URL}/${loc}/contact`,
     inLanguage: loc,
     isPartOf: { "@type": "WebSite", "@id": `${SITE_URL}/#website` },
-    name: "Contact Axion-IA",
+    name: "Contact Axion-IA.com",
     description: isFr
-      ? "Formulaire de contact Axion-IA — sans engagement, données stockées en UE."
-      : "Axion-IA contact form — no commitment, data stored in the EU.",
+      ? "Formulaire de contact Axion-IA.com — sans engagement, données stockées en UE."
+      : "Axion-IA.com contact form — no commitment, data stored in the EU.",
     publisher: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
@@ -263,7 +263,7 @@ export default async function Contact({ params }: Props) {
 
           {/* ---- Le formulaire, immédiatement ---- */}
           <div className="border-border bg-paper shadow-card relative mt-5 overflow-hidden rounded-3xl border p-4 sm:mt-8 sm:p-7">
-            {/* Liseré des 5 accents Axion-IA — signe la carte et fait écho aux
+            {/* Liseré des 5 accents Axion-IA.com — signe la carte et fait écho aux
                 5 couleurs d'intention des pastilles juste en dessous. */}
             <div aria-hidden="true" className="absolute inset-x-0 top-0 flex h-1.5">
               <span className="bg-primary flex-1" />

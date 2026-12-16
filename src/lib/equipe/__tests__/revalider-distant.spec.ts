@@ -15,12 +15,16 @@ import { revaliderFicheDepuisLeWorker } from "../revalider-distant";
 const SEPT = [
   "/fr/equipe/camille",
   "/fr/equipe",
+  "/fr",
   "/api/og/equipe/camille",
+  "/fr/equipe/williams",
   "/sitemap/pages.xml",
+  "/sitemaps/equipe.xml",
   "/sitemaps/images-equipe.xml",
   "/sitemap-index.xml",
   "/llms.txt",
   "/llms-full.txt",
+  "/fr/devenir-commercial-ia",
 ];
 
 const fetchMock = vi.fn();
@@ -39,14 +43,31 @@ afterEach(() => {
 });
 
 describe("revaliderFicheDepuisLeWorker", () => {
-  it("poste les huit chemins avec l'en-tête secret", async () => {
+  it("poste les douze chemins avec l'en-tête secret", async () => {
     fetchMock.mockResolvedValue({ ok: true });
     expect(await revaliderFicheDepuisLeWorker("camille")).toBe(true);
     const [url, init] = fetchMock.mock.calls[0]!;
     expect(url).toBe("https://exemple.test/api/internal/revalidate");
     expect(init.method).toBe("POST");
     expect(init.headers["X-Revalidate-Secret"]).toBe("secret-de-test");
-    expect(JSON.parse(init.body)).toEqual({ paths: SEPT });
+    expect(JSON.parse(init.body)).toEqual({ paths: SEPT, tags: ["carte-collaborateurs"] });
+  });
+
+  it("le retrait par le worker revalide l'accueil et expire l'étiquette de la carte", async () => {
+    fetchMock.mockResolvedValue({ ok: true });
+    await revaliderFicheDepuisLeWorker("camille");
+    const corps = JSON.parse(fetchMock.mock.calls[0]![1].body);
+    expect(corps.paths).toContain("/fr");
+    expect(corps.paths.indexOf("/fr")).toBeLessThan(corps.paths.indexOf("/api/og/equipe/camille"));
+    expect(corps.tags).toEqual(["carte-collaborateurs"]);
+  });
+
+  it("le retrait par le worker met à jour la page de Williams, avant les extras", async () => {
+    fetchMock.mockResolvedValue({ ok: true });
+    await revaliderFicheDepuisLeWorker("camille");
+    const { paths } = JSON.parse(fetchMock.mock.calls[0]![1].body);
+    expect(paths).toContain("/fr/equipe/williams");
+    expect(paths.indexOf("/fr/equipe/williams")).toBeLessThan(paths.indexOf("/sitemap/pages.xml"));
   });
 
   it("F2 : le hub du type de la fiche fait partie des chemins purgés par le worker", async () => {

@@ -101,7 +101,7 @@ const CHAMPS_TEXTE = [
   "embedTitle",
 ] as const;
 
-const REPLI_SANS_TITRE = "Visuel Axion-IA";
+const REPLI_SANS_TITRE = "Visuel Axion-IA.com";
 
 /** Traduction d'une fiche : un champ vidé reprend le titre de la fiche. */
 function traductionSansPrix<T extends object>(traduction: T): T {

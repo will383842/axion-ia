@@ -18,12 +18,12 @@ interface ArticleExpertQuoteProps {
 }
 
 /**
- * Brique partagée — « Point de vue d'Axion-IA » (avis d'expert, lot L3 du
+ * Brique partagée — « Point de vue d'Axion-IA.com » (avis d'expert, lot L3 du
  * 24/10/2026).
  *
  * Le texte vient d'un modèle de langage : il ne peut pas être attribué à une
  * personne (Williams, Manon ou tout autre nom). Le bloc est donc TOUJOURS signé
- * « Point de vue d'Axion-IA », quel que soit le nom stocké en base. Les
+ * « Point de vue d'Axion-IA.com », quel que soit le nom stocké en base. Les
  * anciennes lignes signées d'une personne restent INCHANGÉES en base : tout se
  * règle ici, au rendu, donc c'est réversible en revenant sur ce fichier.
  *
@@ -60,7 +60,7 @@ export function ArticleExpertQuote({ quote, locale }: ArticleExpertQuoteProps) {
         <figure
           data-aeo="expert-quote"
           className="border-terracotta border-l-4 pl-5"
-          aria-label={isFr ? "Point de vue d'Axion-IA" : "Axion-IA viewpoint"}
+          aria-label={isFr ? "Point de vue d'Axion-IA.com" : "Axion-IA.com viewpoint"}
         >
           <blockquote className="text-fg text-xl leading-relaxed italic">
             «&nbsp;{text}&nbsp;»

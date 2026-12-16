@@ -26,9 +26,9 @@ import type { VilleCopy } from "./types";
 
 export const BREST_COPY: VilleCopy = {
   pitchFr:
-    "Brest concentre 12 847 établissements actifs, le siège mondial d'IFREMER, le premier pôle de défense maritime français (Naval Group, Thales Underwater Systems, Marine nationale) et un écosystème d'ingénierie numérique unique en France (IMT Atlantique, ENIB, Lab-STICC). Axion-IA y intervient sur site auprès des TPE locales jusqu'aux grands groupes de défense et de l'économie marine.",
+    "Brest concentre 12 847 établissements actifs, le siège mondial d'IFREMER, le premier pôle de défense maritime français (Naval Group, Thales Underwater Systems, Marine nationale) et un écosystème d'ingénierie numérique unique en France (IMT Atlantique, ENIB, Lab-STICC). Axion-IA.com y intervient sur site auprès des TPE locales jusqu'aux grands groupes de défense et de l'économie marine.",
   pitchEn:
-    "Brest hosts 12,847 active businesses, the world headquarters of IFREMER, France's foremost maritime-defence hub (Naval Group, Thales Underwater Systems, French Navy) and a unique digital engineering ecosystem (IMT Atlantique, ENIB, Lab-STICC). Axion-IA delivers on site for micro-businesses to large defence and marine-economy groups.",
+    "Brest hosts 12,847 active businesses, the world headquarters of IFREMER, France's foremost maritime-defence hub (Naval Group, Thales Underwater Systems, French Navy) and a unique digital engineering ecosystem (IMT Atlantique, ENIB, Lab-STICC). Axion-IA.com delivers on site for micro-businesses to large defence and marine-economy groups.",
 
   servicesContext: {
     audit: {
@@ -48,15 +48,15 @@ export const BREST_COPY: VilleCopy = {
       en: "1-to-1 AI coaching in Brest: bespoke sessions for executives and managers in marine technologies, Technopôle Brest-Iroise and Finistère SMEs. Grounded in the Naval Group, IFREMER and Brest maritime economy ecosystem.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI bretonnes — site vitrine premium pour défense maritime, sciences de la mer et énergies marines (Naval Group, IFREMER, Pôle Mer), espace client interactif Technopôle Brest-Iroise, dashboard métier connecté à votre CRM/ERP ou systèmes embarqués. Architectes seniors, design system Axion-IA, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Brittany SMEs/mid-caps — premium showcase site for maritime defence, marine sciences and marine renewables (Naval Group, IFREMER, Pôle Mer), interactive customer space at Technopôle Brest-Iroise, business dashboard connected to your CRM/ERP or embedded systems. Senior experts, Axion-IA design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI bretonnes — site vitrine premium pour défense maritime, sciences de la mer et énergies marines (Naval Group, IFREMER, Pôle Mer), espace client interactif Technopôle Brest-Iroise, dashboard métier connecté à votre CRM/ERP ou systèmes embarqués. Architectes seniors, design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Brittany SMEs/mid-caps — premium showcase site for maritime defence, marine sciences and marine renewables (Naval Group, IFREMER, Pôle Mer), interactive customer space at Technopôle Brest-Iroise, business dashboard connected to your CRM/ERP or embedded systems. Senior experts, Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brest (29019) sur site dans toute la Brest Métropole et le Finistère. Nous accompagnons les TPE locales, PME industrielles, ETI de la filière maritime et grands groupes (Naval Group, Thales Underwater, IFREMER) sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brest (29019) sur site dans toute la Brest Métropole et le Finistère. Nous accompagnons les TPE locales, PME industrielles, ETI de la filière maritime et grands groupes (Naval Group, Thales Underwater, IFREMER) sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA is a senior AI experts consultancy that intervenes in Brest (29019) on site across Brest Métropole and Finistère. We support local micro-businesses, industrial SMEs, maritime-sector mid-caps and large groups (Naval Group, Thales Underwater, IFREMER) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is a senior AI experts consultancy that intervenes in Brest (29019) on site across Brest Métropole and Finistère. We support local micro-businesses, industrial SMEs, maritime-sector mid-caps and large groups (Naval Group, Thales Underwater, IFREMER) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "naval, défense & maritime",
 
@@ -85,7 +85,7 @@ export const BREST_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA cartographie ce qui peut être automatisé chez vous et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles brestoises — des TPE du commerce et des services jusqu'aux directions de programme des grands groupes de défense maritime et de l'économie marine.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé chez vous et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles brestoises — des TPE du commerce et des services jusqu'aux directions de programme des grands groupes de défense maritime et de l'économie marine.",
         whyHere: [
           "Brest est un pôle de défense maritime et de sciences de la mer sans équivalent en France : Naval Group, Thales Underwater Systems, IFREMER, Marine nationale. Ces acteurs font face à des volumes documentaires et opérationnels où l'IA à un ROI très élevé sur la gestion de configuration, la rédaction technique, le MCO et le traitement des données océanographiques.",
           "L'écosystème numérique brestois est dense : IMT Atlantique (cybersécurité, IA), ENIB (systèmes embarqués), Lab-STICC CNRS 6285 (IA, communications). Nos audits tiennent compte de vos contraintes de souveraineté et de confidentialité défense (données classifiées, export control).",
@@ -149,7 +149,7 @@ export const BREST_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure un audit IA Axion-IA à Brest ?",
+            q: "Combien de temps dure un audit IA Axion-IA.com à Brest ?",
             a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Le rythme est calé avec vous dès le brief de cadrage initial.",
           },
           {
@@ -177,7 +177,7 @@ export const BREST_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA's AI audit maps what can be automated at your company and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size in Brest — from local micro-businesses in commerce and services to programme leadership at large maritime-defence and marine-economy groups.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your company and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size in Brest — from local micro-businesses in commerce and services to programme leadership at large maritime-defence and marine-economy groups.",
         whyHere: [
           "Brest is France's unmatched hub for maritime defence and marine science: Naval Group, Thales Underwater Systems, IFREMER, the French Navy. These players handle documentary and operational volumes where AI delivers very high ROI — configuration management, technical writing, MCO and oceanographic data processing.",
           "Brest's digital ecosystem is dense: IMT Atlantique (cybersecurity, AI), ENIB (embedded systems), Lab-STICC CNRS 6285 (AI, communications). Our audits account for your sovereignty and defence confidentiality constraints (classified data, export control).",
@@ -241,7 +241,7 @@ export const BREST_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA AI audit take in Brest?",
+            q: "How long does an Axion-IA.com AI audit take in Brest?",
             a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on the cadence at the framing brief.",
           },
           {
@@ -272,7 +272,7 @@ export const BREST_COPY: VilleCopy = {
 
     interventions: {
       fr: {
-        hero: "Les interventions IA Axion-IA à Brest se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — rédaction technique, gestion documentaire, analyse de données, relation client selon votre secteur.",
+        hero: "Les interventions IA Axion-IA.com à Brest se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — rédaction technique, gestion documentaire, analyse de données, relation client selon votre secteur.",
         whyHere: [
           "Brest et le Finistère sont couverts en présentiel : Brest Métropole, Technopôle Brest-Iroise (Plouzané), Guipavas, Gouesnou, Le Relecq-Kerhuon, Plougastel-Daoulas — ainsi que tout le Finistère sur demande.",
           "Le tissu brestois combine des grandes structures (Naval Group, Thales, IFREMER, Marine nationale) et un tissu dense de PME de sous-traitance, logistique et services. Nos formats couvrent tous les profils, du comité de direction à l'atelier technique.",
@@ -336,7 +336,7 @@ export const BREST_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure une intervention Axion-IA à Brest ?",
+            q: "Combien de temps dure une intervention Axion-IA.com à Brest ?",
             a: "Cela dépend du format choisi. Le format collectif (1 journée) se déroule sur une journée, le format approfondi sur deux journées consécutives. La Conférence et le format Dirigeants tiennent sur une journée. Pour un programme multi-formats, le rythme est défini ensemble en cadrage.",
           },
           {
@@ -345,7 +345,7 @@ export const BREST_COPY: VilleCopy = {
           },
           {
             q: "Les outils installés sur les postes restent-ils utilisables après la session ?",
-            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA, vous gardez la main.",
+            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA.com, vous gardez la main.",
           },
           {
             q: "Pouvez-vous intervenir sur des sites distants comme le Technopôle Brest-Iroise ou Guipavas ?",
@@ -364,7 +364,7 @@ export const BREST_COPY: VilleCopy = {
           "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, session reportée et compensation. Outils opérationnels le soir même. Vocabulaire ajusté à votre secteur brestois, aucune session générique recyclée.",
       },
       en: {
-        hero: "Axion-IA's AI sessions in Brest come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work — technical writing, document management, data analysis, client relations per your sector.",
+        hero: "Axion-IA.com's AI sessions in Brest come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work — technical writing, document management, data analysis, client relations per your sector.",
         whyHere: [
           "Brest and Finistère are covered in person: Brest Métropole, Technopôle Brest-Iroise (Plouzané), Guipavas, Gouesnou, Le Relecq-Kerhuon, Plougastel-Daoulas — plus all of Finistère on request.",
           "The Brest fabric combines large structures (Naval Group, Thales, IFREMER, French Navy) and a dense SME fabric in sub-contracting, logistics and services. Our formats cover all profiles, from executive committee to technical workshop.",
@@ -428,7 +428,7 @@ export const BREST_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA session in Brest take?",
+            q: "How long does an Axion-IA.com session in Brest take?",
             a: "It depends on the chosen format. The group format (one day) runs over a day, the two-day format over two consecutive days. The Talk and Executives format fit in a day. For a multi-format program, the rhythm is defined together at framing.",
           },
           {
@@ -437,7 +437,7 @@ export const BREST_COPY: VilleCopy = {
           },
           {
             q: "Do the tools installed on workstations remain usable after the session?",
-            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA lock-in, you keep control.",
+            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA.com lock-in, you keep control.",
           },
           {
             q: "Can you come to remote sites like Technopôle Brest-Iroise or Guipavas?",
@@ -459,7 +459,7 @@ export const BREST_COPY: VilleCopy = {
 
     implementation: {
       fr: {
-        hero: "L'implémentation IA Axion-IA à Brest met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Mode hybride sur site / distance, avec un kick-off obligatoire à Brest dans vos locaux. Particulièrement adapté aux organisations du bassin brestois : sous-traitance navale, sciences de la mer, numérique, logistique portuaire, services aux entreprises.",
+        hero: "L'implémentation IA Axion-IA.com à Brest met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Mode hybride sur site / distance, avec un kick-off obligatoire à Brest dans vos locaux. Particulièrement adapté aux organisations du bassin brestois : sous-traitance navale, sciences de la mer, numérique, logistique portuaire, services aux entreprises.",
         whyHere: [
           "Le tissu industriel brestois génère des volumes documentaires et opérationnels spécifiques (fiches de configuration MCO, comptes-rendus d'essais, données océanographiques, cahiers des charges navaux) où l'IA déploiée correctement produit des gains mesurables à court terme.",
           "Le kick-off se passe systématiquement en présentiel à Brest dans vos locaux : alignement des équipes, accès aux données, validation des intégrations CRM/ERP/email ou outils métier spécifiques.",
@@ -513,12 +513,12 @@ export const BREST_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Grand programme multi-déploiement",
             detail:
-              "Programmes pour sites brestois des grands groupes : cas d'usage cascadés, gouvernance IA, déploiement on-premise si contrainte confidentialité, équipe dédiée Axion-IA en mode régie.",
+              "Programmes pour sites brestois des grands groupes : cas d'usage cascadés, gouvernance IA, déploiement on-premise si contrainte confidentialité, équipe dédiée Axion-IA.com en mode régie.",
           },
         ],
         faq: [
           {
-            q: "Combien de temps dure une implémentation Axion-IA à Brest ?",
+            q: "Combien de temps dure une implémentation Axion-IA.com à Brest ?",
             a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
@@ -546,7 +546,7 @@ export const BREST_COPY: VilleCopy = {
           "Forfait fixe sur SOW : pas de dérive horaire cachée. Livraison dans les délais convenus à la signature, avec compensation contractuelle en cas de retard de notre fait. Aucun lock-in technologique : vos modèles, vos données, votre runbook. Déploiement on-premise possible pour organisations soumises à confidentialité défense.",
       },
       en: {
-        hero: "Axion-IA's AI implementation in Brest brings your AI cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory Brest kick-off at your premises. Particularly suited to organisations in the Brest basin: naval sub-contracting, marine science, digital, port logistics, business services.",
+        hero: "Axion-IA.com's AI implementation in Brest brings your AI cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory Brest kick-off at your premises. Particularly suited to organisations in the Brest basin: naval sub-contracting, marine science, digital, port logistics, business services.",
         whyHere: [
           "The Brest industrial fabric generates specific documentary and operational volumes (MCO configuration sheets, test reports, oceanographic data, naval specifications) where correctly deployed AI produces measurable short-term gains.",
           "Kick-off always happens in person in Brest at your offices: team alignment, data access, CRM/ERP/email or sector-specific tool integration validation.",
@@ -600,12 +600,12 @@ export const BREST_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-deployment large program",
             detail:
-              "Programs for Brest sites of large groups: cascaded use cases, AI governance, on-premise deployment if confidentiality required, dedicated Axion-IA team in retainer mode.",
+              "Programs for Brest sites of large groups: cascaded use cases, AI governance, on-premise deployment if confidentiality required, dedicated Axion-IA.com team in retainer mode.",
           },
         ],
         faq: [
           {
-            q: "How long does an Axion-IA implementation in Brest take?",
+            q: "How long does an Axion-IA.com implementation in Brest take?",
             a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
@@ -635,14 +635,14 @@ export const BREST_COPY: VilleCopy = {
     },
     unAUn: {
       fr: {
-        hero: "Le coaching IA 1-to-1 Axion-IA à Brest accompagne individuellement les dirigeants et cadres des technologies marines, de la défense maritime, du Technopôle Brest-Iroise et des PME du Finistère. À partir de {{price:intervention-dirigeants|flat}} pour les TPE, chaque programme est bâti autour de vos cas d'usage réels — documentation technique maritime, traitement de données océaniques, reporting de bureau d'études ou gestion commerciale de PME brestoise. Vous progressez à votre rythme, sans théorie superflue.",
+        hero: "Le coaching IA 1-to-1 Axion-IA.com à Brest accompagne individuellement les dirigeants et cadres des technologies marines, de la défense maritime, du Technopôle Brest-Iroise et des PME du Finistère. À partir de {{price:intervention-dirigeants|flat}} pour les TPE, chaque programme est bâti autour de vos cas d'usage réels — documentation technique maritime, traitement de données océaniques, reporting de bureau d'études ou gestion commerciale de PME brestoise. Vous progressez à votre rythme, sans théorie superflue.",
         whyHere: [
           "Brest concentre des ingénieurs et cadres de la défense maritime (Naval Group, Thales Underwater Systems, Marine nationale) avec des besoins IA précis et des contraintes de confidentialité fortes — le coaching 1-to-1 s'adapte à leurs contraintes réglementaires.",
           "Les chercheurs et cadres d'IFREMER, du Lab-STICC et du Technopôle Brest-Iroise ont des besoins IA spécifiques sur le traitement de données scientifiques marines, la veille bibliographique et la valorisation de données — le coaching individuel cible ces enjeux précisément.",
           "Les PME du tissu brestois (services informatiques, ingénierie, BTP, commerce) n'ont pas toujours de DSI interne : le coaching 1-to-1 leur permet d'intégrer l'IA en toute sécurité, à leur rythme.",
           "Les fondateurs et managers de la French Tech Brest+ qui veulent intégrer l'IA dans leur produit ou service trouvent dans le coaching individuel un accélérateur adapté à leur stade.",
           "Séances flexibles : 100 % visio ou présentiel dans vos locaux à Brest, Plouzané, Guipavas, Technopôle Brest-Iroise. Aucun déplacement imposé.",
-          "Aucun lock-in : vous repartez avec votre plan d'action personnalisé et votre autonomie — sans dépendance vis-à-vis d'Axion-IA.",
+          "Aucun lock-in : vous repartez avec votre plan d'action personnalisé et votre autonomie — sans dépendance vis-à-vis d'Axion-IA.com.",
         ],
         methodology: [
           {
@@ -727,14 +727,14 @@ export const BREST_COPY: VilleCopy = {
           "Aucun engagement de durée minimum : vous pilotez le programme séance par séance. Confidentialité stricte. Aucun lock-in : vous repartez avec votre feuille de route personnalisée et votre pleine autonomie.",
       },
       en: {
-        hero: "Axion-IA's 1-to-1 AI coaching in Brest individually supports executives and managers in marine technologies, maritime defence, Technopôle Brest-Iroise and Finistère SMEs. Starting from {{price:intervention-dirigeants|compact}} excl. VAT for micro-businesses, each programme is built around your real use cases — maritime technical documentation, oceanic data processing, engineering bureau reporting or commercial management for a Brest SME. You progress at your own pace, without superfluous theory.",
+        hero: "Axion-IA.com's 1-to-1 AI coaching in Brest individually supports executives and managers in marine technologies, maritime defence, Technopôle Brest-Iroise and Finistère SMEs. Starting from {{price:intervention-dirigeants|compact}} excl. VAT for micro-businesses, each programme is built around your real use cases — maritime technical documentation, oceanic data processing, engineering bureau reporting or commercial management for a Brest SME. You progress at your own pace, without superfluous theory.",
         whyHere: [
           "Brest concentrates engineers and managers in maritime defence (Naval Group, Thales Underwater Systems, French Navy) with precise AI needs and strong confidentiality constraints — 1-to-1 coaching adapts to their regulatory requirements.",
           "Researchers and managers at IFREMER, Lab-STICC and Technopôle Brest-Iroise have specific AI needs around marine scientific data processing, bibliographic monitoring and data valorisation — individual coaching targets these challenges precisely.",
           "Brest's SME fabric (IT services, engineering, construction, trade) often lacks an internal IT manager: 1-to-1 coaching allows them to integrate AI safely, at their own pace.",
           "French Tech Brest+ founders and managers wanting to integrate AI into their product or service find in individual coaching an accelerator suited to their stage.",
           "Flexible sessions: 100% video or in person at your offices in Brest, Plouzané, Guipavas, Technopôle Brest-Iroise. No imposed travel.",
-          "No lock-in: you leave with your personalised action plan and full autonomy — no dependency on Axion-IA.",
+          "No lock-in: you leave with your personalised action plan and full autonomy — no dependency on Axion-IA.com.",
         ],
         methodology: [
           {
@@ -821,7 +821,7 @@ export const BREST_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Brest des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Brest, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Brest des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Brest, itérations à distance.",
         whyHere: [
           "Projets web & SaaS brestois : défense & économie marine (Naval Group, Thales Underwater, IFREMER), ingénierie numérique (IMT Atlantique, ENIB, Lab-STICC), Marine nationale, PME de la Bretagne Ouest.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
@@ -878,7 +878,7 @@ export const BREST_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -907,7 +907,7 @@ export const BREST_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région brestoise ou repris en interne.",
       },
       en: {
-        hero: "In Brest, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Brest kick-off, remote iterations.",
+        hero: "In Brest, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Brest kick-off, remote iterations.",
         whyHere: [
           "Brest web & SaaS projects: defence & marine economy (Naval Group, Thales Underwater, IFREMER), digital engineering (IMT Atlantique, ENIB, Lab-STICC), French Navy, western Brittany SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
@@ -964,7 +964,7 @@ export const BREST_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA product team.",
+              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA.com product team.",
           },
         ],
         faq: [
@@ -1001,7 +1001,7 @@ export const BREST_COPY: VilleCopy = {
       a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre.",
     },
     {
-      q: "Axion-IA intervient-il sur site à Brest et dans le Finistère ?",
+      q: "Axion-IA.com intervient-il sur site à Brest et dans le Finistère ?",
       a: "Oui. Toutes nos interventions à Brest sont par défaut sur site, dans vos bureaux ou locaux industriels. Nos consultants couvrent l'ensemble de Brest Métropole — Plouzané, Guipavas, Gouesnou, Le Relecq-Kerhuon — ainsi que l'ensemble du Finistère.",
     },
     {

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_VAL_D_HAZEY_COPY: VilleCopy = {
   pitchFr:
-    "Le Val d'Hazey (27), commune nouvelle de l'Eure dans la vallée de la Seine entre Gaillon et Les Andelys. Tissu TPE artisans, PME industrie et logistique vallée de Seine, agriculture, commerces de proximité, services aux entreprises. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Le Val d'Hazey (27), commune nouvelle de l'Eure dans la vallée de la Seine entre Gaillon et Les Andelys. Tissu TPE artisans, PME industrie et logistique vallée de Seine, agriculture, commerces de proximité, services aux entreprises. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Le Val d'Hazey (27), commune nouvelle de l'Eure dans la vallée de la Seine entre Gaillon et Les Andelys. Tissu TPE artisans, PME industrie et logistique vallée de Seine, agriculture, commerces de proximité, services aux entreprises. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Le Val d'Hazey (27), commune nouvelle de l'Eure dans la vallée de la Seine entre Gaillon et Les Andelys. Tissu TPE artisans, PME industrie et logistique vallée de Seine, agriculture, commerces de proximité, services aux entreprises. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Val d'Hazey (27). Nous accompagnons tous types d'activités : TPE artisans, PME industrie et logistique vallée de Seine, exploitants agricoles, commerces, indépendants et services aux entreprises de Seine Normandie Agglomération.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Val d'Hazey (27). Nous accompagnons tous types d'activités : TPE artisans, PME industrie et logistique vallée de Seine, exploitants agricoles, commerces, indépendants et services aux entreprises de Seine Normandie Agglomération.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Val d'Hazey (27). Nous accompagnons tous types d'activités : TPE artisans, PME industrie et logistique vallée de Seine, exploitants agricoles, commerces, indépendants et services aux entreprises de Seine Normandie Agglomération.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Val d'Hazey (27). Nous accompagnons tous types d'activités : TPE artisans, PME industrie et logistique vallée de Seine, exploitants agricoles, commerces, indépendants et services aux entreprises de Seine Normandie Agglomération.",
   seoHook: "industrie logistique & agriculture grandes",
   ecosystemFr:
     "Le Val d'Hazey est une commune nouvelle de l'Eure issue de la fusion d'Aubevoye et communes voisines, dans la vallée de la Seine entre Gaillon et Les Andelys. Position stratégique axe Seine (A13), zones d'activité industrielles et logistiques. Agriculture, artisanat, commerces de proximité, services aux entreprises.",
@@ -48,8 +48,8 @@ export const LE_VAL_D_HAZEY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Val d'Hazey et dans Seine Normandie Agglomération ?",
-      a: "Oui, Axion-IA intervient au Val d'Hazey et dans toute Seine Normandie Agglomération (Gaillon, Les Andelys, Vernon, Courcelles-sur-Seine). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il au Val d'Hazey et dans Seine Normandie Agglomération ?",
+      a: "Oui, Axion-IA.com intervient au Val d'Hazey et dans toute Seine Normandie Agglomération (Gaillon, Les Andelys, Vernon, Courcelles-sur-Seine). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les entreprises industrielles et logistiques de la vallée de Seine ?",
@@ -64,7 +64,7 @@ export const LE_VAL_D_HAZEY_COPY: VilleCopy = {
       a: "Pour les TPE artisans et commerçants au Val d'Hazey, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : automatisation devis, gestion stocks, chatbot accueil, classification photos, facturation.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA au Val d'Hazey ?",
+      q: "Comment se déroule une mission Axion-IA.com au Val d'Hazey ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

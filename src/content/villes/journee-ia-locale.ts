@@ -40,7 +40,7 @@ export { CHEMIN_JOURNEE_IA };
 /** Date de la refonte « Journée IA » des pages implantations (`WebPage.dateModified`). */
 export const DATE_MAJ_IMPLANTATIONS = "2026-11-11";
 
-const MARQUE = " · Axion-IA";
+const MARQUE = " · Axion-IA.com";
 
 /** Les champs d'une ville dont ce module a besoin. */
 export interface VilleLocale {
@@ -124,7 +124,7 @@ export const NOMS_HOMONYMES: ReadonlySet<string> = (() => {
 
 /**
  * Title d'une page ville, TEL QUE SERVI (marque incluse : `buildProductMetadata` le sert en
- * `absolute`, sans le gabarit « %s · Axion-IA » du layout).
+ * `absolute`, sans le gabarit « %s · Axion-IA.com » du layout).
  *
  * `homonyme` : vrai quand une autre ville porte le même nom (Valence, Saint-Gilles…) —
  * le code du département est alors ajouté pour garder des titles uniques.
@@ -220,7 +220,7 @@ export function descriptionRegion(r: RegionLocale): string {
 }
 
 /** Title du hub `/fr/implantations`, tel que servi. */
-export const TITRE_HUB = `La Journée IA partout en France, dans vos locaux${MARQUE}`;
+export const TITRE_HUB = `La Journée IA partout en France, chez vous${MARQUE}`;
 
 /** Meta description du hub. */
 export function descriptionHub(): string {

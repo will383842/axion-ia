@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_CHAMAS_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Chamas (13), village provençal sur les rives de l'étang de Berre, est célèbre pour son pont Flavien, monument romain classé du Ier siècle. Tissu de TPE artisans, commerçants, pêcheurs, PME services et agriculture (oliveraies). Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Saint-Chamas (13), village provençal sur les rives de l'étang de Berre, est célèbre pour son pont Flavien, monument romain classé du Ier siècle. Tissu de TPE artisans, commerçants, pêcheurs, PME services et agriculture (oliveraies). Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Saint-Chamas (13), village provençal sur les rives de l'étang de Berre, est célèbre pour son pont Flavien, monument romain classé du Ier siècle. Tissu de TPE artisans, commerçants, pêcheurs, PME services et agriculture (oliveraies). Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Saint-Chamas (13), village provençal sur les rives de l'étang de Berre, est célèbre pour son pont Flavien, monument romain classé du Ier siècle. Tissu de TPE artisans, commerçants, pêcheurs, PME services et agriculture (oliveraies). Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Chamas (13). Nous accompagnons TPE artisans, commerçants, pêcheurs, PME de services, exploitants agricoles (oliveraies, maraîchage) et entreprises du bassin de l'étang de Berre. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Chamas (13). Nous accompagnons TPE artisans, commerçants, pêcheurs, PME de services, exploitants agricoles (oliveraies, maraîchage) et entreprises du bassin de l'étang de Berre. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Chamas (13). Nous accompagnons TPE artisans, commerçants, pêcheurs, PME de services, exploitants agricoles (oliveraies, maraîchage) et entreprises du bassin de l'étang de Berre. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Chamas (13). Nous accompagnons TPE artisans, commerçants, pêcheurs, PME de services, exploitants agricoles (oliveraies, maraîchage) et entreprises du bassin de l'étang de Berre. Audit sur place sur mesure.",
   seoHook: "agriculture oliveraies & pêche artisanale",
   ecosystemFr:
     "Saint-Chamas s'étend sur les rives nord-est de l'étang de Berre, dominée par le pont Flavien (arc romain Ier siècle av. J.-C.). Économie locale portée par l'agriculture (oliveraies AOC, maraîchage), la pêche artisanale en étang, le tourisme patrimonial et un tissu de TPE artisans BTP et commerces de proximité.",
@@ -48,8 +48,8 @@ export const SAINT_CHAMAS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Chamas et autour de l'étang de Berre ?",
-      a: "Oui, Axion-IA intervient à Saint-Chamas et tout le bassin de l'étang de Berre (Miramas, Istres, Berre-l'Étang, Saint-Mitre-les-Remparts). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Chamas et autour de l'étang de Berre ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Chamas et tout le bassin de l'étang de Berre (Miramas, Istres, Berre-l'Étang, Saint-Mitre-les-Remparts). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Saint-Chamas  ?",
@@ -64,7 +64,7 @@ export const SAINT_CHAMAS_COPY: VilleCopy = {
       a: "Nos consultants se déplacent dans vos locaux à Saint-Chamas. Format demi-journée ou journée complète, atelier pratique mains sur clavier.",
     },
     {
-      q: "Axion-IA respecte-t-il le RGPD pour les données agricoles et commerciales ?",
+      q: "Axion-IA.com respecte-t-il le RGPD pour les données agricoles et commerciales ?",
       a: "Oui, conformité RGPD stricte garantie. Données traitées en Europe, jamais revendues. Audit inclut une revue RGPD de vos outils IA existants et recommandations de mise en conformité.",
     },
   ],

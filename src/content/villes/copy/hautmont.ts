@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const HAUTMONT_COPY: VilleCopy = {
   pitchFr:
-    "Hautmont (59), commune industrielle de l'agglomération de Maubeuge dans le val de Sambre, est historiquement liée à la métallurgie et à la sidérurgie. Tissu économique : TPE et PME de la métallurgie et transformation des métaux, sous-traitance industrielle automobile (proximité Maubeuge-Toyota), artisans, commerces de proximité et professions libérales du Sambre-Avesnois. Axion-IA couvre les activités professionnelles du bassin du bassin sambre-avesnois.",
+    "Hautmont (59), commune industrielle de l'agglomération de Maubeuge dans le val de Sambre, est historiquement liée à la métallurgie et à la sidérurgie. Tissu économique : TPE et PME de la métallurgie et transformation des métaux, sous-traitance industrielle automobile (proximité Maubeuge-Toyota), artisans, commerces de proximité et professions libérales du Sambre-Avesnois. Axion-IA.com couvre les activités professionnelles du bassin du bassin sambre-avesnois.",
   pitchEn:
-    "Hautmont (59), commune industrielle de l'agglomération de Maubeuge dans le val de Sambre, est historiquement liée à la métallurgie et à la sidérurgie. Tissu économique : TPE et PME de la métallurgie et transformation des métaux, sous-traitance industrielle automobile (proximité Maubeuge-Toyota), artisans, commerces de proximité et professions libérales du Sambre-Avesnois. Axion-IA couvre les activités professionnelles du bassin du bassin sambre-avesnois.",
+    "Hautmont (59), commune industrielle de l'agglomération de Maubeuge dans le val de Sambre, est historiquement liée à la métallurgie et à la sidérurgie. Tissu économique : TPE et PME de la métallurgie et transformation des métaux, sous-traitance industrielle automobile (proximité Maubeuge-Toyota), artisans, commerces de proximité et professions libérales du Sambre-Avesnois. Axion-IA.com couvre les activités professionnelles du bassin du bassin sambre-avesnois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Hautmont (59). Nous accompagnons TPE et PME : PME métallurgie et transformation des métaux, sous-traitants industriels automobile, artisans, commerces de proximité et professions libérales du Sambre-Avesnois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Hautmont (59). Nous accompagnons TPE et PME : PME métallurgie et transformation des métaux, sous-traitants industriels automobile, artisans, commerces de proximité et professions libérales du Sambre-Avesnois.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Hautmont (59). Nous accompagnons TPE et PME : PME métallurgie et transformation des métaux, sous-traitants industriels automobile, artisans, commerces de proximité et professions libérales du Sambre-Avesnois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Hautmont (59). Nous accompagnons TPE et PME : PME métallurgie et transformation des métaux, sous-traitants industriels automobile, artisans, commerces de proximité et professions libérales du Sambre-Avesnois.",
   seoHook: "bassin sambre-avesnois",
   ecosystemFr:
     "Hautmont est une commune industrielle de l'agglomération de Maubeuge dans la vallée de la Sambre (Sambre-Avesnois). L'économie locale est marquée par l'héritage métallurgique et sidérurgique (forges historiques, transformation des métaux), la sous-traitance industrielle automobile liée à l'usine Toyota de Maubeuge-Onnaing, les PME de mécanique et chaudronnerie, les artisans, commerces de proximité et professions libérales. Le parc naturel régional de l'Avesnois et la proximité de la frontière belge (Erquelinnes) complètent le tissu économique local.",
@@ -48,12 +48,12 @@ export const HAUTMONT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Hautmont et dans l'agglomération de Maubeuge ?",
-      a: "Oui, Axion-IA intervient à Hautmont et dans toute l'agglomération de Maubeuge (Maubeuge, Louvroil, Jeumont, Feignies, Aulnoye-Aymeries). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Hautmont et dans l'agglomération de Maubeuge ?",
+      a: "Oui, Axion-IA.com intervient à Hautmont et dans toute l'agglomération de Maubeuge (Maubeuge, Louvroil, Jeumont, Feignies, Aulnoye-Aymeries). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Hautmont  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de Hautmont et de l'agglomération maubeugeoise, il identifie les cas d'usage IA à fort ROI pour votre activité (métallurgie, sous-traitance auto, mécanique, commerce). Tarifs publics, sans engagement.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de Hautmont et de l'agglomération maubeugeoise, il identifie les cas d'usage IA à fort ROI pour votre activité (métallurgie, sous-traitance auto, mécanique, commerce). Tarifs publics, sans engagement.",
     },
     {
       q: "Accompagnez-vous les PME de la métallurgie et sous-traitance automobile ?",

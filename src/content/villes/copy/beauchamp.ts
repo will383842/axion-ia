@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BEAUCHAMP_COPY: VilleCopy = {
   pitchFr:
-    "Beauchamp (95), commune résidentielle de la vallée de Montmorency en Val-d'Oise, possède un tissu économique de TPE artisanales, PME de services, commerces de centre-ville et professions libérales. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Beauchamp (95), commune résidentielle de la vallée de Montmorency en Val-d'Oise, possède un tissu économique de TPE artisanales, PME de services, commerces de centre-ville et professions libérales. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Beauchamp (95), commune résidentielle de la vallée de Montmorency en Val-d'Oise, possède un tissu économique de TPE artisanales, PME de services, commerces de centre-ville et professions libérales. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Beauchamp (95), commune résidentielle de la vallée de Montmorency en Val-d'Oise, possède un tissu économique de TPE artisanales, PME de services, commerces de centre-ville et professions libérales. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beauchamp (95). Nous accompagnons tous types d'activités : TPE artisanales, PME de services et conseil, commerçants, professions libérales de santé et indépendants de la vallée de Montmorency.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beauchamp (95). Nous accompagnons tous types d'activités : TPE artisanales, PME de services et conseil, commerçants, professions libérales de santé et indépendants de la vallée de Montmorency.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beauchamp (95). Nous accompagnons tous types d'activités : TPE artisanales, PME de services et conseil, commerçants, professions libérales de santé et indépendants de la vallée de Montmorency.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beauchamp (95). Nous accompagnons tous types d'activités : TPE artisanales, PME de services et conseil, commerçants, professions libérales de santé et indépendants de la vallée de Montmorency.",
   seoHook: "artisanat maintenance & commerce proximité",
   ecosystemFr:
     "Beauchamp est une commune résidentielle de la vallée de Montmorency, entre Taverny et Pierrelaye. Économie locale portée par les TPE artisanales BTP, les commerces de centre-ville, les PME de services aux entreprises, les professions libérales de santé et les prestataires tertiaires desservant le bassin Cergy-Pontoise et Paris.",
@@ -48,8 +48,8 @@ export const BEAUCHAMP_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Beauchamp et dans la vallée de Montmorency ?",
-      a: "Oui, Axion-IA intervient à Beauchamp et dans toute la vallée de Montmorency (Taverny, Montmorency, Saint-Leu-la-Forêt, Pierrelaye). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Beauchamp et dans la vallée de Montmorency ?",
+      a: "Oui, Axion-IA.com intervient à Beauchamp et dans toute la vallée de Montmorency (Taverny, Montmorency, Saint-Leu-la-Forêt, Pierrelaye). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le prix d'un audit IA à Beauchamp ?",
@@ -64,7 +64,7 @@ export const BEAUCHAMP_COPY: VilleCopy = {
       a: "Interventions sur site demi-journée ou journée complète dans vos locaux à Beauchamp. Sessions en visio également possibles. Vos équipes repartent avec des outils IA configurés et opérationnels pour leur métier.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Beauchamp ?",
+      q: "Comment se déroule une mission Axion-IA.com à Beauchamp ?",
       a: "Nous intervenons partout en France, sur place ou à distance. Intervention dans vos locaux, atelier pratique avec vos équipes, livraison d'outils configurés. Visio possible selon préférence.",
     },
   ],

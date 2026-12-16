@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const CANCALE_COPY: VilleCopy = {
   pitchFr:
-    "Cancale (35), commune emblématique de la Côte d'Émeraude peuplée de 5 672 habitants, est mondialement réputée pour ses huîtres plates sauvages et son port de pêche. TPE et PME ostréicoles, pêcheurs, restaurateurs, hôteliers, commerçants, artisans et professions libérales animent son économie. Axion-IA opère pour toutes les structures économiques de la commune du nord-Ille-et-Vilaine littoral.",
+    "Cancale (35), commune emblématique de la Côte d'Émeraude peuplée de 5 672 habitants, est mondialement réputée pour ses huîtres plates sauvages et son port de pêche. TPE et PME ostréicoles, pêcheurs, restaurateurs, hôteliers, commerçants, artisans et professions libérales animent son économie. Axion-IA.com opère pour toutes les structures économiques de la commune du nord-Ille-et-Vilaine littoral.",
   pitchEn:
-    "Cancale (35), commune emblématique de la Côte d'Émeraude peuplée de 5 672 habitants, est mondialement réputée pour ses huîtres plates sauvages et son port de pêche. TPE et PME ostréicoles, pêcheurs, restaurateurs, hôteliers, commerçants, artisans et professions libérales animent son économie. Axion-IA opère pour toutes les structures économiques de la commune du nord-Ille-et-Vilaine littoral.",
+    "Cancale (35), commune emblématique de la Côte d'Émeraude peuplée de 5 672 habitants, est mondialement réputée pour ses huîtres plates sauvages et son port de pêche. TPE et PME ostréicoles, pêcheurs, restaurateurs, hôteliers, commerçants, artisans et professions libérales animent son économie. Axion-IA.com opère pour toutes les structures économiques de la commune du nord-Ille-et-Vilaine littoral.",
   seoHook: "ostréiculture, pêche & tourisme Côte d'Émeraude",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cancale (35). Nous accompagnons tous types d'activités : TPE et PME ostréicoles, pêcheurs, restaurateurs, hôteliers, commerçants et artisans de la Côte d'Émeraude. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cancale (35). Nous accompagnons tous types d'activités : TPE et PME ostréicoles, pêcheurs, restaurateurs, hôteliers, commerçants et artisans de la Côte d'Émeraude. Audit sur place sur mesure, démarrage sous 5 jours.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cancale (35). Nous accompagnons tous types d'activités : TPE et PME ostréicoles, pêcheurs, restaurateurs, hôteliers, commerçants et artisans de la Côte d'Émeraude. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cancale (35). Nous accompagnons tous types d'activités : TPE et PME ostréicoles, pêcheurs, restaurateurs, hôteliers, commerçants et artisans de la Côte d'Émeraude. Audit sur place sur mesure, démarrage sous 5 jours.",
   ecosystemFr:
     "Cancale est l'une des places fortes de l'ostréiculture française, célèbre pour ses huîtres plates sauvages issues de bancs naturels et ses huîtres creuses d'élevage. La commune combine activité maritime (pêche, ostréiculture, conchyliculture), tourisme balnéaire et gastronomique (restaurants étoilés, hôtellerie, créperies), commerce, artisanat et services aux résidents de la Côte d'Émeraude.",
   ecosystemEn:
@@ -48,12 +48,12 @@ export const CANCALE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Cancale et sur la Côte d'Émeraude ?",
-      a: "Oui, Axion-IA intervient à Cancale et sur toute la Côte d'Émeraude (Saint-Malo, Dinard, Saint-Coulomb, Saint-Méloir-des-Ondes, Le Vivier-sur-Mer). Nos consultants couvrent le littoral nord-Ille-et-Vilaine et l'arrière-pays malouin.",
+      q: "Axion-IA.com intervient-il à Cancale et sur la Côte d'Émeraude ?",
+      a: "Oui, Axion-IA.com intervient à Cancale et sur toute la Côte d'Émeraude (Saint-Malo, Dinard, Saint-Coulomb, Saint-Méloir-des-Ondes, Le Vivier-sur-Mer). Nos consultants couvrent le littoral nord-Ille-et-Vilaine et l'arrière-pays malouin.",
     },
     {
       q: "Tarifs audit IA à Cancale  : quel budget prévoir ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}. Adapté aux TPE, PME ostréicoles, restaurateurs, hôteliers et commerçants cancalais, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE, PME ostréicoles, restaurateurs, hôteliers et commerçants cancalais, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA et un ROI chiffré sous 5 jours.",
     },
     {
       q: "Accompagnez-vous les ostréiculteurs et pêcheurs de Cancale ?",
@@ -64,7 +64,7 @@ export const CANCALE_COPY: VilleCopy = {
       a: "Pour les restaurateurs et hôteliers cancalais, nous proposons : Audit sur place {{price:audit-flash|flat}}, formation IA 1 journée, coaching 1-to-1. Cas typiques : agents IA réservation, gestion yield management, automatisation menus, fidélisation clients, présence en ligne et traduction multilingue.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Cancale ?",
+      q: "Comment se déroule une mission Axion-IA.com à Cancale ?",
       a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Cancale ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
     },
   ],

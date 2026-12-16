@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FONTENAY_SOUS_BOIS_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Fontenay-sous-Bois (94), en lisière du bois de Vincennes. Ville résidentielle et tertiaire de l'est parisien, elle accueille des sièges et un dense réseau de petites structures de services, de conseil et de commerce. Nous y déployons une IA opérationnelle, sobre et conforme RGPD pour ces entreprises val-de-marnaises.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Fontenay-sous-Bois (94), en lisière du bois de Vincennes. Ville résidentielle et tertiaire de l'est parisien, elle accueille des sièges et un dense réseau de petites structures de services, de conseil et de commerce. Nous y déployons une IA opérationnelle, sobre et conforme RGPD pour ces entreprises val-de-marnaises.",
   pitchEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Fontenay-sous-Bois (94), en lisière du bois de Vincennes. Ville résidentielle et tertiaire de l'est parisien, elle accueille des sièges et un dense réseau de petites structures de services, de conseil et de commerce. Nous y déployons une IA opérationnelle, sobre et conforme RGPD pour ces entreprises val-de-marnaises.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Fontenay-sous-Bois (94), en lisière du bois de Vincennes. Ville résidentielle et tertiaire de l'est parisien, elle accueille des sièges et un dense réseau de petites structures de services, de conseil et de commerce. Nous y déployons une IA opérationnelle, sobre et conforme RGPD pour ces entreprises val-de-marnaises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fontenay-sous-Bois (94), dans le Val-de-Marne. Nous accompagnons en priorité les TPE puis les PME : prestataires de services aux entreprises, éditeurs et sociétés informatiques, professions libérales, commerces et sous-traitants des sièges locaux. Audit sur place sur site, tarifs publics. Les ETI restent un cas marginal de notre clientèle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fontenay-sous-Bois (94), dans le Val-de-Marne. Nous accompagnons en priorité les TPE puis les PME : prestataires de services aux entreprises, éditeurs et sociétés informatiques, professions libérales, commerces et sous-traitants des sièges locaux. Audit sur place sur site, tarifs publics. Les ETI restent un cas marginal de notre clientèle.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fontenay-sous-Bois (94), dans le Val-de-Marne. Nous accompagnons en priorité les TPE puis les PME : prestataires de services aux entreprises, éditeurs et sociétés informatiques, professions libérales, commerces et sous-traitants des sièges locaux. Audit sur place sur site, tarifs publics. Les ETI restent un cas marginal de notre clientèle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fontenay-sous-Bois (94), dans le Val-de-Marne. Nous accompagnons en priorité les TPE puis les PME : prestataires de services aux entreprises, éditeurs et sociétés informatiques, professions libérales, commerces et sous-traitants des sièges locaux. Audit sur place sur site, tarifs publics. Les ETI restent un cas marginal de notre clientèle.",
   seoHook: "tertiaire & services",
   ecosystemFr:
     "Fontenay-sous-Bois, à l'est de Paris et en lisière du bois de Vincennes, conjugue cadre résidentiel et économie tertiaire. La commune accueille des sièges et plateaux de bureaux le long du RER A, autour desquels gravite un tissu dense de TPE et PME : prestataires de services, sociétés informatiques, professions libérales et commerces de proximité. Cette proximité immédiate de Paris en fait un terrain favorable à des automatisations IA exigeantes et conformes.",
@@ -53,7 +53,7 @@ export const FONTENAY_SOUS_BOIS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Fontenay-sous-Bois des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Ici, à deux pas du campus technologique « Les Dunes » de la Société Générale et du quartier d'affaires de Val-de-Fontenay (RATP, AXA, BNP Paribas), nous travaillons surtout pour le tissu dense de TPE et PME qui gravite autour de ces sièges. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Fontenay-sous-Bois, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Fontenay-sous-Bois des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Ici, à deux pas du campus technologique « Les Dunes » de la Société Générale et du quartier d'affaires de Val-de-Fontenay (RATP, AXA, BNP Paribas), nous travaillons surtout pour le tissu dense de TPE et PME qui gravite autour de ces sièges. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Fontenay-sous-Bois, itérations à distance.",
         whyHere: [
           "Projets web & SaaS fontenaysiens : prestataires IT et sous-traitants des grands sièges de Val-de-Fontenay (campus « Les Dunes » de la Société Générale, RATP, AXA, BNP Paribas), éditeurs et ESN de l'est parisien.",
           "Exigences de niveau bancaire : nous savons construire des portails et SaaS qui tiennent les standards data, cybersécurité et architecture SI attendus par les donneurs d'ordre du quartier d'affaires.",
@@ -110,7 +110,7 @@ export const FONTENAY_SOUS_BOIS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour grands comptes du quartier d'affaires : refonte de plateformes, design system d'entreprise, équipe Axion-IA dédiée en mode produit.",
+              "Programmes pluriannuels pour grands comptes du quartier d'affaires : refonte de plateformes, design system d'entreprise, équipe Axion-IA.com dédiée en mode produit.",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const FONTENAY_SOUS_BOIS_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals, accessibilité et version mobile contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de l'est parisien ou repris en interne.",
       },
       en: {
-        hero: "In Fontenay-sous-Bois, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Here, a stone's throw from Société Générale's \"Les Dunes\" technology campus and the Val-de-Fontenay business district (RATP, AXA, BNP Paribas), we mostly serve the dense fabric of small and mid-sized firms orbiting these head offices. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Fontenay-sous-Bois kick-off, remote iterations.",
+        hero: "In Fontenay-sous-Bois, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Here, a stone's throw from Société Générale's \"Les Dunes\" technology campus and the Val-de-Fontenay business district (RATP, AXA, BNP Paribas), we mostly serve the dense fabric of small and mid-sized firms orbiting these head offices. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Fontenay-sous-Bois kick-off, remote iterations.",
         whyHere: [
           'Fontenay web & SaaS projects: IT providers and subcontractors of the major Val-de-Fontenay head offices (Société Générale\'s "Les Dunes" campus, RATP, AXA, BNP Paribas), software vendors and IT service firms of eastern Paris.',
           "Bank-grade requirements: we build portals and SaaS that meet the data, cybersecurity and IS-architecture standards expected by the district's clients.",
@@ -196,7 +196,7 @@ export const FONTENAY_SOUS_BOIS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes for the business district's large accounts: platform overhauls, enterprise design system, dedicated Axion-IA product team.",
+              "Multi-year programmes for the business district's large accounts: platform overhauls, enterprise design system, dedicated Axion-IA.com product team.",
           },
         ],
         faq: [
@@ -229,8 +229,8 @@ export const FONTENAY_SOUS_BOIS_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Fontenay-sous-Bois ?",
-      a: "Oui, Axion-IA intervient à Fontenay-sous-Bois et dans l'est du Val-de-Marne (Vincennes, Nogent-sur-Marne, Montreuil). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Fontenay-sous-Bois ?",
+      a: "Oui, Axion-IA.com intervient à Fontenay-sous-Bois et dans l'est du Val-de-Marne (Vincennes, Nogent-sur-Marne, Montreuil). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Combien coûte un audit IA à Fontenay-sous-Bois ?",
@@ -245,7 +245,7 @@ export const FONTENAY_SOUS_BOIS_COPY: VilleCopy = {
       a: "Oui. Les TPE et PME qui fournissent ou sous-traitent pour les sièges installés à Fontenay-sous-Bois gagnent en productivité grâce à nos automatisations sur mesure.",
     },
     {
-      q: "Axion-IA se déplace-t-il dans les communes autour de Fontenay-sous-Bois ?",
+      q: "Axion-IA.com se déplace-t-il dans les communes autour de Fontenay-sous-Bois ?",
       a: "Oui, nous intervenons aussi à Vincennes, Nogent-sur-Marne, Le Perreux-sur-Marne et Montreuil, sur l'ensemble du bassin de l'est parisien.",
     },
     {

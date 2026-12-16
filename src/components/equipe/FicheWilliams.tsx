@@ -205,7 +205,9 @@ export function FicheWilliams({ fiche, contenu }: { fiche: FichePublique; conten
         <SectionPersonne id="parcours" titre={`Le parcours de ${prenom}`} fond="tendre">
           <div className={citation ? "pg" : "pg pg1"}>
             <div className="rv">
-              <h3>Avant Axion-IA.com</h3>
+              <h3>
+                Avant <span className="whitespace-nowrap">Axion-IA.com</span>
+              </h3>
               <ol className="frise">
                 {etapes.map((e, i) => (
                   <li key={i}>
@@ -217,7 +219,9 @@ export function FicheWilliams({ fiche, contenu }: { fiche: FichePublique; conten
                   </li>
                 ))}
               </ol>
-              <h3>Avec Axion-IA.com</h3>
+              <h3>
+                Avec <span className="whitespace-nowrap">Axion-IA.com</span>
+              </h3>
               <p data-origine="personne">
                 {PARCOURS_CEO.titre}. {PARCOURS_CEO.texte}
               </p>
@@ -233,7 +237,9 @@ export function FicheWilliams({ fiche, contenu }: { fiche: FichePublique; conten
                 >
                   <use href="#i-q" />
                 </svg>
-                <h3>Pourquoi Axion-IA.com</h3>
+                <h3>
+                  Pourquoi <span className="whitespace-nowrap">Axion-IA.com</span>
+                </h3>
                 <p data-origine="personne">{citation}</p>
               </div>
             ) : null}

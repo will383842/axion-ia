@@ -213,6 +213,8 @@ function echecRepresentatif(echecs: ReadonlyArray<EchecEndpoint> | undefined) {
  * Alerte IndexNow : seulement quand AUCUN endpoint n'accepte (type : `echecRepresentatif`).
  * Alerte `microsoft-refus` : dès qu'un point d'accès Microsoft (api.indexnow.org,
  * www.bing.com) répond 403, même si un autre moteur a accepté ; au plus une par jour.
+ * Exception : si www.bing.com a accepté et qu'aucun échec bing n'est un 403, le 403
+ * d'api.indexnow.org (permanent) n'alerte pas : Bing direct est servi.
  * Ne throw jamais.
  */
 export async function signalerAuxMoteurs(
@@ -266,9 +268,12 @@ export async function signalerAuxMoteurs(
             : "aucun repli configuré (BING_WMT_API_KEY absente)",
       });
     }
-    const refusMicrosoft = indexnow?.echecs?.find(
-      (e) => e.statut === 403 && ENDPOINTS_MICROSOFT.includes(e.endpoint),
-    );
+    const bingAccepteSansRefus =
+      indexnow?.accepted === ENDPOINT_BING &&
+      !indexnow.echecs?.some((e) => e.statut === 403 && e.endpoint === ENDPOINT_BING);
+    const refusMicrosoft = bingAccepteSansRefus
+      ? undefined
+      : indexnow?.echecs?.find((e) => e.statut === 403 && ENDPOINTS_MICROSOFT.includes(e.endpoint));
     if (indexnow && refusMicrosoft) {
       await alerterEchecSignalement({
         moteur: "indexnow",

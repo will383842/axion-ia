@@ -5,10 +5,10 @@
 import type { VilleCopy } from "./types";
 
 const PITCH_FR =
-  "Axion-IA accompagne les TPE et PME d'Ozoir-la-Ferrière, commune de 21 238 habitants en Seine-et-Marne. Williams intervient sur site auprès des artisans, commerçants, professions libérales et PME de la zone d'activités locale pour livrer du code custom — Python ou TypeScript — pérenne, documenté, sans dépendance no-code.";
+  "Axion-IA.com accompagne les TPE et PME d'Ozoir-la-Ferrière, commune de 21 238 habitants en Seine-et-Marne. Williams intervient sur site auprès des artisans, commerçants, professions libérales et PME de la zone d'activités locale pour livrer du code custom — Python ou TypeScript — pérenne, documenté, sans dépendance no-code.";
 
 const DIRECT_ANSWER_FR =
-  "Axion-IA intervient à Ozoir-la-Ferrière pour les TPE et PME de Seine-et-Marne : artisans du BTP de la Brie, commerçants du marché du mercredi et samedi (Place Horizon), entreprises de la zone d'activités locale, professions libérales et cabinets indépendants. Nous nous déplaçons chez vous pour cadrer le besoin sur place, livrer du code custom et former l'équipe. Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, 1-à-1 {{price:intervention-dirigeants|flat}}.";
+  "Axion-IA.com intervient à Ozoir-la-Ferrière pour les TPE et PME de Seine-et-Marne : artisans du BTP de la Brie, commerçants du marché du mercredi et samedi (Place Horizon), entreprises de la zone d'activités locale, professions libérales et cabinets indépendants. Nous nous déplaçons chez vous pour cadrer le besoin sur place, livrer du code custom et former l'équipe. Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, 1-à-1 {{price:intervention-dirigeants|flat}}.";
 
 const ECOSYSTEM_FR =
   "Ozoir-la-Ferrière compte 21 238 habitants (Insee 2023, +4,46 % depuis 2017) et est classée centre urbain intermédiaire de l'unité urbaine de Paris. Le tissu économique repose sur une zone d'activités industrielle et commerciale, le commerce indépendant (marché bi-hebdomadaire Place Horizon), l'artisanat BTP très présent dans la Brie, les transports terrestres (proximité RN4 et A4) et un appareil de services aux entreprises et particuliers typique d'une couronne francilienne résidentielle.";
@@ -54,7 +54,7 @@ const VILLE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Ozoir-la-Ferrière des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune résidentielle de 21 238 habitants du nord de la Brie, où coexistent les TPE du BTP, les commerçants du marché de la Place Horizon et les transporteurs et logisticiens des deux zones industrielles — la Z.I. Nord (21 ha, plus de 240 entreprises) et la Z.I. Sud, pôle logistique de près de 27 ha — profitant de la RN4 et de l'A4. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Ozoir-la-Ferrière, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Ozoir-la-Ferrière des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune résidentielle de 21 238 habitants du nord de la Brie, où coexistent les TPE du BTP, les commerçants du marché de la Place Horizon et les transporteurs et logisticiens des deux zones industrielles — la Z.I. Nord (21 ha, plus de 240 entreprises) et la Z.I. Sud, pôle logistique de près de 27 ha — profitant de la RN4 et de l'A4. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Ozoir-la-Ferrière, itérations à distance.",
         whyHere: [
           "Artisanat BTP très dense dans la Brie : pour les couvreurs, maçons et électriciens ozoiriens, beaucoup installés autour de la Z.I. Nord, on bâtit des sites vitrines générateurs de devis, mobile-first, et des automatisations devis-relances qui transforment une demande locale en chantier signé sans saisie manuelle. Le prospect remplit un formulaire, le devis part vite, les relances se déclenchent seules.",
           "Commerce indépendant rythmé par le marché bi-hebdomadaire de la Place Horizon (mercredi et samedi matin) et les commerces de proximité du centre-ville : nos boutiques e-commerce multi-CMS (WooCommerce, Shopify, PrestaShop) et nos chatbots prolongent la relation client au-delà des heures d'étal, avec click-and-collect, fidélisation et recherche de produits en langage naturel.",
@@ -111,7 +111,7 @@ const VILLE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs de l'est francilien et les groupes logistiques implantés sur l'axe RN4 / A4 : refonte de plateformes, design system, recherche sémantique à l'échelle, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs de l'est francilien et les groupes logistiques implantés sur l'axe RN4 / A4 : refonte de plateformes, design system, recherche sémantique à l'échelle, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -140,7 +140,7 @@ const VILLE_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site existant, même en pic de chantiers ou de week-end de marché. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible, OVHcloud ou Scaleway), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou propriétaire. Solution transférable à tout prestataire web de Seine-et-Marne ou d'Île-de-France, ou reprise en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Ozoir-la-Ferrière des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune résidentielle de 21 238 habitants du nord de la Brie, où coexistent les TPE du BTP, les commerçants du marché de la Place Horizon et les transporteurs et logisticiens des deux zones industrielles — la Z.I. Nord (21 ha, plus de 240 entreprises) et la Z.I. Sud, pôle logistique de près de 27 ha — profitant de la RN4 et de l'A4. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Ozoir-la-Ferrière, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Ozoir-la-Ferrière des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune résidentielle de 21 238 habitants du nord de la Brie, où coexistent les TPE du BTP, les commerçants du marché de la Place Horizon et les transporteurs et logisticiens des deux zones industrielles — la Z.I. Nord (21 ha, plus de 240 entreprises) et la Z.I. Sud, pôle logistique de près de 27 ha — profitant de la RN4 et de l'A4. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Ozoir-la-Ferrière, itérations à distance.",
         whyHere: [
           "Artisanat BTP très dense dans la Brie : pour les couvreurs, maçons et électriciens ozoiriens, beaucoup installés autour de la Z.I. Nord, on bâtit des sites vitrines générateurs de devis, mobile-first, et des automatisations devis-relances qui transforment une demande locale en chantier signé sans saisie manuelle. Le prospect remplit un formulaire, le devis part vite, les relances se déclenchent seules.",
           "Commerce indépendant rythmé par le marché bi-hebdomadaire de la Place Horizon (mercredi et samedi matin) et les commerces de proximité du centre-ville : nos boutiques e-commerce multi-CMS (WooCommerce, Shopify, PrestaShop) et nos chatbots prolongent la relation client au-delà des heures d'étal, avec click-and-collect, fidélisation et recherche de produits en langage naturel.",
@@ -197,7 +197,7 @@ const VILLE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs de l'est francilien et les groupes logistiques implantés sur l'axe RN4 / A4 : refonte de plateformes, design system, recherche sémantique à l'échelle, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs de l'est francilien et les groupes logistiques implantés sur l'axe RN4 / A4 : refonte de plateformes, design system, recherche sémantique à l'échelle, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -230,7 +230,7 @@ const VILLE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels tarifs Axion-IA pratique-t-il à Ozoir-la-Ferrière ?",
+      q: "Quels tarifs Axion-IA.com pratique-t-il à Ozoir-la-Ferrière ?",
       a: "Audit sur place {{price:audit-flash|flat}} (4 h sur site), Formation 4 h {{price:intervention-4h|flat}} (cadrage + livraison d'un automatisme), accompagnement 1-à-1 {{price:intervention-dirigeants|flat}}. Tarifs publics consultables, aucune licence SaaS récurrente — vous êtes propriétaire du code livré.",
     },
     {
@@ -238,7 +238,7 @@ const VILLE_COPY: VilleCopy = {
       a: "Oui. Nous intervenons sur place à Ozoir-la-Ferrière, comme partout en France, ou à distance.",
     },
     {
-      q: "Quels secteurs locaux Axion-IA accompagne-t-il à Ozoir-la-Ferrière ?",
+      q: "Quels secteurs locaux Axion-IA.com accompagne-t-il à Ozoir-la-Ferrière ?",
       a: "Principalement les TPE-PME du BTP de la Brie, les commerçants du marché Place Horizon (mercredi et samedi matin), les transporteurs routiers, les professions libérales et les entreprises de la zone d'activités locale. Pas de spécialisation grands comptes.",
     },
     {
@@ -247,10 +247,10 @@ const VILLE_COPY: VilleCopy = {
     },
     {
       q: "Quelles communes proches couvrez-vous autour d'Ozoir-la-Ferrière ?",
-      a: "Axion-IA intervient aussi sur Pontault-Combault, Roissy-en-Brie, Lésigny, Pontcarré, Férolles-Attilly, Chevry-Cossigny et Gretz-Armainvilliers, ainsi que plus largement l'est seine-et-marnais.",
+      a: "Axion-IA.com intervient aussi sur Pontault-Combault, Roissy-en-Brie, Lésigny, Pontcarré, Férolles-Attilly, Chevry-Cossigny et Gretz-Armainvilliers, ainsi que plus largement l'est seine-et-marnais.",
     },
     {
-      q: "Comment Axion-IA garantit-il la conformité RGPD à Ozoir-la-Ferrière ?",
+      q: "Comment Axion-IA.com garantit-il la conformité RGPD à Ozoir-la-Ferrière ?",
       a: "Le code custom est hébergé soit chez vous, soit sur un cloud UE (OVHcloud, Scaleway) — pas de transfert hors UE par défaut. Registre des traitements fourni, DPA signé, données clients BTP ou commerciales jamais utilisées pour entraîner un modèle externe.",
     },
   ],

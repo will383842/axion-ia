@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const NOYAL_SUR_VILAINE_COPY: VilleCopy = {
   pitchFr:
-    "Noyal-sur-Vilaine (35), commune de la vallée de la Vilaine à l'est de Rennes en Ille-et-Vilaine, accueille un tissu économique dynamique de TPE artisanales, PME de services, commerces de proximité, exploitations agricoles et professions libérales. Axion-IA y intervient pour tous types d'activités.",
+    "Noyal-sur-Vilaine (35), commune de la vallée de la Vilaine à l'est de Rennes en Ille-et-Vilaine, accueille un tissu économique dynamique de TPE artisanales, PME de services, commerces de proximité, exploitations agricoles et professions libérales. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Noyal-sur-Vilaine (35), commune de la vallée de la Vilaine à l'est de Rennes en Ille-et-Vilaine, accueille un tissu économique dynamique de TPE artisanales, PME de services, commerces de proximité, exploitations agricoles et professions libérales. Axion-IA y intervient pour tous types d'activités.",
+    "Noyal-sur-Vilaine (35), commune de la vallée de la Vilaine à l'est de Rennes en Ille-et-Vilaine, accueille un tissu économique dynamique de TPE artisanales, PME de services, commerces de proximité, exploitations agricoles et professions libérales. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Noyal-sur-Vilaine (35). Nous accompagnons TPE et PME : artisans, commerces de proximité, PME de services, professions libérales et exploitants agricoles de l'est rennais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Noyal-sur-Vilaine (35). Nous accompagnons TPE et PME : artisans, commerces de proximité, PME de services, professions libérales et exploitants agricoles de l'est rennais. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Noyal-sur-Vilaine (35). Nous accompagnons TPE et PME : artisans, commerces de proximité, PME de services, professions libérales et exploitants agricoles de l'est rennais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Noyal-sur-Vilaine (35). Nous accompagnons TPE et PME : artisans, commerces de proximité, PME de services, professions libérales et exploitants agricoles de l'est rennais. Audit sur place sur mesure.",
   ecosystemFr:
     "Noyal-sur-Vilaine est une commune résidentielle dynamique de l'est de Rennes Métropole (Ille-et-Vilaine), traversée par la Vilaine. Son économie repose sur l'artisanat, les commerces de proximité, les services aux entreprises, l'agriculture périurbaine et les professions libérales qui profitent de la proximité immédiate de Rennes.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const NOYAL_SUR_VILAINE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Noyal-sur-Vilaine et l'est rennais ?",
-      a: "Oui, Axion-IA intervient à Noyal-sur-Vilaine et dans tout l'est de Rennes Métropole (Châteaugiron, Cesson-Sévigné, Acigné, Vitré). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Noyal-sur-Vilaine et l'est rennais ?",
+      a: "Oui, Axion-IA.com intervient à Noyal-sur-Vilaine et dans tout l'est de Rennes Métropole (Châteaugiron, Cesson-Sévigné, Acigné, Vitré). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Noyal-sur-Vilaine ?",

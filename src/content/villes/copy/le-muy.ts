@@ -3,13 +3,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_MUY_COPY: VilleCopy = {
   pitchFr:
-    "Le Muy (83, Var), commune du centre Var sur l'axe A8, capitale du mimosa et étape historique de la Libération de Provence, accueille TPE artisanales, PME viticoles, commerces, logistique, professions libérales et tourisme. Axion-IA y conduit ses missions auprès des entreprises locales du centre Var.",
+    "Le Muy (83, Var), commune du centre Var sur l'axe A8, capitale du mimosa et étape historique de la Libération de Provence, accueille TPE artisanales, PME viticoles, commerces, logistique, professions libérales et tourisme. Axion-IA.com y conduit ses missions auprès des entreprises locales du centre Var.",
   pitchEn:
-    "Le Muy (83, Var), commune du centre Var sur l'axe A8, capitale du mimosa et étape historique de la Libération de Provence, accueille TPE artisanales, PME viticoles, commerces, logistique, professions libérales et tourisme. Axion-IA y conduit ses missions auprès des entreprises locales du centre Var.",
+    "Le Muy (83, Var), commune du centre Var sur l'axe A8, capitale du mimosa et étape historique de la Libération de Provence, accueille TPE artisanales, PME viticoles, commerces, logistique, professions libérales et tourisme. Axion-IA.com y conduit ses missions auprès des entreprises locales du centre Var.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Muy (83). Nous accompagnons TPE artisanales, PME viticoles, commerces, logistique et professions libérales du centre Var. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Muy (83). Nous accompagnons TPE artisanales, PME viticoles, commerces, logistique et professions libérales du centre Var. Audit sur place sur mesure, intervention sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Muy (83). Nous accompagnons TPE artisanales, PME viticoles, commerces, logistique et professions libérales du centre Var. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Muy (83). Nous accompagnons TPE artisanales, PME viticoles, commerces, logistique et professions libérales du centre Var. Audit sur place sur mesure, intervention sur site ou en visio.",
   seoHook: "viticulture côtes & logistique transport",
   ecosystemFr:
     "Le Muy est une commune du centre Var sur l'axe A8 Aix-Nice, traversée par l'Argens. Connue pour son mimosa (Route du Mimosa) et son histoire (Libération de Provence août 1944). Tissu de TPE artisanales, PME viticoles (Côtes de Provence), commerces, logistique, professions libérales et tourisme rural.",
@@ -46,12 +46,12 @@ export const LE_MUY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Muy et dans le centre Var ?",
-      a: "Oui, Axion-IA intervient au Muy et dans tout le centre Var (Draguignan, Les Arcs-sur-Argens, Roquebrune-sur-Argens, Fréjus, Vidauban). Déplacements sur site ou sessions en visio.",
+      q: "Axion-IA.com intervient-il au Muy et dans le centre Var ?",
+      a: "Oui, Axion-IA.com intervient au Muy et dans tout le centre Var (Draguignan, Les Arcs-sur-Argens, Roquebrune-sur-Argens, Fréjus, Vidauban). Déplacements sur site ou sessions en visio.",
     },
     {
       q: "Quel est le tarif d'un audit IA au Muy ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME varoises. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME varoises. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous la logistique et les domaines viticoles au Muy ?",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_JEAN_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Jean (31), commune résidentielle du sud de Toulouse avec plus de 11 000 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Axion-IA répond aux besoins des activités professionnelles présentes de la couronne sud de Toulouse.",
+    "Saint-Jean (31), commune résidentielle du sud de Toulouse avec plus de 11 000 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Axion-IA.com répond aux besoins des activités professionnelles présentes de la couronne sud de Toulouse.",
   pitchEn:
-    "Saint-Jean (31), commune résidentielle du sud de Toulouse avec plus de 11 000 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Axion-IA répond aux besoins des activités professionnelles présentes de la couronne sud de Toulouse.",
+    "Saint-Jean (31), commune résidentielle du sud de Toulouse avec plus de 11 000 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Axion-IA.com répond aux besoins des activités professionnelles présentes de la couronne sud de Toulouse.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du sud toulousain. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du sud toulousain. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du sud toulousain. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du sud toulousain. Audit sur place sur mesure.",
   seoHook: "artisanat & commerce détail",
   ecosystemFr:
     "Saint-Jean est une commune résidentielle du sud de Toulouse, entre Castanet-Tolosan et Ramonville. Tissu TPE artisans, PME de services, professions libérales, commerces de proximité. Cadre périurbain avec accès rapide au bassin d'emploi toulousain.",
@@ -48,8 +48,8 @@ export const SAINT_JEAN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Jean ?",
-      a: "Oui, Axion-IA intervient à Saint-Jean et dans tout le sud de Toulouse (Castanet-Tolosan, Ramonville, Portet-sur-Garonne). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Jean ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Jean et dans tout le sud de Toulouse (Castanet-Tolosan, Ramonville, Portet-sur-Garonne). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Saint-Jean ?",

@@ -1,6 +1,7 @@
 // Benefit-gate V2 (PH4) — AdminPageShell + AdminPageHeader + AdminCard.
 // Server component + form server-action (mirror KillSwitchV2). 0 JS client.
 
+import { FormulaireAction } from "@/components/admin/content-gen/FormulaireAction";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
 import { updateBenefitGateConfig } from "@/server/actions/content-gen/benefit-gate";
 import {
@@ -38,7 +39,7 @@ interface Props {
 export function BenefitGateV2({ config }: Props): React.ReactElement {
   async function save(formData: FormData) {
     "use server";
-    await updateBenefitGateConfig({
+    return updateBenefitGateConfig({
       enabled: formData.get("enabled") === "on",
       llmJudge: formData.get("llmJudge") === "on",
       minScore: Number(formData.get("minScore") ?? 70),
@@ -59,7 +60,11 @@ export function BenefitGateV2({ config }: Props): React.ReactElement {
       />
 
       <AdminCard>
-        <form action={save} className="flex flex-col gap-4">
+        <FormulaireAction
+          action={save}
+          className="flex flex-col gap-4"
+          messageSucces="Réglage enregistré."
+        >
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="enabled" defaultChecked={config.enabled} />
             Activer le contrôle (contenus commerciaux : présence de chiffres, de comparaisons
@@ -87,81 +92,95 @@ export function BenefitGateV2({ config }: Props): React.ReactElement {
           >
             Enregistrer
           </button>
-        </form>
+        </FormulaireAction>
       </AdminCard>
 
       <AdminCard>
         <h2 className="mb-2 text-sm font-semibold">
           Niveau d&apos;exigence appliqué à chaque type de contenu
         </h2>
-        <table className="w-full border-collapse text-xs">
-          <thead>
-            <tr className="text-left text-[color:var(--color-admin-fg-muted)]">
-              <th className="py-1">Type de contenu</th>
-              <th className="py-1">Niveau d&apos;exigence</th>
-            </tr>
-          </thead>
-          <tbody>
-            {Object.entries(PROFILE_BY_CONTENT_TYPE)
-              .sort(([, a], [, b]) => a.localeCompare(b))
-              .map(([type, profile]) => (
-                <tr key={type} className="border-t border-[color:var(--color-admin-border)]">
-                  {/* 🔴 Les deux colonnes affichaient les valeurs brutes —
+        <div
+          className="admin-table-wrapper"
+          tabIndex={0}
+          role="region"
+          aria-label="Tableau des seuils de bénéfice 1"
+        >
+          <table className="admin-table">
+            <thead>
+              <tr className="text-left text-[color:var(--color-admin-fg-muted)]">
+                <th className="py-1">Type de contenu</th>
+                <th className="py-1">Niveau d&apos;exigence</th>
+              </tr>
+            </thead>
+            <tbody>
+              {Object.entries(PROFILE_BY_CONTENT_TYPE)
+                .sort(([, a], [, b]) => a.localeCompare(b))
+                .map(([type, profile]) => (
+                  <tr key={type} className="border-t border-[color:var(--color-admin-border)]">
+                    {/* 🔴 Les deux colonnes affichaient les valeurs brutes —
                       `pain_point_solution`, `informational_aeo` — en monospace,
                       alors qu'un commentaire de ce fichier affirmait le
                       contraire. Puis la clé brute avait survécu dans un `title` :
                       le visuel était traduit, le nom accessible (et l'infobulle)
                       restait `pain_point_solution`. Le libellé suffit. */}
-                  <td className="py-1">{contentTypeLabelFr(type)}</td>
-                  <td className="py-1">{PROFIL_LABELS[profile] ?? profile}</td>
-                </tr>
-              ))}
-          </tbody>
-        </table>
+                    <td className="py-1">{contentTypeLabelFr(type)}</td>
+                    <td className="py-1">{PROFIL_LABELS[profile] ?? profile}</td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
       </AdminCard>
 
       <AdminCard>
         <h2 className="mb-2 text-sm font-semibold">Seuils appliqués par niveau d&apos;exigence</h2>
-        <table className="w-full border-collapse text-xs">
-          <thead>
-            <tr className="text-left text-[color:var(--color-admin-fg-muted)]">
-              <th scope="col" className="py-1">
-                Niveau d&apos;exigence
-              </th>
-              <th scope="col" className="py-1">
-                Bénéfice minimal exigé
-              </th>
-              <th scope="col" className="py-1">
-                Mode de seuil qualité
-              </th>
-              <th scope="col" className="py-1">
-                Peut modifier la visibilité Google d&apos;une ville
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {QUALITY_PROFILES.map((p) => {
-              const g = QUALITY_PROFILE_GATES[p];
-              return (
-                <tr key={p} className="border-t border-[color:var(--color-admin-border)]">
-                  {/* Quatre en-têtes, quatre cellules — et plus une seule valeur
+        <div
+          className="admin-table-wrapper"
+          tabIndex={0}
+          role="region"
+          aria-label="Tableau des seuils de bénéfice 2"
+        >
+          <table className="admin-table">
+            <thead>
+              <tr className="text-left text-[color:var(--color-admin-fg-muted)]">
+                <th scope="col" className="py-1">
+                  Niveau d&apos;exigence
+                </th>
+                <th scope="col" className="py-1">
+                  Bénéfice minimal exigé
+                </th>
+                <th scope="col" className="py-1">
+                  Mode de seuil qualité
+                </th>
+                <th scope="col" className="py-1">
+                  Peut modifier la visibilité Google d&apos;une ville
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {QUALITY_PROFILES.map((p) => {
+                const g = QUALITY_PROFILE_GATES[p];
+                return (
+                  <tr key={p} className="border-t border-[color:var(--color-admin-border)]">
+                    {/* Quatre en-têtes, quatre cellules — et plus une seule valeur
                       brute : `informational_aeo`, `global`, `max` étaient les
                       noms du code, pas des libellés. */}
-                  <th scope="row" className="py-1 text-left font-normal">
-                    {PROFIL_LABELS[p] ?? p}
-                  </th>
-                  <td className="py-1">{g.benefitMin === null ? "—" : g.benefitMin}</td>
-                  <td className="py-1">
-                    {MODE_SEUIL_LABELS[g.qualityThresholdMode] ?? g.qualityThresholdMode}
-                  </td>
-                  <td className="py-1">
-                    {g.mayMutateVilleTier ? "oui" : "non (journalisé seulement)"}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                    <th scope="row" className="py-1 text-left font-normal">
+                      {PROFIL_LABELS[p] ?? p}
+                    </th>
+                    <td className="py-1">{g.benefitMin === null ? "—" : g.benefitMin}</td>
+                    <td className="py-1">
+                      {MODE_SEUIL_LABELS[g.qualityThresholdMode] ?? g.qualityThresholdMode}
+                    </td>
+                    <td className="py-1">
+                      {g.mayMutateVilleTier ? "oui" : "non (journalisé seulement)"}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </AdminCard>
     </AdminPageShell>
   );

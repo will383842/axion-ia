@@ -60,10 +60,19 @@ async function ensureDir(): Promise<void> {
   dirEnsured = true;
 }
 
+/** Vie privée : ni `href` (requête, fragment) ni `?`/`#` dans la route écrite sur disque. */
+function versLigneNdjson(record: VitalsRecord): Record<string, unknown> {
+  const { href: _href, ...reste } = record;
+  void _href;
+  const out: Record<string, unknown> = { ...reste, ts: Date.now() };
+  if (typeof record.route === "string") out["route"] = record.route.split(/[?#]/)[0];
+  return out;
+}
+
 async function writeNdjson(record: VitalsRecord): Promise<void> {
   try {
     await ensureDir();
-    const line = JSON.stringify({ ...record, ts: Date.now() }) + "\n";
+    const line = JSON.stringify(versLigneNdjson(record)) + "\n";
     await fs.appendFile(targetFile(), line, "utf8");
   } catch {
     // swallow
@@ -81,7 +90,8 @@ function mapRating(rating: string | undefined): "good" | "needs_improvement" | "
 
 function canonicalUrl(record: VitalsRecord): string | null {
   // Priorité : `route` (pathname Next, déjà canonique). Sinon parser `href`.
-  if (record.route && record.route.length > 0) return record.route.slice(0, 2048);
+  const route = record.route?.split(/[?#]/)[0];
+  if (route && route.length > 0) return route.slice(0, 2048);
   if (record.href) {
     try {
       return new URL(record.href).pathname.slice(0, 2048);
@@ -129,4 +139,4 @@ export async function appendVitalsRecord(record: VitalsRecord): Promise<void> {
   await Promise.all([writeNdjson(record), writeWebVitalSample(record)]);
 }
 
-export const _internals = { canonicalUrl, mapRating, PRISMA_METRICS };
+export const _internals = { canonicalUrl, mapRating, versLigneNdjson, PRISMA_METRICS };

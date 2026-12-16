@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_VILLE_DU_BOIS_COPY: VilleCopy = {
   pitchFr:
-    "La Ville-du-Bois (91), commune résidentielle du Hurepoix à 23 km au sud-ouest de Paris. Tissu TPE/PME tertiaires, commerces zone commerciale, professions libérales, artisanat, services aux entreprises. Axion-IA accompagne tout le tissu professionnel local.",
+    "La Ville-du-Bois (91), commune résidentielle du Hurepoix à 23 km au sud-ouest de Paris. Tissu TPE/PME tertiaires, commerces zone commerciale, professions libérales, artisanat, services aux entreprises. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "La Ville-du-Bois (91), commune résidentielle du Hurepoix à 23 km au sud-ouest de Paris. Tissu TPE/PME tertiaires, commerces zone commerciale, professions libérales, artisanat, services aux entreprises. Axion-IA accompagne tout le tissu professionnel local.",
+    "La Ville-du-Bois (91), commune résidentielle du Hurepoix à 23 km au sud-ouest de Paris. Tissu TPE/PME tertiaires, commerces zone commerciale, professions libérales, artisanat, services aux entreprises. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Ville-du-Bois (91). Nous accompagnons TPE et PME : entreprises tertiaires, commerces zone commerciale, professions libérales, artisans, prestataires de services du Hurepoix. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Ville-du-Bois (91). Nous accompagnons TPE et PME : entreprises tertiaires, commerces zone commerciale, professions libérales, artisans, prestataires de services du Hurepoix. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Ville-du-Bois (91). Nous accompagnons TPE et PME : entreprises tertiaires, commerces zone commerciale, professions libérales, artisans, prestataires de services du Hurepoix. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Ville-du-Bois (91). Nous accompagnons TPE et PME : entreprises tertiaires, commerces zone commerciale, professions libérales, artisans, prestataires de services du Hurepoix. Audit sur place sur mesure.",
   seoHook: "commerce zone",
   ecosystemFr:
     "La Ville-du-Bois est une commune résidentielle du Hurepoix en Essonne, à 23 km au sud-ouest de Paris, proche de Montlhéry et Longjumeau. Tissu TPE/PME tertiaires, commerces zone commerciale, professions libérales, artisanat, services.",
@@ -48,8 +48,8 @@ export const LA_VILLE_DU_BOIS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à La Ville-du-Bois ?",
-      a: "Oui, Axion-IA intervient à La Ville-du-Bois et dans tout le Hurepoix (Longjumeau, Montlhéry, Évry).",
+      q: "Axion-IA.com intervient-il à La Ville-du-Bois ?",
+      a: "Oui, Axion-IA.com intervient à La Ville-du-Bois et dans tout le Hurepoix (Longjumeau, Montlhéry, Évry).",
     },
     {
       q: "Accompagnez-vous les commerces de zone commerciale ?",

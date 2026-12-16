@@ -44,6 +44,8 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 
 import { TOUR_PUBLIC } from "@/features/tour-de-france/visibilite";
+import { partageCarte } from "@/lib/images/cartes";
+import { SITE_URL } from "@/lib/site-url";
 
 import {
   AMBASSADEURS,
@@ -87,6 +89,14 @@ export const revalidate = 300;
 // Relative : résolue contre le `metadataBase` du layout (production, jamais localhost).
 const URL_CANONIQUE = META.chemin;
 
+const PARTAGE = partageCarte("tour-france-ia", SITE_URL);
+const IMAGE_PARTAGE = {
+  url: PARTAGE.ogImage,
+  width: PARTAGE.ogImageWidth,
+  height: PARTAGE.ogImageHeight,
+  alt: PARTAGE.ogImageAlt,
+};
+
 export const metadata: Metadata = {
   title: { absolute: META.titre },
   description: META.description,
@@ -99,12 +109,14 @@ export const metadata: Metadata = {
     siteName: "Axion-IA.com",
     title: META.titre,
     description: META.description,
+    images: [IMAGE_PARTAGE],
   },
-  // Images : convention de fichier (`opengraph-image.jpg`, `twitter-image.jpg`).
+  // Image de partage : carte safran du système d'images, `/api/og/images/tour-france-ia`.
   twitter: {
     card: "summary_large_image",
     title: META.titre,
     description: META.description,
+    images: [{ url: IMAGE_PARTAGE.url, alt: IMAGE_PARTAGE.alt }],
   },
 };
 

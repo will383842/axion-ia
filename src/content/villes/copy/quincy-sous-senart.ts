@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const QUINCY_SOUS_SENART_COPY: VilleCopy = {
   pitchFr:
-    "Quincy-sous-Sénart (91), commune résidentielle à 25 km au sud-est de Paris en lisière de la forêt de Sénart, accueille un tissu de TPE artisans, commerces de proximité, professions libérales et PME de services. Axion-IA y mène ses missions auprès des organisations locales du sud-est essonnien.",
+    "Quincy-sous-Sénart (91), commune résidentielle à 25 km au sud-est de Paris en lisière de la forêt de Sénart, accueille un tissu de TPE artisans, commerces de proximité, professions libérales et PME de services. Axion-IA.com y mène ses missions auprès des organisations locales du sud-est essonnien.",
   pitchEn:
-    "Quincy-sous-Sénart (91), commune résidentielle à 25 km au sud-est de Paris en lisière de la forêt de Sénart, accueille un tissu de TPE artisans, commerces de proximité, professions libérales et PME de services. Axion-IA y mène ses missions auprès des organisations locales du sud-est essonnien.",
+    "Quincy-sous-Sénart (91), commune résidentielle à 25 km au sud-est de Paris en lisière de la forêt de Sénart, accueille un tissu de TPE artisans, commerces de proximité, professions libérales et PME de services. Axion-IA.com y mène ses missions auprès des organisations locales du sud-est essonnien.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quincy-sous-Sénart (91). Nous accompagnons tous types d'activités : TPE artisans, commerçants de proximité, professions libérales, indépendants, PME tertiaires et services du sud-est de l'Essonne en lisière de la forêt de Sénart. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quincy-sous-Sénart (91). Nous accompagnons tous types d'activités : TPE artisans, commerçants de proximité, professions libérales, indépendants, PME tertiaires et services du sud-est de l'Essonne en lisière de la forêt de Sénart. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quincy-sous-Sénart (91). Nous accompagnons tous types d'activités : TPE artisans, commerçants de proximité, professions libérales, indépendants, PME tertiaires et services du sud-est de l'Essonne en lisière de la forêt de Sénart. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quincy-sous-Sénart (91). Nous accompagnons tous types d'activités : TPE artisans, commerçants de proximité, professions libérales, indépendants, PME tertiaires et services du sud-est de l'Essonne en lisière de la forêt de Sénart. Audit sur place sur mesure.",
   seoHook: "professions libérales & services tertiaire",
   ecosystemFr:
     "Quincy-sous-Sénart est une commune résidentielle du sud-est de l'Essonne, en bordure de la forêt de Sénart, entre Yerres et Boussy-Saint-Antoine. Tissu économique de proximité : TPE artisans BTP, commerces, professions libérales de santé, PME tertiaires et services aux particuliers. Proximité immédiate des zones d'activités de Sénart et d'Orly.",
@@ -48,8 +48,8 @@ export const QUINCY_SOUS_SENART_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Quincy-sous-Sénart et dans le sud-est Essonne ?",
-      a: "Oui, Axion-IA intervient à Quincy-sous-Sénart et tout le sud-est de l'Essonne (Yerres, Brunoy, Boussy-Saint-Antoine, Épinay-sous-Sénart, Combs-la-Ville). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Quincy-sous-Sénart et dans le sud-est Essonne ?",
+      a: "Oui, Axion-IA.com intervient à Quincy-sous-Sénart et tout le sud-est de l'Essonne (Yerres, Brunoy, Boussy-Saint-Antoine, Épinay-sous-Sénart, Combs-la-Ville). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les TPE et artisans de Quincy-sous-Sénart ?",

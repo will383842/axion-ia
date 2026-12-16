@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const FONTAINE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Fontaine (38600, Isère, 22 020 habitants en 2023), commune de l'agglomération grenobloise. Située entre le Drac et les falaises du Vercors, Fontaine s'organise autour de trois zones d'activités — Vouillants, Les Plans et L'Argentière — accueillant un tissu de PME industrielles, de services et de commerces. La proximité immédiate du pôle scientifique Presqu'île offre un terrain favorable au déploiement d'IA opérationnelle en code custom, conforme RGPD.",
+    "Axion-IA.com accompagne les TPE et PME de Fontaine (38600, Isère, 22 020 habitants en 2023), commune de l'agglomération grenobloise. Située entre le Drac et les falaises du Vercors, Fontaine s'organise autour de trois zones d'activités — Vouillants, Les Plans et L'Argentière — accueillant un tissu de PME industrielles, de services et de commerces. La proximité immédiate du pôle scientifique Presqu'île offre un terrain favorable au déploiement d'IA opérationnelle en code custom, conforme RGPD.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Fontaine (38600, Isère, 22 020 habitants en 2023), commune de l'agglomération grenobloise. Située entre le Drac et les falaises du Vercors, Fontaine s'organise autour de trois zones d'activités — Vouillants, Les Plans et L'Argentière — accueillant un tissu de PME industrielles, de services et de commerces. La proximité immédiate du pôle scientifique Presqu'île offre un terrain favorable au déploiement d'IA opérationnelle en code custom, conforme RGPD.",
+    "Axion-IA.com accompagne les TPE et PME de Fontaine (38600, Isère, 22 020 habitants en 2023), commune de l'agglomération grenobloise. Située entre le Drac et les falaises du Vercors, Fontaine s'organise autour de trois zones d'activités — Vouillants, Les Plans et L'Argentière — accueillant un tissu de PME industrielles, de services et de commerces. La proximité immédiate du pôle scientifique Presqu'île offre un terrain favorable au déploiement d'IA opérationnelle en code custom, conforme RGPD.",
   directAnswerFr:
-    "Axion-IA se déplace à Fontaine pour accompagner les TPE, PME et ponctuellement ETI dans le cadrage, le prototypage et l'industrialisation de cas d'usage IA. Interventions sur place ou à distance. Audit sur place dès {{price:audit-flash|flat}}, Formation 4 h dès {{price:intervention-4h|flat}}, Implémentation dès {{price:intervention-dirigeants|flat}}. Nous intervenons en priorité auprès des PME industrielles des zones Vouillants, Les Plans et L'Argentière, des commerces de gros, des artisans BTP et des cabinets de services. Tous les livrables sont en code custom (pas de no-code) et documentés RGPD.",
+    "Axion-IA.com se déplace à Fontaine pour accompagner les TPE, PME et ponctuellement ETI dans le cadrage, le prototypage et l'industrialisation de cas d'usage IA. Interventions sur place ou à distance. Audit sur place dès {{price:audit-flash|flat}}, Formation 4 h dès {{price:intervention-4h|flat}}, Implémentation dès {{price:intervention-dirigeants|flat}}. Nous intervenons en priorité auprès des PME industrielles des zones Vouillants, Les Plans et L'Argentière, des commerces de gros, des artisans BTP et des cabinets de services. Tous les livrables sont en code custom (pas de no-code) et documentés RGPD.",
   directAnswerEn:
-    "Axion-IA se déplace à Fontaine pour accompagner les TPE, PME et ponctuellement ETI dans le cadrage, le prototypage et l'industrialisation de cas d'usage IA. Interventions sur place ou à distance. Audit sur place dès {{price:audit-flash|flat}}, Formation 4 h dès {{price:intervention-4h|flat}}, Implémentation dès {{price:intervention-dirigeants|flat}}. Nous intervenons en priorité auprès des PME industrielles des zones Vouillants, Les Plans et L'Argentière, des commerces de gros, des artisans BTP et des cabinets de services. Tous les livrables sont en code custom (pas de no-code) et documentés RGPD.",
+    "Axion-IA.com se déplace à Fontaine pour accompagner les TPE, PME et ponctuellement ETI dans le cadrage, le prototypage et l'industrialisation de cas d'usage IA. Interventions sur place ou à distance. Audit sur place dès {{price:audit-flash|flat}}, Formation 4 h dès {{price:intervention-4h|flat}}, Implémentation dès {{price:intervention-dirigeants|flat}}. Nous intervenons en priorité auprès des PME industrielles des zones Vouillants, Les Plans et L'Argentière, des commerces de gros, des artisans BTP et des cabinets de services. Tous les livrables sont en code custom (pas de no-code) et documentés RGPD.",
   seoHook: "PME industrielles & commerce gros",
   ecosystemFr:
     "Fontaine bénéficie de son intégration à la métropole grenobloise et de trois zones d'activités structurantes : Vouillants, Les Plans et L'Argentière. Le tissu local est dominé par des TPE et PME industrielles (produits métalliques, fabrication), des commerces de gros, des entreprises de construction et des services. La densité (3 267 hab/km² sur 6,74 km²) facilite les déplacements consultants. La ville est desservie par la ligne A du tramway (5 stations à Fontaine) et par les bus 19, 20, 50 et 53 vers les communes voisines.",
@@ -51,7 +51,7 @@ export const FONTAINE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Fontaine des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de l'agglomération grenobloise (38600, ~22 020 habitants sur 6,74 km²), organisée autour des zones d'activités des Vouillants, des Plans et de L'Argentière, où dominent PME industrielles de produits métalliques, commerce de gros, BTP et services — sans oublier des structures d'insertion comme l'Espace Industriel d'Adaptation du boulevard Joliot-Curie. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Fontaine, puis itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Fontaine des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de l'agglomération grenobloise (38600, ~22 020 habitants sur 6,74 km²), organisée autour des zones d'activités des Vouillants, des Plans et de L'Argentière, où dominent PME industrielles de produits métalliques, commerce de gros, BTP et services — sans oublier des structures d'insertion comme l'Espace Industriel d'Adaptation du boulevard Joliot-Curie. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Fontaine, puis itérations à distance.",
         whyHere: [
           "Tissu industriel des zones Vouillants, Les Plans et L'Argentière (fabrication de produits métalliques, ateliers) : on greffe l'IA sur l'existant — portail client, configurateur de devis, suivi de production en ligne — sans imposer de refonte coûteuse aux PME et ateliers locaux, y compris aux structures d'insertion comme l'Espace Industriel d'Adaptation (ESAT) du boulevard Joliot-Curie qui sous-traite assemblage, conditionnement et préparation de commandes.",
           "Forte densité de commerce de gros et de BTP autour de Fontaine, dans une commune dense (3 267 hab/km²) desservie par les bus 19, 20, 50 et 53 : terrain idéal pour des boutiques e-commerce B2B multi-CMS (WooCommerce, PrestaShop, Magento), des catalogues produits avec recherche sémantique et des espaces de commande self-service reliés à votre ERP ou GPAO.",
@@ -108,7 +108,7 @@ export const FONTAINE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs de l'agglomération grenobloise et de l'axe Drac : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit, gouvernance data et conformité AI Act.",
+              "Programmes pluriannuels pour les grands employeurs de l'agglomération grenobloise et de l'axe Drac : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit, gouvernance data et conformité AI Act.",
           },
         ],
         faq: [
@@ -137,7 +137,7 @@ export const FONTAINE_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas de régie. Mise en ligne sans downtime quand on augmente l'existant, même en pleine activité de production des ateliers fontainois. Web Vitals, accessibilité (WCAG) et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in, aucun abonnement imposé. Tout est documenté et transférable — vous pouvez reprendre l'outil en interne ou le confier à n'importe quel prestataire de la région Auvergne-Rhône-Alpes.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Fontaine des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de l'agglomération grenobloise (38600, ~22 020 habitants sur 6,74 km²), organisée autour des zones d'activités des Vouillants, des Plans et de L'Argentière, où dominent PME industrielles de produits métalliques, commerce de gros, BTP et services — sans oublier des structures d'insertion comme l'Espace Industriel d'Adaptation du boulevard Joliot-Curie. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Fontaine, puis itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Fontaine des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de l'agglomération grenobloise (38600, ~22 020 habitants sur 6,74 km²), organisée autour des zones d'activités des Vouillants, des Plans et de L'Argentière, où dominent PME industrielles de produits métalliques, commerce de gros, BTP et services — sans oublier des structures d'insertion comme l'Espace Industriel d'Adaptation du boulevard Joliot-Curie. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Fontaine, puis itérations à distance.",
         whyHere: [
           "Tissu industriel des zones Vouillants, Les Plans et L'Argentière (fabrication de produits métalliques, ateliers) : on greffe l'IA sur l'existant — portail client, configurateur de devis, suivi de production en ligne — sans imposer de refonte coûteuse aux PME et ateliers locaux, y compris aux structures d'insertion comme l'Espace Industriel d'Adaptation (ESAT) du boulevard Joliot-Curie qui sous-traite assemblage, conditionnement et préparation de commandes.",
           "Forte densité de commerce de gros et de BTP autour de Fontaine, dans une commune dense (3 267 hab/km²) desservie par les bus 19, 20, 50 et 53 : terrain idéal pour des boutiques e-commerce B2B multi-CMS (WooCommerce, PrestaShop, Magento), des catalogues produits avec recherche sémantique et des espaces de commande self-service reliés à votre ERP ou GPAO.",
@@ -194,7 +194,7 @@ export const FONTAINE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs de l'agglomération grenobloise et de l'axe Drac : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit, gouvernance data et conformité AI Act.",
+              "Programmes pluriannuels pour les grands employeurs de l'agglomération grenobloise et de l'axe Drac : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit, gouvernance data et conformité AI Act.",
           },
         ],
         faq: [
@@ -227,7 +227,7 @@ export const FONTAINE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA pour une intervention à Fontaine (38600) ?",
+      q: "Quels sont les tarifs Axion-IA.com pour une intervention à Fontaine (38600) ?",
       a: "Audit sur place dès {{price:audit-flash|flat}}, Formation 4 h dès {{price:intervention-4h|flat}}, Implémentation et 1-to-1 dirigeant dès {{price:intervention-dirigeants|flat}}. Tarifs publics fixes, sans engagement.",
     },
     {
@@ -239,7 +239,7 @@ export const FONTAINE_COPY: VilleCopy = {
       a: "Oui, nous nous déplaçons aussi à Sassenage, Seyssinet-Pariset, Engins et Saint-Nizier-du-Moucherotte.",
     },
     {
-      q: "Comment Axion-IA garantit-il la conformité RGPD à Fontaine ?",
+      q: "Comment Axion-IA.com garantit-il la conformité RGPD à Fontaine ?",
       a: "Chaque mission intègre une analyse des traitements, une cartographie des données et un choix d'hébergement UE. Notre code custom permet un audit CNIL plus simple qu'avec une solution no-code propriétaire.",
     },
     {

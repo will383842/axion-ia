@@ -17,7 +17,7 @@ import { unstable_cache } from "next/cache";
 
 import { listMapPoints, listPublishedMembers } from "./collaborateurs";
 import { filtrerFichesCarte, type FiltreCarte } from "./carte-filtre";
-import { construireHubEquipe } from "./hub";
+import { construireHubEquipe, fichesCarteDepuisPoints, membresIndexablesEquipe } from "./hub";
 import type { FichePublique } from "./types";
 
 import { ETIQUETTE_CARTE_COLLABORATEURS } from "./carte-etiquette";
@@ -72,4 +72,37 @@ export async function avecCarteDuHub<H extends { fiches: ReadonlyArray<{ slug: s
   const { fiches } = await lireCarteCollaborateurs();
   const montres = new Set(hub.fiches.map((f) => f.slug));
   return { ...hub, fichesCarte: fiches.filter((f) => montres.has(f.slug)) };
+}
+
+/**
+ * Équipe de l'accueil : MÊME filtre que le plan des pages (`membresIndexablesEquipe`), puis `fichePublique`
+ * (prénom seul, ville affichée seulement si la personne l'accepte). Aucune liste en dur : un nouveau
+ * collaborateur publié apparaît à la publication (étiquette expirée) ou au plus tard 1 h après.
+ * Base indisponible ou stub : `[]` (la section ne rend rien).
+ */
+async function lireEquipeAccueilBrute(): Promise<FichePublique[]> {
+  const [membres, points] = await Promise.all([listPublishedMembers(), listMapPoints()]);
+  const indexables = membresIndexablesEquipe(membres);
+  const slugs = new Set(indexables.map((m) => m.slug));
+  return fichesCarteDepuisPoints(
+    points.filter((p) => slugs.has(p.slug)),
+    indexables,
+  );
+}
+
+export async function lireEquipeAccueil(): Promise<FichePublique[]> {
+  try {
+    const lecture = unstable_cache(
+      async () => JSON.stringify(await lireEquipeAccueilBrute()),
+      ["equipe-accueil", "v1"],
+      { tags: [ETIQUETTE_CARTE_COLLABORATEURS], revalidate: REVALIDATE_CARTE_S },
+    );
+    return JSON.parse(await lecture()) as FichePublique[];
+  } catch {
+    try {
+      return await lireEquipeAccueilBrute();
+    } catch {
+      return [];
+    }
+  }
 }

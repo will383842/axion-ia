@@ -23,14 +23,14 @@ export const FAQ_CATEGORIES: ReadonlyArray<FaqCategoryDef> = [
     slug: "general",
     labelFr: "Général",
     labelEn: "General",
-    descFr: "Qui est Axion-IA, périmètre d'intervention, fonctionnement global.",
-    descEn: "Who Axion-IA is, scope of work, how it all works.",
-    titreMeta: "FAQ Axion-IA : qui nous sommes, comment ça marche · Axion-IA",
+    descFr: "Qui est Axion-IA.com, périmètre d'intervention, fonctionnement global.",
+    descEn: "Who Axion-IA.com is, scope of work, how it all works.",
+    titreMeta: "FAQ : qui nous sommes, comment ça marche · Axion-IA.com",
     descriptionMeta:
-      "Qui est Axion-IA, où intervient-on, comment se passe une collaboration ? Les réponses aux questions générales sur l’IA en entreprise, en mots simples.",
-    h1: "Questions générales : qui est Axion-IA, comment ça marche",
+      "Qui est Axion-IA.com, où intervient-on, comment se passe une collaboration ? Les réponses aux questions générales sur l’IA en entreprise, en mots simples.",
+    h1: "Questions générales : qui est Axion-IA.com, comment ça marche",
     reponseDirecte:
-      "Axion-IA est une start-up française. Cette page répond aux questions générales : qui nous sommes, où nos collaborateurs interviennent (partout en France) et comment se déroule une collaboration, de la première prise de contact à la remise du rapport. Chaque réponse tient en quelques lignes.",
+      "Axion-IA.com est une start-up française. Cette page répond aux questions générales : qui nous sommes, où nos collaborateurs interviennent (partout en France) et comment se déroule une collaboration, de la première prise de contact à la remise du rapport. Chaque réponse tient en quelques lignes.",
   },
   {
     slug: "interventions",
@@ -39,7 +39,7 @@ export const FAQ_CATEGORIES: ReadonlyArray<FaqCategoryDef> = [
     descFr:
       "Formations et sessions IA sur site et à distance, ateliers, montée en compétence des équipes.",
     descEn: "On-site and remote AI training and sessions, workshops, team upskilling.",
-    titreMeta: "FAQ formation IA : former vos équipes · Axion-IA",
+    titreMeta: "FAQ formation IA : former vos équipes · Axion-IA.com",
     descriptionMeta:
       "Comment vos équipes sont formées à l’IA, sur quels outils, que préparer avant ? Les réponses aux questions fréquentes sur la formation IA de vos équipes.",
     h1: "Questions sur la formation IA de vos équipes",
@@ -52,7 +52,7 @@ export const FAQ_CATEGORIES: ReadonlyArray<FaqCategoryDef> = [
     labelEn: "Implementation",
     descFr: "Automatisations, IA sur mesure, intégrations, délais de mise en œuvre.",
     descEn: "Automation, custom AI, integrations, delivery timelines.",
-    titreMeta: "FAQ mise en place de l’IA : outils reliés, étapes · Axion-IA",
+    titreMeta: "FAQ mise en place de l’IA : outils, étapes · Axion-IA.com",
     descriptionMeta:
       "Comment une automatisation est mise en place, à quels outils elle se relie, quelles étapes suivre ? Les réponses aux questions sur la mise en place de l’IA.",
     h1: "Questions sur la mise en place de l’IA dans votre entreprise",
@@ -65,7 +65,7 @@ export const FAQ_CATEGORIES: ReadonlyArray<FaqCategoryDef> = [
     labelEn: "AI audit",
     descFr: "Diagnostic, ROI chiffré, livrables d'un audit IA.",
     descEn: "Diagnosis, quantified ROI, AI audit deliverables.",
-    titreMeta: "FAQ audit IA : ce que vous recevez · Axion-IA",
+    titreMeta: "FAQ audit IA : ce que vous recevez · Axion-IA.com",
     descriptionMeta:
       "En quoi consiste un audit IA, que contient le rapport, comment les gains sont chiffrés ? Les réponses aux questions fréquentes sur l’audit IA en entreprise.",
     h1: "Questions sur l’audit IA : ce que vous recevez",
@@ -78,7 +78,7 @@ export const FAQ_CATEGORIES: ReadonlyArray<FaqCategoryDef> = [
     labelEn: "Pricing & billing",
     descFr: "Devis, modalités de paiement, TVA, annulation.",
     descEn: "Quotes, payment terms, VAT, cancellation.",
-    titreMeta: "FAQ tarifs et facturation : devis, TVA, paiement · Axion-IA",
+    titreMeta: "FAQ tarifs : devis, TVA, paiement · Axion-IA.com",
     descriptionMeta:
       "Combien ça coûte, comment se passe le paiement, que dit le devis, que se passe-t-il en cas d’annulation ? Les réponses aux questions sur les tarifs.",
     h1: "Questions sur les tarifs et la facturation",
@@ -91,7 +91,7 @@ export const FAQ_CATEGORIES: ReadonlyArray<FaqCategoryDef> = [
     labelEn: "Process & method",
     descFr: "Réservation, déroulé, RGPD.",
     descEn: "Booking, process, GDPR.",
-    titreMeta: "FAQ déroulé d’une mission IA : de A à Z · Axion-IA",
+    titreMeta: "FAQ déroulé d’une mission IA : de A à Z · Axion-IA.com",
     descriptionMeta:
       "Comment se passe une mission, de la prise de contact à la remise du rapport ? Les réponses aux questions sur le déroulé et sur vos données personnelles.",
     h1: "Questions sur le déroulé d’une mission et la protection des données",
@@ -105,7 +105,7 @@ export const FAQ_CATEGORIES: ReadonlyArray<FaqCategoryDef> = [
     descFr:
       "Création de sites web et d'applications SaaS sur mesure augmentés à l'intelligence artificielle.",
     descEn: "Custom AI-augmented websites and SaaS applications.",
-    titreMeta: "FAQ site web avec IA : chatbot, recherche · Axion-IA",
+    titreMeta: "FAQ site web avec IA : chatbot, recherche · Axion-IA.com",
     descriptionMeta:
       "Un chatbot sur votre site, une recherche plus intelligente, sans refonte ? Les réponses aux questions fréquentes sur l’ajout de l’IA à un site web.",
     h1: "Questions sur l’IA sur votre site web",

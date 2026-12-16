@@ -32,7 +32,10 @@ import { getServiceForEntrySlug } from "@/lib/knowledge/readers";
 import { ServiceOfferBlock } from "@/components/services/ServiceOfferBlock";
 import { sanitizeTiptapHtml } from "@/lib/knowledge/tiptap-sanitize";
 import { SuggestedContent } from "@/components/suggested/SuggestedContent";
-import { findRelatedArticles } from "@/server/content-gen/links/related-articles";
+import {
+  findRelatedArticles,
+  segmentForArticleType,
+} from "@/server/content-gen/links/related-articles";
 import {
   extractKeyFact,
   extractSources,
@@ -95,7 +98,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description:
       entry.metaDescription ??
       entry.excerpt ??
-      `Article de la base de connaissances Axion-IA — ${entry.title}.`,
+      `Article de la base de connaissances Axion-IA.com — ${entry.title}.`,
     alternates: { fr: `/connaissances/${slug}`, en: `/connaissances/${slug}` },
     ogType: "article", // VIS-05/SEO-05
   });
@@ -321,7 +324,7 @@ export default async function ConnaissanceDetail({ params }: Props) {
             limit: 4,
           })
         ).map((r) => ({
-          href: `/fr/blog/${r.slug}`,
+          href: `/${segmentForArticleType(r.type ?? "blog")}/${r.slug}`,
           title: r.title,
           excerpt: r.excerpt,
           publishedAt: r.publishedAt,

@@ -191,7 +191,7 @@ export const IMAGES_MASQUEES: ReadonlyArray<ImageMasquee> = [
   {
     slug: `${A}equipe-ia-service-humain-12-personnes-photo-groupe`,
     motif: "fausse-equipe",
-    detail: `photo de 12 personnes devant le logo Axion-IA, équipe inventée présentée comme réelle`,
+    detail: `photo de 12 personnes devant le logo Axion-IA.com, équipe inventée présentée comme réelle`,
   },
   {
     slug: `${A}formation-ia-benefices-premier-jour-formateur-photo-carre`,
@@ -206,7 +206,7 @@ export const IMAGES_MASQUEES: ReadonlyArray<ImageMasquee> = [
   {
     slug: `${A}gestion-factures-comptabilite-capture-extraction-validation-ia-banniere`,
     motif: "image-coupee",
-    detail: `logo Axion-IA rogné (seul « .com » visible) ; faux écran « Acme Corporation », « Total Amount $2,45M » [image-coupee + chiffres-sans-source]`,
+    detail: `logo Axion-IA.com rogné (seul « .com » visible) ; faux écran « Acme Corporation », « Total Amount $2,45M » [image-coupee + chiffres-sans-source]`,
   },
   {
     slug: `${A}graphique-adoption-ia-72-pourcent-2024-mckinsey-dataviz`,

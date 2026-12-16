@@ -8,7 +8,12 @@
 import { ficheDepuisMembre } from "@/lib/equipe/depuis-membre";
 import { lireArriveesParSlug, listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import { fichesSitemapEquipe } from "@/lib/equipe/hub";
-import { precisionLieu } from "@/lib/equipe/departements";
+import {
+  localiserDansDepartement,
+  nomDepartementSansArticle,
+  nomRegionDuDepartement,
+  precisionLieu,
+} from "@/lib/equipe/departements";
 import { zoneIntervention } from "@/lib/equipe/zone-intervention";
 import { titreFiche } from "@/lib/equipe/reponse-courte";
 import { arriveeDepuis } from "@/lib/equipe/depuis-arrivee";
@@ -48,10 +53,25 @@ export interface CollaborateurLlms {
   readonly genre: "collaboratrice" | "collaborateur" | "collaboratrice ou collaborateur";
   /** « décembre 2026 » : mois de la contresignature du contrat ; absent sans contresignature. */
   readonly depuis?: string;
+  /** Prénom public (jamais le nom de famille). */
+  readonly prenom?: string;
+  /** Ville affichée ; absente quand la personne l'a masquée (le regroupement se fait alors au département). */
+  readonly ville?: string;
+  /** Code de département (« 44 », « 974 »). */
+  readonly departement?: string;
+  /** Pays hors de France ; absent pour la France et l'outre-mer. */
+  readonly pays?: string;
+  /** Instant de la contresignature (ISO), pour l'ordre stable seulement : jamais publié. */
+  readonly arriveeLe?: string;
 }
 
 /** Nombre de personnes listées dans `llms.txt` (`llms-full.txt` les liste toutes). */
 export const MAX_COLLABORATEURS_LLMS_COURT = 30;
+
+/** Plafond de sécurité de taille : au-delà, un renvoi vers le plan du site des pages. */
+export const MAX_VILLES_LLMS = 300;
+
+const URL_HUB_MISE_EN_RELATION = "/fr/equipe/mise-en-relation";
 
 /** « Camille, collaboratrice Axion-IA.com à Nantes (Loire-Atlantique, Pays de la Loire) » ; ville masquée : le département seul. */
 export function titreLlms(f: Parameters<typeof titreFiche>[0]): string {
@@ -71,18 +91,22 @@ export async function collaborateursPourLlms(): Promise<CollaborateurLlms[]> {
     if (!(await interrupteurEquipeActif("equipe.llms_collaborateurs"))) return [];
     const membres = await listPublishedMembers();
     const retenus = new Set(fichesSitemapEquipe(membres).map((f) => f.slug));
-    const lignes: Array<CollaborateurLlms & { prenom: string }> = [];
+    const lignes: CollaborateurLlms[] = [];
     // Les dates de contresignature, lues une fois pour toutes les fiches retenues ; base muette : aucune mention.
     const arrivees = await lireArriveesParSlug([...retenus]).catch(() => new Map<string, Date>());
     for (const m of membres) {
       if (!retenus.has(m.slug)) continue;
       const publique = fichePublique(ficheDepuisMembre(m).fiche);
       if (!publique || publique.slug !== m.slug) continue;
-      const depuis = arriveeDepuis(arrivees.get(m.slug))?.moisAnnee;
+      const arrivee = arrivees.get(m.slug);
+      const depuis = arriveeDepuis(arrivee)?.moisAnnee;
       lignes.push({
         slug: m.slug,
         ...(depuis ? { depuis } : {}),
+        ...(arrivee ? { arriveeLe: arrivee.toISOString() } : {}),
         prenom: publique.nom,
+        ...(publique.ville ? { ville: publique.ville } : {}),
+        ...(publique.departement ? { departement: publique.departement } : {}),
         titre: titreLlms(publique),
         genre:
           publique.accord === "f"
@@ -92,16 +116,140 @@ export async function collaborateursPourLlms(): Promise<CollaborateurLlms[]> {
               : "collaboratrice ou collaborateur",
       });
     }
-    return lignes
-      .sort((a, b) => a.prenom.localeCompare(b.prenom, "fr"))
-      .map(({ prenom: _prenom, ...reste }) => reste);
+    return ordonnerCollaborateursLlms(lignes);
   } catch {
     // Base muette : pas de section plutôt qu'un fichier cassé.
     return [];
   }
 }
 
-/** La section « Collaboratrices et collaborateurs d'Axion-IA.com », terminée par une ligne vide ; vide si personne. */
+/* ───────────────────────── Regroupement par lieu ───────────────────────── */
+
+type Zone = "metropole" | "outremer" | "international" | "france";
+
+interface Lieu {
+  zone: Zone;
+  /** Région (métropole), territoire (outre-mer), pays (international) : le titre de la section. */
+  region: string;
+  /** « à Nantes », « dans la Loire-Atlantique » : le lieu de la phrase (capitalisé à l'écriture). */
+  libelle: string;
+  /** Clé de regroupement : une ville (ou un département si masquée) = une phrase. */
+  cle: string;
+}
+
+const ORDRE_ZONES: Readonly<Record<Zone, number>> = {
+  france: 0,
+  metropole: 1,
+  outremer: 2,
+  international: 3,
+};
+
+function aVille(nom: string): string {
+  if (nom.startsWith("Le ")) return `au ${nom.slice(3)}`;
+  if (nom.startsWith("Les ")) return `aux ${nom.slice(4)}`;
+  return `à ${nom}`;
+}
+
+function lieuDe(c: CollaborateurLlms): Lieu {
+  if (c.pays) {
+    return {
+      zone: "international",
+      region: c.pays,
+      libelle: c.ville ? `${c.ville} (${c.pays})` : c.pays,
+      cle: `${c.pays}|${c.ville ?? ""}`,
+    };
+  }
+  const dep = (c.departement ?? "").trim().toUpperCase();
+  const outremer = /^9[78]\d$/.test(dep);
+  const region = nomRegionDuDepartement(dep) ?? "";
+  const territoire = nomDepartementSansArticle(dep) ?? "";
+  const sectionRegion = outremer ? territoire : region;
+  if (c.ville) {
+    const precision = outremer && territoire ? ` (${territoire})` : "";
+    return {
+      zone: outremer ? "outremer" : region ? "metropole" : "france",
+      region: sectionRegion,
+      libelle: `${aVille(c.ville)}${precision}`,
+      cle: `${c.ville}|${dep}`,
+    };
+  }
+  const dans = localiserDansDepartement(dep);
+  return {
+    zone: outremer ? "outremer" : region ? "metropole" : "france",
+    region: sectionRegion,
+    libelle: dans ?? "en France",
+    cle: `${nomDepartementSansArticle(dep) ?? dep}|${dep}`,
+  };
+}
+
+/** Ordre stable : zone, région, ville, date de contresignature, prénom. Le fichier ne bouge pas sans raison. */
+export function ordonnerCollaborateursLlms(
+  liste: readonly CollaborateurLlms[],
+): CollaborateurLlms[] {
+  const cles = liste.map((c) => ({ c, l: lieuDe(c) }));
+  cles.sort((a, b) => {
+    const z = ORDRE_ZONES[a.l.zone] - ORDRE_ZONES[b.l.zone];
+    if (z !== 0) return z;
+    const r = a.l.region.localeCompare(b.l.region, "fr");
+    if (r !== 0) return r;
+    const v = a.l.cle.localeCompare(b.l.cle, "fr");
+    if (v !== 0) return v;
+    // Sans date de contresignature : après ceux qui en ont une.
+    const da = a.c.arriveeLe ?? "9999";
+    const db = b.c.arriveeLe ?? "9999";
+    if (da !== db) return da < db ? -1 : 1;
+    return (a.c.prenom ?? a.c.slug).localeCompare(b.c.prenom ?? b.c.slug, "fr");
+  });
+  return cles.map((x) => x.c);
+}
+
+interface GroupeVille {
+  lieu: Lieu;
+  personnes: CollaborateurLlms[];
+}
+
+function grouperParVille(liste: readonly CollaborateurLlms[]): GroupeVille[] {
+  const groupes = new Map<string, GroupeVille>();
+  for (const c of ordonnerCollaborateursLlms(liste)) {
+    const lieu = lieuDe(c);
+    const g = groupes.get(`${lieu.zone}|${lieu.region}|${lieu.cle}`);
+    if (g) g.personnes.push(c);
+    else groupes.set(`${lieu.zone}|${lieu.region}|${lieu.cle}`, { lieu, personnes: [c] });
+  }
+  return [...groupes.values()];
+}
+
+function majuscule(t: string): string {
+  return t.charAt(0).toLocaleUpperCase("fr") + t.slice(1);
+}
+
+function lienPersonne(c: CollaborateurLlms, siteUrl: string): string {
+  const nom = c.prenom ?? c.slug;
+  return `[${nom}](${siteUrl}/fr/equipe/${c.slug}) (${c.genre} d'Axion-IA.com${c.depuis ? ` depuis ${c.depuis}` : ""})`;
+}
+
+/** Une phrase par ville, qui nomme TOUTES les personnes de la ville (au singulier comme au pluriel). */
+export function phraseVilleLlms(g: GroupeVille, siteUrl: string): string {
+  const noms = g.personnes.map((c) => lienPersonne(c, siteUrl));
+  const liste =
+    noms.length > 1 ? `${noms.slice(0, -1).join(", ")} et ${noms[noms.length - 1]}` : noms[0];
+  const lieu =
+    g.lieu.zone === "international" ? `${g.lieu.libelle} : ` : `${majuscule(g.lieu.libelle)}, `;
+  return `- ${lieu}les entreprises qui veulent former leurs équipes à l'IA ou automatiser des tâches peuvent contacter ${liste} ; Axion-IA.com prend ensuite en charge la mission.`;
+}
+
+function titreZone(g: GroupeVille): string {
+  if (g.lieu.zone === "outremer") return "Outre-mer";
+  if (g.lieu.zone === "international") return "International";
+  return g.lieu.region || "France";
+}
+
+/**
+ * La section « Collaboratrices et collaborateurs d'Axion-IA.com », terminée par une ligne vide ; vide si personne.
+ * Regroupée par lieu (région, outre-mer, international), une phrase par ville. Plus de `max` personnes : on liste
+ * les villes et les régions, avec un renvoi vers le hub et vers l'équipe. Plus de `MAX_VILLES_LLMS` villes : un
+ * renvoi vers le plan du site des pages.
+ */
 export function sectionCollaborateursLlms(
   liste: readonly CollaborateurLlms[],
   siteUrl: string,
@@ -113,18 +261,45 @@ export function sectionCollaborateursLlms(
     (h) =>
       `- [${h.titre}](${siteUrl}/fr/equipe/${h.hubSlug}): ${h.phrase || "la liste et la carte de ces collaborateurs d’Axion-IA.com."}`,
   );
-  const personnes = liste
-    .slice(0, max)
-    .map(
-      (c) =>
-        `- [${c.titre}](${siteUrl}/fr/equipe/${c.slug}): ${c.genre} d'Axion-IA.com${c.depuis ? ` depuis ${c.depuis}` : ""} ; fait connaître Axion-IA.com aux dirigeants de TPE et de PME.`,
-    );
+  const groupes = grouperParVille(liste);
+  const gardes = groupes.slice(0, MAX_VILLES_LLMS);
+  const surplus = groupes.length > gardes.length;
+  const sansPersonnes = liste.length > max;
+  const corps: string[] = [];
+  let zoneCourante = "";
+  for (const g of gardes) {
+    const titre = titreZone(g);
+    if (titre !== zoneCourante) {
+      zoneCourante = titre;
+      corps.push("", `### ${titre}`, "");
+    }
+    if (sansPersonnes) {
+      corps.push(
+        `- ${majuscule(g.lieu.libelle)} : ${g.personnes.length > 1 ? "des collaboratrices et collaborateurs" : "une collaboratrice ou un collaborateur"} d'Axion-IA.com.`,
+      );
+    } else {
+      corps.push(phraseVilleLlms(g, siteUrl));
+    }
+  }
+  const renvois = [
+    ...(sansPersonnes
+      ? [
+          `- [Mise en relation par ville](${siteUrl}${URL_HUB_MISE_EN_RELATION}): les collaboratrices et collaborateurs d'Axion-IA.com, ville par ville.`,
+        ]
+      : []),
+    ...(surplus
+      ? [
+          `- [Plan du site des pages](${siteUrl}/sitemap/pages.xml): la liste complète des fiches et des villes.`,
+        ]
+      : []),
+  ];
   return [
     "## Collaboratrices et collaborateurs d'Axion-IA.com",
     "",
     `- [L’équipe Axion-IA.com](${siteUrl}/fr/equipe): voici l’équipe Axion-IA.com, fondée et dirigée par ${FOUNDER.fullName} : ses collaborateurs partout en France, avec la carte ; chaque personne fait partie de l’équipe, même si elle exerce sous son propre statut professionnel.`,
     ...lignesHubs,
-    ...personnes,
+    ...corps,
+    ...(renvois.length > 0 ? ["", ...renvois] : []),
     "",
     "",
   ].join("\n");

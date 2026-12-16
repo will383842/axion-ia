@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHATILLON_SUR_SEINE_COPY: VilleCopy = {
   pitchFr:
-    "Châtillon-sur-Seine (21), capitale historique du Châtillonnais à l'extrême nord de la Côte-d'Or aux sources de la Seine et célèbre pour le Vase de Vix, dispose d'un tissu rural diversifié. TPE artisanat et services, commerces de centre-bourg, PME agroalimentaires et viticoles (Crémant), professions libérales, hôtellerie-restauration et tourisme patrimonial. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Châtillon-sur-Seine (21), capitale historique du Châtillonnais à l'extrême nord de la Côte-d'Or aux sources de la Seine et célèbre pour le Vase de Vix, dispose d'un tissu rural diversifié. TPE artisanat et services, commerces de centre-bourg, PME agroalimentaires et viticoles (Crémant), professions libérales, hôtellerie-restauration et tourisme patrimonial. Axion-IA.com répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Châtillon-sur-Seine (21), capitale historique du Châtillonnais à l'extrême nord de la Côte-d'Or aux sources de la Seine et célèbre pour le Vase de Vix, dispose d'un tissu rural diversifié. TPE artisanat et services, commerces de centre-bourg, PME agroalimentaires et viticoles (Crémant), professions libérales, hôtellerie-restauration et tourisme patrimonial. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Châtillon-sur-Seine (21), capitale historique du Châtillonnais à l'extrême nord de la Côte-d'Or aux sources de la Seine et célèbre pour le Vase de Vix, dispose d'un tissu rural diversifié. TPE artisanat et services, commerces de centre-bourg, PME agroalimentaires et viticoles (Crémant), professions libérales, hôtellerie-restauration et tourisme patrimonial. Axion-IA.com répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châtillon-sur-Seine (21). Nous accompagnons TPE et PME : artisans et prestataires de services, commerçants de centre-bourg, PME agroalimentaires et viticoles du Châtillonnais, professions libérales, hôteliers-restaurateurs et acteurs du tourisme patrimonial. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châtillon-sur-Seine (21). Nous accompagnons TPE et PME : artisans et prestataires de services, commerçants de centre-bourg, PME agroalimentaires et viticoles du Châtillonnais, professions libérales, hôteliers-restaurateurs et acteurs du tourisme patrimonial. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châtillon-sur-Seine (21). Nous accompagnons TPE et PME : artisans et prestataires de services, commerçants de centre-bourg, PME agroalimentaires et viticoles du Châtillonnais, professions libérales, hôteliers-restaurateurs et acteurs du tourisme patrimonial. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châtillon-sur-Seine (21). Nous accompagnons TPE et PME : artisans et prestataires de services, commerçants de centre-bourg, PME agroalimentaires et viticoles du Châtillonnais, professions libérales, hôteliers-restaurateurs et acteurs du tourisme patrimonial. Audit sur place sur mesure.",
   seoHook: "artisanat & commerce centre-bourg",
   ecosystemFr:
     "Châtillon-sur-Seine est la principale ville du Châtillonnais, à l'extrême nord de la Côte-d'Or, traversée par la Seine naissante. Tissu TPE artisanat et services, commerce de centre-bourg, PME agroalimentaires et viticoles (Crémant de Bourgogne), professions libérales, hôtellerie-restauration tournée vers le tourisme patrimonial (Musée du Châtillonnais et Vase de Vix).",
@@ -48,7 +48,7 @@ export const CHATILLON_SUR_SEINE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Châtillon-sur-Seine et dans le Châtillonnais ?",
+      q: "Axion-IA.com intervient-il à Châtillon-sur-Seine et dans le Châtillonnais ?",
       a: "Oui, Axion IA intervient partout en France, sur site ou à distance, y compris à Châtillon-sur-Seine et dans le Châtillonnais.",
     },
     {

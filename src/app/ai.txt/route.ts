@@ -1,4 +1,4 @@
-// ai.txt — préférences IA d'Axion-IA (format Spawning.ai / IAB AI Preferences, brouillon).
+// ai.txt — préférences IA d'Axion-IA.com (format Spawning.ai / IAB AI Preferences, brouillon).
 //
 // 🔴 Audit GEO du 2026-11-11 : ce fichier déclarait « ai-training: disallow » pour GPTBot,
 // ClaudeBot, Google-Extended et CCBot, alors que robots.txt les AUTORISE (décision du
@@ -21,7 +21,7 @@ const bloc = (agent: string, autorise: boolean) =>
     : `User-Agent: ${agent}\nai-training: disallow\nai-citation: disallow`;
 
 export function GET() {
-  const body = `# ai.txt — Axion-IA AI preferences
+  const body = `# ai.txt — Axion-IA.com AI preferences
 # Standard: Spawning.ai / IAB AI Preferences (draft 2025)
 # Source officielle: ${SITE_URL}
 # Voir aussi: ${SITE_URL}/robots.txt et ${SITE_URL}/llms.txt

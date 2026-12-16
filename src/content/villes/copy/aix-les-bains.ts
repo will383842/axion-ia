@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AIX_LES_BAINS_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME d'Aix-les-Bains, ville thermale de Savoie au bord du lac du Bourget, le plus grand lac naturel de France. Station de bien-être et de tourisme avec son casino, ses thermes et ses hôtels, Aix concentre l'hébergement, la restauration, le commerce, la santé et les services. Nous y ancrons l'IA dans le concret : réservations, relation client, devis, gestion administrative et relances.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME d'Aix-les-Bains, ville thermale de Savoie au bord du lac du Bourget, le plus grand lac naturel de France. Station de bien-être et de tourisme avec son casino, ses thermes et ses hôtels, Aix concentre l'hébergement, la restauration, le commerce, la santé et les services. Nous y ancrons l'IA dans le concret : réservations, relation client, devis, gestion administrative et relances.",
   pitchEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME d'Aix-les-Bains, ville thermale de Savoie au bord du lac du Bourget, le plus grand lac naturel de France. Station de bien-être et de tourisme avec son casino, ses thermes et ses hôtels, Aix concentre l'hébergement, la restauration, le commerce, la santé et les services. Nous y ancrons l'IA dans le concret : réservations, relation client, devis, gestion administrative et relances.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME d'Aix-les-Bains, ville thermale de Savoie au bord du lac du Bourget, le plus grand lac naturel de France. Station de bien-être et de tourisme avec son casino, ses thermes et ses hôtels, Aix concentre l'hébergement, la restauration, le commerce, la santé et les services. Nous y ancrons l'IA dans le concret : réservations, relation client, devis, gestion administrative et relances.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aix-les-Bains (Savoie). Nous accompagnons en priorité les TPE et PME locales : hôtels et hébergements thermaux, restaurants, commerces du centre et des bords du lac du Bourget, professionnels de santé et du bien-être, artisans et services. Audit pragmatique, formation des équipes sur site et implémentation d'outils concrets, sans jargon. Les ETI restent une cible marginale de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aix-les-Bains (Savoie). Nous accompagnons en priorité les TPE et PME locales : hôtels et hébergements thermaux, restaurants, commerces du centre et des bords du lac du Bourget, professionnels de santé et du bien-être, artisans et services. Audit pragmatique, formation des équipes sur site et implémentation d'outils concrets, sans jargon. Les ETI restent une cible marginale de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aix-les-Bains (Savoie). Nous accompagnons en priorité les TPE et PME locales : hôtels et hébergements thermaux, restaurants, commerces du centre et des bords du lac du Bourget, professionnels de santé et du bien-être, artisans et services. Audit pragmatique, formation des équipes sur site et implémentation d'outils concrets, sans jargon. Les ETI restent une cible marginale de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aix-les-Bains (Savoie). Nous accompagnons en priorité les TPE et PME locales : hôtels et hébergements thermaux, restaurants, commerces du centre et des bords du lac du Bourget, professionnels de santé et du bien-être, artisans et services. Audit pragmatique, formation des équipes sur site et implémentation d'outils concrets, sans jargon. Les ETI restent une cible marginale de notre activité.",
   seoHook: "thermalisme & tourisme bien-être",
   ecosystemFr:
     "Aix-les-Bains, deuxième ville de Savoie, vit au rythme du thermalisme et du tourisme : thermes, casino, port de plaisance et hôtellerie bordent le lac du Bourget, plus grand lac naturel de France. L'économie locale repose sur l'hébergement, la restauration, le commerce de détail, les activités sportives et de bien-être, la santé et une saisonnalité marquée. Ce tissu de TPE et PME, à la relation client intense et aux pics d'activité forts, tire un bénéfice direct de l'IA pour fluidifier réservations, accueil et gestion administrative.",
@@ -53,7 +53,7 @@ export const AIX_LES_BAINS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Aix-les-Bains des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Aix conjugue un cœur thermal et touristique (2e station thermale de France après Dax, Thermes Chevalley et Marlioz, Casino Grand Cercle, Riviera des Alpes au bord du lac du Bourget) et un tissu industriel de premier plan — GE Grid Solutions en haute tension, le groupe Léon Grosse, Les Maroquineries des Alpes. Devis à partir de 24-48 h selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Aix-les-Bains, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Aix-les-Bains des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Aix conjugue un cœur thermal et touristique (2e station thermale de France après Dax, Thermes Chevalley et Marlioz, Casino Grand Cercle, Riviera des Alpes au bord du lac du Bourget) et un tissu industriel de premier plan — GE Grid Solutions en haute tension, le groupe Léon Grosse, Les Maroquineries des Alpes. Devis à partir de 24-48 h selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Aix-les-Bains, itérations à distance.",
         whyHere: [
           "Tourisme & thermalisme saisonnier : sites de réservation et portails curistes pour l'hôtellerie thermale, Valvital (Thermes Chevalley, rhumatologie/phlébologie) et le Domaine de Marlioz (voies respiratoires) — multilingue, pics de saison et gestion d'avis intégrés.",
           "Industrie & B2B : plateformes métier et portails clients pour les acteurs comme GE Grid Solutions (haute tension), le groupe BTP Léon Grosse ou Les Maroquineries des Alpes — branchés sur vos CRM/ERP, pas de simple vitrine.",
@@ -110,7 +110,7 @@ export const AIX_LES_BAINS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit pour grands acteurs industriels et institutionnels du bassin aixois et chambérien.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit pour grands acteurs industriels et institutionnels du bassin aixois et chambérien.",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const AIX_LES_BAINS_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, gestion intégrée des pics de saison thermale. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire du bassin du lac du Bourget ou repris en interne.",
       },
       en: {
-        hero: "In Aix-les-Bains, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Aix combines a thermal and tourism core (France's 2nd thermal spa town after Dax, the Chevalley and Marlioz spas, the Grand Cercle Casino, the Riviera des Alpes on Lake Bourget) with a leading industrial base — GE Grid Solutions in high-voltage equipment, the Léon Grosse construction group, Les Maroquineries des Alpes. Quote from 24-48 h depending on complexity, EU/GDPR hosting, code and data yours. On-site Aix-les-Bains kick-off, remote iterations.",
+        hero: "In Aix-les-Bains, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Aix combines a thermal and tourism core (France's 2nd thermal spa town after Dax, the Chevalley and Marlioz spas, the Grand Cercle Casino, the Riviera des Alpes on Lake Bourget) with a leading industrial base — GE Grid Solutions in high-voltage equipment, the Léon Grosse construction group, Les Maroquineries des Alpes. Quote from 24-48 h depending on complexity, EU/GDPR hosting, code and data yours. On-site Aix-les-Bains kick-off, remote iterations.",
         whyHere: [
           "Seasonal tourism & thermal spa: booking sites and spa-guest portals for thermal hotels, Valvital (Chevalley spa, rheumatology/phlebology) and the Marlioz estate (respiratory care) — multilingual, peak-season handling and review management built in.",
           "Industry & B2B: business platforms and client portals for players like GE Grid Solutions (high-voltage), the Léon Grosse construction group or Les Maroquineries des Alpes — wired into your CRM/ERP, not a mere brochure site.",
@@ -196,7 +196,7 @@ export const AIX_LES_BAINS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform redesigns, enterprise design system, dedicated Axion-IA product team for large industrial and institutional players across the Aix and Chambéry basin.",
+              "Multi-year programmes: platform redesigns, enterprise design system, dedicated Axion-IA.com product team for large industrial and institutional players across the Aix and Chambéry basin.",
           },
         ],
         faq: [
@@ -229,8 +229,8 @@ export const AIX_LES_BAINS_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Aix-les-Bains et autour du lac du Bourget ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME d'Aix-les-Bains et de tout le bassin du lac. Axion IA intervient partout en France, sur site ou à distance.",
+      q: "Axion-IA.com intervient-il à Aix-les-Bains et autour du lac du Bourget ?",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME d'Aix-les-Bains et de tout le bassin du lac. Axion IA intervient partout en France, sur site ou à distance.",
     },
     {
       q: "Accompagnez-vous les hôtels et hébergements thermaux ?",

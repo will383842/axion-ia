@@ -25,7 +25,7 @@ import { lireLienGoogle } from "@/server/reviews/lien-google";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Donner votre avis · Axion-IA",
+  title: "Donner votre avis · Axion-IA.com",
   robots: { index: false, follow: false, nocache: true },
 };
 

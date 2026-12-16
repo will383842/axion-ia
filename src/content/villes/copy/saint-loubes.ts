@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_LOUBES_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Loubès (33), commune au nord-est de Bordeaux Métropole aux portes de l'Entre-deux-Mers, combine zones d'activités logistiques, vignoble, artisanat BTP et tissu résidentiel en croissance. Axion-IA opère pour toutes les structures économiques de la commune du bassin nord-est bordelais.",
+    "Saint-Loubès (33), commune au nord-est de Bordeaux Métropole aux portes de l'Entre-deux-Mers, combine zones d'activités logistiques, vignoble, artisanat BTP et tissu résidentiel en croissance. Axion-IA.com opère pour toutes les structures économiques de la commune du bassin nord-est bordelais.",
   pitchEn:
-    "Saint-Loubès (33), commune au nord-est de Bordeaux Métropole aux portes de l'Entre-deux-Mers, combine zones d'activités logistiques, vignoble, artisanat BTP et tissu résidentiel en croissance. Axion-IA opère pour toutes les structures économiques de la commune du bassin nord-est bordelais.",
+    "Saint-Loubès (33), commune au nord-est de Bordeaux Métropole aux portes de l'Entre-deux-Mers, combine zones d'activités logistiques, vignoble, artisanat BTP et tissu résidentiel en croissance. Axion-IA.com opère pour toutes les structures économiques de la commune du bassin nord-est bordelais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Loubès (33). Nous accompagnons TPE et PME du nord-est Bordeaux : entreprises logistiques, vignerons de l'Entre-deux-Mers, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Loubès (33). Nous accompagnons TPE et PME du nord-est Bordeaux : entreprises logistiques, vignerons de l'Entre-deux-Mers, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Loubès (33). Nous accompagnons TPE et PME du nord-est Bordeaux : entreprises logistiques, vignerons de l'Entre-deux-Mers, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Loubès (33). Nous accompagnons TPE et PME du nord-est Bordeaux : entreprises logistiques, vignerons de l'Entre-deux-Mers, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
   seoHook: "bassin nord-est bordelais",
   ecosystemFr:
     "Saint-Loubès se situe au carrefour entre Bordeaux Métropole nord-est et l'Entre-deux-Mers viticole. Zones d'activités logistiques (plateforme multimodale), vignoble bordelais, tissu TPE artisanat BTP et commerces en croissance résidentielle. Accès A10 et A89.",
@@ -48,8 +48,8 @@ export const SAINT_LOUBES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Loubès ?",
-      a: "Oui, Axion-IA intervient à Saint-Loubès et dans tout le nord-est bordelais (Ambarès-et-Lagrave, Izon, Saint-André-de-Cubzac). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Loubès ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Loubès et dans tout le nord-est bordelais (Ambarès-et-Lagrave, Izon, Saint-André-de-Cubzac). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Saint-Loubès  ?",

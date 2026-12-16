@@ -795,7 +795,7 @@ function Contact({ m, fp }: { m: ModeleFiche; fp: number }) {
             ...base,
             fontWeight: GRAS,
             fontSize: 10,
-            color: m.couleurs.contactTitre,
+            color: C.papier,
             marginTop: mm(0.6),
             textAlign: "center",
           }}

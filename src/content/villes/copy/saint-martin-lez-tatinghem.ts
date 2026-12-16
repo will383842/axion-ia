@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_MARTIN_LEZ_TATINGHEM_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Martin-lez-Tatinghem (62), commune de l'agglomeration de Saint-Omer dans le Pas-de-Calais, reunit pres de 5 840 habitants. Son economie beneficie de la proximite de Saint-Omer : TPE de services, PME tertiaires, commerces, professions liberales et artisanat. Axion-IA y intervient pour tous types d'activites.",
+    "Saint-Martin-lez-Tatinghem (62), commune de l'agglomeration de Saint-Omer dans le Pas-de-Calais, reunit pres de 5 840 habitants. Son economie beneficie de la proximite de Saint-Omer : TPE de services, PME tertiaires, commerces, professions liberales et artisanat. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Saint-Martin-lez-Tatinghem (62), commune de l'agglomeration de Saint-Omer dans le Pas-de-Calais, reunit pres de 5 840 habitants. Son economie beneficie de la proximite de Saint-Omer : TPE de services, PME tertiaires, commerces, professions liberales et artisanat. Axion-IA y intervient pour tous types d'activites.",
+    "Saint-Martin-lez-Tatinghem (62), commune de l'agglomeration de Saint-Omer dans le Pas-de-Calais, reunit pres de 5 840 habitants. Son economie beneficie de la proximite de Saint-Omer : TPE de services, PME tertiaires, commerces, professions liberales et artisanat. Axion-IA.com y intervient pour tous types d'activites.",
   seoHook: "agglo Saint-Omer, tertiaire & services",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Saint-Martin-lez-Tatinghem (62). Nous accompagnons les TPE, PME et ETI de l'agglomeration audomaroise : entreprises tertiaires, commercants, professions liberales et artisans. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Saint-Martin-lez-Tatinghem (62). Nous accompagnons les TPE, PME et ETI de l'agglomeration audomaroise : entreprises tertiaires, commercants, professions liberales et artisans. Audit sur place a partir de {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Saint-Martin-lez-Tatinghem (62). Nous accompagnons les TPE, PME et ETI de l'agglomeration audomaroise : entreprises tertiaires, commercants, professions liberales et artisans. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Saint-Martin-lez-Tatinghem (62). Nous accompagnons les TPE, PME et ETI de l'agglomeration audomaroise : entreprises tertiaires, commercants, professions liberales et artisans. Audit sur place a partir de {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Saint-Martin-lez-Tatinghem jouxte Saint-Omer (3 km), au bord du marais audomarois. Tissu economique mixte : PME tertiaires, TPE de services, professions liberales, commerces et artisanat. Cadre de vie attractif avec le marais UNESCO a proximite.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const SAINT_MARTIN_LEZ_TATINGHEM_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Saint-Martin-lez-Tatinghem et dans l'Audomarois ?",
-      a: "Oui, Axion-IA intervient a Saint-Martin-lez-Tatinghem et dans toute l'agglomeration audomaroise (Saint-Omer, Longuenesse, Arques). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il a Saint-Martin-lez-Tatinghem et dans l'Audomarois ?",
+      a: "Oui, Axion-IA.com intervient a Saint-Martin-lez-Tatinghem et dans toute l'agglomeration audomaroise (Saint-Omer, Longuenesse, Arques). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les PME tertiaires de l'Audomarois ?",

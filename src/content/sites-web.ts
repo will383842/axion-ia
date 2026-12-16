@@ -977,7 +977,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
           id: "propriete",
           question: "À qui appartient le code ?",
           answer:
-            "À vous, intégralement. On livre le code et la documentation — aucune dépendance technique à Axion-IA.",
+            "À vous, intégralement. On livre le code et la documentation — aucune dépendance technique à Axion-IA.com.",
         },
         {
           id: "perimetre",
@@ -1080,7 +1080,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
         {
           id: "propriete",
           question: "Who owns the code?",
-          answer: "You, entirely. We deliver code and docs — no technical lock-in to Axion-IA.",
+          answer: "You, entirely. We deliver code and docs — no technical lock-in to Axion-IA.com.",
         },
         {
           id: "perimetre",
@@ -1718,7 +1718,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
           id: "propriete",
           question: "À qui appartient le code ?",
           answer:
-            "À vous, intégralement. On livre code et documentation — aucune dépendance technique à Axion-IA.",
+            "À vous, intégralement. On livre code et documentation — aucune dépendance technique à Axion-IA.com.",
         },
         {
           id: "rgpd",
@@ -1817,7 +1817,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
         {
           id: "propriete",
           question: "Who owns the code?",
-          answer: "You, entirely. We deliver code and docs — no technical lock-in to Axion-IA.",
+          answer: "You, entirely. We deliver code and docs — no technical lock-in to Axion-IA.com.",
         },
         {
           id: "rgpd",

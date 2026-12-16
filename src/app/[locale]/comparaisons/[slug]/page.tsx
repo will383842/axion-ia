@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: `/comparaisons/${slug}`,
-    title: locale === "fr" && c.titreMeta ? c.titreMeta : `${copy.title} · Axion-IA`,
+    title: locale === "fr" && c.titreMeta ? c.titreMeta : `${copy.title} · Axion-IA.com`,
     description:
       locale === "fr" && c.descriptionMeta ? c.descriptionMeta : (directAnswer ?? copy.excerpt),
   });
@@ -254,8 +254,8 @@ export default async function ComparisonPage({ params }: Props) {
         title={isFr ? "Besoin d'arbitrer pour votre cas ?" : "Need to arbitrate for your case?"}
         description={
           isFr
-            ? "L'audit IA Axion-IA livre une recommandation chiffrée en 5 jours."
-            : "The Axion-IA AI audit delivers a costed recommendation in 5 days."
+            ? "L'audit IA Axion-IA.com livre une recommandation chiffrée en 5 jours."
+            : "The Axion-IA.com AI audit delivers a costed recommendation in 5 days."
         }
         cta={
           <Cta href="/audit" size="lg">

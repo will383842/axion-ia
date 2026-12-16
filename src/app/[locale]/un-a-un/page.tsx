@@ -96,7 +96,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: loc === "fr" ? "/un-a-un" : "/one-to-one",
     title:
       loc === "fr"
-        ? "Coaching IA individuel pour dirigeants et cadres · Axion-IA"
+        ? "Coaching IA individuel · dirigeants, cadres · Axion-IA.com"
         : "1-to-1 individual AI coaching · executive or team member",
     description:
       loc === "fr"
@@ -209,8 +209,8 @@ export default async function UnAUnHubPage({ params }: Props) {
     path,
     name: isFr ? "Coaching IA individuel 1-to-1" : "1-to-1 individual AI coaching",
     description: isFr
-      ? `Accompagnement IA en tête-à-tête : 1 personne, 1 expert Axion-IA, 1 journée préparée en amont sur votre métier. Deux formules — dirigeant ou collaborateur. Sous 7 jours, votre livrable personnalisé : note de cadrage stratégique, ou cahier de prompts et plan d'action. Partout en France métropolitaine. Sur devis.`
-      : `One-on-one AI coaching: 1 person, 1 Axion-IA expert, 1 day prepared in advance for your role. Two formats — executive or team member. Within 7 days, your personalised deliverable: strategic framing note, or prompt playbook and action plan. Across metropolitan France. On request.`,
+      ? `Accompagnement IA en tête-à-tête : 1 personne, 1 expert Axion-IA.com, 1 journée préparée en amont sur votre métier. Deux formules — dirigeant ou collaborateur. Sous 7 jours, votre livrable personnalisé : note de cadrage stratégique, ou cahier de prompts et plan d'action. Partout en France métropolitaine. Sur devis.`
+      : `One-on-one AI coaching: 1 person, 1 Axion-IA.com expert, 1 day prepared in advance for your role. Two formats — executive or team member. Within 7 days, your personalised deliverable: strategic framing note, or prompt playbook and action plan. Across metropolitan France. On request.`,
     serviceType: isFr ? "Coaching IA individuel" : "Individual AI coaching",
     areasServed: buildServiceAreasServed(loc),
   });
@@ -222,8 +222,8 @@ export default async function UnAUnHubPage({ params }: Props) {
     path,
     name: isFr ? "Coaching IA individuel 1-to-1" : "1-to-1 individual AI coaching",
     description: isFr
-      ? "Hub du coaching IA individuel Axion-IA : deux formules (dirigeant ou collaborateur clé), 1 journée en tête-à-tête, livrable personnalisé sous 7 jours, partout en France métropolitaine."
-      : "Hub of Axion-IA individual AI coaching: two formats (executive or key team member), 1 one-on-one day, personalised deliverable within 7 days, across metropolitan France.",
+      ? "Hub du coaching IA individuel Axion-IA.com : deux formules (dirigeant ou collaborateur clé), 1 journée en tête-à-tête, livrable personnalisé sous 7 jours, partout en France métropolitaine."
+      : "Hub of Axion-IA.com individual AI coaching: two formats (executive or key team member), 1 one-on-one day, personalised deliverable within 7 days, across metropolitan France.",
     speakable: true,
     extra: { primaryImageOfPage: buildPrimaryImageOfPage("/un-a-un") },
   });
@@ -795,8 +795,8 @@ export default async function UnAUnHubPage({ params }: Props) {
               </h2>
               <p className="text-fg-soft mt-7 text-lg leading-relaxed">
                 {isFr
-                  ? "Williams, fondateur d'Axion-IA, assure lui-même l'essentiel des journées 1-to-1 — ou un coach de son équipe — dédié à votre poste, calibré sur votre métier, vos outils et vos enjeux."
-                  : "Williams, founder of Axion-IA, personally runs most of the 1-to-1 days — or a coach from his team — dedicated to your role, calibrated to your work, your tools and your stakes."}
+                  ? "Williams, fondateur d'Axion-IA.com, assure lui-même l'essentiel des journées 1-to-1 — ou un coach de son équipe — dédié à votre poste, calibré sur votre métier, vos outils et vos enjeux."
+                  : "Williams, founder of Axion-IA.com, personally runs most of the 1-to-1 days — or a coach from his team — dedicated to your role, calibrated to your work, your tools and your stakes."}
               </p>
               <p className="text-fg-soft mt-5 text-lg leading-relaxed">
                 {isFr
@@ -812,8 +812,8 @@ export default async function UnAUnHubPage({ params }: Props) {
                     src="/illustrations/william-fondateur-formateur-ia-axion-ia.png"
                     alt={
                       isFr
-                        ? "Williams Jullin, fondateur d'Axion-IA, assis sur un muret de pierre en chemise vert sauge, devant un bâtiment en pierres"
-                        : "Williams, Axion-IA founder and AI coach — portrait in front of olive tree, Mediterranean atmosphere. Coaches executives and key team members one-on-one, across metropolitan France."
+                        ? "Williams Jullin, fondateur d'Axion-IA.com, assis sur un muret de pierre en chemise vert sauge, devant un bâtiment en pierres"
+                        : "Williams, Axion-IA.com founder and AI coach — portrait in front of olive tree, Mediterranean atmosphere. Coaches executives and key team members one-on-one, across metropolitan France."
                     }
                     width={800}
                     height={1000}
@@ -827,7 +827,9 @@ export default async function UnAUnHubPage({ params }: Props) {
                 <div className="mt-4 text-center">
                   <p className="text-fg text-lg font-semibold">Williams</p>
                   <p className="text-fg-muted text-sm">
-                    {isFr ? "Fondateur & coach IA · Axion-IA" : "Founder & AI coach · Axion-IA"}
+                    {isFr
+                      ? "Fondateur & coach IA · Axion-IA.com"
+                      : "Founder & AI coach · Axion-IA.com"}
                   </p>
                 </div>
               </div>

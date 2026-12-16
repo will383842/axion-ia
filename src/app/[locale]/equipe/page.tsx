@@ -1,5 +1,5 @@
 /**
- * Hub `/fr/equipe` — « L'équipe d'Axion-IA ».
+ * Hub `/fr/equipe` — « L'équipe d'Axion-IA.com ».
  *
  * Liste les personnes par catégorie (une catégorie vide n'a pas de section) : Williams
  * (statique, toujours en tête de Direction) puis les collaborateurs publiés en base. La carte
@@ -65,7 +65,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: "/equipe",
-    // Le titre porte la marque : pas de second « · Axion-IA » apposé.
+    // Le titre porte la marque : pas de second « · Axion-IA.com » apposé.
     title: HUB_META_TITRE,
     description: HUB_META_DESCRIPTION,
     alternates: { fr: "/equipe" },
@@ -98,9 +98,8 @@ export default async function HubEquipePage({ params }: Props) {
   const pointsCarte = carte.total;
   const nbVilles = carte.regions.reduce((n, r) => n + r.villes.length, 0);
   // Williams est présenté dans « Qui dirige » : il ne compte pas parmi les collaborateurs de la grille.
-  const nbCollaborateurs = sections
-    .flatMap((s) => s.fiches)
-    .filter((f) => !f.estDirigeantPrincipal).length;
+  const fichesCompteur = sections.flatMap((s) => s.fiches).filter((f) => !f.estDirigeantPrincipal);
+  const nbCollaborateurs = fichesCompteur.length;
   const groupes: GroupePersonnes[] = sections.map(({ categorie, fiches: groupe }) => {
     const hubSection = hubDeSection(categorie.id);
     return {
@@ -123,6 +122,7 @@ export default async function HubEquipePage({ params }: Props) {
         reponse={HUB_REPONSE}
         majIso={HUB_DATE_MAJ}
         nbCollaborateurs={nbCollaborateurs}
+        accordsCollaborateurs={fichesCompteur.map((f) => f.accord)}
         nbVilles={nbVilles}
         carteDispo={pointsCarte > 0}
         appelHref="/appel"

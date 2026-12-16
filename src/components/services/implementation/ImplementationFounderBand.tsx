@@ -10,6 +10,7 @@
  * EN = miroir (locale 301→FR, règle Will 2026-05-16).
  */
 
+import { marqueInsecable } from "@/components/ui/marque-insecable";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
@@ -120,7 +121,7 @@ export function ImplementationFounderBand({ isFr }: ImplementationFounderBandPro
               <div className="mt-4 text-center">
                 <p className="text-fg text-lg font-semibold">{FOUNDER.displayName}</p>
                 <p className="text-fg-muted text-sm">
-                  {isFr ? FOUNDER.roleLineFr : FOUNDER.roleLineEn}
+                  {marqueInsecable(isFr ? FOUNDER.roleLineFr : FOUNDER.roleLineEn)}
                 </p>
               </div>
             </div>
