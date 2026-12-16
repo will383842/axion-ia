@@ -87,7 +87,7 @@ import {
   decisionGardeFactCheck,
   resumerViolations,
 } from "@/server/content-gen/quality/barrieres-publication";
-import { couperAuMot, preparerMetas } from "@/server/content-gen/quality/metas-publication";
+import { preparerMetas } from "@/server/content-gen/quality/metas-publication";
 import { lireMetasPrises } from "@/server/content-gen/quality/metas-publication-io";
 import { financementPublicAutoriseAujourdhui } from "@/server/content-gen/quality/doctrine-check";
 // Refonte 2026-06-22 — liens internes profonds article->article (best-effort).
@@ -438,6 +438,8 @@ async function executePublishPipeline(
   const violationsSurface = controlerSurfacePublication(output, {
     actualite: cgJob.contentType === "blog_from_rss",
     financementPublicAutorise: financementPublicAutoriseAujourdhui(),
+    // Formules refusées : bloquent la publication automatique seulement (cf. barrieres-publication).
+    formulesRefusees: !review.reviewedBy,
   });
   // PR 5 — type soumis au fact-check Claude (drapeau allumé) : sans la preuve écrite par le
   // worker de génération, l'article n'est PAS publié (relecture). Drapeau éteint : inerte.
@@ -767,14 +769,7 @@ async function executePublishPipeline(
   };
   const metasPrises = existingArticle
     ? undefined
-    : await lireMetasPrises({
-        titres: [metasBrutes.title],
-        metaTitres: [metasBrutes.metaTitle, metasBrutes.title.slice(0, 70)],
-        metaDescriptions: [
-          metasBrutes.metaDescription,
-          couperAuMot(metasBrutes.directAnswer ?? "", 160),
-        ],
-      }).catch(() => undefined);
+    : await lireMetasPrises(metasBrutes).catch(() => undefined);
   const metas = preparerMetas(
     metasBrutes,
     metasPrises ?? { titres: new Set(), metaTitres: new Set(), metaDescriptions: new Set() },

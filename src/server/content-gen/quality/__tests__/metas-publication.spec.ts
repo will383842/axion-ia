@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { couperAuMot, preparerMetas } from "../metas-publication";
+import {
+  candidatsMetas,
+  couperAuMot,
+  metaTitreDepuisTitre,
+  preparerMetas,
+} from "../metas-publication";
 
 const vide = {
   titres: new Set<string>(),
@@ -51,5 +56,48 @@ describe("préparation des métas", () => {
     expect(r.title).toBe(e.title);
     expect(r.metaTitle).toBe(e.title); // repli libre sur le titre
     expect(r.restes).toHaveLength(2); // titre et méta-description rapportés, non réécrits
+  });
+});
+
+describe("métas tirées du titre : longueur, ville, formules (relecture 16/12)", () => {
+  const titreVille =
+    "IA générative pour les cabinets d'expertise comptable : le guide pratique à Clermont-Ferrand";
+  it("ne remplace pas un metaTitle par un titre coupé qui perd la ville", () => {
+    const r = preparerMetas(
+      {
+        title: titreVille,
+        metaTitle: "Le guide pratique à Clermont-Ferrand",
+        metaDescription: "x",
+        motCle: "expertise comptable",
+      },
+      vide,
+    );
+    expect(r.metaTitle).toBe("Le guide pratique à Clermont-Ferrand");
+    expect(r.restes.join()).toContain("expertise comptable");
+  });
+  it("un metaTitle tiré du titre tient dans 49 caractères", () => {
+    expect(metaTitreDepuisTitre("Trésorerie des PME : marge, résultat et bilan")).toBe(
+      "Trésorerie des PME : marge, résultat et bilan",
+    );
+    const r = metaTitreDepuisTitre(
+      "Trésorerie des PME : marge, résultat, bilan et masse salariale expliqués",
+    );
+    expect(r === null || r.length <= 49).toBe(true);
+  });
+  it("repli de méta-description refusé si la réponse directe porte une formule refusée", () => {
+    const rep =
+      "Les patrons de PME récupèrent du temps perdu chaque semaine grâce à une IA bien réglée sur leurs dossiers.";
+    const r = preparerMetas(
+      { ...e, directAnswer: rep },
+      { ...vide, metaDescriptions: new Set(["ok"]) },
+    );
+    expect(r.metaDescription).toBe("ok");
+    expect(r.restes.join()).toContain("metaDescription");
+  });
+  it("les candidats cherchés en base couvrent les valeurs écrites", () => {
+    const c = candidatsMetas({ ...e, metaDescription: "m ".repeat(100) });
+    expect(c.metaTitres).toContain("Marge PME");
+    expect(c.metaTitres).toContain(e.title);
+    expect(c.metaDescriptions.some((d) => d.length <= 160)).toBe(true);
   });
 });

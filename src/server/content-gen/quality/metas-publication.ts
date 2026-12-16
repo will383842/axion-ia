@@ -3,17 +3,68 @@
  *
  * Module PUR. Il corrige seulement ce qui se corrige sans rien inventer :
  *  - metaDescription trop longue : coupée à la dernière limite de mot, pas au milieu d'un mot ;
- *  - metaTitle sans le mot-clé alors que le titre l'a : le metaTitle devient le titre (≤ 70) ;
+ *  - metaTitle sans le mot-clé alors que le titre l'a : le metaTitle devient le titre (≤ 49, fin
+ *    du titre gardée, sinon rien n'est remplacé) ;
  *  - metaTitle ou metaDescription déjà portés par un autre article : repli sur le titre
  *    (metaTitle) ou sur la réponse directe (metaDescription), si le repli est libre.
  * Un titre déjà pris, ou un repli lui aussi pris, n'est PAS réécrit : il est rapporté.
  */
 
 import { keywordPresentInText } from "../shared/keyword-match";
+import { formulesRefuseesTrouvees } from "../brand/formules-refusees";
+import { clampTitle } from "./article-quality";
 
 export const LIMITE_TITRE = 255;
 export const LIMITE_META_TITRE = 70;
 export const LIMITE_META_DESCRIPTION = 160;
+/**
+ * Longueur d'un metaTitle TIRÉ DU TITRE : celle que les générateurs posent (`clampTitle(…, 49)`),
+ * le site ajoutant le nom de marque au `<title>`. 70 (la colonne) donnerait un `<title>` coupé.
+ */
+export const LIMITE_META_TITRE_REPLI = 49;
+
+function dernierMot(t: string): string {
+  const mots = cleUnicite(t).split(" ");
+  return mots[mots.length - 1] ?? "";
+}
+
+/**
+ * metaTitle tiré du titre, ou null s'il perd la FIN du titre : c'est là que vit le nom de la
+ * ville (« … à Clermont-Ferrand ») ; la couper rendrait des metaTitles identiques d'une ville à
+ * l'autre (cf. `clampTitle`). Ne rien remplacer vaut mieux qu'un doublon fabriqué.
+ */
+export function metaTitreDepuisTitre(title: string): string | null {
+  const repli = clampTitle(title, LIMITE_META_TITRE_REPLI);
+  if (!repli) return null;
+  if (repli !== title.trim() && dernierMot(repli) !== dernierMot(title)) return null;
+  return repli;
+}
+
+/** Méta-description tirée de la réponse directe ; null si elle porte une formule refusée. */
+export function metaDescriptionDepuisReponse(directAnswer: string | null | undefined): string {
+  const repli = couperAuMot(directAnswer ?? "", LIMITE_META_DESCRIPTION);
+  return formulesRefuseesTrouvees(repli).length > 0 ? "" : repli;
+}
+
+/** Valeurs que `preparerMetas` peut écrire : à chercher parmi les autres articles. */
+export function candidatsMetas(entree: MetasEntree): {
+  titres: string[];
+  metaTitres: string[];
+  metaDescriptions: string[];
+} {
+  const title = couperAuMot(entree.title || "Sans titre", LIMITE_TITRE);
+  const meta = entree.metaTitle?.trim() ? entree.metaTitle.trim() : title.slice(0, 70);
+  const repli = metaTitreDepuisTitre(title);
+  return {
+    titres: [title],
+    metaTitres: [meta, couperAuMot(meta, LIMITE_META_TITRE), ...(repli ? [repli] : [])],
+    metaDescriptions: [
+      (entree.metaDescription ?? "").trim(),
+      couperAuMot(entree.metaDescription ?? "", LIMITE_META_DESCRIPTION),
+      metaDescriptionDepuisReponse(entree.directAnswer),
+    ].filter(Boolean),
+  };
+}
 
 export interface MetasEntree {
   readonly title: string;
@@ -77,16 +128,19 @@ export function preparerMetas(entree: MetasEntree, prises: MetasPrises): MetasRe
 
   const mot = entree.motCle?.trim();
   if (mot && !keywordPresentInText(mot, metaTitle)) {
-    if (keywordPresentInText(mot, title)) {
-      metaTitle = couperAuMot(title, LIMITE_META_TITRE);
+    const repli = keywordPresentInText(mot, title) ? metaTitreDepuisTitre(title) : null;
+    if (repli && keywordPresentInText(mot, repli)) {
+      metaTitle = repli;
       corrections.push(`metaTitle remplacé par le titre (mot-clé « ${mot} »)`);
+    } else if (keywordPresentInText(mot, title)) {
+      restes.push(`metaTitle sans le mot-clé « ${mot} » (titre trop long pour le remplacer)`);
     } else {
       restes.push(`metaTitle sans le mot-clé « ${mot} » (le titre non plus)`);
     }
   }
 
   if (prises.metaTitres.has(cleUnicite(metaTitle))) {
-    const repli = couperAuMot(title, LIMITE_META_TITRE);
+    const repli = metaTitreDepuisTitre(title) ?? "";
     const motOk = !mot || keywordPresentInText(mot, repli);
     if (
       repli &&
@@ -102,7 +156,7 @@ export function preparerMetas(entree: MetasEntree, prises: MetasPrises): MetasRe
   }
 
   if (metaDescription && prises.metaDescriptions.has(cleUnicite(metaDescription))) {
-    const repli = couperAuMot(entree.directAnswer ?? "", LIMITE_META_DESCRIPTION);
+    const repli = metaDescriptionDepuisReponse(entree.directAnswer);
     if (
       repli.length >= 70 &&
       cleUnicite(repli) !== cleUnicite(metaDescription) &&

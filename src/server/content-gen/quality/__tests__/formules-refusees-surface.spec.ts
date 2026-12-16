@@ -53,4 +53,35 @@ describe("formules refusées : faute dure dans titre, metaTitle, méta, intertit
     );
     expect(resumerViolations(f)).toContain("formule-refusee:chez vous@titre");
   });
+  it("pluriel, féminin et trait d'union ne passent pas (relecture 16/12)", () => {
+    for (const title of [
+      "Les patrons de PME face à l'IA",
+      "Patronne de TPE : l'IA au quotidien",
+      "L'IA chez-vous en une semaine",
+    ]) {
+      expect(fautesFormulesRefusees({ ...base, title })).toHaveLength(1);
+    }
+  });
+  it("titres français sains : aucun refus", () => {
+    for (const title of [
+      "Comment les dirigeants de PME lyonnaises pilotent leur trésorerie avec l’IA",
+      "Gagner du temps sur la paie à Nantes",
+      "Masse salariale et marge : ce que l'IA change pour une ETI",
+      "Le patronat face à l'IA générative",
+    ]) {
+      expect(fautesFormulesRefusees({ ...base, title })).toEqual([]);
+    }
+  });
+  it("approbation humaine : les formules ne retiennent plus, les interdits si", () => {
+    const sortie = {
+      title: "Le patron et son bilan",
+      metaTitle: "x",
+      slug: "x",
+      bodyHtml: "<p>ok</p>",
+      bodyText: "ok",
+    };
+    const opts = { actualite: false, financementPublicAutorise: false };
+    expect(controlerSurfacePublication(sortie, opts)).toHaveLength(1);
+    expect(controlerSurfacePublication(sortie, { ...opts, formulesRefusees: false })).toEqual([]);
+  });
 });

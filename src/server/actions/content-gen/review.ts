@@ -384,6 +384,8 @@ export async function approveReviewMalgreReserves(
       const fautes = controlerSurfacePublication(sortie as Record<string, unknown>, {
         actualite: (frais?.contentType ?? review.job.contentType) === "blog_from_rss",
         financementPublicAutorise: financementPublicAutoriseAujourdhui(),
+        // Dérogation = décision humaine : les formules refusées ne la bloquent pas.
+        formulesRefusees: false,
       });
       if (fautes.length > 0) {
         throw new Error(

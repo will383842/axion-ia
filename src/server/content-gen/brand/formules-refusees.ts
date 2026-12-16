@@ -16,13 +16,19 @@ export interface FormuleRefusee {
   readonly formule: string;
   /** Pourquoi elle est refusée. */
   readonly raison: string;
+  /** Formes fléchies refusées elles aussi (pluriel, féminin), rapportées sous `formule`. */
+  readonly variantes?: readonly string[];
 }
 
 export const FORMULES_REFUSEES: readonly FormuleRefusee[] = [
   { formule: "mesurer, tester, trancher", raison: "fait peur au lecteur" },
   { formule: "rien n'engage la suite", raison: "fait peur au lecteur" },
   { formule: "former sur de vrais dossiers", raison: "formule refusée" },
-  { formule: "patron", raison: "fait penser à la seule TPE ; dire « dirigeant »" },
+  {
+    formule: "patron",
+    raison: "fait penser à la seule TPE ; dire « dirigeant »",
+    variantes: ["patrons", "patronne", "patronnes"],
+  },
   { formule: "heures perdues", raison: "ne parle à personne" },
   { formule: "temps perdu", raison: "ne parle à personne" },
   { formule: "rendre du temps", raison: "ne parle à personne" },
@@ -48,8 +54,13 @@ export function formulesRefuseesTrouvees(
   const t = normaliserPourControle(texte).replace(/[’`]/g, "'");
   const out: Array<{ formule: FormuleRefusee; occurrences: number }> = [];
   for (const formule of liste) {
-    const motif = normaliserPourControle(formule.formule).replace(/[’`]/g, "'");
-    const re = new RegExp(`(?<![a-z0-9])${echapper(motif)}(?![a-z0-9])`, "g");
+    // Espace de la formule = espace(s) ou trait d'union (« chez-vous » est la même formule).
+    const corps = [formule.formule, ...(formule.variantes ?? [])]
+      .map((f) =>
+        normaliserPourControle(f).replace(/[’`]/g, "'").split(/\s+/).map(echapper).join("[\\s-]+"),
+      )
+      .join("|");
+    const re = new RegExp(`(?<![a-z0-9])(?:${corps})(?![a-z0-9])`, "g");
     const n = t.match(re)?.length ?? 0;
     if (n > 0) out.push({ formule, occurrences: n });
   }

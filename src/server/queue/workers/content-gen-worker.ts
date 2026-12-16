@@ -2116,7 +2116,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
       if (!intent.aligned) blockCauses.push("Intention de recherche non respectée");
       if (doctrineHardFail)
         blockCauses.push(
-          "Doctrine (mots interdits : Qualiopi, CPF, financement, partenariat, garanti, SIREN, prix…)",
+          "Doctrine (mots interdits : Qualiopi, CPF, financement, partenariat, garanti, SIREN, prix… ou formule refusée dans un titre, une méta ou un intertitre)",
         );
       for (const b of barrieresRelecture) blockCauses.push(b.libelle);
       if (benefitFail) blockCauses.push("Bénéfice concret insuffisant");

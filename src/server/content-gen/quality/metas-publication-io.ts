@@ -1,15 +1,22 @@
 /** Lecture des titres et métas déjà pris (autres articles, FR). Séparé du module pur. */
 import { prisma } from "@/lib/prisma";
-import { cleUnicite, type MetasPrises } from "./metas-publication";
+import {
+  candidatsMetas,
+  cleUnicite,
+  type MetasEntree,
+  type MetasPrises,
+} from "./metas-publication";
 
+/**
+ * Cherche parmi les autres articles FR les valeurs que `preparerMetas` peut écrire (brutes, coupées,
+ * replis). Comparaison exacte en base, puis par `cleUnicite` : un doublon qui ne diffère que par
+ * la casse ou la ponctuation n'est pas vu (limite connue).
+ */
 export async function lireMetasPrises(
-  candidats: {
-    titres: readonly string[];
-    metaTitres: readonly string[];
-    metaDescriptions: readonly string[];
-  },
+  entree: MetasEntree,
   articleIdExclu?: string | null,
 ): Promise<MetasPrises> {
+  const candidats = candidatsMetas(entree);
   const lignes = await prisma.articleTranslation.findMany({
     where: {
       locale: "fr",

@@ -287,9 +287,20 @@ export function sortieDepuisJson(raw: Record<string, unknown>): SortiePourSurfac
  */
 export function controlerSurfacePublication(
   raw: Record<string, unknown>,
-  opts: OptionsInterdits,
+  opts: OptionsInterdits & {
+    /**
+     * Formules refusées (titre, metaTitle, méta, intertitres). Défaut : comptées. `false` pour une
+     * approbation HUMAINE (relecture ou dérogation) : la règle arrête la publication AUTOMATIQUE,
+     * pas un humain qui a lu le titre ; la console ne permet pas de le réécrire, donc la retenir
+     * renverrait la fiche en attente à chaque approbation, sans issue autre qu'une regénération.
+     */
+    formulesRefusees?: boolean;
+  },
 ): FauteSurface[] {
   const sortie = sortieDepuisJson(raw);
+  if (opts.formulesRefusees === false) {
+    return detecterInterditsSurface(surfaceDepuisSortie(sortie), opts);
+  }
   const formules: FauteSurface[] = fautesFormulesRefusees(sortie).map((f) => ({
     code: f.code,
     champ: f.champ ?? "",
