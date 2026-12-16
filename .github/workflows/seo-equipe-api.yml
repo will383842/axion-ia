@@ -27,8 +27,11 @@ env:
   NODE_VERSION: "24"
   PNPM_VERSION: 10.33.4
   SITE_URL: https://axion-ia.com
-  PLAFOND_PASSAGE_USD: "30" # plafond dur par passage (lu dans total_cost_usd)
-  PLAFOND_MENSUEL_USD: "80" # plafond du mois (cumul tenu côté serveur par le verrou)
+  # Plafonds : SECRETS de dépôt (SEO_EQUIPE_PLAFOND_PASSAGE_USD, SEO_EQUIPE_PLAFOND_MENSUEL_USD), lus seulement
+  # dans les étapes qui en ont besoin (jamais ici : GitHub affiche en clair les env: évalués d'une variable).
+  # Aucun montant dans ce fichier public, aucun défaut. Secret absent ou non numérique : le secours s'arrête
+  # sans dépense (fermé par défaut). Le coût du passage voyage par un fichier de $RUNNER_TEMP, jamais par
+  # outputs ni env.
   TOURS_CHEF: "60"
   TOURS_SPECIALISTE: "80"
   TOURS_RELECTEUR: "40"
@@ -46,9 +49,14 @@ jobs:
         id: jeton
         env:
           SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}
+          PLAFOND_PASSAGE_USD: ${{ secrets.SEO_EQUIPE_PLAFOND_PASSAGE_USD }}
+          PLAFOND_MENSUEL_USD: ${{ secrets.SEO_EQUIPE_PLAFOND_MENSUEL_USD }}
         run: |
           if [ -z "$SEO_EQUIPE_JETON" ]; then
             echo "::notice::Secret SEO_EQUIPE_JETON absent : le secours s'arrête proprement (aucune dépense). Créer le secret le jour de l'allumage."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          elif ! [[ "$PLAFOND_PASSAGE_USD" =~ ^[0-9]+(\.[0-9]+)?$ && "$PLAFOND_MENSUEL_USD" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
+            echo "::notice::Plafonds absents ou invalides (secrets SEO_EQUIPE_PLAFOND_PASSAGE_USD, SEO_EQUIPE_PLAFOND_MENSUEL_USD) : le secours s'arrête proprement (aucune dépense)."
             echo "present=false" >> "$GITHUB_OUTPUT"
           else
             echo "present=true" >> "$GITHUB_OUTPUT"
@@ -64,6 +72,7 @@ jobs:
         if: steps.jeton.outputs.present == 'true'
         env:
           SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}
+          PLAFOND_MENSUEL_USD: ${{ secrets.SEO_EQUIPE_PLAFOND_MENSUEL_USD }}
         run: |
           echo "::add-mask::$SEO_EQUIPE_JETON"
           semaine="$(date -u +%G-S%V)"
@@ -79,7 +88,7 @@ jobs:
               echo "pris=true" >> "$GITHUB_OUTPUT"
               if ! [[ "$cumul" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
                 # Le serveur (lot 12) ne fournit pas encore le cumul : la garde n'existe pas, on échoue FERMÉ.
-                echo "::error::Verrou : la réponse n'a pas de cumul_mois_usd numérique, le plafond mensuel de $PLAFOND_MENSUEL_USD \$ ne peut pas être vérifié. Aucune dépense."
+                echo "::error::Verrou : la réponse n'a pas de cumul_mois_usd numérique, le plafond mensuel ne peut pas être vérifié. Aucune dépense."
                 printf 'header = "Authorization: Bearer %s"\n' "$SEO_EQUIPE_JETON" |
                   curl -sS -o /dev/null --max-time 30 -K - -H "content-type: application/json" \
                     --data "{\"semaine\":\"$semaine\",\"mode\":\"secours\",\"etat\":\"echoue\"}" \
@@ -87,11 +96,14 @@ jobs:
                 rm -f "$RUNNER_TEMP/verrou.json"
                 exit 1
               fi
-              if awk -v c="$cumul" -v m="$PLAFOND_MENSUEL_USD" 'BEGIN{exit !(c>=m)}'; then
-                echo "::warning::Plafond mensuel de $PLAFOND_MENSUEL_USD \$ atteint (cumul : $cumul \$) : le créneau saute."
+              # Reste du mois = plafond mensuel − cumul (fichier, jamais en sortie) ; <= 0 : le créneau saute.
+              awk -v c="$cumul" -v m="$PLAFOND_MENSUEL_USD" 'BEGIN{printf "%.4f", m-c}' > "$RUNNER_TEMP/reste-mois"
+              if awk -v r="$(cat "$RUNNER_TEMP/reste-mois")" 'BEGIN{exit !(r<=0)}'; then
+                echo "::warning::Plafond mensuel atteint : le créneau saute."
                 echo "plafond_mois=true" >> "$GITHUB_OUTPUT"
+                rm -f "$RUNNER_TEMP/reste-mois"
               else
-                echo "Verrou pris pour la semaine $semaine (cumul du mois : $cumul \$)."
+                echo "Verrou pris pour la semaine $semaine."
               fi ;;
             409)
               if jq -e '(.message // "") | test("déjà prise")' "$RUNNER_TEMP/verrou.json" >/dev/null 2>&1; then
@@ -119,7 +131,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          bash scripts/seo-equipe/verifier-cles.sh alerte "🔧 Technique : plafond mensuel de $PLAFOND_MENSUEL_USD \$ atteint, secours SEO sauté."
+          bash scripts/seo-equipe/verifier-cles.sh alerte "🔧 Technique : plafond mensuel atteint, secours SEO sauté."
 
       - name: Tester les clés API autorisées avant toute dépense (ordre de la liste)
         id: cles
@@ -192,21 +204,26 @@ jobs:
           ANTHROPIC_API_KEY_COMPTE_C: ${{ contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'C') && secrets.ANTHROPIC_API_KEY_COMPTE_C || '' }}
           COMPTES: ${{ steps.cles.outputs.restants }}
           AUTORISES: ${{ vars.COMPTES_ROBOT_AUTORISES || 'A' }}
+          PLAFOND_PASSAGE_USD: ${{ secrets.SEO_EQUIPE_PLAFOND_PASSAGE_USD }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
         run: |
           for X in A B C; do v="ANTHROPIC_API_KEY_COMPTE_$X"; [ -n "${!v}" ] && echo "::add-mask::${!v}"; done
           test -f docs/equipe-seo-geo/CONSIGNE.md || { echo "::error::docs/equipe-seo-geo/CONSIGNE.md absent (lot 13 pas fusionné)."; exit 1; }
           depense=0; reussi=non
+          # Budget = min(plafond du passage, reste du mois) ; le reste du mois vient du verrou (fichier).
+          reste_mois="$(cat "$RUNNER_TEMP/reste-mois" 2>/dev/null || true)"
+          [[ "$reste_mois" =~ ^-?[0-9]+(\.[0-9]+)?$ ]] || { echo "::error::Reste du mois illisible : aucune dépense."; exit 1; }
+          plafond="$(awk -v p="$PLAFOND_PASSAGE_USD" -v m="$reste_mois" 'BEGIN{printf "%.4f", (m<p)?m:p}')"
           liste=($COMPTES); nb=${#liste[@]}
           for i in "${!liste[@]}"; do
             X="${liste[$i]}"
             v="ANTHROPIC_API_KEY_COMPTE_$X"
-            reste="$(awk -v p="$PLAFOND_PASSAGE_USD" -v d="$depense" 'BEGIN{r=p-d; if(r<0)r=0; printf "%.2f", r}')"
-            if awk -v r="$reste" 'BEGIN{exit !(r<=0)}'; then echo "::warning::Plafond de $PLAFOND_PASSAGE_USD \$ atteint."; break; fi
+            reste="$(awk -v p="$plafond" -v d="$depense" 'BEGIN{r=p-d; if(r<0)r=0; printf "%.2f", r}')"
+            if awk -v r="$reste" 'BEGIN{exit !(r<=0)}'; then echo "::warning::Plafond du passage atteint."; break; fi
             f="$RUNNER_TEMP/execution-$X.json"
-            echo "Passage sur le compte $X (budget restant : $reste \$)."
-            ANTHROPIC_API_KEY="${!v}" env -u ANTHROPIC_API_KEY_COMPTE_A -u ANTHROPIC_API_KEY_COMPTE_B -u ANTHROPIC_API_KEY_COMPTE_C -u GITHUB_ENV -u GITHUB_STEP_SUMMARY -u GITHUB_PATH -u GITHUB_OUTPUT \
+            echo "Passage sur le compte $X."
+            ANTHROPIC_API_KEY="${!v}" env -u ANTHROPIC_API_KEY_COMPTE_A -u ANTHROPIC_API_KEY_COMPTE_B -u ANTHROPIC_API_KEY_COMPTE_C -u PLAFOND_PASSAGE_USD -u PLAFOND_MENSUEL_USD -u GITHUB_ENV -u GITHUB_STEP_SUMMARY -u GITHUB_PATH -u GITHUB_OUTPUT \
               timeout 6000 claude -p "Ta consigne est dans le fichier docs/equipe-seo-geo/CONSIGNE.md (garde-fous : docs/equipe-seo-geo/GARDE-FOUS.md). Lis-la et exécute-la en mode secours. Tu ne peux pas ouvrir de PR : pousse des branches seo-equipe/<semaine>-<chantier> et écris chaque corps de PR dans .pr/<branche>.md. Reprends les branches seo-equipe/<semaine>-* déjà poussées cette semaine (un autre compte a pu commencer) au lieu de les refaire ou de les écraser. Arrête-toi proprement à 80 % du budget. Les dépendances sont DÉJÀ installées : ne relance pas pnpm install." \
               --model claude-opus-5-5 --max-turns "$TOURS_CHEF" --max-budget-usd "$reste" \
               --allowedTools Bash,Read,Edit,Write,Glob,Grep,Agent,TodoWrite \
@@ -217,7 +234,7 @@ jobs:
             [[ "$cout" =~ ^[0-9]+(\.[0-9]+)?$ ]] || cout=0
             depense="$(awk -v a="$depense" -v b="$cout" 'BEGIN{printf "%.4f", a+b}')"
             # Nombres seulement : le texte de la réponse n'est JAMAIS affiché.
-            jq -r '.[] | select(.type=="result") | "Résumé : \(.subtype // "?" | tostring | .[0:40]), erreur=\(.is_error), tours=\(.num_turns // 0), coût=\(.total_cost_usd // 0) $"' "$f" 2>/dev/null || true
+            jq -r '.[] | select(.type=="result") | "Résumé : \(.subtype // "?" | tostring | .[0:40]), erreur=\(.is_error), tours=\(.num_turns // 0)"' "$f" 2>/dev/null || true
             if jq -e 'any(.[]; .type == "result" and .is_error == false)' "$f" >/dev/null 2>&1; then reussi=oui; break; fi
             if jq -e 'any(.[]; .type == "result" and .is_error == true and ((.result // "") | test("credit balance|usage limit|spend limit"; "i")))' "$f" >/dev/null 2>&1; then
               if [ $((i + 1)) -ge "$nb" ]; then
@@ -232,8 +249,8 @@ jobs:
             break
           done
           rm -f "$RUNNER_TEMP/err.txt"
-          echo "cout=$depense" >> "$GITHUB_OUTPUT"
-          echo "### Coût du passage : $depense \$ US (plafond $PLAFOND_PASSAGE_USD \$)" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s' "$depense" > "$RUNNER_TEMP/cout-passage"
+          echo "### Passage terminé (coût transmis au serveur seulement)" >> "$GITHUB_STEP_SUMMARY"
           [ "$reussi" = "oui" ] || { echo "::error::Aucune exécution n'a réussi."; exit 1; }
 
       - name: Bilan et libération du verrou (fini ou echoue)
@@ -241,12 +258,13 @@ jobs:
         env:
           SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}
           SEMAINE: ${{ steps.verrou.outputs.semaine }}
-          COUT: ${{ steps.passage.outputs.cout }}
           STATUT: ${{ job.status }}
           ABSENTS: ${{ steps.cles.outputs.absents }}
           VIDES: ${{ steps.cles.outputs.vides }}
         run: |
           echo "::add-mask::$SEO_EQUIPE_JETON"
+          COUT="$(cat "$RUNNER_TEMP/cout-passage" 2>/dev/null || echo 0)"
+          rm -f "$RUNNER_TEMP/cout-passage" "$RUNNER_TEMP/reste-mois"
           [[ "$COUT" =~ ^[0-9]+(\.[0-9]+)?$ ]] || COUT=0
           etat=echoue; [ "$STATUT" = "success" ] && etat=fini
           printf 'header = "Authorization: Bearer %s"\n' "$SEO_EQUIPE_JETON" |
@@ -254,6 +272,6 @@ jobs:
               --data "{\"semaine\":\"$SEMAINE\",\"mode\":\"secours\",\"etat\":\"$etat\",\"cout_usd\":$COUT}" \
               "$SITE_URL/api/admin/seo-equipe/verrou" || echo "::warning::Verrou non mis à jour."
           {
-            echo "- Verrou : $etat ; coût : $COUT \$ US"
+            echo "- Verrou : $etat"
             echo "- Comptes vides : ${VIDES:-aucun} ; secrets absents : ${ABSENTS:-aucun} (le compte C est optionnel)"
           } >> "$GITHUB_STEP_SUMMARY"

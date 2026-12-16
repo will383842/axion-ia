@@ -230,16 +230,89 @@ describe("verifier-cles.sh : comportement réel contre un faux serveur", () => {
   });
 });
 
-describe("seo-equipe-api.yml : plafonds", () => {
-  it("plafond par passage 30 $, mensuel 80 $, tours par rôle", () => {
-    expect(YAML).toMatch(/PLAFOND_PASSAGE_USD: "30"/);
-    expect(YAML).toMatch(/PLAFOND_MENSUEL_USD: "80"/);
+describe("seo-equipe-api.yml : plafonds (P-produit-1b)", () => {
+  it("plafonds lus dans des SECRETS (pas des variables), jamais au niveau workflow", () => {
+    const haut = YAML.slice(0, YAML.indexOf("\njobs:"))
+      .split("\n")
+      .filter((l) => !l.trim().startsWith("#"))
+      .join("\n");
+    expect(haut).not.toMatch(/PLAFOND/);
+    expect(haut).not.toContain("secrets.");
+    expect(YAML).toContain("secrets.SEO_EQUIPE_PLAFOND_PASSAGE_USD");
+    expect(YAML).toContain("secrets.SEO_EQUIPE_PLAFOND_MENSUEL_USD");
+    // Aucune ligne env: n'évalue une variable de plafond ni le coût d'une sortie d'étape.
+    for (const l of YAML.split("\n")) {
+      if (!/^\s+[A-Z_]+: .*\$\{\{/.test(l)) continue;
+      expect(l, l).not.toMatch(/vars\.[A-Z_]*PLAFOND/);
+      expect(l, l).not.toMatch(/outputs\.cout/);
+    }
+    expect(YAML).not.toMatch(/vars\.[A-Z_]*PLAFOND/);
+    expect(YAML).not.toMatch(/outputs\.cout/);
+    expect(YAML).not.toMatch(/PLAFOND_[A-Z]+_USD: .*(\|\||"\d)/);
+  });
+
+  it("le plafond du passage n'est lu que par les étapes qui en ont besoin", () => {
+    const etapes = YAML.split(/\n {6}- /).slice(1);
+    for (const e of etapes) {
+      const nom = e.split("\n")[0]!;
+      const lit = (v: string) => new RegExp(`${v}: \\$\\{\\{ secrets\\.`).test(e);
+      if (/id: passage/.test(e)) {
+        expect(lit("PLAFOND_PASSAGE_USD"), nom).toBe(true);
+        expect(lit("PLAFOND_MENSUEL_USD"), nom).toBe(false);
+      }
+      if (/Alerte|Bilan|Toutes les clés|Tester les clés/.test(nom)) {
+        expect(lit("PLAFOND_PASSAGE_USD"), nom).toBe(false);
+        expect(lit("PLAFOND_MENSUEL_USD"), nom).toBe(false);
+      }
+    }
+  });
+
+  it("le coût passe par un fichier de $RUNNER_TEMP, jamais par outputs ni env", () => {
+    expect(YAML).not.toMatch(/echo "cout=[^"]*" >> "\$GITHUB_OUTPUT"/);
+    expect(corpsEtape(YAML, "passage")).toContain("$RUNNER_TEMP/cout-passage");
+    expect(YAML.slice(YAML.indexOf("- name: Bilan"))).toContain("$RUNNER_TEMP/cout-passage");
+  });
+
+  it("claude ne reçoit aucune variable de plafond", () => {
+    const l = YAML.split("\n").find((x) => x.includes('ANTHROPIC_API_KEY="${!v}"')) ?? "";
+    expect(l).toContain("-u PLAFOND_PASSAGE_USD");
+    expect(l).toContain("-u PLAFOND_MENSUEL_USD");
+  });
+
+  it("variable de plafond absente ou non numérique : arrêt propre, aucune dépense", () => {
+    const i = YAML.indexOf("id: jeton");
+    const bloc = YAML.slice(i, YAML.indexOf("- uses: actions/checkout", i));
+    expect(bloc).toContain("PLAFOND_PASSAGE_USD");
+    expect(bloc).toContain("PLAFOND_MENSUEL_USD");
+    expect(bloc).toMatch(/Plafonds absents ou invalides[^\n]*aucune dépense/);
+    expect(bloc).toContain("present=false");
+  });
+
+  it("tours par rôle, plafond de budget et lecture du coût", () => {
     expect(YAML).toMatch(/TOURS_CHEF: "60"/);
     expect(YAML).toMatch(/TOURS_SPECIALISTE: "80"/);
     expect(YAML).toMatch(/TOURS_RELECTEUR: "40"/);
     expect(YAML).toContain("--max-turns");
     expect(YAML).toContain("--max-budget-usd");
     expect(YAML).toContain("total_cost_usd");
+  });
+
+  it("aucun montant dans le journal ni le résumé (dépôt public)", () => {
+    // Textes réellement émis : arguments d'echo et message d'alerte (pas les calculs awk).
+    const textes = [...YAML.matchAll(/(?:\becho|alerte) "((?:[^"\\]|\\.)*)"/g)]
+      .map((m) => m[1]!)
+      .filter((t) => !t.startsWith("cout=")); // cout= va vers $GITHUB_OUTPUT, jamais au journal
+    expect(textes.length).toBeGreaterThan(5);
+    for (const t of textes) {
+      expect(t, t).not.toMatch(/\\\$|\$ US|\$cumul|\$depense|\$reste|\$COUT|\$PLAFOND/);
+      expect(t, t).not.toMatch(/coût=|\d\s*\\?\$/);
+    }
+    expect(YAML).not.toMatch(/Coût du passage|coût :/);
+    expect(YAML).not.toMatch(/GITHUB_STEP_SUMMARY[^\n]*\$(COUT|depense|cumul)/);
+  });
+
+  it("le coût part seulement au serveur (verrou), jamais en sortie publique", () => {
+    expect(YAML).toMatch(/\\"cout_usd\\":\$COUT/);
   });
 });
 
@@ -504,6 +577,7 @@ describe("étape Passage : dernier compte autorisé épuisé", () => {
         `#!/usr/bin/env bash\necho '{"type":"result","subtype":"error","is_error":true,"result":"credit balance is too low","total_cost_usd":0}'\n`,
       );
       chmodSync(path.join(bin, "claude"), 0o755);
+      writeFileSync(path.join(dossier, "reste-mois"), "100.0000");
       const r = await execFileP("bash", ["-c", corpsEtape(YAML, "passage")], {
         cwd: racine,
         env: {
@@ -525,5 +599,84 @@ describe("étape Passage : dernier compte autorisé épuisé", () => {
     } finally {
       rmSync(dossier, { recursive: true, force: true });
     }
+  });
+});
+
+describe("plafond mensuel réel : budget = min(plafond passage, plafond mensuel − cumul)", () => {
+  async function passer(opts: { passage: string; mensuel: string; cumul: number }) {
+    const dossier = mkdtempSync(path.join(tmpdir(), "seo-budget-"));
+    const srv = createServer((_req, res) => {
+      res
+        .writeHead(200, { "content-type": "application/json" })
+        .end(JSON.stringify({ cumul_mois_usd: opts.cumul }));
+    });
+    await new Promise<void>((ok) => srv.listen(0, "127.0.0.1", ok));
+    const port = (srv.address() as AddressInfo).port;
+    try {
+      const bin = path.join(dossier, "bin");
+      execFileSync("mkdir", ["-p", bin]);
+      writeFileSync(
+        path.join(bin, "claude"),
+        `#!/usr/bin/env bash\nwhile [ $# -gt 0 ]; do [ "$1" = "--max-budget-usd" ] && echo "$2" > "$RUNNER_TEMP/budget-vu"; shift; done\necho '{"type":"result","subtype":"success","is_error":false,"result":"x","total_cost_usd":1.5}'\n`,
+      );
+      chmodSync(path.join(bin, "claude"), 0o755);
+      const sortie = path.join(dossier, "out");
+      const env = {
+        ...process.env,
+        PATH: `${bin}:${process.env.PATH}`,
+        RUNNER_TEMP: dossier,
+        GITHUB_OUTPUT: sortie,
+        GITHUB_STEP_SUMMARY: path.join(dossier, "sum"),
+        SITE_URL: `http://127.0.0.1:${port}`,
+        SEO_EQUIPE_JETON: "jeton",
+        PLAFOND_PASSAGE_USD: opts.passage,
+        PLAFOND_MENSUEL_USD: opts.mensuel,
+        TOURS_CHEF: "1",
+        COMPTES: "A",
+        AUTORISES: "A",
+        ANTHROPIC_API_KEY_COMPTE_A: "kA",
+      };
+      await execFileP("bash", ["-c", corpsEtape(YAML, "verrou")], { cwd: racine, env });
+      const sorties = readFileSync(sortie, "utf8");
+      let budget = "";
+      if (!sorties.includes("plafond_mois=true")) {
+        await execFileP("bash", ["-c", corpsEtape(YAML, "passage")], { cwd: racine, env });
+        budget = readFileSync(path.join(dossier, "budget-vu"), "utf8").trim();
+      }
+      let cout = "";
+      try {
+        cout = readFileSync(path.join(dossier, "cout-passage"), "utf8").trim();
+      } catch {
+        /* pas de passage */
+      }
+      return { sorties, budget, cout };
+    } finally {
+      srv.close();
+      rmSync(dossier, { recursive: true, force: true });
+    }
+  }
+
+  it("le reste du mois plafonne le budget transmis à claude", async () => {
+    const r = await passer({ passage: "30", mensuel: "80", cumul: 70 });
+    expect(Number(r.budget)).toBe(10);
+  });
+
+  it("assez de reste : le plafond du passage s'applique", async () => {
+    const r = await passer({ passage: "30", mensuel: "80", cumul: 10 });
+    expect(Number(r.budget)).toBe(30);
+  });
+
+  it("reste nul ou négatif : le créneau saute, claude n'est pas lancé", async () => {
+    for (const cumul of [80, 95]) {
+      const r = await passer({ passage: "30", mensuel: "80", cumul });
+      expect(r.sorties).toContain("plafond_mois=true");
+      expect(r.budget).toBe("");
+    }
+  });
+
+  it("le coût du passage est écrit dans le fichier, pas dans GITHUB_OUTPUT", async () => {
+    const r = await passer({ passage: "30", mensuel: "80", cumul: 10 });
+    expect(Number(r.cout)).toBe(1.5);
+    expect(r.sorties).not.toContain("cout=");
   });
 });
