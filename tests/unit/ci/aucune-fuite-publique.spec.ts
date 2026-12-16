@@ -98,16 +98,75 @@ function lignesDeCode(texte: string): { n: number; t: string }[] {
     .filter(({ t }) => !t.trim().startsWith("#"));
 }
 
-/** Découpe en étapes : le bloc de lignes de chaque `- ` placé sous un `steps:`. */
-function etapes(lignes: { n: number; t: string }[]): { n: number; t: string }[][] {
-  const res: { n: number; t: string }[][] = [];
-  let enSteps = false;
-  let indentSteps = -1;
-  let indentEtape = -1;
-  let courante: { n: number; t: string }[] | null = null;
+type L = { n: number; t: string };
+
+/** Secrets déclarés dans un bloc `env:` (`NOM: ${{ secrets.X }}`), pour les lignes données. */
+function secretsDeclares(lignes: L[]): string[] {
+  const noms: string[] = [];
+  for (const { t } of lignes) {
+    const m =
+      /^\s*(?:-\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*:\s*["']?\$\{\{\s*secrets\.[A-Za-z0-9_]+\s*\}\}/.exec(
+        t,
+      );
+    if (m?.[1]) noms.push(m[1]);
+  }
+  return noms;
+}
+
+/** Lignes enfants (indentation plus grande) de chaque clé `env:` dont l'indentation vaut `indentCle`. */
+function blocsEnv(lignes: L[], indentCle: number): L[] {
+  const res: L[] = [];
+  let dedans = false;
   for (const l of lignes) {
     if (l.t.trim() === "") continue;
     const indent = l.t.length - l.t.trimStart().length;
+    if (indent === indentCle && /^\s*env:\s*$/.test(l.t)) {
+      dedans = true;
+      continue;
+    }
+    if (dedans && indent > indentCle) res.push(l);
+    else dedans = false;
+  }
+  return res;
+}
+
+/** Secrets de niveau workflow (`env:` en colonne 0) et de niveau job (`env:` à 4 espaces), par job. */
+function secretsWorkflowEtJob(lignes: L[]): { workflow: string[]; jobs: Map<string, string[]> } {
+  const iJobs = lignes.findIndex(({ t }) => /^jobs:\s*(?:\{\s*\})?\s*$/.test(t));
+  const avant = iJobs === -1 ? lignes : lignes.slice(0, iJobs);
+  const workflow = secretsDeclares(blocsEnv(avant, 0));
+  const jobs = new Map<string, string[]>();
+  if (iJobs === -1) return { workflow, jobs };
+  let nom = "";
+  let corps: L[] = [];
+  const fermer = () => {
+    if (nom) jobs.set(nom, secretsDeclares(blocsEnv(corps, 4)));
+  };
+  for (const l of lignes.slice(iJobs + 1)) {
+    const m = /^ {2}([\w-]+):\s*$/.exec(l.t);
+    if (m?.[1]) {
+      fermer();
+      nom = m[1];
+      corps = [];
+    } else corps.push(l);
+  }
+  fermer();
+  return { workflow, jobs };
+}
+
+/** Découpe en étapes : le bloc de lignes de chaque `- ` placé sous un `steps:`, avec son job. */
+function etapes(lignes: L[]): { job: string; lignes: L[] }[] {
+  const res: { job: string; lignes: L[] }[] = [];
+  let job = "";
+  let enSteps = false;
+  let indentSteps = -1;
+  let indentEtape = -1;
+  let courante: L[] | null = null;
+  for (const l of lignes) {
+    if (l.t.trim() === "") continue;
+    const indent = l.t.length - l.t.trimStart().length;
+    const mj = /^ {2}([\w-]+):\s*$/.exec(l.t);
+    if (mj?.[1]) job = mj[1];
     if (/^\s*steps:\s*$/.test(l.t)) {
       enSteps = true;
       indentSteps = indent;
@@ -124,7 +183,7 @@ function etapes(lignes: { n: number; t: string }[]): { n: number; t: string }[][
     if (l.t.trimStart().startsWith("- ") && (indentEtape === -1 || indent === indentEtape)) {
       indentEtape = indent;
       courante = [];
-      res.push(courante);
+      res.push({ job, lignes: courante });
     }
     courante?.push(l);
   }
@@ -160,6 +219,25 @@ function declencheurs(lignes: { n: number; t: string }[]): { n: number; t: strin
     sortie.push(l);
   }
   return sortie;
+}
+
+/** Valeurs de `path:` d'une étape `upload-artifact` : en ligne, ou en bloc, une par ligne. */
+function cheminsArtefact(bloc: L[]): string[] {
+  const res: string[] = [];
+  for (let i = 0; i < bloc.length; i++) {
+    const t = (bloc[i] as L).t;
+    const m = /^(\s*)(?:-\s+)?path\s*:\s*(.*)$/.exec(t);
+    if (!m) continue;
+    const indent = (m[1] as string).length;
+    const brut = (m[2] as string).trim();
+    if (brut !== "" && !/^[|>][+-]?$/.test(brut)) res.push(brut);
+    for (const l of bloc.slice(i + 1)) {
+      if (l.t.trim() === "") continue;
+      if (l.t.length - l.t.trimStart().length <= indent) break;
+      res.push(l.t.trim());
+    }
+  }
+  return res;
 }
 
 export function analyser(texte: string): Constat[] {
@@ -199,7 +277,8 @@ export function analyser(texte: string): Constat[] {
   }
 
   // 1 et 5 : par étape.
-  for (const bloc of etapes(lignes)) {
+  const niveaux = secretsWorkflowEtJob(lignes);
+  for (const { job, lignes: bloc } of etapes(lignes)) {
     const cmds = commandes(bloc);
     // 1a. résumé d'étape alimenté par un fichier sensible non chiffré.
     for (const c of cmds) {
@@ -216,19 +295,32 @@ export function analyser(texte: string): Constat[] {
     // 1b. artefact dont le nom ou le chemin est sensible et non chiffré.
     const iUp = bloc.findIndex(({ t }) => /uses:\s*actions\/upload-artifact@/.test(t));
     if (iUp !== -1) {
-      const chemins = bloc.filter(
-        ({ t }) => /^\s*(?:-\s+)?(?:name|path)\s*:/.test(t) || /^\s{8,}[\w./*{}${}-]+\s*$/.test(t),
-      );
-      const texteArtefact = chemins.map(({ t }) => t).join("\n");
-      if (RE_SENSIBLE.test(texteArtefact) && !RE_CHIFFRE.test(texteArtefact))
-        poser("fuite-resume-ou-artefact", bloc[iUp] as { n: number; t: string });
+      const depart = bloc[iUp] as { n: number; t: string };
+      // Chaque chemin est jugé SEUL : un chemin chiffré ne blanchit pas les autres.
+      const chemins = cheminsArtefact(bloc);
+      // Le `name:` de l'artefact (sous `with:`), pas celui de l'étape.
+      const nom =
+        bloc.slice(iUp).find(({ t }) => /^\s*name\s*:/.test(t))?.t ??
+        bloc.find(({ t }) => /^\s+name\s*:/.test(t))?.t ??
+        "";
+      const fuiteChemin = chemins.some((c) => RE_SENSIBLE.test(c) && !RE_CHIFFRE.test(c));
+      const tousChiffres = chemins.length > 0 && chemins.every((c) => RE_CHIFFRE.test(c));
+      // Le nom seul (sans chemin sensible) ne fuit que si ni lui, ni le libellé de l'étape ne disent « chiffré ».
+      const libelle = bloc.find(({ t }) => /^\s*-\s+name\s*:/.test(t))?.t ?? "";
+      const fuiteNom =
+        RE_SENSIBLE.test(nom) &&
+        !RE_CHIFFRE.test(nom) &&
+        !RE_CHIFFRE.test(libelle) &&
+        !tousChiffres;
+      if (fuiteChemin || fuiteNom) poser("fuite-resume-ou-artefact", depart);
     }
     // 5. secret transformé.
-    const secrets = new Set<string>();
-    for (const { t } of bloc) {
-      const m = /^\s*([A-Za-z_][A-Za-z0-9_]*)\s*:\s*\$\{\{\s*secrets\.[A-Za-z0-9_]+\s*\}\}/.exec(t);
-      if (m?.[1]) secrets.add(m[1]);
-    }
+    // Les secrets viennent des trois niveaux : workflow, job, étape.
+    const secrets = new Set<string>([
+      ...niveaux.workflow,
+      ...(niveaux.jobs.get(job) ?? []),
+      ...secretsDeclares(bloc),
+    ]);
     for (const c of cmds) {
       if (/^\s*[A-Za-z_][A-Za-z0-9_]*\s*:\s*\$\{\{/.test(c.t) && !/\brun\s*:/.test(c.t)) continue; // déclaration d'env
       const cite_ = (x: string) =>
@@ -237,16 +329,20 @@ export function analyser(texte: string): Constat[] {
       if (!cite_(c.t)) continue;
       // La source du flux est le secret lui-même (echo, printf, cat, ici-chaîne), puis un outil de
       // transformation ; ou une sous-chaîne `${NOM:0:4}`. Un secret passé à curl ne compte pas.
-      const segments = c.t
+      // Une commande se coupe d'abord sur `;`, `&&` et `||`, puis chaque morceau sur `|`.
+      const morceaux = c.t
         .replace(/^(?:-\s+)?(?:run\s*:\s*\|?\s*)?/, "")
-        .split("|")
+        .split(/&&|\|\||;/)
         .map((x) => x.trim());
       const outil = /\b(?:base64|cut|xxd|rev|od)\b/;
       const source = (x: string) => /^(?:echo|printf|cat)\b|<<</.test(x);
       const transforme =
-        segments.some(
-          (x, i) => cite_(x) && source(x) && segments.slice(i).some((y) => outil.test(y)),
-        ) || [...secrets].some((nom) => new RegExp(`\\$\\{${nom}:\\d+(?::\\d+)?\\}`).test(c.t));
+        morceaux.some((morceau) => {
+          const segments = morceau.split("|").map((x) => x.trim());
+          return segments.some(
+            (x, i) => cite_(x) && source(x) && segments.slice(i).some((y) => outil.test(y)),
+          );
+        }) || [...secrets].some((nom) => new RegExp(`\\$\\{${nom}:\\d+(?::\\d+)?\\}`).test(c.t));
       if (transforme) poser("secret-transforme", c);
     }
   }
@@ -329,6 +425,13 @@ describe("workflows : aucune fuite publique", () => {
       expect(regles(ok)).toEqual([]);
     });
 
+    it("1 rouge. un chemin chiffré ne blanchit pas un autre chemin de la même étape", () => {
+      const yml = `${ENTETE}      - uses: actions/upload-artifact@v7\n        with:\n          name: export\n          path: |\n            gsc.csv.gpg\n            prospects.csv\n`;
+      expect(regles(yml)).toContain("fuite-resume-ou-artefact");
+      const ok = `${ENTETE}      - uses: actions/upload-artifact@v7\n        with:\n          name: export\n          path: |\n            gsc.csv.gpg\n            prospects.csv.gpg\n`;
+      expect(regles(ok)).toEqual([]);
+    });
+
     it("2. pull_request_target", () => {
       const yml = "name: f\non:\n  pull_request_target:\n    types: [opened]\njobs: {}\n";
       expect(regles(yml)).toContain("pull-request-target");
@@ -344,10 +447,10 @@ describe("workflows : aucune fuite publique", () => {
     });
 
     it("4. montant en dollars en clair", () => {
-      expect(regles(`${ENTETE}      - run: echo "plafond 30 $"\n`)).toContain("montant-en-dollars");
-      expect(regles(`${ENTETE}      - run: echo "coût $12.50"\n`)).toContain("montant-en-dollars");
+      expect(regles(`${ENTETE}      - run: echo "plafond 1 $"\n`)).toContain("montant-en-dollars");
+      expect(regles(`${ENTETE}      - run: echo "coût $999.99"\n`)).toContain("montant-en-dollars");
       expect(
-        regles(`${ENTETE}      - env:\n          PLAFOND_MENSUEL_USD: 80\n        run: true\n`),
+        regles(`${ENTETE}      - env:\n          PLAFOND_MENSUEL_USD: 999\n        run: true\n`),
       ).toContain("montant-en-dollars");
     });
 
@@ -365,6 +468,26 @@ describe("workflows : aucune fuite publique", () => {
       expect(regles(sousChaine)).toContain("secret-transforme");
     });
 
+    it("5 rouge. secret déclaré au niveau du workflow ou du job", () => {
+      const corps = `        run: echo "$JETON" | base64\n`;
+      const wf = `name: f\non:\n  workflow_dispatch:\nenv:\n  JETON: \${{ secrets.JETON }}\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - name: x\n${corps}`;
+      expect(regles(wf)).toContain("secret-transforme");
+      const job = `name: f\non:\n  workflow_dispatch:\njobs:\n  j:\n    runs-on: ubuntu-latest\n    env:\n      JETON: \${{ secrets.JETON }}\n    steps:\n      - name: x\n${corps}`;
+      expect(regles(job)).toContain("secret-transforme");
+      const autreJob = `name: f\non:\n  workflow_dispatch:\njobs:\n  a:\n    runs-on: ubuntu-latest\n    env:\n      JETON: \${{ secrets.JETON }}\n    steps:\n      - run: true\n  b:\n    runs-on: ubuntu-latest\n    steps:\n      - name: x\n${corps}`;
+      expect(regles(autreJob)).not.toContain("secret-transforme");
+    });
+
+    it("5 rouge. commande enchaînée par ; ou &&", () => {
+      const env = `      - env:\n          JETON: \${{ secrets.JETON }}\n`;
+      expect(regles(`${ENTETE}${env}        run: cd /tmp && echo "$JETON" | base64\n`)).toContain(
+        "secret-transforme",
+      );
+      expect(regles(`${ENTETE}${env}        run: true; echo "$JETON" | cut -c1-4\n`)).toContain(
+        "secret-transforme",
+      );
+    });
+
     it("5 vert. un secret simplement passé en variable n'est pas transformé", () => {
       const ok = `${ENTETE}      - env:\n          JETON: \${{ secrets.JETON }}\n        run: curl -H "Authorization: Bearer $JETON" https://example.invalid\n`;
       expect(regles(ok)).toEqual([]);
@@ -372,7 +495,7 @@ describe("workflows : aucune fuite publique", () => {
 
     it("un commentaire ne déclenche rien", () => {
       expect(
-        regles(`${ENTETE}      # cat gsc.csv >> $GITHUB_STEP_SUMMARY ; 30 $\n      - run: true\n`),
+        regles(`${ENTETE}      # cat gsc.csv >> $GITHUB_STEP_SUMMARY ; 1 $\n      - run: true\n`),
       ).toEqual([]);
     });
   });
