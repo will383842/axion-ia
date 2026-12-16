@@ -251,4 +251,47 @@ describe("tacheSondes : la sonde « privés » est rangée dans le relevé", () 
     const arg = upsert.mock.calls[0] as unknown as [{ update: { value: Record<string, unknown> } }];
     expect(arg[0].update.value["prives"]).toBeDefined();
   });
+
+  it("redirection vers la connexion SANS Cache-Control privé : motif cache_non_prive (console et gabarits)", async () => {
+    const f = conformes({
+      "/fr/prefixe-factice": () =>
+        rep("", { status: 302, headers: { location: "/fr/connexion" } }),
+      "/apporteur/": () => rep("", { status: 302, headers: { location: "/fr/connexion" } }),
+    });
+    const r = await sonder(f);
+    for (const nom of ["console", "apporteur"]) {
+      const fam = r.familles.find((x) => x.famille === nom);
+      expect(fam?.motifs, nom).toContain("cache_non_prive");
+      expect(fam?.statut, nom).toBe("signale");
+    }
+    const okPrive = conformes({
+      "/apporteur/": () =>
+        rep("", { status: 302, headers: { "cache-control": "private", location: "/fr/connexion" } }),
+    });
+    expect(
+      (await sonder(okPrive)).familles.find((x) => x.famille === "apporteur")?.motifs,
+    ).not.toContain("cache_non_prive");
+  });
+
+  it("plan tronqué à la lecture (corps au-delà de la borne) : jamais compté comme lu en entier", async () => {
+    const enorme = `<urlset>${"<url><loc>https://axion-ia.com/fr/blog</loc></url>".repeat(60_000)}</urlset>`;
+    const f = conformes({ "/sitemaps/a.xml": () => rep(enorme) });
+    const r = await sonder(f);
+    expect(r.plans.plansLus).toBe(0);
+    expect(r.plans.plansTotal).toBe(1);
+    expect(r.statut).toBe("indisponible");
+  });
+
+  it("plan enfant d'un AUTRE hôte : jamais lu (aucune requête), compté comme non lu", async () => {
+    const index = `<sitemapindex><sitemap><loc>https://${HOTE}/sitemaps/a.xml</loc></sitemap><sitemap><loc>https://autre.example/sitemaps/b.xml</loc></sitemap><sitemap><loc>http://${HOTE}/sitemaps/c.xml</loc></sitemap></sitemapindex>`;
+    const f = conformes({ "/sitemap-index.xml": () => rep(index) });
+    const r = await sonder(f);
+    const appels = (f as unknown as { mock: { calls: unknown[][] } }).mock.calls.map((c) =>
+      String(c[0]),
+    );
+    expect(appels.some((u) => u.includes("autre.example"))).toBe(false);
+    expect(appels.some((u) => u.startsWith("http://"))).toBe(false);
+    expect(r.plans).toMatchObject({ plansLus: 1, plansTotal: 3 });
+    expect(r.statut).toBe("indisponible");
+  });
 });

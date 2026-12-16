@@ -240,6 +240,27 @@ async function sonderFamille(
   return fin();
 }
 
+const BORNE_PLAN = 2_000_000;
+
+/** Corps d'un plan : `complet` est faux si la lecture a échoué ou dépasse la borne (lecture tronquée). */
+async function planComplet(res: Response): Promise<{ texte: string; complet: boolean }> {
+  try {
+    const t = await res.text();
+    return { texte: t.slice(0, BORNE_PLAN), complet: t.length <= BORNE_PLAN };
+  } catch {
+    return { texte: "", complet: false };
+  }
+}
+
+function memeHoteHttps(url: string, hote: string): boolean {
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" && u.hostname === hote;
+  } catch {
+    return false;
+  }
+}
+
 function locs(xml: string): string[] {
   return [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)].map((m) => m[1] ?? "").filter(Boolean);
 }
@@ -259,17 +280,23 @@ async function lirePlans(d: DepsPrives): Promise<LecturePlans> {
     d.delaiMs,
   );
   if (!index.ok || !index.res.ok) return { urls: [], plansLus: 0, plansTotal: 0 };
-  const xml = await texteBorne(index.res);
-  const enfants = /<sitemapindex/i.test(xml) ? locs(xml) : [];
+  const lueIndex = await planComplet(index.res);
+  const enfants = /<sitemapindex/i.test(lueIndex.texte) ? locs(lueIndex.texte) : [];
   if (enfants.length === 0) return { urls: [], plansLus: 0, plansTotal: 0 };
   const urls: string[] = [];
+  // Un index tronqué : les plans lus ne sont plus « tous » ; on ajoute un plan non lu.
   let lus = 0;
   for (const enfant of enfants) {
+    // Seul l'hôte sondé, en https, est lu : un `<loc>` ailleurs n'est jamais requêté.
+    if (!memeHoteHttps(enfant, d.hote)) continue;
     const e = await requeteBornee(d.fetcher, enfant, {}, d.delaiMs);
     if (!e.ok || !e.res.ok) continue;
-    urls.push(...locs(await texteBorne(e.res)));
+    const lu = await planComplet(e.res);
+    if (!lu.complet) continue;
+    urls.push(...locs(lu.texte));
     lus += 1;
   }
+  if (!lueIndex.complet) return { urls, plansLus: lus, plansTotal: enfants.length + 1 };
   return { urls, plansLus: lus, plansTotal: enfants.length };
 }
 
