@@ -5,6 +5,12 @@ vi.mock("@/lib/prisma", () => ({
   prisma: { fAQ: { findFirst: bd.findFirst, findMany: bd.findMany } },
 }));
 
+vi.mock("../feature-flag", async (orig) => ({
+  ...(await orig<typeof import("../feature-flag")>()),
+  isKbBackendUnifiedFor: () => false,
+}));
+
+import { FAQ_GLOBAL } from "@/content/transversal";
 import { LectureBaseIndisponibleError } from "../lecture-indisponible";
 import { getFaqBySlug } from "../readers";
 
@@ -19,6 +25,13 @@ describe("getFaqBySlug : absent ≠ panne", () => {
     await expect(getFaqBySlug("slug-inconnu-du-fichier")).rejects.toBeInstanceOf(
       LectureBaseIndisponibleError,
     );
+  });
+
+  it("une FAQ du fichier reste servie quand Prisma rejette", async () => {
+    bd.findFirst.mockRejectedValue(new Error("base injoignable"));
+    const slug = FAQ_GLOBAL[0]!.id;
+    await expect(getFaqBySlug(slug)).resolves.toMatchObject({ slug });
+    expect(bd.findFirst).not.toHaveBeenCalled();
   });
 
   it("ligne absente → null", async () => {

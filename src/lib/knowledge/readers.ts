@@ -444,7 +444,7 @@ export async function getFaqBySlug(slug: string): Promise<FaqItem | null> {
     return row ? faqRowToItem(row) : null;
   } catch (err) {
     // Panne ≠ absent : `null` ferait un 404 + noindex caché. On lève (5xx non caché).
-    console.error("[faq] lecture indisponible", slug);
+    console.error("[faq] lecture indisponible", slug, err);
     throw new LectureBaseIndisponibleError("faq", err);
   }
 }

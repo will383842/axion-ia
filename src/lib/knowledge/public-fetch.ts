@@ -173,7 +173,7 @@ export async function fetchPublicKbBySlug(slugFr: string): Promise<PublicKbDetai
   } catch (err) {
     // Panne ≠ absent : un `null` ici deviendrait un 404 + noindex mis en cache.
     // On lève, la page rend un 5xx non caché et l'ISR garde la dernière bonne version.
-    console.error("[kb] lecture indisponible", slugFr);
+    console.error("[kb] lecture indisponible", slugFr, err);
     throw new LectureBaseIndisponibleError("kb", err);
   }
 }
