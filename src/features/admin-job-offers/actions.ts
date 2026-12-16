@@ -7,7 +7,11 @@
 
 import { z } from "zod";
 import { revalidatePath, revalidateTag } from "next/cache";
-import { compterOffresSansLieu } from "@/lib/seo/offres-sans-lieu";
+import {
+  compterOffresSansLieu,
+  offreAUnLieu,
+  offreEstMissionFreelance,
+} from "@/lib/seo/offres-sans-lieu";
 import { auth } from "@/auth";
 import { peutConsulter, peutGererLesOffres, estSuperAdmin } from "@/server/auth/habilitations";
 import { prisma } from "@/lib/prisma";
@@ -48,6 +52,8 @@ function pingOfferIndexing(
   slug: string,
   event: "publish" | "delete",
   offer?: Pick<JobOffer, "status" | "filledAt" | "indexationTier" | "validThrough">,
+  /** Offre sans lieu : `buildJobPostingJsonLd` rendrait null, on ne signale pas à Google. */
+  sansLieu = false,
 ): void {
   const url = `${SITE_URL}/fr/carrieres/${slug}`;
   pingIndexNow([url], `joboffer:${event}`);
@@ -55,6 +61,7 @@ function pingOfferIndexing(
   // même chemin pour toutes, URL_UPDATED à la publication, URL_DELETED à l'archivage.
   // Guard : sur publish, ne pinger Google que si l'offre est réellement indexable.
   if (event === "publish" && offer && !isJobOfferIndexable(offer)) return;
+  if (event === "publish" && sansLieu) return;
   void enqueueGoogleIndexingForUrls({
     entityId: `joboffer-${slug}`,
     urls: [url],
@@ -464,8 +471,15 @@ export async function upsertJobOfferAction(
       revalidatePath(`/fr/carrieres/${existing.slug}`);
     }
     await compterOffresSansLieu().catch(() => null);
-    if (d.status === "published") pingOfferIndexing(d.slug, "publish", offer);
-    else if (d.status === "archived") pingOfferIndexing(d.slug, "delete");
+    if (d.status === "published") {
+      const freelance = await offreEstMissionFreelance(offer);
+      pingOfferIndexing(
+        d.slug,
+        "publish",
+        offer,
+        !offreAUnLieu(offer, { formateurFreelance: freelance }),
+      );
+    } else if (d.status === "archived") pingOfferIndexing(d.slug, "delete");
     return { ok: true, id: offer.id, created };
   } catch (err) {
     const msg = err instanceof Error ? err.message : "internal";
@@ -613,7 +627,13 @@ export async function republishJobOfferAction(
   revalidatePath(`/fr/carrieres/${offer.slug}`);
   // Pastille sidebar « offres à republier » — recompte immédiat.
   revalidateTag("admin:job-offers-stale", "default");
-  pingOfferIndexing(offer.slug, "publish", offer);
+  const freelance = await offreEstMissionFreelance(offer);
+  pingOfferIndexing(
+    offer.slug,
+    "publish",
+    offer,
+    !offreAUnLieu(offer, { formateurFreelance: freelance }),
+  );
   return { ok: true, id: offer.id };
 }
 
