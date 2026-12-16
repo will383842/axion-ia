@@ -13,6 +13,9 @@ import {
 import { PAGES_STRATEGIQUES } from "../../inspection/priorites";
 import { tacheAlertes, type DepsAlertes } from "../tache";
 
+const notifyMock = vi.hoisted(() => vi.fn());
+vi.mock("@/server/notifications", () => ({ notify: notifyMock }));
+
 const T0 = new Date("2026-12-16T10:00:00Z");
 const jours = (n: number): Date => new Date(T0.getTime() + n * 86_400_000);
 const alerte = (cle: string, grave = false): Alerte => ({
@@ -260,7 +263,7 @@ describe("tâche : états et Telegram des graves", () => {
     expect(f.notifierGrave).toHaveBeenCalledTimes(1);
   });
 
-  it("Telegram en échec : clé Redis libérée, la grave repart au passage suivant", async () => {
+  it("Telegram en échec (le notificateur lève) : sa clé est libérée, la grave repart, le courriel non", async () => {
     let tombe = true;
     const f = fabrique(TG, null, {
       robotsModifieLe: ROBOTS,
@@ -268,14 +271,14 @@ describe("tâche : états et Telegram des graves", () => {
         if (tombe) throw new Error("telegram");
       },
     });
-    const r = await tacheAlertes(f.deps);
-    expect(r).toMatchObject({ issue: "fait" }); // un échec Telegram ne casse pas le passage
+    expect(await tacheAlertes(f.deps)).toMatchObject({ issue: "fait" });
     expect(f.redis.del).toHaveBeenCalledWith(
-      expect.stringMatching(/^seo-pilotage:alerte:robots-txt-modifie/),
+      expect.stringMatching(/^seo-pilotage:alerte-tg:robots-txt-modifie/),
     );
     tombe = false;
     await tacheAlertes(f.deps);
     expect(f.notifierGrave).toHaveBeenCalledTimes(2);
+    expect(f.envoyer).toHaveBeenCalledTimes(1);
   });
 
   it("lecture des états en échec : on ne filtre pas et on n'écrit RIEN", async () => {
@@ -314,5 +317,42 @@ describe("tâche : états et Telegram des graves", () => {
     )[0].update.value;
     expect(ecrit.alertes[cle]?.etat).toBe("fausse");
     expect(ecrit.fausses).toBe(1);
+  });
+
+  describe("notificateur par défaut (notify ne lève jamais)", () => {
+    const envTg = { ...TG };
+    it("notify rend {ok:false, telegram:'failed'} : échec, clé Telegram libérée, courriel pas renvoyé", async () => {
+      notifyMock.mockReset();
+      notifyMock.mockResolvedValue({ ok: false, channels: { telegram: "failed" } });
+      const f = fabrique(envTg, null, { robotsModifieLe: ROBOTS });
+      delete (f.deps as { notifierGrave?: unknown }).notifierGrave;
+      await tacheAlertes(f.deps);
+      expect(notifyMock).toHaveBeenCalledTimes(1);
+      expect(notifyMock.mock.calls[0]?.[0]).toMatchObject({ sync: true });
+      expect(f.redis.del).toHaveBeenCalledWith(
+        expect.stringMatching(/^seo-pilotage:alerte-tg:robots-txt-modifie/),
+      );
+      expect(f.redis.del).not.toHaveBeenCalledWith(expect.stringMatching(/^seo-pilotage:alerte:/));
+      // passage suivant : Telegram réessaie, le courriel ne repart pas
+      await tacheAlertes(f.deps);
+      expect(notifyMock).toHaveBeenCalledTimes(2);
+      expect(f.envoyer).toHaveBeenCalledTimes(1);
+    });
+
+    it("Telegram non configuré (skipped) = échec ; sent et deduped = succès", async () => {
+      for (const [res, repart] of [
+        [{ ok: false, channels: { telegram: "skipped" } }, true],
+        [{ ok: true, channels: { telegram: "sent" } }, false],
+        [{ ok: true, deduped: true, channels: {} }, false],
+      ] as const) {
+        notifyMock.mockReset();
+        notifyMock.mockResolvedValue(res);
+        const f = fabrique(envTg, null, { robotsModifieLe: ROBOTS });
+        delete (f.deps as { notifierGrave?: unknown }).notifierGrave;
+        await tacheAlertes(f.deps);
+        await tacheAlertes(f.deps);
+        expect(notifyMock).toHaveBeenCalledTimes(repart ? 2 : 1);
+      }
+    });
   });
 });

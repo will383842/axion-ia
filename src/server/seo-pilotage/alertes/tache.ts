@@ -45,6 +45,8 @@ import {
 
 export const TTL_ANTI_REPETITION_S = 24 * 3600;
 export const PREFIXE_CLE_REDIS = "seo-pilotage:alerte:";
+/** Clé Redis propre à Telegram : jamais partagée avec le courriel (libérer l'une ne doit pas relancer l'autre). */
+export const PREFIXE_CLE_REDIS_TELEGRAM = "seo-pilotage:alerte-tg:";
 const PAUSE_ENTRE_ESSAIS_MS = 5_000;
 const JOURNAL_GABARIT = "seo-pilotage-alertes";
 
@@ -335,7 +337,7 @@ export async function envoyerGravesTelegram(
       await notifier({ cle: a.cle, titre: a.titre, quoi: a.quoi, action: a.action, lien });
       n += 1;
     } catch {
-      // Telegram indisponible : l'appelant libère la clé Redis, le passage suivant réessaiera.
+      // Telegram en échec (le notificateur lève) : l'appelant libère la clé Telegram, le passage suivant réessaiera.
       echouees.push(a);
     }
   }
@@ -350,7 +352,9 @@ async function notifierGraveParDefaut(a: {
   lien: string;
 }): Promise<void> {
   const { notify } = await import("@/server/notifications");
-  await notify({
+  // `sync: true` : en sévérité « error », notify détache l'envoi et rend « queued » ; on veut le vrai résultat.
+  const r = await notify({
+    sync: true,
     category: "SEO_ALERTE_GRAVE",
     payload: {
       cle: a.cle,
@@ -362,6 +366,48 @@ async function notifierGraveParDefaut(a: {
     dedupKey: `seo-alerte-grave:${a.cle}`,
     dedupTtlSec: TTL_ANTI_REPETITION_S,
   });
+  // notify() ne lève jamais : l'échec se lit dans le résultat. Un doublon reste un succès ;
+  // Telegram absent, non configuré ou en échec est un échec (journalisé par l'appelant).
+  if (r.deduped) return;
+  const statut = r.channels.telegram;
+  if (statut !== "sent") {
+    throw new Error(`telegram ${statut ?? "absent"}`);
+  }
+}
+
+/**
+ * Telegram des graves, sous SA clé Redis (`SET NX`) : un échec libère cette clé seulement,
+ * jamais celle du courriel. Ne lève jamais.
+ */
+async function telegramDesGraves(
+  candidates: ReadonlyArray<Alerte>,
+  deps: DepsAlertes,
+  lien: string,
+): Promise<void> {
+  if (!telegramGravesActif(deps.env ?? process.env)) return;
+  const aEnvoyer: Alerte[] = [];
+  for (const a of candidates) {
+    if (!a.grave) continue;
+    try {
+      const r = await deps.redis.set(
+        `${PREFIXE_CLE_REDIS_TELEGRAM}${a.cle}`,
+        "1",
+        "EX",
+        TTL_ANTI_REPETITION_S,
+        "NX",
+      );
+      if (r === "OK") aEnvoyer.push(a);
+    } catch {
+      return; // Redis illisible : on se tait
+    }
+  }
+  if (aEnvoyer.length === 0) return;
+  const { echouees } = await envoyerGravesTelegram(aEnvoyer, deps, lien);
+  if (echouees.length > 0) {
+    await deps.redis
+      .del(...echouees.map((a) => `${PREFIXE_CLE_REDIS_TELEGRAM}${a.cle}`))
+      .catch(() => undefined);
+  }
 }
 
 export async function tacheAlertes(deps: DepsAlertes): Promise<IssueAlertes> {
@@ -408,26 +454,20 @@ export async function tacheAlertes(deps: DepsAlertes): Promise<IssueAlertes> {
     }
     await ecrireEtats(deps.prisma, etatsAvant, { ...appliques.etats, alertes });
   };
-  if (nouvelles.length === 0) {
-    await enregistrerEtats([]);
-    return { issue: "fait", detectees: detectees.length, envoyees: 0 };
-  }
-
   const site = (env["NEXT_PUBLIC_SITE_URL"] ?? `https://${HOTE_PAR_DEFAUT}`).replace(/\/+$/, "");
   const lien = `${site}${adminPath("fr", "content-gen/pilotage")}`;
+  if (nouvelles.length === 0) {
+    await enregistrerEtats([]);
+    // Courriel tenu par Redis, mais un Telegram en échec au passage précédent doit pouvoir repartir.
+    await telegramDesGraves(candidates, deps, lien).catch(() => undefined);
+    return { issue: "fait", detectees: detectees.length, envoyees: 0 };
+  }
   const courriel = construireCourrielAlertes(nouvelles, lien);
   const destinataire = destinataireRapportHebdo();
   const jobId = `${JOURNAL_GABARIT}-${maintenant.toISOString().slice(0, 13)}`;
   const journaliser = deps.journaliser ?? journaliserParDefaut;
-  // Telegram des graves part même si le courriel échoue ; une clé dont Telegram a échoué est libérée.
-  const telegram = async (): Promise<void> => {
-    const { echouees } = await envoyerGravesTelegram(nouvelles, deps, lien);
-    if (echouees.length > 0) {
-      await deps.redis
-        .del(...echouees.map((a) => `${PREFIXE_CLE_REDIS}${a.cle}`))
-        .catch(() => undefined);
-    }
-  };
+  // Telegram des graves part même si le courriel échoue ; sa clé Redis est distincte de celle du courriel.
+  const telegram = (): Promise<void> => telegramDesGraves(candidates, deps, lien);
   try {
     const r = await deps.envoyer({ to: destinataire, ...courriel });
     await journaliser({ destinataire, statut: "sent", messageId: r.messageId, jobId });
