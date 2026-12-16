@@ -35,7 +35,11 @@ import { checkDoctrine } from "../quality/doctrine-check";
 import { evaluateSoft404 } from "../quality/soft-404-gate";
 import { sanitizeContentGenHtml } from "../shared/html-sanitizer";
 import { parseLlmJson } from "../shared/parse-llm-json";
-import { generateAvecRelance, jetonsDuSecondEssai } from "../shared/relance-sortie";
+import {
+  generateAvecRelance,
+  jetonsDuSecondEssai,
+  plafondRelanceEcriture,
+} from "../shared/relance-sortie";
 import {
   MAX_TOKENS_EXPANSION_CLAUDE,
   MAX_TOKENS_PLAN_CLAUDE,
@@ -270,6 +274,7 @@ ${sectionChiffresVerifies()}## Output attendu (JSON)
             maxTokens: jetonsDuSecondEssai(
               maxTokensChemin("blog_article", 2600, MAX_TOKENS_PLAN_CLAUDE),
               planAttempt > 0 && dernierPlanTronque,
+              plafondRelanceEcriture("blog_article"),
             ),
             temperature: 0.6,
           },

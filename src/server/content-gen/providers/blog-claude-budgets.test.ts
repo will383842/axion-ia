@@ -10,7 +10,10 @@ import {
   maxTokensChemin,
 } from "./blog-claude-budgets";
 import { computeCost } from "./anthropic";
-import { PLAFOND_COUT_RELANCE_USD, PLAFOND_JETONS_RELANCE } from "../shared/relance-sortie";
+import {
+  PLAFOND_COUT_RELANCE_USD,
+  PLAFOND_JETONS_RELANCE_CLAUDE as PLAFOND_JETONS_RELANCE,
+} from "../shared/relance-sortie";
 
 describe("maxTokensChemin", () => {
   afterEach(() => vi.unstubAllEnvs());

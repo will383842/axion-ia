@@ -18,7 +18,7 @@
 import { generate as routerGenerate } from "../providers/provider-router";
 import { coutErreurTronquee, estSortieJsonTronquee } from "../providers/IProvider";
 import { logStep } from "./generation-log";
-import { jetonsDuSecondEssai } from "./relance-sortie";
+import { jetonsDuSecondEssai, plafondRelancePour } from "./relance-sortie";
 import { parseLlmJson } from "./parse-llm-json";
 
 export interface OutlineSection {
@@ -102,7 +102,15 @@ export async function expandOutlineChunked(
     let maxTokensEssai = opts.maxTokens ?? 5000;
     let precedentTronque = false;
     for (let essai = 1; essai <= 2; essai++) {
-      if (essai > 1) maxTokensEssai = jetonsDuSecondEssai(maxTokensEssai, precedentTronque);
+      if (essai > 1)
+        maxTokensEssai = jetonsDuSecondEssai(
+          maxTokensEssai,
+          precedentTronque,
+          plafondRelancePour({
+            contentType: opts.contentType,
+            blogClaudeRole: opts.blogClaudeRole,
+          }),
+        );
       let res: Awaited<ReturnType<typeof routerGenerate>>;
       try {
         res = await routerGenerate({

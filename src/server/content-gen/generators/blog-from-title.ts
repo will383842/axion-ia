@@ -41,7 +41,11 @@ import { checkDoctrine } from "../quality/doctrine-check";
 import { evaluateSoft404 } from "../quality/soft-404-gate";
 import { sanitizeContentGenHtml } from "../shared/html-sanitizer";
 import { parseLlmJson } from "../shared/parse-llm-json";
-import { generateAvecRelance, jetonsDuSecondEssai } from "../shared/relance-sortie";
+import {
+  generateAvecRelance,
+  jetonsDuSecondEssai,
+  plafondRelanceEcriture,
+} from "../shared/relance-sortie";
 import { equipeEditorialeActive } from "../fact-check/equipe-editoriale-drapeau";
 import { consigneRedactionEquipe } from "../equipe/redaction";
 import { expandOutlineChunked } from "../shared/expand-outline-chunked";
@@ -247,6 +251,7 @@ ${sectionChiffresVerifies()}${equipeEditorialeActive() ? CONSIGNE_PLAN_EQUIPE : 
             maxTokens: jetonsDuSecondEssai(
               interrupteurBlogClaude() ? MAX_TOKENS_PLAN_CLAUDE : 2600,
               planAttempt > 0 && dernierPlanTronque,
+              plafondRelanceEcriture("blog_from_title"),
             ),
             temperature: 0.6,
           },
