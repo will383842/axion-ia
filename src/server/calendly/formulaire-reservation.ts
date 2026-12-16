@@ -61,7 +61,8 @@ export const ENTREPRISE_MAX = 120;
 export const UN_MOT_MAX = 500;
 
 /** Caractères de commande (hors saut de ligne et tabulation) : jamais conservés. */
-const CARACTERES_DE_COMMANDE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
+const CARACTERES_DE_COMMANDE =
+  /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u200B-\u200F\u2028-\u202E\u2060-\u2069\uFEFF]/g;
 
 /**
  * Deux champs cachés qui ne portent pas de saisie, mais du contexte.
@@ -360,13 +361,16 @@ export function validerFormulaire(fd: FormData, o: OptionsValidation): ResultatV
   // 🔑 Absents = comme avant : rien n'est exigé, rien n'est ajouté à la demande. Présents, ils sont
   // validés comme tout le reste. Rien n'est tronqué en silence : un « mot » trop long est REFUSÉ avec
   // son compte, comme la liste d'invités.
-  const entreprise = lire(fd, CHAMPS.entreprise).replace(CARACTERES_DE_COMMANDE, "");
+  const entreprise = lire(fd, CHAMPS.entreprise).replace(CARACTERES_DE_COMMANDE, "").trim();
   const entrepriseUneLigne = entreprise.replace(/\s+/g, " ");
   if (entreprise !== "") valeurs[CHAMPS.entreprise] = entrepriseUneLigne;
   if (entrepriseUneLigne.length > ENTREPRISE_MAX)
     erreurs[CHAMPS.entreprise] = `Nom trop long (${ENTREPRISE_MAX} caractères maximum).`;
 
-  const unMot = lire(fd, CHAMPS.unMot).replace(/\r\n?/g, "\n").replace(CARACTERES_DE_COMMANDE, "");
+  const unMot = lire(fd, CHAMPS.unMot)
+    .replace(/\r\n?/g, "\n")
+    .replace(CARACTERES_DE_COMMANDE, "")
+    .trim();
   if (unMot !== "") valeurs[CHAMPS.unMot] = unMot;
   if (unMot.length > UN_MOT_MAX)
     erreurs[CHAMPS.unMot] =

@@ -173,3 +173,28 @@ describe("téléphone (français et international), inchangé et toujours exigé
     expect(r.ok).toBe(false);
   });
 });
+
+describe("nettoyage renforcé (relecture sécurité)", () => {
+  it("retire bidi, zéro-chasse et séparateurs de ligne Unicode", () => {
+    const r = validerFormulaire(
+      saisie({
+        [CHAMPS.entreprise]: "Ac\u202Eme\u200B Corp",
+        [CHAMPS.unMot]: "a\u2028b\u2066c\u0085d",
+      }),
+      OPTIONS,
+    );
+    expect(r.ok && r.demande.entreprise).toBe("Acme Corp");
+    expect(r.ok && r.demande.unMot).toBe("abcd");
+  });
+
+  it("une saisie faite seulement de caractères de commande vaut absente", () => {
+    const r = validerFormulaire(
+      saisie({ [CHAMPS.entreprise]: "\u0001 \u0001", [CHAMPS.unMot]: "\u200B\n\u0001" }),
+      OPTIONS,
+    );
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.demande).not.toHaveProperty("entreprise");
+    expect(r.demande).not.toHaveProperty("unMot");
+  });
+});
