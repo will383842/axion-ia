@@ -50,6 +50,26 @@ export function getPublishQueue(): Queue | null {
   return publishQueue;
 }
 
+/** Une erreur « Redis injoignable » (absent ou sans réponse) : inutile d'insister sur la suite d'un lot. */
+export function estErreurRedisIndisponible(e: unknown): boolean {
+  const cause = e instanceof Error ? e.cause : undefined;
+  const m = (x: unknown): string => (x instanceof Error ? x.message : "");
+  return /^redis_(delai|absent)/.test(m(e)) || /^redis_(delai|absent)/.test(m(cause));
+}
+
+/**
+ * Vrai si un job de publication est encore vivant pour cette fiche (en attente, actif, différé).
+ * Lève `redis_delai` / `redis_absent` si la file ne répond pas : l'appelant ne doit alors rien enfiler.
+ */
+export async function publicationEnVol(reviewQueueId: string): Promise<boolean> {
+  const queue = getPublishQueue();
+  if (!queue) throw new Error("redis_absent : file de publication injoignable");
+  const existing = await avecDelai(queue.getJob(`publish-${reviewQueueId}`), "getJob");
+  if (!existing) return false;
+  const etat = await avecDelai(existing.getState(), "getState");
+  return resolveReenqueueAction(etat) === "skip-in-flight";
+}
+
 /** Production réelle : NODE_ENV=production et base qui n'est pas le stub de build. */
 export function estProductionReelle(env: NodeJS.ProcessEnv = process.env): boolean {
   return (
@@ -77,7 +97,8 @@ export async function enqueuePublish(
   // Motif anti-zombie : un job `publish-<id>` terminé squatte la clé et BullMQ ignorerait l'`add`.
   const bullJobId = `publish-${reviewQueueId}`;
   const existing = await avecDelai(queue.getJob(bullJobId), "getJob");
-  const action = resolveReenqueueAction(existing ? await existing.getState() : null);
+  const etat = existing ? await avecDelai(existing.getState(), "getState") : null;
+  const action = resolveReenqueueAction(etat);
   if (action === "remove-then-enqueue" && existing) await avecDelai(existing.remove(), "remove");
   if (action === "skip-in-flight") return;
   await avecDelai(

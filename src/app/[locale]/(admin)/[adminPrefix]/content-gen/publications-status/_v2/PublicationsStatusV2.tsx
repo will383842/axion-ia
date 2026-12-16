@@ -9,6 +9,8 @@ import { prisma } from "@/lib/prisma";
 import { formatDateFrShort } from "@/lib/format-date-fr";
 import { bulkApproveReviews, bulkRejectReviews } from "@/server/actions/content-gen/review";
 import { retryAllFailed } from "@/server/actions/content-gen/jobs";
+import { rattraperPublicationsApprouvees } from "@/server/actions/content-gen/rattrapage-publication";
+import { compterFichesARattraper } from "@/server/content-gen/publication/rattrapage-publication";
 import { contentTypeLabelFr } from "@/server/content-gen/shared/admin-labels";
 import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
 
@@ -68,6 +70,9 @@ export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<Reac
     prisma.contentGenJob.count({ where: { status: "failed" } }),
   ]);
 
+  // Fiches approuvées jamais publiées (avant la PR 3619) : lecture seule, le bouton ne s'affiche que s'il y en a.
+  const aRattraper = await compterFichesARattraper(prisma).catch(() => null);
+
   const base = `/fr/${adminPrefix}/content-gen`;
 
   async function doBulkApprove(formData: FormData) {
@@ -79,6 +84,10 @@ export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<Reac
     "use server";
     const max = Number(formData.get("maxScore") ?? 50);
     await bulkRejectReviews(max, 100);
+  }
+  async function doRattrapage() {
+    "use server";
+    await rattraperPublicationsApprouvees();
   }
   async function doRetryFailed() {
     "use server";
@@ -151,6 +160,18 @@ export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<Reac
               Rejeter en masse (score ≤ max)
             </ConfirmSubmitButton>
           </form>
+          {aRattraper && aRattraper.nombre > 0 ? (
+            <form action={doRattrapage}>
+              <ConfirmSubmitButton
+                className="admin-button-ghost"
+                confirmMessage={`Remettre en file de publication les ${aRattraper.nombre}${aRattraper.plafonne ? " (ou plus)" : ""} fiches approuvées qui n'ont jamais été publiées ? Celles dont la publication est déjà en file sont ignorées ; la mise en ligne reste soumise aux gardes habituelles (fenêtre horaire, plafond du jour, porte qualité). 200 fiches au plus par passage.`}
+              >
+                Rattraper {aRattraper.nombre}
+                {aRattraper.plafonne ? "+" : ""} publication{aRattraper.nombre > 1 ? "s" : ""}{" "}
+                oubliée{aRattraper.nombre > 1 ? "s" : ""}
+              </ConfirmSubmitButton>
+            </form>
+          ) : null}
           <form action={doRetryFailed}>
             <ConfirmSubmitButton
               className="admin-button-ghost"
