@@ -19,16 +19,16 @@ const CONSOLE_V10_FACULTATIFS = [
 type Regle = { nom: string; motif: RegExp; portee?: RegExp };
 
 const REGLES: Regle[] = [
-  { nom: "le 5 du mois", motif: /le 5 du mois/i },
-  { nom: "signé par les deux parties", motif: /signé par les deux parties/i },
+  { nom: "le 5 du mois", motif: /le\s+5\s+du\s+mois/i },
+  { nom: "signé par les deux parties", motif: /signé\s+par\s+les\s+deux\s+parties/i },
   { nom: "non assujetti", motif: /non[- ]assujetti/i },
   { nom: "Montants fictifs", motif: /Montants fictifs/i },
   { nom: "Grenoble", motif: /Grenoble/i },
   { nom: "Aucun gain garanti", motif: /Aucun gain garanti/i },
   { nom: "Diagnostic IA", motif: /Diagnostic IA/i },
   { nom: "offert", motif: /\boffert(e|s|es)?\b/i },
-  { nom: "3 fois le prix", motif: /3 fois le prix/i },
-  { nom: "durée restante", motif: /il reste \d+ (jours|heures)/i },
+  { nom: "3 fois le prix", motif: /3\s+fois\s+le\s+prix/i },
+  { nom: "durée restante", motif: /il\s+reste\s+\d+\s+(jours?|heures?)/i },
   // Textes publics de la page courte : seulement les fichiers de textes.
   { nom: "provisoire (textes publics)", motif: /provisoire/i, portee: /\/textes-v10\// },
   // Marque sans « .com » ; sensible à la casse, donc les identifiants `axion-ia` sont épargnés.
@@ -108,6 +108,7 @@ describe("textes interdits : espace V10 et console V10", () => {
       "versé le 5 du mois",
       "Montants fictifs",
       "il reste 3 jours",
+      "Il reste 1\u00a0jour",
       "chez Axion-IA",
       "un diagnostic offert",
     ].join(" / ");
@@ -121,6 +122,8 @@ describe("textes interdits : espace V10 et console V10", () => {
         "offert",
       ]),
     );
+    expect(trouver("Il reste 1\u00a0jour", `${ESPACE_V10}/a.ts`)).toContain("durée restante");
+    expect(trouver("le 5\u00a0du mois", `${ESPACE_V10}/a.ts`)).toContain("le 5 du mois");
     expect(trouver("page provisoire", `${ESPACE_V10}/textes-v10/x.ts`)).toContain(
       "provisoire (textes publics)",
     );
