@@ -232,6 +232,14 @@ describe("surface et données transmises à la porte", () => {
     const b14 = (await criteresDe(sortie)).find((c) => c.id === "B14");
     expect(b14?.statut).toBe("ok");
   });
+  it("B14 juge l'auteur réellement affiché (celui du gabarit), pas une organisation codée en dur", async () => {
+    const { auteurArticleJsonLd } = await import("@/lib/blog/auteur-article");
+    const rendu = auteurArticleJsonLd() as { "@type": string; name: string; url: string };
+    const contenu = contenuDepuisSortie("blog_article", sortie);
+    expect(contenu?.auteur?.nom).toBe(rendu.name);
+    expect(contenu?.auteur?.type).toBe(rendu["@type"]);
+    expect(contenu?.auteur?.url).toBe(rendu.url);
+  });
   it("B01 voit la FAQ, le texte d'image et la citation (pas seulement le corps)", async () => {
     const motif = "installé à Grenoble";
     for (const champ of [

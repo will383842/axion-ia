@@ -13,6 +13,7 @@
  * critère « non évalué » (échec fermé, § 3 règle 2) ; c'est visible à l'écran, pas caché.
  */
 
+import { auteurAffichePourPorte } from "@/lib/blog/auteur-article";
 import { lireApportsConserves } from "./apports";
 import { enTeteDePage } from "./html";
 import { evaluerPorte } from "./porte";
@@ -77,10 +78,9 @@ export function contenuDepuisSortie(
     apportsConserves: lireApportsConserves(s.apportsMarques),
     keyTakeaway: texte(s.keyTakeaway),
     champsSupplementaires: champsSupplementaires(s),
-    // Auteur et date sont fixés à la publication (organisation du site, jour de publication) :
-    // l'observation les rejoue tels que la publication les posera, sans quoi B14 échouerait
-    // à tort sur 100 % des contenus.
-    auteur: { nom: "Axion-IA", type: "Organization", reel: true },
+    // Auteur : celui que la page rend réellement (nœud JSON-LD des articles), pas une valeur
+    // codée en dur : B14 doit juger ce que le lecteur voit. La date est celle de la publication.
+    auteur: auteurAffichePourPorte(),
     datePublished: maintenant.toISOString().slice(0, 10),
     dateModified: null,
   };
