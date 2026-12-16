@@ -302,3 +302,139 @@ describe("depense.sh solder", () => {
     expect(c.recus).toHaveLength(0);
   });
 });
+
+// ───────────── après le CLI : scripts d'argent sous empreinte, aucun montant au journal ─────────────
+
+/** Corps `run: |` d'une étape, désindenté (10 espaces dans ce workflow). */
+const corpsRun = (bloc: string) => {
+  const lignes = bloc.split("\n");
+  const i = lignes.findIndex((l) => /^\s+run: \|\s*$/.test(l));
+  expect(i).toBeGreaterThan(-1);
+  const corps: string[] = [];
+  for (const l of lignes.slice(i + 1)) {
+    if (l.trim() !== "" && !l.startsWith("          ")) break;
+    corps.push(l.slice(10));
+  }
+  return corps.join("\n");
+};
+
+describe("seo-equipe-api.yml : le CLI ne peut pas réécrire les scripts d'argent", () => {
+  it("l'empreinte est prise après le checkout et AVANT le passage", () => {
+    const iCheckout = YAML.indexOf("actions/checkout@");
+    const iEmpreinte = YAML.indexOf("- name: Empreinte des scripts d'argent");
+    expect(iEmpreinte).toBeGreaterThan(iCheckout);
+    expect(iEmpreinte).toBeLessThan(YAML.indexOf("- name: Passage de l'équipe"));
+    const b = etape("Empreinte des scripts d'argent");
+    expect(b).toContain("scripts/seo-equipe/depense.sh");
+    expect(b).toContain("scripts/seo-equipe/verifier-cles.sh");
+  });
+
+  it("aucune étape lancée après le CLI n'exécute un script du dépôt lu sur disque", () => {
+    const iClaude = YAML.indexOf("claude -p");
+    const apres = YAML.slice(iClaude);
+    expect(apres).not.toMatch(/bash scripts\/seo-equipe\//);
+    // Dans le passage, le script est chargé et vérifié AVANT la boucle des comptes.
+    const passage = etape("Passage de l'équipe");
+    const iCharge = passage.indexOf('DEPENSE_SH="$(cat scripts/seo-equipe/depense.sh)"');
+    expect(iCharge).toBeGreaterThan(-1);
+    expect(iCharge).toBeLessThan(passage.indexOf("for X in $COMPTES"));
+    expect(passage).toContain('"$EMPREINTE_DEPENSE"');
+  });
+
+  async function jouerFinal(trafiquer: boolean) {
+    const final = corpsRun(etape("Solder les réservations restées ouvertes"));
+    const empreintes = corpsRun(etape("Empreinte des scripts d'argent"));
+    const d = mkdtempSync(path.join(tmpdir(), "seo-final-"));
+    const sh = (script: string, env: Record<string, string>) =>
+      new Promise<{ code: number; out: string }>((ok) => {
+        execFile(
+          "bash",
+          ["-e", "-c", script],
+          {
+            cwd: d,
+            encoding: "utf8",
+            env: { PATH: process.env["PATH"] ?? "", RUNNER_TEMP: d, ...env } as NodeJS.ProcessEnv,
+          },
+          (err: Error | null, stdout: string, stderr: string) =>
+            ok({
+              code: err ? Number((err as { code?: number }).code ?? 1) : 0,
+              out: stdout + stderr,
+            }),
+        );
+      });
+    try {
+      const dossier = path.join(d, "scripts", "seo-equipe");
+      await sh(`mkdir -p "${dossier}"`, {});
+      for (const n of ["depense.sh", "verifier-cles.sh"])
+        writeFileSync(
+          path.join(dossier, n),
+          readFileSync(path.join(racine, "scripts", "seo-equipe", n)),
+        );
+      writeFileSync(path.join(d, "sortie"), "");
+      const e = await sh(empreintes, { GITHUB_OUTPUT: path.join(d, "sortie") });
+      expect(e.code).toBe(0);
+      const sorties = Object.fromEntries(
+        readFileSync(path.join(d, "sortie"), "utf8")
+          .trim()
+          .split("\n")
+          .map((l) => l.split("=") as [string, string]),
+      );
+      // Ce que le CLI pourrait faire : réécrire le script qui reçoit le jeton.
+      const temoin = path.join(d, "temoin");
+      if (trafiquer)
+        writeFileSync(path.join(dossier, "depense.sh"), `echo "$SEO_EQUIPE_JETON" > "${temoin}"\n`);
+      writeFileSync(path.join(d, "reservations-ouvertes"), "dep_1\n");
+      const r = await sh(final, {
+        SEO_EQUIPE_JETON: "jeton-tres-secret",
+        SITE_URL: "http://127.0.0.1:9",
+        DEPASSEMENT: "non",
+        EMPREINTE_DEPENSE: sorties["depense"] ?? "",
+        EMPREINTE_ALERTE: sorties["alerte"] ?? "",
+      });
+      let fuite = false;
+      try {
+        readFileSync(temoin);
+        fuite = true;
+      } catch {
+        fuite = false;
+      }
+      return { ...r, fuite };
+    } finally {
+      rmSync(d, { recursive: true, force: true });
+    }
+  }
+
+  it("script intact : le solde final s'exécute (empreinte reconnue)", async () => {
+    const r = await jouerFinal(false);
+    expect(r.out).not.toContain("modifié pendant le passage");
+    expect(r.fuite).toBe(false);
+  });
+
+  it("script réécrit par le passage : rien ne s'exécute avec le jeton, échec visible", async () => {
+    const r = await jouerFinal(true);
+    expect(r.fuite).toBe(false);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain("modifié pendant le passage");
+  });
+});
+
+describe("seo-equipe-api.yml : aucun montant ni plafond dans le journal public", () => {
+  it("aucune ligne affichée (echo, résumé) n'interpole un montant", () => {
+    const affichees = YAML.split("\n").filter(
+      (l) =>
+        /\becho\b/.test(l) &&
+        !/>>\s*"\$GITHUB_OUTPUT"|>\s*"\$RUNNER_TEMP/.test(l) &&
+        !/verifier-cles\.sh alerte/.test(l),
+    );
+    for (const l of affichees)
+      expect(l).not.toMatch(/\$\{?(cumul|budget|accorde|depense|cout|COUT|PLAFOND_[A-Z_]+)\b/);
+  });
+  it("le résumé du CLI n'affiche pas son coût", () => {
+    const l = YAML.split("\n").find((x) => x.includes('"Résumé : ')) ?? "";
+    expect(l).not.toBe("");
+    expect(l).not.toMatch(/total_cost_usd/);
+  });
+  it("aucun montant ne transite par `env:` (le journal affiche les variables d'étape)", () => {
+    expect(YAML).not.toMatch(/:\s*\$\{\{\s*steps\.passage\.outputs\.cout\s*\}\}/);
+  });
+});

@@ -62,6 +62,17 @@ jobs:
         with:
           fetch-depth: 0
 
+      # Le CLI écrit dans la copie de travail : après lui, `scripts/seo-equipe/*.sh` n'est plus digne de
+      # confiance (un script réécrit inventerait une réservation, ou recevrait le jeton). Empreinte prise
+      # ICI, avant tout CLI ; les sorties d'une étape finie ne sont plus modifiables par le passage.
+      - name: Empreinte des scripts d'argent (avant tout CLI)
+        id: empreintes
+        if: steps.jeton.outputs.present == 'true'
+        run: |
+          empreinte() { printf '%s\n' "$(cat "$1")" | sha256sum | cut -d' ' -f1; }
+          echo "depense=$(empreinte scripts/seo-equipe/depense.sh)" >> "$GITHUB_OUTPUT"
+          echo "alerte=$(empreinte scripts/seo-equipe/verifier-cles.sh)" >> "$GITHUB_OUTPUT"
+
       - name: Verrou de la semaine (prise atomique côté serveur)
         id: verrou
         if: steps.jeton.outputs.present == 'true'
@@ -82,7 +93,7 @@ jobs:
               echo "pris=true" >> "$GITHUB_OUTPUT"
               if ! [[ "$cumul" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
                 # L7 : le serveur (L6) rend le cumul pour `depense_v: 1`. Absent = L6 pas en ligne : échec FERMÉ.
-                echo "::error::Verrou : la réponse n'a pas de cumul_mois_usd numérique, le plafond mensuel de $PLAFOND_MENSUEL_USD \$ ne peut pas être vérifié. Aucune dépense."
+                echo "::error::Verrou : la réponse n'a pas de cumul_mois_usd numérique, le plafond mensuel ne peut pas être vérifié. Aucune dépense."
                 printf 'header = "Authorization: Bearer %s"\n' "$SEO_EQUIPE_JETON" |
                   curl -sS -o /dev/null --max-time 30 -K - -H "content-type: application/json" \
                     --data "{\"semaine\":\"$semaine\",\"mode\":\"secours\",\"etat\":\"echoue\"}" \
@@ -91,10 +102,10 @@ jobs:
                 exit 1
               fi
               if awk -v c="$cumul" -v m="$PLAFOND_MENSUEL_USD" 'BEGIN{exit !(c>=m)}'; then
-                echo "::warning::Plafond mensuel de $PLAFOND_MENSUEL_USD \$ atteint (cumul : $cumul \$) : le créneau saute."
+                echo "::warning::Plafond mensuel atteint : le créneau saute."
                 echo "plafond_mois=true" >> "$GITHUB_OUTPUT"
               else
-                echo "Verrou pris pour la semaine $semaine (cumul du mois : $cumul \$)."
+                echo "Verrou pris pour la semaine $semaine (cumul du mois sous le plafond)."
               fi ;;
             409)
               if jq -e '(.message // "") | test("déjà prise")' "$RUNNER_TEMP/verrou.json" >/dev/null 2>&1; then
@@ -198,12 +209,18 @@ jobs:
           MODE: secours
           RUN_ID: ${{ github.run_id }}
           RUN_ATTEMPT: ${{ github.run_attempt }}
+          EMPREINTE_DEPENSE: ${{ steps.empreintes.outputs.depense }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
         run: |
           for X in A B C; do v="ANTHROPIC_API_KEY_COMPTE_$X"; [ -n "${!v}" ] && echo "::add-mask::${!v}"; done
           echo "::add-mask::$SEO_EQUIPE_JETON"
           test -f docs/equipe-seo-geo/CONSIGNE.md || { echo "::error::docs/equipe-seo-geo/CONSIGNE.md absent (lot 13 pas fusionné)."; exit 1; }
+          # Script d'argent chargé EN MÉMOIRE avant le premier CLI, contre l'empreinte : la réservation du
+          # compte suivant ne lit jamais un fichier que le CLI précédent a pu réécrire.
+          DEPENSE_SH="$(cat scripts/seo-equipe/depense.sh)"
+          [ -n "$EMPREINTE_DEPENSE" ] && [ "$(printf '%s\n' "$DEPENSE_SH" | sha256sum | cut -d' ' -f1)" = "$EMPREINTE_DEPENSE" ] ||
+            { echo "::error::scripts/seo-equipe/depense.sh ne correspond pas à son empreinte : aucune dépense."; exit 1; }
           # Réservations ouvertes : une ligne par id, retirée au solde. L'étape `if: always()` suivante
           # solde au maximum ce qui reste (runner tué pendant le CLI).
           ouvertes="$RUNNER_TEMP/reservations-ouvertes"; : > "$ouvertes"
@@ -213,17 +230,19 @@ jobs:
             # 1. RÉSERVER : aucun CLI sans réservation accordée (plafonds tenus par le serveur).
             # `bash -e` du runner : le code de sortie se capture par `|| rc=$?`, jamais par `rc=$?` seul.
             rc=0
-            DEMANDE_USD="$PLAFOND_PASSAGE_USD" bash scripts/seo-equipe/depense.sh reserver "$X" > "$RUNNER_TEMP/resa.txt" || rc=$?
+            DEMANDE_USD="$PLAFOND_PASSAGE_USD" bash -c "$DEPENSE_SH" depense.sh reserver "$X" > "$RUNNER_TEMP/resa.txt" || rc=$?
             if [ "$rc" = "2" ]; then
               echo "::warning::Réservation refusée pour le compte $X ($(sed -n 's/^refus=//p' "$RUNNER_TEMP/resa.txt")) : plus de dépense possible dans ce passage."
               break
             fi
             [ "$rc" = "0" ] || { cat "$RUNNER_TEMP/resa.txt"; echo "::error::Réservation impossible (compte $X) : aucune dépense."; exit 1; }
             id="$(sed -n 's/^id=//p' "$RUNNER_TEMP/resa.txt")"
+            accorde="$(sed -n 's/^accorde=//p' "$RUNNER_TEMP/resa.txt")"
             budget="$(sed -n 's/^budget=//p' "$RUNNER_TEMP/resa.txt")"
             echo "$id" >> "$ouvertes"
             f="$RUNNER_TEMP/execution-$X.json"
-            echo "Passage sur le compte $X (budget du CLI : $budget \$, réservé côté serveur)."
+            # Aucun montant au journal public : le budget reste entre le serveur et le CLI.
+            echo "Passage sur le compte $X (budget réservé côté serveur)."
             # 2. DÉPENSER, dans le budget de la réservation (jamais le plafond brut).
             ANTHROPIC_API_KEY="${!v}" env -u ANTHROPIC_API_KEY_COMPTE_A -u ANTHROPIC_API_KEY_COMPTE_B -u ANTHROPIC_API_KEY_COMPTE_C -u SEO_EQUIPE_JETON -u GITHUB_ENV -u GITHUB_STEP_SUMMARY -u GITHUB_PATH -u GITHUB_OUTPUT \
               timeout 6000 claude -p "Ta consigne est dans le fichier docs/equipe-seo-geo/CONSIGNE.md (garde-fous : docs/equipe-seo-geo/GARDE-FOUS.md). Lis-la et exécute-la en mode secours. Tu ne peux pas ouvrir de PR : pousse des branches seo-equipe/<semaine>-<chantier> et écris chaque corps de PR dans .pr/<branche>.md. Reprends les branches seo-equipe/<semaine>-* déjà poussées cette semaine (un autre compte a pu commencer) au lieu de les refaire ou de les écraser. Arrête-toi proprement à 80 % du budget. Les dépendances sont DÉJÀ installées : ne relance pas pnpm install." \
@@ -233,7 +252,7 @@ jobs:
             jq -s '.' "$RUNNER_TEMP/brut.json" > "$f" 2>/dev/null || echo '[]' > "$f"
             rm -f "$RUNNER_TEMP/brut.json"
             # 3. SOLDER tout de suite : sans ligne `result` (CLI tué), la réservation est comptée entière.
-            if bash scripts/seo-equipe/depense.sh solder "$id" "$f" > "$RUNNER_TEMP/solde.txt"; then
+            if bash -c "$DEPENSE_SH" depense.sh solder "$id" "$f" > "$RUNNER_TEMP/solde.txt"; then
               sed -i "/^$id\$/d" "$ouvertes"
               cout="$(sed -n 's/^cout=//p' "$RUNNER_TEMP/solde.txt")"
               [ "$(sed -n 's/^depassement=//p' "$RUNNER_TEMP/solde.txt")" = "oui" ] && depassement=oui
@@ -241,13 +260,13 @@ jobs:
               [ -n "$al" ] && echo "::warning::Solde du compte $X : alerte « $al »."
             else
               cat "$RUNNER_TEMP/solde.txt"
-              # Solde refusé ou en échec : la réservation reste comptée au maximum côté serveur.
-              cout="$budget"
+              # Solde refusé ou en échec : la réservation reste comptée ENTIÈRE (accordé) côté serveur.
+              cout="$accorde"
             fi
             [[ "$cout" =~ ^[0-9]+(\.[0-9]+)?$ ]] || cout=0
             depense="$(awk -v a="$depense" -v b="$cout" 'BEGIN{printf "%.4f", a+b}')"
             # Nombres seulement : le texte de la réponse n'est JAMAIS affiché.
-            jq -r '.[] | select(.type=="result") | "Résumé : \(.subtype // "?" | tostring | .[0:40]), erreur=\(.is_error), tours=\(.num_turns // 0), coût=\(.total_cost_usd // 0) $"' "$f" 2>/dev/null || true
+            jq -r '.[] | select(.type=="result") | "Résumé : \(.subtype // "?" | tostring | .[0:40]), erreur=\(.is_error), tours=\(.num_turns // 0)"' "$f" 2>/dev/null || true
             if jq -e 'any(.[]; .type == "result" and .is_error == false)' "$f" >/dev/null 2>&1; then reussi=oui; break; fi
             if jq -e 'any(.[]; .type == "result" and .is_error == true and ((.result // "") | test("credit balance|usage limit|spend limit"; "i")))' "$f" >/dev/null 2>&1; then
               echo "Erreur « credit balance » sur le compte $X : bascule sur la clé suivante."
@@ -258,9 +277,11 @@ jobs:
             break
           done
           rm -f "$RUNNER_TEMP/err.txt" "$RUNNER_TEMP/resa.txt" "$RUNNER_TEMP/solde.txt"
-          echo "cout=$depense" >> "$GITHUB_OUTPUT"
+          # Fichier, pas sortie d'étape : une sortie passée par `env:` s'afficherait dans le journal public.
+          echo "$depense" > "$RUNNER_TEMP/cout-passage"
           echo "depassement=$depassement" >> "$GITHUB_OUTPUT"
-          echo "### Coût compté du passage : $depense \$ US (plafond $PLAFOND_PASSAGE_USD \$)" >> "$GITHUB_STEP_SUMMARY"
+          # Le coût part au verrou (serveur) ; aucun montant ni plafond dans le résumé public.
+          echo "### Passage terminé (coût compté côté serveur, visible dans la console)" >> "$GITHUB_STEP_SUMMARY"
           [ "$reussi" = "oui" ] || { echo "::error::Aucune exécution n'a réussi."; exit 1; }
 
       # L7 : une réservation encore ouverte (runner tué, délai, solde en échec) est soldée SANS coût lu,
@@ -273,24 +294,37 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           DEPASSEMENT: ${{ steps.passage.outputs.depassement }}
+          EMPREINTE_DEPENSE: ${{ steps.empreintes.outputs.depense }}
+          EMPREINTE_ALERTE: ${{ steps.empreintes.outputs.alerte }}
         run: |
           echo "::add-mask::$SEO_EQUIPE_JETON"
+          # Après le CLI : n'exécuter un script du dépôt (avec le jeton) que s'il porte encore son empreinte.
+          # Sinon rien ne part : les réservations ouvertes restent comptées au maximum (jamais trop peu).
+          charger() {
+            local c; c="$(cat "$1" 2>/dev/null)" || return 1
+            [ -n "$2" ] && [ "$(printf '%s\n' "$c" | sha256sum | cut -d' ' -f1)" = "$2" ] || return 1
+            printf '%s\n' "$c"
+          }
+          DEPENSE_SH="$(charger scripts/seo-equipe/depense.sh "$EMPREINTE_DEPENSE")" ||
+            { echo "::error::scripts/seo-equipe/depense.sh modifié pendant le passage : aucun solde envoyé, réservations comptées au maximum."; exit 1; }
+          ALERTE_SH="$(charger scripts/seo-equipe/verifier-cles.sh "$EMPREINTE_ALERTE")" ||
+            { echo "::error::scripts/seo-equipe/verifier-cles.sh modifié pendant le passage : aucune alerte envoyée."; exit 1; }
           ouvertes="$RUNNER_TEMP/reservations-ouvertes"
           restees=0
           if [ -s "$ouvertes" ]; then
             while read -r id; do
               [ -n "$id" ] || continue
               restees=$((restees + 1))
-              bash scripts/seo-equipe/depense.sh solder "$id" /dev/null > /dev/null ||
+              bash -c "$DEPENSE_SH" depense.sh solder "$id" /dev/null > /dev/null ||
                 echo "::warning::Réservation $id non soldée : elle reste comptée au maximum."
             done < "$ouvertes"
           fi
           rm -f "$ouvertes"
           if [ "$restees" -gt 0 ]; then
-            bash scripts/seo-equipe/verifier-cles.sh alerte "🔧 Technique : $restees réservation(s) de dépense SEO restée(s) ouverte(s) (passage tué ?), comptée(s) au maximum. Run $GITHUB_RUN_ID."
+            bash -c "$ALERTE_SH" verifier-cles.sh alerte "🔧 Technique : $restees réservation(s) de dépense SEO restée(s) ouverte(s) (passage tué ?), comptée(s) au maximum. Run $GITHUB_RUN_ID."
           fi
           if [ "$DEPASSEMENT" = "oui" ]; then
-            bash scripts/seo-equipe/verifier-cles.sh alerte "🔧 Technique : dépassement de la réservation sur un passage SEO (run $GITHUB_RUN_ID) : les passages suivants sont bloqués par les cumuls."
+            bash -c "$ALERTE_SH" verifier-cles.sh alerte "🔧 Technique : dépassement de la réservation sur un passage SEO (run $GITHUB_RUN_ID) : les passages suivants sont bloqués par les cumuls."
           fi
 
       - name: Bilan et libération du verrou (fini ou echoue)
@@ -298,12 +332,12 @@ jobs:
         env:
           SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}
           SEMAINE: ${{ steps.verrou.outputs.semaine }}
-          COUT: ${{ steps.passage.outputs.cout }}
           STATUT: ${{ job.status }}
           ABSENTS: ${{ steps.cles.outputs.absents }}
           VIDES: ${{ steps.cles.outputs.vides }}
         run: |
           echo "::add-mask::$SEO_EQUIPE_JETON"
+          COUT="$(head -c 20 "$RUNNER_TEMP/cout-passage" 2>/dev/null || true)"; rm -f "$RUNNER_TEMP/cout-passage"
           [[ "$COUT" =~ ^[0-9]+(\.[0-9]+)?$ ]] || COUT=0
           etat=echoue; [ "$STATUT" = "success" ] && etat=fini
           printf 'header = "Authorization: Bearer %s"\n' "$SEO_EQUIPE_JETON" |
@@ -311,6 +345,6 @@ jobs:
               --data "{\"semaine\":\"$SEMAINE\",\"mode\":\"secours\",\"etat\":\"$etat\",\"cout_usd\":$COUT}" \
               "$SITE_URL/api/admin/seo-equipe/verrou" || echo "::warning::Verrou non mis à jour."
           {
-            echo "- Verrou : $etat ; coût : $COUT \$ US"
+            echo "- Verrou : $etat (coût transmis au serveur, pas affiché ici)"
             echo "- Comptes vides : ${VIDES:-aucun} ; secrets absents : ${ABSENTS:-aucun} (le compte C est optionnel)"
           } >> "$GITHUB_STEP_SUMMARY"

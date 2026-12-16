@@ -15,7 +15,8 @@ describe("L6 — garde-fous", () => {
   it("L7 : le workflow envoie `depense_v: 1` au verrou et réserve par depense.sh", () => {
     const y = lire(".github", "workflows", "seo-equipe-api.yml");
     expect(y).toMatch(/\\"depense_v\\":1/);
-    expect(y).toContain("scripts/seo-equipe/depense.sh reserver");
+    expect(y).toContain("depense.sh reserver");
+    expect(y).toContain('DEPENSE_SH="$(cat scripts/seo-equipe/depense.sh)"');
     expect(lire("scripts", "seo-equipe", "depense.sh")).toContain("/api/admin/seo-equipe/depense");
   });
   it("la route /depense : nodejs, force-dynamic, déléguée à traiterDepense (jeton porteur)", () => {
