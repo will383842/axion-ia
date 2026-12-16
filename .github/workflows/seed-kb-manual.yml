@@ -27,6 +27,11 @@ on:
         description: 'Tape SEED pour confirmer le seed des faits KB en PRODUCTION'
         required: true
         default: ''
+      confirmer_retraits:
+        description: "Confirmer l'archivage des faits KB PUBLICS retirés des fichiers (liste affichée dans le résumé). Défaut : non, le seed s'arrête avant d'archiver."
+        required: false
+        default: false
+        type: boolean
 
 concurrency:
   group: seed-kb-prod
@@ -78,6 +83,10 @@ jobs:
           chmod 600 ~/.ssh/id_vps
 
       - name: Tunnel SSH vers la base prod + seed-kb
+        env:
+          # P-technique-3 : sans confirmation, le seed liste les URL publiques qui vont disparaître
+          # (résumé de l'étape) et n'archive rien. Le reste du seed s'applique normalement.
+          SEED_RETRAITS_CONFIRMES: ${{ inputs.confirmer_retraits }}
         run: |
           set -euo pipefail
           SSH="ssh -i ~/.ssh/id_vps -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15"
