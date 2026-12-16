@@ -189,10 +189,3 @@ function verifierCouverture(c: OutlineCouverture): OutlineIssue[] {
   }
   return issues;
 }
-
-/** Helper feedback : string courte pour la boucle qualité (vide si OK). */
-export function outlineFeedback(html: string, opts?: OutlineOptions): string {
-  const { valid, issues } = validateOutline(html, opts);
-  if (valid) return "";
-  return `structure de titres : ${issues.map((i) => i.message).join(" ; ")}`;
-}

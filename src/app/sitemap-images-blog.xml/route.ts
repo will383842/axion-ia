@@ -42,10 +42,9 @@ interface Row {
   category: { slug: string } | null;
   featuredImage: string | null;
   featuredImageAltFr: string | null;
-  updatedAt: Date;
   publishedAt: Date | null;
   templateVariant: string | null;
-  translations: Array<{ slug: string; title: string }>;
+  translations: Array<{ slug: string; title: string; updatedAt: Date }>;
 }
 
 async function fetchArticles(): Promise<Row[]> {
@@ -59,10 +58,13 @@ async function fetchArticles(): Promise<Row[]> {
         category: { select: { slug: true } },
         featuredImage: true,
         featuredImageAltFr: true,
-        updatedAt: true,
         publishedAt: true,
         templateVariant: true,
-        translations: { where: { locale: "fr" }, select: { slug: true, title: true }, take: 1 },
+        translations: {
+          where: { locale: "fr" },
+          select: { slug: true, title: true, updatedAt: true },
+          take: 1,
+        },
       },
       orderBy: { publishedAt: "desc" },
       take: MAX_URLS,
@@ -114,9 +116,9 @@ const FENETRE_ACTUALITES_MS = 90 * 24 * 60 * 60 * 1000;
 
 interface LigneActualite {
   slug: string;
+  updatedAt: Date;
   article: {
     featuredImage: string | null;
-    updatedAt: Date;
     publishedAt: Date | null;
     category: { slug: string } | null;
   };
@@ -142,10 +144,10 @@ async function fetchActualites(): Promise<LigneActualite[]> {
       },
       select: {
         slug: true,
+        updatedAt: true,
         article: {
           select: {
             featuredImage: true,
-            updatedAt: true,
             publishedAt: true,
             category: { select: { slug: true } },
           },
@@ -197,7 +199,7 @@ export async function GET(): Promise<Response> {
     const imageUrl = a.featuredImage
       ? absoluteImage(a.featuredImage)
       : absoluteImage(urlIllustrationArticle(a.category?.slug));
-    const lastmod = (a.updatedAt ?? a.publishedAt ?? new Date(0)).toISOString();
+    const lastmod = (tr.updatedAt ?? a.publishedAt ?? new Date(0)).toISOString();
 
     urlBlocks.push(blocUrl(pageUrl, lastmod, imageUrl));
   }
@@ -206,7 +208,7 @@ export async function GET(): Promise<Response> {
     if (!t.slug || t.slug.includes("/")) continue;
     const a = t.article;
     const imageUrl = absoluteImage(a.featuredImage ?? urlIllustrationArticle(a.category?.slug));
-    const lastmod = (a.updatedAt ?? a.publishedAt ?? new Date(0)).toISOString();
+    const lastmod = (t.updatedAt ?? a.publishedAt ?? new Date(0)).toISOString();
     urlBlocks.push(blocUrl(`${SITE_URL}/fr/actualites/${t.slug}`, lastmod, imageUrl));
   }
 

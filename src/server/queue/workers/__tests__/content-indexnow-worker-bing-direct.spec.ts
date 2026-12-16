@@ -1,10 +1,9 @@
 // @vitest-environment node
 /**
- * GEO V1-07 (relecture point 2) — le worker `content-indexnow` appelle
- * `signalerAuxMoteurs` en mode `repli` : l'API Bing n'est sollicitée que si
- * IndexNow échoue partout (le quota Bing est partagé avec les publications
- * manuelles). Passer en `toujours` ferait partir chaque publication tier-1
- * vers Bing aussi.
+ * Audit pages 2026-12 (M11) — le worker `content-indexnow` appelle `signalerAuxMoteurs` en mode
+ * `toujours` : Microsoft répond 403 à IndexNow depuis le 11/08 et Yandex accepte, donc le mode
+ * `repli` (Bing seulement si IndexNow échoue partout) n'envoyait JAMAIS rien à Bing. Les articles
+ * partent à l'API Bing directe à chaque ping (volume : quelques URL par publication).
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -35,7 +34,7 @@ vi.mock("@/server/content-gen/shared/content-gen-alerts", () => ({
 }));
 vi.mock("@/server/queue/lib/sentry-worker", () => ({ captureWorkerError: vi.fn() }));
 
-describe("content-indexnow-worker : mode repli", () => {
+describe("content-indexnow-worker : Bing direct", () => {
   beforeEach(() => {
     hoisted.signaler.mockReset();
     hoisted.signaler.mockResolvedValue({
@@ -49,7 +48,7 @@ describe("content-indexnow-worker : mode repli", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
   });
 
-  it("appelle signalerAuxMoteurs avec bing: « repli »", async () => {
+  it("appelle signalerAuxMoteurs avec bing: « toujours » même si Yandex accepte", async () => {
     const { startIndexNowWorker } = await import("../content-indexnow-worker");
     startIndexNowWorker();
     expect(hoisted.processeur).toBeTypeOf("function");
@@ -57,6 +56,6 @@ describe("content-indexnow-worker : mode repli", () => {
       data: { urls: ["https://axion-ia.com/fr/blog/x"], origin: "content-gen" },
     });
     expect(hoisted.signaler).toHaveBeenCalledTimes(1);
-    expect(hoisted.signaler.mock.calls[0]![4]).toMatchObject({ bing: "repli" });
+    expect(hoisted.signaler.mock.calls[0]![4]).toMatchObject({ bing: "toujours" });
   });
 });

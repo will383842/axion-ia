@@ -62,7 +62,11 @@ import {
   hasRecognizedCta,
 } from "@/server/content-gen/quality/intent-enforcement";
 import { checkDoctrine } from "@/server/content-gen/quality/doctrine-check";
-import { fautesDures, surfaceDepuisSortie } from "@/server/content-gen/quality/doctrine-surface";
+import {
+  fautesDures,
+  fautesFormulesRefusees,
+  surfaceDepuisSortie,
+} from "@/server/content-gen/quality/doctrine-surface";
 import { detecterInterditsSurface } from "@/lib/contenu/interdits-publication";
 import {
   evaluerBarrieresRelecture,
@@ -1726,9 +1730,13 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
       actualite: contentType === "blog_from_rss",
       financementPublicAutorise: financementPublicCitable(),
     });
-    const doctrineHardFaults = fautesDures(doctrine, violationsSurface, {
-      retainNonSsotPrice: hardFaultGate.retainNonSsotPrice === true,
-    });
+    const doctrineHardFaults = [
+      ...fautesDures(doctrine, violationsSurface, {
+        retainNonSsotPrice: hardFaultGate.retainNonSsotPrice === true,
+      }),
+      // Formules refusées dans un titre, le metaTitle, la méta ou un intertitre : relecture.
+      ...fautesFormulesRefusees(output),
+    ];
     const doctrineHardFail = doctrineHardFaults.length > 0;
     await logStep(
       contentGenJobId,
