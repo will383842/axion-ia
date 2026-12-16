@@ -527,6 +527,13 @@ export const env = createEnv({
     CLOUDFLARE_API_TOKEN: z.string().optional(),
     CLOUDFLARE_ZONE_ID: z.string().optional(),
 
+    // Plafonds de dépense de l'équipe SEO (affichage console). Dépôt public : aucune valeur par
+    // défaut. Absente ou invalide = « plafond non renseigné » — `plafonds-equipe.ts`.
+    SEO_EQUIPE_PLAFOND_PASSAGE_USD: z.string().optional(),
+    SEO_EQUIPE_PLAFOND_JOUR_USD: z.string().optional(),
+    SEO_EQUIPE_PLAFOND_SEMAINE_USD: z.string().optional(),
+    SEO_EQUIPE_PLAFOND_MENSUEL_USD: z.string().optional(),
+
     R2_ACCOUNT_ID: z.string().optional(),
     R2_ACCESS_KEY_ID: z.string().optional(),
     R2_SECRET_ACCESS_KEY: z.string().optional(),
@@ -540,12 +547,6 @@ export const env = createEnv({
     // dit) — `src/server/partages/config.ts`. Ne casse pas `SKIP_ENV_VALIDATION`.
     // Les clés d'accès dédiées (jeton R2 limité à ce seul compartiment) sont
     // OBLIGATOIRES : jamais de repli sur `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY`.
-    // Plafonds de dépense de l'équipe SEO (affichage console). Dépôt public : aucune valeur par
-    // défaut. Absente ou invalide = « plafond non renseigné » — `plafonds-equipe.ts`.
-    SEO_EQUIPE_PLAFOND_PASSAGE_USD: z.string().optional(),
-    SEO_EQUIPE_PLAFOND_JOUR_USD: z.string().optional(),
-    SEO_EQUIPE_PLAFOND_SEMAINE_USD: z.string().optional(),
-    SEO_EQUIPE_PLAFOND_MENSUEL_USD: z.string().optional(),
     R2_PARTAGES_BUCKET_NAME: z.string().optional(),
     R2_PARTAGES_ACCESS_KEY_ID: z.string().optional(),
     R2_PARTAGES_SECRET_ACCESS_KEY: z.string().optional(),

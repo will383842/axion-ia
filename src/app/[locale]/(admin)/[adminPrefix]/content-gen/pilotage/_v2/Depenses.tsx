@@ -134,8 +134,8 @@ function Journal({ j }: { readonly j: DepensesJournal }) {
 
 /**
  * Jauge SVG rendue côté serveur : la valeur est AUSSI écrite en toutes lettres à côté (jamais la
- * couleur seule). Aucun montant de plafond n'est affiché (dépôt public ; plafond lu dans l'environnement serveur) :
- * seulement le consommé et la part, déduite du reste à consommer.
+ * couleur seule). Le montant du plafond est affiché ici, dans la console admin (authentifiée) ; il n'est jamais écrit
+ * dans le dépôt public (valeur lue dans l'environnement serveur). Sont montrés le consommé et la part.
  */
 function Jauge({
   libelle,

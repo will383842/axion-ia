@@ -312,9 +312,9 @@ describe("seo-equipe-api.yml : plafonds (P-produit-1b)", () => {
 
     it.each([
       ["0", "80"],
-      ["30", "0"],
+      ["12", "0"],
       ["0.0", "80"],
-      ["30", "0.00"],
+      ["12", "0.00"],
       ["", "80"],
       ["abc", "80"],
     ])("passage=%j mensuel=%j : arrêt propre, ::warning::, valeur non affichée", (p, m) => {
@@ -326,7 +326,7 @@ describe("seo-equipe-api.yml : plafonds (P-produit-1b)", () => {
     });
 
     it("plafonds strictement positifs : le passage continue", () => {
-      const r = jeton("30", "80.5");
+      const r = jeton("12", "80.5");
       expect(r.sorties).toContain("present=true");
     });
   });
@@ -713,7 +713,7 @@ describe("étape Passage : dernier compte autorisé épuisé", () => {
           RUNNER_TEMP: dossier,
           GITHUB_OUTPUT: path.join(dossier, "out"),
           GITHUB_STEP_SUMMARY: path.join(dossier, "sum"),
-          PLAFOND_PASSAGE_USD: "30",
+          PLAFOND_PASSAGE_USD: "12",
           TOURS_CHEF: "1",
           COMPTES: "A",
           AUTORISES: "A",
@@ -789,25 +789,25 @@ describe("plafond mensuel réel : budget = min(plafond passage, plafond mensuel 
   }
 
   it("le reste du mois plafonne le budget transmis à claude", async () => {
-    const r = await passer({ passage: "30", mensuel: "80", cumul: 70 });
+    const r = await passer({ passage: "12", mensuel: "80", cumul: 70 });
     expect(Number(r.budget)).toBe(10);
   });
 
   it("assez de reste : le plafond du passage s'applique", async () => {
-    const r = await passer({ passage: "30", mensuel: "80", cumul: 10 });
-    expect(Number(r.budget)).toBe(30);
+    const r = await passer({ passage: "12", mensuel: "80", cumul: 10 });
+    expect(Number(r.budget)).toBe(12);
   });
 
   it("reste nul ou négatif : le créneau saute, claude n'est pas lancé", async () => {
     for (const cumul of [80, 95]) {
-      const r = await passer({ passage: "30", mensuel: "80", cumul });
+      const r = await passer({ passage: "12", mensuel: "80", cumul });
       expect(r.sorties).toContain("plafond_mois=true");
       expect(r.budget).toBe("");
     }
   });
 
   it("le coût du passage est écrit dans le fichier, pas dans GITHUB_OUTPUT", async () => {
-    const r = await passer({ passage: "30", mensuel: "80", cumul: 10 });
+    const r = await passer({ passage: "12", mensuel: "80", cumul: 10 });
     expect(Number(r.cout)).toBe(1.5);
     expect(r.sorties).not.toContain("cout=");
   });
@@ -908,7 +908,7 @@ describe("P-autonomie-1 : l'agent tourne dans le même job, sans sudo, sans curl
       chmodSync(path.join(bin, nom), 0o755);
     };
     const ENV_PASSAGE = {
-      PLAFOND_PASSAGE_USD: "30",
+      PLAFOND_PASSAGE_USD: "12",
       TOURS_CHEF: "1",
       COMPTES: "A",
       AUTORISES: "A",
