@@ -133,15 +133,17 @@ describe("apparences", () => {
     expect(recherche).not.toHaveBeenCalled();
   });
 
-  it("90 jours, une écriture dans gsc:apparences, 400 → indisponible pour ce type seul", async () => {
+  it("liste les apparences puis interroge par date avec un filtre ; 400 → indisponible pour ce type seul", async () => {
     const { prisma, store } = baseConfig();
     const appels: GscSearchAnalyticsParams[] = [];
     const recherche = vi.fn(async (p: GscSearchAnalyticsParams): Promise<GscLotResultat> => {
       appels.push(p);
       if (p.type === "video") return { etat: "erreur", rows: [], complet: false };
-      return ok([
-        { keys: ["2026-11-20", "AMP_BLUE_LINK"], clicks: 2, impressions: 9, ctr: 0.2, position: 4 },
-      ]);
+      // Vraie forme : searchAppearance seule renvoie une clé ; par date, une clé « date » seule.
+      if (p.dimensions.length === 1 && p.dimensions[0] === "searchAppearance") {
+        return ok([{ keys: ["AMP_BLUE_LINK"], clicks: 2, impressions: 9, ctr: 0.2, position: 4 }]);
+      }
+      return ok([{ keys: ["2026-11-20"], clicks: 2, impressions: 9, ctr: 0.2, position: 4 }]);
     });
     await tacheApparences({
       prisma,
@@ -151,21 +153,40 @@ describe("apparences", () => {
     });
     expect(CLE_APPARENCES).toBe("gsc:apparences");
     const v = store.get("gsc:apparences") as {
-      types: Record<string, { etat: string; lignes: unknown[] }>;
+      types: Record<
+        string,
+        { etat: string; parDate: boolean; lignes: Array<Record<string, unknown>> }
+      >;
     };
     expect(v.types["video"]?.etat).toBe("indisponible");
     expect(v.types["web"]?.etat).toBe("ok");
-    expect(v.types["web"]?.lignes).toHaveLength(1);
-    const web = appels.find((p) => p.type === "web")!;
-    expect(web.dimensions).toContain("searchAppearance");
-    expect(web.endDate > web.startDate).toBe(true);
-    const jours = (Date.parse(web.endDate) - Date.parse(web.startDate)) / 86_400_000;
+    expect(v.types["web"]?.parDate).toBe(true);
+    expect(v.types["web"]?.lignes).toEqual([
+      { date: "2026-11-20", apparence: "AMP_BLUE_LINK", clics: 2, impressions: 9 },
+    ]);
+    // Jamais searchAppearance combinée à une autre dimension (l'API la refuse).
+    expect(
+      appels.every((p) => !p.dimensions.includes("searchAppearance") || p.dimensions.length === 1),
+    ).toBe(true);
+    const web = appels.filter((p) => p.type === "web");
+    expect(web[0]!.dimensions).toEqual(["searchAppearance"]);
+    expect(web[1]!.dimensions).toEqual(["date"]);
+    expect(web[1]!.apparenceEquals).toBe("AMP_BLUE_LINK");
+    const jours = (Date.parse(web[0]!.endDate) - Date.parse(web[0]!.startDate)) / 86_400_000;
     expect(jours).toBeLessThanOrEqual(90);
   });
 });
 
 describe("apparences : plafond de lignes", () => {
-  it("au-delà du plafond, garde les jours les plus récents et le signale", async () => {
+  function faux(
+    rowsParDate: Array<{
+      keys: string[];
+      clicks: number;
+      impressions: number;
+      ctr: number;
+      position: number;
+    }>,
+  ) {
     const store = new Map<string, unknown>();
     const prisma = {
       contentGenConfig: {
@@ -176,21 +197,27 @@ describe("apparences : plafond de lignes", () => {
         ),
       },
     } as unknown as DepsApparences["prisma"];
+    const recherche = vi.fn(async (p: GscSearchAnalyticsParams): Promise<GscLotResultat> => {
+      if (p.dimensions[0] === "searchAppearance") {
+        return ok([{ keys: ["APP_0"], clicks: 1, impressions: 2, ctr: 0.5, position: 3 }]);
+      }
+      return ok(rowsParDate);
+    });
+    return { store, prisma, recherche };
+  }
+
+  it("au-delà du plafond, garde les jours les plus récents et le signale", async () => {
     const { LIGNES_MAX_PAR_TYPE } = await import("../apparences");
-    // Réponse triée par date croissante, plus longue que le plafond.
     const rows = Array.from({ length: LIGNES_MAX_PAR_TYPE + 50 }, (_, i) => ({
       keys: [
-        new Date(Date.parse("2026-01-01T00:00:00Z") + Math.floor(i / 20) * 86_400_000)
-          .toISOString()
-          .slice(0, 10),
-        `APP_${i % 20}`,
+        new Date(Date.parse("2026-01-01T00:00:00Z") + i * 86_400_000).toISOString().slice(0, 10),
       ],
       clicks: 1,
       impressions: 2,
       ctr: 0.5,
       position: 3,
     }));
-    const recherche = vi.fn(async (): Promise<GscLotResultat> => ok(rows));
+    const { store, prisma, recherche } = faux(rows);
     const r = await tacheApparences({
       prisma,
       recherche,
@@ -204,25 +231,13 @@ describe("apparences : plafond de lignes", () => {
     const web = v.types["web"]!;
     expect(web.tronque).toBe(true);
     expect(web.lignes).toHaveLength(LIGNES_MAX_PAR_TYPE);
-    // Le dernier jour de la réponse est gardé ; les tout premiers sont coupés.
-    const derniers = rows[rows.length - 1]!.keys[0];
-    expect(web.lignes.some((l) => l.date === derniers)).toBe(true);
+    expect(web.lignes.some((l) => l.date === rows[rows.length - 1]!.keys[0])).toBe(true);
     expect(web.lignes.some((l) => l.date === rows[0]!.keys[0])).toBe(false);
   });
   it("sous le plafond : rien n'est signalé", async () => {
-    const store = new Map<string, unknown>();
-    const prisma = {
-      contentGenConfig: {
-        upsert: vi.fn(
-          async ({ where, create }: { where: { key: string }; create: { value: unknown } }) => {
-            store.set(where.key, create.value);
-          },
-        ),
-      },
-    } as unknown as DepsApparences["prisma"];
-    const recherche = vi.fn(async (): Promise<GscLotResultat> =>
-      ok([{ keys: ["2026-11-20", "X"], clicks: 1, impressions: 2, ctr: 0.1, position: 1 }]),
-    );
+    const { store, prisma, recherche } = faux([
+      { keys: ["2026-11-20"], clicks: 1, impressions: 2, ctr: 0.1, position: 1 },
+    ]);
     const r = await tacheApparences({
       prisma,
       recherche,

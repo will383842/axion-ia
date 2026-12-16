@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLETTE_D_ANTHON_COPY: VilleCopy = {
   pitchFr:
-    "Villette-d'Anthon (38), commune du Nord-Isère dans l'aire lyonnaise est, est positionnée à la confluence de l'Ain et du Rhône. Tissu PME industrielles, logistique, agriculture vallée, TPE artisans BTP, commerces. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Villette-d'Anthon (38), commune du Nord-Isère dans l'aire lyonnaise est, est positionnée à la confluence de l'Ain et du Rhône. Tissu PME industrielles, logistique, agriculture vallée, TPE artisans BTP, commerces. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Villette-d'Anthon (38), commune du Nord-Isère dans l'aire lyonnaise est, est positionnée à la confluence de l'Ain et du Rhône. Tissu PME industrielles, logistique, agriculture vallée, TPE artisans BTP, commerces. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Villette-d'Anthon (38), commune du Nord-Isère dans l'aire lyonnaise est, est positionnée à la confluence de l'Ain et du Rhône. Tissu PME industrielles, logistique, agriculture vallée, TPE artisans BTP, commerces. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villette-d'Anthon (38). Nous accompagnons tous types d'activités : PME industrielles et logistiques aire Saint-Exupéry, TPE artisans BTP, commerçants, agriculteurs vallée du Rhône, indépendants, professions libérales et services aux entreprises du Nord-Isère.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villette-d'Anthon (38). Nous accompagnons tous types d'activités : PME industrielles et logistiques aire Saint-Exupéry, TPE artisans BTP, commerçants, agriculteurs vallée du Rhône, indépendants, professions libérales et services aux entreprises du Nord-Isère.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villette-d'Anthon (38). Nous accompagnons tous types d'activités : PME industrielles et logistiques aire Saint-Exupéry, TPE artisans BTP, commerçants, agriculteurs vallée du Rhône, indépendants, professions libérales et services aux entreprises du Nord-Isère.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villette-d'Anthon (38). Nous accompagnons tous types d'activités : PME industrielles et logistiques aire Saint-Exupéry, TPE artisans BTP, commerçants, agriculteurs vallée du Rhône, indépendants, professions libérales et services aux entreprises du Nord-Isère.",
   seoHook: "logistique aire & industrie nord-isère",
   ecosystemFr:
     "Villette-d'Anthon est positionnée à la confluence Ain-Rhône, au cœur de l'aire d'attraction est de Lyon, à proximité immédiate de l'aéroport Lyon-Saint-Exupéry (10 min). Tissu PME industrielles et logistiques, agriculture vallée du Rhône, TPE artisans BTP, commerces de proximité, services aux entreprises. Position transitaire stratégique.",
@@ -48,8 +48,8 @@ export const VILLETTE_D_ANTHON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Villette-d'Anthon et aire Saint-Exupéry ?",
-      a: "Oui, Axion-IA intervient à Villette-d'Anthon et toute l'aire est de Lyon (Janneyrias, Pont-de-Chéruy, Charvieu-Chavagneux). Spécialisation logistique Saint-Exupéry.",
+      q: "Axion-IA.com intervient-il à Villette-d'Anthon et aire Saint-Exupéry ?",
+      a: "Oui, Axion-IA.com intervient à Villette-d'Anthon et toute l'aire est de Lyon (Janneyrias, Pont-de-Chéruy, Charvieu-Chavagneux). Spécialisation logistique Saint-Exupéry.",
     },
     {
       q: "Travaillez-vous avec les opérateurs logistiques aéroportuaires ?",

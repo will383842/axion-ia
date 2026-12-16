@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const LINGOLSHEIM_COPY: VilleCopy = {
   pitchFr:
-    "Lingolsheim (67), deuxième commune de l'Eurométropole de Strasbourg, est une ville résidentielle et tertiaire du Bas-Rhin, directement reliée au centre strasbourgeois par le tram. Son tissu économique mêle TPE de services et commerces, artisans, professions libérales, indépendants et PME prestataires ou sous-traitantes des grands employeurs de l'agglomération. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME lingolsheimoises, l'ETI restant marginale.",
+    "Lingolsheim (67), deuxième commune de l'Eurométropole de Strasbourg, est une ville résidentielle et tertiaire du Bas-Rhin, directement reliée au centre strasbourgeois par le tram. Son tissu économique mêle TPE de services et commerces, artisans, professions libérales, indépendants et PME prestataires ou sous-traitantes des grands employeurs de l'agglomération. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME lingolsheimoises, l'ETI restant marginale.",
   pitchEn:
-    "Lingolsheim (67), deuxième commune de l'Eurométropole de Strasbourg, est une ville résidentielle et tertiaire du Bas-Rhin, directement reliée au centre strasbourgeois par le tram. Son tissu économique mêle TPE de services et commerces, artisans, professions libérales, indépendants et PME prestataires ou sous-traitantes des grands employeurs de l'agglomération. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME lingolsheimoises, l'ETI restant marginale.",
+    "Lingolsheim (67), deuxième commune de l'Eurométropole de Strasbourg, est une ville résidentielle et tertiaire du Bas-Rhin, directement reliée au centre strasbourgeois par le tram. Son tissu économique mêle TPE de services et commerces, artisans, professions libérales, indépendants et PME prestataires ou sous-traitantes des grands employeurs de l'agglomération. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME lingolsheimoises, l'ETI restant marginale.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lingolsheim (67). Nous accompagnons en priorité les TPE — commerces, artisans, professions libérales, indépendants, prestataires de services — puis les PME tertiaires et de santé de l'Eurométropole, et plus marginalement les ETI. Nous intervenons partout en France, sur place ou à distance. Tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lingolsheim (67). Nous accompagnons en priorité les TPE — commerces, artisans, professions libérales, indépendants, prestataires de services — puis les PME tertiaires et de santé de l'Eurométropole, et plus marginalement les ETI. Nous intervenons partout en France, sur place ou à distance. Tarifs publics.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lingolsheim (67). Nous accompagnons en priorité les TPE — commerces, artisans, professions libérales, indépendants, prestataires de services — puis les PME tertiaires et de santé de l'Eurométropole, et plus marginalement les ETI. Nous intervenons partout en France, sur place ou à distance. Tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lingolsheim (67). Nous accompagnons en priorité les TPE — commerces, artisans, professions libérales, indépendants, prestataires de services — puis les PME tertiaires et de santé de l'Eurométropole, et plus marginalement les ETI. Nous intervenons partout en France, sur place ou à distance. Tarifs publics.",
   seoHook: "tertiaire & services Eurométropole",
   ecosystemFr:
-    "Lingolsheim profite de son intégration à l'Eurométropole de Strasbourg, l'un des plus grands bassins d'emploi du Grand Est, et de sa desserte directe par le tram. Son économie locale repose sur les TPE — commerces, artisans, professions libérales, services de proximité — et sur des PME tertiaires, de santé et prestataires gravitant autour des grands employeurs strasbourgeois. Ce profil résidentiel et tertiaire produit un volume élevé de tâches répétitives : devis, prise de rendez-vous, relances, support, gestion documentaire. Axion-IA y privilégie les TPE et PME, pour qui l'automatisation de ces flux dégage un temps directement réinvesti dans le métier.",
+    "Lingolsheim profite de son intégration à l'Eurométropole de Strasbourg, l'un des plus grands bassins d'emploi du Grand Est, et de sa desserte directe par le tram. Son économie locale repose sur les TPE — commerces, artisans, professions libérales, services de proximité — et sur des PME tertiaires, de santé et prestataires gravitant autour des grands employeurs strasbourgeois. Ce profil résidentiel et tertiaire produit un volume élevé de tâches répétitives : devis, prise de rendez-vous, relances, support, gestion documentaire. Axion-IA.com y privilégie les TPE et PME, pour qui l'automatisation de ces flux dégage un temps directement réinvesti dans le métier.",
   ecosystemEn:
-    "Lingolsheim profite de son intégration à l'Eurométropole de Strasbourg, l'un des plus grands bassins d'emploi du Grand Est, et de sa desserte directe par le tram. Son économie locale repose sur les TPE — commerces, artisans, professions libérales, services de proximité — et sur des PME tertiaires, de santé et prestataires gravitant autour des grands employeurs strasbourgeois. Ce profil résidentiel et tertiaire produit un volume élevé de tâches répétitives : devis, prise de rendez-vous, relances, support, gestion documentaire. Axion-IA y privilégie les TPE et PME, pour qui l'automatisation de ces flux dégage un temps directement réinvesti dans le métier.",
+    "Lingolsheim profite de son intégration à l'Eurométropole de Strasbourg, l'un des plus grands bassins d'emploi du Grand Est, et de sa desserte directe par le tram. Son économie locale repose sur les TPE — commerces, artisans, professions libérales, services de proximité — et sur des PME tertiaires, de santé et prestataires gravitant autour des grands employeurs strasbourgeois. Ce profil résidentiel et tertiaire produit un volume élevé de tâches répétitives : devis, prise de rendez-vous, relances, support, gestion documentaire. Axion-IA.com y privilégie les TPE et PME, pour qui l'automatisation de ces flux dégage un temps directement réinvesti dans le métier.",
   distancesFr:
     "Tram B relie Lingolsheim au centre de Strasbourg en ~20 min. Gare de Strasbourg (TGV) à 7 km, aéroport de Strasbourg-Entzheim à 5 km. Illkirch-Graffenstaden à 6 km, frontière allemande à ~10 km. Nous intervenons partout en France, sur place ou à distance.",
   distancesEn:
@@ -53,7 +53,7 @@ export const LINGOLSHEIM_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Lingolsheim des sites web, boutiques e-commerce et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, prise de rendez-vous en ligne, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la deuxième commune de l'Eurométropole de Strasbourg, ville résidentielle et tertiaire faite de TPE du commerce de proximité, d'artisans du bâtiment, de cabinets de santé et de professions libérales, mais aussi des entreprises du Parc Eiffel des Tanneries, reliées au centre strasbourgeois par le tram B et à l'A35 par le Grand Contournement Ouest. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur place à Lingolsheim, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Lingolsheim des sites web, boutiques e-commerce et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, prise de rendez-vous en ligne, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la deuxième commune de l'Eurométropole de Strasbourg, ville résidentielle et tertiaire faite de TPE du commerce de proximité, d'artisans du bâtiment, de cabinets de santé et de professions libérales, mais aussi des entreprises du Parc Eiffel des Tanneries, reliées au centre strasbourgeois par le tram B et à l'A35 par le Grand Contournement Ouest. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur place à Lingolsheim, itérations à distance.",
         whyHere: [
           "Deuxième commune de l'Eurométropole, ville résidentielle desservie par le tram B et raccordée à l'A35 par le Grand Contournement Ouest ouvert en 2021 : le commerce de proximité et l'artisanat du bâtiment lingolsheimois gagnent une vitrine e-commerce mobile-first et un moteur de devis automatisé, calibrés pour une clientèle locale qui réserve depuis son smartphone.",
           "Densité de cabinets de santé et de professions libérales, juridiques et comptables : nous construisons des portails de prise de rendez-vous, des assistants de tri des demandes entrantes et du traitement documentaire respectant le secret professionnel et le RGPD, conçus mobile-first pour les patients et clients de l'Eurométropole.",
@@ -110,7 +110,7 @@ export const LINGOLSHEIM_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs strasbourgeois et leurs filiales du Bas-Rhin : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit, avec gouvernance et conformité AI Act.",
+              "Programmes pluriannuels pour les grands employeurs strasbourgeois et leurs filiales du Bas-Rhin : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit, avec gouvernance et conformité AI Act.",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const LINGOLSHEIM_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris pour un commerce ou un cabinet en pleine activité. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in, aucun abonnement imposé, transférable à tout prestataire local de l'Eurométropole de Strasbourg ou repris en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Lingolsheim des sites web, boutiques e-commerce et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, prise de rendez-vous en ligne, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la deuxième commune de l'Eurométropole de Strasbourg, ville résidentielle et tertiaire faite de TPE du commerce de proximité, d'artisans du bâtiment, de cabinets de santé et de professions libérales, mais aussi des entreprises du Parc Eiffel des Tanneries, reliées au centre strasbourgeois par le tram B et à l'A35 par le Grand Contournement Ouest. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur place à Lingolsheim, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Lingolsheim des sites web, boutiques e-commerce et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, prise de rendez-vous en ligne, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la deuxième commune de l'Eurométropole de Strasbourg, ville résidentielle et tertiaire faite de TPE du commerce de proximité, d'artisans du bâtiment, de cabinets de santé et de professions libérales, mais aussi des entreprises du Parc Eiffel des Tanneries, reliées au centre strasbourgeois par le tram B et à l'A35 par le Grand Contournement Ouest. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur place à Lingolsheim, itérations à distance.",
         whyHere: [
           "Deuxième commune de l'Eurométropole, ville résidentielle desservie par le tram B et raccordée à l'A35 par le Grand Contournement Ouest ouvert en 2021 : le commerce de proximité et l'artisanat du bâtiment lingolsheimois gagnent une vitrine e-commerce mobile-first et un moteur de devis automatisé, calibrés pour une clientèle locale qui réserve depuis son smartphone.",
           "Densité de cabinets de santé et de professions libérales, juridiques et comptables : nous construisons des portails de prise de rendez-vous, des assistants de tri des demandes entrantes et du traitement documentaire respectant le secret professionnel et le RGPD, conçus mobile-first pour les patients et clients de l'Eurométropole.",
@@ -196,7 +196,7 @@ export const LINGOLSHEIM_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs strasbourgeois et leurs filiales du Bas-Rhin : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit, avec gouvernance et conformité AI Act.",
+              "Programmes pluriannuels pour les grands employeurs strasbourgeois et leurs filiales du Bas-Rhin : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit, avec gouvernance et conformité AI Act.",
           },
         ],
         faq: [
@@ -229,7 +229,7 @@ export const LINGOLSHEIM_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Lingolsheim et dans l'Eurométropole ?",
+      q: "Axion-IA.com intervient-il à Lingolsheim et dans l'Eurométropole ?",
       a: "Oui. Nous intervenons à Lingolsheim et dans l'Eurométropole de Strasbourg : Strasbourg, Illkirch-Graffenstaden, Ostwald, Eckbolsheim.",
     },
     {
@@ -249,7 +249,7 @@ export const LINGOLSHEIM_COPY: VilleCopy = {
       a: "Sous 5 jours ouvrés après validation. La proximité de Strasbourg permet un premier rendez-vous rapide sur site, suivi d'un audit puis d'un plan d'action chiffré.",
     },
     {
-      q: "Faut-il une implantation locale d'Axion-IA pour intervenir ?",
+      q: "Faut-il une implantation locale d'Axion-IA.com pour intervenir ?",
       a: "Non. Nous intervenons partout en France, sur place ou à distance.",
     },
   ],

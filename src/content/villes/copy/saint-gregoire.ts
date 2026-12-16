@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_GREGOIRE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Grégoire (35), commune au nord de Rennes en Ille-et-Vilaine, concentre d'importantes zones d'activités tertiaires (Espace Performance, ZA Saint-Sulpice). Tissu de PME tertiaires, services B2B, TPE artisans, commerces, professions libérales et sièges régionaux d'entreprises. Axion-IA y intervient pour tous types d'activités du nord rennais.",
+    "Saint-Grégoire (35), commune au nord de Rennes en Ille-et-Vilaine, concentre d'importantes zones d'activités tertiaires (Espace Performance, ZA Saint-Sulpice). Tissu de PME tertiaires, services B2B, TPE artisans, commerces, professions libérales et sièges régionaux d'entreprises. Axion-IA.com y intervient pour tous types d'activités du nord rennais.",
   pitchEn:
-    "Saint-Grégoire (35), commune au nord de Rennes en Ille-et-Vilaine, concentre d'importantes zones d'activités tertiaires (Espace Performance, ZA Saint-Sulpice). Tissu de PME tertiaires, services B2B, TPE artisans, commerces, professions libérales et sièges régionaux d'entreprises. Axion-IA y intervient pour tous types d'activités du nord rennais.",
+    "Saint-Grégoire (35), commune au nord de Rennes en Ille-et-Vilaine, concentre d'importantes zones d'activités tertiaires (Espace Performance, ZA Saint-Sulpice). Tissu de PME tertiaires, services B2B, TPE artisans, commerces, professions libérales et sièges régionaux d'entreprises. Axion-IA.com y intervient pour tous types d'activités du nord rennais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Grégoire (35). Nous accompagnons TPE et PME : entreprises tertiaires des zones d'activités nord rennais (Espace Performance, Saint-Sulpice), services B2B, artisans, commerçants, professions libérales et sièges régionaux de Rennes Métropole nord.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Grégoire (35). Nous accompagnons TPE et PME : entreprises tertiaires des zones d'activités nord rennais (Espace Performance, Saint-Sulpice), services B2B, artisans, commerçants, professions libérales et sièges régionaux de Rennes Métropole nord.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Grégoire (35). Nous accompagnons TPE et PME : entreprises tertiaires des zones d'activités nord rennais (Espace Performance, Saint-Sulpice), services B2B, artisans, commerçants, professions libérales et sièges régionaux de Rennes Métropole nord.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Grégoire (35). Nous accompagnons TPE et PME : entreprises tertiaires des zones d'activités nord rennais (Espace Performance, Saint-Sulpice), services B2B, artisans, commerçants, professions libérales et sièges régionaux de Rennes Métropole nord.",
   seoHook: "tertiaires sièges & services b2b",
   ecosystemFr:
     "Saint-Grégoire est un pôle tertiaire majeur au nord immédiat de Rennes, intégré à Rennes Métropole. Les zones d'activités (Espace Performance, ZA Saint-Sulpice) regroupent PME tertiaires, services B2B, sièges régionaux et cabinets de conseil. Également présents : TPE artisanat, commerces de proximité, professions libérales et quelques exploitations agricoles périphériques. Accès rocade nord et N137 vers Saint-Malo.",
@@ -48,8 +48,8 @@ export const SAINT_GREGOIRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Grégoire ?",
-      a: "Oui, Axion-IA intervient à Saint-Grégoire et dans tout le nord de Rennes Métropole (Betton, La Chapelle-des-Fougeretz, Pacé, Montgermont). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Grégoire ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Grégoire et dans tout le nord de Rennes Métropole (Betton, La Chapelle-des-Fougeretz, Pacé, Montgermont). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les PME tertiaires de Saint-Grégoire ?",
@@ -57,7 +57,7 @@ export const SAINT_GREGOIRE_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Saint-Grégoire  : quel budget prévoir ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du nord rennais, il identifie les cas d'usage IA à fort ROI pour votre activité (tertiaire, conseil, services, BTP). Tarifs publics.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du nord rennais, il identifie les cas d'usage IA à fort ROI pour votre activité (tertiaire, conseil, services, BTP). Tarifs publics.",
     },
     {
       q: "Travaillez-vous avec les cabinets de conseil du secteur ?",

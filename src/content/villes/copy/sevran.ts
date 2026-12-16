@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SEVRAN_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Sevran (93), dans l'est de la Seine-Saint-Denis. Héritière de la poudrerie nationale reconvertie en parc, la ville mêle commerce, artisanat, logistique et services de proximité. Nous y déployons une IA opérationnelle et abordable pour les petites structures du nord-est francilien.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Sevran (93), dans l'est de la Seine-Saint-Denis. Héritière de la poudrerie nationale reconvertie en parc, la ville mêle commerce, artisanat, logistique et services de proximité. Nous y déployons une IA opérationnelle et abordable pour les petites structures du nord-est francilien.",
   pitchEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Sevran (93), dans l'est de la Seine-Saint-Denis. Héritière de la poudrerie nationale reconvertie en parc, la ville mêle commerce, artisanat, logistique et services de proximité. Nous y déployons une IA opérationnelle et abordable pour les petites structures du nord-est francilien.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Sevran (93), dans l'est de la Seine-Saint-Denis. Héritière de la poudrerie nationale reconvertie en parc, la ville mêle commerce, artisanat, logistique et services de proximité. Nous y déployons une IA opérationnelle et abordable pour les petites structures du nord-est francilien.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sevran (93), en Seine-Saint-Denis. Nous accompagnons en priorité les TPE puis les PME de l'est parisien : commerces, artisans, transporteurs et logisticiens, professions libérales et PME de services. Audit sur place sur site, tarifs publics. Les ETI restent un cas marginal.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sevran (93), en Seine-Saint-Denis. Nous accompagnons en priorité les TPE puis les PME de l'est parisien : commerces, artisans, transporteurs et logisticiens, professions libérales et PME de services. Audit sur place sur site, tarifs publics. Les ETI restent un cas marginal.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sevran (93), en Seine-Saint-Denis. Nous accompagnons en priorité les TPE puis les PME de l'est parisien : commerces, artisans, transporteurs et logisticiens, professions libérales et PME de services. Audit sur place sur site, tarifs publics. Les ETI restent un cas marginal.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sevran (93), en Seine-Saint-Denis. Nous accompagnons en priorité les TPE puis les PME de l'est parisien : commerces, artisans, transporteurs et logisticiens, professions libérales et PME de services. Audit sur place sur site, tarifs publics. Les ETI restent un cas marginal.",
   seoHook: "commerce & logistique",
   ecosystemFr:
     "Sevran, dans l'est de la Seine-Saint-Denis, s'est reconstruite autour du parc de la poudrerie nationale, ancien site industriel devenu espace naturel. Le tissu économique mêle commerce de proximité, artisanat, transport et logistique tirés par la proximité de Roissy, et un réseau dense de TPE et PME de services. Bien connectée au RER B et au Grand Paris Express, la commune offre un terrain favorable à des automatisations IA simples et utiles.",
@@ -53,7 +53,7 @@ export const SEVRAN_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Sevran change d'échelle : deux gares du Grand Paris Express (ligne 16) y arrivent — Sevran-Beaudottes, attendue en 2027 avec plus de 45 000 voyageurs par jour, et Sevran-Livry — au cœur du projet « Sevran Terre d'avenir » de 120 hectares porté par Grand Paris Aménagement. Sur ce territoire d'environ 866 entreprises et 3 800 salariés, Axion-IA déploie sites web et plateformes SaaS augmentés par l'IA pour les commerces, transporteurs, logisticiens et PME de services de l'est de la Seine-Saint-Denis : code sur mesure, UX/UI, mobile, e-commerce multi-CMS, hébergement UE conforme RGPD.",
+        hero: "Sevran change d'échelle : deux gares du Grand Paris Express (ligne 16) y arrivent — Sevran-Beaudottes, attendue en 2027 avec plus de 45 000 voyageurs par jour, et Sevran-Livry — au cœur du projet « Sevran Terre d'avenir » de 120 hectares porté par Grand Paris Aménagement. Sur ce territoire d'environ 866 entreprises et 3 800 salariés, Axion-IA.com déploie sites web et plateformes SaaS augmentés par l'IA pour les commerces, transporteurs, logisticiens et PME de services de l'est de la Seine-Saint-Denis : code sur mesure, UX/UI, mobile, e-commerce multi-CMS, hébergement UE conforme RGPD.",
         whyHere: [
           "Logistique et transport tirés par Roissy-Charles-de-Gaulle (~10 km) : pour les transporteurs et logisticiens de la ZA Bernard-Vergnaud (pôle logistique + zone industrielle, 282 entreprises), nous construisons des portails de suivi de tournées, des espaces clients et des back-offices connectés à vos outils de gestion.",
           "Commerce de proximité dense, du centre-ville au centre commercial Beau Sevran (96 boutiques, hypermarché Carrefour, quartier des Beaudottes) : boutiques en ligne, click-and-collect, prise de rendez-vous et fiches produits optimisées pour la recherche locale.",
@@ -84,7 +84,7 @@ export const SEVRAN_COPY: VilleCopy = {
           {
             step: "Mise en ligne et autonomie",
             detail:
-              "Déploiement, mesure de performance (Web Vitals), formation de votre équipe à l'édition des contenus. Vous repartez autonome : documentation remise, accès à votre nom, pas de dépendance contractuelle à Axion-IA.",
+              "Déploiement, mesure de performance (Web Vitals), formation de votre équipe à l'édition des contenus. Vous repartez autonome : documentation remise, accès à votre nom, pas de dépendance contractuelle à Axion-IA.com.",
           },
         ],
         pricing: [
@@ -131,15 +131,15 @@ export const SEVRAN_COPY: VilleCopy = {
             a: "À partir de 24-48 h selon la complexité. Après un premier échange sur votre projet — commerce, plateforme logistique, site de services — nous revenons avec un périmètre, un planning et un tarif clairs, sans devis opaque.",
           },
           {
-            q: "Où sont hébergées les données et suis-je dépendant d'Axion-IA ensuite ?",
+            q: "Où sont hébergées les données et suis-je dépendant d'Axion-IA.com ensuite ?",
             a: "Hébergement en Union européenne, conforme RGPD. Le code est sur mesure, sans verrou éditeur : vous récupérez l'accès à votre nom, la documentation et la maîtrise de votre plateforme. Vous pouvez la faire évoluer en interne ou avec tout prestataire francilien après la mission.",
           },
         ],
         guarantees:
-          "Devis à partir de 24-48 h selon la complexité, avec périmètre, planning et tarif explicites avant signature. Hébergement des données en Union européenne, conformité RGPD, et code sur mesure sans lock-in éditeur : vous gardez la propriété et la maîtrise pleine de votre site ou de votre plateforme. Performances mesurées (Web Vitals) et formation de votre équipe à l'édition incluses, pour rester autonome après la mise en ligne — sans dépendance contractuelle à Axion-IA.",
+          "Devis à partir de 24-48 h selon la complexité, avec périmètre, planning et tarif explicites avant signature. Hébergement des données en Union européenne, conformité RGPD, et code sur mesure sans lock-in éditeur : vous gardez la propriété et la maîtrise pleine de votre site ou de votre plateforme. Performances mesurées (Web Vitals) et formation de votre équipe à l'édition incluses, pour rester autonome après la mise en ligne — sans dépendance contractuelle à Axion-IA.com.",
       },
       en: {
-        hero: 'Sevran is scaling up: two Grand Paris Express stations (line 16) are arriving — Sevran-Beaudottes, expected in 2027 with more than 45,000 travelers a day, and Sevran-Livry — at the heart of the 120-hectare "Sevran Terre d\'avenir" project led by Grand Paris Aménagement. Across a territory of around 866 businesses and 3,800 employees, Axion-IA builds AI-augmented websites and SaaS platforms for the retailers, carriers, logistics firms and service SMEs of eastern Seine-Saint-Denis: custom code, UX/UI, mobile, multi-CMS e-commerce, EU hosting compliant with GDPR.',
+        hero: 'Sevran is scaling up: two Grand Paris Express stations (line 16) are arriving — Sevran-Beaudottes, expected in 2027 with more than 45,000 travelers a day, and Sevran-Livry — at the heart of the 120-hectare "Sevran Terre d\'avenir" project led by Grand Paris Aménagement. Across a territory of around 866 businesses and 3,800 employees, Axion-IA.com builds AI-augmented websites and SaaS platforms for the retailers, carriers, logistics firms and service SMEs of eastern Seine-Saint-Denis: custom code, UX/UI, mobile, multi-CMS e-commerce, EU hosting compliant with GDPR.',
         whyHere: [
           "Logistics and transport driven by Roissy-Charles-de-Gaulle (~10 km): for the carriers and logistics firms of the Bernard-Vergnaud business zone (logistics hub + industrial area, 282 companies), we build route-tracking portals, client areas and back-offices connected to your management tools.",
           "Dense local retail, from the town centre to the Beau Sevran shopping mall (96 stores, Carrefour hypermarket, Beaudottes district): online shops, click-and-collect, appointment booking and product pages optimised for local search.",
@@ -170,7 +170,7 @@ export const SEVRAN_COPY: VilleCopy = {
           {
             step: "Go-live and autonomy",
             detail:
-              "Deployment, performance measurement (Web Vitals), training of your team to edit content. You leave autonomous: documentation handed over, access in your name, no contractual dependency on Axion-IA.",
+              "Deployment, performance measurement (Web Vitals), training of your team to edit content. You leave autonomous: documentation handed over, access in your name, no contractual dependency on Axion-IA.com.",
           },
         ],
         pricing: [
@@ -217,20 +217,20 @@ export const SEVRAN_COPY: VilleCopy = {
             a: "From 24-48 h depending on complexity. After a first exchange about your project — retail, logistics platform, services site — we come back with a clear scope, schedule and price, with no opaque quoting.",
           },
           {
-            q: "Where is data hosted and am I dependent on Axion-IA afterwards?",
+            q: "Where is data hosted and am I dependent on Axion-IA.com afterwards?",
             a: "Hosting in the European Union, GDPR-compliant. The code is custom, with no vendor lock-in: you get access in your name, the documentation and full control of your platform. You can evolve it in-house or with any Paris-area provider after the mission.",
           },
         ],
         guarantees:
-          "Quote from 24-48 h depending on complexity, with explicit scope, schedule and price before signing. Data hosted in the European Union, GDPR-compliant, and custom code with no vendor lock-in: you keep full ownership and control of your site or platform. Measured performance (Web Vitals) and training of your team to edit content are included, so you stay autonomous after go-live — with no contractual dependency on Axion-IA.",
+          "Quote from 24-48 h depending on complexity, with explicit scope, schedule and price before signing. Data hosted in the European Union, GDPR-compliant, and custom code with no vendor lock-in: you keep full ownership and control of your site or platform. Measured performance (Web Vitals) and training of your team to edit content are included, so you stay autonomous after go-live — with no contractual dependency on Axion-IA.com.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Sevran ?",
-      a: "Oui, Axion-IA intervient à Sevran et dans tout l'est de la Seine-Saint-Denis (Aulnay-sous-Bois, Livry-Gargan, Villepinte). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Sevran ?",
+      a: "Oui, Axion-IA.com intervient à Sevran et dans tout l'est de la Seine-Saint-Denis (Aulnay-sous-Bois, Livry-Gargan, Villepinte). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Combien coûte un audit IA à Sevran ?",

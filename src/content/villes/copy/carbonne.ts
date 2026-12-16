@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CARBONNE_COPY: VilleCopy = {
   pitchFr:
-    "Carbonne (31), bastide médiévale fondée en 1256 dans un méandre protecteur de la Garonne, 5 563 habitants (Carbonnais), au sud de Toulouse en Haute-Garonne. Tissu économique équilibré dominé par le commerce et la restauration (25 % des actifs), l'administration-éducation-santé (16 %), la construction (15 %) et les services spécialisés (15 %). On y trouve plusieurs entreprises notables : Agronutrition (fertilisants spécialisés), Carbonne Distribution (hypermarché) et Cazorro Matériaux (négoce BTP). Axion-IA y accompagne les TPE, PME et commerces du Volvestre et du sud Haute-Garonne.",
+    "Carbonne (31), bastide médiévale fondée en 1256 dans un méandre protecteur de la Garonne, 5 563 habitants (Carbonnais), au sud de Toulouse en Haute-Garonne. Tissu économique équilibré dominé par le commerce et la restauration (25 % des actifs), l'administration-éducation-santé (16 %), la construction (15 %) et les services spécialisés (15 %). On y trouve plusieurs entreprises notables : Agronutrition (fertilisants spécialisés), Carbonne Distribution (hypermarché) et Cazorro Matériaux (négoce BTP). Axion-IA.com y accompagne les TPE, PME et commerces du Volvestre et du sud Haute-Garonne.",
   pitchEn:
-    "Carbonne (31), bastide médiévale fondée en 1256 dans un méandre protecteur de la Garonne, 5 563 habitants (Carbonnais), au sud de Toulouse en Haute-Garonne. Tissu économique équilibré dominé par le commerce et la restauration (25 % des actifs), l'administration-éducation-santé (16 %), la construction (15 %) et les services spécialisés (15 %). On y trouve plusieurs entreprises notables : Agronutrition (fertilisants spécialisés), Carbonne Distribution (hypermarché) et Cazorro Matériaux (négoce BTP). Axion-IA y accompagne les TPE, PME et commerces du Volvestre et du sud Haute-Garonne.",
+    "Carbonne (31), bastide médiévale fondée en 1256 dans un méandre protecteur de la Garonne, 5 563 habitants (Carbonnais), au sud de Toulouse en Haute-Garonne. Tissu économique équilibré dominé par le commerce et la restauration (25 % des actifs), l'administration-éducation-santé (16 %), la construction (15 %) et les services spécialisés (15 %). On y trouve plusieurs entreprises notables : Agronutrition (fertilisants spécialisés), Carbonne Distribution (hypermarché) et Cazorro Matériaux (négoce BTP). Axion-IA.com y accompagne les TPE, PME et commerces du Volvestre et du sud Haute-Garonne.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Carbonne (31). Nous accompagnons en priorité les TPE artisans, commerçants et professions libérales du Volvestre, ainsi que les PME locales (négoce BTP, agroalimentaire, fabrication) et les exploitations agricoles. Audit sur place dès {{price:audit-flash|flat}}, code custom (jamais de no-code). Nous intervenons partout en France, sur place ou à distance.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Carbonne (31). Nous accompagnons en priorité les TPE artisans, commerçants et professions libérales du Volvestre, ainsi que les PME locales (négoce BTP, agroalimentaire, fabrication) et les exploitations agricoles. Audit sur place dès {{price:audit-flash|flat}}, code custom (jamais de no-code). Nous intervenons partout en France, sur place ou à distance.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Carbonne (31). Nous accompagnons en priorité les TPE artisans, commerçants et professions libérales du Volvestre, ainsi que les PME locales (négoce BTP, agroalimentaire, fabrication) et les exploitations agricoles. Audit sur place dès {{price:audit-flash|flat}}, code custom (jamais de no-code). Nous intervenons partout en France, sur place ou à distance.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Carbonne (31). Nous accompagnons en priorité les TPE artisans, commerçants et professions libérales du Volvestre, ainsi que les PME locales (négoce BTP, agroalimentaire, fabrication) et les exploitations agricoles. Audit sur place dès {{price:audit-flash|flat}}, code custom (jamais de no-code). Nous intervenons partout en France, sur place ou à distance.",
   seoHook: "commerce, négoce BTP & agroalimentaire",
   ecosystemFr:
     "Carbonne est un pôle structurant du Volvestre, héritage de sa fondation en bastide royale de 1256 dans un méandre défensif de la Garonne (le Barrage de Mancies, premier barrage en amont de Toulouse, est implanté ici). Le tissu économique se répartit entre commerce-restauration (25 %), services publics et de santé (16 %), construction (15 %) et services spécialisés (15 %). Quelques PME marquantes structurent le bassin : Agronutrition (fertilisants spécialisés, leader régional), Carbonne Distribution (grande distribution), Cazorro Matériaux (négoce BTP), accompagnées de nombreuses TPE artisanales, exploitations agricoles et professions libérales. La proximité de Toulouse via l'A64 nourrit aussi une économie résidentielle.",
@@ -49,8 +49,8 @@ export const CARBONNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Carbonne ?",
-      a: "Oui, Axion-IA intervient à Carbonne et dans tout le Volvestre : Marquefave, Salles-sur-Garonne, Peyssies, Lacaugne, Lafitte-Vigordane, Rieux-Volvestre, Capens, Mailholas, ainsi que Cazères, Muret et Saint-Gaudens. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Carbonne ?",
+      a: "Oui, Axion-IA.com intervient à Carbonne et dans tout le Volvestre : Marquefave, Salles-sur-Garonne, Peyssies, Lacaugne, Lafitte-Vigordane, Rieux-Volvestre, Capens, Mailholas, ainsi que Cazères, Muret et Saint-Gaudens. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Combien coûte un audit IA à Carbonne ?",
@@ -65,7 +65,7 @@ export const CARBONNE_COPY: VilleCopy = {
       a: "Nous accompagnons en priorité les TPE artisans (BTP, métiers de bouche, services), les commerces du centre-bourg, les PME du négoce BTP et de l'agroalimentaire, les exploitations agricoles et les professions libérales (santé, conseil, juridique). Aucun secteur exclu.",
     },
     {
-      q: "Comment Axion-IA gère-t-il la conformité RGPD à Carbonne ?",
+      q: "Comment Axion-IA.com gère-t-il la conformité RGPD à Carbonne ?",
       a: "Tous nos déploiements respectent le RGPD : hébergement Union européenne, registre des traitements, formation aux risques de fuite de données clients ou techniques. Nous évitons les outils US grand public pour les données sensibles (clients agricoles, dossiers santé, données fournisseurs).",
     },
     {

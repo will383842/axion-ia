@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CASSIS_COPY: VilleCopy = {
   pitchFr:
-    "Cassis (13), joyau de la côte entre Marseille et La Ciotat, est célèbre pour ses calanques classées, son vin blanc AOC et son port pittoresque. Tissu de TPE viticulteurs, restaurateurs, hôteliers, commerçants et PME tourisme haut de gamme. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Cassis (13), joyau de la côte entre Marseille et La Ciotat, est célèbre pour ses calanques classées, son vin blanc AOC et son port pittoresque. Tissu de TPE viticulteurs, restaurateurs, hôteliers, commerçants et PME tourisme haut de gamme. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Cassis (13), joyau de la côte entre Marseille et La Ciotat, est célèbre pour ses calanques classées, son vin blanc AOC et son port pittoresque. Tissu de TPE viticulteurs, restaurateurs, hôteliers, commerçants et PME tourisme haut de gamme. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Cassis (13), joyau de la côte entre Marseille et La Ciotat, est célèbre pour ses calanques classées, son vin blanc AOC et son port pittoresque. Tissu de TPE viticulteurs, restaurateurs, hôteliers, commerçants et PME tourisme haut de gamme. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cassis (13). Nous accompagnons TPE viticulteurs AOC Cassis, restaurateurs, hôteliers, commerçants et PME du tourisme haut de gamme du littoral est-marseillais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cassis (13). Nous accompagnons TPE viticulteurs AOC Cassis, restaurateurs, hôteliers, commerçants et PME du tourisme haut de gamme du littoral est-marseillais. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cassis (13). Nous accompagnons TPE viticulteurs AOC Cassis, restaurateurs, hôteliers, commerçants et PME du tourisme haut de gamme du littoral est-marseillais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cassis (13). Nous accompagnons TPE viticulteurs AOC Cassis, restaurateurs, hôteliers, commerçants et PME du tourisme haut de gamme du littoral est-marseillais. Audit sur place sur mesure.",
   seoHook: "viticulture cassis & tourisme haut",
   ecosystemFr:
     "Cassis est une station balnéaire prestigieuse aux portes du Parc national des Calanques. Viticulture AOC Cassis (l'une des plus anciennes AOC de France, vin blanc renommé), tourisme haut de gamme, restauration gastronomique, nautisme et plongée. Économie saisonnière forte avec un tissu de TPE/PME tourisme et artisanat.",
@@ -48,8 +48,8 @@ export const CASSIS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Cassis et sur le littoral est-marseillais ?",
-      a: "Oui, Axion-IA intervient à Cassis et sur tout le littoral est-marseillais (La Ciotat, Carnoux-en-Provence, Roquefort-la-Bédoule, Gémenos). Proximité Parc national des Calanques.",
+      q: "Axion-IA.com intervient-il à Cassis et sur le littoral est-marseillais ?",
+      a: "Oui, Axion-IA.com intervient à Cassis et sur tout le littoral est-marseillais (La Ciotat, Carnoux-en-Provence, Roquefort-la-Bédoule, Gémenos). Proximité Parc national des Calanques.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour un domaine viticole AOC Cassis ?",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LISSES_COPY: VilleCopy = {
   pitchFr:
-    "Lisses (91), commune de l'agglomération d'Évry-Courcouronnes dotée de zones d'activités économiques dynamiques, est un pôle PME et TPE du sud francilien. Logistique, commerce de gros, industrie légère, services aux entreprises et artisanat. Axion-IA accompagne tout le tissu professionnel local du bassin Évry / Grand Paris Sud.",
+    "Lisses (91), commune de l'agglomération d'Évry-Courcouronnes dotée de zones d'activités économiques dynamiques, est un pôle PME et TPE du sud francilien. Logistique, commerce de gros, industrie légère, services aux entreprises et artisanat. Axion-IA.com accompagne tout le tissu professionnel local du bassin Évry / Grand Paris Sud.",
   pitchEn:
-    "Lisses (91), commune de l'agglomération d'Évry-Courcouronnes dotée de zones d'activités économiques dynamiques, est un pôle PME et TPE du sud francilien. Logistique, commerce de gros, industrie légère, services aux entreprises et artisanat. Axion-IA accompagne tout le tissu professionnel local du bassin Évry / Grand Paris Sud.",
+    "Lisses (91), commune de l'agglomération d'Évry-Courcouronnes dotée de zones d'activités économiques dynamiques, est un pôle PME et TPE du sud francilien. Logistique, commerce de gros, industrie légère, services aux entreprises et artisanat. Axion-IA.com accompagne tout le tissu professionnel local du bassin Évry / Grand Paris Sud.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lisses (91). Nous accompagnons tous types d'activités : PME logistiques et commerce de gros des zones d'activités, TPE artisans BTP, industriels légers, services aux entreprises, commerçants et indépendants du bassin Évry / Grand Paris Sud.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lisses (91). Nous accompagnons tous types d'activités : PME logistiques et commerce de gros des zones d'activités, TPE artisans BTP, industriels légers, services aux entreprises, commerçants et indépendants du bassin Évry / Grand Paris Sud.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lisses (91). Nous accompagnons tous types d'activités : PME logistiques et commerce de gros des zones d'activités, TPE artisans BTP, industriels légers, services aux entreprises, commerçants et indépendants du bassin Évry / Grand Paris Sud.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lisses (91). Nous accompagnons tous types d'activités : PME logistiques et commerce de gros des zones d'activités, TPE artisans BTP, industriels légers, services aux entreprises, commerçants et indépendants du bassin Évry / Grand Paris Sud.",
   seoHook: "logistique commerce & industrie légère",
   ecosystemFr:
     "Lisses (7 373 hab) est intégrée à la communauté d'agglomération Grand Paris Sud, en continuité directe avec Évry-Courcouronnes. Ses zones d'activités économiques (ZAE du Bois Chaland, Léonard de Vinci) concentrent un tissu dense de PME logistiques, commerces de gros, industrie légère et services aux entreprises. TPE artisanat et commerces de proximité complètent le tissu.",
@@ -48,8 +48,8 @@ export const LISSES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Lisses et Grand Paris Sud ?",
-      a: "Oui, Axion-IA intervient à Lisses et toute la communauté d'agglomération Grand Paris Sud (Évry-Courcouronnes, Corbeil-Essonnes, Ris-Orangis, Bondoufle, Courcouronnes). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Lisses et Grand Paris Sud ?",
+      a: "Oui, Axion-IA.com intervient à Lisses et toute la communauté d'agglomération Grand Paris Sud (Évry-Courcouronnes, Corbeil-Essonnes, Ris-Orangis, Bondoufle, Courcouronnes). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Lisses  ?",

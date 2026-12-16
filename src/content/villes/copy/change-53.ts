@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHANGE_53_COPY: VilleCopy = {
   pitchFr:
-    "Changé (53), commune de l'agglomération lavalloise en Mayenne, accueille des zones d'activités et un tissu dynamique de TPE artisans, PME industrielles et technologiques, commerces, professions libérales et prestataires de services du bassin lavallois. Axion-IA couvre les activités professionnelles du bassin.",
+    "Changé (53), commune de l'agglomération lavalloise en Mayenne, accueille des zones d'activités et un tissu dynamique de TPE artisans, PME industrielles et technologiques, commerces, professions libérales et prestataires de services du bassin lavallois. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Changé (53), commune de l'agglomération lavalloise en Mayenne, accueille des zones d'activités et un tissu dynamique de TPE artisans, PME industrielles et technologiques, commerces, professions libérales et prestataires de services du bassin lavallois. Axion-IA couvre les activités professionnelles du bassin.",
+    "Changé (53), commune de l'agglomération lavalloise en Mayenne, accueille des zones d'activités et un tissu dynamique de TPE artisans, PME industrielles et technologiques, commerces, professions libérales et prestataires de services du bassin lavallois. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Changé (53, Mayenne). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles et technologiques, commerçants, professions libérales, prestataires B2B et entreprises des zones d'activités de l'agglomération lavalloise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Changé (53, Mayenne). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles et technologiques, commerçants, professions libérales, prestataires B2B et entreprises des zones d'activités de l'agglomération lavalloise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Changé (53, Mayenne). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles et technologiques, commerçants, professions libérales, prestataires B2B et entreprises des zones d'activités de l'agglomération lavalloise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Changé (53, Mayenne). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles et technologiques, commerçants, professions libérales, prestataires B2B et entreprises des zones d'activités de l'agglomération lavalloise.",
   seoHook: "industrie technologie & numérique services",
   ecosystemFr:
     "Changé est une commune dynamique de Laval Agglomération (Mayenne), dotée de zones d'activités commerciales et technologiques (Laval Mayenne Technopole). Tissu PME diversifié : industrie, numérique, services B2B, artisanat, commerces. Proximité immédiate du centre de Laval.",
@@ -48,8 +48,8 @@ export const CHANGE_53_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Changé en Mayenne ?",
-      a: "Oui, Axion-IA intervient à Changé (53) et dans toute l'agglomération lavalloise (Laval, Saint-Berthevin, Bonchamp-lès-Laval, L'Huisserie). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Changé en Mayenne ?",
+      a: "Oui, Axion-IA.com intervient à Changé (53) et dans toute l'agglomération lavalloise (Laval, Saint-Berthevin, Bonchamp-lès-Laval, L'Huisserie). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les entreprises de Laval Mayenne Technopole ?",

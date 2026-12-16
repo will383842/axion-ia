@@ -168,7 +168,7 @@ export function generateStaticParams() {
 //     Chrome Android URL bar + PWA splash. Doit matcher --color-terracotta
 //     défini dans globals.css. Next exige une string littérale ici (pas de
 //     CSS var possible), donc le hex est duppliqué intentionnellement.
-//   - colorScheme "light" : Axion-IA est light-only (charte ivoire/sand) — on
+//   - colorScheme "light" : Axion-IA.com est light-only (charte ivoire/sand) — on
 //     bloque le dark auto pour préserver l'identité éditoriale
 //   - width device-width + initialScale 1 : mobile-first standard
 export const viewport: Viewport = {
@@ -200,13 +200,13 @@ export async function generateMetadata({
     metadataBase: new URL(SITE_URL),
     title: {
       default: isFr
-        ? "Axion-IA — L’IA chez vous, partout en France"
-        : "Axion-IA — AI at your company, across France",
-      template: "%s · Axion-IA",
+        ? "Axion-IA.com — L’IA chez vous, partout en France"
+        : "Axion-IA.com — AI at your company, across France",
+      template: "%s · Axion-IA.com",
     },
     description: isFr
-      ? "Axion-IA, start-up française : une journée dans vos locaux pour repérer vos gains avec l’IA, puis la mise en place. Partout en France."
-      : "Axion-IA, a French start-up: a day in your premises to spot your AI gains, then the rollout. Across France.",
+      ? "Axion-IA.com, start-up française : une journée dans vos locaux pour repérer vos gains avec l’IA, puis la mise en place. Partout en France."
+      : "Axion-IA.com, a French start-up: a day in your premises to spot your AI gains, then the rollout. Across France.",
     // GEO-138 (audit GEO/AEO 2026-08-15) — PAS d'`alternates` ici.
     //
     // Next Metadata fait hériter aux pages tout champ top-level qu'elles ne

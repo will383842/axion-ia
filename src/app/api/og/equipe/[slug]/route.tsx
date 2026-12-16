@@ -12,6 +12,7 @@ import { join } from "node:path";
 
 import { ImageResponse } from "next/og";
 
+import { borner } from "@/lib/images/borne";
 import { ficheDepuisMembre } from "@/lib/equipe/depuis-membre";
 import { getPublishedMember } from "@/lib/equipe/collaborateurs";
 import { nomDepartement } from "@/lib/equipe/departements";
@@ -340,9 +341,10 @@ export async function GET(
       </div>,
       { ...size, fonts },
     );
-    const octets = await image.arrayBuffer();
-    return new Response(octets, {
-      headers: { "Content-Type": "image/png", "Cache-Control": CACHE_COURT },
+    // Borne de poids du système d'images : 300 Ko au plus (palette puis JPEG), même rendu.
+    const { octets, typeMime } = await borner(Buffer.from(await image.arrayBuffer()));
+    return new Response(new Uint8Array(octets), {
+      headers: { "Content-Type": typeMime, "Cache-Control": CACHE_COURT },
     });
   } catch {
     return NON_TROUVE();

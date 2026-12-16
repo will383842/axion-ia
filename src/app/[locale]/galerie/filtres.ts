@@ -195,7 +195,7 @@ function pageSuffix(pageNum: number): string {
   return pageNum <= 1 ? "" : ` — page ${pageNum}`;
 }
 
-/** Titre complet (à passer en `title: { absolute }`) : UNE seule « Axion-IA ». */
+/** Titre complet (à passer en `title: { absolute }`) : UNE seule « Axion-IA.com ». */
 export function buildHubTitle(filters: Filters, pageNum: number, locale: "fr" | "en"): string {
   const label = viewLabel(filters, locale);
   const suffix = pageSuffix(pageNum);
@@ -205,11 +205,11 @@ export function buildHubTitle(filters: Filters, pageNum: number, locale: "fr" | 
       (filters.module === "logo"
         ? `${label} : tous droits réservés`
         : `${label} : images libres CC BY`);
-    return `${titre}${suffix} · Axion-IA`;
+    return `${titre}${suffix} · Axion-IA.com`;
   }
   return label
-    ? `${label}: free CC BY image bank${suffix} · Axion-IA`
-    : `Free CC BY image bank: AI in business${suffix} · Axion-IA`;
+    ? `${label}: free CC BY image bank${suffix} · Axion-IA.com`
+    : `Free CC BY image bank: AI in business${suffix} · Axion-IA.com`;
 }
 
 export function buildHubDescription(
@@ -222,18 +222,18 @@ export function buildHubDescription(
   if (locale === "fr") {
     const textes = textesDeVue(filters);
     if (textes) return `${textes.meta}${suffix}`;
-    return `Visuels « ${label} » de la banque d'images Axion-IA${suffix}. ${filters.module === "logo" ? MENTION_LOGO_DROITS_RESERVES : "Libres de droits sous licence CC BY 4.0 (hors logos et images à droits réservés), à créditer lors de la réutilisation."}`;
+    return `Visuels « ${label} » de la banque d'images Axion-IA.com${suffix}. ${filters.module === "logo" ? MENTION_LOGO_DROITS_RESERVES : "Libres de droits sous licence CC BY 4.0 (hors logos et images à droits réservés), à créditer lors de la réutilisation."}`;
   }
   return label
-    ? `"${label}" visuals from the Axion-IA image bank${suffix}. Free under the CC BY 4.0 license (except logos and reserved-rights images), credit required when reused.`
-    : `Axion-IA image bank on AI in business: audits, implementations, interventions and training${suffix}. Under the CC BY 4.0 license, except logos and reserved-rights images.`;
+    ? `"${label}" visuals from the Axion-IA.com image bank${suffix}. Free under the CC BY 4.0 license (except logos and reserved-rights images), credit required when reused.`
+    : `Axion-IA.com image bank on AI in business: audits, implementations, interventions and training${suffix}. Under the CC BY 4.0 license, except logos and reserved-rights images.`;
 }
 
 export function buildHubH1(filters: Filters, pageNum: number, locale: "fr" | "en"): string {
   const label = viewLabel(filters, locale);
   const suffix = pageSuffix(pageNum);
   if (locale === "fr") {
-    return `${textesDeVue(filters)?.h1 ?? `${label} : banque d'images Axion-IA`}${suffix}`;
+    return `${textesDeVue(filters)?.h1 ?? `${label} : banque d'images Axion-IA.com`}${suffix}`;
   }
-  return label ? `${label}: Axion-IA image bank${suffix}` : `Axion-IA Image Bank${suffix}`;
+  return label ? `${label}: Axion-IA.com image bank${suffix}` : `Axion-IA.com Image Bank${suffix}`;
 }

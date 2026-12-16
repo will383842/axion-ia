@@ -34,11 +34,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const meta = await buildProductMetadata({
     locale,
     path: "/desabonnement",
-    title: locale === "fr" ? "Désabonnement · Axion-IA" : "Unsubscribe · Axion-IA",
+    title: locale === "fr" ? "Désabonnement · Axion-IA.com" : "Unsubscribe · Axion-IA.com",
     description:
       locale === "fr"
-        ? "Confirmer votre désabonnement de la lettre d'Axion-IA ou de ses e-mails."
-        : "Confirm unsubscription from Axion-IA's letter or emails.",
+        ? "Confirmer votre désabonnement de la lettre d'Axion-IA.com ou de ses e-mails."
+        : "Confirm unsubscription from Axion-IA.com's letter or emails.",
     alternates: { fr: "/desabonnement", en: "/unsubscribe" },
   });
   // Don't index unsubscribe pages.
@@ -152,10 +152,10 @@ export default async function DesabonnementPage({ params, searchParams }: Props)
               <p>
                 {isFr
                   ? estOpposition
-                    ? "Cliquez sur le bouton ci-dessous pour ne plus recevoir de sollicitations commerciales d'Axion-IA. Les e-mails liés à un dossier en cours (convocation, facture, accès) continuent d'arriver."
+                    ? "Cliquez sur le bouton ci-dessous pour ne plus recevoir de sollicitations commerciales d'Axion-IA.com. Les e-mails liés à un dossier en cours (convocation, facture, accès) continuent d'arriver."
                     : "Cliquez sur le bouton ci-dessous pour confirmer votre désabonnement. Le traitement est instantané et définitif pour la liste concernée."
                   : estOpposition
-                    ? "Click the button below to stop receiving commercial messages from Axion-IA. Emails tied to an ongoing file (invitations, invoices, access) keep coming."
+                    ? "Click the button below to stop receiving commercial messages from Axion-IA.com. Emails tied to an ongoing file (invitations, invoices, access) keep coming."
                     : "Click the button below to confirm your unsubscription. Processing is instant and final for the relevant list."}
               </p>
               <form

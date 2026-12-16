@@ -6,7 +6,11 @@ import { revalidateAndPurge, type ResultatInvalidation } from "@/server/cache/re
 import { getRegionByDepartement } from "@/content/villes/core";
 import { ETIQUETTE_CARTE_COLLABORATEURS } from "./carte-etiquette";
 import { listPublishedMembers } from "./collaborateurs";
-import { cheminsPublicsFiche } from "./chemins-publics";
+import {
+  CHEMIN_PAGE_REJOINDRE,
+  CHEMIN_PAGE_WILLIAMS,
+  cheminsPublicsFiche,
+} from "./chemins-publics";
 import {
   cheminsFichesDuMemeType,
   cheminsHubDeCategorie,
@@ -15,7 +19,7 @@ import {
 import { tousLesCodesDepartement } from "./departements-limitrophes";
 import { cheminDepartement, cheminsZoneCollaborateur } from "./zone";
 
-export { cheminsPublicsFiche };
+export { CHEMIN_PAGE_WILLIAMS, cheminsPublicsFiche };
 
 /**
  * Invalide ce que le public voit d'une fiche : la fiche, le hub, le hub de son type (F2), le plan des
@@ -103,7 +107,21 @@ export async function revaliderPagesEquipeApresMiseEnLigne(): Promise<ResultatIn
   // donc toujours de la purge Cloudflare. Ce sont les zones et départements qui, au besoin, sont écartés.
   // Le plan des pages est bâti sur la base factice au build puis gardé 24 h (`revalidate = 86400`) : sans cette
   // revalidation, les fiches publiées en sont absentes jusqu'à 24 h après chaque mise en ligne.
-  const plans = ["/sitemap/pages.xml", "/sitemaps/images-equipe.xml", "/sitemap-index.xml"];
-  const chemins = ["/fr/equipe", ...hubs, ...plans, "/fr/implantations", ...zones, ...departements];
+  const plans = [
+    "/sitemap/pages.xml",
+    "/sitemaps/equipe.xml",
+    "/sitemaps/images-equipe.xml",
+    "/sitemap-index.xml",
+  ];
+  const chemins = [
+    "/fr/equipe",
+    CHEMIN_PAGE_WILLIAMS,
+    CHEMIN_PAGE_REJOINDRE,
+    ...hubs,
+    ...plans,
+    "/fr/implantations",
+    ...zones,
+    ...departements,
+  ];
   return revalidateAndPurge([...new Set(chemins)], revalidatePath, "equipe-mise-en-ligne");
 }

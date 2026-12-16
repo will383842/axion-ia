@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const RONCHIN_COPY: VilleCopy = {
   pitchFr:
-    "Ronchin (59), commune de l'agglomération lilloise en banlieue sud immédiate de Lille, est connue pour son hippodrome et son tissu économique diversifié. TPE, PME et professions libérales côtoient zones d'activités logistiques, commerces de proximité, artisans du bâtiment et prestataires B2B au carrefour des axes autoroutiers A1/A25. Axion-IA y intervient pour tous types d'activités de la métropole lilloise sud.",
+    "Ronchin (59), commune de l'agglomération lilloise en banlieue sud immédiate de Lille, est connue pour son hippodrome et son tissu économique diversifié. TPE, PME et professions libérales côtoient zones d'activités logistiques, commerces de proximité, artisans du bâtiment et prestataires B2B au carrefour des axes autoroutiers A1/A25. Axion-IA.com y intervient pour tous types d'activités de la métropole lilloise sud.",
   pitchEn:
-    "Ronchin (59), commune de l'agglomération lilloise en banlieue sud immédiate de Lille, est connue pour son hippodrome et son tissu économique diversifié. TPE, PME et professions libérales côtoient zones d'activités logistiques, commerces de proximité, artisans du bâtiment et prestataires B2B au carrefour des axes autoroutiers A1/A25. Axion-IA y intervient pour tous types d'activités de la métropole lilloise sud.",
+    "Ronchin (59), commune de l'agglomération lilloise en banlieue sud immédiate de Lille, est connue pour son hippodrome et son tissu économique diversifié. TPE, PME et professions libérales côtoient zones d'activités logistiques, commerces de proximité, artisans du bâtiment et prestataires B2B au carrefour des axes autoroutiers A1/A25. Axion-IA.com y intervient pour tous types d'activités de la métropole lilloise sud.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ronchin (59). Nous accompagnons TPE et PME : prestataires logistiques et transport, commerces de proximité, artisans du bâtiment, professions libérales et PME B2B de la banlieue sud de Lille.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ronchin (59). Nous accompagnons TPE et PME : prestataires logistiques et transport, commerces de proximité, artisans du bâtiment, professions libérales et PME B2B de la banlieue sud de Lille.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ronchin (59). Nous accompagnons TPE et PME : prestataires logistiques et transport, commerces de proximité, artisans du bâtiment, professions libérales et PME B2B de la banlieue sud de Lille.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ronchin (59). Nous accompagnons TPE et PME : prestataires logistiques et transport, commerces de proximité, artisans du bâtiment, professions libérales et PME B2B de la banlieue sud de Lille.",
   seoHook: "logistique transport & artisanat bâtiment",
   ecosystemFr:
     "Ronchin est une commune périurbaine de la banlieue sud de Lille (MEL), stratégiquement située au carrefour des autoroutes A1 et A25. L'économie locale repose sur un tissu de TPE/PME diversifié : zones d'activités logistiques et transport (proximité MIN de Lomme et plateformes A1), commerces de proximité, artisanat du bâtiment, professions libérales et prestataires B2B au service de la métropole lilloise. L'hippodrome de Ronchin contribue à l'attractivité événementielle de la commune.",
@@ -48,12 +48,12 @@ export const RONCHIN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Ronchin et dans la banlieue sud de Lille ?",
-      a: "Oui, Axion-IA intervient à Ronchin et dans toute la banlieue sud de Lille (Faches-Thumesnil, Lezennes, Lesquin, Wattignies, Templemars). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Ronchin et dans la banlieue sud de Lille ?",
+      a: "Oui, Axion-IA.com intervient à Ronchin et dans toute la banlieue sud de Lille (Faches-Thumesnil, Lezennes, Lesquin, Wattignies, Templemars). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Tarifs audit IA à Ronchin  : quel budget prévoir ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de Ronchin et de l'agglomération lilloise sud, il identifie les cas d'usage IA à fort ROI pour votre activité (logistique, commerce, artisanat, professions libérales). Tarifs publics, sans engagement.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de Ronchin et de l'agglomération lilloise sud, il identifie les cas d'usage IA à fort ROI pour votre activité (logistique, commerce, artisanat, professions libérales). Tarifs publics, sans engagement.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Ronchin ?",

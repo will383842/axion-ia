@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_PERAY_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Péray (07), commune de l'Ardèche face à Valence (rive droite du Rhône), est réputée pour le vignoble AOC Saint-Péray (vins blancs effervescents et tranquilles, l'un des crus septentrionaux du Rhône). Proximité immédiate AOC Cornas. Tissu viticole, PME tertiaires, TPE artisans BTP, commerces. Axion-IA accompagne entreprises et indépendants.",
+    "Saint-Péray (07), commune de l'Ardèche face à Valence (rive droite du Rhône), est réputée pour le vignoble AOC Saint-Péray (vins blancs effervescents et tranquilles, l'un des crus septentrionaux du Rhône). Proximité immédiate AOC Cornas. Tissu viticole, PME tertiaires, TPE artisans BTP, commerces. Axion-IA.com accompagne entreprises et indépendants.",
   pitchEn:
-    "Saint-Péray (07), commune de l'Ardèche face à Valence (rive droite du Rhône), est réputée pour le vignoble AOC Saint-Péray (vins blancs effervescents et tranquilles, l'un des crus septentrionaux du Rhône). Proximité immédiate AOC Cornas. Tissu viticole, PME tertiaires, TPE artisans BTP, commerces. Axion-IA accompagne entreprises et indépendants.",
+    "Saint-Péray (07), commune de l'Ardèche face à Valence (rive droite du Rhône), est réputée pour le vignoble AOC Saint-Péray (vins blancs effervescents et tranquilles, l'un des crus septentrionaux du Rhône). Proximité immédiate AOC Cornas. Tissu viticole, PME tertiaires, TPE artisans BTP, commerces. Axion-IA.com accompagne entreprises et indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Péray (07). Nous accompagnons tous types d'activités : viticulteurs AOC Saint-Péray / Cornas, acteurs oenotourisme, PME tertiaires, TPE artisans BTP, commerçants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Péray (07). Nous accompagnons tous types d'activités : viticulteurs AOC Saint-Péray / Cornas, acteurs oenotourisme, PME tertiaires, TPE artisans BTP, commerçants et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Péray (07). Nous accompagnons tous types d'activités : viticulteurs AOC Saint-Péray / Cornas, acteurs oenotourisme, PME tertiaires, TPE artisans BTP, commerçants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Péray (07). Nous accompagnons tous types d'activités : viticulteurs AOC Saint-Péray / Cornas, acteurs oenotourisme, PME tertiaires, TPE artisans BTP, commerçants et services aux entreprises.",
   seoHook: "viticulture saint-péray & oenotourisme crus",
   ecosystemFr:
     "Saint-Péray est face à Valence (rive droite Rhône). Vignoble AOC Saint-Péray (vins blancs effervescents/tranquilles, cru septentrional Rhône), proximité AOC Cornas (rouge). Tissu viticole, oenotourisme, PME tertiaires, TPE artisanat BTP, commerces.",
@@ -48,8 +48,8 @@ export const SAINT_PERAY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Péray et crus septentrionaux ?",
-      a: "Oui, Axion-IA intervient à Saint-Péray et tous les crus septentrionaux rive droite (Cornas limitrophe, Tournon-sur-Rhône, Saint-Joseph). Valence face rive. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Péray et crus septentrionaux ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Péray et tous les crus septentrionaux rive droite (Cornas limitrophe, Tournon-sur-Rhône, Saint-Joseph). Valence face rive. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les viticulteurs AOC Saint-Péray/Cornas ?",

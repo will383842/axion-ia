@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FLINES_LEZ_RACHES_COPY: VilleCopy = {
   pitchFr:
-    "Flines-lez-Râches (59), commune de la Pévèle au sud-est de Douai, entre Orchies et Marchiennes. Tissu économique : TPE et PME agricoles et agroalimentaires de la plaine pévéloise, artisanat, commerce de proximité, services aux entreprises du Douaisis, logistique liée à l'axe autoroutier A23. Axion-IA y intervient pour tous types d'activités du bassin douaisien et de la Pévèle.",
+    "Flines-lez-Râches (59), commune de la Pévèle au sud-est de Douai, entre Orchies et Marchiennes. Tissu économique : TPE et PME agricoles et agroalimentaires de la plaine pévéloise, artisanat, commerce de proximité, services aux entreprises du Douaisis, logistique liée à l'axe autoroutier A23. Axion-IA.com y intervient pour tous types d'activités du bassin douaisien et de la Pévèle.",
   pitchEn:
-    "Flines-lez-Râches (59), commune de la Pévèle au sud-est de Douai, entre Orchies et Marchiennes. Tissu économique : TPE et PME agricoles et agroalimentaires de la plaine pévéloise, artisanat, commerce de proximité, services aux entreprises du Douaisis, logistique liée à l'axe autoroutier A23. Axion-IA y intervient pour tous types d'activités du bassin douaisien et de la Pévèle.",
+    "Flines-lez-Râches (59), commune de la Pévèle au sud-est de Douai, entre Orchies et Marchiennes. Tissu économique : TPE et PME agricoles et agroalimentaires de la plaine pévéloise, artisanat, commerce de proximité, services aux entreprises du Douaisis, logistique liée à l'axe autoroutier A23. Axion-IA.com y intervient pour tous types d'activités du bassin douaisien et de la Pévèle.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Flines-lez-Râches (59). Nous accompagnons TPE et PME : exploitations agricoles et PME agroalimentaires de la Pévèle, artisans, commerçants, prestataires de services B2B du bassin douaisien et professions libérales.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Flines-lez-Râches (59). Nous accompagnons TPE et PME : exploitations agricoles et PME agroalimentaires de la Pévèle, artisans, commerçants, prestataires de services B2B du bassin douaisien et professions libérales.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Flines-lez-Râches (59). Nous accompagnons TPE et PME : exploitations agricoles et PME agroalimentaires de la Pévèle, artisans, commerçants, prestataires de services B2B du bassin douaisien et professions libérales.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Flines-lez-Râches (59). Nous accompagnons TPE et PME : exploitations agricoles et PME agroalimentaires de la Pévèle, artisans, commerçants, prestataires de services B2B du bassin douaisien et professions libérales.",
   seoHook: "bassin douaisien et",
   ecosystemFr:
     "Flines-lez-Râches est une commune rurale de la Pévèle, entre Douai (15 min) et Orchies (10 min). L'économie locale est portée par les exploitations agricoles et PME agroalimentaires de la plaine pévéloise (cultures céréalières, betteraves, maraîchage), l'artisanat du bâtiment, le commerce de bourg et les services aux entreprises irriguant le Douaisis. L'axe autoroutier A23 (Lille-Valenciennes) favorise la logistique et les échanges régionaux.",
@@ -48,8 +48,8 @@ export const FLINES_LEZ_RACHES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Flines-lez-Râches et dans la Pévèle ?",
-      a: "Oui, Axion-IA intervient à Flines-lez-Râches et dans toute la Pévèle (Orchies, Marchiennes, Coutiches, Râches) ainsi que le bassin douaisien (Douai, Sin-le-Noble, Lambres-lez-Douai). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Flines-lez-Râches et dans la Pévèle ?",
+      a: "Oui, Axion-IA.com intervient à Flines-lez-Râches et dans toute la Pévèle (Orchies, Marchiennes, Coutiches, Râches) ainsi que le bassin douaisien (Douai, Sin-le-Noble, Lambres-lez-Douai). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les exploitations agricoles et PME agroalimentaires ?",
@@ -57,7 +57,7 @@ export const FLINES_LEZ_RACHES_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Flines-lez-Râches  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de la Pévèle et du Douaisis, il identifie les cas d'usage IA à fort ROI pour votre activité (agriculture, agroalimentaire, artisanat, commerce, services B2B). Tarifs publics, sans engagement.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de la Pévèle et du Douaisis, il identifie les cas d'usage IA à fort ROI pour votre activité (agriculture, agroalimentaire, artisanat, commerce, services B2B). Tarifs publics, sans engagement.",
     },
     {
       q: "Quels services IA pour les artisans et commerçants de la Pévèle ?",

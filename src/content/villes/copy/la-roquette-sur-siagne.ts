@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_ROQUETTE_SUR_SIAGNE_COPY: VilleCopy = {
   pitchFr:
-    "La Roquette-sur-Siagne (06), dans la vallée de la Siagne entre Cannes et Grasse, est une commune résidentielle et artisanale de l'arrière-pays cannois. Tissu TPE/PME artisanat BTP, commerces de proximité, services aux entreprises, professions libérales et petite industrie. Axion-IA accompagne entreprises et indépendants.",
+    "La Roquette-sur-Siagne (06), dans la vallée de la Siagne entre Cannes et Grasse, est une commune résidentielle et artisanale de l'arrière-pays cannois. Tissu TPE/PME artisanat BTP, commerces de proximité, services aux entreprises, professions libérales et petite industrie. Axion-IA.com accompagne entreprises et indépendants.",
   pitchEn:
-    "La Roquette-sur-Siagne (06), dans la vallée de la Siagne entre Cannes et Grasse, est une commune résidentielle et artisanale de l'arrière-pays cannois. Tissu TPE/PME artisanat BTP, commerces de proximité, services aux entreprises, professions libérales et petite industrie. Axion-IA accompagne entreprises et indépendants.",
+    "La Roquette-sur-Siagne (06), dans la vallée de la Siagne entre Cannes et Grasse, est une commune résidentielle et artisanale de l'arrière-pays cannois. Tissu TPE/PME artisanat BTP, commerces de proximité, services aux entreprises, professions libérales et petite industrie. Axion-IA.com accompagne entreprises et indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Roquette-sur-Siagne (06). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, professions libérales, PME services et petites industries de l'arrière-pays cannois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Roquette-sur-Siagne (06). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, professions libérales, PME services et petites industries de l'arrière-pays cannois.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Roquette-sur-Siagne (06). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, professions libérales, PME services et petites industries de l'arrière-pays cannois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Roquette-sur-Siagne (06). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, professions libérales, PME services et petites industries de l'arrière-pays cannois.",
   seoHook: "petite industrie",
   ecosystemFr:
     "La Roquette-sur-Siagne est une commune de l'arrière-pays cannois, traversée par la Siagne. Tissu d'artisans BTP, petite industrie, commerces de proximité et professions libérales. Cadre résidentiel prisé entre Cannes (10 min) et Grasse (15 min). Zone artisanale active avec PME diversifiées.",
@@ -48,8 +48,8 @@ export const LA_ROQUETTE_SUR_SIAGNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à La Roquette-sur-Siagne ?",
-      a: "Oui, Axion-IA intervient à La Roquette-sur-Siagne et dans toute la vallée de la Siagne (Pégomas, Mouans-Sartoux, Auribeau-sur-Siagne).",
+      q: "Axion-IA.com intervient-il à La Roquette-sur-Siagne ?",
+      a: "Oui, Axion-IA.com intervient à La Roquette-sur-Siagne et dans toute la vallée de la Siagne (Pégomas, Mouans-Sartoux, Auribeau-sur-Siagne).",
     },
     {
       q: "Travaillez-vous avec les TPE artisans BTP de la commune ?",
@@ -64,7 +64,7 @@ export const LA_ROQUETTE_SUR_SIAGNE_COPY: VilleCopy = {
       a: "Pour les professions libérales et commerces de La Roquette-sur-Siagne, nous proposons : automatisation secrétariat, agents IA client, gestion stocks, CRM augmenté, classification documents. Audit sur place {{price:audit-flash|flat}} ou coaching 1-to-1.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à La Roquette-sur-Siagne ?",
+      q: "Comment se déroule une mission Axion-IA.com à La Roquette-sur-Siagne ?",
       a: "Nous intervenons partout en France, sur place ou à distance. Formats flexibles : demi-journée audit, journée intervention, mission implémentation multi-semaines.",
     },
   ],

@@ -19,7 +19,7 @@ export function faqMemoIsere(p: Chiffres): QuestionReponse[] {
     },
     {
       question: `Faut-il habiter en Isère ?`,
-      reponse: `Non. Les apporteurs d’affaires d’Axion-IA présentent la Journée IA à des dirigeants qu’ils connaissent, partout en France ; la journée a lieu dans les locaux de l’entreprise.`,
+      reponse: `Non. Les apporteurs d’affaires d’Axion-IA.com présentent la Journée IA à des dirigeants qu’ils connaissent, partout en France ; la journée a lieu dans les locaux de l’entreprise.`,
     },
     {
       question: `Faut-il connaître l’IA ?`,
@@ -27,7 +27,7 @@ export function faqMemoIsere(p: Chiffres): QuestionReponse[] {
     },
     {
       question: `Faut-il un statut ?`,
-      reponse: `Oui : vous intervenez comme indépendant (micro-entreprise ou société) avec un SIREN actif. Vous n’êtes pas salarié d’Axion-IA. Sans SIREN, nous vous expliquons comment créer une micro-entreprise en quelques jours.`,
+      reponse: `Oui : vous intervenez comme indépendant (micro-entreprise ou société) avec un SIREN actif. Vous n’êtes pas salarié d’Axion-IA.com. Sans SIREN, nous vous expliquons comment créer une micro-entreprise en quelques jours.`,
     },
     {
       question: `Combien puis-je gagner ?`,

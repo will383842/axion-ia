@@ -1,4 +1,4 @@
-// Les 5 leviers de visibilité offerts aux clients Axion-IA, en BANDEAUX IMAGE
+// Les 5 leviers de visibilité offerts aux clients Axion-IA.com, en BANDEAUX IMAGE
 // alternés (parité image/texte). Server Component. Photos Unsplash réelles
 // (manifeste `visibilite-entreprise-unsplash.ts`, download-trigger CGU §6 + crédit).
 //
@@ -36,11 +36,11 @@ export function VisibiliteBenefits({ isFr }: { isFr: boolean }): ReactNode {
         ? "Un podcast avec votre dirigeant ou un collaborateur"
         : "A podcast with your executive or an employee",
       body: isFr
-        ? "Un échange authentique entre un expert Axion-IA et vous, monté et diffusé sur nos canaux. Vous partagez votre vision et votre transformation par l'IA — un contenu qui vous positionne en référence de votre secteur et humanise votre marque."
-        : "An authentic conversation between an Axion-IA expert and you, edited and shared on our channels. You share your vision and your AI transformation — content that positions you as a reference in your sector and humanises your brand.",
+        ? "Un échange authentique entre un expert Axion-IA.com et vous, monté et diffusé sur nos canaux. Vous partagez votre vision et votre transformation par l'IA — un contenu qui vous positionne en référence de votre secteur et humanise votre marque."
+        : "An authentic conversation between an Axion-IA.com expert and you, edited and shared on our channels. You share your vision and your AI transformation — content that positions you as a reference in your sector and humanises your brand.",
       alt: isFr
         ? "Micro de studio sur pied articulé, sur fond sombre : prise de son d'un podcast"
-        : "Recording a corporate podcast — the executive shares their AI transformation with Axion-IA",
+        : "Recording a corporate podcast — the executive shares their AI transformation with Axion-IA.com",
     },
     {
       slot: "interview",
@@ -53,7 +53,7 @@ export function VisibiliteBenefits({ isFr }: { isFr: boolean }): ReactNode {
         : "We give the floor to your willing teams: sincere video testimonials that value your employees, build strong social proof and strengthen your employer brand.",
       alt: isFr
         ? "Un interviewé en chemise bleue et casque audio face à une caméra, un autre participant casqué à droite, lumière de studio"
-        : "Video interview of a client-company employee — testimonial filmed by Axion-IA",
+        : "Video interview of a client-company employee — testimonial filmed by Axion-IA.com",
     },
     {
       slot: "page",
@@ -83,7 +83,7 @@ export function VisibiliteBenefits({ isFr }: { isFr: boolean }): ReactNode {
         : "A dofollow backlink from axion-ia.com passes domain authority to your site: better Google ranking, more organic traffic. A durable, rare SEO asset — most providers never offer it.",
       alt: isFr
         ? "Ordinateur portable affichant un tableau de bord de statistiques : courbes, chiffres clés et graphique en anneau"
-        : "SEO analytics dashboard — Axion-IA's dofollow backlink improves the client's ranking",
+        : "SEO analytics dashboard — Axion-IA.com's dofollow backlink improves the client's ranking",
     },
     {
       slot: "linkedin",
@@ -96,7 +96,7 @@ export function VisibiliteBenefits({ isFr }: { isFr: boolean }): ReactNode {
         : "We share your company with our B2B audience on LinkedIn: organic reach, awareness among executives and decision-makers, connections with our professional network.",
       alt: isFr
         ? "Plusieurs personnes consultent leur smartphone, mains au premier plan, arrière-plan flou"
-        : "LinkedIn share of a client company by Axion-IA — reach to a B2B decision-maker audience",
+        : "LinkedIn share of a client company by Axion-IA.com — reach to a B2B decision-maker audience",
     },
   ];
 

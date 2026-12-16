@@ -38,11 +38,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: `/centre-aide/categorie/${slug}`,
-    title: locale === "fr" ? `${label} · Aide Axion-IA` : `${label} · Axion-IA help`,
+    title: locale === "fr" ? `${label} · Aide Axion-IA.com` : `${label} · Axion-IA.com help`,
     description:
       locale === "fr"
-        ? `Articles d'aide Axion-IA dans la catégorie ${label}.`
-        : `Axion-IA help articles in the ${label} category.`,
+        ? `Articles d'aide Axion-IA.com dans la catégorie ${label}.`
+        : `Axion-IA.com help articles in the ${label} category.`,
     alternates: {
       fr: `/centre-aide/categorie/${slug}`,
       en: `/help/category/${slug}`,
@@ -63,9 +63,9 @@ export default async function HelpCategoryPage({ params }: Props) {
   const collectionJsonLd = buildCollectionPageJsonLd({
     locale: loc,
     path: `/centre-aide/categorie/${slug}`,
-    name: `${label} — ${isFr ? "Aide Axion-IA" : "Axion-IA help"}`,
+    name: `${label} — ${isFr ? "Aide Axion-IA.com" : "Axion-IA.com help"}`,
     inLanguage: locale,
-    isPartOf: { "@type": "WebSite", name: "Axion-IA", url: SITE_URL },
+    isPartOf: { "@type": "WebSite", name: "Axion-IA.com", url: SITE_URL },
     speakable: { selectors: ["[data-aeo='category-desc']"] },
     hasPart: articles.map((a) => ({
       "@type": "Article",

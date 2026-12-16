@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const WINGLES_COPY: VilleCopy = {
   pitchFr:
-    "Wingles (62), commune du bassin minier du Pas-de-Calais entre Lens et La Bassée, accueille TPE artisanales, commerces, PME de services et professions libérales. Axion-IA collabore avec toutes les structures locales du bassin minier.",
+    "Wingles (62), commune du bassin minier du Pas-de-Calais entre Lens et La Bassée, accueille TPE artisanales, commerces, PME de services et professions libérales. Axion-IA.com collabore avec toutes les structures locales du bassin minier.",
   pitchEn:
-    "Wingles (62), commune du bassin minier du Pas-de-Calais entre Lens et La Bassée, accueille TPE artisanales, commerces, PME de services et professions libérales. Axion-IA collabore avec toutes les structures locales du bassin minier.",
+    "Wingles (62), commune du bassin minier du Pas-de-Calais entre Lens et La Bassée, accueille TPE artisanales, commerces, PME de services et professions libérales. Axion-IA.com collabore avec toutes les structures locales du bassin minier.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Wingles (62). Nous accompagnons TPE artisanales, PME de services, commerçants et professions libérales du bassin minier. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Wingles (62). Nous accompagnons TPE artisanales, PME de services, commerçants et professions libérales du bassin minier. Audit sur place sur mesure, intervention sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Wingles (62). Nous accompagnons TPE artisanales, PME de services, commerçants et professions libérales du bassin minier. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Wingles (62). Nous accompagnons TPE artisanales, PME de services, commerçants et professions libérales du bassin minier. Audit sur place sur mesure, intervention sur site ou en visio.",
   seoHook: "commerce détail & professions libérales",
   ecosystemFr:
     "Wingles est une commune du bassin minier entre Lens et La Bassée, en reconversion économique. Tissu de TPE artisanales BTP, commerces de proximité, PME de services et professions libérales. Proximité de zones logistiques et industrielles du secteur Lens-Hénin.",
@@ -48,12 +48,12 @@ export const WINGLES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Wingles ?",
-      a: "Oui, Axion-IA intervient à Wingles et dans tout le bassin minier (Lens, Vendin-le-Vieil, Mazingarbe, La Bassée). Déplacements sur site ou sessions en visio.",
+      q: "Axion-IA.com intervient-il à Wingles ?",
+      a: "Oui, Axion-IA.com intervient à Wingles et dans tout le bassin minier (Lens, Vendin-le-Vieil, Mazingarbe, La Bassée). Déplacements sur site ou sessions en visio.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Wingles  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME du bassin minier. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME du bassin minier. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous les artisans de Wingles ?",

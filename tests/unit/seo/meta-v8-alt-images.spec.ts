@@ -1,3 +1,4 @@
+import { altCarte } from "@/lib/images/cartes";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -64,12 +65,11 @@ describe("V8 · alt des cartes de formation", () => {
 describe("V8 · alt des aperçus /appel et /guide-ia", () => {
   const lire = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
   it("/appel et /guide-ia déclarent l'alt retenu", () => {
-    expect(lire("src/app/[locale]/appel/page.tsx")).toContain(
-      "Williams Jullin, fondateur d'Axion-IA, et l'invitation : Parlons de votre projet IA, ",
-    );
-    expect(lire("src/app/[locale]/guide-ia/page.tsx")).toContain(
-      "Guide IA 2026 gratuit : couverture du guide PDF de 40 pages pour les dirigeants",
-    );
+    // Lot 4 : l'alt est celui de la carte du système d'images (il dit ce qu'on voit).
+    expect(lire("src/app/[locale]/appel/page.tsx")).toContain('partageCarte("diagnostic-ia"');
+    expect(lire("src/app/[locale]/guide-ia/page.tsx")).toContain('partageCarte("guide-ia"');
+    expect(altCarte("diagnostic-ia")).toContain("Parlons de votre projet IA");
+    expect(altCarte("guide-ia")).toContain("Guide PDF");
   });
 });
 

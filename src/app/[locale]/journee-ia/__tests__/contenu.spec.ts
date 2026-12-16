@@ -281,7 +281,7 @@ describe("Journée IA — contenu.ts", () => {
   it("garde la meta description sous le plafond, titre compris", () => {
     // Le cliquet `meta-description-longueur.spec.ts` ne mesure pas une valeur calculée.
     expect(remplacerJetons(DESCRIPTION_META).length).toBeLessThanOrEqual(META_DESCRIPTION_MAX);
-    expect(TITRE).toBe("Journée IA : vos gains chiffrés, dans vos locaux · Axion-IA");
+    expect(TITRE).toBe("Journée IA : gains chiffrés, dans vos locaux · Axion-IA.com");
     expect(TITRE.length).toBeLessThanOrEqual(60);
   });
 

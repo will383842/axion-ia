@@ -8,6 +8,7 @@
 
 import { taillePourPrompt } from "@/server/content-gen/brand/positionnement";
 import { generate as routerGenerate } from "../providers/provider-router";
+import { maxTokensChemin } from "../providers/blog-claude-budgets";
 import { hashPrompt } from "../provenance/provenance-logger";
 import { retrieve as kbRetrieve } from "../kb-client";
 import { computeReadabilityFr } from "../quality/readability";
@@ -21,6 +22,7 @@ import { checkDoctrine } from "../quality/doctrine-check";
 import { evaluateSoft404 } from "../quality/soft-404-gate";
 import { sanitizeContentGenHtml } from "../shared/html-sanitizer";
 import { parseLlmJson } from "../shared/parse-llm-json";
+import { generateAvecRelance } from "../shared/relance-sortie";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
 import { logStep } from "../shared/generation-log";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
@@ -121,6 +123,8 @@ export const faqStandaloneGenerator: Generator = {
 
     let iteration = 0;
     let accumulatedCostUsd = 0;
+    // Lot CG-L23 : dernière sortie restée coupée après relances → relecture humaine.
+    let sortieTronquee = false;
     let lastOutput = "";
     type FaqStandaloneParsed = {
       title: string;
@@ -167,18 +171,23 @@ ${sectionChiffresVerifies()}
         SYSTEM_PROMPT + getIntentPromptAddendum(input.targetSearchIntent) + userPrompt,
       );
 
-      const llmResult = await routerGenerate({
-        jobId: input.jobId,
-        contentType: "faq_standalone",
-        role: "text",
-        blogClaudeRole: "court",
-        systemPrompt: SYSTEM_PROMPT + getIntentPromptAddendum(input.targetSearchIntent),
-        userPrompt,
-        maxTokens: 5000,
-        temperature: 0.6,
-      });
+      const llmResult = await generateAvecRelance(
+        routerGenerate,
+        {
+          jobId: input.jobId,
+          contentType: "faq_standalone",
+          role: "text",
+          blogClaudeRole: "court",
+          systemPrompt: SYSTEM_PROMPT + getIntentPromptAddendum(input.targetSearchIntent),
+          userPrompt,
+          maxTokens: maxTokensChemin("faq_standalone", 5000, 12_500),
+          temperature: 0.6,
+        },
+        { controleMeta: true, coutDejaEngageUsd: accumulatedCostUsd },
+      );
 
       accumulatedCostUsd += llmResult.costUsd;
+
       lastTokensInput = llmResult.tokensInput;
       lastTokensOutput = llmResult.tokensOutput;
       lastCitations = llmResult.citations ?? [];
@@ -187,6 +196,7 @@ ${sectionChiffresVerifies()}
 
       try {
         parsed = parseLlmJson<FaqStandaloneParsed>(lastOutput);
+        sortieTronquee = llmResult.tronque === true;
       } catch {
         prevFeedback =
           "La réponse précédente n'était pas du JSON valide. Retourne UNIQUEMENT un objet JSON valide.";
@@ -343,6 +353,7 @@ ${sectionChiffresVerifies()}
       wordCount,
       readingTimeMinutes,
       totalTokens: lastTokensInput + lastTokensOutput,
+      ...(sortieTronquee ? { sortieTronquee: true } : {}),
       totalCostUsd: accumulatedCostUsd,
       citations: lastCitations,
       promptHash: lastPromptHash,

@@ -72,8 +72,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: `/faq/par-thematique/${categorie}`,
     title: isFr
-      ? (cat.titreMeta ?? `FAQ ${cat.labelFr} · Questions fréquentes · Axion-IA`)
-      : `${cat.labelEn} FAQ · Frequently asked questions · Axion-IA`,
+      ? (cat.titreMeta ?? `FAQ ${cat.labelFr} · Questions fréquentes · Axion-IA.com`)
+      : `${cat.labelEn} FAQ · Frequently asked questions · Axion-IA.com`,
     description: isFr ? (cat.descriptionMeta ?? cat.descFr) : cat.descEn,
   });
   const items = visibleCategoryFaqs(await listFaqsByCategory(categorie));
@@ -133,7 +133,7 @@ export default async function FaqCategoryPage({ params }: Props) {
   const itemListJsonLd = buildItemListJsonLd({
     locale: loc,
     path: `/faq/par-thematique/${categorie}`,
-    name: isFr ? `FAQ ${cat.labelFr} — Axion-IA` : `${cat.labelEn} FAQ — Axion-IA`,
+    name: isFr ? `FAQ ${cat.labelFr} — Axion-IA.com` : `${cat.labelEn} FAQ — Axion-IA.com`,
     items: items.slice(0, SCHEMA_MAX).map((it, i) => ({
       url: `${SITE_URL}/${locale}/faq/${it.id}`,
       name: it.question,
@@ -149,7 +149,7 @@ export default async function FaqCategoryPage({ params }: Props) {
   const collectionPageJsonLd = buildCollectionPageJsonLd({
     locale: loc,
     path: `/faq/par-thematique/${categorie}`,
-    name: isFr ? `FAQ ${cat.labelFr} — Axion-IA` : `${cat.labelEn} FAQ — Axion-IA`,
+    name: isFr ? `FAQ ${cat.labelFr} — Axion-IA.com` : `${cat.labelEn} FAQ — Axion-IA.com`,
     description: catDesc,
     speakable: true,
     extra: {

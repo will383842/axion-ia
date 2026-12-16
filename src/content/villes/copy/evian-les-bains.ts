@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const EVIAN_LES_BAINS_COPY: VilleCopy = {
   pitchFr:
-    "Évian-les-Bains (74), station thermale et lacustre de Haute-Savoie sur les rives du lac Léman, est mondialement connue pour ses eaux minérales. Tissu thermalisme et eau minérale, tourisme lacustre prestige, hôtellerie de luxe, TPE commerces, événementiel (golf, congrès). Axion-IA y intervient pour tous types d'activités.",
+    "Évian-les-Bains (74), station thermale et lacustre de Haute-Savoie sur les rives du lac Léman, est mondialement connue pour ses eaux minérales. Tissu thermalisme et eau minérale, tourisme lacustre prestige, hôtellerie de luxe, TPE commerces, événementiel (golf, congrès). Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Évian-les-Bains (74), station thermale et lacustre de Haute-Savoie sur les rives du lac Léman, est mondialement connue pour ses eaux minérales. Tissu thermalisme et eau minérale, tourisme lacustre prestige, hôtellerie de luxe, TPE commerces, événementiel (golf, congrès). Axion-IA y intervient pour tous types d'activités.",
+    "Évian-les-Bains (74), station thermale et lacustre de Haute-Savoie sur les rives du lac Léman, est mondialement connue pour ses eaux minérales. Tissu thermalisme et eau minérale, tourisme lacustre prestige, hôtellerie de luxe, TPE commerces, événementiel (golf, congrès). Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Évian-les-Bains (74). Nous accompagnons TPE et PME : acteurs thermalisme et eau minérale, hôteliers de luxe lac Léman, commerçants, organisateurs événementiel (golf, congrès), prestataires tourisme prestige.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Évian-les-Bains (74). Nous accompagnons TPE et PME : acteurs thermalisme et eau minérale, hôteliers de luxe lac Léman, commerçants, organisateurs événementiel (golf, congrès), prestataires tourisme prestige.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Évian-les-Bains (74). Nous accompagnons TPE et PME : acteurs thermalisme et eau minérale, hôteliers de luxe lac Léman, commerçants, organisateurs événementiel (golf, congrès), prestataires tourisme prestige.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Évian-les-Bains (74). Nous accompagnons TPE et PME : acteurs thermalisme et eau minérale, hôteliers de luxe lac Léman, commerçants, organisateurs événementiel (golf, congrès), prestataires tourisme prestige.",
   seoHook: "thermalisme eau & tourisme lacustre",
   ecosystemFr:
     "Évian-les-Bains est une station thermale et lacustre prestigieuse sur le lac Léman, mondialement connue pour ses eaux minérales. Tissu thermalisme (thermes, cures), hôtellerie de luxe (Royal, Ermitage), tourisme lacustre prestige, événementiel haut de gamme (golf, congrès), TPE commerces.",
@@ -48,7 +48,7 @@ export const EVIAN_LES_BAINS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Évian-les-Bains et bord du lac Léman ?",
+      q: "Axion-IA.com intervient-il à Évian-les-Bains et bord du lac Léman ?",
       a: "Oui. Nous intervenons à Évian-les-Bains et dans tout le Chablais (Thonon-les-Bains), sur site.",
     },
     {

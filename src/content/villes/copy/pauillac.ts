@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PAUILLAC_COPY: VilleCopy = {
   pitchFr:
-    "Pauillac (33), capitale des premiers crus classés du Médoc (Latour, Lafite Rothschild, Mouton Rothschild), est le coeur viticole le plus prestigieux de Bordeaux. Axion-IA y déploie son expertise pour toutes les organisations : domaines viticoles grands crus, oenotourisme, commerces, artisans BTP et professions libérales du Médoc.",
+    "Pauillac (33), capitale des premiers crus classés du Médoc (Latour, Lafite Rothschild, Mouton Rothschild), est le coeur viticole le plus prestigieux de Bordeaux. Axion-IA.com y déploie son expertise pour toutes les organisations : domaines viticoles grands crus, oenotourisme, commerces, artisans BTP et professions libérales du Médoc.",
   pitchEn:
-    "Pauillac (33), capitale des premiers crus classés du Médoc (Latour, Lafite Rothschild, Mouton Rothschild), est le coeur viticole le plus prestigieux de Bordeaux. Axion-IA y déploie son expertise pour toutes les organisations : domaines viticoles grands crus, oenotourisme, commerces, artisans BTP et professions libérales du Médoc.",
+    "Pauillac (33), capitale des premiers crus classés du Médoc (Latour, Lafite Rothschild, Mouton Rothschild), est le coeur viticole le plus prestigieux de Bordeaux. Axion-IA.com y déploie son expertise pour toutes les organisations : domaines viticoles grands crus, oenotourisme, commerces, artisans BTP et professions libérales du Médoc.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pauillac (33). Nous accompagnons TPE et PME du Médoc viticole : domaines grands crus et crus bourgeois, oenotourisme, commerçants de bourg, artisans BTP et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pauillac (33). Nous accompagnons TPE et PME du Médoc viticole : domaines grands crus et crus bourgeois, oenotourisme, commerçants de bourg, artisans BTP et professions libérales. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pauillac (33). Nous accompagnons TPE et PME du Médoc viticole : domaines grands crus et crus bourgeois, oenotourisme, commerçants de bourg, artisans BTP et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pauillac (33). Nous accompagnons TPE et PME du Médoc viticole : domaines grands crus et crus bourgeois, oenotourisme, commerçants de bourg, artisans BTP et professions libérales. Audit sur place sur mesure.",
   seoHook: "viticulture grands & oenotourisme luxe",
   ecosystemFr:
     "Pauillac est la capitale viticole du Haut-Médoc, abritant trois des cinq premiers crus classés 1855. Oenotourisme de luxe, port de plaisance sur la Gironde, commerces de bourg, artisanat et professions libérales. Accès D2 (route des châteaux) et estuaire de la Gironde.",
@@ -48,8 +48,8 @@ export const PAUILLAC_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Pauillac et dans le Médoc viticole ?",
-      a: "Oui, Axion-IA intervient à Pauillac et dans tout le Médoc (Saint-Julien, Saint-Estèphe, Margaux, Lesparre-Médoc). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Pauillac et dans le Médoc viticole ?",
+      a: "Oui, Axion-IA.com intervient à Pauillac et dans tout le Médoc (Saint-Julien, Saint-Estèphe, Margaux, Lesparre-Médoc). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour un domaine viticole à Pauillac ?",

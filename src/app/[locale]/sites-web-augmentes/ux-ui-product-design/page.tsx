@@ -26,8 +26,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: isFr ? c.pathFr : c.pathEn,
     title: isFr
-      ? "Design UX/UI & product design sur mesure · Axion-IA"
-      : "Bespoke UX/UI & product design · Axion-IA",
+      ? "Design UX/UI & product design sur mesure · Axion-IA.com"
+      : "Bespoke UX/UI & product design · Axion-IA.com",
     description: isFr
       ? "Agence UX/UI : recherche utilisateur, wireframes, design system, maquettes Figma et prototype testable pour sites, apps et plateformes SaaS. Devis 48 h."
       : "UX/UI agency: user research, wireframes, design system, Figma mockups and testable prototype for websites, apps and SaaS platforms. 48 h quote.",

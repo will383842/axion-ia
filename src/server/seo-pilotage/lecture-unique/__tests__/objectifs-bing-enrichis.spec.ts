@@ -29,9 +29,14 @@ function db(sur: Partial<Record<string, unknown>> = {}): LecteurObjectifs {
 const ligne = async (d: LecteurObjectifs, cle: string) =>
   (await lireObjectifs(d, MAINTENANT)).lignes.find((l) => l.cle === cle)!;
 
+const ANTERIEURE = "2026-12-21";
 const bing = (semaines: string[], clics = 100) => ({
   bingPageSemaine: {
-    findMany: vi.fn().mockImplementation(async ({ where }) => {
+    findMany: vi.fn().mockImplementation(async ({ where, orderBy }) => {
+      if (!where && orderBy) {
+        const t = [...semaines].sort();
+        return t.slice(0, 1).map((s) => ({ semaine: new Date(`${s}T00:00:00Z`) }));
+      }
       const demandees = (where.semaine.in as Date[]).map((x) => x.toISOString().slice(0, 10));
       return semaines
         .filter((s) => demandees.includes(s))
@@ -42,16 +47,21 @@ const bing = (semaines: string[], clics = 100) => ({
 
 describe("lireBingClics (via lireObjectifs)", () => {
   it("semaines entières toutes présentes : somme ramenée à 4 semaines", async () => {
-    const b = await ligne(db(bing(LUNDIS)), "bing-clics");
+    const b = await ligne(db(bing([ANTERIEURE, ...LUNDIS])), "bing-clics");
     expect(b.actuelle).toBe(400); // 3 × 100 × 28 / 21
   });
+  it("la plus ancienne semaine du relevé est peut-être partielle : elle ne compte pas comme complète", async () => {
+    const b = await ligne(db(bing(LUNDIS)), "bing-clics");
+    expect(b.actuelle).toBeNull();
+    expect(b.feu).toBe("indisponible");
+  });
   it("une semaine manquante : indisponible, jamais une somme partielle", async () => {
-    const b = await ligne(db(bing(["2026-12-28", "2027-01-11"])), "bing-clics");
+    const b = await ligne(db(bing([ANTERIEURE, "2026-12-28", "2027-01-11"])), "bing-clics");
     expect(b.actuelle).toBeNull();
     expect(b.feu).toBe("indisponible");
   });
   it("la semaine coupée par la fin de fenêtre ne compte pas", async () => {
-    const avec = await ligne(db(bing([...LUNDIS, "2027-01-18"])), "bing-clics");
+    const avec = await ligne(db(bing([ANTERIEURE, ...LUNDIS, "2027-01-18"])), "bing-clics");
     expect(avec.actuelle).toBe(400);
   });
   it("relevé qui ne remonte pas assez loin : fenêtres anciennes indisponibles, pas « recule »", async () => {

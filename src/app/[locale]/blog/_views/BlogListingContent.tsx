@@ -31,11 +31,11 @@ export const HUB_H1_FR = "L’IA expliquée aux dirigeants de PME et de TPE";
  * dans `CollectionPage.abstract` et ciblé par `speakable`.
  */
 export const HUB_INTRO_FR =
-  "Le blog d’Axion-IA publie des guides, des analyses et des définitions pour aider les dirigeants de TPE et de PME, partout en France, à comprendre l’IA et à décider quoi en faire dans leur entreprise. Chaque article indique son auteur, son temps de lecture et sa date de mise à jour.";
+  "Le blog d’Axion-IA.com publie des guides, des analyses et des définitions pour aider les dirigeants de TPE et de PME, partout en France, à comprendre l’IA et à décider quoi en faire dans leur entreprise. Chaque article indique son auteur, son temps de lecture et sa date de mise à jour.";
 
 const HUB_H1_EN = "AI explained for SME and small-business leaders";
 const HUB_INTRO_EN =
-  "The Axion-IA blog publishes guides, analyses and definitions to help SME and small-business leaders across France understand artificial intelligence and decide what to do with it in their company. Articles are organised around Axion-IA’s five services: audit, training, implementation, coaching and websites. Every article shows its author, reading time and update date.";
+  "The Axion-IA.com blog publishes guides, analyses and definitions to help SME and small-business leaders across France understand artificial intelligence and decide what to do with it in their company. Articles are organised around Axion-IA.com’s five services: audit, training, implementation, coaching and websites. Every article shows its author, reading time and update date.";
 
 interface Prestation {
   readonly slug: string;
@@ -152,7 +152,7 @@ export function buildHubItemListJsonLd({ locale, page, posts, pageSize = 20 }: I
     "@context": "https://schema.org",
     "@type": "ItemList",
     "@id": `${SITE_URL}/${locale}${blogPagePath(page)}#itemlist`,
-    name: isFr ? "Articles du blog Axion-IA" : "Axion-IA blog articles",
+    name: isFr ? "Articles du blog Axion-IA.com" : "Axion-IA.com blog articles",
     inLanguage: locale,
     itemListOrder: "https://schema.org/ItemListUnordered",
     numberOfItems: posts.length,
@@ -198,8 +198,8 @@ export function BlogListingContent({
       ? HUB_INTRO_FR
       : HUB_INTRO_EN
     : isFr
-      ? `Page ${page} du blog Axion-IA : les articles plus anciens, du plus récent au plus ancien.`
-      : `Page ${page} of the Axion-IA blog: older articles, newest first.`;
+      ? `Page ${page} du blog Axion-IA.com : les articles plus anciens, du plus récent au plus ancien.`
+      : `Page ${page} of the Axion-IA.com blog: older articles, newest first.`;
 
   // Type explicite : sans lui, la branche « page N » infère des tableaux
   // `never[]` et l'accès aux groupes par prestation devient fragile.

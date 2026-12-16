@@ -14,16 +14,18 @@ const lire = (p: string) => readFileSync(p, "utf8");
 describe("titres Search Console", () => {
   it("Williams : titre court, marque en fin, description 150-160", () => {
     expect(WILLIAMS_TITRE_SEO.length).toBeLessThan(60);
-    expect(WILLIAMS_TITRE_SEO.endsWith("Axion-IA")).toBe(true);
+    expect(WILLIAMS_TITRE_SEO.endsWith("Axion-IA.com")).toBe(true);
     expect(WILLIAMS_META_DESCRIPTION.length).toBeGreaterThanOrEqual(150);
     expect(WILLIAMS_META_DESCRIPTION.length).toBeLessThanOrEqual(155);
   });
 
-  it("Auvergne-Rhône-Alpes : le titre porte « Formation IA » et « chez vous »", () => {
+  it("Auvergne-Rhône-Alpes : le titre porte « Formation IA » et la marque « Axion-IA.com »", () => {
     const r = REGIONS.find((x) => x.slug === "auvergne-rhone-alpes")!;
     const t = titreRegion(r);
     expect(t).toContain("Formation IA");
-    expect(t).toContain("chez vous");
+    // « , chez vous » ne tient plus avec la marque complète (« Axion-IA.com », +4 signes) : le
+    // titre le plus long de la chaîne qui tient dans 60 signes remplace l'ancien.
+    expect(t.endsWith("Axion-IA.com")).toBe(true);
     expect(t.length).toBeLessThanOrEqual(60);
   });
 

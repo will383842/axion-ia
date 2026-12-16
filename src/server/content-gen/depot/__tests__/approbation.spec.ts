@@ -121,7 +121,10 @@ describe("approuver.ts : arguments et câblage", () => {
 
   it("enfile la même file, la même charge et les mêmes options que le bouton de la console", () => {
     const io = readFileSync("src/server/content-gen/depot/approbation-io.ts", "utf8");
-    const bouton = readFileSync("src/server/actions/content-gen/review.ts", "utf8");
+    const bouton = readFileSync(
+      "src/server/content-gen/publication/enfiler-publication.ts",
+      "utf8",
+    );
     for (const s of [
       'new Queue("content-publish"',
       "CONTENT_GEN_JOB_OPTIONS",

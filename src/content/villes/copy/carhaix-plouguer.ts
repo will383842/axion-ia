@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CARHAIX_PLOUGUER_COPY: VilleCopy = {
   pitchFr:
-    "Carhaix-Plouguer (29), sous-préfecture du centre Finistère, est le bourg-centre du Poher et accueille chaque été le festival des Vieilles Charrues (plus grand festival de musique de France). Tissu TPE artisans, PME agroalimentaires, commerces, services publics et professions libérales. Axion-IA y travaille avec les organisations du territoire.",
+    "Carhaix-Plouguer (29), sous-préfecture du centre Finistère, est le bourg-centre du Poher et accueille chaque été le festival des Vieilles Charrues (plus grand festival de musique de France). Tissu TPE artisans, PME agroalimentaires, commerces, services publics et professions libérales. Axion-IA.com y travaille avec les organisations du territoire.",
   pitchEn:
-    "Carhaix-Plouguer (29), sous-préfecture du centre Finistère, est le bourg-centre du Poher et accueille chaque été le festival des Vieilles Charrues (plus grand festival de musique de France). Tissu TPE artisans, PME agroalimentaires, commerces, services publics et professions libérales. Axion-IA y travaille avec les organisations du territoire.",
+    "Carhaix-Plouguer (29), sous-préfecture du centre Finistère, est le bourg-centre du Poher et accueille chaque été le festival des Vieilles Charrues (plus grand festival de musique de France). Tissu TPE artisans, PME agroalimentaires, commerces, services publics et professions libérales. Axion-IA.com y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Carhaix-Plouguer (29). Nous accompagnons tous types d'activités: TPE artisans, PME agroalimentaires centre Finistère, commerçants, acteurs de l'événementiel (Vieilles Charrues), professions libérales et services. Audit sur place à",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Carhaix-Plouguer (29). Nous accompagnons tous types d'activités: TPE artisans, PME agroalimentaires centre Finistère, commerçants, acteurs de l'événementiel (Vieilles Charrues), professions libérales et services. Audit sur place à",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Carhaix-Plouguer (29). Nous accompagnons tous types d'activités: TPE artisans, PME agroalimentaires centre Finistère, commerçants, acteurs de l'événementiel (Vieilles Charrues), professions libérales et services. Audit sur place à",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Carhaix-Plouguer (29). Nous accompagnons tous types d'activités: TPE artisans, PME agroalimentaires centre Finistère, commerçants, acteurs de l'événementiel (Vieilles Charrues), professions libérales et services. Audit sur place à",
   seoHook: "agroalimentaire & événementiel tourisme",
   ecosystemFr:
     "Carhaix-Plouguer est la sous-préfecture du centre Finistère et le bourg-centre du Poher. La ville est mondialement connue pour le festival des Vieilles Charrues, plus grand festival de musique de France (280 000 festivaliers). Tissu économique: PME agroalimentaires (laiteries, filière porcine), TPE artisans BTP, commerces, services publics, professions libérales et tourisme événementiel.",
@@ -48,8 +48,8 @@ export const CARHAIX_PLOUGUER_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Carhaix-Plouguer et centre Finistère ?",
-      a: "Oui, Axion-IA intervient à Carhaix-Plouguer et tout le centre Finistère (Huelgoat, Châteauneuf-du-Faou, Pleyben, Rostrenen). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Carhaix-Plouguer et centre Finistère ?",
+      a: "Oui, Axion-IA.com intervient à Carhaix-Plouguer et tout le centre Finistère (Huelgoat, Châteauneuf-du-Faou, Pleyben, Rostrenen). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les PME agroalimentaires du Poher ?",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LONGUENEE_EN_ANJOU_COPY: VilleCopy = {
   pitchFr:
-    "Longuenée-en-Anjou (49), commune nouvelle au nord d'Angers, rassemble plus de 6 500 habitants dans un territoire semi-rural en croissance. Axion-IA répond aux besoins des activités professionnelles présentes : agriculture, artisanat, commerces, PME tertiaires et services de proximité.",
+    "Longuenée-en-Anjou (49), commune nouvelle au nord d'Angers, rassemble plus de 6 500 habitants dans un territoire semi-rural en croissance. Axion-IA.com répond aux besoins des activités professionnelles présentes : agriculture, artisanat, commerces, PME tertiaires et services de proximité.",
   pitchEn:
-    "Longuenée-en-Anjou (49), commune nouvelle au nord d'Angers, rassemble plus de 6 500 habitants dans un territoire semi-rural en croissance. Axion-IA répond aux besoins des activités professionnelles présentes : agriculture, artisanat, commerces, PME tertiaires et services de proximité.",
+    "Longuenée-en-Anjou (49), commune nouvelle au nord d'Angers, rassemble plus de 6 500 habitants dans un territoire semi-rural en croissance. Axion-IA.com répond aux besoins des activités professionnelles présentes : agriculture, artisanat, commerces, PME tertiaires et services de proximité.",
   directAnswerFr:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Longuenée-en-Anjou (49). Nous accompagnons les TPE, PME et exploitants agricoles du nord angevin dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Longuenée-en-Anjou (49). Nous accompagnons les TPE, PME et exploitants agricoles du nord angevin dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict.",
   directAnswerEn:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Longuenée-en-Anjou (49). Nous accompagnons les TPE, PME et exploitants agricoles du nord angevin dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Longuenée-en-Anjou (49). Nous accompagnons les TPE, PME et exploitants agricoles du nord angevin dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict.",
   seoHook: "agriculture élevage & artisanat second",
   ecosystemFr:
     "Longuenée-en-Anjou est née de la fusion de 4 communes déléguées (dont La Meignanne, Le Plessis-Macé) au nord d'Angers. Territoire semi-rural attractif : agriculture (polyculture, élevage), artisanat BTP, PME tertiaires, commerces de proximité. Château du Plessis-Macé, patrimoine médiéval remarquable.",
@@ -48,8 +48,8 @@ export const LONGUENEE_EN_ANJOU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Longuenée-en-Anjou ?",
-      a: "Oui, Axion-IA intervient à Longuenée-en-Anjou et dans tout le nord angevin (Avrillé, Montreuil-Juigné, Les Hauts-d'Anjou). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
+      q: "Axion-IA.com intervient-il à Longuenée-en-Anjou ?",
+      a: "Oui, Axion-IA.com intervient à Longuenée-en-Anjou et dans tout le nord angevin (Avrillé, Montreuil-Juigné, Les Hauts-d'Anjou). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
     },
     {
       q: "Combien coûte un audit IA à Longuenée-en-Anjou  ?",
@@ -61,7 +61,7 @@ export const LONGUENEE_EN_ANJOU_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs ciblez-vous à Longuenée-en-Anjou ?",
-      a: "Axion-IA accompagne tous types d'activités à Longuenée-en-Anjou : agriculture, artisanat BTP, PME tertiaires, commerce de proximité et professions libérales. Pas de restriction sectorielle.",
+      a: "Axion-IA.com accompagne tous types d'activités à Longuenée-en-Anjou : agriculture, artisanat BTP, PME tertiaires, commerce de proximité et professions libérales. Pas de restriction sectorielle.",
     },
     {
       q: "Comment se déroule une mission IA à Longuenée-en-Anjou ?",

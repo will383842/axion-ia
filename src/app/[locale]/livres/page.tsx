@@ -1,5 +1,5 @@
 /**
- * Hub `/fr/livres` — le catalogue des ouvrages publiés par Axion-IA.
+ * Hub `/fr/livres` — le catalogue des ouvrages publiés par Axion-IA.com.
  *
  * **Le hub suit ses fiches.** Tant qu'aucun livre n'est en vente, il n'y a rien à indexer :
  * un hub qui n'annonce que des ouvrages introuvables est un silo vide, et Google en tire la
@@ -30,10 +30,10 @@ interface Props {
   params: Promise<{ locale: string }>;
 }
 
-const TITRE = "Livres sur l’IA pour dirigeants d’entreprise · Axion-IA";
-const DESCRIPTION = `Les livres d’Axion-IA sur l’IA au travail : guides pratiques pour dirigeants de TPE, PME, ETI et grands groupes. Aperçu, extraits, auteur : ${FOUNDER.fullName}.`;
+const TITRE = "Livres sur l’IA pour dirigeants d’entreprise · Axion-IA.com";
+const DESCRIPTION = `Les livres d’Axion-IA.com sur l’IA au travail : guides pratiques pour dirigeants de TPE, PME, ETI et grands groupes. Aperçu, extraits, auteur : ${FOUNDER.fullName}.`;
 const H1 = "Livres sur l’IA pour dirigeants";
-const REPONSE = `Les livres d’Axion-IA parlent de l’IA au travail, pour les dirigeants de TPE, PME, ETI et grands groupes. Chaque fiche présente le contenu, des extraits et l’auteur, ${FOUNDER.fullName}, fondateur d’Axion-IA. Un livre n’est présenté comme disponible qu’une fois en vente ; les autres sont annoncés « à paraître ».`;
+const REPONSE = `Les livres d’Axion-IA.com parlent de l’IA au travail, pour les dirigeants de TPE, PME, ETI et grands groupes. Chaque fiche présente le contenu, des extraits et l’auteur, ${FOUNDER.fullName}, fondateur d’Axion-IA.com. Un livre n’est présenté comme disponible qu’une fois en vente ; les autres sont annoncés « à paraître ».`;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;

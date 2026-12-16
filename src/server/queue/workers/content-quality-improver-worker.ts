@@ -14,6 +14,8 @@
 
 import { verifierConditionsAvantPorte } from "@/server/content-gen/plan-365/publication-auto";
 import { Queue, Worker, type Job } from "bullmq";
+import { reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
+import { enqueuePublish } from "@/server/content-gen/publication/enfiler-publication";
 import { prisma } from "@/lib/prisma";
 import { readContentGenConfig } from "@/server/actions/content-gen/_settings";
 // Fix 2026-08-15 (audit e2e, C8) — `readKillSwitchFailSafe` : une erreur DB
@@ -279,8 +281,9 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
   // switch considéré ACTIF, on ne continue pas à dépenser en aveugle.
   const killSwitch = await readKillSwitchFailSafe();
   if (killSwitch.active) {
-    console.log(`[quality-improver-worker] kill switch active, requeue job ${contentGenJobId}`);
-    throw new Error("kill_switch_active");
+    console.log(`[quality-improver-worker] kill switch active, report job ${contentGenJobId}`);
+    // Constat 4 : report 15 min sans compter d'essai.
+    return reporterPourCoupeCircuit(job);
   }
 
   const settings = await readContentGenConfig<QualityLoopSettings>("quality_loop", {
@@ -625,11 +628,8 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
         select: { id: true },
       });
 
-      await publishQ.add(
-        "publish",
-        { reviewQueueId: review.id, promoteToTier1: shouldPromoteTier1 },
-        { jobId: `publish-${review.id}` },
-      );
+      // Constat 8 : garde anti-zombie (un job `publish-<id>` terminé squatte la clé).
+      await enqueuePublish(review.id, shouldPromoteTier1);
       await logStep(
         contentGenJobId,
         "publish",

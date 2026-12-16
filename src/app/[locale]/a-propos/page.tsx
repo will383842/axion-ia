@@ -43,6 +43,7 @@ import { isQualiopiCertificationObtenue } from "@/server/qualiopi/config/flag";
 
 import { BlocAvis } from "@/components/reviews/BlocAvis";
 import { PORTEES } from "@/lib/reviews/portees";
+import { marqueInsecable } from "@/components/ui/marque-insecable";
 interface Props {
   params: Promise<{ locale: string }>;
 }
@@ -63,7 +64,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: { fr: "/a-propos", en: "/about" },
   });
   // Titre ABSOLU en FR : « Axion IA » (sans tiret) ne déclenche pas la détection de marque de
-  // `buildProductMetadata`, et le gabarit racine ajouterait « · Axion-IA » une seconde fois.
+  // `buildProductMetadata`, et le gabarit racine ajouterait « · Axion-IA.com » une seconde fois.
   return locale === "fr" ? { ...meta, title: { absolute: TITRE_FR } } : meta;
 }
 
@@ -92,7 +93,7 @@ export default async function About({ params }: Props) {
   // LocalBusiness root — 1 SEULE émission propre sur le site, sur /a-propos
   // (Sprint Correctif P1-2 2026-05-23 — audit E2E passe 2 runtime + décision Will).
   //
-  // Axion-IA = entreprise qui intervient partout en France (Service Area
+  // Axion-IA.com = entreprise qui intervient partout en France (Service Area
   // Business pattern). Décision Williams du 2026-11-08 (audit harmonie n°19) :
   // aucune adresse de siège dans les données structurées publiques — pays
   // seulement ; l'adresse complète reste dans les mentions légales, les CGV,
@@ -118,7 +119,7 @@ export default async function About({ params }: Props) {
   // AboutPage JSON-LD — wrapper sémantique de la page « À propos ». Relie la
   // page au #website (isPartOf) et à l'entité canonique #organization (about /
   // mainEntity) pour consolider le knowledge graph (Google + AI Overviews
-  // rattachent la page d'autorité à l'entité Axion-IA). dateModified = signal
+  // rattachent la page d'autorité à l'entité Axion-IA.com). dateModified = signal
   // de fraîcheur AEO 2026.
   const aboutPageUrl = `${SITE_URL}/${loc}/a-propos`;
   const aboutPageJsonLd = {
@@ -140,7 +141,7 @@ export default async function About({ params }: Props) {
     speakable: buildSpeakableSpecification(),
   } as const;
 
-  // FAQ AEO / PAA — Q/R factuelles citables sur l'entité Axion-IA (définition,
+  // FAQ AEO / PAA — Q/R factuelles citables sur l'entité Axion-IA.com (définition,
   // siège, ancienneté, fondateur, périmètre, délai, prix, contact). Ciblent les
   // « People Also Ask » de marque + les AI Overviews. FaqBlock émet automatiquement
   // le FAQPage JSON-LD via FaqAccordion. Prix/fondateur dérivés des SSOT (jamais
@@ -179,7 +180,7 @@ export default async function About({ params }: Props) {
         {
           id: "fondateur",
           question: "Qui est le fondateur d'Axion-IA.com ?",
-          answer: `Axion-IA.com a été fondé par ${FOUNDER.fullName}, son fondateur et CEO. Son parcours et son domaine d'expertise — l'IA opérationnelle pour l'entreprise — sont détaillés sur sa fiche fondateur dédiée.`,
+          answer: `Axion-IA.com a été fondée par ${FOUNDER.fullName}, son fondateur et CEO. Son parcours et son domaine d'expertise — l'IA opérationnelle pour l'entreprise — sont détaillés sur sa fiche fondateur dédiée.`,
         },
         {
           id: "perimetre",
@@ -322,7 +323,7 @@ export default async function About({ params }: Props) {
           <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14 xl:gap-16">
             <div className="max-w-xl">
               <h1 className="display-editorial text-fg">
-                {isFr ? "Axion-IA.com, start-up française " : "Operational AI "}
+                {marqueInsecable(isFr ? "Axion-IA.com, start-up française " : "Operational AI ")}
                 <span
                   className="text-terracotta italic"
                   style={{ fontFamily: "var(--font-serif)" }}
@@ -386,7 +387,7 @@ export default async function About({ params }: Props) {
         </Container>
       </section>
 
-      {/* Pourquoi Axion-IA — comparaison visuelle « promesses du marché » vs
+      {/* Pourquoi Axion-IA.com — comparaison visuelle « promesses du marché » vs
          « méthode Axion-IA.com ». Casse le pavé de texte en 2 colonnes contrastées. */}
       <Section eyebrow={isFr ? "Pourquoi Axion-IA.com" : "Why Axion-IA.com"} tone="paper">
         <Container className="max-w-5xl">
@@ -448,7 +449,7 @@ export default async function About({ params }: Props) {
               </ul>
             </div>
 
-            {/* Colonne « ce qu'Axion-IA fait » — accent terracotta, Check */}
+            {/* Colonne « ce qu'Axion-IA.com fait » — accent terracotta, Check */}
             <div className="border-terracotta/40 bg-paper shadow-card rounded-2xl border-2 p-7 sm:p-8">
               <p className="text-terracotta text-[12px] font-semibold tracking-[0.16em] uppercase">
                 {isFr ? "La méthode Axion-IA.com" : "The Axion-IA.com method"}
@@ -516,7 +517,7 @@ export default async function About({ params }: Props) {
               },
             ].map((stat) => (
               <div
-                key={stat.figure}
+                key={stat.label}
                 className="border-border bg-paper shadow-subtle rounded-2xl border p-6"
               >
                 <p
@@ -580,7 +581,7 @@ export default async function About({ params }: Props) {
                 href="/equipe"
                 className="text-terracotta font-semibold underline underline-offset-4"
               >
-                Voir toute l’équipe d’Axion-IA.com
+                Toute l’équipe d’Axion-IA.com, fondée par {FOUNDER.fullName}
               </Link>
             </p>
           </Container>
@@ -620,12 +621,12 @@ export default async function About({ params }: Props) {
                 caption={
                   isFr
                     ? "La précision opérationnelle d'Axion-IA.com."
-                    : "Axion-IA's operational precision."
+                    : "Axion-IA.com's operational precision."
                 }
                 alt={
                   isFr
                     ? "Un homme casque audio sur les oreilles, penché sur une table, dessine un schéma au stylo sur une grande feuille"
-                    : "A maker at work, headphones on, sketching a diagram — Axion-IA's operational precision."
+                    : "A maker at work, headphones on, sketching a diagram — Axion-IA.com's operational precision."
                 }
               />
               <UnsplashCredit
@@ -636,15 +637,13 @@ export default async function About({ params }: Props) {
           </div>
           <p className="text-fg-soft mt-10 text-base leading-relaxed">
             {isFr
-              ? "Axion-IA.com s'appuie aussi sur un réseau d'indépendants qui présentent la Journée IA aux dirigeants qu'ils connaissent. "
-              : "Axion-IA.com also relies on a network of independents who introduce the AI Day to business owners they know. "}
+              ? "Axion-IA.com compte aussi des collaboratrices et collaborateurs qui présentent la Journée IA aux dirigeants qu'ils connaissent. "
+              : "Axion-IA.com also counts team members who introduce the AI Day to business owners they know. "}
             <Link
               href={"/devenir-commercial-ia" as never}
               className="text-terracotta font-semibold underline underline-offset-4"
             >
-              {isFr
-                ? "Devenir apporteur d'affaires indépendant"
-                : "Become an independent business referrer"}
+              {isFr ? "Rejoindre l'équipe d'Axion-IA.com" : "Join the Axion-IA.com team"}
             </Link>
             .
           </p>
@@ -697,7 +696,7 @@ export default async function About({ params }: Props) {
         </Container>
       </Section>
 
-      {/* FAQ AEO — entité Axion-IA (siège, ancienneté, périmètre) + FAQPage
+      {/* FAQ AEO — entité Axion-IA.com (siège, ancienneté, périmètre) + FAQPage
          JSON-LD auto via FaqAccordion.
 
          `faqAuthorId` : sans lui, la factory `buildFaqJsonLd` crédite la persona

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BLANQUEFORT_COPY: VilleCopy = {
   pitchFr:
-    "Blanquefort (33), commune au nord de Bordeaux Métropole aux portes du vignoble du Médoc, associe activités industrielles (agroalimentaire, métallurgie) et tissu tertiaire. Axion-IA opère sur l'ensemble des activités professionnelles locales : TPE viticoles, PME industrielles, commerces, professions libérales et entreprises de services.",
+    "Blanquefort (33), commune au nord de Bordeaux Métropole aux portes du vignoble du Médoc, associe activités industrielles (agroalimentaire, métallurgie) et tissu tertiaire. Axion-IA.com opère sur l'ensemble des activités professionnelles locales : TPE viticoles, PME industrielles, commerces, professions libérales et entreprises de services.",
   pitchEn:
-    "Blanquefort (33), commune au nord de Bordeaux Métropole aux portes du vignoble du Médoc, associe activités industrielles (agroalimentaire, métallurgie) et tissu tertiaire. Axion-IA opère sur l'ensemble des activités professionnelles locales : TPE viticoles, PME industrielles, commerces, professions libérales et entreprises de services.",
+    "Blanquefort (33), commune au nord de Bordeaux Métropole aux portes du vignoble du Médoc, associe activités industrielles (agroalimentaire, métallurgie) et tissu tertiaire. Axion-IA.com opère sur l'ensemble des activités professionnelles locales : TPE viticoles, PME industrielles, commerces, professions libérales et entreprises de services.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Blanquefort (33). Nous accompagnons TPE et PME du nord Bordeaux-Médoc : exploitations viticoles, PME agroalimentaires et industrielles, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Blanquefort (33). Nous accompagnons TPE et PME du nord Bordeaux-Médoc : exploitations viticoles, PME agroalimentaires et industrielles, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Blanquefort (33). Nous accompagnons TPE et PME du nord Bordeaux-Médoc : exploitations viticoles, PME agroalimentaires et industrielles, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Blanquefort (33). Nous accompagnons TPE et PME du nord Bordeaux-Médoc : exploitations viticoles, PME agroalimentaires et industrielles, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
   seoHook: "viticulture agroalimentaire & industrie",
   ecosystemFr:
     "Blanquefort s'inscrit entre Bordeaux Métropole et l'entrée du Médoc viticole. Industries historiques (agroalimentaire, métallurgie), vignoble AOC Haut-Médoc, tissu PME tertiaires en croissance. Tramway C vers Bordeaux centre, accès rocade et A10.",
@@ -48,8 +48,8 @@ export const BLANQUEFORT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Blanquefort et dans le Médoc ?",
-      a: "Oui, Axion-IA intervient à Blanquefort, au Taillan-Médoc, à Parempuyre et dans tout le nord Bordeaux-Médoc. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Blanquefort et dans le Médoc ?",
+      a: "Oui, Axion-IA.com intervient à Blanquefort, au Taillan-Médoc, à Parempuyre et dans tout le nord Bordeaux-Médoc. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Blanquefort  ?",

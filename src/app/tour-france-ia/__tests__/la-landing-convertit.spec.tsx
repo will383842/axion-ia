@@ -438,9 +438,9 @@ describe("🔑 une seule action : ma journée offerte", () => {
       "On vient chez vous, on regarde comment vous travaillez, et on vous montre ce que l’IA peut faire dès demain.",
     );
     expect(FONDATEUR.legende).toBe(
-      "Williams Jullin, fondateur d’Axion-IA, ou l’un de ses collaborateurs",
+      "Williams Jullin, fondateur d’Axion-IA.com, ou l’un de ses collaborateurs",
     );
-    expect(FONDATEUR.alt).toBe("Williams Jullin, fondateur d’Axion-IA");
+    expect(FONDATEUR.alt).toBe("Williams Jullin, fondateur d’Axion-IA.com");
     expect(FONDATEUR.photo).toBe("/illustrations/william-fondateur-axion-ia.webp");
     // Plus aucun « je » de l'entreprise : la page parle en « on » / « nous ». Le seul « je »
     // du texte est celui du VISITEUR (une question de la FAQ), comme « Ma journée offerte ».
@@ -921,9 +921,8 @@ describe("🔴 le vocabulaire de la landing", () => {
   });
 
   it("ni promesse de résultat ni construction du slogan d'Axion (« partout… sauf »)", () => {
-    // « partout » n'est permis que dans l'accroche validée : le H1, et le texte
-    // alternatif de l'image de partage, qui la recopie.
-    expect(texte.split(HEROS.titreAvant).length - 1).toBe(2);
+    // « partout » n'est permis que dans l'accroche validée : le H1.
+    expect(texte.split(HEROS.titreAvant).length - 1).toBe(1);
     expect(texte.replaceAll(HEROS.titreAvant, "")).not.toMatch(/\bpartout\b/i);
     expect(texte).not.toMatch(/\bsauf\b/i);
     expect(texte).not.toMatch(/d[èe]s le lendemain|ce que vous ne voyez plus|gagner du temps/i);

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const OLLIOULES_COPY: VilleCopy = {
   pitchFr:
-    "Ollioules (83), commune de l'agglomération toulonnaise ouest dans la vallée du Reppe, compte plus de 14 500 habitants. Capitale historique de la fleur coupée et de l'horticulture, zones d'activités, tissu de TPE artisanales, PME horticoles et agroalimentaires, commerces et services. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Ollioules (83), commune de l'agglomération toulonnaise ouest dans la vallée du Reppe, compte plus de 14 500 habitants. Capitale historique de la fleur coupée et de l'horticulture, zones d'activités, tissu de TPE artisanales, PME horticoles et agroalimentaires, commerces et services. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   pitchEn:
-    "Ollioules (83), commune de l'agglomération toulonnaise ouest dans la vallée du Reppe, compte plus de 14 500 habitants. Capitale historique de la fleur coupée et de l'horticulture, zones d'activités, tissu de TPE artisanales, PME horticoles et agroalimentaires, commerces et services. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Ollioules (83), commune de l'agglomération toulonnaise ouest dans la vallée du Reppe, compte plus de 14 500 habitants. Capitale historique de la fleur coupée et de l'horticulture, zones d'activités, tissu de TPE artisanales, PME horticoles et agroalimentaires, commerces et services. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ollioules (83). Nous accompagnons tous types d'activités : TPE horticulteurs et artisans, PME agroalimentaires vallée du Reppe, commerces, professions libérales et services de l'agglo Toulon ouest.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ollioules (83). Nous accompagnons tous types d'activités : TPE horticulteurs et artisans, PME agroalimentaires vallée du Reppe, commerces, professions libérales et services de l'agglo Toulon ouest.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ollioules (83). Nous accompagnons tous types d'activités : TPE horticulteurs et artisans, PME agroalimentaires vallée du Reppe, commerces, professions libérales et services de l'agglo Toulon ouest.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ollioules (83). Nous accompagnons tous types d'activités : TPE horticulteurs et artisans, PME agroalimentaires vallée du Reppe, commerces, professions libérales et services de l'agglo Toulon ouest.",
   seoHook: "vallée du",
   ecosystemFr:
     "Ollioules est un pôle économique de l'ouest toulonnais, célèbre pour son horticulture (fleurs coupées, marché aux fleurs historique), dans la vallée du Reppe. Zones d'activités, PME agroalimentaires, TPE artisanales et commerces. Toulon à 15 min, Sanary à 10 min, A50 directe.",
@@ -48,8 +48,8 @@ export const OLLIOULES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Ollioules et dans l'agglo Toulon ouest ?",
-      a: "Oui, Axion-IA intervient à Ollioules et dans toute l'agglo Toulon ouest (Sanary-sur-Mer, Six-Fours, Bandol, Le Beausset). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Ollioules et dans l'agglo Toulon ouest ?",
+      a: "Oui, Axion-IA.com intervient à Ollioules et dans toute l'agglo Toulon ouest (Sanary-sur-Mer, Six-Fours, Bandol, Le Beausset). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les horticulteurs et fleuristes d'Ollioules ?",

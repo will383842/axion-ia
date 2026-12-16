@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PLUVIGNER_COPY: VilleCopy = {
   pitchFr:
-    "Pluvigner (56), bourg rural du centre Morbihan entre Auray et Baud, accueille un tissu de TPE/PME agricoles, agroalimentaires, artisans BTP, commerces, professions libérales et entreprises touristiques et tertiaires du pays d'Auray. Axion-IA répond aux besoins des activités professionnelles présentes du Morbihan rural.",
+    "Pluvigner (56), bourg rural du centre Morbihan entre Auray et Baud, accueille un tissu de TPE/PME agricoles, agroalimentaires, artisans BTP, commerces, professions libérales et entreprises touristiques et tertiaires du pays d'Auray. Axion-IA.com répond aux besoins des activités professionnelles présentes du Morbihan rural.",
   pitchEn:
-    "Pluvigner (56), bourg rural du centre Morbihan entre Auray et Baud, accueille un tissu de TPE/PME agricoles, agroalimentaires, artisans BTP, commerces, professions libérales et entreprises touristiques et tertiaires du pays d'Auray. Axion-IA répond aux besoins des activités professionnelles présentes du Morbihan rural.",
+    "Pluvigner (56), bourg rural du centre Morbihan entre Auray et Baud, accueille un tissu de TPE/PME agricoles, agroalimentaires, artisans BTP, commerces, professions libérales et entreprises touristiques et tertiaires du pays d'Auray. Axion-IA.com répond aux besoins des activités professionnelles présentes du Morbihan rural.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pluvigner (56). Nous accompagnons TPE et PME : exploitations agricoles, PME agroalimentaires, artisans BTP, commerçants du bourg, professions libérales, entreprises touristiques et tertiaires du pays d'Auray.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pluvigner (56). Nous accompagnons TPE et PME : exploitations agricoles, PME agroalimentaires, artisans BTP, commerçants du bourg, professions libérales, entreprises touristiques et tertiaires du pays d'Auray.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pluvigner (56). Nous accompagnons TPE et PME : exploitations agricoles, PME agroalimentaires, artisans BTP, commerçants du bourg, professions libérales, entreprises touristiques et tertiaires du pays d'Auray.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pluvigner (56). Nous accompagnons TPE et PME : exploitations agricoles, PME agroalimentaires, artisans BTP, commerçants du bourg, professions libérales, entreprises touristiques et tertiaires du pays d'Auray.",
   seoHook: "agriculture élevage & agroalimentaire",
   ecosystemFr:
     "Pluvigner se situe au centre du Morbihan, à 15 km au nord d'Auray, dans l'arrière-pays du golfe du Morbihan. Bourg rural en croissance (7 682 habitants), la commune dispose d'un tissu agricole structuré (élevage, cultures, maraîchage) et bénéficie de l'attractivité touristique du pays d'Auray. Tissu économique : exploitations agricoles, PME agroalimentaires, TPE artisans BTP, commerces de proximité, professions libérales et entreprises liées au tourisme balnéaire et rural.",
@@ -48,8 +48,8 @@ export const PLUVIGNER_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Pluvigner et dans le pays d'Auray ?",
-      a: "Oui, Axion-IA intervient à Pluvigner et dans tout le pays d'Auray (Auray, Vannes, Carnac, Belz, Baud). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Pluvigner et dans le pays d'Auray ?",
+      a: "Oui, Axion-IA.com intervient à Pluvigner et dans tout le pays d'Auray (Auray, Vannes, Carnac, Belz, Baud). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les exploitations agricoles autour de Pluvigner ?",
@@ -57,7 +57,7 @@ export const PLUVIGNER_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Pluvigner  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du pays d'Auray, il identifie les cas d'usage IA à fort ROI pour votre activité (agriculture, agroalimentaire, BTP, tourisme, libéral). Tarifs publics.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du pays d'Auray, il identifie les cas d'usage IA à fort ROI pour votre activité (agriculture, agroalimentaire, BTP, tourisme, libéral). Tarifs publics.",
     },
     {
       q: "Travaillez-vous avec les entreprises touristiques du pays d'Auray ?",

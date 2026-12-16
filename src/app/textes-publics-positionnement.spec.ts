@@ -117,7 +117,7 @@ describe("llms.txt / llms-full.txt — cible, rendez-vous, Qualiopi", () => {
       const corps = await (await get()).text();
       expect(corps.startsWith(`# Axion-IA.com\n\n> ${DESCRIPTION_ENTITE_FR}\n`)).toBe(true);
       expect(DESCRIPTION_ENTITE_FR).toMatch(
-        /^Axion-IA est une entreprise française qui aide les entreprises, associations et collectivités/,
+        /^Axion-IA\.com est une entreprise française qui aide les entreprises, associations et collectivités/,
       );
     },
     30_000,
@@ -368,7 +368,7 @@ describe("relecture Opus : accueil, régions, presse, transparence (décisions n
   it("transparence, bandeau IA et blog : aucune promesse de relecture humaine systématique ou de fact-check avant publication", () => {
     const t = page("src/app/[locale]/transparence/page.tsx");
     expect(t).not.toMatch(/contenus sensibles/);
-    expect(t).not.toMatch(/supervised by the Axion-IA team before publication/);
+    expect(t).not.toMatch(/supervised by the Axion-IA.com team before publication/);
     expect(t).not.toMatch(/^\s*"Yes\. Every AI-assisted content piece/m);
     const d = page("src/components/marketing/AiContentDisclaimer.tsx");
     expect(d).not.toMatch(/checked before publication \(fact-checking/);
@@ -376,7 +376,7 @@ describe("relecture Opus : accueil, régions, presse, transparence (décisions n
     const h = page(
       ["src", "server", "content" + "-gen", "lib", "category-hub-content.ts"].join("/"),
     );
-    expect(h).not.toMatch(/produits et relus par l'équipe Axion-IA, dont Manon et Williams/);
+    expect(h).not.toMatch(/produits et relus par l'équipe Axion-IA.com, dont Manon et Williams/);
   });
 
   it("mineurs : point final EN en a-propos, regex sansVille supprimé, commentaires seo.ts", () => {

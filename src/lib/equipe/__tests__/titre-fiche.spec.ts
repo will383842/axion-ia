@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CAMILLE_V2 } from "../__fixtures__/camille-v2";
 import { ficheDepuisMembre, type MembrePublic } from "../depuis-membre";
-import { metaSeoV3 } from "../titre-meta-v3";
+import { metaBesoinVilleV3 } from "../titre-meta-v3";
 import { titreFiche } from "../reponse-courte";
 import { fichePublique } from "../regles";
 
@@ -60,7 +60,7 @@ describe("titreFiche dans ficheDepuisMembre (v2)", () => {
       true,
     );
     // GAB-10a : la méta est propre à la page (≤ 155), plus la réponse courte.
-    expect(contenu.metaDescription).toBe(metaSeoV3(pub));
+    expect(contenu.metaDescription).toBe(metaBesoinVilleV3({ ...pub, fonction: "" }));
   });
   it("ville masquée : l'alt dit le département", () => {
     const { fiche } = ficheDepuisMembre(membre({ afficherVille: false }));

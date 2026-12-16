@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ENTRAIGUES_SUR_LA_SORGUE_COPY: VilleCopy = {
   pitchFr:
-    "Entraigues-sur-la-Sorgue (84), commune périurbaine du nord-est avignonnais en vallée des Sorgues, conjugue zones d'activités logistiques, tissu artisanal et fonction résidentielle de l'agglomération du Grand Avignon. TPE artisans, PME logistiques et négoces, commerces de proximité, professions libérales et agriculture maraîchère. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Entraigues-sur-la-Sorgue (84), commune périurbaine du nord-est avignonnais en vallée des Sorgues, conjugue zones d'activités logistiques, tissu artisanal et fonction résidentielle de l'agglomération du Grand Avignon. TPE artisans, PME logistiques et négoces, commerces de proximité, professions libérales et agriculture maraîchère. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Entraigues-sur-la-Sorgue (84), commune périurbaine du nord-est avignonnais en vallée des Sorgues, conjugue zones d'activités logistiques, tissu artisanal et fonction résidentielle de l'agglomération du Grand Avignon. TPE artisans, PME logistiques et négoces, commerces de proximité, professions libérales et agriculture maraîchère. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Entraigues-sur-la-Sorgue (84), commune périurbaine du nord-est avignonnais en vallée des Sorgues, conjugue zones d'activités logistiques, tissu artisanal et fonction résidentielle de l'agglomération du Grand Avignon. TPE artisans, PME logistiques et négoces, commerces de proximité, professions libérales et agriculture maraîchère. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Entraigues-sur-la-Sorgue (84). Nous accompagnons TPE artisans, PME logistiques et négoces, maraîchers, commerces et professions libérales du nord-est avignonnais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Entraigues-sur-la-Sorgue (84). Nous accompagnons TPE artisans, PME logistiques et négoces, maraîchers, commerces et professions libérales du nord-est avignonnais. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Entraigues-sur-la-Sorgue (84). Nous accompagnons TPE artisans, PME logistiques et négoces, maraîchers, commerces et professions libérales du nord-est avignonnais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Entraigues-sur-la-Sorgue (84). Nous accompagnons TPE artisans, PME logistiques et négoces, maraîchers, commerces et professions libérales du nord-est avignonnais. Audit sur place sur mesure.",
   seoHook: "artisanat & logistique négoces",
   ecosystemFr:
     "Entraigues-sur-la-Sorgue est positionnée au nord-est d'Avignon, en vallée des Sorgues, dans l'agglomération du Grand Avignon. Son économie repose sur les zones d'activités logistiques et négoces, les TPE artisans (BTP, services), les PME commerciales et industrielles, l'agriculture maraîchère résiduelle, les professions libérales et commerces de proximité. Bassin d'emploi connecté à Avignon TGV via A7.",
@@ -48,8 +48,8 @@ export const ENTRAIGUES_SUR_LA_SORGUE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Entraigues-sur-la-Sorgue et dans le nord-est avignonnais ?",
-      a: "Oui, Axion-IA intervient à Entraigues-sur-la-Sorgue et dans tout le nord-est avignonnais (Sorgues, Vedène, Le Pontet, Monteux). Axion IA intervient partout en France, sur site ou à distance.",
+      q: "Axion-IA.com intervient-il à Entraigues-sur-la-Sorgue et dans le nord-est avignonnais ?",
+      a: "Oui, Axion-IA.com intervient à Entraigues-sur-la-Sorgue et dans tout le nord-est avignonnais (Sorgues, Vedène, Le Pontet, Monteux). Axion IA intervient partout en France, sur site ou à distance.",
     },
     {
       q: "Tarifs audit IA à Entraigues-sur-la-Sorgue  : quel budget prévoir ?",

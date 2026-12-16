@@ -275,6 +275,10 @@ function lundisComplets(debut: string, fin: string): string[] {
  * fenêtre comptent, et il faut TOUTES : une semaine manquante (relevé qui ne remonte pas assez
  * loin, passage raté) ou coupée par la fin de fenêtre rendrait une somme plus petite, donc un faux
  * « ça recule ». Une semaine absente = `null`, jamais une somme partielle.
+ *
+ * La plus ancienne semaine du relevé peut être PARTIELLE (l'historique de l'API commence en cours
+ * de semaine) : sans marqueur de complétude en base, elle ne compte pas comme complète. Une
+ * fenêtre qui l'inclut est indisponible.
  */
 async function lireBingClics(
   db: Partial<Pick<PrismaClient, "bingPageSemaine">>,
@@ -283,9 +287,18 @@ async function lireBingClics(
   const bing = db.bingPageSemaine;
   if (!bing) return fins.map(() => null);
   const BORNE = 20_000;
+  const plusAncienne = await bing.findMany({
+    orderBy: { semaine: "asc" },
+    take: 1,
+    select: { semaine: true },
+  });
+  const premiere = plusAncienne[0]?.semaine;
+  if (!premiere) return fins.map(() => null);
+  const premiereJour = enJour(premiere);
   const l = await parFenetre(fins, async (fin) => {
     const lundis = lundisComplets(debutDe(fin), fin);
     if (lundis.length < 3) return null;
+    if (lundis.some((j) => j <= premiereJour)) return null;
     const lignes = await bing.findMany({
       where: { semaine: { in: lundis.map((j) => enDate(j)) } },
       select: { semaine: true, clics: true },

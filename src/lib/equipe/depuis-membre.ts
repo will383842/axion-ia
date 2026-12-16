@@ -25,7 +25,8 @@ import { MODELE_NEUTRE, remplirPrenom, type ModeleCategorie } from "./modeles-ca
 import { accordPourPhoto, adressePhoto } from "./photo-adresse";
 import { phraseLieu, villeAffichable } from "./presence";
 import { normaliserMarque } from "./normaliser-marque";
-import { metaSeoV3, titreSeoV3 } from "./titre-meta-v3";
+import { faqClient } from "./faq-client";
+import { metaBesoinVilleV3, metaSeoV3, titreBesoinVilleV3, titreSeoV3 } from "./titre-meta-v3";
 import { arriveeDepuis, mentionDepuis, roleCollaborateur } from "./depuis-arrivee";
 import { libelleRole } from "./libelle-role";
 import { nomDepartementSansArticle } from "./departements";
@@ -245,6 +246,8 @@ export interface OptionsFiche {
   textes?: Readonly<Record<string, string>>;
   /** Contresignature du contrat par Axion-IA.com (`ApporteurReseau.signeParSocieteAt`) ; absente = aucune mention. */
   arriveeLe?: Date;
+  /** Promesse des 4 heures permise (`promesseQuatreHeures`) ; absente = rien promis dans la FAQ. */
+  promesse?: boolean;
 }
 
 /** Les réponses v2 : texte en vigueur, sinon réponse brute ; chaque texte passe la règle de la fiche publique. */
@@ -569,26 +572,24 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
     titreSeo: normaliserMarque(
       pub
         ? m.category === "apporteur"
-          ? titreFicheV2(pub)
+          ? titreBesoinVilleV3({ ...pub, fonction: "" })
           : titreSeoV3(pub)
         : titreCollaborateur(m.firstName.trim(), fonctionPropre),
     ),
     metaDescription: normaliserMarque(
       (pub
-        ? metaSeoV3(
-            m.category === "apporteur"
-              ? {
-                  ...pub,
-                  fonction: "",
-                  ...(arrivee
-                    ? {
-                        // Minuscule sur la seule initiale : « Axion-IA.com » garde sa casse.
-                        depuis: `${roleCollaborateur(pub.accord).charAt(0).toLowerCase()}${roleCollaborateur(pub.accord).slice(1)} depuis ${arrivee.moisAnnee}`,
-                      }
-                    : {}),
-                }
-              : pub,
-          )
+        ? m.category === "apporteur"
+          ? metaBesoinVilleV3({
+              ...pub,
+              fonction: "",
+              ...(arrivee
+                ? {
+                    // Minuscule sur la seule initiale : « Axion-IA.com » garde sa casse.
+                    depuis: `${roleCollaborateur(pub.accord).charAt(0).toLowerCase()}${roleCollaborateur(pub.accord).slice(1)} depuis ${arrivee.moisAnnee}`,
+                  }
+                : {}),
+            })
+          : metaSeoV3(pub)
         : "") ||
         reponsePropre ||
         (fonctionPropre
@@ -605,12 +606,34 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
     identite,
     ...(competences.length > 0 ? { competences } : {}),
     ...(sectionsCategorie.length > 0 ? { sectionsCategorie } : {}),
-    faq: v2Contenu
-      ? faqV2(prenomPublic, fiche.accord, v2Contenu, m.slug, {
+    faq: (() => {
+      const base = v2Contenu
+        ? faqV2(prenomPublic, fiche.accord, v2Contenu, m.slug, {
+            ...(villePropre ? { ville: villePropre } : {}),
+            ...(regionFaq ? { region: regionFaq } : {}),
+          })
+        : [...faqPersonne, ...faqModele];
+      // Les questions d'un dirigeant (besoin + ville), pour un collaborateur seulement ; « Comment joindre » reste en dernier.
+      if (m.category !== "apporteur") return base;
+      const client = faqClient(
+        prenomPublic,
+        fiche.accord,
+        {
           ...(villePropre ? { ville: villePropre } : {}),
-          ...(regionFaq ? { region: regionFaq } : {}),
-        })
-      : [...faqPersonne, ...faqModele],
+          departement: pub?.departement,
+        },
+        options.promesse === true,
+      );
+      // Une seule question par intention : avec une ville, la FAQ localisée pose déjà « Qui peut m'aider… à
+      // {ville} ? » (contact + comment démarrer) ; on ne répète ni « Qui contacter » ni « Comment automatiser ».
+      // Test sur la ville et non sur l'id : la FAQ localisée n'affiche jamais Grenoble, et la fiche ne doit pas
+      // la faire revenir par la FAQ client.
+      const clientRetenu = villePropre
+        ? client.filter((q) => q.id !== "faq-client-contact" && q.id !== "faq-client-automatiser")
+        : client;
+      const joindre = base.filter((q) => q.id === "faq-joindre");
+      return [...base.filter((q) => q.id !== "faq-joindre"), ...clientRetenu, ...joindre];
+    })(),
     appelFinal: {
       titre: "Parlons de votre projet",
       texte:

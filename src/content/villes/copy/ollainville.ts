@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const OLLAINVILLE_COPY: VilleCopy = {
   pitchFr:
-    "Ollainville (91), commune résidentielle et rurale du sud de l'Essonne, allie cadre champêtre et bassin d'activités locales. Tissu TPE artisanat et commerces de proximité, PME services, professions libérales, exploitations agricoles, prestataires BTP. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Ollainville (91), commune résidentielle et rurale du sud de l'Essonne, allie cadre champêtre et bassin d'activités locales. Tissu TPE artisanat et commerces de proximité, PME services, professions libérales, exploitations agricoles, prestataires BTP. Axion-IA.com répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Ollainville (91), commune résidentielle et rurale du sud de l'Essonne, allie cadre champêtre et bassin d'activités locales. Tissu TPE artisanat et commerces de proximité, PME services, professions libérales, exploitations agricoles, prestataires BTP. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Ollainville (91), commune résidentielle et rurale du sud de l'Essonne, allie cadre champêtre et bassin d'activités locales. Tissu TPE artisanat et commerces de proximité, PME services, professions libérales, exploitations agricoles, prestataires BTP. Axion-IA.com répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ollainville (91). Nous accompagnons TPE et PME : artisans et commerçants de proximité, PME services aux entreprises, professions libérales, exploitants agricoles, prestataires BTP sud Essonne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ollainville (91). Nous accompagnons TPE et PME : artisans et commerçants de proximité, PME services aux entreprises, professions libérales, exploitants agricoles, prestataires BTP sud Essonne. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ollainville (91). Nous accompagnons TPE et PME : artisans et commerçants de proximité, PME services aux entreprises, professions libérales, exploitants agricoles, prestataires BTP sud Essonne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ollainville (91). Nous accompagnons TPE et PME : artisans et commerçants de proximité, PME services aux entreprises, professions libérales, exploitants agricoles, prestataires BTP sud Essonne. Audit sur place sur mesure.",
   seoHook: "artisanat commerces & services aux",
   ecosystemFr:
     "Ollainville est une commune résidentielle et rurale du sud de l'Essonne, proche d'Arpajon et de la RN 20. Tissu TPE artisanat et commerces de proximité, PME services, professions libérales, exploitations agricoles, prestataires BTP.",
@@ -48,8 +48,8 @@ export const OLLAINVILLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Ollainville et sud Essonne ?",
-      a: "Oui, Axion-IA intervient à Ollainville et dans tout le sud Essonne (Arpajon, Brétigny-sur-Orge, Évry-Courcouronnes).",
+      q: "Axion-IA.com intervient-il à Ollainville et sud Essonne ?",
+      a: "Oui, Axion-IA.com intervient à Ollainville et dans tout le sud Essonne (Arpajon, Brétigny-sur-Orge, Évry-Courcouronnes).",
     },
     {
       q: "Travaillez-vous avec les artisans et commerçants d'Ollainville ?",
@@ -64,7 +64,7 @@ export const OLLAINVILLE_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Outils IA de planification, suivi parcelles, gestion administrative.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Ollainville ?",
+      q: "Comment se déroule une mission Axion-IA.com à Ollainville ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

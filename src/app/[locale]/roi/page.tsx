@@ -97,8 +97,8 @@ export const revalidate = 3600;
 function metaFor(isFr: boolean) {
   return {
     title: isFr
-      ? "Quelles tâches automatiser en premier ? Gratuit · Axion-IA"
-      : "AI gains simulator · what your company can recover · Axion-IA",
+      ? "Quelles tâches automatiser d’abord ? Gratuit · Axion-IA.com"
+      : "AI gains simulator · what you can recover · Axion-IA.com",
     description: isFr
       ? "Quelles tâches automatiser en premier ? Une dizaine de questions sur vos volumes réels, un rapport gratuit sans inscription, avec feuille de route."
       : "Answer a dozen questions about your real volumes and get a tailored report: the first tasks to automate, the time and money you can recover, and a roadmap at 30 days, 3 months and 6 months. Free, no sign-up.",
@@ -274,7 +274,7 @@ export default async function RoiPage({ params, searchParams }: Props) {
           id: "chiffres-exacts",
           question: "Les chiffres du simulateur sont-ils des chiffres réels ?",
           answer:
-            "Ce sont des ordres de grandeur produits par un modèle d'estimation dont toutes les hypothèses sont publiées, et dont chaque tâche affiche sa propre justification. Ils ne constituent ni un engagement de résultat, ni un devis, ni un audit. Pour un chiffrage sur vos process réels, avec mesure avant et après, c'est l'objet de l'audit Axion-IA.",
+            "Ce sont des ordres de grandeur produits par un modèle d'estimation dont toutes les hypothèses sont publiées, et dont chaque tâche affiche sa propre justification. Ils ne constituent ni un engagement de résultat, ni un devis, ni un audit. Pour un chiffrage sur vos process réels, avec mesure avant et après, c'est l'objet de l'audit Axion-IA.com.",
         },
         {
           id: "pourquoi-tranches",
@@ -318,7 +318,7 @@ export default async function RoiPage({ params, searchParams }: Props) {
           id: "chiffres-exacts",
           question: "Are the simulator's figures real measurements?",
           answer:
-            "They are orders of magnitude produced by an estimation model whose assumptions are all published, and where each task shows its own reasoning. They are neither a performance guarantee, nor a quote, nor an audit. For figures grounded in your actual processes, with before and after measurement, that is what the Axion-IA audit is for.",
+            "They are orders of magnitude produced by an estimation model whose assumptions are all published, and where each task shows its own reasoning. They are neither a performance guarantee, nor a quote, nor an audit. For figures grounded in your actual processes, with before and after measurement, that is what the Axion-IA.com audit is for.",
         },
         {
           id: "pourquoi-tranches",
@@ -617,8 +617,8 @@ export default async function RoiPage({ params, searchParams }: Props) {
             </ul>
             <p className="text-fg mt-5 text-[15px] leading-relaxed" data-speakable data-answer>
               {isFr
-                ? "Pour un chiffrage réel, il faut mesurer vos process avant et après. C'est l'objet de l'audit Axion-IA : relevé des tâches, mesure du temps passé, plan d'implémentation chiffré."
-                : "For real figures, your processes must be measured before and after. That is what the Axion-IA audit does: a task inventory, a measurement of time spent, a costed implementation plan."}
+                ? "Pour un chiffrage réel, il faut mesurer vos process avant et après. C'est l'objet de l'audit Axion-IA.com : relevé des tâches, mesure du temps passé, plan d'implémentation chiffré."
+                : "For real figures, your processes must be measured before and after. That is what the Axion-IA.com audit does: a task inventory, a measurement of time spent, a costed implementation plan."}
             </p>
             <Cta href="/audit" variant="primary" size="md" className="mt-4" track="roi-metho-audit">
               {isFr ? "Découvrir l'audit" : "Discover the audit"}
@@ -763,8 +763,8 @@ export default async function RoiPage({ params, searchParams }: Props) {
         titleEm={isFr ? "à la mesure" : "to a measurement"}
         description={
           isFr
-            ? "L'audit Axion-IA relève vos tâches réelles, mesure le temps qu'elles coûtent et livre un plan d'implémentation chiffré. Ce n'est plus une hypothèse : c'est votre entreprise."
-            : "The Axion-IA audit inventories your actual tasks, measures the time they cost and delivers a costed implementation plan. No longer an assumption: your company."
+            ? "L'audit Axion-IA.com relève vos tâches réelles, mesure le temps qu'elles coûtent et livre un plan d'implémentation chiffré. Ce n'est plus une hypothèse : c'est votre entreprise."
+            : "The Axion-IA.com audit inventories your actual tasks, measures the time they cost and delivers a costed implementation plan. No longer an assumption: your company."
         }
         cta={
           <>

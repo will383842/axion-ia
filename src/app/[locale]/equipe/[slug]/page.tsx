@@ -28,6 +28,10 @@ import Image from "next/image";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound, permanentRedirect } from "next/navigation";
+import {
+  SectionEquipeWilliams,
+  chargerSectionEquipe,
+} from "@/components/equipe/SectionEquipeWilliams";
 import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { routing, type Locale } from "@/i18n/routing";
 import { Section } from "@/components/layout/Section";
@@ -66,6 +70,7 @@ import {
 import { PageHubType } from "@/components/equipe/hub-type/PageHubType";
 import { buildHubTypeJsonLd } from "@/lib/seo/hub-type-jsonld";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { promesseQuatreHeures } from "@/server/equipe/demandes/promesse";
 import { PageFondateur } from "@/components/equipe/fondateur/PageFondateur";
 import { chargerPageFondateurV2 as chargerFondateurSansCache } from "@/lib/equipe/fondateur/page-v2";
 import { buildGrapheFondateur } from "@/lib/seo/fondateur-jsonld";
@@ -90,22 +95,34 @@ const chargerPageFondateurV2 = cache(() =>
   }),
 );
 
+/** La promesse des 4 heures peut-elle être faite (mêmes conditions serveur que l'information : interrupteurs, pause, accord, opposition) ? Faux au moindre doute. */
+const promesseDuMembre = cache(async (slug: string): Promise<boolean> => {
+  try {
+    const reperes = await lireReperesFiche(slug);
+    return await promesseQuatreHeures(reperes?.memberId);
+  } catch {
+    return false;
+  }
+});
+
 /** Fiche d'un membre publié : textes en vigueur et date de contresignature lus une fois (base stub ou erreur : réponses brutes). */
 const ficheDuMembre = cache(async (slug: string, membre: MembrePublic) => {
   if (membre.category !== "apporteur") return ficheDepuisMembre(membre);
+  const promesse = await promesseDuMembre(slug);
   const v2 = membre.questionnaireVersion === "v2";
   try {
     // La mention « depuis <mois année> » se lit pour tout apporteur contresigné (comme les llms et le dossier d'examen).
     const reperes = await lireReperesFiche(slug);
     if (!v2) {
-      return ficheDepuisMembre(
-        membre,
-        reperes?.arriveeLe ? { arriveeLe: reperes.arriveeLe } : undefined,
-      );
+      return ficheDepuisMembre(membre, {
+        promesse,
+        ...(reperes?.arriveeLe ? { arriveeLe: reperes.arriveeLe } : {}),
+      });
     }
     const enVigueur = reperes ? await lireTextesEnVigueur(reperes.memberId) : {};
     const textes = Object.fromEntries(Object.entries(enVigueur).map(([id, t]) => [id, t.texte]));
     return ficheDepuisMembre(membre, {
+      promesse,
       textes,
       ...(reperes?.arriveeLe ? { arriveeLe: reperes.arriveeLe } : {}),
     });
@@ -126,11 +143,11 @@ const carteDesMembres = cache(async (): Promise<DonneesCarte | undefined> => {
   }
 });
 
-// ISR 24h : la fiche fondateur est statique et la bio Manon ne change quasiment
-// jamais (édition via admin /content-gen/author/manon) → cache CDN agressif
-// justifié. `force-dynamic` retiré (audit Web Vitals 2026-05-15 — annulait
-// silencieusement le cache).
-export const revalidate = 86400;
+// ISR 1 h (était 24 h) : la fiche calcule la promesse des 4 heures au rendu. La pause d'une personne
+// revalide la fiche aussitôt (`basculerInformationAction`) ; les interrupteurs, eux, ne s'écrivent que par la
+// commande du pilote (hors requête, pas de `revalidatePath`) : ils se voient au plus tard 1 h plus tard.
+// `force-dynamic` reste exclu (audit Web Vitals 2026-05-15 — annulait silencieusement le cache).
+export const revalidate = 3600;
 export const dynamicParams = true;
 
 interface Props {
@@ -176,7 +193,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: `${SITE_URL}/api/og/equipe-williams`,
       width: 1200,
       height: 630,
-      alt: `${FOUNDER.fullName}, ${WILLIAMS_FONCTION}`,
+      alt: `Portrait de ${FOUNDER.fullName}, fondateur d'Axion-IA.com`,
     };
     return {
       ...meta,
@@ -335,10 +352,11 @@ export default async function PublicAuthorPage({ params }: Props) {
 
     // F1 (`equipe.page_fondateur_v2`) : allumé, gabarit collaborateur (données de Williams) ; éteint, rien ne change.
     const v2 = await chargerPageFondateurV2();
+    const equipe = await chargerSectionEquipe();
     if (v2) {
       return (
         <>
-          {/* Un seul `@graph` : Person, ProfilePage, Organization (référence), BreadcrumbList, FAQPage. */}
+          {/* Deux `<script>` JSON-LD : le `@graph` (Person, ProfilePage, Organization (référence), BreadcrumbList, FAQPage) et, dans la section de l'équipe, l'`ItemList`. */}
           <JsonLdGraph schemas={buildGrapheFondateur(v2)} />
           {/* Même fil d'Ariane qu'une fiche de collaborateur (le JSON-LD est dans le @graph ci-dessus). */}
           <Container className="border-border border-b py-3">
@@ -351,6 +369,7 @@ export default async function PublicAuthorPage({ params }: Props) {
             />
           </Container>
           <PageFondateur contenu={v2.contenu} faq={v2.faq} dateModified={v2.dateModified} />
+          <SectionEquipeWilliams elements={equipe} />
           <TransparenceIaAuteur />
           {infographies}
         </>
@@ -363,9 +382,10 @@ export default async function PublicAuthorPage({ params }: Props) {
     return (
       <>
         {/*
-          Un seul `<script>` `@graph` : Person (l'entité, déléguée à
-          `williams-person.ts`), ProfilePage, BreadcrumbList (Accueil > Équipe >
-          Williams Jullin) et FAQPage. `<Breadcrumbs>` reçoit donc
+          Deux `<script>` JSON-LD : le `@graph` (Person, déléguée à
+          `williams-person.ts`, ProfilePage, BreadcrumbList (Accueil > Équipe >
+          Williams Jullin) et FAQPage) puis l'`ItemList` de la section de
+          l'équipe (`SectionEquipeWilliams`, absente si la liste est vide). `<Breadcrumbs>` reçoit donc
           `emitJsonLd={false}`. Rendu `inline` : les crawlers de LLM
           n'exécutent pas tous le JS, et c'est eux qu'on vise.
         */}
@@ -380,6 +400,7 @@ export default async function PublicAuthorPage({ params }: Props) {
           />
         </Container>
         <ProfilCollaborateur fiche={publique} contenu={contenu} indexable={estIndexable(fiche)} />
+        <SectionEquipeWilliams elements={equipe} />
         {/* AI Act art. 50 : la charte éditoriale promet cette divulgation sur la page de l'auteur. */}
         <TransparenceIaAuteur />
         {infographies}
@@ -429,6 +450,7 @@ export default async function PublicAuthorPage({ params }: Props) {
           <ProfilCollaborateur
             filAriane
             contactPage={contactPage}
+            promesse={await promesseDuMembre(slug)}
             fiche={publique}
             contenu={contenu}
             indexable

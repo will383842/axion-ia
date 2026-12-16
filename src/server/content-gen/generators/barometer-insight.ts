@@ -15,6 +15,8 @@
  */
 
 import { generate as routerGenerate } from "../providers/provider-router";
+import { coutErreurTronquee, estSortieJsonTronquee } from "../providers/IProvider";
+import { UnrecoverableError } from "bullmq";
 import { hashPrompt } from "../provenance/provenance-logger";
 import { computeReadabilityFr } from "../quality/readability";
 import {
@@ -28,6 +30,16 @@ import { checkDoctrine } from "../quality/doctrine-check";
 import { evaluateSoft404 } from "../quality/soft-404-gate";
 import { sanitizeContentGenHtml } from "../shared/html-sanitizer";
 import { parseLlmJson } from "../shared/parse-llm-json";
+import {
+  generateAvecRelance,
+  jetonsDuSecondEssai,
+  plafondRelanceEcriture,
+} from "../shared/relance-sortie";
+import {
+  MAX_TOKENS_EXPANSION_CLAUDE,
+  MAX_TOKENS_PLAN_CLAUDE,
+  maxTokensChemin,
+} from "../providers/blog-claude-budgets";
 import { expandOutlineChunked } from "../shared/expand-outline-chunked";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
 import { logStep } from "../shared/generation-log";
@@ -198,6 +210,8 @@ export const barometerInsightGenerator: Generator = {
     const externalLinksCtx = injectExternalLinks(input, { count: 4, minAuthority: 4 });
 
     let accumulatedCostUsd = 0;
+    // Lot CG-L23 : sortie du plan restée coupée après relances → relecture humaine.
+    let sortieTronquee = false;
     let lastTokensInput = 0;
     let lastTokensOutput = 0;
     let lastCitations: ReadonlyArray<{ url: string; title: string; publishedAt?: string }> = [];
@@ -217,22 +231,45 @@ ${sectionChiffresVerifies()}## Output attendu (JSON)
 { title, metaTitle, metaDescription, slug, directAnswer, faq:[{q,a}×8], tags, keyTakeaway, expertTake, outline:[{h2,brief}×8] }`;
 
     let plan: PlanParsed | null = null;
+    let dernierPlanTronque = false;
     for (let planAttempt = 0; planAttempt < 2 && !plan; planAttempt++) {
-      const planResult = await routerGenerate({
-        jobId: input.jobId,
-        contentType: "barometer_insight",
-        role: "text",
-        blogClaudeRole: "ecriture",
-        responseFormatJson: true,
-        systemPrompt: planSystem,
-        userPrompt:
-          planAttempt === 0
-            ? planUserPrompt
-            : `${planUserPrompt}\n\n## Correction\nLe "title" et le "metaTitle" DOIVENT couvrir l'angle "${safeTopic}" (title ≤ 60 caractères ; metaTitle de 40 à 49 caractères, sans « Axion-IA » ; « IA » accepté pour « intelligence artificielle »).`,
-        maxTokens: 2600,
-        temperature: 0.6,
-      });
+      let planResult: Awaited<ReturnType<typeof routerGenerate>>;
+      try {
+        planResult = await generateAvecRelance(
+          routerGenerate,
+          {
+            jobId: input.jobId,
+            contentType: "barometer_insight",
+            role: "text",
+            blogClaudeRole: "ecriture",
+            responseFormatJson: true,
+            systemPrompt: planSystem,
+            userPrompt:
+              planAttempt === 0
+                ? planUserPrompt
+                : `${planUserPrompt}\n\n## Correction\nLe "title" et le "metaTitle" DOIVENT couvrir l'angle "${safeTopic}" (title ≤ 60 caractères ; metaTitle de 40 à 49 caractères, sans « Axion-IA » ; « IA » accepté pour « intelligence artificielle »).`,
+            maxTokens: jetonsDuSecondEssai(
+              maxTokensChemin("barometer_insight", 2600, MAX_TOKENS_PLAN_CLAUDE),
+              planAttempt > 0 && dernierPlanTronque,
+              plafondRelanceEcriture("barometer_insight"),
+            ),
+            temperature: 0.6,
+          },
+          { controleMeta: true, coutDejaEngageUsd: accumulatedCostUsd },
+        );
+      } catch (err) {
+        // Chemin Claude : JSON coupé par max_tokens (déjà facturé) = essai de plan perdu ;
+        // le second essai demande 50 % de place en plus.
+        if (estSortieJsonTronquee(err)) {
+          accumulatedCostUsd += coutErreurTronquee(err);
+          dernierPlanTronque = true;
+          continue;
+        }
+        throw err;
+      }
+      dernierPlanTronque = false;
       accumulatedCostUsd += planResult.costUsd;
+      sortieTronquee = planResult.tronque === true;
       lastTokensInput += planResult.tokensInput;
       lastTokensOutput += planResult.tokensOutput;
       lastCitations = planResult.citations ?? lastCitations;
@@ -252,6 +289,12 @@ ${sectionChiffresVerifies()}## Output attendu (JSON)
       if ((titleOk && mtOk) || planAttempt === 1) plan = candidate;
     }
     if (!plan) {
+      // Chemin Claude : deux plans coupés et payés — un rejeu BullMQ en repayerait deux de plus.
+      if (dernierPlanTronque) {
+        throw new UnrecoverableError(
+          "barometer-insight: plan tronqué (max_tokens) après 2 tentatives",
+        );
+      }
       throw new Error("barometer-insight: plan invalide après 2 tentatives");
     }
     // Consigne ignorée au 2e essai : on borne quand même le méta-titre.
@@ -291,7 +334,12 @@ ${sectionChiffresVerifies()}## Output attendu (JSON)
         outline: plan.outline ?? [],
         chunkSize: 4,
         expandSystem,
-        maxTokens: input.templateOverride?.maxTokens ?? 5000,
+        maxTokens: maxTokensChemin(
+          "barometer_insight",
+          5000,
+          MAX_TOKENS_EXPANSION_CLAUDE,
+          input.templateOverride?.maxTokens,
+        ),
         temperature: input.templateOverride?.temperature ?? (iteration === 0 ? 0.6 : 0.4),
         buildUserPrompt: ({ chunkText, isFirst, isLast }) =>
           `Rédige le CORPS HTML (sections de l'article) d'analyse Axion-IA commentant l'Observatoire de l'IA 2026 — angle : "${safeTopic}".
@@ -491,6 +539,7 @@ ${externalLinksCtx.markdownSection}${feedbackSection}
       readabilityScore: readability.score,
       wordCount,
       ...(plan?.outline?.length ? { plannedH2Count: plan.outline.length } : {}),
+      ...(sortieTronquee ? { sortieTronquee: true } : {}),
       readingTimeMinutes,
       totalTokens: lastTokensInput + lastTokensOutput,
       totalCostUsd: accumulatedCostUsd,

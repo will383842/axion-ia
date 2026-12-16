@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ARES_COPY: VilleCopy = {
   pitchFr:
-    "Arès (33), station balnéaire du nord du Bassin d'Arcachon, allie tourisme familial, ostréiculture, commerces saisonniers et tissu résidentiel actif. Axion-IA y intervient pour tous types d'activités du nord du Bassin.",
+    "Arès (33), station balnéaire du nord du Bassin d'Arcachon, allie tourisme familial, ostréiculture, commerces saisonniers et tissu résidentiel actif. Axion-IA.com y intervient pour tous types d'activités du nord du Bassin.",
   pitchEn:
-    "Arès (33), station balnéaire du nord du Bassin d'Arcachon, allie tourisme familial, ostréiculture, commerces saisonniers et tissu résidentiel actif. Axion-IA y intervient pour tous types d'activités du nord du Bassin.",
+    "Arès (33), station balnéaire du nord du Bassin d'Arcachon, allie tourisme familial, ostréiculture, commerces saisonniers et tissu résidentiel actif. Axion-IA.com y intervient pour tous types d'activités du nord du Bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Arès (33). Nous accompagnons TPE et PME du nord Bassin d'Arcachon : hébergeurs touristiques, ostréiculteurs, commerçants saisonniers, artisans BTP et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Arès (33). Nous accompagnons TPE et PME du nord Bassin d'Arcachon : hébergeurs touristiques, ostréiculteurs, commerçants saisonniers, artisans BTP et professions libérales. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Arès (33). Nous accompagnons TPE et PME du nord Bassin d'Arcachon : hébergeurs touristiques, ostréiculteurs, commerçants saisonniers, artisans BTP et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Arès (33). Nous accompagnons TPE et PME du nord Bassin d'Arcachon : hébergeurs touristiques, ostréiculteurs, commerçants saisonniers, artisans BTP et professions libérales. Audit sur place sur mesure.",
   seoHook: "tourisme hébergement & ostréiculture",
   ecosystemFr:
     "Arès est une station balnéaire familiale du nord du Bassin d'Arcachon. Tourisme (campings, locations, plages), ostréiculture (port ostréicole), commerces saisonniers, artisanat BTP et professions libérales. Réserve naturelle des prés salés.",
@@ -48,8 +48,8 @@ export const ARES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Arès ?",
-      a: "Oui, Axion-IA intervient à Arès et dans tout le nord Bassin d'Arcachon (Andernos, Lanton, Lège-Cap-Ferret). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Arès ?",
+      a: "Oui, Axion-IA.com intervient à Arès et dans tout le nord Bassin d'Arcachon (Andernos, Lanton, Lège-Cap-Ferret). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Tarifs audit IA à Arès  : quel budget prévoir ?",

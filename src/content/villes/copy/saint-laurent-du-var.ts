@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_LAURENT_DU_VAR_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Laurent-du-Var, banlieue ouest de Nice (06), concentre commerces, services tertiaires, immobilier touristique et tissu PME en bord de Méditerranée. Axion-IA y intervient pour les entreprises de la métropole niçoise et acteurs du tourisme premium.",
+    "Saint-Laurent-du-Var, banlieue ouest de Nice (06), concentre commerces, services tertiaires, immobilier touristique et tissu PME en bord de Méditerranée. Axion-IA.com y intervient pour les entreprises de la métropole niçoise et acteurs du tourisme premium.",
   pitchEn:
-    "Saint-Laurent-du-Var, banlieue ouest de Nice (06), concentre commerces, services tertiaires, immobilier touristique et tissu PME en bord de Méditerranée. Axion-IA y intervient pour les entreprises de la métropole niçoise et acteurs du tourisme premium.",
+    "Saint-Laurent-du-Var, banlieue ouest de Nice (06), concentre commerces, services tertiaires, immobilier touristique et tissu PME en bord de Méditerranée. Axion-IA.com y intervient pour les entreprises de la métropole niçoise et acteurs du tourisme premium.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Laurent-du-Var (06) sur la Côte d'Azur. Nous accompagnons les PME tertiaires niçoises, agences immobilières premium, acteurs du tourisme (hôtels, restauration), commerces et services aux entreprises sur leurs cas IA — diagnostic chiffré, démos terrain.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Laurent-du-Var (06) sur la Côte d'Azur. Nous accompagnons les PME tertiaires niçoises, agences immobilières premium, acteurs du tourisme (hôtels, restauration), commerces et services aux entreprises sur leurs cas IA — diagnostic chiffré, démos terrain.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Laurent-du-Var (06) sur la Côte d'Azur. Nous accompagnons les PME tertiaires niçoises, agences immobilières premium, acteurs du tourisme (hôtels, restauration), commerces et services aux entreprises sur leurs cas IA — diagnostic chiffré, démos terrain.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Laurent-du-Var (06) sur la Côte d'Azur. Nous accompagnons les PME tertiaires niçoises, agences immobilières premium, acteurs du tourisme (hôtels, restauration), commerces et services aux entreprises sur leurs cas IA — diagnostic chiffré, démos terrain.",
   seoHook: "commerce détail & tourisme hôtellerie",
   ecosystemFr:
     "Saint-Laurent-du-Var concentre le tissu commercial et tertiaire ouest de Nice : centre commercial CAP3000 (le plus grand de France hors région parisienne), agences immobilières premium côte d'Azur, hôtels et restauration tourisme, PME services.",
@@ -49,7 +49,7 @@ export const SAINT_LAURENT_DU_VAR_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Saint-Laurent-du-Var des sites web, applications et plateformes SaaS avec l'IA intégrée, pour un tissu local très spécifique : enseignes et commerces de CAP3000 (le plus grand centre commercial bord de mer de la Côte d'Azur), acteurs du port de plaisance en pleine recomposition, entreprises du parc d'activités P.A. Saint-Laurent et PME tournées vers le flux touristique de l'aéroport Nice-Côte d'Azur. UX/UI sur mesure, e-commerce omnicanal multi-CMS, chatbot RAG multilingue, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Saint-Laurent-du-Var, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Saint-Laurent-du-Var des sites web, applications et plateformes SaaS avec l'IA intégrée, pour un tissu local très spécifique : enseignes et commerces de CAP3000 (le plus grand centre commercial bord de mer de la Côte d'Azur), acteurs du port de plaisance en pleine recomposition, entreprises du parc d'activités P.A. Saint-Laurent et PME tournées vers le flux touristique de l'aéroport Nice-Côte d'Azur. UX/UI sur mesure, e-commerce omnicanal multi-CMS, chatbot RAG multilingue, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Saint-Laurent-du-Var, itérations à distance.",
         whyHere: [
           "Retail et e-commerce à fort volume : enseignes et commerces de l'écosystème CAP3000 (près de 300 boutiques, une cinquantaine de restaurants, ~10 millions de visiteurs/an) — un terrain idéal pour des sites omnicanaux, click & collect, catalogues et tunnels d'achat augmentés par l'IA.",
           "Nautisme et port de plaisance : avec plus de 1 000 anneaux et un programme de 34 M€ de travaux (nouvelle concession 20 ans dès 2026), les commerces du port, capitaineries, loueurs et services plaisanciers ont besoin de réservation en ligne, gestion d'anneaux et relation client digitalisée.",
@@ -106,7 +106,7 @@ export const SAINT_LAURENT_DU_VAR_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour gestionnaires de grands actifs azuréens (foncières type CAP3000, concession portuaire, groupes Éco-Vallée) : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour gestionnaires de grands actifs azuréens (foncières type CAP3000, concession portuaire, groupes Éco-Vallée) : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -135,7 +135,7 @@ export const SAINT_LAURENT_DU_VAR_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, gestion des pics de saisonnalité touristique azuréenne. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE/RGPD possible) : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la métropole Nice Côte d'Azur ou repris en interne.",
       },
       en: {
-        hero: "In Saint-Laurent-du-Var, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI, for a very specific local fabric: retailers of CAP3000 (the largest seaside shopping centre on the Côte d'Azur), operators of the marina under full redevelopment, businesses of the P.A. Saint-Laurent activity park and SMEs serving the tourist flow from Nice-Côte d'Azur airport. Bespoke UX/UI, omnichannel multi-CMS e-commerce, multilingual RAG chatbot, semantic search, agents and automations. Quote from 24-48 h depending on complexity, EU/GDPR hosting, code and data yours. On-site Saint-Laurent-du-Var kick-off, remote iterations.",
+        hero: "In Saint-Laurent-du-Var, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI, for a very specific local fabric: retailers of CAP3000 (the largest seaside shopping centre on the Côte d'Azur), operators of the marina under full redevelopment, businesses of the P.A. Saint-Laurent activity park and SMEs serving the tourist flow from Nice-Côte d'Azur airport. Bespoke UX/UI, omnichannel multi-CMS e-commerce, multilingual RAG chatbot, semantic search, agents and automations. Quote from 24-48 h depending on complexity, EU/GDPR hosting, code and data yours. On-site Saint-Laurent-du-Var kick-off, remote iterations.",
         whyHere: [
           "High-volume retail and e-commerce: brands and shops of the CAP3000 ecosystem (nearly 300 stores, around 50 restaurants, ~10 million visitors a year) — an ideal ground for omnichannel sites, click & collect, catalogues and AI-augmented checkout funnels.",
           "Marina and nautical sector: with over 1,000 berths and a 34 M€ works programme (new 20-year concession from 2026), the port's shops, harbour offices, charter firms and boater services need online booking, berth management and digitised customer relations.",
@@ -192,7 +192,7 @@ export const SAINT_LAURENT_DU_VAR_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes for managers of major Riviera assets (REITs such as CAP3000, the port concession, Éco-Vallée groups): platform rebuilds, enterprise design system, dedicated Axion-IA team in product mode.",
+              "Multi-year programmes for managers of major Riviera assets (REITs such as CAP3000, the port concession, Éco-Vallée groups): platform rebuilds, enterprise design system, dedicated Axion-IA.com team in product mode.",
           },
         ],
         faq: [
@@ -210,7 +210,7 @@ export const SAINT_LAURENT_DU_VAR_COPY: VilleCopy = {
           },
           {
             q: "Do you handle multilingual for the airport tourist clientele?",
-            a: "Yes. Your clientele is international. Axion-IA works anywhere in France, on site or remotely, including in Saint-Laurent-du-Var. We deliver FR/EN/IT/DE chatbots and journeys grounded in your own content (menus, rooms, services), not a generic module — adapted to Mediterranean seasonality.",
+            a: "Yes. Your clientele is international. Axion-IA.com works anywhere in France, on site or remotely, including in Saint-Laurent-du-Var. We deliver FR/EN/IT/DE chatbots and journeys grounded in your own content (menus, rooms, services), not a generic module — adapted to Mediterranean seasonality.",
           },
           {
             q: "Which technologies do you work with and where is the data hosted?",
@@ -225,8 +225,8 @@ export const SAINT_LAURENT_DU_VAR_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Laurent-du-Var ?",
-      a: "Oui, Axion-IA intervient à Saint-Laurent-du-Var et toute la métropole Nice-Côte d'Azur (Nice, Cagnes-sur-Mer, Antibes, Cannes, Monaco). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Laurent-du-Var ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Laurent-du-Var et toute la métropole Nice-Côte d'Azur (Nice, Cagnes-sur-Mer, Antibes, Cannes, Monaco). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les hôteliers et acteurs du tourisme ?",
@@ -238,7 +238,7 @@ export const SAINT_LAURENT_DU_VAR_COPY: VilleCopy = {
     },
     {
       q: "Quels formats d'intervention proposez-vous à Saint-Laurent ?",
-      a: "À Saint-Laurent-du-Var, nous proposons les 5 formats Axion-IA : audit IA (Sur place à Stratégique), interventions sur site (formations équipes terrain et back-office), implémentation, coaching 1-to-1 dirigeants, et développement de plateformes web/SaaS IA sur mesure.",
+      a: "À Saint-Laurent-du-Var, nous proposons les 5 formats Axion-IA.com : audit IA (Sur place à Stratégique), interventions sur site (formations équipes terrain et back-office), implémentation, coaching 1-to-1 dirigeants, et développement de plateformes web/SaaS IA sur mesure.",
     },
     {
       q: "Comment se passe une intervention sur la Côte d'Azur ?",

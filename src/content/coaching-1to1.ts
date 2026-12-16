@@ -170,7 +170,7 @@ export const COACHING_1TO1_DEROULE: ReadonlyArray<Coaching1to1Etape> = [
     id: "journee",
     title: "Journée en tête-à-tête, 7 à 8 h",
     detail:
-      "Une personne, un expert Axion-IA, sur site, à distance ou en hybride selon votre préférence. On travaille sur vos vrais dossiers ; rien n'est conservé.",
+      "Une personne, un expert Axion-IA.com, sur site, à distance ou en hybride selon votre préférence. On travaille sur vos vrais dossiers ; rien n'est conservé.",
   },
   {
     id: "livrable",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const EZANVILLE_COPY: VilleCopy = {
   pitchFr:
-    "Ézanville (95), commune résidentielle du nord de Paris en Val-d'Oise, abrite un tissu économique de TPE artisanales, PME de services, commerces de proximité et professions libérales. Proximité immédiate d'Écouen et de la Plaine de France. Axion-IA y travaille avec les organisations du territoire.",
+    "Ézanville (95), commune résidentielle du nord de Paris en Val-d'Oise, abrite un tissu économique de TPE artisanales, PME de services, commerces de proximité et professions libérales. Proximité immédiate d'Écouen et de la Plaine de France. Axion-IA.com y travaille avec les organisations du territoire.",
   pitchEn:
-    "Ézanville (95), commune résidentielle du nord de Paris en Val-d'Oise, abrite un tissu économique de TPE artisanales, PME de services, commerces de proximité et professions libérales. Proximité immédiate d'Écouen et de la Plaine de France. Axion-IA y travaille avec les organisations du territoire.",
+    "Ézanville (95), commune résidentielle du nord de Paris en Val-d'Oise, abrite un tissu économique de TPE artisanales, PME de services, commerces de proximité et professions libérales. Proximité immédiate d'Écouen et de la Plaine de France. Axion-IA.com y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ézanville (95). Nous accompagnons tous types d'activités : TPE artisanales et commerçantes, PME de services aux entreprises, professions libérales, indépendants et prestataires du nord Val-d'Oise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ézanville (95). Nous accompagnons tous types d'activités : TPE artisanales et commerçantes, PME de services aux entreprises, professions libérales, indépendants et prestataires du nord Val-d'Oise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ézanville (95). Nous accompagnons tous types d'activités : TPE artisanales et commerçantes, PME de services aux entreprises, professions libérales, indépendants et prestataires du nord Val-d'Oise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ézanville (95). Nous accompagnons tous types d'activités : TPE artisanales et commerçantes, PME de services aux entreprises, professions libérales, indépendants et prestataires du nord Val-d'Oise.",
   seoHook: "artisanat maintenance & commerce proximité",
   ecosystemFr:
     "Ézanville est une commune résidentielle du nord Val-d'Oise, entre Écouen et Sarcelles, à proximité directe de la Plaine de France et de Roissy-CDG. Tissu économique de TPE artisanales BTP, PME tertiaires, commerces de centre-bourg, professions libérales de santé et prestataires de services aux entreprises.",
@@ -48,8 +48,8 @@ export const EZANVILLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Ézanville et dans le nord Val-d'Oise ?",
-      a: "Oui, Axion-IA intervient à Ézanville et dans tout le nord Val-d'Oise (Écouen, Sarcelles, Villiers-le-Bel, Garges-lès-Gonesse). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Ézanville et dans le nord Val-d'Oise ?",
+      a: "Oui, Axion-IA.com intervient à Ézanville et dans tout le nord Val-d'Oise (Écouen, Sarcelles, Villiers-le-Bel, Garges-lès-Gonesse). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le prix d'un audit IA à Ézanville ?",
@@ -64,7 +64,7 @@ export const EZANVILLE_COPY: VilleCopy = {
       a: "Interventions sur site demi-journée ou journée complète dans vos locaux à Ézanville. Sessions en visio également possibles. Vos équipes repartent avec des outils IA configurés et opérationnels pour leur métier.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Ézanville ?",
+      q: "Comment se déroule une mission Axion-IA.com à Ézanville ?",
       a: "Nous intervenons partout en France, sur place ou à distance. Intervention dans vos locaux, atelier pratique avec vos équipes, livraison d'outils configurés. Visio possible selon préférence.",
     },
   ],

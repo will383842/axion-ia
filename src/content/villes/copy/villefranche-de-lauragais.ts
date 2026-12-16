@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLEFRANCHE_DE_LAURAGAIS_COPY: VilleCopy = {
   pitchFr:
-    "Villefranche-de-Lauragais (31), bastide médiévale et sous-préfecture du Lauragais, plus de 5 000 habitants. Tissu TPE artisans, PME agroalimentaires et de services, commerces de centre-ville, professions libérales. Axion-IA accompagne tout le tissu professionnel local du Lauragais.",
+    "Villefranche-de-Lauragais (31), bastide médiévale et sous-préfecture du Lauragais, plus de 5 000 habitants. Tissu TPE artisans, PME agroalimentaires et de services, commerces de centre-ville, professions libérales. Axion-IA.com accompagne tout le tissu professionnel local du Lauragais.",
   pitchEn:
-    "Villefranche-de-Lauragais (31), bastide médiévale et sous-préfecture du Lauragais, plus de 5 000 habitants. Tissu TPE artisans, PME agroalimentaires et de services, commerces de centre-ville, professions libérales. Axion-IA accompagne tout le tissu professionnel local du Lauragais.",
+    "Villefranche-de-Lauragais (31), bastide médiévale et sous-préfecture du Lauragais, plus de 5 000 habitants. Tissu TPE artisans, PME agroalimentaires et de services, commerces de centre-ville, professions libérales. Axion-IA.com accompagne tout le tissu professionnel local du Lauragais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villefranche-de-Lauragais (31). Nous accompagnons TPE artisans, PME agroalimentaires, commerçants et professions libérales du Lauragais. Audit sur place dès {{price:audit-flash|flat}}, code custom souverain, jamais no-code.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villefranche-de-Lauragais (31). Nous accompagnons TPE artisans, PME agroalimentaires, commerçants et professions libérales du Lauragais. Audit sur place dès {{price:audit-flash|flat}}, code custom souverain, jamais no-code.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villefranche-de-Lauragais (31). Nous accompagnons TPE artisans, PME agroalimentaires, commerçants et professions libérales du Lauragais. Audit sur place dès {{price:audit-flash|flat}}, code custom souverain, jamais no-code.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villefranche-de-Lauragais (31). Nous accompagnons TPE artisans, PME agroalimentaires, commerçants et professions libérales du Lauragais. Audit sur place dès {{price:audit-flash|flat}}, code custom souverain, jamais no-code.",
   seoHook: "TPE & PME Hte-Garonne",
   ecosystemFr:
     "Villefranche-de-Lauragais est une bastide du XIIIe siècle, sous-préfecture du Lauragais sur l'axe Toulouse-Carcassonne (A61). TPE artisans, PME agroalimentaires, commerces de centre-ville, professions libérales, exploitations céréalières. Marché traditionnel du vendredi.",
@@ -48,8 +48,8 @@ export const VILLEFRANCHE_DE_LAURAGAIS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Villefranche-de-Lauragais ?",
-      a: "Oui, Axion-IA intervient à Villefranche-de-Lauragais et dans tout le Lauragais (Renneville, Gardouch, Saint-Rome, Nailloux, Castelnaudary, Revel). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Villefranche-de-Lauragais ?",
+      a: "Oui, Axion-IA.com intervient à Villefranche-de-Lauragais et dans tout le Lauragais (Renneville, Gardouch, Saint-Rome, Nailloux, Castelnaudary, Revel). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Villefranche-de-Lauragais ?",
@@ -60,7 +60,7 @@ export const VILLEFRANCHE_DE_LAURAGAIS_COPY: VilleCopy = {
       a: "L'Audit sur place démarre à {{price:audit-flash|flat}} pour une TPE. Pour les PME agroalimentaires ou exploitations céréalières du Lauragais, audit approfondi entre {{price:audit-cible-solo|num}} et {{price:audit-cible-avance}}. Tarifs publics consultables.",
     },
     {
-      q: "Comment Axion-IA gère-t-il la conformité RGPD à Villefranche-de-Lauragais ?",
+      q: "Comment Axion-IA.com gère-t-il la conformité RGPD à Villefranche-de-Lauragais ?",
       a: "Tous nos déploiements à Villefranche-de-Lauragais intègrent les exigences RGPD : minimisation, hébergement européen, registre des traitements, droit à l'effacement. Code custom auditable, pas de no-code opaque.",
     },
     {

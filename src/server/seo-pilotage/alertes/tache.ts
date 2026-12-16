@@ -3,7 +3,7 @@
  *
  * ÉTEINTE PAR DÉFAUT : sans `CONTENT_PILOTAGE_ALERTES="true"` EXACT, la tâche saute avant toute
  * lecture de base, tout appel réseau et tout envoi. Lue à l'exécution, jamais figée au build.
- * Aucune migration : l'anti-répétition vit dans Redis (clé par problème, 7 jours, sans le jour).
+ * Aucune migration : l'anti-répétition vit dans Redis (clé par alerte, 24 h par défaut ; 7 ou 14 jours pour les seules alertes des plans du site).
  * Le niveau « information » n'envoie JAMAIS de courriel : il reste lisible dans la console.
  *
  * Un seul e-mail groupé par passage (toutes les 6 h), au destinataire du rapport hebdomadaire
@@ -18,6 +18,8 @@ import { enDate, enJour } from "../ingestion/dates";
 import { buildStub, pilotageSeoActif } from "../interrupteur";
 import { collecterSectionPilotage } from "../rapport-donnees";
 import { HOTE_PAR_DEFAUT, requeteBornee, type Fetcher } from "../sondes/http";
+import { CLE_REGISTRE_DISPARUES, lireRegistre } from "../inventaire/registre-disparues";
+import { CLE_REFUS_ROBOTS_IA } from "../geo/robots-cloudflare";
 import { construireCourrielAlertes } from "./courriel";
 import {
   alertesChute,
@@ -26,10 +28,14 @@ import {
   alertesDesindexation,
   alertesExploration,
   alertesSondeurRobots,
+  alertesRobotsIaRefuses,
+  type RefusRobotsIaLu,
   alertesSitemaps,
   type SitemapLu,
   type SondeurRobotsLu,
   alertesPagesEnPanne,
+  alertesSortiesPlan,
+  type SortiesPlanLues,
   type StatsExplorationLues,
   type Alerte,
   type Depense,
@@ -38,8 +44,8 @@ import {
   type RunCollecte,
 } from "./detecteurs";
 
-/** Un même problème (même clé) n'est signalé qu'une fois par semaine : la clé ne porte pas le jour. */
-export const TTL_ANTI_REPETITION_S = 7 * 24 * 3600;
+/** Par défaut, un même problème (même clé) n'est signalé qu'une fois par 24 h. Les alertes des plans du site portent leur durée (`repetitionS`). */
+export const TTL_ANTI_REPETITION_S = 24 * 3600;
 /** Mémoire de la première fois où un plan du site a été vu « en attente » (la soumission). */
 export const PREFIXE_CLE_ATTENTE_SITEMAP = "seo-pilotage:sitemap-attente:";
 const TTL_ATTENTE_SITEMAP_S = 30 * 24 * 3600;
@@ -62,6 +68,8 @@ type RedisMinimal = {
   del: (...keys: string[]) => Promise<unknown>;
   /** Facultatif : sans lecture, la durée d'attente d'un plan du site reste inconnue (silence). */
   get?: (key: string) => Promise<string | null>;
+  /** Facultatif : prolonge la durée de vie d'une clé (la première vue « en attente »). */
+  expire?: (key: string, secondes: number) => Promise<unknown>;
 };
 
 export interface DepsAlertes {
@@ -186,6 +194,8 @@ export async function dateursAttente(
       await redis.set(cle, maintenant.toISOString(), "EX", TTL_ATTENTE_SITEMAP_S, "NX");
       const v = await redis.get(cle);
       if (typeof v === "string") sortie[s.chemin] = v;
+      // Tant que le plan reste en attente, la première vue ne doit pas expirer.
+      if (redis.expire) await redis.expire(cle, TTL_ATTENTE_SITEMAP_S);
     } catch {
       /* illisible : pas de date, pas d'alerte de durée */
     }
@@ -258,6 +268,22 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     };
   });
 
+  const sortiesPlan = await sans<SortiesPlanLues | null>(async () => {
+    const ligne = await d.prisma.contentGenConfig.findUnique({
+      where: { key: CLE_REGISTRE_DISPARUES },
+    });
+    if (!ligne) return null;
+    const r = lireRegistre(ligne.value);
+    if (!r.dernierJour && !r.dernierPassage) return null;
+    return {
+      jour: r.dernierJour,
+      sortiesDuJour:
+        Object.values(r.disparues).filter((e) => e.le === r.dernierJour).length +
+        (r.ignoreesDuJour ?? 0),
+      passage: r.dernierPassage ?? null,
+    };
+  });
+
   const sondeurRobots = await sans<SondeurRobotsLu | null>(async () => {
     const ligne = await d.prisma.contentGenConfig.findUnique({
       where: { key: "exploration_sondeur_robots" },
@@ -291,6 +317,25 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     };
   });
 
+  const refusRobotsIa = await sans<RefusRobotsIaLu | null>(async () => {
+    const ligne = await d.prisma.contentGenConfig.findUnique({
+      where: { key: CLE_REFUS_ROBOTS_IA },
+    });
+    const v = ligne?.value as { mesureLe?: unknown; robots?: unknown } | null;
+    if (!v || typeof v.mesureLe !== "string" || !Array.isArray(v.robots)) return null;
+    return {
+      mesureLe: v.mesureLe,
+      robots: v.robots
+        .filter((r): r is Record<string, unknown> => typeof r === "object" && r !== null)
+        .map((r) => ({
+          robot: String(r["robot"] ?? ""),
+          requetes: Number(r["requetes"] ?? 0),
+          refus: Number(r["refus"] ?? 0),
+        }))
+        .filter((r) => /^[a-z0-9-]+$/.test(r.robot)),
+    };
+  });
+
   const [pages, depense] = await Promise.all([
     sans(() => sonderPages(fetcher, pause)),
     sans(() => (d.lireDepense ?? (() => lireDepenseReelle(d.prisma, maintenant)))()),
@@ -317,7 +362,9 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     ...alertesDesindexation(inspections, maintenant),
     ...alertesChute(donnees?.courante ?? null, donnees?.precedente ?? null),
     ...alertesExploration(statsExploration, maintenant),
+    ...alertesSortiesPlan(sortiesPlan, maintenant),
     ...alertesSondeurRobots(sondeurRobots, maintenant),
+    ...alertesRobotsIaRefuses(refusRobotsIa, maintenant),
     ...alertesCollecte(runs, maintenant),
     ...alertesDepense(depense),
   ];

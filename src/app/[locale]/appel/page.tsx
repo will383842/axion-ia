@@ -55,6 +55,7 @@ import {
 
 import { BlocAvis } from "@/components/reviews/BlocAvis";
 import { PORTEES } from "@/lib/reviews/portees";
+import { partageCarte } from "@/lib/images/cartes";
 /**
  * 15 minutes — la fraîcheur des CRÉNEAUX, pas celle du texte. Aligné sur
  * `SLOTS_REVALIDATE_SECONDS` (`src/server/calendly/availability.ts`) ; la valeur
@@ -120,15 +121,15 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const choixDemande = lireChoixRendezVous((await searchParams)[PARAM_RDV]);
   if (choixDemande && !estUnChoixPublic(choixDemande)) {
     return {
-      title: { absolute: `${configDuChoix(choixDemande).nom} · réservation · Axion-IA` },
+      title: { absolute: `${configDuChoix(choixDemande).nom} · réservation · Axion-IA.com` },
       robots: { index: false, follow: false },
     };
   }
   // Le titre reprend l'ancre nav/footer « Réserver un appel » pour aligner le
   // label sitelink sur l'intention de recherche (audit sitelinks 2026-07-06).
   const titleStr = isFr
-    ? "Diagnostic IA gratuit : savoir par où commencer · Axion-IA"
-    : "Book a call · your AI project · Axion-IA";
+    ? "Diagnostic IA gratuit : par où commencer · Axion-IA.com"
+    : "Book a call · your AI project · Axion-IA.com";
   return {
     ...(await buildProductMetadata({
       locale,
@@ -147,22 +148,10 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       // chiffre reste exact, il rougit donc si l'un bouge sans l'autre.
       description: isFr
         ? "Vous ne savez plus par où commencer avec l’IA ? Diagnostic IA gratuit de 45 minutes, en visio ou par téléphone : vous repartez avec des pistes concrètes."
-        : "Diagnostic IA, 45 min, en visio ou par téléphone, sans engagement : on fait le point sur votre projet IA avec l’équipe d’Axion-IA.",
+        : "Diagnostic IA, 45 min, en visio ou par téléphone, sans engagement : on fait le point sur votre projet IA avec l’équipe d’Axion-IA.com.",
       alternates: { fr: "/appel", en: "/book-a-call" },
-      // Image de partage dédiée (2026-09-27) : ce lien est épinglé dans la
-      // « Sélection » du profil LinkedIn, où la vignette ne fait que ~190 px de
-      // large. La carte générique `/api/og` y devenait illisible ; celle-ci est
-      // calibrée pour rester lisible à cette taille. Dimensions MESURÉES.
-      ogImage: `${SITE_URL}/og/pages/appel-45-min-gratuit.png`,
-      ogImageWidth: 1200,
-      ogImageHeight: 628,
-      // V8 : l'alt recopie ce que la carte écrit (« PARLONS DE VOTRE PROJET IA · 45 MIN · GRATUIT »).
-      ...(isFr
-        ? {
-            ogImageAlt:
-              "Williams Jullin, fondateur d'Axion-IA, et l'invitation : Parlons de votre projet IA, 45 minutes, gratuit",
-          }
-        : {}),
+      // Image de partage : carte « offre » du système d'images (`/api/og/images/diagnostic-ia`).
+      ...partageCarte("diagnostic-ia", SITE_URL),
     })),
     title: { absolute: titleStr },
   };
@@ -246,10 +235,10 @@ export default async function AppelPage({ params, searchParams }: Props) {
   const jsonLd = buildServiceJsonLd({
     locale: locale as "fr" | "en",
     path: "/appel",
-    name: isFr ? "Diagnostic IA · Axion-IA" : "Diagnostic IA · Axion-IA",
+    name: isFr ? "Diagnostic IA · Axion-IA.com" : "Diagnostic IA · Axion-IA.com",
     description: isFr
-      ? "Diagnostic IA gratuit de 45 minutes, en visioconférence Google Meet ou par téléphone, avec un collaborateur d’Axion-IA : on fait le point sur votre besoin — audit, formation, intégration et automatisation, coaching. Sans engagement."
-      : "Diagnostic IA de 45 minutes, en visioconférence Google Meet ou par téléphone, avec l’équipe d’Axion-IA : on fait le point sur votre besoin — audit, formation, intégration et automatisation, coaching. Sans engagement.",
+      ? "Diagnostic IA gratuit de 45 minutes, en visioconférence Google Meet ou par téléphone, avec un collaborateur d’Axion-IA.com : on fait le point sur votre besoin — audit, formation, intégration et automatisation, coaching. Sans engagement."
+      : "Diagnostic IA de 45 minutes, en visioconférence Google Meet ou par téléphone, avec l’équipe d’Axion-IA.com : on fait le point sur votre besoin — audit, formation, intégration et automatisation, coaching. Sans engagement.",
   });
 
   const breadcrumbJsonLd = buildBreadcrumbJsonLd({
@@ -433,7 +422,7 @@ function ChoixDuRendezVous({
             </p>
             <p className="text-fg mt-4 text-base font-medium">
               Le Diagnostic IA est un échange gratuit de 45 minutes, en visio ou par téléphone, avec
-              un collaborateur d’Axion-IA.
+              un collaborateur d’Axion-IA.com.
             </p>
             <p className="text-fg-soft mt-1 text-[15px] leading-relaxed">
               Vous décrivez votre activité et ce qui vous prend du temps ; vous repartez avec des
@@ -583,7 +572,7 @@ function Calendrier({
                 <div className="ring-paper relative h-14 w-14 shrink-0 overflow-hidden rounded-full ring-2">
                   <Image
                     src="/images/axion-ia-fondateur-williams-jullin-portrait-professionnel.jpg"
-                    alt="Consultant IA Axion-IA"
+                    alt="Consultant IA Axion-IA.com"
                     fill
                     sizes="56px"
                     className="object-cover"
@@ -595,7 +584,7 @@ function Calendrier({
                     className="text-fg leading-tight font-semibold"
                     style={{ fontFamily: "var(--font-serif)" }}
                   >
-                    L&apos;équipe Axion-IA
+                    L&apos;équipe Axion-IA.com
                   </p>
                   <p className="text-fg-soft mt-0.5 text-xs">Consultants IA</p>
                 </div>

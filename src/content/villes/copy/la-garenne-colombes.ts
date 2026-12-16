@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const LA_GARENNE_COLOMBES_COPY: VilleCopy = {
   pitchFr:
-    "La Garenne-Colombes (92) est une commune résidentielle et tertiaire des Hauts-de-Seine, collée à La Défense et Courbevoie. Son tissu est dense en TPE de services, indépendants, cabinets (conseil, comptabilité, droit), commerces de proximité et PME tournées vers les grands comptes voisins. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME garennoises, plus marginalement les ETI, pour transformer un quotidien administratif chargé en flux automatisés et fiables.",
+    "La Garenne-Colombes (92) est une commune résidentielle et tertiaire des Hauts-de-Seine, collée à La Défense et Courbevoie. Son tissu est dense en TPE de services, indépendants, cabinets (conseil, comptabilité, droit), commerces de proximité et PME tournées vers les grands comptes voisins. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME garennoises, plus marginalement les ETI, pour transformer un quotidien administratif chargé en flux automatisés et fiables.",
   pitchEn:
-    "La Garenne-Colombes (92) est une commune résidentielle et tertiaire des Hauts-de-Seine, collée à La Défense et Courbevoie. Son tissu est dense en TPE de services, indépendants, cabinets (conseil, comptabilité, droit), commerces de proximité et PME tournées vers les grands comptes voisins. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME garennoises, plus marginalement les ETI, pour transformer un quotidien administratif chargé en flux automatisés et fiables.",
+    "La Garenne-Colombes (92) est une commune résidentielle et tertiaire des Hauts-de-Seine, collée à La Défense et Courbevoie. Son tissu est dense en TPE de services, indépendants, cabinets (conseil, comptabilité, droit), commerces de proximité et PME tournées vers les grands comptes voisins. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME garennoises, plus marginalement les ETI, pour transformer un quotidien administratif chargé en flux automatisés et fiables.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Garenne-Colombes (92). Nous accompagnons en priorité les TPE — cabinets de conseil, experts-comptables, professions libérales, commerçants, indépendants — puis les PME de services, et plus marginalement les ETI. Nous intervenons partout en France, sur place ou à distance. Tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Garenne-Colombes (92). Nous accompagnons en priorité les TPE — cabinets de conseil, experts-comptables, professions libérales, commerçants, indépendants — puis les PME de services, et plus marginalement les ETI. Nous intervenons partout en France, sur place ou à distance. Tarifs publics.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Garenne-Colombes (92). Nous accompagnons en priorité les TPE — cabinets de conseil, experts-comptables, professions libérales, commerçants, indépendants — puis les PME de services, et plus marginalement les ETI. Nous intervenons partout en France, sur place ou à distance. Tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Garenne-Colombes (92). Nous accompagnons en priorité les TPE — cabinets de conseil, experts-comptables, professions libérales, commerçants, indépendants — puis les PME de services, et plus marginalement les ETI. Nous intervenons partout en France, sur place ou à distance. Tarifs publics.",
   seoHook: "tertiaire & services proche La Défense",
   ecosystemFr:
-    "La Garenne-Colombes vit dans l'orbite immédiate de La Défense, premier quartier d'affaires européen. Son économie locale repose sur les TPE de services (conseil, comptabilité, droit, communication), les indépendants en télétravail, les commerces de centre-ville et les PME sous-traitantes des grands comptes voisins. Ce profil tertiaire génère un volume élevé de tâches répétitives — propositions commerciales, facturation, suivi client, veille — directement adressables par l'IA. Axion-IA y privilégie les TPE et PME, là où un gain de quelques heures par semaine change réellement la donne, l'ETI restant minoritaire dans ce tissu.",
+    "La Garenne-Colombes vit dans l'orbite immédiate de La Défense, premier quartier d'affaires européen. Son économie locale repose sur les TPE de services (conseil, comptabilité, droit, communication), les indépendants en télétravail, les commerces de centre-ville et les PME sous-traitantes des grands comptes voisins. Ce profil tertiaire génère un volume élevé de tâches répétitives — propositions commerciales, facturation, suivi client, veille — directement adressables par l'IA. Axion-IA.com y privilégie les TPE et PME, là où un gain de quelques heures par semaine change réellement la donne, l'ETI restant minoritaire dans ce tissu.",
   ecosystemEn:
-    "La Garenne-Colombes vit dans l'orbite immédiate de La Défense, premier quartier d'affaires européen. Son économie locale repose sur les TPE de services (conseil, comptabilité, droit, communication), les indépendants en télétravail, les commerces de centre-ville et les PME sous-traitantes des grands comptes voisins. Ce profil tertiaire génère un volume élevé de tâches répétitives — propositions commerciales, facturation, suivi client, veille — directement adressables par l'IA. Axion-IA y privilégie les TPE et PME, là où un gain de quelques heures par semaine change réellement la donne, l'ETI restant minoritaire dans ce tissu.",
+    "La Garenne-Colombes vit dans l'orbite immédiate de La Défense, premier quartier d'affaires européen. Son économie locale repose sur les TPE de services (conseil, comptabilité, droit, communication), les indépendants en télétravail, les commerces de centre-ville et les PME sous-traitantes des grands comptes voisins. Ce profil tertiaire génère un volume élevé de tâches répétitives — propositions commerciales, facturation, suivi client, veille — directement adressables par l'IA. Axion-IA.com y privilégie les TPE et PME, là où un gain de quelques heures par semaine change réellement la donne, l'ETI restant minoritaire dans ce tissu.",
   distancesFr:
     "Gare de La Garenne-Colombes (ligne L Saint-Lazare) à 9 min de Paris-Saint-Lazare. La Défense à 10 min en transilien ou tramway T2. Aéroport Paris-Charles-de-Gaulle à 30 km, Paris-Orly à 25 km. Nous intervenons partout en France, sur place ou à distance.",
   distancesEn:
@@ -53,7 +53,7 @@ export const LA_GARENNE_COLOMBES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À La Garenne-Colombes (Hauts-de-Seine), Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA pour deux mondes que la commune juxtapose sur moins de deux kilomètres carrés : d'un côté les filiales de grands comptes installées à l'ouest, dans l'orbite de Paris La Défense — Sage à l'Atrium Défense (Place de Belgique), Hyundai Motor France à la Tour Nova (boulevard National), Bayer sur le même axe — qui ont besoin de portails métier, d'espaces clients et d'agents conversationnels reliés à leurs systèmes ; de l'autre les TPE, commerces de la rue de l'Aigle, cabinets et professions libérales du centre-ville qui veulent un site vitrine ou e-commerce qui prend les rendez-vous et répond aux demandes tout seul. Code sur mesure, hébergement Europe RGPD, zéro verrou éditeur.",
+        hero: "À La Garenne-Colombes (Hauts-de-Seine), Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour deux mondes que la commune juxtapose sur moins de deux kilomètres carrés : d'un côté les filiales de grands comptes installées à l'ouest, dans l'orbite de Paris La Défense — Sage à l'Atrium Défense (Place de Belgique), Hyundai Motor France à la Tour Nova (boulevard National), Bayer sur le même axe — qui ont besoin de portails métier, d'espaces clients et d'agents conversationnels reliés à leurs systèmes ; de l'autre les TPE, commerces de la rue de l'Aigle, cabinets et professions libérales du centre-ville qui veulent un site vitrine ou e-commerce qui prend les rendez-vous et répond aux demandes tout seul. Code sur mesure, hébergement Europe RGPD, zéro verrou éditeur.",
         whyHere: [
           "Le quartier des Champs-Philippe / Charlebourg, intégré à l'aménagement Défense Seine Arche, concentre des filiales de grands groupes — Sage, Hyundai Motor France, Bayer — dont les équipes marketing et digitales commandent des portails clients, des configurateurs et des assistants reliés à leur CRM/ERP.",
           "L'Atrium Défense (10 Place de Belgique, immeuble Foster + Partners) et la Tour Nova (71 boulevard National) hébergent des directions France qui pilotent leur présence web depuis La Garenne-Colombes : nous y intervenons sur des plateformes SaaS internes, des espaces partenaires et des chatbots RAG branchés sur leur documentation produit.",
@@ -84,7 +84,7 @@ export const LA_GARENNE_COLOMBES_COPY: VilleCopy = {
           {
             step: "Recette, formation & autonomie",
             detail:
-              "Tests d'acceptation, formation de votre équipe ou du dirigeant à l'administration du site, remise de la documentation. Vous gardez la main : le site et ses agents sont repris en interne ou par tout prestataire, sans dépendance à Axion-IA.",
+              "Tests d'acceptation, formation de votre équipe ou du dirigeant à l'administration du site, remise de la documentation. Vous gardez la main : le site et ses agents sont repris en interne ou par tout prestataire, sans dépendance à Axion-IA.com.",
           },
         ],
         pricing: [
@@ -132,14 +132,14 @@ export const LA_GARENNE_COLOMBES_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et le site ?",
-            a: "Hébergement en Europe par défaut, en conformité RGPD. Vous restez propriétaire de vos données et du code : le site, ses contenus et ses agents IA sont transférables à tout moment, repris en interne ou confiés à un autre prestataire. Pas de verrou éditeur, pas de dépendance technique cachée à Axion-IA.",
+            a: "Hébergement en Europe par défaut, en conformité RGPD. Vous restez propriétaire de vos données et du code : le site, ses contenus et ses agents IA sont transférables à tout moment, repris en interne ou confiés à un autre prestataire. Pas de verrou éditeur, pas de dépendance technique cachée à Axion-IA.com.",
           },
         ],
         guarantees:
           "Devis remis à partir de 24-48 h selon la complexité. Hébergement en Europe par défaut et conformité RGPD : vous restez propriétaire de vos données, de votre code et de vos contenus. Le site et ses agents IA sont portables — repris en interne ou par tout prestataire de votre choix, sans verrou éditeur ni contrat de maintenance imposé. Nous couvrons l'ensemble de la chaîne sans sous-traiter : UX/UI, responsive mobile, e-commerce multi-CMS (Shopify, WooCommerce, Wix, sur-mesure) et couche IA (chatbot RAG, search sémantique, agents), des commerces de la rue de l'Aigle aux filiales France du quartier Champs-Philippe.",
       },
       en: {
-        hero: "In La Garenne-Colombes (Hauts-de-Seine), Axion-IA builds AI-augmented websites and SaaS platforms for the two worlds the town packs into under two square kilometres: on one side, the large-group subsidiaries installed to the west, in the orbit of Paris La Défense — Sage at Atrium Défense (Place de Belgique), Hyundai Motor France at Tour Nova (boulevard National), Bayer on the same axis — which need business portals, customer areas and conversational agents wired into their systems; on the other, the small businesses, the shops on rue de l'Aigle, the firms and independent professionals of the town centre who want a showcase or e-commerce site that books appointments and answers enquiries on its own. Custom code, EU hosting under GDPR, zero vendor lock-in.",
+        hero: "In La Garenne-Colombes (Hauts-de-Seine), Axion-IA.com builds AI-augmented websites and SaaS platforms for the two worlds the town packs into under two square kilometres: on one side, the large-group subsidiaries installed to the west, in the orbit of Paris La Défense — Sage at Atrium Défense (Place de Belgique), Hyundai Motor France at Tour Nova (boulevard National), Bayer on the same axis — which need business portals, customer areas and conversational agents wired into their systems; on the other, the small businesses, the shops on rue de l'Aigle, the firms and independent professionals of the town centre who want a showcase or e-commerce site that books appointments and answers enquiries on its own. Custom code, EU hosting under GDPR, zero vendor lock-in.",
         whyHere: [
           "The Champs-Philippe / Charlebourg district, folded into the Défense Seine Arche development, concentrates subsidiaries of major groups — Sage, Hyundai Motor France, Bayer — whose marketing and digital teams commission customer portals, configurators and assistants connected to their CRM/ERP.",
           "Atrium Défense (10 Place de Belgique, a Foster + Partners building) and Tour Nova (71 boulevard National) house France head offices that steer their web presence from La Garenne-Colombes: there we deliver internal SaaS platforms, partner areas and RAG chatbots plugged into their product documentation.",
@@ -170,7 +170,7 @@ export const LA_GARENNE_COLOMBES_COPY: VilleCopy = {
           {
             step: "Acceptance, training & autonomy",
             detail:
-              "Acceptance tests, training your team or the owner to administer the site, documentation handover. You stay in control: the site and its agents are taken over in-house or by any provider, with no dependency on Axion-IA.",
+              "Acceptance tests, training your team or the owner to administer the site, documentation handover. You stay in control: the site and its agents are taken over in-house or by any provider, with no dependency on Axion-IA.com.",
           },
         ],
         pricing: [
@@ -218,7 +218,7 @@ export const LA_GARENNE_COLOMBES_COPY: VilleCopy = {
           },
           {
             q: "Where are the data and the site hosted?",
-            a: "Hosting in Europe by default, GDPR-compliant. You remain the owner of your data and code: the site, its content and its AI agents are transferable at any time, taken over in-house or handed to another provider. No vendor lock-in, no hidden technical dependency on Axion-IA.",
+            a: "Hosting in Europe by default, GDPR-compliant. You remain the owner of your data and code: the site, its content and its AI agents are transferable at any time, taken over in-house or handed to another provider. No vendor lock-in, no hidden technical dependency on Axion-IA.com.",
           },
         ],
         guarantees:
@@ -249,7 +249,7 @@ export const LA_GARENNE_COLOMBES_COPY: VilleCopy = {
       a: "Sous 5 jours ouvrés après validation. La proximité de Paris permet un premier rendez-vous sur site très rapidement, suivi d'un audit puis d'un plan d'action chiffré.",
     },
     {
-      q: "Faut-il une implantation locale d'Axion-IA pour intervenir ?",
+      q: "Faut-il une implantation locale d'Axion-IA.com pour intervenir ?",
       a: "Non. Nous intervenons partout en France, sur place ou à distance.",
     },
   ],

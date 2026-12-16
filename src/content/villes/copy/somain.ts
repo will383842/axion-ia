@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SOMAIN_COPY: VilleCopy = {
   pitchFr:
-    "Somain (59), commune du bassin minier du Nord-Pas-de-Calais inscrit au patrimoine mondial UNESCO, nœud ferroviaire historique entre Douai et Valenciennes. Tissu TPE/PME logistique, transport, industrie agroalimentaire, BTP, commerces et services de proximité. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Somain (59), commune du bassin minier du Nord-Pas-de-Calais inscrit au patrimoine mondial UNESCO, nœud ferroviaire historique entre Douai et Valenciennes. Tissu TPE/PME logistique, transport, industrie agroalimentaire, BTP, commerces et services de proximité. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   pitchEn:
-    "Somain (59), commune du bassin minier du Nord-Pas-de-Calais inscrit au patrimoine mondial UNESCO, nœud ferroviaire historique entre Douai et Valenciennes. Tissu TPE/PME logistique, transport, industrie agroalimentaire, BTP, commerces et services de proximité. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Somain (59), commune du bassin minier du Nord-Pas-de-Calais inscrit au patrimoine mondial UNESCO, nœud ferroviaire historique entre Douai et Valenciennes. Tissu TPE/PME logistique, transport, industrie agroalimentaire, BTP, commerces et services de proximité. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Somain (59). Nous accompagnons TPE et PME du bassin minier : logistique et transport ferroviaire, industrie agroalimentaire, BTP reconversion, commerces de proximité, artisans et professions libérales du Douaisis-Valenciennois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Somain (59). Nous accompagnons TPE et PME du bassin minier : logistique et transport ferroviaire, industrie agroalimentaire, BTP reconversion, commerces de proximité, artisans et professions libérales du Douaisis-Valenciennois.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Somain (59). Nous accompagnons TPE et PME du bassin minier : logistique et transport ferroviaire, industrie agroalimentaire, BTP reconversion, commerces de proximité, artisans et professions libérales du Douaisis-Valenciennois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Somain (59). Nous accompagnons TPE et PME du bassin minier : logistique et transport ferroviaire, industrie agroalimentaire, BTP reconversion, commerces de proximité, artisans et professions libérales du Douaisis-Valenciennois.",
   ecosystemFr:
     "Somain est une commune du bassin minier du Nord-Pas-de-Calais (patrimoine mondial UNESCO), historiquement liée à l'extraction houillère et au nœud ferroviaire Douai–Valenciennes. L'économie locale s'est reconvertie vers la logistique, le transport, l'agroalimentaire, le BTP et les services. Tissu TPE/PME diffus, commerces de proximité et artisanat.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const SOMAIN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Somain et dans le bassin minier ?",
-      a: "Oui, Axion-IA intervient à Somain et dans tout le bassin minier du Douaisis-Valenciennois (Aniche, Marchiennes, Fenain, Pecquencourt, Sin-le-Noble). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Somain et dans le bassin minier ?",
+      a: "Oui, Axion-IA.com intervient à Somain et dans tout le bassin minier du Douaisis-Valenciennois (Aniche, Marchiennes, Fenain, Pecquencourt, Sin-le-Noble). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les TPE et PME logistique et transport à Somain ?",
@@ -57,7 +57,7 @@ export const SOMAIN_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Somain  : quel budget prévoir ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du bassin minier, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics, sans engagement.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du bassin minier, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics, sans engagement.",
     },
     {
       q: "Quels services IA pour l'industrie agroalimentaire à Somain ?",

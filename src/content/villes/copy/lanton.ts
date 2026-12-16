@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LANTON_COPY: VilleCopy = {
   pitchFr:
-    "Lanton (33), commune du Bassin d'Arcachon entre Audenge et Andernos-les-Bains, combine tissu résidentiel en croissance, ostréiculture, artisanat BTP et commerces de proximité. Axion-IA y travaille avec les organisations du territoire du nord du Bassin d'Arcachon.",
+    "Lanton (33), commune du Bassin d'Arcachon entre Audenge et Andernos-les-Bains, combine tissu résidentiel en croissance, ostréiculture, artisanat BTP et commerces de proximité. Axion-IA.com y travaille avec les organisations du territoire du nord du Bassin d'Arcachon.",
   pitchEn:
-    "Lanton (33), commune du Bassin d'Arcachon entre Audenge et Andernos-les-Bains, combine tissu résidentiel en croissance, ostréiculture, artisanat BTP et commerces de proximité. Axion-IA y travaille avec les organisations du territoire du nord du Bassin d'Arcachon.",
+    "Lanton (33), commune du Bassin d'Arcachon entre Audenge et Andernos-les-Bains, combine tissu résidentiel en croissance, ostréiculture, artisanat BTP et commerces de proximité. Axion-IA.com y travaille avec les organisations du territoire du nord du Bassin d'Arcachon.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lanton (33). Nous accompagnons TPE et PME du nord Bassin d'Arcachon : ostréiculteurs, artisans BTP, commerçants, professions libérales et entreprises de services. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lanton (33). Nous accompagnons TPE et PME du nord Bassin d'Arcachon : ostréiculteurs, artisans BTP, commerçants, professions libérales et entreprises de services. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lanton (33). Nous accompagnons TPE et PME du nord Bassin d'Arcachon : ostréiculteurs, artisans BTP, commerçants, professions libérales et entreprises de services. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lanton (33). Nous accompagnons TPE et PME du nord Bassin d'Arcachon : ostréiculteurs, artisans BTP, commerçants, professions libérales et entreprises de services. Audit sur place sur mesure.",
   seoHook: "ostréiculture & artisanat",
   ecosystemFr:
     "Lanton est une commune résidentielle du nord du Bassin d'Arcachon. Économie mixte : ostréiculture, artisanat BTP (construction neuve), commerces de proximité et professions libérales. Plages et ports ostréicoles (Taussat, Cassy). Accès D3 vers Bordeaux et Bassin.",
@@ -48,8 +48,8 @@ export const LANTON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Lanton ?",
-      a: "Oui, Axion-IA intervient à Lanton et dans tout le nord Bassin d'Arcachon (Andernos, Arès, Audenge, Lège-Cap-Ferret). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Lanton ?",
+      a: "Oui, Axion-IA.com intervient à Lanton et dans tout le nord Bassin d'Arcachon (Andernos, Arès, Audenge, Lège-Cap-Ferret). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Lanton  ?",

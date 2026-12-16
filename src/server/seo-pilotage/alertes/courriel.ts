@@ -9,6 +9,14 @@ function echapper(s: string): string {
     .replace(/"/g, "&quot;");
 }
 
+function dureeRepetition(alertes: ReadonlyArray<Alerte>): string {
+  const lib = (s: number): string => (s > 86_400 ? `${Math.round(s / 86_400)} jours` : "24 h");
+  const durees = [...new Set(alertes.map((a) => a.repetitionS ?? 86_400))].sort((x, y) => x - y);
+  return durees.length <= 1
+    ? `Un même problème n'est signalé qu'une fois par ${lib(durees[0] ?? 86_400)}.`
+    : `Un même problème n'est signalé qu'une fois par ${durees.map(lib).join(" ou ")}, selon sa nature.`;
+}
+
 export function construireCourrielAlertes(
   alertes: ReadonlyArray<Alerte>,
   lienConsole: string,
@@ -41,7 +49,7 @@ export function construireCourrielAlertes(
     )
     .join("")}
   <p><a href="${echapper(lienConsole)}" style="color:#1a4dd9">Ouvrir la console du pilotage</a></p>
-  <p style="margin-top:30px;font-size:12px;color:#999">Alerte automatique du pilotage SEO — axion-ia.com. Un même problème n'est signalé qu'une fois tous les 7 jours.</p>
+  <p style="margin-top:30px;font-size:12px;color:#999">Alerte automatique du pilotage SEO — axion-ia.com. ${dureeRepetition(alertes)}</p>
 </body></html>`;
   return { subject, html, text };
 }

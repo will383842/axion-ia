@@ -46,7 +46,7 @@ export function jsonLdJourneeIa() {
       primaryImageOfPage: {
         "@type": "ImageObject",
         "@id": `${SITE_URL}/fr/journee-ia#primaryimage`,
-        url: urlOgParDefaut({ title: TITRE }),
+        url: urlOgParDefaut({ title: TITRE, path: "/journee-ia" }),
         width: OG_IMAGE_LARGEUR,
         height: OG_IMAGE_HAUTEUR,
       },

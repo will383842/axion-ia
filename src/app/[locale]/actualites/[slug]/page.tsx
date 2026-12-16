@@ -181,7 +181,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const tombstone = await findArticleTombstone(slug);
     if (tombstone) {
       return {
-        title: `${tombstone.title} · Ressource retirée · Axion-IA`,
+        title: `${tombstone.title} · Ressource retirée · Axion-IA.com`,
         robots: { index: false, follow: false },
       };
     }
@@ -209,7 +209,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     // ne parcourt que le sitemap du blog — une actualité n'y est donc pas, et
     // retombe simplement sur sa hero.
     ...resoudreImagePartageArticle(
-      { ogImage: t.ogImage, featuredImage: t.article.featuredImage, slug },
+      {
+        ogImage: t.ogImage,
+        featuredImage: t.article.featuredImage,
+        slug,
+        categorySlug: t.article.category?.slug ?? null,
+      },
       SITE_URL,
     ),
     // SEO news 2026 — OG article:* (fraîcheur + attribution, lus par

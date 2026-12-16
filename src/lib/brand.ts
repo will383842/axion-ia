@@ -110,8 +110,8 @@ export const FOUNDER = {
   /** Fonction EN. */
   jobTitleEn: "Founder & CEO of Axion-IA.com",
   /** Variante courte « · » pour les sous-titres de carte. */
-  roleLineFr: "Fondateur & CEO · Axion-IA",
-  roleLineEn: "Founder & CEO · Axion-IA",
+  roleLineFr: "Fondateur & CEO · Axion-IA.com",
+  roleLineEn: "Founder & CEO · Axion-IA.com",
   /** Profil LinkedIn réel — `sameAs` (vérification d'entité, pas de link juice). */
   linkedin: FOUNDER_LINKEDIN,
   /** Profil Instagram réel — `sameAs`. */

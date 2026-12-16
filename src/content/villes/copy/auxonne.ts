@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AUXONNE_COPY: VilleCopy = {
   pitchFr:
-    "Auxonne (21), commune de Côte-d'Or sur les bords de la Saône, est marquée par son histoire militaire (jeune lieutenant Bonaparte y servit). Tissu agriculture céréalière plaine de Saône, PME industrielles, TPE artisans BTP, commerces, services. Axion-IA y intervient pour tous types d'activités.",
+    "Auxonne (21), commune de Côte-d'Or sur les bords de la Saône, est marquée par son histoire militaire (jeune lieutenant Bonaparte y servit). Tissu agriculture céréalière plaine de Saône, PME industrielles, TPE artisans BTP, commerces, services. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Auxonne (21), commune de Côte-d'Or sur les bords de la Saône, est marquée par son histoire militaire (jeune lieutenant Bonaparte y servit). Tissu agriculture céréalière plaine de Saône, PME industrielles, TPE artisans BTP, commerces, services. Axion-IA y intervient pour tous types d'activités.",
+    "Auxonne (21), commune de Côte-d'Or sur les bords de la Saône, est marquée par son histoire militaire (jeune lieutenant Bonaparte y servit). Tissu agriculture céréalière plaine de Saône, PME industrielles, TPE artisans BTP, commerces, services. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Auxonne (21). Nous accompagnons TPE et PME : agriculteurs plaine de Saône, PME industrielles, administration, artisans BTP, commerçants auxonnais et services aux entreprises. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Auxonne (21). Nous accompagnons TPE et PME : agriculteurs plaine de Saône, PME industrielles, administration, artisans BTP, commerçants auxonnais et services aux entreprises. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Auxonne (21). Nous accompagnons TPE et PME : agriculteurs plaine de Saône, PME industrielles, administration, artisans BTP, commerçants auxonnais et services aux entreprises. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Auxonne (21). Nous accompagnons TPE et PME : agriculteurs plaine de Saône, PME industrielles, administration, artisans BTP, commerçants auxonnais et services aux entreprises. Audit sur place sur mesure.",
   seoHook: "agriculture céréalière & industrielles",
   ecosystemFr:
     "Auxonne est positionnée sur les bords de la Saône en Côte-d'Or, à la frontière du Jura. Patrimoine militaire (caserne, statue Napoléon). Économie : agriculture céréalière plaine de Saône, PME industrielles, TPE artisanat, commerces de proximité.",
@@ -48,8 +48,8 @@ export const AUXONNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Auxonne et plaine de Saône ?",
-      a: "Oui, Axion-IA intervient à Auxonne et toute la plaine de Saône (Genlis, Saint-Jean-de-Losne, Pontailler-sur-Saône). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Auxonne et plaine de Saône ?",
+      a: "Oui, Axion-IA.com intervient à Auxonne et toute la plaine de Saône (Genlis, Saint-Jean-de-Losne, Pontailler-sur-Saône). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les agriculteurs plaine Saône ?",

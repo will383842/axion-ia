@@ -37,12 +37,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: "/ressources",
     title:
       locale === "fr"
-        ? "Ressources IA gratuites pour dirigeants · Axion-IA"
-        : "Resources · Axion-IA",
+        ? "Ressources IA gratuites pour dirigeants · Axion-IA.com"
+        : "Resources · Axion-IA.com",
     description:
       locale === "fr"
         ? "Articles, FAQ, glossaire et guides pour comprendre ce que l’IA change dans votre entreprise, sans jargon. Gratuit. Pour agir : la Journée IA, chez vous."
-        : "Articles, FAQ, case studies, AI glossary, guides — all Axion-IA resources in one place.",
+        : "Articles, FAQ, case studies, AI glossary, guides — all Axion-IA.com resources in one place.",
   });
   return {
     ...meta,
@@ -78,7 +78,7 @@ export default async function RessourcesHubPage({ params }: Props) {
         titleEm={isFr ? "les dirigeants" : "resources"}
         description={
           isFr
-            ? `Les ressources d’Axion-IA réunissent articles, FAQ, glossaire et guides pour comprendre ce que l’IA change dans une entreprise, sans jargon. Tout se lit gratuitement et la liste s’enrichit en continu. Quand vous voulez passer à l’action, la Journée IA se passe dans vos locaux, avec vos équipes.`
+            ? `Les ressources d’Axion-IA.com réunissent articles, FAQ, glossaire et guides pour comprendre ce que l’IA change dans une entreprise, sans jargon. Tout se lit gratuitement et la liste s’enrichit en continu. Quand vous voulez passer à l’action, la Journée IA se passe dans vos locaux, avec vos équipes.`
             : `${entries.length} public resources: articles, FAQ, case studies, AI glossary, guides. Continuously updated.`
         }
       >

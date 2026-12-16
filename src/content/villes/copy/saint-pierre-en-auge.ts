@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_PIERRE_EN_AUGE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Pierre-en-Auge (14), commune nouvelle du Calvados au cœur du Pays d'Auge, est un territoire de fromages AOP (Camembert, Pont-l'Évêque, Livarot) et de cidre normand. Bassin d'emploi agroalimentaire et agricole, tissu TPE artisans, PME laitières, exploitations, commerces de proximité. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Saint-Pierre-en-Auge (14), commune nouvelle du Calvados au cœur du Pays d'Auge, est un territoire de fromages AOP (Camembert, Pont-l'Évêque, Livarot) et de cidre normand. Bassin d'emploi agroalimentaire et agricole, tissu TPE artisans, PME laitières, exploitations, commerces de proximité. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Saint-Pierre-en-Auge (14), commune nouvelle du Calvados au cœur du Pays d'Auge, est un territoire de fromages AOP (Camembert, Pont-l'Évêque, Livarot) et de cidre normand. Bassin d'emploi agroalimentaire et agricole, tissu TPE artisans, PME laitières, exploitations, commerces de proximité. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Saint-Pierre-en-Auge (14), commune nouvelle du Calvados au cœur du Pays d'Auge, est un territoire de fromages AOP (Camembert, Pont-l'Évêque, Livarot) et de cidre normand. Bassin d'emploi agroalimentaire et agricole, tissu TPE artisans, PME laitières, exploitations, commerces de proximité. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pierre-en-Auge (14). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME laitières et fromagères AOP, exploitations agricoles Pays d'Auge, professions libérales, indépendants et services aux entreprises augeronnes.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pierre-en-Auge (14). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME laitières et fromagères AOP, exploitations agricoles Pays d'Auge, professions libérales, indépendants et services aux entreprises augeronnes.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pierre-en-Auge (14). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME laitières et fromagères AOP, exploitations agricoles Pays d'Auge, professions libérales, indépendants et services aux entreprises augeronnes.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pierre-en-Auge (14). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME laitières et fromagères AOP, exploitations agricoles Pays d'Auge, professions libérales, indépendants et services aux entreprises augeronnes.",
   seoHook: "industrie laitière & agriculture élevage",
   ecosystemFr:
     "Saint-Pierre-en-Auge est une commune nouvelle du Pays d'Auge (Calvados), regroupant plusieurs communes depuis 2016. Cœur de la production fromagère normande AOP (Camembert, Pont-l'Évêque, Livarot). Bassin laitier et cidricole, exploitations agricoles, TPE artisans, commerces de proximité, tourisme rural.",
@@ -48,8 +48,8 @@ export const SAINT_PIERRE_EN_AUGE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Pierre-en-Auge et dans le Pays d'Auge ?",
-      a: "Oui, Axion-IA intervient à Saint-Pierre-en-Auge et tout le Pays d'Auge (Livarot, Mézidon, Orbec, Lisieux). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Pierre-en-Auge et dans le Pays d'Auge ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Pierre-en-Auge et tout le Pays d'Auge (Livarot, Mézidon, Orbec, Lisieux). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les fromageries AOP du Pays d'Auge ?",

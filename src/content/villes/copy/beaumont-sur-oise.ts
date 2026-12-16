@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BEAUMONT_SUR_OISE_COPY: VilleCopy = {
   pitchFr:
-    "Beaumont-sur-Oise (95), commune des bords de l'Oise au nord du Val-d'Oise, forme avec Persan une unité urbaine dynamique. Tissu de TPE artisanales, PME industrielles et de services, commerces de centre-ville, professions libérales et acteurs de la santé. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Beaumont-sur-Oise (95), commune des bords de l'Oise au nord du Val-d'Oise, forme avec Persan une unité urbaine dynamique. Tissu de TPE artisanales, PME industrielles et de services, commerces de centre-ville, professions libérales et acteurs de la santé. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Beaumont-sur-Oise (95), commune des bords de l'Oise au nord du Val-d'Oise, forme avec Persan une unité urbaine dynamique. Tissu de TPE artisanales, PME industrielles et de services, commerces de centre-ville, professions libérales et acteurs de la santé. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Beaumont-sur-Oise (95), commune des bords de l'Oise au nord du Val-d'Oise, forme avec Persan une unité urbaine dynamique. Tissu de TPE artisanales, PME industrielles et de services, commerces de centre-ville, professions libérales et acteurs de la santé. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beaumont-sur-Oise (95). Nous accompagnons TPE et PME : artisans, commerçants du centre-ville, PME industrielles et de services, professions libérales et professionnels de santé de l'unité urbaine Persan-Beaumont. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beaumont-sur-Oise (95). Nous accompagnons TPE et PME : artisans, commerçants du centre-ville, PME industrielles et de services, professions libérales et professionnels de santé de l'unité urbaine Persan-Beaumont. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beaumont-sur-Oise (95). Nous accompagnons TPE et PME : artisans, commerçants du centre-ville, PME industrielles et de services, professions libérales et professionnels de santé de l'unité urbaine Persan-Beaumont. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beaumont-sur-Oise (95). Nous accompagnons TPE et PME : artisans, commerçants du centre-ville, PME industrielles et de services, professions libérales et professionnels de santé de l'unité urbaine Persan-Beaumont. Audit sur place sur mesure.",
   seoHook: "santé médico-social & commerce centre-ville",
   ecosystemFr:
     "Beaumont-sur-Oise forme avec Persan un pôle urbain des bords de l'Oise. Centre hospitalier, commerces de centre-ville, TPE artisanales BTP, PME industrielles et de services, professions libérales. Gare Transilien H directe vers Paris. Dynamique de renouvellement urbain et tissu associatif dense.",
@@ -48,8 +48,8 @@ export const BEAUMONT_SUR_OISE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Beaumont-sur-Oise et Persan ?",
-      a: "Oui, Axion-IA intervient à Beaumont-sur-Oise, Persan et dans tout le nord du Val-d'Oise (L'Isle-Adam, Chambly, Méru).",
+      q: "Axion-IA.com intervient-il à Beaumont-sur-Oise et Persan ?",
+      a: "Oui, Axion-IA.com intervient à Beaumont-sur-Oise, Persan et dans tout le nord du Val-d'Oise (L'Isle-Adam, Chambly, Méru).",
     },
     {
       q: "Accompagnez-vous les professionnels de santé de Beaumont-sur-Oise ?",
@@ -64,7 +64,7 @@ export const BEAUMONT_SUR_OISE_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les TPE artisanales et commerçants du centre-ville de Beaumont-sur-Oise : automatisation devis, gestion stocks IA, fidélisation clients, agents conversationnels, comptabilité assistée. Solutions adaptées aux petites structures.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Beaumont-sur-Oise ?",
+      q: "Comment se déroule une mission Axion-IA.com à Beaumont-sur-Oise ?",
       a: "Nous intervenons partout en France, sur place ou à distance. Intervention dans vos locaux, atelier pratique avec vos équipes, livraison d'outils configurés. Sessions en visio également possibles.",
     },
   ],

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AMNEVILLE_COPY: VilleCopy = {
   pitchFr:
-    "Amnéville (57), commune française du département de la Moselle (région Grand Est) située entre Metz et Thionville, est un pôle touristique majeur du Nord-Est avec son centre thermal (Amnéville-les-Thermes), son casino, son zoo (parc Amnéville) et Walygator. Tissu TPE hôtellerie/restauration, PME tourisme et loisirs, commerces, artisans BTP, services. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Amnéville (57), commune française du département de la Moselle (région Grand Est) située entre Metz et Thionville, est un pôle touristique majeur du Nord-Est avec son centre thermal (Amnéville-les-Thermes), son casino, son zoo (parc Amnéville) et Walygator. Tissu TPE hôtellerie/restauration, PME tourisme et loisirs, commerces, artisans BTP, services. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Amnéville (57), commune française du département de la Moselle (région Grand Est) située entre Metz et Thionville, est un pôle touristique majeur du Nord-Est avec son centre thermal (Amnéville-les-Thermes), son casino, son zoo (parc Amnéville) et Walygator. Tissu TPE hôtellerie/restauration, PME tourisme et loisirs, commerces, artisans BTP, services. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Amnéville (57), commune française du département de la Moselle (région Grand Est) située entre Metz et Thionville, est un pôle touristique majeur du Nord-Est avec son centre thermal (Amnéville-les-Thermes), son casino, son zoo (parc Amnéville) et Walygator. Tissu TPE hôtellerie/restauration, PME tourisme et loisirs, commerces, artisans BTP, services. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Amnéville (57). Nous accompagnons tous types d'activités : TPE hôtels/restaurants pôle thermal, PME loisirs et tourisme (parc zoologique, parc d'attractions, centre thermal, casino), commerçants, artisans BTP, services aux entreprises du sillon mosellan entre Metz et Thionville.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Amnéville (57). Nous accompagnons tous types d'activités : TPE hôtels/restaurants pôle thermal, PME loisirs et tourisme (parc zoologique, parc d'attractions, centre thermal, casino), commerçants, artisans BTP, services aux entreprises du sillon mosellan entre Metz et Thionville.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Amnéville (57). Nous accompagnons tous types d'activités : TPE hôtels/restaurants pôle thermal, PME loisirs et tourisme (parc zoologique, parc d'attractions, centre thermal, casino), commerçants, artisans BTP, services aux entreprises du sillon mosellan entre Metz et Thionville.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Amnéville (57). Nous accompagnons tous types d'activités : TPE hôtels/restaurants pôle thermal, PME loisirs et tourisme (parc zoologique, parc d'attractions, centre thermal, casino), commerçants, artisans BTP, services aux entreprises du sillon mosellan entre Metz et Thionville.",
   seoHook: "tourisme thermal & hôtellerie restauration",
   ecosystemFr:
     "Amnéville est positionnée dans le sillon mosellan entre Metz (20 min sud) et Thionville (15 min nord), à proximité de l'A31. Pôle touristique régional structuré autour d'Amnéville-les-Thermes (bois de Coulange) : centre thermal, casino, parc zoologique, parc d'attractions Walygator, golf, cinéma multiplexe, salle de spectacle Galaxie. Tissu TPE/PME hôtellerie/restauration/loisirs, commerces, artisans, services. L'ancienne commune de Malancourt-la-Montagne lui est rattachée depuis 1973.",
@@ -48,8 +48,8 @@ export const AMNEVILLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Amnéville et sillon mosellan ?",
-      a: "Oui, Axion-IA intervient à Amnéville et tout le sillon mosellan (Metz, Thionville, Hagondange, Talange, Rombas). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Amnéville et sillon mosellan ?",
+      a: "Oui, Axion-IA.com intervient à Amnéville et tout le sillon mosellan (Metz, Thionville, Hagondange, Talange, Rombas). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les hôtels et restaurants du pôle thermal ?",

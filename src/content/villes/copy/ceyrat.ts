@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CEYRAT_COPY: VilleCopy = {
   pitchFr:
-    "Ceyrat (63), commune résidentielle au sud-ouest de Clermont-Ferrand en Puy-de-Dôme, se situe au piémont de la chaîne des Puys (volcans d'Auvergne, patrimoine mondial UNESCO). Professions libérales santé, PME tertiaires, TPE artisanat, commerces de proximité, tourisme volcans. Axion-IA accompagne entreprises et indépendants.",
+    "Ceyrat (63), commune résidentielle au sud-ouest de Clermont-Ferrand en Puy-de-Dôme, se situe au piémont de la chaîne des Puys (volcans d'Auvergne, patrimoine mondial UNESCO). Professions libérales santé, PME tertiaires, TPE artisanat, commerces de proximité, tourisme volcans. Axion-IA.com accompagne entreprises et indépendants.",
   pitchEn:
-    "Ceyrat (63), commune résidentielle au sud-ouest de Clermont-Ferrand en Puy-de-Dôme, se situe au piémont de la chaîne des Puys (volcans d'Auvergne, patrimoine mondial UNESCO). Professions libérales santé, PME tertiaires, TPE artisanat, commerces de proximité, tourisme volcans. Axion-IA accompagne entreprises et indépendants.",
+    "Ceyrat (63), commune résidentielle au sud-ouest de Clermont-Ferrand en Puy-de-Dôme, se situe au piémont de la chaîne des Puys (volcans d'Auvergne, patrimoine mondial UNESCO). Professions libérales santé, PME tertiaires, TPE artisanat, commerces de proximité, tourisme volcans. Axion-IA.com accompagne entreprises et indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ceyrat (63). Nous accompagnons TPE et PME : professions libérales santé, sociétés tertiaires, artisans, commerçants et acteurs du tourisme volcans d'Auvergne du sud-ouest clermontois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ceyrat (63). Nous accompagnons TPE et PME : professions libérales santé, sociétés tertiaires, artisans, commerçants et acteurs du tourisme volcans d'Auvergne du sud-ouest clermontois.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ceyrat (63). Nous accompagnons TPE et PME : professions libérales santé, sociétés tertiaires, artisans, commerçants et acteurs du tourisme volcans d'Auvergne du sud-ouest clermontois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ceyrat (63). Nous accompagnons TPE et PME : professions libérales santé, sociétés tertiaires, artisans, commerçants et acteurs du tourisme volcans d'Auvergne du sud-ouest clermontois.",
   seoHook: "professions libérales & tertiaires services",
   ecosystemFr:
     "Ceyrat est une commune résidentielle prisée au sud-ouest de Clermont-Ferrand, au piémont de la chaîne des Puys (volcans d'Auvergne, patrimoine mondial UNESCO depuis 2018). La commune accueille un tissu dense de professions libérales santé (cabinets médicaux, paramédicaux), PME tertiaires, TPE artisans, commerces de proximité. Proximité Chamalières et Romagnat. Porte d'entrée tourisme volcans.",
@@ -48,8 +48,8 @@ export const CEYRAT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Ceyrat et sud-ouest Clermont ?",
-      a: "Oui, Axion-IA intervient à Ceyrat et toute la zone sud-ouest de l'agglomération clermontoise (Chamalières, Romagnat, Royat, Beaumont). Couverture étendue Clermont Auvergne Métropole et piémont volcans.",
+      q: "Axion-IA.com intervient-il à Ceyrat et sud-ouest Clermont ?",
+      a: "Oui, Axion-IA.com intervient à Ceyrat et toute la zone sud-ouest de l'agglomération clermontoise (Chamalières, Romagnat, Royat, Beaumont). Couverture étendue Clermont Auvergne Métropole et piémont volcans.",
     },
     {
       q: "Accompagnez-vous les professions libérales santé à Ceyrat ?",

@@ -42,6 +42,11 @@ describe("evaluerBarrieresRelecture", () => {
     expect(codes(entree())).toEqual([]);
   });
 
+  it("envoie en relecture une sortie restée coupée par la limite de jetons", () => {
+    expect(codes(entree({ sortieTronquee: true }))).toEqual(["sortie-tronquee"]);
+    expect(codes(entree({ sortieTronquee: false }))).toEqual([]);
+  });
+
   it("signale « Section indisponible » dans le corps", () => {
     expect(
       codes(

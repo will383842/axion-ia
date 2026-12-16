@@ -23,6 +23,7 @@ import {
   TEAM_CONSENT_VERSIONS,
 } from "@/lib/equipe/donnees/consentements";
 import { validerPrenom } from "@/lib/equipe/regles";
+import { VERSION_ACCORD_V3 } from "@/server/equipe/chef/accord";
 
 /* ───────────────────────── Textes ───────────────────────── */
 
@@ -49,6 +50,17 @@ export function aAccordPageV2(f: {
   publicationConsentVersion: string | null | undefined;
 }): boolean {
   return f.publicationConsentVersion === CONSENTEMENT_PAGE_EQUIPE_V2.version;
+}
+
+/**
+ * Pour l'INFORMATION sur les demandes (`enregistrerDemandePage`) : l'accord de publication est la v2 OU la v3
+ * (accord « Ma page web », lot 5, PR #3536 et suivantes). `aAccordPageV2` reste strictement v2 : il sert à
+ * décider si la page v2 a été demandée, pas à savoir si la personne a accepté d'être informée.
+ */
+export function aAccordPublicationPourInformer(f: {
+  publicationConsentVersion: string | null | undefined;
+}): boolean {
+  return aAccordPageV2(f) || f.publicationConsentVersion === VERSION_ACCORD_V3;
 }
 
 /**

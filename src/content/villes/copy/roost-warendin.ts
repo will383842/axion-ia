@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ROOST_WARENDIN_COPY: VilleCopy = {
   pitchFr:
-    "Roost-Warendin (59), commune de 5 956 habitants dans le Nord (Hauts-de-France), intégrée à la Communauté d'Agglomération du Douaisis. Commune en reconversion post-minière avec le parc Arkeos (archéologie) et zones d'activités tertiaires. Tissu TPE artisans, PME services et sous-traitance, commerces de proximité, professions libérales. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Roost-Warendin (59), commune de 5 956 habitants dans le Nord (Hauts-de-France), intégrée à la Communauté d'Agglomération du Douaisis. Commune en reconversion post-minière avec le parc Arkeos (archéologie) et zones d'activités tertiaires. Tissu TPE artisans, PME services et sous-traitance, commerces de proximité, professions libérales. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Roost-Warendin (59), commune de 5 956 habitants dans le Nord (Hauts-de-France), intégrée à la Communauté d'Agglomération du Douaisis. Commune en reconversion post-minière avec le parc Arkeos (archéologie) et zones d'activités tertiaires. Tissu TPE artisans, PME services et sous-traitance, commerces de proximité, professions libérales. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Roost-Warendin (59), commune de 5 956 habitants dans le Nord (Hauts-de-France), intégrée à la Communauté d'Agglomération du Douaisis. Commune en reconversion post-minière avec le parc Arkeos (archéologie) et zones d'activités tertiaires. Tissu TPE artisans, PME services et sous-traitance, commerces de proximité, professions libérales. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Roost-Warendin (59). Nous accompagnons TPE artisans, PME services et sous-traitance, commerçants et professions libérales de l'agglomération de Douai. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Roost-Warendin (59). Nous accompagnons TPE artisans, PME services et sous-traitance, commerçants et professions libérales de l'agglomération de Douai. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Roost-Warendin (59). Nous accompagnons TPE artisans, PME services et sous-traitance, commerçants et professions libérales de l'agglomération de Douai. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Roost-Warendin (59). Nous accompagnons TPE artisans, PME services et sous-traitance, commerçants et professions libérales de l'agglomération de Douai. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   seoHook: "bassin minier unesco",
   ecosystemFr:
     "Roost-Warendin est située en périphérie est de Douai, intégrée à la Communauté d'Agglomération du Douaisis. Commune en reconversion post-minière dynamique avec le parc Arkeos (archéologie et tourisme), zones d'activités tertiaires et éco-quartiers. Tissu TPE artisans BTP, PME services aux entreprises et sous-traitance, commerces de proximité, professions libérales. Bassin minier UNESCO à proximité immédiate.",
@@ -48,8 +48,8 @@ export const ROOST_WARENDIN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Roost-Warendin et dans l'agglomération de Douai ?",
-      a: "Oui, Axion-IA intervient à Roost-Warendin et dans toute la Communauté d'Agglomération du Douaisis (Douai, Sin-le-Noble, Lallaing, Pecquencourt). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Roost-Warendin et dans l'agglomération de Douai ?",
+      a: "Oui, Axion-IA.com intervient à Roost-Warendin et dans toute la Communauté d'Agglomération du Douaisis (Douai, Sin-le-Noble, Lallaing, Pecquencourt). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Roost-Warendin  ?",
@@ -64,7 +64,7 @@ export const ROOST_WARENDIN_COPY: VilleCopy = {
       a: "Nous proposons audit sur place 4h ({{price:audit-flash|flat}}), interventions sur site demi-journée ou journée, coaching dirigeant 1-to-1 et implémentation clé en main. Formats adaptés aux contraintes des TPE artisans et commerçants.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Roost-Warendin ?",
+      q: "Comment se déroule une mission Axion-IA.com à Roost-Warendin ?",
       a: "Nous intervenons partout en France, sur place ou à distance. Roost-Warendin est intégrée à l'agglomération douaisienne. Sessions sur site ou en visio selon vos préférences.",
     },
   ],

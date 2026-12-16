@@ -151,7 +151,7 @@ export default async function DevenirCommercialHub({ params }: Props) {
         data={webPageApporteurs({
           locale: loc,
           path: PATH,
-          name: "Devenir commercial IA indépendant · Axion-IA",
+          name: "Devenir commercial IA indépendant · Axion-IA.com",
           description,
           speakable: [".en-bref p:not(.maj)", "h1"],
           ariane: true,

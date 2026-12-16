@@ -5,10 +5,10 @@
 import type { VilleCopy } from "./types";
 
 const PITCH_FR =
-  "Axion-IA accompagne les TPE et PME de Carpentras, sous-préfecture du Vaucluse de 31 619 habitants au cœur du Comtat Venaissin. Williams intervient sur site auprès des artisans, commerçants, exploitations viticoles et entreprises agroalimentaires locales pour automatiser, en code custom, leurs tâches administratives, devis et relances clients. Aucun no-code propriétaire, pas de SaaS verrouillant : du code documenté, livré et maintenable.";
+  "Axion-IA.com accompagne les TPE et PME de Carpentras, sous-préfecture du Vaucluse de 31 619 habitants au cœur du Comtat Venaissin. Williams intervient sur site auprès des artisans, commerçants, exploitations viticoles et entreprises agroalimentaires locales pour automatiser, en code custom, leurs tâches administratives, devis et relances clients. Aucun no-code propriétaire, pas de SaaS verrouillant : du code documenté, livré et maintenable.";
 
 const DIRECT_ANSWER_FR =
-  "Axion-IA intervient à Carpentras pour les TPE et PME du Vaucluse : viticulteurs des AOC Ventoux et Côtes-du-Rhône, commerçants du marché provençal du vendredi (classé Site remarquable du goût), artisans BTP, professions libérales et restaurateurs. La ville est desservie par le réseau Avignon-TGV (30 km, 38 min de train). Nous intervenons partout en France, sur place ou à distance, pour cadrer le besoin, livrer du code custom Python ou TypeScript, et former l'équipe. Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, accompagnement 1-à-1 {{price:intervention-dirigeants|flat}} — tarifs publics, pas de licence cachée.";
+  "Axion-IA.com intervient à Carpentras pour les TPE et PME du Vaucluse : viticulteurs des AOC Ventoux et Côtes-du-Rhône, commerçants du marché provençal du vendredi (classé Site remarquable du goût), artisans BTP, professions libérales et restaurateurs. La ville est desservie par le réseau Avignon-TGV (30 km, 38 min de train). Nous intervenons partout en France, sur place ou à distance, pour cadrer le besoin, livrer du code custom Python ou TypeScript, et former l'équipe. Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, accompagnement 1-à-1 {{price:intervention-dirigeants|flat}} — tarifs publics, pas de licence cachée.";
 
 const ECOSYSTEM_FR =
   "Carpentras est la 4e commune du Vaucluse avec 31 619 habitants (Insee 2023, +11,69 % depuis 2017). Le tissu économique repose sur la viticulture (22,8 % de la surface communale en vignes AOC Ventoux et Côtes-du-Rhône-Villages), l'agroalimentaire (berlingot de Carpentras, truffe noire du Vaucluse, marché aux truffes hivernal), le commerce indépendant (marché hebdomadaire du vendredi matin, environ 350 forains) et les services aux entreprises. La sous-préfecture concentre administrations, professions libérales et un hôpital de bassin.";
@@ -54,7 +54,7 @@ const VILLE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA pour les entreprises de Carpentras et du Comtat Venaissin, ancrés dans leur réalité : vente en ligne pour les domaines AOC Ventoux et Côtes-du-Rhône-Villages, catalogues B2B pour les acteurs agroalimentaires de la zone Bellecour / Carpensud (épicerie, fruits et légumes, transformation végétale), boutiques e-commerce pour les confiseurs du berlingot et les forains du marché du vendredi. Code custom, UX/UI sur mesure, mobile-first, e-commerce multi-CMS (Shopify, WooCommerce, headless) et briques IA (chatbot RAG, recherche sémantique, génération de fiches produit) — hébergement UE conforme RGPD, zéro verrou éditeur. Le kick-off se fait sur place à Carpentras, y compris au tiers-lieu La Gare Numérique.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour les entreprises de Carpentras et du Comtat Venaissin, ancrés dans leur réalité : vente en ligne pour les domaines AOC Ventoux et Côtes-du-Rhône-Villages, catalogues B2B pour les acteurs agroalimentaires de la zone Bellecour / Carpensud (épicerie, fruits et légumes, transformation végétale), boutiques e-commerce pour les confiseurs du berlingot et les forains du marché du vendredi. Code custom, UX/UI sur mesure, mobile-first, e-commerce multi-CMS (Shopify, WooCommerce, headless) et briques IA (chatbot RAG, recherche sémantique, génération de fiches produit) — hébergement UE conforme RGPD, zéro verrou éditeur. Le kick-off se fait sur place à Carpentras, y compris au tiers-lieu La Gare Numérique.",
         whyHere: [
           "Filière agroalimentaire et végétale structurante : la zone Bellecour / Carpensud (~133 ha, label ECO PARC VAUCLUSE) et le Marché Gare et ses incubateurs concentrent négoce, transformation et logistique — des activités qui ont besoin de catalogues B2B, de portails commande-fournisseur et d'automatisation des fiches produit plutôt que de vitrines génériques.",
           "Viticulture AOC à fort potentiel e-commerce : les domaines Ventoux et Côtes-du-Rhône-Villages (près d'un quart de la surface communale en vignes) vendent en direct, en caveau et à l'export — nous construisons des boutiques de vente en ligne avec gestion millésimes, allotements et conformité affichage, doublées d'un assistant IA de recommandation.",
@@ -85,7 +85,7 @@ const VILLE_COPY: VilleCopy = {
           {
             step: "Mise en ligne et transfert",
             detail:
-              "Déploiement, mesure des performances (Web Vitals, conversion), passation complète. Vous êtes propriétaire du code et des accès — maintenance reprenable en interne ou par tout prestataire, sans dépendance Axion-IA.",
+              "Déploiement, mesure des performances (Web Vitals, conversion), passation complète. Vous êtes propriétaire du code et des accès — maintenance reprenable en interne ou par tout prestataire, sans dépendance Axion-IA.com.",
           },
         ],
         pricing: [
@@ -140,7 +140,7 @@ const VILLE_COPY: VilleCopy = {
           "Code custom documenté, livré et maintenable : vous êtes propriétaire de la plateforme et de tous les accès, sans verrou éditeur ni licence SaaS récurrente imposée. Hébergement en Union européenne par défaut, conformité RGPD (DPA, registre des traitements, pas d'entraînement de modèle externe sur vos données clients viticoles ou commerciales). Maquettes UX/UI validées avant développement, performances Web mesurées à la livraison, formation de votre équipe à Carpentras incluse. Devis établi à partir de 24-48 h selon la complexité ; maintenance reprenable en interne ou par tout prestataire local.",
       },
       en: {
-        hero: "Axion-IA builds AI-augmented websites and SaaS platforms for businesses in Carpentras and the Comtat Venaissin, grounded in their real activity: online sales for AOC Ventoux and Côtes-du-Rhône-Villages wine estates, B2B catalogues for the agrifood players of the Bellecour / Carpensud zone (grocery, fruit and vegetables, plant-based processing), e-commerce stores for berlingot confectioners and the Friday-market traders. Custom code, bespoke UX/UI, mobile-first, multi-CMS e-commerce (Shopify, WooCommerce, headless) and AI building blocks (RAG chatbot, semantic search, product-sheet generation) — EU hosting, GDPR-compliant, zero vendor lock-in. The kick-off happens on site in Carpentras, including at the La Gare Numérique third-place.",
+        hero: "Axion-IA.com builds AI-augmented websites and SaaS platforms for businesses in Carpentras and the Comtat Venaissin, grounded in their real activity: online sales for AOC Ventoux and Côtes-du-Rhône-Villages wine estates, B2B catalogues for the agrifood players of the Bellecour / Carpensud zone (grocery, fruit and vegetables, plant-based processing), e-commerce stores for berlingot confectioners and the Friday-market traders. Custom code, bespoke UX/UI, mobile-first, multi-CMS e-commerce (Shopify, WooCommerce, headless) and AI building blocks (RAG chatbot, semantic search, product-sheet generation) — EU hosting, GDPR-compliant, zero vendor lock-in. The kick-off happens on site in Carpentras, including at the La Gare Numérique third-place.",
         whyHere: [
           "A structuring agrifood and plant-based sector: the Bellecour / Carpensud zone (~133 ha, ECO PARC VAUCLUSE label) and the Marché Gare with its incubators concentrate trading, processing and logistics — activities that need B2B catalogues, supplier-order portals and product-sheet automation rather than generic showcase sites.",
           "AOC wine with strong e-commerce potential: Ventoux and Côtes-du-Rhône-Villages estates (nearly a quarter of the commune's surface under vines) sell direct, at the cellar door and for export — we build online stores with vintage management, allocations and labelling compliance, paired with an AI recommendation assistant.",
@@ -171,7 +171,7 @@ const VILLE_COPY: VilleCopy = {
           {
             step: "Go-live and handover",
             detail:
-              "Deployment, performance measurement (Web Vitals, conversion), full handover. You own the code and access — maintenance can be taken in-house or by any provider, with no Axion-IA dependency.",
+              "Deployment, performance measurement (Web Vitals, conversion), full handover. You own the code and access — maintenance can be taken in-house or by any provider, with no Axion-IA.com dependency.",
           },
         ],
         pricing: [
@@ -230,7 +230,7 @@ const VILLE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels tarifs Axion-IA pratique-t-il à Carpentras ?",
+      q: "Quels tarifs Axion-IA.com pratique-t-il à Carpentras ?",
       a: "Audit sur place {{price:audit-flash|flat}} (4 h sur site), Formation 4 h {{price:intervention-4h|flat}} (cadrage + livraison d'un automatisme), accompagnement 1-à-1 {{price:intervention-dirigeants|flat}}. Tarifs publics consultables, pas de licence SaaS récurrente : vous êtes propriétaire du code livré.",
     },
     {
@@ -238,19 +238,19 @@ const VILLE_COPY: VilleCopy = {
       a: "Après un premier échange de cadrage, nous intervenons sur place à Carpentras, comme partout en France, ou à distance.",
     },
     {
-      q: "Quels secteurs locaux Axion-IA accompagne-t-il à Carpentras ?",
+      q: "Quels secteurs locaux Axion-IA.com accompagne-t-il à Carpentras ?",
       a: "Principalement les TPE-PME viticoles (AOC Ventoux, Côtes-du-Rhône-Villages), les commerçants du marché du vendredi, les artisans BTP, l'agroalimentaire (truffe, fruits confits, berlingot) et les professions libérales. Pas de spécialisation grands comptes.",
     },
     {
       q: "Quel délai pour démarrer une mission à Carpentras ?",
-      a: "Audit sur place bookable sous 5 à 10 jours ouvrés selon disponibilités. Formation collective livrée en 2 à 4 semaines selon complexité du cadrage. Pour les caves en pleine vendange, Axion-IA s'adapte au calendrier agricole.",
+      a: "Audit sur place bookable sous 5 à 10 jours ouvrés selon disponibilités. Formation collective livrée en 2 à 4 semaines selon complexité du cadrage. Pour les caves en pleine vendange, Axion-IA.com s'adapte au calendrier agricole.",
     },
     {
       q: "Quelles communes proches couvrez-vous autour de Carpentras ?",
-      a: "Axion-IA intervient aussi sur Monteux, Pernes-les-Fontaines, Aubignan, Mazan, Caromb, Loriol-du-Comtat et plus largement le Comtat Venaissin.",
+      a: "Axion-IA.com intervient aussi sur Monteux, Pernes-les-Fontaines, Aubignan, Mazan, Caromb, Loriol-du-Comtat et plus largement le Comtat Venaissin.",
     },
     {
-      q: "Comment Axion-IA garantit-il la conformité RGPD à Carpentras ?",
+      q: "Comment Axion-IA.com garantit-il la conformité RGPD à Carpentras ?",
       a: "Le code custom est hébergé soit chez vous, soit sur un cloud UE (OVHcloud, Scaleway) — pas de transfert hors UE par défaut. Registre des traitements fourni, DPA signé, données clients viticoles ou commerciales jamais utilisées pour entraîner un modèle externe.",
     },
   ],

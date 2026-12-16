@@ -2,7 +2,7 @@
  * Page région — La Journée IA en {Région} (refonte SEO/GEO du 2026-11-11).
  *
  * Une seule offre, La Journée IA : plus de grille « 5 services », plus de `LocalBusiness`
- * avec une adresse dans le chef-lieu (Axion-IA n'a pas de bureau dans chaque région).
+ * avec une adresse dans le chef-lieu (Axion-IA.com n'a pas de bureau dans chaque région).
  * JSON-LD en ligne (Service Journée IA localisé + BreadcrumbList + WebPage + FAQPage).
  * Chaque ville de la région reste atteignable depuis la liste par département.
  */

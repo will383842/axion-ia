@@ -69,9 +69,9 @@ export async function GET(req: Request, { params }: RouteContext) {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Axion-IA · FAQ ${locale.toUpperCase()}</title>
+    <title>Axion-IA.com · FAQ ${locale.toUpperCase()}</title>
     <link>${SITE_URL}/${locale}/faq</link>
-    <description>${isFr ? "Questions fréquentes sur Axion-IA." : "Frequently asked questions about Axion-IA."}</description>
+    <description>${isFr ? "Questions fréquentes sur Axion-IA.com." : "Frequently asked questions about Axion-IA.com."}</description>
     <language>${locale === "fr" ? "fr-FR" : "en-US"}</language>
     <atom:link href="${SITE_URL}/${locale}/faq/feed.xml" rel="self" type="application/rss+xml" />
 ${items}

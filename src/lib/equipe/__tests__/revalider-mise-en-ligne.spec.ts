@@ -44,10 +44,17 @@ describe("revaliderPagesEquipeApresMiseEnLigne", () => {
     const premiers = chemins.slice(0, MAX_URLS_PAR_PURGE);
     for (const plan of [
       "/sitemap/pages.xml",
+      "/sitemaps/equipe.xml",
       "/sitemaps/images-equipe.xml",
       "/sitemap-index.xml",
     ]) {
       expect(premiers).toContain(plan);
     }
+  });
+
+  it("la page « Rejoindre » (carte des régions avec prénoms et liens) est revalidée et purgée", async () => {
+    await revaliderPagesEquipeApresMiseEnLigne();
+    const chemins = revalidatePathMock.mock.calls.map((c) => c[0]);
+    expect(chemins.slice(0, MAX_URLS_PAR_PURGE)).toContain("/fr/devenir-commercial-ia");
   });
 });

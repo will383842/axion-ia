@@ -32,6 +32,8 @@ import { getIndexableRegions } from "@/content/regions";
 import { SECTOR_PHOTO_CREDITS } from "@/content/secteurs/sector-photos";
 import type { ClientSectorSlug } from "@/content/sectors";
 import { buildProductMetadata } from "@/lib/seo";
+import { EquipePartoutEnFrance } from "@/components/equipe/EquipePartoutEnFrance";
+import { lireEquipeAccueil } from "@/lib/equipe/carte-source";
 import { CarteFrance } from "./_accueil/CarteFrance";
 import { SchemaCourriels, SchemaDevis, SchemaRelances } from "./_accueil/Schemas";
 import { CONTENU, DESCRIPTION_META, OG_EYEBROW, OG_IMAGE_ALT, TITRE } from "./_accueil/contenu";
@@ -134,6 +136,8 @@ export default async function Home({ params }: HomeProps) {
   const { blocJournee: journee, blocAppel: appel } = deuxFacons;
   const regions = getIndexableRegions();
   const dateMaj = new Date(`${DATE_MISE_A_JOUR_JOURNEE_IA}T12:00:00Z`);
+  // Équipe publiée (même filtre que le plan des pages) ; base absente ou stub : [] et la section ne rend rien.
+  const equipe = await lireEquipeAccueil();
 
   return (
     <div className={styles.v4}>
@@ -184,7 +188,7 @@ export default async function Home({ params }: HomeProps) {
                 src="/illustrations/home-hero-equipe.avif"
                 aspectRatio="3:2"
                 filenameTarget="public/illustrations/home-hero-equipe.avif"
-                caption="L'équipe Axion-IA — l'IA au service de l'humain"
+                caption="L'équipe Axion-IA.com — l'IA au service de l'humain"
                 alt="Une douzaine de personnes souriantes en pulls terracotta, réunies sur un canapé sous l'enseigne Axion-IA.com"
                 priority
                 // Audit SEO 2026-11-11 (I5) : seule image LCP de l'accueil (desktop).
@@ -328,7 +332,7 @@ export default async function Home({ params }: HomeProps) {
               </p>
             </article>
 
-            {/* Carte blanche : l'appel de 45 minutes. */}
+            {/* Carte blanche : l'échange gratuit. */}
             <article
               id="appel"
               className={`${styles.blanche} ${styles.carte} flex flex-col gap-3 rounded-3xl p-6 sm:p-8 lg:sticky lg:top-24 lg:col-span-5`}
@@ -633,6 +637,9 @@ export default async function Home({ params }: HomeProps) {
         </Container>
       </section>
 
+      {/* ───────────── 6 bis. UNE ÉQUIPE PARTOUT EN FRANCE (carte de l'équipe, serveur pur) ───────────── */}
+      <EquipePartoutEnFrance fiches={equipe} />
+
       {/* ───────────── 7. QUESTIONS FRÉQUENTES ───────────── */}
       <section id="questions" aria-labelledby="h-questions" className={FOND_SABLE}>
         <Container className="max-w-4xl">
@@ -749,7 +756,7 @@ export default async function Home({ params }: HomeProps) {
       <StickyMobileCta
         href="/appel"
         evenementDepuis="accueil-mobile"
-        label="Échanger 45 min — sans engagement"
+        label="Échanger, sans engagement"
         track="home-sticky-mobile"
         threshold={600}
       />

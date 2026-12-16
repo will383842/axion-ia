@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAVERNE_COPY: VilleCopy = {
   pitchFr:
-    "Saverne (67), sous-préfecture du Bas-Rhin au pied du col de Saverne dans les Vosges du Nord, conjugue patrimoine historique (château des Rohan), porte d'entrée Alsace-Lorraine et tissu économique diversifié. TPE/PME industrielles, commerces de centre-ville, hôtellerie-restauration, artisans et services aux entreprises. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Saverne (67), sous-préfecture du Bas-Rhin au pied du col de Saverne dans les Vosges du Nord, conjugue patrimoine historique (château des Rohan), porte d'entrée Alsace-Lorraine et tissu économique diversifié. TPE/PME industrielles, commerces de centre-ville, hôtellerie-restauration, artisans et services aux entreprises. Axion-IA.com y mène ses missions auprès des organisations locales.",
   pitchEn:
-    "Saverne (67), sous-préfecture du Bas-Rhin au pied du col de Saverne dans les Vosges du Nord, conjugue patrimoine historique (château des Rohan), porte d'entrée Alsace-Lorraine et tissu économique diversifié. TPE/PME industrielles, commerces de centre-ville, hôtellerie-restauration, artisans et services aux entreprises. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Saverne (67), sous-préfecture du Bas-Rhin au pied du col de Saverne dans les Vosges du Nord, conjugue patrimoine historique (château des Rohan), porte d'entrée Alsace-Lorraine et tissu économique diversifié. TPE/PME industrielles, commerces de centre-ville, hôtellerie-restauration, artisans et services aux entreprises. Axion-IA.com y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saverne (67). Nous accompagnons TPE et PME : industriels, commerçants du centre-ville, hôteliers-restaurateurs, artisans BTP, professions libérales et services aux entreprises du Pays de Saverne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saverne (67). Nous accompagnons TPE et PME : industriels, commerçants du centre-ville, hôteliers-restaurateurs, artisans BTP, professions libérales et services aux entreprises du Pays de Saverne. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saverne (67). Nous accompagnons TPE et PME : industriels, commerçants du centre-ville, hôteliers-restaurateurs, artisans BTP, professions libérales et services aux entreprises du Pays de Saverne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saverne (67). Nous accompagnons TPE et PME : industriels, commerçants du centre-ville, hôteliers-restaurateurs, artisans BTP, professions libérales et services aux entreprises du Pays de Saverne. Audit sur place sur mesure.",
   seoHook: "industrie manufacturières & commerce centre",
   ecosystemFr:
     "Saverne, sous-préfecture du Bas-Rhin et porte d'entrée Alsace-Lorraine au pied du col de Saverne, conjugue patrimoine (château des Rohan, jardin botanique) et activités économiques diversifiées : PME industrielles, commerce du centre historique, hôtellerie-restauration et tourisme patrimonial. Tissu de TPE/PME artisanales, professions libérales, services aux entreprises et exploitations agricoles des Vosges du Nord.",
@@ -48,8 +48,8 @@ export const SAVERNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saverne et dans le Pays de Saverne ?",
-      a: "Oui, Axion-IA intervient à Saverne et sur tout le Pays de Saverne (Phalsbourg, Marmoutier, Wasselonne, Hochfelden).",
+      q: "Axion-IA.com intervient-il à Saverne et dans le Pays de Saverne ?",
+      a: "Oui, Axion-IA.com intervient à Saverne et sur tout le Pays de Saverne (Phalsbourg, Marmoutier, Wasselonne, Hochfelden).",
     },
     {
       q: "Combien coûte un audit IA à Saverne  ?",

@@ -42,13 +42,14 @@ export { altIllustrationSecteur } from "@/content/journee-ia-illustrations";
 export const LIBELLE_CTA = "Réserver un appel";
 
 /** Titre de la page (59 caractères) : il porte la marque, donc il est rendu tel quel. */
-export const TITRE = "Journée IA : vos gains chiffrés, dans vos locaux · Axion-IA";
+export const TITRE = "Journée IA : gains chiffrés, dans vos locaux · Axion-IA.com";
 
 /** Description de la page, de l'aperçu social et de `WebPage.description` (décision 19). */
 export const DESCRIPTION_META = `Une journée dans vos locaux pour voir ce que l’IA change chez vous, service par service. Gains chiffrés dans un rapport sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. {{PRIX}}.`;
 
 /** Texte alternatif de l'image d'aperçu (Open Graph et Twitter). */
-export const OG_IMAGE_ALT = "Journée IA d’Axion-IA : vos gains chiffrés, dans vos locaux, {{PRIX}}";
+export const OG_IMAGE_ALT =
+  "Journée IA d’Axion-IA.com : vos gains chiffrés, dans vos locaux, {{PRIX}}";
 
 /** Début de la promesse, mis en gras dans `GARANTIE_PHRASE`. */
 export const DEBUT_PROMESSE = "la journée vous est remboursée intégralement";
@@ -279,12 +280,12 @@ export const CONTENU = {
     surtitre: "L’équipe",
     titre: "Qui est derrière la Journée IA\u202f?",
     phrase:
-      "Les intervenants d’Axion-IA qui viennent chez vous sont nommés dans votre devis, avec leurs qualités.",
+      "Les intervenants d’Axion-IA.com qui viennent chez vous sont nommés dans votre devis, avec leurs qualités.",
     citation: `«\u202fDans chaque entreprise, des heures se perdent sans bruit. Nous les trouvons et nous les chiffrons dans le rapport\u202f; à vous de décider ce que vous en faites. Si le total chiffré n’atteint pas ${SEUIL} HT par an, la journée vous est remboursée sur demande écrite, selon nos CGV.\u202f»`,
-    auteur: "Williams Jullin, fondateur d’Axion-IA",
+    auteur: "Williams Jullin, fondateur d’Axion-IA.com",
     lien: "Le parcours de Williams Jullin",
     lienHref: "/equipe/williams",
-    altPortrait: "Williams Jullin, fondateur d’Axion-IA",
+    altPortrait: "Williams Jullin, fondateur d’Axion-IA.com",
   },
   faq: [
     {

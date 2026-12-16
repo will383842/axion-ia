@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_QUENTIN_FALLAVIER_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Quentin-Fallavier (38), commune de l'unité urbaine Villefontaine en Isère, héberge des zones d'activités industrielles majeures aménagées dans le cadre de la ville nouvelle de L'Isle-d'Abeau (CAPI). Tissu PME industrielles, logistique d'envergure (proximité Saint-Exupéry), TPE artisans BTP, commerces. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Saint-Quentin-Fallavier (38), commune de l'unité urbaine Villefontaine en Isère, héberge des zones d'activités industrielles majeures aménagées dans le cadre de la ville nouvelle de L'Isle-d'Abeau (CAPI). Tissu PME industrielles, logistique d'envergure (proximité Saint-Exupéry), TPE artisans BTP, commerces. Axion-IA.com répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Saint-Quentin-Fallavier (38), commune de l'unité urbaine Villefontaine en Isère, héberge des zones d'activités industrielles majeures aménagées dans le cadre de la ville nouvelle de L'Isle-d'Abeau (CAPI). Tissu PME industrielles, logistique d'envergure (proximité Saint-Exupéry), TPE artisans BTP, commerces. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Saint-Quentin-Fallavier (38), commune de l'unité urbaine Villefontaine en Isère, héberge des zones d'activités industrielles majeures aménagées dans le cadre de la ville nouvelle de L'Isle-d'Abeau (CAPI). Tissu PME industrielles, logistique d'envergure (proximité Saint-Exupéry), TPE artisans BTP, commerces. Axion-IA.com répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Quentin-Fallavier (38). Nous accompagnons tous types d'activités : PME industrielles et logistiques des zones d'activités CAPI, opérateurs e-commerce et logistique Lyon-Saint-Exupéry, TPE artisans BTP, commerçants et services aux entreprises de la ville nouvelle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Quentin-Fallavier (38). Nous accompagnons tous types d'activités : PME industrielles et logistiques des zones d'activités CAPI, opérateurs e-commerce et logistique Lyon-Saint-Exupéry, TPE artisans BTP, commerçants et services aux entreprises de la ville nouvelle.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Quentin-Fallavier (38). Nous accompagnons tous types d'activités : PME industrielles et logistiques des zones d'activités CAPI, opérateurs e-commerce et logistique Lyon-Saint-Exupéry, TPE artisans BTP, commerçants et services aux entreprises de la ville nouvelle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Quentin-Fallavier (38). Nous accompagnons tous types d'activités : PME industrielles et logistiques des zones d'activités CAPI, opérateurs e-commerce et logistique Lyon-Saint-Exupéry, TPE artisans BTP, commerçants et services aux entreprises de la ville nouvelle.",
   seoHook: "logistique massive & industrie manufacturière",
   ecosystemFr:
     "Saint-Quentin-Fallavier a une part importante de son territoire aménagée dans le cadre de la ville nouvelle de L'Isle-d'Abeau (CAPI), hébergeant l'une des plus importantes concentrations de zones d'activités logistique et industrielle de l'aire d'attraction est de Lyon. Tissu PME industrielles et logistiques (proximité aéroport Lyon-Saint-Exupéry à 10 min), TPE artisanat BTP, commerces et services.",
@@ -48,8 +48,8 @@ export const SAINT_QUENTIN_FALLAVIER_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Quentin-Fallavier et zones d'activités CAPI ?",
-      a: "Oui, Axion-IA intervient à Saint-Quentin-Fallavier et toutes les zones d'activités majeures de la CAPI (Villefontaine, L'Isle-d'Abeau, La Verpillière, Vaulx-Milieu). Spécialisation logistique massive et industrie Nord-Isère.",
+      q: "Axion-IA.com intervient-il à Saint-Quentin-Fallavier et zones d'activités CAPI ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Quentin-Fallavier et toutes les zones d'activités majeures de la CAPI (Villefontaine, L'Isle-d'Abeau, La Verpillière, Vaulx-Milieu). Spécialisation logistique massive et industrie Nord-Isère.",
     },
     {
       q: "Travaillez-vous avec les opérateurs logistiques massifs (e-commerce) ?",

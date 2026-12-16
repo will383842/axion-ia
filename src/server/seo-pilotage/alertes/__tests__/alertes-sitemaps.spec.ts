@@ -47,7 +47,7 @@ describe("alertesSitemaps", () => {
     );
     expect(r[0]?.repetitionS).toBe(14 * 24 * 3600);
     expect(REPETITION_SITEMAP_ATTENTE_S).toBe(14 * 24 * 3600);
-    expect(un({ erreurs: 2 })[0]?.repetitionS).toBeUndefined();
+    expect(un({ erreurs: 2 })[0]?.repetitionS).toBe(7 * 24 * 3600);
   });
   it("l'attente se date par la soumission, pas par la dernière lecture", () => {
     // Lue il y a 5 jours mais vue en attente seulement depuis 1 h : rien.
