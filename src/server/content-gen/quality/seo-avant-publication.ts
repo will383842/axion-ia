@@ -13,6 +13,8 @@ export const META_DESCRIPTION_MIN = 120;
 export const META_DESCRIPTION_MAX = 160;
 export const H2_MIN = 3;
 export const H2_MAX = 8;
+/** Guide pilier : 8 à 15 sections (plafond dur du générateur, `guide-pilier.ts`). */
+export const H2_MAX_GUIDE_PILIER = 15;
 
 /**
  * Types dont le titre, la méta et le plan sont ceux d'un article : même liste que la porte (B11,
@@ -126,13 +128,15 @@ export function controlerSeoAvantPublication(
       detail: `méta-description de ${md.length} caractères (${META_DESCRIPTION_MIN}-${META_DESCRIPTION_MAX})`,
     });
 
-  if (/<h1\b/i.test(e.bodyHtml))
+  // Hors article : `qa_derived` porte VOLONTAIREMENT son H1 (la question) dans le corps.
+  if (article && /<h1\b/i.test(e.bodyHtml))
     ecarts.push({ code: "h1-dans-le-corps", detail: "un H1 reste dans le corps" });
-  // Hors `<pre>`/`<code>` : un bloc de code peut montrer « # commentaire » ou « **kwargs ».
+  // Hors `<pre>`/`<code>` (« # commentaire », « **kwargs ») et `<script>`/`<style>` (JSON-LD).
+  // Le « # » doit être suivi d'un espace sur la même ligne : un « # » isolé n'est pas un titre.
   const brut = e.bodyHtml
-    .replace(/<(pre|code)\b[\s\S]*?<\/\1\s*>/gi, " ")
+    .replace(/<(pre|code|script|style)\b[\s\S]*?<\/\1\s*>/gi, " ")
     .replace(/<[^>]+>/g, "\n");
-  if (/^\s*#{1,6}\s+\S/m.test(brut) || /\*\*[^*\n]+\*\*/.test(brut))
+  if (/^[ \t]*#{1,6}[ \t]+\S/m.test(brut) || /\*\*[^*\n]+\*\*/.test(brut))
     ecarts.push({
       code: "residu-markdown",
       detail: "résidu Markdown (« # » ou « ** ») dans le corps",
@@ -143,10 +147,11 @@ export function controlerSeoAvantPublication(
     const h2 = [...e.bodyHtml.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi)]
       .map((m) => m[1]!.replace(/<[^>]+>/g, "").trim())
       .filter((t) => t !== "" && !TITRES_HORS_COMPTE.test(t));
-    if (h2.length < H2_MIN || h2.length > H2_MAX)
+    const max = e.contentType === "guide_pilier" ? H2_MAX_GUIDE_PILIER : H2_MAX;
+    if (h2.length < H2_MIN || h2.length > max)
       ecarts.push({
         code: "h2-hors-bornes",
-        detail: `${h2.length} H2 (${H2_MIN}-${H2_MAX} hors Sources et FAQ)`,
+        detail: `${h2.length} H2 (${H2_MIN}-${max} hors Sources et FAQ)`,
       });
   }
   return ecarts;

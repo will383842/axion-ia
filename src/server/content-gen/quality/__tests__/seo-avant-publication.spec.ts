@@ -71,9 +71,27 @@ describe("controlerSeoAvantPublication (audit § 6)", () => {
         bodyHtml: "<p>x</p>",
       }),
     ).toEqual([]);
-    expect(codes({ contentType: "glossary_term", bodyHtml: "<h1>T</h1>" })).toContain(
-      "h1-dans-le-corps",
+    expect(codes({ contentType: "glossary_term", bodyHtml: "<p>**gras**</p>" })).toContain(
+      "residu-markdown",
     );
+  });
+  it("qa_derived : le H1 de la question, voulu dans le corps, ne retient pas la page", () => {
+    const corps =
+      '<h1 class="faq-title">Combien coûte un audit IA ?</h1><p>Réponse.</p>' +
+      '<script type="application/ld+json">{"a":"# titre **x**"}</script>';
+    expect(codes({ contentType: "qa_derived", bodyHtml: corps })).toEqual([]);
+    expect(codes({ bodyHtml: `<h1>T</h1>${H2}` })).toContain("h1-dans-le-corps");
+  });
+  it("guide pilier : jusqu'à 15 H2 (plafond du générateur), 16 retenus", () => {
+    const n = (k: number) => Array.from({ length: k }, (_, i) => `<h2>S${i}</h2><p>x</p>`).join("");
+    expect(codes({ contentType: "guide_pilier", bodyHtml: n(12) })).toEqual([]);
+    expect(codes({ contentType: "guide_pilier", bodyHtml: n(16) })).toContain("h2-hors-bornes");
+    expect(codes({ bodyHtml: n(9) })).toContain("h2-hors-bornes");
+  });
+  it("« # » isolé en fin de bloc suivi d'un autre bloc : pas un titre Markdown", () => {
+    expect(
+      codes({ bodyHtml: `${H2}<p>Le langage <strong>#</strong></p><p>IA en PME</p>` }),
+    ).toEqual([]);
   });
   it("mot-clé = titre imposé ou plus long qu'un metaTitle : non jugé", () => {
     expect(
