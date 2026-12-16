@@ -35,6 +35,7 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 import {
+  ALLUMAGE_PAGES_COLLABORATEURS,
   CLE_AUTORISES_FORCAGE,
   CLES_EQUIPE,
   examenVisionActif,
@@ -145,9 +146,11 @@ describe("écriture", () => {
   });
 });
 
-it("(10) 26 clés, toutes préfixées equipe.", () => {
+it("(10) 41 clés, toutes préfixées equipe.", () => {
   const v = Object.values(CLES_EQUIPE);
-  expect(v.length).toBe(26);
+  expect(v.length).toBe(41);
+  expect(v).toContain("equipe.apporteur_affiche_journee_ia");
+  expect(v).toContain("equipe.kit_google_fiche_officielle");
   expect(v).toContain("equipe.page_fondateur_v2");
   expect(v).toContain("equipe.hubs_par_type");
   expect(v).toContain("equipe.page_rejoindre");
@@ -155,6 +158,29 @@ it("(10) 26 clés, toutes préfixées equipe.", () => {
   expect(v).toContain("equipe.examen_pages");
   expect(v.every((c) => c.startsWith("equipe."))).toBe(true);
   expect(v).not.toContain("equipe.email_page_en_ligne");
+});
+
+describe("socle page provisoire, affectation et suivi : cinq interrupteurs ÉTEINTS par défaut", () => {
+  const NOUVEAUX = [
+    "equipe.accord_provisoire_signature",
+    "equipe.page_provisoire",
+    "equipe.provisoire_sur_carte",
+    "equipe.affectation_auto_page",
+    "equipe.suivi_demande_page",
+  ] as const;
+  it("les cinq clés existent, avec un libellé, et ne font pas partie de l'allumage des pages", () => {
+    const v = Object.values(CLES_EQUIPE) as string[];
+    for (const k of NOUVEAUX) {
+      expect(v).toContain(k);
+      expect(ALLUMAGE_PAGES_COLLABORATEURS as readonly string[]).not.toContain(k);
+    }
+    expect(LIBELLES_INTERRUPTEURS[CLES_EQUIPE.pageProvisoire].nom).toMatch(/provisoire/i);
+  });
+  it("aucune ligne en base ⇒ les cinq sont éteintes", async () => {
+    h.lignes = [];
+    const r = await lireInterrupteursEquipe([...NOUVEAUX]);
+    for (const k of NOUVEAUX) expect(r[k].actif).toBe(false);
+  });
 });
 
 describe("RED-4c : examen des pages, vision, forçage", () => {
@@ -206,6 +232,26 @@ describe("RED-4c : examen des pages, vision, forçage", () => {
   });
 });
 
+describe("allumage des pages : registre", () => {
+  it("inclut signalement aux moteurs, logo sur les photos et llms.txt, et rien d'inconnu", () => {
+    for (const c of [
+      CLES_EQUIPE.signalementMoteurs,
+      CLES_EQUIPE.logoPhoto,
+      CLES_EQUIPE.llmsCollaborateurs,
+    ]) {
+      expect(ALLUMAGE_PAGES_COLLABORATEURS).toContain(c);
+    }
+    const connues = Object.values(CLES_EQUIPE) as string[];
+    for (const c of ALLUMAGE_PAGES_COLLABORATEURS) expect(connues).toContain(c);
+    expect(new Set(ALLUMAGE_PAGES_COLLABORATEURS).size).toBe(ALLUMAGE_PAGES_COLLABORATEURS.length);
+  });
+  it("éteints par défaut : clé absente = éteint", async () => {
+    h.lignes = [];
+    for (const c of ALLUMAGE_PAGES_COLLABORATEURS)
+      expect(await interrupteurEquipeActif(c)).toBe(false);
+  });
+});
+
 describe("F1·F2·F3 : trois nouvelles clés, éteintes par défaut", () => {
   const nouvelles = [
     CLES_EQUIPE.pageFondateurV2,
@@ -236,6 +282,46 @@ describe("F1·F2·F3 : trois nouvelles clés, éteintes par défaut", () => {
       expect(l.allume.length).toBeGreaterThan(10);
       expect(l.eteint.length).toBeGreaterThan(10);
       expect(`${l.nom}${l.allume}${l.eteint}`).not.toMatch(/réseau|gratuit|Grenoble/i);
+    }
+  });
+});
+
+describe("Lot 4 : six interrupteurs « Ma page web », éteints par défaut", () => {
+  const nouvelles = [
+    CLES_EQUIPE.preparationAuto,
+    CLES_EQUIPE.analyseLocale,
+    CLES_EQUIPE.antiDoublonActif,
+    CLES_EQUIPE.accordV3,
+    CLES_EQUIPE.redactionChoix,
+    CLES_EQUIPE.modificationPage,
+  ] as const;
+
+  it("noms exacts", () => {
+    expect(nouvelles).toEqual([
+      "equipe.preparation_auto",
+      "equipe.analyse_locale",
+      "equipe.anti_doublon_actif",
+      "equipe.accord_v3",
+      "equipe.redaction_choix",
+      "equipe.modification_page",
+    ]);
+  });
+
+  it("clé absente, base HS : éteint", async () => {
+    h.lignes = [];
+    for (const c of nouvelles) expect(await interrupteurEquipeActif(c)).toBe(false);
+    viderCacheInterrupteursEquipe();
+    h.erreur = true;
+    for (const c of nouvelles) expect(await interrupteurEquipeActif(c)).toBe(false);
+  });
+
+  it("libellés complets, absents de l'allumage groupé", () => {
+    for (const c of nouvelles) {
+      const l = LIBELLES_INTERRUPTEURS[c];
+      expect(l.nom.length).toBeGreaterThan(5);
+      expect(l.allume.length).toBeGreaterThan(10);
+      expect(l.eteint.length).toBeGreaterThan(10);
+      expect(ALLUMAGE_PAGES_COLLABORATEURS).not.toContain(c);
     }
   });
 });

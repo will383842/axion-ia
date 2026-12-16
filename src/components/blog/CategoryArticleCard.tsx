@@ -12,6 +12,7 @@
 //     restent en `loading="lazy"` (cf. NOTE-SEO-GEO-HUB §5).
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
+import { lienSansPrefixeLangue } from "@/lib/content/liens-internes";
 import { cn } from "@/lib/utils";
 
 export interface CategoryArticleCardProps {
@@ -105,7 +106,7 @@ export function CategoryArticleCard({
           style={{ fontFamily: "var(--font-serif)" }}
         >
           <Link
-            href={href as never}
+            href={lienSansPrefixeLangue(href) as never}
             className="group-hover:text-terracotta-deep decoration-terracotta-deep/60 underline-offset-4 after:absolute after:inset-0 after:content-[''] hover:underline focus-visible:outline-none"
           >
             {title}

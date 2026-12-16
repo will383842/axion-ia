@@ -24,8 +24,11 @@ vi.mock("@/server/equipe/textes/similarites", () => ({ lireSimilarites: async ()
 
 import {
   anciennesAdressesDepuisValeur,
+  cheminsFichesDeCategorie,
+  cheminsFichesDuMemeType,
   cheminsHubDeCategorie,
   cheminsHubDuMembre,
+  hubDuMembre,
   lireHubsIndexables,
   resoudreHubType,
 } from "../hubs-type-lecture";
@@ -119,5 +122,48 @@ describe("chemins de purge", () => {
     expect(anciennesAdressesDepuisValeur(null)).toEqual({});
     expect(anciennesAdressesDepuisValeur({ adresses: [] })).toEqual({});
     expect(anciennesAdressesDepuisValeur({ adresses: { a: "x", b: 3 } })).toEqual({ a: "x" });
+  });
+});
+
+describe("hubDuMembre (composerHubType réel)", () => {
+  it("interrupteur éteint → null", async () => {
+    expect(await hubDuMembre("apporteur")).toBeNull();
+  });
+
+  it("allumé : 1 membre → null ; 2 membres → hub ; erreur → null", async () => {
+    m.allume.mockResolvedValue(true);
+    m.membres.mockResolvedValue([DEUX[0]]);
+    expect(await hubDuMembre("apporteur")).toBeNull();
+    m.membres.mockResolvedValue(DEUX);
+    expect((await hubDuMembre("apporteur"))?.hubSlug).toBe("mise-en-relation");
+    m.types.mockRejectedValue(new Error("base"));
+    expect(await hubDuMembre("apporteur")).toBeNull();
+  });
+});
+
+describe("fiches à revalider", () => {
+  it("cheminsFichesDeCategorie : toutes les fiches du type, hors `sauf` ; stub → []", async () => {
+    expect(await cheminsFichesDeCategorie("apporteur")).toEqual([
+      "/fr/equipe/camille-lyon",
+      "/fr/equipe/thomas-nantes",
+    ]);
+    expect(await cheminsFichesDeCategorie("apporteur", "camille-lyon")).toEqual([
+      "/fr/equipe/thomas-nantes",
+    ]);
+    process.env["DATABASE_URL"] = "postgresql://stub:stub@stub.invalid:5432/stub";
+    expect(await cheminsFichesDeCategorie("apporteur")).toEqual([]);
+  });
+
+  it("cheminsFichesDuMemeType : seulement interrupteur allumé ET seuil franchi (1 ou 2 fiches)", async () => {
+    m.membre.mockResolvedValue({ category: "apporteur" });
+    expect(await cheminsFichesDuMemeType("camille-lyon")).toEqual([]); // éteint
+    m.allume.mockResolvedValue(true);
+    expect(await cheminsFichesDuMemeType("camille-lyon")).toEqual(["/fr/equipe/thomas-nantes"]);
+    m.membres.mockResolvedValue([
+      ...DEUX,
+      indexable({ slug: "lea-paris" }),
+      indexable({ slug: "jean-lille" }),
+    ]);
+    expect(await cheminsFichesDuMemeType("camille-lyon")).toEqual([]); // 4 fiches : pas au seuil
   });
 });

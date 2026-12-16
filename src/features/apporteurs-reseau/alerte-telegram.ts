@@ -2,6 +2,8 @@
 // (`TELEGRAM_CHAT_ID_APPORTEURS`, signature/contresignature) et « Entreprise présentée
 // par apporteur » (`TELEGRAM_CHAT_ID_PRESENTATIONS`), deux salons DISTINCTS.
 // Variable absente = rien n'est envoyé, sans erreur.
+// Et « 💬 Message apporteur » (`TELEGRAM_CHAT_ID_MESSAGES_APPORTEURS`) : une demande d'aide
+// envoyée depuis l'espace ; ce salon a un repli (commercial-memo…), il n'est jamais muet.
 //
 // 🔑 FAIL-SOFT : ces fonctions ne lèvent JAMAIS. Une signature ou une contresignature déjà
 // actée ne doit pas échouer parce que Telegram est muet.
@@ -12,13 +14,13 @@
 // Idempotence : une clé Redis par fait (même horodatage que l'alerte e-mail pour la signature,
 // une fois par apporteur pendant 7 jours pour la contresignature), libérée si l'envoi échoue.
 
-import "server-only";
-
 import * as Sentry from "@sentry/nextjs";
 
 import { sendTelegramRaw } from "@/server/notifications/channels/telegram";
 import { isDuplicate, libererDedup } from "@/server/notifications/dedup";
 import { prenomEtInitiale } from "@/server/notifications/personne";
+import { adminPath } from "@/lib/admin-path";
+import { SITE_URL } from "@/lib/site-url";
 import { resolveTelegramTarget, type TelegramGroup } from "@/server/notifications/routing";
 
 const CATEGORIE_DEDUP = "apporteurs-telegram";
@@ -61,6 +63,20 @@ async function alerter(
     }
     return signaler(etape, "echec");
   }
+}
+
+/**
+ * Une demande venue de la page d'un collaborateur est en base (Submission) mais sa ligne
+ * `team_member_demandes` n'a pas pu être écrite : à rattraper à la main.
+ * Salon « Incidents » ; 🔴 aucune donnée personnelle, l'identifiant de la Submission seulement.
+ */
+export function alerterDemandeARattraper(submissionId: string): Promise<Statut> {
+  return alerter(
+    `demande-page-a-rattraper-${submissionId}`,
+    `⚠️ Demande d'une page collaborateur à rattraper : la ligne n'est pas écrite. Submission ${submissionId}`,
+    "demande-page-a-rattraper",
+    "incidents",
+  );
 }
 
 /** Journal et Sentry SANS donnée personnelle : l'étape et le résultat seulement. */
@@ -172,5 +188,110 @@ export function alerterPageEquipeAttendRelecture(e: {
     `page-equipe-${e.memberId}-${minute}`,
     `🧑‍💼 Une page équipe attend votre relecture : ${qui} (console, Collaborateurs, À valider).`,
     "page-equipe",
+  );
+}
+
+/**
+ * « Ma page web » (lot 6) : l'équipe d'agents IA n'a pas pu rendre une page « prête » (cause en code court : personne,
+ * photo, gabarit, texte, cycles, coût…). Prénom + initiale seulement, jamais d'e-mail ni de texte. Une alerte par
+ * fiche et par cause (dédoublonnage existant, 7 jours).
+ */
+export function alerterPageEquipeBloquee(e: {
+  memberId: string;
+  prenom: string;
+  nom: string;
+  cause: string;
+}): Promise<Statut> {
+  const qui = prenomEtInitiale(e.prenom, e.nom);
+  const code = e.cause.replace(/[^a-z0-9_]/g, "").slice(0, 40);
+  return alerter(
+    `page-equipe-bloquee-${e.memberId}-${code}`,
+    `⚠️ Bloquée par l'équipe IA : la page de ${qui} demande votre regard (${code}). Console, Collaborateurs, À valider.`,
+    "page-equipe-bloquee",
+  );
+}
+
+/**
+ * Une demande d'aide envoyée depuis l'espace de l'apporteur. Salon « 💬 Message apporteur »,
+ * qui SONNE (`silent: false`). Une alerte par demande (clé = fiche + minute) : un double clic
+ * n'en envoie pas deux.
+ *
+ * 🔴 Prénom + initiale, sujet et lien console SEULEMENT : jamais le corps du message, l'e-mail,
+ * le téléphone ni le nom complet.
+ */
+export function alerterDemandeAide(e: {
+  apporteurId: string;
+  prenom: string;
+  nom: string;
+  sujet: string;
+  lienConsole: string;
+}): Promise<Statut> {
+  const qui = prenomEtInitiale(e.prenom, e.nom);
+  const minute = Math.floor(Date.now() / 60_000);
+  return alerter(
+    `demande-aide-${e.apporteurId}-${minute}`,
+    `💬 Message apporteur : ${qui} · ${e.sujet} · ${e.lienConsole}`,
+    "demande-aide",
+    "messages-apporteurs",
+  );
+}
+
+/**
+ * A0-01 : la photo d'un apporteur vient d'être publiée (après vérification automatique) ou remise (photo précédente).
+ * Salon « 💬 Message apporteur ». Une alerte par photo et par événement (clé `photo:<id>:<événement>`).
+ * Le lien « Retirer cette photo » ouvre la fiche de l'apporteur dans la console, où l'acte se pose.
+ *
+ * 🔴 Prénom + initiale seulement : jamais le nom complet, une coordonnée, un chemin ni l'image.
+ */
+export function alerterPhotoApporteur(e: {
+  photoId: string;
+  apporteurId: string;
+  prenom: string;
+  nom: string;
+  evenement: "publiee" | "revenue";
+}): Promise<Statut> {
+  const qui = prenomEtInitiale(e.prenom, e.nom);
+  const lien = `${SITE_URL.replace(/\/+$/, "")}${adminPath("fr", `apporteurs/${e.apporteurId}`)}`;
+  const titre =
+    e.evenement === "revenue"
+      ? `Photo d'apporteur remise, photo précédente : ${qui}`
+      : `Photo d'apporteur mise à jour : ${qui}`;
+  return alerter(
+    `photo:${e.photoId}:${e.evenement}`,
+    `💬 Message apporteur · ${titre}\nPubliée après vérification automatique. Rien à valider.\nRetirer cette photo : ${lien}`,
+    "photo-apporteur",
+    "messages-apporteurs",
+  );
+}
+
+/**
+ * Une demande venue de la page d'un collaborateur n'a pas été rappelée à l'échéance des 4 heures ouvrées
+ * (`etape: "reprise"`), puis n'a toujours pas été recontactée par Axion-IA.com après les 2 heures ouvrées
+ * suivantes (`etape: "non_recontacte"`). Salon « Clients ». Une alerte par demande et par étape (clé
+ * `demande-page-<étape>-<id>`, 7 jours : le passage du worker ne regarde que les reprises récentes).
+ *
+ * 🔴 Prénom de la PERSONNE de la page (jamais son nom), nom de l'entreprise et lien console SEULEMENT :
+ * aucune coordonnée, aucun message du client.
+ */
+export function alerterDemandeNonRappelee(e: {
+  demandeId: string;
+  etape: "reprise" | "non_recontacte";
+  /** Motif de la reprise : `email_non_remis` = l'e-mail n'est jamais arrivé, les 4 heures ne sont pas écoulées. */
+  motif?: "echeance" | "email_non_remis";
+  prenomPersonne: string;
+  entreprise: string;
+  lienConsole: string;
+}): Promise<Statut> {
+  const texte =
+    e.etape === "reprise" && e.motif === "email_non_remis"
+      ? `⏰ L'e-mail à ${e.prenomPersonne} n'a pas été remis : la demande de ${e.entreprise} ne lui est pas parvenue. À Axion-IA.com de reprendre : ${e.lienConsole}`
+      : e.etape === "reprise"
+        ? `⏰ Les 4 heures ouvrées sont passées : ${e.prenomPersonne} n'a pas rappelé ${e.entreprise}. À Axion-IA.com de reprendre : ${e.lienConsole}`
+        : `🚨 ${e.entreprise} (page de ${e.prenomPersonne}) n'est toujours pas recontactée, 2 heures ouvrées après la reprise par Axion-IA.com : ${e.lienConsole}`;
+  return alerter(
+    `demande-page-${e.etape}-${e.demandeId}`,
+    texte,
+    `demande-page-${e.etape}`,
+    "clients",
   );
 }

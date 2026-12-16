@@ -34,7 +34,7 @@ describe("hub — vocabulaire public", () => {
 
   it("libellés mot pour mot", () => {
     expect(hub.HUB_REJOINDRE_TITRE).toBe("Rejoindre l'équipe d'Axion-IA.com");
-    expect(hub.HUB_APPORTEURS_LIEN).toBe("Rejoindre le réseau");
+    expect(hub.HUB_APPORTEURS_LIEN).toBe("Rejoindre l'équipe Axion-IA.com");
     expect(hub.HUB_REJOINDRE_TEXTE).toBe(
       "Vous connaissez des dirigeants de TPE ou de PME que l'IA pourrait aider ? Des collaboratrices et collaborateurs partout en France font connaître Axion-IA.com ; Axion-IA.com établit le devis et réalise la mission.",
     );
@@ -88,21 +88,19 @@ describe("hub — vocabulaire public", () => {
 });
 
 describe("hub principal : vocabulaire côté clients", () => {
-  it("« réseau » seulement dans le libellé de lien ; jamais indépendant ni « Axion-IA » seul", () => {
+  it("jamais « réseau », indépendant ni « Axion-IA » seul", () => {
     const textes = toutesLesChaines(Object.values(hub).filter((v) => typeof v !== "function"));
-    const sansLien = textes.filter((x) => x !== hub.HUB_APPORTEURS_LIEN);
-    expect(sansLien.filter((x) => /r[ée]seau|ind[ée]pendant/i.test(x))).toEqual([]);
+    expect(textes.filter((x) => /r[ée]seau|ind[ée]pendant/i.test(x))).toEqual([]);
     expect(textes.filter((x) => /Axion-IA(?!\.com)/.test(x))).toEqual([]);
   });
 });
 
 describe("F2 : textes communs des hubs par type (maquette v10b)", () => {
-  it("« réseau » seulement dans le lien « Rejoindre le réseau » ; jamais apporteur, indépendant, prix", async () => {
+  it("jamais « réseau », apporteur, indépendant, prix", async () => {
     const t = await import("../hub-type");
     const textes = toutesLesChaines(Object.values(t).filter((v) => typeof v !== "function"));
-    expect(t.HUB_TYPE_REJOINDRE_LIEN).toBe("Rejoindre le réseau");
-    const sansLien = textes.filter((x) => x !== t.HUB_TYPE_REJOINDRE_LIEN);
-    expect(sansLien.filter((x) => /r[ée]seau|apporteu|ind[ée]pendant|€/i.test(x))).toEqual([]);
+    expect(t.HUB_TYPE_REJOINDRE_LIEN).toBe("Rejoindre l'équipe Axion-IA.com");
+    expect(textes.filter((x) => /r[ée]seau|apporteu|ind[ée]pendant|€/i.test(x))).toEqual([]);
     expect(textes.filter((x) => /Axion-IA(?!\.com)/.test(x))).toEqual([]);
   });
 });

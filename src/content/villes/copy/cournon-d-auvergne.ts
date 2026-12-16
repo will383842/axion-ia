@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const COURNON_D_AUVERGNE_COPY: VilleCopy = {
   pitchFr:
-    "Cournon-d'Auvergne (63), commune en banlieue sud de Clermont-Ferrand dans le Puy-de-Dôme, est intégrée à Clermont Auvergne Métropole. Abrite des zones d'activités majeures et le zénith d'Auvergne. Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Cournon-d'Auvergne (63), commune en banlieue sud de Clermont-Ferrand dans le Puy-de-Dôme, est intégrée à Clermont Auvergne Métropole. Abrite des zones d'activités majeures et le zénith d'Auvergne. Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Cournon-d'Auvergne (63), commune en banlieue sud de Clermont-Ferrand dans le Puy-de-Dôme, est intégrée à Clermont Auvergne Métropole. Abrite des zones d'activités majeures et le zénith d'Auvergne. Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Cournon-d'Auvergne (63), commune en banlieue sud de Clermont-Ferrand dans le Puy-de-Dôme, est intégrée à Clermont Auvergne Métropole. Abrite des zones d'activités majeures et le zénith d'Auvergne. Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cournon-d'Auvergne (63). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Clermont Auvergne Métropole, TPE artisans BTP, commerçants, indépendants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cournon-d'Auvergne (63). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Clermont Auvergne Métropole, TPE artisans BTP, commerçants, indépendants et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cournon-d'Auvergne (63). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Clermont Auvergne Métropole, TPE artisans BTP, commerçants, indépendants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cournon-d'Auvergne (63). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Clermont Auvergne Métropole, TPE artisans BTP, commerçants, indépendants et services aux entreprises.",
   seoHook: "tertiaires clermont & zones d'activités",
   ecosystemFr:
     "Cournon-d'Auvergne est en banlieue sud de Clermont-Ferrand, Clermont Auvergne Métropole. Zones d'activités majeures, zénith d'Auvergne. PME tertiaires/industrielles, TPE artisanat BTP, commerces.",
@@ -48,7 +48,7 @@ export const COURNON_D_AUVERGNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Cournon-d'Auvergne et Clermont Métropole ?",
+      q: "Axion-IA.com intervient-il à Cournon-d'Auvergne et Clermont Métropole ?",
       a: "Oui. Nous intervenons à Cournon-d'Auvergne et dans toute Clermont Auvergne Métropole (Clermont-Ferrand, Chamalières, Beaumont, Aubière), sur place ou à distance.",
     },
     {

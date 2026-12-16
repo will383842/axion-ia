@@ -11,10 +11,11 @@
 // `EXEMPLE_TYPE`.
 //
 // Les trois libellés de bouton « Je réserve un appel », « Réserver un appel » et
-// « Échanger 45 min — sans engagement » ne sont PAS ici : ils restent écrits dans
+// « Échanger, sans engagement » ne sont PAS ici : ils restent écrits dans
 // `page.tsx`, parce que `chaque-porte-dit-d-ou-l-on-vient.spec.ts` les y cherche.
 
 import {
+  CIBLE_PUBLIQUE,
   CONDITION_GARANTIE,
   DELAI_RAPPORT_JOURS_OUVRES,
   EXEMPLE_TYPE,
@@ -25,7 +26,7 @@ import {
 } from "@/content/journee-ia-commun";
 import { formatAmount } from "@/content/pricing";
 import { altSecteur } from "@/content/secteurs/alt-secteurs";
-import { EFFECTIF_CIBLE, MICRO_TEXTE_RDV } from "@/content/offre";
+import { MICRO_TEXTE_RDV, PREMIER_CONTACT } from "@/content/offre";
 import { reponseReference } from "@/content/questions-reference";
 
 /** Titre de la page : porte la marque, donc rendu tel quel (`title.absolute`). */
@@ -36,21 +37,21 @@ export const DESCRIPTION_META =
   "Transformez votre entreprise avec l’IA, de l’artisan au grand groupe : temps gagné, coûts réduits, équipes formées. Tout commence en une journée, {{PRIX}}.";
 
 /** Sous-ligne de la carte d'aperçu `/api/og`. */
-export const OG_EYEBROW = "Partenaire IA des PME et TPE";
+export const OG_EYEBROW = "La Journée IA, dans vos locaux";
 
 /** Texte alternatif de la carte d'aperçu : ce qu'elle montre réellement. */
 export const OG_IMAGE_ALT = `${TITRE} · ${OG_EYEBROW}`;
 
-/** Coupure de la garantie : ce qui précède reste en texte courant, ce qui suit passe en gras. */
-const COUPURE_GARANTIE = "vous êtes remboursé sur demande écrite";
+/** Coupure de la règle de remboursement : ce qui précède reste en texte courant, ce qui suit passe en gras. */
+const COUPURE_GARANTIE = "la journée vous est remboursée";
 const POINT_DE_COUPURE = GARANTIE_PHRASE.indexOf(COUPURE_GARANTIE);
 if (POINT_DE_COUPURE < 0) {
-  throw new Error("GARANTIE_PHRASE ne contient plus « vous êtes remboursé sur demande écrite ».");
+  throw new Error("La règle de remboursement ne contient plus « la journée vous est remboursée ».");
 }
 
 export const CONTENU = {
   heros: {
-    surtitre: "Pour les PME et les TPE, partout en France",
+    surtitre: `Pour les ${CIBLE_PUBLIQUE}, partout en France`,
     // Les trois parties du h1 : IDENTIQUES aux clés `home.heroTitlePart1`,
     // `home.heroTitleEm` et `home.heroTitlePart2` de `src/messages/fr.json`
     // (verrouillé par `accueil-journee-ia.spec.ts`).
@@ -63,10 +64,10 @@ export const CONTENU = {
   },
 
   deuxFacons: {
-    titre: "Deux façons de commencer avec l’IA dans votre PME",
+    titre: "Deux façons de commencer avec l’IA dans votre organisation",
     chapeauDebut: "Une journée chez vous",
     chapeauMilieu: ", ou ",
-    chapeauFin: "45 minutes au téléphone",
+    chapeauFin: "un échange en visio ou par téléphone",
     blocJournee: {
       surtitre: "Dans votre entreprise · partout en France",
       titre: "La Journée IA : audit et formation IA chez vous",
@@ -97,7 +98,7 @@ export const CONTENU = {
       prix: "{{PRIX}}",
       prixUnite: "la journée",
       prixCadre: "Sans remise. Devis écrit, rien à payer en ligne.",
-      garantieTitre: `Garantie écrite « 3 fois le prix », soit ${formatAmount(seuilGarantieEur(), "fr")} de gains identifiés.`,
+      garantieTitre: `Remboursement écrit : moins de ${formatAmount(seuilGarantieEur(), "fr")} de gains identifiés par an.`,
       garantieDebut: GARANTIE_PHRASE.slice(0, POINT_DE_COUPURE),
       garantieEngagement: GARANTIE_PHRASE.slice(POINT_DE_COUPURE),
       condition: CONDITION_GARANTIE,
@@ -108,8 +109,8 @@ export const CONTENU = {
     },
     blocAppel: {
       surtitre: "Pas encore sûr ? Une question ?",
-      titre: "Diagnostic IA gratuit et facultatif de 45 minutes",
-      accroche: "Diagnostic IA gratuit et facultatif : 45 minutes, en visio ou par téléphone.",
+      titre: "Un échange gratuit et facultatif",
+      accroche: `${PREMIER_CONTACT.charAt(0).toUpperCase()}${PREMIER_CONTACT.slice(1)}.`,
       repartezAvec: "Vous repartez avec",
       repartez: [
         { fort: "une première tâche chiffrée", fin: " ;" },
@@ -124,7 +125,7 @@ export const CONTENU = {
   },
 
   enBref: {
-    titre: "Axion-IA en bref",
+    titre: "Axion-IA.com en bref",
     texte: EN_BREF_ACCUEIL,
     lienJournee: "Audit et formation IA en une journée : la Journée IA",
     lienDiagnostic: "Réserver le diagnostic gratuit et facultatif",
@@ -166,12 +167,11 @@ export const CONTENU = {
     titre: "On ne promet pas l’excellence. On la livre.",
     texte:
       "Nous partons de ce que vivent un dirigeant et ses équipes quand le temps manque, dans votre métier. Tout est écrit avant de commencer : le déroulé, ce que vous recevez, le prix.",
-    citation:
-      "« Dans chaque entreprise, des heures se perdent sans bruit. Nous les trouvons, nous les chiffrons dans le rapport et nous les rendons à votre productivité, à votre rentabilité et à votre chiffre d’affaires. Nous en sommes sûrs au point de garantir la journée sur les gains identifiés. »",
-    signature: "Williams Jullin, fondateur d’Axion-IA",
+    citation: `«\u202fDans chaque entreprise, des heures se perdent sans bruit. Nous les trouvons et nous les chiffrons dans le rapport\u202f; à vous de décider ce que vous en faites. ${GARANTIE_PHRASE}\u202f»`,
+    signature: "Williams Jullin, fondateur d’Axion-IA.com",
     lien: "Voir le parcours de Williams Jullin",
     altPortrait:
-      "Portrait de Williams Jullin, fondateur d'Axion-IA : cheveux gris, veste beige, feuillage vert en arrière-plan",
+      "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan",
   },
 
   raisonsTitre: "Six raisons concrètes de nous choisir",
@@ -211,8 +211,8 @@ export const CONTENU = {
   ],
 
   pmeTpe: {
-    titre: "Nous accompagnons les PME et les TPE dans l’IA",
-    chapeau: `Axion-IA aide les PME et les TPE françaises, ${EFFECTIF_CIBLE}, à commencer avec l’IA : une journée sur place pour cartographier l’entreprise, repérer ses plus gros gains (chiffrés dans le rapport) et former les équipes, puis la mise en place.`,
+    titre: `Nous accompagnons les ${CIBLE_PUBLIQUE} dans l’IA`,
+    chapeau: `Axion-IA.com aide les ${CIBLE_PUBLIQUE} à commencer avec l’IA : une journée sur place pour cartographier l’entreprise, repérer ses plus gros gains (chiffrés dans le rapport) et former les équipes, puis la mise en place.`,
     tpe: {
       titre: "TPE",
       accroche: "Le dirigeant fait tout, souvent le soir.",
@@ -225,11 +225,11 @@ export const CONTENU = {
         "Nous cartographions service par service, chiffrons dans le rapport et formons vos équipes sur leurs propres dossiers.",
     },
     lienFormations: "La formation IA en entreprise, sur vos propres tâches",
-    lienAudit: "L’audit IA pour PME et TPE",
+    lienAudit: "L’audit IA pour votre organisation",
   },
 
   secteurs: {
-    titre: "Axion-IA intervient dans tous les secteurs d’activité",
+    titre: "Axion-IA.com intervient dans tous les secteurs d’activité",
     chapeau:
       "Chaque entreprise a ses propres problématiques. Nous partons des vôtres : ce qui prend du temps à vos équipes, ce qui vous coûte, ce qui bloque. Et nous parlons votre métier, avec vos mots et vos exemples.",
     // `slug` = clé de `SECTOR_PHOTO_CREDITS` (le fichier est `/illustrations/secteurs/<slug>.avif`).
@@ -274,15 +274,15 @@ export const CONTENU = {
   },
 
   france: {
-    titre: "Axion-IA disponible partout en France",
+    titre: "Axion-IA.com disponible partout en France",
     texte:
       "La Journée IA se passe dans vos locaux, où que vous soyez ; l’appel gratuit, en visio ou par téléphone.",
     lien: "Où nous intervenons, partout en France",
-    ariaCarte: "Carte de France : Axion-IA intervient partout en France, outre-mer compris",
+    ariaCarte: "Carte de France : Axion-IA.com intervient partout en France",
   },
 
   faq: {
-    titre: "Questions fréquentes sur l’IA en PME",
+    titre: "Questions fréquentes sur l’IA en entreprise",
     chapeau: "Ce que les dirigeants nous demandent avant de se lancer.",
     questions: [
       {
@@ -337,9 +337,9 @@ export const CONTENU = {
   },
 
   rendezVous: {
-    titre: "Commençons par 45 minutes, gratuitement.",
+    titre: "Commençons par un échange, gratuitement.",
     texte:
-      "Vous nous parlez de ce qui prend du temps à vos équipes : une tâche, ou dix. En 45 minutes, nous voyons ensemble par où commencer. Le reste, nous le repérons pendant l’audit, chez vous. Chaque semaine sans rien changer, ces heures repartent.",
+      "Vous nous parlez de ce qui prend du temps à vos équipes : une tâche, ou dix. Lors de cet échange, nous voyons ensemble par où commencer. Le reste, nous le repérons pendant l’audit, chez vous. Chaque semaine sans rien changer, ces heures repartent.",
     reassurance: MICRO_TEXTE_RDV,
     ecrireDebut: "Vous préférez écrire ?",
     ecrireLien: "Nous écrire",

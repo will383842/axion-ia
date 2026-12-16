@@ -57,7 +57,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: "/glossaire",
-    title: `Glossaire de l’IA en entreprise : ${NB_TERMES} termes · Axion-IA`,
+    title: `Glossaire de l’IA en entreprise : ${NB_TERMES} termes · Axion-IA.com`,
     description: `Un mot d’IA vous échappe ? Sa définition simple, un exemple en entreprise et ses limites. ${NB_TERMES} termes, de l’agent IA à l’AI Act, expliqués sans jargon.`,
     alternates: { fr: "/glossaire", en: "/glossary" },
   });
@@ -80,7 +80,7 @@ export default async function GlossaryPage({ params }: Props) {
     "@context": "https://schema.org",
     "@type": "DefinedTermSet",
     "@id": `${urlHub}#glossaire`,
-    name: "Glossaire de l'IA en entreprise · Axion-IA",
+    name: "Glossaire de l'IA en entreprise · Axion-IA.com",
     description:
       "Le vocabulaire de l'intelligence artificielle en entreprise, défini en clair, avec des exemples de PME françaises.",
     inLanguage: "fr",

@@ -96,6 +96,10 @@ import { startVisioWorker } from "./workers/visio-worker";
 import { startOpcoSiroImportWorker } from "./workers/opco-siro-import-worker";
 import { bootRepeatableJobs } from "./queues";
 import { isBullmqDisabled } from "./connection";
+import { ligneJournalCleIndexNow } from "@/lib/indexnow-empreinte";
+
+/** Durée max du drain à l'arrêt (≥ durée réelle d'un job de génération). */
+const DRAIN_TIMEOUT_MS = 10 * 60_000;
 
 async function main() {
   if (isBullmqDisabled()) {
@@ -112,6 +116,10 @@ async function main() {
   console.log(
     `→ Axion-IA · BullMQ workers booting… (Sentry ${sentryPret ? "actif ✓" : "INACTIF — voir le message ci-dessus"})`,
   );
+
+  // Diagnostic de la clé IndexNow (P-bing-1) : empreinte seulement, jamais la clé. Comparée par le
+  // workflow `diagnostic-cle-indexnow.yml` à celle du secret GitHub et du fichier statique.
+  console.log(ligneJournalCleIndexNow(process.env));
 
   const workers = [
     startEmailWorker(),
@@ -239,24 +247,31 @@ async function main() {
         // Mesure d'effet J+21 / J+28 (P15, lot 4) : retour arrière seulement si `retour_auto`.
         mesureEffets: async (d) =>
           (await import("@/server/seo-pilotage/actions/mesure-tache")).tacheMesureEffets(d),
-        // Lot 21 : liens branchés. Sources réelles (graphe interne borné, CSV GSC déposé, liens
-        // entrants Bing), importées paresseusement. Éteint par `LIENS_PILOTAGE_ENABLED`.
-        sourcesLiens: {
-          lireGrapheInterne: async () => {
+        // R9 : maillage par lots tournants de 300 pages (plan complet, page lue avec son statut réel,
+        // état dans ContentGenConfig), importé paresseusement. Éteint par `LIENS_PILOTAGE_ENABLED`.
+        liensRotation: {
+          lirePlan: async () => {
             const { prisma } = await import("@/lib/prisma");
-            return (await import("@/server/seo-pilotage/liens/sources")).lireGrapheInterneReel({
-              prisma,
-            });
+            return (await import("@/server/seo-pilotage/liens/sources")).lirePlanReel({ prisma });
           },
-          lireCsv: async () => {
-            const { prisma } = await import("@/lib/prisma");
-            return (await import("@/server/seo-pilotage/liens/sources")).lireCsvDepose({ prisma });
+          lirePage: async (chemin) =>
+            (await import("@/server/seo-pilotage/liens/sources")).lirePageReelle(chemin),
+          stockage: {
+            lire: async () => {
+              const { prisma } = await import("@/lib/prisma");
+              return (await import("@/server/seo-pilotage/liens/sources"))
+                .stockageEtatLiensReel({ prisma })
+                .lire();
+            },
+            ecrire: async (etat) => {
+              const { prisma } = await import("@/lib/prisma");
+              await (
+                await import("@/server/seo-pilotage/liens/sources")
+              )
+                .stockageEtatLiensReel({ prisma })
+                .ecrire(etat);
+            },
           },
-          lireLiensEntrantsBing: async () =>
-            (await import("@/server/seo-pilotage/liens/sources")).lireLiensEntrantsBingReel({
-              lire: async () =>
-                (await import("@/server/content-gen/seo/bing-wmt-client")).bingWmtGetLinkCounts(),
-            }),
         },
         // Lots 2 et 5 SEO-GSC : propositions (P14, Claude par la porte de coût P0) puis mode
         // automatique borné (P16). Éteint par défaut : mode `observation`, rien n'est lu ni appelé.
@@ -310,11 +325,13 @@ async function main() {
   console.log(`✓ ${workers.length} workers running. Cron jobs scheduled.`);
 
   // Graceful shutdown sur SIGTERM/SIGINT (Coolify, Ctrl+C dev).
-  // Sprint 15 fix Fork 1 W3 : timeout drain explicite 25s (Coolify SIGKILL
-  // a 30s par defaut — on garde 5s de marge).
+  // Audit complétude (constat 2) : une génération dure plusieurs minutes ; à 25 s, chaque mise
+  // en ligne tuait les jobs en vol (appel au modèle payé deux fois). Le drain attend maintenant
+  // jusqu'à 10 min. ⚠️ Le délai d'arrêt du conteneur worker dans Coolify doit être AU MOINS
+  // égal (≥ 10 min), sinon Docker tue le processus avant la fin du drain.
   const shutdown = async (signal: string) => {
-    console.log(`\n[worker] ${signal} received, draining (25s max)…`);
-    const drainTimeout = new Promise<void>((resolve) => setTimeout(resolve, 25_000));
+    console.log(`\n[worker] ${signal} received, draining (10 min max)…`);
+    const drainTimeout = new Promise<void>((resolve) => setTimeout(resolve, DRAIN_TIMEOUT_MS));
     const drainAll = Promise.all(workers.map((w) => w.close()));
     await Promise.race([drainAll, drainTimeout]);
     console.log("[worker] shutdown complete.");

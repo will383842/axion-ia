@@ -153,7 +153,7 @@ export const FICHE_NANCY: FicheLocale = {
     },
     {
       q: "Une société de Laxou ou de Maxéville peut-elle réserver ?",
-      a: "Oui, comme dans chacune des 20 communes de la métropole. Il n’existe pas de bureau Axion-IA à Nancy : audit et formation ont lieu dans vos locaux, avec 15 personnes au maximum pour la formation. Adresse et date sont décidées pendant le Diagnostic IA gratuit, avant toute réservation de la journée.",
+      a: "Oui, comme dans chacune des 20 communes de la métropole. Il n’existe pas de bureau Axion-IA.com à Nancy : audit et formation ont lieu dans vos locaux, avec 15 personnes au maximum pour la formation. Adresse et date sont décidées pendant le Diagnostic IA gratuit, avant toute réservation de la journée.",
     },
     {
       q: "Quels repères universitaires et artistiques publics existent autour de Nancy ?",

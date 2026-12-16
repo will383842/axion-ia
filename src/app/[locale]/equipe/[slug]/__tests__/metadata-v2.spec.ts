@@ -17,6 +17,10 @@ vi.mock("next-intl/server", () => ({ setRequestLocale: vi.fn() }));
 vi.mock("@/i18n/routing", () => ({ routing: { locales: ["fr", "en"], pathnames: {} } }));
 vi.mock("@/components/equipe/ProfilCollaborateur", () => ({ ProfilCollaborateur: () => null }));
 vi.mock("@/components/equipe/TransparenceIaAuteur", () => ({ TransparenceIaAuteur: () => null }));
+vi.mock("@/components/equipe/SectionEquipeWilliams", () => ({
+  SectionEquipeWilliams: () => null,
+  chargerSectionEquipe: async () => [],
+}));
 vi.mock("@/components/marketing/JsonLd", () => ({ JsonLd: () => null }));
 vi.mock("@/components/marketing/JsonLdGraph", () => ({ JsonLdGraph: () => null }));
 vi.mock("@/components/nav/Breadcrumbs", () => ({ Breadcrumbs: () => null }));
@@ -27,7 +31,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-import { metaFicheV2, titreFicheV2 } from "@/lib/equipe/depuis-membre";
+import { contientInterditV3, metaBesoinVilleV3 } from "@/lib/equipe/titre-meta-v3";
 import { CAMILLE_V2 } from "@/lib/equipe/__fixtures__/camille-v2";
 import { generateMetadata } from "../page";
 
@@ -76,61 +80,43 @@ async function meta(m = membre()) {
 }
 
 describe("generateMetadata fiche v2", () => {
-  it("titre absolu = H1 avec « .com », ≤ 60", async () => {
+  it("titre absolu d'un collaborateur : « Prénom, collaboratrice Axion-IA.com à Ville », sans intitulé, ≤ 60", async () => {
     const m = await meta();
-    expect(m.title).toEqual({ absolute: "Camille, collaboratrice Axion-IA.com à Lyon" });
-    expect((m.title as { absolute: string }).absolute.length).toBeLessThanOrEqual(60);
+    const t = (m.title as { absolute: string }).absolute;
+    expect(t).toBe("Camille, votre contact IA à Lyon · Axion-IA.com");
+    expect(t).not.toContain(CAMILLE_V2.jobTitle);
+    expect(t.length).toBeLessThanOrEqual(60);
   });
 
-  it("titre trop long : sans « Axion-IA.com » (fonction pure)", () => {
-    const t = titreFicheV2({
-      nom: "Marie-Charlotte",
-      accord: "f",
-      ville: "Saint-Germain-en-Laye-sur-Seine",
-      departement: "78",
-    });
-    expect(t).toBe("Marie-Charlotte, collaboratrice à Saint-Germain-en-Laye-sur-Seine");
-    expect(t).not.toContain("Axion-IA.com");
-  });
-
-  it("méta mot pour mot, ≤ 155 caractères", async () => {
+  it("méta besoin + ville : 140 à 155, ville, sans interdit", async () => {
     const m = await meta();
-    expect(m.description).toBe(
-      "Camille, collaboratrice du réseau Axion-IA.com à Lyon : son parcours, les secteurs qu'elle connaît et comment joindre Axion-IA.com.",
-    );
-    expect(m.description!.length).toBeLessThanOrEqual(155);
-  });
-
-  it("ville masquée : le département, jamais « (69) » ni la ville", async () => {
-    const m = await meta(membre({ afficherVille: false }));
-    expect((m.title as { absolute: string }).absolute).toBe(
-      "Camille, collaboratrice Axion-IA.com dans le Rhône",
-    );
-    expect(m.description).toContain("dans le Rhône");
-    expect(m.description).not.toContain("Lyon");
-  });
-
-  it("accord neutre : méta « du réseau des collaborateurs d'Axion-IA.com »", async () => {
-    const m = await meta(
-      membre({ categoryAnswers: { commun: { presenteeComme: "autre" }, categorie: {} } }),
-    );
-    expect(m.description).toMatch(
-      /^Camille, du réseau des collaborateurs d'Axion-IA\.com à Lyon : /,
-    );
-    expect(m.description!.length).toBeLessThanOrEqual(155);
-  });
-
-  it("méta : au-delà de 155, sans « et comment joindre Axion-IA.com » (fonction pure)", () => {
-    const d = metaFicheV2({
-      nom: "Marie-Charlotte",
-      accord: "f",
-      ville: "Saint-Germain-en-Laye-sur-Seine",
-      departement: "78",
-    });
+    const d = m.description!;
     expect(d).toBe(
-      "Marie-Charlotte, collaboratrice du réseau Axion-IA.com à Saint-Germain-en-Laye-sur-Seine : son parcours, les secteurs qu'elle connaît.",
+      metaBesoinVilleV3({
+        slug: "camille",
+        nom: "Camille",
+        fonction: "",
+        ville: "Lyon",
+        departement: "69",
+      }),
     );
+    expect(d).not.toContain(CAMILLE_V2.jobTitle);
+    expect(d.length).toBeGreaterThanOrEqual(140);
     expect(d.length).toBeLessThanOrEqual(155);
+    expect(d).toMatch(
+      /^À Lyon, Camille vous met en relation avec Axion-IA\.com pour former vos équipes à l'IA/,
+    );
+    expect(contientInterditV3(d)).toBe(false);
+  });
+
+  it("ville masquée : département seulement, jamais la ville ni « (69) »", async () => {
+    const m = await meta(membre({ afficherVille: false }));
+    const t = (m.title as { absolute: string }).absolute;
+    expect(t).toMatch(/^Camille, votre contact IA dans le Rhône/);
+    expect(t).not.toContain("Lyon");
+    expect(m.description).toMatch(/^Dans le Rhône, Camille/);
+    expect(m.description).not.toContain("Lyon");
+    expect(m.description).not.toContain("(69)");
   });
 
   it("og:type=profile, firstName seul, og:title = titre, pas d'hreflang en", async () => {
@@ -139,16 +125,16 @@ describe("generateMetadata fiche v2", () => {
     expect(og.type).toBe("profile");
     expect(og.firstName).toBe("Camille");
     expect(og).not.toHaveProperty("lastName");
-    expect(og.title).toBe("Camille, collaboratrice Axion-IA.com à Lyon");
+    expect(og.title).toBe((m.title as { absolute: string }).absolute);
     expect(m.alternates?.languages).not.toHaveProperty("en");
     expect(m.alternates?.languages).toHaveProperty("x-default");
     expect(m.alternates?.canonical).toBe("/fr/equipe/camille");
   });
 
-  it("image de partage : alt = H1 ; image dédiée /api/og/equipe/{slug} (GAB-10b)", async () => {
+  it("image de partage : alt = « Portrait de » + H1 ; image dédiée /api/og/equipe/{slug} (GAB-10b)", async () => {
     const m = await meta();
     const images = (m.openGraph as { images: Array<{ url: string; alt: string }> }).images;
-    expect(images[0]!.alt).toBe("Camille, collaboratrice Axion-IA.com à Lyon");
+    expect(images[0]!.alt).toBe("Portrait de Camille, collaboratrice Axion-IA.com à Lyon");
     expect(images[0]!.url).toMatch(/\/api\/og\/equipe\/camille$/);
   });
 
@@ -159,11 +145,39 @@ describe("generateMetadata fiche v2", () => {
     expect(texte).not.toMatch(/indépendant|freelance|apporteur d'affaires/i);
   });
 
-  it("fiche non v2 : page « website », sans firstName", async () => {
+  it("photo à jeton valide : l'image de partage porte ?v=<version de la photo>", async () => {
+    const J = "1a2b3c4d" + "e".repeat(24);
+    const m = await meta(
+      membre({
+        photoUrl256: `/api/equipe/photo/${J}/256`,
+        photoUrl1024: `/api/equipe/photo/${J}/1024`,
+      }),
+    );
+    const images = (m.openGraph as { images: Array<{ url: string }> }).images;
+    expect(images[0]!.url).toMatch(/\/api\/og\/equipe\/camille\?v=1a2b3c4d$/);
+  });
+
+  it("openGraph COMPLET et twitter.images alignée (Next remplace l'openGraph parent en entier)", async () => {
+    const m = await meta();
+    const og = m.openGraph as Record<string, unknown> & {
+      images: Array<{ url: string; width: number; height: number }>;
+    };
+    expect(og.type).toBe("profile");
+    expect(og.title).toBe((m.title as { absolute: string }).absolute);
+    expect(typeof og.description).toBe("string");
+    expect(og.url).toMatch(/\/fr\/equipe\/camille$/);
+    expect(og.locale).toBe("fr_FR");
+    expect(og.siteName).toBe("Axion-IA.com");
+    expect(og.images[0]).toMatchObject({ width: 1200, height: 630 });
+    const tw = m.twitter as { images: Array<{ url: string }> };
+    expect(tw.images[0]!.url).toBe(og.images[0]!.url);
+  });
+
+  it("fiche non v2 : page « profile » complète aussi", async () => {
     const m = await meta(
       membre({ category: "developpeur", questionnaireVersion: null, categoryAnswers: null }),
     );
-    expect((m.openGraph as Record<string, unknown>).type).toBe("website");
-    expect(m.openGraph as Record<string, unknown>).not.toHaveProperty("firstName");
+    expect((m.openGraph as Record<string, unknown>).type).toBe("profile");
+    expect((m.openGraph as Record<string, unknown>).siteName).toBe("Axion-IA.com");
   });
 });

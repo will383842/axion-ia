@@ -138,7 +138,7 @@ export const GLOSSARY_CATEGORY_LABELS: Record<GlossaryCategory, string> = {
 };
 
 /**
- * Offres Axion-IA proposées en bas de fiche (lien interne, formulation sobre).
+ * Offres Axion-IA.com proposées en bas de fiche (lien interne, formulation sobre).
  * Les noms sont ceux des sources uniques : `src/content/offre.ts` (« La Journée IA ») et
  * `src/content/services.ts` (« Formations IA », « Implémentation IA », « Audit IA »).
  */
@@ -217,10 +217,13 @@ const DESCRIPTION_FICHE_MAX = 155;
  */
 export function glossaryMetaTitle(termLabel: string): string {
   const formes = [
-    `${termLabel} : définition simple et exemple · Axion-IA`,
-    `${termLabel} : définition simple · Axion-IA`,
-    `${termLabel} : définition · Axion-IA`,
-    `${termLabel} · Axion-IA`,
+    `${termLabel} : définition simple et exemple · Axion-IA.com`,
+    `${termLabel} : définition simple · Axion-IA.com`,
+    `${termLabel} : définition · Axion-IA.com`,
+    `${termLabel} · Axion-IA.com`,
+    // Libellé à parenthèse (« GEO (optimisation …) ») : la marque complète ne tient plus
+    // avec le libellé entier, on garde le mot d'avant la parenthèse.
+    `${termLabel.replace(/\s*\(.*\)\s*$/, "")} : définition · Axion-IA.com`,
   ];
   return formes.find((f) => f.length <= TITRE_FICHE_MAX) ?? formes[formes.length - 1]!;
 }

@@ -23,6 +23,7 @@ import {
   TEAM_CONSENT_VERSIONS,
 } from "@/lib/equipe/donnees/consentements";
 import { validerPrenom } from "@/lib/equipe/regles";
+import { VERSION_ACCORD_V3 } from "@/server/equipe/chef/accord";
 
 /* ───────────────────────── Textes ───────────────────────── */
 
@@ -49,6 +50,17 @@ export function aAccordPageV2(f: {
   publicationConsentVersion: string | null | undefined;
 }): boolean {
   return f.publicationConsentVersion === CONSENTEMENT_PAGE_EQUIPE_V2.version;
+}
+
+/**
+ * Pour l'INFORMATION sur les demandes (`enregistrerDemandePage`) : l'accord de publication est la v2 OU la v3
+ * (accord « Ma page web », lot 5, PR #3536 et suivantes). `aAccordPageV2` reste strictement v2 : il sert à
+ * décider si la page v2 a été demandée, pas à savoir si la personne a accepté d'être informée.
+ */
+export function aAccordPublicationPourInformer(f: {
+  publicationConsentVersion: string | null | undefined;
+}): boolean {
+  return aAccordPageV2(f) || f.publicationConsentVersion === VERSION_ACCORD_V3;
 }
 
 /**
@@ -231,6 +243,35 @@ export const MOTIFS_REFUS_PHOTO: readonly string[] = [
 
 export function estMotifRefusPhoto(valeur: unknown): valeur is string {
   return typeof valeur === "string" && MOTIFS_REFUS_PHOTO.includes(valeur);
+}
+
+/**
+ * A0-01 : motifs d'un refus AUTOMATIQUE de photo. Liste DISTINCTE de `MOTIFS_REFUS_PHOTO` (celle de la console,
+ * écrite dans `team_members.photo_refus_motif`, lue par le worker) : ils vivent dans `team_member_photos.refus_motif`.
+ */
+export const MOTIFS_REFUS_PHOTO_AUTO = [
+  "plusieurs_visages",
+  "aucun_visage",
+  "texte",
+  "contenu",
+  "floue",
+] as const;
+
+/** A0-01 : motifs FERMÉS du retrait d'une photo depuis la console (40 caractères au plus). */
+export const MOTIFS_RETRAIT_PHOTO_CONSOLE = [
+  "contenu_inapproprie",
+  "pas_la_personne",
+  "demande_de_la_personne",
+  "autre",
+] as const;
+
+export function estMotifRetraitPhotoConsole(
+  valeur: unknown,
+): valeur is (typeof MOTIFS_RETRAIT_PHOTO_CONSOLE)[number] {
+  return (
+    typeof valeur === "string" &&
+    (MOTIFS_RETRAIT_PHOTO_CONSOLE as readonly string[]).includes(valeur)
+  );
 }
 
 /** Le motif tel que l'apporteur le lit : la phrase du critère, ou un texte générique pour « autre ». */

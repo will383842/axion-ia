@@ -1,3 +1,4 @@
+import { ETIQUETTE_CARTE_COLLABORATEURS } from "./carte-etiquette";
 import { cheminsPublicsFiche } from "./chemins-publics";
 import { cheminsHubDuMembre } from "./hubs-type-lecture";
 
@@ -23,6 +24,7 @@ export async function revaliderFicheDepuisLeWorker(
       headers: { "Content-Type": "application/json", "X-Revalidate-Secret": secret },
       body: JSON.stringify({
         paths: cheminsPublicsFiche(slug, [...(await cheminsHubDuMembre(slug)), ...extras]),
+        tags: [ETIQUETTE_CARTE_COLLABORATEURS],
       }),
       signal: controle.signal,
     });

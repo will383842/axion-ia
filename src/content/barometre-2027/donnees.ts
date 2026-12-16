@@ -178,7 +178,7 @@ export const LECTURE_EUROPE =
 export const FREINS_UE27: Tableau = {
   titre: "Freins à l'adoption de l'IA, Union européenne à 27, 2025 (Eurostat)",
   source:
-    "Eurostat, entreprises de 10 personnes occupées ou plus. Première colonne : part de l'ensemble des entreprises (lecture d'Axion-IA de l'unité « pourcentage d'entreprises »). Seconde colonne : unité PC_ENT_AI_EC, part des entreprises qui ont envisagé l'IA sans l'utiliser. Les faibles valeurs de la première colonne ne signifient pas que ces freins sont marginaux : elles sont rapportées à toutes les entreprises.",
+    "Eurostat, entreprises de 10 personnes occupées ou plus. Première colonne : part de l'ensemble des entreprises (lecture d'Axion-IA.com de l'unité « pourcentage d'entreprises »). Seconde colonne : unité PC_ENT_AI_EC, part des entreprises qui ont envisagé l'IA sans l'utiliser. Les faibles valeurs de la première colonne ne signifient pas que ces freins sont marginaux : elles sont rapportées à toutes les entreprises.",
   entetes: [
     "Frein",
     "Part de l'ensemble des entreprises",

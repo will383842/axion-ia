@@ -54,9 +54,9 @@ describe("page /journee-ia", () => {
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
   });
 
-  it("a le rendez-vous gratuit de 45 minutes comme prochaine étape, vers /appel", () => {
+  it("a le rendez-vous gratuit comme prochaine étape, vers /appel", () => {
     expect(page).toContain("/appel");
-    expect(JSON.stringify(CONTENU)).toContain("45 minutes");
+    expect(JSON.stringify(CONTENU)).not.toContain("45 minutes");
     expect(page).not.toMatch(/\b(15|30) minutes\b/);
   });
 
@@ -93,7 +93,7 @@ describe("page /journee-ia", () => {
     expect(page).toMatch(/permanentRedirect\(\s*["'`]\/fr\/journee-ia["'`]\s*\)/);
   });
 
-  it("le bouton mène à le Diagnostic IA de 45 minutes : /appel?rdv=diagnostic", () => {
+  it("le bouton mène à le Diagnostic IA : /appel?rdv=diagnostic", () => {
     expect(page).toContain("/appel?rdv=diagnostic&depuis=");
     expect(page).not.toContain("rdv=projet");
     expect(page).not.toContain("rdv=journee");
@@ -145,7 +145,7 @@ describe("jsonLdJourneeIa()", () => {
     expect(webPage.name).toBe(TITRE);
     expect(webPage.description).toContain(prixDeLaJournee("fr"));
     expect(webPage.about).toEqual({ "@id": service["@id"] });
-    expect(webPage.dateModified).toBe("2026-11-09");
+    expect(webPage.dateModified).toBe("2026-12-13");
     expect(JSON.stringify(webPage)).toContain("primaryImageOfPage");
     expect(JSON.stringify(webPage)).toContain("#primaryimage");
   });
@@ -161,7 +161,7 @@ describe("jsonLdJourneeIa()", () => {
     expect(faq.mainEntity.map((q) => q.acceptedAnswer.text)).toEqual(
       CONTENU.faq.map((f) => remplacerJetons(f.reponse)),
     );
-    expect(faq.dateModified).toBe("2026-11-09");
+    expect(faq.dateModified).toBe("2026-12-13");
     // Williams signe la page : la FAQ ne crédite pas la persona éditoriale.
     expect(JSON.stringify(faq.author)).not.toContain("manon");
   });

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLEFRANCHE_DE_ROUERGUE_COPY: VilleCopy = {
   pitchFr:
-    "Villefranche-de-Rouergue (12), sous-préfecture de l'Aveyron et bastide médiévale fondée en 1252. Place Notre-Dame à couverts, collégiale gothique, chartreuse Saint-Sauveur. Tissu TPE artisans, PME agroalimentaires, commerces de centre-ville, professions libérales, tourisme patrimonial. Axion-IA couvre les activités professionnelles du bassin.",
+    "Villefranche-de-Rouergue (12), sous-préfecture de l'Aveyron et bastide médiévale fondée en 1252. Place Notre-Dame à couverts, collégiale gothique, chartreuse Saint-Sauveur. Tissu TPE artisans, PME agroalimentaires, commerces de centre-ville, professions libérales, tourisme patrimonial. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Villefranche-de-Rouergue (12), sous-préfecture de l'Aveyron et bastide médiévale fondée en 1252. Place Notre-Dame à couverts, collégiale gothique, chartreuse Saint-Sauveur. Tissu TPE artisans, PME agroalimentaires, commerces de centre-ville, professions libérales, tourisme patrimonial. Axion-IA couvre les activités professionnelles du bassin.",
+    "Villefranche-de-Rouergue (12), sous-préfecture de l'Aveyron et bastide médiévale fondée en 1252. Place Notre-Dame à couverts, collégiale gothique, chartreuse Saint-Sauveur. Tissu TPE artisans, PME agroalimentaires, commerces de centre-ville, professions libérales, tourisme patrimonial. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villefranche-de-Rouergue (12). Nous accompagnons TPE artisans, PME agroalimentaires aveyronnaises, commerçants du centre bastide, professions libérales, acteurs du tourisme patrimonial et services du bassin villefranchois. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villefranche-de-Rouergue (12). Nous accompagnons TPE artisans, PME agroalimentaires aveyronnaises, commerçants du centre bastide, professions libérales, acteurs du tourisme patrimonial et services du bassin villefranchois. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villefranche-de-Rouergue (12). Nous accompagnons TPE artisans, PME agroalimentaires aveyronnaises, commerçants du centre bastide, professions libérales, acteurs du tourisme patrimonial et services du bassin villefranchois. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villefranche-de-Rouergue (12). Nous accompagnons TPE artisans, PME agroalimentaires aveyronnaises, commerçants du centre bastide, professions libérales, acteurs du tourisme patrimonial et services du bassin villefranchois. Audit sur place sur mesure.",
   seoHook: "TPE & PME Aveyron",
   ecosystemFr:
     "Villefranche-de-Rouergue est une sous-préfecture de l'Aveyron, bastide royale du XIIIe siècle au patrimoine médiéval remarquable (place Notre-Dame, chartreuse Saint-Sauveur). Économie diversifiée : agroalimentaire aveyronnais (charcuterie, fromages, produits du terroir), artisanat d'art, commerce de centre-ville dynamique, professions libérales, tourisme patrimonial et marchés traditionnels réputés.",
@@ -48,8 +48,8 @@ export const VILLEFRANCHE_DE_ROUERGUE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Villefranche-de-Rouergue ?",
-      a: "Oui, Axion-IA intervient à Villefranche-de-Rouergue et dans tout le bassin villefranchois (Najac, Martiel, La Rouquette). Couverture Aveyron ouest jusqu'à Figeac (Lot). Nos consultants se déplacent sur site.",
+      q: "Axion-IA.com intervient-il à Villefranche-de-Rouergue ?",
+      a: "Oui, Axion-IA.com intervient à Villefranche-de-Rouergue et dans tout le bassin villefranchois (Najac, Martiel, La Rouquette). Couverture Aveyron ouest jusqu'à Figeac (Lot). Nos consultants se déplacent sur site.",
     },
     {
       q: "Accompagnez-vous les PME agroalimentaires aveyronnaises ?",

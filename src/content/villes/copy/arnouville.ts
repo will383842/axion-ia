@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ARNOUVILLE_COPY: VilleCopy = {
   pitchFr:
-    "Arnouville (95), anciennement Arnouville-lès-Gonesse, est une commune du Val-d'Oise située au nord de Paris entre Sarcelles et Gonesse. Tissu TPE artisans, commerçants, PME tertiaires et de services, professions libérales. Axion-IA y intervient pour tous types d'activités.",
+    "Arnouville (95), anciennement Arnouville-lès-Gonesse, est une commune du Val-d'Oise située au nord de Paris entre Sarcelles et Gonesse. Tissu TPE artisans, commerçants, PME tertiaires et de services, professions libérales. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Arnouville (95), anciennement Arnouville-lès-Gonesse, est une commune du Val-d'Oise située au nord de Paris entre Sarcelles et Gonesse. Tissu TPE artisans, commerçants, PME tertiaires et de services, professions libérales. Axion-IA y intervient pour tous types d'activités.",
+    "Arnouville (95), anciennement Arnouville-lès-Gonesse, est une commune du Val-d'Oise située au nord de Paris entre Sarcelles et Gonesse. Tissu TPE artisans, commerçants, PME tertiaires et de services, professions libérales. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Arnouville (95). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, PME tertiaires et de services du bassin Gonesse-Sarcelles, professions libérales, indépendants et entreprises du nord parisien.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Arnouville (95). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, PME tertiaires et de services du bassin Gonesse-Sarcelles, professions libérales, indépendants et entreprises du nord parisien.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Arnouville (95). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, PME tertiaires et de services du bassin Gonesse-Sarcelles, professions libérales, indépendants et entreprises du nord parisien.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Arnouville (95). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, PME tertiaires et de services du bassin Gonesse-Sarcelles, professions libérales, indépendants et entreprises du nord parisien.",
   seoHook: "artisanat services & commerce proximité",
   ecosystemFr:
     "Arnouville (anciennement Arnouville-lès-Gonesse) est positionnée au nord de Paris entre Sarcelles et Gonesse, à proximité de l'aéroport Roissy-CDG. Tissu TPE artisans, commerces de proximité, PME tertiaires et services aux entreprises, professions libérales tournées vers le bassin économique nord-francilien.",
@@ -48,8 +48,8 @@ export const ARNOUVILLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Arnouville et bassin Gonesse-Sarcelles ?",
-      a: "Oui, Axion-IA intervient à Arnouville et tout le bassin Gonesse-Sarcelles (Garges-lès-Gonesse, Villiers-le-Bel, Sarcelles, Gonesse). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Arnouville et bassin Gonesse-Sarcelles ?",
+      a: "Oui, Axion-IA.com intervient à Arnouville et tout le bassin Gonesse-Sarcelles (Garges-lès-Gonesse, Villiers-le-Bel, Sarcelles, Gonesse). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les TPE et commerçants arnouvillois ?",

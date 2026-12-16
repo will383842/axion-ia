@@ -80,7 +80,7 @@ describe("une seule offre, une seule commission", () => {
     expect(t).toContain(texte(p.commission));
     expect(t.toLowerCase()).toContain("à titre indicatif");
     expect(t).toContain(
-      "si le rapport n’identifie pas au moins 3 fois le prix de la journée en gains, l’entreprise peut demander à être remboursée",
+      "si les gains identifiés dans le rapport n’atteignent pas le seuil fixé par nos CGV, l’entreprise peut demander à être remboursée de sa journée",
     );
   });
 

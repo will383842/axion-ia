@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const GRASSE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Grasse, sous-préfecture des Alpes-Maritimes de 50 970 habitants. Notre cabinet conçoit du code IA sur mesure pour les artisans parfumeurs, les maisons indépendantes de la filière fragrance, les commerces du centre historique et les acteurs touristiques de la ville d'Art et d'Histoire. En complément, nos interventions couvrent les ETI locales du commerce de gros et de l'industrie chimique.",
+    "Axion-IA.com accompagne les TPE et PME de Grasse, sous-préfecture des Alpes-Maritimes de 50 970 habitants. Notre cabinet conçoit du code IA sur mesure pour les artisans parfumeurs, les maisons indépendantes de la filière fragrance, les commerces du centre historique et les acteurs touristiques de la ville d'Art et d'Histoire. En complément, nos interventions couvrent les ETI locales du commerce de gros et de l'industrie chimique.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Grasse, sous-préfecture des Alpes-Maritimes de 50 970 habitants. Notre cabinet conçoit du code IA sur mesure pour les artisans parfumeurs, les maisons indépendantes de la filière fragrance, les commerces du centre historique et les acteurs touristiques de la ville d'Art et d'Histoire. En complément, nos interventions couvrent les ETI locales du commerce de gros et de l'industrie chimique.",
+    "Axion-IA.com accompagne les TPE et PME de Grasse, sous-préfecture des Alpes-Maritimes de 50 970 habitants. Notre cabinet conçoit du code IA sur mesure pour les artisans parfumeurs, les maisons indépendantes de la filière fragrance, les commerces du centre historique et les acteurs touristiques de la ville d'Art et d'Histoire. En complément, nos interventions couvrent les ETI locales du commerce de gros et de l'industrie chimique.",
   directAnswerFr:
-    "Axion-IA se déplace à Grasse, capitale mondiale du parfum depuis le XVIIe siècle, pour automatiser les processus métier des TPE et PME locales : gestion des stocks de matières premières, suivi commercial, facturation, reporting réglementaire. Notre cabinet code des solutions IA sur mesure (pas de no-code) adaptées aux artisans parfumeurs, aux hôtels-restaurants du centre et aux PME de la filière chimique-arômes. Audit sur place 4h à {{price:audit-flash|flat}}. Les ETI sont également couvertes.",
+    "Axion-IA.com se déplace à Grasse, capitale mondiale du parfum depuis le XVIIe siècle, pour automatiser les processus métier des TPE et PME locales : gestion des stocks de matières premières, suivi commercial, facturation, reporting réglementaire. Notre cabinet code des solutions IA sur mesure (pas de no-code) adaptées aux artisans parfumeurs, aux hôtels-restaurants du centre et aux PME de la filière chimique-arômes. Audit sur place 4h à {{price:audit-flash|flat}}. Les ETI sont également couvertes.",
   directAnswerEn:
-    "Axion-IA se déplace à Grasse, capitale mondiale du parfum depuis le XVIIe siècle, pour automatiser les processus métier des TPE et PME locales : gestion des stocks de matières premières, suivi commercial, facturation, reporting réglementaire. Notre cabinet code des solutions IA sur mesure (pas de no-code) adaptées aux artisans parfumeurs, aux hôtels-restaurants du centre et aux PME de la filière chimique-arômes. Audit sur place 4h à {{price:audit-flash|flat}}. Les ETI sont également couvertes.",
+    "Axion-IA.com se déplace à Grasse, capitale mondiale du parfum depuis le XVIIe siècle, pour automatiser les processus métier des TPE et PME locales : gestion des stocks de matières premières, suivi commercial, facturation, reporting réglementaire. Notre cabinet code des solutions IA sur mesure (pas de no-code) adaptées aux artisans parfumeurs, aux hôtels-restaurants du centre et aux PME de la filière chimique-arômes. Audit sur place 4h à {{price:audit-flash|flat}}. Les ETI sont également couvertes.",
   seoHook: "parfumerie, chimie fine & tourisme",
   ecosystemFr:
     "Grasse s'organise autour de la filière parfum (maisons indépendantes comme Molinard ou Charabot), du tourisme patrimonial (label Ville d'Art et d'Histoire, trois fleurs au concours des villes fleuries) et du commerce de proximité. La ville est classée pôle urbain intermédiaire par l'INSEE (2025) et s'intègre à l'aire métropolitaine Cannes-Antibes, ce qui ouvre des débouchés B2B aux PME locales.",
@@ -35,8 +35,8 @@ export const GRASSE_COPY: VilleCopy = {
       en: "Audit sur place 4h sur site à Grasse pour les TPE/PME parfumerie, hôtellerie ou commerces du centre — {{price:audit-flash|flat}}.",
     },
     interventions: {
-      fr: "Interventions Axion-IA à Grasse pour automatiser le suivi commercial, la facturation et le reporting des PME de la filière fragrance.",
-      en: "Interventions Axion-IA à Grasse pour automatiser le suivi commercial, la facturation et le reporting des PME de la filière fragrance.",
+      fr: "Interventions Axion-IA.com à Grasse pour automatiser le suivi commercial, la facturation et le reporting des PME de la filière fragrance.",
+      en: "Interventions Axion-IA.com à Grasse pour automatiser le suivi commercial, la facturation et le reporting des PME de la filière fragrance.",
     },
     implementation: {
       fr: "Implémentation de code IA sur mesure à Grasse pour les artisans parfumeurs et PME chimie fine — pas de no-code.",
@@ -50,7 +50,7 @@ export const GRASSE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit des sites web et des plateformes SaaS augmentés par l'IA pour les acteurs de la filière parfum, arômes et cosmétique de Grasse, capitale mondiale du parfum. Nous travaillons aux côtés des maisons de matières premières naturelles (Robertet à Plan-de-Grasse, Mane au Bar-sur-Loup, Charabot, Expressions Parfumées à Mouans-Sartoux), des maisons patrimoniales ouvertes au public (Fragonard, Molinard) et des PME membres du pôle de compétitivité PASS (Parfums, Arômes, Senteurs, Saveurs), dont la délégation est avenue Riou Blanquet. Code sur mesure, hébergement Union européenne conforme RGPD, zéro verrou éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et des plateformes SaaS augmentés par l'IA pour les acteurs de la filière parfum, arômes et cosmétique de Grasse, capitale mondiale du parfum. Nous travaillons aux côtés des maisons de matières premières naturelles (Robertet à Plan-de-Grasse, Mane au Bar-sur-Loup, Charabot, Expressions Parfumées à Mouans-Sartoux), des maisons patrimoniales ouvertes au public (Fragonard, Molinard) et des PME membres du pôle de compétitivité PASS (Parfums, Arômes, Senteurs, Saveurs), dont la délégation est avenue Riou Blanquet. Code sur mesure, hébergement Union européenne conforme RGPD, zéro verrou éditeur.",
         whyHere: [
           "La mono-filière parfum–arômes–cosmétique structure tout le tissu B2B grassois : nos plateformes intègrent des cas propres au secteur — traçabilité des matières premières naturelles, fiches techniques IFRA/REACH, gestion des essais de formulation — que ne connaissent pas les agences web généralistes.",
           "L'investissement de Givaudan dans le « Campus 52 » (R&D et production d'ingrédients naturels, House of Naturals, regroupement des sites de Mouans-Sartoux et Vallauris) confirme que la R&D parfum se réindustrialise à Grasse : les PME sous-traitantes et fournisseurs ont besoin de portails de commande et de SaaS de suivi connectés à ces donneurs d'ordre.",
@@ -81,7 +81,7 @@ export const GRASSE_COPY: VilleCopy = {
           {
             step: "Mise en production & transfert",
             detail:
-              "Déploiement sur hébergement Union européenne, documentation runbook remise, formation de vos équipes. Vous gardez la main sur le code, les modèles et les données — aucune dépendance contractuelle à Axion-IA.",
+              "Déploiement sur hébergement Union européenne, documentation runbook remise, formation de vos équipes. Vous gardez la main sur le code, les modèles et les données — aucune dépendance contractuelle à Axion-IA.com.",
           },
         ],
         pricing: [
@@ -136,7 +136,7 @@ export const GRASSE_COPY: VilleCopy = {
           "Code sur mesure livré dans les délais convenus à la signature, sans verrou éditeur : vous récupérez le code source, les modèles et la documentation, exécutables par toute équipe interne ou tout intégrateur de la Côte d'Azur. Hébergement en Union européenne conforme RGPD par défaut, vos formules et données R&D restent votre propriété exclusive. Sites optimisés Web Vitals (performance mobile, accessibilité) et pensés pour la valorisation internationale du label UNESCO du Pays de Grasse.",
       },
       en: {
-        hero: "Axion-IA builds AI-augmented websites and SaaS platforms for the perfume, aroma and cosmetics industry in Grasse, the world capital of perfume. We work alongside natural raw-material houses (Robertet at Plan-de-Grasse, Mane at Le Bar-sur-Loup, Charabot, Expressions Parfumées at Mouans-Sartoux), heritage houses open to the public (Fragonard, Molinard) and SMEs of the PASS competitiveness cluster (Parfums, Arômes, Senteurs, Saveurs), whose delegation sits on avenue Riou Blanquet. Custom code, EU GDPR-compliant hosting, zero vendor lock-in.",
+        hero: "Axion-IA.com builds AI-augmented websites and SaaS platforms for the perfume, aroma and cosmetics industry in Grasse, the world capital of perfume. We work alongside natural raw-material houses (Robertet at Plan-de-Grasse, Mane at Le Bar-sur-Loup, Charabot, Expressions Parfumées at Mouans-Sartoux), heritage houses open to the public (Fragonard, Molinard) and SMEs of the PASS competitiveness cluster (Parfums, Arômes, Senteurs, Saveurs), whose delegation sits on avenue Riou Blanquet. Custom code, EU GDPR-compliant hosting, zero vendor lock-in.",
         whyHere: [
           "The perfume–aroma–cosmetics monoculture structures Grasse's entire B2B fabric: our platforms embed sector-specific cases — natural raw-material traceability, IFRA/REACH technical sheets, formulation-trial management — that generalist web agencies don't handle.",
           "Givaudan's investment in 'Campus 52' (natural-ingredient R&D and production, House of Naturals, consolidating the Mouans-Sartoux and Vallauris sites) confirms that perfume R&D is re-industrialising in Grasse: subcontracting SMEs and suppliers need ordering portals and tracking SaaS connected to these principals.",
@@ -167,7 +167,7 @@ export const GRASSE_COPY: VilleCopy = {
           {
             step: "Go-live & handover",
             detail:
-              "Deployment on EU hosting, runbook documentation handed over, team training. You keep control of the code, models and data — no contractual dependency on Axion-IA.",
+              "Deployment on EU hosting, runbook documentation handed over, team training. You keep control of the code, models and data — no contractual dependency on Axion-IA.com.",
           },
         ],
         pricing: [
@@ -230,15 +230,15 @@ export const GRASSE_COPY: VilleCopy = {
       a: "L'Audit sur place 4h à Grasse démarre à {{price:audit-flash|flat}}. Les interventions et implémentations sont ensuite chiffrées sur devis, selon le périmètre validé après l'audit. Tous nos tarifs publics sont consultables en ligne.",
     },
     {
-      q: "Sous quel délai Axion-IA intervient-il à Grasse ?",
+      q: "Sous quel délai Axion-IA.com intervient-il à Grasse ?",
       a: "Nous intervenons sur site à Grasse dans un délai de 5 jours ouvrés à compter de la signature du devis, selon la disponibilité du planning.",
     },
     {
       q: "Intervenez-vous dans les communes proches de Grasse ?",
-      a: "Oui, Axion-IA couvre également les communes limitrophes : Auribeau-sur-Siagne, Le Bar-sur-Loup, Cabris, Châteauneuf-Grasse, Mouans-Sartoux, Pégomas, Peymeinade et Saint-Vallier-de-Thiey.",
+      a: "Oui, Axion-IA.com couvre également les communes limitrophes : Auribeau-sur-Siagne, Le Bar-sur-Loup, Cabris, Châteauneuf-Grasse, Mouans-Sartoux, Pégomas, Peymeinade et Saint-Vallier-de-Thiey.",
     },
     {
-      q: "Comment Axion-IA assure-t-elle la conformité RGPD à Grasse ?",
+      q: "Comment Axion-IA.com assure-t-elle la conformité RGPD à Grasse ?",
       a: "Toutes nos interventions à Grasse respectent le RGPD : minimisation des données, hébergement UE quand applicable, contrat de sous-traitance et registre de traitements. Aucune donnée client n'est utilisée pour entraîner un modèle externe.",
     },
     {

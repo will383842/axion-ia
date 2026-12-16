@@ -50,8 +50,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: loc === "fr" ? "/interventions/dirigeants" : "/interventions/executives",
     title:
       loc === "fr"
-        ? "Interventions dirigeants · 1-to-1 stratégique · Axion-IA"
-        : "Executive sessions · strategic 1-on-1 · Axion-IA",
+        ? "Interventions dirigeants · 1-to-1 stratégique · Axion-IA.com"
+        : "Executive sessions · strategic 1-on-1 · Axion-IA.com",
     description:
       loc === "fr"
         ? "Une journée 1-to-1 dédiée au dirigeant : Vision IA stratégique — panorama de votre secteur, leviers hiérarchisés, note de cadrage sous 7 jours. Pour un seul dirigeant, pas un comité."
@@ -83,7 +83,7 @@ export default async function DirigeantsFamilyPage({ params }: Props) {
 
   // ItemList JSON-LD — AEO/GEO 2026 : permet aux LLMs d'énumérer la liste
   // du format Dirigeants quand quelqu'un demande « formations IA pour
-  // dirigeant Axion-IA ». Audit 2026-05-12 P2.
+  // dirigeant Axion-IA.com ». Audit 2026-05-12 P2.
   const itemListJsonLd = buildItemListJsonLd({
     locale: loc,
     path: loc === "fr" ? "/interventions/dirigeants" : "/interventions/executives",

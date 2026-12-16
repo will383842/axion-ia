@@ -1,6 +1,6 @@
 /**
  * Titre affiché des articles : la marque ajoutée par le gabarit
- * (« %s · Axion-IA ») ne doit pas faire dépasser 60 caractères.
+ * (« %s · Axion-IA.com ») ne doit pas faire dépasser 60 caractères.
  */
 
 import { describe, it, expect } from "vitest";
@@ -26,12 +26,12 @@ describe("titre affiché d'un article", () => {
   });
 
   it("44 caractères : la marque est ajoutée", async () => {
-    expect(await titrePage(44)).toEqual({ absolute: `${titreDe(44)} · Axion-IA` });
+    expect(await titrePage(44)).toEqual({ absolute: `${titreDe(44)} · Axion-IA.com` });
   });
 
-  it("49 caractères : laissé au gabarit (60 au total) ; 50 : rendu seul", async () => {
-    expect(await titrePage(49)).toBe(titreDe(49));
-    expect(await titrePage(50)).toEqual({ absolute: titreDe(50) });
+  it("45 caractères : laissé au gabarit (60 au total) ; 46 : rendu seul", async () => {
+    expect(await titrePage(45)).toBe(titreDe(45));
+    expect(await titrePage(46)).toEqual({ absolute: titreDe(46) });
   });
 
   it("page hors article : inchangée", async () => {

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_JEAN_LE_BLANC_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Jean-le-Blanc (45), commune residentielle de l'agglomeration d'Orleans en rive sud de Loire, beneficie de la dynamique economique de la metropole orleanaise. Tissu TPE/PME services, sante, commerce, artisanat, professions liberales. Axion-IA y intervient pour tous types d'activites.",
+    "Saint-Jean-le-Blanc (45), commune residentielle de l'agglomeration d'Orleans en rive sud de Loire, beneficie de la dynamique economique de la metropole orleanaise. Tissu TPE/PME services, sante, commerce, artisanat, professions liberales. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Saint-Jean-le-Blanc (45), commune residentielle de l'agglomeration d'Orleans en rive sud de Loire, beneficie de la dynamique economique de la metropole orleanaise. Tissu TPE/PME services, sante, commerce, artisanat, professions liberales. Axion-IA y intervient pour tous types d'activites.",
+    "Saint-Jean-le-Blanc (45), commune residentielle de l'agglomeration d'Orleans en rive sud de Loire, beneficie de la dynamique economique de la metropole orleanaise. Tissu TPE/PME services, sante, commerce, artisanat, professions liberales. Axion-IA.com y intervient pour tous types d'activites.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Saint-Jean-le-Blanc (45). Nous accompagnons TPE et PME : prestataires de services, professionnels de sante, commercants, artisans et professions liberales de la rive sud de Loire. Audit sur place des {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Saint-Jean-le-Blanc (45). Nous accompagnons TPE et PME : prestataires de services, professionnels de sante, commercants, artisans et professions liberales de la rive sud de Loire. Audit sur place des {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Saint-Jean-le-Blanc (45). Nous accompagnons TPE et PME : prestataires de services, professionnels de sante, commercants, artisans et professions liberales de la rive sud de Loire. Audit sur place des {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Saint-Jean-le-Blanc (45). Nous accompagnons TPE et PME : prestataires de services, professionnels de sante, commercants, artisans et professions liberales de la rive sud de Loire. Audit sur place des {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Saint-Jean-le-Blanc est une commune de la rive sud de Loire au sein d'Orleans Metropole. L'economie locale repose sur les services aux particuliers et entreprises, les cabinets medicaux et paramedicaux, le commerce de proximite, l'artisanat et les professions liberales installees en peripherie sud d'Orleans.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const SAINT_JEAN_LE_BLANC_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Saint-Jean-le-Blanc et dans l'agglomeration orleanaise ?",
-      a: "Oui, Axion-IA intervient a Saint-Jean-le-Blanc et dans toute Orleans Metropole (Orleans, Saint-Jean-de-Braye, Olivet, Saint-Pryve-Saint-Mesmin). Nous intervenons sur place ou à distance.",
+      q: "Axion-IA.com intervient-il a Saint-Jean-le-Blanc et dans l'agglomeration orleanaise ?",
+      a: "Oui, Axion-IA.com intervient a Saint-Jean-le-Blanc et dans toute Orleans Metropole (Orleans, Saint-Jean-de-Braye, Olivet, Saint-Pryve-Saint-Mesmin). Nous intervenons sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA a Saint-Jean-le-Blanc ?",

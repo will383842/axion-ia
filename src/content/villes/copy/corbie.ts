@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const CORBIE_COPY: VilleCopy = {
   pitchFr:
-    "Corbie (80), commune de la vallee de la Somme, reunit environ 5 980 habitants. Connue pour son abbaye millenaire et sa position sur les bords de Somme, c'est un bourg de services entre Amiens et Albert. Son economie associe TPE artisanales, PME de services, agriculture picarde, patrimoine et commerces. Axion-IA y intervient pour tous types d'activites.",
+    "Corbie (80), commune de la vallee de la Somme, reunit environ 5 980 habitants. Connue pour son abbaye millenaire et sa position sur les bords de Somme, c'est un bourg de services entre Amiens et Albert. Son economie associe TPE artisanales, PME de services, agriculture picarde, patrimoine et commerces. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Corbie (80), commune de la vallee de la Somme, reunit environ 5 980 habitants. Connue pour son abbaye millenaire et sa position sur les bords de Somme, c'est un bourg de services entre Amiens et Albert. Son economie associe TPE artisanales, PME de services, agriculture picarde, patrimoine et commerces. Axion-IA y intervient pour tous types d'activites.",
+    "Corbie (80), commune de la vallee de la Somme, reunit environ 5 980 habitants. Connue pour son abbaye millenaire et sa position sur les bords de Somme, c'est un bourg de services entre Amiens et Albert. Son economie associe TPE artisanales, PME de services, agriculture picarde, patrimoine et commerces. Axion-IA.com y intervient pour tous types d'activites.",
   seoHook: "patrimoine, agriculture & services",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Corbie (80). Nous accompagnons les TPE, PME et ETI de la vallee de la Somme : artisans, agriculteurs, commercants, professions de services et acteurs du patrimoine. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Corbie (80). Nous accompagnons les TPE, PME et ETI de la vallee de la Somme : artisans, agriculteurs, commercants, professions de services et acteurs du patrimoine. Audit sur place a partir de {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Corbie (80). Nous accompagnons les TPE, PME et ETI de la vallee de la Somme : artisans, agriculteurs, commercants, professions de services et acteurs du patrimoine. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Corbie (80). Nous accompagnons les TPE, PME et ETI de la vallee de la Somme : artisans, agriculteurs, commercants, professions de services et acteurs du patrimoine. Audit sur place a partir de {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Corbie est situee dans la vallee de la Somme, entre Amiens (15 km) et Albert (20 km). Tissu economique de bourg relais : TPE artisanat BTP, PME services aux entreprises, exploitations agricoles (grandes cultures, maraichage), activites liees au patrimoine (abbaye de Corbie, tourisme fluvial) et commerces de centre-bourg.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const CORBIE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Corbie et dans la vallee de la Somme ?",
-      a: "Oui, Axion-IA intervient a Corbie et dans toute la vallee de la Somme (Amiens, Albert, Villers-Bretonneux, Bray-sur-Somme). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il a Corbie et dans la vallee de la Somme ?",
+      a: "Oui, Axion-IA.com intervient a Corbie et dans toute la vallee de la Somme (Amiens, Albert, Villers-Bretonneux, Bray-sur-Somme). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA a Corbie ?",

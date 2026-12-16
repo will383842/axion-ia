@@ -18,6 +18,7 @@ const m = vi.hoisted(() => {
     prisma: {
       $transaction: vi.fn(async (f: (t: typeof tx) => unknown) => f(tx)),
       apporteurReseau: { findUnique: vi.fn() },
+      apporteurAvenant: { findMany: vi.fn().mockResolvedValue([]) },
       pieceApporteur: { findFirst: vi.fn() },
     },
     controle: vi.fn(),

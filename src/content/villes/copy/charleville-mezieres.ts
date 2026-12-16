@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHARLEVILLE_MEZIERES_COPY: VilleCopy = {
   pitchFr:
-    "Charleville-Mézières (08), préfecture des Ardennes et patrie de Rimbaud, est mondialement connue pour son Festival des marionnettes et son héritage de métallurgie et de forge. Son tissu économique repose sur la sous-traitance industrielle, la fonderie, le commerce et une majorité de TPE et PME. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME carolomacériennes pour automatiser leurs processus et déployer une IA sobre et souveraine.",
+    "Charleville-Mézières (08), préfecture des Ardennes et patrie de Rimbaud, est mondialement connue pour son Festival des marionnettes et son héritage de métallurgie et de forge. Son tissu économique repose sur la sous-traitance industrielle, la fonderie, le commerce et une majorité de TPE et PME. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME carolomacériennes pour automatiser leurs processus et déployer une IA sobre et souveraine.",
   pitchEn:
-    "Charleville-Mézières (08), préfecture des Ardennes et patrie de Rimbaud, est mondialement connue pour son Festival des marionnettes et son héritage de métallurgie et de forge. Son tissu économique repose sur la sous-traitance industrielle, la fonderie, le commerce et une majorité de TPE et PME. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME carolomacériennes pour automatiser leurs processus et déployer une IA sobre et souveraine.",
+    "Charleville-Mézières (08), préfecture des Ardennes et patrie de Rimbaud, est mondialement connue pour son Festival des marionnettes et son héritage de métallurgie et de forge. Son tissu économique repose sur la sous-traitance industrielle, la fonderie, le commerce et une majorité de TPE et PME. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME carolomacériennes pour automatiser leurs processus et déployer une IA sobre et souveraine.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Charleville-Mézières (08, Ardennes). Nous accompagnons en priorité les TPE, puis les PME du bassin ardennais : sous-traitants de la métallurgie et de la forge, fonderies, ateliers d'usinage, commerces, artisans et cabinets de services. Audit, interventions sur site, implémentation et coaching un-à-un — avec des automatisations concrètes, conformes RGPD, et un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Charleville-Mézières (08, Ardennes). Nous accompagnons en priorité les TPE, puis les PME du bassin ardennais : sous-traitants de la métallurgie et de la forge, fonderies, ateliers d'usinage, commerces, artisans et cabinets de services. Audit, interventions sur site, implémentation et coaching un-à-un — avec des automatisations concrètes, conformes RGPD, et un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Charleville-Mézières (08, Ardennes). Nous accompagnons en priorité les TPE, puis les PME du bassin ardennais : sous-traitants de la métallurgie et de la forge, fonderies, ateliers d'usinage, commerces, artisans et cabinets de services. Audit, interventions sur site, implémentation et coaching un-à-un — avec des automatisations concrètes, conformes RGPD, et un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Charleville-Mézières (08, Ardennes). Nous accompagnons en priorité les TPE, puis les PME du bassin ardennais : sous-traitants de la métallurgie et de la forge, fonderies, ateliers d'usinage, commerces, artisans et cabinets de services. Audit, interventions sur site, implémentation et coaching un-à-un — avec des automatisations concrètes, conformes RGPD, et un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
   seoHook: "métallurgie, forge & industrie",
   ecosystemFr:
     "Charleville-Mézières est le cœur de la vallée industrielle des Ardennes, héritière d'une longue tradition de métallurgie, de forge et de fonderie. Le tissu local concentre une dense sous-traitance mécanique et automobile, des ateliers d'usinage et de production de pièces métalliques, ainsi qu'un secteur logistique en appui. Autour, le commerce de centre-ville, l'artisanat et les services aux entreprises forment un réseau de TPE et PME confronté à la nécessité de moderniser ses processus pour rester compétitif.",
@@ -53,7 +53,7 @@ export const CHARLEVILLE_MEZIERES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Charleville-Mézières, le tissu numérique vit dans l'ombre d'une réalité industrielle : la fonderie Stellantis des Ayvelles — première fonderie automobile d'Europe, environ 2 200 salariés, en plein virage aluminium pour les pièces de la e-208, de l'Opel Corsa-e et de la DS3 — irrigue une dense sous-traitance mécanique ardennaise (usinage, fonderie, traitement de surface façon Wheelabrator). Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA pour ces sous-traitants, mais aussi pour l'écosystème singulier de la cité : la maroquinerie et la fonte d'art (Maroquinerie des Ardennes à Bogny-sur-Meuse, poêles Invicta à Vivier-au-Court), l'agro-industrie (Mondelez), et l'unique capitale mondiale de la marionnette (Festival Mondial biennal, ESNAM, Institut International, Pôle Jacques Félix). Code sur mesure, UX/UI, mobile, e-commerce multi-CMS, hébergement UE conforme RGPD.",
+        hero: "À Charleville-Mézières, le tissu numérique vit dans l'ombre d'une réalité industrielle : la fonderie Stellantis des Ayvelles — première fonderie automobile d'Europe, environ 2 200 salariés, en plein virage aluminium pour les pièces de la e-208, de l'Opel Corsa-e et de la DS3 — irrigue une dense sous-traitance mécanique ardennaise (usinage, fonderie, traitement de surface façon Wheelabrator). Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour ces sous-traitants, mais aussi pour l'écosystème singulier de la cité : la maroquinerie et la fonte d'art (Maroquinerie des Ardennes à Bogny-sur-Meuse, poêles Invicta à Vivier-au-Court), l'agro-industrie (Mondelez), et l'unique capitale mondiale de la marionnette (Festival Mondial biennal, ESNAM, Institut International, Pôle Jacques Félix). Code sur mesure, UX/UI, mobile, e-commerce multi-CMS, hébergement UE conforme RGPD.",
         whyHere: [
           "La sous-traitance de la fonderie Stellantis des Ayvelles impose des portails métier exigeants : cotation de pièces fonte/aluminium, configurateurs de devis usinage, suivi qualité fournisseur et traçabilité — nous bâtissons ces plateformes avec recherche sémantique sur catalogues techniques et génération de devis assistée par IA.",
           "L'écosystème mondial de la marionnette (Festival biennal, ~155 000 visiteurs, ESNAM, Pôle Jacques Félix) a des besoins web spécifiques que nous adressons : billetterie, programmation multilingue, archives de spectacles consultables par IA, gestion de résidences et boutiques en ligne d'éditeurs spécialisés.",
@@ -84,7 +84,7 @@ export const CHARLEVILLE_MEZIERES_COPY: VilleCopy = {
           {
             step: "Recette, formation et autonomie",
             detail:
-              "Recette sur site à Charleville-Mézières, formation de vos équipes pour gérer contenus et automatisations en autonomie, documentation remise. Vous gardez la propriété du code et des accès : aucun verrou éditeur, aucune dépendance contractuelle à Axion-IA.",
+              "Recette sur site à Charleville-Mézières, formation de vos équipes pour gérer contenus et automatisations en autonomie, documentation remise. Vous gardez la propriété du code et des accès : aucun verrou éditeur, aucune dépendance contractuelle à Axion-IA.com.",
           },
         ],
         pricing: [
@@ -136,10 +136,10 @@ export const CHARLEVILLE_MEZIERES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Vous restez propriétaire du code, des contenus et de tous les accès : aucun verrou éditeur, aucune dépendance contractuelle durable à Axion-IA. Hébergement en Union européenne, conformité RGPD par défaut. Sites optimisés pour la performance (Core Web Vitals) et le mobile, indispensables aux catalogues volumineux de pièces industrielles ou de produits e-commerce. Devis établi à partir de 24-48 h selon la complexité ; vos équipes sont formées pour gérer contenus et automatisations en autonomie après la livraison.",
+          "Vous restez propriétaire du code, des contenus et de tous les accès : aucun verrou éditeur, aucune dépendance contractuelle durable à Axion-IA.com. Hébergement en Union européenne, conformité RGPD par défaut. Sites optimisés pour la performance (Core Web Vitals) et le mobile, indispensables aux catalogues volumineux de pièces industrielles ou de produits e-commerce. Devis établi à partir de 24-48 h selon la complexité ; vos équipes sont formées pour gérer contenus et automatisations en autonomie après la livraison.",
       },
       en: {
-        hero: "In Charleville-Mézières, the digital fabric lives in the shadow of an industrial reality: the Stellantis foundry at Les Ayvelles — Europe's largest automotive foundry, around 2,200 employees, in the middle of an aluminium shift to make parts for the e-208, Opel Corsa-e and DS3 — feeds a dense Ardennes mechanical subcontracting base (machining, casting, surface treatment in the Wheelabrator vein). Axion-IA designs AI-augmented websites and SaaS platforms for these subcontractors, but also for the city's singular ecosystem: leather goods and cast-iron craft (Maroquinerie des Ardennes in Bogny-sur-Meuse, Invicta stoves in Vivier-au-Court), agri-industry (Mondelez), and the world's only capital of puppet arts (biennial World Festival, ESNAM, International Institute, Pôle Jacques Félix). Custom code, UX/UI, mobile, multi-CMS e-commerce, EU hosting compliant with GDPR.",
+        hero: "In Charleville-Mézières, the digital fabric lives in the shadow of an industrial reality: the Stellantis foundry at Les Ayvelles — Europe's largest automotive foundry, around 2,200 employees, in the middle of an aluminium shift to make parts for the e-208, Opel Corsa-e and DS3 — feeds a dense Ardennes mechanical subcontracting base (machining, casting, surface treatment in the Wheelabrator vein). Axion-IA.com designs AI-augmented websites and SaaS platforms for these subcontractors, but also for the city's singular ecosystem: leather goods and cast-iron craft (Maroquinerie des Ardennes in Bogny-sur-Meuse, Invicta stoves in Vivier-au-Court), agri-industry (Mondelez), and the world's only capital of puppet arts (biennial World Festival, ESNAM, International Institute, Pôle Jacques Félix). Custom code, UX/UI, mobile, multi-CMS e-commerce, EU hosting compliant with GDPR.",
         whyHere: [
           "Subcontracting for the Stellantis foundry at Les Ayvelles demands serious business portals: casting/aluminium part quoting, machining quote configurators, supplier quality tracking and traceability — we build these platforms with semantic search over technical catalogues and AI-assisted quote generation.",
           "The world puppet ecosystem (biennial Festival, ~155,000 visitors, ESNAM, Pôle Jacques Félix) has specific web needs we address: ticketing, multilingual programming, AI-searchable show archives, residency management and online stores for specialist publishers.",
@@ -170,7 +170,7 @@ export const CHARLEVILLE_MEZIERES_COPY: VilleCopy = {
           {
             step: "Acceptance, training and autonomy",
             detail:
-              "On-site acceptance in Charleville-Mézières, training your teams to manage content and automations autonomously, documentation handed over. You keep ownership of the code and accesses: no vendor lock-in, no contractual dependency on Axion-IA.",
+              "On-site acceptance in Charleville-Mézières, training your teams to manage content and automations autonomously, documentation handed over. You keep ownership of the code and accesses: no vendor lock-in, no contractual dependency on Axion-IA.com.",
           },
         ],
         pricing: [
@@ -218,19 +218,19 @@ export const CHARLEVILLE_MEZIERES_COPY: VilleCopy = {
           },
           {
             q: "What are your timelines and where do you operate?",
-            a: "We provide a quote within 24-48 hours depending on complexity, after framing. Axion-IA works anywhere in France, on site or remotely, including Charleville-Mézières and the Ardenne Métropole area — Villers-Semeuse, Les Ayvelles, Nouzonville, Bogny-sur-Meuse, Sedan.",
+            a: "We provide a quote within 24-48 hours depending on complexity, after framing. Axion-IA.com works anywhere in France, on site or remotely, including Charleville-Mézières and the Ardenne Métropole area — Villers-Semeuse, Les Ayvelles, Nouzonville, Bogny-sur-Meuse, Sedan.",
           },
         ],
         guarantees:
-          "You remain the owner of the code, content and all accesses: no vendor lock-in, no lasting contractual dependency on Axion-IA. Hosting in the European Union, GDPR compliance by default. Sites optimised for performance (Core Web Vitals) and mobile, essential for large catalogues of industrial parts or e-commerce products. Quote provided within 24-48 hours depending on complexity; your teams are trained to manage content and automations autonomously after delivery.",
+          "You remain the owner of the code, content and all accesses: no vendor lock-in, no lasting contractual dependency on Axion-IA.com. Hosting in the European Union, GDPR compliance by default. Sites optimised for performance (Core Web Vitals) and mobile, essential for large catalogues of industrial parts or e-commerce products. Quote provided within 24-48 hours depending on complexity; your teams are trained to manage content and automations autonomously after delivery.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Charleville-Mézières et dans les Ardennes ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Charleville-Mézières et des communes voisines : Nouzonville, Bogny-sur-Meuse, Villers-Semeuse, Sedan. Nous nous déplaçons sur site et travaillons en visio.",
+      q: "Axion-IA.com intervient-il à Charleville-Mézières et dans les Ardennes ?",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME de Charleville-Mézières et des communes voisines : Nouzonville, Bogny-sur-Meuse, Villers-Semeuse, Sedan. Nous nous déplaçons sur site et travaillons en visio.",
     },
     {
       q: "Travaillez-vous avec la filière métallurgie et forge ?",

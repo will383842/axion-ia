@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHATELLERAULT_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Châtellerault (86). Héritière de la Manufacture d'armes (MAC), la ville vit aujourd'hui de l'équipement automobile, de la fonderie et de la sous-traitance aéronautique. Nous outillons ateliers, bureaux d'études et commerces du bassin de la Vienne avec une IA concrète et mesurée.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Châtellerault (86). Héritière de la Manufacture d'armes (MAC), la ville vit aujourd'hui de l'équipement automobile, de la fonderie et de la sous-traitance aéronautique. Nous outillons ateliers, bureaux d'études et commerces du bassin de la Vienne avec une IA concrète et mesurée.",
   pitchEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Châtellerault (86). Héritière de la Manufacture d'armes (MAC), la ville vit aujourd'hui de l'équipement automobile, de la fonderie et de la sous-traitance aéronautique. Nous outillons ateliers, bureaux d'études et commerces du bassin de la Vienne avec une IA concrète et mesurée.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Châtellerault (86). Héritière de la Manufacture d'armes (MAC), la ville vit aujourd'hui de l'équipement automobile, de la fonderie et de la sous-traitance aéronautique. Nous outillons ateliers, bureaux d'études et commerces du bassin de la Vienne avec une IA concrète et mesurée.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châtellerault (86), dans la Vienne. Nous accompagnons en priorité les TPE puis les PME de la ville et de la zone industrielle Nord : fonderies, équipementiers automobile, sous-traitants aéronautique, artisans et commerces. Audit sur place sur site, tarifs publics, déplacement sur site. Les ETI restent un cas plus marginal de notre clientèle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châtellerault (86), dans la Vienne. Nous accompagnons en priorité les TPE puis les PME de la ville et de la zone industrielle Nord : fonderies, équipementiers automobile, sous-traitants aéronautique, artisans et commerces. Audit sur place sur site, tarifs publics, déplacement sur site. Les ETI restent un cas plus marginal de notre clientèle.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châtellerault (86), dans la Vienne. Nous accompagnons en priorité les TPE puis les PME de la ville et de la zone industrielle Nord : fonderies, équipementiers automobile, sous-traitants aéronautique, artisans et commerces. Audit sur place sur site, tarifs publics, déplacement sur site. Les ETI restent un cas plus marginal de notre clientèle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châtellerault (86), dans la Vienne. Nous accompagnons en priorité les TPE puis les PME de la ville et de la zone industrielle Nord : fonderies, équipementiers automobile, sous-traitants aéronautique, artisans et commerces. Audit sur place sur site, tarifs publics, déplacement sur site. Les ETI restent un cas plus marginal de notre clientèle.",
   seoHook: "automobile & fonderie",
   ecosystemFr:
     "Châtellerault, deuxième ville de la Vienne, conserve un fort ADN industriel hérité de la Manufacture d'armes. La zone industrielle Nord concentre fonderies, équipementiers automobile et sous-traitants aéronautique, autour d'un tissu dense de TPE artisanales, de bureaux d'études et de commerces. Le site de l'ancienne MAC et la reconversion tertiaire ouvrent un terrain idéal pour des automatisations IA pragmatiques au service des petites structures locales.",
@@ -53,7 +53,7 @@ export const CHATELLERAULT_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Châtellerault, 2e ville de la Vienne, vit d'un socle industriel hérité de la Manufacture d'armes : sous-traitance aéronautique (Safran Aircraft Engines, ~800 salariés en MRO moteurs militaires ; Nexteam Châtellerault Machining ; Mecafi et ses aubes de réacteurs), équipement automobile (Valeo Systèmes d'Essuyage, Hutchinson, Spirax Sarco) et fonderie-usinage concentrés sur la ZI Nord des Varennes (117 ha, ~210 entreprises), la ZI du Sanital et la ZI de Saint-Ustre. Axion-IA conçoit pour ces équipementiers, ateliers et artisans du bassin des sites web et plateformes SaaS augmentés par l'IA : portails de sous-traitance, configurateurs de devis, suivi de commandes connecté à l'ERP atelier — code sur mesure, hébergement UE/RGPD, zéro lock-in éditeur.",
+        hero: "Châtellerault, 2e ville de la Vienne, vit d'un socle industriel hérité de la Manufacture d'armes : sous-traitance aéronautique (Safran Aircraft Engines, ~800 salariés en MRO moteurs militaires ; Nexteam Châtellerault Machining ; Mecafi et ses aubes de réacteurs), équipement automobile (Valeo Systèmes d'Essuyage, Hutchinson, Spirax Sarco) et fonderie-usinage concentrés sur la ZI Nord des Varennes (117 ha, ~210 entreprises), la ZI du Sanital et la ZI de Saint-Ustre. Axion-IA.com conçoit pour ces équipementiers, ateliers et artisans du bassin des sites web et plateformes SaaS augmentés par l'IA : portails de sous-traitance, configurateurs de devis, suivi de commandes connecté à l'ERP atelier — code sur mesure, hébergement UE/RGPD, zéro lock-in éditeur.",
         whyHere: [
           "Le tissu local est dominé par la sous-traitance aéronautique de rang 1 et 2 : Safran Aircraft Engines (MRO de moteurs militaires, >130 000 pièces réparées/an), Nexteam Châtellerault Machining (usinage, 250-499 salariés) et Mecafi imposent des portails fournisseurs et une traçabilité pièce que nous savons outiller en SaaS sur mesure.",
           "L'équipement automobile pèse lourd à Châtellerault — Valeo Systèmes d'Essuyage, Hutchinson, Spirax Sarco : ces donneurs d'ordre attendent des configurateurs de devis, des suivis de série et des carnets de contrôle qualité dématérialisés, pas une vitrine e-commerce standard.",
@@ -84,7 +84,7 @@ export const CHATELLERAULT_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne & autonomie",
             detail:
-              "Tests sur vos vraies données, mise en production sur hébergement UE/RGPD, formation de vos référents internes et remise de la documentation. Vous restez propriétaire du code et autonome, sans dépendance Axion-IA.",
+              "Tests sur vos vraies données, mise en production sur hébergement UE/RGPD, formation de vos référents internes et remise de la documentation. Vous restez propriétaire du code et autonome, sans dépendance Axion-IA.com.",
           },
         ],
         pricing: [
@@ -139,7 +139,7 @@ export const CHATELLERAULT_COPY: VilleCopy = {
           "Devis remis à partir de 24 à 48 h selon la complexité. Vous restez propriétaire intégral du code, des données et de la documentation : aucun lock-in éditeur, le site ou le SaaS est repris par n'importe quel intégrateur de la Vienne ou par vos équipes en interne. Hébergement UE par défaut, conformité RGPD, exigences de souveraineté cadrées dès la conception pour les sous-traitants aéro et défense. Périmètre, jalons et budget fixés avant signature, sans dérive cachée.",
       },
       en: {
-        hero: "Châtellerault, the second city of the Vienne, runs on an industrial base inherited from the former state Arms Manufacture: aerospace subcontracting (Safran Aircraft Engines, ~800 staff on military engine MRO; Nexteam Châtellerault Machining; Mecafi and its reactor blades), automotive equipment (Valeo Systèmes d'Essuyage, Hutchinson, Spirax Sarco) and foundry-machining concentrated on the ZI Nord des Varennes (117 ha, ~210 companies), the ZI du Sanital and the ZI de Saint-Ustre. Axion-IA builds, for these equipment makers, workshops and craftspeople, AI-augmented websites and SaaS platforms: supplier portals, quote configurators, order tracking wired to the shop-floor ERP — custom code, EU/GDPR hosting, zero vendor lock-in.",
+        hero: "Châtellerault, the second city of the Vienne, runs on an industrial base inherited from the former state Arms Manufacture: aerospace subcontracting (Safran Aircraft Engines, ~800 staff on military engine MRO; Nexteam Châtellerault Machining; Mecafi and its reactor blades), automotive equipment (Valeo Systèmes d'Essuyage, Hutchinson, Spirax Sarco) and foundry-machining concentrated on the ZI Nord des Varennes (117 ha, ~210 companies), the ZI du Sanital and the ZI de Saint-Ustre. Axion-IA.com builds, for these equipment makers, workshops and craftspeople, AI-augmented websites and SaaS platforms: supplier portals, quote configurators, order tracking wired to the shop-floor ERP — custom code, EU/GDPR hosting, zero vendor lock-in.",
         whyHere: [
           "The local fabric is dominated by tier-1 and tier-2 aerospace subcontracting: Safran Aircraft Engines (military engine MRO, >130,000 parts repaired/year), Nexteam Châtellerault Machining (machining, 250-499 staff) and Mecafi require supplier portals and part traceability that we deliver as custom SaaS.",
           "Automotive equipment carries real weight in Châtellerault — Valeo Systèmes d'Essuyage, Hutchinson, Spirax Sarco: these contractors expect quote configurators, batch tracking and digital quality control logs, not a standard e-commerce storefront.",
@@ -170,7 +170,7 @@ export const CHATELLERAULT_COPY: VilleCopy = {
           {
             step: "Acceptance, go-live & autonomy",
             detail:
-              "Testing on your real data, go-live on EU/GDPR hosting, training of your internal leads and handover of documentation. You own the code and stay autonomous, no Axion-IA dependency.",
+              "Testing on your real data, go-live on EU/GDPR hosting, training of your internal leads and handover of documentation. You own the code and stay autonomous, no Axion-IA.com dependency.",
           },
         ],
         pricing: [
@@ -229,8 +229,8 @@ export const CHATELLERAULT_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Châtellerault ?",
-      a: "Oui, Axion-IA intervient à Châtellerault et dans tout le bassin de la Vienne. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Châtellerault ?",
+      a: "Oui, Axion-IA.com intervient à Châtellerault et dans tout le bassin de la Vienne. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Combien coûte un audit IA à Châtellerault ?",

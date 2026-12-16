@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ARGELES_SUR_MER_COPY: VilleCopy = {
   pitchFr:
-    "Argelès-sur-Mer (66), station balnéaire majeure de la Côte Vermeille avec la plus grande concentration de campings d'Europe, fait partie de la Communauté de communes des Albères, de la Côte Vermeille et de l'Illibéris. Tissu TPE tourisme, PME campings-hôtellerie, commerces saisonniers, viticulture. Axion-IA répond aux besoins des activités professionnelles présentes du littoral catalan.",
+    "Argelès-sur-Mer (66), station balnéaire majeure de la Côte Vermeille avec la plus grande concentration de campings d'Europe, fait partie de la Communauté de communes des Albères, de la Côte Vermeille et de l'Illibéris. Tissu TPE tourisme, PME campings-hôtellerie, commerces saisonniers, viticulture. Axion-IA.com répond aux besoins des activités professionnelles présentes du littoral catalan.",
   pitchEn:
-    "Argelès-sur-Mer (66), station balnéaire majeure de la Côte Vermeille avec la plus grande concentration de campings d'Europe, fait partie de la Communauté de communes des Albères, de la Côte Vermeille et de l'Illibéris. Tissu TPE tourisme, PME campings-hôtellerie, commerces saisonniers, viticulture. Axion-IA répond aux besoins des activités professionnelles présentes du littoral catalan.",
+    "Argelès-sur-Mer (66), station balnéaire majeure de la Côte Vermeille avec la plus grande concentration de campings d'Europe, fait partie de la Communauté de communes des Albères, de la Côte Vermeille et de l'Illibéris. Tissu TPE tourisme, PME campings-hôtellerie, commerces saisonniers, viticulture. Axion-IA.com répond aux besoins des activités professionnelles présentes du littoral catalan.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Argelès-sur-Mer (66). Nous accompagnons tous types d'activités : TPE tourisme, PME campings et hôtellerie, commerces saisonniers, viticulteurs, indépendants et professions libérales de la Côte Vermeille.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Argelès-sur-Mer (66). Nous accompagnons tous types d'activités : TPE tourisme, PME campings et hôtellerie, commerces saisonniers, viticulteurs, indépendants et professions libérales de la Côte Vermeille.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Argelès-sur-Mer (66). Nous accompagnons tous types d'activités : TPE tourisme, PME campings et hôtellerie, commerces saisonniers, viticulteurs, indépendants et professions libérales de la Côte Vermeille.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Argelès-sur-Mer (66). Nous accompagnons tous types d'activités : TPE tourisme, PME campings et hôtellerie, commerces saisonniers, viticulteurs, indépendants et professions libérales de la Côte Vermeille.",
   seoHook: "campings hôtellerie & tourisme restauration",
   ecosystemFr:
     "Argelès-sur-Mer est la première destination camping d'Europe avec plus de 50 campings. Station balnéaire entre plage de sable (nord) et côte rocheuse (Racou, Côte Vermeille). Économie touristique dominante : campings, hôtels, restaurants, activités nautiques. Viticulture (Collioure, Banyuls), TPE artisans, commerces.",
@@ -48,8 +48,8 @@ export const ARGELES_SUR_MER_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Argelès-sur-Mer et sur la Côte Vermeille ?",
-      a: "Oui. Axion-IA intervient à Argelès-sur-Mer et sur toute la Côte Vermeille : Collioure, Saint-Cyprien, Banyuls et Port-Vendres. Nous intervenons sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Argelès-sur-Mer et sur la Côte Vermeille ?",
+      a: "Oui. Axion-IA.com intervient à Argelès-sur-Mer et sur toute la Côte Vermeille : Collioure, Saint-Cyprien, Banyuls et Port-Vendres. Nous intervenons sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les campings et l'hôtellerie de plein air ?",

@@ -27,6 +27,75 @@ export type EtatRegistre = "active" | "fermee" | "introuvable";
 
 const JOUR_MS = 86_400_000;
 
+/**
+ * Décision du 13/12/2026 : une pièce « immatriculation » courante au statut `conforme` vaut validation du SIREN.
+ * Même critère que `preuveImmatriculationRecente` (verification.ts) : pièce courante (non remplacée), jugée
+ * conforme par un humain (`verifieeAt` renseignée), non purgée. PAS de limite d'âge : un justificatif conforme
+ * = SIREN validé. Une seule requête pour tous les apporteurs ; rend, par apporteur, la date de vérification
+ * la plus récente (`verifieeAt` seule, sans repli sur le dépôt). Lecture seule, aucun effet sur le contrôle.
+ */
+export async function justificatifsImmatriculationConformes(
+  ids: string[],
+): Promise<Map<string, Date>> {
+  const valides = new Map<string, Date>();
+  if (ids.length === 0) return valides;
+  try {
+    const pieces = await prisma.pieceApporteur.findMany({
+      where: {
+        apporteurId: { in: ids },
+        type: "immatriculation",
+        statut: "conforme",
+        remplaceeAt: null,
+        purgeeAt: null,
+        verifieeAt: { not: null },
+      },
+      select: { apporteurId: true, verifieeAt: true },
+    });
+    for (const p of pieces) {
+      if (!p.verifieeAt) continue;
+      const deja = valides.get(p.apporteurId);
+      if (!deja || p.verifieeAt.getTime() > deja.getTime())
+        valides.set(p.apporteurId, p.verifieeAt);
+    }
+  } catch (err) {
+    signalerErreurReseau("contrôle registre : lecture du justificatif", err);
+    return new Map(); // lecture ratée : comportement d'avant (affichage inchangé)
+  }
+  return valides;
+}
+
+/**
+ * Pour les pages : « Validé sur justificatif » seulement pour les apporteurs SANS SIRET enregistré (un SIRET
+ * saisi puis jugé « introuvable » reste un défaut : il pourrait être mal saisi).
+ */
+export async function validesSurJustificatif(ids: string[]): Promise<Map<string, Date>> {
+  const valides = await justificatifsImmatriculationConformes(ids);
+  if (valides.size === 0) return valides;
+  try {
+    const avecSiret = await prisma.apporteurReseauSiret.findMany({
+      where: { apporteurId: { in: [...valides.keys()] } },
+      select: { apporteurId: true, siret: true },
+    });
+    const aSiret = new Set(avecSiret.filter((s) => s.siret.trim()).map((s) => s.apporteurId));
+    return new Map([...valides].filter(([id]) => !aSiret.has(id)));
+  } catch (err) {
+    signalerErreurReseau("contrôle registre : lecture des SIRET", err);
+    return new Map();
+  }
+  return valides;
+}
+
+/** « Validé sur justificatif (JJ/MM/AAAA) », heure de Paris. */
+export function libelleValideSurJustificatif(date: Date): string {
+  const jour = new Intl.DateTimeFormat("fr-FR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: "Europe/Paris",
+  }).format(date);
+  return `Validé sur justificatif (${jour})`;
+}
+
 function tableAbsente(err: unknown): boolean {
   return !!err && typeof err === "object" && (err as { code?: unknown }).code === "P2021";
 }
@@ -57,7 +126,19 @@ async function controlerUn(
   const etatDepuis = suite && avant ? avant.etatDepuis : maintenant;
   let alerteeAt: Date | null = suite && avant ? avant.alerteeAt : null;
 
-  if (nouvel !== "active" && consecutifs >= CONTROLES_AVANT_ALERTE && !alerteeAt) {
+  // « Introuvable » + justificatif conforme : le SIREN est validé sur pièce, pas d'alerte (l'état reste écrit ;
+  // un registre qui répond « fermée » plus tard redevient visible et alerte).
+  // Seulement sans SIRET enregistré : un SIRET présent et introuvable garde son alerte.
+  const valideSurPiece =
+    nouvel === "introuvable" &&
+    !a.siret &&
+    (await justificatifsImmatriculationConformes([a.id])).has(a.id);
+  if (
+    nouvel !== "active" &&
+    !valideSurPiece &&
+    consecutifs >= CONTROLES_AVANT_ALERTE &&
+    !alerteeAt
+  ) {
     const partie = await alerteInterne({
       jobId: `apporteur-registre-ferme-${a.id}-${etatDepuis.getTime()}`,
       code: "apporteur_registre_ferme",

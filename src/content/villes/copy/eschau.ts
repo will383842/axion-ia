@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ESCHAU_COPY: VilleCopy = {
   pitchFr:
-    "Eschau (67), commune du sud de l''Eurométropole de Strasbourg en Alsace, célèbre pour son ancienne abbaye Sainte-Sophie sur l''île de l''Ill, conjugue patrimoine carolingien, cadre naturel rhénan et économie périurbaine strasbourgeoise. Tissu de TPE/PME commerce, artisanat, services aux entreprises, agriculture, hôtellerie-restauration et industrie légère. Axion-IA y intervient pour tous types d''activités.",
+    "Eschau (67), commune du sud de l''Eurométropole de Strasbourg en Alsace, célèbre pour son ancienne abbaye Sainte-Sophie sur l''île de l''Ill, conjugue patrimoine carolingien, cadre naturel rhénan et économie périurbaine strasbourgeoise. Tissu de TPE/PME commerce, artisanat, services aux entreprises, agriculture, hôtellerie-restauration et industrie légère. Axion-IA.com y intervient pour tous types d''activités.",
   pitchEn:
-    "Eschau (67), commune du sud de l''Eurométropole de Strasbourg en Alsace, célèbre pour son ancienne abbaye Sainte-Sophie sur l''île de l''Ill, conjugue patrimoine carolingien, cadre naturel rhénan et économie périurbaine strasbourgeoise. Tissu de TPE/PME commerce, artisanat, services aux entreprises, agriculture, hôtellerie-restauration et industrie légère. Axion-IA y intervient pour tous types d''activités.",
+    "Eschau (67), commune du sud de l''Eurométropole de Strasbourg en Alsace, célèbre pour son ancienne abbaye Sainte-Sophie sur l''île de l''Ill, conjugue patrimoine carolingien, cadre naturel rhénan et économie périurbaine strasbourgeoise. Tissu de TPE/PME commerce, artisanat, services aux entreprises, agriculture, hôtellerie-restauration et industrie légère. Axion-IA.com y intervient pour tous types d''activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d''experts IA seniors qui intervient à Eschau (67). Nous accompagnons TPE et PME : commerçants, artisans, prestataires de services, exploitants agricoles, restaurateurs et industriels de l''Eurométropole de Strasbourg. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d''experts IA seniors qui intervient à Eschau (67). Nous accompagnons TPE et PME : commerçants, artisans, prestataires de services, exploitants agricoles, restaurateurs et industriels de l''Eurométropole de Strasbourg. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d''experts IA seniors qui intervient à Eschau (67). Nous accompagnons TPE et PME : commerçants, artisans, prestataires de services, exploitants agricoles, restaurateurs et industriels de l''Eurométropole de Strasbourg. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d''experts IA seniors qui intervient à Eschau (67). Nous accompagnons TPE et PME : commerçants, artisans, prestataires de services, exploitants agricoles, restaurateurs et industriels de l''Eurométropole de Strasbourg. Audit sur place sur mesure.",
   seoHook: "commerce proximité & artisanat second",
   ecosystemFr:
     "Eschau est une commune de l''Eurométropole de Strasbourg, située au sud de l''agglomération sur les bords de l''Ill. La commune est connue pour son église-abbatiale Sainte-Sophie d''origine carolingienne, son patrimoine naturel rhénan (forêt rhénane, bras de l''Ill) et son cadre périurbain résidentiel. L''économie locale repose sur le commerce de proximité, l''artisanat BTP, les services aux entreprises strasbourgeoises, l''agriculture périurbaine et la restauration.",
@@ -48,8 +48,8 @@ export const ESCHAU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Eschau et dans l''Eurométropole de Strasbourg ?",
-      a: "Oui, Axion-IA intervient à Eschau et sur toute l''Eurométropole de Strasbourg (Illkirch-Graffenstaden, Geispolsheim, Plobsheim, Fegersheim).",
+      q: "Axion-IA.com intervient-il à Eschau et dans l''Eurométropole de Strasbourg ?",
+      a: "Oui, Axion-IA.com intervient à Eschau et sur toute l''Eurométropole de Strasbourg (Illkirch-Graffenstaden, Geispolsheim, Plobsheim, Fegersheim).",
     },
     {
       q: "Quel est le tarif d''un audit IA à Eschau ?",

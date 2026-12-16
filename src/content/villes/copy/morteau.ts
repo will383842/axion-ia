@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MORTEAU_COPY: VilleCopy = {
   pitchFr:
-    "Morteau (25), capitale du Val de Morteau dans le Haut-Doubs, est reputee pour sa saucisse IGP et son heritage horloger frontalier avec la Suisse. Tissu TPE/PME agroalimentaire, horlogerie, commerce transfrontalier, artisanat, tourisme. Axion-IA y intervient pour tous types d'activites.",
+    "Morteau (25), capitale du Val de Morteau dans le Haut-Doubs, est reputee pour sa saucisse IGP et son heritage horloger frontalier avec la Suisse. Tissu TPE/PME agroalimentaire, horlogerie, commerce transfrontalier, artisanat, tourisme. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Morteau (25), capitale du Val de Morteau dans le Haut-Doubs, est reputee pour sa saucisse IGP et son heritage horloger frontalier avec la Suisse. Tissu TPE/PME agroalimentaire, horlogerie, commerce transfrontalier, artisanat, tourisme. Axion-IA y intervient pour tous types d'activites.",
+    "Morteau (25), capitale du Val de Morteau dans le Haut-Doubs, est reputee pour sa saucisse IGP et son heritage horloger frontalier avec la Suisse. Tissu TPE/PME agroalimentaire, horlogerie, commerce transfrontalier, artisanat, tourisme. Axion-IA.com y intervient pour tous types d'activites.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Morteau (25). Nous accompagnons TPE et PME : producteurs agroalimentaires de la filiere saucisse de Morteau IGP, horlogers et micromecaniciens, commercants transfrontaliers, artisans du batiment et professionnels du tourisme du Haut-Doubs. Audit sur place des {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Morteau (25). Nous accompagnons TPE et PME : producteurs agroalimentaires de la filiere saucisse de Morteau IGP, horlogers et micromecaniciens, commercants transfrontaliers, artisans du batiment et professionnels du tourisme du Haut-Doubs. Audit sur place des {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Morteau (25). Nous accompagnons TPE et PME : producteurs agroalimentaires de la filiere saucisse de Morteau IGP, horlogers et micromecaniciens, commercants transfrontaliers, artisans du batiment et professionnels du tourisme du Haut-Doubs. Audit sur place des {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Morteau (25). Nous accompagnons TPE et PME : producteurs agroalimentaires de la filiere saucisse de Morteau IGP, horlogers et micromecaniciens, commercants transfrontaliers, artisans du batiment et professionnels du tourisme du Haut-Doubs. Audit sur place des {{price:audit-flash|flat}}.",
   seoHook: "agroalimentaire & horlogerie micromecanique",
   ecosystemFr:
     "Morteau est la ville-centre du Val de Morteau dans le Haut-Doubs, a 10 km de la frontiere suisse. La filiere saucisse de Morteau IGP structure l'agroalimentaire local. L'heritage horloger (Musee de l'Horlogerie) et la proximite de La Chaux-de-Fonds alimentent un tissu de micromecaniciens et commercants transfrontaliers.",
@@ -48,8 +48,8 @@ export const MORTEAU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Morteau et dans le Haut-Doubs ?",
-      a: "Oui, Axion-IA intervient a Morteau et dans tout le Haut-Doubs (Villers-le-Lac, Pontarlier, Maiche, Les Fins). Nous intervenons sur place ou à distance.",
+      q: "Axion-IA.com intervient-il a Morteau et dans le Haut-Doubs ?",
+      a: "Oui, Axion-IA.com intervient a Morteau et dans tout le Haut-Doubs (Villers-le-Lac, Pontarlier, Maiche, Les Fins). Nous intervenons sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les producteurs de saucisse de Morteau IGP ?",

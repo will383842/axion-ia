@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ROSHEIM_COPY: VilleCopy = {
   pitchFr:
-    "Rosheim (67), commune de 5 457 habitants sur la Route des Vins d'Alsace, est un pôle viticole et patrimonial du Bas-Rhin. Centre médiéval préservé (Maison romane, église Saints-Pierre-et-Paul). Tissu viticulture AOC Alsace, TPE artisans-vignerons, PME oenotourisme, hôtellerie-restauration, commerces. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Rosheim (67), commune de 5 457 habitants sur la Route des Vins d'Alsace, est un pôle viticole et patrimonial du Bas-Rhin. Centre médiéval préservé (Maison romane, église Saints-Pierre-et-Paul). Tissu viticulture AOC Alsace, TPE artisans-vignerons, PME oenotourisme, hôtellerie-restauration, commerces. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Rosheim (67), commune de 5 457 habitants sur la Route des Vins d'Alsace, est un pôle viticole et patrimonial du Bas-Rhin. Centre médiéval préservé (Maison romane, église Saints-Pierre-et-Paul). Tissu viticulture AOC Alsace, TPE artisans-vignerons, PME oenotourisme, hôtellerie-restauration, commerces. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Rosheim (67), commune de 5 457 habitants sur la Route des Vins d'Alsace, est un pôle viticole et patrimonial du Bas-Rhin. Centre médiéval préservé (Maison romane, église Saints-Pierre-et-Paul). Tissu viticulture AOC Alsace, TPE artisans-vignerons, PME oenotourisme, hôtellerie-restauration, commerces. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rosheim (67). Nous accompagnons tous types d'activités : TPE viticulteurs AOC Alsace de la Route des Vins, artisans-vignerons, PME oenotourisme, hôteliers-restaurateurs, commerçants et services aux entreprises du piémont des Vosges alsacien.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rosheim (67). Nous accompagnons tous types d'activités : TPE viticulteurs AOC Alsace de la Route des Vins, artisans-vignerons, PME oenotourisme, hôteliers-restaurateurs, commerçants et services aux entreprises du piémont des Vosges alsacien.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rosheim (67). Nous accompagnons tous types d'activités : TPE viticulteurs AOC Alsace de la Route des Vins, artisans-vignerons, PME oenotourisme, hôteliers-restaurateurs, commerçants et services aux entreprises du piémont des Vosges alsacien.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rosheim (67). Nous accompagnons tous types d'activités : TPE viticulteurs AOC Alsace de la Route des Vins, artisans-vignerons, PME oenotourisme, hôteliers-restaurateurs, commerçants et services aux entreprises du piémont des Vosges alsacien.",
   seoHook: "viticulture alsace & oenotourisme caves",
   ecosystemFr:
     "Rosheim est une étape de la Route des Vins d'Alsace au pied des Vosges. Centre historique médiéval (Maison romane XIIe, église Saints-Pierre-et-Paul). Tissu viticulture AOC Alsace, TPE artisans-vignerons, PME oenotourisme et caves coopératives, hôtellerie-restauration, commerces de proximité, artisanat local.",
@@ -48,8 +48,8 @@ export const ROSHEIM_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Rosheim et Route des Vins ?",
-      a: "Oui, Axion-IA intervient à Rosheim et toute la Route des Vins du Bas-Rhin (Obernai, Boersch, Ottrott, Bischoffsheim). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Rosheim et Route des Vins ?",
+      a: "Oui, Axion-IA.com intervient à Rosheim et toute la Route des Vins du Bas-Rhin (Obernai, Boersch, Ottrott, Bischoffsheim). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les viticulteurs AOC Alsace ?",

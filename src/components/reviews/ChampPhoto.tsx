@@ -39,7 +39,7 @@ export function ChampPhoto({ desactive = false, avecType = false }: Props) {
           </label>
           <p className="text-fg-muted mt-1 text-xs">
             JPG, PNG, WebP ou HEIC, 5 Mo au plus. Elle n&apos;est publiée qu&apos;après relecture.
-            Sans photo, un avatar Axion-IA est créé automatiquement.
+            Sans photo, un avatar Axion-IA.com est créé automatiquement.
           </p>
         </div>
         {avecType ? (

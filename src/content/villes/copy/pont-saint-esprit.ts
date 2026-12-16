@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PONT_SAINT_ESPRIT_COPY: VilleCopy = {
   pitchFr:
-    "Pont-Saint-Esprit (30), ville historique du nord Gard au carrefour du Rhône, célèbre pour son pont médiéval reliant l'Ardèche. Tissu TPE/PME logistique vallée du Rhône, viticulture Côtes du Rhône, commerces, artisanat BTP et services aux entreprises. Axion-IA y déploie son expertise pour toutes les organisations du nord Gard / sud Ardèche.",
+    "Pont-Saint-Esprit (30), ville historique du nord Gard au carrefour du Rhône, célèbre pour son pont médiéval reliant l'Ardèche. Tissu TPE/PME logistique vallée du Rhône, viticulture Côtes du Rhône, commerces, artisanat BTP et services aux entreprises. Axion-IA.com y déploie son expertise pour toutes les organisations du nord Gard / sud Ardèche.",
   pitchEn:
-    "Pont-Saint-Esprit (30), ville historique du nord Gard au carrefour du Rhône, célèbre pour son pont médiéval reliant l'Ardèche. Tissu TPE/PME logistique vallée du Rhône, viticulture Côtes du Rhône, commerces, artisanat BTP et services aux entreprises. Axion-IA y déploie son expertise pour toutes les organisations du nord Gard / sud Ardèche.",
+    "Pont-Saint-Esprit (30), ville historique du nord Gard au carrefour du Rhône, célèbre pour son pont médiéval reliant l'Ardèche. Tissu TPE/PME logistique vallée du Rhône, viticulture Côtes du Rhône, commerces, artisanat BTP et services aux entreprises. Axion-IA.com y déploie son expertise pour toutes les organisations du nord Gard / sud Ardèche.",
   directAnswerFr:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Pont-Saint-Esprit (30). Nous accompagnons les TPE, PME et ETI locales : entreprises logistique Rhône, viticulteurs Côtes du Rhône, commerçants, artisans BTP et professions libérales du nord Gard. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Pont-Saint-Esprit (30). Nous accompagnons les TPE, PME et ETI locales : entreprises logistique Rhône, viticulteurs Côtes du Rhône, commerçants, artisans BTP et professions libérales du nord Gard. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Pont-Saint-Esprit (30). Nous accompagnons les TPE, PME et ETI locales : entreprises logistique Rhône, viticulteurs Côtes du Rhône, commerçants, artisans BTP et professions libérales du nord Gard. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Pont-Saint-Esprit (30). Nous accompagnons les TPE, PME et ETI locales : entreprises logistique Rhône, viticulteurs Côtes du Rhône, commerçants, artisans BTP et professions libérales du nord Gard. Audit sur place sur mesure.",
   seoHook: "logistique vallée & viticulture côtes",
   ecosystemFr:
     "Pont-Saint-Esprit (~11 000 hab) est un carrefour historique vallée du Rhône au nord du Gard, frontalier Ardèche et Drôme. Logistique transit Rhône, viticulture Côtes du Rhône, commerces, artisanat BTP, services aux entreprises et tourisme patrimonial (pont médiéval XIIIe siècle).",
@@ -48,8 +48,8 @@ export const PONT_SAINT_ESPRIT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Pont-Saint-Esprit et nord Gard ?",
-      a: "Oui, Axion-IA intervient à Pont-Saint-Esprit et dans tout le nord Gard (Bagnols-sur-Cèze, Laudun-l'Ardoise, Saint-Paulet-de-Caisson). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Pont-Saint-Esprit et nord Gard ?",
+      a: "Oui, Axion-IA.com intervient à Pont-Saint-Esprit et dans tout le nord Gard (Bagnols-sur-Cèze, Laudun-l'Ardoise, Saint-Paulet-de-Caisson). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les entreprises logistique du Rhône ?",

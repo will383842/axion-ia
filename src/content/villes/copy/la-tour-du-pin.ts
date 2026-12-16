@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_TOUR_DU_PIN_COPY: VilleCopy = {
   pitchFr:
-    "La Tour-du-Pin (38), sous-préfecture de l'Isère en Bas-Dauphiné (Nord-Isère), occupe une position carrefour entre Lyon et Chambéry. Tissu PME industrielles, services administratifs, TPE artisans BTP, commerces et agriculture périphérique. Axion-IA couvre les activités professionnelles du bassin du Nord-Isère.",
+    "La Tour-du-Pin (38), sous-préfecture de l'Isère en Bas-Dauphiné (Nord-Isère), occupe une position carrefour entre Lyon et Chambéry. Tissu PME industrielles, services administratifs, TPE artisans BTP, commerces et agriculture périphérique. Axion-IA.com couvre les activités professionnelles du bassin du Nord-Isère.",
   pitchEn:
-    "La Tour-du-Pin (38), sous-préfecture de l'Isère en Bas-Dauphiné (Nord-Isère), occupe une position carrefour entre Lyon et Chambéry. Tissu PME industrielles, services administratifs, TPE artisans BTP, commerces et agriculture périphérique. Axion-IA couvre les activités professionnelles du bassin du Nord-Isère.",
+    "La Tour-du-Pin (38), sous-préfecture de l'Isère en Bas-Dauphiné (Nord-Isère), occupe une position carrefour entre Lyon et Chambéry. Tissu PME industrielles, services administratifs, TPE artisans BTP, commerces et agriculture périphérique. Axion-IA.com couvre les activités professionnelles du bassin du Nord-Isère.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Tour-du-Pin (38). Nous accompagnons tous types d'activités : services publics (sous-préfecture, tribunal d'instance), PME industrielles Nord-Isère, TPE artisans BTP, commerçants, professions libérales, agriculteurs/éleveurs périphériques et entreprises du Bas-Dauphiné.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Tour-du-Pin (38). Nous accompagnons tous types d'activités : services publics (sous-préfecture, tribunal d'instance), PME industrielles Nord-Isère, TPE artisans BTP, commerçants, professions libérales, agriculteurs/éleveurs périphériques et entreprises du Bas-Dauphiné.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Tour-du-Pin (38). Nous accompagnons tous types d'activités : services publics (sous-préfecture, tribunal d'instance), PME industrielles Nord-Isère, TPE artisans BTP, commerçants, professions libérales, agriculteurs/éleveurs périphériques et entreprises du Bas-Dauphiné.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Tour-du-Pin (38). Nous accompagnons tous types d'activités : services publics (sous-préfecture, tribunal d'instance), PME industrielles Nord-Isère, TPE artisans BTP, commerçants, professions libérales, agriculteurs/éleveurs périphériques et entreprises du Bas-Dauphiné.",
   seoHook: "TPE & PME Isère",
   ecosystemFr:
     "La Tour-du-Pin est l'une des sous-préfectures de l'Isère en région historique Bas-Dauphiné (partie septentrionale du département). Position géographique stratégique sur l'axe A43 Lyon-Chambéry. Tissu administratif (préfecture, justice), PME industrielles et logistique, agriculture périphérique (élevage, céréales), commerces et services. Communauté de communes Les Vals du Dauphiné.",
@@ -48,8 +48,8 @@ export const LA_TOUR_DU_PIN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à La Tour-du-Pin et Nord-Isère ?",
-      a: "Oui, Axion-IA intervient à La Tour-du-Pin et tout le Nord-Isère / Bas-Dauphiné (Les Vals du Dauphiné, Bourgoin-Jallieu, La Verpillière, Pont-de-Beauvoisin). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à La Tour-du-Pin et Nord-Isère ?",
+      a: "Oui, Axion-IA.com intervient à La Tour-du-Pin et tout le Nord-Isère / Bas-Dauphiné (Les Vals du Dauphiné, Bourgoin-Jallieu, La Verpillière, Pont-de-Beauvoisin). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les services publics et sous-préfecture ?",
@@ -61,7 +61,7 @@ export const LA_TOUR_DU_PIN_COPY: VilleCopy = {
     },
     {
       q: "Quels services pour les PME industrielles Nord-Isère ?",
-      a: "Pour les PME industrielles du Bas-Dauphiné, nous proposons les 5 services Axion-IA : audit IA (Sur place à Stratégique), interventions sur site (atelier production), implémentation IA (prédiction maintenance, contrôle qualité par vision), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure.",
+      a: "Pour les PME industrielles du Bas-Dauphiné, nous proposons les 5 services Axion-IA.com : audit IA (Sur place à Stratégique), interventions sur site (atelier production), implémentation IA (prédiction maintenance, contrôle qualité par vision), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure.",
     },
     {
       q: "Comment se déroule une intervention ?",

@@ -18,12 +18,7 @@ import {
   resolveTier,
   type BlogCompanySize,
 } from "@/content/blog";
-import {
-  buildProductMetadata,
-  buildBreadcrumbJsonLd,
-  buildCollectionPageJsonLd,
-  SITE_URL,
-} from "@/lib/seo";
+import { buildProductMetadata, buildCollectionPageJsonLd, SITE_URL } from "@/lib/seo";
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>;
@@ -50,10 +45,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: `/blog/taille/${slug}`,
-    title: isFr ? `${label} · Articles IA Axion-IA` : `${label} · Axion-IA AI articles`,
+    title: isFr ? `${label} · Articles IA Axion-IA.com` : `${label} · Axion-IA.com AI articles`,
     description: isFr
-      ? `Articles Axion-IA dédiés aux ${label} : cas d'usage IA, audit, interventions, implémentation adaptés à votre taille d'entreprise.`
-      : `Axion-IA articles for ${label} businesses: AI use cases, audit, sessions, implementation tailored to your company size.`,
+      ? `Articles Axion-IA.com dédiés aux ${label} : cas d'usage IA, audit, interventions, implémentation adaptés à votre taille d'entreprise.`
+      : `Axion-IA.com articles for ${label} businesses: AI use cases, audit, sessions, implementation tailored to your company size.`,
     alternates: { fr: `/blog/taille/${slug}`, en: `/blog/size/${slug}` },
   });
 }
@@ -73,8 +68,8 @@ export default async function BlogCompanySizePage({ params }: Props) {
   const collectionJsonLd = buildCollectionPageJsonLd({
     locale: loc,
     path: `/blog/${isFr ? "taille" : "size"}/${slug}`,
-    name: `${label} — ${isFr ? "Articles Axion-IA" : "Axion-IA articles"}`,
-    isPartOf: { "@type": "WebSite", name: "Axion-IA", url: SITE_URL },
+    name: `${label} — ${isFr ? "Articles Axion-IA.com" : "Axion-IA.com articles"}`,
+    isPartOf: { "@type": "WebSite", name: "Axion-IA.com", url: SITE_URL },
     hasPart: tier1Posts.map((p) => ({
       "@type": "Article",
       headline: p[loc].title,
@@ -142,16 +137,6 @@ export default async function BlogCompanySizePage({ params }: Props) {
           )}
         </Container>
       </Section>
-      <JsonLd
-        data={buildBreadcrumbJsonLd({
-          locale: loc,
-          items: [
-            { name: "Blog", href: "/blog" },
-            { name: label, href: `/blog/taille/${slug}` },
-          ],
-        })}
-        scriptId="jsonld-breadcrumb-blog-taille"
-      />
       <JsonLd data={collectionJsonLd} />
     </>
   );

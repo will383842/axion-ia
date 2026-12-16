@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const HAZEBROUCK_COPY: VilleCopy = {
   pitchFr:
-    "Hazebrouck (59, Nord) est une sous-préfecture de Flandre française d'environ 22 000 habitants, située à 35 km de Lille et Dunkerque, à 15 km de la frontière belge. Sa gare TGV (1h50 de Paris-Nord) en fait un nœud ferroviaire majeur du Nord-Pas-de-Calais. Tissu local : santé (Centre hospitalier), commerces de centre-ville, héritage textile reconverti en PME services. Axion-IA accompagne TPE artisans, commerçants et PME flamandes.",
+    "Hazebrouck (59, Nord) est une sous-préfecture de Flandre française d'environ 22 000 habitants, située à 35 km de Lille et Dunkerque, à 15 km de la frontière belge. Sa gare TGV (1h50 de Paris-Nord) en fait un nœud ferroviaire majeur du Nord-Pas-de-Calais. Tissu local : santé (Centre hospitalier), commerces de centre-ville, héritage textile reconverti en PME services. Axion-IA.com accompagne TPE artisans, commerçants et PME flamandes.",
   pitchEn:
-    "Hazebrouck (59, Nord) est une sous-préfecture de Flandre française d'environ 22 000 habitants, située à 35 km de Lille et Dunkerque, à 15 km de la frontière belge. Sa gare TGV (1h50 de Paris-Nord) en fait un nœud ferroviaire majeur du Nord-Pas-de-Calais. Tissu local : santé (Centre hospitalier), commerces de centre-ville, héritage textile reconverti en PME services. Axion-IA accompagne TPE artisans, commerçants et PME flamandes.",
+    "Hazebrouck (59, Nord) est une sous-préfecture de Flandre française d'environ 22 000 habitants, située à 35 km de Lille et Dunkerque, à 15 km de la frontière belge. Sa gare TGV (1h50 de Paris-Nord) en fait un nœud ferroviaire majeur du Nord-Pas-de-Calais. Tissu local : santé (Centre hospitalier), commerces de centre-ville, héritage textile reconverti en PME services. Axion-IA.com accompagne TPE artisans, commerçants et PME flamandes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Hazebrouck (59) auprès des TPE et PME de Flandre française : artisans, commerçants, structures de santé (Centre hospitalier d'Hazebrouck), PME services et industries héritières du textile, exploitations agricoles flamandes. Nous intervenons partout en France, sur place ou à distance. Audit sur place {{price:audit-flash|flat}}, code custom, conformité RGPD intégrée.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Hazebrouck (59) auprès des TPE et PME de Flandre française : artisans, commerçants, structures de santé (Centre hospitalier d'Hazebrouck), PME services et industries héritières du textile, exploitations agricoles flamandes. Nous intervenons partout en France, sur place ou à distance. Audit sur place {{price:audit-flash|flat}}, code custom, conformité RGPD intégrée.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Hazebrouck (59) auprès des TPE et PME de Flandre française : artisans, commerçants, structures de santé (Centre hospitalier d'Hazebrouck), PME services et industries héritières du textile, exploitations agricoles flamandes. Nous intervenons partout en France, sur place ou à distance. Audit sur place {{price:audit-flash|flat}}, code custom, conformité RGPD intégrée.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Hazebrouck (59) auprès des TPE et PME de Flandre française : artisans, commerçants, structures de santé (Centre hospitalier d'Hazebrouck), PME services et industries héritières du textile, exploitations agricoles flamandes. Nous intervenons partout en France, sur place ou à distance. Audit sur place {{price:audit-flash|flat}}, code custom, conformité RGPD intégrée.",
   seoHook: "TPE & PME Flandre française",
   ecosystemFr:
     "Hazebrouck est le 7e nœud ferroviaire du Nord-Pas-de-Calais et capitale économique du Houtland flamand. Le tissu mêle héritage textile reconverti en PME services, secteur santé porté par le Centre hospitalier d'Hazebrouck, commerce de centre-ville autour de l'église Saint-Éloi (clocher de 1512), agriculture flamande et logistique liée à la gare. Axes A25 et A26 à 15-20 km, frontière belge à 15 km : zone d'influence transfrontalière.",
@@ -51,7 +51,7 @@ export const HAZEBROUCK_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Hazebrouck des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale économique du Houtland flamand, où le tissu mêle commerce de centre-ville autour de l'église Saint-Éloi et de son clocher de 1512, santé portée par le Centre hospitalier, PME services héritières du textile, agriculture flamande et activité des parcs comme le P.A.E. de la Creule. Avec la frontière belge toute proche, la dimension transfrontalière et multilingue est native. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Hazebrouck, puis itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Hazebrouck des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale économique du Houtland flamand, où le tissu mêle commerce de centre-ville autour de l'église Saint-Éloi et de son clocher de 1512, santé portée par le Centre hospitalier, PME services héritières du textile, agriculture flamande et activité des parcs comme le P.A.E. de la Creule. Avec la frontière belge toute proche, la dimension transfrontalière et multilingue est native. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Hazebrouck, puis itérations à distance.",
         whyHere: [
           "Nœud ferroviaire majeur du Nord-Pas-de-Calais (gare TGV, Paris-Nord en 1h50) et logistique liée aux parcs d'activité comme le P.A.E. de la Creule et la zone industrielle : pour les acteurs du transport et des services, on construit des portails clients, du suivi de flux en temps réel et des parcours augmentés à l'IA, branchés sur vos ERP et outils métier existants.",
           "Commerce de centre-ville dense autour de l'église Saint-Éloi et de son clocher de 1512 : pour les commerçants et artisans flamands, on conçoit des vitrines et boutiques e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) avec click-and-collect, recherche sémantique de catalogue et chatbot d'aide à l'achat multilingue, le tout mobile-first.",
@@ -108,7 +108,7 @@ export const HAZEBROUCK_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs régionaux des Hauts-de-France : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit, gouvernance et roadmap partagées.",
+              "Programmes pluriannuels pour les grands employeurs régionaux des Hauts-de-France : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit, gouvernance et roadmap partagées.",
           },
         ],
         faq: [
@@ -137,7 +137,7 @@ export const HAZEBROUCK_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris pour un commerce du centre en pleine saison. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act — registre des traitements, droit à l'effacement : propriété totale, aucun verrou ni abonnement imposé, transférable à tout prestataire des Hauts-de-France ou repris en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Hazebrouck des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale économique du Houtland flamand, où le tissu mêle commerce de centre-ville autour de l'église Saint-Éloi et de son clocher de 1512, santé portée par le Centre hospitalier, PME services héritières du textile, agriculture flamande et activité des parcs comme le P.A.E. de la Creule. Avec la frontière belge toute proche, la dimension transfrontalière et multilingue est native. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Hazebrouck, puis itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Hazebrouck des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale économique du Houtland flamand, où le tissu mêle commerce de centre-ville autour de l'église Saint-Éloi et de son clocher de 1512, santé portée par le Centre hospitalier, PME services héritières du textile, agriculture flamande et activité des parcs comme le P.A.E. de la Creule. Avec la frontière belge toute proche, la dimension transfrontalière et multilingue est native. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Hazebrouck, puis itérations à distance.",
         whyHere: [
           "Nœud ferroviaire majeur du Nord-Pas-de-Calais (gare TGV, Paris-Nord en 1h50) et logistique liée aux parcs d'activité comme le P.A.E. de la Creule et la zone industrielle : pour les acteurs du transport et des services, on construit des portails clients, du suivi de flux en temps réel et des parcours augmentés à l'IA, branchés sur vos ERP et outils métier existants.",
           "Commerce de centre-ville dense autour de l'église Saint-Éloi et de son clocher de 1512 : pour les commerçants et artisans flamands, on conçoit des vitrines et boutiques e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) avec click-and-collect, recherche sémantique de catalogue et chatbot d'aide à l'achat multilingue, le tout mobile-first.",
@@ -194,7 +194,7 @@ export const HAZEBROUCK_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs régionaux des Hauts-de-France : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit, gouvernance et roadmap partagées.",
+              "Programmes pluriannuels pour les grands employeurs régionaux des Hauts-de-France : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit, gouvernance et roadmap partagées.",
           },
         ],
         faq: [
@@ -227,8 +227,8 @@ export const HAZEBROUCK_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Hazebrouck ?",
-      a: "Oui, Axion-IA intervient à Hazebrouck et dans le Houtland (Bailleul, Morbecque, Vieux-Berquin, Caëstre, Wallon-Cappel). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Hazebrouck ?",
+      a: "Oui, Axion-IA.com intervient à Hazebrouck et dans le Houtland (Bailleul, Morbecque, Vieux-Berquin, Caëstre, Wallon-Cappel). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels sont les tarifs d'un audit IA à Hazebrouck ?",
@@ -239,7 +239,7 @@ export const HAZEBROUCK_COPY: VilleCopy = {
       a: "Nous planifions les interventions à Hazebrouck sous 5 jours ouvrés après validation. Demi-journée découverte ou journée atelier selon le besoin.",
     },
     {
-      q: "Comment Axion-IA gère-t-il la conformité RGPD à Hazebrouck ?",
+      q: "Comment Axion-IA.com gère-t-il la conformité RGPD à Hazebrouck ?",
       a: "Tous nos déploiements à Hazebrouck intègrent les exigences RGPD : minimisation, hébergement européen, registre des traitements, droit à l'effacement. Code custom auditable, pas de no-code opaque.",
     },
     {

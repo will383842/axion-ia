@@ -5,7 +5,11 @@ name: Meta mesure avant / après (à la demande)
 # sur 28 jours avant, puis 14 et 28 jours après la date de changement.
 #
 # 🔐 DÉPÔT PUBLIC, JOURNAUX PUBLICS : aucune requête de recherche n'est demandée
-# (dimension page seulement). Journal = comptes ; artefact = URL du site + chiffres.
+# (dimension page seulement). Journal = comptes ; artefact = URL du site + chiffres,
+# CHIFFRÉ (même clé que `gsc-export-requetes.yml`), conservé 1 jour. Déchiffrer :
+#   openssl pkeyutl -decrypt -inkey <clé privée> -pkeyopt rsa_padding_mode:oaep \
+#     -pkeyopt rsa_oaep_md:sha256 -in k.bin.enc -out k.txt
+#   openssl enc -d -aes-256-cbc -pbkdf2 -in meta-mesure.tar.gz.enc -pass file:k.txt | tar xz
 #
 # Déclenchement : workflow_dispatch uniquement. Auth : mêmes secrets / variable
 # que gsc-search-analytics-weekly.yml.
@@ -47,9 +51,6 @@ jobs:
           GSC_OAUTH_CLIENT_SECRET: ${{ secrets.GSC_OAUTH_CLIENT_SECRET }}
           GSC_OAUTH_REFRESH_TOKEN: ${{ secrets.GSC_OAUTH_REFRESH_TOKEN }}
           GSC_PROPERTY_URL: ${{ vars.GSC_PROPERTY_URL }}
-          # Passées par l'environnement, jamais interpolées dans le script shell.
-          ENTREE_URLS: ${{ inputs.urls }}
-          ENTREE_DATE: ${{ inputs.date }}
         run: |
           set -euo pipefail
           if [ -z "${GSC_OAUTH_REFRESH_TOKEN:-}" ] || [ -z "${GSC_OAUTH_CLIENT_ID:-}" ] || [ -z "${GSC_OAUTH_CLIENT_SECRET:-}" ]; then
@@ -57,13 +58,50 @@ jobs:
             exit 1
           fi
           mkdir -p work sortie
-          printf '%s\n' "$ENTREE_URLS" > work/urls.txt
+          # Lues dans le fichier d'événement : une variable `env:` s'affiche dans le journal public.
+          jq -r '.inputs.urls' "$GITHUB_EVENT_PATH" > work/urls.txt
+          ENTREE_DATE=$(jq -r '.inputs.date' "$GITHUB_EVENT_PATH")
           node scripts/perf/meta-mesure.mjs --urls work/urls.txt --date "$ENTREE_DATE" --out-dir sortie
 
-      - name: Publier l'artefact
+      - name: Chiffrer (dépôt public, rien ne sort en clair)
+        run: |
+          set -euo pipefail
+          # Jamais de `set -x` : il afficherait des chemins et des données.
+          test -s scripts/perf/gsc-export-public-key.pem
+          test -n "$(ls -A sortie)"
+          mkdir -p upload
+          openssl rand -hex 32 > work/k.txt
+          tar czf work/meta-mesure.tar.gz -C sortie .
+          openssl enc -aes-256-cbc -pbkdf2 -salt \
+            -in work/meta-mesure.tar.gz -out upload/meta-mesure.tar.gz.enc \
+            -pass file:work/k.txt
+          shred -u work/meta-mesure.tar.gz
+          openssl pkeyutl -encrypt -pubin -inkey scripts/perf/gsc-export-public-key.pem \
+            -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 \
+            -in work/k.txt -out upload/k.bin.enc
+          shred -u work/k.txt
+
+      - name: Garde — rien de non chiffré dans le dossier d'upload
+        run: |
+          set -euo pipefail
+          # Tout ce qui n'est pas un fichier ordinaire .enc (dont lien symbolique, sous-dossier) fait échouer.
+          intrus=$(find upload -mindepth 1 \( ! -type f -o ! -name '*.enc' \) | wc -l)
+          if [ "$intrus" -ne 0 ]; then
+            echo "::error::$intrus fichier(s) non chiffré(s) dans upload/ — publication refusée"
+            exit 1
+          fi
+          test -s upload/k.bin.enc
+          test -s upload/meta-mesure.tar.gz.enc
+
+      - name: Publier l'artefact chiffré
         uses: actions/upload-artifact@v7
         with:
-          name: meta-mesure
-          path: sortie/
-          retention-days: 7
+          name: meta-mesure-chiffre
+          path: upload/
+          retention-days: 1
           if-no-files-found: error
+
+      - name: Nettoyage
+        if: ${{ always() }}
+        run: |
+          rm -rf work sortie

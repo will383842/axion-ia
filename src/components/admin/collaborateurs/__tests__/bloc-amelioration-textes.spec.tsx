@@ -9,7 +9,7 @@ vi.mock("../EtatInterrupteursEquipe", () => ({
   EtatInterrupteursEquipe: () => <p>Éteint</p>,
 }));
 vi.mock("@/server/equipe/textes/plafonds", () => ({
-  lirePlafonds: async () => ({ pageMoisUsd: 1, moisUsd: 15 }),
+  lirePlafonds: async () => ({ pageMoisUsd: 5, moisUsd: 450 }),
   coutDuMois: async () => 2.5,
   debutDuMoisParis: () => new Date(0),
 }));
@@ -25,8 +25,8 @@ describe("BlocAmeliorationTextes", () => {
     const { container } = render(await BlocAmeliorationTextes({ retour: "/x", superAdmin: true }));
     const t = container.textContent ?? "";
     expect(t).toContain("Amélioration automatique des textes");
-    expect(t).toContain("Dépensé ce mois-ci, toutes pages : 2,50 $ sur 15,00 $");
-    expect(t).toContain("Plafond par page et par mois : 1,00 $");
+    expect(t).toContain("Dépensé ce mois-ci, toutes pages : 2,50 $ sur 450,00 $");
+    expect(t).toContain("Plafond par page et par mois : 5,00 $");
     const boutons = [...container.querySelectorAll("button")].map((b) => b.textContent);
     expect(boutons).toEqual(["Enregistrer les plafonds"]);
     expect(t).not.toMatch(/allumer|éteindre/i);

@@ -29,6 +29,7 @@ import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
 import { ERASED_PLACEHOLDER } from "@/lib/rgpd-erase";
 
+import { neutraliserChangementsEmail } from "./changement-email-effacement";
 import { retirerPageEquipeDeLApporteur } from "./page-equipe-retrait";
 
 /** Statuts d'un dossier ENGAGÉ : signé par l'apporteur, ou au-delà. */
@@ -106,17 +107,35 @@ export async function retirerDuReseau(
   motifBrut?: string,
 ): Promise<Issue> {
   const motif = typeof motifBrut === "string" ? motifBrut.trim() : "";
-  const issue = await classerDossier(apporteurId, adminId, motif);
-  if (issue.ok) {
-    // Lot 39, PR 5 : un apporteur retiré du réseau perd sa page « Équipe » TOUT DE SUITE. Bloc séparé : le
-    // classement est fait ; une erreur ici est reprise par le rattrapage du passage quotidien.
-    await retirerPageEquipeDeLApporteur(apporteurId, "retrait_reseau").catch(() => undefined);
-  }
+  const issue = await prisma.$transaction((tx) =>
+    classerDansTransaction(tx, apporteurId, adminId, motif),
+  );
+  if (issue.ok) await apresClassement(apporteurId);
   return issue;
 }
 
-async function classerDossier(apporteurId: string, adminId: string, motif: string): Promise<Issue> {
-  return prisma.$transaction(async (tx) => {
+/**
+ * Lot 39, PR 5 : un apporteur retiré du réseau perd sa page « Équipe » TOUT DE SUITE. Bloc séparé :
+ * le classement est fait ; une erreur ici est reprise par le rattrapage du passage quotidien.
+ * À appeler APRÈS la validation de la transaction qui a classé.
+ */
+export async function apresClassement(apporteurId: string): Promise<void> {
+  await retirerPageEquipeDeLApporteur(apporteurId, "retrait_reseau").catch(() => undefined);
+}
+
+type Tx = Prisma.TransactionClient;
+
+/**
+ * Le classement, dans la transaction de l'appelant : « À appeler » classe et note l'appel dans la
+ * même transaction (jamais d'appel « Clore » écrit sans classement). Appeler ensuite `apresClassement`.
+ */
+export async function classerDansTransaction(
+  tx: Tx,
+  apporteurId: string,
+  adminId: string,
+  motif: string,
+): Promise<Issue> {
+  {
     const a = await tx.apporteurReseau.findUnique({
       where: { id: apporteurId },
       select: { id: true, statut: true },
@@ -168,7 +187,7 @@ async function classerDossier(apporteurId: string, adminId: string, motif: strin
       ok: true,
       message: "Dossier classé et lien du dossier désactivé. Rien n'a été effacé.",
     };
-  });
+  }
 }
 
 export async function remettreDansLeReseau(apporteurId: string, adminId: string): Promise<Issue> {
@@ -401,6 +420,10 @@ async function supprimerLeDossier(
         },
       });
       if (count !== 1) throw new DossierModifie();
+      // Changements d'adresse e-mail (plan 2026-12-12) : les adresses des lignes sont vidées (ancienne et nouvelle,
+      // chiffrées et masquées), la ligne reste (preuve de sécurité). Dans la transaction : tout ou rien. La table
+      // existe : le socle (lot 1) est en ligne avant ce code.
+      await neutraliserChangementsEmail(tx, apporteurId, maintenant);
       // Marque de classement : upsert (jamais de suppression) ; le dossier sort des listes par défaut.
       const MOTIF = "Dossier effacé (jamais engagé)";
       await tx.apporteurReseauRetrait.upsert({

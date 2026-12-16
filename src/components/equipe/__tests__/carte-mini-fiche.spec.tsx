@@ -183,11 +183,11 @@ describe("hub : les fiches de carte reprennent la fiche complète du membre", ()
     ? M
     : never;
 
-  it("avec le membre : accord et photo repris, ligne de la carte = l'intitulé", () => {
+  it("avec le membre : accord et photo repris, jamais l'intitulé libre d'un collaborateur", () => {
     const [f] = fichesCarteDepuisPoints([point], [membre]);
     expect(f?.accord).toBe("f");
     expect(f?.photo).toBeDefined();
-    expect(f?.ligneCarte).toBe("Je mets en relation les dirigeants de TPE avec Axion-IA.com.");
+    expect(f?.ligneCarte).toBeUndefined();
     expect(f?.afficherSurCarte).toBe(true);
   });
 

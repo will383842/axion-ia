@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_CHAPELLE_D_ARMENTIERES_COPY: VilleCopy = {
   pitchFr:
-    "La Chapelle-d'Armentières (59), commune des bords de Lys dans l'agglomération de Lille ouest, frontalière de la Belgique, dispose d'un tissu économique de proximité. TPE artisanat et services, commerces de centre-bourg, professions libérales, petites PME tertiaires, restauration. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "La Chapelle-d'Armentières (59), commune des bords de Lys dans l'agglomération de Lille ouest, frontalière de la Belgique, dispose d'un tissu économique de proximité. TPE artisanat et services, commerces de centre-bourg, professions libérales, petites PME tertiaires, restauration. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "La Chapelle-d'Armentières (59), commune des bords de Lys dans l'agglomération de Lille ouest, frontalière de la Belgique, dispose d'un tissu économique de proximité. TPE artisanat et services, commerces de centre-bourg, professions libérales, petites PME tertiaires, restauration. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "La Chapelle-d'Armentières (59), commune des bords de Lys dans l'agglomération de Lille ouest, frontalière de la Belgique, dispose d'un tissu économique de proximité. TPE artisanat et services, commerces de centre-bourg, professions libérales, petites PME tertiaires, restauration. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Chapelle-d'Armentières (59). Nous accompagnons TPE et PME : artisans et prestataires de services, commerçants de centre-bourg, professions libérales, PME tertiaires, restaurateurs. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Chapelle-d'Armentières (59). Nous accompagnons TPE et PME : artisans et prestataires de services, commerçants de centre-bourg, professions libérales, PME tertiaires, restaurateurs. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Chapelle-d'Armentières (59). Nous accompagnons TPE et PME : artisans et prestataires de services, commerçants de centre-bourg, professions libérales, PME tertiaires, restaurateurs. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Chapelle-d'Armentières (59). Nous accompagnons TPE et PME : artisans et prestataires de services, commerçants de centre-bourg, professions libérales, PME tertiaires, restaurateurs. Audit sur place sur mesure.",
   seoHook: "artisanat & commerce centre-bourg",
   ecosystemFr:
     "La Chapelle-d'Armentières est une commune des bords de Lys dans l'agglomération de Lille ouest, voisine d'Armentières et frontalière de la Belgique. Tissu TPE artisanat et services, commerces de centre-bourg, professions libérales, petites PME tertiaires, restauration.",
@@ -48,7 +48,7 @@ export const LA_CHAPELLE_D_ARMENTIERES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à La Chapelle-d'Armentières et agglomération de Lille ouest ?",
+      q: "Axion-IA.com intervient-il à La Chapelle-d'Armentières et agglomération de Lille ouest ?",
       a: "Oui, Axion IA intervient partout en France, sur site ou à distance, y compris à La Chapelle-d'Armentières et dans tout le secteur Lille ouest.",
     },
     {
@@ -64,7 +64,7 @@ export const LA_CHAPELLE_D_ARMENTIERES_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1, implémentation outils IA métier.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à La Chapelle-d'Armentières ?",
+      q: "Comment se déroule une mission Axion-IA.com à La Chapelle-d'Armentières ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

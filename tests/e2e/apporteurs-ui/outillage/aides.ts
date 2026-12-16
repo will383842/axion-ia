@@ -68,6 +68,21 @@ export async function refuserCookies(page: Page): Promise<void> {
 export const aujourdhuiParis = (): string =>
   new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Paris" }).format(new Date());
 
+/**
+ * Remplit la personne rencontrée (prénom ET nom, séparés) et l'adresse de l'entreprise : champs obligatoires
+ * depuis le 09/12/2026. Écrase ce que le registre aurait pré-rempli.
+ */
+export async function remplirPersonneEtAdresse(
+  page: Page,
+  personne: { prenom: string; nom: string } = { prenom: "Dupont", nom: "Fictif" },
+): Promise<void> {
+  await page.locator('input[name="adresseRue"]').fill("12 rue des Lilas");
+  await page.locator('input[name="adresseCodePostal"]').fill("69003");
+  await page.locator('input[name="adresseVille"]').fill("Lyon");
+  await page.locator('input[name="personnePrenom"]').fill(personne.prenom);
+  await page.locator('input[name="personneNomFamille"]').fill(personne.nom);
+}
+
 /** SIRET fictif (clé de Luhn valide) d'un SIREN fictif. */
 export function siretDe(siren: string): string {
   const luhn = (x: string): boolean =>

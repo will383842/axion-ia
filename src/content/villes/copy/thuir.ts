@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const THUIR_COPY: VilleCopy = {
   pitchFr:
-    "Thuir (66), bourg historique des Aspres célèbre pour les caves Byrrh (plus grande cuve en chêne du monde), fait partie de la Communauté de communes des Aspres. Tissu TPE artisans, PME viticulture et agroalimentaire, commerces, agriculture Aspres. Axion-IA y déploie son expertise pour toutes les organisations du piémont catalan.",
+    "Thuir (66), bourg historique des Aspres célèbre pour les caves Byrrh (plus grande cuve en chêne du monde), fait partie de la Communauté de communes des Aspres. Tissu TPE artisans, PME viticulture et agroalimentaire, commerces, agriculture Aspres. Axion-IA.com y déploie son expertise pour toutes les organisations du piémont catalan.",
   pitchEn:
-    "Thuir (66), bourg historique des Aspres célèbre pour les caves Byrrh (plus grande cuve en chêne du monde), fait partie de la Communauté de communes des Aspres. Tissu TPE artisans, PME viticulture et agroalimentaire, commerces, agriculture Aspres. Axion-IA y déploie son expertise pour toutes les organisations du piémont catalan.",
+    "Thuir (66), bourg historique des Aspres célèbre pour les caves Byrrh (plus grande cuve en chêne du monde), fait partie de la Communauté de communes des Aspres. Tissu TPE artisans, PME viticulture et agroalimentaire, commerces, agriculture Aspres. Axion-IA.com y déploie son expertise pour toutes les organisations du piémont catalan.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thuir (66). Nous accompagnons tous types d'activités : TPE artisans, PME viticulture et agroalimentaire, commerçants, agriculteurs des Aspres, indépendants et professions libérales du piémont catalan.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thuir (66). Nous accompagnons tous types d'activités : TPE artisans, PME viticulture et agroalimentaire, commerçants, agriculteurs des Aspres, indépendants et professions libérales du piémont catalan.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thuir (66). Nous accompagnons tous types d'activités : TPE artisans, PME viticulture et agroalimentaire, commerçants, agriculteurs des Aspres, indépendants et professions libérales du piémont catalan.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thuir (66). Nous accompagnons tous types d'activités : TPE artisans, PME viticulture et agroalimentaire, commerçants, agriculteurs des Aspres, indépendants et professions libérales du piémont catalan.",
   seoHook: "massif du",
   ecosystemFr:
     "Thuir est le bourg-centre des Aspres, piémont entre la plaine du Roussillon et le massif du Canigou. Célèbre pour les caves Byrrh (patrimoine industriel). Viticulture (Côtes du Roussillon), arboriculture (pêches, abricots), TPE artisanat, commerces de centre-bourg, tourisme patrimoine.",
@@ -48,8 +48,8 @@ export const THUIR_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Thuir et dans les Aspres ?",
-      a: "Oui, Axion-IA intervient à Thuir et toute la Communauté de communes des Aspres (Trouillas, Montauriol, Terrats, Ponteilla). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Thuir et dans les Aspres ?",
+      a: "Oui, Axion-IA.com intervient à Thuir et toute la Communauté de communes des Aspres (Trouillas, Montauriol, Terrats, Ponteilla). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les viticulteurs Côtes du Roussillon ?",

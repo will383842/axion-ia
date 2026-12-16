@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MAZAMET_COPY: VilleCopy = {
   pitchFr:
-    "Mazamet (81), ancienne capitale mondiale du délainage au pied de la Montagne Noire, plus de 10 000 habitants. Tissu TPE artisans, PME industrielles en reconversion textile, commerces, services et professions libérales. Axion-IA opère pour toutes les structures économiques de la commune du bassin mazamétain.",
+    "Mazamet (81), ancienne capitale mondiale du délainage au pied de la Montagne Noire, plus de 10 000 habitants. Tissu TPE artisans, PME industrielles en reconversion textile, commerces, services et professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune du bassin mazamétain.",
   pitchEn:
-    "Mazamet (81), ancienne capitale mondiale du délainage au pied de la Montagne Noire, plus de 10 000 habitants. Tissu TPE artisans, PME industrielles en reconversion textile, commerces, services et professions libérales. Axion-IA opère pour toutes les structures économiques de la commune du bassin mazamétain.",
+    "Mazamet (81), ancienne capitale mondiale du délainage au pied de la Montagne Noire, plus de 10 000 habitants. Tissu TPE artisans, PME industrielles en reconversion textile, commerces, services et professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune du bassin mazamétain.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mazamet (81). Nous accompagnons TPE artisans, PME industrielles et de services, commerçants et professions libérales du bassin mazamétain. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mazamet (81). Nous accompagnons TPE artisans, PME industrielles et de services, commerçants et professions libérales du bassin mazamétain. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mazamet (81). Nous accompagnons TPE artisans, PME industrielles et de services, commerçants et professions libérales du bassin mazamétain. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mazamet (81). Nous accompagnons TPE artisans, PME industrielles et de services, commerçants et professions libérales du bassin mazamétain. Audit sur place sur mesure.",
   seoHook: "textile technique & commerce détail",
   ecosystemFr:
     "Mazamet (10 085 hab) est l'ancienne capitale mondiale du délainage, au pied de la Montagne Noire. Reconversion industrielle réussie vers le textile technique, les éco-matériaux et les services. Agglo Castres-Mazamet dynamique. Tissu TPE artisans, PME industrie-services, professions libérales, commerces. Passerelle de Mazamet et hauteurs de la Montagne Noire attirent le tourisme vert.",
@@ -48,8 +48,8 @@ export const MAZAMET_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Mazamet et en Montagne Noire ?",
-      a: "Oui, Axion-IA intervient à Mazamet et dans tout le bassin mazamétain (Aussillon, Labruguière, Pont-de-l'Arn, Montagne Noire). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Mazamet et en Montagne Noire ?",
+      a: "Oui, Axion-IA.com intervient à Mazamet et dans tout le bassin mazamétain (Aussillon, Labruguière, Pont-de-l'Arn, Montagne Noire). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Mazamet ?",
@@ -57,7 +57,7 @@ export const MAZAMET_COPY: VilleCopy = {
     },
     {
       q: "L'IA peut-elle aider les PME textile à Mazamet ?",
-      a: "Oui, l'IA optimise gestion production, traçabilité matières, contrôle qualité, automatisation facturation et logistique. Axion-IA adapte chaque solution au contexte spécifique du textile technique mazamétain.",
+      a: "Oui, l'IA optimise gestion production, traçabilité matières, contrôle qualité, automatisation facturation et logistique. Axion-IA.com adapte chaque solution au contexte spécifique du textile technique mazamétain.",
     },
     {
       q: "Accompagnez-vous les entreprises du tourisme vert ?",

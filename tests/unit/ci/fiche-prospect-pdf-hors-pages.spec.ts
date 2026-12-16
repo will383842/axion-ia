@@ -19,7 +19,7 @@ function fichiers(d: string, s: string[] = []): string[] {
 const court = (f: string) => f.replace(/\\/g, "/").replace(/^.*\/src\//, "src/");
 
 describe("le PDF des fiches reste hors des pages", () => {
-  const motif = /@react-pdf\/renderer|fiche-prospect-pdf/;
+  const motif = /@react-pdf\/renderer|fiche-prospect-pdf|fiche-pdf-primitives|supports\/rendu\//;
   it("aucun page.tsx, layout.tsx ni fichier client ne l'importe", () => {
     const fautifs = fichiers(SRC).filter((f) => {
       const t = readFileSync(f, "utf8");
@@ -35,15 +35,20 @@ describe("le PDF des fiches reste hors des pages", () => {
     );
     expect(importeurs.map(court)).toEqual([
       "src/app/apporteur/dossier/[id]/[jeton]/supports/fiche/[cle]/pdf/route.ts",
-      // S11 (aide-mémoire) réutilise les briques du gabarit ; la fiche Loi IA neutre est générée hors page.
-      "src/features/apporteurs-reseau/supports/aide-memoire-pdf.tsx",
+      // L'affiche Journée IA (recto-verso, au nom de l'apporteur) et la fiche Loi IA neutre réutilisent le
+      // gabarit ; ce sont des générateurs serveur, hors page. S11 et les pages sur mesure (`rendu/`) importent
+      // les briques de `fiche-pdf-primitives`, pas le gabarit.
+      "src/features/apporteurs-reseau/supports/affiche-journee-ia-pdf.tsx",
       "src/features/apporteurs-reseau/supports/fiche-loi-ia-neutre-pdf.tsx",
     ]);
   });
   it("le catalogue, les textes et le modèle n'importent aucun rendu PDF", () => {
     const dossier = join(SRC, "features/apporteurs-reseau/supports");
     const purs = fichiers(dossier).filter(
-      (f) => !/(?:fiche-prospect|aide-memoire|fiche-loi-ia-neutre)-pdf\.tsx$/.test(f),
+      (f) =>
+        !/(?:fiche-prospect|fiche-pdf-primitives|aide-memoire|fiche-loi-ia-neutre|affiche-journee-ia)(?:-pdf)?\.tsx$/.test(
+          f,
+        ) && !/[\\/]rendu[\\/][^\\/]+\.tsx$/.test(f),
     );
     const fautifs = purs.filter((f) => /@react-pdf\/renderer|qrcode/.test(readFileSync(f, "utf8")));
     expect(fautifs.map(court)).toEqual([]);

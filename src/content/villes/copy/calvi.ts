@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const CALVI_COPY: VilleCopy = {
   pitchFr:
-    "Calvi (2B), station balnéaire de Balagne dominée par sa citadelle génoise du XIIIe siècle, abrite la base aérienne de la Légion étrangère et l'un des plus beaux ports de plaisance de Corse. TPE artisans, PME hôtelières, restaurateurs, commerçants saisonniers et acteurs nautiques forment le tissu économique local. Axion-IA répond aux besoins de toutes les entreprises de la Balagne.",
+    "Calvi (2B), station balnéaire de Balagne dominée par sa citadelle génoise du XIIIe siècle, abrite la base aérienne de la Légion étrangère et l'un des plus beaux ports de plaisance de Corse. TPE artisans, PME hôtelières, restaurateurs, commerçants saisonniers et acteurs nautiques forment le tissu économique local. Axion-IA.com répond aux besoins de toutes les entreprises de la Balagne.",
   pitchEn:
-    "Calvi (2B), station balnéaire de Balagne dominée par sa citadelle génoise du XIIIe siècle, abrite la base aérienne de la Légion étrangère et l'un des plus beaux ports de plaisance de Corse. TPE artisans, PME hôtelières, restaurateurs, commerçants saisonniers et acteurs nautiques forment le tissu économique local. Axion-IA répond aux besoins de toutes les entreprises de la Balagne.",
+    "Calvi (2B), station balnéaire de Balagne dominée par sa citadelle génoise du XIIIe siècle, abrite la base aérienne de la Légion étrangère et l'un des plus beaux ports de plaisance de Corse. TPE artisans, PME hôtelières, restaurateurs, commerçants saisonniers et acteurs nautiques forment le tissu économique local. Axion-IA.com répond aux besoins de toutes les entreprises de la Balagne.",
   seoHook: "tourisme balnéaire & nautisme corse",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Calvi (2B). Nous accompagnons tous types d'activités : TPE artisans, PME hôtelières, restaurateurs, commerçants saisonniers, acteurs nautiques et professionnels du tourisme de Balagne. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Calvi (2B). Nous accompagnons tous types d'activités : TPE artisans, PME hôtelières, restaurateurs, commerçants saisonniers, acteurs nautiques et professionnels du tourisme de Balagne. Audit sur place sur mesure, démarrage sous 5 jours.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Calvi (2B). Nous accompagnons tous types d'activités : TPE artisans, PME hôtelières, restaurateurs, commerçants saisonniers, acteurs nautiques et professionnels du tourisme de Balagne. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Calvi (2B). Nous accompagnons tous types d'activités : TPE artisans, PME hôtelières, restaurateurs, commerçants saisonniers, acteurs nautiques et professionnels du tourisme de Balagne. Audit sur place sur mesure, démarrage sous 5 jours.",
   ecosystemFr:
     "Calvi est la station phare de la Balagne (environ 5 800 habitants à l'année, multiplié par 5 en haute saison). La citadelle génoise XIIIe, le port de plaisance et la plage de 6 km structurent l'activité touristique. La base aérienne du 2e REP de la Légion étrangère est un employeur public majeur. L'économie repose sur le tourisme saisonnier (hôtellerie, restauration, plaisance), le commerce de proximité, l'artisanat et l'agriculture (oliveraies, vignobles AOC Calvi).",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const CALVI_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Calvi et en Balagne ?",
-      a: "Oui, Axion-IA intervient à Calvi et dans toute la Balagne (L'Île-Rousse, Lumio, Calenzana, Algajola).",
+      q: "Axion-IA.com intervient-il à Calvi et en Balagne ?",
+      a: "Oui, Axion-IA.com intervient à Calvi et dans toute la Balagne (L'Île-Rousse, Lumio, Calenzana, Algajola).",
     },
     {
       q: "Accompagnez-vous les hôteliers et restaurateurs saisonniers de Calvi ?",
@@ -57,14 +57,14 @@ export const CALVI_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Calvi  : quel budget prévoir ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME calvaises, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME calvaises, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
     },
     {
       q: "Quels services IA pour les acteurs nautiques de Calvi ?",
       a: "Pour les acteurs nautiques de Calvi (loueurs bateaux, écoles voile, plongée, ports), nous proposons : agents IA réservation et accueil multilingue, automatisation planning saisonnier, chatbot météo et activités, gestion documentaire flotte. Audit sur place {{price:audit-flash|flat}}.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Calvi ?",
+      q: "Comment se déroule une mission Axion-IA.com à Calvi ?",
       a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nous intervenons partout en France, sur place ou à distance. Livrable actionnable.",
     },
   ],

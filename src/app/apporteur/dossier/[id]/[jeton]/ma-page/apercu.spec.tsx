@@ -108,6 +108,7 @@ vi.mock("@/features/apporteurs-reseau/alerte-telegram", () => ({
 vi.mock("./actions", () => ({ demanderMaPageAction: vi.fn() }));
 vi.mock("./actions-v2", () => ({
   enregistrerBrouillonAction: vi.fn(),
+  enregistrerBrouillonAutoAction: vi.fn(),
   preparerMaPageAction: vi.fn(),
   refuserMaPageAction: vi.fn(),
   annulerRefusAction: vi.fn(),
@@ -195,7 +196,7 @@ beforeEach(() => {
   h.nbRedemandes = 0;
 });
 
-describe("écrans de « Ma page » après « Préparer ma page »", () => {
+describe("écrans de « Ma page web » après « Préparer ma page »", () => {
   it("(a) preparation : balise meta refresh et lien « Actualiser »", async () => {
     h.vueV2 = { ...base, etat: "preparation", brouillon: null };
     const html = await rendreMaPage();
@@ -204,6 +205,9 @@ describe("écrans de « Ma page » après « Préparer ma page »", () => {
     expect(html).toContain(T.preparationTitre);
     expect(html).toContain(">Actualiser<");
     expect(html).not.toContain(esc(T.envoyer));
+    // « Actualiser » et « Retour à l'accueil » ne sont plus collés sur une même ligne : chacun a son bloc.
+    expect(html).toMatch(/>Actualiser<\/a><\/div>/);
+    expect(html).toMatch(/<div class="mt-8 flex flex-col items-start"><a [^>]*>[^<]*accueil/i);
   });
 
   it("apercu_pret : les boutons dans l'ordre, textes mot pour mot", async () => {
@@ -226,11 +230,18 @@ describe("écrans de « Ma page » après « Préparer ma page »", () => {
     expect(html).toContain(esc(T.envoyer));
   });
 
-  it("en_relecture : merci et « Revoir l'aperçu »", async () => {
+  it("en_relecture : « Envoyée », merci, aperçu et modifier restent, pas de bouton d'envoi, étape 4 cochée", async () => {
     h.vueV2 = { ...base, etat: "en_relecture", brouillon: null };
     const html = await rendreMaPage();
-    expect(html).toContain("Merci. Votre page est chez Axion-IA.com.");
+    expect(html).toContain("Envoyée à Axion-IA.com");
+    expect(html).toContain(
+      "Merci. Axion-IA.com relit votre page et vous prévient par e-mail dès qu&#x27;elle est en ligne.",
+    );
     expect(html).toContain("Revoir l&#x27;aperçu");
+    expect(html).toContain("Modifier mes réponses");
+    expect(html).toMatch(
+      /data-etape="4"[^>]*data-etape-etat="fait"|data-etape-etat="fait"[^>]*data-etape="4"/,
+    );
     expect(html).not.toContain(esc(T.envoyer));
   });
 });
@@ -277,6 +288,39 @@ describe("aperçu réel : contexte next-intl", () => {
   });
 });
 
+describe("aperçu réel : pleine largeur, Ordinateur / Mobile", () => {
+  it("Ordinateur : la fiche n'est enfermée dans aucun conteneur à largeur limitée (pas de bandes blanches)", async () => {
+    const html = await rendreApercu();
+    expect(html).toContain('<main class="w-full" data-apercu-plein-ecran');
+    const avant = html.slice(0, html.indexOf("data-apercu-inert"));
+    // Le seul conteneur limité est celui du bandeau, refermé avant la fiche.
+    const ouverts = (avant.match(/<div[^>]*max-w-/g) ?? []).length;
+    const bandeau = avant.slice(avant.lastIndexOf("max-w-"));
+    expect(ouverts).toBe(1);
+    expect(bandeau).toContain("</nav></div>");
+    expect(html).toMatch(
+      /data-vue="ordinateur"[^>]*|aria-current="page"[^>]*data-vue="ordinateur"/,
+    );
+    expect(html).not.toContain("<iframe");
+  });
+
+  it("Mobile : la page `cadre` dans une iframe de 390 px, dans un cadre de téléphone", async () => {
+    const el = await ApercuMaPage({
+      params: Promise.resolve({ id: ID, jeton: JETON }),
+      searchParams: Promise.resolve({ vue: "mobile" }),
+    });
+    const html = renderToStaticMarkup(el);
+    expect(html).toContain("data-cadre-telephone");
+    expect(html).toMatch(
+      new RegExp(
+        `<iframe[^>]*src="/apporteur/dossier/${ID}/${JETON}/ma-page/apercu/cadre"[^>]*width="390"`,
+      ),
+    );
+    expect(html).toMatch(/aria-current="page"[^>]*data-vue="mobile"/);
+    expect(html).not.toContain("data-apercu-inert");
+  });
+});
+
 describe("aperçu réel", () => {
   it("(d) bandeau, inert, aucun JSON-LD, noindex", async () => {
     const html = await rendreApercu();
@@ -284,7 +328,7 @@ describe("aperçu réel", () => {
     expect(html).toMatch(/<div[^>]*\binert=""/);
     expect(html).not.toContain("application/ld+json");
     expect(html).toContain(esc(T.envoyer));
-    expect(html).toContain("← Revenir à Ma page");
+    expect(html).toContain("← Revenir à Ma page web");
     const { metadata } = await import("./apercu/page");
     expect(metadata.robots).toMatchObject({ index: false, follow: false });
   });

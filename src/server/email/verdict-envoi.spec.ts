@@ -93,10 +93,35 @@ describe("estSollicitationSoumiseAOpposition — table de vérité", () => {
     expect(estSollicitationSoumiseAOpposition("entreprise-information-coordonnees", {})).toBe(true);
   });
 
+  it("🔴 R-03 : l'annonce d'un challenge est une sollicitation soumise à l'opposition", async () => {
+    expect(estSollicitationSoumiseAOpposition("apporteur-challenge-annonce", {})).toBe(true);
+    oppositionFindUnique.mockResolvedValue({ id: "opp-1" });
+    const oppose = await verdictAvantEnvoi("oppose@exemple.fr", {
+      template: "apporteur-challenge-annonce",
+      marketing: false,
+      sollicitation: estSollicitationSoumiseAOpposition("apporteur-challenge-annonce", {}),
+    });
+    expect(oppose).toEqual({ retenu: true, motif: "oppose", depuis: null });
+  });
+
+  it("R-03 : un non-opposant reçoit l'annonce d'un challenge", async () => {
+    oppositionFindUnique.mockResolvedValue(null);
+    oppositionFindFirst.mockResolvedValue(null);
+    const v = await verdictAvantEnvoi("libre@exemple.fr", {
+      template: "apporteur-challenge-annonce",
+      marketing: false,
+      sollicitation: estSollicitationSoumiseAOpposition("apporteur-challenge-annonce", {}),
+    });
+    expect(v.retenu).toBe(false);
+  });
+
   it("l'ensemble des sollicitations n'a pas bougé", () => {
     expect([...GABARITS_SOLLICITATION_SOUMIS_A_OPPOSITION].sort()).toEqual([
       // 2026-12-08 : « après notre échange » et ses rappels J+3 / J+5.
       "apporteur-apres-echange",
+      // 2026-12-09 (R-03) : l'annonce d'un challenge honore l'opposition.
+      "apporteur-challenge-annonce",
+      "apporteur-declaration-accuse",
       "apporteur-demande-avis",
       "apporteur-invitation-appel",
       "apporteur-invitation-relance",
@@ -105,6 +130,9 @@ describe("estSollicitationSoumiseAOpposition — table de vérité", () => {
       "apporteur-issue-absent",
       // Pages collaborateurs (B3a1) : invitation et rappels de la page, sollicitation facultative.
       "apporteur-page-invitation",
+      // 2026-12-10 : lot 2 de la déclaration, information sur la réservation.
+      "apporteur-reservation-j10",
+      "apporteur-reservation-terminee",
       // 2026-12-04 — premier message à l'entreprise présentée : l'opposition le retient.
       "avis-demande-client",
       // Pages des collaborateurs, E7a : relances J+2 / J+7 d'une entreprise qui a écrit depuis une page.

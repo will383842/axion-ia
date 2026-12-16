@@ -16,7 +16,7 @@ import {
   modeleCarte,
 } from "@/features/apporteurs-reseau/carte-visite";
 import { lireContexteCarte } from "@/features/apporteurs-reseau/carte-visite-donnees";
-import { clePalette } from "@/features/apporteurs-reseau/carte-visite-palettes";
+import { apparenceCarte } from "@/features/apporteurs-reseau/carte-visite-palettes";
 import { rendreCartePdf, reponseCartePdf } from "@/features/apporteurs-reseau/carte-visite-pdf";
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-carte-visite";
@@ -73,11 +73,11 @@ export async function GET(
     const code = await assurerCodeCarte(dossier.id);
     if (!code) return introuvable();
     const ctx = await lireContexteCarte(dossier.id);
-    // « f » ou « m » de la fiche : choix verrouillé. Sinon, le choix de l'onglet (défaut « m »).
-    const accord = ctx.accordPage === "n" ? (q.get("accord") === "f" ? "f" : "m") : ctx.accordPage;
+    // Fiche (`presenteeComme`) > choix explicite de l'onglet (`accord=f|m`) > neutre.
+    const a = apparenceCarte(ctx, q.get("accord"));
     const modele = modeleCarte(identiteCarteDe(dossier), {
-      palette: clePalette(ctx.pageEnLigne, ctx.palette),
-      accord,
+      palette: a.cle,
+      accord: a.accord,
       pageEnLigne: ctx.pageEnLigne,
       urlQr: urlCarte(code),
     });

@@ -30,6 +30,7 @@ export const GROUPE_G7 = {
     "apporteur-pieces-a-renvoyer",
     "apporteur-photo-a-refaire",
     "apporteur-page-precisions",
+    "apporteur-page-refusee",
     "apporteur-page-invitation",
     "apporteur-dossier-refuse",
     "apporteur-dossier-a-verifier",
@@ -47,6 +48,11 @@ export const GROUPE_G7 = {
     "apporteur-compte-refuse",
     "apporteur-compte-expire",
     "apporteur-coordonnees-corrigees",
+    "apporteur-email-a-confirmer",
+    "apporteur-email-alerte-ancienne",
+    "apporteur-email-deja-utilisee",
+    "apporteur-email-change",
+    "apporteur-email-demande-bloquee",
     "apporteur-contrat-signe",
     "apporteur-presentation-recue",
     "apporteur-presentation-refusee",
@@ -67,6 +73,10 @@ export const GROUPE_G7 = {
     // Annonce d'un challenge (A2). Dettes : `nonMigre` et `salutationHorsOuverture` seulement, comme les 48 autres
     // gabarits du groupe (le châssis n'émet pas `data-destinataire` et sépare lui-même la salutation) ; aucune autre.
     "apporteur-challenge-annonce",
+    // Lot 2 de la déclaration : réservation d'une entreprise (trois gabarits, un fichier).
+    "apporteur-declaration-accuse",
+    "apporteur-reservation-j10",
+    "apporteur-reservation-terminee",
     "apporteur-avenant-propose",
     "apporteur-avenant-relance",
     "apporteur-avenant-enregistre",
@@ -100,6 +110,7 @@ export const GROUPE_G7 = {
       "apporteur-pieces-a-renvoyer",
       "apporteur-photo-a-refaire",
       "apporteur-page-precisions",
+      "apporteur-page-refusee",
       "apporteur-demande-via-page",
       "apporteur-page-invitation",
       "apporteur-dossier-refuse",
@@ -118,6 +129,11 @@ export const GROUPE_G7 = {
       "apporteur-compte-refuse",
       "apporteur-compte-expire",
       "apporteur-coordonnees-corrigees",
+      "apporteur-email-a-confirmer",
+      "apporteur-email-alerte-ancienne",
+      "apporteur-email-deja-utilisee",
+      "apporteur-email-change",
+      "apporteur-email-demande-bloquee",
       "apporteur-contrat-signe",
       "apporteur-presentation-recue",
       "apporteur-presentation-refusee",
@@ -140,6 +156,10 @@ export const GROUPE_G7 = {
       // Annonce d'un challenge (A2) : la seule dette est `nonMigre`, que le châssis ne sait pas encore lever
       // (`data-destinataire` n'est émis nulle part) ; aucune autre règle n'est violée.
       "apporteur-challenge-annonce",
+      // Lot 2 de la déclaration : mêmes deux dettes que tout gabarit apporteur (châssis : `data-destinataire`, salutation séparée).
+      "apporteur-declaration-accuse",
+      "apporteur-reservation-j10",
+      "apporteur-reservation-terminee",
       // F1a : mêmes deux dettes que tout gabarit apporteur (châssis : `data-destinataire`, salutation séparée).
       "apporteur-page-en-ligne",
       // 2026-12-08 : « après notre échange » — mêmes deux dettes que tout gabarit apporteur.
@@ -168,6 +188,7 @@ export const GROUPE_G7 = {
       "apporteur-pieces-a-renvoyer",
       "apporteur-photo-a-refaire",
       "apporteur-page-precisions",
+      "apporteur-page-refusee",
       "apporteur-demande-via-page",
       "apporteur-page-invitation",
       "apporteur-dossier-refuse",
@@ -185,6 +206,11 @@ export const GROUPE_G7 = {
       "apporteur-compte-refuse",
       "apporteur-compte-expire",
       "apporteur-coordonnees-corrigees",
+      "apporteur-email-a-confirmer",
+      "apporteur-email-alerte-ancienne",
+      "apporteur-email-deja-utilisee",
+      "apporteur-email-change",
+      "apporteur-email-demande-bloquee",
       "apporteur-contrat-signe",
       "apporteur-presentation-recue",
       "apporteur-presentation-refusee",
@@ -207,6 +233,10 @@ export const GROUPE_G7 = {
       // Annonce d'un challenge (A2) : comme tout gabarit apporteur, la salutation ouvre le corps ; le châssis de la
       // famille apporteur la sépare seul (« habillage commun »), ce que le cliquet mesure comme une dette.
       "apporteur-challenge-annonce",
+      // Lot 2 de la déclaration : mêmes deux dettes que tout gabarit apporteur (châssis : `data-destinataire`, salutation séparée).
+      "apporteur-declaration-accuse",
+      "apporteur-reservation-j10",
+      "apporteur-reservation-terminee",
       // F1a : mêmes deux dettes que tout gabarit apporteur (châssis : `data-destinataire`, salutation séparée).
       "apporteur-page-en-ligne",
       // 2026-12-08 : « après notre échange » — mêmes deux dettes que tout gabarit apporteur.

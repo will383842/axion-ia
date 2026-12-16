@@ -820,6 +820,12 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   //    déjà ouverte) ; la fiche n'est pas touchée. Une seule arête vers le service d'alertes.
   "src/features/admin-submissions/actions.ts",
   "src/features/dossier-client/__tests__/la-fiche-prospect-se-cree-toute-seule-depuis-une-demande.spec.ts",
+  // ── « Créer la fiche prospect » depuis un message (lot L1b, 13/12/2026) : le geste manuel passe par la
+  //    MÊME porte unique que le balayage (`assurerFicheDemande` → `crm/porte-client.ts`, aucune seconde
+  //    porte) et la MÊME garde d'écriture de la console que `actions.ts` (`_guards` : `requireAdminWrite`).
+  //    Une seule arête vers le domaine, l'action et son test. Nommés seuls.
+  "src/features/admin-submissions/fiche-prospect-action.ts",
+  "src/features/dossier-client/__tests__/creer-la-fiche-prospect-depuis-un-message.spec.ts",
   // ── Fiche client, lot B9 (29/10/2026) : « Préparer une relance » d'un devis envoyé. Une seule arête,
   //    la même que `actions.ts` : la garde d'écriture de la console et la trace d'audit
   //    (`_guards` : `requireAdminWrite`, `logQualiopiActivity`). L'action ne fait que garer un brouillon
@@ -879,6 +885,11 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // il n'importe que ce module du domaine, rien d'autre. Son test fait de même. Nommés seuls.
   "src/server/queue/workers/email-worker.ts",
   "src/server/queue/workers/__tests__/email-worker.sommeil.spec.ts",
+  // ── Fiche personne, lot L6 (13/12/2026) : l'état commercial (« fiche client liée », « à trancher »,
+  //    « aucune ») se lit par `fichesDeLAdresse` et `findClientById`, le même appariement par adresse que la
+  //    fiche message ci-dessus ; le recopier hors domaine créerait une seconde vérité sur « cette personne
+  //    est-elle déjà client ? ». N'importe que ce module du domaine. Nommé seul.
+  "src/app/[locale]/(admin)/[adminPrefix]/contacts/personne/[empreinte]/page.tsx",
 ]);
 
 /**

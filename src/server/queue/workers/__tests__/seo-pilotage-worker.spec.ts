@@ -107,6 +107,7 @@ describe("worker seo-pilotage", () => {
       "stats-exploration-gsc",
       "sondeur-robots",
       "alertes",
+      "etalonnage-marque",
     ]) {
       expect(await runSeoPilotageJob(job(t))).toEqual({
         issue: "saute",
@@ -392,27 +393,109 @@ describe("worker seo-pilotage", () => {
   });
 });
 
-describe("worker seo-pilotage — liens branchés (lot 21)", () => {
-  it("sources injectées + interrupteurs allumés : la tâche rend « fait »", async () => {
+describe("worker seo-pilotage — maillage par lots tournants (R9)", () => {
+  function rotation(plan: string[]) {
+    const st: { v: unknown } = { v: null };
+    const lirePage = vi.fn(async (c: string) => ({
+      statut: 200,
+      liens: c === "/fr" ? ["/fr/a"] : [],
+    }));
+    return {
+      st,
+      lirePage,
+      deps: {
+        lirePlan: async () => plan,
+        lirePage,
+        stockage: {
+          lire: async () => st.v,
+          ecrire: async (e: unknown) => {
+            st.v = e;
+          },
+        },
+      },
+    };
+  }
+
+  it("liensRotation injecté + interrupteurs allumés : passageLiens tourne et l'état est écrit", async () => {
     process.env.CONTENT_PILOTAGE_SEO = "true";
     process.env.LIENS_PILOTAGE_ENABLED = "true";
-    process.env.BING_WMT_API_KEY = "cle-de-test";
     try {
+      const x = rotation(["/fr", "/fr/a"]);
       const r = await lancer(job("liens"), tachePanelGeo as never, (async () => null) as never, {
-        sourcesLiens: {
-          lireGrapheInterne: async () => [
-            { chemin: "/", liens: ["/a"] },
-            { chemin: "/a", liens: [] },
-          ],
-          lireCsv: async () => null,
-          lireLiensEntrantsBing: async () => [{ page: "/a", liens: 2 }],
-        },
+        liensRotation: x.deps,
       });
       expect(r).toEqual({ issue: "fait", tache: "liens" });
+      expect(x.lirePage).toHaveBeenCalledTimes(2);
+      expect(x.st.v).not.toBeNull();
     } finally {
       delete process.env.CONTENT_PILOTAGE_SEO;
       delete process.env.LIENS_PILOTAGE_ENABLED;
-      delete process.env.BING_WMT_API_KEY;
     }
+  });
+
+  it("LIENS_PILOTAGE_ENABLED éteint : saute sans lire une page", async () => {
+    process.env.CONTENT_PILOTAGE_SEO = "true";
+    try {
+      const x = rotation(["/fr"]);
+      const r = await lancer(job("liens"), tachePanelGeo as never, (async () => null) as never, {
+        liensRotation: x.deps,
+      });
+      expect(r).toEqual({ issue: "saute", motif: "liens_eteint" });
+      expect(x.lirePage).not.toHaveBeenCalled();
+    } finally {
+      delete process.env.CONTENT_PILOTAGE_SEO;
+    }
+  });
+
+  it("liensRotation absent : « non branché »", async () => {
+    process.env.CONTENT_PILOTAGE_SEO = "true";
+    process.env.LIENS_PILOTAGE_ENABLED = "true";
+    try {
+      const r = await lancer(job("liens"), tachePanelGeo as never, (async () => null) as never, {});
+      expect(r).toEqual({ issue: "saute", motif: "non_branche" });
+    } finally {
+      delete process.env.CONTENT_PILOTAGE_SEO;
+      delete process.env.LIENS_PILOTAGE_ENABLED;
+    }
+  });
+});
+
+describe("worker seo-pilotage — compteur équipe (R22) indépendant du contrôle des images", () => {
+  const tacheControleImages = vi.fn();
+  const tacheCompteurEquipe = vi.fn();
+  beforeEach(() => {
+    process.env.CONTENT_PILOTAGE_SEO = "true";
+    tacheControleImages.mockReset();
+    tacheCompteurEquipe.mockReset();
+    tacheCompteurEquipe.mockResolvedValue({ issue: "saute", motif: "desactive" });
+    vi.doMock("@/server/seo-pilotage/images/tache", () => ({ tacheControleImages }));
+    vi.doMock("@/server/seo-pilotage/images/plans-images", () => ({
+      tacheControlePlansImages: vi.fn(async () => ({ issue: "saute", motif: "x" })),
+    }));
+    vi.doMock("@/server/seo-pilotage/empreintes", () => ({ tacheCompteurEquipe }));
+  });
+
+  it("contrôle des images éteint (saute) : le compteur est quand même appelé", async () => {
+    tacheControleImages.mockResolvedValue({ issue: "saute", motif: "desactive" });
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const r = await runSeoPilotageJob(job("controle-images"));
+    expect(r).toEqual({ issue: "saute", motif: "desactive" });
+    expect(tacheCompteurEquipe).toHaveBeenCalledTimes(1);
+  });
+
+  it("contrôle des images en échec : le compteur a déjà tourné", async () => {
+    tacheControleImages.mockRejectedValue(new Error("panne"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await runSeoPilotageJob(job("controle-images")).catch(() => {});
+    expect(tacheCompteurEquipe).toHaveBeenCalledTimes(1);
+  });
+
+  it("compteur en échec : le contrôle des images tourne quand même", async () => {
+    tacheCompteurEquipe.mockRejectedValue(new Error("panne"));
+    tacheControleImages.mockResolvedValue({ issue: "saute", motif: "desactive" });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    await runSeoPilotageJob(job("controle-images"));
+    expect(tacheControleImages).toHaveBeenCalledTimes(1);
   });
 });

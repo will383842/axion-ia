@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MONTREUIL_JUIGNE_COPY: VilleCopy = {
   pitchFr:
-    "Montreuil-Juigné (49), commune résidentielle en bords de Mayenne au nord-ouest d'Angers, accueille près de 7 800 habitants. Axion-IA y travaille avec les organisations du territoire : PME tertiaires, commerces, artisanat, professions libérales et services de proximité.",
+    "Montreuil-Juigné (49), commune résidentielle en bords de Mayenne au nord-ouest d'Angers, accueille près de 7 800 habitants. Axion-IA.com y travaille avec les organisations du territoire : PME tertiaires, commerces, artisanat, professions libérales et services de proximité.",
   pitchEn:
-    "Montreuil-Juigné (49), commune résidentielle en bords de Mayenne au nord-ouest d'Angers, accueille près de 7 800 habitants. Axion-IA y travaille avec les organisations du territoire : PME tertiaires, commerces, artisanat, professions libérales et services de proximité.",
+    "Montreuil-Juigné (49), commune résidentielle en bords de Mayenne au nord-ouest d'Angers, accueille près de 7 800 habitants. Axion-IA.com y travaille avec les organisations du territoire : PME tertiaires, commerces, artisanat, professions libérales et services de proximité.",
   directAnswerFr:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Montreuil-Juigné (49). Nous accompagnons les TPE, PME et indépendants de la rive nord-ouest angevine dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Montreuil-Juigné (49). Nous accompagnons les TPE, PME et indépendants de la rive nord-ouest angevine dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict.",
   directAnswerEn:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Montreuil-Juigné (49). Nous accompagnons les TPE, PME et indépendants de la rive nord-ouest angevine dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Montreuil-Juigné (49). Nous accompagnons les TPE, PME et indépendants de la rive nord-ouest angevine dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict.",
   seoHook: "commerce proximité & professions libérales",
   ecosystemFr:
     "Montreuil-Juigné est une commune résidentielle attractive en bords de Mayenne, à la porte nord-ouest d'Angers Loire Métropole. Tissu économique de proximité : commerces, professions libérales, PME services, artisanat BTP. Cadre de vie prisé entre vallée de la Mayenne et espaces verts.",
@@ -48,8 +48,8 @@ export const MONTREUIL_JUIGNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Montreuil-Juigné ?",
-      a: "Oui, Axion-IA intervient à Montreuil-Juigné et dans tout le nord-ouest angevin (Avrillé, Cantenay-Épinard, Feneu). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
+      q: "Axion-IA.com intervient-il à Montreuil-Juigné ?",
+      a: "Oui, Axion-IA.com intervient à Montreuil-Juigné et dans tout le nord-ouest angevin (Avrillé, Cantenay-Épinard, Feneu). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
     },
     {
       q: "Tarifs audit IA à Montreuil-Juigné  : quel budget prévoir ?",
@@ -61,7 +61,7 @@ export const MONTREUIL_JUIGNE_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs ciblez-vous à Montreuil-Juigné ?",
-      a: "Axion-IA accompagne tous types d'activités à Montreuil-Juigné : PME tertiaires, professions de santé, commerce de proximité, artisanat BTP et services à la personne. Pas de restriction sectorielle.",
+      a: "Axion-IA.com accompagne tous types d'activités à Montreuil-Juigné : PME tertiaires, professions de santé, commerce de proximité, artisanat BTP et services à la personne. Pas de restriction sectorielle.",
     },
     {
       q: "Comment se déroule une mission IA à Montreuil-Juigné ?",

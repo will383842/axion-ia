@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const TOURCOING_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA intervient à Tourcoing auprès des entreprises du textile, du commerce et des services IT. De Kiabi aux PME du Parc de la Marlière, nous accompagnons les dirigeants qui veulent automatiser leurs processus sans DSI interne ni budget surdimensionné.",
+    "Axion-IA.com intervient à Tourcoing auprès des entreprises du textile, du commerce et des services IT. De Kiabi aux PME du Parc de la Marlière, nous accompagnons les dirigeants qui veulent automatiser leurs processus sans DSI interne ni budget surdimensionné.",
   pitchEn:
-    "Axion-IA intervient à Tourcoing auprès des entreprises du textile, du commerce et des services IT. De Kiabi aux PME du Parc de la Marlière, nous accompagnons les dirigeants qui veulent automatiser leurs processus sans DSI interne ni budget surdimensionné.",
+    "Axion-IA.com intervient à Tourcoing auprès des entreprises du textile, du commerce et des services IT. De Kiabi aux PME du Parc de la Marlière, nous accompagnons les dirigeants qui veulent automatiser leurs processus sans DSI interne ni budget surdimensionné.",
   directAnswerFr:
-    "Tourcoing concentre près de 9 500 établissements actifs, avec une densité forte dans le textile-habillement et le commerce de détail — deux secteurs où les tâches répétitives (devis, relances, gestion fournisseurs) restent largement manuelles. Axion-IA réalise des audits et des implémentations IA sur site à Tourcoing, en s'appuyant sur une méthodologie structurée adaptée aux PME sans équipe IT dédiée. UP-TEX et Team2 illustrent la maturité sectorielle locale ; nos interventions s'y inscrivent sans détour.",
+    "Tourcoing concentre près de 9 500 établissements actifs, avec une densité forte dans le textile-habillement et le commerce de détail — deux secteurs où les tâches répétitives (devis, relances, gestion fournisseurs) restent largement manuelles. Axion-IA.com réalise des audits et des implémentations IA sur site à Tourcoing, en s'appuyant sur une méthodologie structurée adaptée aux PME sans équipe IT dédiée. UP-TEX et Team2 illustrent la maturité sectorielle locale ; nos interventions s'y inscrivent sans détour.",
   directAnswerEn:
-    "Tourcoing concentre près de 9 500 établissements actifs, avec une densité forte dans le textile-habillement et le commerce de détail — deux secteurs où les tâches répétitives (devis, relances, gestion fournisseurs) restent largement manuelles. Axion-IA réalise des audits et des implémentations IA sur site à Tourcoing, en s'appuyant sur une méthodologie structurée adaptée aux PME sans équipe IT dédiée. UP-TEX et Team2 illustrent la maturité sectorielle locale ; nos interventions s'y inscrivent sans détour.",
+    "Tourcoing concentre près de 9 500 établissements actifs, avec une densité forte dans le textile-habillement et le commerce de détail — deux secteurs où les tâches répétitives (devis, relances, gestion fournisseurs) restent largement manuelles. Axion-IA.com réalise des audits et des implémentations IA sur site à Tourcoing, en s'appuyant sur une méthodologie structurée adaptée aux PME sans équipe IT dédiée. UP-TEX et Team2 illustrent la maturité sectorielle locale ; nos interventions s'y inscrivent sans détour.",
   seoHook: "commerce détail & textile habillement",
   ecosystemFr:
     "Tourcoing abrite Kiabi, Auchan Retail et Bonduelle parmi ses grands groupes, ainsi que les pôles UP-TEX et Team2. L'IÉSEG School of Management et l'ESAAT forment chaque année des profils techniques et managériaux qui alimentent un tissu de PME industrielles et commerciales actif.",
@@ -51,7 +51,7 @@ export const TOURCOING_COPY: VilleCopy = {
   services: {
     interventions: {
       fr: {
-        hero: "Axion-IA intervient à Tourcoing pour des formations IA collectives sur site, calibrées pour les équipes du textile-habillement, du commerce de détail et des services IT du bassin. Williams intervient dans vos locaux — quartier de l'Union, Parc de la Marlière ou centre-ville — avec un principe simple : vos collaborateurs ne repartent pas avec des slides, mais avec des outils IA installés et configurés sur leur poste, prêts à servir dès le lendemain matin. Le format Formation 4 heures démarre à {{price:intervention-4h|flat}} pour 2 à 15 personnes ; les formats journée et deux jours couvrent les équipes plus larges. Contenu, vocabulaire et démos sont ajustés à votre métier tourquennois, sans session générique recyclée.",
+        hero: "Axion-IA.com intervient à Tourcoing pour des formations IA collectives sur site, calibrées pour les équipes du textile-habillement, du commerce de détail et des services IT du bassin. Williams intervient dans vos locaux — quartier de l'Union, Parc de la Marlière ou centre-ville — avec un principe simple : vos collaborateurs ne repartent pas avec des slides, mais avec des outils IA installés et configurés sur leur poste, prêts à servir dès le lendemain matin. Le format Formation 4 heures démarre à {{price:intervention-4h|flat}} pour 2 à 15 personnes ; les formats journée et deux jours couvrent les équipes plus larges. Contenu, vocabulaire et démos sont ajustés à votre métier tourquennois, sans session générique recyclée.",
         whyHere: [
           "Tourcoing concentre près de 9 500 établissements actifs, avec une forte densité dans le textile-habillement et le commerce de détail : deux secteurs où devis, relances et gestion fournisseurs restent largement manuels. Nos sessions ciblent précisément ces tâches répétitives.",
           "Le bassin Roubaix-Tourcoing est le berceau de la vente à distance (La Redoute, 3 Suisses) et reste un pôle e-commerce vivant avec Showroomprivé : nous formons les équipes catalogue, marketing et service client à automatiser la rédaction de fiches produit et le tri des demandes entrantes.",
@@ -115,7 +115,7 @@ export const TOURCOING_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure une formation Axion-IA à Tourcoing ?",
+            q: "Combien de temps dure une formation Axion-IA.com à Tourcoing ?",
             a: "Cela dépend du format. La Formation 4 heures tient sur une demi-journée ; les formations générale, par métier ou par secteur se déroulent sur une journée complète ou sur deux journées consécutives. La Conférence se cale sur une plénière. Pour un programme combinant plusieurs formats, le rythme est défini ensemble au cadrage.",
           },
           {
@@ -124,7 +124,7 @@ export const TOURCOING_COPY: VilleCopy = {
           },
           {
             q: "Les outils installés restent-ils utilisables après la session ?",
-            a: "Oui. Ce sont des comptes individuels (gratuits ou avec abonnement employé) sur des outils du marché, configurés pour le cas d'usage de chaque participant. Il n'y a pas de verrou Axion-IA : vous gardez la main et pouvez continuer à les utiliser et les faire évoluer en interne.",
+            a: "Oui. Ce sont des comptes individuels (gratuits ou avec abonnement employé) sur des outils du marché, configurés pour le cas d'usage de chaque participant. Il n'y a pas de verrou Axion-IA.com : vous gardez la main et pouvez continuer à les utiliser et les faire évoluer en interne.",
           },
           {
             q: "Pouvez-vous adapter le contenu à notre secteur, textile ou commerce ?",
@@ -136,10 +136,10 @@ export const TOURCOING_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Le créneau est garanti dès la confirmation de réservation. Les comptes et outils installés sont les vôtres : hébergement et usages restent sous votre contrôle, sans verrou Axion-IA et sans données transmises à des tiers sans accord explicite, conformément au RGPD. Si vos collaborateurs ne sont pas autonomes le lendemain matin sur les outils installés, une séance de remédiation vous est offerte. Le vocabulaire, les exemples et les démos sont ajustés à votre secteur tourquennois — textile, commerce, IT ou santé — sans session générique recyclée.",
+          "Le créneau est garanti dès la confirmation de réservation. Les comptes et outils installés sont les vôtres : hébergement et usages restent sous votre contrôle, sans verrou Axion-IA.com et sans données transmises à des tiers sans accord explicite, conformément au RGPD. Si vos collaborateurs ne sont pas autonomes le lendemain matin sur les outils installés, une séance de remédiation vous est offerte. Le vocabulaire, les exemples et les démos sont ajustés à votre secteur tourquennois — textile, commerce, IT ou santé — sans session générique recyclée.",
       },
       en: {
-        hero: "Axion-IA intervient à Tourcoing pour des formations IA collectives sur site, calibrées pour les équipes du textile-habillement, du commerce de détail et des services IT du bassin. Williams intervient dans vos locaux — quartier de l'Union, Parc de la Marlière ou centre-ville — avec un principe simple : vos collaborateurs ne repartent pas avec des slides, mais avec des outils IA installés et configurés sur leur poste, prêts à servir dès le lendemain matin. Le format Formation 4 heures démarre à {{price:intervention-4h|flat}} pour 2 à 15 personnes ; les formats journée et deux jours couvrent les équipes plus larges. Contenu, vocabulaire et démos sont ajustés à votre métier tourquennois, sans session générique recyclée.",
+        hero: "Axion-IA.com intervient à Tourcoing pour des formations IA collectives sur site, calibrées pour les équipes du textile-habillement, du commerce de détail et des services IT du bassin. Williams intervient dans vos locaux — quartier de l'Union, Parc de la Marlière ou centre-ville — avec un principe simple : vos collaborateurs ne repartent pas avec des slides, mais avec des outils IA installés et configurés sur leur poste, prêts à servir dès le lendemain matin. Le format Formation 4 heures démarre à {{price:intervention-4h|flat}} pour 2 à 15 personnes ; les formats journée et deux jours couvrent les équipes plus larges. Contenu, vocabulaire et démos sont ajustés à votre métier tourquennois, sans session générique recyclée.",
         whyHere: [
           "Tourcoing concentre près de 9 500 établissements actifs, avec une forte densité dans le textile-habillement et le commerce de détail : deux secteurs où devis, relances et gestion fournisseurs restent largement manuels. Nos sessions ciblent précisément ces tâches répétitives.",
           "Le bassin Roubaix-Tourcoing est le berceau de la vente à distance (La Redoute, 3 Suisses) et reste un pôle e-commerce vivant avec Showroomprivé : nous formons les équipes catalogue, marketing et service client à automatiser la rédaction de fiches produit et le tri des demandes entrantes.",
@@ -203,7 +203,7 @@ export const TOURCOING_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure une formation Axion-IA à Tourcoing ?",
+            q: "Combien de temps dure une formation Axion-IA.com à Tourcoing ?",
             a: "Cela dépend du format. La Formation 4 heures tient sur une demi-journée ; les formations générale, par métier ou par secteur se déroulent sur une journée complète ou sur deux journées consécutives. La Conférence se cale sur une plénière. Pour un programme combinant plusieurs formats, le rythme est défini ensemble au cadrage.",
           },
           {
@@ -212,7 +212,7 @@ export const TOURCOING_COPY: VilleCopy = {
           },
           {
             q: "Les outils installés restent-ils utilisables après la session ?",
-            a: "Oui. Ce sont des comptes individuels (gratuits ou avec abonnement employé) sur des outils du marché, configurés pour le cas d'usage de chaque participant. Il n'y a pas de verrou Axion-IA : vous gardez la main et pouvez continuer à les utiliser et les faire évoluer en interne.",
+            a: "Oui. Ce sont des comptes individuels (gratuits ou avec abonnement employé) sur des outils du marché, configurés pour le cas d'usage de chaque participant. Il n'y a pas de verrou Axion-IA.com : vous gardez la main et pouvez continuer à les utiliser et les faire évoluer en interne.",
           },
           {
             q: "Pouvez-vous adapter le contenu à notre secteur, textile ou commerce ?",
@@ -224,12 +224,12 @@ export const TOURCOING_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Le créneau est garanti dès la confirmation de réservation. Les comptes et outils installés sont les vôtres : hébergement et usages restent sous votre contrôle, sans verrou Axion-IA et sans données transmises à des tiers sans accord explicite, conformément au RGPD. Si vos collaborateurs ne sont pas autonomes le lendemain matin sur les outils installés, une séance de remédiation vous est offerte. Le vocabulaire, les exemples et les démos sont ajustés à votre secteur tourquennois — textile, commerce, IT ou santé — sans session générique recyclée.",
+          "Le créneau est garanti dès la confirmation de réservation. Les comptes et outils installés sont les vôtres : hébergement et usages restent sous votre contrôle, sans verrou Axion-IA.com et sans données transmises à des tiers sans accord explicite, conformément au RGPD. Si vos collaborateurs ne sont pas autonomes le lendemain matin sur les outils installés, une séance de remédiation vous est offerte. Le vocabulaire, les exemples et les démos sont ajustés à votre secteur tourquennois — textile, commerce, IT ou santé — sans session générique recyclée.",
       },
     },
     sitesWeb: {
       fr: {
-        hero: "Tourcoing est le berceau français de la vente à distance reconverti à l'ère du numérique : le bassin Roubaix-Tourcoing a vu naître la VPC (La Redoute, 3 Suisses) et héberge aujourd'hui Showroomprivé, un savoir-faire e-commerce de catalogue produit qui imprègne tout le tissu local. Sur les anciennes friches textiles du quartier de l'Union, le CETI (Centre Européen des Textiles Innovants) et Plaine Images — 150+ entreprises d'industries créatives et numériques — incarnent la même mutation : passer de l'usine à la plateforme. Axion-IA conçoit à Tourcoing des sites web et plateformes SaaS augmentés par l'IA pour ces deux mondes — e-commerçants et pure players, ateliers de textile technique (UTTI, Clubtex), studios créatifs et éditeurs de Plaine Images et du Fresnoy. Code sur mesure, UX/UI et mobile, e-commerce multi-CMS, hébergement UE/RGPD, zéro verrou éditeur.",
+        hero: "Tourcoing est le berceau français de la vente à distance reconverti à l'ère du numérique : le bassin Roubaix-Tourcoing a vu naître la VPC (La Redoute, 3 Suisses) et héberge aujourd'hui Showroomprivé, un savoir-faire e-commerce de catalogue produit qui imprègne tout le tissu local. Sur les anciennes friches textiles du quartier de l'Union, le CETI (Centre Européen des Textiles Innovants) et Plaine Images — 150+ entreprises d'industries créatives et numériques — incarnent la même mutation : passer de l'usine à la plateforme. Axion-IA.com conçoit à Tourcoing des sites web et plateformes SaaS augmentés par l'IA pour ces deux mondes — e-commerçants et pure players, ateliers de textile technique (UTTI, Clubtex), studios créatifs et éditeurs de Plaine Images et du Fresnoy. Code sur mesure, UX/UI et mobile, e-commerce multi-CMS, hébergement UE/RGPD, zéro verrou éditeur.",
         whyHere: [
           "Tourcoing-Roubaix est le berceau de la vente à distance (La Redoute, 3 Suisses) et un pôle e-commerce vivant (Showroomprivé) : nous y concevons des boutiques et plateformes produit à fort volume catalogue, avec recherche sémantique et recommandations IA branchées sur vos vraies fiches.",
           "Le quartier de l'Union concentre le CETI et des ateliers de textile technique (UTTI en filature laine, Clubtex en agrotextiles et textiles médicaux) : nous bâtissons des configurateurs produit, des portails B2B et des outils de génération de fiches techniques adaptés à ces process textile.",
@@ -315,7 +315,7 @@ export const TOURCOING_COPY: VilleCopy = {
           "Devis remis à partir de 24-48 h selon la complexité, avec un périmètre clair et sans coûts cachés. Code et contenus vous appartiennent intégralement : aucun verrou éditeur, votre site ou SaaS reste maintenable par vos équipes ou tout prestataire de la métropole lilloise. Hébergement en Union européenne conforme RGPD par défaut, on-premise sur demande. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'intégration IA — interfaces validées sur vos contenus réels avant développement, performances optimisées (Web Vitals), formation et documentation remises à la mise en ligne.",
       },
       en: {
-        hero: "Tourcoing is the cradle of French mail-order retail reborn in the digital era: the Roubaix-Tourcoing basin gave birth to distance selling (La Redoute, 3 Suisses) and today hosts Showroomprivé, a product-catalogue e-commerce expertise that runs through the whole local fabric. On the former textile brownfields of the Union district, CETI (European Centre for Innovative Textiles) and Plaine Images — 150+ creative and digital industry companies — embody the same shift: from factory to platform. In Tourcoing, Axion-IA designs AI-augmented websites and SaaS platforms for both worlds — e-merchants and pure players, technical-textile workshops (UTTI, Clubtex), creative studios and publishers of Plaine Images and Le Fresnoy. Custom code, UX/UI and mobile, multi-CMS e-commerce, EU/GDPR hosting, zero vendor lock-in.",
+        hero: "Tourcoing is the cradle of French mail-order retail reborn in the digital era: the Roubaix-Tourcoing basin gave birth to distance selling (La Redoute, 3 Suisses) and today hosts Showroomprivé, a product-catalogue e-commerce expertise that runs through the whole local fabric. On the former textile brownfields of the Union district, CETI (European Centre for Innovative Textiles) and Plaine Images — 150+ creative and digital industry companies — embody the same shift: from factory to platform. In Tourcoing, Axion-IA.com designs AI-augmented websites and SaaS platforms for both worlds — e-merchants and pure players, technical-textile workshops (UTTI, Clubtex), creative studios and publishers of Plaine Images and Le Fresnoy. Custom code, UX/UI and mobile, multi-CMS e-commerce, EU/GDPR hosting, zero vendor lock-in.",
         whyHere: [
           "Tourcoing-Roubaix is the cradle of distance selling (La Redoute, 3 Suisses) and a living e-commerce hub (Showroomprivé): here we build high-volume product stores and platforms, with semantic search and AI recommendations wired to your real catalogue entries.",
           "The Union district concentrates CETI and technical-textile workshops (UTTI in wool spinning, Clubtex in agrotextiles and medical textiles): we build product configurators, B2B portals and technical-datasheet generation tools tailored to these textile processes.",
@@ -422,7 +422,7 @@ export const TOURCOING_COPY: VilleCopy = {
     },
     {
       q: "Les données de mon entreprise tourquennoise sont-elles traitées en conformité RGPD ?",
-      a: "Oui. Axion-IA travaille exclusivement avec des solutions hébergées en Europe ou déployables on-premise. Aucune donnée client n'est transmise à des modèles tiers sans accord explicite. Pour les ETI multi-sites du bassin Lille-Tourcoing-Roubaix, nous documentons systématiquement les flux de données dans le cadre de la gouvernance IA.",
+      a: "Oui. Axion-IA.com travaille exclusivement avec des solutions hébergées en Europe ou déployables on-premise. Aucune donnée client n'est transmise à des modèles tiers sans accord explicite. Pour les ETI multi-sites du bassin Lille-Tourcoing-Roubaix, nous documentons systématiquement les flux de données dans le cadre de la gouvernance IA.",
     },
     {
       q: "L'accompagnement 1-to-1 dirigeant est-il adapté à un artisan ou TPE de Tourcoing ?",

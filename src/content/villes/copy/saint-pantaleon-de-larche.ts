@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_PANTALEON_DE_LARCHE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Pantaléon-de-Larche (19), commune du sud de l'agglomération briviste en Corrèze, à proximité de l'A20. Tissu TPE/PME artisanat, commerce de proximité, services, agriculture et BTP. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Saint-Pantaléon-de-Larche (19), commune du sud de l'agglomération briviste en Corrèze, à proximité de l'A20. Tissu TPE/PME artisanat, commerce de proximité, services, agriculture et BTP. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   pitchEn:
-    "Saint-Pantaléon-de-Larche (19), commune du sud de l'agglomération briviste en Corrèze, à proximité de l'A20. Tissu TPE/PME artisanat, commerce de proximité, services, agriculture et BTP. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Saint-Pantaléon-de-Larche (19), commune du sud de l'agglomération briviste en Corrèze, à proximité de l'A20. Tissu TPE/PME artisanat, commerce de proximité, services, agriculture et BTP. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pantaléon-de-Larche (19). Nous accompagnons TPE/PME de l'artisanat, du commerce, des services et de l'agriculture du sud de l'agglo briviste. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pantaléon-de-Larche (19). Nous accompagnons TPE/PME de l'artisanat, du commerce, des services et de l'agriculture du sud de l'agglo briviste. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pantaléon-de-Larche (19). Nous accompagnons TPE/PME de l'artisanat, du commerce, des services et de l'agriculture du sud de l'agglo briviste. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pantaléon-de-Larche (19). Nous accompagnons TPE/PME de l'artisanat, du commerce, des services et de l'agriculture du sud de l'agglo briviste. Audit sur place sur mesure.",
   ecosystemFr:
     "Saint-Pantaléon-de-Larche est une commune résidentielle et artisanale du sud de l'agglomération de Brive-la-Gaillarde, traversée par l'A20. Zones artisanales et d'activités, commerces de proximité, services, exploitations agricoles (noix, élevage) et BTP. Cadre de vie attractif entre vallées de la Corrèze et de la Vézère.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const SAINT_PANTALEON_DE_LARCHE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Pantaléon-de-Larche ?",
-      a: "Oui, Axion-IA intervient à Saint-Pantaléon-de-Larche et dans toute l'agglomération briviste.",
+      q: "Axion-IA.com intervient-il à Saint-Pantaléon-de-Larche ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Pantaléon-de-Larche et dans toute l'agglomération briviste.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Saint-Pantaléon-de-Larche  ?",

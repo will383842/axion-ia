@@ -52,6 +52,7 @@ function dossierPropre(
   },
   sur: Partial<DossierPage> = {},
   gardes: Partial<EtatGardes> = {},
+  fidelite: Partial<ResultatDossier["fidelite"]> = {},
 ): ResultatDossier {
   const titres = [
     { niveau: 1, texte: "Camille, collaboratrice Axion-IA.com à Lyon" },
@@ -100,6 +101,7 @@ function dossierPropre(
   };
   return {
     dossier,
+    fidelite: { redigees: {}, reponses: [], permis: ["Camille", "Lyon"], ...fidelite },
     empreinte: empreinteDe(dossier),
     etatGardes: etatPropre({ textesPersonne: Object.values(sections), ...gardes }),
   };
@@ -113,6 +115,7 @@ interface Scenario {
   arbitre: File;
   redaction: File;
   controle: File;
+  ecriture?: File;
 }
 const PROPRE_SPEC = JSON.stringify({ sections: {}, page: { codes: [] } });
 function specialiste(codes: Record<string, string[]>, page: string[] = []): string {
@@ -123,6 +126,7 @@ function specialiste(codes: Record<string, string[]>, page: string[] = []): stri
     page: { codes: page },
   });
 }
+const PROPRE_ECRITURE = JSON.stringify({ style: 5, naturel: 4, codes: [], precision: "" });
 const CONFIRME = JSON.stringify({ decision: "confirme", code: null, precision: "", reprise: [] });
 const reprise = (section: string, codes: string[]) =>
   JSON.stringify({ decision: "reprise", code: null, precision: "", reprise: [{ section, codes }] });
@@ -132,12 +136,13 @@ function modele(s: Scenario) {
   return vi.fn(async (a: AppelModele): Promise<ReponseModele> => {
     appels.push(a);
     let kind: keyof Scenario;
-    if (a.modele === "claude-opus-5-5") kind = "arbitre";
+    if (a.systeme.startsWith("Tu es relecteur d'écriture")) kind = "ecriture";
+    else if (a.modele === "claude-opus-5-5") kind = "arbitre";
     else if (a.systeme.startsWith("Tu es relecteur SEO")) kind = "seo";
     else if (a.systeme.startsWith("Tu es relecteur pour les réponses")) kind = "geo";
     else if (a.systeme.includes("CONSIGNES DE REPRISE")) kind = "redaction";
     else kind = "controle";
-    const file = s[kind];
+    const file = s[kind] ?? [PROPRE_ECRITURE];
     let r = file.length > 1 ? file.shift()! : file[0]!;
     if (r instanceof Error) throw r;
     if (kind === "redaction" && r === "AUTO") {
@@ -296,6 +301,78 @@ describe("examen d'une page (orchestrateur)", () => {
     expect(plafonds.enregistrerCout).not.toHaveBeenCalled();
   });
 
+  it("3b · lot 11 : plan local sans mot-clé dans la tête de page ⇒ seo_motcle_absent, jamais « prête »", async () => {
+    const b = fausseBase();
+    const { d } = deps(b, scenario(), [propre]);
+    d.planLocal = async () => ({
+      motsCles: ["plombier chauffagiste", "dépannage chaudière"],
+      angle: "Aider les artisans du bâtiment du Rhône à démarrer avec l'IA.",
+      villes: [],
+    });
+    await executerExamen(EXAMEN, d);
+    expect(JSON.stringify(b.examen["raisons"])).toContain("seo_motcle_absent");
+    expect(b.examen["verdict"]).not.toBe("prete");
+  });
+
+  it("3c · lot 11 : sans plan local, aucun contrôle local (l'examen est celui d'avant)", async () => {
+    const b = fausseBase();
+    const { d } = deps(b, scenario(), [propre]);
+    d.planLocal = async () => null;
+    await executerExamen(EXAMEN, d);
+    expect(JSON.stringify(b.examen["raisons"] ?? [])).not.toContain("seo_motcle");
+    expect(b.examen["verdict"]).toBe("prete");
+  });
+
+  it("3c bis · plan du cycle : analyseId null ⇒ aucun plan lu (même s'il en existe un ancien) ; identifiant ⇒ lecture bornée", async () => {
+    const planAncien = {
+      motsCles: ["plombier chauffagiste", "dépannage chaudière"],
+      angle: "Aider les artisans du bâtiment du Rhône à démarrer avec l'IA.",
+      villes: [],
+    };
+    const b1 = fausseBase();
+    const x1 = deps(b1, scenario(), [propre]);
+    const lire1 = vi.fn(async () => planAncien);
+    x1.d.planLocal = lire1;
+    await executerExamen(EXAMEN, x1.d, { analyseId: null });
+    expect(lire1).not.toHaveBeenCalled();
+    expect(JSON.stringify(b1.examen["raisons"] ?? [])).not.toContain("seo_motcle");
+    const b2 = fausseBase();
+    const x2 = deps(b2, scenario(), [propre]);
+    const lire2 = vi.fn(async (_m: string, _db: unknown, _analyseId?: string) => planAncien);
+    x2.d.planLocal = lire2;
+    await executerExamen(EXAMEN, x2.d, { analyseId: "an1" });
+    expect(lire2.mock.calls[0]![2]).toBe("an1");
+    expect(JSON.stringify(b2.examen["raisons"])).toContain("seo_motcle_absent");
+  });
+
+  it("3d · G3 : le contrôle du rendu est appelé avec la fiche examinée ; ses défauts sont journalisés, le verdict reste « prête »", async () => {
+    const b = fausseBase();
+    const { d } = deps(b, scenario(), [propre]);
+    const htmlRendu = vi.fn(async (_id: string) => ({
+      html: "<html><head><title>x</title></head><body><p>vide</p></body></html>",
+      url: "https://axion-ia.com/fr/equipe/camille-lyon",
+    }));
+    d.htmlRendu = htmlRendu;
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    await executerExamen(EXAMEN, d);
+    expect(htmlRendu).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls.flat().join(" ")).toContain("défaut(s) du rendu");
+    expect(b.examen["verdict"]).toBe("prete");
+    warn.mockRestore();
+  });
+
+  it("3e · G3 : un rendu qui plante est signalé (journal d'erreur), sans faire échouer l'examen", async () => {
+    const b = fausseBase();
+    const { d } = deps(b, scenario(), [propre]);
+    d.htmlRendu = async () => {
+      throw new Error("réseau");
+    };
+    const err = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    expect(await executerExamen(EXAMEN, d)).toBe("terminee");
+    expect(err).toHaveBeenCalled();
+    err.mockRestore();
+  });
+
   it("3 · tous propres ⇒ un tour, arbitre confirme ⇒ prête", async () => {
     const b = fausseBase();
     const { d, am } = deps(b, scenario(), [propre]);
@@ -330,6 +407,46 @@ describe("examen d'une page (orchestrateur)", () => {
     expect(b.examen["propositions"]).toEqual(["t-1"]);
     // tour 1 (SEO, GEO, arbitre) + reprise (rédaction, fidélité) + tour 2 (SEO, GEO, arbitre)
     expect(am.mock.calls.length).toBe(8);
+  });
+
+  it("4b · fidélité : un fait daté absent des réponses ⇒ code majeur, reprise ciblée, puis prête", async () => {
+    const b = fausseBase();
+    const s = scenario({ arbitre: [CONFIRME] });
+    const avecFait = () =>
+      dossierPropre(
+        undefined,
+        {},
+        {},
+        {
+          redigees: { presentation: "J'accompagne les artisans depuis 2019 à Lyon." },
+          reponses: ["J'accompagne les artisans à Lyon."],
+        },
+      );
+    const { d } = deps(b, s, [avecFait, (sur) => avecSurcharges(sur)]);
+    await executerExamen(EXAMEN, d);
+    expect(b.examen).toMatchObject({ verdict: "prete", reprises: 1 });
+    const redaction = appels.find((a) => a.systeme.includes("CONSIGNES DE REPRISE"))!;
+    expect(redaction.systeme).toContain("ne figure pas dans les réponses de la personne");
+    expect(redaction.message).toContain('id="presentation"');
+    expect(JSON.stringify(b.avis)).not.toContain("2019");
+  });
+
+  it("4c · fidélité, faux positif : un fait présent dans les réponses n'est pas bloqué", async () => {
+    const b = fausseBase();
+    const fidele = () =>
+      dossierPropre(
+        undefined,
+        {},
+        {},
+        {
+          redigees: { presentation: "J'accompagne les artisans depuis 2019 à Lyon." },
+          reponses: ["Depuis 2019, j'accompagne les artisans à Lyon."],
+        },
+      );
+    const { d } = deps(b, scenario(), [fidele]);
+    await executerExamen(EXAMEN, d);
+    expect(b.examen).toMatchObject({ verdict: "prete", reprises: 0 });
+    expect(appels.some((a) => a.systeme.includes("CONSIGNES DE REPRISE"))).toBe(false);
   });
 
   it("5 · le même code revient après la reprise ⇒ à refaire, sans_progres, une seule reprise", async () => {
@@ -721,5 +838,54 @@ describe("regard visuel de la photo (RED-4j)", () => {
     const images = avecVision(d, codesImage([]));
     await executerExamen(EXAMEN, d);
     expect(images).toHaveLength(0);
+  });
+
+  it("8 · relecture d'écriture éteinte par défaut ⇒ aucun appel, aucun avis « ecriture »", async () => {
+    const base = fausseBase();
+    const { d, am } = deps(base, scenario(), [propre]);
+    await executerExamen(EXAMEN, d);
+    expect(appels.some((a) => a.systeme.startsWith("Tu es relecteur d'écriture"))).toBe(false);
+    expect(am).toHaveBeenCalled();
+    expect(base.avis.some((a) => a["agent"] === "ecriture")).toBe(false);
+  });
+
+  it("9 · relecture d'écriture allumée ⇒ avis écrit, verdict transmis à l'arbitre, décision inchangée", async () => {
+    const base = fausseBase();
+    const { d } = deps(
+      base,
+      scenario({
+        ecriture: [
+          JSON.stringify({
+            style: 2,
+            naturel: 3,
+            codes: ["ecr_formule_creuse"],
+            precision: "Formules creuses.",
+          }),
+        ],
+      }),
+      [propre],
+    );
+    d.relectureEcritureActive = async () => true;
+    await executerExamen(EXAMEN, d);
+    const e = appels.find((a) => a.systeme.startsWith("Tu es relecteur d'écriture"))!;
+    expect(e.modele).not.toBe("claude-sonnet-5-5");
+    const arb = appels.find((a) => a.systeme.startsWith("Tu es l'arbitre"))!;
+    expect(arb.message).toContain("<relecture_ecriture>");
+    expect(arb.message).toContain("ecr_formule_creuse");
+    const ligne = base.avis.find((a) => a["agent"] === "ecriture")!;
+    expect(ligne["rendu"]).toBe(true);
+    expect(ligne["codes"]).toEqual({ page: ["ecr_formule_creuse"] });
+    expect(base.examen["verdict"]).toBe("prete");
+  });
+
+  it("10 · panne de la relecture d'écriture ⇒ examen mené à terme sans elle", async () => {
+    const base = fausseBase();
+    const { d } = deps(base, scenario({ ecriture: [new ErreurModele("delai")] }), [propre]);
+    d.relectureEcritureActive = async () => true;
+    await executerExamen(EXAMEN, d);
+    const arb = appels.find((a) => a.systeme.startsWith("Tu es l'arbitre"))!;
+    expect(arb.message).not.toContain("<relecture_ecriture>");
+    expect(base.avis.find((a) => a["agent"] === "ecriture")!["rendu"]).toBe(false);
+    expect(base.examen["verdict"]).toBe("prete");
   });
 });

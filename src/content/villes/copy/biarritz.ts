@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BIARRITZ_COPY: VilleCopy = {
   pitchFr:
-    "Biarritz (64), station balnéaire emblématique de la Côte basque, vit du tourisme haut de gamme, de la thalassothérapie, de l'hôtellerie de luxe, de l'événementiel et de la culture surf. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME biarrotes, les ETI en complément.",
+    "Biarritz (64), station balnéaire emblématique de la Côte basque, vit du tourisme haut de gamme, de la thalassothérapie, de l'hôtellerie de luxe, de l'événementiel et de la culture surf. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME biarrotes, les ETI en complément.",
   pitchEn:
-    "Biarritz (64), station balnéaire emblématique de la Côte basque, vit du tourisme haut de gamme, de la thalassothérapie, de l'hôtellerie de luxe, de l'événementiel et de la culture surf. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME biarrotes, les ETI en complément.",
+    "Biarritz (64), station balnéaire emblématique de la Côte basque, vit du tourisme haut de gamme, de la thalassothérapie, de l'hôtellerie de luxe, de l'événementiel et de la culture surf. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME biarrotes, les ETI en complément.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Biarritz et dans tout le BAB (Bayonne-Anglet-Biarritz). Nous accompagnons en priorité les TPE et PME locales — hôtels et palaces, centres de thalasso, restaurants, agences événementielles, boutiques et écoles de surf — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Biarritz et dans tout le BAB (Bayonne-Anglet-Biarritz). Nous accompagnons en priorité les TPE et PME locales — hôtels et palaces, centres de thalasso, restaurants, agences événementielles, boutiques et écoles de surf — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Biarritz et dans tout le BAB (Bayonne-Anglet-Biarritz). Nous accompagnons en priorité les TPE et PME locales — hôtels et palaces, centres de thalasso, restaurants, agences événementielles, boutiques et écoles de surf — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Biarritz et dans tout le BAB (Bayonne-Anglet-Biarritz). Nous accompagnons en priorité les TPE et PME locales — hôtels et palaces, centres de thalasso, restaurants, agences événementielles, boutiques et écoles de surf — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   seoHook: "tourisme premium, thalasso & surf",
   ecosystemFr:
     "Biarritz concentre une économie de services tournée vers le tourisme premium : hôtellerie de luxe, thalassothérapie, restauration, événementiel et commerces, complétée par l'écosystème surf. Le tissu est dominé par les TPE et PME saisonnières, avec quelques ETI hôtelières.",
@@ -53,7 +53,7 @@ export const BIARRITZ_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Biarritz des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, moteur de réservation directe, chatbot RAG multilingue FR/EN/ES ancré sur vos contenus, recherche sémantique, agents et automatisations. Calibré pour une station de la Côte basque où l'économie vit du tourisme premium, de l'hôtellerie de luxe et des palaces comme l'Hôtel du Palais ou le Sofitel Le Miramar, de la thalassothérapie, de la restauration autour des Halles de Biarritz, de l'événementiel et de l'écosystème surf né sur la Côte des Basques. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Biarritz et dans tout le BAB, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Biarritz des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, moteur de réservation directe, chatbot RAG multilingue FR/EN/ES ancré sur vos contenus, recherche sémantique, agents et automatisations. Calibré pour une station de la Côte basque où l'économie vit du tourisme premium, de l'hôtellerie de luxe et des palaces comme l'Hôtel du Palais ou le Sofitel Le Miramar, de la thalassothérapie, de la restauration autour des Halles de Biarritz, de l'événementiel et de l'écosystème surf né sur la Côte des Basques. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Biarritz et dans tout le BAB, itérations à distance.",
         whyHere: [
           "L'hôtellerie de luxe et les palaces structurent l'offre biarrote — Hôtel du Palais sur la Grande Plage, Sofitel Le Miramar, Regina face au phare : on construit des sites de réservation directe avec yield, conciergerie augmentée par chatbot et gestion automatisée des avis, pour reprendre la main sur les commissions des plateformes OTA et valoriser une marque haut de gamme.",
           "Clientèle internationale et frontière espagnole à 30 min via l'aéroport de Biarritz-Pays basque : nos chatbots RAG et agents conversationnels sont multilingues FR/EN/ES par défaut, pensés pour les restaurants du quartier Saint-Charles, les boutiques du centre-ville et les écoles de surf de la Côte des Basques qui accueillent une clientèle européenne et transfrontalière toute l'année.",
@@ -110,7 +110,7 @@ export const BIARRITZ_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs régionaux et les enseignes du tourisme, du bien-être et du retail premium : refonte de plateformes de réservation et de vente, design system, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs régionaux et les enseignes du tourisme, du bien-être et du retail premium : refonte de plateformes de réservation et de vente, design system, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const BIARRITZ_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison estivale sur la Côte basque. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in, aucun abonnement imposé. Solution transférable à tout prestataire local du Pays basque ou de Nouvelle-Aquitaine, ou reprise en interne par vos équipes après transfert de compétences.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Biarritz des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, moteur de réservation directe, chatbot RAG multilingue FR/EN/ES ancré sur vos contenus, recherche sémantique, agents et automatisations. Calibré pour une station de la Côte basque où l'économie vit du tourisme premium, de l'hôtellerie de luxe et des palaces comme l'Hôtel du Palais ou le Sofitel Le Miramar, de la thalassothérapie, de la restauration autour des Halles de Biarritz, de l'événementiel et de l'écosystème surf né sur la Côte des Basques. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Biarritz et dans tout le BAB, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Biarritz des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, moteur de réservation directe, chatbot RAG multilingue FR/EN/ES ancré sur vos contenus, recherche sémantique, agents et automatisations. Calibré pour une station de la Côte basque où l'économie vit du tourisme premium, de l'hôtellerie de luxe et des palaces comme l'Hôtel du Palais ou le Sofitel Le Miramar, de la thalassothérapie, de la restauration autour des Halles de Biarritz, de l'événementiel et de l'écosystème surf né sur la Côte des Basques. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Biarritz et dans tout le BAB, itérations à distance.",
         whyHere: [
           "L'hôtellerie de luxe et les palaces structurent l'offre biarrote — Hôtel du Palais sur la Grande Plage, Sofitel Le Miramar, Regina face au phare : on construit des sites de réservation directe avec yield, conciergerie augmentée par chatbot et gestion automatisée des avis, pour reprendre la main sur les commissions des plateformes OTA et valoriser une marque haut de gamme.",
           "Clientèle internationale et frontière espagnole à 30 min via l'aéroport de Biarritz-Pays basque : nos chatbots RAG et agents conversationnels sont multilingues FR/EN/ES par défaut, pensés pour les restaurants du quartier Saint-Charles, les boutiques du centre-ville et les écoles de surf de la Côte des Basques qui accueillent une clientèle européenne et transfrontalière toute l'année.",
@@ -196,7 +196,7 @@ export const BIARRITZ_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs régionaux et les enseignes du tourisme, du bien-être et du retail premium : refonte de plateformes de réservation et de vente, design system, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs régionaux et les enseignes du tourisme, du bien-être et du retail premium : refonte de plateformes de réservation et de vente, design system, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -229,8 +229,8 @@ export const BIARRITZ_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Biarritz et dans le BAB ?",
-      a: "Oui, Axion-IA se déplace sur site à Biarritz, Anglet, Bayonne et sur toute la Côte basque. Nous accompagnons en priorité les TPE et PME, puis les ETI en complément.",
+      q: "Axion-IA.com intervient-il à Biarritz et dans le BAB ?",
+      a: "Oui, Axion-IA.com se déplace sur site à Biarritz, Anglet, Bayonne et sur toute la Côte basque. Nous accompagnons en priorité les TPE et PME, puis les ETI en complément.",
     },
     {
       q: "Travaillez-vous avec les hôtels et palaces de Biarritz ?",
@@ -245,7 +245,7 @@ export const BIARRITZ_COPY: VilleCopy = {
       a: "Oui. Nous calibrons les outils sur les pics de saison : réponses automatiques 24/7, montée en charge des réservations et reporting de remplissage, sans recruter en urgence.",
     },
     {
-      q: "Faut-il être une grande structure pour travailler avec Axion-IA à Biarritz ?",
+      q: "Faut-il être une grande structure pour travailler avec Axion-IA.com à Biarritz ?",
       a: "Non. Notre priorité, ce sont les TPE et PME du tourisme local. Un Audit sur place à tarif public permet de démarrer petit, avec un ROI quantifié avant tout engagement.",
     },
     {

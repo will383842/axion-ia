@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MAUGES_SUR_LOIRE_COPY: VilleCopy = {
   pitchFr:
-    "Mauges-sur-Loire (49), commune nouvelle de plus de 18 600 habitants dans les Mauges en Maine-et-Loire, borde la Loire face à Ancenis. Regroupe Saint-Florent-le-Vieil, Le Marillais, La Pommeraye, Montjean-sur-Loire et autres. Tissu PME industrielles, TPE artisanales, exploitations agricoles et viticoles, commerces. Axion-IA y intervient pour tous types d'activités des Mauges.",
+    "Mauges-sur-Loire (49), commune nouvelle de plus de 18 600 habitants dans les Mauges en Maine-et-Loire, borde la Loire face à Ancenis. Regroupe Saint-Florent-le-Vieil, Le Marillais, La Pommeraye, Montjean-sur-Loire et autres. Tissu PME industrielles, TPE artisanales, exploitations agricoles et viticoles, commerces. Axion-IA.com y intervient pour tous types d'activités des Mauges.",
   pitchEn:
-    "Mauges-sur-Loire (49), commune nouvelle de plus de 18 600 habitants dans les Mauges en Maine-et-Loire, borde la Loire face à Ancenis. Regroupe Saint-Florent-le-Vieil, Le Marillais, La Pommeraye, Montjean-sur-Loire et autres. Tissu PME industrielles, TPE artisanales, exploitations agricoles et viticoles, commerces. Axion-IA y intervient pour tous types d'activités des Mauges.",
+    "Mauges-sur-Loire (49), commune nouvelle de plus de 18 600 habitants dans les Mauges en Maine-et-Loire, borde la Loire face à Ancenis. Regroupe Saint-Florent-le-Vieil, Le Marillais, La Pommeraye, Montjean-sur-Loire et autres. Tissu PME industrielles, TPE artisanales, exploitations agricoles et viticoles, commerces. Axion-IA.com y intervient pour tous types d'activités des Mauges.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mauges-sur-Loire (49). Nous accompagnons tous types d'activités : PME industrielles et manufacturières des Mauges, TPE artisans BTP, exploitations agricoles et viticoles (coteaux-d'ancenis), commerçants, professionnels de santé et services aux entreprises du val de Loire angevin. Audit sur place accessible.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mauges-sur-Loire (49). Nous accompagnons tous types d'activités : PME industrielles et manufacturières des Mauges, TPE artisans BTP, exploitations agricoles et viticoles (coteaux-d'ancenis), commerçants, professionnels de santé et services aux entreprises du val de Loire angevin. Audit sur place accessible.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mauges-sur-Loire (49). Nous accompagnons tous types d'activités : PME industrielles et manufacturières des Mauges, TPE artisans BTP, exploitations agricoles et viticoles (coteaux-d'ancenis), commerçants, professionnels de santé et services aux entreprises du val de Loire angevin. Audit sur place accessible.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mauges-sur-Loire (49). Nous accompagnons tous types d'activités : PME industrielles et manufacturières des Mauges, TPE artisans BTP, exploitations agricoles et viticoles (coteaux-d'ancenis), commerçants, professionnels de santé et services aux entreprises du val de Loire angevin. Audit sur place accessible.",
   seoHook: "TPE & PME Maine-et-Loire",
   ecosystemFr:
     "Mauges-sur-Loire est la commune nouvelle la plus peuplée des Mauges, née de la fusion de 8 communes dont Saint-Florent-le-Vieil et Montjean-sur-Loire. L'économie repose sur un tissu industriel dense (héritage manufacturier des Mauges : textile, métallurgie, agroalimentaire), les exploitations agricoles et viticoles (coteaux-d'ancenis), l'artisanat BTP et les commerces de bourg. Pôle touristique Loire avec l'abbaye de Saint-Florent-le-Vieil.",
@@ -48,8 +48,8 @@ export const MAUGES_SUR_LOIRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Mauges-sur-Loire et dans les Mauges ?",
-      a: "Oui, Axion-IA intervient à Mauges-sur-Loire et dans toutes les Mauges (Beaupréau-en-Mauges, Chemillé-en-Anjou, Montrevault-sur-Èvre, Orée d'Anjou). Nos consultants se déplacent sur site pour accompagner PME industrielles, TPE artisans et exploitants agricoles.",
+      q: "Axion-IA.com intervient-il à Mauges-sur-Loire et dans les Mauges ?",
+      a: "Oui, Axion-IA.com intervient à Mauges-sur-Loire et dans toutes les Mauges (Beaupréau-en-Mauges, Chemillé-en-Anjou, Montrevault-sur-Èvre, Orée d'Anjou). Nos consultants se déplacent sur site pour accompagner PME industrielles, TPE artisans et exploitants agricoles.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une PME industrielle des Mauges ?",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_PONTET_COPY: VilleCopy = {
   pitchFr:
-    "Le Pontet (84), commune limitrophe nord d'Avignon dans l'agglomération du Grand Avignon, conjugue zones commerciales majeures (Auchan Avignon-Nord, retail park), tissu logistique et fonctions résidentielles péri-urbaines. TPE artisans, PME commerce de gros et logistique, services aux entreprises, professions libérales et commerces de proximité dans un bassin de 18 000 habitants au cœur du pôle économique avignonnais. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Le Pontet (84), commune limitrophe nord d'Avignon dans l'agglomération du Grand Avignon, conjugue zones commerciales majeures (Auchan Avignon-Nord, retail park), tissu logistique et fonctions résidentielles péri-urbaines. TPE artisans, PME commerce de gros et logistique, services aux entreprises, professions libérales et commerces de proximité dans un bassin de 18 000 habitants au cœur du pôle économique avignonnais. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Le Pontet (84), commune limitrophe nord d'Avignon dans l'agglomération du Grand Avignon, conjugue zones commerciales majeures (Auchan Avignon-Nord, retail park), tissu logistique et fonctions résidentielles péri-urbaines. TPE artisans, PME commerce de gros et logistique, services aux entreprises, professions libérales et commerces de proximité dans un bassin de 18 000 habitants au cœur du pôle économique avignonnais. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Le Pontet (84), commune limitrophe nord d'Avignon dans l'agglomération du Grand Avignon, conjugue zones commerciales majeures (Auchan Avignon-Nord, retail park), tissu logistique et fonctions résidentielles péri-urbaines. TPE artisans, PME commerce de gros et logistique, services aux entreprises, professions libérales et commerces de proximité dans un bassin de 18 000 habitants au cœur du pôle économique avignonnais. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Pontet (84). Nous accompagnons TPE artisans, PME commerce de gros, logistique, services aux entreprises, professions libérales et commerces de l'agglomération d'Avignon. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Pontet (84). Nous accompagnons TPE artisans, PME commerce de gros, logistique, services aux entreprises, professions libérales et commerces de l'agglomération d'Avignon. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Pontet (84). Nous accompagnons TPE artisans, PME commerce de gros, logistique, services aux entreprises, professions libérales et commerces de l'agglomération d'Avignon. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Pontet (84). Nous accompagnons TPE artisans, PME commerce de gros, logistique, services aux entreprises, professions libérales et commerces de l'agglomération d'Avignon. Audit sur place sur mesure.",
   seoHook: "commerce détail & commerce gros",
   ecosystemFr:
     "Le Pontet est positionnée immédiatement au nord d'Avignon, à la jonction A7/N7, dans l'agglomération du Grand Avignon. Commune dont l'activité économique repose sur les zones commerciales (Auchan Avignon-Nord, retail park), la logistique et le commerce de gros, les TPE artisans (BTP, services), PME tertiaires, professions libérales et commerces de proximité. Bassin d'emploi intégré au pôle avignonnais.",
@@ -48,8 +48,8 @@ export const LE_PONTET_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Pontet et dans l'agglomération d'Avignon ?",
-      a: "Oui, Axion-IA intervient au Pontet et dans tout le Grand Avignon (Avignon, Sorgues, Vedène, Bédarrides, Morières-lès-Avignon, Entraigues-sur-la-Sorgue).",
+      q: "Axion-IA.com intervient-il au Pontet et dans l'agglomération d'Avignon ?",
+      a: "Oui, Axion-IA.com intervient au Pontet et dans tout le Grand Avignon (Avignon, Sorgues, Vedène, Bédarrides, Morières-lès-Avignon, Entraigues-sur-la-Sorgue).",
     },
     {
       q: "Quel est le tarif d'un audit IA au Pontet ?",

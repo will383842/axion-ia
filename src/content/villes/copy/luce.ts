@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LUCE_COPY: VilleCopy = {
   pitchFr:
-    "Lucé (28), commune d'Eure-et-Loir dans l'agglomération de Chartres, est un pôle économique péri-urbain dynamique avec plusieurs zones d'activités et commerciales structurantes. Tissu TPE/PME tertiaires, commerces zones commerciales, PME logistique, services aux entreprises. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Lucé (28), commune d'Eure-et-Loir dans l'agglomération de Chartres, est un pôle économique péri-urbain dynamique avec plusieurs zones d'activités et commerciales structurantes. Tissu TPE/PME tertiaires, commerces zones commerciales, PME logistique, services aux entreprises. Axion-IA.com répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Lucé (28), commune d'Eure-et-Loir dans l'agglomération de Chartres, est un pôle économique péri-urbain dynamique avec plusieurs zones d'activités et commerciales structurantes. Tissu TPE/PME tertiaires, commerces zones commerciales, PME logistique, services aux entreprises. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Lucé (28), commune d'Eure-et-Loir dans l'agglomération de Chartres, est un pôle économique péri-urbain dynamique avec plusieurs zones d'activités et commerciales structurantes. Tissu TPE/PME tertiaires, commerces zones commerciales, PME logistique, services aux entreprises. Axion-IA.com répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lucé (28). Nous accompagnons tous types d'activités : TPE/PME tertiaires agglomération Chartres, commerces zones commerciales, PME logistique, services aux entreprises du bassin chartrain.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lucé (28). Nous accompagnons tous types d'activités : TPE/PME tertiaires agglomération Chartres, commerces zones commerciales, PME logistique, services aux entreprises du bassin chartrain.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lucé (28). Nous accompagnons tous types d'activités : TPE/PME tertiaires agglomération Chartres, commerces zones commerciales, PME logistique, services aux entreprises du bassin chartrain.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lucé (28). Nous accompagnons tous types d'activités : TPE/PME tertiaires agglomération Chartres, commerces zones commerciales, PME logistique, services aux entreprises du bassin chartrain.",
   seoHook: "tertiaires & commerce zones",
   ecosystemFr:
     "Lucé est un pôle péri-urbain de l'agglomération Chartres (Eure-et-Loir), porté par ses zones d'activités et commerciales. Tissu TPE/PME tertiaires, enseignes commerciales, PME logistique et distribution, services aux entreprises, industrie légère.",
@@ -48,8 +48,8 @@ export const LUCE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Lucé et agglomération Chartres ?",
-      a: "Oui, Axion-IA intervient à Lucé et toute l'agglomération de Chartres (Mainvilliers, Lèves, Luisant). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Lucé et agglomération Chartres ?",
+      a: "Oui, Axion-IA.com intervient à Lucé et toute l'agglomération de Chartres (Mainvilliers, Lèves, Luisant). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les TPE/PME tertiaires de Lucé ?",
@@ -64,7 +64,7 @@ export const LUCE_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Optimisation tournées, classification colis, prévision demande.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Lucé ?",
+      q: "Comment se déroule une mission Axion-IA.com à Lucé ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

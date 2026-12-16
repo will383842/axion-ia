@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MILLAU_COPY: VilleCopy = {
   pitchFr:
-    "Millau, dans l'Aveyron, est mondialement connue pour son Viaduc et pour son savoir-faire historique de la ganterie et de la mégisserie du cuir, au pied des grands causses et à deux pas du plateau du Roquefort. Son économie mêle artisanat d'excellence, tourisme de plein air, commerces et services. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME de ce bassin pour automatiser leurs tâches administratives et libérer du temps, avec un ROI mesurable.",
+    "Millau, dans l'Aveyron, est mondialement connue pour son Viaduc et pour son savoir-faire historique de la ganterie et de la mégisserie du cuir, au pied des grands causses et à deux pas du plateau du Roquefort. Son économie mêle artisanat d'excellence, tourisme de plein air, commerces et services. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME de ce bassin pour automatiser leurs tâches administratives et libérer du temps, avec un ROI mesurable.",
   pitchEn:
-    "Millau, dans l'Aveyron, est mondialement connue pour son Viaduc et pour son savoir-faire historique de la ganterie et de la mégisserie du cuir, au pied des grands causses et à deux pas du plateau du Roquefort. Son économie mêle artisanat d'excellence, tourisme de plein air, commerces et services. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME de ce bassin pour automatiser leurs tâches administratives et libérer du temps, avec un ROI mesurable.",
+    "Millau, dans l'Aveyron, est mondialement connue pour son Viaduc et pour son savoir-faire historique de la ganterie et de la mégisserie du cuir, au pied des grands causses et à deux pas du plateau du Roquefort. Son économie mêle artisanat d'excellence, tourisme de plein air, commerces et services. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME de ce bassin pour automatiser leurs tâches administratives et libérer du temps, avec un ROI mesurable.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Millau (12, Aveyron). Nous accompagnons en priorité les TPE puis les PME du bassin millavois : ateliers de ganterie et maroquinerie, acteurs du tourisme et des sports de pleine nature, commerces, hôtellerie-restauration et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Millau (12, Aveyron). Nous accompagnons en priorité les TPE puis les PME du bassin millavois : ateliers de ganterie et maroquinerie, acteurs du tourisme et des sports de pleine nature, commerces, hôtellerie-restauration et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Millau (12, Aveyron). Nous accompagnons en priorité les TPE puis les PME du bassin millavois : ateliers de ganterie et maroquinerie, acteurs du tourisme et des sports de pleine nature, commerces, hôtellerie-restauration et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Millau (12, Aveyron). Nous accompagnons en priorité les TPE puis les PME du bassin millavois : ateliers de ganterie et maroquinerie, acteurs du tourisme et des sports de pleine nature, commerces, hôtellerie-restauration et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
   seoHook: "ganterie cuir & tourisme causses",
   ecosystemFr:
     "Millau conjugue un patrimoine artisanal rare, la ganterie et la mégisserie du cuir, avec une forte économie touristique portée par le Viaduc, les gorges du Tarn et les sports de pleine nature. Le voisinage du plateau de Roquefort ajoute une dimension agroalimentaire reconnue. Ce tissu de TPE et PME, ateliers de maroquinerie, hôtels, restaurants et commerces, gère beaucoup de saisonnalité, de commandes et de relances : autant de processus que l'IA opérationnelle peut fiabiliser et automatiser.",
@@ -53,7 +53,7 @@ export const MILLAU_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Millau, dans l'Aveyron, des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour un bassin où cohabitent le savoir-faire rare de la ganterie et de la mégisserie du cuir — illustré par une maison comme Causse Gantier, gantier depuis 1892 et membre des Métiers d'art de Chanel —, une économie touristique portée par le Viaduc et les gorges du Tarn, et le terroir voisin du Roquefort. Devis ferme à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Lancement en présentiel à Millau, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Millau, dans l'Aveyron, des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour un bassin où cohabitent le savoir-faire rare de la ganterie et de la mégisserie du cuir — illustré par une maison comme Causse Gantier, gantier depuis 1892 et membre des Métiers d'art de Chanel —, une économie touristique portée par le Viaduc et les gorges du Tarn, et le terroir voisin du Roquefort. Devis ferme à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Lancement en présentiel à Millau, itérations à distance.",
         whyHere: [
           "Ganterie et maroquinerie d'excellence : des ateliers millavois comme Causse Gantier, gantier depuis 1892 et entré dans les Métiers d'art de Chanel en 2012, vendent à des maisons de luxe et à une clientèle internationale exigeante. Terrain idéal pour des vitrines e-commerce sur mesure, des configurateurs produit (cuir, coloris, taille) et un suivi de commande et des relances automatisés par l'IA.",
           "Économie touristique très saisonnière autour du Viaduc de Millau, des gorges du Tarn, du Larzac et des sports de pleine nature (parapente du Puech d'Andan, canoë, via ferrata) : nos chatbots et moteurs de réservation directe sont multilingues par défaut, calibrés pour l'hôtellerie, la restauration et les bases de loisirs qui absorbent les pics d'été et la fréquentation de l'aire du Viaduc.",
@@ -110,7 +110,7 @@ export const MILLAU_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs et donneurs d'ordre régionaux : refonte de plateformes, design system, gouvernance data, équipe dédiée Axion-IA en mode produit sur le long terme.",
+              "Programmes pluriannuels pour les grands employeurs et donneurs d'ordre régionaux : refonte de plateformes, design system, gouvernance data, équipe dédiée Axion-IA.com en mode produit sur le long terme.",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const MILLAU_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée, même à distance des grandes métropoles. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison estivale sur le Viaduc et les gorges du Tarn. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou technique. Tout est transférable à un prestataire local d'Occitanie ou repris en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Millau, dans l'Aveyron, des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour un bassin où cohabitent le savoir-faire rare de la ganterie et de la mégisserie du cuir — illustré par une maison comme Causse Gantier, gantier depuis 1892 et membre des Métiers d'art de Chanel —, une économie touristique portée par le Viaduc et les gorges du Tarn, et le terroir voisin du Roquefort. Devis ferme à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Lancement en présentiel à Millau, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Millau, dans l'Aveyron, des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour un bassin où cohabitent le savoir-faire rare de la ganterie et de la mégisserie du cuir — illustré par une maison comme Causse Gantier, gantier depuis 1892 et membre des Métiers d'art de Chanel —, une économie touristique portée par le Viaduc et les gorges du Tarn, et le terroir voisin du Roquefort. Devis ferme à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Lancement en présentiel à Millau, itérations à distance.",
         whyHere: [
           "Ganterie et maroquinerie d'excellence : des ateliers millavois comme Causse Gantier, gantier depuis 1892 et entré dans les Métiers d'art de Chanel en 2012, vendent à des maisons de luxe et à une clientèle internationale exigeante. Terrain idéal pour des vitrines e-commerce sur mesure, des configurateurs produit (cuir, coloris, taille) et un suivi de commande et des relances automatisés par l'IA.",
           "Économie touristique très saisonnière autour du Viaduc de Millau, des gorges du Tarn, du Larzac et des sports de pleine nature (parapente du Puech d'Andan, canoë, via ferrata) : nos chatbots et moteurs de réservation directe sont multilingues par défaut, calibrés pour l'hôtellerie, la restauration et les bases de loisirs qui absorbent les pics d'été et la fréquentation de l'aire du Viaduc.",
@@ -196,7 +196,7 @@ export const MILLAU_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs et donneurs d'ordre régionaux : refonte de plateformes, design system, gouvernance data, équipe dédiée Axion-IA en mode produit sur le long terme.",
+              "Programmes pluriannuels pour les grands employeurs et donneurs d'ordre régionaux : refonte de plateformes, design system, gouvernance data, équipe dédiée Axion-IA.com en mode produit sur le long terme.",
           },
         ],
         faq: [
@@ -229,7 +229,7 @@ export const MILLAU_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il sur site à Millau ?",
+      q: "Axion-IA.com intervient-il sur site à Millau ?",
       a: "Oui. Nos experts IA se déplacent à Millau et dans le sud de l'Aveyron pour réaliser audits, interventions et implémentations dans vos locaux, généralement sous cinq jours ouvrés après validation, malgré l'éloignement des grandes métropoles.",
     },
     {
@@ -245,7 +245,7 @@ export const MILLAU_COPY: VilleCopy = {
       a: "Audit sur place pour cartographier les automatisations utiles, intervention d'une journée pour un premier cas d'usage concret, puis coaching 1-to-1 du dirigeant. Agents conversationnels pour gérer les pics de demande touristique.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Millau ?",
+      q: "Comment se déroule une mission Axion-IA.com à Millau ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

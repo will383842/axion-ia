@@ -14,6 +14,7 @@
 import { prisma } from "@/lib/prisma";
 
 import { alerteInterne } from "./alerte-interne";
+import { alerterAnnulationAQualifier } from "./alerte-telegram-annulation";
 import { clesSansRetenue, echeanceQualification } from "./annulation-rendez-vous-regles";
 import { tableAbsente } from "./reservation-presentation";
 import {
@@ -158,6 +159,16 @@ export async function constaterAnnulations(maintenant: Date): Promise<number> {
       cibleType: "PresentationEntreprise",
       cibleId: c.presentationId,
       maintenant,
+    });
+    // D11a : l'alerte Telegram part TOUT DE SUITE (même canal que les autres alertes du réseau).
+    const entreprise = await prisma.presentationEntreprise.findUnique({
+      where: { id: c.presentationId },
+      select: { denomination: true },
+    });
+    await alerterAnnulationAQualifier({
+      presentationId: c.presentationId,
+      rendezVousCle: c.cle,
+      denomination: entreprise?.denomination ?? "une entreprise",
     });
   }
 

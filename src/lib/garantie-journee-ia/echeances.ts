@@ -8,7 +8,7 @@ import { ajouterJours, ajouterJoursOuvres } from "@/lib/jours-ouvres";
 export const DELAI_RAPPORT_JOURS_OUVRES = 10;
 /** Le client demande le remboursement par écrit dans les 30 jours suivant la remise du rapport. */
 export const DELAI_DEMANDE_JOURS = 30;
-/** Axion-IA répond par écrit dans les 15 jours, sinon la demande est réputée acceptée. */
+/** Axion-IA.com répond par écrit dans les 15 jours, sinon la demande est réputée acceptée. */
 export const DELAI_REPONSE_JOURS = 15;
 /** Virement dans les 30 jours suivant l'acceptation. */
 export const DELAI_VIREMENT_JOURS = 30;
@@ -48,7 +48,7 @@ export function demandeHorsDelai(d: DonneesGarantie): boolean {
   return d.demandeRecueLe > ajouterJours(d.rapportRemisLe, DELAI_DEMANDE_JOURS);
 }
 
-/** Date limite de réponse d'Axion-IA, ou null sans demande reçue. */
+/** Date limite de réponse d'Axion-IA.com, ou null sans demande reçue. */
 function echeanceReponse(d: DonneesGarantie): string | null {
   return d.demandeRecueLe ? ajouterJours(d.demandeRecueLe, DELAI_REPONSE_JOURS) : null;
 }
@@ -96,14 +96,14 @@ export function calculerEcheances(d: DonneesGarantie, aujourdhui?: string): Eche
             type: "reponse",
             date: reponse,
             faite: Boolean(d.decisionLe),
-            libelle: "Réponse d'Axion-IA : à trancher (demande hors délai, cas par cas)",
+            libelle: "Réponse d'Axion-IA.com : à trancher (demande hors délai, cas par cas)",
             aTrancher: true,
           }
         : {
             type: "reponse",
             date: reponse,
             faite: Boolean(d.decisionLe && d.decisionLe <= reponse),
-            libelle: "Réponse écrite d'Axion-IA",
+            libelle: "Réponse écrite d'Axion-IA.com",
           },
     );
   }

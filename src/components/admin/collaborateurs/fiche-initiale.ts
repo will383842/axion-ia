@@ -37,5 +37,17 @@ export function ficheInitiale(
     photoUrl256: m.photoUrl256,
     questionnaireVersion: m.questionnaireVersion,
     categoryAnswers: m.categoryAnswers,
+    departementAPreciser: lieuAPreciser(m.categoryAnswers),
   };
+}
+
+/** Drapeau posé à l'envoi quand le lieu saisi est ambigu (plusieurs communes de ce nom) : jamais recalculé. */
+function lieuAPreciser(categoryAnswers: unknown): boolean {
+  if (typeof categoryAnswers !== "object" || categoryAnswers === null) return false;
+  const lieu = (categoryAnswers as Record<string, unknown>).lieu;
+  return (
+    typeof lieu === "object" &&
+    lieu !== null &&
+    (lieu as Record<string, unknown>).departementAPreciser === true
+  );
 }

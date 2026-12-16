@@ -1,8 +1,11 @@
 import { SectionPersonne, Ill } from "./SectionPersonne";
+import { avecMarque } from "./marque";
+import type { AccordPersonne } from "@/lib/equipe/phrase-message-arrive";
+import { etapesMiseEnRelation } from "@/lib/equipe/promesse-reponse";
 
 /**
- * Les trois étapes de la mise en relation (texte commun FIXE). Aucun délai, aucune méthode
- * personnelle, rien n'est dit de ce que la personne sait ou fait.
+ * Les trois étapes de la mise en relation. Le délai de 4 heures n'est dit que si `promesse` (voir
+ * `promesse-reponse.ts`) ; aucune méthode personnelle.
  * La variante `contact-page` (sous-page de contact) reçoit son texte d'E1a : non écrite ici.
  * Habillage v4 : trois cartes colorées numérotées 01 02 03, sur fond sombre.
  */
@@ -35,40 +38,37 @@ const ETAPES_V1A: ReadonlyArray<Etape> = [
   },
 ];
 
-/** Étapes de la maquette v4, avec le prénom de la personne (texte commun FIXE, aucun délai promis). */
-function etapesPour(prenom: string): ReadonlyArray<Etape> {
+/** Étapes de la maquette v4, avec le prénom de la personne : la promesse des 4 heures n'est faite que si `promesse`. */
+function etapesPour(
+  prenom: string,
+  accord: AccordPersonne,
+  promesse: boolean,
+): ReadonlyArray<Etape> {
+  const t = etapesMiseEnRelation(prenom, accord, promesse);
   return [
-    {
-      numero: "1",
-      titre: `Vous écrivez à ${prenom} depuis cette page`,
-      texte: `Votre message arrive à ${prenom} et à Axion-IA.com.`,
-      qui: "Avec vous",
-      ill: "ill-env",
-    },
+    { numero: "1", ...t[0], qui: "Avec vous", ill: "ill-env" },
     {
       numero: "2",
-      titre: "Axion-IA.com vous envoie aussitôt un e-mail pour réserver une visio",
-      texte: "Ou réservez-la directement, si vous préférez.",
-      qui: "Avec Axion-IA.com",
+      ...t[1],
+      qui: promesse ? `Avec ${prenom}` : "Avec Axion-IA.com",
       ill: "ill-agenda",
     },
-    {
-      numero: "3",
-      titre: "Axion-IA.com étudie votre besoin, fait la proposition et réalise le travail",
-      texte: `${prenom} reste un visage connu, près de chez vous.`,
-      qui: "Avec Axion-IA.com",
-      ill: "ill-poignee",
-    },
+    { numero: "3", ...t[2], qui: "Avec Axion-IA.com", ill: "ill-poignee" },
   ];
 }
 
 export function MiseEnRelation({
   variante = "v1a",
   prenom,
+  accord = "n",
+  promesse = false,
 }: {
   variante?: VarianteMiseEnRelation;
   /** Prénom de la personne : les étapes de la maquette le nomment. Absent (fondateur) : étapes génériques. */
   prenom?: string;
+  accord?: AccordPersonne;
+  /** Promesse des 4 heures permise (interrupteurs allumés, personne non en pause) ; défaut : rien promis. */
+  promesse?: boolean;
 }) {
   // `contact-page` : texte fourni par E1a, pas encore écrit ici.
   if (variante !== "v1a") return null;
@@ -80,15 +80,49 @@ export function MiseEnRelation({
       enTete={
         prenom ? (
           <p className="chap">
-            {prenom} vous met en relation ; Axion-IA.com fait la proposition et réalise
-            l&apos;accompagnement.
+            <span>
+              {avecMarque(
+                `${prenom} vous met en relation ; Axion-IA.com fait la proposition et réalise l'accompagnement.`,
+              )}
+            </span>
           </p>
         ) : null
       }
     >
       <div className="fil">
+        <svg
+          className="fil-h"
+          viewBox="0 0 1000 300"
+          preserveAspectRatio="none"
+          width="1000"
+          height="300"
+          aria-hidden="true"
+          focusable="false"
+          fill="none"
+          strokeLinecap="round"
+          style={{ stroke: "var(--p-solaire)", strokeWidth: 5, strokeDasharray: "1 13" }}
+        >
+          <path
+            vectorEffect="non-scaling-stroke"
+            d="M170 80C320 10 340 250 500 230S720 20 830 110"
+          />
+        </svg>
+        <svg
+          className="fil-v"
+          viewBox="0 0 60 400"
+          preserveAspectRatio="none"
+          width="60"
+          height="400"
+          aria-hidden="true"
+          focusable="false"
+          fill="none"
+          strokeLinecap="round"
+          style={{ stroke: "var(--p-solaire)", strokeWidth: 5, strokeDasharray: "1 13" }}
+        >
+          <path vectorEffect="non-scaling-stroke" d="M30 0C0 60 60 120 30 180S0 300 30 400" />
+        </svg>
         <ol className="etapes">
-          {(prenom ? etapesPour(prenom) : ETAPES_V1A).map((e) => (
+          {(prenom ? etapesPour(prenom, accord, promesse) : ETAPES_V1A).map((e) => (
             <li key={e.titre} className={`et e${e.numero} rv`}>
               <span className="gnum" aria-hidden="true">
                 0{e.numero}
@@ -96,12 +130,12 @@ export function MiseEnRelation({
               <span className="ico">
                 <Ill id={e.ill} taille={96} classe="" />
               </span>
-              <span className="qui">{e.qui}</span>
+              <span className="qui">{avecMarque(e.qui)}</span>
               <h3>
                 <span className="sr">{e.numero}. </span>
-                {e.titre}
+                {avecMarque(e.titre)}
               </h3>
-              <p>{e.texte}</p>
+              <p>{avecMarque(e.texte)}</p>
             </li>
           ))}
         </ol>

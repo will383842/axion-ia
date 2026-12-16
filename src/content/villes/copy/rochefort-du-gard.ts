@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ROCHEFORT_DU_GARD_COPY: VilleCopy = {
   pitchFr:
-    "Rochefort-du-Gard (30), commune résidentielle entre Nîmes et Avignon, adossée à la garrigue. Tissu TPE/PME services aux entreprises, professions libérales, commerces, artisanat BTP et viticulture. Axion-IA y travaille avec les organisations du territoire entre Nîmes et Avignon.",
+    "Rochefort-du-Gard (30), commune résidentielle entre Nîmes et Avignon, adossée à la garrigue. Tissu TPE/PME services aux entreprises, professions libérales, commerces, artisanat BTP et viticulture. Axion-IA.com y travaille avec les organisations du territoire entre Nîmes et Avignon.",
   pitchEn:
-    "Rochefort-du-Gard (30), commune résidentielle entre Nîmes et Avignon, adossée à la garrigue. Tissu TPE/PME services aux entreprises, professions libérales, commerces, artisanat BTP et viticulture. Axion-IA y travaille avec les organisations du territoire entre Nîmes et Avignon.",
+    "Rochefort-du-Gard (30), commune résidentielle entre Nîmes et Avignon, adossée à la garrigue. Tissu TPE/PME services aux entreprises, professions libérales, commerces, artisanat BTP et viticulture. Axion-IA.com y travaille avec les organisations du territoire entre Nîmes et Avignon.",
   directAnswerFr:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Rochefort-du-Gard (30). Nous accompagnons les TPE, PME et ETI locales : professions libérales, entreprises de services, commerçants, artisans BTP et viticulteurs entre Nîmes et Avignon. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Rochefort-du-Gard (30). Nous accompagnons les TPE, PME et ETI locales : professions libérales, entreprises de services, commerçants, artisans BTP et viticulteurs entre Nîmes et Avignon. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Rochefort-du-Gard (30). Nous accompagnons les TPE, PME et ETI locales : professions libérales, entreprises de services, commerçants, artisans BTP et viticulteurs entre Nîmes et Avignon. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Rochefort-du-Gard (30). Nous accompagnons les TPE, PME et ETI locales : professions libérales, entreprises de services, commerçants, artisans BTP et viticulteurs entre Nîmes et Avignon. Audit sur place sur mesure.",
   seoHook: "artisanat & viticulture",
   ecosystemFr:
     "Rochefort-du-Gard (~8 100 hab) est une commune résidentielle entre Nîmes (20 min) et Avignon (15 min). Services aux entreprises, professions libérales, artisanat BTP, commerces, viticulture et agriculture de garrigue. Cadre de vie attractif, accès N100 et proximité Grand Avignon.",
@@ -48,8 +48,8 @@ export const ROCHEFORT_DU_GARD_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Rochefort-du-Gard ?",
-      a: "Oui, Axion-IA intervient à Rochefort-du-Gard et entre Nîmes et Avignon (Les Angles, Villeneuve-lès-Avignon, Saze, Domazan). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Rochefort-du-Gard ?",
+      a: "Oui, Axion-IA.com intervient à Rochefort-du-Gard et entre Nîmes et Avignon (Les Angles, Villeneuve-lès-Avignon, Saze, Domazan). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Combien coûte un audit IA à Rochefort-du-Gard  ?",

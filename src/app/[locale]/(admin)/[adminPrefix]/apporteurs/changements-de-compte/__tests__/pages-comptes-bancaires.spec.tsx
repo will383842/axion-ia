@@ -80,6 +80,8 @@ function demande(statut = "confirmee") {
       decidable: true,
     },
     alertes: [],
+    adresseChangeeLe: null as Date | null,
+    accesCoupeApresContestation: false,
   };
 }
 const params = { adminPrefix: "x", demandeId: ID };
@@ -106,6 +108,48 @@ describe("Détail d'une demande de changement de compte", () => {
     expect(html).toContain('/fr/x/apporteurs/changements-de-compte"');
     expect(html).toContain(`/fr/x/apporteurs/${APP}`);
     expect(html).not.toMatch(/FR\d{2}\s?\d{4}/);
+  });
+
+  it("adresse e-mail changée depuis moins de 30 jours : alerte orange avec la date ; sinon rien", async () => {
+    h.detail = { ...demande(), adresseChangeeLe: new Date("2026-12-10T09:00:00Z") };
+    const avec = renderToStaticMarkup(
+      (await DetailChangementPage({
+        params: Promise.resolve(params),
+        searchParams: Promise.resolve({}),
+      })) as ReactElement,
+    );
+    expect(avec).toContain("admin-alert-warning");
+    expect(avec).toContain("Adresse e-mail changée le 10 décembre 2026");
+    expect(avec).toContain("il y a moins de 30 jours");
+    h.detail = demande();
+    const sans = renderToStaticMarkup(
+      (await DetailChangementPage({
+        params: Promise.resolve(params),
+        searchParams: Promise.resolve({}),
+      })) as ReactElement,
+    );
+    expect(sans).not.toContain("Adresse e-mail changée");
+  });
+
+  it("M-f : marque « sans retour » active (même de plus de 30 jours) : alerte « accès coupé après contestation » ; sinon rien", async () => {
+    h.detail = { ...demande(), accesCoupeApresContestation: true };
+    const avec = renderToStaticMarkup(
+      (await DetailChangementPage({
+        params: Promise.resolve(params),
+        searchParams: Promise.resolve({}),
+      })) as ReactElement,
+    ).replace(/&#x27;/g, "'");
+    expect(avec).toContain(
+      "Accès à l'espace coupé après contestation : à vérifier avant de valider.",
+    );
+    h.detail = demande();
+    const sans = renderToStaticMarkup(
+      (await DetailChangementPage({
+        params: Promise.resolve(params),
+        searchParams: Promise.resolve({}),
+      })) as ReactElement,
+    );
+    expect(sans).not.toContain("coupé après contestation");
   });
 
   it("« Valider » est plein, « Refuser » est en danger", async () => {

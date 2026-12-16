@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHATEAUDUN_COPY: VilleCopy = {
   pitchFr:
-    "Châteaudun (28), sous-préfecture d'Eure-et-Loir, est une cité historique dominée par son château médiéval (donjon XIIe siècle). Tissu TPE/PME industrielles, services défense (base aérienne 279), commerces centre-ville, agroalimentaire Beauce. Axion-IA couvre les activités professionnelles du bassin.",
+    "Châteaudun (28), sous-préfecture d'Eure-et-Loir, est une cité historique dominée par son château médiéval (donjon XIIe siècle). Tissu TPE/PME industrielles, services défense (base aérienne 279), commerces centre-ville, agroalimentaire Beauce. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Châteaudun (28), sous-préfecture d'Eure-et-Loir, est une cité historique dominée par son château médiéval (donjon XIIe siècle). Tissu TPE/PME industrielles, services défense (base aérienne 279), commerces centre-ville, agroalimentaire Beauce. Axion-IA couvre les activités professionnelles du bassin.",
+    "Châteaudun (28), sous-préfecture d'Eure-et-Loir, est une cité historique dominée par son château médiéval (donjon XIIe siècle). Tissu TPE/PME industrielles, services défense (base aérienne 279), commerces centre-ville, agroalimentaire Beauce. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châteaudun (28). Nous accompagnons tous types d'activités : TPE/PME industrielles, sous-traitants défense, commerçants centre-ville, acteurs agroalimentaires Beauce, services aux entreprises du Dunois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châteaudun (28). Nous accompagnons tous types d'activités : TPE/PME industrielles, sous-traitants défense, commerçants centre-ville, acteurs agroalimentaires Beauce, services aux entreprises du Dunois.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châteaudun (28). Nous accompagnons tous types d'activités : TPE/PME industrielles, sous-traitants défense, commerçants centre-ville, acteurs agroalimentaires Beauce, services aux entreprises du Dunois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châteaudun (28). Nous accompagnons tous types d'activités : TPE/PME industrielles, sous-traitants défense, commerçants centre-ville, acteurs agroalimentaires Beauce, services aux entreprises du Dunois.",
   seoHook: "industrielles & défense sous-traitance",
   ecosystemFr:
     "Châteaudun est sous-préfecture d'Eure-et-Loir, dominée par son château médiéval (donjon XIIe, chapelle Renaissance). Tissu TPE/PME industrielles, écosystème défense (base aérienne 279), agroalimentaire Beauce, commerces centre-ville historique.",
@@ -48,8 +48,8 @@ export const CHATEAUDUN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Châteaudun et dans le Dunois ?",
-      a: "Oui, Axion-IA intervient à Châteaudun et tout le Dunois (Cloyes-les-Trois-Rivières, Bonneval). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Châteaudun et dans le Dunois ?",
+      a: "Oui, Axion-IA.com intervient à Châteaudun et tout le Dunois (Cloyes-les-Trois-Rivières, Bonneval). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les TPE/PME industrielles de Châteaudun ?",

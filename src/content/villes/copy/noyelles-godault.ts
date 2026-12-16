@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const NOYELLES_GODAULT_COPY: VilleCopy = {
   pitchFr:
-    "Noyelles-Godault (62), commune du Pas-de-Calais, reunit pres de 5 990 habitants. Connue pour sa zone commerciale majeure entre Henin-Beaumont et Dourges, son economie associe PME commerciales, TPE de services, restauration et activites tertiaires liees au retail. Axion-IA y intervient pour tous types d'activites.",
+    "Noyelles-Godault (62), commune du Pas-de-Calais, reunit pres de 5 990 habitants. Connue pour sa zone commerciale majeure entre Henin-Beaumont et Dourges, son economie associe PME commerciales, TPE de services, restauration et activites tertiaires liees au retail. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Noyelles-Godault (62), commune du Pas-de-Calais, reunit pres de 5 990 habitants. Connue pour sa zone commerciale majeure entre Henin-Beaumont et Dourges, son economie associe PME commerciales, TPE de services, restauration et activites tertiaires liees au retail. Axion-IA y intervient pour tous types d'activites.",
+    "Noyelles-Godault (62), commune du Pas-de-Calais, reunit pres de 5 990 habitants. Connue pour sa zone commerciale majeure entre Henin-Beaumont et Dourges, son economie associe PME commerciales, TPE de services, restauration et activites tertiaires liees au retail. Axion-IA.com y intervient pour tous types d'activites.",
   seoHook: "zone commerciale, retail & services",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Noyelles-Godault (62). Nous accompagnons les TPE, PME et ETI de cette zone commerciale majeure : enseignes retail, restaurateurs, prestataires de services et artisans. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Noyelles-Godault (62). Nous accompagnons les TPE, PME et ETI de cette zone commerciale majeure : enseignes retail, restaurateurs, prestataires de services et artisans. Audit sur place a partir de {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Noyelles-Godault (62). Nous accompagnons les TPE, PME et ETI de cette zone commerciale majeure : enseignes retail, restaurateurs, prestataires de services et artisans. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Noyelles-Godault (62). Nous accompagnons les TPE, PME et ETI de cette zone commerciale majeure : enseignes retail, restaurateurs, prestataires de services et artisans. Audit sur place a partir de {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Noyelles-Godault accueille l'une des plus grandes zones commerciales du bassin minier, entre Henin-Beaumont et Dourges. Tissu economique oriente commerce de detail : enseignes nationales, PME retail, TPE restauration, services tertiaires et logistique de derniere mile.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const NOYELLES_GODAULT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Noyelles-Godault et dans la zone commerciale ?",
-      a: "Oui, Axion-IA intervient a Noyelles-Godault et aupres des entreprises de la zone commerciale (Henin-Beaumont, Dourges, Courcelles-les-Lens). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il a Noyelles-Godault et dans la zone commerciale ?",
+      a: "Oui, Axion-IA.com intervient a Noyelles-Godault et aupres des entreprises de la zone commerciale (Henin-Beaumont, Dourges, Courcelles-les-Lens). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les enseignes retail de Noyelles-Godault ?",

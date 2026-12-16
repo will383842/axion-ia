@@ -279,13 +279,13 @@ describe("menu et onglets", () => {
     expect(navs[1]).toBe(barreDuBas(doc));
   });
 
-  it("(g) « Ma page » : colonne d'ordinateur, icône d'en-tête entre Factures et Aide, jamais dans la barre du bas", () => {
+  it("(g) « Ma page web » : colonne d'ordinateur, icône d'en-tête entre Factures et Aide, jamais dans la barre du bas", () => {
     const doc = analyser(rendre());
     const aside = [...doc.querySelectorAll("aside nav a")].map((a) => a.textContent?.trim());
-    expect(aside).toContain("Ma page");
-    expect(barreDuBas(doc).textContent).not.toContain("Ma page");
+    expect(aside).toContain("Ma page web");
+    expect(barreDuBas(doc).textContent).not.toContain("Ma page web");
     const icones = [...doc.querySelectorAll("header a")].map((a) => a.getAttribute("aria-label"));
-    expect(icones).toEqual(["Factures", "Ma page", "Aide"]);
+    expect(icones).toEqual(["Factures", "Ma page web", "Aide"]);
     expect(barreDuBas(doc).querySelectorAll("a")).toHaveLength(6);
   });
 

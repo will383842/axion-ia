@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VAUJOURS_COPY: VilleCopy = {
   pitchFr:
-    "Vaujours (93), commune résidentielle de l'est de la Seine-Saint-Denis aux portes de la Seine-et-Marne, offre un cadre semi-rural avec un tissu de TPE artisanales BTP, commerçants de proximité, PME de services et professions libérales. Axion-IA y intervient pour tous types d'activités.",
+    "Vaujours (93), commune résidentielle de l'est de la Seine-Saint-Denis aux portes de la Seine-et-Marne, offre un cadre semi-rural avec un tissu de TPE artisanales BTP, commerçants de proximité, PME de services et professions libérales. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Vaujours (93), commune résidentielle de l'est de la Seine-Saint-Denis aux portes de la Seine-et-Marne, offre un cadre semi-rural avec un tissu de TPE artisanales BTP, commerçants de proximité, PME de services et professions libérales. Axion-IA y intervient pour tous types d'activités.",
+    "Vaujours (93), commune résidentielle de l'est de la Seine-Saint-Denis aux portes de la Seine-et-Marne, offre un cadre semi-rural avec un tissu de TPE artisanales BTP, commerçants de proximité, PME de services et professions libérales. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vaujours (93). Nous accompagnons tous types d'activités : TPE artisanales BTP et commerçantes, PME de services aux entreprises, professions libérales, restaurateurs, prestataires logistiques et indépendants de l'est Seine-Saint-Denis.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vaujours (93). Nous accompagnons tous types d'activités : TPE artisanales BTP et commerçantes, PME de services aux entreprises, professions libérales, restaurateurs, prestataires logistiques et indépendants de l'est Seine-Saint-Denis.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vaujours (93). Nous accompagnons tous types d'activités : TPE artisanales BTP et commerçantes, PME de services aux entreprises, professions libérales, restaurateurs, prestataires logistiques et indépendants de l'est Seine-Saint-Denis.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vaujours (93). Nous accompagnons tous types d'activités : TPE artisanales BTP et commerçantes, PME de services aux entreprises, professions libérales, restaurateurs, prestataires logistiques et indépendants de l'est Seine-Saint-Denis.",
   seoHook: "commerce détail & services aux",
   ecosystemFr:
     "Vaujours se situe à la frontière est de la Seine-Saint-Denis, limitrophe de Livry-Gargan, Coubron et Courtry (Seine-et-Marne). Tissu économique de TPE artisanales BTP, commerces de centre-bourg, professions libérales et PME tertiaires. Commune résidentielle intégrée au Grand Paris avec un accès rapide à l'A104 (Francilienne) et à Roissy-CDG.",
@@ -48,8 +48,8 @@ export const VAUJOURS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Vaujours et dans l'est du 93 ?",
-      a: "Oui, Axion-IA intervient à Vaujours et dans toute la frange est de la Seine-Saint-Denis (Livry-Gargan, Coubron, Clichy-sous-Bois, Le Raincy). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Vaujours et dans l'est du 93 ?",
+      a: "Oui, Axion-IA.com intervient à Vaujours et dans toute la frange est de la Seine-Saint-Denis (Livry-Gargan, Coubron, Clichy-sous-Bois, Le Raincy). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les artisans BTP de Vaujours ?",
@@ -64,7 +64,7 @@ export const VAUJOURS_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les professions libérales de Vaujours (cabinets médicaux, avocats, experts-comptables, architectes) sur leurs cas IA : automatisation secrétariat, agents conversationnels patients/clients, classification documents, rédaction assistée.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Vaujours ?",
+      q: "Comment se déroule une mission Axion-IA.com à Vaujours ?",
       a: "Nous intervenons partout en France, sur place ou à distance. Intervention dans vos locaux, atelier pratique avec vos équipes, livraison d'outils configurés. Sessions en visio également possibles.",
     },
   ],

@@ -1,12 +1,13 @@
 /**
  * Module commun de La Journée IA : aucun montant écrit, jetons résolus depuis
- * `pricing.ts`, garantie déplacée sans changer un caractère.
+ * `pricing.ts`, règle unique de remboursement (seuil fixe de gains, décision du 11/12/2026).
  */
 
 import { describe, it, expect } from "vitest";
 
 import {
   CONDITION_GARANTIE,
+  DEDUCTION_JOURNEE_IA,
   DELAI_RAPPORT_JOURS_OUVRES,
   DATE_MISE_A_JOUR_JOURNEE_IA,
   DESCRIPTION_SERVICE_JOURNEE_IA,
@@ -17,7 +18,8 @@ import {
   GARANTIE,
   GARANTIE_PHRASE,
   JETON_PRIX,
-  MULTIPLE_GARANTIE,
+  REGLE_REMBOURSEMENT,
+  SEUIL_REMBOURSEMENT_EUR,
   MENTION_DECLARATION_OF,
   NUMERO_DECLARATION_ACTIVITE,
   RAPPORT_COMPLET,
@@ -28,9 +30,11 @@ import {
 } from "@/content/journee-ia-commun";
 import { JOURNEE_IA_TIER, formatAmount, formatTierPrice } from "@/content/pricing";
 
-/** Le littéral actuel de la garantie, recopié tel qu'il était dans `contenu.ts`. */
-const GARANTIE_ACTUELLE =
-  "Sous 10 jours ouvrés après la journée, vous recevez votre rapport complet : vos gains chiffrés, les tâches à automatiser classées par rentabilité, et votre plan d’action sur 90 jours. Si les gains identifiés dans votre rapport n’atteignent pas 3 fois le prix HT de la journée, vous êtes remboursé sur demande écrite.";
+/** Le littéral attendu : le rapport, puis la règle de l'affiche Journée IA (10 000 € HT de gains par an), « intégralement » défini et renvoi à l'art. 47.10 (relecture #3576, A5). */
+const GARANTIE_ACTUELLE = `Sous 10 jours ouvrés après la journée, vous recevez votre rapport complet : vos gains chiffrés, les tâches à automatiser classées par rentabilité, et votre plan d’action sur 90 jours. Si les gains identifiés dans votre rapport n’atteignent pas ${formatAmount(10000, "fr", { compact: true })} HT par an, la journée vous est remboursée intégralement (hors heures de dépassement ; conditions : CGV art. 47.10), sur demande écrite.`;
+
+/** Les deux textes qui portent la règle de remboursement : leur seul montant est le seuil. */
+const TEXTES_DE_LA_REGLE = ["GARANTIE", "GARANTIE_PHRASE"];
 
 const TEXTES_AVEC_JETONS = {
   EN_BREF_ACCUEIL,
@@ -51,7 +55,7 @@ const TOUS_LES_TEXTES: Record<string, string> = {
 };
 
 describe("journee-ia-commun : aucun montant écrit à la main", () => {
-  it.each(Object.entries(TOUS_LES_TEXTES))(
+  it.each(Object.entries(TOUS_LES_TEXTES).filter(([nom]) => !TEXTES_DE_LA_REGLE.includes(nom)))(
     "%s : ni « € », ni « euro », ni 1 490",
     (_nom, texte) => {
       expect(texte).not.toMatch(/€/);
@@ -61,10 +65,27 @@ describe("journee-ia-commun : aucun montant écrit à la main", () => {
     },
   );
 
+  it.each(TEXTES_DE_LA_REGLE)("%s : le seul montant est le seuil de remboursement", (nom) => {
+    const texte = TOUS_LES_TEXTES[nom]!;
+    const sansSeuil = texte.replace(
+      formatAmount(SEUIL_REMBOURSEMENT_EUR, "fr", { compact: true }),
+      "",
+    );
+    expect(sansSeuil).not.toMatch(/€/);
+    expect(sansSeuil).not.toMatch(/\d[\s  ]*euros?\b/i);
+    expect(sansSeuil).not.toMatch(/1[\s  .]?490/);
+  });
+
   it("les textes à prix portent le jeton, jamais le montant", () => {
     expect(EN_BREF_ACCUEIL).toContain(JETON_PRIX);
     expect(EN_BREF_JOURNEE_IA).toContain(JETON_PRIX);
     expect(DESCRIPTION_SERVICE_JOURNEE_IA).toContain(JETON_PRIX);
+  });
+});
+
+describe("déduction : pas de « HT HT »", () => {
+  it("le texte résolu ne double pas HT", () => {
+    expect(remplacerJetons(DEDUCTION_JOURNEE_IA)).not.toContain("HT HT");
   });
 });
 
@@ -111,9 +132,11 @@ describe("la garantie", () => {
 
   it("GARANTIE finit par GARANTIE_PHRASE, qui est la phrase de remboursement", () => {
     expect(GARANTIE.endsWith(GARANTIE_PHRASE)).toBe(true);
-    expect(GARANTIE_PHRASE).toBe(
-      "Si les gains identifiés dans votre rapport n’atteignent pas 3 fois le prix HT de la journée, vous êtes remboursé sur demande écrite.",
+    expect(GARANTIE_PHRASE).toBe(REGLE_REMBOURSEMENT.phrase);
+    expect(GARANTIE_PHRASE).toContain(
+      formatAmount(SEUIL_REMBOURSEMENT_EUR, "fr", { compact: true }),
     );
+    expect(GARANTIE_PHRASE).not.toMatch(/fois le prix/);
   });
 
   it("GARANTIE et GARANTIE_PHRASE : « n'atteignent pas », ni « ne dépassent pas » ni « sans discussion »", () => {
@@ -174,13 +197,25 @@ describe("textes publics : mots interdits", () => {
   });
 });
 
-describe("le seuil de la garantie (CGV art. 47.10)", () => {
-  it("le multiple décidé est 3", () => {
-    expect(MULTIPLE_GARANTIE).toBe(3);
+describe("le seuil de remboursement (CGV art. 47.10, règle de l'affiche)", () => {
+  it("le seuil décidé est 10 000 euros HT de gains par an, un montant fixe", () => {
+    expect(SEUIL_REMBOURSEMENT_EUR).toBe(10000);
+    expect(REGLE_REMBOURSEMENT.seuilGainsEur).toBe(10000);
   });
 
-  it("le seuil est le multiple × le prix lu dans pricing.ts", () => {
-    expect(seuilGarantieEur()).toBe(3 * JOURNEE_IA_TIER.priceFlat!);
+  it("le seuil ne dépend plus du prix de la journée", () => {
+    expect(seuilGarantieEur()).toBe(SEUIL_REMBOURSEMENT_EUR);
+    expect(seuilGarantieEur()).not.toBe(3 * JOURNEE_IA_TIER.priceFlat!);
+  });
+
+  it("les délais de la règle sont ceux des CGV : demande 30 jours, réponse 15, virement 30", () => {
+    expect(REGLE_REMBOURSEMENT.delaiDemandeJours).toBe(30);
+    expect(REGLE_REMBOURSEMENT.delaiReponseJours).toBe(15);
+    expect(REGLE_REMBOURSEMENT.delaiVirementJours).toBe(30);
+  });
+
+  it("la règle n'emploie pas le mot « garantie »", () => {
+    expect(JSON.stringify(REGLE_REMBOURSEMENT)).not.toMatch(/garanti/i);
   });
 
   it("le devis minimum qui ouvre la déduction est 5 000 euros HT (art. 47.7)", () => {

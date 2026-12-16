@@ -20,8 +20,11 @@ const INVIT = {
 describe("equipe-questionnaire-invitation", () => {
   it("texte de l'invitation, mot pour mot", async () => {
     const r = await rendre("equipe-questionnaire-invitation", INVIT);
-    expect(r.subject).toBe("Votre page sur Axion-IA.com : quelques questions");
+    expect(r.subject).toBe("Votre page web sur Axion-IA.com : quelques questions");
     expect(r.t).toContain("Bonjour Camille,");
+    expect(r.t).toMatch(/quelques questions pour votre page web(?! web)/i);
+    expect(r.t).not.toMatch(/web web/i);
+    expect(r.html).not.toMatch(/web web/i);
     expect(r.t).toContain(
       "Nous préparons la page qui vous présentera sur le site d'Axion-IA.com, avec votre accord. Pour cela, nous avons besoin de quelques réponses simples, qui prennent une dizaine de minutes.",
     );
@@ -59,18 +62,18 @@ describe("equipe-questionnaire-invitation", () => {
 describe("equipe-page-en-ligne", () => {
   const RETRAIT = "https://exemple.invalid/fr/equipe/retrait/JETON-FICTIF";
 
-  it("avec lien : bouton « Retirer ma page ou une partie »", async () => {
+  it("avec lien : bouton « Retirer ma page web ou une partie »", async () => {
     const r = await rendre("equipe-page-en-ligne", {
       prenom: "Camille",
       lien: RETRAIT,
       memberId: "m",
     });
-    expect(r.subject).toBe("Votre page sur Axion-IA.com est en ligne");
+    expect(r.subject).toBe("Votre page web sur Axion-IA.com est en ligne");
     expect(r.t).toContain("Bonjour Camille,");
     expect(r.t).toContain(
       "Votre page est maintenant en ligne sur le site d'Axion-IA.com. Vous pouvez la retirer, ou ne retirer que votre photo ou votre lien LinkedIn, quand vous voulez, en un clic. Ce lien est personnel : ne le partagez pas.",
     );
-    expect(r.t).toContain("Retirer ma page ou une partie");
+    expect(r.t).toContain("Retirer ma page web ou une partie");
     expect(r.html).toContain(RETRAIT);
     expect(r.t).toContain("L'équipe Axion-IA.com");
   });
@@ -78,7 +81,7 @@ describe("equipe-page-en-ligne", () => {
   it("sans lien : aucun lien de retrait, phrase de repli", async () => {
     const r = await rendre("equipe-page-en-ligne", { prenom: "Camille", memberId: "m" });
     expect(r.html).not.toContain("/fr/equipe/retrait/");
-    expect(r.t).not.toContain("Retirer ma page ou une partie");
+    expect(r.t).not.toContain("Retirer ma page web ou une partie");
     expect(r.t).toContain("Votre page est maintenant en ligne sur le site d'Axion-IA.com.");
     expect(r.t).toContain(
       "Pour la retirer, ou pour toute question, répondez à cet e-mail ou écrivez-nous depuis le site.",

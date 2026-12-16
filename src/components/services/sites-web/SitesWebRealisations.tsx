@@ -1,6 +1,6 @@
 /**
  * SitesWebRealisations — bande « Réalisations » en défilement infini, riche en
- * images (banque Axion-IA), placée après le bandeau contact.
+ * images (banque Axion-IA.com), placée après le bandeau contact.
  *
  * Fusion 2026-06-01 (Will) — calqué sur `AuditRealisations` (template /audit).
  * Absorbe les anciens « scénarios » texte (SaaS B2B / app existante / portail)
@@ -39,7 +39,7 @@ const SEGMENT_LABEL: Record<Segment, { fr: string; en: string }> = {
   ETI: { fr: "ETI & grands comptes", en: "Mid-cap & key accounts" },
 };
 
-// 8 réalisations web/SaaS — images de la banque Axion-IA existante.
+// 8 réalisations web/SaaS — images de la banque Axion-IA.com existante.
 const REALISATIONS: ReadonlyArray<Realisation> = [
   {
     segment: "PME",

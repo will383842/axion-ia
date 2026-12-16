@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_AVERTIN_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Avertin (37), commune résidentielle et tertiaire au sud de Tours sur les bords du Cher, bénéficie d'un cadre de vie attractif dans Tours Métropole. Zones d'activités tertiaires, parc Cangé. Tissu PME tertiaires conseil, TPE artisans, commerces, professions libérales, services à la personne. Axion-IA y intervient pour tous types d'activités.",
+    "Saint-Avertin (37), commune résidentielle et tertiaire au sud de Tours sur les bords du Cher, bénéficie d'un cadre de vie attractif dans Tours Métropole. Zones d'activités tertiaires, parc Cangé. Tissu PME tertiaires conseil, TPE artisans, commerces, professions libérales, services à la personne. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Saint-Avertin (37), commune résidentielle et tertiaire au sud de Tours sur les bords du Cher, bénéficie d'un cadre de vie attractif dans Tours Métropole. Zones d'activités tertiaires, parc Cangé. Tissu PME tertiaires conseil, TPE artisans, commerces, professions libérales, services à la personne. Axion-IA y intervient pour tous types d'activités.",
+    "Saint-Avertin (37), commune résidentielle et tertiaire au sud de Tours sur les bords du Cher, bénéficie d'un cadre de vie attractif dans Tours Métropole. Zones d'activités tertiaires, parc Cangé. Tissu PME tertiaires conseil, TPE artisans, commerces, professions libérales, services à la personne. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Avertin (37). Nous accompagnons tous types d'activités : PME tertiaires et cabinets conseil, TPE artisans, professions libérales, commerces, services à la personne de Tours Métropole sud.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Avertin (37). Nous accompagnons tous types d'activités : PME tertiaires et cabinets conseil, TPE artisans, professions libérales, commerces, services à la personne de Tours Métropole sud.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Avertin (37). Nous accompagnons tous types d'activités : PME tertiaires et cabinets conseil, TPE artisans, professions libérales, commerces, services à la personne de Tours Métropole sud.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Avertin (37). Nous accompagnons tous types d'activités : PME tertiaires et cabinets conseil, TPE artisans, professions libérales, commerces, services à la personne de Tours Métropole sud.",
   seoHook: "tertiaires conseil & professions libérales",
   ecosystemFr:
     "Saint-Avertin est une commune résidentielle et tertiaire au sud de Tours, en bords du Cher. Zones d'activités tertiaires, parc du château de Cangé. Tissu PME cabinets conseil, professions libérales (santé, juridique), TPE artisanat, commerces, services à la personne.",
@@ -48,8 +48,8 @@ export const SAINT_AVERTIN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Avertin et Tours sud ?",
-      a: "Oui, Axion-IA intervient à Saint-Avertin et tout le sud de Tours Métropole (Chambray-lès-Tours, Larçay, Véretz).",
+      q: "Axion-IA.com intervient-il à Saint-Avertin et Tours sud ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Avertin et tout le sud de Tours Métropole (Chambray-lès-Tours, Larçay, Véretz).",
     },
     {
       q: "Travaillez-vous avec les cabinets conseil et professions libérales ?",

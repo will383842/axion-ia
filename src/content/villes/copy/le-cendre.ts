@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_CENDRE_COPY: VilleCopy = {
   pitchFr:
-    "Le Cendre (63), commune résidentielle au sud de Clermont-Ferrand dans Clermont Auvergne Métropole (proximité Cournon-d'Auvergne). Tissu PME tertiaires, professions libérales, TPE artisanat BTP, commerce de proximité, services aux entreprises. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Le Cendre (63), commune résidentielle au sud de Clermont-Ferrand dans Clermont Auvergne Métropole (proximité Cournon-d'Auvergne). Tissu PME tertiaires, professions libérales, TPE artisanat BTP, commerce de proximité, services aux entreprises. Axion-IA.com répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Le Cendre (63), commune résidentielle au sud de Clermont-Ferrand dans Clermont Auvergne Métropole (proximité Cournon-d'Auvergne). Tissu PME tertiaires, professions libérales, TPE artisanat BTP, commerce de proximité, services aux entreprises. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Le Cendre (63), commune résidentielle au sud de Clermont-Ferrand dans Clermont Auvergne Métropole (proximité Cournon-d'Auvergne). Tissu PME tertiaires, professions libérales, TPE artisanat BTP, commerce de proximité, services aux entreprises. Axion-IA.com répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Cendre (63). Nous accompagnons TPE et PME : entreprises tertiaires sud Clermont, professions libérales, artisans BTP, commerçants de proximité, prestataires services aux entreprises. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Cendre (63). Nous accompagnons TPE et PME : entreprises tertiaires sud Clermont, professions libérales, artisans BTP, commerçants de proximité, prestataires services aux entreprises. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Cendre (63). Nous accompagnons TPE et PME : entreprises tertiaires sud Clermont, professions libérales, artisans BTP, commerçants de proximité, prestataires services aux entreprises. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Cendre (63). Nous accompagnons TPE et PME : entreprises tertiaires sud Clermont, professions libérales, artisans BTP, commerçants de proximité, prestataires services aux entreprises. Audit sur place sur mesure.",
   seoHook: "proche clermont-ferrand",
   ecosystemFr:
     "Le Cendre est une commune résidentielle du sud de l'agglomération clermontoise, dans Clermont Auvergne Métropole. Tissu PME tertiaires, professions libérales, TPE artisanat BTP, commerce de proximité, services aux entreprises.",
@@ -48,8 +48,8 @@ export const LE_CENDRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Cendre et sud Clermont ?",
-      a: "Oui, Axion-IA intervient au Cendre et sur tout le sud de Clermont Métropole (Cournon-d'Auvergne, Clermont-Ferrand, Issoire), sur place ou à distance.",
+      q: "Axion-IA.com intervient-il au Cendre et sud Clermont ?",
+      a: "Oui, Axion-IA.com intervient au Cendre et sur tout le sud de Clermont Métropole (Cournon-d'Auvergne, Clermont-Ferrand, Issoire), sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les professions libérales ?",
@@ -64,7 +64,7 @@ export const LE_CENDRE_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA au Cendre ?",
+      q: "Comment se déroule une mission Axion-IA.com au Cendre ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

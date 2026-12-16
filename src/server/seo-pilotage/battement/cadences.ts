@@ -37,7 +37,8 @@ export const CADENCES_MS: Readonly<Record<string, number>> = {
   exploration: 24 * H,
   "exploration-dossiers": 7 * 24 * H,
   sondes: 7 * 24 * H,
-  liens: 31 * 24 * H,
+  // Maillage par lots (R9) : toutes les 4 h.
+  liens: 5 * H,
   "ingestion-gsc-types": 24 * H,
   "apparences-gsc": 7 * 24 * H,
   hote: 24 * H,
@@ -46,8 +47,10 @@ export const CADENCES_MS: Readonly<Record<string, number>> = {
   "propositions-maj": 7 * 24 * H,
   "tendances-indexation": 7 * 24 * H,
   alertes: 6 * H,
-  "suivi-corrections": 7 * 24 * H,
   "inventaire-urls": 24 * H,
+  "inspection-hors-liste": 24 * H,
+  "etalonnage-marque": 7 * 24 * H,
+  "suivi-corrections": 7 * 24 * H,
 };
 
 export const CLE_PASSAGES = "seo:passages";

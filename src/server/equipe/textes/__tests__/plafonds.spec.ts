@@ -77,10 +77,10 @@ beforeEach(() => {
 describe("constantes", () => {
   it("valeurs du plan", () => {
     expect(CLE_PLAFONDS).toBe("equipe.redaction_auto.plafonds");
-    expect(PLAFOND_PAGE_MOIS_DEFAUT_USD).toBe(1);
-    expect(PLAFOND_MOIS_DEFAUT_USD).toBe(15);
-    expect(BORNE_PAGE_MOIS_USD).toBe(3);
-    expect(BORNE_MOIS_USD).toBe(50);
+    expect(PLAFOND_PAGE_MOIS_DEFAUT_USD).toBe(5);
+    expect(PLAFOND_MOIS_DEFAUT_USD).toBe(450);
+    expect(BORNE_PAGE_MOIS_USD).toBe(10);
+    expect(BORNE_MOIS_USD).toBe(1000);
     expect(REDEMANDES_MA_PAGE_PAR_MOIS).toBe(3);
     expect(ATTENTE_ENTRE_DEMANDES_MIN).toBe(10);
   });
@@ -88,15 +88,15 @@ describe("constantes", () => {
 
 describe("lirePlafonds", () => {
   it("défaut sans réglage", async () => {
-    expect(await lirePlafonds()).toEqual({ pageMoisUsd: 1, moisUsd: 15 });
+    expect(await lirePlafonds()).toEqual({ pageMoisUsd: 5, moisUsd: 450 });
   });
   it("borne dure appliquée à une valeur trop haute", async () => {
-    h.reglage = { value: { pageMoisUsd: 10, moisUsd: 999 } };
-    expect(await lirePlafonds()).toEqual({ pageMoisUsd: 3, moisUsd: 50 });
+    h.reglage = { value: { pageMoisUsd: 50, moisUsd: 5000 } };
+    expect(await lirePlafonds()).toEqual({ pageMoisUsd: 10, moisUsd: 1000 });
   });
   it("valeur illisible ⇒ défaut", async () => {
     h.reglage = { value: { pageMoisUsd: "2", moisUsd: -4 } };
-    expect(await lirePlafonds()).toEqual({ pageMoisUsd: 1, moisUsd: 15 });
+    expect(await lirePlafonds()).toEqual({ pageMoisUsd: 5, moisUsd: 450 });
   });
   it("valeur correcte gardée", async () => {
     h.reglage = { value: { pageMoisUsd: 2, moisUsd: 20 } };
@@ -138,16 +138,16 @@ describe("verifierPlafonds", () => {
     expect(await verifierPlafonds("a", 0.1, MAINTENANT)).toEqual({ ok: true });
   });
   it("refus plafond_page", async () => {
-    h.lignes = [{ memberId: "a", coutUsd: 0.95, creeLe: new Date("2026-12-02T08:00:00Z") }];
+    h.lignes = [{ memberId: "a", coutUsd: 4.95, creeLe: new Date("2026-12-02T08:00:00Z") }];
     expect(await verifierPlafonds("a", 0.1, MAINTENANT)).toEqual({
       ok: false,
       motif: "plafond_page",
     });
   });
   it("refus plafond_mois", async () => {
-    h.lignes = Array.from({ length: 15 }, (_, i) => ({
+    h.lignes = Array.from({ length: 5 }, (_, i) => ({
       memberId: `m${i}`,
-      coutUsd: 0.99,
+      coutUsd: 90,
       creeLe: new Date("2026-12-02T08:00:00Z"),
     }));
     expect(await verifierPlafonds("neuf", 0.5, MAINTENANT)).toEqual({
@@ -158,11 +158,16 @@ describe("verifierPlafonds", () => {
 });
 
 describe("ecrirePlafonds", () => {
+  it("accepte un plafond mensuel de 450 $ et la borne de 1000 $", async () => {
+    await ecrirePlafonds(5, 450, "adm");
+    await ecrirePlafonds(10, 1000, "adm");
+    expect(h.upsert).toHaveBeenCalledTimes(2);
+  });
   it("refuse 0, une valeur négative, un dépassement de borne, NaN", async () => {
     await expect(ecrirePlafonds(0, 10, "x")).rejects.toThrow();
     await expect(ecrirePlafonds(1, -2, "x")).rejects.toThrow();
-    await expect(ecrirePlafonds(3.01, 10, "x")).rejects.toThrow();
-    await expect(ecrirePlafonds(1, 50.5, "x")).rejects.toThrow();
+    await expect(ecrirePlafonds(10.01, 10, "x")).rejects.toThrow();
+    await expect(ecrirePlafonds(1, 1001, "x")).rejects.toThrow();
     await expect(ecrirePlafonds(Number.NaN, 10, "x")).rejects.toThrow();
     expect(h.upsert).not.toHaveBeenCalled();
   });

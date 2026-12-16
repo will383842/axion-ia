@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PUILBOREAU_COPY: VilleCopy = {
   pitchFr:
-    "Puilboreau (17), commune de l'agglomération de La Rochelle en Charente-Maritime, pôle commercial majeur (zone commerciale Beaulieu). Tissu de TPE artisans, PME commerciales et de distribution, enseignes, services aux entreprises et professions libérales. Axion-IA répond aux besoins des activités professionnelles présentes de l'agglomération rochelaise.",
+    "Puilboreau (17), commune de l'agglomération de La Rochelle en Charente-Maritime, pôle commercial majeur (zone commerciale Beaulieu). Tissu de TPE artisans, PME commerciales et de distribution, enseignes, services aux entreprises et professions libérales. Axion-IA.com répond aux besoins des activités professionnelles présentes de l'agglomération rochelaise.",
   pitchEn:
-    "Puilboreau (17), commune de l'agglomération de La Rochelle en Charente-Maritime, pôle commercial majeur (zone commerciale Beaulieu). Tissu de TPE artisans, PME commerciales et de distribution, enseignes, services aux entreprises et professions libérales. Axion-IA répond aux besoins des activités professionnelles présentes de l'agglomération rochelaise.",
+    "Puilboreau (17), commune de l'agglomération de La Rochelle en Charente-Maritime, pôle commercial majeur (zone commerciale Beaulieu). Tissu de TPE artisans, PME commerciales et de distribution, enseignes, services aux entreprises et professions libérales. Axion-IA.com répond aux besoins des activités professionnelles présentes de l'agglomération rochelaise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Puilboreau (17). Nous accompagnons tous types d'activités : TPE artisans, PME commerciales et de distribution, enseignes, prestataires de services et indépendants de ce pôle commercial majeur de l'agglomération de La Rochelle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Puilboreau (17). Nous accompagnons tous types d'activités : TPE artisans, PME commerciales et de distribution, enseignes, prestataires de services et indépendants de ce pôle commercial majeur de l'agglomération de La Rochelle.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Puilboreau (17). Nous accompagnons tous types d'activités : TPE artisans, PME commerciales et de distribution, enseignes, prestataires de services et indépendants de ce pôle commercial majeur de l'agglomération de La Rochelle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Puilboreau (17). Nous accompagnons tous types d'activités : TPE artisans, PME commerciales et de distribution, enseignes, prestataires de services et indépendants de ce pôle commercial majeur de l'agglomération de La Rochelle.",
   seoHook: "commerce grande & artisanat",
   ecosystemFr:
     "Puilboreau est un pôle commercial majeur de l'agglomération de La Rochelle, concentrant la zone commerciale Beaulieu (l'une des plus grandes du département). Enseignes de distribution, PME commerciales, TPE artisans, services aux entreprises, professions libérales. Fort trafic commercial toute l'année.",
@@ -48,8 +48,8 @@ export const PUILBOREAU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Puilboreau et sa zone commerciale ?",
-      a: "Oui, Axion-IA intervient à Puilboreau, sa zone commerciale Beaulieu et toute l'agglomération de La Rochelle.",
+      q: "Axion-IA.com intervient-il à Puilboreau et sa zone commerciale ?",
+      a: "Oui, Axion-IA.com intervient à Puilboreau, sa zone commerciale Beaulieu et toute l'agglomération de La Rochelle.",
     },
     {
       q: "Quels services IA pour les enseignes commerciales à Puilboreau ?",

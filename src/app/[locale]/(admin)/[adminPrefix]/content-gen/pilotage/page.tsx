@@ -12,6 +12,7 @@ import {
   chargerCalendrierGoogle,
   chargerDecisionsSeo,
   chargerIaBing,
+  chargerProspectsObjectifs,
   chargerRequeteProspect,
   chargerOpportunitesValeur,
   chargerObjectifs,
@@ -24,7 +25,14 @@ import { chargerProspects } from "@/server/actions/content-gen/prospects";
 import { env } from "@/env";
 import { gardePage } from "@/server/auth/garde-page";
 import { prisma } from "@/lib/prisma";
-import { lireDepenses } from "@/server/seo-pilotage/lecture-unique/depenses";
+import { CLE_ETATS_ALERTES, lireEtatsSur } from "@/server/seo-pilotage/alertes/etat";
+import {
+  CLE_ETALONNAGE_MARQUE_LECTURE,
+  libelleMarque,
+} from "@/server/seo-pilotage/opportunites/marque-affichage";
+import { lireDepenses, lireJournalEquipe } from "@/server/seo-pilotage/lecture-unique/depenses";
+import { lireInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
+import { lireSortiesPlan } from "@/server/seo-pilotage/lecture-unique/sorties-plan";
 import { resoudreOnglet } from "./_v2/onglets";
 import { PilotageV2 } from "./_v2/PilotageV2";
 import type { VerificationMoteur } from "./_v2/VerificationsMoteurs";
@@ -68,6 +76,27 @@ function lireVerifications(): ReadonlyArray<VerificationMoteur> {
   ];
 }
 
+/** Alertes envoyées et leur état ; `null` = illisible (jamais un faux « aucune »). */
+async function lireAlertesSeo() {
+  try {
+    const ligne = await prisma.contentGenConfig.findUnique({ where: { key: CLE_ETATS_ALERTES } });
+    const etats = lireEtatsSur(ligne?.value ?? null);
+    if (!etats) return null;
+    return Object.entries(etats.alertes)
+      .map(([cle, e]) => ({
+        cle,
+        titre: e.titre ?? cle,
+        etat: e.etat,
+        renvois: e.renvois,
+        derniereLe: e.derniereLe,
+      }))
+      .sort((a, b) => b.derniereLe.localeCompare(a.derniereLe))
+      .slice(0, 30);
+  } catch {
+    return null;
+  }
+}
+
 export default async function PilotageSeoPage({ params, searchParams }: PageProps) {
   const { adminPrefix } = await params;
   const sp = await searchParams;
@@ -105,6 +134,13 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
     (acces.role === "super_admin" || acces.role === "admin")
       ? await chargerRequeteProspect().catch(() => null)
       : null;
+  const marqueLibelle =
+    ouvert === "google" && modele.etat === "actif"
+      ? await prisma.contentGenConfig
+          .findUnique({ where: { key: CLE_ETALONNAGE_MARQUE_LECTURE } })
+          .then((l) => libelleMarque(l?.value))
+          .catch(() => libelleMarque(null))
+      : undefined;
   const sitemaps = ouvert === "sante" ? await chargerSitemapsSeo() : null;
   const aujourdhui =
     ouvert === "sante" && modele.etat === "actif"
@@ -114,11 +150,22 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
     ouvert === "sante" && modele.etat === "actif"
       ? await chargerOpportunitesValeur().catch(() => null)
       : undefined;
+  const alertesSeo =
+    ouvert === "sante" && modele.etat === "actif" ? await lireAlertesSeo() : undefined;
   const objectifs =
     ouvert === "sante" && modele.etat === "actif"
       ? await chargerObjectifs().catch(() => null)
       : undefined;
+  // K6 : l'inventaire sert l'onglet Exploration et le feu « Écarts » de la Santé.
+  const inventaire =
+    ouvert === "exploration" || (ouvert === "sante" && modele.etat === "actif")
+      ? await lireInventaire(prisma)
+      : undefined;
+  // Après la garde de rôle de l'écran (plus haut) : même public que l'onglet.
+  const sortiesPlan = ouvert === "exploration" ? await lireSortiesPlan(prisma) : undefined;
   const iaBing = ouvert === "ia-bing" ? await chargerIaBing().catch(() => null) : null;
+  const prospectsObjectifs =
+    ouvert === "prospects" ? await chargerProspectsObjectifs().catch(() => null) : undefined;
   const verifications = ouvert === "sante" ? lireVerifications() : undefined;
   const audience =
     ouvert === "prospects"
@@ -141,9 +188,13 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
         ? await lireDepenses(prisma, maintenant)
         : ("reserve" as const)
       : undefined;
+  // Feu Santé « Dépenses de l'équipe » : argent, donc administrateurs seulement ; `null` = illisible.
+  const depensesEquipeSante =
+    ouvert === "sante" && voitLArgent ? await lireJournalEquipe(prisma, maintenant) : undefined;
   return (
     <PilotageV2
       depenses={depenses}
+      depensesEquipeSante={depensesEquipeSante}
       depensesLueLe={maintenant.toISOString()}
       modele={modele}
       aujourdhui={aujourdhui}
@@ -157,11 +208,16 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       prospectsAutorise={prospectsAutorise}
       indexNowConfigure={Boolean(env.INDEXNOW_KEY)}
       iaBing={iaBing}
+      prospectsObjectifs={prospectsObjectifs}
       calendrier={calendrier}
       requeteProspect={requeteProspect}
+      marqueLibelle={marqueLibelle}
       opportunitesValeur={opportunitesValeur}
       objectifs={objectifs}
+      inventaire={inventaire}
+      sortiesPlan={sortiesPlan}
       voitLArgent={voitLArgent}
+      alertesSeo={alertesSeo}
       resultat={sp.resultat}
       adminPrefix={adminPrefix}
       onglet={sp.onglet}

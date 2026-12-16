@@ -29,7 +29,7 @@ function buildBibTeX({ title, authorName, publishedAt, url }: Props): string {
 
 function buildAPA({ title, authorName, publishedAt, url }: Props): string {
   const date = publishedAt ? publishedAt.toISOString().slice(0, 10) : "n.d.";
-  return `${authorName} (${date}). ${title}. Axion-IA. ${url}`;
+  return `${authorName} (${date}). ${title}. Axion-IA.com. ${url}`;
 }
 
 export function ShareCitationButton(props: Props) {

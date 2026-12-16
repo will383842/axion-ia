@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LONGUEAU_COPY: VilleCopy = {
   pitchFr:
-    "Longueau (80), commune limitrophe d'Amiens dans la Somme, nœud ferroviaire historique SNCF (gare de triage). Tissu de TPE artisans, PME logistique et transport, sous-traitants ferroviaires, commerces de proximité et services aux entreprises. Axion-IA répond aux besoins des activités professionnelles présentes de l'agglomération amiénoise.",
+    "Longueau (80), commune limitrophe d'Amiens dans la Somme, nœud ferroviaire historique SNCF (gare de triage). Tissu de TPE artisans, PME logistique et transport, sous-traitants ferroviaires, commerces de proximité et services aux entreprises. Axion-IA.com répond aux besoins des activités professionnelles présentes de l'agglomération amiénoise.",
   pitchEn:
-    "Longueau (80), commune limitrophe d'Amiens dans la Somme, nœud ferroviaire historique SNCF (gare de triage). Tissu de TPE artisans, PME logistique et transport, sous-traitants ferroviaires, commerces de proximité et services aux entreprises. Axion-IA répond aux besoins des activités professionnelles présentes de l'agglomération amiénoise.",
+    "Longueau (80), commune limitrophe d'Amiens dans la Somme, nœud ferroviaire historique SNCF (gare de triage). Tissu de TPE artisans, PME logistique et transport, sous-traitants ferroviaires, commerces de proximité et services aux entreprises. Axion-IA.com répond aux besoins des activités professionnelles présentes de l'agglomération amiénoise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Longueau (80). Nous accompagnons tous types d'activités : TPE artisans, PME logistique et transport, sous-traitants ferroviaires SNCF, commerçants, indépendants et services aux entreprises de cette commune stratégique de l'agglomération amiénoise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Longueau (80). Nous accompagnons tous types d'activités : TPE artisans, PME logistique et transport, sous-traitants ferroviaires SNCF, commerçants, indépendants et services aux entreprises de cette commune stratégique de l'agglomération amiénoise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Longueau (80). Nous accompagnons tous types d'activités : TPE artisans, PME logistique et transport, sous-traitants ferroviaires SNCF, commerçants, indépendants et services aux entreprises de cette commune stratégique de l'agglomération amiénoise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Longueau (80). Nous accompagnons tous types d'activités : TPE artisans, PME logistique et transport, sous-traitants ferroviaires SNCF, commerçants, indépendants et services aux entreprises de cette commune stratégique de l'agglomération amiénoise.",
   seoHook: "transport ferroviaire & logistique transport",
   ecosystemFr:
     "Longueau est une commune de l'agglomération amiénoise, connue pour son nœud ferroviaire SNCF historique (gare de triage parmi les plus grandes de France). Tissu de sous-traitants ferroviaires, PME logistique et transport, TPE artisans BTP, commerces de proximité, services aux entreprises. Proximité immédiate d'Amiens centre.",
@@ -48,8 +48,8 @@ export const LONGUEAU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Longueau et dans l'agglomération amiénoise ?",
-      a: "Oui, Axion-IA intervient à Longueau et toute l'agglomération amiénoise (Amiens, Camon, Rivery, Salouël, Dury).",
+      q: "Axion-IA.com intervient-il à Longueau et dans l'agglomération amiénoise ?",
+      a: "Oui, Axion-IA.com intervient à Longueau et toute l'agglomération amiénoise (Amiens, Camon, Rivery, Salouël, Dury).",
     },
     {
       q: "Quels services IA pour les entreprises ferroviaires à Longueau ?",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CONDE_SUR_L_ESCAUT_COPY: VilleCopy = {
   pitchFr:
-    "Condé-sur-l'Escaut (59), ville fortifiée par Vauban dans l'agglomération de Valenciennes, à la frontière belge, dispose d'un tissu économique de proximité. TPE artisanat et services, commerces de centre-ville, professions libérales, petites PME tertiaires, restauration. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Condé-sur-l'Escaut (59), ville fortifiée par Vauban dans l'agglomération de Valenciennes, à la frontière belge, dispose d'un tissu économique de proximité. TPE artisanat et services, commerces de centre-ville, professions libérales, petites PME tertiaires, restauration. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Condé-sur-l'Escaut (59), ville fortifiée par Vauban dans l'agglomération de Valenciennes, à la frontière belge, dispose d'un tissu économique de proximité. TPE artisanat et services, commerces de centre-ville, professions libérales, petites PME tertiaires, restauration. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Condé-sur-l'Escaut (59), ville fortifiée par Vauban dans l'agglomération de Valenciennes, à la frontière belge, dispose d'un tissu économique de proximité. TPE artisanat et services, commerces de centre-ville, professions libérales, petites PME tertiaires, restauration. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Condé-sur-l'Escaut (59). Nous accompagnons TPE et PME : artisans et prestataires de services, commerçants de centre-ville, professions libérales, PME tertiaires, restaurateurs. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Condé-sur-l'Escaut (59). Nous accompagnons TPE et PME : artisans et prestataires de services, commerçants de centre-ville, professions libérales, PME tertiaires, restaurateurs. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Condé-sur-l'Escaut (59). Nous accompagnons TPE et PME : artisans et prestataires de services, commerçants de centre-ville, professions libérales, PME tertiaires, restaurateurs. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Condé-sur-l'Escaut (59). Nous accompagnons TPE et PME : artisans et prestataires de services, commerçants de centre-ville, professions libérales, PME tertiaires, restaurateurs. Audit sur place sur mesure.",
   seoHook: "artisanat & commerce centre-ville",
   ecosystemFr:
     "Condé-sur-l'Escaut est une ville fortifiée par Vauban dans l'agglomération de Valenciennes, à la frontière belge. Patrimoine historique remarquable et tissu TPE artisanat et services, commerces de centre-ville, professions libérales, petites PME tertiaires, restauration.",
@@ -48,7 +48,7 @@ export const CONDE_SUR_L_ESCAUT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Condé-sur-l'Escaut et agglomération de Valenciennes ?",
+      q: "Axion-IA.com intervient-il à Condé-sur-l'Escaut et agglomération de Valenciennes ?",
       a: "Oui, Axion IA intervient partout en France, sur site ou à distance, y compris à Condé-sur-l'Escaut et dans toute l'agglomération de Valenciennes.",
     },
     {

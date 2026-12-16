@@ -150,6 +150,20 @@ describe("Journée IA : aucun mot interdit dans les textes publics", () => {
     expect(GARANTIE_PHRASE).toMatch(/n[’']atteignent pas/);
     expect(JOURNEE.prix.titreGarantie).toContain("gains identifiés");
   });
+
+  it("GARANTIE_PHRASE garde la phrase simple et renvoie à l'art. 47.10 sans le détail TVA", () => {
+    expect(GARANTIE_PHRASE).toMatch(
+      /n[’']atteignent pas .* HT par an, la journée vous est remboursée intégralement/,
+    );
+    expect(GARANTIE_PHRASE).toContain("CGV art. 47.10");
+    expect(GARANTIE_PHRASE).toContain("hors heures de dépassement");
+  });
+
+  for (const [nom, texte] of Object.entries(TEXTES)) {
+    it(`${nom} ne dit pas « TVA comprise »`, () => {
+      expect(texte).not.toMatch(/TVA\s+comprise/i);
+    });
+  }
 });
 
 describe("Journée IA : un seul délai de rapport", () => {

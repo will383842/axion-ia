@@ -10,6 +10,11 @@ import Image from "next/image";
 import { routing, STATIC_LOCALES, type Locale } from "@/i18n/routing";
 import { Section } from "@/components/layout/Section";
 import { altImagePourLocale } from "@/lib/image-alt-fr";
+import {
+  altIllustrationParCategorie,
+  imagesJsonLdIllustration,
+  urlIllustrationArticle,
+} from "@/lib/seo/illustration-article";
 import { Container } from "@/components/layout/Container";
 import { Cta } from "@/components/marketing/Cta";
 import { CHEMIN_JOURNEE_IA } from "@/content/journee-ia-commun";
@@ -73,6 +78,7 @@ import { buildToc } from "@/lib/knowledge/article-enrich";
 import {
   chapoDeRepli,
   compterMotsTexte,
+  texteDuCorps,
   unSeulBlocSources,
 } from "@/server/content-gen/shared/sources-et-chapo";
 // H3 (audit grounding 2026-06-05) — résout les tokens prix {{price:...}} au
@@ -118,7 +124,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       const tombstone = await findArticleTombstone(slug);
       if (tombstone) {
         return {
-          title: `${tombstone.title} · Ressource retirée · Axion-IA`,
+          // La marque « · Axion-IA.com » est ajoutée par le gabarit du layout : ne pas l'écrire ici.
+          title: `${tombstone.title} · Ressource retirée`,
           robots: { index: false, follow: false },
         };
       }
@@ -147,6 +154,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: view.metaTitle ?? view.title,
     description: articleDescription,
     ogType: "article", // VIS-05/SEO-05
+    // Autodécouverte du flux RSS du blog (comme /actualites) : <link rel="alternate" type="application/rss+xml">.
+    rssFeed: `${SITE_URL}/fr/blog/feed.xml`,
     // D2 (VIS-08) — utilise la hero réelle comme og:image quand dispo (au lieu
     // de la carte /api/og générique) pour les partages sociaux + previews LLM.
     //
@@ -210,7 +219,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 function deriveTldr(excerpt: string | null | undefined, body: string): string | null {
   const trimmed = (excerpt ?? "").trim();
   if (trimmed.length > 0) return trimmed;
-  const sentences = body
+  const sentences = texteDuCorps(body)
     .trim()
     .split(/(?<=[.!?])\s+(?=[A-ZÀÉÈÔÎÊ])/)
     .filter((s) => s.length > 0)
@@ -302,7 +311,7 @@ export default async function BlogArticle({ params }: Props) {
   const isFr = loc === "fr";
 
   // Audit Qualiopi du 16/10/2026 — des articles EN BASE affirment ou nient la
-  // certification d'Axion-IA (corps, tableau, FAQ). Neutralisés au rendu selon
+  // certification d'Axion-IA.com (corps, tableau, FAQ). Neutralisés au rendu selon
   // l'interrupteur, sans toucher la base : cf. `affirmations-en-base.ts`.
   const view = neutraliserSelonInterrupteur(await loadBlogArticleForView(slug, loc));
   if (!view) {
@@ -491,7 +500,8 @@ export default async function BlogArticle({ params }: Props) {
                 ? { imageWidth: view.featuredImageWidth, imageHeight: view.featuredImageHeight }
                 : {}),
             }
-          : {}),
+          : // Article sans photo (tous les nouveaux) : illustration de rubrique en 16:9, 4:3 et 1:1.
+            { imagesJsonLd: imagesJsonLdIllustration(view.categorySlug, SITE_URL) }),
         ...(view.tags.length > 0 ? { tags: [...view.tags] } : {}),
         ...(view.category ? { section: view.category } : {}),
         ...(view.citations.length > 0
@@ -603,7 +613,13 @@ export default async function BlogArticle({ params }: Props) {
         view={{
           ...view,
           faqItems: faqItemsAffiches,
-          featuredImageAlt: altImagePourLocale(view.featuredImageAlt, view.title, loc),
+          // Sans photo (tous les nouveaux articles) : illustration de rubrique, alt en français.
+          ...(view.featuredImage
+            ? { featuredImageAlt: altImagePourLocale(view.featuredImageAlt, view.title, loc) }
+            : {
+                featuredImage: urlIllustrationArticle(view.categorySlug),
+                featuredImageAlt: altIllustrationParCategorie(view.categorySlug),
+              }),
         }}
         locale={loc}
         html={dbBodyHtml}
@@ -668,7 +684,22 @@ export default async function BlogArticle({ params }: Props) {
         // héro »). LCP critique → priority. Ratio 4/3 réservé (CLS = 0). Rendue
         // uniquement si Article.featuredImage existe (articles FS → décoration SVG).
         media={
-          view.featuredImage ? (
+          !view.featuredImage ? (
+            // Nouvel article : illustration de rubrique (PNG 1200 × 675 déjà dimensionné, en cache).
+            <figure className="m-0">
+              <div className="border-border/60 shadow-card relative aspect-[16/10] w-full overflow-hidden rounded-2xl border">
+                <Image
+                  src={urlIllustrationArticle(view.categorySlug)}
+                  alt={altIllustrationParCategorie(view.categorySlug)}
+                  fill
+                  priority
+                  unoptimized
+                  sizes="(max-width: 1024px) 100vw, 45vw"
+                  className="object-cover"
+                />
+              </div>
+            </figure>
+          ) : view.featuredImage ? (
             <figure className="m-0">
               <div className="border-border/60 shadow-card relative aspect-[16/10] w-full overflow-hidden rounded-2xl border">
                 <Image

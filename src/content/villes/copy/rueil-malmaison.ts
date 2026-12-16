@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const RUEIL_MALMAISON_COPY: VilleCopy = {
   pitchFr:
-    "Rueil-Malmaison (92), ville d'histoire chère à Napoléon et Joséphine avec son château de Malmaison, est aussi un grand pôle tertiaire des Hauts-de-Seine qui accueille des sièges comme Schneider Electric, Vinci ou Unibail-Rodamco-Westfield. Autour de ces grands groupes gravite un dense écosystème de TPE et PME de services, conseil, tech et commerce. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME rueilloises, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
+    "Rueil-Malmaison (92), ville d'histoire chère à Napoléon et Joséphine avec son château de Malmaison, est aussi un grand pôle tertiaire des Hauts-de-Seine qui accueille des sièges comme Schneider Electric, Vinci ou Unibail-Rodamco-Westfield. Autour de ces grands groupes gravite un dense écosystème de TPE et PME de services, conseil, tech et commerce. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME rueilloises, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
   pitchEn:
-    "Rueil-Malmaison (92), ville d'histoire chère à Napoléon et Joséphine avec son château de Malmaison, est aussi un grand pôle tertiaire des Hauts-de-Seine qui accueille des sièges comme Schneider Electric, Vinci ou Unibail-Rodamco-Westfield. Autour de ces grands groupes gravite un dense écosystème de TPE et PME de services, conseil, tech et commerce. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME rueilloises, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
+    "Rueil-Malmaison (92), ville d'histoire chère à Napoléon et Joséphine avec son château de Malmaison, est aussi un grand pôle tertiaire des Hauts-de-Seine qui accueille des sièges comme Schneider Electric, Vinci ou Unibail-Rodamco-Westfield. Autour de ces grands groupes gravite un dense écosystème de TPE et PME de services, conseil, tech et commerce. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME rueilloises, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rueil-Malmaison (92) auprès des TPE et PME : services aux entreprises, conseil, ingénierie, tech et commerce gravitant autour des grands sièges (Schneider Electric, Vinci, Unibail). Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rueil-Malmaison (92) auprès des TPE et PME : services aux entreprises, conseil, ingénierie, tech et commerce gravitant autour des grands sièges (Schneider Electric, Vinci, Unibail). Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rueil-Malmaison (92) auprès des TPE et PME : services aux entreprises, conseil, ingénierie, tech et commerce gravitant autour des grands sièges (Schneider Electric, Vinci, Unibail). Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rueil-Malmaison (92) auprès des TPE et PME : services aux entreprises, conseil, ingénierie, tech et commerce gravitant autour des grands sièges (Schneider Electric, Vinci, Unibail). Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
   seoHook: "tertiaire, conseil & ingénierie",
   ecosystemFr:
     "Rueil-Malmaison, en bord de Seine à l'ouest de Paris, est l'un des grands pôles tertiaires des Hauts-de-Seine, accueillant les sièges de Schneider Electric, Vinci et Unibail-Rodamco-Westfield à proximité de La Défense. Autour de ces grands groupes prospère un riche écosystème de TPE et PME de services, conseil, ingénierie, tech, immobilier et commerce, dans un cadre patrimonial marqué par le château de Malmaison. Cette densité de prestataires fait de Rueil un terrain idéal pour une IA appliquée à la productivité et à la relation client.",
@@ -53,7 +53,7 @@ export const RUEIL_MALMAISON_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit à Rueil-Malmaison des sites web et plateformes SaaS augmentés par l'IA pour l'écosystème qui gravite autour du quartier d'affaires Rueil-sur-Seine — là où se concentrent plus de 70 % des emplois de la commune et près de 187 entreprises, à quelques mètres du Mobipôle RER A. Entre le siège mondial de Schneider Electric (rue Joseph Monier), le plus grand siège de Danone au monde (immeuble Convergence, rue des Deux Gares) et le siège du groupe PSA/Stellantis, prospère un dense tissu de cabinets de conseil, bureaux d'études, sociétés d'ingénierie, acteurs de l'immobilier tertiaire et prestataires de services. Nous construisons pour eux des vitrines, portails clients et applications métier IA-native — chatbot RAG, search sémantique, prise de rendez-vous et qualification de leads — en code sur mesure, hébergement UE conforme RGPD, sans verrou éditeur.",
+        hero: "Axion-IA.com conçoit à Rueil-Malmaison des sites web et plateformes SaaS augmentés par l'IA pour l'écosystème qui gravite autour du quartier d'affaires Rueil-sur-Seine — là où se concentrent plus de 70 % des emplois de la commune et près de 187 entreprises, à quelques mètres du Mobipôle RER A. Entre le siège mondial de Schneider Electric (rue Joseph Monier), le plus grand siège de Danone au monde (immeuble Convergence, rue des Deux Gares) et le siège du groupe PSA/Stellantis, prospère un dense tissu de cabinets de conseil, bureaux d'études, sociétés d'ingénierie, acteurs de l'immobilier tertiaire et prestataires de services. Nous construisons pour eux des vitrines, portails clients et applications métier IA-native — chatbot RAG, search sémantique, prise de rendez-vous et qualification de leads — en code sur mesure, hébergement UE conforme RGPD, sans verrou éditeur.",
         whyHere: [
           "Rueil-Malmaison est un terrain B2B atypique : trois sièges d'envergure mondiale ou nationale (Schneider Electric, plus grand siège mondial de Danone, PSA/Stellantis) concentrés autour de la gare RER A, et tout un écosystème de fournisseurs, sous-traitants et cabinets qui ont besoin d'un site et d'outils web à la hauteur de ces donneurs d'ordre.",
           "Le quartier Rueil-sur-Seine concentre plus de 70 % des emplois de la ville : nos sites web et SaaS y ciblent en priorité les bureaux d'études, sociétés d'ingénierie et cabinets de conseil qui travaillent pour l'énergie (mouvance Schneider Electric, VINCI Energies), l'agroalimentaire (mouvance Danone) et la mobilité (mouvance Stellantis).",
@@ -115,7 +115,7 @@ export const RUEIL_MALMAISON_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Pourquoi faire appel à Axion-IA pour un site web ou SaaS à Rueil-Malmaison ?",
+            q: "Pourquoi faire appel à Axion-IA.com pour un site web ou SaaS à Rueil-Malmaison ?",
             a: "Parce que nous connaissons l'écosystème B2B très particulier de Rueil : l'essentiel de la valeur se joue autour du quartier Rueil-sur-Seine et des sièges de Schneider Electric, Danone (son plus grand siège mondial) et PSA/Stellantis. Nous construisons des sites et plateformes à la hauteur des standards attendus par ces donneurs d'ordre, pour les cabinets, bureaux d'études et prestataires qui travaillent avec eux.",
           },
           {
@@ -139,12 +139,12 @@ export const RUEIL_MALMAISON_COPY: VilleCopy = {
           "Nous nous engageons sur un code sur mesure intégralement transféré, sans verrou éditeur ni dépendance technique. Hébergement en Union européenne et conformité RGPD par défaut. UX/UI, responsive mobile, e-commerce multi-CMS et briques IA sont assurés par un seul interlocuteur, du cadrage à Rueil-Malmaison jusqu'à la mise en ligne. Devis à partir de 24 à 48 h selon la complexité. Vos équipes repartent autonomes, documentation et runbook remis.",
       },
       en: {
-        hero: "In Rueil-Malmaison, Axion-IA designs AI-augmented websites and SaaS platforms for the ecosystem orbiting the Rueil-sur-Seine business district — home to more than 70% of the city's jobs and nearly 187 companies, steps from the Mobipôle RER A hub. Between Schneider Electric's headquarters (rue Joseph Monier), Danone's largest global headquarters (the Convergence building, rue des Deux Gares) and the PSA/Stellantis group head office, a dense fabric of consulting firms, engineering offices, design bureaus, commercial real-estate players and service providers thrives. We build them showcase sites, client portals and AI-native business applications — RAG chatbot, semantic search, booking and lead qualification — with custom code, EU GDPR-compliant hosting and no vendor lock-in.",
+        hero: "In Rueil-Malmaison, Axion-IA.com designs AI-augmented websites and SaaS platforms for the ecosystem orbiting the Rueil-sur-Seine business district — home to more than 70% of the city's jobs and nearly 187 companies, steps from the Mobipôle RER A hub. Between Schneider Electric's headquarters (rue Joseph Monier), Danone's largest global headquarters (the Convergence building, rue des Deux Gares) and the PSA/Stellantis group head office, a dense fabric of consulting firms, engineering offices, design bureaus, commercial real-estate players and service providers thrives. We build them showcase sites, client portals and AI-native business applications — RAG chatbot, semantic search, booking and lead qualification — with custom code, EU GDPR-compliant hosting and no vendor lock-in.",
         whyHere: [
           "Rueil-Malmaison is an unusual B2B ground: three headquarters of global or national scale (Schneider Electric, Danone's largest worldwide HQ, PSA/Stellantis) clustered around the RER A station, plus an entire ecosystem of suppliers, subcontractors and firms needing a website and web tools worthy of those clients.",
           "The Rueil-sur-Seine district concentrates over 70% of the city's jobs: our websites and SaaS target first the engineering offices, design bureaus and consulting firms working for energy (Schneider Electric, VINCI Energies orbit), food (Danone orbit) and mobility (Stellantis orbit).",
           "We own the whole chain — UX/UI, mobile responsive, multi-CMS e-commerce (Shopify, WooCommerce, PrestaShop) and AI components — so a Rueil firm never has to juggle three providers: one contact from design to deployment.",
-          "Axion-IA works anywhere in France, on site or remotely, including in Rueil-Malmaison and across western Paris (Nanterre, Suresnes, Puteaux, Chatou, Croissy) for framing workshops.",
+          "Axion-IA.com works anywhere in France, on site or remotely, including in Rueil-Malmaison and across western Paris (Nanterre, Suresnes, Puteaux, Chatou, Croissy) for framing workshops.",
         ],
         methodology: [
           {
@@ -201,7 +201,7 @@ export const RUEIL_MALMAISON_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Why choose Axion-IA for a website or SaaS in Rueil-Malmaison?",
+            q: "Why choose Axion-IA.com for a website or SaaS in Rueil-Malmaison?",
             a: "Because we know Rueil's very specific B2B ecosystem: most of the value plays out around the Rueil-sur-Seine district and the headquarters of Schneider Electric, Danone (its largest worldwide HQ) and PSA/Stellantis. We build sites and platforms matching the standards expected by those clients, for the firms, design bureaus and providers working with them.",
           },
           {
@@ -229,8 +229,8 @@ export const RUEIL_MALMAISON_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Rueil-Malmaison ?",
-      a: "Oui, Axion-IA intervient à Rueil-Malmaison et dans l'ouest parisien (Nanterre, Suresnes, Puteaux, La Défense, Chatou). Nos experts IA seniors se déplacent sur site ou travaillent en visio.",
+      q: "Axion-IA.com intervient-il à Rueil-Malmaison ?",
+      a: "Oui, Axion-IA.com intervient à Rueil-Malmaison et dans l'ouest parisien (Nanterre, Suresnes, Puteaux, La Défense, Chatou). Nos experts IA seniors se déplacent sur site ou travaillent en visio.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Rueil-Malmaison ?",
@@ -245,7 +245,7 @@ export const RUEIL_MALMAISON_COPY: VilleCopy = {
       a: "Pour les structures tech et immobilières : agents conversationnels, automatisation des devis et des dossiers, qualification de leads et présence en ligne enrichie par l'IA, selon votre budget.",
     },
     {
-      q: "Faut-il être une grande entreprise pour travailler avec Axion-IA ?",
+      q: "Faut-il être une grande entreprise pour travailler avec Axion-IA.com ?",
       a: "Non. Nous priorisons les TPE puis les PME de Rueil-Malmaison ; les ETI sont accompagnées en complément. Chaque mission est calibrée selon votre taille, votre budget et vos cas d'usage réels.",
     },
     {

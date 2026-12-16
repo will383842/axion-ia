@@ -1,5 +1,5 @@
 /**
- * Hub /avis — Avis clients Axion-IA (CollectionPage indexable).
+ * Hub /avis — Avis clients Axion-IA.com (CollectionPage indexable).
  *
  * Full server component, 0 JS (filtres via searchParams). ISR 1h. Toutes les
  * données filtrent `status = "published"` (barrière de modération).
@@ -69,7 +69,7 @@ export const revalidate = 3600;
 const FAQ_ITEMS = [
   {
     id: "verification",
-    question: "Les avis clients Axion-IA sont-ils vérifiés ?",
+    question: "Les avis clients Axion-IA.com sont-ils vérifiés ?",
     answer:
       "Oui. Chaque avis est déposé via un formulaire, puis contrôlé manuellement par notre équipe (authenticité, cohérence) avant toute publication. Les avis reçus après une invitation liée à une vraie prestation portent un badge « Expérience vérifiée ». Les règles complètes sont sur la page « Comment nous contrôlons les avis ».",
   },
@@ -87,7 +87,7 @@ const FAQ_ITEMS = [
   },
   {
     id: "deposer",
-    question: "Comment laisser un avis sur Axion-IA ?",
+    question: "Comment laisser un avis sur Axion-IA.com ?",
     answer:
       "Rendez-vous sur la page « Déposer un avis », attribuez une note, décrivez votre expérience (contexte, résultats) et validez. Votre avis sera publié après vérification.",
   },
@@ -99,7 +99,7 @@ const FAQ_ITEMS = [
   },
   {
     id: "partout",
-    question: "Axion-IA a-t-il des avis clients partout en France ?",
+    question: "Axion-IA.com a-t-il des avis clients partout en France ?",
     answer:
       "Oui. Nos clients sont répartis dans toute la France — Lyon, Paris, Bordeaux, Marseille, Toulouse et bien d'autres. Vous pouvez filtrer les avis par ville, département, secteur d'activité ou service.",
   },
@@ -165,9 +165,9 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const meta = await buildProductMetadata({
     locale,
     path: "/avis",
-    title: "Avis clients Axion-IA · Retours d'expérience",
+    title: "Avis clients Axion-IA.com · Retours d'expérience",
     description:
-      "Découvrez les avis clients d'Axion-IA : retours d'expérience réels sur nos audits, formations, implémentations et accompagnements IA, partout en France.",
+      "Découvrez les avis clients d'Axion-IA.com : retours d'expérience réels sur nos audits, formations, implémentations et accompagnements IA, partout en France.",
     alternates: { fr: "/avis", en: "/avis" },
   });
   // Faceted-nav : les combinaisons de filtres sont noindex + canonical vers /avis.
@@ -207,9 +207,9 @@ export default async function AvisHubPage({ params, searchParams }: Props) {
   const collectionJsonLd = buildCollectionPageJsonLd({
     locale,
     path: "/avis",
-    name: "Avis clients Axion-IA",
+    name: "Avis clients Axion-IA.com",
     description:
-      "Retours d'expérience clients sur les services IA d'Axion-IA (audit, formation, implémentation, accompagnement, sites web augmentés).",
+      "Retours d'expérience clients sur les services IA d'Axion-IA.com (audit, formation, implémentation, accompagnement, sites web augmentés).",
   });
 
   const itemListJsonLd =
@@ -217,7 +217,7 @@ export default async function AvisHubPage({ params, searchParams }: Props) {
       ? buildItemListJsonLd({
           locale,
           path: "/avis",
-          name: "Avis clients Axion-IA",
+          name: "Avis clients Axion-IA.com",
           items: reviews.items.map((r, i) => ({
             position: i + 1,
             name: r.title ?? `Avis de ${r.authorFirstName} ${r.authorLastInitial}`,
@@ -253,7 +253,7 @@ export default async function AvisHubPage({ params, searchParams }: Props) {
     <figure className="shadow-card m-0 overflow-hidden rounded-2xl">
       <Image
         src="/images/axion-ia-resultats-clients-temoignages-cas-concrets-pme-carre.avif"
-        alt="Témoignages et cas concrets de clients PME accompagnés par Axion-IA en France"
+        alt="Témoignages et cas concrets de clients PME accompagnés par Axion-IA.com en France"
         width={1200}
         height={1200}
         priority
@@ -273,7 +273,7 @@ export default async function AvisHubPage({ params, searchParams }: Props) {
       <Section
         eyebrow="Avis clients"
         title="Avis clients"
-        titleEm="Axion-IA"
+        titleEm="Axion-IA.com"
         titleAs="h1"
         tone="halo-warm"
         description="Des retours d'expérience réels sur nos interventions IA — audits, formations, implémentations et accompagnements, partout en France."
@@ -282,13 +282,13 @@ export default async function AvisHubPage({ params, searchParams }: Props) {
         <Breadcrumbs items={[{ href: "/avis", label: "Avis clients" }]} />
         <div className="mt-6 max-w-2xl">
           <AnswerCard
-            question="Axion-IA a-t-il de bons avis clients ?"
+            question="Axion-IA.com a-t-il de bons avis clients ?"
             locale="fr"
             {...(agg ? { sourceLabel: `Moyenne sur ${agg.reviewCount} avis publiés` } : {})}
           >
             {agg
-              ? `Axion-IA affiche une note moyenne de ${agg.ratingValue.toLocaleString("fr-FR", { minimumFractionDigits: 1 })}/5 sur ${agg.reviewCount} avis clients publiés. Chaque avis est contrôlé manuellement avant publication ; les avis positifs comme négatifs sont publiés.`
-              : "Axion-IA publie les avis de ses clients après vérification manuelle de leur authenticité. Les avis positifs comme négatifs sont publiés, conformément à la réglementation."}
+              ? `Axion-IA.com affiche une note moyenne de ${agg.ratingValue.toLocaleString("fr-FR", { minimumFractionDigits: 1 })}/5 sur ${agg.reviewCount} avis clients publiés. Chaque avis est contrôlé manuellement avant publication ; les avis positifs comme négatifs sont publiés.`
+              : "Axion-IA.com publie les avis de ses clients après vérification manuelle de leur authenticité. Les avis positifs comme négatifs sont publiés, conformément à la réglementation."}
           </AnswerCard>
         </div>
         <div className="mt-6">
@@ -522,7 +522,7 @@ export default async function AvisHubPage({ params, searchParams }: Props) {
                     <div className="relative aspect-[16/9] overflow-hidden">
                       <Image
                         src={`/illustrations/secteurs/${f.key}.avif`}
-                        alt={`Avis clients ${clientSectorLabel(f.key)} — Axion-IA`}
+                        alt={`Avis clients ${clientSectorLabel(f.key)} — Axion-IA.com`}
                         width={1600}
                         height={1000}
                         loading="lazy"
@@ -562,7 +562,7 @@ export default async function AvisHubPage({ params, searchParams }: Props) {
           eyebrow="Organisme de formation"
           title="Une expertise IA"
           titleEm="certifiée & finançable"
-          description="Axion-IA est un organisme de formation engagé dans une démarche qualité. Selon votre situation, nos formations peuvent faire l'objet d'une prise en charge."
+          description="Axion-IA.com est un organisme de formation engagé dans une démarche qualité. Selon votre situation, nos formations peuvent faire l'objet d'une prise en charge."
         >
           <div className="grid items-start gap-6 lg:grid-cols-2">
             <QualiopiBadge variant="card" />
@@ -577,7 +577,7 @@ export default async function AvisHubPage({ params, searchParams }: Props) {
         eyebrow="FAQ"
         title="Vos questions sur les"
         titleEm="avis clients"
-        description="Vérification, modération, note globale, dépôt — l'essentiel sur les avis clients Axion-IA."
+        description="Vérification, modération, note globale, dépôt — l'essentiel sur les avis clients Axion-IA.com."
         items={FAQ_ITEMS}
       />
 

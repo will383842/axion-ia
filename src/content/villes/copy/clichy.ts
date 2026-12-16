@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CLICHY_COPY: VilleCopy = {
   pitchFr:
-    "Clichy (92), commune dense de la proche couronne nord-ouest de Paris, accueille le siège mondial historique de L'Oréal et concentre sièges sociaux, agences et activités tertiaires. Ancienne ville industrielle en pleine reconversion, son tissu mêle PME de services, agences créatives, TPE et commerces. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME clichoises pour automatiser leurs processus et déployer une IA sobre et souveraine.",
+    "Clichy (92), commune dense de la proche couronne nord-ouest de Paris, accueille le siège mondial historique de L'Oréal et concentre sièges sociaux, agences et activités tertiaires. Ancienne ville industrielle en pleine reconversion, son tissu mêle PME de services, agences créatives, TPE et commerces. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME clichoises pour automatiser leurs processus et déployer une IA sobre et souveraine.",
   pitchEn:
-    "Clichy (92), commune dense de la proche couronne nord-ouest de Paris, accueille le siège mondial historique de L'Oréal et concentre sièges sociaux, agences et activités tertiaires. Ancienne ville industrielle en pleine reconversion, son tissu mêle PME de services, agences créatives, TPE et commerces. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME clichoises pour automatiser leurs processus et déployer une IA sobre et souveraine.",
+    "Clichy (92), commune dense de la proche couronne nord-ouest de Paris, accueille le siège mondial historique de L'Oréal et concentre sièges sociaux, agences et activités tertiaires. Ancienne ville industrielle en pleine reconversion, son tissu mêle PME de services, agences créatives, TPE et commerces. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME clichoises pour automatiser leurs processus et déployer une IA sobre et souveraine.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Clichy (92, Hauts-de-Seine). Nous accompagnons en priorité les TPE, puis les PME de la proche couronne nord-ouest : agences de communication et de marketing, PME tertiaires et de conseil, studios créatifs, prestataires de services, artisans et commerces. Audit, interventions sur site, implémentation et coaching un-à-un — avec des automatisations concrètes, conformes RGPD, et un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Clichy (92, Hauts-de-Seine). Nous accompagnons en priorité les TPE, puis les PME de la proche couronne nord-ouest : agences de communication et de marketing, PME tertiaires et de conseil, studios créatifs, prestataires de services, artisans et commerces. Audit, interventions sur site, implémentation et coaching un-à-un — avec des automatisations concrètes, conformes RGPD, et un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Clichy (92, Hauts-de-Seine). Nous accompagnons en priorité les TPE, puis les PME de la proche couronne nord-ouest : agences de communication et de marketing, PME tertiaires et de conseil, studios créatifs, prestataires de services, artisans et commerces. Audit, interventions sur site, implémentation et coaching un-à-un — avec des automatisations concrètes, conformes RGPD, et un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Clichy (92, Hauts-de-Seine). Nous accompagnons en priorité les TPE, puis les PME de la proche couronne nord-ouest : agences de communication et de marketing, PME tertiaires et de conseil, studios créatifs, prestataires de services, artisans et commerces. Audit, interventions sur site, implémentation et coaching un-à-un — avec des automatisations concrètes, conformes RGPD, et un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
   seoHook: "sièges, agences & tertiaire",
   ecosystemFr:
     "Clichy a transformé son passé industriel en un pôle tertiaire dynamique : le siège mondial de L'Oréal y côtoie de nombreux sièges sociaux, agences de publicité et de communication, studios créatifs et sociétés de services numériques. Cette concentration attire un dense réseau de PME de conseil et de marketing, de TPE indépendantes et de prestataires, complété par un commerce de proximité vivace. La proximité immédiate de Paris et de La Défense fait de Clichy un bassin tertiaire très attractif.",
@@ -53,7 +53,7 @@ export const CLICHY_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Clichy concentre une singularité rare en proche couronne : deux sièges de dimension internationale et nationale y sont physiquement implantés — le siège mondial de L'Oréal, 41 rue Martre (rénovation confiée à Jean-Michel Wilmotte, plus 6 550 m² dans l'immeuble Link-It) et le siège de Monoprix, 14-16 rue Marc Bloch, qui pilote les enseignes Monop', Monoprix Maison et Naturalia. Autour gravitent l'Hôpital Beaujon (AP-HP), un dense tissu d'agences de publicité et de communication, de TPE de services et de commerces, et la reconversion des friches industrielles en bureaux neufs (Écoquartier du Bac, ZAC Bac d'Asnières). Axion-IA conçoit à Clichy des sites web et plateformes SaaS augmentés par l'IA pour ce bassin beauté-cosmétique, retail/distribution et communication, sur site puis à distance.",
+        hero: "Clichy concentre une singularité rare en proche couronne : deux sièges de dimension internationale et nationale y sont physiquement implantés — le siège mondial de L'Oréal, 41 rue Martre (rénovation confiée à Jean-Michel Wilmotte, plus 6 550 m² dans l'immeuble Link-It) et le siège de Monoprix, 14-16 rue Marc Bloch, qui pilote les enseignes Monop', Monoprix Maison et Naturalia. Autour gravitent l'Hôpital Beaujon (AP-HP), un dense tissu d'agences de publicité et de communication, de TPE de services et de commerces, et la reconversion des friches industrielles en bureaux neufs (Écoquartier du Bac, ZAC Bac d'Asnières). Axion-IA.com conçoit à Clichy des sites web et plateformes SaaS augmentés par l'IA pour ce bassin beauté-cosmétique, retail/distribution et communication, sur site puis à distance.",
         whyHere: [
           "Écosystème beauté-cosmétique et retail unique : le voisinage des sièges L'Oréal (rue Martre, Link-It) et Monoprix (rue Marc Bloch) tire un tissu de prestataires — agences, studios créatifs, e-commerçants, sous-traitants packaging et logistique — pour lesquels nous construisons sites de marque, configurateurs produit et portails B2B IA-native.",
           "Pôle communication et publicité dense (agences type 14 Septembre, bd Victor Hugo, sociétés de conseil en systèmes et logiciels) : nous outillons leur production éditoriale et leur relation client avec des plateformes à génération de contenu et search sémantique intégrés.",
@@ -84,7 +84,7 @@ export const CLICHY_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne et transfert",
             detail:
-              "Recette sur site à Clichy, tests de charge et SEO local, mise en production puis passation : documentation, formation de votre équipe et accès remis à votre nom. Vous restez propriétaire du code et des données, sans dépendance Axion-IA.",
+              "Recette sur site à Clichy, tests de charge et SEO local, mise en production puis passation : documentation, formation de votre équipe et accès remis à votre nom. Vous restez propriétaire du code et des données, sans dépendance Axion-IA.com.",
           },
         ],
         pricing: [
@@ -132,14 +132,14 @@ export const CLICHY_COPY: VilleCopy = {
           },
           {
             q: "Mes données et mon site sont-ils hébergés en conformité RGPD ?",
-            a: "Oui. Hébergement en Union européenne par défaut et conformité RGPD sur toutes nos réalisations clichoises. Vous restez propriétaire du code, des contenus et des données ; à la fin de la mission, les accès sont remis à votre nom, sans verrou éditeur ni dépendance durable à Axion-IA.",
+            a: "Oui. Hébergement en Union européenne par défaut et conformité RGPD sur toutes nos réalisations clichoises. Vous restez propriétaire du code, des contenus et des données ; à la fin de la mission, les accès sont remis à votre nom, sans verrou éditeur ni dépendance durable à Axion-IA.com.",
           },
         ],
         guarantees:
           "Devis détaillé à partir de 24 à 48 h selon la complexité, périmètre et livrables fixés par écrit avant tout démarrage. Conception UX/UI et mobile, e-commerce multi-CMS et briques IA développées sur mesure. Hébergement en Union européenne par défaut, conformité RGPD, propriété pleine du code et des données côté client. Kick-off et recette en présentiel à Clichy (rue Martre, rue Marc Bloch, Écoquartier du Bac, incubateur Intencity) ou en proche couronne. À la livraison, votre équipe est formée et autonome — aucun verrou éditeur, aucune dépendance imposée.",
       },
       en: {
-        hero: "Clichy holds a rare profile for inner-ring Paris: two head offices of international and national scale are physically based here — L'Oréal's world headquarters at 41 rue Martre (renovation led by architect Jean-Michel Wilmotte, plus 6,550 m² in the Link-It building) and Monoprix's head office at 14-16 rue Marc Bloch, which runs the Monop', Monoprix Maison and Naturalia banners. Around them sit Beaujon Hospital (AP-HP), a dense fabric of advertising and communication agencies, service micro-businesses and shops, and the conversion of former industrial land into new offices (Écoquartier du Bac, ZAC Bac d'Asnières). In Clichy, Axion-IA designs AI-augmented websites and SaaS platforms for this beauty-cosmetics, retail/distribution and communication hub, on site then remotely.",
+        hero: "Clichy holds a rare profile for inner-ring Paris: two head offices of international and national scale are physically based here — L'Oréal's world headquarters at 41 rue Martre (renovation led by architect Jean-Michel Wilmotte, plus 6,550 m² in the Link-It building) and Monoprix's head office at 14-16 rue Marc Bloch, which runs the Monop', Monoprix Maison and Naturalia banners. Around them sit Beaujon Hospital (AP-HP), a dense fabric of advertising and communication agencies, service micro-businesses and shops, and the conversion of former industrial land into new offices (Écoquartier du Bac, ZAC Bac d'Asnières). In Clichy, Axion-IA.com designs AI-augmented websites and SaaS platforms for this beauty-cosmetics, retail/distribution and communication hub, on site then remotely.",
         whyHere: [
           "A unique beauty-cosmetics and retail ecosystem: the proximity of L'Oréal (rue Martre, Link-It) and Monoprix (rue Marc Bloch) HQs drives a fabric of suppliers — agencies, creative studios, e-merchants, packaging and logistics subcontractors — for whom we build brand sites, product configurators and AI-native B2B portals.",
           "Dense communication and advertising hub (agencies such as 14 Septembre, bd Victor Hugo, software and systems consultancies): we equip their editorial production and customer relations with platforms featuring built-in content generation and semantic search.",
@@ -170,7 +170,7 @@ export const CLICHY_COPY: VilleCopy = {
           {
             step: "Acceptance, go-live and handover",
             detail:
-              "On-site acceptance in Clichy, load and local SEO testing, go-live, then handover: documentation, team training and access transferred to your name. You own the code and data, with no Axion-IA lock-in.",
+              "On-site acceptance in Clichy, load and local SEO testing, go-live, then handover: documentation, team training and access transferred to your name. You own the code and data, with no Axion-IA.com lock-in.",
           },
         ],
         pricing: [
@@ -218,7 +218,7 @@ export const CLICHY_COPY: VilleCopy = {
           },
           {
             q: "Are my data and site hosted in GDPR compliance?",
-            a: "Yes. EU hosting by default and GDPR compliance on all our Clichy deliverables. You own the code, content and data; at mission end, access is transferred to your name, with no vendor lock-in or lasting dependence on Axion-IA.",
+            a: "Yes. EU hosting by default and GDPR compliance on all our Clichy deliverables. You own the code, content and data; at mission end, access is transferred to your name, with no vendor lock-in or lasting dependence on Axion-IA.com.",
           },
         ],
         guarantees:
@@ -229,8 +229,8 @@ export const CLICHY_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Clichy et dans les Hauts-de-Seine ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Clichy et des communes voisines : Levallois-Perret, Asnières-sur-Seine, Saint-Ouen, Paris 17e. Nous nous déplaçons sur site et travaillons aussi en visio.",
+      q: "Axion-IA.com intervient-il à Clichy et dans les Hauts-de-Seine ?",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME de Clichy et des communes voisines : Levallois-Perret, Asnières-sur-Seine, Saint-Ouen, Paris 17e. Nous nous déplaçons sur site et travaillons aussi en visio.",
     },
     {
       q: "Travaillez-vous avec les agences de communication et le tertiaire ?",

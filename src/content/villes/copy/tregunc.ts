@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const TREGUNC_COPY: VilleCopy = {
   pitchFr:
-    "Trégunc (29), commune littorale du sud Finistère proche de Concarneau, combine tourisme balnéaire (pointe de la Jument, plages), agriculture et ostréiculture. Tissu TPE artisans, hébergeurs, commerçants saisonniers, exploitants agricoles et services. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Trégunc (29), commune littorale du sud Finistère proche de Concarneau, combine tourisme balnéaire (pointe de la Jument, plages), agriculture et ostréiculture. Tissu TPE artisans, hébergeurs, commerçants saisonniers, exploitants agricoles et services. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Trégunc (29), commune littorale du sud Finistère proche de Concarneau, combine tourisme balnéaire (pointe de la Jument, plages), agriculture et ostréiculture. Tissu TPE artisans, hébergeurs, commerçants saisonniers, exploitants agricoles et services. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Trégunc (29), commune littorale du sud Finistère proche de Concarneau, combine tourisme balnéaire (pointe de la Jument, plages), agriculture et ostréiculture. Tissu TPE artisans, hébergeurs, commerçants saisonniers, exploitants agricoles et services. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trégunc (29). Nous accompagnons tous types d'activités: TPE artisans, hébergeurs touristiques, commerçants saisonniers, ostréiculteurs, exploitants agricoles, professions libérales et services du littoral sud Finistère. Audit sur place à",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trégunc (29). Nous accompagnons tous types d'activités: TPE artisans, hébergeurs touristiques, commerçants saisonniers, ostréiculteurs, exploitants agricoles, professions libérales et services du littoral sud Finistère. Audit sur place à",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trégunc (29). Nous accompagnons tous types d'activités: TPE artisans, hébergeurs touristiques, commerçants saisonniers, ostréiculteurs, exploitants agricoles, professions libérales et services du littoral sud Finistère. Audit sur place à",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trégunc (29). Nous accompagnons tous types d'activités: TPE artisans, hébergeurs touristiques, commerçants saisonniers, ostréiculteurs, exploitants agricoles, professions libérales et services du littoral sud Finistère. Audit sur place à",
   seoHook: "tourisme balnéaire & ostréiculture produits",
   ecosystemFr:
     "Trégunc est une commune littorale du sud Finistère, limitrophe de Concarneau. Le littoral est remarquable (pointe de la Jument, plages de Trévignon, sentier GR34). L'économie locale repose sur le tourisme balnéaire et les hébergements, l'agriculture, l'ostréiculture (rivière de Pont-Aven), le commerce saisonnier, l'artisanat BTP et les services.",
@@ -48,8 +48,8 @@ export const TREGUNC_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Trégunc et littoral sud Finistère ?",
-      a: "Oui, Axion-IA intervient à Trégunc et tout le littoral sud Finistère (Concarneau, Pont-Aven, Névez, Rosporden, Bannalec). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Trégunc et littoral sud Finistère ?",
+      a: "Oui, Axion-IA.com intervient à Trégunc et tout le littoral sud Finistère (Concarneau, Pont-Aven, Névez, Rosporden, Bannalec). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les hébergeurs et acteurs du tourisme balnéaire ?",

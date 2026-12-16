@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PROVINS_COPY: VilleCopy = {
   pitchFr:
-    "Provins (77), cite medievale inscrite au patrimoine mondial UNESCO et sous-prefecture de Seine-et-Marne, est celebre pour ses foires de Champagne et son patrimoine exceptionnel (remparts, tour Cesar, souterrains). Tissu TPE/PME tourisme patrimonial, hotellerie-restauration, commerce, artisanat, administration. Axion-IA y intervient pour tous types d'activites.",
+    "Provins (77), cite medievale inscrite au patrimoine mondial UNESCO et sous-prefecture de Seine-et-Marne, est celebre pour ses foires de Champagne et son patrimoine exceptionnel (remparts, tour Cesar, souterrains). Tissu TPE/PME tourisme patrimonial, hotellerie-restauration, commerce, artisanat, administration. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Provins (77), cite medievale inscrite au patrimoine mondial UNESCO et sous-prefecture de Seine-et-Marne, est celebre pour ses foires de Champagne et son patrimoine exceptionnel (remparts, tour Cesar, souterrains). Tissu TPE/PME tourisme patrimonial, hotellerie-restauration, commerce, artisanat, administration. Axion-IA y intervient pour tous types d'activites.",
+    "Provins (77), cite medievale inscrite au patrimoine mondial UNESCO et sous-prefecture de Seine-et-Marne, est celebre pour ses foires de Champagne et son patrimoine exceptionnel (remparts, tour Cesar, souterrains). Tissu TPE/PME tourisme patrimonial, hotellerie-restauration, commerce, artisanat, administration. Axion-IA.com y intervient pour tous types d'activites.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Provins (77). Nous accompagnons TPE et PME : acteurs du tourisme UNESCO et spectacles medievaux, hoteliers-restaurateurs, commercants de la ville haute et basse, artisans et administration sous-prefectorale. Audit sur place des {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Provins (77). Nous accompagnons TPE et PME : acteurs du tourisme UNESCO et spectacles medievaux, hoteliers-restaurateurs, commercants de la ville haute et basse, artisans et administration sous-prefectorale. Audit sur place des {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Provins (77). Nous accompagnons TPE et PME : acteurs du tourisme UNESCO et spectacles medievaux, hoteliers-restaurateurs, commercants de la ville haute et basse, artisans et administration sous-prefectorale. Audit sur place des {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Provins (77). Nous accompagnons TPE et PME : acteurs du tourisme UNESCO et spectacles medievaux, hoteliers-restaurateurs, commercants de la ville haute et basse, artisans et administration sous-prefectorale. Audit sur place des {{price:audit-flash|flat}}.",
   seoHook: "TPE & PME Seine-et-Marne",
   ecosystemFr:
     "Provins est une cite medievale inscrite au patrimoine mondial UNESCO depuis 2001, sous-prefecture de Seine-et-Marne. Les foires de Champagne, les spectacles medievaux (vol de l'aigle, chevalerie) et le patrimoine exceptionnel (remparts, tour Cesar, souterrains) generent un tourisme culturel majeur. Hotellerie-restauration, commerce, artisanat et administration completent le tissu economique.",
@@ -48,8 +48,8 @@ export const PROVINS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Provins et dans l'est Seine-et-Marne ?",
-      a: "Oui, Axion-IA intervient a Provins et dans tout l'est de la Seine-et-Marne. Nous intervenons sur place ou à distance.",
+      q: "Axion-IA.com intervient-il a Provins et dans l'est Seine-et-Marne ?",
+      a: "Oui, Axion-IA.com intervient a Provins et dans tout l'est de la Seine-et-Marne. Nous intervenons sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les acteurs du tourisme UNESCO et des spectacles medievaux ?",

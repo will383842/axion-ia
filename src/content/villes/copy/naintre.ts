@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const NAINTRE_COPY: VilleCopy = {
   pitchFr:
-    "Naintré (86), commune de l'agglomération de Châtellerault en Vienne, est positionnée dans la vallée de la Vienne sur l'axe Poitiers-Tours. Tissu PME industrielles (mécanique, automobile), TPE artisans BTP, commerces, exploitations agricoles vallée de la Vienne et services. Axion-IA opère pour toutes les structures économiques de la commune du Châtelleraudais.",
+    "Naintré (86), commune de l'agglomération de Châtellerault en Vienne, est positionnée dans la vallée de la Vienne sur l'axe Poitiers-Tours. Tissu PME industrielles (mécanique, automobile), TPE artisans BTP, commerces, exploitations agricoles vallée de la Vienne et services. Axion-IA.com opère pour toutes les structures économiques de la commune du Châtelleraudais.",
   pitchEn:
-    "Naintré (86), commune de l'agglomération de Châtellerault en Vienne, est positionnée dans la vallée de la Vienne sur l'axe Poitiers-Tours. Tissu PME industrielles (mécanique, automobile), TPE artisans BTP, commerces, exploitations agricoles vallée de la Vienne et services. Axion-IA opère pour toutes les structures économiques de la commune du Châtelleraudais.",
+    "Naintré (86), commune de l'agglomération de Châtellerault en Vienne, est positionnée dans la vallée de la Vienne sur l'axe Poitiers-Tours. Tissu PME industrielles (mécanique, automobile), TPE artisans BTP, commerces, exploitations agricoles vallée de la Vienne et services. Axion-IA.com opère pour toutes les structures économiques de la commune du Châtelleraudais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Naintré (86). Nous accompagnons tous types d'activités : PME industrielles mécanique/automobile, TPE artisans BTP, commerçants, exploitants agricoles vallée de la Vienne, professions libérales et services aux entreprises du Châtelleraudais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Naintré (86). Nous accompagnons tous types d'activités : PME industrielles mécanique/automobile, TPE artisans BTP, commerçants, exploitants agricoles vallée de la Vienne, professions libérales et services aux entreprises du Châtelleraudais.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Naintré (86). Nous accompagnons tous types d'activités : PME industrielles mécanique/automobile, TPE artisans BTP, commerçants, exploitants agricoles vallée de la Vienne, professions libérales et services aux entreprises du Châtelleraudais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Naintré (86). Nous accompagnons tous types d'activités : PME industrielles mécanique/automobile, TPE artisans BTP, commerçants, exploitants agricoles vallée de la Vienne, professions libérales et services aux entreprises du Châtelleraudais.",
   seoHook: "industrielles mécanique & artisanat métiers",
   ecosystemFr:
     "Naintré est une commune de l'agglomération de Châtellerault, dans la vallée de la Vienne sur l'axe stratégique Poitiers-Tours (A10). Héritage industriel du bassin châtelleraudais (mécanique, automobile, coutellerie historique). Tissu économique diversifié : PME industrielles, TPE artisans BTP, exploitations agricoles vallée de la Vienne, commerces et services.",
@@ -48,8 +48,8 @@ export const NAINTRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Naintré et Châtelleraudais ?",
-      a: "Oui, Axion-IA intervient à Naintré et dans tout le Châtelleraudais (Châtellerault, Cenon-sur-Vienne, Thuré, Ingrandes-sur-Vienne).",
+      q: "Axion-IA.com intervient-il à Naintré et Châtelleraudais ?",
+      a: "Oui, Axion-IA.com intervient à Naintré et dans tout le Châtelleraudais (Châtellerault, Cenon-sur-Vienne, Thuré, Ingrandes-sur-Vienne).",
     },
     {
       q: "Travaillez-vous avec les PME industrielles du Châtelleraudais ?",
@@ -64,7 +64,7 @@ export const NAINTRE_COPY: VilleCopy = {
       a: "Pour les TPE artisans BTP et commerçants à Naintré, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation pratique, coaching 1-to-1. Cas typiques : automatisation devis, gestion planning, agents IA prise de RDV, classification photos chantiers.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Naintré ?",
+      q: "Comment se déroule une mission Axion-IA.com à Naintré ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

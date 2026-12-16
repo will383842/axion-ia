@@ -13,16 +13,19 @@ import { Container } from "@/components/layout/Container";
 import { AvatarInitiales } from "@/components/equipe/AvatarInitiales";
 import { paletteCarte } from "@/components/equipe/libelle-role";
 import type { FichePublique } from "@/lib/equipe";
-import { UnifiedContactForm } from "@/components/forms/UnifiedContactForm";
+import { FormulaireEcrireA } from "@/components/forms/FormulaireEcrireA";
+import { Link } from "@/i18n/navigation";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { routing, type Locale } from "@/i18n/routing";
 import { buildProductMetadata, SITE_URL } from "@/lib/seo";
-import { resoudreFicheEquipe } from "@/lib/equipe/collaborateurs";
+import { lireReperesFiche, resoudreFicheEquipe } from "@/lib/equipe/collaborateurs";
+import { promesseQuatreHeures } from "@/server/equipe/demandes/promesse";
 import { depuisDeLaFiche } from "@/lib/equipe/contact-fiche";
 import { ficheDepuisMembre } from "@/lib/equipe/depuis-membre";
 import { fichePublique } from "@/lib/equipe/regles";
 import { titreFiche } from "@/lib/equipe/reponse-courte";
+import { etapesApres, sousTitreEcrireA } from "@/lib/equipe/ecrire-a";
 import { interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { submitContactEquipeAction } from "@/features/unified-contact/actions-equipe";
 
@@ -41,6 +44,18 @@ interface Contexte {
   accord: "f" | "m" | "n";
   titreComplet: string;
   fiche: FichePublique;
+  /** Promesse des 4 heures permise (interrupteurs allumés, personne non en pause). */
+  promesse: boolean;
+}
+
+/** Promesse des 4 heures permise ? Faux au moindre doute (interrupteur éteint, pause, erreur). */
+async function promesseDe(slug: string): Promise<boolean> {
+  try {
+    const reperes = await lireReperesFiche(slug);
+    return await promesseQuatreHeures(reperes?.memberId);
+  } catch {
+    return false;
+  }
 }
 
 /** La fiche publiée d'un collaborateur du réseau, ou `null` (interrupteur éteint compris). */
@@ -54,8 +69,10 @@ async function lireContexte(locale: string, slug: string): Promise<Contexte | nu
     const { fiche } = ficheDepuisMembre(resolu.membre);
     const publique = fichePublique(fiche);
     if (!publique || publique.slug !== slug) return null;
+    const promesse = await promesseDe(slug);
     return {
       slug,
+      promesse,
       prenom: publique.nom,
       accord: publique.accord,
       titreComplet: `Écrire à ${titreFiche(publique)}`,
@@ -128,13 +145,6 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
   if (!c) notFound();
   setRequestLocale(locale as Locale);
 
-  const informe =
-    c.accord === "f"
-      ? `${c.prenom}, collaboratrice du réseau Axion-IA.com, peut en être informée.`
-      : c.accord === "m"
-        ? `${c.prenom}, collaborateur du réseau Axion-IA.com, peut en être informé.`
-        : `${c.prenom}, du réseau des collaborateurs d'Axion-IA.com, peut en être informé(e).`;
-
   return (
     <>
       <JsonLd
@@ -151,20 +161,11 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
           items={[
             { href: "/equipe", label: "Équipe" },
             { href: `/equipe/${slug}`, label: c.prenom },
-            { href: `/equipe/${slug}/contact`, label: "Écrire" },
+            { href: `/equipe/${slug}/contact`, label: `Écrire à ${c.prenom}` },
           ]}
         />
       </Container>
       <Container className="max-w-2xl py-10 sm:py-14">
-        <div
-          data-palette={paletteCarte(c.fiche)}
-          className="bg-sand mb-8 flex items-center gap-4 rounded-3xl p-4 data-[palette=collaborateur]:bg-[var(--color-pep-mandarine-soft)] data-[palette=collaboratrice]:bg-[var(--color-pep-framboise-soft)]"
-        >
-          <div className="bg-paper h-20 w-20 shrink-0 overflow-hidden rounded-t-[999px] rounded-b-2xl">
-            <PortraitRappel fiche={c.fiche} />
-          </div>
-          <p className="text-fg text-base leading-snug font-medium">{titreFiche(c.fiche)}</p>
-        </div>
         <h1
           className="text-fg text-3xl leading-tight font-medium tracking-tight sm:text-4xl"
           style={{ fontFamily: "var(--font-serif)" }}
@@ -172,12 +173,56 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
           Écrire à {c.prenom}
         </h1>
         <p className="text-fg-soft mt-3 mb-8 text-base leading-relaxed">
-          Votre message arrive chez Axion-IA.com, qui vous répond et vous rappelle. {informe}
+          {sousTitreEcrireA(c.prenom, c.accord, c.promesse)}
         </p>
-        <UnifiedContactForm
+        <ol
+          aria-label="Mise en relation"
+          data-palette={paletteCarte(c.fiche)}
+          className="bg-sand mb-6 grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-2 rounded-3xl p-4 text-center text-sm leading-snug font-medium data-[palette=collaborateur]:bg-[var(--color-pep-mandarine-soft)] data-[palette=collaboratrice]:bg-[var(--color-pep-framboise-soft)]"
+        >
+          <li>Vous</li>
+          <li aria-hidden="true">→</li>
+          <li>Axion-IA.com</li>
+          <li aria-hidden="true">→</li>
+          <li className="flex flex-col items-center gap-1">
+            <span className="bg-paper block h-14 w-14 overflow-hidden rounded-t-[999px] rounded-b-xl">
+              <PortraitRappel fiche={c.fiche} />
+            </span>
+            <span>{c.prenom}</span>
+            {c.fiche.ville ? (
+              <span className="text-fg-muted text-xs font-normal">{c.fiche.ville}</span>
+            ) : null}
+          </li>
+        </ol>
+        <p className="mb-8 text-sm">
+          <Link
+            href={`/equipe/${slug}` as never}
+            className="text-terracotta-deep underline underline-offset-2"
+          >
+            Revenir à la page de {c.prenom}
+          </Link>
+        </p>
+        <FormulaireEcrireA
           action={submitContactEquipeAction.bind(null, slug)}
-          champsEquipe={{ prenom: c.prenom, depuisAppel: depuisDeLaFiche(slug, true) }}
+          prenom={c.prenom}
+          accord={c.accord}
+          promesse={c.promesse}
+          depuisAppel={depuisDeLaFiche(slug, true)}
         />
+        <section aria-labelledby="ensuite" className="bg-sand mt-10 rounded-3xl p-5">
+          <h2
+            id="ensuite"
+            className="text-fg text-xl font-medium"
+            style={{ fontFamily: "var(--font-serif)" }}
+          >
+            Ce qui se passe ensuite
+          </h2>
+          <ol className="text-fg-soft mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed">
+            {etapesApres(c.prenom, c.accord, c.promesse).map((e) => (
+              <li key={e}>{e}</li>
+            ))}
+          </ol>
+        </section>
         <p className="text-fg-muted mt-10 text-center text-xs">{LIGNE_STATUT}</p>
       </Container>
     </>

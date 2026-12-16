@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VIGNEUX_DE_BRETAGNE_COPY: VilleCopy = {
   pitchFr:
-    "Vigneux-de-Bretagne (44), commune résidentielle du nord-ouest de l'agglomération nantaise en Loire-Atlantique. Tissu TPE artisans et commerçants, PME tertiaires, entreprises zones d'activités, professions libérales, services de proximité. Axion-IA accompagne tout le tissu professionnel local du nord-ouest Nantes.",
+    "Vigneux-de-Bretagne (44), commune résidentielle du nord-ouest de l'agglomération nantaise en Loire-Atlantique. Tissu TPE artisans et commerçants, PME tertiaires, entreprises zones d'activités, professions libérales, services de proximité. Axion-IA.com accompagne tout le tissu professionnel local du nord-ouest Nantes.",
   pitchEn:
-    "Vigneux-de-Bretagne (44), commune résidentielle du nord-ouest de l'agglomération nantaise en Loire-Atlantique. Tissu TPE artisans et commerçants, PME tertiaires, entreprises zones d'activités, professions libérales, services de proximité. Axion-IA accompagne tout le tissu professionnel local du nord-ouest Nantes.",
+    "Vigneux-de-Bretagne (44), commune résidentielle du nord-ouest de l'agglomération nantaise en Loire-Atlantique. Tissu TPE artisans et commerçants, PME tertiaires, entreprises zones d'activités, professions libérales, services de proximité. Axion-IA.com accompagne tout le tissu professionnel local du nord-ouest Nantes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vigneux-de-Bretagne (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires et entreprises zones d'activités, professions libérales et services de proximité du nord-ouest nantais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vigneux-de-Bretagne (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires et entreprises zones d'activités, professions libérales et services de proximité du nord-ouest nantais.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vigneux-de-Bretagne (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires et entreprises zones d'activités, professions libérales et services de proximité du nord-ouest nantais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vigneux-de-Bretagne (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires et entreprises zones d'activités, professions libérales et services de proximité du nord-ouest nantais.",
   seoHook: "artisanat commerce & tertiaires services",
   ecosystemFr:
     "Vigneux-de-Bretagne est une commune résidentielle dynamique au nord-ouest de Nantes, sur l'axe Nantes-Saint-Nazaire. Zones d'activités, PME tertiaires, artisans. Croissance démographique forte. Tissu TPE commerçants, professions libérales et services de proximité.",
@@ -48,8 +48,8 @@ export const VIGNEUX_DE_BRETAGNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Vigneux-de-Bretagne ?",
-      a: "Oui, Axion-IA intervient à Vigneux-de-Bretagne et tout le nord-ouest nantais (Treillières, Sautron, Couëron, Savenay). Nous intervenons partout en France, sur place ou à distance. Couverture complète nord-ouest métropole.",
+      q: "Axion-IA.com intervient-il à Vigneux-de-Bretagne ?",
+      a: "Oui, Axion-IA.com intervient à Vigneux-de-Bretagne et tout le nord-ouest nantais (Treillières, Sautron, Couëron, Savenay). Nous intervenons partout en France, sur place ou à distance. Couverture complète nord-ouest métropole.",
     },
     {
       q: "Accompagnez-vous les PME tertiaires des zones d'activités ?",

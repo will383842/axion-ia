@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLEREST_COPY: VilleCopy = {
   pitchFr:
-    "Villerest (42), commune en banlieue sud-ouest de Roanne dans la Loire, est intégrée à Roannais Agglomération. Connue pour le barrage de Villerest (grand aménagement hydraulique sur la Loire), site touristique. Tissu PME tertiaires, TPE artisans BTP, tourisme, commerces. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Villerest (42), commune en banlieue sud-ouest de Roanne dans la Loire, est intégrée à Roannais Agglomération. Connue pour le barrage de Villerest (grand aménagement hydraulique sur la Loire), site touristique. Tissu PME tertiaires, TPE artisans BTP, tourisme, commerces. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Villerest (42), commune en banlieue sud-ouest de Roanne dans la Loire, est intégrée à Roannais Agglomération. Connue pour le barrage de Villerest (grand aménagement hydraulique sur la Loire), site touristique. Tissu PME tertiaires, TPE artisans BTP, tourisme, commerces. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Villerest (42), commune en banlieue sud-ouest de Roanne dans la Loire, est intégrée à Roannais Agglomération. Connue pour le barrage de Villerest (grand aménagement hydraulique sur la Loire), site touristique. Tissu PME tertiaires, TPE artisans BTP, tourisme, commerces. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villerest (42). Nous accompagnons tous types d'activités : PME tertiaires Roannais, acteurs tourisme (barrage de Villerest, plan d'eau), TPE artisans BTP, commerçants, indépendants et services aux entreprises de Roannais Agglomération.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villerest (42). Nous accompagnons tous types d'activités : PME tertiaires Roannais, acteurs tourisme (barrage de Villerest, plan d'eau), TPE artisans BTP, commerçants, indépendants et services aux entreprises de Roannais Agglomération.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villerest (42). Nous accompagnons tous types d'activités : PME tertiaires Roannais, acteurs tourisme (barrage de Villerest, plan d'eau), TPE artisans BTP, commerçants, indépendants et services aux entreprises de Roannais Agglomération.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villerest (42). Nous accompagnons tous types d'activités : PME tertiaires Roannais, acteurs tourisme (barrage de Villerest, plan d'eau), TPE artisans BTP, commerçants, indépendants et services aux entreprises de Roannais Agglomération.",
   seoHook: "tourisme loisirs & tertiaires roannais",
   ecosystemFr:
     "Villerest est intégrée à Roannais Agglomération (~99 000 hab), en banlieue sud-ouest de Roanne. Position remarquable : barrage de Villerest (grand aménagement hydraulique sur la Loire avec plan d'eau, site touristique régional). Tissu PME tertiaires, TPE artisanat BTP, tourisme/loisirs, commerces.",
@@ -48,8 +48,8 @@ export const VILLEREST_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Villerest et Roannais Agglomération ?",
-      a: "Oui. Axion-IA intervient à Villerest et dans toute Roannais Agglomération : Roanne, Riorges, Mably, Le Coteau. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Villerest et Roannais Agglomération ?",
+      a: "Oui. Axion-IA.com intervient à Villerest et dans toute Roannais Agglomération : Roanne, Riorges, Mably, Le Coteau. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les acteurs tourisme barrage Villerest ?",

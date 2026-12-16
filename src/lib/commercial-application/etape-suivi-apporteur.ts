@@ -131,6 +131,10 @@ export interface DossierApporteurResume {
    * qui le porte, ou le lien envoyé seul. Rappels automatiques exclus.
    */
   readonly contratEnvoyeLe: Date | null;
+  /** Le dossier est classé (« retiré du réseau », non signé) : le lien ne fonctionne plus. */
+  readonly classe?: boolean;
+  /** Date de signature par l'apporteur ; renseignée = plus rien à relancer. */
+  readonly signeParApporteurAt?: Date | null;
 }
 
 export interface DonneesEtapeSuivi {
@@ -168,6 +172,8 @@ export type EtapeSuivi =
   | { readonly type: "contrat-demande"; readonly le: Date }
   | { readonly type: "contrat-envoye"; readonly le: Date }
   | { readonly type: "dossier-a-completer" }
+  /** Dossier non signé CLASSÉ (lien coupé, rien effacé) : n'est plus « Contrat envoyé ». */
+  | { readonly type: "dossier-classe" }
   | { readonly type: "dossier-signe" }
   | { readonly type: "contrat-contresigne"; readonly le: Date | null }
   | { readonly type: "non-retenu" }
@@ -183,6 +189,12 @@ export type EtapeSuivi =
 export function etapeDuSuivi(d: DonneesEtapeSuivi, maintenant: Date): EtapeSuivi {
   const dossier = d.dossier ?? null;
   if (dossier) {
+    if (
+      dossier.classe &&
+      (dossier.statut === "dossier_en_cours" || dossier.statut === "a_completer")
+    ) {
+      return { type: "dossier-classe" };
+    }
     switch (dossier.statut) {
       case "signe":
         return { type: "contrat-contresigne", le: dossier.signeParSocieteAt };
@@ -195,6 +207,7 @@ export function etapeDuSuivi(d: DonneesEtapeSuivi, maintenant: Date): EtapeSuivi
       case "a_completer":
         return { type: "dossier-a-completer" };
       case "dossier_en_cours":
+        if (dossier.signeParApporteurAt) return { type: "dossier-signe" };
         return dossier.contratEnvoyeLe
           ? { type: "contrat-envoye", le: dossier.contratEnvoyeLe }
           : { type: "retenu" };
@@ -261,6 +274,8 @@ export function libelleEtapeSuivi(e: EtapeSuivi): string {
       return `Contrat envoyé le ${jourMois(e.le)}`;
     case "dossier-a-completer":
       return "Contrat : pièces à compléter";
+    case "dossier-classe":
+      return "Dossier classé";
     case "dossier-signe":
       return "Signé · à contresigner";
     case "contrat-contresigne":
@@ -299,6 +314,7 @@ export function tonEtapeSuivi(e: EtapeSuivi): TonEtape {
     case "candidat":
     case "non-retenu":
     case "dossier-refuse":
+    case "dossier-classe":
     case "contrat-termine":
     case "sans-suite":
       return "neutral";

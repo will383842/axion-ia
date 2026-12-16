@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SOUFFELWEYERSHEIM_COPY: VilleCopy = {
   pitchFr:
-    "Souffelweyersheim (67), commune de l'eurométropole de Strasbourg située au nord immédiat de la capitale alsacienne, structurée autour de zones d'activités tertiaires, logistiques et artisanales. Tissu TPE/PME services, logistique, commerce de gros, BTP, artisanat, commerces de proximité. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Souffelweyersheim (67), commune de l'eurométropole de Strasbourg située au nord immédiat de la capitale alsacienne, structurée autour de zones d'activités tertiaires, logistiques et artisanales. Tissu TPE/PME services, logistique, commerce de gros, BTP, artisanat, commerces de proximité. Axion-IA.com répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Souffelweyersheim (67), commune de l'eurométropole de Strasbourg située au nord immédiat de la capitale alsacienne, structurée autour de zones d'activités tertiaires, logistiques et artisanales. Tissu TPE/PME services, logistique, commerce de gros, BTP, artisanat, commerces de proximité. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Souffelweyersheim (67), commune de l'eurométropole de Strasbourg située au nord immédiat de la capitale alsacienne, structurée autour de zones d'activités tertiaires, logistiques et artisanales. Tissu TPE/PME services, logistique, commerce de gros, BTP, artisanat, commerces de proximité. Axion-IA.com répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Souffelweyersheim (67). Nous accompagnons tous types d'activités : TPE/PME services et logistique, commerce de gros, artisans BTP, commerces de proximité et entrepreneurs des zones d'activités de l'eurométropole nord.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Souffelweyersheim (67). Nous accompagnons tous types d'activités : TPE/PME services et logistique, commerce de gros, artisans BTP, commerces de proximité et entrepreneurs des zones d'activités de l'eurométropole nord.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Souffelweyersheim (67). Nous accompagnons tous types d'activités : TPE/PME services et logistique, commerce de gros, artisans BTP, commerces de proximité et entrepreneurs des zones d'activités de l'eurométropole nord.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Souffelweyersheim (67). Nous accompagnons tous types d'activités : TPE/PME services et logistique, commerce de gros, artisans BTP, commerces de proximité et entrepreneurs des zones d'activités de l'eurométropole nord.",
   ecosystemFr:
     "Souffelweyersheim est une commune de l'eurométropole strasbourgeoise au nord de Strasbourg, structurée autour de zones d'activités tertiaires, logistiques et artisanales. Tissu TPE/PME services, logistique, commerce de gros, BTP, commerces, artisanat. Dynamique économique portée par l'intégration directe à la métropole strasbourgeoise.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const SOUFFELWEYERSHEIM_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Souffelweyersheim ?",
-      a: "Oui, Axion-IA intervient à Souffelweyersheim et dans toute la zone nord de l'eurométropole strasbourgeoise (Schiltigheim, Bischheim, Hoenheim, Reichstett).",
+      q: "Axion-IA.com intervient-il à Souffelweyersheim ?",
+      a: "Oui, Axion-IA.com intervient à Souffelweyersheim et dans toute la zone nord de l'eurométropole strasbourgeoise (Schiltigheim, Bischheim, Hoenheim, Reichstett).",
     },
     {
       q: "Travaillez-vous avec les entreprises de logistique et commerce de gros ?",

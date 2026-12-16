@@ -176,7 +176,9 @@ describe("builders génériques — autre collaborateur", () => {
     expect(p.givenName).toBe("Camille");
     expect(p["@id"]).toBe(`${SITE}/fr/equipe/camille#person`);
     expect(p.affiliation).toEqual({ "@id": `${SITE}/#organization` });
+    expect(p.memberOf).toEqual({ "@id": `${SITE}/#organization` });
     expect(p.worksFor).toBeUndefined();
+    expect(p.employee).toBeUndefined();
   });
 
   it("une personne sans photo n'émet aucune image ; un partenaire est affilié, il ne « travaille pas pour »", () => {
@@ -243,8 +245,8 @@ describe("builders génériques — autre collaborateur", () => {
     expect(avec.knowsAbout).toEqual(["Rédaction", "Devis"]);
   });
 
-  it("le FAQPage n'est émis que si la fiche est indexable", () => {
-    const sans = buildGrapheCollaborateur(publique!, contenu, { indexable: false });
+  it("le FAQPage dépend des réponses réelles, plus de l'ancienne indexabilité", () => {
+    const sans = buildGrapheCollaborateur(publique!, { ...contenu, faq: [] });
     expect(sans.map((n) => n["@type"])).not.toContain("FAQPage");
     expect(buildProfilePageCollaborateurJsonLd(publique!, contenu)["@id"]).toBe(
       `${SITE}/fr/equipe/camille#profilepage`,

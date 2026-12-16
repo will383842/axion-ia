@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BEAUFORT_EN_ANJOU_COPY: VilleCopy = {
   pitchFr:
-    "Beaufort-en-Anjou (49), commune nouvelle entre Baugeois et Val d'Authion, compte près de 6 900 habitants dans un territoire agricole et commerçant. Axion-IA y intervient pour tous types d'activités : agriculture, artisanat, commerces de bourg, PME et services de proximité.",
+    "Beaufort-en-Anjou (49), commune nouvelle entre Baugeois et Val d'Authion, compte près de 6 900 habitants dans un territoire agricole et commerçant. Axion-IA.com y intervient pour tous types d'activités : agriculture, artisanat, commerces de bourg, PME et services de proximité.",
   pitchEn:
-    "Beaufort-en-Anjou (49), commune nouvelle entre Baugeois et Val d'Authion, compte près de 6 900 habitants dans un territoire agricole et commerçant. Axion-IA y intervient pour tous types d'activités : agriculture, artisanat, commerces de bourg, PME et services de proximité.",
+    "Beaufort-en-Anjou (49), commune nouvelle entre Baugeois et Val d'Authion, compte près de 6 900 habitants dans un territoire agricole et commerçant. Axion-IA.com y intervient pour tous types d'activités : agriculture, artisanat, commerces de bourg, PME et services de proximité.",
   directAnswerFr:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Beaufort-en-Anjou (49). Nous accompagnons les TPE, PME et exploitants agricoles du Beaufortais dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict, tarifs publics.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Beaufort-en-Anjou (49). Nous accompagnons les TPE, PME et exploitants agricoles du Beaufortais dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict, tarifs publics.",
   directAnswerEn:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Beaufort-en-Anjou (49). Nous accompagnons les TPE, PME et exploitants agricoles du Beaufortais dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict, tarifs publics.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Beaufort-en-Anjou (49). Nous accompagnons les TPE, PME et exploitants agricoles du Beaufortais dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict, tarifs publics.",
   seoHook: "TPE & PME Maine-et-Loire",
   ecosystemFr:
     "Beaufort-en-Anjou est un bourg-centre dynamique entre Baugeois et Val d'Authion. L'économie repose sur l'agriculture (grandes cultures, horticulture, semences végétales), l'artisanat, les commerces de centre-bourg et les PME agroalimentaires. Territoire historique de la liqueur et des vergers angevins.",
@@ -48,8 +48,8 @@ export const BEAUFORT_EN_ANJOU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Beaufort-en-Anjou ?",
-      a: "Oui, Axion-IA intervient à Beaufort-en-Anjou et dans le Beaufortais (Baugé-en-Anjou, Longué-Jumelles, Mazé-Milon). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
+      q: "Axion-IA.com intervient-il à Beaufort-en-Anjou ?",
+      a: "Oui, Axion-IA.com intervient à Beaufort-en-Anjou et dans le Beaufortais (Baugé-en-Anjou, Longué-Jumelles, Mazé-Milon). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
     },
     {
       q: "Combien coûte un audit IA à Beaufort-en-Anjou  ?",
@@ -61,7 +61,7 @@ export const BEAUFORT_EN_ANJOU_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs ciblez-vous à Beaufort-en-Anjou ?",
-      a: "Axion-IA accompagne tous types d'activités à Beaufort-en-Anjou : agriculture, horticulture, commerce de bourg, artisanat BTP et agroalimentaire. Pas de restriction sectorielle.",
+      a: "Axion-IA.com accompagne tous types d'activités à Beaufort-en-Anjou : agriculture, horticulture, commerce de bourg, artisanat BTP et agroalimentaire. Pas de restriction sectorielle.",
     },
     {
       q: "Comment se déroule une mission dans le Beaufortais ?",

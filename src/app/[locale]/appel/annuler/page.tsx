@@ -58,7 +58,7 @@ import { annulerDepuisLeLien } from "./actions";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "Annuler votre rendez-vous · Axion-IA" },
+  title: { absolute: "Annuler votre rendez-vous · Axion-IA.com" },
   robots: { index: false, follow: false },
 };
 

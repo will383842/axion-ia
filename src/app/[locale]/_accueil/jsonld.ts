@@ -49,7 +49,7 @@ export function jsonLdAccueil() {
       primaryImageOfPage: {
         "@type": "ImageObject",
         "@id": `${SITE_URL}/fr#primaryimage`,
-        url: urlOgParDefaut({ title: TITRE, eyebrow: OG_EYEBROW }),
+        url: urlOgParDefaut({ title: TITRE, eyebrow: OG_EYEBROW, path: "/" }),
         width: OG_IMAGE_LARGEUR,
         height: OG_IMAGE_HAUTEUR,
       },

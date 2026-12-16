@@ -206,16 +206,28 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     quotidienne: true,
   },
   {
-    cle: "suivi-corrections",
-    libelle: "Suivi des corrections à 7 et 28 jours",
-    cadence: "chaque mardi",
-    quotidienne: false,
-  },
-  {
     cle: "inventaire-urls",
     libelle: "Inventaire des adresses connues de Google",
     cadence: "chaque jour",
     quotidienne: true,
+  },
+  {
+    cle: "inspection-hors-liste",
+    libelle: "Inspection des adresses hors de nos pages suivies",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "etalonnage-marque",
+    libelle: "Part marque selon le classement officiel de Google",
+    cadence: "chaque mercredi",
+    quotidienne: false,
+  },
+  {
+    cle: "suivi-corrections",
+    libelle: "Suivi des corrections à 7 et 28 jours",
+    cadence: "chaque mardi",
+    quotidienne: false,
   },
 ];
 

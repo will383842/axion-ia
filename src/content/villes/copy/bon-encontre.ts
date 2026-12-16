@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BON_ENCONTRE_COPY: VilleCopy = {
   pitchFr:
-    "Bon-Encontre (47), commune de 6 530 habitants dans le Lot-et-Garonne, fait partie de l'agglomération d'Agen dont elle est un faubourg est résidentiel et dynamique. Son économie repose sur un tissu de TPE artisans et commerçants, PME services aux entreprises, professions libérales, santé et commerces de proximité. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Bon-Encontre (47), commune de 6 530 habitants dans le Lot-et-Garonne, fait partie de l'agglomération d'Agen dont elle est un faubourg est résidentiel et dynamique. Son économie repose sur un tissu de TPE artisans et commerçants, PME services aux entreprises, professions libérales, santé et commerces de proximité. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Bon-Encontre (47), commune de 6 530 habitants dans le Lot-et-Garonne, fait partie de l'agglomération d'Agen dont elle est un faubourg est résidentiel et dynamique. Son économie repose sur un tissu de TPE artisans et commerçants, PME services aux entreprises, professions libérales, santé et commerces de proximité. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Bon-Encontre (47), commune de 6 530 habitants dans le Lot-et-Garonne, fait partie de l'agglomération d'Agen dont elle est un faubourg est résidentiel et dynamique. Son économie repose sur un tissu de TPE artisans et commerçants, PME services aux entreprises, professions libérales, santé et commerces de proximité. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bon-Encontre (47). Nous accompagnons TPE et PME de l'agglomération agenaise est : artisans, commerçants, professions libérales, prestataires de services et entreprises du bassin agenais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bon-Encontre (47). Nous accompagnons TPE et PME de l'agglomération agenaise est : artisans, commerçants, professions libérales, prestataires de services et entreprises du bassin agenais. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bon-Encontre (47). Nous accompagnons TPE et PME de l'agglomération agenaise est : artisans, commerçants, professions libérales, prestataires de services et entreprises du bassin agenais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bon-Encontre (47). Nous accompagnons TPE et PME de l'agglomération agenaise est : artisans, commerçants, professions libérales, prestataires de services et entreprises du bassin agenais. Audit sur place sur mesure.",
   ecosystemFr:
     "Bon-Encontre est un faubourg est de l'agglomération d'Agen, commune résidentielle et dynamique. Son économie s'appuie sur les commerces de proximité, l'artisanat, les professions libérales (santé, conseil), les services aux entreprises et quelques zones d'activité. Le bassin d'emploi est intégré à celui d'Agen (préfecture à 5 min), Le Passage et Boé.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const BON_ENCONTRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bon-Encontre et dans l'agglo d'Agen ?",
-      a: "Oui, Axion-IA intervient à Bon-Encontre et dans toute l'agglomération d'Agen (Agen, Le Passage, Boé, Foulayronnes).",
+      q: "Axion-IA.com intervient-il à Bon-Encontre et dans l'agglo d'Agen ?",
+      a: "Oui, Axion-IA.com intervient à Bon-Encontre et dans toute l'agglomération d'Agen (Agen, Le Passage, Boé, Foulayronnes).",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Bon-Encontre  ?",
