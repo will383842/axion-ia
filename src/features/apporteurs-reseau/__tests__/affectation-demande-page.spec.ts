@@ -7,7 +7,7 @@ const h = vi.hoisted(() => {
   const tx = {
     $executeRaw: vi.fn(async (..._a: unknown[]) => 1),
     presentationEntreprise: { create: vi.fn(), updateMany: vi.fn(), findUnique: vi.fn() },
-    presentationReservation: { create: vi.fn() },
+    presentationReservation: { create: vi.fn(), updateMany: vi.fn() },
     teamMemberDemande: { update: vi.fn(), findUnique: vi.fn() },
     teamMemberSuivi: { findMany: vi.fn(), create: vi.fn() },
   };
@@ -60,13 +60,18 @@ vi.mock("../annuaire", () => ({ lireEtablissementParSiret: async () => ({ ok: fa
 vi.mock("../etablissement-presentation", () => ({ enregistrerEtablissement: vi.fn() }));
 vi.mock("../interrupteur-rendez-vous", () => ({ validationParRendezVousActive: () => true }));
 vi.mock("../occupation", () => ({ lireAutresOccupants: (...a: unknown[]) => h.occupants(...a) }));
-vi.mock("../reservation-presentation", () => ({ lireReservations: async () => new Map() }));
+vi.mock("../reservation-presentation", async (orig) => {
+  const vrai = await orig<typeof import("../reservation-presentation")>();
+  return { ...vrai, lireReservations: async () => new Map() };
+});
 vi.mock("../regle-attribution", async (orig) => {
   const vrai = await orig<typeof import("../regle-attribution")>();
   return { ...vrai, regleDe: (...a: unknown[]) => h.regle(...a) };
 });
 
-import { evaluerEtAppliquerAffectation } from "../affectation-demande-page";
+import { evaluerEtAppliquerAffectation, libererCasATrancher } from "../affectation-demande-page";
+import { finReservation } from "../regle-attribution";
+import { commandeCouverte } from "../regles";
 
 const RECUE = new Date("2026-12-14T09:00:00Z"); // lundi
 const SIRET = "73282932000074";
@@ -102,7 +107,7 @@ beforeEach(() => {
   h.regle.mockReturnValue("reservation");
   h.demandeUpdateMany.mockResolvedValue({ count: 1 });
   h.tx.presentationEntreprise.create.mockResolvedValue({ id: "p1" });
-  h.tx.presentationEntreprise.findUnique.mockResolvedValue({ recueAt: RECUE });
+  h.tx.presentationEntreprise.findUnique.mockResolvedValue({ recueAt: RECUE, apporteurId: "a1" });
   // Relecture dans la transaction, après le verrou : par défaut, l'état lu avant.
   h.tx.teamMemberDemande.findUnique.mockImplementation(async () => await h.demande());
   h.tx.teamMemberSuivi.findMany.mockImplementation(async () => await h.suivis());
@@ -511,5 +516,106 @@ describe("affectation automatique d'une demande de page", () => {
     });
     expect(h.demandeUpdate).not.toHaveBeenCalled();
     expect(r).toMatchObject({ ok: true, affectation: "perdue", motif: "deja_perdue" });
+  });
+});
+
+/* ───── Argent : une entreprise perdue ou libérée ne garde pas de réservation ouverte ───── */
+
+describe("entreprise perdue ou cas libéré : la ligne de réservation est close dans la même transaction", () => {
+  type Ligne = { reserveeJusquAt: Date; echueAt: Date | null; valideeAt: Date | null };
+
+  /** La ligne telle que la crée l'affectation, puis les écritures de la transaction rejouées dessus. */
+  function ligneApres(): Ligne {
+    const l: Ligne = { reserveeJusquAt: finReservation(RECUE), echueAt: null, valideeAt: null };
+    for (const [arg] of h.tx.presentationReservation.updateMany.mock.calls as Array<
+      [{ where: Record<string, unknown>; data: Partial<Ligne> }]
+    >) {
+      expect(arg.where).toMatchObject({ presentationId: "p1", valideeAt: null });
+      Object.assign(l, arg.data);
+    }
+    return l;
+  }
+
+  /** Ce que fait `lirePresentationsProtegees` puis l'étape des commissions du passage quotidien. */
+  function commissionPossible(l: Ligne, signeeAt: Date): boolean {
+    if (l.valideeAt) return false; // lue par la première requête seulement (jamais confirmée ici)
+    return commandeCouverte({
+      signeeAt,
+      recueAt: RECUE,
+      confirmee: false,
+      protegeeJusquAt: null,
+      reservation: { reserveeJusquAt: l.reserveeJusquAt, statut: "reservee" },
+    });
+  }
+
+  const SIGNEE = new Date("2026-12-15T10:00:00Z"); // entre la réception et la perte
+  const MAINTENANT = new Date("2026-12-16T09:00:00Z");
+
+  beforeEach(() => {
+    h.tx.presentationReservation.updateMany.mockResolvedValue({ count: 1 });
+    h.tx.presentationEntreprise.updateMany.mockResolvedValue({ count: 1 });
+  });
+
+  it("témoin : sans clôture, la ligne laissée ouverte couvrirait la commande (le défaut)", () => {
+    const ouverte: Ligne = {
+      reserveeJusquAt: finReservation(RECUE),
+      echueAt: null,
+      valideeAt: null,
+    };
+    expect(commissionPossible(ouverte, SIGNEE)).toBe(true);
+  });
+
+  it("« elle cède » (réservation antérieure d'un autre) : perdue, et AUCUNE commande n'est couverte", async () => {
+    h.demande.mockResolvedValue(demande({ affectation: "provisoire", presentationId: "p1" }));
+    h.occupants.mockResolvedValue({
+      autres: [
+        {
+          id: "x",
+          apporteurId: "autre",
+          statut: "confirmee",
+          contactEnvoyeAt: null,
+          recueAt: new Date("2026-12-10T09:00:00Z"),
+          protegeeJusquAt: new Date("2027-06-10T09:00:00Z"),
+        },
+      ],
+      reservations: new Map(),
+    });
+    const r = await evaluerEtAppliquerAffectation("d1", { maintenant: MAINTENANT });
+    expect(r).toMatchObject({ ok: true, affectation: "perdue", motif: "reservation_anterieure" });
+    expect(h.tx.presentationEntreprise.updateMany.mock.calls[0]![0].data.statut).toBe("terminee");
+    const l = ligneApres();
+    expect(commissionPossible(l, SIGNEE)).toBe(false);
+    expect(commissionPossible(l, RECUE)).toBe(false);
+    expect(commissionPossible(l, MAINTENANT)).toBe(false);
+    // `echueAt` reste nul : une `terminee` sans échéance ne se rattrape jamais (rendez-vous ni commande), et
+    // n'occupe pas l'entreprise en délai de grâce (`lireIdsEnGrace`).
+    expect(l.echueAt).toBeNull();
+    expect(l.valideeAt).toBeNull();
+  });
+
+  it("sans avenant : provisoire → aucune, la réservation est close aussi", async () => {
+    h.avenant.mockResolvedValue(null);
+    h.demande.mockResolvedValue(demande({ affectation: "provisoire", presentationId: "p1" }));
+    await evaluerEtAppliquerAffectation("d1", { maintenant: MAINTENANT });
+    expect(commissionPossible(ligneApres(), SIGNEE)).toBe(false);
+  });
+
+  it("libererCasATrancher : la présentation est terminée ET sa réservation close, dans la même transaction", async () => {
+    h.demande.mockResolvedValue(demande({ affectation: "a_trancher", presentationId: "p1" }));
+    const r = await libererCasATrancher("d1", MAINTENANT);
+    expect(r).toEqual({ ok: true });
+    expect(h.tx.presentationEntreprise.updateMany.mock.calls[0]![0].data.statut).toBe("terminee");
+    expect(h.tx.presentationReservation.updateMany).toHaveBeenCalledTimes(1);
+    const l = ligneApres();
+    expect(commissionPossible(l, SIGNEE)).toBe(false);
+    expect(l.echueAt).toBeNull();
+  });
+
+  it("une réservation déjà VALIDÉE n'est jamais touchée (filtre valideeAt nul), et rien n'est supprimé", async () => {
+    h.demande.mockResolvedValue(demande({ affectation: "a_trancher", presentationId: "p1" }));
+    await libererCasATrancher("d1", MAINTENANT);
+    expect(h.tx.presentationReservation.updateMany.mock.calls[0]![0].where.valideeAt).toBeNull();
+    expect(h.tx.presentationReservation).not.toHaveProperty("delete");
+    expect(h.tx.presentationReservation).not.toHaveProperty("deleteMany");
   });
 });

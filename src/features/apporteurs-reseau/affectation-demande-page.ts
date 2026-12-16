@@ -41,7 +41,7 @@ import {
   regleDe,
   versReservationProvisoire,
 } from "./regle-attribution";
-import { lireReservations } from "./reservation-presentation";
+import { cloreReservationSansDroit, lireReservations } from "./reservation-presentation";
 import {
   ConflitSerialisationError,
   OPTIONS_SERIALIZABLE,
@@ -437,6 +437,15 @@ export async function evaluerEtAppliquerAffectation(
           where: { id: presentationId, apporteurId, statut: "reservee" },
           data: { statut: r.motif === "deja_cliente" ? "deja_connue" : "terminee" },
         });
+        // Argent : la ligne de réservation est close AUSSI, sinon le passage quotidien reprendrait cette présentation
+        // `terminee` (ligne non validée) et créerait une commission pour une entreprise perdue.
+        const p =
+          posee ??
+          (await tx.presentationEntreprise.findUnique({
+            where: { id: presentationId },
+            select: { recueAt: true },
+          }));
+        if (p) await cloreReservationSansDroit(presentationId, p.recueAt, tx);
       }
       await noterIdentification();
       await tx.teamMemberDemande.update({
@@ -490,6 +499,14 @@ export async function libererCasATrancher(
         where: { id: d.presentationId, apporteurId: d.apporteurId, statut: "reservee" },
         data: { statut: "terminee" },
       });
+      // Argent : sans clôture de la ligne, le passage quotidien reprendrait la présentation `terminee` (ligne non
+      // validée) et créerait une commission pour une entreprise que la personne n'a pas obtenue.
+      const p = await tx.presentationEntreprise.findUnique({
+        where: { id: d.presentationId },
+        select: { recueAt: true, apporteurId: true },
+      });
+      if (p && p.apporteurId === d.apporteurId)
+        await cloreReservationSansDroit(d.presentationId, p.recueAt, tx);
     }
     await tx.teamMemberDemande.update({
       where: { id: demandeId },

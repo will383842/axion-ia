@@ -143,6 +143,27 @@ export async function enregistrerReservation(
 }
 
 /**
+ * Clôt la réservation d'une présentation qui n'y avait PAS DROIT (demande de page perdue, devenue « aucune » ou
+ * libérée en console). Même clôture que la résiliation (`resiliation.ts` : fin ramenée, `echueAt` laissé nul) : une
+ * présentation `terminee` sans échéance ne se rattrape jamais, ni par un rendez-vous ni par une commande, et n'occupe
+ * pas l'entreprise en délai de grâce (`lireIdsEnGrace`). La fin est ramenée AVANT la saisie (`recueAt`) : le passage
+ * quotidien, qui relit les lignes non validées, ne couvre alors aucune commande (`commandeCouverte`), donc ne crée
+ * aucune commission. Écriture conditionnelle : une ligne validée n'est jamais touchée ; la ligne n'est jamais supprimée.
+ * À appeler dans la transaction qui termine la présentation.
+ */
+export async function cloreReservationSansDroit(
+  presentationId: string,
+  recueAt: Date,
+  db: Pick<typeof prisma, "presentationReservation">,
+): Promise<void> {
+  const fin = new Date(recueAt.getTime() - 1);
+  await db.presentationReservation.updateMany({
+    where: { presentationId, valideeAt: null, reserveeJusquAt: { gt: fin } },
+    data: { reserveeJusquAt: fin },
+  });
+}
+
+/**
  * La clé d'un rendez-vous : « calendly:<id> » s'il vient de Calendly, sinon « rencontre:<id> »,
  * sinon `null`. La clé Calendly prime TOUJOURS (une rencontre née d'un événement Calendly garde
  * la clé de l'événement : un seul rendez-vous, une seule clé).
