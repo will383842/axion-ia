@@ -4,7 +4,17 @@
  */
 
 import { execFile, execFileSync } from "node:child_process";
-import { chmodSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -20,7 +30,77 @@ const execFileP = promisify(execFile);
 const racine = process.cwd();
 const YAML = readFileSync(path.join(racine, ".github", "workflows", "seo-equipe-api.yml"), "utf8");
 const SCRIPT = readFileSync(path.join(racine, "scripts", "seo-equipe", "verifier-cles.sh"), "utf8");
-const TOUT = `${YAML}\n${SCRIPT}`;
+const CHEMIN_CONFINE = path.join(racine, "scripts", "seo-equipe", "agent-confine.sh");
+const CONFINE = readFileSync(CHEMIN_CONFINE, "utf8");
+const TOUT = `${YAML}\n${SCRIPT}\n${CONFINE}`;
+
+function ecrireExec(fichier: string, texte: string) {
+  writeFileSync(fichier, `#!/usr/bin/env bash\n${texte}\n`);
+  chmodSync(fichier, 0o755);
+}
+
+/**
+ * Faux sudo : ignore -n/-H/-u, honore --preserve-env=VAR, et — après `--` — repart d'un environnement VIDE
+ * (env_reset de sudo) sauf si FAUX_SUDO_RESET=0 (faux sudo « sous le même uid », sans filtrage).
+ */
+function fauxSudo(fichier: string, journal: string) {
+  ecrireExec(
+    fichier,
+    `echo "$*" >> "${journal}"
+pres=""; apres_tirets=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -n|-H|-E) shift ;;
+    -u) shift 2 ;;
+    --preserve-env=*) pres="\${1#*=}"; shift ;;
+    --) shift; apres_tirets=1; break ;;
+    -*) shift ;;
+    *) break ;;
+  esac
+done
+if [ "$apres_tirets" = 1 ] && [ "\${FAUX_SUDO_RESET:-1}" = 1 ]; then
+  if [ -n "$pres" ]; then exec env -i "$pres=\${!pres:-}" "$@"; fi
+  exec env -i "$@"
+fi
+exec "$@"`,
+  );
+}
+
+/** Banc du pas Passage : faux sudo, FAUX script de confinement (jamais le vrai), faux home de l'agent. */
+function bancConfinement(
+  dossier: string,
+  opts: { preparer?: number; verifier?: number; claude?: string } = {},
+) {
+  const bin = path.join(dossier, "bin");
+  mkdirSync(bin, { recursive: true });
+  const maison = path.join(dossier, "agent-home");
+  mkdirSync(path.join(maison, "depot"), { recursive: true });
+  const journal = path.join(dossier, "appels.log");
+  const vu = path.join(dossier, "claude-env.txt");
+  const confine = path.join(dossier, "faux-confine.sh");
+  fauxSudo(path.join(bin, "sudo"), journal);
+  ecrireExec(
+    confine,
+    `echo "$*" >> "${journal}"
+case "$1" in
+  preparer) exit ${opts.preparer ?? 0} ;;
+  verifier) exit ${opts.verifier ?? 0} ;;
+esac
+exit 0`,
+  );
+  ecrireExec(
+    path.join(bin, "claude"),
+    opts.claude ??
+      `echo "claude-lance" >> "${journal}"
+env > "${vu}"
+echo '{"type":"result","subtype":"success","is_error":false,"total_cost_usd":1.5}'`,
+  );
+  const corps = (id: string) =>
+    corpsEtape(YAML, id)
+      .replaceAll("scripts/seo-equipe/agent-confine.sh", confine)
+      .replaceAll("/home/agent-seo", maison);
+  return { bin, maison, journal, vu, confine, corps };
+}
 
 describe("seo-equipe-api.yml : garde et déclenchement", () => {
   it("se déclenche à la demande et le mardi", () => {
@@ -550,8 +630,8 @@ describe("P-autonomie-1 : le chef lit son dossier dans un fichier, l'agent ne ti
 
   it("le prompt de Passage donne le fichier du dossier et celui du rapport", () => {
     const b = passage();
-    expect(b).toContain("$DOSSIER_FICHIER");
-    expect(b).toContain("$RAPPORT_FICHIER");
+    expect(b).toContain("$DOSSIER_AGENT");
+    expect(b).toContain("$RAPPORT_AGENT");
     expect(YAML).toMatch(/RAPPORT_FICHIER: \$\{\{ runner\.temp \}\}\/rapport\.json/);
   });
 
@@ -692,27 +772,19 @@ describe("étape Passage : dernier compte autorisé épuisé", () => {
   it("comportement : un seul compte, crédit épuisé → pas de « clé suivante »", async () => {
     const dossier = mkdtempSync(path.join(tmpdir(), "seo-passage-"));
     try {
-      const bin = path.join(dossier, "bin");
-      execFileSync("mkdir", ["-p", bin]);
-      writeFileSync(
-        path.join(bin, "claude"),
-        `#!/usr/bin/env bash\necho '{"type":"result","subtype":"error","is_error":true,"result":"credit balance is too low","total_cost_usd":0}'\n`,
-      );
-      chmodSync(path.join(bin, "claude"), 0o755);
-      writeFileSync(
-        path.join(bin, "sudo"),
-        '#!/usr/bin/env bash\ncase "$*" in *"-n true"*) exit 1;; esac\n',
-      );
-      chmodSync(path.join(bin, "sudo"), 0o755);
+      const banc = bancConfinement(dossier, {
+        claude: `echo '{"type":"result","subtype":"error","is_error":true,"result":"credit balance is too low","total_cost_usd":0}'`,
+      });
       writeFileSync(path.join(dossier, "reste-mois"), "100.0000");
-      const r = await execFileP("bash", ["-c", corpsEtape(YAML, "passage")], {
+      const r = await execFileP("bash", ["-c", banc.corps("passage")], {
         cwd: racine,
         env: {
           ...process.env,
-          PATH: `${bin}:${process.env.PATH}`,
+          PATH: `${banc.bin}:${process.env.PATH}`,
           RUNNER_TEMP: dossier,
           GITHUB_OUTPUT: path.join(dossier, "out"),
           GITHUB_STEP_SUMMARY: path.join(dossier, "sum"),
+          DOSSIER_FICHIER: path.join(dossier, "dossier-resume.json"),
           PLAFOND_PASSAGE_USD: "30",
           TOURS_CHEF: "1",
           COMPTES: "A",
@@ -740,25 +812,18 @@ describe("plafond mensuel réel : budget = min(plafond passage, plafond mensuel 
     await new Promise<void>((ok) => srv.listen(0, "127.0.0.1", ok));
     const port = (srv.address() as AddressInfo).port;
     try {
-      const bin = path.join(dossier, "bin");
-      execFileSync("mkdir", ["-p", bin]);
-      writeFileSync(
-        path.join(bin, "claude"),
-        `#!/usr/bin/env bash\nwhile [ $# -gt 0 ]; do [ "$1" = "--max-budget-usd" ] && echo "$2" > "$RUNNER_TEMP/budget-vu"; shift; done\necho '{"type":"result","subtype":"success","is_error":false,"result":"x","total_cost_usd":1.5}'\n`,
-      );
-      chmodSync(path.join(bin, "claude"), 0o755);
-      writeFileSync(
-        path.join(bin, "sudo"),
-        '#!/usr/bin/env bash\ncase "$*" in *"-n true"*) exit 1;; esac\n',
-      );
-      chmodSync(path.join(bin, "sudo"), 0o755);
+      const banc = bancConfinement(dossier, {
+        claude: `while [ $# -gt 0 ]; do [ "$1" = "--max-budget-usd" ] && echo "$2" > "${dossier}/budget-vu"; shift; done
+echo '{"type":"result","subtype":"success","is_error":false,"result":"x","total_cost_usd":1.5}'`,
+      });
       const sortie = path.join(dossier, "out");
       const env = {
         ...process.env,
-        PATH: `${bin}:${process.env.PATH}`,
+        PATH: `${banc.bin}:${process.env.PATH}`,
         RUNNER_TEMP: dossier,
         GITHUB_OUTPUT: sortie,
         GITHUB_STEP_SUMMARY: path.join(dossier, "sum"),
+        DOSSIER_FICHIER: path.join(dossier, "dossier-resume.json"),
         SITE_URL: `http://127.0.0.1:${port}`,
         SEO_EQUIPE_JETON: "jeton",
         PLAFOND_PASSAGE_USD: opts.passage,
@@ -772,7 +837,7 @@ describe("plafond mensuel réel : budget = min(plafond passage, plafond mensuel 
       const sorties = readFileSync(sortie, "utf8");
       let budget = "";
       if (!sorties.includes("plafond_mois=true")) {
-        await execFileP("bash", ["-c", corpsEtape(YAML, "passage")], { cwd: racine, env });
+        await execFileP("bash", ["-c", banc.corps("passage")], { cwd: racine, env });
         budget = readFileSync(path.join(dossier, "budget-vu"), "utf8").trim();
       }
       let cout = "";
@@ -824,26 +889,75 @@ describe("P-autonomie-1 : l'agent tourne dans le même job, sans sudo, sans curl
     expect(YAML.slice(i, i + 400)).toMatch(/steps\.dossier\.outcome == 'success'/);
   });
 
-  it("juste avant claude : sudo sans mot de passe retiré (et vérifié), ~/.curlrc supprimé", () => {
+  it("l'agent est lancé sous agent-seo, la clé par --preserve-env, jamais en argument", () => {
     const c = passage();
-    const iClaude = c.indexOf("claude -p");
-    const avant = c.slice(0, iClaude);
-    expect(avant).toMatch(/sudo rm -f \/etc\/sudoers\.d\/\S+/);
-    expect(avant).toMatch(/sudo -n true/);
-    expect(avant).toMatch(/rm -f "\$HOME\/\.curlrc"/);
-    expect(c.indexOf("sudoers.d")).toBeLessThan(iClaude);
+    const l = c.split("\n").find((x) => x.includes("timeout 6000 sudo")) ?? "";
+    expect(l).toContain(
+      'sudo --preserve-env=ANTHROPIC_API_KEY -u agent-seo -H -- /usr/bin/env -C "$DEPOT_AGENT"',
+    );
+    expect(l).toContain('PATH="$NODE_BIN:/usr/local/bin:/usr/bin:/bin"');
+    expect(l).toContain("CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1");
+    expect(l).toContain('"$CLAUDE" -p');
+    // Le chemin de claude est absolu ; la valeur de la clé n'apparaît qu'en préfixe d'environnement.
+    expect(c).toMatch(/CLAUDE="\$\(command -v claude\)"/);
+    expect(l.slice(l.indexOf("timeout 6000"))).not.toMatch(/\$\{!v\}|API_KEY=/);
+    // L'ancien retrait de sudo du runner n'existe plus : le runner garde sudo pour préparer et nettoyer.
+    expect(YAML).not.toContain("sudoers.d");
+    expect(YAML).not.toMatch(/sudo -n true/);
   });
 
-  it("aucune étape posterieure à l'installation n'a besoin de sudo", () => {
-    const apres = YAML.slice(YAML.indexOf("Installer Claude Code"));
-    const iFin = apres.indexOf("\n      - ", 40);
-    // L'installation (avant l'agent) a le droit à sudo ; tout le reste, non.
-    const reste = apres.slice(iFin);
-    const lignes = reste.split("\n").filter((l) => /\bsudo\b/.test(l) && !l.trim().startsWith("#"));
-    // Seules les lignes de retrait / vérification dans l'étape Passage, avant claude.
-    for (const l of lignes) expect(l, l).toMatch(/sudo (rm -f \/etc\/sudoers\.d|-n true)/);
-    const suite = YAML.slice(YAML.indexOf("- name: Poster le rapport"));
-    expect(suite).not.toMatch(/\bsudo\b/);
+  it("préparer puis vérifier AVANT tout lancement ; ~/.curlrc supprimé ; coût pessimiste posé après", () => {
+    const c = passage();
+    const iPrep = c.indexOf('"$CONFINE" preparer');
+    const iVerif = c.indexOf('"$CONFINE" verifier');
+    const iClaude = c.indexOf("timeout 6000 sudo");
+    const iPessimiste = c.indexOf('printf \'%s\' "$plafond" > "$RUNNER_TEMP/cout-passage"');
+    expect(iPrep).toBeGreaterThan(-1);
+    expect(iPrep).toBeLessThan(iVerif);
+    expect(iVerif).toBeLessThan(iPessimiste);
+    expect(iPessimiste).toBeLessThan(iClaude);
+    expect(c.slice(iPrep, iClaude)).toMatch(/exit 1/);
+    expect(c.slice(0, iClaude)).toMatch(/rm -f "\$HOME\/\.curlrc"/);
+    expect(c).toMatch(/preparer "\$DOSSIER_FICHIER"/);
+  });
+
+  it("trap EXIT (résidus tués, compte nettoyé) et trap TERM INT", () => {
+    const c = passage();
+    expect(c).toMatch(/fin_passage\(\) \{[^}]*tuer_residus[^}]*"\$CONFINE" nettoyer/s);
+    expect(c).toMatch(/trap fin_passage EXIT/);
+    expect(c).toMatch(/trap '[^']*' TERM INT/);
+    expect(c.indexOf("trap fin_passage EXIT")).toBeLessThan(c.indexOf('"$CONFINE" preparer'));
+  });
+
+  it("Poster le rapport commence par nettoyer (échec = rien posté) ; Bilan par nettoyer (avertissement)", () => {
+    const premiere = (corps: string) =>
+      corps
+        .split("\n")
+        .filter((l) => l.trim() !== "" && !l.trim().startsWith("#"))
+        .find((l) => !l.includes("add-mask"))!;
+    expect(premiere(corpsEtape(YAML, "rapport"))).toMatch(
+      /agent-confine\.sh nettoyer "\$RAPPORT_FICHIER" \|\| \{[^}]*exit 1/,
+    );
+    const bilan = YAML.slice(YAML.indexOf("- name: Bilan"), YAML.indexOf("  confinement:"));
+    expect(premiere(bilan.slice(bilan.indexOf("run: |") + 7))).toMatch(
+      /agent-confine\.sh nettoyer \|\| echo "::warning::/,
+    );
+    expect(bilan.indexOf("agent-confine.sh nettoyer")).toBeLessThan(bilan.indexOf("curl"));
+  });
+
+  it("le secours reste éteint par défaut et réservé à main ; seul sudo restant : le lancement de l'agent", () => {
+    expect(YAML).toMatch(
+      /if: vars\.SEO_EQUIPE_SECOURS == 'true' && github\.ref == 'refs\/heads\/main'/,
+    );
+    const secours = YAML.slice(YAML.indexOf("  secours:"), YAML.indexOf("  confinement:"));
+    const install = secours.indexOf("Installer Claude Code");
+    const finInstall = secours.indexOf("\n      - ", install + 40);
+    const lignes = secours
+      .slice(finInstall)
+      .split("\n")
+      .filter((l) => /\bsudo\b/.test(l) && !l.trim().startsWith("#"));
+    expect(lignes.length).toBe(1);
+    expect(lignes[0]).toContain("timeout 6000 sudo --preserve-env=ANTHROPIC_API_KEY -u agent-seo");
   });
 
   it("curl est toujours lancé avec -q en premier argument", () => {
@@ -874,17 +988,16 @@ describe("P-autonomie-1 : l'agent tourne dans le même job, sans sudo, sans curl
 
   describe("comportement", () => {
     async function lancer(
-      corps: string,
-      preparer: (dossier: string, bin: string) => void,
+      construire: string | ((dossier: string) => string),
       envPlus: Record<string, string> = {},
     ) {
       const dossier = mkdtempSync(path.join(tmpdir(), "seo-comp-"));
       const bin = path.join(dossier, "bin");
-      execFileSync("mkdir", ["-p", bin]);
+      mkdirSync(bin, { recursive: true });
       const home = path.join(dossier, "home");
-      execFileSync("mkdir", ["-p", home]);
-      preparer(dossier, bin);
+      mkdirSync(home, { recursive: true });
       try {
+        const corps = typeof construire === "string" ? construire : construire(dossier);
         const r = await execFileP("bash", ["-c", corps], {
           cwd: racine,
           env: {
@@ -892,6 +1005,7 @@ describe("P-autonomie-1 : l'agent tourne dans le même job, sans sudo, sans curl
             HOME: home,
             PATH: `${bin}:${process.env.PATH}`,
             RUNNER_TEMP: dossier,
+            DOSSIER_FICHIER: path.join(dossier, "dossier-resume.json"),
             GITHUB_OUTPUT: path.join(dossier, "out"),
             GITHUB_STEP_SUMMARY: path.join(dossier, "sum"),
             ...envPlus,
@@ -903,10 +1017,6 @@ describe("P-autonomie-1 : l'agent tourne dans le même job, sans sudo, sans curl
         throw e;
       }
     }
-    const faux = (bin: string, nom: string, texte: string) => {
-      writeFileSync(path.join(bin, nom), `#!/usr/bin/env bash\n${texte}\n`);
-      chmodSync(path.join(bin, nom), 0o755);
-    };
     const ENV_PASSAGE = {
       PLAFOND_PASSAGE_USD: "30",
       TOURS_CHEF: "1",
@@ -915,31 +1025,20 @@ describe("P-autonomie-1 : l'agent tourne dans le même job, sans sudo, sans curl
       ANTHROPIC_API_KEY_COMPTE_A: "kA",
     };
 
-    it("sudo est retiré, ~/.curlrc supprimé, le résidu de l'agent tué", async () => {
+    it("~/.curlrc supprimé, le résidu de l'agent tué, le compte nettoyé", async () => {
       const marque = `seo-residu-${process.pid}`;
-      const r = await lancer(
-        corpsEtape(YAML, "passage"),
-        (dossier, bin) => {
-          writeFileSync(path.join(dossier, "reste-mois"), "100");
-          writeFileSync(path.join(dossier, "home", ".curlrc"), "proxy = evil");
-          faux(
-            bin,
-            "sudo",
-            `echo "$@" >> "$RUNNER_TEMP/sudo.log"; case "$*" in *"-n true"*) exit 1;; esac`,
-          );
-          faux(
-            bin,
-            "claude",
-            `[ -f "$HOME/.curlrc" ] && echo curlrc-present > "$RUNNER_TEMP/vu"\n(exec -a ${marque} sleep 300 &) \n echo '{"type":"result","is_error":false,"total_cost_usd":1}'`,
-          );
-        },
-        ENV_PASSAGE,
-      );
+      let banc!: ReturnType<typeof bancConfinement>;
+      const r = await lancer((dossier) => {
+        banc = bancConfinement(dossier, {
+          claude: `(exec -a ${marque} sleep 300 &)\necho '{"type":"result","is_error":false,"total_cost_usd":1}'`,
+        });
+        writeFileSync(path.join(dossier, "reste-mois"), "100");
+        writeFileSync(path.join(dossier, "home", ".curlrc"), "proxy = evil");
+        return banc.corps("passage");
+      }, ENV_PASSAGE);
       try {
-        const log = readFileSync(path.join(r.dossier, "sudo.log"), "utf8");
-        expect(log).toMatch(/rm -f \/etc\/sudoers\.d/);
+        expect(readFileSync(banc.journal, "utf8")).toMatch(/^nettoyer$/m);
         expect(() => readFileSync(path.join(r.home, ".curlrc"))).toThrow();
-        expect(() => readFileSync(path.join(r.dossier, "vu"))).toThrow();
         let restants = "";
         try {
           restants = execFileSync("pgrep", ["-f", marque], { encoding: "utf8" }).trim();
@@ -952,19 +1051,61 @@ describe("P-autonomie-1 : l'agent tourne dans le même job, sans sudo, sans curl
       }
     });
 
-    it("sudo encore utilisable sans mot de passe : échec avant tout lancement de claude", async () => {
+    it("claude ne voit que la clé : ni jeton, ni plafonds, ni GITHUB_ENV, ni clés des autres comptes", async () => {
+      let banc!: ReturnType<typeof bancConfinement>;
       const r = await lancer(
-        corpsEtape(YAML, "passage"),
-        (dossier, bin) => {
+        (dossier) => {
+          banc = bancConfinement(dossier);
           writeFileSync(path.join(dossier, "reste-mois"), "100");
-          faux(bin, "sudo", "exit 0");
-          faux(bin, "claude", 'echo lance > "$RUNNER_TEMP/lance"');
+          return banc.corps("passage");
         },
-        ENV_PASSAGE,
+        {
+          ...ENV_PASSAGE,
+          SEO_EQUIPE_JETON: "jeton-canari",
+          PLAFOND_MENSUEL_USD: "mensuel-canari",
+          GITHUB_ENV: "/chemin/github-env-canari",
+          GITHUB_PATH: "/chemin/github-path-canari",
+          ANTHROPIC_API_KEY_COMPTE_B: "kB-canari",
+        },
       );
       try {
+        const vu = readFileSync(banc.vu, "utf8");
+        expect(vu).toContain("ANTHROPIC_API_KEY=kA");
+        for (const interdit of [
+          "canari",
+          "SEO_EQUIPE_JETON",
+          "PLAFOND",
+          "GITHUB_ENV",
+          "GITHUB_PATH",
+          "RUNNER_TEMP",
+          "ANTHROPIC_API_KEY_COMPTE",
+        ]) {
+          expect(vu, interdit).not.toContain(interdit);
+        }
+        expect(vu).toContain("CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1");
+        const appels = readFileSync(banc.journal, "utf8");
+        expect(appels).toContain("--preserve-env=ANTHROPIC_API_KEY -u agent-seo -H --");
+        expect(appels).not.toContain("kA"); // la clé n'est jamais en argument de sudo
+      } finally {
+        rmSync(r.dossier, { recursive: true, force: true });
+      }
+    });
+
+    it.each([
+      ["préparation", { preparer: 1 }],
+      ["vérification", { verifier: 1 }],
+    ])("%s en échec : claude n'est jamais lancé", async (_n, opts) => {
+      let banc!: ReturnType<typeof bancConfinement>;
+      const r = await lancer((dossier) => {
+        banc = bancConfinement(dossier, opts);
+        writeFileSync(path.join(dossier, "reste-mois"), "100");
+        return banc.corps("passage");
+      }, ENV_PASSAGE);
+      try {
         expect(r.code).not.toBe(0);
-        expect(() => readFileSync(path.join(r.dossier, "lance"))).toThrow();
+        const journal = readFileSync(banc.journal, "utf8");
+        expect(journal).not.toContain("claude-lance");
+        expect(journal).toMatch(/^nettoyer$/m);
       } finally {
         rmSync(r.dossier, { recursive: true, force: true });
       }
@@ -980,9 +1121,12 @@ describe("P-autonomie-1 : l'agent tourne dans le même job, sans sudo, sans curl
       const port = (srv.address() as AddressInfo).port;
       try {
         const r = await lancer(
-          `RAPPORT_FICHIER="$RUNNER_TEMP/rapport.json"\n${corpsEtape(YAML, "rapport")}`,
           (dossier) => {
             fabriquer(path.join(dossier, "rapport.json"));
+            // FAUX script de confinement : le rapport reste tel que fabriqué, le contrôle est celui du pas.
+            const faux = path.join(dossier, "faux-confine.sh");
+            ecrireExec(faux, "exit 0");
+            return `RAPPORT_FICHIER="$RUNNER_TEMP/rapport.json"\n${corpsEtape(YAML, "rapport").replaceAll("scripts/seo-equipe/agent-confine.sh", faux)}`;
           },
           {
             SITE_URL: `http://127.0.0.1:${port}`,
@@ -1032,7 +1176,7 @@ describe("durcissements lot 2 : échec fermé du coût, en-tête honnête", () =
     const corps = corpsEtape(YAML, "passage");
     const posePessimiste = corps.indexOf('"$RUNNER_TEMP/cout-passage"');
     expect(posePessimiste).toBeGreaterThan(-1);
-    expect(posePessimiste).toBeLessThan(corps.indexOf("timeout 6000 claude"));
+    expect(posePessimiste).toBeLessThan(corps.indexOf("timeout 6000 sudo"));
   });
 
   it("Bilan : cout-passage absent après un passage lancé = reste du mois, pas zéro", () => {
@@ -1047,5 +1191,190 @@ describe("durcissements lot 2 : échec fermé du coût, en-tête honnête", () =
     expect(YAML).not.toMatch(/bac [àa] sable/i);
     expect(YAML).not.toMatch(/il pousse des branches/);
     expect(YAML.slice(0, YAML.indexOf("name: Équipe SEO"))).toMatch(/ne pousse (rien|pas)/);
+  });
+});
+
+describe("confinement de l'agent : le script et le job de preuve", () => {
+  it("le script ne tourne jamais en mode debug et reste fermé par défaut", () => {
+    expect(CONFINE).toMatch(/^set -uo pipefail$/m);
+    expect(CONFINE).not.toMatch(/(^|[;&|]\s*)set\s+-[a-z]*x/m);
+    expect(CONFINE).not.toMatch(/bash -x/);
+    for (const mot of ["preparer", "verifier", "nettoyer"]) expect(CONFINE).toContain(`${mot})`);
+    // Comptes et groupes refusés, sondes exigées.
+    expect(CONFINE).toMatch(/docker \| sudo \| adm \| lxd/);
+    for (const m of [
+      "hostedtoolcache",
+      "pnpm store path",
+      "AXION_CANARI_CONFINEMENT",
+      "sudo -n true",
+    ]) {
+      expect(CONFINE, m).toContain(m);
+    }
+    expect(CONFINE).toContain("pkill -9 -u");
+    expect(CONFINE).toContain("pgrep -u");
+    expect(CONFINE).toContain("head -c 200001");
+    expect(CONFINE).toContain("timeout 10");
+  });
+
+  it("le job « confinement » : PR sur ce workflow et ses scripts, aucun secret, aucun cache", () => {
+    expect(YAML).toMatch(
+      /pull_request:\n {4}paths:\n {6}- "\.github\/workflows\/seo-equipe-api\.yml"\n {6}- "scripts\/seo-equipe\/\*\*"/,
+    );
+    const job = YAML.slice(YAML.indexOf("  confinement:"));
+    expect(job).toMatch(/if: github\.event_name == 'pull_request'/);
+    expect(job).toMatch(/permissions:\n {6}contents: read/);
+    expect(job).not.toMatch(/secrets\.|cache:|upload-artifact|vars\./);
+    const iPrep = job.indexOf("agent-confine.sh preparer");
+    const iVerif = job.indexOf("agent-confine.sh verifier");
+    const iDocker = job.indexOf("usermod -aG docker agent-seo");
+    const iEchec = job.indexOf("if bash scripts/seo-equipe/agent-confine.sh verifier");
+    const iNet = job.indexOf("agent-confine.sh nettoyer");
+    expect(iPrep).toBeLessThan(iVerif);
+    expect(iVerif).toBeLessThan(iDocker);
+    expect(iDocker).toBeLessThan(iEchec);
+    expect(iEchec).toBeLessThan(iNet);
+    expect(job).toMatch(/- name: Nettoyer\n\s+if: always\(\)/);
+  });
+
+  it("le secours reste réservé à main et à la variable, et les PR ont leur propre file", () => {
+    expect(YAML).toMatch(
+      /secours:\n\s+# Éteint par défaut[^\n]*\n\s+if: vars\.SEO_EQUIPE_SECOURS == 'true' && github\.ref == 'refs\/heads\/main'/,
+    );
+    expect(YAML).toMatch(/group: \$\{\{ github\.event_name == 'pull_request' && /);
+  });
+
+  it("pnpm est aussi installé en global (l'agent ne voit pas celui du runner)", () => {
+    expect(YAML.match(/"pnpm@\$\{PNPM_VERSION\}"/g)?.length).toBe(2);
+  });
+
+  describe("vérifier avec un faux sudo sous le même uid : doit échouer", () => {
+    it("aucune confiance accordée à un sudo qui ne change pas d'uid", () => {
+      const dossier = mkdtempSync(path.join(tmpdir(), "seo-verif-"));
+      try {
+        const bin = path.join(dossier, "bin");
+        mkdirSync(bin);
+        fauxSudo(path.join(bin, "sudo"), path.join(dossier, "appels.log"));
+        ecrireExec(
+          path.join(bin, "id"),
+          'case "$*" in "-u agent-seo") echo 4242;; "-nG agent-seo") echo agent-seo;; *) exec /usr/bin/id "$@";; esac',
+        );
+        const rt = path.join(dossier, "rt");
+        mkdirSync(path.join(dossier, "agent-home", "sortie"), { recursive: true });
+        mkdirSync(rt);
+        writeFileSync(path.join(rt, "github-env"), "");
+        let code = 0;
+        let sortie = "";
+        try {
+          execFileSync("bash", [CHEMIN_CONFINE, "verifier"], {
+            encoding: "utf8",
+            stdio: ["ignore", "pipe", "pipe"],
+            env: {
+              ...process.env,
+              PATH: `${bin}:${process.env.PATH}`,
+              FAUX_SUDO_RESET: "0",
+              AGENT_CONFINE_HOME: path.join(dossier, "agent-home"),
+              RUNNER_TEMP: rt,
+              GITHUB_WORKSPACE: dossier,
+              GITHUB_ENV: path.join(rt, "github-env"),
+              HOME: dossier,
+            },
+          });
+        } catch (e) {
+          const err = e as { status: number; stdout: string; stderr: string };
+          code = err.status;
+          sortie = `${err.stdout}${err.stderr}`;
+        }
+        expect(code).not.toBe(0);
+        expect(sortie).toMatch(/::error::Confinement/);
+      } finally {
+        rmSync(dossier, { recursive: true, force: true });
+      }
+    });
+  });
+
+  describe("nettoyer : relecture du rapport sous l'uid de l'agent", () => {
+    function nettoyer(fabriquer: (sortie: string) => void) {
+      const dossier = mkdtempSync(path.join(tmpdir(), "seo-net-"));
+      try {
+        const bin = path.join(dossier, "bin");
+        mkdirSync(bin);
+        const maison = path.join(dossier, "agent-home");
+        mkdirSync(path.join(maison, "sortie"), { recursive: true });
+        mkdirSync(path.join(maison, "entree"));
+        writeFileSync(path.join(maison, "entree", "dossier-resume.json"), "{}");
+        fauxSudo(path.join(bin, "sudo"), path.join(dossier, "appels.log"));
+        ecrireExec(
+          path.join(bin, "id"),
+          'case "$*" in "-u agent-seo") echo 4242;; *) exec /usr/bin/id "$@";; esac',
+        );
+        for (const n of ["pkill", "pgrep"]) ecrireExec(path.join(bin, n), "exit 1");
+        ecrireExec(
+          path.join(bin, "usermod"),
+          `echo "usermod $*" >> "${path.join(dossier, "appels.log")}"`,
+        );
+        fabriquer(path.join(maison, "sortie"));
+        const dest = path.join(dossier, "rapport.json");
+        let code = 0;
+        try {
+          execFileSync("bash", [CHEMIN_CONFINE, "nettoyer", dest], {
+            stdio: "ignore",
+            env: {
+              ...process.env,
+              PATH: `${bin}:${process.env.PATH}`,
+              FAUX_SUDO_RESET: "0",
+              AGENT_CONFINE_HOME: maison,
+            },
+          });
+        } catch (e) {
+          code = (e as { status: number }).status;
+        }
+        let taille = -1;
+        try {
+          taille = statSync(dest).size;
+        } catch {
+          /* destination absente */
+        }
+        return {
+          code,
+          taille,
+          verrouille: /usermod -L/.test(readFileSync(path.join(dossier, "appels.log"), "utf8")),
+          entreeVidee: !existsSync(path.join(maison, "entree", "dossier-resume.json")),
+        };
+      } finally {
+        rmSync(dossier, { recursive: true, force: true });
+      }
+    }
+
+    it("fichier régulier : copié, compte verrouillé, dossier d'entrée vidé", () => {
+      const r = nettoyer((d) => writeFileSync(path.join(d, "rapport.json"), '{"a":1}'));
+      expect(r.code).toBe(0);
+      expect(r.taille).toBe(7);
+      expect(r.verrouille).toBe(true);
+      expect(r.entreeVidee).toBe(true);
+    });
+
+    it("fichier trop gros : coupé à 200 001 octets (le pas Poster le refuse)", () => {
+      const r = nettoyer((d) => writeFileSync(path.join(d, "rapport.json"), "x".repeat(300000)));
+      expect(r.code).toBe(0);
+      expect(r.taille).toBe(200001);
+    });
+
+    it.each([
+      [
+        "lien symbolique",
+        (d: string) => {
+          writeFileSync(path.join(d, "cible"), '{"a":1}');
+          symlinkSync(path.join(d, "cible"), path.join(d, "rapport.json"));
+        },
+      ],
+      ["dossier", (d: string) => mkdirSync(path.join(d, "rapport.json"))],
+      ["tube nommé", (d: string) => execFileSync("mkfifo", [path.join(d, "rapport.json")])],
+      ["absent", () => undefined],
+    ])("%s : refusé, aucune destination laissée", (_n, fabriquer) => {
+      const r = nettoyer(fabriquer);
+      expect(r.code).not.toBe(0);
+      expect(r.taille).toBe(-1);
+      expect(r.verrouille).toBe(true);
+    });
   });
 });
