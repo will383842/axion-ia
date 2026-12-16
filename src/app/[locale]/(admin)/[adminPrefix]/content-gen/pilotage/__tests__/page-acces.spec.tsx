@@ -35,6 +35,9 @@ vi.mock("@/server/actions/content-gen/pilotage-maj-articles", () => ({
   refuserMajArticle: async () => {},
 }));
 
+vi.mock("@/server/actions/content-gen/marquer-alerte-seo", () => ({
+  marquerAlerteSeoAction: async () => ({ ok: true, fausses: 0 }),
+}));
 vi.mock("@/server/actions/content-gen/indexnow-ping", () => ({
   pingIndexNowAction: async () => ({ ok: true, status: 200, message: "", urlsPinged: 0 }),
 }));
