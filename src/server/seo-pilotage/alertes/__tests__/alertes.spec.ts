@@ -206,8 +206,16 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
     redisSet?: () => Promise<unknown>;
     envoyer?: DepsAlertes["envoyer"];
     prismaPanne?: boolean;
+    maintenant?: () => Date;
+    listerSitemaps?: DepsAlertes["listerSitemaps"];
+    store?: Map<string, string>;
   }) {
-    const store = new Set<string>();
+    const memoire = opts.store ?? new Map<string, string>();
+    const store = {
+      has: (k: string) => memoire.has(k),
+      add: (k: string) => memoire.set(k, "1"),
+      delete: (k: string) => memoire.delete(k),
+    };
     const lire = opts.prismaPanne
       ? vi.fn(async () => {
           throw new Error("base");
@@ -229,10 +237,11 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
           (async (...a: unknown[]) => {
             const k = String(a[0]);
             if (store.has(k)) return null;
-            store.add(k);
+            memoire.set(k, String(a[1]));
             return "OK";
           }),
       ),
+      get: vi.fn(async (k: string) => memoire.get(k) ?? null),
       del: vi.fn(async (...ks: string[]) => {
         ks.forEach((k) => store.delete(k));
       }),
@@ -247,7 +256,8 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
       env: { ...ENV_ON, ...(opts.env ?? {}) },
       fetcher: (async () => new Response("", { status: opts.statutPage ?? 200 })) as typeof fetch,
       pause: async () => undefined,
-      maintenant: () => MAINTENANT,
+      maintenant: opts.maintenant ?? (() => MAINTENANT),
+      ...(opts.listerSitemaps ? { listerSitemaps: opts.listerSitemaps } : {}),
       lireDepense: opts.depense ?? (async () => null),
     };
     return { deps, redis, envoyer, journaliser };
@@ -301,7 +311,7 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
     expect(arg.text).toContain("/content-gen/pilotage");
     expect(f.journaliser).toHaveBeenCalledWith(expect.objectContaining({ statut: "sent" }));
   });
-  it("jamais deux fois la même alerte en 24 h", async () => {
+  it("jamais deux fois le même problème en 7 jours", async () => {
     const f = fabrique({
       depense: async () => ({ jourUsd: 1.9, moisUsd: 0, plafondJourUsd: 2, plafondMoisUsd: 30 }),
     });
@@ -309,7 +319,147 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
     expect(await tacheAlertes(f.deps)).toEqual({ issue: "fait", detectees: 1, envoyees: 0 });
     expect(f.envoyer).toHaveBeenCalledTimes(1);
     const posee = f.redis.set.mock.calls[0]!;
-    expect(posee.slice(2)).toEqual(["EX", 86400, "NX"]);
+    expect(posee.slice(2)).toEqual(["EX", 7 * 86400, "NX"]);
+  });
+  it("d'un jour à l'autre : le même problème durable ne renvoie pas de courriel", async () => {
+    const store = new Map<string, string>();
+    const depense = async () => ({
+      jourUsd: 1.9,
+      moisUsd: 0,
+      plafondJourUsd: 2,
+      plafondMoisUsd: 30,
+    });
+    const jour1 = fabrique({ depense, store, maintenant: () => new Date("2026-12-04T10:00:00Z") });
+    const jour2 = fabrique({ depense, store, maintenant: () => new Date("2026-12-05T10:00:00Z") });
+    const jour3 = fabrique({ depense, store, maintenant: () => new Date("2026-12-05T16:00:00Z") });
+    expect(await tacheAlertes(jour1.deps)).toMatchObject({ envoyees: 1 });
+    expect(await tacheAlertes(jour2.deps)).toMatchObject({ detectees: 1, envoyees: 0 });
+    expect(await tacheAlertes(jour3.deps)).toMatchObject({ detectees: 1, envoyees: 0 });
+    expect(jour2.envoyer).not.toHaveBeenCalled();
+    expect(jour1.redis.set.mock.calls[0]![0]).toBe(jour2.redis.set.mock.calls[0]![0]);
+  });
+  it("niveau information : jamais de courriel, aucune clé posée", async () => {
+    const f = fabrique({
+      env: { GSC_SITEMAPS_LECTURE_ENABLED: "true" },
+      listerSitemaps: async () => ({
+        etat: "ok",
+        sitemaps: [
+          {
+            chemin: "https://axion-ia.com/a.xml",
+            erreurs: 0,
+            avertissements: 4,
+            enAttente: false,
+            derniereLecture: "2026-12-03T10:00:00Z",
+          },
+        ],
+      }),
+    });
+    expect(await tacheAlertes(f.deps)).toEqual({ issue: "fait", detectees: 0, envoyees: 0 });
+    expect(f.envoyer).not.toHaveBeenCalled();
+    expect(f.redis.set).not.toHaveBeenCalledWith(
+      expect.stringContaining("sitemap:"),
+      expect.anything(),
+      expect.anything(),
+      expect.anything(),
+      expect.anything(),
+    );
+  });
+  describe("branchement des plans du site", () => {
+    const erreur = {
+      chemin: "https://axion-ia.com/a.xml",
+      erreurs: 3,
+      avertissements: 0,
+      enAttente: false,
+      derniereLecture: "2026-12-03T10:00:00Z",
+    };
+    it("éteint sans GSC_SITEMAPS_LECTURE_ENABLED : Google n'est pas appelé", async () => {
+      const lister = vi.fn(async () => ({ etat: "ok", sitemaps: [erreur] }));
+      const f = fabrique({ listerSitemaps: lister });
+      expect(await tacheAlertes(f.deps)).toEqual({ issue: "fait", detectees: 0, envoyees: 0 });
+      expect(lister).not.toHaveBeenCalled();
+    });
+    it("allumé : un plan en erreur déclenche UN courriel, clé sans jour", async () => {
+      const f = fabrique({
+        env: { GSC_SITEMAPS_LECTURE_ENABLED: "true" },
+        listerSitemaps: async () => ({ etat: "ok", sitemaps: [erreur] }),
+      });
+      expect(await tacheAlertes(f.deps)).toMatchObject({ envoyees: 1 });
+      const cle = String(f.redis.set.mock.calls[0]![0]);
+      expect(cle).toContain("sitemap:https://axion-ia.com/a.xml:erreurs");
+      expect(cle).not.toMatch(/\d{4}-\d{2}-\d{2}/);
+      expect(f.envoyer.mock.calls[0]![0].subject).toMatch(/^🚨/);
+    });
+    it("lecture en échec ou état non « ok » : aucune alerte", async () => {
+      const casse = fabrique({
+        env: { GSC_SITEMAPS_LECTURE_ENABLED: "true" },
+        listerSitemaps: async () => {
+          throw new Error("google");
+        },
+      });
+      expect(await tacheAlertes(casse.deps)).toEqual({ issue: "fait", detectees: 0, envoyees: 0 });
+      const quota = fabrique({
+        env: { GSC_SITEMAPS_LECTURE_ENABLED: "true" },
+        listerSitemaps: async () => ({ etat: "quota" }),
+      });
+      expect(await tacheAlertes(quota.deps)).toEqual({ issue: "fait", detectees: 0, envoyees: 0 });
+    });
+    it("en attente : la première vue est mémorisée, l'alerte vient après 48 h", async () => {
+      const attente = {
+        ...erreur,
+        erreurs: 0,
+        enAttente: true,
+        derniereLecture: "2026-12-04T09:00:00Z",
+      };
+      const store = new Map<string, string>();
+      const lister = async () => ({ etat: "ok", sitemaps: [attente] });
+      const env = { GSC_SITEMAPS_LECTURE_ENABLED: "true" };
+      const j1 = fabrique({
+        env,
+        store,
+        listerSitemaps: lister,
+        maintenant: () => new Date("2026-12-04T10:00:00Z"),
+      });
+      expect(await tacheAlertes(j1.deps)).toMatchObject({ envoyees: 0 });
+      expect(store.get("seo-pilotage:sitemap-attente:https://axion-ia.com/a.xml")).toBe(
+        "2026-12-04T10:00:00.000Z",
+      );
+      const j2 = fabrique({
+        env,
+        store,
+        listerSitemaps: lister,
+        maintenant: () => new Date("2026-12-05T10:00:00Z"),
+      });
+      expect(await tacheAlertes(j2.deps)).toMatchObject({ envoyees: 0 });
+      const j3 = fabrique({
+        env,
+        store,
+        listerSitemaps: lister,
+        maintenant: () => new Date("2026-12-06T11:00:00Z"),
+      });
+      expect(await tacheAlertes(j3.deps)).toMatchObject({ envoyees: 1 });
+    });
+    it("plus en attente : la date est oubliée", async () => {
+      const store = new Map<string, string>([
+        ["seo-pilotage:sitemap-attente:https://axion-ia.com/a.xml", "2026-12-01T00:00:00.000Z"],
+      ]);
+      const f = fabrique({
+        env: { GSC_SITEMAPS_LECTURE_ENABLED: "true" },
+        store,
+        listerSitemaps: async () => ({
+          etat: "ok",
+          sitemaps: [{ ...erreur, erreurs: 0, derniereLecture: "2026-12-04T09:00:00Z" }],
+        }),
+      });
+      await tacheAlertes(f.deps);
+      expect(store.size).toBe(0);
+    });
+  });
+  it("le sujet du courriel reflète le niveau", () => {
+    const info = { cle: "a", titre: "t", quoi: "q", action: "a", niveau: "info" as const };
+    const grave = { cle: "b", titre: "t", quoi: "q", action: "a" };
+    expect(construireCourrielAlertes([info], "https://x").subject).toMatch(/^ℹ️ Information/);
+    expect(construireCourrielAlertes([grave], "https://x").subject).toMatch(/^🚨 Alerte/);
+    expect(construireCourrielAlertes([info, grave], "https://x").subject).toMatch(/1 problème /);
   });
   it("envoi raté : clés libérées pour réessayer, erreur remontée", async () => {
     let echec = true;

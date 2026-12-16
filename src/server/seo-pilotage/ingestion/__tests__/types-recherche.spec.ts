@@ -164,6 +164,79 @@ describe("apparences", () => {
   });
 });
 
+describe("apparences : plafond de lignes", () => {
+  it("au-delà du plafond, garde les jours les plus récents et le signale", async () => {
+    const store = new Map<string, unknown>();
+    const prisma = {
+      contentGenConfig: {
+        upsert: vi.fn(
+          async ({ where, create }: { where: { key: string }; create: { value: unknown } }) => {
+            store.set(where.key, create.value);
+          },
+        ),
+      },
+    } as unknown as DepsApparences["prisma"];
+    const { LIGNES_MAX_PAR_TYPE } = await import("../apparences");
+    // Réponse triée par date croissante, plus longue que le plafond.
+    const rows = Array.from({ length: LIGNES_MAX_PAR_TYPE + 50 }, (_, i) => ({
+      keys: [
+        new Date(Date.parse("2026-01-01T00:00:00Z") + Math.floor(i / 20) * 86_400_000)
+          .toISOString()
+          .slice(0, 10),
+        `APP_${i % 20}`,
+      ],
+      clicks: 1,
+      impressions: 2,
+      ctr: 0.5,
+      position: 3,
+    }));
+    const recherche = vi.fn(async (): Promise<GscLotResultat> => ok(rows));
+    const r = await tacheApparences({
+      prisma,
+      recherche,
+      env,
+      maintenant: () => new Date("2026-11-27T10:00:00Z"),
+    });
+    expect(r).toMatchObject({ issue: "fait", tronques: expect.any(Number) });
+    const v = store.get("gsc:apparences") as {
+      types: Record<string, { tronque?: boolean; lignes: Array<{ date: string }> }>;
+    };
+    const web = v.types["web"]!;
+    expect(web.tronque).toBe(true);
+    expect(web.lignes).toHaveLength(LIGNES_MAX_PAR_TYPE);
+    // Le dernier jour de la réponse est gardé ; les tout premiers sont coupés.
+    const derniers = rows[rows.length - 1]!.keys[0];
+    expect(web.lignes.some((l) => l.date === derniers)).toBe(true);
+    expect(web.lignes.some((l) => l.date === rows[0]!.keys[0])).toBe(false);
+  });
+  it("sous le plafond : rien n'est signalé", async () => {
+    const store = new Map<string, unknown>();
+    const prisma = {
+      contentGenConfig: {
+        upsert: vi.fn(
+          async ({ where, create }: { where: { key: string }; create: { value: unknown } }) => {
+            store.set(where.key, create.value);
+          },
+        ),
+      },
+    } as unknown as DepsApparences["prisma"];
+    const recherche = vi.fn(async (): Promise<GscLotResultat> =>
+      ok([{ keys: ["2026-11-20", "X"], clicks: 1, impressions: 2, ctr: 0.1, position: 1 }]),
+    );
+    const r = await tacheApparences({
+      prisma,
+      recherche,
+      env,
+      maintenant: () => new Date("2026-11-27T10:00:00Z"),
+    });
+    expect(r).toMatchObject({ tronques: 0 });
+    expect(
+      (store.get("gsc:apparences") as { types: Record<string, { tronque?: boolean }> }).types["web"]
+        ?.tronque,
+    ).toBeUndefined();
+  });
+});
+
 describe("les lecteurs ne lisent que web", () => {
   it.each([
     "opportunites/tache.ts",

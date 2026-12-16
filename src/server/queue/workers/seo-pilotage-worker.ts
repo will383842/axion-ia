@@ -409,7 +409,7 @@ export async function runSeoPilotageJob(
         return { issue: "saute", motif: b.motif };
       }
       console.log(
-        `[seo-pilotage-worker] apparences-gsc (${mode}) : ${b.ok} type(s) lu(s), ${b.indisponibles} indisponible(s)`,
+        `[seo-pilotage-worker] apparences-gsc (${mode}) : ${b.ok} type(s) lu(s), ${b.indisponibles} indisponible(s)${b.tronques > 0 ? `, ${b.tronques} tronqué(s) (jours récents gardés)` : ""}`,
       );
       return { issue: "fait", tache };
     }

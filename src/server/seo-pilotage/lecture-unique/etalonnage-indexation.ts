@@ -103,12 +103,28 @@ export function libelleIndexation(e: EchantillonIndexation, i: ImportPages | nul
   return `Export Pages du ${i.jour} : ${Math.round(i.part)} %${note} · ${lib}`;
 }
 
-/** Une alerte seulement si l'écart dépasse STRICTEMENT le seuil. */
+/** Écart maximal entre le jour de l'échantillon et celui de l'export pour les comparer. */
+export const ECART_JOURS_MAX_ETALONNAGE = 14;
+const enMs = (jour: string): number => Date.parse(`${jour}T00:00:00.000Z`);
+
+/**
+ * Une alerte seulement si l'écart dépasse STRICTEMENT le seuil. Avec `maintenant`, l'échantillon
+ * doit aussi avoir la fraîcheur de l'import (≤ 35 jours, et à moins de 14 jours de lui) : un
+ * échantillon plus ancien ne représente plus le site, on ne compare pas (aucune alerte).
+ */
 export function etalonner(
   echantillon: EchantillonIndexation | null,
   importPages: ImportPages | null,
+  maintenant?: Date,
 ): EtalonnageIndexation | null {
   if (echantillon === null || importPages === null) return null;
+  if (maintenant !== undefined) {
+    const jE = enMs(echantillon.jour);
+    const jI = enMs(importPages.jour);
+    if (!Number.isFinite(jE) || !Number.isFinite(jI)) return null;
+    if (maintenant.getTime() - jE > FRAICHEUR_IMPORT_PAGES_JOURS * MS_JOUR) return null;
+    if (Math.abs(jE - jI) > ECART_JOURS_MAX_ETALONNAGE * MS_JOUR) return null;
+  }
   // Dénominateurs différents : on affiche les deux valeurs, sans alerte.
   if (importPages.comparable === false) return null;
   const ecartPoints = Math.abs(echantillon.part - importPages.part);
@@ -251,7 +267,7 @@ export async function lireEtalonnage(
     const echantillon = echantillonDepuisPoints(
       (ligne?.value as { points?: unknown } | null)?.points,
     );
-    return etalonner(echantillon, await lireImportPages(db, maintenant));
+    return etalonner(echantillon, await lireImportPages(db, maintenant), maintenant);
   } catch {
     return null;
   }

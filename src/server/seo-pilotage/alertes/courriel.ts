@@ -14,7 +14,11 @@ export function construireCourrielAlertes(
   lienConsole: string,
 ): { subject: string; html: string; text: string } {
   const n = alertes.length;
-  const subject = `🚨 Alerte SEO Axion-IA — ${n} problème${n > 1 ? "s" : ""} à regarder`;
+  const urgentes = alertes.filter((a) => a.niveau !== "info").length;
+  const subject =
+    urgentes > 0
+      ? `🚨 Alerte SEO Axion-IA — ${urgentes} problème${urgentes > 1 ? "s" : ""} à regarder`
+      : `ℹ️ Information SEO Axion-IA — ${n} point${n > 1 ? "s" : ""} à lire`;
   const text = [
     "Alerte du pilotage SEO",
     "",
@@ -37,7 +41,7 @@ export function construireCourrielAlertes(
     )
     .join("")}
   <p><a href="${echapper(lienConsole)}" style="color:#1a4dd9">Ouvrir la console du pilotage</a></p>
-  <p style="margin-top:30px;font-size:12px;color:#999">Alerte automatique du pilotage SEO — axion-ia.com. Une même alerte n'est envoyée qu'une fois par 24 h.</p>
+  <p style="margin-top:30px;font-size:12px;color:#999">Alerte automatique du pilotage SEO — axion-ia.com. Un même problème n'est signalé qu'une fois tous les 7 jours.</p>
 </body></html>`;
   return { subject, html, text };
 }

@@ -39,6 +39,12 @@ export interface ApparencesType {
   readonly etat: "ok" | "indisponible";
   readonly parDate: boolean;
   readonly lignes: ReadonlyArray<LigneApparence>;
+  /**
+   * Vrai quand la réponse dépassait `LIGNES_MAX_PAR_TYPE` : on a gardé les jours les PLUS RÉCENTS
+   * (par date) ou les plus gros (sans date), jamais les plus anciens. Les lecteurs ne comparent
+   * alors que des fenêtres entièrement couvertes.
+   */
+  readonly tronque?: boolean;
 }
 
 export interface ValeurApparences {
@@ -57,11 +63,20 @@ export interface DepsApparences {
 
 export type IssueApparences =
   | { readonly issue: "saute"; readonly motif: string }
-  | { readonly issue: "fait"; readonly ok: number; readonly indisponibles: number };
+  | {
+      readonly issue: "fait";
+      readonly ok: number;
+      readonly indisponibles: number;
+      /** Types dont la réponse a dépassé la borne : seuls les jours les plus récents sont gardés. */
+      readonly tronques: number;
+    };
 
 const n = (v: unknown): number => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : 0);
 
-function lignes(r: GscLotResultat, parDate: boolean): LigneApparence[] {
+function lignes(
+  r: GscLotResultat,
+  parDate: boolean,
+): { readonly lignes: LigneApparence[]; readonly tronque: boolean } {
   const out: LigneApparence[] = [];
   for (const l of r.rows) {
     const k = l?.keys;
@@ -74,9 +89,15 @@ function lignes(r: GscLotResultat, parDate: boolean): LigneApparence[] {
       clics: Math.round(n(l.clicks)),
       impressions: Math.round(n(l.impressions)),
     });
-    if (out.length >= LIGNES_MAX_PAR_TYPE) break;
   }
-  return out;
+  if (out.length <= LIGNES_MAX_PAR_TYPE) return { lignes: out, tronque: false };
+  // Réponse triée par date croissante : couper la fin supprimerait les jours récents. On garde
+  // donc les plus récents (par date) ; sans date, l'ordre de l'API (les plus gros d'abord) est gardé.
+  if (parDate) {
+    out.sort((a, b) => (a.date ?? "").localeCompare(b.date ?? ""));
+    return { lignes: out.slice(-LIGNES_MAX_PAR_TYPE), tronque: true };
+  }
+  return { lignes: out.slice(0, LIGNES_MAX_PAR_TYPE), tronque: true };
 }
 
 export async function tacheApparences(deps: DepsApparences): Promise<IssueApparences> {
@@ -103,10 +124,17 @@ export async function tacheApparences(deps: DepsApparences): Promise<IssueAppare
         return { issue: "saute", motif: r.etat };
       }
     }
-    types[type] =
-      r.etat === "ok"
-        ? { etat: "ok", parDate, lignes: lignes(r, parDate) }
-        : { etat: "indisponible", parDate: false, lignes: [] };
+    if (r.etat === "ok") {
+      const l = lignes(r, parDate);
+      types[type] = {
+        etat: "ok",
+        parDate,
+        lignes: l.lignes,
+        ...(l.tronque ? { tronque: true } : {}),
+      };
+    } else {
+      types[type] = { etat: "indisponible", parDate: false, lignes: [] };
+    }
   }
   const valeur: ValeurApparences = {
     calculeLe: maintenant.toISOString(),
@@ -125,5 +153,6 @@ export async function tacheApparences(deps: DepsApparences): Promise<IssueAppare
     },
   });
   const ok = Object.values(types).filter((t) => t.etat === "ok").length;
-  return { issue: "fait", ok, indisponibles: Object.keys(types).length - ok };
+  const tronques = Object.values(types).filter((t) => t.tronque === true).length;
+  return { issue: "fait", ok, indisponibles: Object.keys(types).length - ok, tronques };
 }

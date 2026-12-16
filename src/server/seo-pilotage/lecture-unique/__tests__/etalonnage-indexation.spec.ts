@@ -188,3 +188,18 @@ describe("dénominateur de l'export comparable à l'échantillon", () => {
     );
   });
 });
+
+describe("étalonnage : même fraîcheur", () => {
+  const ech = (jour: string) =>
+    echantillonDepuisPoints([{ jour, motifs: { indexe: 60, explore_non_indexe: 40 } }])!;
+  const imp = { part: 10, jour: "2026-12-10" };
+  it("échantillon de plus de 35 jours : pas comparé, pas d'alerte", () => {
+    expect(etalonner(ech("2026-10-01"), imp, MAINTENANT)).toBeNull();
+  });
+  it("échantillon à plus de 14 jours de l'export : pas comparé", () => {
+    expect(etalonner(ech("2026-11-20"), imp, MAINTENANT)).toBeNull();
+  });
+  it("échantillon récent et proche de l'export : comparé", () => {
+    expect(etalonner(ech("2026-12-14"), imp, MAINTENANT)).not.toBeNull();
+  });
+});

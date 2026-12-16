@@ -154,7 +154,7 @@ export function alertesExploration(s: StatsExplorationLues | null, maintenant: D
 /** Un plan du site « en attente » depuis plus de ce nombre d'heures est bloqué. */
 export const SITEMAP_ATTENTE_HEURES = 48;
 /** Un plan du site que Google n'a pas relu depuis ce nombre de jours est à regarder. */
-export const SITEMAP_LECTURE_JOURS = 7;
+export const SITEMAP_LECTURE_JOURS = 14;
 
 export interface SitemapLu {
   readonly chemin: string;
@@ -165,29 +165,39 @@ export interface SitemapLu {
 }
 
 /**
- * Plans du site déclarés à Google. UNE alerte par plan (clé sans le jour : l'anti-répétition ne la
- * renvoie pas chaque jour), qui réunit ses problèmes. `enAttente` n'a pas de date propre : on la date par la dernière lecture.
- * Date illisible ou absente : le critère de durée se tait, jamais de fausse alerte.
+ * Plans du site déclarés à Google. UNE alerte par plan, qui réunit ses problèmes. La clé ne porte
+ * PAS le jour : un même problème garde la même clé, donc l'anti-répétition (7 jours) l'espace ; un
+ * problème d'une autre nature (erreurs, attente, pas relu) a sa propre clé.
+ *
+ * « En attente » est daté par la SOUMISSION, c'est-à-dire la première fois où le plan a été vu en
+ * attente (`vuEnAttenteLe`, chemin → date ISO, tenu par la tâche) et non par la dernière lecture de
+ * Google. Date absente ou illisible : le critère de durée se tait, jamais de fausse alerte.
  */
 export function alertesSitemaps(
   sitemaps: ReadonlyArray<SitemapLu> | null,
   maintenant: Date,
+  vuEnAttenteLe: Readonly<Record<string, string>> = {},
 ): Alerte[] {
   if (!sitemaps) return [];
   const sortie: Alerte[] = [];
   for (const s of sitemaps) {
     const t = s.derniereLecture ? Date.parse(s.derniereLecture) : NaN;
-    const ageH = Number.isFinite(t) ? (maintenant.getTime() - t) / 3_600_000 : null;
+    const ageJ = Number.isFinite(t) ? (maintenant.getTime() - t) / 86_400_000 : null;
+    const vu = vuEnAttenteLe[s.chemin] ? Date.parse(vuEnAttenteLe[s.chemin]!) : NaN;
+    const attenteH = Number.isFinite(vu) ? (maintenant.getTime() - vu) / 3_600_000 : null;
     const graves: string[] = [];
-    if (s.erreurs !== null && s.erreurs > 0) graves.push(`${s.erreurs} erreur(s)`);
-    if (s.enAttente && ageH !== null && ageH > SITEMAP_ATTENTE_HEURES) {
+    const natures: string[] = [];
+    if (s.erreurs !== null && s.erreurs > 0) {
+      graves.push(`${s.erreurs} erreur(s)`);
+      natures.push("erreurs");
+    }
+    if (s.enAttente && attenteH !== null && attenteH > SITEMAP_ATTENTE_HEURES) {
       graves.push(`en attente depuis plus de ${SITEMAP_ATTENTE_HEURES} h`);
+      natures.push("attente");
     }
-    if (s.enAttente && s.derniereLecture === null) {
-      graves.push("en attente, jamais lu par Google");
-    }
-    if (ageH !== null && ageH > SITEMAP_LECTURE_JOURS * 24) {
+    if (ageJ !== null && ageJ > SITEMAP_LECTURE_JOURS) {
       graves.push(`pas relu par Google depuis plus de ${SITEMAP_LECTURE_JOURS} jours`);
+      natures.push("non-lu");
     }
     const infos: string[] = [];
     if (s.avertissements !== null && s.avertissements > 0) {
@@ -197,7 +207,7 @@ export function alertesSitemaps(
     const alerte = graves.length > 0;
     const chemin = s.chemin.replace(/[^A-Za-z0-9._~:/-]/g, "_").slice(0, 200);
     sortie.push({
-      cle: `sitemap:${chemin}`,
+      cle: `sitemap:${chemin}:${alerte ? natures.join("+") : "avertissements"}`,
       titre: alerte
         ? "Un plan du site pose problème à Google"
         : "Un plan du site a des avertissements",
