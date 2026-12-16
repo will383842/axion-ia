@@ -33,7 +33,10 @@ describe("typeDeUrl", () => {
     expect(typeDeUrl("/fr/audit")).toBe("page");
     expect(typeDeUrl("/fr/appel?_rsc=abc")).toBe("rsc");
     expect(typeDeUrl("/fr?depuis=x&_rsc=1")).toBe("rsc");
-    expect(typeDeUrl("/api/markdown/faq/x")).toBe("markdown");
+    expect(typeDeUrl("/api/markdown/faq/x")).toBe("fichiers-ia");
+    expect(typeDeUrl("/llms.txt")).toBe("fichiers-ia");
+    expect(typeDeUrl("/llms-full.txt")).toBe("fichiers-ia");
+    expect(typeDeUrl("/robots.txt")).toBe("plan");
     expect(typeDeUrl("/sitemap-blog.xml")).toBe("plan");
     expect(typeDeUrl("/robots.txt")).toBe("plan");
     expect(typeDeUrl("/_next/static/a.js")).toBe("autre");
@@ -57,7 +60,7 @@ describe("analyserJournalRobots", () => {
     expect(r.ecartes).toBe(1);
     const g = r.robots.find((x) => x.robot === "googlebot");
     expect(g).toMatchObject({ verifie: true, total: 4, refus: 1, erreurs5xx: 1 });
-    expect(g?.parType).toEqual({ page: 2, rsc: 1, markdown: 1, plan: 0, autre: 0 });
+    expect(g?.parType).toEqual({ page: 2, rsc: 1, "fichiers-ia": 1, plan: 0, autre: 0 });
     expect(g?.dureeP75Ms).toBe(200);
     expect(r.robots.find((x) => x.robot === "gptbot")).toMatchObject({ verifie: false, total: 1 });
     const sortie = JSON.stringify(r);

@@ -322,7 +322,7 @@ describe("S04 et S17 : un PDF d'une page, géométrie", () => {
     const tt = tailles(await rendreFichePdf(modele(fichePaiement()), "bureau"));
     expect(Math.min(...tt)).toBeGreaterThanOrEqual(9);
   });
-  it("S04 : une page, A4 exact (bureau) et 216 × 303 mm (imprimeur)", async () => {
+  it("S04 : une page, A4 exact (bureau) et 213 × 300 mm (imprimeur)", async () => {
     const b = await rendreFichePdf(modele(ficheLoiIa()), "bureau");
     const i = await rendreFichePdf(modele(ficheLoiIa()), "imprimeur");
     expect([nbPages(b), nbPages(i)]).toEqual([1, 1]);
@@ -340,7 +340,7 @@ describe("S04 et S17 : un PDF d'une page, géométrie", () => {
     }
   });
   it.skipIf(!poppler)(
-    "S04 imprimeur : tout mot reste à 8 mm au moins du bord de la page, aucune taille sous 8 pt",
+    "S04 imprimeur : tout mot reste à BORD_IMPRIMEUR (5,5 mm) au moins du bord de la page, aucune taille sous 8 pt",
     async () => {
       const dossier = mkdtempSync(join(tmpdir(), "fiche-"));
       try {

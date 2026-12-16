@@ -28,6 +28,7 @@ import { prisma } from "@/lib/prisma";
 import { CLE_ETATS_ALERTES, lireEtatsSur } from "@/server/seo-pilotage/alertes/etat";
 import { lireDepenses, lireJournalEquipe } from "@/server/seo-pilotage/lecture-unique/depenses";
 import { lireInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
+import { lireSortiesPlan } from "@/server/seo-pilotage/lecture-unique/sorties-plan";
 import { resoudreOnglet } from "./_v2/onglets";
 import { PilotageV2 } from "./_v2/PilotageV2";
 import type { VerificationMoteur } from "./_v2/VerificationsMoteurs";
@@ -149,6 +150,8 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
     ouvert === "exploration" || (ouvert === "sante" && modele.etat === "actif")
       ? await lireInventaire(prisma)
       : undefined;
+  // Après la garde de rôle de l'écran (plus haut) : même public que l'onglet.
+  const sortiesPlan = ouvert === "exploration" ? await lireSortiesPlan(prisma) : undefined;
   const iaBing = ouvert === "ia-bing" ? await chargerIaBing().catch(() => null) : null;
   const prospectsObjectifs =
     ouvert === "prospects" ? await chargerProspectsObjectifs().catch(() => null) : undefined;
@@ -200,6 +203,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       opportunitesValeur={opportunitesValeur}
       objectifs={objectifs}
       inventaire={inventaire}
+      sortiesPlan={sortiesPlan}
       voitLArgent={voitLArgent}
       alertesSeo={alertesSeo}
       resultat={sp.resultat}

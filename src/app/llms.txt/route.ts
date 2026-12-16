@@ -1,4 +1,4 @@
-// llms.txt — la fiche d'identité d'Axion-IA pour les IA et les agents (norme : llmstxt.org).
+// llms.txt — la fiche d'identité d'Axion-IA.com pour les IA et les agents (norme : llmstxt.org).
 //
 // Refonte du 20/11/2026 (audit `geo/llms/AUDIT-ET-PLAN-LLMS-TXT.md`). Le fichier suit la norme :
 // un titre, la présentation officielle en citation, des faits clés, puis des sections de liens
