@@ -1,7 +1,7 @@
 /**
  * Fiche R9 · Couverture du maillage à 14 jours + alerte sous 80 %.
- * Fichier propre à `liens/` : `alertes/detecteurs.ts` n'est pas touché ; le branchement viendra
- * du worker. Des nombres seulement, jamais d'URL.
+ * Fichier propre à `liens/` : `alertes/detecteurs.ts` n'est pas touché ; branché par le worker
+ * (`passageLiens`). Des nombres seulement, jamais d'URL.
  */
 import type { PageVue } from "./rotation";
 
@@ -38,8 +38,22 @@ export interface AlerteCouvertureLiens {
   readonly pourcent: number;
 }
 
-/** Alerte si la couverture est sous 80 %. Plan vide : pas d'alerte (rien n'est mesurable). */
-export function alerteCouverture(c: Couverture): AlerteCouvertureLiens | null {
+export interface DepartCouverture {
+  /** Au moins un cycle complet du plan est terminé. */
+  readonly cycleTermine: boolean;
+  /** Temps écoulé depuis le premier passage (ms). */
+  readonly ageMs: number;
+}
+
+/**
+ * Alerte si la couverture est sous 80 %. Plan vide : pas d'alerte (rien n'est mesurable). Pas
+ * d'alerte non plus avant la fin du premier cycle ou 14 jours : avant, un taux bas est normal.
+ */
+export function alerteCouverture(
+  c: Couverture,
+  depart: DepartCouverture,
+): AlerteCouvertureLiens | null {
+  if (!depart.cycleTermine && depart.ageMs < FENETRE_COUVERTURE_MS) return null;
   if (c.taux === null || c.taux >= SEUIL_COUVERTURE) return null;
   return {
     code: "liens_couverture_basse",
