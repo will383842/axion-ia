@@ -89,7 +89,7 @@ export const CONTENT_REFRESH_SCHEDULE_MAX_PER_RUN = 25;
  * Idempotent : le jobId est fixe et l'ancienne entrée répétable est retirée avant la pose.
  */
 export async function planifierContentRefresh(): Promise<boolean> {
-  if (process.env.CONTENT_REFRESH_SCHEDULE_ENABLED !== "true" || !ENABLED_ENV) return false;
+  const active = process.env.CONTENT_REFRESH_SCHEDULE_ENABLED === "true" && ENABLED_ENV;
   const redisUrl = process.env.REDIS_URL;
   if (!redisUrl) return false;
   const queue = new Queue<RefreshJobData>(QUEUE_NAME, { connection: { url: redisUrl } });
@@ -99,6 +99,8 @@ export async function planifierContentRefresh(): Promise<boolean> {
       { pattern: CONTENT_REFRESH_SCHEDULE_PATTERN, tz: "UTC" },
       CONTENT_REFRESH_SCHEDULE_JOB_ID,
     );
+    // Éteinte : le retrait ci-dessus suffit, sinon la planification déjà posée continuerait.
+    if (!active) return false;
     await queue.add(
       "cron-weekly",
       { trigger: "cron-weekly", maxPerRun: CONTENT_REFRESH_SCHEDULE_MAX_PER_RUN },
