@@ -447,6 +447,13 @@
 .nv-panel.nv-small {
   width: 680px;
 }
+/* 1024–1279 px : le panneau « Ressources » est calé sur le bord DROIT de son entrée (sinon il sort de l'écran). */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .nv-panel.nv-small {
+    left: auto;
+    right: -24px;
+  }
+}
 .nv-dd.nv-on::before {
   content: "";
   position: absolute;
