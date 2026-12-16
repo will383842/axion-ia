@@ -1658,6 +1658,9 @@ export function buildArticleJsonLd({
         ? { "@type": "Person", "@id": FOUNDER_PERSON_ID, name: authorName, url: founderUrl() }
         : {
             "@type": "Person",
+            // P-ia-13 : l'auteur non-fondateur reçoit un `@id` propre à son slug (jamais celui
+            // du fondateur : ce serait fusionner deux personnes).
+            "@id": `${SITE_URL}/${locale}/${isFr ? "a-propos" : "about"}#${authorSlug}`,
             name: authorName,
             url: `${SITE_URL}/${locale}/${isFr ? "a-propos" : "about"}#${authorSlug}`,
           },

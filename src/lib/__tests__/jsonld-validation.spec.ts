@@ -208,7 +208,9 @@ describe("jsonld-validation (gate schema CI)", () => {
         authorSlug: "invite",
         authorName: "Autre Personne",
       }) as { author: { "@id"?: string } };
-      expect(articleAutre.author).not.toHaveProperty("@id");
+      // P-ia-13 : l'auteur non-fondateur reçoit son PROPRE `@id`, jamais celui du fondateur.
+      expect(articleAutre.author["@id"]).toBeTruthy();
+      expect(articleAutre.author["@id"]).not.toBe(FOUNDER_PERSON_ID);
     });
 
     it("le fondateur porte ses 3 profils sociaux ; un autre auteur n'en reçoit aucun par défaut", () => {

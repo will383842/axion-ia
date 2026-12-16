@@ -19,6 +19,7 @@ import { collecterSectionPilotage } from "../rapport-donnees";
 import { HOTE_PAR_DEFAUT, requeteBornee, type Fetcher } from "../sondes/http";
 import { CLE_REGISTRE_DISPARUES, lireRegistre } from "../inventaire/registre-disparues";
 import { CLE_REFUS_ROBOTS_IA } from "../geo/robots-cloudflare";
+import { CLE_CONFIG_ENTITE, ecartsDepuisReleve } from "../entite/sonde";
 import { construireCourrielAlertes } from "./courriel";
 import {
   CLE_ETATS_ALERTES,
@@ -311,6 +312,12 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     };
   });
 
+  // P-ia-13 : écarts du dernier relevé de la sonde entité (vide si éteinte ou illisible).
+  const ecartsEntite = await sans<Alerte[]>(async () => {
+    const ligne = await d.prisma.contentGenConfig.findUnique({ where: { key: CLE_CONFIG_ENTITE } });
+    return ecartsDepuisReleve(ligne?.value, maintenant);
+  });
+
   const [pages, depense] = await Promise.all([
     sans(() => sonderPages(fetcher, pause)),
     sans(() => (d.lireDepense ?? (() => lireDepenseReelle(d.prisma, maintenant)))()),
@@ -326,6 +333,7 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     ...alertesRobotsIaRefuses(refusRobotsIa, maintenant),
     ...alertesCollecte(runs, maintenant),
     ...alertesDepense(depense),
+    ...(ecartsEntite ?? []),
   ];
 }
 

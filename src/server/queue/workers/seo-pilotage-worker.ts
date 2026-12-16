@@ -104,6 +104,8 @@ export const TACHES_SEO_PILOTAGE = [
   // P-gsc-5 : étalonnage de la part marque (classement officiel), À LA FIN (un ancien worker l'ignore).
   // Éteint par `GSC_MARQUE_OFFICIELLE_ENABLED`.
   "etalonnage-marque",
+  // P-ia-13 : sonde mensuelle des faits d'entité. Éteinte par `ENTITE_SONDE_ENABLED`.
+  "entite",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -420,6 +422,21 @@ export async function runSeoPilotageJob(
       // Des statuts fixes seulement : jamais une URL, une clé ni un chemin.
       console.log(
         `[seo-pilotage-worker] sondes (${mode}) : ${Object.entries(b.statuts)
+          .map(([k, v]) => `${k}=${v}`)
+          .join(", ")}`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "entite") {
+      const { tacheEntite } = await import("@/server/seo-pilotage/entite");
+      const b = await tacheEntite({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] entite sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres et des statuts fixes seulement.
+      console.log(
+        `[seo-pilotage-worker] entite (${mode}) : ${b.ecarts} écart(s), ${Object.entries(b.statuts)
           .map(([k, v]) => `${k}=${v}`)
           .join(", ")}`,
       );
