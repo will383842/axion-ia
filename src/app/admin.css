@@ -1336,6 +1336,14 @@
   color: var(--color-admin-destructive);
   border-color: color-mix(in srgb, var(--color-admin-destructive) 35%, transparent);
 }
+/* Bouton long (ex. « Supprimer définitivement N jobs… ») : le texte passe à la ligne et le
+   bouton reste dans l'écran à 390 px, au lieu de déborder à droite. */
+.admin-bouton-multiligne {
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
 .admin-button-ghost-danger:hover:not(:disabled, [aria-disabled="true"]) {
   background-color: var(--color-admin-destructive-soft);
   color: var(--color-admin-destructive-fg);
