@@ -3,7 +3,13 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { intertitreCategorie, motCompteurCollaborateurs } from "../accords-hub";
-import { cheminsPublicsFiche, CHEMIN_PAGE_REJOINDRE } from "../chemins-publics";
+import {
+  cheminsMediasFiche,
+  cheminsPublicsFiche,
+  CHEMIN_PAGE_REJOINDRE,
+  PLAFOND_PURGE,
+} from "../chemins-publics";
+import { MAX_URLS_PAR_PURGE } from "@/server/cache/revalidate-and-purge";
 import { textesLibresContiennentFamille } from "../regles";
 import { departementsLimitrophes } from "../departements-limitrophes";
 import { cheminDepartement, cheminsZoneCollaborateur } from "../zone";
@@ -39,17 +45,64 @@ describe("E2 : un retrait atteint les départements voisins", () => {
     expect(new Set(zone).size).toBe(zone.length);
   });
 
-  it("la liste complète d'une fiche reste sous le plafond de 30 purges, plans compris", () => {
-    for (const code of ["35", "75", "69", "13", "2A", "01", "77"]) {
+  it("le retrait réel (2 hubs, photo, voisins) tient en 30 purges, plans, llms et Rejoindre compris", () => {
+    const photo = { jeton: "abcdef0123456789", accord: "f" as const };
+    for (const code of ["35", "75", "77", "69", "13", "2A", "01"]) {
       const z = cheminsZoneCollaborateur({
         departmentCode: code,
-        citySlug: null,
-        afficherVille: false,
+        citySlug: "rennes",
+        afficherVille: true,
       });
-      const tous = cheminsPublicsFiche("alice", z);
-      expect(tous.length).toBeLessThanOrEqual(30);
-      expect(tous).toContain("/sitemap-index.xml");
+      const hubs = ["/fr/equipe/conseillers", "/fr/equipe/conseillers/lyon"];
+      const tous = cheminsPublicsFiche("alice", [
+        ...hubs,
+        ...cheminsMediasFiche("alice", photo),
+        ...z,
+      ]);
+      const retenus = tous.slice(0, PLAFOND_PURGE);
+      for (const exige of [
+        "/sitemap/pages.xml",
+        "/sitemaps/equipe.xml",
+        "/sitemaps/images-equipe.xml",
+        "/sitemap-index.xml",
+        "/llms.txt",
+        "/llms-full.txt",
+        CHEMIN_PAGE_REJOINDRE,
+        "/fr/equipe/alice",
+        "/api/og/equipe/alice",
+        ...hubs,
+        ...cheminsMediasFiche("alice", photo),
+      ]) {
+        expect(retenus, `${code} : ${exige}`).toContain(exige);
+      }
+      // Région et département propres passent avant les voisins.
+      expect(retenus).toContain(z[0]);
+      expect(retenus).toContain(z[1]);
     }
+  });
+
+  it("les voisins sont les premiers écartés : après les plans, jamais devant", () => {
+    const z = cheminsZoneCollaborateur({
+      departmentCode: "77",
+      citySlug: null,
+      afficherVille: false,
+    });
+    const photo = { jeton: "abcdef0123456789", accord: "f" as const };
+    const tous = cheminsPublicsFiche("alice", [
+      "/fr/equipe/conseillers",
+      "/fr/equipe/conseillers/lyon",
+      ...cheminsMediasFiche("alice", photo),
+      ...z,
+    ]);
+    const voisin = departementsLimitrophes("77").at(-1)!;
+    expect(voisin).toBeTruthy();
+    const cheminVoisin = cheminDepartement(getRegionByDepartement(voisin)!.slug, voisin);
+    const rang = tous.indexOf(cheminVoisin);
+    if (rang !== -1) expect(rang).toBeGreaterThan(tous.indexOf(CHEMIN_PAGE_REJOINDRE));
+  });
+
+  it("le plafond local égale celui de la purge", () => {
+    expect(PLAFOND_PURGE).toBe(MAX_URLS_PAR_PURGE);
   });
 });
 

@@ -155,7 +155,7 @@ export function cheminsZoneCollaborateur(z: {
   }
   // E2 : une page de département de moins de 3 personnes montre les « plus proches » des départements
   // voisins (`zone-departement.ts`). Sans ces pages, le prénom d'une personne retirée y resterait jusqu'à
-  // 1 h. Placées en dernier de la zone : les plans et la région passent avant le plafond de purge.
+  // 1 h. Placées en dernier de la zone ; `cheminsPublicsFiche` les repousse après les plans, `llms` et la page « Rejoindre » quand le plafond de purge le demande.
   if (dep) {
     for (const voisin of departementsLimitrophes(dep)) {
       const regionVoisine = getRegionByDepartement(voisin);

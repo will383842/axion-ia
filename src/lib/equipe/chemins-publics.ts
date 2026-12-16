@@ -34,9 +34,18 @@ export const CHEMIN_PAGE_WILLIAMS = "/fr/equipe/williams";
  */
 export const CHEMIN_PAGE_REJOINDRE = "/fr/devenir-commercial-ia";
 
-// Liste UNIQUE des chemins publics d'une fiche. C3, LLMS-1, L-REG, D10, F3 et DUP-1a s'en servent ; aucune autre liste. Un chemin pas encore servi (plan des images avant C3) répond 404 : le purger est sans effet. extras = chemins de région/ville (L-REG) et adresses de photo (retrait).
+/**
+ * Plafond de purge Cloudflare par appel (`MAX_URLS_PAR_PURGE` de `revalidate-and-purge.ts`, vérifié par un test).
+ * Recopié ici : ce fichier est pur et ne doit rien importer de `next/cache`.
+ */
+export const PLAFOND_PURGE = 30;
+
+// Liste UNIQUE des chemins publics d'une fiche. C3, LLMS-1, L-REG, D10, F3 et DUP-1a s'en servent ; aucune autre liste. Un chemin pas encore servi (plan des images avant C3) répond 404 : le purger est sans effet. extras = hubs, chemins de région/ville/département (L-REG, E2) et adresses de photo (retrait).
+// Les extras remplissent le plafond de 30 DANS L'ORDRE, mais jamais au détriment des plans, de `llms` et de la page
+// « Rejoindre » : un extra qui ferait sortir l'un d'eux des 30 premiers est repoussé après eux (donc coupé par le
+// plafond). Les voisins de zone (E2), placés en dernier de `cheminsZoneCollaborateur`, sont les premiers écartés.
 export function cheminsPublicsFiche(slug: string, extras: ReadonlyArray<string> = []): string[] {
-  const ordre = [
+  const avant = [
     `/fr/equipe/${slug}`,
     "/fr/equipe",
     // Accueil : sa carte des collaborateurs liste les personnes publiées ; un retrait d'accord doit l'atteindre.
@@ -45,9 +54,10 @@ export function cheminsPublicsFiche(slug: string, extras: ReadonlyArray<string> 
     // aperçus sans attendre le `s-maxage`. Un seul chemin : le plafond de purge coupe la fin de la liste.
     `/api/og/equipe/${slug}`,
     // Page de Williams : sa section liste les personnes publiées, donc un retrait (y compris par le worker) doit
-    // la mettre à jour tout de suite. Placée avant les extras : le plafond de purge coupe la fin de la liste.
+    // la mettre à jour tout de suite.
     CHEMIN_PAGE_WILLIAMS,
-    ...extras,
+  ];
+  const apres = [
     "/sitemap/pages.xml",
     "/sitemaps/equipe.xml",
     "/sitemaps/images-equipe.xml",
@@ -57,6 +67,14 @@ export function cheminsPublicsFiche(slug: string, extras: ReadonlyArray<string> 
     // En dernier : la liste reste sous le plafond de 30 purges, et l'origine est toujours revalidée.
     CHEMIN_PAGE_REJOINDRE,
   ];
+  const place = new Set(avant);
+  const repousses: string[] = [];
+  for (const e of extras) {
+    if (place.has(e)) continue;
+    const reste = apres.filter((c) => c !== e && !place.has(c)).length;
+    if (place.size + 1 + reste <= PLAFOND_PURGE) place.add(e);
+    else repousses.push(e);
+  }
   // Ordre = priorité (le plafond de purge coupe la fin).
-  return [...new Set(ordre)];
+  return [...new Set([...place, ...apres, ...repousses])];
 }
