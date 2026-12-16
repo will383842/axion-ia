@@ -480,6 +480,9 @@ export async function evaluerEtAppliquerAffectation(
   };
 }
 
+/** Sentinelle : la demande a changé entre la lecture et l'écriture, la libération s'annule entière. */
+class LiberationPerdue extends Error {}
+
 /**
  * Console : le cas `a_trancher` est LIBÉRÉ (la personne n'obtient pas l'entreprise). `perdue` est terminale : aucune
  * réévaluation ne la rend. La réservation éventuelle est close, jamais supprimée.
@@ -488,32 +491,44 @@ export async function libererCasATrancher(
   demandeId: string,
   maintenant: Date = new Date(),
 ): Promise<{ ok: true } | { ok: false; message: string }> {
-  return prisma.$transaction(async (tx) => {
-    const d = await tx.teamMemberDemande.findUnique({
-      where: { id: demandeId },
-      select: { affectation: true, presentationId: true, apporteurId: true },
-    });
-    if (!d || d.affectation !== "a_trancher") return refus("Ce cas n'est plus à trancher.");
-    if (d.presentationId && d.apporteurId) {
-      await tx.presentationEntreprise.updateMany({
-        where: { id: d.presentationId, apporteurId: d.apporteurId, statut: "reservee" },
-        data: { statut: "terminee" },
+  const plusATrancher = "Ce cas n'est plus à trancher.";
+  return prisma
+    .$transaction(async (tx) => {
+      const d = await tx.teamMemberDemande.findUnique({
+        where: { id: demandeId },
+        select: { affectation: true, presentationId: true, apporteurId: true },
       });
-      // Argent : sans clôture de la ligne, le passage quotidien reprendrait la présentation `terminee` (ligne non
-      // validée) et créerait une commission pour une entreprise que la personne n'a pas obtenue.
-      const p = await tx.presentationEntreprise.findUnique({
-        where: { id: d.presentationId },
-        select: { recueAt: true, apporteurId: true },
+      if (!d || d.affectation !== "a_trancher") return refus(plusATrancher);
+      // Argent : l'écriture est CONDITIONNELLE à l'état lu, et passe AVANT la clôture. Une réévaluation concurrente
+      // (geste de la personne, attribution en console) a pu poser une réservation entre-temps : l'écraser par
+      // « perdue » laisserait cette réservation ouverte, donc une commission possible pour une entreprise libérée.
+      // Sur une ligne modifiée entre-temps, Postgres relit la condition après le verrou de ligne : 0 ligne, tout
+      // s'annule.
+      const ecrit = await tx.teamMemberDemande.updateMany({
+        where: { id: demandeId, affectation: "a_trancher", presentationId: d.presentationId },
+        data: { affectation: "perdue", affectationAt: maintenant },
       });
-      if (p && p.apporteurId === d.apporteurId)
-        await cloreReservationSansDroit(d.presentationId, p.recueAt, tx);
-    }
-    await tx.teamMemberDemande.update({
-      where: { id: demandeId },
-      data: { affectation: "perdue", affectationAt: maintenant },
+      if (ecrit.count !== 1) throw new LiberationPerdue();
+      if (d.presentationId && d.apporteurId) {
+        await tx.presentationEntreprise.updateMany({
+          where: { id: d.presentationId, apporteurId: d.apporteurId, statut: "reservee" },
+          data: { statut: "terminee" },
+        });
+        // Argent : sans clôture de la ligne, le passage quotidien reprendrait la présentation `terminee` (ligne non
+        // validée) et créerait une commission pour une entreprise que la personne n'a pas obtenue.
+        const p = await tx.presentationEntreprise.findUnique({
+          where: { id: d.presentationId },
+          select: { recueAt: true, apporteurId: true },
+        });
+        if (p && p.apporteurId === d.apporteurId)
+          await cloreReservationSansDroit(d.presentationId, p.recueAt, tx);
+      }
+      return { ok: true as const };
+    })
+    .catch((err: unknown) => {
+      if (err instanceof LiberationPerdue) return refus(plusATrancher);
+      throw err;
     });
-    return { ok: true as const };
-  });
 }
 
 function gestesDe(suivis: ReadonlyArray<{ geste: string; gesteAt: Date }>): GesteDate[] {

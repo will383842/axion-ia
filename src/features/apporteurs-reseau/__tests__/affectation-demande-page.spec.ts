@@ -8,7 +8,7 @@ const h = vi.hoisted(() => {
     $executeRaw: vi.fn(async (..._a: unknown[]) => 1),
     presentationEntreprise: { create: vi.fn(), updateMany: vi.fn(), findUnique: vi.fn() },
     presentationReservation: { create: vi.fn(), updateMany: vi.fn() },
-    teamMemberDemande: { update: vi.fn(), findUnique: vi.fn() },
+    teamMemberDemande: { update: vi.fn(), updateMany: vi.fn(), findUnique: vi.fn() },
     teamMemberSuivi: { findMany: vi.fn(), create: vi.fn() },
   };
   return {
@@ -106,6 +106,7 @@ beforeEach(() => {
   h.affectable.mockResolvedValue({ signature: {} });
   h.regle.mockReturnValue("reservation");
   h.demandeUpdateMany.mockResolvedValue({ count: 1 });
+  h.tx.teamMemberDemande.updateMany.mockResolvedValue({ count: 1 });
   h.tx.presentationEntreprise.create.mockResolvedValue({ id: "p1" });
   h.tx.presentationEntreprise.findUnique.mockResolvedValue({ recueAt: RECUE, apporteurId: "a1" });
   // Relecture dans la transaction, après le verrou : par défaut, l'état lu avant.
@@ -617,5 +618,39 @@ describe("entreprise perdue ou cas libéré : la ligne de réservation est close
     expect(h.tx.presentationReservation.updateMany.mock.calls[0]![0].where.valideeAt).toBeNull();
     expect(h.tx.presentationReservation).not.toHaveProperty("delete");
     expect(h.tx.presentationReservation).not.toHaveProperty("deleteMany");
+  });
+
+  it("libererCasATrancher : « perdue » s'écrit SOUS CONDITION de l'état lu (a_trancher, même présentation)", async () => {
+    h.demande.mockResolvedValue(demande({ affectation: "a_trancher", presentationId: "p1" }));
+    await libererCasATrancher("d1", MAINTENANT);
+    expect(h.tx.teamMemberDemande.update).not.toHaveBeenCalled();
+    const arg = h.tx.teamMemberDemande.updateMany.mock.calls[0]![0];
+    expect(arg.where).toEqual({ id: "d1", affectation: "a_trancher", presentationId: "p1" });
+    expect(arg.data).toEqual({ affectation: "perdue", affectationAt: MAINTENANT });
+    // L'écriture conditionnelle passe AVANT toute clôture : si elle perd, rien n'est terminé ni clos.
+    expect(h.tx.teamMemberDemande.updateMany.mock.invocationCallOrder[0]!).toBeLessThan(
+      h.tx.presentationReservation.updateMany.mock.invocationCallOrder[0]!,
+    );
+  });
+
+  it("concurrence : une réévaluation a posé une réservation entre-temps → la libération s'annule, rien n'est écrasé", async () => {
+    // Lu `a_trancher` sans présentation ; une évaluation concurrente vient de poser `provisoire` + une réservation.
+    // Avant le correctif, l'écriture non conditionnelle rendait la demande « perdue » en laissant cette réservation
+    // ouverte : rendez-vous, puis commission, pour une entreprise libérée.
+    h.demande.mockResolvedValue(demande({ affectation: "a_trancher", presentationId: null }));
+    h.tx.teamMemberDemande.updateMany.mockResolvedValue({ count: 0 });
+    const r = await libererCasATrancher("d1", MAINTENANT);
+    expect(r).toEqual({ ok: false, message: "Ce cas n'est plus à trancher." });
+    expect(h.tx.teamMemberDemande.update).not.toHaveBeenCalled();
+    expect(h.tx.presentationEntreprise.updateMany).not.toHaveBeenCalled();
+    expect(h.tx.presentationReservation.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("idempotence : un second clic sur « libérer » ne réécrit rien", async () => {
+    h.demande.mockResolvedValue(demande({ affectation: "perdue", presentationId: "p1" }));
+    const r = await libererCasATrancher("d1", MAINTENANT);
+    expect(r).toEqual({ ok: false, message: "Ce cas n'est plus à trancher." });
+    expect(h.tx.teamMemberDemande.updateMany).not.toHaveBeenCalled();
+    expect(h.tx.presentationReservation.updateMany).not.toHaveBeenCalled();
   });
 });
