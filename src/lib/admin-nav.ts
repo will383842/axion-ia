@@ -547,7 +547,7 @@ export interface EntreesApporteursNav {
 }
 
 /**
- * Lot DS-20 — le groupe « Apporteurs d'affaires » en sept entrées, dans l'ordre : Pilotage,
+ * Lot DS-20 — le groupe « Apporteurs d'affaires » en sept entrées, dans l'ordre : À traiter (IMP-17), Pilotage (éteint, sa page n'existe pas),
  * Candidats, Apporteurs, Entreprises présentées, Argent, Retours, Challenges et primes.
  *
  * Aucune adresse ne change. Les écrans qui ne sont plus une entrée du rail (Relevés mensuels,
@@ -562,6 +562,7 @@ function apporteursEnSeptEntrees(
 ): ReadonlyArray<AdminNavItem> {
   const base = `/fr/${adminPrefix}`;
   const H = {
+    aTraiter: `${base}/apporteurs/a-traiter`,
     pilotage: `${base}/apporteurs/pilotage`,
     candidats: `${base}/contacts/commercial`,
     apporteurs: `${base}/apporteurs`,
@@ -579,7 +580,8 @@ function apporteursEnSeptEntrees(
     group: "apporteurs",
     navLevel: 0,
   });
-  const nouveau: AdminNavItem[] = [];
+  // Lot IMP-17 : « À traiter » ouvre le rail (page `apporteurs/a-traiter`, pastille = total des files).
+  const nouveau: AdminNavItem[] = [entree(H.aTraiter, "À traiter", "ClipboardList")];
   if (o.pilotage) nouveau.push(entree(H.pilotage, "Pilotage", "Gauge"));
   nouveau.push(
     { ...(ancien(H.candidats) ?? entree(H.candidats, "", "UserSearch")), label: "Candidats" },
