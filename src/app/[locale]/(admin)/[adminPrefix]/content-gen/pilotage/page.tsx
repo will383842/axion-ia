@@ -26,7 +26,7 @@ import { env } from "@/env";
 import { gardePage } from "@/server/auth/garde-page";
 import { prisma } from "@/lib/prisma";
 import { CLE_ETATS_ALERTES, lireEtatsSur } from "@/server/seo-pilotage/alertes/etat";
-import { lireDepenses } from "@/server/seo-pilotage/lecture-unique/depenses";
+import { lireDepenses, lireJournalEquipe } from "@/server/seo-pilotage/lecture-unique/depenses";
 import { lireInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
 import { resoudreOnglet } from "./_v2/onglets";
 import { PilotageV2 } from "./_v2/PilotageV2";
@@ -174,9 +174,13 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
         ? await lireDepenses(prisma, maintenant)
         : ("reserve" as const)
       : undefined;
+  // Feu Santé « Dépenses de l'équipe » : argent, donc administrateurs seulement ; `null` = illisible.
+  const depensesEquipeSante =
+    ouvert === "sante" && voitLArgent ? await lireJournalEquipe(prisma, maintenant) : undefined;
   return (
     <PilotageV2
       depenses={depenses}
+      depensesEquipeSante={depensesEquipeSante}
       depensesLueLe={maintenant.toISOString()}
       modele={modele}
       aujourdhui={aujourdhui}
