@@ -32,37 +32,56 @@ function errName(err: unknown): string {
   return err instanceof Error ? err.name : "erreur";
 }
 
-interface BingWmtCrawlStats {
-  readonly date: string;
-  readonly pagesCrawled: number;
-  readonly pagesDiscovered: number;
-  readonly crawlErrors: number;
-  readonly inIndex: number;
-}
-
-interface BingWmtUrlInfo {
-  readonly url: string;
-  readonly indexed: boolean;
-  readonly anchorCount?: number;
-  readonly httpCode?: number;
-  readonly documentSize?: number;
-  readonly lastCrawled?: string;
-}
-
-interface BingWmtQuota {
-  readonly dailyQuota: number;
-  readonly monthlyQuota: number;
+/** Un champ absent ou non numérique de la réponse rend `null`, jamais 0. */
+export interface BingWmtCrawlStats {
+  readonly date: Date;
+  readonly pagesCrawled: number | null;
+  readonly pagesDiscovered: number | null;
+  readonly crawlErrors: number | null;
+  readonly inIndex: number | null;
 }
 
 /**
- * Lit les stats de crawl Bing sur les N derniers jours.
+ * Forme de `UrlInfo` selon la documentation Microsoft : HttpStatus, LastCrawledDate, DiscoveryDate,
+ * DocumentSize, AnchorCount, IsPage. Il n'y a PAS de champ « indexée » : on sait seulement si Bing
+ * a exploré la page (date d'exploration valide et non vide).
+ */
+export interface BingWmtUrlInfo {
+  readonly url: string;
+  readonly explored: boolean;
+  readonly httpStatus: number | null;
+  readonly anchorCount?: number;
+  readonly documentSize?: number;
+  readonly lastCrawled?: Date;
+}
+
+export interface BingWmtQuota {
+  readonly dailyQuota: number | null;
+  readonly monthlyQuota: number | null;
+}
+
+const DELAI_MS = 15_000;
+
+/** Nombre fini ou `null` : un champ manquant n'est jamais un zéro. */
+const nombreOuNull = (v: unknown): number | null =>
+  typeof v === "number" && Number.isFinite(v) ? v : null;
+
+/** Date de l'API Bing (`/Date(ms)/`, fuseau facultatif) ; `null` si absente, vide ou invalide. */
+function dateOuNull(v: unknown): Date | null {
+  const m = typeof v === "string" ? /^\/Date\((-?\d{1,15})(?:[+-]\d{4})?\)\/$/.exec(v) : null;
+  if (!m?.[1]) return null;
+  const d = new Date(Number(m[1]));
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+/**
+ * Lit les stats de crawl Bing. Aucune troncature : l'ordre de la réponse n'est pas garanti, le
+ * relevé cherche lui-même la date la plus récente.
  * Endpoint : `GetCrawlStats?apikey=X&siteUrl=Y`
  *
  * Skip + null si BING_WMT_API_KEY absent.
  */
-export async function bingWmtGetCrawlStats(
-  daysWindow = 28,
-): Promise<ReadonlyArray<BingWmtCrawlStats> | null> {
+export async function bingWmtGetCrawlStats(): Promise<ReadonlyArray<BingWmtCrawlStats> | null> {
   const apiKey = process.env["BING_WMT_API_KEY"];
   if (!apiKey) return null;
 
@@ -70,7 +89,7 @@ export async function bingWmtGetCrawlStats(
   const url = `${BING_WMT_API}/GetCrawlStats?apikey=${encodeURIComponent(apiKey)}&siteUrl=${encodeURIComponent(siteUrl)}`;
 
   try {
-    const res = await fetch(url, { method: "GET" });
+    const res = await fetch(url, { method: "GET", signal: AbortSignal.timeout(DELAI_MS) });
     if (!res.ok) {
       console.error(`[bing-wmt-client] GetCrawlStats ${res.status}`);
       capturerMessage(`Bing WMT GetCrawlStats ${res.status}`, {
@@ -80,14 +99,20 @@ export async function bingWmtGetCrawlStats(
       return null;
     }
     const data = (await res.json()) as { d?: Array<Record<string, unknown>> };
-    const rows = data.d ?? [];
-    return rows.slice(0, daysWindow).map((r): BingWmtCrawlStats => ({
-      date: typeof r.Date === "string" ? r.Date : "",
-      pagesCrawled: typeof r.CrawledPages === "number" ? r.CrawledPages : 0,
-      pagesDiscovered: typeof r.DiscoveredPages === "number" ? r.DiscoveredPages : 0,
-      crawlErrors: typeof r.CrawlErrors === "number" ? r.CrawlErrors : 0,
-      inIndex: typeof r.InIndex === "number" ? r.InIndex : 0,
-    }));
+    const rows = Array.isArray(data.d) ? data.d : [];
+    return rows.flatMap((r): BingWmtCrawlStats[] => {
+      const date = dateOuNull(r.Date);
+      if (!date) return [];
+      return [
+        {
+          date,
+          pagesCrawled: nombreOuNull(r.CrawledPages),
+          pagesDiscovered: nombreOuNull(r.DiscoveredPages),
+          crawlErrors: nombreOuNull(r.CrawlErrors),
+          inIndex: nombreOuNull(r.InIndex),
+        },
+      ];
+    });
   } catch (err) {
     console.error(`[bing-wmt-client] GetCrawlStats error: ${errName(err)}`);
     return null;
@@ -108,20 +133,25 @@ export async function bingWmtGetUrlInfo(targetUrl: string): Promise<BingWmtUrlIn
   const url = `${BING_WMT_API}/GetUrlInfo?apikey=${encodeURIComponent(apiKey)}&siteUrl=${encodeURIComponent(siteUrl)}&url=${encodeURIComponent(targetUrl)}`;
 
   try {
-    const res = await fetch(url, { method: "GET" });
+    const res = await fetch(url, { method: "GET", signal: AbortSignal.timeout(DELAI_MS) });
     if (!res.ok) {
-      console.error(`[bing-wmt-client] GetUrlInfo ${res.status} for ${targetUrl}`);
+      // Ni l'URL de la page ni celle d'appel (elle porte la clé) : statut seulement.
+      console.error(`[bing-wmt-client] GetUrlInfo ${res.status}`);
       return null;
     }
     const data = (await res.json()) as { d?: Record<string, unknown> };
-    const d = data.d ?? {};
+    const d = data.d;
+    if (typeof d !== "object" || d === null) return null;
+    const derniere = dateOuNull(d.LastCrawledDate);
+    const taille = nombreOuNull(d.DocumentSize);
+    const ancres = nombreOuNull(d.AnchorCount);
     return {
       url: targetUrl,
-      indexed: Boolean(d.InIndex),
-      ...(typeof d.AnchorCount === "number" ? { anchorCount: d.AnchorCount } : {}),
-      ...(typeof d.HttpCode === "number" ? { httpCode: d.HttpCode } : {}),
-      ...(typeof d.DocumentSize === "number" ? { documentSize: d.DocumentSize } : {}),
-      ...(typeof d.LastCrawled === "string" ? { lastCrawled: d.LastCrawled } : {}),
+      explored: derniere !== null,
+      httpStatus: nombreOuNull(d.HttpStatus),
+      ...(ancres !== null ? { anchorCount: ancres } : {}),
+      ...(taille !== null ? { documentSize: taille } : {}),
+      ...(derniere ? { lastCrawled: derniere } : {}),
     };
   } catch (err) {
     console.error(`[bing-wmt-client] GetUrlInfo error: ${errName(err)}`);
@@ -144,13 +174,14 @@ export async function bingWmtGetQuota(): Promise<BingWmtQuota | null> {
   const url = `${BING_WMT_API}/GetUrlSubmissionQuota?apikey=${encodeURIComponent(apiKey)}&siteUrl=${encodeURIComponent(siteUrl)}`;
 
   try {
-    const res = await fetch(url, { method: "GET" });
+    const res = await fetch(url, { method: "GET", signal: AbortSignal.timeout(DELAI_MS) });
     if (!res.ok) return null;
-    const data = (await res.json()) as { d?: { DailyQuota?: number; MonthlyQuota?: number } };
-    const d = data.d ?? {};
+    const data = (await res.json()) as { d?: Record<string, unknown> };
+    const d = data.d;
+    if (typeof d !== "object" || d === null) return null;
     return {
-      dailyQuota: typeof d.DailyQuota === "number" ? d.DailyQuota : 0,
-      monthlyQuota: typeof d.MonthlyQuota === "number" ? d.MonthlyQuota : 0,
+      dailyQuota: nombreOuNull(d.DailyQuota),
+      monthlyQuota: nombreOuNull(d.MonthlyQuota),
     };
   } catch (err) {
     console.error(`[bing-wmt-client] GetUrlSubmissionQuota error: ${errName(err)}`);

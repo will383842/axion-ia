@@ -6,6 +6,9 @@ vi.mock("@/lib/observability/sentry-capture", () => ({
 }));
 
 import {
+  bingWmtGetCrawlStats,
+  bingWmtGetQuota,
+  bingWmtGetUrlInfo,
   bingWmtGetCrawlIssues,
   bingWmtGetFeeds,
   bingWmtGetRankAndTrafficStats,
@@ -102,4 +105,86 @@ describe("client Bing : relevé quotidien", () => {
       });
     });
   }
+});
+
+describe("client Bing : GetUrlInfo, GetCrawlStats, quota (forme documentée)", () => {
+  let fetchMock: ReturnType<typeof vi.fn>;
+  let sortie: string;
+  beforeEach(() => {
+    process.env["BING_WMT_API_KEY"] = CLE;
+    fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    sortie = "";
+    for (const m of ["error", "log", "warn"] as const) {
+      vi.spyOn(console, m).mockImplementation((...a: unknown[]) => {
+        sortie += a.map(String).join(" ");
+      });
+    }
+  });
+  afterEach(() => {
+    delete process.env["BING_WMT_API_KEY"];
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it("GetUrlInfo : lit HttpStatus et LastCrawledDate, pas d'indexation", async () => {
+    fetchMock.mockResolvedValue(
+      reponse({
+        HttpStatus: 200,
+        LastCrawledDate: "/Date(1764288000000)/",
+        DiscoveryDate: "/Date(1764000000000)/",
+        DocumentSize: 1234,
+        AnchorCount: 3,
+        IsPage: true,
+      }),
+    );
+    const r = await bingWmtGetUrlInfo("https://axion-ia.com/a");
+    expect(r).toEqual({
+      url: "https://axion-ia.com/a",
+      explored: true,
+      httpStatus: 200,
+      anchorCount: 3,
+      documentSize: 1234,
+      lastCrawled: new Date(1764288000000),
+    });
+    expect(r).not.toHaveProperty("indexed");
+    expect(fetchMock.mock.calls[0]![1].signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it("GetUrlInfo : date absente, vide ou invalide = non explorée, statut manquant = null", async () => {
+    for (const d of [{}, { LastCrawledDate: "" }, { LastCrawledDate: "n'importe quoi" }]) {
+      fetchMock.mockResolvedValue(reponse(d));
+      const r = await bingWmtGetUrlInfo("https://axion-ia.com/a");
+      expect(r?.explored).toBe(false);
+      expect(r?.httpStatus).toBeNull();
+    }
+  });
+
+  it("GetUrlInfo : l'URL de la page n'est pas journalisée", async () => {
+    fetchMock.mockResolvedValue(reponse(null, 500));
+    await bingWmtGetUrlInfo("https://axion-ia.com/page-secrete");
+    expect(sortie).toContain("500");
+    expect(sortie).not.toContain("page-secrete");
+    expect(sortie).not.toContain(CLE);
+  });
+
+  it("GetCrawlStats : aucune troncature, dates réelles, champ manquant = null", async () => {
+    const lignes = Array.from({ length: 40 }, (_, i) => ({
+      Date: `/Date(${1_764_000_000_000 + i * 86_400_000})/`,
+      CrawledPages: i,
+    }));
+    fetchMock.mockResolvedValue(reponse(lignes));
+    const r = await bingWmtGetCrawlStats();
+    expect(r).toHaveLength(40);
+    expect(r![39]!.date).toEqual(new Date(1_764_000_000_000 + 39 * 86_400_000));
+    expect(r![0]!.crawlErrors).toBeNull();
+    expect(r![0]!.inIndex).toBeNull();
+    expect(fetchMock.mock.calls[0]![1].signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it("quota : champ manquant = null, délai d'attente posé", async () => {
+    fetchMock.mockResolvedValue(reponse({ DailyQuota: 10 }));
+    expect(await bingWmtGetQuota()).toEqual({ dailyQuota: 10, monthlyQuota: null });
+    expect(fetchMock.mock.calls[0]![1].signal).toBeInstanceOf(AbortSignal);
+  });
 });

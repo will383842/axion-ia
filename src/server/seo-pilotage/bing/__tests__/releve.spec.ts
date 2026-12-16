@@ -104,12 +104,12 @@ describe("tacheBingReleveJour (P-bing-5)", () => {
   const lectures = () => ({
     quota: vi.fn(async () => ({ dailyQuota: 10, monthlyQuota: 300 })),
     statsExploration: vi.fn(async () => [
-      { date: "/Date(1)/", pagesCrawled: 5, crawlErrors: 1, inIndex: 4 },
+      { date: new Date(1), pagesCrawled: 5, crawlErrors: 1, inIndex: 4 },
     ]),
     erreursExploration: vi.fn(async () => [{ problemes: 2 }]),
     plans: vi.fn(async () => [{ statut: "Success" }]),
     trafic: vi.fn(async () => [{ date: new Date(1_764_288_000_000), clics: 1, impressions: 9 }]),
-    infoUrl: vi.fn(async () => ({ indexed: true })),
+    infoUrl: vi.fn(async () => ({ explored: true })),
   });
   const base = (lire: ReturnType<typeof lectures>, nbPages = 80) => {
     const upsert = vi.fn((a: unknown) => a);
@@ -179,7 +179,29 @@ describe("tacheBingReleveJour (P-bing-5)", () => {
       (c) => (c[0] as { create: { motif: string } }).create.motif,
     );
     expect(motifs).toContain("quota_soumission_jour");
-    expect(motifs).toContain("echantillon_indexees");
+    expect(motifs).toContain("echantillon_explorees");
+  });
+
+  it("prend la date la plus récente (comparée en dates) et ignore les compteurs null", async () => {
+    process.env["BING_RELEVE_ENABLED"] = "true";
+    process.env["BING_WMT_API_KEY"] = "k";
+    const lire = lectures();
+    lire.statsExploration = vi.fn(async () => [
+      ...Array.from({ length: 40 }, (_, i) => ({
+        date: new Date(1_764_000_000_000 + i * 86_400_000),
+        pagesCrawled: i as number | null,
+        crawlErrors: null as number | null,
+        inIndex: 7 as number | null,
+      })),
+    ]);
+    const { deps, upsert } = base(lire, 3);
+    await tacheBingReleveJour(deps);
+    const lu = (m: string) =>
+      upsert.mock.calls
+        .map((c) => (c[0] as { create: { motif: string; nombre: number } }).create)
+        .find((c) => c.motif === m);
+    expect(lu("exploration_pages")?.nombre).toBe(39);
+    expect(lu("exploration_erreurs")).toBeUndefined();
   });
 
   it("toutes lectures indisponibles : saute, aucune écriture", async () => {

@@ -144,14 +144,14 @@ export const ECHANTILLON_MAX = 50;
 
 export interface LecturesBingJour {
   readonly quota: () => Promise<{
-    readonly dailyQuota: number;
-    readonly monthlyQuota: number;
+    readonly dailyQuota: number | null;
+    readonly monthlyQuota: number | null;
   } | null>;
   readonly statsExploration: () => Promise<ReadonlyArray<{
-    readonly date: string;
-    readonly pagesCrawled: number;
-    readonly crawlErrors: number;
-    readonly inIndex: number;
+    readonly date: Date;
+    readonly pagesCrawled: number | null;
+    readonly crawlErrors: number | null;
+    readonly inIndex: number | null;
   }> | null>;
   readonly erreursExploration: () => Promise<ReadonlyArray<{ readonly problemes: number }> | null>;
   readonly plans: () => Promise<ReadonlyArray<{ readonly statut: string }> | null>;
@@ -161,7 +161,7 @@ export interface LecturesBingJour {
     readonly impressions: number;
   }> | null>;
   /** Une URL absolue. `null` = lecture indisponible. */
-  readonly infoUrl: (url: string) => Promise<{ readonly indexed: boolean } | null>;
+  readonly infoUrl: (url: string) => Promise<{ readonly explored: boolean } | null>;
 }
 
 export interface DepsBingReleveJour {
@@ -186,8 +186,10 @@ export async function tacheBingReleveJour(deps: DepsBingReleveJour): Promise<Iss
 
   const l = deps.lire;
   const compteurs: Array<{ motif: string; nombre: number }> = [];
-  const poser = (motif: string, nombre: number) => {
-    if (Number.isFinite(nombre)) compteurs.push({ motif, nombre: Math.round(nombre) });
+  const poser = (motif: string, nombre: number | null) => {
+    if (nombre !== null && Number.isFinite(nombre)) {
+      compteurs.push({ motif, nombre: Math.round(nombre) });
+    }
   };
 
   const quota = await l.quota();
@@ -197,7 +199,7 @@ export async function tacheBingReleveJour(deps: DepsBingReleveJour): Promise<Iss
   }
   const stats = await l.statsExploration();
   if (stats && stats.length > 0) {
-    const dernier = [...stats].sort((a, b) => (a.date < b.date ? 1 : -1))[0]!;
+    const dernier = [...stats].sort((a, b) => b.date.getTime() - a.date.getTime())[0]!;
     poser("exploration_pages", dernier.pagesCrawled);
     poser("exploration_erreurs", dernier.crawlErrors);
     poser("pages_en_index", dernier.inIndex);
@@ -244,16 +246,16 @@ export async function tacheBingReleveJour(deps: DepsBingReleveJour): Promise<Iss
     .filter((p) => p.startsWith("/"))
     .slice(0, ECHANTILLON_MAX);
   let lues = 0;
-  let indexees = 0;
+  let explorees = 0;
   for (const p of pages) {
     const info = await l.infoUrl(`${site}${p}`);
     if (info === null) continue;
     lues++;
-    if (info.indexed) indexees++;
+    if (info.explored) explorees++;
   }
   if (pages.length > 0 && lues > 0) {
     poser("echantillon_lues", lues);
-    poser("echantillon_indexees", indexees);
+    poser("echantillon_explorees", explorees);
   }
 
   if (compteurs.length === 0) return { issue: "saute", motif: "lecture Bing indisponible" };
