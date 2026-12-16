@@ -78,6 +78,7 @@ export const TEXTES_SUIVI = {
   siretLabel: "SIRET de l'entreprise (facultatif)",
   siretAide: "Si vous le connaissez. Sinon, Axion-IA.com le complète.",
   enregistrer: "Noter",
+  // relecture de la PR 3825, parcours 1 : aucun envoi n'existe vers la personne ; le texte n'en promet aucun.
   alerteInfo:
-    "Axion-IA.com vous écrit si aucune suite n'est notée 5 jours ouvrés après le rappel annoncé.",
+    "Si aucune suite n'est notée 5 jours ouvrés après le rappel annoncé, l'équipe Axion-IA.com le voit dans sa console. Vous ne recevez pas de message à ce sujet.",
 } as const;

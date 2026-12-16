@@ -52,10 +52,9 @@ describe("completerSiretDemande", () => {
   });
 
   it("complète le SIRET au nom de l'administrateur et trace sans le SIRET", async () => {
-    const maintenant = new Date("2026-12-16T10:00:00Z");
-    const r = await completerSiretDemande(ID, "73282932000074", maintenant);
+    const r = await completerSiretDemande(ID, "73282932000074");
     expect(r).toEqual({ ok: true, message: "SIRET complété." });
-    expect(h.completer).toHaveBeenCalledWith(ID, "73282932000074", "admin1", maintenant);
+    expect(h.completer).toHaveBeenCalledWith(ID, "73282932000074", "admin1", expect.any(Date));
     expect(JSON.stringify(h.event.mock.calls[0]![0])).not.toContain("73282932000074");
   });
 
@@ -64,6 +63,23 @@ describe("completerSiretDemande", () => {
     const r = await completerSiretDemande(ID, "12");
     expect(r).toEqual({ ok: false, erreur: "Numéro SIRET invalide" });
     expect(h.event).not.toHaveBeenCalled();
+  });
+});
+
+describe("relecture de la PR 3825 D4 : la date vient du SERVEUR, jamais de l'appelant", () => {
+  it("une date passée par le navigateur est ignorée", async () => {
+    const avant = Date.now();
+    const appel = completerSiretDemande as unknown as (...a: unknown[]) => Promise<unknown>;
+    await appel(ID, "73282932000074", new Date("2020-01-01T00:00:00Z"));
+    const date = h.completer.mock.calls[0]![3] as Date;
+    expect(date.getTime()).toBeGreaterThanOrEqual(avant);
+  });
+  it("aucune action exportée ne déclare de paramètre `maintenant`", () => {
+    const src = readFileSync(
+      join(process.cwd(), "src/server/actions/equipe/suivi-demandes.ts"),
+      "utf8",
+    );
+    expect(src).not.toMatch(/maintenant\s*:\s*Date/);
   });
 });
 

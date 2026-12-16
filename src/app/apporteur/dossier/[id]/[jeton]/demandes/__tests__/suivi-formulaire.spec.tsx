@@ -111,3 +111,27 @@ describe("D3 : une note sans espace ne déborde pas", () => {
     expect(html).toMatch(/<li[^>]*class="[^"]*break-words/);
   });
 });
+
+describe("relecture de la PR 3825", () => {
+  it("parcours 1 : le texte ne promet aucun envoi à la personne", () => {
+    const html = rendre({ suivi: suivi() });
+    expect(html).not.toMatch(/vous écrit|vous écrira|vous envoie|vous recevrez un/i);
+    expect(html).toContain("Vous ne recevez pas de message");
+  });
+
+  it("parcours 4 : le refus neutre a sa phrase", () => {
+    const html = rendre({ suivi: suivi(), refusSuivi: "indisponible" });
+    expect(html).toContain("Réessayez plus tard");
+  });
+
+  it("parcours 5 : après un refus, la note, le geste et le choix sont repris", () => {
+    const html = rendre({
+      suivi: suivi(),
+      refusSuivi: "rappel_manquant",
+      saisieSuivi: { geste: "prevu", choix: "a_rappeler", note: "Voir avec la gérante" },
+    });
+    expect(html).toMatch(/<textarea[^>]*>Voir avec la gérante<\/textarea>/);
+    expect(html).toMatch(/checked="" value="prevu"/);
+    expect(html).toMatch(/<option value="a_rappeler" selected/);
+  });
+});

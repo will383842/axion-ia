@@ -20,10 +20,12 @@ export type ResultatSiretConsole = { ok: true; message: string } | { ok: false; 
 
 const idSchema = z.string().uuid();
 
+// ⛔ Aucune de ces actions ne prend de date : une fonction exportée d'un module « use server » est appelable depuis le
+// navigateur avec des arguments arbitraires. La date d'identification fixe la réservation, donc une commission : elle
+// est TOUJOURS l'heure du serveur.
 export async function completerSiretDemande(
   demandeId: string,
   siret: string,
-  maintenant: Date = new Date(),
 ): Promise<ResultatSiretConsole> {
   let admin: Awaited<ReturnType<typeof exigerAdministrateur>>;
   try {
@@ -34,7 +36,7 @@ export async function completerSiretDemande(
   const id = idSchema.safeParse(demandeId);
   if (!id.success) return { ok: false, erreur: "Demande illisible." };
   try {
-    const r = await completerSiretConsole(id.data, siret, admin.userId, maintenant);
+    const r = await completerSiretConsole(id.data, siret, admin.userId, new Date());
     if (!r.ok) return { ok: false, erreur: r.message };
     try {
       const d = await prisma.teamMemberDemande.findUnique({
@@ -86,7 +88,6 @@ async function tracer(demandeId: string, action: string, acteur: string): Promis
 export async function attribuerDemande(
   demandeId: string,
   siret: string | null,
-  maintenant: Date = new Date(),
 ): Promise<ResultatSiretConsole> {
   let admin: Awaited<ReturnType<typeof exigerAdministrateur>>;
   try {
@@ -97,7 +98,7 @@ export async function attribuerDemande(
   const id = idSchema.safeParse(demandeId);
   if (!id.success) return { ok: false, erreur: "Demande illisible." };
   try {
-    const r = await attribuerCasATrancher(id.data, admin.userId, siret, maintenant);
+    const r = await attribuerCasATrancher(id.data, admin.userId, siret, new Date());
     if (!r.ok) return { ok: false, erreur: r.message };
     await tracer(id.data, "demande.attribuee", admin.userId);
     revalidatePath("/[locale]/[adminPrefix]/collaborateurs/demandes/suivi", "page");
@@ -108,10 +109,7 @@ export async function attribuerDemande(
 }
 
 /** Console : libère un cas à trancher (la personne n'obtient pas l'entreprise ; décision terminale). */
-export async function libererDemande(
-  demandeId: string,
-  maintenant: Date = new Date(),
-): Promise<ResultatSiretConsole> {
+export async function libererDemande(demandeId: string): Promise<ResultatSiretConsole> {
   let admin: Awaited<ReturnType<typeof exigerAdministrateur>>;
   try {
     admin = await exigerAdministrateur();
@@ -121,7 +119,7 @@ export async function libererDemande(
   const id = idSchema.safeParse(demandeId);
   if (!id.success) return { ok: false, erreur: "Demande illisible." };
   try {
-    const r = await libererCasATrancher(id.data, maintenant);
+    const r = await libererCasATrancher(id.data, new Date());
     if (!r.ok) return { ok: false, erreur: r.message };
     await tracer(id.data, "demande.liberee", admin.userId);
     revalidatePath("/[locale]/[adminPrefix]/collaborateurs/demandes/suivi", "page");

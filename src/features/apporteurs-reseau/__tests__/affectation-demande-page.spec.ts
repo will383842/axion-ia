@@ -9,7 +9,7 @@ const h = vi.hoisted(() => {
     presentationEntreprise: { create: vi.fn(), updateMany: vi.fn(), findUnique: vi.fn() },
     presentationReservation: { create: vi.fn() },
     teamMemberDemande: { update: vi.fn(), findUnique: vi.fn() },
-    teamMemberSuivi: { findMany: vi.fn() },
+    teamMemberSuivi: { findMany: vi.fn(), create: vi.fn() },
   };
   return {
     tx,
@@ -19,6 +19,7 @@ const h = vi.hoisted(() => {
     suivis: vi.fn(),
     submission: vi.fn(),
     demandeUpdate: vi.fn(),
+    demandeUpdateMany: vi.fn(),
     libre: vi.fn(),
     occupants: vi.fn(),
     affectable: vi.fn(),
@@ -32,6 +33,7 @@ vi.mock("@/lib/prisma", () => ({
     teamMemberDemande: {
       findUnique: (...a: unknown[]) => h.demande(...a),
       update: (...a: unknown[]) => h.demandeUpdate(...a),
+      updateMany: (...a: unknown[]) => h.demandeUpdateMany(...a),
     },
     teamPageAvenant: { findFirst: (...a: unknown[]) => h.avenant(...a) },
     teamMemberSuivi: { findMany: (...a: unknown[]) => h.suivis(...a) },
@@ -98,6 +100,7 @@ beforeEach(() => {
   h.occupants.mockResolvedValue({ autres: [], reservations: new Map() });
   h.affectable.mockResolvedValue({ signature: {} });
   h.regle.mockReturnValue("reservation");
+  h.demandeUpdateMany.mockResolvedValue({ count: 1 });
   h.tx.presentationEntreprise.create.mockResolvedValue({ id: "p1" });
   h.tx.presentationEntreprise.findUnique.mockResolvedValue({ recueAt: RECUE });
   // Relecture dans la transaction, après le verrou : par défaut, l'état lu avant.
@@ -206,7 +209,7 @@ describe("affectation automatique d'une demande de page", () => {
       presentationId: null,
     });
     expect(h.tx.presentationEntreprise.create).not.toHaveBeenCalled();
-    expect(h.demandeUpdate.mock.calls[0]![0].data.affectation).toBe("provisoire");
+    expect(h.demandeUpdateMany.mock.calls[0]![0].data.affectation).toBe("provisoire");
   });
 
   it("SIRET complété en console : la réservation naît DATÉE DE LA RÉCEPTION, pas de l'identification", async () => {
@@ -232,7 +235,7 @@ describe("affectation automatique d'une demande de page", () => {
       presentationId: null,
     });
     expect(h.tx.presentationEntreprise.create).not.toHaveBeenCalled();
-    expect(h.demandeUpdate.mock.calls[0]![0].data.siret).toBeUndefined();
+    expect(h.demandeUpdateMany.mock.calls[0]![0].data.siret).toBeUndefined();
   });
 
   it("le même SIRET confirmé en console devient une réservation datée de la réception", async () => {
@@ -322,7 +325,7 @@ describe("affectation automatique d'une demande de page", () => {
     expect(h.tx.presentationEntreprise.create).not.toHaveBeenCalled();
   });
 
-  it("cas à trancher par égalité d'horodatage : « attribuer » départage, jamais une antériorité", async () => {
+  it("cas à trancher par égalité d'horodatage : « attribuer » est REFUSÉ (D8), jamais une antériorité", async () => {
     const egal = {
       id: "x",
       apporteurId: "autre",
@@ -333,10 +336,12 @@ describe("affectation automatique d'une demande de page", () => {
     };
     h.demande.mockResolvedValue(demande({ affectation: "a_trancher" }));
     h.occupants.mockResolvedValue({ autres: [egal], reservations: new Map() });
+    // D8 : l'autre réservation est vivante ; attribuer en laisserait deux sur le même SIREN.
     expect(
       await evaluerEtAppliquerAffectation("d1", { maintenant: RECUE, arbitrage: "attribuer" }),
-    ).toMatchObject({ affectation: "provisoire", presentationId: "p1" });
-    h.tx.presentationEntreprise.create.mockClear();
+    ).toMatchObject({ ok: false, message: expect.stringContaining("affectation forcée") });
+    expect(h.tx.presentationEntreprise.create).not.toHaveBeenCalled();
+    expect(h.tx.teamMemberDemande.update).not.toHaveBeenCalled();
     h.occupants.mockResolvedValue({
       autres: [{ ...egal, recueAt: new Date("2026-12-14T08:00:00Z") }],
       reservations: new Map(),
@@ -391,5 +396,120 @@ describe("affectation automatique d'une demande de page", () => {
     const r = await evaluerEtAppliquerAffectation("d1", { maintenant: RECUE });
     expect(r).toMatchObject({ ok: true, affectation: "perdue" });
     expect(h.suivis).not.toHaveBeenCalled();
+  });
+
+  /* ───── relecture de la PR 3825 : D1, D2, D6, parcours 2 ───── */
+
+  it("D1 : identification tardive en console puis « attribuer » : la date d'identification est GARDÉE, la déclaration tierce prime", async () => {
+    // Réception lundi 14/12 sans SIRET ; un autre apporteur déclare le 21/12 ; la console identifie le 28/12 (au-delà de
+    // 5 jours ouvrés) pendant une panne du contrôle : a_trancher, et le SIRET est écrit sur la demande.
+    const tiers = {
+      id: "x",
+      apporteurId: "autre",
+      statut: "reservee",
+      contactEnvoyeAt: null,
+      recueAt: new Date("2026-12-21T09:00:00Z"),
+      protegeeJusquAt: null,
+    };
+    h.occupants.mockResolvedValue({ autres: [tiers], reservations: new Map() });
+    h.demande.mockResolvedValue(demande({ siret: null, affectation: "provisoire" }));
+    h.libre.mockResolvedValue(null);
+    const identifie = new Date("2026-12-28T10:00:00Z");
+    const r1 = await evaluerEtAppliquerAffectation("d1", {
+      maintenant: identifie,
+      siretConsole: SIRET,
+    });
+    expect(r1).toMatchObject({ ok: true, affectation: "a_trancher" });
+    // La date d'identification est conservée.
+    const ligne = h.tx.teamMemberSuivi.create.mock.calls[0]![0].data;
+    expect(ligne).toMatchObject({ geste: "siret_admin", gesteAt: identifie, siret: SIRET });
+
+    // Lendemain : « Attribuer », le SIRET est désormais sur la demande.
+    vi.clearAllMocks();
+    h.interrupteur.mockResolvedValue(true);
+    h.avenant.mockResolvedValue({ id: "av" });
+    h.affectable.mockResolvedValue({ signature: {} });
+    h.libre.mockResolvedValue(null);
+    h.occupants.mockResolvedValue({ autres: [tiers], reservations: new Map() });
+    h.demande.mockResolvedValue(demande({ affectation: "a_trancher" }));
+    h.suivis.mockResolvedValue([{ geste: "siret_admin", gesteAt: identifie, siret: SIRET }]);
+    const r2 = await evaluerEtAppliquerAffectation("d1", {
+      maintenant: new Date("2026-12-29T10:00:00Z"),
+      siretConsole: SIRET,
+      arbitrage: "attribuer",
+    });
+    expect(r2).toMatchObject({ ok: true, affectation: "aucune", motif: "reservation_anterieure" });
+    expect(h.tx.presentationEntreprise.create).not.toHaveBeenCalled();
+    // La date n'est notée qu'une fois.
+    expect(h.tx.teamMemberSuivi.create).not.toHaveBeenCalled();
+  });
+
+  it("D1 : un geste après une identification tardive ne ramène pas la réservation à la réception", async () => {
+    const identifie = new Date("2026-12-28T10:00:00Z");
+    h.demande.mockResolvedValue(demande({ affectation: "a_trancher" }));
+    h.suivis.mockResolvedValue([{ geste: "siret_admin", gesteAt: identifie, siret: SIRET }]);
+    h.libre.mockResolvedValue(false);
+    const r = await evaluerEtAppliquerAffectation("d1", {
+      maintenant: new Date("2026-12-29T10:00:00Z"),
+    });
+    expect(r).toMatchObject({ ok: true, presentationId: "p1" });
+    expect(h.tx.presentationEntreprise.create.mock.calls[0]![0].data.recueAt).toEqual(identifie);
+  });
+
+  it("D2 : demande GARDÉE sans SIRET puis SIRET console pendant une panne du contrôle : a_trancher, aucune réservation", async () => {
+    h.demande.mockResolvedValue(demande({ siret: null, affectation: "gardee" }));
+    h.suivis.mockResolvedValue([
+      { geste: "joint", gesteAt: new Date("2026-12-14T09:30:00Z"), siret: null },
+    ]);
+    h.libre.mockResolvedValue(null);
+    const r = await evaluerEtAppliquerAffectation("d1", {
+      maintenant: new Date("2026-12-14T11:00:00Z"),
+      siretConsole: SIRET,
+    });
+    expect(r).toMatchObject({ ok: true, affectation: "a_trancher", motif: "controle_impossible" });
+    expect(h.tx.presentationEntreprise.create).not.toHaveBeenCalled();
+  });
+
+  it("D2 variante : SIRET saisi par la personne puis geste « joint » dans la priorité : reste à confirmer", async () => {
+    h.demande.mockResolvedValue(demande({ siret: null, affectation: "a_trancher" }));
+    h.suivis.mockResolvedValue([
+      { geste: "siret", gesteAt: new Date("2026-12-14T09:10:00Z"), siret: SIRET },
+      { geste: "joint", gesteAt: new Date("2026-12-14T09:20:00Z"), siret: null },
+    ]);
+    const r = await evaluerEtAppliquerAffectation("d1", {
+      maintenant: new Date("2026-12-14T09:20:00Z"),
+    });
+    expect(r).toMatchObject({ affectation: "a_trancher", motif: "siret_a_confirmer" });
+  });
+
+  it("D6 : aucune empreinte d'e-mail sur une demande « aucune »", async () => {
+    h.avenant.mockResolvedValue(null);
+    await evaluerEtAppliquerAffectation("d1", { maintenant: RECUE });
+    expect(h.tx.teamMemberDemande.update.mock.calls[0]![0].data.affectationEmpreinteEmail).toBe(
+      undefined,
+    );
+    h.demande.mockResolvedValue(demande({ siret: null }));
+    await evaluerEtAppliquerAffectation("d1", { maintenant: RECUE });
+    expect(h.demandeUpdateMany.mock.calls[0]![0].data.affectationEmpreinteEmail).toBe(undefined);
+  });
+
+  it("parcours 2 : sans SIRET, l'écriture est conditionnée à l'état lu ; une `perdue` concurrente n'est pas écrasée", async () => {
+    h.demande.mockResolvedValueOnce(demande({ siret: null, affectation: "provisoire" }));
+    h.demande.mockResolvedValueOnce({ affectation: "perdue", presentationId: null });
+    h.demandeUpdateMany.mockResolvedValue({ count: 0 });
+    h.suivis.mockResolvedValue([
+      { geste: "joint", gesteAt: new Date("2026-12-14T09:20:00Z"), siret: null },
+    ]);
+    const r = await evaluerEtAppliquerAffectation("d1", {
+      maintenant: new Date("2026-12-14T09:20:00Z"),
+    });
+    expect(h.demandeUpdateMany.mock.calls[0]![0].where).toMatchObject({
+      id: "d1",
+      affectation: "provisoire",
+      siret: null,
+      presentationId: null,
+    });
+    expect(h.demandeUpdate).not.toHaveBeenCalled();
+    expect(r).toMatchObject({ ok: true, affectation: "perdue", motif: "deja_perdue" });
   });
 });

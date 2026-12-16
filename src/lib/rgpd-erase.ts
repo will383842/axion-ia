@@ -112,6 +112,19 @@ export async function eraseSubmissionsForEmail(email: string): Promise<EraseSubm
       select: { id: true },
     })
     .then((l) => l.map((x) => x.id));
+  // Notes de suivi (texte libre, peuvent citer l'interlocuteur) : neutralisées pour les demandes de cette entreprise.
+  // Le geste, sa date et le SIRET restent (preuve de l'apport, art. 17(3)(b) et (e)). AVANT l'anonymisation : si cette
+  // étape échoue, la demande garde son empreinte et une seconde demande d'effacement la retrouve (rejouable).
+  if (demandesLiees.length > 0) {
+    const ids = await prisma.teamMemberDemande
+      .findMany({ where: { submissionId: { in: demandesLiees } }, select: { id: true } })
+      .then((l) => l.map((x) => x.id));
+    if (ids.length > 0)
+      await prisma.teamMemberSuivi.updateMany({
+        where: { demandeId: { in: ids }, note: { not: null } },
+        data: { note: null },
+      });
+  }
   const result = await prisma.submission.updateMany({
     where: {
       OR: [...(lookupHash ? [{ contactEmailHash: lookupHash }] : []), { contactEmail: email }],
@@ -139,18 +152,6 @@ export async function eraseSubmissionsForEmail(email: string): Promise<EraseSubm
       where: { affectationEmpreinteEmail: lookupHash },
       data: { affectationEmpreinteEmail: null },
     });
-  }
-  // Notes de suivi (texte libre, peuvent citer l'interlocuteur) : neutralisées pour les demandes de cette entreprise.
-  // Le geste, sa date et le SIRET restent (preuve de l'apport, art. 17(3)(b) et (e)).
-  if (demandesLiees.length > 0) {
-    const ids = await prisma.teamMemberDemande
-      .findMany({ where: { submissionId: { in: demandesLiees } }, select: { id: true } })
-      .then((l) => l.map((x) => x.id));
-    if (ids.length > 0)
-      await prisma.teamMemberSuivi.updateMany({
-        where: { demandeId: { in: ids }, note: { not: null } },
-        data: { note: null },
-      });
   }
   return { anonymized: result.count };
 }

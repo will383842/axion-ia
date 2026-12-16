@@ -146,6 +146,13 @@ describe("écriture", () => {
   });
 });
 
+it("relecture de la PR 3825 D3 : l'avenant v2 se lit « réservé, sans effet » tant qu'aucun code ne le lit", () => {
+  const l = LIBELLES_INTERRUPTEURS[CLES_EQUIPE.avenantPageV2];
+  expect(l.nom).toContain("sans effet");
+  expect(l.allume).toContain("sans effet");
+  expect(l.allume).not.toMatch(/peut être proposé/);
+});
+
 it("(10) 42 clés, toutes préfixées equipe.", () => {
   const v = Object.values(CLES_EQUIPE);
   expect(v.length).toBe(42);

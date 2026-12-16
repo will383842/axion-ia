@@ -130,14 +130,32 @@ describe("D13 révisée : réservation à la date de RÉCEPTION, avec ou sans SI
       }),
     ).toEqual({ affectation: "gardee", motif: "geste_dans_la_priorite" });
   });
-  it("gardée : un contrôle devenu impossible ou un avenant lu faux ne la retirent pas", () => {
+  it("gardée : un contrôle devenu impossible APRÈS COUP ou un avenant lu faux ne la retirent pas", () => {
     const gestes = [{ geste: "pas_joint" as const, gesteAt: min(RECUE, 10) }];
     expect(
-      evalue({ entrepriseDejaClienteALaReception: null, gestes, actuelle: "gardee" }).affectation,
+      evalue({
+        entrepriseDejaClienteALaReception: null,
+        gestes,
+        actuelle: "gardee",
+        controleDejaFait: true,
+      }).affectation,
     ).toBe("gardee");
     expect(evalue({ avenantV2Accepte: false, gestes, actuelle: "gardee" }).affectation).toBe(
       "gardee",
     );
+  });
+  it("relecture de la PR 3825 D2 : gardée SANS contrôle jamais fait (sans SIRET) + contrôle impossible : à trancher", () => {
+    const gestes = [{ geste: "joint" as const, gesteAt: min(RECUE, 10) }];
+    expect(evalue({ entrepriseDejaClienteALaReception: null, gestes, actuelle: "gardee" })).toEqual(
+      { affectation: "a_trancher", motif: "controle_impossible" },
+    );
+  });
+  it("relecture de la PR 3825 parcours 6 : un retour à la ligne CRLF compte pour un caractère", () => {
+    const note = `${"a".repeat(140)}\r\n${"b".repeat(139)}`; // 280 caractères à l'écran
+    expect(validerNoteSuivi(note)).toEqual({
+      ok: true,
+      note: `${"a".repeat(140)}\n${"b".repeat(139)}`,
+    });
   });
   it("contrôle impossible : à trancher, jamais d'affectation sur un doute", () => {
     expect(evalue({ entrepriseDejaClienteALaReception: null })).toEqual({

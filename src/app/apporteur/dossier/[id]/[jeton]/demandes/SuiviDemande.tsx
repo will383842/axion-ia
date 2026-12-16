@@ -98,7 +98,14 @@ export function SuiviDemande({ d, id, jeton }: { d: DemandeEspace; id: string; j
             <legend className="text-[16px] font-bold">{T.geste}</legend>
             {(["joint", "pas_joint", "prevu"] as const).map((g) => (
               <label key={g} className="flex min-h-[44px] items-center gap-2 text-[17px]">
-                <input type="radio" name="geste" value={g} required /> {LIBELLE_GESTE[g]}
+                <input
+                  type="radio"
+                  name="geste"
+                  value={g}
+                  required
+                  defaultChecked={d.saisieSuivi?.geste === g}
+                />{" "}
+                {LIBELLE_GESTE[g]}
               </label>
             ))}
           </fieldset>
@@ -115,7 +122,9 @@ export function SuiviDemande({ d, id, jeton }: { d: DemandeEspace; id: string; j
             {T.choix}
             <select
               name="choix"
-              defaultValue=""
+              defaultValue={
+                d.saisieSuivi?.choix && CHOIX_SUIVI[d.saisieSuivi.choix] ? d.saisieSuivi.choix : ""
+              }
               className="border-border mt-1 block min-h-[44px] rounded-lg border px-3"
             >
               <option value="">{T.choixVide}</option>
@@ -132,6 +141,7 @@ export function SuiviDemande({ d, id, jeton }: { d: DemandeEspace; id: string; j
               name="note"
               rows={3}
               maxLength={280}
+              defaultValue={d.saisieSuivi?.note ?? undefined}
               className="border-border mt-1 block w-full rounded-lg border px-3 py-2"
             />
           </label>

@@ -51,6 +51,18 @@ import {
 export { NOTE_ORIGINE_DEMANDE_PAGE };
 /** Version de l'avenant qui rend l'affectation possible (D12). */
 export const VERSION_AVENANT_AFFECTATION = "demandes-page-v2";
+/**
+ * Ligne de suivi (jamais un geste : `gestesDe` l'ignore) qui DATE l'identification du SIRET en console. Sans elle, une
+ * réévaluation après une identification tardive verrait le SIRET « présent à la réception » et antidaterait la
+ * réservation. La plus ancienne fait foi. Aucune migration : `geste` est une chaîne de 12 caractères au plus.
+ */
+export const GESTE_SIRET_CONSOLE = "siret_admin";
+/** Affectations qui justifient de garder l'empreinte de l'e-mail de l'entreprise (minimisation). */
+const AFFECTATIONS_AVEC_EMPREINTE: ReadonlySet<Affectation> = new Set([
+  "provisoire",
+  "gardee",
+  "a_trancher",
+]);
 
 export interface OptionsAffectationPage {
   maintenant?: Date;
@@ -123,6 +135,7 @@ export async function evaluerEtAppliquerAffectation(
     select: {
       id: true,
       apporteurId: true,
+      memberId: true,
       submissionId: true,
       siret: true,
       creeAt: true,
@@ -158,7 +171,12 @@ export async function evaluerEtAppliquerAffectation(
   const siret = siretRetenu(d.siret, options.siretConsole)?.siret ?? null;
   const siretNonConfirme = siret
     ? null
-    : (siretRetenu([...suivis].reverse().find((x) => x.siret)?.siret, null)?.siret ?? null);
+    : (siretRetenu(
+        [...suivis].reverse().find((x) => x.siret && x.geste !== GESTE_SIRET_CONSOLE)?.siret,
+        null,
+      )?.siret ?? null);
+  // Date d'identification du SIRET en console, CONSERVÉE (la plus ancienne ; les suivis sont lus dans l'ordre).
+  const identifieConsoleAt = suivis.find((x) => x.geste === GESTE_SIRET_CONSOLE)?.gesteAt ?? null;
   const actuelleLue = (d.affectation as Affectation | null) ?? null;
   const nouvelleAffectation = !actuelleLue;
 
@@ -189,16 +207,36 @@ export async function evaluerEtAppliquerAffectation(
       gestes,
       actuelle: actuelleLue,
     });
-    const aConfirmer = siretNonConfirme !== null && r.affectation === "provisoire";
+    // Un SIRET saisi par la personne n'est jamais de confiance, que la demande soit provisoire OU gardée : une demande
+    // gardée sans SIRET n'a passé aucun contrôle « déjà cliente ».
+    const aConfirmer =
+      siretNonConfirme !== null && (r.affectation === "provisoire" || r.affectation === "gardee");
     const affectation: Affectation = aConfirmer ? "a_trancher" : r.affectation;
-    await prisma.teamMemberDemande.update({
-      where: { id: d.id },
+    // Écriture CONDITIONNELLE à l'état lu (pas de verrou ici) : une évaluation concurrente (complétion en console,
+    // libération) a pu écrire entre-temps, et `perdue` est terminale. Rien n'est réécrit par-dessus.
+    const ecrit = await prisma.teamMemberDemande.updateMany({
+      where: { id: d.id, affectation: actuelleLue, siret: null, presentationId: null },
       data: {
         affectation,
         affectationAt: maintenant,
-        ...(empreinte ? { affectationEmpreinteEmail: empreinte } : {}),
+        ...(empreinte && AFFECTATIONS_AVEC_EMPREINTE.has(affectation)
+          ? { affectationEmpreinteEmail: empreinte }
+          : {}),
       },
     });
+    if (ecrit.count === 0) {
+      const lu = await prisma.teamMemberDemande.findUnique({
+        where: { id: d.id },
+        select: { affectation: true, presentationId: true },
+      });
+      if (!lu?.affectation) return refus("Demande modifiée entre-temps : réessayez.");
+      return {
+        ok: true,
+        affectation: lu.affectation as Affectation,
+        motif: lu.affectation === "perdue" ? "deja_perdue" : "sans_siret",
+        presentationId: lu.presentationId,
+      };
+    }
     return {
       ok: true,
       affectation,
@@ -226,8 +264,13 @@ export async function evaluerEtAppliquerAffectation(
   }
   const siren = siret.slice(0, 9);
   // SIRET identifié APRÈS la réception (complété en console) : la date d'identification compte au-delà de 5 jours
-  // ouvrés. Un SIRET déjà présent sur la demande à la réception n'a pas de date d'identification propre.
-  const identifieAt: Date | null = !d.siret && options.siretConsole ? maintenant : null;
+  // ouvrés. Elle est relue à chaque réévaluation (ligne `GESTE_SIRET_CONSOLE`) : un SIRET écrit sur la demande par une
+  // identification tardive n'est PAS « présent à la réception ». Seul un SIRET reçu avec la demande n'en a pas.
+  const identifieAt: Date | null = d.siret
+    ? identifieConsoleAt
+    : options.siretConsole
+      ? maintenant
+      : null;
   const horodatage = horodatageReservation(recueAt, identifieAt);
   const moi: Etablissement = { siret, entreprise: false, exclus: [] };
 
@@ -252,9 +295,23 @@ export async function evaluerEtAppliquerAffectation(
       // demande (sinon deux réservations sur le même SIREN après une reprise en sérialisation).
       const frais = await tx.teamMemberDemande.findUnique({
         where: { id: d.id },
-        select: { affectation: true, presentationId: true },
+        select: { affectation: true, presentationId: true, siret: true },
       });
       if (!frais) return refus("Demande introuvable.");
+      // Première identification du SIRET par la console : sa date est conservée AVANT d'écrire le SIRET sur la demande.
+      const noterIdentification = async (): Promise<void> => {
+        if (d.siret || frais.siret || !options.siretConsole) return;
+        await tx.teamMemberSuivi.create({
+          data: {
+            demandeId: d.id,
+            memberId: d.memberId,
+            apporteurId,
+            geste: GESTE_SIRET_CONSOLE,
+            gesteAt: maintenant,
+            siret,
+          },
+        });
+      };
       if (frais.affectation === "perdue") {
         return {
           ok: true as const,
@@ -303,14 +360,17 @@ export async function evaluerEtAppliquerAffectation(
           ),
         )
         .sort((a, b) => a.recueAt.getTime() - b.recueAt.getTime());
-      let reservationAutreAt = occupants[0]?.recueAt ?? null;
-      // Arbitrage de la console : il départage une ÉGALITÉ d'horodatage, jamais une antériorité.
+      const reservationAutreAt = occupants[0]?.recueAt ?? null;
+      // Arbitrage d'une ÉGALITÉ d'horodatage : l'autre réservation est vivante (sinon elle ne serait pas un occupant).
+      // L'attribuer ici laisserait deux réservations sur le même SIREN : refus, l'affectation forcée tranche.
       if (
         arbitre &&
         reservationAutreAt &&
         reservationAutreAt.getTime() === horodatageEffectif.getTime()
       )
-        reservationAutreAt = null;
+        return refus(
+          "Une autre réservation vivante porte la même date : tranchez par l'affectation forcée.",
+        );
 
       const r = evaluerAffectation({
         avenantV2Accepte,
@@ -322,6 +382,8 @@ export async function evaluerEtAppliquerAffectation(
         reservationAutreAt,
         gestes: gestesFrais,
         actuelle,
+        // Une demande gardée SANS réservation (devenue gardée sans SIRET) n'a jamais passé le contrôle.
+        controleDejaFait: frais.presentationId !== null,
       });
 
       let presentationId = frais.presentationId;
@@ -330,6 +392,7 @@ export async function evaluerEtAppliquerAffectation(
         const nom = s?.contactName ? decryptPii(s.contactName).trim() : "";
         if (!nom || !EMAIL.test(emailInterlocuteur) || !denomination) {
           // Coordonnées illisibles : rien n'est inventé, un humain tranche.
+          await noterIdentification();
           await tx.teamMemberDemande.update({
             where: { id: d.id },
             data: { affectation: "a_trancher", affectationAt: maintenant, siret, siren },
@@ -375,6 +438,7 @@ export async function evaluerEtAppliquerAffectation(
           data: { statut: r.motif === "deja_cliente" ? "deja_connue" : "terminee" },
         });
       }
+      await noterIdentification();
       await tx.teamMemberDemande.update({
         where: { id: d.id },
         data: {
@@ -382,7 +446,9 @@ export async function evaluerEtAppliquerAffectation(
           affectationAt: maintenant,
           siret,
           siren,
-          ...(empreinte ? { affectationEmpreinteEmail: empreinte } : {}),
+          ...(empreinte && AFFECTATIONS_AVEC_EMPREINTE.has(r.affectation)
+            ? { affectationEmpreinteEmail: empreinte }
+            : {}),
           ...(presentationId
             ? { presentationId, ...(frais.presentationId ? {} : { declareeAt: horodatage }) }
             : {}),

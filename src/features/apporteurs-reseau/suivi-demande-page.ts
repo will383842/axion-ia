@@ -50,7 +50,10 @@ export const LIBELLE_AFFECTATION: Readonly<Record<Affectation, string>> = {
 };
 
 export const LIBELLE_REFUS_SUIVI: Readonly<
-  Record<MotifGesteRefuse | "siret_invalide" | "siret_manquant" | "interdit", string>
+  Record<
+    MotifGesteRefuse | "siret_invalide" | "siret_manquant" | "interdit" | "indisponible",
+    string
+  >
 > = {
   geste_inconnu: "Geste inconnu.",
   rappel_manquant: "Indiquez la date à laquelle vous rappellerez l'entreprise.",
@@ -60,7 +63,17 @@ export const LIBELLE_REFUS_SUIVI: Readonly<
   siret_invalide: "Numéro SIRET invalide : vérifiez les 14 chiffres, ou laissez le champ vide.",
   siret_manquant: "Indiquez le SIRET de l'entreprise : 14 chiffres.",
   interdit: "Cette demande n'est pas la vôtre.",
+  // Refus neutre (limite de débit, lien expiré, fonction éteinte) : jamais un rechargement muet.
+  indisponible: "Cette action n'est pas disponible. Réessayez plus tard.",
 };
+
+/**
+ * Seules ces affectations acceptent un suivi : `aucune` (demande non affectée) et `perdue` n'en ont pas, l'écran ne
+ * montre pas de formulaire et l'action, appelée directement, le refuse aussi.
+ */
+const AFFECTATIONS_SUIVIES = ["provisoire", "gardee", "a_trancher"];
+/** Un envoi identique dans cette fenêtre est un double envoi (double appui, reprise réseau) : il n'est pas réécrit. */
+export const FENETRE_DOUBLON_MS = 60_000;
 
 export interface GesteLu {
   id: string;
@@ -168,6 +181,19 @@ export type ResultatGeste =
   | { ok: true; affectation: Affectation | null }
   | { ok: false; motif: keyof typeof LIBELLE_REFUS_SUIVI };
 
+/** Affectation actuelle, sans réévaluation (double envoi ignoré). Jamais d'exception. */
+async function affectationDe(demandeId: string): Promise<Affectation | null> {
+  try {
+    const l = await prisma.teamMemberDemande.findUnique({
+      where: { id: demandeId },
+      select: { affectation: true },
+    });
+    return (l?.affectation as Affectation | null | undefined) ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /** Écrit UN geste, puis réévalue l'affectation. La demande doit être celle de la personne. */
 export async function enregistrerGeste(s: SaisieGeste): Promise<ResultatGeste> {
   const maintenant = s.maintenant ?? new Date();
@@ -188,10 +214,28 @@ export async function enregistrerGeste(s: SaisieGeste): Promise<ResultatGeste> {
     siret = c.value;
   }
   const d = await prisma.teamMemberDemande.findFirst({
-    where: { id: s.demandeId, apporteurId: s.apporteurId, affectation: { not: null } },
+    where: {
+      id: s.demandeId,
+      apporteurId: s.apporteurId,
+      affectation: { in: AFFECTATIONS_SUIVIES },
+    },
     select: { id: true, memberId: true },
   });
   if (!d) return { ok: false, motif: "interdit" };
+  const doublon = await prisma.teamMemberSuivi.findFirst({
+    where: {
+      demandeId: d.id,
+      apporteurId: s.apporteurId,
+      geste: v.suivi.geste,
+      choix: v.suivi.choix,
+      note: v.suivi.note,
+      rappelPrevuAt: v.suivi.rappelPrevuAt,
+      siret,
+      gesteAt: { gte: new Date(maintenant.getTime() - FENETRE_DOUBLON_MS) },
+    },
+    select: { id: true },
+  });
+  if (doublon) return { ok: true, affectation: await affectationDe(d.id) };
   await prisma.teamMemberSuivi.create({
     data: {
       demandeId: d.id,
@@ -260,12 +304,23 @@ export async function enregistrerSiretSeul(s: {
     where: {
       id: s.demandeId,
       apporteurId: s.apporteurId,
-      affectation: { not: null },
+      affectation: { in: AFFECTATIONS_SUIVIES },
       siret: null,
     },
     select: { id: true, memberId: true },
   });
   if (!d) return { ok: false, motif: "interdit" };
+  const doublon = await prisma.teamMemberSuivi.findFirst({
+    where: {
+      demandeId: d.id,
+      apporteurId: s.apporteurId,
+      geste: GESTE_SIRET_SEUL,
+      siret: c.value,
+      gesteAt: { gte: new Date(maintenant.getTime() - FENETRE_DOUBLON_MS) },
+    },
+    select: { id: true },
+  });
+  if (doublon) return { ok: true, affectation: await affectationDe(d.id) };
   await prisma.teamMemberSuivi.create({
     data: {
       demandeId: d.id,

@@ -21,6 +21,8 @@ export interface DemandeEspace {
   suivi?: SuiviEspace | null;
   /** Phrase de refus du dernier « Noter » sur cette demande (code de la liste fermée, traduit par la page). */
   refusSuivi?: string | null;
+  /** Saisie rendue après ce refus (geste, choix, note), pour ne rien faire retaper. */
+  saisieSuivi?: { geste: string | null; choix: string | null; note: string | null } | null;
 }
 
 /** Pour l'accueil : un lien et un encart neutre, jamais un nombre. */

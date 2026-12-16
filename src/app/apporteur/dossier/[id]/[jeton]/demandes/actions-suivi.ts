@@ -11,6 +11,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
@@ -25,6 +26,8 @@ import { fromParisLocalInput } from "@/lib/calendar-grid";
 import { getClientIp } from "@/lib/client-ip";
 import { checkRateLimit, type RateLimitConfig } from "@/lib/rate-limit";
 import { hashIp } from "@/lib/security/ip-hash";
+
+import { COOKIE_SAISIE_SUIVI, DUREE_SAISIE_SUIVI_S, encoderSaisieSuivi } from "./saisie-suivi";
 
 export type ResultatSuivi =
   { ok: true } | { ok: false; message: string; motif?: keyof typeof LIBELLE_REFUS_SUIVI };
@@ -102,13 +105,37 @@ export async function noterSuiviAction(fd: FormData): Promise<ResultatSuivi> {
 /**
  * Pour le formulaire de la page : même action. Un refus RECHARGE la page avec son code (`?suivi=…&d=<demande>`), que
  * l'écran traduit en phrase près du formulaire ; sinon la page se recharge telle quelle (la saisie est notée).
+ * Un refus NEUTRE (limite de débit, lien expiré, fonction éteinte) a lui aussi son code, `indisponible` : jamais un
+ * rechargement muet. La saisie (geste, choix, note) est rendue par un cookie court : une erreur n'efface rien.
  */
 export async function formulaireSuivi(fd: FormData): Promise<void> {
   const r = await noterSuiviAction(fd);
-  if (r.ok || !r.motif) return;
+  if (r.ok) return;
+  const motif = r.motif ?? "indisponible";
   const id = texte(fd, "id", 100);
   const jeton = texte(fd, "jeton", 100);
   const demandeId = texte(fd, "demandeId", 40);
   if (!UUID.test(id) || !/^[A-Za-z0-9_.-]{1,100}$/.test(jeton) || !UUID.test(demandeId)) return;
-  redirect(`/apporteur/dossier/${id}/${jeton}/demandes?suivi=${r.motif}&d=${demandeId}`);
+  const noteBrute = fd.get("note");
+  try {
+    (await cookies()).set(
+      COOKIE_SAISIE_SUIVI,
+      encoderSaisieSuivi({
+        demandeId,
+        geste: texte(fd, "geste", 12) || null,
+        choix: texte(fd, "choix", 40) || null,
+        note: typeof noteBrute === "string" && noteBrute.trim() ? noteBrute : null,
+      }),
+      {
+        httpOnly: true,
+        secure: true,
+        sameSite: "lax",
+        maxAge: DUREE_SAISIE_SUIVI_S,
+        path: `/apporteur/dossier/${id}/${jeton}/demandes`,
+      },
+    );
+  } catch {
+    // Sans cookie, le message s'affiche quand même ; seule la saisie est perdue.
+  }
+  redirect(`/apporteur/dossier/${id}/${jeton}/demandes?suivi=${motif}&d=${demandeId}`);
 }

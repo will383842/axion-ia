@@ -6,6 +6,7 @@
 //   · le lien d'EXEMPLE de l'aperçu de la console → l'écran d'exemple, jamais un 404.
 
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
@@ -19,6 +20,7 @@ import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
 import { TEXTES } from "../textes";
 import { fenetreRappelAllumee, lireDemandesPourEspace } from "./lecture";
+import { COOKIE_SAISIE_SUIVI, lireSaisieSuivi } from "./saisie-suivi";
 import { TEXTES_DEMANDES } from "./textes-demandes";
 import type { DemandeEspace } from "./types";
 import { VueDemandes } from "./VueDemandes";
@@ -68,7 +70,16 @@ export default async function DemandesPage({
   const cible = Array.isArray(q.d) ? q.d[0] : q.d;
   const phrase = code && Object.hasOwn(LIBELLE_REFUS_SUIVI, code) ? code : null;
   if (demandes && phrase && cible) {
-    demandes = demandes.map((x) => (x.id === cible ? { ...x, refusSuivi: phrase } : x));
+    // La saisie refusée est rendue (cookie court posé par le formulaire) : une erreur n'efface pas la note.
+    let saisie: ReturnType<typeof lireSaisieSuivi> = null;
+    try {
+      saisie = lireSaisieSuivi((await cookies()).get(COOKIE_SAISIE_SUIVI)?.value, cible);
+    } catch {
+      saisie = null;
+    }
+    demandes = demandes.map((x) =>
+      x.id === cible ? { ...x, refusSuivi: phrase, saisieSuivi: saisie } : x,
+    );
   }
 
   if (espaceV10Pour(dossier.id))

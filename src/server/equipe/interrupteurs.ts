@@ -370,10 +370,11 @@ export const LIBELLES_INTERRUPTEURS: Record<
       "la personne note son geste (joint, pas joint, prévu), son choix et une note de 280 caractères",
     eteint: "aucun suivi : rien n'est demandé à la personne",
   },
+  // Réservé au lot de l'avenant final : aucun code ne lit encore cette clé (relecture de la PR 3825, D3).
   [CLES_EQUIPE.avenantPageV2]: {
-    nom: "Avenant « demandes-page-v2 »",
+    nom: "Avenant « demandes-page-v2 » (réservé, sans effet)",
     allume:
-      "l'avenant version 2 peut être proposé à une personne ; il ne s'applique qu'à celle qui l'accepte",
+      "réservé, sans effet : rien n'est proposé à personne tant que le texte final de l'avenant n'est pas livré",
     eteint: "la version 2 ne se propose pas ; la version 1 reste telle quelle",
   },
   [CLES_EQUIPE.photoAuto]: {

@@ -11,6 +11,7 @@ const h = vi.hoisted(() => ({
   demandeFindUnique: vi.fn(),
   suiviCreate: vi.fn(),
   suiviFindMany: vi.fn(),
+  suiviFindFirst: vi.fn(),
   eventCreate: vi.fn(),
   apporteurs: vi.fn(),
   evaluer: vi.fn(),
@@ -27,6 +28,7 @@ vi.mock("@/lib/prisma", () => ({
     teamMemberSuivi: {
       create: (...a: unknown[]) => h.suiviCreate(...a),
       findMany: (...a: unknown[]) => h.suiviFindMany(...a),
+      findFirst: (...a: unknown[]) => h.suiviFindFirst(...a),
     },
     teamMemberEvent: { create: (...a: unknown[]) => h.eventCreate(...a) },
     apporteurReseau: { findMany: (...a: unknown[]) => h.apporteurs(...a) },
@@ -56,6 +58,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   h.interrupteur.mockResolvedValue(true);
   h.demandeFindFirst.mockResolvedValue({ id: "d1", memberId: "m1" });
+  h.suiviFindFirst.mockResolvedValue(null);
   h.evaluer.mockResolvedValue({ ok: true, affectation: "gardee" });
 });
 
@@ -390,7 +393,7 @@ describe("D1 : demande sans SIRET, SIRET seul (aucun geste)", () => {
     expect(h.demandeFindFirst.mock.calls[0]![0].where).toMatchObject({
       id: "d1",
       apporteurId: "a1",
-      affectation: { not: null },
+      affectation: { in: ["provisoire", "gardee", "a_trancher"] },
       siret: null,
     });
     expect(h.suiviCreate.mock.calls[0]![0].data).toMatchObject({
@@ -416,6 +419,50 @@ describe("D1 : demande sans SIRET, SIRET seul (aucun geste)", () => {
     h.demandeFindFirst.mockResolvedValue(null);
     const r = await enregistrerSiretSeul({ demandeId: "d1", apporteurId: "a2", siret: SIRET });
     expect(r).toEqual({ ok: false, motif: "interdit" });
+    expect(h.suiviCreate).not.toHaveBeenCalled();
+  });
+});
+
+describe("relecture de la PR 3825", () => {
+  it("D7 : une demande non affectée (« aucune ») ou perdue n'accepte aucun suivi", async () => {
+    await enregistrerGeste({ demandeId: "d1", apporteurId: "a1", geste: "joint", maintenant: NOW });
+    await enregistrerSiretSeul({
+      demandeId: "d1",
+      apporteurId: "a1",
+      siret: SIRET,
+      maintenant: NOW,
+    });
+    for (const [appel] of h.demandeFindFirst.mock.calls as [{ where: { affectation: unknown } }][])
+      expect(appel.where.affectation).toEqual({ in: ["provisoire", "gardee", "a_trancher"] });
+  });
+
+  it("parcours 3 : un geste identique de moins de 60 s n'est pas réécrit ni réévalué", async () => {
+    h.suiviFindFirst.mockResolvedValue({ id: "s-deja" });
+    h.demandeFindUnique.mockResolvedValue({ affectation: "gardee" });
+    const r = await enregistrerGeste({
+      demandeId: "d1",
+      apporteurId: "a1",
+      geste: "joint",
+      note: "Rendez-vous lundi",
+      maintenant: NOW,
+    });
+    expect(r).toEqual({ ok: true, affectation: "gardee" });
+    expect(h.suiviCreate).not.toHaveBeenCalled();
+    expect(h.evaluer).not.toHaveBeenCalled();
+    const where = h.suiviFindFirst.mock.calls[0]![0].where;
+    expect(where).toMatchObject({ demandeId: "d1", geste: "joint", note: "Rendez-vous lundi" });
+    expect(where.gesteAt.gte).toEqual(new Date(NOW.getTime() - 60_000));
+  });
+
+  it("parcours 3 : un SIRET seul envoyé deux fois n'écrit qu'une ligne", async () => {
+    h.suiviFindFirst.mockResolvedValue({ id: "s-deja" });
+    const r = await enregistrerSiretSeul({
+      demandeId: "d1",
+      apporteurId: "a1",
+      siret: SIRET,
+      maintenant: NOW,
+    });
+    expect(r.ok).toBe(true);
     expect(h.suiviCreate).not.toHaveBeenCalled();
   });
 });

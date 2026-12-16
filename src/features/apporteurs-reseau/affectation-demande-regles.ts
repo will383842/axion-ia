@@ -115,6 +115,12 @@ export interface ContexteAffectation {
   gestes: readonly GesteDate[];
   /** Affectation déjà posée (null : première évaluation). */
   actuelle: Affectation | null;
+  /**
+   * Le contrôle « déjà cliente » a-t-il DÉJÀ été passé une fois (une réservation est liée) ? Une demande `gardee`
+   * sans SIRET l'est devenue par un simple geste, sans aucun contrôle : face à un contrôle impossible, elle part en
+   * `a_trancher` tant que ce contrôle n'a jamais abouti. Absent : faux.
+   */
+  controleDejaFait?: boolean;
 }
 
 export interface ResultatAffectation {
@@ -128,7 +134,7 @@ export interface ResultatAffectation {
  *
  * Ordre : avenant → déjà cliente → contrôle impossible → autre réservation antérieure → priorité et geste.
  * `perdue` est TERMINALE. Une entreprise `gardee` reste gardée face à un avenant lu faux ou à un contrôle devenu
- * impossible après coup (seuls comptent la réception, une réservation antérieure et une entreprise déjà cliente à la
+ * impossible APRÈS COUP, c'est-à-dire une fois une réservation posée (`controleDejaFait`) (seuls comptent la réception, une réservation antérieure et une entreprise déjà cliente à la
  * réception). Une entreprise jamais affectée qui se révèle indisponible reste `aucune` ; une entreprise
  * déjà affectée (provisoire ou gardée) qui se révèle indisponible devient `perdue` (« elle cède », « elle tombe »).
  */
@@ -144,7 +150,7 @@ export function evaluerAffectation(c: ContexteAffectation): ResultatAffectation 
   if (!c.avenantV2Accepte && !gardee)
     return { affectation: "aucune", motif: "avenant_non_accepte" };
   if (c.entrepriseDejaClienteALaReception === true) return indisponible("deja_cliente");
-  if (c.entrepriseDejaClienteALaReception === null && !gardee)
+  if (c.entrepriseDejaClienteALaReception === null && !(gardee && c.controleDejaFait === true))
     return { affectation: "a_trancher", motif: "controle_impossible" };
 
   if (c.reservationAutreAt) {
@@ -204,7 +210,9 @@ export function alerteSuiviSansSuite(
 export function validerNoteSuivi(
   brut: string | null | undefined,
 ): { ok: true; note: string | null } | { ok: false; motif: "trop_longue" } {
-  const note = (brut ?? "").trim();
+  // Un formulaire envoie ses retours à la ligne en CRLF, que le navigateur comptait pour UN caractère (`maxLength`) :
+  // même compte des deux côtés.
+  const note = (brut ?? "").replace(/\r\n?/g, "\n").trim();
   if (!note) return { ok: true, note: null };
   if ([...note].length > NOTE_SUIVI_MAX) return { ok: false, motif: "trop_longue" };
   return { ok: true, note };

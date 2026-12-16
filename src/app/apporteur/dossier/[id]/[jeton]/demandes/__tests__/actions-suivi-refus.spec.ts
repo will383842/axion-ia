@@ -8,11 +8,13 @@ const h = vi.hoisted(() => ({
   }),
   geste: vi.fn(),
   siret: vi.fn(),
+  cookieSet: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect: (u: string) => h.redirect(u) }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ set: h.cookieSet }) }));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => "203.0.113.1" }));
 vi.mock("@/lib/security/ip-hash", () => ({ hashIp: (v: string) => `h:${v}` }));
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: async () => ({ allowed: true }) }));
@@ -25,6 +27,7 @@ vi.mock("@/features/apporteurs-reseau/suivi-demande-page", () => ({
     rappel_manquant: "Indiquez la date à laquelle vous rappellerez l'entreprise.",
     siret_invalide: "Numéro SIRET invalide",
     siret_manquant: "Indiquez le SIRET de l'entreprise : 14 chiffres.",
+    indisponible: "Cette action n'est pas disponible. Réessayez plus tard.",
   },
   suiviAllume: async () => true,
   enregistrerGeste: (...a: unknown[]) => h.geste(...a),
@@ -76,5 +79,38 @@ describe("D1 : SIRET seul", () => {
     await expect(formulaireSuivi(fd({ siretSeul: "1", siret: "12" }))).rejects.toThrow(
       "suivi=siret_invalide",
     );
+  });
+});
+
+describe("relecture de la PR 3825, parcours 4 et 5", () => {
+  it("parcours 4 : un refus neutre (panne, lien expiré) n'est plus un rechargement muet", async () => {
+    h.geste.mockRejectedValue(new Error("panne"));
+    await expect(formulaireSuivi(fd({ geste: "joint" }))).rejects.toThrow(
+      `REDIRECT:/apporteur/dossier/${ID}/jt/demandes?suivi=indisponible&d=${DEM}`,
+    );
+  });
+
+  it("parcours 5 : la note, le geste et le choix sont rendus par un cookie court, sous le seul chemin de la rubrique", async () => {
+    h.geste.mockResolvedValue({ ok: false, motif: "rappel_manquant" });
+    const note = "Rappeler après le salon,\r\nvoir avec la gérante";
+    await expect(
+      formulaireSuivi(fd({ geste: "prevu", choix: "a_rappeler", note })),
+    ).rejects.toThrow("suivi=rappel_manquant");
+    expect(h.cookieSet).toHaveBeenCalledTimes(1);
+    const [nom, valeur, options] = h.cookieSet.mock.calls[0]!;
+    expect(nom).toBe("axion_suivi_saisie");
+    expect(JSON.parse(valeur)).toEqual({ d: DEM, g: "prevu", c: "a_rappeler", n: note });
+    expect(options).toMatchObject({
+      httpOnly: true,
+      secure: true,
+      maxAge: 120,
+      path: `/apporteur/dossier/${ID}/jt/demandes`,
+    });
+  });
+
+  it("succès : aucun cookie", async () => {
+    h.geste.mockResolvedValue({ ok: true, affectation: "gardee" });
+    await formulaireSuivi(fd({ geste: "joint", note: "ok" }));
+    expect(h.cookieSet).not.toHaveBeenCalled();
   });
 });
