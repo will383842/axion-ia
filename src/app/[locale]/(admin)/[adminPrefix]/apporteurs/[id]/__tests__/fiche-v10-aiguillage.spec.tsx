@@ -55,6 +55,9 @@ vi.mock("@/components/admin/apporteurs/fiche/BlocsFiche", () => ({
   EnvoiLienDossier: () => <span>[[EnvoiLienDossier]]</span>,
   ParrainEtNote: () => <span>[[ParrainEtNote]]</span>,
 }));
+vi.mock("@/components/admin/apporteurs/fiche/BlocPageProvisoire", () => ({
+  BlocPageProvisoire: () => <span>[[BlocPageProvisoire]]</span>,
+}));
 vi.mock("@/components/admin/apporteurs/fiche/ChangerRegimeTva", () => ({
   ChangerRegimeTva: () => <span>[[ChangerRegimeTva]]</span>,
 }));
