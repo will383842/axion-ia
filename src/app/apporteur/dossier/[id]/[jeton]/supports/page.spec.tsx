@@ -84,19 +84,50 @@ describe("accès", () => {
     expect(metadata.robots).toMatchObject({ index: false, follow: false });
   });
   it.each([
-    ["interrupteur éteint", () => void (h.actif = false)],
-    ["non signé", () => void (h.dossier = { ...signe, statut: "dossier_en_cours" })],
-    ["restreint", () => void (h.dossier = { ...signe, restreint: true })],
-    ["lien invalide", () => void (h.dossier = null)],
-  ])("« Réservé », jamais un 404 : %s", async (_n, prep) => {
+    [
+      "interrupteur éteint",
+      () => void (h.actif = false),
+      "Bientôt",
+      "Votre contrat n'est pas en cause.",
+    ],
+    [
+      "non signé",
+      () => void (h.dossier = { ...signe, statut: "dossier_en_cours" }),
+      "Réservé",
+      "Cette page s'ouvre une fois votre contrat signé.",
+    ],
+    [
+      "restreint",
+      () => void (h.dossier = { ...signe, restreint: true }),
+      "Réservé",
+      "Votre espace est en accès limité",
+    ],
+    [
+      "lien invalide",
+      () => void (h.dossier = null),
+      "Lien à vérifier",
+      "Ce lien ne permet pas d'ouvrir cette page.",
+    ],
+  ])("écran d'accès, jamais un 404, message juste : %s", async (_n, prep, pastille, phrase) => {
     prep();
     const html = await rendre();
-    expect(html).toContain("Réservé");
+    expect(texte(html)).toContain(pastille);
+    expect(texte(html)).toContain(phrase);
     expect(html).not.toContain("Aperçu");
     expect(html).not.toContain('data-carte="recto"');
   });
-  it("lien d'exemple : « Réservé »", async () => {
-    expect(await rendre({}, ID_DOSSIER_EXEMPLE)).toContain("Réservé");
+  it("page éteinte : ne dit jamais que le contrat n'est pas signé (D3)", async () => {
+    h.actif = false;
+    const t = texte(await rendre());
+    expect(t).toContain(
+      "Cette page n'est pas ouverte pour le moment. Votre contrat n'est pas en cause. Revenez dans quelques jours ; si elle reste fermée, écrivez-nous depuis la page d'aide de votre espace.",
+    );
+    expect(t).not.toContain("réservée aux apporteurs dont le contrat est signé");
+  });
+  it("lien d'exemple : message dédié", async () => {
+    expect(texte(await rendre({}, ID_DOSSIER_EXEMPLE))).toContain(
+      "Ceci est un lien d'exemple : cette page ne s'y ouvre pas. Ouvrez-la depuis votre propre lien personnel.",
+    );
   });
   it("table absente (pas de code) : « Bientôt disponible »", async () => {
     h.code = null;

@@ -1,10 +1,38 @@
 // Les textes de l'onglet « Supports » (carte de visite). Français simple, aucune formule de pression,
 // aucun « ! », aucune somme, aucun lieu. « Axion-IA.com » s'écrit en entier.
 
+/** L'écran « Réservé » : un message par cause. Seul « non-signe » parle du contrat. */
 export const SUPPORTS_RESERVE = {
-  titre: "Supports",
-  texte:
-    "Cette page est réservée aux apporteurs dont le contrat est signé. Si vous pensez que c'est une erreur, écrivez-nous depuis la page d'aide de votre espace.",
+  eteinte: {
+    pastille: "Bientôt",
+    titre: "Supports",
+    texte:
+      "Cette page n'est pas ouverte pour le moment. Votre contrat n'est pas en cause. Revenez dans quelques jours ; si elle reste fermée, écrivez-nous depuis la page d'aide de votre espace.",
+  },
+  exemple: {
+    pastille: "Exemple",
+    titre: "Supports",
+    texte:
+      "Ceci est un lien d'exemple : cette page ne s'y ouvre pas. Ouvrez-la depuis votre propre lien personnel.",
+  },
+  lien: {
+    pastille: "Lien à vérifier",
+    titre: "Supports",
+    texte:
+      "Ce lien ne permet pas d'ouvrir cette page. Utilisez le lien personnel qui vous a été envoyé par e-mail.",
+  },
+  restreint: {
+    pastille: "Réservé",
+    titre: "Supports",
+    texte:
+      "Votre espace est en accès limité : cette page n'y est plus ouverte. Pour toute question, écrivez-nous depuis la page d'aide de votre espace.",
+  },
+  "non-signe": {
+    pastille: "Réservé",
+    titre: "Supports",
+    texte:
+      "Cette page s'ouvre une fois votre contrat signé. Si vous pensez que votre contrat est déjà signé, écrivez-nous depuis la page d'aide de votre espace.",
+  },
 } as const;
 
 export const SUPPORTS_BIENTOT = {
