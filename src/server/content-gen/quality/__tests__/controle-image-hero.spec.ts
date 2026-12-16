@@ -146,6 +146,7 @@ describe("helpers", () => {
   });
   it("interrupteur : actif par défaut, éteignable", () => {
     expect(controleImageHeroActif({} as NodeJS.ProcessEnv)).toBe(true);
-    expect(controleImageHeroActif({ CONTENU_CONTROLE_IMAGE_HERO: "false" } as unknown as NodeJS.ProcessEnv)).toBe(false);
+    const eteint = { CONTENU_CONTROLE_IMAGE_HERO: "false" } as unknown as NodeJS.ProcessEnv;
+    expect(controleImageHeroActif(eteint)).toBe(false);
   });
 });
