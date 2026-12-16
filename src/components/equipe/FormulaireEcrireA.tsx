@@ -48,9 +48,9 @@ function Champ({
 }: {
   id: string;
   label: string;
-  requis?: boolean;
-  erreur?: string;
-  aide?: string;
+  requis?: boolean | undefined;
+  erreur?: string | undefined;
+  aide?: string | undefined;
   children: React.ReactNode;
 }) {
   return (
