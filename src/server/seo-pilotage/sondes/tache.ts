@@ -16,6 +16,7 @@ import { sondeCrux } from "./crux";
 import { sondeExploration } from "./exploration";
 import { HOTE_PAR_DEFAUT, requeteBornee, texteBorne, type Fetcher } from "./http";
 import { sondeHttps, type LireCertificat } from "./https";
+import { sondePrives } from "./prives";
 import { sondeSafeBrowsing } from "./safe-browsing";
 import { sondeVideo } from "./video";
 
@@ -130,6 +131,8 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
     }),
   );
 
+  const prives = await sans(() => sondePrives({ fetcher, hote, urls, env }));
+
   const valeur = {
     releveLe: maintenant.toISOString(),
     crux,
@@ -137,6 +140,7 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
     https,
     video,
     exploration,
+    prives,
   };
   const json = JSON.parse(JSON.stringify(valeur)) as object;
   await deps.prisma.contentGenConfig.upsert({
@@ -156,6 +160,7 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
       https: https.statut,
       video: video.statut,
       exploration: exploration.statut,
+      prives: prives.statut,
     },
   };
 }
