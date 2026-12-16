@@ -247,15 +247,15 @@ export const RDV: LienNav = {
   href: "/appel",
   fr: "Réserver un appel",
   en: "Book a call",
-  ariaFr: "Réserver un appel : Diagnostic IA gratuit, en visio ou par téléphone",
-  ariaEn: "Book a call: free AI diagnosis, by video or phone",
+  ariaFr: "Réserver un appel : un échange gratuit, en visio ou par téléphone",
+  ariaEn: "Book a call: a free conversation, by video or phone",
 };
 /** Forme courte, sous 360 px seulement. */
 export const RDV_COURT = { fr: "Réserver", en: "Book" } as const;
 
 export const MICRO_DIAGNOSTIC = {
-  fr: "Diagnostic IA · 45 minutes · gratuit et facultatif",
-  en: "AI diagnosis · 45 minutes · free and optional",
+  fr: "Un échange gratuit, en visio ou par téléphone, sans engagement",
+  en: "A free conversation, by video or phone, no commitment",
 } as const;
 
 // ── Pied de page ───────────────────────────────────────────────────────────────

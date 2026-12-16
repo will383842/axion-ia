@@ -1,0 +1,120 @@
+/**
+ * Refonte 2027 : le nouvel en-tête et le nouveau pied (derrière l'interrupteur) tiennent les engagements du plan
+ * `PLAN-CODE-HEADER-FOOTER.md` (PR B + C) : rien de visible tant que `REFONTE` vaut « ancienne », aucune valeur
+ * proscrite dans le texte, aucun prix écrit en dur, pas de page rendue dynamique par le choix, pied masqué sur le portail.
+ *
+ * Les fichiers sont lus SANS commentaires : les en-têtes documentent justement ce qu'ils interdisent.
+ */
+import { readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+
+import { REFONTE } from "@/lib/refonte/pages";
+
+const RACINE = process.cwd();
+const DOSSIER = path.join(RACINE, "src/components/nav/v2027");
+const lire = (rel: string) => readFileSync(path.join(RACINE, rel), "utf8");
+const sansCommentaires = (src: string) =>
+  src
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/\{\/\*[\s\S]*?\*\/\}/g, "")
+    .replace(/^\s*\/\/.*$/gm, "");
+
+const SOURCES = readdirSync(DOSSIER)
+  .filter((f) => /\.(tsx?|css)$/.test(f))
+  .map((f) => [f, sansCommentaires(readFileSync(path.join(DOSSIER, f), "utf8"))] as const);
+
+/** GARDE-VALEURS (PLAN-GLOBAL § e) : formes proscrites en public. */
+const INTERDITS: ReadonlyArray<[string, RegExp]> = [
+  ["Diagnostic IA", /diagnostic ia|ai diagnosis/i],
+  ["45 min", /45 ?min/i],
+  ["4 470", /4[\s  ]?470/],
+  ["outre-mer", /outre-mer|overseas/i],
+  ["garanti", /garanti/i],
+  ["offert", /offert/i],
+];
+
+describe("interrupteur de la refonte", () => {
+  it("🔴 le public reste sur l'ancien en-tête et l'ancien pied (rien de visible)", () => {
+    expect(REFONTE.header).toBe("ancienne");
+    expect(REFONTE.footer).toBe("ancienne");
+  });
+
+  it("le layout ne choisit que par REFONTE ou l'aperçu admin, sans cookie ni en-tête de requête", () => {
+    const src = sansCommentaires(lire("src/app/[locale]/layout.tsx"));
+    expect(src).toMatch(
+      /\(REFONTE\.header as ChoixRefonte\) === "nouvelle" \|\| apercuRefonte\s*\?\s*\(?\s*<HeaderV2027 \/>\s*\)?\s*:\s*\(?\s*<Header \/>/,
+    );
+    expect(src).toMatch(
+      /\(REFONTE\.footer as ChoixRefonte\) === "nouvelle" \|\| apercuRefonte\s*\?\s*\(?\s*<FooterV2027 \/>\s*\)?\s*:\s*\(?\s*<Footer \/>/,
+    );
+    expect(src).toContain("await lireApercu()");
+    // Appeler `headers()` / `cookies()` ici rendrait TOUTES les pages publiques dynamiques.
+    expect(src).not.toMatch(/\b(?:headers|cookies)\(\)/);
+  });
+});
+
+describe("aucune valeur proscrite dans le nouvel en-tête, le nouveau pied et le registre", () => {
+  for (const [nom, motif] of INTERDITS) {
+    it(`« ${nom} » est absent`, () => {
+      for (const [fichier, code] of SOURCES) expect(code, fichier).not.toMatch(motif);
+    });
+  }
+});
+
+describe("prix : lus dans la source unique, jamais écrits en dur", () => {
+  it("aucun montant en euros écrit dans les composants ni le registre", () => {
+    for (const [fichier, code] of SOURCES) {
+      if (fichier.endsWith(".css")) continue;
+      expect(code, fichier).not.toMatch(/\d[\d\s  .,]*\s?(?:€|euros?\b)/i);
+    }
+  });
+  it("l'en-tête lit le prix de la Journée IA dans pricing.ts", () => {
+    const src = sansCommentaires(readFileSync(path.join(DOSSIER, "HeaderV2027.tsx"), "utf8"));
+    expect(src).toContain("formatTierPrice(JOURNEE_IA_TIER");
+    expect(src).toContain('from "@/content/pricing"');
+  });
+});
+
+describe("Qualiopi et marques retirées", () => {
+  it("ni Qualiopi ni CodeTrendy dans le nouvel en-tête, le pied ni le registre", () => {
+    for (const [fichier, code] of SOURCES) {
+      // Les chemins d'import (`@/server/qualiopi/legal/…`, mentions légales du NDA) ne sont pas du texte affiché.
+      const texte = code.replace(/^import .*$/gm, "");
+      expect(texte, fichier).not.toMatch(/qualiopi|codetrendy/i);
+    }
+  });
+});
+
+describe("liens vers /appel et pied", () => {
+  it("🔴 tout lien vers l'appel porte prefetch={false} (en-tête et pied)", () => {
+    for (const f of ["HeaderV2027.tsx", "FooterV2027.tsx"]) {
+      const code = sansCommentaires(readFileSync(path.join(DOSSIER, f), "utf8"));
+      const liens = [...code.matchAll(/<Link\b[^>]*?(?:ROUTES\.appel|RDV\.href)[\s\S]*?>/g)].map(
+        (m) => m[0],
+      );
+      expect(liens.length, f).toBeGreaterThan(0);
+      for (const l of liens) expect(l, f).toContain("prefetch={false}");
+    }
+  });
+  it("le pied lit les interrupteurs (avis, cas concrets) et ne rend rien d'éteint", () => {
+    const code = sansCommentaires(readFileSync(path.join(DOSSIER, "FooterV2027.tsx"), "utf8"));
+    expect(code).toContain("avisPublies()");
+    expect(code).toContain("CAS_CONCRETS_AFFICHES");
+    expect(code).toContain("filtrer(g.liens, opts)");
+  });
+  it("le pied est masqué sur le portail par :has() dans la feuille, sans toucher globals.css", () => {
+    const css = lire("src/components/nav/v2027/nav-2027.css");
+    expect(css).toMatch(
+      /body:has\(\.portail-layout\) footer\[data-chrome="pied-public"\]\s*\{\s*display:\s*none\s*!important/,
+    );
+  });
+});
+
+describe("pas de chargement hors du strict nécessaire", () => {
+  it("aucun préchargement forcé (preload / fetchPriority) dans le pied", () => {
+    const code = sansCommentaires(readFileSync(path.join(DOSSIER, "FooterV2027.tsx"), "utf8"));
+    expect(code).not.toMatch(/preload|fetchPriority|priority/);
+    expect(code).toContain('loading="lazy"');
+  });
+});
