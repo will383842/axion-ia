@@ -1,0 +1,21 @@
+/**
+ * [Partie B, PR 13] Textes PUBLICS et JURIDIQUES de l'affectation des demandes de page — EN ATTENTE DE VALIDATION.
+ *
+ * ⛔ Rien ici n'est affiché : ce module n'est importé par aucun écran, aucun e-mail, ni `src/content/legal.ts`.
+ * La notice de confidentialité ne doit dire « rattachement » et « note de suivi » qu'AVEC le code qui le rend vrai ET
+ * après validation du propriétaire et relecture d'un juriste ou de la DPO (voir `docs/conception/page-provisoire-textes.md`,
+ * § 3.2 et § 6, sur la branche `verdict/textes-a-valider`). Pour la publier : remplacer le paragraphe de
+ * `legal.ts` (ancre `demandes-depuis-la-page-d-un-collaborateur`, FR et EN) et faire suivre
+ * `la-notice-dit-vrai-sur-les-demandes-des-pages.spec.ts`.
+ *
+ * Même règle pour l'avenant `demandes-page-v2` : son texte n'est pas encore dans le code. La proposition et
+ * l'acceptation de l'avenant v2 (gabarit de `avenant-page/texte.ts`, version « demandes-page-v2 », retrait de la v1 à
+ * l'acceptation à cause de l'index unique partiel) suivent la validation de son texte et la décision sur la date d'une
+ * réservation sans SIRET. Sans avenant v2 accepté, `evaluerEtAppliquerAffectation` rend `aucune` : règle actuelle.
+ */
+
+export const NOTICE_DEMANDES_PAGE_FR =
+  "Lorsque vous nous écrivez depuis la page d'un collaborateur indépendant du réseau Axion-IA.com, votre demande arrive chez Axion-IA.com, qui vous répond et, si vous demandez à être rappelé, vous rappelle. Le collaborateur peut être informé que vous avez écrit depuis sa page, et votre entreprise peut lui être rattachée pour le suivi commercial. Pour cela, si vous n'avez pas indiqué de numéro SIRET, nous pouvons le rechercher dans les registres publics des entreprises, à partir du nom et de la ville que vous indiquez. Si votre entreprise n'est ni cliente d'Axion-IA.com, ni déjà suivie, nous transmettons aussi au collaborateur votre message et vos coordonnées (nom, téléphone, adresse e-mail, ville, nom et, s'il est connu, SIRET de l'entreprise), pour qu'il puisse vous joindre s'il le souhaite ; il peut y ajouter une courte note de suivi. Il ne les utilise qu'aux fins de son contrat avec Axion-IA.com et les efface, avec ses notes, à la fin de celui-ci. Pour une entreprise déjà cliente ou déjà suivie, il peut seulement être informé qu'une demande est arrivée, sans vos coordonnées. Le collaborateur est indépendant : il n'agit pas au nom d'Axion-IA.com. Base légale : les mesures précontractuelles que vous demandez. Tant que l'équipe n'a pas noté de suite à votre demande (rendez-vous pris, échange au téléphone, réponse notée, demande classée), nous vous écrivons au plus deux fois à son sujet ; chaque message vous permet de vous y opposer. Conservation : comme les autres demandes adressées à Axion-IA.com.";
+
+export const NOTICE_DEMANDES_PAGE_EN =
+  "When you write to us from the page of an independent member of the Axion-IA.com network, your request reaches Axion-IA.com, which replies to you and, if you ask to be called back, calls you back. The network member may be told that you wrote from their page, and your company may be linked to them for sales follow-up. For that purpose, if you did not give a SIRET number, we may look it up in public company registers, from the name and town you give. If your company is neither a client of Axion-IA.com nor already being followed, we also pass your message and your contact details (name, telephone number, e-mail address, city, company name and, when known, SIRET) on to them, so that they can contact you if they wish; they may add a short follow-up note. They use them only for the purposes of their contract with Axion-IA.com and erase them, together with their notes, when that contract ends. For a company that is already a client or already being followed, they can only be told that a request has arrived, without your contact details. The network member is independent: they do not act on behalf of Axion-IA.com. Legal basis: the pre-contractual steps you request. As long as the team has not recorded a follow-up to your request (a meeting booked, a phone conversation, a reply recorded, the request closed), we write to you at most twice about it; each message lets you object. Retention: the same as other requests sent to Axion-IA.com.";
