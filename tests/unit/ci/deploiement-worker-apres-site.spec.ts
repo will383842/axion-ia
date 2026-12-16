@@ -84,7 +84,9 @@ describe("D8b · job deploy_worker : déclenchement et concurrence", () => {
   it("partage le groupe du site, jamais annulé, et a un délai", () => {
     // Groupes distincts = les deux POST Coolify peuvent partir en même temps depuis que le passage
     // suivant n'attend plus le worker.
-    const groupe = /concurrency:\s*\n\s+group: deploy-coolify\n\s+cancel-in-progress: false\n/;
+    // `queue: max` : sans lui un job en attente est annulé par le suivant (site jamais mis en ligne).
+    const groupe =
+      /concurrency:\s*\n\s+group: deploy-coolify\n\s+cancel-in-progress: false\n(?:\s+#.*\n)*\s+queue: max\n/;
     expect(w).toMatch(groupe);
     expect(job("deploy")).toMatch(groupe);
     expect(w).toMatch(/timeout-minutes: \d+/);

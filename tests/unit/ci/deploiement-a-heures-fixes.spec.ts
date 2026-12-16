@@ -109,7 +109,10 @@ describe("🕛 mise en ligne à heures fixes", () => {
   });
 
   it("la concurrence du déploiement reste sans annulation (un build en cours n'est jamais tué)", () => {
-    expect(job("deploy")).toMatch(/group: deploy-coolify\n\s+cancel-in-progress: false/);
+    for (const nom of ["deploy", "deploy_worker"]) {
+      expect(job(nom), nom).toMatch(/group: deploy-coolify\n\s+cancel-in-progress: false/);
+      expect(job(nom), nom).toMatch(/\n {6}queue: max\n/);
+    }
     // Pas de `concurrency:` au niveau du workflow (il tiendrait le groupe pendant lhci/warm).
     expect(WORKFLOW).not.toMatch(/^concurrency:/m);
   });

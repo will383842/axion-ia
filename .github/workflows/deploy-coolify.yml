@@ -536,6 +536,8 @@ jobs:
     concurrency:
       group: deploy-coolify
       cancel-in-progress: false
+      # Sans `queue: max`, GitHub ne garde qu'UN job en attente par groupe et annule l'ancien.
+      queue: max
     # Skip deploy si workflow_dispatch + input skip_deploy=true (1er run avant
     # reconfiguration Coolify en mode "Docker Image").
     if: github.event_name != 'workflow_dispatch' || inputs.skip_deploy != true
@@ -900,9 +902,8 @@ jobs:
   # MÊME groupe de concurrence que `deploy` (2026-12-16) : depuis que `relance` et `precheck`
   # n'attendent plus ce job, deux groupes distincts laisseraient ce POST croiser celui du site du
   # passage suivant (« Coolify au repos » lit puis poste, sans verrou). Jamais annulé en cours.
-  # GitHub ne garde qu'UN job en attente par groupe : un `gh run rerun` ou un lancement manuel
-  # pendant qu'un `deploy` attend annulerait ce `deploy` en attente.
-  # Échec ici = site en ligne, worker non redéployé : `gh run rerun <run_id> --failed`.
+  # `queue: max` (les deux jobs) : un job en attente n'est jamais annulé par le suivant.
+  # Échec ici = site en ligne, worker non redéployé : « Redeploy » du worker dans Coolify.
   # ───────────────────────────────────────────────────────────────────────
   deploy_worker:
     name: Mise en ligne du worker (après le site)
@@ -913,6 +914,8 @@ jobs:
     concurrency:
       group: deploy-coolify
       cancel-in-progress: false
+      # Sans `queue: max`, GitHub ne garde qu'UN job en attente par groupe et annule l'ancien.
+      queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -1929,8 +1932,8 @@ jobs:
           # déploiement » en 14 jours, tous des runs annulés — zéro vrai échec.
           # Une alarme qui sonne à chaque fusion rapprochée finit ignorée.
           # Exception (2026-12-16) : site EN LIGNE et worker pas redéployé = toujours alerter, même si
-          # le job est « cancelled » (délai du job dépassé, annulation) : le passage suivant n'attend
-          # plus le worker et peut mettre un nouveau site en ligne devant un worker ancien.
+          # le job est « cancelled » (délai du job dépassé, annulation) : un worker resté ancien ne
+          # bloque pas le passage suivant, il faut donc que quelqu'un le sache.
           worker_en_retard=false
           if [ "${SITE_FINI}" = "true" ] && [ "${WORKER_RESULT}" != "success" ]; then
             worker_en_retard=true
