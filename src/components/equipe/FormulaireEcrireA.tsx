@@ -1,4 +1,5 @@
 "use client";
+// use-client: formulaire interactif (état local, validation, envoi de l’action serveur, Turnstile).
 
 /**
  * Formulaire « Écrire à <Prénom> » : natif, sans react-hook-form (peu de JavaScript sur la route).
