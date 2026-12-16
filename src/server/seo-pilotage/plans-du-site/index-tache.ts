@@ -11,6 +11,7 @@ import { SITE_URL } from "@/lib/seo";
 import { extraireLocs, extraireSousPlans } from "../coherence-plan/analyser";
 import { buildStub } from "../interrupteur";
 import { plansDuSiteActif } from "./tache";
+import { abandonner, texteBorne } from "./lecture";
 import {
   PLANS_CANDIDATS_ORPHELINS,
   cheminDePlan,
@@ -41,7 +42,6 @@ import {
 export const CLE_CONFIG_PLANS_INDEX = "seo:plans-du-site-index";
 const SOUS_PLANS_MAX = 200;
 const DELAI_MS = 30_000;
-const OCTETS_LECTURE_MAX = 200_000_000;
 const AGENT = "Mozilla/5.0 (compatible; AxionIA-SEO-Plans/1.0; +https://axion-ia.com)";
 
 export interface EtatIndex {
@@ -101,16 +101,20 @@ function lireEtat(valeur: unknown): EtatIndex | null {
 async function lire(
   f: typeof fetch,
   url: string,
-): Promise<{ statut: number | null; corps: string }> {
+): Promise<{ statut: number | null; corps: string; sha: string | null }> {
   try {
     const r = await f(url, {
       headers: { "user-agent": AGENT },
       signal: AbortSignal.timeout(DELAI_MS),
     });
-    const corps = r.status === 200 ? (await r.text()).slice(0, OCTETS_LECTURE_MAX) : "";
-    return { statut: r.status, corps };
+    const sha = r.headers.get("x-axion-build-sha");
+    if (r.status !== 200) {
+      await abandonner(r);
+      return { statut: r.status, corps: "", sha };
+    }
+    return { statut: r.status, corps: await texteBorne(r), sha };
   } catch {
-    return { statut: null, corps: "" };
+    return { statut: null, corps: "", sha: null };
   }
 }
 
@@ -178,7 +182,13 @@ export async function tachePlansDuSiteIndex(deps: DepsIndex): Promise<IssueIndex
   // P-sitemap-3 : dates honnêtes, plan par plan (un plan illisible n'a pas de constat : un doute se tait).
   const maintenant = (deps.maintenant ?? (() => new Date()))();
   const datesIndex = lastmodsDeLIndex(index.corps);
+  // Un plan listé mais illisible aujourd'hui garde sa mémoire de la veille (sinon il repartirait de zéro et
+  // un plan lu un jour sur deux ne serait jamais comparé).
   const lastmods: Record<string, MemoireLastmod> = {};
+  for (const chemin of chemins) {
+    const avant = precedent?.lastmods?.[chemin];
+    if (avant && !corpsPlans.has(chemin)) lastmods[chemin] = avant;
+  }
   const constatsDates: Array<{ chemin: string; motif: string; libelle: string }> = [];
   for (const [chemin, corps] of corpsPlans) {
     const e = evaluerLastmod({
@@ -214,7 +224,9 @@ export async function tachePlansDuSiteIndex(deps: DepsIndex): Promise<IssueIndex
         detail: `${a.chemin} : ${libelleMotif(a.motif)}.${
           a.motif === "inconnu_de_l_index_google"
             ? " Proposition : le retirer dans la Search Console (geste de Will, jamais fait par l'équipe)."
-            : ""
+            : a.motif === "plan_perdu"
+              ? ` Mise en ligne servie ce jour : ${index.sha ?? "inconnue"}.`
+              : ""
         }`,
         cle: `seo-plans-index:${a.motif}:${a.chemin}`,
       });
@@ -241,10 +253,12 @@ export async function tachePlansDuSiteIndex(deps: DepsIndex): Promise<IssueIndex
     }
   }
 
+  // Copie JSON pure : les types `readonly` de l'état ne sont pas des `InputJsonValue` pour Prisma.
+  const valeur = JSON.parse(JSON.stringify({ leJour: jour, plans: chemins, lastmods })) as object;
   await deps.prisma.contentGenConfig.upsert({
     where: { key: CLE_CONFIG_PLANS_INDEX },
-    create: { key: CLE_CONFIG_PLANS_INDEX, value: { leJour: jour, plans: chemins, lastmods } },
-    update: { value: { leJour: jour, plans: chemins, lastmods } },
+    create: { key: CLE_CONFIG_PLANS_INDEX, value: valeur },
+    update: { value: valeur },
   });
   return {
     issue: "fait",

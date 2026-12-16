@@ -34,8 +34,34 @@ export const PLANS_RETIRES_VOULUS: ReadonlyArray<string> = [
   "/sitemap-images-villes-t3-t4.xml",
 ];
 
-/** Routes de plans connues du code qui ne figurent pas toujours à l'index : candidates à « orphelin ». */
-export const PLANS_CANDIDATS_ORPHELINS: ReadonlyArray<string> = [...PLANS_RETIRES_VOULUS];
+/**
+ * Toutes les routes de plans du code (`src/app/sitemap-*.xml/`, `src/app/sitemaps/*.xml/`), hors l'index
+ * lui-même : candidates à « orphelin » dès qu'elles manquent à l'index. Liste fermée, tenue égale au disque par
+ * `index-coherence.spec.ts`. Avant, la liste ne contenait que les deux « retirés voulus » : le détecteur (2) ne
+ * pouvait jamais alerter. Un plan conditionnel hors index (vide, 404 voulu) n'est pas orphelin : `orphelins`
+ * exige 200 et au moins une URL.
+ */
+export const PLANS_CANDIDATS_ORPHELINS: ReadonlyArray<string> = [
+  "/sitemap-avis.xml",
+  "/sitemap-blog.xml",
+  "/sitemap-carrieres.xml",
+  "/sitemap-images-blog.xml",
+  "/sitemap-images-services.xml",
+  "/sitemap-images-villes-t1.xml",
+  "/sitemap-images-villes-t2.xml",
+  "/sitemap-images-villes-t3-t4.xml",
+  "/sitemap-knowledge.xml",
+  "/sitemap-news-evergreen.xml",
+  "/sitemap-news.xml",
+  "/sitemap-presse.xml",
+  "/sitemap-recrutement.xml",
+  "/sitemap-tour-france-ia.xml",
+  "/sitemap-videos.xml",
+  "/sitemaps/equipe.xml",
+  "/sitemaps/images-en.xml",
+  "/sitemaps/images-equipe.xml",
+  "/sitemaps/images-fr.xml",
+];
 
 const INDEX_LUI_MEME = "/sitemap-index.xml";
 

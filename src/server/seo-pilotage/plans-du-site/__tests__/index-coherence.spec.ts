@@ -1,5 +1,11 @@
+import { readdirSync, existsSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
+
+type Alerte = { titre: string; detail: string; cle: string };
+import { texteBorne } from "../lecture";
 import {
+  PLANS_CANDIDATS_ORPHELINS,
   PLANS_RETIRES_VOULUS,
   connusDeGoogleAbsents,
   orphelins,
@@ -60,6 +66,42 @@ describe("détecteurs d'index", () => {
   });
 });
 
+describe("liste fermée des plans du code", () => {
+  it("égale aux routes de plans présentes sur le disque (hors index)", () => {
+    const app = join(process.cwd(), "src/app");
+    const surDisque = [
+      ...readdirSync(app)
+        .filter((d) => /^sitemap-.+\.xml$/.test(d) && d !== "sitemap-index.xml")
+        .filter((d) => existsSync(join(app, d, "route.ts")))
+        .map((d) => `/${d}`),
+      ...readdirSync(join(app, "sitemaps"))
+        .filter((d) => existsSync(join(app, "sitemaps", d, "route.ts")))
+        .map((d) => `/sitemaps/${d}`),
+    ].sort();
+    expect([...PLANS_CANDIDATS_ORPHELINS].sort()).toEqual(surDisque);
+    for (const v of PLANS_RETIRES_VOULUS) expect(PLANS_CANDIDATS_ORPHELINS).toContain(v);
+  });
+});
+
+describe("lecture bornée", () => {
+  it("s'arrête à la borne sans lire la suite", async () => {
+    let tires = 0;
+    const flux = new ReadableStream<Uint8Array>({
+      pull(c) {
+        tires += 1;
+        if (tires > 1000) return c.close();
+        c.enqueue(new TextEncoder().encode("x".repeat(1000)));
+      },
+    });
+    const t = await texteBorne(new Response(flux), 2500);
+    expect(t.length).toBe(2500);
+    expect(tires).toBeLessThan(10);
+  });
+  it("corps court : lu en entier, UTF-8 intact", async () => {
+    expect(await texteBorne(new Response("éà<urlset/>"), 1000)).toBe("éà<urlset/>");
+  });
+});
+
 function monde(corps: Record<string, { statut: number; xml: string }>, jour = "2026-12-16") {
   let stocke: unknown = null;
   const fetchImpl = vi.fn(async (u: string | URL | Request) => {
@@ -99,7 +141,7 @@ describe("tachePlansDuSiteIndex", () => {
       "/c.xml": { statut: 503, xml: "" },
       "/sitemap-images-villes-t2.xml": { statut: 200, xml: plein },
     });
-    const alerter = vi.fn(async () => true);
+    const alerter = vi.fn(async (_a: Alerte) => true);
     const r = await tachePlansDuSiteIndex({
       ...m,
       env: ENV,
@@ -129,7 +171,7 @@ describe("tachePlansDuSiteIndex", () => {
       "/a.xml": { statut: 200, xml: pageDe("a") },
       "/b.xml": { statut: 200, xml: pageDe("b") },
     });
-    const alerter = vi.fn(async () => true);
+    const alerter = vi.fn(async (_a: Alerte) => true);
     await tachePlansDuSiteIndex({ ...m, env: ENV, base: "https://exemple.test", alerter });
     expect(alerter).not.toHaveBeenCalled();
     const m2 = {
@@ -145,12 +187,32 @@ describe("tachePlansDuSiteIndex", () => {
       "seo-plans-index:plan_perdu:/b.xml",
     );
   });
+  it("plan du code servi plein hors de l'index : orphelin alerté ; plan conditionnel vide : rien", async () => {
+    const m = monde({
+      "/sitemap-index.xml": { statut: 200, xml: idx("/a.xml") },
+      "/a.xml": { statut: 200, xml: plein },
+      "/sitemap-presse.xml": { statut: 200, xml: plein },
+      "/sitemap-news.xml": { statut: 200, xml: "<urlset></urlset>" },
+      "/sitemap-images-villes-t2.xml": { statut: 200, xml: plein },
+    });
+    const alerter = vi.fn(async (_a: Alerte) => true);
+    const r = await tachePlansDuSiteIndex({
+      ...m,
+      env: ENV,
+      base: "https://exemple.test",
+      alerter,
+    });
+    expect(r).toMatchObject({ issue: "fait", anomalies: 1 });
+    expect(alerter.mock.calls.map((c) => (c[0] as { cle: string }).cle)).toEqual([
+      "seo-plans-index:orphelin:/sitemap-presse.xml",
+    ]);
+  });
   it("Search Console illisible : le détecteur se tait", async () => {
     const m = monde({
       "/sitemap-index.xml": { statut: 200, xml: idx("/a.xml") },
       "/a.xml": { statut: 200, xml: plein },
     });
-    const alerter = vi.fn(async () => true);
+    const alerter = vi.fn(async (_a: Alerte) => true);
     const r = await tachePlansDuSiteIndex({
       ...m,
       env: ENV,
@@ -239,5 +301,40 @@ describe("lastmod honnêtes (P-sitemap-3)", () => {
     expect(mesurerLastmod(plan("2026-12-10T08:00:00Z", 3)).empreinte).toBe(
       mesurerLastmod(plan("2026-12-10T08:00:00Z", 3)).empreinte,
     );
+  });
+});
+
+describe("tâche : mémoire des dates d'un plan illisible un jour", () => {
+  const indexDate = (d: string) =>
+    `<sitemapindex><sitemap><loc>https://exemple.test/a.xml</loc><lastmod>${d}</lastmod></sitemap></sitemapindex>`;
+  const contenu = `<urlset><url><loc>https://exemple.test/p</loc><lastmod>2026-12-01T00:00:00Z</lastmod></url></urlset>`;
+  it("plan lu, puis en 503, puis relu : la mémoire de la veille est gardée", async () => {
+    const m = monde({
+      "/sitemap-index.xml": { statut: 200, xml: indexDate("2026-12-16T08:00:00Z") },
+      "/a.xml": { statut: 200, xml: contenu },
+    });
+    await tachePlansDuSiteIndex({ ...m, env: ENV, base: "https://exemple.test" });
+    const j2 = monde(
+      {
+        "/sitemap-index.xml": { statut: 200, xml: indexDate("2026-12-17T08:00:00Z") },
+        "/a.xml": { statut: 503, xml: "" },
+      },
+      "2026-12-17",
+    );
+    await tachePlansDuSiteIndex({
+      ...m,
+      fetchImpl: j2.fetchImpl,
+      maintenant: j2.maintenant,
+      env: ENV,
+      base: "https://exemple.test",
+    });
+    const etat = (
+      m.prisma as unknown as {
+        contentGenConfig: { upsert: { mock: { calls: Array<[{ update: { value: unknown } }]> } } };
+      }
+    ).contentGenConfig.upsert.mock.calls[1]![0].update.value as {
+      lastmods: Record<string, { lastmodIndex: string | null }>;
+    };
+    expect(etat.lastmods["/a.xml"]?.lastmodIndex).toBe("2026-12-16T08:00:00.000Z");
   });
 });
