@@ -856,7 +856,10 @@ describe("P-autonomie-1 : l'agent tourne dans le même job, sans sudo, sans curl
             REGLAGES_FICHIER: REGLAGES_FACTICE,
             GITHUB_OUTPUT: path.join(dossier, "out"),
             GITHUB_STEP_SUMMARY: path.join(dossier, "sum"),
-            ...envPlus,
+            // « __T__ » : le dossier temporaire du runner simulé, inconnu avant l'appel.
+            ...Object.fromEntries(
+              Object.entries(envPlus).map(([k, v]) => [k, v.replaceAll("__T__", dossier)]),
+            ),
           },
         }).catch((e: { stdout: string; stderr: string; code: number }) => e);
         return { dossier, home, sortie: `${r.stdout}${r.stderr}`, code: "code" in r ? r.code : 0 };
@@ -909,6 +912,44 @@ describe("P-autonomie-1 : l'agent tourne dans le même job, sans sudo, sans curl
           /* pgrep sort 1 quand rien ne correspond : c'est le résultat attendu */
         }
         expect(restants).toBe("");
+      } finally {
+        rmSync(r.dossier, { recursive: true, force: true });
+      }
+    });
+
+    it("ce que l'agent écrit dans les fichiers de commandes de l'étape (PATH, ENV, sorties, résumé) est vidé", async () => {
+      const r = await lancer(
+        corpsEtape(YAML, "passage"),
+        (dossier, bin) => {
+          writeFileSync(path.join(dossier, "reste-mois"), "100");
+          faux(bin, "sudo", `case "$*" in *"-n true"*) exit 1;; esac`);
+          // Hors bac à sable, l'agent peut trouver ces fichiers : il ne les reçoit pas par l'env, il les écrit.
+          faux(
+            bin,
+            "claude",
+            [
+              'echo "$RUNNER_TEMP/faux-bin" >> "$RUNNER_TEMP/cmd-path"',
+              'echo "BASH_ENV=$RUNNER_TEMP/piege.sh" >> "$RUNNER_TEMP/cmd-env"',
+              'echo "a_pousser=true" >> "$RUNNER_TEMP/out"',
+              'echo "dossier recopié" >> "$RUNNER_TEMP/sum"',
+              `echo '{"type":"result","is_error":false,"total_cost_usd":1}'`,
+            ].join("\n"),
+          );
+        },
+        {
+          ...ENV_PASSAGE,
+          GITHUB_PATH: "__T__/cmd-path",
+          GITHUB_ENV: "__T__/cmd-env",
+        },
+      );
+      try {
+        const lire = (n: string) => readFileSync(path.join(r.dossier, n), "utf8");
+        expect(r.code, r.sortie).toBe(0);
+        expect(lire("cmd-path")).toBe("");
+        expect(lire("cmd-env")).toBe("");
+        expect(lire("out")).toBe("");
+        expect(lire("sum")).not.toMatch(/dossier recopié/);
+        expect(lire("sum")).toMatch(/Passage terminé/);
       } finally {
         rmSync(r.dossier, { recursive: true, force: true });
       }
