@@ -101,11 +101,12 @@ describe("annonce (JobPosting) si et seulement si ouverte", () => {
 });
 
 describe("attendus par adresse (pur)", () => {
-  it("annonceAttendue : null hors offres ; devenir-commercial-ia toujours ; slug ouvert seulement", () => {
+  it("annonceAttendue : null hors offres ; devenir-commercial-ia toujours ; slug ouvert : true, vivier : aucun attendu", () => {
     expect(annonceAttendue("/fr/blog/x", new Set())).toBeNull();
     expect(annonceAttendue("/fr/carrieres", new Set())).toBeNull();
     expect(annonceAttendue("/fr/devenir-commercial-ia", new Set())).toBe(true);
-    expect(annonceAttendue("/fr/carrieres/a", new Set())).toBe(false);
+    // N0b : un vivier porte aussi un JobPosting ; le chemin seul ne tranche pas → aucun attendu.
+    expect(annonceAttendue("/fr/carrieres/a", new Set())).toBeNull();
     expect(annonceAttendue("/fr/carrieres/a", new Set(["a"]))).toBe(true);
   });
   it("filAttendu : tous les contenus publiés ; pas l'épingle", () => {

@@ -3,9 +3,11 @@
  *
  * - Fil d'Ariane : tout contenu publié suivi par V5-1 en porte un (un seul) ; l'épingle peut cibler
  *   n'importe quelle page, dont l'accueil : zéro fil toléré, deux jamais.
- * - Annonce (JobPosting) : présente SI ET SEULEMENT SI l'offre est ouverte (`SLUGS_OFFRES_OUVERTES`)
- *   ou s'il s'agit de `/fr/devenir-commercial-ia`. ⚠️ Si la règle de l'offre « vivier » change (PR N0b),
- *   c'est ICI, et seulement ici, qu'il faut l'adapter.
+ * - Annonce (JobPosting) : toujours attendue sur une offre explicitement ouverte (`SLUGS_OFFRES_OUVERTES`)
+ *   et sur `/fr/devenir-commercial-ia`. Depuis N0b (#3386, décision du 09/12/2026), toute autre offre
+ *   /carrieres publiée, non pourvue, tier 1 et non expirée (vivier compris) porte AUSSI un JobPosting :
+ *   le chemin seul ne dit pas si elle en doit un (tier et expiration sont en base), donc AUCUN attendu
+ *   (`null`) : jamais de fausse alerte `annonce_balisee_a_tort` sur un vivier.
  */
 import { SLUGS_OFFRES_OUVERTES } from "@/lib/careers/offre-ouverte";
 
@@ -18,8 +20,8 @@ export function filAttendu(type: TypePublication): boolean {
 }
 
 /**
- * `true` / `false` : une annonce doit / ne doit pas être balisée sur ce chemin ;
- * `null` : la page n'est pas une offre (aucun contrôle).
+ * `true` : une annonce doit être balisée sur ce chemin ;
+ * `null` : aucun attendu (page hors offres, ou offre dont le chemin seul ne tranche pas).
  */
 export function annonceAttendue(
   chemin: string,
@@ -28,5 +30,5 @@ export function annonceAttendue(
   const p = chemin.length > 1 ? chemin.replace(/\/+$/, "") : chemin;
   if (/^\/(?:fr|en)\/devenir-commercial-ia$/.test(p)) return true;
   const m = /^\/(?:fr|en)\/carrieres\/([^/]+)$/.exec(p);
-  return m ? ouvertes.has(m[1] as string) : null;
+  return m && ouvertes.has(m[1] as string) ? true : null;
 }
