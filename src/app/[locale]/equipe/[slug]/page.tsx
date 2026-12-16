@@ -70,6 +70,7 @@ import {
 import { PageHubType } from "@/components/equipe/hub-type/PageHubType";
 import { buildHubTypeJsonLd } from "@/lib/seo/hub-type-jsonld";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { promesseQuatreHeures } from "@/server/equipe/demandes/promesse";
 import { PageFondateur } from "@/components/equipe/fondateur/PageFondateur";
 import { chargerPageFondateurV2 as chargerFondateurSansCache } from "@/lib/equipe/fondateur/page-v2";
 import { buildGrapheFondateur } from "@/lib/seo/fondateur-jsonld";
@@ -95,21 +96,33 @@ const chargerPageFondateurV2 = cache(() =>
 );
 
 /** Fiche d'un membre publié : textes en vigueur et date de contresignature lus une fois (base stub ou erreur : réponses brutes). */
+/** La promesse des 4 heures peut-elle être faite (interrupteurs allumés, personne non en pause) ? Faux au moindre doute. */
+const promesseDuMembre = cache(async (slug: string): Promise<boolean> => {
+  try {
+    const reperes = await lireReperesFiche(slug);
+    return await promesseQuatreHeures(reperes?.memberId);
+  } catch {
+    return false;
+  }
+});
+
 const ficheDuMembre = cache(async (slug: string, membre: MembrePublic) => {
   if (membre.category !== "apporteur") return ficheDepuisMembre(membre);
+  const promesse = await promesseDuMembre(slug);
   const v2 = membre.questionnaireVersion === "v2";
   try {
     // La mention « depuis <mois année> » se lit pour tout apporteur contresigné (comme les llms et le dossier d'examen).
     const reperes = await lireReperesFiche(slug);
     if (!v2) {
-      return ficheDepuisMembre(
-        membre,
-        reperes?.arriveeLe ? { arriveeLe: reperes.arriveeLe } : undefined,
-      );
+      return ficheDepuisMembre(membre, {
+        promesse,
+        ...(reperes?.arriveeLe ? { arriveeLe: reperes.arriveeLe } : {}),
+      });
     }
     const enVigueur = reperes ? await lireTextesEnVigueur(reperes.memberId) : {};
     const textes = Object.fromEntries(Object.entries(enVigueur).map(([id, t]) => [id, t.texte]));
     return ficheDepuisMembre(membre, {
+      promesse,
       textes,
       ...(reperes?.arriveeLe ? { arriveeLe: reperes.arriveeLe } : {}),
     });
@@ -437,6 +450,7 @@ export default async function PublicAuthorPage({ params }: Props) {
           <ProfilCollaborateur
             filAriane
             contactPage={contactPage}
+            promesse={await promesseDuMembre(slug)}
             fiche={publique}
             contenu={contenu}
             indexable

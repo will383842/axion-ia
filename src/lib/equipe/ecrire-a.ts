@@ -4,6 +4,7 @@
  */
 import { telephoneEstLisible } from "@/lib/telephone";
 import type { AccordPersonne } from "./phrase-message-arrive";
+import { etapesMiseEnRelation, phraseAccroche } from "./promesse-reponse";
 
 export function motRappele(accord: AccordPersonne = "n"): string {
   return accord === "f" ? "rappelée" : accord === "m" ? "rappelé" : "rappelé(e)";
@@ -14,12 +15,17 @@ export function motInforme(accord: AccordPersonne = "n"): string {
 }
 
 /**
- * 🔑 « peut en être informé(e) », jamais « est informé(e) » : le collaborateur n'est prévenu que sous
- * conditions décidées par le serveur (`enregistrerDemandePage` : interrupteur, accord de page,
- * opposition, SIRET). L'écran de réussite, lui, dit ce qui s'est vraiment passé (`issue.informe`).
+ * 🔑 La promesse des 4 heures n'est faite que si `promesse` (`promesseQuatreHeures` : interrupteurs allumés,
+ * personne non en pause) et toujours « avec votre numéro SIRET » : sans SIRET d'entreprise libre, la personne
+ * est seulement prévenue (`decision.ts`) et Axion-IA.com répond. L'écran de réussite, lui, dit ce qui s'est
+ * vraiment passé (`issue.informe`).
  */
-export function sousTitreEcrireA(prenom: string, accord: AccordPersonne = "n"): string {
-  return `Quelques lignes suffisent. Axion-IA.com vous répond, et ${prenom} peut en être ${motInforme(accord)}.`;
+export function sousTitreEcrireA(
+  prenom: string,
+  accord: AccordPersonne = "n",
+  promesse = false,
+): string {
+  return `Quelques lignes suffisent. ${phraseAccroche(prenom, accord, promesse)}`;
 }
 
 /** Mention de transparence (destinataires) : ce qui peut être transmis au collaborateur. */
@@ -33,13 +39,13 @@ export function scinderNom(nom: string): { prenom: string; nomFamille: string } 
   return { prenom, nomFamille: reste.join(" ") };
 }
 
-/** « Ce qui se passe ensuite », en trois étapes. */
-export function etapesApres(prenom: string, accord: AccordPersonne = "n"): ReadonlyArray<string> {
-  return [
-    "Votre message arrive chez Axion-IA.com.",
-    `Axion-IA.com vous répond, et ${prenom} peut en être ${motInforme(accord)}.`,
-    "Si vous avez demandé un rappel, Axion-IA.com vous appelle.",
-  ];
+/** « Ce qui se passe ensuite », en trois étapes (titre, puis précision). */
+export function etapesApres(
+  prenom: string,
+  accord: AccordPersonne = "n",
+  promesse = false,
+): ReadonlyArray<string> {
+  return etapesMiseEnRelation(prenom, accord, promesse).map((e) => `${e.titre}. ${e.texte}`);
 }
 
 export type Erreurs = Partial<
