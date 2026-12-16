@@ -20,6 +20,7 @@ const ACTIONS: Readonly<Record<ActionProposee, string>> = {
   url_deleted: "Prévenir Google que l'offre d'emploi n'existe plus",
   enrichir_ou_fusionner: "Enrichir le texte ou la fusionner avec une autre page",
   corriger_proxy: "Corriger la réponse du serveur (adresse mal codée)",
+  reecrire_titres: "Réécrire les titres du gabarit (page témoin d'abord)",
 };
 
 export function CorrectionsIndexationVue({

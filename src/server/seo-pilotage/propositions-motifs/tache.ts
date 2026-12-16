@@ -12,7 +12,13 @@ import type { PrismaClient } from "../../../../prisma/generated/client";
 import { CLE_CONFIG_COHERENCE, type EtatCoherence } from "../coherence-plan/tache";
 import { buildStub, estTableAbsente, pilotageSeoActif } from "../interrupteur";
 import {
+  CLE_TITRES_DESCRIPTIONS,
+  lireEtatTitres,
+} from "@/server/site-explorer/titres-descriptions";
+import { LIBELLES_CAUSE, RECETTES } from "../diagnostic/recettes";
+import {
   proposerCorrections,
+  proposerReecrituresTitres,
   type AdresseInventaire,
   type ContexteConsignes,
   type PropositionMotif,
@@ -162,7 +168,19 @@ export async function tachePropositionsMotifs(
       cibleVerifiee: (c) => plan && auPlan.has(c) && !ecarts.has(c),
       liensRediriges,
     };
-    const propositions = proposerCorrections(adresses, ctx);
+    // R10 : gabarits de titre en défaut (instantané du worker d'anomalies) ; absent ou illisible = aucun.
+    const titres = lireEtatTitres(
+      (await prisma.contentGenConfig.findUnique({ where: { key: CLE_TITRES_DESCRIPTIONS } }))
+        ?.value ?? null,
+    );
+    const propositions = [
+      ...proposerCorrections(adresses, ctx),
+      ...proposerReecrituresTitres(
+        titres?.gabarits ?? [],
+        LIBELLES_CAUSE.titre_gabarit,
+        RECETTES.titre_gabarit.etapes,
+      ),
+    ];
     const semaine = lundiDe(maintenant);
     // Une proposition déjà tranchée (traitée ou écartée) une semaine passée ne revient pas chaque lundi.
     const tranchees = new Set(

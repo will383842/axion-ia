@@ -46,6 +46,8 @@ import {
   type SortiesPlanLues,
   alertesMotifsJour,
   type JournalMotifsLu,
+  alertesTitresDescriptions,
+  type TitresDescriptionsLus,
   type StatsExplorationLues,
   type Alerte,
   type Depense,
@@ -55,6 +57,10 @@ import {
 } from "./detecteurs";
 import { motifsJourActif } from "../motifs/compte-jour";
 import { lireJournalMotifs } from "../lecture-unique/motifs";
+import {
+  CLE_TITRES_DESCRIPTIONS,
+  lireEtatTitres,
+} from "@/server/site-explorer/titres-descriptions";
 
 /** Par défaut, un même problème (même clé) n'est signalé qu'une fois par 24 h. Les alertes des plans du site portent leur durée (`repetitionS`). */
 export const TTL_ANTI_REPETITION_S = 24 * 3600;
@@ -372,6 +378,23 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
       : null;
   });
 
+  // R10 : instantané du worker d'anomalies (titres, descriptions, gabarits) ; illisible = silence.
+  const titres = await sans<TitresDescriptionsLus | null>(async () => {
+    const ligne = await d.prisma.contentGenConfig.findUnique({
+      where: { key: CLE_TITRES_DESCRIPTIONS },
+    });
+    const e = lireEtatTitres(ligne?.value ?? null);
+    if (!e) return null;
+    return {
+      calculeLe: e.calculeLe,
+      familles: Object.entries(e.familles).map(([famille, f]) => ({
+        famille,
+        defauts: f.defauts,
+      })),
+      gabarits: e.gabarits,
+    };
+  });
+
   const [pages, depense] = await Promise.all([
     sans(() => sonderPages(fetcher, pause)),
     sans(() => (d.lireDepense ?? (() => lireDepenseReelle(d.prisma, maintenant)))()),
@@ -403,6 +426,7 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     ...alertesRobotsIaRefuses(refusRobotsIa, maintenant),
     ...alertesCollecte(runs, maintenant),
     ...alertesMotifsJour(motifs, maintenant),
+    ...alertesTitresDescriptions(titres, maintenant),
     ...alertesDepense(depense),
   ];
 }

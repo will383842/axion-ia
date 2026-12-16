@@ -520,3 +520,87 @@ export function alertesRobotsIaRefuses(s: RefusRobotsIaLu | null, maintenant: Da
         "Vérifier Cloudflare (Security Events, Bot Fight Mode, règles WAF) : un robot de recherche refusé ne peut pas citer le site dans ses réponses.",
     }));
 }
+
+/**
+ * R10 : titres, descriptions, contenu. Instantané `seo:titres-descriptions` déjà lu (worker d'anomalies).
+ * Une alerte par famille et par nature, clé stable (sans le jour), rappel hebdomadaire :
+ * - « alerte » : titre ou description ABSENTS, titres ou descriptions EN DOUBLE (doublons du détecteur
+ *   d'anomalies, source unique) ;
+ * - « info » (console seulement, jamais de courriel) : longueurs, année périmée, bourrage, micro-gabarits.
+ */
+export interface FamilleTitresLue {
+  readonly famille: string;
+  readonly defauts: Readonly<Record<string, { readonly nombre: number }>>;
+}
+export interface TitresDescriptionsLus {
+  readonly calculeLe: string;
+  readonly familles: ReadonlyArray<FamilleTitresLue>;
+  readonly gabarits: ReadonlyArray<{ readonly famille: string; readonly pages: number }>;
+}
+
+export const FRAICHEUR_TITRES_JOURS = 3;
+export const REPETITION_TITRES_S = 7 * 24 * 3600;
+
+const NATURES_ALERTE: ReadonlyArray<readonly [string, string]> = [
+  ["titre_absent", "page(s) sans titre"],
+  ["description_absente", "page(s) sans description"],
+  ["titre_en_double", "page(s) au titre en double"],
+  ["description_en_double", "page(s) à la description en double"],
+];
+const NATURES_INFO: ReadonlyArray<readonly [string, string]> = [
+  ["titre_longueur", "titre(s) trop court(s) ou trop long(s)"],
+  ["description_longueur", "description(s) trop courte(s) ou trop longue(s)"],
+  ["annee_perimee", "titre(s) avec une année passée"],
+  ["bourrage", "titre(s) ou H1 qui répètent le même mot"],
+];
+
+const nomSur = (s: string): string => s.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 60);
+
+export function alertesTitresDescriptions(
+  s: TitresDescriptionsLus | null,
+  maintenant: Date,
+): Alerte[] {
+  if (!s) return [];
+  const t = Date.parse(s.calculeLe);
+  if (!Number.isFinite(t)) return [];
+  if (maintenant.getTime() - t > FRAICHEUR_TITRES_JOURS * 86_400_000) return [];
+  const sortie: Alerte[] = [];
+  const gabaritsParFamille = new Map<string, { n: number; pages: number }>();
+  for (const g of s.gabarits) {
+    const c = gabaritsParFamille.get(g.famille) ?? { n: 0, pages: 0 };
+    gabaritsParFamille.set(g.famille, { n: c.n + 1, pages: c.pages + g.pages });
+  }
+  for (const f of s.familles) {
+    const famille = nomSur(f.famille);
+    const nombre = (d: string): number => {
+      const n = f.defauts[d]?.nombre;
+      return typeof n === "number" && Number.isFinite(n) && n > 0 ? n : 0;
+    };
+    const graves = NATURES_ALERTE.filter(([d]) => nombre(d) > 0);
+    if (graves.length > 0) {
+      sortie.push({
+        cle: `titres:${famille}:${graves.map(([d]) => d).join("+")}`,
+        titre: `Titres ou descriptions à corriger (famille ${famille})`,
+        quoi: `${graves.map(([d, l]) => `${nombre(d)} ${l}`).join(", ")}.`,
+        action:
+          "Ouvrir la console du pilotage (Exploration, anomalies du site) : chaque page est listée. Corriger le gabarit commun plutôt que page par page.",
+        repetitionS: REPETITION_TITRES_S,
+      });
+    }
+    const infos = NATURES_INFO.filter(([d]) => nombre(d) > 0).map(([d, l]) => `${nombre(d)} ${l}`);
+    const g = gabaritsParFamille.get(f.famille);
+    if (g) infos.push(`${g.n} gabarit(s) de titre qui ne changent que d'un mot (${g.pages} pages)`);
+    if (infos.length > 0) {
+      sortie.push({
+        cle: `titres-info:${famille}`,
+        titre: `Titres à améliorer (famille ${famille})`,
+        quoi: `${infos.join(", ")}.`,
+        action:
+          "Rien d'urgent. Les gabarits à réécrire sont proposés dans l'onglet Équipe › À valider (corrections proposées).",
+        niveau: "info",
+        repetitionS: REPETITION_TITRES_S,
+      });
+    }
+  }
+  return sortie;
+}

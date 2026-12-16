@@ -17,6 +17,7 @@ export const ACTIONS = [
   "url_deleted",
   "enrichir_ou_fusionner",
   "corriger_proxy",
+  "reecrire_titres",
 ] as const;
 export type ActionProposee = (typeof ACTIONS)[number];
 
@@ -37,6 +38,7 @@ const POIDS: Readonly<Record<ActionProposee, number>> = {
   enrichir_ou_fusionner: 2,
   laisser_404: 1,
   decision_will_1: 1,
+  reecrire_titres: 1,
 };
 
 /** Motifs d'exclusion (tout sauf « indexée », « explorée/détectée non indexée » et « inconnue de Google »). */
@@ -290,4 +292,43 @@ export function proposerCorrections(
     retenues.push(p);
   }
   return retenues;
+}
+
+/** Gabarit de titre en défaut (instantané R10 `seo:titres-descriptions`), déjà lu. */
+export interface GabaritEnDefaut {
+  readonly famille: string;
+  readonly gabarit: string;
+  readonly modele: string;
+  readonly pages: number;
+  readonly exemples: ReadonlyArray<string>;
+}
+
+/**
+ * R10 → K10 : une proposition « réécrire les titres » par gabarit en défaut (recette O4 `titre_gabarit`,
+ * classe B : une page témoin d'abord, mesure du taux de clic à 28 jours). Rien n'est appliqué : la
+ * proposition attend une validation humaine comme les autres. Libellés : ceux de la recette O4, passés
+ * par l'appelant (`motif`), pour ne pas dupliquer le texte.
+ */
+export function proposerReecrituresTitres(
+  gabarits: ReadonlyArray<GabaritEnDefaut>,
+  motif: string,
+  etapes: ReadonlyArray<string>,
+): PropositionMotif[] {
+  return [...gabarits]
+    .sort((a, b) => b.pages - a.pages || a.gabarit.localeCompare(b.gabarit))
+    .slice(0, PLAFOND_PAR_ACTION)
+    .map((g) =>
+      faire(
+        "reecrire_titres",
+        { chemin: g.gabarit, famille: g.famille, motif },
+        {
+          preuves: [
+            `${g.pages} page(s) du gabarit ont le même titre au mot près : « ${g.modele.slice(0, 120)} »`,
+            ...etapes,
+          ],
+          sources: g.exemples,
+          concernees: g.pages,
+        },
+      ),
+    );
 }
