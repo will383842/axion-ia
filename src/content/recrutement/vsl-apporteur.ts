@@ -206,7 +206,7 @@ export function faqVsl(commissionParJournee: string | null): readonly {
       id: "statut",
       question: "Faut-il un statut ?",
       answer:
-        "Oui : vous intervenez comme indépendant (micro-entreprise ou société). Vous n'êtes pas salarié d'Axion-IA.",
+        "Oui : vous intervenez comme indépendant (micro-entreprise ou société). Vous n'êtes pas salarié d'Axion-IA.com.",
     },
     {
       id: "gains",
