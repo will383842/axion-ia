@@ -415,3 +415,78 @@ describe("verifier-cles.sh : comptes autorisés (comportement réel)", () => {
     expect(r.out).toContain("compte=B");
   });
 });
+
+describe("P-autonomie-1 : le chef lit son dossier dans un fichier, l'agent ne tient aucun jeton", () => {
+  const bloc = (marque: string) => {
+    const i = YAML.indexOf(marque);
+    expect(i, marque).toBeGreaterThan(-1);
+    const fin = YAML.indexOf("\n      - ", i + 10);
+    return YAML.slice(i, fin === -1 ? undefined : fin);
+  };
+  const passage = () => bloc("id: passage");
+
+  it("l'étape Passage ne reçoit ni SEO_EQUIPE_JETON ni GH_TOKEN ni GITHUB_TOKEN", () => {
+    const b = passage();
+    const env = b.slice(0, b.indexOf("run: |"));
+    expect(env).not.toMatch(/SEO_EQUIPE_JETON|GH_TOKEN|GITHUB_TOKEN|secrets\.GITHUB/);
+    expect(b).toContain("-u SEO_EQUIPE_JETON");
+    expect(b).toContain("-u GH_TOKEN");
+  });
+
+  it("le job est en lecture seule : plus aucun contents: write", () => {
+    expect(YAML).not.toMatch(/contents:\s*write/);
+    const job = YAML.slice(YAML.indexOf("  secours:"));
+    expect(job).toMatch(/permissions:\n\s+contents: read/);
+  });
+
+  it("le dépôt est extrait sans garder le jeton (persist-credentials: false)", () => {
+    const b = bloc("- uses: actions/checkout@v6");
+    expect(b).toContain("persist-credentials: false");
+  });
+
+  it("le dossier résumé est téléchargé dans un fichier hors dépôt, avant Passage, jamais affiché", () => {
+    const b = bloc("- name: Télécharger le dossier résumé");
+    expect(b).toContain("format=resume");
+    expect(b).toContain("/api/admin/seo-equipe/dossier");
+    expect(b).toContain("$RUNNER_TEMP/dossier-resume.json");
+    expect(b).toContain("chmod 600");
+    expect(b).not.toMatch(/\bcat\b|upload-artifact/);
+    expect(b).toMatch(/!= 200|!= "200"|"\$code" = "200"/);
+    expect(YAML.indexOf("Télécharger le dossier résumé")).toBeLessThan(YAML.indexOf("id: passage"));
+  });
+
+  it("dossier absent ou HTTP différent de 200 : échec, aucune dépense (Passage ne tourne pas)", () => {
+    const b = bloc("- name: Télécharger le dossier résumé");
+    expect(b).toContain("exit 1");
+    expect(passage()).toMatch(
+      /steps\.dossier\.outcome == 'success'|steps\.dossier\.outputs\.ok == 'true'/,
+    );
+  });
+
+  it("le prompt de Passage donne le fichier du dossier et celui du rapport", () => {
+    const b = passage();
+    expect(b).toContain("$DOSSIER_FICHIER");
+    expect(b).toContain("$RAPPORT_FICHIER");
+    expect(YAML).toMatch(/RAPPORT_FICHIER: \$\{\{ runner\.temp \}\}\/rapport\.json/);
+  });
+
+  it("le rapport est posté par une étape du workflow : always(), jq, 200 Ko, route /rapport", () => {
+    const b = bloc("- name: Poster le rapport");
+    expect(b).toMatch(/if: always\(\)/);
+    expect(b).toContain("jq");
+    expect(b).toMatch(/200000|204800/);
+    expect(b).toContain("/api/admin/seo-equipe/rapport");
+    expect(b).toContain("SEO_EQUIPE_JETON");
+    expect(b).not.toMatch(/\bcat\b/);
+  });
+
+  it("le fichier dossier est supprimé en fin de passage", () => {
+    expect(YAML).toMatch(/rm -f "\$RUNNER_TEMP\/dossier-resume\.json"/);
+  });
+
+  it("CONSIGNE.md : en mode secours, dossier lu dans un fichier et rapport écrit dans un fichier", () => {
+    const c = readFileSync(path.join(racine, "docs/equipe-seo-geo/CONSIGNE.md"), "utf8");
+    expect(c).toMatch(/DOSSIER_FICHIER/);
+    expect(c).toMatch(/RAPPORT_FICHIER/);
+  });
+});

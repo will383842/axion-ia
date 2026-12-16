@@ -50,6 +50,7 @@ En mode crédits API, **avant le premier appel payant** (et avant de lancer le c
 ### Étape 2 — Lecture du dossier de passage (chef R0)
 
 - `GET /api/admin/seo-equipe/dossier?semaine=AAAA-Sss`, même jeton.
+- **Mode secours (crédits API)** : le workflow a DÉJÀ lu le dossier résumé ; il est dans le fichier `$DOSSIER_FICHIER`. Le lire, ne pas appeler la route (aucun jeton n'est fourni à l'agent).
 - Le dossier contient des requêtes de recherche : il **n'est jamais écrit dans le dépôt**, jamais affiché dans un journal.
 - Le chef lit aussi le rapport de la semaine précédente, le budget restant (mode crédits API) et, par le greffier, les PR et branches `seo-equipe/*` encore ouvertes.
 
@@ -82,6 +83,7 @@ En mode crédits API, **avant le premier appel payant** (et avant de lancer le c
 ### Étape 6 — Rapport privé (chef R0, greffier R9)
 
 - Le rapport chiffré part **seulement** par `POST /api/admin/seo-equipe/rapport` (même jeton) et s'affiche dans la console d'administration.
+- **Mode secours (crédits API)** : écrire le rapport (objet JSON) dans le fichier `$RAPPORT_FICHIER` ; c'est l'étape « Poster le rapport » du workflow qui l'envoie (et ajoute le coût). Ne pas appeler la route.
 - La notification (forfait : notification de la routine ; crédits API : Telegram « 🔧 Technique ») ne porte qu'un **résumé sans requête ni chiffre de trafic**.
 - En mode crédits API, le rapport donne le coût du passage et le compte (A, B ou 3e) qui a payé.
 - Le coût se range dans `rapport.cout_usd` (nombre, en dollars) : c'est le champ que lit la console ; absent, elle affiche « non indiqué ».
