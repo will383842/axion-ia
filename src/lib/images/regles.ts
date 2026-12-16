@@ -280,7 +280,19 @@ export const SCHEMAS = {
         .optional(),
     }),
   ),
-  fondateur: avecRegles("fondateur", z.object({})),
+  // `cle` (slug de la page) choisit, par hachage stable, un portrait de la banque figée du
+  // fondateur (`src/lib/equipe/photo-fondateur-banque.ts`). Sans clé : portrait par défaut.
+  fondateur: avecRegles(
+    "fondateur",
+    z.object({
+      cle: z
+        .string()
+        .trim()
+        .max(120)
+        .regex(/^[a-z0-9/_-]*$/)
+        .optional(),
+    }),
+  ),
   collaborateur: avecRegles(
     "collaborateur",
     z.object({

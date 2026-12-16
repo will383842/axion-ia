@@ -168,7 +168,10 @@ export const FIXTURES: Record<Role, Fixture[]> = {
       },
     },
   ],
-  fondateur: [{ nom: "defaut", donnees: {} }],
+  fondateur: [
+    { nom: "defaut", donnees: {} },
+    { nom: "par-cle", donnees: { cle: "implantations/lyon" } },
+  ],
   collaborateur: [
     { nom: "elle", donnees: { prenom: "Camille", ville: "Lyon", accord: "f", famille: "elle" } },
     {

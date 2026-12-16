@@ -21,8 +21,27 @@ import { Photo } from "../socle";
 
 import type { Gabarit } from "./commun";
 
-export const PORTRAIT_FONDATEUR =
-  "/images/axion-ia-fondateur-williams-jullin-portrait-professionnel.jpg";
+import {
+  PHOTOS_FONDATEUR,
+  PORTRAIT_PAR_DEFAUT_SRC,
+  choisirPhotoParHachage,
+} from "../../equipe/photo-fondateur-banque";
+
+/**
+ * Portrait de la carte : la banque figée du fondateur (une seule source, `src/lib/equipe`), jamais
+ * une liste recopiée ici. Même clé = même portrait ; sans clé, le portrait par défaut. Le texte
+ * alternatif vient de la même entrée : il décrit toujours la photo qu'on voit.
+ */
+export function portraitFondateur(cle: string | undefined): { src: string; alt: string } {
+  if (!cle) {
+    return {
+      src: PORTRAIT_PAR_DEFAUT_SRC,
+      alt: `Portrait de Williams Jullin, fondateur et dirigeant d'${NOM_MARQUE}`,
+    };
+  }
+  const p = choisirPhotoParHachage(cle, PHOTOS_FONDATEUR);
+  return { src: p.src800, alt: p.alt };
+}
 const PRENOM = "Williams";
 const FAMILLE = "Jullin";
 const PHRASE = "Transformer profondément votre entreprise par l'IA";
@@ -30,8 +49,9 @@ const PASTILLE = `Fondateur d'${NOM_MARQUE}`;
 
 export const fondateur: Gabarit<"fondateur"> = {
   fond: () => "ivoire",
-  photos: () => [PORTRAIT_FONDATEUR],
-  arbre: (_d, ctx) => {
+  photos: (d) => [portraitFondateur(d.cle).src],
+  arbre: (d, ctx) => {
+    const portrait = portraitFondateur(d.cle);
     const { geo } = ctx;
     const { e, texte, visuel } = geo;
     const tNom = Math.round(96 * e);
@@ -145,8 +165,8 @@ export const fondateur: Gabarit<"fondateur"> = {
               })}
             >
               <Photo
-                src={ctx.photos[PORTRAIT_FONDATEUR] ?? ""}
-                alt={`Portrait de Williams Jullin, fondateur d'${NOM_MARQUE}`}
+                src={ctx.photos[portrait.src] ?? ""}
+                alt={portrait.alt}
                 l={arche.l - 16}
                 h={arche.h - 8}
                 position="50% 12%"
@@ -175,5 +195,5 @@ export const fondateur: Gabarit<"fondateur"> = {
       />
     );
   },
-  alt: () => `Portrait de Williams Jullin, fondateur d'${NOM_MARQUE}`,
+  alt: (d) => portraitFondateur(d.cle).alt,
 };
