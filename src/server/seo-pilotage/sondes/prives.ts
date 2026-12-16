@@ -8,8 +8,8 @@
  * même avec `noindex`) et l'API (401/403 conformes, 200 grave). Le `Cache-Control` est privé ou
  * `no-store` (404 compris), et `cf-cache-status` ne vaut jamais HIT, MISS, EXPIRED, STALE,
  * UPDATING ni REVALIDATED (DYNAMIC, BYPASS ou absent : conforme). Ces deux contrôles de cache ne
- * s'appliquent pas à une redirection 301/302/307/308 vers la cible attendue (connexion, ou `/fr/`
- * pour une famille anglaise) : elle ne porte aucun contenu privé. Elle lit TOUS les plans enfants
+ * s'appliquent qu'à une seule réponse : le 301 d'une famille anglaise vers `/fr/` (elle ne porte
+ * aucun contenu privé). Toute autre redirection, connexion comprise, servie HIT ou MISS, est grave. Elle lit TOUS les plans enfants
  * de `/sitemap-index.xml` (balises `<loc>` seulement) et vérifie qu'aucune ne commence par un
  * préfixe privé ; une lecture partielle ou vide rend « indisponible », jamais « ok ».
  *
@@ -61,6 +61,10 @@ export const FAMILLES_PRIVEES: ReadonlyArray<FamillePrivee> = [
     { famille: x.famille, chemin: (j) => x.chemin("fr", j) },
     { famille: `${x.famille}_en`, locale: "en", chemin: (j) => x.chemin("en", j) },
   ]),
+  // Le vrai questionnaire client est servi hors `[locale]` (trois familles, jetons inventés).
+  { famille: "questionnaire_client", chemin: (j) => `/questionnaire/${j}/${j}` },
+  { famille: "questionnaire_preaudit", chemin: (j) => `/questionnaire/preaudit/${j}/${j}` },
+  { famille: "questionnaire_rappels", chemin: (j) => `/questionnaire/rappels/${j}/${j}` },
   { famille: "apercus", chemin: (j) => `/document/${j}/${j}` },
   // Vraie route qui exige une session (pas un chemin inventé, qui répondrait 404).
   { famille: "api", api: true, chemin: () => "/api/admin/embeddings-health" },
@@ -73,6 +77,7 @@ export function prefixesPrives(env: Env): string[] {
     "/apporteur/",
     "/formateur/",
     "/document/",
+    "/questionnaire/",
     "/api/",
     ...["fr", "en"].flatMap((l) => [
       `/${l}/portail/`,
@@ -144,14 +149,24 @@ function cibleRedirection(loc: string, hote: string): URL | null {
   }
 }
 
-const STATUTS_REDIRECTION = new Set([301, 302, 307, 308]);
-
 /** Cible conforme d'une redirection : la connexion, ou `/fr/` pour une famille anglaise (hors console). */
 function cibleAttendue(f: FamillePrivee, loc: string | null, hote: string): boolean {
   const cible = loc ? cibleRedirection(loc, hote) : null;
   if (!cible) return false;
   if (PAGE_CONNEXION.test(cible.pathname)) return true;
   return !f.exigeConnexion && f.locale === "en" && cible.pathname.startsWith("/fr/");
+}
+
+/** Le 301 d'une famille anglaise (hors console) vers `/fr/` : la seule réponse exemptée du cache. */
+function redirectionEnVersFr(
+  f: FamillePrivee,
+  http: number,
+  loc: string | null,
+  hote: string,
+): boolean {
+  if (f.exigeConnexion || f.locale !== "en" || http !== 301) return false;
+  const cible = loc ? cibleRedirection(loc, hote) : null;
+  return cible?.pathname.startsWith("/fr/") === true;
 }
 
 async function sonderFamille(
@@ -188,10 +203,9 @@ async function sonderFamille(
     releveLe: jour,
   });
 
-  // Redirection vers la cible attendue : la réponse ne porte aucun contenu privé, les contrôles de
-  // cache ne s'y appliquent pas (le 301 `/en/` → `/fr/` du proxy est servi MISS sans Cache-Control).
-  const redirectionAttendue =
-    STATUTS_REDIRECTION.has(http) && cibleAttendue(f, res.headers.get("location"), d.hote);
+  // Seule exemption des contrôles de cache : le 301 `/en/` → `/fr/` du proxy (servi MISS sans
+  // Cache-Control). Une redirection vers la connexion, servie HIT ou MISS, reste grave.
+  const redirectionAttendue = redirectionEnVersFr(f, http, res.headers.get("location"), d.hote);
 
   if (
     !redirectionAttendue &&

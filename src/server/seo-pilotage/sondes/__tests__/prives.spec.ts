@@ -172,7 +172,22 @@ describe("sonde « espaces privés » (R1)", () => {
   });
 
   it("301 en → fr, MISS et sans Cache-Control : 'ok' (comportement attendu du proxy)", async () => {
-    for (const status of [301, 302, 307, 308]) {
+    const f = conformes({
+      "/en/questionnaire/": () =>
+        rep("", {
+          status: 301,
+          headers: { location: `/fr/questionnaire/${JETON}`, "cf-cache-status": "MISS" },
+        }),
+    });
+    const r = await sonder(f);
+    const fam = r.familles.find((x) => x.famille === "questionnaire_en");
+    expect(fam?.statut).toBe("ok");
+    expect(fam?.motifs).toEqual([]);
+    expect(r.statut).toBe("ok");
+  });
+
+  it("302/307/308 en → fr servis MISS : GRAVE (seul le 301 est exempté)", async () => {
+    for (const status of [302, 307, 308]) {
       const f = conformes({
         "/en/questionnaire/": () =>
           rep("", {
@@ -180,12 +195,55 @@ describe("sonde « espaces privés » (R1)", () => {
             headers: { location: `/fr/questionnaire/${JETON}`, "cf-cache-status": "MISS" },
           }),
       });
-      const r = await sonder(f);
-      const fam = r.familles.find((x) => x.famille === "questionnaire_en");
-      expect(fam?.statut, String(status)).toBe("ok");
-      expect(fam?.motifs).toEqual([]);
-      expect(r.statut, String(status)).toBe("ok");
+      const fam = (await sonder(f)).familles.find((x) => x.famille === "questionnaire_en");
+      expect(fam?.statut, String(status)).toBe("grave");
     }
+  });
+
+  it("console : 302 vers la connexion servi HIT = GRAVE", async () => {
+    const f = conformes({
+      "/fr/prefixe-factice": () =>
+        rep("", { status: 302, headers: { ...CONNEXION, "cf-cache-status": "HIT" } }),
+    });
+    const r = await sonder(f);
+    const fam = r.familles.find((x) => x.famille === "console");
+    expect(fam?.statut).toBe("grave");
+    expect(fam?.motifs).toContain("cache_partage_hit");
+    expect(r.statut).toBe("grave");
+  });
+
+  it("redirection vers la connexion servie MISS (famille fr) : GRAVE", async () => {
+    const f = conformes({
+      "/apporteur/": () =>
+        rep("", { status: 301, headers: { location: "/fr/connexion", "cf-cache-status": "MISS" } }),
+    });
+    expect((await sonder(f)).familles.find((x) => x.famille === "apporteur")?.statut).toBe("grave");
+  });
+
+  it("questionnaire client hors [locale] : trois familles à jeton facture, préfixe en plan = GRAVE", async () => {
+    const attendus: Record<string, string> = {
+      questionnaire_client: `/questionnaire/${JETON}/${JETON}`,
+      questionnaire_preaudit: `/questionnaire/preaudit/${JETON}/${JETON}`,
+      questionnaire_rappels: `/questionnaire/rappels/${JETON}/${JETON}`,
+    };
+    for (const [nom, chemin] of Object.entries(attendus)) {
+      expect(FAMILLES_PRIVEES.find((f) => f.famille === nom)?.chemin(JETON, env), nom).toBe(chemin);
+      const f = conformes({
+        [chemin]: () => rep("<html>dossier</html>", { status: 200, headers: PRIVE }),
+      });
+      const fam = (await sonder(f)).familles.find((x) => x.famille === nom);
+      expect(fam?.statut, nom).toBe("grave");
+      expect(fam?.motifs, nom).toContain("indexable");
+    }
+    expect(prefixesPrives(env)).toContain("/questionnaire/");
+    const r = await sonder(
+      conformes({}, [
+        "https://axion-ia.com/fr/blog",
+        "https://axion-ia.com/questionnaire/preaudit/x",
+      ]),
+    );
+    expect(r.plans.prefixesPrivesDansLesPlans).toBe(1);
+    expect(r.statut).toBe("grave");
   });
 
   it("redirection vers une autre cible, MISS sans Cache-Control : toujours signalée", async () => {
