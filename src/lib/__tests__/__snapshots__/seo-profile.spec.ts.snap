@@ -16,7 +16,7 @@ exports[`pages sans champ « profil » : sortie inchangée > instantané / 1`] =
       {
         "alt": "Axion-IA.com",
         "height": 675,
-        "url": "http://localhost:3000/api/og?title=Axion-IA.com",
+        "url": "http://localhost:3000/api/og/carte/page?v=1",
         "width": 1200,
       },
     ],
@@ -44,7 +44,7 @@ exports[`pages sans champ « profil » : sortie inchangée > instantané / 1`] =
     "card": "summary_large_image",
     "description": "Formation et intégration de l'IA en entreprise.",
     "images": [
-      "http://localhost:3000/api/og?title=Axion-IA.com",
+      "http://localhost:3000/api/og/carte/page?v=1",
     ],
     "title": "Axion-IA.com",
   },
@@ -67,7 +67,7 @@ exports[`pages sans champ « profil » : sortie inchangée > instantané /blog/x
       {
         "alt": "Un article de blog",
         "height": 675,
-        "url": "http://localhost:3000/api/og?title=Un%20article%20de%20blog",
+        "url": "http://localhost:3000/api/og/carte/page/blog/x?v=1",
         "width": 1200,
       },
     ],
@@ -93,7 +93,7 @@ exports[`pages sans champ « profil » : sortie inchangée > instantané /blog/x
     "card": "summary_large_image",
     "description": "Une description d'article assez longue pour servir de point de comparaison stable.",
     "images": [
-      "http://localhost:3000/api/og?title=Un%20article%20de%20blog",
+      "http://localhost:3000/api/og/carte/page/blog/x?v=1",
     ],
     "title": "Un article de blog",
   },
@@ -116,7 +116,7 @@ exports[`pages sans champ « profil » : sortie inchangée > instantané /equipe
       {
         "alt": "Williams Jullin, fondateur d'Axion-IA.com",
         "height": 675,
-        "url": "http://localhost:3000/api/og?title=Williams%20Jullin%2C%20fondateur%20d'Axion-IA.com",
+        "url": "http://localhost:3000/api/og/carte/page/equipe/williams?v=1",
         "width": 1200,
       },
     ],
@@ -144,7 +144,7 @@ exports[`pages sans champ « profil » : sortie inchangée > instantané /equipe
     "card": "summary_large_image",
     "description": "La page du fondateur.",
     "images": [
-      "http://localhost:3000/api/og?title=Williams%20Jullin%2C%20fondateur%20d'Axion-IA.com",
+      "http://localhost:3000/api/og/carte/page/equipe/williams?v=1",
     ],
     "title": "Williams Jullin, fondateur d'Axion-IA.com",
   },

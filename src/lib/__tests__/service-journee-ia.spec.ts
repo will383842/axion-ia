@@ -194,7 +194,12 @@ describe("urlOgParDefaut", () => {
       meta.openGraph?.images as Array<{ url: string; width?: number; height?: number }>
     )[0]!;
     expect(og.url).toBe(
-      urlOgParDefaut({ title: "Audit IA en entreprise", accent: "purple", eyebrow: "Sur-titre" }),
+      urlOgParDefaut({
+        title: "Audit IA en entreprise",
+        accent: "purple",
+        eyebrow: "Sur-titre",
+        path: "/audit",
+      }),
     );
     expect(og.width).toBe(OG_IMAGE_LARGEUR);
     expect(og.height).toBe(OG_IMAGE_HAUTEUR);

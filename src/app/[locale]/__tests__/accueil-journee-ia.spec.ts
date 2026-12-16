@@ -124,13 +124,12 @@ describe("accueil : le JSON-LD", () => {
     expect(page["dateModified"]).toBe("2026-12-13");
   });
 
-  it("l'image principale est la carte d'aperçu : eyebrow, 1200 × 675, @id /fr#primaryimage", () => {
+  it("l'image principale est la carte d'aperçu du rôle, 1200 × 675, @id /fr#primaryimage", () => {
     const page = noeuds[0] as Record<string, unknown>;
     const image = page["primaryImageOfPage"] as Record<string, unknown>;
     expect(image["@type"]).toBe("ImageObject");
     expect(image["@id"]).toBe(`${SITE_URL}/fr#primaryimage`);
-    expect(String(image["url"])).toContain("/api/og?title=");
-    expect(String(image["url"])).toContain("eyebrow=");
+    expect(String(image["url"])).toContain("/api/og/carte/");
     expect(image["width"]).toBe(1200);
     expect(image["height"]).toBe(675);
     // Le héros n'est plus « représentatif » : sinon deux images principales se disputeraient.

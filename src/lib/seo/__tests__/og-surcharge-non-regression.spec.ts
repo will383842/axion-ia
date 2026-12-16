@@ -45,7 +45,7 @@ describe("aucune surcharge posée : sortie inchangée", () => {
     expect(og.url).toBe(`${SITE_URL}/fr/audit`);
 
     const image = (og.images as Array<Record<string, unknown>>)[0]!;
-    expect(String(image.url)).toContain("/api/og?title=");
+    expect(String(image.url)).toContain("/api/og/carte/");
     expect(String(image.url)).not.toContain("eyebrow=");
     expect(image.width).toBe(OG_IMAGE_LARGEUR);
     expect(image.height).toBe(OG_IMAGE_HAUTEUR);
