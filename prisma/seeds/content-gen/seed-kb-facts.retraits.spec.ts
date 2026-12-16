@@ -111,6 +111,21 @@ describe("garde « URL qui vont disparaître » (P-technique-3)", () => {
     expect(where.NOT).toMatchObject({ status: "published", audience: "public" });
   });
 
+  it("non confirmé : l'exclusion porte sur les champs d'état, sans aucune borne de date", async () => {
+    const { prisma, updateMany } = fauxPrisma([]);
+    await reconcileDeletedFacts(prisma, { confirme: false, ecrire: () => undefined });
+    const where = (updateMany.mock.calls[0] as unknown as [{ where: Record<string, unknown> }])[0]
+      .where;
+    expect(where.NOT).toEqual({
+      status: "published",
+      audience: "public",
+      confidentiality: "public",
+    });
+    const brut = JSON.stringify(where.NOT);
+    expect(brut).not.toContain("publishedAt");
+    expect(brut).not.toContain("embargoUntil");
+  });
+
   it("confirmé : le updateMany n'exclut rien de plus", async () => {
     const { prisma, updateMany } = fauxPrisma(["kb-fact-a-fr"]);
     await reconcileDeletedFacts(prisma, { confirme: true, ecrire: () => undefined });

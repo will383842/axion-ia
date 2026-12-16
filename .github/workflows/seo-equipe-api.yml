@@ -237,6 +237,8 @@ jobs:
           PLAFOND_PASSAGE_USD: ${{ secrets.SEO_EQUIPE_PLAFOND_PASSAGE_USD }}
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
         run: |
+          # Dépense posée à 0 dès la première ligne : toute sortie anticipée laisse un fichier lisible.
+          printf '0' > "$RUNNER_TEMP/cout-passage"
           for X in A B C; do v="ANTHROPIC_API_KEY_COMPTE_$X"; [ -n "${!v}" ] && echo "::add-mask::${!v}"; done
           test -f docs/equipe-seo-geo/CONSIGNE.md || { echo "::error::docs/equipe-seo-geo/CONSIGNE.md absent (lot 13 pas fusionné)."; exit 1; }
           depense=0; reussi=non
@@ -245,9 +247,6 @@ jobs:
           [[ "$reste_mois" =~ ^-?[0-9]+(\.[0-9]+)?$ ]] || { echo "::error::Reste du mois illisible : aucune dépense."; exit 1; }
           plafond="$(awk -v p="$PLAFOND_PASSAGE_USD" -v m="$reste_mois" 'BEGIN{printf "%.4f", (m<p)?m:p}')"
           liste=($COMPTES); nb=${#liste[@]}
-          # Échec fermé : le budget accordé est posé comme coût AVANT le lancement (annulation, timeout du job) ;
-          # il est remplacé par le coût lu en fin de passage.
-          printf '%s' "$plafond" > "$RUNNER_TEMP/cout-passage"
           # L'agent tourne dans ce job : plus de sudo sans mot de passe ni de ~/.curlrc (qui détournerait les appels
           # réseau des étapes suivantes), et tout processus qu'il laisse est tué en sortie (trap EXIT).
           sudo rm -f /etc/sudoers.d/runner /etc/sudoers.d/90-cloud-init-users
@@ -263,6 +262,9 @@ jobs:
             done
           }
           trap tuer_residus EXIT
+          # Échec fermé : le budget accordé est posé comme coût AVANT le lancement (annulation, timeout du job) ;
+          # il est remplacé par le coût lu en fin de passage.
+          printf '%s' "$plafond" > "$RUNNER_TEMP/cout-passage"
           for i in "${!liste[@]}"; do
             X="${liste[$i]}"
             v="ANTHROPIC_API_KEY_COMPTE_$X"
@@ -317,7 +319,8 @@ jobs:
         run: |
           echo "::add-mask::$SEO_EQUIPE_JETON"
           f="$RAPPORT_FICHIER"; corps="$RUNNER_TEMP/rapport-corps.json"
-          read -r COUT < "$RUNNER_TEMP/cout-passage" 2>/dev/null || COUT=0
+          # Lecture entière du fichier : écrit sans fin de ligne, une lecture par ligne échouerait et le coût resterait 0.
+          COUT="$(cat "$RUNNER_TEMP/cout-passage" 2>/dev/null || true)"
           [[ "$COUT" =~ ^[0-9]+(\.[0-9]+)?$ ]] || COUT=0
           # Le fichier est écrit par l'agent : ni lien symbolique ni autre chose qu'un fichier régulier.
           if [ -L "$f" ] || [ ! -f "$f" ]; then rm -rf "$f"; echo "::error::Rapport : lien symbolique ou fichier non régulier, refusé."; exit 1; fi

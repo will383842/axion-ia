@@ -411,7 +411,11 @@ export async function reconcileDeletedFacts(
       deletedAt: null,
       // Sans confirmation, l'écriture exclut elle-même les fiches publiques : une fiche devenue
       // publique entre la liste et l'écriture ne peut pas être archivée.
-      ...(confirme ? {} : { NOT: filtrePublic }),
+      // Champs d'état seulement, sans borne de date : une fiche publiée dont la date de publication
+      // ou l'embargo vient de bouger n'est jamais archivée sans confirmation.
+      ...(confirme
+        ? {}
+        : { NOT: { status: "published", audience: "public", confidentiality: "public" } }),
     },
     data: { deletedAt: new Date(), status: "archived" },
   });

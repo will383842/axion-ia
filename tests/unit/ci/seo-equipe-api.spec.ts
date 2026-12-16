@@ -519,7 +519,9 @@ describe("P-autonomie-1 : le chef lit son dossier dans un fichier, l'agent ne ti
     expect(b).toMatch(/200000|204800/);
     expect(b).toContain("/api/admin/seo-equipe/rapport");
     expect(b).toContain("SEO_EQUIPE_JETON");
-    expect(b).not.toMatch(/\bcat\b/);
+    // Aucun `cat` du rapport ; seul le fichier du coût (écrit par le workflow) se lit ainsi.
+    expect(b.replace('cat "$RUNNER_TEMP/cout-passage"', "")).not.toMatch(/\bcat\b/);
+    expect(b).not.toMatch(/read -r COUT/);
   });
 
   it("le fichier dossier est supprimé en fin de passage", () => {
