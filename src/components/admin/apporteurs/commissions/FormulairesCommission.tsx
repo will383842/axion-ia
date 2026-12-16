@@ -127,7 +127,6 @@ export function VerserForm({
         l&apos;encaissement){echeanceDepassee ? " (dépassée)" : ""}
       </p>
       <p
-        role="status"
         className="text-[length:var(--text-admin-sm)]"
         style={siren ? undefined : { color: "var(--color-admin-destructive)" }}
       >
@@ -143,6 +142,7 @@ export function VerserForm({
               type="radio"
               name="compte"
               value="actuel"
+              checked={compte === "actuel"}
               required
               onChange={() => setCompte("actuel")}
             />
@@ -153,6 +153,7 @@ export function VerserForm({
               type="radio"
               name="compte"
               value="precedent"
+              checked={compte === "precedent"}
               required
               onChange={() => setCompte("precedent")}
             />
@@ -186,7 +187,6 @@ export function VerserForm({
           inputMode="decimal"
           required
           autoComplete="off"
-          placeholder={montant}
           className="admin-input"
           style={{ width: "8rem" }}
           value={vire}

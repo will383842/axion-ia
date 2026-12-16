@@ -1168,7 +1168,7 @@ export async function marquerVerse(
     return {
       ok: false,
       message:
-        "Le montant à virer a changé depuis l'annonce : rien n'est confirmé. À faire dans la console.",
+        "Le montant à virer a changé : rien n'est confirmé. Rechargez la page de la console.",
     };
   }
   const aVerser = avant;
