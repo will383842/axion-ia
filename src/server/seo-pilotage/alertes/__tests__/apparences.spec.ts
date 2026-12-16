@@ -14,8 +14,8 @@ function valeur(ref: number, recent: number): ValeurApparences {
     lignes.push({ date, apparence: "VIDEO", clics: 0, impressions: i < 3 ? recent : ref });
   }
   const fiable = lignes.filter((l) => l.impressions > 0);
-  const court = fiable.filter((l) => l.date >= ajouterJours(FIN, -9));
-  const long = fiable.filter((l) => l.date < ajouterJours(FIN, -9));
+  const court = fiable.filter((l) => (l.date ?? "") >= ajouterJours(FIN, -9));
+  const long = fiable.filter((l) => (l.date ?? "") < ajouterJours(FIN, -9));
   const t = (l: typeof lignes) => ({ etat: "ok" as const, parDate: true, lignes: l });
   return {
     calculeLe: "2026-11-29T07:00:00Z",
@@ -119,8 +119,11 @@ describe("alertesApparences", () => {
     const court = v.court!;
     const a = alertesApparences({
       ...v,
-      types: { web: t(v.types["web"] as { lignes: LigneApparence[] }) },
-      court: { ...court, types: { web: t(court.types["web"] as { lignes: LigneApparence[] }) } },
+      types: { web: t(v.types["web"] as unknown as { lignes: LigneApparence[] }) },
+      court: {
+        ...court,
+        types: { web: t(court.types["web"] as unknown as { lignes: LigneApparence[] }) },
+      },
     });
     expect(a).toEqual([]);
   });
