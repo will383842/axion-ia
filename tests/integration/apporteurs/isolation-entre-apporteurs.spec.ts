@@ -230,6 +230,7 @@ const CLES_EQUIPE_ALLUMEES = [
   "equipe.ma_page_v2",
   "equipe.fenetre_rappel",
   "equipe.acces_demandes_contact",
+  "equipe.accord_provisoire_signature",
 ] as const;
 
 /** Instant figé des cas d'expiration : 70 jours après le dernier envoi (1er octobre 2026). */
@@ -1323,6 +1324,12 @@ const PAGES: PageDef[] = [
     temoin: "rend",
     neutre: "404",
   },
+  {
+    nom: "ma-page/sur-le-site",
+    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/ma-page/sur-le-site/page") as never,
+    temoin: "rend",
+    neutre: "invalide",
+  },
 ];
 
 describe("isolation A/B : pages de l'espace", () => {
@@ -2064,6 +2071,27 @@ const ACTIONS: Action[] = [
     attendu: (i) =>
       expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/ma-page?ok=retiree"),
     ecrit: true,
+  },
+  {
+    nom: "accorderSurLeSiteAction",
+    famille: "signe-propre",
+    appel: async (c) => {
+      const { accorderSurLeSiteAction } = await import(`${D}/ma-page/sur-le-site/actions`);
+      return accorderSurLeSiteAction(
+        formulaire({
+          id: c.id,
+          jeton: c.jeton,
+          pageProvisoire: "1",
+          provisoireDepartement: "38",
+        }),
+      );
+    },
+    // Les apporteurs semés ont déjà une fiche liée : l'accord n'est plus proposable (`deja`), rien n'est écrit.
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/ma-page/sur-le-site?e=deja",
+      ),
+    ecrit: false,
   },
   {
     nom: "refuserMaPageAction",
