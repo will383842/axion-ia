@@ -68,10 +68,29 @@ describe("l'annonce de déploiement compte la vérification des types", () => {
     expect(decider("success", "success", "skipped", "skipped").success).toBe("true");
   });
 
-  it("D8b : worker annulé -> sortie silencieuse (le script sort avant la décision)", () => {
-    const debut = NOTIFY.indexOf('if [ "${BUILD_RESULT}" = "cancelled" ]');
-    const ligne = NOTIFY.slice(debut, NOTIFY.indexOf("\n", debut));
-    expect(ligne).toContain('"${WORKER_RESULT}" = "cancelled"');
+  it("run annulé : silencieux, SAUF si le site est en ligne sans son worker", () => {
+    const debut = NOTIFY.indexOf("          worker_en_retard=false\n");
+    const fin = NOTIFY.indexOf("          # Succès = build ET deploy OK.");
+    expect(debut).toBeGreaterThan(0);
+    expect(fin).toBeGreaterThan(debut);
+    const alerte = (siteFini: string, deploy: string, worker: string) =>
+      spawnSync("bash", ["-c", `set -u\n${NOTIFY.slice(debut, fin)}\necho ALERTE`], {
+        env: {
+          ...process.env,
+          BUILD_RESULT: "success",
+          TYPECHECK_RESULT: "success",
+          DEPLOY_RESULT: deploy,
+          WORKER_RESULT: worker,
+          SITE_FINI: siteFini,
+        },
+        encoding: "utf8",
+      }).stdout.includes("ALERTE");
+    // Remplacé par un run plus récent avant la mise en ligne du site : toujours silencieux.
+    expect(alerte("", "cancelled", "skipped")).toBe(false);
+    expect(alerte("", "success", "cancelled")).toBe(false);
+    // Site en ligne, worker annulé (délai du job compris) : alerte.
+    expect(alerte("true", "success", "cancelled")).toBe(true);
+    expect(alerte("true", "cancelled", "skipped")).toBe(true);
   });
 
   it("D8b : deploy en échec -> pas de libellé worker", () => {

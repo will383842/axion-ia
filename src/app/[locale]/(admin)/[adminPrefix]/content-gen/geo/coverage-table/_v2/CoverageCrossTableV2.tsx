@@ -164,7 +164,12 @@ export async function CoverageCrossTableV2({
       </AdminCard>
 
       <AdminCard variant="compact">
-        <div className="admin-table-wrapper">
+        <div
+          className="admin-table-wrapper"
+          tabIndex={0}
+          role="region"
+          aria-label="Couverture croisée par ville"
+        >
           <table className="admin-table">
             <thead>
               <tr>

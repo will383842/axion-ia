@@ -211,13 +211,16 @@ export const openaiProvider: IProvider = {
       );
     }
 
+    // Le client AVANT toute réservation : une clé absente lève ici, sans avoir immobilisé
+    // de budget (la réservation n'était alors jamais rendue).
+    const client = getClient();
+
     // Estimation cost : ~10 cents par job text typique (V1 — affinée Day 5).
     await assertCostCapAvailable("openai", 0.1);
     // Réservation ATOMIQUE de cette estimation (constat 6) : soldée au coût réel du
     // 1er essai suivi, rendue si aucun flux n'a été ouvert.
     let reserveRestante = await reserveCostCap("openai", 0.1);
 
-    const client = getClient();
     const startedAt = Date.now();
     let tokensInput = 0;
     let tokensOutput = 0;
@@ -235,7 +238,11 @@ export const openaiProvider: IProvider = {
       /^gpt-4o/.test(model) || /^gpt-4\.1/.test(model) || /^gpt-4-turbo/.test(model);
     const useJsonFormat = req.responseFormatJson === true && supportsJsonMode;
 
+    // Passe à true dès que le flux est ouvert : à partir de là, l'essai est facturé.
+    let fluxOuvert = false;
+
     const executeCall = async () => {
+      fluxOuvert = false;
       // Constat 1 : chaque essai repart de zéro. Sans cela, le texte partiel d'un essai
       // coupé en plein flux précédait le texte complet du suivant.
       tokensInput = 0;
@@ -257,6 +264,7 @@ export const openaiProvider: IProvider = {
         ...(useJsonFormat ? { response_format: { type: "json_object" as const } } : {}),
       });
 
+      fluxOuvert = true;
       // Le flux est ouvert : l'essai est facturable, qu'il aboutisse ou non (coupure
       // réseau, filtre de contenu, sortie vide). On le compte dans tous les cas.
       try {
@@ -306,22 +314,30 @@ export const openaiProvider: IProvider = {
       }
     };
 
-    // Les longues générations ne sont pas rejouées ici : BullMQ relance déjà le job, et
-    // chaque essai rouvre un flux facturé.
+    // Les longues générations ne sont pas rejouées une fois le flux ouvert : BullMQ relance
+    // déjà le job, et chaque essai rouvre un flux facturé. Une erreur survenue AVANT
+    // l'ouverture du flux (429, réseau, 5xx à la création) n'a rien coûté : elle reste
+    // relançable ici comme pour une génération courte.
     const longue = req.maxTokens === undefined || req.maxTokens >= LONG_GENERATION_MIN_TOKENS;
+    let erreurFluxOuvert: ProviderError | null = null;
 
     try {
-      await withRetry(
-        async () => {
-          try {
-            await executeCall();
-          } catch (err) {
-            throw mapOpenAiError(err);
+      await withRetry(async () => {
+        try {
+          await executeCall();
+        } catch (err) {
+          const mappee = mapOpenAiError(err);
+          if (longue && fluxOuvert && mappee.retryable) {
+            // Flux ouvert = essai facturé : on coupe le retry, et l'appelant reçoit
+            // l'erreur d'origine (retryable) pour que le job soit relancé plus haut.
+            erreurFluxOuvert = mappee;
+            throw new ProviderError(mappee.message, mappee.code, "openai", false);
           }
-        },
-        longue ? { maxAttempts: 1 } : {},
-      );
-    } catch (err) {
+          throw mappee;
+        }
+      });
+    } catch (errBrute) {
+      const err = erreurFluxOuvert ?? errBrute;
       // Aucun flux ouvert : rien n'a été facturé, on rend la réservation au compteur.
       if (reserveRestante > 0) {
         await releaseCostReservation("openai", reserveRestante);
