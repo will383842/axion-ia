@@ -3,7 +3,7 @@
  *
  * - Écriture : `SEO_JOURNAL_DEPLOIEMENTS_ENABLED="true"` exact, sinon rien ne touche la base.
  * - Relevé : `SEO_DEPLOIEMENTS_RELEVE_ENABLED="true"` exact, sinon `null`.
- * Les deux sont ÉTEINTS par défaut, lus à l'exécution. Idempotent : `cle` unique, upsert à `update` vide.
+ * Les deux sont ÉTEINTS par défaut, lus à l'exécution. Idempotent : `cle` unique ; au rejeu un succès remplace un échec (`update` = `succes: true`), jamais l'inverse.
  * Au build GitHub Actions (base `stub.invalid`) : aucune écriture. Une panne de base ne lève jamais.
  */
 import crypto from "node:crypto";
@@ -52,7 +52,7 @@ export async function enregistrerDeploiement(
   try {
     await prisma.seoDeploiement.upsert({
       where: { cle: cleDeploiement(e) },
-      update: {},
+      update: e.success ? { succes: true } : {},
       create: {
         cle: cleDeploiement(e),
         sha: e.sha,
@@ -65,6 +65,8 @@ export async function enregistrerDeploiement(
     });
     return { issue: "fait" };
   } catch {
+    // Sans donnée : ni SHA, ni message de la base.
+    console.warn("[deploiements] écriture du journal impossible");
     return { issue: "erreur" };
   }
 }

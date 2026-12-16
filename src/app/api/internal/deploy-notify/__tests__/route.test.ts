@@ -142,13 +142,56 @@ describe("POST /api/internal/deploy-notify — fidélité du signal", () => {
 
 // ─── P-obs-3a : journal des déploiements en base ──────────────────────────────
 describe("POST /api/internal/deploy-notify — journal (P-obs-3a)", () => {
-  it("n'appelle pas le journal si l'interrupteur est éteint, et notifie quand même", async () => {
-    const { enregistrerDeploiement } = await import("@/server/seo-pilotage/deploiements/journal");
+  it("journalise avec cible, runId, prs, sha, succès et branche, et notifie", async () => {
     const res = await POST(req({ ...OK_BODY, cible: "site", runId: "42", prs: [1, 2] }) as never);
     expect(res.status).toBe(200);
     expect(notifyMock).toHaveBeenCalledTimes(1);
     expect(journalMock).toHaveBeenCalledTimes(1);
-    expect(enregistrerDeploiement).toBeDefined();
+    expect(journalMock.mock.calls[0]?.[1]).toEqual({
+      sha: "abc12345",
+      success: true,
+      cible: "site",
+      runId: "42",
+      prs: [1, 2],
+      branch: "main",
+    });
+  });
+
+  it("sans sha dans le corps : notifie, ne journalise pas", async () => {
+    const res = await POST(req({ success: true }) as never);
+    expect(res.status).toBe(200);
+    expect(notifyMock).toHaveBeenCalledTimes(1);
+    expect(journalMock).not.toHaveBeenCalled();
+  });
+
+  it("ne journalise pas l'alerte du job warm (sha en -warm), mais la notifie", async () => {
+    await POST(req({ ...OK_BODY, success: false, sha: "abc12345-warm" }) as never);
+    expect(notifyMock).toHaveBeenCalledTimes(1);
+    expect(journalMock).not.toHaveBeenCalled();
+  });
+
+  it("ne journalise pas l'alerte « plusieurs migrations » du precheck, mais la notifie", async () => {
+    await POST(
+      req({
+        success: false,
+        sha: "abc12345",
+        branch: "main",
+        actor: "precheck",
+        buildResult: "skipped",
+        deployResult: "plusieurs migrations",
+      }) as never,
+    );
+    expect(notifyMock).toHaveBeenCalledTimes(1);
+    expect(journalMock).not.toHaveBeenCalled();
+  });
+
+  it("échec puis succès sur le même SHA : les deux appels partent au journal", async () => {
+    await POST(req({ ...OK_BODY, success: false }) as never);
+    await POST(req(OK_BODY) as never);
+    expect(journalMock.mock.calls.map((c) => (c[1] as { success: boolean }).success)).toEqual([
+      false,
+      true,
+    ]);
   });
 
   it("refuse (400) des prs hors bornes ou non entiers, sans notifier", async () => {
@@ -171,6 +214,15 @@ describe("POST /api/internal/deploy-notify — journal (P-obs-3a)", () => {
     const res = await POST(req(OK_BODY) as never);
     expect(res.status).toBe(200);
     expect(notifyMock).toHaveBeenCalled();
+  });
+
+  it("une panne du journal est signalée sans donnée (console.warn)", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    journalMock.mockRejectedValueOnce(new Error("abc12345 secret"));
+    await POST(req(OK_BODY) as never);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(warn.mock.calls)).not.toContain("abc12345");
+    warn.mockRestore();
   });
 
   it("ne journalise rien sans authentification", async () => {

@@ -116,7 +116,11 @@ export async function POST(req: NextRequest): Promise<Response> {
   });
 
   // P-obs-3a : journal en base, derrière SEO_JOURNAL_DEPLOIEMENTS_ENABLED (éteint). Idempotent ; jamais bloquant.
-  if (d.sha) {
+  // Ne sont pas des déploiements : l'alerte du job `warm` (sha suffixé « -warm ») et l'alerte du
+  // précontrôle « plusieurs migrations » (deploy-coolify.yml, jobs `warm` et `precheck`).
+  const estDeploiement =
+    !!d.sha && !d.sha.endsWith("-warm") && d.deployResult !== "plusieurs migrations";
+  if (d.sha && estDeploiement) {
     try {
       await enregistrerDeploiement(prisma, {
         sha: d.sha,
@@ -127,7 +131,8 @@ export async function POST(req: NextRequest): Promise<Response> {
         branch: d.branch,
       });
     } catch {
-      // le journal ne doit jamais faire échouer la notification
+      // le journal ne doit jamais faire échouer la notification ; aucune donnée dans le message
+      console.warn("[deploy-notify] journal des déploiements indisponible");
     }
   }
 

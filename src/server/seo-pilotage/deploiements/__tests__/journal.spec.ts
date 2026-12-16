@@ -55,7 +55,7 @@ describe("enregistrerDeploiement", () => {
     expect(p.seoDeploiement.upsert).not.toHaveBeenCalled();
   });
 
-  it("écrit par upsert sur la clé, sans rien écraser au rejeu", async () => {
+  it("écrit par upsert sur la clé ; un succès remplace un échec", async () => {
     const p = faux();
     const r = await enregistrerDeploiement(p as never, ENTREE, {
       SEO_JOURNAL_DEPLOIEMENTS_ENABLED: "true",
@@ -63,13 +63,49 @@ describe("enregistrerDeploiement", () => {
     expect(r.issue).toBe("fait");
     const arg = p.seoDeploiement.upsert.mock.calls[0]![0];
     expect(arg.where).toEqual({ cle: cleDeploiement(ENTREE) });
-    expect(arg.update).toEqual({});
+    expect(arg.update).toEqual({ succes: true });
     expect(arg.create).toMatchObject({
       sha: "abc12345",
       succes: true,
       cible: "site",
       runId: "123",
     });
+  });
+
+  it("un échec ne remplace jamais une ligne existante (update vide)", async () => {
+    const p = faux();
+    await enregistrerDeploiement(
+      p as never,
+      { ...ENTREE, success: false },
+      {
+        SEO_JOURNAL_DEPLOIEMENTS_ENABLED: "true",
+      },
+    );
+    const arg = p.seoDeploiement.upsert.mock.calls[0]![0];
+    expect(arg.update).toEqual({});
+    expect(arg.create).toMatchObject({ succes: false });
+  });
+
+  it("échec puis succès sur le même SHA : la même clé, le succès est écrit", async () => {
+    const p = faux();
+    const env = { SEO_JOURNAL_DEPLOIEMENTS_ENABLED: "true" };
+    const sansRun = { sha: "abc12345", success: false };
+    await enregistrerDeploiement(p as never, sansRun, env);
+    await enregistrerDeploiement(p as never, { ...sansRun, success: true }, env);
+    const [a, b] = p.seoDeploiement.upsert.mock.calls.map((c) => c[0]);
+    expect(a.where).toEqual(b.where);
+    expect(a.update).toEqual({});
+    expect(b.update).toEqual({ succes: true });
+  });
+
+  it("avale l'erreur de base en journalisant sans donnée", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const p = faux();
+    p.seoDeploiement.upsert.mockRejectedValue(new Error("secret-sha-abc12345"));
+    await enregistrerDeploiement(p as never, ENTREE, { SEO_JOURNAL_DEPLOIEMENTS_ENABLED: "true" });
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(warn.mock.calls)).not.toContain("abc12345");
+    warn.mockRestore();
   });
 
   it("rend « erreur » sans lever si la base échoue (table absente)", async () => {
