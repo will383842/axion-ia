@@ -219,7 +219,9 @@ describe("ChampPhoto", () => {
     const { container } = render(<ChampPhoto {...props} />);
     const input = await choisirFichier(container);
     await screen.findByTestId("cadre-photo");
-    expect(input.validationMessage).toBe("Cadrez votre photo, puis cliquez sur Valider le cadrage");
+    await waitFor(() =>
+      expect(input.validationMessage).toBe("Cadrez votre photo, puis cliquez sur Valider le cadrage"),
+    );
     expect(input.checkValidity()).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: "Valider ce cadrage" }));
     await waitFor(() => expect(screen.queryByTestId("cadre-photo")).toBeNull());
