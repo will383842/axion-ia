@@ -146,8 +146,13 @@ export async function CityEquityV2({ adminPrefix, campaignId, tier }: Props) {
         <h2 className="mb-[var(--space-admin-4)] text-[length:var(--text-admin-base)] font-semibold">
           Résumé par type de contenu
         </h2>
-        <div className="overflow-x-auto">
-          <table className="w-full text-[length:var(--text-admin-sm)]">
+        <div
+          className="admin-table-wrapper"
+          tabIndex={0}
+          role="region"
+          aria-label="Résumé par type de contenu"
+        >
+          <table className="admin-table">
             <thead>
               <tr className="border-b border-[color:var(--color-admin-border)] text-left">
                 <th className="px-[var(--space-admin-3)] py-[var(--space-admin-2)] font-medium">
@@ -205,8 +210,13 @@ export async function CityEquityV2({ adminPrefix, campaignId, tier }: Props) {
             <h2 className="mb-[var(--space-admin-4)] text-[length:var(--text-admin-base)] font-semibold">
               {TIER_LABELS[tierNum] ?? `Tier ${tierNum}`}
             </h2>
-            <div className="overflow-x-auto">
-              <table className="w-full text-[length:var(--text-admin-sm)]">
+            <div
+              className="admin-table-wrapper"
+              tabIndex={0}
+              role="region"
+              aria-label={`Villes du palier ${tierNum}`}
+            >
+              <table className="admin-table">
                 <thead>
                   <tr className="border-b border-[color:var(--color-admin-border)] text-left">
                     <th className="px-[var(--space-admin-3)] py-[var(--space-admin-2)] font-medium whitespace-nowrap">

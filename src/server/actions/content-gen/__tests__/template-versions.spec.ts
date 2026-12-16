@@ -8,6 +8,7 @@ const m = vi.hoisted(() => ({
   tplFind: vi.fn(),
   tplUpdate: vi.fn(),
   record: vi.fn(async () => undefined),
+  tx: vi.fn(),
   log: vi.fn(async () => undefined),
 }));
 
@@ -21,9 +22,10 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     contentTemplateHistory: { findFirst: m.histFind, findMany: m.histFindMany },
     contentTemplate: { findUnique: m.tplFind, update: m.tplUpdate },
+    $transaction: (fn: (tx: unknown) => Promise<unknown>) => m.tx(fn),
   },
 }));
-vi.mock("@/server/content-gen/template-history", () => ({ recordTemplateHistory: m.record }));
+vi.mock("@/server/content-gen/template-history", () => ({ ecrireSnapshotTemplate: m.record }));
 vi.mock("@/server/content-gen/shared/activity-log", () => ({ logActivity: m.log }));
 
 import { restaurerVersionTemplate } from "../template-versions";
@@ -55,6 +57,9 @@ beforeEach(() => {
     defaultMaxTokens: 8000,
   });
   m.tplUpdate.mockResolvedValue({ id: "t1" });
+  m.tx.mockImplementation((fn: (tx: unknown) => Promise<unknown>) =>
+    fn({ contentTemplate: { update: m.tplUpdate } }),
+  );
 });
 
 describe("restaurerVersionTemplate", () => {
@@ -78,6 +83,7 @@ describe("restaurerVersionTemplate", () => {
   it("fige l'état courant, copie l'ancienne version en nouvelle version active, journalise", async () => {
     const r = await restaurerVersionTemplate("t1", "h1");
     expect(m.record).toHaveBeenCalledWith(
+      expect.anything(),
       expect.objectContaining({ templateId: "t1", userPromptTemplate: "courant", changedBy: "u1" }),
     );
     const arg = m.tplUpdate.mock.calls[0]![0] as {
@@ -107,6 +113,12 @@ describe("restaurerVersionTemplate", () => {
       }),
     );
     expect(r).toEqual({ templateId: "t1", nouvelleVersion: 6 });
+  });
+
+  it("historique en échec : la mise à jour n'a pas lieu (même transaction)", async () => {
+    m.record.mockRejectedValueOnce(new Error("history down"));
+    await expect(restaurerVersionTemplate("t1", "h1")).rejects.toThrow("history down");
+    expect(m.tplUpdate).not.toHaveBeenCalled();
   });
 
   it("un journal d'activité en échec n'annule pas la restauration", async () => {

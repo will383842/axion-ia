@@ -308,7 +308,12 @@ export function JobDetailV2({ job, adminPrefix }: Props): React.ReactElement {
         {job.logs.length === 0 ? (
           <p className="admin-meta-block">Aucun log persisté.</p>
         ) : (
-          <div className="admin-table-wrapper">
+          <div
+            className="admin-table-wrapper"
+            tabIndex={0}
+            role="region"
+            aria-label="Logs persistés du job"
+          >
             <table className="admin-table">
               <thead>
                 <tr>
