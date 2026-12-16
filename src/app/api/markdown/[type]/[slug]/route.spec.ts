@@ -204,6 +204,17 @@ describe("/api/markdown — base de connaissances (V2-18)", () => {
   });
 });
 
+describe("/api/markdown — panne de base (KB)", () => {
+  it("lecteur qui lève → 503 non caché avec Retry-After (jamais 404)", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    fetchPublicKbBySlugMock.mockRejectedValueOnce(new Error("base injoignable"));
+    const res = await fetchMarkdown("connaissances", "fiche-kb-test");
+    expect(res.status).toBe(503);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    expect(res.headers.get("Retry-After")).toBe("120");
+  });
+});
+
 describe("/api/markdown — en-têtes anti-indexation (tous types)", () => {
   it("envoie Link canonical vers la page HTML et X-Robots-Tag noindex", async () => {
     const cas: Array<[string, string]> = [

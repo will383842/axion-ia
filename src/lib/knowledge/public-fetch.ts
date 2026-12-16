@@ -16,6 +16,7 @@
  * directement.
  */
 
+import { LectureBaseIndisponibleError } from "./lecture-indisponible";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "../../../prisma/generated/client";
 
@@ -127,7 +128,8 @@ interface PublicKbDetail {
 
 /**
  * Fetch detail KB par slug FR. Renvoie `null` si introuvable OU si l'entry
- * ne respecte pas le triple filtre public (drafts, team, etc).
+ * ne respecte pas le triple filtre public (drafts, team, etc). Lève
+ * `LectureBaseIndisponibleError` si la base est en panne (jamais `null`).
  */
 export async function fetchPublicKbBySlug(slugFr: string): Promise<PublicKbDetail | null> {
   const now = new Date();
@@ -168,7 +170,10 @@ export async function fetchPublicKbBySlug(slugFr: string): Promise<PublicKbDetai
       metaTitle: translation.metaTitle,
       metaDescription: translation.metaDescription,
     };
-  } catch {
-    return null;
+  } catch (err) {
+    // Panne ≠ absent : un `null` ici deviendrait un 404 + noindex mis en cache.
+    // On lève, la page rend un 5xx non caché et l'ISR garde la dernière bonne version.
+    console.error("[kb] lecture indisponible", slugFr);
+    throw new LectureBaseIndisponibleError("kb", err);
   }
 }

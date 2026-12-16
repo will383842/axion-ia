@@ -242,8 +242,8 @@ async function loadContent(type: string, slug: string): Promise<MarkdownContent 
     // `/connaissances/[slug]` (triple filtre public : publiée, audience et
     // confidentialité publiques, embargo respecté). Un brouillon ou une fiche
     // interne répond donc 404, jamais du Markdown. Aucun accès base au build :
-    // la route est dynamique (lecture à la requête) et le lecteur est fail-soft
-    // (stub.invalid → null → 404).
+    // la route est dynamique (lecture à la requête). Stub de build → vide → 404 ;
+    // panne de base → le lecteur lève → `catch` ci-dessous → 503.
     const { fetchPublicKbBySlug } = await import("@/lib/knowledge/public-fetch");
     const { sanitizeTiptapHtml } = await import("@/lib/knowledge/tiptap-sanitize");
     const entry = await fetchPublicKbBySlug(slug);
@@ -367,7 +367,11 @@ export async function GET(req: NextRequest, ctx: RouteParams): Promise<Response>
     console.error("[markdown-route]", err);
     return new Response("Markdown service temporarily unavailable", {
       status: 503,
-      headers: { "Content-Type": "text/plain; charset=utf-8" },
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-store",
+        "Retry-After": "120",
+      },
     });
   }
 }
