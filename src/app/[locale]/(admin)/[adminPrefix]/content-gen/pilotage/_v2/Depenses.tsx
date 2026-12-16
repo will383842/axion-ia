@@ -151,12 +151,13 @@ function Equipe({ e }: { readonly e: DepensesEquipe }) {
         />
         <AdminStatCard
           label="Plafond par passage"
-          value={formaterDollars(e.plafondPassageUsd * 10000)}
+          value="secret GitHub"
+          meta="le plafond appliqué est celui du secret GitHub"
         />
         <AdminStatCard
           label="Plafond du mois"
-          value={formaterDollars(e.plafondMensuelUsd * 10000)}
-          meta="reste du mois : indisponible"
+          value="secret GitHub"
+          meta="le plafond appliqué est celui du secret GitHub ; reste du mois : indisponible"
         />
       </div>
       {e.semaines.length === 0 ? (

@@ -284,8 +284,51 @@ describe("seo-equipe-api.yml : plafonds (P-produit-1b)", () => {
     const bloc = YAML.slice(i, YAML.indexOf("- uses: actions/checkout", i));
     expect(bloc).toContain("PLAFOND_PASSAGE_USD");
     expect(bloc).toContain("PLAFOND_MENSUEL_USD");
-    expect(bloc).toMatch(/Plafonds absents ou invalides[^\n]*aucune dépense/);
+    expect(bloc).toMatch(/::warning::Plafonds absents, nuls ou invalides[^\n]*aucune dépense/);
     expect(bloc).toContain("present=false");
+  });
+
+  describe("étape « jeton » exécutée : plafond nul ou invalide = absent", () => {
+    function jeton(passage: string, mensuel: string) {
+      const dossier = mkdtempSync(path.join(tmpdir(), "seo-jeton-"));
+      try {
+        const sortie = path.join(dossier, "out");
+        const sh = execFileSync("bash", ["-c", corpsEtape(YAML, "jeton")], {
+          cwd: racine,
+          encoding: "utf8",
+          env: {
+            ...process.env,
+            GITHUB_OUTPUT: sortie,
+            SEO_EQUIPE_JETON: "jeton-secret-vu",
+            PLAFOND_PASSAGE_USD: passage,
+            PLAFOND_MENSUEL_USD: mensuel,
+          },
+        });
+        return { journal: sh, sorties: readFileSync(sortie, "utf8") };
+      } finally {
+        rmSync(dossier, { recursive: true, force: true });
+      }
+    }
+
+    it.each([
+      ["0", "80"],
+      ["30", "0"],
+      ["0.0", "80"],
+      ["30", "0.00"],
+      ["", "80"],
+      ["abc", "80"],
+    ])("passage=%j mensuel=%j : arrêt propre, ::warning::, valeur non affichée", (p, m) => {
+      const r = jeton(p, m);
+      expect(r.sorties).toContain("present=false");
+      expect(r.journal).toMatch(/::warning::Plafonds absents, nuls ou invalides/);
+      expect(r.journal).not.toMatch(/::notice::Plafonds/);
+      if (p.length > 1) expect(r.journal).not.toContain(p);
+    });
+
+    it("plafonds strictement positifs : le passage continue", () => {
+      const r = jeton("30", "80.5");
+      expect(r.sorties).toContain("present=true");
+    });
   });
 
   it("tours par rôle, plafond de budget et lecture du coût", () => {

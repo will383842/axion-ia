@@ -56,8 +56,9 @@ jobs:
           if [ -z "$SEO_EQUIPE_JETON" ]; then
             echo "::notice::Secret SEO_EQUIPE_JETON absent : le secours s'arrête proprement (aucune dépense). Créer le secret le jour de l'allumage."
             echo "present=false" >> "$GITHUB_OUTPUT"
-          elif ! [[ "$PLAFOND_PASSAGE_USD" =~ ^[0-9]+(\.[0-9]+)?$ && "$PLAFOND_MENSUEL_USD" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
-            echo "::notice::Plafonds absents ou invalides (secrets SEO_EQUIPE_PLAFOND_PASSAGE_USD, SEO_EQUIPE_PLAFOND_MENSUEL_USD) : le secours s'arrête proprement (aucune dépense)."
+          elif ! { [[ "$PLAFOND_PASSAGE_USD" =~ ^[0-9]+(\.[0-9]+)?$ && "$PLAFOND_MENSUEL_USD" =~ ^[0-9]+(\.[0-9]+)?$ ]] \
+            && awk -v a="$PLAFOND_PASSAGE_USD" -v b="$PLAFOND_MENSUEL_USD" 'BEGIN { exit !(a + 0 > 0 && b + 0 > 0) }'; }; then
+            echo "::warning::Plafonds absents, nuls ou invalides (secrets SEO_EQUIPE_PLAFOND_PASSAGE_USD, SEO_EQUIPE_PLAFOND_MENSUEL_USD) : le secours s'arrête proprement (aucune dépense)."
             echo "present=false" >> "$GITHUB_OUTPUT"
           else
             echo "present=true" >> "$GITHUB_OUTPUT"
