@@ -43,13 +43,16 @@ export interface DoctrineViolation {
 }
 
 const SIREN_REGEX = /\b\d{9}\b|\b\d{14}\b|RCS\s+[A-Z]/i;
-const NAMING_INCORRECT_REGEX = /\b(AxionIA|Axion\s+IA)\b/g; // doit être Axion-IA
+const NAMING_INCORRECT_REGEX = /\b(AxionIA|Axion\s+IA)\b/g; // doit être Axion-IA.com
 
 // Les motifs « stat fabriquée », financement, CPF, partenariat, etc. vivent
 // désormais dans `@/lib/contenu/interdits-publication` (module pur, texte
 // normalisé, bornes de mot explicites). Ici on ne garde que les NOMS de motif
 // historiques, utilisés par les journaux et les tests.
 const PATTERN_PAR_CODE: Readonly<Record<CodeInterdit, string>> = {
+  "mention-ia": "mention-ia",
+  "depuis-2023": "depuis-2023",
+  "siren-espace": "SIREN/SIRET/RCS",
   qualiopi: "financement-interdit",
   cpf: "financement-interdit",
   "financement-100": "financement-interdit",
@@ -151,7 +154,7 @@ export async function checkDoctrine(
     blocking.push({
       pattern: "AxionIA / Axion IA",
       severity: "block",
-      reason: "Naming brand : utiliser 'Axion-IA' exactement (avec tiret)",
+      reason: "Naming brand : utiliser 'Axion-IA.com' exactement (avec tiret et « .com »)",
       occurrences: namingMatches.length,
     });
   }

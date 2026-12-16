@@ -4746,7 +4746,7 @@ export const PLAN_365: ReadonlyArray<SujetPlan365> = [
     id: "C148",
     question:
       "Les contenus créés avec l'IA devront-ils être signalés comme tels, et à partir de quand ?",
-    motCle: "signaler contenu généré par IA",
+    motCle: "signaler un contenu écrit par une IA",
     intention: "information",
     modele: "actualite",
     cta: "diagnostic",

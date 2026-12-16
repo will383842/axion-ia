@@ -17,12 +17,17 @@
  * mot, donc `/\bétude/` ne trouve jamais le mot après une espace.
  */
 
+import { MOTIFS_DOCTRINE } from "./interdits-publication-doctrine";
+
 /** Début de mot : pas de lettre ni de chiffre juste avant (texte normalisé). */
 const B = "(?<![a-z0-9])";
 /** Fin de mot : pas de lettre ni de chiffre juste après (texte normalisé). */
 const E = "(?![a-z0-9])";
 
 export type CodeInterdit =
+  | "mention-ia"
+  | "depuis-2023"
+  | "siren-espace"
   | "qualiopi"
   | "cpf"
   | "financement-100"
@@ -358,14 +363,14 @@ export const MOTIFS_INTERDITS: ReadonlyArray<MotifInterdit> = [
  * Journée IA) et ne doivent pas dupliquer les motifs. Lève si le code n'a pas de motif.
  */
 export function motifInterdit(code: CodeInterdit): RegExp {
-  const m = MOTIFS_INTERDITS.find((x) => x.code === code);
+  const m = TOUS_MOTIFS().find((x) => x.code === code);
   if (!m) throw new Error(`aucun motif pour le code d'interdit « ${code} »`);
   return new RegExp(m.re.source, m.re.flags.replace("g", ""));
 }
 
 /** Raison lisible d'un code (journaux, rapports). */
 export function raisonInterdit(code: CodeInterdit): string {
-  return MOTIFS_INTERDITS.find((m) => m.code === code)?.raison ?? code;
+  return TOUS_MOTIFS().find((m) => m.code === code)?.raison ?? code;
 }
 
 function motifActif(m: MotifInterdit, opts: OptionsInterdits): boolean {
@@ -388,7 +393,7 @@ export function detecterInterdits(texte: string, opts: OptionsInterdits): Interd
   const normalise = normaliserPourControle(texte);
   if (!normalise) return [];
   const trouves: InterditDetecte[] = [];
-  for (const m of MOTIFS_INTERDITS) {
+  for (const m of TOUS_MOTIFS()) {
     if (!motifActif(m, opts)) continue;
     const occ = [...normalise.matchAll(m.re)];
     if (occ.length === 0) continue;
@@ -418,4 +423,9 @@ export function detecterInterditsSurface(
     }
   }
   return out;
+}
+
+/** Motifs de base + motifs de doctrine (fichier séparé). */
+function TOUS_MOTIFS(): ReadonlyArray<MotifInterdit> {
+  return [...MOTIFS_INTERDITS, ...MOTIFS_DOCTRINE];
 }
