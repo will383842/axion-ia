@@ -4102,7 +4102,7 @@ Mots : le corps suit la longueur de son gabarit (PLAN) ; hors corps, 250 mots vi
   - **logo** (version rectangle) posé sur une **pilule blanche**, jamais directement sur le fond ;
   - **titre** Manrope 800, **8 mots au plus**, dont **un mot coloré et souligné** (D1) ;
   - **côté droit** en **dégradé de la couleur du rôle** (§ 5.3) ou de la rubrique.
-  - Aucun prix, aucun montant, aucun texte hors du titre et du logo (règles de § 13.5 sur les images).
+  - Aucun prix, aucun montant. Hors du titre et du logo, le texte reste minimal : une pastille et une phrase courte sont permises (plaquette validée), rien d'autre (règles de § 13.5 sur les images).
 
 ---
 
