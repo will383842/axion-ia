@@ -13,7 +13,7 @@ import { Container } from "@/components/layout/Container";
 import { AvatarInitiales } from "@/components/equipe/AvatarInitiales";
 import { paletteCarte } from "@/components/equipe/libelle-role";
 import type { FichePublique } from "@/lib/equipe";
-import { FormulaireEcrireA } from "@/components/equipe/FormulaireEcrireA";
+import { FormulaireEcrireA } from "@/components/forms/FormulaireEcrireA";
 import { Link } from "@/i18n/navigation";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
