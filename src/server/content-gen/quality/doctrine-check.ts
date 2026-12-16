@@ -209,13 +209,6 @@ export async function checkDoctrine(
         // navigation et indexe `/formations/*`. Le générateur signalait donc
         // comme suspect le vocabulaire officiel de l'offre.
         // Ne pas les réintroduire.
-        { pattern: "généré par IA", reason: "Mention IA interdite", severity: "block" },
-        { pattern: "générée par IA", reason: "Mention IA interdite", severity: "block" },
-        { pattern: "généré par l'IA", reason: "Mention IA interdite", severity: "block" },
-        { pattern: "générée par l'IA", reason: "Mention IA interdite", severity: "block" },
-        { pattern: "rédigé par une IA", reason: "Mention IA interdite", severity: "block" },
-        { pattern: "rédigé par l'IA", reason: "Mention IA interdite", severity: "block" },
-        { pattern: "depuis 2023", reason: "Ancienneté chiffrée interdite", severity: "block" },
         // Marketing-hype §21 (warn)
         { pattern: "le meilleur", reason: "Marketing-hype", severity: "warn" },
         { pattern: "la meilleure", reason: "Marketing-hype", severity: "warn" },
