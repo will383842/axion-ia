@@ -11,10 +11,15 @@
  */
 
 /* Hauteur du header : posée ICI, seulement quand le nouvel en-tête est rendu (`:has(.nv-hd)`), sans toucher `globals.css`.
-   Le filet de 1 px est compté dans `--header-total-h` : `.nv-hd` prend cette hauteur (box-sizing border-box). */
+   Maquette validée : 64 px (téléphone, tablette), 72 px dès 1280 px, filet de 1 px COMPRIS (`--header-total-h`, box-sizing border-box). */
 :root:has(.nv-hd) {
-  --header-h: 5rem;
+  --header-h: calc(4rem - 1px);
   --header-total-h: calc(var(--header-h) + 1px);
+}
+@media (min-width: 1280px) {
+  :root:has(.nv-hd) {
+    --header-h: calc(4.5rem - 1px);
+  }
 }
 
 .nv-hd,
@@ -358,7 +363,9 @@
     width: 104px;
   }
 }
-@media (min-width: 1280px) {
+/* Menu complet dès 1024 px (décision du dirigeant, 16/12/2026). De 1024 à 1279 px la rangée est COMPACTE
+   (entrées et bouton resserrés, séparateur et « Nous écrire » masqués : le lien reste au pied et sur /contact). */
+@media (min-width: 1024px) {
   .nv-nav,
   .nv-right {
     display: flex;
@@ -367,7 +374,52 @@
     display: none;
   }
   .nv-hd-row {
+    gap: 8px;
+  }
+  .nv-ni {
+    padding: 0 8px;
+    font-size: 15px;
+  }
+  .nv-ni[aria-current]::after {
+    left: 8px;
+    right: 8px;
+  }
+  .nv-right {
+    gap: 8px;
+  }
+  .nv-sep,
+  .nv-txtlink {
+    display: none;
+  }
+  .nv-cta {
+    padding: 0 16px;
+    font-size: 16px;
+  }
+}
+@media (min-width: 1280px) {
+  .nv-hd-row {
     gap: 24px;
+  }
+  .nv-ni {
+    padding: 0 16px;
+    font-size: 16px;
+  }
+  .nv-ni[aria-current]::after {
+    left: 16px;
+    right: 16px;
+  }
+  .nv-right {
+    gap: 16px;
+  }
+  .nv-sep {
+    display: block;
+  }
+  .nv-txtlink {
+    display: inline-flex;
+  }
+  .nv-cta {
+    padding: 0 24px;
+    font-size: 17px;
   }
 }
 @media (min-width: 1440px) {
@@ -394,6 +446,13 @@
 }
 .nv-panel.nv-small {
   width: 680px;
+}
+/* 1024–1279 px : le panneau « Ressources » est calé sur le bord DROIT de son entrée (sinon il sort de l'écran). */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .nv-panel.nv-small {
+    left: auto;
+    right: -24px;
+  }
 }
 .nv-dd.nv-on::before {
   content: "";
@@ -1837,4 +1896,10 @@
   .nv-drawer * {
     transition: none !important;
   }
+}
+
+/* Portail (stagiaire, formateur, émargement) : le pied de page public n'y est pas affiché. Posé ICI (`:has()`),
+   sans toucher `globals.css` ni le layout du portail. `.portail-layout` = crochet racine de ce layout. */
+body:has(.portail-layout) footer.pd-pied {
+  display: none !important;
 }
