@@ -186,6 +186,7 @@ describe("Recurring schedule — launchCampaign", () => {
     expect(queueRemoveRepeatableMock).toHaveBeenCalledWith(
       "campaign-campaign-1-recurring",
       expect.objectContaining({ pattern: "0 9 * * 1" }),
+      "campaign-campaign-1-recurring",
     );
   });
 
