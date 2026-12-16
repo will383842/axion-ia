@@ -37,6 +37,11 @@ import { prisma } from "@/lib/prisma";
 import { founderUrl } from "@/lib/brand";
 import { buildProductMetadata, ensureArticleMetaDescription, SITE_URL } from "@/lib/seo";
 import { resoudreImagePartageArticle } from "@/lib/seo/og-image-article";
+import {
+  altIllustrationParCategorie,
+  imagesJsonLdIllustration,
+  urlIllustrationArticle,
+} from "@/lib/seo/illustration-article";
 import { buildNewsArticleJsonLd } from "@/lib/seo-content-gen-factories";
 import { auteurArticleJsonLd } from "@/lib/blog/auteur-article";
 import { bylineAuteurArticle } from "@/lib/blog/auteur-article-byline";
@@ -346,7 +351,13 @@ export default async function NewsArticlePage({ params }: Props) {
     urlSegment: "actualites",
     ...(sourceUrl ? { sourceUrl } : {}),
     ...(sourceName ? { sourceName } : {}),
-    ...(imageUrl ? { imageUrl } : {}),
+    ...(imageUrl
+      ? {
+          imageUrl: imageUrl.startsWith("http")
+            ? imageUrl
+            : `${SITE_URL}${imageUrl.startsWith("/") ? "" : "/"}${imageUrl}`,
+        }
+      : { imagesJsonLd: imagesJsonLdIllustration(article.category?.slug, SITE_URL) }),
     auteur: auteurArticleJsonLd(),
     ...(section ? { section } : {}),
     ...(article.publishedAtDateline ? { dateline: article.publishedAtDateline } : {}),
@@ -493,8 +504,11 @@ export default async function NewsArticlePage({ params }: Props) {
           minutesLecture={wordCount > 0 ? Math.max(1, Math.round(wordCount / 220)) : null}
           source={sourceName ? { nom: sourceName, url: sourceUrl ?? null } : null}
           photo={{
-            src: article.featuredImage ?? null,
-            alt: article.featuredImageAltFr ?? null,
+            // Sans photo (tous les nouveaux articles) : illustration de rubrique, alt en français.
+            src: article.featuredImage ?? urlIllustrationArticle(article.category?.slug),
+            alt: article.featuredImage
+              ? (article.featuredImageAltFr ?? null)
+              : altIllustrationParCategorie(article.category?.slug),
             photographerName: article.featuredImagePhotographerName ?? null,
             photographerUrl: article.featuredImagePhotographerUrl ?? null,
           }}

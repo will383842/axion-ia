@@ -10,6 +10,11 @@ import Image from "next/image";
 import { routing, STATIC_LOCALES, type Locale } from "@/i18n/routing";
 import { Section } from "@/components/layout/Section";
 import { altImagePourLocale } from "@/lib/image-alt-fr";
+import {
+  altIllustrationParCategorie,
+  imagesJsonLdIllustration,
+  urlIllustrationArticle,
+} from "@/lib/seo/illustration-article";
 import { Container } from "@/components/layout/Container";
 import { Cta } from "@/components/marketing/Cta";
 import { CHEMIN_JOURNEE_IA } from "@/content/journee-ia-commun";
@@ -495,7 +500,8 @@ export default async function BlogArticle({ params }: Props) {
                 ? { imageWidth: view.featuredImageWidth, imageHeight: view.featuredImageHeight }
                 : {}),
             }
-          : {}),
+          : // Article sans photo (tous les nouveaux) : illustration de rubrique en 16:9, 4:3 et 1:1.
+            { imagesJsonLd: imagesJsonLdIllustration(view.categorySlug, SITE_URL) }),
         ...(view.tags.length > 0 ? { tags: [...view.tags] } : {}),
         ...(view.category ? { section: view.category } : {}),
         ...(view.citations.length > 0
@@ -607,7 +613,13 @@ export default async function BlogArticle({ params }: Props) {
         view={{
           ...view,
           faqItems: faqItemsAffiches,
-          featuredImageAlt: altImagePourLocale(view.featuredImageAlt, view.title, loc),
+          // Sans photo (tous les nouveaux articles) : illustration de rubrique, alt en français.
+          ...(view.featuredImage
+            ? { featuredImageAlt: altImagePourLocale(view.featuredImageAlt, view.title, loc) }
+            : {
+                featuredImage: urlIllustrationArticle(view.categorySlug),
+                featuredImageAlt: altIllustrationParCategorie(view.categorySlug),
+              }),
         }}
         locale={loc}
         html={dbBodyHtml}
@@ -672,7 +684,22 @@ export default async function BlogArticle({ params }: Props) {
         // héro »). LCP critique → priority. Ratio 4/3 réservé (CLS = 0). Rendue
         // uniquement si Article.featuredImage existe (articles FS → décoration SVG).
         media={
-          view.featuredImage ? (
+          !view.featuredImage ? (
+            // Nouvel article : illustration de rubrique (PNG 1200 × 675 déjà dimensionné, en cache).
+            <figure className="m-0">
+              <div className="border-border/60 shadow-card relative aspect-[16/10] w-full overflow-hidden rounded-2xl border">
+                <Image
+                  src={urlIllustrationArticle(view.categorySlug)}
+                  alt={altIllustrationParCategorie(view.categorySlug)}
+                  fill
+                  priority
+                  unoptimized
+                  sizes="(max-width: 1024px) 100vw, 45vw"
+                  className="object-cover"
+                />
+              </div>
+            </figure>
+          ) : view.featuredImage ? (
             <figure className="m-0">
               <div className="border-border/60 shadow-card relative aspect-[16/10] w-full overflow-hidden rounded-2xl border">
                 <Image
