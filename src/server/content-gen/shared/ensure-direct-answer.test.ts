@@ -8,9 +8,9 @@ import {
 const words = (n: number): string => Array.from({ length: n }, (_, i) => `mot${i}`).join(" ");
 
 describe("ensureDirectAnswer", () => {
-  it("aligne le plancher/plafond sur la règle canonique (40/80)", () => {
+  it("aligne le plancher/plafond sur la porte B08 (40/60)", () => {
     expect(MIN_DIRECT_ANSWER_WORDS).toBe(40);
-    expect(MAX_DIRECT_ANSWER_WORDS).toBe(80);
+    expect(MAX_DIRECT_ANSWER_WORDS).toBe(60);
   });
 
   it("no-op quand le directAnswer est déjà ≥ 40 mots (aucun appel LLM)", async () => {

@@ -40,8 +40,8 @@ const LONG = {
   email: "marie-charlotte.de-villeneuve-montmorency@cabinet-conseil-exemple.test",
 };
 const FICHES = [
-  ["mise-en-place", ficheMiseEnPlace, { bureau: [210, 297], imprimeur: [216, 303] }],
-  ["prochaine-etape", ficheProchaineEtape, { bureau: [148, 210], imprimeur: [154, 216] }],
+  ["mise-en-place", ficheMiseEnPlace, { bureau: [210, 297], imprimeur: [213, 300] }],
+  ["prochaine-etape", ficheProchaineEtape, { bureau: [148, 210], imprimeur: [151, 213] }],
 ] as const;
 const SORTIES = ["bureau", "imprimeur"] as const;
 const modele = (f: () => ReturnType<typeof ficheMiseEnPlace>, id = ID, hors = false) =>
@@ -74,15 +74,15 @@ const poppler =
 const zbar = spawnSync("zbarimg", ["--version"]).error === undefined;
 
 describe("le format A5 s'ajoute au gabarit sans toucher à l'A4", () => {
-  it("A5 = 148 × 210 mm, avec fond perdu 154 × 216 mm ; A4 inchangé", () => {
+  it("A5 = 148 × 210 mm, avec fond perdu 151 × 213 mm ; A4 inchangé", () => {
     expect(PAGE_A5_MM.bureau).toEqual([148, 210]);
-    expect(PAGE_A5_MM.imprimeur).toEqual([154, 216]);
+    expect(PAGE_A5_MM.imprimeur).toEqual([151, 213]);
     expect(TAILLE_FICHE_A5[0]).toBeCloseTo(148 * PT, 2);
-    expect(TAILLE_FICHE_A5_IMPRIMEUR[1]).toBeCloseTo(216 * PT, 2);
+    expect(TAILLE_FICHE_A5_IMPRIMEUR[1]).toBeCloseTo(213 * PT, 2);
     expect(taillePage("imprimeur")).toEqual(TAILLE_FICHE_IMPRIMEUR);
     expect(taillePage("bureau", "A4")[1]).toBeCloseTo(297 * PT, 1);
     expect(taillePage("bureau", "A5")).toEqual(TAILLE_FICHE_A5);
-    expect(FP).toBe(3);
+    expect(FP).toBe(1.5);
   });
   it("nom de fichier : le format A5 est dans le nom", () => {
     expect(nomFichierFiche("prochaine-etape", "imprimeur", "A5")).toBe(
@@ -120,7 +120,7 @@ describe.each(FICHES)("%s : le PDF", (cle, f, dims) => {
     }
   });
   it.skipIf(!poppler)(
-    "imprimeur : tout mot reste à 8 mm au moins du bord de la page",
+    "imprimeur : tout mot reste à BORD_IMPRIMEUR (5,5 mm) au moins du bord de la page",
     async () => {
       for (const id of [ID, LONG]) {
         const dossier = mkdtempSync(join(tmpdir(), "fiche-"));
@@ -133,7 +133,7 @@ describe.each(FICHES)("%s : le PDF", (cle, f, dims) => {
             ...bbox.matchAll(/xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)"/g),
           ];
           expect(mots.length).toBeGreaterThan(40);
-          const bord = 8 * PT - 0.5;
+          const bord = 5.5 * PT - 0.5;
           for (const [, x0, y0, x1, y1] of mots) {
             expect(Number(x0)).toBeGreaterThanOrEqual(bord);
             expect(Number(y0)).toBeGreaterThanOrEqual(bord);
@@ -218,7 +218,7 @@ describe("S10 : phrase du QR et fond perdu", () => {
     expect(modele(ficheMiseEnPlace).phraseQr).toContain("sur ma page web, d’où vous réservez.");
   });
   it.skipIf(!poppler)(
-    "imprimeur : aucun pixel blanc pur sur les 3 mm de bord (A5 comme A4)",
+    "imprimeur : aucun pixel blanc pur sur les 1,5 mm de bord (A5 comme A4)",
     async () => {
       for (const [, f] of FICHES) {
         const dossier = mkdtempSync(join(tmpdir(), "fiche-"));

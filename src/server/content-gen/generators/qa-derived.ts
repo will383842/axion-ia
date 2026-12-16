@@ -6,12 +6,12 @@
  * 2. KB retrieve top 6 chunks hybride centré sur la question
  * 3. LLM génère : directAnswer + answerHtml étendu + 3-5 Q/R similaires
  * 4. Assembly bodyHtml : h1 question + faq-answer div + related FAQ + JSON-LD
- * 5. QAPage JSON-LD + Speakable injectés dans bodyHtml (script tag)
+ * 5. JSON-LD Q/R (WebPage + Question) + Speakable injectés dans bodyHtml (script tag)
  * 6. Anti-thin HCU : wordCount ≥ 300 (sinon quality loop)
  *
  * Différences vs blog-from-keywords :
  * - Structure fixée Q/R (pas article long-form)
- * - QAPage JSON-LD embarqué dans bodyHtml (speakable pour AEO/GEO)
+ * - JSON-LD Q/R (WebPage + Question) embarqué dans bodyHtml (speakable pour AEO/GEO)
  * - indexationTier : tier_2_noindex_follow par défaut (modération humaine)
  * - Un seul LLM call (pas de quality loop multi-pass — économie tokens)
  */
@@ -19,6 +19,7 @@
 import { UnrecoverableError } from "bullmq";
 import { buildQAPageJsonLd } from "@/lib/seo-content-gen-factories";
 import { generate as routerGenerate } from "../providers/provider-router";
+import { maxTokensChemin } from "../providers/blog-claude-budgets";
 import { hashPrompt } from "../provenance/provenance-logger";
 import { retrieve as kbRetrieve } from "../kb-client";
 import { computeReadabilityFr } from "../quality/readability";
@@ -54,7 +55,7 @@ const SYSTEM_PROMPT = injectBrandVoice(
   `Tu es Manon, la plume IA d'Axion-IA (assistance IA générative supervisée par l'équipe), partenaire IA de bout en bout des organisations françaises.
 Produis une page FAQ détaillée en français optimisée AEO/GEO 2026. Règles absolues :
 - La question principale est fournie par l'utilisateur — tu DOIS y répondre directement.
-- directAnswer : OBLIGATOIREMENT 40 à 80 mots (idéal 50-70), réponse concise et actionnable (cible Google Featured Snippet). NE JAMAIS sous 40 mots : ajoute le « comment » concret jusqu'au plancher.
+- directAnswer : OBLIGATOIREMENT 40 à 60 mots (idéal 45-55), réponse concise et actionnable (cible Google Featured Snippet). NE JAMAIS sous 40 mots : ajoute le « comment » concret jusqu'au plancher.
 - answerHtml : réponse étendue 350-550 mots, HTML valide, enrichie de contexte Axion-IA.
   Structure : <p> intro answer-first + 2-3 <h2> sections thématiques (chacune avec son <p data-aeo="answer">) + <ul>/<ol> points clés + <p> conclusion CTA. Développe réellement chaque section (pas de remplissage) : enjeux concrets, exemple opérationnel dans l'organisation du public visé, ce que ça change pour son décideur.
 - Sous CHAQUE <h2>, commence la section par une réponse autonome de 40 à 60 mots, en une phrase complète qui répond directement au titre de la section et reste citable hors contexte. Enveloppe-la dans <p data-aeo="answer">…</p>. Le reste du développement suit ensuite.
@@ -74,7 +75,7 @@ Produis une page FAQ détaillée en français optimisée AEO/GEO 2026. Règles a
   "qa_derived",
 );
 
-/** Injecte le QAPage JSON-LD + structure Speakable dans le bodyHtml final. */
+/** Injecte le JSON-LD Q/R (WebPage + Question) + structure Speakable dans le bodyHtml final. */
 function buildQABodyHtml(
   question: string,
   directAnswer: string,
@@ -215,7 +216,7 @@ ${sectionChiffresVerifies()}
           blogClaudeRole: "court",
           systemPrompt: SYSTEM_PROMPT + getIntentPromptAddendum(input.targetSearchIntent),
           userPrompt,
-          maxTokens: 2048,
+          maxTokens: maxTokensChemin("qa_derived", 2048, 5_200),
           temperature: iteration === 0 ? 0.65 : 0.5,
         },
         { controleMeta: true, coutDejaEngageUsd: accumulatedCostUsd },
@@ -297,7 +298,7 @@ ${sectionChiffresVerifies()}
     const safeAnswerHtml = sanitizeContentGenHtml(parsed.answerHtml ?? "");
     const safeRelatedFaq = (parsed.relatedFaq ?? []).slice(0, 5);
 
-    // 4. Construire bodyHtml final avec QAPage JSON-LD + Speakable
+    // 4. Construire bodyHtml final avec JSON-LD Q/R (WebPage + Question) + Speakable
     // P1-12 — Liens internes injectés après sanitize des composants.
     const finalSlug =
       parsed.slug ??

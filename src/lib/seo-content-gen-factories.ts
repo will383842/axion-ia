@@ -99,6 +99,11 @@ export interface ArticleJsonLdInput {
   readonly publishedAt: Date | string;
   readonly updatedAt: Date | string;
   readonly imageUrl?: string;
+  /**
+   * Plusieurs `ImageObject` déjà construits (16:9, 4:3, 1:1) : remplacent `imageUrl` et ses
+   * champs associés dans `image` (Google Article demande plusieurs ratios).
+   */
+  readonly imagesJsonLd?: ReadonlyArray<Record<string, unknown>>;
   readonly imageAlt?: string;
   /** Dimensions réelles de la photo, quand elles sont connues (sinon non émises). */
   readonly imageWidth?: number;
@@ -214,24 +219,26 @@ function buildArticleBase(
     disambiguatingDescription: aiDisclaimer,
     usageInfo: transparencyUrl,
     publisher: { "@id": `${SITE_URL}/#organization` },
-    ...(input.imageUrl
-      ? {
-          image: {
-            "@type": "ImageObject",
-            url: input.imageUrl,
-            // Audit 2026-12 — `contentUrl` = le fichier lui-même (Google Images, GEO).
-            contentUrl: input.imageUrl,
-            // Audit B (2026-11-26) — vraies dimensions seulement : 1200×630 inventés
-            // sur une photo d'un autre format étaient faux. Inconnues → omises.
-            ...(input.imageWidth && input.imageHeight
-              ? { width: input.imageWidth, height: input.imageHeight }
-              : {}),
-            ...(input.imageAlt ? { caption: input.imageAlt } : {}),
-            ...(input.imageCreditText ? { creditText: input.imageCreditText } : {}),
-            ...(input.imageLicenseUrl ? { license: input.imageLicenseUrl } : {}),
-          },
-        }
-      : {}),
+    ...(input.imagesJsonLd && input.imagesJsonLd.length > 0
+      ? { image: [...input.imagesJsonLd] }
+      : input.imageUrl
+        ? {
+            image: {
+              "@type": "ImageObject",
+              url: input.imageUrl,
+              // Audit 2026-12 — `contentUrl` = le fichier lui-même (Google Images, GEO).
+              contentUrl: input.imageUrl,
+              // Audit B (2026-11-26) — vraies dimensions seulement : 1200×630 inventés
+              // sur une photo d'un autre format étaient faux. Inconnues → omises.
+              ...(input.imageWidth && input.imageHeight
+                ? { width: input.imageWidth, height: input.imageHeight }
+                : {}),
+              ...(input.imageAlt ? { caption: input.imageAlt } : {}),
+              ...(input.imageCreditText ? { creditText: input.imageCreditText } : {}),
+              ...(input.imageLicenseUrl ? { license: input.imageLicenseUrl } : {}),
+            },
+          }
+        : {}),
     ...(input.section ? { articleSection: input.section } : {}),
     ...(input.tags && input.tags.length > 0 ? { keywords: input.tags.join(", ") } : {}),
     ...(input.wordCount ? { wordCount: input.wordCount } : {}),
@@ -382,7 +389,7 @@ export function buildNewsArticleJsonLd(input: NewsArticleJsonLdInput): Record<st
 }
 
 // ============================================================
-// 6. QAPage (Q/R post-process auto — § 29 master prompt v1.7)
+// 6. Q/R (WebPage + Question ; QAPage retiré, P-dc-2 lot 1)
 // ============================================================
 
 export interface QAPageJsonLdInput {
@@ -399,7 +406,6 @@ export interface QAPageJsonLdInput {
    */
   readonly dateModified?: Date | string;
   readonly parentArticleUrl?: string;
-  readonly upvoteCount?: number;
   readonly speakableCssSelectors?: ReadonlyArray<string>;
   /**
    * Q/R générée par le content-gen (Track B) → ajoute le flag AI Act art. 50
@@ -437,8 +443,8 @@ export function buildQAPageJsonLd(input: QAPageJsonLdInput): Record<string, unkn
     : {};
   return {
     "@context": "https://schema.org",
-    "@type": "QAPage",
-    "@id": `${url}#qapage`,
+    "@type": "WebPage",
+    "@id": `${url}#webpage`,
     url,
     inLanguage: input.locale === "fr" ? "fr-FR" : "en-US",
     datePublished: new Date(input.publishedAt).toISOString(),
@@ -447,19 +453,9 @@ export function buildQAPageJsonLd(input: QAPageJsonLdInput): Record<string, unkn
     mainEntity: {
       "@type": "Question",
       name: input.question,
-      // GSC Rich Results 2026-07-03 — champs requis/recommandés QAPage :
-      //  - `answerCount` (REQUIS) : sans lui l'élément est INVALIDE (pas de rich
-      //    result). 1 = la réponse acceptée (pas de réponses communautaires).
-      //  - `text` / `author` / `datePublished` sur la Question et l'Answer
-      //    (recommandés) : fournis honnêtement (auteur = Manon, la persona éditoriale
-      //    nommée déjà porteuse du `author` de niveau page ; date = date de relecture).
-      //  - `upvoteCount` (recommandé, GSC 2026-07-07 « Champ upvoteCount manquant
-      //    dans mainEntity.acceptedAnswer ») : émis à `0` par défaut. 0 = compte
-      //    HONNÊTE de votes communautaires réels (le site n'a pas de mécanisme de
-      //    vote) → lève le warning SANS fabriquer de faux votes (politique
-      //    anti-fabrication respectée).
+      // P-dc-2 lot 1 — la page est un WebPage : pas de QAPage (invalide sans
+      // réponses d'utilisateurs), donc ni `answerCount` ni `upvoteCount`.
       text: input.question,
-      answerCount: 1,
       author: { "@id": `${SITE_URL}/fr/equipe/manon#person` },
       datePublished: new Date(input.publishedAt).toISOString(),
       acceptedAnswer: {
@@ -468,7 +464,6 @@ export function buildQAPageJsonLd(input: QAPageJsonLdInput): Record<string, unkn
         url: input.parentArticleUrl ?? url,
         author: { "@id": `${SITE_URL}/fr/equipe/manon#person` },
         datePublished: new Date(input.publishedAt).toISOString(),
-        upvoteCount: input.upvoteCount ?? 0,
       },
       ...(input.parentArticleUrl
         ? { isPartOf: { "@type": "WebPage", url: input.parentArticleUrl } }

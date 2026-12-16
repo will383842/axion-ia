@@ -183,3 +183,44 @@ describe("rendu réel : aucun mot n'en recouvre un autre, aucun mot ne sort de l
         60_000,
       );
 });
+
+describe("lisibilité des fiches imprimées (relevé Vistaprint du 16/12/2026)", () => {
+  const SURE = 5; // mm entre tout texte et le bord FINI (fond perdu de 1,5 mm déduit)
+  // Le paiement (S17) est pour l'apporteur seul : jamais chez l'imprimeur, A4 exact, sans fond perdu.
+  for (const cle of TOUTES.filter((c) => c !== "paiement"))
+    for (const [nom, id] of [
+      ["nom court", ID],
+      ["nom et e-mail très longs", LONG],
+    ] as const)
+      it.skipIf(!poppler)(
+        `${cle} · ${nom} : tout texte à ${SURE} mm au moins du bord fini`,
+        async () => {
+          const {
+            mots: liste,
+            largeur,
+            hauteur,
+          } = mots(await rendreFichePdf(modele(cle, id), "imprimeur"));
+          const fp = 1.5 * PT;
+          const s = SURE * PT;
+          for (const m of liste) {
+            expect(m.x0 - fp, `« ${m.texte} » à gauche`).toBeGreaterThanOrEqual(s);
+            expect(largeur - fp - m.x1, `« ${m.texte} » à droite`).toBeGreaterThanOrEqual(s);
+            expect(m.y0 - fp, `« ${m.texte} » en haut`).toBeGreaterThanOrEqual(s);
+            expect(hauteur - fp - m.y1, `« ${m.texte} » en bas`).toBeGreaterThanOrEqual(s);
+          }
+        },
+        60_000,
+      );
+
+  it.skipIf(!poppler)(
+    "services : les trois pastilles du hero s'arrêtent avant l'arche « IA » (rien n'est coupé)",
+    async () => {
+      const { mots: liste } = mots(await rendreFichePdf(modele("services", LONG)));
+      const arche = (210 - 14 - 42) * PT;
+      const dernier = liste.find((m) => m.texte === "engagement");
+      expect(dernier, "« Sans engagement » absent").toBeDefined();
+      expect(dernier!.x1).toBeLessThanOrEqual(arche - 2 * PT);
+    },
+    60_000,
+  );
+});

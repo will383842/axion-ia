@@ -27,7 +27,7 @@ import {
   SEUIL_REMBOURSEMENT_EUR,
   prixJourneeTtcEur,
 } from "@/content/journee-ia-commun";
-import { OFFRE_JOURNEE_IA } from "@/content/offre";
+import { DUREE_RDV, OFFRE_JOURNEE_IA } from "@/content/offre";
 import { JOURNEE_IA_TIER, formatAmount } from "@/content/pricing";
 import * as affiche from "@/features/apporteurs-reseau/supports/affiche-journee-ia";
 import { CATALOGUE_FICHES } from "@/features/apporteurs-reseau/supports/catalogue";
@@ -210,14 +210,12 @@ describe("cohérence des chiffres de l'affiche avec les constantes", () => {
   });
 
   it("la durée du Diagnostic IA (45 minutes) est celle de l'offre, sur toutes les fiches", () => {
-    expect(OFFRE_JOURNEE_IA.rendezVous.dureeMinutes).toBe(45);
+    expect(Number.parseInt(DUREE_RDV, 10)).toBe(45);
     for (const c of CATALOGUE_FICHES) {
       const textes = textesDeLaFiche(c.cle);
       if (!textes) continue;
       for (const m of JSON.stringify(textes).matchAll(/\b(\d+)\s?(?:min\b|minutes)/g)) {
-        expect(Number(m[1]), `${c.cle} : « ${m[0]} »`).toBe(
-          OFFRE_JOURNEE_IA.rendezVous.dureeMinutes,
-        );
+        expect(Number(m[1]), `${c.cle} : « ${m[0]} »`).toBe(Number.parseInt(DUREE_RDV, 10));
       }
     }
   });
