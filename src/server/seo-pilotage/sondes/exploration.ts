@@ -22,17 +22,18 @@ export interface DepsExploration {
   readonly attendre?: (ms: number) => Promise<void>;
   /** Revalidation de l'origine (POST /api/internal/revalidate) ; rend « true » si acceptée. */
   readonly revalider?: (chemin: string) => Promise<boolean>;
-  /** Purge Cloudflare de l'URL : fournie seulement si un jeton de purge existe côté worker. */
-  readonly purger?: (chemin: string) => Promise<boolean>;
 }
 
 /** Délai avant le recontrôle d'une URL du plan en 404 ou noindex. */
 export const DELAI_RECONTROLE_MS = 120_000;
+/** Plafond d'URL recontrôlées par passage (chaque recontrôle coûte jusqu'à deux requêtes). */
+export const RECONTROLE_MAX = 20;
 
 /** Défaut persistant après revalidation : de quoi alerter (chemin et cf-cache-status, rien d'autre). */
 export interface DefautConfirme {
   readonly chemin: string;
-  readonly motif: "404" | "noindex";
+  /** « 404 », « noindex », « statut » (autre statut que 200 : 410, 500…) ou « injoignable » (délai, coupure). */
+  readonly motif: "404" | "noindex" | "statut" | "injoignable";
   readonly cfCacheStatus: string;
 }
 
@@ -92,10 +93,12 @@ async function controler(deps: DepsExploration, chemin: string): Promise<Control
   return { statut: 200, noindex: /noindex/i.test(xrobots) || noindexDans(html), cf };
 }
 
-function motifDe(c: Controle): "404" | "noindex" | null {
+/** Seul « 200 sans noindex » est sain ; tout le reste est un défaut. */
+function motifDe(c: Controle): DefautConfirme["motif"] | null {
+  if (c.statut === null) return "injoignable";
   if (c.statut === 404) return "404";
-  if (c.statut === 200 && c.noindex) return "noindex";
-  return null;
+  if (c.statut !== 200) return "statut";
+  return c.noindex ? "noindex" : null;
 }
 
 export async function sondeExploration(deps: DepsExploration): Promise<SondeExplorationResultat> {
@@ -168,13 +171,14 @@ export async function sondeExploration(deps: DepsExploration): Promise<SondeExpl
   // Recontrôle : seulement les URL DU PLAN en 404 ou noindex (jamais une URL hors plan).
   if (candidats.length > 0) {
     await (deps.attendre ?? dormirMs)(DELAI_RECONTROLE_MS);
-    for (const chemin of candidats) {
+    for (const chemin of candidats.slice(0, RECONTROLE_MAX)) {
       let c = await controler(deps, chemin);
+      await pause();
       if (!motifDe(c)) continue;
       if (deps.revalider) {
         await deps.revalider(chemin).catch(() => false);
-        if (deps.purger) await deps.purger(chemin).catch(() => false);
         c = await controler(deps, chemin);
+        await pause();
       }
       const motif = motifDe(c);
       if (motif) defautsConfirmes.push({ chemin, motif, cfCacheStatus: c.cf });

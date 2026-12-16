@@ -53,8 +53,8 @@ export interface DepsSondes {
   /** Attente avant le recontrôle d'une URL du plan en défaut (120 s par défaut). */
   readonly attendre?: (ms: number) => Promise<void>;
   /**
-   * Alerte d'un défaut confirmé (chemin et cf-cache-status seulement). Par défaut : une ligne de
-   * journal sans donnée sensible ; le défaut est aussi écrit dans le relevé (`defautsConfirmes`).
+   * Alerte d'un défaut confirmé (chemin et cf-cache-status seulement). Par défaut : Telegram « Technique »
+   * via `notify` (`alerteParDefaut`) ; le défaut est aussi écrit dans le relevé (`defautsConfirmes`).
    */
   readonly alerter?: (defauts: ReadonlyArray<DefautConfirme>) => Promise<void>;
 }
@@ -144,7 +144,8 @@ export function cheminsExplores(
   const jourN = Math.floor(jour.getTime() / 86_400_000);
   const tirage: string[] = [];
   for (const liste of parPlan) {
-    const debut = (jourN * quota) % liste.length;
+    // Passage hebdomadaire : la tranche avance d'un quota par semaine, pas par jour.
+    const debut = (Math.floor(jourN / 7) * quota) % liste.length;
     for (let i = 0; i < Math.min(quota, liste.length); i += 1) {
       tirage.push(liste[(debut + i) % liste.length] ?? "");
     }
@@ -162,31 +163,9 @@ function revaliderVia(
     const r = await requeteBornee(fetcher, `https://${hote}/api/internal/revalidate`, {
       method: "POST",
       headers: { "content-type": "application/json", "X-Revalidate-Secret": secret },
-      // L'edge est purgé séparément, et seulement si un jeton existe côté worker.
-      body: JSON.stringify({ paths: [chemin], purgeEdge: false }),
+      // La route purge elle-même l'origine puis l'edge (purgeEdge par défaut).
+      body: JSON.stringify({ paths: [chemin] }),
     });
-    return r.ok && r.res.ok;
-  };
-}
-
-function purgerVia(
-  fetcher: Fetcher,
-  hote: string,
-  env: Readonly<Record<string, string | undefined>>,
-): ((chemin: string) => Promise<boolean>) | undefined {
-  const jeton = env["CLOUDFLARE_API_TOKEN"];
-  const zone = env["CLOUDFLARE_ZONE_ID"];
-  if (!jeton || !zone) return undefined;
-  return async (chemin) => {
-    const r = await requeteBornee(
-      fetcher,
-      `https://api.cloudflare.com/client/v4/zones/${zone}/purge_cache`,
-      {
-        method: "POST",
-        headers: { "content-type": "application/json", authorization: `Bearer ${jeton}` },
-        body: JSON.stringify({ files: [`https://${hote}${chemin}`] }),
-      },
-    );
     return r.ok && r.res.ok;
   };
 }
@@ -197,6 +176,28 @@ async function sans<T>(f: () => Promise<T>): Promise<T | { statut: "erreur" }> {
   } catch {
     return { statut: "erreur" };
   }
+}
+
+/**
+ * Alerte par défaut : le canal Telegram « Technique » existant (`notify`, catégorie MONITORING_ALERT,
+ * comme le battement). Chemins, motif et cf-cache-status seulement ; dédoublonnée par jour.
+ */
+export async function alerteParDefaut(defauts: ReadonlyArray<DefautConfirme>): Promise<void> {
+  const { notify } = await import("@/server/notifications");
+  const jour = new Date().toISOString().slice(0, 10);
+  await notify({
+    category: "MONITORING_ALERT",
+    payload: {
+      kind: "seo_sondes_defaut_persistant",
+      details: {
+        titre: `${defauts.length} URL du plan en défaut persistant`,
+        urls: defauts
+          .slice(0, 20)
+          .map((d) => `${d.chemin} (${d.motif}, cf-cache-status ${d.cfCacheStatus})`),
+      },
+    },
+    dedupKey: `seo_sondes_defaut:${jour}`,
+  });
 }
 
 export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
@@ -225,6 +226,7 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
     }),
   );
   const video = await sans(() => sondeVideo({ fetcher, hote }));
+  const revalider = revaliderVia(fetcher, hote, env["REVALIDATE_SECRET"]);
   const exploration = await sans(() =>
     sondeExploration({
       fetcher,
@@ -233,24 +235,13 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
       plan,
       attendus404: paginationPlusUn(plans),
       ...(deps.attendre ? { attendre: deps.attendre } : {}),
-      ...(revaliderVia(fetcher, hote, env["REVALIDATE_SECRET"])
-        ? { revalider: revaliderVia(fetcher, hote, env["REVALIDATE_SECRET"]) as never }
-        : {}),
-      ...(purgerVia(fetcher, hote, env) ? { purger: purgerVia(fetcher, hote, env) as never } : {}),
+      ...(revalider ? { revalider } : {}),
       ...(deps.pause ? { pause: deps.pause } : {}),
     }),
   );
 
   if ("defautsConfirmes" in exploration && exploration.defautsConfirmes.length > 0) {
-    const alerter =
-      deps.alerter ??
-      (async (d: ReadonlyArray<DefautConfirme>) => {
-        console.warn(
-          `[seo-sondes] ${d.length} URL du plan en défaut persistant : ${d
-            .map((x) => `${x.chemin} (${x.motif}, cf-cache-status ${x.cfCacheStatus})`)
-            .join(", ")}`,
-        );
-      });
+    const alerter = deps.alerter ?? alerteParDefaut;
     await alerter(exploration.defautsConfirmes).catch(() => undefined);
   }
 
