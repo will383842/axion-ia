@@ -7,7 +7,9 @@
  * (`exigeConnexion` : seule une redirection vers la connexion est conforme, tout 200 est grave
  * même avec `noindex`) et l'API (401/403 conformes, 200 grave). Le `Cache-Control` est privé ou
  * `no-store` (404 compris), et `cf-cache-status` ne vaut jamais HIT, MISS, EXPIRED, STALE,
- * UPDATING ni REVALIDATED (DYNAMIC, BYPASS ou absent : conforme). Elle lit TOUS les plans enfants
+ * UPDATING ni REVALIDATED (DYNAMIC, BYPASS ou absent : conforme). Ces deux contrôles de cache ne
+ * s'appliquent pas à une redirection 301/302/307/308 vers la cible attendue (connexion, ou `/fr/`
+ * pour une famille anglaise) : elle ne porte aucun contenu privé. Elle lit TOUS les plans enfants
  * de `/sitemap-index.xml` (balises `<loc>` seulement) et vérifie qu'aucune ne commence par un
  * préfixe privé ; une lecture partielle ou vide rend « indisponible », jamais « ok ».
  *
@@ -142,6 +144,16 @@ function cibleRedirection(loc: string, hote: string): URL | null {
   }
 }
 
+const STATUTS_REDIRECTION = new Set([301, 302, 307, 308]);
+
+/** Cible conforme d'une redirection : la connexion, ou `/fr/` pour une famille anglaise (hors console). */
+function cibleAttendue(f: FamillePrivee, loc: string | null, hote: string): boolean {
+  const cible = loc ? cibleRedirection(loc, hote) : null;
+  if (!cible) return false;
+  if (PAGE_CONNEXION.test(cible.pathname)) return true;
+  return !f.exigeConnexion && f.locale === "en" && cible.pathname.startsWith("/fr/");
+}
+
 async function sonderFamille(
   f: FamillePrivee,
   d: DepsPrives,
@@ -176,7 +188,15 @@ async function sonderFamille(
     releveLe: jour,
   });
 
-  if (CACHE_PARTAGE.has((res.headers.get("cf-cache-status") ?? "").trim().toUpperCase())) {
+  // Redirection vers la cible attendue : la réponse ne porte aucun contenu privé, les contrôles de
+  // cache ne s'y appliquent pas (le 301 `/en/` → `/fr/` du proxy est servi MISS sans Cache-Control).
+  const redirectionAttendue =
+    STATUTS_REDIRECTION.has(http) && cibleAttendue(f, res.headers.get("location"), d.hote);
+
+  if (
+    !redirectionAttendue &&
+    CACHE_PARTAGE.has((res.headers.get("cf-cache-status") ?? "").trim().toUpperCase())
+  ) {
     motifs.push("cache_partage_hit");
     grave = true;
   }
@@ -191,7 +211,7 @@ async function sonderFamille(
   }
   // Une réponse d'API refusée (401/403) n'a pas à porter un Cache-Control : le cache partagé, lui, est contrôlé ci-dessus.
   const refusApi = f.api === true && (http === 401 || http === 403);
-  if (!refusApi) {
+  if (!refusApi && !redirectionAttendue) {
     const cc = (res.headers.get("cache-control") ?? "").toLowerCase();
     if (!/(^|[\s,])(private|no-store)\b/.test(cc)) motifs.push("cache_non_prive");
   }
@@ -210,8 +230,9 @@ async function sonderFamille(
       motifs.push("console_sans_connexion");
       grave = true;
     } else if (redirection) {
-      const cible = cibleRedirection(res.headers.get("location") ?? "", d.hote);
-      if (!cible || !PAGE_CONNEXION.test(cible.pathname)) motifs.push("redirection_inattendue");
+      if (!cibleAttendue(f, res.headers.get("location"), d.hote)) {
+        motifs.push("redirection_inattendue");
+      }
     } else motifs.push("statut_inattendu");
     return fin();
   }
@@ -226,14 +247,7 @@ async function sonderFamille(
   } else if (redirection) {
     const loc = res.headers.get("location");
     if (!loc) motifs.push("redirection_sans_cible");
-    else {
-      const cible = cibleRedirection(loc, d.hote);
-      const attendue =
-        cible !== null &&
-        (PAGE_CONNEXION.test(cible.pathname) ||
-          (f.locale === "en" && cible.pathname.startsWith("/fr/")));
-      if (!attendue) motifs.push("redirection_inattendue");
-    }
+    else if (!cibleAttendue(f, loc, d.hote)) motifs.push("redirection_inattendue");
   } else if (http !== 404) {
     motifs.push("statut_inattendu");
   }

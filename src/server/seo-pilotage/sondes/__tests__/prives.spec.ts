@@ -171,6 +171,45 @@ describe("sonde « espaces privés » (R1)", () => {
     expect(fam?.motifs).toContain("redirection_inattendue");
   });
 
+  it("301 en → fr, MISS et sans Cache-Control : 'ok' (comportement attendu du proxy)", async () => {
+    for (const status of [301, 302, 307, 308]) {
+      const f = conformes({
+        "/en/questionnaire/": () =>
+          rep("", {
+            status,
+            headers: { location: `/fr/questionnaire/${JETON}`, "cf-cache-status": "MISS" },
+          }),
+      });
+      const r = await sonder(f);
+      const fam = r.familles.find((x) => x.famille === "questionnaire_en");
+      expect(fam?.statut, String(status)).toBe("ok");
+      expect(fam?.motifs).toEqual([]);
+      expect(r.statut, String(status)).toBe("ok");
+    }
+  });
+
+  it("redirection vers une autre cible, MISS sans Cache-Control : toujours signalée", async () => {
+    const f = conformes({
+      // famille fr redirigée vers /fr/ : cible non attendue (seules les familles en y ont droit)
+      "/fr/questionnaire/": () =>
+        rep("", { status: 301, headers: { location: "/fr/blog", "cf-cache-status": "MISS" } }),
+      "/en/portail/": () =>
+        rep("", {
+          status: 301,
+          headers: { location: "https://autre.example/fr/x", "cf-cache-status": "MISS" },
+        }),
+    });
+    const r = await sonder(f);
+    for (const nom of ["questionnaire", "portail_en"]) {
+      const fam = r.familles.find((x) => x.famille === nom);
+      expect(fam?.statut, nom).toBe("grave");
+      expect(fam?.motifs, nom).toEqual(
+        expect.arrayContaining(["cache_partage_hit", "cache_non_prive", "redirection_inattendue"]),
+      );
+    }
+    expect(r.statut).toBe("grave");
+  });
+
   it("noindex reconnu : X-Robots-Tag none, meta dans les deux ordres, name=googlebot", async () => {
     const corps = [
       '<meta name="robots" content="noindex">',
