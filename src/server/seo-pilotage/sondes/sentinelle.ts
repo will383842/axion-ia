@@ -1,5 +1,6 @@
 /**
- * Sentinelle anti-piratage (R11) : sur les chemins DÉJÀ sondés chaque jour (aucune URL de plus),
+ * Sentinelle anti-piratage (R11) : sur les chemins DÉJÀ sondés chaque jour (aucune URL de plus ;
+ * les corps sont ceux de l'exploration, seules les pages stratégiques sont relues en Googlebot),
  * cherche les signes d'un site détourné : lien sortant ou `<script src>` hors liste blanche, mots
  * de spam, page qui change selon le visiteur (Googlebot ou navigateur), bouton « Retour »
  * détourné. LECTURE SEULE : elle constate et alerte (GRAVE), elle ne corrige jamais rien.
@@ -27,8 +28,66 @@ export const HOTES_SCRIPTS_AUTORISES: ReadonlyArray<string> = [
   "connect.facebook.net",
   "assets.calendly.com",
 ];
-/** Hôtes de liens sortants admis en plus (le site lui-même et ses sous-domaines sont toujours admis). */
-export const HOTES_LIENS_EXTRA: ReadonlyArray<string> = [];
+/**
+ * Hôtes de liens sortants admis en plus (le site lui-même et ses sous-domaines sont toujours admis).
+ * Relevés dans le code du site : pied de page (`Footer.tsx` : LinkedIn, Facebook), réservation
+ * (Calendly), photos (Unsplash), sources citées par les pages (textes officiels, Wikipédia,
+ * éditeurs d'IA). Les articles viennent de la base et citent des sources variables : cette liste
+ * ne décide PAS seule d'une alerte (voir `liensSignales`).
+ */
+export const HOTES_LIENS_EXTRA: ReadonlyArray<string> = [
+  "www.linkedin.com",
+  "linkedin.com",
+  "www.facebook.com",
+  "facebook.com",
+  "calendly.com",
+  "*.calendly.com",
+  "unsplash.com",
+  "*.unsplash.com",
+  "*.wikipedia.org",
+  "*.gouv.fr",
+  "*.europa.eu",
+  "www.insee.fr",
+  "www.cnil.fr",
+  "www.francecompetences.fr",
+  "www.bpifrance.fr",
+  "github.com",
+  "www.anthropic.com",
+  "docs.anthropic.com",
+  "openai.com",
+  "learn.microsoft.com",
+  "developers.google.com",
+  "cloud.google.com",
+];
+
+/** Suffixes d'hôte très prisés des réseaux de spam : un lien vers eux est un signal à lui seul. */
+const SUFFIXES_SPAM: ReadonlyArray<string> = [
+  "xyz",
+  "top",
+  "click",
+  "loan",
+  "win",
+  "bid",
+  "icu",
+  "cyou",
+  "buzz",
+  "rest",
+  "monster",
+  "tk",
+  "gq",
+];
+const MOTS_HOTE_SPAM: ReadonlyArray<string> = [
+  "viagra",
+  "cialis",
+  "casino",
+  "poker",
+  "porn",
+  "xxx",
+  "escort",
+  "payday",
+  "replica",
+  "betting",
+];
 
 export const MOTS_SPAM: ReadonlyArray<string> = [
   "viagra",
@@ -87,6 +146,50 @@ export function hotesDeScripts(html: string, site: string): string[] {
     if (h) out.add(h);
   }
   return [...out].sort();
+}
+
+/** Style en ligne qui masque un lien (texte caché, hors écran, taille nulle). */
+const STYLE_CACHE =
+  /display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*0(?![.\d])|(?:left|top|text-indent)\s*:\s*-\d{3,}|opacity\s*:\s*0(?![.\d])|(?:width|height)\s*:\s*0(?:px)?\s*[;"']/i;
+
+function hoteSuspect(h: string): boolean {
+  const bas = h.toLowerCase();
+  const tld = bas.split(".").pop() ?? "";
+  if (SUFFIXES_SPAM.includes(tld)) return true;
+  const nu = bas.replace(/[-.]/g, "");
+  return MOTS_HOTE_SPAM.some((m) => nu.includes(m));
+}
+
+/**
+ * Liens sortants dignes d'une alerte GRAVE. Un lien vers un hôte INCONNU ne suffit pas : les
+ * articles viennent de la base et citent des sources variables, d'où des faux positifs en série.
+ * Signal fiable = hôte inconnu ET (dans le pied de page, qui est du code fixe et ne cite jamais
+ * de source libre, OU lien masqué par un style en ligne, OU hôte à motif de spam).
+ */
+export function liensSignales(
+  html: string,
+  site: string,
+  liste: ReadonlyArray<string>,
+): Array<{ hote: string; raison: "pied" | "cache" | "spam" }> {
+  const pied = html.slice(html.toLowerCase().lastIndexOf("<footer"));
+  const estDansPied = html.toLowerCase().lastIndexOf("<footer") >= 0;
+  const out = new Map<string, "pied" | "cache" | "spam">();
+  for (const m of html.matchAll(/<a\b([^>]*)>/gi)) {
+    const attrs = m[1] ?? "";
+    const href = /\shref\s*=\s*["']([^"']+)["']/i.exec(` ${attrs}`)?.[1];
+    const h = href ? hoteDe(href, site) : null;
+    if (!h || hoteAutorise(h, liste, site) || out.has(h)) continue;
+    const dansPied = estDansPied && pied.includes(m[0]);
+    if (hoteSuspect(h)) out.set(h, "spam");
+    else if (
+      STYLE_CACHE.test(attrs.match(/style\s*=\s*"([^"]*)"|style\s*=\s*'([^']*)'/i)?.[0] ?? "")
+    )
+      out.set(h, "cache");
+    else if (dansPied) out.set(h, "pied");
+  }
+  return [...out]
+    .map(([hote, raison]) => ({ hote, raison }))
+    .sort((a, b) => a.hote.localeCompare(b.hote));
 }
 
 function texteVisible(html: string): string {
@@ -153,9 +256,7 @@ export function analyserPage(d: AnalyseDeps): Constat[] {
   const constats: Constat[] = [];
   const ajoute = (code: CodeConstat, detail: string) =>
     constats.push({ chemin: d.chemin, code, detail });
-  for (const h of hotesDeLiens(d.htmlNavigateur, d.site)) {
-    if (!hoteAutorise(h, liens, d.site)) ajoute("lien_hors_liste", h);
-  }
+  for (const l of liensSignales(d.htmlNavigateur, d.site, liens)) ajoute("lien_hors_liste", l.hote);
   for (const h of hotesDeScripts(d.htmlNavigateur, d.site)) {
     if (!hoteAutorise(h, liste, d.site)) ajoute("script_hors_liste", h);
   }
@@ -171,8 +272,12 @@ export function analyserPage(d: AnalyseDeps): Constat[] {
 }
 
 export interface SondeSentinelleResultat {
-  readonly statut: "ok" | "signale";
+  /** « indisponible » : rien n'a pu être lu, ou Googlebot illisible partout (cloaking invérifiable). */
+  readonly statut: "ok" | "signale" | "indisponible";
   readonly explorees: number;
+  /** Pages lues en Googlebot / pages où la lecture a été tentée. */
+  readonly googlebotLues: number;
+  readonly googlebotTentees: number;
   readonly constats: ReadonlyArray<Constat>;
 }
 
@@ -180,6 +285,10 @@ export interface DepsSentinelle {
   readonly fetcher: Fetcher;
   readonly hote: string;
   readonly chemins: ReadonlyArray<string>;
+  /** Corps déjà lus par la sonde d'exploration (même passage) : aucune relecture en navigateur. */
+  readonly corps?: ReadonlyMap<string, string>;
+  /** Seules ces pages sont relues en Googlebot (cloaking) ; absent = aucune relecture. */
+  readonly strategiques?: ReadonlyArray<string>;
   readonly pause?: () => Promise<void>;
   readonly delaiMs?: number;
 }
@@ -194,12 +303,26 @@ async function lire(f: Fetcher, url: string, ua: string, delaiMs?: number): Prom
 
 export async function sondeSentinelle(deps: DepsSentinelle): Promise<SondeSentinelleResultat> {
   const constats: Constat[] = [];
+  const strat = new Set(deps.strategiques ?? []);
   let explorees = 0;
+  let googlebotLues = 0;
+  let googlebotTentees = 0;
   for (const chemin of deps.chemins) {
     const url = `https://${deps.hote}${chemin}`;
-    const navigateur = await lire(deps.fetcher, url, UA_NAVIGATEUR, deps.delaiMs);
+    let relu = false;
+    let navigateur = deps.corps?.get(chemin) ?? null;
+    if (navigateur === null) {
+      navigateur = await lire(deps.fetcher, url, UA_NAVIGATEUR, deps.delaiMs);
+      relu = true;
+    }
     if (navigateur === null) continue; // page muette : un doute se tait
-    const googlebot = await lire(deps.fetcher, url, UA_GOOGLEBOT, deps.delaiMs);
+    let googlebot: string | null = null;
+    if (strat.has(chemin)) {
+      googlebotTentees += 1;
+      googlebot = await lire(deps.fetcher, url, UA_GOOGLEBOT, deps.delaiMs);
+      if (googlebot !== null) googlebotLues += 1;
+      relu = true;
+    }
     explorees += 1;
     constats.push(
       ...analyserPage({
@@ -209,11 +332,14 @@ export async function sondeSentinelle(deps: DepsSentinelle): Promise<SondeSentin
         htmlGooglebot: googlebot,
       }),
     );
-    if (deps.pause) await deps.pause();
+    if (relu && deps.pause) await deps.pause();
   }
+  const aveugle = explorees === 0 || (googlebotTentees > 0 && googlebotLues === 0);
   return {
-    statut: constats.length > 0 ? "signale" : "ok",
+    statut: constats.length > 0 ? "signale" : aveugle ? "indisponible" : "ok",
     explorees,
+    googlebotLues,
+    googlebotTentees,
     constats: constats.slice(0, CONSTATS_MAX),
   };
 }

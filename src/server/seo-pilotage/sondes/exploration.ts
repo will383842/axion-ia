@@ -18,6 +18,8 @@ export interface DepsExploration {
   readonly plan?: ReadonlySet<string>;
   /** Chemins qui DOIVENT répondre 404 (dernière page de pagination + 1) : un autre statut est signalé. */
   readonly attendus404?: ReadonlyArray<string>;
+  /** Reçoit chaque corps 200 lu (réutilisé par la sentinelle : pas de seconde lecture). */
+  readonly surCorps?: (chemin: string, html: string) => void;
   /** Attente avant le recontrôle (120 s par défaut). */
   readonly attendre?: (ms: number) => Promise<void>;
   /** Revalidation de l'origine (POST /api/internal/revalidate) ; rend « true » si acceptée. */
@@ -137,6 +139,7 @@ export async function sondeExploration(deps: DepsExploration): Promise<SondeExpl
       if (r.res.status === 404) candidat(chemin);
     } else {
       const html = await texteBorne(r.res);
+      deps.surCorps?.(chemin, html);
       const xrobots = r.res.headers.get("x-robots-tag") ?? "";
       if (/noindex/i.test(xrobots) || noindexDans(html)) {
         noindex += 1;

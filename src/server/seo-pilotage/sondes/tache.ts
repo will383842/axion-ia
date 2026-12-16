@@ -248,6 +248,7 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
   );
   const video = await sans(() => sondeVideo({ fetcher, hote }));
   const revalider = revaliderVia(fetcher, hote, env["REVALIDATE_SECRET"]);
+  const corps = new Map<string, string>();
   const exploration = await sans(() =>
     sondeExploration({
       fetcher,
@@ -255,6 +256,7 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
       chemins: cheminsExplores(plans, maintenant, hote),
       plan,
       attendus404: paginationPlusUn(plans),
+      surCorps: (c, h) => corps.set(c, h),
       ...(deps.attendre ? { attendre: deps.attendre } : {}),
       ...(revalider ? { revalider } : {}),
       ...(deps.pause ? { pause: deps.pause } : {}),
@@ -278,6 +280,8 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
       fetcher,
       hote,
       chemins: cheminsExplores(plans, maintenant, hote),
+      corps,
+      strategiques: PAGES_STRATEGIQUES,
       ...(deps.pause ? { pause: deps.pause } : {}),
     }),
   );

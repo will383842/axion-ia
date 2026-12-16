@@ -5,7 +5,6 @@ import { describe, expect, it } from "vitest";
 import { alertesSentinelle } from "../../alertes/detecteurs";
 import {
   HOTES_SCRIPTS_AUTORISES,
-  UA_GOOGLEBOT,
   analyserPage,
   detourneRetour,
   sondeSentinelle,
@@ -30,10 +29,34 @@ describe("sentinelle : fixtures injectées", () => {
       (c) => c.code,
     );
 
-  it("lien sortant hors liste", () => {
+  it("lien hors liste dans le pied de page", () => {
     expect(
-      codes(PROPRE.replace("</body>", '<a href="https://pirate.example">x</a></body>')),
+      codes(
+        PROPRE.replace("</body>", '<footer><a href="https://pirate.example">x</a></footer></body>'),
+      ),
     ).toEqual(["lien_hors_liste"]);
+  });
+  it("lien hors liste masqué par un style", () => {
+    expect(
+      codes(
+        PROPRE.replace(
+          "</body>",
+          '<a style="position:absolute;left:-9999px" href="https://pirate.example">x</a></body>',
+        ),
+      ),
+    ).toEqual(["lien_hors_liste"]);
+  });
+  it("lien vers un hôte à motif de spam", () => {
+    expect(
+      codes(PROPRE.replace("</body>", '<p><a href="https://best-casino-1.xyz">x</a></p></body>')),
+    ).toEqual(["lien_hors_liste"]);
+  });
+  it("source inconnue citée dans un article : pas d'alerte (faux positif évité)", () => {
+    expect(
+      codes(
+        PROPRE.replace("</body>", '<p><a href="https://etude-rare.example/a">src</a></p></body>'),
+      ),
+    ).toEqual([]);
   });
   it("script hors liste", () => {
     expect(
@@ -62,6 +85,27 @@ describe("sentinelle : fixtures injectées", () => {
   });
 });
 
+describe("sentinelle : pied de page réel", () => {
+  const src = readFileSync(join(process.cwd(), "src/components/nav/Footer.tsx"), "utf8");
+  const externes = [...src.matchAll(/href="(https:\/\/[^"]+)"/g)].map((m) => m[1] ?? "");
+  const page = `<html><head><title>Accueil</title></head><body><main><a href="https://eur-lex.europa.eu/x">UE</a>
+<a href="https://unsplash.com/photos/a">photo</a><a href="https://calendly.com/axion">rdv</a></main>
+<footer><a href="/fr/contact">Contact</a>${externes.map((u) => `<a href="${u}">r</a>`).join("")}</footer></body></html>`;
+
+  it("le pied de page contient bien des liens externes (linkedin, facebook)", () => {
+    expect(externes.length).toBeGreaterThanOrEqual(2);
+  });
+  it("ne déclenche aucun faux positif sur le pied de page et les sources habituelles", () => {
+    expect(analyserPage({ chemin: "/fr", site: SITE, htmlNavigateur: page })).toEqual([]);
+  });
+  it("signale un hôte inconnu ajouté au pied de page réel", () => {
+    const piratee = page.replace("</footer>", '<a href="https://pirate.example">x</a></footer>');
+    expect(
+      analyserPage({ chemin: "/fr", site: SITE, htmlNavigateur: piratee }).map((c) => c.detail),
+    ).toEqual(["pirate.example"]);
+  });
+});
+
 describe("sentinelle : VslFormulaire est légitime", () => {
   it("n'est pas un détournement (pushState à l'action de l'utilisateur)", () => {
     const src = readFileSync(
@@ -83,18 +127,50 @@ describe("sentinelle : liste blanche et sonde", () => {
     for (const h of hotes) expect(HOTES_SCRIPTS_AUTORISES).toContain(h);
   });
 
-  it("la sonde lit chaque page avec les deux user-agents et alerte sur une page piratée", async () => {
+  it("réutilise les corps de l'exploration et ne relit en Googlebot que les pages stratégiques", async () => {
     const vus: string[] = [];
     const fetcher = (async (url: string, init?: RequestInit) => {
-      const ua = String((init?.headers as Record<string, string>)["user-agent"]);
-      vus.push(ua);
-      const html =
-        ua === UA_GOOGLEBOT ? PROPRE : PROPRE.replace("</body>", "<p>online casino</p></body>");
-      return new Response(html, { status: String(url).endsWith("/ok") ? 200 : 200 });
+      vus.push(`${String((init?.headers as Record<string, string>)["user-agent"])} ${url}`);
+      return new Response(PROPRE, { status: 200 });
     }) as typeof fetch;
-    const r = await sondeSentinelle({ fetcher, hote: SITE, chemins: ["/fr"] });
-    expect(vus).toHaveLength(2);
+    const corps = new Map([
+      ["/fr", PROPRE.replace("</body>", "<p>online casino</p></body>")],
+      ["/fr/a", PROPRE],
+    ]);
+    const r = await sondeSentinelle({
+      fetcher,
+      hote: SITE,
+      chemins: ["/fr", "/fr/a"],
+      corps,
+      strategiques: ["/fr"],
+    });
+    expect(vus).toHaveLength(1);
+    expect(vus[0]).toContain("Googlebot");
     expect(r.statut).toBe("signale");
     expect(r.constats.map((c) => c.code)).toEqual(["spam"]);
+    expect(r.googlebotLues).toBe(1);
+  });
+
+  it("Googlebot illisible partout : état « indisponible », pas « ok »", async () => {
+    const fetcher = (async (_u: string, init?: RequestInit) =>
+      String((init?.headers as Record<string, string>)["user-agent"]).includes("Googlebot")
+        ? new Response("", { status: 403 })
+        : new Response(PROPRE, { status: 200 })) as typeof fetch;
+    const r = await sondeSentinelle({
+      fetcher,
+      hote: SITE,
+      chemins: ["/fr"],
+      corps: new Map([["/fr", PROPRE]]),
+      strategiques: ["/fr"],
+    });
+    expect(r.statut).toBe("indisponible");
+    expect(r.googlebotTentees).toBe(1);
+    expect(r.googlebotLues).toBe(0);
+  });
+
+  it("sans pages lues : « indisponible »", async () => {
+    const fetcher = (async () => new Response("", { status: 500 })) as typeof fetch;
+    const r = await sondeSentinelle({ fetcher, hote: SITE, chemins: ["/fr"] });
+    expect(r.statut).toBe("indisponible");
   });
 });
