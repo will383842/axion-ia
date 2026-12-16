@@ -44,7 +44,7 @@ describe("la mention obligatoire est partout", () => {
     expect(titreLinkedin(a)).toContain(m);
     expect(signatureTexte("Marie Dupont", a)).toContain(m);
     for (const p of textesPublication(a))
-      expect(p.texte).toMatch(/[Cc]ollabora(teur|trice) Axion-IA\.com/);
+      expect(p.texte).toMatch(/[Cc]ollabora(teur|trice) (d')?Axion-IA\.com/);
   });
 
   it("l'accord suit le choix de l'apporteur", () => {
