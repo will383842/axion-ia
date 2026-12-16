@@ -9,8 +9,9 @@
  *  · la ville est résolue par un nom de commune DANS le département choisi (code INSEE) ; ambiguë ou inconnue :
  *    refus avant la signature, jamais une ville devinée ;
  *  · tout est derrière `equipe.accord_provisoire_signature` (éteint) : interrupteur éteint = aucun effet.
+ *
+ * ⚠️ Atteint par le WORKER (résiliation → retrait de la page provisoire, tsx hors Next) : aucun `server-only` ici.
  */
-import "server-only";
 
 import { createHash } from "node:crypto";
 
