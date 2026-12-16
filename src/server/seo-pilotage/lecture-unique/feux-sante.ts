@@ -17,7 +17,9 @@ import {
   CATALOGUE_TACHES,
   NON_VERIFIE_DEPENSES,
   NON_VERIFIE_PAGES_ABSENTES,
+  NON_VERIFIE_VALEURS,
   PREFIXE_PROBLEME_DEPENSE,
+  PREFIXE_PROBLEME_VALEUR,
 } from "../ecran/aujourdhui";
 
 export type EtatFeu = "ok" | "attention" | "alerte" | "perime" | "indisponible";
@@ -89,6 +91,8 @@ export const DOMAINES: ReadonlyArray<DomaineDef> = [
   // ses écarts (lus dans `lecture-unique/inventaire.ts`, pas dans la vue « Aujourd'hui »).
   { cle: "inventaire", titre: "Inventaire", onglet: "exploration", taches: ["inventaire-urls"] },
   { cle: "ecarts", titre: "Écarts", onglet: "exploration", taches: [] },
+  // P-mesure-4 : valeurs (motifs d'exclusion, 404, gabarits). Affiché seulement quand la fonction est allumée.
+  { cle: "valeurs", titre: "Valeurs", onglet: "indexation", taches: [] },
 ];
 
 const GRAVITE: Readonly<Record<EtatFeu, number>> = {
@@ -166,6 +170,8 @@ function problemesDuDomaine(
     } else if (cle === "indexation" && p.id === "donnees-en-retard") {
       sorties.push({ etat: "perime", constat: p.titre });
     } else if (cle === "indexation" && p.id === "donnees-absentes") {
+      sorties.push({ etat: "alerte", constat: p.titre });
+    } else if (cle === "valeurs" && p.id.startsWith(PREFIXE_PROBLEME_VALEUR)) {
       sorties.push({ etat: "alerte", constat: p.titre });
     } else if (cle === "depenses" && p.id.startsWith(PREFIXE_PROBLEME_DEPENSE)) {
       sorties.push({ etat: p.gravite === "alerte" ? "alerte" : "attention", constat: p.titre });
@@ -298,7 +304,9 @@ export function texteAFaireEquipe(journal: JournalEquipe | null): string | null 
 }
 
 export function construireFeuxSante(
-  vue: Pick<VueAujourdhui, "problemes" | "nonVerifie" | "taches">,
+  vue: Pick<VueAujourdhui, "problemes" | "nonVerifie" | "taches"> & {
+    readonly valeursLues?: boolean;
+  },
   maintenantIso: string,
   inventaire?: VueInventaire | null,
   /** `undefined` = non chargé (éditeur, ou onglet autre) : aucun feu d'argent. `null` = illisible. */
@@ -309,12 +317,19 @@ export function construireFeuxSante(
 }
 
 function construireFeuxDomaines(
-  vue: Pick<VueAujourdhui, "problemes" | "nonVerifie" | "taches">,
+  vue: Pick<VueAujourdhui, "problemes" | "nonVerifie" | "taches"> & {
+    readonly valeursLues?: boolean;
+  },
   maintenantIso: string,
   inventaire?: VueInventaire | null,
 ): ReadonlyArray<FeuSante> {
   const maintenant = Date.parse(maintenantIso);
-  return DOMAINES.map<FeuSante>((d) => {
+  // Le feu « Valeurs » n'existe que si la fonction est allumée (lue, ou illisible) : éteinte, il est absent.
+  const valeursPresent =
+    vue.valeursLues === true ||
+    vue.nonVerifie.includes(NON_VERIFIE_VALEURS) ||
+    vue.problemes.some((p) => p.id.startsWith(PREFIXE_PROBLEME_VALEUR));
+  return DOMAINES.filter((d) => d.cle !== "valeurs" || valeursPresent).map<FeuSante>((d) => {
     const lectures: Lecture[] = [...problemesDuDomaine(d.cle, vue)];
     let derniere: string | null = null;
 
@@ -346,6 +361,12 @@ function construireFeuxDomaines(
         constat: "La dépense du mois n'a pas pu être lue : pas encore de relevé.",
       });
     }
+    if (d.cle === "valeurs" && vue.nonVerifie.includes(NON_VERIFIE_VALEURS)) {
+      lectures.push({
+        etat: "indisponible",
+        constat: "Les valeurs du site n'ont pas pu être lues : pas de relevé.",
+      });
+    }
     if (d.cle === "indexation" && vue.nonVerifie.includes(NON_VERIFIE_PAGES_ABSENTES)) {
       lectures.push({
         etat: "indisponible",
@@ -360,7 +381,10 @@ function construireFeuxDomaines(
         cle: d.cle,
         titre: d.titre,
         etat: "ok",
-        constat: "Aucun plafond approché ce mois-ci.",
+        constat:
+          d.cle === "valeurs"
+            ? "Aucun motif, 404 ni gabarit anormal au dernier passage."
+            : "Aucun plafond approché ce mois-ci.",
         derniereReussite: null,
         onglet: d.onglet,
       };

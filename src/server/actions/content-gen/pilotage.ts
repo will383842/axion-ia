@@ -48,6 +48,7 @@ import {
   lireOpportunitesParValeur,
   type OpportunitePageValeur,
 } from "@/server/seo-pilotage/lecture-unique/opportunites-valeur";
+import { lireAlertesValeur } from "@/server/seo-pilotage/lecture-unique/alertes-valeur";
 import { lireEtalonnage } from "@/server/seo-pilotage/lecture-unique/etalonnage-indexation";
 import { lireObjectifs, type VueObjectifs } from "@/server/seo-pilotage/lecture-unique/objectifs";
 import { lireDecisions, type DecisionsEcran } from "@/server/seo-pilotage/ecran/decisions";
@@ -120,8 +121,8 @@ export async function chargerAujourdhui(
 ): Promise<VueAujourdhui> {
   await requireAdmin();
   const maintenant = new Date();
-  const [decisions, indexation, maj, changements, depenses, taches, etalonnage] = await Promise.all(
-    [
+  const [decisions, indexation, maj, changements, depenses, taches, etalonnage, valeurs] =
+    await Promise.all([
       lireDecisions(prisma),
       chargerIndexationSeo().catch(() => null),
       chargerMajArticlesAValider().catch(() => null),
@@ -144,8 +145,8 @@ export async function chargerAujourdhui(
         }
       }),
       lireEtalonnage(prisma, maintenant),
-    ],
-  );
+      lireAlertesValeur(prisma),
+    ]);
   return construireAujourdhui({
     maintenant: maintenant.toISOString(),
     source,
@@ -156,6 +157,7 @@ export async function chargerAujourdhui(
     indexation,
     depenses,
     etalonnage,
+    ...(valeurs === undefined ? {} : { valeurs }),
   });
 }
 
