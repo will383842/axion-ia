@@ -13,6 +13,7 @@ import {
   MOTIF_MAX_CARACTERES,
   demanderDerogation,
   resumeDerogation,
+  retirerDerogation,
 } from "@/server/content-gen/fact-check/derogation-reserves";
 import {
   controlerSurfacePublication,
@@ -43,6 +44,7 @@ import {
   annulerApprobationNonEnfilee,
   enqueuePublish,
   ERREUR_PUBLICATION_NON_ENFILEE,
+  estErreurRedisIndisponible,
 } from "@/server/content-gen/publication/enfiler-publication";
 import { requireAdmin } from "./_auth";
 import { ReviewAlreadyTransitionedError } from "./review-errors";
@@ -202,28 +204,52 @@ async function readReviewStatus(id: string): Promise<ReviewStatus | undefined> {
   return row?.status;
 }
 
+/** Erreurs déjà envoyées à Sentry : l'appelant qui les rattrape ne les renvoie pas une seconde fois. */
+const dejaSignalees = new WeakSet<object>();
+function signalerUneFois(
+  e: unknown,
+  contexte: Parameters<typeof Sentry.captureException>[1],
+): void {
+  if (typeof e === "object" && e !== null) {
+    if (dejaSignalees.has(e)) return;
+    dejaSignalees.add(e);
+  }
+  Sentry.captureException(e, contexte);
+}
+
 /**
  * Envoi raté après approbation : remet la fiche en attente (gardé sur reviewedAt), signale les
  * DEUX erreurs si la compensation échoue elle-même, et lève toujours `publication_non_enfilee`.
+ * `apresCompensation` ne s'exécute que si la fiche est bien revenue en attente.
  */
 async function annulerEtSignaler(
   e: unknown,
-  p: { id: string; userId: string; reviewedAt: Date; action: string },
+  p: {
+    id: string;
+    userId: string;
+    reviewedAt: Date;
+    action: string;
+    apresCompensation?: () => Promise<void>;
+  },
 ): Promise<never> {
   try {
-    await annulerApprobationNonEnfilee(prisma, {
+    const compensee = await annulerApprobationNonEnfilee(prisma, {
       id: p.id,
       userId: p.userId,
       reviewedAt: p.reviewedAt,
     });
+    if (compensee && p.apresCompensation) await p.apresCompensation();
   } catch (e2) {
     Sentry.captureException(e2, {
       tags: { area: "content-gen", action: `${p.action}.compensation` },
       extra: { reviewQueueId: p.id },
     });
   }
-  Sentry.captureException(e, { tags: { area: "content-gen", action: p.action } });
-  throw new Error(ERREUR_PUBLICATION_NON_ENFILEE, { cause: e });
+  signalerUneFois(e, { tags: { area: "content-gen", action: p.action } });
+  const levee = new Error(ERREUR_PUBLICATION_NON_ENFILEE, { cause: e });
+  // Déjà signalée ci-dessus (cause comprise) : les `catch` englobants ne la renvoient pas.
+  dejaSignalees.add(levee);
+  throw levee;
 }
 
 export async function approveReview(id: string, notes?: string): Promise<void> {
@@ -270,9 +296,26 @@ export async function approveReview(id: string, notes?: string): Promise<void> {
     });
     revalidatePath(adminBase());
   } catch (e) {
-    Sentry.captureException(e, { tags: { area: "content-gen", action: "approveReview" } });
+    signalerUneFois(e, { tags: { area: "content-gen", action: "approveReview" } });
     throw e;
   }
+}
+
+/** Retire de la sortie du job la marque posée par une approbation annulée. Vrai si elle a été retirée. */
+async function retirerMarqueDerogation(
+  jobId: string,
+  marque: { par: string; le: string },
+): Promise<boolean> {
+  return prisma.$transaction(async (tx) => {
+    const frais = await tx.contentGenJob.findUnique({
+      where: { id: jobId },
+      select: { outputJsonRaw: true },
+    });
+    const sans = retirerDerogation(frais?.outputJsonRaw, marque);
+    if (!sans) return false;
+    await tx.contentGenJob.update({ where: { id: jobId }, data: { outputJsonRaw: sans as never } });
+    return true;
+  });
 }
 
 /**
@@ -372,6 +415,28 @@ export async function approveReviewMalgreReserves(
         userId: session.userId,
         reviewedAt: maintenant,
         action: "approveReviewMalgreReserves.enqueue",
+        // La fiche est revenue en attente : la marque de dérogation ne doit pas y survivre, sinon une
+        // approbation ordinaire de la même personne, sur le même texte, la ferait honorer par le worker.
+        apresCompensation: async () => {
+          const retire = await retirerMarqueDerogation(review.job.id, {
+            par: derogation.par,
+            le: derogation.le,
+          });
+          await logActivity({
+            session,
+            action: "content-gen.review.approve-malgre-reserves.annule",
+            targetType: "ReviewQueue",
+            targetId: UUID_JOURNAL.test(id) ? id : null,
+            changes: {
+              reviewId: id,
+              jobId: review.job.id,
+              raison: ERREUR_PUBLICATION_NON_ENFILEE,
+              marqueRetiree: retire,
+              userId: session.userId,
+              le: new Date().toISOString(),
+            },
+          });
+        },
       });
     }
     await logActivity({
@@ -394,7 +459,7 @@ export async function approveReviewMalgreReserves(
     });
     revalidatePath(adminBase());
   } catch (e) {
-    Sentry.captureException(e, {
+    signalerUneFois(e, {
       tags: { area: "content-gen", action: "approveReviewMalgreReserves" },
     });
     throw e;
@@ -480,7 +545,8 @@ export async function bulkApproveReviews(
     // compte RÉEL d'approbations, pas le nombre de candidats.
     let approved = 0;
     const failures: string[] = [];
-    for (const r of candidates) {
+    let redisHs = false;
+    for (const [rang, r] of candidates.entries()) {
       try {
         const reviewedAt = new Date();
         const res = await prisma.reviewQueue.updateMany({
@@ -508,10 +574,17 @@ export async function bulkApproveReviews(
       } catch (e) {
         // L'enqueue a échoué : la fiche est revenue en attente (compensation ci-dessus).
         failures.push(r.id);
-        Sentry.captureException(e, {
+        // Déjà signalée par `annulerEtSignaler` : pas de second envoi pour la même erreur.
+        signalerUneFois(e, {
           tags: { area: "content-gen", action: "bulkApproveReviews.item" },
           extra: { reviewQueueId: r.id },
         });
+        // Redis absent ou muet : insister coûterait 8 s par fiche. On s'arrête, le reste reste en attente.
+        if (estErreurRedisIndisponible(e)) {
+          redisHs = true;
+          for (const reste of candidates.slice(rang + 1)) failures.push(reste.id);
+          break;
+        }
       }
     }
     if (failures.length > 0) {
@@ -528,13 +601,14 @@ export async function bulkApproveReviews(
         count: approved,
         selected: candidates.length,
         failed: failures.length,
+        arretRedis: redisHs,
         skippedForHumanReview: ecartees,
       },
     });
     revalidatePath(adminBase());
     return { approved };
   } catch (e) {
-    Sentry.captureException(e, { tags: { area: "content-gen", action: "bulkApproveReviews" } });
+    signalerUneFois(e, { tags: { area: "content-gen", action: "bulkApproveReviews" } });
     throw e;
   }
 }
@@ -728,13 +802,14 @@ export async function promoteToTier1(id: string): Promise<void> {
   // ou `approved` (déjà passé par tier-2). Ne pas autoriser depuis rejected /
   // needs_edits / promoted_t1.
   try {
+    const reviewedAt = new Date();
     const result = await prisma.reviewQueue.updateMany({
       where: { id, status: { in: ["pending", "approved"] } },
       data: {
         status: "promoted_t1",
         reviewedBy: session.userId,
-        reviewedAt: new Date(),
-        promotedToTier1At: new Date(),
+        reviewedAt,
+        promotedToTier1At: reviewedAt,
       },
     });
     if (result.count === 0) {
@@ -755,11 +830,13 @@ export async function promoteToTier1(id: string): Promise<void> {
     } catch (e) {
       // Pas de fiche « promue » sans publication : retour en attente (si intacte), job en relecture.
       try {
-        await prisma.reviewQueue.updateMany({
-          where: { id, status: "promoted_t1", reviewedBy: session.userId },
+        // Gardé sur reviewedAt : une fiche re-promue entre-temps n'est pas défaite, et le job ne
+        // repasse en relecture que si une ligne a réellement changé.
+        const remise = await prisma.reviewQueue.updateMany({
+          where: { id, status: "promoted_t1", reviewedBy: session.userId, reviewedAt },
           data: { status: "pending", reviewedBy: null, reviewedAt: null, promotedToTier1At: null },
         });
-        if (review) {
+        if (remise.count > 0 && review) {
           await prisma.contentGenJob.update({
             where: { id: review.jobId },
             data: { status: "needs_review" },
@@ -782,7 +859,7 @@ export async function promoteToTier1(id: string): Promise<void> {
     });
     revalidatePath(adminBase());
   } catch (e) {
-    Sentry.captureException(e, { tags: { area: "content-gen", action: "promoteToTier1" } });
+    signalerUneFois(e, { tags: { area: "content-gen", action: "promoteToTier1" } });
     throw e;
   }
 }
