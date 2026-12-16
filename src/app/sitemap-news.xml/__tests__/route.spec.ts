@@ -99,7 +99,7 @@ describe("sitemap-news.xml · PRESS_RELEASES merge (P1-18 fix)", () => {
     const body = await res.text();
     expect(body).toContain("/fr/presse/annonce-fresh-2026");
     expect(body).toContain("<news:title>Annonce fresh aujourd&apos;hui</news:title>");
-    expect(body).toContain("<news:name>Axion-IA</news:name>");
+    expect(body).toContain("<news:name>Axion-IA.com</news:name>");
     expect(body).toContain("<news:language>fr</news:language>");
   });
 

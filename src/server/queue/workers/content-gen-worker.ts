@@ -1328,7 +1328,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
       await logStep(
         contentGenJobId,
         "hero_image_pending",
-        "Aucune image-bank match — Article.featuredImage restera null (Will assigne via admin)",
+        "Pas de photo (charte v3.4) — Article.featuredImage reste vide, la page affiche l'illustration de sa rubrique",
         { vertical: campaignSectorForHero ?? null },
       );
     }
@@ -1731,7 +1731,9 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     // poids. Une anomalie envoie en relecture avec le motif (libellé + détail de la barrière, donc
     // journal et file de relecture) ; jamais de refus. Seulement quand une hero était attendue
     // (mot-clé de recherche d'image), jamais sur les contenus déjà en ligne.
-    if (controleImageHeroActif() && (hero || (!heroFromRss && heroKeyword))) {
+    // Plus de photo posée par le générateur (charte v3.4) : l'absence d'image n'est plus un défaut.
+    // Si une hero existe quand même (circuit de retour arrière), elle est contrôlée.
+    if (controleImageHeroActif() && hero) {
       try {
         const barriereImage = barriereImageHero(
           await controlerImageHero({ image: hero?.url ?? null, origine: SITE_URL }),
