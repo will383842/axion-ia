@@ -4,7 +4,12 @@
 
 import { FormulaireAction } from "@/components/admin/content-gen/FormulaireAction";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
-import { updatePolicies } from "@/server/actions/content-gen/policies";
+import {
+  updatePolicies,
+  updateVolumeBudget,
+  type LigneVolumeBudget,
+  type VolumeBudget,
+} from "@/server/actions/content-gen/policies";
 
 interface PoliciesConfig {
   rssAutoPublishMinScore: number;
@@ -21,9 +26,33 @@ interface PoliciesConfig {
 
 interface Props {
   cfg: PoliciesConfig;
+  volume: VolumeBudget;
+  adminPrefix: string;
 }
 
-export function PoliciesV2({ cfg }: Props): React.ReactElement {
+function Applique({
+  ligne,
+  unite,
+  repli,
+}: {
+  ligne: LigneVolumeBudget;
+  unite: string;
+  repli: string;
+}): React.ReactElement {
+  const valeur = ligne.appliquee === null ? repli : `${ligne.appliquee}${unite}`;
+  return (
+    <p className="admin-hint">
+      Appliqué en ce moment : <strong>{valeur}</strong> — bridé par {ligne.brideur}.
+    </p>
+  );
+}
+
+function nombreOuNull(brut: FormDataEntryValue | null): number | null {
+  const t = typeof brut === "string" ? brut.trim().replace(",", ".") : "";
+  return t === "" ? null : Number(t);
+}
+
+export function PoliciesV2({ cfg, volume, adminPrefix }: Props): React.ReactElement {
   async function save(formData: FormData) {
     "use server";
     return updatePolicies({
@@ -40,12 +69,98 @@ export function PoliciesV2({ cfg }: Props): React.ReactElement {
     });
   }
 
+  async function saveVolume(formData: FormData) {
+    "use server";
+    return updateVolumeBudget({
+      generation: nombreOuNull(formData.get("generation")),
+      publication: nombreOuNull(formData.get("publication")),
+      budgetUsd: nombreOuNull(formData.get("budgetUsd")),
+    });
+  }
+
   return (
     <AdminPageShell>
       <AdminPageHeader
         title="Règles de publication"
         description="Publication automatique, seuils de score, plafonds des flux RSS, seuils de plagiat et durée de conservation des contenus de troisième niveau."
       />
+
+      <AdminCard>
+        <h2 className="admin-card-title">Volume et budget par jour</h2>
+        <p className="admin-hint">
+          Réglez ici le rythme du générateur, sans toucher au serveur. Champ vide = le réglage
+          habituel s’applique. Quand plusieurs limites existent, la plus basse gagne.
+        </p>
+        <FormulaireAction action={saveVolume} messageSucces="Volume et budget enregistrés.">
+          <div className="admin-field">
+            <label htmlFor="generation" className="admin-label">
+              Articles générés par jour (1 à 1000)
+            </label>
+            <input
+              id="generation"
+              name="generation"
+              type="number"
+              min="1"
+              max="1000"
+              step="1"
+              defaultValue={volume.generation.saisie ?? ""}
+              placeholder={`Habituel : ${volume.valeurDefaut.generation}`}
+              className="admin-input"
+            />
+            <Applique ligne={volume.generation} unite=" articles" repli="—" />
+          </div>
+          <div className="admin-field">
+            <label htmlFor="publication" className="admin-label">
+              Publications par jour (1 à 1000)
+            </label>
+            <input
+              id="publication"
+              name="publication"
+              type="number"
+              min="1"
+              max="1000"
+              step="1"
+              defaultValue={volume.publication.saisie ?? ""}
+              placeholder="Habituel : montée en charge automatique"
+              className="admin-input"
+            />
+            <Applique
+              ligne={volume.publication}
+              unite=" publications"
+              repli="montée en charge automatique"
+            />
+          </div>
+          <div className="admin-field">
+            <label htmlFor="budgetUsd" className="admin-label">
+              Budget du générateur par jour, en dollars (1 à 1000)
+            </label>
+            <input
+              id="budgetUsd"
+              name="budgetUsd"
+              type="number"
+              min="1"
+              max="1000"
+              step="0.5"
+              defaultValue={volume.budgetUsd.saisie ?? ""}
+              placeholder={`Habituel : ${volume.valeurDefaut.budgetUsd}`}
+              className="admin-input"
+            />
+            <Applique ligne={volume.budgetUsd} unite=" $" repli="—" />
+          </div>
+          <p className="admin-hint">
+            Rappel : les plafonds de dépense propres à Claude (jour et mois) se règlent dans{" "}
+            <a className="underline" href={`/fr/${adminPrefix}/content-gen/settings/providers`}>
+              l’écran des fournisseurs
+            </a>{" "}
+            et s’ajoutent à ce budget : la limite la plus basse arrête la génération.
+          </p>
+          <div className="admin-filters-actions">
+            <button type="submit" className="admin-button">
+              Enregistrer le volume et le budget
+            </button>
+          </div>
+        </FormulaireAction>
+      </AdminCard>
 
       <AdminCard>
         <FormulaireAction action={save} messageSucces="Réglages enregistrés.">
