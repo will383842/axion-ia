@@ -1894,6 +1894,24 @@ export async function bootRepeatableJobs(): Promise<void> {
     );
   }
 
+  // ── P-dc-6 (b, c) — vigie des offres d'emploi, lecture seule ─────────────
+  // (b) le 1er du mois 06:00 UTC : offres vivier sans validThrough, non mises à jour depuis 30
+  // jours ; (c) chaque jour 06:20 UTC : URL du plan carrières contre JobPosting émis. Les deux
+  // passages ne font rien sans JSONLD_VALIDATEUR_ENABLED=true côté worker, et ne modifient rien.
+  if (vivierCronsQueue) {
+    for (const [type, pattern, jobId] of [
+      ["offres-vivier-perimees", "0 6 1 * *", "offres-vivier-perimees-cron"],
+      ["plan-contre-jobposting", "20 6 * * *", "plan-contre-jobposting-cron"],
+    ] as const) {
+      await vivierCronsQueue.removeRepeatable(type, { pattern }, jobId);
+      await vivierCronsQueue.add(
+        type,
+        { type, tick: new Date().toISOString() },
+        { repeat: { pattern }, jobId },
+      );
+    }
+  }
+
   // ── Lot L2 — guide IA : rattrapage horaire + sentinelle quotidienne ──────
   // Rattrapage à la 7ᵉ minute de chaque heure (hors des créneaux ronds déjà
   // chargés). Sentinelle à 06:40 UTC : après la nuit, avant la journée de Will.

@@ -33,7 +33,21 @@ export const VIVIER_CRONS_QUEUE_NAME = "vivier-crons";
 
 export type { VivierCronJobData, VivierCronJobType };
 
-async function processJob(_job: Job<VivierCronJobData>): Promise<void> {
+async function processJob(job: Job<VivierCronJobData>): Promise<void> {
+  // P-dc-6 : vigie des offres d'emploi (lecture seule, sous JSONLD_VALIDATEUR_ENABLED).
+  if (job.data.type === "offres-vivier-perimees") {
+    const { controlerOffresVivierPerimees } = await import("@/lib/seo/offres-vigie");
+    await controlerOffresVivierPerimees();
+    return;
+  }
+  if (job.data.type === "plan-contre-jobposting") {
+    const { compterPlanContreJobPosting } = await import("@/lib/seo/offres-vigie");
+    // Lecture « mission freelance » (domaine Qualiopi) volontairement non injectée ici : le
+    // cloisonnement l'interdit au worker. Le compteur lit donc une mission freelance sans ville
+    // comme une offre classique (écart connu, limité à ces missions).
+    await compterPlanContreJobPosting();
+    return;
+  }
   // 🔴 Import PARESSEUX, et non en tête de fichier. `server/vivier/stock`
   // dépend de `queues.ts` (pour mettre les emails en file), et `queues.ts` est
   // importé par toute Server Action : un import statique ici recréerait un

@@ -322,7 +322,8 @@ export type EmailJobName =
  * test sans rapport (`api/calendly/client-event`), qui passait avant.
  * Déclarer les types dans ce module partagé supprime l'arête, donc le cycle.
  */
-export type VivierCronJobType = "integrate-stock";
+export type VivierCronJobType =
+  "integrate-stock" | "offres-vivier-perimees" | "plan-contre-jobposting";
 
 export interface VivierCronJobData {
   readonly type?: VivierCronJobType;
