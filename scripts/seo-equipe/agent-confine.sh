@@ -83,6 +83,14 @@ preparer() {
   if [ -d /opt/hostedtoolcache ]; then
     sudo -n chmod -R go-w /opt/hostedtoolcache || return 1
   fi
+  # Dossiers du PATH du runner (et /usr/local/bin, lu par l'agent) : l'image en laisse d'inscriptibles par tous.
+  local d IFS_AVANT="$IFS"
+  IFS=':'
+  for d in $PATH /usr/local/bin; do
+    [ -d "$d" ] || continue
+    sudo -n find -H "$d" -maxdepth 1 ! -type l -perm /022 -exec chmod go-w {} + >/dev/null 2>&1
+  done
+  IFS="$IFS_AVANT"
   echo "Confinement préparé."
 }
 
@@ -137,10 +145,11 @@ verifier() {
   "${COMME_AGENT[@]}" /usr/bin/test -x "$RUNNER_TEMP" && ko "l'agent peut traverser RUNNER_TEMP."
   "${COMME_AGENT[@]}" /usr/bin/ls -- "$RUNNER_TEMP" >/dev/null 2>&1 && ko "l'agent peut lister RUNNER_TEMP."
 
-  # Fuite d'environnement : une variable canari et aucun nom sensible ne doivent passer au compte.
+  # Fuite d'environnement (les deux variables de cache d'outils viennent de /etc/environment, sans valeur secrète) : une variable canari et aucun nom sensible ne doivent passer au compte.
   local env_vu fuites
   env_vu="$(AXION_CANARI_CONFINEMENT=fuite "${COMME_AGENT[@]}" /usr/bin/env 2>/dev/null)" || ko "env sous $U impossible."
-  fuites="$(printf '%s\n' "$env_vu" | grep -Eo '^(AXION_CANARI|GITHUB_|RUNNER_|ACTIONS_|SEO_EQUIPE|ANTHROPIC|PLAFOND)[A-Za-z0-9_]*' | tr '\n' ' ')"
+  fuites="$(printf '%s\n' "$env_vu" | grep -Eo '^(AXION_CANARI|GITHUB_|RUNNER_|ACTIONS_|SEO_EQUIPE|ANTHROPIC|PLAFOND)[A-Za-z0-9_]*' |
+    grep -vxE 'RUNNER_TOOL_CACHE|ACTIONS_RUNNER_ACTION_ARCHIVE_CACHE' | tr '\n' ' ')"
   if [ -n "$fuites" ]; then
     ko "l'environnement du runner fuit vers l'agent (noms seulement) : $fuites"
   fi
