@@ -28,6 +28,7 @@ import { buildLocalBusinessSameAsFR } from "@/lib/seo/local-citations";
 import { SITE_URL } from "@/lib/site-url";
 import { OG_IMAGE_LARGEUR, OG_IMAGE_HAUTEUR } from "@/lib/og-format";
 import { surchargeOgPour } from "@/server/seo/og-overrides";
+import { IMAGES_VERSION } from "@/lib/images/cache";
 import { PRIX_PUBLICS_AFFICHES } from "@/content/pricing";
 import { buildOffresOrganisation } from "@/lib/seo/organisation-offres";
 export { SITE_URL };
@@ -423,7 +424,12 @@ export async function buildProductMetadata({
   // For pages that need a custom static OG (homepage), pass `ogImage`.
   const resolvedOgImage =
     ogImageEffectif ??
-    urlOgParDefaut({ title: ogTitreEffectif, accent: ogAccent, eyebrow: ogEyebrowEffectif });
+    urlOgParDefaut({
+      title: ogTitreEffectif,
+      accent: ogAccent,
+      eyebrow: ogEyebrowEffectif,
+      path,
+    });
   // Dimensions déclarées aux réseaux sociaux (`og:image:width` / `height`).
   //
   // 🔴 Recensement OG 2026-08-17 — ces deux nombres étaient écrits en dur à
@@ -582,20 +588,36 @@ export async function buildProductMetadata({
 }
 
 /**
- * URL de la carte d'aperçu dynamique `/api/og` (titre, accent et surtitre
- * facultatifs). Source unique du calcul : `buildProductMetadata` l'appelle, et
- * les pages qui déclarent leur `primaryImageOfPage` en JSON-LD s'en servent
- * pour pointer vers la même image que l'aperçu social.
+ * URL de la carte d'aperçu par défaut d'une page : `/api/og/carte/page/<chemin sans locale>`.
+ * Déterministe, sans signature ni clé : le rôle et le titre sont résolus côté serveur par la route
+ * (`src/lib/seo/carte-par-chemin.ts`), jamais lus dans l'URL. Chemin inconnu : carte neutre.
+ */
+export function urlCarteParDefaut(path: string): string {
+  const chemin = (path.split("?")[0] ?? "").split("#")[0] ?? "";
+  const propre = chemin.replace(/\/+$/, "");
+  return `${SITE_URL}/api/og/carte/page${propre.startsWith("/") ? propre : ""}?v=${IMAGES_VERSION}`;
+}
+
+/**
+ * URL de la carte d'aperçu d'une page. Avec `path` (chemin sans locale) : carte du système
+ * d'images (`/api/og/carte/page/…`). Sans `path` : ancienne carte dynamique `/api/og` (titre,
+ * accent et surtitre facultatifs), gardée pour les URL déjà émises. Source unique du calcul :
+ * `buildProductMetadata` l'appelle, et les pages qui déclarent leur `primaryImageOfPage` en
+ * JSON-LD s'en servent pour pointer vers la même image que l'aperçu social.
  */
 export function urlOgParDefaut({
   title,
   eyebrow,
   accent,
+  path,
 }: {
   title: string;
   eyebrow?: string | undefined;
   accent?: string | undefined;
+  /** Chemin sans préfixe de locale. */
+  path?: string | undefined;
 }): string {
+  if (path !== undefined) return urlCarteParDefaut(path);
   return (
     `${SITE_URL}/api/og?title=${encodeURIComponent(title)}` +
     `${accent ? `&accent=${accent}` : ""}` +

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { partageCarte } from "@/lib/images/cartes";
 import { DELAI_RAPPORT_JOURS_OUVRES } from "@/content/journee-ia-commun";
 import { EncartEnVideo } from "@/components/videos/EncartEnVideo";
 import { setRequestLocale } from "next-intl/server";
@@ -74,6 +75,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         loc === "fr"
           ? "Audit IA de votre PME : où l’IA vous fait gagner du temps, par quoi commencer, à quel coût. Le point de départ : la Journée IA, dans vos locaux."
           : "Enterprise AI audit across France: we map where AI saves you time and money, and you leave with a costed, prioritised action plan.",
+      ...partageCarte("audit-ia", SITE_URL),
     })),
     title: { absolute: titleStr },
   };

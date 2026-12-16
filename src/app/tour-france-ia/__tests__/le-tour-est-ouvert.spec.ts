@@ -26,9 +26,11 @@
  * proxy comme texte — le proxy entier (Auth.js, next-intl) n'est pas exécuté ici.
  */
 
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { altCarte } from "@/lib/images/cartes";
 
 import { MOTS_INTERDITS } from "./mots-interdits";
 
@@ -83,24 +85,6 @@ function fichiers(dossier: string): string[] {
 }
 
 const JETON = "jeton-de-test-qui-n-est-pas-celui-de-la-prod";
-
-/** Lit largeur × hauteur dans le premier marqueur SOF d'un JPEG. */
-function dimensionsJpeg(octets: Buffer): { largeur: number; hauteur: number } | null {
-  let i = 2;
-  while (i + 9 < octets.length) {
-    if (octets[i] !== 0xff) {
-      i += 1;
-      continue;
-    }
-    const marqueur = octets[i + 1] as number;
-    // SOF0..SOF15, hors DHT (C4), JPG (C8) et DAC (CC).
-    if (marqueur >= 0xc0 && marqueur <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marqueur)) {
-      return { hauteur: octets.readUInt16BE(i + 5), largeur: octets.readUInt16BE(i + 7) };
-    }
-    i += 2 + octets.readUInt16BE(i + 2);
-  }
-  return null;
-}
 
 describe("🔑 l'interrupteur", () => {
   it("le Tour est ÉTEINT (page répondant par 301 vers /fr/journee-ia), sous /tour-france-ia", () => {
@@ -372,16 +356,13 @@ describe("🔴 la landing ouverte : indexable, canonique, partageable ; la page 
     expect(ld).toContain(`${"/tour-france-ia"}#webpage`);
   });
 
-  it("l'image de partage est servie par convention de fichier (1200×630)", () => {
-    for (const nom of ["opengraph-image.jpg", "twitter-image.jpg"]) {
-      const taille = statSync(join(RACINE, "src/app/tour-france-ia", nom)).size;
-      expect(taille, nom).toBeGreaterThan(5_000);
-      const octets = readFileSync(join(RACINE, "src/app/tour-france-ia", nom));
-      expect(octets[0]).toBe(0xff);
-      expect(octets[1]).toBe(0xd8);
-      expect(dimensionsJpeg(octets), nom).toEqual({ largeur: 1200, hauteur: 630 });
+  it("l'image de partage est la carte « événement » du système d'images (plus de fichier jpg)", () => {
+    const page = lire("src/app/tour-france-ia/page.tsx");
+    expect(page).toContain('partageCarte("tour-france-ia", SITE_URL)');
+    for (const nom of ["opengraph-image", "twitter-image"]) {
+      expect(existsSync(join(RACINE, "src/app/tour-france-ia", `${nom}.jpg`)), nom).toBe(false);
     }
-    expect(lire("src/app/tour-france-ia/opengraph-image.alt.txt").trim().length).toBeGreaterThan(0);
+    expect(altCarte("tour-france-ia")).toMatch(/^Axion-IA\.com, Dans toute la France/);
   });
 
   it("/fr/appel/tour-france-ia reste noindex", () => {
@@ -804,7 +785,7 @@ describe("🔴 le nom « Tour France IA » et l'adresse /tour-france-ia (correct
     expect(NOM_DU_TOUR).toBe("Tour France IA");
     expect(HEROS.surtitre).toBe("Le Tour France IA arrive dans votre ville");
     expect(META.titre).toMatch(/^Tour France IA dans votre ville/);
-    expect(META.imageAlt).toMatch(/^Tour France IA, organisé par Axion-IA/);
+    expect(altCarte("tour-france-ia")).toMatch(/Tour France IA/);
   });
 
   it("le repas de midi n'est dit nulle part ; le dîner du vendredi reste", () => {

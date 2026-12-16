@@ -141,6 +141,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       fr: `/implantations/${region.slug}/${ville.slug}`,
       en: `/locations/${region.slug}/${ville.slug}`,
     },
+    // Carte de partage propre à la ville (module d'images, rôle « ville »), 1200 × 675.
+    ogImage: `/api/og/ville/${ville.slug}`,
+    ogImageWidth: 1200,
+    ogImageHeight: 675,
+    ogImageAlt: `Axion-IA.com à ${ville.nameFr} : carte de France aux couleurs de la charte.`,
   });
   // Phasing indexation (Will 2026-05-28) — inchangé : une ville n'est `index:true` que si
   // elle a un contenu rédigé ET qu'elle est dans la cohorte indexable du jour. Sinon

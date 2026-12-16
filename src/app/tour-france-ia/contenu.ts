@@ -131,15 +131,6 @@ export const META = {
     "Une journée offerte dans votre entreprise : audit + formation IA de votre équipe. 5 entreprises retenues par ville.",
   /** Chemin canonique (sans barre finale : `trailingSlash` est faux sur tout le site). */
   chemin: TOUR_PREFIX,
-  /**
-   * Image de partage 1200 × 630 : `opengraph-image.jpg` et `twitter-image.jpg` de ce
-   * dossier (convention de FICHIER — elle seule l'emporte sur `src/app/opengraph-image.tsx`,
-   * qui s'appliquerait sinon à toutes les routes). Texte alternatif : `*.alt.txt`,
-   * qui décrit l'image telle qu'elle est (le H1 et « audit offert, formation offerte »).
-   */
-  image: `${TOUR_PREFIX}/opengraph-image.jpg`,
-  imageAlt:
-    "Tour France IA, organisé par Axion-IA : sur fond clair ivoire aux couleurs d’Axion-IA, « Vous entendez parler d’IA partout et ne savez plus par où commencer ? Nous, si. » Audit offert, formation de 4 h offerte, de la TPE à l’ETI.",
 } as const;
 
 /** L'en-tête du tunnel : le logo, et c'est tout (le bouton porte `LIBELLE_CTA_COURT`). */
@@ -353,7 +344,6 @@ export function toutLeTexte(): string {
     texteDesConditions(),
     META.titre,
     META.description,
-    META.imageAlt,
     ...Object.values(ENTETE),
     HEROS.friseTitre,
     DEFINITION,
