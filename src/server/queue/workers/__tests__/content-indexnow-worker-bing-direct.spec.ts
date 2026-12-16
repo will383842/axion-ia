@@ -59,7 +59,6 @@ describe("content-indexnow-worker : Bing direct", () => {
   });
 
   it("appelle signalerAuxMoteurs avec bing: « toujours » même si Yandex accepte", async () => {
-    const { startIndexNowWorker } = await import("../content-indexnow-worker");
     startIndexNowWorker();
     expect(hoisted.processeur).toBeTypeOf("function");
     await hoisted.processeur!({
