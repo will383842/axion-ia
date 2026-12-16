@@ -87,6 +87,8 @@ import {
   decisionGardeFactCheck,
   resumerViolations,
 } from "@/server/content-gen/quality/barrieres-publication";
+import { couperAuMot, preparerMetas } from "@/server/content-gen/quality/metas-publication";
+import { lireMetasPrises } from "@/server/content-gen/quality/metas-publication-io";
 import { financementPublicAutoriseAujourdhui } from "@/server/content-gen/quality/doctrine-check";
 // Refonte 2026-06-22 — liens internes profonds article->article (best-effort).
 import { injectDeepArticleLinks } from "@/server/content-gen/links/inject-deep-links";
@@ -751,17 +753,44 @@ async function executePublishPipeline(
   // 2026-06-25 : un LLM produisant un metaDescription > 160 car faisait crasher
   // tout le publish (P2000 « value too long ») → article jamais publié. Dernière
   // ligne de défense couvrant TOUS les content types, quel que soit le prompt.
-  const truncate = (s: string, max: number): string =>
-    s.length <= max ? s : s.slice(0, max).trimEnd();
-  const title = truncate(typeof output.title === "string" ? output.title : "Sans titre", 255);
-  const metaTitle = truncate(
-    typeof output.metaTitle === "string" ? output.metaTitle : title.slice(0, 70),
-    70,
+  // Audit SEO/GEO P5 : coupe à la limite de mot, mot-clé du metaTitle et unicité (corrections sûres
+  // seulement, le reste est journalisé). Lecture seule des autres articles ; jamais bloquant.
+  const inputPayloadMetas = cgJob.inputPayload as Record<string, unknown> | null;
+  const motCleMetas =
+    typeof inputPayloadMetas?.primaryKeyword === "string" ? inputPayloadMetas.primaryKeyword : null;
+  const metasBrutes = {
+    title: typeof output.title === "string" ? output.title : "Sans titre",
+    metaTitle: typeof output.metaTitle === "string" ? output.metaTitle : "",
+    metaDescription: typeof output.metaDescription === "string" ? output.metaDescription : "",
+    directAnswer: typeof output.directAnswer === "string" ? output.directAnswer : null,
+    motCle: motCleMetas,
+  };
+  const metasPrises = existingArticle
+    ? undefined
+    : await lireMetasPrises({
+        titres: [metasBrutes.title],
+        metaTitres: [metasBrutes.metaTitle, metasBrutes.title.slice(0, 70)],
+        metaDescriptions: [
+          metasBrutes.metaDescription,
+          couperAuMot(metasBrutes.directAnswer ?? "", 160),
+        ],
+      }).catch(() => undefined);
+  const metas = preparerMetas(
+    metasBrutes,
+    metasPrises ?? { titres: new Set(), metaTitres: new Set(), metaDescriptions: new Set() },
   );
-  const metaDescription = truncate(
-    typeof output.metaDescription === "string" ? output.metaDescription : "",
-    160,
-  );
+  const { title, metaTitle, metaDescription } = metas;
+  if (metas.corrections.length > 0 || metas.restes.length > 0) {
+    await logStep(
+      cgJob.id,
+      "validation",
+      `Métas : ${[...metas.corrections, ...metas.restes].join(" ; ")}`,
+      {
+        metas_corrections: metas.corrections,
+        metas_restes: metas.restes,
+      },
+    );
+  }
   // Faits AVANT mise en ligne (audit G7, M6, M10) : lien hors catalogue, reprise de la source RSS,
   // chiffre sans source. Module à part ; remplace `output.bodyHtml` si des phrases sont retirées.
   if (
