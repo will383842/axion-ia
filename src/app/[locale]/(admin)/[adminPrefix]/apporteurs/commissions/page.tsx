@@ -315,7 +315,10 @@ export default async function CommissionsApporteursPage({ params, searchParams }
         </AdminBloc>
       ) : null}
 
-      <AdminBloc teinte="terracotta" titre={`Virements à faire (${virements.length})`}>
+      <AdminBloc
+        teinte="terracotta"
+        titre={`Virements à faire (${virements.length} · ${euros(virements.reduce((t, v) => t + v.totalCents, 0))})`}
+      >
         {virements.length === 0 ? (
           <p className="text-[color:var(--color-admin-fg-muted)]">
             Aucun virement en attente : chaque commission est facturée dès que le client a payé.
@@ -330,6 +333,14 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                   apporteurId={v.apporteurId}
                   numero={v.numero}
                   montant={euros(v.totalCents)}
+                  attenduCents={v.totalCents}
+                  echeance={dateFr(
+                    etatEcheances(v.emissionAt, maintenant, v.paiementIntegralAt).echeance,
+                  )}
+                  echeanceDepassee={
+                    etatEcheances(v.emissionAt, maintenant, v.paiementIntegralAt).echeanceDepassee
+                  }
+                  siren={v.siren}
                   fin4Exigee={controleFin4 || e?.precedentFin4 != null}
                   compteFin4={e?.compteFin4 ?? null}
                   precedentFin4={e?.precedentFin4 ?? null}
