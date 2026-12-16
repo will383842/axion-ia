@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   PLAFOND_SECURITE_PAR_DEFAUT,
   calculerPlafondSecurite,
+  pasRelevementDepuisConfig,
   plafondDepuisCapGeneration,
   reglagePlafondDepuisConfig,
 } from "../plafond-securite";
@@ -48,7 +49,7 @@ describe("plafond de sécurité = minimum de toutes les limites", () => {
     expect(reglagePlafondDepuisConfig({ plafondJour: null }).plafondJour).toBe(
       PLAFOND_SECURITE_PAR_DEFAUT,
     );
-    for (const v of ["0", "99", -1, NaN, Infinity]) {
+    for (const v of ["0", "cent", -1, NaN, Infinity]) {
       expect(reglagePlafondDepuisConfig({ plafondJour: v }).plafondJour).toBe(0);
     }
   });
@@ -106,5 +107,43 @@ describe("B17 branché sur le plafond (point final)", () => {
         .action,
     ).toBe("inerte");
     expect(spy).not.toHaveBeenCalled();
+  });
+});
+
+describe("B1 — nombres écrits en texte, pas de relèvement réglable", () => {
+  it('"100" se lit 100 (et non 0 = pause)', () => {
+    expect(reglagePlafondDepuisConfig({ plafondJour: "100" }).plafondJour).toBe(100);
+    expect(reglagePlafondDepuisConfig({ plafondJour: " 20 " }).plafondJour).toBe(20);
+  });
+  it("un texte illisible reste en pause (échec fermé), jamais un relèvement", () => {
+    for (const v of ["cent", "", "-5", "1e3", "20 articles"]) {
+      expect(reglagePlafondDepuisConfig({ plafondJour: v }).plafondJour).toBe(0);
+    }
+  });
+  it("les autres réglages et le cap de génération lisent aussi le texte", () => {
+    const r = reglagePlafondDepuisConfig({
+      plafondJour: 100,
+      capaciteRelectureJour: "15",
+      budgetJourUsd: "10",
+      coutParContenuUsd: "0.5",
+    });
+    expect(r.capaciteRelectureJour).toBe(15);
+    expect(r.budgetJourUsd).toBe(10);
+    expect(r.coutParContenuUsd).toBe(0.5);
+    expect(plafondDepuisCapGeneration({ maxPerDay: "20" })).toBe(20);
+  });
+  it("plafond fixé explicitement à 20 : le plafond du jour vaut 20", () => {
+    expect(
+      calculerPlafondSecurite(reglagePlafondDepuisConfig({ plafondJour: "20" }), []).plafond,
+    ).toBe(20);
+  });
+  it("pas de relèvement : défaut 1, texte lu, borné, illisible = 1", () => {
+    expect(pasRelevementDepuisConfig({})).toBe(1);
+    expect(pasRelevementDepuisConfig(null)).toBe(1);
+    expect(pasRelevementDepuisConfig({ pasRelevement: 5 })).toBe(5);
+    expect(pasRelevementDepuisConfig({ pasRelevement: "5" })).toBe(5);
+    expect(pasRelevementDepuisConfig({ pasRelevement: 0 })).toBe(1);
+    expect(pasRelevementDepuisConfig({ pasRelevement: "x" })).toBe(1);
+    expect(pasRelevementDepuisConfig({ pasRelevement: 5000 })).toBe(100);
   });
 });
