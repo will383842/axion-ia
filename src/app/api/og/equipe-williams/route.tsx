@@ -5,6 +5,7 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { borner } from "@/lib/images/borne";
 import { imageFondateur } from "./gabarit";
 
 export const runtime = "nodejs";
@@ -21,12 +22,20 @@ const portraitSrc = `data:image/jpeg;base64,${portraitBuf.toString("base64")}`;
 const logoSrc = `data:image/svg+xml;base64,${logoBuf.toString("base64")}`;
 
 export async function GET() {
-  return new ImageResponse(imageFondateur({ portraitSrc, logoSrc }), {
+  const image = new ImageResponse(imageFondateur({ portraitSrc, logoSrc }), {
     width: 1200,
     height: 630,
     fonts: [
       { name: "Manrope", data: manropeB, weight: 700, style: "normal" },
       { name: "Manrope", data: manropeXB, weight: 800, style: "normal" },
     ],
+  });
+  // Borne de poids du système d'images : 300 Ko au plus (palette puis JPEG), même rendu, mêmes dimensions.
+  const { octets, typeMime } = await borner(Buffer.from(await image.arrayBuffer()));
+  return new Response(new Uint8Array(octets), {
+    headers: {
+      "Content-Type": typeMime,
+      "Cache-Control": image.headers.get("Cache-Control") ?? "public, max-age=31536000, immutable",
+    },
   });
 }

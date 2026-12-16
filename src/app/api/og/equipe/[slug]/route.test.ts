@@ -283,6 +283,27 @@ describe("GET /api/og/equipe/[slug]", () => {
     expect(r.status).toBe(200);
   });
 
+  it("poids : photo bruitée ou sans photo, au plus 300 Ko, type annoncé = format réel", async () => {
+    const bruit = Buffer.alloc(640 * 800 * 3);
+    for (let i = 0; i < bruit.length; i++) bruit[i] = (i * 2654435761) >>> 24;
+    const webp = await sharp(bruit, { raw: { width: 640, height: 800, channels: 3 } })
+      .webp({ quality: 90 })
+      .toBuffer();
+    writeFileSync(join(racine, `${J}-p640.webp`), webp);
+    m.findFirst.mockResolvedValue(ok);
+    const avecPhoto = await appel("camille-lyon");
+    m.findFirst.mockResolvedValue({ ...ok, photoUrl256: null, photoValideeAt: null });
+    const sansPhoto = await appel("camille-lyon");
+    for (const r of [avecPhoto, sansPhoto]) {
+      const buf = Buffer.from(await r.arrayBuffer());
+      expect(buf.length).toBeLessThanOrEqual(300 * 1024);
+      const meta = await sharp(buf).metadata();
+      expect([meta.width, meta.height]).toEqual([1200, 630]);
+      expect(r.headers.get("content-type")).toBe(`image/${meta.format}`);
+      expect(r.headers.get("cache-control")).toBe("public, max-age=300, s-maxage=300");
+    }
+  });
+
   it("gabarit : logo 112 px, cachet 156 px, aucune arche, aucun nombre", () => {
     const source = lireSource("route.tsx");
     expect(source).toContain("HAUTEUR_LOGO = 112");
