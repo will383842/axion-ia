@@ -40,7 +40,7 @@ export const CADENCES_MS: Readonly<Record<string, number>> = {
   // Maillage par lots (R9) : toutes les 4 h.
   liens: 5 * H,
   "ingestion-gsc-types": 24 * H,
-  "apparences-gsc": 7 * 24 * H,
+  "apparences-gsc": 24 * H,
   hote: 24 * H,
   "controle-images": 7 * 24 * H,
   "sources-site": 24 * H,

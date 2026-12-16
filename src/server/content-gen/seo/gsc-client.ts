@@ -439,6 +439,11 @@ export interface GscSearchAnalyticsParams {
   readonly requeteEquals?: string;
   /** Filtre `brandedClassification` (`equals` seul). Incompatible avec un filtre de requête. */
   readonly classificationEquals?: GscClassificationMarque;
+  /**
+   * Filtre exact sur une apparence (`searchAppearance equals`). L'API refuse `searchAppearance`
+   * comme dimension combinée à une autre : on la passe en filtre et on groupe par `date`.
+   */
+  readonly searchAppearanceEquals?: string;
 }
 
 export interface GscLotDeps {
@@ -550,6 +555,9 @@ export async function gscSearchAnalytics(
   if (params.pageEquals !== undefined && params.pageEquals.trim() === "") {
     return resultatVide("erreur", "Filtre de page vide refusé.");
   }
+  if (params.searchAppearanceEquals !== undefined && params.searchAppearanceEquals.trim() === "") {
+    return resultatVide("erreur", "Filtre d'apparence vide refusé.");
+  }
 
   const avecClassification =
     params.dimensions.includes("brandedClassification") ||
@@ -607,7 +615,7 @@ export async function gscSearchAnalytics(
     };
     if (params.aggregationType) corps["aggregationType"] = params.aggregationType;
     if (params.dataState) corps["dataState"] = params.dataState;
-    const filtres: Array<{ dimension: string; operator: "equals"; expression: string }> = [];
+    const filtres: Array<{ dimension: string; operator: string; expression: string }> = [];
     if (params.pageEquals !== undefined) {
       filtres.push({ dimension: "page", operator: "equals", expression: params.pageEquals });
     }
@@ -619,6 +627,13 @@ export async function gscSearchAnalytics(
         dimension: "brandedClassification",
         operator: "equals",
         expression: params.classificationEquals,
+      });
+    }
+    if (params.searchAppearanceEquals !== undefined) {
+      filtres.push({
+        dimension: "searchAppearance",
+        operator: "equals",
+        expression: params.searchAppearanceEquals,
       });
     }
     if (filtres.length > 0) corps["dimensionFilterGroups"] = [{ filters: filtres }];

@@ -10,6 +10,8 @@
  */
 import { classerCouverture } from "../ecran/indexation";
 import type { Totaux } from "../rapport";
+import { ajouterJours } from "../ingestion/dates";
+import type { ValeurApparences } from "../ingestion/apparences";
 import { PLANCHER_REQUETES_REFUS, SEUIL_PART_REFUS, type RefusRobot } from "../geo/robots-ia";
 
 /** Chute des affichages ou des clics Google (7 jours contre les 7 précédents), en proportion. */
@@ -304,6 +306,99 @@ export function alertesDesindexation(
       action:
         "Vérifier que la page n'est pas en « noindex » ni bloquée, puis demander une nouvelle indexation dans Search Console.",
     });
+  }
+  return sortie;
+}
+
+// ─── Apparences dans les résultats (P-gsc-3) ───────────────────────────────────
+
+/** Jours complets les plus récents comparés, et jours de référence qui les précèdent. */
+export const JOURS_APPARENCES_RECENTS = 3;
+export const JOURS_APPARENCES_REFERENCE = 14;
+/** Baisse relative (moyenne récente contre référence) à partir de laquelle on alerte. */
+export const SEUIL_BAISSE_APPARENCE = 0.2;
+/** Total d'affichages sur les 14 jours de référence, en dessous duquel une baisse n'est que du bruit. */
+export const PLANCHER_APPARENCE_BAISSE = 50;
+/** Même total, en dessous duquel même une disparition complète est ignorée. */
+export const PLANCHER_APPARENCE_DISPARITION = 20;
+
+const slug = (t: string): string =>
+  t
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+
+/**
+ * Chute d'un type de résultat enrichi (apparence) : moyenne des 3 derniers jours complets contre
+ * les mêmes jours de semaine des 2 semaines précédentes (moyenne des décalages -7 et -14, pour
+ * ne pas confondre un creux de week-end avec une chute), par type de recherche. Série = relevé 90 j final, complété et
+ * corrigé par le relevé court (`all`, jours incomplets déjà écartés). Un jour sans ligne vaut 0.
+ * Passage à 0 = grave ; référence sous le plancher ou donnée absente = silence.
+ */
+export function alertesApparences(valeur: ValeurApparences | null): Alerte[] {
+  const court = valeur?.court;
+  if (!valeur || !court) return [];
+  const j3 = ajouterJours(court.fin, -3);
+
+  const sortie: Alerte[] = [];
+  for (const [type, c] of Object.entries(court.types)) {
+    const l = valeur.types[type];
+    if (c.etat !== "ok" || !c.parDate || !l || l.etat !== "ok" || !l.parDate) continue;
+    // Fin des jours complets : avant le premier jour incomplet s'il est connu ; sinon dernier jour
+    // portant au moins une ligne (toutes apparences), repli à J-3 si rien de récent (disparition totale).
+    let dernier: string | null = null;
+    for (const x of c.lignes) if (x.date && (!dernier || x.date > dernier)) dernier = x.date;
+    const finComplet = court.premierJourIncomplet
+      ? ajouterJours(court.premierJourIncomplet, -1)
+      : dernier && dernier > j3 && dernier <= court.fin
+        ? dernier
+        : j3;
+    const debutRecents = ajouterJours(finComplet, -(JOURS_APPARENCES_RECENTS - 1));
+    const finRef = ajouterJours(debutRecents, -1);
+    const debutRef = ajouterJours(finRef, -(JOURS_APPARENCES_REFERENCE - 1));
+    if (debutRef < valeur.debut) continue;
+    const series = new Map<string, Map<string, number>>();
+    const poser = (ligne: { date: string | null; apparence: string; impressions: number }) => {
+      if (!ligne.date) return;
+      const m = series.get(ligne.apparence) ?? new Map<string, number>();
+      m.set(ligne.date, ligne.impressions);
+      series.set(ligne.apparence, m);
+    };
+    for (const x of l.lignes) if (x.date && x.date < court.debut) poser(x);
+    for (const x of c.lignes) poser(x);
+    for (const [apparence, jours] of series) {
+      const somme = (de: string, a: string): number => {
+        let t = 0;
+        for (let j = de; j <= a; j = ajouterJours(j, 1)) t += jours.get(j) ?? 0;
+        return t;
+      };
+      const cour = somme(debutRecents, finComplet) / JOURS_APPARENCES_RECENTS;
+      // Référence : mêmes jours de semaine, décalages -7 et -14 (moyenne par jour).
+      const ref =
+        (somme(ajouterJours(debutRecents, -7), ajouterJours(finComplet, -7)) +
+          somme(ajouterJours(debutRecents, -14), ajouterJours(finComplet, -14))) /
+        (2 * JOURS_APPARENCES_RECENTS);
+      // Les planchers restent exprimés en total équivalent sur 14 jours.
+      const total = ref * JOURS_APPARENCES_REFERENCE;
+      if (total < (cour === 0 ? PLANCHER_APPARENCE_DISPARITION : PLANCHER_APPARENCE_BAISSE))
+        continue;
+      const baisse = (ref - cour) / ref;
+      if (baisse < SEUIL_BAISSE_APPARENCE) continue;
+      const grave = cour === 0;
+      const nom = `${apparence} (${type})`;
+      sortie.push({
+        cle: `apparence-${grave ? "grave-" : ""}${slug(type)}-${slug(apparence)}`,
+        titre: grave
+          ? `GRAVE : le résultat enrichi « ${nom} » a disparu de Google`
+          : `Chute du résultat enrichi « ${nom} » dans Google`,
+        quoi: grave
+          ? `Plus aucun affichage de « ${nom} » sur les ${JOURS_APPARENCES_RECENTS} derniers jours complets (jusqu'au ${finComplet}), contre ${Math.round(ref)} par jour en moyenne avant.`
+          : `Les affichages de « ${nom} » ont baissé de ${pct(baisse)} : ${Math.round(cour)} par jour sur les ${JOURS_APPARENCES_RECENTS} derniers jours complets (jusqu'au ${finComplet}), contre ${Math.round(ref)} par jour sur les mêmes jours de semaine des 2 semaines d'avant.`,
+        action:
+          "Vérifier les données structurées des pages concernées (test des résultats enrichis de Google), puis le rapport « Améliorations » de Search Console.",
+      });
+    }
   }
   return sortie;
 }

@@ -142,8 +142,8 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
   {
     cle: "apparences-gsc",
     libelle: "Aspects des résultats dans Google",
-    cadence: "chaque mardi",
-    quotidienne: false,
+    cadence: "chaque jour",
+    quotidienne: true,
   },
   {
     cle: "hote",

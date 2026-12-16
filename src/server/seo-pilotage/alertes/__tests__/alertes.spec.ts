@@ -12,6 +12,7 @@ import {
   SEUIL_CHUTE,
   SEUIL_SORTIES_PAR_JOUR,
 } from "../detecteurs";
+import { CLE_APPARENCES } from "../../ingestion/apparences";
 import { sonderPages, tacheAlertes, type DepsAlertes } from "../tache";
 
 const MAINTENANT = new Date("2026-12-04T10:00:00Z");
@@ -210,6 +211,7 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
     envoyer?: DepsAlertes["envoyer"];
     prismaPanne?: boolean;
     registre?: unknown;
+    apparences?: unknown;
   }) {
     const store = new Set<string>();
     const lire = opts.prismaPanne
@@ -229,7 +231,9 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
         findUnique: vi.fn(async (a: { where: { key: string } }) =>
           a.where.key === "seo_registre_urls_disparues" && opts.registre !== undefined
             ? { value: opts.registre }
-            : null,
+            : a.where.key === CLE_APPARENCES && opts.apparences !== undefined
+              ? { value: opts.apparences }
+              : null,
         ),
       },
       $queryRaw: lire,
@@ -264,6 +268,45 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
     return { deps, redis, envoyer, journaliser };
   }
 
+  describe("apparences : fraîcheur de la donnée (48 h)", () => {
+    function relevé(calculeLe: Date) {
+      const fin = new Date(MAINTENANT.getTime() - 86_400_000).toISOString().slice(0, 10);
+      const jour = (i: number) =>
+        new Date(Date.parse(fin) - i * 86_400_000).toISOString().slice(0, 10);
+      const lignes = Array.from({ length: 10 }, (_, i) => ({
+        date: jour(i),
+        apparence: "VIDEO",
+        clics: 0,
+        impressions: i < 3 ? 0 : 100,
+      })).filter((l) => l.impressions > 0);
+      const t = { etat: "ok", parDate: true, lignes };
+      return {
+        calculeLe: calculeLe.toISOString(),
+        debut: jour(88),
+        fin: jour(3),
+        types: { web: { etat: "ok", parDate: true, lignes: [] } },
+        court: {
+          debut: jour(9),
+          fin,
+          premierJourIncomplet: new Date(Date.parse(fin) + 86_400_000).toISOString().slice(0, 10),
+          types: { web: t },
+        },
+      };
+    }
+    const env = { GSC_APPARENCES_ENABLED: "true" };
+    it("donnée fraîche : l'alerte part", async () => {
+      const f = fabrique({ env, apparences: relevé(new Date(MAINTENANT.getTime() - 3_600_000)) });
+      const r = await tacheAlertes(f.deps);
+      expect(r).toEqual({ issue: "fait", detectees: 1, envoyees: 1 });
+    });
+    it("donnée de plus de 48 h : silence", async () => {
+      const f = fabrique({
+        env,
+        apparences: relevé(new Date(MAINTENANT.getTime() - 49 * 3_600_000)),
+      });
+      expect(await tacheAlertes(f.deps)).toEqual({ issue: "fait", detectees: 0, envoyees: 0 });
+    });
+  });
   it("éteint par défaut : rien lu, rien envoyé", async () => {
     const { deps, envoyer, redis } = fabrique({ env: { CONTENT_PILOTAGE_ALERTES: "" } });
     expect(await tacheAlertes(deps)).toEqual({ issue: "saute", motif: "alertes_eteintes" });

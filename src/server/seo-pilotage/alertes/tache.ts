@@ -13,6 +13,7 @@ import { Prisma, EmailLogStatus, type PrismaClient } from "../../../../prisma/ge
 import { adminPath } from "@/lib/admin-path";
 import { destinataireRapportHebdo } from "@/lib/destinataires-internes";
 import { PAGES_STRATEGIQUES } from "../inspection/priorites";
+import { CLE_APPARENCES, type ValeurApparences } from "../ingestion/apparences";
 import { enDate, enJour } from "../ingestion/dates";
 import { buildStub, pilotageSeoActif } from "../interrupteur";
 import { collecterSectionPilotage } from "../rapport-donnees";
@@ -21,6 +22,7 @@ import { CLE_REGISTRE_DISPARUES, lireRegistre } from "../inventaire/registre-dis
 import { CLE_REFUS_ROBOTS_IA } from "../geo/robots-cloudflare";
 import { construireCourrielAlertes } from "./courriel";
 import {
+  alertesApparences,
   alertesChute,
   alertesCollecte,
   alertesDepense,
@@ -274,6 +276,16 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     };
   });
 
+  const apparences = await sans<ValeurApparences | null>(async () => {
+    if (env["GSC_APPARENCES_ENABLED"] !== "true") return null;
+    const ligne = await d.prisma.contentGenConfig.findUnique({ where: { key: CLE_APPARENCES } });
+    const v = ligne?.value as ValeurApparences | null | undefined;
+    if (!v || typeof v !== "object" || typeof v.debut !== "string") return null;
+    // Donnée périmée (ingestion en panne) : se taire plutôt que d'alerter sur un relevé vieux.
+    const t = Date.parse(v.calculeLe);
+    return Number.isFinite(t) && maintenant.getTime() - t <= 48 * 3_600_000 ? v : null;
+  });
+
   const refusRobotsIa = await sans<RefusRobotsIaLu | null>(async () => {
     const ligne = await d.prisma.contentGenConfig.findUnique({
       where: { key: CLE_REFUS_ROBOTS_IA },
@@ -302,6 +314,7 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     ...alertesPagesEnPanne(pages),
     ...alertesDesindexation(inspections, maintenant),
     ...alertesChute(donnees?.courante ?? null, donnees?.precedente ?? null),
+    ...alertesApparences(apparences),
     ...alertesExploration(statsExploration, maintenant),
     ...alertesSortiesPlan(sortiesPlan, maintenant),
     ...alertesSondeurRobots(sondeurRobots, maintenant),
