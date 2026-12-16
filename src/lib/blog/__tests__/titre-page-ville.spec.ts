@@ -27,3 +27,43 @@ describe("titrePageAvecVille — titres déjà en base distingués au rendu", ()
     expect(titrePageAvecVille({ metaTitle: null, title: "B", nomVille: null })).toBe("B");
   });
 });
+
+describe("titrePageAvecVille — villes à article", () => {
+  it("« au Havre » / « aux Sables-d'Olonne » à la jonction", () => {
+    const t = titrePageAvecVille({
+      metaTitle: "IA pour les PME",
+      title: "x",
+      nomVille: "Le Havre",
+    });
+    expect(t).toBe("IA pour les PME au Havre");
+    expect(
+      titrePageAvecVille({
+        metaTitle: "IA pour les PME",
+        title: "x",
+        nomVille: "Les Sables-d'Olonne",
+      }),
+    ).toBe("IA pour les PME aux Sables-d'Olonne");
+  });
+
+  it("ne duplique pas une ville déjà nommée avec sa préposition", () => {
+    expect(
+      titrePageAvecVille({
+        metaTitle: "IA pour les PME au Havre",
+        title: "x",
+        nomVille: "Le Havre",
+      }),
+    ).toBe("IA pour les PME au Havre");
+    expect(
+      titrePageAvecVille({
+        metaTitle: "Former ses équipes aux Mureaux",
+        title: "x",
+        nomVille: "Les Mureaux",
+      }),
+    ).toBe("Former ses équipes aux Mureaux");
+  });
+
+  it("cherche le mot entier : « Eu » n'est pas dans « Europe »", () => {
+    const t = titrePageAvecVille({ metaTitle: "IA en Europe", title: "x", nomVille: "Eu" });
+    expect(t).toBe("IA en Europe à Eu");
+  });
+});

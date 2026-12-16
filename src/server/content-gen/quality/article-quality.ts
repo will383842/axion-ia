@@ -110,23 +110,29 @@ const MOTS_OUTILS = new Set([
  * Rend [début, jonction+fin] ou null si aucune fin repérable.
  */
 function separerFinDistinctive(t: string): [string, string] | null {
+  const PREP =
+    /^(.*\S)(\s+(?:à|en|au|aux|sur|près de|autour de)\s+[\p{Lu}][^\s]*(?:[\s-]\p{Lu}[^\s]*)*)$/u;
   const sep = /^(.*\S)(\s+[—–:|-]\s+\S.*)$/u.exec(t);
-  const prep =
-    /^(.*\S)(\s+(?:à|en|au|aux|sur|près de|autour de)\s+[\p{Lu}][^\s]*(?:[\s-]\p{Lu}[^\s]*)*)$/u.exec(
-      t,
-    );
-  // La fin la plus courte (donc la plus proche de la fin du titre) l'emporte.
-  const candidats = [sep, prep].filter((m): m is RegExpExecArray => m !== null);
-  if (candidats.length === 0) return null;
-  const m = candidats.reduce((a, b) => (a[2]!.length <= b[2]!.length ? a : b));
-  return [m[1]!, m[2]!];
+  const prep = PREP.exec(t);
+  if (sep) {
+    const [, debutSep, queue] = sep as unknown as [string, string, string];
+    // « … à Lyon : le guide » : la ville est avant le séparateur, la queue tombe.
+    const avant = PREP.exec(debutSep);
+    if (avant) return [avant[1]!, avant[2]!];
+    // Queue gardée seulement si elle nomme un lieu (« — Nantes », « : à Nantes »).
+    const queueLieu =
+      /^\s+[—–:|-]\s+(?:(?:à|en|au|aux|sur|près de|autour de)\s+)?\p{Lu}[^\s.]*(?:[\s-]\p{Lu}[^\s.]*)*$/u;
+    if (queueLieu.test(queue)) return [debutSep, queue];
+    return prep ? [prep[1]!, prep[2]!] : null;
+  }
+  return prep ? [prep[1]!, prep[2]!] : null;
 }
 
 function clampEnGardantLaFin(t: string, max: number): string | null {
   const parts = separerFinDistinctive(t);
   if (!parts) return null;
   const [debut, fin] = parts;
-  const finNette = fin.replace(/^\s+[—–:|-]\s+/u, " — ");
+  const finNette = fin;
   const place = max - finNette.length;
   // Fin trop longue, ou début qui ne garderait rien de lisible : ancien repli.
   if (place < 15) return null;

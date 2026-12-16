@@ -1,7 +1,13 @@
+import { aVille } from "@/content/villes/journee-ia-locale";
 import { clampTitle } from "@/server/content-gen/quality/article-quality";
 
 const norm = (s: string): string =>
   s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[-’']/g, " ");
+
+const sansArticle = (v: string): string => v.replace(/^(?:le|les)\s+/iu, "");
+/** Mot(s) entier(s), article initial ignoré (« au Havre » contient « Le Havre »). */
+const nomme = (titre: string, ville: string): boolean =>
+  ` ${norm(titre)} `.includes(` ${norm(sansArticle(ville))} `);
 
 /**
  * `<title>` d'un article de blog. Des articles de villes différentes ont été
@@ -17,7 +23,7 @@ export function titrePageAvecVille(args: {
 }): string {
   const base = args.metaTitle ?? args.title;
   const ville = args.nomVille?.trim();
-  if (!ville || norm(base).includes(norm(ville))) return base;
-  if (norm(args.title).includes(norm(ville)) && args.title.length <= 60) return args.title;
-  return clampTitle(`${base} à ${ville}`, 60);
+  if (!ville || nomme(base, ville)) return base;
+  if (nomme(args.title, ville) && args.title.length <= 60) return args.title;
+  return clampTitle(`${base} ${aVille(ville)}`, 60);
 }
