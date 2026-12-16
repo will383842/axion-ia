@@ -105,7 +105,10 @@ const ALLOWED_ATTR = [
  */
 export function sanitizeContentGenHtml(html: string): string {
   if (typeof html !== "string") return "";
-  const sanitized = DOMPurify.sanitize(html, {
+  // Un H1 dans le corps est retiré AVEC son texte : le titre de la page est déjà rendu en H1,
+  // et DOMPurify ne retirerait que la balise (le texte resterait, doublon du titre).
+  const sansH1 = html.replace(/<h1\b[^>]*>[\s\S]*?<\/h1\s*>/gi, "");
+  const sanitized = DOMPurify.sanitize(sansH1, {
     ALLOWED_TAGS,
     ALLOWED_ATTR,
     // Forbidden tags/attrs explicite (défense en profondeur — DOMPurify gère
