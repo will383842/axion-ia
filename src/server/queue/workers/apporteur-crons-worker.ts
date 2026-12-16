@@ -453,6 +453,14 @@ async function passerReprise(): Promise<void> {
   const { passerRepriseDemandes } = await import("@/server/equipe/demandes/reprise");
   const r = await passerRepriseDemandes(new Date());
   if (r.reprises > 0) console.warn(`[demandes-reprise] ${r.reprises} demande(s) reprise(s)`);
+  // Alertes Telegram (salon Clients) à l'échéance, puis 2 h ouvrées après : jamais bloquantes.
+  const { passerAlertesDemandes } = await import("@/server/equipe/demandes/alertes-reprise");
+  const a = await passerAlertesDemandes(new Date());
+  if (a.reprise + a.nonRecontacte > 0) {
+    console.warn(
+      `[demandes-reprise] alertes : ${a.reprise} échéance(s), ${a.nonRecontacte} non recontactée(s)`,
+    );
+  }
 }
 
 /** E7b : relances J+2 / J+7 de l'entreprise après une demande faite depuis une page. */

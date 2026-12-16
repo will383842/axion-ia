@@ -91,14 +91,14 @@ describe("GAB-9 : contact en bas de page, barre collante, pied de fiche", () => 
     expect(css).toMatch(/@media\(max-width:599px\)\{\.fv4 \.hero \.actions\{position:fixed;/);
   });
 
-  it("bandeau final : « Écrire à X ou réserver une visio », encart citation de la fiche", () => {
+  it("bandeau final : « Écrire à X », visio en possibilité secondaire, encart citation de la fiche", () => {
     const { container } = rendre();
     const h2 = container.querySelector("#appel-titre");
     expect(h2?.tagName).toBe("H2");
-    expect(h2?.textContent).toBe("Écrire à Camille ou réserver une visio");
+    expect(h2?.textContent).toBe("Écrire à Camille");
     expect(container.querySelector("#appel .ch")?.textContent).toBe("Sans engagement.");
     expect(container.querySelector("#appel .ras")?.textContent).toContain(
-      "Votre message arrive chez Axion-IA.com, qui vous répond. Camille peut en être informée.",
+      "Votre message arrive chez Axion-IA.com, qui vous répond. Vous pouvez aussi réserver une visio.",
     );
     // L'encart reprend un texte de la fiche (sa région) ; sans texte, pas d'encart.
     const encart = container.querySelector("#appel blockquote.enc");
