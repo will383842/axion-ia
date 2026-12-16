@@ -9,7 +9,7 @@ interface MobileNavTiroirProps {
   children: ReactNode;
   pied: ReactNode;
   logo: ReactNode;
-  nomMarque: string;
+  description: string;
   fermer: string;
   fermerAria: string;
   open: boolean;
@@ -34,7 +34,7 @@ export default function MobileNavTiroir({
   children,
   pied,
   logo,
-  nomMarque,
+  description,
   fermer,
   fermerAria,
   open,
@@ -87,7 +87,7 @@ export default function MobileNavTiroir({
           }}
         >
           <Dialog.Title className="nv-sr">Menu</Dialog.Title>
-          <Dialog.Description className="nv-sr">{`${nomMarque} navigation`}</Dialog.Description>
+          <Dialog.Description className="nv-sr">{description}</Dialog.Description>
           <div className="nv-d-top">
             {logo}
             <Dialog.Close className="nv-d-close" aria-label={fermerAria}>

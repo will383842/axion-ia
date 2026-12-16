@@ -240,7 +240,7 @@ describe("en-tête — les 5 entrées de la maquette v2027", () => {
     // Le pied du menu : « Nous écrire », « Réserver un appel », micro-ligne du diagnostic.
     expect(tiroir.querySelector("a.nv-d-cta")?.getAttribute("href")).toBe("/fr/appel");
     expect(tiroir.textContent).toContain(
-      "Un échange gratuit, en visio ou par téléphone, sans engagement",
+      "Un échange, en visio ou par téléphone, gratuit, sans engagement",
     );
   });
 });

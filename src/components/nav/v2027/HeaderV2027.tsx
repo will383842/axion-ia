@@ -106,7 +106,7 @@ export async function HeaderV2027() {
   const icones = ["nv-c1i", "nv-c2i", "nv-c3i", "nv-c4i", "nv-c5i"] as const;
 
   return (
-    <header data-chrome="entete-public" data-tone="terracotta" className="nv-hd">
+    <header id="top" data-chrome="entete-public" data-tone="terracotta" className="nv-hd">
       <FeuilleNav2027 />
       <SpriteEntete />
       <div className="nv-hd-shell">
@@ -119,7 +119,7 @@ export async function HeaderV2027() {
             {logo("barre")}
           </Link>
 
-          {/* Navigation principale — visible dès 1280 px, menu téléphone en dessous. */}
+          {/* Navigation principale — visible dès 1024 px, menu téléphone en dessous. */}
           <nav aria-label={isFr ? "Navigation principale" : "Main navigation"} className="nv-nav">
             <NavLink href={JOURNEE_IA.href} className="nv-ni nv-rel">
               {l(JOURNEE_IA)}
@@ -183,7 +183,7 @@ export async function HeaderV2027() {
             </NavLink>
           </nav>
 
-          {/* Droite, visible dès 1280 px (en dessous : « Réserver » + « Menu »). */}
+          {/* Droite, visible dès 1024 px (en dessous : « Réserver » + « Menu »). */}
           <div className="nv-right">
             <span className="nv-sep" aria-hidden="true" />
             <Link
@@ -214,7 +214,7 @@ export async function HeaderV2027() {
             </Link>
           </div>
 
-          {/* Sous 1280 px : « Réserver un appel » (« Réserver » sous 360 px) + « Menu ». */}
+          {/* Sous 1024 px : « Réserver un appel » (« Réserver » sous 360 px) + « Menu ». */}
           <div className="nv-mright">
             <Link
               prefetch={false}
@@ -230,13 +230,13 @@ export async function HeaderV2027() {
               </span>
             </Link>
             <MobileNav
-              nomMarque={marque}
               logo={logo("menu")}
               libelles={{
                 menu: "Menu",
                 fermer: isFr ? "Fermer" : "Close",
                 ouvrirAria: isFr ? "Ouvrir le menu" : "Open the menu",
                 fermerAria: isFr ? "Fermer le menu" : "Close the menu",
+                description: isFr ? `Navigation de ${marque}` : `${marque} navigation`,
               }}
               pied={
                 <>

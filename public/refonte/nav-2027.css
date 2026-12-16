@@ -363,7 +363,9 @@
     width: 104px;
   }
 }
-@media (min-width: 1280px) {
+/* Menu complet dès 1024 px (décision du dirigeant, 16/12/2026). De 1024 à 1279 px la rangée est COMPACTE
+   (entrées et bouton resserrés, séparateur et « Nous écrire » masqués : le lien reste au pied et sur /contact). */
+@media (min-width: 1024px) {
   .nv-nav,
   .nv-right {
     display: flex;
@@ -372,7 +374,52 @@
     display: none;
   }
   .nv-hd-row {
+    gap: 8px;
+  }
+  .nv-ni {
+    padding: 0 8px;
+    font-size: 15px;
+  }
+  .nv-ni[aria-current]::after {
+    left: 8px;
+    right: 8px;
+  }
+  .nv-right {
+    gap: 8px;
+  }
+  .nv-sep,
+  .nv-txtlink {
+    display: none;
+  }
+  .nv-cta {
+    padding: 0 16px;
+    font-size: 16px;
+  }
+}
+@media (min-width: 1280px) {
+  .nv-hd-row {
     gap: 24px;
+  }
+  .nv-ni {
+    padding: 0 16px;
+    font-size: 16px;
+  }
+  .nv-ni[aria-current]::after {
+    left: 16px;
+    right: 16px;
+  }
+  .nv-right {
+    gap: 16px;
+  }
+  .nv-sep {
+    display: block;
+  }
+  .nv-txtlink {
+    display: inline-flex;
+  }
+  .nv-cta {
+    padding: 0 24px;
+    font-size: 17px;
   }
 }
 @media (min-width: 1440px) {

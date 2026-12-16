@@ -12,9 +12,15 @@ interface MobileNavProps {
   pied: ReactNode;
   /** Logo de la barre du menu (même place que dans la barre du site). */
   logo: ReactNode;
-  nomMarque: string;
   /** « Menu » / « Fermer », fournis par le serveur (aucun import de messages ici). */
-  libelles: { menu: string; fermer: string; ouvrirAria: string; fermerAria: string };
+  libelles: {
+    menu: string;
+    fermer: string;
+    ouvrirAria: string;
+    fermerAria: string;
+    /** Description du dialogue pour les lecteurs d'écran, dans la langue de la page. */
+    description: string;
+  };
 }
 
 const chargerTiroir = () => import("./MobileNavTiroir");
@@ -25,7 +31,7 @@ const MobileNavTiroir = dynamic(chargerTiroir, { ssr: false });
  * piège à focus, Échap, `aria-modal`, `inert` sur le fond — est chargé à la demande. Aucun JavaScript
  * supplémentaire au chargement de la page. Voir `MobileNavTiroir` pour le détail d'accessibilité.
  */
-export function MobileNav({ children, pied, logo, nomMarque, libelles }: MobileNavProps) {
+export function MobileNav({ children, pied, logo, libelles }: MobileNavProps) {
   const [open, setOpen] = useState(false);
   const [demande, setDemande] = useState(false);
   const bouton = useRef<HTMLButtonElement>(null);
@@ -54,7 +60,6 @@ export function MobileNav({ children, pied, logo, nomMarque, libelles }: MobileN
       </button>
       {demande ? (
         <MobileNavTiroir
-          nomMarque={nomMarque}
           open={open}
           onOpenChange={setOpen}
           declencheur={bouton}
@@ -62,6 +67,7 @@ export function MobileNav({ children, pied, logo, nomMarque, libelles }: MobileN
           pied={pied}
           fermer={libelles.fermer}
           fermerAria={libelles.fermerAria}
+          description={libelles.description}
         >
           {children}
         </MobileNavTiroir>

@@ -85,9 +85,9 @@ describe("budget d'espace du header", () => {
       .replace(/\s*([{};,])\s*/g, "$1")
       .replace(/:\s+/g, ":")
       .replace(/;\}/g, "}");
-    // La barre apparaît à 1280 px : `.nv-nav,.nv-right` en flex, `.nv-mright` masqué.
+    // La barre apparaît à 1024 px (décision du 16/12/2026) : `.nv-nav,.nv-right` en flex, `.nv-mright` masqué.
     expect(css).toMatch(
-      /@media \(min-width:1280px\)\{\.nv-nav,\.nv-right\{display:flex\}\.nv-mright\{display:none\}/,
+      /@media \(min-width:1024px\)\{\.nv-nav,\.nv-right\{display:flex\}\.nv-mright\{display:none\}/,
     );
     // Par défaut (téléphone, tablette) : la barre est masquée.
     expect(css).toMatch(/\.nv-nav\{display:none;/);
@@ -114,6 +114,21 @@ describe("budget d'espace du header", () => {
     expect(Number.isNaN(hg)).toBe(false);
     const nav = lireSeuil(sansCommentaires("src/app/globals.css"), "nav");
     expect(nav).toBeGreaterThanOrEqual(ROW_NAV + 2 * hg + RESERVE);
+  });
+
+  it("🔴 de 1024 à 1279 px la rangée est compacte (séparateur et « Nous écrire » masqués, entrées resserrées)", () => {
+    const css = sansCommentaires("public/refonte/nav-2027.css")
+      .replace(/\s+/g, " ")
+      .replace(/\s*([{};,])\s*/g, "$1")
+      .replace(/:\s+/g, ":");
+    const bande = css.slice(
+      css.indexOf("@media (min-width:1024px)"),
+      css.indexOf("@media (min-width:1280px){.nv-hd-row"),
+    );
+    expect(bande).toMatch(/\.nv-sep,\.nv-txtlink\{display:none;?\}/);
+    expect(bande).toMatch(/\.nv-ni\{padding:0 8px/);
+    // Retour au plein format dès 1280 px.
+    expect(css).toMatch(/\.nv-hd-row\{gap:24px;?\}\.nv-ni\{padding:0 16px/);
   });
 
   it("🔴 la bascule ne repasse pas sur des variantes Tailwind `xl`/`2xl`/`navcta`", () => {

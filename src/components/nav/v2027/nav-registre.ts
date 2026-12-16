@@ -16,6 +16,7 @@
  *    pointe vers le repli (ex. « Plan du site » → `/sitemap-index.xml`).
  *  - Qualiopi : volontairement ABSENT (Guide de conviction, ligne rouge 12). CodeTrendy : supprimé.
  */
+import { PREMIER_CONTACT } from "@/content/offre";
 import { ROUTES } from "@/lib/routes";
 import { PRESTATIONS_NAV } from "../prestations-nav";
 
@@ -253,8 +254,10 @@ export const RDV: LienNav = {
 /** Forme courte, sous 360 px seulement. */
 export const RDV_COURT = { fr: "Réserver", en: "Book" } as const;
 
+const majuscule = (t: string) => `${t.charAt(0).toUpperCase()}${t.slice(1)}`;
+/** Micro-ligne d'appel : le texte FR vient de `PREMIER_CONTACT` (SSOT, jamais « Diagnostic IA »). */
 export const MICRO_DIAGNOSTIC = {
-  fr: "Un échange gratuit, en visio ou par téléphone, sans engagement",
+  fr: majuscule(PREMIER_CONTACT),
   en: "A free conversation, by video or phone, no commitment",
 } as const;
 
@@ -310,6 +313,8 @@ export const QUI_SOMMES_NOUS: readonly LienNav[] = [
   },
   { id: "transp", href: "/transparence", fr: "Transparence IA", en: "AI transparency" },
   { id: "corr", href: "/corrections", fr: "Corrections", en: "Corrections" },
+  // TODO (décision du dirigeant, 16/12/2026) : ajouter ici « Ils parlent de nous » (/fr/ils-parlent-de-nous)
+  // dès que la route existe (absente de `src/app` et de `routes.ts` à ce jour : pas de lien mort).
 ];
 
 export const NOUS_REJOINDRE: readonly LienNav[] = [
