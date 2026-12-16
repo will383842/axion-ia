@@ -50,13 +50,14 @@ const BodySchema = z.object({
   deployResult: z.string().max(40).optional(),
   /** Lien vers le run GitHub Actions. */
   runUrl: z.string().url().max(500).optional(),
-  /** P-obs-3a — journal : cible déployée (`site`, `worker`…), identifiant du run, PR du lot. */
-  cible: z.string().max(40).optional(),
+  /** P-obs-3a — journal : cible déployée (`site`, `worker`…), identifiant du run, PR du lot. `.catch(undefined)` : un champ mal formé ne fait jamais perdre l'alerte. */
+  cible: z.string().max(40).optional().catch(undefined),
   runId: z
     .string()
     .regex(/^\d{1,20}$/)
-    .optional(),
-  prs: z.array(z.number().int().positive().max(1_000_000)).max(100).optional(),
+    .optional()
+    .catch(undefined),
+  prs: z.array(z.number().int().positive().max(1_000_000)).max(100).optional().catch(undefined),
 });
 
 /** Comparaison constante-temps (anti-timing), longueurs égalisées par SHA-256. */
@@ -118,8 +119,12 @@ export async function POST(req: NextRequest): Promise<Response> {
   // P-obs-3a : journal en base, derrière SEO_JOURNAL_DEPLOIEMENTS_ENABLED (éteint). Idempotent ; jamais bloquant.
   // Ne sont pas des déploiements : l'alerte du job `warm` (sha suffixé « -warm ») et l'alerte du
   // précontrôle « plusieurs migrations » (deploy-coolify.yml, jobs `warm` et `precheck`).
+  // Un run `skip_deploy` rend success:true + deployResult « skipped » : rien n'a été déployé.
   const estDeploiement =
-    !!d.sha && !d.sha.endsWith("-warm") && d.deployResult !== "plusieurs migrations";
+    !!d.sha &&
+    !d.sha.endsWith("-warm") &&
+    d.deployResult !== "plusieurs migrations" &&
+    d.deployResult !== "skipped";
   if (d.sha && estDeploiement) {
     try {
       await enregistrerDeploiement(prisma, {

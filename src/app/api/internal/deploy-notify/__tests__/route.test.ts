@@ -194,14 +194,23 @@ describe("POST /api/internal/deploy-notify — journal (P-obs-3a)", () => {
     ]);
   });
 
-  it("refuse (400) des prs hors bornes ou non entiers, sans notifier", async () => {
-    const res = await POST(req({ ...OK_BODY, prs: ["x"] }) as never);
-    expect(res.status).toBe(400);
+  it("des champs de journal mal formés ne font jamais perdre l'alerte", async () => {
+    const res = await POST(req({ ...OK_BODY, prs: ["x"], runId: "abc", cible: 42 }) as never);
+    expect(res.status).toBe(200);
+    expect(notifyMock).toHaveBeenCalledTimes(1);
     const trop = await POST(
       req({ ...OK_BODY, prs: Array.from({ length: 101 }, (_, i) => i + 1) }) as never,
     );
-    expect(trop.status).toBe(400);
-    expect(notifyMock).not.toHaveBeenCalled();
+    expect(trop.status).toBe(200);
+    expect(notifyMock).toHaveBeenCalledTimes(2);
+    expect(journalMock.mock.calls[0]?.[1]).toMatchObject({ prs: undefined, runId: undefined });
+  });
+
+  it("un run skip_deploy (success + deployResult skipped) est notifié mais pas journalisé", async () => {
+    const res = await POST(req({ ...OK_BODY, deployResult: "skipped" }) as never);
+    expect(res.status).toBe(200);
+    expect(notifyMock).toHaveBeenCalledTimes(1);
+    expect(journalMock).not.toHaveBeenCalled();
   });
 
   it("accepte un corps sans cible, runId ni prs (rétrocompatible)", async () => {

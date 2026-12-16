@@ -63,7 +63,7 @@ describe("enregistrerDeploiement", () => {
     expect(r.issue).toBe("fait");
     const arg = p.seoDeploiement.upsert.mock.calls[0]![0];
     expect(arg.where).toEqual({ cle: cleDeploiement(ENTREE) });
-    expect(arg.update).toEqual({ succes: true });
+    expect(arg.update).toEqual({ succes: true, creeLe: expect.any(Date) });
     expect(arg.create).toMatchObject({
       sha: "abc12345",
       succes: true,
@@ -95,7 +95,7 @@ describe("enregistrerDeploiement", () => {
     const [a, b] = p.seoDeploiement.upsert.mock.calls.map((c) => c[0]);
     expect(a.where).toEqual(b.where);
     expect(a.update).toEqual({});
-    expect(b.update).toEqual({ succes: true });
+    expect(b.update).toEqual({ succes: true, creeLe: expect.any(Date) });
   });
 
   it("avale l'erreur de base en journalisant sans donnée", async () => {
