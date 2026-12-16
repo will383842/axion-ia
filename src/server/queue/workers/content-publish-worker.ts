@@ -348,7 +348,12 @@ async function executePublishPipeline(
   // plus bas. Lecture seule, sûre.
   const existingArticle = await prisma.article.findFirst({
     where: { generatedByJobId: cgJob.id },
-    select: { id: true, indexationTier: true },
+    select: {
+      id: true,
+      indexationTier: true,
+      status: true,
+      translations: { where: { locale: "fr" }, take: 1, select: { slug: true } },
+    },
   });
 
   // Sprint A-suite P6 — Item 4. Gate factCheckScore avant publication.
@@ -836,7 +841,9 @@ async function executePublishPipeline(
         `Complétude insuffisante (${enforced ? "BLOQUÉ" : "log seul"}): ${gate.reasons.join(" ; ")}`,
         { reasons: gate.reasons, enforced, content_type: cgJob.contentType },
       );
-      if (enforced) {
+      // Un article déjà EN LIGNE (relance) n'est jamais remis en attente par cette porte :
+      // elle protège la première publication, pas une page déjà servie.
+      if (enforced && existingArticle?.status !== "published") {
         await markPublishJobFailed(reviewQueueId, `quality_gate: ${gate.reasons.join(" ; ")}`);
         await retirerFicheApprouvee(
           reviewQueueId,
@@ -1058,6 +1065,9 @@ async function executePublishPipeline(
   const effetsPostPublication = async (
     article: { id: string; publishedAt?: Date | null },
     indexationTier: string,
+    // Slug RÉEL de l'article en ligne (à la relance, `slugCandidate` est recalculé depuis la
+    // sortie du générateur et peut différer de l'URL publiée).
+    slugEffets: string,
   ): Promise<void> => {
     // P1-16 fix audit opérationnel 2026-05-14 — revalidate via API interne au
     // lieu de `revalidatePath()` direct (qui no-op silencieusement en worker bg
@@ -1113,7 +1123,7 @@ async function executePublishPipeline(
     // régresser ; le Set dédoublonne (news : canonique = /fr/actualites/<slug>
     // déjà présent dans la liste).
     const canonicalArticlePath = buildArticlePath({
-      slug: slugCandidate,
+      slug: slugEffets,
       isNews,
       templateVariant: cgJob.templateId ?? null,
     });
@@ -1121,8 +1131,8 @@ async function executePublishPipeline(
     const paths = Array.from(
       new Set([
         canonicalArticlePath,
-        `/fr/blog/${slugCandidate}`,
-        ...(isNews ? [`/fr/actualites/${slugCandidate}`, "/fr/actualites"] : []),
+        `/fr/blog/${slugEffets}`,
+        ...(isNews ? [`/fr/actualites/${slugEffets}`, "/fr/actualites"] : []),
         "/fr/blog",
         ...(isGuideRoute ? ["/fr/guides"] : []),
         "/sitemap.xml",
@@ -1206,7 +1216,7 @@ async function executePublishPipeline(
         // vérité : succès (partiel) vs échec explicite.
         const indexing = await enqueueIndexingForTier1({
           articleId: article.id,
-          slug: slugCandidate,
+          slug: slugEffets,
           isNews,
           // Fix 2026-08-15 (D8) — signal guide pour la résolution de route.
           templateVariant: cgJob.templateId ?? null,
@@ -1219,7 +1229,7 @@ async function executePublishPipeline(
             `Indexing enqueued (IndexNow=${indexing.indexnowEnqueued ? "oui" : "non"}, Google=${indexing.googleEnqueued ? "oui" : "non"})`,
             {
               article_id: article.id,
-              slug: slugCandidate,
+              slug: slugEffets,
               is_news: isNews,
               url: indexing.url,
               indexnow_enqueued: indexing.indexnowEnqueued,
@@ -1233,7 +1243,7 @@ async function executePublishPipeline(
             "Indexing NON enfilé (INDEXNOW_KEY absente, Redis indisponible ou slug non routable) — article publié SANS ping",
             {
               article_id: article.id,
-              slug: slugCandidate,
+              slug: slugEffets,
               is_news: isNews,
               indexnow_enqueued: false,
               google_enqueued: false,
@@ -1252,7 +1262,7 @@ async function executePublishPipeline(
           `enqueueIndexingForTier1 failed (best-effort): ${msg}`,
           {
             article_id: article.id,
-            slug: slugCandidate,
+            slug: slugEffets,
           },
         );
       }
@@ -1300,7 +1310,7 @@ async function executePublishPipeline(
           {
             articleId: article.id,
             contentGenJobId: cgJob.id,
-            articleSlug: slugCandidate,
+            articleSlug: slugEffets,
             articleTitle: title,
             ...(cgJob.anchorVilleSlug ? { anchorVilleSlug: cgJob.anchorVilleSlug } : {}),
             ...(cgJob.anchorRegionSlug ? { anchorRegionSlug: cgJob.anchorRegionSlug } : {}),
@@ -1347,12 +1357,12 @@ async function executePublishPipeline(
     await logStep(cgJob.id, "publish", "Publish pipeline complete", {
       article_id: article.id,
       tier: indexationTier,
-      slug: slugCandidate,
+      slug: slugEffets,
       is_news: isNews,
       ...(keywordToRelease ? { keyword_lock_released: keywordToRelease } : {}),
     });
     console.log(
-      `[publish] article ${article.id} published (tier=${indexationTier}, slug=${slugCandidate}, isNews=${isNews})`,
+      `[publish] article ${article.id} published (tier=${indexationTier}, slug=${slugEffets}, isNews=${isNews})`,
     );
   };
 
@@ -1362,8 +1372,21 @@ async function executePublishPipeline(
   // et créerait un doublon). On court-circuite proprement. `existingArticle` est
   // déjà résolu en tête de pipeline (cf. gate fact-check / P0-3).
   if (existingArticle) {
+    // Statut et slug RÉELS de l'article : seuls les effets d'un article `published` sont
+    // rejoués (un brouillon, archivé ou retiré ne doit pas être revalidé/pingué/indexé).
+    if (existingArticle.status !== "published") {
+      await logStep(
+        cgJob.id,
+        "publish",
+        `Article existant au statut « ${existingArticle.status} » — effets post-publication non rejoués`,
+        { article_id: existingArticle.id, status: existingArticle.status },
+      );
+      return;
+    }
+    const slugReel = existingArticle.translations[0]?.slug ?? slugCandidate;
     await logStep(cgJob.id, "publish", "Article déjà publié pour ce job — skip (idempotent)", {
       article_id: existingArticle.id,
+      slug: slugReel,
     });
     await prisma.contentGenJob
       .update({
@@ -1372,7 +1395,7 @@ async function executePublishPipeline(
       })
       .catch(() => undefined);
     // Constat 3 — la relance rejoue revalidation, indexation, fact-check et QA.
-    await effetsPostPublication(existingArticle, existingArticle.indexationTier);
+    await effetsPostPublication(existingArticle, existingArticle.indexationTier, slugReel);
     return;
   }
 
@@ -1850,7 +1873,7 @@ async function executePublishPipeline(
     );
   }
 
-  await effetsPostPublication(article, indexationTier);
+  await effetsPostPublication(article, indexationTier, slugCandidate);
 }
 
 /**

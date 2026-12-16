@@ -20,7 +20,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { logActivity } from "@/server/content-gen/shared/activity-log";
-import { recordTemplateHistory } from "@/server/content-gen/template-history";
+import { ecrireSnapshotTemplate } from "@/server/content-gen/template-history";
 import { requireAdmin, requireAdminWriteRateLimited } from "./_auth";
 
 const IdSchema = z.string().min(1).max(64);
@@ -86,18 +86,21 @@ export async function restaurerVersionTemplate(
       version: courant.version + 1,
     };
 
-    // Fige l'état courant AVANT d'écraser (même mécanisme que l'édition).
-    await recordTemplateHistory({
-      templateId,
-      systemPrompt: courant.systemPrompt,
-      userPromptTemplate: courant.userPromptTemplate,
-      outputSchemaZod: courant.outputSchemaZod,
-      model: courant.defaultModel,
-      defaultTemperature: courant.defaultTemperature?.toString() ?? null,
-      defaultMaxTokens: courant.defaultMaxTokens,
-      changedBy: session.userId,
+    // Fige l'état courant AVANT d'écraser, dans la MÊME transaction que la mise à jour :
+    // sans snapshot, pas de restauration (et inversement), jamais l'un sans l'autre.
+    await prisma.$transaction(async (tx) => {
+      await ecrireSnapshotTemplate(tx, {
+        templateId,
+        systemPrompt: courant.systemPrompt,
+        userPromptTemplate: courant.userPromptTemplate,
+        outputSchemaZod: courant.outputSchemaZod,
+        model: courant.defaultModel,
+        defaultTemperature: courant.defaultTemperature?.toString() ?? null,
+        defaultMaxTokens: courant.defaultMaxTokens,
+        changedBy: session.userId,
+      });
+      await tx.contentTemplate.update({ where: { id: templateId }, data });
     });
-    await prisma.contentTemplate.update({ where: { id: templateId }, data });
 
     await logActivity({
       action: "content-gen.template.restore",

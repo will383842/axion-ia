@@ -1927,7 +1927,9 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     // récents (~15 j). Hamming 64-bit = négligeable même sur des dizaines de
     // milliers de fingerprints ; la requête ne tourne qu'1×/génération.
     const topicText = `${output.title}\n\n${output.bodyText}`.slice(0, 4000);
-    const topicFingerprint = await computeTopicFingerprint(topicText);
+    const topicFingerprint = await computeTopicFingerprint(topicText, {
+      jobId: contentGenJobId,
+    });
     let topicDuplicateFail = false;
     if (topicFingerprint) {
       // Corpus léger (fingerprint + id) pour la comparaison de masse ; le
