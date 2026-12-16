@@ -94,7 +94,6 @@ vi.doMock("@/components/marketing/AnswerCard", () => ({
   ),
 }));
 
-import { PHOTOS_REPLI } from "@/lib/blog/photos-repli";
 import type { ArticleActualiteProps } from "@/components/article-v2/types";
 
 const { GabaritActualite } = await import("@/components/article-v2/gabarits/GabaritActualite");
@@ -227,9 +226,10 @@ describe("GabaritActualite : structure", () => {
 });
 
 describe("GabaritActualite : photo", () => {
-  it("sans featuredImage : photo de repli « actualite » de la banque, eager, fetchPriority high", () => {
+  it("sans featuredImage : illustration de rubrique (jamais une photo de repli), eager, fetchPriority high", () => {
     const html = rendre(<GabaritActualite {...base} />);
-    expect(html).toContain(PHOTOS_REPLI.actualite.src);
+    expect(html).toContain("/api/og/article/generale");
+    expect(html).not.toContain("axion-ia-photo-");
     expect(html).toContain('loading="eager"');
     expect(html).toContain('data-fetchpriority="high"');
     expect(html).not.toContain("<figcaption>");
@@ -250,13 +250,12 @@ describe("GabaritActualite : photo", () => {
     expect(html).toContain('src="/photo.jpg"');
     expect(html).toContain('alt="Une équipe en formation"');
     expect(html).toContain("Jeanne Photo");
-    expect(html).not.toContain(PHOTOS_REPLI.actualite.src);
+    expect(html).not.toContain("/api/og/article");
   });
 
-  it("la photo de repli est une vraie photo de la banque, en .webp et .avif", () => {
-    expect(PHOTOS_REPLI.actualite.src).toMatch(/^\/images\/axion-ia-photo-[a-z0-9-]+\.webp$/);
-    expect(PHOTOS_REPLI.actualite.src).not.toMatch(/infographie|pourcent|-\d+-/);
-    expect(PHOTOS_REPLI.actualite.alt).toBe("");
+  it("plus aucune photo de repli : le module n'exporte aucune table de photos", async () => {
+    const mod = await import("@/lib/blog/photos-repli");
+    expect(Object.keys(mod)).toEqual([]);
   });
 });
 
