@@ -335,6 +335,8 @@ export function analyserPage(html: string, options: OptionsAnalyse = {}): PageAn
   // Si l'image principale ne correspond à aucun <img>, la première image fait office de hero.
   const heroSansCorrespondance =
     ldPrincipal.size > 0 && !brutes.some((b) => ldPrincipal.has(b.fichier));
+  // Dimensions de l'ImageObject désigné par le noeud principal (hero en fill : l'<img> n'en porte pas).
+  const objPrincipal = objets.find((o) => [...o.fichiers].some((f) => ldPrincipal.has(f)));
 
   const comptes = new Map<string, number>();
   for (const b of brutes) {
@@ -366,8 +368,9 @@ export function analyserPage(html: string, options: OptionsAnalyse = {}): PageAn
     if (b.alt !== null && normaliser(b.alt).includes("generee par ia")) d.push("alt_genere_par_ia");
     if (estArticle && (ldPrincipal.has(b.fichier) || (heroSansCorrespondance && i === 0))) {
       // Dimensions de l'ImageObject d'abord, celles d'affichage (width/height) en repli.
-      const l = obj?.largeur || Number.parseInt(attr(b.balise, "width") ?? "", 10) || null;
-      const h = obj?.hauteur || Number.parseInt(attr(b.balise, "height") ?? "", 10) || null;
+      const ref = obj ?? (heroSansCorrespondance && i === 0 ? objPrincipal : undefined);
+      const l = ref?.largeur || Number.parseInt(attr(b.balise, "width") ?? "", 10) || null;
+      const h = ref?.hauteur || Number.parseInt(attr(b.balise, "height") ?? "", 10) || null;
       if (
         (l !== null && l < LARGEUR_ARTICLE_MIN) ||
         (l !== null && h !== null && l * h < PIXELS_ARTICLE_MIN)
@@ -393,6 +396,9 @@ export function analyserPage(html: string, options: OptionsAnalyse = {}): PageAn
     return f !== "" && !affiches.has(f);
   }).length;
   const ld = imagesJsonLd(html);
-  const ogDiffereJsonLd = ogImage !== null && ld.size > 0 && !ld.has(nomFichier(srcReel(ogImage)));
+  // Sur un article, l'og:image est volontairement l'illustration de rubrique (/api/og/article/<rubrique>).
+  const ogRubrique = estArticle && ogImage !== null && /\/api\/og\/article\//.test(ogImage);
+  const ogDiffereJsonLd =
+    ogImage !== null && ld.size > 0 && !ogRubrique && !ld.has(nomFichier(srcReel(ogImage)));
   return { images, ogImage, locsAbsentes, ogDiffereJsonLd };
 }

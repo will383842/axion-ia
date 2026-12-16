@@ -164,6 +164,30 @@ describe("P-images-3 : cas limites", () => {
     const a = analyserPage(html, { chemin: "/fr/blog/x" });
     expect(a.images[0]!.defauts).toContain("image_article_trop_petite");
   });
+  it("hero en fill (sans width ni height) : dimensions de l'ImageObject du noeud principal", () => {
+    const hero = `<img src="/i/hero.webp" alt="${ALT}">`;
+    const petit = `${ld({ "@type": "Article", image: `${H}/i/absente.webp` })}${ld({
+      "@type": "ImageObject",
+      contentUrl: `${H}/i/absente.webp`,
+      width: 800,
+      height: 450,
+    })}${hero}`;
+    expect(analyserPage(petit, { chemin: "/fr/blog/x" }).images[0]!.defauts).toContain(
+      "image_article_trop_petite",
+    );
+    const grand = petit.replace("800", "1600").replace("450", "900");
+    expect(analyserPage(grand, { chemin: "/fr/blog/x" }).images[0]!.defauts).not.toContain(
+      "image_article_trop_petite",
+    );
+  });
+  it("og:image = illustration de rubrique /api/og/article/* : exemptée sur les articles seulement", () => {
+    const html = `<meta property="og:image" content="${H}/api/og/article/ia-generative">${ld({
+      "@type": "Article",
+      image: `${H}/i/une.webp`,
+    })}`;
+    expect(analyserPage(html, { chemin: "/fr/blog/x" }).ogDiffereJsonLd).toBe(false);
+    expect(analyserPage(html, { chemin: "/fr/services/x" }).ogDiffereJsonLd).toBe(true);
+  });
   it("image:loc : cherchée dans src/srcset seulement, pas dans tout le HTML", () => {
     const html = `<html><a href="/i/seule-dans-lien.webp">x</a><picture><source srcset="/i/a-480.webp 480w, /i/dans-srcset.webp 960w"><img src="/i/a.webp" alt="x"></picture></html>`;
     const r = analyserPage(html, {
