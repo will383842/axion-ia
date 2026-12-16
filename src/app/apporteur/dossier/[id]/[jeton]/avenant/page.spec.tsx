@@ -131,6 +131,13 @@ describe("la page d'acceptation de l'avenant", () => {
     expect(t).not.toContain("500 € pour une Journée IA");
   });
 
+  it("IMP-34 : après acceptation, la version est celle de l'avenant (phrase interpolée)", async () => {
+    h.avenant = avenantPropose({ statut: "accepte", versionCible: "2.11" });
+    const t = texte(renderToStaticMarkup(await Page(params())));
+    expect(t).toContain("La version 2.11 de votre contrat");
+    expect(t).not.toContain("${");
+  });
+
   it("IMP-34 : version sans résumé écrit : rien d'inventé, texte de l'avenant seul", async () => {
     h.avenant = avenantPropose({ versionCible: "9.9" });
     const html = renderToStaticMarkup(await Page(params()));

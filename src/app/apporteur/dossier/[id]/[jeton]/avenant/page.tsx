@@ -4,7 +4,7 @@
 //   · lien faux, révoqué, dossier inconnu, retiré, résilié ou non « signé » → 404 neutre ;
 //   · aucun avenant « propose » (ou un avenant retiré) → 404 neutre ;
 //   · avenant « propose » → l'avenant personnalisé (version signée, date, empreinte SHA-256),
-//     le tableau des changements, le texte 2.8 complet (`ContratLisible`), les 2 cases de
+//     le tableau des changements, le texte complet de la version cible (`ContratLisible`), les 2 cases de
 //     l'article 7 et les deux boutons ;
 //   · déjà répondu (accepte, enregistre, decline) → l'état, sans formulaire.
 //
@@ -96,7 +96,7 @@ export default async function AvenantPage({ params }: PageProps) {
     const enregistre = avenant.enregistreAt !== null;
     const ligne = avenant.enregistreAt
       ? `Elle prend effet le ${dateFrancaise(avenant.enregistreAt)}.`
-      : "Merci. La version ${avenant.versionCible} de votre contrat s'appliquera à partir de la date d'effet qu'Axion-IA.com vous indiquera par e-mail.";
+      : `Merci. La version ${avenant.versionCible} de votre contrat s'appliquera à partir de la date d'effet qu'Axion-IA.com vous indiquera par e-mail.`;
     return (
       <Coquille titre={titre}>
         <EcranEtat
@@ -111,7 +111,7 @@ export default async function AvenantPage({ params }: PageProps) {
     );
   }
 
-  // Avenant « propose » : l'avenant personnalisé, les changements, le texte 2.8, les cases.
+  // Avenant « propose » : l'avenant personnalisé, les changements, le texte de la version cible, les cases.
   // Le texte complet de la version de l'avenant (P0-9), jamais celui d'une autre : sans gabarit fidèle, on le tait.
   const texteContrat = VERSIONS_TEXTE_COMPLET_AFFICHABLE.includes(avenant.versionCible)
     ? texteDuContrat(valeursDuContrat(dossier, new Date()), avenant.versionCible)

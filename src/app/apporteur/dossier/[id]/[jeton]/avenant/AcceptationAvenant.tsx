@@ -178,7 +178,7 @@ export function AcceptationAvenant({
         </div>
       ) : (
         <>
-          <div className="mt-5">
+          <div className="mt-5 scroll-mb-28">
             <button
               type="button"
               className={boutonSecondaire}
@@ -191,10 +191,12 @@ export function AcceptationAvenant({
               Je préfère garder ma version actuelle
             </button>
           </div>
+          {/* Réserve de place : la barre fixe ne cache jamais la fin de la page. */}
+          <div aria-hidden="true" className="h-24" />
           {/* Barre collante : « Accepter » reste à portée du pouce, sans descendre tout le texte. */}
           <div
             data-barre-avenant=""
-            className="bg-paper border-border sticky bottom-0 z-40 mt-6 flex gap-3 border-t px-1 py-3"
+            className="bg-paper border-border fixed inset-x-0 bottom-0 z-40 flex gap-3 border-t px-4 py-3"
           >
             <button
               type="button"

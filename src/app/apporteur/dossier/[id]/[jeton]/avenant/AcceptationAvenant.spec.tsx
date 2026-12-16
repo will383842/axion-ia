@@ -24,7 +24,7 @@ afterEach(() => {
 });
 
 describe("AcceptationAvenant", () => {
-  it("« J'accepte » reste désactivé tant que les deux cases ne sont pas cochées", () => {
+  it("« Accepter » reste désactivé tant que les deux cases ne sont pas cochées", () => {
     render(<AcceptationAvenant id="ID" jeton="J" empreinteLue="SHA" version="2.8" />);
     expect(screen.getByRole("button", { name: "Accepter" })).toBeDisabled();
     expect(
@@ -33,7 +33,7 @@ describe("AcceptationAvenant", () => {
     expect(screen.getAllByRole("checkbox")).toHaveLength(2);
   });
 
-  it("les deux cases cochées activent « J'accepte » et l'action est appelée", async () => {
+  it("les deux cases cochées activent « Accepter » et l'action est appelée", async () => {
     h.accepter.mockResolvedValue({ ok: true });
     render(<AcceptationAvenant id="ID" jeton="J" empreinteLue="SHA" version="2.8" />);
     for (const c of screen.getAllByRole("checkbox")) fireEvent.click(c);
@@ -84,7 +84,7 @@ describe("AcceptationAvenant", () => {
       <AcceptationAvenant id="ID" jeton="J" empreinteLue="SHA" version="2.11" />,
     );
     const barre = container.querySelector("[data-barre-avenant]")!;
-    expect(barre.className).toContain("sticky");
+    expect(barre.className).toContain("fixed");
     const plus = screen.getByRole("link", { name: "Plus tard" });
     expect(plus.getAttribute("href")).toBe("/apporteur/dossier/ID/J");
     expect(barre.contains(plus)).toBe(true);
