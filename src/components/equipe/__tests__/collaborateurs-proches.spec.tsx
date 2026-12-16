@@ -103,7 +103,7 @@ describe("CollaborateursProches", () => {
     const h = await html({ regionSlug: "bretagne" });
     expect(h).toContain("Les collaborateurs d&#x27;Axion-IA.com en Bretagne");
     expect(h).toContain(
-      "Des collaborateurs du réseau Axion-IA.com présentent Axion-IA.com aux dirigeants près de chez eux. Le travail est réalisé par Axion-IA.com.",
+      "Des collaboratrices et collaborateurs d&#x27;Axion-IA.com présentent Axion-IA.com aux dirigeants près de chez eux. Le travail est réalisé par Axion-IA.com.",
     );
     expect(h).toContain('href="/equipe/alice"');
     expect(h).toContain("Alice");

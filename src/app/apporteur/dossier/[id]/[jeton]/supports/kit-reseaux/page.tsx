@@ -26,7 +26,7 @@ import { SUPPORTS_RESERVE } from "../../_vues/textes-supports";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "Mon kit réseaux — Axion-IA.com" },
+  title: { absolute: "Mon kit réseaux sociaux — Axion-IA.com" },
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
 };

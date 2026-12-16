@@ -2,13 +2,19 @@ import type * as React from "react";
 import { Link } from "@/i18n/navigation";
 import { aVille, enRegion } from "@/content/villes/journee-ia-locale";
 import type { ContenuV2 } from "@/lib/equipe/contenu";
+import { getRegionByDepartement } from "@/content/villes/core";
 import { localiserDansDepartement, nomDepartement } from "@/lib/equipe/departements";
+import { codeDepartementNormal } from "@/lib/equipe/departements-limitrophes";
 import { titreDeSection } from "@/lib/equipe/sections-page";
+import { zoneIntervention } from "@/lib/equipe/zone-intervention";
 import type { Accord } from "@/lib/equipe/types";
 import { aUnContour, villesDuDepartement, type VilleDeCarte } from "./CarteDepartement";
 import { CONTOURS_DEPARTEMENTS } from "./contours-departements";
 import { avecMarque } from "./marque";
 import { Fleche, SectionPersonne } from "./SectionPersonne";
+
+/** Téléphone : deux listes de pastilles (département, région), six villes au plus dans chacune (les autres restent dans le HTML). */
+const MAX_VILLES_MOBILE = 6;
 
 /**
  * « Où {Prénom} intervient habituellement » : ancrage local et maillage interne.
@@ -35,12 +41,23 @@ export function ZoneCollaborateur({
   const endroit = villeChoisie
     ? aVille(villeChoisie)
     : (localiserDansDepartement(departement) ?? null);
-  const phrase = endroit
-    ? `${prenom} intervient ${endroit} et partout en France avec Axion-IA.com.`
-    : `${prenom} intervient partout en France avec Axion-IA.com.`;
+  const zoneRegion = zoneIntervention({
+    departement,
+    ville: villeChoisie,
+    afficherVille: villeChoisie !== null,
+  });
+  const phrase = zoneRegion
+    ? `${prenom} intervient dans toute la région ${zoneRegion.regionNom}${villeChoisie ? `, dont ${villeChoisie}` : ""}, et partout en France avec Axion-IA.com.`
+    : endroit
+      ? `${prenom} intervient ${endroit} et partout en France avec Axion-IA.com.`
+      : `${prenom} intervient partout en France avec Axion-IA.com.`;
   const lienVille = villeChoisie && v2.villeIndexee ? v2.villeIndexee : null;
   const lienRegion =
     v2.regionSlug && v2.regionNom ? { slug: v2.regionSlug, nom: v2.regionNom } : null;
+  const codeDep = codeDepartementNormal(departement);
+  const regionDep = codeDep ? getRegionByDepartement(codeDep) : undefined;
+  const lienDepartement =
+    codeDep && regionDep ? { region: regionDep.slug, code: codeDep.toLowerCase() } : null;
   const lieuCarte = villeChoisie ?? nomDepartement(departement) ?? null;
   const region = lienRegion?.nom ?? null;
   const nomDep = nomDepartement(departement) ?? null;
@@ -75,9 +92,30 @@ export function ZoneCollaborateur({
         )}
         {villes.length > 0 ? (
           <ul className="zp" aria-label="Communes autour de chez vous">
-            {villes.map((v) => (
-              <li key={v.nom}>
+            {villes.map((v, i) => (
+              <li key={v.nom} className={i >= MAX_VILLES_MOBILE ? "dbl" : undefined}>
                 <span className="pil">{v.nom}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {zoneRegion && zoneRegion.villes.length > 0 ? (
+          <ul className="zp" aria-label={`Grandes villes de la région ${zoneRegion.regionNom}`}>
+            {zoneRegion.villes.map((v, i) => (
+              <li key={v.nom} className={i >= MAX_VILLES_MOBILE ? "dbl" : undefined}>
+                {v.page && v.slug ? (
+                  <Link
+                    className="pil"
+                    href={{
+                      pathname: "/implantations/[region]/[ville]",
+                      params: { region: zoneRegion.regionSlug, ville: v.slug },
+                    }}
+                  >
+                    {v.nom}
+                  </Link>
+                ) : (
+                  <span className="pil">{v.nom}</span>
+                )}
               </li>
             ))}
           </ul>
@@ -92,6 +130,21 @@ export function ZoneCollaborateur({
                 }}
               >
                 <span>{avecMarque(`Axion-IA.com ${aVille(villeChoisie)}`)}</span>
+                <Fleche taille={26} />
+              </Link>
+            </li>
+          ) : null}
+          {lienDepartement ? (
+            <li>
+              <Link
+                href={{
+                  pathname: "/implantations/[region]/departement/[code]",
+                  params: lienDepartement,
+                }}
+              >
+                <span>
+                  {avecMarque(`Axion-IA.com ${localiserDansDepartement(codeDep) ?? ""}`.trim())}
+                </span>
                 <Fleche taille={26} />
               </Link>
             </li>
@@ -150,6 +203,18 @@ function CarteZone({
   });
   const cotes = ["a-r", "a-br", "a-r", "a-b"] as const;
   let rang = 0;
+  // Téléphone : une étiquette trop proche d'une étiquette déjà gardée (la ville de la personne d'abord) est
+  // masquée (classe `dbl`) ; son point reste. Les noms restent dans le HTML.
+  const etiquettes = villes.filter((v) => v.etiquette);
+  const gardees: Array<{ x: number; y: number }> = [];
+  const masquees = new Set<string>();
+  for (const v of [...etiquettes].sort((a, b) => Number(b.ici ?? false) - Number(a.ici ?? false))) {
+    const px = ((v.x + marge) / w) * 100;
+    const py = ((v.y + marge) / h) * 100;
+    if (!v.ici && gardees.some((g) => Math.abs(g.x - px) < 34 && Math.abs(g.y - py) < 12))
+      masquees.add(v.nom);
+    else gardees.push({ x: px, y: py });
+  }
   return (
     <div className="mp2">
       <svg viewBox={`${-marge} ${-marge} ${w} ${h}`} aria-hidden="true" focusable="false">
@@ -169,7 +234,7 @@ function CarteZone({
           .map((v) => (
             <li
               key={v.nom}
-              className={v.ici ? "a-l ici" : (cotes[rang++ % cotes.length] ?? "a-r")}
+              className={`${v.ici ? "a-l ici" : (cotes[rang++ % cotes.length] ?? "a-r")}${masquees.has(v.nom) ? "\x20dbl" : ""}`}
               style={pct(v.x, v.y) as React.CSSProperties}
             >
               {v.nom}

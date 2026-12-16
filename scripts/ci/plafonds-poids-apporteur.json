@@ -122,6 +122,10 @@
       "mesure_ko": 132.7,
       "plafond_ko": 137.7
     },
+    "/[locale]/equipe/[slug]/apercu": {
+      "mesure_ko": 132.8,
+      "plafond_ko": 137.8
+    },
     "/[locale]/equipe/[slug]/contact": {
       "mesure_ko": 132.7,
       "plafond_ko": 137.7

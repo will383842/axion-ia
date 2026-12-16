@@ -19,15 +19,7 @@ import { demanderPreparation } from "@/server/equipe/chef/demander";
 const PREFIXE_ADMIN = /^[A-Za-z0-9_-]{1,80}$/;
 
 export type IssueCorrectionAgents =
-  | "ok"
-  | "acces"
-  | "invalide"
-  | "pas_a_valider"
-  | "version"
-  | "eteint"
-  | "accord"
-  | "deja_en_cours"
-  | "erreur";
+  "ok" | "acces" | "invalide" | "pas_a_valider" | "version" | "eteint" | "deja_en_cours" | "erreur";
 
 /** Cœur testable : renvoie un code, n'écrit rien sans droit administrateur. */
 export async function demanderCorrectionAuxAgents(
@@ -59,8 +51,6 @@ export async function demanderCorrectionAuxAgents(
   switch (r.motif) {
     case "eteint":
       return "eteint";
-    case "accord_v3_absent":
-      return "accord";
     case "deja_en_cours":
       return "deja_en_cours";
     case "statut_inattendu":

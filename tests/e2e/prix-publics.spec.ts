@@ -100,9 +100,9 @@ const MOTS_GARANTIE =
 const CONDITION_DEDUCTION =
   /(?:intégration d(?:’|'|&#x27;|&#39;|\\+u2019)au moins|mise en place atteint au moins) 5 000 € HT/g;
 const FENETRE_GARANTIE = 200;
-// Clé React de la tuile « 10 000 € / de gains identifiés » dans le flux RSC : `"li","10 000 €"`.
+// Clé React de la tuile « Moins de 10 000 € HT / de gains identifiés » dans le flux RSC : `"li","Moins de 10 000 € HT"`.
 // La légende vient après les classes Tailwind, au-delà de la fenêtre ; seule cette clé est tolérée.
-const CLE_RSC_TUILE_GARANTIE = /li\\+",\\+"10 000 €(?=\\+")/g;
+const CLE_RSC_TUILE_GARANTIE = /li\\+",\\+"(?:Moins de )?10 (?:000 |k)€(?: HT)?(?=\\+")/g;
 
 function retirerConditionsNonTarifaires(t: string): string {
   let out = t.replace(CONDITION_DEDUCTION, "").replace(CLE_RSC_TUILE_GARANTIE, "li");

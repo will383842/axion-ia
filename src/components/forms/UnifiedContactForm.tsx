@@ -942,7 +942,7 @@ function UnifiedContactFormBody({
               onClick={() => setMoreOpen((v) => !v)}
               aria-expanded={moreOpen}
               aria-controls="unified-type-more"
-              className="text-fg-soft hover:text-terracotta-deep focus-visible:ring-terracotta inline-flex items-center gap-1.5 rounded text-[13px] font-semibold focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+              className="text-fg-soft hover:text-terracotta-deep focus-visible:ring-terracotta inline-flex min-h-11 max-w-full items-center gap-1.5 rounded py-2 text-left text-sm leading-tight font-semibold focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
             >
               <ChevronDown
                 aria-hidden="true"

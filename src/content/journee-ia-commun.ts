@@ -13,16 +13,14 @@
 import { JOURNEE_IA_TIER, formatAmount, formatTierPrice } from "@/content/pricing";
 
 /** Zone d'intervention et langues, écrites partout de la même façon (décision du 13/12/2026). */
-export const ZONE_LANGUES_JOURNEE_IA =
-  "partout en France, outre-mer compris, et pour les entreprises françaises à l’étranger ; en français ou en anglais";
+export const ZONE_LANGUES_JOURNEE_IA = "partout en France ; en français ou en anglais";
 
 /** Le public visé, écrit partout de la même façon (décision du 13/12/2026). */
 export const CIBLE_PUBLIQUE = "entreprises, associations et collectivités";
 
 /** Pendant anglais de `CIBLE_PUBLIQUE` et de la zone (descriptions anglaises). */
 const CIBLE_PUBLIC_EN = "businesses, non-profits and public bodies";
-const ZONE_EN =
-  "across France, overseas territories included, and for French companies abroad; in French or English";
+const ZONE_EN = "across France; in French or English";
 
 /** Le jeton que les textes portent à la place du prix de la journée. */
 export const JETON_PRIX = "{{PRIX}}";
@@ -58,14 +56,14 @@ function seuilEcrit(): string {
  */
 export const REGLE_REMBOURSEMENT = {
   seuilGainsEur: SEUIL_REMBOURSEMENT_EUR,
-  /** Ce qui est rendu : le prix de la journée, TVA comprise, dans les limites de l’article 47.10 (f) des CGV. */
+  /** Ce qui est rendu : le prix de la journée, dans les limites de l’article 47.10 (f) des CGV (le détail TVA reste aux CGV, pas dans les textes publics). */
   montant:
-    "intégralement (prix TVA comprise, hors heures de dépassement et hors part payée par un financeur ; CGV art. 47.10 f)",
+    "intégralement (hors heures de dépassement et hors part payée par un financeur ; CGV art. 47.10 f)",
   delaiDemandeJours: DELAI_DEMANDE_REMBOURSEMENT_JOURS,
   delaiReponseJours: DELAI_REPONSE_REMBOURSEMENT_JOURS,
   delaiVirementJours: DELAI_VIREMENT_REMBOURSEMENT_JOURS,
   /** La phrase de remboursement, mot pour mot, telle qu'elle est écrite partout. */
-  phrase: `Si les gains identifiés dans votre rapport n’atteignent pas ${seuilEcrit()} HT par an, la journée vous est remboursée intégralement (prix TVA comprise, hors dépassements ; conditions : CGV art. 47.10), sur demande écrite.`,
+  phrase: `Si les gains identifiés dans votre rapport n’atteignent pas ${seuilEcrit()} HT par an, la journée vous est remboursée intégralement (hors heures de dépassement ; conditions : CGV art. 47.10), sur demande écrite.`,
   /** La condition, mot pour mot. */
   condition: "Condition : le décideur et les personnes prévues sont présents pendant l’audit.",
 } as const;

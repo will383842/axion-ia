@@ -183,8 +183,6 @@ export async function GET() {
     `## ${NOM_COMPLET_BRAS_DROIT_IA}`,
     "",
     BRAS_DROIT_IA.paragraphe,
-    "",
-    BRAS_DROIT_IA.limite,
   ].join("\n");
 
   const body = `${enteteLlms(SITE_URL)}
@@ -228,7 +226,7 @@ Axion-IA.com publie une veille sur l’IA pour les dirigeants : chaque article e
 - [Flux RSS des actualités](${SITE_URL}/fr/actualites/feed.xml): les derniers articles.
 - Version texte des articles indexables seulement : ${SITE_URL}/api/markdown/actualites/{slug} (404 pour une page non indexée)
 
-${sectionRubriquesGalerieLlms(rubriquesGalerie, SITE_URL)}${sectionImagesPharesLlms(imagesPhares, SITE_URL)}## Réseau de collaborateurs Axion-IA.com
+${sectionRubriquesGalerieLlms(rubriquesGalerie, SITE_URL)}${sectionImagesPharesLlms(imagesPhares, SITE_URL)}## Rejoindre l'équipe Axion-IA.com
 
 ${EN_BREF_APPORTEURS}
 

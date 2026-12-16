@@ -162,7 +162,7 @@ export default async function About({ params }: Props) {
           id: "siege",
           question: "Où intervient Axion-IA.com ?",
           answer:
-            "Axion-IA.com est un spécialiste français de l'IA opérationnelle, qui intervient partout en France, outre-mer compris, et pour les entreprises françaises à l'étranger ; en français ou en anglais — notamment à Paris et en Île-de-France — auprès des entreprises, associations et collectivités. L'adresse du siège figure dans les mentions légales.",
+            "Axion-IA.com est un spécialiste français de l'IA opérationnelle, qui intervient partout en France ; en français ou en anglais — notamment à Paris et en Île-de-France — auprès des entreprises, associations et collectivités. L'adresse du siège figure dans les mentions légales.",
         },
         {
           id: "couverture-paris",
@@ -179,7 +179,7 @@ export default async function About({ params }: Props) {
         {
           id: "fondateur",
           question: "Qui est le fondateur d'Axion-IA.com ?",
-          answer: `Axion-IA.com a été fondé par ${FOUNDER.fullName}, son fondateur et CEO. Son parcours et son domaine d'expertise — l'IA opérationnelle pour l'entreprise — sont détaillés sur sa fiche fondateur dédiée.`,
+          answer: `Axion-IA.com a été fondée par ${FOUNDER.fullName}, son fondateur et CEO. Son parcours et son domaine d'expertise — l'IA opérationnelle pour l'entreprise — sont détaillés sur sa fiche fondateur dédiée.`,
         },
         {
           id: "perimetre",
@@ -237,7 +237,7 @@ export default async function About({ params }: Props) {
           id: "siege",
           question: "Where does Axion-IA.com operate?",
           answer:
-            "Axion-IA.com is a French operational AI consultancy serving the whole of France, overseas territories included, and French companies abroad, in French or English — including Paris and the Île-de-France region — for businesses, non-profits and public bodies. The registered address is given in the legal notice.",
+            "Axion-IA.com is a French operational AI consultancy serving the whole of France, in French or English — including Paris and the Île-de-France region — for businesses, non-profits and public bodies. The registered address is given in the legal notice.",
         },
         {
           id: "couverture-paris",
@@ -516,7 +516,7 @@ export default async function About({ params }: Props) {
               },
             ].map((stat) => (
               <div
-                key={stat.figure}
+                key={stat.label}
                 className="border-border bg-paper shadow-subtle rounded-2xl border p-6"
               >
                 <p
@@ -557,6 +557,9 @@ export default async function About({ params }: Props) {
             ...(m.id === "will"
               ? {
                   photoUrl: "/illustrations/home-founder-william.avif",
+                  photoAlt: isFr
+                    ? `Portrait de ${FOUNDER.fullName}, fondateur d'Axion-IA.com`
+                    : `Portrait of ${FOUNDER.fullName}, founder of Axion-IA.com`,
                   // La fiche d'entité du fondateur n'est servie qu'en FR
                   // (`/equipe/[slug]` → `notFound()` hors FR) : pas de lien en EN,
                   // plutôt qu'un lien vers une page qui n'existe pas.
@@ -570,6 +573,18 @@ export default async function About({ params }: Props) {
               : {}),
           }))}
         />
+        {isFr ? (
+          <Container className="max-w-5xl">
+            <p className="mt-8 text-base">
+              <Link
+                href="/equipe"
+                className="text-terracotta font-semibold underline underline-offset-4"
+              >
+                Toute l’équipe d’Axion-IA.com, fondée par {FOUNDER.fullName}
+              </Link>
+            </p>
+          </Container>
+        ) : null}
       </Section>
 
       {/* Infographies reçues pour cette page — après la carte de Williams (section « Équipe »). */}
@@ -621,15 +636,13 @@ export default async function About({ params }: Props) {
           </div>
           <p className="text-fg-soft mt-10 text-base leading-relaxed">
             {isFr
-              ? "Axion-IA.com s'appuie aussi sur un réseau d'indépendants qui présentent la Journée IA aux dirigeants qu'ils connaissent. "
-              : "Axion-IA.com also relies on a network of independents who introduce the AI Day to business owners they know. "}
+              ? "Axion-IA.com compte aussi des collaboratrices et collaborateurs qui présentent la Journée IA aux dirigeants qu'ils connaissent. "
+              : "Axion-IA.com also counts team members who introduce the AI Day to business owners they know. "}
             <Link
               href={"/devenir-commercial-ia" as never}
               className="text-terracotta font-semibold underline underline-offset-4"
             >
-              {isFr
-                ? "Devenir apporteur d'affaires indépendant"
-                : "Become an independent business referrer"}
+              {isFr ? "Rejoindre l'équipe d'Axion-IA.com" : "Join the Axion-IA.com team"}
             </Link>
             .
           </p>

@@ -162,9 +162,7 @@ describe("1. Structure : présentation officielle en tête, sections dans l'ordr
     expect(DESCRIPTION_ENTITE_FR).toMatch(
       /^Axion-IA est une entreprise française qui aide les entreprises, associations et collectivités à passer à l’IA en sachant où elle leur rapporte, plutôt que d’acheter des outils au hasard\./,
     );
-    expect(DESCRIPTION_ENTITE_FR).toContain(
-      "Elle intervient partout en France, outre-mer compris,",
-    );
+    expect(DESCRIPTION_ENTITE_FR).toContain("Elle intervient partout en France");
     expect(DESCRIPTION_ENTITE_FR).toContain(
       "Chaque prestation peut être prise seule ou s’inscrire dans un plan d’ensemble.",
     );
@@ -183,19 +181,22 @@ describe("1. Structure : présentation officielle en tête, sections dans l'ordr
     expect(titres).toEqual([...SECTIONS_LLMS.slice(0, -1), "Vidéos", "Optional"]);
   }, 30_000);
 
-  it("llms.txt : avec un collaborateur, « Collaborateurs du réseau » se glisse juste après « Qui sommes-nous, contact »", async () => {
+  it("llms.txt : avec un collaborateur, « Collaboratrices et collaborateurs d'Axion-IA.com » se glisse juste après « Qui sommes-nous, contact »", async () => {
     h.collab = [
       { slug: "camille", titre: "Camille, collaboratrice Axion-IA.com", genre: "collaboratrice" },
     ];
     const titres = titresH2(await lireLlms());
     const sans = [...SECTIONS_LLMS];
     const i = sans.indexOf("Qui sommes-nous, contact") + 1;
-    expect(titres).toEqual([...sans.slice(0, i), "Collaborateurs du réseau", ...sans.slice(i)]);
-    const lignes = section(await lireLlms(), "Collaborateurs du réseau")
-      .split("\n")
-      .filter((l) => l.startsWith("- ["));
+    expect(titres).toEqual([
+      ...sans.slice(0, i),
+      "Collaboratrices et collaborateurs d'Axion-IA.com",
+      ...sans.slice(i),
+    ]);
+    const corps = section(await lireLlms(), "Collaboratrices et collaborateurs d'Axion-IA.com");
+    const lignes = corps.split("\n").filter((l) => l.startsWith("- ["));
     for (const l of lignes) expect(l).toMatch(LIEN_NORME);
-    expect(lignes.join("\n")).toContain("(https://axion-ia.com/fr/equipe/camille):");
+    expect(corps).toContain("(https://axion-ia.com/fr/equipe/camille)");
   }, 30_000);
 
   it("llms-full.txt : la section se glisse entre « Qui sommes-nous, contact » et « Actualités IA »", async () => {
@@ -203,7 +204,7 @@ describe("1. Structure : présentation officielle en tête, sections dans l'ordr
       { slug: "camille", titre: "Camille, collaboratrice Axion-IA.com", genre: "collaboratrice" },
     ];
     const titres = titresH2(await lireFull());
-    const i = titres.indexOf("Collaborateurs du réseau");
+    const i = titres.indexOf("Collaboratrices et collaborateurs d'Axion-IA.com");
     expect(i).toBeGreaterThan(-1);
     expect(titres[i - 1]).toBe("Qui sommes-nous, contact");
     expect(titres[i + 1]).toBe("Actualités IA");
@@ -369,7 +370,7 @@ describe("4. Les faits attendus sont là, lus dans les constantes", () => {
       remplacerJetons(DEDUCTION_JOURNEE_IA),
       "axionai.fr",
       "contact@axion-ia.com",
-      "partout en France, outre-mer compris",
+      "partout en France",
       "de 2 à 250 salariés",
       "jusqu’à 15 personnes",
       "Williams Jullin",
@@ -512,7 +513,9 @@ describe("6. Mots et sujets interdits", () => {
       expect(corps.split("\n## ").slice(0, 2).join("\n")).not.toMatch(/45 ?min/);
       expect(corps).not.toContain("TPE et les PME");
       expect(corps).not.toContain("Tour France IA");
-      expect(corps).toContain("pour les entreprises françaises à l’étranger");
+      expect(corps).toContain("partout en France ; en français ou en anglais");
+      expect(corps).not.toMatch(/à l[’']étranger/);
+      expect(corps).not.toContain("France, outre-mer");
       expect(corps).toContain(NOM_COMPLET_BRAS_DROIT_IA);
     }
   });

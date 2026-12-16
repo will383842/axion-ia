@@ -10,7 +10,7 @@ const ctx: ContexteValidation = {
   prisDepartement: [["intelligence artificielle pour artisans", "formation ia artisans lyon"]],
 };
 const bon = {
-  motsCles: ["formation ia commerces de proximité", "assistant ia pour boutiques"],
+  motsCles: ["journee ia commerces de proximité", "assistant ia pour boutiques"],
   angle: "Une page pour les commerces de proximité du Rhône qui veulent gagner du temps.",
   villes: ["Villeurbanne", "venissieux"],
 };
@@ -59,7 +59,6 @@ describe("validerPlan", () => {
     "Une page pour les artisans depuis 2023 dans le Rhône entier.",
     "Une page pour les artisans : Aucun gain garanti, mais du temps.",
     "Une page pour les artisans, générée par IA, dans le Rhône.",
-    "Une page Axion-IA pour les artisans du Rhône et leurs équipes.",
     "Une page pour les artisans de Grenoble et du Rhône voisin.",
   ])("refuse un interdit de communication : %s", (angle) => {
     expect(validerPlan({ ...bon, angle }, ctx)).toEqual({ ok: false, code: "interdit" });
@@ -81,20 +80,20 @@ describe("validerPlan", () => {
   });
   it("une ville masquée n'apparaît nulle part", () => {
     const r = validerPlan(
-      { ...bon, villes: [], motsCles: ["formation ia à Lyon", "assistant ia boutiques"] },
+      { ...bon, villes: [], motsCles: ["journee ia à Lyon", "assistant ia boutiques"] },
       { ...ctx, villeMasquee: "Lyon", villesAutorisees: [] },
     );
     expect(r).toEqual({ ok: false, code: "ville_masquee" });
   });
   it("le bloc pour le rédacteur ne porte ni nom ni coordonnée", () => {
     const b = blocPlanPourRedacteur(bon);
-    expect(b).toContain("formation ia commerces de proximité");
+    expect(b).toContain("journee ia commerces de proximité");
     expect(b).toContain("Villeurbanne, venissieux");
   });
   it("refuse un mot-clé ou un angle contenant un nom connu (code nom)", () => {
     const c = { ...ctx, nomsConnus: ["Marie", "Cabinet Dupont"] };
     const base = {
-      motsCles: ["formation ia commerces", "assistant ia boutiques"],
+      motsCles: ["journee ia commerces", "assistant ia boutiques"],
       angle: "Une page pour les commerces de proximité qui veulent gagner du temps.",
       villes: [],
     };
@@ -109,5 +108,38 @@ describe("validerPlan", () => {
       code: "nom",
     });
     expect(validerPlan(base, c).ok).toBe(true);
+  });
+});
+
+describe("validerPlan : formation en dernier", () => {
+  const avec = (premier: string, textesPersonne?: string[]) =>
+    validerPlan(
+      { ...bon, motsCles: [premier, "assistant ia pour boutiques"] },
+      textesPersonne === undefined ? ctx : { ...ctx, textesPersonne },
+    );
+  it("rejette « formation ia pme » sans justification", () => {
+    expect(avec("formation ia pme", ["Je conseille les artisans"])).toEqual({
+      ok: false,
+      code: "formation_non_justifiee",
+    });
+    expect(avec("formation ia pme")).toEqual({ ok: false, code: "formation_non_justifiee" });
+  });
+  it("rejette « former des equipes ia » et les formes conjuguées", () => {
+    for (const k of ["former des equipes ia", "formez vos equipes ia", "equipes formees ia"]) {
+      expect(avec(k, [])).toEqual({ ok: false, code: "formation_non_justifiee" });
+    }
+  });
+  it("accepte « transformation ia pme » (mot entier seulement)", () => {
+    expect(avec("transformation ia pme", []).ok).toBe(true);
+  });
+  it("accepte « journee ia entreprise »", () => {
+    expect(avec("journee ia entreprise", []).ok).toBe(true);
+  });
+  it("accepte formation quand la personne l'a écrit", () => {
+    expect(avec("formation ia pme", ["Je suis formatrice en IA"]).ok).toBe(true);
+  });
+  it("ne contrôle que le premier mot-clé", () => {
+    const r = validerPlan({ ...bon, motsCles: ["journee ia entreprise", "formation ia pme"] }, ctx);
+    expect(r.ok).toBe(true);
   });
 });

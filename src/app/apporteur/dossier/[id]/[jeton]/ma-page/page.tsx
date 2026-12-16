@@ -213,7 +213,13 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
             </p>
           ) : null}
           {vue.etat === "en_ligne" && vue.slug ? (
-            <a href={`/fr/equipe/${vue.slug}`} className={`${LIEN} mt-1`}>
+            <a
+              href={`/fr/equipe/${vue.slug}`}
+              target="_blank"
+              rel="noreferrer noopener"
+              referrerPolicy="no-referrer"
+              className={`${LIEN} mt-1`}
+            >
               {T.voirLaPage}
             </a>
           ) : null}

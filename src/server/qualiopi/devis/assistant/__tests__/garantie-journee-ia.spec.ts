@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 vi.mock("@/auth", () => ({ auth: vi.fn() }));
 
-import { CONDITION_GARANTIE, GARANTIE_PHRASE } from "@/content/journee-ia-commun";
+import { CONDITION_GARANTIE } from "@/content/journee-ia-commun";
 import {
   CONDITIONS_PARTICULIERES_LIGNES_MAX,
   CONDITIONS_PARTICULIERES_MAX,
@@ -27,6 +27,7 @@ import { devisVersPayload, payloadVersCreation } from "../conversion";
 import { lirePayload, payloadVide, type PayloadAssistantV1 } from "../payload";
 import {
   TEXTES_GARANTIE_JOURNEE_IA_ANCIENS,
+  PHRASE_REMBOURSEMENT_CONTRAT,
   TEXTE_GARANTIE_JOURNEE_IA,
   VERSION_TEXTES_RUBRIQUES,
 } from "../textes-rubriques";
@@ -34,15 +35,15 @@ import {
 describe("TEXTE_GARANTIE_JOURNEE_IA", () => {
   it("est assemblé depuis le socle commun, sans le réécrire", () => {
     expect(TEXTE_GARANTIE_JOURNEE_IA).toBe(
-      `Remboursement de la Journée IA (article 47.10 des conditions générales). Le rapport vous est remis sous 10 jours ouvrés après la journée. ${GARANTIE_PHRASE} ${CONDITION_GARANTIE} La demande se fait par écrit dans les 30 jours suivant la remise du rapport. Le remboursement s’applique une seule fois par entreprise et ne se cumule pas avec la déduction du prix de la journée prévue à l’article 47.7. Il s’applique dans les conditions et limites de l’article 47.10 des conditions générales de vente.`,
+      `Remboursement de la Journée IA (article 47.10 des conditions générales). Le rapport vous est remis sous 10 jours ouvrés après la journée. ${PHRASE_REMBOURSEMENT_CONTRAT} ${CONDITION_GARANTIE} La demande se fait par écrit dans les 30 jours suivant la remise du rapport. Le remboursement s’applique une seule fois par entreprise et ne se cumule pas avec la déduction du prix de la journée prévue à l’article 47.7. Il s’applique dans les conditions et limites de l’article 47.10 des conditions générales de vente.`,
     );
-    expect(TEXTE_GARANTIE_JOURNEE_IA).toContain(GARANTIE_PHRASE);
+    expect(TEXTE_GARANTIE_JOURNEE_IA).toContain(PHRASE_REMBOURSEMENT_CONTRAT);
     expect(TEXTE_GARANTIE_JOURNEE_IA).toContain(CONDITION_GARANTIE);
   });
 
   it("ne porte aucun montant, aucun mot interdit", () => {
     // Le seul montant est le seuil de la règle unique, dit mot pour mot.
-    const sansRegle = TEXTE_GARANTIE_JOURNEE_IA.replace(GARANTIE_PHRASE, "");
+    const sansRegle = TEXTE_GARANTIE_JOURNEE_IA.replace(PHRASE_REMBOURSEMENT_CONTRAT, "");
     expect(sansRegle).not.toMatch(/€|euro|\d\s?%/i);
     // Les seuls chiffres sont le renvoi à l'article 47.10 et les délais.
     expect(

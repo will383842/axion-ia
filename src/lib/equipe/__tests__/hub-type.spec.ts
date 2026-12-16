@@ -54,23 +54,23 @@ describe("composerHubType : seuil de 2 fiches indexables", () => {
     expect(h.derniereMaj?.toISOString()).toBe("2026-12-01T00:00:00.000Z");
   });
 
-  it("3 membres dont 1 non indexable : il ne compte pas et n'est pas montré", () => {
+  it("3 membres dont 1 sans vraie photo : il compte et est montré (jamais caché)", () => {
     const h = composerHubType(TYPE_APPORTEUR, [
       indexable({ slug: "camille-lyon" }),
       nonIndexable("ines-toulouse"),
       indexable({ slug: "thomas-nantes" }),
     ]);
-    expect(h.total).toBe(2);
-    expect(h.fiches.map((f) => f.slug)).not.toContain("ines-toulouse");
+    expect(h.total).toBe(3);
+    expect(h.fiches.map((f) => f.slug)).toContain("ines-toulouse");
     expect(h.etat).toBe("indexable");
   });
 
-  it("2 membres dont 1 non indexable → noindex", () => {
+  it("2 membres dont 1 sans vraie photo → indexable", () => {
     const h = composerHubType(TYPE_APPORTEUR, [
       indexable({ slug: "camille-lyon" }),
       nonIndexable("ines-toulouse"),
     ]);
-    expect(h.etat).toBe("noindex");
+    expect(h.etat).toBe("indexable");
   });
 
   it("ne compte que les membres du type ; Williams et Manon jamais", () => {
@@ -100,7 +100,7 @@ describe("composerHubType : seuil de 2 fiches indexables", () => {
       [indexable({ slug: "camille-lyon" }), nonIndexable("ines-toulouse")],
       [point("camille-lyon"), point("ines-toulouse")],
     );
-    expect(h.fichesCarte.map((f) => f.slug)).toEqual(["camille-lyon"]);
+    expect(h.fichesCarte.map((f) => f.slug)).toEqual(["camille-lyon", "ines-toulouse"]);
   });
 
   it("un nouveau type (inconnu du code) suit la même règle", () => {

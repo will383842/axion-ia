@@ -51,6 +51,8 @@ export const CLES_EQUIPE = {
   accordV3: "equipe.accord_v3",
   /** Choix à cliquer dans les questions de rédaction. Éteint par défaut. */
   redactionChoix: "equipe.redaction_choix",
+  /** Consigne du rédacteur v3 (`pc-redaction-v3`, Journée IA d'abord) et contrôles de formation. Éteint par défaut. */
+  redactionV3: "equipe.redaction_v3",
   /** « Demander une modification » d'une page en ligne. Éteint par défaut. */
   modificationPage: "equipe.modification_page",
   /**
@@ -356,7 +358,7 @@ export const LIBELLES_INTERRUPTEURS: Record<
   [CLES_EQUIPE.antiDoublonActif]: {
     nom: "Anti-doublon actif",
     allume: "une page trop ressemblante est réécrite de façon ciblée, puis bloquée si besoin",
-    eteint: "comportement actuel : mesure et `noindex` seulement, jamais bloquant",
+    eteint: "comportement actuel : mesure seulement, jamais bloquant",
   },
   [CLES_EQUIPE.accordV3]: {
     nom: "Accord v3 de publication",
@@ -367,6 +369,12 @@ export const LIBELLES_INTERRUPTEURS: Record<
     nom: "Choix à cliquer pour la rédaction",
     allume: "les questions de rédaction proposent des choix à cliquer",
     eteint: "questions de rédaction actuelles, texte libre",
+  },
+  [CLES_EQUIPE.redactionV3]: {
+    nom: "Consigne du rédacteur v3",
+    allume:
+      "la rédaction met la Journée IA d'abord, puis les solutions concrètes, la formation en dernier",
+    eteint: "consigne de rédaction précédente",
   },
   [CLES_EQUIPE.afficheJourneeIaApporteur]: {
     nom: "Affiche Journée IA des apporteurs",
@@ -452,7 +460,7 @@ export const LIBELLES_INTERRUPTEURS: Record<
   },
   [CLES_EQUIPE.antiDoublon]: {
     nom: "Contrôle anti-doublon",
-    allume: "ressemblance mesurée ; ≥ 30 % ⇒ `noindex` + avertissement",
+    allume: "ressemblance mesurée ; ≥ 30 % ⇒ simple constat (avertissement), jamais bloquant",
     eteint: "aucun calcul, aucun effet",
   },
   [CLES_EQUIPE.miniFicheCarte]: {

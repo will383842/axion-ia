@@ -120,7 +120,7 @@ function membre(f: FicheV2Fixture, sur: Partial<MembrePublic> = {}): MembrePubli
 }
 
 function rendre(m: MembrePublic, { indexable = true } = {}) {
-  const { fiche, contenu } = ficheDepuisMembre(m, { anneeArrivee: 2026 });
+  const { fiche, contenu } = ficheDepuisMembre(m, { arriveeLe: new Date("2026-12-14T10:00:00Z") });
   const publique = fichePublique(fiche);
   if (!publique) throw new Error("fiche refusée");
   // Rendu serveur : le HTML est posé dans un conteneur détaché (aucun nettoyage entre les tests).
@@ -176,30 +176,38 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       [3, "2. Axion-IA.com vous envoie aussitôt un e-mail pour réserver une visio"],
       [3, "3. Axion-IA.com étudie votre besoin, fait la proposition et réalise le travail"],
       [2, "Qui est Camille ?"],
+      [2, "Ce qu'Axion-IA.com réalise pour les entreprises"],
+      [3, "La Journée IA"],
+      [3, "Intégrer l'IA dans vos outils"],
+      [3, "Transformer l'entreprise"],
+      [3, "Coaching du dirigeant"],
+      [3, "Former vos équipes"],
       [2, "Le parcours de Camille"],
       [3, "Avant Axion-IA.com"],
       [4, "Cheffe d'agence dans le négoce de matériaux, à Vénissieux"],
       [4, "Conseillère de vente au comptoir, à Lyon"],
-      [3, "Avec Axion-IA.com depuis 2026"],
+      [3, "Collaboratrice d'Axion-IA.com depuis décembre 2026"],
       [2, "Les secteurs que Camille connaît"],
       [3, "Artisans du bâtiment"],
       [3, "Négoce de matériaux"],
       [2, "Où Camille intervient habituellement"],
       [2, "Ce que Camille entend sur le terrain"],
       [2, "Pourquoi Camille a choisi de travailler avec Axion-IA.com"],
-      [2, "Ce qu'Axion-IA.com réalise pour les entreprises"],
-      [3, "La Journée IA"],
-      [3, "Former vos équipes"],
-      [3, "Intégrer l'IA dans vos outils"],
-      [3, "Coaching du dirigeant"],
       [2, "Axion-IA.com partout en France"],
       [2, "Écrire à Camille ou réserver une visio"],
       [2, "Qui dirige Axion-IA.com"],
       [2, "Devenir collaborateur d'Axion-IA.com"],
     ];
     // La place de « Questions fréquentes sur Camille » est vérifiée à part (ligne 1 bis).
+    // Les questions de la FAQ sont des H3 sous le H2 de la FAQ (P1-1) : comptées à part.
+    const questionsFaq = [...camille.racine.querySelectorAll("#faq h3")].map((h) =>
+      (h.textContent ?? "").replace(/\s+/g, " ").trim(),
+    );
+    expect(questionsFaq.length).toBeGreaterThanOrEqual(6);
+    expect(camille.racine.querySelectorAll("#faq h2")).toHaveLength(1);
     const reels = titres(camille.racine).filter(
-      ([, t]) => !TITRES_HORS_TABLEAU.has(t) && t !== FAQ,
+      ([n, t]) =>
+        !TITRES_HORS_TABLEAU.has(t) && t !== FAQ && !(n === 3 && questionsFaq.includes(t)),
     );
     expect(reels).toEqual(attendu);
     expect(titres(camille.racine).some(([, t]) => t === FAQ)).toBe(true);
@@ -248,18 +256,19 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
     }
   });
 
-  it("3 · mots absents ; un seul lien « Rejoindre le réseau Axion-IA.com » ; accord masculin de Thomas", () => {
+  it("3 · mots absents ; un seul lien « Rejoindre l'équipe Axion-IA.com » ; accord masculin de Thomas", () => {
     for (const c of [camille, thomas]) {
-      for (const interdit of ["transformation", "recommande", "promesse", "apporteur"]) {
+      for (const interdit of ["recommande", "promesse", "apporteur"]) {
         expect(c.toutLeTexte.toLowerCase(), interdit).not.toContain(interdit.toLowerCase());
       }
+      // « transformation » n'est plus interdit : décision de Will du 13/12/2026 (Journée IA, intégration, transformation, formation).
       // « apport » au début d'un mot (apport, apporte…) ; « rapport » (garantie de la Journée IA) reste permis.
       expect(c.toutLeTexte, "apport").not.toMatch(/\bapport/i);
       // Le bandeau « Devenir collaborateur d'Axion-IA.com » est voulu par la maquette v4 (décision de Will du
-      // 08/12/2026) : le tableau d'origine l'interdisait. Le seul « réseau » côté clients est ce lien.
+      // 08/12/2026) : le tableau d'origine l'interdisait. Plus de « réseau » côté clients.
       expect(c.toutLeTexte).toContain("Devenir collaborateur d'Axion-IA.com");
       const rejoindre = c.liens.filter(
-        (a) => a.textContent?.trim() === "Rejoindre le réseau Axion-IA.com",
+        (a) => a.textContent?.trim() === "Rejoindre l'équipe Axion-IA.com",
       );
       expect(rejoindre).toHaveLength(1);
     }
@@ -274,13 +283,11 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
     }
   });
 
-  it("3 ter · le mot « réseau » n'apparaît que dans le lien « Rejoindre le réseau Axion-IA.com »", () => {
+  it("3 ter · le mot « réseau » n'apparaît nulle part côté clients", () => {
     for (const c of [camille, thomas]) {
       // Texte visible ; le JSON-LD garde le `jobTitle` de la décision n° 50, et la tuile « Club » reprend
       // telle quelle la réponse de la personne (le fixture y écrit « Réseau d'entrepreneurs du Rhône »).
-      const sans = c.texte
-        .replace(/Rejoindre le réseau Axion-IA\.com/g, "")
-        .replace(/Réseau d'entrepreneurs du Rhône/g, "");
+      const sans = c.texte.replace(/Réseau d'entrepreneurs du Rhône/g, "");
       expect(sans, "réseau").not.toMatch(/r[ée]seau/i);
     }
   });
@@ -391,7 +398,7 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
     }
   });
 
-  it("10 · JSON-LD : Person avec affiliation ; knowsAbout et knowsLanguage = affichage ; FAQPage = 3 entrées « personne »", () => {
+  it("10 · JSON-LD : Person avec affiliation ; knowsAbout et knowsLanguage = affichage ; FAQPage = 3 « personne » + 2 questions localisées", () => {
     for (const c of [camille, thomas]) {
       const personne = c.graphe.find(
         (n) => n["@type"] === "Person" && String(n["@id"]).includes(c.publique.slug),
@@ -399,17 +406,21 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       expect(personne).toBeDefined();
       expect(personne).toHaveProperty("affiliation");
       const secteurs = c.contenu.v2?.secteurs.map((s) => s.nom) ?? [];
-      expect(personne?.["knowsAbout"]).toEqual(secteurs);
+      // knowsAbout = les secteurs affichés + les besoins (IA en entreprise, formation, automatisation).
+      expect(personne?.["knowsAbout"]).toEqual(expect.arrayContaining(secteurs));
       for (const s of secteurs) expect(c.texte).toContain(s);
       const langues = c.contenu.v2?.langues ?? [];
       if (langues.length > 0) expect(personne?.["knowsLanguage"]).toEqual(langues);
       else expect(personne).not.toHaveProperty("knowsLanguage");
       const faq = c.graphe.find((n) => n["@type"] === "FAQPage");
       const entrees = (faq?.["mainEntity"] as unknown[] | undefined) ?? [];
-      expect(entrees).toHaveLength(3);
+      // 5 questions de la personne + 2 questions de client (contact et automatiser sont déjà dans la
+      // question localisée de la ville) : contenu visible = FAQPage.
+      expect(entrees).toHaveLength(7);
     }
-    const nonIndexable = rendre(membre(fixtureAvec(CAMILLE_V2)), { indexable: false });
-    expect(nonIndexable.graphe.some((n) => n["@type"] === "FAQPage")).toBe(false);
+    // La FAQ ne dépend plus de l'ancienne indexabilité (13/12/2026) : l'option est ignorée.
+    const ancienneOption = rendre(membre(fixtureAvec(CAMILLE_V2)), { indexable: false });
+    expect(ancienneOption.graphe.some((n) => n["@type"] === "FAQPage")).toBe(true);
   });
 
   it("11 · photo : <picture> AVIF + WebP ; img 1024 × 1280 ; alt = légende", () => {
@@ -420,7 +431,9 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
     const img = picture?.querySelector("img");
     expect(img?.getAttribute("width")).toBe("1024");
     expect(img?.getAttribute("height")).toBe("1280");
-    expect(img?.getAttribute("alt")).toBe("Camille, collaboratrice Axion-IA.com à Lyon");
+    expect(img?.getAttribute("alt")).toBe(
+      "Portrait de Camille, collaboratrice Axion-IA.com à Lyon",
+    );
   });
 
   it("12 · couleurs : aucune classe primary, info, blue ; data-palette selon presenteeComme", () => {
@@ -482,9 +495,10 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       1,
       "Camille, collaboratrice Axion-IA.com dans le Rhône",
     ]);
-    expect(masquee.toutLeTexte).not.toContain("Lyon");
-    expect(masquee.racine.innerHTML).not.toContain("Lyon");
-    expect(JSON.stringify(masquee.graphe)).not.toContain("Lyon");
+    // G9 : Lyon reste une grande ville de la région (donnée publique), mais jamais la ville de la personne.
+    expect(masquee.toutLeTexte).not.toMatch(/(?:à|de) Lyon/);
+    expect(masquee.racine.innerHTML).not.toContain("Axion-IA.com à Lyon");
+    expect(JSON.stringify(masquee.graphe)).not.toContain('"workLocation":{"@type":"City"');
   });
 
   it("16 · Grenoble : dans le H1, la zone et le JSON-LD ; les textes communs sont ceux de la fiche Lyon", () => {
@@ -498,7 +512,7 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       ville: "Grenoble",
       departementCode: "38",
     };
-    const g = rendre(membre(paul, { slug: "paul-grenoble", citySlug: "grenoble" }));
+    const g = rendre(membre(paul, { slug: "camille-lyon", citySlug: "grenoble" }));
     expect(titres(g.racine)[0]?.[1]).toBe("Paul, collaboratrice Axion-IA.com à Grenoble");
     expect(g.racine.querySelector("#zone")?.textContent).toContain("Grenoble");
     expect(JSON.stringify(g.graphe)).toContain("Grenoble");
@@ -508,6 +522,8 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
     const sansDepartement = (r: ReturnType<typeof rendre>) => {
       const clone = r.racine.cloneNode(true) as HTMLElement;
       clone.querySelectorAll(".zp, .tl, .mp2, .stamp, .stk, .zn, .cap").forEach((e) => e.remove());
+      // Questions localisées de la FAQ : « Grenoble » n'y figure jamais, elles diffèrent donc légitimement.
+      clone.querySelectorAll("[id^='faq-local-']").forEach((e) => e.closest("li")?.remove());
       return (clone.textContent ?? "").replace(/\s+/g, " ").trim();
     };
     const commeLyon = sansDepartement(g)

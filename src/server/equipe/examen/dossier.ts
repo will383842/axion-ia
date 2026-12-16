@@ -5,6 +5,7 @@
  *
  * Module neutre. Le dossier ne porte ni identifiant, ni adresse de photo privée, ni coordonnée de la personne.
  */
+import { mentionDepuis } from "@/lib/equipe/depuis-arrivee";
 import { createHash } from "node:crypto";
 import { fichePublique } from "@/lib/equipe/regles";
 import { ficheDepuisMembre, type MembrePublic } from "@/lib/equipe/depuis-membre";
@@ -12,13 +13,15 @@ import { titreFiche } from "@/lib/equipe/reponse-courte";
 import { SECTIONS_PAGE, SECTIONS_SANS_TITRE_SUR_LA_PAGE } from "@/lib/equipe/sections-page";
 import { visibiliteGoogle } from "@/lib/equipe/donnees/visibilite-google";
 import { buildGrapheCollaborateur } from "@/lib/seo/collaborateur-jsonld";
-import { evaluerIndexabilite } from "@/lib/equipe/donnees/indexabilite";
 import { prisma } from "@/lib/prisma";
 import { lireTextesEnVigueur, texteAffiche } from "@/server/equipe/textes/lecture";
 import type { EtatGardes } from "./gardes";
 import { compterMots, mesurerPage, type MesuresPage, type TitreHn } from "./mesures";
 
-type Db = Pick<typeof prisma, "teamMember" | "teamMemberTexte" | "teamPageRefus">;
+type Db = Pick<
+  typeof prisma,
+  "teamMember" | "teamMemberTexte" | "teamPageRefus" | "apporteurReseau"
+>;
 
 export const VERSION_DOSSIER = 1;
 
@@ -158,7 +161,23 @@ export async function construireDossierPage(
   const textesPourFiche = Object.fromEntries(
     Object.entries(vigueurEtSurcharges).map(([id, t]) => [id, t.texte]),
   );
-  const { fiche, contenu } = ficheDepuisMembre(membre, { textes: textesPourFiche });
+  // Contresignature du contrat par Axion-IA.com : le mois de la mention « depuis » (absente = aucune mention).
+  let arriveeLe: Date | undefined;
+  if (m.apporteurReseauId) {
+    try {
+      const a = await db.apporteurReseau.findUnique({
+        where: { id: m.apporteurReseauId },
+        select: { signeParSocieteAt: true },
+      });
+      if (a?.signeParSocieteAt) arriveeLe = a.signeParSocieteAt;
+    } catch (e) {
+      if (!estTableAbsente(e)) throw e;
+    }
+  }
+  const { fiche, contenu } = ficheDepuisMembre(membre, {
+    textes: textesPourFiche,
+    ...(arriveeLe ? { arriveeLe } : {}),
+  });
   const publique = fichePublique(fiche);
   if (!publique) return null;
 
@@ -197,9 +216,9 @@ export async function construireDossierPage(
   const visibilite = visibiliteGoogle(m as unknown as Parameters<typeof visibiliteGoogle>[0], {
     adresseValide,
   });
-  const graphe = buildGrapheCollaborateur(publique, contenu, {
-    indexable: evaluerIndexabilite(membre).indexable,
-  }) as unknown as Array<Record<string, unknown>>;
+  const graphe = buildGrapheCollaborateur(publique, contenu) as unknown as Array<
+    Record<string, unknown>
+  >;
   const typeDe = (n: Record<string, unknown>): string[] => {
     const t = n["@type"];
     return Array.isArray(t) ? (t as string[]) : typeof t === "string" ? [t] : [];
@@ -284,7 +303,20 @@ export async function construireDossierPage(
     photoValideeAt: m.photoValideeAt,
     refusActif,
     textesPersonne: Object.values(sections),
-    textesPage: [dossier.titre, dossier.meta, dossier.h1, dossier.reponseCourte],
+    textesPage: [
+      dossier.titre,
+      dossier.meta,
+      dossier.h1,
+      dossier.reponseCourte,
+      // Textes publics de vocabulaire (sous-titre, mention « depuis », JSON-LD) : contrôlés comme le reste.
+      contenu.sousTitre,
+      // FAQ « client » (besoin + ville) : questions et réponses visibles, reprises telles quelles par le FAQPage.
+      ...contenu.faq.filter((q) => q.origine === "client").flatMap((q) => [q.question, q.answer]),
+      ...(contenu.v2?.arrivee ? [mentionDepuis(publique.accord, contenu.v2.arrivee) ?? ""] : []),
+      ...graphe
+        .flatMap((n) => [n["jobTitle"], n["name"]])
+        .filter((t): t is string => typeof t === "string"),
+    ].filter((t) => t.trim() !== ""),
     villePropre: publique.ville ?? null,
   };
   const redigees: Record<string, string> = {};

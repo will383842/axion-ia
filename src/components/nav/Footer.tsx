@@ -82,11 +82,11 @@ export async function Footer() {
     // Hub /avis — absent tant qu'aucun avis n'est publié (le hub rend alors 404).
     ...(avisEnLigne ? [{ href: "/avis", label: isFr ? "Avis clients" : "Client reviews" }] : []),
     { href: "/presse", label: isFr ? "Presse" : "Press" },
-    // Réseau d'apporteurs d'affaires (décision Will B5, 2026-09-19) : un apporteur
-    // est un indépendant qui recommande, pas un salarié — il n'est donc PAS rangé
-    // sous « Carrières ». Cible `/devenir-commercial-ia` (page indexée) et non la
-    // landing Facebook `/apporteur-affaires` de la maquette, qui est une page de
-    // canal publicitaire.
+    // « Rejoindre l'équipe » (décision Will B5, 2026-09-19) : une collaboratrice ou un collaborateur
+    // n'est pas un salarié, ce lien n'est donc PAS rangé sous « Carrières ». Cible
+    // `/devenir-commercial-ia` (page indexée), et non la landing de canal publicitaire de la maquette.
+    // Le lien « Vous êtes collaboratrice ou collaborateur d'Axion-IA.com ? » plus bas mène, lui, à
+    // l'espace des personnes déjà dans l'équipe.
     {
       href: "/devenir-commercial-ia",
       label: isFr ? "Rejoindre l'équipe" : "Join the team",
@@ -214,7 +214,7 @@ export async function Footer() {
               </li>
             ))}
             <li>
-              <a href="/sitemap.xml" className={lienTexteCn}>
+              <a href="/sitemap-index.xml" className={lienTexteCn}>
                 {t("footer.siteMap")}
               </a>
             </li>
@@ -250,13 +250,13 @@ export async function Footer() {
               </Link>
             </div>
             {/*
-              Espace apporteur — ajouté 2026-10-10, même raison. Français seulement
-              (l'espace n'existe pas en anglais). `NextLink` et NON le `Link` de
+              Lien pour les collaboratrices et collaborateurs — ajouté 2026-10-10, même raison. Français
+              seulement (la page d'arrivée n'existe pas en anglais ; c'est un texte adressé aux collaborateurs). `NextLink` et NON le `Link` de
               `@/i18n/navigation` : `/apporteur/*` est HORS du routage localisé.
             */}
             {isFr && (
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                <span>Vous êtes apporteur d&apos;affaires ?</span>
+                <span>Vous êtes collaboratrice ou collaborateur d&apos;Axion-IA.com ?</span>
                 <NextLink
                   href="/apporteur/dossier/retrouver"
                   prefetch={false}

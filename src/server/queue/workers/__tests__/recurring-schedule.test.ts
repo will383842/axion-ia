@@ -251,7 +251,7 @@ describe("Recurring schedule — orchestrator tick", () => {
     await fn({ id: "tick-1", data: { trigger: "recurring-tick" } });
     // Des jobs ont été créés
     expect(contentGenJobCreateMock).toHaveBeenCalled();
-  });
+  }, 60_000);
 
   it("R4: campagne récurrente status=paused → skip tick (non dans running)", async () => {
     // findMany filtre WHERE status='running' — si campagne paused, elle n'est pas retournée

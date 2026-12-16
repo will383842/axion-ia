@@ -1,12 +1,12 @@
 /**
- * Règle d'indexation d'une fiche collaborateur : un CALCUL, pas une colonne stockée.
+ * Complétude d'une fiche collaborateur : un CALCUL, pas une colonne stockée.
  *
- * Une fiche publiée n'est INDEXÉE que si elle a (a) une vraie photo (`photoKind = "reelle"` ET
- * consentement photo) ET (b) au moins `SEUIL_ELEMENTS_PROPRES` éléments propres à la personne. Sinon :
- * `noindex, follow` ; la fiche reste visible sur le hub et par son URL.
+ * Décision de Will (13/12/2026) : AUCUNE page d'apporteur n'est cachée des moteurs, ni pour pauvreté ni pour
+ * ressemblance. Ce calcul ne pilote donc JAMAIS `robots`, le plan du site, `llms.txt` ni les données structurées :
+ * il ne produit que des constats informatifs pour la console (pastille « complète » / « à compléter »). Le seul
+ * blocage est la photo, et il joue à la publication (`publierFicheEquipe`), pas ici.
  *
- * Fonction pure : aucune lecture de base, aucun accès réseau. Elle sert aux métadonnées robots, au
- * sitemap et à la pastille de la console. Les constantes ci-dessous s'ajustent sans migration.
+ * Fonction pure : aucune lecture de base, aucun accès réseau.
  */
 import { estCategorieEquipe } from "./categories";
 import {
@@ -20,7 +20,7 @@ export const PRESENTATION_MIN_CARACTERES = 300;
 export const COMPETENCES_MIN = 3;
 export const EXEMPLE_MIN_CARACTERES = 120;
 export const PARCOURS_MIN_CARACTERES = 20;
-/** Même valeur que `SEUIL_SIMILARITE` (DUP-1a) : un test les compare. 30 % ou plus de ressemblance = `noindex`. */
+/** Même valeur que `SEUIL_SIMILARITE` (DUP-1a) : un test les compare. 30 % ou plus de ressemblance = simple constat pour la console (jamais `noindex`). */
 export const SEUIL_SIMILARITE_INDEXATION = 0.3;
 
 /** Ce que la fonction lit d'une fiche : un sous-ensemble de `TeamMember`, sans identité ni contact. */
@@ -45,8 +45,8 @@ export interface MembreIndexable {
 export type ElementPropre =
   "presentation" | "competences" | "exemple" | "parcours" | "lien_public" | "langues";
 
-export interface ResultatIndexabilite {
-  readonly indexable: boolean;
+export interface ResultatCompletude {
+  readonly complete: boolean;
   readonly elementsPropres: number;
   /** Les éléments obtenus. */
   readonly elements: readonly ElementPropre[];
@@ -101,7 +101,7 @@ function estUrlHttps(valeur: string | null): boolean {
 
 const EST_FRANCAIS = /^(fr|français|francais|french)$/i;
 
-export function evaluerIndexabilite(membre: MembreIndexable): ResultatIndexabilite {
+export function evaluerCompletude(membre: MembreIndexable): ResultatCompletude {
   const elements: ElementPropre[] = [];
 
   if (longueur(membre.bioMd) >= PRESENTATION_MIN_CARACTERES) elements.push("presentation");
@@ -143,5 +143,5 @@ export function evaluerIndexabilite(membre: MembreIndexable): ResultatIndexabili
     );
   }
 
-  return { indexable: manque.length === 0, elementsPropres: elements.length, elements, manque };
+  return { complete: manque.length === 0, elementsPropres: elements.length, elements, manque };
 }

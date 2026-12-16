@@ -18,17 +18,19 @@ delaiRendu();
 
 describe("LinkedIn · fiche", () => {
   it("une composition 1584 × 396 pour les deux appareils, deux zones sûres", () => {
-    for (const id of ["banniere-ordinateur", "banniere-telephone"]) {
-      const s = specVisuel("linkedin", id)!;
-      expect([s.largeur, s.hauteur]).toEqual([1584, 396]);
-      expect(s.gabarit).toBe("linkedin-banniere");
-      expect(s.zonesSures).toEqual([
-        { x: 244, y: 14, l: 1096, h: 166 },
-        { x: 560, y: 180, l: 780, h: 120 },
-      ]);
-    }
+    const s = specVisuel("linkedin", "banniere")!;
+    expect([s.largeur, s.hauteur]).toEqual([1584, 396]);
+    expect(s.libelle).toBe("Couverture (ordinateur et téléphone)");
+    expect(s.gabarit).toBe("linkedin-banniere");
+    expect(s.zonesSures).toEqual([
+      { x: 460, y: 36, l: 856, h: 150 },
+      { x: 580, y: 188, l: 700, h: 176 },
+    ]);
+    expect(s.recadrages.map((r) => r.appareil).sort()).toEqual(["ordinateur", "telephone"]);
+    expect(specVisuel("linkedin", "banniere-ordinateur")).toBe(specVisuel("linkedin", "banniere"));
+    expect(specVisuel("linkedin", "banniere-telephone")).toBe(specVisuel("linkedin", "banniere"));
     expect(LINKEDIN.visuels.map((v) => v.id)).toEqual(
-      expect.arrayContaining(["banniere-ordinateur", "banniere-telephone", "photo-profil"]),
+      expect.arrayContaining(["banniere", "photo-profil"]),
     );
   });
 
@@ -61,15 +63,5 @@ describe("LinkedIn · fiche", () => {
 });
 
 describe("LinkedIn · rendu", () => {
-  testsVisuelsV41("linkedin", ["banniere-ordinateur"]);
-
-  it("les deux ids de bannière rendent la même image", async () => {
-    const { rendreVisuel } = await import("../rendu/rendu");
-    const [a, b] = await Promise.all(
-      ["banniere-ordinateur", "banniere-telephone"].map((id) =>
-        rendreVisuel(PERSONNES[0], "linkedin", id),
-      ),
-    );
-    expect(a!.octets.equals(b!.octets)).toBe(true);
-  });
+  testsVisuelsV41("linkedin", ["banniere"]);
 });

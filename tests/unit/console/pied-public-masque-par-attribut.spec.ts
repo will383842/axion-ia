@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -37,5 +37,24 @@ describe("console admin : le shell public est masqué par un attribut stable", (
   it("le layout ne vise plus le pied public par sa couleur", () => {
     expect(LAYOUT).not.toMatch(/footer\.bg-/);
     expect(LAYOUT).not.toMatch(/header\.bg-terracotta/);
+  });
+});
+
+describe("aucun fichier de src/ ne masque le chrome public par sa couleur", () => {
+  const fichiers: string[] = [];
+  const parcourir = (dir: string) => {
+    for (const nom of readdirSync(dir)) {
+      const chemin = join(dir, nom);
+      if (statSync(chemin).isDirectory()) parcourir(chemin);
+      else if (/\.(tsx?|css)$/.test(nom) && !/\.spec\./.test(nom)) fichiers.push(chemin);
+    }
+  };
+  parcourir(join(process.cwd(), "src"));
+
+  it("ni `footer.bg-mocha-rich` ni `header.bg-terracotta` comme sélecteur", () => {
+    const fautifs = fichiers.filter((f) =>
+      /(footer\.bg-mocha-rich|header\.bg-terracotta)/.test(readFileSync(f, "utf8")),
+    );
+    expect(fautifs).toEqual([]);
   });
 });

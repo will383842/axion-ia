@@ -20,7 +20,7 @@ export function RubanFiche({
   secteurs: readonly string[];
   lieux: readonly string[];
 }) {
-  const sec = [...secteurs, "Journée IA", "Formation", "Intégration"];
+  const sec = [...secteurs, "Journée IA", "Intégration", "Transformation", "Formation"];
   const rubans = [
     { classe: "b-sol", piste: "piste", mots: sec },
     ...(lieux.length >= 2 ? [{ classe: "b-ter", piste: "piste piste-r", mots: lieux }] : []),
@@ -30,7 +30,10 @@ export function RubanFiche({
     <div className="rubs">
       <div className="rub" aria-hidden="true">
         {rubans.map((r) => (
-          <div key={r.classe} className={`bd ${r.classe}`}>
+          <div
+            key={r.classe}
+            className={`bd ${r.classe}${r.classe === "b-sol" && secteurs.length > 0 ? "\x20dbl" : ""}`}
+          >
             <div className={r.piste}>
               {[0, 1].map((k) => (
                 <ul key={k}>

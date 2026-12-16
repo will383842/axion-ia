@@ -15,8 +15,10 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { collectPdfTextNormalized } from "@/server/qualiopi/documents/collect-pdf-text";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import { registerPdfTestFontsFallback } from "@/server/qualiopi/documents/register-pdf-test-fonts";
-import { TEXTE_GARANTIE_JOURNEE_IA } from "@/server/qualiopi/devis/assistant/textes-rubriques";
-import { GARANTIE_PHRASE } from "@/content/journee-ia-commun";
+import {
+  PHRASE_REMBOURSEMENT_CONTRAT,
+  TEXTE_GARANTIE_JOURNEE_IA,
+} from "@/server/qualiopi/devis/assistant/textes-rubriques";
 import { GABARIT_VERSIONS } from "../gabarit-versions";
 import { TEXTE_GARANTIE_JOURNEE_IA_CONVENTION_V9_A_V12 } from "../archives/garantie-journee-ia-figee";
 import { gabaritArchive } from "../archives";
@@ -96,8 +98,8 @@ describe("convention — remboursement de la Journée IA", () => {
     const t = norm(rendu({ ...base, journeeIa: true }));
     expect(t).toContain("Remboursement de la Journée IA");
     expect(t).toContain("article 47.10");
-    expect(t).toContain(norm(GARANTIE_PHRASE));
-    expect(TEXTE_GARANTIE_JOURNEE_IA).toContain(GARANTIE_PHRASE);
+    expect(t).toContain(norm(PHRASE_REMBOURSEMENT_CONTRAT));
+    expect(TEXTE_GARANTIE_JOURNEE_IA).toContain(PHRASE_REMBOURSEMENT_CONTRAT);
     expect(t).not.toContain("3 fois le prix");
     expect(t).not.toContain("Garantie de remboursement");
   });
@@ -109,7 +111,7 @@ describe("convention — remboursement de la Journée IA", () => {
       if (!archive) throw new Error(`v${v} absente`);
       const t = norm(rendu({ ...base, journeeIa: true }, archive as never));
       expect(t).toContain(norm(ANCIEN_PARAGRAPHE_SIGNE));
-      expect(t).not.toContain(norm(GARANTIE_PHRASE));
+      expect(t).not.toContain(norm(PHRASE_REMBOURSEMENT_CONTRAT));
       expect(t).not.toContain("10 000");
     },
   );

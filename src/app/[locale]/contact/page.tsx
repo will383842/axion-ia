@@ -9,7 +9,7 @@ import { Link } from "@/i18n/navigation";
 import { prefetchPourHref } from "@/lib/prefetch-appel";
 import { Container } from "@/components/layout/Container";
 import { JsonLd } from "@/components/marketing/JsonLd";
-import { UnifiedContactForm } from "@/components/forms/UnifiedContactForm";
+import { ContactFormDepuis } from "@/components/forms/ContactFormDepuis";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { buildFaqJsonLd, buildProductMetadata, SITE_URL } from "@/lib/seo";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
@@ -225,9 +225,9 @@ export default async function Contact({ params }: Props) {
 
   // Masque le Footer global (rendu dans [locale]/layout.tsx) uniquement sur
   // /contact, via le pattern `:has()` du shell admin (cf. layout admin).
-  // bg-mocha-rich = classe racine unique du Footer public.
+  // data-chrome="pied-public" = attribut stable du Footer public (la classe de couleur a changé).
   const hideFooterCss = `
-    body:has(.contact-minimal) footer.bg-mocha-rich { display: none !important; }
+    body:has(.contact-minimal) footer[data-chrome="pied-public"] { display: none !important; }
   `.trim();
 
   return (
@@ -273,7 +273,7 @@ export default async function Contact({ params }: Props) {
               <span className="bg-plum flex-1" />
             </div>
             <div className="pt-2">
-              <UnifiedContactForm source="/contact" />
+              <ContactFormDepuis />
             </div>
           </div>
 

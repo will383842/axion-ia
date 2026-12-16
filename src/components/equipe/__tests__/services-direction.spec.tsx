@@ -3,6 +3,7 @@ import { render } from "@testing-library/react";
 import { CONDITION_GARANTIE, GARANTIE_PHRASE } from "@/content/journee-ia-commun";
 import { FOUNDER } from "@/lib/brand";
 import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
+import { motsInterdits } from "@/lib/equipe/garde-independance";
 import { QuiDirigeFiche } from "../QuiDirigeFiche";
 import { ServicesEtDirection } from "../ServicesEtDirection";
 
@@ -60,14 +61,15 @@ describe("ServicesEtDirection (GAB-6)", () => {
     expect(t).not.toMatch(/salari/i);
   });
 
-  it("(c) quatre H3 (Journée IA + trois cartes), aucun H3 dans la carte « Qui dirige »", () => {
+  it("(c) cinq H3 (Journée IA + quatre cartes, formation en dernier), aucun H3 dans la carte « Qui dirige »", () => {
     const { container } = render(<ServicesEtDirection v2={V2_VILLE} ville="Lyon" />);
     const h3 = Array.from(container.querySelectorAll("h3")).map((e) => e.textContent);
     expect(h3).toEqual([
       "La Journée IA",
-      "Former vos équipes",
       "Intégrer l'IA dans vos outils",
+      "Transformer l'entreprise",
       "Coaching du dirigeant",
+      "Former vos équipes",
     ]);
     const h2 = Array.from(container.querySelectorAll("h2")).map((e) => e.textContent);
     expect(h2).toEqual(["Ce qu'Axion-IA.com réalise pour les entreprises"]);
@@ -91,9 +93,10 @@ describe("ServicesEtDirection (GAB-6)", () => {
     expect(img?.getAttribute("loading")).toBe("lazy");
     // Maquettes : le titre, une phrase, trois liens (le rôle détaillé et les blocs de parcours n'y sont plus).
     expect(carte?.querySelector("p")?.textContent).toBe(
-      `Axion-IA.com est dirigée par ${FOUNDER.fullName}. Start-up française, elle forme les équipes à l'IA et l'intègre dans leurs outils.`,
+      `Axion-IA.com a été fondée par ${FOUNDER.fullName}, qui la dirige. Start-up française, elle aide les entreprises à gagner en rentabilité avec l'IA : la Journée IA, puis l'intégration de l'IA dans leurs outils.`,
     );
     expect(carte?.querySelector("ul")).toBeNull();
+    expect(motsInterdits(carte?.querySelector("p")?.textContent ?? "", "public")).toEqual([]);
   });
 
   it("(e) trois liens dans l'ordre, libellés et href exacts, pictogramme, jamais rel=me", () => {

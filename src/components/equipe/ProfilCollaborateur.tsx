@@ -23,11 +23,13 @@ import { SectionsCategorie } from "./SectionsCategorie";
 import { ServicesEtDirection } from "./ServicesEtDirection";
 import { BandeauAppel } from "./visuels/BandeauAppel";
 import { CSS_FICHE_V4 } from "./fiche-v4-css";
+import { CSS_FICHE_V4_MOBILE } from "./fiche-v4-mobile-css";
 import { CSS_FICHE_V4_AJOUTS } from "./fiche-v4-ajouts-css";
 import { SPRITE_FICHE_SVG } from "./sprite-fiche";
 import { Link } from "@/i18n/navigation";
 import { nomDepartement } from "@/lib/equipe/departements";
 import { enRegion } from "@/content/villes/journee-ia-locale";
+import { phraseMessageArrive } from "@/lib/equipe/phrase-message-arrive";
 import { depuisEquipe, lieuApres } from "@/lib/equipe/reponse-courte";
 import { PortraitCollaborateur } from "./PortraitCollaborateur";
 import { PreuvesFiche, RubanFiche } from "./PreuvesFiche";
@@ -122,6 +124,7 @@ export function ProfilCollaborateur({
   carteFrance,
   filAriane = false,
   contactPage = false,
+  hub,
 }: {
   fiche: FichePublique;
   contenu: ContenuFiche;
@@ -133,6 +136,8 @@ export function ProfilCollaborateur({
   filAriane?: boolean;
   /** Page de contact de la personne allumée (`equipe.contact_page`) : « Écrire à Prénom » mène à `/equipe/<slug>/contact`. */
   contactPage?: boolean;
+  /** Hub du type de la personne, seulement s'il est indexable (N ≥ 2) : 4e niveau du fil d'Ariane et lien discret. */
+  hub?: { href: string; libelle: string };
 }) {
   // Page de Williams : mêmes briques, ordre de la maquette v10b (voir `FicheWilliams`).
   if (fiche.estDirigeantPrincipal && contenu.v2)
@@ -206,7 +211,6 @@ export function ProfilCollaborateur({
       <SectionFiche id="faq" ton="ivoire" entete={faqEntete}>
         <FaqFiche
           items={contenu.faq}
-          questionsEnTitre={!contenu.v2}
           ouvrirPremiere={Boolean(contenu.v2)}
           {...(contenu.v2
             ? {
@@ -235,7 +239,11 @@ export function ProfilCollaborateur({
 
   return (
     <div className="fv4">
-      <style dangerouslySetInnerHTML={{ __html: CSS_FICHE_V4 + CSS_FICHE_V4_AJOUTS }} />
+      <style
+        dangerouslySetInnerHTML={{
+          __html: CSS_FICHE_V4 + CSS_FICHE_V4_AJOUTS + CSS_FICHE_V4_MOBILE,
+        }}
+      />
       <svg
         width="0"
         height="0"
@@ -244,7 +252,13 @@ export function ProfilCollaborateur({
         focusable="false"
         dangerouslySetInnerHTML={{ __html: `<defs>${SPRITE_FICHE_SVG}</defs>` }}
       />
-      <HeroCollaborateur fiche={fiche} contenu={contenu} filAriane={filAriane} {...contactPerso} />
+      <HeroCollaborateur
+        fiche={fiche}
+        contenu={contenu}
+        filAriane={filAriane}
+        {...(hub && !fiche.estDirigeantPrincipal ? { hub } : {})}
+        {...contactPerso}
+      />
       <RubanFiche secteurs={v2?.secteurs.map((x) => x.nom) ?? []} lieux={lieux} />
       <PreuvesFiche fiche={fiche} contenu={contenu} preuves={preuves} chiffres={chiffres} />
 
@@ -269,7 +283,9 @@ export function ProfilCollaborateur({
       )}
 
       {v2 ? (
-        <MiseEnRelation {...(fiche.estDirigeantPrincipal ? {} : { prenom: fiche.nom })} />
+        <MiseEnRelation
+          {...(fiche.estDirigeantPrincipal ? {} : { prenom: fiche.nom, accord: fiche.accord })}
+        />
       ) : null}
 
       {afficherVousEtes ? (
@@ -319,6 +335,7 @@ export function ProfilCollaborateur({
           }}
           v2={v2}
           portrait={<PortraitCollaborateur fiche={fiche} carre decoratif sizes="200px" />}
+          apresPresentation={services}
         />
       ) : null}
       {v2 ? (
@@ -379,7 +396,6 @@ export function ProfilCollaborateur({
 
       {v2 ? (
         <>
-          {services}
           {avis}
           <ReseauFiche
             ville={fiche.ville}
@@ -409,7 +425,7 @@ export function ProfilCollaborateur({
           {...(fiche.estDirigeantPrincipal
             ? {}
             : {
-                note: `Votre message arrive à ${fiche.nom} et à Axion-IA.com. Vous recevez aussitôt un e-mail d'Axion-IA.com pour réserver une visio si vous le souhaitez.`,
+                note: `${phraseMessageArrive(fiche.nom, fiche.accord)} Vous recevez aussitôt un e-mail d'Axion-IA.com pour réserver une visio si vous le souhaitez.`,
               })}
           {...(citation
             ? {
@@ -424,7 +440,12 @@ export function ProfilCollaborateur({
                 ),
               }
             : {})}
-          suite={<QuiDirigeFiche surPageFondateur={fiche.estDirigeantPrincipal} />}
+          suite={
+            <QuiDirigeFiche
+              surPageFondateur={fiche.estDirigeantPrincipal}
+              {...(fiche.estDirigeantPrincipal ? {} : { cle: fiche.slug })}
+            />
+          }
         >
           <ActionsFiche
             fiche={fiche}
@@ -447,10 +468,16 @@ export function ProfilCollaborateur({
 
       {v2 ? (
         <>
+          {/* Un seul pied : le pied de fiche V4 (ci-dessous) porte déjà Mentions légales, Confidentialité et le lien de contact ; le pied global les répétait. */}
+          <style
+            dangerouslySetInnerHTML={{
+              __html: `body:has(.fv4) footer[data-chrome="pied-public"]{display:none !important}`,
+            }}
+          />
           <BandeauDevenirCollaborateur
             fondateur={fiche.estDirigeantPrincipal}
             liens={[
-              { href: "/equipe", libelle: "Tous les collaborateurs" },
+              { href: "/equipe", libelle: "Toute l'équipe" },
               ...(v2.regionSlug && v2.regionNom
                 ? [
                     {
@@ -470,6 +497,7 @@ export function ProfilCollaborateur({
                   : undefined,
               sansRecrutement: true,
               miseAJour: contenu.dateMiseAJour,
+              hrefRetrait: hrefContact,
               ...(fiche.estDirigeantPrincipal ? { fondateur: true } : {}),
             }}
           />

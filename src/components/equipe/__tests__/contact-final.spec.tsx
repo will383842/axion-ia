@@ -62,7 +62,9 @@ function membre(f: FicheV2Fixture): MembrePublic {
 }
 
 function rendre() {
-  const { fiche, contenu } = ficheDepuisMembre(membre(CAMILLE_V2), { anneeArrivee: 2026 });
+  const { fiche, contenu } = ficheDepuisMembre(membre(CAMILLE_V2), {
+    arriveeLe: new Date("2026-12-14T10:00:00Z"),
+  });
   const publique = fichePublique(fiche);
   if (!publique) throw new Error("fiche refusée");
   return render(<ProfilCollaborateur fiche={publique} contenu={contenu} />);
@@ -78,8 +80,8 @@ describe("GAB-9 : contact en bas de page, barre collante, pied de fiche", () => 
       container.querySelector(`a[data-cta$="${zone}-appel"]`)?.getAttribute("href"),
     ];
     const haut = paire("hero");
-    expect(haut[0]).toBeTruthy();
-    expect(haut[1]).toBeTruthy();
+    expect(haut[0]).toMatch(/^\/(fr\/)?contact/);
+    expect(haut[1]).toBe("/appel?depuis=equipe-camille-lyon");
     expect(paire("cta")).toEqual(haut);
     // Maquettes : sous 600 px, les boutons du héros deviennent la barre fixe en bas de l'écran (CSS seul) ;
     // il n'y a plus de troisième paire de boutons.
@@ -96,7 +98,7 @@ describe("GAB-9 : contact en bas de page, barre collante, pied de fiche", () => 
     expect(h2?.textContent).toBe("Écrire à Camille ou réserver une visio");
     expect(container.querySelector("#appel .ch")?.textContent).toBe("Sans engagement.");
     expect(container.querySelector("#appel .ras")?.textContent).toContain(
-      "Votre message arrive à Camille et à Axion-IA.com.",
+      "Votre message arrive chez Axion-IA.com, qui vous répond. Camille peut en être informée.",
     );
     // L'encart reprend un texte de la fiche (sa région) ; sans texte, pas d'encart.
     const encart = container.querySelector("#appel blockquote.enc");
@@ -104,13 +106,13 @@ describe("GAB-9 : contact en bas de page, barre collante, pied de fiche", () => 
     expect(container.textContent).not.toContain("Parler de votre projet");
   });
 
-  it("bandeau « Devenir collaborateur d'Axion-IA.com » : fond mocha, seul lien « Rejoindre le réseau »", () => {
+  it("bandeau « Devenir collaborateur d'Axion-IA.com » : fond mocha, seul lien « Rejoindre l'équipe »", () => {
     const { container } = rendre();
     const bandeau = container.querySelector("#devenir-collaborateur") as HTMLElement;
     expect(bandeau.querySelector("h2")?.textContent).toBe("Devenir collaborateur d'Axion-IA.com");
     expect(bandeau.getAttribute("data-fond")).toBe("fonce");
     expect(bandeau.className).toMatch(/\bnoir\b.*\brej\b/);
-    expect(bandeau.querySelector("a")?.textContent).toBe("Rejoindre le réseau Axion-IA.com");
+    expect(bandeau.querySelector("a")?.textContent).toBe("Rejoindre l'équipe Axion-IA.com");
     expect(container.innerHTML.match(/devenir-commercial-ia/g) ?? []).toHaveLength(1);
     expect(bandeau.querySelector('a[href="/devenir-commercial-ia"]')?.className).toContain("lt");
   });
@@ -121,7 +123,7 @@ describe("GAB-9 : contact en bas de page, barre collante, pied de fiche", () => 
       '#devenir-collaborateur nav[aria-label="Pour aller plus loin"]',
     ) as HTMLElement;
     const liens = Array.from(nav.querySelectorAll("a")).map((a) => a.textContent);
-    expect(liens[0]).toBe("Tous les collaborateurs");
+    expect(liens[0]).toBe("Toute l'équipe");
     expect(liens.at(-1)).toBe("La Journée IA");
     expect(liens).toHaveLength(3);
     expect(nav.querySelector('a[href="/devenir-commercial-ia"]')).toBeNull();
@@ -131,7 +133,7 @@ describe("GAB-9 : contact en bas de page, barre collante, pied de fiche", () => 
     const suivants = (
       container.querySelector("#devenir-collaborateur") as HTMLElement
     ).compareDocumentPosition(pied);
-    expect(suivants & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(suivants & Node.DOCUMENT_POSITION_FOLLOWING).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it("aucun « apporteur » dans <main>, ligne légale une fois, aucun « indépendant » ni « freelance »", () => {

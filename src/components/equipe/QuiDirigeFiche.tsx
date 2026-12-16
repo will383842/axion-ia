@@ -2,7 +2,7 @@ import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { FOUNDER } from "@/lib/brand";
 import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
-import { WILLIAMS_PHOTO } from "@/lib/seo/williams-person";
+import { photoFondateurPour } from "@/lib/equipe/photo-fondateur";
 import { avecMarque } from "./marque";
 import { Fleche } from "./SectionPersonne";
 
@@ -12,16 +12,24 @@ import { Fleche } from "./SectionPersonne";
  * ne change pas ; les textes en viennent (phrase de confiance) ou des sources du site (nom, rôle, liens).
  * Serveur seulement.
  */
-export function QuiDirigeFiche({ surPageFondateur = false }: { surPageFondateur?: boolean }) {
+export function QuiDirigeFiche({
+  surPageFondateur = false,
+  cle,
+}: {
+  surPageFondateur?: boolean;
+  /** Slug de la page collaborateur : fixe la photo de Williams (toujours la même pour ce slug). Sans clé : portrait n° 15. */
+  cle?: string;
+}) {
+  const photo = photoFondateurPour(cle);
   return (
     <div className="dc" role="group" aria-labelledby="qui-dirige-titre">
       <Image
         className="mono"
-        src={WILLIAMS_PHOTO}
+        src={photo.src400}
         width={240}
         height={240}
         sizes="120px"
-        alt={`Portrait de ${FOUNDER.fullName}, fondateur et dirigeant d'Axion-IA.com`}
+        alt={photo.alt}
         loading="lazy"
       />
       <div>
@@ -31,7 +39,7 @@ export function QuiDirigeFiche({ surPageFondateur = false }: { surPageFondateur?
         <p>
           <span>
             {avecMarque(
-              `Axion-IA.com est dirigée par ${FOUNDER.fullName}. Start-up française, elle forme les équipes à l'IA et l'intègre dans leurs outils.`,
+              `Axion-IA.com a été fondée par ${FOUNDER.fullName}, qui la dirige. Start-up française, elle aide les entreprises à gagner en rentabilité avec l'IA : la Journée IA, puis l'intégration de l'IA dans leurs outils.`,
             )}
           </span>
         </p>

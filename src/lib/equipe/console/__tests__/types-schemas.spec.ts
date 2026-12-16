@@ -50,7 +50,6 @@ describe("schéma d'un type", () => {
     "Aucun gain garanti",
     "Dès 1 490 €",
     "À Grenoble",
-    "Les collaborateurs d’Axion-IA",
   ])("garde lexicale sur le titre public : « %s » refusé", (titreHub) => {
     expect(champsTypeSchema.safeParse({ ...BASE, titreHub }).success).toBe(false);
   });

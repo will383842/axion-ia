@@ -39,6 +39,11 @@ import { resolveReenqueueAction } from "@/server/content-gen/queue/reenqueue-pol
 // Audit UX 2026-08-01 — colonne « Titre » sur la file de relecture (même
 // source que la liste des jobs, cf. docblock `extractJobTitle`).
 import { extractJobTitle } from "@/server/content-gen/shared/admin-labels";
+import {
+  annulerApprobationNonEnfilee,
+  enqueuePublish,
+  ERREUR_PUBLICATION_NON_ENFILEE,
+} from "@/server/content-gen/publication/enfiler-publication";
 import { requireAdmin } from "./_auth";
 import { ReviewAlreadyTransitionedError } from "./review-errors";
 
@@ -63,20 +68,6 @@ function adminBase(): string {
   return `/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/review-queue`;
 }
 
-let publishQueue: Queue | null = null;
-function getPublishQueue(): Queue | null {
-  if (publishQueue) return publishQueue;
-  const redisUrl = process.env.REDIS_URL;
-  if (!redisUrl) return null;
-  // Fix 2026-08-15 (audit e2e) — `defaultJobOptions` partagées (retries + backoff),
-  // sinon défaut BullMQ = 1 tentative et un kill switch fait échouer définitivement.
-  publishQueue = new Queue("content-publish", {
-    connection: { url: redisUrl },
-    defaultJobOptions: CONTENT_GEN_JOB_OPTIONS,
-  });
-  return publishQueue;
-}
-
 // Fix 2026-08-15 (audit e2e, E4) — file de la boucle qualité. `requestEdits`
 // posait le statut `quality_improving` sans JAMAIS rien enfiler ici (le seul
 // producteur était le gen-worker) : chaque « Demander des modifications »
@@ -91,26 +82,6 @@ function getImproverQueue(): Queue | null {
     defaultJobOptions: CONTENT_GEN_JOB_OPTIONS,
   });
   return improverQueue;
-}
-
-async function enqueuePublish(reviewQueueId: string, promoteToTier1: boolean): Promise<void> {
-  const queue = getPublishQueue();
-  if (!queue) {
-    // Dev sans Redis : on log et on continue (l'opération admin reste atomique
-    // côté DB ; le worker pickera quand Redis sera up).
-    console.warn(
-      `[review] publish queue indisponible (REDIS_URL absent) — review ${reviewQueueId} promote=${promoteToTier1} non enqueued.`,
-    );
-    return;
-  }
-  // Motif anti-zombie : un job `publish-<id>` terminé (ex. renvoyé en relecture par le filet
-  // Journée IA du worker de publication) squatte la clé et BullMQ ignorerait l'`add`.
-  const bullJobId = `publish-${reviewQueueId}`;
-  const existing = await queue.getJob(bullJobId);
-  const action = resolveReenqueueAction(existing ? await existing.getState() : null);
-  if (action === "remove-then-enqueue" && existing) await existing.remove();
-  if (action === "skip-in-flight") return;
-  await queue.add("publish", { reviewQueueId, promoteToTier1 }, { jobId: bullJobId });
 }
 
 export interface ReviewRow {
@@ -231,6 +202,30 @@ async function readReviewStatus(id: string): Promise<ReviewStatus | undefined> {
   return row?.status;
 }
 
+/**
+ * Envoi raté après approbation : remet la fiche en attente (gardé sur reviewedAt), signale les
+ * DEUX erreurs si la compensation échoue elle-même, et lève toujours `publication_non_enfilee`.
+ */
+async function annulerEtSignaler(
+  e: unknown,
+  p: { id: string; userId: string; reviewedAt: Date; action: string },
+): Promise<never> {
+  try {
+    await annulerApprobationNonEnfilee(prisma, {
+      id: p.id,
+      userId: p.userId,
+      reviewedAt: p.reviewedAt,
+    });
+  } catch (e2) {
+    Sentry.captureException(e2, {
+      tags: { area: "content-gen", action: `${p.action}.compensation` },
+      extra: { reviewQueueId: p.id },
+    });
+  }
+  Sentry.captureException(e, { tags: { area: "content-gen", action: p.action } });
+  throw new Error(ERREUR_PUBLICATION_NON_ENFILEE, { cause: e });
+}
+
 export async function approveReview(id: string, notes?: string): Promise<void> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.
@@ -239,13 +234,14 @@ export async function approveReview(id: string, notes?: string): Promise<void> {
   // P1-C fix audit 2026-05-15 — `updateMany` atomique avec status='pending'
   // évite l'override d'une review déjà-approuvée par un autre admin (race).
   try {
+    const reviewedAt = new Date();
     const result = await prisma.reviewQueue.updateMany({
       where: { id, status: "pending" },
       data: {
         status: "approved",
         reviewedBy: session.userId,
         reviewNotes: notes ?? null,
-        reviewedAt: new Date(),
+        reviewedAt,
       },
     });
     if (result.count === 0) {
@@ -254,7 +250,17 @@ export async function approveReview(id: string, notes?: string): Promise<void> {
     // 2026-06-16 (décision Will « tout contenu publié doit être indexé ») —
     // l'approbation manuelle publie en tier-1 INDEXABLE (sitemap + IndexNow),
     // pas en tier-2 noindex. L'approbation humaine vaut feu vert d'indexation.
-    await enqueuePublish(id, true);
+    try {
+      await enqueuePublish(id, true);
+    } catch (e) {
+      // Pas de fiche « approuvée » sans publication : on la remet en attente (si intacte).
+      await annulerEtSignaler(e, {
+        id,
+        userId: session.userId,
+        reviewedAt,
+        action: "approveReview.enqueue",
+      });
+    }
     await logActivity({
       session,
       action: "content-gen.review.approve",
@@ -358,7 +364,16 @@ export async function approveReviewMalgreReserves(
     });
     if (!issue) throw new ReviewAlreadyTransitionedError(await readReviewStatus(id));
     const derogation = issue;
-    await enqueuePublish(id, true);
+    try {
+      await enqueuePublish(id, true);
+    } catch (e) {
+      await annulerEtSignaler(e, {
+        id,
+        userId: session.userId,
+        reviewedAt: maintenant,
+        action: "approveReviewMalgreReserves.enqueue",
+      });
+    }
     await logActivity({
       session,
       action: "content-gen.review.approve-malgre-reserves",
@@ -467,21 +482,31 @@ export async function bulkApproveReviews(
     const failures: string[] = [];
     for (const r of candidates) {
       try {
+        const reviewedAt = new Date();
         const res = await prisma.reviewQueue.updateMany({
           where: { id: r.id, status: "pending" },
           data: {
             status: "approved",
             reviewedBy: session.userId,
             reviewNotes: `[bulk approve] score >= ${minScore}`,
-            reviewedAt: new Date(),
+            reviewedAt,
           },
         });
         if (res.count === 0) continue; // déjà transitionnée entre-temps
-        approved++;
-        await enqueuePublish(r.id, true); // tout publié = indexé (tier-1), cf. approveReview
+        try {
+          await enqueuePublish(r.id, true); // tout publié = indexé (tier-1), cf. approveReview
+        } catch (e) {
+          // Envoi raté : la fiche revient en attente (jamais « approuvée » sans publication).
+          await annulerEtSignaler(e, {
+            id: r.id,
+            userId: session.userId,
+            reviewedAt,
+            action: "bulkApproveReviews.enqueue",
+          });
+        }
+        approved++; // compté seulement une fois la publication enfilée
       } catch (e) {
-        // Une revue approuvée dont l'enqueue a échoué reste `approved` en DB —
-        // rattrapable via « Approuver + rendre visible » (promoteToTier1).
+        // L'enqueue a échoué : la fiche est revenue en attente (compensation ci-dessus).
         failures.push(r.id);
         Sentry.captureException(e, {
           tags: { area: "content-gen", action: "bulkApproveReviews.item" },
@@ -725,7 +750,29 @@ export async function promoteToTier1(id: string): Promise<void> {
       });
     }
     // Enqueue publish-worker en mode tier-1 indexable.
-    await enqueuePublish(id, true);
+    try {
+      await enqueuePublish(id, true);
+    } catch (e) {
+      // Pas de fiche « promue » sans publication : retour en attente (si intacte), job en relecture.
+      try {
+        await prisma.reviewQueue.updateMany({
+          where: { id, status: "promoted_t1", reviewedBy: session.userId },
+          data: { status: "pending", reviewedBy: null, reviewedAt: null, promotedToTier1At: null },
+        });
+        if (review) {
+          await prisma.contentGenJob.update({
+            where: { id: review.jobId },
+            data: { status: "needs_review" },
+          });
+        }
+      } catch (e2) {
+        Sentry.captureException(e2, {
+          tags: { area: "content-gen", action: "promoteToTier1.compensation" },
+          extra: { reviewQueueId: id },
+        });
+      }
+      throw new Error(ERREUR_PUBLICATION_NON_ENFILEE, { cause: e });
+    }
     await logActivity({
       session,
       action: "content-gen.review.promote-tier1",

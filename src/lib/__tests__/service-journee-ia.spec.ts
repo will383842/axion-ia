@@ -129,7 +129,7 @@ describe("buildJourneeIaServiceJsonLd : le nœud partagé", () => {
     expect(noeud.availableChannel).toStrictEqual([
       {
         "@type": "ServiceChannel",
-        name: "Dans les locaux du client, partout en France, outre-mer compris, et pour les entreprises françaises à l’étranger",
+        name: "Dans les locaux du client, partout en France",
       },
     ]);
     expect(noeud.areaServed).toStrictEqual([{ "@type": "Country", name: "France" }]);
@@ -194,7 +194,12 @@ describe("urlOgParDefaut", () => {
       meta.openGraph?.images as Array<{ url: string; width?: number; height?: number }>
     )[0]!;
     expect(og.url).toBe(
-      urlOgParDefaut({ title: "Audit IA en entreprise", accent: "purple", eyebrow: "Sur-titre" }),
+      urlOgParDefaut({
+        title: "Audit IA en entreprise",
+        accent: "purple",
+        eyebrow: "Sur-titre",
+        path: "/audit",
+      }),
     );
     expect(og.width).toBe(OG_IMAGE_LARGEUR);
     expect(og.height).toBe(OG_IMAGE_HAUTEUR);

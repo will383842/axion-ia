@@ -8,6 +8,7 @@
  */
 import { z } from "zod";
 import type { TeamCategory } from "./categories";
+import { MESSAGE_INTITULE_INTERDIT, intituleApporteurAdmis } from "../garde-independance";
 import { IDS_CHOIX_REDACTION, choixValides } from "./choix-redaction";
 
 export const QUESTIONNAIRE_VERSION_COURANTE = "v1";
@@ -466,7 +467,7 @@ function secteurV2(n: 1 | 2 | 3): Question[] {
   ];
 }
 
-/** Longueur minimale de l'étape 1 (= `PARCOURS_MIN_CARACTERES` d'`indexabilite.ts`, sinon la page resterait `noindex`). */
+/** Longueur minimale de l'étape 1 (= `PARCOURS_MIN_CARACTERES` d'`indexabilite.ts`, sinon l'étape serait jugée incomplète). */
 const PARCOURS_MIN_V2 = 20;
 
 /** Titres et aides des groupes d'écran de « Ma page » (lus par B2b). */
@@ -822,7 +823,7 @@ export const schemaCommunApporteurV2 = z
     prenom: texte(1, 80).regex(PRENOM, "Prénom seul : un mot, sans chiffre"),
     presenteeComme: z.enum(["collaboratrice", "collaborateur"]),
     lieu: texte(1, 120).regex(SANS_CHIFFRE, "Ville ou département, jamais d'adresse"),
-    intitule: texte(1, 120),
+    intitule: texte(1, 120).refine(intituleApporteurAdmis, MESSAGE_INTITULE_INTERDIT),
     presentation: texte(300, 800),
     langues: z.array(texte(1, 40)).max(8).default([]),
   })

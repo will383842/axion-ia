@@ -2,6 +2,7 @@
  * GAB-10a : nœud Person et ProfilePage d'une fiche v2 (propriétés exactes, 7 propriétés interdites).
  */
 import { describe, expect, it } from "vitest";
+import { SECTEURS_CHOIX_V2 } from "@/lib/equipe/donnees/questionnaires";
 import { BRAND } from "@/lib/brand";
 import { fichePublique } from "@/lib/equipe";
 import { CAMILLE_V2 } from "@/lib/equipe/__fixtures__/camille-v2";
@@ -63,6 +64,7 @@ function noeuds(m: MembrePublic) {
 const INTERDITES = [
   "sameAs",
   "worksFor",
+  "employee",
   "disambiguatingDescription",
   "PostalAddress",
   "email",
@@ -79,12 +81,28 @@ describe("Person v2", () => {
     expect(person.jobTitle).toBe("Collaboratrice d'Axion-IA.com");
     expect(person.description).toBe(noeuds(membre()).publique.reponseQui);
     expect(person.affiliation).toEqual({ "@id": `${BRAND.url}/#organization` });
+    // L'indépendant fait partie de l'équipe sans être employé : memberOf oui, worksFor/employee jamais (ADR A11).
+    expect(person.memberOf).toMatchObject({
+      "@type": "OrganizationRole",
+      memberOf: { "@id": `${BRAND.url}/#organization` },
+      roleName: "Collaboratrice d'Axion-IA.com",
+    });
+    expect(JSON.stringify(person)).not.toMatch(/worksFor|"employee"/);
     expect(person.workLocation).toEqual({
       "@type": "City",
       name: "Lyon",
-      containedInPlace: { "@type": "AdministrativeArea", name: "Auvergne-Rhône-Alpes" },
+      containedInPlace: {
+        "@type": "AdministrativeArea",
+        name: "Rhône",
+        containedInPlace: { "@type": "AdministrativeArea", name: "Auvergne-Rhône-Alpes" },
+      },
     });
-    expect(person.knowsAbout).toEqual(contenu.v2!.secteurs.map((s) => s.nom));
+    expect(person.knowsAbout).toEqual([
+      "IA en entreprise",
+      "formation à l'IA",
+      "automatisation",
+      ...contenu.v2!.secteurs.map((s) => s.nom),
+    ]);
   });
 
   it("jobTitle : « .com » présent, sans « réseau », aux trois accords", () => {
@@ -95,7 +113,7 @@ describe("Person v2", () => {
     });
     expect(noeuds(hom).person.jobTitle).toBe("Collaborateur d'Axion-IA.com");
     const n = membre({ categoryAnswers: { commun: {}, categorie: {} } });
-    expect(noeuds(n).person.jobTitle).toBe("Membre de l'équipe d'Axion-IA.com");
+    expect(noeuds(n).person.jobTitle).toBe("Collaboratrice ou collaborateur d'Axion-IA.com");
   });
 
   it("knowsLanguage égal aux langues affichées", () => {
@@ -109,7 +127,8 @@ describe("Person v2", () => {
   it("ville masquée : département seul, aucun nom de ville", () => {
     const { person } = noeuds(membre({ afficherVille: false }));
     expect(person.workLocation).toEqual({ "@type": "AdministrativeArea", name: "Rhône" });
-    expect(JSON.stringify(person)).not.toContain("Lyon");
+    // Lyon reste une GRANDE ville de la région (donnée publique), jamais la ville de la personne.
+    expect(person.description).not.toContain("Lyon");
   });
 
   it("région inconnue : pas de containedInPlace", () => {
@@ -138,23 +157,59 @@ describe("Person v2", () => {
 });
 
 describe("Person v2 : zone servie (lot 11)", () => {
-  it("ville affichée : département, ville, puis France ; jamais de LocalBusiness", () => {
+  it("ville affichée : ville, département, région, puis France ; jamais de LocalBusiness", () => {
     const { person } = noeuds(membre());
     expect(person.areaServed).toEqual([
-      { "@type": "AdministrativeArea", name: "Rhône" },
       { "@type": "City", name: "Lyon" },
+      { "@type": "AdministrativeArea", name: "Rhône" },
+      { "@type": "AdministrativeArea", name: "Auvergne-Rhône-Alpes" },
+      { "@type": "City", name: "Saint-Étienne" },
+      { "@type": "City", name: "Villeurbanne" },
+      { "@type": "City", name: "Clermont-Ferrand" },
+      { "@type": "City", name: "Annecy" },
+      { "@type": "City", name: "Vénissieux" },
+      { "@type": "City", name: "Valence" },
+      { "@type": "City", name: "Chambéry" },
       { "@type": "Country", name: "France" },
     ]);
     expect(JSON.stringify(person)).not.toContain("LocalBusiness");
   });
 
-  it("ville masquée : le nom de la ville n'apparaît nulle part dans la zone servie", () => {
+  it("Paris (75) : la ville et le département portent le même nom, une seule entrée « Paris »", () => {
+    const { person } = noeuds(
+      membre({ citySlug: "paris", departmentCode: "75", locationLabel: "Paris" }),
+    );
+    expect(person.areaServed).toEqual([
+      { "@type": "City", name: "Paris" },
+      { "@type": "AdministrativeArea", name: "Île-de-France" },
+      { "@type": "City", name: "Saint-Denis" },
+      { "@type": "City", name: "Boulogne-Billancourt" },
+      { "@type": "City", name: "Montreuil" },
+      { "@type": "City", name: "Argenteuil" },
+      { "@type": "City", name: "Nanterre" },
+      { "@type": "City", name: "Vitry-sur-Seine" },
+      { "@type": "City", name: "Asnières-sur-Seine" },
+      { "@type": "Country", name: "France" },
+    ]);
+  });
+
+  it("ville masquée : région et grandes villes, mais pas la ville personnelle en tête", () => {
     const { person } = noeuds(membre({ afficherVille: false }));
     expect(person.areaServed).toEqual([
       { "@type": "AdministrativeArea", name: "Rhône" },
+      { "@type": "AdministrativeArea", name: "Auvergne-Rhône-Alpes" },
+      { "@type": "City", name: "Lyon" },
+      { "@type": "City", name: "Saint-Étienne" },
+      { "@type": "City", name: "Villeurbanne" },
+      { "@type": "City", name: "Clermont-Ferrand" },
+      { "@type": "City", name: "Annecy" },
+      { "@type": "City", name: "Vénissieux" },
+      { "@type": "City", name: "Valence" },
+      { "@type": "City", name: "Chambéry" },
       { "@type": "Country", name: "France" },
     ]);
-    expect(JSON.stringify(person.areaServed)).not.toContain("Lyon");
+    const noms = (person.areaServed as Array<{ name: string }>).map((z) => z.name);
+    expect(new Set(noms).size).toBe(noms.length);
   });
 });
 
@@ -170,5 +225,21 @@ describe("ProfilePage v2", () => {
     expect(page.mainEntity).toEqual({ "@id": `${BRAND.url}/fr/equipe/camille#person` });
     expect(page.dateModified).toBe(D.toISOString());
     expect(page).toHaveProperty("speakable");
+  });
+
+  it("knowsAbout contient tous les secteurs, au-delà des 5 détaillés", () => {
+    const base = membre();
+    const brutes = (base.categoryAnswers as { categorie: Record<string, string> }).categorie;
+    const m = membre({
+      categoryAnswers: {
+        categorie: {
+          ...brutes,
+          secteurs_choix: SECTEURS_CHOIX_V2.filter((s) => s !== "Autre").join(" ; "),
+        },
+      },
+    });
+    const { person } = noeuds(m);
+    const savoir = person.knowsAbout as string[];
+    for (const s of SECTEURS_CHOIX_V2.filter((x) => x !== "Autre")) expect(savoir).toContain(s);
   });
 });

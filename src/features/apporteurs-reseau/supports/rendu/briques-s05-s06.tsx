@@ -364,40 +364,39 @@ export function HeroMaquette({
           width: mm(150),
         }}
       >
-        <Text
-          style={{
-            fontFamily: F.sans,
-            fontWeight: XG,
-            fontSize: taille,
-            lineHeight: lh,
-            letterSpacing: ls,
-            color: C.ivoireClair,
-          }}
-        >
-          {lignes.map((ligne, i) => (
-            <Text key={i}>
-              {ligne.map((s, j) =>
-                s.accent ? (
-                  <Text
-                    key={j}
-                    style={{
-                      fontFamily: F.serif,
-                      fontStyle: "italic",
-                      fontWeight: "normal",
-                      letterSpacing: -0.06 * taille,
-                      color: C.miel,
-                    }}
-                  >
-                    {txt(s.texte)}
-                  </Text>
-                ) : (
-                  txt(s.texte)
-                ),
-              )}
-              {i < lignes.length - 1 ? "\n" : ""}
-            </Text>
-          ))}
-        </Text>
+        {/* Une ligne = un `Text` : un « \n » dans un seul `Text` sortait en Helvetica, police non incorporée. */}
+        {lignes.map((ligne, i) => (
+          <Text
+            key={i}
+            style={{
+              fontFamily: F.sans,
+              fontWeight: XG,
+              fontSize: taille,
+              lineHeight: lh,
+              letterSpacing: ls,
+              color: C.ivoireClair,
+            }}
+          >
+            {ligne.map((s, j) =>
+              s.accent ? (
+                <Text
+                  key={j}
+                  style={{
+                    fontFamily: F.serif,
+                    fontStyle: "italic",
+                    fontWeight: "normal",
+                    letterSpacing: -0.06 * taille,
+                    color: C.miel,
+                  }}
+                >
+                  {txt(s.texte)}
+                </Text>
+              ) : (
+                txt(s.texte)
+              ),
+            )}
+          </Text>
+        ))}
         <View
           style={{
             position: "absolute",

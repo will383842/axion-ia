@@ -17,6 +17,7 @@ import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
 import {
   CLES_RESEAUX,
+  idVisuelActuel,
   kitDe,
   lirePersonneKit,
   rendreApercuVisuelKit,
@@ -48,11 +49,13 @@ export async function GET(
   requete: Request,
   { params }: { params: Promise<{ id: string; jeton: string; reseau: string; visuel: string }> },
 ): Promise<Response> {
-  const { id, jeton, reseau, visuel } = await params;
+  const { id, jeton, reseau, visuel: visuelDemande } = await params;
   if (!kitReseauxActif()) return introuvable();
   // Liste blanche AVANT tout accès : un réseau ou un visuel de forme inconnue ne coûte ni débit ni base.
   const cle = CLES_RESEAUX.find((c) => c === reseau);
-  if (!cle || !/^[a-z0-9-]{1,60}$/.test(visuel)) return introuvable();
+  if (!cle || !/^[a-z0-9-]{1,60}$/.test(visuelDemande)) return introuvable();
+  // Anciens liens et favoris : l'identifiant d'hier devient celui d'aujourd'hui AVANT la liste blanche.
+  const visuel = idVisuelActuel(cle, visuelDemande);
   let ip: string | null = null;
   try {
     ip = hashIp(await getClientIp());

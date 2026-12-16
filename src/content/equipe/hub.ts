@@ -53,7 +53,7 @@ export const HUB_REJOINDRE_TEXTE =
 export const HUB_STATUT_LIGNE =
   "Les collaborateurs d'Axion-IA.com exercent sous leur propre statut professionnel.";
 
-export const HUB_APPORTEURS_LIEN = "Rejoindre le réseau";
+export const HUB_APPORTEURS_LIEN = "Rejoindre l'équipe Axion-IA.com";
 
 export const HUB_TRANSPARENCE_TEXTE =
   "Transparence : une partie des contenus publiés sur ce site est rédigée avec l'aide de l'IA et signée par son auteur, Williams Jullin, fondateur d'Axion-IA.com.";

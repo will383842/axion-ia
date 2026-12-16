@@ -32,6 +32,8 @@ import {
 } from "@/lib/seo/indexabilite-plan";
 import { AUTOMATISATION_SLUGS_FR, AUTOMATISATION_SLUGS_EN } from "@/content/automatisations";
 import { getIndexableRegions } from "@/content/regions";
+import { getRegionByDepartement } from "@/content/villes/core";
+import { tousLesCodesDepartement } from "@/lib/equipe/departements-limitrophes";
 import { VILLES, getIndexableVilles, isVilleIndexable } from "@/content/villes";
 import {
   getIndexableBlogPosts,
@@ -974,8 +976,7 @@ function buildPagesSitemap(
   });
   // L'auteur des articles est Williams Jullin : la cible du `@id` d'auteur est sa fiche, déjà
   // déclarée plus haut (`/fr/equipe/williams`).
-  // Fiches des collaborateurs publiés : SEULES les indexables (`evaluerIndexabilite`).
-  // Une fiche `noindex` reste visible sur le hub mais n'entre jamais ici. Base stub : liste vide.
+  // Fiches des collaborateurs publiés : toutes (jamais cachées des moteurs). Base stub : liste vide.
   for (const f of fichesEquipe) {
     entries.push({
       url: `${SITE_URL}/fr/equipe/${f.slug}`,
@@ -1018,6 +1019,13 @@ function buildPagesSitemap(
         priority: 0.7,
       });
     }
+  }
+  // Une URL ne sort qu'UNE fois au plan (`/fr/equipe/williams` sortait deux fois) : la première entrée, la plus riche, est gardée.
+  const vues = new Set<string>();
+  for (let i = 0; i < entries.length; i++) {
+    const u = entries[i]!.url;
+    if (vues.has(u)) entries.splice(i--, 1);
+    else vues.add(u);
   }
   return entries;
 }
@@ -1733,6 +1741,27 @@ function buildImplantationsHubSitemap(now: Date): MetadataRoute.Sitemap {
       priority: 0.7,
       alternates: { languages: langs },
     });
+  }
+
+  // G5 : une page par département (tous, même sans collaborateur), toujours indexable.
+  for (const code of tousLesCodesDepartement()) {
+    const region = getRegionByDepartement(code);
+    if (!region) continue;
+    const frUrl = `${SITE_URL}/fr/implantations/${region.slug}/departement/${code.toLowerCase()}`;
+    const enUrl = `${SITE_URL}/en/locations/${region.slug}/department/${code.toLowerCase()}`;
+    // EN désactivé : /en/ redirige en 301, donc ni URL ni hreflang EN (cf. AGENTS.md).
+    const langs = EN_LOCALE_DISABLED
+      ? { fr: frUrl, "x-default": frUrl }
+      : { fr: frUrl, en: enUrl, "x-default": frUrl };
+    for (const url of EN_LOCALE_DISABLED ? [frUrl] : [frUrl, enUrl]) {
+      entries.push({
+        url,
+        lastModified: now,
+        changeFrequency: "weekly",
+        priority: 0.5,
+        alternates: { languages: langs },
+      });
+    }
   }
 
   return entries;

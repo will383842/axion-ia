@@ -46,17 +46,17 @@ const membre = (p: Partial<MembrePublic> & { slug: string }): MembrePublic => ({
 });
 
 describe("membresIndexablesEquipe", () => {
-  it("garde les fiches indexables, écarte celle sans vraie photo", () => {
+  it("garde toutes les fiches publiées, même sans vraie photo (jamais cachées des moteurs)", () => {
     const r = membresIndexablesEquipe([
       membre({ slug: "alice" }),
       membre({ slug: "bob", photoKind: "avatar", photoConsentAt: null }),
     ]);
-    expect(r.map((m) => m.slug)).toEqual(["alice"]);
+    expect(r.map((m) => m.slug)).toEqual(["alice", "bob"]);
   });
 });
 
 describe("collaborateursDeLaZone", () => {
-  it("région : trie par prénom, écarte la fiche non indexable", () => {
+  it("région : trie par prénom, garde la fiche sans vraie photo", () => {
     const r = collaborateursDeLaZone(
       [
         membre({ slug: "zoe" }),
@@ -66,7 +66,7 @@ describe("collaborateursDeLaZone", () => {
       ],
       { regionSlug: "bretagne" },
     );
-    expect(r.map((c) => c.slug)).toEqual(["alice", "zoe"]);
+    expect(r.map((c) => c.slug)).toEqual(["alice", "bob", "zoe"]);
   });
 
   it("ville masquée : absente de la page de ville, présente sur la région", () => {
@@ -75,11 +75,27 @@ describe("collaborateursDeLaZone", () => {
       membre({ slug: "bob", citySlug: "rennes", afficherVille: false }),
     ];
     const ville = collaborateursDeLaZone(membres, { regionSlug: "bretagne", citySlug: "rennes" });
-    expect(ville.map((c) => c.slug)).toEqual(["alice"]);
+    // G9 : bob intervient dans toute la région, donc figure aussi sur la page de Rennes, mais sous la
+    // phrase de zone (jamais sous sa ville personnelle) et après la personne qui est chez elle.
+    expect(ville.map((c) => c.slug)).toEqual(["alice", "bob"]);
+    expect(ville[0]?.zoneVoisine).toBeUndefined();
+    expect(ville[1]?.zoneVoisine).toBe("Intervient dans toute la région Bretagne");
+    expect(ville[1]?.lieu).not.toMatch(/rennes/i);
     const region = collaborateursDeLaZone(membres, { regionSlug: "bretagne" });
     expect(region.map((c) => c.slug)).toEqual(["alice", "bob"]);
     // Le lieu d'une fiche à ville masquée est son département, jamais la ville.
     expect(region.find((c) => c.slug === "bob")?.lieu).not.toMatch(/rennes/i);
+  });
+
+  it("G9 : un apporteur figure sur la page de chaque grande ville de sa région, pas hors région", () => {
+    const n = membre({ slug: "gaelle", citySlug: "nantes", departmentCode: "44" });
+    const pdl = (citySlug: string) =>
+      collaborateursDeLaZone([n], { regionSlug: "pays-de-la-loire", citySlug }).map((c) => c.slug);
+    for (const v of ["nantes", "angers", "le-mans", "saint-nazaire", "cholet"]) {
+      expect(pdl(v), v).toEqual(["gaelle"]);
+    }
+    expect(collaborateursDeLaZone([n], { regionSlug: "bretagne", citySlug: "rennes" })).toEqual([]);
+    expect(collaborateursDeLaZone([n], { regionSlug: "bretagne" })).toEqual([]);
   });
 
   it("Grenoble : présent sur AURA et sur la page de Grenoble", () => {
@@ -125,26 +141,48 @@ describe("enRegion", () => {
 });
 
 describe("cheminsZoneCollaborateur (purge)", () => {
-  it("région seule quand la ville n'est pas choisie ou pas indexée", () => {
+  const GRANDES_BRETAGNE = [
+    "/fr/implantations/bretagne/rennes",
+    "/fr/implantations/bretagne/brest",
+  ];
+
+  it("région, département et grandes villes indexées quand la ville n'est pas choisie ou pas indexée", () => {
     expect(
       cheminsZoneCollaborateur({ departmentCode: "35", citySlug: "rennes", afficherVille: false }),
-    ).toEqual(["/fr/implantations/bretagne"]);
+    ).toEqual([
+      "/fr/implantations/bretagne",
+      "/fr/implantations/bretagne/departement/35",
+      ...GRANDES_BRETAGNE,
+    ]);
     expect(
       cheminsZoneCollaborateur({ departmentCode: "35", citySlug: null, afficherVille: true }),
-    ).toEqual(["/fr/implantations/bretagne"]);
+    ).toEqual([
+      "/fr/implantations/bretagne",
+      "/fr/implantations/bretagne/departement/35",
+      ...GRANDES_BRETAGNE,
+    ]);
     expect(
       cheminsZoneCollaborateur({
         departmentCode: "35",
         citySlug: "ville-inconnue",
         afficherVille: true,
       }),
-    ).toEqual(["/fr/implantations/bretagne"]);
+    ).toEqual([
+      "/fr/implantations/bretagne",
+      "/fr/implantations/bretagne/departement/35",
+      ...GRANDES_BRETAGNE,
+    ]);
   });
 
   it("région puis ville quand la ville est choisie et indexée", () => {
     expect(
       cheminsZoneCollaborateur({ departmentCode: "35", citySlug: "rennes", afficherVille: true }),
-    ).toEqual(["/fr/implantations/bretagne", "/fr/implantations/bretagne/rennes"]);
+    ).toEqual([
+      "/fr/implantations/bretagne",
+      "/fr/implantations/bretagne/departement/35",
+      "/fr/implantations/bretagne/rennes",
+      "/fr/implantations/bretagne/brest",
+    ]);
   });
 
   it("rien si le département est inconnu ou absent", () => {
@@ -163,10 +201,14 @@ describe("cheminsZoneCollaborateur (purge)", () => {
       afficherVille: true,
     });
     const tous = cheminsPublicsFiche("alice", zone);
-    expect(tous.slice(0, 4)).toEqual([
+    expect(tous.slice(0, 8)).toEqual([
       "/fr/equipe/alice",
       "/fr/equipe",
+      "/fr",
+      "/api/og/equipe/alice",
+      "/fr/equipe/williams",
       "/fr/implantations/bretagne",
+      "/fr/implantations/bretagne/departement/35",
       "/fr/implantations/bretagne/rennes",
     ]);
     expect(tous.length).toBeLessThanOrEqual(30);

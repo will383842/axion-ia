@@ -46,14 +46,14 @@ export const QUESTIONS_REFERENCE: Readonly<Record<string, QuestionReference>> = 
     id: "ref-commencer",
     question: "Par où commencer avec l’IA dans une PME ?",
     reponse:
-      "Pour commencer avec l’IA dans une PME, partez de vos tâches, pas d’un outil. Axion-IA cartographie l’entreprise service par service, repère vos plus gros gains, retient 3 à 5 priorités, puis les chiffre en heures et en euros dans le rapport. Le premier pas est gratuit : un Diagnostic IA de 45 minutes, en visio ou par téléphone, avant de décider de la Journée IA.",
+      "Pour commencer avec l’IA dans une PME, partez de vos tâches, pas d’un outil. Axion-IA cartographie l’entreprise service par service, repère vos plus gros gains, retient 3 à 5 priorités, puis les chiffre en heures et en euros dans le rapport. Le premier pas est gratuit : un échange gratuit et sans engagement, en visio ou par téléphone, avant de décider de la Journée IA.",
     sujet: "PME",
     source: "src/app/[locale]/_accueil/contenu.ts (faq-commencer)",
   },
   "ref-journee-prix": {
     id: "ref-journee-prix",
     question: "Combien coûte la Journée IA ?",
-    reponse: `La Journée IA d’Axion-IA coûte {{PRIX}}, prix unique. L’audit du matin convient aux entreprises de 2 à 250 salariés (2 à 4 h selon la structuration de l’entreprise) ; la formation de 4 h l’après-midi accueille jusqu’à 15 personnes. La journée comprend aussi le rapport détaillé, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, avec vos 3 à 5 priorités chiffrées et le plan d’action sur 90 jours. Si les gains identifiés dans ce rapport, sur 12 mois, n'atteignent pas ${SEUIL} par an, elle est remboursée intégralement sur demande écrite.`,
+    reponse: `La Journée IA d’Axion-IA coûte {{PRIX}}, prix unique. L’audit du matin convient aux entreprises de 2 à 250 salariés (2 à 4 h selon la structuration de l’entreprise) ; la formation de 4 h l’après-midi accueille jusqu’à 15 personnes. La journée comprend aussi le rapport détaillé, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, avec vos 3 à 5 priorités chiffrées et le plan d’action sur 90 jours. Si les gains identifiés dans ce rapport n'atteignent pas ${SEUIL} HT par an, elle est remboursée sur demande écrite (conditions : CGV art. 47.10).`,
     sujet: "Journée IA",
     source: "src/content/pricing.ts, src/content/journee-ia-commun.ts",
   },
@@ -115,7 +115,7 @@ export const QUESTIONS_REFERENCE: Readonly<Record<string, QuestionReference>> = 
     id: "ref-automatisation-prix",
     question: "Combien coûte une automatisation IA pour une PME ?",
     reponse:
-      "Une automatisation IA pour une PME est facturée sur devis écrit et forfaitaire, fixé avant de commencer, sans heures qui tournent, selon les outils à relier et le volume traité. Les {{PRIX}} de la Journée IA sont déduits d’un devis d’automatisation ou de mise en place signé dans les 60 jours suivant la Journée IA, jamais d’une formation. Premier pas gratuit : un Diagnostic IA de 45 minutes.",
+      "Une automatisation IA pour une PME est facturée sur devis écrit et forfaitaire, fixé avant de commencer, sans heures qui tournent, selon les outils à relier et le volume traité. Les {{PRIX}} de la Journée IA sont déduits d’un devis d’automatisation ou de mise en place signé dans les 60 jours suivant la Journée IA, jamais d’une formation. Premier pas : un échange gratuit et sans engagement.",
     sujet: "automatisation IA",
     source: "src/content/implementation-fr-overrides.ts",
   },
@@ -139,7 +139,7 @@ export const QUESTIONS_REFERENCE: Readonly<Record<string, QuestionReference>> = 
     id: "ref-coaching",
     question: "Qu’est-ce qu’un coaching IA individuel pour un dirigeant ?",
     reponse:
-      "Un coaching IA individuel est une journée en tête-à-tête (7 à 8 heures) entre un dirigeant ou un collaborateur et un expert Axion-IA, préparée en amont sur votre métier et menée sur vos vraies tâches. Vous recevez un livrable personnalisé sous 7 jours. Le coaching se fait partout en France, outre-mer compris, sur devis écrit après un premier échange gratuit.",
+      "Un coaching IA individuel est une journée en tête-à-tête (7 à 8 heures) entre un dirigeant ou un collaborateur et un expert Axion-IA, préparée en amont sur votre métier et menée sur vos vraies tâches. Vous recevez un livrable personnalisé sous 7 jours. Le coaching se fait partout en France, sur devis écrit après un premier échange gratuit.",
     sujet: "coaching IA",
     source: "src/app/[locale]/un-a-un/page.tsx",
   },
@@ -172,7 +172,7 @@ export const QUESTIONS_REFERENCE: Readonly<Record<string, QuestionReference>> = 
     id: "ref-partout-france",
     question: "Axion-IA intervient-il partout en France ?",
     reponse:
-      "Axion-IA intervient partout en France, outre-mer compris, dans vos locaux. La Journée IA, la formation et l’audit se déroulent chez vous ; le Diagnostic IA de 45 minutes se fait en visio ou par téléphone. La date est fixée avec vous pendant cet appel, sans engagement avant le devis écrit.",
+      "Axion-IA intervient partout en France, dans vos locaux. La Journée IA, la formation et l’audit se déroulent chez vous ; le premier échange, gratuit et sans engagement, se fait en visio ou par téléphone. La date est fixée avec vous pendant cet appel, sans engagement avant le devis écrit.",
     sujet: "Axion-IA",
     source: "src/content/offre.ts",
   },

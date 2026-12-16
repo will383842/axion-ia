@@ -4,6 +4,7 @@ import withBundleAnalyzer from "@next/bundle-analyzer";
 import createNextIntlPlugin from "next-intl/plugin";
 import { readdirSync } from "node:fs";
 import { etendreRedirections } from "./src/lib/redirections/etendre";
+import { redirectionsAnciensVisuels } from "./src/lib/redirections/anciens-visuels";
 import { REDIRECTION_SECTEURS_PRESTATIONS_VIDES } from "./src/lib/redirections/secteurs-prestations-vides";
 import { CAS_CONCRETS_AFFICHES } from "./src/content/preuves-sociales";
 
@@ -297,6 +298,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return etendreRedirections(
       [
+        // Anciennes images de partage → cartes `/api/og` (301, fichiers conservés).
+        ...redirectionsAnciensVisuels(),
         // Ancienne fiche PDF d'apporteur retirée du dépôt public (PR #2399) : les e-mails déjà
         // envoyés pointaient dessus. 302 (temporaire, pas mis en mémoire) vers la page publique
         // des apporteurs, plutôt qu'un 404 sec ; la fiche actuelle s'ouvre par le lien personnel.
@@ -545,6 +548,17 @@ const nextConfig: NextConfig = {
         // 27/10 : ne JAMAIS retirer ces 308. Les redirections de `next.config`
         // passent AVANT le proxy : la règle 0bis ne les localise pas en
         // `/fr/tourdefrance-ia`. Gardées par `src/app/tour-france-ia/__tests__/`.
+        // Tour France IA éteint (2026-12-13) : variantes de langue vers la Journée IA.
+        {
+          source: "/:locale(fr|en)/tour-france-ia/:path*",
+          destination: "/fr/journee-ia",
+          permanent: true,
+        },
+        {
+          source: "/:locale(fr|en)/tour-france-ia",
+          destination: "/fr/journee-ia",
+          permanent: true,
+        },
         {
           source: "/tourdefrance-ia",
           destination: "/tour-france-ia",
@@ -1032,6 +1046,21 @@ const nextConfig: NextConfig = {
       },
     );
   },
+  // Aperçu signé : la page publique reste en ISR ; seule l'adresse portant `?apercu=` est servie par la route
+  // dynamique `[slug]/apercu` (le jeton est vérifié là, jamais ici).
+  async rewrites() {
+    return {
+      beforeFiles: [
+        {
+          source: "/fr/equipe/:slug",
+          has: [{ type: "query", key: "apercu" }],
+          destination: "/fr/equipe/:slug/apercu",
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   async headers() {
     return [
       { source: "/:path*", headers: [...securityHeaders, ...cdnHeaders] },
@@ -1084,6 +1113,16 @@ const nextConfig: NextConfig = {
               "frame-ancestors 'none'",
             ].join("; "),
           },
+        ],
+      },
+      // Aperçu signé d'une fiche collaborateur (`?apercu=<jeton>`, contrôle du rendu avant publication) : jamais
+      // mis en cache, jamais indexé, quoi que dise la page. Placée APRÈS `/:path*` : la dernière règle gagne.
+      {
+        source: "/fr/equipe/:slug",
+        has: [{ type: "query", key: "apercu" }],
+        headers: [
+          { key: "Cache-Control", value: "private, no-store, max-age=0" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
         ],
       },
       // Logos et images des e-mails (`public/email/`) : publics, non sensibles. L'aperçu d'e-mail

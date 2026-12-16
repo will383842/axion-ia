@@ -49,8 +49,8 @@ export const CATALOGUE_FICHES: readonly SupportCatalogue[] = [
     publics: ["Entreprises", "Associations", "Collectivités"],
     // Recto + verso A4, remplie seule au nom de l'apporteur (nom, photo, téléphone, QR de sa page). Elle REMPLACE
     // toute autre fiche Journée IA (décision de Will, 10/12/2026). Servie seulement si l'interrupteur
-    // `equipe.apporteur_affiche_journee_ia` est allumé (route et hub) : éteinte tant que ses quatre conditions
-    // ne sont pas réunies.
+    // `equipe.apporteur_affiche_journee_ia` est allumé (route et hub) : c'est un interrupteur EN BASE (site_settings),
+    // jamais changé par le code.
     format: "A4",
     pages: 2,
     audience: "client",
@@ -177,7 +177,8 @@ export const CATALOGUE_FICHES: readonly SupportCatalogue[] = [
     format: "A4",
     audience: "client",
     sorties: ["bureau", "imprimeur"],
-    // Éteinte tant que Will n'a pas décidé de l'allumer (pas d'avocat : information générale, VERIFICATION-LOI-IA.md).
+    // Allumée par Will (14/12/2026) : `valideeParWill: true`, plus aucun drapeau de code. Information générale, pas un conseil
+    // juridique (VERIFICATION-LOI-IA.md). Seul le drapeau global des fiches (`APPORTEUR_SUPPORTS_FICHES_ENABLED`) la masque.
     pourQui: "Dirigeants de TPE, PME et ETI",
     quand: "Le dirigeant s'interroge sur la loi européenne sur l'IA.",
     valideeParWill: true,
@@ -192,7 +193,7 @@ export const CATALOGUE_FICHES: readonly SupportCatalogue[] = [
     format: "A4",
     audience: "apporteur",
     sorties: ["bureau"],
-    // Éteinte tant que Will n'a pas validé le texte.
+    // Allumée par Will (14/12/2026) : `valideeParWill: true`, plus aucun drapeau de code. Pour l'apporteur seul : sortie bureau.
     pourQui: "Vous seul",
     quand: "Pour comprendre une commission ou une facture.",
     valideeParWill: true,

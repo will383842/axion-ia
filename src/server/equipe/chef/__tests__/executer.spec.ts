@@ -23,6 +23,8 @@ function monter(
     autresActives?: number;
     /** La ligne a été close par la reprise après la prise : battement et clôture ne trouvent plus rien. */
     ligneClose?: boolean;
+    /** Lot P0-1 : interrupteur `equipe.analyse_locale` (absent = éteint). */
+    analyse?: boolean;
   } = {},
 ) {
   const ligne =
@@ -85,6 +87,9 @@ function monter(
     ameliorer: vi.fn().mockResolvedValue("terminee"),
     similarite: vi.fn().mockResolvedValue("terminee"),
     examiner: vi.fn().mockResolvedValue("terminee"),
+    analyseActive: async () => opts.analyse ?? false,
+    demanderAnalyse: vi.fn().mockResolvedValue("an1"),
+    analyser: vi.fn().mockResolvedValue("terminee"),
     alerterPrete: vi.fn().mockResolvedValue("envoye"),
     alerterBloquee: vi.fn().mockResolvedValue("envoye"),
     garderCout: vi.fn().mockResolvedValue(null),
@@ -139,8 +144,8 @@ describe("executerChef (lot 5)", () => {
     }
   });
 
-  it("consentement v3 obligatoire : sans lui, aucune préparation", async () => {
-    const { db, deps, d } = monter({
+  it("sans consentement v3 : la préparation n'est plus refusée pour ce motif", async () => {
+    const { deps, d } = monter({
       fiche: {
         status: "en_preparation",
         apporteurReseauId: "d1",
@@ -149,11 +154,9 @@ describe("executerChef (lot 5)", () => {
         erasureRequestedAt: null,
       },
     });
-    expect(await executerChef("c1", deps)).toBe("non_rendu");
-    expect(d.ameliorer).not.toHaveBeenCalled();
-    // La fiche retrouve son statut d'origine : elle ne reste pas coincée en « en_preparation ».
-    expect(statutsEcrits(db)).toEqual(["en_apercu"]);
-    expect(d.alerterBloquee).toHaveBeenCalledWith("m1", "accord_v3_absent");
+    await executerChef("c1", deps);
+    expect(d.alerterBloquee).not.toHaveBeenCalledWith("m1", "accord_v3_absent");
+    expect(d.ameliorer).toHaveBeenCalled();
   });
 
   it("contrôle de fidélité (constat majeur) : même « prête », la page n'arrive pas en validation_axion", async () => {
@@ -372,39 +375,191 @@ describe("executerChef (lot 5)", () => {
   });
 });
 
+describe("lot P0-1 : analyse locale (étape 4 bis)", () => {
+  it("allumée : demandée puis exécutée AVANT la rédaction, une seule fois", async () => {
+    const { deps, d } = monter({ analyse: true });
+    const ordre: string[] = [];
+    d.demanderAnalyse.mockImplementation(async () => {
+      ordre.push("demande");
+      return "an1";
+    });
+    d.analyser.mockImplementation(async () => ordre.push("analyse"));
+    d.ameliorer.mockImplementation(async () => ordre.push("redaction"));
+    expect(await executerChef("c1", deps)).toBe("prete");
+    expect(ordre).toEqual(["demande", "analyse", "redaction"]);
+    expect(d.demanderAnalyse).toHaveBeenCalledWith("m1");
+    expect(d.analyser).toHaveBeenCalledWith("an1");
+  });
+
+  it("éteinte : aucune ligne d'analyse, aucun appel, la page se prépare", async () => {
+    const { deps, d } = monter({ analyse: false });
+    expect(await executerChef("c1", deps)).toBe("prete");
+    expect(d.demanderAnalyse).not.toHaveBeenCalled();
+    expect(d.analyser).not.toHaveBeenCalled();
+  });
+
+  it("panne de l'analyste : on continue SANS plan, constat non bloquant, aucune alerte", async () => {
+    const { db, deps, d } = monter({ analyse: true });
+    d.analyser.mockRejectedValue(new Error("equipe-textes : échec expire"));
+    expect(await executerChef("c1", deps)).toBe("prete");
+    expect(d.ameliorer).toHaveBeenCalledTimes(1);
+    expect(d.alerterBloquee).not.toHaveBeenCalled();
+    const actions = db.teamMemberEvent.create.mock.calls.map(
+      (c) => (c[0] as { data: { action: string } }).data.action,
+    );
+    expect(actions).toContain("analyse_locale_ignoree");
+  });
+
+  it("analyste qui expire : la page continue sans plan (constat « analyse_expiree »)", async () => {
+    vi.useFakeTimers();
+    try {
+      const { db, deps, d } = monter({ analyse: true });
+      d.analyser.mockImplementation(() => new Promise(() => undefined));
+      const p = executerChef("c1", deps);
+      await vi.advanceTimersByTimeAsync(121_000);
+      expect(await p).toBe("prete");
+      expect(d.ameliorer).toHaveBeenCalledTimes(1);
+      const motifs = db.teamMemberEvent.create.mock.calls.map(
+        (c) => (c[0] as { data: { details: { motif?: string } } }).data.details.motif,
+      );
+      expect(motifs).toContain("analyse_expiree");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("plan du cycle : l'examen reçoit l'identifiant de l'analyse terminée de CE cycle", async () => {
+    const { deps, d } = monter({ analyse: true });
+    await executerChef("c1", deps);
+    expect(d.examiner.mock.calls[0]![1]).toEqual({ analyseId: "an1" });
+  });
+
+  it("panne, analyse non terminée ou éteinte ⇒ l'examen ne reçoit AUCUN plan (analyseId null)", async () => {
+    const panne = monter({ analyse: true });
+    panne.d.analyser.mockRejectedValue(new Error("equipe-textes : échec delai"));
+    await executerChef("c1", panne.deps);
+    expect(panne.d.examiner.mock.calls[0]![1]).toEqual({ analyseId: null });
+    const repli = monter({ analyse: true });
+    repli.d.analyser.mockResolvedValue("repli");
+    await executerChef("c1", repli.deps);
+    expect(repli.d.examiner.mock.calls[0]![1]).toEqual({ analyseId: null });
+    const eteinte = monter({ analyse: false });
+    await executerChef("c1", eteinte.deps);
+    expect(eteinte.d.examiner.mock.calls[0]![1]).toEqual({ analyseId: null });
+  });
+
+  it("expiration : la ligne d'analyse est reprise (repli) pour qu'elle n'écrive plus rien", async () => {
+    vi.useFakeTimers();
+    try {
+      const { db, deps, d } = monter({ analyse: true });
+      d.analyser.mockImplementation(() => new Promise(() => undefined));
+      const p = executerChef("c1", deps);
+      await vi.advanceTimersByTimeAsync(121_000);
+      await p;
+      expect(db.teamPageAmelioration.updateMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: "an1", etat: { in: ["en_attente", "en_cours"] } },
+          data: expect.objectContaining({ etat: "repli", motif: "analyse_expiree" }),
+        }),
+      );
+      expect(d.examiner.mock.calls[0]![1]).toEqual({ analyseId: null });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("le plan n'est pas transmis au rédacteur : `ameliorer` ne reçoit que l'identifiant", async () => {
+    const { deps, d } = monter({ analyse: true });
+    d.analyser.mockResolvedValue({ motsCles: ["x"], angle: "y" });
+    await executerChef("c1", deps);
+    expect(d.ameliorer.mock.calls[0]).toEqual(["x1"]);
+  });
+
+  it("coût : contrôlé avant l'étape ; plafond atteint ⇒ aucune analyse, page bloquée « cout »", async () => {
+    const { deps, d } = monter({ analyse: true });
+    d.garderCout.mockResolvedValue("cout");
+    expect(await executerChef("c1", deps)).toBe("non_prete");
+    expect(d.analyser).not.toHaveBeenCalled();
+    expect(d.ameliorer).not.toHaveBeenCalled();
+    expect(d.alerterBloquee).toHaveBeenCalledWith("m1", "bloquee_cout");
+  });
+
+  it("coût : le coût de l'analyste (ligne teamPageAmelioration) entre dans la somme du garde réel", async () => {
+    const aggregate = vi.fn().mockResolvedValue({ _sum: { coutUsd: 4.5 } });
+    const r = await garderCoutReel(
+      { memberId: "m1", depuis: new Date(), dejaUsd: 0 },
+      {
+        db: { teamPageAmelioration: { aggregate } } as never,
+        plafondMois: async () => true,
+      },
+    );
+    expect(r).toBe("cout");
+    expect(aggregate.mock.calls[0]![0].where).not.toHaveProperty("nature");
+  });
+
+  it("reprise d'une tâche perdue : l'analyse n'est pas relancée", async () => {
+    const { deps, d } = monter({
+      analyse: true,
+      ligne: {
+        id: "c1",
+        memberId: "m1",
+        nature: "chef",
+        etat: "en_attente",
+        constats: { depuis: "en_apercu", repris: true },
+      },
+    });
+    await executerChef("c1", deps);
+    expect(d.demanderAnalyse).not.toHaveBeenCalled();
+  });
+});
+
 describe("garderCoutReel (fonction réelle)", () => {
   const depuis = new Date(0);
-  const montrer = (redaction: number, examens: number) => ({
+  const montrer = (redaction: number) => ({
     teamPageAmelioration: {
       aggregate: vi.fn().mockResolvedValue({ _sum: { coutUsd: redaction } }),
     },
-    teamPageExamen: { aggregate: vi.fn().mockResolvedValue({ _sum: { coutUsd: examens } }) },
+    teamPageExamen: { aggregate: vi.fn() },
   });
   const moisOk = async () => true;
 
-  it("le coût des examens compte : 1,4 $ d'examens + 0,25 $ d'étape dépasse 1,5 $", async () => {
-    const db = montrer(0, 1.4);
+  it("4,5 $ déjà dépensés + 1 $ d'étape estimée dépasse 5 $", async () => {
+    const db = montrer(4.5);
     expect(
       await garderCoutReel(
         { memberId: "m1", depuis, dejaUsd: 0 },
         { db: db as never, plafondMois: moisOk },
       ),
     ).toBe("cout");
-    expect(db.teamPageExamen.aggregate).toHaveBeenCalled();
   });
 
-  it("rédaction + examens + coût déjà dépensé s'additionnent", async () => {
-    const db = montrer(0.5, 0.5);
+  it("le coût d'un examen n'est compté qu'une fois (lignes teamPageAmelioration seulement)", async () => {
+    // 2 $ d'examens inscrits dans teamPageAmelioration ET recopiés dans teamPageExamen : 2 $ au total, pas 4.
+    const db = {
+      ...montrer(2),
+      teamPageExamen: { aggregate: vi.fn().mockResolvedValue({ _sum: { coutUsd: 2 } }) },
+    };
     expect(
       await garderCoutReel(
-        { memberId: "m1", depuis, dejaUsd: 0.4 },
+        { memberId: "m1", depuis, dejaUsd: 0.5 },
+        { db: db as never, plafondMois: moisOk },
+      ),
+    ).toBeNull();
+    expect(db.teamPageExamen.aggregate).not.toHaveBeenCalled();
+  });
+
+  it("rédaction + coût déjà dépensé s'additionnent", async () => {
+    const db = montrer(3.5);
+    expect(
+      await garderCoutReel(
+        { memberId: "m1", depuis, dejaUsd: 0.6 },
         { db: db as never, plafondMois: moisOk },
       ),
     ).toBe("cout");
   });
 
-  it("une page à 1,2 $ n'est PAS arrêtée (aucun petit plafond par page de 1 $)", async () => {
-    const db = montrer(0.7, 0.5);
+  it("une page à 1,2 $ n'est PAS arrêtée", async () => {
+    const db = montrer(1.2);
     expect(
       await garderCoutReel(
         { memberId: "m1", depuis, dejaUsd: 0 },
@@ -414,7 +569,7 @@ describe("garderCoutReel (fonction réelle)", () => {
   });
 
   it("le plafond global du mois arrête, lui", async () => {
-    const db = montrer(0.1, 0.1);
+    const db = montrer(0.1);
     expect(
       await garderCoutReel(
         { memberId: "m1", depuis, dejaUsd: 0 },

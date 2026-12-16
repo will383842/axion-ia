@@ -1,10 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { enregistrerCout } = vi.hoisted(() => ({ enregistrerCout: vi.fn() }));
+const { enregistrerCout, verifierPlafonds } = vi.hoisted(() => ({
+  enregistrerCout: vi.fn(),
+  verifierPlafonds: vi.fn(),
+}));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
-vi.mock("@/server/equipe/textes/plafonds", () => ({ enregistrerCout }));
+vi.mock("@/server/equipe/textes/plafonds", () => ({ enregistrerCout, verifierPlafonds }));
 vi.mock("@/server/equipe/interrupteurs", () => ({ interrupteurEquipeActif: vi.fn() }));
 
+import { CONSIGNE_ANALYSE_V2 } from "../consigne";
 import { ErreurModele } from "../../appel-modele";
 import {
   executerAnalyseLocale,
@@ -15,33 +19,37 @@ import {
 } from "../analyser";
 
 const PLAN = {
-  motsCles: ["formation ia commerces de proximité", "assistant ia pour boutiques"],
+  motsCles: ["journee ia commerces de proximité", "assistant ia pour boutiques"],
   angle: "Une page pour les commerces de proximité du Rhône qui veulent gagner du temps.",
   villes: [] as string[],
 };
 
 function maj_constats(f: {
-  tx: { teamPageAmelioration: { update: { mock: { calls: unknown[][] } } } };
+  tx: { teamPageAmelioration: { updateMany: { mock: { calls: unknown[][] } } } };
 }) {
-  return (f.tx.teamPageAmelioration.update.mock.calls[0]![0] as { data: { constats: object } }).data
-    .constats;
+  return (f.tx.teamPageAmelioration.updateMany.mock.calls[0]![0] as { data: { constats: object } })
+    .data.constats;
 }
 
 function fabrique(
   opts: { etat?: string; nature?: string; reponses?: string[]; afficherVille?: boolean } = {},
 ) {
   const tx = {
-    teamPageAmelioration: { update: vi.fn().mockResolvedValue({}) },
+    teamPageAmelioration: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
     teamMemberEvent: { create: vi.fn().mockResolvedValue({}) },
   };
   const db = {
     teamPageAmelioration: {
-      findUnique: vi.fn().mockResolvedValue({
-        id: "a1",
-        memberId: "m1",
-        etat: opts.etat ?? "en_attente",
-        nature: opts.nature ?? "analyse_locale",
-      }),
+      // 1er appel : la ligne telle que lue au départ ; ensuite : « en_cours » (prise faite).
+      findUnique: vi
+        .fn()
+        .mockResolvedValueOnce({
+          id: "a1",
+          memberId: "m1",
+          etat: opts.etat ?? "en_attente",
+          nature: opts.nature ?? "analyse_locale",
+        })
+        .mockResolvedValue({ etat: "en_cours" }),
       updateMany: vi.fn().mockResolvedValue({ count: 1 }),
       update: vi.fn().mockResolvedValue({}),
       findMany: vi.fn().mockResolvedValue([
@@ -101,7 +109,11 @@ function fabrique(
   return { db, tx, appeler, deps };
 }
 
-beforeEach(() => enregistrerCout.mockReset());
+beforeEach(() => {
+  enregistrerCout.mockReset();
+  verifierPlafonds.mockReset();
+  verifierPlafonds.mockResolvedValue({ ok: true });
+});
 
 describe("executerAnalyseLocale", () => {
   it("interrupteur éteint : aucun appel au modèle, aucune lecture de fiche", async () => {
@@ -128,7 +140,7 @@ describe("executerAnalyseLocale", () => {
     expect(JSON.stringify(maj_constats(f))).not.toMatch(/marie/i);
     expect(msg).not.toContain("Collaborateur");
     expect(msg).not.toContain("Je vous présente");
-    const maj = f.tx.teamPageAmelioration.update.mock.calls[0]![0] as {
+    const maj = f.tx.teamPageAmelioration.updateMany.mock.calls[0]![0] as {
       data: { etat: string; constats: object };
     };
     expect(maj.data.etat).toBe("terminee");
@@ -138,6 +150,17 @@ describe("executerAnalyseLocale", () => {
       essais: 1,
     });
     expect(enregistrerCout).toHaveBeenCalledTimes(1);
+    // v2 : consigne envoyée en `systeme`, version enregistrée
+    expect((f.appeler.mock.calls[0] as unknown as [{ systeme: string }])[0].systeme).toBe(
+      CONSIGNE_ANALYSE_V2,
+    );
+    expect(
+      (
+        f.tx.teamPageAmelioration.updateMany.mock.calls[0]![0] as {
+          data: { versionConsigne: string };
+        }
+      ).data.versionConsigne,
+    ).toBe("pc-analyse-locale-v2");
     expect(JSON.stringify(f.tx.teamMemberEvent.create.mock.calls)).not.toMatch(
       /commerces|artisans/,
     );
@@ -149,7 +172,7 @@ describe("executerAnalyseLocale", () => {
     });
     const f = fabrique({ reponses: [avecNom, avecNom] });
     expect(await executerAnalyseLocale("a1", f.deps)).toBe("repli");
-    expect(f.tx.teamPageAmelioration.update).not.toHaveBeenCalled();
+    expect(f.tx.teamPageAmelioration.updateMany).not.toHaveBeenCalled();
   });
   it("un mot-clé déjà pris : un second essai avec le code seul, puis repli si encore refusé", async () => {
     const pris = JSON.stringify({
@@ -163,7 +186,7 @@ describe("executerAnalyseLocale", () => {
     expect((f.appeler.mock.calls[1] as unknown as [{ message: string }])[0].message).toContain(
       "plan_mot_pris".replace("plan_", ""),
     );
-    const maj = f.db.teamPageAmelioration.update.mock.calls.at(-1)![0] as {
+    const maj = f.db.teamPageAmelioration.updateMany.mock.calls.at(-1)![0] as {
       data: { etat: string; motif: string };
     };
     expect(maj.data).toMatchObject({ etat: "repli", motif: "plan_mot_pris" });
@@ -179,16 +202,79 @@ describe("executerAnalyseLocale", () => {
     await expect(executerAnalyseLocale("a1", f.deps)).rejects.toThrow(
       "equipe-textes : échec delai",
     );
-    const maj = f.db.teamPageAmelioration.update.mock.calls.at(-1)![0] as {
+    const maj = f.db.teamPageAmelioration.updateMany.mock.calls.at(-1)![0] as {
       data: { etat: string; erreur: string };
     };
     expect(maj.data).toMatchObject({ etat: "repli", erreur: "delai" });
+  });
+  it("plafond page/mois : vérifié AVANT chaque appel ; dépassé ⇒ aucun appel, repli « plafond_page »", async () => {
+    verifierPlafonds.mockResolvedValue({ ok: false, motif: "plafond_page" });
+    const f = fabrique();
+    expect(await executerAnalyseLocale("a1", f.deps)).toBe("repli");
+    expect(f.appeler).not.toHaveBeenCalled();
+    expect(enregistrerCout).not.toHaveBeenCalled();
+    const maj = f.db.teamPageAmelioration.updateMany.mock.calls.at(-1)![0] as {
+      data: { etat: string; motif: string };
+    };
+    expect(maj.data).toMatchObject({ etat: "repli", motif: "plafond_page" });
+  });
+  it("plafond du mois atteint au second essai : un seul appel, repli « plafond_mois »", async () => {
+    verifierPlafonds
+      .mockResolvedValueOnce({ ok: true })
+      .mockResolvedValue({ ok: false, motif: "plafond_mois" });
+    const f = fabrique({ reponses: ["pas du json", JSON.stringify(PLAN)] });
+    expect(await executerAnalyseLocale("a1", f.deps)).toBe("repli");
+    expect(verifierPlafonds).toHaveBeenCalledTimes(2);
+    expect(f.appeler).toHaveBeenCalledTimes(1);
+    expect(f.tx.teamPageAmelioration.updateMany).not.toHaveBeenCalled();
+  });
+  it("ligne reprise par le chef (expirée) : plus aucun appel payant", async () => {
+    const f = fabrique();
+    f.db.teamPageAmelioration.findUnique
+      .mockReset()
+      .mockResolvedValueOnce({
+        id: "a1",
+        memberId: "m1",
+        etat: "en_attente",
+        nature: "analyse_locale",
+      })
+      .mockResolvedValue({ etat: "repli" });
+    expect(await executerAnalyseLocale("a1", f.deps)).toBe("ignoree");
+    expect(f.appeler).not.toHaveBeenCalled();
+  });
+  it("plan non écrit si la ligne n'est plus « en_cours » à l'écriture", async () => {
+    const f = fabrique();
+    f.tx.teamPageAmelioration.updateMany.mockResolvedValue({ count: 0 });
+    expect(await executerAnalyseLocale("a1", f.deps)).toBe("ignoree");
+    expect(f.tx.teamMemberEvent.create).not.toHaveBeenCalled();
   });
   it("rejouer la tâche sur une ligne déjà prise ne rappelle pas le modèle", async () => {
     const f = fabrique();
     f.db.teamPageAmelioration.updateMany.mockResolvedValue({ count: 0 });
     expect(await executerAnalyseLocale("a1", f.deps)).toBe("ignoree");
     expect(f.appeler).not.toHaveBeenCalled();
+  });
+});
+
+describe("textesPersonne (intitulé et présentation)", () => {
+  it("un intitulé « Formatrice IA » autorise « formation » en premier mot-clé ; sans lui, refus", async () => {
+    const plan = JSON.stringify({
+      ...PLAN,
+      motsCles: ["formation ia commerces", PLAN.motsCles[1]],
+    });
+    const sans = fabrique({ reponses: [plan, plan] });
+    expect(await executerAnalyseLocale("a1", sans.deps)).toBe("repli");
+    const avec = fabrique({ reponses: [plan] });
+    (avec.db.teamMember.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue({
+      id: "m1",
+      citySlug: null,
+      departmentCode: "69",
+      afficherVille: false,
+      jobTitle: "Formatrice IA",
+      bioMd: "",
+      categoryAnswers: { categorie: { secteur_1_nom: "Commerce" } },
+    });
+    expect(await executerAnalyseLocale("a1", avec.deps)).toBe("terminee");
   });
 });
 
@@ -202,6 +288,19 @@ describe("outils purs", () => {
     expect(requetePropre("0612345678 jean")).toBe(false);
     expect(requetePropre("ia pme 2026")).toBe(true);
     expect(requetePropre("ab")).toBe(false);
+  });
+  it("lirePlanLocal borné à une analyse : filtre sur son identifiant", async () => {
+    const findFirst = vi.fn().mockResolvedValue(null);
+    expect(
+      await lirePlanLocal("m1", { teamPageAmelioration: { findFirst } } as never, "an9"),
+    ).toBeNull();
+    expect((findFirst.mock.calls[0]![0] as { where: object }).where).toMatchObject({
+      memberId: "m1",
+      id: "an9",
+      etat: "terminee",
+    });
+    await lirePlanLocal("m1", { teamPageAmelioration: { findFirst } } as never);
+    expect((findFirst.mock.calls[1]![0] as { where: object }).where).not.toHaveProperty("id");
   });
   it("lirePlanLocal rend le plan sans autre champ", async () => {
     const db = {

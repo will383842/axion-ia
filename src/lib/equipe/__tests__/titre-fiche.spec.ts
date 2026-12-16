@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CAMILLE_V2 } from "../__fixtures__/camille-v2";
-import { ficheDepuisMembre, metaFicheV2, type MembrePublic } from "../depuis-membre";
+import { ficheDepuisMembre, type MembrePublic } from "../depuis-membre";
+import { metaBesoinVilleV3 } from "../titre-meta-v3";
 import { titreFiche } from "../reponse-courte";
 import { fichePublique } from "../regles";
 
@@ -49,22 +50,22 @@ function membre(sur: Partial<MembrePublic> = {}): MembrePublic {
 }
 
 describe("titreFiche dans ficheDepuisMembre (v2)", () => {
-  it("photo.alt = titreFiche (photoAlt ignoré), reponseQui = réponse courte", () => {
+  it("photo.alt = « Portrait de » + titreFiche (photoAlt ignoré), reponseQui = réponse courte", () => {
     const { fiche, contenu } = ficheDepuisMembre(membre());
     const pub = fichePublique(fiche)!;
     expect(titreFiche(pub)).toBe("Camille, collaboratrice Axion-IA.com à Lyon");
-    expect(pub.photo?.alt).toBe("Camille, collaboratrice Axion-IA.com à Lyon");
+    expect(pub.photo?.alt).toBe("Portrait de Camille, collaboratrice Axion-IA.com à Lyon");
     expect(pub.reponseQui).toBe(fiche.reponseQui);
-    expect(pub.reponseQui.startsWith("Camille est une collaboratrice d'Axion-IA.com à Lyon.")).toBe(
+    expect(pub.reponseQui.startsWith("Camille accompagne les dirigeants de TPE et de PME")).toBe(
       true,
     );
     // GAB-10a : la méta est propre à la page (≤ 155), plus la réponse courte.
-    expect(contenu.metaDescription).toBe(metaFicheV2(pub));
+    expect(contenu.metaDescription).toBe(metaBesoinVilleV3({ ...pub, fonction: "" }));
   });
   it("ville masquée : l'alt dit le département", () => {
     const { fiche } = ficheDepuisMembre(membre({ afficherVille: false }));
     expect(fichePublique(fiche)!.photo?.alt).toBe(
-      "Camille, collaboratrice Axion-IA.com dans le Rhône",
+      "Portrait de Camille, collaboratrice Axion-IA.com dans le Rhône",
     );
   });
   it("fiche v1 : alt et réponse inchangés", () => {

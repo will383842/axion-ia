@@ -155,14 +155,15 @@ export function testsVisuelsV41(
     const idMetier = ids.findLast((id) =>
       ["banniere", "publication-epinglee"].includes(specVisuel(reseau, id)!.nature),
     );
+    // Bannières et publications ÉPURÉES : ni carte « ans de métier », ni chiffre de métier, quelle que soit la donnée.
     if (variantesSansMetier && idMetier)
-      it("« ans de métier » : carte seulement si la donnée existe", async () => {
+      it("épuré : jamais de carte « ans de métier »", async () => {
         const spec = specVisuel(reseau, idMetier) as SpecVisuel;
-        const avec = textesDe(await construireArbre(p, spec)).join(" ");
-        const sans = textesDe(await construireArbre({ ...p, metier: null }, spec)).join(" ");
-        expect(avec).toContain("ans de métier");
-        expect(sans).not.toContain("ans de métier");
-        expect(sans).not.toMatch(/\b(12|9)\b/);
+        for (const q of [p, { ...p, metier: null }]) {
+          const texte = textesDe(await construireArbre(q, spec)).join(" ");
+          expect(texte).not.toContain("ans de métier");
+          expect(texte).not.toMatch(/\b(12|9)\b/);
+        }
       });
   });
 

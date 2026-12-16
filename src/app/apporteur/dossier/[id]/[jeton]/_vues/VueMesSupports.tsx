@@ -89,6 +89,27 @@ function CarteFiche({
             <LienInerte texte={T.telecharger} />
           </p>
         )}
+        {/* Une fiche à remettre a deux fichiers : le PDF bureau (ci-dessus) et le PDF imprimeur (fond perdu 3 mm). */}
+        {lien && f.sorties.includes("imprimeur") ? (
+          <a
+            href={`${lien}?sortie=imprimeur`}
+            className={`${BOUTON} mt-2 w-full justify-center`}
+            target="_blank"
+            rel="noopener"
+            data-telecharger-fiche-imprimeur={f.cle}
+          >
+            {T.telechargerImprimeur}
+          </a>
+        ) : null}
+        {lien && f.sorties.includes("imprimeur") ? (
+          <a
+            href="#imprimer"
+            className="mt-2 block min-h-[48px] py-3 text-center text-[18px] font-bold underline"
+            data-comment-commander={f.cle}
+          >
+            {T.commentCommander}
+          </a>
+        ) : null}
       </div>
     </li>
   );
@@ -266,7 +287,7 @@ export function VueMesSupports({
       ) : null}
 
       {carte || toutes.length > 0 ? (
-        <details className="bg-paper border-border mt-10 rounded-2xl border p-5" id="imprimer">
+        <details className="bg-paper border-border mt-10 rounded-2xl border p-5" id="imprimer" open>
           <summary className="min-h-[48px] cursor-pointer text-[20px] font-bold">
             {T.conseilsTitre}
           </summary>
@@ -278,6 +299,19 @@ export function VueMesSupports({
             </li>
             <li>{T.imprimerAide}</li>
           </ul>
+          {toutes.some((f) => f.sorties.includes("imprimeur")) ? (
+            <div className="mt-4" data-guide-fiches="">
+              <h3 className="text-[20px] font-bold">{T.commanderFichesTitre}</h3>
+              <p className="mt-1 text-[18px] leading-relaxed">{T.commanderFichesIntro}</p>
+              <ol className="mt-2 list-decimal pl-6 text-[18px] leading-relaxed">
+                {T.commanderFichesEtapes.map((e, i) => (
+                  <li key={e}>
+                    {i === 0 && afficheJourneeIa ? `${e} ${T.commanderFichesJourneeIa}` : e}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ) : null}
         </details>
       ) : null}
 

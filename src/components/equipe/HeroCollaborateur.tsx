@@ -14,6 +14,7 @@ import { Link } from "@/i18n/navigation";
 import { avecMarque } from "./marque";
 import { anneesDeMetier } from "./RepereCollaborateur";
 import { nomDepartement } from "@/lib/equipe/departements";
+import { phraseMessageArrive } from "@/lib/equipe/phrase-message-arrive";
 
 /** « 27 novembre 2026 » : jour civil à Paris (une mise à jour à 00 h 30 heure de Paris est du jour même). */
 export function dateLisible(iso: string): string {
@@ -27,8 +28,8 @@ export function dateLisible(iso: string): string {
 
 /**
  * Héros de la fiche : l'UNIQUE H1 (le nom), puis la réponse auto-portante, sur fond foncé.
- * Sur mobile le texte passe avant la photo (la réponse est l'élément LCP, rapide) ;
- * le portrait a un conteneur carré réservé : CLS 0. Aucune animation sur H1 ni réponse.
+ * Sur mobile le portrait passe AVANT le texte (`.portrait{order:-1}`) : la photo est l'élément LCP, préchargée
+ * et prioritaire ; son arche a un ratio fixe (4:5 sous 600 px) réservé : CLS 0. Aucune animation sur H1 ni réponse.
  * Les preuves (pastilles) et les chiffres suivent le bandeau défilant : voir `PreuvesFiche`.
  */
 export function HeroCollaborateur({
@@ -36,6 +37,7 @@ export function HeroCollaborateur({
   contenu,
   filAriane = false,
   contact,
+  hub,
 }: {
   fiche: FichePublique;
   contenu: ContenuFiche;
@@ -43,6 +45,8 @@ export function HeroCollaborateur({
   contact?: { href: string; libelle: string };
   /** Fil d'Ariane dans le héros (maquettes : « Accueil / Équipe / Prénom ») ; la route retire alors sa bande. */
   filAriane?: boolean;
+  /** Hub du type, seulement s'il est indexable (N ≥ 2) : 4e niveau du fil d'Ariane + lien vers le hub. */
+  hub?: { href: string; libelle: string };
 }) {
   // Réponses v2 (collaborateur, ou fondateur sur le même gabarit) : haut de page de GAB-2 ; les autres
   // fiches gardent le rendu historique.
@@ -51,6 +55,10 @@ export function HeroCollaborateur({
   // Dirigeant principal : le nom de famille en terracotta italique (deux mots exactement).
   const mots = fiche.nom.split(" ");
   const nomEnDeuxTemps = fiche.estDirigeantPrincipal && mots.length >= 2;
+  // Page de Williams : pas de CSS_FICHE_V4_AJOUTS, l'arche reste pleine largeur (~358 px) sur téléphone.
+  const sizesHero = fiche.estDirigeantPrincipal
+    ? "(min-width: 1180px) 360px, (min-width: 900px) 440px, 360px"
+    : "(min-width: 1180px) 360px, (min-width: 900px) 440px, (min-width: 600px) 360px, 240px";
   const premiers = mots.slice(0, -1).join(" ");
   const dernier = mots[mots.length - 1];
   const reste = v2 ? titre.slice(fiche.nom.length).replace(/^,?\s*/, "") : "";
@@ -71,9 +79,19 @@ export function HeroCollaborateur({
               <li>
                 <Link href="/equipe">Équipe</Link>
               </li>
+              {hub ? (
+                <li>
+                  <Link href={hub.href as never}>{hub.libelle}</Link>
+                </li>
+              ) : null}
               <li aria-current="page">{fiche.nom}</li>
             </ol>
           </nav>
+        ) : null}
+        {filAriane && hub ? (
+          <p className="lienhub" data-lien="hub-type">
+            <Link href={hub.href as never}>Voir les autres collaborateurs de l&apos;équipe</Link>
+          </p>
         ) : null}
         <div className="hg">
           <div className="ht">
@@ -115,7 +133,12 @@ export function HeroCollaborateur({
                 </span>
               )}
             </h1>
-            <p className="acc" {...(v2 ? { "data-origine": "personne" } : {})}>
+            <p
+              className="acc"
+              {...(v2
+                ? { "data-origine": fiche.categorie === "apporteur" ? "commun" : "personne" }
+                : {})}
+            >
               {avecMarque(contenu.sousTitre)}
             </p>
             {/* Réponse auto-portante : les trois accroches déclarées au JSON-LD (`speakable`). */}
@@ -160,8 +183,8 @@ export function HeroCollaborateur({
                 </svg>
                 <span>
                   <span>
-                    Votre message arrive à {fiche.nom} et à <span className="nw">Axion-IA.com</span>
-                    . Vous recevez aussitôt un e-mail d&apos;
+                    {phraseMessageArrive(fiche.nom, fiche.accord)} Vous recevez aussitôt un e-mail
+                    d&apos;
                     <span className="nw">Axion-IA.com</span> pour réserver une visio si vous le
                     souhaitez.
                   </span>
@@ -182,7 +205,7 @@ export function HeroCollaborateur({
                 fiche={fiche}
                 priority
                 arche
-                sizes="(min-width: 1180px) 360px, (min-width: 900px) 440px, 360px"
+                sizes={sizesHero}
                 className="portrait-photo"
               />
             </div>
@@ -252,9 +275,11 @@ export function HeroCollaborateur({
             )}
             <figcaption className="cap">
               <span>
-                {avecMarque(
-                  v2 ? titre : `${fiche.nom}${fiche.fonction ? `, ${fiche.fonction}` : ""}`,
-                )}
+                {fiche.photo?.src && !fiche.estDirigeantPrincipal
+                  ? fiche.photo.alt
+                  : avecMarque(
+                      v2 ? titre : `${fiche.nom}${fiche.fonction ? `, ${fiche.fonction}` : ""}`,
+                    )}
               </span>
             </figcaption>
           </figure>

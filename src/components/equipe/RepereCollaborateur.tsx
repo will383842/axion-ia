@@ -1,7 +1,8 @@
+import { roleCollaborateur } from "@/lib/equipe/depuis-arrivee";
 import type { ContenuV2 } from "@/lib/equipe/contenu";
 import type { Accord } from "@/lib/equipe/types";
 import { avecMarque } from "./marque";
-import { illDeSecteur } from "./SectionsPersonneA";
+import { illDeSecteur } from "./ill-de-secteur";
 
 /**
  * Années de métier : écart entre l'année de mise à jour de la page et la première année citée dans le
@@ -51,10 +52,10 @@ export function RepereCollaborateur({
       illustrations: v2.secteurs.slice(0, 3).map((x, i) => illDeSecteur(x.nom, i)),
     });
   }
-  if (v2.anneeArrivee !== undefined) {
+  if (v2.arrivee !== undefined) {
     reperes.push({
-      valeur: String(v2.anneeArrivee),
-      libelle: "Arrivée chez Axion-IA.com",
+      valeur: v2.arrivee.moisAnneeCourt,
+      libelle: `${roleCollaborateur(accord)} depuis`,
       fusee: true,
     });
   }

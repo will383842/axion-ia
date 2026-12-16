@@ -25,6 +25,18 @@ const LIBELLES_LEGENDE: Readonly<Record<Categorie, string>> = {
   partenaire: "Partenaires",
 };
 
+/** Position en pour cent de la carte : les repères sont des éléments HTML, à taille fixe (comme la maquette). */
+function positionCss(p: PointCarte): React.CSSProperties {
+  const pct = (v: number, max: number) =>
+    `${Math.min(100, Math.max(0, (v / max) * 100)).toFixed(1)}%`;
+  return {
+    "--x": pct(p.x, LARGEUR_CARTE),
+    "--y": pct(p.y, HAUTEUR_CARTE),
+    // Même position en nombre (0 à 1) : l'étiquette du téléphone reste à 8 px des bords de la carte.
+    "--xn": Math.min(1, Math.max(0, p.x / LARGEUR_CARTE)).toFixed(3),
+  } as React.CSSProperties;
+}
+
 export function ReseauFiche({
   ville,
   prenom,
@@ -90,20 +102,7 @@ export function ReseauFiche({
             <path d={FOND_FRANCE_PATH} className="frl" />
             <path d={FOND_FRANCE_PATH} fill="url(#fiche-pts)" />
             {avecMembres
-              ? metropole.map((a) => {
-                  const cat = a.personnes[0]?.categorie;
-                  if (!cat) return null;
-                  return (
-                    <g key={a.ancre} transform={`translate(${a.centre.x - 11},${a.centre.y - 11})`}>
-                      <FormeCategorie
-                        forme={CATEGORIES[cat].forme}
-                        couleur={varCss(jetonsDe(cat).forme)}
-                        contour="var(--color-bg)"
-                        taille={22}
-                      />
-                    </g>
-                  );
-                })
+              ? null
               : villes.map((v) =>
                   v.point ? (
                     <circle
@@ -115,28 +114,32 @@ export function ReseauFiche({
                     />
                   ) : null,
                 )}
-            {ici ? (
-              <use
-                href="#m-pin"
-                x={ici.x - 15}
-                y={ici.y - 30}
-                width="30"
-                height="30"
-                className="pin-ici-u"
-              />
-            ) : null}
           </svg>
+          {avecMembres
+            ? metropole.map((a) => {
+                const cat = a.personnes[0]?.categorie;
+                if (!cat) return null;
+                return (
+                  <span key={a.ancre} className="pt-m" style={positionCss(a.centre)}>
+                    <FormeCategorie
+                      forme={CATEGORIES[cat].forme}
+                      couleur={varCss(jetonsDe(cat).forme)}
+                      contour="var(--color-bg)"
+                      taille={26}
+                    />
+                  </span>
+                );
+              })
+            : null}
+          {ici ? (
+            <span className="pin-ici-h" style={positionCss(ici)}>
+              <svg viewBox="0 0 36 36" width="38" height="38" aria-hidden="true" focusable="false">
+                <use href="#m-pin" />
+              </svg>
+            </span>
+          ) : null}
           {ici && prenom ? (
-            <span
-              className="ici-l"
-              aria-hidden="true"
-              style={
-                {
-                  "--x": `${((ici.x / LARGEUR_CARTE) * 100).toFixed(1)}%`,
-                  "--y": `${((ici.y / HAUTEUR_CARTE) * 100).toFixed(1)}%`,
-                } as React.CSSProperties
-              }
-            >
+            <span className="ici-l" aria-hidden="true" style={positionCss(ici)}>
               {prenom} · vous êtes ici
             </span>
           ) : null}

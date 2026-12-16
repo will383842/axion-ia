@@ -65,6 +65,20 @@ async function alerter(
   }
 }
 
+/**
+ * Une demande venue de la page d'un collaborateur est en base (Submission) mais sa ligne
+ * `team_member_demandes` n'a pas pu être écrite : à rattraper à la main.
+ * Salon « Incidents » ; 🔴 aucune donnée personnelle, l'identifiant de la Submission seulement.
+ */
+export function alerterDemandeARattraper(submissionId: string): Promise<Statut> {
+  return alerter(
+    `demande-page-a-rattraper-${submissionId}`,
+    `⚠️ Demande d'une page collaborateur à rattraper : la ligne n'est pas écrite. Submission ${submissionId}`,
+    "demande-page-a-rattraper",
+    "incidents",
+  );
+}
+
 /** Journal et Sentry SANS donnée personnelle : l'étape et le résultat seulement. */
 function signaler(etape: string, resultat: Statut): Statut {
   console.warn(`[apporteur-dossier] alerte Telegram « ${etape} » non partie`);

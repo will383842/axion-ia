@@ -73,8 +73,8 @@ describe("/apporteur-affaires : le menu complet du site", () => {
         <p>CONTENU</p>
       </TunnelFacebookShell>,
     );
-    expect(html).not.toContain("header.bg-terracotta");
-    expect(html).toContain("footer.bg-mocha-rich");
+    expect(html).not.toContain('header[data-chrome="entete-public"]');
+    expect(html).toContain('footer[data-chrome="pied-public"]');
     expect(html).not.toContain("tracking-[0.12em]");
   });
 
@@ -84,6 +84,6 @@ describe("/apporteur-affaires : le menu complet du site", () => {
         <p>CONTENU</p>
       </TunnelFacebookShell>,
     );
-    expect(html).toContain("header.bg-terracotta");
+    expect(html).toContain('header[data-chrome="entete-public"]');
   });
 });

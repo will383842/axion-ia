@@ -16,8 +16,8 @@
 // Module PUR (aucun import) : le proxy, les pages, les sitemaps et les tests
 // l'importent.
 
-/** Vrai : le Tour est ouvert au public. Le fermer, comme l'ouvrir, est une PR. */
-export const TOUR_PUBLIC: boolean = true;
+/** Faux : le Tour est éteint (la page répond par une 301 vers `/fr/journee-ia`). Le rouvrir est une PR. */
+export const TOUR_PUBLIC: boolean = false;
 
 /** Le chemin de la landing, sans préfixe de langue. */
 export const TOUR_PREFIX = "/tour-france-ia";

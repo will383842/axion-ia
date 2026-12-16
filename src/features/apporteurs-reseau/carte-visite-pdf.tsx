@@ -2,9 +2,10 @@
 // `recto` (1 page), `verso` (1 page), `complet` (2 pages). Module SERVEUR, appelé seulement par la route
 // `supports/carte/pdf`. Il ne lit ni la base ni le dossier : tout vient du `ModeleCarte` (pur).
 // Qualité d'impression : tout est VECTORIEL (texte en polices incorporées, logo en chemins, QR en rectangles,
-// jamais d'image matricielle). Géométrie (mm) : carte 85 × 55 + fond perdu 3 → page de 91 × 61, le fond déborde
-// jusqu'au bord de la page ; zone de sécurité 4,5 mm pour tout texte et le QR ; AUCUN trait de coupe.
-// Limite connue : react-pdf sort du RVB ; la conversion en CMJN est faite par l'imprimeur.
+// jamais d'image matricielle). Géométrie (mm) : carte 85 × 55 + fond perdu 1,5 mm par côté → page de 88 × 58 (gabarit Vistaprint, 300 dpi), le fond
+// déborde jusqu'au bord de la page ; zone de sécurité Vistaprint 82 × 52 (3 mm du bord de la page) : texte et QR restent à
+// 4,5 mm du bord de la carte, soit 6 mm du bord de la page ; AUCUN trait de coupe.
+// Limite connue : react-pdf sort du RVB.
 
 import { existsSync } from "node:fs";
 import { join } from "node:path";
@@ -38,9 +39,9 @@ import type { FormatCarte, ModeleCarte } from "./carte-visite";
 const PT = 72 / 25.4;
 const mm = (v: number): number => v * PT;
 
-/** Carte 85 × 55 + fond perdu 3 mm : la page fait 91 × 61. Toutes les cotes « c… » sont celles de la maquette (origine = coin de la carte). */
-const CARTE = { l: 85, h: 55, fp: 3 } as const;
-const FACE = { l: CARTE.l + 2 * CARTE.fp, h: CARTE.h + 2 * CARTE.fp } as const; // 91 × 61
+/** Carte 85 × 55 + fond perdu 1,5 mm par côté : la page fait 88 × 58. Toutes les cotes « c… » sont celles de la maquette (origine = coin de la carte). */
+const CARTE = { l: 85, h: 55, fp: 1.5 } as const;
+const FACE = { l: CARTE.l + 2 * CARTE.fp, h: CARTE.h + 2 * CARTE.fp } as const; // 88 × 58
 const W = mm(FACE.l);
 const H = mm(FACE.h);
 /** x ou y de la carte (mm) → points sur la page. */
@@ -78,7 +79,7 @@ const F = {
 };
 const COULEUR_PAPIER = "#f7f3ea"; // ivoire de la maquette (texte clair, bord de l'arche, picto)
 
-/** La taille de page (91 × 61 mm), en points. */
+/** La taille de page (88 × 58 mm), en points. */
 export const TAILLE_PAGE: [number, number] = [W, H];
 
 type Face = "recto" | "verso";

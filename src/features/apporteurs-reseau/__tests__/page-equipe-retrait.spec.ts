@@ -1,6 +1,7 @@
 // Lot 39, PR 5 — retrait de la page « Équipe » d'un apporteur : à la prise d'effet de la fin de contrat (pas
 // pendant le préavis), au retrait du réseau, rattrapage idempotent, ALERTE à 30 jours (jamais de suppression de
 // données de personnes), et jamais d'échec de l'opération appelante.
+import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -292,8 +293,11 @@ describe("retirerPageEquipeDeLApporteur", () => {
     expect(db.consentements.every((c) => c.action === "optout")).toBe(true);
     expect(JSON.stringify(db.evenements)).not.toMatch(/camille/i);
     expect(revalider).toHaveBeenCalledWith("camille", [
-      "/fr/implantations/bretagne",
-      "/fr/implantations/bretagne/rennes",
+      ...cheminsZoneCollaborateur({
+        departmentCode: "35",
+        citySlug: "rennes",
+        afficherVille: true,
+      }),
     ]);
     // les chemins posés par ce module incluent le plan des fiches
     const { cheminsPublicsFiche } = await import("@/lib/equipe/chemins-publics");

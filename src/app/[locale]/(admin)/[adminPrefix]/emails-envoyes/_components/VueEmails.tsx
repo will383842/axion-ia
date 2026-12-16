@@ -398,6 +398,7 @@ export function VueEmails({
     if (f.destinataire) p.set("destinataire", f.destinataire);
     if (f.sessionId) p.set("session", f.sessionId);
     if (f.clientId) p.set("client", f.clientId);
+    if (f.apporteurId) p.set("apporteur", f.apporteurId);
     // Tout changement de filtre ramène en page 1 : rester en page 7 d'un jeu
     // qui n'en compte plus que 2 afficherait un tableau vide sans raison
     // visible.
@@ -469,7 +470,8 @@ export function VueEmails({
           Ils se restreignent désormais au périmètre — et le disent. */}
       {filtres.destinataire !== null ||
       filtres.sessionId !== null ||
-      (filtres.clientId ?? null) !== null ? (
+      (filtres.clientId ?? null) !== null ||
+      (filtres.apporteurId ?? null) !== null ? (
         <p className="mt-[var(--space-admin-2)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
           Les compteurs ci-dessous portent sur le <strong>périmètre filtré</strong>, pas sur
           l&apos;ensemble du journal.
@@ -589,6 +591,9 @@ export function VueEmails({
           <input type="hidden" name="session" value={filtres.sessionId} />
         ) : null}
         {filtres.clientId ? <input type="hidden" name="client" value={filtres.clientId} /> : null}
+        {filtres.apporteurId ? (
+          <input type="hidden" name="apporteur" value={filtres.apporteurId} />
+        ) : null}
         <label className="flex flex-col gap-[var(--space-admin-1)]">
           <span className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
             Destinataire

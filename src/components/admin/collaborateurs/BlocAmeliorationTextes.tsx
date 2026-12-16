@@ -51,6 +51,7 @@ export async function BlocAmeliorationTextes({
                   name="pageMoisUsd"
                   step="0.1"
                   min="0.1"
+                  max="10"
                   defaultValue={donnees.pageMoisUsd}
                 />
               </label>
@@ -61,6 +62,7 @@ export async function BlocAmeliorationTextes({
                   name="moisUsd"
                   step="0.1"
                   min="0.1"
+                  max="1000"
                   defaultValue={donnees.moisUsd}
                 />
               </label>

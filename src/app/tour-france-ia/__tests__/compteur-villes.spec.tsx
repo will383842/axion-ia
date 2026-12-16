@@ -6,6 +6,10 @@ import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const lireCompteursPublics = vi.hoisted(() => vi.fn());
+vi.mock("next/server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/server")>()),
+  connection: async () => undefined,
+}));
 vi.mock("@/features/tour-de-france/lectures", () => ({ lireCompteursPublics }));
 
 import TourDeFranceIaPage, * as module from "../page";

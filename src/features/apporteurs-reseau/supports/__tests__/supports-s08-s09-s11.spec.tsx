@@ -16,9 +16,11 @@ import { TEXTES_DECLARATION as T } from "../../../../app/apporteur/dossier/[id]/
 
 import { RESERVATION_PROVISOIRE_JOURS } from "../../regle-attribution";
 import { PROTECTION_MOIS } from "../../regles";
+import { exigerPagesMm, exigerPolicesIncorporees } from "./pdf-imprimeur-controles";
 import { DocumentAideMemoire, rendreAideMemoirePdf } from "../aide-memoire-pdf";
 import { CATALOGUE_FICHES, CLES_REMPLACEES } from "../catalogue";
-import { TAILLE_FICHE } from "../fiche-prospect-pdf";
+import { TAILLE_FICHE, rendreFichePdf } from "../fiche-prospect-pdf";
+import { modeleFiche } from "../modele-fiche";
 import { textesAideMemoire, textesDeLaFiche } from "../fiches";
 import { ficheMiseEnPlace } from "../fiches/mise-en-place";
 import { ficheAideMemoire } from "../fiches/aide-memoire";
@@ -215,7 +217,8 @@ describe("S11 : l'aide-mémoire est POUR L'APPORTEUR SEUL, sortie bureau uniquem
       expect(boite(b)[1]).toBeCloseTo(297 * PT, 1);
       const tout = contenu(b);
       expect(tout).not.toMatch(/\/Subtype\s*\/Image|\/DCTDecode|\/JPXDecode/);
-      expect(tout).toMatch(/\/FontFile[23]?\s/);
+      exigerPolicesIncorporees(b);
+      exigerPagesMm(b, [210, 297], 1);
       const tailles = [...tout.matchAll(/\/F\d+ ([\d.]+) Tf/g)].map((x) => Number(x[1]));
       expect(Math.min(...tailles)).toBeGreaterThanOrEqual(8);
       expect(espion).not.toHaveBeenCalled();
@@ -336,4 +339,38 @@ describe("S11 : l'aide-mémoire est POUR L'APPORTEUR SEUL, sortie bureau uniquem
       );
     });
   });
+});
+
+describe("toutes les fiches du catalogue : polices incorporées et format exact, dans chaque sortie servie", () => {
+  const FICHES = CATALOGUE_FICHES.filter((f) => textesDeLaFiche(f.cle) !== null);
+  it("le catalogue compte des fiches à rendre, dont des sorties imprimeur", () => {
+    expect(FICHES.length).toBeGreaterThanOrEqual(7);
+    expect(FICHES.some((f) => f.sorties.includes("imprimeur"))).toBe(true);
+  });
+  it.each(FICHES.map((f) => [f.cle, f] as const))(
+    "fiche %s",
+    async (_cle, f) => {
+      const textes = textesDeLaFiche(f.cle);
+      if (!textes) throw new Error("fiche sans textes");
+      const A5 = textes.format === "A5";
+      const mm = {
+        bureau: A5 ? [148, 210] : [210, 297],
+        imprimeur: A5 ? [154, 216] : [216, 303],
+      } as const;
+      expect(f.sorties.length).toBeGreaterThan(0);
+      for (const sortie of f.sorties) {
+        const b = await rendreFichePdf(
+          modeleFiche(
+            textes,
+            { prenom: "Lea", nom: "Marchand", telephone: "0612345678", email: "lea@exemple.test" },
+            { palette: "collaboratrice", accord: "f", urlQr: "https://axion-ia.com/c/abcdefghjk" },
+          ),
+          sortie,
+        );
+        exigerPolicesIncorporees(b);
+        exigerPagesMm(b, [...mm[sortie]] as [number, number], 1);
+      }
+    },
+    60_000,
+  );
 });

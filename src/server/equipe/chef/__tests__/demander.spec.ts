@@ -55,7 +55,7 @@ describe("demanderPreparation (lot 5)", () => {
     expect(queue.add).not.toHaveBeenCalled();
   });
 
-  it("accord v3 OBLIGATOIRE : une fiche en v2 n'est jamais préparée", async () => {
+  it("sans accord v3 (v2) : la préparation démarre quand même, l'accord n'est qu'une information", async () => {
     const { db, raw } = faux({
       ...FICHE,
       publicationConsentVersion: "team-publication-apporteur-v2",
@@ -64,18 +64,23 @@ describe("demanderPreparation (lot 5)", () => {
       { memberId: "m1", origine: "preparation_apporteur", demandePar: "personne" },
       { db, actif: async () => true, queue },
     );
-    expect(r).toEqual({ ok: false, motif: "accord_v3_absent" });
-    expect(raw.$transaction).not.toHaveBeenCalled();
-    expect(queue.add).not.toHaveBeenCalled();
+    expect(r.ok).toBe(true);
+    expect(raw.$transaction).toHaveBeenCalled();
+    expect(queue.add).toHaveBeenCalled();
   });
 
-  it("accord v3 sans date : refusé", async () => {
-    const { db } = faux({ ...FICHE, publicationConsentAt: null });
+  it("fiche a_valider sans accord v3 (ni version ni date) : ok:true", async () => {
+    const { db } = faux({
+      ...FICHE,
+      status: "a_valider",
+      publicationConsentVersion: null,
+      publicationConsentAt: null,
+    });
     const r = await demanderPreparation(
-      { memberId: "m1", origine: "preparation_apporteur", demandePar: "personne" },
+      { memberId: "m1", origine: "correction_console", demandePar: "personne" },
       { db, actif: async () => true, queue },
     );
-    expect(r).toEqual({ ok: false, motif: "accord_v3_absent" });
+    expect(r.ok).toBe(true);
   });
 
   it("allumé + v3 : la fiche passe en « en_preparation », une ligne chef, une tâche, jamais « publie »", async () => {

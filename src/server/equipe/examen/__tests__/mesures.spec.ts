@@ -53,7 +53,7 @@ describe("mesures de la page", () => {
     expect(codes(e)).not.toContain("seo_paragraphe_long");
   });
 
-  it("titre à 61 caractères, méta à 156, deux H1, saut de niveau, H5 : un code chacun", () => {
+  it("titre à 61 caractères, méta à 156, deux H1, saut de niveau, H6 : un code chacun", () => {
     expect(codes(entree({ titre: "t".repeat(61) }))).toContain("seo_titre_long");
     expect(codes(entree({ titre: "t".repeat(60) }))).not.toContain("seo_titre_long");
     expect(codes(entree({ meta: "m".repeat(156) }))).toContain("seo_meta_longue");
@@ -80,7 +80,18 @@ describe("mesures de la page", () => {
         { niveau: 5, texte: "c" },
       ],
     });
-    expect(codes(h5)).toContain("seo_saut_hn");
+    // H4 et H5 bien emboîtés sont autorisés ; H6 est interdit.
+    expect(codes(h5)).not.toContain("seo_saut_hn");
+    const h6 = entree({
+      titres: [
+        ...entree().titres,
+        { niveau: 3, texte: "a" },
+        { niveau: 4, texte: "b" },
+        { niveau: 5, texte: "c" },
+        { niveau: 6, texte: "d" },
+      ],
+    });
+    expect(codes(h6)).toContain("seo_saut_hn");
   });
 
   it("H1 différent du titre de la fiche ⇒ seo_h1", () => {

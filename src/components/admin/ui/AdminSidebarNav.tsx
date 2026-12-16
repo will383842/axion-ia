@@ -62,6 +62,7 @@ import {
   Printer,
   ListOrdered,
   Wrench,
+  WandSparkles,
 } from "lucide-react";
 import { navIcon } from "@/lib/admin-nav-icons";
 import type { AdminNavItem, AdminNavGroup } from "@/lib/admin-nav";
@@ -1030,6 +1031,29 @@ export function AdminSidebarNav({
               )}
             </a>
           ))}
+
+          {/* Commandes (2026-12-14) : outil de travail rangé avec les liens Studio, mais
+              page INTERNE (même onglet) : elle se surligne quand elle est la page active. */}
+          <Link
+            href={`${accountHref ?? ""}${ADMIN_LIENS_EPINGLES.commandes}`}
+            title="Ouvrir la liste des commandes Claude Code"
+            aria-label={collapsed ? "Commandes" : undefined}
+            {...(activeHref === `${accountHref ?? ""}${ADMIN_LIENS_EPINGLES.commandes}`
+              ? { "aria-current": "page" as const }
+              : {})}
+            className={cn(
+              "mb-[var(--space-admin-3)] flex items-center gap-[var(--space-admin-4)]",
+              "rounded-[var(--radius-admin-md)] px-[var(--space-admin-3)] py-[var(--space-admin-3)]",
+              "text-[color:var(--color-admin-rail-text)] ring-1 ring-[color:var(--color-admin-rail-border)]",
+              "transition-opacity hover:opacity-80",
+              activeHref === `${accountHref ?? ""}${ADMIN_LIENS_EPINGLES.commandes}` &&
+                "bg-[color:var(--color-admin-rail-active-bg)]",
+              collapsed && "justify-center",
+            )}
+          >
+            <WandSparkles className="h-[18px] w-[18px] shrink-0 opacity-80" aria-hidden />
+            {!collapsed && <span className="flex-1 text-sm font-medium">Commandes</span>}
+          </Link>
 
           {/* Rendez-vous — épinglé le 2026-09-27, en TÊTE depuis le 2026-09-28.
               L'Agenda dit « où suis-je libre ? » ; cet écran dit « qui

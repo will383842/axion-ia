@@ -127,7 +127,9 @@ export type Tx = Pick<
   | "teamQuestionnaireSubmission"
   | "consentEvent"
   | "city"
+  | "communeGeo"
   | "authorProfile"
+  | "$queryRaw"
 >;
 
 export class Abandon extends Error {}
@@ -140,10 +142,54 @@ export interface Lieu {
   locationLabel: string;
   latitude: number | null;
   longitude: number | null;
+  /** Nom de la commune reconnue (table `City` ou `CommuneGeo`) ; jamais écrit en base. */
+  communeNom?: string;
+  /** Plusieurs communes portent ce nom : texte libre gardé, département à préciser, rien d'inventé. Jamais écrit en base. */
+  departementAPreciser?: boolean;
 }
 
-/** Ville ou département reconnus par leur nom ; sinon libellé seul, sans coordonnées (jamais d'adresse). */
-export async function resoudreLieu(tx: Tx, saisie: string): Promise<Lieu> {
+const LIMITE_LIEUX = 50;
+
+/** Pliage des accents (deux chaînes de même longueur, pour `translate` de Postgres) : majuscules et minuscules. */
+const ACCENTS = "àâäáãåçéèêëíìîïñóòôöõúùûüýÿœæÀÂÄÁÃÅÇÉÈÊËÍÌÎÏÑÓÒÔÖÕÚÙÛÜÝŸŒÆ";
+const SANS_ACCENTS = "aaaaaaceeeeiiiinooooouuuuyyoeaaaaaaceeeeiiiinooooouuuuyyoe";
+/** Tirets et apostrophes (droite et courbe) comptent comme des espaces, des deux côtés. */
+const SEPARATEURS = "-’'";
+const DE_PLIAGE = ACCENTS + SEPARATEURS;
+const VERS_PLIAGE = SANS_ACCENTS + " ".repeat(SEPARATEURS.length);
+
+/** Clé de comparaison d'un nom de commune : mêmes règles que le pliage SQL (casse, accents, séparateurs), « St » → « saint ». */
+function cleCommune(t: string): string {
+  let plie = "";
+  for (const c of t) {
+    const i = DE_PLIAGE.indexOf(c);
+    plie += i >= 0 ? VERS_PLIAGE[i] : c;
+  }
+  return plie
+    .toLowerCase()
+    .replace(/\bst\b/g, "saint")
+    .replace(/\bste\b/g, "sainte")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** « Lyon 3e », « Paris 15 », « Marseille 8ème arrondissement » → la commune (« Lyon », « Paris », « Marseille »). */
+function communeDeLaSaisie(saisie: string): string {
+  return saisie
+    .trim()
+    .replace(/\s+\d{1,2}\s*(?:er|e|ème|eme|è)?(?:\s+arr(?:ondissement|\.)?)?$/i, "")
+    .trim();
+}
+
+/**
+ * Ville ou département reconnus par leur nom ; sinon libellé seul, sans coordonnées (jamais d'adresse).
+ * Ordre : `City` (communes de 5 000 habitants et plus), puis `CommuneGeo` (toutes les communes), puis
+ * les départements. `City` ne contient que les communes de 5 000 habitants et plus : une ville trouvée
+ * dans `City` est donc AUSSI cherchée dans `CommuneGeo`, car une petite commune du même nom dans un autre
+ * département rend le choix ambigu. Homonymes : texte libre et `departementAPreciser`, jamais un
+ * département choisi au hasard. Accents, casse, tirets et arrondissements (« Lyon 3e ») sont tolérés.
+ */
+export async function resoudreLieu(tx: Tx, saisie: string, masquerVille = false): Promise<Lieu> {
   const libre: Lieu = {
     citySlug: null,
     departmentCode: null,
@@ -151,22 +197,81 @@ export async function resoudreLieu(tx: Tx, saisie: string): Promise<Lieu> {
     latitude: null,
     longitude: null,
   };
-  const villes = await tx.city.findMany({
-    where: { name: { equals: saisie, mode: "insensitive" } },
-    select: { slug: true, name: true, departmentCode: true, latitude: true, longitude: true },
-    take: 2,
-  });
+  const commune = communeDeLaSaisie(saisie);
+  const cle = cleCommune(commune);
+  // UNE requête SQL paramétrée par table : casse, accents et séparateurs pliés côté Postgres (sans extension),
+  // clé pliée côté JS. Tous les homonymes (départements différents) remontent : LIMIT 50, jamais de pages.
+  const villes = cle
+    ? await tx.$queryRaw<
+        Array<{
+          slug: string;
+          name: string;
+          departmentCode: string;
+          latitude: number;
+          longitude: number;
+        }>
+      >`SELECT slug, name, department_code AS "departmentCode", latitude, longitude
+        FROM cities
+        WHERE lower(translate(name, ${DE_PLIAGE}, ${VERS_PLIAGE})) = ${cle}
+        ORDER BY name, slug
+        LIMIT ${LIMITE_LIEUX}`
+    : [];
+  const communes = cle
+    ? await tx.$queryRaw<
+        Array<{ nom: string; departement: string; latitude: number; longitude: number }>
+      >`SELECT nom, departement, latitude, longitude
+        FROM communes_geo
+        WHERE lower(translate(nom, ${DE_PLIAGE}, ${VERS_PLIAGE})) = ${cle}
+        ORDER BY nom, code_insee
+        LIMIT ${LIMITE_LIEUX}`
+    : [];
+  if (villes.length > 1) return { ...libre, departementAPreciser: true };
   if (villes.length === 1) {
     const v = villes[0]!;
+    // Une commune du même nom dans un autre département (petite commune absente de `City`) : ambigu.
+    if (communes.some((c) => c.departement !== v.departmentCode)) {
+      return { ...libre, departementAPreciser: true };
+    }
+    if (masquerVille) {
+      // G7 : ville non affichée (apporteur sans « Afficher ma ville ») : centre du DÉPARTEMENT, jamais la ville.
+      const dep = await tx.city.findMany({
+        where: { departmentCode: v.departmentCode },
+        select: { latitude: true, longitude: true },
+        take: 500,
+      });
+      const moyD = (cle: "latitude" | "longitude") =>
+        dep.length === 0 ? null : arrondi2(dep.reduce((s, x) => s + x[cle], 0) / dep.length);
+      return {
+        citySlug: v.slug,
+        departmentCode: v.departmentCode,
+        locationLabel: `${v.name} (${v.departmentCode})`,
+        latitude: moyD("latitude"),
+        longitude: moyD("longitude"),
+      };
+    }
     return {
       citySlug: v.slug,
       departmentCode: v.departmentCode,
       locationLabel: `${v.name} (${v.departmentCode})`,
       latitude: arrondi2(v.latitude),
       longitude: arrondi2(v.longitude),
+      communeNom: v.name,
     };
   }
-  if (villes.length > 1) return libre;
+  if (communes.length > 0) {
+    if (new Set(communes.map((c) => c.departement)).size > 1) {
+      return { ...libre, departementAPreciser: true };
+    }
+    const c = communes[0]!;
+    return {
+      citySlug: null,
+      departmentCode: c.departement,
+      locationLabel: `${c.nom} (${c.departement})`,
+      latitude: arrondi2(c.latitude),
+      longitude: arrondi2(c.longitude),
+      communeNom: c.nom,
+    };
+  }
   const dep = await tx.city.findMany({
     where: { departmentName: { equals: saisie, mode: "insensitive" } },
     select: { departmentName: true, departmentCode: true, latitude: true, longitude: true },
@@ -284,6 +389,7 @@ export async function soumettreQuestionnaire(
               slug: true,
               status: true,
               category: true,
+              afficherVille: true,
               erasureRequestedAt: true,
               photoConsentAt: true,
               linkedinConsentAt: true,
@@ -309,14 +415,24 @@ export async function soumettreQuestionnaire(
       let memberId = existant?.id ?? "";
       let slug = existant?.slug ?? "";
       if (!existant || !publiee) {
-        const lieu = await resoudreLieu(tx, v.commun.lieu);
+        // G7 : une fiche d'apporteur dont la ville n'est pas affichée n'enregistre que le centre du département.
+        const { communeNom, departementAPreciser, ...lieu } = await resoudreLieu(
+          tx,
+          v.commun.lieu,
+          (existant?.category ?? invite.category) === "apporteur" && !existant?.afficherVille,
+        );
         const donnees = {
           status: "a_valider",
           firstName: v.commun.prenom,
           jobTitle: v.commun.intitule,
           bioMd: v.commun.presentation,
           languages: v.commun.langues,
-          categoryAnswers: { commun: { apport: v.commun.apport }, categorie: v.categorie },
+          categoryAnswers: {
+            commun: { apport: v.commun.apport },
+            categorie: v.categorie,
+            // Remonté à la console « À valider » (bandeau « Département à préciser »), sans colonne nouvelle.
+            ...(departementAPreciser ? { lieu: { departementAPreciser: true } } : {}),
+          },
           questionnaireVersion: invite.questionnaireVersion,
           ...lieu,
           publicationConsentAt: maintenant,
@@ -341,7 +457,7 @@ export async function soumettreQuestionnaire(
           });
           if (r.count !== 1) throw new Abandon("neutre");
         } else {
-          const villeDuLieu = lieu.citySlug ? lieu.locationLabel.replace(/\s*\(.*\)$/, "") : null;
+          const villeDuLieu = communeNom ?? null;
           const nouveauSlug = await premierSlugLibre(
             tx,
             racineSlugPage(v.commun.prenom, {

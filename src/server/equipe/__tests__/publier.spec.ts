@@ -5,6 +5,7 @@
  * jamais d'aperçu publié ; point de carte dès que le département est connu ; invalidation attendue AVANT le
  * signalement aux moteurs ; IndexNow seulement si l'interrupteur est allumé.
  */
+import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({
@@ -68,6 +69,7 @@ const fiche = (over: Record<string, unknown> = {}) => ({
   publishedAt: null,
   updatedAt: new Date("2026-12-05T10:00:00Z"),
   photoKind: "reelle",
+  photoUrl256: "https://x/256.avif",
   photoEtat: "validee",
   photoConsentAt: new Date("2026-12-01T10:00:00Z"),
   photoValideeAt: new Date("2026-12-02T10:00:00Z"),
@@ -113,6 +115,47 @@ describe("publierFicheEquipe", () => {
     });
     expect(m.tm.updateMany).not.toHaveBeenCalled();
     expect(m.revalider).not.toHaveBeenCalled();
+  });
+
+  describe("photo obligatoire (13/12/2026)", () => {
+    const MSG =
+      "La photo est obligatoire : ajoutez ou validez une vraie photo avant la mise en ligne.";
+    it.each([
+      ["avatar", { photoKind: "avatar" }],
+      ["aucune variante publique", { photoUrl256: null }],
+      ["accord photo manquant", { photoConsentAt: null }],
+    ])("fiche manuelle, %s : refus clair, aucune écriture", async (_nom, surcharge) => {
+      m.tm.findUnique.mockResolvedValue(fiche({ apporteurReseauId: null, ...surcharge }));
+      const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
+      expect(!r.ok && r.erreur).toBe(MSG);
+      expect(m.tm.updateMany).not.toHaveBeenCalled();
+    });
+
+    it("fiche manuelle (hors apporteur), vraie photo et accord : publiée sans photoValideeAt", async () => {
+      m.tm.findUnique.mockResolvedValue(fiche({ apporteurReseauId: null, photoValideeAt: null }));
+      const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
+      expect(r.ok).toBe(true);
+      expect(m.tm.updateMany).toHaveBeenCalled();
+    });
+
+    it("fiche d'apporteur, accord photo manquant : refus", async () => {
+      m.tm.findUnique.mockResolvedValue(fiche({ photoConsentAt: null }));
+      const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
+      expect(!r.ok && r.erreur).toBe(MSG);
+    });
+
+    it("fiche d'apporteur, photo non validée : refus (validation exigée)", async () => {
+      m.tm.findUnique.mockResolvedValue(fiche({ photoValideeAt: null }));
+      const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
+      expect(r.ok).toBe(false);
+      expect(m.tm.updateMany).not.toHaveBeenCalled();
+    });
+
+    it("fiche d'apporteur validée, vraie photo et accord : publiée", async () => {
+      m.tm.findUnique.mockResolvedValue(fiche());
+      const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
+      expect(r.ok).toBe(true);
+    });
   });
 
   describe("B1 : garde slug_ville_non_consentie", () => {
@@ -318,8 +361,7 @@ describe("publierFicheEquipe", () => {
     const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
     // L-REG : la région et la ville de la personne sont purgées avec sa page.
     expect(m.revalider).toHaveBeenCalledWith("camille-lyon", [
-      "/fr/implantations/auvergne-rhone-alpes",
-      "/fr/implantations/auvergne-rhone-alpes/lyon",
+      ...cheminsZoneCollaborateur({ departmentCode: "69", citySlug: "lyon", afficherVille: true }),
     ]);
     expect(m.ordre).toEqual(["revalider", "ping"]);
     expect(r).toMatchObject({ ok: true, moteursPrevenus: true });

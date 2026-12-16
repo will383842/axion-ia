@@ -28,6 +28,10 @@ import Image from "next/image";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound, permanentRedirect } from "next/navigation";
+import {
+  SectionEquipeWilliams,
+  chargerSectionEquipe,
+} from "@/components/equipe/SectionEquipeWilliams";
 import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { routing, type Locale } from "@/i18n/routing";
 import { Section } from "@/components/layout/Section";
@@ -45,12 +49,11 @@ import {
 } from "@/lib/seo/collaborateur-jsonld";
 import { ProfilCollaborateur } from "@/components/equipe/ProfilCollaborateur";
 import { preparerCarte, type DonneesCarte } from "@/components/equipe/carte-donnees";
-import { construireHubEquipe } from "@/lib/equipe/hub";
-import { listMapPoints, listPublishedMembers } from "@/lib/equipe/collaborateurs";
+import { avecCarteDuHub, lireCarteCollaborateurs } from "@/lib/equipe/carte-source";
 import { FicheAvecPalette } from "@/components/equipe/FicheAvecPalette";
 import { paletteDe } from "@/lib/equipe/palette";
 import { estIndexable, fichePublique, ficheDepuisWilliams } from "@/lib/equipe";
-import { titreFiche } from "@/lib/equipe/reponse-courte";
+import { altPortrait } from "@/lib/equipe/reponse-courte";
 import { TransparenceIaAuteur } from "@/components/equipe/TransparenceIaAuteur";
 import { LIBELLE_PLUME_IA, SLUG_PLUME_IA } from "@/lib/seo/plume-ia";
 import { cache } from "react";
@@ -60,8 +63,10 @@ import {
 } from "@/lib/equipe/collaborateurs";
 import { ficheDepuisMembre, type MembrePublic } from "@/lib/equipe/depuis-membre";
 import { lireTextesEnVigueur } from "@/server/equipe/textes/lecture";
-import { evaluerIndexabilite } from "@/lib/equipe/donnees/indexabilite";
-import { resoudreHubType as resoudreHubSansCache } from "@/lib/equipe/hubs-type-lecture";
+import {
+  hubDuMembre as hubDuMembreSansCache,
+  resoudreHubType as resoudreHubSansCache,
+} from "@/lib/equipe/hubs-type-lecture";
 import { PageHubType } from "@/components/equipe/hub-type/PageHubType";
 import { buildHubTypeJsonLd } from "@/lib/seo/hub-type-jsonld";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
@@ -80,6 +85,7 @@ import {
 // Une seule lecture par rendu (métadonnées + page).
 const resoudreFicheEquipe = cache(resoudreSansCache);
 const resoudreHubType = cache(resoudreHubSansCache);
+const hubDuMembre = cache(hubDuMembreSansCache);
 
 /** F1 : page fondateur, lue une fois par rendu ; `null` = interrupteur éteint = page actuelle. */
 const chargerPageFondateurV2 = cache(() =>
@@ -88,18 +94,24 @@ const chargerPageFondateurV2 = cache(() =>
   }),
 );
 
-/** Fiche d'un membre publié : textes en vigueur et année d'arrivée lus une fois (base stub ou erreur : réponses brutes). */
+/** Fiche d'un membre publié : textes en vigueur et date de contresignature lus une fois (base stub ou erreur : réponses brutes). */
 const ficheDuMembre = cache(async (slug: string, membre: MembrePublic) => {
-  if (membre.category !== "apporteur" || membre.questionnaireVersion !== "v2") {
-    return ficheDepuisMembre(membre);
-  }
+  if (membre.category !== "apporteur") return ficheDepuisMembre(membre);
+  const v2 = membre.questionnaireVersion === "v2";
   try {
+    // La mention « depuis <mois année> » se lit pour tout apporteur contresigné (comme les llms et le dossier d'examen).
     const reperes = await lireReperesFiche(slug);
+    if (!v2) {
+      return ficheDepuisMembre(
+        membre,
+        reperes?.arriveeLe ? { arriveeLe: reperes.arriveeLe } : undefined,
+      );
+    }
     const enVigueur = reperes ? await lireTextesEnVigueur(reperes.memberId) : {};
     const textes = Object.fromEntries(Object.entries(enVigueur).map(([id, t]) => [id, t.texte]));
     return ficheDepuisMembre(membre, {
       textes,
-      ...(reperes?.anneeArrivee != null ? { anneeArrivee: reperes.anneeArrivee } : {}),
+      ...(reperes?.arriveeLe ? { arriveeLe: reperes.arriveeLe } : {}),
     });
   } catch {
     return ficheDepuisMembre(membre);
@@ -109,9 +121,9 @@ const ficheDuMembre = cache(async (slug: string, membre: MembrePublic) => {
 /** Points réels de la carte de France d'une fiche (même lecture que le hub) ; base stub ou erreur : `undefined`. */
 const carteDesMembres = cache(async (): Promise<DonneesCarte | undefined> => {
   try {
-    const [membres, points] = await Promise.all([listPublishedMembers(), listMapPoints()]);
-    const { fichesCarte } = construireHubEquipe(membres, points);
-    const carte = preparerCarte(fichesCarte, [], { avecDirigeant: false });
+    // G7 : source unique, expirée à chaque publication (étiquette `carte-collaborateurs`).
+    const { fiches } = await lireCarteCollaborateurs();
+    const carte = preparerCarte(fiches, [], { avecDirigeant: false });
     return carte.total > 0 ? carte : undefined;
   } catch {
     return undefined;
@@ -127,6 +139,19 @@ export const dynamicParams = true;
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>;
+}
+
+/**
+ * Adresse de l'image de partage d'une fiche. `?v=` = version de la photo (8 premiers caractères du jeton,
+ * lus dans l'adresse lisible de la photo) : elle change à chaque nouvelle photo. `photoValideeAt` n'est pas
+ * exposé à cet endroit (retiré par `sansChampsDeValidation`) ; sans photo lisible, pas de `?v=`.
+ */
+function urlImagePartageEquipe(slug: string, srcPhoto: string | undefined): string {
+  const base = `${SITE_URL}/api/og/equipe/${slug}`;
+  const version = srcPhoto
+    ? /-([a-f0-9]{8})-(?:1024|640|256)\.(?:webp|avif)$/.exec(srcPhoto)?.[1]
+    : null;
+  return version ? `${base}?v=${version}` : base;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -155,7 +180,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: `${SITE_URL}/api/og/equipe-williams`,
       width: 1200,
       height: 630,
-      alt: `${FOUNDER.fullName}, ${WILLIAMS_FONCTION}`,
+      alt: `Portrait de ${FOUNDER.fullName}, fondateur d'Axion-IA.com`,
     };
     return {
       ...meta,
@@ -208,28 +233,46 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: contenu.titreSeo,
       description: contenu.metaDescription,
       alternates: { fr: `/equipe/${publique.slug}` },
-      // GAB-10a (fiche v2) : page de personne, FR seulement. GAB-10b : image de partage dédiée
-      // (`/api/og/equipe/<slug>`, 1200 × 630, relue à chaque appel).
-      ...(contenu.v2
-        ? {
-            ogType: "profile" as const,
-            profil: { prenom: publique.nom },
-            seulementFr: true,
-            ogImageAlt: titreFiche(publique),
-            ogImage: `${SITE_URL}/api/og/equipe/${publique.slug}`,
-            ogImageWidth: 1200,
-            ogImageHeight: 630,
-          }
-        : {}),
+      // Page de personne, FR seulement. Image de partage dédiée (`/api/og/equipe/<slug>`, 1200 × 630,
+      // relue à chaque appel), versionnée par `?v=` pour que LinkedIn et Facebook la rafraîchissent
+      // quand la photo change (voir `urlImagePartageEquipe`).
+      ogType: "profile" as const,
+      profil: { prenom: publique.nom },
+      seulementFr: true,
+      ogImageAlt: altPortrait(publique),
+      ogImage: urlImagePartageEquipe(publique.slug, publique.photo?.src),
+      ogImageWidth: 1200,
+      ogImageHeight: 630,
     });
-    // Indexée seulement si la règle d'indexation est satisfaite ; sinon visible mais `noindex, follow`.
+    // Next 16.3 remplace l'`openGraph` parent EN ENTIER : on le déclare complet, jamais partiel.
+    const imagePartage = {
+      url: urlImagePartageEquipe(publique.slug, publique.photo?.src),
+      width: 1200,
+      height: 630,
+      alt: altPortrait(publique),
+    };
     return {
       ...meta,
       // Titre ABSOLU (≤ 60 caractères, suffixe de marque déjà dans `titreSeo`).
       title: { absolute: contenu.titreSeo },
-      robots: evaluerIndexabilite(resolu.membre).indexable
-        ? meta.robots
-        : { index: false, follow: true },
+      openGraph: {
+        type: "profile",
+        firstName: publique.nom,
+        title: contenu.titreSeo,
+        description: meta.description ?? contenu.metaDescription,
+        url: `${SITE_URL}/fr/equipe/${publique.slug}`,
+        locale: "fr_FR",
+        siteName: "Axion-IA.com",
+        images: [imagePartage],
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: contenu.titreSeo,
+        description: meta.description ?? contenu.metaDescription,
+        images: [imagePartage],
+      } as Metadata["twitter"],
+      // Décision de Will (13/12/2026) : une fiche publiée d'apporteur est toujours `index, follow`.
+      robots: meta.robots ?? { index: true, follow: true },
     };
   }
 
@@ -296,10 +339,11 @@ export default async function PublicAuthorPage({ params }: Props) {
 
     // F1 (`equipe.page_fondateur_v2`) : allumé, gabarit collaborateur (données de Williams) ; éteint, rien ne change.
     const v2 = await chargerPageFondateurV2();
+    const equipe = await chargerSectionEquipe();
     if (v2) {
       return (
         <>
-          {/* Un seul `@graph` : Person, ProfilePage, Organization (référence), BreadcrumbList, FAQPage. */}
+          {/* Deux `<script>` JSON-LD : le `@graph` (Person, ProfilePage, Organization (référence), BreadcrumbList, FAQPage) et, dans la section de l'équipe, l'`ItemList`. */}
           <JsonLdGraph schemas={buildGrapheFondateur(v2)} />
           {/* Même fil d'Ariane qu'une fiche de collaborateur (le JSON-LD est dans le @graph ci-dessus). */}
           <Container className="border-border border-b py-3">
@@ -312,6 +356,7 @@ export default async function PublicAuthorPage({ params }: Props) {
             />
           </Container>
           <PageFondateur contenu={v2.contenu} faq={v2.faq} dateModified={v2.dateModified} />
+          <SectionEquipeWilliams elements={equipe} />
           <TransparenceIaAuteur />
           {infographies}
         </>
@@ -324,15 +369,14 @@ export default async function PublicAuthorPage({ params }: Props) {
     return (
       <>
         {/*
-          Un seul `<script>` `@graph` : Person (l'entité, déléguée à
-          `williams-person.ts`), ProfilePage, BreadcrumbList (Accueil > Équipe >
-          Williams Jullin) et FAQPage. `<Breadcrumbs>` reçoit donc
+          Deux `<script>` JSON-LD : le `@graph` (Person, déléguée à
+          `williams-person.ts`, ProfilePage, BreadcrumbList (Accueil > Équipe >
+          Williams Jullin) et FAQPage) puis l'`ItemList` de la section de
+          l'équipe (`SectionEquipeWilliams`, absente si la liste est vide). `<Breadcrumbs>` reçoit donc
           `emitJsonLd={false}`. Rendu `inline` : les crawlers de LLM
           n'exécutent pas tous le JS, et c'est eux qu'on vise.
         */}
-        <JsonLdGraph
-          schemas={buildGrapheCollaborateur(publique, contenu, { indexable: estIndexable(fiche) })}
-        />
+        <JsonLdGraph schemas={buildGrapheCollaborateur(publique, contenu)} />
         <Container className="border-border border-b py-3">
           <Breadcrumbs
             emitJsonLd={false}
@@ -343,6 +387,7 @@ export default async function PublicAuthorPage({ params }: Props) {
           />
         </Container>
         <ProfilCollaborateur fiche={publique} contenu={contenu} indexable={estIndexable(fiche)} />
+        <SectionEquipeWilliams elements={equipe} />
         {/* AI Act art. 50 : la charte éditoriale promet cette divulgation sur la page de l'auteur. */}
         <TransparenceIaAuteur />
         {infographies}
@@ -355,10 +400,12 @@ export default async function PublicAuthorPage({ params }: Props) {
   if (hubResolu?.type === "ancien") permanentRedirect(`/fr/equipe/${hubResolu.vers}`);
   if (hubResolu?.type === "hub") {
     const miniFiches = await interrupteurEquipeActif(CLES_EQUIPE.miniFicheCarte);
+    // G7 : la carte du hub vient de la source unique (étiquette `carte-collaborateurs`).
+    const hubAvecCarte = await avecCarteDuHub(hubResolu.hub);
     return (
       <>
-        <JsonLdGraph schemas={buildHubTypeJsonLd(hubResolu.hub)} />
-        <PageHubType hub={hubResolu.hub} miniFiches={miniFiches} />
+        <JsonLdGraph schemas={buildHubTypeJsonLd(hubAvecCarte)} />
+        <PageHubType hub={hubAvecCarte} miniFiches={miniFiches} />
       </>
     );
   }
@@ -374,19 +421,26 @@ export default async function PublicAuthorPage({ params }: Props) {
     const { fiche, contenu } = await ficheDuMembre(slug, resolu.membre);
     const publique = fichePublique(fiche);
     if (!publique || publique.slug !== fiche.slug) notFound();
-    const { indexable } = evaluerIndexabilite(resolu.membre);
     const carteFrance = await carteDesMembres();
     const contactPage = await interrupteurEquipeActif(CLES_EQUIPE.contactPage);
+    // Hub du type, seulement indexable (N ≥ 2) : fil d'Ariane à 4 niveaux. Sinon `undefined` : 3 niveaux, inchangé.
+    const hubType = await hubDuMembre(resolu.membre.category);
+    // Le dirigeant principal n'est dans aucun hub par type : ni fil à 4 niveaux, ni lien, ni JSON-LD de hub.
+    const hub =
+      hubType && !publique.estDirigeantPrincipal
+        ? { href: `/equipe/${hubType.hubSlug}`, libelle: hubType.type.libellePublic }
+        : undefined;
     return (
       <>
-        <JsonLdGraph schemas={buildGrapheCollaborateur(publique, contenu, { indexable })} />
+        <JsonLdGraph schemas={buildGrapheCollaborateur(publique, contenu, { hub: hub ?? null })} />
         <FicheAvecPalette palette={paletteDe(resolu.membre.categoryAnswers)}>
           <ProfilCollaborateur
             filAriane
             contactPage={contactPage}
             fiche={publique}
             contenu={contenu}
-            indexable={indexable}
+            indexable
+            {...(hub ? { hub } : {})}
             {...(carteFrance ? { carteFrance } : {})}
           />
         </FicheAvecPalette>

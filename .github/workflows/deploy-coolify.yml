@@ -1510,6 +1510,38 @@ jobs:
             echo "::warning::Revalidation index DB non confirmée (HTTP ${code}) — non bloquant. Vérifie que REVALIDATE_SECRET côté GitHub == côté Coolify (RUN)."
           fi
 
+      # ── Pages d'équipe et d'implantations (liste vide du build stub) ──────
+      # `/fr/equipe` et les pages région / département / ville des implantations listent des
+      # collaborateurs lus en base : pré-rendues VIDES sous le stub, elles le restaient jusqu'à
+      # `revalidate` (1 h). La route calcule elle-même les chemins depuis la vraie base et purge
+      # l'edge. ⛔ NE FAIT JAMAIS ÉCHOUER LA MISE EN LIGNE : `continue-on-error`, aucun `exit` non nul.
+      - name: Revalider les pages d'équipe (anti-liste-vide)
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          # Attend (5 min max, tours de 10 s) que la nouvelle version soit servie. Jamais bloquant.
+          servie=0
+          for _ in $(seq 1 30); do
+            sha=$(curl -fsSI --max-time 20 "${SITE}/fr" 2>/dev/null | tr -d '\r' | awk -F': ' 'tolower($1)=="x-axion-build-sha"{print $2}')
+            if [ -n "${sha}" ] && [[ "${GITHUB_SHA}" == "${sha}"* ]]; then servie=1; break; fi
+            sleep 10
+          done
+          if [ "${servie}" != "1" ]; then
+            echo "::warning::version non servie, revalidation tentée quand même"
+          fi
+          if [ -z "${REVALIDATE_SECRET:-}" ]; then
+            echo "::warning::REVALIDATE_SECRET absent — pages d'équipe non revalidées (l'ISR rattrape sous 1h)."
+            exit 0
+          fi
+          code=$(curl -sS -o /tmp/reval-equipe.json -w "%{http_code}" -m 60 -X POST \
+            -H "X-Revalidate-Secret: ${REVALIDATE_SECRET}" \
+            "${SITE}/api/internal/revalider-equipe" || echo "000")
+          echo "  HTTP ${code} — $(head -c 300 /tmp/reval-equipe.json 2>/dev/null || echo '(no body)')"
+          if [ "${code}" != "200" ]; then
+            echo "::warning::Revalidation des pages d'équipe non confirmée (HTTP ${code}) — non bloquant."
+          fi
+          exit 0
+
       # ── Préchauffage des épingles sur pages (lot S-5, plan infographies § 2.5) ──
       # Les pages sont construites sous la base bouchon : sans image épinglée. La route
       # revalide (étiquette puis chemin) chaque page qui en porte une et purge l'edge par

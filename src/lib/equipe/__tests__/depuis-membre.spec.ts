@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildGrapheCollaborateur } from "@/lib/seo/collaborateur-jsonld";
-import { evaluerIndexabilite } from "../donnees/indexabilite";
+import { evaluerCompletude } from "../donnees/indexabilite";
 import { fichePublique } from "../regles";
 import {
   ficheDepuisMembre,
@@ -51,7 +51,7 @@ function graphe(m: MembrePublic) {
   const { fiche, contenu } = ficheDepuisMembre(m);
   const publique = fichePublique(fiche)!;
   const g = buildGrapheCollaborateur(publique, contenu, {
-    indexable: evaluerIndexabilite(m).indexable,
+    indexable: evaluerCompletude(m).complete,
   });
   return { fiche, contenu, publique, g, person: g[0] as Record<string, unknown> };
 }
@@ -125,6 +125,13 @@ describe("ficheDepuisMembre : identité", () => {
     const { person } = graphe(membre({ slug: "williams-bis", firstName: "Williams" }));
     expect(String(person["@id"])).toContain("williams-bis");
     expect(person.familyName).toBeUndefined();
+  });
+
+  it("un jobTitle contenant « Axion-IA » est normalisé à la source (sous-titre, JSON-LD, titre)", () => {
+    const { fiche, contenu } = ficheDepuisMembre(membre({ jobTitle: "Formatrice chez Axion-IA" }));
+    const tout = JSON.stringify({ fiche, contenu });
+    expect(tout).toContain("Axion-IA.com");
+    expect(tout).not.toMatch(/Axion-IA(?!\.com)/);
   });
 
   it("catégorie « specialiste_ia » et « autres » reconnues", () => {

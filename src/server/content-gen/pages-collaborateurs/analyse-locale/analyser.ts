@@ -12,7 +12,7 @@ import { prisma } from "@/lib/prisma";
 import { filtrerDonneesPersonnelles } from "@/server/seo-pilotage/donnees/personnel";
 import { computeClaudeCost } from "@/server/clients/claude-search";
 import { interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
-import { enregistrerCout } from "@/server/equipe/textes/plafonds";
+import { enregistrerCout, verifierPlafonds } from "@/server/equipe/textes/plafonds";
 import { parseLlmJsonSafe } from "../../shared/parse-llm-json";
 import { appelerModele, ErreurModele, type AppelModele, type ReponseModele } from "../appel-modele";
 import { reponsesBrutes } from "../similarite";
@@ -21,8 +21,8 @@ import {
   MAX_TOKENS_ANALYSE,
   MODELE_ANALYSE,
   SCHEMA_ANALYSE,
-  CONSIGNE_ANALYSE,
-  VERSION_CONSIGNE_ANALYSE,
+  CONSIGNE_ANALYSE_V2,
+  VERSION_CONSIGNE_ANALYSE_V2,
   construireMessageAnalyse,
   type EntreesAnalyse,
 } from "./consigne";
@@ -265,8 +265,8 @@ export async function executerAnalyseLocale(
 
   const memberId = ligne.memberId;
   const replier = async (motif: string, erreur?: string): Promise<"repli"> => {
-    await db.teamPageAmelioration.update({
-      where: { id: ameliorationId },
+    await db.teamPageAmelioration.updateMany({
+      where: { id: ameliorationId, etat: "en_cours" },
       data: {
         etat: "repli",
         motif: motif.slice(0, 40),
@@ -339,6 +339,13 @@ export async function executerAnalyseLocale(
       prisDepartement: memoire.departement.map((p) => p.motsCles.slice(0, 1)),
       grenobleAutorise: /^grenoble$/i.test(ville ?? ""),
       nomsConnus,
+      textesPersonne: [
+        ...Object.values(brutes),
+        ...secteurs,
+        ...typesEntreprises,
+        m.jobTitle ?? "",
+        m.bioMd ?? "",
+      ],
     };
 
     // 4. appels au modèle : ESSAIS_MAX au plus (garde-fou anti-boucle), coût relevé à chaque appel
@@ -346,14 +353,29 @@ export async function executerAnalyseLocale(
     let dernierCode: CodePlan | "illisible" = "illisible";
     let essais = 0;
     for (let i = 0; i < ESSAIS_MAX && plan === null; i++) {
+      // Ligne reprise par le chef (expiration) ou autrement sortie de « en_cours » : plus aucun appel payant.
+      const courante = await db.teamPageAmelioration.findUnique({
+        where: { id: ameliorationId },
+        select: { etat: true },
+      });
+      if (!courante || courante.etat !== "en_cours") return "ignoree";
+      const message = construireMessageAnalyse(
+        entrees,
+        i === 0 ? undefined : `essai précédent refusé : ${dernierCode}`,
+      );
+      // Plafonds (page et mois) vérifiés AVANT chaque appel, avec le coût maximal possible de cet appel.
+      const coutMax = computeClaudeCost(
+        MODELE_ANALYSE,
+        Math.ceil((CONSIGNE_ANALYSE_V2.length + message.length) / 3),
+        MAX_TOKENS_ANALYSE,
+      );
+      const plafond = await verifierPlafonds(memberId, coutMax, maintenant, db);
+      if (!plafond.ok) return await replier(plafond.motif);
       essais++;
       const rep = await deps.appelerModele({
         modele: MODELE_ANALYSE,
-        systeme: CONSIGNE_ANALYSE,
-        message: construireMessageAnalyse(
-          entrees,
-          i === 0 ? undefined : `essai précédent refusé : ${dernierCode}`,
-        ),
+        systeme: CONSIGNE_ANALYSE_V2,
+        message,
         maxTokens: MAX_TOKENS_ANALYSE,
         effort: "high",
         schema: SCHEMA_ANALYSE,
@@ -381,17 +403,21 @@ export async function executerAnalyseLocale(
     if (plan === null) return await replier(`plan_${dernierCode}`);
 
     // 5. écriture : plan et trace, sans aucun nom
+    let ecrit = false;
     await db.$transaction(async (tx) => {
-      await tx.teamPageAmelioration.update({
-        where: { id: ameliorationId },
+      // Prise conditionnelle : une ligne déjà reprise par le chef (expirée) ne reçoit jamais de plan.
+      const r = await tx.teamPageAmelioration.updateMany({
+        where: { id: ameliorationId, etat: "en_cours" },
         data: {
           etat: "terminee",
           modeleRedaction: MODELE_ANALYSE,
-          versionConsigne: VERSION_CONSIGNE_ANALYSE,
+          versionConsigne: VERSION_CONSIGNE_ANALYSE_V2,
           constats: { ...plan, departement: m.departmentCode, essais } as object,
           termineLe: new Date(),
         },
       });
+      if (r.count !== 1) return;
+      ecrit = true;
       await tx.teamMemberEvent.create({
         data: {
           memberId,
@@ -401,12 +427,12 @@ export async function executerAnalyseLocale(
         },
       });
     });
-    return "terminee";
+    return ecrit ? "terminee" : "ignoree";
   } catch (e) {
     const code = codeCourt(e);
     try {
-      await db.teamPageAmelioration.update({
-        where: { id: ameliorationId },
+      await db.teamPageAmelioration.updateMany({
+        where: { id: ameliorationId, etat: "en_cours" },
         data: { etat: "repli", erreur: code.slice(0, 200), termineLe: new Date() },
       });
     } catch {
@@ -416,13 +442,22 @@ export async function executerAnalyseLocale(
   }
 }
 
-/** Dernier plan terminé d'une fiche : interface lue par le rédacteur (lots 2b / 5). Aucun nom. */
+/**
+ * Plan terminé d'une fiche. Avec `analyseId` : SEUL le plan de cette analyse (celle du cycle courant du chef) ;
+ * sans : le dernier plan terminé, tous cycles confondus. Aucun nom.
+ */
 export async function lirePlanLocal(
   memberId: string,
   db: typeof prisma = prisma,
+  analyseId?: string,
 ): Promise<PlanLocal | null> {
   const l = await db.teamPageAmelioration.findFirst({
-    where: { memberId, nature: NATURE_ANALYSE, etat: "terminee" },
+    where: {
+      memberId,
+      nature: NATURE_ANALYSE,
+      etat: "terminee",
+      ...(analyseId !== undefined ? { id: analyseId } : {}),
+    },
     orderBy: { creeLe: "desc" },
     select: { constats: true },
   });

@@ -50,7 +50,7 @@ beforeEach(() => {
 
 describe("dimensions et clé", () => {
   it("jamais plus large que LARGEUR_RENDU_APERCU_KIT, même rapport, jamais agrandi", () => {
-    const fb = specVisuel("facebook", "banniere-ordinateur")!;
+    const fb = specVisuel("facebook", "couverture")!;
     const d = dimensionsReduites(fb);
     expect(d.largeur).toBe(LARGEUR_RENDU_APERCU_KIT);
     expect(Math.abs(d.hauteur / d.largeur - fb.hauteur / fb.largeur)).toBeLessThan(0.002);
@@ -59,14 +59,14 @@ describe("dimensions et clé", () => {
   });
 
   it("la clé change avec le visuel, les données de la personne et la version ; pas avec l'ordre des champs", () => {
-    const k = cleApercu(p, "facebook", "banniere-ordinateur");
-    expect(cleApercu(p, "facebook", "banniere-telephone")).not.toBe(k);
-    expect(cleApercu({ ...p, nom: "Autre" }, "facebook", "banniere-ordinateur")).not.toBe(k);
+    const k = cleApercu(p, "facebook", "couverture");
+    expect(cleApercu(p, "facebook", "photo-profil")).not.toBe(k);
+    expect(cleApercu({ ...p, nom: "Autre" }, "facebook", "couverture")).not.toBe(k);
     expect(
       cleApercu(
         Object.fromEntries(Object.entries(p).reverse()) as typeof p,
         "facebook",
-        "banniere-ordinateur",
+        "couverture",
       ),
     ).toBe(k);
     expect(VERSION_APERCUS).toBeGreaterThanOrEqual(1);
@@ -76,7 +76,7 @@ describe("dimensions et clé", () => {
 describe("rendu réduit, caches et non-régression visuelle", () => {
   it("2 visuels : WebP aux bonnes dimensions, proche de l'ancien rendu réduit (écart moyen faible)", async () => {
     for (const [reseau, id] of [
-      ["facebook", "banniere-ordinateur"],
+      ["facebook", "couverture"],
       ["instagram", "publication-epinglee"],
     ] as const) {
       const reduit = await rendreApercuReduit(p, reseau, id);
@@ -103,13 +103,13 @@ describe("rendu réduit, caches et non-régression visuelle", () => {
   });
 
   it("2e demande : cache mémoire, puis cache disque après vidage mémoire ; un seul rendu satori", async () => {
-    const a = await rendreApercuReduit(p, "facebook", "banniere-telephone");
+    const a = await rendreApercuReduit(p, "linkedin", "banniere");
     expect(suivi.appels).toBe(1);
-    const b = await rendreApercuReduit(p, "facebook", "banniere-telephone");
+    const b = await rendreApercuReduit(p, "linkedin", "banniere");
     expect(b).toBe(a);
     expect(suivi.appels).toBe(1);
     viderCacheRendu(); // la mémoire est perdue, le disque reste
-    const c = await rendreApercuReduit(p, "facebook", "banniere-telephone");
+    const c = await rendreApercuReduit(p, "linkedin", "banniere");
     expect(suivi.appels).toBe(1);
     expect(Buffer.compare(c!.octets, a!.octets)).toBe(0);
     const fichiers = await readdir(process.env["KIT_APERCUS_DIR"]!);
@@ -151,8 +151,8 @@ describe("rendu réduit, caches et non-régression visuelle", () => {
   });
 
   it("le téléchargement reste le PNG exact du réseau", async () => {
-    const spec = specVisuel("facebook", "banniere-telephone")!;
-    const plein = await rendreVisuel(p, "facebook", "banniere-telephone");
+    const spec = specVisuel("facebook", "couverture")!;
+    const plein = await rendreVisuel(p, "facebook", "couverture");
     const m = await sharp(plein!.octets).metadata();
     expect([m.format, m.width, m.height]).toEqual(["png", spec.largeur, spec.hauteur]);
   });

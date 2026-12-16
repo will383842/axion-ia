@@ -323,6 +323,56 @@ describe("examen d'une page (orchestrateur)", () => {
     expect(b.examen["verdict"]).toBe("prete");
   });
 
+  it("3c bis · plan du cycle : analyseId null ⇒ aucun plan lu (même s'il en existe un ancien) ; identifiant ⇒ lecture bornée", async () => {
+    const planAncien = {
+      motsCles: ["plombier chauffagiste", "dépannage chaudière"],
+      angle: "Aider les artisans du bâtiment du Rhône à démarrer avec l'IA.",
+      villes: [],
+    };
+    const b1 = fausseBase();
+    const x1 = deps(b1, scenario(), [propre]);
+    const lire1 = vi.fn(async () => planAncien);
+    x1.d.planLocal = lire1;
+    await executerExamen(EXAMEN, x1.d, { analyseId: null });
+    expect(lire1).not.toHaveBeenCalled();
+    expect(JSON.stringify(b1.examen["raisons"] ?? [])).not.toContain("seo_motcle");
+    const b2 = fausseBase();
+    const x2 = deps(b2, scenario(), [propre]);
+    const lire2 = vi.fn(async (_m: string, _db: unknown, _analyseId?: string) => planAncien);
+    x2.d.planLocal = lire2;
+    await executerExamen(EXAMEN, x2.d, { analyseId: "an1" });
+    expect(lire2.mock.calls[0]![2]).toBe("an1");
+    expect(JSON.stringify(b2.examen["raisons"])).toContain("seo_motcle_absent");
+  });
+
+  it("3d · G3 : le contrôle du rendu est appelé avec la fiche examinée ; ses défauts sont journalisés, le verdict reste « prête »", async () => {
+    const b = fausseBase();
+    const { d } = deps(b, scenario(), [propre]);
+    const htmlRendu = vi.fn(async (_id: string) => ({
+      html: "<html><head><title>x</title></head><body><p>vide</p></body></html>",
+      url: "https://axion-ia.com/fr/equipe/camille-lyon",
+    }));
+    d.htmlRendu = htmlRendu;
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    await executerExamen(EXAMEN, d);
+    expect(htmlRendu).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls.flat().join(" ")).toContain("défaut(s) du rendu");
+    expect(b.examen["verdict"]).toBe("prete");
+    warn.mockRestore();
+  });
+
+  it("3e · G3 : un rendu qui plante est signalé (journal d'erreur), sans faire échouer l'examen", async () => {
+    const b = fausseBase();
+    const { d } = deps(b, scenario(), [propre]);
+    d.htmlRendu = async () => {
+      throw new Error("réseau");
+    };
+    const err = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    expect(await executerExamen(EXAMEN, d)).toBe("terminee");
+    expect(err).toHaveBeenCalled();
+    err.mockRestore();
+  });
+
   it("3 · tous propres ⇒ un tour, arbitre confirme ⇒ prête", async () => {
     const b = fausseBase();
     const { d, am } = deps(b, scenario(), [propre]);

@@ -1,6 +1,7 @@
 /**
  * @vitest-environment node
  */
+import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({
@@ -205,8 +206,7 @@ describe("retrait TOTAL par lien", () => {
       withdrawTokenHash: null,
     });
     expect(m.revalider).toHaveBeenCalledWith("manon-lyon", [
-      "/fr/implantations/auvergne-rhone-alpes",
-      "/fr/implantations/auvergne-rhone-alpes/lyon",
+      ...cheminsZoneCollaborateur({ departmentCode: "69", citySlug: "lyon", afficherVille: true }),
       ...MEDIAS,
     ]);
     expect(m.notify).toHaveBeenCalledTimes(1);
@@ -307,8 +307,7 @@ describe("retrait PARTIEL par lien", () => {
     expect(m.retirerPhoto).toHaveBeenCalledWith({ memberId: ID, acteur: "personne" });
     expect(m.tm.updateMany).not.toHaveBeenCalled();
     expect(m.revalider).toHaveBeenCalledWith("manon-lyon", [
-      "/fr/implantations/auvergne-rhone-alpes",
-      "/fr/implantations/auvergne-rhone-alpes/lyon",
+      ...cheminsZoneCollaborateur({ departmentCode: "69", citySlug: "lyon", afficherVille: true }),
       ...MEDIAS,
     ]);
   });
@@ -375,8 +374,7 @@ describe("effacement RÉEL", () => {
       startsWith: "team-profile-",
     });
     expect(m.revalider).toHaveBeenCalledWith("manon-lyon", [
-      "/fr/implantations/auvergne-rhone-alpes",
-      "/fr/implantations/auvergne-rhone-alpes/lyon",
+      ...cheminsZoneCollaborateur({ departmentCode: "69", citySlug: "lyon", afficherVille: true }),
       ...MEDIAS,
     ]);
   });

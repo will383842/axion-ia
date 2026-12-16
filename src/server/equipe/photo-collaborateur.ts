@@ -33,6 +33,7 @@ import {
   jetonDeUrl,
   nomDisque,
   purgerVariantesDuJeton,
+  xmpPhotoEquipe,
 } from "./photo-variantes";
 
 export const PHOTO_MAX_OCTETS = 8 * 1024 * 1024;
@@ -171,7 +172,7 @@ export async function traiterPhoto(
       ] as const) {
         if (!source) continue;
         for (const f of FORMATS_PHOTO) {
-          const img = sharp(source);
+          const img = sharp(source).withXmp(xmpPhotoEquipe());
           const octetsF = await (
             f === "webp" ? img.webp({ quality: 80 }) : img.avif({ quality: 55, effort: 2 })
           ).toBuffer();

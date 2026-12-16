@@ -130,8 +130,26 @@ describe("CGV : remboursement de la Journée IA (art. 47.10)", () => {
       it("l'alinéa 47.10 est bien présent", () => {
         expect(corps(47).indexOf("47.10 Remboursement")).toBeGreaterThan(-1);
       });
-      it("ne mentionne aucun questionnaire", () => {
-        expect(a4710()).not.toMatch(/questionnaire/i);
+      it("le questionnaire n'est qu'une source du chiffrage, jamais une condition (14/12)", () => {
+        expect(a4710()).toMatch(/questionnaire/i);
+        expect(a4710()).toContain("sur les sources disponibles parmi les suivantes");
+        expect(a4710()).toContain("Ils ne sont pas un gain promis");
+        expect(a4710()).toContain("y compris du fait d'Axion-IA");
+        expect(a4710()).toContain("ni le remboursement lorsque le total n'atteint pas le seuil");
+      });
+      it("(d) Condition et (f) Demande ne parlent pas de questionnaire", () => {
+        const t = a4710();
+        const d = t.slice(t.indexOf("(d) Condition"), t.indexOf("(e) Une seule fois"));
+        const f = t.slice(t.indexOf("(f) Demande"), t.indexOf("(g) Rapport"));
+        expect(d.length).toBeGreaterThan(50);
+        expect(f.length).toBeGreaterThan(50);
+        expect(d).not.toMatch(/questionnaire/i);
+        expect(f).not.toMatch(/questionnaire/i);
+      });
+      it("16 et 48 renvoient aux sources de 47.10 (b)", () => {
+        expect(corps(16)).not.toContain("à partir des constats de celle-ci");
+        expect(corps(16)).toContain("sources disponibles énumérées à l'article 47.10 (b)");
+        expect(corps(48)).not.toContain("à partir du questionnaire");
       });
       for (const phrase of [
         "Si le Client n'indique pas de coût horaire",
