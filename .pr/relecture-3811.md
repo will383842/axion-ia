@@ -139,4 +139,5 @@ aucun test ne couvre B1 (long week-end), B2 (accord absent, entreprise déjà su
 - `src/app/[locale]/equipe/[slug]/page.tsx:98-99` : le nouveau JSDoc est inséré sous l'ancien. Le commentaire
   « Fiche d'un membre publié… » décrit désormais `promesseDuMembre` au lieu de `ficheDuMembre`.
 - `lireReperesFiche(slug)` est appelé deux fois par rendu de la fiche, une fois dans `promesseDuMembre` et une fois
-  dans `ficheDuMembre`. `cache` évite la seconde lecture seulement si `lireReperesFiche` est lui-même mis en cache.
+  dans `ficheDuMembre`. `lireReperesFiche` (`src/lib/equipe/collaborateurs.ts:120`) n'est pas mis en cache, d'où une
+  requête Prisma de plus par rendu. C'est sans effet fonctionnel.
