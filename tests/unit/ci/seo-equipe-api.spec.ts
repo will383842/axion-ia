@@ -260,8 +260,13 @@ describe("seo-equipe-api.yml : plafonds (P-produit-1b)", () => {
         expect(lit("PLAFOND_PASSAGE_USD"), nom).toBe(true);
         expect(lit("PLAFOND_MENSUEL_USD"), nom).toBe(false);
       }
-      if (/Alerte|Bilan|Toutes les clés|Tester les clés/.test(nom)) {
+      if (/Alerte|Toutes les clés|Tester les clés/.test(nom)) {
         expect(lit("PLAFOND_PASSAGE_USD"), nom).toBe(false);
+        expect(lit("PLAFOND_MENSUEL_USD"), nom).toBe(false);
+      }
+      // Bilan lit le plafond PAR PASSAGE (coût déclaré quand le passage n'a pas fini), jamais le mensuel.
+      if (/^Bilan/.test(nom)) {
+        expect(lit("PLAFOND_PASSAGE_USD"), nom).toBe(true);
         expect(lit("PLAFOND_MENSUEL_USD"), nom).toBe(false);
       }
     }
@@ -1047,5 +1052,51 @@ describe("durcissements lot 2 : échec fermé du coût, en-tête honnête", () =
     expect(YAML).not.toMatch(/bac [àa] sable/i);
     expect(YAML).not.toMatch(/il pousse des branches/);
     expect(YAML.slice(0, YAML.indexOf("name: Équipe SEO"))).toMatch(/ne pousse (rien|pas)/);
+  });
+});
+
+describe("coût déclaré au verrou : l'agent ne peut pas le minorer", () => {
+  const bilan = YAML.slice(YAML.indexOf("- name: Bilan"));
+  const passage = corpsEtape(YAML, "passage");
+
+  it("(1) Bilan : passage ni « success » ni « skipped » = plafond par passage déclaré, fichier ignoré", () => {
+    expect(bilan).toMatch(
+      /PLAFOND_PASSAGE_USD: \$\{\{ secrets\.SEO_EQUIPE_PLAFOND_PASSAGE_USD \}\}/,
+    );
+    const i = bilan.indexOf(
+      'if [ "$PASSAGE_ISSUE" != "success" ] && [ "$PASSAGE_ISSUE" != "skipped" ]; then',
+    );
+    expect(i).toBeGreaterThan(-1);
+    expect(bilan.slice(i, bilan.indexOf("elif", i))).toContain('COUT="$PLAFOND_PASSAGE_USD"');
+    // Le plafond n'est jamais affiché : ni echo ni résumé ne le citent.
+    for (const l of bilan.split("\n").filter((x) => /PLAFOND_PASSAGE_USD|\$COUT/.test(x))) {
+      expect(l, l).not.toMatch(/echo|GITHUB_STEP_SUMMARY|::(notice|warning|error)::/);
+    }
+  });
+
+  it("(2) Passage : tuer_residus appelé juste après la boucle, avant d'écrire le coût", () => {
+    const fin = passage.lastIndexOf("\ndone\n");
+    expect(fin).toBeGreaterThan(-1);
+    const apres = passage.slice(fin + 6);
+    const appel = apres.search(/^tuer_residus$/m);
+    const ecriture = apres.indexOf(`printf '%s' "$depense" > "$RUNNER_TEMP/cout-passage"`);
+    expect(appel).toBeGreaterThan(-1);
+    expect(ecriture).toBeGreaterThan(appel);
+  });
+
+  it("(3) correctif durable porté par la PR #3852 (agent sous agent-seo) : ici, le coût reste écrit par le runner", () => {
+    // Sur cette branche l'agent partage l'utilisateur du runner : les points (1) et (2) sont la garde.
+    // Quand #3852 fusionne, claude tourne sous agent-seo et RUNNER_TEMP lui est illisible.
+    const sousAgent = /sudo [^\n]*-u agent-seo/.test(passage);
+    if (sousAgent) {
+      expect(passage).not.toMatch(/agent-seo[^\n]*cout-passage/);
+    } else {
+      expect(bilan).toContain('COUT="$PLAFOND_PASSAGE_USD"');
+      expect(passage).toMatch(/^tuer_residus$/m);
+    }
+    // Dans tous les cas, seul le workflow écrit le fichier de coût : le prompt de l'agent ne le nomme pas.
+    const prompt =
+      YAML.split("\n").find((x) => x.includes("claude -p") || x.includes('-p "Ta consigne')) ?? "";
+    expect(prompt).not.toContain("cout-passage");
   });
 });

@@ -309,6 +309,10 @@ jobs:
             echo "Diagnostic d'échec (compte $X), code de sortie seulement : $code"
             break
           done
+          # Résidus tués EXPLICITEMENT ici, avant d'écrire le coût lu par les étapes suivantes : un processus
+          # laissé en arrière-plan par l'agent (même utilisateur Unix) ne peut plus réécrire cout-passage après
+          # cette ligne. Le trap EXIT reste le filet pour les sorties anticipées.
+          tuer_residus
           rm -f "$RUNNER_TEMP/err.txt"
           printf '%s' "$depense" > "$RUNNER_TEMP/cout-passage"
           echo "### Passage terminé (coût transmis au serveur seulement)" >> "$GITHUB_STEP_SUMMARY"
@@ -349,12 +353,21 @@ jobs:
           SEMAINE: ${{ steps.verrou.outputs.semaine }}
           STATUT: ${{ job.status }}
           PASSAGE_ISSUE: ${{ steps.passage.outcome }}
+          # Secret, jamais affiché : c'est le coût déclaré quand le passage n'a pas fini proprement.
+          PLAFOND_PASSAGE_USD: ${{ secrets.SEO_EQUIPE_PLAFOND_PASSAGE_USD }}
           ABSENTS: ${{ steps.cles.outputs.absents }}
           VIDES: ${{ steps.cles.outputs.vides }}
         run: |
           echo "::add-mask::$SEO_EQUIPE_JETON"
           COUT="$(cat "$RUNNER_TEMP/cout-passage" 2>/dev/null || true)"
-          if ! [[ "$COUT" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
+          if [ "$PASSAGE_ISSUE" != "success" ] && [ "$PASSAGE_ISSUE" != "skipped" ]; then
+            # Passage en échec, annulé ou coupé (kill -9 du shell parent compris) : le fichier de coût a pu être
+            # réécrit par l'agent, qui tourne sous le même utilisateur Unix. Il n'est PAS cru : le plafond par
+            # passage est déclaré (échec fermé). À défaut de plafond lisible, le reste du mois.
+            COUT="$PLAFOND_PASSAGE_USD"
+            [[ "$COUT" =~ ^[0-9]+(\.[0-9]+)?$ ]] || COUT="$(cat "$RUNNER_TEMP/reste-mois" 2>/dev/null || true)"
+            [[ "$COUT" =~ ^[0-9]+(\.[0-9]+)?$ ]] || COUT=0
+          elif ! [[ "$COUT" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
             # Fichier absent ou illisible : si le passage a été lancé (même annulé), échec fermé = reste du mois
             # (borne haute du budget) ; seul un passage jamais lancé coûte zéro.
             COUT=0
