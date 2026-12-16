@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const TETEGHEM_COUDEKERQUE_VILLAGE_COPY: VilleCopy = {
   pitchFr:
-    "Téteghem-Coudekerque-Village (59), commune nouvelle de l'agglomération dunkerquoise (CUD) issue de la fusion 2016, profite de la proximité du port de Dunkerque, deuxième port maritime français en tonnage. Tissu économique : services portuaires et logistiques, PME industrielles sous-traitantes, commerces, artisanat, agriculture flandrienne. Axion-IA opère sur l'ensemble des activités professionnelles locales du bassin dunkerquois.",
+    "Téteghem-Coudekerque-Village (59), commune nouvelle de l'agglomération dunkerquoise (CUD) issue de la fusion 2016, profite de la proximité du port de Dunkerque, deuxième port maritime français en tonnage. Tissu économique : services portuaires et logistiques, PME industrielles sous-traitantes, commerces, artisanat, agriculture flandrienne. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du bassin dunkerquois.",
   pitchEn:
-    "Téteghem-Coudekerque-Village (59), commune nouvelle de l'agglomération dunkerquoise (CUD) issue de la fusion 2016, profite de la proximité du port de Dunkerque, deuxième port maritime français en tonnage. Tissu économique : services portuaires et logistiques, PME industrielles sous-traitantes, commerces, artisanat, agriculture flandrienne. Axion-IA opère sur l'ensemble des activités professionnelles locales du bassin dunkerquois.",
+    "Téteghem-Coudekerque-Village (59), commune nouvelle de l'agglomération dunkerquoise (CUD) issue de la fusion 2016, profite de la proximité du port de Dunkerque, deuxième port maritime français en tonnage. Tissu économique : services portuaires et logistiques, PME industrielles sous-traitantes, commerces, artisanat, agriculture flandrienne. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du bassin dunkerquois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Téteghem-Coudekerque-Village (59). Nous accompagnons TPE et PME : prestataires logistiques et portuaires (Dunkerque-Port), PME industrielles sous-traitantes, commerçants, artisans, et exploitations agricoles flandriennes.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Téteghem-Coudekerque-Village (59). Nous accompagnons TPE et PME : prestataires logistiques et portuaires (Dunkerque-Port), PME industrielles sous-traitantes, commerçants, artisans, et exploitations agricoles flandriennes.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Téteghem-Coudekerque-Village (59). Nous accompagnons TPE et PME : prestataires logistiques et portuaires (Dunkerque-Port), PME industrielles sous-traitantes, commerçants, artisans, et exploitations agricoles flandriennes.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Téteghem-Coudekerque-Village (59). Nous accompagnons TPE et PME : prestataires logistiques et portuaires (Dunkerque-Port), PME industrielles sous-traitantes, commerçants, artisans, et exploitations agricoles flandriennes.",
   seoHook: "agglomération port maritime",
   ecosystemFr:
     "Téteghem-Coudekerque-Village est une commune nouvelle (fusion 2016) intégrée à la Communauté Urbaine de Dunkerque (CUD), à 10 minutes du centre dunkerquois et du port. L'économie locale est portée par les services logistiques et industriels gravitant autour du Grand Port Maritime de Dunkerque (sidérurgie, énergie, agroalimentaire). PME sous-traitantes, commerces de proximité, artisanat et agriculture flandrienne complètent un écosystème entre flandre maritime et bassin industrialo-portuaire.",
@@ -48,8 +48,8 @@ export const TETEGHEM_COUDEKERQUE_VILLAGE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Téteghem-Coudekerque-Village et dans le Dunkerquois ?",
-      a: "Oui, Axion-IA intervient à Téteghem-Coudekerque-Village et dans toute la Communauté Urbaine de Dunkerque (Dunkerque, Grande-Synthe, Coudekerque-Branche, Saint-Pol-sur-Mer, Cappelle-la-Grande). Nos consultants couvrent l'ensemble du bassin dunkerquois et flandre maritime.",
+      q: "Axion-IA.com intervient-il à Téteghem-Coudekerque-Village et dans le Dunkerquois ?",
+      a: "Oui, Axion-IA.com intervient à Téteghem-Coudekerque-Village et dans toute la Communauté Urbaine de Dunkerque (Dunkerque, Grande-Synthe, Coudekerque-Branche, Saint-Pol-sur-Mer, Cappelle-la-Grande). Nos consultants couvrent l'ensemble du bassin dunkerquois et flandre maritime.",
     },
     {
       q: "Accompagnez-vous les prestataires logistiques et portuaires ?",
@@ -57,7 +57,7 @@ export const TETEGHEM_COUDEKERQUE_VILLAGE_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Téteghem-Coudekerque-Village  : quel budget prévoir ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du Dunkerquois, il identifie les cas d'usage IA à fort ROI pour votre activité (logistique, industrie sous-traitante, commerce, agriculture). Tarifs publics, sans engagement.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du Dunkerquois, il identifie les cas d'usage IA à fort ROI pour votre activité (logistique, industrie sous-traitante, commerce, agriculture). Tarifs publics, sans engagement.",
     },
     {
       q: "Quels services pour les PME industrielles sous-traitantes Dunkerque ?",

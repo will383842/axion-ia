@@ -38,6 +38,7 @@ import { generate as routerGenerate } from "../providers/provider-router";
 import { retrieve as kbRetrieve } from "../kb-client";
 import { sanitizeContentGenHtml } from "../shared/html-sanitizer";
 import { parseLlmJson } from "../shared/parse-llm-json";
+import { generateAvecRelance } from "../shared/relance-sortie";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
 import { getBrandVoiceForContentType } from "../brand/brand-voice";
 import { consigneLisibiliteV2 } from "../brand/consigne-lisibilite";
@@ -69,6 +70,7 @@ import {
   buildLocalAnchorBlock,
   villeEconomicToAnchorFacts,
 } from "@/server/content-gen/local/local-anchor";
+import { inscrireCoutOriginality } from "@/server/content-gen/lib/couts-tiers";
 
 const ORIGINALITY_SCAN_TIMEOUT_MS = 5_000;
 const ORIGINALITY_MIN_BODY_CHARS = 100;
@@ -242,6 +244,9 @@ export async function runV7Phase8Pipeline(
     doctrinePassed: boolean;
   } | null = null;
   let accumulatedCostUsd = 0;
+  // Lot CG-L23 : dernière sortie restée coupée après relances → relecture humaine.
+  let sortieTronquee = false;
+  let bestTronque = false;
   let lastTokensInput = 0;
   let lastTokensOutput = 0;
   let lastCitations: ReadonlyArray<{ url: string; title: string; publishedAt?: string }> = [];
@@ -299,18 +304,24 @@ ${sectionChiffresVerifies()}## Output attendu (JSON strict, sans balise markdown
 
     lastPromptHash = hashPrompt(systemPromptWithBrandVoice + userPrompt);
 
-    const llmResult = await routerGenerate({
-      jobId: input.jobId,
-      contentType: config.contentTypeSlug as ContentType,
-      role: "text",
-      blogClaudeRole: "ecriture",
-      systemPrompt: systemPromptWithBrandVoice,
-      userPrompt,
-      maxTokens: 8000,
-      temperature: iteration === 0 ? 0.7 : iteration === 1 ? 0.5 : 0.3,
-    });
+    const llmResult = await generateAvecRelance(
+      routerGenerate,
+      {
+        jobId: input.jobId,
+        contentType: config.contentTypeSlug as ContentType,
+        role: "text",
+        blogClaudeRole: "ecriture",
+        systemPrompt: systemPromptWithBrandVoice,
+        userPrompt,
+        maxTokens: 8000,
+        temperature: iteration === 0 ? 0.7 : iteration === 1 ? 0.5 : 0.3,
+      },
+      { controleMeta: true, coutDejaEngageUsd: accumulatedCostUsd },
+    );
 
     accumulatedCostUsd += llmResult.costUsd;
+
+    sortieTronquee = llmResult.tronque === true;
     lastTokensInput = llmResult.tokensInput;
     lastTokensOutput = llmResult.tokensOutput;
     lastCitations = llmResult.citations ?? [];
@@ -427,6 +438,7 @@ ${sectionChiffresVerifies()}## Output attendu (JSON strict, sans balise markdown
     if (score > bestScore) {
       bestScore = score;
       bestParsed = parsed;
+      bestTronque = sortieTronquee;
       bestExtras = {
         wordCount,
         readabilityScore: readability.score,
@@ -521,6 +533,8 @@ ${sectionChiffresVerifies()}## Output attendu (JSON strict, sans balise markdown
         ),
       ]);
       originalityCostUsd = scan.costUsd;
+      // Constat 5 — scan Originality.ai payant : inscrit au registre (fail-soft).
+      await inscrireCoutOriginality({ costUsd: scan.costUsd, fallback: scan.fallback });
       const gate = passesOriginalityGate(scan);
       originalityPassed = gate.passed;
       originalityReason = gate.reason;
@@ -574,6 +588,7 @@ ${sectionChiffresVerifies()}## Output attendu (JSON strict, sans balise markdown
     wordCount: bestExtras.wordCount,
     readingTimeMinutes: finalReadingTimeMinutes,
     totalTokens: lastTokensInput + lastTokensOutput,
+    ...(bestTronque ? { sortieTronquee: true } : {}),
     totalCostUsd: accumulatedCostUsd + originalityCostUsd,
     citations: lastCitations,
     // External Links DB — IDs des liens d'autorité injectés (propagés au worker

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const EGLY_COPY: VilleCopy = {
   pitchFr:
-    "Égly (91), commune résidentielle du Hurepoix dans le sud de l'Essonne, est positionnée entre Arpajon et Brétigny-sur-Orge sur l'axe RN20. Tissu TPE artisans, commerçants, professions libérales, PME de services et indépendants. Axion-IA opère sur l'ensemble des activités professionnelles locales du sud Essonne / Hurepoix.",
+    "Égly (91), commune résidentielle du Hurepoix dans le sud de l'Essonne, est positionnée entre Arpajon et Brétigny-sur-Orge sur l'axe RN20. Tissu TPE artisans, commerçants, professions libérales, PME de services et indépendants. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du sud Essonne / Hurepoix.",
   pitchEn:
-    "Égly (91), commune résidentielle du Hurepoix dans le sud de l'Essonne, est positionnée entre Arpajon et Brétigny-sur-Orge sur l'axe RN20. Tissu TPE artisans, commerçants, professions libérales, PME de services et indépendants. Axion-IA opère sur l'ensemble des activités professionnelles locales du sud Essonne / Hurepoix.",
+    "Égly (91), commune résidentielle du Hurepoix dans le sud de l'Essonne, est positionnée entre Arpajon et Brétigny-sur-Orge sur l'axe RN20. Tissu TPE artisans, commerçants, professions libérales, PME de services et indépendants. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du sud Essonne / Hurepoix.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Égly (91). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, professions libérales, PME de services, agriculteurs et indépendants du sud Essonne entre Arpajon et Brétigny-sur-Orge, cœur du Hurepoix.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Égly (91). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, professions libérales, PME de services, agriculteurs et indépendants du sud Essonne entre Arpajon et Brétigny-sur-Orge, cœur du Hurepoix.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Égly (91). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, professions libérales, PME de services, agriculteurs et indépendants du sud Essonne entre Arpajon et Brétigny-sur-Orge, cœur du Hurepoix.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Égly (91). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, professions libérales, PME de services, agriculteurs et indépendants du sud Essonne entre Arpajon et Brétigny-sur-Orge, cœur du Hurepoix.",
   seoHook: "artisanat second & commerce proximité",
   ecosystemFr:
     "Égly (7 166 hab) est une commune résidentielle du Hurepoix, intégrée à la communauté d'agglomération Cœur d'Essonne. Positionnée sur l'axe RN20 entre Arpajon et Brétigny-sur-Orge, elle bénéficie de la proximité de la base aérienne de Brétigny et des zones d'emploi sud-essonniennes. Tissu TPE artisanat, commerces, professions libérales et PME de services.",
@@ -48,8 +48,8 @@ export const EGLY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Égly et dans le Hurepoix ?",
-      a: "Oui, Axion-IA intervient à Égly et tout le sud Essonne / Hurepoix (Arpajon, Brétigny-sur-Orge, La Norville, Ollainville, Leuville-sur-Orge). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Égly et dans le Hurepoix ?",
+      a: "Oui, Axion-IA.com intervient à Égly et tout le sud Essonne / Hurepoix (Arpajon, Brétigny-sur-Orge, La Norville, Ollainville, Leuville-sur-Orge). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Égly  ?",
@@ -61,7 +61,7 @@ export const EGLY_COPY: VilleCopy = {
     },
     {
       q: "Quels services pour les PME du sud Essonne ?",
-      a: "Pour les PME du sud Essonne, nous proposons les 5 services Axion-IA : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure.",
+      a: "Pour les PME du sud Essonne, nous proposons les 5 services Axion-IA.com : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure.",
     },
     {
       q: "Comment se déroule une mission à Égly ?",

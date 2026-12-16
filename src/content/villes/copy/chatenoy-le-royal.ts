@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHATENOY_LE_ROYAL_COPY: VilleCopy = {
   pitchFr:
-    "Châtenoy-le-Royal (71), commune de l'agglomération de Chalon-sur-Saône en Saône-et-Loire, accueille d'importantes zones d'activités commerciales et tertiaires. Tissu TPE/PME commerce, logistique, services aux entreprises, artisans BTP. Axion-IA accompagne tout le tissu professionnel local.",
+    "Châtenoy-le-Royal (71), commune de l'agglomération de Chalon-sur-Saône en Saône-et-Loire, accueille d'importantes zones d'activités commerciales et tertiaires. Tissu TPE/PME commerce, logistique, services aux entreprises, artisans BTP. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Châtenoy-le-Royal (71), commune de l'agglomération de Chalon-sur-Saône en Saône-et-Loire, accueille d'importantes zones d'activités commerciales et tertiaires. Tissu TPE/PME commerce, logistique, services aux entreprises, artisans BTP. Axion-IA accompagne tout le tissu professionnel local.",
+    "Châtenoy-le-Royal (71), commune de l'agglomération de Chalon-sur-Saône en Saône-et-Loire, accueille d'importantes zones d'activités commerciales et tertiaires. Tissu TPE/PME commerce, logistique, services aux entreprises, artisans BTP. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châtenoy-le-Royal (71). Nous accompagnons tous types d'activités : TPE/PME des zones commerciales et tertiaires Grand Chalon, enseignes retail, logisticiens, artisans BTP et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châtenoy-le-Royal (71). Nous accompagnons tous types d'activités : TPE/PME des zones commerciales et tertiaires Grand Chalon, enseignes retail, logisticiens, artisans BTP et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châtenoy-le-Royal (71). Nous accompagnons tous types d'activités : TPE/PME des zones commerciales et tertiaires Grand Chalon, enseignes retail, logisticiens, artisans BTP et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châtenoy-le-Royal (71). Nous accompagnons tous types d'activités : TPE/PME des zones commerciales et tertiaires Grand Chalon, enseignes retail, logisticiens, artisans BTP et services aux entreprises.",
   seoHook: "commerce retail & logistique distribution",
   ecosystemFr:
     "Châtenoy-le-Royal est une commune dynamique de l'agglomération Chalon-sur-Saône dotée de zones d'activités commerciales et tertiaires majeures. Tissu TPE/PME commerce, retail, logistique, services aux entreprises, artisanat BTP.",
@@ -48,8 +48,8 @@ export const CHATENOY_LE_ROYAL_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Châtenoy-le-Royal et Grand Chalon ?",
-      a: "Oui, Axion-IA intervient à Châtenoy-le-Royal et toute l'agglomération du Grand Chalon (Chalon-sur-Saône, Saint-Rémy, Saint-Marcel). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Châtenoy-le-Royal et Grand Chalon ?",
+      a: "Oui, Axion-IA.com intervient à Châtenoy-le-Royal et toute l'agglomération du Grand Chalon (Chalon-sur-Saône, Saint-Rémy, Saint-Marcel). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les enseignes retail des zones commerciales ?",

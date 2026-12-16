@@ -1,5 +1,5 @@
 /**
- * Entité Person « Williams Jullin » — fondateur d'Axion-IA (refonte 2026-06-22,
+ * Entité Person « Williams Jullin » — fondateur d'Axion-IA.com (refonte 2026-06-22,
  * enrichissement d'entité 2026-08-19).
  *
  * Williams est une VRAIE personne (fondateur), pas une persona IA comme Manon.

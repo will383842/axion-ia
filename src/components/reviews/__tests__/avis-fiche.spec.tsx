@@ -51,7 +51,9 @@ describe("BlocAvis sur la fiche (GAB-7)", () => {
   it("3 avis : titre et chapeau exacts, liens terracotta foncé, aucun lien bleu", async () => {
     vitrine.avisPourBloc.mockResolvedValue(avis(3));
     const h = await html({ titre: TITRE, ton: "chaud", chapeau: CHAPEAU });
-    expect(h).toContain(`>${TITRE.replace(/'/g, "&#x27;")}</h2>`);
+    // La marque est enveloppée dans un span insécable (`marqueInsecable`) : on compare le texte.
+    const titreRendu = /<h2[^>]*>(.*?)<\/h2>/.exec(h)?.[1]?.replace(/<[^>]+>/g, "");
+    expect(titreRendu).toBe(TITRE.replace(/'/g, "&#x27;"));
     expect(h).toContain(CHAPEAU.replace(/'/g, "&#x27;"));
     expect(h).toContain("text-terracotta-deep");
     expect(h).not.toContain("text-primary");

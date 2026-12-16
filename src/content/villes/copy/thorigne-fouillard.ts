@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const THORIGNE_FOUILLARD_COPY: VilleCopy = {
   pitchFr:
-    "Thorigné-Fouillard (35), commune résidentielle du nord-est de Rennes Métropole, allie cadre de vie verdoyant et dynamisme économique périurbain. TPE artisans BTP, commerces de proximité, PME de services et tertiaire, professions libérales de santé et indépendants. Axion-IA y conduit ses missions auprès des entreprises locales du nord-est de Rennes Métropole.",
+    "Thorigné-Fouillard (35), commune résidentielle du nord-est de Rennes Métropole, allie cadre de vie verdoyant et dynamisme économique périurbain. TPE artisans BTP, commerces de proximité, PME de services et tertiaire, professions libérales de santé et indépendants. Axion-IA.com y conduit ses missions auprès des entreprises locales du nord-est de Rennes Métropole.",
   pitchEn:
-    "Thorigné-Fouillard (35), commune résidentielle du nord-est de Rennes Métropole, allie cadre de vie verdoyant et dynamisme économique périurbain. TPE artisans BTP, commerces de proximité, PME de services et tertiaire, professions libérales de santé et indépendants. Axion-IA y conduit ses missions auprès des entreprises locales du nord-est de Rennes Métropole.",
+    "Thorigné-Fouillard (35), commune résidentielle du nord-est de Rennes Métropole, allie cadre de vie verdoyant et dynamisme économique périurbain. TPE artisans BTP, commerces de proximité, PME de services et tertiaire, professions libérales de santé et indépendants. Axion-IA.com y conduit ses missions auprès des entreprises locales du nord-est de Rennes Métropole.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thorigné-Fouillard (35). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, PME de services et tertiaire nord-est Rennes, professions libérales de santé, indépendants et prestataires de Rennes Métropole.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thorigné-Fouillard (35). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, PME de services et tertiaire nord-est Rennes, professions libérales de santé, indépendants et prestataires de Rennes Métropole.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thorigné-Fouillard (35). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, PME de services et tertiaire nord-est Rennes, professions libérales de santé, indépendants et prestataires de Rennes Métropole.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thorigné-Fouillard (35). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, PME de services et tertiaire nord-est Rennes, professions libérales de santé, indépendants et prestataires de Rennes Métropole.",
   seoHook: "artisanat services & commerce proximité",
   ecosystemFr:
     "Thorigné-Fouillard est une commune résidentielle du nord-est de Rennes Métropole, en croissance démographique constante. L'économie locale repose sur les TPE artisans BTP, le commerce de proximité, les PME de services et tertiaire, les professions libérales de santé et les indépendants. Proximité directe de Cesson-Sévigné (technopole Atalante) et du centre de Rennes.",
@@ -48,8 +48,8 @@ export const THORIGNE_FOUILLARD_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Thorigné-Fouillard et nord-est Rennes ?",
-      a: "Oui, Axion-IA intervient à Thorigné-Fouillard et dans tout le nord-est de Rennes Métropole (Cesson-Sévigné, Acigné, Betton, Saint-Grégoire). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Thorigné-Fouillard et nord-est Rennes ?",
+      a: "Oui, Axion-IA.com intervient à Thorigné-Fouillard et dans tout le nord-est de Rennes Métropole (Cesson-Sévigné, Acigné, Betton, Saint-Grégoire). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME de services du nord-est rennais ?",

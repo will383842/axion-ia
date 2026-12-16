@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PERIGNY_COPY: VilleCopy = {
   pitchFr:
-    "Périgny (17), commune de l'agglomération de La Rochelle en Charente-Maritime, pôle résidentiel et tertiaire avec zones d'activités. Tissu de TPE artisans, PME tertiaires et technologiques, commerces, services aux entreprises et professions libérales. Axion-IA collabore avec toutes les structures locales de l'agglomération rochelaise.",
+    "Périgny (17), commune de l'agglomération de La Rochelle en Charente-Maritime, pôle résidentiel et tertiaire avec zones d'activités. Tissu de TPE artisans, PME tertiaires et technologiques, commerces, services aux entreprises et professions libérales. Axion-IA.com collabore avec toutes les structures locales de l'agglomération rochelaise.",
   pitchEn:
-    "Périgny (17), commune de l'agglomération de La Rochelle en Charente-Maritime, pôle résidentiel et tertiaire avec zones d'activités. Tissu de TPE artisans, PME tertiaires et technologiques, commerces, services aux entreprises et professions libérales. Axion-IA collabore avec toutes les structures locales de l'agglomération rochelaise.",
+    "Périgny (17), commune de l'agglomération de La Rochelle en Charente-Maritime, pôle résidentiel et tertiaire avec zones d'activités. Tissu de TPE artisans, PME tertiaires et technologiques, commerces, services aux entreprises et professions libérales. Axion-IA.com collabore avec toutes les structures locales de l'agglomération rochelaise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Périgny (17). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires et technologiques, prestataires de services, commerçants et indépendants de cette commune dynamique de l'agglomération de La Rochelle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Périgny (17). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires et technologiques, prestataires de services, commerçants et indépendants de cette commune dynamique de l'agglomération de La Rochelle.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Périgny (17). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires et technologiques, prestataires de services, commerçants et indépendants de cette commune dynamique de l'agglomération de La Rochelle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Périgny (17). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires et technologiques, prestataires de services, commerçants et indépendants de cette commune dynamique de l'agglomération de La Rochelle.",
   seoHook: "services aux & technologiques",
   ecosystemFr:
     "Périgny est une commune résidentielle et tertiaire de l'agglomération de La Rochelle, avec des zones d'activités accueillant PME technologiques et tertiaires. TPE artisans BTP, commerces de proximité, professions libérales, services aux entreprises. Cadre périurbain attractif entre La Rochelle et le Marais poitevin.",
@@ -48,8 +48,8 @@ export const PERIGNY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Périgny et dans l'agglomération de La Rochelle ?",
-      a: "Oui, Axion-IA intervient à Périgny et toute l'agglomération de La Rochelle (Aytré, Lagord, Dompierre-sur-Mer, Nieul-sur-Mer).",
+      q: "Axion-IA.com intervient-il à Périgny et dans l'agglomération de La Rochelle ?",
+      a: "Oui, Axion-IA.com intervient à Périgny et toute l'agglomération de La Rochelle (Aytré, Lagord, Dompierre-sur-Mer, Nieul-sur-Mer).",
     },
     {
       q: "Quels services IA pour les PME technologiques à Périgny ?",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VAL_DE_BRIEY_COPY: VilleCopy = {
   pitchFr:
-    "Val de Briey (54), commune nouvelle du Pays Haut en Meurthe-et-Moselle issue de la fusion de Briey, Mance et Mancieulles, conjugue héritage sidérurgique reconverti et tissu PME industriel actif. Tissu TPE/PME industrie, sous-traitance mécanique, BTP, commerce, services. Axion-IA y intervient pour tous types d'activités.",
+    "Val de Briey (54), commune nouvelle du Pays Haut en Meurthe-et-Moselle issue de la fusion de Briey, Mance et Mancieulles, conjugue héritage sidérurgique reconverti et tissu PME industriel actif. Tissu TPE/PME industrie, sous-traitance mécanique, BTP, commerce, services. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Val de Briey (54), commune nouvelle du Pays Haut en Meurthe-et-Moselle issue de la fusion de Briey, Mance et Mancieulles, conjugue héritage sidérurgique reconverti et tissu PME industriel actif. Tissu TPE/PME industrie, sous-traitance mécanique, BTP, commerce, services. Axion-IA y intervient pour tous types d'activités.",
+    "Val de Briey (54), commune nouvelle du Pays Haut en Meurthe-et-Moselle issue de la fusion de Briey, Mance et Mancieulles, conjugue héritage sidérurgique reconverti et tissu PME industriel actif. Tissu TPE/PME industrie, sous-traitance mécanique, BTP, commerce, services. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Val de Briey (54). Nous accompagnons tous types d'activités : TPE/PME industrie, sous-traitants mécanique, artisans BTP, commerçants et services du Pays Haut.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Val de Briey (54). Nous accompagnons tous types d'activités : TPE/PME industrie, sous-traitants mécanique, artisans BTP, commerçants et services du Pays Haut.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Val de Briey (54). Nous accompagnons tous types d'activités : TPE/PME industrie, sous-traitants mécanique, artisans BTP, commerçants et services du Pays Haut.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Val de Briey (54). Nous accompagnons tous types d'activités : TPE/PME industrie, sous-traitants mécanique, artisans BTP, commerçants et services du Pays Haut.",
   ecosystemFr:
     "Val de Briey est une commune nouvelle du Pays Haut nord-meurthe-et-mosellan, créée par fusion de Briey, Mance et Mancieulles. Son tissu économique mêle héritage sidérurgique reconverti, PME industrielles, sous-traitance mécanique, BTP, commerce de proximité et services. Sous-préfecture, lac de la Sangsue, zones d'activités du Pays Haut.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const VAL_DE_BRIEY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Val de Briey et au Pays Haut ?",
-      a: "Oui, Axion-IA intervient à Val de Briey et tout le Pays Haut nord-meurthe-et-mosellan (Jarny, Auboué, Homécourt, Joeuf, Hayange). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Val de Briey et au Pays Haut ?",
+      a: "Oui, Axion-IA.com intervient à Val de Briey et tout le Pays Haut nord-meurthe-et-mosellan (Jarny, Auboué, Homécourt, Joeuf, Hayange). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME industrie et sous-traitants mécanique de Val de Briey ?",

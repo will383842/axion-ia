@@ -25,7 +25,7 @@ export type CategorieGlossaire =
   | "gouvernance"
   | "visibilite";
 
-/** Offre Axion-IA proposée en fin de fiche, sans insistance. */
+/** Offre Axion-IA.com proposée en fin de fiche, sans insistance. */
 export type OffreGlossaire = "journee-ia" | "formations" | "automatisations" | "cartographie";
 
 export interface TermeSource {

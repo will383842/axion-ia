@@ -113,7 +113,7 @@ describe("V2-08 — la page de référence", () => {
   const hub = lire(HUB);
 
   it("ouvre sur une définition autonome, sans prix ni chiffre client", () => {
-    expect(COACHING_DEFINITION_FR).toMatch(/^Le coaching IA individuel d’Axion-IA est /);
+    expect(COACHING_DEFINITION_FR).toMatch(/^Le coaching IA individuel d’Axion-IA\.com est /);
     expect(COACHING_DEFINITION_FR).not.toMatch(/€|\d{2,} ?%|clients?/i);
     expect(hub).toContain("? COACHING_DEFINITION_FR");
   });

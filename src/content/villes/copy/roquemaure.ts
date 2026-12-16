@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ROQUEMAURE_COPY: VilleCopy = {
   pitchFr:
-    "Roquemaure (30), commune viticole du Gard en bords de Rhône, berceau historique des vins Côtes du Rhône. Tissu TPE/PME viticulture, agriculture, commerces, artisanat BTP et tourisme viticole. Axion-IA collabore avec toutes les structures locales du Gard rhodanien viticole.",
+    "Roquemaure (30), commune viticole du Gard en bords de Rhône, berceau historique des vins Côtes du Rhône. Tissu TPE/PME viticulture, agriculture, commerces, artisanat BTP et tourisme viticole. Axion-IA.com collabore avec toutes les structures locales du Gard rhodanien viticole.",
   pitchEn:
-    "Roquemaure (30), commune viticole du Gard en bords de Rhône, berceau historique des vins Côtes du Rhône. Tissu TPE/PME viticulture, agriculture, commerces, artisanat BTP et tourisme viticole. Axion-IA collabore avec toutes les structures locales du Gard rhodanien viticole.",
+    "Roquemaure (30), commune viticole du Gard en bords de Rhône, berceau historique des vins Côtes du Rhône. Tissu TPE/PME viticulture, agriculture, commerces, artisanat BTP et tourisme viticole. Axion-IA.com collabore avec toutes les structures locales du Gard rhodanien viticole.",
   directAnswerFr:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Roquemaure (30). Nous accompagnons les TPE, PME et ETI locales : viticulteurs Côtes du Rhône, commerçants, artisans BTP, professions libérales et acteurs oenotouristiques du Gard rhodanien. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Roquemaure (30). Nous accompagnons les TPE, PME et ETI locales : viticulteurs Côtes du Rhône, commerçants, artisans BTP, professions libérales et acteurs oenotouristiques du Gard rhodanien. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Roquemaure (30). Nous accompagnons les TPE, PME et ETI locales : viticulteurs Côtes du Rhône, commerçants, artisans BTP, professions libérales et acteurs oenotouristiques du Gard rhodanien. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Roquemaure (30). Nous accompagnons les TPE, PME et ETI locales : viticulteurs Côtes du Rhône, commerçants, artisans BTP, professions libérales et acteurs oenotouristiques du Gard rhodanien. Audit sur place sur mesure.",
   seoHook: "viticulture côtes & oenotourisme",
   ecosystemFr:
     "Roquemaure (~5 500 hab) est une commune viticole historique des bords du Rhône, berceau du label Côtes du Rhône (XIVe siècle). Viticulture dominant (caves, négoce), tourisme viticole et patrimonial, commerces, artisanat BTP et agriculture. Proximité Orange (15 min) et Avignon (20 min).",
@@ -48,8 +48,8 @@ export const ROQUEMAURE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Roquemaure et Gard rhodanien ?",
-      a: "Oui, Axion-IA intervient à Roquemaure et dans tout le Gard rhodanien (Laudun-l'Ardoise, Tavel, Lirac, Villeneuve-lès-Avignon). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Roquemaure et Gard rhodanien ?",
+      a: "Oui, Axion-IA.com intervient à Roquemaure et dans tout le Gard rhodanien (Laudun-l'Ardoise, Tavel, Lirac, Villeneuve-lès-Avignon). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les viticulteurs Côtes du Rhône ?",

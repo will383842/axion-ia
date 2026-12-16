@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_ANDRE_DES_EAUX_COPY: VilleCopy = {
   pitchFr:
-    "Saint-André-des-Eaux (44), commune de la Brière en Loire-Atlantique, aux portes de La Baule et de la presqu'île guérandaise. Tissu TPE artisans et commerçants, PME tourisme balnéaire, hébergements, restauration, professions libérales. Axion-IA collabore avec toutes les structures locales du bassin Brière-La Baule.",
+    "Saint-André-des-Eaux (44), commune de la Brière en Loire-Atlantique, aux portes de La Baule et de la presqu'île guérandaise. Tissu TPE artisans et commerçants, PME tourisme balnéaire, hébergements, restauration, professions libérales. Axion-IA.com collabore avec toutes les structures locales du bassin Brière-La Baule.",
   pitchEn:
-    "Saint-André-des-Eaux (44), commune de la Brière en Loire-Atlantique, aux portes de La Baule et de la presqu'île guérandaise. Tissu TPE artisans et commerçants, PME tourisme balnéaire, hébergements, restauration, professions libérales. Axion-IA collabore avec toutes les structures locales du bassin Brière-La Baule.",
+    "Saint-André-des-Eaux (44), commune de la Brière en Loire-Atlantique, aux portes de La Baule et de la presqu'île guérandaise. Tissu TPE artisans et commerçants, PME tourisme balnéaire, hébergements, restauration, professions libérales. Axion-IA.com collabore avec toutes les structures locales du bassin Brière-La Baule.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-André-des-Eaux (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tourisme balnéaire, hébergements, restauration, professions libérales et entreprises du bassin Brière-La Baule.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-André-des-Eaux (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tourisme balnéaire, hébergements, restauration, professions libérales et entreprises du bassin Brière-La Baule.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-André-des-Eaux (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tourisme balnéaire, hébergements, restauration, professions libérales et entreprises du bassin Brière-La Baule.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-André-des-Eaux (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tourisme balnéaire, hébergements, restauration, professions libérales et entreprises du bassin Brière-La Baule.",
   seoHook: "tourisme balnéaire & restauration",
   ecosystemFr:
     "Saint-André-des-Eaux est une commune résidentielle entre la Brière et La Baule. Tourisme balnéaire, golf, résidences secondaires. Tissu TPE artisans, commerçants, PME tourisme et hébergement, restauration, professions libérales. Proximité directe La Baule et Saint-Nazaire.",
@@ -48,8 +48,8 @@ export const SAINT_ANDRE_DES_EAUX_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-André-des-Eaux et bassin La Baule ?",
-      a: "Oui, Axion-IA intervient à Saint-André-des-Eaux et tout le bassin La Baule-Guérande (La Baule, Pornichet, Le Pouliguen, Saint-Nazaire). Nous intervenons partout en France, sur place ou à distance. Couverture complète presqu'île guérandaise.",
+      q: "Axion-IA.com intervient-il à Saint-André-des-Eaux et bassin La Baule ?",
+      a: "Oui, Axion-IA.com intervient à Saint-André-des-Eaux et tout le bassin La Baule-Guérande (La Baule, Pornichet, Le Pouliguen, Saint-Nazaire). Nous intervenons partout en France, sur place ou à distance. Couverture complète presqu'île guérandaise.",
     },
     {
       q: "Accompagnez-vous les hôtels et restaurants ?",

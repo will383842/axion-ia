@@ -84,11 +84,11 @@ export function normaliserUrl(u) {
 
 export function lireUrls(texte) {
   const vues = new Set();
-  for (const brut of texte.split(/\r?\n/)) {
+  for (const [i, brut] of texte.split(/\r?\n/).entries()) {
     const ligne = brut.replace(/#.*$/, "").trim();
     if (!ligne) continue;
     const n = normaliserUrl(ligne);
-    if (!n) throw new Error(`Ligne qui n'est pas une URL : ${ligne.slice(0, 80)}`);
+    if (!n) throw new Error(`La ligne ${i + 1} n'est pas une URL`);
     vues.add(n);
   }
   return [...vues];

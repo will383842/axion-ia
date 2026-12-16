@@ -1,5 +1,5 @@
 /**
- * Contenu — interdits de publication (doctrine Axion-IA), module PUR.
+ * Contenu — interdits de publication (doctrine Axion-IA.com), module PUR.
  *
  * Audit blog/RAG du 24/10/2026 : seule la faute « SIREN » bloquait vraiment la
  * publication ; Qualiopi, CPF, « 100 % financé », faux partenariats, Grenoble,
@@ -17,12 +17,17 @@
  * mot, donc `/\bétude/` ne trouve jamais le mot après une espace.
  */
 
+import { MOTIFS_DOCTRINE } from "./interdits-publication-doctrine";
+
 /** Début de mot : pas de lettre ni de chiffre juste avant (texte normalisé). */
 const B = "(?<![a-z0-9])";
 /** Fin de mot : pas de lettre ni de chiffre juste après (texte normalisé). */
 const E = "(?![a-z0-9])";
 
 export type CodeInterdit =
+  | "mention-ia"
+  | "depuis-2023"
+  | "siren-espace"
   | "qualiopi"
   | "cpf"
   | "financement-100"
@@ -138,7 +143,7 @@ export const MOTIFS_INTERDITS: ReadonlyArray<MotifInterdit> = [
     code: "qualiopi",
     re: new RegExp(String.raw`qualiopi|referentiel national (?:de la )?qualite|${B}rnq${E}`, "g"),
     raison:
-      "« Qualiopi » cité dans un contenu généré. Axion-IA n'est pas certifiée : aucune mention publique. Retirer le mot.",
+      "« Qualiopi » cité dans un contenu généré. Axion-IA.com n'est pas certifiée : aucune mention publique. Retirer le mot.",
   },
   {
     code: "cpf",
@@ -147,7 +152,7 @@ export const MOTIFS_INTERDITS: ReadonlyArray<MotifInterdit> = [
       "g",
     ),
     raison:
-      "CPF / Mon Compte Formation / RNCP cité : Axion-IA n'a pas cette habilitation. Retirer toute référence.",
+      "CPF / Mon Compte Formation / RNCP cité : Axion-IA.com n'a pas cette habilitation. Retirer toute référence.",
   },
   {
     code: "financement-100",
@@ -178,7 +183,7 @@ export const MOTIFS_INTERDITS: ReadonlyArray<MotifInterdit> = [
       "g",
     ),
     raison:
-      "Partenariat, label ou client fabriqué. Axion-IA n'a aucun partenariat institutionnel ni client nommé public. Retirer la mention.",
+      "Partenariat, label ou client fabriqué. Axion-IA.com n'a aucun partenariat institutionnel ni client nommé public. Retirer la mention.",
   },
   {
     code: "temoignage-axion",
@@ -187,7 +192,7 @@ export const MOTIFS_INTERDITS: ReadonlyArray<MotifInterdit> = [
       "g",
     ),
     raison:
-      "Cas client, témoignage ou résultat chiffré attribué à Axion-IA : fausse preuve sociale. Retirer ou passer à un exemple clairement hypothétique.",
+      "Cas client, témoignage ou résultat chiffré attribué à Axion-IA.com : fausse preuve sociale. Retirer ou passer à un exemple clairement hypothétique.",
   },
   {
     code: "citation-temoin",
@@ -206,7 +211,7 @@ export const MOTIFS_INTERDITS: ReadonlyArray<MotifInterdit> = [
       "g",
     ),
     raison:
-      "Statistique attribuée à Axion-IA (données internes, étude, évaluations, taille d'échantillon) : invérifiable. Citer une source publique ou formuler sans chiffre.",
+      "Statistique attribuée à Axion-IA.com (données internes, étude, évaluations, taille d'échantillon) : invérifiable. Citer une source publique ou formuler sans chiffre.",
   },
   {
     code: "grenoble",
@@ -220,7 +225,7 @@ export const MOTIFS_INTERDITS: ReadonlyArray<MotifInterdit> = [
       "g",
     ),
     raison:
-      "Ancrage local d'Axion-IA (« basée à… ») interdit : Axion-IA intervient partout en France.",
+      "Ancrage local d'Axion-IA.com (« basée à… ») interdit : Axion-IA.com intervient partout en France.",
   },
   {
     code: "promesse-garantie",
@@ -237,7 +242,7 @@ export const MOTIFS_INTERDITS: ReadonlyArray<MotifInterdit> = [
       String.raw`${B}faites-? ?le-? ?(?:vous-? ?meme|seule?s?)|${B}faire (?:vous|soi)-? ?meme|do it yourself|${B}diy${E}`,
       "g",
     ),
-    raison: "« Faites-le vous-même » est interdit : Axion-IA s'occupe de tout.",
+    raison: "« Faites-le vous-même » est interdit : Axion-IA.com s'occupe de tout.",
   },
   {
     code: "etiquette-tpe-pme",
@@ -269,7 +274,7 @@ export const MOTIFS_INTERDITS: ReadonlyArray<MotifInterdit> = [
       String.raw`sans tva|tva non applicable|exoneree?s? de (?:la )?tva|franchise en base|293 ?b(?![a-z])|net de tva`,
       "g",
     ),
-    raison: "Axion-IA facture la TVA : aucune mention de franchise ou d'exonération.",
+    raison: "Axion-IA.com facture la TVA : aucune mention de franchise ou d'exonération.",
   },
   {
     code: "texte-admin",
@@ -358,14 +363,14 @@ export const MOTIFS_INTERDITS: ReadonlyArray<MotifInterdit> = [
  * Journée IA) et ne doivent pas dupliquer les motifs. Lève si le code n'a pas de motif.
  */
 export function motifInterdit(code: CodeInterdit): RegExp {
-  const m = MOTIFS_INTERDITS.find((x) => x.code === code);
+  const m = TOUS_MOTIFS().find((x) => x.code === code);
   if (!m) throw new Error(`aucun motif pour le code d'interdit « ${code} »`);
   return new RegExp(m.re.source, m.re.flags.replace("g", ""));
 }
 
 /** Raison lisible d'un code (journaux, rapports). */
 export function raisonInterdit(code: CodeInterdit): string {
-  return MOTIFS_INTERDITS.find((m) => m.code === code)?.raison ?? code;
+  return TOUS_MOTIFS().find((m) => m.code === code)?.raison ?? code;
 }
 
 function motifActif(m: MotifInterdit, opts: OptionsInterdits): boolean {
@@ -388,7 +393,7 @@ export function detecterInterdits(texte: string, opts: OptionsInterdits): Interd
   const normalise = normaliserPourControle(texte);
   if (!normalise) return [];
   const trouves: InterditDetecte[] = [];
-  for (const m of MOTIFS_INTERDITS) {
+  for (const m of TOUS_MOTIFS()) {
     if (!motifActif(m, opts)) continue;
     const occ = [...normalise.matchAll(m.re)];
     if (occ.length === 0) continue;
@@ -418,4 +423,9 @@ export function detecterInterditsSurface(
     }
   }
   return out;
+}
+
+/** Motifs de base + motifs de doctrine (fichier séparé). */
+function TOUS_MOTIFS(): ReadonlyArray<MotifInterdit> {
+  return [...MOTIFS_INTERDITS, ...MOTIFS_DOCTRINE];
 }

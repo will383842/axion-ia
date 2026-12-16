@@ -34,6 +34,7 @@ import { checkDoctrine } from "../quality/doctrine-check";
 import { evaluateSoft404 } from "../quality/soft-404-gate";
 import { sanitizeContentGenHtml } from "../shared/html-sanitizer";
 import { parseLlmJson } from "../shared/parse-llm-json";
+import { generateAvecRelance } from "../shared/relance-sortie";
 import { expandOutlineChunked } from "../shared/expand-outline-chunked";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
 import { logStep } from "../shared/generation-log";
@@ -163,6 +164,8 @@ export const blogFromKeywordsGenerator: Generator = {
 
     // 2. ARCHITECTURE 2-APPELS
     let accumulatedCostUsd = 0;
+    // Lot CG-L23 : sortie du plan restée coupée après relances → relecture humaine.
+    let sortieTronquee = false;
     let lastTokensInput = 0;
     let lastTokensOutput = 0;
     let lastCitations: ReadonlyArray<{ url: string; title: string; publishedAt?: string }> = [];
@@ -212,20 +215,24 @@ ${sectionChiffresVerifies()}## Output attendu (JSON)
     for (let planAttempt = 0; planAttempt < 2 && !plan; planAttempt++) {
       let planResult: Awaited<ReturnType<typeof routerGenerate>>;
       try {
-        planResult = await routerGenerate({
-          jobId: input.jobId,
-          contentType: "blog_from_keywords",
-          role: "text",
-          blogClaudeRole: "ecriture",
-          responseFormatJson: true,
-          systemPrompt: planSystem,
-          userPrompt:
-            planAttempt === 0
-              ? planUserPrompt
-              : `${planUserPrompt}\n\n## Correction\nLe "title" et le "metaTitle" DOIVENT couvrir le mot-clé "${safePrimaryKeyword}" (title ≤ 60 caractères ; metaTitle de 40 à 49 caractères, sans « Axion-IA » ; « IA » accepté pour « intelligence artificielle »).`,
-          maxTokens: 2600,
-          temperature: 0.6,
-        });
+        planResult = await generateAvecRelance(
+          routerGenerate,
+          {
+            jobId: input.jobId,
+            contentType: "blog_from_keywords",
+            role: "text",
+            blogClaudeRole: "ecriture",
+            responseFormatJson: true,
+            systemPrompt: planSystem,
+            userPrompt:
+              planAttempt === 0
+                ? planUserPrompt
+                : `${planUserPrompt}\n\n## Correction\nLe "title" et le "metaTitle" DOIVENT couvrir le mot-clé "${safePrimaryKeyword}" (title ≤ 60 caractères ; metaTitle de 40 à 49 caractères, sans « Axion-IA » ; « IA » accepté pour « intelligence artificielle »).`,
+            maxTokens: 2600,
+            temperature: 0.6,
+          },
+          { controleMeta: true, coutDejaEngageUsd: accumulatedCostUsd },
+        );
       } catch (err) {
         // Chemin Claude : JSON coupé par max_tokens = échec de plan (2e essai), comme OpenAI.
         if (estSortieJsonTronquee(err)) {
@@ -238,6 +245,7 @@ ${sectionChiffresVerifies()}## Output attendu (JSON)
       }
       dernierPlanTronque = false;
       accumulatedCostUsd += planResult.costUsd;
+      sortieTronquee = planResult.tronque === true;
       lastTokensInput += planResult.tokensInput;
       lastTokensOutput += planResult.tokensOutput;
       lastCitations = planResult.citations ?? lastCitations;
@@ -533,6 +541,7 @@ ${glossaryContext ? `\n${glossaryContext}` : ""}
       readabilityScore: readability.score,
       wordCount,
       ...(plan?.outline?.length ? { plannedH2Count: plan.outline.length } : {}),
+      ...(sortieTronquee ? { sortieTronquee: true } : {}),
       readingTimeMinutes,
       totalTokens: lastTokensInput + lastTokensOutput,
       totalCostUsd: accumulatedCostUsd,

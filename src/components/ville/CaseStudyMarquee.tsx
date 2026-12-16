@@ -1,5 +1,5 @@
 /**
- * CaseStudyMarquee — Carousel infini de réalisations Axion-IA.
+ * CaseStudyMarquee — Carousel infini de réalisations Axion-IA.com.
  *
  * Sprint Quality 2026 — Will 2026-05-25.
  *

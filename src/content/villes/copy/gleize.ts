@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GLEIZE_COPY: VilleCopy = {
   pitchFr:
-    "Gleizé (69), commune en banlieue ouest immédiate de Villefranche-sur-Saône dans le Rhône, est positionnée à l'entrée du vignoble du Beaujolais. Tissu péri-urbain : PME tertiaires, viticulture périphérique, TPE artisans BTP, commerces. Axion-IA y travaille avec les organisations du territoire du Beaujolais-Villefranche.",
+    "Gleizé (69), commune en banlieue ouest immédiate de Villefranche-sur-Saône dans le Rhône, est positionnée à l'entrée du vignoble du Beaujolais. Tissu péri-urbain : PME tertiaires, viticulture périphérique, TPE artisans BTP, commerces. Axion-IA.com y travaille avec les organisations du territoire du Beaujolais-Villefranche.",
   pitchEn:
-    "Gleizé (69), commune en banlieue ouest immédiate de Villefranche-sur-Saône dans le Rhône, est positionnée à l'entrée du vignoble du Beaujolais. Tissu péri-urbain : PME tertiaires, viticulture périphérique, TPE artisans BTP, commerces. Axion-IA y travaille avec les organisations du territoire du Beaujolais-Villefranche.",
+    "Gleizé (69), commune en banlieue ouest immédiate de Villefranche-sur-Saône dans le Rhône, est positionnée à l'entrée du vignoble du Beaujolais. Tissu péri-urbain : PME tertiaires, viticulture périphérique, TPE artisans BTP, commerces. Axion-IA.com y travaille avec les organisations du territoire du Beaujolais-Villefranche.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gleizé (69). Nous accompagnons tous types d'activités : PME tertiaires Villefranche, viticulteurs Beaujolais, TPE artisans BTP, commerçants, indépendants et services aux entreprises de la communauté d'agglomération Villefranche Beaujolais Saône.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gleizé (69). Nous accompagnons tous types d'activités : PME tertiaires Villefranche, viticulteurs Beaujolais, TPE artisans BTP, commerçants, indépendants et services aux entreprises de la communauté d'agglomération Villefranche Beaujolais Saône.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gleizé (69). Nous accompagnons tous types d'activités : PME tertiaires Villefranche, viticulteurs Beaujolais, TPE artisans BTP, commerçants, indépendants et services aux entreprises de la communauté d'agglomération Villefranche Beaujolais Saône.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gleizé (69). Nous accompagnons tous types d'activités : PME tertiaires Villefranche, viticulteurs Beaujolais, TPE artisans BTP, commerçants, indépendants et services aux entreprises de la communauté d'agglomération Villefranche Beaujolais Saône.",
   seoHook: "vignoble du",
   ecosystemFr:
     "Gleizé est en banlieue ouest de Villefranche-sur-Saône, à l'entrée du vignoble du Beaujolais. Tissu péri-urbain : PME tertiaires, viticulture périphérique (Beaujolais, Beaujolais-Villages), TPE artisanat BTP, commerces de proximité.",
@@ -48,8 +48,8 @@ export const GLEIZE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Gleizé et agglo Villefranche ?",
-      a: "Oui, Axion-IA intervient à Gleizé et dans toute l'agglomération Villefranche Beaujolais Saône (Villefranche limitrophe, Anse, Limas, Belleville).",
+      q: "Axion-IA.com intervient-il à Gleizé et agglo Villefranche ?",
+      a: "Oui, Axion-IA.com intervient à Gleizé et dans toute l'agglomération Villefranche Beaujolais Saône (Villefranche limitrophe, Anse, Limas, Belleville).",
     },
     {
       q: "Travaillez-vous avec les viticulteurs Beaujolais ?",
@@ -64,7 +64,7 @@ export const GLEIZE_COPY: VilleCopy = {
       a: "Pour les TPE artisans BTP et commerçants à Gleizé, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : automatisation devis.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Gleizé ?",
+      q: "Comment se déroule une mission Axion-IA.com à Gleizé ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

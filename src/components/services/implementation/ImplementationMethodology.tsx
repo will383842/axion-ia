@@ -1,7 +1,7 @@
 /**
  * ImplementationMethodology — « Notre méthodologie » : intro rassurante (façon
  * AuditProcessFlow, « avant de coder, on comprend ») + 4 étapes via le composant
- * partagé ProcessSteps. Écriture propre à Axion-IA, SANS durée ni taille
+ * partagé ProcessSteps. Écriture propre à Axion-IA.com, SANS durée ni taille
  * d'équipe (anti-plagiat, et le déroulé dépend du projet).
  *
  * Server Component pur, zéro JS. Aucun prix. FR canonique — EN = miroir

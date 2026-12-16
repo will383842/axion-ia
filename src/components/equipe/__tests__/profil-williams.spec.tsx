@@ -41,10 +41,10 @@ describe("fiche Williams rendue — plan des titres", () => {
       "H2 Qui est Williams Jullin, en bref ?",
       "H2 Votre entreprise ressemble-t-elle à l'une de celles que l'équipe accompagne ?",
       "H2 Que change l'IA dans le quotidien d'une PME ?",
-      "H2 Comment Axion-IA transforme-t-elle une PME sans tout chambouler ?",
-      "H2 Quelle méthode suit Axion-IA pour installer l'IA ?",
+      "H2 Comment Axion-IA.com transforme-t-elle une PME sans tout chambouler ?",
+      "H2 Quelle méthode suit Axion-IA.com pour installer l'IA ?",
       "H2 Que se passe-t-il pendant une Journée IA ?",
-      "H2 Que fait l'équipe d'Axion-IA après la Journée IA ?",
+      "H2 Que fait l'équipe d'Axion-IA.com après la Journée IA ?",
       "H2 Quel est le parcours de Williams Jullin ?",
       "H2 Que constate Williams Jullin sur le terrain ?",
       "H2 Williams Jullin intervient-il dans ma ville ?",
@@ -99,7 +99,7 @@ describe("fiche Williams rendue — accessibilité et contenu", () => {
     const { container } = rendre();
     const r = container.querySelector(".speakable[data-answer]");
     expect(r?.getAttribute("itemprop")).toBe("text");
-    expect(r?.textContent).toMatch(/^Williams Jullin dirige Axion-IA, la start-up française/);
+    expect(r?.textContent).toMatch(/^Williams Jullin dirige Axion-IA.com, la start-up française/);
   });
 
   it("date visible dans une balise <time> égale à la date de révision", () => {

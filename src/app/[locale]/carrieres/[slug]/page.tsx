@@ -63,6 +63,7 @@ import {
 import { prefixerLiensInternes } from "@/lib/content/liens-internes";
 import { neutraliserSelonInterrupteur } from "@/components/qualiopi/affirmations-en-base";
 import { BlocAvisCollaborateurs } from "@/components/reviews/BlocAvisCollaborateurs";
+import { marqueInsecable } from "@/components/ui/marque-insecable";
 
 export const revalidate = 3600;
 
@@ -518,7 +519,7 @@ export default async function JobOfferDetailPage({
 
               <div className="border-border rounded-2xl border p-5">
                 <h2 className="font-serif text-lg font-semibold">
-                  {isFr ? "Qui est Axion-IA.com ?" : "Who is Axion-IA.com?"}
+                  {marqueInsecable(isFr ? "Qui est Axion-IA.com ?" : "Who is Axion-IA.com?")}
                 </h2>
                 <p className="text-fg-muted mt-2 text-sm">
                   {isFr ? EMPLOYER_BRAND.shortAboutFr : EMPLOYER_BRAND.shortAboutEn}

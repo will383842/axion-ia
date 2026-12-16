@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const COURBEVOIE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Courbevoie (92), au cœur du quartier d'affaires de La Défense. Au pied des tours qui abritent de grands sièges, un dense réseau de petites structures tertiaires — conseil, finance, services aux entreprises — fait vivre la ville. Nous y déployons une IA opérationnelle, sobre et conforme RGPD pour ces TPE et PME franciliennes.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Courbevoie (92), au cœur du quartier d'affaires de La Défense. Au pied des tours qui abritent de grands sièges, un dense réseau de petites structures tertiaires — conseil, finance, services aux entreprises — fait vivre la ville. Nous y déployons une IA opérationnelle, sobre et conforme RGPD pour ces TPE et PME franciliennes.",
   pitchEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Courbevoie (92), au cœur du quartier d'affaires de La Défense. Au pied des tours qui abritent de grands sièges, un dense réseau de petites structures tertiaires — conseil, finance, services aux entreprises — fait vivre la ville. Nous y déployons une IA opérationnelle, sobre et conforme RGPD pour ces TPE et PME franciliennes.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Courbevoie (92), au cœur du quartier d'affaires de La Défense. Au pied des tours qui abritent de grands sièges, un dense réseau de petites structures tertiaires — conseil, finance, services aux entreprises — fait vivre la ville. Nous y déployons une IA opérationnelle, sobre et conforme RGPD pour ces TPE et PME franciliennes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Courbevoie (92), dans le quartier d'affaires de La Défense. Nous accompagnons en priorité les TPE puis les PME du tertiaire : cabinets de conseil, services financiers, professions du droit, éditeurs et prestataires informatiques, sous-traitants des grands sièges. Audit sur place sur site, tarifs publics. Les ETI restent un cas marginal de notre clientèle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Courbevoie (92), dans le quartier d'affaires de La Défense. Nous accompagnons en priorité les TPE puis les PME du tertiaire : cabinets de conseil, services financiers, professions du droit, éditeurs et prestataires informatiques, sous-traitants des grands sièges. Audit sur place sur site, tarifs publics. Les ETI restent un cas marginal de notre clientèle.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Courbevoie (92), dans le quartier d'affaires de La Défense. Nous accompagnons en priorité les TPE puis les PME du tertiaire : cabinets de conseil, services financiers, professions du droit, éditeurs et prestataires informatiques, sous-traitants des grands sièges. Audit sur place sur site, tarifs publics. Les ETI restent un cas marginal de notre clientèle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Courbevoie (92), dans le quartier d'affaires de La Défense. Nous accompagnons en priorité les TPE puis les PME du tertiaire : cabinets de conseil, services financiers, professions du droit, éditeurs et prestataires informatiques, sous-traitants des grands sièges. Audit sur place sur site, tarifs publics. Les ETI restent un cas marginal de notre clientèle.",
   seoHook: "tertiaire & La Défense",
   ecosystemFr:
     "Courbevoie, dans les Hauts-de-Seine, accueille une large part du quartier d'affaires de La Défense et ses tours abritant de grands sièges sociaux. Autour de cette concentration tertiaire premium — finance, conseil, juridique, informatique — gravite un écosystème dense de TPE et PME : cabinets indépendants, agences, éditeurs de logiciels et prestataires de services aux entreprises. Très bien connectée, la ville offre un terrain idéal pour des automatisations IA exigeantes et conformes.",
@@ -53,7 +53,7 @@ export const COURBEVOIE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Courbevoie, l'une des quatre communes qui portent le quartier d'affaires de La Défense, les sièges mondiaux logent dans les tours — Saint-Gobain place de l'Iris, TotalEnergies dans la Coupole, Areva/Orano dans sa tour de 178 m — pendant qu'un tissu serré de TPE et PME (conseil, finance, juridique, édition logicielle) les sous-traite depuis les Renardières, le Faubourg de l'Arche et Bécon. Axion-IA conçoit pour ces structures des sites web et plateformes SaaS augmentés par l'IA : portails clients, espaces documentaires sécurisés et assistants métier, en code custom, hébergés en UE et conformes RGPD.",
+        hero: "À Courbevoie, l'une des quatre communes qui portent le quartier d'affaires de La Défense, les sièges mondiaux logent dans les tours — Saint-Gobain place de l'Iris, TotalEnergies dans la Coupole, Areva/Orano dans sa tour de 178 m — pendant qu'un tissu serré de TPE et PME (conseil, finance, juridique, édition logicielle) les sous-traite depuis les Renardières, le Faubourg de l'Arche et Bécon. Axion-IA.com conçoit pour ces structures des sites web et plateformes SaaS augmentés par l'IA : portails clients, espaces documentaires sécurisés et assistants métier, en code custom, hébergés en UE et conformes RGPD.",
         whyHere: [
           "Les grands sièges de Courbevoie (Saint-Gobain, TotalEnergies, Areva/Orano) imposent à leurs sous-traitants des standards de sécurité et de traçabilité élevés : nous livrons des plateformes IA-native avec authentification forte, journalisation et hébergement UE, exécutables côté fournisseur sans dépendre d'un éditeur.",
           "Le tissu de cabinets de conseil, services financiers et activités juridiques — secteur « sièges sociaux & conseil de gestion » sur-représenté à Courbevoie — a besoin de portails clients et d'espaces documentaires avec recherche sémantique et résumé automatique de PDF longs (contrats, rapports, due diligence).",
@@ -136,10 +136,10 @@ export const COURBEVOIE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Engagement contractuel sur le périmètre fixé au cadrage. UX/UI, version mobile, e-commerce multi-CMS et briques IA sont couverts en interne. Hébergement en UE par défaut, conformité RGPD, code et accès remis à la livraison : la plateforme reste reprenable par vos équipes ou tout prestataire, sans dépendance Axion-IA obligatoire. Devis à partir de 24-48 h selon la complexité.",
+          "Engagement contractuel sur le périmètre fixé au cadrage. UX/UI, version mobile, e-commerce multi-CMS et briques IA sont couverts en interne. Hébergement en UE par défaut, conformité RGPD, code et accès remis à la livraison : la plateforme reste reprenable par vos équipes ou tout prestataire, sans dépendance Axion-IA.com obligatoire. Devis à partir de 24-48 h selon la complexité.",
       },
       en: {
-        hero: "In Courbevoie, one of the four communes that host the La Défense business district, global headquarters sit inside the towers — Saint-Gobain on place de l'Iris, TotalEnergies in the Coupole, Areva/Orano in its 178 m tower — while a dense web of micro-businesses and SMEs (consulting, finance, legal, software) subcontracts to them from Les Renardières, the Faubourg de l'Arche and Bécon. Axion-IA builds AI-augmented websites and SaaS platforms for these firms: client portals, secure document spaces and domain assistants, in custom code, EU-hosted and GDPR-compliant.",
+        hero: "In Courbevoie, one of the four communes that host the La Défense business district, global headquarters sit inside the towers — Saint-Gobain on place de l'Iris, TotalEnergies in the Coupole, Areva/Orano in its 178 m tower — while a dense web of micro-businesses and SMEs (consulting, finance, legal, software) subcontracts to them from Les Renardières, the Faubourg de l'Arche and Bécon. Axion-IA.com builds AI-augmented websites and SaaS platforms for these firms: client portals, secure document spaces and domain assistants, in custom code, EU-hosted and GDPR-compliant.",
         whyHere: [
           "Courbevoie's large headquarters (Saint-Gobain, TotalEnergies, Areva/Orano) impose high security and traceability standards on their subcontractors: we deliver AI-native platforms with strong authentication, logging and EU hosting, runnable on the supplier side without vendor lock-in.",
           "The fabric of consulting firms, financial services and legal practices — the over-represented 'headquarters & management consulting' sector in Courbevoie — needs client portals and document spaces with semantic search and automatic summarisation of long PDFs (contracts, reports, due diligence).",
@@ -222,15 +222,15 @@ export const COURBEVOIE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Contractual commitment on the scope set at kick-off. UX/UI, mobile version, multi-CMS e-commerce and AI components are covered in-house. EU hosting by default, GDPR compliance, code and access handed over at delivery: the platform can be taken over by your teams or any provider, with no mandatory Axion-IA dependency. Quote from 24-48 h depending on complexity.",
+          "Contractual commitment on the scope set at kick-off. UX/UI, mobile version, multi-CMS e-commerce and AI components are covered in-house. EU hosting by default, GDPR compliance, code and access handed over at delivery: the platform can be taken over by your teams or any provider, with no mandatory Axion-IA.com dependency. Quote from 24-48 h depending on complexity.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Courbevoie ?",
-      a: "Oui, Axion-IA intervient à Courbevoie et dans tout le quartier d'affaires de La Défense. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Courbevoie ?",
+      a: "Oui, Axion-IA.com intervient à Courbevoie et dans tout le quartier d'affaires de La Défense. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Combien coûte un audit IA à Courbevoie ?",

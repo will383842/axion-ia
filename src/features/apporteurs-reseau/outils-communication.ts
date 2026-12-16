@@ -16,6 +16,7 @@
 // l'apporteur ; les visuels de publication sont les mêmes pour tous.
 
 import { mentionApporteur } from "./supports/mention";
+import { roleCollaborateur } from "@/lib/equipe/depuis-arrivee";
 
 /** Ce que voit qui ouvre les outils sans contrat signé (ou sans lien valide) : aucun chiffre. */
 export const OUTILS_RESERVES = {
@@ -147,7 +148,11 @@ export const MODE_EMPLOI = {
     "Pour vos supports : gardez de l'espace autour du logo, ne le déformez pas, ne le recolorez pas.",
 } as const;
 
-const collaborateur = (a: Accord) => (a === "f" ? "collaboratrice" : "collaborateur");
+/** « collaboratrice d'Axion-IA.com » (phrase courante : première lettre en minuscule), depuis `roleCollaborateur`. */
+const collaborateur = (a: Accord) => {
+  const r = roleCollaborateur(a);
+  return r.charAt(0).toLowerCase() + r.slice(1);
+};
 
 /** Bio Instagram : 150 caractères au plus (limite d'Instagram). */
 export const bioInstagram = (a: Accord) =>
@@ -164,7 +169,7 @@ export const textesPublication = (a: Accord): { cle: string; libelle: string; te
     libelle: "Par où commencer",
     texte:
       "« L'IA, il faut s'y mettre… mais par où commencer ? » C'est une question que se posent beaucoup d'entreprises.\n\n" +
-      `Je suis ${collaborateur(a)} Axion-IA.com, sous mon propre statut professionnel. Axion-IA.com forme et accompagne les entreprises sur l'IA, à partir de leurs vrais dossiers.\n\n` +
+      `Je suis ${collaborateur(a)}, sous mon propre statut professionnel. Axion-IA.com forme et accompagne les entreprises sur l'IA, à partir de leurs vrais dossiers.\n\n` +
       "Si le sujet vous parle, écrivez-moi : je vous mets en relation.",
   },
   {

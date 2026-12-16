@@ -40,6 +40,8 @@ import { exigeRelectureHumaine } from "@/server/content-gen/quality/relecture-jo
 import { analyserArticleCas } from "@/server/content-gen/quality/controle-cas";
 import { publicationSansPreuveFactCheck } from "@/server/content-gen/fact-check/fact-check-claude-drapeau";
 import { Queue, Worker, DelayedError, type Job } from "bullmq";
+import { reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
+import { lirePlafondPublicationEnv } from "./plafond-publication-env";
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
 import { slugify } from "@/lib/slug";
@@ -156,8 +158,8 @@ function getQaExtractQueue(): Queue {
 //   ≥ 5000 articles publiés → cap 1000/jour
 // Override explicite prioritaire : env MAX_PUBLISH_PER_DAY, puis ContentGenConfig.
 async function getEffectivePublishCap(): Promise<number> {
-  const envCap = process.env.MAX_PUBLISH_PER_DAY;
-  if (envCap !== undefined && envCap !== "") return parseInt(envCap, 10);
+  const envCap = lirePlafondPublicationEnv(process.env.MAX_PUBLISH_PER_DAY);
+  if (envCap !== null) return envCap;
   // D-P5-5 follow-up: lire depuis ContentGenConfig (priorite 2, avant rampe)
   const dbCap = await readContentGenConfig<number>("MAX_PUBLISH_PER_DAY", 0);
   if (dbCap > 0) return dbCap;
@@ -230,8 +232,9 @@ async function runPublishPipeline(job: Job<PublishJobPayload>): Promise<void> {
     active: false,
   });
   if (killSwitch.active) {
-    console.log(`[content-publish-worker] kill switch active, requeue review ${reviewQueueId}`);
-    throw new Error("kill_switch_active");
+    console.log(`[content-publish-worker] kill switch active, report review ${reviewQueueId}`);
+    // Constat 4 : report 15 min sans compter d'essai (une erreur épuisait les 5 essais).
+    return reporterPourCoupeCircuit(job);
   }
 
   // P1.5 QW-2 — Drip window check (8h-22h CET, Europe/Paris).
@@ -345,7 +348,12 @@ async function executePublishPipeline(
   // plus bas. Lecture seule, sûre.
   const existingArticle = await prisma.article.findFirst({
     where: { generatedByJobId: cgJob.id },
-    select: { id: true },
+    select: {
+      id: true,
+      indexationTier: true,
+      status: true,
+      translations: { where: { locale: "fr" }, take: 1, select: { slug: true } },
+    },
   });
 
   // Sprint A-suite P6 — Item 4. Gate factCheckScore avant publication.
@@ -394,6 +402,7 @@ async function executePublishPipeline(
       where: { id: cgJob.id },
       data: { status: "quarantined_factcheck", errorMessage: errMsg },
     });
+    await retirerFicheApprouvee(reviewQueueId, "pending", `[quarantaine fact-check] ${errMsg}`);
     captureWorkerError("publish", QUEUE_NAME, undefined, new Error(errMsg));
     console.log(
       JSON.stringify({
@@ -832,8 +841,15 @@ async function executePublishPipeline(
         `Complétude insuffisante (${enforced ? "BLOQUÉ" : "log seul"}): ${gate.reasons.join(" ; ")}`,
         { reasons: gate.reasons, enforced, content_type: cgJob.contentType },
       );
-      if (enforced) {
+      // Un article déjà EN LIGNE (relance) n'est jamais remis en attente par cette porte :
+      // elle protège la première publication, pas une page déjà servie.
+      if (enforced && existingArticle?.status !== "published") {
         await markPublishJobFailed(reviewQueueId, `quality_gate: ${gate.reasons.join(" ; ")}`);
+        await retirerFicheApprouvee(
+          reviewQueueId,
+          "pending",
+          `[porte de complétude] ${gate.reasons.join(" ; ")}`,
+        );
         return;
       }
     }
@@ -891,7 +907,7 @@ async function executePublishPipeline(
   // new-article-slug.ts : les suffixes publiaient de vrais doublons). Le chemin
   // REFRESH est intact (rename historisé géré plus bas). Une race rarissime
   // entre ce check et l'insert reste couverte par la contrainte DB.
-  if (!refreshArticleId) {
+  if (!refreshArticleId && !existingArticle) {
     // Pris = slug d'un article existant OU ancien slug redirigé (301) : un
     // doublon fusionné le 2026-09-26 ne doit pas renaître sous son ancienne URL.
     const freeSlug = await resolveNewArticleSlug(slugCandidate, async (slug) => {
@@ -915,6 +931,7 @@ async function executePublishPipeline(
         { slug: slugCandidate, duplicate: true },
       );
       await markPublishJobFailed(reviewQueueId, `duplicate_slug: ${slugCandidate}`);
+      await retirerFicheApprouvee(reviewQueueId, "rejected", `[doublon de slug] ${slugCandidate}`);
       return;
     }
   }
@@ -1040,14 +1057,336 @@ async function executePublishPipeline(
       ? ((cgJob.inputPayload as Record<string, unknown>).rssSourceName as string)
       : null;
 
+  // Constat 3 (audit CG 2026-12-16) — toute la suite d'après validation est
+  // regroupée ici et IDEMPOTENTE (jobIds déterministes fact-check-<job>,
+  // qa-extract-<job>, indexnow-<article>-publish) : une relance après une
+  // coupure entre le commit et ces étapes la rejoue (branche `existingArticle`).
+  // La revalidation ISR passe en premier, avant tout ce qui peut échouer.
+  const effetsPostPublication = async (
+    article: { id: string; publishedAt?: Date | null },
+    indexationTier: string,
+    // Slug RÉEL de l'article en ligne (à la relance, `slugCandidate` est recalculé depuis la
+    // sortie du générateur et peut différer de l'URL publiée).
+    slugEffets: string,
+  ): Promise<void> => {
+    // P1-16 fix audit opérationnel 2026-05-14 — revalidate via API interne au
+    // lieu de `revalidatePath()` direct (qui no-op silencieusement en worker bg
+    // sans request context). Le helper revalidateContent POST sur
+    // /api/internal/revalidate qui exécute le revalidate avec contexte valide.
+    // Audit indexation 2026-05-18 P0-8 — ajout `/sitemap-index.xml` (route handler
+    // custom dans `app/sitemap-index.xml/route.ts`, référencé par robots.txt). Sans
+    // ce path explicite, l'index racine ISR pouvait servir un cache 1h obsolète
+    // après publish d'un Article tier-1. `/sitemap.xml` (Next 16 metadata convention)
+    // est aussi revalidé pour la propagation côté Googlebot qui peut découvrir les
+    // deux (cf. audit AGENT-01-SITEMAP-INDEX §1.1).
+    //
+    // P0-10 — best-effort post-transaction : un échec revalidate NE doit PAS
+    // masquer la publication. L'article reste publié et sera servi via ISR 1h
+    // naturellement même si le revalidate échoue.
+    // V-01 P1 revalidation cascade (suite Sprint Correctif P0 2026-05-22) — pour
+    // chaque ville mentionnée dans l'article, invalide les caches ISR des 5 hubs
+    // ville-spécifique qui affichent les articles factory via
+    // `getBlogArticlesByVille()` (cf. implantations/[region]/[ville]/page.tsx et
+    // VilleServicePageTemplate). Sans cette cascade, un article fraîchement
+    // publié n'apparaît sur les hubs villes qu'après expiration ISR 24h.
+    //
+    // Note : import dynamique pour éviter de charger les ~2150 villes
+    // au module-eval (ralentit les tests throttle qui mock le worker).
+    // P0 2026-07-03 — Rafraîchit la couverture ville (table `City`) pour la ville
+    // ancre de ce job : recount de ses jobs publiés. Best-effort, ne throw jamais
+    // (le recompute global du bouton admin reste autoritaire en secours).
+    if (cgJob.anchorVilleSlug) {
+      await refreshCityCoverageForSlug(cgJob.anchorVilleSlug);
+    }
+
+    const cityPaths: string[] = [];
+    if (mentionedCities.length > 0) {
+      const { getVille } = await import("@/content/villes");
+      for (const citySlug of mentionedCities) {
+        const ville = getVille(citySlug);
+        if (!ville) continue;
+        cityPaths.push(
+          `/fr/implantations/${ville.region}/${ville.slug}`,
+          `/fr/audit/par-ville/${ville.slug}`,
+          `/fr/interventions/par-ville/${ville.slug}`,
+          `/fr/implementation/par-ville/${ville.slug}`,
+          `/fr/un-a-un/par-ville/${ville.slug}`,
+        );
+      }
+    }
+
+    // Fix 2026-08-15 (D8 audit e2e) — chemin CANONIQUE de l'article via
+    // resolveArticleRoute (partagé avec le ping indexing) : un guide (slug
+    // `guide-*`) vit sous /fr/guides/… ; ne revalider que /fr/blog/guide-…
+    // (308 → guides) ne rafraîchissait JAMAIS la vraie page. L'ancien path
+    // /fr/blog/<slug> est conservé (revalidation inoffensive) pour ne rien
+    // régresser ; le Set dédoublonne (news : canonique = /fr/actualites/<slug>
+    // déjà présent dans la liste).
+    const canonicalArticlePath = buildArticlePath({
+      slug: slugEffets,
+      isNews,
+      templateVariant: cgJob.templateId ?? null,
+    });
+    const isGuideRoute = canonicalArticlePath.startsWith("/fr/guides/");
+    const paths = Array.from(
+      new Set([
+        canonicalArticlePath,
+        `/fr/blog/${slugEffets}`,
+        ...(isNews ? [`/fr/actualites/${slugEffets}`, "/fr/actualites"] : []),
+        "/fr/blog",
+        ...(isGuideRoute ? ["/fr/guides"] : []),
+        "/sitemap.xml",
+        "/sitemap-index.xml",
+        ...(isNews ? ["/sitemap-news.xml"] : []),
+        ...cityPaths,
+      ]),
+    );
+    // Fix 2026-08-15 (D1 audit e2e) — le logStep « Revalidate paths via internal
+    // API » était écrit INCONDITIONNELLEMENT et le catch était du code mort
+    // (revalidateContent ne throw jamais) : le GenerationLog affichait « succès »
+    // même quand la revalidation ISR était totalement cassée en prod (secret
+    // absent/faux, 401/500, timeout). Le helper retourne désormais {ok, reason} :
+    // on ne loggue le succès QUE s'il est réel, et on escalade l'échec
+    // (console.error + Sentry via captureWorkerError + logStepError) SANS bloquer
+    // la publication (l'article est en ligne, l'ISR 1h finira par rattraper).
+    const revalResult = await revalidateContent({ paths });
+    if (revalResult?.ok) {
+      await logStep(cgJob.id, "revalidate_path", "Revalidate paths via internal API", {
+        paths,
+        city_cascade_count: cityPaths.length,
+        mentioned_cities: mentionedCities,
+      });
+    } else {
+      const reason = revalResult?.reason ?? "unknown";
+      console.error(
+        `[publish] revalidateContent FAILED (non bloquant) for article ${article.id}: ${reason}`,
+      );
+      captureWorkerError(
+        "publish",
+        QUEUE_NAME,
+        undefined,
+        new Error(`revalidate_failed:${reason} (article ${article.id})`),
+      );
+      await logStepError(
+        cgJob.id,
+        "revalidate_path",
+        `Revalidation ISR ÉCHOUÉE (non bloquant, rattrapage ISR ≤ 1h) : ${reason}`,
+        {
+          article_id: article.id,
+          reason,
+          paths,
+        },
+      );
+    }
+
+    // Sprint 9 V2 : indexing ping centralisé (IndexNow + Google Indexing) si tier-1.
+    // Le helper enqueueIndexingForTier1 dédoublonne sur jobId et gate Google
+    // Indexing sur flag GOOGLE_INDEXING_API_ENABLED. Réutilisé par Sprint 10
+    // tier-lifecycle-worker (auto-promote CTR > seuil) → un seul code path indexing.
+    //
+    // P0-10 — best-effort post-transaction : l'article est déjà en DB et publié.
+    // Un échec de l'enqueue d'indexation NE doit PAS rollback ni masquer la publication.
+    // On log via console.warn + logStepError pour visibilité sans blast radius.
+    // Fix 2026-08-15 (audit e2e) — le ping n'est plus conditionné à
+    // `promoteToTier1`.
+    //
+    // Depuis la décision Will du 2026-06-17, TOUT article publié l'est en
+    // `tier_1_indexable` : il entre au sitemap et sert `index,follow`. Ne pas
+    // pinger un article sous le seuil ne le protégeait donc de rien — Google le
+    // découvrait de toute façon par le sitemap — mais retardait de plusieurs jours
+    // la découverte des articles concernés. Une incohérence pure : le sitemap
+    // disait « indexe-moi », le ping disait « pas la peine ».
+    //
+    // IndexNow exige `INDEXNOW_KEY`. L'API Indexing de Google n'est JAMAIS appelée pour un
+    // article (réservée à JobPosting / BroadcastEvent ; garde-fou dans `indexing/enqueue.ts`) :
+    // Google passe par le sitemap et `sitemaps.submit` (éteint par défaut).
+    //
+    // ⚠️ À savoir pour la suite : la protection anti-doorway que `promoteToTier1`
+    // était censé porter (soft-404, score < 50, doctrine) n'existe plus depuis
+    // juin — ni au tier, ni désormais au ping. Rétablir un vrai tier-2 reste une
+    // décision ouverte, à prendre côté doctrine d'indexation, pas ici.
+    // C2 : pas de ping moteurs pour une page `noindex` (contenu non relu, retour arrière).
+    if (indexationTier === "tier_1_indexable") {
+      try {
+        // Fix 2026-08-15 (D6 audit e2e) — le helper retourne des booléens
+        // (indexnowEnqueued/googleEnqueued) qui étaient IGNORÉS : on logguait
+        // « Indexing enqueued » même quand rien n'était enfilé (INDEXNOW_KEY
+        // absente, Redis en échec, slug non routable). Le catch ci-dessous était
+        // du code mort (le helper ne throw jamais). On journalise désormais la
+        // vérité : succès (partiel) vs échec explicite.
+        const indexing = await enqueueIndexingForTier1({
+          articleId: article.id,
+          slug: slugEffets,
+          isNews,
+          // Fix 2026-08-15 (D8) — signal guide pour la résolution de route.
+          templateVariant: cgJob.templateId ?? null,
+          origin: "content-gen",
+        });
+        if (indexing.indexnowEnqueued || indexing.googleEnqueued) {
+          await logStep(
+            cgJob.id,
+            "indexnow_ping",
+            `Indexing enqueued (IndexNow=${indexing.indexnowEnqueued ? "oui" : "non"}, Google=${indexing.googleEnqueued ? "oui" : "non"})`,
+            {
+              article_id: article.id,
+              slug: slugEffets,
+              is_news: isNews,
+              url: indexing.url,
+              indexnow_enqueued: indexing.indexnowEnqueued,
+              google_enqueued: indexing.googleEnqueued,
+            },
+          );
+        } else {
+          await logStepError(
+            cgJob.id,
+            "indexnow_ping",
+            "Indexing NON enfilé (INDEXNOW_KEY absente, Redis indisponible ou slug non routable) — article publié SANS ping",
+            {
+              article_id: article.id,
+              slug: slugEffets,
+              is_news: isNews,
+              indexnow_enqueued: false,
+              google_enqueued: false,
+            },
+          );
+        }
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        console.warn(
+          `[publish] enqueueIndexingForTier1 failed (best-effort) for article ${article.id}:`,
+          msg,
+        );
+        await logStepError(
+          cgJob.id,
+          "indexnow_ping",
+          `enqueueIndexingForTier1 failed (best-effort): ${msg}`,
+          {
+            article_id: article.id,
+            slug: slugEffets,
+          },
+        );
+      }
+    }
+
+    // Sprint 12.5 V2 : fact-check Perplexity post-publish. Tous tiers, pas
+    // seulement tier-1 — sert aussi à scorer les tier-2 pour décider de
+    // l'auto-promote Sprint 10. Coût ~$0.005/article, idempotent.
+    try {
+      await getFactCheckQueue().add(
+        "check",
+        { articleId: article.id, contentGenJobId: cgJob.id },
+        { jobId: `fact-check-${cgJob.id}` },
+      );
+      await logStep(cgJob.id, "fact_check_enqueue", "Fact-check Perplexity enqueued", {
+        article_id: article.id,
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn(`[publish] fact-check enqueue failed for article ${article.id}:`, msg);
+      await logStepError(cgJob.id, "fact_check_enqueue", `Enqueue failed: ${msg}`, {
+        article_id: article.id,
+      });
+    }
+
+    // Pass B fix P0-7 — Q/R post-process auto (§ 29 master prompt v1.7).
+    // Pour chaque article publié qui contient des Q/R extraites (faqJson),
+    // enqueue un job d'extraction qui crée une FAQ row par Q/R sous
+    // /fr/faq/<slug>. Idempotent (upsert). Skeleton V1 — enrichment ≥ 300
+    // mots V1.5+.
+    const faqList = Array.isArray(faqJson)
+      ? (faqJson as Array<{ question: string; answer: string }>)
+      : null;
+    if (faqList && faqList.length > 0) {
+      const cleanFaqs = faqList.filter(
+        (f) =>
+          typeof f === "object" &&
+          f !== null &&
+          typeof f.question === "string" &&
+          typeof f.answer === "string",
+      );
+      try {
+        await getQaExtractQueue().add(
+          "extract",
+          {
+            articleId: article.id,
+            contentGenJobId: cgJob.id,
+            articleSlug: slugEffets,
+            articleTitle: title,
+            ...(cgJob.anchorVilleSlug ? { anchorVilleSlug: cgJob.anchorVilleSlug } : {}),
+            ...(cgJob.anchorRegionSlug ? { anchorRegionSlug: cgJob.anchorRegionSlug } : {}),
+            faqs: cleanFaqs,
+          },
+          { jobId: `qa-extract-${cgJob.id}` },
+        );
+        await logStep(cgJob.id, "qa_extract", "Q/R extraction enqueued post-publish", {
+          article_id: article.id,
+          faq_count: cleanFaqs.length,
+        });
+      } catch (err) {
+        // Coupure Redis : l'article est en ligne, on ne fait pas échouer le job.
+        const msg = err instanceof Error ? err.message : String(err);
+        console.warn(`[publish] qa-extract enqueue failed for article ${article.id}:`, msg);
+        await logStepError(cgJob.id, "qa_extract", `Enqueue failed: ${msg}`, {
+          article_id: article.id,
+        });
+      }
+    }
+
+    // Sprint Final P1-14 — Release global keyword lock Redis. Le lock a été
+    // acquis par content-gen-worker juste avant l'appel LLM (Fl-08 multi-campagnes
+    // parallèles). Best-effort : un échec release n'impacte pas la publication —
+    // le TTL de 30 min garantit auto-expire de toute façon. Source du keyword :
+    // outputJsonRaw.primaryKeyword (écrit par tous les generators), fallback sur
+    // inputPayload.primaryKeyword (rétro-compat articles antérieurs).
+    const keywordToRelease =
+      typeof output["primaryKeyword"] === "string"
+        ? (output["primaryKeyword"] as string)
+        : primaryKeyword;
+    if (keywordToRelease) {
+      try {
+        await releaseKeywordLock(keywordToRelease);
+      } catch (err) {
+        // releaseKeywordLock ne throw pas (catché en interne), mais double-safety.
+        console.warn(
+          `[publish] releaseKeywordLock failed (TTL will auto-expire) for "${keywordToRelease}":`,
+          err instanceof Error ? err.message : String(err),
+        );
+      }
+    }
+
+    await logStep(cgJob.id, "publish", "Publish pipeline complete", {
+      article_id: article.id,
+      tier: indexationTier,
+      slug: slugEffets,
+      is_news: isNews,
+      ...(keywordToRelease ? { keyword_lock_released: keywordToRelease } : {}),
+    });
+    console.log(
+      `[publish] article ${article.id} published (tier=${indexationTier}, slug=${slugEffets}, isNews=${isNews})`,
+    );
+  };
+
   // #1 2026-06-14 — Idempotence : si un Article a déjà été créé pour ce job
   // (re-publish / retry BullMQ après échec partiel d'une étape post-insert), on
   // NE recrée PAS (Article.create n'est pas idempotent → violerait l'unique slug
   // et créerait un doublon). On court-circuite proprement. `existingArticle` est
   // déjà résolu en tête de pipeline (cf. gate fact-check / P0-3).
   if (existingArticle) {
+    // Statut et slug RÉELS de l'article : seuls les effets d'un article `published` sont
+    // rejoués (un brouillon, archivé ou retiré ne doit pas être revalidé/pingué/indexé).
+    if (existingArticle.status !== "published") {
+      await logStep(
+        cgJob.id,
+        "publish",
+        `Article existant au statut « ${existingArticle.status} » — effets post-publication non rejoués`,
+        { article_id: existingArticle.id, status: existingArticle.status },
+      );
+      return;
+    }
+    const slugReel = existingArticle.translations[0]?.slug ?? slugCandidate;
     await logStep(cgJob.id, "publish", "Article déjà publié pour ce job — skip (idempotent)", {
       article_id: existingArticle.id,
+      slug: slugReel,
     });
     await prisma.contentGenJob
       .update({
@@ -1055,6 +1394,8 @@ async function executePublishPipeline(
         data: { status: "published", outputBlogPostId: existingArticle.id },
       })
       .catch(() => undefined);
+    // Constat 3 — la relance rejoue revalidation, indexation, fact-check et QA.
+    await effetsPostPublication(existingArticle, existingArticle.indexationTier, slugReel);
     return;
   }
 
@@ -1531,292 +1872,7 @@ async function executePublishPipeline(
     );
   }
 
-  // Sprint 9 V2 : indexing ping centralisé (IndexNow + Google Indexing) si tier-1.
-  // Le helper enqueueIndexingForTier1 dédoublonne sur jobId et gate Google
-  // Indexing sur flag GOOGLE_INDEXING_API_ENABLED. Réutilisé par Sprint 10
-  // tier-lifecycle-worker (auto-promote CTR > seuil) → un seul code path indexing.
-  //
-  // P0-10 — best-effort post-transaction : l'article est déjà en DB et publié.
-  // Un échec de l'enqueue d'indexation NE doit PAS rollback ni masquer la publication.
-  // On log via console.warn + logStepError pour visibilité sans blast radius.
-  // Fix 2026-08-15 (audit e2e) — le ping n'est plus conditionné à
-  // `promoteToTier1`.
-  //
-  // Depuis la décision Will du 2026-06-17, TOUT article publié l'est en
-  // `tier_1_indexable` : il entre au sitemap et sert `index,follow`. Ne pas
-  // pinger un article sous le seuil ne le protégeait donc de rien — Google le
-  // découvrait de toute façon par le sitemap — mais retardait de plusieurs jours
-  // la découverte des articles concernés. Une incohérence pure : le sitemap
-  // disait « indexe-moi », le ping disait « pas la peine ».
-  //
-  // IndexNow exige `INDEXNOW_KEY`. L'API Indexing de Google n'est JAMAIS appelée pour un
-  // article (réservée à JobPosting / BroadcastEvent ; garde-fou dans `indexing/enqueue.ts`) :
-  // Google passe par le sitemap et `sitemaps.submit` (éteint par défaut).
-  //
-  // ⚠️ À savoir pour la suite : la protection anti-doorway que `promoteToTier1`
-  // était censé porter (soft-404, score < 50, doctrine) n'existe plus depuis
-  // juin — ni au tier, ni désormais au ping. Rétablir un vrai tier-2 reste une
-  // décision ouverte, à prendre côté doctrine d'indexation, pas ici.
-  // C2 : pas de ping moteurs pour une page `noindex` (contenu non relu, retour arrière).
-  if (indexationTier === "tier_1_indexable") {
-    try {
-      // Fix 2026-08-15 (D6 audit e2e) — le helper retourne des booléens
-      // (indexnowEnqueued/googleEnqueued) qui étaient IGNORÉS : on logguait
-      // « Indexing enqueued » même quand rien n'était enfilé (INDEXNOW_KEY
-      // absente, Redis en échec, slug non routable). Le catch ci-dessous était
-      // du code mort (le helper ne throw jamais). On journalise désormais la
-      // vérité : succès (partiel) vs échec explicite.
-      const indexing = await enqueueIndexingForTier1({
-        articleId: article.id,
-        slug: slugCandidate,
-        isNews,
-        // Fix 2026-08-15 (D8) — signal guide pour la résolution de route.
-        templateVariant: cgJob.templateId ?? null,
-        origin: "content-gen",
-      });
-      if (indexing.indexnowEnqueued || indexing.googleEnqueued) {
-        await logStep(
-          cgJob.id,
-          "indexnow_ping",
-          `Indexing enqueued (IndexNow=${indexing.indexnowEnqueued ? "oui" : "non"}, Google=${indexing.googleEnqueued ? "oui" : "non"})`,
-          {
-            article_id: article.id,
-            slug: slugCandidate,
-            is_news: isNews,
-            url: indexing.url,
-            indexnow_enqueued: indexing.indexnowEnqueued,
-            google_enqueued: indexing.googleEnqueued,
-          },
-        );
-      } else {
-        await logStepError(
-          cgJob.id,
-          "indexnow_ping",
-          "Indexing NON enfilé (INDEXNOW_KEY absente, Redis indisponible ou slug non routable) — article publié SANS ping",
-          {
-            article_id: article.id,
-            slug: slugCandidate,
-            is_news: isNews,
-            indexnow_enqueued: false,
-            google_enqueued: false,
-          },
-        );
-      }
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      console.warn(
-        `[publish] enqueueIndexingForTier1 failed (best-effort) for article ${article.id}:`,
-        msg,
-      );
-      await logStepError(
-        cgJob.id,
-        "indexnow_ping",
-        `enqueueIndexingForTier1 failed (best-effort): ${msg}`,
-        {
-          article_id: article.id,
-          slug: slugCandidate,
-        },
-      );
-    }
-  }
-
-  // Sprint 12.5 V2 : fact-check Perplexity post-publish. Tous tiers, pas
-  // seulement tier-1 — sert aussi à scorer les tier-2 pour décider de
-  // l'auto-promote Sprint 10. Coût ~$0.005/article, idempotent.
-  try {
-    await getFactCheckQueue().add(
-      "check",
-      { articleId: article.id, contentGenJobId: cgJob.id },
-      { jobId: `fact-check-${cgJob.id}` },
-    );
-    await logStep(cgJob.id, "fact_check_enqueue", "Fact-check Perplexity enqueued", {
-      article_id: article.id,
-    });
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    console.warn(`[publish] fact-check enqueue failed for article ${article.id}:`, msg);
-    await logStepError(cgJob.id, "fact_check_enqueue", `Enqueue failed: ${msg}`, {
-      article_id: article.id,
-    });
-  }
-
-  // Pass B fix P0-7 — Q/R post-process auto (§ 29 master prompt v1.7).
-  // Pour chaque article publié qui contient des Q/R extraites (faqJson),
-  // enqueue un job d'extraction qui crée une FAQ row par Q/R sous
-  // /fr/faq/<slug>. Idempotent (upsert). Skeleton V1 — enrichment ≥ 300
-  // mots V1.5+.
-  const faqList = Array.isArray(faqJson)
-    ? (faqJson as Array<{ question: string; answer: string }>)
-    : null;
-  if (faqList && faqList.length > 0) {
-    const cleanFaqs = faqList.filter(
-      (f) =>
-        typeof f === "object" &&
-        f !== null &&
-        typeof f.question === "string" &&
-        typeof f.answer === "string",
-    );
-    await getQaExtractQueue().add(
-      "extract",
-      {
-        articleId: article.id,
-        contentGenJobId: cgJob.id,
-        articleSlug: slugCandidate,
-        articleTitle: title,
-        ...(cgJob.anchorVilleSlug ? { anchorVilleSlug: cgJob.anchorVilleSlug } : {}),
-        ...(cgJob.anchorRegionSlug ? { anchorRegionSlug: cgJob.anchorRegionSlug } : {}),
-        faqs: cleanFaqs,
-      },
-      { jobId: `qa-extract-${cgJob.id}` },
-    );
-    await logStep(cgJob.id, "qa_extract", "Q/R extraction enqueued post-publish", {
-      article_id: article.id,
-      faq_count: cleanFaqs.length,
-    });
-  }
-
-  // P1-16 fix audit opérationnel 2026-05-14 — revalidate via API interne au
-  // lieu de `revalidatePath()` direct (qui no-op silencieusement en worker bg
-  // sans request context). Le helper revalidateContent POST sur
-  // /api/internal/revalidate qui exécute le revalidate avec contexte valide.
-  // Audit indexation 2026-05-18 P0-8 — ajout `/sitemap-index.xml` (route handler
-  // custom dans `app/sitemap-index.xml/route.ts`, référencé par robots.txt). Sans
-  // ce path explicite, l'index racine ISR pouvait servir un cache 1h obsolète
-  // après publish d'un Article tier-1. `/sitemap.xml` (Next 16 metadata convention)
-  // est aussi revalidé pour la propagation côté Googlebot qui peut découvrir les
-  // deux (cf. audit AGENT-01-SITEMAP-INDEX §1.1).
-  //
-  // P0-10 — best-effort post-transaction : un échec revalidate NE doit PAS
-  // masquer la publication. L'article reste publié et sera servi via ISR 1h
-  // naturellement même si le revalidate échoue.
-  // V-01 P1 revalidation cascade (suite Sprint Correctif P0 2026-05-22) — pour
-  // chaque ville mentionnée dans l'article, invalide les caches ISR des 5 hubs
-  // ville-spécifique qui affichent les articles factory via
-  // `getBlogArticlesByVille()` (cf. implantations/[region]/[ville]/page.tsx et
-  // VilleServicePageTemplate). Sans cette cascade, un article fraîchement
-  // publié n'apparaît sur les hubs villes qu'après expiration ISR 24h.
-  //
-  // Note : import dynamique pour éviter de charger les ~2150 villes
-  // au module-eval (ralentit les tests throttle qui mock le worker).
-  // P0 2026-07-03 — Rafraîchit la couverture ville (table `City`) pour la ville
-  // ancre de ce job : recount de ses jobs publiés. Best-effort, ne throw jamais
-  // (le recompute global du bouton admin reste autoritaire en secours).
-  if (cgJob.anchorVilleSlug) {
-    await refreshCityCoverageForSlug(cgJob.anchorVilleSlug);
-  }
-
-  const cityPaths: string[] = [];
-  if (mentionedCities.length > 0) {
-    const { getVille } = await import("@/content/villes");
-    for (const citySlug of mentionedCities) {
-      const ville = getVille(citySlug);
-      if (!ville) continue;
-      cityPaths.push(
-        `/fr/implantations/${ville.region}/${ville.slug}`,
-        `/fr/audit/par-ville/${ville.slug}`,
-        `/fr/interventions/par-ville/${ville.slug}`,
-        `/fr/implementation/par-ville/${ville.slug}`,
-        `/fr/un-a-un/par-ville/${ville.slug}`,
-      );
-    }
-  }
-
-  // Fix 2026-08-15 (D8 audit e2e) — chemin CANONIQUE de l'article via
-  // resolveArticleRoute (partagé avec le ping indexing) : un guide (slug
-  // `guide-*`) vit sous /fr/guides/… ; ne revalider que /fr/blog/guide-…
-  // (308 → guides) ne rafraîchissait JAMAIS la vraie page. L'ancien path
-  // /fr/blog/<slug> est conservé (revalidation inoffensive) pour ne rien
-  // régresser ; le Set dédoublonne (news : canonique = /fr/actualites/<slug>
-  // déjà présent dans la liste).
-  const canonicalArticlePath = buildArticlePath({
-    slug: slugCandidate,
-    isNews,
-    templateVariant: cgJob.templateId ?? null,
-  });
-  const isGuideRoute = canonicalArticlePath.startsWith("/fr/guides/");
-  const paths = Array.from(
-    new Set([
-      canonicalArticlePath,
-      `/fr/blog/${slugCandidate}`,
-      ...(isNews ? [`/fr/actualites/${slugCandidate}`, "/fr/actualites"] : []),
-      "/fr/blog",
-      ...(isGuideRoute ? ["/fr/guides"] : []),
-      "/sitemap.xml",
-      "/sitemap-index.xml",
-      ...(isNews ? ["/sitemap-news.xml"] : []),
-      ...cityPaths,
-    ]),
-  );
-  // Fix 2026-08-15 (D1 audit e2e) — le logStep « Revalidate paths via internal
-  // API » était écrit INCONDITIONNELLEMENT et le catch était du code mort
-  // (revalidateContent ne throw jamais) : le GenerationLog affichait « succès »
-  // même quand la revalidation ISR était totalement cassée en prod (secret
-  // absent/faux, 401/500, timeout). Le helper retourne désormais {ok, reason} :
-  // on ne loggue le succès QUE s'il est réel, et on escalade l'échec
-  // (console.error + Sentry via captureWorkerError + logStepError) SANS bloquer
-  // la publication (l'article est en ligne, l'ISR 1h finira par rattraper).
-  const revalResult = await revalidateContent({ paths });
-  if (revalResult?.ok) {
-    await logStep(cgJob.id, "revalidate_path", "Revalidate paths via internal API", {
-      paths,
-      city_cascade_count: cityPaths.length,
-      mentioned_cities: mentionedCities,
-    });
-  } else {
-    const reason = revalResult?.reason ?? "unknown";
-    console.error(
-      `[publish] revalidateContent FAILED (non bloquant) for article ${article.id}: ${reason}`,
-    );
-    captureWorkerError(
-      "publish",
-      QUEUE_NAME,
-      undefined,
-      new Error(`revalidate_failed:${reason} (article ${article.id})`),
-    );
-    await logStepError(
-      cgJob.id,
-      "revalidate_path",
-      `Revalidation ISR ÉCHOUÉE (non bloquant, rattrapage ISR ≤ 1h) : ${reason}`,
-      {
-        article_id: article.id,
-        reason,
-        paths,
-      },
-    );
-  }
-
-  // Sprint Final P1-14 — Release global keyword lock Redis. Le lock a été
-  // acquis par content-gen-worker juste avant l'appel LLM (Fl-08 multi-campagnes
-  // parallèles). Best-effort : un échec release n'impacte pas la publication —
-  // le TTL de 30 min garantit auto-expire de toute façon. Source du keyword :
-  // outputJsonRaw.primaryKeyword (écrit par tous les generators), fallback sur
-  // inputPayload.primaryKeyword (rétro-compat articles antérieurs).
-  const keywordToRelease =
-    typeof output["primaryKeyword"] === "string"
-      ? (output["primaryKeyword"] as string)
-      : primaryKeyword;
-  if (keywordToRelease) {
-    try {
-      await releaseKeywordLock(keywordToRelease);
-    } catch (err) {
-      // releaseKeywordLock ne throw pas (catché en interne), mais double-safety.
-      console.warn(
-        `[publish] releaseKeywordLock failed (TTL will auto-expire) for "${keywordToRelease}":`,
-        err instanceof Error ? err.message : String(err),
-      );
-    }
-  }
-
-  await logStep(cgJob.id, "publish", "Publish pipeline complete", {
-    article_id: article.id,
-    tier: indexationTier,
-    slug: slugCandidate,
-    is_news: isNews,
-    ...(keywordToRelease ? { keyword_lock_released: keywordToRelease } : {}),
-  });
-  console.log(
-    `[publish] article ${article.id} published (tier=${indexationTier}, slug=${slugCandidate}, isNews=${isNews})`,
-  );
+  await effetsPostPublication(article, indexationTier, slugCandidate);
 }
 
 /**
@@ -1851,6 +1907,30 @@ async function markPublishJobFailed(reviewQueueId: string, errMsg: string): Prom
   } catch (e) {
     console.warn(
       `[publish] could not mark job failed for review ${reviewQueueId}:`,
+      e instanceof Error ? e.message : String(e),
+    );
+  }
+}
+
+/**
+ * Constat 8 (audit CG 2026-12-16) — une sortie de publication qui ne publie pas
+ * laissait la fiche « approved » : le rattrapage la ré-enfilait en boucle. On la
+ * remet « pending » (ou « rejected » pour un doublon) avec la cause en note.
+ * Garde `status: "approved"` : on n'écrase jamais une décision humaine plus récente.
+ */
+async function retirerFicheApprouvee(
+  reviewQueueId: string,
+  statut: "pending" | "rejected",
+  cause: string,
+): Promise<void> {
+  try {
+    await prisma.reviewQueue.updateMany({
+      where: { id: reviewQueueId, status: "approved" },
+      data: { status: statut, reviewNotes: cause.slice(0, 500) },
+    });
+  } catch (e) {
+    console.warn(
+      `[publish] could not reset review ${reviewQueueId}:`,
       e instanceof Error ? e.message : String(e),
     );
   }

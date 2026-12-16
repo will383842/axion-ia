@@ -1,4 +1,4 @@
-// Source de vérité unique des tarifs publics Axion-IA — Sprint 14.10.2 (2026-05-08).
+// Source de vérité unique des tarifs publics Axion-IA.com — Sprint 14.10.2 (2026-05-08).
 //
 // Décision Will 2026-05-08 : aucun prix hardcodé dans les pages ou copy ville.
 // Tous les prix affichés (audit, interventions, implémentation) viennent de ce
@@ -949,7 +949,7 @@ export function commissionFormation(jours: number): number {
 }
 
 /**
- * Barème de commissions du réseau commercial Axion-IA. Décision Will 2026-06-08 :
+ * Barème de commissions du réseau commercial Axion-IA.com. Décision Will 2026-06-08 :
  * formations = commission fixe par vente ; audit/implémentation = % de la
  * facture ; 1-to-1 = 30 % depuis le 2026-10-07 (contrat 2.3, annexe 1). Affiché en clair sur les
  * pages publiques /devenir-commercial-ia (transparence = conversion candidats).
@@ -1072,7 +1072,7 @@ export function getCommissionById(id: string): CommercialCommission {
   return found;
 }
 
-/** Catalogue complet des prestations Axion-IA — facilite la dérivation et la
+/** Catalogue complet des prestations Axion-IA.com — facilite la dérivation et la
  *  recherche par id depuis n'importe quel consommateur. */
 export const PRICING_CATEGORIES = {
   audit: AUDIT_TIERS,

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_CHAMBON_FEUGEROLLES_COPY: VilleCopy = {
   pitchFr:
-    "Le Chambon-Feugerolles (42), commune de la vallée de l'Ondaine dans la Loire, est intégrée à Saint-Étienne Métropole. Héritage industriel important (métallurgie, petite mécanique fine). Tissu PME industrielles diversifiées, TPE artisans BTP, commerces. Axion-IA répond aux besoins de toutes les entreprises vallée Ondaine.",
+    "Le Chambon-Feugerolles (42), commune de la vallée de l'Ondaine dans la Loire, est intégrée à Saint-Étienne Métropole. Héritage industriel important (métallurgie, petite mécanique fine). Tissu PME industrielles diversifiées, TPE artisans BTP, commerces. Axion-IA.com répond aux besoins de toutes les entreprises vallée Ondaine.",
   pitchEn:
-    "Le Chambon-Feugerolles (42), commune de la vallée de l'Ondaine dans la Loire, est intégrée à Saint-Étienne Métropole. Héritage industriel important (métallurgie, petite mécanique fine). Tissu PME industrielles diversifiées, TPE artisans BTP, commerces. Axion-IA répond aux besoins de toutes les entreprises vallée Ondaine.",
+    "Le Chambon-Feugerolles (42), commune de la vallée de l'Ondaine dans la Loire, est intégrée à Saint-Étienne Métropole. Héritage industriel important (métallurgie, petite mécanique fine). Tissu PME industrielles diversifiées, TPE artisans BTP, commerces. Axion-IA.com répond aux besoins de toutes les entreprises vallée Ondaine.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Chambon-Feugerolles (42). Nous accompagnons tous types d'activités : PME industrielles vallée Ondaine (héritage métallurgique/petite mécanique), TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de Saint-Étienne Métropole.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Chambon-Feugerolles (42). Nous accompagnons tous types d'activités : PME industrielles vallée Ondaine (héritage métallurgique/petite mécanique), TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de Saint-Étienne Métropole.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Chambon-Feugerolles (42). Nous accompagnons tous types d'activités : PME industrielles vallée Ondaine (héritage métallurgique/petite mécanique), TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de Saint-Étienne Métropole.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Chambon-Feugerolles (42). Nous accompagnons tous types d'activités : PME industrielles vallée Ondaine (héritage métallurgique/petite mécanique), TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de Saint-Étienne Métropole.",
   seoHook: "industrielles vallée & héritage métallurgie",
   ecosystemFr:
     "Le Chambon-Feugerolles est intégrée à Saint-Étienne Métropole, dans la vallée de l'Ondaine (limitrophe Firminy). Héritage industriel important : métallurgie historique, petite mécanique fine (savoir-faire local en pièces de précision). Tissu PME industrielles diversifiées contemporaines, TPE artisanat BTP, commerces de proximité.",
@@ -48,8 +48,8 @@ export const LE_CHAMBON_FEUGEROLLES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Chambon-Feugerolles et vallée Ondaine ?",
-      a: "Oui, Axion-IA intervient au Chambon-Feugerolles et dans toute la vallée de l'Ondaine (Firminy, Unieux, Fraisses). Couverture Saint-Étienne Métropole, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il au Chambon-Feugerolles et vallée Ondaine ?",
+      a: "Oui, Axion-IA.com intervient au Chambon-Feugerolles et dans toute la vallée de l'Ondaine (Firminy, Unieux, Fraisses). Couverture Saint-Étienne Métropole, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles métallurgie/mécanique ?",
@@ -64,7 +64,7 @@ export const LE_CHAMBON_FEUGEROLLES_COPY: VilleCopy = {
       a: "Pour les indépendants et professions libérales au Chambon-Feugerolles, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : agents IA prise de RDV, classification documents, CRM augmentés.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA au Chambon-Feugerolles ?",
+      q: "Comment se déroule une mission Axion-IA.com au Chambon-Feugerolles ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

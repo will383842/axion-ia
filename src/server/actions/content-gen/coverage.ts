@@ -27,6 +27,7 @@ import { logActivity } from "@/server/content-gen/shared/activity-log";
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
 import { BANNED_FROM_EDITORIAL_MIX } from "@/server/content-gen/shared/editorial-mix-rules";
 import { requireAdmin } from "./_auth";
+import { refusEditeur } from "./_roles";
 import {
   ACTIVE_CAMPAIGN_STATUSES,
   TERMINAL_CAMPAIGN_STATUSES,
@@ -392,6 +393,10 @@ export async function createCampaign(input: CreateCampaignInput): Promise<string
       } catch {
         throw new Error("invalid_cron_expression");
       }
+      // Cron valide, mais aucun worker ne traite la récurrence : on refuse plutôt que d'accepter en silence.
+      throw new Error(
+        "La récurrence des campagnes n'est pas disponible : aucun traitement ne la prend en charge. Créez la campagne sans récurrence ; l'orchestrateur la fait avancer.",
+      );
     }
     const now = new Date();
     let effectiveStartDate: Date | null = input.startDate ?? null;
@@ -482,22 +487,25 @@ export async function launchCampaign(id: string): Promise<void> {
       data: { status: "running", startedAt: new Date() },
     });
 
-    // Sprint Campaign Controls — si campagne récurrente, enregistrer le repeatable job BullMQ
+    // Plus aucun travail `recurring-tick` n'est posé : aucun worker ne sait le traiter
+    // (l'orchestrateur fait déjà avancer les campagnes en cours). On retire seulement un
+    // ancien répétable éventuel, posé avant ce correctif, pour qu'il ne tourne plus à vide.
     if (campaign?.recurringSchedule) {
       const queue = getContentGenQueue();
       if (queue) {
         try {
-          await queue.add(
+          await queue.removeRepeatable(
             `campaign-${id}-recurring`,
-            { campaignId: id, trigger: "recurring-tick" },
             {
-              repeat: { pattern: campaign.recurringSchedule, tz: "Europe/Paris" },
-              jobId: `campaign-${id}-recurring`,
+              pattern: campaign.recurringSchedule,
+              tz: "Europe/Paris",
             },
+            // Le répétable a été posé avec ce jobId : sans lui, rien n'est retiré.
+            `campaign-${id}-recurring`,
           );
         } catch (err) {
           console.warn(
-            `[launchCampaign] failed to register repeatable job for campaign ${id}:`,
+            `[launchCampaign] failed to remove legacy repeatable for campaign ${id}:`,
             err,
           );
         }
@@ -577,10 +585,15 @@ export async function pauseCampaign(id: string): Promise<void> {
     const queue = getContentGenQueue();
     if (queue) {
       try {
-        await queue.removeRepeatable(`campaign-${id}-recurring`, {
-          pattern: campaignBeforePause.recurringSchedule,
-          tz: "Europe/Paris",
-        });
+        await queue.removeRepeatable(
+          `campaign-${id}-recurring`,
+          {
+            pattern: campaignBeforePause.recurringSchedule,
+            tz: "Europe/Paris",
+          },
+          // Le répétable a été posé avec ce jobId : sans lui, rien n'est retiré.
+          `campaign-${id}-recurring`,
+        );
       } catch (err) {
         console.warn(`[pauseCampaign] failed to remove repeatable job for campaign ${id}:`, err);
       }
@@ -1021,8 +1034,12 @@ export async function unarchiveCampaign(id: string): Promise<void> {
  * FK ContentGenJob.campaignId (onDelete par défaut = Restrict) : plus aucun job
  * ne référence la campagne au moment du delete. Transaction atomique.
  */
-export async function deleteCampaignPermanently(id: string): Promise<{ detachedJobs: number }> {
+export async function deleteCampaignPermanently(
+  id: string,
+): Promise<{ ok: true; detachedJobs: number } | { ok: false; message: string }> {
   const session = await requireAdmin();
+  const refus = refusEditeur(session.role);
+  if (refus) return refus;
   CoverageCampaignIdSchema.parse(id);
   const campaign = await prisma.coverageCampaign.findUnique({
     where: { id },
@@ -1037,10 +1054,15 @@ export async function deleteCampaignPermanently(id: string): Promise<{ detachedJ
     const queue = getContentGenQueue();
     if (queue) {
       try {
-        await queue.removeRepeatable(`campaign-${id}-recurring`, {
-          pattern: campaign.recurringSchedule,
-          tz: "Europe/Paris",
-        });
+        await queue.removeRepeatable(
+          `campaign-${id}-recurring`,
+          {
+            pattern: campaign.recurringSchedule,
+            tz: "Europe/Paris",
+          },
+          // Le répétable a été posé avec ce jobId : sans lui, rien n'est retiré.
+          `campaign-${id}-recurring`,
+        );
       } catch (err) {
         console.warn(`[deleteCampaignPermanently] removeRepeatable failed for ${id}:`, err);
       }
@@ -1054,5 +1076,5 @@ export async function deleteCampaignPermanently(id: string): Promise<{ detachedJ
     targetId: id,
     changes: { detachedJobs: detach.count, soc2: "CAMPAIGN_HARD_DELETE" },
   });
-  return { detachedJobs: detach.count };
+  return { ok: true, detachedJobs: detach.count };
 }

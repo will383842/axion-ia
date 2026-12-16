@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHATOU_COPY: VilleCopy = {
   pitchFr:
-    "Chatou (78, Yvelines), au cœur de la boucle de Seine et berceau de l'impressionnisme avec la Maison Fournaise sur l'île des Impressionnistes, est aussi la capitale française des antiquaires avec sa célèbre foire. Son tissu mêle TPE de commerce d'art et d'antiquités, artisans d'art, PME de services et d'ingénierie, professions libérales et commerces. Axion-IA accompagne en priorité ces TPE puis les PME, les ETI restant minoritaires.",
+    "Chatou (78, Yvelines), au cœur de la boucle de Seine et berceau de l'impressionnisme avec la Maison Fournaise sur l'île des Impressionnistes, est aussi la capitale française des antiquaires avec sa célèbre foire. Son tissu mêle TPE de commerce d'art et d'antiquités, artisans d'art, PME de services et d'ingénierie, professions libérales et commerces. Axion-IA.com accompagne en priorité ces TPE puis les PME, les ETI restant minoritaires.",
   pitchEn:
-    "Chatou (78, Yvelines), au cœur de la boucle de Seine et berceau de l'impressionnisme avec la Maison Fournaise sur l'île des Impressionnistes, est aussi la capitale française des antiquaires avec sa célèbre foire. Son tissu mêle TPE de commerce d'art et d'antiquités, artisans d'art, PME de services et d'ingénierie, professions libérales et commerces. Axion-IA accompagne en priorité ces TPE puis les PME, les ETI restant minoritaires.",
+    "Chatou (78, Yvelines), au cœur de la boucle de Seine et berceau de l'impressionnisme avec la Maison Fournaise sur l'île des Impressionnistes, est aussi la capitale française des antiquaires avec sa célèbre foire. Son tissu mêle TPE de commerce d'art et d'antiquités, artisans d'art, PME de services et d'ingénierie, professions libérales et commerces. Axion-IA.com accompagne en priorité ces TPE puis les PME, les ETI restant minoritaires.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chatou (78) et dans la boucle de Seine. Nous accompagnons en priorité les TPE — antiquaires, artisans d'art, commerces et indépendants — puis les PME de services et d'ingénierie de l'ouest parisien, et plus marginalement les ETI. Nous définissons un cas d'usage IA concret — catalogue, devis, relation client, gestion documentaire — avant tout déploiement, sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chatou (78) et dans la boucle de Seine. Nous accompagnons en priorité les TPE — antiquaires, artisans d'art, commerces et indépendants — puis les PME de services et d'ingénierie de l'ouest parisien, et plus marginalement les ETI. Nous définissons un cas d'usage IA concret — catalogue, devis, relation client, gestion documentaire — avant tout déploiement, sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chatou (78) et dans la boucle de Seine. Nous accompagnons en priorité les TPE — antiquaires, artisans d'art, commerces et indépendants — puis les PME de services et d'ingénierie de l'ouest parisien, et plus marginalement les ETI. Nous définissons un cas d'usage IA concret — catalogue, devis, relation client, gestion documentaire — avant tout déploiement, sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chatou (78) et dans la boucle de Seine. Nous accompagnons en priorité les TPE — antiquaires, artisans d'art, commerces et indépendants — puis les PME de services et d'ingénierie de l'ouest parisien, et plus marginalement les ETI. Nous définissons un cas d'usage IA concret — catalogue, devis, relation client, gestion documentaire — avant tout déploiement, sur site ou en visio.",
   seoHook: "antiquaires & ouest parisien",
   ecosystemFr:
     "Chatou occupe la boucle de Seine entre Le Vésinet, Rueil-Malmaison et Croissy. Ville résidentielle aisée de l'ouest parisien, marquée par l'héritage impressionniste de la Maison Fournaise et la foire nationale à la brocante et aux jambons. Tissu de TPE d'antiquités et d'art, artisans d'art, PME de services et d'ingénierie, commerces de centre-ville et professions libérales.",
@@ -53,7 +53,7 @@ export const CHATOU_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA à Chatou (78), dans la boucle de Seine. La commune a un tissu rare : sur l'Île des Impressionnistes cohabitent EDF Lab Chatou — site historique de la R&D du groupe EDF depuis 1946, cœur du Laboratoire National d'Hydraulique et Environnement (LNHE) et du laboratoire Saint-Venant — et la Foire nationale à la brocante et aux jambons, plus grande brocante de France (plus de 320 antiquaires SNCAO-GA depuis 1970). S'y ajoutent le siège du laboratoire pharmaceutique familial Mayoly Spindler (avenue de l'Europe), la présence de Thales et plus de 2 000 entreprises. Nous construisons des plateformes IA-native sur mesure pour ces profils : portails de calcul scientifique, marketplaces d'antiquités, sites e-commerce et vitrines multi-CMS — code custom, hébergement UE/RGPD, zéro lock-in éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA à Chatou (78), dans la boucle de Seine. La commune a un tissu rare : sur l'Île des Impressionnistes cohabitent EDF Lab Chatou — site historique de la R&D du groupe EDF depuis 1946, cœur du Laboratoire National d'Hydraulique et Environnement (LNHE) et du laboratoire Saint-Venant — et la Foire nationale à la brocante et aux jambons, plus grande brocante de France (plus de 320 antiquaires SNCAO-GA depuis 1970). S'y ajoutent le siège du laboratoire pharmaceutique familial Mayoly Spindler (avenue de l'Europe), la présence de Thales et plus de 2 000 entreprises. Nous construisons des plateformes IA-native sur mesure pour ces profils : portails de calcul scientifique, marketplaces d'antiquités, sites e-commerce et vitrines multi-CMS — code custom, hébergement UE/RGPD, zéro lock-in éditeur.",
         whyHere: [
           "L'écosystème scientifique de Chatou — EDF Lab et son LNHE/laboratoire Saint-Venant sur l'Île des Impressionnistes (~500 chercheurs en hydraulique, calcul et simulation) — appelle des plateformes web techniques : portails de visualisation de données, interfaces de modèles, documentation interactive, et non de simples sites vitrines.",
           "La capitale française des antiquaires : les exposants de la Foire de Chatou et les marchands d'art de la boucle de Seine ont besoin de boutiques en ligne et marketplaces enrichies d'IA — fiches objets générées à partir d'une photo, recherche visuelle, estimation assistée, traduction pour l'acheteur international.",
@@ -131,7 +131,7 @@ export const CHATOU_COPY: VilleCopy = {
             a: "À partir de 24-48 h selon la complexité après le cadrage initial. Nous précisons le périmètre, la stack et les briques IA, puis nous remettons un devis clair. Le kick-off se fait sur site à Chatou ou en visio.",
           },
           {
-            q: "Où sont hébergées les données et suis-je dépendant d'Axion-IA ensuite ?",
+            q: "Où sont hébergées les données et suis-je dépendant d'Axion-IA.com ensuite ?",
             a: "Hébergement en Union européenne par défaut, conformité RGPD, minimisation des données. Aucun lock-in : code, contenus et modèles IA restent chez vous, reprenables en interne ou par tout intégrateur. Particulièrement important pour les profils réglementés de la boucle de Seine comme un laboratoire pharmaceutique.",
           },
         ],
@@ -139,7 +139,7 @@ export const CHATOU_COPY: VilleCopy = {
           "Devis clair à partir de 24-48 h selon la complexité, périmètre et stack écrits avant tout développement. Hébergement en Union européenne par défaut, conformité RGPD et minimisation des données — un standard exigé par les profils sensibles de Chatou, du laboratoire pharmaceutique Mayoly Spindler à la R&D d'EDF Lab. Web Vitals optimisés (LCP, INP, CLS), accessibilité et SEO local. Zéro lock-in : code, contenus et modèles restent votre propriété, repris en interne ou par tout intégrateur de l'ouest parisien. Aucun chiffre de performance ni témoignage inventé : nous nous engageons sur un livrable défini contractuellement.",
       },
       en: {
-        hero: "Axion-IA builds AI-augmented websites and SaaS platforms in Chatou (78), in the Seine loop. The town has a rare fabric: on the Île des Impressionnistes, EDF Lab Chatou — the EDF group's historic R&D site since 1946 and home of the National Hydraulics and Environment Laboratory (LNHE) and the Saint-Venant lab — coexists with the national antiques and ham fair, France's largest flea market (over 320 SNCAO-GA antique dealers since 1970). Add the headquarters of the family-owned pharmaceutical lab Mayoly Spindler (avenue de l'Europe), a Thales presence and more than 2,000 companies. We build bespoke AI-native platforms for these profiles: scientific computing portals, antiques marketplaces, e-commerce sites and multi-CMS storefronts — custom code, EU/GDPR hosting, zero vendor lock-in.",
+        hero: "Axion-IA.com builds AI-augmented websites and SaaS platforms in Chatou (78), in the Seine loop. The town has a rare fabric: on the Île des Impressionnistes, EDF Lab Chatou — the EDF group's historic R&D site since 1946 and home of the National Hydraulics and Environment Laboratory (LNHE) and the Saint-Venant lab — coexists with the national antiques and ham fair, France's largest flea market (over 320 SNCAO-GA antique dealers since 1970). Add the headquarters of the family-owned pharmaceutical lab Mayoly Spindler (avenue de l'Europe), a Thales presence and more than 2,000 companies. We build bespoke AI-native platforms for these profiles: scientific computing portals, antiques marketplaces, e-commerce sites and multi-CMS storefronts — custom code, EU/GDPR hosting, zero vendor lock-in.",
         whyHere: [
           "Chatou's scientific ecosystem — EDF Lab and its LNHE/Saint-Venant laboratory on the Île des Impressionnistes (~500 researchers in hydraulics, computing and simulation) — calls for technical web platforms: data visualization portals, model interfaces, interactive documentation, not mere brochure sites.",
           "France's antiques capital: exhibitors at the Foire de Chatou and the Seine-loop art dealers need AI-enhanced online shops and marketplaces — item listings generated from a photo, visual search, assisted appraisal, translation for the international buyer.",
@@ -217,7 +217,7 @@ export const CHATOU_COPY: VilleCopy = {
             a: "From 24-48 h depending on complexity after the initial framing. We specify scope, stack and AI blocks, then deliver a clear quote. The kick-off takes place on site in Chatou or by video.",
           },
           {
-            q: "Where is data hosted and am I then dependent on Axion-IA?",
+            q: "Where is data hosted and am I then dependent on Axion-IA.com?",
             a: "EU hosting by default, GDPR compliance, data minimization. No lock-in: code, content and AI models stay with you, recoverable in-house or by any integrator. Particularly important for regulated Seine-loop profiles such as a pharmaceutical laboratory.",
           },
         ],
@@ -229,8 +229,8 @@ export const CHATOU_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Chatou et dans la boucle de Seine ?",
-      a: "Oui, Axion-IA intervient à Chatou et dans toute la boucle de Seine (Le Vésinet, Croissy, Rueil-Malmaison, Bougival). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Chatou et dans la boucle de Seine ?",
+      a: "Oui, Axion-IA.com intervient à Chatou et dans toute la boucle de Seine (Le Vésinet, Croissy, Rueil-Malmaison, Bougival). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les antiquaires et commerces d'art de Chatou ?",
@@ -249,7 +249,7 @@ export const CHATOU_COPY: VilleCopy = {
       a: "Nous intervenons partout en France, sur place ou à distance. L'intervention dure au moins une journée, sous forme d'atelier pratique dans vos locaux, pour rendre vos équipes autonomes.",
     },
     {
-      q: "Axion-IA respecte-t-il le RGPD lors de ses interventions à Chatou ?",
+      q: "Axion-IA.com respecte-t-il le RGPD lors de ses interventions à Chatou ?",
       a: "Oui, toutes nos interventions à Chatou sont conformes au RGPD : minimisation des données, hébergement maîtrisé et absence de dépendance bloquante aux outils déployés.",
     },
   ],

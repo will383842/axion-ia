@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CARCASSONNE_COPY: VilleCopy = {
   pitchFr:
-    "Carcassonne (11), célèbre pour sa Cité médiévale classée au patrimoine mondial de l'UNESCO, vit du tourisme patrimonial, de la viticulture audoise (Minervois, Corbières), de l'hôtellerie-restauration et du commerce. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME carcassonnaises, les ETI en complément.",
+    "Carcassonne (11), célèbre pour sa Cité médiévale classée au patrimoine mondial de l'UNESCO, vit du tourisme patrimonial, de la viticulture audoise (Minervois, Corbières), de l'hôtellerie-restauration et du commerce. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME carcassonnaises, les ETI en complément.",
   pitchEn:
-    "Carcassonne (11), célèbre pour sa Cité médiévale classée au patrimoine mondial de l'UNESCO, vit du tourisme patrimonial, de la viticulture audoise (Minervois, Corbières), de l'hôtellerie-restauration et du commerce. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME carcassonnaises, les ETI en complément.",
+    "Carcassonne (11), célèbre pour sa Cité médiévale classée au patrimoine mondial de l'UNESCO, vit du tourisme patrimonial, de la viticulture audoise (Minervois, Corbières), de l'hôtellerie-restauration et du commerce. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME carcassonnaises, les ETI en complément.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Carcassonne et dans tout l'Aude. Nous accompagnons en priorité les TPE et PME locales — acteurs du tourisme et du patrimoine de la Cité, domaines viticoles du Minervois et des Corbières, hôtellerie-restauration, commerces et artisans — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Carcassonne et dans tout l'Aude. Nous accompagnons en priorité les TPE et PME locales — acteurs du tourisme et du patrimoine de la Cité, domaines viticoles du Minervois et des Corbières, hôtellerie-restauration, commerces et artisans — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Carcassonne et dans tout l'Aude. Nous accompagnons en priorité les TPE et PME locales — acteurs du tourisme et du patrimoine de la Cité, domaines viticoles du Minervois et des Corbières, hôtellerie-restauration, commerces et artisans — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Carcassonne et dans tout l'Aude. Nous accompagnons en priorité les TPE et PME locales — acteurs du tourisme et du patrimoine de la Cité, domaines viticoles du Minervois et des Corbières, hôtellerie-restauration, commerces et artisans — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   seoHook: "Cité UNESCO, tourisme & viticulture",
   ecosystemFr:
     "Carcassonne s'appuie sur le tourisme patrimonial autour de la Cité médiévale UNESCO, la viticulture audoise (Minervois, Corbières, Cabardès), l'hôtellerie-restauration et le commerce. Le tissu est dominé par les TPE/PME et les domaines viticoles familiaux.",
@@ -53,7 +53,7 @@ export const CARCASSONNE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Carcassonne n'est pas une ville web comme une autre : sa Cité médiévale classée UNESCO est le 3e monument national le plus visité de France (près de 800 000 entrées au seul Château comtal), son aéroport de Salvaza déverse une clientèle britannique, irlandaise et belge via Ryanair, et son tissu mêle un maroquinier de luxe d'envergure (Algo / Groupe AS, ~1 100 salariés, ateliers de la Manufacture et de la Malleterie) aux domaines viticoles AOC Minervois, Corbières, Cabardès et Malepère qui encerclent la ville. Axion-IA conçoit et déploie ici des sites web et plateformes SaaS augmentés par l'IA pour ces réalités précises : réservation et boutique multilingues pour le tourisme patrimonial, vente de vin en ligne pour les domaines, vitrines premium pour l'artisanat de luxe — code sur mesure, hébergement UE/RGPD, zéro verrou éditeur.",
+        hero: "Carcassonne n'est pas une ville web comme une autre : sa Cité médiévale classée UNESCO est le 3e monument national le plus visité de France (près de 800 000 entrées au seul Château comtal), son aéroport de Salvaza déverse une clientèle britannique, irlandaise et belge via Ryanair, et son tissu mêle un maroquinier de luxe d'envergure (Algo / Groupe AS, ~1 100 salariés, ateliers de la Manufacture et de la Malleterie) aux domaines viticoles AOC Minervois, Corbières, Cabardès et Malepère qui encerclent la ville. Axion-IA.com conçoit et déploie ici des sites web et plateformes SaaS augmentés par l'IA pour ces réalités précises : réservation et boutique multilingues pour le tourisme patrimonial, vente de vin en ligne pour les domaines, vitrines premium pour l'artisanat de luxe — code sur mesure, hébergement UE/RGPD, zéro verrou éditeur.",
         whyHere: [
           "Le tourisme patrimonial international structure la demande : avec une Cité UNESCO 3e monument national de France, plus de 4 millions de visiteurs sur le territoire et un aéroport Salvaza 100% Ryanair (London Stansted, Manchester, Bruxelles-Charleroi, Dublin), hôtels, gîtes et sites de visite ont besoin de moteurs de réservation et de boutiques multilingues FR/EN/ES pilotés par l'IA.",
           "La filière vin encercle la ville — AOC Minervois, Corbières, Cabardès, Malepère : nous construisons des boutiques de vente de vin en ligne avec recommandation IA, conformité expédition d'alcool et oenotourisme (réservation de dégustations), sans alourdir le travail au domaine.",
@@ -84,7 +84,7 @@ export const CARCASSONNE_COPY: VilleCopy = {
           {
             step: "Passation et autonomie",
             detail:
-              "Formation de votre équipe à la gestion du site et des contenus, remise de la documentation, accès et comptes à votre nom. Vous gardez la main : aucune dépendance Axion-IA, code et données transférables à tout intégrateur audois ou toulousain.",
+              "Formation de votre équipe à la gestion du site et des contenus, remise de la documentation, accès et comptes à votre nom. Vous gardez la main : aucune dépendance Axion-IA.com, code et données transférables à tout intégrateur audois ou toulousain.",
           },
         ],
         pricing: [
@@ -110,7 +110,7 @@ export const CARCASSONNE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme web/SaaS multi-sites",
             detail:
-              "Pour un groupe hôtelier, une coopérative agricole (type Arterris) ou un opérateur patrimonial à présence régionale : architecture multi-sites, gouvernance IA centralisée, équipe Axion-IA dédiée.",
+              "Pour un groupe hôtelier, une coopérative agricole (type Arterris) ou un opérateur patrimonial à présence régionale : architecture multi-sites, gouvernance IA centralisée, équipe Axion-IA.com dédiée.",
           },
         ],
         faq: [
@@ -132,14 +132,14 @@ export const CARCASSONNE_COPY: VilleCopy = {
           },
           {
             q: "Combien de temps pour un devis et qui maîtrise le site ensuite ?",
-            a: "Devis à partir de 24-48 h selon la complexité, après un premier échange. À la livraison, comptes, code et données sont à votre nom : vous pilotez le site en autonomie, sans dépendance à Axion-IA, et pouvez le confier à tout prestataire de l'Aude ou de Toulouse.",
+            a: "Devis à partir de 24-48 h selon la complexité, après un premier échange. À la livraison, comptes, code et données sont à votre nom : vous pilotez le site en autonomie, sans dépendance à Axion-IA.com, et pouvez le confier à tout prestataire de l'Aude ou de Toulouse.",
           },
         ],
         guarantees:
           "Devis à partir de 24-48 h selon la complexité, à tarifs publics. Conception UX/UI et mobile-first, e-commerce multi-CMS et SaaS sur mesure augmentés par l'IA. Hébergement en Union européenne et conformité RGPD par défaut. Aucun verrou éditeur : code, comptes et données restent à votre nom, transférables à tout intégrateur audois ou toulousain. Vos équipes sont formées et autonomes après la mise en ligne.",
       },
       en: {
-        hero: "Carcassonne is no ordinary city for the web: its UNESCO-listed medieval Cité is the 3rd most visited national monument in France (close to 800,000 entries to the Château comtal alone), its Salvaza airport pours in British, Irish and Belgian visitors via Ryanair, and its economy blends a sizeable luxury leather-goods maker (Algo / Groupe AS, ~1,100 staff, the Manufacture and Malleterie workshops) with the AOC Minervois, Corbières, Cabardès and Malepère wine estates that ring the city. Axion-IA designs and ships AI-augmented websites and SaaS platforms for these exact realities: multilingual booking and shop fronts for heritage tourism, online wine sales for estates, premium showcases for luxury craft — custom code, EU/GDPR hosting, zero vendor lock-in.",
+        hero: "Carcassonne is no ordinary city for the web: its UNESCO-listed medieval Cité is the 3rd most visited national monument in France (close to 800,000 entries to the Château comtal alone), its Salvaza airport pours in British, Irish and Belgian visitors via Ryanair, and its economy blends a sizeable luxury leather-goods maker (Algo / Groupe AS, ~1,100 staff, the Manufacture and Malleterie workshops) with the AOC Minervois, Corbières, Cabardès and Malepère wine estates that ring the city. Axion-IA.com designs and ships AI-augmented websites and SaaS platforms for these exact realities: multilingual booking and shop fronts for heritage tourism, online wine sales for estates, premium showcases for luxury craft — custom code, EU/GDPR hosting, zero vendor lock-in.",
         whyHere: [
           "International heritage tourism drives demand: with a UNESCO Cité ranked France's 3rd national monument, over 4 million visitors across the area and a Ryanair-only Salvaza airport (London Stansted, Manchester, Brussels-Charleroi, Dublin), hotels, gîtes and visitor sites need AI-driven booking engines and multilingual FR/EN/ES shops.",
           "The wine sector rings the city — AOC Minervois, Corbières, Cabardès, Malepère: we build online wine shops with AI recommendation, alcohol-shipping compliance and wine-tourism booking (tastings), without adding workload at the estate.",
@@ -170,7 +170,7 @@ export const CARCASSONNE_COPY: VilleCopy = {
           {
             step: "Handover and autonomy",
             detail:
-              "Training your team on site and content management, documentation handed over, accounts in your name. You stay in control: no Axion-IA dependency, code and data transferable to any integrator in the Aude or Toulouse.",
+              "Training your team on site and content management, documentation handed over, accounts in your name. You stay in control: no Axion-IA.com dependency, code and data transferable to any integrator in the Aude or Toulouse.",
           },
         ],
         pricing: [
@@ -196,7 +196,7 @@ export const CARCASSONNE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Multi-site web/SaaS program",
             detail:
-              "For a hotel group, an agricultural cooperative (Arterris type) or a heritage operator with regional reach: multi-site architecture, centralized AI governance, dedicated Axion-IA team.",
+              "For a hotel group, an agricultural cooperative (Arterris type) or a heritage operator with regional reach: multi-site architecture, centralized AI governance, dedicated Axion-IA.com team.",
           },
         ],
         faq: [
@@ -218,7 +218,7 @@ export const CARCASSONNE_COPY: VilleCopy = {
           },
           {
             q: "How fast is a quote and who controls the site afterwards?",
-            a: "Quote from 24-48 h depending on complexity, after a first exchange. On delivery, accounts, code and data are in your name: you run the site autonomously, with no Axion-IA dependency, and can hand it to any provider in the Aude or Toulouse.",
+            a: "Quote from 24-48 h depending on complexity, after a first exchange. On delivery, accounts, code and data are in your name: you run the site autonomously, with no Axion-IA.com dependency, and can hand it to any provider in the Aude or Toulouse.",
           },
         ],
         guarantees:
@@ -229,8 +229,8 @@ export const CARCASSONNE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Carcassonne et dans l'Aude ?",
-      a: "Oui, Axion-IA se déplace sur site à Carcassonne, Narbonne, Castelnaudary et dans tout l'Aude. Nous accompagnons en priorité les TPE et PME, puis les ETI en complément.",
+      q: "Axion-IA.com intervient-il à Carcassonne et dans l'Aude ?",
+      a: "Oui, Axion-IA.com se déplace sur site à Carcassonne, Narbonne, Castelnaudary et dans tout l'Aude. Nous accompagnons en priorité les TPE et PME, puis les ETI en complément.",
     },
     {
       q: "Travaillez-vous avec les acteurs du tourisme et de la Cité ?",
@@ -245,7 +245,7 @@ export const CARCASSONNE_COPY: VilleCopy = {
       a: "Oui. Audit sur place à tarif public, intervention d'une journée pour outiller l'équipe, agents de réservation et automatisation de la relation client et des avis.",
     },
     {
-      q: "Faut-il être une grande entreprise pour travailler avec Axion-IA à Carcassonne ?",
+      q: "Faut-il être une grande entreprise pour travailler avec Axion-IA.com à Carcassonne ?",
       a: "Non. Notre cœur de cible, ce sont les TPE et PME locales et les domaines familiaux. On démarre petit avec un Audit sur place à tarif public et un ROI quantifié avant tout engagement.",
     },
     {

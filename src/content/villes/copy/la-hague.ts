@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_HAGUE_COPY: VilleCopy = {
   pitchFr:
-    "La Hague (50), commune nouvelle du nord Cotentin dans la Manche (Normandie), réunit un littoral sauvage préservé et le site industriel de retraitement nucléaire. Tissu TPE artisanales et agricoles, PME sous-traitance industrielle et nucléaire, commerces ruraux, tourisme de nature. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "La Hague (50), commune nouvelle du nord Cotentin dans la Manche (Normandie), réunit un littoral sauvage préservé et le site industriel de retraitement nucléaire. Tissu TPE artisanales et agricoles, PME sous-traitance industrielle et nucléaire, commerces ruraux, tourisme de nature. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   pitchEn:
-    "La Hague (50), commune nouvelle du nord Cotentin dans la Manche (Normandie), réunit un littoral sauvage préservé et le site industriel de retraitement nucléaire. Tissu TPE artisanales et agricoles, PME sous-traitance industrielle et nucléaire, commerces ruraux, tourisme de nature. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "La Hague (50), commune nouvelle du nord Cotentin dans la Manche (Normandie), réunit un littoral sauvage préservé et le site industriel de retraitement nucléaire. Tissu TPE artisanales et agricoles, PME sous-traitance industrielle et nucléaire, commerces ruraux, tourisme de nature. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Hague (50). Nous accompagnons tous types d'activités : TPE artisanales et agricoles du Cotentin, PME sous-traitance industrielle et nucléaire, commerçants ruraux, prestataires tourisme nature, professions libérales et services du nord Cotentin.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Hague (50). Nous accompagnons tous types d'activités : TPE artisanales et agricoles du Cotentin, PME sous-traitance industrielle et nucléaire, commerçants ruraux, prestataires tourisme nature, professions libérales et services du nord Cotentin.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Hague (50). Nous accompagnons tous types d'activités : TPE artisanales et agricoles du Cotentin, PME sous-traitance industrielle et nucléaire, commerçants ruraux, prestataires tourisme nature, professions libérales et services du nord Cotentin.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Hague (50). Nous accompagnons tous types d'activités : TPE artisanales et agricoles du Cotentin, PME sous-traitance industrielle et nucléaire, commerçants ruraux, prestataires tourisme nature, professions libérales et services du nord Cotentin.",
   seoHook: "littoral",
   ecosystemFr:
     "La Hague est une commune nouvelle regroupant 25 anciennes communes à la pointe nord-ouest du Cotentin. Son tissu économique est marqué par la présence du site de retraitement nucléaire (employeur majeur et écosystème de sous-traitants industriels), l'agriculture (élevage bovin, maraîchage), l'artisanat, le tourisme de nature (sentiers côtiers, nez de Jobourg) et les commerces de proximité. Cherbourg-en-Cotentin à 20 min.",
@@ -48,8 +48,8 @@ export const LA_HAGUE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à La Hague et dans le Cotentin ?",
-      a: "Oui, Axion-IA intervient à La Hague et dans tout le Cotentin (Cherbourg, Valognes, Bricquebec). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à La Hague et dans le Cotentin ?",
+      a: "Oui, Axion-IA.com intervient à La Hague et dans tout le Cotentin (Cherbourg, Valognes, Bricquebec). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les PME sous-traitantes du secteur nucléaire ?",

@@ -26,8 +26,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: isFr ? c.pathFr : c.pathEn,
     title: isFr
-      ? "IA pour boutique PrestaShop : fiches traduites · Axion-IA"
-      : "AI for PrestaShop: bespoke module, search, reco · Axion-IA",
+      ? "IA pour PrestaShop : fiches traduites · Axion-IA.com"
+      : "AI for PrestaShop: module, search, reco · Axion-IA.com",
     description: isFr
       ? "Votre boutique PrestaShop en plusieurs langues. L’IA génère et traduit les fiches produit et aide vos clients à trouver le bon article. Parlez-nous-en."
       : "Bespoke PrestaShop module: semantic search, recommendations, sheet generation and translation. Ideal for multilingual stores. Open-source, EU hosting.",

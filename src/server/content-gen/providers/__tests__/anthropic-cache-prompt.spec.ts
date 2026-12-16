@@ -31,6 +31,8 @@ vi.mock("openai", () => {
 
 vi.mock("../../lib/cost-tracker", () => ({
   assertCostCapAvailable: vi.fn(),
+  reserveCostCap: vi.fn().mockResolvedValue(0),
+  releaseCostReservation: vi.fn(),
   trackCost: (...a: unknown[]) => trackCost(...a),
 }));
 
@@ -163,6 +165,7 @@ describe("requêtes OpenAI inchangées", () => {
       jobId: "j2",
       contentType: "blog_article",
       role: "text",
+      model: "gpt-4o",
       systemPrompt: SYSTEME,
       userPrompt: "u",
     } as never);

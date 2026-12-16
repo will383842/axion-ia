@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SOMMIERES_COPY: VilleCopy = {
   pitchFr:
-    "Sommières (30), bourg médiéval du Gard sur le Vidourle, entre Nîmes et Montpellier. Patrimoine médiéval remarquable (château, pont romain). Tissu TPE artisans, PME viticoles et agroalimentaires, commerces de proximité, tourisme patrimoine, professions libérales. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Sommières (30), bourg médiéval du Gard sur le Vidourle, entre Nîmes et Montpellier. Patrimoine médiéval remarquable (château, pont romain). Tissu TPE artisans, PME viticoles et agroalimentaires, commerces de proximité, tourisme patrimoine, professions libérales. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   pitchEn:
-    "Sommières (30), bourg médiéval du Gard sur le Vidourle, entre Nîmes et Montpellier. Patrimoine médiéval remarquable (château, pont romain). Tissu TPE artisans, PME viticoles et agroalimentaires, commerces de proximité, tourisme patrimoine, professions libérales. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Sommières (30), bourg médiéval du Gard sur le Vidourle, entre Nîmes et Montpellier. Patrimoine médiéval remarquable (château, pont romain). Tissu TPE artisans, PME viticoles et agroalimentaires, commerces de proximité, tourisme patrimoine, professions libérales. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sommières (30). Nous accompagnons tous types d'activités : domaines viticoles, PME agroalimentaires, TPE artisans, commerçants du centre médiéval, restaurateurs, indépendants, professions libérales et acteurs du tourisme patrimoine gardois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sommières (30). Nous accompagnons tous types d'activités : domaines viticoles, PME agroalimentaires, TPE artisans, commerçants du centre médiéval, restaurateurs, indépendants, professions libérales et acteurs du tourisme patrimoine gardois.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sommières (30). Nous accompagnons tous types d'activités : domaines viticoles, PME agroalimentaires, TPE artisans, commerçants du centre médiéval, restaurateurs, indépendants, professions libérales et acteurs du tourisme patrimoine gardois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sommières (30). Nous accompagnons tous types d'activités : domaines viticoles, PME agroalimentaires, TPE artisans, commerçants du centre médiéval, restaurateurs, indépendants, professions libérales et acteurs du tourisme patrimoine gardois.",
   seoHook: "viticulture & tourisme patrimoine",
   ecosystemFr:
     "Sommières est un bourg médiéval du Gard sur le Vidourle, entre Nîmes (30 min) et Montpellier (30 min). Patrimoine remarquable : château médiéval, pont romain, rues voûtées. Marché provençal réputé. Tissu TPE artisans, PME viticoles (AOC Languedoc, Sommières), agroalimentaire, commerces, tourisme patrimoine, professions libérales.",
@@ -48,8 +48,8 @@ export const SOMMIERES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Sommières et Vidourle gardois ?",
-      a: "Oui, Axion-IA intervient à Sommières et tout le secteur Vidourle (Villevieille, Aspères, Calvisson, Salinelles). Couverture étendue entre Nîmes et Montpellier, Piémont cévenol et plaine gardoise.",
+      q: "Axion-IA.com intervient-il à Sommières et Vidourle gardois ?",
+      a: "Oui, Axion-IA.com intervient à Sommières et tout le secteur Vidourle (Villevieille, Aspères, Calvisson, Salinelles). Couverture étendue entre Nîmes et Montpellier, Piémont cévenol et plaine gardoise.",
     },
     {
       q: "Travaillez-vous avec les domaines viticoles AOC Sommières ?",

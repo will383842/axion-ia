@@ -38,6 +38,7 @@ import { checkDoctrine } from "../quality/doctrine-check";
 import { evaluateSoft404 } from "../quality/soft-404-gate";
 import { sanitizeContentGenHtml } from "../shared/html-sanitizer";
 import { parseLlmJson } from "../shared/parse-llm-json";
+import { generateAvecRelance } from "../shared/relance-sortie";
 import { expandOutlineChunked } from "../shared/expand-outline-chunked";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
 import { logStep } from "../shared/generation-log";
@@ -169,6 +170,8 @@ export const comparisonGenerator: Generator = {
 
     // 2. ARCHITECTURE 3-APPELS
     let accumulatedCostUsd = 0;
+    // Lot CG-L23 : sortie du plan restée coupée après relances → relecture humaine.
+    let sortieTronquee = false;
     let lastTokensInput = 0;
     let lastTokensOutput = 0;
     let lastCitations: ReadonlyArray<{ url: string; title: string; publishedAt?: string }> = [];
@@ -214,21 +217,26 @@ ${sectionChiffresVerifies()}## Output attendu (JSON)
 
     let plan: PlanParsed | null = null;
     for (let planAttempt = 0; planAttempt < 2 && !plan; planAttempt++) {
-      const planResult = await routerGenerate({
-        jobId: input.jobId,
-        contentType: "comparison",
-        role: "text",
-        blogClaudeRole: "ecriture",
-        responseFormatJson: true,
-        systemPrompt: planSystem,
-        userPrompt:
-          planAttempt === 0
-            ? planUserPrompt
-            : `${planUserPrompt}\n\n## Correction\nLe "title" et le "metaTitle" DOIVENT couvrir le mot-clé "${safeTopic}" (title ≤ 60 caractères ; metaTitle de 40 à 49 caractères, sans « Axion-IA » ; « IA » accepté pour « intelligence artificielle »).`,
-        maxTokens: 2600,
-        temperature: 0.6,
-      });
+      const planResult = await generateAvecRelance(
+        routerGenerate,
+        {
+          jobId: input.jobId,
+          contentType: "comparison",
+          role: "text",
+          blogClaudeRole: "ecriture",
+          responseFormatJson: true,
+          systemPrompt: planSystem,
+          userPrompt:
+            planAttempt === 0
+              ? planUserPrompt
+              : `${planUserPrompt}\n\n## Correction\nLe "title" et le "metaTitle" DOIVENT couvrir le mot-clé "${safeTopic}" (title ≤ 60 caractères ; metaTitle de 40 à 49 caractères, sans « Axion-IA » ; « IA » accepté pour « intelligence artificielle »).`,
+          maxTokens: 2600,
+          temperature: 0.6,
+        },
+        { controleMeta: true, coutDejaEngageUsd: accumulatedCostUsd },
+      );
       accumulatedCostUsd += planResult.costUsd;
+      sortieTronquee = planResult.tronque === true;
       lastTokensInput += planResult.tokensInput;
       lastTokensOutput += planResult.tokensOutput;
       lastCitations = planResult.citations ?? lastCitations;
@@ -543,6 +551,7 @@ ${glossaryContext ? `\n${glossaryContext}` : ""}
       readabilityScore: readability.score,
       wordCount,
       ...(plan?.outline?.length ? { plannedH2Count: plan.outline.length } : {}),
+      ...(sortieTronquee ? { sortieTronquee: true } : {}),
       readingTimeMinutes,
       totalTokens: lastTokensInput + lastTokensOutput,
       totalCostUsd: accumulatedCostUsd,

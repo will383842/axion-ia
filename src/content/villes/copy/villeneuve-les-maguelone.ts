@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLENEUVE_LES_MAGUELONE_COPY: VilleCopy = {
   pitchFr:
-    "Villeneuve-lès-Maguelone (34), commune littorale de l'Hérault entre Montpellier et Sète, est célèbre pour la cathédrale de Maguelone, joyau roman sur son île entre mer et étang. Vignoble AOC Languedoc, étangs palavasiens, tourisme balnéaire et patrimonial. Tissu TPE commerçants, PME viticoles, artisans, professions libérales. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Villeneuve-lès-Maguelone (34), commune littorale de l'Hérault entre Montpellier et Sète, est célèbre pour la cathédrale de Maguelone, joyau roman sur son île entre mer et étang. Vignoble AOC Languedoc, étangs palavasiens, tourisme balnéaire et patrimonial. Tissu TPE commerçants, PME viticoles, artisans, professions libérales. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   pitchEn:
-    "Villeneuve-lès-Maguelone (34), commune littorale de l'Hérault entre Montpellier et Sète, est célèbre pour la cathédrale de Maguelone, joyau roman sur son île entre mer et étang. Vignoble AOC Languedoc, étangs palavasiens, tourisme balnéaire et patrimonial. Tissu TPE commerçants, PME viticoles, artisans, professions libérales. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Villeneuve-lès-Maguelone (34), commune littorale de l'Hérault entre Montpellier et Sète, est célèbre pour la cathédrale de Maguelone, joyau roman sur son île entre mer et étang. Vignoble AOC Languedoc, étangs palavasiens, tourisme balnéaire et patrimonial. Tissu TPE commerçants, PME viticoles, artisans, professions libérales. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villeneuve-lès-Maguelone (34). Nous accompagnons TPE commerçantes et artisanales, PME viticoles AOC Languedoc, acteurs du tourisme balnéaire et patrimonial (cathédrale de Maguelone), professions libérales et services aux entreprises du littoral montpelliérain.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villeneuve-lès-Maguelone (34). Nous accompagnons TPE commerçantes et artisanales, PME viticoles AOC Languedoc, acteurs du tourisme balnéaire et patrimonial (cathédrale de Maguelone), professions libérales et services aux entreprises du littoral montpelliérain.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villeneuve-lès-Maguelone (34). Nous accompagnons TPE commerçantes et artisanales, PME viticoles AOC Languedoc, acteurs du tourisme balnéaire et patrimonial (cathédrale de Maguelone), professions libérales et services aux entreprises du littoral montpelliérain.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villeneuve-lès-Maguelone (34). Nous accompagnons TPE commerçantes et artisanales, PME viticoles AOC Languedoc, acteurs du tourisme balnéaire et patrimonial (cathédrale de Maguelone), professions libérales et services aux entreprises du littoral montpelliérain.",
   ecosystemFr:
     "Villeneuve-lès-Maguelone bénéficie d'un positionnement littoral entre Montpellier et Sète, avec la cathédrale de Maguelone (monument historique roman, île entre étang et mer). Vignoble AOC Languedoc réputé, étangs palavasiens classés (biodiversité), tourisme balnéaire estival. Tissu économique de TPE commerçants, PME viticoles, artisans BTP, professions libérales.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const VILLENEUVE_LES_MAGUELONE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Villeneuve-lès-Maguelone ?",
-      a: "Oui, Axion-IA intervient à Villeneuve-lès-Maguelone et sur tout le littoral montpelliérain (Palavas, Pérols, Lattes, Mireval). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Villeneuve-lès-Maguelone ?",
+      a: "Oui, Axion-IA.com intervient à Villeneuve-lès-Maguelone et sur tout le littoral montpelliérain (Palavas, Pérols, Lattes, Mireval). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Proposez-vous un audit IA pour les domaines viticoles AOC Languedoc ?",

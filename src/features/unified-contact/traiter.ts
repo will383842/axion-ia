@@ -32,6 +32,7 @@ import {
   type UnifiedContactType,
 } from "@/lib/schemas/unified-contact-schema";
 import { unifiedContactSchemaHerite } from "./schema-herite";
+import { unifiedContactSchemaEquipe } from "./schema-equipe";
 import { siretNet, siretValide } from "@/features/apporteurs-reseau/etablissement-presentation";
 import { enregistrerDemandePage } from "@/server/equipe/demandes/enregistrer";
 import {
@@ -248,7 +249,7 @@ export async function traiterContactUnifie(
     consent: formData.get("consent") === "true" || formData.get("consent") === "on",
   };
   const parsed = nouveau
-    ? unifiedContactSchema.safeParse({
+    ? (equipe ? unifiedContactSchemaEquipe : unifiedContactSchema).safeParse({
         ...communs,
         civilite: formData.get("civilite") || undefined,
         prenom: formData.get("prenom"),

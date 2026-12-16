@@ -20,6 +20,7 @@
  */
 
 import { Worker, type Job } from "bullmq";
+import { reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
 import { prisma } from "@/lib/prisma";
 import { generate as routerGenerate } from "@/server/content-gen/providers/provider-router";
 import { sanitizeContentGenHtml } from "@/server/content-gen/shared/html-sanitizer";
@@ -182,8 +183,9 @@ async function processJob(job: Job<FactCheckJobPayload>): Promise<void> {
   // Fix 2026-08-15 (C8) — lecture fail-SAFE : état illisible = switch ACTIF.
   const killSwitch = await readKillSwitchFailSafe();
   if (killSwitch.active) {
-    console.log(`[fact-check] kill switch active, skip article ${articleId}`);
-    return;
+    console.log(`[fact-check] kill switch active, report article ${articleId}`);
+    // Constat 4 : report 15 min (un `return` terminait le job sans vérification).
+    return reporterPourCoupeCircuit(job);
   }
 
   // PR 5 — type vérifié AVANT publication par Claude (preuve `factCheckClaudePasse` écrite
@@ -261,8 +263,9 @@ async function processJob(job: Job<FactCheckJobPayload>): Promise<void> {
       `[fact-check] perplexity failed for article ${articleId}:`,
       err instanceof Error ? err.message : String(err),
     );
-    // Soft-fail : on garde factCheckScore null (verra Sprint suivant)
-    return;
+    // Constat 4 : on relance l'erreur (BullMQ réessaie) au lieu de terminer le
+    // job sans vérification ; `factCheckScore` reste null tant qu'aucun essai ne passe.
+    throw err;
   }
 
   const score = computeFactCheckScore(verdicts);

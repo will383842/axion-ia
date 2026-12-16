@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const COULOMMIERS_COPY: VilleCopy = {
   pitchFr:
-    "Coulommiers (77), sous-préfecture de Seine-et-Marne, est un bassin économique structurant de l'est francilien. Tissu de TPE artisanales, PME agroalimentaires, commerces de centre-ville, services aux entreprises et professions libérales. Ville connue pour le Brie de Coulommiers et son marché. Axion-IA accompagne tout le tissu professionnel local.",
+    "Coulommiers (77), sous-préfecture de Seine-et-Marne, est un bassin économique structurant de l'est francilien. Tissu de TPE artisanales, PME agroalimentaires, commerces de centre-ville, services aux entreprises et professions libérales. Ville connue pour le Brie de Coulommiers et son marché. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Coulommiers (77), sous-préfecture de Seine-et-Marne, est un bassin économique structurant de l'est francilien. Tissu de TPE artisanales, PME agroalimentaires, commerces de centre-ville, services aux entreprises et professions libérales. Ville connue pour le Brie de Coulommiers et son marché. Axion-IA accompagne tout le tissu professionnel local.",
+    "Coulommiers (77), sous-préfecture de Seine-et-Marne, est un bassin économique structurant de l'est francilien. Tissu de TPE artisanales, PME agroalimentaires, commerces de centre-ville, services aux entreprises et professions libérales. Ville connue pour le Brie de Coulommiers et son marché. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Coulommiers (77). Nous accompagnons TPE et PME : artisans, PME agroalimentaires, commerçants de centre-ville, services aux entreprises, professions libérales et indépendants du bassin est Seine-et-Marne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Coulommiers (77). Nous accompagnons TPE et PME : artisans, PME agroalimentaires, commerçants de centre-ville, services aux entreprises, professions libérales et indépendants du bassin est Seine-et-Marne. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Coulommiers (77). Nous accompagnons TPE et PME : artisans, PME agroalimentaires, commerçants de centre-ville, services aux entreprises, professions libérales et indépendants du bassin est Seine-et-Marne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Coulommiers (77). Nous accompagnons TPE et PME : artisans, PME agroalimentaires, commerçants de centre-ville, services aux entreprises, professions libérales et indépendants du bassin est Seine-et-Marne. Audit sur place sur mesure.",
   seoHook: "agroalimentaire filière & commerce détail",
   ecosystemFr:
     "Coulommiers, sous-préfecture de Seine-et-Marne, est un pôle structurant de l'est francilien. Tissu économique diversifié : filière agroalimentaire (Brie de Coulommiers), artisanat BTP, commerces de centre-ville, services aux entreprises, professions libérales de santé. Zone d'activités des Musiciens et parc Coutevroult à proximité.",
@@ -48,8 +48,8 @@ export const COULOMMIERS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Coulommiers et dans l'est Seine-et-Marne ?",
-      a: "Oui, Axion-IA intervient à Coulommiers et dans tout l'est Seine-et-Marne (Rebais, La Ferté-sous-Jouarre, Crécy-la-Chapelle, Jouarre). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Coulommiers et dans l'est Seine-et-Marne ?",
+      a: "Oui, Axion-IA.com intervient à Coulommiers et dans tout l'est Seine-et-Marne (Rebais, La Ferté-sous-Jouarre, Crécy-la-Chapelle, Jouarre). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le prix d'un audit IA à Coulommiers ?",
@@ -64,7 +64,7 @@ export const COULOMMIERS_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention sur site demi-journée ou journée, coaching 1-to-1, implémentation IA métier. Cas typiques : automatisation devis, agents IA prise de RDV, gestion stocks, facturation assistée.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Coulommiers ?",
+      q: "Comment se déroule une mission Axion-IA.com à Coulommiers ?",
       a: "Nous intervenons partout en France, sur place ou à distance. Intervention dans vos locaux, atelier pratique avec vos équipes, livraison d'outils configurés.",
     },
   ],

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BISCHHEIM_COPY: VilleCopy = {
   pitchFr:
-    "Bischheim (67), commune de 18 558 habitants en Bas-Rhin, située dans la proche couronne nord de l'Eurométropole de Strasbourg, conjugue zones d'activités, tissu industriel, commerces et services tournés vers la métropole. Tissu TPE/PME industrie, logistique, BTP, commerces, artisans, services aux entreprises. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Bischheim (67), commune de 18 558 habitants en Bas-Rhin, située dans la proche couronne nord de l'Eurométropole de Strasbourg, conjugue zones d'activités, tissu industriel, commerces et services tournés vers la métropole. Tissu TPE/PME industrie, logistique, BTP, commerces, artisans, services aux entreprises. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Bischheim (67), commune de 18 558 habitants en Bas-Rhin, située dans la proche couronne nord de l'Eurométropole de Strasbourg, conjugue zones d'activités, tissu industriel, commerces et services tournés vers la métropole. Tissu TPE/PME industrie, logistique, BTP, commerces, artisans, services aux entreprises. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Bischheim (67), commune de 18 558 habitants en Bas-Rhin, située dans la proche couronne nord de l'Eurométropole de Strasbourg, conjugue zones d'activités, tissu industriel, commerces et services tournés vers la métropole. Tissu TPE/PME industrie, logistique, BTP, commerces, artisans, services aux entreprises. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bischheim (67). Nous accompagnons tous types d'activités : TPE/PME industrie, logistique, BTP, artisans, commerces, professions de services et acteurs des zones d'activités de la proche couronne nord de l'Eurométropole de Strasbourg.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bischheim (67). Nous accompagnons tous types d'activités : TPE/PME industrie, logistique, BTP, artisans, commerces, professions de services et acteurs des zones d'activités de la proche couronne nord de l'Eurométropole de Strasbourg.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bischheim (67). Nous accompagnons tous types d'activités : TPE/PME industrie, logistique, BTP, artisans, commerces, professions de services et acteurs des zones d'activités de la proche couronne nord de l'Eurométropole de Strasbourg.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bischheim (67). Nous accompagnons tous types d'activités : TPE/PME industrie, logistique, BTP, artisans, commerces, professions de services et acteurs des zones d'activités de la proche couronne nord de l'Eurométropole de Strasbourg.",
   ecosystemFr:
     "Bischheim est une commune de la proche couronne nord de l'Eurométropole de Strasbourg, intégrée au tissu économique de l'agglomération alsacienne. Zones d'activités, tissu TPE/PME industrie et logistique, BTP, commerces de proximité, artisanat, services aux entreprises. Bassin de vie tourné vers Strasbourg, le port autonome et la Wantzenau.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const BISCHHEIM_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bischheim ?",
-      a: "Oui, Axion-IA intervient à Bischheim et dans la couronne nord de l'Eurométropole de Strasbourg (Schiltigheim, Hoenheim, Souffelweyersheim, La Wantzenau).",
+      q: "Axion-IA.com intervient-il à Bischheim ?",
+      a: "Oui, Axion-IA.com intervient à Bischheim et dans la couronne nord de l'Eurométropole de Strasbourg (Schiltigheim, Hoenheim, Souffelweyersheim, La Wantzenau).",
     },
     {
       q: "Travaillez-vous avec les TPE/PME industrielles et logistiques ?",

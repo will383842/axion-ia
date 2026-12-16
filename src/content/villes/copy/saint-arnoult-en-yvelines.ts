@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_ARNOULT_EN_YVELINES_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Arnoult-en-Yvelines (78), bourg historique de la vallée de la Rémarde en Hurepoix, carrefour entre Rambouillet et Dourdan au sud des Yvelines. Tissu de TPE artisans, PME agricoles et de services, commerces de bourg, professions libérales et entreprises liées à la ruralité périurbaine. Axion-IA y intervient pour tous types d'activités du sud des Yvelines.",
+    "Saint-Arnoult-en-Yvelines (78), bourg historique de la vallée de la Rémarde en Hurepoix, carrefour entre Rambouillet et Dourdan au sud des Yvelines. Tissu de TPE artisans, PME agricoles et de services, commerces de bourg, professions libérales et entreprises liées à la ruralité périurbaine. Axion-IA.com y intervient pour tous types d'activités du sud des Yvelines.",
   pitchEn:
-    "Saint-Arnoult-en-Yvelines (78), bourg historique de la vallée de la Rémarde en Hurepoix, carrefour entre Rambouillet et Dourdan au sud des Yvelines. Tissu de TPE artisans, PME agricoles et de services, commerces de bourg, professions libérales et entreprises liées à la ruralité périurbaine. Axion-IA y intervient pour tous types d'activités du sud des Yvelines.",
+    "Saint-Arnoult-en-Yvelines (78), bourg historique de la vallée de la Rémarde en Hurepoix, carrefour entre Rambouillet et Dourdan au sud des Yvelines. Tissu de TPE artisans, PME agricoles et de services, commerces de bourg, professions libérales et entreprises liées à la ruralité périurbaine. Axion-IA.com y intervient pour tous types d'activités du sud des Yvelines.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Arnoult-en-Yvelines (78). Nous accompagnons TPE et PME : artisans, commerces de bourg, PME agricoles et de services, professions libérales de ce bourg historique de la vallée de la Rémarde, en Hurepoix. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Arnoult-en-Yvelines (78). Nous accompagnons TPE et PME : artisans, commerces de bourg, PME agricoles et de services, professions libérales de ce bourg historique de la vallée de la Rémarde, en Hurepoix. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Arnoult-en-Yvelines (78). Nous accompagnons TPE et PME : artisans, commerces de bourg, PME agricoles et de services, professions libérales de ce bourg historique de la vallée de la Rémarde, en Hurepoix. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Arnoult-en-Yvelines (78). Nous accompagnons TPE et PME : artisans, commerces de bourg, PME agricoles et de services, professions libérales de ce bourg historique de la vallée de la Rémarde, en Hurepoix. Audit sur place sur mesure.",
   seoHook: "agriculture filières & commerce proximité",
   ecosystemFr:
     "Saint-Arnoult-en-Yvelines est un bourg historique de la vallée de la Rémarde en Hurepoix, carrefour entre Rambouillet et Dourdan. Centre-bourg commerçant avec marché hebdomadaire. Tissu économique : TPE artisans, commerces de proximité, PME agricoles, services aux particuliers, professions libérales. Communes voisines : Rochefort-en-Yvelines, Longvilliers, Ponthévrard, Dourdan, Rambouillet.",
@@ -48,8 +48,8 @@ export const SAINT_ARNOULT_EN_YVELINES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Arnoult-en-Yvelines ?",
-      a: "Oui, Axion-IA intervient à Saint-Arnoult-en-Yvelines et dans tout le sud des Yvelines (Rambouillet, Dourdan, Rochefort-en-Yvelines, Longvilliers). Nos consultants se déplacent sur site ou en visio.",
+      q: "Axion-IA.com intervient-il à Saint-Arnoult-en-Yvelines ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Arnoult-en-Yvelines et dans tout le sud des Yvelines (Rambouillet, Dourdan, Rochefort-en-Yvelines, Longvilliers). Nos consultants se déplacent sur site ou en visio.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Saint-Arnoult-en-Yvelines  ?",

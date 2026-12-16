@@ -20,7 +20,7 @@ const EMAIL_CONTACT = EMAIL_LEGAL.contactEmail;
  * Pied de page v6 — refonte du 2026-11-11 d'après la maquette validée par Williams
  * (`_chantier-entete-pied/maquette-entete-pied.html`).
  *
- * - Quatre colonnes : Nos prestations · Ressources (sorties de l'en-tête) · Axion-IA ·
+ * - Quatre colonnes : Nos prestations · Ressources (sorties de l'en-tête) · Axion-IA.com ·
  *   Informations légales. Les 18 régions sortent des colonnes : une seule ligne
  *   « toutes nos régions » mène au hub `/implantations`.
  * - Fond sable clair (il était mocha sombre) : la palette [d1] ne veut qu'un seul
@@ -99,7 +99,7 @@ export async function Footer() {
     },
   ];
 
-  // Sous-groupe « Carrières » de la colonne Axion-IA : les seuls emplois salariés.
+  // Sous-groupe « Carrières » de la colonne Axion-IA.com : les seuls emplois salariés.
   const careers = {
     title: isFr ? "Carrières" : "Careers",
     items: [{ href: "/carrieres", label: isFr ? "Nos offres d'emploi" : "Our job openings" }],
@@ -214,7 +214,7 @@ export async function Footer() {
               </li>
             ))}
             <li>
-              <a href="/sitemap.xml" className={lienTexteCn}>
+              <a href="/sitemap-index.xml" className={lienTexteCn}>
                 {t("footer.siteMap")}
               </a>
             </li>
@@ -297,7 +297,7 @@ interface FooterColumnProps {
   title: string;
   items: ReadonlyArray<{ href: string; label: string }>;
   // Sous-section optionnelle sous la liste principale (intertitre + liens),
-  // ex. « Carrières » dans la colonne Axion-IA.
+  // ex. « Carrières » dans la colonne Axion-IA.com.
   subgroup?: { title: string; items: ReadonlyArray<{ href: string; label: string }> };
 }
 function FooterColumn({ title, items, subgroup }: FooterColumnProps) {

@@ -8,11 +8,15 @@ import { FormeCategorie } from "./FormeCategorie";
 import { libelleRole } from "./libelle-role";
 import { PastilleCategorie } from "./PastilleCategorie";
 import { CSS_MINI_FICHE } from "./carte-mini-fiche-css";
+import { DISTANCE_FUSION_ACCUEIL, PointsAccueil } from "./PointsAccueil";
 
 const TAILLE_FORME = 16;
 const RAYON_CIBLE = 12;
 const IVOIRE = "var(--color-bg)";
 const MOCHA = "var(--color-mocha)";
+
+const LIEN_LISTE = "text-fg underline underline-offset-2";
+const LIEN_LISTE_ACCUEIL = "text-fg underline underline-offset-2 inline-block py-3";
 
 const hrefParDefaut = (slug: string) => `/fr/equipe/${slug}`;
 
@@ -225,7 +229,13 @@ export function CarteFrance({
   hrefFiche = hrefParDefaut,
   avecDirigeant = false,
   miniFiches = false,
+  pointsEnLiens = false,
 }: {
+  /**
+   * Variante de l'accueil : chaque point est un vrai lien HTML (zone de 44 px, rond bien visible, prénom à côté
+   * sous `SEUIL_ETIQUETTES` personnes), posé par-dessus un fond plus contrasté. Zéro JavaScript.
+   */
+  pointsEnLiens?: boolean;
   /** Interrupteur `equipe.mini_fiche_carte` (lu par la page) : petite fiche au survol, au clavier et au premier appui. */
   miniFiches?: boolean;
   /** Vrai seulement si la ligne facultative du dirigeant porte un lieu (le dirigeant n'a sinon jamais de point). */
@@ -235,7 +245,10 @@ export function CarteFrance({
   villes?: ReadonlyArray<VilleConnue>;
   hrefFiche?: (slug: string) => string;
 }) {
-  const d = preparerCarte(fiches, villes, { avecDirigeant });
+  const d = preparerCarte(fiches, villes, {
+    avecDirigeant,
+    ...(pointsEnLiens ? { distanceFusion: DISTANCE_FUSION_ACCUEIL } : {}),
+  });
   if (d.total === 0) return null;
   const metropole = d.amas.filter((a) => a.outreMer === null);
   const outreMer = d.amas.filter((a) => a.outreMer !== null);
@@ -256,8 +269,8 @@ export function CarteFrance({
       >
         <path
           d={FOND_FRANCE_PATH}
-          fill="var(--color-pep-creme-abricot)"
-          stroke="var(--color-border)"
+          fill={pointsEnLiens ? "var(--color-terracotta-soft)" : "var(--color-pep-creme-abricot)"}
+          stroke={pointsEnLiens ? "var(--color-fg-soft)" : "var(--color-border)"}
           strokeWidth="1.5"
           aria-hidden="true"
         />
@@ -288,21 +301,29 @@ export function CarteFrance({
             ))}
           </g>
         ) : null}
-        {[...metropole, ...outreMer].map((a) => (
-          <PointsDeAmas
-            key={a.ancre + (a.outreMer ?? "")}
-            amas={a}
-            href={hrefFiche}
-            miniFiches={miniFiches}
-          />
-        ))}
+        {pointsEnLiens
+          ? null
+          : [...metropole, ...outreMer].map((a) => (
+              <PointsDeAmas
+                key={a.ancre + (a.outreMer ?? "")}
+                amas={a}
+                href={hrefFiche}
+                miniFiches={miniFiches}
+              />
+            ))}
       </svg>
     </div>
   );
 
   return (
     <div>
-      {miniFiches ? (
+      {pointsEnLiens ? (
+        // Frère du cadre (`overflow-hidden`) : un point au bord n'est jamais rogné. Positions en pourcentage.
+        <div className="relative mx-auto w-full max-w-4xl">
+          {cadre}
+          <PointsAccueil amas={metropole.concat(outreMer)} href={hrefFiche} total={d.total} />
+        </div>
+      ) : miniFiches ? (
         // Le calque HTML est un FRÈRE du cadre (`overflow-hidden`), pas son enfant : la fiche n'est jamais rognée.
         <div className="relative mx-auto w-full max-w-4xl">
           <style>{CSS_MINI_FICHE}</style>
@@ -350,7 +371,10 @@ export function CarteFrance({
                   {v.personnes.map((f, i) => (
                     <span key={f.slug}>
                       {i > 0 ? ", " : ""}
-                      <a href={hrefFiche(f.slug)} className="text-fg underline underline-offset-2">
+                      <a
+                        href={hrefFiche(f.slug)}
+                        className={pointsEnLiens ? LIEN_LISTE_ACCUEIL : LIEN_LISTE}
+                      >
                         {f.nom}
                       </a>
                     </span>

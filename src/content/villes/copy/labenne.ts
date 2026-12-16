@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LABENNE_COPY: VilleCopy = {
   pitchFr:
-    "Labenne (40), commune littorale du sud des Landes dans l'agglomération bayonnaise, se situe entre océan Atlantique et forêt landaise. Tourisme balnéaire, zoo, centre commercial, TPE hébergement/restauration, artisans BTP, commerces, agriculture. Axion-IA y intervient pour tous types d'activités.",
+    "Labenne (40), commune littorale du sud des Landes dans l'agglomération bayonnaise, se situe entre océan Atlantique et forêt landaise. Tourisme balnéaire, zoo, centre commercial, TPE hébergement/restauration, artisans BTP, commerces, agriculture. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Labenne (40), commune littorale du sud des Landes dans l'agglomération bayonnaise, se situe entre océan Atlantique et forêt landaise. Tourisme balnéaire, zoo, centre commercial, TPE hébergement/restauration, artisans BTP, commerces, agriculture. Axion-IA y intervient pour tous types d'activités.",
+    "Labenne (40), commune littorale du sud des Landes dans l'agglomération bayonnaise, se situe entre océan Atlantique et forêt landaise. Tourisme balnéaire, zoo, centre commercial, TPE hébergement/restauration, artisans BTP, commerces, agriculture. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Labenne (40). Nous accompagnons TPE et PME du tourisme balnéaire, hébergeurs, restaurateurs, commerçants de la zone commerciale, artisans BTP, agriculteurs et prestataires de services du sud des Landes.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Labenne (40). Nous accompagnons TPE et PME du tourisme balnéaire, hébergeurs, restaurateurs, commerçants de la zone commerciale, artisans BTP, agriculteurs et prestataires de services du sud des Landes.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Labenne (40). Nous accompagnons TPE et PME du tourisme balnéaire, hébergeurs, restaurateurs, commerçants de la zone commerciale, artisans BTP, agriculteurs et prestataires de services du sud des Landes.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Labenne (40). Nous accompagnons TPE et PME du tourisme balnéaire, hébergeurs, restaurateurs, commerçants de la zone commerciale, artisans BTP, agriculteurs et prestataires de services du sud des Landes.",
   seoHook: "littoral, tourisme & agglo Bayonne",
   ecosystemFr:
     "Labenne est une commune littorale du sud des Landes, entre océan et forêt, intégrée à l'agglomération bayonnaise. La ville dispose d'une plage océane, d'un zoo (Labenne Océan) et d'une zone commerciale active. Tissu TPE tourisme balnéaire, campings, hébergement saisonnier, restauration, artisans BTP, commerces, agriculture. Axe A63 (sortie Labenne) facilite l'accès Bayonne-Dax.",
@@ -48,8 +48,8 @@ export const LABENNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Labenne et le sud des Landes ?",
-      a: "Oui, Axion-IA intervient à Labenne et tout le sud des Landes (Capbreton, Ondres, Tarnos, Saint-Martin-de-Seignanx). Couverture plage, zone commerciale et bourg. Nous nous déplaçons chez vous, partout en France.",
+      q: "Axion-IA.com intervient-il à Labenne et le sud des Landes ?",
+      a: "Oui, Axion-IA.com intervient à Labenne et tout le sud des Landes (Capbreton, Ondres, Tarnos, Saint-Martin-de-Seignanx). Couverture plage, zone commerciale et bourg. Nous nous déplaçons chez vous, partout en France.",
     },
     {
       q: "Proposez-vous des audits IA pour les campings labennais ?",
@@ -64,7 +64,7 @@ export const LABENNE_COPY: VilleCopy = {
       a: "Pour les TPE artisans BTP et restaurateurs à Labenne, audit sur place {{price:audit-flash|flat}}, coaching 1-to-1, intervention formation. Cas typiques : automatisation devis, gestion réservations, classification avis clients, facturation.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Labenne ?",
+      q: "Comment se déroule une mission Axion-IA.com à Labenne ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

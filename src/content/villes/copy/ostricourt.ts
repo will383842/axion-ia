@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const OSTRICOURT_COPY: VilleCopy = {
   pitchFr:
-    "Ostricourt (59), commune de 6 097 habitants dans le Nord (Hauts-de-France), au coeur du bassin minier Nord-Pas-de-Calais (UNESCO), entre Douai et Lens. Tissu TPE artisans BTP et rénovation, PME sous-traitance industrielle, commerces de proximité, logistique et transport routier sur l'axe A1. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Ostricourt (59), commune de 6 097 habitants dans le Nord (Hauts-de-France), au coeur du bassin minier Nord-Pas-de-Calais (UNESCO), entre Douai et Lens. Tissu TPE artisans BTP et rénovation, PME sous-traitance industrielle, commerces de proximité, logistique et transport routier sur l'axe A1. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Ostricourt (59), commune de 6 097 habitants dans le Nord (Hauts-de-France), au coeur du bassin minier Nord-Pas-de-Calais (UNESCO), entre Douai et Lens. Tissu TPE artisans BTP et rénovation, PME sous-traitance industrielle, commerces de proximité, logistique et transport routier sur l'axe A1. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Ostricourt (59), commune de 6 097 habitants dans le Nord (Hauts-de-France), au coeur du bassin minier Nord-Pas-de-Calais (UNESCO), entre Douai et Lens. Tissu TPE artisans BTP et rénovation, PME sous-traitance industrielle, commerces de proximité, logistique et transport routier sur l'axe A1. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ostricourt (59). Nous accompagnons TPE artisans BTP du bassin minier, PME sous-traitance industrielle et logistique, commerçants et indépendants entre Douai et Lens. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ostricourt (59). Nous accompagnons TPE artisans BTP du bassin minier, PME sous-traitance industrielle et logistique, commerçants et indépendants entre Douai et Lens. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ostricourt (59). Nous accompagnons TPE artisans BTP du bassin minier, PME sous-traitance industrielle et logistique, commerçants et indépendants entre Douai et Lens. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ostricourt (59). Nous accompagnons TPE artisans BTP du bassin minier, PME sous-traitance industrielle et logistique, commerçants et indépendants entre Douai et Lens. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   seoHook: "bassin minier nord-pas-de-calais",
   ecosystemFr:
     "Ostricourt est positionnée au coeur du bassin minier Nord-Pas-de-Calais (UNESCO), entre Douai (15 min) et Lens (15 min), sur l'axe autoroutier A1 Paris-Lille. Tissu TPE artisans BTP et rénovation du parc minier, PME sous-traitance industrielle, logistique et transport routier, commerces de proximité. Reconversion économique dynamique avec zones d'activités et pôle logistique.",
@@ -48,8 +48,8 @@ export const OSTRICOURT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Ostricourt et dans le bassin minier ?",
-      a: "Oui, Axion-IA intervient à Ostricourt et dans tout le bassin minier entre Douai et Lens (Hénin-Beaumont, Carvin, Oignies). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Ostricourt et dans le bassin minier ?",
+      a: "Oui, Axion-IA.com intervient à Ostricourt et dans tout le bassin minier entre Douai et Lens (Hénin-Beaumont, Carvin, Oignies). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Ostricourt  ?",
@@ -64,7 +64,7 @@ export const OSTRICOURT_COPY: VilleCopy = {
       a: "Nous proposons audit sur place 4h ({{price:audit-flash|flat}}), interventions sur site demi-journée ou journée, coaching dirigeant 1-to-1 et implémentation clé en main. Automatisation devis, classification photos chantiers, planification interventions.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Ostricourt ?",
+      q: "Comment se déroule une mission Axion-IA.com à Ostricourt ?",
       a: "Nous intervenons partout en France, sur place ou à distance. Ostricourt est au carrefour du bassin minier. Sessions sur site ou en visio selon vos préférences.",
     },
   ],

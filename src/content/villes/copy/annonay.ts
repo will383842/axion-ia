@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ANNONAY_COPY: VilleCopy = {
   pitchFr:
-    "Annonay (07), sous-préfecture de l'Ardèche dans le nord-Ardèche, est le berceau historique des frères Montgolfier (invention de la montgolfière, 1783). Héritage industriel papetier et tanneur. Tissu PME industrielles diversifiées, TPE artisans BTP, commerces, agriculture montagne. Axion-IA opère pour toutes les structures économiques de la commune ardéchoises.",
+    "Annonay (07), sous-préfecture de l'Ardèche dans le nord-Ardèche, est le berceau historique des frères Montgolfier (invention de la montgolfière, 1783). Héritage industriel papetier et tanneur. Tissu PME industrielles diversifiées, TPE artisans BTP, commerces, agriculture montagne. Axion-IA.com opère pour toutes les structures économiques de la commune ardéchoises.",
   pitchEn:
-    "Annonay (07), sous-préfecture de l'Ardèche dans le nord-Ardèche, est le berceau historique des frères Montgolfier (invention de la montgolfière, 1783). Héritage industriel papetier et tanneur. Tissu PME industrielles diversifiées, TPE artisans BTP, commerces, agriculture montagne. Axion-IA opère pour toutes les structures économiques de la commune ardéchoises.",
+    "Annonay (07), sous-préfecture de l'Ardèche dans le nord-Ardèche, est le berceau historique des frères Montgolfier (invention de la montgolfière, 1783). Héritage industriel papetier et tanneur. Tissu PME industrielles diversifiées, TPE artisans BTP, commerces, agriculture montagne. Axion-IA.com opère pour toutes les structures économiques de la commune ardéchoises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Annonay (07). Nous accompagnons tous types d'activités : PME industrielles nord-Ardèche (héritage papetier/tanneur Montgolfier), agriculteurs montagne, TPE artisans BTP, commerçants, indépendants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Annonay (07). Nous accompagnons tous types d'activités : PME industrielles nord-Ardèche (héritage papetier/tanneur Montgolfier), agriculteurs montagne, TPE artisans BTP, commerçants, indépendants et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Annonay (07). Nous accompagnons tous types d'activités : PME industrielles nord-Ardèche (héritage papetier/tanneur Montgolfier), agriculteurs montagne, TPE artisans BTP, commerçants, indépendants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Annonay (07). Nous accompagnons tous types d'activités : PME industrielles nord-Ardèche (héritage papetier/tanneur Montgolfier), agriculteurs montagne, TPE artisans BTP, commerçants, indépendants et services aux entreprises.",
   seoHook: "industrielles & agriculture montagne",
   ecosystemFr:
     "Annonay est la sous-préfecture du nord-Ardèche, berceau des frères Montgolfier (invention montgolfière 1783). Héritage industriel papetier et tanneur (savoir-faire local historique). Tissu PME industrielles diversifiées, agriculture montagne ardéchoise, TPE artisanat BTP, commerces.",
@@ -48,8 +48,8 @@ export const ANNONAY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Annonay et nord-Ardèche ?",
-      a: "Oui. Axion-IA intervient à Annonay et dans tout le nord-Ardèche : Davézieux, Tournon-sur-Rhône et Saint-Marcel-lès-Annonay. Nous intervenons sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Annonay et nord-Ardèche ?",
+      a: "Oui. Axion-IA.com intervient à Annonay et dans tout le nord-Ardèche : Davézieux, Tournon-sur-Rhône et Saint-Marcel-lès-Annonay. Nous intervenons sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles nord-Ardèche ?",

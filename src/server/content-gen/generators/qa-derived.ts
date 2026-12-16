@@ -6,12 +6,12 @@
  * 2. KB retrieve top 6 chunks hybride centré sur la question
  * 3. LLM génère : directAnswer + answerHtml étendu + 3-5 Q/R similaires
  * 4. Assembly bodyHtml : h1 question + faq-answer div + related FAQ + JSON-LD
- * 5. QAPage JSON-LD + Speakable injectés dans bodyHtml (script tag)
+ * 5. JSON-LD Q/R (WebPage + Question) + Speakable injectés dans bodyHtml (script tag)
  * 6. Anti-thin HCU : wordCount ≥ 300 (sinon quality loop)
  *
  * Différences vs blog-from-keywords :
  * - Structure fixée Q/R (pas article long-form)
- * - QAPage JSON-LD embarqué dans bodyHtml (speakable pour AEO/GEO)
+ * - JSON-LD Q/R (WebPage + Question) embarqué dans bodyHtml (speakable pour AEO/GEO)
  * - indexationTier : tier_2_noindex_follow par défaut (modération humaine)
  * - Un seul LLM call (pas de quality loop multi-pass — économie tokens)
  */
@@ -32,6 +32,7 @@ import { checkDoctrine } from "../quality/doctrine-check";
 import { evaluateSoft404 } from "../quality/soft-404-gate";
 import { sanitizeContentGenHtml } from "../shared/html-sanitizer";
 import { parseLlmJson } from "../shared/parse-llm-json";
+import { generateAvecRelance } from "../shared/relance-sortie";
 import { escapeLlmInput, escapeSlugInput } from "../shared/prompt-input-escape";
 import { logStep } from "../shared/generation-log";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
@@ -73,7 +74,7 @@ Produis une page FAQ détaillée en français optimisée AEO/GEO 2026. Règles a
   "qa_derived",
 );
 
-/** Injecte le QAPage JSON-LD + structure Speakable dans le bodyHtml final. */
+/** Injecte le JSON-LD Q/R (WebPage + Question) + structure Speakable dans le bodyHtml final. */
 function buildQABodyHtml(
   question: string,
   directAnswer: string,
@@ -160,6 +161,8 @@ export const qaDerivedGenerator: Generator = {
     // 2. Quality loop (max 2 passes pour Q/R — anti-thin HCU clé ici)
     let iteration = 0;
     let accumulatedCostUsd = 0;
+    // Lot CG-L23 : dernière sortie restée coupée après relances → relecture humaine.
+    let sortieTronquee = false;
     let lastOutput = "";
     type QaDerivedParsed = {
       title: string;
@@ -203,18 +206,23 @@ ${sectionChiffresVerifies()}
         SYSTEM_PROMPT + getIntentPromptAddendum(input.targetSearchIntent) + userPrompt,
       );
 
-      const llmResult = await routerGenerate({
-        jobId: input.jobId,
-        contentType: "qa_derived",
-        role: "text",
-        blogClaudeRole: "court",
-        systemPrompt: SYSTEM_PROMPT + getIntentPromptAddendum(input.targetSearchIntent),
-        userPrompt,
-        maxTokens: 2048,
-        temperature: iteration === 0 ? 0.65 : 0.5,
-      });
+      const llmResult = await generateAvecRelance(
+        routerGenerate,
+        {
+          jobId: input.jobId,
+          contentType: "qa_derived",
+          role: "text",
+          blogClaudeRole: "court",
+          systemPrompt: SYSTEM_PROMPT + getIntentPromptAddendum(input.targetSearchIntent),
+          userPrompt,
+          maxTokens: 2048,
+          temperature: iteration === 0 ? 0.65 : 0.5,
+        },
+        { controleMeta: true, coutDejaEngageUsd: accumulatedCostUsd },
+      );
 
       accumulatedCostUsd += llmResult.costUsd;
+
       lastTokensInput = llmResult.tokensInput;
       lastTokensOutput = llmResult.tokensOutput;
       lastCitations = llmResult.citations ?? [];
@@ -223,6 +231,7 @@ ${sectionChiffresVerifies()}
 
       try {
         parsed = parseLlmJson<QaDerivedParsed>(lastOutput);
+        sortieTronquee = llmResult.tronque === true;
       } catch {
         prevFeedback =
           "La réponse précédente n'était pas du JSON valide. Retourne UNIQUEMENT un objet JSON valide, sans balise markdown.";
@@ -288,7 +297,7 @@ ${sectionChiffresVerifies()}
     const safeAnswerHtml = sanitizeContentGenHtml(parsed.answerHtml ?? "");
     const safeRelatedFaq = (parsed.relatedFaq ?? []).slice(0, 5);
 
-    // 4. Construire bodyHtml final avec QAPage JSON-LD + Speakable
+    // 4. Construire bodyHtml final avec JSON-LD Q/R (WebPage + Question) + Speakable
     // P1-12 — Liens internes injectés après sanitize des composants.
     const finalSlug =
       parsed.slug ??
@@ -385,6 +394,7 @@ ${sectionChiffresVerifies()}
       wordCount,
       readingTimeMinutes,
       totalTokens: lastTokensInput + lastTokensOutput,
+      ...(sortieTronquee ? { sortieTronquee: true } : {}),
       totalCostUsd: accumulatedCostUsd,
       citations: lastCitations,
       promptHash: lastPromptHash,

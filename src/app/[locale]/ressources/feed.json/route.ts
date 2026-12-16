@@ -29,7 +29,7 @@ export async function GET(_req: Request, { params }: RouteContext) {
   const feed = buildJsonFeed({
     items,
     locale: loc,
-    title: `Axion-IA · ${isFr ? "Ressources" : "Resources"} ${locale.toUpperCase()}`,
+    title: `Axion-IA.com · ${isFr ? "Ressources" : "Resources"} ${locale.toUpperCase()}`,
     description: isFr
       ? "Articles, FAQ, cas concrets, glossaire IA, guides."
       : "Articles, FAQ, case studies, AI glossary, guides.",

@@ -96,6 +96,10 @@ import { startVisioWorker } from "./workers/visio-worker";
 import { startOpcoSiroImportWorker } from "./workers/opco-siro-import-worker";
 import { bootRepeatableJobs } from "./queues";
 import { isBullmqDisabled } from "./connection";
+import { ligneJournalCleIndexNow } from "@/lib/indexnow-empreinte";
+
+/** Durée max du drain à l'arrêt (≥ durée réelle d'un job de génération). */
+const DRAIN_TIMEOUT_MS = 10 * 60_000;
 
 async function main() {
   if (isBullmqDisabled()) {
@@ -112,6 +116,10 @@ async function main() {
   console.log(
     `→ Axion-IA · BullMQ workers booting… (Sentry ${sentryPret ? "actif ✓" : "INACTIF — voir le message ci-dessus"})`,
   );
+
+  // Diagnostic de la clé IndexNow (P-bing-1) : empreinte seulement, jamais la clé. Comparée par le
+  // workflow `diagnostic-cle-indexnow.yml` à celle du secret GitHub et du fichier statique.
+  console.log(ligneJournalCleIndexNow(process.env));
 
   const workers = [
     startEmailWorker(),
@@ -310,11 +318,13 @@ async function main() {
   console.log(`✓ ${workers.length} workers running. Cron jobs scheduled.`);
 
   // Graceful shutdown sur SIGTERM/SIGINT (Coolify, Ctrl+C dev).
-  // Sprint 15 fix Fork 1 W3 : timeout drain explicite 25s (Coolify SIGKILL
-  // a 30s par defaut — on garde 5s de marge).
+  // Audit complétude (constat 2) : une génération dure plusieurs minutes ; à 25 s, chaque mise
+  // en ligne tuait les jobs en vol (appel au modèle payé deux fois). Le drain attend maintenant
+  // jusqu'à 10 min. ⚠️ Le délai d'arrêt du conteneur worker dans Coolify doit être AU MOINS
+  // égal (≥ 10 min), sinon Docker tue le processus avant la fin du drain.
   const shutdown = async (signal: string) => {
-    console.log(`\n[worker] ${signal} received, draining (25s max)…`);
-    const drainTimeout = new Promise<void>((resolve) => setTimeout(resolve, 25_000));
+    console.log(`\n[worker] ${signal} received, draining (10 min max)…`);
+    const drainTimeout = new Promise<void>((resolve) => setTimeout(resolve, DRAIN_TIMEOUT_MS));
     const drainAll = Promise.all(workers.map((w) => w.close()));
     await Promise.race([drainAll, drainTimeout]);
     console.log("[worker] shutdown complete.");

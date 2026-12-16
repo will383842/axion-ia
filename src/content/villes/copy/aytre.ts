@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AYTRE_COPY: VilleCopy = {
   pitchFr:
-    "Aytré (17), commune au sud de l'agglomération de La Rochelle en Charente-Maritime, pôle industriel ferroviaire (site Alstom). Tissu de TPE artisans, PME industrielles et sous-traitants ferroviaires, commerces de proximité, services et professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales de l'agglomération rochelaise.",
+    "Aytré (17), commune au sud de l'agglomération de La Rochelle en Charente-Maritime, pôle industriel ferroviaire (site Alstom). Tissu de TPE artisans, PME industrielles et sous-traitants ferroviaires, commerces de proximité, services et professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales de l'agglomération rochelaise.",
   pitchEn:
-    "Aytré (17), commune au sud de l'agglomération de La Rochelle en Charente-Maritime, pôle industriel ferroviaire (site Alstom). Tissu de TPE artisans, PME industrielles et sous-traitants ferroviaires, commerces de proximité, services et professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales de l'agglomération rochelaise.",
+    "Aytré (17), commune au sud de l'agglomération de La Rochelle en Charente-Maritime, pôle industriel ferroviaire (site Alstom). Tissu de TPE artisans, PME industrielles et sous-traitants ferroviaires, commerces de proximité, services et professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales de l'agglomération rochelaise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aytré (17). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles et sous-traitants ferroviaires, commerçants, professions libérales et indépendants de cette commune industrielle de l'agglomération de La Rochelle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aytré (17). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles et sous-traitants ferroviaires, commerçants, professions libérales et indépendants de cette commune industrielle de l'agglomération de La Rochelle.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aytré (17). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles et sous-traitants ferroviaires, commerçants, professions libérales et indépendants de cette commune industrielle de l'agglomération de La Rochelle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aytré (17). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles et sous-traitants ferroviaires, commerçants, professions libérales et indépendants de cette commune industrielle de l'agglomération de La Rochelle.",
   seoHook: "industrie ferroviaire & industrielles",
   ecosystemFr:
     "Aytré est une commune industrielle de l'agglomération de La Rochelle, connue pour son site Alstom (construction de TGV et trains régionaux). PME industrielles et sous-traitants ferroviaires, TPE artisans BTP, commerces de proximité, professions libérales. Accès plage (Plage d'Aytré-Plage du Platin) et littoral.",
@@ -48,8 +48,8 @@ export const AYTRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Aytré et dans l'agglomération de La Rochelle ?",
-      a: "Oui, Axion-IA intervient à Aytré et toute l'agglomération de La Rochelle (Périgny, Lagord, Dompierre-sur-Mer, Nieul-sur-Mer).",
+      q: "Axion-IA.com intervient-il à Aytré et dans l'agglomération de La Rochelle ?",
+      a: "Oui, Axion-IA.com intervient à Aytré et toute l'agglomération de La Rochelle (Périgny, Lagord, Dompierre-sur-Mer, Nieul-sur-Mer).",
     },
     {
       q: "Quels services IA pour les entreprises ferroviaires à Aytré ?",

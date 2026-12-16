@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const QUETIGNY_COPY: VilleCopy = {
   pitchFr:
-    "Quetigny (21), commune dynamique à l'est de Dijon, concentre un pôle commercial majeur et des zones d'activités denses. Tissu économique mixte : grande distribution, TPE/PME commerce et services, artisanat, restauration. Axion-IA y intervient pour tous types d'activités du bassin est-dijonnais.",
+    "Quetigny (21), commune dynamique à l'est de Dijon, concentre un pôle commercial majeur et des zones d'activités denses. Tissu économique mixte : grande distribution, TPE/PME commerce et services, artisanat, restauration. Axion-IA.com y intervient pour tous types d'activités du bassin est-dijonnais.",
   pitchEn:
-    "Quetigny (21), commune dynamique à l'est de Dijon, concentre un pôle commercial majeur et des zones d'activités denses. Tissu économique mixte : grande distribution, TPE/PME commerce et services, artisanat, restauration. Axion-IA y intervient pour tous types d'activités du bassin est-dijonnais.",
+    "Quetigny (21), commune dynamique à l'est de Dijon, concentre un pôle commercial majeur et des zones d'activités denses. Tissu économique mixte : grande distribution, TPE/PME commerce et services, artisanat, restauration. Axion-IA.com y intervient pour tous types d'activités du bassin est-dijonnais.",
   seoHook: "commerce, services & zones d'activités",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quetigny (21). Nous accompagnons TPE, PME et commerçants du pôle commercial est-dijonnais : distribution, restauration, services aux entreprises, artisanat. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quetigny (21). Nous accompagnons TPE, PME et commerçants du pôle commercial est-dijonnais : distribution, restauration, services aux entreprises, artisanat. Audit sur place sur mesure, démarrage sous 5 jours.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quetigny (21). Nous accompagnons TPE, PME et commerçants du pôle commercial est-dijonnais : distribution, restauration, services aux entreprises, artisanat. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quetigny (21). Nous accompagnons TPE, PME et commerçants du pôle commercial est-dijonnais : distribution, restauration, services aux entreprises, artisanat. Audit sur place sur mesure, démarrage sous 5 jours.",
   ecosystemFr:
     "Quetigny est un pôle commercial et économique majeur de l'est dijonnais. Son centre commercial et ses zones d'activités attirent un tissu dense de TPE/PME : grande distribution, commerce spécialisé, restauration, services aux entreprises, artisanat. Commune limitrophe de Chevigny-Saint-Sauveur, bien desservie par le réseau Divia et l'A39.",
   ecosystemEn:
@@ -48,12 +48,12 @@ export const QUETIGNY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Quetigny et dans l'est dijonnais ?",
-      a: "Oui, Axion-IA intervient à Quetigny et dans tout le bassin est de Dijon (Chevigny-Saint-Sauveur, Saint-Apollinaire, Crimolois). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Quetigny et dans l'est dijonnais ?",
+      a: "Oui, Axion-IA.com intervient à Quetigny et dans tout le bassin est de Dijon (Chevigny-Saint-Sauveur, Saint-Apollinaire, Crimolois). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Quetigny  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME quetignois, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME quetignois, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
     },
     {
       q: "Accompagnez-vous les commerçants et restaurateurs de Quetigny ?",
@@ -64,7 +64,7 @@ export const QUETIGNY_COPY: VilleCopy = {
       a: "Pour les PME des zones d'activités de Quetigny, nous proposons Audit sur place {{price:audit-flash|flat}}, intervention formation équipe, implémentation sur mesure. Cas typiques : CRM augmenté, automatisation facturation, agents IA service client, gestion documentaire IA.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Quetigny ?",
+      q: "Comment se déroule une mission Axion-IA.com à Quetigny ?",
       a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Quetigny ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
     },
   ],

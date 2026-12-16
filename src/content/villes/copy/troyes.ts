@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const TROYES_COPY: VilleCopy = {
   pitchFr:
-    "Troyes (10), préfecture de l'Aube, est la capitale historique de la bonneterie et de la maille, un héritage textile qui en a fait la patrie des magasins d'usine. Sa cité médiévale à pans de bois, son cœur en forme de bouchon de champagne et la proximité du vignoble champenois de l'Aube façonnent une identité forte, complétée par l'agroalimentaire et la logistique. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME auboises dans une adoption concrète et utile de l'intelligence artificielle.",
+    "Troyes (10), préfecture de l'Aube, est la capitale historique de la bonneterie et de la maille, un héritage textile qui en a fait la patrie des magasins d'usine. Sa cité médiévale à pans de bois, son cœur en forme de bouchon de champagne et la proximité du vignoble champenois de l'Aube façonnent une identité forte, complétée par l'agroalimentaire et la logistique. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME auboises dans une adoption concrète et utile de l'intelligence artificielle.",
   pitchEn:
-    "Troyes (10), préfecture de l'Aube, est la capitale historique de la bonneterie et de la maille, un héritage textile qui en a fait la patrie des magasins d'usine. Sa cité médiévale à pans de bois, son cœur en forme de bouchon de champagne et la proximité du vignoble champenois de l'Aube façonnent une identité forte, complétée par l'agroalimentaire et la logistique. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME auboises dans une adoption concrète et utile de l'intelligence artificielle.",
+    "Troyes (10), préfecture de l'Aube, est la capitale historique de la bonneterie et de la maille, un héritage textile qui en a fait la patrie des magasins d'usine. Sa cité médiévale à pans de bois, son cœur en forme de bouchon de champagne et la proximité du vignoble champenois de l'Aube façonnent une identité forte, complétée par l'agroalimentaire et la logistique. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME auboises dans une adoption concrète et utile de l'intelligence artificielle.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Troyes et dans l'Aube. Nous accompagnons en priorité les TPE puis les PME : héritières de la bonneterie et acteurs du textile et des magasins d'usine, producteurs et négociants de champagne de l'Aube, transformateurs agroalimentaires, commerces du centre médiéval, artisans et services. Nos missions couvrent l'audit du potentiel IA, l'automatisation des tâches administratives et commerciales, et l'accompagnement individuel des dirigeants, avec des livrables concrets et des tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Troyes et dans l'Aube. Nous accompagnons en priorité les TPE puis les PME : héritières de la bonneterie et acteurs du textile et des magasins d'usine, producteurs et négociants de champagne de l'Aube, transformateurs agroalimentaires, commerces du centre médiéval, artisans et services. Nos missions couvrent l'audit du potentiel IA, l'automatisation des tâches administratives et commerciales, et l'accompagnement individuel des dirigeants, avec des livrables concrets et des tarifs publics.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Troyes et dans l'Aube. Nous accompagnons en priorité les TPE puis les PME : héritières de la bonneterie et acteurs du textile et des magasins d'usine, producteurs et négociants de champagne de l'Aube, transformateurs agroalimentaires, commerces du centre médiéval, artisans et services. Nos missions couvrent l'audit du potentiel IA, l'automatisation des tâches administratives et commerciales, et l'accompagnement individuel des dirigeants, avec des livrables concrets et des tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Troyes et dans l'Aube. Nous accompagnons en priorité les TPE puis les PME : héritières de la bonneterie et acteurs du textile et des magasins d'usine, producteurs et négociants de champagne de l'Aube, transformateurs agroalimentaires, commerces du centre médiéval, artisans et services. Nos missions couvrent l'audit du potentiel IA, l'automatisation des tâches administratives et commerciales, et l'accompagnement individuel des dirigeants, avec des livrables concrets et des tarifs publics.",
   seoHook: "textile, magasins d'usine & champagne",
   ecosystemFr:
     "Troyes doit sa renommée à la bonneterie et à la maille, dont l'héritage perdure à travers les marques de prêt-à-porter et le concept des magasins d'usine qui attirent une clientèle nationale. La proximité du vignoble champenois de l'Aube soutient une filière de producteurs et de négociants, tandis que l'agroalimentaire et la logistique structurent une part de l'emploi. Le centre médiéval à pans de bois nourrit un tourisme et un commerce de proximité dynamiques. Sur ce tissu de TPE et PME, l'IA peut automatiser la gestion des stocks, le e-commerce et la relation client.",
@@ -53,7 +53,7 @@ export const TROYES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Troyes (10), capitale historique de la bonneterie et de la maille, est le berceau de marques textiles nées sur place — Petit Bateau (fondée à Troyes en 1893), Lacoste via le façonnier Devanlay, Absorba — devenues la première capitale européenne des magasins d'usine, dont le McArthurGlen Designer Outlet de Pont-Sainte-Marie qui attire chaque année des millions de visiteurs. Autour, le Parc logistique de l'Aube aligne ses entrepôts e-commerce le long de l'A5, la Technopole de l'Aube en Champagne incube ses start-up et l'Université de Technologie de Troyes (UTT) travaille la cybersécurité, le big data et la supply chain. Axion-IA conçoit pour ce tissu des sites web et plateformes SaaS augmentés par l'IA — catalogues, boutiques outlet, portails de préparation de commandes — hébergés en Europe, sans verrou éditeur.",
+        hero: "Troyes (10), capitale historique de la bonneterie et de la maille, est le berceau de marques textiles nées sur place — Petit Bateau (fondée à Troyes en 1893), Lacoste via le façonnier Devanlay, Absorba — devenues la première capitale européenne des magasins d'usine, dont le McArthurGlen Designer Outlet de Pont-Sainte-Marie qui attire chaque année des millions de visiteurs. Autour, le Parc logistique de l'Aube aligne ses entrepôts e-commerce le long de l'A5, la Technopole de l'Aube en Champagne incube ses start-up et l'Université de Technologie de Troyes (UTT) travaille la cybersécurité, le big data et la supply chain. Axion-IA.com conçoit pour ce tissu des sites web et plateformes SaaS augmentés par l'IA — catalogues, boutiques outlet, portails de préparation de commandes — hébergés en Europe, sans verrou éditeur.",
         whyHere: [
           "Capitale des magasins d'usine : nous concevons des boutiques en ligne et catalogues pour les marques héritières de la maille troyenne (Petit Bateau, Lacoste/Devanlay, Absorba) et les enseignes de l'écosystème McArthurGlen, avec recherche sémantique produit, fiches générées par IA et gestion fine des fins de série.",
           "Logistique e-commerce dense : le Parc logistique de l'Aube (~600 000 m² le long de l'A5, embranché fer, préparation de commandes e-commerce) appelle des portails de suivi, des API d'expédition et des assistants IA pour les flux outlet et les transformateurs comme Cémoi.",
@@ -84,7 +84,7 @@ export const TROYES_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne et passation",
             detail:
-              "Tests sur vos vraies données, optimisation des Web Vitals, mise en ligne et formation de vos équipes troyennes. Documentation remise : vous gardez la main sur le code et les modèles, sans dépendance Axion-IA.",
+              "Tests sur vos vraies données, optimisation des Web Vitals, mise en ligne et formation de vos équipes troyennes. Documentation remise : vous gardez la main sur le code et les modèles, sans dépendance Axion-IA.com.",
           },
         ],
         pricing: [
@@ -139,7 +139,7 @@ export const TROYES_COPY: VilleCopy = {
           "Devis à partir de 24-48 h selon la complexité, périmètre et tarifs définis avant signature. Conception UX/UI et mobile, développement e-commerce multi-CMS et fonctionnalités IA (recherche sémantique, chatbot RAG, génération de fiches) inclus selon le palier retenu. Hébergement en Europe par défaut, conformité RGPD et AI Act, DPO sur demande. Aucun verrou éditeur : code, modèles et contenus restent votre propriété, repris en interne ou par tout intégrateur après la mission. Optimisation des Web Vitals et formation de vos équipes troyennes incluses.",
       },
       en: {
-        hero: "Troyes (10), the historic capital of knitwear and hosiery, is the birthplace of textile brands born locally — Petit Bateau (founded in Troyes in 1893), Lacoste through the manufacturer Devanlay, Absorba — and grew into Europe's leading factory-outlet capital, home to the McArthurGlen Designer Outlet in Pont-Sainte-Marie that draws millions of visitors each year. Around it, the Parc logistique de l'Aube lines its e-commerce warehouses along the A5, the Technopole de l'Aube en Champagne incubates its start-ups, and the Université de Technologie de Troyes (UTT) works on cybersecurity, big data and supply chain. Axion-IA designs AI-augmented websites and SaaS platforms for this fabric — catalogues, outlet stores, order-fulfilment portals — hosted in Europe, with no vendor lock-in.",
+        hero: "Troyes (10), the historic capital of knitwear and hosiery, is the birthplace of textile brands born locally — Petit Bateau (founded in Troyes in 1893), Lacoste through the manufacturer Devanlay, Absorba — and grew into Europe's leading factory-outlet capital, home to the McArthurGlen Designer Outlet in Pont-Sainte-Marie that draws millions of visitors each year. Around it, the Parc logistique de l'Aube lines its e-commerce warehouses along the A5, the Technopole de l'Aube en Champagne incubates its start-ups, and the Université de Technologie de Troyes (UTT) works on cybersecurity, big data and supply chain. Axion-IA.com designs AI-augmented websites and SaaS platforms for this fabric — catalogues, outlet stores, order-fulfilment portals — hosted in Europe, with no vendor lock-in.",
         whyHere: [
           "Factory-outlet capital: we build online stores and catalogues for brands descended from Troyes knitwear (Petit Bateau, Lacoste/Devanlay, Absorba) and McArthurGlen ecosystem retailers, with semantic product search, AI-generated product sheets and fine end-of-line stock management.",
           "Dense e-commerce logistics: the Parc logistique de l'Aube (~600,000 m² along the A5, rail-connected, e-commerce order preparation) calls for tracking portals, shipping APIs and AI assistants for outlet flows and processors such as Cémoi.",
@@ -170,7 +170,7 @@ export const TROYES_COPY: VilleCopy = {
           {
             step: "Acceptance, go-live and handover",
             detail:
-              "Testing on your real data, Web Vitals optimization, go-live and training of your Troyes teams. Documentation handed over: you keep control of the code and models, with no Axion-IA dependency.",
+              "Testing on your real data, Web Vitals optimization, go-live and training of your Troyes teams. Documentation handed over: you keep control of the code and models, with no Axion-IA.com dependency.",
           },
         ],
         pricing: [
@@ -229,8 +229,8 @@ export const TROYES_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Troyes et dans l'Aube ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Troyes, Saint-André-les-Vergers, Romilly-sur-Seine et tout le département. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Troyes et dans l'Aube ?",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME de Troyes, Saint-André-les-Vergers, Romilly-sur-Seine et tout le département. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les acteurs du textile et des magasins d'usine ?",
@@ -245,7 +245,7 @@ export const TROYES_COPY: VilleCopy = {
       a: "Audit sur place pour cadrer les priorités, intervention d'une journée pour rendre vos équipes autonomes, et coaching individuel des dirigeants. Tous nos tarifs sont publics et transparents.",
     },
     {
-      q: "Comment Axion-IA garantit-il la conformité RGPD à Troyes ?",
+      q: "Comment Axion-IA.com garantit-il la conformité RGPD à Troyes ?",
       a: "Chaque mission respecte le RGPD et l'AI Act européen : minimisation des données, hébergement maîtrisé et absence de dépendance technologique imposée à vos équipes.",
     },
   ],

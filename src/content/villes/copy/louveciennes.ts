@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LOUVECIENNES_COPY: VilleCopy = {
   pitchFr:
-    "Louveciennes (78), commune résidentielle de prestige des Yvelines, entre Bougival et Marly-le-Roi, célèbre pour son aqueduc historique et son patrimoine impressionniste (Pissarro, Sisley). Tissu de TPE artisans, professions libérales haut de gamme, PME tertiaires, consultants et commerces de proximité. Axion-IA y intervient pour tous types d'activités de l'ouest parisien.",
+    "Louveciennes (78), commune résidentielle de prestige des Yvelines, entre Bougival et Marly-le-Roi, célèbre pour son aqueduc historique et son patrimoine impressionniste (Pissarro, Sisley). Tissu de TPE artisans, professions libérales haut de gamme, PME tertiaires, consultants et commerces de proximité. Axion-IA.com y intervient pour tous types d'activités de l'ouest parisien.",
   pitchEn:
-    "Louveciennes (78), commune résidentielle de prestige des Yvelines, entre Bougival et Marly-le-Roi, célèbre pour son aqueduc historique et son patrimoine impressionniste (Pissarro, Sisley). Tissu de TPE artisans, professions libérales haut de gamme, PME tertiaires, consultants et commerces de proximité. Axion-IA y intervient pour tous types d'activités de l'ouest parisien.",
+    "Louveciennes (78), commune résidentielle de prestige des Yvelines, entre Bougival et Marly-le-Roi, célèbre pour son aqueduc historique et son patrimoine impressionniste (Pissarro, Sisley). Tissu de TPE artisans, professions libérales haut de gamme, PME tertiaires, consultants et commerces de proximité. Axion-IA.com y intervient pour tous types d'activités de l'ouest parisien.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Louveciennes (78). Nous accompagnons TPE et PME : professions libérales, consultants, PME tertiaires, artisans et commerçants de cette commune résidentielle de prestige de l'ouest parisien, entre Bougival et Marly-le-Roi. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Louveciennes (78). Nous accompagnons TPE et PME : professions libérales, consultants, PME tertiaires, artisans et commerçants de cette commune résidentielle de prestige de l'ouest parisien, entre Bougival et Marly-le-Roi. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Louveciennes (78). Nous accompagnons TPE et PME : professions libérales, consultants, PME tertiaires, artisans et commerçants de cette commune résidentielle de prestige de l'ouest parisien, entre Bougival et Marly-le-Roi. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Louveciennes (78). Nous accompagnons TPE et PME : professions libérales, consultants, PME tertiaires, artisans et commerçants de cette commune résidentielle de prestige de l'ouest parisien, entre Bougival et Marly-le-Roi. Audit sur place sur mesure.",
   seoHook: "professions libérales & conseil services",
   ecosystemFr:
     "Louveciennes est une commune résidentielle haut de gamme de l'ouest des Yvelines, entre Bougival et Marly-le-Roi. Aqueduc historique de Louveciennes et patrimoine impressionniste (Pissarro, Sisley). Tissu économique : professions libérales (juridique, santé, patrimoine), PME tertiaires et cabinets conseil, TPE artisans, commerces de village, consultants indépendants. Communes voisines : Bougival, Marly-le-Roi, Le Pecq, La Celle-Saint-Cloud, Vaucresson.",
@@ -48,8 +48,8 @@ export const LOUVECIENNES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Louveciennes dans les Yvelines ?",
-      a: "Oui, Axion-IA intervient à Louveciennes et dans tout l'ouest des Yvelines (Bougival, Marly-le-Roi, Le Pecq, La Celle-Saint-Cloud, Vaucresson). Nos consultants se déplacent sur site ou en visio.",
+      q: "Axion-IA.com intervient-il à Louveciennes dans les Yvelines ?",
+      a: "Oui, Axion-IA.com intervient à Louveciennes et dans tout l'ouest des Yvelines (Bougival, Marly-le-Roi, Le Pecq, La Celle-Saint-Cloud, Vaucresson). Nos consultants se déplacent sur site ou en visio.",
     },
     {
       q: "Quel est le prix d'un audit IA à Louveciennes ?",

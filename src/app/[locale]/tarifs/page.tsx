@@ -75,8 +75,8 @@ function libelleSurDevisEcrit(locale: "fr" | "en"): string {
 
 function titreMeta(isFr: boolean): string {
   return isFr
-    ? "Tarifs Axion-IA · La Journée IA, le reste sur devis écrit"
-    : "Axion-IA pricing · the AI Day, everything else on quote";
+    ? "Tarifs Axion-IA.com · La Journée IA, le reste sur devis écrit"
+    : "Axion-IA.com pricing · the AI Day, everything else on quote";
 }
 
 function descriptionMeta(isFr: boolean): string {
@@ -320,7 +320,7 @@ export default async function PricingPage({ params }: Props) {
   const itemListJsonLd = buildItemListJsonLd({
     locale: loc,
     path: "/tarifs",
-    name: isFr ? "Catalogue tarifaire Axion-IA" : "Axion-IA pricing catalogue",
+    name: isFr ? "Catalogue tarifaire Axion-IA.com" : "Axion-IA.com pricing catalogue",
     items: [
       {
         url: `${SITE_URL}/${loc}${CHEMIN_JOURNEE_IA}`,

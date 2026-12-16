@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const ROANNE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Roanne (Loire, 35 409 habitants en 2023), troisième ville du département après Saint-Étienne et Saint-Chamond et sous-préfecture aux côtés de Montbrison. Ville centre de Roannais Agglomération (81 364 habitants sur 15 communes), Roanne s'appuie sur un tissu industriel mécanique et textile, une activité commerciale de centre-ville et un écosystème PME dense. Notre cabinet conçoit du code IA sur mesure, sans no-code, adapté aux contraintes d'une ville à l'heure de Lyon, Saint-Étienne et Clermont-Ferrand.",
+    "Axion-IA.com accompagne les TPE et PME de Roanne (Loire, 35 409 habitants en 2023), troisième ville du département après Saint-Étienne et Saint-Chamond et sous-préfecture aux côtés de Montbrison. Ville centre de Roannais Agglomération (81 364 habitants sur 15 communes), Roanne s'appuie sur un tissu industriel mécanique et textile, une activité commerciale de centre-ville et un écosystème PME dense. Notre cabinet conçoit du code IA sur mesure, sans no-code, adapté aux contraintes d'une ville à l'heure de Lyon, Saint-Étienne et Clermont-Ferrand.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Roanne (Loire, 35 409 habitants en 2023), troisième ville du département après Saint-Étienne et Saint-Chamond et sous-préfecture aux côtés de Montbrison. Ville centre de Roannais Agglomération (81 364 habitants sur 15 communes), Roanne s'appuie sur un tissu industriel mécanique et textile, une activité commerciale de centre-ville et un écosystème PME dense. Notre cabinet conçoit du code IA sur mesure, sans no-code, adapté aux contraintes d'une ville à l'heure de Lyon, Saint-Étienne et Clermont-Ferrand.",
+    "Axion-IA.com accompagne les TPE et PME de Roanne (Loire, 35 409 habitants en 2023), troisième ville du département après Saint-Étienne et Saint-Chamond et sous-préfecture aux côtés de Montbrison. Ville centre de Roannais Agglomération (81 364 habitants sur 15 communes), Roanne s'appuie sur un tissu industriel mécanique et textile, une activité commerciale de centre-ville et un écosystème PME dense. Notre cabinet conçoit du code IA sur mesure, sans no-code, adapté aux contraintes d'une ville à l'heure de Lyon, Saint-Étienne et Clermont-Ferrand.",
   directAnswerFr:
-    "Axion-IA se déplace à Roanne pour accompagner en priorité les TPE et PME, puis les ETI, dans la conception de solutions IA codées sur mesure. Roanne, sous-préfecture de la Loire et ville centre de Roannais Agglomération, héberge un tissu industriel (mécanique, textile), commercial (centre-ville et zones périphériques) et tertiaire structuré autour des PME. Nos prestations (Audit sur place {{price:audit-flash|flat}}, interventions, implémentation, sessions un-à-un) sont calibrées pour les acteurs locaux installés à Roanne ou dans les communes voisines de Mably, Riorges, Le Coteau, Villerest ou Commelle-Vernay.",
+    "Axion-IA.com se déplace à Roanne pour accompagner en priorité les TPE et PME, puis les ETI, dans la conception de solutions IA codées sur mesure. Roanne, sous-préfecture de la Loire et ville centre de Roannais Agglomération, héberge un tissu industriel (mécanique, textile), commercial (centre-ville et zones périphériques) et tertiaire structuré autour des PME. Nos prestations (Audit sur place {{price:audit-flash|flat}}, interventions, implémentation, sessions un-à-un) sont calibrées pour les acteurs locaux installés à Roanne ou dans les communes voisines de Mably, Riorges, Le Coteau, Villerest ou Commelle-Vernay.",
   directAnswerEn:
-    "Axion-IA se déplace à Roanne pour accompagner en priorité les TPE et PME, puis les ETI, dans la conception de solutions IA codées sur mesure. Roanne, sous-préfecture de la Loire et ville centre de Roannais Agglomération, héberge un tissu industriel (mécanique, textile), commercial (centre-ville et zones périphériques) et tertiaire structuré autour des PME. Nos prestations (Audit sur place {{price:audit-flash|flat}}, interventions, implémentation, sessions un-à-un) sont calibrées pour les acteurs locaux installés à Roanne ou dans les communes voisines de Mably, Riorges, Le Coteau, Villerest ou Commelle-Vernay.",
+    "Axion-IA.com se déplace à Roanne pour accompagner en priorité les TPE et PME, puis les ETI, dans la conception de solutions IA codées sur mesure. Roanne, sous-préfecture de la Loire et ville centre de Roannais Agglomération, héberge un tissu industriel (mécanique, textile), commercial (centre-ville et zones périphériques) et tertiaire structuré autour des PME. Nos prestations (Audit sur place {{price:audit-flash|flat}}, interventions, implémentation, sessions un-à-un) sont calibrées pour les acteurs locaux installés à Roanne ou dans les communes voisines de Mably, Riorges, Le Coteau, Villerest ou Commelle-Vernay.",
   seoHook: "mécanique, textile & commerce ligérien",
   ecosystemFr:
     "Roanne, troisième ville de la Loire, structure son économie autour de l'industrie mécanique, du textile (héritage historique), du commerce de centre-ville et des services aux entreprises. Sous-préfecture et ville centre de Roannais Agglomération, la commune a hérité d'un passé portuaire fluvial (port sur la Loire, transit charbon et textiles jusqu'en 1992) qui a laissé place à un tissu PME industriel et tertiaire. L'aire urbaine couvre 81 364 habitants sur 15 communes, dont Mably, Riorges, Le Coteau, Villerest et Commelle-Vernay.",
@@ -51,7 +51,7 @@ export const ROANNE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Roanne, sous-préfecture de la Loire et ville centre de Roannais Agglomération (~81 000 habitants, 15 communes), concentre une économie de production rare : l'usine d'armement KNDS France (ex-Nexter, véhicules blindés de combat), l'usine Michelin de pneumatiques premium pour l'automobile de luxe, le 2e bassin français de la maille et du tricotage (Garnier Thiebaut, Carré Blanc, Griffon), une triade gastronomique mondiale (Troisgros, Pralus, Révillon) et une filière agroalimentaire dense (SICAREV, Mademoiselle Desserts, Refresco). Axion-IA conçoit sur place des sites web et plateformes SaaS augmentés par l'IA pour ces acteurs — du site e-commerce d'une marque de maille au portail B2B d'un sous-traitant mécanique de l'ECOPARC Bonvert — en code propriétaire, hébergé en UE et conforme RGPD.",
+        hero: "Roanne, sous-préfecture de la Loire et ville centre de Roannais Agglomération (~81 000 habitants, 15 communes), concentre une économie de production rare : l'usine d'armement KNDS France (ex-Nexter, véhicules blindés de combat), l'usine Michelin de pneumatiques premium pour l'automobile de luxe, le 2e bassin français de la maille et du tricotage (Garnier Thiebaut, Carré Blanc, Griffon), une triade gastronomique mondiale (Troisgros, Pralus, Révillon) et une filière agroalimentaire dense (SICAREV, Mademoiselle Desserts, Refresco). Axion-IA.com conçoit sur place des sites web et plateformes SaaS augmentés par l'IA pour ces acteurs — du site e-commerce d'une marque de maille au portail B2B d'un sous-traitant mécanique de l'ECOPARC Bonvert — en code propriétaire, hébergé en UE et conforme RGPD.",
         whyHere: [
           "Le bassin roannais est un territoire de marques produit : les maisons de maille et de linge (Garnier Thiebaut, Carré Blanc, Griffon) et la gastronomie de réputation mondiale (Maison Troisgros, Pralus, Révillon) ont besoin de vitrines e-commerce multilingues, de catalogues riches et de réservation en ligne — terrains naturels pour des sites IA-native (recherche sémantique, recommandation, génération de fiches produit).",
           "L'industrie lourde locale — KNDS France (blindés), l'usine Michelin (pneus premium), les sous-traitants de haute mécanique de l'ECOPARC Bonvert à Mably (Flex, MGA Technologies, Teleflow) — appelle des portails B2B, des configurateurs et des SaaS internes de suivi de production et de qualification d'appels d'offres, codés sur mesure et maîtrisés en interne.",
@@ -137,7 +137,7 @@ export const ROANNE_COPY: VilleCopy = {
           "Devis à partir de 24-48 h selon la complexité, kick-off sur site à Roanne. Nous concevons en code propriétaire (UX/UI, mobile, e-commerce multi-CMS et IA), sans no-code ni dépendance à une plateforme tierce : vous gardez la pleine propriété du code, des données et des modèles, maintenables en interne ou par tout prestataire du bassin roannais. Hébergement en Union européenne par défaut et conformité RGPD intégrée dès la conception (minimisation, traçabilité, clauses conformes au droit européen).",
       },
       en: {
-        hero: "Roanne, sub-prefecture of the Loire and central town of Roannais Agglomération (~81,000 inhabitants, 15 communes), concentrates a rare production economy: the KNDS France defence plant (ex-Nexter, armoured combat vehicles), the Michelin factory producing premium tyres for luxury cars, France's 2nd knitting and knitwear basin (Garnier Thiebaut, Carré Blanc, Griffon), a world-class gastronomic trio (Troisgros, Pralus, Révillon) and a dense agri-food sector (SICAREV, Mademoiselle Desserts, Refresco). Axion-IA designs AI-augmented websites and SaaS platforms on site for these players — from a knitwear brand's e-commerce store to the B2B portal of a mechanical subcontractor at ECOPARC Bonvert — in proprietary code, EU-hosted and GDPR-compliant.",
+        hero: "Roanne, sub-prefecture of the Loire and central town of Roannais Agglomération (~81,000 inhabitants, 15 communes), concentrates a rare production economy: the KNDS France defence plant (ex-Nexter, armoured combat vehicles), the Michelin factory producing premium tyres for luxury cars, France's 2nd knitting and knitwear basin (Garnier Thiebaut, Carré Blanc, Griffon), a world-class gastronomic trio (Troisgros, Pralus, Révillon) and a dense agri-food sector (SICAREV, Mademoiselle Desserts, Refresco). Axion-IA.com designs AI-augmented websites and SaaS platforms on site for these players — from a knitwear brand's e-commerce store to the B2B portal of a mechanical subcontractor at ECOPARC Bonvert — in proprietary code, EU-hosted and GDPR-compliant.",
         whyHere: [
           "The Roanne basin is a land of product brands: knitwear and home-linen houses (Garnier Thiebaut, Carré Blanc, Griffon) and world-renowned gastronomy (Maison Troisgros, Pralus, Révillon) need multilingual e-commerce storefronts, rich catalogues and online booking — natural ground for AI-native sites (semantic search, recommendation, product-sheet generation).",
           "Local heavy industry — KNDS France (armoured vehicles), the Michelin plant (premium tyres), the high-precision mechanical subcontractors at ECOPARC Bonvert in Mably (Flex, MGA Technologies, Teleflow) — calls for B2B portals, configurators and internal SaaS for production tracking and tender qualification, custom-coded and kept under in-house control.",
@@ -227,27 +227,27 @@ export const ROANNE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA pour une intervention IA à Roanne ?",
-      a: "Nos tarifs publics démarrent à {{price:intervention-4h|flat}} pour une formation collective et {{price:audit-flash|flat}} pour un Audit sur place IA. La grille complète (audit, interventions, implémentation, un-à-un) est publiée sur la page tarifs du site Axion-IA.",
+      q: "Quels sont les tarifs Axion-IA.com pour une intervention IA à Roanne ?",
+      a: "Nos tarifs publics démarrent à {{price:intervention-4h|flat}} pour une formation collective et {{price:audit-flash|flat}} pour un Audit sur place IA. La grille complète (audit, interventions, implémentation, un-à-un) est publiée sur la page tarifs du site Axion-IA.com.",
     },
     {
       q: "Quels délais pour une intervention IA à Roanne ?",
       a: "Une fois la mission validée, nous intervenons sur site à Roanne dans un délai de 5 jours ouvrés en moyenne, en fonction de la disponibilité de notre équipe et de la complexité du besoin.",
     },
     {
-      q: "Axion-IA intervient-il dans les communes voisines de Roanne ?",
+      q: "Axion-IA.com intervient-il dans les communes voisines de Roanne ?",
       a: "Oui. Nous nous déplaçons également dans les communes proches de Mably, Riorges, Le Coteau, Villerest et Commelle-Vernay, soit l'aire urbaine de Roannais Agglomération (81 364 habitants sur 15 communes).",
     },
     {
-      q: "Comment Axion-IA assure-t-elle la conformité RGPD à Roanne ?",
+      q: "Comment Axion-IA.com assure-t-elle la conformité RGPD à Roanne ?",
       a: "Toutes les missions menées à Roanne respectent le RGPD : minimisation des données, hébergement européen par défaut, traçabilité des traitements et clauses contractuelles conformes au droit européen.",
     },
     {
-      q: "Quels secteurs Axion-IA accompagne-t-elle en priorité à Roanne ?",
+      q: "Quels secteurs Axion-IA.com accompagne-t-elle en priorité à Roanne ?",
       a: "Nous accompagnons en priorité les TPE et PME de l'industrie mécanique, du textile, du commerce de détail et de gros, des services aux entreprises et du transport terrestre. Les ETI sont accompagnées en complément.",
     },
     {
-      q: "Axion-IA propose-t-elle du no-code aux entreprises de Roanne ?",
+      q: "Axion-IA.com propose-t-elle du no-code aux entreprises de Roanne ?",
       a: "Non. Nous concevons du code IA sur mesure pour les TPE/PME roannaises. Cette approche garantit la propriété des solutions, leur maintenabilité dans le temps et l'absence d'enfermement dans une plateforme tierce.",
     },
   ],

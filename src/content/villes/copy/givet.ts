@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const GIVET_COPY: VilleCopy = {
   pitchFr:
-    "Givet (08), commune frontalière à la pointe des Ardennes en bord de Meuse, est dominée par le fort de Charlemont (XVIe siècle) et bénéficie d'une position stratégique aux portes de la Belgique. TPE artisans, PME industrielles, commerçants frontaliers, acteurs touristiques fluviaux et professions libérales forment le tissu économique local. Axion-IA opère pour toutes les structures économiques de la commune de la pointe ardennaise.",
+    "Givet (08), commune frontalière à la pointe des Ardennes en bord de Meuse, est dominée par le fort de Charlemont (XVIe siècle) et bénéficie d'une position stratégique aux portes de la Belgique. TPE artisans, PME industrielles, commerçants frontaliers, acteurs touristiques fluviaux et professions libérales forment le tissu économique local. Axion-IA.com opère pour toutes les structures économiques de la commune de la pointe ardennaise.",
   pitchEn:
-    "Givet (08), commune frontalière à la pointe des Ardennes en bord de Meuse, est dominée par le fort de Charlemont (XVIe siècle) et bénéficie d'une position stratégique aux portes de la Belgique. TPE artisans, PME industrielles, commerçants frontaliers, acteurs touristiques fluviaux et professions libérales forment le tissu économique local. Axion-IA opère pour toutes les structures économiques de la commune de la pointe ardennaise.",
+    "Givet (08), commune frontalière à la pointe des Ardennes en bord de Meuse, est dominée par le fort de Charlemont (XVIe siècle) et bénéficie d'une position stratégique aux portes de la Belgique. TPE artisans, PME industrielles, commerçants frontaliers, acteurs touristiques fluviaux et professions libérales forment le tissu économique local. Axion-IA.com opère pour toutes les structures économiques de la commune de la pointe ardennaise.",
   seoHook: "industrie & commerce transfrontalier belge",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Givet (08). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles, commerçants transfrontaliers, acteurs touristiques fluviaux et professions libérales de la pointe ardennaise. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Givet (08). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles, commerçants transfrontaliers, acteurs touristiques fluviaux et professions libérales de la pointe ardennaise. Audit sur place sur mesure, démarrage sous 5 jours.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Givet (08). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles, commerçants transfrontaliers, acteurs touristiques fluviaux et professions libérales de la pointe ardennaise. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Givet (08). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles, commerçants transfrontaliers, acteurs touristiques fluviaux et professions libérales de la pointe ardennaise. Audit sur place sur mesure, démarrage sous 5 jours.",
   ecosystemFr:
     "Givet (environ 6 400 habitants) est la commune la plus septentrionale des Ardennes, enclavée en Belgique sur 3 côtés. Le fort de Charlemont, citadelle Vauban édifiée par Charles Quint, domine la ville et la Meuse. L'économie locale repose sur l'industrie (papeterie, métallurgie, chimie), le commerce frontalier avec la Belgique (Dinant, Namur), le tourisme fluvial (port de plaisance Meuse), l'artisanat et les services aux frontaliers.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const GIVET_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Givet et à la pointe des Ardennes ?",
-      a: "Oui, Axion-IA intervient à Givet et dans toute la pointe ardennaise (Fumay, Vireux-Wallerand, Aubrives, Chooz).",
+      q: "Axion-IA.com intervient-il à Givet et à la pointe des Ardennes ?",
+      a: "Oui, Axion-IA.com intervient à Givet et dans toute la pointe ardennaise (Fumay, Vireux-Wallerand, Aubrives, Chooz).",
     },
     {
       q: "Accompagnez-vous les commerces et entreprises transfrontaliers franco-belges ?",
@@ -57,14 +57,14 @@ export const GIVET_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Givet  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME givetoises, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME givetoises, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
     },
     {
       q: "Quels services IA pour les industriels de Givet (papeterie, métallurgie, chimie) ?",
       a: "Pour les industriels de Givet, nous proposons : maintenance prédictive lignes production, contrôle qualité visuel, optimisation flux logistique transfrontalier, gestion documentaire ICPE/Seveso. Audit sur place {{price:audit-flash|flat}}.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Givet ?",
+      q: "Comment se déroule une mission Axion-IA.com à Givet ?",
       a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nous intervenons partout en France, sur place ou à distance. Livrable actionnable.",
     },
   ],

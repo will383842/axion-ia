@@ -4095,6 +4095,14 @@ Mots : le corps suit la longueur de son gabarit (PLAN) ; hors corps, 250 mots vi
 - **Illustrations** : vectorielles, aplats de la charte, formes simples et un peu dessinées à la main ; reprennent les détails D7, D8, D11, D13, D19. 40 % au moins de vide. Aucun bleu.
 - **Sans photo** : silhouette (D7) dans une arche, jamais un avatar générique.
 - **Formats** : AVIF puis WebP par `next/image` ; 16:9 (héros), 1:1, 4:5 (portrait), 1200 × 630 (partage). Texte alternatif qui dit ce qu'on voit, ou `alt=""` si décoratif.
+- **Articles (v3.4)** : chaque article porte l'**illustration de sa rubrique**, dans le style unique des cartes ci-dessous. **Fin des photos Unsplash** (et de toute photo de banque d'images) : aucune nouvelle n'est posée, les anciennes sont remplacées au fil des reprises d'articles.
+- **Style unique des cartes (v3.4, décision de la direction)** : toutes les cartes illustrées (articles, rubriques, partage) suivent la même recette, pour qu'on reconnaisse Axion-IA.com d'un coup d'œil.
+  - **Fond** encre `#14100e`, avec la **trame de points** (D20) et **deux lueurs** (D14) ;
+  - **deux étoiles à 4 branches**, pas une de plus ;
+  - **logo** (version rectangle) posé sur une **pilule blanche**, jamais directement sur le fond ;
+  - **titre** Manrope 800, **8 mots au plus**, dont **un mot coloré et souligné** (D1) ;
+  - **côté droit** en **dégradé de la couleur du rôle** (§ 5.3) ou de la rubrique.
+  - Aucun prix, aucun montant. Hors du titre et du logo, le texte reste minimal : une pastille et une phrase courte sont permises (plaquette validée), rien d'autre (règles de § 13.5 sur les images).
 
 ---
 
@@ -4191,6 +4199,15 @@ Règles communes : fond ivoire ou mocha + **un** aplat d'appoint au plus ; logo 
 | Image de partage (OG) | 1200 × 630                                                                              | ivoire ou mocha                                                  | titre 800                                                                      | logo, et « Axion-IA.com » écrit                                            |
 
 Les formats des plateformes changent : les revérifier au moment de créer un gabarit.
+
+**Images (v3.4)** — règles communes à toute image publiée (cartes, partage, articles, réseaux) :
+
+- **Format de travail 1200 × 675** (16:9) avec une **zone sûre 1200 × 630** au centre : tout ce qui compte (titre, logo) tient dans les 630 px de haut, pour que le recadrage en image de partage (OG) ne coupe rien.
+- **Aucun prix, aucun montant** dans une image : ils changent, l'image reste. Ils vivent dans le texte de la page.
+- **JPEG ou PNG, moins de 300 Ko** par fichier publié.
+- **Métadonnées de crédit** « Axion-IA.com » écrites dans le fichier (titulaire, crédit), à l'import par la banque d'images.
+- **`ImageObject` et texte alternatif soigné** : la page déclare l'image en données structurées (`ImageObject`), et le `alt` dit ce qu'on voit en une phrase (30 à 125 signes), sans « image de ».
+- **Le mot « réseau » est interdit dans les images** (titre, étiquette, texte incrusté), comme dans le reste du vocabulaire public.
 
 **Mini-grille** : lisible en vignette de 300 px ; un seul message ; aucun texte dans la zone non sûre ; pas de point d'exclamation dans une publication d'apporteurs.
 
@@ -4352,7 +4369,7 @@ Adapter une page, c'est d'abord **choisir ses blocs** (§ 8 bis), puis les rempl
 
 ## 17. Gouvernance
 
-- **Version en vigueur** : 3.3 du 08/12/2026.
+- **Version en vigueur** : 3.4 du 15/12/2026.
 - **Comment demander un changement** : on écrit la demande (ce qui change, pourquoi, une capture). **La direction décide.** Puis on modifie **d'abord cette charte** (les copies de la charte, dans le même lot), on ajoute une ligne au journal, et **seulement ensuite** les pages, e-mails, gabarits ou le Studio. Aucune page ne change de style avant la charte.
 - **Comment adapter une page existante** : § 16.
 - **Qui fait quoi** : la session qui modifie la charte met aussi à jour `docs/charte/charte-axion-ia-com.html` et les aperçus si une recette du § 8 ou un bloc du § 8 bis change, et la liste des changements du Studio si le Studio est concerné.
@@ -4367,6 +4384,7 @@ Adapter une page, c'est d'abord **choisir ses blocs** (§ 8 bis), puis les rempl
 | 3.1     | 05/12/2026 | Précisions : héros sombre de B1 réservé aux pages de campagne, citation seule de B8 validée, FAQ sur mocha de B12 retirée, règle « sombre ou clair » (§ 6) ; mode d’emploi pour ajouter une photo du fondateur (§ 10) ; voix : public visé et signature des articles (§ 2) ; documents remplacés complétés (§ 22).                                                                                             |
 | 3.2     | 06/12/2026 | Pages du site : mobile d’abord ; largeurs de contrôle de 320 à 2560 px ; portables de 13 à 14 pouces et écrans de 15 à 17 pouces (§ 13.1).                                                                                                                                                                                                                                                                     |
 | 3.3     | 08/12/2026 | Échelle typographique du fondateur et de Rejoindre (§ 5.5) ; palette du fondateur (§ 5.5 et § 15) : terracotta `#9a3412`, doré `#c9a227` sur nuit `#1c1917`, page `/fr/equipe/williams` seulement ; décision de la direction du 07/12/2026, maquette v8 validée le 08/12/2026.                                                                                                                                 |
+| 3.4     | 15/12/2026 | Images : format 1200 × 675 à zone sûre 1200 × 630, aucun prix ni montant, JPEG ou PNG sous 300 Ko, métadonnées de crédit, `ImageObject` et `alt` soignés, mot « réseau » interdit (§ 13.5) ; articles : illustration de rubrique, fin des photos Unsplash ; style unique des cartes (§ 10).                                                                                                                    |
 
 ---
 

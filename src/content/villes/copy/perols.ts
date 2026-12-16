@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PEROLS_COPY: VilleCopy = {
   pitchFr:
-    "Pérols (34), commune de l'agglomération sud de Montpellier, bordée par l'étang de Méjean et proche du littoral méditerranéen. Zone commerciale majeure, Parc des Expositions de Montpellier. Tissu TPE commerçants, PME services et distribution, artisans, professions libérales. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Pérols (34), commune de l'agglomération sud de Montpellier, bordée par l'étang de Méjean et proche du littoral méditerranéen. Zone commerciale majeure, Parc des Expositions de Montpellier. Tissu TPE commerçants, PME services et distribution, artisans, professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Pérols (34), commune de l'agglomération sud de Montpellier, bordée par l'étang de Méjean et proche du littoral méditerranéen. Zone commerciale majeure, Parc des Expositions de Montpellier. Tissu TPE commerçants, PME services et distribution, artisans, professions libérales. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Pérols (34), commune de l'agglomération sud de Montpellier, bordée par l'étang de Méjean et proche du littoral méditerranéen. Zone commerciale majeure, Parc des Expositions de Montpellier. Tissu TPE commerçants, PME services et distribution, artisans, professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pérols (34). Nous accompagnons TPE commerçants, PME de distribution et services, artisans, professions libérales et acteurs du tourisme littoral de l'agglomération sud de Montpellier.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pérols (34). Nous accompagnons TPE commerçants, PME de distribution et services, artisans, professions libérales et acteurs du tourisme littoral de l'agglomération sud de Montpellier.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pérols (34). Nous accompagnons TPE commerçants, PME de distribution et services, artisans, professions libérales et acteurs du tourisme littoral de l'agglomération sud de Montpellier.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pérols (34). Nous accompagnons TPE commerçants, PME de distribution et services, artisans, professions libérales et acteurs du tourisme littoral de l'agglomération sud de Montpellier.",
   ecosystemFr:
     "Pérols se situe au sud de Montpellier, entre l'étang de Méjean (réserve naturelle) et le littoral (Palavas à 5 min). La commune accueille une zone commerciale majeure et le Parc des Expositions de Montpellier. Tissu dynamique de TPE commerçants, PME de distribution et services, artisans BTP, professions libérales. Forte attractivité résidentielle et commerciale.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const PEROLS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Pérols ?",
-      a: "Oui, Axion-IA intervient à Pérols et dans toute l'agglomération sud de Montpellier (Lattes, Palavas, Villeneuve-lès-Maguelone, Carnon). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Pérols ?",
+      a: "Oui, Axion-IA.com intervient à Pérols et dans toute l'agglomération sud de Montpellier (Lattes, Palavas, Villeneuve-lès-Maguelone, Carnon). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Proposez-vous des audits IA pour les commerces et la distribution ?",

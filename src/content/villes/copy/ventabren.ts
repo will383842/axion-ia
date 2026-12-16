@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VENTABREN_COPY: VilleCopy = {
   pitchFr:
-    "Ventabren (13), commune perchée à l'ouest d'Aix-en-Provence proche du célèbre aqueduc de Roquefavour, conjugue cadre résidentiel haut de gamme, tissu de TPE artisans, PME tertiaires et professions libérales travaillant à Aix, Marseille et au technopôle de l'Arbois. Axion-IA couvre les activités professionnelles du bassin du bassin aixois ouest.",
+    "Ventabren (13), commune perchée à l'ouest d'Aix-en-Provence proche du célèbre aqueduc de Roquefavour, conjugue cadre résidentiel haut de gamme, tissu de TPE artisans, PME tertiaires et professions libérales travaillant à Aix, Marseille et au technopôle de l'Arbois. Axion-IA.com couvre les activités professionnelles du bassin du bassin aixois ouest.",
   pitchEn:
-    "Ventabren (13), commune perchée à l'ouest d'Aix-en-Provence proche du célèbre aqueduc de Roquefavour, conjugue cadre résidentiel haut de gamme, tissu de TPE artisans, PME tertiaires et professions libérales travaillant à Aix, Marseille et au technopôle de l'Arbois. Axion-IA couvre les activités professionnelles du bassin du bassin aixois ouest.",
+    "Ventabren (13), commune perchée à l'ouest d'Aix-en-Provence proche du célèbre aqueduc de Roquefavour, conjugue cadre résidentiel haut de gamme, tissu de TPE artisans, PME tertiaires et professions libérales travaillant à Aix, Marseille et au technopôle de l'Arbois. Axion-IA.com couvre les activités professionnelles du bassin du bassin aixois ouest.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ventabren (13). Nous accompagnons TPE artisans, professions libérales, PME tertiaires, commerçants et exploitations viticoles de l'ouest aixois. Audit sur place sur mesure, sans engagement.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ventabren (13). Nous accompagnons TPE artisans, professions libérales, PME tertiaires, commerçants et exploitations viticoles de l'ouest aixois. Audit sur place sur mesure, sans engagement.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ventabren (13). Nous accompagnons TPE artisans, professions libérales, PME tertiaires, commerçants et exploitations viticoles de l'ouest aixois. Audit sur place sur mesure, sans engagement.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ventabren (13). Nous accompagnons TPE artisans, professions libérales, PME tertiaires, commerçants et exploitations viticoles de l'ouest aixois. Audit sur place sur mesure, sans engagement.",
   seoHook: "TPE, PME & libéraux ouest aixois",
   ecosystemFr:
     "Ventabren est une commune résidentielle perchée à l'ouest d'Aix-en-Provence, célèbre pour son aqueduc de Roquefavour et son cadre provençal préservé. Économie locale de TPE artisans, PME tertiaires, professions libérales, commerces, viticulture AOC Coteaux d'Aix et oléiculture. Technopôle de l'Arbois (cleantech, environnement) dans le voisinage économique.",
@@ -48,7 +48,7 @@ export const VENTABREN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Ventabren et dans l'ouest aixois ?",
+      q: "Axion-IA.com intervient-il à Ventabren et dans l'ouest aixois ?",
       a: "Oui. Axion IA intervient partout en France, sur site ou à distance, y compris à Ventabren et dans l'ouest aixois. Nous accompagnons aussi les entreprises du technopôle de l'Arbois.",
     },
     {

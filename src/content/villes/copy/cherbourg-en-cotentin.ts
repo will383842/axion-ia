@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const CHERBOURG_EN_COTENTIN_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Cherbourg-en-Cotentin (Manche, 78 258 habitants en 2023), commune née en 2016 du regroupement de Cherbourg-Octeville, Équeurdreville-Hainneville, La Glacerie, Querqueville et Tourlaville. Notre cabinet conçoit du code IA sur mesure pour le tissu local : maritime, métallurgie, agroalimentaire, électronique, commerces de centre-ville et services portuaires. Nous nous déplaçons sur site pour comprendre les contraintes opérationnelles d'une cité littorale tournée vers la plus grande rade artificielle d'Europe.",
+    "Axion-IA.com accompagne les TPE et PME de Cherbourg-en-Cotentin (Manche, 78 258 habitants en 2023), commune née en 2016 du regroupement de Cherbourg-Octeville, Équeurdreville-Hainneville, La Glacerie, Querqueville et Tourlaville. Notre cabinet conçoit du code IA sur mesure pour le tissu local : maritime, métallurgie, agroalimentaire, électronique, commerces de centre-ville et services portuaires. Nous nous déplaçons sur site pour comprendre les contraintes opérationnelles d'une cité littorale tournée vers la plus grande rade artificielle d'Europe.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Cherbourg-en-Cotentin (Manche, 78 258 habitants en 2023), commune née en 2016 du regroupement de Cherbourg-Octeville, Équeurdreville-Hainneville, La Glacerie, Querqueville et Tourlaville. Notre cabinet conçoit du code IA sur mesure pour le tissu local : maritime, métallurgie, agroalimentaire, électronique, commerces de centre-ville et services portuaires. Nous nous déplaçons sur site pour comprendre les contraintes opérationnelles d'une cité littorale tournée vers la plus grande rade artificielle d'Europe.",
+    "Axion-IA.com accompagne les TPE et PME de Cherbourg-en-Cotentin (Manche, 78 258 habitants en 2023), commune née en 2016 du regroupement de Cherbourg-Octeville, Équeurdreville-Hainneville, La Glacerie, Querqueville et Tourlaville. Notre cabinet conçoit du code IA sur mesure pour le tissu local : maritime, métallurgie, agroalimentaire, électronique, commerces de centre-ville et services portuaires. Nous nous déplaçons sur site pour comprendre les contraintes opérationnelles d'une cité littorale tournée vers la plus grande rade artificielle d'Europe.",
   directAnswerFr:
-    "Axion-IA se déplace à Cherbourg-en-Cotentin pour accompagner en priorité les TPE et PME, puis les ETI, dans la conception de solutions IA codées sur mesure (pas de no-code). Sous-préfecture de la Manche et siège de préfecture maritime, Cherbourg-en-Cotentin concentre une activité maritime, industrielle et logistique structurée autour du port (liaisons Poole, Portsmouth, Dublin, Rosslare via Brittany Ferries et Irish Ferries) et de la rade artificielle. Nos prestations vont de l'Audit sur place à {{price:audit-flash|flat}} à l'implémentation d'agents IA métiers, sur site dans les cinq communes déléguées.",
+    "Axion-IA.com se déplace à Cherbourg-en-Cotentin pour accompagner en priorité les TPE et PME, puis les ETI, dans la conception de solutions IA codées sur mesure (pas de no-code). Sous-préfecture de la Manche et siège de préfecture maritime, Cherbourg-en-Cotentin concentre une activité maritime, industrielle et logistique structurée autour du port (liaisons Poole, Portsmouth, Dublin, Rosslare via Brittany Ferries et Irish Ferries) et de la rade artificielle. Nos prestations vont de l'Audit sur place à {{price:audit-flash|flat}} à l'implémentation d'agents IA métiers, sur site dans les cinq communes déléguées.",
   directAnswerEn:
-    "Axion-IA se déplace à Cherbourg-en-Cotentin pour accompagner en priorité les TPE et PME, puis les ETI, dans la conception de solutions IA codées sur mesure (pas de no-code). Sous-préfecture de la Manche et siège de préfecture maritime, Cherbourg-en-Cotentin concentre une activité maritime, industrielle et logistique structurée autour du port (liaisons Poole, Portsmouth, Dublin, Rosslare via Brittany Ferries et Irish Ferries) et de la rade artificielle. Nos prestations vont de l'Audit sur place à {{price:audit-flash|flat}} à l'implémentation d'agents IA métiers, sur site dans les cinq communes déléguées.",
+    "Axion-IA.com se déplace à Cherbourg-en-Cotentin pour accompagner en priorité les TPE et PME, puis les ETI, dans la conception de solutions IA codées sur mesure (pas de no-code). Sous-préfecture de la Manche et siège de préfecture maritime, Cherbourg-en-Cotentin concentre une activité maritime, industrielle et logistique structurée autour du port (liaisons Poole, Portsmouth, Dublin, Rosslare via Brittany Ferries et Irish Ferries) et de la rade artificielle. Nos prestations vont de l'Audit sur place à {{price:audit-flash|flat}} à l'implémentation d'agents IA métiers, sur site dans les cinq communes déléguées.",
   seoHook: "maritime, métallurgie & agroalimentaire normands",
   ecosystemFr:
     "Cherbourg-en-Cotentin structure son économie autour du port de commerce et de la rade (deuxième plus grande au monde), des activités maritimes, de la métallurgie, de l'agroalimentaire et de l'électronique. La sous-préfecture de la Manche regroupe cinq communes déléguées (Cherbourg-Octeville, Équeurdreville-Hainneville, La Glacerie, Querqueville, Tourlaville) et héberge la préfecture maritime de la Manche et de la mer du Nord. Le tissu TPE/PME se déploie autour des services portuaires, des commerces de centre-ville et des sous-traitants industriels.",
@@ -51,7 +51,7 @@ export const CHERBOURG_EN_COTENTIN_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Cherbourg-en-Cotentin, le numérique se construit autour du triangle industriel le plus stratégique de Normandie : le chantier de sous-marins Barracuda de Naval Group (environ 3 400 salariés), l'usine de retraitement Orano de La Hague, l'EPR EDF de Flamanville et le hub éolien offshore du port (usine LM Wind Power, pales Haliade-X 14 MW). Axion-IA y conçoit des sites web et des plateformes SaaS augmentés par l'IA pour les sous-traitants de la ZI Les Fourches, les équipementiers EMR, les services portuaires transmanche et les commerces du centre-ville — code sur mesure, hébergement UE conforme RGPD, zéro dépendance éditeur.",
+        hero: "À Cherbourg-en-Cotentin, le numérique se construit autour du triangle industriel le plus stratégique de Normandie : le chantier de sous-marins Barracuda de Naval Group (environ 3 400 salariés), l'usine de retraitement Orano de La Hague, l'EPR EDF de Flamanville et le hub éolien offshore du port (usine LM Wind Power, pales Haliade-X 14 MW). Axion-IA.com y conçoit des sites web et des plateformes SaaS augmentés par l'IA pour les sous-traitants de la ZI Les Fourches, les équipementiers EMR, les services portuaires transmanche et les commerces du centre-ville — code sur mesure, hébergement UE conforme RGPD, zéro dépendance éditeur.",
         whyHere: [
           "Le programme « Territoire d'industrie Manche et Nord Cotentin » prévoit 6 000 emplois industriels d'ici 2034 : les sous-traitants de Naval Group, Orano et EDF ont besoin de portails fournisseurs, d'extranets qualité et de SaaS de suivi de commandes — des plateformes métier que nous codons sur mesure, pas des gabarits no-code.",
           "Le port de Cherbourg est devenu un hub national des énergies marines renouvelables (100 ha dédiés EMR, quai lourd de 320 m, usine LM Wind Power) : nous outillons les acteurs de la filière éolien offshore avec des sites vitrines techniques, des configurateurs et des SaaS de maintenance prédictive assistés par IA.",
@@ -82,7 +82,7 @@ export const CHERBOURG_EN_COTENTIN_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne et passation",
             detail:
-              "Tests d'acceptation, optimisation des performances et du référencement, formation de vos équipes à l'administration du site ou du SaaS. Vous repartez propriétaire du code et de la documentation, sans verrou Axion-IA.",
+              "Tests d'acceptation, optimisation des performances et du référencement, formation de vos équipes à l'administration du site ou du SaaS. Vous repartez propriétaire du code et de la documentation, sans verrou Axion-IA.com.",
           },
         ],
         pricing: [
@@ -126,7 +126,7 @@ export const CHERBOURG_EN_COTENTIN_COPY: VilleCopy = {
           },
           {
             q: "Le code et les données restent-ils chez nous ?",
-            a: "Oui. Vous êtes propriétaire de l'intégralité du code source et de la documentation à la livraison. L'hébergement est en Union européenne par défaut, conforme RGPD. Aucun verrou éditeur, aucune dépendance Axion-IA : vous pouvez faire évoluer la plateforme en interne ou avec tout prestataire de votre choix.",
+            a: "Oui. Vous êtes propriétaire de l'intégralité du code source et de la documentation à la livraison. L'hébergement est en Union européenne par défaut, conforme RGPD. Aucun verrou éditeur, aucune dépendance Axion-IA.com : vous pouvez faire évoluer la plateforme en interne ou avec tout prestataire de votre choix.",
           },
           {
             q: "Vous déplacez-vous dans les communes déléguées et la ZI Les Fourches ?",
@@ -137,7 +137,7 @@ export const CHERBOURG_EN_COTENTIN_COPY: VilleCopy = {
           "Devis remis à partir de 24 à 48 h selon la complexité. Code sur mesure dont vous êtes intégralement propriétaire à la livraison — front, back, e-commerce multi-CMS, briques IA — avec documentation technique remise. Hébergement en Union européenne par défaut, conforme RGPD, adapté aux exigences de souveraineté des données de l'écosystème industriel et défense du Nord-Cotentin. Aucun verrou éditeur : votre site ou votre SaaS reste évolutif en interne ou avec tout intégrateur normand.",
       },
       en: {
-        hero: "In Cherbourg-en-Cotentin, digital is built around Normandy's most strategic industrial triangle: Naval Group's Barracuda submarine shipyard (around 3,400 staff), Orano's La Hague reprocessing plant, EDF's Flamanville EPR and the port's offshore wind hub (LM Wind Power factory, Haliade-X 14 MW blades). Axion-IA designs AI-augmented websites and SaaS platforms for the subcontractors of the Les Fourches industrial zone, marine-renewable-energy suppliers, cross-Channel port services and town-centre retailers — custom code, GDPR-compliant EU hosting, zero vendor lock-in.",
+        hero: "In Cherbourg-en-Cotentin, digital is built around Normandy's most strategic industrial triangle: Naval Group's Barracuda submarine shipyard (around 3,400 staff), Orano's La Hague reprocessing plant, EDF's Flamanville EPR and the port's offshore wind hub (LM Wind Power factory, Haliade-X 14 MW blades). Axion-IA.com designs AI-augmented websites and SaaS platforms for the subcontractors of the Les Fourches industrial zone, marine-renewable-energy suppliers, cross-Channel port services and town-centre retailers — custom code, GDPR-compliant EU hosting, zero vendor lock-in.",
         whyHere: [
           'The "Territoire d\'industrie Manche et Nord Cotentin" programme plans 6,000 industrial jobs by 2034: subcontractors of Naval Group, Orano and EDF need supplier portals, quality extranets and order-tracking SaaS — business platforms we code from scratch, not no-code templates.',
           "The port of Cherbourg has become a national marine-renewable-energy hub (100 ha dedicated to MRE, a 320 m heavy-lift quay, the LM Wind Power factory): we equip offshore-wind players with technical showcase sites, configurators and AI-assisted predictive-maintenance SaaS.",
@@ -168,7 +168,7 @@ export const CHERBOURG_EN_COTENTIN_COPY: VilleCopy = {
           {
             step: "QA, go-live and handover",
             detail:
-              "Acceptance testing, performance and SEO optimisation, training of your teams to administer the site or SaaS. You leave owning the code and documentation, with no Axion-IA lock-in.",
+              "Acceptance testing, performance and SEO optimisation, training of your teams to administer the site or SaaS. You leave owning the code and documentation, with no Axion-IA.com lock-in.",
           },
         ],
         pricing: [
@@ -212,7 +212,7 @@ export const CHERBOURG_EN_COTENTIN_COPY: VilleCopy = {
           },
           {
             q: "Do the code and data stay with us?",
-            a: "Yes. You own all the source code and documentation on delivery. Hosting is within the European Union by default, GDPR-compliant. No vendor lock-in, no Axion-IA dependency: you can evolve the platform in-house or with any provider of your choice.",
+            a: "Yes. You own all the source code and documentation on delivery. Hosting is within the European Union by default, GDPR-compliant. No vendor lock-in, no Axion-IA.com dependency: you can evolve the platform in-house or with any provider of your choice.",
           },
           {
             q: "Do you travel to the delegated communes and the Les Fourches industrial zone?",
@@ -227,28 +227,28 @@ export const CHERBOURG_EN_COTENTIN_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA pour une intervention IA à Cherbourg-en-Cotentin ?",
-      a: "Nos tarifs publics commencent à {{price:intervention-4h|flat}} pour une intervention en format collectif, et {{price:audit-flash|flat}} pour un Audit sur place IA. Les tarifs détaillés (audit, interventions, implémentation, un-à-un) figurent sur la page tarifs publics du site Axion-IA.",
+      q: "Quels sont les tarifs Axion-IA.com pour une intervention IA à Cherbourg-en-Cotentin ?",
+      a: "Nos tarifs publics commencent à {{price:intervention-4h|flat}} pour une intervention en format collectif, et {{price:audit-flash|flat}} pour un Audit sur place IA. Les tarifs détaillés (audit, interventions, implémentation, un-à-un) figurent sur la page tarifs publics du site Axion-IA.com.",
     },
     {
       q: "Quels délais pour une intervention sur site à Cherbourg-en-Cotentin ?",
       a: "Une fois la mission validée, nous nous engageons à intervenir sur site à Cherbourg-en-Cotentin dans un délai de 5 jours ouvrés en moyenne, sous réserve de disponibilité de notre équipe.",
     },
     {
-      q: "Axion-IA intervient-il dans les communes déléguées de Cherbourg-en-Cotentin ?",
+      q: "Axion-IA.com intervient-il dans les communes déléguées de Cherbourg-en-Cotentin ?",
       a: "Oui. Nous nous déplaçons dans les cinq communes déléguées : Cherbourg-Octeville, Équeurdreville-Hainneville, La Glacerie, Querqueville et Tourlaville, ainsi que dans les communes voisines comme La Hague, Digosville, Nouainville ou Sideville.",
     },
     {
-      q: "Comment Axion-IA gère-t-elle la conformité RGPD à Cherbourg-en-Cotentin ?",
+      q: "Comment Axion-IA.com gère-t-elle la conformité RGPD à Cherbourg-en-Cotentin ?",
       a: "Toutes nos missions à Cherbourg-en-Cotentin respectent le RGPD : minimisation des données, hébergement européen par défaut, traçabilité des traitements et clauses contractuelles conformes au droit européen.",
     },
     {
-      q: "Quels secteurs locaux Axion-IA accompagne-t-il en priorité à Cherbourg-en-Cotentin ?",
+      q: "Quels secteurs locaux Axion-IA.com accompagne-t-il en priorité à Cherbourg-en-Cotentin ?",
       a: "Nous travaillons en priorité avec les TPE et PME du maritime et de la logistique portuaire, de la métallurgie et de l'industrie navale, de l'agroalimentaire, de l'électronique, du commerce de détail et de la restauration. Les ETI sont accompagnées en complément.",
     },
     {
-      q: "Axion-IA propose-t-il du no-code aux entreprises de Cherbourg-en-Cotentin ?",
-      a: "Non. Axion-IA conçoit du code IA sur mesure pour les TPE/PME cherbourgeoises (agents, intégrations, traitements). Cette approche garantit la propriété des solutions, leur maintenabilité dans la durée et l'absence de dépendance à une plateforme tierce.",
+      q: "Axion-IA.com propose-t-il du no-code aux entreprises de Cherbourg-en-Cotentin ?",
+      a: "Non. Axion-IA.com conçoit du code IA sur mesure pour les TPE/PME cherbourgeoises (agents, intégrations, traitements). Cette approche garantit la propriété des solutions, leur maintenabilité dans la durée et l'absence de dépendance à une plateforme tierce.",
     },
   ],
 };

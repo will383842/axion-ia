@@ -14,6 +14,8 @@ import { describe, expect, it } from "vitest";
 const SRC = join(__dirname, "..", "..");
 
 const LISTE_BLANCHE: Readonly<Record<string, string>> = {
+  "lib/contenu/interdits-publication-doctrine.ts":
+    "définition de l'interdit lui-même (motif et raison)",
   "content/villes/copy/chatenay-malabry.ts": "tramway T10 mis en service en 2023 (fait local)",
   "content/villes/copy/morsang-sur-orge.ts": "fait local daté par une source publique",
   "content/knowledge/sector-entries/doctrines-cross.ts":

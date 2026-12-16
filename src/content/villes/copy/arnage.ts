@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ARNAGE_COPY: VilleCopy = {
   pitchFr:
-    "Arnage (72), commune de l'agglomération du Mans en Sarthe, est mondialement connue pour la courbe d'Arnage du circuit des 24 Heures. Plus de 5 400 habitants, zones d'activités dynamiques, tissu de TPE artisanales, PME industrielles et commerces. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Arnage (72), commune de l'agglomération du Mans en Sarthe, est mondialement connue pour la courbe d'Arnage du circuit des 24 Heures. Plus de 5 400 habitants, zones d'activités dynamiques, tissu de TPE artisanales, PME industrielles et commerces. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Arnage (72), commune de l'agglomération du Mans en Sarthe, est mondialement connue pour la courbe d'Arnage du circuit des 24 Heures. Plus de 5 400 habitants, zones d'activités dynamiques, tissu de TPE artisanales, PME industrielles et commerces. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Arnage (72), commune de l'agglomération du Mans en Sarthe, est mondialement connue pour la courbe d'Arnage du circuit des 24 Heures. Plus de 5 400 habitants, zones d'activités dynamiques, tissu de TPE artisanales, PME industrielles et commerces. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Arnage (72). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles agglo Le Mans, sous-traitants automobile et sport mécanique, professions libérales et services de proximité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Arnage (72). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles agglo Le Mans, sous-traitants automobile et sport mécanique, professions libérales et services de proximité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Arnage (72). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles agglo Le Mans, sous-traitants automobile et sport mécanique, professions libérales et services de proximité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Arnage (72). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles agglo Le Mans, sous-traitants automobile et sport mécanique, professions libérales et services de proximité.",
   seoHook: "industrie mécanique & sport mécanique",
   ecosystemFr:
     "Arnage fait partie de Le Mans Métropole (Sarthe). Le circuit des 24 Heures du Mans passe par la commune (virage d'Arnage). Zones d'activités à proximité du pôle économique sud Le Mans. Industries mécaniques, commerce, artisanat, services. Le Mans centre à 10 min.",
@@ -48,8 +48,8 @@ export const ARNAGE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Arnage et dans l'agglomération du Mans ?",
-      a: "Oui, Axion-IA intervient à Arnage et dans toute l'agglomération du Mans.",
+      q: "Axion-IA.com intervient-il à Arnage et dans l'agglomération du Mans ?",
+      a: "Oui, Axion-IA.com intervient à Arnage et dans toute l'agglomération du Mans.",
     },
     {
       q: "Quels services IA pour les PME industrielles d'Arnage ?",

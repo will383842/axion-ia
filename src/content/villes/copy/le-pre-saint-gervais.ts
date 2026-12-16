@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_PRE_SAINT_GERVAIS_COPY: VilleCopy = {
   pitchFr:
-    "Le Pré-Saint-Gervais (93), plus petite commune de France métropolitaine en superficie, est un village urbain de première couronne est-parisienne au tissu dense de TPE commerçantes, artisans, professions libérales et PME de services. Limitrophe du 19e et 20e arrondissements de Paris, des Lilas et de Pantin. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Le Pré-Saint-Gervais (93), plus petite commune de France métropolitaine en superficie, est un village urbain de première couronne est-parisienne au tissu dense de TPE commerçantes, artisans, professions libérales et PME de services. Limitrophe du 19e et 20e arrondissements de Paris, des Lilas et de Pantin. Axion-IA.com y mène ses missions auprès des organisations locales.",
   pitchEn:
-    "Le Pré-Saint-Gervais (93), plus petite commune de France métropolitaine en superficie, est un village urbain de première couronne est-parisienne au tissu dense de TPE commerçantes, artisans, professions libérales et PME de services. Limitrophe du 19e et 20e arrondissements de Paris, des Lilas et de Pantin. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Le Pré-Saint-Gervais (93), plus petite commune de France métropolitaine en superficie, est un village urbain de première couronne est-parisienne au tissu dense de TPE commerçantes, artisans, professions libérales et PME de services. Limitrophe du 19e et 20e arrondissements de Paris, des Lilas et de Pantin. Axion-IA.com y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Pré-Saint-Gervais (93). Nous accompagnons tous types d'activités : TPE commerçantes, artisans, professions libérales, PME de services, indépendants et structures associatives de cette commune à forte densité urbaine de première couronne parisienne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Pré-Saint-Gervais (93). Nous accompagnons tous types d'activités : TPE commerçantes, artisans, professions libérales, PME de services, indépendants et structures associatives de cette commune à forte densité urbaine de première couronne parisienne. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Pré-Saint-Gervais (93). Nous accompagnons tous types d'activités : TPE commerçantes, artisans, professions libérales, PME de services, indépendants et structures associatives de cette commune à forte densité urbaine de première couronne parisienne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Pré-Saint-Gervais (93). Nous accompagnons tous types d'activités : TPE commerçantes, artisans, professions libérales, PME de services, indépendants et structures associatives de cette commune à forte densité urbaine de première couronne parisienne. Audit sur place sur mesure.",
   seoHook: "commerce proximité & artisanat services",
   ecosystemFr:
     "Le Pré-Saint-Gervais est la plus petite commune de France métropolitaine (0,7 km²) mais l'une des plus denses. Limitrophe de Paris (19e, 20e), des Lilas et Pantin, elle bénéficie du dynamisme du canal de l'Ourcq et de la ligne 11 du métro. Tissu dense de TPE commerces, artisans, professions libérales et PME de services. Proximité immédiate de la Villette, du bassin créatif de Pantin et du pôle tertiaire Romainville-Noisy.",
@@ -48,8 +48,8 @@ export const LE_PRE_SAINT_GERVAIS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Pré-Saint-Gervais et dans l'est parisien ?",
-      a: "Oui, Axion-IA intervient au Pré-Saint-Gervais et dans toute la première couronne est (Les Lilas, Pantin, Romainville, Bagnolet, Bobigny). Axion IA intervient partout en France, sur site ou à distance.",
+      q: "Axion-IA.com intervient-il au Pré-Saint-Gervais et dans l'est parisien ?",
+      a: "Oui, Axion-IA.com intervient au Pré-Saint-Gervais et dans toute la première couronne est (Les Lilas, Pantin, Romainville, Bagnolet, Bobigny). Axion IA intervient partout en France, sur site ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA au Pré-Saint-Gervais ?",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MIMIZAN_COPY: VilleCopy = {
   pitchFr:
-    "Mimizan (40), station balnéaire de la côte d'Argent dans les Landes, se partage entre Mimizan-Bourg et Mimizan-Plage. Surf, lac d'Aureilhan, forêt landaise, papeterie industrielle, tourisme balnéaire, TPE camping/hébergement, commerces saisonniers, artisans. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Mimizan (40), station balnéaire de la côte d'Argent dans les Landes, se partage entre Mimizan-Bourg et Mimizan-Plage. Surf, lac d'Aureilhan, forêt landaise, papeterie industrielle, tourisme balnéaire, TPE camping/hébergement, commerces saisonniers, artisans. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Mimizan (40), station balnéaire de la côte d'Argent dans les Landes, se partage entre Mimizan-Bourg et Mimizan-Plage. Surf, lac d'Aureilhan, forêt landaise, papeterie industrielle, tourisme balnéaire, TPE camping/hébergement, commerces saisonniers, artisans. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Mimizan (40), station balnéaire de la côte d'Argent dans les Landes, se partage entre Mimizan-Bourg et Mimizan-Plage. Surf, lac d'Aureilhan, forêt landaise, papeterie industrielle, tourisme balnéaire, TPE camping/hébergement, commerces saisonniers, artisans. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mimizan (40). Nous accompagnons TPE et PME du tourisme balnéaire (campings, surf, lac), PME papetière et forestière, commerçants saisonniers, artisans BTP et professions libérales du pays de Born.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mimizan (40). Nous accompagnons TPE et PME du tourisme balnéaire (campings, surf, lac), PME papetière et forestière, commerçants saisonniers, artisans BTP et professions libérales du pays de Born.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mimizan (40). Nous accompagnons TPE et PME du tourisme balnéaire (campings, surf, lac), PME papetière et forestière, commerçants saisonniers, artisans BTP et professions libérales du pays de Born.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mimizan (40). Nous accompagnons TPE et PME du tourisme balnéaire (campings, surf, lac), PME papetière et forestière, commerçants saisonniers, artisans BTP et professions libérales du pays de Born.",
   seoHook: "surf, papeterie & tourisme balnéaire",
   ecosystemFr:
     "Mimizan est une station balnéaire majeure de la côte d'Argent, dans le pays de Born. La commune se partage entre Mimizan-Bourg (commerce, services, papeterie industrielle) et Mimizan-Plage (surf, tourisme balnéaire). Le lac d'Aureilhan permet des activités nautiques douces. Économie portée par l'industrie papetière, le tourisme saisonnier, les campings, l'exploitation forestière landaise, TPE artisans et commerces.",
@@ -48,8 +48,8 @@ export const MIMIZAN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Mimizan et le pays de Born ?",
-      a: "Oui, Axion-IA intervient à Mimizan (Bourg et Plage) et le pays de Born (Bias, Aureilhan, Pontenx-les-Forges, Sainte-Eulalie-en-Born). Couverture océan, lac et forêt. Nous nous déplaçons chez vous, partout en France.",
+      q: "Axion-IA.com intervient-il à Mimizan et le pays de Born ?",
+      a: "Oui, Axion-IA.com intervient à Mimizan (Bourg et Plage) et le pays de Born (Bias, Aureilhan, Pontenx-les-Forges, Sainte-Eulalie-en-Born). Couverture océan, lac et forêt. Nous nous déplaçons chez vous, partout en France.",
     },
     {
       q: "Proposez-vous des audits IA pour l'industrie papetière ?",
@@ -64,7 +64,7 @@ export const MIMIZAN_COPY: VilleCopy = {
       a: "Pour les TPE commerçants et artisans à Mimizan, audit sur place {{price:audit-flash|flat}}, coaching 1-to-1, intervention formation. Cas typiques : automatisation devis, gestion stocks saisonniers, agents IA communication, facturation automatisée.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Mimizan ?",
+      q: "Comment se déroule une mission Axion-IA.com à Mimizan ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
