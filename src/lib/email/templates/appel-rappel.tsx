@@ -651,7 +651,7 @@ export function formatDuRendezVous(p: { lieu?: string; format?: string }): Canal
 
 /** Fond ivoire + filet : la carte se détache sans peser comme un bloc plein. */
 const carteRecap: React.CSSProperties = {
-  backgroundColor: "#f6f1e8",
+  backgroundColor: "#faf8f3",
   border: `1px solid ${emailStyles.COLORS.border}`,
   borderRadius: "16px",
   padding: "20px 22px",
@@ -680,7 +680,7 @@ const valeurRecap: React.CSSProperties = {
   fontSize: "17px",
   lineHeight: 1.35,
   fontWeight: 600,
-  color: "#241d15",
+  color: "#1a1815",
 };
 const precisionRecap: React.CSSProperties = {
   margin: "4px 0 0 0",
@@ -786,7 +786,10 @@ function lignesRecap(
           // du texte, que beaucoup de clients ne transforment pas. Un prospect
           // qui devrait recopier un lien Meet à la main, à l'heure du
           // rendez-vous, ne le fait pas — il ne vient pas.
-          <Link href={lieu} style={{ color: emailStyles.COLORS.accent }}>
+          <Link
+            href={lieu}
+            style={{ color: emailStyles.COLORS.accent, textDecoration: "underline" }}
+          >
             {lieu}
           </Link>
         ) : (
@@ -1021,7 +1024,10 @@ function GuideAvantLAppel({ locale }: { locale: Locale }) {
   return (
     <Text style={{ ...emailStyles.paragraphStyle, margin: "22px 0 0 0" }}>
       {g.avant}
-      <Link href={urlGuideIa()} style={{ color: emailStyles.COLORS.accent }}>
+      <Link
+        href={urlGuideIa()}
+        style={{ color: emailStyles.COLORS.accent, textDecoration: "underline" }}
+      >
         {g.lien}
       </Link>
       {g.apres}

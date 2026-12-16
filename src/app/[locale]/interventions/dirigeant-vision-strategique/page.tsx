@@ -27,8 +27,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? "/interventions/dirigeant-vision-strategique"
       : "/interventions/executive-strategic-vision",
     title: isFr
-      ? "Vision IA stratégique · 1 jour 1-to-1 · sur devis · Axion-IA"
-      : "Strategic AI vision · 1 day 1-on-1 · on request · Axion-IA",
+      ? "Vision IA stratégique · 1 jour 1-to-1 · Axion-IA.com"
+      : "Strategic AI vision · 1 day 1-on-1 · Axion-IA.com",
     description: isFr ? c.promiseFr : c.promiseEn,
     alternates: {
       fr: "/interventions/dirigeant-vision-strategique",

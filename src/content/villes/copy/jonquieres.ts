@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const JONQUIERES_COPY: VilleCopy = {
   pitchFr:
-    "Jonquières (84), commune de la vallée du Rhône proche d'Orange, compte près de 5 201 habitants. Vignoble AOC Côtes-du-Rhône, agriculture, tissu de TPE artisanales, domaines viticoles, PME agroalimentaires, commerces de proximité et professions libérales. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Jonquières (84), commune de la vallée du Rhône proche d'Orange, compte près de 5 201 habitants. Vignoble AOC Côtes-du-Rhône, agriculture, tissu de TPE artisanales, domaines viticoles, PME agroalimentaires, commerces de proximité et professions libérales. Axion-IA.com y mène ses missions auprès des organisations locales.",
   pitchEn:
-    "Jonquières (84), commune de la vallée du Rhône proche d'Orange, compte près de 5 201 habitants. Vignoble AOC Côtes-du-Rhône, agriculture, tissu de TPE artisanales, domaines viticoles, PME agroalimentaires, commerces de proximité et professions libérales. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Jonquières (84), commune de la vallée du Rhône proche d'Orange, compte près de 5 201 habitants. Vignoble AOC Côtes-du-Rhône, agriculture, tissu de TPE artisanales, domaines viticoles, PME agroalimentaires, commerces de proximité et professions libérales. Axion-IA.com y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Jonquières (84). Nous accompagnons tous types d'activités : TPE artisans, domaines viticoles AOC Côtes-du-Rhône, PME agroalimentaires, commerces, professions libérales et services de la vallée du Rhône. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Jonquières (84). Nous accompagnons tous types d'activités : TPE artisans, domaines viticoles AOC Côtes-du-Rhône, PME agroalimentaires, commerces, professions libérales et services de la vallée du Rhône. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Jonquières (84). Nous accompagnons tous types d'activités : TPE artisans, domaines viticoles AOC Côtes-du-Rhône, PME agroalimentaires, commerces, professions libérales et services de la vallée du Rhône. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Jonquières (84). Nous accompagnons tous types d'activités : TPE artisans, domaines viticoles AOC Côtes-du-Rhône, PME agroalimentaires, commerces, professions libérales et services de la vallée du Rhône. Audit sur place sur mesure.",
   seoHook: "vallée du",
   ecosystemFr:
     "Jonquières est un pôle viticole et agricole de la vallée du Rhône, à proximité immédiate d'Orange. Vignoble AOC Côtes-du-Rhône et Côtes-du-Rhône Villages, oenotourisme, agriculture maraîchère. Tissu de TPE artisans, domaines viticoles, PME agroalimentaires, commerces et professions libérales. Orange à 10 min, Avignon à 30 min, A7 directe.",
@@ -48,8 +48,8 @@ export const JONQUIERES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Jonquières et dans la vallée du Rhône ?",
-      a: "Oui, Axion-IA intervient à Jonquières et dans toute la vallée du Rhône (Orange, Courthézon, Châteauneuf-du-Pape, Bédarrides, Sarrians). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Jonquières et dans la vallée du Rhône ?",
+      a: "Oui, Axion-IA.com intervient à Jonquières et dans toute la vallée du Rhône (Orange, Courthézon, Châteauneuf-du-Pape, Bédarrides, Sarrians). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les domaines viticoles Côtes-du-Rhône de Jonquières ?",

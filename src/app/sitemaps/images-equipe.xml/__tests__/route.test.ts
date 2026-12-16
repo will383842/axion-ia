@@ -80,17 +80,50 @@ describe("GET /sitemaps/images-equipe.xml", () => {
     expect(xml).toContain(`<image:loc>${SITE_URL}/equipe/photo/`);
   });
 
-  it("aucune balise title, caption ni license (dépréciées)", async () => {
+  it("image:caption et image:title « Prénom, Collaboratrice d'Axion-IA.com » ; jamais license ni « membre »", async () => {
     base.findMany.mockResolvedValue([indexable]);
     const xml = await (await GET()).text();
-    expect(xml).not.toMatch(/<image:(title|caption|license|geo_location)/);
+    expect(xml).toContain(
+      "<image:caption>Camille, Collaboratrice d&apos;Axion-IA.com</image:caption>",
+    );
+    expect(xml).toContain("<image:title>Camille, Collaboratrice d&apos;Axion-IA.com</image:title>");
+    expect(xml).not.toMatch(/<image:(license|geo_location)/);
+    expect(xml).not.toMatch(/membre/i);
   });
 
-  it("une fiche non indexable est absente", async () => {
+  it("légendes multi-profils : masculin, neutre et prénom long, depuis roleCollaborateur", async () => {
+    base.findMany.mockResolvedValue([
+      {
+        ...indexable,
+        slug: "thomas-paris",
+        firstName: "Thomas",
+        categoryAnswers: { commun: { presenteeComme: "collaborateur" } },
+      },
+      { ...indexable, slug: "alex-nantes", firstName: "Alex", categoryAnswers: {} },
+      {
+        ...indexable,
+        slug: "long-prenom",
+        firstName: "Maria-de-la-Concepción-Alexandra",
+        categoryAnswers: { commun: { presenteeComme: "collaboratrice" } },
+      },
+    ]);
+    const xml = await (await GET()).text();
+    expect(xml).toContain(
+      "<image:caption>Thomas, Collaborateur d&apos;Axion-IA.com</image:caption>",
+    );
+    expect(xml).toContain(
+      "<image:caption>Alex, Collaboratrice ou collaborateur d&apos;Axion-IA.com</image:caption>",
+    );
+    expect(xml).toContain(
+      "<image:caption>Maria-de-la-Concepción-Alexandra, Collaboratrice d&apos;Axion-IA.com</image:caption>",
+    );
+  });
+
+  it("une fiche pauvre (aucun élément propre) reste dans le plan, jamais cachée", async () => {
     base.findMany.mockResolvedValue([indexable, nonIndexable]);
     const xml = await (await GET()).text();
     expect(xml).toContain("camille-lyon");
-    expect(xml).not.toContain("paul-nantes");
+    expect(xml).toContain("paul-nantes");
   });
 
   it("une fiche indexable sans photo validée n'a pas d'entrée", async () => {

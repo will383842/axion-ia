@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const PLAISANCE_DU_TOUCH_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Plaisance-du-Touch, commune de 21 079 habitants de la Haute-Garonne située à 13 km à l'ouest de Toulouse. Siège du Grand Ouest Toulousain Agglomération, la ville concentre 25,8 % de ses entreprises dans le commerce, le transport et l'hôtellerie-restauration, 18,4 % dans l'administration publique, la santé et l'éducation, et 16,7 % dans les services spécialisés. Nous y intervenons en code custom auprès des TPE et PME locales pour automatiser leurs process métier.",
+    "Axion-IA.com accompagne les TPE et PME de Plaisance-du-Touch, commune de 21 079 habitants de la Haute-Garonne située à 13 km à l'ouest de Toulouse. Siège du Grand Ouest Toulousain Agglomération, la ville concentre 25,8 % de ses entreprises dans le commerce, le transport et l'hôtellerie-restauration, 18,4 % dans l'administration publique, la santé et l'éducation, et 16,7 % dans les services spécialisés. Nous y intervenons en code custom auprès des TPE et PME locales pour automatiser leurs process métier.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Plaisance-du-Touch, commune de 21 079 habitants de la Haute-Garonne située à 13 km à l'ouest de Toulouse. Siège du Grand Ouest Toulousain Agglomération, la ville concentre 25,8 % de ses entreprises dans le commerce, le transport et l'hôtellerie-restauration, 18,4 % dans l'administration publique, la santé et l'éducation, et 16,7 % dans les services spécialisés. Nous y intervenons en code custom auprès des TPE et PME locales pour automatiser leurs process métier.",
+    "Axion-IA.com accompagne les TPE et PME de Plaisance-du-Touch, commune de 21 079 habitants de la Haute-Garonne située à 13 km à l'ouest de Toulouse. Siège du Grand Ouest Toulousain Agglomération, la ville concentre 25,8 % de ses entreprises dans le commerce, le transport et l'hôtellerie-restauration, 18,4 % dans l'administration publique, la santé et l'éducation, et 16,7 % dans les services spécialisés. Nous y intervenons en code custom auprès des TPE et PME locales pour automatiser leurs process métier.",
   directAnswerFr:
-    "Axion-IA est un cabinet IA qui se déplace à Plaisance-du-Touch (Haute-Garonne, 21 079 habitants) pour auditer, intervenir et implémenter du code custom chez les TPE et PME locales. Siège du Grand Ouest Toulousain Agglomération, la commune compte 4 497 emplois et un tissu dominé par le commerce, les services et la santé. Nous y servons en priorité les TPE et PME du commerce de détail (autour de l'hypermarché Corail), de la restauration, de la construction et des services administratifs, avec un audit sur place dès {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet IA qui se déplace à Plaisance-du-Touch (Haute-Garonne, 21 079 habitants) pour auditer, intervenir et implémenter du code custom chez les TPE et PME locales. Siège du Grand Ouest Toulousain Agglomération, la commune compte 4 497 emplois et un tissu dominé par le commerce, les services et la santé. Nous y servons en priorité les TPE et PME du commerce de détail (autour de l'hypermarché Corail), de la restauration, de la construction et des services administratifs, avec un audit sur place dès {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet IA qui se déplace à Plaisance-du-Touch (Haute-Garonne, 21 079 habitants) pour auditer, intervenir et implémenter du code custom chez les TPE et PME locales. Siège du Grand Ouest Toulousain Agglomération, la commune compte 4 497 emplois et un tissu dominé par le commerce, les services et la santé. Nous y servons en priorité les TPE et PME du commerce de détail (autour de l'hypermarché Corail), de la restauration, de la construction et des services administratifs, avec un audit sur place dès {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet IA qui se déplace à Plaisance-du-Touch (Haute-Garonne, 21 079 habitants) pour auditer, intervenir et implémenter du code custom chez les TPE et PME locales. Siège du Grand Ouest Toulousain Agglomération, la commune compte 4 497 emplois et un tissu dominé par le commerce, les services et la santé. Nous y servons en priorité les TPE et PME du commerce de détail (autour de l'hypermarché Corail), de la restauration, de la construction et des services administratifs, avec un audit sur place dès {{price:audit-flash|flat}}.",
   seoHook: "TPE & PME · commerce, services, santé",
   ecosystemFr:
     "Plaisance-du-Touch siège du Grand Ouest Toulousain Agglomération, à 13 km de Toulouse. Le tissu économique compte 4 497 emplois, un taux de chômage de 7,4 % (inférieur à la moyenne nationale) et un taux d'emploi de 69 %. L'hypermarché Corail est un employeur majeur, et les TPE/PME du commerce, du transport, de la restauration et des services représentent plus de 60 % des établissements actifs de la commune.",
@@ -51,7 +51,7 @@ export const PLAISANCE_DU_TOUCH_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Plaisance-du-Touch des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette ville de 21 079 habitants, siège du Grand Ouest Toulousain Agglomération à 13 km à l'ouest de Toulouse, où les 4 497 emplois reposent sur un tissu de TPE et PME du commerce, de la restauration, de la construction et des services autour de l'hypermarché Corail. Reliés à Toulouse par la ligne Linéo 3 jusqu'aux Arènes, nous tenons le kick-off en présentiel à Plaisance-du-Touch puis itérons à distance. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous.",
+        hero: "Axion-IA.com conçoit et augmente à Plaisance-du-Touch des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette ville de 21 079 habitants, siège du Grand Ouest Toulousain Agglomération à 13 km à l'ouest de Toulouse, où les 4 497 emplois reposent sur un tissu de TPE et PME du commerce, de la restauration, de la construction et des services autour de l'hypermarché Corail. Reliés à Toulouse par la ligne Linéo 3 jusqu'aux Arènes, nous tenons le kick-off en présentiel à Plaisance-du-Touch puis itérons à distance. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous.",
         whyHere: [
           "Commerce de détail dominant autour de l'hypermarché Corail et des zones commerçantes du centre : c'est le terrain idéal pour une vitrine e-commerce multi-CMS, du click-and-collect et un chatbot produit qui répond en continu aux clients du Grand Ouest Toulousain, depuis Tournefeuille jusqu'à Colomiers, sans saturer le personnel de caisse en heures de pointe.",
           "Restauration et services de proximité très présents le long de la commune et de la desserte Linéo 3 : nos modules de réservation directe, de prise de commande en ligne et d'agents conversationnels multilingues allègent l'accueil téléphonique des TPE plaisançoises sans toucher à leur logiciel de caisse ni à leur abonnement de livraison existant.",
@@ -108,7 +108,7 @@ export const PLAISANCE_DU_TOUCH_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs et donneurs d'ordre de l'agglomération toulousaine et de la filière aéronautique : refonte de plateformes, design system, recherche sémantique à l'échelle, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs et donneurs d'ordre de l'agglomération toulousaine et de la filière aéronautique : refonte de plateformes, design system, recherche sémantique à l'échelle, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -137,7 +137,7 @@ export const PLAISANCE_DU_TOUCH_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison commerciale autour du secteur Corail. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé. L'ensemble est documenté et transférable à tout prestataire toulousain ou repris en interne par vos équipes plaisançoises.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Plaisance-du-Touch des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette ville de 21 079 habitants, siège du Grand Ouest Toulousain Agglomération à 13 km à l'ouest de Toulouse, où les 4 497 emplois reposent sur un tissu de TPE et PME du commerce, de la restauration, de la construction et des services autour de l'hypermarché Corail. Reliés à Toulouse par la ligne Linéo 3 jusqu'aux Arènes, nous tenons le kick-off en présentiel à Plaisance-du-Touch puis itérons à distance. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous.",
+        hero: "Axion-IA.com conçoit et augmente à Plaisance-du-Touch des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette ville de 21 079 habitants, siège du Grand Ouest Toulousain Agglomération à 13 km à l'ouest de Toulouse, où les 4 497 emplois reposent sur un tissu de TPE et PME du commerce, de la restauration, de la construction et des services autour de l'hypermarché Corail. Reliés à Toulouse par la ligne Linéo 3 jusqu'aux Arènes, nous tenons le kick-off en présentiel à Plaisance-du-Touch puis itérons à distance. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous.",
         whyHere: [
           "Commerce de détail dominant autour de l'hypermarché Corail et des zones commerçantes du centre : c'est le terrain idéal pour une vitrine e-commerce multi-CMS, du click-and-collect et un chatbot produit qui répond en continu aux clients du Grand Ouest Toulousain, depuis Tournefeuille jusqu'à Colomiers, sans saturer le personnel de caisse en heures de pointe.",
           "Restauration et services de proximité très présents le long de la commune et de la desserte Linéo 3 : nos modules de réservation directe, de prise de commande en ligne et d'agents conversationnels multilingues allègent l'accueil téléphonique des TPE plaisançoises sans toucher à leur logiciel de caisse ni à leur abonnement de livraison existant.",
@@ -194,7 +194,7 @@ export const PLAISANCE_DU_TOUCH_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs et donneurs d'ordre de l'agglomération toulousaine et de la filière aéronautique : refonte de plateformes, design system, recherche sémantique à l'échelle, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs et donneurs d'ordre de l'agglomération toulousaine et de la filière aéronautique : refonte de plateformes, design system, recherche sémantique à l'échelle, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -227,7 +227,7 @@ export const PLAISANCE_DU_TOUCH_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs publics d'Axion-IA à Plaisance-du-Touch ?",
+      q: "Quels sont les tarifs publics d'Axion-IA.com à Plaisance-du-Touch ?",
       a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 h sur site). Les interventions code custom démarrent à {{price:intervention-4h|flat}}. Les sessions un-à-un dirigeants débutent à {{price:intervention-dirigeants|flat}}. Grille complète sur axion-ia.com.",
     },
     {
@@ -243,12 +243,12 @@ export const PLAISANCE_DU_TOUCH_COPY: VilleCopy = {
       a: "Principalement les TPE et PME du commerce de détail (25,8 % du tissu local avec transport et hôtellerie), de la restauration, de la construction, des transports terrestres et des services administratifs et de santé.",
     },
     {
-      q: "Comment Axion-IA assure-t-il la conformité RGPD à Plaisance-du-Touch ?",
+      q: "Comment Axion-IA.com assure-t-il la conformité RGPD à Plaisance-du-Touch ?",
       a: "Toutes nos solutions code custom intègrent le RGPD par conception : hébergement UE, minimisation des données, registre des traitements et clauses DPA fournies au démarrage du projet.",
     },
     {
       q: "Faites-vous du no-code pour les entreprises de Plaisance-du-Touch ?",
-      a: "Non. Axion-IA développe exclusivement en code custom (Python, TypeScript, SQL) pour garantir la maintenabilité, la performance et la portabilité de vos automatisations à long terme.",
+      a: "Non. Axion-IA.com développe exclusivement en code custom (Python, TypeScript, SQL) pour garantir la maintenabilité, la performance et la portabilité de vos automatisations à long terme.",
     },
   ],
 };

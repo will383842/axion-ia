@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_PIERRE_DES_CORPS_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Pierre-des-Corps (37), commune industrielle et ferroviaire de l'agglomération de Tours, accueille la gare TGV principale (LGV Atlantique, Paris à 1h05). Nœud logistique SNCF historique, ateliers de maintenance ferroviaire. Tissu PME logistique/transport, TPE artisans, industries de transformation, commerces. Axion-IA y intervient pour tous types d'activités.",
+    "Saint-Pierre-des-Corps (37), commune industrielle et ferroviaire de l'agglomération de Tours, accueille la gare TGV principale (LGV Atlantique, Paris à 1h05). Nœud logistique SNCF historique, ateliers de maintenance ferroviaire. Tissu PME logistique/transport, TPE artisans, industries de transformation, commerces. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Saint-Pierre-des-Corps (37), commune industrielle et ferroviaire de l'agglomération de Tours, accueille la gare TGV principale (LGV Atlantique, Paris à 1h05). Nœud logistique SNCF historique, ateliers de maintenance ferroviaire. Tissu PME logistique/transport, TPE artisans, industries de transformation, commerces. Axion-IA y intervient pour tous types d'activités.",
+    "Saint-Pierre-des-Corps (37), commune industrielle et ferroviaire de l'agglomération de Tours, accueille la gare TGV principale (LGV Atlantique, Paris à 1h05). Nœud logistique SNCF historique, ateliers de maintenance ferroviaire. Tissu PME logistique/transport, TPE artisans, industries de transformation, commerces. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pierre-des-Corps (37). Nous accompagnons tous types d'activités : PME logistique et transport ferroviaire, ateliers maintenance SNCF, TPE artisans, industries de transformation, commerces et services aux entreprises du nœud TGV Tours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pierre-des-Corps (37). Nous accompagnons tous types d'activités : PME logistique et transport ferroviaire, ateliers maintenance SNCF, TPE artisans, industries de transformation, commerces et services aux entreprises du nœud TGV Tours.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pierre-des-Corps (37). Nous accompagnons tous types d'activités : PME logistique et transport ferroviaire, ateliers maintenance SNCF, TPE artisans, industries de transformation, commerces et services aux entreprises du nœud TGV Tours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pierre-des-Corps (37). Nous accompagnons tous types d'activités : PME logistique et transport ferroviaire, ateliers maintenance SNCF, TPE artisans, industries de transformation, commerces et services aux entreprises du nœud TGV Tours.",
   seoHook: "logistique transport & maintenance sncf",
   ecosystemFr:
     "Saint-Pierre-des-Corps est le nœud ferroviaire de Tours Métropole : gare TGV LGV Atlantique (Paris à 1h05), ateliers SNCF de maintenance (technicentre historique), fret ferroviaire. Tissu PME logistique/transport, sous-traitants ferroviaire, industries de transformation, TPE artisans BTP, commerces.",
@@ -48,8 +48,8 @@ export const SAINT_PIERRE_DES_CORPS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Pierre-des-Corps et Tours ?",
-      a: "Oui, Axion-IA intervient à Saint-Pierre-des-Corps et toute Tours Métropole (Tours, Joué-lès-Tours, Chambray-lès-Tours, Saint-Cyr-sur-Loire).",
+      q: "Axion-IA.com intervient-il à Saint-Pierre-des-Corps et Tours ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Pierre-des-Corps et toute Tours Métropole (Tours, Joué-lès-Tours, Chambray-lès-Tours, Saint-Cyr-sur-Loire).",
     },
     {
       q: "Travaillez-vous avec les PME logistique et transport ferroviaire ?",

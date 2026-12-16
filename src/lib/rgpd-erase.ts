@@ -41,10 +41,12 @@ import {
   questionnairesDuDirigeant,
 } from "@/features/questionnaire-preaudit/portee-rgpd";
 import { prisma } from "@/lib/prisma";
+import { neutraliserChangementsEmail } from "@/features/apporteurs-reseau/changement-email-effacement";
 import { chargeClientAvant, emettreFaitClient } from "@/server/partners-sync/producteurs/client";
 import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
 import { decryptPii, encryptPii, PII_DECRYPT_PLACEHOLDER } from "@/lib/pii-crypto";
 import { deleteFromR2 } from "@/lib/r2-storage";
+import { prefixesStockageEmail } from "@/lib/email-manuel/pieces-jointes";
 import { CONSENT_FORM_REFS } from "@/lib/consents";
 import { CONSERVATION_VISIO } from "@/content/visio-annonce-textes";
 import {
@@ -120,6 +122,14 @@ export async function eraseSubmissionsForEmail(email: string): Promise<EraseSubm
       details: {},
     },
   });
+  // L'empreinte de l'e-mail de l'interlocuteur posée à l'affectation d'une demande de page est une donnée
+  // personnelle pseudonymisée : même empreinte, même sort que `contactEmailHash`.
+  if (lookupHash) {
+    await prisma.teamMemberDemande.updateMany({
+      where: { affectationEmpreinteEmail: lookupHash },
+      data: { affectationEmpreinteEmail: null },
+    });
+  }
   return { anonymized: result.count };
 }
 
@@ -1436,6 +1446,12 @@ export interface NeutralisationEmailsManuels {
    */
   readonly clesStockage: readonly string[];
   /**
+   * Dossiers à lister dans le stockage ; rien n'y est supprimé ici. Trois par e-mail (définitif,
+   * temporaire, refusées), triés et sans doublon : ils retrouvent aussi les copies qu'aucune ligne
+   * n'indexe (copie définitive orpheline après un échec d'envoi).
+   */
+  readonly prefixesStockage: readonly string[];
+  /**
    * E-mails écrits depuis la fiche de la personne mais envoyés à UNE AUTRE adresse (assistante,
    * collègue). Listés, jamais touchés sauf option `aussiRattachesAutreAdresse` (le fondateur décide).
    */
@@ -1612,6 +1628,9 @@ async function neutraliserLignesEmailsManuels(
  * Les e-mails écrits depuis la fiche de la personne mais envoyés à une AUTRE adresse sont LISTÉS
  * (`rattachesAutreAdresse`) et laissés intacts ; avec `aussiRattachesAutreAdresse: true`, leur contenu
  * est vidé (l'adresse du tiers est gardée) et le journal reçoit `<id>:contenu`.
+ *
+ * Rend aussi `prefixesStockage` : le fondateur liste les objets sous ces dossiers dans le stockage
+ * avant de décider ; rien n'est supprimé automatiquement.
  */
 export async function neutraliserEmailsManuelsPour(
   email: string,
@@ -1623,6 +1642,7 @@ export async function neutraliserEmailsManuelsPour(
       emailsNeutralises: 0,
       piecesJointesNeutralisees: 0,
       clesStockage: [],
+      prefixesStockage: [],
       rattachesAutreAdresse: [],
     };
   }
@@ -1698,10 +1718,20 @@ export async function neutraliserEmailsManuelsPour(
         }
       }
       const toutesPieces = [...pieces, ...piecesContenu];
+      // Dossiers de TOUS les e-mails touchés (déjà neutralisés ou non), pour que la seconde passe
+      // rende la même liste ; les « autres » seulement si l'option les efface.
+      const idsConcernes = [
+        ...ids,
+        ...(options.aussiRattachesAutreAdresse === true ? autres.map((l) => l.id) : []),
+      ];
+      const prefixesStockage = [
+        ...new Set(idsConcernes.flatMap((id) => prefixesStockageEmail(id))),
+      ].sort();
       return {
         emailsNeutralises: modifies.length,
         piecesJointesNeutralisees: toutesPieces.length,
         clesStockage: toutesPieces.map((x) => x.cleStockage),
+        prefixesStockage,
         rattachesAutreAdresse: autres.map((l) => l.id),
       };
     },
@@ -2445,6 +2475,12 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   readonly motif: string;
 }> = [
   {
+    // Photos d'équipe (A0-01) : une photo est une donnée sur une personne ; décision de Will : aucune purge.
+    modele: "TeamMemberPhoto",
+    motif:
+      "photo mise à l'écart, jamais effacée (décision du 03/12/2026, aucune purge) ; la photo publique est retirée de la page Équipe par le circuit A0-01 ; une demande d'effacement alerte Will, qui décide ; l'export art. 15 la restitue (`photos`, métadonnées seulement).",
+  },
+  {
     // Annonces de challenge (fiche A1) : une ligne = « cet apporteur est traité pour ce challenge ». Aucune donnée
     // personnelle (un identifiant et l'issue d'un envoi), gardée comme les primes : c'est aussi la barrière « une seule
     // fois » — la supprimer ne retirerait rien à la personne et rouvrirait un envoi. Lue par l'export art. 15.
@@ -2597,6 +2633,12 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
       "compte (empreinte et quatre derniers caractères, jamais l'IBAN) sur lequel chaque virement a été déclaré : preuve du paiement, conservée comme les autofactures (art. L.123-22 du code de commerce), en ajout seul.",
   },
   {
+    // 2026-12-12 — changement d'adresse e-mail d'un apporteur (plan 2026-12-12, lots 1 et 2) : neutralisation par `neutraliserChangementsEmail` (retrait.ts, effacement RGPD).
+    modele: "ApporteurChangementEmail",
+    motif:
+      "preuve de sécurité d'un changement d'adresse e-mail (qui l'a demandé, confirmé ou contesté, depuis quel appareil, et quand) : conservée parce qu'elle protège l'apporteur contre une prise de contrôle de son compte et la société contre une fraude sur les virements (art. 17(3)(e) RGPD). À l'effacement, les adresses chiffrées, leurs empreintes et les masques sont vidées (`efface_at` posé) ; la ligne n'est jamais supprimée.",
+  },
+  {
     // 2026-11-28 — avenant 2.8 (#2512, lot S1) : table créée vide, aucun écrivain encore.
     modele: "ApporteurAvenant",
     motif:
@@ -2608,6 +2650,20 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     motif:
       "avenant au contrat et preuve de son acceptation (date, case cochée, empreinte du texte) : pièce contractuelle conservée comme le contrat signé " +
       "(art. 17(3)(b) et (e) RGPD, art. L.123-22 du code de commerce), en ajout et changement de statut seulement.",
+  },
+  {
+    // 2026-12-16 — socle page provisoire : table créée vide, aucun écrivain encore.
+    modele: "ApporteurPageProvisoireAccord",
+    motif:
+      "preuve du consentement à la page provisoire (date, case cochée, empreinte du texte, lieu choisi) : conservée pour démontrer le consentement " +
+      "(art. 7.1 et 17(3)(e) RGPD) ; en ajout et changement de statut seulement, l'accord est retiré par `retire_at`, jamais supprimé.",
+  },
+  {
+    // 2026-12-16 — socle suivi des demandes de page : table créée vide, aucun écrivain encore.
+    modele: "TeamMemberSuivi",
+    motif:
+      "suivi commercial d'une demande d'entreprise (geste, choix, note, SIRET) : sert à établir la réservation et la commission d'un apport " +
+      "(art. 17(3)(b) et (e) RGPD) ; la neutralisation de la note libre est livrée avec l'écran de suivi, avant le premier écrivain.",
   },
   {
     // 2026-10-08 — SIRET de l'établissement d'un apporteur : comme son SIREN (gardé sur la fiche).
@@ -3491,17 +3547,46 @@ export async function eraseReseauApporteurForEmail(
 ): Promise<EraseReseauApporteurResult> {
   const empreinte = hashEmailForLookup(email);
   if (!empreinte) return { apporteur: "aucun", presentationsAnonymisees: 0 };
-  const presentations = await prisma.presentationEntreprise.updateMany({
+  // Coordonnées séparées (prénom, nom de famille, adresse) : la ligne est ANONYMISÉE, jamais supprimée.
+  // Les identifiants se lisent AVANT l'effacement de l'empreinte d'e-mail qui les désigne.
+  const aAnonymiser = await prisma.presentationEntreprise.findMany({
     where: { personneEmailHash: empreinte },
-    data: {
-      personneNom: ERASED_PLACEHOLDER,
-      personneEmail: ERASED_PLACEHOLDER,
-      personneTelephone: null,
-      personneFonction: null,
-      personneEmailHash: null,
-      besoin: null,
-    },
+    select: { id: true },
   });
+  if (aAnonymiser.length > 0) {
+    try {
+      await prisma.presentationCoordonnees.updateMany({
+        where: { presentationId: { in: aAnonymiser.map((l) => l.id) } },
+        data: { personnePrenom: null, personneNomFamille: null, adresse: null },
+      });
+    } catch (err) {
+      // Table pas encore migrée (fenêtre app/worker) : rien à anonymiser.
+      if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+    }
+  }
+  const donneesPresentation = {
+    personneNom: ERASED_PLACEHOLDER,
+    personneEmail: ERASED_PLACEHOLDER,
+    personneTelephone: null,
+    personneFonction: null,
+    personneEmailHash: null,
+    besoin: null,
+  };
+  let presentations: { count: number };
+  try {
+    // Le code de réservation (lien de rendez-vous) désigne la déclaration : il est effacé avec elle.
+    presentations = await prisma.presentationEntreprise.updateMany({
+      where: { personneEmailHash: empreinte },
+      data: { ...donneesPresentation, codeReservation: null },
+    });
+  } catch (err) {
+    // Colonne pas encore migrée (fenêtre app/worker) : on anonymise sans elle.
+    if ((err as { code?: unknown } | null)?.code !== "P2022") throw err;
+    presentations = await prisma.presentationEntreprise.updateMany({
+      where: { personneEmailHash: empreinte },
+      data: donneesPresentation,
+    });
+  }
   const a = await prisma.apporteurReseau.findUnique({
     where: { emailHash: empreinte },
     select: {
@@ -3596,6 +3681,14 @@ export async function eraseReseauApporteurForEmail(
   // après contresignature reste conservé (obligation légale), d'où le PDF et non le statut.
   const conserver =
     (a.signeParSocieteAt !== null && a.contratSigneCle !== null) || a._count.commissions > 0;
+  // Changements d'adresse e-mail (plan 2026-12-12) : « on ne purge pas les personnes ». Les adresses (ancienne et
+  // nouvelle, chiffrées et masquées) sont vidées, la ligne est GARDÉE comme preuve de sécurité (ni suppression ni
+  // retrait de la ligne), que le dossier soit conservé ou non. Table pas encore migrée (fenêtre app/worker) : rien.
+  try {
+    await neutraliserChangementsEmail(prisma, a.id, new Date());
+  } catch (err) {
+    if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  }
   if (conserver) {
     await prisma.apporteurReseau.update({
       where: { id: a.id },

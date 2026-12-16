@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLERUPT_COPY: VilleCopy = {
   pitchFr:
-    "Villerupt (54), commune du Pays Haut en Meurthe-et-Moselle, est frontalière du Luxembourg et marquée par son héritage sidérurgique et son festival du film italien. Tissu TPE/PME services, commerces, travailleurs frontaliers, artisans BTP, professions de santé. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Villerupt (54), commune du Pays Haut en Meurthe-et-Moselle, est frontalière du Luxembourg et marquée par son héritage sidérurgique et son festival du film italien. Tissu TPE/PME services, commerces, travailleurs frontaliers, artisans BTP, professions de santé. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Villerupt (54), commune du Pays Haut en Meurthe-et-Moselle, est frontalière du Luxembourg et marquée par son héritage sidérurgique et son festival du film italien. Tissu TPE/PME services, commerces, travailleurs frontaliers, artisans BTP, professions de santé. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Villerupt (54), commune du Pays Haut en Meurthe-et-Moselle, est frontalière du Luxembourg et marquée par son héritage sidérurgique et son festival du film italien. Tissu TPE/PME services, commerces, travailleurs frontaliers, artisans BTP, professions de santé. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villerupt (54). Nous accompagnons tous types d'activités : TPE/PME du Pays Haut, commerces de proximité, artisans BTP, professions de santé et prestataires de services aux travailleurs frontaliers Luxembourg.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villerupt (54). Nous accompagnons tous types d'activités : TPE/PME du Pays Haut, commerces de proximité, artisans BTP, professions de santé et prestataires de services aux travailleurs frontaliers Luxembourg.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villerupt (54). Nous accompagnons tous types d'activités : TPE/PME du Pays Haut, commerces de proximité, artisans BTP, professions de santé et prestataires de services aux travailleurs frontaliers Luxembourg.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villerupt (54). Nous accompagnons tous types d'activités : TPE/PME du Pays Haut, commerces de proximité, artisans BTP, professions de santé et prestataires de services aux travailleurs frontaliers Luxembourg.",
   ecosystemFr:
     "Villerupt est une commune du Pays Haut frontalière du Luxembourg, héritière de la sidérurgie lorraine reconvertie vers les services et le commerce transfrontalier. Tissu TPE/PME services aux frontaliers, commerces, artisanat BTP, professions de santé, restauration.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const VILLERUPT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Villerupt et dans le Pays Haut ?",
-      a: "Oui, Axion-IA intervient à Villerupt et dans tout le Pays Haut (Longwy, Audun-le-Tiche, Hussigny-Godbrange, Mont-Saint-Martin). Zone frontalière Luxembourg couverte.",
+      q: "Axion-IA.com intervient-il à Villerupt et dans le Pays Haut ?",
+      a: "Oui, Axion-IA.com intervient à Villerupt et dans tout le Pays Haut (Longwy, Audun-le-Tiche, Hussigny-Godbrange, Mont-Saint-Martin). Zone frontalière Luxembourg couverte.",
     },
     {
       q: "Travaillez-vous avec les prestataires de services frontaliers ?",

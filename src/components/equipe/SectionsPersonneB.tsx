@@ -1,7 +1,7 @@
 import type { ContenuV2 } from "@/lib/equipe/contenu";
 import { titreDeSection } from "@/lib/equipe/sections-page";
 import type { Accord } from "@/lib/equipe/types";
-import { Ill, SectionPersonne } from "./SectionPersonne";
+import { BasculeMobile, Ill, SectionPersonne } from "./SectionPersonne";
 
 /**
  * Découpe un texte libre en au plus trois groupes de phrases consécutives (une carte colorée chacun).
@@ -59,21 +59,29 @@ export function SectionsPersonneB({
         id="pourquoi-axion"
         titre={titreDeSection("pourquoi_axion", prenom, accord)}
         fond="pq"
+        classe="rpl"
       >
         <ul className={cartes.length < 3 ? `rg rgx${cartes.length}` : "rg"}>
           {cartes.map((p, i) => (
-            <li key={i} className={`rs r${i + 1} rv`}>
+            <li key={i} className={`rs r${i + 1} rv${i >= 1 ? "\x20sup" : ""}`}>
               <Ill id={ILLS[i] ?? "ill-mesure"} taille={96} />
               <p data-origine="personne">{p}</p>
             </li>
           ))}
         </ul>
+        {cartes.length > 1 ? <BasculeMobile libelle="Lire la suite" /> : null}
       </SectionPersonne>
     );
   }
   if (v2.citations.length === 0) return null;
   return (
-    <SectionPersonne id="terrain" titre={titreDeSection("terrain", prenom, accord)} fond="noir">
+    <SectionPersonne
+      id="terrain"
+      titre={titreDeSection("terrain", prenom, accord)}
+      fond="noir"
+      surligne="entend"
+      classe="rpl"
+    >
       <div className="tg">
         {v2.citations.slice(0, 3).map((c, i) =>
           i === 0 ? (
@@ -82,12 +90,13 @@ export function SectionsPersonneB({
               <p>{c}</p>
             </blockquote>
           ) : (
-            <blockquote key={i} data-origine="personne" className={`pos p${i} inc rv`}>
+            <blockquote key={i} data-origine="personne" className={`pos p${i} inc rv sup`}>
               <p>{c}</p>
             </blockquote>
           ),
         )}
       </div>
+      {v2.citations.length > 1 ? <BasculeMobile libelle="Lire les autres phrases" /> : null}
     </SectionPersonne>
   );
 }

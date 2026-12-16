@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FISMES_COPY: VilleCopy = {
   pitchFr:
-    "Fismes (51), petite ville de la vallée de la Vesle entre Reims et Soissons, est un bourg-centre rural avec un tissu économique diversifié. TPE artisanat et services, commerces de proximité, PME agroalimentaires, exploitations viticoles champenoises, professions de santé. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Fismes (51), petite ville de la vallée de la Vesle entre Reims et Soissons, est un bourg-centre rural avec un tissu économique diversifié. TPE artisanat et services, commerces de proximité, PME agroalimentaires, exploitations viticoles champenoises, professions de santé. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Fismes (51), petite ville de la vallée de la Vesle entre Reims et Soissons, est un bourg-centre rural avec un tissu économique diversifié. TPE artisanat et services, commerces de proximité, PME agroalimentaires, exploitations viticoles champenoises, professions de santé. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Fismes (51), petite ville de la vallée de la Vesle entre Reims et Soissons, est un bourg-centre rural avec un tissu économique diversifié. TPE artisanat et services, commerces de proximité, PME agroalimentaires, exploitations viticoles champenoises, professions de santé. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fismes (51). Nous accompagnons TPE et PME : artisans et commerçants de centre-bourg, PME agroalimentaires, exploitants viticoles, professions de santé, prestataires de services ruraux. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fismes (51). Nous accompagnons TPE et PME : artisans et commerçants de centre-bourg, PME agroalimentaires, exploitants viticoles, professions de santé, prestataires de services ruraux. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fismes (51). Nous accompagnons TPE et PME : artisans et commerçants de centre-bourg, PME agroalimentaires, exploitants viticoles, professions de santé, prestataires de services ruraux. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fismes (51). Nous accompagnons TPE et PME : artisans et commerçants de centre-bourg, PME agroalimentaires, exploitants viticoles, professions de santé, prestataires de services ruraux. Audit sur place sur mesure.",
   seoHook: "artisanat & agroalimentaire",
   ecosystemFr:
     "Fismes est un bourg-centre de la vallée de la Vesle, entre Reims (30 km) et Soissons (30 km). Tissu TPE/PME : artisanat, commerces de proximité, agroalimentaire, viticulture champenoise, professions de santé. Carrefour rural desservant le Tardenois.",
@@ -48,8 +48,8 @@ export const FISMES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Fismes et dans la vallée de la Vesle ?",
-      a: "Oui, Axion-IA intervient à Fismes et dans tout le secteur Vesle-Tardenois.",
+      q: "Axion-IA.com intervient-il à Fismes et dans la vallée de la Vesle ?",
+      a: "Oui, Axion-IA.com intervient à Fismes et dans tout le secteur Vesle-Tardenois.",
     },
     {
       q: "Tarifs audit IA à Fismes  : quel budget prévoir ?",

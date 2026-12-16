@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_JUERY_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Juéry (81), commune industrielle de l'agglomération d'Albi sur le Tarn, plus de 6 500 habitants. Héritage métallurgique (Saut de Sabo), tissu TPE artisans, PME industrielles et de services, commerces, professions libérales. Axion-IA répond aux besoins de toutes les entreprises de l'agglo albigeoise est.",
+    "Saint-Juéry (81), commune industrielle de l'agglomération d'Albi sur le Tarn, plus de 6 500 habitants. Héritage métallurgique (Saut de Sabo), tissu TPE artisans, PME industrielles et de services, commerces, professions libérales. Axion-IA.com répond aux besoins de toutes les entreprises de l'agglo albigeoise est.",
   pitchEn:
-    "Saint-Juéry (81), commune industrielle de l'agglomération d'Albi sur le Tarn, plus de 6 500 habitants. Héritage métallurgique (Saut de Sabo), tissu TPE artisans, PME industrielles et de services, commerces, professions libérales. Axion-IA répond aux besoins de toutes les entreprises de l'agglo albigeoise est.",
+    "Saint-Juéry (81), commune industrielle de l'agglomération d'Albi sur le Tarn, plus de 6 500 habitants. Héritage métallurgique (Saut de Sabo), tissu TPE artisans, PME industrielles et de services, commerces, professions libérales. Axion-IA.com répond aux besoins de toutes les entreprises de l'agglo albigeoise est.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Juéry (81). Nous accompagnons TPE artisans, PME industrielles et de services, commerçants et professions libérales de l'agglomération d'Albi. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Juéry (81). Nous accompagnons TPE artisans, PME industrielles et de services, commerçants et professions libérales de l'agglomération d'Albi. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Juéry (81). Nous accompagnons TPE artisans, PME industrielles et de services, commerçants et professions libérales de l'agglomération d'Albi. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Juéry (81). Nous accompagnons TPE artisans, PME industrielles et de services, commerçants et professions libérales de l'agglomération d'Albi. Audit sur place sur mesure.",
   seoHook: "métallurgie mécanique & commerce détail",
   ecosystemFr:
     "Saint-Juéry (6 564 hab) est une commune industrielle de l'agglomération d'Albi, connue pour le site métallurgique du Saut de Sabo (musée du patrimoine industriel). Économie diversifiée : PME métallurgie-mécanique, TPE artisans, commerces, services aux entreprises. Proximité immédiate Albi (5 min). Zones d'activités accueillant sous-traitants et PME tertiaires.",
@@ -48,8 +48,8 @@ export const SAINT_JUERY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Juéry ?",
-      a: "Oui, Axion-IA intervient à Saint-Juéry et dans toute l'agglomération d'Albi (Albi, Lescure-d'Albigeois, Marssac-sur-Tarn, Le Sequestre). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Juéry ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Juéry et dans toute l'agglomération d'Albi (Albi, Lescure-d'Albigeois, Marssac-sur-Tarn, Le Sequestre). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une PME industrielle à Saint-Juéry ?",
@@ -57,7 +57,7 @@ export const SAINT_JUERY_COPY: VilleCopy = {
     },
     {
       q: "L'IA peut-elle optimiser la production métallurgique ?",
-      a: "Oui, l'IA optimise maintenance prédictive, contrôle qualité, traçabilité pièces, gestion stocks matières, planning production et reporting. Axion-IA adapte chaque solution au contexte industriel local.",
+      a: "Oui, l'IA optimise maintenance prédictive, contrôle qualité, traçabilité pièces, gestion stocks matières, planning production et reporting. Axion-IA.com adapte chaque solution au contexte industriel local.",
     },
     {
       q: "Accompagnez-vous les artisans de l'agglo d'Albi ?",

@@ -7,7 +7,6 @@
  * Prénom seul pour tous les autres, jamais d'e-mail ni de nom de famille.
  */
 import { FICHES_HUB_STATIQUES } from "@/content/equipe/hub";
-import { evaluerIndexabilite } from "./donnees/indexabilite";
 import { categoriePublique } from "./depuis-membre-categorie";
 import { ficheDepuisMembre, villePublique, type MembrePublic } from "./depuis-membre";
 import { categoriesOrdonnees } from "./categories";
@@ -60,7 +59,8 @@ export function fichesCarteDepuisPoints(
       const { fiche, contenu } = ficheDepuisMembre(membre);
       const complete = fichePublique({ ...fiche, afficherSurCarte: true });
       if (complete && complete.slug === p.slug) {
-        const ligne = contenu.v2?.intitule?.trim();
+        // Un collaborateur : jamais l'intitulé libre (libelleRole le remplace).
+        const ligne = complete.categorie === "apporteur" ? undefined : contenu.v2?.intitule?.trim();
         out.push(ligne ? { ...complete, ligneCarte: ligne } : complete);
         continue;
       }
@@ -96,9 +96,9 @@ export function construireHubEquipe(
     if (!base || base.slug !== m.slug || vus.has(base.slug)) continue;
     vus.add(base.slug);
     // Phrase de la carte de personne (hub) : l'intitulé de la fiche, quand elle en a un.
-    const ligne = contenu.v2?.intitule?.trim();
+    const ligne = base.categorie === "apporteur" ? undefined : contenu.v2?.intitule?.trim();
     const publique = ligne ? { ...base, ligneCarte: ligne } : base;
-    deLaBase.push({ fiche: publique, indexable: evaluerIndexabilite(m).indexable });
+    deLaBase.push({ fiche: publique, indexable: true });
   }
   const toutes = [...statiques, ...deLaBase.map((d) => d.fiche)];
   const sections = categoriesOrdonnees()
@@ -122,7 +122,7 @@ export function construireHubEquipe(
 }
 
 /**
- * Fiches publiées ET indexables : l'UNIQUE filtre d'indexabilité de l'équipe (plan des pages, plan des
+ * Fiches publiées d'apporteur (jamais cachées des moteurs, décision du 13/12/2026) : l'UNIQUE filtre de l'équipe (plan des pages, plan des
  * images, `llms.txt`). Williams et Manon y ont déjà leur entrée.
  */
 export function membresIndexablesEquipe(membres: ReadonlyArray<MembrePublic>): MembrePublic[] {
@@ -131,7 +131,6 @@ export function membresIndexablesEquipe(membres: ReadonlyArray<MembrePublic>): M
       m.slug !== SLUG_DIRIGEANT_PRINCIPAL &&
       m.slug !== "manon" &&
       !SLUGS_TECHNIQUES.includes(m.slug) &&
-      evaluerIndexabilite(m).indexable &&
       // Même garde que le hub et la fiche : une fiche dont le slug est réécrit ou refusée y est en 404.
       fichePublique(ficheDepuisMembre(m).fiche)?.slug === m.slug,
   );
@@ -141,8 +140,9 @@ export function membresIndexablesEquipe(membres: ReadonlyArray<MembrePublic>): M
 export function fichesSitemapEquipe(
   membres: ReadonlyArray<MembrePublic>,
 ): Array<{ slug: string; lastModified: Date }> {
-  return membresIndexablesEquipe(membres).map((m) => ({
-    slug: m.slug,
-    lastModified: m.updatedAt,
-  }));
+  // Une adresse = une ligne (jamais deux fois la même URL au plan).
+  const vus = new Set<string>();
+  return membresIndexablesEquipe(membres)
+    .filter((m) => (vus.has(m.slug) ? false : (vus.add(m.slug), true)))
+    .map((m) => ({ slug: m.slug, lastModified: m.updatedAt }));
 }

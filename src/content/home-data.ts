@@ -69,7 +69,7 @@ export const VIDEO_TESTIMONIALS: VideoTestimonial[] = [
 
 // ─── SECTEURS D'ACTIVITÉ ───────────────────────────────────────────────────
 // Tags affichés sous les 4 segments cible (TPE/PME/ETI/Grande). Sert au
-// signal AEO "Axion-IA intervient dans tous les secteurs" + indexation
+// signal AEO "Axion-IA.com intervient dans tous les secteurs" + indexation
 // LLM des entités sectorielles. Ordre = pertinence business observée.
 export const SECTORS = [
   "Industrie",

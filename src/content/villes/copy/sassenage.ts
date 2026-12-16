@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SASSENAGE_COPY: VilleCopy = {
   pitchFr:
-    "Sassenage (38), nord-ouest de l'agglomération grenobloise, fut une des quatre baronnies du Dauphiné et donne son nom au Bleu du Vercors-Sassenage (AOC fromagère). Sites patrimoniaux remarquables : château XVIIe, Cuves de Sassenage (l'une des 7 merveilles du Dauphiné). Tissu PME tertiaires, TPE artisans, professions libérales et commerces. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Sassenage (38), nord-ouest de l'agglomération grenobloise, fut une des quatre baronnies du Dauphiné et donne son nom au Bleu du Vercors-Sassenage (AOC fromagère). Sites patrimoniaux remarquables : château XVIIe, Cuves de Sassenage (l'une des 7 merveilles du Dauphiné). Tissu PME tertiaires, TPE artisans, professions libérales et commerces. Axion-IA.com répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Sassenage (38), nord-ouest de l'agglomération grenobloise, fut une des quatre baronnies du Dauphiné et donne son nom au Bleu du Vercors-Sassenage (AOC fromagère). Sites patrimoniaux remarquables : château XVIIe, Cuves de Sassenage (l'une des 7 merveilles du Dauphiné). Tissu PME tertiaires, TPE artisans, professions libérales et commerces. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Sassenage (38), nord-ouest de l'agglomération grenobloise, fut une des quatre baronnies du Dauphiné et donne son nom au Bleu du Vercors-Sassenage (AOC fromagère). Sites patrimoniaux remarquables : château XVIIe, Cuves de Sassenage (l'une des 7 merveilles du Dauphiné). Tissu PME tertiaires, TPE artisans, professions libérales et commerces. Axion-IA.com répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sassenage (38). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, fromagers producteurs Bleu du Vercors-Sassenage AOC, acteurs touristiques (château, Cuves), professions libérales, PME tertiaires sassenageoises et entreprises de la métropole grenobloise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sassenage (38). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, fromagers producteurs Bleu du Vercors-Sassenage AOC, acteurs touristiques (château, Cuves), professions libérales, PME tertiaires sassenageoises et entreprises de la métropole grenobloise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sassenage (38). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, fromagers producteurs Bleu du Vercors-Sassenage AOC, acteurs touristiques (château, Cuves), professions libérales, PME tertiaires sassenageoises et entreprises de la métropole grenobloise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sassenage (38). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, fromagers producteurs Bleu du Vercors-Sassenage AOC, acteurs touristiques (château, Cuves), professions libérales, PME tertiaires sassenageoises et entreprises de la métropole grenobloise.",
   seoHook: "tourisme patrimoine & bleu vercors-sassenage",
   ecosystemFr:
     "Sassenage est positionnée au pied du massif du Vercors, bordée par l'Isère et traversée par le Furon. La commune a un patrimoine exceptionnel (château XVIIe siècle, Cuves de Sassenage l'une des 7 merveilles du Dauphiné) attirant un tourisme local. Son nom est associé à l'AOC fromagère Bleu du Vercors-Sassenage. Tissu PME tertiaires, TPE artisanat, commerces dans la métropole grenobloise.",
@@ -46,8 +46,8 @@ export const SASSENAGE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Sassenage et Vercors nord ?",
-      a: "Oui, Axion-IA intervient à Sassenage et tout le Vercors nord (« Quatre-Montagnes » : Lans-en-Vercors, Villard-de-Lans, Autrans-Méaudre). Couverture de la métropole grenobloise.",
+      q: "Axion-IA.com intervient-il à Sassenage et Vercors nord ?",
+      a: "Oui, Axion-IA.com intervient à Sassenage et tout le Vercors nord (« Quatre-Montagnes » : Lans-en-Vercors, Villard-de-Lans, Autrans-Méaudre). Couverture de la métropole grenobloise.",
     },
     {
       q: "Travaillez-vous avec les fromagers AOC Bleu Vercors-Sassenage ?",

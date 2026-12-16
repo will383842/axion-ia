@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const TOURNAN_EN_BRIE_COPY: VilleCopy = {
   pitchFr:
-    "Tournan-en-Brie (77), bourg historique de la Brie en Seine-et-Marne, pôle de services et commerce local. Tissu TPE artisans, PME de services, commerces de centre-bourg, professions libérales et prestataires. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Tournan-en-Brie (77), bourg historique de la Brie en Seine-et-Marne, pôle de services et commerce local. Tissu TPE artisans, PME de services, commerces de centre-bourg, professions libérales et prestataires. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Tournan-en-Brie (77), bourg historique de la Brie en Seine-et-Marne, pôle de services et commerce local. Tissu TPE artisans, PME de services, commerces de centre-bourg, professions libérales et prestataires. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Tournan-en-Brie (77), bourg historique de la Brie en Seine-et-Marne, pôle de services et commerce local. Tissu TPE artisans, PME de services, commerces de centre-bourg, professions libérales et prestataires. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tournan-en-Brie (77). Nous accompagnons TPE et PME : artisans du bâtiment, commerces de centre-bourg, professions libérales, prestataires de services et entreprises de la Brie est francilienne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tournan-en-Brie (77). Nous accompagnons TPE et PME : artisans du bâtiment, commerces de centre-bourg, professions libérales, prestataires de services et entreprises de la Brie est francilienne. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tournan-en-Brie (77). Nous accompagnons TPE et PME : artisans du bâtiment, commerces de centre-bourg, professions libérales, prestataires de services et entreprises de la Brie est francilienne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tournan-en-Brie (77). Nous accompagnons TPE et PME : artisans du bâtiment, commerces de centre-bourg, professions libérales, prestataires de services et entreprises de la Brie est francilienne. Audit sur place sur mesure.",
   seoHook: "artisanat rénovation & commerce centre-bourg",
   ecosystemFr:
     "Tournan-en-Brie est un bourg historique de la Brie en Seine-et-Marne, pôle de services et commerce pour les communes alentour. Son tissu économique associe TPE artisans, PME de services, commerces de centre-bourg et professions libérales. Proximité avec Gretz-Armainvilliers, Ozoir-la-Ferrière, Pontault-Combault et Fontenay-Trésigny.",
@@ -48,8 +48,8 @@ export const TOURNAN_EN_BRIE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Tournan-en-Brie ?",
-      a: "Oui, Axion-IA intervient à Tournan-en-Brie et dans toute la Brie est francilienne (Gretz-Armainvilliers, Ozoir-la-Ferrière, Pontault-Combault, Fontenay-Trésigny). Nos consultants se déplacent sur site ou en visio.",
+      q: "Axion-IA.com intervient-il à Tournan-en-Brie ?",
+      a: "Oui, Axion-IA.com intervient à Tournan-en-Brie et dans toute la Brie est francilienne (Gretz-Armainvilliers, Ozoir-la-Ferrière, Pontault-Combault, Fontenay-Trésigny). Nos consultants se déplacent sur site ou en visio.",
     },
     {
       q: "Quel est le prix d'un audit IA à Tournan-en-Brie ?",

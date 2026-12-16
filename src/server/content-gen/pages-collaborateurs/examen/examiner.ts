@@ -6,6 +6,7 @@
  * Éteint par défaut : sans `equipe.examen_pages`, aucune ligne n'est lue au-delà de la prise, aucun appel.
  * Aucun texte de la page dans les journaux, dans `erreur`, dans `raisons` ni dans les événements (codes seulement).
  */
+import { faitsAbsentsDesReponses } from "@/lib/equipe/fidelite-faits";
 import { getVilleCore } from "@/content/villes/core";
 import { prisma } from "@/lib/prisma";
 import { computeClaudeCost } from "@/server/clients/claude-search";
@@ -21,7 +22,11 @@ import {
   type ResultatDossier,
 } from "@/server/equipe/examen/dossier";
 import { gardesLegales } from "@/server/equipe/examen/gardes";
+import { controlerRendu } from "@/server/equipe/examen/controle-rendu";
 import { constatsDeMesures } from "@/server/equipe/examen/mesures";
+import { constatsMaillageZone, constatsSeoLocal } from "@/server/equipe/examen/seo-local";
+import { lirePlanLocal } from "../analyse-locale/analyser";
+import type { PlanLocal } from "../analyse-locale/plan";
 import {
   CLES_EQUIPE,
   examenVisionActif,
@@ -76,6 +81,7 @@ import {
   schemaEcriture,
   type VerdictEcriture,
 } from "./relecture-ecriture";
+import { rendrePagePublique } from "./rendu-page";
 import { lirePhotoP640, type ImagePourModele } from "./photo-vision";
 import { MAX_TOKENS_FIDELITE, MAX_TOKENS_REPRISE, reprendreSections } from "./reprendre";
 
@@ -91,16 +97,29 @@ export interface DepsExamen {
   relectureEcritureActive?: () => Promise<boolean>;
   lirePhoto?: (memberId: string, db: typeof prisma) => Promise<ImagePourModele | null>;
   construireDossier?: typeof construireDossierPage;
+  /** Plan de l'analyste local (lot 8) ; `null` ou absent = pas de contrôle SEO local (lot 11). */
+  planLocal?: (
+    memberId: string,
+    db: typeof prisma,
+    analyseId?: string,
+  ) => Promise<PlanLocal | null>;
+  /**
+   * HTML RENDU de la page (aperçu signé, lisible avant la publication) et son adresse publique (lot G3). Absent ou `null` : pas de contrôle du rendu.
+   * Les défauts sont des constats journalisés ; ils ne changent ni le verdict ni la publication.
+   */
+  htmlRendu?: (memberId: string) => Promise<{ html: string; url: string } | null>;
   maintenant?: () => Date;
 }
 
-const defaut = (): DepsExamen => ({
+export const depsExamenParDefaut = (): DepsExamen => ({
   db: prisma,
   appelerModele,
   interrupteurActif: () => interrupteurEquipeActif(CLES_EQUIPE.examenPages),
   visionActive: () => examenVisionActif(),
   relectureEcritureActive: () => relectureEcritureActive(),
   lirePhoto: (memberId, db) => lirePhotoP640(memberId, db),
+  planLocal: (memberId, db, analyseId) => lirePlanLocal(memberId, db, analyseId),
+  htmlRendu: (memberId) => rendrePagePublique(memberId),
 });
 
 const MAX_TOKENS_SPECIALISTE = 3000;
@@ -141,7 +160,12 @@ function classer(c: ConstatClasse): Constat | null {
 
 export async function executerExamen(
   examenId: string,
-  deps: DepsExamen = defaut(),
+  deps: DepsExamen = depsExamenParDefaut(),
+  /**
+   * Plan du cycle courant (chef). `null` : aucun plan, même s'il en existe un d'un cycle précédent ;
+   * absent (lancement hors chef) : dernier plan terminé de la fiche.
+   */
+  plan?: { analyseId: string | null },
 ): Promise<IssueExamen> {
   const { db } = deps;
   const maintenant = deps.maintenant ?? (() => new Date());
@@ -602,6 +626,59 @@ export async function executerExamen(
         dossier.mesures,
       )) {
         ajouter(c);
+      }
+      // Lot 10 : fidélité, code pur. Un fait daté, chiffré ou nommé absent des réponses = code majeur.
+      // Le chef (lots 5-6) reprendra ce code tel quel : il le lira dans `constats`, comme les autres.
+      for (const [id, texte] of Object.entries(dossierRes.fidelite.redigees)) {
+        if (
+          faitsAbsentsDesReponses(texte, dossierRes.fidelite.reponses, {
+            permis: dossierRes.fidelite.permis,
+          }).length > 0
+        ) {
+          ajouter({ code: "fid_fait_absent", section: id });
+        }
+      }
+      // Lot 11 : contrôles SEO locaux, seulement si l'analyse locale a rendu un plan pour cette fiche.
+      let planLocal: PlanLocal | null = null;
+      try {
+        planLocal =
+          plan === undefined
+            ? ((await deps.planLocal?.(memberId, db)) ?? null)
+            : plan.analyseId === null
+              ? null
+              : ((await deps.planLocal?.(memberId, db, plan.analyseId)) ?? null);
+      } catch {
+        planLocal = null;
+      }
+      if (planLocal) {
+        for (const c of constatsSeoLocal({
+          motsCles: planLocal.motsCles,
+          titre: dossier.titre,
+          meta: dossier.meta,
+          h1: dossier.h1,
+          sections: dossier.sections,
+          lieu: dossier.lieu,
+        })) {
+          ajouter(c);
+        }
+        for (const c of constatsMaillageZone({ departmentCode: m.departmentCode })) ajouter(c);
+      }
+      // Lot G3 : contrôle du HTML rendu. Constats informatifs : journalisés, jamais bloquants.
+      try {
+        const rendu = (await deps.htmlRendu?.(memberId)) ?? null;
+        if (rendu) {
+          const defauts = controlerRendu(rendu.html, { url: rendu.url });
+          if (defauts.length > 0) {
+            console.warn(
+              `[pages-collaborateurs] examen : ${defauts.length} défaut(s) du rendu (${defauts
+                .map((x) => x.code)
+                .join(", ")})`,
+            );
+          }
+        }
+      } catch (e) {
+        // Le contrôle du rendu n'a jamais le pouvoir de faire échouer l'examen, mais il ne se tait pas.
+        console.error("[pages-collaborateurs] examen : contrôle du rendu en erreur", e);
       }
       if (!dossier.indexation.visible) ajouter({ code: "seo_non_indexable", section: null });
       if (!dossier.photo.presente) ajouter({ code: "img_absente", section: null });

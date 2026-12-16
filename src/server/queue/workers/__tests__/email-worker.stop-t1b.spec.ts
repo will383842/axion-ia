@@ -113,7 +113,7 @@ afterEach(() => vi.restoreAllMocks());
 describe("1) « Votre guide » : pas de second envoi d'une demande déjà servie", () => {
   it("1a) servie par un autre job APRÈS la mise en file de celui-ci : rien ne part, journal « annulé », pas de réessai", async () => {
     d.demande.mockResolvedValue({ sentAt: new Date(CREATION_JOB + 3_600_000) });
-    await expect(processeur()(jobGuide())).resolves.toBeUndefined();
+    await expect(processeur()(jobGuide())).resolves.toEqual({ retenu: expect.any(String) });
     expect(d.sendEmail).not.toHaveBeenCalled();
     expect(d.marquer).not.toHaveBeenCalled();
     expect(d.annuler).toHaveBeenCalledTimes(1);

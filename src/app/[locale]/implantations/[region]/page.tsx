@@ -2,7 +2,7 @@
  * Page région — La Journée IA en {Région} (refonte SEO/GEO du 2026-11-11).
  *
  * Une seule offre, La Journée IA : plus de grille « 5 services », plus de `LocalBusiness`
- * avec une adresse dans le chef-lieu (Axion-IA n'a pas de bureau dans chaque région).
+ * avec une adresse dans le chef-lieu (Axion-IA.com n'a pas de bureau dans chaque région).
  * JSON-LD en ligne (Service Journée IA localisé + BreadcrumbList + WebPage + FAQPage).
  * Chaque ville de la région reste atteignable depuis la liste par département.
  */
@@ -45,6 +45,7 @@ import {
   paragrapheRegion,
   titreRegion,
 } from "@/content/villes/journee-ia-locale";
+import { nomDepartementAffiche } from "@/lib/equipe/zone-departement";
 import { buildProductMetadata } from "@/lib/seo";
 import { buildJourneeIaRegionJsonLd } from "@/lib/seo/ville-service-jsonld";
 
@@ -319,6 +320,31 @@ export default async function RegionPage({ params }: Props) {
           </div>
         </Section>
       ) : null}
+
+      {/* G5 : chaque département de la région a sa page de collaborateurs (toujours publique). */}
+      <Section
+        eyebrow="Collaborateurs par département"
+        title="Les collaborateurs"
+        titleEm={enRegion(region)}
+        tone="paper"
+      >
+        <ul className="flex flex-wrap gap-2">
+          {region.departements.map((c) => (
+            <li key={c}>
+              <Link
+                href={{
+                  pathname: "/implantations/[region]/departement/[code]",
+                  params: { region: region.slug, code: c.toLowerCase() },
+                }}
+                data-cta-tracking="region_departement"
+                className="bg-sand text-fg hover:text-terracotta focus-visible:ring-terracotta inline-flex rounded-full px-4 py-2 text-sm font-semibold transition focus-visible:ring-2 focus-visible:outline-none"
+              >
+                {nomDepartementAffiche(c)}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Section>
 
       {/* L-REG : collaborateurs de la région (éteint par défaut : `equipe.bloc_regions`). */}
       <CollaborateursProches regionSlug={region.slug} />

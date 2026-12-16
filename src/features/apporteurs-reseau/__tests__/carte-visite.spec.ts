@@ -76,8 +76,8 @@ describe("textes", () => {
   const m = modeleCarte(identiteCarteDe(dossier()), ctx);
   const f = modeleCarte(identiteCarteDe(dossier()), { ...ctx, accord: "f" });
   it("mention m / f", () => {
-    expect(m.mention).toBe("Apporteur d'affaires indépendant");
-    expect(f.mention).toBe("Apporteuse d'affaires indépendante");
+    expect(m.mention).toBe("Collaborateur Axion-IA.com");
+    expect(f.mention).toBe("Collaboratrice Axion-IA.com");
   });
   it("« Axion-IA.com » en entier, jamais « Axion-IA » seul ; ni « ! », ni formule, ni lieu, ni somme", () => {
     const textes = Object.values(LIBELLES_CARTE).join(" ") + tout(m);
@@ -87,7 +87,7 @@ describe("textes", () => {
   });
   it("pastille du QR : « Ma page » si la page est en ligne, sinon « Axion-IA.com »", () => {
     expect(modeleCarte(identiteCarteDe(dossier()), { ...ctx, pageEnLigne: true }).libelleQr).toBe(
-      "Ma page",
+      "Ma page web",
     );
     expect(m.libelleQr).toBe("Axion-IA.com");
   });
@@ -122,8 +122,20 @@ describe("noms et e-mails longs", () => {
     expect(e.length).toBeGreaterThanOrEqual(45);
     const r = mettreEmail(e);
     expect(r.lignes.join("")).toBe(e);
-    expect(r.lignes).toHaveLength(2);
-    expect(r.lignes[1]?.startsWith("@")).toBe(true);
+    expect(r.lignes.at(-1)?.startsWith("@")).toBe(true);
+    // Aucune ligne ne dépasse la colonne de 40 mm (≈ 29 signes à 7 pt) : l'e-mail ne passe plus sous le QR.
+    for (const l of r.lignes.filter((x) => !x.startsWith("@")))
+      expect(l.length).toBeLessThanOrEqual(26);
+  });
+  it("identifiant très long : coupé au séparateur le plus proche du milieu, sans rien perdre", () => {
+    const e = "marie-charlotte.de-villeneuve-montmorency@cabinet-conseil-exemple.test";
+    const r = mettreEmail(e);
+    expect(r.lignes).toEqual([
+      "marie-charlotte.de-",
+      "villeneuve-montmorency",
+      "@cabinet-conseil-exemple.test",
+    ]);
+    expect(r.lignes.join("")).toBe(e);
   });
   it("e-mail : 8 pt, puis 7 pt au-delà de 30", () => {
     expect(mettreEmail("a@b.test").taille).toBe(8);
@@ -139,4 +151,14 @@ describe("formaterTelephone", () => {
     ["+32 470 12 34 56", "+32 470 12 34 56"],
     ["", null],
   ])("%j → %j", (a, b) => expect(formaterTelephone(a)).toBe(b));
+});
+
+describe("monogramme de l'arche", () => {
+  it("l'initiale du prénom, en capitale ; jamais de photo", () => {
+    const m = modeleCarte(
+      { prenom: "élodie", nom: "Durand", telephone: null, email: "e@x.test" },
+      { palette: "neutre", accord: "f", pageEnLigne: false, urlQr: "https://axion-ia.com/c/x" },
+    );
+    expect(m.initiale).toBe("É");
+  });
 });

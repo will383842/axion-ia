@@ -1,4 +1,4 @@
-// « Ma page » v2 : rendu serveur (Prisma et interrupteur simulés).
+// « Ma page web » v2 : rendu serveur (Prisma et interrupteur simulés).
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -33,6 +33,7 @@ vi.mock("@/server/equipe/page-exemple-serveur", () => ({
 vi.mock("./actions", () => ({ demanderMaPageAction: vi.fn() }));
 vi.mock("./actions-v2", () => ({
   enregistrerBrouillonAction: vi.fn(),
+  enregistrerBrouillonAutoAction: vi.fn(),
   preparerMaPageAction: vi.fn(),
 }));
 
@@ -126,7 +127,7 @@ describe("Ma page v2", () => {
     expect(html).toContain(
       "Améliore cette photo de profil professionnelle : garde mon visage et mes traits STRICTEMENT identiques, ne change ni mes traits ni mon âge ; tenue professionnelle indispensable (veste ou chemise), fond neutre et lumineux, cadrage buste, lumière douce, rendu naturel.",
     );
-    expect(html).not.toMatch(/page web|SEO|GEO/);
+    expect(html).not.toMatch(/(?<!Ma |ma |Votre |votre )page web|SEO|GEO/);
   });
 
   it("(b3) brouillon : les secteurs déjà cochés restent cochés", async () => {
@@ -172,7 +173,8 @@ describe("Ma page v2", () => {
     expect(html).toContain("Ils perdent du temps.");
     expect(html).toContain("Votre photo est enregistrée. Vous pouvez la changer.");
     expect(html).toContain("semble un peu floue");
-    expect(html).toMatch(/<details id="groupe-terrain" open/);
+    // Le groupe « terrain » est une étape de l'assistant (plus un <details>) : sa réponse reprise est dans le formulaire.
+    expect(html).toMatch(/<section id="groupe-terrain" data-etape="terrain"/);
   });
 
   it("(e) ?e=presentation,etape : deux messages avec liens d'ancre", async () => {
@@ -180,6 +182,32 @@ describe("Ma page v2", () => {
     expect(html).toContain('href="#q-presentation"');
     expect(html).toContain('href="#q-etape_1_periode"');
     expect(html).toContain(TEXTES_MA_PAGE_V2.manque);
+  });
+
+  it("(e2) ?e=presentation,accord : encadré #erreurs, 2 champs avec ancres, message sous le champ", async () => {
+    h.vueV2 = {
+      ...base,
+      etat: "brouillon",
+      brouillon: {
+        reponses: { presentation: "Trop court." },
+        afficherVille: false,
+        aUnePhoto: true,
+        photoAvertissement: null,
+        majAt: new Date("2026-12-05T10:00:00Z"),
+      },
+    };
+    const html = await rendre({ e: "presentation,accord" });
+    expect(html).toContain('id="erreurs"');
+    expect(html).toContain("Il manque quelque chose avant de préparer votre page");
+    expect(html).toContain('href="#q-presentation"');
+    expect(html).toContain('href="#groupe-accord"');
+    expect(html).toMatch(/Encore \d+ caractères : quelques phrases de plus suffisent/);
+  });
+
+  it("(e3) le formulaire porte noValidate et aucun minLength ni required (seul aria-required du champ « Autre »)", async () => {
+    const html = await rendre();
+    expect(html).toMatch(/<form[^>]*noValidate=""/);
+    expect(html).not.toMatch(/minLength|minlength|(?<!aria-)required/);
   });
 
   it("(f) le bouton brouillon porte formNoValidate ; un seul formulaire natif", async () => {
@@ -197,7 +225,7 @@ describe("Ma page v2", () => {
   });
 });
 
-describe("textes de « Ma page » v2", () => {
+describe("textes de « Ma page web » v2", () => {
   it("aucune formule interdite, tout texte visible dit « Axion-IA.com »", () => {
     const valeurs: string[] = [];
     const parcourir = (v: unknown) => {
@@ -219,7 +247,7 @@ describe("textes de « Ma page » v2", () => {
     );
     expect(m).not.toBeNull();
     expect(m![0]).toContain('target="_blank"');
-    expect(m![0]).toContain('rel="noopener"');
+    expect(m![0]).toContain('rel="noopener noreferrer"');
     expect(html.indexOf("Voir un exemple de page")).toBeLessThan(
       html.indexOf("Les groupes de questions"),
     );

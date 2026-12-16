@@ -84,6 +84,33 @@ export async function lireHtmlPublic(url: string): Promise<string | null> {
 }
 
 /**
+ * Statut réel (3xx et 4xx rendus tels quels, redirection non suivie) et HTML des seules réponses 200
+ * en HTML ; `null` si la page est illisible (réseau, délai). Sert la rotation du maillage.
+ */
+export async function lireStatutEtHtmlPublic(
+  url: string,
+): Promise<{ status: number; html: string | null } | null> {
+  try {
+    const r = await fetch(url, {
+      redirect: "manual",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      headers: { "user-agent": "AxionIA-Maillage/1.0", accept: "text/html" },
+    });
+    if (r.status !== 200) return { status: r.status, html: null };
+    if (!(r.headers.get("content-type") ?? "").toLowerCase().includes("text/html")) {
+      return { status: 200, html: null };
+    }
+    const html = await r.text();
+    return {
+      status: 200,
+      html: html.length > TAILLE_HTML_MAX ? html.slice(0, TAILLE_HTML_MAX) : html,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Route publique citable : `/fr/…` mais aussi les sections hors locale (ex. `/tour-france-ia`).
  * `/en` (redirigé en 301 vers le FR), `/api`, `/_next` et toute requête restent exclus.
  */

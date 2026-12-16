@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_EGREVE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Égrève (38), au nord-ouest de l'agglomération grenobloise au pied du massif de la Chartreuse, abrite le Centre hospitalier Alpes-Isère (CHAI, important centre psychiatrique). Tissu PME tertiaires, santé, TPE artisans et commerces. Labellisée « Ville internet 5@ » (niveau le plus élevé). Axion-IA répond aux besoins de toutes les entreprises.",
+    "Saint-Égrève (38), au nord-ouest de l'agglomération grenobloise au pied du massif de la Chartreuse, abrite le Centre hospitalier Alpes-Isère (CHAI, important centre psychiatrique). Tissu PME tertiaires, santé, TPE artisans et commerces. Labellisée « Ville internet 5@ » (niveau le plus élevé). Axion-IA.com répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Saint-Égrève (38), au nord-ouest de l'agglomération grenobloise au pied du massif de la Chartreuse, abrite le Centre hospitalier Alpes-Isère (CHAI, important centre psychiatrique). Tissu PME tertiaires, santé, TPE artisans et commerces. Labellisée « Ville internet 5@ » (niveau le plus élevé). Axion-IA répond aux besoins de toutes les entreprises.",
+    "Saint-Égrève (38), au nord-ouest de l'agglomération grenobloise au pied du massif de la Chartreuse, abrite le Centre hospitalier Alpes-Isère (CHAI, important centre psychiatrique). Tissu PME tertiaires, santé, TPE artisans et commerces. Labellisée « Ville internet 5@ » (niveau le plus élevé). Axion-IA.com répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Égrève (38). Nous accompagnons tous types d'activités : structures de santé (CHAI, professions libérales médicales), TPE artisans BTP, commerçants, indépendants, PME tertiaires saint-égréviennes et entreprises du bassin nord-ouest grenoblois adhérant à la métropole grenobloise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Égrève (38). Nous accompagnons tous types d'activités : structures de santé (CHAI, professions libérales médicales), TPE artisans BTP, commerçants, indépendants, PME tertiaires saint-égréviennes et entreprises du bassin nord-ouest grenoblois adhérant à la métropole grenobloise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Égrève (38). Nous accompagnons tous types d'activités : structures de santé (CHAI, professions libérales médicales), TPE artisans BTP, commerçants, indépendants, PME tertiaires saint-égréviennes et entreprises du bassin nord-ouest grenoblois adhérant à la métropole grenobloise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Égrève (38). Nous accompagnons tous types d'activités : structures de santé (CHAI, professions libérales médicales), TPE artisans BTP, commerçants, indépendants, PME tertiaires saint-égréviennes et entreprises du bassin nord-ouest grenoblois adhérant à la métropole grenobloise.",
   seoHook: "santé psychiatrie & professions libérales",
   ecosystemFr:
     "Saint-Égrève est positionnée stratégiquement à la jonction de la vallée de l'Isère et du massif de la Chartreuse (sommet du Néron). Le Centre hospitalier Alpes-Isère (CHAI) est un acteur majeur de santé psychiatrique régional. Tissu de PME tertiaires et services, TPE artisanat dense, commerces de proximité. Label « Ville internet 5@ » et « trois fleurs » villes fleuries.",
@@ -46,8 +46,8 @@ export const SAINT_EGREVE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Égrève et nord-ouest grenoblois ?",
-      a: "Oui, Axion-IA intervient à Saint-Égrève et tout le nord-ouest grenoblois (Fontaine, Sassenage, Le Fontanil-Cornillon, Voreppe).",
+      q: "Axion-IA.com intervient-il à Saint-Égrève et nord-ouest grenoblois ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Égrève et tout le nord-ouest grenoblois (Fontaine, Sassenage, Le Fontanil-Cornillon, Voreppe).",
     },
     {
       q: "Travaillez-vous avec le Centre hospitalier Alpes-Isère (CHAI) ?",
@@ -59,7 +59,7 @@ export const SAINT_EGREVE_COPY: VilleCopy = {
     },
     {
       q: "Quels services pour les PME tertiaires de l'agglomération grenobloise ?",
-      a: "Pour les PME tertiaires de l'agglomération grenobloise, nous proposons les 5 services Axion-IA : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure.",
+      a: "Pour les PME tertiaires de l'agglomération grenobloise, nous proposons les 5 services Axion-IA.com : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure.",
     },
     {
       q: "Comment se déroule une mission à Saint-Égrève ?",

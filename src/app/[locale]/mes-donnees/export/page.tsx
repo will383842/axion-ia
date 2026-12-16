@@ -26,12 +26,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: "/mes-donnees/export",
     title:
       locale === "fr"
-        ? "Télécharger mes données RGPD · Axion-IA"
-        : "Download my GDPR data · Axion-IA",
+        ? "Télécharger mes données RGPD · Axion-IA.com"
+        : "Download my GDPR data · Axion-IA.com",
     description:
       locale === "fr"
-        ? "Téléchargement self-service de vos données traitées par Axion-IA (RGPD Art. 20)."
-        : "Self-service download of your data processed by Axion-IA (GDPR Art. 20).",
+        ? "Téléchargement self-service de vos données traitées par Axion-IA.com (RGPD Art. 20)."
+        : "Self-service download of your data processed by Axion-IA.com (GDPR Art. 20).",
     alternates: { fr: "/mes-donnees/export", en: "/my-data/export" },
   });
   // Page noindex follow — flow privé authentifié par token signé.
@@ -64,8 +64,8 @@ export default async function MyDataExportPage({ params }: Props) {
         titleEm={isFr ? "mes données" : "my data"}
         description={
           isFr
-            ? "Le lien que vous avez reçu par email vous donne accès à un export complet de toutes les données qu'Axion-IA détient à votre sujet. Le téléchargement se fait au format JSON, structuré et lisible machine."
-            : "The link you received by email grants you access to a complete export of all data Axion-IA holds about you. Download is in structured machine-readable JSON format."
+            ? "Le lien que vous avez reçu par email vous donne accès à un export complet de toutes les données qu'Axion-IA.com détient à votre sujet. Le téléchargement se fait au format JSON, structuré et lisible machine."
+            : "The link you received by email grants you access to a complete export of all data Axion-IA.com holds about you. Download is in structured machine-readable JSON format."
         }
       />
       <Section>

@@ -48,9 +48,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: "/corrections",
     title: isFr
       ? "Corrections et signalement d’erreur"
-      : "Corrections & error reporting — Axion-IA",
+      : "Corrections & error reporting — Axion-IA.com",
     description: isFr
-      ? "Une erreur, un chiffre dépassé ou un lien cassé sur axion-ia.com ? Voici comment le signaler à Axion-IA et comment la correction est traitée."
+      ? "Une erreur, un chiffre dépassé ou un lien cassé sur axion-ia.com ? Voici comment le signaler à Axion-IA.com et comment la correction est traitée."
       : "How to flag a factual error, outdated figure, or broken link on axion-ia.com. 48-business-hour commitment. Dedicated email corrections@axion-ia.com.",
     alternates: { fr: "/corrections", en: "/corrections" },
   });
@@ -66,10 +66,10 @@ export default async function CorrectionsPage({ params }: Props) {
   const webPageJsonLd = buildWebPageJsonLd({
     locale: locale as Locale,
     path: "/corrections",
-    name: isFr ? "Corrections — Axion-IA" : "Corrections — Axion-IA",
+    name: isFr ? "Corrections — Axion-IA.com" : "Corrections — Axion-IA.com",
     description: isFr
-      ? "Page corrections publique d'Axion-IA — process de signalement et engagement délai."
-      : "Axion-IA public corrections page — flagging process and time commitment.",
+      ? "Page corrections publique d'Axion-IA.com — process de signalement et engagement délai."
+      : "Axion-IA.com public corrections page — flagging process and time commitment.",
     inLanguage: isFr ? "fr-FR" : "en-US",
     datePublished: "2026-05-18",
     dateModified: LAST_REVIEWED,

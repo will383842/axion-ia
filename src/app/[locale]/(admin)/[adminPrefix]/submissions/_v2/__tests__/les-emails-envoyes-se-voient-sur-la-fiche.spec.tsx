@@ -40,7 +40,8 @@ const captureException = vi.hoisted(() => vi.fn());
 
 vi.mock("server-only", () => ({}));
 // Le chiffrement est simulé : `enc:v1:` préfixe le clair, comme le vrai format.
-vi.mock("@/lib/pii-crypto", () => ({
+vi.mock("@/lib/pii-crypto", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/pii-crypto")>()),
   decryptPii: (v: string | null) =>
     typeof v === "string" && v.startsWith("enc:v1:") ? v.slice("enc:v1:".length) : v,
 }));
@@ -79,7 +80,8 @@ vi.mock("@/features/admin-submissions/actions", () => ({
   getSubmissionDetailAction: () => Promise.resolve(soumissionCourante()),
 }));
 vi.mock("@/server/qualiopi/crm/entrees", () => ({
-  findClientByEmail: () => Promise.resolve(null),
+  findClientById: () => Promise.resolve(null),
+  fichesDeLAdresse: () => Promise.resolve([]),
 }));
 vi.mock("@/features/personne/fiche-personne", () => ({
   lireFichePersonne: () => Promise.resolve({ traces: [{}] }),
@@ -88,6 +90,7 @@ vi.mock("@/features/admin-submissions/accuse-reception", () => ({
   lireAccuseMessage: () => Promise.resolve(null),
 }));
 vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: () => undefined }),
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");
   },

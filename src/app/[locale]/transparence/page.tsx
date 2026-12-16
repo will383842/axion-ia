@@ -123,8 +123,8 @@ export default async function TransparencePage({ params }: Props) {
       icon: ShieldCheck,
       title: isFr ? "Classification AI Act" : "AI Act classification",
       body: isFr
-        ? "Axion-IA opère un usage marketing B2B de l'IA générative — pas un système à haut risque au sens de l'art. 52 AI Act EU. Position downstream user de modèles à usage général (art. 53). Aucune décision automatisée affectant des droits fondamentaux (art. 26 FRIA non applicable). Documentation complète : ADR 0024."
-        : "Axion-IA operates a B2B marketing use of generative AI — not a high-risk system under EU AI Act art. 52. Downstream user position of general-purpose AI models (art. 53). No automated decision-making affecting fundamental rights (art. 26 FRIA not applicable). Full documentation: ADR 0024.",
+        ? "Axion-IA.com opère un usage marketing B2B de l'IA générative — pas un système à haut risque au sens de l'art. 52 AI Act EU. Position downstream user de modèles à usage général (art. 53). Aucune décision automatisée affectant des droits fondamentaux (art. 26 FRIA non applicable). Documentation complète : ADR 0024."
+        : "Axion-IA.com operates a B2B marketing use of generative AI — not a high-risk system under EU AI Act art. 52. Downstream user position of general-purpose AI models (art. 53). No automated decision-making affecting fundamental rights (art. 26 FRIA not applicable). Full documentation: ADR 0024.",
       links: [],
     },
     {
@@ -299,8 +299,8 @@ export default async function TransparencePage({ params }: Props) {
         title={isFr ? "Une question sur notre usage de l'IA ?" : "A question about our AI usage?"}
         description={
           isFr
-            ? "L'équipe Axion-IA répond directement — pas de filtre IA, pas de service client externalisé."
-            : "The Axion-IA team replies directly — no AI filter, no outsourced customer service."
+            ? "L'équipe Axion-IA.com répond directement — pas de filtre IA, pas de service client externalisé."
+            : "The Axion-IA.com team replies directly — no AI filter, no outsourced customer service."
         }
         cta={
           <Cta href="/contact" size="lg">

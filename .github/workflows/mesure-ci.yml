@@ -1,0 +1,72 @@
+name: Mesure CI quotidienne
+
+# Robot quotidien (13/12/2026, chantier goulots CI) : calcule les chiffres qu'on mesurait à la main,
+# les écrit dans le résumé du run, et ROUGIT (donc notification GitHub) si la CI dérive.
+# Lecture seule : aucune écriture, aucun secret.
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: mesure-ci
+  cancel-in-progress: false
+
+jobs:
+  mesure:
+    name: Mesure CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Calculer les indicateurs des dernières 24 h
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess, datetime as D, statistics as S, sys
+          repo = os.environ["REPO"]
+          P = lambda s: D.datetime.fromisoformat(s.replace("Z", "+00:00"))
+          since = (D.datetime.now(D.timezone.utc) - D.timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ")
+          def gh(*a):
+              return subprocess.run(["gh", *a], capture_output=True, text=True, check=True).stdout
+          runs = json.loads(gh("api", f"repos/{repo}/actions/workflows/ci.yml/runs?per_page=100&created=%3E{since}", "--jq", ".workflow_runs"))
+          pr = [r for r in runs if r["event"] == "pull_request"]
+          dur = lambda r: (P(r["updated_at"]) - P(r["created_at"])).total_seconds() / 60
+          total = sum(dur(r) for r in pr)
+          perdu = sum(dur(r) for r in pr if r["conclusion"] in ("failure", "cancelled"))
+          pct = 100 * perdu / total if total else 0
+          vertes = sorted(dur(r) for r in pr if r["conclusion"] == "success")
+          med = S.median(vertes) if vertes else 0
+          attentes = []
+          for r in pr[:30]:
+              jobs = json.loads(gh("api", f"repos/{repo}/actions/runs/{r['id']}/jobs?per_page=100", "--jq", ".jobs"))
+              for j in jobs:
+                  if j.get("started_at") and j.get("created_at"):
+                      attentes.append((P(j["started_at"]) - P(j["created_at"])).total_seconds())
+          attentes.sort()
+          p90 = attentes[int(len(attentes) * 0.9)] if attentes else 0
+          nights = json.loads(gh("api", f"repos/{repo}/actions/workflows/ci.yml/runs?event=schedule&per_page=1", "--jq", ".workflow_runs"))
+          nuit = nights[0]["conclusion"] if nights else "inconnu"
+          lignes = [
+              "## Mesure CI (dernières 24 h)",
+              f"- Runs de PR : {len(pr)} ; minutes de CI : {total:.0f} dont perdues (échec ou annulé) : {perdu:.0f} ({pct:.0f} %)",
+              f"- Durée médiane d'un run vert : {med:.1f} min (référence 22 min le 13/12 ; 37 min avant le chantier)",
+              f"- Attente avant démarrage d'un job : p90 {p90:.0f} s sur {len(attentes)} jobs (seuil d'alerte : 60 s)",
+              f"- Dernier Nightly : {nuit}",
+          ]
+          open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8").write("\n".join(lignes) + "\n")
+          print("\n".join(lignes))
+          alertes = []
+          if pct > 60 and total > 120: alertes.append(f"{pct:.0f} % des minutes de CI sont perdues (seuil 60 %)")
+          if med > 35 and vertes: alertes.append(f"durée médiane {med:.0f} min (seuil 35 min)")
+          if p90 > 60: alertes.append(f"attente de démarrage p90 {p90:.0f} s (seuil 60 s) : envisager plus de jobs simultanés")
+          if nuit == "failure": alertes.append("le dernier Nightly est rouge")
+          if alertes:
+              print("::error::" + " ; ".join(alertes))
+              sys.exit(1)
+          PY

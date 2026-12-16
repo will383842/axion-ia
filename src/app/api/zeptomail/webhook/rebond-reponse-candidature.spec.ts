@@ -18,6 +18,7 @@ const p = vi.hoisted(() => ({
   emailLogUpdate: vi.fn(),
   submissionFindMany: vi.fn(),
   submissionReplyUpdateMany: vi.fn(),
+  submissionReplyFindFirst: vi.fn(),
   candReplyFindFirst: vi.fn(),
   candReplyUpdateMany: vi.fn(),
   signature: vi.fn(),
@@ -35,7 +36,10 @@ vi.mock("@/lib/prisma", () => ({
       update: (...a: unknown[]) => p.emailLogUpdate(...a),
     },
     submission: { findMany: (...a: unknown[]) => p.submissionFindMany(...a) },
-    submissionReply: { updateMany: (...a: unknown[]) => p.submissionReplyUpdateMany(...a) },
+    submissionReply: {
+      updateMany: (...a: unknown[]) => p.submissionReplyUpdateMany(...a),
+      findFirst: (...a: unknown[]) => p.submissionReplyFindFirst(...a),
+    },
     jobApplicationReply: {
       findFirst: (...a: unknown[]) => p.candReplyFindFirst(...a),
       updateMany: (...a: unknown[]) => p.candReplyUpdateMany(...a),
@@ -98,6 +102,7 @@ beforeEach(() => {
   p.emailLogUpdate.mockResolvedValue({});
   p.submissionFindMany.mockResolvedValue([]);
   p.submissionReplyUpdateMany.mockResolvedValue({ count: 0 });
+  p.submissionReplyFindFirst.mockResolvedValue(null);
   p.candReplyFindFirst.mockResolvedValue(null);
   p.candReplyUpdateMany.mockResolvedValue({ count: 0 });
   p.creerOuDedup.mockResolvedValue(null);
@@ -172,6 +177,13 @@ describe("L2 — la réponse à un candidat passe « rejetée » quand elle rebo
   it("une panne sur les réponses candidats n'empêche ni les demandes, ni l'abonné, ni l'alerte", async () => {
     p.candReplyFindFirst.mockRejectedValue(new Error("base indisponible"));
     p.submissionFindMany.mockResolvedValue([{ id: "sub-1" }]);
+    p.submissionReplyFindFirst.mockResolvedValue({
+      id: "r-1",
+      submissionId: "sub-1",
+      sentAt: new Date("2026-10-06T10:00:00Z"),
+      deliveryStatus: "sent",
+    });
+    p.submissionReplyUpdateMany.mockResolvedValue({ count: 1 });
     const res = await POST(requete(rebond("candidat@exemple.fr")));
     expect(res.status).toBe(200);
     expect(p.submissionReplyUpdateMany).toHaveBeenCalledTimes(1);
@@ -217,29 +229,47 @@ describe("non-régression — le reste du webhook est strictement identique", ()
     });
   });
 
-  it("réponses aux demandes de contact (`SubmissionReply`) : mêmes appels, avec ou sans candidat", async () => {
-    p.submissionFindMany.mockResolvedValue([{ id: "sub-1" }, { id: "sub-2" }]);
-    const attendu = {
+  it("réponses aux demandes de contact (`SubmissionReply`) : la DERNIÈRE seulement, avec ou sans candidat", async () => {
+    const derniere = {
+      id: "rep-9",
+      submissionId: "sub-2",
+      sentAt: new Date("2026-10-06T10:00:00Z"),
+      deliveryStatus: "sent",
+    };
+    const attenduRecherche = {
       where: {
         submissionId: { in: ["sub-1", "sub-2"] },
         sentAt: { gte: DEPUIS, lte: SURVENU },
-        deliveryStatus: "sent",
+        deliveryStatus: { in: ["sent", "bounced"] },
       },
-      data: { deliveryStatus: "bounced" },
+      orderBy: { sentAt: "desc" },
+      select: { id: true, submissionId: true, sentAt: true, deliveryStatus: true },
     };
+    p.submissionFindMany.mockResolvedValue([{ id: "sub-1" }, { id: "sub-2" }]);
+    p.submissionReplyFindFirst.mockResolvedValue(derniere);
+    p.submissionReplyUpdateMany.mockResolvedValue({ count: 1 });
 
     await POST(requete(rebond("prospect@societe.fr")));
     expect(p.submissionFindMany).toHaveBeenCalledWith({
       where: { contactEmailHash: hashEmailForLookup("prospect@societe.fr") },
       select: { id: true },
     });
-    expect(p.submissionReplyUpdateMany).toHaveBeenCalledWith(attendu);
+    expect(p.submissionReplyFindFirst).toHaveBeenCalledWith(attenduRecherche);
+    expect(p.submissionReplyUpdateMany).toHaveBeenCalledTimes(1);
+    expect(p.submissionReplyUpdateMany).toHaveBeenCalledWith({
+      where: { id: "rep-9", deliveryStatus: "sent" },
+      data: expect.objectContaining({
+        deliveryStatus: "bounced",
+        livraisonEvenement: "rebond-dur",
+      }),
+    });
 
     // Même personne, aussi candidate : le traitement des demandes ne bouge pas.
     vi.clearAllMocks();
     p.signature.mockReturnValue({ ok: true });
     p.emailLogFindFirst.mockResolvedValue(null);
     p.submissionFindMany.mockResolvedValue([{ id: "sub-1" }, { id: "sub-2" }]);
+    p.submissionReplyFindFirst.mockResolvedValue(derniere);
     p.submissionReplyUpdateMany.mockResolvedValue({ count: 1 });
     p.candReplyFindFirst.mockResolvedValue({ id: "rep-1", deliveryStatus: "sent" });
     p.candReplyUpdateMany.mockResolvedValue({ count: 1 });
@@ -248,7 +278,7 @@ describe("non-régression — le reste du webhook est strictement identique", ()
 
     await POST(requete(rebond("prospect@societe.fr")));
     expect(p.submissionReplyUpdateMany).toHaveBeenCalledTimes(1);
-    expect(p.submissionReplyUpdateMany).toHaveBeenCalledWith(attendu);
+    expect(p.submissionReplyFindFirst).toHaveBeenCalledWith(attenduRecherche);
   });
 
   it("une réponse candidat rejetée n'est jamais mêlée aux réponses des demandes", async () => {
@@ -277,14 +307,14 @@ describe("non-régression — le reste du webhook est strictement identique", ()
     expect(rattachee).toEqual({ ok: true, type: "hard", rattache: true });
   });
 
-  it("alerte « rebond dur » : texte, code et cible inchangés quand aucun candidat n'est concerné", async () => {
+  it("alerte « rebond dur » : adresse MASQUÉE et objet retiré (L4b), code et cible inchangés", async () => {
     await POST(requete(rebond("prospect@societe.fr")));
     expect(p.creerOuDedup).toHaveBeenCalledWith({
       code: "email_rebond_dur",
       niveau: "important",
       titre: "Un e-mail a définitivement rebondi",
       message:
-        "L'adresse « prospect@societe.fr » a refusé définitivement un envoi (« Votre candidature »). " +
+        "L'adresse « p****@societe.fr » a refusé définitivement un envoi. " +
         "Motif du serveur : 550 no such user. " +
         "Aucun envoi n'a pu être rattaché — le rebond est consigné ici. " +
         "Tant que l'adresse n'est pas corrigée, cette personne ne recevra ni convocation, ni attestation.",

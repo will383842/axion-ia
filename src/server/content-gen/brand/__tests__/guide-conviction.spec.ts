@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { sansRegleRemboursement } from "@/content/__tests__/helpers-regle-remboursement";
 import { detecterInterdits } from "@/lib/contenu/interdits-publication";
 import {
   avecConsigneConviction,
@@ -129,7 +130,10 @@ describe("guide de conviction : contenu de la consigne", () => {
   });
 
   it("n'écrit aucun montant en chiffres : le prix passe par le jeton", () => {
-    expect(CONSIGNE_CONVICTION).not.toMatch(/\d[\d\s  ]*(€|EUR|euros)/i);
+    // Le seul montant admis est le seuil de la règle de remboursement (GARANTIE_PHRASE, mot pour mot).
+    expect(sansRegleRemboursement(CONSIGNE_CONVICTION)).not.toMatch(
+      /\d[\d\s\u202f\u00a0]*(€|EUR|euros)/i,
+    );
     expect(CONSIGNE_CONVICTION).toContain("{{price:journee-ia|flat}}");
   });
 

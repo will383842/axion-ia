@@ -78,7 +78,7 @@ describe("apporteur-presentation-recue-rendez-vous", () => {
     expect(lu).not.toMatch(/\b30\b/);
     expect(lu).not.toContain("délai de 30 jours");
     expect(lu).toContain(
-      "vous pourrez nous présenter de nouveau cette entreprise après un nouveau contact avec elle.",
+      "vous pourrez nous présenter de nouveau cette entreprise après un nouveau contact avec elle, daté après cette date.",
     );
   });
 

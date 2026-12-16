@@ -2,7 +2,9 @@
 //
 // Kill switch V2 — AdminPageShell + AdminPageHeader + AdminCard.
 
+import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
+import { FormulaireAction } from "@/components/admin/content-gen/FormulaireAction";
 import { activateKillSwitch, deactivateKillSwitch } from "@/server/actions/content-gen/kill-switch";
 import { formatDateFr } from "@/lib/format-date-fr";
 
@@ -20,13 +22,15 @@ export function KillSwitchV2({ state }: Props): React.ReactElement {
   async function activate(formData: FormData) {
     "use server";
     const reason = String(formData.get("reason") ?? "").trim();
-    if (reason.length < 3) throw new Error("reason_required");
-    await activateKillSwitch(reason);
+    if (reason.length < 3) {
+      return { ok: false as const, message: "La raison doit faire au moins 3 caractères." };
+    }
+    return activateKillSwitch(reason);
   }
 
   async function deactivate() {
     "use server";
-    await deactivateKillSwitch();
+    return deactivateKillSwitch();
   }
 
   return (
@@ -50,14 +54,17 @@ export function KillSwitchV2({ state }: Props): React.ReactElement {
             <p className="admin-meta-block">
               <strong>Raison :</strong> {state.reason ?? "—"}
             </p>
-            <form action={deactivate}>
-              <button type="submit" className="admin-button">
+            <FormulaireAction action={deactivate}>
+              <ConfirmSubmitButton
+                className="admin-button"
+                confirmMessage="Relancer la génération de contenu ? Les jobs en attente reprendront."
+              >
                 Désactiver le kill switch
-              </button>
-            </form>
+              </ConfirmSubmitButton>
+            </FormulaireAction>
           </>
         ) : (
-          <form action={activate}>
+          <FormulaireAction action={activate}>
             <div className="admin-field">
               <label htmlFor="reason" className="admin-label">
                 Raison (min 3 caractères, max 280)
@@ -73,10 +80,13 @@ export function KillSwitchV2({ state }: Props): React.ReactElement {
                 placeholder="Ex. incident provider — pause d'urgence"
               />
             </div>
-            <button type="submit" className="admin-button-danger">
+            <ConfirmSubmitButton
+              className="admin-button-danger"
+              confirmMessage="Arrêter toute la génération de contenu ? Plus aucun job ne démarrera tant que l'interrupteur est actif."
+            >
               Activer le kill switch
-            </button>
-          </form>
+            </ConfirmSubmitButton>
+          </FormulaireAction>
         )}
       </AdminCard>
     </AdminPageShell>

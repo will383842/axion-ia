@@ -64,14 +64,12 @@ function membre(f: FicheV2Fixture, sur: Partial<MembrePublic> = {}): MembrePubli
 }
 
 function rendre(m: MembrePublic) {
-  const { fiche, contenu } = ficheDepuisMembre(m, { anneeArrivee: 2026 });
+  const { fiche, contenu } = ficheDepuisMembre(m, { arriveeLe: new Date("2026-12-14T10:00:00Z") });
   const publique = fichePublique(fiche);
   if (!publique) throw new Error("fiche refusée");
   const r = render(<HeroCollaborateur fiche={publique} contenu={contenu} />);
   return { ...r, publique, contenu };
 }
-
-const mots = (t: string) => t.trim().split(/\s+/).length;
 
 describe("GAB-2 : haut de page v2", () => {
   it("le cadre décoratif de la photo ne fait pas défiler la page à 320 px (essai S-P10)", () => {
@@ -81,41 +79,60 @@ describe("GAB-2 : haut de page v2", () => {
     expect(container.querySelector("header")?.className).toContain("overflow-x-clip");
   });
 
-  it("un seul h1 au texte exact ; alt === h1 === figcaption ; photoAlt ignoré", () => {
+  it("un seul h1 au texte exact ; alt === figcaption = « Portrait de » + h1 ; photoAlt ignoré", () => {
     const { container } = rendre(membre(CAMILLE_V2));
     const h1 = container.querySelectorAll("h1");
     expect(h1).toHaveLength(1);
     expect(h1[0]?.textContent).toBe("Camille, collaboratrice Axion-IA.com à Lyon");
     expect(h1[0]?.querySelector('[data-origine="personne"]')?.textContent).toBe("Camille");
-    const img = container.querySelector("img");
-    expect(img?.getAttribute("alt")).toBe(h1[0]?.textContent);
-    expect(container.querySelector("figcaption")?.textContent).toBe(h1[0]?.textContent);
+    const img = container.querySelector(".arche img");
+    expect(img?.getAttribute("alt")).toBe(`Portrait de ${h1[0]?.textContent}`);
+    expect(container.querySelector("figcaption")?.textContent).toBe(
+      `Portrait de ${h1[0]?.textContent}`,
+    );
     expect(img?.getAttribute("alt")).not.toBe("x");
   });
 
   it("photo : 1024 × 1280, priorité haute, tailles exactes, jamais décorative", () => {
     const { container } = rendre(membre(CAMILLE_V2));
-    const img = container.querySelector("img");
+    const img = container.querySelector(".arche img");
     expect(img?.getAttribute("width")).toBe("1024");
     expect(img?.getAttribute("height")).toBe("1280");
     expect(img?.getAttribute("fetchpriority")).toBe("high");
     expect(img?.getAttribute("alt")).not.toBe("");
     expect(container.querySelector("source")?.getAttribute("sizes")).toBe(
-      "(min-width: 1180px) 360px, (min-width: 900px) 440px, 360px",
+      "(min-width: 1180px) 360px, (min-width: 900px) 440px, (min-width: 600px) 360px, 240px",
     );
-    expect(container.querySelector(".aspect-\\[4\\/5\\]")).not.toBeNull();
+    expect(container.querySelector(".arche.plein > .h-full.w-full")).not.toBeNull();
   });
 
-  it("réponse courte : 40 à 60 mots, origines, précède la photo dans le HTML", () => {
+  it("page de Williams (dirigeant principal) : arche pleine largeur sur téléphone, tailles sans 240 px", () => {
+    const { fiche, contenu } = ficheDepuisMembre(membre(CAMILLE_V2));
+    const publique = fichePublique(fiche);
+    if (!publique) throw new Error("fiche refusée");
+    const { container } = render(
+      <HeroCollaborateur fiche={{ ...publique, estDirigeantPrincipal: true }} contenu={contenu} />,
+    );
+    expect(container.querySelector("source")?.getAttribute("sizes")).toBe(
+      "(min-width: 1180px) 360px, (min-width: 900px) 440px, 360px",
+    );
+  });
+
+  it("réponse courte : 280 à 450 caractères, origines, précède la photo dans le HTML", () => {
     const { container, publique } = rendre(membre(CAMILLE_V2));
     const p = container.querySelector("[data-answer]") as HTMLElement;
     expect(p.textContent).toBe(publique.reponseQui);
-    expect(mots(p.textContent ?? "")).toBeGreaterThanOrEqual(40);
-    expect(mots(p.textContent ?? "")).toBeLessThanOrEqual(60);
+    expect((p.textContent ?? "").length).toBeGreaterThanOrEqual(280);
+    expect((p.textContent ?? "").length).toBeLessThanOrEqual(450);
     expect(p.getAttribute("data-origine")).toBe("commun");
-    expect(
-      Array.from(p.querySelectorAll('[data-origine="personne"]')).map((e) => e.textContent),
-    ).toEqual(["artisans du bâtiment", "négoce de matériaux"]);
+    // Les secteurs de la personne cèdent la place si la phrase dépasse 450 caractères.
+    const secteurs = Array.from(p.querySelectorAll('[data-origine="personne"]')).map(
+      (e) => e.textContent,
+    );
+    expect(secteurs.length).toBeGreaterThanOrEqual(1);
+    expect(["artisans du bâtiment", "négoce de matériaux"]).toEqual(
+      expect.arrayContaining(secteurs),
+    );
     const figure = container.querySelector("figure") as HTMLElement;
     expect(p.compareDocumentPosition(figure) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
@@ -140,14 +157,38 @@ describe("GAB-2 : haut de page v2", () => {
 
   it("héros de la maquette v4 : tampon rond, tuile du département, années de métier, note sous les boutons", () => {
     const { container } = rendre(membre(CAMILLE_V2));
-    expect(container.querySelector("svg.tampon")).not.toBeNull();
-    expect(container.querySelector(".tu1 .cdep-forme")).not.toBeNull();
-    expect(container.querySelector(".tu1 .tu-nom")?.textContent).toContain("69");
-    expect(container.querySelector(".tu2")?.textContent).toMatch(/\d+\s*ans de métier/);
-    expect(container.querySelector(".note-hero")?.textContent).toContain(
-      "Votre message arrive à Camille et à Axion-IA.com.",
+    expect(container.querySelector("svg.stamp")).not.toBeNull();
+    expect(container.querySelector("svg.stamp textPath")?.textContent).toBe(
+      "Axion-IA.com · Lyon · ",
+    );
+    expect(container.querySelector(".tl.t1 svg path.fs")).not.toBeNull();
+    expect(container.querySelector(".tl.t1 svg circle.ft")).not.toBeNull();
+    expect(container.querySelector(".tl.t1 span")?.textContent).toContain("69");
+    expect(container.querySelector(".stk.s1")?.textContent).toContain("69");
+    expect(container.querySelector(".tl.t2")?.textContent).toMatch(/\d+\s*ans de métier/);
+    expect(container.querySelector(".ras")?.textContent).toContain(
+      "Votre message arrive chez Axion-IA.com, qui vous répond. Vous pouvez aussi réserver une visio.",
     );
     expect(container.textContent).not.toMatch(/r[ée]seau/i);
+  });
+
+  it("fil d'Ariane dans le héros (maquettes) seulement quand la route le demande", () => {
+    const sans = rendre(membre(CAMILLE_V2));
+    expect(sans.container.querySelector("nav.ar")).toBeNull();
+    const { fiche, contenu } = ficheDepuisMembre(membre(CAMILLE_V2), {
+      arriveeLe: new Date("2026-12-14T10:00:00Z"),
+    });
+    const avec = render(
+      <HeroCollaborateur fiche={fichePublique(fiche)!} contenu={contenu} filAriane />,
+    );
+    const nav = avec.container.querySelector("nav.ar");
+    expect(nav?.getAttribute("aria-label")).toBe("Fil d'Ariane");
+    expect(Array.from(nav?.querySelectorAll("li") ?? []).map((li) => li.textContent)).toEqual([
+      "Accueil",
+      "Équipe",
+      "Camille",
+    ]);
+    expect(nav?.querySelector("li[aria-current='page']")?.textContent).toBe("Camille");
   });
 
   it("collaborateur (thomas-v2) : pastille et titre au masculin", () => {
@@ -185,7 +226,12 @@ describe("GAB-2 : haut de page v2", () => {
     expect(a[1]?.textContent).toBe("Réserver un appel avec Axion-IA.com");
     expect(a[1]?.getAttribute("href")).toBe(`/appel?depuis=equipe-${publique.slug}`);
     expect(a[1]?.getAttribute("data-cta")).toBe(`equipe-${publique.slug}-hero-appel`);
-    expect(container.textContent).not.toMatch(/transmise|informé/);
+    // Seule la phrase vraie « … peut en être informé(e) » est permise ; aucune promesse de transmission.
+    const sansPhrase = (container.textContent ?? "").replaceAll(
+      "Votre message arrive chez Axion-IA.com, qui vous répond. Vous pouvez aussi réserver une visio.",
+      "",
+    );
+    expect(sansPhrase).not.toMatch(/transmise|informé/);
     expect(container.querySelector('a[href^="tel:"], a[href^="mailto:"]')).toBeNull();
   });
 
@@ -207,6 +253,23 @@ describe("GAB-2 : haut de page v2", () => {
     );
     const a = avec.container.querySelector("a");
     expect(a?.textContent).toBe("Écrire à Camille");
+    // Boutons pilules (v4), page de contact allumée : la petite photo de la personne dans le bouton
+    // (maquettes), décorative.
+    const v4 = render(
+      <ActionsFiche
+        fiche={publique}
+        contenu={contenu}
+        emplacement="hero"
+        v4
+        contact={{ href: `/equipe/${publique.slug}/contact`, libelle: "Écrire à Camille" }}
+      />,
+    );
+    expect(v4.container.querySelector("a.b1 .mini img")?.getAttribute("alt")).toBe("");
+    expect(v4.container.querySelector("a.b1")?.textContent).toBe("Écrire à Camille");
+    const sansContact = render(
+      <ActionsFiche fiche={publique} contenu={contenu} emplacement="hero" v4 />,
+    );
+    expect(sansContact.container.querySelector(".mini")).toBeNull();
     expect(a?.getAttribute("href")).toBe(`/equipe/${publique.slug}/contact`);
   });
 });

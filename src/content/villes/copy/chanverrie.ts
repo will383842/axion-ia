@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHANVERRIE_COPY: VilleCopy = {
   pitchFr:
-    "Chanverrie (85), commune nouvelle du bocage vendéen issue de la fusion de Saint-Mesmin et La Pommeraie-sur-Sèvre, fédère un bassin économique rural-industriel où coexistent TPE artisans, PME agroalimentaires et industrielles, commerces, professions libérales et prestataires du haut bocage. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Chanverrie (85), commune nouvelle du bocage vendéen issue de la fusion de Saint-Mesmin et La Pommeraie-sur-Sèvre, fédère un bassin économique rural-industriel où coexistent TPE artisans, PME agroalimentaires et industrielles, commerces, professions libérales et prestataires du haut bocage. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Chanverrie (85), commune nouvelle du bocage vendéen issue de la fusion de Saint-Mesmin et La Pommeraie-sur-Sèvre, fédère un bassin économique rural-industriel où coexistent TPE artisans, PME agroalimentaires et industrielles, commerces, professions libérales et prestataires du haut bocage. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Chanverrie (85), commune nouvelle du bocage vendéen issue de la fusion de Saint-Mesmin et La Pommeraie-sur-Sèvre, fédère un bassin économique rural-industriel où coexistent TPE artisans, PME agroalimentaires et industrielles, commerces, professions libérales et prestataires du haut bocage. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chanverrie (85). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et industrielles (volaille, mécanique, transformation), commerces, professions libérales et prestataires du haut bocage vendéen.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chanverrie (85). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et industrielles (volaille, mécanique, transformation), commerces, professions libérales et prestataires du haut bocage vendéen.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chanverrie (85). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et industrielles (volaille, mécanique, transformation), commerces, professions libérales et prestataires du haut bocage vendéen.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chanverrie (85). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et industrielles (volaille, mécanique, transformation), commerces, professions libérales et prestataires du haut bocage vendéen.",
   seoHook: "agroalimentaire & industrie mécanique",
   ecosystemFr:
     "Chanverrie est une commune nouvelle créée en 2016 dans le haut bocage vendéen, à l'est de Pouzauges. Bassin économique structuré autour de l'agroalimentaire, de l'industrie mécanique, de l'artisanat BTP, des commerces de proximité et d'un tissu PME familial typique du modèle économique vendéen.",
@@ -48,8 +48,8 @@ export const CHANVERRIE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Chanverrie et dans le haut bocage vendéen ?",
-      a: "Oui, Axion-IA intervient à Chanverrie et dans tout le haut bocage vendéen (Pouzauges, Les Herbiers, Mortagne-sur-Sèvre, Tiffauges, La Châtaigneraie). Nos consultants se déplacent en bocage vendéen.",
+      q: "Axion-IA.com intervient-il à Chanverrie et dans le haut bocage vendéen ?",
+      a: "Oui, Axion-IA.com intervient à Chanverrie et dans tout le haut bocage vendéen (Pouzauges, Les Herbiers, Mortagne-sur-Sèvre, Tiffauges, La Châtaigneraie). Nos consultants se déplacent en bocage vendéen.",
     },
     {
       q: "Travaillez-vous avec les PME agroalimentaires du bocage ?",

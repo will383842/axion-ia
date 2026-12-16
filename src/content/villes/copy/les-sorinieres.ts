@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LES_SORINIERES_COPY: VilleCopy = {
   pitchFr:
-    "Les Sorinières (44), commune de la première couronne sud de Nantes Métropole en Loire-Atlantique, est un bourg résidentiel en croissance avec zones d'activités (proximité périphérique sud et route de Clisson). Tissu de TPE tertiaires, PME services, professions libérales, artisans et commerces. Axion-IA accompagne entreprises et indépendants.",
+    "Les Sorinières (44), commune de la première couronne sud de Nantes Métropole en Loire-Atlantique, est un bourg résidentiel en croissance avec zones d'activités (proximité périphérique sud et route de Clisson). Tissu de TPE tertiaires, PME services, professions libérales, artisans et commerces. Axion-IA.com accompagne entreprises et indépendants.",
   pitchEn:
-    "Les Sorinières (44), commune de la première couronne sud de Nantes Métropole en Loire-Atlantique, est un bourg résidentiel en croissance avec zones d'activités (proximité périphérique sud et route de Clisson). Tissu de TPE tertiaires, PME services, professions libérales, artisans et commerces. Axion-IA accompagne entreprises et indépendants.",
+    "Les Sorinières (44), commune de la première couronne sud de Nantes Métropole en Loire-Atlantique, est un bourg résidentiel en croissance avec zones d'activités (proximité périphérique sud et route de Clisson). Tissu de TPE tertiaires, PME services, professions libérales, artisans et commerces. Axion-IA.com accompagne entreprises et indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Sorinières (44). Nous accompagnons tous types d'activités : TPE tertiaires, PME services et logistique, professions libérales, artisans BTP, commerçants et entreprises de la couronne sud de Nantes Métropole (axe Nantes-Clisson).",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Sorinières (44). Nous accompagnons tous types d'activités : TPE tertiaires, PME services et logistique, professions libérales, artisans BTP, commerçants et entreprises de la couronne sud de Nantes Métropole (axe Nantes-Clisson).",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Sorinières (44). Nous accompagnons tous types d'activités : TPE tertiaires, PME services et logistique, professions libérales, artisans BTP, commerçants et entreprises de la couronne sud de Nantes Métropole (axe Nantes-Clisson).",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Sorinières (44). Nous accompagnons tous types d'activités : TPE tertiaires, PME services et logistique, professions libérales, artisans BTP, commerçants et entreprises de la couronne sud de Nantes Métropole (axe Nantes-Clisson).",
   seoHook: "tertiaires services & logistique distribution",
   ecosystemFr:
     "Les Sorinières est une commune résidentielle de la première couronne sud de Nantes Métropole, sur l'axe Nantes-Clisson (D59/D149). Proximité immédiate du périphérique sud nantais et de la zone commerciale Vertou/Sorinières. Tissu TPE tertiaires, PME services/logistique, professions libérales, artisanat BTP, commerces de proximité. Cadre péri-urbain attractif.",
@@ -48,8 +48,8 @@ export const LES_SORINIERES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il aux Sorinières et sud Nantes ?",
-      a: "Oui, Axion-IA intervient aux Sorinières et toute la couronne sud de Nantes Métropole (Vertou, Rezé, Saint-Sébastien-sur-Loire, Pont-Saint-Martin, Basse-Goulaine).",
+      q: "Axion-IA.com intervient-il aux Sorinières et sud Nantes ?",
+      a: "Oui, Axion-IA.com intervient aux Sorinières et toute la couronne sud de Nantes Métropole (Vertou, Rezé, Saint-Sébastien-sur-Loire, Pont-Saint-Martin, Basse-Goulaine).",
     },
     {
       q: "Travaillez-vous avec les PME logistiques et de distribution ?",

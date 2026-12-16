@@ -32,14 +32,16 @@ beforeEach(() => {
 describe("ChatWidget — bulle & ouverture", () => {
   it("rend la bulle avec aria-label, panneau fermé par défaut", () => {
     renderWidget();
-    expect(screen.getByRole("button", { name: "Ouvrir l'assistant Axion-IA" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Ouvrir l'assistant Axion-IA.com" }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("ouvre le panneau au clic et affiche la mention IA + l'intro", () => {
     renderWidget();
-    fireEvent.click(screen.getByRole("button", { name: "Ouvrir l'assistant Axion-IA" }));
-    const dialog = screen.getByRole("dialog", { name: "Assistant Axion-IA" });
+    fireEvent.click(screen.getByRole("button", { name: "Ouvrir l'assistant Axion-IA.com" }));
+    const dialog = screen.getByRole("dialog", { name: "Assistant Axion-IA.com" });
     expect(dialog).toBeInTheDocument();
     expect(within(dialog).getByText(/Vous dialoguez avec une IA/i)).toBeInTheDocument();
     expect(within(dialog).getByPlaceholderText("Posez votre question…")).toBeInTheDocument();
@@ -47,16 +49,16 @@ describe("ChatWidget — bulle & ouverture", () => {
 
   it("ferme le panneau via Échap et rend le focus à la bulle", () => {
     renderWidget();
-    fireEvent.click(screen.getByRole("button", { name: "Ouvrir l'assistant Axion-IA" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ouvrir l'assistant Axion-IA.com" }));
     const dialog = screen.getByRole("dialog");
     fireEvent.keyDown(dialog, { key: "Escape" });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Ouvrir l'assistant Axion-IA" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Ouvrir l'assistant Axion-IA.com" })).toHaveFocus();
   });
 
   it("ferme via le bouton Fermer", () => {
     renderWidget();
-    fireEvent.click(screen.getByRole("button", { name: "Ouvrir l'assistant Axion-IA" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ouvrir l'assistant Axion-IA.com" }));
     fireEvent.click(screen.getByRole("button", { name: "Fermer l'assistant" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
@@ -65,7 +67,7 @@ describe("ChatWidget — bulle & ouverture", () => {
 describe("ChatWidget — envoi", () => {
   it("appelle send avec la saisie et vide le champ", () => {
     renderWidget();
-    fireEvent.click(screen.getByRole("button", { name: "Ouvrir l'assistant Axion-IA" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ouvrir l'assistant Axion-IA.com" }));
     const input = screen.getByPlaceholderText("Posez votre question…") as HTMLInputElement;
     fireEvent.change(input, { target: { value: "formations à 2000 €" } });
     fireEvent.click(screen.getByRole("button", { name: "Envoyer" }));
@@ -76,7 +78,7 @@ describe("ChatWidget — envoi", () => {
 
   it("désactive Envoyer si la saisie est vide", () => {
     renderWidget();
-    fireEvent.click(screen.getByRole("button", { name: "Ouvrir l'assistant Axion-IA" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ouvrir l'assistant Axion-IA.com" }));
     expect(screen.getByRole("button", { name: "Envoyer" })).toBeDisabled();
   });
 });
@@ -84,7 +86,7 @@ describe("ChatWidget — envoi", () => {
 describe("ChatWidget — menu guidé d'accueil", () => {
   it("affiche les boutons de verticales quand la conversation est vide", () => {
     renderWidget();
-    fireEvent.click(screen.getByRole("button", { name: "Ouvrir l'assistant Axion-IA" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ouvrir l'assistant Axion-IA.com" }));
     expect(screen.getByText("Que concerne votre demande ?")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Formations/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Audit en entreprise/ })).toBeInTheDocument();
@@ -93,7 +95,7 @@ describe("ChatWidget — menu guidé d'accueil", () => {
 
   it("clic sur une verticale envoie le message pré-écrit (routage déterministe)", () => {
     renderWidget();
-    fireEvent.click(screen.getByRole("button", { name: "Ouvrir l'assistant Axion-IA" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ouvrir l'assistant Axion-IA.com" }));
     fireEvent.click(screen.getByRole("button", { name: /Formations/ }));
     expect(sendMock).toHaveBeenCalledWith("Je cherche une formation IA", undefined);
   });
@@ -101,7 +103,7 @@ describe("ChatWidget — menu guidé d'accueil", () => {
   it("masque le menu dès qu'une conversation existe", () => {
     mockMessages = [{ id: "u-1", role: "user", text: "bonjour" }];
     renderWidget();
-    fireEvent.click(screen.getByRole("button", { name: "Ouvrir l'assistant Axion-IA" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ouvrir l'assistant Axion-IA.com" }));
     expect(screen.queryByText("Que concerne votre demande ?")).not.toBeInTheDocument();
   });
 });
@@ -127,7 +129,7 @@ describe("ChatWidget — rendu des réponses", () => {
       },
     ];
     renderWidget();
-    fireEvent.click(screen.getByRole("button", { name: "Ouvrir l'assistant Axion-IA" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ouvrir l'assistant Axion-IA.com" }));
     expect(screen.getByText("Audit sur place")).toBeInTheDocument();
     expect(screen.getByText("1 190 € HT")).toBeInTheDocument();
     const link = screen.getByRole("link", { name: "Voir l'offre" });
@@ -153,7 +155,7 @@ describe("ChatWidget — rendu des réponses", () => {
       },
     ];
     renderWidget();
-    fireEvent.click(screen.getByRole("button", { name: "Ouvrir l'assistant Axion-IA" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ouvrir l'assistant Axion-IA.com" }));
     expect(screen.getByText("Audit sur place")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Voir l'offre" })).not.toBeInTheDocument();
   });
@@ -169,7 +171,7 @@ describe("ChatWidget — rendu des réponses", () => {
       },
     ];
     renderWidget();
-    fireEvent.click(screen.getByRole("button", { name: "Ouvrir l'assistant Axion-IA" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ouvrir l'assistant Axion-IA.com" }));
     expect(screen.getByRole("link", { name: "Prendre rendez-vous" })).toHaveAttribute(
       "href",
       "/fr/appel",
@@ -180,7 +182,7 @@ describe("ChatWidget — rendu des réponses", () => {
   it("affiche le message d'erreur en mode dégradé", () => {
     mockStatus = "error";
     renderWidget();
-    fireEvent.click(screen.getByRole("button", { name: "Ouvrir l'assistant Axion-IA" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ouvrir l'assistant Axion-IA.com" }));
     expect(screen.getByText(/Un souci est survenu/i)).toBeInTheDocument();
   });
 });

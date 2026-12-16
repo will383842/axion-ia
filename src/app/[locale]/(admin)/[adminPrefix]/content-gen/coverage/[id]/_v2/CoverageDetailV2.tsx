@@ -3,6 +3,7 @@
 // Coverage detail V2 — AdminPageShell + AdminPageHeader + AdminCard.
 // Server Actions launch/pause/resume/cancel/addSlots préservées.
 
+import { FormulaireAction } from "@/components/admin/content-gen/FormulaireAction";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
@@ -190,7 +191,8 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
   }
   async function del() {
     "use server";
-    await deleteCampaignPermanently(id);
+    const r = await deleteCampaignPermanently(id);
+    if (!r.ok) return r;
     // La campagne n'existe plus → retour à la liste.
     redirect(`/fr/${adminPrefix ?? "admin"}/content-gen/coverage`);
   }
@@ -280,7 +282,7 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
                 </button>
               </form>
             )}
-            <form action={del}>
+            <FormulaireAction action={del}>
               <ConfirmSubmitButton
                 confirmMessage={`Supprimer DÉFINITIVEMENT « ${campaign.name} » ? Cette action est irréversible (la campagne ne pourra plus être réactivée). Ses jobs et articles publiés sont conservés. Pour la masquer temporairement, préférez « Archiver ».`}
                 title="Supprimer définitivement cette campagne"
@@ -288,7 +290,7 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
               >
                 Supprimer
               </ConfirmSubmitButton>
-            </form>
+            </FormulaireAction>
           </div>
         }
       />

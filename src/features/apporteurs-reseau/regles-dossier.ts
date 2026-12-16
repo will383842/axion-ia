@@ -65,9 +65,23 @@ export function estDepuis2_8(version: string): boolean {
   return maj > 2 || (maj === 2 && min >= 8);
 }
 
+/**
+ * Libellé de la case « art. 4.5 » à partir du contrat 2.11 : l'article 3.2 valide par la RÉSERVATION
+ * d'un rendez-vous, non plus par un rendez-vous tenu. Les versions 2.8 à 2.10 gardent `ACCEPTATIONS`.
+ */
+export const LIBELLE_ART_4_5_DEPUIS_2_11 =
+  "J'accepte l'article 4.5 (recalcul et reprise d'une commission en cas d'avoir, de remboursement partiel ou total ou d'annulation d'un encaissement, pendant vingt-quatre mois) et l'article 3.2 (réservation de soixante jours, puis validation par la réservation d'un rendez-vous ou à la signature d'un devis).";
+
+/** Le contrat est-il de la version 2.11 ou d'une version postérieure ? (comparaison par composante) */
+export function estDepuis2_11(version: string): boolean {
+  const [maj = 0, min = 0] = version.split(".").map((x) => Number.parseInt(x, 10) || 0);
+  return maj > 2 || (maj === 2 && min >= 11);
+}
+
 /** Texte d'une case d'acceptation tel que le signataire de cette version l'a lu. */
 export function texteAcceptation(cle: string, version: string): string | undefined {
   if (cle === "art_4_5" && !estDepuis2_8(version)) return LIBELLE_ART_4_5_AVANT_2_8;
+  if (cle === "art_4_5" && estDepuis2_11(version)) return LIBELLE_ART_4_5_DEPUIS_2_11;
   return ACCEPTATIONS.find((a) => a.cle === cle)?.texte;
 }
 

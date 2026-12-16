@@ -86,7 +86,7 @@ export default function MobileNavTiroir({
         className="bg-bg flex w-full max-w-sm flex-col gap-0 overflow-hidden border-l-0 p-0 sm:max-w-sm"
       >
         <SheetTitle className="sr-only">Menu</SheetTitle>
-        <SheetDescription className="sr-only">{`${nomMarque} navigation`}</SheetDescription>
+        <SheetDescription className="sr-only">{`${nomMarque}.com navigation`}</SheetDescription>
         {/* Bandeau de marque — `pr-14` réserve la place du bouton fermeture (X)
             positionné en absolu par SheetContent en haut à droite. */}
         <div className="flex min-h-16 items-center px-4 pr-14">
@@ -100,6 +100,12 @@ export default function MobileNavTiroir({
             </span>
             <span className="text-terracotta italic" style={{ fontFamily: "var(--font-serif)" }}>
               IA
+            </span>
+            <span
+              className="text-fg-soft text-[0.55em] font-semibold tracking-normal"
+              style={{ fontFamily: "var(--font-sans)" }}
+            >
+              .com
             </span>
           </span>
         </div>

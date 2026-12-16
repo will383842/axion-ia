@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BILLERE_COPY: VilleCopy = {
   pitchFr:
-    "Billère (64), commune résidentielle de l'agglomération de Pau en Béarn, 14 384 habitants. Tissu de TPE artisans, PME de services, commerces de proximité et professions libérales adossé au bassin d'emploi palois. Axion-IA opère pour entreprises et indépendants du secteur de l'agglomération Pau Béarn Pyrénées.",
+    "Billère (64), commune résidentielle de l'agglomération de Pau en Béarn, 14 384 habitants. Tissu de TPE artisans, PME de services, commerces de proximité et professions libérales adossé au bassin d'emploi palois. Axion-IA.com opère pour entreprises et indépendants du secteur de l'agglomération Pau Béarn Pyrénées.",
   pitchEn:
-    "Billère (64), commune résidentielle de l'agglomération de Pau en Béarn, 14 384 habitants. Tissu de TPE artisans, PME de services, commerces de proximité et professions libérales adossé au bassin d'emploi palois. Axion-IA opère pour entreprises et indépendants du secteur de l'agglomération Pau Béarn Pyrénées.",
+    "Billère (64), commune résidentielle de l'agglomération de Pau en Béarn, 14 384 habitants. Tissu de TPE artisans, PME de services, commerces de proximité et professions libérales adossé au bassin d'emploi palois. Axion-IA.com opère pour entreprises et indépendants du secteur de l'agglomération Pau Béarn Pyrénées.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Billère (64). Nous accompagnons TPE, PME et professions libérales de l'agglomération paloise : commerces, services aux entreprises, artisans, santé. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Billère (64). Nous accompagnons TPE, PME et professions libérales de l'agglomération paloise : commerces, services aux entreprises, artisans, santé. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Billère (64). Nous accompagnons TPE, PME et professions libérales de l'agglomération paloise : commerces, services aux entreprises, artisans, santé. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Billère (64). Nous accompagnons TPE, PME et professions libérales de l'agglomération paloise : commerces, services aux entreprises, artisans, santé. Audit sur place sur mesure.",
   seoHook: "services aux & commerces proximité",
   ecosystemFr:
     "Billère est une commune résidentielle de 14 384 habitants directement limitrophe ouest de Pau. Tissu économique de proximité : TPE artisans BTP, commerces de quartier, professions libérales (santé, juridique), PME de services tertiaires. Bassin d'emploi commun avec Pau, accès direct à la zone Hélioparc (technopole).",
@@ -48,8 +48,8 @@ export const BILLERE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Billère et dans l'agglo de Pau ?",
-      a: "Oui, Axion-IA intervient à Billère et dans toute l'agglomération Pau Béarn Pyrénées (Pau, Lescar, Lons, Jurançon, Idron, Gan).",
+      q: "Axion-IA.com intervient-il à Billère et dans l'agglo de Pau ?",
+      a: "Oui, Axion-IA.com intervient à Billère et dans toute l'agglomération Pau Béarn Pyrénées (Pau, Lescar, Lons, Jurançon, Idron, Gan).",
     },
     {
       q: "Quels services IA pour les professions libérales de Billère ?",

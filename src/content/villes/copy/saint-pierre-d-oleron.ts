@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_PIERRE_D_OLERON_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Pierre-d'Oléron (17), commune principale de l'île d'Oléron en Charente-Maritime, pôle ostréicole et touristique majeur. Tissu de TPE artisans, PME tourisme et hôtellerie, ostréiculteurs, commerces saisonniers et services. Axion-IA y intervient pour tous types d'activités de l'île d'Oléron.",
+    "Saint-Pierre-d'Oléron (17), commune principale de l'île d'Oléron en Charente-Maritime, pôle ostréicole et touristique majeur. Tissu de TPE artisans, PME tourisme et hôtellerie, ostréiculteurs, commerces saisonniers et services. Axion-IA.com y intervient pour tous types d'activités de l'île d'Oléron.",
   pitchEn:
-    "Saint-Pierre-d'Oléron (17), commune principale de l'île d'Oléron en Charente-Maritime, pôle ostréicole et touristique majeur. Tissu de TPE artisans, PME tourisme et hôtellerie, ostréiculteurs, commerces saisonniers et services. Axion-IA y intervient pour tous types d'activités de l'île d'Oléron.",
+    "Saint-Pierre-d'Oléron (17), commune principale de l'île d'Oléron en Charente-Maritime, pôle ostréicole et touristique majeur. Tissu de TPE artisans, PME tourisme et hôtellerie, ostréiculteurs, commerces saisonniers et services. Axion-IA.com y intervient pour tous types d'activités de l'île d'Oléron.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pierre-d'Oléron (17). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme et hôtellerie, ostréiculteurs, commerçants saisonniers et indépendants de cette commune principale de l'île d'Oléron.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pierre-d'Oléron (17). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme et hôtellerie, ostréiculteurs, commerçants saisonniers et indépendants de cette commune principale de l'île d'Oléron.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pierre-d'Oléron (17). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme et hôtellerie, ostréiculteurs, commerçants saisonniers et indépendants de cette commune principale de l'île d'Oléron.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pierre-d'Oléron (17). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme et hôtellerie, ostréiculteurs, commerçants saisonniers et indépendants de cette commune principale de l'île d'Oléron.",
   seoHook: "ostréiculture produits & tourisme balnéaire",
   ecosystemFr:
     "Saint-Pierre-d'Oléron est la commune principale de l'île d'Oléron, plus grande île de la façade atlantique française. Économie ostréicole (huîtres Marennes-Oléron), tourisme balnéaire et nature (plages, forêts, marais), hôtellerie-restauration, commerces saisonniers, TPE artisans, viticulture (pineau, cognac insulaire).",
@@ -48,8 +48,8 @@ export const SAINT_PIERRE_D_OLERON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Pierre-d'Oléron et sur l'île ?",
-      a: "Oui, Axion-IA intervient à Saint-Pierre-d'Oléron et sur toute l'île d'Oléron, reliée au continent par le pont d'Oléron. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Pierre-d'Oléron et sur l'île ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Pierre-d'Oléron et sur toute l'île d'Oléron, reliée au continent par le pont d'Oléron. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les ostréiculteurs de l'île d'Oléron ?",

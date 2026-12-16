@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const ALBI_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME d'Albi, préfecture du Tarn, dans l'adoption concrète de l'intelligence artificielle. Notre cabinet national se déplace sur site pour auditer, former et déployer des outils sur mesure auprès des artisans, commerçants, cabinets de santé et acteurs touristiques de la cité épiscopale. L'École des Mines d'Albi-Carmaux, axée sur les énergies renouvelables et les véhicules propres, illustre la dynamique d'innovation locale. Nous travaillons aussi avec quelques ETI tarnaises selon les besoins, mais notre cœur de cible reste la PME albigeoise.",
+    "Axion-IA.com accompagne les TPE et PME d'Albi, préfecture du Tarn, dans l'adoption concrète de l'intelligence artificielle. Notre cabinet national se déplace sur site pour auditer, former et déployer des outils sur mesure auprès des artisans, commerçants, cabinets de santé et acteurs touristiques de la cité épiscopale. L'École des Mines d'Albi-Carmaux, axée sur les énergies renouvelables et les véhicules propres, illustre la dynamique d'innovation locale. Nous travaillons aussi avec quelques ETI tarnaises selon les besoins, mais notre cœur de cible reste la PME albigeoise.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME d'Albi, préfecture du Tarn, dans l'adoption concrète de l'intelligence artificielle. Notre cabinet national se déplace sur site pour auditer, former et déployer des outils sur mesure auprès des artisans, commerçants, cabinets de santé et acteurs touristiques de la cité épiscopale. L'École des Mines d'Albi-Carmaux, axée sur les énergies renouvelables et les véhicules propres, illustre la dynamique d'innovation locale. Nous travaillons aussi avec quelques ETI tarnaises selon les besoins, mais notre cœur de cible reste la PME albigeoise.",
+    "Axion-IA.com accompagne les TPE et PME d'Albi, préfecture du Tarn, dans l'adoption concrète de l'intelligence artificielle. Notre cabinet national se déplace sur site pour auditer, former et déployer des outils sur mesure auprès des artisans, commerçants, cabinets de santé et acteurs touristiques de la cité épiscopale. L'École des Mines d'Albi-Carmaux, axée sur les énergies renouvelables et les véhicules propres, illustre la dynamique d'innovation locale. Nous travaillons aussi avec quelques ETI tarnaises selon les besoins, mais notre cœur de cible reste la PME albigeoise.",
   directAnswerFr:
-    "Axion-IA intervient à Albi auprès des TPE et PME tarnaises : commerce de détail du centre historique, artisanat de la verrerie et de la chapellerie, métallurgie locale, cabinets médicaux et hébergeurs touristiques liés au patrimoine UNESCO. Nous proposons audits IA, formations dirigeants, implémentations sur mesure et sites web augmentés, avec un code source propriétaire livré au client. Quelques ETI peuvent également solliciter nos services en complément. Nos prestations démarrent à {{price:intervention-4h|flat}} pour une intervention essentielle.",
+    "Axion-IA.com intervient à Albi auprès des TPE et PME tarnaises : commerce de détail du centre historique, artisanat de la verrerie et de la chapellerie, métallurgie locale, cabinets médicaux et hébergeurs touristiques liés au patrimoine UNESCO. Nous proposons audits IA, formations dirigeants, implémentations sur mesure et sites web augmentés, avec un code source propriétaire livré au client. Quelques ETI peuvent également solliciter nos services en complément. Nos prestations démarrent à {{price:intervention-4h|flat}} pour une intervention essentielle.",
   directAnswerEn:
-    "Axion-IA intervient à Albi auprès des TPE et PME tarnaises : commerce de détail du centre historique, artisanat de la verrerie et de la chapellerie, métallurgie locale, cabinets médicaux et hébergeurs touristiques liés au patrimoine UNESCO. Nous proposons audits IA, formations dirigeants, implémentations sur mesure et sites web augmentés, avec un code source propriétaire livré au client. Quelques ETI peuvent également solliciter nos services en complément. Nos prestations démarrent à {{price:intervention-4h|flat}} pour une intervention essentielle.",
+    "Axion-IA.com intervient à Albi auprès des TPE et PME tarnaises : commerce de détail du centre historique, artisanat de la verrerie et de la chapellerie, métallurgie locale, cabinets médicaux et hébergeurs touristiques liés au patrimoine UNESCO. Nous proposons audits IA, formations dirigeants, implémentations sur mesure et sites web augmentés, avec un code source propriétaire livré au client. Quelques ETI peuvent également solliciter nos services en complément. Nos prestations démarrent à {{price:intervention-4h|flat}} pour une intervention essentielle.",
   seoHook: "commerce détail & artisanat tarnais",
   ecosystemFr:
     "Le tissu économique albigeois repose sur le commerce du centre patrimonial, la verrerie historique, la chapellerie, la métallurgie et le tourisme lié à la cathédrale Sainte-Cécile classée UNESCO. L'École des Mines d'Albi-Carmaux structure la recherche locale autour des énergies propres et des carburants durables, alimentant un vivier de PME innovantes côté agglomération.",
@@ -52,7 +52,7 @@ export const ALBI_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit à Albi des sites web et plateformes SaaS augmentés par l'IA pour un tissu économique très typé : la filière galénique et santé structurée autour de RAPSODEE et de la plateforme GALA d'IMT Mines Albi-Carmaux et de l'écosystème Pierre Fabre dans le Tarn, l'industrie de précision en petites séries de la Nouvelle Fonderie Gillet, les startups deep-tech du technopôle Albi-InnoProd, l'artisanat du pastel et le tourisme patrimonial à forte billetterie de la Cité épiscopale UNESCO. Nous livrons du code propriétaire, hébergé en UE et conforme RGPD, avec chatbot RAG, recherche sémantique et automatisations métier intégrées à vos outils existants.",
+        hero: "Axion-IA.com conçoit à Albi des sites web et plateformes SaaS augmentés par l'IA pour un tissu économique très typé : la filière galénique et santé structurée autour de RAPSODEE et de la plateforme GALA d'IMT Mines Albi-Carmaux et de l'écosystème Pierre Fabre dans le Tarn, l'industrie de précision en petites séries de la Nouvelle Fonderie Gillet, les startups deep-tech du technopôle Albi-InnoProd, l'artisanat du pastel et le tourisme patrimonial à forte billetterie de la Cité épiscopale UNESCO. Nous livrons du code propriétaire, hébergé en UE et conforme RGPD, avec chatbot RAG, recherche sémantique et automatisations métier intégrées à vos outils existants.",
         whyHere: [
           "Albi est un pôle galénique et santé réel : la plateforme GALA et le centre RAPSODEE (UMR CNRS 5302) d'IMT Mines Albi-Carmaux, couplés à l'écosystème Pierre Fabre du Tarn, génèrent un besoin de plateformes IA traçables (documentation réglementaire, recherche de formulations, gestion de protocoles) que nous concevons sur mesure.",
           "Le technopôle Albi-InnoProd (46 ha en bordure de rocade, halls InnoProd et Enermass, ~30 startups et PME) concentre des scale-ups deep-tech en mécatronique, matériaux et énergies renouvelables qui ont besoin de produits SaaS IA-native, pas de sites vitrines génériques.",
@@ -138,7 +138,7 @@ export const ALBI_COPY: VilleCopy = {
           "Nous livrons du code source propriétaire, hébergé en Union européenne et conforme RGPD, sans verrou éditeur : vos équipes albigeoises gardent la maîtrise pleine du site, du SaaS et des modèles IA après la mission. Devis remis à partir de 24-48 h selon la complexité, périmètre et livrables définis par écrit avant tout engagement. Optimisation Web Vitals mobile et desktop incluse. Pour les cas santé/galénique liés à l'écosystème RAPSODEE et Pierre Fabre, contraintes de traçabilité et de souveraineté des données appliquées dès la conception.",
       },
       en: {
-        hero: "In Albi, Axion-IA builds AI-augmented websites and SaaS platforms for a highly distinctive local economy: the galenics and health sector structured around the RAPSODEE centre and the GALA platform of IMT Mines Albi-Carmaux and the Pierre Fabre ecosystem in the Tarn, the small-batch precision industry of the Nouvelle Fonderie Gillet, the deep-tech start-ups of the Albi-InnoProd technopole, pastel craftsmanship and the high-footfall heritage tourism of the UNESCO Episcopal City. We deliver proprietary code, hosted in the EU and GDPR-compliant, with RAG chatbots, semantic search and business automations integrated into your existing tools.",
+        hero: "In Albi, Axion-IA.com builds AI-augmented websites and SaaS platforms for a highly distinctive local economy: the galenics and health sector structured around the RAPSODEE centre and the GALA platform of IMT Mines Albi-Carmaux and the Pierre Fabre ecosystem in the Tarn, the small-batch precision industry of the Nouvelle Fonderie Gillet, the deep-tech start-ups of the Albi-InnoProd technopole, pastel craftsmanship and the high-footfall heritage tourism of the UNESCO Episcopal City. We deliver proprietary code, hosted in the EU and GDPR-compliant, with RAG chatbots, semantic search and business automations integrated into your existing tools.",
         whyHere: [
           "Albi is a genuine galenics and health hub: the GALA platform and the RAPSODEE centre (UMR CNRS 5302) of IMT Mines Albi-Carmaux, combined with the Tarn's Pierre Fabre ecosystem, drive a need for traceable AI platforms (regulatory documentation, formulation search, protocol management) that we build bespoke.",
           "The Albi-InnoProd technopole (46 ha on the edge of the ring road, InnoProd and Enermass halls, ~30 start-ups and SMEs) concentrates deep-tech scale-ups in mechatronics, materials and renewable energy that need AI-native SaaS products, not generic showcase sites.",
@@ -228,23 +228,23 @@ export const ALBI_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA pour une intervention à Albi ?",
+      q: "Quels sont les tarifs Axion-IA.com pour une intervention à Albi ?",
       a: "Nos audits sur place débutent à {{price:audit-flash|flat}} et nos interventions essentielles à partir de {{price:intervention-4h|flat}}. Les sessions 1-to-1 démarrent à {{price:intervention-dirigeants|flat}}. Tarifs publics consultables sur notre site.",
     },
     {
-      q: "Sous quel délai Axion-IA peut-il intervenir à Albi ?",
+      q: "Sous quel délai Axion-IA.com peut-il intervenir à Albi ?",
       a: "Williams intervient sur site à Albi sous 5 jours ouvrés en moyenne après validation du devis. Les missions courtes (audit, formation) peuvent démarrer encore plus rapidement.",
     },
     {
-      q: "Quelles communes autour d'Albi sont couvertes par Axion-IA ?",
+      q: "Quelles communes autour d'Albi sont couvertes par Axion-IA.com ?",
       a: "Nous intervenons à Marssac-sur-Tarn, Terssac, Florentin, Rouffiac et Cunac, ainsi que dans le reste de la communauté d'agglomération albigeoise.",
     },
     {
-      q: "Axion-IA respecte-t-il le RGPD pour ses interventions albigeoises ?",
-      a: "Oui, chaque livrable Axion-IA intègre une analyse de conformité RGPD et AI Act. Les données restent hébergées en France ou UE, sous contrôle direct du client.",
+      q: "Axion-IA.com respecte-t-il le RGPD pour ses interventions albigeoises ?",
+      a: "Oui, chaque livrable Axion-IA.com intègre une analyse de conformité RGPD et AI Act. Les données restent hébergées en France ou UE, sous contrôle direct du client.",
     },
     {
-      q: "Quels secteurs locaux Axion-IA accompagne-t-il à Albi ?",
+      q: "Quels secteurs locaux Axion-IA.com accompagne-t-il à Albi ?",
       a: "Nous accompagnons en priorité les TPE et PME du commerce, de l'artisanat (verrerie, chapellerie), de la métallurgie, du tourisme patrimonial et de la santé. Quelques ETI tarnaises font également appel à nos services.",
     },
     {

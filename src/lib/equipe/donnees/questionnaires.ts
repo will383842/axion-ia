@@ -8,6 +8,8 @@
  */
 import { z } from "zod";
 import type { TeamCategory } from "./categories";
+import { MESSAGE_INTITULE_INTERDIT, intituleApporteurAdmis } from "../garde-independance";
+import { IDS_CHOIX_REDACTION, choixValides } from "./choix-redaction";
 
 export const QUESTIONNAIRE_VERSION_COURANTE = "v1";
 
@@ -465,7 +467,7 @@ function secteurV2(n: 1 | 2 | 3): Question[] {
   ];
 }
 
-/** Longueur minimale de l'étape 1 (= `PARCOURS_MIN_CARACTERES` d'`indexabilite.ts`, sinon la page resterait `noindex`). */
+/** Longueur minimale de l'étape 1 (= `PARCOURS_MIN_CARACTERES` d'`indexabilite.ts`, sinon l'étape serait jugée incomplète). */
 const PARCOURS_MIN_V2 = 20;
 
 /** Titres et aides des groupes d'écran de « Ma page » (lus par B2b). */
@@ -821,7 +823,7 @@ export const schemaCommunApporteurV2 = z
     prenom: texte(1, 80).regex(PRENOM, "Prénom seul : un mot, sans chiffre"),
     presenteeComme: z.enum(["collaboratrice", "collaborateur"]),
     lieu: texte(1, 120).regex(SANS_CHIFFRE, "Ville ou département, jamais d'adresse"),
-    intitule: texte(1, 120),
+    intitule: texte(1, 120).refine(intituleApporteurAdmis, MESSAGE_INTITULE_INTERDIT),
     presentation: texte(300, 800),
     langues: z.array(texte(1, 40)).max(8).default([]),
   })
@@ -865,7 +867,7 @@ export function controlerGroupesV2(categorie: Record<string, string | undefined>
       codes.push("secteur_autre");
     }
     if (!ancien && (coches.length < SECTEURS_MIN_V2 || coches.length > SECTEURS_MAX_V2)) {
-      codes.push("secteur");
+      codes.push("secteurs_nombre");
     }
   }
   return codes;
@@ -881,11 +883,25 @@ function schemaCategorie(questions: readonly Question[]) {
   return z.object(forme).strict();
 }
 
+/** Lot 2b : choix à cliquer, facultatifs (un brouillon v2 enregistré avant reste valable), listes fermées. */
+function schemaChoixRedaction() {
+  const forme: Record<string, z.ZodTypeAny> = {};
+  for (const id of IDS_CHOIX_REDACTION) {
+    forme[id] = z
+      .string()
+      .trim()
+      .max(300)
+      .refine((v) => choixValides(id, v), "Choix hors liste")
+      .optional();
+  }
+  return forme;
+}
+
 function schemaReponseV2Apporteur() {
   return z
     .object({
       commun: schemaCommunApporteurV2,
-      categorie: schemaCategorie(QUESTIONS_APPORTEUR_V2),
+      categorie: schemaCategorie(QUESTIONS_APPORTEUR_V2).extend(schemaChoixRedaction()),
       consentements: schemaConsentementsApporteurV2,
     })
     .strict();

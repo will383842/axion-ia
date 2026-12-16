@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_BRICE_SOUS_FORET_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Brice-sous-Forêt (95), commune résidentielle du Val-d'Oise en lisière de la forêt de Montmorency, accueille un tissu de TPE artisans, commerçants, PME tertiaires et professions libérales tourné vers le bassin nord-parisien. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Saint-Brice-sous-Forêt (95), commune résidentielle du Val-d'Oise en lisière de la forêt de Montmorency, accueille un tissu de TPE artisans, commerçants, PME tertiaires et professions libérales tourné vers le bassin nord-parisien. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Saint-Brice-sous-Forêt (95), commune résidentielle du Val-d'Oise en lisière de la forêt de Montmorency, accueille un tissu de TPE artisans, commerçants, PME tertiaires et professions libérales tourné vers le bassin nord-parisien. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Saint-Brice-sous-Forêt (95), commune résidentielle du Val-d'Oise en lisière de la forêt de Montmorency, accueille un tissu de TPE artisans, commerçants, PME tertiaires et professions libérales tourné vers le bassin nord-parisien. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Brice-sous-Forêt (95). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, PME tertiaires du bassin nord-parisien, professions libérales, indépendants et prestataires de services de la vallée de Montmorency.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Brice-sous-Forêt (95). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, PME tertiaires du bassin nord-parisien, professions libérales, indépendants et prestataires de services de la vallée de Montmorency.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Brice-sous-Forêt (95). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, PME tertiaires du bassin nord-parisien, professions libérales, indépendants et prestataires de services de la vallée de Montmorency.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Brice-sous-Forêt (95). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, PME tertiaires du bassin nord-parisien, professions libérales, indépendants et prestataires de services de la vallée de Montmorency.",
   seoHook: "artisanat services & commerce proximité",
   ecosystemFr:
     "Saint-Brice-sous-Forêt est une commune résidentielle verdoyante en lisière de la forêt de Montmorency (nord Val-d'Oise). Tissu TPE artisans, commerces de centre-ville, PME tertiaires, professions libérales et services aux entreprises orientés vers le bassin nord-parisien (Sarcelles, Montmorency, Enghien-les-Bains).",
@@ -48,8 +48,8 @@ export const SAINT_BRICE_SOUS_FORET_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Brice-sous-Forêt et vallée de Montmorency ?",
-      a: "Oui, Axion-IA intervient à Saint-Brice-sous-Forêt et toute la vallée de Montmorency (Montmorency, Sarcelles, Enghien-les-Bains, Groslay, Deuil-la-Barre). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Brice-sous-Forêt et vallée de Montmorency ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Brice-sous-Forêt et toute la vallée de Montmorency (Montmorency, Sarcelles, Enghien-les-Bains, Groslay, Deuil-la-Barre). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les TPE et commerçants de Saint-Brice ?",

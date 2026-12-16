@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AUCH_COPY: VilleCopy = {
   pitchFr:
-    "Auch (32), préfecture du Gers et capitale historique de la Gascogne (~22 400 hab.), à 69 km à l'ouest de Toulouse. Tissu de TPE commerçants, PME agroalimentaires, viticulteurs Armagnac, producteurs céréaliers, artisans et professions libérales. Axion-IA accompagne ces structures sur leurs cas d'usage IA opérationnels, sans no-code, en code custom.",
+    "Auch (32), préfecture du Gers et capitale historique de la Gascogne (~22 400 hab.), à 69 km à l'ouest de Toulouse. Tissu de TPE commerçants, PME agroalimentaires, viticulteurs Armagnac, producteurs céréaliers, artisans et professions libérales. Axion-IA.com accompagne ces structures sur leurs cas d'usage IA opérationnels, sans no-code, en code custom.",
   pitchEn:
-    "Auch (32), préfecture du Gers et capitale historique de la Gascogne (~22 400 hab.), à 69 km à l'ouest de Toulouse. Tissu de TPE commerçants, PME agroalimentaires, viticulteurs Armagnac, producteurs céréaliers, artisans et professions libérales. Axion-IA accompagne ces structures sur leurs cas d'usage IA opérationnels, sans no-code, en code custom.",
+    "Auch (32), préfecture du Gers et capitale historique de la Gascogne (~22 400 hab.), à 69 km à l'ouest de Toulouse. Tissu de TPE commerçants, PME agroalimentaires, viticulteurs Armagnac, producteurs céréaliers, artisans et professions libérales. Axion-IA.com accompagne ces structures sur leurs cas d'usage IA opérationnels, sans no-code, en code custom.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Auch (32) pour les TPE, PME et ETI auscitaines. Nous accompagnons en priorité les TPE commerçantes du centre-ville, les PME agroalimentaires, les viticulteurs Armagnac, les producteurs céréaliers et les professions libérales du Grand Auch Cœur de Gascogne. Déplacement sur site, audit sur place à {{price:audit-flash|flat}}, code custom et conformité RGPD.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Auch (32) pour les TPE, PME et ETI auscitaines. Nous accompagnons en priorité les TPE commerçantes du centre-ville, les PME agroalimentaires, les viticulteurs Armagnac, les producteurs céréaliers et les professions libérales du Grand Auch Cœur de Gascogne. Déplacement sur site, audit sur place à {{price:audit-flash|flat}}, code custom et conformité RGPD.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Auch (32) pour les TPE, PME et ETI auscitaines. Nous accompagnons en priorité les TPE commerçantes du centre-ville, les PME agroalimentaires, les viticulteurs Armagnac, les producteurs céréaliers et les professions libérales du Grand Auch Cœur de Gascogne. Déplacement sur site, audit sur place à {{price:audit-flash|flat}}, code custom et conformité RGPD.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Auch (32) pour les TPE, PME et ETI auscitaines. Nous accompagnons en priorité les TPE commerçantes du centre-ville, les PME agroalimentaires, les viticulteurs Armagnac, les producteurs céréaliers et les professions libérales du Grand Auch Cœur de Gascogne. Déplacement sur site, audit sur place à {{price:audit-flash|flat}}, code custom et conformité RGPD.",
   seoHook: "Armagnac, agroalimentaire & commerce gascon",
   ecosystemFr:
     "Auch concentre l'économie du Gers autour de l'Armagnac, de la gastronomie gasconne, de l'agriculture céréalière et viticole, du commerce de proximité et des services. L'intercommunalité Grand Auch Cœur de Gascogne regroupe une majorité de TPE et PME, complétées par des artisans et des professions libérales actifs dans tout le bassin auscitain.",
@@ -49,7 +49,7 @@ export const AUCH_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Auch des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale gasconne du Gers, où le tissu mêle TPE commerçantes du centre ancien, PME agroalimentaires, domaines viticoles et maisons d'Armagnac, producteurs céréaliers, industriels des zones d'activité (Mouliot, Engachies, Clarac, Lamothe) et professions libérales du Grand Auch Cœur de Gascogne. Industrie présente aussi avec l'aéronautique de JCB Aéro et les connecteurs de Positronic Industries, sans oublier la grande distribution du Grand Chêne et l'agroalimentaire type Nataïs. Qu'on parte de zéro, qu'on reprenne un site WordPress ou Shopify ou qu'on greffe une brique IA sur l'existant, on couvre toute la chaîne — design, dev, e-commerce et IA. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Auch, à 69 km de Toulouse, puis itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Auch des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale gasconne du Gers, où le tissu mêle TPE commerçantes du centre ancien, PME agroalimentaires, domaines viticoles et maisons d'Armagnac, producteurs céréaliers, industriels des zones d'activité (Mouliot, Engachies, Clarac, Lamothe) et professions libérales du Grand Auch Cœur de Gascogne. Industrie présente aussi avec l'aéronautique de JCB Aéro et les connecteurs de Positronic Industries, sans oublier la grande distribution du Grand Chêne et l'agroalimentaire type Nataïs. Qu'on parte de zéro, qu'on reprenne un site WordPress ou Shopify ou qu'on greffe une brique IA sur l'existant, on couvre toute la chaîne — design, dev, e-commerce et IA. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Auch, à 69 km de Toulouse, puis itérations à distance.",
         whyHere: [
           "Filière Armagnac et agroalimentaire gasconne : pour les domaines, maisons d'eaux-de-vie et conserveries du Gers — dans la lignée des Ducs de Gascogne ou de Comtesse du Barry — on construit des boutiques e-commerce sur mesure (WooCommerce, Shopify, PrestaShop) pour la vente directe, les abonnements et les expéditions, plus des parcours de traçabilité parcelle-à-bouteille augmentés à l'IA et reliés à vos outils de cave.",
           "Commerce de centre-ville sous la cathédrale Sainte-Marie et l'escalier monumental, et grandes surfaces de la zone du Grand Chêne au Mouliot (E.Leclerc / Auch Hyper Distribution) : on greffe sur les sites des TPE et enseignes auscitaines un chatbot multilingue et une recherche sémantique pour servir aussi bien la clientèle locale que les visiteurs de passage en Gascogne, avec prise de contact et click-and-collect.",
@@ -106,7 +106,7 @@ export const AUCH_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs, enseignes (Auch Hyper Distribution / E.Leclerc) et coopératives régionaux : refonte de plateformes, design system, e-commerce à fort volume, équipe dédiée Axion-IA en mode produit avec roadmap partagée.",
+              "Programmes pluriannuels pour les grands employeurs, enseignes (Auch Hyper Distribution / E.Leclerc) et coopératives régionaux : refonte de plateformes, design system, e-commerce à fort volume, équipe dédiée Axion-IA.com en mode produit avec roadmap partagée.",
           },
         ],
         faq: [
@@ -135,7 +135,7 @@ export const AUCH_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison commerciale au Mouliot ou de ventes d'Armagnac. Web Vitals, performance et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement ni lock-in imposé, projet entièrement transférable à tout prestataire du Gers ou de la région toulousaine, ou repris en interne par vos équipes auscitaines.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Auch des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale gasconne du Gers, où le tissu mêle TPE commerçantes du centre ancien, PME agroalimentaires, domaines viticoles et maisons d'Armagnac, producteurs céréaliers, industriels des zones d'activité (Mouliot, Engachies, Clarac, Lamothe) et professions libérales du Grand Auch Cœur de Gascogne. Industrie présente aussi avec l'aéronautique de JCB Aéro et les connecteurs de Positronic Industries, sans oublier la grande distribution du Grand Chêne et l'agroalimentaire type Nataïs. Qu'on parte de zéro, qu'on reprenne un site WordPress ou Shopify ou qu'on greffe une brique IA sur l'existant, on couvre toute la chaîne — design, dev, e-commerce et IA. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Auch, à 69 km de Toulouse, puis itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Auch des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale gasconne du Gers, où le tissu mêle TPE commerçantes du centre ancien, PME agroalimentaires, domaines viticoles et maisons d'Armagnac, producteurs céréaliers, industriels des zones d'activité (Mouliot, Engachies, Clarac, Lamothe) et professions libérales du Grand Auch Cœur de Gascogne. Industrie présente aussi avec l'aéronautique de JCB Aéro et les connecteurs de Positronic Industries, sans oublier la grande distribution du Grand Chêne et l'agroalimentaire type Nataïs. Qu'on parte de zéro, qu'on reprenne un site WordPress ou Shopify ou qu'on greffe une brique IA sur l'existant, on couvre toute la chaîne — design, dev, e-commerce et IA. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Auch, à 69 km de Toulouse, puis itérations à distance.",
         whyHere: [
           "Filière Armagnac et agroalimentaire gasconne : pour les domaines, maisons d'eaux-de-vie et conserveries du Gers — dans la lignée des Ducs de Gascogne ou de Comtesse du Barry — on construit des boutiques e-commerce sur mesure (WooCommerce, Shopify, PrestaShop) pour la vente directe, les abonnements et les expéditions, plus des parcours de traçabilité parcelle-à-bouteille augmentés à l'IA et reliés à vos outils de cave.",
           "Commerce de centre-ville sous la cathédrale Sainte-Marie et l'escalier monumental, et grandes surfaces de la zone du Grand Chêne au Mouliot (E.Leclerc / Auch Hyper Distribution) : on greffe sur les sites des TPE et enseignes auscitaines un chatbot multilingue et une recherche sémantique pour servir aussi bien la clientèle locale que les visiteurs de passage en Gascogne, avec prise de contact et click-and-collect.",
@@ -192,7 +192,7 @@ export const AUCH_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs, enseignes (Auch Hyper Distribution / E.Leclerc) et coopératives régionaux : refonte de plateformes, design system, e-commerce à fort volume, équipe dédiée Axion-IA en mode produit avec roadmap partagée.",
+              "Programmes pluriannuels pour les grands employeurs, enseignes (Auch Hyper Distribution / E.Leclerc) et coopératives régionaux : refonte de plateformes, design system, e-commerce à fort volume, équipe dédiée Axion-IA.com en mode produit avec roadmap partagée.",
           },
         ],
         faq: [
@@ -225,8 +225,8 @@ export const AUCH_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Auch et dans le Gers ?",
-      a: "Oui, Axion-IA intervient à Auch et dans l'intercommunalité Grand Auch Cœur de Gascogne (Pavie, Preignan, Duran, Lavardens, Roquelaure…). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Auch et dans le Gers ?",
+      a: "Oui, Axion-IA.com intervient à Auch et dans l'intercommunalité Grand Auch Cœur de Gascogne (Pavie, Preignan, Duran, Lavardens, Roquelaure…). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels sont vos tarifs pour une mission à Auch ?",
@@ -241,7 +241,7 @@ export const AUCH_COPY: VilleCopy = {
       a: "Nous planifions une intervention sur site à Auch sous 5 jours ouvrés après confirmation, et parfois plus rapidement en visio. Devis et calendrier fournis en 48 h.",
     },
     {
-      q: "Comment Axion-IA garantit-il la conformité RGPD à Auch ?",
+      q: "Comment Axion-IA.com garantit-il la conformité RGPD à Auch ?",
       a: "Toutes nos solutions IA respectent le RGPD et l'AI Act européen : hébergement UE, données chiffrées, registre des traitements, DPO joignable. Pas de transfert hors UE sans base légale.",
     },
     {

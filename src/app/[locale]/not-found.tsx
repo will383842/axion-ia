@@ -23,7 +23,7 @@ import { prefetchPourHref } from "@/lib/prefetch-appel";
 // si Next 16 ne propage pas 404 sur streamed response (limitation documentée),
 // Google honore le noindex explicite et désindexe l'URL en 2-4 semaines.
 export const metadata: Metadata = {
-  title: "Page introuvable · Page not found · Axion-IA",
+  title: "Page introuvable · Page not found · Axion-IA.com",
   robots: { index: false, follow: false },
   alternates: {},
 };

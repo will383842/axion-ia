@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PAMIERS_COPY: VilleCopy = {
   pitchFr:
-    "Pamiers (09), sous-préfecture de l'Ariège et plus grande ville du département, est un pôle économique de la plaine ariégeoise en bord de rivière Ariège. Tissu TPE artisans, PME agroalimentaire et métallurgie, commerces centre-ville, agriculture plaine. Axion-IA y conduit ses missions auprès des entreprises locales du bassin pamiséen.",
+    "Pamiers (09), sous-préfecture de l'Ariège et plus grande ville du département, est un pôle économique de la plaine ariégeoise en bord de rivière Ariège. Tissu TPE artisans, PME agroalimentaire et métallurgie, commerces centre-ville, agriculture plaine. Axion-IA.com y conduit ses missions auprès des entreprises locales du bassin pamiséen.",
   pitchEn:
-    "Pamiers (09), sous-préfecture de l'Ariège et plus grande ville du département, est un pôle économique de la plaine ariégeoise en bord de rivière Ariège. Tissu TPE artisans, PME agroalimentaire et métallurgie, commerces centre-ville, agriculture plaine. Axion-IA y conduit ses missions auprès des entreprises locales du bassin pamiséen.",
+    "Pamiers (09), sous-préfecture de l'Ariège et plus grande ville du département, est un pôle économique de la plaine ariégeoise en bord de rivière Ariège. Tissu TPE artisans, PME agroalimentaire et métallurgie, commerces centre-ville, agriculture plaine. Axion-IA.com y conduit ses missions auprès des entreprises locales du bassin pamiséen.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pamiers (09), sous-préfecture de l'Ariège. Nous accompagnons TPE artisans, PME agroalimentaire et métallurgie, commerçants, agriculteurs et professions libérales du premier bassin économique ariégeois. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pamiers (09), sous-préfecture de l'Ariège. Nous accompagnons TPE artisans, PME agroalimentaire et métallurgie, commerçants, agriculteurs et professions libérales du premier bassin économique ariégeois. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pamiers (09), sous-préfecture de l'Ariège. Nous accompagnons TPE artisans, PME agroalimentaire et métallurgie, commerçants, agriculteurs et professions libérales du premier bassin économique ariégeois. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pamiers (09), sous-préfecture de l'Ariège. Nous accompagnons TPE artisans, PME agroalimentaire et métallurgie, commerçants, agriculteurs et professions libérales du premier bassin économique ariégeois. Audit sur place sur mesure.",
   seoHook: "bassin pamiséen",
   ecosystemFr:
     "Pamiers est la plus grande ville et la sous-préfecture de l'Ariège, en plaine au bord de la rivière Ariège. Pôle économique départemental avec métallurgie (fonderie, acier spéciaux historiques), agroalimentaire, agriculture plaine (grandes cultures, élevage), commerce centre-ville dynamique, services aux entreprises. Zone industrielle et artisanale active.",
@@ -48,8 +48,8 @@ export const PAMIERS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Pamiers et en Ariège ?",
-      a: "Oui, Axion-IA intervient à Pamiers et dans tout le département de l'Ariège (Foix, Saint-Girons, Lavelanet, Mirepoix).",
+      q: "Axion-IA.com intervient-il à Pamiers et en Ariège ?",
+      a: "Oui, Axion-IA.com intervient à Pamiers et dans tout le département de l'Ariège (Foix, Saint-Girons, Lavelanet, Mirepoix).",
     },
     {
       q: "Quels secteurs accompagnez-vous à Pamiers ?",

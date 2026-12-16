@@ -17,7 +17,7 @@
 // (comparaison insensible à la casse, « le premier client créé gagne » sur un
 // e-mail en double) restent donc uniques.
 //
-// Les actions de ligne — « Convertir en client », « Créer un devis » — vivaient
+// Les actions de ligne — « Créer un client », « Créer un devis » — vivaient
 // déjà sur la fiche de chaque demande. Elles n'ont pas bougé.
 //
 // ## Pourquoi un 308 et pas une suppression

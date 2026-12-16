@@ -2,7 +2,7 @@
 // 13 régions métropole France listées ici pour les pages SEO dédiées
 // (`/implantations/[region]`). Données INSEE. Slugs FR canoniques.
 //
-// Couverture réelle Axion-IA (Will 2026-05-26, MAJ décision DROM) :
+// Couverture réelle Axion-IA.com (Will 2026-05-26, MAJ décision DROM) :
 //   - 13 régions métropolitaines (Corse comprise) : pages dédiées ci-dessous
 //   - 5 DROM (Guadeloupe, Martinique, Guyane, La Réunion, Mayotte) : couverts
 //     mais pas de page dédiée V1 → accessibles via /contact
@@ -103,9 +103,9 @@ export const REGIONS: ReadonlyArray<Region> = [
     publicationPhase: 1,
     noindex: false,
     pitchFr:
-      "Première région économique européenne (838 Md€ PIB), berceau de l'écosystème IA français — Mistral, Hugging Face, Station F. Axion-IA y intervient sur site dans toute la couronne francilienne, des sièges grand-compte de La Défense aux PME parisiennes intra-muros.",
+      "Première région économique européenne (838 Md€ PIB), berceau de l'écosystème IA français — Mistral, Hugging Face, Station F. Axion-IA.com y intervient sur site dans toute la couronne francilienne, des sièges grand-compte de La Défense aux PME parisiennes intra-muros.",
     pitchEn:
-      "Europe's leading economic region (€838 B GDP), home to the French AI ecosystem — Mistral, Hugging Face, Station F. Axion-IA intervenes on site across Greater Paris, from La Défense headquarters to inner-Paris SMEs.",
+      "Europe's leading economic region (€838 B GDP), home to the French AI ecosystem — Mistral, Hugging Face, Station F. Axion-IA.com intervenes on site across Greater Paris, from La Défense headquarters to inner-Paris SMEs.",
     metaTitleFr: "Île-de-France · Architectes IA seniors · Audit, Formation, Coaching, SaaS",
     metaTitleEn: "Île-de-France · Senior AI experts · Audit, Training, Coaching, SaaS",
     metaDescFr:
@@ -113,7 +113,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     metaDescEn:
       "Senior AI experts in Île-de-France. 5 services for SMBs in the Paris region: AI audit, training, implementation, 1-to-1 executive coaching, AI web platforms/SaaS. Mid-caps and large accounts also covered. Paris, La Défense.",
     audienceLocalFr:
-      "L'Île-de-France concentre 1,2 million de TPE-PME — artisans dans tous les arrondissements parisiens, commerçants de la petite couronne, PME tech à Boulogne-Billancourt et Saint-Denis, professions libérales du 16ᵉ et du 8ᵉ. Axion-IA accompagne ces dirigeants — un boulanger qui veut automatiser ses commandes, un cabinet d'avocats qui veut accélérer la rédaction, une PME e-commerce qui veut un agent IA produit — comme les ETI franciliennes et les sièges grand-compte à La Défense, avec le même standard premium senior.",
+      "L'Île-de-France concentre 1,2 million de TPE-PME — artisans dans tous les arrondissements parisiens, commerçants de la petite couronne, PME tech à Boulogne-Billancourt et Saint-Denis, professions libérales du 16ᵉ et du 8ᵉ. Axion-IA.com accompagne ces dirigeants — un boulanger qui veut automatiser ses commandes, un cabinet d'avocats qui veut accélérer la rédaction, une PME e-commerce qui veut un agent IA produit — comme les ETI franciliennes et les sièges grand-compte à La Défense, avec le même standard premium senior.",
     audienceCaseStudyFr: {
       titleFr: "Cabinet d'avocats parisien",
       leadFr: "Rédaction d'actes accélérée par IA",
@@ -121,7 +121,7 @@ export const REGIONS: ReadonlyArray<Region> = [
         "Cabinet d'affaires du 8ᵉ : agent IA déployé sur leur base de modèles d'actes + jurisprudence interne. Premiers gains : ~1h30 économisée par avocat sur la rédaction d'un acte standard, validation finale toujours humaine.",
     },
     audienceLocalEn:
-      "Île-de-France concentrates 1.2 million SMBs — craftsmen in every Paris arrondissement, retailers in the inner suburbs, tech SMBs in Boulogne-Billancourt and Saint-Denis, professional services in the 16th and 8th. Axion-IA serves these executives first: a baker automating orders, a law firm accelerating drafting, an e-commerce SMB launching a product AI agent. Mid-caps and large headquarters in La Défense are also supported.",
+      "Île-de-France concentrates 1.2 million SMBs — craftsmen in every Paris arrondissement, retailers in the inner suburbs, tech SMBs in Boulogne-Billancourt and Saint-Denis, professional services in the 16th and 8th. Axion-IA.com serves these executives first: a baker automating orders, a law firm accelerating drafting, an e-commerce SMB launching a product AI agent. Mid-caps and large headquarters in La Défense are also supported.",
   },
   {
     slug: "auvergne-rhone-alpes",
@@ -137,9 +137,9 @@ export const REGIONS: ReadonlyArray<Region> = [
     publicationPhase: 1,
     noindex: false,
     pitchFr:
-      "2e région française par le PIB (274 Md€), dense en industrie, tech et conseil — Lyon, Clermont-Ferrand, Annecy. Axion-IA y déploie ses interventions IA sur site auprès des ETI industrielles et des écosystèmes deep-tech.",
+      "2e région française par le PIB (274 Md€), dense en industrie, tech et conseil — Lyon, Clermont-Ferrand, Annecy. Axion-IA.com y déploie ses interventions IA sur site auprès des ETI industrielles et des écosystèmes deep-tech.",
     pitchEn:
-      "France's 2nd region by GDP (€274 B), dense in industry, tech and consulting — Lyon, Clermont-Ferrand, Annecy. Axion-IA delivers on-site AI engagements to industrial mid-caps and deep-tech ecosystems.",
+      "France's 2nd region by GDP (€274 B), dense in industry, tech and consulting — Lyon, Clermont-Ferrand, Annecy. Axion-IA.com delivers on-site AI engagements to industrial mid-caps and deep-tech ecosystems.",
     metaTitleFr: "Auvergne-Rhône-Alpes · Architectes IA seniors · Audit, Formation, Coaching, SaaS",
     metaTitleEn: "Auvergne-Rhône-Alpes · Senior AI experts · Audit, Training, Coaching, SaaS",
     metaDescFr:
@@ -147,7 +147,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     metaDescEn:
       "Senior AI experts in Auvergne-Rhône-Alpes. 5 services for SMBs: AI audit, corporate training, implementation, 1-to-1 coaching, AI web platforms/SaaS. Deep-tech mid-caps also covered. Lyon, Annecy, Clermont.",
     audienceLocalFr:
-      "L'Auvergne-Rhône-Alpes compte plus de 700 000 TPE-PME, du Pays roannais aux vallées alpines. Restaurateurs et hôteliers à Annecy et Chamonix, artisans bouchers à Lyon Confluence, PME mécaniques de la Loire et de la plasturgie d'Oyonnax, cabinets de conseil sur Part-Dieu, e-commerces de Lyon et d’Annecy. Axion-IA accompagne ces dirigeants TPE-PME comme les ETI industrielles deep-tech (Saint-Étienne, Annecy), les sièges DSI lyonnais et les groupes deep-tech (CEA, ST Microelectronics, Schneider), avec le même standard premium senior.",
+      "L'Auvergne-Rhône-Alpes compte plus de 700 000 TPE-PME, du Pays roannais aux vallées alpines. Restaurateurs et hôteliers à Annecy et Chamonix, artisans bouchers à Lyon Confluence, PME mécaniques de la Loire et de la plasturgie d'Oyonnax, cabinets de conseil sur Part-Dieu, e-commerces de Lyon et d’Annecy. Axion-IA.com accompagne ces dirigeants TPE-PME comme les ETI industrielles deep-tech (Saint-Étienne, Annecy), les sièges DSI lyonnais et les groupes deep-tech (CEA, ST Microelectronics, Schneider), avec le même standard premium senior.",
     audienceCaseStudyFr: {
       titleFr: "PME mécanique de la Loire",
       leadFr: "Devis chiffré en 12 min vs 2 h avant",
@@ -155,7 +155,7 @@ export const REGIONS: ReadonlyArray<Region> = [
         "Sous-traitant Tier 2 automobile près de Roanne : agent IA RAG sur leur catalogue de pièces + historique devis. Réponse client passée de 2 h à 12 min en moyenne, taux de transformation devis × 1,6 mesuré sur trimestre.",
     },
     audienceLocalEn:
-      "Auvergne-Rhône-Alpes counts over 700,000 SMBs, from the Roanne area to the Alpine valleys. Restaurateurs and hoteliers in Annecy and Chamonix, butchers in Lyon Confluence, mechanical SMBs in the Loire and Oyonnax plastics cluster, consulting firms on Part-Dieu, Lyon and Annecy e-commerces. Axion-IA serves these SMB executives first. Industrial deep-tech mid-caps (Saint-Étienne, Annecy) are also supported.",
+      "Auvergne-Rhône-Alpes counts over 700,000 SMBs, from the Roanne area to the Alpine valleys. Restaurateurs and hoteliers in Annecy and Chamonix, butchers in Lyon Confluence, mechanical SMBs in the Loire and Oyonnax plastics cluster, consulting firms on Part-Dieu, Lyon and Annecy e-commerces. Axion-IA.com serves these SMB executives first. Industrial deep-tech mid-caps (Saint-Étienne, Annecy) are also supported.",
   },
   {
     slug: "provence-alpes-cote-d-azur",
@@ -171,17 +171,17 @@ export const REGIONS: ReadonlyArray<Region> = [
     publicationPhase: 1,
     noindex: false,
     pitchFr:
-      "PIB 173 Md€, écosystème PME diversifié — tourisme premium, maritime, aérospatial, tech (Sophia-Antipolis). Axion-IA accompagne dirigeants et DAF de Marseille, Aix-en-Provence, Nice, Toulon, Cannes sur leurs déploiements IA opérationnels.",
+      "PIB 173 Md€, écosystème PME diversifié — tourisme premium, maritime, aérospatial, tech (Sophia-Antipolis). Axion-IA.com accompagne dirigeants et DAF de Marseille, Aix-en-Provence, Nice, Toulon, Cannes sur leurs déploiements IA opérationnels.",
     pitchEn:
-      "GDP €173 B, diversified SME ecosystem — premium tourism, maritime, aerospace, tech (Sophia-Antipolis). Axion-IA supports leaders and CFOs in Marseille, Aix-en-Provence, Nice, Toulon, Cannes on their operational AI deployments.",
+      "GDP €173 B, diversified SME ecosystem — premium tourism, maritime, aerospace, tech (Sophia-Antipolis). Axion-IA.com supports leaders and CFOs in Marseille, Aix-en-Provence, Nice, Toulon, Cannes on their operational AI deployments.",
     metaTitleFr: "PACA · Architectes IA seniors · Audit, Formation, Coaching, SaaS",
-    metaTitleEn: "PACA · Senior AI experts · Audit, Training, Coaching, SaaS · Axion-IA",
+    metaTitleEn: "PACA · Senior AI experts · Audit, Training · Axion-IA.com",
     metaDescFr:
       "Architectes IA seniors en Provence-Alpes-Côte d'Azur pour PME, ETI tech et grands groupes : audit IA, formation, implémentation, coaching. Marseille, Aix.",
     metaDescEn:
       "Senior AI experts in Provence-Alpes-Côte d'Azur. 5 services for SMBs: AI audit, training, implementation, 1-to-1 coaching, AI web platforms/SaaS. Mid-caps and tech also covered. Marseille, Aix, Nice, Toulon, Cannes.",
     audienceLocalFr:
-      "Provence-Alpes-Côte d'Azur abrite plus de 500 000 TPE-PME ancrées dans le tissu local — hôteliers et restaurateurs azuréens, viticulteurs varois, négociants marseillais, cabinets d'avocats à Aix, agences immobilières cannoises, artisans du Var et des Alpes. Axion-IA accompagne ces dirigeants TPE-PME comme les ETI tech de Sophia-Antipolis et les sièges aéronautiques (Eurocopter, Airbus Marignane), avec le même standard premium senior.",
+      "Provence-Alpes-Côte d'Azur abrite plus de 500 000 TPE-PME ancrées dans le tissu local — hôteliers et restaurateurs azuréens, viticulteurs varois, négociants marseillais, cabinets d'avocats à Aix, agences immobilières cannoises, artisans du Var et des Alpes. Axion-IA.com accompagne ces dirigeants TPE-PME comme les ETI tech de Sophia-Antipolis et les sièges aéronautiques (Eurocopter, Airbus Marignane), avec le même standard premium senior.",
     audienceCaseStudyFr: {
       titleFr: "Hôtelier de la côte azuréenne",
       leadFr: "Upsell personnalisé multilingue",
@@ -189,7 +189,7 @@ export const REGIONS: ReadonlyArray<Region> = [
         "Hôtel 4★ à Saint-Tropez : agent IA conversationnel multilingue (FR, EN, IT, DE, RU) connecté à leur PMS. Recommandations spa/excursions personnalisées avant arrivée — taux d'upsell augmenté de 18 % sur la saison.",
     },
     audienceLocalEn:
-      "Provence-Alpes-Côte d'Azur hosts over 500,000 SMBs rooted in local fabric — Riviera hoteliers and restaurateurs, Var winemakers, Marseille traders, Aix law firms, Cannes real-estate agencies, Var and Alpine craftsmen. Axion-IA serves these SMB executives first. Sophia-Antipolis tech mid-caps and aerospace HQs (Eurocopter, Airbus Marignane) are also covered.",
+      "Provence-Alpes-Côte d'Azur hosts over 500,000 SMBs rooted in local fabric — Riviera hoteliers and restaurateurs, Var winemakers, Marseille traders, Aix law firms, Cannes real-estate agencies, Var and Alpine craftsmen. Axion-IA.com serves these SMB executives first. Sophia-Antipolis tech mid-caps and aerospace HQs (Eurocopter, Airbus Marignane) are also covered.",
   },
   {
     slug: "occitanie",
@@ -205,14 +205,14 @@ export const REGIONS: ReadonlyArray<Region> = [
     publicationPhase: 1,
     noindex: false,
     pitchFr:
-      "PIB 178 Md€, capitale aéronautique européenne (Airbus, ATR), filière santé (Montpellier), agro-alimentaire dense. Axion-IA y intervient auprès des ETI sous-traitantes et des laboratoires recherche.",
+      "PIB 178 Md€, capitale aéronautique européenne (Airbus, ATR), filière santé (Montpellier), agro-alimentaire dense. Axion-IA.com y intervient auprès des ETI sous-traitantes et des laboratoires recherche.",
     pitchEn:
-      "GDP €178 B, European aerospace capital (Airbus, ATR), health sector (Montpellier), dense agri-food. Axion-IA serves sub-contracting mid-caps and research labs.",
+      "GDP €178 B, European aerospace capital (Airbus, ATR), health sector (Montpellier), dense agri-food. Axion-IA.com serves sub-contracting mid-caps and research labs.",
     metaTitleFr: "Occitanie · Architectes IA seniors · Audit, Formation, Coaching, SaaS",
     metaDescFr:
       "Architectes IA seniors en Occitanie pour PME, ETI aéronautiques et santé, grands groupes : audit IA, formation, implémentation, coaching. Toulouse.",
     audienceLocalFr:
-      "L'Occitanie compte près de 600 000 TPE-PME — vignerons du Languedoc, restaurateurs et hôteliers de la Méditerranée, artisans toulousains, PME viticoles (Corbières, Minervois), cabinets médicaux à Montpellier, cabinets d'experts-comptables, agences de tourisme. Axion-IA accompagne ces dirigeants TPE-PME comme les ETI aéronautiques sous-traitantes d'Airbus et les laboratoires de recherche santé de Montpellier, avec le même standard premium senior.",
+      "L'Occitanie compte près de 600 000 TPE-PME — vignerons du Languedoc, restaurateurs et hôteliers de la Méditerranée, artisans toulousains, PME viticoles (Corbières, Minervois), cabinets médicaux à Montpellier, cabinets d'experts-comptables, agences de tourisme. Axion-IA.com accompagne ces dirigeants TPE-PME comme les ETI aéronautiques sous-traitantes d'Airbus et les laboratoires de recherche santé de Montpellier, avec le même standard premium senior.",
     audienceCaseStudyFr: {
       titleFr: "Domaine viticole du Languedoc",
       leadFr: "Export USA + Asie automatisé",
@@ -234,14 +234,14 @@ export const REGIONS: ReadonlyArray<Region> = [
     publicationPhase: 1,
     noindex: false,
     pitchFr:
-      "PIB 178 Md€, plus grande région française par superficie. Vins (Bordeaux), aéronautique, agro-tourisme, énergie. Axion-IA accompagne les domaines viticoles, ETI agro et PME tech de Bordeaux à Pau.",
+      "PIB 178 Md€, plus grande région française par superficie. Vins (Bordeaux), aéronautique, agro-tourisme, énergie. Axion-IA.com accompagne les domaines viticoles, ETI agro et PME tech de Bordeaux à Pau.",
     pitchEn:
-      "GDP €178 B, France's largest region by area. Wines (Bordeaux), aerospace, agri-tourism, energy. Axion-IA supports wineries, agri mid-caps and tech SMEs from Bordeaux to Pau.",
+      "GDP €178 B, France's largest region by area. Wines (Bordeaux), aerospace, agri-tourism, energy. Axion-IA.com supports wineries, agri mid-caps and tech SMEs from Bordeaux to Pau.",
     metaTitleFr: "Nouvelle-Aquitaine · Architectes IA seniors · Audit, Formation, Coaching, SaaS",
     metaDescFr:
       "Architectes IA seniors en Nouvelle-Aquitaine pour PME, ETI viticoles et tech, grands groupes : audit IA, formation, implémentation, coaching. Bordeaux, Pau.",
     audienceLocalFr:
-      "La Nouvelle-Aquitaine, plus grande région française, fédère plus de 550 000 TPE-PME. Domaines viticoles familiaux de Saint-Émilion à Médoc, restaurateurs et hôteliers du Bassin d'Arcachon, ostréiculteurs de Marennes, artisans bordelais, PME tech de Bordeaux Métropole, ETP du bois landais. Axion-IA accompagne ces dirigeants TPE-PME comme les ETI agro-industrielles et tech (Dassault Aviation Mérignac, Thales), avec le même standard premium senior.",
+      "La Nouvelle-Aquitaine, plus grande région française, fédère plus de 550 000 TPE-PME. Domaines viticoles familiaux de Saint-Émilion à Médoc, restaurateurs et hôteliers du Bassin d'Arcachon, ostréiculteurs de Marennes, artisans bordelais, PME tech de Bordeaux Métropole, ETP du bois landais. Axion-IA.com accompagne ces dirigeants TPE-PME comme les ETI agro-industrielles et tech (Dassault Aviation Mérignac, Thales), avec le même standard premium senior.",
     audienceCaseStudyFr: {
       titleFr: "Château de Saint-Émilion grand cru",
       leadFr: "Allocation export pilotée par IA",
@@ -263,14 +263,14 @@ export const REGIONS: ReadonlyArray<Region> = [
     publicationPhase: 1,
     noindex: false,
     pitchFr:
-      "PIB 167 Md€, hub logistique européen (port de Dunkerque, Eurotunnel), industrie automobile, distribution. Axion-IA intervient auprès des sièges Auchan, Decathlon, Bonduelle et de l'écosystème industriel régional.",
+      "PIB 167 Md€, hub logistique européen (port de Dunkerque, Eurotunnel), industrie automobile, distribution. Axion-IA.com intervient auprès des sièges Auchan, Decathlon, Bonduelle et de l'écosystème industriel régional.",
     pitchEn:
-      "GDP €167 B, European logistics hub (Dunkirk port, Eurotunnel), automotive industry, retail. Axion-IA serves Auchan, Decathlon, Bonduelle headquarters and the regional industrial ecosystem.",
+      "GDP €167 B, European logistics hub (Dunkirk port, Eurotunnel), automotive industry, retail. Axion-IA.com serves Auchan, Decathlon, Bonduelle headquarters and the regional industrial ecosystem.",
     metaTitleFr: "Hauts-de-France · Architectes IA seniors · Audit, Formation, Coaching, SaaS",
     metaDescFr:
       "Architectes IA seniors en Hauts-de-France pour PME, ETI distribution et industrie, grands groupes : audit IA, formation, implémentation, coaching. Lille.",
     audienceLocalFr:
-      "Les Hauts-de-France comptent plus de 460 000 TPE-PME. Estaminets et brasseries lilloises, artisans textiles roubaisiens, PME logistiques de Dunkerque et Calais, négoces agro-alimentaires de la Somme, cabinets dentaires d'Amiens, agences de voyages, fleuristes, traiteurs. Axion-IA accompagne ces dirigeants TPE-PME comme les sièges grand-compte régionaux (Auchan, Decathlon, Bonduelle, Boulanger), avec le même standard premium senior.",
+      "Les Hauts-de-France comptent plus de 460 000 TPE-PME. Estaminets et brasseries lilloises, artisans textiles roubaisiens, PME logistiques de Dunkerque et Calais, négoces agro-alimentaires de la Somme, cabinets dentaires d'Amiens, agences de voyages, fleuristes, traiteurs. Axion-IA.com accompagne ces dirigeants TPE-PME comme les sièges grand-compte régionaux (Auchan, Decathlon, Bonduelle, Boulanger), avec le même standard premium senior.",
     audienceCaseStudyFr: {
       titleFr: "PME logistique Dunkerque-Calais",
       leadFr: "Suivi conteneurs UK/EU en temps réel",
@@ -292,14 +292,14 @@ export const REGIONS: ReadonlyArray<Region> = [
     publicationPhase: 1,
     noindex: false,
     pitchFr:
-      "PIB 165 Md€, frontière Allemagne–Suisse–Belgique–Luxembourg. Champagne, automobile (Peugeot, Smart), pharma. Axion-IA y déploie des interventions cross-border DE/FR pour ETI exportatrices.",
+      "PIB 165 Md€, frontière Allemagne–Suisse–Belgique–Luxembourg. Champagne, automobile (Peugeot, Smart), pharma. Axion-IA.com y déploie des interventions cross-border DE/FR pour ETI exportatrices.",
     pitchEn:
-      "GDP €165 B, German–Swiss–Belgian–Luxembourg border. Champagne, automotive (Peugeot, Smart), pharma. Axion-IA delivers cross-border DE/FR engagements for exporting mid-caps.",
+      "GDP €165 B, German–Swiss–Belgian–Luxembourg border. Champagne, automotive (Peugeot, Smart), pharma. Axion-IA.com delivers cross-border DE/FR engagements for exporting mid-caps.",
     metaTitleFr: "Grand Est · Architectes IA seniors · Audit, Formation, Coaching, SaaS",
     metaDescFr:
       "Architectes IA seniors en Grand Est pour PME, ETI cross-border DE/FR et grands groupes : audit IA, formation, implémentation, coaching. Strasbourg, Reims.",
     audienceLocalFr:
-      "Le Grand Est rassemble plus de 410 000 TPE-PME entre la Champagne et les frontières germaniques. Viticulteurs et caves de champagne (Reims, Épernay), winstubs alsaciennes, artisans strasbourgeois, restaurateurs lorrains, PME industrielles de Mulhouse, négoces transfrontaliers, professions libérales messines. Axion-IA accompagne ces dirigeants TPE-PME comme les ETI exportatrices automobile et pharma cross-border DE/FR, avec le même standard premium senior.",
+      "Le Grand Est rassemble plus de 410 000 TPE-PME entre la Champagne et les frontières germaniques. Viticulteurs et caves de champagne (Reims, Épernay), winstubs alsaciennes, artisans strasbourgeois, restaurateurs lorrains, PME industrielles de Mulhouse, négoces transfrontaliers, professions libérales messines. Axion-IA.com accompagne ces dirigeants TPE-PME comme les ETI exportatrices automobile et pharma cross-border DE/FR, avec le même standard premium senior.",
     audienceCaseStudyFr: {
       titleFr: "Maison de champagne familiale",
       leadFr: "Allocation cuvées + traçabilité export",
@@ -321,14 +321,14 @@ export const REGIONS: ReadonlyArray<Region> = [
     publicationPhase: 1,
     noindex: false,
     pitchFr:
-      "PIB 122 Md€, ETI industrielles familiales (Le Mans, Cholet, Vendée), naval (STX Saint-Nazaire), agro-alimentaire. Axion-IA accompagne les transmissions et les pivots IA des dirigeants de la Vendée à la Loire-Atlantique.",
+      "PIB 122 Md€, ETI industrielles familiales (Le Mans, Cholet, Vendée), naval (STX Saint-Nazaire), agro-alimentaire. Axion-IA.com accompagne les transmissions et les pivots IA des dirigeants de la Vendée à la Loire-Atlantique.",
     pitchEn:
-      "GDP €122 B, family industrial mid-caps (Le Mans, Cholet, Vendée), naval (STX Saint-Nazaire), agri-food. Axion-IA supports successions and AI pivots from Vendée to Loire-Atlantique.",
+      "GDP €122 B, family industrial mid-caps (Le Mans, Cholet, Vendée), naval (STX Saint-Nazaire), agri-food. Axion-IA.com supports successions and AI pivots from Vendée to Loire-Atlantique.",
     metaTitleFr: "Pays de la Loire · Architectes IA seniors · Audit, Formation, Coaching, SaaS",
     metaDescFr:
       "Architectes IA seniors en Pays de la Loire pour PME, ETI familiales industrielles et grands groupes : audit IA, formation, implémentation, coaching. Nantes.",
     audienceLocalFr:
-      "Les Pays de la Loire abritent près de 300 000 TPE-PME au tissu artisanal dense. Boulangers angevins, restaurateurs nantais, hôteliers de l'île de Ré et de la côte vendéenne, artisans choletais, PME agro de la Sarthe, ostréiculteurs de la Vendée maritime, cabinets de notaires. Axion-IA accompagne ces dirigeants TPE-PME comme les ETI familiales industrielles (Mulliez, Pasquier, Beneteau, STX), avec le même standard premium senior.",
+      "Les Pays de la Loire abritent près de 300 000 TPE-PME au tissu artisanal dense. Boulangers angevins, restaurateurs nantais, hôteliers de l'île de Ré et de la côte vendéenne, artisans choletais, PME agro de la Sarthe, ostréiculteurs de la Vendée maritime, cabinets de notaires. Axion-IA.com accompagne ces dirigeants TPE-PME comme les ETI familiales industrielles (Mulliez, Pasquier, Beneteau, STX), avec le même standard premium senior.",
     audienceCaseStudyFr: {
       titleFr: "PME agro-industrielle de la Sarthe",
       leadFr: "Cahier des charges fournisseurs auto",
@@ -350,14 +350,14 @@ export const REGIONS: ReadonlyArray<Region> = [
     publicationPhase: 1,
     noindex: false,
     pitchFr:
-      "PIB 102 Md€, agro-alimentaire (1ère région de France), tech (Rennes), maritime. Axion-IA intervient auprès des coopératives agricoles, des ETI agro-industrielles et de l'écosystème b<>com de Rennes.",
+      "PIB 102 Md€, agro-alimentaire (1ère région de France), tech (Rennes), maritime. Axion-IA.com intervient auprès des coopératives agricoles, des ETI agro-industrielles et de l'écosystème b<>com de Rennes.",
     pitchEn:
-      "GDP €102 B, agri-food (France's #1 region), tech (Rennes), maritime. Axion-IA serves agricultural cooperatives, agri-industrial mid-caps and Rennes' b<>com ecosystem.",
+      "GDP €102 B, agri-food (France's #1 region), tech (Rennes), maritime. Axion-IA.com serves agricultural cooperatives, agri-industrial mid-caps and Rennes' b<>com ecosystem.",
     metaTitleFr: "Bretagne · Architectes IA seniors · Audit, Formation, Coaching, SaaS",
     metaDescFr:
       "Architectes IA seniors en Bretagne pour PME, ETI agro et tech, grands groupes : audit IA, formation, implémentation, coaching. Rennes, Brest, Quimper.",
     audienceLocalFr:
-      "La Bretagne compte près de 260 000 TPE-PME ancrées dans le terroir. Crêperies et restaurateurs de la côte d'Émeraude, ostréiculteurs de Cancale, artisans cidriers, négoces de poissons et fruits de mer, PME maritimes brestoises, cabinets vétérinaires, hôteliers du Morbihan, agriculteurs et coopératives. Axion-IA accompagne ces dirigeants TPE-PME comme les ETI agro (Sodiaal, Triskalia, Even) et l'écosystème tech rennais (b<>com), avec le même standard premium senior.",
+      "La Bretagne compte près de 260 000 TPE-PME ancrées dans le terroir. Crêperies et restaurateurs de la côte d'Émeraude, ostréiculteurs de Cancale, artisans cidriers, négoces de poissons et fruits de mer, PME maritimes brestoises, cabinets vétérinaires, hôteliers du Morbihan, agriculteurs et coopératives. Axion-IA.com accompagne ces dirigeants TPE-PME comme les ETI agro (Sodiaal, Triskalia, Even) et l'écosystème tech rennais (b<>com), avec le même standard premium senior.",
     audienceCaseStudyFr: {
       titleFr: "Ostréiculteur de Cancale",
       leadFr: "Suivi élevage + commandes B2B en 1 outil",
@@ -379,14 +379,14 @@ export const REGIONS: ReadonlyArray<Region> = [
     publicationPhase: 1,
     noindex: false,
     pitchFr:
-      "PIB 95 Md€, Le Havre (1er port français en valeur), pétrochimie, automobile, élevage. Axion-IA accompagne les industriels de Rouen, Caen et l'axe Seine sur des cas IA opérationnels logistique et qualité.",
+      "PIB 95 Md€, Le Havre (1er port français en valeur), pétrochimie, automobile, élevage. Axion-IA.com accompagne les industriels de Rouen, Caen et l'axe Seine sur des cas IA opérationnels logistique et qualité.",
     pitchEn:
-      "GDP €95 B, Le Havre (France's #1 port by value), petrochemical, automotive, livestock. Axion-IA supports industrial operators in Rouen, Caen and the Seine corridor on operational AI cases — logistics and quality.",
+      "GDP €95 B, Le Havre (France's #1 port by value), petrochemical, automotive, livestock. Axion-IA.com supports industrial operators in Rouen, Caen and the Seine corridor on operational AI cases — logistics and quality.",
     metaTitleFr: "Normandie · Architectes IA seniors · Audit, Formation, Coaching, SaaS",
     metaDescFr:
       "Architectes IA seniors en Normandie pour PME, ETI portuaires et industrielles, grands groupes : audit IA, formation, implémentation, coaching. Rouen, Caen.",
     audienceLocalFr:
-      "La Normandie fédère plus de 240 000 TPE-PME. Restaurateurs et hôteliers de la côte fleurie (Deauville, Honfleur), artisans rouennais, négoces du port du Havre, cabinets dentaires de Caen, éleveurs et producteurs cidricoles, fromagers (Camembert, Livarot, Pont-l'Évêque), agences immobilières. Axion-IA accompagne ces dirigeants TPE-PME comme les ETI industrielles de l'axe Seine (pétrochimie, automobile, logistique portuaire), avec le même standard premium senior.",
+      "La Normandie fédère plus de 240 000 TPE-PME. Restaurateurs et hôteliers de la côte fleurie (Deauville, Honfleur), artisans rouennais, négoces du port du Havre, cabinets dentaires de Caen, éleveurs et producteurs cidricoles, fromagers (Camembert, Livarot, Pont-l'Évêque), agences immobilières. Axion-IA.com accompagne ces dirigeants TPE-PME comme les ETI industrielles de l'axe Seine (pétrochimie, automobile, logistique portuaire), avec le même standard premium senior.",
     audienceCaseStudyFr: {
       titleFr: "Fromagerie AOP du Pays d'Auge",
       leadFr: "Réponse export caves affineurs auto",
@@ -408,14 +408,14 @@ export const REGIONS: ReadonlyArray<Region> = [
     publicationPhase: 1,
     noindex: false,
     pitchFr:
-      "PIB 81 Md€, vins (Bourgogne), automobile (PSA Sochaux, Alstom Belfort), microtechnique. Axion-IA intervient auprès des sous-traitants Tier 1 automobile et des domaines viticoles familiaux.",
+      "PIB 81 Md€, vins (Bourgogne), automobile (PSA Sochaux, Alstom Belfort), microtechnique. Axion-IA.com intervient auprès des sous-traitants Tier 1 automobile et des domaines viticoles familiaux.",
     pitchEn:
-      "GDP €81 B, wines (Burgundy), automotive (PSA Sochaux, Alstom Belfort), microtechnology. Axion-IA serves Tier 1 automotive sub-contractors and family wineries.",
+      "GDP €81 B, wines (Burgundy), automotive (PSA Sochaux, Alstom Belfort), microtechnology. Axion-IA.com serves Tier 1 automotive sub-contractors and family wineries.",
     metaTitleFr: "Bourgogne-Franche-Comté · Architectes IA seniors · Audit, Formation, Coaching",
     metaDescFr:
       "Architectes IA seniors en Bourgogne-Franche-Comté pour PME, ETI auto et viticoles, grands groupes : audit IA, formation, implémentation, coaching. Dijon.",
     audienceLocalFr:
-      "Bourgogne-Franche-Comté abrite plus de 200 000 TPE-PME. Domaines viticoles familiaux (Côte d'Or, Mâconnais), restaurateurs étoilés bourguignons, artisans dijonnais, PME de la microtechnique du Doubs, négoces de fromages (Comté, Époisses), cabinets de comptables, hôteliers de Beaune. Axion-IA accompagne ces dirigeants TPE-PME comme les ETI sous-traitantes automobile (PSA Sochaux, Alstom Belfort), avec le même standard premium senior.",
+      "Bourgogne-Franche-Comté abrite plus de 200 000 TPE-PME. Domaines viticoles familiaux (Côte d'Or, Mâconnais), restaurateurs étoilés bourguignons, artisans dijonnais, PME de la microtechnique du Doubs, négoces de fromages (Comté, Époisses), cabinets de comptables, hôteliers de Beaune. Axion-IA.com accompagne ces dirigeants TPE-PME comme les ETI sous-traitantes automobile (PSA Sochaux, Alstom Belfort), avec le même standard premium senior.",
     audienceCaseStudyFr: {
       titleFr: "Microtechnique du Doubs",
       leadFr: "Devis horlogerie suisse en direct",
@@ -437,14 +437,14 @@ export const REGIONS: ReadonlyArray<Region> = [
     publicationPhase: 1,
     noindex: false,
     pitchFr:
-      "PIB 76 Md€, cosmétique (vallée des parfums), pharma (Tours), logistique (Orléans, plateforme nord-Loire). Axion-IA accompagne les ETI de la Cosmetic Valley et de la pharma touraine.",
+      "PIB 76 Md€, cosmétique (vallée des parfums), pharma (Tours), logistique (Orléans, plateforme nord-Loire). Axion-IA.com accompagne les ETI de la Cosmetic Valley et de la pharma touraine.",
     pitchEn:
-      "GDP €76 B, cosmetics (perfume valley), pharma (Tours), logistics (Orléans, north-Loire hub). Axion-IA supports Cosmetic Valley mid-caps and Tours' pharma cluster.",
+      "GDP €76 B, cosmetics (perfume valley), pharma (Tours), logistics (Orléans, north-Loire hub). Axion-IA.com supports Cosmetic Valley mid-caps and Tours' pharma cluster.",
     metaTitleFr: "Centre-Val de Loire · Architectes IA seniors · Audit, Formation, Coaching, SaaS",
     metaDescFr:
       "Architectes IA seniors en Centre-Val de Loire pour PME, ETI cosmétique et pharma, grands groupes : audit IA, formation, implémentation, coaching. Orléans.",
     audienceLocalFr:
-      "Le Centre-Val de Loire compte près de 180 000 TPE-PME. Viticulteurs du Val de Loire (Sancerre, Vouvray, Chinon), restaurateurs tourangeaux, hôteliers des châteaux, artisans orléanais, PME logistiques, négoces de produits du terroir, fromagers (Sainte-Maure), cabinets vétérinaires ruraux. Axion-IA accompagne ces dirigeants TPE-PME comme les ETI de la Cosmetic Valley (LVMH, Shiseido) et la pharma touraine, avec le même standard premium senior.",
+      "Le Centre-Val de Loire compte près de 180 000 TPE-PME. Viticulteurs du Val de Loire (Sancerre, Vouvray, Chinon), restaurateurs tourangeaux, hôteliers des châteaux, artisans orléanais, PME logistiques, négoces de produits du terroir, fromagers (Sainte-Maure), cabinets vétérinaires ruraux. Axion-IA.com accompagne ces dirigeants TPE-PME comme les ETI de la Cosmetic Valley (LVMH, Shiseido) et la pharma touraine, avec le même standard premium senior.",
     audienceCaseStudyFr: {
       titleFr: "PME Cosmetic Valley",
       leadFr: "Fiches MSDS/CSR multilingues",
@@ -466,14 +466,14 @@ export const REGIONS: ReadonlyArray<Region> = [
     publicationPhase: 1,
     noindex: false,
     pitchFr:
-      "PIB 10 Md€, tourisme premium, vins, agro-alimentaire (clémentines, charcuterie). Axion-IA intervient sur site à Ajaccio, Bastia, Porto-Vecchio et Calvi auprès des PME insulaires — périmètre et durée d'intervention adaptés à chaque entreprise et à ses objectifs.",
+      "PIB 10 Md€, tourisme premium, vins, agro-alimentaire (clémentines, charcuterie). Axion-IA.com intervient sur site à Ajaccio, Bastia, Porto-Vecchio et Calvi auprès des PME insulaires — périmètre et durée d'intervention adaptés à chaque entreprise et à ses objectifs.",
     pitchEn:
-      "GDP €10 B, premium tourism, wines, agri-food (clementines, charcuterie). Axion-IA delivers on-site engagements in Ajaccio, Bastia, Porto-Vecchio and Calvi for island SMEs — scope and duration tailored to each company and its goals.",
+      "GDP €10 B, premium tourism, wines, agri-food (clementines, charcuterie). Axion-IA.com delivers on-site engagements in Ajaccio, Bastia, Porto-Vecchio and Calvi for island SMEs — scope and duration tailored to each company and its goals.",
     metaTitleFr: "Corse · Architectes IA seniors · Audit, Formation, Coaching, SaaS",
     metaDescFr:
       "Architectes IA seniors en Corse pour TPE, PME, ETI et grands groupes : audit IA, formation, implémentation, coaching. Ajaccio, Bastia, Porto-Vecchio, Calvi.",
     audienceLocalFr:
-      "La Corse compte près de 40 000 TPE-PME insulaires au tissu artisanal et touristique dense. Hôteliers et restaurateurs d'Ajaccio, Bonifacio, Porto-Vecchio, Calvi, viticulteurs des AOC corses (Patrimonio, Ajaccio, Sartène), charcutiers de Niolu, agences immobilières, négociants en clémentines, artisans bastiais. Axion-IA accompagne ces dirigeants TPE-PME insulaires sur site — chaque intervention est cadrée en fonction de votre entreprise, de vos objectifs et de votre périmètre métier, avec le même standard premium senior.",
+      "La Corse compte près de 40 000 TPE-PME insulaires au tissu artisanal et touristique dense. Hôteliers et restaurateurs d'Ajaccio, Bonifacio, Porto-Vecchio, Calvi, viticulteurs des AOC corses (Patrimonio, Ajaccio, Sartène), charcutiers de Niolu, agences immobilières, négociants en clémentines, artisans bastiais. Axion-IA.com accompagne ces dirigeants TPE-PME insulaires sur site — chaque intervention est cadrée en fonction de votre entreprise, de vos objectifs et de votre périmètre métier, avec le même standard premium senior.",
     audienceCaseStudyFr: {
       titleFr: "Domaine viticole de Patrimonio",
       leadFr: "Conciergerie vente directe œnotouristes",
@@ -483,7 +483,7 @@ export const REGIONS: ReadonlyArray<Region> = [
   },
 
   // === 5 DROM (Will 2026-05-26 — pages SEO dédiées) ===
-  // Décision Will MAJ : Axion-IA COUVRE Guadeloupe / Martinique / Guyane /
+  // Décision Will MAJ : Axion-IA.com COUVRE Guadeloupe / Martinique / Guyane /
   // La Réunion / Mayotte avec pages SEO dédiées et contenu hand-crafted
   // niveau perfection (parité avec les 13 régions métropolitaines).
   // Entreprises francophones à l'étranger (Belgique, Suisse, Luxembourg,
@@ -503,16 +503,16 @@ export const REGIONS: ReadonlyArray<Region> = [
     publicationPhase: 1,
     noindex: false,
     pitchFr:
-      "PIB 9 Md€, archipel des Caraïbes — tourisme premium, banane d'export, rhum agricole AOC, services. Axion-IA accompagne sur site les hôteliers, restaurateurs, distillateurs, exportateurs agro et PME de Basse-Terre, Pointe-à-Pitre, Sainte-Anne, Le Gosier.",
+      "PIB 9 Md€, archipel des Caraïbes — tourisme premium, banane d'export, rhum agricole AOC, services. Axion-IA.com accompagne sur site les hôteliers, restaurateurs, distillateurs, exportateurs agro et PME de Basse-Terre, Pointe-à-Pitre, Sainte-Anne, Le Gosier.",
     pitchEn:
-      "PIB 9 Md€, archipel des Caraïbes — tourisme premium, banane d'export, rhum agricole AOC, services. Axion-IA accompagne sur site les hôteliers, restaurateurs, distillateurs, exportateurs agro et PME de Basse-Terre, Pointe-à-Pitre, Sainte-Anne, Le Gosier.",
+      "PIB 9 Md€, archipel des Caraïbes — tourisme premium, banane d'export, rhum agricole AOC, services. Axion-IA.com accompagne sur site les hôteliers, restaurateurs, distillateurs, exportateurs agro et PME de Basse-Terre, Pointe-à-Pitre, Sainte-Anne, Le Gosier.",
     metaTitleFr: "Guadeloupe · Architectes IA seniors · Audit, Formation, Coaching, SaaS",
     metaDescFr:
       "Architectes IA seniors en Guadeloupe pour TPE, PME, ETI et grands groupes : audit IA, formation, implémentation, coaching. Basse-Terre, Pointe-à-Pitre.",
     audienceLocalFr:
-      "La Guadeloupe abrite plus de 35 000 TPE-PME insulaires. Hôteliers et restaurateurs de Sainte-Anne et Saint-François, distillateurs de rhum agricole (Damoiseau, Bologne, Longueteau, Bellevue), exportateurs de banane et de melon, négociants en café et cacao, agences de tourisme caribéen, artisans pointois et basse-terriens, cabinets médicaux. Axion-IA accompagne ces dirigeants TPE-PME comme les ETI agro-industrielles et touristiques antillaises, avec le même standard premium senior — mission cadrée selon votre entreprise, vos objectifs et votre périmètre métier.",
+      "La Guadeloupe abrite plus de 35 000 TPE-PME insulaires. Hôteliers et restaurateurs de Sainte-Anne et Saint-François, distillateurs de rhum agricole (Damoiseau, Bologne, Longueteau, Bellevue), exportateurs de banane et de melon, négociants en café et cacao, agences de tourisme caribéen, artisans pointois et basse-terriens, cabinets médicaux. Axion-IA.com accompagne ces dirigeants TPE-PME comme les ETI agro-industrielles et touristiques antillaises, avec le même standard premium senior — mission cadrée selon votre entreprise, vos objectifs et votre périmètre métier.",
     dromLogisticsFr:
-      "Intervenir en Guadeloupe demande une logistique cadrée : aéroport Pôle Caraïbes (Pointe-à-Pitre), accès à Basse-Terre par la côte sous-le-vent ou la traversée centrale, archipel des Saintes / Marie-Galante / La Désirade accessibles en ferry. Axion-IA structure les missions en blocs cohérents (audit sur place + atelier ; ou implementation sprint), avec sessions distancielles en complément pour limiter les déplacements.",
+      "Intervenir en Guadeloupe demande une logistique cadrée : aéroport Pôle Caraïbes (Pointe-à-Pitre), accès à Basse-Terre par la côte sous-le-vent ou la traversée centrale, archipel des Saintes / Marie-Galante / La Désirade accessibles en ferry. Axion-IA.com structure les missions en blocs cohérents (audit sur place + atelier ; ou implementation sprint), avec sessions distancielles en complément pour limiter les déplacements.",
     audienceCaseStudyFr: {
       titleFr: "Distillerie de rhum agricole AOC",
       leadFr: "Traçabilité export + storytelling marque",
@@ -534,16 +534,16 @@ export const REGIONS: ReadonlyArray<Region> = [
     publicationPhase: 1,
     noindex: false,
     pitchFr:
-      "PIB 9 Md€, Petites Antilles françaises — tourisme, banane, rhum agricole AOC, distribution. Axion-IA accompagne sur site hôteliers créoles, distillateurs, exportateurs et PME de Fort-de-France au Lamentin, jusqu'à Sainte-Marie et Le François.",
+      "PIB 9 Md€, Petites Antilles françaises — tourisme, banane, rhum agricole AOC, distribution. Axion-IA.com accompagne sur site hôteliers créoles, distillateurs, exportateurs et PME de Fort-de-France au Lamentin, jusqu'à Sainte-Marie et Le François.",
     pitchEn:
-      "PIB 9 Md€, Petites Antilles françaises — tourisme, banane, rhum agricole AOC, distribution. Axion-IA accompagne sur site hôteliers créoles, distillateurs, exportateurs et PME de Fort-de-France au Lamentin, jusqu'à Sainte-Marie et Le François.",
+      "PIB 9 Md€, Petites Antilles françaises — tourisme, banane, rhum agricole AOC, distribution. Axion-IA.com accompagne sur site hôteliers créoles, distillateurs, exportateurs et PME de Fort-de-France au Lamentin, jusqu'à Sainte-Marie et Le François.",
     metaTitleFr: "Martinique · Architectes IA seniors · Audit, Formation, Coaching, SaaS",
     metaDescFr:
       "Architectes IA seniors en Martinique pour TPE, PME, ETI et grands groupes : audit IA, formation, implémentation, coaching. Fort-de-France, Lamentin, Schœlcher.",
     audienceLocalFr:
-      "La Martinique compte près de 32 000 TPE-PME ancrées dans le tissu créole. Hôteliers et restaurateurs des Trois-Îlets et de Sainte-Anne, distillateurs de rhum agricole AOC (Saint-James, Trois-Rivières, La Mauny, Clément, Depaz, JM), exportateurs de banane et fruits tropicaux, négociants foyalais, cabinets médicaux, agences immobilières, artisans pêcheurs du François. Axion-IA accompagne ces dirigeants TPE-PME comme les ETI agro-industrielles antillaises, avec le même standard premium senior — mission cadrée selon votre entreprise, vos objectifs et votre périmètre.",
+      "La Martinique compte près de 32 000 TPE-PME ancrées dans le tissu créole. Hôteliers et restaurateurs des Trois-Îlets et de Sainte-Anne, distillateurs de rhum agricole AOC (Saint-James, Trois-Rivières, La Mauny, Clément, Depaz, JM), exportateurs de banane et fruits tropicaux, négociants foyalais, cabinets médicaux, agences immobilières, artisans pêcheurs du François. Axion-IA.com accompagne ces dirigeants TPE-PME comme les ETI agro-industrielles antillaises, avec le même standard premium senior — mission cadrée selon votre entreprise, vos objectifs et votre périmètre.",
     dromLogisticsFr:
-      "Intervenir en Martinique se cadre autour de l'aéroport Aimé-Césaire (Le Lamentin) et de l'agglomération foyalaise. Distance utile : Fort-de-France → Sainte-Marie 35 min, → Trois-Îlets 20 min de ferry. Axion-IA regroupe les missions par campagnes (audit sur 2-3 jours, atelier dirigeant + équipe, livrables sous 5 jours).",
+      "Intervenir en Martinique se cadre autour de l'aéroport Aimé-Césaire (Le Lamentin) et de l'agglomération foyalaise. Distance utile : Fort-de-France → Sainte-Marie 35 min, → Trois-Îlets 20 min de ferry. Axion-IA.com regroupe les missions par campagnes (audit sur 2-3 jours, atelier dirigeant + équipe, livrables sous 5 jours).",
     audienceCaseStudyFr: {
       titleFr: "Hôtel 4★ Trois-Îlets",
       leadFr: "Concierge IA croisières + clients USA",
@@ -565,16 +565,16 @@ export const REGIONS: ReadonlyArray<Region> = [
     publicationPhase: 1,
     noindex: false,
     pitchFr:
-      "PIB 4 Md€, Amazonie française — aérospatial (Centre spatial guyanais, Arianespace), or, bois précieux, agriculture tropicale. Axion-IA intervient sur site auprès des PME et sous-traitants aérospatiaux de Cayenne à Kourou, jusqu'à Saint-Laurent-du-Maroni.",
+      "PIB 4 Md€, Amazonie française — aérospatial (Centre spatial guyanais, Arianespace), or, bois précieux, agriculture tropicale. Axion-IA.com intervient sur site auprès des PME et sous-traitants aérospatiaux de Cayenne à Kourou, jusqu'à Saint-Laurent-du-Maroni.",
     pitchEn:
-      "PIB 4 Md€, Amazonie française — aérospatial (Centre spatial guyanais, Arianespace), or, bois précieux, agriculture tropicale. Axion-IA intervient sur site auprès des PME et sous-traitants aérospatiaux de Cayenne à Kourou, jusqu'à Saint-Laurent-du-Maroni.",
+      "PIB 4 Md€, Amazonie française — aérospatial (Centre spatial guyanais, Arianespace), or, bois précieux, agriculture tropicale. Axion-IA.com intervient sur site auprès des PME et sous-traitants aérospatiaux de Cayenne à Kourou, jusqu'à Saint-Laurent-du-Maroni.",
     metaTitleFr: "Guyane · Architectes IA seniors · Audit, Formation, Coaching, SaaS",
     metaDescFr:
       "Architectes IA seniors en Guyane pour TPE, PME, ETI et grands groupes : audit IA, formation, implémentation, coaching. Cayenne, Kourou, Saint-Laurent-du-Maroni.",
     audienceLocalFr:
-      "La Guyane fédère près de 15 000 TPE-PME amazoniennes. Restaurateurs et hôteliers de Cayenne et Rémire-Montjoly, sous-traitants aérospatiaux du Centre spatial guyanais à Kourou (logistique, ingénierie, maintenance), entreprises forestières et exploitants aurifères, négociants en bois précieux, artisans amérindiens, cabinets médicaux. Axion-IA accompagne ces dirigeants TPE-PME comme les ETI aérospatiales et minières guyanaises, avec le même standard premium senior — mission cadrée selon votre entreprise et vos contraintes logistiques amazoniennes.",
+      "La Guyane fédère près de 15 000 TPE-PME amazoniennes. Restaurateurs et hôteliers de Cayenne et Rémire-Montjoly, sous-traitants aérospatiaux du Centre spatial guyanais à Kourou (logistique, ingénierie, maintenance), entreprises forestières et exploitants aurifères, négociants en bois précieux, artisans amérindiens, cabinets médicaux. Axion-IA.com accompagne ces dirigeants TPE-PME comme les ETI aérospatiales et minières guyanaises, avec le même standard premium senior — mission cadrée selon votre entreprise et vos contraintes logistiques amazoniennes.",
     dromLogisticsFr:
-      "Intervenir en Guyane se cadre autour de l'aéroport Félix-Eboué (Cayenne) et de l'axe Cayenne → Kourou (60 km, 45 min). Saint-Laurent-du-Maroni accessible par RN1 (250 km). Axion-IA regroupe les missions par campagnes denses (2-4 jours sur place + livrables sous 5 jours).",
+      "Intervenir en Guyane se cadre autour de l'aéroport Félix-Eboué (Cayenne) et de l'axe Cayenne → Kourou (60 km, 45 min). Saint-Laurent-du-Maroni accessible par RN1 (250 km). Axion-IA.com regroupe les missions par campagnes denses (2-4 jours sur place + livrables sous 5 jours).",
     audienceCaseStudyFr: {
       titleFr: "Sous-traitant aérospatial Kourou",
       leadFr: "Conformité agence spatiale + traçabilité pièces",
@@ -596,16 +596,16 @@ export const REGIONS: ReadonlyArray<Region> = [
     publicationPhase: 1,
     noindex: false,
     pitchFr:
-      "PIB 21 Md€, océan Indien — tourisme volcanique, canne à sucre, géranium, vanille Bourbon, tertiaire dynamique. Axion-IA accompagne sur site hôteliers, planteurs, exportateurs et PME tech de Saint-Denis à Saint-Pierre, en passant par Saint-Paul et Le Tampon.",
+      "PIB 21 Md€, océan Indien — tourisme volcanique, canne à sucre, géranium, vanille Bourbon, tertiaire dynamique. Axion-IA.com accompagne sur site hôteliers, planteurs, exportateurs et PME tech de Saint-Denis à Saint-Pierre, en passant par Saint-Paul et Le Tampon.",
     pitchEn:
-      "PIB 21 Md€, océan Indien — tourisme volcanique, canne à sucre, géranium, vanille Bourbon, tertiaire dynamique. Axion-IA accompagne sur site hôteliers, planteurs, exportateurs et PME tech de Saint-Denis à Saint-Pierre, en passant par Saint-Paul et Le Tampon.",
+      "PIB 21 Md€, océan Indien — tourisme volcanique, canne à sucre, géranium, vanille Bourbon, tertiaire dynamique. Axion-IA.com accompagne sur site hôteliers, planteurs, exportateurs et PME tech de Saint-Denis à Saint-Pierre, en passant par Saint-Paul et Le Tampon.",
     metaTitleFr: "La Réunion · Architectes IA seniors · Audit, Formation, Coaching, SaaS",
     metaDescFr:
       "Architectes IA seniors à La Réunion pour TPE, PME, ETI et grands groupes : audit IA, formation, implémentation, coaching. Saint-Denis, Saint-Paul, Saint-Pierre.",
     audienceLocalFr:
-      "La Réunion compte plus de 75 000 TPE-PME insulaires au tissu dense. Hôteliers et restaurateurs des cirques (Cilaos, Salazie, Mafate) et de la côte ouest, planteurs et industriels de la canne à sucre (Tereos Océan Indien), exportateurs de vanille Bourbon et de géranium rosat, PME tech de Saint-Denis et Sainte-Marie, agences de voyage volcanique (piton de la Fournaise), artisans dionysiens, cabinets médicaux. Axion-IA accompagne ces dirigeants TPE-PME comme les ETI agro-industrielles et tertiaires réunionnaises, avec le même standard premium senior.",
+      "La Réunion compte plus de 75 000 TPE-PME insulaires au tissu dense. Hôteliers et restaurateurs des cirques (Cilaos, Salazie, Mafate) et de la côte ouest, planteurs et industriels de la canne à sucre (Tereos Océan Indien), exportateurs de vanille Bourbon et de géranium rosat, PME tech de Saint-Denis et Sainte-Marie, agences de voyage volcanique (piton de la Fournaise), artisans dionysiens, cabinets médicaux. Axion-IA.com accompagne ces dirigeants TPE-PME comme les ETI agro-industrielles et tertiaires réunionnaises, avec le même standard premium senior.",
     dromLogisticsFr:
-      "Intervenir à La Réunion se cadre autour de l'aéroport Roland-Garros (Saint-Denis) ou Pierrefonds (Saint-Pierre). Axe Nord-Sud : Saint-Denis → Saint-Pierre 1h30 (route des Tamarins). Axion-IA structure les missions en campagnes longues (4-7 jours sur place) pour amortir le voyage et couvrir Nord-Ouest-Sud.",
+      "Intervenir à La Réunion se cadre autour de l'aéroport Roland-Garros (Saint-Denis) ou Pierrefonds (Saint-Pierre). Axe Nord-Sud : Saint-Denis → Saint-Pierre 1h30 (route des Tamarins). Axion-IA.com structure les missions en campagnes longues (4-7 jours sur place) pour amortir le voyage et couvrir Nord-Ouest-Sud.",
     audienceCaseStudyFr: {
       titleFr: "Exportateur de vanille Bourbon",
       leadFr: "Lots traçables blockchain + IA",
@@ -627,16 +627,16 @@ export const REGIONS: ReadonlyArray<Region> = [
     publicationPhase: 1,
     noindex: false,
     pitchFr:
-      "PIB 2,7 Md€, océan Indien (101ᵉ département depuis 2011) — agriculture tropicale (vanille, ylang-ylang), pêche, jeune économie en structuration. Axion-IA intervient sur site auprès des TPE-PME mahoraises en croissance, de Mamoudzou à Dzaoudzi et Koungou.",
+      "PIB 2,7 Md€, océan Indien (101ᵉ département depuis 2011) — agriculture tropicale (vanille, ylang-ylang), pêche, jeune économie en structuration. Axion-IA.com intervient sur site auprès des TPE-PME mahoraises en croissance, de Mamoudzou à Dzaoudzi et Koungou.",
     pitchEn:
-      "PIB 2,7 Md€, océan Indien (101ᵉ département depuis 2011) — agriculture tropicale (vanille, ylang-ylang), pêche, jeune économie en structuration. Axion-IA intervient sur site auprès des TPE-PME mahoraises en croissance, de Mamoudzou à Dzaoudzi et Koungou.",
+      "PIB 2,7 Md€, océan Indien (101ᵉ département depuis 2011) — agriculture tropicale (vanille, ylang-ylang), pêche, jeune économie en structuration. Axion-IA.com intervient sur site auprès des TPE-PME mahoraises en croissance, de Mamoudzou à Dzaoudzi et Koungou.",
     metaTitleFr: "Mayotte · Architectes IA seniors · Audit, Formation, Coaching, SaaS",
     metaDescFr:
       "Architectes IA seniors à Mayotte pour TPE, PME, ETI et grands groupes : audit IA, formation, implémentation, coaching. Mamoudzou, Dzaoudzi, Koungou, Sada.",
     audienceLocalFr:
-      "Mayotte fédère plus de 10 000 TPE-PME mahoraises au sein du plus jeune département français (101ᵉ depuis 2011). Producteurs de vanille Bourbon et d'ylang-ylang, pêcheurs artisanaux du lagon, commerçants mamoudziens et de Koungou, restaurateurs créoles et comoriens, cabinets médicaux du Centre hospitalier de Mayotte, négociants en produits tropicaux, artisans. Axion-IA accompagne ces dirigeants TPE-PME mahoraises comme les ETI agro-industrielles et de pêche, avec le même standard premium senior — mission cadrée selon votre entreprise et votre périmètre métier.",
+      "Mayotte fédère plus de 10 000 TPE-PME mahoraises au sein du plus jeune département français (101ᵉ depuis 2011). Producteurs de vanille Bourbon et d'ylang-ylang, pêcheurs artisanaux du lagon, commerçants mamoudziens et de Koungou, restaurateurs créoles et comoriens, cabinets médicaux du Centre hospitalier de Mayotte, négociants en produits tropicaux, artisans. Axion-IA.com accompagne ces dirigeants TPE-PME mahoraises comme les ETI agro-industrielles et de pêche, avec le même standard premium senior — mission cadrée selon votre entreprise et votre périmètre métier.",
     dromLogisticsFr:
-      "Intervenir à Mayotte se cadre autour de l'aéroport de Dzaoudzi-Pamandzi (Petite-Terre), accessible depuis Mamoudzou via la barge maritime (~30 min). Axion-IA organise les missions en blocs denses (3-5 jours sur place + livrables sous 5 jours).",
+      "Intervenir à Mayotte se cadre autour de l'aéroport de Dzaoudzi-Pamandzi (Petite-Terre), accessible depuis Mamoudzou via la barge maritime (~30 min). Axion-IA.com organise les missions en blocs denses (3-5 jours sur place + livrables sous 5 jours).",
     audienceCaseStudyFr: {
       titleFr: "Producteur d'ylang-ylang",
       leadFr: "Vente parfumeurs Grasse en direct",

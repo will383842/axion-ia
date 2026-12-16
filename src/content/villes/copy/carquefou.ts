@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CARQUEFOU_COPY: VilleCopy = {
   pitchFr:
-    "Carquefou (44), pôle industriel et logistique du nord de l'agglomération nantaise, concentre PMI, négoce, distribution et services aux entreprises autour du parc d'activités de la Fleuriaye. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME carquefoliennes, les ETI en complément.",
+    "Carquefou (44), pôle industriel et logistique du nord de l'agglomération nantaise, concentre PMI, négoce, distribution et services aux entreprises autour du parc d'activités de la Fleuriaye. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME carquefoliennes, les ETI en complément.",
   pitchEn:
-    "Carquefou (44), pôle industriel et logistique du nord de l'agglomération nantaise, concentre PMI, négoce, distribution et services aux entreprises autour du parc d'activités de la Fleuriaye. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME carquefoliennes, les ETI en complément.",
+    "Carquefou (44), pôle industriel et logistique du nord de l'agglomération nantaise, concentre PMI, négoce, distribution et services aux entreprises autour du parc d'activités de la Fleuriaye. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME carquefoliennes, les ETI en complément.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Carquefou et dans la métropole nantaise. Nous accompagnons en priorité les TPE et PME locales — PMI et sous-traitants industriels, négoce et commerce de gros, logistique et transport, services aux entreprises du parc de la Fleuriaye — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Carquefou et dans la métropole nantaise. Nous accompagnons en priorité les TPE et PME locales — PMI et sous-traitants industriels, négoce et commerce de gros, logistique et transport, services aux entreprises du parc de la Fleuriaye — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Carquefou et dans la métropole nantaise. Nous accompagnons en priorité les TPE et PME locales — PMI et sous-traitants industriels, négoce et commerce de gros, logistique et transport, services aux entreprises du parc de la Fleuriaye — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Carquefou et dans la métropole nantaise. Nous accompagnons en priorité les TPE et PME locales — PMI et sous-traitants industriels, négoce et commerce de gros, logistique et transport, services aux entreprises du parc de la Fleuriaye — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   seoHook: "industrie, commerce de gros & logistique",
   ecosystemFr:
     "Carquefou est un pôle d'activités industriel et logistique du nord nantais, structuré autour du parc de la Fleuriaye : PMI, sous-traitance, commerce de gros, distribution et services aux entreprises. Le tissu est dominé par les TPE/PME, complété par quelques ETI industrielles.",
@@ -53,7 +53,7 @@ export const CARQUEFOU_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Carquefou des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, portails B2B, configurateurs produits, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos catalogues, recherche sémantique et agents d'automatisation. Pensé pour le pôle industriel et logistique du nord nantais comme pour le technopôle tertiaire de la Fleuriaye — créé en 1997, plus de 40 000 m² de bureaux et près de 1 500 emplois dans les nouvelles technologies — où PMI, sous-traitants, négociants, logisticiens et éditeurs forment un tissu dense de TPE et PME. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Carquefou, à 15 min de Nantes, puis itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Carquefou des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, portails B2B, configurateurs produits, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos catalogues, recherche sémantique et agents d'automatisation. Pensé pour le pôle industriel et logistique du nord nantais comme pour le technopôle tertiaire de la Fleuriaye — créé en 1997, plus de 40 000 m² de bureaux et près de 1 500 emplois dans les nouvelles technologies — où PMI, sous-traitants, négociants, logisticiens et éditeurs forment un tissu dense de TPE et PME. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Carquefou, à 15 min de Nantes, puis itérations à distance.",
         whyHere: [
           "Pôle industriel et de sous-traitance autour de la Fleuriaye et de la ZAC du Clouet : pour les PMI et la fabrication de produits métalliques, on greffe sur l'existant un configurateur produit, un espace devis assisté et une base documentaire technique (fiches, plans, normes) interrogeable en langage naturel par vos opérateurs comme par vos clients, mobile-first pour l'atelier.",
           "Négoce et commerce de gros très présents dans le parc d'activités : on construit des portails B2B sur mesure ou en e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) avec catalogue, tarifs clients différenciés, suivi de commandes, relance et facturation automatisées par agents IA branchés sur votre ERP.",
@@ -110,7 +110,7 @@ export const CARQUEFOU_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs de la métropole et les éditeurs du technopôle de la Fleuriaye : refonte de plateformes, design system, recherche sémantique à grande échelle, équipe dédiée Axion-IA en mode produit avec roadmap partagée.",
+              "Programmes pluriannuels pour les grands employeurs de la métropole et les éditeurs du technopôle de la Fleuriaye : refonte de plateformes, design system, recherche sémantique à grande échelle, équipe dédiée Axion-IA.com en mode produit avec roadmap partagée.",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const CARQUEFOU_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, sans interrompre la prise de commandes ni les flux logistiques du parc de la Fleuriaye. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé. Solution transférable à tout prestataire local du nord nantais ou de la métropole de Nantes, ou reprise en interne par vos équipes après formation.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Carquefou des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, portails B2B, configurateurs produits, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos catalogues, recherche sémantique et agents d'automatisation. Pensé pour le pôle industriel et logistique du nord nantais comme pour le technopôle tertiaire de la Fleuriaye — créé en 1997, plus de 40 000 m² de bureaux et près de 1 500 emplois dans les nouvelles technologies — où PMI, sous-traitants, négociants, logisticiens et éditeurs forment un tissu dense de TPE et PME. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Carquefou, à 15 min de Nantes, puis itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Carquefou des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, portails B2B, configurateurs produits, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos catalogues, recherche sémantique et agents d'automatisation. Pensé pour le pôle industriel et logistique du nord nantais comme pour le technopôle tertiaire de la Fleuriaye — créé en 1997, plus de 40 000 m² de bureaux et près de 1 500 emplois dans les nouvelles technologies — où PMI, sous-traitants, négociants, logisticiens et éditeurs forment un tissu dense de TPE et PME. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Carquefou, à 15 min de Nantes, puis itérations à distance.",
         whyHere: [
           "Pôle industriel et de sous-traitance autour de la Fleuriaye et de la ZAC du Clouet : pour les PMI et la fabrication de produits métalliques, on greffe sur l'existant un configurateur produit, un espace devis assisté et une base documentaire technique (fiches, plans, normes) interrogeable en langage naturel par vos opérateurs comme par vos clients, mobile-first pour l'atelier.",
           "Négoce et commerce de gros très présents dans le parc d'activités : on construit des portails B2B sur mesure ou en e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) avec catalogue, tarifs clients différenciés, suivi de commandes, relance et facturation automatisées par agents IA branchés sur votre ERP.",
@@ -196,7 +196,7 @@ export const CARQUEFOU_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs de la métropole et les éditeurs du technopôle de la Fleuriaye : refonte de plateformes, design system, recherche sémantique à grande échelle, équipe dédiée Axion-IA en mode produit avec roadmap partagée.",
+              "Programmes pluriannuels pour les grands employeurs de la métropole et les éditeurs du technopôle de la Fleuriaye : refonte de plateformes, design system, recherche sémantique à grande échelle, équipe dédiée Axion-IA.com en mode produit avec roadmap partagée.",
           },
         ],
         faq: [
@@ -229,7 +229,7 @@ export const CARQUEFOU_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Carquefou et dans la métropole nantaise ?",
+      q: "Axion-IA.com intervient-il à Carquefou et dans la métropole nantaise ?",
       a: "Oui, Axion IA intervient partout en France, sur site ou à distance, y compris à Carquefou et dans la métropole nantaise. Nous accompagnons en priorité les TPE et PME, puis les ETI en complément.",
     },
     {
@@ -245,7 +245,7 @@ export const CARQUEFOU_COPY: VilleCopy = {
       a: "Oui. Pour la logistique, nous optimisons la préparation de commandes, la planification des tournées et le suivi des expéditions, sans bouleverser vos outils existants.",
     },
     {
-      q: "Faut-il être une grande entreprise pour travailler avec Axion-IA à Carquefou ?",
+      q: "Faut-il être une grande entreprise pour travailler avec Axion-IA.com à Carquefou ?",
       a: "Non. Notre priorité, ce sont les TPE et PME du parc de la Fleuriaye et du nord nantais. On démarre petit avec un Audit sur place à tarif public et un ROI quantifié avant tout engagement.",
     },
     {

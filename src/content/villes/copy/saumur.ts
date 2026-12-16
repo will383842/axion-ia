@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAUMUR_COPY: VilleCopy = {
   pitchFr:
-    "Saumur, sous-préfecture du Maine-et-Loire (49) en Val de Loire, est célèbre pour ses vignobles (AOC Saumur-Champigny, Saumur fines bulles), le Cadre Noir (équitation militaire) et son patrimoine UNESCO. Tissu viticole, agroalimentaire, tourisme patrimoine et TPE/PME locales. Axion-IA y intervient pour les viticulteurs, artisans, indépendants et PME du Val de Loire.",
+    "Saumur, sous-préfecture du Maine-et-Loire (49) en Val de Loire, est célèbre pour ses vignobles (AOC Saumur-Champigny, Saumur fines bulles), le Cadre Noir (équitation militaire) et son patrimoine UNESCO. Tissu viticole, agroalimentaire, tourisme patrimoine et TPE/PME locales. Axion-IA.com y intervient pour les viticulteurs, artisans, indépendants et PME du Val de Loire.",
   pitchEn:
-    "Saumur, sous-préfecture du Maine-et-Loire (49) en Val de Loire, est célèbre pour ses vignobles (AOC Saumur-Champigny, Saumur fines bulles), le Cadre Noir (équitation militaire) et son patrimoine UNESCO. Tissu viticole, agroalimentaire, tourisme patrimoine et TPE/PME locales. Axion-IA y intervient pour les viticulteurs, artisans, indépendants et PME du Val de Loire.",
+    "Saumur, sous-préfecture du Maine-et-Loire (49) en Val de Loire, est célèbre pour ses vignobles (AOC Saumur-Champigny, Saumur fines bulles), le Cadre Noir (équitation militaire) et son patrimoine UNESCO. Tissu viticole, agroalimentaire, tourisme patrimoine et TPE/PME locales. Axion-IA.com y intervient pour les viticulteurs, artisans, indépendants et PME du Val de Loire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saumur (49) en Val de Loire. Nous accompagnons les viticulteurs (Saumur-Champigny, fines bulles), artisans agroalimentaires, acteurs du tourisme (caves troglodytes, châteaux, équitation), TPE/PME tertiaires saumuroises et structures du bassin Loire-Authion.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saumur (49) en Val de Loire. Nous accompagnons les viticulteurs (Saumur-Champigny, fines bulles), artisans agroalimentaires, acteurs du tourisme (caves troglodytes, châteaux, équitation), TPE/PME tertiaires saumuroises et structures du bassin Loire-Authion.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saumur (49) en Val de Loire. Nous accompagnons les viticulteurs (Saumur-Champigny, fines bulles), artisans agroalimentaires, acteurs du tourisme (caves troglodytes, châteaux, équitation), TPE/PME tertiaires saumuroises et structures du bassin Loire-Authion.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saumur (49) en Val de Loire. Nous accompagnons les viticulteurs (Saumur-Champigny, fines bulles), artisans agroalimentaires, acteurs du tourisme (caves troglodytes, châteaux, équitation), TPE/PME tertiaires saumuroises et structures du bassin Loire-Authion.",
   seoHook: "viticulture & tourisme patrimoine",
   ecosystemFr:
     "Saumur concentre l'activité économique du Val de Loire angevin : 4 000 ha de vignobles AOC (Saumur, Saumur-Champigny, fines bulles), École nationale d'équitation (Cadre Noir, formation militaire), tourisme patrimoine (château UNESCO, caves troglodytes), tissu PME agroalimentaire (champignons de Paris — 2e bassin national). Patrimoine 4 étoiles.",
@@ -49,7 +49,7 @@ export const SAUMUR_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Saumur des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce direct producteur multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le Val de Loire angevin et le bassin Loire-Authion, où coexistent les 4 000 ha de vignobles AOC Saumur, Saumur-Champigny et fines bulles, le tourisme patrimoine autour du château UNESCO, des caves troglodytes et de l'École nationale d'équitation (Cadre Noir), et un tissu dense de TPE du commerce, de l'artisanat et de l'agroalimentaire (2e bassin national de champignons de Paris). Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Saumur, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Saumur des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce direct producteur multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le Val de Loire angevin et le bassin Loire-Authion, où coexistent les 4 000 ha de vignobles AOC Saumur, Saumur-Champigny et fines bulles, le tourisme patrimoine autour du château UNESCO, des caves troglodytes et de l'École nationale d'équitation (Cadre Noir), et un tissu dense de TPE du commerce, de l'artisanat et de l'agroalimentaire (2e bassin national de champignons de Paris). Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Saumur, itérations à distance.",
         whyHere: [
           "Filière viticole AOC structurante — 4 000 ha de Saumur, Saumur-Champigny et fines bulles, dont les caves coopératives de Saint-Cyr-en-Bourg et les maisons de Bouvet-Ladubay à Saint-Hilaire-Saint-Florent : nous bâtissons des boutiques de vente directe au domaine (WordPress/WooCommerce, Shopify, PrestaShop), des parcours œnotouristiques et des fiches cuvées multilingues, branchés sur votre traçabilité et vos stocks de bouteilles.",
           "Tourisme patrimoine intense — château de Saumur classé UNESCO, caves troglodytes du coteau, route des châteaux de la Loire et Abbaye de Fontevraud toute proche : nos chatbots et agents conversationnels sont multilingues par défaut (FR/EN/DE/NL), calibrés pour la billetterie, la réservation de visites de caves, l'accueil hôtelier-restauration et la recherche sémantique de circuits sur mobile.",
@@ -106,7 +106,7 @@ export const SAUMUR_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs et institutions régionales — École nationale d'équitation (Cadre Noir), opérateurs du patrimoine, collectivités du bassin Loire-Authion : refonte de plateformes, design system, agents IA, équipe dédiée Axion-IA en mode produit, conformité défense et hébergement UE.",
+              "Programmes pluriannuels pour les grands employeurs et institutions régionales — École nationale d'équitation (Cadre Noir), opérateurs du patrimoine, collectivités du bassin Loire-Authion : refonte de plateformes, design system, agents IA, équipe dédiée Axion-IA.com en mode produit, conformité défense et hébergement UE.",
           },
         ],
         faq: [
@@ -135,7 +135,7 @@ export const SAUMUR_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, budget maîtrisé pour les exploitations familiales et TPE du Saumurois. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison touristique autour du château UNESCO ou de vendanges. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison, parcours mobile recetté. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale de vos données, aucun abonnement imposé, aucun lock-in, transférable à tout prestataire de la région angevine ou repris en interne.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Saumur des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce direct producteur multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le Val de Loire angevin et le bassin Loire-Authion, où coexistent les 4 000 ha de vignobles AOC Saumur, Saumur-Champigny et fines bulles, le tourisme patrimoine autour du château UNESCO, des caves troglodytes et de l'École nationale d'équitation (Cadre Noir), et un tissu dense de TPE du commerce, de l'artisanat et de l'agroalimentaire (2e bassin national de champignons de Paris). Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Saumur, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Saumur des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce direct producteur multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le Val de Loire angevin et le bassin Loire-Authion, où coexistent les 4 000 ha de vignobles AOC Saumur, Saumur-Champigny et fines bulles, le tourisme patrimoine autour du château UNESCO, des caves troglodytes et de l'École nationale d'équitation (Cadre Noir), et un tissu dense de TPE du commerce, de l'artisanat et de l'agroalimentaire (2e bassin national de champignons de Paris). Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Saumur, itérations à distance.",
         whyHere: [
           "Filière viticole AOC structurante — 4 000 ha de Saumur, Saumur-Champigny et fines bulles, dont les caves coopératives de Saint-Cyr-en-Bourg et les maisons de Bouvet-Ladubay à Saint-Hilaire-Saint-Florent : nous bâtissons des boutiques de vente directe au domaine (WordPress/WooCommerce, Shopify, PrestaShop), des parcours œnotouristiques et des fiches cuvées multilingues, branchés sur votre traçabilité et vos stocks de bouteilles.",
           "Tourisme patrimoine intense — château de Saumur classé UNESCO, caves troglodytes du coteau, route des châteaux de la Loire et Abbaye de Fontevraud toute proche : nos chatbots et agents conversationnels sont multilingues par défaut (FR/EN/DE/NL), calibrés pour la billetterie, la réservation de visites de caves, l'accueil hôtelier-restauration et la recherche sémantique de circuits sur mobile.",
@@ -192,7 +192,7 @@ export const SAUMUR_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs et institutions régionales — École nationale d'équitation (Cadre Noir), opérateurs du patrimoine, collectivités du bassin Loire-Authion : refonte de plateformes, design system, agents IA, équipe dédiée Axion-IA en mode produit, conformité défense et hébergement UE.",
+              "Programmes pluriannuels pour les grands employeurs et institutions régionales — École nationale d'équitation (Cadre Noir), opérateurs du patrimoine, collectivités du bassin Loire-Authion : refonte de plateformes, design system, agents IA, équipe dédiée Axion-IA.com en mode produit, conformité défense et hébergement UE.",
           },
         ],
         faq: [
@@ -225,8 +225,8 @@ export const SAUMUR_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saumur et Val de Loire ?",
-      a: "Oui, Axion-IA intervient à Saumur et tout le Val de Loire (Angers, Tours, Chinon, Bourgueil, Montsoreau). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saumur et Val de Loire ?",
+      a: "Oui, Axion-IA.com intervient à Saumur et tout le Val de Loire (Angers, Tours, Chinon, Bourgueil, Montsoreau). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les viticulteurs Saumur-Champigny ?",

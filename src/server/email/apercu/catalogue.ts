@@ -616,6 +616,43 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "l'apporteur, sur son ancienne ET sur sa nouvelle adresse",
     source: "features/apporteurs-reseau/envois.ts",
   },
+  // Changement d'adresse e-mail d'un apporteur (plan 2026-12-12, lot 2) : émis par `changement-email.ts`, interrupteur
+  // `APPORTEUR_CHANGEMENT_EMAIL_ENABLED` éteint tant que Will n'a pas allumé.
+  "apporteur-email-a-confirmer": {
+    categorie: "recrutement",
+    quand:
+      "À la demande de changement d'adresse faite depuis l'espace de l'apporteur (service allumé seulement), sur la NOUVELLE adresse, avec le lien « Je confirme cette adresse » (valable 24 heures)",
+    destinataire: "l'apporteur, sur la nouvelle adresse demandée",
+    source: "features/apporteurs-reseau/changement-email.ts",
+  },
+  "apporteur-email-alerte-ancienne": {
+    categorie: "recrutement",
+    quand:
+      "À la demande de changement d'adresse (service allumé seulement), sur l'ANCIENNE adresse, avec le lien « Ce n'est pas moi : annuler »",
+    destinataire: "l'apporteur, sur son adresse actuelle",
+    source: "features/apporteurs-reseau/changement-email.ts",
+  },
+  "apporteur-email-deja-utilisee": {
+    categorie: "recrutement",
+    quand:
+      "Quand l'adresse demandée est déjà reliée à un autre espace (service allumé seulement) : envoyé à cette boîte, sans prénom ni lien",
+    destinataire: "le titulaire de l'adresse demandée",
+    source: "features/apporteurs-reseau/changement-email.ts",
+  },
+  "apporteur-email-change": {
+    categorie: "recrutement",
+    quand:
+      "À la confirmation du changement d'adresse (service allumé seulement) : deux envois, l'ancienne adresse avec « Ce n'est pas moi » pendant 7 jours, et la nouvelle",
+    destinataire: "l'apporteur, sur son ancienne ET sur sa nouvelle adresse",
+    source: "features/apporteurs-reseau/changement-email.ts",
+  },
+  "apporteur-email-demande-bloquee": {
+    categorie: "recrutement",
+    quand:
+      "Après « Ce n'est pas moi » (service allumé seulement) : le lien d'accès est coupé, un nouveau part dans un message séparé",
+    destinataire: "l'apporteur, sur l'adresse alors enregistrée",
+    source: "features/apporteurs-reseau/changement-email.ts",
+  },
   "apporteur-page-invitation": {
     categorie: "recrutement",
     quand:
@@ -634,6 +671,12 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     categorie: "recrutement",
     quand: "Console, « À valider » : « Demander des précisions » sur une page d'apporteur",
     destinataire: "l'apporteur dont la page est relue",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-page-refusee": {
+    categorie: "recrutement",
+    quand: "Console, « À valider » : « Refuser cette fiche » sur une page d'apporteur",
+    destinataire: "l'apporteur dont la page n'est pas retenue",
     source: "features/apporteurs-reseau/envois.ts",
   },
   "apporteur-page-en-ligne": {
@@ -724,6 +767,27 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     quand:
       "Bouton « Bien reçu » d'une entreprise présentée par un apporteur sous la validation par rendez-vous (interrupteur allumé ET contrat signé ≥ 2.8), après aperçu",
     destinataire: "l'apporteur qui a présenté l'entreprise",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-declaration-accuse": {
+    categorie: "recrutement",
+    quand:
+      "À la déclaration d'une entreprise, avec la date de fin LUE en base (éteint par défaut : APPORTEURS_DECLARATION_EMAILS_ENABLED)",
+    destinataire: "l'apporteur qui déclare l'entreprise",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-reservation-j10": {
+    categorie: "recrutement",
+    quand:
+      "Une fois, 10 jours avant le terme d'une réservation sans rendez-vous (passage quotidien ; éteint par défaut : APPORTEURS_DECLARATION_EMAILS_ENABLED)",
+    destinataire: "l'apporteur dont la réservation approche de son terme",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-reservation-terminee": {
+    categorie: "recrutement",
+    quand:
+      "Une fois, quand une réservation prend fin sans validation (passage quotidien ; éteint par défaut : APPORTEURS_DECLARATION_EMAILS_ENABLED)",
+    destinataire: "l'apporteur dont la réservation est terminée",
     source: "features/apporteurs-reseau/envois.ts",
   },
   "apporteur-presentation-refusee": {

@@ -1,7 +1,7 @@
 /**
  * @vitest-environment node
  *
- * Actions de « Ma page » v2 : le brouillon est enregistré AVANT toute validation ; photo du brouillon réutilisée ;
+ * Actions de « Ma page web » v2 : le brouillon est enregistré AVANT toute validation ; photo du brouillon réutilisée ;
  * succès = fiche `en_apercu` + lignes `origine` + brouillon vidé (update, jamais delete) ; lien faux ou
  * interrupteur éteint = aucune écriture.
  */
@@ -25,6 +25,10 @@ const m = vi.hoisted(() => ({
   rate: vi.fn(),
   ecrire: vi.fn(),
   findFirst: vi.fn(),
+  statut: vi.fn(),
+  evenement: vi.fn(),
+  valider: vi.fn(),
+  dejaEnvoyee: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({ redirect: m.redirect }));
@@ -58,13 +62,24 @@ vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: m.rate }));
 vi.mock("@/lib/prisma", () => {
   const prisma = {
     teamMemberTexte: { findFirst: m.findFirst },
+    teamMember: { findUnique: m.statut },
+    teamMemberEvent: { create: m.evenement },
     $transaction: async (cb: (tx: unknown) => unknown) => cb(prisma),
   };
   return { prisma };
 });
+vi.mock("@/features/apporteurs-reseau/page-equipe-apercu", () => ({
+  validerApercu: m.valider,
+  pageDejaEnvoyee: m.dejaEnvoyee,
+}));
 vi.mock("@/server/equipe/textes/ecrire", () => ({ ecrireTexte: m.ecrire }));
 
-import { enregistrerBrouillonAction, preparerMaPageAction } from "./actions-v2";
+import { ANCRE_ERREUR_V2, TEXTES_MA_PAGE_V2 } from "./textes-v2";
+import {
+  enregistrerBrouillonAction,
+  preparerMaPageAction,
+  validerApercuAction,
+} from "./actions-v2";
 
 const longue = (n: number) => "a".repeat(n);
 const COMPLET: Record<string, string> = {
@@ -88,6 +103,13 @@ const fd = (champs: Record<string, string> = COMPLET, accord = true) => {
   for (const [k, v] of Object.entries(champs)) f.set(k, v);
   if (accord) f.set("accord", "oui");
   return f;
+};
+const grosFichier = () => {
+  const f = new File(["x"], "photo.jpg", { type: "image/jpeg" });
+  Object.defineProperty(f, "size", { value: 6 * 1024 * 1024 });
+  const lecture = vi.fn(async () => new ArrayBuffer(1));
+  Object.defineProperty(f, "arrayBuffer", { value: lecture });
+  return { f, lecture };
 };
 const destination = async (p: Promise<void>): Promise<string> => {
   try {
@@ -122,11 +144,23 @@ beforeEach(() => {
     memberId: "fiche-1",
   });
   m.findFirst.mockResolvedValue(null);
+  m.statut.mockResolvedValue({ status: "en_apercu" });
+  m.evenement.mockResolvedValue({});
+  m.valider.mockResolvedValue({ appliquee: true });
+  m.dejaEnvoyee.mockResolvedValue(false);
   m.ecrire.mockResolvedValue({ id: "t" });
   m.vider.mockResolvedValue(undefined);
 });
 
 describe("enregistrerBrouillonAction", () => {
+  it("S5 : photo de plus de 5 Mo, jamais copiée en mémoire avant le contrôle", async () => {
+    const { f, lecture } = grosFichier();
+    const formulaire = fd();
+    formulaire.set("photo", f);
+    await destination(enregistrerBrouillonAction(formulaire));
+    expect(lecture).not.toHaveBeenCalled();
+    expect(m.enregistrer.mock.calls[0]![1].photo.length).toBeGreaterThan(5 * 1024 * 1024);
+  });
   it("brouillon ancien -> sauvegarde -> secteurs conservés", async () => {
     m.lireBrouillon.mockResolvedValue({
       reponses: { secteur_1_nom: "Bâtiment", secteur_2_nom: "Santé" },
@@ -188,7 +222,7 @@ describe("preparerMaPageAction", () => {
     );
     expect(m.enregistrer).toHaveBeenCalledTimes(1);
     expect(d.startsWith(`${BASE}?e=`)).toBe(true);
-    const codes = d.split("?e=")[1]!.split(",");
+    const codes = d.split("?e=")[1]!.split("#")[0]!.split(",");
     expect(codes).toEqual(
       expect.arrayContaining([
         "presentation",
@@ -201,10 +235,20 @@ describe("preparerMaPageAction", () => {
     );
     expect(m.demander).not.toHaveBeenCalled();
   });
+  it("un seul secteur coché : code secteurs_nombre, message « Cochez de 2 à 5 secteurs. »", async () => {
+    const f = fd();
+    f.append("q_secteurs_choix", "Agroalimentaire");
+    const d = await destination(preparerMaPageAction(f));
+    const codes = d.split("?e=")[1]!.split("#")[0]!.split(",");
+    expect(codes).toContain("secteurs_nombre");
+    expect(codes).not.toContain("secteur_autre");
+    expect(TEXTES_MA_PAGE_V2.erreurs["secteurs_nombre"]).toBe("Cochez de 2 à 5 secteurs.");
+    expect(ANCRE_ERREUR_V2["secteurs_nombre"]).toBe("#q-secteurs_choix");
+  });
   it("sans accord ni photo : accord et photo_manque", async () => {
     m.lirePhoto.mockResolvedValue(null);
     const d = await destination(preparerMaPageAction(fd(COMPLET, false)));
-    const codes = d.split("?e=")[1]!.split(",");
+    const codes = d.split("?e=")[1]!.split("#")[0]!.split(",");
     expect(codes).toEqual(expect.arrayContaining(["accord", "photo_manque"]));
   });
   it("(b) la photo du brouillon est utilisée si le formulaire n'en porte pas", async () => {
@@ -278,5 +322,49 @@ describe("preparerMaPageAction", () => {
     await destination(preparerMaPageAction(fd()));
     expect(m.enregistrer).not.toHaveBeenCalled();
     expect(m.demander).not.toHaveBeenCalled();
+  });
+});
+
+describe("reprise pendant la relecture (« Modifier mes réponses » depuis l'état envoyé)", () => {
+  it("fiche a_valider : une trace « reprise_par_apporteur » est écrite, sans texte de la page", async () => {
+    m.statut.mockResolvedValue({ status: "a_valider" });
+    expect(await destination(preparerMaPageAction(fd()))).toBe(BASE);
+    expect(m.evenement).toHaveBeenCalledTimes(1);
+    const data = m.evenement.mock.calls[0]![0].data;
+    expect(data).toMatchObject({
+      memberId: "fiche-1",
+      action: "reprise_par_apporteur",
+      actor: "espace_apporteur",
+    });
+    expect(JSON.stringify(data)).not.toContain("Camille");
+  });
+  it("fiche en_apercu (cas ordinaire) : aucune trace", async () => {
+    await destination(preparerMaPageAction(fd()));
+    expect(m.evenement).not.toHaveBeenCalled();
+  });
+  it("la trace ne bloque jamais la reprise", async () => {
+    m.statut.mockResolvedValue({ status: "a_valider" });
+    m.evenement.mockRejectedValue(new Error("base"));
+    expect(await destination(preparerMaPageAction(fd()))).toBe(BASE);
+  });
+});
+
+describe("validerApercuAction", () => {
+  it("envoi appliqué : ?ok=envoye", async () => {
+    expect(await destination(validerApercuAction(fd({}, false)))).toBe(`${BASE}?ok=envoye`);
+  });
+  it("double clic : rien d'appliqué mais la page est déjà envoyée : ?ok=envoye", async () => {
+    m.valider.mockResolvedValue({ appliquee: false });
+    m.dejaEnvoyee.mockResolvedValue(true);
+    expect(await destination(validerApercuAction(fd({}, false)))).toBe(`${BASE}?ok=envoye`);
+  });
+  it("rien d'appliqué et pas envoyée (fiche passée en préparation) : retour à l'écran, sans erreur", async () => {
+    m.valider.mockResolvedValue({ appliquee: false });
+    m.dejaEnvoyee.mockResolvedValue(false);
+    expect(await destination(validerApercuAction(fd({}, false)))).toBe(BASE);
+  });
+  it("exception : ?e=erreur", async () => {
+    m.valider.mockRejectedValue(new Error("base"));
+    expect(await destination(validerApercuAction(fd({}, false)))).toBe(`${BASE}?e=erreur`);
   });
 });

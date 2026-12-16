@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_THIBAULT_DES_VIGNES_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Thibault-des-Vignes (77), commune résidentielle et commerciale de l'est Seine-et-Marne proche de Lagny-sur-Marne, concentre zones d'activités commerciales, TPE artisanales, PME de négoce et de services, commerçants et professions libérales. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Saint-Thibault-des-Vignes (77), commune résidentielle et commerciale de l'est Seine-et-Marne proche de Lagny-sur-Marne, concentre zones d'activités commerciales, TPE artisanales, PME de négoce et de services, commerçants et professions libérales. Axion-IA.com répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Saint-Thibault-des-Vignes (77), commune résidentielle et commerciale de l'est Seine-et-Marne proche de Lagny-sur-Marne, concentre zones d'activités commerciales, TPE artisanales, PME de négoce et de services, commerçants et professions libérales. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Saint-Thibault-des-Vignes (77), commune résidentielle et commerciale de l'est Seine-et-Marne proche de Lagny-sur-Marne, concentre zones d'activités commerciales, TPE artisanales, PME de négoce et de services, commerçants et professions libérales. Axion-IA.com répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Thibault-des-Vignes (77). Nous accompagnons TPE et PME : enseignes commerciales, TPE artisanales, PME de négoce et services, professions libérales et restaurateurs du secteur Lagny–Marne-la-Vallée.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Thibault-des-Vignes (77). Nous accompagnons TPE et PME : enseignes commerciales, TPE artisanales, PME de négoce et services, professions libérales et restaurateurs du secteur Lagny–Marne-la-Vallée.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Thibault-des-Vignes (77). Nous accompagnons TPE et PME : enseignes commerciales, TPE artisanales, PME de négoce et services, professions libérales et restaurateurs du secteur Lagny–Marne-la-Vallée.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Thibault-des-Vignes (77). Nous accompagnons TPE et PME : enseignes commerciales, TPE artisanales, PME de négoce et services, professions libérales et restaurateurs du secteur Lagny–Marne-la-Vallée.",
   seoHook: "commerce détail & artisanat services",
   ecosystemFr:
     "Saint-Thibault-des-Vignes est une commune de l'est Seine-et-Marne, limitrophe de Lagny-sur-Marne et Champs-sur-Marne. Elle se distingue par ses zones commerciales dynamiques (retail, restauration, services automobiles), un tissu de TPE artisanales, des PME de négoce et de services aux entreprises, et un cœur résidentiel avec commerces de proximité. Accès direct A104 (Francilienne) et proximité Marne-la-Vallée / Val d'Europe.",
@@ -48,8 +48,8 @@ export const SAINT_THIBAULT_DES_VIGNES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Thibault-des-Vignes ?",
-      a: "Oui, Axion-IA intervient à Saint-Thibault-des-Vignes et dans tout le secteur Lagny–Marne-la-Vallée (Lagny-sur-Marne, Champs-sur-Marne, Torcy, Bussy-Saint-Georges). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Thibault-des-Vignes ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Thibault-des-Vignes et dans tout le secteur Lagny–Marne-la-Vallée (Lagny-sur-Marne, Champs-sur-Marne, Torcy, Bussy-Saint-Georges). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les commerces de Saint-Thibault-des-Vignes ?",

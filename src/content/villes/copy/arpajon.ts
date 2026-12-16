@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ARPAJON_COPY: VilleCopy = {
   pitchFr:
-    "Arpajon (91), sous-préfecture historique de l'Essonne au coeur du Hurepoix, est connue pour sa foire aux haricots centenaire et son marché vivant. Tissu TPE commerces centre-ville, artisanat, PME services, professions libérales, administration sous-préfecture. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Arpajon (91), sous-préfecture historique de l'Essonne au coeur du Hurepoix, est connue pour sa foire aux haricots centenaire et son marché vivant. Tissu TPE commerces centre-ville, artisanat, PME services, professions libérales, administration sous-préfecture. Axion-IA.com y mène ses missions auprès des organisations locales.",
   pitchEn:
-    "Arpajon (91), sous-préfecture historique de l'Essonne au coeur du Hurepoix, est connue pour sa foire aux haricots centenaire et son marché vivant. Tissu TPE commerces centre-ville, artisanat, PME services, professions libérales, administration sous-préfecture. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Arpajon (91), sous-préfecture historique de l'Essonne au coeur du Hurepoix, est connue pour sa foire aux haricots centenaire et son marché vivant. Tissu TPE commerces centre-ville, artisanat, PME services, professions libérales, administration sous-préfecture. Axion-IA.com y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Arpajon (91). Nous accompagnons TPE et PME : commerçants centre-ville et marché, artisans, PME services, professions libérales, restaurateurs, prestataires du Hurepoix essonnien. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Arpajon (91). Nous accompagnons TPE et PME : commerçants centre-ville et marché, artisans, PME services, professions libérales, restaurateurs, prestataires du Hurepoix essonnien. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Arpajon (91). Nous accompagnons TPE et PME : commerçants centre-ville et marché, artisans, PME services, professions libérales, restaurateurs, prestataires du Hurepoix essonnien. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Arpajon (91). Nous accompagnons TPE et PME : commerçants centre-ville et marché, artisans, PME services, professions libérales, restaurateurs, prestataires du Hurepoix essonnien. Audit sur place sur mesure.",
   seoHook: "commerce détail & artisanat métiers",
   ecosystemFr:
     "Arpajon est une sous-préfecture historique de l'Essonne, centre du Hurepoix, connue pour sa foire aux haricots séculaire et son marché couvert animé. Tissu vivant TPE commerces de bouche et artisanat, PME tertiaires, professions libérales (avocats, notaires, médecins), restauration et services administratifs sous-préfecture.",
@@ -48,8 +48,8 @@ export const ARPAJON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Arpajon et dans le Hurepoix ?",
-      a: "Oui, Axion-IA intervient à Arpajon et tout le Hurepoix essonnien (Saint-Germain-lès-Arpajon, Brétigny-sur-Orge, Linas, Montlhéry).",
+      q: "Axion-IA.com intervient-il à Arpajon et dans le Hurepoix ?",
+      a: "Oui, Axion-IA.com intervient à Arpajon et tout le Hurepoix essonnien (Saint-Germain-lès-Arpajon, Brétigny-sur-Orge, Linas, Montlhéry).",
     },
     {
       q: "Travaillez-vous avec les commerçants du marché d'Arpajon ?",

@@ -66,6 +66,7 @@ import { etapeAnnonceChallenge } from "./etape-annonce-challenge";
 import { etapePurgeRgpd } from "./purge-rgpd-etape";
 import { alerterConflitRattrapage, rattrapageEnConflit } from "./conflit-rattrapage";
 import { envoyer } from "./envois";
+import { envoyerFinReservation, envoyerRappelDixJours } from "./emails-reservation";
 import { passerFileAttente } from "./file-attente";
 import { priseEnChargeSocieteOccupe, type DbSociete } from "./occupation";
 import { lireFenetrePage, type DbFenetre } from "./fenetre-page";
@@ -73,7 +74,12 @@ import { passerPrisesEnCharge } from "./prise-en-charge-societe";
 import { noterDocumentsRemis } from "./annexes-versions";
 import { annexesDeLEnvoiDuLien } from "./documents-joints";
 import { renvoyerEmailsArgentManques } from "./envoi-argent";
-import { enregistrerReservation, lireReservations, tableAbsente } from "./reservation-presentation";
+import {
+  enregistrerReservation,
+  lireReservations,
+  REGLES_AVEC_RENDEZ_VOUS,
+  tableAbsente,
+} from "./reservation-presentation";
 import { lireAvenantsEnregistres } from "./avenant/depot";
 import {
   basculeVersRendezVous,
@@ -396,6 +402,7 @@ type NomEtape =
   | "pages-equipe-rappels"
   | "a-verifier-en-retard"
   | "annonce-challenge"
+  | "codes-carte"
   | "demandes-compte-expirees";
 
 const ETAPES_FACTURATION: readonly NomEtape[] = [
@@ -461,7 +468,7 @@ async function passer(
       "pages-equipe-fin-contrat",
       async () => void (await rattraperPagesEquipeApporteurs(maintenant)),
     ],
-    // [B3b] Invitation à créer sa page, 2 jours après la contresignature (éteinte par défaut : `equipe.invitation_auto`).
+    // [B3b] Invitation à créer sa page : filet de rattrapage (elle part normalement 15 minutes après la contresignature ; éteinte par défaut : `equipe.invitation_auto`).
     [
       "pages-equipe-invitations",
       async () => {
@@ -481,6 +488,15 @@ async function passer(
     ["a-verifier-en-retard", async () => void (await alerterAVerifierEnRetard(maintenant))],
     // Annonce unique, éteinte par défaut ; aucune dépendance avec les autres étapes.
     ["annonce-challenge", () => etapeAnnonceChallenge(maintenant)],
+    // Carte de visite : le code `/c/<code>` est créé sans que l'apporteur n'ouvre rien (200 au plus par passage ;
+    // éteint avec l'interrupteur de la carte ; une erreur par apporteur est capturée dans l'étape).
+    [
+      "codes-carte",
+      async () => {
+        const { passerCodesCarte } = await import("./etape-code-carte");
+        await passerCodesCarte();
+      },
+    ],
     // AVANT la confirmation par le silence : une présentation qui bascule aujourd'hui ne doit pas
     // être confirmée par le silence dans le même passage.
     ["bascule-regle-rendez-vous", () => etapeBasculeRegleRendezVous(maintenant, bilan)],
@@ -2062,26 +2078,29 @@ async function etapeReservationsSansRendezVous(
   let curseur: { at: Date; id: string } | null = null;
   try {
     for (let page = 0; page < PAGES_ECHEANCES_MAX; page++) {
-      const lignes: Array<{ presentationId: string; reserveeJusquAt: Date }> =
-        await prisma.presentationReservation.findMany({
-          where: {
-            regle: "rendez_vous",
-            echueAt: null,
-            valideeAt: null,
-            reserveeJusquAt: { gte: maintenant, lte: horizon },
-            ...(curseur
-              ? {
-                  OR: [
-                    { reserveeJusquAt: { gt: curseur.at } },
-                    { reserveeJusquAt: curseur.at, presentationId: { gt: curseur.id } },
-                  ],
-                }
-              : {}),
-          },
-          select: { presentationId: true, reserveeJusquAt: true },
-          orderBy: [{ reserveeJusquAt: "asc" }, { presentationId: "asc" }],
-          take: PAGE_ECHEANCES,
-        });
+      const lignes: Array<{
+        presentationId: string;
+        reserveeJusquAt: Date;
+        rendezVousPrisAt: Date | null;
+      }> = await prisma.presentationReservation.findMany({
+        where: {
+          regle: { in: [...REGLES_AVEC_RENDEZ_VOUS] },
+          echueAt: null,
+          valideeAt: null,
+          reserveeJusquAt: { gte: maintenant, lte: horizon },
+          ...(curseur
+            ? {
+                OR: [
+                  { reserveeJusquAt: { gt: curseur.at } },
+                  { reserveeJusquAt: curseur.at, presentationId: { gt: curseur.id } },
+                ],
+              }
+            : {}),
+        },
+        select: { presentationId: true, reserveeJusquAt: true, rendezVousPrisAt: true },
+        orderBy: [{ reserveeJusquAt: "asc" }, { presentationId: "asc" }],
+        take: PAGE_ECHEANCES,
+      });
       if (lignes.length === 0) break;
       const presentations = await prisma.presentationEntreprise.findMany({
         where: { id: { in: lignes.map((l) => l.presentationId) }, statut: "reservee" },
@@ -2102,6 +2121,10 @@ async function etapeReservationsSansRendezVous(
           maintenant,
         });
         if (parti) bilan.reservationsBientotEchues += 1;
+        // Point des 10 jours à l'APPORTEUR (éteint par défaut) : une seule fois, sur deux passages
+        // (clé stable + `dejaEnvoye`). N'écrit rien à Williams en plus : l'alerte ci-dessus reste.
+        // Pas si un rendez-vous est déjà pris (pas encore tenu) : « aucun rendez-vous » serait faux.
+        if (!l.rendezVousPrisAt) await envoyerRappelDixJours(p.id);
       }
       if (lignes.length < PAGE_ECHEANCES) break;
       const der = lignes[lignes.length - 1]!;
@@ -2316,6 +2339,8 @@ async function traiterUneReservationEchue(
     if (echue) {
       bilan.reservationsEchues += 1;
       await alerterReservationEchue(p.id, p.denomination, l.reserveeJusquAt, maintenant);
+      // « La réservation est terminée. Ce n'est jamais un manquement. » (éteint par défaut ; une fois).
+      await envoyerFinReservation(p.id);
     }
   } catch (err) {
     if (!(err instanceof Annule)) throw err;
@@ -2344,7 +2369,7 @@ async function alerterReservationEchue(
 async function rattraperAlertesEchues(maintenant: Date): Promise<void> {
   const lignes = await prisma.presentationReservation.findMany({
     where: {
-      regle: "rendez_vous",
+      regle: { in: [...REGLES_AVEC_RENDEZ_VOUS] },
       valideeAt: null,
       echueAt: { gte: ajouterJours(maintenant, -RATTRAPAGE_ALERTE_ECHUE_JOURS), lte: maintenant },
     },
@@ -2364,7 +2389,11 @@ async function rattraperAlertesEchues(maintenant: Date): Promise<void> {
   const parId = new Map(presentations.map((p) => [p.id, p]));
   for (const l of lignes) {
     const p = parId.get(l.presentationId);
-    if (p) await alerterReservationEchue(p.id, p.denomination, l.reserveeJusquAt, maintenant);
+    if (p) {
+      await alerterReservationEchue(p.id, p.denomination, l.reserveeJusquAt, maintenant);
+      // Rattrapage de l'e-mail de fin (idempotent : clé stable + `dejaEnvoye`).
+      await envoyerFinReservation(p.id);
+    }
   }
 }
 

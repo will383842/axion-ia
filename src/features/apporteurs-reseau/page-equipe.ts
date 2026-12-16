@@ -31,7 +31,7 @@ import {
   controlerGroupesV2,
   schemaReponse,
 } from "@/lib/equipe/donnees";
-import { racineSlugPage } from "@/lib/equipe/regles";
+import { racineSlugPage, textesLibresContiennentFamille } from "@/lib/equipe/regles";
 import {
   Abandon,
   PHOTO_QUESTIONNAIRE_MAX_OCTETS,
@@ -119,6 +119,7 @@ const SELECTION_EXISTANT = {
   slug: true,
   status: true,
   category: true,
+  publishedAt: true,
   erasureRequestedAt: true,
   withdrawnAt: true,
   photoConsentAt: true,
@@ -216,6 +217,23 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
   if (!prenom.ok) {
     return refus("prenom", "Indiquez votre prénom seulement, sans votre nom de famille.");
   }
+  // E3 : aucun texte libre ne porte le nom de famille du dossier (le prénom est contrôlé ci-dessus). Le message
+  // ne cite jamais le nom.
+  const textesLibres = [
+    v.commun.presentation,
+    v.commun.intitule,
+    v.commun.apport,
+    v.commun.presenteeComme,
+    ...Object.values(v.categorie),
+  ];
+  if (
+    textesLibresContiennentFamille(textesLibres, dossier.prenom, `${dossier.prenom} ${dossier.nom}`)
+  ) {
+    return refus(
+      "prenom",
+      "Votre nom de famille ne doit pas figurer dans vos textes : la page se présente à votre prénom seulement.",
+    );
+  }
   // Limites par apporteur et anti double clic : après la validation, avant tout effet.
   const parApporteur = await checkRateLimit(`apporteur-page-equipe:id:${dossier.id}`, {
     limit: DEMANDES_PAR_HEURE,
@@ -284,6 +302,8 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
         throw new Abandon("photo");
       }
 
+      // Les agents préparent la page : une nouvelle soumission attend la fin de leur passage.
+      if (existant?.status === "en_preparation") throw new Abandon("en_preparation");
       const publiee = existant?.status === "publie";
       let memberId = existant?.id ?? "";
       // Fiche déjà publiée retrouvée par l'empreinte de l'adresse, pas encore reliée : on la relie, sans toucher
@@ -296,16 +316,20 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
         if (lien.count !== 1) throw new Abandon("indisponible");
       }
       if (!existant || !publiee) {
-        const lieu = await resoudreLieu(t, v.commun.lieu);
+        const { communeNom, departementAPreciser, ...lieu } = await resoudreLieu(t, v.commun.lieu);
         const donnees = {
           status: statutApresEnvoi,
           firstName: prenom.prenom,
           jobTitle: v.commun.intitule,
           bioMd: v.commun.presentation,
           languages: v.commun.langues,
-          categoryAnswers: questionnaireV2
-            ? { commun: { presenteeComme: v.commun.presenteeComme }, categorie: v.categorie }
-            : { commun: { apport: v.commun.apport }, categorie: v.categorie },
+          categoryAnswers: {
+            ...(questionnaireV2
+              ? { commun: { presenteeComme: v.commun.presenteeComme }, categorie: v.categorie }
+              : { commun: { apport: v.commun.apport }, categorie: v.categorie }),
+            // Remonté à la console « À valider » (bandeau « Département à préciser »), sans colonne nouvelle.
+            ...(departementAPreciser ? { lieu: { departementAPreciser: true } } : {}),
+          },
           questionnaireVersion: questionnaire,
           ...lieu,
           afficherVille: entree.afficherVille === true,
@@ -337,11 +361,27 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
             : {}),
         };
         if (existant) {
+          // B1 : tant que la page n'a JAMAIS été en ligne, l'adresse suit la case « Afficher ma ville » de la
+          // dernière demande (coché puis décoché ⇒ plus de ville dans l'URL). Une adresse déjà publiée est figée
+          // (D9/D10 : redirections). L'adresse actuelle est gardée si elle est déjà la bonne (racine ou racine-N).
+          if (existant.publishedAt === null) {
+            const racine =
+              racineSlugPage(prenom.prenom, {
+                ville: communeNom ?? null,
+                codeDepartement: lieu.departmentCode,
+                afficherVille: entree.afficherVille === true,
+              }) ?? "collaborateur";
+            const dejaBonne =
+              existant.slug === racine ||
+              (existant.slug.startsWith(`${racine}-`) &&
+                /^\d+$/.test(existant.slug.slice(racine.length + 1)));
+            if (!dejaBonne) Object.assign(donnees, { slug: await premierSlugLibre(t, racine) });
+          }
           const r = await t.teamMember.updateMany({
             where: {
               id: existant.id,
               erasureRequestedAt: null,
-              status: { not: "publie" },
+              status: { notIn: ["publie", "en_preparation"] },
               // Une fiche retrouvée par l'empreinte ne doit pas être prise à un autre dossier entre-temps.
               OR: [{ apporteurReseauId: null }, { apporteurReseauId: dossier.id }],
             },
@@ -349,7 +389,7 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
           });
           if (r.count !== 1) throw new Abandon("indisponible");
         } else {
-          const villeDuLieu = lieu.citySlug ? lieu.locationLabel.replace(/\s*\(.*\)$/, "") : null;
+          const villeDuLieu = communeNom ?? null;
           const nouveauSlug = await premierSlugLibre(
             t,
             racineSlugPage(prenom.prenom, {
@@ -490,6 +530,12 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
     }
   } catch (e) {
     if (e instanceof Abandon) {
+      if (e.message === "en_preparation") {
+        return refus(
+          "indisponible",
+          "Votre page est en cours de préparation : vous pourrez la modifier dans un instant.",
+        );
+      }
       return e.message === "photo"
         ? refus("photo", "Ajoutez votre photo : elle est nécessaire pour votre page.")
         : refus("indisponible", MESSAGE_PAGE_INDISPONIBLE);

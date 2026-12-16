@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const DOMONT_COPY: VilleCopy = {
   pitchFr:
-    "Domont, commune résidentielle du Val-d'Oise (95) en Pays de France, 20 km au nord de Paris. Tissu TPE artisans BTP, commerçants de centre-bourg, PME de services, professions libérales et indépendants. Axion-IA opère sur l'ensemble des activités professionnelles locales du nord du Val-d'Oise.",
+    "Domont, commune résidentielle du Val-d'Oise (95) en Pays de France, 20 km au nord de Paris. Tissu TPE artisans BTP, commerçants de centre-bourg, PME de services, professions libérales et indépendants. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du nord du Val-d'Oise.",
   pitchEn:
-    "Domont, commune résidentielle du Val-d'Oise (95) en Pays de France, 20 km au nord de Paris. Tissu TPE artisans BTP, commerçants de centre-bourg, PME de services, professions libérales et indépendants. Axion-IA opère sur l'ensemble des activités professionnelles locales du nord du Val-d'Oise.",
+    "Domont, commune résidentielle du Val-d'Oise (95) en Pays de France, 20 km au nord de Paris. Tissu TPE artisans BTP, commerçants de centre-bourg, PME de services, professions libérales et indépendants. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du nord du Val-d'Oise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Domont (95). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, PME de services, professions libérales et indépendants du Pays de France et nord Val-d'Oise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Domont (95). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, PME de services, professions libérales et indépendants du Pays de France et nord Val-d'Oise. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Domont (95). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, PME de services, professions libérales et indépendants du Pays de France et nord Val-d'Oise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Domont (95). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, PME de services, professions libérales et indépendants du Pays de France et nord Val-d'Oise. Audit sur place sur mesure.",
   seoHook: "artisanat rénovation & commerce centre-bourg",
   ecosystemFr:
     "Domont est une commune résidentielle du nord du Val-d'Oise, en lisière de la forêt de Montmorency, bien desservie par le Transilien H vers Paris. Son tissu économique comprend TPE artisans BTP, commerces de centre-bourg, PME de services, professions libérales et indépendants. Proximité avec Montmorency, Ezanville et Bouffémont.",
@@ -48,8 +48,8 @@ export const DOMONT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Domont dans le Val-d'Oise ?",
-      a: "Oui, Axion-IA intervient à Domont et dans tout le nord du Val-d'Oise (Montmorency, Ezanville, Bouffémont, Montlignon, Saint-Brice-sous-Forêt). Nos consultants se déplacent sur site ou en visio.",
+      q: "Axion-IA.com intervient-il à Domont dans le Val-d'Oise ?",
+      a: "Oui, Axion-IA.com intervient à Domont et dans tout le nord du Val-d'Oise (Montmorency, Ezanville, Bouffémont, Montlignon, Saint-Brice-sous-Forêt). Nos consultants se déplacent sur site ou en visio.",
     },
     {
       q: "Quel est le prix d'un audit IA à Domont ?",

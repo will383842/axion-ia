@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MAROLLES_EN_HUREPOIX_COPY: VilleCopy = {
   pitchFr:
-    "Marolles-en-Hurepoix (91), commune résidentielle du Hurepoix en Essonne, est située à 33 km au sud de Paris. Tissu TPE artisanales, commerces de proximité, PME tertiaires, professions libérales, indépendants. Axion-IA y déploie son expertise pour toutes les organisations du sud-Essonne.",
+    "Marolles-en-Hurepoix (91), commune résidentielle du Hurepoix en Essonne, est située à 33 km au sud de Paris. Tissu TPE artisanales, commerces de proximité, PME tertiaires, professions libérales, indépendants. Axion-IA.com y déploie son expertise pour toutes les organisations du sud-Essonne.",
   pitchEn:
-    "Marolles-en-Hurepoix (91), commune résidentielle du Hurepoix en Essonne, est située à 33 km au sud de Paris. Tissu TPE artisanales, commerces de proximité, PME tertiaires, professions libérales, indépendants. Axion-IA y déploie son expertise pour toutes les organisations du sud-Essonne.",
+    "Marolles-en-Hurepoix (91), commune résidentielle du Hurepoix en Essonne, est située à 33 km au sud de Paris. Tissu TPE artisanales, commerces de proximité, PME tertiaires, professions libérales, indépendants. Axion-IA.com y déploie son expertise pour toutes les organisations du sud-Essonne.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marolles-en-Hurepoix (91). Nous accompagnons tous types d'activités : TPE artisanales, commerces de proximité, PME tertiaires, professions libérales, indépendants et services aux entreprises du Hurepoix.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marolles-en-Hurepoix (91). Nous accompagnons tous types d'activités : TPE artisanales, commerces de proximité, PME tertiaires, professions libérales, indépendants et services aux entreprises du Hurepoix.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marolles-en-Hurepoix (91). Nous accompagnons tous types d'activités : TPE artisanales, commerces de proximité, PME tertiaires, professions libérales, indépendants et services aux entreprises du Hurepoix.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marolles-en-Hurepoix (91). Nous accompagnons tous types d'activités : TPE artisanales, commerces de proximité, PME tertiaires, professions libérales, indépendants et services aux entreprises du Hurepoix.",
   seoHook: "artisanat commerce & tertiaires sud-essonne",
   ecosystemFr:
     "Marolles-en-Hurepoix est une commune résidentielle du Hurepoix (Essonne), à 33 km au sud de Paris. Tissu TPE artisanales, commerces de proximité, PME tertiaires, professions libérales. Bassin d'emploi élargi vers Brétigny-sur-Orge, Arpajon et Évry-Courcouronnes.",
@@ -48,8 +48,8 @@ export const MAROLLES_EN_HUREPOIX_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Marolles-en-Hurepoix ?",
-      a: "Oui, Axion-IA intervient à Marolles-en-Hurepoix et tout le Hurepoix (Brétigny-sur-Orge, Arpajon, La Ville-du-Bois, Linas). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Marolles-en-Hurepoix ?",
+      a: "Oui, Axion-IA.com intervient à Marolles-en-Hurepoix et tout le Hurepoix (Brétigny-sur-Orge, Arpajon, La Ville-du-Bois, Linas). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services pour les TPE et artisans marollais ?",
@@ -64,7 +64,7 @@ export const MAROLLES_EN_HUREPOIX_COPY: VilleCopy = {
       a: "Oui, implémentation IA pour PME tertiaires du sud-Essonne depuis Marolles : CRM augmentés, classification documents, automatisations workflow. Tarifs publics, ROI chiffré contractuel.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Marolles-en-Hurepoix ?",
+      q: "Comment se déroule une mission Axion-IA.com à Marolles-en-Hurepoix ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

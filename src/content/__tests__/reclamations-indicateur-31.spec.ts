@@ -232,7 +232,7 @@ describe("off.31 — voies de recours externes publiées", () => {
         section(REC_FR, "Voies de recours externes"),
       ),
       // Entrée « /conditions-generales → Particulier — médiation de la consommation » RETIRÉE
-      // (CGV v3) : Axion-IA contracte exclusivement avec des professionnels (art. 2.2) et le texte
+      // (CGV v3) : Axion-IA contracte avec des professionnels, associations, organisations et collectivités (art. 2.2) et le texte
       // ne porte plus de section de médiation de la consommation ; l'art. 59.3 organise une
       // médiation conventionnelle entre professionnels, sans rapport avec l'adhésion à un
       // médiateur de la consommation que cette comparaison vérifie.

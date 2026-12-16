@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PRADES_COPY: VilleCopy = {
   pitchFr:
-    "Prades (66), sous-préfecture des Pyrénées-Orientales au pied du Canigou et ville du festival Pablo Casals, est le bourg-centre du Conflent. Tissu TPE artisans, PME services, commerces, agriculture de montagne, tourisme nature et culturel. Axion-IA y travaille avec les organisations du territoire du Conflent.",
+    "Prades (66), sous-préfecture des Pyrénées-Orientales au pied du Canigou et ville du festival Pablo Casals, est le bourg-centre du Conflent. Tissu TPE artisans, PME services, commerces, agriculture de montagne, tourisme nature et culturel. Axion-IA.com y travaille avec les organisations du territoire du Conflent.",
   pitchEn:
-    "Prades (66), sous-préfecture des Pyrénées-Orientales au pied du Canigou et ville du festival Pablo Casals, est le bourg-centre du Conflent. Tissu TPE artisans, PME services, commerces, agriculture de montagne, tourisme nature et culturel. Axion-IA y travaille avec les organisations du territoire du Conflent.",
+    "Prades (66), sous-préfecture des Pyrénées-Orientales au pied du Canigou et ville du festival Pablo Casals, est le bourg-centre du Conflent. Tissu TPE artisans, PME services, commerces, agriculture de montagne, tourisme nature et culturel. Axion-IA.com y travaille avec les organisations du territoire du Conflent.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Prades (66). Nous accompagnons tous types d'activités : TPE artisans, PME services et santé, commerçants, agriculteurs de montagne, acteurs du tourisme Canigou, indépendants et professions libérales du Conflent.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Prades (66). Nous accompagnons tous types d'activités : TPE artisans, PME services et santé, commerçants, agriculteurs de montagne, acteurs du tourisme Canigou, indépendants et professions libérales du Conflent.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Prades (66). Nous accompagnons tous types d'activités : TPE artisans, PME services et santé, commerçants, agriculteurs de montagne, acteurs du tourisme Canigou, indépendants et professions libérales du Conflent.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Prades (66). Nous accompagnons tous types d'activités : TPE artisans, PME services et santé, commerçants, agriculteurs de montagne, acteurs du tourisme Canigou, indépendants et professions libérales du Conflent.",
   seoHook: "services professions & tourisme nature",
   ecosystemFr:
     "Prades est la sous-préfecture du Conflent, au pied du massif du Canigou (montagne sacrée des Catalans). Festival Pablo Casals de renommée internationale. Bourg-centre de services : santé (hôpital), commerces, professions libérales. Agriculture de montagne, arboriculture, tourisme vert et culturel.",
@@ -48,8 +48,8 @@ export const PRADES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Prades et dans le Conflent ?",
-      a: "Oui, Axion-IA intervient à Prades et dans tout le Conflent (Villefranche-de-Conflent, Ille-sur-Têt, Vernet-les-Bains, Mosset). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Prades et dans le Conflent ?",
+      a: "Oui, Axion-IA.com intervient à Prades et dans tout le Conflent (Villefranche-de-Conflent, Ille-sur-Têt, Vernet-les-Bains, Mosset). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les professionnels de santé et services ?",

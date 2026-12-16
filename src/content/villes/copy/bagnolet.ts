@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BAGNOLET_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Bagnolet, commune de Seine-Saint-Denis aux portes est de Paris, reliée par la ligne 3 et le périphérique (porte de Bagnolet). Services aux entreprises, industries créatives, commerce, BTP et logistique urbaine : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Bagnolet, commune de Seine-Saint-Denis aux portes est de Paris, reliée par la ligne 3 et le périphérique (porte de Bagnolet). Services aux entreprises, industries créatives, commerce, BTP et logistique urbaine : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
   pitchEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Bagnolet, commune de Seine-Saint-Denis aux portes est de Paris, reliée par la ligne 3 et le périphérique (porte de Bagnolet). Services aux entreprises, industries créatives, commerce, BTP et logistique urbaine : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Bagnolet, commune de Seine-Saint-Denis aux portes est de Paris, reliée par la ligne 3 et le périphérique (porte de Bagnolet). Services aux entreprises, industries créatives, commerce, BTP et logistique urbaine : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bagnolet auprès des TPE et PME en priorité, des PME ensuite. Nous ciblons le tissu urbain de l'est parisien : services aux entreprises, industries créatives et audiovisuel, commerce, BTP et logistique urbaine. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site, vos équipes restant autonomes.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bagnolet auprès des TPE et PME en priorité, des PME ensuite. Nous ciblons le tissu urbain de l'est parisien : services aux entreprises, industries créatives et audiovisuel, commerce, BTP et logistique urbaine. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site, vos équipes restant autonomes.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bagnolet auprès des TPE et PME en priorité, des PME ensuite. Nous ciblons le tissu urbain de l'est parisien : services aux entreprises, industries créatives et audiovisuel, commerce, BTP et logistique urbaine. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site, vos équipes restant autonomes.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bagnolet auprès des TPE et PME en priorité, des PME ensuite. Nous ciblons le tissu urbain de l'est parisien : services aux entreprises, industries créatives et audiovisuel, commerce, BTP et logistique urbaine. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site, vos équipes restant autonomes.",
   seoHook: "créatif & tertiaire est parisien",
   ecosystemFr:
     "Bagnolet, en Seine-Saint-Denis aux portes est de Paris, est une commune urbaine dense raccordée par la ligne 3 (Gallieni) et la porte de Bagnolet. Autour du pôle d'échanges et des zones d'activités, le tissu de TPE et PME mêle services aux entreprises, industries créatives et audiovisuel, commerce, BTP et logistique urbaine, dans un secteur en pleine recomposition aux côtés de Montreuil et Pantin.",
@@ -53,7 +53,7 @@ export const BAGNOLET_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Bagnolet (93170) tient la porte est de Paris : terminus de la ligne 3 à Gallieni, échangeur du périphérique et nouveau quartier d'affaires en formation le long de l'avenue Gallieni, autour de la Tour Gallièni (77 m, près de 2 000 postes) et du coworking Morning Gallieni. La ville mêle une filière image, son et spectacle structurée par le Campus Fonderie de l'Image et le CFPTS/CFA SVA, un pôle commercial et hôtelier (Bel Est, Auchan, premier pôle hôtelier de l'est parisien) et un tissu dense de TPE et PME. Axion-IA y conçoit des sites web et plateformes SaaS augmentés par l'IA, pensés pour ces métiers créatifs, tertiaires et commerçants — code sur mesure, hébergement UE conforme au RGPD, zéro dépendance à un éditeur.",
+        hero: "Bagnolet (93170) tient la porte est de Paris : terminus de la ligne 3 à Gallieni, échangeur du périphérique et nouveau quartier d'affaires en formation le long de l'avenue Gallieni, autour de la Tour Gallièni (77 m, près de 2 000 postes) et du coworking Morning Gallieni. La ville mêle une filière image, son et spectacle structurée par le Campus Fonderie de l'Image et le CFPTS/CFA SVA, un pôle commercial et hôtelier (Bel Est, Auchan, premier pôle hôtelier de l'est parisien) et un tissu dense de TPE et PME. Axion-IA.com y conçoit des sites web et plateformes SaaS augmentés par l'IA, pensés pour ces métiers créatifs, tertiaires et commerçants — code sur mesure, hébergement UE conforme au RGPD, zéro dépendance à un éditeur.",
         whyHere: [
           "Filière image, son et spectacle : studios de post-production, agences de communication visuelle et acteurs de l'audiovisuel formés au Campus Fonderie de l'Image et au CFPTS/CFA SVA ont besoin de portfolios performants, de plateformes de diffusion vidéo et d'outils IA de tri, de transcription et de génération de visuels — c'est notre cœur de cible bagnoletais.",
           "Pôle Gallieni en pleine recomposition tertiaire : avec la Tour Gallièni, les projets de bureaux de l'avenue Gallieni (immeuble ~50 000 m² au 108, projet Novaxia 27 000 m², projet LIVE) et le coworking Morning Gallieni, les jeunes structures et scale-ups qui s'y installent réclament des sites corporate rapides et des SaaS métiers IA-native.",
@@ -131,15 +131,15 @@ export const BAGNOLET_COPY: VilleCopy = {
             a: "Oui. Nous intervenons sur site à Bagnolet, Montreuil, Pantin, Les Lilas et Romainville. Le kick-off et la recette se font dans vos locaux ; les itérations peuvent se faire à distance.",
           },
           {
-            q: "Sommes-nous dépendants d'Axion-IA après la livraison ?",
+            q: "Sommes-nous dépendants d'Axion-IA.com après la livraison ?",
             a: "Non. Vous gardez le code, les comptes d'hébergement et les modèles IA. Nous formons votre équipe bagnoletaise à administrer le site et les outils, documentation à l'appui. La solution est reprenable en interne ou par tout autre prestataire de l'est parisien, sans verrou éditeur.",
           },
         ],
         guarantees:
-          "Devis à partir de 24 à 48 h selon la complexité, tarifs publics et périmètre défini avant signature. Sites et plateformes hébergés dans l'Union européenne, conformes au RGPD et à l'AI Act dès la conception. Nous couvrons l'UX/UI, le mobile, l'e-commerce multi-CMS (WordPress, Shopify, Prestashop, Webflow ou code sur mesure) et l'IA embarquée. À la livraison, vous conservez le code, les accès et les modèles : votre équipe à Bagnolet reste autonome, sans dépendance à Axion-IA ni à un éditeur unique.",
+          "Devis à partir de 24 à 48 h selon la complexité, tarifs publics et périmètre défini avant signature. Sites et plateformes hébergés dans l'Union européenne, conformes au RGPD et à l'AI Act dès la conception. Nous couvrons l'UX/UI, le mobile, l'e-commerce multi-CMS (WordPress, Shopify, Prestashop, Webflow ou code sur mesure) et l'IA embarquée. À la livraison, vous conservez le code, les accès et les modèles : votre équipe à Bagnolet reste autonome, sans dépendance à Axion-IA.com ni à un éditeur unique.",
       },
       en: {
-        hero: "Bagnolet (93170) holds the eastern gate of Paris: terminus of Line 3 at Gallieni, a ring-road interchange and an emerging business district forming along avenue Gallieni, around the Tour Gallièni (77 m, capacity for nearly 2,000 staff) and the Morning Gallieni coworking space. The town blends an image, sound and performing-arts cluster structured by the Campus Fonderie de l'Image and the CFPTS/CFA SVA, a retail and hospitality hub (Bel Est, Auchan, eastern Paris's leading hotel cluster) and a dense fabric of micro-businesses and SMEs. Axion-IA designs AI-augmented websites and SaaS platforms for these creative, tertiary and retail trades — custom code, EU hosting, GDPR compliant, no vendor lock-in.",
+        hero: "Bagnolet (93170) holds the eastern gate of Paris: terminus of Line 3 at Gallieni, a ring-road interchange and an emerging business district forming along avenue Gallieni, around the Tour Gallièni (77 m, capacity for nearly 2,000 staff) and the Morning Gallieni coworking space. The town blends an image, sound and performing-arts cluster structured by the Campus Fonderie de l'Image and the CFPTS/CFA SVA, a retail and hospitality hub (Bel Est, Auchan, eastern Paris's leading hotel cluster) and a dense fabric of micro-businesses and SMEs. Axion-IA.com designs AI-augmented websites and SaaS platforms for these creative, tertiary and retail trades — custom code, EU hosting, GDPR compliant, no vendor lock-in.",
         whyHere: [
           "Image, sound and performing-arts cluster: post-production studios, visual-communication agencies and audiovisual players trained at the Campus Fonderie de l'Image and the CFPTS/CFA SVA need fast portfolios, video-streaming platforms and AI tools for sorting, transcription and visual generation — our core Bagnolet target.",
           "Gallieni hub in tertiary recomposition: with the Tour Gallièni, the office projects on avenue Gallieni (~50,000 m² building at no. 108, Novaxia's 27,000 m² project, the LIVE project) and the Morning Gallieni coworking space, young firms and scale-ups moving in need fast corporate sites and AI-native business SaaS.",
@@ -214,23 +214,23 @@ export const BAGNOLET_COPY: VilleCopy = {
           },
           {
             q: "Do you work on site in Bagnolet and eastern Paris?",
-            a: "Yes. Axion-IA works anywhere in France, on site or remotely, including in Bagnolet, Montreuil, Pantin, Les Lilas and Romainville. Kick-off and acceptance happen at your premises; iterations can be remote.",
+            a: "Yes. Axion-IA.com works anywhere in France, on site or remotely, including in Bagnolet, Montreuil, Pantin, Les Lilas and Romainville. Kick-off and acceptance happen at your premises; iterations can be remote.",
           },
           {
-            q: "Are we dependent on Axion-IA after delivery?",
+            q: "Are we dependent on Axion-IA.com after delivery?",
             a: "No. You keep the code, the hosting accounts and the AI models. We train your Bagnolet team to run the site and the tools, with documentation. The solution can be taken over in-house or by any other eastern-Paris provider, with no vendor lock-in.",
           },
         ],
         guarantees:
-          "Quote from 24 to 48 hours depending on complexity, public pricing and scope defined before signature. Sites and platforms hosted in the European Union, GDPR and AI Act compliant by design. We cover UX/UI, mobile, multi-CMS e-commerce (WordPress, Shopify, Prestashop, Webflow or custom code) and embedded AI. On delivery you keep the code, the accesses and the models: your Bagnolet team stays autonomous, with no dependency on Axion-IA or a single vendor.",
+          "Quote from 24 to 48 hours depending on complexity, public pricing and scope defined before signature. Sites and platforms hosted in the European Union, GDPR and AI Act compliant by design. We cover UX/UI, mobile, multi-CMS e-commerce (WordPress, Shopify, Prestashop, Webflow or custom code) and embedded AI. On delivery you keep the code, the accesses and the models: your Bagnolet team stays autonomous, with no dependency on Axion-IA.com or a single vendor.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bagnolet ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Bagnolet et de l'est parisien. Nous intervenons partout en France, sur place ou à distance, et travaillons aussi en visio. Tarifs publics.",
+      q: "Axion-IA.com intervient-il à Bagnolet ?",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME de Bagnolet et de l'est parisien. Nous intervenons partout en France, sur place ou à distance, et travaillons aussi en visio. Tarifs publics.",
     },
     {
       q: "Quels gains IA pour un studio créatif ou une agence bagnoletaise ?",

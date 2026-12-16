@@ -5,12 +5,12 @@ import { cn } from "@/lib/utils";
 import { SERVICES, serviceOfficial, type ServiceId } from "@/content/services";
 
 /**
- * Bandeau « parcours » — la phrase de positionnement Axion-IA, portée à
+ * Bandeau « parcours » — la phrase de positionnement Axion-IA.com, portée à
  * l'identique en tête des 5 pages hubs de service.
  *
  * Pourquoi ce composant (audit positionnement Will, 2026-07-28) :
  * les 5 hubs racontaient cinq histoires séparées. Un dirigeant qui atterrissait
- * sur /formations ne pouvait pas deviner qu'Axion-IA déploie aussi en
+ * sur /formations ne pouvait pas deviner qu'Axion-IA.com déploie aussi en
  * production ; celui qui atterrissait sur /implementation ne savait pas qu'il
  * pouvait tester à moindre risque par une journée de formation. Chaque page
  * vendait UNE prestation au lieu de vendre LA compétence.
@@ -29,7 +29,7 @@ import { SERVICES, serviceOfficial, type ServiceId } from "@/content/services";
  *      `/un-a-un` et `/sites-web-augmentes` (les 2 hubs les moins liés du site
  *      lors de l'audit : 16 et 15 fichiers entrants, contre 37 pour `/audit`) ;
  *   3. AEO — les 5 noms officiels apparaissent ensemble sur chaque hub, ce qui
- *      aide les moteurs génératifs à consolider l'entité « services Axion-IA ».
+ *      aide les moteurs génératifs à consolider l'entité « services Axion-IA.com ».
  *
  * Contraintes tenues :
  *   • Server Component pur — zéro JS ajouté (budget First Load ≤ 75 KB gz).
@@ -91,14 +91,14 @@ export function ServiceJourneyBand({
                     // inutile pour le crawl, et confuse au clavier).
                     <span
                       aria-current="page"
-                      className="bg-terracotta/10 text-terracotta-deep rounded-full px-3 py-1 font-semibold"
+                      className="bg-terracotta/10 text-terracotta-deep inline-flex min-h-11 items-center rounded-full px-3 font-semibold"
                     >
                       {label}
                     </span>
                   ) : (
                     <Link
                       href={s.href as never}
-                      className="text-fg-soft hover:text-terracotta-deep hover:bg-terracotta/5 rounded-full px-3 py-1 underline-offset-4 transition hover:underline"
+                      className="text-fg-soft hover:text-terracotta-deep hover:bg-terracotta/5 inline-flex min-h-11 items-center rounded-full px-3 underline-offset-4 transition hover:underline"
                     >
                       {label}
                     </Link>
@@ -113,7 +113,7 @@ export function ServiceJourneyBand({
             Vous ne savez pas par où commencer ?{" "}
             <Link
               href="/journee-ia"
-              className="text-terracotta font-semibold underline underline-offset-4"
+              className="text-terracotta inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
             >
               Audit IA le matin, formation de vos équipes l’après-midi : la Journée IA
             </Link>

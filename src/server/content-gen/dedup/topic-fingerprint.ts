@@ -84,7 +84,10 @@ function projectEmbeddingToSimHash64(embedding: readonly number[]): string {
  *   (NE PAS utiliser en prod : ne capture pas la sémantique).
  * - Erreur réseau / Voyage down → null (fail-soft, pas de blocage dedup).
  */
-export async function computeTopicFingerprint(text: string): Promise<string | null> {
+export async function computeTopicFingerprint(
+  text: string,
+  options: { readonly jobId?: string } = {},
+): Promise<string | null> {
   if (process.env["VOYAGE_AI_FINGERPRINT_FALLBACK"] === "true") {
     const hash = createHash("sha256").update(text.trim().toLowerCase()).digest("hex");
     return hash.slice(0, 16);
@@ -92,6 +95,14 @@ export async function computeTopicFingerprint(text: string): Promise<string | nu
   try {
     const { generateEmbedding } = await import("@/lib/knowledge/embeddings");
     const emb = await generateEmbedding(text);
+    // Constat 5 — l'embedding réel est payant : inscrit au registre (fail-soft, jamais bloquant).
+    const { inscrireCoutEmbedding } = await import("../lib/couts-tiers");
+    await inscrireCoutEmbedding({
+      ...(options.jobId ? { jobId: options.jobId } : {}),
+      model: emb.model,
+      modelVersion: emb.modelVersion,
+      tokensUsed: emb.tokensUsed,
+    });
     // Embedding stub (sans VOYAGE_API_KEY) = non sémantique → pas de fingerprint.
     if (emb.modelVersion.endsWith("-stub")) return null;
     if (!emb.embedding || emb.embedding.length === 0) return null;

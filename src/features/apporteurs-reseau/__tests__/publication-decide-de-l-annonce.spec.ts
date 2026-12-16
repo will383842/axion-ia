@@ -2,10 +2,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
+  role: "super_admin" as string,
   publier: vi.fn(async (..._a: unknown[]) => ({ ok: true as const })),
   journal: vi.fn(async (..._a: unknown[]) => ({})),
 }));
-vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "adm-1", role: "admin" } }) }));
+vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "adm-1", role: h.role } }) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({
   redirect: (u: string) => {
@@ -45,6 +46,7 @@ const lancer = (p: Promise<unknown>) =>
 
 beforeEach(() => {
   vi.clearAllMocks();
+  h.role = "super_admin";
   process.env.APPORTEUR_CHALLENGES_CONSOLE_ENABLED = "true";
   process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED = "true";
   process.env.APPORTEUR_CHALLENGES_ANNONCE_ENABLED = "true";
@@ -83,5 +85,14 @@ describe("la publication décide de l'annonce", () => {
     delete process.env.APPORTEUR_CHALLENGES_ANNONCE_ENABLED;
     await lancer(publierChallengeAction(fd()));
     expect(h.publier).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("un admin ne décide pas de l'annonce", () => {
+  it("admin : publication refusée « role », aucune écriture, aucune trace", async () => {
+    h.role = "admin";
+    expect(await lancer(publierChallengeAction(fd({ case5: "oui" })))).toContain("erreur=role");
+    expect(h.publier).not.toHaveBeenCalled();
+    expect(h.journal).not.toHaveBeenCalled();
   });
 });

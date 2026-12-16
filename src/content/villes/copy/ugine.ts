@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const UGINE_COPY: VilleCopy = {
   pitchFr:
-    "Ugine (73), commune de la vallée d'Arly en Savoie entre Albertville et Annecy, est historiquement marquée par l'industrie métallurgique des aciers spéciaux. Tissu métallurgie aciers spéciaux, industrie mécanique, TPE artisanat, commerces vallée d'Arly, services aux entreprises. Axion-IA y travaille avec les organisations du territoire.",
+    "Ugine (73), commune de la vallée d'Arly en Savoie entre Albertville et Annecy, est historiquement marquée par l'industrie métallurgique des aciers spéciaux. Tissu métallurgie aciers spéciaux, industrie mécanique, TPE artisanat, commerces vallée d'Arly, services aux entreprises. Axion-IA.com y travaille avec les organisations du territoire.",
   pitchEn:
-    "Ugine (73), commune de la vallée d'Arly en Savoie entre Albertville et Annecy, est historiquement marquée par l'industrie métallurgique des aciers spéciaux. Tissu métallurgie aciers spéciaux, industrie mécanique, TPE artisanat, commerces vallée d'Arly, services aux entreprises. Axion-IA y travaille avec les organisations du territoire.",
+    "Ugine (73), commune de la vallée d'Arly en Savoie entre Albertville et Annecy, est historiquement marquée par l'industrie métallurgique des aciers spéciaux. Tissu métallurgie aciers spéciaux, industrie mécanique, TPE artisanat, commerces vallée d'Arly, services aux entreprises. Axion-IA.com y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ugine (73). Nous accompagnons TPE et PME de la vallée d'Arly : industriels métallurgie et aciers spéciaux, entreprises mécanique de précision, artisans, commerçants, services aux entreprises et indépendants du bassin Albertville-Annecy.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ugine (73). Nous accompagnons TPE et PME de la vallée d'Arly : industriels métallurgie et aciers spéciaux, entreprises mécanique de précision, artisans, commerçants, services aux entreprises et indépendants du bassin Albertville-Annecy.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ugine (73). Nous accompagnons TPE et PME de la vallée d'Arly : industriels métallurgie et aciers spéciaux, entreprises mécanique de précision, artisans, commerçants, services aux entreprises et indépendants du bassin Albertville-Annecy.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ugine (73). Nous accompagnons TPE et PME de la vallée d'Arly : industriels métallurgie et aciers spéciaux, entreprises mécanique de précision, artisans, commerçants, services aux entreprises et indépendants du bassin Albertville-Annecy.",
   seoHook: "métallurgie aciers & industrie mécanique",
   ecosystemFr:
     "Ugine est une commune industrielle de la vallée d'Arly (7 150 habitants), positionnée entre Albertville et Annecy en Savoie. Historiquement marquée par la métallurgie des aciers spéciaux (tradition sidérurgique alpine), elle conserve un tissu industriel mécanique significatif. Commerces de vallée, TPE artisanat et services aux entreprises complètent l'économie locale, à la croisée des bassins d'emploi d'Albertville et d'Annecy.",
@@ -48,8 +48,8 @@ export const UGINE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Ugine et dans la vallée d'Arly ?",
-      a: "Oui, Axion-IA intervient à Ugine et dans toute la vallée d'Arly (Albertville, Flumet, Megève, Mercury, Grignon). Couverture étendue bassin Albertville-Annecy incluant les communes industrielles et touristiques.",
+      q: "Axion-IA.com intervient-il à Ugine et dans la vallée d'Arly ?",
+      a: "Oui, Axion-IA.com intervient à Ugine et dans toute la vallée d'Arly (Albertville, Flumet, Megève, Mercury, Grignon). Couverture étendue bassin Albertville-Annecy incluant les communes industrielles et touristiques.",
     },
     {
       q: "Travaillez-vous avec les industriels métallurgie et aciers spéciaux ?",

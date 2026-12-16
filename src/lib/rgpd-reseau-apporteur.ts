@@ -95,6 +95,28 @@ export interface ExportReseauApporteur {
       readonly decision: string;
       readonly revoirLe: Date | null;
     }>;
+    /** Historique de SES photos d'équipe (A0-01) : métadonnées seulement, jamais le fichier ni son chemin. */
+    readonly photos?: ReadonlyArray<{
+      readonly id: string;
+      readonly etat: string;
+      readonly origine: string;
+      readonly creeLe: Date;
+      readonly publieeLe: Date | null;
+      readonly retireeLe: Date | null;
+    }>;
+    /**
+     * Ses changements d'adresse e-mail (plan 2026-12-12) : date, origine, état, adresses MASQUÉES (`n***@domaine`),
+     * appareil. Jamais l'empreinte d'IP. Ligne neutralisée par l'effacement : masques « [effacé] ».
+     */
+    readonly changementsEmail?: ReadonlyArray<{
+      readonly le: Date;
+      readonly origine: string;
+      readonly statut: string;
+      readonly ancienne: string;
+      readonly nouvelle: string;
+      readonly confirmeLe: Date | null;
+      readonly appareil: string | null;
+    }>;
     /** Historique des connexions à son espace (date, événement, appareil…). Jamais l'empreinte d'IP. */
     readonly connexions?: ReadonlyArray<{
       readonly le: Date;
@@ -119,6 +141,10 @@ export interface ExportReseauApporteur {
   readonly presenteePar: ReadonlyArray<{
     readonly entreprise: string;
     readonly nom: string;
+    /** Prénom, nom de famille et adresse séparés (déclarations d'après le 2026-12-10), sinon `null`. */
+    readonly prenom: string | null;
+    readonly nomFamille: string | null;
+    readonly adresse: string | null;
     readonly fonction: string | null;
     readonly telephone: string | null;
     readonly presenteeLe: Date;
@@ -144,34 +170,38 @@ function preuveDeSignature(json: unknown): PreuveSignatureExport | null {
   };
 }
 
+/** Ce qu'on lit de la fiche, que la personne soit retrouvée par son adresse ou par une ancienne adresse. */
+const SELECTION_FICHE = {
+  id: true,
+  prenom: true,
+  nom: true,
+  email: true,
+  telephone: true,
+  iban: true,
+  noteInterne: true,
+  signatureApporteur: true,
+  siren: true,
+  denomination: true,
+  adresse: true,
+  statut: true,
+  regimeTva: true,
+  signeParApporteurAt: true,
+  signeParSocieteAt: true,
+} as const;
+
 export async function exporterReseauApporteurPour(email: string): Promise<ExportReseauApporteur> {
   const empreinte = hashEmailForLookup(email);
   if (!empreinte)
     return { apporteur: null, presenteePar: [], pageBrouillon: null, pageRefus: null };
-  const [a, presentee] = await Promise.all([
+  const [aParAdresse, presentee] = await Promise.all([
     prisma.apporteurReseau.findUnique({
       where: { emailHash: empreinte },
-      select: {
-        id: true,
-        prenom: true,
-        nom: true,
-        email: true,
-        telephone: true,
-        iban: true,
-        noteInterne: true,
-        signatureApporteur: true,
-        siren: true,
-        denomination: true,
-        adresse: true,
-        statut: true,
-        regimeTva: true,
-        signeParApporteurAt: true,
-        signeParSocieteAt: true,
-      },
+      select: SELECTION_FICHE,
     }),
     prisma.presentationEntreprise.findMany({
       where: { personneEmailHash: empreinte },
       select: {
+        id: true,
         denomination: true,
         personneNom: true,
         personneFonction: true,
@@ -181,6 +211,36 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
       },
     }),
   ]);
+  // Jamais de repli par une adresse d'HISTORIQUE (correction de la PR 3592) : l'ancienne adresse d'un apporteur, ou
+  // la nouvelle d'un changement remis en arrière, peut être celle d'un TIERS (pirate) ; un export en libre-service
+  // lui livrerait l'IBAN, le téléphone et la note interne de l'apporteur. Seule l'adresse que la fiche porte
+  // ACTUELLEMENT ouvre l'export ; pour une adresse d'historique, la voie est manuelle (script d'administration, avec
+  // vérification d'identité).
+  const a = aParAdresse;
+  // Prénom, nom de famille et adresse des déclarations d'après le 2026-12-10 (table absente : rien).
+  const coordonnees = new Map<
+    string,
+    { prenom: string | null; nomFamille: string | null; adresse: string | null }
+  >();
+  try {
+    const lignes = await prisma.presentationCoordonnees.findMany({
+      where: { presentationId: { in: presentee.map((p) => p.id) } },
+      select: {
+        presentationId: true,
+        personnePrenom: true,
+        personneNomFamille: true,
+        adresse: true,
+      },
+    });
+    for (const l of lignes)
+      coordonnees.set(l.presentationId, {
+        prenom: decryptPii(l.personnePrenom),
+        nomFamille: decryptPii(l.personneNomFamille),
+        adresse: decryptPii(l.adresse),
+      });
+  } catch (err) {
+    if (!estTableAbsente(err)) throw err;
+  }
   const pieces = a
     ? await prisma.pieceApporteur.findMany({
         where: { apporteurId: a.id },
@@ -235,6 +295,36 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
         throw e;
       })
     : [];
+  // Photos d'équipe (A0-01) : filtrées par SON identifiant d'apporteur (jamais une autre personne), métadonnées seulement.
+  // Table pas encore migrée (fenêtre app/worker) : liste vide.
+  // `apporteurId` est nullable (photo de « reprise » portée par sa seule fiche) : on lit aussi les photos de SES fiches.
+  const photos = a
+    ? await Promise.resolve(
+        prisma.teamMember.findMany({
+          where: { apporteurReseauId: a.id },
+          select: { id: true },
+        }),
+      )
+        .then((fiches) => fiches.map((f) => f.id))
+        .then((idsDesFiches) =>
+          prisma.teamMemberPhoto.findMany({
+            where: { OR: [{ apporteurId: a.id }, { memberId: { in: idsDesFiches } }] },
+            orderBy: { creeAt: "asc" },
+            select: {
+              id: true,
+              etat: true,
+              origine: true,
+              creeAt: true,
+              publieeAt: true,
+              retireeAt: true,
+            },
+          }),
+        )
+        .catch((e: unknown) => {
+          if (estTableAbsente(e)) return [];
+          throw e;
+        })
+    : [];
   // Historique des connexions (plan 2026-12-04, lot 7), SANS `ip_hash`. Table pas encore migrée : liste vide.
   const connexions = a
     ? await Promise.resolve(
@@ -254,6 +344,27 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
         }),
       ).catch((e: unknown) => {
         if (estTableAbsente(e)) return []; // table pas encore migrée (fenêtre app/worker)
+        throw e;
+      })
+    : [];
+  // Changements d'adresse e-mail (plan 2026-12-12) : lignes MASQUÉES seulement. Table pas encore migrée : liste vide.
+  const changementsEmail = a
+    ? await Promise.resolve(
+        prisma.apporteurChangementEmail.findMany({
+          where: { apporteurId: a.id },
+          orderBy: { demandeeAt: "asc" },
+          select: {
+            demandeeAt: true,
+            origine: true,
+            statut: true,
+            ancienMasque: true,
+            nouveauMasque: true,
+            confirmeeAt: true,
+            demandeNavigateur: true,
+          },
+        }),
+      ).catch((e: unknown) => {
+        if (estTableAbsente(e)) return [];
         throw e;
       })
     : [];
@@ -312,6 +423,14 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
     pageRefus: refus ? { refuseAt: refus.refuseAt, annuleAt: refus.annuleAt } : null,
     apporteur: a
       ? {
+          photos: photos.map((x) => ({
+            id: x.id,
+            etat: x.etat,
+            origine: x.origine,
+            creeLe: x.creeAt,
+            publieeLe: x.publieeAt,
+            retireeLe: x.retireeAt,
+          })),
           annoncesChallenge: annonces.map((x) => ({ issue: x.issue, creeLe: x.creeAt })),
           primesChallenge: primes.map((p) => ({
             statut: p.statut,
@@ -367,6 +486,15 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
             decision: x.decision,
             revoirLe: x.revoirLe,
           })),
+          changementsEmail: changementsEmail.map((c) => ({
+            le: c.demandeeAt,
+            origine: c.origine,
+            statut: c.statut,
+            ancienne: c.ancienMasque,
+            nouvelle: c.nouveauMasque,
+            confirmeLe: c.confirmeeAt,
+            appareil: c.demandeNavigateur,
+          })),
           connexions: connexions.map((c) => ({
             le: c.debutAt,
             evenement: c.evenement,
@@ -387,6 +515,9 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
     presenteePar: presentee.map((p) => ({
       entreprise: p.denomination,
       nom: decryptPii(p.personneNom) ?? "",
+      prenom: coordonnees.get(p.id)?.prenom ?? null,
+      nomFamille: coordonnees.get(p.id)?.nomFamille ?? null,
+      adresse: coordonnees.get(p.id)?.adresse ?? null,
       fonction: p.personneFonction,
       telephone: decryptPii(p.personneTelephone),
       presenteeLe: p.recueAt,

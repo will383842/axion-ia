@@ -43,13 +43,24 @@ describe("actions de retrait de la console", () => {
     expect(m.consentement).not.toHaveBeenCalled();
   });
 
+  it("l'effacement réel est refusé au rôle admin (super_admin seulement), sans accès base", async () => {
+    m.garde.mockResolvedValue({ userId: "adm", role: "admin" });
+    const r = await effacerCollaborateurDefinitivement(ID, "EFFACER");
+    expect(r.ok).toBe(false);
+    expect(m.effacer).not.toHaveBeenCalled();
+    // le retrait de consentement reste ouvert à l'admin
+    expect((await retirerConsentementCollaborateur(ID, "photo")).ok).toBe(true);
+  });
+
   it("identifiant non UUID et consentement inconnu sont refusés", async () => {
+    m.garde.mockResolvedValue({ userId: "adm", role: "super_admin" });
     expect((await effacerCollaborateurDefinitivement("1 OR 1=1", "EFFACER")).ok).toBe(false);
     expect((await retirerConsentementCollaborateur(ID, "tout")).ok).toBe(false);
     expect(m.effacer).not.toHaveBeenCalled();
   });
 
-  it("transmet l'acteur administrateur et la confirmation", async () => {
+  it("transmet l'acteur super_admin et la confirmation", async () => {
+    m.garde.mockResolvedValue({ userId: "adm", role: "super_admin" });
     await effacerCollaborateurDefinitivement(ID, "EFFACER", "2026-11-01");
     expect(m.effacer).toHaveBeenCalledWith({
       memberId: ID,

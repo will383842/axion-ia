@@ -863,6 +863,9 @@ export const CSS_HUB = `.hubm {
   outline-offset: -2px;
   background: rgba(255, 255, 255, 0.8);
 }
+.hubm .carte-sec .dot:focus-visible {
+  outline-color: var(--ivory);
+}
 .hubm .pt:hover,
 .hubm .pt:focus-within {
   z-index: 30;
@@ -2238,20 +2241,20 @@ export const CSS_HUB = `.hubm {
 .hubm .flt input:checked + label .mk {
   color: var(--ivory);
 }
-.hubm .flt input#f-tous:checked + label {
+.hubm .flt input[data-f="tous"]:checked + label {
   background: var(--ivory);
   color: var(--ink);
 }
-.hubm .flt input#f-spec:checked + label {
+.hubm .flt input[data-f="spec"]:checked + label {
   background: var(--r-spec);
 }
-.hubm .flt input#f-dev:checked + label {
+.hubm .flt input[data-f="dev"]:checked + label {
   background: var(--r-dev);
 }
-.hubm .flt input#f-rel:checked + label {
+.hubm .flt input[data-f="rel"]:checked + label {
   background: var(--r-rel);
 }
-.hubm .flt input#f-part:checked + label {
+.hubm .flt input[data-f="part"]:checked + label {
   background: var(--r-part);
 }
 .hubm .cmap {
@@ -2361,7 +2364,7 @@ export const CSS_HUB = `.hubm {
   place-items: center;
   border: 2px solid var(--ivory);
 }
-.hubm .carte-sec:not(:has(#f-tous:checked)) .cluster b {
+.hubm .carte-sec:not(:has([data-f="tous"]:checked)) .cluster b {
   display: none;
 }
 .hubm .fiche {
@@ -2379,29 +2382,29 @@ export const CSS_HUB = `.hubm {
 .hubm .cw:has(.pt:hover, .pt:focus-within) .fiche-demo {
   display: none;
 }
-.hubm .carte-sec:has(#f-spec:checked) .pt:not([data-role="spec"]),
-.hubm .carte-sec:has(#f-dev:checked) .pt:not([data-role="dev"]),
-.hubm .carte-sec:has(#f-rel:checked) .pt:not([data-role="rel"]),
-.hubm .carte-sec:has(#f-part:checked) .pt:not([data-role="part"]),
-.hubm .carte-sec:has(#f-spec:checked) .cluster,
-.hubm .carte-sec:has(#f-spec:checked) .lyl,
-.hubm .carte-sec:has(#f-part:checked) .cluster,
-.hubm .carte-sec:has(#f-part:checked) .lyl {
+.hubm .carte-sec:has([data-f="spec"]:checked) .pt:not([data-role="spec"]),
+.hubm .carte-sec:has([data-f="dev"]:checked) .pt:not([data-role="dev"]),
+.hubm .carte-sec:has([data-f="rel"]:checked) .pt:not([data-role="rel"]),
+.hubm .carte-sec:has([data-f="part"]:checked) .pt:not([data-role="part"]),
+.hubm .carte-sec:has([data-f="spec"]:checked) .cluster,
+.hubm .carte-sec:has([data-f="spec"]:checked) .lyl,
+.hubm .carte-sec:has([data-f="part"]:checked) .cluster,
+.hubm .carte-sec:has([data-f="part"]:checked) .lyl {
   opacity: 0.18;
 }
-.hubm .carte-sec:has(#f-spec:checked) .pt:not([data-role="spec"]) .fiche,
-.hubm .carte-sec:has(#f-dev:checked) .pt:not([data-role="dev"]) .fiche,
-.hubm .carte-sec:has(#f-rel:checked) .pt:not([data-role="rel"]) .fiche,
-.hubm .carte-sec:has(#f-part:checked) .pt:not([data-role="part"]) .fiche,
-.hubm .carte-sec:has(#f-dev:checked) .fiche-demo,
-.hubm .carte-sec:has(#f-rel:checked) .fiche-demo,
-.hubm .carte-sec:has(#f-part:checked) .fiche-demo {
+.hubm .carte-sec:has([data-f="spec"]:checked) .pt:not([data-role="spec"]) .fiche,
+.hubm .carte-sec:has([data-f="dev"]:checked) .pt:not([data-role="dev"]) .fiche,
+.hubm .carte-sec:has([data-f="rel"]:checked) .pt:not([data-role="rel"]) .fiche,
+.hubm .carte-sec:has([data-f="part"]:checked) .pt:not([data-role="part"]) .fiche,
+.hubm .carte-sec:has([data-f="dev"]:checked) .fiche-demo,
+.hubm .carte-sec:has([data-f="rel"]:checked) .fiche-demo,
+.hubm .carte-sec:has([data-f="part"]:checked) .fiche-demo {
   display: none;
 }
-.hubm .carte-sec:has(#f-spec:checked) .leg li:not(.r-spec),
-.hubm .carte-sec:has(#f-dev:checked) .leg li:not(.r-dev),
-.hubm .carte-sec:has(#f-rel:checked) .leg li:not(.r-rel),
-.hubm .carte-sec:has(#f-part:checked) .leg li:not(.r-part) {
+.hubm .carte-sec:has([data-f="spec"]:checked) .leg li:not(.r-spec),
+.hubm .carte-sec:has([data-f="dev"]:checked) .leg li:not(.r-dev),
+.hubm .carte-sec:has([data-f="rel"]:checked) .leg li:not(.r-rel),
+.hubm .carte-sec:has([data-f="part"]:checked) .leg li:not(.r-part) {
   opacity: 0.25;
 }
 .hubm .leg li {
@@ -3108,21 +3111,21 @@ export const CSS_HUB = `.hubm {
     left: auto;
   }
 }
-.hubm .carte-sec:not(:has(#f-tous:checked)) :is(.cluster, .lyl, .bulle2) {
+.hubm .carte-sec:not(:has([data-f="tous"]:checked)) :is(.cluster, .lyl, .bulle2) {
   display: none;
 }
-.hubm .carte-sec:has(#f-spec:checked) .pt.ly:not([data-role="spec"]),
-.hubm .carte-sec:has(#f-dev:checked) .pt.ly:not([data-role="dev"]),
-.hubm .carte-sec:has(#f-rel:checked) .pt.ly:not([data-role="rel"]),
-.hubm .carte-sec:has(#f-part:checked) .pt.ly:not([data-role="part"]) {
+.hubm .carte-sec:has([data-f="spec"]:checked) .pt.ly:not([data-role="spec"]),
+.hubm .carte-sec:has([data-f="dev"]:checked) .pt.ly:not([data-role="dev"]),
+.hubm .carte-sec:has([data-f="rel"]:checked) .pt.ly:not([data-role="rel"]),
+.hubm .carte-sec:has([data-f="part"]:checked) .pt.ly:not([data-role="part"]) {
   display: none;
 }
 .hubm .cw:has(.pt:not(.actif):hover, .pt:not(.actif):focus-within) .fiche-demo {
   display: none;
 }
 @media (max-width: 599px) {
-  .hubm .carte-sec:has(#f-dev:checked) .pt.ly[data-role="dev"],
-  .hubm .carte-sec:has(#f-rel:checked) .pt.ly[data-role="rel"] {
+  .hubm .carte-sec:has([data-f="dev"]:checked) .pt.ly[data-role="dev"],
+  .hubm .carte-sec:has([data-f="rel"]:checked) .pt.ly[data-role="rel"] {
     display: block;
   }
   .hubm .pt.actif .fiche,
@@ -3176,10 +3179,10 @@ export const CSS_HUB = `.hubm {
 .hubm .rc {
   transition: opacity 0.25s;
 }
-.hubm .carte-sec:has(#f-spec:checked) .rc:not([data-roles~="spec"]),
-.hubm .carte-sec:has(#f-dev:checked) .rc:not([data-roles~="dev"]),
-.hubm .carte-sec:has(#f-rel:checked) .rc:not([data-roles~="rel"]),
-.hubm .carte-sec:has(#f-part:checked) .rc:not([data-roles~="part"]) {
+.hubm .carte-sec:has([data-f="spec"]:checked) .rc:not([data-roles~="spec"]),
+.hubm .carte-sec:has([data-f="dev"]:checked) .rc:not([data-roles~="dev"]),
+.hubm .carte-sec:has([data-f="rel"]:checked) .rc:not([data-roles~="rel"]),
+.hubm .carte-sec:has([data-f="part"]:checked) .rc:not([data-roles~="part"]) {
   opacity: 0.35;
 }
 .hubm .rc a {
@@ -3654,14 +3657,14 @@ export const CSS_HUB = `.hubm {
 .hubm .flt .r-dir {
   --rc: var(--color-terracotta);
 }
-.hubm .flt input#f-dir:checked + label {
+.hubm .flt input[data-f="dir"]:checked + label {
   background: var(--color-terracotta);
 }
-.hubm .carte-sec:has(#f-dir:checked) .pt:not([data-role="dir"]),
-.hubm .carte-sec:has(#f-dir:checked) .rc:not([data-roles~="dir"]) {
+.hubm .carte-sec:has([data-f="dir"]:checked) .pt:not([data-role="dir"]),
+.hubm .carte-sec:has([data-f="dir"]:checked) .rc:not([data-roles~="dir"]) {
   opacity: 0.18;
 }
-.hubm .carte-sec:has(#f-dir:checked) .leg li:not(.r-dir) {
+.hubm .carte-sec:has([data-f="dir"]:checked) .leg li:not(.r-dir) {
   opacity: 0.25;
 }
 @media (min-width: 600px) {
@@ -3701,7 +3704,7 @@ export const CSS_HUB = `.hubm {
   place-items: center;
   border: 2px solid var(--color-mocha-fg);
 }
-.hubm .carte-sec:not(:has(#f-tous:checked)) .couronne b {
+.hubm .carte-sec:not(:has([data-f="tous"]:checked)) .couronne b {
   display: none;
 }
 .hubm .dot .plus {
@@ -3817,6 +3820,9 @@ export const CSS_HUB = `.hubm {
   font-size: 0.8125rem;
 }
 .hubm .pgrid > .role-t a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: inherit;
   text-decoration-thickness: 2px;
   text-underline-offset: 5px;
@@ -3973,6 +3979,189 @@ export const CSS_HUB = `.hubm {
   }
   .hubm .liste h3 {
     font-size: 1.25rem;
+  }
+}
+
+/* G10 · carte premium : relief doux du fond, encarts d'outre-mer alignés sous la carte (les cinq DROM toujours visibles) */
+.hubm .carte {
+  box-shadow:
+    0 34px 64px -34px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(247, 243, 234, 0.14),
+    inset 0 -40px 80px -40px rgba(0, 0, 0, 0.45);
+}
+.hubm .fr-p {
+  stroke-width: 1.6;
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.42));
+}
+@media (max-width: 640px) {
+  .hubm .fr-p {
+    filter: none;
+  }
+}
+.hubm .om {
+  margin-top: 1rem;
+}
+.hubm .om-t {
+  font-size: 0.9375rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-hm-ivoire-doux);
+  margin-bottom: 0.6rem;
+}
+.hubm .om-g {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(6.25rem, 1fr));
+}
+.hubm .om .reu {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  width: auto;
+  min-width: 0;
+  aspect-ratio: auto;
+  height: auto;
+  min-height: 9.5rem;
+  margin: 0;
+  padding: 0.7rem 0.5rem 0.6rem;
+  display: grid;
+  grid-template-rows: 3.6rem auto auto 1fr;
+  justify-items: center;
+  align-items: start;
+  gap: 0.15rem;
+  border: 1px solid rgba(247, 243, 234, 0.2);
+  border-radius: 22px;
+  background:
+    radial-gradient(rgba(247, 243, 234, 0.14) 1.2px, transparent 1.4px) 0 0/16px 16px,
+    radial-gradient(90% 80% at 50% 30%, var(--color-hm-carte-haut), var(--color-hm-carte-bas));
+  box-shadow: 0 18px 30px -22px rgba(0, 0, 0, 0.8);
+}
+.hubm .om .reu svg {
+  position: static;
+  inset: auto;
+  width: 100%;
+  height: 3.6rem;
+  flex: none;
+  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.4));
+}
+.hubm .om .reu svg path {
+  stroke-width: 1.4;
+}
+.hubm .om .reu .nom {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: 0.25rem;
+  text-align: center;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--ivory);
+  text-decoration: underline;
+  text-decoration-color: rgba(247, 243, 234, 0.4);
+  text-underline-offset: 3px;
+}
+.hubm .om .reu .nom:hover,
+.hubm .om .reu .nom:focus-visible {
+  text-decoration-color: var(--safran);
+}
+.hubm .om .reu .nom:focus-visible {
+  outline: 3px solid var(--safran);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.hubm .om-n {
+  font-weight: 800;
+  font-size: 1.125rem;
+  line-height: 1;
+  color: var(--safran);
+}
+.hubm .om-pts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+  min-height: 44px;
+}
+.hubm .om .reu .pt.omr {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  flex: none;
+}
+.hubm .om .reu .pt.omr .dot {
+  left: 0;
+  top: 0;
+}
+.hubm .om-col {
+  margin-top: 0.7rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--color-hm-ivoire-doux);
+}
+.hubm .om-col a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+.hubm .om-col a:focus-visible {
+  outline: 2px solid var(--ivory);
+  outline-offset: 2px;
+}
+.hubm .om-c .pt.omr {
+  position: relative;
+  left: auto;
+  top: auto;
+  display: inline-block;
+  vertical-align: middle;
+  width: 44px;
+  height: 44px;
+  margin: 0 0.25rem;
+}
+.hubm .om-c .pt.omr .dot {
+  left: 0;
+  top: 0;
+}
+.hubm .om-col-pts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.hubm .om-col-t {
+  font-weight: 800;
+  color: var(--ivory);
+}
+@media (max-width: 479px) {
+  .hubm .om-g {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 600px) {
+  .hubm .om-g {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hubm .dot::before,
+  .hubm .dot::after {
+    animation: none;
+  }
+  .hubm .dot .mk,
+  .hubm .pt,
+  .hubm .fiche {
+    transition: none;
   }
 }
 `;

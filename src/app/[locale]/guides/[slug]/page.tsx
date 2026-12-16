@@ -46,7 +46,10 @@ import { ArticleNewsletterInline } from "@/components/content-gen/ArticleNewslet
 import { sanitizeContentGenHtml } from "@/server/content-gen/shared/html-sanitizer";
 import { prefixerLiensInternes } from "@/lib/content/liens-internes";
 import { SuggestedContent } from "@/components/suggested/SuggestedContent";
-import { findRelatedArticles } from "@/server/content-gen/links/related-articles";
+import {
+  findRelatedArticles,
+  segmentForArticleType,
+} from "@/server/content-gen/links/related-articles";
 import { ArticleFaq } from "@/components/content-gen/ArticleFaq";
 import { unSeulBlocSources } from "@/server/content-gen/shared/sources-et-chapo";
 import { ArticleSources, aDesSourcesAffichables } from "@/components/content-gen/ArticleSources";
@@ -258,7 +261,7 @@ export default async function GuidePiliersPage({ params }: Props) {
         bylineAuteur={byline}
         questionsAssociees={peopleAlsoAsk}
         suggestions={liees.map((r) => ({
-          href: `/fr/blog/${r.slug}`,
+          href: `/${segmentForArticleType(r.type ?? "blog")}/${r.slug}`,
           title: r.title,
           excerpt: r.excerpt,
           publishedAt: r.publishedAt,
@@ -457,7 +460,7 @@ export default async function GuidePiliersPage({ params }: Props) {
             limit: 4,
           })
         ).map((r) => ({
-          href: `/fr/blog/${r.slug}`,
+          href: `/${segmentForArticleType(r.type ?? "blog")}/${r.slug}`,
           title: r.title,
           excerpt: r.excerpt,
           publishedAt: r.publishedAt,
@@ -482,7 +485,7 @@ export default async function GuidePiliersPage({ params }: Props) {
 
       <CtaBlock
         title="Besoin d'un accompagnement opérationnel ?"
-        description="Axion-IA accompagne les TPE, PME et ETI sur l'audit, l'intervention et l'implémentation IA."
+        description="Axion-IA.com accompagne les TPE, PME et ETI sur l'audit, l'intervention et l'implémentation IA."
         cta={
           <Cta href="/audit" size="lg">
             Demander un audit

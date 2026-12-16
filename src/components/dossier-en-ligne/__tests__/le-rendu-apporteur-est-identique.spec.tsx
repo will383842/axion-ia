@@ -30,8 +30,27 @@ function rendusALaDateDesReferences() {
   }
 }
 
+// Le bloc des liens légaux de l'espace (ajouté après les références) : présent une fois sur la coquille
+// AVEC titre, absent ailleurs ; retiré avant la comparaison pour que tout le RESTE reste comparé octet
+// pour octet. Son contenu est verrouillé par `_communs/__tests__/liens-legaux-sans-fuite.spec.tsx`.
+const BLOC_LIENS_LEGAUX = /<div data-liens-legaux=""[^>]*>.*?<\/a><\/div>/gs;
+const AVEC_LIENS_LEGAUX = new Set(["coquilleAvecTitre"]);
+
+function sansLiensLegaux(cas: string, html: string): string {
+  const attendus = AVEC_LIENS_LEGAUX.has(cas) ? 1 : 0;
+  const trouves = html.match(BLOC_LIENS_LEGAUX) ?? [];
+  if (trouves.length !== attendus)
+    throw new Error(`${cas} : ${trouves.length} bloc(s) de liens légaux, ${attendus} attendu(s)`);
+  return html.replace(BLOC_LIENS_LEGAUX, "");
+}
+
 describe("rendu apporteur identique, octet pour octet", () => {
-  const actuels = rendusALaDateDesReferences();
+  const actuels = Object.fromEntries(
+    Object.entries(rendusALaDateDesReferences()).map(([cas, html]) => [
+      cas,
+      sansLiensLegaux(cas, html),
+    ]),
+  );
   it("les mêmes cas sont figés", () => {
     expect(Object.keys(actuels).sort()).toEqual(Object.keys(REFERENCE).sort());
   });

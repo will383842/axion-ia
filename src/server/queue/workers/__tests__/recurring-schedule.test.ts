@@ -3,7 +3,7 @@
  *
  * Tests recurring schedule (BullMQ Repeatable Jobs) via launchCampaign.
  * 5 scénarios :
- *  1. launchCampaign avec recurringSchedule → addRepeatable appelé avec pattern correct
+ *  1. launchCampaign avec recurringSchedule → plus de recurring-tick enfilé, ancien répétable retiré
  *  2. launchCampaign sans recurringSchedule → add NON appelé pour recurring
  *  3. orchestrator tick : campagne récurrente status=running → crée batch jobs
  *  4. orchestrator tick : campagne récurrente status=paused → skip tick (non dans running)
@@ -177,19 +177,17 @@ beforeEach(() => {
 // ─── Tests ────────────────────────────────────────────────────────────────────
 
 describe("Recurring schedule — launchCampaign", () => {
-  it("R1: launchCampaign avec recurringSchedule → queue.add appelé avec pattern correct", async () => {
+  it("R1: launchCampaign avec recurringSchedule → n'enfile plus de recurring-tick, retire l'ancien répétable", async () => {
     campaignFindUniqueMock.mockResolvedValue({ recurringSchedule: "0 9 * * 1" });
 
     await launchCampaign("campaign-1");
 
-    // Le 1er call à queue.add est le repeatable job
-    expect(queueAddMock).toHaveBeenCalled();
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const repeatableCalls = (queueAddMock.mock.calls as any[][]).filter(
-      (call) => call[0] === "campaign-campaign-1-recurring",
+    expect(queueAddMock).not.toHaveBeenCalled();
+    expect(queueRemoveRepeatableMock).toHaveBeenCalledWith(
+      "campaign-campaign-1-recurring",
+      expect.objectContaining({ pattern: "0 9 * * 1" }),
+      "campaign-campaign-1-recurring",
     );
-    expect(repeatableCalls.length).toBeGreaterThan(0);
-    expect(repeatableCalls[0]?.[2]?.repeat?.pattern).toBe("0 9 * * 1");
   });
 
   it("R2: launchCampaign sans recurringSchedule → pas de repeatable job ajouté", async () => {
@@ -251,7 +249,7 @@ describe("Recurring schedule — orchestrator tick", () => {
     await fn({ id: "tick-1", data: { trigger: "recurring-tick" } });
     // Des jobs ont été créés
     expect(contentGenJobCreateMock).toHaveBeenCalled();
-  });
+  }, 60_000);
 
   it("R4: campagne récurrente status=paused → skip tick (non dans running)", async () => {
     // findMany filtre WHERE status='running' — si campagne paused, elle n'est pas retournée

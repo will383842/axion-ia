@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_CRES_COPY: VilleCopy = {
   pitchFr:
-    "Le Crès (34), commune résidentielle de l'est de Montpellier, en forte croissance démographique. Zones d'activités dynamiques, commerces, services. Tissu TPE commerçants, PME services et tertiaire, artisans BTP, professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Le Crès (34), commune résidentielle de l'est de Montpellier, en forte croissance démographique. Zones d'activités dynamiques, commerces, services. Tissu TPE commerçants, PME services et tertiaire, artisans BTP, professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Le Crès (34), commune résidentielle de l'est de Montpellier, en forte croissance démographique. Zones d'activités dynamiques, commerces, services. Tissu TPE commerçants, PME services et tertiaire, artisans BTP, professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Le Crès (34), commune résidentielle de l'est de Montpellier, en forte croissance démographique. Zones d'activités dynamiques, commerces, services. Tissu TPE commerçants, PME services et tertiaire, artisans BTP, professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Crès (34). Nous accompagnons TPE commerçants, PME de services et tertiaire, artisans BTP, professions libérales et entreprises des zones d'activités de l'est montpelliérain.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Crès (34). Nous accompagnons TPE commerçants, PME de services et tertiaire, artisans BTP, professions libérales et entreprises des zones d'activités de l'est montpelliérain.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Crès (34). Nous accompagnons TPE commerçants, PME de services et tertiaire, artisans BTP, professions libérales et entreprises des zones d'activités de l'est montpelliérain.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Crès (34). Nous accompagnons TPE commerçants, PME de services et tertiaire, artisans BTP, professions libérales et entreprises des zones d'activités de l'est montpelliérain.",
   ecosystemFr:
     "Le Crès est une commune dynamique de l'est de Montpellier, en forte croissance démographique. Elle accueille des zones d'activités tertiaires et commerciales, un tissu de TPE commerçants, PME de services, artisans BTP et professions libérales. Voisinage immédiat de Castries, Vendargues et Baillargues.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const LE_CRES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Crès ?",
-      a: "Oui, Axion-IA intervient au Crès et dans toutes les communes est Montpellier (Castries, Vendargues, Baillargues, Jacou). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il au Crès ?",
+      a: "Oui, Axion-IA.com intervient au Crès et dans toutes les communes est Montpellier (Castries, Vendargues, Baillargues, Jacou). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Proposez-vous un audit IA pour les PME de services ?",

@@ -1,4 +1,4 @@
-// « Retirer ma page ? » : confirmation avant le retrait (page en ligne, en aperçu ou à valider).
+// « Retirer ma page web ? » : confirmation avant le retrait (page en ligne, en aperçu ou à valider).
 // Serveur, jamais indexée. Le retrait lui-même passe par la fonction unique `retirerPageEquipeDeLApporteur`.
 
 import type { Metadata } from "next";
@@ -6,7 +6,10 @@ import type { Metadata } from "next";
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { maPageV2Active } from "@/features/apporteurs-reseau/interrupteur-ma-page-v2";
-import { lireVuePageEquipeV2 } from "@/features/apporteurs-reseau/page-equipe-lecture";
+import {
+  lireVuePageEquipe,
+  lireVuePageEquipeV2,
+} from "@/features/apporteurs-reseau/page-equipe-lecture";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
 import { Coquille, EcranInvalide } from "../../Coquille";
@@ -17,7 +20,7 @@ import { TEXTES_MA_PAGE_V2 as T } from "../textes-v2";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "Retirer ma page — Axion-IA.com" },
+  title: { absolute: "Retirer ma page web — Axion-IA.com" },
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
 };
@@ -41,13 +44,15 @@ export default async function RetirerMaPage({ params }: PageProps) {
     );
   }
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
-  const vue = (await maPageV2Active()) ? await lireVuePageEquipeV2(dossier) : null;
+  // Interrupteur éteint (retour arrière) : la vue v1 sert, le retrait reste possible.
+  const vue = (await maPageV2Active())
+    ? await lireVuePageEquipeV2(dossier)
+    : await lireVuePageEquipe(dossier);
   const retirable =
-    vue !== null &&
-    (vue.etat === "en_ligne" ||
-      vue.etat === "apercu_pret" ||
-      vue.etat === "apercu_repli" ||
-      vue.etat === "en_relecture");
+    vue.etat === "en_ligne" ||
+    vue.etat === "apercu_pret" ||
+    vue.etat === "apercu_repli" ||
+    vue.etat === "en_relecture";
   if (!retirable) {
     return (
       <Coquille>

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VERN_SUR_SEICHE_COPY: VilleCopy = {
   pitchFr:
-    "Vern-sur-Seiche (35), commune résidentielle du sud-est de Rennes en Ille-et-Vilaine, bénéficie de la proximité immédiate de la métropole rennaise. TPE et PME tertiaires, artisans du bâtiment, commerces et services de proximité, professions libérales et de santé, sous-traitants industriels, agences immobilières. Axion-IA couvre les activités professionnelles du bassin.",
+    "Vern-sur-Seiche (35), commune résidentielle du sud-est de Rennes en Ille-et-Vilaine, bénéficie de la proximité immédiate de la métropole rennaise. TPE et PME tertiaires, artisans du bâtiment, commerces et services de proximité, professions libérales et de santé, sous-traitants industriels, agences immobilières. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Vern-sur-Seiche (35), commune résidentielle du sud-est de Rennes en Ille-et-Vilaine, bénéficie de la proximité immédiate de la métropole rennaise. TPE et PME tertiaires, artisans du bâtiment, commerces et services de proximité, professions libérales et de santé, sous-traitants industriels, agences immobilières. Axion-IA couvre les activités professionnelles du bassin.",
+    "Vern-sur-Seiche (35), commune résidentielle du sud-est de Rennes en Ille-et-Vilaine, bénéficie de la proximité immédiate de la métropole rennaise. TPE et PME tertiaires, artisans du bâtiment, commerces et services de proximité, professions libérales et de santé, sous-traitants industriels, agences immobilières. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vern-sur-Seiche (35). Nous accompagnons TPE et PME : sociétés tertiaires périurbaines, artisans du bâtiment, commerces et services de proximité, professions libérales et de santé, sous-traitants industriels. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vern-sur-Seiche (35). Nous accompagnons TPE et PME : sociétés tertiaires périurbaines, artisans du bâtiment, commerces et services de proximité, professions libérales et de santé, sous-traitants industriels. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vern-sur-Seiche (35). Nous accompagnons TPE et PME : sociétés tertiaires périurbaines, artisans du bâtiment, commerces et services de proximité, professions libérales et de santé, sous-traitants industriels. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vern-sur-Seiche (35). Nous accompagnons TPE et PME : sociétés tertiaires périurbaines, artisans du bâtiment, commerces et services de proximité, professions libérales et de santé, sous-traitants industriels. Audit sur place sur mesure.",
   seoHook: "services tertiaires & artisanat bâtiment",
   ecosystemFr:
     "Vern-sur-Seiche est une commune résidentielle du sud-est de Rennes, en Ille-et-Vilaine, intégrée à la métropole rennaise. Tissu TPE/PME : tertiaire de proximité, artisanat du bâtiment, commerces et services, professions libérales et de santé, sous-traitance industrielle, agences immobilières.",
@@ -48,8 +48,8 @@ export const VERN_SUR_SEICHE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Vern-sur-Seiche et au sud-est de Rennes ?",
-      a: "Oui, Axion-IA intervient à Vern-sur-Seiche et dans tout le sud-est rennais (Cesson-Sévigné, Chantepie, Noyal-Châtillon-sur-Seiche, Châteaugiron).",
+      q: "Axion-IA.com intervient-il à Vern-sur-Seiche et au sud-est de Rennes ?",
+      a: "Oui, Axion-IA.com intervient à Vern-sur-Seiche et dans tout le sud-est rennais (Cesson-Sévigné, Chantepie, Noyal-Châtillon-sur-Seiche, Châteaugiron).",
     },
     {
       q: "Quel est le tarif d'un audit IA à Vern-sur-Seiche  ?",

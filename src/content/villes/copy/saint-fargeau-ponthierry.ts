@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_FARGEAU_PONTHIERRY_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Fargeau-Ponthierry (77), commune résidentielle de Seine-et-Marne en bords de Seine au sud de Melun, abrite un tissu économique de TPE artisanales, PME de services, commerces de proximité, professions libérales et prestataires BtoB. Proximité directe de Melun et du bassin d'emploi sud francilien. Axion-IA accompagne tout le tissu professionnel local.",
+    "Saint-Fargeau-Ponthierry (77), commune résidentielle de Seine-et-Marne en bords de Seine au sud de Melun, abrite un tissu économique de TPE artisanales, PME de services, commerces de proximité, professions libérales et prestataires BtoB. Proximité directe de Melun et du bassin d'emploi sud francilien. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Saint-Fargeau-Ponthierry (77), commune résidentielle de Seine-et-Marne en bords de Seine au sud de Melun, abrite un tissu économique de TPE artisanales, PME de services, commerces de proximité, professions libérales et prestataires BtoB. Proximité directe de Melun et du bassin d'emploi sud francilien. Axion-IA accompagne tout le tissu professionnel local.",
+    "Saint-Fargeau-Ponthierry (77), commune résidentielle de Seine-et-Marne en bords de Seine au sud de Melun, abrite un tissu économique de TPE artisanales, PME de services, commerces de proximité, professions libérales et prestataires BtoB. Proximité directe de Melun et du bassin d'emploi sud francilien. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Fargeau-Ponthierry (77). Nous accompagnons TPE et PME : artisans, commerçants, PME de services aux entreprises, professions libérales et indépendants du bassin sud Melun. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Fargeau-Ponthierry (77). Nous accompagnons TPE et PME : artisans, commerçants, PME de services aux entreprises, professions libérales et indépendants du bassin sud Melun. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Fargeau-Ponthierry (77). Nous accompagnons TPE et PME : artisans, commerçants, PME de services aux entreprises, professions libérales et indépendants du bassin sud Melun. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Fargeau-Ponthierry (77). Nous accompagnons TPE et PME : artisans, commerçants, PME de services aux entreprises, professions libérales et indépendants du bassin sud Melun. Audit sur place sur mesure.",
   seoHook: "artisanat second & services aux",
   ecosystemFr:
     "Saint-Fargeau-Ponthierry est une commune résidentielle du sud de Melun, en bords de Seine. Tissu économique de TPE artisanales BTP, PME de services aux entreprises, commerces de centre-bourg, professions libérales de santé et prestataires BtoB. Accès direct à Melun préfecture et au bassin d'emploi sud francilien.",
@@ -48,8 +48,8 @@ export const SAINT_FARGEAU_PONTHIERRY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Fargeau-Ponthierry et dans le sud Melun ?",
-      a: "Oui, Axion-IA intervient à Saint-Fargeau-Ponthierry et dans tout le bassin sud Melun (Pringy, Le Mée-sur-Seine, Boissise-le-Roi, Nandy). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Fargeau-Ponthierry et dans le sud Melun ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Fargeau-Ponthierry et dans tout le bassin sud Melun (Pringy, Le Mée-sur-Seine, Boissise-le-Roi, Nandy). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le prix d'un audit IA à Saint-Fargeau-Ponthierry ?",
@@ -64,7 +64,7 @@ export const SAINT_FARGEAU_PONTHIERRY_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention sur site demi-journée ou journée, coaching 1-to-1, implémentation IA métier. Cas typiques : CRM intelligent, automatisation reporting, classification emails, rédaction assistée.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Saint-Fargeau-Ponthierry ?",
+      q: "Comment se déroule une mission Axion-IA.com à Saint-Fargeau-Ponthierry ?",
       a: "Nous intervenons partout en France, sur place ou à distance. Intervention dans vos locaux, atelier pratique, livraison d'outils configurés.",
     },
   ],

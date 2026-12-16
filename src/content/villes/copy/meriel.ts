@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MERIEL_COPY: VilleCopy = {
   pitchFr:
-    "Mériel (95), commune résidentielle en bord d'Oise au cœur du Val-d'Oise, offre un cadre verdoyant entre forêt de L'Isle-Adam et vallée de l'Oise. Tissu TPE commerces de proximité et artisanat, PME services, professions libérales, restauration, services à la personne. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Mériel (95), commune résidentielle en bord d'Oise au cœur du Val-d'Oise, offre un cadre verdoyant entre forêt de L'Isle-Adam et vallée de l'Oise. Tissu TPE commerces de proximité et artisanat, PME services, professions libérales, restauration, services à la personne. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Mériel (95), commune résidentielle en bord d'Oise au cœur du Val-d'Oise, offre un cadre verdoyant entre forêt de L'Isle-Adam et vallée de l'Oise. Tissu TPE commerces de proximité et artisanat, PME services, professions libérales, restauration, services à la personne. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Mériel (95), commune résidentielle en bord d'Oise au cœur du Val-d'Oise, offre un cadre verdoyant entre forêt de L'Isle-Adam et vallée de l'Oise. Tissu TPE commerces de proximité et artisanat, PME services, professions libérales, restauration, services à la personne. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mériel (95). Nous accompagnons TPE et PME : commerçants et artisans bords d'Oise, PME services aux entreprises, professions libérales, restaurateurs, prestataires services à la personne Val-d'Oise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mériel (95). Nous accompagnons TPE et PME : commerçants et artisans bords d'Oise, PME services aux entreprises, professions libérales, restaurateurs, prestataires services à la personne Val-d'Oise. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mériel (95). Nous accompagnons TPE et PME : commerçants et artisans bords d'Oise, PME services aux entreprises, professions libérales, restaurateurs, prestataires services à la personne Val-d'Oise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mériel (95). Nous accompagnons TPE et PME : commerçants et artisans bords d'Oise, PME services aux entreprises, professions libérales, restaurateurs, prestataires services à la personne Val-d'Oise. Audit sur place sur mesure.",
   seoHook: "commerce détail & services aux",
   ecosystemFr:
     "Mériel est une commune résidentielle en bord d'Oise, entre la forêt de L'Isle-Adam et Auvers-sur-Oise. Tissu TPE commerces de proximité et artisanat, PME services, professions libérales, restauration, services à la personne.",
@@ -48,7 +48,7 @@ export const MERIEL_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Mériel et vallée de l'Oise ?",
+      q: "Axion-IA.com intervient-il à Mériel et vallée de l'Oise ?",
       a: "Oui. Nous intervenons à Mériel et dans toute la vallée de l'Oise (L'Isle-Adam, Auvers-sur-Oise, Cergy-Pontoise), sur place ou à distance.",
     },
     {
@@ -64,7 +64,7 @@ export const MERIEL_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Outils IA réservation, gestion salle, fidélisation clientèle.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Mériel ?",
+      q: "Comment se déroule une mission Axion-IA.com à Mériel ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

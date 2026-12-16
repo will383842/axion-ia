@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VAL_DE_REUIL_COPY: VilleCopy = {
   pitchFr:
-    "Val-de-Reuil (27), ville nouvelle de l'Eure en Normandie, pôle industriel pharmaceutique et logistique de la vallée de la Seine. Tissu TPE artisans, PME industrie pharmaceutique et chimie, logistique, commerces, services aux entreprises. Axion-IA accompagne entreprises et indépendants.",
+    "Val-de-Reuil (27), ville nouvelle de l'Eure en Normandie, pôle industriel pharmaceutique et logistique de la vallée de la Seine. Tissu TPE artisans, PME industrie pharmaceutique et chimie, logistique, commerces, services aux entreprises. Axion-IA.com accompagne entreprises et indépendants.",
   pitchEn:
-    "Val-de-Reuil (27), ville nouvelle de l'Eure en Normandie, pôle industriel pharmaceutique et logistique de la vallée de la Seine. Tissu TPE artisans, PME industrie pharmaceutique et chimie, logistique, commerces, services aux entreprises. Axion-IA accompagne entreprises et indépendants.",
+    "Val-de-Reuil (27), ville nouvelle de l'Eure en Normandie, pôle industriel pharmaceutique et logistique de la vallée de la Seine. Tissu TPE artisans, PME industrie pharmaceutique et chimie, logistique, commerces, services aux entreprises. Axion-IA.com accompagne entreprises et indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Val-de-Reuil (27). Nous accompagnons tous types d'activités : TPE artisans, PME industrie pharmaceutique et chimie, logistique vallée de Seine, commerces, indépendants et services aux entreprises de l'agglomération Seine-Eure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Val-de-Reuil (27). Nous accompagnons tous types d'activités : TPE artisans, PME industrie pharmaceutique et chimie, logistique vallée de Seine, commerces, indépendants et services aux entreprises de l'agglomération Seine-Eure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Val-de-Reuil (27). Nous accompagnons tous types d'activités : TPE artisans, PME industrie pharmaceutique et chimie, logistique vallée de Seine, commerces, indépendants et services aux entreprises de l'agglomération Seine-Eure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Val-de-Reuil (27). Nous accompagnons tous types d'activités : TPE artisans, PME industrie pharmaceutique et chimie, logistique vallée de Seine, commerces, indépendants et services aux entreprises de l'agglomération Seine-Eure.",
   seoHook: "industrie pharmaceutique & logistique vallée",
   ecosystemFr:
     "Val-de-Reuil est une ville nouvelle de l'Eure, conçue dans les années 1970, devenue un pôle industriel majeur de Normandie. Industrie pharmaceutique (grands sites de production), chimie, logistique vallée de Seine. Centre Gymnique national, agglomération Seine-Eure dynamique. Tissu TPE/PME en croissance, commerces et services.",
@@ -48,8 +48,8 @@ export const VAL_DE_REUIL_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Val-de-Reuil et dans l'agglomération Seine-Eure ?",
-      a: "Oui, Axion-IA intervient à Val-de-Reuil et dans toute l'agglomération Seine-Eure (Louviers, Pont-de-l'Arche, Léry, Acquigny). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Val-de-Reuil et dans l'agglomération Seine-Eure ?",
+      a: "Oui, Axion-IA.com intervient à Val-de-Reuil et dans toute l'agglomération Seine-Eure (Louviers, Pont-de-l'Arche, Léry, Acquigny). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les industriels pharmaceutiques de Val-de-Reuil ?",

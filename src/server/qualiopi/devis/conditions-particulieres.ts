@@ -7,6 +7,7 @@
 
 import {
   TEXTE_GARANTIE_JOURNEE_IA,
+  TEXTES_GARANTIE_JOURNEE_IA_ANCIENS,
   TEXTE_PLAFOND_RESPONSABILITE,
 } from "@/server/qualiopi/devis/assistant/textes-rubriques";
 
@@ -94,6 +95,16 @@ export function motsSensiblesTrouves(s: string): string[] {
  * Le contrôle des 4 000 caractères / 80 lignes reste à l'appelant (schéma serveur, formulaire).
  */
 export function avecGarantieJourneeIa(texte: string | null, actif: boolean): string | null {
+  // Un ancien paragraphe déjà enregistré (règle « 3 fois le prix ») est remplacé par le texte
+  // courant, ou retiré : jamais conservé à côté du nouveau, jamais laissé dans le champ libre.
+  let courant = texte;
+  const ancien = TEXTES_GARANTIE_JOURNEE_IA_ANCIENS.find((t) => (courant ?? "").includes(t));
+  if (ancien !== undefined) {
+    const sansAncien = (courant ?? "").replace(ancien, actif ? TEXTE_GARANTIE_JOURNEE_IA : "");
+    courant = actif ? sansAncien : sansAncien.replace(/\n{3,}/g, "\n\n").trim() || null;
+    if (actif) return courant;
+  }
+  texte = courant;
   const present = (texte ?? "").includes(TEXTE_GARANTIE_JOURNEE_IA);
   // Rien à faire : on rend le texte tel quel (aucune retouche d'espaces à l'insu de l'auteur).
   if (actif === present) return texte;

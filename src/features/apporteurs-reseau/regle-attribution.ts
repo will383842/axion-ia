@@ -26,7 +26,10 @@ export const VERSION_REGLE_RENDEZ_VOUS = "2.8";
 export const JOURS_SANS_DECLARATION_APRES_FIN = 30;
 
 /** `null` : la règle en vigueur aujourd'hui (confirmation par le silence). */
-export type RegleAttribution = "rendez_vous" | null;
+export type RegleAttribution = "rendez_vous" | "reservation" | null;
+
+/** Première version du contrat qui valide par la RÉSERVATION d'un rendez-vous (lot 5b). */
+export const VERSION_REGLE_RESERVATION = "2.11";
 
 /** Forme canonique : 1 à 4 composantes de 1 à 4 chiffres, sans zéro de tête (« 2.08 » : refusé). */
 const VERSION_CANONIQUE = /^(0|[1-9]\d{0,3})(\.(0|[1-9]\d{0,3})){0,3}$/;
@@ -60,14 +63,8 @@ function debutDuJourParis(d: Date): Date {
   return new Date(finDuNiemeJourParis(d, 0).getTime() + 1);
 }
 
-/**
- * Un avenant ENREGISTRÉ (statut `enregistre`, `enregistreAt` lisible) : sa date d'effet.
- * L'article 6 de l'avenant la fixe au JOUR de la notification, et non à l'instant : c'est
- * 00:00, heure de Paris, du jour de `enregistreAt` (heure d'été/hiver comprise). Une déclaration
- * du même jour, mais antérieure à l'heure d'enregistrement, est donc bien couverte.
- * `null` pour tout le reste (absent, autre statut, date absente ou illisible).
- */
-export function dateEffetAvenant(avenant: unknown): Date | null {
+/** Un avenant ENREGISTRÉ isolé : sa date d'effet (00:00 Paris du jour d'`enregistreAt`), sinon `null`. */
+function effetUnAvenant(avenant: unknown): Date | null {
   if (typeof avenant !== "object" || avenant === null || Array.isArray(avenant)) return null;
   if (!Object.hasOwn(avenant, "statut")) return null;
   if ((avenant as { statut?: unknown }).statut !== "enregistre") return null;
@@ -76,11 +73,55 @@ export function dateEffetAvenant(avenant: unknown): Date | null {
   return at instanceof Date && Number.isFinite(at.getTime()) ? debutDuJourParis(at) : null;
 }
 
-/** `versionCible` d'un avenant enregistré (propriété propre) ; `undefined` sinon. */
-function versionCibleAvenant(avenant: unknown): unknown {
-  if (dateEffetAvenant(avenant) === null) return undefined;
+/**
+ * Les avenants ENREGISTRÉS d'une valeur lue (un avenant seul, ou la LISTE d'un apporteur), triés par
+ * date d'effet croissante. Les lignes illisibles ou non enregistrées sont écartées. Un apporteur peut
+ * porter plusieurs avenants (n° 1 puis n° 2) : lire « le dernier » seulement jugerait à tort, sur le
+ * n° 2, une déclaration reçue entre l'effet du n° 1 et celui du n° 2.
+ */
+export function avenantsEnregistres(avenants: unknown): { avenant: unknown; effet: Date }[] {
+  const brut = Array.isArray(avenants) ? avenants : [avenants];
+  return brut
+    .map((avenant) => ({ avenant, effet: effetUnAvenant(avenant) }))
+    .filter((x): x is { avenant: unknown; effet: Date } => x.effet !== null)
+    .sort((a, b) => a.effet.getTime() - b.effet.getTime());
+}
+
+/**
+ * L'avenant EN VIGUEUR à l'instant `a` (la date de la déclaration ou de la réservation) : celui dont
+ * la date d'effet est la plus récente parmi celles qui ne dépassent pas `a`. `null` si aucun n'a
+ * encore pris effet. Un avenant seul se comporte comme avant.
+ */
+export function avenantEnVigueur(avenants: unknown, a: Date): unknown {
+  let retenu: unknown = null;
+  for (const x of avenantsEnregistres(avenants)) {
+    if (x.effet.getTime() <= a.getTime()) retenu = x.avenant;
+  }
+  return retenu;
+}
+
+/**
+ * Date d'effet d'un avenant ENREGISTRÉ : 00:00, heure de Paris, du jour de `enregistreAt` (article 6
+ * de l'avenant : le JOUR de la notification, heure d'été/hiver comprise). Pour une LISTE d'avenants,
+ * la date du PREMIER à avoir pris effet (c'est elle qui date la bascule de grille, art. 13.5 ; un
+ * avenant postérieur ne la déplace jamais). `null` pour tout le reste.
+ */
+export function dateEffetAvenant(avenant: unknown): Date | null {
+  return avenantsEnregistres(avenant)[0]?.effet ?? null;
+}
+
+/** `versionCible` d'un avenant enregistré isolé (propriété propre) ; `undefined` sinon. */
+function versionCibleUnAvenant(avenant: unknown): unknown {
+  if (effetUnAvenant(avenant) === null) return undefined;
   if (!Object.hasOwn(avenant as object, "versionCible")) return undefined;
   return (avenant as { versionCible?: unknown }).versionCible;
+}
+
+/** Un avenant enregistré (ou l'un d'une liste) atteint-il la version `min` par sa `versionCible` ? */
+function avenantAtteint(avenants: unknown, min: string): boolean {
+  return avenantsEnregistres(avenants).some((x) =>
+    versionAtteint(versionCibleUnAvenant(x.avenant), min),
+  );
 }
 
 /**
@@ -88,10 +129,12 @@ function versionCibleAvenant(avenant: unknown): unknown {
  * C'est l'empreinte du CONTRAT 2.8 joint, seul témoin de la clause transitoire : le texte de
  * l'avenant lui-même ne la porte pas.
  */
-function empreinteContratAvenant(avenant: unknown): string | undefined {
-  if (dateEffetAvenant(avenant) === null) return undefined;
-  if (!Object.hasOwn(avenant as object, "texteContratSha256")) return undefined;
-  const h = (avenant as { texteContratSha256?: unknown }).texteContratSha256;
+function empreinteContratAvenant(avenants: unknown): string | undefined {
+  // Liste : l'avenant qui a fait basculer (le premier pris d'effet) joint le contrat 2.8.
+  const premier = avenantsEnregistres(avenants)[0]?.avenant;
+  if (premier === undefined) return undefined;
+  if (!Object.hasOwn(premier as object, "texteContratSha256")) return undefined;
+  const h = (premier as { texteContratSha256?: unknown }).texteContratSha256;
   return typeof h === "string" ? h : undefined;
 }
 
@@ -135,7 +178,7 @@ function texteDeLaSignature(signature: unknown): string {
  */
 export function versionAuMoins(signature: unknown, min: string, avenant?: unknown): boolean {
   if (versionAtteint(versionDeLaSignature(signature), min)) return true;
-  return versionAtteint(versionCibleAvenant(avenant), min);
+  return avenantAtteint(avenant, min);
 }
 
 /**
@@ -144,29 +187,78 @@ export function versionAuMoins(signature: unknown, min: string, avenant?: unknow
  * date d'effet (`recueAt`) ou après (art. 13.5) : avant, l'ancienne règle demeure. Sur le chemin
  * de l'avenant enregistré, `recueAt` est donc OBLIGATOIRE : sans lui, lève une erreur (on ne peut
  * pas situer la déclaration par rapport à la date d'effet).
+ *
+ * ⚠ 5b : pour l'avenant n° 2 (2.11), la règle devra se situer par la date de RÉSERVATION du
+ * rendez-vous, et non par celle de la déclaration (`recueAt`), qui ne vaut que pour l'avenant n° 1.
  */
 export function regleDe(
   signature: unknown,
   actif: boolean,
   avenant?: unknown,
   recueAt?: Date,
+  options?: { reservationSuffit?: boolean },
 ): RegleAttribution {
   if (actif !== true) return null;
+  const reservationSuffit = options?.reservationSuffit === true;
   // Verrou : la règle ne s'applique jamais à un contrat qui ne la contient pas. Si le contrat en
   // service (`CONTRAT_VERSION`) est antérieur à la première version qui porte la règle, on revient
   // à la confirmation par le silence plutôt que d'appliquer une règle sans base contractuelle.
   if (!versionAtteint(CONTRAT_VERSION, VERSION_REGLE_RENDEZ_VOUS)) return null;
-  if (versionAuMoins(signature, VERSION_REGLE_RENDEZ_VOUS)) return "rendez_vous";
-  const effet = dateEffetAvenant(avenant);
-  if (effet === null) return null;
+  // Lot 5b : la réservation suffit, seulement interrupteur 5b allumé ET contrat 2.11 en service.
+  const reservationPossible =
+    reservationSuffit && versionAtteint(CONTRAT_VERSION, VERSION_REGLE_RESERVATION);
+  if (versionAuMoins(signature, VERSION_REGLE_RENDEZ_VOUS)) {
+    if (!reservationPossible) return "rendez_vous";
+    if (versionAuMoins(signature, VERSION_REGLE_RESERVATION)) return "reservation";
+    // Signé en 2.8/2.9 : l'avenant n° 2 (2.11) en vigueur à la date de la déclaration y mène aussi.
+    if (recueAt instanceof Date && Number.isFinite(recueAt.getTime())) {
+      const enVigueur = avenantEnVigueur(avenant, recueAt);
+      if (
+        enVigueur !== null &&
+        versionAtteint(versionCibleUnAvenant(enVigueur), VERSION_REGLE_RESERVATION)
+      )
+        return "reservation";
+    }
+    return "rendez_vous";
+  }
+  if (dateEffetAvenant(avenant) === null) return null;
   if (!(recueAt instanceof Date) || !Number.isFinite(recueAt.getTime()))
     throw new Error(
       "regleDe : `recueAt` est obligatoire pour un avenant enregistré (la règle se situe par rapport à sa date d'effet).",
     );
-  if (recueAt.getTime() < effet.getTime()) return null;
-  return versionAtteint(versionCibleAvenant(avenant), VERSION_REGLE_RENDEZ_VOUS)
-    ? "rendez_vous"
-    : null;
+  // L'avenant en vigueur À LA DATE de la déclaration (n° 1 entre son effet et celui du n° 2).
+  const enVigueur = avenantEnVigueur(avenant, recueAt);
+  if (enVigueur === null) return null;
+  const cible = versionCibleUnAvenant(enVigueur);
+  if (reservationPossible && versionAtteint(cible, VERSION_REGLE_RESERVATION)) return "reservation";
+  return versionAtteint(cible, VERSION_REGLE_RENDEZ_VOUS) ? "rendez_vous" : null;
+}
+
+/**
+ * Comment juger la validation d'une ligne de réservation ? Q1 (Will, 09/12) : la règle « la réservation
+ * suffit » vaut pour une réservation de rendez-vous faite APRÈS la date d'effet de l'avenant n° 2 (ou
+ * pour un contrat signé en 2.11) ; une réservation antérieure reste sous « pris, puis tenu » (rien
+ * de rétroactif). Interrupteur 5b éteint, ou contrat 2.11 pas en service : toujours « tenu ».
+ */
+export function modeDeValidation(e: {
+  /** `presentation_reservation.regle` de la ligne. */
+  regleLigne: string;
+  signature: unknown;
+  avenant?: unknown;
+  /** La date de PRISE (réservation) du rendez-vous jugé. */
+  prisAt: Date;
+  reservationSuffit: boolean;
+}): "reservation" | "tenu" {
+  if (e.reservationSuffit !== true) return "tenu";
+  if (!versionAtteint(CONTRAT_VERSION, VERSION_REGLE_RESERVATION)) return "tenu";
+  if (e.regleLigne === "reservation") return "reservation";
+  if (versionAuMoins(e.signature, VERSION_REGLE_RESERVATION)) return "reservation";
+  if (!(e.prisAt instanceof Date) || !Number.isFinite(e.prisAt.getTime())) return "tenu";
+  const enVigueur = avenantEnVigueur(e.avenant, e.prisAt);
+  return enVigueur !== null &&
+    versionAtteint(versionCibleUnAvenant(enVigueur), VERSION_REGLE_RESERVATION)
+    ? "reservation"
+    : "tenu";
 }
 
 /**
@@ -177,6 +269,60 @@ export function regleDe(
  */
 export function finReservation(recueAt: Date): Date {
   return finDuNiemeJourParis(recueAt, RESERVATION_PROVISOIRE_JOURS);
+}
+
+/** « AAAA-MM-JJ » du jour de Paris qui contient cet instant (heure d'été ou d'hiver comprise). */
+export function jourParis(instant: Date): string {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Paris" }).format(instant);
+}
+
+/**
+ * Art. 3.4 bis (contrat 2.8) : une nouvelle présentation de la MÊME entreprise par le MÊME apporteur,
+ * après le terme de la précédente, suppose un nouveau contact avec elle, daté APRÈS ce terme. Le terme
+ * d'une réservation est la fin du 60e jour (Paris) : strictement après le jour du terme, donc le premier
+ * jour accepté est le 61e. Comparaison de chaînes « AAAA-MM-JJ » : aucun fuseau en jeu.
+ */
+export function contactPosterieurAuTerme(dateContact: string, terme: Date): boolean {
+  return dateContact > jourParis(terme);
+}
+
+/**
+ * Le terme à dépasser pour redéclarer, d'après UNE présentation précédente du même apporteur, ou `null`
+ * (aucun terme : la règle ne s'applique pas à elle). Elle ne s'applique qu'à une présentation qui porte
+ * une ligne de réservation du contrat 2.8 (`ligne` présente) ; sans ligne (2.6) : `null`.
+ *   · `terminee`, ligne non validée → `reserveeJusquAt` ; validée → `protegeeJusquAt` ;
+ *   · `confirmee` échue (protection dépassée) → `protegeeJusquAt` ;
+ *   · `reservee` dont la réservation est échue sans que le balayage soit passé → `reserveeJusquAt`
+ *     (même chose que `terminee`, pour qu'un retard de balayage n'ouvre pas de seconde réservation).
+ * Une présentation encore en cours (réservation ou protection qui court) ne donne pas de terme : c'est
+ * le contrôle de doublon qui la refuse.
+ */
+export function termePourNouveauContact(
+  p: { statut: string; protegeeJusquAt: Date | null },
+  ligne: { reserveeJusquAt: Date; valideeAt?: Date | null } | null | undefined,
+  maintenant: Date,
+): Date | null {
+  if (!ligne) return null;
+  // Validée puis passée `terminee` par le balayage quotidien : c'est la PROTECTION qui borne, sinon le
+  // terme ne tiendrait que quelques heures (le balayage passe chaque confirmée échue en `terminee`).
+  if (p.statut === "terminee")
+    return ligne.valideeAt ? (p.protegeeJusquAt ?? null) : ligne.reserveeJusquAt;
+  if (p.statut === "reservee")
+    return !ligne.valideeAt && ligne.reserveeJusquAt.getTime() < maintenant.getTime()
+      ? ligne.reserveeJusquAt
+      : null;
+  if (p.statut === "confirmee")
+    return p.protegeeJusquAt && p.protegeeJusquAt.getTime() < maintenant.getTime()
+      ? p.protegeeJusquAt
+      : null;
+  return null;
+}
+
+/** Le plus TARDIF des termes (ignore les `null`), ou `null`. */
+export function termeLePlusTardif(termes: ReadonlyArray<Date | null>): Date | null {
+  let max: Date | null = null;
+  for (const t of termes) if (t && (!max || t.getTime() > max.getTime())) max = t;
+  return max;
 }
 
 /** Fin de la protection : six mois à compter du rendez-vous TENU. */
@@ -344,9 +490,34 @@ export function rendezVousRecevable(e: {
    * déclaration. Absente : comportement inchangé.
    */
   fenetrePage?: FenetrePage | null;
+  /**
+   * Contrat 2.11 (lot 5b) : la RÉSERVATION suffit. Seule la fenêtre de prise (60 jours) est jugée ;
+   * `pas_encore_tenu` et `tenu_avant_prise` ne s'appliquent plus (annulé, reporté, absent : validé).
+   * Absent : comportement inchangé.
+   */
+  modeReservation?: boolean;
   maintenant: Date;
 }): { ok: true } | { ok: false; motif: MotifRendezVousRefuse } {
   const pris = e.prisAt.getTime();
+  if (e.modeReservation === true) {
+    if (!(pris >= e.recueAt.getTime())) {
+      // Même levée que E9b : saisie ET prise dans la fenêtre de page. La réservation suffit alors
+      // (contrat 2.11), sans condition de tenue.
+      const f = e.fenetrePage;
+      const recue = e.recueAt.getTime();
+      if (
+        !f ||
+        !(recue >= f.ouverteAt.getTime() && recue <= f.finAt.getTime()) ||
+        !(pris >= f.ouverteAt.getTime()) ||
+        !(pris <= f.finAt.getTime())
+      )
+        return { ok: false, motif: "pris_avant_saisie" };
+      return { ok: true };
+    }
+    if (!(pris <= e.reserveeJusquAt.getTime()))
+      return { ok: false, motif: "pris_apres_reservation" };
+    return { ok: true };
+  }
   if (!(pris >= e.recueAt.getTime())) {
     const f = e.fenetrePage;
     const recue = e.recueAt.getTime();
@@ -388,6 +559,8 @@ export type ReservationProvisoire = {
    * cette date (contrat 2.8, art. 3.2 / 3.5).
    */
   echueAt?: Date | null | undefined;
+  /** Ligne validée (rendez-vous tenu) : lue par l'affichage seulement, jamais par les gardes. */
+  validee?: boolean | undefined;
 };
 
 /**
@@ -435,6 +608,29 @@ export function versReservationProvisoire(
     // Une ligne validée n'ouvre aucune fenêtre de 30 jours.
     echueAt: r.valideeAt ? null : (r.echueAt ?? null),
   };
+}
+
+/**
+ * La réservation telle que la montrent les DEUX écrans de l'apporteur (« Vos déclarations » et
+ * « Mes commissions ») : UNE seule fonction, donc UNE seule date. `echueAt` est forcé à `null` :
+ * les 30 jours de repos après le terme ne concernent que les AUTRES apporteurs, jamais celui dont
+ * c'est la déclaration (sinon « Réservée » s'afficherait pendant le repos). `null` sans ligne.
+ */
+export function reservationPourAffichage(
+  recueAt: Date,
+  r:
+    | {
+        reserveeJusquAt: Date;
+        rendezVousPrisAt?: Date | null;
+        valideeAt?: Date | null;
+        echueAt?: Date | null;
+      }
+    | null
+    | undefined,
+): ReservationProvisoire | null {
+  const base = versReservationProvisoire(recueAt, r);
+  if (!base || !r) return null;
+  return { ...base, echueAt: null, validee: !!r.valideeAt };
 }
 
 /** Statuts d'une présentation (miroir de l'énumération Prisma, sans l'importer : module pur). */

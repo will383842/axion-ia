@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const TOURNEFEUILLE_COPY: VilleCopy = {
   pitchFr:
-    "Tournefeuille (31), troisième commune de Haute-Garonne, est une banlieue résidentielle aisée de l'ouest toulousain, à deux pas des sites Airbus de Blagnac et Saint-Martin-du-Touch. Sa population de cadres et d'ingénieurs aéronautiques nourrit un tissu dense de TPE de services, professions libérales, commerces premium et petites PME de conseil et d'ingénierie. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, y accompagne en priorité les TPE puis les PME pour automatiser l'administratif et professionnaliser la relation client, sans complexité inutile.",
+    "Tournefeuille (31), troisième commune de Haute-Garonne, est une banlieue résidentielle aisée de l'ouest toulousain, à deux pas des sites Airbus de Blagnac et Saint-Martin-du-Touch. Sa population de cadres et d'ingénieurs aéronautiques nourrit un tissu dense de TPE de services, professions libérales, commerces premium et petites PME de conseil et d'ingénierie. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, y accompagne en priorité les TPE puis les PME pour automatiser l'administratif et professionnaliser la relation client, sans complexité inutile.",
   pitchEn:
-    "Tournefeuille (31), troisième commune de Haute-Garonne, est une banlieue résidentielle aisée de l'ouest toulousain, à deux pas des sites Airbus de Blagnac et Saint-Martin-du-Touch. Sa population de cadres et d'ingénieurs aéronautiques nourrit un tissu dense de TPE de services, professions libérales, commerces premium et petites PME de conseil et d'ingénierie. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, y accompagne en priorité les TPE puis les PME pour automatiser l'administratif et professionnaliser la relation client, sans complexité inutile.",
+    "Tournefeuille (31), troisième commune de Haute-Garonne, est une banlieue résidentielle aisée de l'ouest toulousain, à deux pas des sites Airbus de Blagnac et Saint-Martin-du-Touch. Sa population de cadres et d'ingénieurs aéronautiques nourrit un tissu dense de TPE de services, professions libérales, commerces premium et petites PME de conseil et d'ingénierie. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, y accompagne en priorité les TPE puis les PME pour automatiser l'administratif et professionnaliser la relation client, sans complexité inutile.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tournefeuille (31, Haute-Garonne) et dans l'ouest toulousain. Nous accompagnons en priorité les TPE de services, professions libérales et commerces, puis les PME de conseil et d'ingénierie liées à l'écosystème aéronautique d'Airbus. Notre démarche : un audit ciblé, des automatisations concrètes posées sur vos outils, et la formation de vos équipes pour rester autonomes. Les grandes ETI restent une part marginale de notre clientèle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tournefeuille (31, Haute-Garonne) et dans l'ouest toulousain. Nous accompagnons en priorité les TPE de services, professions libérales et commerces, puis les PME de conseil et d'ingénierie liées à l'écosystème aéronautique d'Airbus. Notre démarche : un audit ciblé, des automatisations concrètes posées sur vos outils, et la formation de vos équipes pour rester autonomes. Les grandes ETI restent une part marginale de notre clientèle.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tournefeuille (31, Haute-Garonne) et dans l'ouest toulousain. Nous accompagnons en priorité les TPE de services, professions libérales et commerces, puis les PME de conseil et d'ingénierie liées à l'écosystème aéronautique d'Airbus. Notre démarche : un audit ciblé, des automatisations concrètes posées sur vos outils, et la formation de vos équipes pour rester autonomes. Les grandes ETI restent une part marginale de notre clientèle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tournefeuille (31, Haute-Garonne) et dans l'ouest toulousain. Nous accompagnons en priorité les TPE de services, professions libérales et commerces, puis les PME de conseil et d'ingénierie liées à l'écosystème aéronautique d'Airbus. Notre démarche : un audit ciblé, des automatisations concrètes posées sur vos outils, et la formation de vos équipes pour rester autonomes. Les grandes ETI restent une part marginale de notre clientèle.",
   seoHook: "services & ingénierie aéro",
   ecosystemFr:
     "Tournefeuille bénéficie de sa position dans l'aire urbaine de Toulouse, premier bassin aéronautique européen autour d'Airbus, Thales et de leur réseau de sous-traitants. La commune, résidentielle et attractive, concentre des professions libérales, des bureaux d'études et de petites PME de conseil, d'ingénierie et de services numériques, en plus d'un commerce et d'une restauration soignés. Ce tissu de TPE et PME, souvent piloté par des indépendants exigeants, constitue un terrain idéal pour des automatisations IA ciblées et un gain de temps mesurable.",
@@ -53,7 +53,7 @@ export const TOURNEFEUILLE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Tournefeuille (31), 3e commune de Haute-Garonne, l'activité économique se concentre sur la ZAC de Pahin — environ 33 ha et près de 121 entreprises le long du Boulevard de l'Industrie, de Getinge (sciences de la vie, stérilisation) à Rector Lesage (préfabriqué béton), Rexel France ou Seg-Fayat — pendant qu'une population dense de cadres et d'ingénieurs aéronautiques alimente professions libérales, bureaux d'études et commerces premium de l'ouest toulousain. Axion-IA conçoit pour ces acteurs des sites web et plateformes SaaS augmentés par l'IA : code sur mesure, UX/UI et mobile, e-commerce multi-CMS, chatbot RAG et agents conversationnels, hébergement en Union européenne conforme RGPD, sans verrou éditeur.",
+        hero: "À Tournefeuille (31), 3e commune de Haute-Garonne, l'activité économique se concentre sur la ZAC de Pahin — environ 33 ha et près de 121 entreprises le long du Boulevard de l'Industrie, de Getinge (sciences de la vie, stérilisation) à Rector Lesage (préfabriqué béton), Rexel France ou Seg-Fayat — pendant qu'une population dense de cadres et d'ingénieurs aéronautiques alimente professions libérales, bureaux d'études et commerces premium de l'ouest toulousain. Axion-IA.com conçoit pour ces acteurs des sites web et plateformes SaaS augmentés par l'IA : code sur mesure, UX/UI et mobile, e-commerce multi-CMS, chatbot RAG et agents conversationnels, hébergement en Union européenne conforme RGPD, sans verrou éditeur.",
         whyHere: [
           "L'épine dorsale économique de Tournefeuille est la ZAC de Pahin (Pahin Concerto), ~33 ha et ~121 entreprises Boulevard de l'Industrie : pour ces industriels et distributeurs — Getinge, Rector Lesage, Rexel France, Générale de Bâtiment Midi-Pyrénées, Seg-Fayat — nous construisons des portails catalogue/devis et des outils métier IA, pas de simples vitrines.",
           "La commune concentre des cadres et ingénieurs des sites Airbus de Blagnac et Saint-Martin-du-Touch (à 10 min) : les sous-traitants et bureaux d'études aéronautiques locaux ont besoin de plateformes B2B sobres, de search documentaire technique et d'espaces clients sécurisés, pas de gadgets marketing.",
@@ -110,12 +110,12 @@ export const TOURNEFEUILLE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit multi-déploiement",
             detail:
-              "Pour les grands comptes et groupes (filière Airbus, groupe Fayat type Seg-Fayat) avec établissements à Tournefeuille et dans l'aire toulousaine : conception multi-sites, design system, agents IA en production, équipe Axion-IA dédiée.",
+              "Pour les grands comptes et groupes (filière Airbus, groupe Fayat type Seg-Fayat) avec établissements à Tournefeuille et dans l'aire toulousaine : conception multi-sites, design system, agents IA en production, équipe Axion-IA.com dédiée.",
           },
         ],
         faq: [
           {
-            q: "Axion-IA conçoit-il des sites web et plateformes SaaS à Tournefeuille ?",
+            q: "Axion-IA.com conçoit-il des sites web et plateformes SaaS à Tournefeuille ?",
             a: "Oui. Nous concevons des sites vitrine, boutiques e-commerce et plateformes SaaS augmentés par l'IA pour les entreprises de Tournefeuille — de la ZAC de Pahin (Boulevard de l'Industrie) aux cabinets libéraux de l'ouest toulousain. Kick-off sur site à Tournefeuille, suivi en visio, hébergement en Union européenne conforme RGPD.",
           },
           {
@@ -139,7 +139,7 @@ export const TOURNEFEUILLE_COPY: VilleCopy = {
           "Code et contenus vous appartiennent, sans verrou éditeur ni dépendance contractuelle : votre site ou plateforme reste maintenable par vos équipes ou par tout prestataire de l'aire toulousaine. Hébergement en Union européenne conforme RGPD par défaut, DPO sur demande. Devis remis à partir de 24-48 h selon la complexité, périmètre et technologies explicités avant signature. Nous couvrons l'UX/UI, le mobile, l'e-commerce multi-CMS et la couche IA de bout en bout — du cabinet libéral de Tournefeuille à l'ETI industrielle de la ZAC de Pahin.",
       },
       en: {
-        hero: "In Tournefeuille (31), the third-largest commune in Haute-Garonne, economic activity centres on the ZAC de Pahin — around 33 hectares and close to 121 companies along Boulevard de l'Industrie, from Getinge (life sciences, sterilisation) to Rector Lesage (precast concrete), Rexel France and Seg-Fayat — while a dense population of aerospace executives and engineers feeds the professional practices, design offices and premium retail of western Toulouse. Axion-IA designs AI-augmented websites and SaaS platforms for these players: custom code, UX/UI and mobile, multi-CMS e-commerce, RAG chatbots and conversational agents, EU-based GDPR-compliant hosting, with no vendor lock-in.",
+        hero: "In Tournefeuille (31), the third-largest commune in Haute-Garonne, economic activity centres on the ZAC de Pahin — around 33 hectares and close to 121 companies along Boulevard de l'Industrie, from Getinge (life sciences, sterilisation) to Rector Lesage (precast concrete), Rexel France and Seg-Fayat — while a dense population of aerospace executives and engineers feeds the professional practices, design offices and premium retail of western Toulouse. Axion-IA.com designs AI-augmented websites and SaaS platforms for these players: custom code, UX/UI and mobile, multi-CMS e-commerce, RAG chatbots and conversational agents, EU-based GDPR-compliant hosting, with no vendor lock-in.",
         whyHere: [
           "Tournefeuille's economic backbone is the ZAC de Pahin (Pahin Concerto), ~33 ha and ~121 companies on Boulevard de l'Industrie: for these manufacturers and distributors — Getinge, Rector Lesage, Rexel France, Générale de Bâtiment Midi-Pyrénées, Seg-Fayat — we build catalogue/quote portals and AI business tools, not plain brochure sites.",
           "The commune concentrates executives and engineers from the Airbus sites in Blagnac and Saint-Martin-du-Touch (10 min away): local aerospace subcontractors and design offices need lean B2B platforms, technical document search and secure client areas, not marketing gimmicks.",
@@ -196,12 +196,12 @@ export const TOURNEFEUILLE_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-deployment product program",
             detail:
-              "For large accounts and groups (Airbus supply chain, Fayat group like Seg-Fayat) with sites in Tournefeuille and the Toulouse area: multi-site design, design system, AI agents in production, dedicated Axion-IA team.",
+              "For large accounts and groups (Airbus supply chain, Fayat group like Seg-Fayat) with sites in Tournefeuille and the Toulouse area: multi-site design, design system, AI agents in production, dedicated Axion-IA.com team.",
           },
         ],
         faq: [
           {
-            q: "Does Axion-IA design websites and SaaS platforms in Tournefeuille?",
+            q: "Does Axion-IA.com design websites and SaaS platforms in Tournefeuille?",
             a: "Yes. We design brochure sites, e-commerce stores and AI-augmented SaaS platforms for Tournefeuille businesses — from the ZAC de Pahin (Boulevard de l'Industrie) to professional practices in western Toulouse. On-site kick-off in Tournefeuille, follow-up by video call, EU-based GDPR-compliant hosting.",
           },
           {
@@ -229,7 +229,7 @@ export const TOURNEFEUILLE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Tournefeuille et dans l'ouest toulousain ?",
+      q: "Axion-IA.com intervient-il à Tournefeuille et dans l'ouest toulousain ?",
       a: "Oui. Nous couvrons Tournefeuille et l'aire urbaine de Toulouse (Blagnac, Colomiers, Plaisance-du-Touch). Nous intervenons partout en France, sur place ou à distance.",
     },
     {

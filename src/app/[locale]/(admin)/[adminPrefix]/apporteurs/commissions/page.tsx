@@ -2,6 +2,7 @@
 // Virements à faire (autofactures émises dès l'encaissement : « Virement fait »), puis la liste
 // par statut, avec « Qualifier » pour une formation. Export annuel des versements (DAS2).
 
+import * as Sentry from "@sentry/nextjs";
 import Link from "next/link";
 
 import { AdminBadge, AdminCard, AdminPageHeader, AdminStatCard } from "@/components/admin/ui";
@@ -59,6 +60,11 @@ import { ouvrirRibAVirerAction } from "@/features/apporteurs-reseau/actions-comm
 import { changementIbanActif } from "@/features/apporteurs-reseau/interrupteur-changement-iban";
 import { enrichirVirements } from "@/features/apporteurs-reseau/virement-compte";
 import { gardePage } from "@/server/auth/garde-page";
+import { BlocCommissionTest } from "@/components/admin/apporteurs/commissions/BlocCommissionTest";
+import { lirePayesViaTelegram } from "@/features/apporteurs-reseau/paiement-telegram/suivi";
+import { erreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
+import { lireApporteursSignes } from "@/features/apporteurs-reseau/commission-test";
+import { commissionTestActive } from "@/features/apporteurs-reseau/interrupteur-commission-test";
 import type { StatutCommissionApporteur } from "../../../../../../../prisma/generated/client";
 
 export const dynamic = "force-dynamic";
@@ -202,6 +208,25 @@ export default async function CommissionsApporteursPage({ params, searchParams }
   const enrichis = await enrichirVirements(virements, maintenant);
   const controleFin4 = changementIbanActif();
   const annee = maintenant.getUTCFullYear();
+  // Outil d'essai : super administrateur seul ET interrupteur allumé (éteint par défaut).
+  const apporteursDeTest =
+    commissionTestActive() && peutEngager(acces.role, "valider_prime")
+      ? await lireApporteursSignes().catch((err: unknown) => {
+          Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+            tags: { action: "commissions-liste-test" },
+          });
+          return [];
+        })
+      : null;
+  // Pastille « Payé via Telegram » : UNE requête groupée sur les numéros affichés, lecture seule.
+  const payesViaTelegram = await lirePayesViaTelegram(
+    lignes.flatMap((c) => (c.autofactureNumero ? [c.autofactureNumero] : [])),
+  ).catch((err: unknown) => {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "commissions-pastille-telegram" },
+    });
+    return new Set<string>();
+  });
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
@@ -224,6 +249,7 @@ export default async function CommissionsApporteursPage({ params, searchParams }
           </div>
         }
       />
+      {apporteursDeTest ? <BlocCommissionTest apporteurs={apporteursDeTest} /> : null}
       {sp.retour ? (
         <p role="status" className="admin-alert admin-alert-success">
           {sp.retour.slice(0, 300)}
@@ -430,6 +456,9 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                       {c.parrainage ? <AdminBadge tone="neutral">Parrainage</AdminBadge> : null}
                       {c.autofactureNumero ? (
                         <AdminBadge tone="outline">{c.autofactureNumero}</AdminBadge>
+                      ) : null}
+                      {c.autofactureNumero && payesViaTelegram.has(c.autofactureNumero) ? (
+                        <AdminBadge tone="neutral">Payé via Telegram</AdminBadge>
                       ) : null}
                     </div>
                   </div>

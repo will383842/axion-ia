@@ -4,13 +4,14 @@
  * Brouillon de « Ma page » v2 : clés inconnues écartées, troncature, plafond de 20 000 caractères, photo sous
  * `racinePrivee()/brouillons/`, ancien fichier retiré, vidage par `update` (jamais de suppression de ligne).
  */
-import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const RACINE = mkdtempSync(join(tmpdir(), "brouillon-"));
+process.env["TEAM_PHOTO_PRIVATE_PATH"] = RACINE; // le module de vidage calcule la même racine
 const m = vi.hoisted(() => ({
   findUnique: vi.fn(),
   upsert: vi.fn(),
@@ -18,6 +19,7 @@ const m = vi.hoisted(() => ({
   del: vi.fn(),
   delMany: vi.fn(),
   traiter: vi.fn(),
+  reencoder: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/prisma", () => ({
@@ -34,6 +36,7 @@ vi.mock("@/lib/prisma", () => ({
 vi.mock("@/server/equipe/photo-collaborateur", () => ({
   racinePrivee: () => RACINE,
   traiterPhoto: m.traiter,
+  reencoderSansMetadonnees: m.reencoder,
 }));
 
 import {
@@ -55,6 +58,7 @@ beforeEach(() => {
   m.upsert.mockResolvedValue({});
   m.updateMany.mockResolvedValue({ count: 1 });
   m.traiter.mockResolvedValue({ ok: true, format: "jpeg", avertissements: [] });
+  m.reencoder.mockImplementation(async () => Buffer.from("ré-encodé par Sharp"));
   rmSync(join(RACINE, "brouillons"), { recursive: true, force: true });
 });
 afterAll(() => rmSync(RACINE, { recursive: true, force: true }));
@@ -71,7 +75,15 @@ describe("nettoyerReponses", () => {
       presenteeComme: "collaboratrice-trop-long",
     });
     expect(r["intitule"]).toHaveLength(120);
-    expect(r["presenteeComme"]).toHaveLength(12);
+    expect(r["presenteeComme"]).toHaveLength(14);
+  });
+  it("garde entiers « collaboratrice » et « collaborateur » (ZE-C B1)", () => {
+    expect(nettoyerReponses({ presenteeComme: "collaboratrice" })["presenteeComme"]).toBe(
+      "collaboratrice",
+    );
+    expect(nettoyerReponses({ presenteeComme: "collaborateur" })["presenteeComme"]).toBe(
+      "collaborateur",
+    );
   });
   it("borne le total à 20 000 caractères", () => {
     const gros = Object.fromEntries(
@@ -99,6 +111,40 @@ describe("nettoyerReponses", () => {
   });
 });
 
+describe("choix « En quelques clics » (A1)", () => {
+  const CHOIX = {
+    types_entreprises: "artisans ; PME",
+    qualites: "l'écoute ; la rigueur",
+    facon_travailler: "par téléphone",
+  };
+  it("nettoyerReponses garde les trois listes de choix, et retire toujours les clés inconnues", () => {
+    const r = nettoyerReponses({ prenom: "Camille", ...CHOIX, inconnue: "x", linkedin: "y" });
+    expect(r).toEqual({ prenom: "Camille", ...CHOIX });
+  });
+  it("tronque un choix à 300 signes", () => {
+    expect(nettoyerReponses({ qualites: "a".repeat(400) })["qualites"]).toHaveLength(300);
+  });
+  it("enregistrerBrouillon écrit les choix dans la ligne", async () => {
+    await enregistrerBrouillon(ID, { reponses: { ...CHOIX }, afficherVille: false });
+    expect(m.upsert.mock.calls[0]![0].update.reponses).toEqual(CHOIX);
+  });
+});
+
+describe("le texte seul n'efface jamais la photo (A6)", () => {
+  it("photo absente : ni photoChemin ni photoAvertissement dans l'écriture, aucun fichier retiré", async () => {
+    m.findUnique.mockResolvedValue({ photoChemin: "brouillons/existante.jpg" });
+    await enregistrerBrouillon(ID, {
+      reponses: { prenom: "Camille" },
+      afficherVille: false,
+      photo: null,
+    });
+    const { update } = m.upsert.mock.calls[0]![0];
+    expect(update).not.toHaveProperty("photoChemin");
+    expect(update).not.toHaveProperty("photoAvertissement");
+    expect(m.traiter).not.toHaveBeenCalled();
+  });
+});
+
 describe("enregistrerBrouillon", () => {
   it("écrit la photo sous racinePrivee()/brouillons/<uuid>.<ext> et l'ancienne est retirée du disque", async () => {
     await enregistrerBrouillon(ID, {
@@ -119,6 +165,27 @@ describe("enregistrerBrouillon", () => {
     });
     expect(fichiers()).toHaveLength(1);
     expect(fichiers()[0]).not.toBe(premier);
+  });
+
+  it("B2 : le fichier du brouillon est la version ré-encodée (sans métadonnées), jamais l'original", async () => {
+    const original = Buffer.from("ORIGINAL-AVEC-EXIF-GPS");
+    await enregistrerBrouillon(ID, { reponses: {}, afficherVille: false, photo: original });
+    expect(m.reencoder).toHaveBeenCalledWith(original, "jpeg");
+    const [nom] = fichiers();
+    const contenu = readFileSync(join(RACINE, "brouillons", nom!));
+    expect(contenu.toString()).toBe("ré-encodé par Sharp");
+    expect(contenu.includes(original)).toBe(false);
+  });
+
+  it("B2 : ré-encodage impossible : photo_format, rien n'est écrit sur le disque", async () => {
+    m.reencoder.mockResolvedValue(null);
+    const r = await enregistrerBrouillon(ID, {
+      reponses: { prenom: "Camille" },
+      afficherVille: false,
+      photo: Buffer.from("x"),
+    });
+    expect(r).toEqual({ ok: false, code: "photo_format" });
+    expect(fichiers()).toHaveLength(0);
   });
 
   it("avertissements : floue_petite si les deux, sinon la seule valeur", async () => {

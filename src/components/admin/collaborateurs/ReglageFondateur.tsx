@@ -69,7 +69,7 @@ const BLOCS: ReadonlyArray<{ nom: string; titre: string; aide: string; lignes: n
   {
     nom: "effectifs",
     titre: "Effectifs",
-    aide: "Une ligne : membres | rôles | régions (nombres réels, sinon laisser vide)",
+    aide: "Une ligne : collaborateurs | rôles | régions (nombres réels, sinon laisser vide)",
     lignes: 2,
   },
 ];

@@ -55,9 +55,9 @@ export const ACCORD_PAGE_V2_PARAGRAPHES = [
       "Si une entreprise écrit à Axion-IA.com depuis ma page, Axion-IA.com lui répond. Axion-IA.com peut me transmettre sa demande et ses coordonnées, pour information. Je ne les utilise qu'aux seules fins de mon contrat et je les efface à la fin de celui-ci. Cette transmission ne me demande rien.",
   },
   {
-    titre: "Ma rémunération et mon indépendance.",
+    titre: "Ma rémunération et ma liberté.",
     texte:
-      "Ma page n'a aucun effet sur ma rémunération, sauf ce que prévoit l'avenant « Demandes reçues par votre page » si je l'ai signé. Cet accord et cet avenant sont indépendants : je peux donner l'un sans l'autre. Ma page ne crée aucun lien de subordination ni de représentation entre Axion-IA.com et moi, et ne me fixe ni objectif, ni secteur, ni consigne.",
+      "Ma page n'a aucun effet sur ma rémunération, sauf ce que prévoit l'avenant « Demandes reçues par votre page » si je l'ai signé. Cet accord et cet avenant sont séparés : je peux donner l'un sans l'autre. Ma page ne change rien à ma place de collaboratrice ou de collaborateur : elle ne crée aucun lien de subordination ni de représentation entre Axion-IA.com et moi, et ne me fixe ni résultat à atteindre, ni secteur, ni consigne.",
   },
   {
     titre: "Mon contrat.",

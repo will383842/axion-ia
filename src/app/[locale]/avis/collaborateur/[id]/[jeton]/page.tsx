@@ -1,5 +1,5 @@
 /**
- * Page /avis/collaborateur/<id>/<jeton> — avis d'un collaborateur d'Axion-IA (L5).
+ * Page /avis/collaborateur/<id>/<jeton> — avis d'un collaborateur d'Axion-IA.com (L5).
  *
  * Uniquement sur invitation. Page SERVEUR sans JavaScript client : le formulaire fonctionne avec
  * `<form action>` (photo comprise). Prénom, rôle et mois de départ viennent de l'invitation.
@@ -24,7 +24,7 @@ import { lireInvitation, MESSAGES_ETAT } from "@/server/reviews/invitation-lectu
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Donner votre avis de collaborateur · Axion-IA",
+  title: "Donner votre avis de collaborateur · Axion-IA.com",
   robots: { index: false, follow: false, nocache: true },
 };
 
@@ -196,7 +196,7 @@ export default async function AvisCollaborateurParLienPage({ params, searchParam
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" name="consent" required className="mt-1 h-4 w-4" />
             <span>
-              Je suis collaborateur d&apos;Axion-IA. Cet avis est libre, sans contrepartie, et
+              Je suis collaborateur d&apos;Axion-IA.com. Cet avis est libre, sans contrepartie, et
               n&apos;a aucun effet sur mon contrat ni mes commissions.
             </span>
           </label>

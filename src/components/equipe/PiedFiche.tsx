@@ -1,6 +1,7 @@
 import { Link } from "@/i18n/navigation";
 import type { LienFiche } from "@/lib/equipe";
 import { Fleche } from "./SectionPersonne";
+import { dateLisible } from "./HeroCollaborateur";
 import { Container } from "@/components/layout/Container";
 import { enRegion } from "@/content/villes/journee-ia-locale";
 
@@ -9,6 +10,13 @@ const LIEN_PIED =
 /** Ligne légale (décision n° 63) : le statut est dit une seule fois par page, en petit. */
 export const LIGNE_STATUT =
   "Les collaborateurs d'Axion-IA.com exercent sous leur propre statut professionnel.";
+
+/** Rattachement à l'équipe (décision de Will, 13/12/2026) : dans le HTML initial de chaque fiche. */
+export const LIGNE_EQUIPE = "Fait partie de l'équipe Axion-IA.com.";
+
+/** Présentation de la page (jamais « Axion-IA » seul) et lien de retrait : formulaire de contact du site. */
+export const LIGNE_PRESENTEE = "Page présentée par Axion-IA.com.";
+export const LIBELLE_RETRAIT = "Demander la modification ou le retrait de cette page";
 
 /** Liens du pied de fiche quand la fiche n'en déclare pas (chaque href existe dans le routage). */
 export const LIENS_PIED_PAR_DEFAUT: ReadonlyArray<LienFiche> = [
@@ -35,9 +43,42 @@ export function PiedFiche({
         fondateur?: boolean | undefined;
         /** Le lien de recrutement est ailleurs (`BandeauDevenirCollaborateur`, fiche des collaborateurs). */
         sansRecrutement?: boolean | undefined;
+        /** Date de mise à jour de la page (ISO) : une ligne discrète dans le bandeau de fin (maquettes : rien dans le héros). */
+        miseAJour?: string | undefined;
+        /** Formulaire de contact du site (jamais une adresse personnelle) : demande de modification ou de retrait. */
+        hrefRetrait?: string | undefined;
       }
     | undefined;
 }) {
+  if (v2?.sansRecrutement) {
+    // Fiche d'un collaborateur : bandeau de fin (maquette), les liens vont dans « Devenir collaborateur ».
+    return (
+      <footer data-fond="fonce" className="ps arc">
+        <div className="w">
+          <span>
+            <span>
+              <span className="nw">Axion-IA.com</span>, start-up française.
+            </span>
+          </span>
+          <Link href="/mentions-legales">Mentions légales</Link>
+          <Link href="/politique-confidentialite">Confidentialité</Link>
+          <Link href="/contact">Nous écrire</Link>
+          <span className="ps-statut">{LIGNE_PRESENTEE}</span>
+          <span className="ps-statut">{LIGNE_EQUIPE}</span>
+          <span className="ps-statut">{LIGNE_STATUT}</span>
+          {v2.hrefRetrait ? <Link href={v2.hrefRetrait as never}>{LIBELLE_RETRAIT}</Link> : null}
+          {v2.miseAJour ? (
+            <span className="ps-statut">
+              Page mise à jour le <time dateTime={v2.miseAJour}>{dateLisible(v2.miseAJour)}</time>.
+            </span>
+          ) : null}
+          <label className="calme">
+            <input type="checkbox" id="calme" /> Couper les animations
+          </label>
+        </div>
+      </footer>
+    );
+  }
   if (v2) {
     return (
       <nav
@@ -66,13 +107,12 @@ export function PiedFiche({
           {v2.sansRecrutement ? null : (
             <p className="rej-l">
               <Link href={"/devenir-commercial-ia" as never} className="lt">
-                {v2.fondateur
-                  ? "Rejoindre l'équipe Axion-IA.com"
-                  : "Rejoindre le réseau Axion-IA.com"}
+                {"Rejoindre l'équipe Axion-IA.com"}
                 <Fleche />
               </Link>
             </p>
           )}
+          {v2.fondateur ? null : <p className="legal">{LIGNE_EQUIPE}</p>}
           <p className="legal">{LIGNE_STATUT}</p>
         </div>
       </nav>

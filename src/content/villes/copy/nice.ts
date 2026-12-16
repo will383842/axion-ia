@@ -21,9 +21,9 @@ import type { VilleCopy } from "./types";
 
 export const NICE_COPY: VilleCopy = {
   pitchFr:
-    "Nice réunit 16 327 établissements actifs, le premier technopôle européen à Sophia Antipolis (à 20 km), les R&D mondiales d'Amadeus IT et d'IBM, l'institut 3IA Côte d'Azur et la French Tech Côte d'Azur. Axion-IA y intervient sur site, des TPE du Vieux-Nice aux sièges régionaux de la Côte d'Azur.",
+    "Nice réunit 16 327 établissements actifs, le premier technopôle européen à Sophia Antipolis (à 20 km), les R&D mondiales d'Amadeus IT et d'IBM, l'institut 3IA Côte d'Azur et la French Tech Côte d'Azur. Axion-IA.com y intervient sur site, des TPE du Vieux-Nice aux sièges régionaux de la Côte d'Azur.",
   pitchEn:
-    "Nice brings together 16,327 active businesses, Europe's leading tech park at Sophia Antipolis (20 km away), worldwide R&D from Amadeus IT and IBM, the 3IA Côte d'Azur AI institute and French Tech Côte d'Azur. Axion-IA delivers on site, from Old Nice micro-businesses to regional Côte d'Azur headquarters.",
+    "Nice brings together 16,327 active businesses, Europe's leading tech park at Sophia Antipolis (20 km away), worldwide R&D from Amadeus IT and IBM, the 3IA Côte d'Azur AI institute and French Tech Côte d'Azur. Axion-IA.com delivers on site, from Old Nice micro-businesses to regional Côte d'Azur headquarters.",
 
   seoHook: "tourisme d'affaires & tech Sophia",
 
@@ -45,15 +45,15 @@ export const NICE_COPY: VilleCopy = {
       en: "1-to-1 AI coaching in Nice and Sophia Antipolis: intensive individual support for a manager or expert to master and deploy AI in their professional practice. On-site or remote sessions at your pace. Price on request.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour TPE, PME et ETI niçoises — site vitrine premium pour scale-ups Sophia Antipolis et acteurs du tourisme d'affaires Côte d'Azur, espace client interactif, dashboard métier connecté à votre CRM/ERP. Architectes seniors, design system Axion-IA, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Nice SMEs and mid-caps — premium showcase site for Sophia Antipolis scale-ups and Côte d'Azur business tourism players, interactive customer space, business dashboard connected to your CRM/ERP. Senior experts, Axion-IA design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour TPE, PME et ETI niçoises — site vitrine premium pour scale-ups Sophia Antipolis et acteurs du tourisme d'affaires Côte d'Azur, espace client interactif, dashboard métier connecté à votre CRM/ERP. Architectes seniors, design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Nice SMEs and mid-caps — premium showcase site for Sophia Antipolis scale-ups and Côte d'Azur business tourism players, interactive customer space, business dashboard connected to your CRM/ERP. Senior experts, Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nice (06) sur site, de la Promenade des Anglais à Sophia Antipolis. Nous accompagnons TPE, PME, ETI et grandes entreprises de la Côte d'Azur — tourisme d'affaires, IT, santé, services — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Vos équipes azuréennes conservent la maîtrise pleine de la stack (modèles, CRM hôtelier, intégrations Sophia) après notre mission — sans verrou éditeur ni dépendance contractuelle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nice (06) sur site, de la Promenade des Anglais à Sophia Antipolis. Nous accompagnons TPE, PME, ETI et grandes entreprises de la Côte d'Azur — tourisme d'affaires, IT, santé, services — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Vos équipes azuréennes conservent la maîtrise pleine de la stack (modèles, CRM hôtelier, intégrations Sophia) après notre mission — sans verrou éditeur ni dépendance contractuelle.",
   directAnswerEn:
-    "Axion-IA is an senior AI experts consultancy that intervenes in Nice (06) on site, from the Promenade des Anglais to Sophia Antipolis. We support micro-businesses, SMEs, mid-caps and large enterprises on the Côte d'Azur — business tourism, IT, health, services — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an senior AI experts consultancy that intervenes in Nice (06) on site, from the Promenade des Anglais to Sophia Antipolis. We support micro-businesses, SMEs, mid-caps and large enterprises on the Côte d'Azur — business tourism, IT, health, services — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   topSectorsNaf: [
     "Tourisme d'affaires & Hôtellerie premium",
@@ -78,7 +78,7 @@ export const NICE_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA cartographie ce qui peut être automatisé dans votre structure et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles : TPE et PME du Vieux-Nice ou du quartier d'affaires Grand Arénas, ETI hôtelières et de services de la Côte d'Azur, sièges régionaux du bassin Sophia Antipolis.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre structure et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles : TPE et PME du Vieux-Nice ou du quartier d'affaires Grand Arénas, ETI hôtelières et de services de la Côte d'Azur, sièges régionaux du bassin Sophia Antipolis.",
         whyHere: [
           "Nice et sa métropole concentrent un tissu B2B dense : 16 327 établissements actifs, du petit commerce de la vieille ville aux centres R&D mondiaux d'Amadeus IT et d'IBM.",
           "Le bassin Sophia Antipolis — à 20 km de Nice — héberge le 1er technopôle européen avec Amadeus, IBM, SAP, Accenture, EURECOM : autant de directions IA que nous accompagnons régulièrement.",
@@ -142,7 +142,7 @@ export const NICE_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure un audit IA Axion-IA à Nice ?",
+            q: "Combien de temps dure un audit IA Axion-IA.com à Nice ?",
             a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs journées réparties sur quelques semaines. Nous calons le rythme avec vous dès le brief de cadrage.",
           },
           {
@@ -170,11 +170,11 @@ export const NICE_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Le plan d'action remis est portable — exécutable par tout cabinet de la French Tech Côte d'Azur ou par vos équipes en interne, sans prestation continue obligatoire.",
       },
       en: {
-        hero: "Axion-IA's AI audit maps what can be automated at your company and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size: Nice and Grand Arénas micro-businesses and SMEs, Côte d'Azur hospitality and services mid-caps, Sophia Antipolis regional R&D headquarters.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your company and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size: Nice and Grand Arénas micro-businesses and SMEs, Côte d'Azur hospitality and services mid-caps, Sophia Antipolis regional R&D headquarters.",
         whyHere: [
           "Nice and its metro area hold a dense B2B fabric: 16,327 active businesses, from Old Town shops to the worldwide R&D centres of Amadeus IT and IBM.",
           "The Sophia Antipolis basin — 20 km from Nice — hosts Europe's leading tech park with Amadeus, IBM, SAP, Accenture, EURECOM: AI leadership we engage with regularly.",
-          "Axion-IA works anywhere in France, on site or remotely, including across Nice and the full metro area (Grand Arénas, Nice Méridia, Sophia Antipolis, Cannes, Antibes, Grasse, Menton).",
+          "Axion-IA.com works anywhere in France, on site or remotely, including across Nice and the full metro area (Grand Arénas, Nice Méridia, Sophia Antipolis, Cannes, Antibes, Grasse, Menton).",
           "Read-outs always in person: ideation workshops, deliverable walk-through with your leadership, action plan handed face to face.",
           "Public pricing, no opaque six-figure quotes: you know exactly what you pay before signing.",
           "Your action plan is executable with any vendor or in-house after our audit — zero lock-in.",
@@ -233,7 +233,7 @@ export const NICE_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA AI audit take in Nice?",
+            q: "How long does an Axion-IA.com AI audit take in Nice?",
             a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several days spread over a few weeks. We agree on the cadence at the framing brief.",
           },
           {
@@ -246,7 +246,7 @@ export const NICE_COPY: VilleCopy = {
           },
           {
             q: "Do you work in Nice?",
-            a: "Yes. Axion-IA works anywhere in France, on site or remotely, including in Nice.",
+            a: "Yes. Axion-IA.com works anywhere in France, on site or remotely, including in Nice.",
           },
           {
             q: "Difference with a Big Four audit or traditional consulting?",
@@ -263,7 +263,7 @@ export const NICE_COPY: VilleCopy = {
     },
     interventions: {
       fr: {
-        hero: "Les interventions IA Axion-IA à Nice se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — réception hôtelière, équipe événementiel tourisme d'affaires, support tech Sophia, cabinet médical Eurobiomed ou service client B2B.",
+        hero: "Les interventions IA Axion-IA.com à Nice se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — réception hôtelière, équipe événementiel tourisme d'affaires, support tech Sophia, cabinet médical Eurobiomed ou service client B2B.",
         whyHere: [
           "Nice et la Côte d'Azur couvrent un tissu B2B de 16 327 établissements actifs : hôtels, agences, cabinets, structures IT et biotech — tous éligibles à nos sessions sur site.",
           "Le bassin Sophia Antipolis concentre les équipes R&D d'Amadeus, IBM, SAP et d'une centaine d'entreprises tech : nous y animons des sessions dédiées IT/IA.",
@@ -327,7 +327,7 @@ export const NICE_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure une intervention Axion-IA à Nice ?",
+            q: "Combien de temps dure une intervention Axion-IA.com à Nice ?",
             a: "Cela dépend du format choisi. Le format collectif (1 journée) se déroule sur une journée, le format approfondi sur deux journées consécutives. La Conférence et le format Dirigeants tiennent sur une journée. Pour un programme multi-formats, le rythme est défini ensemble en cadrage.",
           },
           {
@@ -336,7 +336,7 @@ export const NICE_COPY: VilleCopy = {
           },
           {
             q: "Les outils installés sur les postes restent-ils utilisables après la session ?",
-            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Les accès restent à votre nom et révocables à tout moment — pas de licence Axion-IA, pas de dépendance technique imposée.",
+            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Les accès restent à votre nom et révocables à tout moment — pas de licence Axion-IA.com, pas de dépendance technique imposée.",
           },
           {
             q: "Pouvez-vous adapter le contenu à notre secteur touristique ou hôtelier ?",
@@ -355,7 +355,7 @@ export const NICE_COPY: VilleCopy = {
           "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, session reportée et compensation. Outils opérationnels le soir même. Vocabulaire ajusté à votre secteur, sessions en français, anglais ou bilingue selon votre équipe.",
       },
       en: {
-        hero: "Axion-IA's AI sessions in Nice come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work.",
+        hero: "Axion-IA.com's AI sessions in Nice come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work.",
         whyHere: [
           "Nice and the Côte d'Azur cover a B2B fabric of 16,327 active businesses: hotels, agencies, practices, IT and biotech firms — all eligible for our on-site sessions.",
           "The Sophia Antipolis basin concentrates R&D teams from Amadeus, IBM, SAP and over a hundred tech companies: we run dedicated IT/AI sessions there.",
@@ -419,7 +419,7 @@ export const NICE_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA session in Nice take?",
+            q: "How long does an Axion-IA.com session in Nice take?",
             a: "It depends on the chosen format. The group format (one day) runs over a day, the two-day format over two consecutive days. The Talk and Executives format fit in a day. For a multi-format program, the rhythm is defined together at framing.",
           },
           {
@@ -428,7 +428,7 @@ export const NICE_COPY: VilleCopy = {
           },
           {
             q: "Do the tools installed on workstations remain usable after the session?",
-            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA lock-in, you keep control.",
+            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA.com lock-in, you keep control.",
           },
           {
             q: "Can you adapt content to our tourism or hospitality sector?",
@@ -449,7 +449,7 @@ export const NICE_COPY: VilleCopy = {
     },
     implementation: {
       fr: {
-        hero: "L'implémentation IA Axion-IA à Nice met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire à Nice ou sur le bassin Sophia Antipolis selon votre localisation.",
+        hero: "L'implémentation IA Axion-IA.com à Nice met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire à Nice ou sur le bassin Sophia Antipolis selon votre localisation.",
         whyHere: [
           "Nice et le bassin Sophia Antipolis concentrent des cas d'implémentation particulièrement riches : systèmes de réservation hôtelière, GDS de voyage, ERP biotech, pipelines data IT.",
           "Le kick-off se passe systématiquement en présentiel dans vos locaux : alignement des équipes, accès aux données, validation des intégrations CRM/ERP/email.",
@@ -503,12 +503,12 @@ export const NICE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Grand programme multi-déploiement",
             detail:
-              "Programmes annuels pour les centres R&D Sophia et les sièges régionaux : cas d'usage cascadés, gouvernance IA centralisée, équipe dédiée Axion-IA en mode régie.",
+              "Programmes annuels pour les centres R&D Sophia et les sièges régionaux : cas d'usage cascadés, gouvernance IA centralisée, équipe dédiée Axion-IA.com en mode régie.",
           },
         ],
         faq: [
           {
-            q: "Combien de temps dure une implémentation Axion-IA à Nice ?",
+            q: "Combien de temps dure une implémentation Axion-IA.com à Nice ?",
             a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
@@ -520,7 +520,7 @@ export const NICE_COPY: VilleCopy = {
             a: "Vos ambassadeurs internes, formés pendant la mission. Documentation runbook complète remise. Si maintenance externalisée souhaitée, contrat de support optionnel chez nous ou chez tout intégrateur Côte d'Azur — vous restez libre de la délégation.",
           },
           {
-            q: "Mes données restent-elles chez moi ou partent-elles chez Axion-IA ?",
+            q: "Mes données restent-elles chez moi ou partent-elles chez Axion-IA.com ?",
             a: "Toujours chez vous. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée si vous préférez (souveraineté UE). Confidentialité assurée dès le cadrage, RGPD strict, DPO sur demande.",
           },
           {
@@ -536,7 +536,7 @@ export const NICE_COPY: VilleCopy = {
           "Forfait fixe sur SOW : pas de dérive horaire cachée. Livraison dans les délais convenus à la signature, avec compensation contractuelle en cas de retard de notre fait. Modèles, données et runbook restent intégralement chez vous, transférables à tout intégrateur Côte d'Azur ou repris en interne. Vos ambassadeurs internes formés sont autonomes après go-live.",
       },
       en: {
-        hero: "Axion-IA's AI implementation in Nice brings your AI cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off in Nice or the Sophia Antipolis basin depending on your location.",
+        hero: "Axion-IA.com's AI implementation in Nice brings your AI cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off in Nice or the Sophia Antipolis basin depending on your location.",
         whyHere: [
           "Nice and the Sophia Antipolis basin concentrate particularly rich implementation cases: hotel booking systems, travel GDS, biotech ERPs, IT data pipelines.",
           "Kick-off always happens in person at your offices: team alignment, data access, CRM/ERP/email integration validation.",
@@ -590,12 +590,12 @@ export const NICE_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-deployment large program",
             detail:
-              "Annual programs for Sophia R&D centres and regional HQs: cascaded use cases, centralized AI governance, dedicated Axion-IA team in retainer mode.",
+              "Annual programs for Sophia R&D centres and regional HQs: cascaded use cases, centralized AI governance, dedicated Axion-IA.com team in retainer mode.",
           },
         ],
         faq: [
           {
-            q: "How long does an Axion-IA implementation in Nice take?",
+            q: "How long does an Axion-IA.com implementation in Nice take?",
             a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
@@ -607,7 +607,7 @@ export const NICE_COPY: VilleCopy = {
             a: "Your internal ambassadors, trained during the mission. Complete runbook documentation handed over. If outsourced maintenance desired, optional support contract. No lock-in: you can also outsource elsewhere.",
           },
           {
-            q: "Does my data stay with me or move to Axion-IA?",
+            q: "Does my data stay with me or move to Axion-IA.com?",
             a: "Always with you. AI models deployed on your infra (private cloud, on-premise, dedicated server) or on dedicated infra if you prefer (EU sovereignty). Strict confidentiality at framing, strict GDPR, DPO on request.",
           },
           {
@@ -625,7 +625,7 @@ export const NICE_COPY: VilleCopy = {
     },
     unAUn: {
       fr: {
-        hero: "Le coaching IA 1-to-1 Axion-IA à Nice et Sophia Antipolis est un accompagnement individuel intensif conçu pour les dirigeants, managers et experts métiers qui veulent maîtriser l'IA dans leur pratique quotidienne — sans passer par une formation de groupe. Chaque séance est centrée sur VOS dossiers, VOS données, VOS workflows. Présentiel à Nice, Grand Arénas, Sophia Antipolis ou à distance selon votre agenda. Tarif d'entrée {{price:intervention-dirigeants|flat}}.",
+        hero: "Le coaching IA 1-to-1 Axion-IA.com à Nice et Sophia Antipolis est un accompagnement individuel intensif conçu pour les dirigeants, managers et experts métiers qui veulent maîtriser l'IA dans leur pratique quotidienne — sans passer par une formation de groupe. Chaque séance est centrée sur VOS dossiers, VOS données, VOS workflows. Présentiel à Nice, Grand Arénas, Sophia Antipolis ou à distance selon votre agenda. Tarif d'entrée {{price:intervention-dirigeants|flat}}.",
         whyHere: [
           "Nice et le bassin Sophia Antipolis concentrent une densité exceptionnelle de dirigeants et experts exposés à la transformation IA : PDG de scale-ups tech, CTO de R&D Amadeus/IBM/SAP, directeurs d'ETI hôtelières, partners de cabinets conseil.",
           "Le coaching 1-to-1 s'adapte à des profils très spécifiques : dirigeant anglophone d'une filiale internationale à Sophia, DAF d'une ETI touristique qui veut dérisquer son P&L, DG de PME niçoise qui veut passer à l'action sans équipe dédiée.",
@@ -658,7 +658,7 @@ export const NICE_COPY: VilleCopy = {
           {
             step: "Bilan + plan de continuation",
             detail:
-              "À l'issue du programme, bilan synthétique de progression, liste des outils maîtrisés et configurés, recommandations de continuation (veille IA, cas suivants à traiter). Vous êtes autonome — sans dépendance Axion-IA créée.",
+              "À l'issue du programme, bilan synthétique de progression, liste des outils maîtrisés et configurés, recommandations de continuation (veille IA, cas suivants à traiter). Vous êtes autonome — sans dépendance Axion-IA.com créée.",
           },
         ],
         pricing: [
@@ -717,7 +717,7 @@ export const NICE_COPY: VilleCopy = {
           "Tarif d'entrée fixe à {{price:intervention-dirigeants|flat}} pour la séance découverte : vous savez exactement ce que vous payez avant de réserver. Livrable utilisable remis à l'issue de chaque séance — pas de séance sans sortie concrète. Confidentialité stricte dès le démarrage, particulièrement adaptée aux dirigeants tourisme d'affaires et tech Sophia sensibles aux fuites stratégiques. À l'issue du programme, vous êtes autonome et libre d'utiliser vos compétences IA avec n'importe quel outil ou prestataire, sans contrat récurrent ni licence à renouveler.",
       },
       en: {
-        hero: "Axion-IA's 1-to-1 AI coaching in Nice and Sophia Antipolis is an intensive individual programme designed for executives, managers and domain experts who want to master AI in their daily professional practice — without going through group training. Each session focuses on YOUR files, YOUR data, YOUR workflows. On-site in Nice, Grand Arénas, Sophia Antipolis, or remote at your pace. Price on request.",
+        hero: "Axion-IA.com's 1-to-1 AI coaching in Nice and Sophia Antipolis is an intensive individual programme designed for executives, managers and domain experts who want to master AI in their daily professional practice — without going through group training. Each session focuses on YOUR files, YOUR data, YOUR workflows. On-site in Nice, Grand Arénas, Sophia Antipolis, or remote at your pace. Price on request.",
         whyHere: [
           "Nice and the Sophia Antipolis basin concentrate an exceptional density of executives and experts facing AI transformation: scale-up CEOs, Amadeus/IBM/SAP R&D CTOs, hospitality mid-cap directors, consulting firm partners.",
           "1-to-1 coaching adapts to highly specific profiles: an English-speaking director of an international subsidiary at Sophia, a CFO of a tourism mid-cap wanting to de-risk their P&L, a Nice SME MD wanting to act without a dedicated AI team.",
@@ -750,7 +750,7 @@ export const NICE_COPY: VilleCopy = {
           {
             step: "Review + continuation plan",
             detail:
-              "At programme end, a synthesis of progress, list of mastered and configured tools, continuation recommendations (AI monitoring, next cases to address). You are autonomous — no Axion-IA dependency created.",
+              "At programme end, a synthesis of progress, list of mastered and configured tools, continuation recommendations (AI monitoring, next cases to address). You are autonomous — no Axion-IA.com dependency created.",
           },
         ],
         pricing: [
@@ -811,7 +811,7 @@ export const NICE_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Nice des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Nice, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Nice des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Nice, itérations à distance.",
         whyHere: [
           "Projets web & SaaS azuréens : tech & R&D de Sophia Antipolis (Amadeus, IBM, SAP Labs, EURECOM), recherche IA (3IA Côte d'Azur, INRIA), tourisme & hôtellerie premium, scale-ups French Tech Côte d'Azur.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
@@ -868,7 +868,7 @@ export const NICE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -897,7 +897,7 @@ export const NICE_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région niçoise ou repris en interne.",
       },
       en: {
-        hero: "In Nice, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Nice kick-off, remote iterations.",
+        hero: "In Nice, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Nice kick-off, remote iterations.",
         whyHere: [
           "French Riviera web & SaaS projects: Sophia Antipolis tech & R&D (Amadeus, IBM, SAP Labs, EURECOM), AI research (3IA Côte d'Azur, INRIA), premium tourism & hospitality, French Tech Côte d'Azur scale-ups.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
@@ -954,7 +954,7 @@ export const NICE_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA product team.",
+              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA.com product team.",
           },
         ],
         faq: [

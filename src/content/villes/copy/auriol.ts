@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AURIOL_COPY: VilleCopy = {
   pitchFr:
-    "Auriol (13), commune de la vallée de l'Huveaune à l'est de Marseille dans les Bouches-du-Rhône, conjugue vignoble provençal et activité économique résidentielle. TPE artisans viticoles, PME services, commerces de village et professions libérales. Axion-IA couvre les activités professionnelles du bassin de la haute vallée de l'Huveaune.",
+    "Auriol (13), commune de la vallée de l'Huveaune à l'est de Marseille dans les Bouches-du-Rhône, conjugue vignoble provençal et activité économique résidentielle. TPE artisans viticoles, PME services, commerces de village et professions libérales. Axion-IA.com couvre les activités professionnelles du bassin de la haute vallée de l'Huveaune.",
   pitchEn:
-    "Auriol (13), commune de la vallée de l'Huveaune à l'est de Marseille dans les Bouches-du-Rhône, conjugue vignoble provençal et activité économique résidentielle. TPE artisans viticoles, PME services, commerces de village et professions libérales. Axion-IA couvre les activités professionnelles du bassin de la haute vallée de l'Huveaune.",
+    "Auriol (13), commune de la vallée de l'Huveaune à l'est de Marseille dans les Bouches-du-Rhône, conjugue vignoble provençal et activité économique résidentielle. TPE artisans viticoles, PME services, commerces de village et professions libérales. Axion-IA.com couvre les activités professionnelles du bassin de la haute vallée de l'Huveaune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Auriol (13). Nous accompagnons TPE artisans et viticulteurs, PME de services de la vallée de l'Huveaune, commerces de village et professions libérales. Audit sur place sur mesure, sans engagement.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Auriol (13). Nous accompagnons TPE artisans et viticulteurs, PME de services de la vallée de l'Huveaune, commerces de village et professions libérales. Audit sur place sur mesure, sans engagement.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Auriol (13). Nous accompagnons TPE artisans et viticulteurs, PME de services de la vallée de l'Huveaune, commerces de village et professions libérales. Audit sur place sur mesure, sans engagement.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Auriol (13). Nous accompagnons TPE artisans et viticulteurs, PME de services de la vallée de l'Huveaune, commerces de village et professions libérales. Audit sur place sur mesure, sans engagement.",
   seoHook: "vignoble, artisanat & vallée Huveaune",
   ecosystemFr:
     "Auriol est une commune de la haute vallée de l'Huveaune, entre Marseille et le massif de la Sainte-Baume. Économie locale autour du vignoble provençal, de l'artisanat et des services. TPE viticulteurs, artisans du bâtiment, commerces de village, professions libérales et prestataires résidentiels.",
@@ -48,8 +48,8 @@ export const AURIOL_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Auriol et vallée de l'Huveaune ?",
-      a: "Oui, Axion-IA intervient à Auriol et dans toute la vallée de l'Huveaune (Roquevaire, Aubagne, Trets). Couverture complète de l'est marseillais et piémont Sainte-Baume.",
+      q: "Axion-IA.com intervient-il à Auriol et vallée de l'Huveaune ?",
+      a: "Oui, Axion-IA.com intervient à Auriol et dans toute la vallée de l'Huveaune (Roquevaire, Aubagne, Trets). Couverture complète de l'est marseillais et piémont Sainte-Baume.",
     },
     {
       q: "Quels sont les tarifs pour un audit IA à Auriol ?",

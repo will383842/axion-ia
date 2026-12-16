@@ -205,7 +205,7 @@ describe("updateProvider — P0-1 rate-limit + SOC2 audit log", () => {
         model: "claude-opus-4-1",
         monthlyCapUsd: 500,
       }),
-    ).resolves.toBeUndefined();
+    ).resolves.toEqual({ ok: true });
 
     expect(providerUpdateMock).toHaveBeenCalledTimes(1);
     expect(revalidatePathMock).toHaveBeenCalledTimes(1);
@@ -316,7 +316,7 @@ describe("resetProviderSpend — P0-1 rate-limit strict 10/h + audit log", () =>
       throw new Error("audit log table unavailable");
     });
 
-    await expect(resetProviderSpend("prov-1")).resolves.toBeUndefined();
+    await expect(resetProviderSpend("prov-1")).resolves.toEqual({ ok: true });
     expect(providerUpdateMock).toHaveBeenCalledTimes(1);
     expect(revalidatePathMock).toHaveBeenCalledTimes(1);
   });

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GOURNAY_SUR_MARNE_COPY: VilleCopy = {
   pitchFr:
-    "Gournay-sur-Marne (93), commune résidentielle des bords de la Marne à l'extrême est de la Seine-Saint-Denis, conjugue cadre verdoyant et proximité parisienne. Tissu de TPE commerçantes, artisans, PME de services, professions libérales et indépendants. Axion-IA collabore avec toutes les structures locales.",
+    "Gournay-sur-Marne (93), commune résidentielle des bords de la Marne à l'extrême est de la Seine-Saint-Denis, conjugue cadre verdoyant et proximité parisienne. Tissu de TPE commerçantes, artisans, PME de services, professions libérales et indépendants. Axion-IA.com collabore avec toutes les structures locales.",
   pitchEn:
-    "Gournay-sur-Marne (93), commune résidentielle des bords de la Marne à l'extrême est de la Seine-Saint-Denis, conjugue cadre verdoyant et proximité parisienne. Tissu de TPE commerçantes, artisans, PME de services, professions libérales et indépendants. Axion-IA collabore avec toutes les structures locales.",
+    "Gournay-sur-Marne (93), commune résidentielle des bords de la Marne à l'extrême est de la Seine-Saint-Denis, conjugue cadre verdoyant et proximité parisienne. Tissu de TPE commerçantes, artisans, PME de services, professions libérales et indépendants. Axion-IA.com collabore avec toutes les structures locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gournay-sur-Marne (93). Nous accompagnons tous types d'activités : TPE commerçantes et artisanales, PME de services aux entreprises, professions libérales, restaurateurs des bords de Marne, indépendants et prestataires de la Métropole du Grand Paris est.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gournay-sur-Marne (93). Nous accompagnons tous types d'activités : TPE commerçantes et artisanales, PME de services aux entreprises, professions libérales, restaurateurs des bords de Marne, indépendants et prestataires de la Métropole du Grand Paris est.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gournay-sur-Marne (93). Nous accompagnons tous types d'activités : TPE commerçantes et artisanales, PME de services aux entreprises, professions libérales, restaurateurs des bords de Marne, indépendants et prestataires de la Métropole du Grand Paris est.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gournay-sur-Marne (93). Nous accompagnons tous types d'activités : TPE commerçantes et artisanales, PME de services aux entreprises, professions libérales, restaurateurs des bords de Marne, indépendants et prestataires de la Métropole du Grand Paris est.",
   seoHook: "commerce détail & services aux",
   ecosystemFr:
     "Gournay-sur-Marne, nichée sur les bords de la Marne à la frontière de la Seine-et-Marne, est une commune résidentielle prisée du Grand Paris est. Tissu économique de TPE commerçantes et artisanales, professions libérales, PME tertiaires et restaurateurs. Proximité de Chelles, Noisy-le-Grand (cité Descartes) et de la zone commerciale de Champs-sur-Marne.",
@@ -48,8 +48,8 @@ export const GOURNAY_SUR_MARNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Gournay-sur-Marne et dans l'est du Grand Paris ?",
-      a: "Oui, Axion-IA intervient à Gournay-sur-Marne et dans tout l'est du Grand Paris (Chelles, Noisy-le-Grand, Champs-sur-Marne, Neuilly-sur-Marne). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Gournay-sur-Marne et dans l'est du Grand Paris ?",
+      a: "Oui, Axion-IA.com intervient à Gournay-sur-Marne et dans tout l'est du Grand Paris (Chelles, Noisy-le-Grand, Champs-sur-Marne, Neuilly-sur-Marne). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les commerces et restaurants des bords de Marne ?",
@@ -64,7 +64,7 @@ export const GOURNAY_SUR_MARNE_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les professions libérales de Gournay-sur-Marne (cabinets médicaux, avocats, experts-comptables, architectes) sur leurs cas IA : automatisation secrétariat, agents conversationnels patients/clients, classification documents, rédaction assistée.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Gournay-sur-Marne ?",
+      q: "Comment se déroule une mission Axion-IA.com à Gournay-sur-Marne ?",
       a: "Nous intervenons partout en France, sur place ou à distance. Intervention dans vos locaux, atelier pratique avec vos équipes, livraison d'outils configurés. Sessions en visio également possibles.",
     },
   ],

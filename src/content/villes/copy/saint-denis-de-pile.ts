@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_DENIS_DE_PILE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Denis-de-Pile (33), commune résidentielle du Libournais, combine vignoble bordelais, artisanat BTP en croissance, commerces et professions libérales. Axion-IA opère pour toutes les structures économiques de la commune du bassin libournais.",
+    "Saint-Denis-de-Pile (33), commune résidentielle du Libournais, combine vignoble bordelais, artisanat BTP en croissance, commerces et professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune du bassin libournais.",
   pitchEn:
-    "Saint-Denis-de-Pile (33), commune résidentielle du Libournais, combine vignoble bordelais, artisanat BTP en croissance, commerces et professions libérales. Axion-IA opère pour toutes les structures économiques de la commune du bassin libournais.",
+    "Saint-Denis-de-Pile (33), commune résidentielle du Libournais, combine vignoble bordelais, artisanat BTP en croissance, commerces et professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune du bassin libournais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Denis-de-Pile (33). Nous accompagnons TPE et PME du Libournais : vignerons, artisans BTP, commerçants, professions libérales et PME de services. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Denis-de-Pile (33). Nous accompagnons TPE et PME du Libournais : vignerons, artisans BTP, commerçants, professions libérales et PME de services. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Denis-de-Pile (33). Nous accompagnons TPE et PME du Libournais : vignerons, artisans BTP, commerçants, professions libérales et PME de services. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Denis-de-Pile (33). Nous accompagnons TPE et PME du Libournais : vignerons, artisans BTP, commerçants, professions libérales et PME de services. Audit sur place sur mesure.",
   seoHook: "viticulture & services",
   ecosystemFr:
     "Saint-Denis-de-Pile est une commune résidentielle du Libournais en croissance. Vignoble bordelais (proximité Pomerol, Lalande-de-Pomerol), tissu TPE artisanat BTP dense, commerces de proximité et professions libérales. Gare TER, accès A89 vers Bordeaux.",
@@ -48,8 +48,8 @@ export const SAINT_DENIS_DE_PILE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Denis-de-Pile ?",
-      a: "Oui, Axion-IA intervient à Saint-Denis-de-Pile et dans le Libournais (Libourne, Coutras, Izon). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Denis-de-Pile ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Denis-de-Pile et dans le Libournais (Libourne, Coutras, Izon). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Tarifs audit IA à Saint-Denis-de-Pile  : quel budget prévoir ?",

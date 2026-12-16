@@ -35,7 +35,7 @@ import { supprimerMaCandidature } from "./actions";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "Supprimer ma candidature · Axion-IA" },
+  title: { absolute: "Supprimer ma candidature · Axion-IA.com" },
   robots: { index: false, follow: false },
 };
 

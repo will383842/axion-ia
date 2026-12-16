@@ -21,6 +21,8 @@
 // qu'il référence). Pas de `HowTo`, pas de `speakable`.
 
 import { BRAND } from "@/lib/brand";
+import { buildBreadcrumbNode } from "@/lib/seo/breadcrumb-node";
+import { imageObjectCarte } from "@/lib/images/cartes";
 import { SITE_URL } from "@/lib/site-url";
 
 import { CONDITIONS, DEFINITION, FAQ, META, NOM_DU_TOUR, PROMESSE } from "./contenu";
@@ -30,10 +32,19 @@ import { CONDITIONS, DEFINITION, FAQ, META, NOM_DU_TOUR, PROMESSE } from "./cont
  * VISIBLE de la page (`DEFINITION`), précédée de la seule phrase de nom du
  * tour — aucune promesse que la page ne fait pas.
  */
-export const DESCRIPTION_DU_SERVICE = `Le Tour France IA d’Axion-IA, d’une ville à l’autre. ${DEFINITION}`;
+export const DESCRIPTION_DU_SERVICE = `Le Tour France IA d’Axion-IA.com, d’une ville à l’autre. ${DEFINITION}`;
 
 /** L'offre : la promesse et les conditions VISIBLES (retenues, podcast, 5 demandes), mot pour mot. */
 export const DESCRIPTION_DE_L_OFFRE = `${PROMESSE} En intra-entreprise et en présentiel. ${CONDITIONS}`;
+
+/**
+ * Fil d'Ariane du Tour : UNE liste pour le JSON-LD et le fil visible du pied de page.
+ * L'adresse de la feuille est la canonique de la page (hors `[locale]`, donc sans `/fr`).
+ */
+export const FIL_DU_TOUR: ReadonlyArray<{ name: string; url: string }> = [
+  { name: "Accueil", url: `${SITE_URL}/fr` },
+  { name: NOM_DU_TOUR, url: `${SITE_URL}${META.chemin}` },
+];
 
 export function jsonLdDuTour(): Record<string, unknown> {
   const url = `${SITE_URL}${META.chemin}`;
@@ -55,7 +66,7 @@ export function jsonLdDuTour(): Record<string, unknown> {
         isPartOf: { "@id": `${SITE_URL}/#website` },
         publisher: organisation,
         about: { "@id": `${url}#tour` },
-        primaryImageOfPage: `${SITE_URL}${META.image}`,
+        primaryImageOfPage: imageObjectCarte("tour-france-ia", SITE_URL),
         breadcrumb: { "@id": `${url}#breadcrumb` },
       },
       {
@@ -87,14 +98,7 @@ export function jsonLdDuTour(): Record<string, unknown> {
           acceptedAnswer: { "@type": "Answer", text: q.reponse },
         })),
       },
-      {
-        "@type": "BreadcrumbList",
-        "@id": `${url}#breadcrumb`,
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Axion-IA", item: `${SITE_URL}/fr` },
-          { "@type": "ListItem", position: 2, name: NOM_DU_TOUR, item: url },
-        ],
-      },
+      buildBreadcrumbNode(FIL_DU_TOUR),
     ],
   };
 }

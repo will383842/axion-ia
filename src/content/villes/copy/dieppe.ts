@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const DIEPPE_COPY: VilleCopy = {
   pitchFr:
-    "À Dieppe, sur la côte d'Albâtre, Axion-IA accompagne les TPE et PME du tourisme, de la pêche, de l'industrie et du commerce. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à mieux gérer leur saisonnalité, sans complexité technique ni jargon inutile.",
+    "À Dieppe, sur la côte d'Albâtre, Axion-IA.com accompagne les TPE et PME du tourisme, de la pêche, de l'industrie et du commerce. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à mieux gérer leur saisonnalité, sans complexité technique ni jargon inutile.",
   pitchEn:
-    "À Dieppe, sur la côte d'Albâtre, Axion-IA accompagne les TPE et PME du tourisme, de la pêche, de l'industrie et du commerce. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à mieux gérer leur saisonnalité, sans complexité technique ni jargon inutile.",
+    "À Dieppe, sur la côte d'Albâtre, Axion-IA.com accompagne les TPE et PME du tourisme, de la pêche, de l'industrie et du commerce. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à mieux gérer leur saisonnalité, sans complexité technique ni jargon inutile.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Dieppe pour accompagner les TPE et PME locales. Entre le port de pêche et de plaisance, la liaison ferry vers Newhaven, l'usine Alpine-Renault et l'activité touristique de la côte d'Albâtre, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales. Chaque mission part d'un diagnostic sur site, sans dépendance technologique imposée.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Dieppe pour accompagner les TPE et PME locales. Entre le port de pêche et de plaisance, la liaison ferry vers Newhaven, l'usine Alpine-Renault et l'activité touristique de la côte d'Albâtre, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales. Chaque mission part d'un diagnostic sur site, sans dépendance technologique imposée.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Dieppe pour accompagner les TPE et PME locales. Entre le port de pêche et de plaisance, la liaison ferry vers Newhaven, l'usine Alpine-Renault et l'activité touristique de la côte d'Albâtre, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales. Chaque mission part d'un diagnostic sur site, sans dépendance technologique imposée.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Dieppe pour accompagner les TPE et PME locales. Entre le port de pêche et de plaisance, la liaison ferry vers Newhaven, l'usine Alpine-Renault et l'activité touristique de la côte d'Albâtre, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales. Chaque mission part d'un diagnostic sur site, sans dépendance technologique imposée.",
   seoHook: "tourisme, port & industrie auto",
   ecosystemFr:
-    "Dieppe combine une économie maritime ancienne — port de pêche, de commerce et de plaisance, liaison transmanche vers Newhaven — et un tissu industriel marqué par l'usine Alpine-Renault qui assemble les voitures de sport de la marque. Le tourisme balnéaire de la côte d'Albâtre rythme l'activité de l'hôtellerie, de la restauration et du commerce, avec une forte saisonnalité. Ce mélange de TPE et PME, souvent confrontées aux pics estivaux et à une gestion administrative lourde, trouve dans Axion-IA un partenaire concret pour automatiser et fluidifier ses opérations.",
+    "Dieppe combine une économie maritime ancienne — port de pêche, de commerce et de plaisance, liaison transmanche vers Newhaven — et un tissu industriel marqué par l'usine Alpine-Renault qui assemble les voitures de sport de la marque. Le tourisme balnéaire de la côte d'Albâtre rythme l'activité de l'hôtellerie, de la restauration et du commerce, avec une forte saisonnalité. Ce mélange de TPE et PME, souvent confrontées aux pics estivaux et à une gestion administrative lourde, trouve dans Axion-IA.com un partenaire concret pour automatiser et fluidifier ses opérations.",
   ecosystemEn:
-    "Dieppe combine une économie maritime ancienne — port de pêche, de commerce et de plaisance, liaison transmanche vers Newhaven — et un tissu industriel marqué par l'usine Alpine-Renault qui assemble les voitures de sport de la marque. Le tourisme balnéaire de la côte d'Albâtre rythme l'activité de l'hôtellerie, de la restauration et du commerce, avec une forte saisonnalité. Ce mélange de TPE et PME, souvent confrontées aux pics estivaux et à une gestion administrative lourde, trouve dans Axion-IA un partenaire concret pour automatiser et fluidifier ses opérations.",
+    "Dieppe combine une économie maritime ancienne — port de pêche, de commerce et de plaisance, liaison transmanche vers Newhaven — et un tissu industriel marqué par l'usine Alpine-Renault qui assemble les voitures de sport de la marque. Le tourisme balnéaire de la côte d'Albâtre rythme l'activité de l'hôtellerie, de la restauration et du commerce, avec une forte saisonnalité. Ce mélange de TPE et PME, souvent confrontées aux pics estivaux et à une gestion administrative lourde, trouve dans Axion-IA.com un partenaire concret pour automatiser et fluidifier ses opérations.",
   distancesFr:
     "Dieppe est reliée à Rouen, préfecture de la Seine-Maritime, en environ 1 heure par la route et par le train. Paris se situe à environ 2 heures via Rouen, et l'aéroport de Rouen-Vallée de Seine est à une heure de route. Le port assure la liaison ferry transmanche vers Newhaven, en Angleterre, en environ 4 heures. Cette position côtière facilite les déplacements de nos consultants vers les entreprises du littoral et de l'arrière-pays cauchois.",
   distancesEn:
@@ -53,7 +53,7 @@ export const DIEPPE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Dieppe combine trois économies que rien ne destinait à se croiser : la Manufacture Alpine Dieppe Jean Rédélé, où s'assemble la sportive A110 (et bientôt sa version électrique annoncée pour 2027) ; le Parc Régional d'Activités Eurochannel (78 ha à Martin-Église et Neuville-lès-Dieppe, ~70 entreprises et ~1 300 emplois) ; et la toute nouvelle filière éolienne offshore, dont la base de maintenance du parc Dieppe-Le Tréport a été inaugurée près du port le 6 mai 2026. Axion-IA conçoit pour ces entreprises des sites web et plateformes SaaS augmentés par l'IA : portails sous-traitance automobile, applications O&M offshore, réservation hôtelière saisonnière de la côte d'Albâtre et e-commerce des produits de la pêche. UX/UI, mobile, e-commerce multi-CMS et IA réunis, code maîtrisé, hébergement UE/RGPD, zéro lock-in éditeur.",
+        hero: "Dieppe combine trois économies que rien ne destinait à se croiser : la Manufacture Alpine Dieppe Jean Rédélé, où s'assemble la sportive A110 (et bientôt sa version électrique annoncée pour 2027) ; le Parc Régional d'Activités Eurochannel (78 ha à Martin-Église et Neuville-lès-Dieppe, ~70 entreprises et ~1 300 emplois) ; et la toute nouvelle filière éolienne offshore, dont la base de maintenance du parc Dieppe-Le Tréport a été inaugurée près du port le 6 mai 2026. Axion-IA.com conçoit pour ces entreprises des sites web et plateformes SaaS augmentés par l'IA : portails sous-traitance automobile, applications O&M offshore, réservation hôtelière saisonnière de la côte d'Albâtre et e-commerce des produits de la pêche. UX/UI, mobile, e-commerce multi-CMS et IA réunis, code maîtrisé, hébergement UE/RGPD, zéro lock-in éditeur.",
         whyHere: [
           "Sous-traitance automobile dense autour de la Manufacture Alpine et du Parc Eurochannel (Renault Sport Racing Parts, Ponticelli, Plug Industry, Seim) : nous bâtissons des portails fournisseurs, des configurateurs de pièces et des plateformes B2B reliées aux ERP industriels, avec recherche sémantique sur catalogues techniques.",
           "Filière éolienne offshore émergente (parc Dieppe-Le Tréport, 62 éoliennes Siemens Gamesa, base de maintenance au port) : nous développons des applications O&M, planification d'interventions et tableaux de bord d'exploitation, où la fiabilité et la traçabilité priment sur l'esthétique.",
@@ -84,7 +84,7 @@ export const DIEPPE_COPY: VilleCopy = {
           {
             step: "Passation et autonomie",
             detail:
-              "Formation de vos équipes dieppoises à l'administration du site, documentation remise, accès et code à votre nom. Vous restez libre de faire évoluer la plateforme en interne ou avec tout prestataire — aucune dépendance Axion-IA imposée.",
+              "Formation de vos équipes dieppoises à l'administration du site, documentation remise, accès et code à votre nom. Vous restez libre de faire évoluer la plateforme en interne ou avec tout prestataire — aucune dépendance Axion-IA.com imposée.",
           },
         ],
         pricing: [
@@ -139,7 +139,7 @@ export const DIEPPE_COPY: VilleCopy = {
           "Devis établi à partir de 24-48 h selon la complexité. Hébergement en Union européenne et conformité RGPD par défaut, du site vitrine au SaaS multi-modules. Nous réunissons UX/UI, mobile, e-commerce multi-CMS et IA dans une même prestation, avec un kick-off sur site à Dieppe. Le code, les données et les accès restent intégralement à votre nom : la plateforme est reprenable par vos équipes dieppoises ou par tout prestataire normand, sans verrou éditeur ni contrat de maintenance obligatoire.",
       },
       en: {
-        hero: "Dieppe brings together three economies nothing predestined to meet: the Manufacture Alpine Dieppe Jean Rédélé, where the A110 sports car is assembled (with an electric version announced for 2027); the Eurochannel Regional Business Park (78 ha across Martin-Église and Neuville-lès-Dieppe, ~70 companies and ~1,300 jobs); and the brand-new offshore wind sector, whose Dieppe-Le Tréport maintenance base was inaugurated near the port on 6 May 2026. Axion-IA builds AI-augmented websites and SaaS platforms for these companies: automotive subcontracting portals, offshore O&M applications, seasonal Côte d'Albâtre hotel booking and seafood e-commerce. UX/UI, mobile, multi-CMS e-commerce and AI in one engagement, owned code, EU/GDPR hosting, zero vendor lock-in.",
+        hero: "Dieppe brings together three economies nothing predestined to meet: the Manufacture Alpine Dieppe Jean Rédélé, where the A110 sports car is assembled (with an electric version announced for 2027); the Eurochannel Regional Business Park (78 ha across Martin-Église and Neuville-lès-Dieppe, ~70 companies and ~1,300 jobs); and the brand-new offshore wind sector, whose Dieppe-Le Tréport maintenance base was inaugurated near the port on 6 May 2026. Axion-IA.com builds AI-augmented websites and SaaS platforms for these companies: automotive subcontracting portals, offshore O&M applications, seasonal Côte d'Albâtre hotel booking and seafood e-commerce. UX/UI, mobile, multi-CMS e-commerce and AI in one engagement, owned code, EU/GDPR hosting, zero vendor lock-in.",
         whyHere: [
           "Dense automotive subcontracting around the Manufacture Alpine and the Eurochannel Park (Renault Sport Racing Parts, Ponticelli, Plug Industry, Seim): we build supplier portals, parts configurators and B2B platforms connected to industrial ERPs, with semantic search across technical catalogues.",
           "Emerging offshore wind sector (Dieppe-Le Tréport farm, 62 Siemens Gamesa turbines, maintenance base at the port): we develop O&M applications, intervention scheduling and operations dashboards, where reliability and traceability matter more than aesthetics.",
@@ -170,7 +170,7 @@ export const DIEPPE_COPY: VilleCopy = {
           {
             step: "Handover and autonomy",
             detail:
-              "Training of your Dieppe teams on site administration, documentation handed over, access and code in your name. You stay free to evolve the platform in-house or with any provider — no imposed Axion-IA dependency.",
+              "Training of your Dieppe teams on site administration, documentation handed over, access and code in your name. You stay free to evolve the platform in-house or with any provider — no imposed Axion-IA.com dependency.",
           },
         ],
         pricing: [
@@ -241,7 +241,7 @@ export const DIEPPE_COPY: VilleCopy = {
       a: "Nous automatisons la gestion des réservations, les relances et le traitement administratif pour absorber les pics estivaux sans surcharger vos équipes. Vous gardez le contrôle pendant la saison et libérez du temps hors saison.",
     },
     {
-      q: "Faut-il changer mes logiciels pour travailler avec Axion-IA ?",
+      q: "Faut-il changer mes logiciels pour travailler avec Axion-IA.com ?",
       a: "Non. Nous nous appuyons sur vos outils existants quand c'est possible et évitons toute dépendance technologique imposée. L'objectif est d'augmenter votre efficacité sans vous enfermer dans une solution propriétaire.",
     },
     {

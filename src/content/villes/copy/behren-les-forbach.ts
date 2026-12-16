@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BEHREN_LES_FORBACH_COPY: VilleCopy = {
   pitchFr:
-    "Behren-lès-Forbach (57), commune mosellane du Bassin houiller lorrain, limitrophe de Forbach et frontalière de la Sarre allemande. Tissu TPE/PME commerce, services, BTP, artisanat et activités transfrontalières. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Behren-lès-Forbach (57), commune mosellane du Bassin houiller lorrain, limitrophe de Forbach et frontalière de la Sarre allemande. Tissu TPE/PME commerce, services, BTP, artisanat et activités transfrontalières. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Behren-lès-Forbach (57), commune mosellane du Bassin houiller lorrain, limitrophe de Forbach et frontalière de la Sarre allemande. Tissu TPE/PME commerce, services, BTP, artisanat et activités transfrontalières. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Behren-lès-Forbach (57), commune mosellane du Bassin houiller lorrain, limitrophe de Forbach et frontalière de la Sarre allemande. Tissu TPE/PME commerce, services, BTP, artisanat et activités transfrontalières. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Behren-lès-Forbach (57). Nous accompagnons tous types d'activités : TPE/PME commerce et services, artisans BTP, professions libérales et entrepreneurs frontaliers du Bassin houiller mosellan.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Behren-lès-Forbach (57). Nous accompagnons tous types d'activités : TPE/PME commerce et services, artisans BTP, professions libérales et entrepreneurs frontaliers du Bassin houiller mosellan.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Behren-lès-Forbach (57). Nous accompagnons tous types d'activités : TPE/PME commerce et services, artisans BTP, professions libérales et entrepreneurs frontaliers du Bassin houiller mosellan.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Behren-lès-Forbach (57). Nous accompagnons tous types d'activités : TPE/PME commerce et services, artisans BTP, professions libérales et entrepreneurs frontaliers du Bassin houiller mosellan.",
   ecosystemFr:
     "Behren-lès-Forbach est une commune mosellane du Bassin houiller, limitrophe de Forbach et frontalière de la Sarre allemande. Tissu TPE/PME commerce, services, BTP, artisanat. Dynamique transfrontalière vers Sarrebruck et le Land de Sarre.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const BEHREN_LES_FORBACH_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Behren-lès-Forbach ?",
-      a: "Oui, Axion-IA intervient à Behren-lès-Forbach et dans tout le Bassin houiller mosellan (Forbach, Stiring-Wendel, Petite-Rosselle, Cocheren).",
+      q: "Axion-IA.com intervient-il à Behren-lès-Forbach ?",
+      a: "Oui, Axion-IA.com intervient à Behren-lès-Forbach et dans tout le Bassin houiller mosellan (Forbach, Stiring-Wendel, Petite-Rosselle, Cocheren).",
     },
     {
       q: "Accompagnez-vous les entreprises transfrontalières vers la Sarre ?",

@@ -32,6 +32,7 @@ import { sortirCandidatDeLaCorbeille } from "./sortir-candidat-corbeille";
 import { alerterPieceVigilance } from "./alerte-vigilance";
 import { chiffrerContenuPiece } from "./pieces-chiffrement";
 import { jetonDossierValide, lienDossierBienForme } from "./jeton";
+import { JETON_EMPRUNT } from "./emprunt/jeton-emprunt";
 import { lienConcerne, lienExpire, origineEnBase } from "./expiration-lien";
 import {
   estStatutJuridique,
@@ -54,6 +55,7 @@ import {
 } from "./signature-regles";
 import { argentEnJeu, retraitDe } from "./retrait";
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
+import { lireAvenantEnregistre } from "./avenant/depot";
 import { regleDe, versionAuMoins, type RegleAttribution } from "./regle-attribution";
 import { lireIbanClair } from "./iban-purge";
 import { depotAutorise, MESSAGE_DOSSIER_FERME } from "./dossier-ferme";
@@ -113,10 +115,24 @@ export async function ouvrirDossierDepuisCandidature(
   const emailHash = hashEmailForLookup(email);
   if (!email || !emailHash)
     return { ok: false, message: "Cette candidature n'a pas d'adresse e-mail utilisable." };
-  const existant = await prisma.apporteurReseau.findUnique({
-    where: { emailHash },
-    select: { id: true, versionLien: true, prenom: true, statut: true, refuseAt: true },
+  // Le dossier se retrouve d'abord par la candidature (`submissionId`), puis par l'empreinte de
+  // l'adresse : après un changement d'e-mail, l'empreinte de la fiche n'est plus celle de la
+  // candidature, et chercher par l'empreinte seule ouvrirait un doublon (P2002 sur `submissionId`).
+  const existants = await prisma.apporteurReseau.findMany({
+    where: { OR: [{ submissionId: s.id }, { emailHash }] },
+    select: {
+      id: true,
+      versionLien: true,
+      prenom: true,
+      statut: true,
+      refuseAt: true,
+      submissionId: true,
+      email: true,
+    },
+    take: 2,
   });
+  // submissionId d'abord, puis empreinte (comportement changé le 12/12/2026).
+  const existant = existants.find((e) => e.submissionId === s.id) ?? existants[0] ?? null;
   if (existant && existant.statut === "refuse" && options.creer !== false) {
     // Dossier refusé puis « Retenu » plus tard : on le rouvre PROPREMENT. Le lien envoyé au
     // refus est mort (`versionLien` incrémentée) ; on en ouvre un nouveau, et les pièces
@@ -146,7 +162,7 @@ export async function ouvrirDossierDepuisCandidature(
       apporteurId: existant.id,
       versionLien: rouvert.versionLien,
       statut: "dossier_en_cours",
-      email,
+      email: decryptPii(existant.email) ?? email,
       prenom: decryptPii(existant.prenom) ?? "",
     };
   }
@@ -177,7 +193,7 @@ export async function ouvrirDossierDepuisCandidature(
       apporteurId: existant.id,
       versionLien: existant.versionLien,
       statut: existant.statut,
-      email,
+      email: decryptPii(existant.email) ?? email,
       prenom: decryptPii(existant.prenom) ?? "",
     };
   }
@@ -311,6 +327,9 @@ export async function lireDossier(apporteurId: string): Promise<DossierVue | nul
   });
   if (!a) return null;
   const iban = lireIbanClair(a.iban);
+  // Le DERNIER avenant enregistré compte (n° 2 prépare la suite) ; lu à l'instant présent.
+  const avenant = await lireAvenantEnregistre(a.id);
+  const maintenant = new Date();
   return {
     id: a.id,
     statut: a.statut,
@@ -338,7 +357,12 @@ export async function lireDossier(apporteurId: string): Promise<DossierVue | nul
     signeParSocieteAt: a.signeParSocieteAt,
     contratSigneSha256: a.contratSigneSha256,
     aContratSigne: !!a.contratSigneCle,
-    regleAttribution: regleDe(a.signatureApporteur, validationParRendezVousActive()),
+    regleAttribution: regleDe(
+      a.signatureApporteur,
+      validationParRendezVousActive(),
+      avenant,
+      maintenant,
+    ),
     contratDepuis2_8: versionAuMoins(a.signatureApporteur, "2.8"),
     pieces: a.pieces
       .filter((p) => p.type !== "photo")
@@ -401,6 +425,15 @@ async function etatLienDossierBrut(
   maintenant: Date = new Date(),
 ): Promise<EtatLienDossier> {
   if (process.env.DATABASE_URL?.includes("stub.invalid")) return "invalide";
+  // « Voir en tant que » (2026-12-11) : le segment `voir-en-tant-que` n'est jamais un jeton ; il
+  // n'ouvre l'espace qu'avec la session d'emprunt d'un administrateur (cookie signé + session
+  // admin, vérifiés à CHAQUE requête). Une écriture sur un apporteur réel sans « Agir comme lui »
+  // est refusée ici, comme un lien invalide. Import paresseux : rien n'est chargé sinon.
+  if (jeton === JETON_EMPRUNT) {
+    const { etatEmprunt } = await import("./emprunt/verification");
+    const e = await etatEmprunt(apporteurId);
+    return typeof e === "object" && "ok" in e ? e : "invalide";
+  }
   // Lien tronqué ou mal formé : page neutre, SANS requête (un id non UUID ferait lever
   // Prisma sur la colonne `@db.Uuid`).
   if (!lienDossierBienForme(apporteurId, jeton)) return "invalide";

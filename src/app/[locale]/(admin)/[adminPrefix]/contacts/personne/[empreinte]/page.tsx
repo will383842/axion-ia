@@ -37,6 +37,14 @@ import {
   peutVoirEmailsDesFiches,
 } from "@/features/admin-emails/emails-de-la-personne";
 import { lireFichePersonne, type MondeTrace } from "@/features/personne/fiche-personne";
+import * as Sentry from "@sentry/nextjs";
+import { FilConversation } from "@/components/admin/echanges/FilConversation";
+import {
+  EtatCommercialFiche,
+  type FicheEtat,
+} from "@/components/admin/contacts/EtatCommercialFiche";
+import { lireFilPersonne } from "@/features/echanges/fil-personne";
+import { fichesDeLAdresse, findClientById } from "@/server/qualiopi/crm/entrees";
 
 export const dynamic = "force-dynamic";
 
@@ -79,6 +87,44 @@ export default async function FichePersonnePage({ params }: PageProps) {
     ? await lireEmailsAdressesA(fiche.adresses).catch(() => null)
     : null;
 
+  // ── LES ÉCHANGES (lot L6) ────────────────────────────────────────────────
+  // Les fils de toutes ses demandes ordinaires, au-dessus des traces. Pas de demande ordinaire
+  // (apporteur, candidature seule) : AUCUN bloc, plutôt qu'un bloc vide qui laisserait croire à
+  // un silence. Information accessoire : une panne se dit, elle ne fait pas tomber la fiche.
+  const aDesDemandes = fiche.submissionIds.length > 0;
+  const fil = aDesDemandes
+    ? await lireFilPersonne(fiche.submissionIds, { voitCorps: voitEmails }, (source, err) => {
+        Sentry.captureException(err, { tags: { ecran: "fiche-personne", etape: `fil-${source}` } });
+      }).catch((err: unknown) => {
+        Sentry.captureException(err, { tags: { ecran: "fiche-personne", etape: "fil" } });
+        return null;
+      })
+    : null;
+  // L'état commercial vaut pour la PERSONNE, lu sur sa demande ordinaire : jamais posé sur une
+  // trace apporteur ou candidature (`fiche-personne.ts`, vocabulaire de sélection interdit).
+  // `null` : lecture impossible, on ne dit ni « prospect » ni « pas de fiche ».
+  let etatFiche: FicheEtat | null = null;
+  if (aDesDemandes) {
+    try {
+      const liee = fiche.ficheClientId ? await findClientById(fiche.ficheClientId) : null;
+      if (liee) etatFiche = { type: "fiche", ...liee };
+      else if (fiche.adresseDemande) {
+        const fiches = await fichesDeLAdresse(fiche.adresseDemande);
+        etatFiche =
+          fiches.length === 1 && fiches[0]
+            ? { type: "fiche", ...fiches[0] }
+            : fiches.length > 1
+              ? { type: "a-trancher", nombre: fiches.length }
+              : { type: "aucune" };
+      } else etatFiche = { type: "aucune" };
+    } catch (err) {
+      Sentry.captureException(err, { tags: { ecran: "fiche-personne", etape: "etat-commercial" } });
+    }
+  }
+  const derniereDemande = fiche.submissionIds[0];
+  // Le téléphone suit la règle des fiches : réservé au rôle qui voit les coordonnées.
+  const telephone = voitEmails ? fiche.telephone : null;
+
   return (
     <AdminPageShell>
       <AdminPageHeader
@@ -100,6 +146,50 @@ export default async function FichePersonnePage({ params }: PageProps) {
             Cette fiche les montre côte à côte ; elle ne les confond jamais.
           </p>
         </AdminCard>
+      ) : null}
+
+      {aDesDemandes ? (
+        <>
+          <AdminCard>
+            <h2 className="admin-h2">Où on en est</h2>
+            <div className="flex flex-wrap items-center gap-[var(--space-admin-3)]">
+              {telephone ? (
+                <a className="admin-link" href={`tel:${telephone.replace(/[^\d+]/g, "")}`}>
+                  Appeler · {telephone}
+                </a>
+              ) : null}
+              {derniereDemande ? (
+                <a
+                  className="admin-button"
+                  href={`${base}/contacts/messages/${derniereDemande}#echanges`}
+                >
+                  Répondre
+                </a>
+              ) : null}
+            </div>
+            {etatFiche ? (
+              <div className="mt-[var(--space-admin-3)]">
+                <EtatCommercialFiche etat={etatFiche} adminPrefix={adminPrefix} />
+              </div>
+            ) : aDesDemandes ? (
+              <p className="admin-help mt-[var(--space-admin-3)]">
+                État commercial illisible pour l&apos;instant : réessayez dans un moment.
+              </p>
+            ) : null}
+          </AdminCard>
+          {fil ? (
+            <FilConversation fil={fil} />
+          ) : (
+            <AdminCard>
+              <h2 className="admin-h2" id="echanges">
+                Échanges
+              </h2>
+              <p className="admin-help">
+                Illisibles pour l&apos;instant : réessayez dans un moment.
+              </p>
+            </AdminCard>
+          )}
+        </>
       ) : null}
 
       <AdminCard>

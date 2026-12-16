@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
+import { avecMarque, avecSoulignement } from "./marque";
 
 /** Fonds de section de la fiche (gabarit v4) : une classe de `fiche-v4-css.ts` par fond. */
 export type FondPersonne = "fond" | "tendre" | "nuit" | "noir" | "sol" | "pq" | "vif";
@@ -24,6 +25,7 @@ export function SectionPersonne({
   grille,
   classe,
   enTete,
+  surligne,
   children,
 }: {
   id: string;
@@ -31,11 +33,21 @@ export function SectionPersonne({
   fond: FondPersonne;
   grille?: string;
   classe?: string;
+  /** Mot du titre souligné au feutre (maquettes). */
+  surligne?: string;
   /** Contenu ajouté sous le titre dans la même colonne (chapeau). */
   enTete?: ReactNode;
   children: ReactNode;
 }) {
-  const titreEl = <h2 id={`${id}-titre`}>{titre}</h2>;
+  const titreEl = (
+    <h2 id={`${id}-titre`}>
+      {typeof titre === "string"
+        ? surligne
+          ? avecSoulignement(titre, surligne)
+          : avecMarque(titre)
+        : titre}
+    </h2>
+  );
   return (
     <section
       id={id}
@@ -74,10 +86,16 @@ export function ParagraphesPersonne({
   texte,
   ouverture = false,
   surligner = false,
+  replierApres,
+  libelleBascule,
 }: {
   texte: string;
   ouverture?: boolean;
   surligner?: boolean;
+  /** Mobile seulement : les paragraphes à partir de ce rang sont repliés (classe `sup`) ; tout reste dans le HTML. */
+  replierApres?: number;
+  /** Avec `replierApres` : bouton de repli placé AVANT le premier paragraphe replié (ordre de lecture et de tabulation). */
+  libelleBascule?: string;
 }) {
   const ps = texte
     .split(/\n\s*\n/)
@@ -90,17 +108,32 @@ export function ParagraphesPersonne({
           surligner && (i === 0 || i === ps.length - 1) && ps.length >= 2
             ? separerDernierePhrase(p)
             : null;
+        const bascule =
+          libelleBascule !== undefined && replierApres !== undefined && i === replierApres;
         return (
-          <p key={i} data-origine="personne" className={ouverture && i === 0 ? "ouv" : undefined}>
-            {coupe ? (
-              <>
-                {coupe.debut}
-                <mark>{coupe.fin}</mark>
-              </>
-            ) : (
-              p
-            )}
-          </p>
+          <Fragment key={i}>
+            {bascule ? <BasculeMobile libelle={libelleBascule} /> : null}
+            <p
+              data-origine="personne"
+              className={
+                [
+                  ouverture && i === 0 ? "ouv" : "",
+                  replierApres !== undefined && i >= replierApres ? "sup" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ") || undefined
+              }
+            >
+              {coupe ? (
+                <>
+                  {coupe.debut}
+                  <mark>{coupe.fin}</mark>
+                </>
+              ) : (
+                p
+              )}
+            </p>
+          </Fragment>
         );
       })}
     </>
@@ -128,6 +161,28 @@ export function Ill({
     >
       <use href={`#${id}`} />
     </svg>
+  );
+}
+
+/**
+ * Bouton de repli de la version téléphone (< 600 px) : un `details` natif sans contenu, donc sans JavaScript.
+ * Sur ordinateur il est masqué (CSS) et tout le contenu reste affiché. Sur téléphone, les éléments `sup` de la
+ * section (classe `rpl`) sont masqués jusqu'à son ouverture (`:has`). Le texte replié reste dans le HTML.
+ */
+export function BasculeMobile({
+  libelle,
+  libelleOuvert = "Réduire",
+}: {
+  libelle: string;
+  libelleOuvert?: string;
+}) {
+  return (
+    <details className="bsc">
+      <summary>
+        <span className="bo">{libelle}</span>
+        <span className="bf">{libelleOuvert}</span>
+      </summary>
+    </details>
   );
 }
 

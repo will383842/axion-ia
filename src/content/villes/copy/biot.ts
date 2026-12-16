@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BIOT_COPY: VilleCopy = {
   pitchFr:
-    "Biot (06), village provençal célèbre pour sa verrerie d'art soufflé et le Musée national Fernand Léger, abrite également une partie de la technopôle Sophia Antipolis. Tissu TPE/PME artisanat d'art, tech, R&D, tourisme culturel et commerces de village. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Biot (06), village provençal célèbre pour sa verrerie d'art soufflé et le Musée national Fernand Léger, abrite également une partie de la technopôle Sophia Antipolis. Tissu TPE/PME artisanat d'art, tech, R&D, tourisme culturel et commerces de village. Axion-IA.com répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Biot (06), village provençal célèbre pour sa verrerie d'art soufflé et le Musée national Fernand Léger, abrite également une partie de la technopôle Sophia Antipolis. Tissu TPE/PME artisanat d'art, tech, R&D, tourisme culturel et commerces de village. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Biot (06), village provençal célèbre pour sa verrerie d'art soufflé et le Musée national Fernand Léger, abrite également une partie de la technopôle Sophia Antipolis. Tissu TPE/PME artisanat d'art, tech, R&D, tourisme culturel et commerces de village. Axion-IA.com répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Biot (06). Nous accompagnons tous types d'activités : TPE artisans d'art (verrerie, céramique), startups tech Sophia Antipolis, PME R&D, acteurs tourisme culturel et commerces du village provençal.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Biot (06). Nous accompagnons tous types d'activités : TPE artisans d'art (verrerie, céramique), startups tech Sophia Antipolis, PME R&D, acteurs tourisme culturel et commerces du village provençal.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Biot (06). Nous accompagnons tous types d'activités : TPE artisans d'art (verrerie, céramique), startups tech Sophia Antipolis, PME R&D, acteurs tourisme culturel et commerces du village provençal.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Biot (06). Nous accompagnons tous types d'activités : TPE artisans d'art (verrerie, céramique), startups tech Sophia Antipolis, PME R&D, acteurs tourisme culturel et commerces du village provençal.",
   seoHook: "artisanat d'art & tech startups",
   ecosystemFr:
     "Biot réunit deux pôles économiques distincts : le village historique (verrerie d'art soufflé — tradition depuis 1956, Musée national Fernand Léger, galeries, artisanat) et la zone Sophia Antipolis (tech, R&D, startups). La commune abrite plusieurs centres de recherche du technopôle. Tourisme culturel et gastronomique actif toute l'année.",
@@ -48,8 +48,8 @@ export const BIOT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Biot et Sophia Antipolis ?",
-      a: "Oui, Axion-IA intervient à Biot et sur tout Sophia Antipolis (Valbonne, Mougins, Antibes, Vallauris). Couverture village et technopôle.",
+      q: "Axion-IA.com intervient-il à Biot et Sophia Antipolis ?",
+      a: "Oui, Axion-IA.com intervient à Biot et sur tout Sophia Antipolis (Valbonne, Mougins, Antibes, Vallauris). Couverture village et technopôle.",
     },
     {
       q: "Travaillez-vous avec les artisans verriers et métiers d'art ?",

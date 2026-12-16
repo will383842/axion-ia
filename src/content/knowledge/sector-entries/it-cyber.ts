@@ -23,7 +23,7 @@ export const IT_CYBER_KB_ENTRIES: ReadonlyArray<SectorKbEntry> = [
     titleFr: "Brief sectoriel — IA dans l'IT & le Numérique en France",
     titleEn: "Sector brief — AI in IT & Digital in France",
     summaryFr:
-      "Panorama de l'adoption de l'IA par les ESN, éditeurs logiciels et intégrateurs IT en France : usages dominants, enjeux de gouvernance et positionnement d'Axion-IA dans ce secteur.",
+      "Panorama de l'adoption de l'IA par les ESN, éditeurs logiciels et intégrateurs IT en France : usages dominants, enjeux de gouvernance et positionnement d'Axion-IA.com dans ce secteur.",
     bodyMarkdownFr: `## Panorama du secteur IT & Numérique en France
 
 Le secteur IT et numérique français regroupe environ 90 000 entreprises et emploie plus de 560 000 salariés (Syntec Numérique, 2023). Il est structuré autour de plusieurs sous-segments aux dynamiques distinctes.
@@ -56,9 +56,9 @@ Le secteur IT et numérique français regroupe environ 90 000 entreprises et emp
 
 **Explicabilité et responsabilité** : les éditeurs intégrant l'IA dans leurs produits doivent se préparer à l'article 13 de l'AI Act. Il prévoit, pour les systèmes à haut risque, une transparence envers le déployeur (notice d'utilisation, caractéristiques, limites) ; ce n'est pas une obligation générale pour toute IA. Selon le règlement (UE) 2026/1744, les obligations haut risque de l'annexe III s'appliquent à partir du 2 décembre 2027.
 
-### Positionnement Axion-IA
+### Positionnement Axion-IA.com
 
-Les interventions Axion-IA dans ce secteur couvrent : l'audit des usages IA shadow, la formalisation d'une politique d'utilisation de l'IA, l'évaluation des fournisseurs LLM (sécurité, conformité RGPD, SLA), et l'accompagnement à la mise en place de guardrails techniques (filtres de sortie, journalisation, procédures d'incident IA). Les accompagnements sont adaptés à la taille et au niveau de maturité de l'organisation cliente.`,
+Les interventions Axion-IA.com dans ce secteur couvrent : l'audit des usages IA shadow, la formalisation d'une politique d'utilisation de l'IA, l'évaluation des fournisseurs LLM (sécurité, conformité RGPD, SLA), et l'accompagnement à la mise en place de guardrails techniques (filtres de sortie, journalisation, procédures d'incident IA). Les accompagnements sont adaptés à la taille et au niveau de maturité de l'organisation cliente.`,
     sources: [
       "https://syntec-numerique.fr/actu-informatique/bilan-annuel-2023",
       "https://www.capgemini.com/fr-fr/actualites/communiques-de-presse/",
@@ -127,9 +127,9 @@ L'intégration de LLM dans les outils de sécurité et dans les organisations cl
 - **Empoisonnement des embeddings** : manipulation des bases vectorielles alimentant un RAG pour biaiser les réponses d'un assistant sécurité interne.
 - **Jailbreak ciblé** : contournement des guardrails d'un assistant IA interne par des employés ou attaquants pour extraire des politiques de sécurité, configurations ou secrets.
 
-### Positionnement Axion-IA
+### Positionnement Axion-IA.com
 
-Dans ce secteur, les interventions Axion-IA portent sur : l'audit des usages IA dans les outils de sécurité déployés, l'évaluation de la conformité AI Act des systèmes IA à usage sécurité, la formalisation de politiques d'utilisation des LLM (périmètre, données autorisées, journalisation), et l'accompagnement des équipes SOC et RSSI dans la compréhension des risques IA spécifiques à leurs environnements.`,
+Dans ce secteur, les interventions Axion-IA.com portent sur : l'audit des usages IA dans les outils de sécurité déployés, l'évaluation de la conformité AI Act des systèmes IA à usage sécurité, la formalisation de politiques d'utilisation des LLM (périmètre, données autorisées, journalisation), et l'accompagnement des équipes SOC et RSSI dans la compréhension des risques IA spécifiques à leurs environnements.`,
     sources: [
       "https://www.ssi.gouv.fr/actualite/publication-de-la-loi-de-transposition-de-la-directive-nis-2/",
       "https://www.enisa.europa.eu/publications/generative-ai-and-cybersecurity",

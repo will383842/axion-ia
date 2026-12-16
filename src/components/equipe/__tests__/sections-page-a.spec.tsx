@@ -66,11 +66,8 @@ function membre(
   } as MembrePublic;
 }
 
-function rendre(m: MembrePublic, anneeArrivee?: number) {
-  const { fiche, contenu } = ficheDepuisMembre(
-    m,
-    anneeArrivee !== undefined ? { anneeArrivee } : {},
-  );
+function rendre(m: MembrePublic, arriveeLe?: Date) {
+  const { fiche, contenu } = ficheDepuisMembre(m, arriveeLe !== undefined ? { arriveeLe } : {});
   const vue = renderSansStyle(
     <ProfilCollaborateur fiche={fichePublique(fiche)!} contenu={contenu} />,
   );
@@ -82,7 +79,7 @@ function rendre(m: MembrePublic, anneeArrivee?: number) {
 
 describe("GAB-4a : sections de la personne (1)", () => {
   it("camille-v2 : ordre et titres, accord féminin", () => {
-    const r = rendre(membre(CAMILLE_V2), 2026);
+    const r = rendre(membre(CAMILLE_V2), new Date("2026-12-14T10:00:00Z"));
     const ids = ["presentation", "parcours", "secteurs"].map((i) => r.c.querySelector(`#${i}`));
     expect(ids.every(Boolean)).toBe(true);
     // « venue à l'IA » n'a plus de section propre : son texte est un paragraphe de « Qui est Camille ? ».
@@ -106,7 +103,7 @@ describe("GAB-4a : sections de la personne (1)", () => {
       expect.arrayContaining([
         "En bref",
         "Avant Axion-IA.com",
-        "Avec Axion-IA.com depuis 2026",
+        "Collaboratrice d'Axion-IA.com depuis décembre 2026",
         "Artisans du bâtiment",
         "Négoce de matériaux",
       ]),
@@ -132,14 +129,14 @@ describe("GAB-4a : sections de la personne (1)", () => {
     expect(avec.c.querySelector("#presentation")?.textContent).toContain("Un soir, un ami");
     const r = rendre(membre(CAMILLE_V2, { chemin_ia: "" }));
     expect(r.c.textContent).not.toContain("Un soir, un ami");
-    expect(r.h3.some((t) => t.startsWith("Avec Axion-IA.com depuis"))).toBe(false);
+    expect(r.h3.some((t) => t.includes("d'Axion-IA.com depuis"))).toBe(false);
     expect(r.c.textContent).not.toContain("Réseaux");
     expect(r.c.textContent).not.toMatch(/Club/);
     expect(r.c.textContent).not.toContain("Langues");
   });
 
   it("aucun mot interdit, plan sans saut de niveau", () => {
-    const r = rendre(membre(THOMAS_V2), 2025);
+    const r = rendre(membre(THOMAS_V2), new Date("2025-03-10T10:00:00Z"));
     // « Comment se passe la mise en relation » (GAB-4b) porte le texte fixe « premier échange » :
     // le contrôle de GAB-4a ne vise que ses propres sections.
     const clone = r.c.cloneNode(true) as HTMLElement;

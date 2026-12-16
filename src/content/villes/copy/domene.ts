@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const DOMENE_COPY: VilleCopy = {
   pitchFr:
-    "Domène (38), commune de la vallée du Grésivaudan à l'est immédiat de l'agglomération grenobloise, est intégrée à la métropole grenobloise. Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces, professions libérales. Axion-IA répond aux besoins des activités professionnelles présentes domenoises du Grésivaudan.",
+    "Domène (38), commune de la vallée du Grésivaudan à l'est immédiat de l'agglomération grenobloise, est intégrée à la métropole grenobloise. Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces, professions libérales. Axion-IA.com répond aux besoins des activités professionnelles présentes domenoises du Grésivaudan.",
   pitchEn:
-    "Domène (38), commune de la vallée du Grésivaudan à l'est immédiat de l'agglomération grenobloise, est intégrée à la métropole grenobloise. Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces, professions libérales. Axion-IA répond aux besoins des activités professionnelles présentes domenoises du Grésivaudan.",
+    "Domène (38), commune de la vallée du Grésivaudan à l'est immédiat de l'agglomération grenobloise, est intégrée à la métropole grenobloise. Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces, professions libérales. Axion-IA.com répond aux besoins des activités professionnelles présentes domenoises du Grésivaudan.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Domène (38). Nous accompagnons tous types d'activités : PME tertiaires et industrielles du Grésivaudan, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la métropole grenobloise en zone est.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Domène (38). Nous accompagnons tous types d'activités : PME tertiaires et industrielles du Grésivaudan, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la métropole grenobloise en zone est.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Domène (38). Nous accompagnons tous types d'activités : PME tertiaires et industrielles du Grésivaudan, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la métropole grenobloise en zone est.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Domène (38). Nous accompagnons tous types d'activités : PME tertiaires et industrielles du Grésivaudan, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la métropole grenobloise en zone est.",
   seoHook: "tertiaires services & industrie périphérique",
   ecosystemFr:
     "Domène est membre de la métropole grenobloise (« La Métro ») dans la vallée du Grésivaudan. Position péri-urbaine à l'est de l'agglomération grenobloise. Tissu mixte : PME tertiaires et industrielles, TPE artisanat BTP, commerces de proximité, professions libérales. Accès rapide vers parc technologique Inovallée Meylan (5 min) et campus universitaire est.",
@@ -48,8 +48,8 @@ export const DOMENE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Domène et est grenoblois ?",
-      a: "Oui, Axion-IA intervient à Domène et tout l'est grenoblois (Meylan, Saint-Ismier, Gières, Villard-Bonnot, Crolles). Couverture de la métropole grenobloise et vallée du Grésivaudan.",
+      q: "Axion-IA.com intervient-il à Domène et est grenoblois ?",
+      a: "Oui, Axion-IA.com intervient à Domène et tout l'est grenoblois (Meylan, Saint-Ismier, Gières, Villard-Bonnot, Crolles). Couverture de la métropole grenobloise et vallée du Grésivaudan.",
     },
     {
       q: "Accompagnez-vous les PME tertiaires et industrielles domenoises ?",

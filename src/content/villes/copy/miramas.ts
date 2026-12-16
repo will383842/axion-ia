@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MIRAMAS_COPY: VilleCopy = {
   pitchFr:
-    "Miramas, ville stratégique des Bouches-du-Rhône (13) entre Marseille et Avignon, est un hub logistique et ferroviaire majeur (gare de triage SNCF, centre de maintenance TGV, plateformes Fos-sur-Mer à proximité). Tissu industriel/logistique massif, TPE artisanat, PME commerces. Axion-IA y intervient pour tous types d'activités du bassin ouest provençal.",
+    "Miramas, ville stratégique des Bouches-du-Rhône (13) entre Marseille et Avignon, est un hub logistique et ferroviaire majeur (gare de triage SNCF, centre de maintenance TGV, plateformes Fos-sur-Mer à proximité). Tissu industriel/logistique massif, TPE artisanat, PME commerces. Axion-IA.com y intervient pour tous types d'activités du bassin ouest provençal.",
   pitchEn:
-    "Miramas, ville stratégique des Bouches-du-Rhône (13) entre Marseille et Avignon, est un hub logistique et ferroviaire majeur (gare de triage SNCF, centre de maintenance TGV, plateformes Fos-sur-Mer à proximité). Tissu industriel/logistique massif, TPE artisanat, PME commerces. Axion-IA y intervient pour tous types d'activités du bassin ouest provençal.",
+    "Miramas, ville stratégique des Bouches-du-Rhône (13) entre Marseille et Avignon, est un hub logistique et ferroviaire majeur (gare de triage SNCF, centre de maintenance TGV, plateformes Fos-sur-Mer à proximité). Tissu industriel/logistique massif, TPE artisanat, PME commerces. Axion-IA.com y intervient pour tous types d'activités du bassin ouest provençal.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Miramas (13) dans l'ouest des Bouches-du-Rhône. Nous accompagnons tous types d'activités : opérateurs logistiques (Fos, Salon, Istres), industriels (CMR, PME manufacture), TPE artisans BTP, commerces, agriculteurs/maraîchers de la Crau, PME tertiaires et professions libérales du bassin.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Miramas (13) dans l'ouest des Bouches-du-Rhône. Nous accompagnons tous types d'activités : opérateurs logistiques (Fos, Salon, Istres), industriels (CMR, PME manufacture), TPE artisans BTP, commerces, agriculteurs/maraîchers de la Crau, PME tertiaires et professions libérales du bassin.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Miramas (13) dans l'ouest des Bouches-du-Rhône. Nous accompagnons tous types d'activités : opérateurs logistiques (Fos, Salon, Istres), industriels (CMR, PME manufacture), TPE artisans BTP, commerces, agriculteurs/maraîchers de la Crau, PME tertiaires et professions libérales du bassin.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Miramas (13) dans l'ouest des Bouches-du-Rhône. Nous accompagnons tous types d'activités : opérateurs logistiques (Fos, Salon, Istres), industriels (CMR, PME manufacture), TPE artisans BTP, commerces, agriculteurs/maraîchers de la Crau, PME tertiaires et professions libérales du bassin.",
   seoHook: "logistique transport & ferroviaire",
   ecosystemFr:
     "Miramas est au cœur du bassin économique ouest provençal : centre de maintenance TGV SNCF (CMR Miramas, 800+ emplois), proximité immédiate du grand port maritime de Fos-sur-Mer (4ème port méditerranéen), logistique d'envergure (plateformes e-commerce), industrie pétrochimie/sidérurgie périphérique. Tissu agricole de la Crau (foin AOC, maraîchage), TPE artisanat.",
@@ -49,7 +49,7 @@ export const MIRAMAS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Miramas des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations métier. Pensé pour ce territoire charnière de l'ouest provençal entre Marseille et Avignon, où la plateforme logistique Clésud (280 ha, 720 000 m² d'entrepôts, ID Logistics, Maisons du Monde, Gifi), la 2e gare de triage de France, le centre de maintenance TGV (CMR), l'agriculture de la Crau et le Village de marques McArthurGlen Provence (2,5 M de visiteurs/an) côtoient un dense réseau de TPE du commerce et de l'artisanat. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Miramas, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Miramas des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations métier. Pensé pour ce territoire charnière de l'ouest provençal entre Marseille et Avignon, où la plateforme logistique Clésud (280 ha, 720 000 m² d'entrepôts, ID Logistics, Maisons du Monde, Gifi), la 2e gare de triage de France, le centre de maintenance TGV (CMR), l'agriculture de la Crau et le Village de marques McArthurGlen Provence (2,5 M de visiteurs/an) côtoient un dense réseau de TPE du commerce et de l'artisanat. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Miramas, itérations à distance.",
         whyHere: [
           "Carrefour logistique de l'ouest provençal : la plateforme Clésud (280 ha, 720 000 m² d'entrepôts, opérateurs comme ID Logistics, Alinéa ou Rexel) raccordée à la 2e gare de triage de France et à 25 min du port de Fos. Pour ces acteurs supply chain et e-commerce, on construit des portails B2B, des suivis de commande temps réel et des agents IA qui traitent documents de transport et demandes clients.",
           "Nœud ferroviaire majeur avec le centre de maintenance TGV (CMR Miramas, plus de 800 emplois) et la triple desserte autoroutière A7/A54/A55 : pour ces environnements industriels et la pétrochimie-sidérurgie périphérique de Fos, on greffe vision par ordinateur pour le contrôle qualité, recherche sémantique dans la documentation technique et tableaux de bord de maintenance prédictive branchés sur vos GMAO.",
@@ -106,7 +106,7 @@ export const MIRAMAS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands acteurs du ferroviaire (CMR SNCF), du port de Fos et de la supply chain régionale : refonte de plateformes, design system, recherche sémantique documentaire, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands acteurs du ferroviaire (CMR SNCF), du port de Fos et de la supply chain régionale : refonte de plateformes, design system, recherche sémantique documentaire, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -135,7 +135,7 @@ export const MIRAMAS_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (remis à partir de 24-48 h selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris pour un site marchand en pleine saison ou un portail logistique Fos-Miramas en activité 24/7. Web Vitals, performance mobile et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé. Outil repris en interne par vos équipes ou transférable à tout prestataire local de la région PACA.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Miramas des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations métier. Pensé pour ce territoire charnière de l'ouest provençal entre Marseille et Avignon, où la plateforme logistique Clésud (280 ha, 720 000 m² d'entrepôts, ID Logistics, Maisons du Monde, Gifi), la 2e gare de triage de France, le centre de maintenance TGV (CMR), l'agriculture de la Crau et le Village de marques McArthurGlen Provence (2,5 M de visiteurs/an) côtoient un dense réseau de TPE du commerce et de l'artisanat. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Miramas, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Miramas des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations métier. Pensé pour ce territoire charnière de l'ouest provençal entre Marseille et Avignon, où la plateforme logistique Clésud (280 ha, 720 000 m² d'entrepôts, ID Logistics, Maisons du Monde, Gifi), la 2e gare de triage de France, le centre de maintenance TGV (CMR), l'agriculture de la Crau et le Village de marques McArthurGlen Provence (2,5 M de visiteurs/an) côtoient un dense réseau de TPE du commerce et de l'artisanat. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Miramas, itérations à distance.",
         whyHere: [
           "Carrefour logistique de l'ouest provençal : la plateforme Clésud (280 ha, 720 000 m² d'entrepôts, opérateurs comme ID Logistics, Alinéa ou Rexel) raccordée à la 2e gare de triage de France et à 25 min du port de Fos. Pour ces acteurs supply chain et e-commerce, on construit des portails B2B, des suivis de commande temps réel et des agents IA qui traitent documents de transport et demandes clients.",
           "Nœud ferroviaire majeur avec le centre de maintenance TGV (CMR Miramas, plus de 800 emplois) et la triple desserte autoroutière A7/A54/A55 : pour ces environnements industriels et la pétrochimie-sidérurgie périphérique de Fos, on greffe vision par ordinateur pour le contrôle qualité, recherche sémantique dans la documentation technique et tableaux de bord de maintenance prédictive branchés sur vos GMAO.",
@@ -192,7 +192,7 @@ export const MIRAMAS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands acteurs du ferroviaire (CMR SNCF), du port de Fos et de la supply chain régionale : refonte de plateformes, design system, recherche sémantique documentaire, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands acteurs du ferroviaire (CMR SNCF), du port de Fos et de la supply chain régionale : refonte de plateformes, design system, recherche sémantique documentaire, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -225,8 +225,8 @@ export const MIRAMAS_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Miramas et ouest Bouches-du-Rhône ?",
-      a: "Oui, Axion-IA intervient à Miramas et tout l'ouest provençal (Fos-sur-Mer, Istres, Salon-de-Provence, Martigues, Port-de-Bouc, Arles).",
+      q: "Axion-IA.com intervient-il à Miramas et ouest Bouches-du-Rhône ?",
+      a: "Oui, Axion-IA.com intervient à Miramas et tout l'ouest provençal (Fos-sur-Mer, Istres, Salon-de-Provence, Martigues, Port-de-Bouc, Arles).",
     },
     {
       q: "Travaillez-vous avec les opérateurs logistiques Fos-Miramas ?",

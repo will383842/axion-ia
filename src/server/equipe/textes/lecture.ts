@@ -4,6 +4,7 @@
  * et le worker (RED-1b). Aucun d'eux n'importe le code de génération de contenu.
  * Stub de build et table absente (P2021) tolérés : `{}`, l'appelant retombe sur la réponse brute.
  */
+import { corrigerMarque } from "@/lib/equipe/corriger-marque";
 import { prisma } from "@/lib/prisma";
 import type { IdQuestion, StatutTexte, VersionTexte } from "./types";
 
@@ -49,7 +50,7 @@ export async function lireTextesEnVigueur(
     for (const l of recentes) {
       if (r[l.section]) continue; // la première rencontrée est la plus récente
       r[l.section] = {
-        texte: l.texte,
+        texte: corrigerMarque(l.texte),
         version: l.version as VersionTexte,
         changeLeFond: l.changeLeFond,
         creeLe: l.creeLe,
@@ -100,7 +101,7 @@ export function texteAffiche(
   question: IdQuestion,
 ): string | null {
   const v = enVigueur[question]?.texte;
-  if (typeof v === "string" && v.trim() !== "") return v;
+  if (typeof v === "string" && v.trim() !== "") return corrigerMarque(v);
   const brut = reponsesBrutes[question];
-  return typeof brut === "string" && brut.trim() !== "" ? brut : null;
+  return typeof brut === "string" && brut.trim() !== "" ? corrigerMarque(brut) : null;
 }

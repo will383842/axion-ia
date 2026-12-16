@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MAXEVILLE_COPY: VilleCopy = {
   pitchFr:
-    "Maxéville (54), commune de l'agglomération nancéienne nord en Meurthe-et-Moselle, accueille le Zénith de Nancy et des zones d'activités commerciales et tertiaires dynamiques. Tissu TPE/PME commerce, services aux entreprises, restauration, artisanat, professions de santé. Axion-IA accompagne entreprises et indépendants.",
+    "Maxéville (54), commune de l'agglomération nancéienne nord en Meurthe-et-Moselle, accueille le Zénith de Nancy et des zones d'activités commerciales et tertiaires dynamiques. Tissu TPE/PME commerce, services aux entreprises, restauration, artisanat, professions de santé. Axion-IA.com accompagne entreprises et indépendants.",
   pitchEn:
-    "Maxéville (54), commune de l'agglomération nancéienne nord en Meurthe-et-Moselle, accueille le Zénith de Nancy et des zones d'activités commerciales et tertiaires dynamiques. Tissu TPE/PME commerce, services aux entreprises, restauration, artisanat, professions de santé. Axion-IA accompagne entreprises et indépendants.",
+    "Maxéville (54), commune de l'agglomération nancéienne nord en Meurthe-et-Moselle, accueille le Zénith de Nancy et des zones d'activités commerciales et tertiaires dynamiques. Tissu TPE/PME commerce, services aux entreprises, restauration, artisanat, professions de santé. Axion-IA.com accompagne entreprises et indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Maxéville (54). Nous accompagnons tous types d'activités : TPE/PME des zones commerciales nord Nancy, enseignes distribution, restaurants, prestataires de services aux entreprises et artisans maxévillois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Maxéville (54). Nous accompagnons tous types d'activités : TPE/PME des zones commerciales nord Nancy, enseignes distribution, restaurants, prestataires de services aux entreprises et artisans maxévillois.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Maxéville (54). Nous accompagnons tous types d'activités : TPE/PME des zones commerciales nord Nancy, enseignes distribution, restaurants, prestataires de services aux entreprises et artisans maxévillois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Maxéville (54). Nous accompagnons tous types d'activités : TPE/PME des zones commerciales nord Nancy, enseignes distribution, restaurants, prestataires de services aux entreprises et artisans maxévillois.",
   ecosystemFr:
     "Maxéville est une commune de l'agglomération Nancy nord dotée de zones d'activités commerciales (pôle Zénith), d'enseignes de distribution et de services tertiaires. Tissu TPE/PME commerce, restauration, services aux entreprises, artisanat, professions de santé.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const MAXEVILLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Maxéville et agglo Nancy nord ?",
-      a: "Oui, Axion-IA intervient à Maxéville et toute l'agglomération Nancy nord (Malzéville, Dommartemont, Champigneulles, Frouard).",
+      q: "Axion-IA.com intervient-il à Maxéville et agglo Nancy nord ?",
+      a: "Oui, Axion-IA.com intervient à Maxéville et toute l'agglomération Nancy nord (Malzéville, Dommartemont, Champigneulles, Frouard).",
     },
     {
       q: "Travaillez-vous avec les commerces et enseignes de distribution ?",
