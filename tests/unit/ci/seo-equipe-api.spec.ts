@@ -230,16 +230,47 @@ describe("verifier-cles.sh : comportement réel contre un faux serveur", () => {
   });
 });
 
-describe("seo-equipe-api.yml : plafonds", () => {
-  it("plafond par passage 30 $, mensuel 80 $, tours par rôle", () => {
-    expect(YAML).toMatch(/PLAFOND_PASSAGE_USD: "30"/);
-    expect(YAML).toMatch(/PLAFOND_MENSUEL_USD: "80"/);
+describe("seo-equipe-api.yml : plafonds (P-produit-1b)", () => {
+  it("plafonds lus dans des variables de dépôt, sans aucun montant ni défaut dans le fichier", () => {
+    expect(YAML).toMatch(/PLAFOND_PASSAGE_USD: \$\{\{ vars\.SEO_EQUIPE_PLAFOND_PASSAGE_USD \}\}/);
+    expect(YAML).toMatch(/PLAFOND_MENSUEL_USD: \$\{\{ vars\.SEO_EQUIPE_PLAFOND_MENSUEL_USD \}\}/);
+    expect(YAML).not.toMatch(/PLAFOND_[A-Z]+_USD: .*(\|\||"\d)/);
+  });
+
+  it("variable de plafond absente ou non numérique : arrêt propre, aucune dépense", () => {
+    const i = YAML.indexOf("id: jeton");
+    const bloc = YAML.slice(i, YAML.indexOf("- uses: actions/checkout", i));
+    expect(bloc).toContain("PLAFOND_PASSAGE_USD");
+    expect(bloc).toContain("PLAFOND_MENSUEL_USD");
+    expect(bloc).toMatch(/Plafonds absents ou invalides[^\n]*aucune dépense/);
+    expect(bloc).toContain("present=false");
+  });
+
+  it("tours par rôle, plafond de budget et lecture du coût", () => {
     expect(YAML).toMatch(/TOURS_CHEF: "60"/);
     expect(YAML).toMatch(/TOURS_SPECIALISTE: "80"/);
     expect(YAML).toMatch(/TOURS_RELECTEUR: "40"/);
     expect(YAML).toContain("--max-turns");
     expect(YAML).toContain("--max-budget-usd");
     expect(YAML).toContain("total_cost_usd");
+  });
+
+  it("aucun montant dans le journal ni le résumé (dépôt public)", () => {
+    // Textes réellement émis : arguments d'echo et message d'alerte (pas les calculs awk).
+    const textes = [...YAML.matchAll(/(?:\becho|alerte) "((?:[^"\\]|\\.)*)"/g)]
+      .map((m) => m[1]!)
+      .filter((t) => !t.startsWith("cout=")); // cout= va vers $GITHUB_OUTPUT, jamais au journal
+    expect(textes.length).toBeGreaterThan(5);
+    for (const t of textes) {
+      expect(t, t).not.toMatch(/\\\$|\$ US|\$cumul|\$depense|\$reste|\$COUT|\$PLAFOND/);
+      expect(t, t).not.toMatch(/coût=|\d\s*\\?\$/);
+    }
+    expect(YAML).not.toMatch(/Coût du passage|coût :/);
+    expect(YAML).not.toMatch(/GITHUB_STEP_SUMMARY[^\n]*\$(COUT|depense|cumul)/);
+  });
+
+  it("le coût part seulement au serveur (verrou), jamais en sortie publique", () => {
+    expect(YAML).toMatch(/\\"cout_usd\\":\$COUT/);
   });
 });
 
