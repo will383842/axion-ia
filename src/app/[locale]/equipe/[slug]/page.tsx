@@ -51,7 +51,6 @@ import { ProfilCollaborateur } from "@/components/equipe/ProfilCollaborateur";
 import { preparerCarte, type DonneesCarte } from "@/components/equipe/carte-donnees";
 import { avecCarteDuHub, lireCarteCollaborateurs } from "@/lib/equipe/carte-source";
 import { FicheAvecPalette } from "@/components/equipe/FicheAvecPalette";
-import { ProfilProvisoire } from "@/components/equipe/provisoire/ProfilProvisoire";
 import { preparerPageProvisoire } from "@/lib/equipe/provisoire-page";
 import { paletteDe } from "@/lib/equipe/palette";
 import { estIndexable, fichePublique, ficheDepuisWilliams } from "@/lib/equipe";
@@ -467,6 +466,8 @@ export default async function PublicAuthorPage({ params }: Props) {
   // ── Page provisoire : avatar, prénom, lieu, faits réels. Jamais de FAQ ni de photo. ───────────────
   if (resolu.type === "provisoire") {
     const { gabarit, initiales: ini } = await preparerPageProvisoire(resolu.fiche);
+    // Import paresseux : le gabarit provisoire (liens localisés) n'est chargé que pour ce cas, jamais pour les autres fiches.
+    const { ProfilProvisoire } = await import("@/components/equipe/provisoire/ProfilProvisoire");
     const url = `${SITE_URL}/fr/equipe/${resolu.fiche.slug}`;
     return (
       <>

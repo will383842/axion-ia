@@ -9,6 +9,7 @@
 import { AvatarInitiales } from "@/components/equipe/AvatarInitiales";
 import { Container } from "@/components/layout/Container";
 import { Link } from "@/i18n/navigation";
+import { Cta } from "@/components/marketing/Cta";
 import type { GabaritProvisoire } from "@/features/apporteurs-reseau/page-provisoire-regles";
 
 export function ProfilProvisoire({
@@ -52,12 +53,9 @@ export function ProfilProvisoire({
         ))}
       </ul>
       <p className="mt-10">
-        <Link
-          href={`/equipe/${slug}/contact` as never}
-          className="bg-terracotta text-bg inline-flex min-h-[48px] items-center rounded-full px-6 text-base font-semibold"
-        >
+        <Cta href={`/equipe/${slug}/contact`} size="lg">
           Écrire à {prenom}
-        </Link>
+        </Cta>
       </p>
     </Container>
   );

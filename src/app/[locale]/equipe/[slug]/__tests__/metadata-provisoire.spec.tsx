@@ -1,0 +1,64 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const { resoudre } = vi.hoisted(() => ({ resoudre: vi.fn() }));
+vi.mock("@/lib/equipe/collaborateurs", () => ({
+  resoudreFicheEquipe: resoudre,
+  listPublishedMembers: async () => [],
+}));
+vi.mock("next-intl", () => ({
+  hasLocale: (locales: readonly string[], l: string) => locales.includes(l),
+}));
+vi.mock("next-intl/server", () => ({ setRequestLocale: vi.fn() }));
+vi.mock("@/i18n/routing", () => ({ routing: { locales: ["fr", "en"], pathnames: {} } }));
+vi.mock("@/components/equipe/ProfilCollaborateur", () => ({ ProfilCollaborateur: () => null }));
+vi.mock("@/components/equipe/TransparenceIaAuteur", () => ({ TransparenceIaAuteur: () => null }));
+vi.mock("@/components/equipe/SectionEquipeWilliams", () => ({
+  SectionEquipeWilliams: () => null,
+  chargerSectionEquipe: async () => [],
+}));
+vi.mock("@/components/marketing/JsonLd", () => ({ JsonLd: () => null }));
+vi.mock("@/components/marketing/JsonLdGraph", () => ({ JsonLdGraph: () => null }));
+vi.mock("@/components/nav/Breadcrumbs", () => ({ Breadcrumbs: () => null }));
+vi.mock("@/components/equipe/hub-type/PageHubType", () => ({ PageHubType: () => null }));
+vi.mock("next/navigation", () => ({
+  notFound: () => {
+    throw new Error("NEXT_NOT_FOUND");
+  },
+}));
+vi.mock("@/lib/seo", () => ({
+  SITE_URL: "https://axion-ia.com",
+  buildProductMetadata: vi.fn(async (o: { path: string }) => ({
+    alternates: { canonical: `https://axion-ia.com/fr${o.path}` },
+    // Le gabarit du site rend `index` par défaut : la page provisoire doit le surcharger.
+    robots: { index: true, follow: true },
+  })),
+}));
+
+import { generateMetadata } from "../page";
+
+const params = (slug: string) => Promise.resolve({ locale: "fr", slug });
+
+const PROVISOIRE = {
+  type: "provisoire",
+  fiche: {
+    slug: "marie-isere",
+    prenom: "Marie",
+    departementCode: "38",
+    ville: null,
+    signeAt: new Date("2026-12-16T08:00:00Z"),
+    provisoireEnLigneAt: new Date("2026-12-16T09:00:00Z"),
+  },
+};
+
+beforeEach(() => vi.clearAllMocks());
+
+describe("generateMetadata : page provisoire (D5)", () => {
+  it("noindex, follow ; canonique sur elle-même ; titre « Prénom, à Lieu · Axion-IA.com »", async () => {
+    resoudre.mockResolvedValue(PROVISOIRE);
+    const m = await generateMetadata({ params: params("marie-isere") });
+    expect(m.robots).toEqual({ index: false, follow: true });
+    expect(m.alternates?.canonical).toBe("https://axion-ia.com/fr/equipe/marie-isere");
+    expect(m.title).toEqual({ absolute: "Marie, à Isère · Axion-IA.com" });
+    expect(String(m.description)).not.toMatch(/provisoire/i);
+  });
+});
