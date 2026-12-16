@@ -18,6 +18,7 @@ import { buildStub, pilotageSeoActif } from "../interrupteur";
 import { collecterSectionPilotage } from "../rapport-donnees";
 import { HOTE_PAR_DEFAUT, requeteBornee, type Fetcher } from "../sondes/http";
 import { CLE_REGISTRE_DISPARUES, lireRegistre } from "../inventaire/registre-disparues";
+import { CLE_REFUS_ROBOTS_IA } from "../geo/robots-cloudflare";
 import { construireCourrielAlertes } from "./courriel";
 import {
   alertesChute,
@@ -26,6 +27,8 @@ import {
   alertesDesindexation,
   alertesExploration,
   alertesSondeurRobots,
+  alertesRobotsIaRefuses,
+  type RefusRobotsIaLu,
   type SondeurRobotsLu,
   alertesPagesEnPanne,
   alertesSortiesPlan,
@@ -271,6 +274,25 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     };
   });
 
+  const refusRobotsIa = await sans<RefusRobotsIaLu | null>(async () => {
+    const ligne = await d.prisma.contentGenConfig.findUnique({
+      where: { key: CLE_REFUS_ROBOTS_IA },
+    });
+    const v = ligne?.value as { mesureLe?: unknown; robots?: unknown } | null;
+    if (!v || typeof v.mesureLe !== "string" || !Array.isArray(v.robots)) return null;
+    return {
+      mesureLe: v.mesureLe,
+      robots: v.robots
+        .filter((r): r is Record<string, unknown> => typeof r === "object" && r !== null)
+        .map((r) => ({
+          robot: String(r["robot"] ?? ""),
+          requetes: Number(r["requetes"] ?? 0),
+          refus: Number(r["refus"] ?? 0),
+        }))
+        .filter((r) => /^[a-z0-9-]+$/.test(r.robot)),
+    };
+  });
+
   const [pages, depense] = await Promise.all([
     sans(() => sonderPages(fetcher, pause)),
     sans(() => (d.lireDepense ?? (() => lireDepenseReelle(d.prisma, maintenant)))()),
@@ -283,6 +305,7 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     ...alertesExploration(statsExploration, maintenant),
     ...alertesSortiesPlan(sortiesPlan, maintenant),
     ...alertesSondeurRobots(sondeurRobots, maintenant),
+    ...alertesRobotsIaRefuses(refusRobotsIa, maintenant),
     ...alertesCollecte(runs, maintenant),
     ...alertesDepense(depense),
   ];

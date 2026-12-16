@@ -14,6 +14,11 @@ const ATTENDUS: Array<[string, string]> = [
   ["chat.deepseek.com", "deepseek"],
   ["you.com", "you"],
   ["phind.com", "phind"],
+  ["grok.com", "grok"],
+  ["meta.ai", "meta"],
+  ["copilot.com", "copilot"],
+  ["edgeservices.bing.com", "copilot"],
+  ["chat.qwen.ai", "qwen"],
 ];
 
 describe("classerReferentIA", () => {
