@@ -99,6 +99,11 @@ export interface ArticleJsonLdInput {
   readonly publishedAt: Date | string;
   readonly updatedAt: Date | string;
   readonly imageUrl?: string;
+  /**
+   * Plusieurs `ImageObject` déjà construits (16:9, 4:3, 1:1) : remplacent `imageUrl` et ses
+   * champs associés dans `image` (Google Article demande plusieurs ratios).
+   */
+  readonly imagesJsonLd?: ReadonlyArray<Record<string, unknown>>;
   readonly imageAlt?: string;
   /** Dimensions réelles de la photo, quand elles sont connues (sinon non émises). */
   readonly imageWidth?: number;
@@ -214,24 +219,26 @@ function buildArticleBase(
     disambiguatingDescription: aiDisclaimer,
     usageInfo: transparencyUrl,
     publisher: { "@id": `${SITE_URL}/#organization` },
-    ...(input.imageUrl
-      ? {
-          image: {
-            "@type": "ImageObject",
-            url: input.imageUrl,
-            // Audit 2026-12 — `contentUrl` = le fichier lui-même (Google Images, GEO).
-            contentUrl: input.imageUrl,
-            // Audit B (2026-11-26) — vraies dimensions seulement : 1200×630 inventés
-            // sur une photo d'un autre format étaient faux. Inconnues → omises.
-            ...(input.imageWidth && input.imageHeight
-              ? { width: input.imageWidth, height: input.imageHeight }
-              : {}),
-            ...(input.imageAlt ? { caption: input.imageAlt } : {}),
-            ...(input.imageCreditText ? { creditText: input.imageCreditText } : {}),
-            ...(input.imageLicenseUrl ? { license: input.imageLicenseUrl } : {}),
-          },
-        }
-      : {}),
+    ...(input.imagesJsonLd && input.imagesJsonLd.length > 0
+      ? { image: [...input.imagesJsonLd] }
+      : input.imageUrl
+        ? {
+            image: {
+              "@type": "ImageObject",
+              url: input.imageUrl,
+              // Audit 2026-12 — `contentUrl` = le fichier lui-même (Google Images, GEO).
+              contentUrl: input.imageUrl,
+              // Audit B (2026-11-26) — vraies dimensions seulement : 1200×630 inventés
+              // sur une photo d'un autre format étaient faux. Inconnues → omises.
+              ...(input.imageWidth && input.imageHeight
+                ? { width: input.imageWidth, height: input.imageHeight }
+                : {}),
+              ...(input.imageAlt ? { caption: input.imageAlt } : {}),
+              ...(input.imageCreditText ? { creditText: input.imageCreditText } : {}),
+              ...(input.imageLicenseUrl ? { license: input.imageLicenseUrl } : {}),
+            },
+          }
+        : {}),
     ...(input.section ? { articleSection: input.section } : {}),
     ...(input.tags && input.tags.length > 0 ? { keywords: input.tags.join(", ") } : {}),
     ...(input.wordCount ? { wordCount: input.wordCount } : {}),

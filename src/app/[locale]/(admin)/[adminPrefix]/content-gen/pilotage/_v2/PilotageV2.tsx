@@ -280,7 +280,13 @@ function Pages({
   );
 }
 
-function Requetes({ lignes }: { readonly lignes: LigneRequeteEcran[] | null }) {
+function Requetes({
+  lignes,
+  marqueLibelle,
+}: {
+  readonly lignes: LigneRequeteEcran[] | null;
+  readonly marqueLibelle?: string | undefined;
+}) {
   if (lignes === null) return <Indisponible quoi="La liste des requêtes" />;
   const colonnes: AdminTableColumn<LigneRequeteEcran>[] = [
     { key: "req", header: "Ce que les gens tapent", cell: (l) => <strong>{l.requete}</strong> },
@@ -311,6 +317,7 @@ function Requetes({ lignes }: { readonly lignes: LigneRequeteEcran[] | null }) {
   ];
   return (
     <div className="space-y-2">
+      {marqueLibelle ? <p className="admin-meta-block">{marqueLibelle}</p> : null}
       <p className="admin-meta-block">
         Les requêtes rares (moins de 3 affichages) ne sont pas montrées, par prudence sur les
         données personnelles.
@@ -519,6 +526,8 @@ interface Props {
   readonly calendrier?: CalendrierGoogle | null | undefined;
   /** Onglet « Google » : estimation requête → prospect (`null` = illisible ou non chargée). */
   readonly requeteProspect?: EstimationRequeteProspect | null | undefined;
+  /** Onglet « Google » : part marque officielle / heuristique, ou « classement officiel indisponible ». */
+  readonly marqueLibelle?: string | undefined;
   /** Onglet « Prospects » : chiffres déjà lus (`null` = illisible ou rôle sans accès). */
   readonly prospects?: ProspectsEcran | null | undefined;
   /** Onglet « Prospects » : le rôle peut-il voir les demandes ? (administrateurs seulement) */
@@ -597,6 +606,7 @@ export function PilotageV2({
   prospectsObjectifs,
   calendrier = null,
   requeteProspect = null,
+  marqueLibelle,
   opportunitesValeur,
   objectifs,
   inventaire,
@@ -725,7 +735,7 @@ export function PilotageV2({
             <Pages lignes={m.pages} base={base} type={type} />
           </Section>
           <Section id="sec-recherches" titre="Recherches des internautes">
-            <Requetes lignes={m.requetes} />
+            <Requetes lignes={m.requetes} marqueLibelle={marqueLibelle} />
           </Section>
           <Section id="sec-prospects-requetes" titre="Recherches et prospects (estimé)">
             {prospectsAutorise ? (
