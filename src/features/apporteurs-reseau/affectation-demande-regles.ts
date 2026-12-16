@@ -81,12 +81,18 @@ export interface ContexteAffectation {
   recueAt: Date;
   maintenant: Date;
   /**
-   * L'entreprise est-elle déjà cliente (art. 3.3 : facture de moins de 24 mois, devis de moins de 6 mois, devis signé
-   * non facturé) ? `null` : contrôle impossible, la décision est renvoyée à un humain. Sans SIRET, l'appelant
-   * contrôle par le nom et la ville ; `false` veut dire « aucune correspondance connue ».
+   * L'entreprise était-elle déjà cliente **À LA DATE DE RÉCEPTION** de la demande (art. 3.3 : facture de moins de 24
+   * mois, devis de moins de 6 mois, devis signé non facturé, comptés AVANT la réception) ? Jamais au moment de
+   * l'évaluation : le devis ou la facture qu'Axion-IA.com émet grâce à la personne ne retire pas l'entreprise qu'elle
+   * a gardée. `null` : contrôle impossible, la décision est renvoyée à un humain (sauf pour une entreprise déjà
+   * `gardee`, qui le reste). Sans SIRET, l'appelant contrôle par le nom et la ville ; `false` veut dire « aucune
+   * correspondance connue ».
    */
-  entrepriseDejaCliente: boolean | null;
-  /** Réservation d'UNE AUTRE personne sur la même entreprise (jamais son nom ici) : son horodatage seulement. */
+  entrepriseDejaClienteALaReception: boolean | null;
+  /**
+   * Réservation d'UNE AUTRE personne sur la même entreprise (jamais son nom ici) : son horodatage seulement.
+   * Contrat : s'il y en a plusieurs, l'appelant passe la PLUS ANCIENNE (la fonction ne compare qu'une date).
+   */
   reservationAutreAt: Date | null;
   /** Gestes déjà notés par la personne. */
   gestes: readonly GesteDate[];
@@ -104,7 +110,9 @@ export interface ResultatAffectation {
  * l'échéance de la priorité.
  *
  * Ordre : avenant → déjà cliente → contrôle impossible → autre réservation antérieure → priorité et geste.
- * `perdue` est TERMINALE. Une entreprise jamais affectée qui se révèle indisponible reste `aucune` ; une entreprise
+ * `perdue` est TERMINALE. Une entreprise `gardee` reste gardée face à un avenant lu faux ou à un contrôle devenu
+ * impossible après coup (seuls comptent la réception, une réservation antérieure et une entreprise déjà cliente à la
+ * réception). Une entreprise jamais affectée qui se révèle indisponible reste `aucune` ; une entreprise
  * déjà affectée (provisoire ou gardée) qui se révèle indisponible devient `perdue` (« elle cède », « elle tombe »).
  */
 export function evaluerAffectation(c: ContexteAffectation): ResultatAffectation {
@@ -115,9 +123,11 @@ export function evaluerAffectation(c: ContexteAffectation): ResultatAffectation 
     motif,
   });
 
-  if (!c.avenantV2Accepte) return { affectation: "aucune", motif: "avenant_non_accepte" };
-  if (c.entrepriseDejaCliente === true) return indisponible("deja_cliente");
-  if (c.entrepriseDejaCliente === null)
+  const gardee = c.actuelle === "gardee";
+  if (!c.avenantV2Accepte && !gardee)
+    return { affectation: "aucune", motif: "avenant_non_accepte" };
+  if (c.entrepriseDejaClienteALaReception === true) return indisponible("deja_cliente");
+  if (c.entrepriseDejaClienteALaReception === null && !gardee)
     return { affectation: "a_trancher", motif: "controle_impossible" };
 
   if (c.reservationAutreAt) {

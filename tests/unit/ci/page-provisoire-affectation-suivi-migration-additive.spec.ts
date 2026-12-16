@@ -94,8 +94,23 @@ describe("migration page provisoire + affectation + suivi : additive", () => {
   it("le rollback met de côté sans rien supprimer", () => {
     const ins = instructions(lire("rollback.sql"));
     expect(ins.filter((i) => !/^(?:BEGIN|COMMIT)$/.test(i))).toEqual([
-      'ALTER TABLE IF EXISTS "apporteur_page_provisoire_accords" RENAME TO "apporteur_page_provisoire_accords_retiree"',
-      'ALTER TABLE IF EXISTS "team_member_suivis" RENAME TO "team_member_suivis_retiree"',
+      'CREATE SCHEMA IF NOT EXISTS "retrait"',
+      'ALTER TABLE IF EXISTS "apporteur_page_provisoire_accords" SET SCHEMA "retrait"',
+      'ALTER TABLE IF EXISTS "team_member_suivis" SET SCHEMA "retrait"',
     ]);
+  });
+
+  it("le rollback est rejouable : le repli par renommage couvre chaque clé primaire et chaque index", () => {
+    const rollback = lire("rollback.sql");
+    const migration = lire("migration.sql");
+    const noms = [
+      ...migration.matchAll(/CONSTRAINT "([^"]+_pkey)"/g),
+      ...migration.matchAll(
+        /CREATE (?:UNIQUE )?INDEX IF NOT EXISTS "([^"]+)" ON "(?:apporteur_page_provisoire_accords|team_member_suivis)"/g,
+      ),
+    ].map((m) => m[1]);
+    expect(noms.length).toBeGreaterThanOrEqual(7);
+    for (const nom of noms) expect(rollback).toContain(`ALTER INDEX "${nom}" RENAME TO`);
+    expect(rollback).toMatch(/Ne pas relancer `migrate deploy`/);
   });
 });

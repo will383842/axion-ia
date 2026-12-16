@@ -20481,7 +20481,7 @@ model TeamPageInvitation {
 }
 
 /// Demande reçue par une page de collaborateur : une demande = une `Submission`. Sans clé étrangère.
-/// rgpd: technique — identifiants, SIRET/SIREN de l'établissement, dates et états ; aucun nom, e-mail, téléphone ni message (la personne est dans submissions, traitée par eraseSubmissionsForEmail)
+/// rgpd: technique — identifiants, SIRET/SIREN de l'établissement, dates et états ; aucun nom, téléphone ni message ; seule `affectation_empreinte_email` (empreinte HMAC de l'e-mail de l'interlocuteur, donnée pseudonymisée) est remise à NULL par eraseSubmissionsForEmail, comme `contact_email_hash` (la personne est dans submissions)
 model TeamMemberDemande {
   id                        String    @id @default(uuid()) @db.Uuid
   submissionId              String    @unique @map("submission_id") @db.Uuid
@@ -20526,7 +20526,7 @@ model TeamMemberDemande {
   affectation               String?   @db.VarChar(16)
   /// Date de la dernière évaluation de l'affectation (la réception de la demande sert d'horodatage de réservation).
   affectationAt             DateTime? @map("affectation_at") @db.Timestamptz(3)
-  /// Empreinte de recherche de l'e-mail de l'entreprise (`hashEmailForLookup`), jamais l'adresse.
+  /// Empreinte de recherche de l'e-mail de l'entreprise (`hashEmailForLookup`), jamais l'adresse. Pseudonymisée, donc effacée (NULL) avec la personne.
   affectationEmpreinteEmail String?   @map("affectation_empreinte_email") @db.VarChar(64)
   /// `en_cours` | `devis` | `commande` | `sans_suite` | `deja_cliente` | `doublon`
   issue                     String    @default("en_cours") @db.VarChar(20)

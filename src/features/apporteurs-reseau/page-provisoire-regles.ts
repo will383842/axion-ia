@@ -112,18 +112,27 @@ export type EtatPublic = "publie" | "provisoire" | "invisible";
 /**
  * Ce que le public voit. La visibilité et l'avancement du parcours sont deux informations distinctes (§ 2.2) :
  *  · `publie` : `status = "publie"` (inchangé) ;
- *  · `provisoire` : mise en ligne posée, statut de parcours, aucun effacement demandé, dossier signé, moins de 90 jours ;
+ *  · `provisoire` : mise en ligne posée, statut de parcours, aucun effacement demandé, dossier signé, accord non retiré,
+ *    pas de préavis ouvert, moins de 90 jours ;
  *  · sinon `invisible` (404, comme aujourd'hui).
  */
 export function etatPublic(
   fiche: FichePourEtatPublic,
-  contexte: { dossierSigne: boolean; maintenant: Date },
+  contexte: {
+    dossierSigne: boolean;
+    maintenant: Date;
+    /** Retrait de l'accord à la page provisoire : retrait immédiat de la provisoire (D9). */
+    accordRetireAt?: Date | null;
+    /** Préavis ouvert (démission) : retrait immédiat de la provisoire (D9). */
+    preavisOuvert?: boolean;
+  },
 ): EtatPublic {
   if (fiche.status === "publie") return "publie";
   if (!fiche.provisoireEnLigneAt) return "invisible";
   if (!STATUTS_PARCOURS_PROVISOIRE.has(fiche.status)) return "invisible";
   if (fiche.erasureRequestedAt) return "invisible";
   if (!contexte.dossierSigne) return "invisible";
+  if (contexte.accordRetireAt || contexte.preavisOuvert) return "invisible";
   if (
     contexte.maintenant.getTime() - fiche.provisoireEnLigneAt.getTime() >
     DUREE_MAX_PROVISOIRE_JOURS * JOUR_MS
