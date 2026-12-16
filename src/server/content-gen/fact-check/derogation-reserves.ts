@@ -203,3 +203,20 @@ export function resumeDerogation(d: DerogationReserves): string {
     `par ${d.parEmail || d.par}, le ${d.le}. Motif : ${d.motif}`
   );
 }
+
+/**
+ * Copie de la sortie SANS le marqueur de dérogation (annulation d'une approbation « malgré les
+ * réserves » dont l'envoi a échoué). Rend `null` si le marqueur n'est pas celui posé par `par` à `le`
+ * (une autre dérogation, ou aucune : rien à retirer).
+ */
+export function retirerDerogation(
+  sortie: unknown,
+  marque: { readonly par: string; readonly le: string },
+): Record<string, unknown> | null {
+  const s = obj(sortie);
+  const m = obj(s?.[CLE_DEROGATION_RESERVES]);
+  if (!s || !m || m.par !== marque.par || m.le !== marque.le) return null;
+  const { [CLE_DEROGATION_RESERVES]: _retire, ...reste } = s;
+  void _retire;
+  return reste;
+}

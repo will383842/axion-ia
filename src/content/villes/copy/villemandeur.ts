@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLEMANDEUR_COPY: VilleCopy = {
   pitchFr:
-    "Villemandeur (45), commune résidentielle de l'agglomération de Montargis (AME — Agglomération Montargoise et Rives du Loing), bénéficie de l'axe logistique A77 Paris-Nevers et du carrefour Gâtinais-Puisaye. Tissu TPE artisans BTP, commerçants, PME logistiques et industrielles, professions libérales, prestataires de services aux entreprises montargoises. Axion-IA couvre les activités professionnelles du bassin.",
+    "Villemandeur (45), commune résidentielle de l'agglomération de Montargis (AME — Agglomération Montargoise et Rives du Loing), bénéficie de l'axe logistique A77 Paris-Nevers et du carrefour Gâtinais-Puisaye. Tissu TPE artisans BTP, commerçants, PME logistiques et industrielles, professions libérales, prestataires de services aux entreprises montargoises. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Villemandeur (45), commune résidentielle de l'agglomération de Montargis (AME — Agglomération Montargoise et Rives du Loing), bénéficie de l'axe logistique A77 Paris-Nevers et du carrefour Gâtinais-Puisaye. Tissu TPE artisans BTP, commerçants, PME logistiques et industrielles, professions libérales, prestataires de services aux entreprises montargoises. Axion-IA couvre les activités professionnelles du bassin.",
+    "Villemandeur (45), commune résidentielle de l'agglomération de Montargis (AME — Agglomération Montargoise et Rives du Loing), bénéficie de l'axe logistique A77 Paris-Nevers et du carrefour Gâtinais-Puisaye. Tissu TPE artisans BTP, commerçants, PME logistiques et industrielles, professions libérales, prestataires de services aux entreprises montargoises. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villemandeur (45). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME logistiques et industrielles de l'agglo Montargis, professions libérales, prestataires de services, entreprises agroalimentaires du bassin est-Loiret. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villemandeur (45). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME logistiques et industrielles de l'agglo Montargis, professions libérales, prestataires de services, entreprises agroalimentaires du bassin est-Loiret. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villemandeur (45). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME logistiques et industrielles de l'agglo Montargis, professions libérales, prestataires de services, entreprises agroalimentaires du bassin est-Loiret. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villemandeur (45). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME logistiques et industrielles de l'agglo Montargis, professions libérales, prestataires de services, entreprises agroalimentaires du bassin est-Loiret. Audit sur place sur mesure.",
   seoHook: "logistique, industrie & Montargois",
   ecosystemFr:
     "Villemandeur est une commune résidentielle de l'agglo Montargis (7 078 hab.), au carrefour de l'A77 (Paris-Nevers) et de la RN60. Tissu TPE artisans BTP et commerçants, PME logistiques et industrielles (sous-traitance, plasturgie, mécanique), professions libérales, prestataires services aux entreprises. L'axe A77 positionne le Montargois comme hub logistique est-Loiret à mi-chemin Paris-centre France.",
@@ -48,8 +48,8 @@ export const VILLEMANDEUR_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Villemandeur et dans le Montargois ?",
-      a: "Oui, Axion-IA intervient à Villemandeur et dans toute l'agglomération montargoise (Montargis, Amilly, Châlette-sur-Loing, Paucourt). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Villemandeur et dans le Montargois ?",
+      a: "Oui, Axion-IA.com intervient à Villemandeur et dans toute l'agglomération montargoise (Montargis, Amilly, Châlette-sur-Loing, Paucourt). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les TPE et artisans de Villemandeur ?",

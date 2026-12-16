@@ -24,7 +24,7 @@ describe("CGV : article 47 (Journée en entreprise) sans frais de déplacement",
       /^Article 47\. /.test(s.title),
     );
     expect(art47?.body ?? "").toContain(
-      "47.5 Déplacement. Le prix de la Journée IA comprend le déplacement ; aucun frais de déplacement n'est facturé en supplément, y compris en cas d'annulation (article 46.2) ou d'accueil impossible (article 47.6).",
+      "47.5 Déplacement et lieu. Le prix de la Journée IA comprend le déplacement ; aucun frais de déplacement n'est facturé en supplément, y compris en cas d'annulation (article 46.2) ou d'accueil impossible (article 47.6).",
     );
   });
 

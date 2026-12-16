@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VERNOUILLET_78_COPY: VilleCopy = {
   pitchFr:
-    "Vernouillet (78), commune des bords de Seine dans les Yvelines, entre Poissy et Les Mureaux. Tissu économique actif de TPE artisans, PME de services, commerces de proximité, professions libérales et entreprises logistiques liées à l'axe Seine. Axion-IA répond aux besoins de toutes les entreprises de l'agglomération Seine & Vexin.",
+    "Vernouillet (78), commune des bords de Seine dans les Yvelines, entre Poissy et Les Mureaux. Tissu économique actif de TPE artisans, PME de services, commerces de proximité, professions libérales et entreprises logistiques liées à l'axe Seine. Axion-IA.com répond aux besoins de toutes les entreprises de l'agglomération Seine & Vexin.",
   pitchEn:
-    "Vernouillet (78), commune des bords de Seine dans les Yvelines, entre Poissy et Les Mureaux. Tissu économique actif de TPE artisans, PME de services, commerces de proximité, professions libérales et entreprises logistiques liées à l'axe Seine. Axion-IA répond aux besoins de toutes les entreprises de l'agglomération Seine & Vexin.",
+    "Vernouillet (78), commune des bords de Seine dans les Yvelines, entre Poissy et Les Mureaux. Tissu économique actif de TPE artisans, PME de services, commerces de proximité, professions libérales et entreprises logistiques liées à l'axe Seine. Axion-IA.com répond aux besoins de toutes les entreprises de l'agglomération Seine & Vexin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vernouillet (78). Nous accompagnons TPE et PME : artisans, commerces de proximité, PME de services et logistique, professions libérales de cette commune dynamique des bords de Seine entre Poissy et Les Mureaux. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vernouillet (78). Nous accompagnons TPE et PME : artisans, commerces de proximité, PME de services et logistique, professions libérales de cette commune dynamique des bords de Seine entre Poissy et Les Mureaux. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vernouillet (78). Nous accompagnons TPE et PME : artisans, commerces de proximité, PME de services et logistique, professions libérales de cette commune dynamique des bords de Seine entre Poissy et Les Mureaux. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vernouillet (78). Nous accompagnons TPE et PME : artisans, commerces de proximité, PME de services et logistique, professions libérales de cette commune dynamique des bords de Seine entre Poissy et Les Mureaux. Audit sur place sur mesure.",
   seoHook: "commerce proximité & services aux",
   ecosystemFr:
     "Vernouillet est une commune résidentielle et commerçante des bords de Seine, dans l'agglomération Grand Paris Seine & Oise. Tissu économique diversifié : TPE artisans bâtiment, PME de services, commerces de centre-ville, professions libérales, entreprises logistiques et transport liées à l'axe Seine. Communes voisines : Verneuil-sur-Seine, Médan, Triel-sur-Seine, Les Mureaux, Poissy.",
@@ -48,8 +48,8 @@ export const VERNOUILLET_78_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Vernouillet dans les Yvelines ?",
-      a: "Oui, Axion-IA intervient à Vernouillet et dans toute l'agglomération Seine & Vexin (Verneuil-sur-Seine, Triel-sur-Seine, Les Mureaux, Poissy, Médan). Nos consultants se déplacent sur site ou en visio.",
+      q: "Axion-IA.com intervient-il à Vernouillet dans les Yvelines ?",
+      a: "Oui, Axion-IA.com intervient à Vernouillet et dans toute l'agglomération Seine & Vexin (Verneuil-sur-Seine, Triel-sur-Seine, Les Mureaux, Poissy, Médan). Nos consultants se déplacent sur site ou en visio.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Vernouillet  ?",

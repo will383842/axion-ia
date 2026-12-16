@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BELFORT_COPY: VilleCopy = {
   pitchFr:
-    "Belfort (90), ville-symbole du Lion de Bartholdi et capitale industrielle du nord Franche-Comté, vit au rythme des grandes turbines (Alstom, General Electric), de la sous-traitance mécanique et du technopôle Techn'Hom. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME du bassin, les ETI en complément.",
+    "Belfort (90), ville-symbole du Lion de Bartholdi et capitale industrielle du nord Franche-Comté, vit au rythme des grandes turbines (Alstom, General Electric), de la sous-traitance mécanique et du technopôle Techn'Hom. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME du bassin, les ETI en complément.",
   pitchEn:
-    "Belfort (90), ville-symbole du Lion de Bartholdi et capitale industrielle du nord Franche-Comté, vit au rythme des grandes turbines (Alstom, General Electric), de la sous-traitance mécanique et du technopôle Techn'Hom. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME du bassin, les ETI en complément.",
+    "Belfort (90), ville-symbole du Lion de Bartholdi et capitale industrielle du nord Franche-Comté, vit au rythme des grandes turbines (Alstom, General Electric), de la sous-traitance mécanique et du technopôle Techn'Hom. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME du bassin, les ETI en complément.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Belfort et dans tout le nord Franche-Comté. Nous accompagnons en priorité les TPE et PME industrielles du bassin — sous-traitants mécaniques et métalliers, bureaux d'études, fournisseurs de la filière énergie/transport, commerces et services — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Belfort et dans tout le nord Franche-Comté. Nous accompagnons en priorité les TPE et PME industrielles du bassin — sous-traitants mécaniques et métalliers, bureaux d'études, fournisseurs de la filière énergie/transport, commerces et services — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Belfort et dans tout le nord Franche-Comté. Nous accompagnons en priorité les TPE et PME industrielles du bassin — sous-traitants mécaniques et métalliers, bureaux d'études, fournisseurs de la filière énergie/transport, commerces et services — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Belfort et dans tout le nord Franche-Comté. Nous accompagnons en priorité les TPE et PME industrielles du bassin — sous-traitants mécaniques et métalliers, bureaux d'études, fournisseurs de la filière énergie/transport, commerces et services — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   seoHook: "turbines, mécanique & Techn'Hom",
   ecosystemFr:
     "Belfort est un bassin industriel historique structuré autour des grandes turbines (Alstom, General Electric), de la mécanique de précision et du technopôle Techn'Hom. Autour des donneurs d'ordre gravite un réseau dense de TPE et PME sous-traitantes, complété par le commerce et les services.",
@@ -53,7 +53,7 @@ export const BELFORT_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Belfort (90) concentre sur un même bassin trois donneurs d'ordre mondiaux de l'énergie et du transport : GE Vernova (turbines à gaz), Arabelle Solutions — filiale d'EDF depuis mai 2024, qui y fabrique les turbines à vapeur nucléaires les plus puissantes au monde — et Alstom, qui construit un nouvel atelier ferroviaire de 3 800 m² pour ses trains hydrogène Coradia/Régiolis. Autour gravitent un réseau dense de sous-traitants mécaniques et métalliers du technopôle Techn'Hom (106 ha, 265 entreprises) et un pôle hydrogène-énergie porté par l'UTBM et le laboratoire FCLab. Axion-IA y conçoit des sites web et plateformes SaaS augmentés par l'IA pour ce tissu industriel — configurateurs techniques, portails documentaires, espaces fournisseurs — hébergés en Europe, sans verrou éditeur.",
+        hero: "Belfort (90) concentre sur un même bassin trois donneurs d'ordre mondiaux de l'énergie et du transport : GE Vernova (turbines à gaz), Arabelle Solutions — filiale d'EDF depuis mai 2024, qui y fabrique les turbines à vapeur nucléaires les plus puissantes au monde — et Alstom, qui construit un nouvel atelier ferroviaire de 3 800 m² pour ses trains hydrogène Coradia/Régiolis. Autour gravitent un réseau dense de sous-traitants mécaniques et métalliers du technopôle Techn'Hom (106 ha, 265 entreprises) et un pôle hydrogène-énergie porté par l'UTBM et le laboratoire FCLab. Axion-IA.com y conçoit des sites web et plateformes SaaS augmentés par l'IA pour ce tissu industriel — configurateurs techniques, portails documentaires, espaces fournisseurs — hébergés en Europe, sans verrou éditeur.",
         whyHere: [
           "Le bassin de Belfort est structuré par trois grands comptes — GE Vernova, Arabelle Solutions (EDF) et Alstom — dont dépend un réseau dense de sous-traitants mécaniques et métalliers : nous concevons pour eux des sites web et plateformes SaaS qui parlent le langage de l'usinage, du contrôle qualité et des appels d'offres industriels, pas du e-commerce générique.",
           "Les PME de Techn'Hom (106 ha, 265 entreprises) ont des besoins web très spécifiques : configurateur de pièces et de devis, portail de documentation technique interrogeable, espace fournisseur connecté aux ERP des donneurs d'ordre — autant de plateformes où l'IA (RAG, recherche sémantique) apporte une vraie valeur métier.",
@@ -139,7 +139,7 @@ export const BELFORT_COPY: VilleCopy = {
           "Engagement contractuel sur le périmètre défini à la signature : maquettes validées avant développement, recette sur vos vraies données avant mise en ligne. Conformité RGPD, hébergement en Europe par défaut, confidentialité industrielle stricte (aucun entraînement de modèle tiers sur vos plans). Aucun verrou éditeur : code, contenus et accès restent intégralement chez vous, transférables à tout intégrateur du nord Franche-Comté ou repris en interne. Vos équipes sont formées à l'administration du site et de la couche IA avant la fin de mission.",
       },
       en: {
-        hero: "Belfort (90) concentrates three world-class energy and transport prime contractors in a single industrial basin: GE Vernova (gas turbines), Arabelle Solutions — an EDF subsidiary since May 2024, where the world's most powerful nuclear steam turbines are built — and Alstom, currently building a new 3,800 m² railway workshop for its Coradia/Régiolis hydrogen trains. Around them gravitates a dense network of machining and metalworking subcontractors at the Techn'Hom technopole (106 ha, 265 companies) and a hydrogen-energy hub led by the UTBM and the FCLab laboratory. Axion-IA designs AI-augmented websites and SaaS platforms for this industrial fabric — technical configurators, documentation portals, supplier spaces — hosted in Europe, with no vendor lock-in.",
+        hero: "Belfort (90) concentrates three world-class energy and transport prime contractors in a single industrial basin: GE Vernova (gas turbines), Arabelle Solutions — an EDF subsidiary since May 2024, where the world's most powerful nuclear steam turbines are built — and Alstom, currently building a new 3,800 m² railway workshop for its Coradia/Régiolis hydrogen trains. Around them gravitates a dense network of machining and metalworking subcontractors at the Techn'Hom technopole (106 ha, 265 companies) and a hydrogen-energy hub led by the UTBM and the FCLab laboratory. Axion-IA.com designs AI-augmented websites and SaaS platforms for this industrial fabric — technical configurators, documentation portals, supplier spaces — hosted in Europe, with no vendor lock-in.",
         whyHere: [
           "The Belfort basin is structured by three large accounts — GE Vernova, Arabelle Solutions (EDF) and Alstom — on which a dense network of machining and metalworking subcontractors depends: we build them websites and SaaS platforms that speak the language of machining, quality control and industrial tenders, not generic e-commerce.",
           "The SMEs of Techn'Hom (106 ha, 265 companies) have very specific web needs: parts and quote configurators, searchable technical documentation portals, supplier spaces connected to prime contractors' ERPs — platforms where AI (RAG, semantic search) delivers real business value.",
@@ -229,8 +229,8 @@ export const BELFORT_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Belfort et dans le nord Franche-Comté ?",
-      a: "Oui, Axion-IA se déplace sur site à Belfort, Montbéliard et dans tout le bassin industriel. Nous accompagnons en priorité les TPE et PME, puis les ETI en complément.",
+      q: "Axion-IA.com intervient-il à Belfort et dans le nord Franche-Comté ?",
+      a: "Oui, Axion-IA.com se déplace sur site à Belfort, Montbéliard et dans tout le bassin industriel. Nous accompagnons en priorité les TPE et PME, puis les ETI en complément.",
     },
     {
       q: "Travaillez-vous avec les sous-traitants mécaniques du bassin ?",
@@ -241,7 +241,7 @@ export const BELFORT_COPY: VilleCopy = {
       a: "Oui. Pour les BE et l'ingénierie, nous mettons en place la recherche dans la documentation technique, l'assistance à la rédaction et l'automatisation des tâches répétitives, dans un cadre RGPD strict.",
     },
     {
-      q: "Faut-il être un grand groupe pour travailler avec Axion-IA à Belfort ?",
+      q: "Faut-il être un grand groupe pour travailler avec Axion-IA.com à Belfort ?",
       a: "Non. Notre priorité, ce sont les TPE et PME sous-traitantes du bassin. Un Audit sur place permet de démarrer petit, à tarif public, avec un ROI quantifié avant tout engagement.",
     },
     {

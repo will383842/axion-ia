@@ -100,13 +100,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const base = await buildProductMetadata({
     locale,
     path: `/blog/categorie/${slug}`,
-    // Pas de « Axion-IA » ici : le template `%s · Axion-IA` l'appose (sinon doublon).
+    // Pas de « Axion-IA.com » ici : le template `%s · Axion-IA.com` l'appose (sinon doublon).
     title: isFr ? `${label} · Articles` : `${label} · Articles`,
     description:
       richDescription ??
       (isFr
-        ? `Articles Axion-IA dans la catégorie ${label}.`
-        : `Axion-IA articles in the ${label} category.`),
+        ? `Articles Axion-IA.com dans la catégorie ${label}.`
+        : `Axion-IA.com articles in the ${label} category.`),
     // NOTE-SEO-GEO-HUB §4 : flux RSS déclaré en autodiscovery sur les pages du blog.
     rssFeed: `/${locale}/blog/feed.xml`,
   });

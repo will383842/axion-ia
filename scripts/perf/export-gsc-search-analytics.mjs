@@ -137,8 +137,8 @@ async function fetchTopPages(token) {
     },
   );
   if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`GSC API query failed: ${res.status} ${text}`);
+    // Statut seul : le journal du dépôt est public.
+    throw new Error(`GSC API query failed: ${res.status}`);
   }
   return res.json();
 }

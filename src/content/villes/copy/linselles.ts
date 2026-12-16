@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LINSELLES_COPY: VilleCopy = {
   pitchFr:
-    "Linselles (59), commune de la Métropole Européenne de Lille au nord de Tourcoing, accolée à la frontière belge (Mouscron à 5 min). Tissu économique : PME textile-confection (héritage de la métropole), services aux entreprises transfrontaliers franco-belges, commerce, artisanat, agriculture périurbaine. Axion-IA y intervient pour tous types d'activités du nord de l'agglo lilloise.",
+    "Linselles (59), commune de la Métropole Européenne de Lille au nord de Tourcoing, accolée à la frontière belge (Mouscron à 5 min). Tissu économique : PME textile-confection (héritage de la métropole), services aux entreprises transfrontaliers franco-belges, commerce, artisanat, agriculture périurbaine. Axion-IA.com y intervient pour tous types d'activités du nord de l'agglo lilloise.",
   pitchEn:
-    "Linselles (59), commune de la Métropole Européenne de Lille au nord de Tourcoing, accolée à la frontière belge (Mouscron à 5 min). Tissu économique : PME textile-confection (héritage de la métropole), services aux entreprises transfrontaliers franco-belges, commerce, artisanat, agriculture périurbaine. Axion-IA y intervient pour tous types d'activités du nord de l'agglo lilloise.",
+    "Linselles (59), commune de la Métropole Européenne de Lille au nord de Tourcoing, accolée à la frontière belge (Mouscron à 5 min). Tissu économique : PME textile-confection (héritage de la métropole), services aux entreprises transfrontaliers franco-belges, commerce, artisanat, agriculture périurbaine. Axion-IA.com y intervient pour tous types d'activités du nord de l'agglo lilloise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Linselles (59). Nous accompagnons TPE et PME : PME textile-confection héritières du tissu lillois-tourquennois, prestataires de services transfrontaliers franco-belges, commerçants, artisans et exploitations agricoles périurbaines.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Linselles (59). Nous accompagnons TPE et PME : PME textile-confection héritières du tissu lillois-tourquennois, prestataires de services transfrontaliers franco-belges, commerçants, artisans et exploitations agricoles périurbaines.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Linselles (59). Nous accompagnons TPE et PME : PME textile-confection héritières du tissu lillois-tourquennois, prestataires de services transfrontaliers franco-belges, commerçants, artisans et exploitations agricoles périurbaines.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Linselles (59). Nous accompagnons TPE et PME : PME textile-confection héritières du tissu lillois-tourquennois, prestataires de services transfrontaliers franco-belges, commerçants, artisans et exploitations agricoles périurbaines.",
   seoHook: "bassin lillois-roubaisien-tourquennois",
   ecosystemFr:
     "Linselles est une commune périurbaine de la Métropole Européenne de Lille, située à 10 minutes de Tourcoing et accolée à la frontière belge (Mouscron à 5 min). L'économie locale combine PME textile-confection (héritage du bassin lillois-roubaisien-tourquennois), services aux entreprises transfrontaliers (cross-border franco-belge), commerces de bourg, artisanat, et exploitations agricoles flandriennes périurbaines. Carrefour franco-belge attractif pour PME B2B transfrontalières.",
@@ -48,8 +48,8 @@ export const LINSELLES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Linselles et à la frontière belge ?",
-      a: "Oui, Axion-IA intervient à Linselles et dans tout le nord de la Métropole Européenne de Lille (Tourcoing, Roubaix, Wattrelos, Bondues, Marquette-lez-Lille), incluant les flux transfrontaliers vers Mouscron. Nos consultants couvrent l'ensemble du bassin lillois-belge.",
+      q: "Axion-IA.com intervient-il à Linselles et à la frontière belge ?",
+      a: "Oui, Axion-IA.com intervient à Linselles et dans tout le nord de la Métropole Européenne de Lille (Tourcoing, Roubaix, Wattrelos, Bondues, Marquette-lez-Lille), incluant les flux transfrontaliers vers Mouscron. Nos consultants couvrent l'ensemble du bassin lillois-belge.",
     },
     {
       q: "Accompagnez-vous les PME textile-confection à Linselles ?",
@@ -57,7 +57,7 @@ export const LINSELLES_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Linselles  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du nord de l'agglo lilloise et transfrontalières, il identifie les cas d'usage IA à fort ROI pour votre activité (textile, B2B transfrontalier, commerce, artisanat, agriculture). Tarifs publics, sans engagement.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du nord de l'agglo lilloise et transfrontalières, il identifie les cas d'usage IA à fort ROI pour votre activité (textile, B2B transfrontalier, commerce, artisanat, agriculture). Tarifs publics, sans engagement.",
     },
     {
       q: "Quels services pour les PME B2B transfrontalières franco-belges ?",

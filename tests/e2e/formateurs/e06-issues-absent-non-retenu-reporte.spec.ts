@@ -22,7 +22,7 @@ import {
 
 interface Apercu {
   etat: string;
-  email: { destinataire: string } | null;
+  email: { a: string } | null;
   sansEmail: string | null;
   message?: string;
 }
@@ -89,7 +89,7 @@ test.describe("@formateurs E06 — absent, non retenu, reporté, à revoir", () 
       await prisma.rendezVousSuivi.count({ where: { calendlyEventId: echanges[0] ?? "∅" } }),
     ).toBe(0);
     const absent1 = await noter(0, "absent");
-    expect(absent1.email?.destinataire).toBe(email);
+    expect(absent1.email?.a).toBe(email);
     expect(await gabaritsVers(email)).toEqual(["candidature-recue", "formateur-issue-absent"]);
 
     // Second « Absent » : aucun e-mail.
@@ -104,7 +104,7 @@ test.describe("@formateurs E06 — absent, non retenu, reporté, à revoir", () 
 
     // « Non retenu » : F6.
     const nonRetenu = await noter(4, "non_retenu");
-    expect(nonRetenu.email?.destinataire).toBe(email);
+    expect(nonRetenu.email?.a).toBe(email);
     expect(await gabaritsVers(email)).toEqual([
       "candidature-recue",
       "formateur-issue-absent",

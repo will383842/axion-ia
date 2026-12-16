@@ -16,5 +16,21 @@ export default defineConfig({
     actionTimeout: 15_000,
     navigationTimeout: 60_000,
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    {
+      name: "chromium",
+      use: {
+        ...devices["Desktop Chrome"],
+        // Navigateur préinstallé quand la version de Playwright du dépôt ne trouve pas le sien.
+        ...(process.env["PW_CHROMIUM_PATH"]
+          ? {
+              launchOptions: {
+                executablePath: process.env["PW_CHROMIUM_PATH"],
+                args: ["--no-sandbox"],
+              },
+            }
+          : {}),
+      },
+    },
+  ],
 });

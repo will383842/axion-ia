@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GAN_COPY: VilleCopy = {
   pitchFr:
-    "Gan (64), commune de l'agglomération de Pau sud, 5 676 habitants. Cœur du vignoble AOC Jurançon (cave coopérative), TPE viticoles, artisans, PME agroalimentaires et commerces. Axion-IA y travaille avec les organisations du territoire du vignoble jurançonnais et de l'agglomération paloise.",
+    "Gan (64), commune de l'agglomération de Pau sud, 5 676 habitants. Cœur du vignoble AOC Jurançon (cave coopérative), TPE viticoles, artisans, PME agroalimentaires et commerces. Axion-IA.com y travaille avec les organisations du territoire du vignoble jurançonnais et de l'agglomération paloise.",
   pitchEn:
-    "Gan (64), commune de l'agglomération de Pau sud, 5 676 habitants. Cœur du vignoble AOC Jurançon (cave coopérative), TPE viticoles, artisans, PME agroalimentaires et commerces. Axion-IA y travaille avec les organisations du territoire du vignoble jurançonnais et de l'agglomération paloise.",
+    "Gan (64), commune de l'agglomération de Pau sud, 5 676 habitants. Cœur du vignoble AOC Jurançon (cave coopérative), TPE viticoles, artisans, PME agroalimentaires et commerces. Axion-IA.com y travaille avec les organisations du territoire du vignoble jurançonnais et de l'agglomération paloise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gan (64). Nous accompagnons TPE viticoles, PME agroalimentaires, artisans et commerçants du vignoble jurançonnais. Audit sur place dès {{price:audit-flash|flat}}, conformité RGPD et code souverain garantis.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gan (64). Nous accompagnons TPE viticoles, PME agroalimentaires, artisans et commerçants du vignoble jurançonnais. Audit sur place dès {{price:audit-flash|flat}}, conformité RGPD et code souverain garantis.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gan (64). Nous accompagnons TPE viticoles, PME agroalimentaires, artisans et commerçants du vignoble jurançonnais. Audit sur place dès {{price:audit-flash|flat}}, conformité RGPD et code souverain garantis.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gan (64). Nous accompagnons TPE viticoles, PME agroalimentaires, artisans et commerçants du vignoble jurançonnais. Audit sur place dès {{price:audit-flash|flat}}, conformité RGPD et code souverain garantis.",
   seoHook: "viticulture jurançon & agroalimentaire cave",
   ecosystemFr:
     "Gan est une commune de 5 676 habitants, cœur du vignoble AOC Jurançon, au sud de Pau. Cave coopérative de Gan-Jurançon (1re cave de l'appellation), TPE viticoles (domaines familiaux), artisans, PME agroalimentaires, commerces de bourg. Bassin d'emploi commun avec Pau.",
@@ -48,8 +48,8 @@ export const GAN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Gan et dans le vignoble jurançonnais ?",
-      a: "Oui, Axion-IA intervient à Gan et dans tout le vignoble AOC Jurançon (Jurançon, Monein, Lahourcade, Lacommande).",
+      q: "Axion-IA.com intervient-il à Gan et dans le vignoble jurançonnais ?",
+      a: "Oui, Axion-IA.com intervient à Gan et dans tout le vignoble AOC Jurançon (Jurançon, Monein, Lahourcade, Lacommande).",
     },
     {
       q: "Quels services IA pour les vignerons de Gan ?",

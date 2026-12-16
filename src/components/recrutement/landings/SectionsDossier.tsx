@@ -90,7 +90,7 @@ export function SectionsDossier({ p, formulaire }: { p: Chiffres; formulaire?: R
                   En visio, à réserver depuis l’e-mail de confirmation, pour répondre à vos
                   questions.
                 </p>
-                <span className="qui">Axion-IA</span>
+                <span className="qui">Axion-IA.com</span>
               </div>
             </li>
             <li className="paye">

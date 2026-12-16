@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PRADES_LE_LEZ_COPY: VilleCopy = {
   pitchFr:
-    "Prades-le-Lez (34), commune résidentielle du nord de Montpellier, source du Lez (alimentation en eau de Montpellier). Cadre naturel garrigue, forte croissance. Tissu TPE professions libérales, PME services, artisans, commerces de proximité. Axion-IA collabore avec toutes les structures locales.",
+    "Prades-le-Lez (34), commune résidentielle du nord de Montpellier, source du Lez (alimentation en eau de Montpellier). Cadre naturel garrigue, forte croissance. Tissu TPE professions libérales, PME services, artisans, commerces de proximité. Axion-IA.com collabore avec toutes les structures locales.",
   pitchEn:
-    "Prades-le-Lez (34), commune résidentielle du nord de Montpellier, source du Lez (alimentation en eau de Montpellier). Cadre naturel garrigue, forte croissance. Tissu TPE professions libérales, PME services, artisans, commerces de proximité. Axion-IA collabore avec toutes les structures locales.",
+    "Prades-le-Lez (34), commune résidentielle du nord de Montpellier, source du Lez (alimentation en eau de Montpellier). Cadre naturel garrigue, forte croissance. Tissu TPE professions libérales, PME services, artisans, commerces de proximité. Axion-IA.com collabore avec toutes les structures locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Prades-le-Lez (34). Nous accompagnons TPE professions libérales, PME de services, artisans, commerces et entreprises du nord montpelliérain. Code custom, jamais no-code, conformité RGPD garantie.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Prades-le-Lez (34). Nous accompagnons TPE professions libérales, PME de services, artisans, commerces et entreprises du nord montpelliérain. Code custom, jamais no-code, conformité RGPD garantie.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Prades-le-Lez (34). Nous accompagnons TPE professions libérales, PME de services, artisans, commerces et entreprises du nord montpelliérain. Code custom, jamais no-code, conformité RGPD garantie.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Prades-le-Lez (34). Nous accompagnons TPE professions libérales, PME de services, artisans, commerces et entreprises du nord montpelliérain. Code custom, jamais no-code, conformité RGPD garantie.",
   ecosystemFr:
     "Prades-le-Lez est une commune résidentielle du nord de Montpellier, connue pour la source du Lez (alimentation en eau de la métropole). Cadre naturel garrigue et bois, forte croissance démographique. Tissu TPE professions libérales, PME services, artisans BTP, commerces de proximité.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const PRADES_LE_LEZ_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Prades-le-Lez ?",
-      a: "Oui, Axion-IA intervient à Prades-le-Lez et dans tout le nord Montpellier (Clapiers, Saint-Gély-du-Fesc, Jacou, Saint-Clément-de-Rivière). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Prades-le-Lez ?",
+      a: "Oui, Axion-IA.com intervient à Prades-le-Lez et dans tout le nord Montpellier (Clapiers, Saint-Gély-du-Fesc, Jacou, Saint-Clément-de-Rivière). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Proposez-vous des audits IA pour les professions libérales ?",

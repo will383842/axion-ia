@@ -20,6 +20,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 
 import { AdminBadge } from "@/components/admin/ui";
+import { BoutonNoterAppel } from "@/components/admin/contacts/BoutonNoterAppel";
 import { BoutonContratLigne } from "@/components/admin/contacts/BoutonContratLigne";
 import type { SubmissionListItem } from "@/features/admin-submissions/actions";
 import { etapeEnUnMot, type IconeEtape } from "@/lib/commercial-application/etape-en-un-mot";
@@ -70,6 +71,12 @@ export interface DonneesLigne {
   readonly peutEnvoyerContrat: boolean;
   readonly peutEffacer: boolean;
   readonly corbeille: boolean;
+  /** Ligne « À appeler » : texte de l'échéance, dossier et nombre d'appels déjà notés. */
+  readonly aAppeler?: {
+    readonly texte: string;
+    readonly apporteurId: string;
+    readonly nombre: number;
+  };
   /** Droit d'interdire une adresse de réservation (super_admin, admin). */
   readonly peutInterdire?: boolean;
   /** Identifiant de l'interdiction active de l'adresse de la ligne, s'il y en a une. */
@@ -113,6 +120,15 @@ export function ligneCandidat(d: DonneesLigne): {
   const contacts = [s.contactEmail, s.contactPhone].filter(Boolean).join(" · ");
 
   const boutonAction = ((): React.ReactNode => {
+    if (d.aAppeler && d.peutEnvoyerContrat && !d.corbeille) {
+      return (
+        <BoutonNoterAppel
+          apporteurId={d.aAppeler.apporteurId}
+          nom={libelle}
+          nombreAppels={d.aAppeler.nombre}
+        />
+      );
+    }
     if (action?.type === "ouvrir-contrat" && echangeRetenuId) {
       return <BoutonContratLigne calendlyEventId={echangeRetenuId} nom={libelle} />;
     }
@@ -188,7 +204,7 @@ export function ligneCandidat(d: DonneesLigne): {
           title={`Candidature du ${formatDateFrShort(s.submittedAt)} à ${formatTimeFr(s.submittedAt)}`}
           className="text-[length:var(--text-admin-sm)] whitespace-nowrap"
         >
-          {date.texte}
+          {d.aAppeler ? d.aAppeler.texte : date.texte}
         </time>
       </div>,
       <div key="message" className={`${HAUTEUR_LIGNE} flex flex-col justify-center`}>

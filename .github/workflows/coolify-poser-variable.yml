@@ -102,6 +102,13 @@ on:
           - PANEL_GEO_PERPLEXITY_API_KEY
           - PANEL_GEO_GEMINI_API_KEY
           - SEO_EQUIPE_JETON
+          # Plafonds de dépense de l'équipe SEO et jeton de lecture Sentry : site seulement,
+          # chacun porté par le secret GitHub du même nom (valeur jamais affichée).
+          - SEO_EQUIPE_PLAFOND_PASSAGE_USD
+          - SEO_EQUIPE_PLAFOND_JOUR_USD
+          - SEO_EQUIPE_PLAFOND_SEMAINE_USD
+          - SEO_EQUIPE_PLAFOND_MENSUEL_USD
+          - SENTRY_READ_TOKEN
           - lister-seulement
       confirmer:
         description: "Taper OUI pour écrire réellement. Toute autre valeur = simulation."
@@ -191,6 +198,11 @@ jobs:
           GUIDES_RESEAU_LIEN_SECRET: ${{ secrets.GUIDES_RESEAU_LIEN_SECRET }}
           CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
           SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}
+          SEO_EQUIPE_PLAFOND_PASSAGE_USD: ${{ secrets.SEO_EQUIPE_PLAFOND_PASSAGE_USD }}
+          SEO_EQUIPE_PLAFOND_JOUR_USD: ${{ secrets.SEO_EQUIPE_PLAFOND_JOUR_USD }}
+          SEO_EQUIPE_PLAFOND_SEMAINE_USD: ${{ secrets.SEO_EQUIPE_PLAFOND_SEMAINE_USD }}
+          SEO_EQUIPE_PLAFOND_MENSUEL_USD: ${{ secrets.SEO_EQUIPE_PLAFOND_MENSUEL_USD }}
+          SENTRY_READ_TOKEN: ${{ secrets.SENTRY_READ_TOKEN }}
           CIBLE: ${{ inputs.variable }}
           CONFIRMER: ${{ inputs.confirmer }}
         run: |
@@ -217,14 +229,18 @@ jobs:
           #     des fins de ligne -> le parasite n'etait pas a la fin.
           valeur="${valeur#$'\xEF\xBB\xBF'}"
           # Aucune information sur la valeur n'est journalisée (ni caractère, ni code).
-          if [[ ! "${valeur:0:1}" =~ ^[A-Za-z0-9_]$ || ! "${valeur: -1}" =~ ^[A-Za-z0-9_]$ ]]; then
+          if [[ "$CIBLE" != SEO_EQUIPE_PLAFOND_* ]] && [[ ! "${valeur:0:1}" =~ ^[A-Za-z0-9_]$ || ! "${valeur: -1}" =~ ^[A-Za-z0-9_]$ ]]; then
             echo "bornes non alphanumériques"
           fi
           if [ -z "$valeur" ]; then
             echo "::error::le secret GitHub « $CIBLE » est vide ou absent."
             exit 1
           fi
-          echo "Valeur trouvée pour $CIBLE (${#valeur} caractères — la valeur n'est pas affichée)."
+          # Plafonds de dépense : ni la valeur ni sa longueur ne sont journalisées.
+          case "$CIBLE" in
+            SEO_EQUIPE_PLAFOND_*) echo "Valeur trouvée pour $CIBLE (rien n'est affiché)." ;;
+            *) echo "Valeur trouvée pour $CIBLE (${#valeur} caractères — la valeur n'est pas affichée)." ;;
+          esac
 
           # SONDE : un jeton de lecture GitHub se presente a GitHub AVANT d'etre pose.
           # Un 401 ici vaut mieux qu'un outil MCP muet apres le prochain deploiement.

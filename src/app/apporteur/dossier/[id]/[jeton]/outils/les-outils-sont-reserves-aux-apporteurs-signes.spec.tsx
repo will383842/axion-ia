@@ -76,7 +76,7 @@ describe("pour un apporteur signé", () => {
     for (const s of ["À votre nom", "Visuels de publication", "Textes prêts à copier", "Logo"]) {
       expect(t).toContain(s);
     }
-    expect(t).toContain("Apporteuse d'affaires indépendante");
+    expect(t).toContain("Collaboratrice Axion-IA.com");
     expect(t).toContain("Marie Dupont");
     expect(html).toContain(`/apporteur/dossier/${ID}/jeton-valide`);
     expect(html).toContain(`/apporteur/dossier/${ID}/jeton-valide/charte`);

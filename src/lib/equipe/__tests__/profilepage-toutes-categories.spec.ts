@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { CATEGORIES_IDS, estIndexable, fichePublique, ficheDepuisWilliams } from "@/lib/equipe";
-import { evaluerIndexabilite } from "@/lib/equipe/donnees/indexabilite";
+import { evaluerCompletude } from "@/lib/equipe/donnees/indexabilite";
 import { ficheDepuisMembre, type MembrePublic } from "@/lib/equipe/depuis-membre";
 import { fichesSitemapEquipe } from "@/lib/equipe/hub";
 import {
@@ -63,7 +63,7 @@ describe("ProfilePage pour chaque catégorie", () => {
       const publique = fichePublique(fiche);
       expect(publique, "fiche refusée par les règles publiques").not.toBeNull();
       const graphe = buildGrapheCollaborateur(publique!, contenu, {
-        indexable: evaluerIndexabilite(m).indexable,
+        indexable: evaluerCompletude(m).complete,
       });
       const page = graphe.find((n) => n["@type"] === "ProfilePage");
       expect(page, `aucun ProfilePage pour « ${categorie} »`).toBeDefined();
@@ -75,7 +75,7 @@ describe("ProfilePage pour chaque catégorie", () => {
 
     it(`${categorie} : indexable, la fiche figure au plan du site`, () => {
       const m = membre(categorie);
-      expect(evaluerIndexabilite(m).indexable).toBe(true);
+      expect(evaluerCompletude(m).complete).toBe(true);
       expect(fichesSitemapEquipe([m]).map((f) => f.slug)).toEqual([m.slug]);
     });
   }

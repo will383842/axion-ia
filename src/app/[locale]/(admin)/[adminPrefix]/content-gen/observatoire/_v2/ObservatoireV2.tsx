@@ -33,7 +33,7 @@ export async function ObservatoireV2(): Promise<React.ReactElement> {
 
       <AdminCard variant="compact" className="mb-[var(--space-admin-5)]">
         <h2 className="admin-h2">Effectifs</h2>
-        <div className="admin-table-wrapper">
+        <div className="admin-table-wrapper" tabIndex={0} role="region" aria-label="Effectifs">
           <table className="admin-table">
             <thead>
               <tr>
@@ -99,7 +99,12 @@ export async function ObservatoireV2(): Promise<React.ReactElement> {
           d’évolution. Recalcul automatique toutes les 6 h (worker
           «&nbsp;observatoire-snapshot&nbsp;»).
         </p>
-        <div className="admin-table-wrapper mt-[var(--space-admin-4)]">
+        <div
+          className="admin-table-wrapper mt-[var(--space-admin-4)]"
+          tabIndex={0}
+          role="region"
+          aria-label="Segments et mise à jour automatique"
+        >
           <table className="admin-table">
             <thead>
               <tr>
@@ -155,7 +160,12 @@ export async function ObservatoireV2(): Promise<React.ReactElement> {
 
       <AdminCard variant="compact">
         <h2 className="admin-h2">Constats phares (snapshot)</h2>
-        <div className="admin-table-wrapper">
+        <div
+          className="admin-table-wrapper"
+          tabIndex={0}
+          role="region"
+          aria-label="Constats phares du snapshot"
+        >
           <table className="admin-table">
             <thead>
               <tr>

@@ -51,6 +51,18 @@ describe("Gate A : caches sûrs", () => {
     }
   });
 
+  it("la sauvegarde n'a lieu que sur push", () => {
+    // La restauration (PR comprises) n'écrit jamais : sinon une entrée par commit de PR.
+    expect(ETAPE).toContain("uses: actions/cache/restore@v4");
+    expect(ETAPE).not.toMatch(/uses: actions\/cache@v4/);
+    const iSave = GATE_A.indexOf("- name: Sauvegarde des caches lint, format, types (main)");
+    expect(iSave, "étape de sauvegarde").toBeGreaterThan(GATE_A.indexOf("- name: Prettier"));
+    const SAVE = GATE_A.slice(iSave, GATE_A.indexOf("\n      - name:", iSave + 10));
+    expect(SAVE).toContain("uses: actions/cache/save@v4");
+    expect(SAVE).toContain("github.event_name == 'push'");
+    expect(SAVE).toContain("gate-a-v1-");
+  });
+
   it("la config ESLint n'a pas de règle typée (le cache ne verrait pas les autres fichiers)", () => {
     const cfg = readFileSync(path.join(racine, "eslint.config.mjs"), "utf8");
     expect(cfg).not.toContain("parserOptions.project");

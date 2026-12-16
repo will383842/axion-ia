@@ -29,110 +29,110 @@ const base = (slot: string) => `/illustrations/faq/${slot}.avif`;
 export const FAQ_IMAGES: Record<string, FaqImage> = {
   hub: {
     src: base("hub"),
-    nameFr: "FAQ Axion-IA — base de connaissances IA en entreprise",
-    nameEn: "Axion-IA FAQ — enterprise AI knowledge base",
+    nameFr: "FAQ Axion-IA.com — base de connaissances IA en entreprise",
+    nameEn: "Axion-IA.com FAQ — enterprise AI knowledge base",
     altFr:
       "Bureau avec deux écrans, clavier et casque audio, fauteuil noir et murs sombres décorés",
     altEn:
-      "Axion-IA knowledge base: answers to frequently asked questions about enterprise artificial intelligence — sessions, audit, implementation, pricing.",
+      "Axion-IA.com knowledge base: answers to frequently asked questions about enterprise artificial intelligence — sessions, audit, implementation, pricing.",
     width: W,
     height: H,
   },
   topics: {
     src: base("topics"),
-    nameFr: "FAQ Axion-IA par thématique",
-    nameEn: "Axion-IA FAQ by topic",
+    nameFr: "FAQ Axion-IA.com par thématique",
+    nameEn: "Axion-IA.com FAQ by topic",
     altFr:
       "Bureau en bois clair avec une plante, un iMac, un calendrier mural et des chaises blanches",
     altEn:
-      "Axion-IA FAQ organised by topic: families of questions about enterprise AI — training, implementation, audit, pricing, GDPR, coaching.",
+      "Axion-IA.com FAQ organised by topic: families of questions about enterprise AI — training, implementation, audit, pricing, GDPR, coaching.",
     width: W,
     height: H,
   },
   general: {
     src: base("general"),
-    nameFr: "Axion-IA — IA opérationnelle pour les entreprises françaises",
-    nameEn: "Axion-IA — French operational AI consultancy",
+    nameFr: "Axion-IA.com — IA opérationnelle pour les entreprises françaises",
+    nameEn: "Axion-IA.com — French operational AI consultancy",
     altFr:
       "Réunion autour d'une longue table en bois : plusieurs personnes prennent des notes, carnets posés devant elles",
     altEn:
-      "Axion-IA team in a meeting — French operational AI consultancy supporting small businesses, SMEs, mid-caps and large enterprises in their AI transformation.",
+      "Axion-IA.com team in a meeting — French operational AI consultancy supporting small businesses, SMEs, mid-caps and large enterprises in their AI transformation.",
     width: W,
     height: H,
   },
   interventions: {
     src: base("interventions"),
-    nameFr: "Formation IA en entreprise Axion-IA",
-    nameEn: "Axion-IA enterprise AI training",
+    nameFr: "Formation IA en entreprise Axion-IA.com",
+    nameEn: "Axion-IA.com enterprise AI training",
     altFr:
       "Séance de formation dans une salle de réunion : l'animateur parle, les participants suivent sur leurs portables",
     altEn:
-      "Enterprise AI training session led by Axion-IA — upskilling teams on artificial intelligence tools, on site and remotely.",
+      "Enterprise AI training session led by Axion-IA.com — upskilling teams on artificial intelligence tools, on site and remotely.",
     width: W,
     height: H,
   },
   implementation: {
     src: base("implementation"),
-    nameFr: "Implémentation IA sur mesure Axion-IA",
-    nameEn: "Axion-IA custom AI implementation",
+    nameFr: "Implémentation IA sur mesure Axion-IA.com",
+    nameEn: "Axion-IA.com custom AI implementation",
     altFr: "Gros plan sur du code informatique coloré affiché sur un écran sombre",
     altEn:
-      "Development and implementation of custom AI solutions by Axion-IA — automation, generative AI and integrations into the company's business tools.",
+      "Development and implementation of custom AI solutions by Axion-IA.com — automation, generative AI and integrations into the company's business tools.",
     width: W,
     height: H,
   },
   audit: {
     src: base("audit"),
-    nameFr: "Audit IA Axion-IA",
-    nameEn: "Axion-IA AI audit",
+    nameFr: "Audit IA Axion-IA.com",
+    nameEn: "Axion-IA.com AI audit",
     altFr:
       "Mains sur le clavier d'un ordinateur portable affichant des courbes de données, une grande fenêtre derrière",
     altEn:
-      "Axion-IA AI audit — diagnosis and data analysis to identify automation opportunities and quantify the ROI of artificial intelligence.",
+      "Axion-IA.com AI audit — diagnosis and data analysis to identify automation opportunities and quantify the ROI of artificial intelligence.",
     width: W,
     height: H,
   },
   pricing: {
     src: base("pricing"),
-    nameFr: "Tarifs et facturation Axion-IA",
-    nameEn: "Axion-IA pricing and billing",
+    nameFr: "Tarifs et facturation Axion-IA.com",
+    nameEn: "Axion-IA.com pricing and billing",
     altFr:
       "Formulaires imprimés, calculatrice sur un téléphone et stylo posés sur une table blanche",
     altEn:
-      "Pricing and billing of Axion-IA AI services — quotes, budget, VAT and payment terms for training, audits and implementations.",
+      "Pricing and billing of Axion-IA.com AI services — quotes, budget, VAT and payment terms for training, audits and implementations.",
     width: W,
     height: H,
   },
   process: {
     src: base("process"),
-    nameFr: "Méthode et process Axion-IA",
-    nameEn: "Axion-IA method and process",
+    nameFr: "Méthode et process Axion-IA.com",
+    nameEn: "Axion-IA.com method and process",
     altFr:
       "Atelier d'équipe dans un loft : un animateur debout près d'un tableau de notes, trois collègues assis",
     altEn:
-      "Axion-IA method and process — how an AI mission unfolds, from booking to delivery, with a GDPR framework.",
+      "Axion-IA.com method and process — how an AI mission unfolds, from booking to delivery, with a GDPR framework.",
     width: W,
     height: H,
   },
   "sites-web": {
     src: base("sites-web"),
-    nameFr: "Sites web et SaaS augmentés à l'IA Axion-IA",
-    nameEn: "Axion-IA AI-augmented websites and SaaS",
+    nameFr: "Sites web et SaaS augmentés à l'IA Axion-IA.com",
+    nameEn: "Axion-IA.com AI-augmented websites and SaaS",
     altFr:
       "Ordinateur portable affichant l'interface de gestion d'un site web, une tasse noire posée à côté",
     altEn:
-      "Creation of AI-augmented websites and SaaS applications by Axion-IA — custom interfaces and AI-driven experiences.",
+      "Creation of AI-augmented websites and SaaS applications by Axion-IA.com — custom interfaces and AI-driven experiences.",
     width: W,
     height: H,
   },
   "un-a-un": {
     src: base("un-a-un"),
-    nameFr: "Coaching IA individuel 1-to-1 Axion-IA",
-    nameEn: "Axion-IA 1-to-1 AI coaching",
+    nameFr: "Coaching IA individuel 1-to-1 Axion-IA.com",
+    nameEn: "Axion-IA.com 1-to-1 AI coaching",
     altFr:
       "Deux femmes face à face autour d'une table en bois : l'une, souriante, prend des notes devant un ordinateur portable",
     altEn:
-      "Axion-IA 1-to-1 AI coaching for executives, managers and team leads — personalised support to master artificial intelligence.",
+      "Axion-IA.com 1-to-1 AI coaching for executives, managers and team leads — personalised support to master artificial intelligence.",
     width: W,
     height: H,
   },

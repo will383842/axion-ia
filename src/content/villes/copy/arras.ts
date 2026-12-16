@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const ARRAS_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME d'Arras, préfecture du Pas-de-Calais et cœur d'un bassin agroalimentaire au nord de Paris. La Communauté urbaine d'Arras rassemble 46 communes, dont Saint-Laurent-Blangy et Dainville, autour de la zone Actiparc dédiée à la logistique et à l'industrie.",
+    "Axion-IA.com accompagne les TPE et PME d'Arras, préfecture du Pas-de-Calais et cœur d'un bassin agroalimentaire au nord de Paris. La Communauté urbaine d'Arras rassemble 46 communes, dont Saint-Laurent-Blangy et Dainville, autour de la zone Actiparc dédiée à la logistique et à l'industrie.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME d'Arras, préfecture du Pas-de-Calais et cœur d'un bassin agroalimentaire au nord de Paris. La Communauté urbaine d'Arras rassemble 46 communes, dont Saint-Laurent-Blangy et Dainville, autour de la zone Actiparc dédiée à la logistique et à l'industrie.",
+    "Axion-IA.com accompagne les TPE et PME d'Arras, préfecture du Pas-de-Calais et cœur d'un bassin agroalimentaire au nord de Paris. La Communauté urbaine d'Arras rassemble 46 communes, dont Saint-Laurent-Blangy et Dainville, autour de la zone Actiparc dédiée à la logistique et à l'industrie.",
   directAnswerFr:
-    "À Arras, Axion-IA aide les TPE, PME et ETI à intégrer l'IA dans leurs processus métiers : audits sur site, automatisations administratives, formations dirigeants. La filière agroalimentaire, la logistique de la zone Actiparc et les services aux entreprises liés à la Communauté urbaine constituent nos terrains d'intervention prioritaires. L'Université d'Artois alimente le vivier local de compétences techniques que nous mobilisons sur chaque mission.",
+    "À Arras, Axion-IA.com aide les TPE, PME et ETI à intégrer l'IA dans leurs processus métiers : audits sur site, automatisations administratives, formations dirigeants. La filière agroalimentaire, la logistique de la zone Actiparc et les services aux entreprises liés à la Communauté urbaine constituent nos terrains d'intervention prioritaires. L'Université d'Artois alimente le vivier local de compétences techniques que nous mobilisons sur chaque mission.",
   directAnswerEn:
-    "À Arras, Axion-IA aide les TPE, PME et ETI à intégrer l'IA dans leurs processus métiers : audits sur site, automatisations administratives, formations dirigeants. La filière agroalimentaire, la logistique de la zone Actiparc et les services aux entreprises liés à la Communauté urbaine constituent nos terrains d'intervention prioritaires. L'Université d'Artois alimente le vivier local de compétences techniques que nous mobilisons sur chaque mission.",
+    "À Arras, Axion-IA.com aide les TPE, PME et ETI à intégrer l'IA dans leurs processus métiers : audits sur site, automatisations administratives, formations dirigeants. La filière agroalimentaire, la logistique de la zone Actiparc et les services aux entreprises liés à la Communauté urbaine constituent nos terrains d'intervention prioritaires. L'Université d'Artois alimente le vivier local de compétences techniques que nous mobilisons sur chaque mission.",
   seoHook: "agroalimentaire & logistique Actiparc",
   ecosystemFr:
     "Arras concentre une économie tertiaire de préfecture, un pôle agroalimentaire reconnu et la zone Actiparc à Saint-Laurent-Blangy orientée logistique et industrie de pointe. L'Université d'Artois et la position à 50 minutes TGV de Paris-Nord, 45 km de Lille, structurent un bassin d'emploi attractif pour les TPE et PME.",
@@ -51,7 +51,7 @@ export const ARRAS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA pour les entreprises d'Arras et de la Communauté urbaine (46 communes). Le tissu local est tranché : agroalimentaire de transformation (Häagen-Dazs depuis trente ans, Cérélia et son siège France/Europe du Sud à Actiparc, Ingredia, Vandemoortele), biopharma de pointe avec la gigafactory LFB de médicaments dérivés du plasma mise en service fin 2024 sur Actiparc, et un nœud logistique majeur à l'intersection des autoroutes A1 et A26 (Actiparc, Artoipole). Nous construisons des plateformes IA-native pour ces filières — portails de traçabilité, espaces fournisseurs, configurateurs B2B, recherche documentaire réglementaire — en code custom, hébergées en UE, sans verrou éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour les entreprises d'Arras et de la Communauté urbaine (46 communes). Le tissu local est tranché : agroalimentaire de transformation (Häagen-Dazs depuis trente ans, Cérélia et son siège France/Europe du Sud à Actiparc, Ingredia, Vandemoortele), biopharma de pointe avec la gigafactory LFB de médicaments dérivés du plasma mise en service fin 2024 sur Actiparc, et un nœud logistique majeur à l'intersection des autoroutes A1 et A26 (Actiparc, Artoipole). Nous construisons des plateformes IA-native pour ces filières — portails de traçabilité, espaces fournisseurs, configurateurs B2B, recherche documentaire réglementaire — en code custom, hébergées en UE, sans verrou éditeur.",
         whyHere: [
           "Filière agroalimentaire dominante : pour les industriels comme Häagen-Dazs, Cérélia, Ingredia ou Vandemoortele et leurs sous-traitants, nous développons des portails de traçabilité lot-par-lot, des espaces commande fournisseurs et des sites B2B avec recherche sémantique sur fiches techniques et certificats qualité.",
           "Biopharma et santé : la mise en service de l'usine LFB à Actiparc (médicaments dérivés du plasma) et la présence du Centre hospitalier d'Arras (~3 000 employés) appellent des plateformes documentaires à exigences GxP/RGPD strictes — recherche dans les procédures, portails fournisseurs réglementés, hébergement souverain.",
@@ -82,7 +82,7 @@ export const ARRAS_COPY: VilleCopy = {
           {
             step: "Mise en ligne & transfert",
             detail:
-              "Déploiement, formation de vos équipes, remise du runbook et des accès. Vous gardez la pleine maîtrise du code et des modèles — reprise possible en interne ou par tout prestataire des Hauts-de-France, sans dépendance Axion-IA.",
+              "Déploiement, formation de vos équipes, remise du runbook et des accès. Vous gardez la pleine maîtrise du code et des modèles — reprise possible en interne ou par tout prestataire des Hauts-de-France, sans dépendance Axion-IA.com.",
           },
         ],
         pricing: [
@@ -134,10 +134,10 @@ export const ARRAS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code custom dont vous gardez la pleine propriété, hébergement en Union européenne conforme RGPD avec registre de traitement fourni. UX/UI responsive et mobile-first, e-commerce multi-CMS au choix (jamais imposé), briques IA intégrées sans verrou éditeur. Aucune dépendance Axion-IA : reprise possible en interne ou par tout prestataire des Hauts-de-France. Devis à partir de 24-48 h selon la complexité, tarifs publics, scope contractuel défini avant tout développement.",
+          "Code custom dont vous gardez la pleine propriété, hébergement en Union européenne conforme RGPD avec registre de traitement fourni. UX/UI responsive et mobile-first, e-commerce multi-CMS au choix (jamais imposé), briques IA intégrées sans verrou éditeur. Aucune dépendance Axion-IA.com : reprise possible en interne ou par tout prestataire des Hauts-de-France. Devis à partir de 24-48 h selon la complexité, tarifs publics, scope contractuel défini avant tout développement.",
       },
       en: {
-        hero: "Axion-IA designs AI-augmented websites and SaaS platforms for businesses in Arras and its Urban Community (46 communes). The local fabric is clear-cut: food processing (Häagen-Dazs for thirty years, Cérélia and its France/Southern Europe head office at Actiparc, Ingredia, Vandemoortele), advanced biopharma with the LFB plasma-derived medicines gigafactory commissioned in late 2024 on Actiparc, and a major logistics hub at the A1/A26 motorway crossing (Actiparc, Artoipole). We build AI-native platforms for these sectors — traceability portals, supplier areas, B2B configurators, regulatory document search — in custom code, hosted in the EU, with no vendor lock-in.",
+        hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms for businesses in Arras and its Urban Community (46 communes). The local fabric is clear-cut: food processing (Häagen-Dazs for thirty years, Cérélia and its France/Southern Europe head office at Actiparc, Ingredia, Vandemoortele), advanced biopharma with the LFB plasma-derived medicines gigafactory commissioned in late 2024 on Actiparc, and a major logistics hub at the A1/A26 motorway crossing (Actiparc, Artoipole). We build AI-native platforms for these sectors — traceability portals, supplier areas, B2B configurators, regulatory document search — in custom code, hosted in the EU, with no vendor lock-in.",
         whyHere: [
           "Dominant food-processing sector: for manufacturers such as Häagen-Dazs, Cérélia, Ingredia or Vandemoortele and their subcontractors, we develop lot-by-lot traceability portals, supplier ordering areas and B2B sites with semantic search across technical sheets and quality certificates.",
           "Biopharma and health: the commissioning of the LFB plant at Actiparc (plasma-derived medicines) and the presence of the Arras hospital (~3,000 employees) call for document platforms with strict GxP/GDPR requirements — procedure search, regulated supplier portals, sovereign hosting.",
@@ -168,7 +168,7 @@ export const ARRAS_COPY: VilleCopy = {
           {
             step: "Go-live & handover",
             detail:
-              "Deployment, team training, runbook and access handover. You keep full control of the code and models — re-takeable in-house or by any Hauts-de-France provider, with no Axion-IA dependency.",
+              "Deployment, team training, runbook and access handover. You keep full control of the code and models — re-takeable in-house or by any Hauts-de-France provider, with no Axion-IA.com dependency.",
           },
         ],
         pricing: [
@@ -220,7 +220,7 @@ export const ARRAS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Custom code that you fully own, EU hosting compliant with GDPR with a processing register provided. Responsive, mobile-first UX/UI, multi-CMS e-commerce of your choice (never imposed), integrated AI blocks with no vendor lock-in. No Axion-IA dependency: re-takeable in-house or by any Hauts-de-France provider. Quote from 24-48 h depending on complexity, public pricing, contractual scope defined before any development.",
+          "Custom code that you fully own, EU hosting compliant with GDPR with a processing register provided. Responsive, mobile-first UX/UI, multi-CMS e-commerce of your choice (never imposed), integrated AI blocks with no vendor lock-in. No Axion-IA.com dependency: re-takeable in-house or by any Hauts-de-France provider. Quote from 24-48 h depending on complexity, public pricing, contractual scope defined before any development.",
       },
     },
   },
@@ -231,19 +231,19 @@ export const ARRAS_COPY: VilleCopy = {
       a: "Les audits IA à Arras commencent à partir de {{price:audit-flash|flat}} pour un Audit sur place. Tous nos tarifs sont publics et consultables sur axion-ia.com.",
     },
     {
-      q: "Axion-IA intervient-elle dans les communes voisines d'Arras ?",
+      q: "Axion-IA.com intervient-elle dans les communes voisines d'Arras ?",
       a: "Oui, nous nous déplaçons dans toute la Communauté urbaine d'Arras : Saint-Laurent-Blangy, Dainville, Achicourt, Beaurains, Anzin-Saint-Aubin, Sainte-Catherine et l'ensemble des 46 communes du périmètre.",
     },
     {
-      q: "Quel est le délai d'intervention d'Axion-IA à Arras ?",
+      q: "Quel est le délai d'intervention d'Axion-IA.com à Arras ?",
       a: "Nous intervenons sur site à Arras dans les 5 jours ouvrés après validation de votre demande.",
     },
     {
-      q: "Les interventions d'Axion-IA à Arras sont-elles conformes au RGPD ?",
+      q: "Les interventions d'Axion-IA.com à Arras sont-elles conformes au RGPD ?",
       a: "Oui, toutes nos interventions à Arras respectent strictement le RGPD. Code custom hébergé en Europe, traitements documentés et registre fourni.",
     },
     {
-      q: "Axion-IA travaille-t-elle avec les TPE du secteur agroalimentaire d'Arras ?",
+      q: "Axion-IA.com travaille-t-elle avec les TPE du secteur agroalimentaire d'Arras ?",
       a: "Oui, le bassin agroalimentaire au nord de Paris est l'un de nos terrains prioritaires. Nous automatisons traçabilité, devis fournisseurs et reportings qualité pour les TPE et PME du secteur.",
     },
     {

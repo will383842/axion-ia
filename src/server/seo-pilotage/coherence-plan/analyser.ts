@@ -50,6 +50,18 @@ export function extraireLocs(xml: string): string[] {
   return out;
 }
 
+/** `<loc>` et `<lastmod>` (s'il y en a un) de chaque URL d'un plan (V2-6 : amorçage des dates réelles). */
+export function extraireLocsDates(xml: string): Array<{ loc: string; lastmod: string | null }> {
+  const sansIndex = xml.replace(/<sitemap\b[\s\S]*?<\/sitemap>/gi, "");
+  const out: Array<{ loc: string; lastmod: string | null }> = [];
+  for (const m of sansIndex.matchAll(/<url\b[\s\S]*?<\/url>/gi)) {
+    const loc = /<loc>\s*([^<]+?)\s*<\/loc>/i.exec(m[0]);
+    const mod = /<lastmod>\s*([^<]+?)\s*<\/lastmod>/i.exec(m[0]);
+    if (loc?.[1]) out.push({ loc: decoderEntites(loc[1]), lastmod: mod?.[1] ?? null });
+  }
+  return out;
+}
+
 /** Sous-plans listés par un index de plans. */
 export function extraireSousPlans(xml: string): string[] {
   const out: string[] = [];

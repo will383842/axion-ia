@@ -45,8 +45,8 @@ export function GabaritSelection(p: ArticleGabaritProps) {
       : p.tocItems,
   };
 
-  // La phrase promet « aucune offre d'Axion-IA classée » : on ne l'affiche pas si le corps
-  // présente Axion-IA comme une option de la liste (le prompt d'origine le permet).
+  // La phrase promet « aucune offre d'Axion-IA.com classée » : on ne l'affiche pas si le corps
+  // présente Axion-IA.com comme une option de la liste (le prompt d'origine le permet).
   const parleDAxion = /axion[-\s\u00a0]?ia/i.test(p.html ?? "");
 
   const c = useTranslations("articleGabarits.commun");

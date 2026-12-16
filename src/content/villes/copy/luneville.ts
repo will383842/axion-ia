@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LUNEVILLE_COPY: VilleCopy = {
   pitchFr:
-    "Lunéville (54), sous-préfecture de Meurthe-et-Moselle, est connue pour son château surnommé le Versailles lorrain et sa faïencerie historique. Tissu TPE artisans, PME industrielles diversifiées, tourisme patrimonial, commerces et services publics. Axion-IA opère pour toutes les structures économiques de la commune du Lunévillois.",
+    "Lunéville (54), sous-préfecture de Meurthe-et-Moselle, est connue pour son château surnommé le Versailles lorrain et sa faïencerie historique. Tissu TPE artisans, PME industrielles diversifiées, tourisme patrimonial, commerces et services publics. Axion-IA.com opère pour toutes les structures économiques de la commune du Lunévillois.",
   pitchEn:
-    "Lunéville (54), sous-préfecture de Meurthe-et-Moselle, est connue pour son château surnommé le Versailles lorrain et sa faïencerie historique. Tissu TPE artisans, PME industrielles diversifiées, tourisme patrimonial, commerces et services publics. Axion-IA opère pour toutes les structures économiques de la commune du Lunévillois.",
+    "Lunéville (54), sous-préfecture de Meurthe-et-Moselle, est connue pour son château surnommé le Versailles lorrain et sa faïencerie historique. Tissu TPE artisans, PME industrielles diversifiées, tourisme patrimonial, commerces et services publics. Axion-IA.com opère pour toutes les structures économiques de la commune du Lunévillois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lunéville (54). Nous accompagnons tous types d'activités : TPE artisans faïenciers, PME industrielles lorraines, acteurs du tourisme patrimonial (château), commerçants centre-ville, professions libérales et services publics sous-préfecture.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lunéville (54). Nous accompagnons tous types d'activités : TPE artisans faïenciers, PME industrielles lorraines, acteurs du tourisme patrimonial (château), commerçants centre-ville, professions libérales et services publics sous-préfecture.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lunéville (54). Nous accompagnons tous types d'activités : TPE artisans faïenciers, PME industrielles lorraines, acteurs du tourisme patrimonial (château), commerçants centre-ville, professions libérales et services publics sous-préfecture.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lunéville (54). Nous accompagnons tous types d'activités : TPE artisans faïenciers, PME industrielles lorraines, acteurs du tourisme patrimonial (château), commerçants centre-ville, professions libérales et services publics sous-préfecture.",
   seoHook: "TPE & PME Meurthe-et-Moselle",
   ecosystemFr:
     "Lunéville est sous-préfecture de Meurthe-et-Moselle, connue pour son château (Versailles lorrain) et sa faïencerie historique. Tissu TPE artisans, PME industrielles diversifiées, tourisme patrimonial, commerces et services publics.",
@@ -48,7 +48,7 @@ export const LUNEVILLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Lunéville et dans le Lunévillois ?",
+      q: "Axion-IA.com intervient-il à Lunéville et dans le Lunévillois ?",
       a: "Oui. Nous intervenons à Lunéville et dans tout le Lunévillois (Baccarat, Badonviller, Blâmont), sur place ou à distance.",
     },
     {
@@ -64,7 +64,7 @@ export const LUNEVILLE_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1, implémentation IA sur mesure.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Lunéville ?",
+      q: "Comment se déroule une mission Axion-IA.com à Lunéville ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

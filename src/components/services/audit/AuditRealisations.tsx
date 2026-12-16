@@ -48,7 +48,7 @@ const SEGMENT_LABEL: Record<Segment, { fr: string; en: string }> = {
 };
 
 // 8 réalisations diversifiées — TPE / PME / ETI, secteurs variés. Images = banque
-// Axion-IA existante (public/images), choisies pour coller au cas d'usage.
+// Axion-IA.com existante (public/images), choisies pour coller au cas d'usage.
 const REALISATIONS: ReadonlyArray<Realisation> = [
   {
     segment: "TPE",

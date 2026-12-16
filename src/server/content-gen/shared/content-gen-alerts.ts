@@ -578,6 +578,7 @@ export async function alertPlan365Reportes(
     readonly perimes: number;
     readonly bloques: number;
     readonly enReprise: number;
+    readonly fileRelectureTotale?: number;
   },
   jour: string,
 ): Promise<void> {
@@ -588,8 +589,35 @@ export async function alertPlan365Reportes(
         `*[📅 PLAN 365]* au ${jour} : ${resume.reportes} sujet(s) reporté(s), ` +
         `${resume.enReprise} en reprise automatique, ${resume.bloques} bloqué(s) à décider, ` +
         `${resume.perimes} au titre daté périmé.\n` +
+        (resume.fileRelectureTotale === undefined
+          ? ""
+          : `${resume.fileRelectureTotale} contenu(s) attendent une relecture, tous circuits confondus : ` +
+            `le plan continue, mais pensez à vider la file.\n`) +
         `Aucun n'est perdu : raison et remise en jeu dans la console.\n` +
         `→ ${adminUrl("/plan-365")}`,
+    });
+  } catch {
+    // best-effort
+  }
+}
+
+/**
+ * 9. Génération reportée trop de fois (plafond du jour ou du mois, R6) : le job est arrêté, son
+ * brouillon payé est conservé. Pas d'argent en jeu dans le message : seulement le motif et le lien.
+ */
+export async function alertReportsMax(
+  contentType: string,
+  campaignId: string | null,
+  motif: string,
+  reports: number,
+): Promise<void> {
+  try {
+    await sendTelegram({
+      tag: "MONITORING",
+      body:
+        `*[⏸️ REPORTS ÉPUISÉS]* une génération « ${contentType} » a été reportée ${reports} fois (${motif}) et s'arrête.\n` +
+        `La demande dépasse durablement le budget : revoir les volumes ou les plafonds (décision de Will).\n` +
+        `→ ${adminUrl(campaignId ? `/coverage/${campaignId}` : "/jobs")}`,
     });
   } catch {
     // best-effort

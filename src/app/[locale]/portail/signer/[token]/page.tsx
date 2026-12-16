@@ -342,7 +342,7 @@ export default async function SignerDevisPage({ params }: PageProps) {
           <Message
             contact={contact}
             titre="Ce devis n'est pas disponible pour le moment"
-            detail="Contactez votre interlocuteur chez Axion-IA : ce devis ne peut pas encore être signé en ligne."
+            detail="Contactez votre interlocuteur chez Axion-IA.com : ce devis ne peut pas encore être signé en ligne."
           />
         );
       }
@@ -361,7 +361,7 @@ export default async function SignerDevisPage({ params }: PageProps) {
           <Message
             contact={contact}
             titre="Ce devis ne peut pas être affiché"
-            detail="Contactez votre interlocuteur chez Axion-IA pour en recevoir une version à jour."
+            detail="Contactez votre interlocuteur chez Axion-IA.com pour en recevoir une version à jour."
           />
         );
       }
@@ -376,7 +376,7 @@ export default async function SignerDevisPage({ params }: PageProps) {
       <Message
         contact={contact}
         titre="Ce devis ne peut pas être affiché"
-        detail="Contactez votre interlocuteur chez Axion-IA pour en recevoir une version à jour."
+        detail="Contactez votre interlocuteur chez Axion-IA.com pour en recevoir une version à jour."
       />
     );
   }

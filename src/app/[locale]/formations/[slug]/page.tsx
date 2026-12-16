@@ -99,9 +99,9 @@ export async function generateMetadata({
   if (!f) return {};
 
   const loc = locale as Locale;
-  const title = `${f.titre} — Formation IA · Axion-IA`;
+  const title = `${f.titre} — Formation IA · Axion-IA.com`;
   const description =
-    `Formation professionnelle continue dispensée par Axion-IA — ${f.dureeHeures} h, ` +
+    `Formation professionnelle continue dispensée par Axion-IA.com — ${f.dureeHeures} h, ` +
     `${libelleModaliteMinuscule(f.modalite)}.`;
 
   return buildProductMetadata({
@@ -278,7 +278,7 @@ export default async function FormationSlugPage({ params }: { params: Promise<Pa
           : ["Onsite", "Online"],
     duration: iso8601Duration(f.dureeHeures),
     audienceType: f.offreSite.publicViseFr,
-    about: "Formation professionnelle IA opérationnelle — Axion-IA",
+    about: "Formation professionnelle IA opérationnelle — Axion-IA.com",
   });
 
   const videoEncart = await videoPourFormation();
@@ -329,7 +329,7 @@ export default async function FormationSlugPage({ params }: { params: Promise<Pa
                   {f.codeRncp ? ` ${f.codeRncp}` : f.codeRs ? ` ${f.codeRs}` : ""}
                 </span>
               )}
-              {/* Badge éligibilité CPF RETIRÉ (2026-07-04) — Axion-IA n'a pas
+              {/* Badge éligibilité CPF RETIRÉ (2026-07-04) — Axion-IA.com n'a pas
                   l'habilitation CPF ; annoncer publiquement l'éligibilité CPF est
                   illégal. Financements publics affichables : OPCO, France Travail. */}
               {/* Réassurance Qualiopi (Phase B) — pastille texte seul, zéro image
@@ -497,7 +497,7 @@ export default async function FormationSlugPage({ params }: { params: Promise<Pa
               {/* 3. Accessibilité handicap */}
               <SectionBlock title="Accessibilité et handicap">
                 <p className="text-fg-soft text-[15px] leading-relaxed">
-                  Axion-IA s&apos;engage à rendre ses formations accessibles aux personnes en
+                  Axion-IA.com s&apos;engage à rendre ses formations accessibles aux personnes en
                   situation de handicap. Un{" "}
                   <strong className="text-fg font-semibold">référent handicap</strong> est désigné
                   au sein de l&apos;organisme pour étudier toute demande d&apos;adaptation

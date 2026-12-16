@@ -1,3 +1,5 @@
+import { avecMarque } from "../marque";
+
 /**
  * En-tête de section : sur-titre, H2 formulé en question, réponse directe.
  * La réponse porte `data-reponse-section` (et PAS `data-answer` : seul le héros est `speakable`).
@@ -18,11 +20,11 @@ export function EnteteQuestion({
 }) {
   return (
     <div className="ent">
-      {surTitre ? <p className="sur">{surTitre}</p> : null}
-      <h2 id={`${id}-titre`}>{question}</h2>
+      {surTitre ? <p className="sur sr">{surTitre}</p> : null}
+      <h2 id={`${id}-titre`}>{avecMarque(question)}</h2>
       {reponse ? (
         <p data-reponse-section="" className="chap">
-          {reponse}
+          {avecMarque(reponse)}
         </p>
       ) : null}
     </div>

@@ -23,9 +23,9 @@ import type { VilleCopy } from "./types";
 
 export const METZ_COPY: VilleCopy = {
   pitchFr:
-    "Metz regroupe un tissu B2B dense en Moselle, capitale régionale Grand Est, adossée au bassin transfrontalier Luxembourg (~60 km, ~110 000 frontaliers lorrains), Ã  l'écosystème académique Georgia Tech Lorraine + CentraleSupélec + LORIA/Inria et Ã  l'industrie automobile (Stellantis Trémery). Axion-IA y intervient sur site, des TPE messines aux ETI industrielles et aux directions IA des sièges bancaires.",
+    "Metz regroupe un tissu B2B dense en Moselle, capitale régionale Grand Est, adossée au bassin transfrontalier Luxembourg (~60 km, ~110 000 frontaliers lorrains), Ã  l'écosystème académique Georgia Tech Lorraine + CentraleSupélec + LORIA/Inria et Ã  l'industrie automobile (Stellantis Trémery). Axion-IA.com y intervient sur site, des TPE messines aux ETI industrielles et aux directions IA des sièges bancaires.",
   pitchEn:
-    "Metz anchors a dense B2B fabric in Moselle, the Grand Est regional capital, backed by the Luxembourg cross-border basin (~60 km, ~110,000 Lorraine commuters), the Georgia Tech Lorraine + CentraleSupélec + LORIA/Inria academic ecosystem and the automotive industry (Stellantis Trémery). Axion-IA delivers on site, from Metz micro-businesses to industrial mid-caps and AI leadership at banking HQs.",
+    "Metz anchors a dense B2B fabric in Moselle, the Grand Est regional capital, backed by the Luxembourg cross-border basin (~60 km, ~110,000 Lorraine commuters), the Georgia Tech Lorraine + CentraleSupélec + LORIA/Inria academic ecosystem and the automotive industry (Stellantis Trémery). Axion-IA.com delivers on site, from Metz micro-businesses to industrial mid-caps and AI leadership at banking HQs.",
 
   servicesContext: {
     audit: {
@@ -37,23 +37,23 @@ export const METZ_COPY: VilleCopy = {
       en: "AI sessions in Metz: on-site formats from one to several days depending on your teams. Your staff leave autonomous with AI tools installed on their workstations.",
     },
     implementation: {
-      fr: "Implémentation IA Ã  Metz : on déploie l'IA dans vos outils existants (CRM, ERP, systèmes industriels, mails) avec ROI chiffré contractuel. Vos équipes gardent la main, pas de dépendance Axion-IA.",
-      en: "AI implementation in Metz: we deploy AI into your existing tools (CRM, ERP, industrial systems, email) with contractually-costed ROI. Your teams stay in control, no Axion-IA dependency.",
+      fr: "Implémentation IA Ã  Metz : on déploie l'IA dans vos outils existants (CRM, ERP, systèmes industriels, mails) avec ROI chiffré contractuel. Vos équipes gardent la main, pas de dépendance Axion-IA.com.",
+      en: "AI implementation in Metz: we deploy AI into your existing tools (CRM, ERP, industrial systems, email) with contractually-costed ROI. Your teams stay in control, no Axion-IA.com dependency.",
     },
     unAUn: {
       fr: "Accompagnement individuel IA Ã  Metz : coaching 1-to-1 pour dirigeants et managers de l'Eurométropole souhaitant intégrer l'IA dans leur pratique quotidienne et piloter la transformation de leur organisation.",
       en: "Individual AI coaching in Metz: 1-to-1 coaching for Eurométropole executives and managers looking to integrate AI into their daily practice and lead their organisation's transformation.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour TPE, PME et ETI messines — site vitrine premium pour industrie automobile, banque et numérique, espace client transfrontalier FR/DE/LU, dashboard métier connecté Ã  votre CRM/ERP et systèmes industriels. Architectes seniors, design system Axion-IA, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Metz SMEs and mid-caps — premium showcase site for automotive industry, banking and digital, cross-border FR/DE/LU customer space, business dashboard connected to your CRM/ERP and industrial systems. Senior experts, Axion-IA design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour TPE, PME et ETI messines — site vitrine premium pour industrie automobile, banque et numérique, espace client transfrontalier FR/DE/LU, dashboard métier connecté Ã  votre CRM/ERP et systèmes industriels. Architectes seniors, design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Metz SMEs and mid-caps — premium showcase site for automotive industry, banking and digital, cross-border FR/DE/LU customer space, business dashboard connected to your CRM/ERP and industrial systems. Senior experts, Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient Ã  Metz (57) sur site — Technopôle Metz 2000, Quartier de l'Amphithéâtre, Actipôle Metz Nord, Montigny-lès-Metz, Woippy et communes de l'Eurométropole. Nous accompagnons les TPE, PME, ETI et grandes entreprises messines (industrie automobile, banque, numérique, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient Ã  Metz (57) sur site — Technopôle Metz 2000, Quartier de l'Amphithéâtre, Actipôle Metz Nord, Montigny-lès-Metz, Woippy et communes de l'Eurométropole. Nous accompagnons les TPE, PME, ETI et grandes entreprises messines (industrie automobile, banque, numérique, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA is a senior AI experts consultancy that intervenes in Metz (57) on site — Technopôle Metz 2000, Quartier de l'Amphithéâtre, Actipôle Metz Nord, Montigny-lès-Metz, Woippy and Eurométropole communes. We support Metz micro-businesses, SMEs, mid-caps and large enterprises (automotive industry, banking, digital, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is a senior AI experts consultancy that intervenes in Metz (57) on site — Technopôle Metz 2000, Quartier de l'Amphithéâtre, Actipôle Metz Nord, Montigny-lès-Metz, Woippy and Eurométropole communes. We support Metz micro-businesses, SMEs, mid-caps and large enterprises (automotive industry, banking, digital, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "transfrontalier, automotive & numérique",
 
@@ -81,14 +81,14 @@ export const METZ_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA cartographie ce qui peut être automatisé dans votre entreprise messine et chiffre le retour sur investissement Ã  12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du centre de Metz aux ETI industrielles de Trémery et aux directions IA des sièges bancaires de l'Eurométropole.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise messine et chiffre le retour sur investissement Ã  12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du centre de Metz aux ETI industrielles de Trémery et aux directions IA des sièges bancaires de l'Eurométropole.",
         whyHere: [
-          "Metz est un pôle d'intervention clé pour Axion-IA en Grand Est : le tissu B2B Eurométropole génère une demande croissante d'audits IA opérationnels.",
+          "Metz est un pôle d'intervention clé pour Axion-IA.com en Grand Est : le tissu B2B Eurométropole génère une demande croissante d'audits IA opérationnels.",
           "Tissu sectoriel sur-représenté chez nos clients messins : industrie automobile et matériaux (Stellantis Trémery, Materalia), banque/finance (BPCE, Caisse d'Épargne Grand Est), IT/numérique (Technopôle, BLIIIDA), services publics (préfecture Moselle, Université de Lorraine).",
           "Nos consultants se déplacent sur l'ensemble de l'Eurométropole : Metz centre, Technopôle Metz 2000, Quartier de l'Amphithéâtre, Montigny-lès-Metz, Woippy, Marly, Longeville-lès-Metz.",
           "Restitutions toujours en présentiel : ateliers d'idéation dans vos locaux messins, plan d'action remis en main propre.",
           "Aucun jeu de devis opaque : tarifs publics affichés, vous savez exactement ce que vous payez avant de signer.",
-          "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire — aucun lock-in Axion-IA.",
+          "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire — aucun lock-in Axion-IA.com.",
         ],
         methodology: [
           {
@@ -145,7 +145,7 @@ export const METZ_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure un audit IA Axion-IA Ã  Metz ?",
+            q: "Combien de temps dure un audit IA Axion-IA.com Ã  Metz ?",
             a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme dès le brief de cadrage initial.",
           },
           {
@@ -173,14 +173,14 @@ export const METZ_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus Ã  la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA's AI audit maps what can be automated at your Metz business and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Metz micro-businesses to large automotive and banking mid-caps across the Eurométropole.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Metz business and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Metz micro-businesses to large automotive and banking mid-caps across the Eurométropole.",
         whyHere: [
-          "Metz is a key Axion-IA engagement hub in Grand Est: the Eurométropole B2B ecosystem generates growing operational AI audit demand.",
+          "Metz is a key Axion-IA.com engagement hub in Grand Est: the Eurométropole B2B ecosystem generates growing operational AI audit demand.",
           "Metz B2B fabric over-represented in our cases: automotive and materials industry (Stellantis Trémery, Materalia), banking/finance (BPCE, Caisse d'Épargne Grand Est), IT/digital (Technopôle startups, BLIIIDA), public services and higher education.",
           "Our consultants travel across the full Eurométropole: Metz city centre, Technopôle Metz 2000, Quartier de l'Amphithéâtre, Montigny-lès-Metz, Woippy, Marly, Longeville-lès-Metz.",
           "Read-outs always in person: ideation workshops at your Metz offices, action plan handed over face to face.",
           "No opaque quote game: public pricing, you know exactly what you pay before signing.",
-          "You keep control: your action plan is executable with any vendor or in-house — no Axion-IA lock-in.",
+          "You keep control: your action plan is executable with any vendor or in-house — no Axion-IA.com lock-in.",
         ],
         methodology: [
           {
@@ -237,7 +237,7 @@ export const METZ_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA AI audit take in Metz?",
+            q: "How long does an Axion-IA.com AI audit take in Metz?",
             a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on cadence at the framing brief.",
           },
           {
@@ -267,7 +267,7 @@ export const METZ_COPY: VilleCopy = {
     },
     interventions: {
       fr: {
-        hero: "Les interventions IA Axion-IA Ã  Metz se déclinent en formats sur site d'une Ã  plusieurs journées selon vos équipes. Vos collaborateurs repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — en usine, au bureau, en clientèle ou dans le contexte transfrontalier Metz-Luxembourg.",
+        hero: "Les interventions IA Axion-IA.com Ã  Metz se déclinent en formats sur site d'une Ã  plusieurs journées selon vos équipes. Vos collaborateurs repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — en usine, au bureau, en clientèle ou dans le contexte transfrontalier Metz-Luxembourg.",
         whyHere: [
           "Metz est l'un de nos principaux terrains d'intervention en Grand Est : entreprises industrielles, services bancaires, PME numériques du Technopôle et structures publiques représentent une part significative de nos sessions messines.",
           "Toutes les zones de l'Eurométropole couvertes en présentiel : Metz centre, Technopôle Metz 2000, Quartier de l'Amphithéâtre, Actipôle Metz Nord, Montigny-lès-Metz, Woippy, Marly, Longeville-lès-Metz.",
@@ -331,7 +331,7 @@ export const METZ_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure une intervention Axion-IA Ã  Metz ?",
+            q: "Combien de temps dure une intervention Axion-IA.com Ã  Metz ?",
             a: "Cela dépend du format. Le format collectif se déroule sur une journée, le format approfondi sur deux journées consécutives. La Conférence et le format Dirigeants tiennent sur une journée. Pour un programme multi-formats, le rythme est défini ensemble en cadrage.",
           },
           {
@@ -340,7 +340,7 @@ export const METZ_COPY: VilleCopy = {
           },
           {
             q: "Les outils installés restent-ils utilisables après la session ?",
-            a: "Oui, ce sont des comptes individuels (gratuits ou abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA.",
+            a: "Oui, ce sont des comptes individuels (gratuits ou abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA.com.",
           },
           {
             q: "Pouvez-vous adapter le contenu aux spécificités transfrontalières Metz-Luxembourg ?",
@@ -359,7 +359,7 @@ export const METZ_COPY: VilleCopy = {
           "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, session reportée et compensation. Outils opérationnels le soir même. Vocabulaire et démos ajustés Ã  votre secteur messin — industrie, finance, numérique, collectivités.",
       },
       en: {
-        hero: "Axion-IA's AI sessions in Metz come in on-site formats from one to several days depending on your teams. Your staff leave with AI tools installed on their workstations, configured for their real work — on the factory floor, at the office, with clients or in the cross-border Metz-Luxembourg context.",
+        hero: "Axion-IA.com's AI sessions in Metz come in on-site formats from one to several days depending on your teams. Your staff leave with AI tools installed on their workstations, configured for their real work — on the factory floor, at the office, with clients or in the cross-border Metz-Luxembourg context.",
         whyHere: [
           "Metz is one of our top engagement grounds in Grand Est: industrial firms, banking services, Technopôle digital SMEs and public administration represent a significant share of our Metz sessions.",
           "All Eurométropole zones covered in person: Metz city centre, Technopôle Metz 2000, Quartier de l'Amphithéâtre, Actipôle Metz Nord, Montigny-lès-Metz, Woippy, Marly, Longeville-lès-Metz.",
@@ -423,7 +423,7 @@ export const METZ_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA session in Metz take?",
+            q: "How long does an Axion-IA.com session in Metz take?",
             a: "It depends on the chosen format. The one-day format runs over a day, the two-day format over two consecutive days. The Talk and Executives formats fit in a day. For a multi-format program, the rhythm is defined together at framing.",
           },
           {
@@ -432,7 +432,7 @@ export const METZ_COPY: VilleCopy = {
           },
           {
             q: "Do the tools installed remain usable after the session?",
-            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA lock-in.",
+            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA.com lock-in.",
           },
           {
             q: "Can you adapt content to Metz-Luxembourg cross-border specifics?",
@@ -453,7 +453,7 @@ export const METZ_COPY: VilleCopy = {
     },
     implementation: {
       fr: {
-        hero: "L'implémentation IA Axion-IA Ã  Metz met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux messins — Technopôle, Quartier de l'Amphithéâtre ou commune de l'Eurométropole.",
+        hero: "L'implémentation IA Axion-IA.com Ã  Metz met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux messins — Technopôle, Quartier de l'Amphithéâtre ou commune de l'Eurométropole.",
         whyHere: [
           "Metz concentre une part croissante de nos missions d'implémentation en Grand Est : industrie automobile (Trémery, Actipôle), services financiers (BPCE, Caisse d'Épargne), numérique (Technopôle, BLIIIDA) et services publics (préfecture, collectivités).",
           "Le kick-off se passe systématiquement en présentiel : alignement des équipes, accès aux données de production ou clients, validation des intégrations CRM/ERP/systèmes industriels.",
@@ -507,12 +507,12 @@ export const METZ_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Grand programme multi-déploiement",
             detail:
-              "Programmes annuels pour grands comptes Eurométropole : cas d'usage cascadés multi-sites, gouvernance IA centralisée, équipe dédiée Axion-IA en mode régie.",
+              "Programmes annuels pour grands comptes Eurométropole : cas d'usage cascadés multi-sites, gouvernance IA centralisée, équipe dédiée Axion-IA.com en mode régie.",
           },
         ],
         faq: [
           {
-            q: "Combien de temps dure une implémentation Axion-IA Ã  Metz ?",
+            q: "Combien de temps dure une implémentation Axion-IA.com Ã  Metz ?",
             a: "Cela dépend de l'ampleur. Un POC pour TPE en quelques semaines, une mission PME sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
@@ -540,7 +540,7 @@ export const METZ_COPY: VilleCopy = {
           "Forfait fixe sur SOW : pas de dérive horaire cachée. Livraison dans les délais convenus Ã  la signature, avec compensation contractuelle en cas de retard de notre fait. Aucun lock-in technologique : vos modèles, vos données, votre runbook.",
       },
       en: {
-        hero: "Axion-IA's AI implementation in Metz brings your AI use cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off at your Metz offices — Technopôle, Quartier de l'Amphithéâtre or a Eurométropole commune.",
+        hero: "Axion-IA.com's AI implementation in Metz brings your AI use cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off at your Metz offices — Technopôle, Quartier de l'Amphithéâtre or a Eurométropole commune.",
         whyHere: [
           "Metz hosts a growing share of our Grand Est implementation missions: automotive industry (Trémery, Actipôle), financial services (BPCE, Caisse d'Épargne), digital (Technopôle, BLIIIDA) and public services (prefecture, local authorities).",
           "Kick-off always happens in person: team alignment, access to production or customer data, CRM/ERP/industrial systems integration validation.",
@@ -594,12 +594,12 @@ export const METZ_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-deployment large program",
             detail:
-              "Annual programs for Eurométropole large accounts: cascaded multi-site use cases, centralized AI governance, dedicated Axion-IA team in retainer mode.",
+              "Annual programs for Eurométropole large accounts: cascaded multi-site use cases, centralized AI governance, dedicated Axion-IA.com team in retainer mode.",
           },
         ],
         faq: [
           {
-            q: "How long does an Axion-IA implementation in Metz take?",
+            q: "How long does an Axion-IA.com implementation in Metz take?",
             a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
@@ -629,7 +629,7 @@ export const METZ_COPY: VilleCopy = {
     },
     unAUn: {
       fr: {
-        hero: "L'accompagnement individuel Axion-IA Ã  Metz est un coaching IA 1-to-1 sur mesure pour dirigeants, managers et experts de l'Eurométropole. Format hybride — session inaugurale en présentiel dans vos locaux messins ou dans un espace de travail du Technopôle, puis suivi Ã  distance structuré. Vous progressez Ã  votre rythme sur vos vrais défis professionnels.",
+        hero: "L'accompagnement individuel Axion-IA.com Ã  Metz est un coaching IA 1-to-1 sur mesure pour dirigeants, managers et experts de l'Eurométropole. Format hybride — session inaugurale en présentiel dans vos locaux messins ou dans un espace de travail du Technopôle, puis suivi Ã  distance structuré. Vous progressez Ã  votre rythme sur vos vrais défis professionnels.",
         whyHere: [
           "Les dirigeants de l'Eurométropole de Metz font face Ã  des enjeux IA spécifiques : contexte transfrontalier Luxembourg, transition industrielle automobile (Stellantis Trémery, Materalia), contraintes réglementaires bancaires et pression concurrentielle Grand Est.",
           "Le format individuel permet d'aborder des sujets confidentiels — stratégie d'entreprise, choix technologiques sensibles, positionnement face aux acteurs luxembourgeois et allemands — sans les contraintes d'une session collective.",
@@ -721,7 +721,7 @@ export const METZ_COPY: VilleCopy = {
           "Session inaugurale en présentiel Ã  Metz garantie dès la réservation. Confidentialité totale — vos données, vos stratégies, vos documents restent chez vous. Outils configurés opérationnels dès la première séance.",
       },
       en: {
-        hero: "Axion-IA's individual AI coaching in Metz is a bespoke 1-to-1 program for executives, managers and experts across the Eurométropole. Hybrid format — inaugural in-person session at your Metz offices or a Technopôle workspace, then structured remote follow-up. You progress at your own pace on your real professional challenges.",
+        hero: "Axion-IA.com's individual AI coaching in Metz is a bespoke 1-to-1 program for executives, managers and experts across the Eurométropole. Hybrid format — inaugural in-person session at your Metz offices or a Technopôle workspace, then structured remote follow-up. You progress at your own pace on your real professional challenges.",
         whyHere: [
           "Eurométropole de Metz executives face specific AI challenges: cross-border Luxembourg context, automotive industrial transition (Stellantis Trémery, Materalia), banking regulatory constraints and Grand Est competitive pressure.",
           "The individual format allows tackling confidential topics — corporate strategy, sensitive technology choices, competitive positioning against Luxembourg and German players — without group session constraints.",
@@ -815,7 +815,7 @@ export const METZ_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Metz des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Metz, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Metz des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Metz, itérations à distance.",
         whyHere: [
           "Projets web & SaaS messins : marché transfrontalier Luxembourg (~110 000 frontaliers lorrains), recherche IA (LORIA/Inria, Georgia Tech Lorraine), industrie auto (Stellantis Trémery), banque, PME mosellanes.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
@@ -872,7 +872,7 @@ export const METZ_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -901,7 +901,7 @@ export const METZ_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région messine ou repris en interne.",
       },
       en: {
-        hero: "In Metz, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Metz kick-off, remote iterations.",
+        hero: "In Metz, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Metz kick-off, remote iterations.",
         whyHere: [
           "Metz web & SaaS projects: Luxembourg cross-border market (~110,000 commuters), AI research (LORIA/Inria, Georgia Tech Lorraine), automotive industry (Stellantis Trémery), banking, Moselle SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
@@ -958,7 +958,7 @@ export const METZ_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA product team.",
+              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA.com product team.",
           },
         ],
         faq: [

@@ -93,7 +93,7 @@ describe("CI-LOT1 — brouillon sans CI lourde, typecheck unique, pas de push", 
     }
   });
 
-  for (const id of ["gate-a-couverture-morceau", "gate-b"]) {
+  for (const id of ["gate-a-couverture-morceau", "gate-b-build", "gate-b"]) {
     it(`« ${id} » saute sur une PR en brouillon`, () => {
       const cond = conditionDuJob(job(id));
       expect(cond, `« ${id} » n'a plus de condition de job`).not.toBeNull();
@@ -129,7 +129,10 @@ describe("CI-LOT1 — brouillon sans CI lourde, typecheck unique, pas de push", 
   });
 
   it("Gate B : l'étape Build pose SKIP_NEXT_TYPECHECK, et Gate A lance toujours `pnpm typecheck`", () => {
-    const build = /- name: Build\n[\s\S]*?run: pnpm exec next build --webpack/.exec(job("gate-b"));
+    // 2026-12-10 (audit débit C1) : le build vit dans « Gate B · build » (une seule fois).
+    const build = /- name: Build\n[\s\S]*?run: pnpm exec next build --webpack/.exec(
+      job("gate-b-build"),
+    );
     expect(build, "étape Build de Gate B introuvable").not.toBeNull();
     expect(code(build![0])).toMatch(/^ {10}SKIP_NEXT_TYPECHECK: "true"\s*$/m);
     expect(code(job("gate-a"))).toMatch(/^\s+run: pnpm typecheck\s*$/m);

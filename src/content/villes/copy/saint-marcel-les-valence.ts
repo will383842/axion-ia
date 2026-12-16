@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_MARCEL_LES_VALENCE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Marcel-lès-Valence (26), commune en banlieue nord de Valence dans la Drôme, est intégrée à Valence Romans Agglo. Tissu PME tertiaires, zones d'activités, TPE artisans BTP, commerces, agriculture périphérique. Axion-IA accompagne entreprises et indépendants.",
+    "Saint-Marcel-lès-Valence (26), commune en banlieue nord de Valence dans la Drôme, est intégrée à Valence Romans Agglo. Tissu PME tertiaires, zones d'activités, TPE artisans BTP, commerces, agriculture périphérique. Axion-IA.com accompagne entreprises et indépendants.",
   pitchEn:
-    "Saint-Marcel-lès-Valence (26), commune en banlieue nord de Valence dans la Drôme, est intégrée à Valence Romans Agglo. Tissu PME tertiaires, zones d'activités, TPE artisans BTP, commerces, agriculture périphérique. Axion-IA accompagne entreprises et indépendants.",
+    "Saint-Marcel-lès-Valence (26), commune en banlieue nord de Valence dans la Drôme, est intégrée à Valence Romans Agglo. Tissu PME tertiaires, zones d'activités, TPE artisans BTP, commerces, agriculture périphérique. Axion-IA.com accompagne entreprises et indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Marcel-lès-Valence (26). Nous accompagnons tous types d'activités : PME tertiaires zones d'activités Valence Romans Agglo, TPE artisans BTP, commerçants, agriculteurs périphériques, indépendants, professions libérales et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Marcel-lès-Valence (26). Nous accompagnons tous types d'activités : PME tertiaires zones d'activités Valence Romans Agglo, TPE artisans BTP, commerçants, agriculteurs périphériques, indépendants, professions libérales et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Marcel-lès-Valence (26). Nous accompagnons tous types d'activités : PME tertiaires zones d'activités Valence Romans Agglo, TPE artisans BTP, commerçants, agriculteurs périphériques, indépendants, professions libérales et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Marcel-lès-Valence (26). Nous accompagnons tous types d'activités : PME tertiaires zones d'activités Valence Romans Agglo, TPE artisans BTP, commerçants, agriculteurs périphériques, indépendants, professions libérales et services aux entreprises.",
   seoHook: "tertiaires zones & services aux",
   ecosystemFr:
     "Saint-Marcel-lès-Valence est intégrée à Valence Romans Agglo (~225 000 hab), en banlieue nord immédiate de Valence. Position stratégique : proximité gare Valence TGV (LGV Méditerranée, Paris 2h15). Tissu PME tertiaires et zones d'activités, TPE artisanat BTP, commerces, agriculture périphérique (vallée Isère).",
@@ -48,8 +48,8 @@ export const SAINT_MARCEL_LES_VALENCE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Marcel-lès-Valence et Valence Romans Agglo ?",
-      a: "Oui, Axion-IA intervient à Saint-Marcel-lès-Valence et toute Valence Romans Agglo (Valence, Bourg-lès-Valence, Romans-sur-Isère, Portes-lès-Valence). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Marcel-lès-Valence et Valence Romans Agglo ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Marcel-lès-Valence et toute Valence Romans Agglo (Valence, Bourg-lès-Valence, Romans-sur-Isère, Portes-lès-Valence). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME zones d'activités gare TGV ?",

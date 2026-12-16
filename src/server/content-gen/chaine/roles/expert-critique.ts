@@ -185,7 +185,7 @@ export async function critiquerArticle(
       section: FAIRE_SEUL.test(e.directAnswer) ? "directAnswer" : idx >= 0 ? idx : "global",
       probleme: "conseil_faire_seul",
       attendu:
-        "Ne jamais suggérer de faire seul : Axion-IA s'occupe de la mise en place (Diagnostic IA gratuit de 45 minutes)",
+        "Ne jamais suggérer de faire seul : Axion-IA s'occupe de la mise en place (Diagnostic IA gratuit)",
     });
     forceCode = "non_actionnable";
   }

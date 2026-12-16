@@ -35,7 +35,7 @@ import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupte
 import { challengesPrimesActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-primes";
 import { AfficheChallenge } from "@/app/apporteur/dossier/[id]/[jeton]/_vues/AfficheChallenge";
 import { prisma } from "@/lib/prisma";
-import { peutEngager } from "@/server/auth/habilitations";
+import { MOTIF_REFUS, peutEngager } from "@/server/auth/habilitations";
 import { gardePage } from "@/server/auth/garde-page";
 
 export const dynamic = "force-dynamic";
@@ -57,6 +57,8 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
   const c = await lireChallenge(id);
   if (!c) notFound();
   const peutEcrire = peutEngager(acces.role, "facturer");
+  // Publier et archiver : super administrateur seul (acte `publier_challenge`, fiche R-06).
+  const peutPublier = peutEngager(acces.role, "publier_challenge");
   const sp = await searchParams;
   const aujourdhui = jourParis(new Date());
   const retour = `/fr/${adminPrefix}/apporteurs/challenges`;
@@ -192,86 +194,92 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
               }}
             />
           </AdminCard>
-          <AdminCard as="section">
-            <h2 className="mb-[var(--space-admin-3)] font-semibold">Publier</h2>
-            <p className="mb-[var(--space-admin-3)]">
-              Voici ce que verront les apporteurs. Enregistrez d&apos;abord toute modification.
-            </p>
-            {c.paiementJusquAu === null ? (
-              <p role="alert" className="mb-[var(--space-admin-3)] font-semibold">
-                Indiquez la date limite de paiement du client avant de publier.
+          {peutPublier ? (
+            <AdminCard as="section">
+              <h2 className="mb-[var(--space-admin-3)] font-semibold">Publier</h2>
+              <p className="mb-[var(--space-admin-3)]">
+                Voici ce que verront les apporteurs. Enregistrez d&apos;abord toute modification.
               </p>
-            ) : null}
-            {apercuAffiche}
-            <EncartApercu vue={vue} />
-            <pre className="mt-[var(--space-admin-3)] max-h-80 overflow-auto rounded-lg border p-3 whitespace-pre-wrap">
-              {c.reglement}
-            </pre>
-            <form
-              action={publierChallengeAction}
-              className="mt-[var(--space-admin-4)] flex flex-col gap-[var(--space-admin-2)]"
-            >
-              <input type="hidden" name="id" value={c.id} />
-              <input type="hidden" name="version" value={c.version} />
-              <label className="flex items-start gap-2">
-                <input type="checkbox" name="case1" value="oui" required />
-                <span>J&apos;ai relu la règle et le règlement.</span>
-              </label>
-              <label className="flex items-start gap-2">
-                <input type="checkbox" name="case2" value="oui" required />
-                <span>Je sais qu&apos;ils ne pourront plus être modifiés.</span>
-              </label>
-              <label className="flex items-start gap-2">
-                <input type="checkbox" name="case3" value="oui" required />
-                <span>Les conditions sont les mêmes pour tous les apporteurs.</span>
-              </label>
-              {c.affiche ? (
-                <label className="flex items-start gap-2">
-                  <input type="checkbox" name="case5" value="oui" required />
-                  <span>Chaque carte de l&apos;affiche correspond à un article du règlement.</span>
-                </label>
+              {c.paiementJusquAu === null ? (
+                <p role="alert" className="mb-[var(--space-admin-3)] font-semibold">
+                  Indiquez la date limite de paiement du client avant de publier.
+                </p>
               ) : null}
-              {c.debutLe < aujourdhui ? (
+              {apercuAffiche}
+              <EncartApercu vue={vue} />
+              <pre className="mt-[var(--space-admin-3)] max-h-80 overflow-auto rounded-lg border p-3 whitespace-pre-wrap">
+                {c.reglement}
+              </pre>
+              <form
+                action={publierChallengeAction}
+                className="mt-[var(--space-admin-4)] flex flex-col gap-[var(--space-admin-2)]"
+              >
+                <input type="hidden" name="id" value={c.id} />
+                <input type="hidden" name="version" value={c.version} />
                 <label className="flex items-start gap-2">
-                  <input type="checkbox" name="case4" value="oui" required />
-                  <span>Je publie un challenge déjà commencé.</span>
+                  <input type="checkbox" name="case1" value="oui" required />
+                  <span>J&apos;ai relu la règle et le règlement.</span>
                 </label>
-              ) : null}
-              {annonceActive ? (
-                <fieldset className="mt-[var(--space-admin-2)] flex flex-col gap-[var(--space-admin-2)] rounded-lg border p-3">
-                  <legend className="px-1 font-semibold">Annonce par e-mail</legend>
-                  <p>
-                    Envoi prévu le {jourEnvoi}
-                    {nbDestinataires !== null
-                      ? `, à ${nbDestinataires} apporteur${nbDestinataires > 1 ? "s" : ""} sous contrat.`
-                      : "."}
-                  </p>
-                  <p>
-                    <Link
-                      href={`/fr/${adminPrefix}/emails/gabarits/apporteur-challenge-annonce`}
-                      className="underline"
-                    >
-                      Voir l&apos;e-mail
-                    </Link>
-                  </p>
+                <label className="flex items-start gap-2">
+                  <input type="checkbox" name="case2" value="oui" required />
+                  <span>Je sais qu&apos;ils ne pourront plus être modifiés.</span>
+                </label>
+                <label className="flex items-start gap-2">
+                  <input type="checkbox" name="case3" value="oui" required />
+                  <span>Les conditions sont les mêmes pour tous les apporteurs.</span>
+                </label>
+                {c.affiche ? (
                   <label className="flex items-start gap-2">
                     <input type="checkbox" name="case5" value="oui" required />
                     <span>
-                      Je sais qu&apos;un e-mail d&apos;annonce partira aux apporteurs sous contrat
-                      le {jourEnvoi}, une seule fois.
+                      Chaque carte de l&apos;affiche correspond à un article du règlement.
                     </span>
                   </label>
-                </fieldset>
-              ) : (
-                <p>Aucun e-mail d&apos;annonce ne partira pour ce challenge.</p>
-              )}
-              <div>
-                <button type="submit" className="admin-button">
-                  Publier le challenge
-                </button>
-              </div>
-            </form>
-          </AdminCard>
+                ) : null}
+                {c.debutLe < aujourdhui ? (
+                  <label className="flex items-start gap-2">
+                    <input type="checkbox" name="case4" value="oui" required />
+                    <span>Je publie un challenge déjà commencé.</span>
+                  </label>
+                ) : null}
+                {annonceActive ? (
+                  <fieldset className="mt-[var(--space-admin-2)] flex flex-col gap-[var(--space-admin-2)] rounded-lg border p-3">
+                    <legend className="px-1 font-semibold">Annonce par e-mail</legend>
+                    <p>
+                      Envoi prévu le {jourEnvoi}
+                      {nbDestinataires !== null
+                        ? `, à ${nbDestinataires} apporteur${nbDestinataires > 1 ? "s" : ""} sous contrat.`
+                        : "."}
+                    </p>
+                    <p>
+                      <Link
+                        href={`/fr/${adminPrefix}/emails/gabarits/apporteur-challenge-annonce`}
+                        className="underline"
+                      >
+                        Voir l&apos;e-mail
+                      </Link>
+                    </p>
+                    <label className="flex items-start gap-2">
+                      <input type="checkbox" name="case5" value="oui" required />
+                      <span>
+                        Je sais qu&apos;un e-mail d&apos;annonce partira aux apporteurs sous contrat
+                        le {jourEnvoi}, une seule fois.
+                      </span>
+                    </label>
+                  </fieldset>
+                ) : (
+                  <p>Aucun e-mail d&apos;annonce ne partira pour ce challenge.</p>
+                )}
+                <div>
+                  <button type="submit" className="admin-button">
+                    Publier le challenge
+                  </button>
+                </div>
+              </form>
+            </AdminCard>
+          ) : (
+            <p>{MOTIF_REFUS.publier_challenge}</p>
+          )}
         </>
       ) : (
         <AdminCard as="section">
@@ -390,7 +398,7 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
           </form>
         </AdminCard>
       ) : null}
-      {c.statut === "publie" && peutEcrire ? (
+      {c.statut === "publie" && peutPublier ? (
         <AdminCard as="section">
           <h2 className="mb-[var(--space-admin-3)] font-semibold text-[color:var(--color-admin-accent)]">
             Zone sensible

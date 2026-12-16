@@ -132,7 +132,7 @@ export const CAS_SAINS: ReadonlyArray<string> = [
   "Rédiger un compte rendu de réunion en quelques minutes.",
   "Le prix dépend du périmètre et de la durée de l'intervention.",
   "Prenez rendez-vous pour un échange de trente minutes.",
-  "Axion-IA intervient partout en France.",
+  "Axion-IA.com intervient partout en France.",
   "Un assistant de rédaction pour répondre aux e-mails clients.",
   "La CNIL publie des recommandations sur l'IA.",
   "Les résultats dépendent de la qualité de vos données.",

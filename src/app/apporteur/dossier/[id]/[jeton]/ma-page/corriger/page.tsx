@@ -1,5 +1,5 @@
 // « Corriger un texte » de l'aperçu (B2c2) : une zone par texte, section par section. Jamais indexable.
-// Lien faux, dossier non signé, mode restreint, fiche hors aperçu : retour à « Ma page » ou page neutre.
+// Lien faux, dossier non signé, mode restreint, fiche hors aperçu : retour à « Ma page web » ou page neutre.
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 

@@ -13,6 +13,7 @@ import { codeYaml } from "./lire-un-workflow";
 const WORKFLOWS = [
   ".github/workflows/coolify-drapeau.yml",
   ".github/workflows/coolify-poser-variable.yml",
+  ".github/workflows/coolify-reglages-generateur.yml",
 ] as const;
 
 describe.each(WORKFLOWS)("%s", (chemin) => {

@@ -260,10 +260,10 @@ describe("R3 — consigne sur la réponse réelle d'un élément faqJson", () =>
 describe("Point 4 — les quatre constantes de phrases-standard.ts sont acceptées et figées", () => {
   it("PHRASE_FR (validée le 20/11), PHRASE_EN, QUESTION_FR (validée le 20/11) et QUESTION_EN", () => {
     expect(PHRASE_FR).toBe(
-      "Tarifs : sur devis, établi après un Diagnostic IA gratuit de 45 minutes.",
+      "Tarifs : sur devis, établi après un Diagnostic IA gratuit et sans engagement.",
     );
     expect(PHRASE_EN).toBe(
-      "Pricing: a fixed quote, set after a free 45-minute AI Diagnostic call.",
+      "Pricing: a fixed quote, set after a free, no-obligation AI Diagnostic call.",
     );
     expect(QUESTION_FR).toBe("Comment obtenir un devis ?");
     expect(QUESTION_EN).toBe("How do I get a quote?");

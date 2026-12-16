@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const OBERHAUSBERGEN_COPY: VilleCopy = {
   pitchFr:
-    "Oberhausbergen (67), commune de l''Eurométropole de Strasbourg en Alsace située à l''ouest de l''agglomération, conjugue activités économiques structurées (zones d''activités, sous-traitance industrielle, services aux entreprises), tissu commercial dynamique et cadre résidentiel périurbain. Tissu de TPE/PME services aux entreprises, sous-traitance industrielle, BTP, commerce, restauration et logistique. Axion-IA y intervient pour tous types d''activités.",
+    "Oberhausbergen (67), commune de l''Eurométropole de Strasbourg en Alsace située à l''ouest de l''agglomération, conjugue activités économiques structurées (zones d''activités, sous-traitance industrielle, services aux entreprises), tissu commercial dynamique et cadre résidentiel périurbain. Tissu de TPE/PME services aux entreprises, sous-traitance industrielle, BTP, commerce, restauration et logistique. Axion-IA.com y intervient pour tous types d''activités.",
   pitchEn:
-    "Oberhausbergen (67), commune de l''Eurométropole de Strasbourg en Alsace située à l''ouest de l''agglomération, conjugue activités économiques structurées (zones d''activités, sous-traitance industrielle, services aux entreprises), tissu commercial dynamique et cadre résidentiel périurbain. Tissu de TPE/PME services aux entreprises, sous-traitance industrielle, BTP, commerce, restauration et logistique. Axion-IA y intervient pour tous types d''activités.",
+    "Oberhausbergen (67), commune de l''Eurométropole de Strasbourg en Alsace située à l''ouest de l''agglomération, conjugue activités économiques structurées (zones d''activités, sous-traitance industrielle, services aux entreprises), tissu commercial dynamique et cadre résidentiel périurbain. Tissu de TPE/PME services aux entreprises, sous-traitance industrielle, BTP, commerce, restauration et logistique. Axion-IA.com y intervient pour tous types d''activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d''experts IA seniors qui intervient à Oberhausbergen (67). Nous accompagnons TPE et PME : sous-traitants industriels, prestataires de services aux entreprises, artisans BTP, commerçants, restaurateurs et logisticiens de l''Eurométropole de Strasbourg. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d''experts IA seniors qui intervient à Oberhausbergen (67). Nous accompagnons TPE et PME : sous-traitants industriels, prestataires de services aux entreprises, artisans BTP, commerçants, restaurateurs et logisticiens de l''Eurométropole de Strasbourg. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d''experts IA seniors qui intervient à Oberhausbergen (67). Nous accompagnons TPE et PME : sous-traitants industriels, prestataires de services aux entreprises, artisans BTP, commerçants, restaurateurs et logisticiens de l''Eurométropole de Strasbourg. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d''experts IA seniors qui intervient à Oberhausbergen (67). Nous accompagnons TPE et PME : sous-traitants industriels, prestataires de services aux entreprises, artisans BTP, commerçants, restaurateurs et logisticiens de l''Eurométropole de Strasbourg. Audit sur place sur mesure.",
   seoHook: "services aux & artisanat second",
   ecosystemFr:
     "Oberhausbergen est une commune de l''Eurométropole de Strasbourg, située à l''ouest de l''agglomération sur les hauteurs de Hausbergen. La commune accueille plusieurs zones d''activités économiques (artisanat, sous-traitance industrielle, services), des commerces et restaurants, ainsi qu''un tissu résidentiel périurbain dense. L''économie locale repose sur les services aux entreprises strasbourgeoises, la sous-traitance industrielle, l''artisanat BTP, le commerce de proximité, la restauration et la logistique de proximité.",
@@ -48,8 +48,8 @@ export const OBERHAUSBERGEN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Oberhausbergen et dans l''Eurométropole de Strasbourg ?",
-      a: "Oui, Axion-IA intervient à Oberhausbergen et sur toute l''Eurométropole de Strasbourg (Mittelhausbergen, Niederhausbergen, Mundolsheim, Eckbolsheim).",
+      q: "Axion-IA.com intervient-il à Oberhausbergen et dans l''Eurométropole de Strasbourg ?",
+      a: "Oui, Axion-IA.com intervient à Oberhausbergen et sur toute l''Eurométropole de Strasbourg (Mittelhausbergen, Niederhausbergen, Mundolsheim, Eckbolsheim).",
     },
     {
       q: "Quel est le tarif d''un audit IA à Oberhausbergen ?",

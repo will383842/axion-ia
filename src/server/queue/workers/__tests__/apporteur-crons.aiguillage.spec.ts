@@ -20,6 +20,7 @@ const d = vi.hoisted(() => ({
   retourSansNouvelles: vi.fn(),
   annuler: vi.fn(),
   envoyes: vi.fn(),
+  contacts: vi.fn(),
 }));
 
 vi.mock("bullmq", () => ({
@@ -42,6 +43,9 @@ vi.mock("@/features/commercial-application/reponses-entrantes-apporteur", () => 
 
 vi.mock("@/features/admin-emails/zoho-envoyes/passage", () => ({
   passerEnvoyesZoho: (...a: unknown[]) => d.envoyes(...a),
+}));
+vi.mock("@/features/admin-submissions/reponses-entrantes-contact", () => ({
+  passerReponsesContacts: (...a: unknown[]) => d.contacts(...a),
 }));
 vi.mock("@/features/commercial-application/relances-lead-apporteur", () => ({
   annulerRelancesLeadApporteur: (...a: unknown[]) => d.annuler(...a),
@@ -80,6 +84,17 @@ beforeEach(() => {
   });
   d.envoyes.mockReset();
   d.envoyes.mockResolvedValue({ lus: 0, rattaches: 0, enregistres: 0, erreurs: 0 });
+  d.contacts.mockReset();
+  d.contacts.mockResolvedValue({
+    lus: 0,
+    reconnus: 0,
+    enregistrees: { humaines: 0, automatiques: 0 },
+    dejaConnues: 0,
+    ecartes: {},
+    sansCorps: 0,
+    reportes: 0,
+    erreurs: 0,
+  });
   d.invitations.mockResolvedValue({ fichesCreees: 0, envoyees: 0, ecartees: {}, aReessayer: 0 });
   d.facturation.mockResolvedValue({ autofacturesEmises: 0, erreurs: 0 });
   d.quotidien.mockResolvedValue({ autofacturesEmises: 0, erreurs: 0 });
@@ -315,6 +330,86 @@ describe("🔴 les e-mails écrits à la main dans Zoho (2026-12)", () => {
     expect(warn).toHaveBeenCalledWith(
       "[zoho-envoyes] 3 e-mail(s) manuel(s) rattaché(s) sur 41 lu(s)",
     );
+    warn.mockRestore();
+  });
+});
+
+describe("🔴 les réponses des contacts du site (lot L5b, 2026-12)", () => {
+  it("un job `contacts-reponses-entrantes` lance le relevé des contacts, et ne lance NI les rappels NI le relevé des apporteurs", async () => {
+    d.relances.mockClear();
+    d.reponses.mockClear();
+    d.invitations.mockClear();
+    d.envoyes.mockClear();
+    await processeur()({
+      name: "contacts-reponses-entrantes",
+      data: { type: "contacts-reponses-entrantes" },
+    });
+    expect(d.contacts).toHaveBeenCalledTimes(1);
+    expect(d.relances).not.toHaveBeenCalled();
+    expect(d.reponses).not.toHaveBeenCalled();
+    expect(d.invitations).not.toHaveBeenCalled();
+    expect(d.envoyes).not.toHaveBeenCalled();
+  });
+
+  it("les jobs des apporteurs et des envoyés ne lancent pas le relevé des contacts", async () => {
+    await processeur()({ name: "reponses-entrantes", data: { type: "reponses-entrantes" } });
+    await processeur()({ name: "emails-zoho-envoyes", data: { type: "emails-zoho-envoyes" } });
+    expect(d.contacts).not.toHaveBeenCalled();
+  });
+
+  it("le nom est connu du worker (sinon il serait journalisé « inconnu » et ignoré)", async () => {
+    const { NOMS_CONNUS } = await import("../apporteur-crons-worker");
+    expect(NOMS_CONNUS).toContain("contacts-reponses-entrantes");
+  });
+
+  it("le programme pose le relevé à :11/:26/:41/:56, jobId stable, charge `{ type, tick }` seulement", () => {
+    const queues = readFileSync(join(process.cwd(), "src/server/queue/queues.ts"), "utf8");
+    expect(queues).toMatch(/PATTERN_CONTACTS_REPONSES_ENTRANTES = "11,26,41,56 \* \* \* \*"/);
+    expect(queues).toMatch(
+      /type: "contacts-reponses-entrantes" as const,\s*pattern: PATTERN_CONTACTS_REPONSES_ENTRANTES,\s*jobId: "apporteur-contacts-reponses-entrantes-cron"/,
+    );
+  });
+
+  it("le compte rendu journalisé ne porte que des nombres", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    d.contacts.mockResolvedValue({
+      lus: 41,
+      reconnus: 2,
+      enregistrees: { humaines: 2, automatiques: 1 },
+      dejaConnues: 0,
+      ecartes: {},
+      sansCorps: 0,
+      reportes: 0,
+      erreurs: 0,
+    });
+    await processeur()({
+      name: "contacts-reponses-entrantes",
+      data: { type: "contacts-reponses-entrantes" },
+    });
+    expect(warn).toHaveBeenCalledWith(
+      "[contacts-reponses] 2 réponse(s), 1 réponse(s) automatique(s), sur 41 message(s) lu(s)",
+    );
+    warn.mockRestore();
+  });
+
+  it("un relevé suspendu (éteint, config absente…) ne journalise rien : il l'a déjà dit lui-même", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    d.contacts.mockResolvedValue({
+      suspendu: "eteint",
+      lus: 0,
+      reconnus: 0,
+      enregistrees: { humaines: 0, automatiques: 0 },
+      dejaConnues: 0,
+      ecartes: {},
+      sansCorps: 0,
+      reportes: 0,
+      erreurs: 0,
+    });
+    await processeur()({
+      name: "contacts-reponses-entrantes",
+      data: { type: "contacts-reponses-entrantes" },
+    });
+    expect(warn).not.toHaveBeenCalled();
     warn.mockRestore();
   });
 });

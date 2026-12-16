@@ -24,10 +24,7 @@ export type BlocFiche =
       texte: string;
       prix: string;
       prixSous: string;
-      /** La garantie de la Journée IA, mot pour mot, dans la vedette (S02). */
-      garantie?: { etiquette: string; phrase: string; condition: string };
     }
-  | { type: "garantie"; etiquette: string; phrase: string; condition: string }
   /** Un paragraphe (S07, S10) : attaque en gras, pastille « Sur devis » et largeur (mm, pour éviter l'arche) facultatives. */
   | { type: "note"; titre?: string; texte: string; pastille?: string; largeur?: number }
   /** Lignes à remplir à la main (S10, A5) : un titre et `nombre` traits. */
@@ -51,6 +48,8 @@ export type BlocFiche =
       sous: string;
       titre: string;
       accent: string;
+      /** Fin du titre après le mot d'accent (S02 : « Le Diagnostic IA gratuit »). */
+      fin?: string;
       texte: string;
     };
 
@@ -67,6 +66,8 @@ export interface FicheTextes {
   audience?: "client" | "apporteur";
   /** S17 : bandeau en tête de page (« Pour vous seul… »). */
   bandeau?: string;
+  /** Bloc contact en version compacte (42 mm au lieu de 47) : à n'utiliser que si la page manque de hauteur. */
+  contactCompact?: boolean;
   /** Hauteur du hero en mm (défaut : celle du style). */
   hauteurHero?: number;
   /** Tuiles et frise : hauteur d'une carte en mm (défaut : celle du style). */

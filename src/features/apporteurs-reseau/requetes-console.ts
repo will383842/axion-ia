@@ -439,10 +439,12 @@ export async function lireOctetsPiece(apporteurId: string, pieceId: string) {
 
 // ── Validation par rendez-vous (lot 6) ───────────────────────────────────
 
-export type MotifProposition = "email_exact" | "meme_entreprise" | "meme_siren";
+export type MotifProposition =
+  "lien_declaration" | "email_exact" | "meme_entreprise" | "meme_siren";
 
 /** Pourquoi l'outil a rapproché ce rendez-vous de cette entreprise, en clair. */
 export const LIBELLE_MOTIF_PROPOSITION: Readonly<Record<MotifProposition, string>> = {
+  lien_declaration: "Rendez-vous pris par le lien de réservation personnel de cette déclaration",
   email_exact: "Même adresse e-mail que la personne présentée",
   meme_entreprise: "Même entreprise (même domaine professionnel ou même fiche client)",
   meme_siren: "Même SIREN (une fiche client de cette entreprise a réservé)",
@@ -571,13 +573,17 @@ export async function lireReservationsOuvertes(): Promise<ReservationOuverteVue[
     const select = { presentationId: true, reserveeJusquAt: true, echueAt: true } as const;
     const [enCours, echues] = await Promise.all([
       prisma.presentationReservation.findMany({
-        where: { regle: "rendez_vous", valideeAt: null, echueAt: null },
+        where: { regle: { in: ["rendez_vous", "reservation"] }, valideeAt: null, echueAt: null },
         orderBy: [{ reserveeJusquAt: "asc" }],
         take: 300,
         select,
       }),
       prisma.presentationReservation.findMany({
-        where: { regle: "rendez_vous", valideeAt: null, echueAt: { not: null } },
+        where: {
+          regle: { in: ["rendez_vous", "reservation"] },
+          valideeAt: null,
+          echueAt: { not: null },
+        },
         orderBy: [{ echueAt: "desc" }],
         take: 100,
         select,

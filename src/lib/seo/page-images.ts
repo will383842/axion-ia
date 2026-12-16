@@ -70,7 +70,7 @@ export interface PageImage {
   /**
    * Origine du fichier — GEO-037 (audit GEO/AEO 2026-08-14).
    *
-   * `own` (défaut) : production Axion-IA. Le fichier ET les droits sont à nous,
+   * `own` (défaut) : production Axion-IA.com. Le fichier ET les droits sont à nous,
    * la licence CC BY 4.0 déclarée aux sitemaps images est donc exacte.
    *
    * `unsplash` : photo tierce curée puis servie depuis notre domaine. Le
@@ -109,10 +109,10 @@ const SECTOR_PAGE_IMAGES: readonly PageImagesManifest[] = CLIENT_SECTORS.map((s)
       // Photo Unsplash curée localement (cf. `sector-photos.ts`) : fichier à
       // nous, droits au photographe → pas de licence CC BY déclarée (GEO-037).
       origin: "unsplash" as const,
-      nameFr: `${s.labelFr} et intelligence artificielle — Axion-IA`,
-      nameEn: `${s.labelFr} and artificial intelligence — Axion-IA`,
+      nameFr: `${s.labelFr} et intelligence artificielle — Axion-IA.com`,
+      nameEn: `${s.labelFr} and artificial intelligence — Axion-IA.com`,
       altFr: altSecteur(s.slug),
-      altEn: `${s.labelFr} and artificial intelligence — Axion-IA supports ${s.fullFr} (audit, training, implementation, 1-to-1, AI-augmented websites).`,
+      altEn: `${s.labelFr} and artificial intelligence — Axion-IA.com supports ${s.fullFr} (audit, training, implementation, 1-to-1, AI-augmented websites).`,
       width: 1600,
       height: 1000,
       representativeOfPage: true,
@@ -120,10 +120,10 @@ const SECTOR_PAGE_IMAGES: readonly PageImagesManifest[] = CLIENT_SECTORS.map((s)
     },
     {
       src: "/illustrations/home-founder-william.avif",
-      nameFr: `Williams — Fondateur Axion-IA, référent IA pour ${s.labelFr}`,
-      nameEn: `Williams — Axion-IA founder, AI lead for ${s.labelFr}`,
-      altFr: `Portrait de Williams, fondateur d'Axion-IA, qui accompagne avec les collaborateurs d'Axion-IA ${s.fullFr} sur l'IA — audit, formation, implémentation, 1-to-1 et sites web augmentés, avec des cas d'usage métier chiffrés.`,
-      altEn: `Portrait of Williams, Axion-IA founder, who supports ${s.fullFr} on AI together with Axion-IA's collaborators — audit, training, implementation, 1-to-1 and AI-augmented websites, with quantified business use cases.`,
+      nameFr: `Williams — Fondateur Axion-IA.com, référent IA pour ${s.labelFr}`,
+      nameEn: `Williams — Axion-IA.com founder, AI lead for ${s.labelFr}`,
+      altFr: `Portrait de Williams, fondateur d'Axion-IA.com, qui accompagne avec les collaborateurs d'Axion-IA.com ${s.fullFr} sur l'IA — audit, formation, implémentation, 1-to-1 et sites web augmentés, avec des cas d'usage métier chiffrés.`,
+      altEn: `Portrait of Williams, Axion-IA.com founder, who supports ${s.fullFr} on AI together with Axion-IA.com's collaborators — audit, training, implementation, 1-to-1 and AI-augmented websites, with quantified business use cases.`,
       width: 800,
       height: 1000,
       slot: "portrait",
@@ -198,10 +198,10 @@ const SECTEURS_ACCUEIL: ReadonlyArray<readonly [string, string]> = [
 // sur le site (portrait fondateur, bandeau équipe, photos sectorielles).
 const PORTRAIT_FONDATEUR_2026_12: PageImage = {
   src: "/illustrations/home-founder-william.avif",
-  nameFr: "Williams Jullin — fondateur d'Axion-IA",
-  nameEn: "Williams Jullin — Axion-IA founder",
-  altFr: "Portrait de Williams Jullin, fondateur d'Axion-IA, spécialiste de l'IA pour les PME.",
-  altEn: "Portrait of Williams Jullin, founder of Axion-IA, AI specialist for SMEs.",
+  nameFr: "Williams Jullin — fondateur d'Axion-IA.com",
+  nameEn: "Williams Jullin — Axion-IA.com founder",
+  altFr: "Portrait de Williams Jullin, fondateur d'Axion-IA.com, spécialiste de l'IA pour les PME.",
+  altEn: "Portrait of Williams Jullin, founder of Axion-IA.com, AI specialist for SMEs.",
   width: 2048,
   height: 2048,
   slot: "portrait",
@@ -214,12 +214,12 @@ const AUDIT_2026_12_PAGES: readonly PageImagesManifest[] = [
         src: "/illustrations/a-propos/valeurs.avif",
         // Photo Unsplash (cf. `about-photos.ts`) : droits au photographe → pas de CC BY.
         origin: "unsplash" as const,
-        nameFr: "La précision opérationnelle d'Axion-IA",
-        nameEn: "Axion-IA's operational precision",
+        nameFr: "La précision opérationnelle d'Axion-IA.com",
+        nameEn: "Axion-IA.com's operational precision",
         altFr:
           "Un homme casque audio sur les oreilles, penché sur une table, dessine un schéma au stylo sur une grande feuille",
         altEn:
-          "A maker at work, headphones on, sketching a diagram — Axion-IA's operational precision.",
+          "A maker at work, headphones on, sketching a diagram — Axion-IA.com's operational precision.",
         width: 1200,
         height: 1200,
         slot: "inline",
@@ -293,36 +293,36 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
     images: [
       {
         src: "/illustrations/cas-concrets-mid-1.avif",
-        nameFr: "Cas concrets Axion-IA — chaque mission, sa preuve opérationnelle",
-        nameEn: "Axion-IA case studies — each engagement with its operational proof",
+        nameFr: "Cas concrets Axion-IA.com — chaque mission, sa preuve opérationnelle",
+        nameEn: "Axion-IA.com case studies — each engagement with its operational proof",
         altFr:
           "Courbe de progression tracée à la main sur du papier quadrillé, avec une règle, un stylo et un carnet jaune",
         altEn:
-          "A growth curve hand-drawn on graph paper with a ruler and pen beside it — illustrating Axion-IA client case studies.",
+          "A growth curve hand-drawn on graph paper with a ruler and pen beside it — illustrating Axion-IA.com client case studies.",
         width: 1600,
         height: 900,
         slot: "inline",
       },
       {
         src: "/illustrations/home-bandeau-team.avif",
-        nameFr: "Équipe Axion-IA — proof social cas clients IA",
-        nameEn: "Axion-IA team — case studies social proof",
+        nameFr: "Équipe Axion-IA.com — proof social cas clients IA",
+        nameEn: "Axion-IA.com team — case studies social proof",
         altFr:
           "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
         altEn:
-          "Axion-IA team in client case scoping session — French operational AI consultancy supporting SMEs, mid-caps and large enterprises with documented results.",
+          "Axion-IA.com team in client case scoping session — French operational AI consultancy supporting SMEs, mid-caps and large enterprises with documented results.",
         width: 1961,
         height: 802,
         representativeOfPage: true,
       },
       {
         src: "/illustrations/home-founder-william.avif",
-        nameFr: "Williams — Fondateur Axion-IA et garant des cas clients",
-        nameEn: "Williams — Axion-IA founder, guarantor of client case studies",
+        nameFr: "Williams — Fondateur Axion-IA.com et garant des cas clients",
+        nameEn: "Williams — Axion-IA.com founder, guarantor of client case studies",
         altFr:
-          "Portrait de Williams Jullin, fondateur d'Axion-IA. Illustration de la page des cas concrets.",
+          "Portrait de Williams Jullin, fondateur d'Axion-IA.com. Illustration de la page des cas concrets.",
         altEn:
-          "Portrait of Williams, Axion-IA founder. Personally drives client AI missions and guarantees the authenticity of quantified results presented on Axion-IA.",
+          "Portrait of Williams, Axion-IA.com founder. Personally drives client AI missions and guarantees the authenticity of quantified results presented on Axion-IA.com.",
         width: 800,
         height: 1000,
       },
@@ -338,12 +338,12 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
     images: [
       {
         src: "/illustrations/home-bandeau-team.avif",
-        nameFr: "Équipe Axion-IA — l'IA appliquée à chaque secteur d'activité",
-        nameEn: "Axion-IA team — AI applied to every business sector",
+        nameFr: "Équipe Axion-IA.com — l'IA appliquée à chaque secteur d'activité",
+        nameEn: "Axion-IA.com team — AI applied to every business sector",
         altFr:
           "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
         altEn:
-          "Axion-IA team in a sector scoping session — French operational AI consultancy supporting accounting, construction, healthcare, legal, retail, industry, HR and public sector with quantified business use cases.",
+          "Axion-IA.com team in a sector scoping session — French operational AI consultancy supporting accounting, construction, healthcare, legal, retail, industry, HR and public sector with quantified business use cases.",
         width: 1961,
         height: 802,
         representativeOfPage: true,
@@ -362,7 +362,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         altFr:
           "Séance de formation en salle : l'intervenant au fond, un public nombreux assis, ordinateurs portables ouverts",
         altEn:
-          "Expert Axion-IA AI trainer presenting Claude to French SME team members — hands-on workshop on real business tools in operational AI training.",
+          "Expert Axion-IA.com AI trainer presenting Claude to French SME team members — hands-on workshop on real business tools in operational AI training.",
         width: 1024,
         height: 768,
         slot: "grid",
@@ -374,7 +374,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         altFr:
           "Une dizaine de participants autour de tables avec ordinateurs portables, face à un formateur et à un grand écran",
         altEn:
-          "Engaged SME team in AI training — learners in hands-on business automation workshop on their real tools, operational upskilling by Axion-IA.",
+          "Engaged SME team in AI training — learners in hands-on business automation workshop on their real tools, operational upskilling by Axion-IA.com.",
         width: 1024,
         height: 768,
         slot: "grid",
@@ -386,7 +386,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         altFr:
           "Dans une salle lumineuse, une intervenante présente un schéma sur un écran mural à une équipe équipée d'ordinateurs portables",
         altEn:
-          "On-site corporate AI training room — Axion-IA trains SME, mid-cap and large enterprise teams on ChatGPT, Claude, Mistral and daily AI tools for time savings.",
+          "On-site corporate AI training room — Axion-IA.com trains SME, mid-cap and large enterprise teams on ChatGPT, Claude, Mistral and daily AI tools for time savings.",
         width: 1024,
         height: 768,
         slot: "grid",
@@ -398,19 +398,19 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         altFr:
           "Une présentatrice debout devant un écran géant, face à un public installé sur des canapés dans un loft aménagé",
         altEn:
-          "AI training review — autonomous French corporate team on ChatGPT, Claude, Mistral and business automations, measured time savings after Axion-IA intervention.",
+          "AI training review — autonomous French corporate team on ChatGPT, Claude, Mistral and business automations, measured time savings after Axion-IA.com intervention.",
         width: 1024,
         height: 768,
         slot: "grid",
       },
       {
         src: "/illustrations/formation-claude-team-quadriptyque.png",
-        nameFr: "Séquence formation IA Axion-IA quadriptyque — 4 moments d'intervention",
-        nameEn: "Axion-IA AI training sequence quadriptych — 4 intervention moments",
+        nameFr: "Séquence formation IA Axion-IA.com quadriptyque — 4 moments d'intervention",
+        nameEn: "Axion-IA.com AI training sequence quadriptych — 4 intervention moments",
         altFr:
           "Quatre scènes de formation en entreprise : présentation à l'écran, démonstration sur portable, travail en groupe",
         altEn:
-          "Axion-IA corporate AI training sequence: tableau presentation, Claude screen demo, collaborative team in hands-on workshop, on-site training room with expert AI trainer.",
+          "Axion-IA.com corporate AI training sequence: tableau presentation, Claude screen demo, collaborative team in hands-on workshop, on-site training room with expert AI trainer.",
         width: 2400,
         height: 800,
         representativeOfPage: true,
@@ -418,12 +418,12 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
       },
       {
         src: "/illustrations/william-fondateur-formateur-ia-axion-ia.png",
-        nameFr: "Williams — Fondateur Axion-IA et formateur IA",
-        nameEn: "Williams — Axion-IA founder and AI trainer",
+        nameFr: "Williams — Fondateur Axion-IA.com et formateur IA",
+        nameEn: "Williams — Axion-IA.com founder and AI trainer",
         altFr:
-          "Williams Jullin, fondateur d'Axion-IA, assis sur un muret de pierre en chemise vert sauge, devant un bâtiment en pierres",
+          "Williams Jullin, fondateur d'Axion-IA.com, assis sur un muret de pierre en chemise vert sauge, devant un bâtiment en pierres",
         altEn:
-          "Williams, Axion-IA founder and AI trainer — portrait in front of olive tree, Mediterranean atmosphere. Trains French SME, mid-cap and large enterprise teams with a dedicated team of expert trainers.",
+          "Williams, Axion-IA.com founder and AI trainer — portrait in front of olive tree, Mediterranean atmosphere. Trains French SME, mid-cap and large enterprise teams with a dedicated team of expert trainers.",
         width: 800,
         height: 1000,
         slot: "portrait",
@@ -445,12 +445,12 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         // Le critère n'est pas « rendue à l'instant t » mais « la page a-t-elle
         // un consommateur pour ce slot ».
         src: "/illustrations/home-hero-equipe.avif",
-        nameFr: "Formations IA en entreprise — équipe Axion-IA",
-        nameEn: "Corporate AI training — Axion-IA team",
+        nameFr: "Formations IA en entreprise — équipe Axion-IA.com",
+        nameEn: "Corporate AI training — Axion-IA.com team",
         altFr:
           "Une douzaine de personnes souriantes en pulls terracotta, réunies sur un canapé sous l'enseigne Axion-IA.com",
         altEn:
-          "The Axion-IA team around a training table: SME executives and staff trained in operational AI.",
+          "The Axion-IA.com team around a training table: SME executives and staff trained in operational AI.",
         width: 1600,
         height: 1000,
         representativeOfPage: true,
@@ -458,8 +458,8 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
       },
       {
         src: "/illustrations/formations/comment-reserver-formation-ia-entreprise-axion-ia.avif",
-        nameFr: "Comment réserver votre formation IA en entreprise — les 7 étapes Axion-IA",
-        nameEn: "How to book your corporate AI training — the 7 Axion-IA steps",
+        nameFr: "Comment réserver votre formation IA en entreprise — les 7 étapes Axion-IA.com",
+        nameEn: "How to book your corporate AI training — the 7 Axion-IA.com steps",
         altFr:
           "Infographie « Comment réserver votre formation IA en entreprise » en 7 étapes : 1) contactez-nous, 2) échange sur vos besoins, 3) point sur le financement, 4) accord sur le devis, 5) intervention sur votre site, 6) interviews & podcast, 7) page dédiée + backlink dofollow.",
         altEn:
@@ -471,13 +471,13 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
       {
         src: "/illustrations/formations/visibilite-entreprise-podcast-interview-backlink-formation-ia-axion-ia.avif",
         nameFr:
-          "La visibilité de votre entreprise en bonus — podcast, interview, page dédiée, backlink | Axion-IA",
+          "La visibilité de votre entreprise en bonus — podcast, interview, page dédiée, backlink | Axion-IA.com",
         nameEn:
-          "Your company's visibility as a bonus — podcast, interview, dedicated page, backlink | Axion-IA",
+          "Your company's visibility as a bonus — podcast, interview, dedicated page, backlink | Axion-IA.com",
         altFr:
-          "Infographie « La visibilité de votre entreprise, en bonus » — Axion-IA : podcast dirigeant ou collaborateur, interviews des participants, page dédiée à votre entreprise et votre secteur sur axion-ia.com, lien dofollow vers votre site (SEO) et relais LinkedIn, offerts avec votre formation IA.",
+          "Infographie « La visibilité de votre entreprise, en bonus » — Axion-IA.com : podcast dirigeant ou collaborateur, interviews des participants, page dédiée à votre entreprise et votre secteur sur axion-ia.com, lien dofollow vers votre site (SEO) et relais LinkedIn, offerts avec votre formation IA.",
         altEn:
-          "Infographic “Your company's visibility, as a bonus” — Axion-IA: executive or employee podcast, participant interviews, dedicated page about your company and sector on axion-ia.com, dofollow link to your site (SEO) and LinkedIn share, included with your AI training.",
+          "Infographic “Your company's visibility, as a bonus” — Axion-IA.com: executive or employee podcast, participant interviews, dedicated page about your company and sector on axion-ia.com, dofollow link to your site (SEO) and LinkedIn share, included with your AI training.",
         width: 1254,
         height: 1254,
         slot: "inline",
@@ -491,13 +491,13 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
       {
         src: "/illustrations/visibilite/visibilite-entreprise-hub-podcast-interview-page-dediee-backlink-linkedin-axion-ia.avif",
         nameFr:
-          "Les 5 leviers de visibilité offerts par Axion-IA — podcast, interviews, page dédiée, lien dofollow, relais LinkedIn",
+          "Les 5 leviers de visibilité offerts par Axion-IA.com — podcast, interviews, page dédiée, lien dofollow, relais LinkedIn",
         nameEn:
-          "The 5 visibility levers offered by Axion-IA — podcast, interviews, dedicated page, dofollow link, LinkedIn share",
+          "The 5 visibility levers offered by Axion-IA.com — podcast, interviews, dedicated page, dofollow link, LinkedIn share",
         altFr:
-          "Schéma en cercle autour du logo Axion-IA : podcast, interviews, page dédiée, lien vers votre site et relais LinkedIn",
+          "Schéma en cercle autour du logo Axion-IA.com : podcast, interviews, page dédiée, lien vers votre site et relais LinkedIn",
         altEn:
-          "Axion-IA infographic “Your company's visibility, offered”: 5 levers around the Axion-IA.com brand — executive or employee podcast, interviews (testimonials from volunteer participants), dedicated page about your company and sector on axion-ia.com, dofollow link to your site (SEO) and LinkedIn share to our community and network, included with every service (training, 1-to-1, audit, implementation, AI-augmented website).",
+          "Axion-IA.com infographic “Your company's visibility, offered”: 5 levers around the Axion-IA.com brand — executive or employee podcast, interviews (testimonials from volunteer participants), dedicated page about your company and sector on axion-ia.com, dofollow link to your site (SEO) and LinkedIn share to our community and network, included with every service (training, 1-to-1, audit, implementation, AI-augmented website).",
         width: 1254,
         height: 1254,
         representativeOfPage: true,
@@ -505,59 +505,59 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
       },
       {
         src: "/illustrations/home-bandeau-team.avif",
-        nameFr: "Équipe Axion-IA — met ses entreprises clientes en lumière",
-        nameEn: "Axion-IA team — puts its client companies in the spotlight",
+        nameFr: "Équipe Axion-IA.com — met ses entreprises clientes en lumière",
+        nameEn: "Axion-IA.com team — puts its client companies in the spotlight",
         altFr:
           "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
         altEn:
-          "Axion-IA team in a client session — French AI consultancy that, on top of its service, offers visibility to its client companies (podcast, interviews, dedicated page, dofollow backlink, LinkedIn).",
+          "Axion-IA.com team in a client session — French AI consultancy that, on top of its service, offers visibility to its client companies (podcast, interviews, dedicated page, dofollow backlink, LinkedIn).",
         width: 1961,
         height: 802,
         slot: "banner",
       },
       {
         src: "/illustrations/visibilite/pourquoi-ca-compte-visibilite-entreprise-axion-ia.avif",
-        nameFr: "Pourquoi la visibilité offerte compte — infographie Axion-IA",
-        nameEn: "Why the free visibility matters — Axion-IA infographic",
+        nameFr: "Pourquoi la visibilité offerte compte — infographie Axion-IA.com",
+        nameEn: "Why the free visibility matters — Axion-IA.com infographic",
         altFr:
           "Infographie « Pourquoi ça compte » : valeur durable, autorité sur Google, notoriété, confiance, marque employeur",
         altEn:
-          "Infographic “Why it matters”: the visibility offered by Axion-IA is a durable marketing asset — value that outlasts you, durable SEO authority (dofollow backlink), local and national awareness, social proof and trust, employer brand and hiring.",
+          "Infographic “Why it matters”: the visibility offered by Axion-IA.com is a durable marketing asset — value that outlasts you, durable SEO authority (dofollow backlink), local and national awareness, social proof and trust, employer brand and hiring.",
         width: 1693,
         height: 929,
         slot: "inline",
       },
       {
         src: "/illustrations/visibilite/equipe-entreprise-mise-en-lumiere-visibilite-axion-ia.avif",
-        nameFr: "Équipe d'entreprise mise en lumière par Axion-IA",
-        nameEn: "Client company team spotlighted by Axion-IA",
+        nameFr: "Équipe d'entreprise mise en lumière par Axion-IA.com",
+        nameEn: "Client company team spotlighted by Axion-IA.com",
         altFr:
           "Un homme et une femme en tenue professionnelle se tapent dans la main à un bureau, devant un ordinateur portable",
         altEn:
-          "Client company team spotlighted by Axion-IA — the free visibility (podcast, dedicated page, LinkedIn) boosts its awareness.",
+          "Client company team spotlighted by Axion-IA.com — the free visibility (podcast, dedicated page, LinkedIn) boosts its awareness.",
         width: 1600,
         height: 1067,
         slot: "grid",
       },
       {
         src: "/illustrations/visibilite/podcast-dirigeant-entreprise-visibilite-axion-ia.avif",
-        nameFr: "Podcast dirigeant d'entreprise — visibilité Axion-IA",
-        nameEn: "Company executive podcast — Axion-IA visibility",
+        nameFr: "Podcast dirigeant d'entreprise — visibilité Axion-IA.com",
+        nameEn: "Company executive podcast — Axion-IA.com visibility",
         altFr: "Micro de studio sur pied articulé, sur fond sombre : prise de son d'un podcast",
         altEn:
-          "Recording a corporate podcast — the executive shares their AI transformation with Axion-IA to gain visibility.",
+          "Recording a corporate podcast — the executive shares their AI transformation with Axion-IA.com to gain visibility.",
         width: 1600,
         height: 1067,
         slot: "grid",
       },
       {
         src: "/illustrations/visibilite/interview-participant-entreprise-visibilite-axion-ia.avif",
-        nameFr: "Interview d'un collaborateur d'entreprise cliente — Axion-IA",
-        nameEn: "Interview of a client-company employee — Axion-IA",
+        nameFr: "Interview d'un collaborateur d'entreprise cliente — Axion-IA.com",
+        nameEn: "Interview of a client-company employee — Axion-IA.com",
         altFr:
           "Un interviewé en chemise bleue et casque audio face à une caméra, un autre participant casqué à droite, lumière de studio",
         altEn:
-          "Video interview of a client-company employee, filmed by Axion-IA — testimonial and social proof for the company's visibility.",
+          "Video interview of a client-company employee, filmed by Axion-IA.com — testimonial and social proof for the company's visibility.",
         width: 1600,
         height: 1099,
         slot: "grid",
@@ -576,36 +576,36 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
       },
       {
         src: "/illustrations/visibilite/backlink-dofollow-autorite-seo-visibilite-axion-ia.avif",
-        nameFr: "Backlink dofollow — autorité SEO offerte par Axion-IA",
-        nameEn: "Dofollow backlink — SEO authority offered by Axion-IA",
+        nameFr: "Backlink dofollow — autorité SEO offerte par Axion-IA.com",
+        nameEn: "Dofollow backlink — SEO authority offered by Axion-IA.com",
         altFr:
           "Ordinateur portable affichant un tableau de bord de statistiques : courbes, chiffres clés et graphique en anneau",
         altEn:
-          "SEO analytics dashboard — Axion-IA's dofollow backlink passes domain authority and improves the client's Google ranking.",
+          "SEO analytics dashboard — Axion-IA.com's dofollow backlink passes domain authority and improves the client's Google ranking.",
         width: 1600,
         height: 1140,
         slot: "grid",
       },
       {
         src: "/illustrations/visibilite/relais-linkedin-entreprise-visibilite-axion-ia.avif",
-        nameFr: "Relais LinkedIn d'une entreprise cliente — Axion-IA",
-        nameEn: "LinkedIn share of a client company — Axion-IA",
+        nameFr: "Relais LinkedIn d'une entreprise cliente — Axion-IA.com",
+        nameEn: "LinkedIn share of a client company — Axion-IA.com",
         altFr:
           "Plusieurs personnes consultent leur smartphone, mains au premier plan, arrière-plan flou",
         altEn:
-          "LinkedIn share of a client company by Axion-IA — organic reach to a B2B audience of executives and decision-makers.",
+          "LinkedIn share of a client company by Axion-IA.com — organic reach to a B2B audience of executives and decision-makers.",
         width: 1600,
         height: 1067,
         slot: "grid",
       },
       {
         src: "/illustrations/visibilite/notoriete-confiance-entreprise-visibilite-axion-ia.avif",
-        nameFr: "Notoriété et confiance — la visibilité offerte par Axion-IA",
-        nameEn: "Awareness and trust — the visibility offered by Axion-IA",
+        nameFr: "Notoriété et confiance — la visibilité offerte par Axion-IA.com",
+        nameEn: "Awareness and trust — the visibility offered by Axion-IA.com",
         altFr:
           "Poignée de main entre deux personnes, manches de chemise bleue et blanche, bureau flou à l'arrière-plan",
         altEn:
-          "Handshake between Axion-IA and a client company — the free visibility strengthens awareness, social proof and trust.",
+          "Handshake between Axion-IA.com and a client company — the free visibility strengthens awareness, social proof and trust.",
         width: 1600,
         height: 1068,
         slot: "grid",
@@ -623,21 +623,21 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         nameFr: "Salle de formation IA en entreprise — qualité certifiée Qualiopi",
         nameEn: "Corporate AI training room — Qualiopi-certified quality",
         altFr:
-          "Salle de formation IA en entreprise sur site animée par Axion-IA — dispositif conforme au Référentiel National Qualité (Qualiopi) : objectifs, moyens et évaluation adaptés.",
+          "Salle de formation IA en entreprise sur site animée par Axion-IA.com — dispositif conforme au Référentiel National Qualité (Qualiopi) : objectifs, moyens et évaluation adaptés.",
         altEn:
-          "On-site corporate AI training room run by Axion-IA — setup compliant with the National Quality Framework (Qualiopi): tailored objectives, means and assessment.",
+          "On-site corporate AI training room run by Axion-IA.com — setup compliant with the National Quality Framework (Qualiopi): tailored objectives, means and assessment.",
         width: 1536,
         height: 1024,
         slot: "grid",
       },
       {
         src: "/illustrations/formations/formateur-ia-claude-atelier-pme.avif",
-        nameFr: "Formateur IA expert Axion-IA — compétences vérifiées (critère Qualiopi)",
-        nameEn: "Expert Axion-IA AI trainer — verified skills (Qualiopi criterion)",
+        nameFr: "Formateur IA expert Axion-IA.com — compétences vérifiées (critère Qualiopi)",
+        nameEn: "Expert Axion-IA.com AI trainer — verified skills (Qualiopi criterion)",
         altFr:
-          "Formateur IA expert Axion-IA en atelier — la qualification des intervenants est l'un des 7 critères du Référentiel National Qualité Qualiopi.",
+          "Formateur IA expert Axion-IA.com en atelier — la qualification des intervenants est l'un des 7 critères du Référentiel National Qualité Qualiopi.",
         altEn:
-          "Expert Axion-IA AI trainer in workshop — trainer qualification is one of the 7 criteria of the Qualiopi National Quality Framework.",
+          "Expert Axion-IA.com AI trainer in workshop — trainer qualification is one of the 7 criteria of the Qualiopi National Quality Framework.",
         width: 1536,
         height: 1024,
         slot: "grid",
@@ -647,9 +647,9 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         nameFr: "Équipe en formation IA — accueil et adaptation des publics (Qualiopi)",
         nameEn: "Team in AI training — audience reception and adaptation (Qualiopi)",
         altFr:
-          "Équipe d'entreprise en formation IA pratique Axion-IA — l'adaptation aux publics et l'accueil des bénéficiaires font partie des exigences Qualiopi.",
+          "Équipe d'entreprise en formation IA pratique Axion-IA.com — l'adaptation aux publics et l'accueil des bénéficiaires font partie des exigences Qualiopi.",
         altEn:
-          "Corporate team in hands-on Axion-IA AI training — audience adaptation and beneficiary reception are part of the Qualiopi requirements.",
+          "Corporate team in hands-on Axion-IA.com AI training — audience adaptation and beneficiary reception are part of the Qualiopi requirements.",
         width: 1536,
         height: 1024,
         slot: "grid",
@@ -659,21 +659,21 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         nameFr: "Bilan de formation IA — évaluation des résultats (critère Qualiopi)",
         nameEn: "AI training review — results assessment (Qualiopi criterion)",
         altFr:
-          "Bilan de fin de formation IA Axion-IA — l'évaluation des acquis et l'amélioration continue sont au cœur de la certification Qualiopi.",
+          "Bilan de fin de formation IA Axion-IA.com — l'évaluation des acquis et l'amélioration continue sont au cœur de la certification Qualiopi.",
         altEn:
-          "End-of-training review with Axion-IA — assessment of learning and continuous improvement are at the heart of Qualiopi certification.",
+          "End-of-training review with Axion-IA.com — assessment of learning and continuous improvement are at the heart of Qualiopi certification.",
         width: 1536,
         height: 1024,
         slot: "grid",
       },
       {
         src: "/illustrations/home-founder-william.avif",
-        nameFr: "Williams — Fondateur Axion-IA, organisme certifié Qualiopi",
-        nameEn: "Williams — Axion-IA founder, Qualiopi-certified provider",
+        nameFr: "Williams — Fondateur Axion-IA.com, organisme certifié Qualiopi",
+        nameEn: "Williams — Axion-IA.com founder, Qualiopi-certified provider",
         altFr:
-          "Williams, fondateur d'Axion-IA — engage la démarche qualité Qualiopi et garantit le sérieux des formations IA proposées aux entreprises françaises.",
+          "Williams, fondateur d'Axion-IA.com — engage la démarche qualité Qualiopi et garantit le sérieux des formations IA proposées aux entreprises françaises.",
         altEn:
-          "Williams, Axion-IA founder — drives the Qualiopi quality approach and guarantees the seriousness of the AI trainings offered to French companies.",
+          "Williams, Axion-IA.com founder — drives the Qualiopi quality approach and guarantees the seriousness of the AI trainings offered to French companies.",
         width: 2048,
         height: 2048,
         slot: "portrait",
@@ -687,35 +687,35 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
     images: [
       {
         src: "/illustrations/home-bandeau-team.avif",
-        nameFr: "Équipe Axion-IA — audit IA stratégique pour entreprises",
-        nameEn: "Axion-IA team — strategic AI audit for companies",
+        nameFr: "Équipe Axion-IA.com — audit IA stratégique pour entreprises",
+        nameEn: "Axion-IA.com team — strategic AI audit for companies",
         altFr:
           "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
         altEn:
-          "Axion-IA team in AI audit scoping session — French operational AI consultancy for SMEs, mid-caps and large enterprises. On-site, Targeted, Strategic SME and mid-cap audits.",
+          "Axion-IA.com team in AI audit scoping session — French operational AI consultancy for SMEs, mid-caps and large enterprises. On-site, Targeted, Strategic SME and mid-cap audits.",
         width: 1961,
         height: 802,
         representativeOfPage: true,
       },
       {
         src: "/illustrations/home-founder-william.avif",
-        nameFr: "Williams — Fondateur Axion-IA et auditeur IA",
-        nameEn: "Williams — Axion-IA founder and AI auditor",
+        nameFr: "Williams — Fondateur Axion-IA.com et auditeur IA",
+        nameEn: "Williams — Axion-IA.com founder and AI auditor",
         altFr:
-          "Portrait de Williams Jullin, fondateur d'Axion-IA : cheveux gris, veste beige, feuillage vert en arrière-plan",
+          "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan",
         altEn:
-          "Portrait of Williams, Axion-IA founder. Personally conducts strategic AI audits for French SME, mid-cap and large enterprise executives — AI mapping, quantified ROI, 6-12 month roadmap.",
+          "Portrait of Williams, Axion-IA.com founder. Personally conducts strategic AI audits for French SME, mid-cap and large enterprise executives — AI mapping, quantified ROI, 6-12 month roadmap.",
         width: 800,
         height: 1000,
       },
       {
         src: "/illustrations/methodologie-audit-ia-8-etapes-v5.webp",
-        nameFr: "Méthodologie d'audit IA Axion-IA en 8 étapes",
-        nameEn: "Axion-IA AI audit methodology in 8 steps",
+        nameFr: "Méthodologie d'audit IA Axion-IA.com en 8 étapes",
+        nameEn: "Axion-IA.com AI audit methodology in 8 steps",
         altFr:
           "Infographie « Un audit IA rigoureux, en 8 étapes » : du cadrage de la mission à l'adoption dans la durée",
         altEn:
-          "Axion-IA AI audit methodology in 8 illustrated steps: scoping, business interviews, consolidation and analysis, option filtering, evaluation and costed recommendations (ROI), read-out and roadmap, implementation, adoption and long-term steering — each step with its deliverable.",
+          "Axion-IA.com AI audit methodology in 8 illustrated steps: scoping, business interviews, consolidation and analysis, option filtering, evaluation and costed recommendations (ROI), read-out and roadmap, implementation, adoption and long-term steering — each step with its deliverable.",
         width: 1983,
         height: 793,
       },
@@ -727,7 +727,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         altFr:
           "Infographie « À qui s'adressent nos audits ? » : TPE et artisans, PME, ETI et grandes entreprises, avec la durée de chacun",
         altEn:
-          "Axion-IA enterprise AI audit by company size: small businesses, artisans and retailers (1 on-site day), SMEs (2 days to several weeks), mid-caps and large enterprises (multi-site) — duration, price and scope tailored to each profile.",
+          "Axion-IA.com enterprise AI audit by company size: small businesses, artisans and retailers (1 on-site day), SMEs (2 days to several weeks), mid-caps and large enterprises (multi-site) — duration, price and scope tailored to each profile.",
         width: 1536,
         height: 1024,
       },
@@ -739,24 +739,24 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
     images: [
       {
         src: "/illustrations/home-bandeau-team.avif",
-        nameFr: "Équipe Axion-IA — agents IA autonomes pour entreprises",
-        nameEn: "Axion-IA team — autonomous AI agents for companies",
+        nameFr: "Équipe Axion-IA.com — agents IA autonomes pour entreprises",
+        nameEn: "Axion-IA.com team — autonomous AI agents for companies",
         altFr:
           "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
         altEn:
-          "Axion-IA team designs and deploys autonomous AI agents for small businesses, SMEs and mid-caps — multi-step workflows, tool use, long memory, human oversight, LangGraph and CrewAI orchestration.",
+          "Axion-IA.com team designs and deploys autonomous AI agents for small businesses, SMEs and mid-caps — multi-step workflows, tool use, long memory, human oversight, LangGraph and CrewAI orchestration.",
         width: 1961,
         height: 802,
         representativeOfPage: true,
       },
       {
         src: "/illustrations/home-founder-william.avif",
-        nameFr: "Williams — Fondateur Axion-IA, expert agents IA agentiques",
-        nameEn: "Williams — Axion-IA founder, agentic AI expert",
+        nameFr: "Williams — Fondateur Axion-IA.com, expert agents IA agentiques",
+        nameEn: "Williams — Axion-IA.com founder, agentic AI expert",
         altFr:
-          "Portrait de Williams Jullin, fondateur d'Axion-IA. Illustration de la page sur les agents IA.",
+          "Portrait de Williams Jullin, fondateur d'Axion-IA.com. Illustration de la page sur les agents IA.",
         altEn:
-          "Portrait of Williams, Axion-IA founder. Personally drives agentic AI projects for small business and SME executives — framework choice, orchestration, guardrails, secure production deployment.",
+          "Portrait of Williams, Axion-IA.com founder. Personally drives agentic AI projects for small business and SME executives — framework choice, orchestration, guardrails, secure production deployment.",
         width: 800,
         height: 1000,
       },
@@ -768,24 +768,24 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
     images: [
       {
         src: "/illustrations/implementation-piliers-axion-ia.webp",
-        nameFr: "Les 4 piliers de l'implémentation IA Axion-IA",
-        nameEn: "The 4 pillars of Axion-IA AI implementation",
+        nameFr: "Les 4 piliers de l'implémentation IA Axion-IA.com",
+        nameEn: "The 4 pillars of Axion-IA.com AI implementation",
         altFr:
           "Quatre cartes sombres présentant les piliers de l'implémentation : implémentation, agents, intégration native, performance",
         altEn:
-          "The 4 pillars of Axion-IA AI implementation: Implementation (from strategy to reality), AI agents (your intelligent coworkers), Native integration (into your ecosystem) and Performance (measurable, lasting, real).",
+          "The 4 pillars of Axion-IA.com AI implementation: Implementation (from strategy to reality), AI agents (your intelligent coworkers), Native integration (into your ecosystem) and Performance (measurable, lasting, real).",
         width: 1600,
         height: 484,
         representativeOfPage: true,
       },
       {
         src: "/illustrations/william-fondateur-axion-ia.webp",
-        nameFr: "Williams — Fondateur & CEO Axion-IA",
-        nameEn: "Williams — Founder & CEO Axion-IA",
+        nameFr: "Williams — Fondateur & CEO Axion-IA.com",
+        nameEn: "Williams — Founder & CEO Axion-IA.com",
         altFr:
-          "Williams Jullin, fondateur d'Axion-IA, en chemise bleu clair, accoudé à un muret de pierre devant des arbustes fleuris",
+          "Williams Jullin, fondateur d'Axion-IA.com, en chemise bleu clair, accoudé à un muret de pierre devant des arbustes fleuris",
         altEn:
-          "Portrait of Williams, Axion-IA founder and CEO — drives AI implementations (AI agents, automations, RAG, CRM/ERP integrations) with technical rigour and a direct, human relationship.",
+          "Portrait of Williams, Axion-IA.com founder and CEO — drives AI implementations (AI agents, automations, RAG, CRM/ERP integrations) with technical rigour and a direct, human relationship.",
         width: 1000,
         height: 1000,
       },
@@ -797,24 +797,24 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
     images: [
       {
         src: "/illustrations/home-bandeau-team.avif",
-        nameFr: "Équipe Axion-IA — IA sur-mesure intégrée dans le SI entreprise",
-        nameEn: "Axion-IA team — custom AI integrated into the enterprise IT system",
+        nameFr: "Équipe Axion-IA.com — IA sur-mesure intégrée dans le SI entreprise",
+        nameEn: "Axion-IA.com team — custom AI integrated into the enterprise IT system",
         altFr:
           "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
         altEn:
-          "Axion-IA team designs and deploys custom AI solutions for French small businesses, SMEs and mid-caps — architecture, fine-tuning, business RAG, IT integration, sovereign hosting, simplified MLOps.",
+          "Axion-IA.com team designs and deploys custom AI solutions for French small businesses, SMEs and mid-caps — architecture, fine-tuning, business RAG, IT integration, sovereign hosting, simplified MLOps.",
         width: 1961,
         height: 802,
         representativeOfPage: true,
       },
       {
         src: "/illustrations/home-founder-william.avif",
-        nameFr: "Williams — Fondateur Axion-IA, expert IA sur-mesure",
-        nameEn: "Williams — Axion-IA founder, custom AI expert",
+        nameFr: "Williams — Fondateur Axion-IA.com, expert IA sur-mesure",
+        nameEn: "Williams — Axion-IA.com founder, custom AI expert",
         altFr:
-          "Portrait de Williams Jullin, fondateur d'Axion-IA. Illustration de la page sur l'IA sur mesure.",
+          "Portrait de Williams Jullin, fondateur d'Axion-IA.com. Illustration de la page sur l'IA sur mesure.",
         altEn:
-          "Portrait of Williams, Axion-IA founder. Personally drives custom AI projects for small business and SME executives — business scoping, architecture choice, secure production deployment.",
+          "Portrait of Williams, Axion-IA.com founder. Personally drives custom AI projects for small business and SME executives — business scoping, architecture choice, secure production deployment.",
         width: 800,
         height: 1000,
       },
@@ -826,24 +826,24 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
     images: [
       {
         src: "/illustrations/home-bandeau-team.avif",
-        nameFr: "Équipe Axion-IA — automatisation des processus métier par IA",
-        nameEn: "Axion-IA team — AI-driven business process automation",
+        nameFr: "Équipe Axion-IA.com — automatisation des processus métier par IA",
+        nameEn: "Axion-IA.com team — AI-driven business process automation",
         altFr:
           "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
         altEn:
-          "Axion-IA team designs and deploys AI-driven business process automations for small businesses, SMEs and mid-caps — quoting, invoicing, support, HR, procurement, supply chain, with human guardrails and observability.",
+          "Axion-IA.com team designs and deploys AI-driven business process automations for small businesses, SMEs and mid-caps — quoting, invoicing, support, HR, procurement, supply chain, with human guardrails and observability.",
         width: 1961,
         height: 802,
         representativeOfPage: true,
       },
       {
         src: "/illustrations/home-founder-william.avif",
-        nameFr: "Williams — Fondateur Axion-IA, expert automatisation processus IA",
-        nameEn: "Williams — Axion-IA founder, AI process automation expert",
+        nameFr: "Williams — Fondateur Axion-IA.com, expert automatisation processus IA",
+        nameEn: "Williams — Axion-IA.com founder, AI process automation expert",
         altFr:
-          "Portrait de Williams Jullin, fondateur d'Axion-IA. Illustration de la page sur l'automatisation des processus.",
+          "Portrait de Williams Jullin, fondateur d'Axion-IA.com. Illustration de la page sur l'automatisation des processus.",
         altEn:
-          "Portrait of Williams, Axion-IA founder. Personally drives AI process automation projects for small business and SME executives — flow mapping, step-by-step ROI, change management.",
+          "Portrait of Williams, Axion-IA.com founder. Personally drives AI process automation projects for small business and SME executives — flow mapping, step-by-step ROI, change management.",
         width: 800,
         height: 1000,
       },
@@ -855,24 +855,24 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
     images: [
       {
         src: "/illustrations/home-bandeau-team.avif",
-        nameFr: "Équipe Axion-IA — structuration des données pour IA",
-        nameEn: "Axion-IA team — data structuring for AI",
+        nameFr: "Équipe Axion-IA.com — structuration des données pour IA",
+        nameEn: "Axion-IA.com team — data structuring for AI",
         altFr:
           "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
         altEn:
-          "Axion-IA team structures data for French small businesses, SMEs and mid-caps to make it AI-ready — collection, cleaning, normalization, taxonomy, governance, documented quality.",
+          "Axion-IA.com team structures data for French small businesses, SMEs and mid-caps to make it AI-ready — collection, cleaning, normalization, taxonomy, governance, documented quality.",
         width: 1961,
         height: 802,
         representativeOfPage: true,
       },
       {
         src: "/illustrations/home-founder-william.avif",
-        nameFr: "Williams — Fondateur Axion-IA, expert structuration données IA",
-        nameEn: "Williams — Axion-IA founder, AI data structuring expert",
+        nameFr: "Williams — Fondateur Axion-IA.com, expert structuration données IA",
+        nameEn: "Williams — Axion-IA.com founder, AI data structuring expert",
         altFr:
-          "Portrait de Williams Jullin, fondateur d'Axion-IA. Illustration de la page sur la structuration des données.",
+          "Portrait de Williams Jullin, fondateur d'Axion-IA.com. Illustration de la page sur la structuration des données.",
         altEn:
-          "Portrait of Williams, Axion-IA founder. Personally drives AI data structuring projects for small business and SME executives — data audit, modeling, governance, progressive quality improvement.",
+          "Portrait of Williams, Axion-IA.com founder. Personally drives AI data structuring projects for small business and SME executives — data audit, modeling, governance, progressive quality improvement.",
         width: 800,
         height: 1000,
       },
@@ -884,12 +884,12 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
     images: [
       {
         src: "/illustrations/william-fondateur-formateur-ia-axion-ia.png",
-        nameFr: "Williams — Fondateur Axion-IA et coach IA 1-to-1",
-        nameEn: "Williams — Axion-IA founder and 1-to-1 AI coach",
+        nameFr: "Williams — Fondateur Axion-IA.com et coach IA 1-to-1",
+        nameEn: "Williams — Axion-IA.com founder and 1-to-1 AI coach",
         altFr:
-          "Williams Jullin, fondateur d'Axion-IA, assis sur un muret de pierre en chemise vert sauge, devant un bâtiment en pierres",
+          "Williams Jullin, fondateur d'Axion-IA.com, assis sur un muret de pierre en chemise vert sauge, devant un bâtiment en pierres",
         altEn:
-          "Portrait of Williams, Axion-IA founder and individual AI coach. Coaches executives and key team members (admin, accounting, purchasing…) one-on-one to save time with AI, across France.",
+          "Portrait of Williams, Axion-IA.com founder and individual AI coach. Coaches executives and key team members (admin, accounting, purchasing…) one-on-one to save time with AI, across France.",
         width: 800,
         height: 1000,
         representativeOfPage: true,
@@ -902,24 +902,24 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
     images: [
       {
         src: "/illustrations/home-bandeau-team.avif",
-        nameFr: "Équipe Axion-IA — intégration IA dans vos outils no-code existants",
-        nameEn: "Axion-IA team — AI integration into your existing no-code tools",
+        nameFr: "Équipe Axion-IA.com — intégration IA dans vos outils no-code existants",
+        nameEn: "Axion-IA.com team — AI integration into your existing no-code tools",
         altFr:
           "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
         altEn:
-          "Axion-IA team integrates AI into your existing no-code tools (n8n, Make, Zapier, Bubble, Airtable) for small businesses and SMEs — on client request only, our default approach is sovereign custom code.",
+          "Axion-IA.com team integrates AI into your existing no-code tools (n8n, Make, Zapier, Bubble, Airtable) for small businesses and SMEs — on client request only, our default approach is sovereign custom code.",
         width: 1961,
         height: 802,
         representativeOfPage: true,
       },
       {
         src: "/illustrations/home-founder-william.avif",
-        nameFr: "Williams — Fondateur Axion-IA",
-        nameEn: "Williams — Axion-IA founder",
+        nameFr: "Williams — Fondateur Axion-IA.com",
+        nameEn: "Williams — Axion-IA.com founder",
         altFr:
-          "Portrait de Williams Jullin, fondateur d'Axion-IA : cheveux gris, veste beige, feuillage vert en arrière-plan",
+          "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan",
         altEn:
-          "Portrait of Williams, Axion-IA founder. Drives AI integration projects into your existing no-code tools for small business and SME executives — analysis of existing setup, flow design, autonomy transfer to teams.",
+          "Portrait of Williams, Axion-IA.com founder. Drives AI integration projects into your existing no-code tools for small business and SME executives — analysis of existing setup, flow design, autonomy transfer to teams.",
         width: 800,
         height: 1000,
       },
@@ -931,24 +931,24 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
     images: [
       {
         src: "/illustrations/home-bandeau-team.avif",
-        nameFr: "Équipe Axion-IA — intégrations API IA dans le SI entreprise",
-        nameEn: "Axion-IA team — API AI integrations in the enterprise IT system",
+        nameFr: "Équipe Axion-IA.com — intégrations API IA dans le SI entreprise",
+        nameEn: "Axion-IA.com team — API AI integrations in the enterprise IT system",
         altFr:
           "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
         altEn:
-          "Axion-IA team designs and deploys API AI integrations for French small businesses, SMEs and mid-caps — connectors to LLMs (OpenAI, Anthropic, Mistral), webhooks, queues, observability, security.",
+          "Axion-IA.com team designs and deploys API AI integrations for French small businesses, SMEs and mid-caps — connectors to LLMs (OpenAI, Anthropic, Mistral), webhooks, queues, observability, security.",
         width: 1961,
         height: 802,
         representativeOfPage: true,
       },
       {
         src: "/illustrations/home-founder-william.avif",
-        nameFr: "Williams — Fondateur Axion-IA, expert intégrations API IA",
-        nameEn: "Williams — Axion-IA founder, API AI integrations expert",
+        nameFr: "Williams — Fondateur Axion-IA.com, expert intégrations API IA",
+        nameEn: "Williams — Axion-IA.com founder, API AI integrations expert",
         altFr:
-          "Portrait de Williams Jullin, fondateur d'Axion-IA. Illustration de la page sur les intégrations par API.",
+          "Portrait de Williams Jullin, fondateur d'Axion-IA.com. Illustration de la page sur les intégrations par API.",
         altEn:
-          "Portrait of Williams, Axion-IA founder. Personally drives API AI integration projects for small business and SME executives — architecture, security, LLM cost monitoring, fallbacks and guardrails.",
+          "Portrait of Williams, Axion-IA.com founder. Personally drives API AI integration projects for small business and SME executives — architecture, security, LLM cost monitoring, fallbacks and guardrails.",
         width: 800,
         height: 1000,
       },
@@ -960,24 +960,24 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
     images: [
       {
         src: "/illustrations/home-bandeau-team.avif",
-        nameFr: "Équipe Axion-IA — traitement de documents par IA",
-        nameEn: "Axion-IA team — AI document processing",
+        nameFr: "Équipe Axion-IA.com — traitement de documents par IA",
+        nameEn: "Axion-IA.com team — AI document processing",
         altFr:
           "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
         altEn:
-          "Axion-IA team designs and deploys AI document processing pipelines for small businesses, SMEs and mid-caps — OCR, structured extraction, classification, summarization, RAG on PDFs, contracts, invoices, mail.",
+          "Axion-IA.com team designs and deploys AI document processing pipelines for small businesses, SMEs and mid-caps — OCR, structured extraction, classification, summarization, RAG on PDFs, contracts, invoices, mail.",
         width: 1961,
         height: 802,
         representativeOfPage: true,
       },
       {
         src: "/illustrations/home-founder-william.avif",
-        nameFr: "Williams — Fondateur Axion-IA, expert traitement documents IA",
-        nameEn: "Williams — Axion-IA founder, AI document processing expert",
+        nameFr: "Williams — Fondateur Axion-IA.com, expert traitement documents IA",
+        nameEn: "Williams — Axion-IA.com founder, AI document processing expert",
         altFr:
-          "Portrait de Williams Jullin, fondateur d'Axion-IA. Illustration de la page sur le traitement de documents.",
+          "Portrait de Williams Jullin, fondateur d'Axion-IA.com. Illustration de la page sur le traitement de documents.",
         altEn:
-          "Portrait of Williams, Axion-IA founder. Personally drives AI document processing projects for small business and SME executives — architecture, multimodal LLM selection, extraction quality, human oversight.",
+          "Portrait of Williams, Axion-IA.com founder. Personally drives AI document processing projects for small business and SME executives — architecture, multimodal LLM selection, extraction quality, human oversight.",
         width: 800,
         height: 1000,
       },
@@ -989,24 +989,24 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
     images: [
       {
         src: "/illustrations/home-bandeau-team.avif",
-        nameFr: "Équipe Axion-IA — intégration IA dans CRM et ERP entreprise",
-        nameEn: "Axion-IA team — AI integration in CRM and ERP systems",
+        nameFr: "Équipe Axion-IA.com — intégration IA dans CRM et ERP entreprise",
+        nameEn: "Axion-IA.com team — AI integration in CRM and ERP systems",
         altFr:
           "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
         altEn:
-          "Axion-IA team integrates AI into CRM and ERP systems for French small businesses, SMEs and mid-caps — HubSpot, Salesforce, Pipedrive, Odoo, Sage, Cegid, lead scoring, enrichment, business automation.",
+          "Axion-IA.com team integrates AI into CRM and ERP systems for French small businesses, SMEs and mid-caps — HubSpot, Salesforce, Pipedrive, Odoo, Sage, Cegid, lead scoring, enrichment, business automation.",
         width: 1961,
         height: 802,
         representativeOfPage: true,
       },
       {
         src: "/illustrations/home-founder-william.avif",
-        nameFr: "Williams — Fondateur Axion-IA, expert intégration IA CRM/ERP",
-        nameEn: "Williams — Axion-IA founder, CRM/ERP AI integration expert",
+        nameFr: "Williams — Fondateur Axion-IA.com, expert intégration IA CRM/ERP",
+        nameEn: "Williams — Axion-IA.com founder, CRM/ERP AI integration expert",
         altFr:
-          "Portrait de Williams Jullin, fondateur d'Axion-IA. Illustration de la page sur l'intégration CRM et ERP.",
+          "Portrait de Williams Jullin, fondateur d'Axion-IA.com. Illustration de la page sur l'intégration CRM et ERP.",
         altEn:
-          "Portrait of Williams, Axion-IA founder. Personally drives CRM and ERP AI integration projects for small business and SME executives — connectors, data mapping, quality oversight, commercial ROI.",
+          "Portrait of Williams, Axion-IA.com founder. Personally drives CRM and ERP AI integration projects for small business and SME executives — connectors, data mapping, quality oversight, commercial ROI.",
         width: 800,
         height: 1000,
       },
@@ -1018,24 +1018,24 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
     images: [
       {
         src: "/illustrations/home-bandeau-team.avif",
-        nameFr: "Équipe Axion-IA — chatbots IA conversationnels pour entreprises",
-        nameEn: "Axion-IA team — conversational AI chatbots for companies",
+        nameFr: "Équipe Axion-IA.com — chatbots IA conversationnels pour entreprises",
+        nameEn: "Axion-IA.com team — conversational AI chatbots for companies",
         altFr:
           "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
         altEn:
-          "Axion-IA team designs and deploys conversational AI chatbots for French small businesses, SMEs and mid-caps — RAG assistants, automated customer support, smart FAQ, website and messaging integrations.",
+          "Axion-IA.com team designs and deploys conversational AI chatbots for French small businesses, SMEs and mid-caps — RAG assistants, automated customer support, smart FAQ, website and messaging integrations.",
         width: 1961,
         height: 802,
         representativeOfPage: true,
       },
       {
         src: "/illustrations/home-founder-william.avif",
-        nameFr: "Williams — Fondateur Axion-IA, expert chatbots IA",
-        nameEn: "Williams — Axion-IA founder, AI chatbots expert",
+        nameFr: "Williams — Fondateur Axion-IA.com, expert chatbots IA",
+        nameEn: "Williams — Axion-IA.com founder, AI chatbots expert",
         altFr:
-          "Portrait de Williams Jullin, fondateur d'Axion-IA. Illustration de la page sur les chatbots.",
+          "Portrait de Williams Jullin, fondateur d'Axion-IA.com. Illustration de la page sur les chatbots.",
         altEn:
-          "Portrait of Williams, Axion-IA founder. Personally drives conversational AI chatbot projects for small business and SME executives — LLM selection, knowledge base, guardrails, production deployment.",
+          "Portrait of Williams, Axion-IA.com founder. Personally drives conversational AI chatbot projects for small business and SME executives — LLM selection, knowledge base, guardrails, production deployment.",
         width: 800,
         height: 1000,
       },
@@ -1047,24 +1047,24 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
     images: [
       {
         src: "/illustrations/home-bandeau-team.avif",
-        nameFr: "Équipe Axion-IA — audit IA ciblé sur 1 département PME",
-        nameEn: "Axion-IA team — Targeted AI audit on 1 SME department",
+        nameFr: "Équipe Axion-IA.com — audit IA ciblé sur 1 département PME",
+        nameEn: "Axion-IA.com team — Targeted AI audit on 1 SME department",
         altFr:
           "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
         altEn:
-          "Axion-IA team in Targeted AI audit assignment — French operational AI consultancy specialized in AI diagnosis of a specific department (sales, HR, finance, operations) for small businesses and SMEs.",
+          "Axion-IA.com team in Targeted AI audit assignment — French operational AI consultancy specialized in AI diagnosis of a specific department (sales, HR, finance, operations) for small businesses and SMEs.",
         width: 1961,
         height: 802,
         representativeOfPage: true,
       },
       {
         src: "/illustrations/home-founder-william.avif",
-        nameFr: "Williams — Fondateur Axion-IA, auditeur IA ciblé",
-        nameEn: "Williams — Axion-IA founder, Targeted AI auditor",
+        nameFr: "Williams — Fondateur Axion-IA.com, auditeur IA ciblé",
+        nameEn: "Williams — Axion-IA.com founder, Targeted AI auditor",
         altFr:
-          "Portrait de Williams Jullin, fondateur d'Axion-IA : cheveux gris, veste beige, feuillage vert en arrière-plan",
+          "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan",
         altEn:
-          "Portrait of Williams, Axion-IA founder. Personally conducts Targeted AI audits for small business and SME executives — department-by-department diagnosis, quantified use cases, 90-day action plan.",
+          "Portrait of Williams, Axion-IA.com founder. Personally conducts Targeted AI audits for small business and SME executives — department-by-department diagnosis, quantified use cases, 90-day action plan.",
         width: 800,
         height: 1000,
       },
@@ -1076,24 +1076,24 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
     images: [
       {
         src: "/illustrations/home-bandeau-team.avif",
-        nameFr: "Équipe Axion-IA — audit Flash IA TPE et PME",
-        nameEn: "Axion-IA team — Flash AI audit for small businesses and SMEs",
+        nameFr: "Équipe Axion-IA.com — audit Flash IA TPE et PME",
+        nameEn: "Axion-IA.com team — Flash AI audit for small businesses and SMEs",
         altFr:
           "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
         altEn:
-          "Axion-IA team in an on-site AI audit session — French operational AI consultancy supporting small businesses, artisans and retailers in one full day on site, AI mapping, quick ROI.",
+          "Axion-IA.com team in an on-site AI audit session — French operational AI consultancy supporting small businesses, artisans and retailers in one full day on site, AI mapping, quick ROI.",
         width: 1961,
         height: 802,
         representativeOfPage: true,
       },
       {
         src: "/illustrations/home-founder-william.avif",
-        nameFr: "Williams — Fondateur Axion-IA, auditeur Flash IA",
-        nameEn: "Williams — Axion-IA founder, Flash AI auditor",
+        nameFr: "Williams — Fondateur Axion-IA.com, auditeur Flash IA",
+        nameEn: "Williams — Axion-IA.com founder, Flash AI auditor",
         altFr:
-          "Portrait de Williams Jullin, fondateur d'Axion-IA : cheveux gris, veste beige, feuillage vert en arrière-plan",
+          "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan",
         altEn:
-          "Portrait of Williams, Axion-IA founder. Personally conducts Flash AI audits for small business and SME executives — accelerated diagnosis, AI use case prioritization, actionable recommendations.",
+          "Portrait of Williams, Axion-IA.com founder. Personally conducts Flash AI audits for small business and SME executives — accelerated diagnosis, AI use case prioritization, actionable recommendations.",
         width: 800,
         height: 1000,
       },
@@ -1105,24 +1105,24 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
     images: [
       {
         src: "/illustrations/home-bandeau-team.avif",
-        nameFr: "Équipe Axion-IA — audit stratégique IA PME multi-départements",
-        nameEn: "Axion-IA team — SME strategic AI audit across departments",
+        nameFr: "Équipe Axion-IA.com — audit stratégique IA PME multi-départements",
+        nameEn: "Axion-IA.com team — SME strategic AI audit across departments",
         altFr:
           "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
         altEn:
-          "Axion-IA team in SME strategic AI audit assignment — French operational AI consultancy supporting SMEs (10-250 employees) with exhaustive AI mapping, quantified ROI and 6-12 month roadmap.",
+          "Axion-IA.com team in SME strategic AI audit assignment — French operational AI consultancy supporting SMEs (10-250 employees) with exhaustive AI mapping, quantified ROI and 6-12 month roadmap.",
         width: 1961,
         height: 802,
         representativeOfPage: true,
       },
       {
         src: "/illustrations/home-founder-william.avif",
-        nameFr: "Williams — Fondateur Axion-IA, auditeur stratégique IA PME",
-        nameEn: "Williams — Axion-IA founder, SME strategic AI auditor",
+        nameFr: "Williams — Fondateur Axion-IA.com, auditeur stratégique IA PME",
+        nameEn: "Williams — Axion-IA.com founder, SME strategic AI auditor",
         altFr:
-          "Portrait de Williams Jullin, fondateur d'Axion-IA : cheveux gris, veste beige, feuillage vert en arrière-plan",
+          "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan",
         altEn:
-          "Portrait of Williams, Axion-IA founder. Personally conducts strategic AI audits for SME executives — enterprise AI vision, governance, value-driven use case prioritization, 6-12 month implementation plan.",
+          "Portrait of Williams, Axion-IA.com founder. Personally conducts strategic AI audits for SME executives — enterprise AI vision, governance, value-driven use case prioritization, 6-12 month implementation plan.",
         width: 800,
         height: 1000,
       },
@@ -1134,24 +1134,24 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
     images: [
       {
         src: "/illustrations/home-bandeau-team.avif",
-        nameFr: "Équipe Axion-IA — audit stratégique IA ETI multi-BU",
-        nameEn: "Axion-IA team — mid-cap strategic AI audit, multi-BU",
+        nameFr: "Équipe Axion-IA.com — audit stratégique IA ETI multi-BU",
+        nameEn: "Axion-IA.com team — mid-cap strategic AI audit, multi-BU",
         altFr:
           "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
         altEn:
-          "Axion-IA team in mid-cap strategic AI audit assignment — French operational AI consultancy for mid-cap enterprises (250+ employees, multi-BU), with AI governance, cross-function mapping and executive roadmap.",
+          "Axion-IA.com team in mid-cap strategic AI audit assignment — French operational AI consultancy for mid-cap enterprises (250+ employees, multi-BU), with AI governance, cross-function mapping and executive roadmap.",
         width: 1961,
         height: 802,
         representativeOfPage: true,
       },
       {
         src: "/illustrations/home-founder-william.avif",
-        nameFr: "Williams — Fondateur Axion-IA, auditeur stratégique IA ETI",
-        nameEn: "Williams — Axion-IA founder, mid-cap strategic AI auditor",
+        nameFr: "Williams — Fondateur Axion-IA.com, auditeur stratégique IA ETI",
+        nameEn: "Williams — Axion-IA.com founder, mid-cap strategic AI auditor",
         altFr:
-          "Portrait de Williams Jullin, fondateur d'Axion-IA : cheveux gris, veste beige, feuillage vert en arrière-plan",
+          "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan",
         altEn:
-          "Portrait of Williams, Axion-IA founder. Personally conducts mid-cap strategic AI audits — executive committee interviews, multi-BU AI governance, AI Act compliance, multi-year strategic AI plan.",
+          "Portrait of Williams, Axion-IA.com founder. Personally conducts mid-cap strategic AI audits — executive committee interviews, multi-BU AI governance, AI Act compliance, multi-year strategic AI plan.",
         width: 800,
         height: 1000,
       },
@@ -1163,24 +1163,24 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
     images: [
       {
         src: "/illustrations/home-bandeau-team.avif",
-        nameFr: "Équipe Axion-IA — création sites web et SaaS native IA",
-        nameEn: "Axion-IA team — AI-native websites and SaaS",
+        nameFr: "Équipe Axion-IA.com — création sites web et SaaS native IA",
+        nameEn: "Axion-IA.com team — AI-native websites and SaaS",
         altFr:
           "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
         altEn:
-          "Axion-IA team designing AI-augmented website — showcase sites, business SaaS, B2B platforms with integrated conversational agents for French SMEs, mid-caps and large enterprises.",
+          "Axion-IA.com team designing AI-augmented website — showcase sites, business SaaS, B2B platforms with integrated conversational agents for French SMEs, mid-caps and large enterprises.",
         width: 1961,
         height: 802,
         representativeOfPage: true,
       },
       {
         src: "/illustrations/home-founder-william.avif",
-        nameFr: "Williams — Fondateur Axion-IA et architecte sites web IA",
-        nameEn: "Williams — Axion-IA founder and AI website architect",
+        nameFr: "Williams — Fondateur Axion-IA.com et architecte sites web IA",
+        nameEn: "Williams — Axion-IA.com founder and AI website architect",
         altFr:
-          "Portrait de Williams Jullin, fondateur d'Axion-IA : cheveux gris, veste beige, feuillage vert en arrière-plan",
+          "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan",
         altEn:
-          "Portrait of Williams, Axion-IA founder. Drives AI-augmented website and AI-native SaaS creation for French SME, mid-cap and large enterprise executives — conversational agents, AI recommendations, business automations.",
+          "Portrait of Williams, Axion-IA.com founder. Drives AI-augmented website and AI-native SaaS creation for French SME, mid-cap and large enterprise executives — conversational agents, AI recommendations, business automations.",
         width: 800,
         height: 1000,
       },
@@ -1192,24 +1192,24 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
     images: [
       {
         src: "/illustrations/home-bandeau-team.avif",
-        nameFr: "Équipe Axion-IA — coaching IA individuel sur-mesure",
-        nameEn: "Axion-IA team — bespoke individual AI coaching",
+        nameFr: "Équipe Axion-IA.com — coaching IA individuel sur-mesure",
+        nameEn: "Axion-IA.com team — bespoke individual AI coaching",
         altFr:
           "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
         altEn:
-          "Axion-IA team: 1-on-1 AI coaching for independents, managers and operational staff, built on their exact role and real tasks.",
+          "Axion-IA.com team: 1-on-1 AI coaching for independents, managers and operational staff, built on their exact role and real tasks.",
         width: 1961,
         height: 802,
         representativeOfPage: true,
       },
       {
         src: "/illustrations/home-founder-william.avif",
-        nameFr: "Williams — Fondateur Axion-IA, coach IA individuel",
-        nameEn: "Williams — Axion-IA founder, individual AI coach",
+        nameFr: "Williams — Fondateur Axion-IA.com, coach IA individuel",
+        nameEn: "Williams — Axion-IA.com founder, individual AI coach",
         altFr:
-          "Portrait de Williams Jullin, fondateur d'Axion-IA : cheveux gris, veste beige, feuillage vert en arrière-plan",
+          "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan",
         altEn:
-          "Portrait of Williams, Axion-IA founder. Personally runs individual 1-on-1 AI coachings — 20-min framing video, bespoke journey by role, sessions invoiced per unit.",
+          "Portrait of Williams, Axion-IA.com founder. Personally runs individual 1-on-1 AI coachings — 20-min framing video, bespoke journey by role, sessions invoiced per unit.",
         width: 800,
         height: 1000,
       },
@@ -1221,24 +1221,25 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
     images: [
       {
         src: "/illustrations/home-bandeau-team.avif",
-        nameFr: "Équipe Axion-IA — accompagnement dirigeants TPE et PME",
-        nameEn: "Axion-IA team — small business and SME executive support",
+        nameFr: "Équipe Axion-IA.com — accompagnement dirigeants TPE et PME",
+        nameEn: "Axion-IA.com team — small business and SME executive support",
         altFr:
           "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
         altEn:
-          "Axion-IA team specialized in 1-on-1 support for French small business and SME executives — personalized framing, confidential AI methodology, report within 7 days.",
+          "Axion-IA.com team specialized in 1-on-1 support for French small business and SME executives — personalized framing, confidential AI methodology, report within 7 days.",
         width: 1961,
         height: 802,
         representativeOfPage: true,
       },
       {
         src: "/illustrations/home-founder-william.avif",
-        nameFr: "Williams — Fondateur Axion-IA, partenaire 1-to-1 des dirigeants TPE et PME",
-        nameEn: "Williams — Axion-IA founder, 1-on-1 partner for small business and SME executives",
+        nameFr: "Williams — Fondateur Axion-IA.com, partenaire 1-to-1 des dirigeants TPE et PME",
+        nameEn:
+          "Williams — Axion-IA.com founder, 1-on-1 partner for small business and SME executives",
         altFr:
-          "Portrait de Williams Jullin, fondateur d'Axion-IA : cheveux gris, veste beige, feuillage vert en arrière-plan",
+          "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan",
         altEn:
-          "Portrait of Williams, Axion-IA founder. Personally supports small business and SME executives in 1-on-1 on the 2 formats (strategic AI vision, Claude mastery). Total confidentiality.",
+          "Portrait of Williams, Axion-IA.com founder. Personally supports small business and SME executives in 1-on-1 on the 2 formats (strategic AI vision, Claude mastery). Total confidentiality.",
         width: 800,
         height: 1000,
       },
@@ -1255,75 +1256,75 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
     images: [
       {
         src: "/illustrations/home-hero-equipe.avif",
-        nameFr: "Une équipe au travail dans une PME — Axion-IA",
-        nameEn: "A team at work in a small business — Axion-IA",
+        nameFr: "Une équipe au travail dans une PME — Axion-IA.com",
+        nameEn: "A team at work in a small business — Axion-IA.com",
         altFr:
           "Une douzaine de personnes souriantes en pulls terracotta, réunies sur un canapé sous l'enseigne Axion-IA.com",
         altEn:
-          "Photo of the Axion-IA team wearing terracotta sweaters under the Axion-IA.com sign — Artificial intelligence at the service of humans.",
+          "Photo of the Axion-IA.com team wearing terracotta sweaters under the Axion-IA.com sign — Artificial intelligence at the service of humans.",
         width: 1536,
         height: 1024,
         slot: "hero",
       },
       homeManifestImage(
         "why-04-meme-expert",
-        "Un seul interlocuteur, de l'audit à la mise en place — Axion-IA",
-        "A single point of contact, from audit to implementation — Axion-IA",
+        "Un seul interlocuteur, de l'audit à la mise en place — Axion-IA.com",
+        "A single point of contact, from audit to implementation — Axion-IA.com",
       ),
       homeManifestImage(
         "why-05-votre-rythme",
-        "Le gain chiffré avant la mise en place — Axion-IA",
-        "The gain quantified before implementation — Axion-IA",
+        "Le gain chiffré avant la mise en place — Axion-IA.com",
+        "The gain quantified before implementation — Axion-IA.com",
       ),
       homeManifestImage(
         "why-01-aucun-intermediaire",
-        "Vos équipes formées sur leurs vrais dossiers — Axion-IA",
-        "Your teams trained on their own files — Axion-IA",
+        "Vos équipes formées sur leurs vrais dossiers — Axion-IA.com",
+        "Your teams trained on their own files — Axion-IA.com",
       ),
       homeManifestImage(
         "why-06-meme-exigence",
-        "Rien à installer : Axion-IA met en place pour vous",
-        "Nothing to install: Axion-IA sets it up for you",
+        "Rien à installer : Axion-IA.com met en place pour vous",
+        "Nothing to install: Axion-IA.com sets it up for you",
       ),
       homeManifestImage(
         "why-02-cinq-metiers",
-        "Rien ne part sans votre accord : l'IA prépare, vous validez — Axion-IA",
-        "Nothing goes out without your approval: AI prepares, you validate — Axion-IA",
+        "Rien ne part sans votre accord : l'IA prépare, vous validez — Axion-IA.com",
+        "Nothing goes out without your approval: AI prepares, you validate — Axion-IA.com",
       ),
       homeManifestImage(
         "why-03-couverture",
-        "Un prix unique pour une TPE comme pour une PME — Axion-IA",
-        "One single price for a micro-business or an SME — Axion-IA",
+        "Un prix unique pour une TPE comme pour une PME — Axion-IA.com",
+        "One single price for a micro-business or an SME — Axion-IA.com",
       ),
       homeManifestImage(
         "audience-01-tpe",
-        "IA pour les TPE — Axion-IA",
-        "AI for micro-businesses — Axion-IA",
+        "IA pour les TPE — Axion-IA.com",
+        "AI for micro-businesses — Axion-IA.com",
       ),
       homeManifestImage(
         "audience-02-pme",
-        "IA pour les PME — Axion-IA",
-        "AI for small and medium businesses — Axion-IA",
+        "IA pour les PME — Axion-IA.com",
+        "AI for small and medium businesses — Axion-IA.com",
       ),
       ...SECTEURS_ACCUEIL.map(([slug, libelle]) => ({
         src: `/illustrations/secteurs/${slug}.avif`,
         origin: "unsplash" as const,
-        nameFr: `${libelle} : l'IA en entreprise — Axion-IA`,
-        nameEn: `${libelle}: AI in business — Axion-IA`,
+        nameFr: `${libelle} : l'IA en entreprise — Axion-IA.com`,
+        nameEn: `${libelle}: AI in business — Axion-IA.com`,
         altFr: altSecteur(slug),
-        altEn: `Illustration of the « ${libelle} » sector, one of the business sectors supported by Axion-IA.`,
+        altEn: `Illustration of the « ${libelle} » sector, one of the business sectors supported by Axion-IA.com.`,
         width: 1600,
         height: 1000,
         slot: "grid" as const,
       })),
       {
         src: "/illustrations/home-founder-william.avif",
-        nameFr: "Williams Jullin, fondateur d'Axion-IA",
-        nameEn: "Williams Jullin, founder of Axion-IA",
+        nameFr: "Williams Jullin, fondateur d'Axion-IA.com",
+        nameEn: "Williams Jullin, founder of Axion-IA.com",
         altFr:
-          "Portrait de Williams Jullin, fondateur d'Axion-IA : cheveux gris, veste beige, feuillage vert en arrière-plan",
+          "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan",
         altEn:
-          "Portrait of Williams Jullin, founder of Axion-IA, generative AI trainer and consultant for small and medium businesses.",
+          "Portrait of Williams Jullin, founder of Axion-IA.com, generative AI trainer and consultant for small and medium businesses.",
         width: 2048,
         height: 2048,
         slot: "portrait",
@@ -1336,24 +1337,24 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
     images: [
       {
         src: "/illustrations/home-founder-william.avif",
-        nameFr: "Williams — Fondateur Axion-IA disponible pour interviews",
-        nameEn: "Williams — Axion-IA founder available for interviews",
+        nameFr: "Williams — Fondateur Axion-IA.com disponible pour interviews",
+        nameEn: "Williams — Axion-IA.com founder available for interviews",
         altFr:
-          "Portrait de Williams Jullin, fondateur d'Axion-IA : cheveux gris, veste beige, feuillage vert en arrière-plan",
+          "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan",
         altEn:
-          "High-resolution portrait of Williams, Axion-IA founder. Available for press interviews, podcasts, conferences on operational AI for French SMEs, mid-caps and large enterprises.",
+          "High-resolution portrait of Williams, Axion-IA.com founder. Available for press interviews, podcasts, conferences on operational AI for French SMEs, mid-caps and large enterprises.",
         width: 800,
         height: 1000,
         representativeOfPage: true,
       },
       {
         src: "/illustrations/home-bandeau-team.avif",
-        nameFr: "Équipe Axion-IA — press kit visuels cabinet IA",
-        nameEn: "Axion-IA team — AI consultancy press kit visuals",
+        nameFr: "Équipe Axion-IA.com — press kit visuels cabinet IA",
+        nameEn: "Axion-IA.com team — AI consultancy press kit visuals",
         altFr:
           "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
         altEn:
-          "Axion-IA team banner — French operational AI consultancy press kit visuals. 4 scenes: AI screen demo, sofa exchange, paired laptop session, smiling portrait.",
+          "Axion-IA.com team banner — French operational AI consultancy press kit visuals. 4 scenes: AI screen demo, sofa exchange, paired laptop session, smiling portrait.",
         width: 1961,
         height: 802,
       },
@@ -1371,12 +1372,12 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         src: "/illustrations/roi/hero.avif",
         // Photo Unsplash curée localement — droits au photographe (GEO-037).
         origin: "unsplash",
-        nameFr: "Simulateur de gains de temps IA — Axion-IA",
-        nameEn: "AI time-savings simulator — Axion-IA",
+        nameFr: "Simulateur de gains de temps IA — Axion-IA.com",
+        nameEn: "AI time-savings simulator — Axion-IA.com",
         altFr:
           "Horloge murale en bois au-dessus d'un bureau clair, avec une plante et une lampe blanche",
         altEn:
-          "Wall clock above a bright desk — symbolising the hours returned to the team by an Axion-IA AI training.",
+          "Wall clock above a bright desk — symbolising the hours returned to the team by an Axion-IA.com AI training.",
         width: 1600,
         height: 1000,
         representativeOfPage: true,
@@ -1386,8 +1387,8 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         src: "/illustrations/roi/banner.avif",
         // Photo Unsplash curée localement — droits au photographe (GEO-037).
         origin: "unsplash",
-        nameFr: "Équipe qui retrouve du temps grâce à l'IA — Axion-IA",
-        nameEn: "Team regaining time thanks to AI — Axion-IA",
+        nameFr: "Équipe qui retrouve du temps grâce à l'IA — Axion-IA.com",
+        nameEn: "Team regaining time thanks to AI — Axion-IA.com",
         altFr:
           "Plusieurs collègues discutent et rient devant leurs ordinateurs portables, autour d'une table dans un bureau lumineux",
         altEn:
@@ -1412,12 +1413,12 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
     images: [
       {
         src: "/illustrations/methodologie-demarche.avif",
-        nameFr: "Méthodologie Axion-IA — quatre temps, un livrable par étape",
-        nameEn: "Axion-IA methodology — four phases, one deliverable per step",
+        nameFr: "Méthodologie Axion-IA.com — quatre temps, un livrable par étape",
+        nameEn: "Axion-IA.com methodology — four phases, one deliverable per step",
         altFr:
           "Un homme et une femme discutent devant un tableau blanc couvert de notes, dans un bureau lumineux",
         altEn:
-          "A team working at a whiteboard covered with scoping notes, illustrating the four phases of the Axion-IA methodology.",
+          "A team working at a whiteboard covered with scoping notes, illustrating the four phases of the Axion-IA.com methodology.",
         width: 1600,
         height: 900,
         representativeOfPage: true,
@@ -1425,12 +1426,12 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
       },
       {
         src: "/illustrations/methodologie-terrain.avif",
-        nameFr: "La méthode Axion-IA se joue sur le terrain, chez le client",
-        nameEn: "The Axion-IA method plays out on the client's own ground",
+        nameFr: "La méthode Axion-IA.com se joue sur le terrain, chez le client",
+        nameEn: "The Axion-IA.com method plays out on the client's own ground",
         altFr:
           "Deux femmes assises côte à côte devant un grand écran d'ordinateur, l'une explique à l'autre",
         altEn:
-          "A consultant talking with two employees around a workstation: the Axion-IA method is applied to the company's real files.",
+          "A consultant talking with two employees around a workstation: the Axion-IA.com method is applied to the company's real files.",
         width: 1600,
         height: 900,
         slot: "inline",
@@ -1442,12 +1443,12 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
     images: [
       {
         src: "/illustrations/centre-aide-hero.avif",
-        nameFr: "Centre d'aide Axion-IA — les réponses rangées comme dans un manuel",
-        nameEn: "Axion-IA help centre — answers organised like a manual",
+        nameFr: "Centre d'aide Axion-IA.com — les réponses rangées comme dans un manuel",
+        nameEn: "Axion-IA.com help centre — answers organised like a manual",
         altFr:
           "Pièce aux étagères de bois garnies de livres et d'objets, avec une lampe allumée et un canapé en cuir rouge",
         altEn:
-          "Library shelves filled with books lit by daylight — image of the Axion-IA help centre.",
+          "Library shelves filled with books lit by daylight — image of the Axion-IA.com help centre.",
         width: 1600,
         height: 900,
         representativeOfPage: true,
@@ -1460,12 +1461,12 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
     images: [
       {
         src: "/illustrations/comparaisons-mid-1.avif",
-        nameFr: "Comparatifs IA Axion-IA — arbitrer entre ROI et complexité",
-        nameEn: "Axion-IA AI comparisons — weighing ROI against complexity",
+        nameFr: "Comparatifs IA Axion-IA.com — arbitrer entre ROI et complexité",
+        nameEn: "Axion-IA.com AI comparisons — weighing ROI against complexity",
         altFr:
           "Un homme en polo bordeaux dessine un schéma au feutre rouge sur un tableau blanc, dans une pièce claire",
         altEn:
-          "A consultant drawing a diagram in marker pen on a whiteboard — illustrating Axion-IA's AI comparisons.",
+          "A consultant drawing a diagram in marker pen on a whiteboard — illustrating Axion-IA.com's AI comparisons.",
         width: 1200,
         height: 1200,
         slot: "inline",
@@ -1477,12 +1478,12 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
     images: [
       {
         src: "/illustrations/stack-ia-closing.avif",
-        nameFr: "Stack IA Axion-IA — des outils rangés, prêts à servir",
-        nameEn: "Axion-IA AI stack — tools kept in order, ready to use",
+        nameFr: "Stack IA Axion-IA.com — des outils rangés, prêts à servir",
+        nameEn: "Axion-IA.com AI stack — tools kept in order, ready to use",
         altFr:
           "Mur d'atelier garni d'outils de menuisier : scies, rabots et ciseaux rangés sur des supports en bois",
         altEn:
-          "Tools arranged on a workshop bench, illustrating the operational AI stack proposed by Axion-IA.",
+          "Tools arranged on a workshop bench, illustrating the operational AI stack proposed by Axion-IA.com.",
         width: 1600,
         height: 900,
         slot: "inline",
@@ -1491,7 +1492,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
   },
   // Lot L1 (2026-09-25) — les deux photos Unsplash d'ambiance (bureau, livre
   // ouvert) sont retirées : la page montre désormais le GUIDE lui-même. Les
-  // fichiers sont tirés du rendu du PDF, produit par Axion-IA : `origin` par
+  // fichiers sont tirés du rendu du PDF, produit par Axion-IA.com : `origin` par
   // défaut (`own`). Alt et noms construits depuis `content/guide-ia-page.ts`,
   // que la page rend : ils ne peuvent pas diverger.
   {
@@ -1499,8 +1500,8 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
     images: [
       {
         src: COUVERTURE_GUIDE.src,
-        nameFr: "Couverture du Guide IA entreprise 2026 — Axion-IA",
-        nameEn: "Cover of the Enterprise AI guide 2026 — Axion-IA",
+        nameFr: "Couverture du Guide IA entreprise 2026 — Axion-IA.com",
+        nameEn: "Cover of the Enterprise AI guide 2026 — Axion-IA.com",
         altFr: textesPageGuide("fr").hero.altCouverture,
         altEn: textesPageGuide("en").hero.altCouverture,
         width: COUVERTURE_GUIDE.width,
@@ -1536,8 +1537,8 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
       {
         src: "/illustrations/memo-isere/commercial-independant-ia-rendez-vous-dirigeant-pme-axion-ia.avif",
         origin: "unsplash",
-        nameFr: "Rendez-vous commercial IA chez une PME — Axion-IA",
-        nameEn: "AI sales meeting at an SME — Axion-IA",
+        nameFr: "Rendez-vous commercial IA chez une PME — Axion-IA.com",
+        nameEn: "AI sales meeting at an SME — Axion-IA.com",
         altFr:
           "Deux dirigeantes de PME en rendez-vous autour d'une tablette : le rendez-vous commercial que tu décrocheras sur ta zone.",
         altEn:
@@ -1553,9 +1554,9 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         nameFr: "Corridor Grenoble – Valence – Die – Lyon : 474 communes",
         nameEn: "Grenoble – Valence – Die – Lyon corridor: 474 towns",
         altFr:
-          "Vallée alpine traversée par une route et un village : le corridor Grenoble – Valence – Die – Lyon, terrain de jeu du commercial Axion-IA.",
+          "Vallée alpine traversée par une route et un village : le corridor Grenoble – Valence – Die – Lyon, terrain de jeu du commercial Axion-IA.com.",
         altEn:
-          "An Alpine valley crossed by a road and a village: the Grenoble – Valence – Die – Lyon corridor, the Axion-IA sales rep's territory.",
+          "An Alpine valley crossed by a road and a village: the Grenoble – Valence – Die – Lyon corridor, the Axion-IA.com sales rep's territory.",
         width: 1600,
         height: 900,
         slot: "banner",
@@ -1576,8 +1577,8 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
       {
         src: "/illustrations/memo-isere/accompagnement-demarrage-commercial-equipe-axion-ia.avif",
         origin: "unsplash",
-        nameFr: "Accompagnement au démarrage du commercial Axion-IA",
-        nameEn: "Start-up support for the Axion-IA sales rep",
+        nameFr: "Accompagnement au démarrage du commercial Axion-IA.com",
+        nameEn: "Start-up support for the Axion-IA.com sales rep",
         altFr:
           "Équipe réunie devant un mur de notes : préparation des supports, des argumentaires et des premiers rendez-vous.",
         altEn:

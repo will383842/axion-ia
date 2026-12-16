@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const SARZEAU_COPY: VilleCopy = {
   pitchFr:
-    "Sarzeau (56), commune touristique de la presqu'île de Rhuys entre Golfe du Morbihan et océan Atlantique, est un pôle balnéaire majeur du sud Bretagne. TPE touristiques, PME de l'hébergement et restauration, artisans, commerces saisonniers et professions libérales composent son tissu économique. Axion-IA y intervient pour tous types d'activités de la presqu'île de Rhuys.",
+    "Sarzeau (56), commune touristique de la presqu'île de Rhuys entre Golfe du Morbihan et océan Atlantique, est un pôle balnéaire majeur du sud Bretagne. TPE touristiques, PME de l'hébergement et restauration, artisans, commerces saisonniers et professions libérales composent son tissu économique. Axion-IA.com y intervient pour tous types d'activités de la presqu'île de Rhuys.",
   pitchEn:
-    "Sarzeau (56), commune touristique de la presqu'île de Rhuys entre Golfe du Morbihan et océan Atlantique, est un pôle balnéaire majeur du sud Bretagne. TPE touristiques, PME de l'hébergement et restauration, artisans, commerces saisonniers et professions libérales composent son tissu économique. Axion-IA y intervient pour tous types d'activités de la presqu'île de Rhuys.",
+    "Sarzeau (56), commune touristique de la presqu'île de Rhuys entre Golfe du Morbihan et océan Atlantique, est un pôle balnéaire majeur du sud Bretagne. TPE touristiques, PME de l'hébergement et restauration, artisans, commerces saisonniers et professions libérales composent son tissu économique. Axion-IA.com y intervient pour tous types d'activités de la presqu'île de Rhuys.",
   seoHook: "tourisme balnéaire, hôtellerie & artisanat",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sarzeau (56). Nous accompagnons tous types d'activités : TPE touristiques, PME de l'hébergement, restaurateurs, artisans, commerçants saisonniers et indépendants de la presqu'île de Rhuys. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sarzeau (56). Nous accompagnons tous types d'activités : TPE touristiques, PME de l'hébergement, restaurateurs, artisans, commerçants saisonniers et indépendants de la presqu'île de Rhuys. Audit sur place sur mesure, démarrage sous 5 jours.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sarzeau (56). Nous accompagnons tous types d'activités : TPE touristiques, PME de l'hébergement, restaurateurs, artisans, commerçants saisonniers et indépendants de la presqu'île de Rhuys. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sarzeau (56). Nous accompagnons tous types d'activités : TPE touristiques, PME de l'hébergement, restaurateurs, artisans, commerçants saisonniers et indépendants de la presqu'île de Rhuys. Audit sur place sur mesure, démarrage sous 5 jours.",
   ecosystemFr:
     "Sarzeau est la commune principale de la presqu'île de Rhuys, entre le Golfe du Morbihan et l'océan Atlantique. L'économie locale est fortement saisonnière, tirée par le tourisme balnéaire (campings, hôtels, locations), la restauration, le nautisme, l'ostréiculture et l'artisanat d'art. Le château de Suscinio et les plages attirent plus de 500 000 visiteurs par an. En arrière-saison, les services de proximité et les professions libérales stabilisent l'activité.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const SARZEAU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Sarzeau et sur la presqu'île de Rhuys ?",
-      a: "Oui, Axion-IA intervient à Sarzeau et sur toute la presqu'île de Rhuys (Saint-Gildas-de-Rhuys, Arzon, Le Tour-du-Parc, Surzur). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Sarzeau et sur la presqu'île de Rhuys ?",
+      a: "Oui, Axion-IA.com intervient à Sarzeau et sur toute la presqu'île de Rhuys (Saint-Gildas-de-Rhuys, Arzon, Le Tour-du-Parc, Surzur). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les hébergeurs et restaurateurs à Sarzeau ?",
@@ -57,14 +57,14 @@ export const SARZEAU_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Sarzeau  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME sarzeautines, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME sarzeautines, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
     },
     {
       q: "L'IA peut-elle aider à gérer la saisonnalité à Sarzeau ?",
       a: "Absolument. L'IA optimise la gestion saisonnière : prévision de fréquentation, tarification dynamique, automatisation des plannings été/hiver, CRM fidélisation clients récurrents et marketing ciblé pré-saison. Idéal pour les activités de la presqu'île de Rhuys.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Sarzeau ?",
+      q: "Comment se déroule une mission Axion-IA.com à Sarzeau ?",
       a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Sarzeau ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
     },
   ],

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHAUNY_COPY: VilleCopy = {
   pitchFr:
-    "Chauny (02), commune de 11 596 habitants dans l'Aisne, est implantée sur les bords de l'Oise au cœur du sud de la Picardie. Pôle industriel historique (chimie, verrerie, métallurgie), la ville concentre un tissu de TPE/PME industrie chimique, agroalimentaire, logistique fluviale, commerce et services. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Chauny (02), commune de 11 596 habitants dans l'Aisne, est implantée sur les bords de l'Oise au cœur du sud de la Picardie. Pôle industriel historique (chimie, verrerie, métallurgie), la ville concentre un tissu de TPE/PME industrie chimique, agroalimentaire, logistique fluviale, commerce et services. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Chauny (02), commune de 11 596 habitants dans l'Aisne, est implantée sur les bords de l'Oise au cœur du sud de la Picardie. Pôle industriel historique (chimie, verrerie, métallurgie), la ville concentre un tissu de TPE/PME industrie chimique, agroalimentaire, logistique fluviale, commerce et services. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Chauny (02), commune de 11 596 habitants dans l'Aisne, est implantée sur les bords de l'Oise au cœur du sud de la Picardie. Pôle industriel historique (chimie, verrerie, métallurgie), la ville concentre un tissu de TPE/PME industrie chimique, agroalimentaire, logistique fluviale, commerce et services. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chauny (02). Nous accompagnons TPE et PME du sud de l'Aisne : industriels chimie, agroalimentaire, logisticiens, commerçants et prestataires de services. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chauny (02). Nous accompagnons TPE et PME du sud de l'Aisne : industriels chimie, agroalimentaire, logisticiens, commerçants et prestataires de services. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chauny (02). Nous accompagnons TPE et PME du sud de l'Aisne : industriels chimie, agroalimentaire, logisticiens, commerçants et prestataires de services. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chauny (02). Nous accompagnons TPE et PME du sud de l'Aisne : industriels chimie, agroalimentaire, logisticiens, commerçants et prestataires de services. Audit sur place sur mesure.",
   ecosystemFr:
     "Chauny est un pôle industriel et commercial du sud de l'Aisne, situé sur les bords de l'Oise et du canal de Saint-Quentin. Son économie hérite d'un passé industriel fort (chimie, verrerie, métallurgie) et se diversifie autour de l'agroalimentaire, la logistique fluviale, le commerce de proximité et les services. Le bassin d'emploi s'articule avec Tergnier, La Fère et Noyon, et bénéficie de la connexion ferroviaire vers Paris et Saint-Quentin.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const CHAUNY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Chauny et dans le sud de l'Aisne ?",
-      a: "Oui, Axion-IA intervient à Chauny et dans tout le sud de l'Aisne (Tergnier, La Fère, Noyon, Coucy-le-Château).",
+      q: "Axion-IA.com intervient-il à Chauny et dans le sud de l'Aisne ?",
+      a: "Oui, Axion-IA.com intervient à Chauny et dans tout le sud de l'Aisne (Tergnier, La Fère, Noyon, Coucy-le-Château).",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Chauny  ?",

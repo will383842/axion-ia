@@ -9,9 +9,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
+import { VueDemandesV10 } from "../_v10/VueDemandesV10";
 import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
 import { TEXTES } from "../textes";
@@ -57,6 +59,16 @@ export default async function DemandesPage({
   } catch {
     demandes = null;
   }
+
+  if (espaceV10Pour(dossier.id))
+    return (
+      <VueDemandesV10
+        dossier={dossier}
+        demandes={demandes}
+        maintenant={maintenant}
+        contexte={{ mode: "apporteur", id: dossier.id, jeton, base }}
+      />
+    ); // V10 : interrupteur éteint = ce fichier tel quel
 
   return (
     <EspaceCadre

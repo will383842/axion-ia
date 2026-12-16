@@ -2,7 +2,7 @@
 // Visible seulement si le bouton général est allumé ET ≥ 3 avis collaborateurs publiés.
 // Pas de note moyenne (étoiles par carte seulement) ; chaque carte porte la mention d'intérêt
 // « Collaborateur indépendant, rémunéré à la commission », la date de publication et, si elle
-// diffère, la date de mise à jour ; la réponse d'Axion-IA est affichée.
+// diffère, la date de mise à jour ; la réponse d'Axion-IA.com est affichée.
 
 import Link from "next/link";
 import { Section } from "@/components/layout/Section";
@@ -49,7 +49,9 @@ export async function BlocAvisCollaborateurs({ className }: { className?: string
                 <p className="text-fg-soft mt-2 text-sm leading-relaxed">{a.commentaire}</p>
                 {a.reponse ? (
                   <div className="border-border bg-sand/60 border-l-terracotta mt-4 rounded-lg border-l-2 p-3">
-                    <p className="text-terracotta-deep text-xs font-semibold">Réponse d’Axion-IA</p>
+                    <p className="text-terracotta-deep text-xs font-semibold">
+                      Réponse d’Axion-IA.com
+                    </p>
                     <p className="text-fg-soft mt-1 text-xs leading-relaxed">{a.reponse}</p>
                   </div>
                 ) : null}

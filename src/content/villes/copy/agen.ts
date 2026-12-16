@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AGEN_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME d'Agen, capitale du pruneau et pôle agroalimentaire du Lot-et-Garonne. Coopératives fruitières, conserveries, transformation agroalimentaire, négoce et commerces : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME d'Agen, capitale du pruneau et pôle agroalimentaire du Lot-et-Garonne. Coopératives fruitières, conserveries, transformation agroalimentaire, négoce et commerces : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
   pitchEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME d'Agen, capitale du pruneau et pôle agroalimentaire du Lot-et-Garonne. Coopératives fruitières, conserveries, transformation agroalimentaire, négoce et commerces : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME d'Agen, capitale du pruneau et pôle agroalimentaire du Lot-et-Garonne. Coopératives fruitières, conserveries, transformation agroalimentaire, négoce et commerces : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Agen auprès des TPE et PME en priorité, des PME ensuite. Nous ciblons l'agroalimentaire local (pruneau, fruits, conserve), le négoce agricole, le commerce et les services. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site : vos équipes restent autonomes, aucun verrou technologique.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Agen auprès des TPE et PME en priorité, des PME ensuite. Nous ciblons l'agroalimentaire local (pruneau, fruits, conserve), le négoce agricole, le commerce et les services. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site : vos équipes restent autonomes, aucun verrou technologique.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Agen auprès des TPE et PME en priorité, des PME ensuite. Nous ciblons l'agroalimentaire local (pruneau, fruits, conserve), le négoce agricole, le commerce et les services. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site : vos équipes restent autonomes, aucun verrou technologique.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Agen auprès des TPE et PME en priorité, des PME ensuite. Nous ciblons l'agroalimentaire local (pruneau, fruits, conserve), le négoce agricole, le commerce et les services. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site : vos équipes restent autonomes, aucun verrou technologique.",
   seoHook: "pruneau & agroalimentaire",
   ecosystemFr:
     "Agen est le coeur de la filière pruneau d'Agen (IGP) et un bassin agroalimentaire majeur du Sud-Ouest, structuré autour de l'Agropole, technopole dédié aux industries alimentaires. Coopératives fruitières, conserveries, négoce agricole, logistique fraîche et commerce dynamisent un tissu de TPE et PME que la gare LGV reliera bientôt mieux à Bordeaux et Toulouse.",
@@ -53,7 +53,7 @@ export const AGEN_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Agen vit de trois moteurs très concrets : la pharma-chimie (UPSA fabrique le paracétamol Efferalgan/Dafalgan, ~1 500 salariés, 1er employeur privé du Lot-et-Garonne ; CURIA produit les principes actifs), l'agroalimentaire structuré autour de l'Agropole — unique technopole européenne du secteur, 91 entreprises et 3 100 emplois — et la filière pruneau d'Agen IGP portée par la coopérative France Prune / Maître Prunille (~12 000 t/an). Axion-IA conçoit pour ce tissu des sites web et plateformes SaaS augmentés par l'IA : e-commerce de produits du terroir avec traçabilité IGP, portails négoce coopératif, outils documentaires pour l'industrie pharma. Code sur mesure, UX/UI et mobile soignés, hébergement UE conforme au RGPD, zéro verrou éditeur.",
+        hero: "Agen vit de trois moteurs très concrets : la pharma-chimie (UPSA fabrique le paracétamol Efferalgan/Dafalgan, ~1 500 salariés, 1er employeur privé du Lot-et-Garonne ; CURIA produit les principes actifs), l'agroalimentaire structuré autour de l'Agropole — unique technopole européenne du secteur, 91 entreprises et 3 100 emplois — et la filière pruneau d'Agen IGP portée par la coopérative France Prune / Maître Prunille (~12 000 t/an). Axion-IA.com conçoit pour ce tissu des sites web et plateformes SaaS augmentés par l'IA : e-commerce de produits du terroir avec traçabilité IGP, portails négoce coopératif, outils documentaires pour l'industrie pharma. Code sur mesure, UX/UI et mobile soignés, hébergement UE conforme au RGPD, zéro verrou éditeur.",
         whyHere: [
           "L'Agropole (Estillac/Damazan) concentre 91 entreprises agroalimentaires et un centre Agrotec d'analyse : ces conserveries, transformateurs et start-ups food ont besoin de boutiques e-commerce, de fiches produit traçables IGP et de configurateurs B2B, pas de sites vitrines génériques.",
           "La filière pruneau d'Agen IGP (France Prune, Maître Prunille, ~345 producteurs, leader fruits secs à l'export) appelle des plateformes de vente directe multilingues, de la gestion d'allégations IGP/bio et des espaces revendeurs B2B reliés aux ERP coopératifs.",
@@ -127,7 +127,7 @@ export const AGEN_COPY: VilleCopy = {
             a: "Oui, ce sont nos cibles prioritaires. Pour les 91 entreprises de l'Agropole comme pour les acteurs installés au Technopole Agen-Garonne de Sainte-Colombe-en-Bruilhois, nous concevons sites corporate IA-ready, SaaS métier, dashboards de données agronomiques et plateformes e-commerce connectées à vos ERP et outils existants.",
           },
           {
-            q: "Le site ou le SaaS reste-t-il ma propriété, sans dépendance à Axion-IA ?",
+            q: "Le site ou le SaaS reste-t-il ma propriété, sans dépendance à Axion-IA.com ?",
             a: "Oui. Vous récupérez l'intégralité du code, des contenus, des accès et des modèles IA configurés. Nous travaillons en multi-CMS (headless, WooCommerce, Shopify ou full custom) selon votre besoin, sans verrou éditeur : vous pouvez reprendre la maintenance en interne ou la confier à tout prestataire.",
           },
           {
@@ -139,7 +139,7 @@ export const AGEN_COPY: VilleCopy = {
           "Code sur mesure, propriété pleine de la solution et zéro verrou éditeur : vous reprenez la main quand vous voulez. Hébergement en Union européenne conforme au RGPD par défaut, traçabilité IGP et conformité qualité intégrées dès la conception pour les acteurs agroalimentaires et pharma agenais. UX/UI, accessibilité et performance mobile soignées sur chaque livrable. Devis transparent à partir de 24-48 h selon la complexité, périmètre contractuel défini avant développement, équipes formées et autonomes à la mise en ligne.",
       },
       en: {
-        hero: "Agen runs on three very concrete engines: pharma-chemistry (UPSA manufactures paracetamol — Efferalgan/Dafalgan — with ~1,500 staff, the top private employer in Lot-et-Garonne; CURIA produces the active ingredients), agri-food structured around the Agropole — Europe's only technopole dedicated to the sector, 91 companies and 3,100 jobs — and the Agen prune PGI value chain led by the France Prune / Maître Prunille cooperative (~12,000 t/year). Axion-IA builds AI-augmented websites and SaaS platforms for this fabric: terroir e-commerce with PGI traceability, cooperative trade portals, document tooling for the pharma industry. Custom code, polished UX/UI and mobile, EU GDPR-compliant hosting, zero vendor lock-in.",
+        hero: "Agen runs on three very concrete engines: pharma-chemistry (UPSA manufactures paracetamol — Efferalgan/Dafalgan — with ~1,500 staff, the top private employer in Lot-et-Garonne; CURIA produces the active ingredients), agri-food structured around the Agropole — Europe's only technopole dedicated to the sector, 91 companies and 3,100 jobs — and the Agen prune PGI value chain led by the France Prune / Maître Prunille cooperative (~12,000 t/year). Axion-IA.com builds AI-augmented websites and SaaS platforms for this fabric: terroir e-commerce with PGI traceability, cooperative trade portals, document tooling for the pharma industry. Custom code, polished UX/UI and mobile, EU GDPR-compliant hosting, zero vendor lock-in.",
         whyHere: [
           "The Agropole (Estillac/Damazan) gathers 91 agri-food companies and an Agrotec analysis centre: these canneries, processors and food start-ups need e-commerce stores, PGI-traceable product sheets and B2B configurators, not generic brochure sites.",
           "The Agen prune PGI value chain (France Prune, Maître Prunille, ~345 growers, dried-fruit export leader) calls for multilingual direct-sale platforms, PGI/organic claim management and B2B reseller areas linked to cooperative ERPs.",
@@ -213,7 +213,7 @@ export const AGEN_COPY: VilleCopy = {
             a: "Yes, they are our priority targets. For the Agropole's 91 companies as well as players based at the Technopole Agen-Garonne in Sainte-Colombe-en-Bruilhois, we build AI-ready corporate sites, business SaaS, agronomic data dashboards and e-commerce platforms connected to your existing ERPs and tools.",
           },
           {
-            q: "Does the website or SaaS remain my property, with no dependency on Axion-IA?",
+            q: "Does the website or SaaS remain my property, with no dependency on Axion-IA.com?",
             a: "Yes. You receive all the code, content, access and configured AI models. We work multi-CMS (headless, WooCommerce, Shopify or full custom) per your need, with no vendor lock-in: you can take maintenance in-house or hand it to any provider.",
           },
           {
@@ -229,7 +229,7 @@ export const AGEN_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA accompagne-t-il les TPE et PME agroalimentaires d'Agen ?",
+      q: "Axion-IA.com accompagne-t-il les TPE et PME agroalimentaires d'Agen ?",
       a: "Oui, l'agroalimentaire est notre cible prioritaire à Agen : conserveries, coopératives fruitières, transformation du pruneau, négoce et logistique fraîche. Nous travaillons d'abord avec les TPE et PME, l'accompagnement des ETI restant marginal.",
     },
     {

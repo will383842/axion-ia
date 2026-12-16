@@ -99,12 +99,12 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const e = typeof sp["e"] === "string" ? sp["e"] : "";
   const titre =
     e !== "" && !FORME_IDENTIFIANT.test(e)
-      ? "Page introuvable · Axion-IA"
+      ? "Page introuvable · Axion-IA.com"
       : sp["incertain"] === "1"
-        ? "Réservation en cours de vérification · Axion-IA"
+        ? "Réservation en cours de vérification · Axion-IA.com"
         : sp["v"] === "1"
-          ? "Rendez-vous pris, format à confirmer · Axion-IA"
-          : "Rendez-vous confirmé · Axion-IA";
+          ? "Rendez-vous pris, format à confirmer · Axion-IA.com"
+          : "Rendez-vous confirmé · Axion-IA.com";
   return { title: { absolute: titre }, robots: { index: false, follow: false } };
 }
 

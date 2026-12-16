@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BEAUVOISIN_COPY: VilleCopy = {
   pitchFr:
-    "Beauvoisin (30), commune gardoise entre Vaunage et Petite Camargue, au carrefour agricole et résidentiel. Tissu TPE/PME viticulture, agriculture, commerces, artisanat BTP et services aux entreprises. Axion-IA y intervient pour tous types d'activités entre Vaunage et Camargue.",
+    "Beauvoisin (30), commune gardoise entre Vaunage et Petite Camargue, au carrefour agricole et résidentiel. Tissu TPE/PME viticulture, agriculture, commerces, artisanat BTP et services aux entreprises. Axion-IA.com y intervient pour tous types d'activités entre Vaunage et Camargue.",
   pitchEn:
-    "Beauvoisin (30), commune gardoise entre Vaunage et Petite Camargue, au carrefour agricole et résidentiel. Tissu TPE/PME viticulture, agriculture, commerces, artisanat BTP et services aux entreprises. Axion-IA y intervient pour tous types d'activités entre Vaunage et Camargue.",
+    "Beauvoisin (30), commune gardoise entre Vaunage et Petite Camargue, au carrefour agricole et résidentiel. Tissu TPE/PME viticulture, agriculture, commerces, artisanat BTP et services aux entreprises. Axion-IA.com y intervient pour tous types d'activités entre Vaunage et Camargue.",
   directAnswerFr:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Beauvoisin (30). Nous accompagnons les TPE, PME et ETI locales : viticulteurs, agriculteurs, commerçants, artisans BTP et professions libérales entre Vaunage et Petite Camargue. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Beauvoisin (30). Nous accompagnons les TPE, PME et ETI locales : viticulteurs, agriculteurs, commerçants, artisans BTP et professions libérales entre Vaunage et Petite Camargue. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Beauvoisin (30). Nous accompagnons les TPE, PME et ETI locales : viticulteurs, agriculteurs, commerçants, artisans BTP et professions libérales entre Vaunage et Petite Camargue. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Beauvoisin (30). Nous accompagnons les TPE, PME et ETI locales : viticulteurs, agriculteurs, commerçants, artisans BTP et professions libérales entre Vaunage et Petite Camargue. Audit sur place sur mesure.",
   seoHook: "viticulture & agriculture méditerranéenne",
   ecosystemFr:
     "Beauvoisin (~6 100 hab) est une commune entre Vaunage et Petite Camargue, à 20 min de Nîmes. Viticulture, agriculture méditerranéenne, commerces de proximité, artisanat BTP et services aux entreprises. Cadre de vie attractif entre garrigue et plaine camarguaise.",
@@ -48,8 +48,8 @@ export const BEAUVOISIN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Beauvoisin ?",
-      a: "Oui, Axion-IA intervient à Beauvoisin et entre Vaunage et Camargue (Vauvert, Aimargues, Calvisson, Vergèze). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Beauvoisin ?",
+      a: "Oui, Axion-IA.com intervient à Beauvoisin et entre Vaunage et Camargue (Vauvert, Aimargues, Calvisson, Vergèze). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les viticulteurs locaux ?",

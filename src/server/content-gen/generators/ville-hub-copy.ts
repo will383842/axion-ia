@@ -19,6 +19,7 @@
 
 import { z } from "zod";
 import { generate as routerGenerate } from "../providers/provider-router";
+import { maxTokensChemin } from "../providers/blog-claude-budgets";
 import { hashPrompt } from "../provenance/provenance-logger";
 import { retrieve as kbRetrieve } from "../kb-client";
 import { parseLlmJson } from "../shared/parse-llm-json";
@@ -694,7 +695,7 @@ export async function generateVilleHubCopy(
       blogClaudeRole: "ecriture",
       systemPrompt,
       userPrompt,
-      maxTokens: 2400,
+      maxTokens: maxTokensChemin("landing_ville", 2400, 6_000),
       temperature,
       // 2026-05-26 — switch OpenAI (Anthropic credit empty). Revert si qualité
       // insuffisante après recharge Anthropic.

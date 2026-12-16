@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const WATTRELOS_COPY: VilleCopy = {
   pitchFr:
-    "Wattrelos (59), 40 847 habitants, commune de la Métropole européenne de Lille en frontière belge (Mouscron, Estaimpuis). Ancien bassin textile (Lainière de Roubaix) reconverti en logistique et services. La Redoute y emploie environ 500 personnes. Zones d'activités l'Avelin, le Beck, le Winhoute, éco-quartier de l'Union. Canal de Roubaix rouvert à la navigation depuis 2009. Axion-IA accompagne TPE, PME, commerces et artisans wattrelosiens.",
+    "Wattrelos (59), 40 847 habitants, commune de la Métropole européenne de Lille en frontière belge (Mouscron, Estaimpuis). Ancien bassin textile (Lainière de Roubaix) reconverti en logistique et services. La Redoute y emploie environ 500 personnes. Zones d'activités l'Avelin, le Beck, le Winhoute, éco-quartier de l'Union. Canal de Roubaix rouvert à la navigation depuis 2009. Axion-IA.com accompagne TPE, PME, commerces et artisans wattrelosiens.",
   pitchEn:
-    "Wattrelos (59), 40 847 habitants, commune de la Métropole européenne de Lille en frontière belge (Mouscron, Estaimpuis). Ancien bassin textile (Lainière de Roubaix) reconverti en logistique et services. La Redoute y emploie environ 500 personnes. Zones d'activités l'Avelin, le Beck, le Winhoute, éco-quartier de l'Union. Canal de Roubaix rouvert à la navigation depuis 2009. Axion-IA accompagne TPE, PME, commerces et artisans wattrelosiens.",
+    "Wattrelos (59), 40 847 habitants, commune de la Métropole européenne de Lille en frontière belge (Mouscron, Estaimpuis). Ancien bassin textile (Lainière de Roubaix) reconverti en logistique et services. La Redoute y emploie environ 500 personnes. Zones d'activités l'Avelin, le Beck, le Winhoute, éco-quartier de l'Union. Canal de Roubaix rouvert à la navigation depuis 2009. Axion-IA.com accompagne TPE, PME, commerces et artisans wattrelosiens.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Wattrelos (59). Nous accompagnons TPE, PME, commerces, artisans et acteurs logistiques de la commune et de la métropole lilloise (Roubaix, Tourcoing, Leers) avec audits IA, interventions sur site et coaching 1-to-1. Audit sur place {{price:audit-flash|flat}}, tarifs publics, code custom (pas no-code).",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Wattrelos (59). Nous accompagnons TPE, PME, commerces, artisans et acteurs logistiques de la commune et de la métropole lilloise (Roubaix, Tourcoing, Leers) avec audits IA, interventions sur site et coaching 1-to-1. Audit sur place {{price:audit-flash|flat}}, tarifs publics, code custom (pas no-code).",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Wattrelos (59). Nous accompagnons TPE, PME, commerces, artisans et acteurs logistiques de la commune et de la métropole lilloise (Roubaix, Tourcoing, Leers) avec audits IA, interventions sur site et coaching 1-to-1. Audit sur place {{price:audit-flash|flat}}, tarifs publics, code custom (pas no-code).",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Wattrelos (59). Nous accompagnons TPE, PME, commerces, artisans et acteurs logistiques de la commune et de la métropole lilloise (Roubaix, Tourcoing, Leers) avec audits IA, interventions sur site et coaching 1-to-1. Audit sur place {{price:audit-flash|flat}}, tarifs publics, code custom (pas no-code).",
   seoHook: "TPE/PME logistique & commerce frontière belge",
   ecosystemFr:
     "Tissu économique de Wattrelos structuré autour de la logistique (La Redoute, Metro), du négoce textile (Steffy), du commerce transfrontalier avec la Belgique, de l'artisanat BTP et des services aux entreprises. Les zones d'activités l'Avelin, le Beck, le Winhoute et l'éco-quartier de l'Union concentrent les implantations. Forte interconnexion avec Roubaix, Tourcoing et Lille (métropole de 1,2 M d'habitants).",
@@ -49,7 +49,7 @@ export const WATTRELOS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit des sites web et des plateformes SaaS augmentés par l'IA à Wattrelos (59), au cœur d'un des premiers bassins logistiques e-commerce mode d'Europe. C'est ici que La Redoute opère sa plateforme ultra-automatisée Quai 30, devenue ID4Fashion avec ID Logistics (jusqu'à ~45 millions d'articles/an), et que Happychic gère l'entrepôt des marques Jules, Brice et Bizzbee au Winhoute (~40 000 m², ~50 000 articles/jour). Pour les TPE, PME, ETI et acteurs logistiques wattrelosiens — des zones de l'Avelin, du Beck, du Winhoute et de la Martinoire jusqu'à l'éco-quartier de l'Union — nous construisons des front-ends rapides, des back-offices métier et des couches IA (recherche sémantique catalogue, chatbots support, agents de qualification) en code custom, hébergés en UE, sans verrou éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et des plateformes SaaS augmentés par l'IA à Wattrelos (59), au cœur d'un des premiers bassins logistiques e-commerce mode d'Europe. C'est ici que La Redoute opère sa plateforme ultra-automatisée Quai 30, devenue ID4Fashion avec ID Logistics (jusqu'à ~45 millions d'articles/an), et que Happychic gère l'entrepôt des marques Jules, Brice et Bizzbee au Winhoute (~40 000 m², ~50 000 articles/jour). Pour les TPE, PME, ETI et acteurs logistiques wattrelosiens — des zones de l'Avelin, du Beck, du Winhoute et de la Martinoire jusqu'à l'éco-quartier de l'Union — nous construisons des front-ends rapides, des back-offices métier et des couches IA (recherche sémantique catalogue, chatbots support, agents de qualification) en code custom, hébergés en UE, sans verrou éditeur.",
         whyHere: [
           "Wattrelos est un nœud logistique e-commerce mode : la plateforme Quai 30 / ID4Fashion de La Redoute (avec ID Logistics) et l'entrepôt Happychic des marques Jules, Brice et Bizzbee génèrent un besoin réel de catalogues web rapides, de portails de suivi commande et d'IA appliquée au retour produit et au support client.",
           "Le tissu local mêle PME et ETI industrielles des zones de l'Avelin, du Beck (Decathlon, Metro) et de la Martinoire — la plus ancienne ZI du Nord (1959), où voisinent Thiriez Literie, Velec Systems et le recycleur Galloo France : autant de fabricants et négociants qui ont besoin de sites vitrines, de configurateurs produit et de back-offices connectés à leur ERP.",
@@ -80,7 +80,7 @@ export const WATTRELOS_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne & autonomie",
             detail:
-              "Recette sur site à Wattrelos, formation de vos équipes, remise de la documentation et des accès. Vous gardez la main complète sur le code et l'hébergement — aucune dépendance Axion-IA imposée.",
+              "Recette sur site à Wattrelos, formation de vos équipes, remise de la documentation et des accès. Vous gardez la main complète sur le code et l'hébergement — aucune dépendance Axion-IA.com imposée.",
           },
         ],
         pricing: [
@@ -135,7 +135,7 @@ export const WATTRELOS_COPY: VilleCopy = {
           "Nous travaillons en code custom, hébergement en Union européenne par défaut et conformité RGPD : pas de no-code opaque, pas de verrou éditeur. Le code, les données et l'hébergement restent intégralement à vous, reprenables par vos équipes ou tout intégrateur de la métropole lilloise (Roubaix, Tourcoing, Lille). Devis établi à partir de 24 à 48 h selon la complexité, périmètre et intégrations fixés au lancement. Nous revendiquons l'UX/UI, le mobile-first, le e-commerce multi-CMS et l'IA appliquée — du site vitrine d'artisan wattrelosien à la plateforme SaaS logistique connectée WMS/OMS.",
       },
       en: {
-        hero: "Axion-IA designs AI-augmented websites and SaaS platforms in Wattrelos (59), at the heart of one of Europe's leading fashion e-commerce logistics hubs. This is where La Redoute runs its ultra-automated Quai 30 platform — now ID4Fashion with ID Logistics (up to ~45 million items/year) — and where Happychic operates the warehouse for its Jules, Brice and Bizzbee brands in the Winhoute zone (~40,000 m², ~50,000 items/day). For Wattrelos micro-businesses, SMEs, mid-caps and logistics players — from the Avelin, Beck, Winhoute and Martinoire zones to the Union eco-district — we build fast front-ends, business back-offices and AI layers (catalog semantic search, support chatbots, qualification agents) in custom code, EU-hosted, with no vendor lock-in.",
+        hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms in Wattrelos (59), at the heart of one of Europe's leading fashion e-commerce logistics hubs. This is where La Redoute runs its ultra-automated Quai 30 platform — now ID4Fashion with ID Logistics (up to ~45 million items/year) — and where Happychic operates the warehouse for its Jules, Brice and Bizzbee brands in the Winhoute zone (~40,000 m², ~50,000 items/day). For Wattrelos micro-businesses, SMEs, mid-caps and logistics players — from the Avelin, Beck, Winhoute and Martinoire zones to the Union eco-district — we build fast front-ends, business back-offices and AI layers (catalog semantic search, support chatbots, qualification agents) in custom code, EU-hosted, with no vendor lock-in.",
         whyHere: [
           "Wattrelos is a fashion e-commerce logistics node: La Redoute's Quai 30 / ID4Fashion platform (with ID Logistics) and the Happychic warehouse for Jules, Brice and Bizzbee drive real demand for fast web catalogs, order-tracking portals and AI applied to product returns and customer support.",
           "The local fabric mixes industrial SMEs and mid-caps across the Avelin, Beck (Decathlon, Metro) and Martinoire zones — the Nord's oldest industrial zone (1959), home to Thiriez Literie, Velec Systems and recycler Galloo France: manufacturers and traders who need showcase sites, product configurators and ERP-connected back-offices.",
@@ -166,7 +166,7 @@ export const WATTRELOS_COPY: VilleCopy = {
           {
             step: "Acceptance, go-live & autonomy",
             detail:
-              "On-site acceptance in Wattrelos, team training, documentation and access handover. You keep full control of code and hosting — no imposed Axion-IA dependency.",
+              "On-site acceptance in Wattrelos, team training, documentation and access handover. You keep full control of code and hosting — no imposed Axion-IA.com dependency.",
           },
         ],
         pricing: [
@@ -225,8 +225,8 @@ export const WATTRELOS_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Wattrelos ?",
-      a: "Oui, Axion-IA intervient à Wattrelos et dans la métropole lilloise : Roubaix, Tourcoing, Leers, Lille. Déplacement sur site possible. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Wattrelos ?",
+      a: "Oui, Axion-IA.com intervient à Wattrelos et dans la métropole lilloise : Roubaix, Tourcoing, Leers, Lille. Déplacement sur site possible. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels sont les tarifs pour une mission IA à Wattrelos ?",
@@ -237,7 +237,7 @@ export const WATTRELOS_COPY: VilleCopy = {
       a: "Oui, pour les PME logistique et e-commerce (héritage La Redoute) : automatisation préparation commandes, classification retours, agents IA support client, optimisation supply chain.",
     },
     {
-      q: "Axion-IA respecte-t-il le RGPD à Wattrelos ?",
+      q: "Axion-IA.com respecte-t-il le RGPD à Wattrelos ?",
       a: "Oui, toutes nos implémentations IA respectent strictement le RGPD : hébergement UE, anonymisation, registre de traitements, AIPD si nécessaire. Code custom, pas de no-code opaque.",
     },
     {

@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const WAZIERS_COPY: VilleCopy = {
   pitchFr:
-    "Waziers (59), commune limitrophe de Douai dans le bassin minier du Nord, reunit pres de 7 270 habitants. Ancienne cite miniere, son economie s'est diversifiee vers PME industrielles, TPE artisans BTP, commerces, services tertiaires et logistique. Axion-IA y intervient pour tous types d'activites.",
+    "Waziers (59), commune limitrophe de Douai dans le bassin minier du Nord, reunit pres de 7 270 habitants. Ancienne cite miniere, son economie s'est diversifiee vers PME industrielles, TPE artisans BTP, commerces, services tertiaires et logistique. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Waziers (59), commune limitrophe de Douai dans le bassin minier du Nord, reunit pres de 7 270 habitants. Ancienne cite miniere, son economie s'est diversifiee vers PME industrielles, TPE artisans BTP, commerces, services tertiaires et logistique. Axion-IA y intervient pour tous types d'activites.",
+    "Waziers (59), commune limitrophe de Douai dans le bassin minier du Nord, reunit pres de 7 270 habitants. Ancienne cite miniere, son economie s'est diversifiee vers PME industrielles, TPE artisans BTP, commerces, services tertiaires et logistique. Axion-IA.com y intervient pour tous types d'activites.",
   seoHook: "bassin minier, industrie & agglo Douai",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Waziers (59). Nous accompagnons les TPE, PME et ETI de l'agglomeration douaisienne et du bassin minier : industriels, logisticiens, artisans BTP, commercants et professions liberales. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Waziers (59). Nous accompagnons les TPE, PME et ETI de l'agglomeration douaisienne et du bassin minier : industriels, logisticiens, artisans BTP, commercants et professions liberales. Audit sur place a partir de {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Waziers (59). Nous accompagnons les TPE, PME et ETI de l'agglomeration douaisienne et du bassin minier : industriels, logisticiens, artisans BTP, commercants et professions liberales. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Waziers (59). Nous accompagnons les TPE, PME et ETI de l'agglomeration douaisienne et du bassin minier : industriels, logisticiens, artisans BTP, commercants et professions liberales. Audit sur place a partir de {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Waziers est integree a Douaisis Agglo, formant avec Douai un pole economique du bassin minier. Reconversion post-charbon vers industrie diversifiee, logistique (plateforme Delta 3 a proximite), TPE artisanat BTP, commerces et services tertiaires. Zone d'activites Dorignies-Waziers.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const WAZIERS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Waziers et dans l'agglo de Douai ?",
-      a: "Oui, Axion-IA intervient a Waziers et dans tout le Douaisis (Douai, Sin-le-Noble, Flers-en-Escrebieux, Lambres-lez-Douai). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il a Waziers et dans l'agglo de Douai ?",
+      a: "Oui, Axion-IA.com intervient a Waziers et dans tout le Douaisis (Douai, Sin-le-Noble, Flers-en-Escrebieux, Lambres-lez-Douai). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les logisticiens pres de Waziers ?",

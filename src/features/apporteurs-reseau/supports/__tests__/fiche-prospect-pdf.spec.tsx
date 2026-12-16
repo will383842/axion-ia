@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { inflateSync } from "node:zlib";
@@ -12,7 +12,6 @@ vi.mock("server-only", () => ({}));
 import { PALETTES_CARTE } from "../../carte-visite-palettes";
 import { ficheAudit } from "../fiches/audit";
 import { ficheFormation } from "../fiches/formation";
-import { ficheJourneeIa } from "../fiches/journee-ia";
 import { ficheLoiIa } from "../fiches/loi-ia";
 import { ficheServices } from "../fiches/services";
 import {
@@ -23,6 +22,7 @@ import {
   nomAffiche,
   versImpression,
 } from "../modele-fiche";
+import { exigerPolicesIncorporees } from "./pdf-imprimeur-controles";
 import {
   BORD_IMPRIMEUR,
   ENCRE_QR,
@@ -57,7 +57,7 @@ const PALETTES = [
   ["collaborateur", "m"],
 ] as const;
 const textes = () => [
-  ficheJourneeIa("09/12/2026"),
+  ficheServices(),
   ficheServices(),
   ficheFormation(),
   ficheAudit(),
@@ -66,7 +66,7 @@ const textes = () => [
 const nbPages = (b: Buffer) => b.toString("latin1").match(/\/Type\s*\/Page\b/g)?.length ?? 0;
 const PT = 72 / 25.4;
 const SORTIES = ["imprimeur", "bureau"] as const;
-const DIMENSIONS = { imprimeur: [216, 303], bureau: [210, 297] } as const;
+const DIMENSIONS = { imprimeur: [213, 300], bureau: [210, 297] } as const;
 
 function contenu(b: Buffer): string {
   const brut = b.toString("latin1");
@@ -84,19 +84,29 @@ const boite = (b: Buffer): [number, number] => {
   const m = /\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)\s*\]/.exec(b.toString("latin1"));
   return [Number(m?.[1]), Number(m?.[2])];
 };
-const SRC = readFileSync(join(__dirname, "../fiche-prospect-pdf.tsx"), "utf8");
+// Le gabarit est réparti en plusieurs fichiers (assemblage, briques, pages sur mesure) : les règles d'impression
+// valent pour tout le code de rendu.
+const FICHIERS_RENDU = [
+  "../fiche-prospect-pdf.tsx",
+  "../fiche-pdf-primitives.tsx",
+  "../aide-memoire-pdf.tsx",
+  ...readdirSync(join(__dirname, "../rendu"))
+    .filter((f) => f.endsWith(".tsx"))
+    .map((f) => `../rendu/${f}`),
+];
+const SRC = FICHIERS_RENDU.map((f) => readFileSync(join(__dirname, f), "utf8")).join("\n");
 
 describe("la fiche : une page, deux sorties, quelle que soit la personne", () => {
-  it("constantes : fond perdu 3 mm, sécurité 5 mm, bord de contenu 8 mm", () => {
-    expect([FP, SECU, BORD_IMPRIMEUR]).toEqual([3, 5, 8]);
-    expect(PAGE_A4_MM.imprimeur).toEqual([216, 303]);
+  it("constantes : fond perdu 1,5 mm, sécurité 4 mm, bord de contenu 5,5 mm", () => {
+    expect([FP, SECU, BORD_IMPRIMEUR]).toEqual([1.5, 4, 5.5]);
+    expect(PAGE_A4_MM.imprimeur).toEqual([213, 300]);
     expect(PAGE_A4_MM.bureau).toEqual([210, 297]);
   });
-  it("A4 = 595,28 × 841,89 pt ; imprimeur = 216 × 303 mm", () => {
+  it("A4 = 595,28 × 841,89 pt ; imprimeur = 213 × 300 mm", () => {
     expect(TAILLE_FICHE[0]).toBeCloseTo(595.28, 1);
     expect(TAILLE_FICHE[1]).toBeCloseTo(841.89, 1);
-    expect(TAILLE_FICHE_IMPRIMEUR[0]).toBeCloseTo(216 * PT, 2);
-    expect(TAILLE_FICHE_IMPRIMEUR[1]).toBeCloseTo(303 * PT, 2);
+    expect(TAILLE_FICHE_IMPRIMEUR[0]).toBeCloseTo(213 * PT, 2);
+    expect(TAILLE_FICHE_IMPRIMEUR[1]).toBeCloseTo(300 * PT, 2);
   });
   it("sortieDe : « imprimeur » sur demande exacte seulement, sinon « bureau »", () => {
     expect(sortieDe("imprimeur")).toBe("imprimeur");
@@ -135,7 +145,7 @@ describe("impression : QR, tailles, fond perdu, palette", () => {
   it("QR : le générateur reçoit l'adresse du modèle, en correction M (aucune adresse en dur)", async () => {
     const espion = vi.spyOn(QRCode, "create");
     try {
-      const m = modeleFiche(ficheJourneeIa("09/12/2026"), IDENTITES.court, {
+      const m = modeleFiche(ficheServices(), IDENTITES.court, {
         palette: "neutre",
         accord: "m",
         urlQr: URL_QR,
@@ -183,7 +193,7 @@ describe("impression : QR, tailles, fond perdu, palette", () => {
     expect(IDENTITE_FICHE.braise).toBe("#ff5a1f"); // l'écran garde son code
     const en255 = (hex: string) =>
       [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(",");
-    const m = modeleFiche(ficheJourneeIa("09/12/2026"), IDENTITES.court, {
+    const m = modeleFiche(ficheServices(), IDENTITES.court, {
       palette: "neutre",
       accord: "m",
       urlQr: URL_QR,
@@ -208,7 +218,7 @@ describe("impression : QR, tailles, fond perdu, palette", () => {
     spawnSync("pdftotext", ["-v"]).error === undefined;
 
   it.skipIf(!poppler)(
-    "imprimeur : aucun pixel blanc pur sur les 3 mm de bord (le fond va jusqu'au bord de la page)",
+    "imprimeur : aucun pixel blanc pur sur les 1,5 mm de bord (le fond va jusqu'au bord de la page)",
     async () => {
       for (const t of textes())
         for (const pal of ["neutre", "collaboratrice"] as const) {
@@ -230,7 +240,7 @@ describe("impression : QR, tailles, fond perdu, palette", () => {
             const h = Number(e?.[2]);
             const donnees = ppm.subarray(ppm.length - w * h * 3);
             const bande = Math.floor((FP * 100) / 25.4) - 1; // un pixel de tolérance
-            expect(bande).toBeGreaterThan(8);
+            expect(bande).toBeGreaterThan(3);
             let blancs = 0;
             for (let y = 0; y < h; y++)
               for (let x = 0; x < w; x++) {
@@ -259,7 +269,7 @@ describe("impression : QR, tailles, fond perdu, palette", () => {
       for (const sortie of ["bureau", "imprimeur"] as const) {
         const dossier = mkdtempSync(join(tmpdir(), "fiche-"));
         try {
-          const m = modeleFiche(ficheJourneeIa("09/12/2026"), IDENTITES.court, {
+          const m = modeleFiche(ficheServices(), IDENTITES.court, {
             palette: "neutre",
             accord: "m",
             urlQr: URL_QR,
@@ -290,7 +300,7 @@ describe("impression : QR, tailles, fond perdu, palette", () => {
     60_000,
   );
   it.skipIf(!poppler)(
-    "imprimeur : tout mot reste à 8 mm au moins du bord de la page",
+    "imprimeur : tout mot reste à BORD_IMPRIMEUR (5,5 mm) au moins du bord de la page",
     async () => {
       for (const t of textes()) {
         const dossier = mkdtempSync(join(tmpdir(), "fiche-"));
@@ -325,18 +335,18 @@ describe("impression : QR, tailles, fond perdu, palette", () => {
 
 describe("qualité d'impression : tout est vectoriel", () => {
   it("aucune image matricielle ; polices incorporées", async () => {
-    const m = modeleFiche(ficheJourneeIa("09/12/2026"), IDENTITES.court, {
+    const m = modeleFiche(ficheServices(), IDENTITES.court, {
       palette: "neutre",
       accord: "m",
       urlQr: URL_QR,
     });
-    const tout = contenu(await rendreFichePdf(m, "imprimeur"));
+    const b = await rendreFichePdf(m, "imprimeur");
+    const tout = contenu(b);
     expect(tout).not.toMatch(/\/Subtype\s*\/Image|\/DCTDecode|\/JPXDecode/);
-    expect(tout).toMatch(/\/FontFile[23]?\s/);
-    expect(tout).not.toMatch(/\/BaseFont\s*\/(?:Helvetica|Times|Courier)\b/);
+    exigerPolicesIncorporees(b);
   });
   it("le QR est dessiné en rectangles ; il encode urlCarte", async () => {
-    const m = modeleFiche(ficheJourneeIa("09/12/2026"), IDENTITES.court, {
+    const m = modeleFiche(ficheServices(), IDENTITES.court, {
       palette: "neutre",
       accord: "m",
       urlQr: URL_QR,

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHAMPIGNEULLES_COPY: VilleCopy = {
   pitchFr:
-    "Champigneulles (54), commune de la périphérie nord de Nancy en Meurthe-et-Moselle, est un pôle industriel et logistique connu pour sa brasserie historique et ses zones d'activités. Tissu de TPE/PME industrie, logistique, commerce, artisanat et services. Axion-IA collabore avec toutes les structures locales.",
+    "Champigneulles (54), commune de la périphérie nord de Nancy en Meurthe-et-Moselle, est un pôle industriel et logistique connu pour sa brasserie historique et ses zones d'activités. Tissu de TPE/PME industrie, logistique, commerce, artisanat et services. Axion-IA.com collabore avec toutes les structures locales.",
   pitchEn:
-    "Champigneulles (54), commune de la périphérie nord de Nancy en Meurthe-et-Moselle, est un pôle industriel et logistique connu pour sa brasserie historique et ses zones d'activités. Tissu de TPE/PME industrie, logistique, commerce, artisanat et services. Axion-IA collabore avec toutes les structures locales.",
+    "Champigneulles (54), commune de la périphérie nord de Nancy en Meurthe-et-Moselle, est un pôle industriel et logistique connu pour sa brasserie historique et ses zones d'activités. Tissu de TPE/PME industrie, logistique, commerce, artisanat et services. Axion-IA.com collabore avec toutes les structures locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Champigneulles (54). Nous accompagnons TPE et PME : industriels, logisticiens, commerçants, artisans et prestataires de services de la périphérie nord de Nancy en Lorraine. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Champigneulles (54). Nous accompagnons TPE et PME : industriels, logisticiens, commerçants, artisans et prestataires de services de la périphérie nord de Nancy en Lorraine. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Champigneulles (54). Nous accompagnons TPE et PME : industriels, logisticiens, commerçants, artisans et prestataires de services de la périphérie nord de Nancy en Lorraine. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Champigneulles (54). Nous accompagnons TPE et PME : industriels, logisticiens, commerçants, artisans et prestataires de services de la périphérie nord de Nancy en Lorraine. Audit sur place sur mesure.",
   seoHook: "agglomération nancy",
   ecosystemFr:
     "Champigneulles est situé en première couronne nord de Nancy, sur l'axe Nancy-Metz. La ville est connue pour sa brasserie historique (Brasseries de Champigneulles, l'une des plus grandes de France) et ses zones d'activités industrielles et logistiques. L'économie locale repose sur l'industrie agroalimentaire, la logistique, l'artisanat BTP, le commerce et les services. Intégration à la Métropole du Grand Nancy.",
@@ -48,8 +48,8 @@ export const CHAMPIGNEULLES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Champigneulles et autour de Nancy ?",
-      a: "Oui, Axion-IA intervient à Champigneulles et sur toute la Métropole du Grand Nancy (Nancy, Maxéville, Pompey, Frouard, Laxou).",
+      q: "Axion-IA.com intervient-il à Champigneulles et autour de Nancy ?",
+      a: "Oui, Axion-IA.com intervient à Champigneulles et sur toute la Métropole du Grand Nancy (Nancy, Maxéville, Pompey, Frouard, Laxou).",
     },
     {
       q: "Combien coûte un audit IA à Champigneulles  ?",

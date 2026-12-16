@@ -66,6 +66,7 @@ const ORIGINAL_FALLBACK = process.env.HERO_IMAGE_BANK_FALLBACK;
 
 beforeEach(() => {
   process.env.CONTENT_IMAGES_QUALITE = "false";
+  process.env.HERO_PHOTOS_LEGACY = "true"; // circuit photo rallumé : ces tests couvrent le retour arrière
   generateMock.mockReset();
   assignHeroImageMock.mockReset();
   // Défaut « Unsplash uniquement » : fallback OFF sauf opt-in explicite par test.
@@ -74,6 +75,7 @@ beforeEach(() => {
 
 afterEach(() => {
   delete process.env.CONTENT_IMAGES_QUALITE;
+  delete process.env.HERO_PHOTOS_LEGACY;
   if (ORIGINAL_KEY === undefined) delete process.env.UNSPLASH_ACCESS_KEY;
   else process.env.UNSPLASH_ACCESS_KEY = ORIGINAL_KEY;
   if (ORIGINAL_FALLBACK === undefined) delete process.env.HERO_IMAGE_BANK_FALLBACK;
@@ -201,5 +203,22 @@ describe("buildUnsplashQuery — nettoyage requête", () => {
       primaryKeyword: "   ",
     });
     expect(q).toBeNull();
+  });
+});
+
+describe("charte v3.4 : fin des photos Unsplash (défaut)", () => {
+  it("sans HERO_PHOTOS_LEGACY, aucune photo : null, même avec une clé Unsplash et le repli banque", async () => {
+    delete process.env.HERO_PHOTOS_LEGACY;
+    process.env.UNSPLASH_ACCESS_KEY = "test-key";
+    process.env.HERO_IMAGE_BANK_FALLBACK = "true";
+    const res = await selectHeroImage({
+      jobId: "job-1",
+      contentType: "blog_article",
+      vertical: "audits",
+      primaryKeyword: "audit IA",
+    });
+    expect(res).toBeNull();
+    expect(generateMock).not.toHaveBeenCalled();
+    expect(assignHeroImageMock).not.toHaveBeenCalled();
   });
 });

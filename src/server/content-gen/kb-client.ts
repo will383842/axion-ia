@@ -18,6 +18,7 @@ import { searchKnowledgeVector } from "@/lib/knowledge/search-vector";
 import { generateEmbedding } from "@/lib/knowledge/embeddings";
 import { resolvePriceTokens } from "@/content/pricing-tokens";
 import { prisma } from "@/lib/prisma";
+import { inscrireCoutEmbedding } from "./lib/couts-tiers";
 import type { KbAudience, KbType, Locale } from "../../../prisma/generated/client";
 
 export interface KbRetrieveOptions {
@@ -119,6 +120,12 @@ async function retrieveVector(opts: KbRetrieveOptions, k: number): Promise<KbRet
   try {
     // `query` : Voyage traite la question autrement qu'un document rangé.
     const emb = await generateEmbedding(opts.query, "public", "query");
+    // Constat 5 — embedding payant de la requête : inscrit au registre (fail-soft).
+    await inscrireCoutEmbedding({
+      model: emb.model,
+      modelVersion: emb.modelVersion,
+      tokensUsed: emb.tokensUsed,
+    });
     // Embedding stub (hash SHA-256, sans VOYAGE_API_KEY) = inutile sémantiquement.
     // On l'ignore pour ne pas polluer les résultats avec du bruit.
     if (emb.modelVersion.endsWith("-stub")) return [];

@@ -1,5 +1,5 @@
 /**
- * KB Axion-IA — Entries sectorielles : expansion couverture 2026-06
+ * KB Axion-IA.com — Entries sectorielles : expansion couverture 2026-06
  * 2026-06-23
  *
  * Comble les 12 secteurs de `sector-tags.ts` qui n'avaient AUCUNE entry KB

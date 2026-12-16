@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MAINVILLIERS_COPY: VilleCopy = {
   pitchFr:
-    "Mainvilliers (28), commune de l'agglomération de Chartres en Eure-et-Loir, accueille plusieurs zones d'activités économiques structurantes (ZAC de la Saussaye, parc d'activités). Tissu TPE/PME logistique, services aux entreprises, commerce de zone, artisanat BTP et professions libérales. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Mainvilliers (28), commune de l'agglomération de Chartres en Eure-et-Loir, accueille plusieurs zones d'activités économiques structurantes (ZAC de la Saussaye, parc d'activités). Tissu TPE/PME logistique, services aux entreprises, commerce de zone, artisanat BTP et professions libérales. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Mainvilliers (28), commune de l'agglomération de Chartres en Eure-et-Loir, accueille plusieurs zones d'activités économiques structurantes (ZAC de la Saussaye, parc d'activités). Tissu TPE/PME logistique, services aux entreprises, commerce de zone, artisanat BTP et professions libérales. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Mainvilliers (28), commune de l'agglomération de Chartres en Eure-et-Loir, accueille plusieurs zones d'activités économiques structurantes (ZAC de la Saussaye, parc d'activités). Tissu TPE/PME logistique, services aux entreprises, commerce de zone, artisanat BTP et professions libérales. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mainvilliers (28). Nous accompagnons tous types d'activités : TPE/PME des zones d'activités chartraines, commerces de zone, artisans BTP, logisticiens, professions libérales et services aux entreprises de l'agglomération de Chartres.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mainvilliers (28). Nous accompagnons tous types d'activités : TPE/PME des zones d'activités chartraines, commerces de zone, artisans BTP, logisticiens, professions libérales et services aux entreprises de l'agglomération de Chartres.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mainvilliers (28). Nous accompagnons tous types d'activités : TPE/PME des zones d'activités chartraines, commerces de zone, artisans BTP, logisticiens, professions libérales et services aux entreprises de l'agglomération de Chartres.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mainvilliers (28). Nous accompagnons tous types d'activités : TPE/PME des zones d'activités chartraines, commerces de zone, artisans BTP, logisticiens, professions libérales et services aux entreprises de l'agglomération de Chartres.",
   seoHook: "logistique entreposage & commerce zone",
   ecosystemFr:
     "Mainvilliers est une commune dynamique de l'agglomération de Chartres (Chartres Métropole), qui concentre zones d'activités économiques et commerces de périphérie. L'économie locale repose sur les TPE/PME logistique, services aux entreprises, commerces de zone (grande distribution, retail), artisanat BTP et professions libérales.",
@@ -48,8 +48,8 @@ export const MAINVILLIERS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Mainvilliers et dans l'agglomération de Chartres ?",
-      a: "Oui, Axion-IA intervient à Mainvilliers et toute l'agglomération de Chartres (Lucé, Luisant, Lèves, Champhol). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Mainvilliers et dans l'agglomération de Chartres ?",
+      a: "Oui, Axion-IA.com intervient à Mainvilliers et toute l'agglomération de Chartres (Lucé, Luisant, Lèves, Champhol). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les entreprises des zones d'activités de Mainvilliers ?",

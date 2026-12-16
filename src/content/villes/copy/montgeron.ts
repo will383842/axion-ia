@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const MONTGERON_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA intervient à Montgeron (24 022 habitants, Essonne), commune située à 19 km au sud-est de Paris, intégrée à la Communauté d'agglomération Val d'Yerres Val de Seine. Cabinet IA dédié aux TPE et PME francophones, nous concevons du code custom (pas de no-code) pour le tissu de commerces de proximité, services aux particuliers, professions libérales et artisans du sud-est francilien, dans une commune dont une partie du territoire est couverte par la forêt de Sénart et bordée à l'est par l'Yerres.",
+    "Axion-IA.com intervient à Montgeron (24 022 habitants, Essonne), commune située à 19 km au sud-est de Paris, intégrée à la Communauté d'agglomération Val d'Yerres Val de Seine. Cabinet IA dédié aux TPE et PME francophones, nous concevons du code custom (pas de no-code) pour le tissu de commerces de proximité, services aux particuliers, professions libérales et artisans du sud-est francilien, dans une commune dont une partie du territoire est couverte par la forêt de Sénart et bordée à l'est par l'Yerres.",
   pitchEn:
-    "Axion-IA intervient à Montgeron (24 022 habitants, Essonne), commune située à 19 km au sud-est de Paris, intégrée à la Communauté d'agglomération Val d'Yerres Val de Seine. Cabinet IA dédié aux TPE et PME francophones, nous concevons du code custom (pas de no-code) pour le tissu de commerces de proximité, services aux particuliers, professions libérales et artisans du sud-est francilien, dans une commune dont une partie du territoire est couverte par la forêt de Sénart et bordée à l'est par l'Yerres.",
+    "Axion-IA.com intervient à Montgeron (24 022 habitants, Essonne), commune située à 19 km au sud-est de Paris, intégrée à la Communauté d'agglomération Val d'Yerres Val de Seine. Cabinet IA dédié aux TPE et PME francophones, nous concevons du code custom (pas de no-code) pour le tissu de commerces de proximité, services aux particuliers, professions libérales et artisans du sud-est francilien, dans une commune dont une partie du territoire est couverte par la forêt de Sénart et bordée à l'est par l'Yerres.",
   directAnswerFr:
-    "À Montgeron, Axion-IA accompagne en priorité les TPE puis les PME (et ponctuellement les ETI) du Val d'Yerres Val de Seine : commerces du centre-ville, cabinets de santé et professions libérales, agences immobilières, artisans BTP, sociétés de services présentes dans le sud-est francilien. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}, sans devis caché.",
+    "À Montgeron, Axion-IA.com accompagne en priorité les TPE puis les PME (et ponctuellement les ETI) du Val d'Yerres Val de Seine : commerces du centre-ville, cabinets de santé et professions libérales, agences immobilières, artisans BTP, sociétés de services présentes dans le sud-est francilien. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}, sans devis caché.",
   directAnswerEn:
-    "À Montgeron, Axion-IA accompagne en priorité les TPE puis les PME (et ponctuellement les ETI) du Val d'Yerres Val de Seine : commerces du centre-ville, cabinets de santé et professions libérales, agences immobilières, artisans BTP, sociétés de services présentes dans le sud-est francilien. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}, sans devis caché.",
+    "À Montgeron, Axion-IA.com accompagne en priorité les TPE puis les PME (et ponctuellement les ETI) du Val d'Yerres Val de Seine : commerces du centre-ville, cabinets de santé et professions libérales, agences immobilières, artisans BTP, sociétés de services présentes dans le sud-est francilien. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}, sans devis caché.",
   seoHook: "commerces de proximité & services franciliens",
   ecosystemFr:
     "Le tissu économique de Montgeron est principalement résidentiel et tertiaire de proximité : commerces de centre-ville le long de la RN6, professions libérales (santé, juridique, expertise comptable), agences immobilières et artisans BTP. La Communauté d'agglomération Val d'Yerres Val de Seine fédère plusieurs communes du sud-est francilien (Yerres, Crosne, Brunoy, Vigneux-sur-Seine, Draveil). Le restaurant historique \"Au réveil matin\" a accueilli en 1903 le départ du premier Tour de France, marquant une identité patrimoniale forte.",
@@ -50,7 +50,7 @@ export const MONTGERON_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Montgeron des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune résidentielle et tertiaire du Val d'Yerres Val de Seine (24 022 habitants, Essonne), où le tissu mêle commerces de proximité, zone industrielle du Bac d'Ablon, centre d'affaires du Réveil Matin, cabinets de santé, professions libérales, agences immobilières et artisans BTP. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Montgeron, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Montgeron des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune résidentielle et tertiaire du Val d'Yerres Val de Seine (24 022 habitants, Essonne), où le tissu mêle commerces de proximité, zone industrielle du Bac d'Ablon, centre d'affaires du Réveil Matin, cabinets de santé, professions libérales, agences immobilières et artisans BTP. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Montgeron, itérations à distance.",
         whyHere: [
           "Commerce de proximité dense le long de la RN6 et zone commerciale Maurice Guérin (13,78 ha, hypermarché Auchan en tête de gondole locale) : nous concevons des vitrines et des boutiques e-commerce mobile-first, click-and-collect, fiches produits et recherche sémantique de catalogue, pour capter une clientèle résidentielle qui cherche d'abord sur smartphone avant de pousser la porte du magasin.",
           "Forte présence de cabinets de santé et de professions libérales (juridique, expertise comptable) très sensibles au RGPD, concentrés au centre-ville et autour de la gare : nos prises de rendez-vous en ligne, agents de qualification et assistants documentaires RAG sont hébergeables en UE, conformes AI Act, sans transit de données hors d'Europe ni dépendance à un éditeur tiers.",
@@ -107,7 +107,7 @@ export const MONTGERON_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs régionaux et enseignes de la zone commerciale Maurice Guérin : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs régionaux et enseignes de la zone commerciale Maurice Guérin : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -136,7 +136,7 @@ export const MONTGERON_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, prix et périmètre connus avant le premier sprint. Mise en ligne sans downtime quand on augmente l'existant — aucune coupure pour vos clients du centre-ville ni vos patients. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in, aucun abonnement imposé, transférable à tout prestataire francilien ou repris en interne.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Montgeron des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune résidentielle et tertiaire du Val d'Yerres Val de Seine (24 022 habitants, Essonne), où le tissu mêle commerces de proximité, zone industrielle du Bac d'Ablon, centre d'affaires du Réveil Matin, cabinets de santé, professions libérales, agences immobilières et artisans BTP. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Montgeron, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Montgeron des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune résidentielle et tertiaire du Val d'Yerres Val de Seine (24 022 habitants, Essonne), où le tissu mêle commerces de proximité, zone industrielle du Bac d'Ablon, centre d'affaires du Réveil Matin, cabinets de santé, professions libérales, agences immobilières et artisans BTP. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Montgeron, itérations à distance.",
         whyHere: [
           "Commerce de proximité dense le long de la RN6 et zone commerciale Maurice Guérin (13,78 ha, hypermarché Auchan en tête de gondole locale) : nous concevons des vitrines et des boutiques e-commerce mobile-first, click-and-collect, fiches produits et recherche sémantique de catalogue, pour capter une clientèle résidentielle qui cherche d'abord sur smartphone avant de pousser la porte du magasin.",
           "Forte présence de cabinets de santé et de professions libérales (juridique, expertise comptable) très sensibles au RGPD, concentrés au centre-ville et autour de la gare : nos prises de rendez-vous en ligne, agents de qualification et assistants documentaires RAG sont hébergeables en UE, conformes AI Act, sans transit de données hors d'Europe ni dépendance à un éditeur tiers.",
@@ -193,7 +193,7 @@ export const MONTGERON_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs régionaux et enseignes de la zone commerciale Maurice Guérin : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs régionaux et enseignes de la zone commerciale Maurice Guérin : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -234,11 +234,11 @@ export const MONTGERON_COPY: VilleCopy = {
       a: "Williams intervient sur site à Montgeron sous 5 à 7 jours ouvrés. Audit sur place livré en 4 heures sur site, implémentations entre 2 et 6 semaines.",
     },
     {
-      q: "Axion-IA intervient-elle dans les communes proches de Montgeron ?",
+      q: "Axion-IA.com intervient-elle dans les communes proches de Montgeron ?",
       a: "Oui, nous couvrons toute la Communauté d'agglomération Val d'Yerres Val de Seine, notamment Yerres, Crosne, Brunoy, Vigneux-sur-Seine, Draveil, Soisy-sur-Seine et Villeneuve-Saint-Georges.",
     },
     {
-      q: "Comment Axion-IA garantit la conformité RGPD à Montgeron ?",
+      q: "Comment Axion-IA.com garantit la conformité RGPD à Montgeron ?",
       a: "Hébergement données en UE, registre des traitements complet, clause DPA fournie avant tout démarrage. L'approche code custom est particulièrement adaptée aux professions libérales (santé, juridique) très sensibles au RGPD.",
     },
     {

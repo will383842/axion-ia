@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BISCARROSSE_COPY: VilleCopy = {
   pitchFr:
-    "Biscarrosse (40), capitale de l'hydraviation et station balnéaire de la côte d'Argent dans les Landes, est la plus grande commune du département (160 km²). Trois lacs, surf océan, forêt landaise, tourisme balnéaire et nautique. Tissu TPE tourisme/nautisme, PME papetière et forestière, commerces saisonniers. Axion-IA accompagne tout le tissu professionnel local.",
+    "Biscarrosse (40), capitale de l'hydraviation et station balnéaire de la côte d'Argent dans les Landes, est la plus grande commune du département (160 km²). Trois lacs, surf océan, forêt landaise, tourisme balnéaire et nautique. Tissu TPE tourisme/nautisme, PME papetière et forestière, commerces saisonniers. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Biscarrosse (40), capitale de l'hydraviation et station balnéaire de la côte d'Argent dans les Landes, est la plus grande commune du département (160 km²). Trois lacs, surf océan, forêt landaise, tourisme balnéaire et nautique. Tissu TPE tourisme/nautisme, PME papetière et forestière, commerces saisonniers. Axion-IA accompagne tout le tissu professionnel local.",
+    "Biscarrosse (40), capitale de l'hydraviation et station balnéaire de la côte d'Argent dans les Landes, est la plus grande commune du département (160 km²). Trois lacs, surf océan, forêt landaise, tourisme balnéaire et nautique. Tissu TPE tourisme/nautisme, PME papetière et forestière, commerces saisonniers. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Biscarrosse (40). Nous accompagnons TPE et PME du tourisme balnéaire et nautique (surf, lac, hydraviation), hébergeurs saisonniers, campings, PME papetières et forestières, commerçants, artisans BTP et professions libérales de la côte d'Argent.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Biscarrosse (40). Nous accompagnons TPE et PME du tourisme balnéaire et nautique (surf, lac, hydraviation), hébergeurs saisonniers, campings, PME papetières et forestières, commerçants, artisans BTP et professions libérales de la côte d'Argent.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Biscarrosse (40). Nous accompagnons TPE et PME du tourisme balnéaire et nautique (surf, lac, hydraviation), hébergeurs saisonniers, campings, PME papetières et forestières, commerçants, artisans BTP et professions libérales de la côte d'Argent.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Biscarrosse (40). Nous accompagnons TPE et PME du tourisme balnéaire et nautique (surf, lac, hydraviation), hébergeurs saisonniers, campings, PME papetières et forestières, commerçants, artisans BTP et professions libérales de la côte d'Argent.",
   seoHook: "tourisme, surf & hydraviation",
   ecosystemFr:
     "Biscarrosse est la plus grande commune des Landes (160 km²) et la troisième par la population. Capitale mondiale de l'hydraviation (Musée de l'Hydraviation, Biscarrosse Rassemblement International), la ville dispose de trois lacs (Cazaux-Sanguinet, Biscarrosse, Petit Étang) et d'une plage océane réputée pour le surf. Économie portée par le tourisme balnéaire saisonnier, campings, hébergements, TPE nautiques, PME papetière (Smurfit Kappa) et filière bois landaise.",
@@ -48,8 +48,8 @@ export const BISCARROSSE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Biscarrosse et sur la côte d'Argent ?",
-      a: "Oui, Axion-IA intervient à Biscarrosse et toute la côte d'Argent landaise (Parentis-en-Born, Mimizan, Sanguinet). Couverture lac, plage et bourg. Déplacement sur site.",
+      q: "Axion-IA.com intervient-il à Biscarrosse et sur la côte d'Argent ?",
+      a: "Oui, Axion-IA.com intervient à Biscarrosse et toute la côte d'Argent landaise (Parentis-en-Born, Mimizan, Sanguinet). Couverture lac, plage et bourg. Déplacement sur site.",
     },
     {
       q: "Proposez-vous des audits IA pour les campings et hébergeurs saisonniers ?",

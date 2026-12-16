@@ -27,6 +27,8 @@ import { z } from "zod";
 import { getClientIp } from "@/lib/client-ip";
 import { destinataireAlertesInternes } from "@/lib/destinataires-internes";
 import { ibanValide } from "@/lib/iban";
+import { SITE_URL } from "@/lib/site-url";
+import { adminPath } from "@/lib/admin-path";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { hashIp } from "@/lib/security/ip-hash";
 import { enqueueEmail } from "@/server/queue/queues";
@@ -41,6 +43,7 @@ import {
 } from "./demande-aide-textes";
 import { lireDossierParLien } from "./donnees";
 import { enregistrerDemandeAide } from "./messages-recus";
+import { alerterDemandeAide } from "./alerte-telegram";
 import { etatDeLaPage } from "./signature-regles";
 
 const CLES_SUJET = SUJETS_AIDE.map((s) => s.cle) as [SujetAide, ...SujetAide[]];
@@ -204,5 +207,18 @@ export async function envoyerDemandeAide(
     sujet,
     message: assainir(lu.data.message),
   });
+  // 7. Salon Telegram « 💬 Message apporteur » : sonne, prénom + initiale + sujet + lien console.
+  //    Fail-soft : `alerterDemandeAide` ne lève pas ; la garde couvre le calcul du lien.
+  try {
+    await alerterDemandeAide({
+      apporteurId: dossier.id,
+      prenom: dossier.prenom,
+      nom: dossier.nom,
+      sujet,
+      lienConsole: `${SITE_URL.replace(/\/+$/, "")}${adminPath("fr", `apporteurs/${dossier.id}`)}`,
+    });
+  } catch {
+    // Jamais bloquant : la demande est déjà transmise et enregistrée.
+  }
   return { ok: true };
 }

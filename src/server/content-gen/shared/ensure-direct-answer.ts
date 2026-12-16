@@ -22,8 +22,8 @@
 
 /** Plancher aligné sur `data-quality-gate.ts` (MIN_DIRECT_ANSWER_WORDS). */
 export const MIN_DIRECT_ANSWER_WORDS = 40;
-/** Plafond visé (le gate n'impose pas de max ; c'est une cible de concision). */
-export const MAX_DIRECT_ANSWER_WORDS = 80;
+/** Plafond visé, aligné sur la porte qualité B08 (40-60 mots). */
+export const MAX_DIRECT_ANSWER_WORDS = 60;
 
 /** Compte de mots identique à celui du gate (`data-quality-gate.ts`). */
 const wordCount = (s: string): number => s.trim().split(/\s+/).filter(Boolean).length;

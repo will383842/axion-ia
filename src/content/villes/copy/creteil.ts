@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const CRETEIL_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA intervient à Créteil auprès des TPE et PME du Val-de-Marne, et accompagne aussi les ETI lorsque le besoin se présente. Préfecture du Val-de-Marne (93 397 habitants en 2023, 11,43 km²), Créteil concentre le CHU Henri-Mondor (≈1 000 lits), l'Université Paris-Est Créteil (UPEC, fondée en 1970) et l'Académie de Créteil — la deuxième de France avec 950 000 élèves. Nous déployons des solutions IA opérationnelles sur site, sans dépendance éditeur.",
+    "Axion-IA.com intervient à Créteil auprès des TPE et PME du Val-de-Marne, et accompagne aussi les ETI lorsque le besoin se présente. Préfecture du Val-de-Marne (93 397 habitants en 2023, 11,43 km²), Créteil concentre le CHU Henri-Mondor (≈1 000 lits), l'Université Paris-Est Créteil (UPEC, fondée en 1970) et l'Académie de Créteil — la deuxième de France avec 950 000 élèves. Nous déployons des solutions IA opérationnelles sur site, sans dépendance éditeur.",
   pitchEn:
-    "Axion-IA intervient à Créteil auprès des TPE et PME du Val-de-Marne, et accompagne aussi les ETI lorsque le besoin se présente. Préfecture du Val-de-Marne (93 397 habitants en 2023, 11,43 km²), Créteil concentre le CHU Henri-Mondor (≈1 000 lits), l'Université Paris-Est Créteil (UPEC, fondée en 1970) et l'Académie de Créteil — la deuxième de France avec 950 000 élèves. Nous déployons des solutions IA opérationnelles sur site, sans dépendance éditeur.",
+    "Axion-IA.com intervient à Créteil auprès des TPE et PME du Val-de-Marne, et accompagne aussi les ETI lorsque le besoin se présente. Préfecture du Val-de-Marne (93 397 habitants en 2023, 11,43 km²), Créteil concentre le CHU Henri-Mondor (≈1 000 lits), l'Université Paris-Est Créteil (UPEC, fondée en 1970) et l'Académie de Créteil — la deuxième de France avec 950 000 élèves. Nous déployons des solutions IA opérationnelles sur site, sans dépendance éditeur.",
   directAnswerFr:
-    "Axion-IA cible en priorité les TPE et PME cristoliennes, et accompagne aussi les ETI selon leurs besoins. Préfecture du Val-de-Marne classée « grand centre urbain » en 2024, Créteil concentre des organisations à fort potentiel IA : le CHU Henri-Mondor (≈1 000 lits) gère des flux cliniques massifs, l'UPEC forme plus de 30 000 étudiants, le tribunal judiciaire et le tribunal de commerce génèrent des volumes administratifs significatifs. Nous auditons, formons et implémentons du code IA sur mesure — pas de no-code — pour les dirigeants qui veulent des résultats mesurables.",
+    "Axion-IA.com cible en priorité les TPE et PME cristoliennes, et accompagne aussi les ETI selon leurs besoins. Préfecture du Val-de-Marne classée « grand centre urbain » en 2024, Créteil concentre des organisations à fort potentiel IA : le CHU Henri-Mondor (≈1 000 lits) gère des flux cliniques massifs, l'UPEC forme plus de 30 000 étudiants, le tribunal judiciaire et le tribunal de commerce génèrent des volumes administratifs significatifs. Nous auditons, formons et implémentons du code IA sur mesure — pas de no-code — pour les dirigeants qui veulent des résultats mesurables.",
   directAnswerEn:
-    "Axion-IA cible en priorité les TPE et PME cristoliennes, et accompagne aussi les ETI selon leurs besoins. Préfecture du Val-de-Marne classée « grand centre urbain » en 2024, Créteil concentre des organisations à fort potentiel IA : le CHU Henri-Mondor (≈1 000 lits) gère des flux cliniques massifs, l'UPEC forme plus de 30 000 étudiants, le tribunal judiciaire et le tribunal de commerce génèrent des volumes administratifs significatifs. Nous auditons, formons et implémentons du code IA sur mesure — pas de no-code — pour les dirigeants qui veulent des résultats mesurables.",
+    "Axion-IA.com cible en priorité les TPE et PME cristoliennes, et accompagne aussi les ETI selon leurs besoins. Préfecture du Val-de-Marne classée « grand centre urbain » en 2024, Créteil concentre des organisations à fort potentiel IA : le CHU Henri-Mondor (≈1 000 lits) gère des flux cliniques massifs, l'UPEC forme plus de 30 000 étudiants, le tribunal judiciaire et le tribunal de commerce génèrent des volumes administratifs significatifs. Nous auditons, formons et implémentons du code IA sur mesure — pas de no-code — pour les dirigeants qui veulent des résultats mesurables.",
   seoHook: "santé humaine & administration publique",
   ecosystemFr:
     "Le tissu économique cristolien s'organise autour du CHU Henri-Mondor (AP-HP), de l'Université Paris-Est Créteil (UPEC, créée en 1970), de l'Académie de Créteil et des services préfectoraux du Val-de-Marne. Plusieurs zones d'activité (dont la première Petites-Haies ouverte en 1970) accueillent des TPE et PME de services. L'arrivée prévue de la ligne 15 Sud du Grand Paris Express début 2027 renforcera l'accessibilité du bassin pour les dirigeants et équipes.",
@@ -52,7 +52,7 @@ export const CRETEIL_COPY: VilleCopy = {
   services: {
     interventions: {
       fr: {
-        hero: "Les formations IA en entreprise d'Axion-IA à Créteil se tiennent sur site, dans vos locaux de la préfecture du Val-de-Marne. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste et configurés pour leur travail réel, prêts à servir dès le lendemain matin. Les formats vont de la session de 4 heures à l'accompagnement approfondi sur deux journées, calibrés selon la taille de l'équipe et le secteur dominant — santé humaine et action sociale autour du CHU Henri-Mondor, administration publique, enseignement lié à l'UPEC, activités juridiques ou commerce de détail. Chaque session est ancrée dans votre activité, sans contenu générique recyclé.",
+        hero: "Les formations IA en entreprise d'Axion-IA.com à Créteil se tiennent sur site, dans vos locaux de la préfecture du Val-de-Marne. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste et configurés pour leur travail réel, prêts à servir dès le lendemain matin. Les formats vont de la session de 4 heures à l'accompagnement approfondi sur deux journées, calibrés selon la taille de l'équipe et le secteur dominant — santé humaine et action sociale autour du CHU Henri-Mondor, administration publique, enseignement lié à l'UPEC, activités juridiques ou commerce de détail. Chaque session est ancrée dans votre activité, sans contenu générique recyclé.",
         whyHere: [
           "Créteil, préfecture du Val-de-Marne (93 397 habitants en 2023), concentre des organisations à fort potentiel IA : le CHU Henri-Mondor (≈1 000 lits), l'UPEC (plus de 30 000 étudiants) et l'Académie de Créteil, deuxième de France avec 950 000 élèves.",
           "Le tissu dominant — santé humaine et action sociale, administration publique — génère des volumes documentaires et administratifs importants, terrain concret pour des cas d'usage IA appliqués métier par métier.",
@@ -126,7 +126,7 @@ export const CRETEIL_COPY: VilleCopy = {
           },
           {
             q: "Les outils installés sur les postes restent-ils utilisables après la formation ?",
-            a: "Oui. Ce sont des comptes individuels, gratuits ou avec abonnement employé, sur des assistants comme ChatGPT, Claude, Mistral ou Perplexity selon le profil. Aucun verrou Axion-IA : vous gardez la main et vos collaborateurs continuent de les utiliser librement sur leurs dossiers réels.",
+            a: "Oui. Ce sont des comptes individuels, gratuits ou avec abonnement employé, sur des assistants comme ChatGPT, Claude, Mistral ou Perplexity selon le profil. Aucun verrou Axion-IA.com : vous gardez la main et vos collaborateurs continuent de les utiliser librement sur leurs dossiers réels.",
           },
           {
             q: "Nos données patients ou administratives sont sensibles, comment sont-elles traitées ?",
@@ -149,7 +149,7 @@ export const CRETEIL_COPY: VilleCopy = {
           "Créneau garanti dès la confirmation de réservation dans vos locaux à Créteil ou en format hybride selon vos contraintes. En cas de problème technique de notre fait, la session est reportée et compensée. Outils opérationnels le soir même. Vocabulaire et démonstrations ajustés à votre secteur cristolien, sans session générique recyclée.",
       },
       en: {
-        hero: "Les formations IA en entreprise d'Axion-IA à Créteil se tiennent sur site, dans vos locaux de la préfecture du Val-de-Marne. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste et configurés pour leur travail réel, prêts à servir dès le lendemain matin. Les formats vont de la session de 4 heures à l'accompagnement approfondi sur deux journées, calibrés selon la taille de l'équipe et le secteur dominant — santé humaine et action sociale autour du CHU Henri-Mondor, administration publique, enseignement lié à l'UPEC, activités juridiques ou commerce de détail. Chaque session est ancrée dans votre activité, sans contenu générique recyclé.",
+        hero: "Les formations IA en entreprise d'Axion-IA.com à Créteil se tiennent sur site, dans vos locaux de la préfecture du Val-de-Marne. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste et configurés pour leur travail réel, prêts à servir dès le lendemain matin. Les formats vont de la session de 4 heures à l'accompagnement approfondi sur deux journées, calibrés selon la taille de l'équipe et le secteur dominant — santé humaine et action sociale autour du CHU Henri-Mondor, administration publique, enseignement lié à l'UPEC, activités juridiques ou commerce de détail. Chaque session est ancrée dans votre activité, sans contenu générique recyclé.",
         whyHere: [
           "Créteil, préfecture du Val-de-Marne (93 397 habitants en 2023), concentre des organisations à fort potentiel IA : le CHU Henri-Mondor (≈1 000 lits), l'UPEC (plus de 30 000 étudiants) et l'Académie de Créteil, deuxième de France avec 950 000 élèves.",
           "Le tissu dominant — santé humaine et action sociale, administration publique — génère des volumes documentaires et administratifs importants, terrain concret pour des cas d'usage IA appliqués métier par métier.",
@@ -223,7 +223,7 @@ export const CRETEIL_COPY: VilleCopy = {
           },
           {
             q: "Les outils installés sur les postes restent-ils utilisables après la formation ?",
-            a: "Oui. Ce sont des comptes individuels, gratuits ou avec abonnement employé, sur des assistants comme ChatGPT, Claude, Mistral ou Perplexity selon le profil. Aucun verrou Axion-IA : vous gardez la main et vos collaborateurs continuent de les utiliser librement sur leurs dossiers réels.",
+            a: "Oui. Ce sont des comptes individuels, gratuits ou avec abonnement employé, sur des assistants comme ChatGPT, Claude, Mistral ou Perplexity selon le profil. Aucun verrou Axion-IA.com : vous gardez la main et vos collaborateurs continuent de les utiliser librement sur leurs dossiers réels.",
           },
           {
             q: "Nos données patients ou administratives sont sensibles, comment sont-elles traitées ?",
@@ -248,7 +248,7 @@ export const CRETEIL_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA à Créteil, ancrés dans le tissu réel de la préfecture du Val-de-Marne : l'écosystème santé et sciences du vivant qui gravite autour du CHU Henri-Mondor (AP-HP), de l'Institut Mondor de Recherche Biomédicale (IMRB, Inserm/UPEC, 17 équipes) et de l'incubateur Bio&D au Centre de l'Échat. Nous construisons des plateformes patients, portails cliniques, sites MedTech/HealthTech, espaces e-commerce pour les enseignes du pôle Créteil Soleil et outils métier pour les services publics du Val-de-Marne — chatbot RAG, recherche sémantique, agents conversationnels, parcours UX/UI et mobile. Code custom, hébergement UE/RGPD (option HDS pour les données de santé), zéro dépendance éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA à Créteil, ancrés dans le tissu réel de la préfecture du Val-de-Marne : l'écosystème santé et sciences du vivant qui gravite autour du CHU Henri-Mondor (AP-HP), de l'Institut Mondor de Recherche Biomédicale (IMRB, Inserm/UPEC, 17 équipes) et de l'incubateur Bio&D au Centre de l'Échat. Nous construisons des plateformes patients, portails cliniques, sites MedTech/HealthTech, espaces e-commerce pour les enseignes du pôle Créteil Soleil et outils métier pour les services publics du Val-de-Marne — chatbot RAG, recherche sémantique, agents conversationnels, parcours UX/UI et mobile. Code custom, hébergement UE/RGPD (option HDS pour les données de santé), zéro dépendance éditeur.",
         whyHere: [
           "Filière santé dominante : le cluster cristolien réunit quatre hôpitaux publics, l'école d'ingénieurs ISBS/EPISEN (génie biomédical et santé) et plus de 60 entreprises de sciences du vivant — un terrain naturel pour des plateformes patients, portails de recherche clinique et SaaS MedTech à exigence HDS.",
           "Tissu deep-tech adossé à l'UPEC (fondée 1970, 30 000+ étudiants) et à l'IMRB (~600 personnes, 17 équipes Inserm) : nous outillons spin-offs et startups passées par l'incubateur Bio&D avec des interfaces IA-native et des espaces de démonstration sur leurs vraies données.",
@@ -279,7 +279,7 @@ export const CRETEIL_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne et passation",
             detail:
-              "Recette sur site à Créteil, mise en production sur hébergement UE/RGPD (HDS si données de santé), formation de vos référents internes et remise de la documentation runbook. Vous gardez la main complète, sans verrou Axion-IA.",
+              "Recette sur site à Créteil, mise en production sur hébergement UE/RGPD (HDS si données de santé), formation de vos référents internes et remise de la documentation runbook. Vous gardez la main complète, sans verrou Axion-IA.com.",
           },
         ],
         pricing: [
@@ -323,7 +323,7 @@ export const CRETEIL_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et qui en garde la maîtrise ?",
-            a: "Hébergement en Union européenne par défaut, conforme RGPD, avec option HDS pour les données de santé. Le code, le design system, les modèles et la documentation runbook restent intégralement chez vous : votre plateforme est reprenable par vos équipes ou tout intégrateur après la mission, sans dépendance Axion-IA ni licence imposée.",
+            a: "Hébergement en Union européenne par défaut, conforme RGPD, avec option HDS pour les données de santé. Le code, le design system, les modèles et la documentation runbook restent intégralement chez vous : votre plateforme est reprenable par vos équipes ou tout intégrateur après la mission, sans dépendance Axion-IA.com ni licence imposée.",
           },
           {
             q: "Accompagnez-vous les structures publiques et l'UPEC sur leurs plateformes ?",
@@ -334,7 +334,7 @@ export const CRETEIL_COPY: VilleCopy = {
           "Engagement contractuel sur le périmètre et les délais convenus à la signature (SOW à prix forfaitaire, devis établi à partir de 24-48 h selon la complexité). Conformité RGPD et hébergement en UE par défaut, option HDS pour les données de santé du pôle Mondor, accessibilité RGAA pour les projets publics. Aucun verrou éditeur : code custom, design system, modèles et documentation restent chez vous, repris par vos équipes ou tout intégrateur. Vos référents internes sont formés et autonomes après la mise en ligne.",
       },
       en: {
-        hero: "Axion-IA builds AI-augmented websites and SaaS platforms in Créteil, anchored in the real fabric of the Val-de-Marne préfecture: the health and life-sciences ecosystem orbiting the Henri-Mondor teaching hospital (AP-HP), the Mondor Biomedical Research Institute (IMRB, Inserm/UPEC, 17 teams) and the Bio&D incubator at the Échat centre. We craft patient platforms, clinical portals, MedTech/HealthTech sites, e-commerce spaces for the Créteil Soleil retail hub and business tools for Val-de-Marne public services — RAG chatbots, semantic search, conversational agents, UX/UI and mobile journeys. Custom code, EU/GDPR hosting (HDS option for health data), zero vendor lock-in.",
+        hero: "Axion-IA.com builds AI-augmented websites and SaaS platforms in Créteil, anchored in the real fabric of the Val-de-Marne préfecture: the health and life-sciences ecosystem orbiting the Henri-Mondor teaching hospital (AP-HP), the Mondor Biomedical Research Institute (IMRB, Inserm/UPEC, 17 teams) and the Bio&D incubator at the Échat centre. We craft patient platforms, clinical portals, MedTech/HealthTech sites, e-commerce spaces for the Créteil Soleil retail hub and business tools for Val-de-Marne public services — RAG chatbots, semantic search, conversational agents, UX/UI and mobile journeys. Custom code, EU/GDPR hosting (HDS option for health data), zero vendor lock-in.",
         whyHere: [
           "Health is the dominant sector: the Créteil cluster brings together four public hospitals, the ISBS/EPISEN engineering school (biomedical and health engineering) and 60+ life-sciences companies — natural ground for patient platforms, clinical research portals and HDS-grade MedTech SaaS.",
           "Deep-tech fabric backed by UPEC (founded 1970, 30,000+ students) and the IMRB (~600 people, 17 Inserm teams): we equip spin-offs and startups from the Bio&D incubator with AI-native interfaces and demo spaces running on their real data.",
@@ -365,7 +365,7 @@ export const CRETEIL_COPY: VilleCopy = {
           {
             step: "Acceptance, go-live and handover",
             detail:
-              "Acceptance on site in Créteil, go-live on EU/GDPR hosting (HDS if health data), training of your internal referents and runbook documentation handover. You keep full control, no Axion-IA lock-in.",
+              "Acceptance on site in Créteil, go-live on EU/GDPR hosting (HDS if health data), training of your internal referents and runbook documentation handover. You keep full control, no Axion-IA.com lock-in.",
           },
         ],
         pricing: [
@@ -409,7 +409,7 @@ export const CRETEIL_COPY: VilleCopy = {
           },
           {
             q: "Where is the data hosted and who keeps control?",
-            a: "EU hosting by default, GDPR-compliant, with an HDS option for health data. The code, design system, models and runbook documentation stay entirely with you: your platform can be taken over by your teams or any integrator after the mission, with no Axion-IA dependency or imposed licence.",
+            a: "EU hosting by default, GDPR-compliant, with an HDS option for health data. The code, design system, models and runbook documentation stay entirely with you: your platform can be taken over by your teams or any integrator after the mission, with no Axion-IA.com dependency or imposed licence.",
           },
           {
             q: "Do you support public organisations and UPEC on their platforms?",
@@ -425,26 +425,26 @@ export const CRETEIL_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Intervenez-vous à Créteil pour les audits et interventions ?",
-      a: "Oui. Williams et l'équipe Axion-IA interviennent sur site à Créteil et dans les communes limitrophes du Val-de-Marne : Maisons-Alfort, Alfortville, Saint-Maur-des-Fossés, Bonneuil-sur-Marne, Limeil-Brévannes, Valenton et Choisy-le-Roi. Les sessions peuvent aussi se tenir en format hybride selon vos contraintes.",
+      a: "Oui. Williams et l'équipe Axion-IA.com interviennent sur site à Créteil et dans les communes limitrophes du Val-de-Marne : Maisons-Alfort, Alfortville, Saint-Maur-des-Fossés, Bonneuil-sur-Marne, Limeil-Brévannes, Valenton et Choisy-le-Roi. Les sessions peuvent aussi se tenir en format hybride selon vos contraintes.",
     },
     {
       q: "Quels sont les tarifs pour un audit ou une intervention IA d'une TPE/PME cristolienne ?",
       a: "Une intervention collective démarre à {{price:intervention-4h|flat}}, un accompagnement dirigeant 1-to-1 à {{price:intervention-dirigeants|flat}}. L'audit complet est cadré sur mesure selon le périmètre. Pour une TPE de moins de 10 salariés, un format condensé est généralement recommandé. Tarifs publics consultables sur axion-ia.fr.",
     },
     {
-      q: "Nos données patients, étudiants ou administratives sont sensibles — comment Axion-IA gère-t-il la confidentialité ?",
-      a: "Axion-IA travaille exclusivement avec des architectures conformes RGPD : hébergement sur serveurs européens, aucune donnée transmise à des modèles tiers sans accord explicite. Pour les structures de santé proches du CHU Henri-Mondor, nous appliquons les exigences HDS (Hébergeur de Données de Santé) dès la phase d'audit. Pour les structures publiques et l'UPEC, nous respectons les contraintes de marché public.",
+      q: "Nos données patients, étudiants ou administratives sont sensibles — comment Axion-IA.com gère-t-il la confidentialité ?",
+      a: "Axion-IA.com travaille exclusivement avec des architectures conformes RGPD : hébergement sur serveurs européens, aucune donnée transmise à des modèles tiers sans accord explicite. Pour les structures de santé proches du CHU Henri-Mondor, nous appliquons les exigences HDS (Hébergeur de Données de Santé) dès la phase d'audit. Pour les structures publiques et l'UPEC, nous respectons les contraintes de marché public.",
     },
     {
       q: "En combien de temps un premier outil IA peut-il être opérationnel pour une TPE de Créteil ?",
       a: "Pour une TPE (1-10 salariés), un premier outil IA — relance client automatisée, génération de devis, FAQ interne, traitement de documents — peut être déployé en 3 à 5 semaines après l'audit initial. L'implémentation démarre à {{price:impl-poc|entry}}. Le périmètre est cadré dès l'audit pour éviter tout dérapage.",
     },
     {
-      q: "Quels secteurs économiques locaux Axion-IA cible-t-il à Créteil ?",
+      q: "Quels secteurs économiques locaux Axion-IA.com cible-t-il à Créteil ?",
       a: "Compte tenu du tissu cristolien, nos missions concernent surtout la santé humaine et l'action sociale (cabinets et structures liées au CHU Henri-Mondor), l'administration publique et les activités juridiques, l'enseignement (UPEC, écoles privées), le commerce de détail et les activités informatiques. Toute TPE/PME hors de ces filières peut nous solliciter — nous adaptons le cadrage.",
     },
     {
-      q: "Axion-IA propose-t-il des formats adaptés aux structures publiques ou para-publiques de Créteil ?",
+      q: "Axion-IA.com propose-t-il des formats adaptés aux structures publiques ou para-publiques de Créteil ?",
       a: "Oui. Nous accompagnons des structures publiques et para-publiques (établissements d'enseignement, services administratifs) avec des formats conformes à la commande publique. L'INSPE de l'académie de Créteil et l'IUT de Créteil-Vitry font partie des types d'organisations que nous pouvons accompagner sur des projets pédagogiques ou administratifs.",
     },
     {

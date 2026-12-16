@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLENEUVE_LE_ROI_COPY: VilleCopy = {
   pitchFr:
-    "Villeneuve-le-Roi, ville du Val-de-Marne (94) en banlieue sud de Paris, est ancrée dans le bassin aéroportuaire d'Orly (15 000+ emplois aéroport). Tissu logistique, industrie aéroportuaire, BTP, artisanat, commerces et PME tertiaires. Axion-IA y travaille avec les organisations du territoire du sud-94.",
+    "Villeneuve-le-Roi, ville du Val-de-Marne (94) en banlieue sud de Paris, est ancrée dans le bassin aéroportuaire d'Orly (15 000+ emplois aéroport). Tissu logistique, industrie aéroportuaire, BTP, artisanat, commerces et PME tertiaires. Axion-IA.com y travaille avec les organisations du territoire du sud-94.",
   pitchEn:
-    "Villeneuve-le-Roi, ville du Val-de-Marne (94) en banlieue sud de Paris, est ancrée dans le bassin aéroportuaire d'Orly (15 000+ emplois aéroport). Tissu logistique, industrie aéroportuaire, BTP, artisanat, commerces et PME tertiaires. Axion-IA y travaille avec les organisations du territoire du sud-94.",
+    "Villeneuve-le-Roi, ville du Val-de-Marne (94) en banlieue sud de Paris, est ancrée dans le bassin aéroportuaire d'Orly (15 000+ emplois aéroport). Tissu logistique, industrie aéroportuaire, BTP, artisanat, commerces et PME tertiaires. Axion-IA.com y travaille avec les organisations du territoire du sud-94.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villeneuve-le-Roi (94). Nous accompagnons tous types d'activités : opérateurs logistiques aéroportuaires Orly, services au sol (catering, maintenance, ground handling), industriels et sous-traitants aéronautiques, TPE artisans BTP, commerçants, PME tertiaires villeneuvoises et services publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villeneuve-le-Roi (94). Nous accompagnons tous types d'activités : opérateurs logistiques aéroportuaires Orly, services au sol (catering, maintenance, ground handling), industriels et sous-traitants aéronautiques, TPE artisans BTP, commerçants, PME tertiaires villeneuvoises et services publics.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villeneuve-le-Roi (94). Nous accompagnons tous types d'activités : opérateurs logistiques aéroportuaires Orly, services au sol (catering, maintenance, ground handling), industriels et sous-traitants aéronautiques, TPE artisans BTP, commerçants, PME tertiaires villeneuvoises et services publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villeneuve-le-Roi (94). Nous accompagnons tous types d'activités : opérateurs logistiques aéroportuaires Orly, services au sol (catering, maintenance, ground handling), industriels et sous-traitants aéronautiques, TPE artisans BTP, commerçants, PME tertiaires villeneuvoises et services publics.",
   seoHook: "aéronautique services & logistique e-commerce",
   ecosystemFr:
     "Villeneuve-le-Roi est aux portes immédiates de l'aéroport Paris-Orly (2e aéroport français, 31 M passagers/an, 30 000+ emplois directs/indirects), un des écosystèmes logistique-aéroportuaire majeurs d'Europe. Services au sol (catering, maintenance avions, fret), sous-traitants aéronautiques, plateformes logistiques e-commerce. Tissu TPE artisanat BTP dense, PME tertiaires.",
@@ -49,7 +49,7 @@ export const VILLENEUVE_LE_ROI_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Villeneuve-le-Roi des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une ville du Val-de-Marne aux portes immédiates de l'aéroport Paris-Orly (2e aéroport français, plus de 30 000 emplois directs et indirects), où le tissu mêle services au sol aéroportuaires, logistique e-commerce vers Rungis, sous-traitance aéronautique, artisans BTP et commerces de proximité le long du RER C. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Villeneuve-le-Roi, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Villeneuve-le-Roi des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une ville du Val-de-Marne aux portes immédiates de l'aéroport Paris-Orly (2e aéroport français, plus de 30 000 emplois directs et indirects), où le tissu mêle services au sol aéroportuaires, logistique e-commerce vers Rungis, sous-traitance aéronautique, artisans BTP et commerces de proximité le long du RER C. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Villeneuve-le-Roi, itérations à distance.",
         whyHere: [
           "Bassin Orly captif (2e aéroport français, services au sol, catering, maintenance avions, ground handling, fret) : nous bâtissons des portails passagers et des espaces clients B2B avec chatbot RAG multilingue par défaut, calibrés pour des flux internationaux et opérés sans downtime sur des installations 24/7, jusqu'à Paray-Vieille-Poste et Athis-Mons.",
           "Logistique e-commerce dense sur l'axe A86/A6 vers le MIN de Rungis (premier marché de produits frais au monde) : nous greffons l'IA sur l'existant — suivi de tournées dernier kilomètre, prédiction de demande, agents service client B2B — ou construisons une plateforme métier branchée sur votre WMS et votre TMS via API.",
@@ -106,7 +106,7 @@ export const VILLENEUVE_LE_ROI_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs de la plateforme Orly et les groupes logistiques de Rungis : refonte de plateformes passagers ou fournisseurs, design system d'entreprise, recherche sémantique documentaire, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs de la plateforme Orly et les groupes logistiques de Rungis : refonte de plateformes passagers ou fournisseurs, design system d'entreprise, recherche sémantique documentaire, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -135,7 +135,7 @@ export const VILLENEUVE_LE_ROI_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas de régie. Mise en ligne sans downtime quand on augmente l'existant, y compris sur des opérations aéroportuaires du bassin Orly et logistiques de Rungis qui tournent 24/7. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou technique, aucun abonnement imposé. Transférable à tout prestataire local d'Île-de-France ou repris en interne à tout moment.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Villeneuve-le-Roi des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une ville du Val-de-Marne aux portes immédiates de l'aéroport Paris-Orly (2e aéroport français, plus de 30 000 emplois directs et indirects), où le tissu mêle services au sol aéroportuaires, logistique e-commerce vers Rungis, sous-traitance aéronautique, artisans BTP et commerces de proximité le long du RER C. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Villeneuve-le-Roi, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Villeneuve-le-Roi des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une ville du Val-de-Marne aux portes immédiates de l'aéroport Paris-Orly (2e aéroport français, plus de 30 000 emplois directs et indirects), où le tissu mêle services au sol aéroportuaires, logistique e-commerce vers Rungis, sous-traitance aéronautique, artisans BTP et commerces de proximité le long du RER C. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Villeneuve-le-Roi, itérations à distance.",
         whyHere: [
           "Bassin Orly captif (2e aéroport français, services au sol, catering, maintenance avions, ground handling, fret) : nous bâtissons des portails passagers et des espaces clients B2B avec chatbot RAG multilingue par défaut, calibrés pour des flux internationaux et opérés sans downtime sur des installations 24/7, jusqu'à Paray-Vieille-Poste et Athis-Mons.",
           "Logistique e-commerce dense sur l'axe A86/A6 vers le MIN de Rungis (premier marché de produits frais au monde) : nous greffons l'IA sur l'existant — suivi de tournées dernier kilomètre, prédiction de demande, agents service client B2B — ou construisons une plateforme métier branchée sur votre WMS et votre TMS via API.",
@@ -192,7 +192,7 @@ export const VILLENEUVE_LE_ROI_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs de la plateforme Orly et les groupes logistiques de Rungis : refonte de plateformes passagers ou fournisseurs, design system d'entreprise, recherche sémantique documentaire, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs de la plateforme Orly et les groupes logistiques de Rungis : refonte de plateformes passagers ou fournisseurs, design system d'entreprise, recherche sémantique documentaire, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -225,8 +225,8 @@ export const VILLENEUVE_LE_ROI_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Villeneuve-le-Roi et bassin Orly ?",
-      a: "Oui, Axion-IA intervient à Villeneuve-le-Roi et tout le bassin Orly (Athis-Mons, Paray-Vieille-Poste, Wissous, Rungis MIN). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Villeneuve-le-Roi et bassin Orly ?",
+      a: "Oui, Axion-IA.com intervient à Villeneuve-le-Roi et tout le bassin Orly (Athis-Mons, Paray-Vieille-Poste, Wissous, Rungis MIN). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les opérateurs aéroportuaires d'Orly ?",

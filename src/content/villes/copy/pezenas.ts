@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PEZENAS_COPY: VilleCopy = {
   pitchFr:
-    "Pézenas (34), ville d'art et d'histoire de l'Hérault, célèbre pour Molière et son patrimoine théâtral. Centre historique remarquable, brocante réputée, vignoble AOC Languedoc (Pézenas). Tissu TPE artisans d'art, PME viticoles, commerçants, hôtellerie-restauration, professions libérales. Axion-IA y intervient pour tous types d'activités.",
+    "Pézenas (34), ville d'art et d'histoire de l'Hérault, célèbre pour Molière et son patrimoine théâtral. Centre historique remarquable, brocante réputée, vignoble AOC Languedoc (Pézenas). Tissu TPE artisans d'art, PME viticoles, commerçants, hôtellerie-restauration, professions libérales. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Pézenas (34), ville d'art et d'histoire de l'Hérault, célèbre pour Molière et son patrimoine théâtral. Centre historique remarquable, brocante réputée, vignoble AOC Languedoc (Pézenas). Tissu TPE artisans d'art, PME viticoles, commerçants, hôtellerie-restauration, professions libérales. Axion-IA y intervient pour tous types d'activités.",
+    "Pézenas (34), ville d'art et d'histoire de l'Hérault, célèbre pour Molière et son patrimoine théâtral. Centre historique remarquable, brocante réputée, vignoble AOC Languedoc (Pézenas). Tissu TPE artisans d'art, PME viticoles, commerçants, hôtellerie-restauration, professions libérales. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pézenas (34). Nous accompagnons TPE artisans d'art, PME viticoles AOC Pézenas, commerçants du centre historique, acteurs du tourisme culturel et hôtellerie-restauration.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pézenas (34). Nous accompagnons TPE artisans d'art, PME viticoles AOC Pézenas, commerçants du centre historique, acteurs du tourisme culturel et hôtellerie-restauration.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pézenas (34). Nous accompagnons TPE artisans d'art, PME viticoles AOC Pézenas, commerçants du centre historique, acteurs du tourisme culturel et hôtellerie-restauration.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pézenas (34). Nous accompagnons TPE artisans d'art, PME viticoles AOC Pézenas, commerçants du centre historique, acteurs du tourisme culturel et hôtellerie-restauration.",
   ecosystemFr:
     "Pézenas est une ville d'art et d'histoire, ancien siège des États du Languedoc, où Molière a séjourné et joué (1650-1657). Centre historique remarquable (hôtels particuliers, théâtre, brocante), vignoble AOC Languedoc-Pézenas réputé. Tissu TPE artisans d'art et métiers de bouche, PME viticoles, commerçants, hôtellerie-restauration, tourisme culturel.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const PEZENAS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Pézenas ?",
-      a: "Oui, Axion-IA intervient à Pézenas et dans tout le Piscénois (Roujan, Tourbes, Caux, Nizas). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Pézenas ?",
+      a: "Oui, Axion-IA.com intervient à Pézenas et dans tout le Piscénois (Roujan, Tourbes, Caux, Nizas). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Proposez-vous des audits IA pour les artisans d'art ?",

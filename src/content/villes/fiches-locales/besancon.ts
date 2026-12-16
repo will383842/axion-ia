@@ -210,7 +210,7 @@ export const FICHE_BESANCON: FicheLocale = {
     },
     {
       q: "Quelles écoles et institutions publiques connaître à Besançon ?",
-      a: "L’Université Marie & Louis Pasteur, SUPMICROTECH pour les microtechniques, l’ISIFC pour le dispositif médical et l’institut supérieur des beaux-arts pour l’enseignement artistique. Aucun n’est membre ou partenaire d’Axion-IA, et nous ne citons aucune entreprise privée. Chaque lien officiel figure en bas de page, accompagné de sa date de consultation. Ce sont des repères pour comprendre le territoire, jamais des références commerciales.",
+      a: "L’Université Marie & Louis Pasteur, SUPMICROTECH pour les microtechniques, l’ISIFC pour le dispositif médical et l’institut supérieur des beaux-arts pour l’enseignement artistique. Aucun n’est membre ou partenaire d’Axion-IA.com, et nous ne citons aucune entreprise privée. Chaque lien officiel figure en bas de page, accompagné de sa date de consultation. Ce sont des repères pour comprendre le territoire, jamais des références commerciales.",
     },
   ],
   identite: {

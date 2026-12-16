@@ -1,6 +1,6 @@
 // @formateurs — E02 · La même personne postule deux fois : UNE seule invitation.
 //
-// Deux candidatures de la même adresse, à une heure d'intervalle (deux dépôts
+// Deux candidatures de la même adresse, déposées coup sur coup (deux dépôts
 // réels du formulaire). Le balayage F1 regroupe par personne (empreinte de
 // l'adresse) : une invitation, jamais deux — ni dans le même passage, ni au
 // passage suivant, ni sur la seconde candidature.
@@ -58,7 +58,8 @@ test.describe("@formateurs E02 — deux candidatures, une invitation", () => {
     await attendreLeWorker(email);
     const envois = await gabaritsVers(email);
     expect(envois.filter((g) => g === "formateur-invitation-echange")).toHaveLength(1);
-    expect(envois.filter((g) => g === "candidature-recue")).toHaveLength(2);
+    // #2962 : un second dépôt de la même adresse sur la même offre dans l'heure ne redonne pas d'accusé.
+    expect(envois.filter((g) => g === "candidature-recue")).toHaveLength(1);
 
     const etats = await prisma.jobApplication.findMany({
       where: { id: { in: [premiere.id, seconde.id] } },

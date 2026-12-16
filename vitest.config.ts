@@ -31,7 +31,10 @@ export default defineConfig({
     // le hook pre-push sans dire pourquoi (constaté trois fois le 2026-08-15).
     // Les fichiers étant déjà sérialisés, plafonner ne coûte rien en durée, et
     // les runners CI (2-4 cœurs) sont en dessous du plafond : inchangé pour eux.
-    poolOptions: { forks: { maxForks: 3 } },
+    // 2026-12-13 (accélération CI, L5a) : 4 forks sur le runner GitHub (4 vCPU) au lieu de 3 ;
+    // le PC de Will reste plafonné à 3 (mémoire). Preuve à lire sur 3 runs : le morceau Vitest le
+    // plus lent baisse d'environ 8 %. Si « ChildProcess.onUnexpectedExit » apparaît : revenir à 3.
+    poolOptions: { forks: { maxForks: process.env.GITHUB_ACTIONS === "true" ? 4 : 3 } },
     environment: "jsdom",
     globals: true,
     setupFiles: ["./vitest.setup.ts"],

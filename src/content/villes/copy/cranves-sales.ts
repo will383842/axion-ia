@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CRANVES_SALES_COPY: VilleCopy = {
   pitchFr:
-    "Cranves-Sales (74), commune résidentielle dynamique de l'agglomération Grand Genève côté français, concentre un tissu de TPE/PME tertiaires, artisans BTP, commerces et professions libérales au service d'une population frontalière en croissance. Axion-IA y déploie son expertise pour toutes les organisations du bassin genevois nord.",
+    "Cranves-Sales (74), commune résidentielle dynamique de l'agglomération Grand Genève côté français, concentre un tissu de TPE/PME tertiaires, artisans BTP, commerces et professions libérales au service d'une population frontalière en croissance. Axion-IA.com y déploie son expertise pour toutes les organisations du bassin genevois nord.",
   pitchEn:
-    "Cranves-Sales (74), commune résidentielle dynamique de l'agglomération Grand Genève côté français, concentre un tissu de TPE/PME tertiaires, artisans BTP, commerces et professions libérales au service d'une population frontalière en croissance. Axion-IA y déploie son expertise pour toutes les organisations du bassin genevois nord.",
+    "Cranves-Sales (74), commune résidentielle dynamique de l'agglomération Grand Genève côté français, concentre un tissu de TPE/PME tertiaires, artisans BTP, commerces et professions libérales au service d'une population frontalière en croissance. Axion-IA.com y déploie son expertise pour toutes les organisations du bassin genevois nord.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cranves-Sales (74). Nous accompagnons TPE et PME : entreprises de services transfrontaliers Grand Genève, PME tertiaires, artisans BTP, commerces locaux et professions libérales du bassin annémassien.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cranves-Sales (74). Nous accompagnons TPE et PME : entreprises de services transfrontaliers Grand Genève, PME tertiaires, artisans BTP, commerces locaux et professions libérales du bassin annémassien.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cranves-Sales (74). Nous accompagnons TPE et PME : entreprises de services transfrontaliers Grand Genève, PME tertiaires, artisans BTP, commerces locaux et professions libérales du bassin annémassien.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cranves-Sales (74). Nous accompagnons TPE et PME : entreprises de services transfrontaliers Grand Genève, PME tertiaires, artisans BTP, commerces locaux et professions libérales du bassin annémassien.",
   seoHook: "services transfrontaliers & tertiaires",
   ecosystemFr:
     "Cranves-Sales se situe à la jonction entre Annemasse et le Grand Genève, bénéficiant pleinement de la dynamique transfrontalière franco-suisse. Tissu économique résidentiel et tertiaire : PME de services (conseil, IT, comptabilité), TPE artisanat BTP portées par la construction résidentielle, commerces de proximité et professions libérales. Proximité immédiate de Genève (15 min) et de son bassin d'emploi.",
@@ -48,7 +48,7 @@ export const CRANVES_SALES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Cranves-Sales et dans le Grand Genève ?",
+      q: "Axion-IA.com intervient-il à Cranves-Sales et dans le Grand Genève ?",
       a: "Oui. Nous intervenons à Cranves-Sales et dans toute l'agglomération du Grand Genève côté français (Annemasse, Ville-la-Grand, Gaillard, Vétraz-Monthoux), sur place ou à distance.",
     },
     {
@@ -57,7 +57,7 @@ export const CRANVES_SALES_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Cranves-Sales  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du bassin annémassien, il identifie les cas d'usage IA à fort ROI pour votre activité (services, BTP, commerce, professions libérales). Tarifs publics.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du bassin annémassien, il identifie les cas d'usage IA à fort ROI pour votre activité (services, BTP, commerce, professions libérales). Tarifs publics.",
     },
     {
       q: "Travaillez-vous avec les artisans BTP de Cranves-Sales ?",

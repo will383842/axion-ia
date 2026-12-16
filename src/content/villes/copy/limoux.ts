@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LIMOUX_COPY: VilleCopy = {
   pitchFr:
-    "Limoux (11), sous-préfecture de l'Aude, est la patrie de la Blanquette de Limoux (plus vieux vin effervescent du monde, 1531). Tissu TPE artisans, PME viticoles et caves coopératives, commerces centre-ville, agriculture haute vallée de l'Aude, tourisme oenotouristique. Axion-IA collabore avec toutes les structures locales du Limouxin.",
+    "Limoux (11), sous-préfecture de l'Aude, est la patrie de la Blanquette de Limoux (plus vieux vin effervescent du monde, 1531). Tissu TPE artisans, PME viticoles et caves coopératives, commerces centre-ville, agriculture haute vallée de l'Aude, tourisme oenotouristique. Axion-IA.com collabore avec toutes les structures locales du Limouxin.",
   pitchEn:
-    "Limoux (11), sous-préfecture de l'Aude, est la patrie de la Blanquette de Limoux (plus vieux vin effervescent du monde, 1531). Tissu TPE artisans, PME viticoles et caves coopératives, commerces centre-ville, agriculture haute vallée de l'Aude, tourisme oenotouristique. Axion-IA collabore avec toutes les structures locales du Limouxin.",
+    "Limoux (11), sous-préfecture de l'Aude, est la patrie de la Blanquette de Limoux (plus vieux vin effervescent du monde, 1531). Tissu TPE artisans, PME viticoles et caves coopératives, commerces centre-ville, agriculture haute vallée de l'Aude, tourisme oenotouristique. Axion-IA.com collabore avec toutes les structures locales du Limouxin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Limoux (11), sous-préfecture de l'Aude. Nous accompagnons TPE artisans, PME viticoles et caves (Blanquette, Crémant de Limoux), commerçants, agriculteurs et acteurs de l'oenotourisme du Limouxin. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Limoux (11), sous-préfecture de l'Aude. Nous accompagnons TPE artisans, PME viticoles et caves (Blanquette, Crémant de Limoux), commerçants, agriculteurs et acteurs de l'oenotourisme du Limouxin. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Limoux (11), sous-préfecture de l'Aude. Nous accompagnons TPE artisans, PME viticoles et caves (Blanquette, Crémant de Limoux), commerçants, agriculteurs et acteurs de l'oenotourisme du Limouxin. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Limoux (11), sous-préfecture de l'Aude. Nous accompagnons TPE artisans, PME viticoles et caves (Blanquette, Crémant de Limoux), commerçants, agriculteurs et acteurs de l'oenotourisme du Limouxin. Audit sur place sur mesure.",
   seoHook: "viticulture caves & oenotourisme tourisme",
   ecosystemFr:
     "Limoux est la sous-préfecture de l'Aude, ville médiévale de la haute vallée de l'Aude. L'économie est portée par la viticulture (Blanquette de Limoux, plus vieux brut du monde depuis 1531, Crémant de Limoux, AOC Limoux), les caves coopératives, l'oenotourisme, le carnaval historique (plus long du monde), l'artisanat et le commerce. Agriculture diversifiée (vigne, céréales, élevage).",
@@ -48,8 +48,8 @@ export const LIMOUX_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Limoux et dans le Limouxin ?",
-      a: "Oui, Axion-IA intervient à Limoux et dans tout le Limouxin (Alet-les-Bains, Quillan, Couiza, Pieusse). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Limoux et dans le Limouxin ?",
+      a: "Oui, Axion-IA.com intervient à Limoux et dans tout le Limouxin (Alet-les-Bains, Quillan, Couiza, Pieusse). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les caves viticoles et la filière Blanquette ?",

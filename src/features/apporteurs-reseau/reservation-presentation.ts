@@ -14,8 +14,26 @@ import { prisma } from "@/lib/prisma";
 import { JOURS_SANS_DECLARATION_APRES_FIN } from "./regle-attribution";
 import { ajouterJours } from "./regles";
 
-/** La seule règle posée par ce lot : validation au premier rendez-vous tenu. */
+/** La règle posée jusqu'ici : validation au premier rendez-vous tenu. */
 const REGLE_RENDEZ_VOUS = "rendez_vous";
+
+/**
+ * Contrat 2.11 (lot 5a) : la règle « reservation » (validation par la réservation d'un rendez-vous).
+ * `presentation_reservation.regle` est un VarChar(20) sans énumération : la valeur s'ajoute sans
+ * migration. Écrite par le lot 5b, seulement interrupteur APPORTEURS_RESERVATION_SUFFIT allumé.
+ */
+export const REGLE_RESERVATION = "reservation";
+
+/**
+ * Les valeurs de `regle` que lisent les contrôles de rendez-vous (rapprochement, validation, alertes
+ * d'échéance). Ajouter avant de lire : un lecteur doit connaître la valeur avant que quiconque ne l'écrive.
+ */
+export const REGLES_AVEC_RENDEZ_VOUS: readonly string[] = [REGLE_RENDEZ_VOUS, REGLE_RESERVATION];
+
+/** La ligne porte-t-elle l'une des règles à rendez-vous (« rendez_vous » ou « reservation ») ? */
+export function regleAvecRendezVous(regle: string | null | undefined): boolean {
+  return typeof regle === "string" && REGLES_AVEC_RENDEZ_VOUS.includes(regle);
+}
 
 export interface Reservation {
   presentationId: string;
@@ -38,7 +56,9 @@ export interface Reservation {
  * le bouton « Confirmer maintenant » (sans ligne : d'avant la règle, confirmation habituelle).
  */
 export function suitLaRegleRendezVous(r: Pick<Reservation, "regle"> | null | undefined): boolean {
-  return r?.regle === REGLE_RENDEZ_VOUS;
+  // Lot 5b : « reservation » (2.11) suit elle aussi une règle à rendez-vous : jamais la confirmation par le
+  // silence, jamais « Confirmer maintenant ». (Aucune ligne « reservation » n'existe interrupteur éteint.)
+  return regleAvecRendezVous(r?.regle);
 }
 
 /** L'erreur Prisma « la table n'existe pas » (P2021) : migration pas encore passée. */
@@ -51,11 +71,15 @@ export function tableAbsente(err: unknown): boolean {
  * (elle est d'avant la règle). Liste vide ou table absente : carte vide. Toute autre erreur
  * remonte.
  */
-export async function lireReservations(ids: readonly string[]): Promise<Map<string, Reservation>> {
+export async function lireReservations(
+  ids: readonly string[],
+  /** Client de la transaction appelante (lecture dans son instantané) ; à défaut, le client global. */
+  db: Pick<typeof prisma, "presentationReservation"> = prisma,
+): Promise<Map<string, Reservation>> {
   const m = new Map<string, Reservation>();
   if (ids.length === 0) return m;
   try {
-    const ls = await prisma.presentationReservation.findMany({
+    const ls = await db.presentationReservation.findMany({
       where: { presentationId: { in: [...ids] } },
       select: {
         presentationId: true,
@@ -110,9 +134,11 @@ export async function enregistrerReservation(
   presentationId: string,
   reserveeJusquAt: Date,
   db: Pick<typeof prisma, "presentationReservation"> = prisma,
+  /** Lot 5b : « reservation » (contrat 2.11) ; par défaut la règle actuelle, inchangée. */
+  regle: typeof REGLE_RENDEZ_VOUS | typeof REGLE_RESERVATION = REGLE_RENDEZ_VOUS,
 ): Promise<void> {
   await db.presentationReservation.create({
-    data: { presentationId, regle: REGLE_RENDEZ_VOUS, reserveeJusquAt },
+    data: { presentationId, regle, reserveeJusquAt },
   });
 }
 

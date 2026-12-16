@@ -42,6 +42,38 @@ export interface TemplateHistorySnapshot {
  * d'échec (race unique, DB indispo, stub build-time) on capture côté Sentry et
  * on warn en dev, puis on retourne sans propager.
  */
+/** Client Prisma (global ou transactionnel) capable d'écrire l'historique. */
+export type ClientHistorique = Pick<typeof prisma, "contentTemplateHistory">;
+
+/**
+ * Écrit le snapshot avec le client fourni et PROPAGE l'échec (à employer dans une
+ * transaction : un historique manquant doit annuler la mise à jour qu'il accompagne).
+ */
+export async function ecrireSnapshotTemplate(
+  client: ClientHistorique,
+  snapshot: TemplateHistorySnapshot,
+): Promise<void> {
+  const last = await client.contentTemplateHistory.findFirst({
+    where: { templateId: snapshot.templateId },
+    orderBy: { version: "desc" },
+    select: { version: true },
+  });
+  const nextVersion = (last?.version ?? 0) + 1;
+  await client.contentTemplateHistory.create({
+    data: {
+      templateId: snapshot.templateId,
+      version: nextVersion,
+      systemPrompt: snapshot.systemPrompt ?? null,
+      userPromptTemplate: snapshot.userPromptTemplate ?? null,
+      outputSchemaZod: snapshot.outputSchemaZod ?? null,
+      model: snapshot.model ?? null,
+      defaultTemperature: snapshot.defaultTemperature ?? null,
+      defaultMaxTokens: snapshot.defaultMaxTokens ?? null,
+      changedBy: snapshot.changedBy ?? null,
+    },
+  });
+}
+
 export async function recordTemplateHistory(snapshot: TemplateHistorySnapshot): Promise<void> {
   try {
     const last = await prisma.contentTemplateHistory.findFirst({

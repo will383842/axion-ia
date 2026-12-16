@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MONDEVILLE_COPY: VilleCopy = {
   pitchFr:
-    "Mondeville (14), commune de l'agglomération de Caen est dans le Calvados, est marquée par une reconversion industrielle réussie (ancienne Société Métallurgique de Normandie). Zones d'activités dynamiques, tissu TPE artisans BTP, PME services et industrie, commerces, professions libérales. Axion-IA y intervient pour tous types d'activités.",
+    "Mondeville (14), commune de l'agglomération de Caen est dans le Calvados, est marquée par une reconversion industrielle réussie (ancienne Société Métallurgique de Normandie). Zones d'activités dynamiques, tissu TPE artisans BTP, PME services et industrie, commerces, professions libérales. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Mondeville (14), commune de l'agglomération de Caen est dans le Calvados, est marquée par une reconversion industrielle réussie (ancienne Société Métallurgique de Normandie). Zones d'activités dynamiques, tissu TPE artisans BTP, PME services et industrie, commerces, professions libérales. Axion-IA y intervient pour tous types d'activités.",
+    "Mondeville (14), commune de l'agglomération de Caen est dans le Calvados, est marquée par une reconversion industrielle réussie (ancienne Société Métallurgique de Normandie). Zones d'activités dynamiques, tissu TPE artisans BTP, PME services et industrie, commerces, professions libérales. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mondeville (14). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles et services de l'agglomération caennaise est, commerçants zones d'activités, professions libérales, indépendants et acteurs de la reconversion économique locale.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mondeville (14). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles et services de l'agglomération caennaise est, commerçants zones d'activités, professions libérales, indépendants et acteurs de la reconversion économique locale.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mondeville (14). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles et services de l'agglomération caennaise est, commerçants zones d'activités, professions libérales, indépendants et acteurs de la reconversion économique locale.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mondeville (14). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles et services de l'agglomération caennaise est, commerçants zones d'activités, professions libérales, indépendants et acteurs de la reconversion économique locale.",
   seoHook: "industrie reconversion & services aux",
   ecosystemFr:
     "Mondeville est une commune de l'agglomération caennaise est, marquée par la reconversion industrielle de l'ancienne Société Métallurgique de Normandie (SMN). Le site a été reconverti en zones d'activités modernes. Tissu TPE artisans BTP, PME industrielles et de services, commerces zones d'activités, professions libérales.",
@@ -48,8 +48,8 @@ export const MONDEVILLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Mondeville et est agglomération Caen ?",
-      a: "Oui, Axion-IA intervient à Mondeville et toute l'agglomération caennaise est (Colombelles, Hérouville-Saint-Clair, Giberville, Démouville). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Mondeville et est agglomération Caen ?",
+      a: "Oui, Axion-IA.com intervient à Mondeville et toute l'agglomération caennaise est (Colombelles, Hérouville-Saint-Clair, Giberville, Démouville). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les entreprises des zones d'activités de Mondeville ?",

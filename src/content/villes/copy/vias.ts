@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VIAS_COPY: VilleCopy = {
   pitchFr:
-    "Vias (34), commune du littoral héraultais entre Agde et Béziers, célèbre pour Vias-Plage (campings, tourisme estival). Vignoble AOC Languedoc, agriculture. Tissu TPE commerçants saisonniers, PME hôtellerie campings, artisans, viticulteurs. Axion-IA couvre les activités professionnelles du bassin.",
+    "Vias (34), commune du littoral héraultais entre Agde et Béziers, célèbre pour Vias-Plage (campings, tourisme estival). Vignoble AOC Languedoc, agriculture. Tissu TPE commerçants saisonniers, PME hôtellerie campings, artisans, viticulteurs. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Vias (34), commune du littoral héraultais entre Agde et Béziers, célèbre pour Vias-Plage (campings, tourisme estival). Vignoble AOC Languedoc, agriculture. Tissu TPE commerçants saisonniers, PME hôtellerie campings, artisans, viticulteurs. Axion-IA couvre les activités professionnelles du bassin.",
+    "Vias (34), commune du littoral héraultais entre Agde et Béziers, célèbre pour Vias-Plage (campings, tourisme estival). Vignoble AOC Languedoc, agriculture. Tissu TPE commerçants saisonniers, PME hôtellerie campings, artisans, viticulteurs. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vias (34). Nous accompagnons TPE commerçants, PME campings et hôtellerie, viticulteurs, artisans et acteurs du tourisme balnéaire du littoral héraultais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vias (34). Nous accompagnons TPE commerçants, PME campings et hôtellerie, viticulteurs, artisans et acteurs du tourisme balnéaire du littoral héraultais.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vias (34). Nous accompagnons TPE commerçants, PME campings et hôtellerie, viticulteurs, artisans et acteurs du tourisme balnéaire du littoral héraultais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vias (34). Nous accompagnons TPE commerçants, PME campings et hôtellerie, viticulteurs, artisans et acteurs du tourisme balnéaire du littoral héraultais.",
   ecosystemFr:
     "Vias est une commune du littoral héraultais entre Agde et Béziers. Vias-Plage est l'une des plus grandes concentrations de campings du Languedoc (tourisme estival majeur). Vignoble AOC Languedoc, agriculture maraîchère. Tissu TPE commerçants saisonniers, PME campings, artisans, viticulteurs.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const VIAS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Vias ?",
-      a: "Oui, Axion-IA intervient à Vias et sur tout le littoral Agde-Béziers (Agde, Sérignan, Portiragnes, Bessan). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Vias ?",
+      a: "Oui, Axion-IA.com intervient à Vias et sur tout le littoral Agde-Béziers (Agde, Sérignan, Portiragnes, Bessan). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Proposez-vous des audits IA pour les campings ?",

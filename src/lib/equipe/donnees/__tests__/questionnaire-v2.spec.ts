@@ -7,7 +7,7 @@ import {
 import { formulesInterdites } from "@/features/apporteurs-reseau/challenge-textes-interdits";
 import {
   controlerGroupesV2,
-  evaluerIndexabilite,
+  evaluerCompletude,
   ORDRE_AFFICHAGE_MA_PAGE_V2,
   QUESTIONNAIRE_VERSION_COURANTE,
   QUESTIONNAIRES,
@@ -101,9 +101,13 @@ describe("questionnaire v2 « Ma page »", () => {
     expect(controlerGroupesV2({ ...minimale.categorie, etape_2_periode: "2025" })).toEqual([
       "etape",
     ]);
-    expect(controlerGroupesV2({ ...minimale.categorie, secteur_2_nom: "Santé" })).toEqual([
+    expect(controlerGroupesV2({ ...minimale.categorie, secteur_2_nom: "Santé" })).toEqual([]);
+    expect(controlerGroupesV2({ ...minimale.categorie, secteur_1_phrase: "" })).toEqual([
       "secteur",
     ]);
+    expect(
+      controlerGroupesV2({ ...minimale.categorie, secteurs_choix: "Autre ; Commerce de détail" }),
+    ).toContain("secteur_autre");
     expect(controlerGroupesV2(minimale.categorie)).toEqual([]);
     expect(controlerGroupesV2({})).toEqual(["etape", "secteur"]);
     expect(controlerGroupesV2({ ...minimale.categorie, etape_3_texte: " " })).toEqual([]);
@@ -162,9 +166,9 @@ describe("questionnaire v2 « Ma page »", () => {
       linkedinConsentAt: null,
       websiteUrl: null,
     };
-    const r = evaluerIndexabilite(membre);
+    const r = evaluerCompletude(membre);
     expect(r.elementsPropres).toBe(3);
-    expect(r.indexable).toBe(true);
+    expect(r.complete).toBe(true);
   });
 
   it("structure : ordre, répartition, tenue de la photo", () => {

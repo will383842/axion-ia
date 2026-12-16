@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_ANDRE_DE_LA_ROCHE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-André-de-la-Roche (06), petite commune résidentielle de l'agglomération niçoise est, est nichée au pied du mont Chauve entre Nice et La Trinité. Tissu TPE/PME artisanat BTP, commerces de proximité, services à la personne, professions libérales et entreprises du bassin niçois est. Axion-IA accompagne entreprises et indépendants.",
+    "Saint-André-de-la-Roche (06), petite commune résidentielle de l'agglomération niçoise est, est nichée au pied du mont Chauve entre Nice et La Trinité. Tissu TPE/PME artisanat BTP, commerces de proximité, services à la personne, professions libérales et entreprises du bassin niçois est. Axion-IA.com accompagne entreprises et indépendants.",
   pitchEn:
-    "Saint-André-de-la-Roche (06), petite commune résidentielle de l'agglomération niçoise est, est nichée au pied du mont Chauve entre Nice et La Trinité. Tissu TPE/PME artisanat BTP, commerces de proximité, services à la personne, professions libérales et entreprises du bassin niçois est. Axion-IA accompagne entreprises et indépendants.",
+    "Saint-André-de-la-Roche (06), petite commune résidentielle de l'agglomération niçoise est, est nichée au pied du mont Chauve entre Nice et La Trinité. Tissu TPE/PME artisanat BTP, commerces de proximité, services à la personne, professions libérales et entreprises du bassin niçois est. Axion-IA.com accompagne entreprises et indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-André-de-la-Roche (06). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, professions libérales, PME services et entreprises du bassin Nice est vers la vallée du Paillon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-André-de-la-Roche (06). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, professions libérales, PME services et entreprises du bassin Nice est vers la vallée du Paillon.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-André-de-la-Roche (06). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, professions libérales, PME services et entreprises du bassin Nice est vers la vallée du Paillon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-André-de-la-Roche (06). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, professions libérales, PME services et entreprises du bassin Nice est vers la vallée du Paillon.",
   seoHook: "services personne",
   ecosystemFr:
     "Saint-André-de-la-Roche est une petite commune résidentielle de la Métropole Nice Côte d'Azur, entre Nice est et La Trinité. Nichée au pied du mont Chauve, elle offre un cadre résidentiel calme à 10 min du centre de Nice. Tissu d'artisans BTP, commerces de proximité, services à la personne et professions libérales. Économie liée au bassin d'emploi niçois.",
@@ -48,8 +48,8 @@ export const SAINT_ANDRE_DE_LA_ROCHE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-André-de-la-Roche ?",
-      a: "Oui, Axion-IA intervient à Saint-André-de-la-Roche et dans tout le bassin niçois est (La Trinité, Drap, Falicon, Nice est). Couverture Métropole Nice Côte d'Azur complète. Nous intervenons sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-André-de-la-Roche ?",
+      a: "Oui, Axion-IA.com intervient à Saint-André-de-la-Roche et dans tout le bassin niçois est (La Trinité, Drap, Falicon, Nice est). Couverture Métropole Nice Côte d'Azur complète. Nous intervenons sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les TPE artisans BTP de la commune ?",

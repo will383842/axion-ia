@@ -37,9 +37,9 @@ export const LOGOS_CLIENTS_AFFICHES = false;
  * CAS CONCRETS — interrupteur MANUEL (2026-11-08, audit d'harmonie, retrait juridique).
  *
  * Les 5 « cas concrets » de `src/content/case-studies.ts` sont des cas INVENTÉS
- * (clients, citations et chiffres fictifs) présentés comme « une mission Axion-IA
+ * (clients, citations et chiffres fictifs) présentés comme « une mission Axion-IA.com
  * réellement livrée » : pratique commerciale trompeuse (L121-2, L121-4 du Code de la
- * consommation). Axion-IA n'a pas de client livré à ce jour.
+ * consommation). Axion-IA.com n'a pas de client livré à ce jour.
  *
  * `false` : `/cas-concrets` (hub, fiche, secteur, flux RSS) répond 404 ; plus aucun
  * lien dans l'en-tête, le pied de page, les menus, le sitemap ni `llms.txt` /

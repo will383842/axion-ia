@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const TRESSES_COPY: VilleCopy = {
   pitchFr:
-    "Tresses, commune périurbaine de l'est de Bordeaux Métropole, mêle coteaux viticoles de l'Entre-deux-Mers, artisans du bâtiment, professions libérales et petites PME de services. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME de l'est bordelais qui veulent gagner du temps sans recruter.",
+    "Tresses, commune périurbaine de l'est de Bordeaux Métropole, mêle coteaux viticoles de l'Entre-deux-Mers, artisans du bâtiment, professions libérales et petites PME de services. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME de l'est bordelais qui veulent gagner du temps sans recruter.",
   pitchEn:
-    "Tresses, commune périurbaine de l'est de Bordeaux Métropole, mêle coteaux viticoles de l'Entre-deux-Mers, artisans du bâtiment, professions libérales et petites PME de services. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME de l'est bordelais qui veulent gagner du temps sans recruter.",
+    "Tresses, commune périurbaine de l'est de Bordeaux Métropole, mêle coteaux viticoles de l'Entre-deux-Mers, artisans du bâtiment, professions libérales et petites PME de services. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME de l'est bordelais qui veulent gagner du temps sans recruter.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tresses (33) et dans l'est de Bordeaux Métropole. Nous accompagnons d'abord les TPE — artisans du bâtiment, propriétés viticoles de l'Entre-deux-Mers, commerçants, professions libérales — puis les PME de services, plus rarement quelques ETI. Diagnostic sur site ou en visio, livrables documentés, automatisation des devis, des relances et de la gestion administrative.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tresses (33) et dans l'est de Bordeaux Métropole. Nous accompagnons d'abord les TPE — artisans du bâtiment, propriétés viticoles de l'Entre-deux-Mers, commerçants, professions libérales — puis les PME de services, plus rarement quelques ETI. Diagnostic sur site ou en visio, livrables documentés, automatisation des devis, des relances et de la gestion administrative.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tresses (33) et dans l'est de Bordeaux Métropole. Nous accompagnons d'abord les TPE — artisans du bâtiment, propriétés viticoles de l'Entre-deux-Mers, commerçants, professions libérales — puis les PME de services, plus rarement quelques ETI. Diagnostic sur site ou en visio, livrables documentés, automatisation des devis, des relances et de la gestion administrative.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tresses (33) et dans l'est de Bordeaux Métropole. Nous accompagnons d'abord les TPE — artisans du bâtiment, propriétés viticoles de l'Entre-deux-Mers, commerçants, professions libérales — puis les PME de services, plus rarement quelques ETI. Diagnostic sur site ou en visio, livrables documentés, automatisation des devis, des relances et de la gestion administrative.",
   seoHook: "artisanat, viticole & libéral",
   ecosystemFr:
-    "Tresses occupe les premiers coteaux de l'Entre-deux-Mers, à la frontière entre Bordeaux Métropole et le vignoble girondin. Le tissu local est dominé par les TPE : artisans du bâtiment, propriétés et négoces viticoles, professions libérales, commerces de proximité et petites PME de services. La commune est connectée à la rocade A630 et à l'A89 vers Libourne et Périgueux, ce qui en fait une zone résidentielle et d'activités prisée à l'est de l'agglomération. Axion-IA y adapte ses chantiers IA aux réalités d'entreprises de moins de dix salariés.",
+    "Tresses occupe les premiers coteaux de l'Entre-deux-Mers, à la frontière entre Bordeaux Métropole et le vignoble girondin. Le tissu local est dominé par les TPE : artisans du bâtiment, propriétés et négoces viticoles, professions libérales, commerces de proximité et petites PME de services. La commune est connectée à la rocade A630 et à l'A89 vers Libourne et Périgueux, ce qui en fait une zone résidentielle et d'activités prisée à l'est de l'agglomération. Axion-IA.com y adapte ses chantiers IA aux réalités d'entreprises de moins de dix salariés.",
   ecosystemEn:
-    "Tresses occupe les premiers coteaux de l'Entre-deux-Mers, à la frontière entre Bordeaux Métropole et le vignoble girondin. Le tissu local est dominé par les TPE : artisans du bâtiment, propriétés et négoces viticoles, professions libérales, commerces de proximité et petites PME de services. La commune est connectée à la rocade A630 et à l'A89 vers Libourne et Périgueux, ce qui en fait une zone résidentielle et d'activités prisée à l'est de l'agglomération. Axion-IA y adapte ses chantiers IA aux réalités d'entreprises de moins de dix salariés.",
+    "Tresses occupe les premiers coteaux de l'Entre-deux-Mers, à la frontière entre Bordeaux Métropole et le vignoble girondin. Le tissu local est dominé par les TPE : artisans du bâtiment, propriétés et négoces viticoles, professions libérales, commerces de proximité et petites PME de services. La commune est connectée à la rocade A630 et à l'A89 vers Libourne et Périgueux, ce qui en fait une zone résidentielle et d'activités prisée à l'est de l'agglomération. Axion-IA.com y adapte ses chantiers IA aux réalités d'entreprises de moins de dix salariés.",
   distancesFr:
     "Bordeaux centre à 15 min par la rocade A630. Gare Bordeaux Saint-Jean à 20 min (TGV Paris en 2h05). Aéroport de Bordeaux-Mérignac à 25 min. Libourne et le vignoble de Saint-Émilion à 20 min par l'A89. Artigues-près-Bordeaux et Cenon à moins de 10 min.",
   distancesEn:
@@ -52,8 +52,8 @@ export const TRESSES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Tresses ?",
-      a: "Oui. Axion-IA intervient à Tresses et dans tout l'est de Bordeaux Métropole (Artigues-près-Bordeaux, Fargues-Saint-Hilaire, Carignan-de-Bordeaux, Pompignac). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Tresses ?",
+      a: "Oui. Axion-IA.com intervient à Tresses et dans tout l'est de Bordeaux Métropole (Artigues-près-Bordeaux, Fargues-Saint-Hilaire, Carignan-de-Bordeaux, Pompignac). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les artisans du bâtiment de Tresses ?",

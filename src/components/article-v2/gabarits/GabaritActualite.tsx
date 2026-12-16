@@ -184,6 +184,7 @@ export function GabaritActualite(p: ArticleActualiteProps) {
         <ArticleFaq
           ancrage={ancrageFaq(p.jsonLd, p.pageUrl)}
           items={p.faqItems}
+          sansJsonLd={p.faqJsonLdParLaPage === true}
           locale={loc}
           dateModified={p.dateMiseAJourIso}
           variante="v2"

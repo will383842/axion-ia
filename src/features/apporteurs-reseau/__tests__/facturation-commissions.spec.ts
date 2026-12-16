@@ -60,6 +60,8 @@ const etat = vi.hoisted(() => ({
   messagesSentry: [] as Array<{ message: string; level: string | undefined }>,
 }));
 
+const annonceTelegram = vi.hoisted(() => ({ annoncerAVirer: vi.fn(async () => undefined) }));
+vi.mock("../paiement-telegram/annonce", () => annonceTelegram);
 vi.mock("../annuaire", () => ({
   lireEntrepriseParSiren: vi.fn(async (siren: string) => etat.registre(siren)),
 }));
@@ -594,6 +596,36 @@ describe("reprises", () => {
     lignes().push(ligne("c2", "due", 20_000));
     await facturerCommissionsDues(MARDI);
     expect((etat.envoyes[1]!["payload"] as Record<string, string>)["montant"]).toContain("200");
+  });
+});
+
+describe("annonce Telegram de l'autofacture", () => {
+  it("virement à faire : annoncée une fois, avec le numéro", async () => {
+    annonceTelegram.annoncerAVirer.mockClear();
+    etat.lignes = [ligne("c1", "due", 40_000)];
+    const r = await facturerApporteur("APP1", MARDI);
+    expect(r).toMatchObject({ ok: true });
+    expect(annonceTelegram.annoncerAVirer).toHaveBeenCalledTimes(1);
+    expect(annonceTelegram.annoncerAVirer).toHaveBeenCalledWith(
+      expect.objectContaining({ apporteurId: "APP1", numero: "AXI-APP-2026-0001" }),
+    );
+  });
+
+  it("compensation (rien à virer) : aucune annonce", async () => {
+    annonceTelegram.annoncerAVirer.mockClear();
+    etat.lignes = [ligne("c1", "due", 10_000), ligne("r1", "reprise", -15_000)];
+    const r = await facturerApporteur("APP1", MARDI);
+    expect(r).toMatchObject({ ok: true });
+    expect(annonceTelegram.annoncerAVirer).not.toHaveBeenCalled();
+  });
+
+  it("Telegram en panne : la facturation reste ok", async () => {
+    annonceTelegram.annoncerAVirer.mockClear();
+    annonceTelegram.annoncerAVirer.mockRejectedValueOnce(new Error("Telegram HS"));
+    etat.lignes = [ligne("c1", "due", 40_000)];
+    const r = await facturerApporteur("APP1", MARDI);
+    expect(r).toMatchObject({ ok: true, totalCents: 40_000 });
+    expect(lignes().find((l) => l.id === "c1")!.autofactureNumero).not.toBeNull();
   });
 });
 

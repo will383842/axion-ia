@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_JEAN_BONNEFONDS_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Jean-Bonnefonds (42), commune en banlieue nord-est de Saint-Étienne dans la Loire, est intégrée à Saint-Étienne Métropole. Tissu péri-urbain : PME tertiaires et industrielles, TPE artisans BTP, commerces, professions libérales. Axion-IA accompagne tout le tissu professionnel local stéphanoises.",
+    "Saint-Jean-Bonnefonds (42), commune en banlieue nord-est de Saint-Étienne dans la Loire, est intégrée à Saint-Étienne Métropole. Tissu péri-urbain : PME tertiaires et industrielles, TPE artisans BTP, commerces, professions libérales. Axion-IA.com accompagne tout le tissu professionnel local stéphanoises.",
   pitchEn:
-    "Saint-Jean-Bonnefonds (42), commune en banlieue nord-est de Saint-Étienne dans la Loire, est intégrée à Saint-Étienne Métropole. Tissu péri-urbain : PME tertiaires et industrielles, TPE artisans BTP, commerces, professions libérales. Axion-IA accompagne tout le tissu professionnel local stéphanoises.",
+    "Saint-Jean-Bonnefonds (42), commune en banlieue nord-est de Saint-Étienne dans la Loire, est intégrée à Saint-Étienne Métropole. Tissu péri-urbain : PME tertiaires et industrielles, TPE artisans BTP, commerces, professions libérales. Axion-IA.com accompagne tout le tissu professionnel local stéphanoises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean-Bonnefonds (42). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Saint-Étienne Métropole, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la banlieue nord-est stéphanoise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean-Bonnefonds (42). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Saint-Étienne Métropole, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la banlieue nord-est stéphanoise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean-Bonnefonds (42). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Saint-Étienne Métropole, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la banlieue nord-est stéphanoise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean-Bonnefonds (42). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Saint-Étienne Métropole, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la banlieue nord-est stéphanoise.",
   seoHook: "massif du",
   ecosystemFr:
     "Saint-Jean-Bonnefonds est intégrée à Saint-Étienne Métropole, en banlieue nord-est immédiate de Saint-Étienne (positionnée sur les contreforts du massif du Pilat). Tissu péri-urbain mixte : PME tertiaires et industrielles diversifiées, TPE artisanat BTP, commerces de proximité, professions libérales installées.",
@@ -48,7 +48,7 @@ export const SAINT_JEAN_BONNEFONDS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Jean-Bonnefonds et nord-est Saint-Étienne ?",
+      q: "Axion-IA.com intervient-il à Saint-Jean-Bonnefonds et nord-est Saint-Étienne ?",
       a: "Oui. Nous intervenons à Saint-Jean-Bonnefonds et dans toute la banlieue nord-est stéphanoise (Saint-Étienne, Sorbiers, La Talaudière), sur place ou à distance.",
     },
     {

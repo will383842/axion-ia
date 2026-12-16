@@ -28,7 +28,7 @@ import { AdminBadge, AdminCard, AdminPageHeader, AdminPageShell } from "@/compon
 import { cn } from "@/lib/utils";
 import { createCampaignFromWizard } from "@/server/actions/content-gen/campaign-wizard";
 import {
-  WIZARD_SECTIONS,
+  WIZARD_SECTIONS_CAMPAGNE,
   WIZARD_CONTENT_TYPE_LABELS,
   WIZARD_SERVICE_SECTORS,
   WIZARD_SEARCH_INTENTS,
@@ -153,8 +153,9 @@ const DEFAULT_WEIGHTS_BALANCED: Record<WizardContentType, number> = {
   blog_article: 18,
   guide_pilier: 12,
   // Section 2 — Sources externes (3) = 12%
-  blog_from_rss: 5,
-  blog_from_keywords: 5,
+  // blog_from_rss : exclu des campagnes (flux RSS dédié) ; ses 5 % vont aux mots-clés.
+  blog_from_rss: 0,
+  blog_from_keywords: 10,
   blog_from_title: 2,
   // Section 3 — Comparatifs (3) = 11%
   comparison: 5,
@@ -551,7 +552,7 @@ export function CampaignWizardV2({
                   </button>
                 </div>
                 <div className="space-y-[var(--space-admin-5,12px)]">
-                  {WIZARD_SECTIONS.map((section) => (
+                  {WIZARD_SECTIONS_CAMPAGNE.map((section) => (
                     <div key={section.id}>
                       <h3 className="mb-[var(--space-admin-2,4px)] text-[length:var(--text-admin-sm)] font-semibold tracking-wide text-[color:var(--color-admin-fg-muted)] uppercase">
                         {section.label} ({section.types.length})

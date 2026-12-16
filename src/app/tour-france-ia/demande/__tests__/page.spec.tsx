@@ -20,6 +20,10 @@ const MOTS_INTERDITS_DEMANDE = [
   /aucun gain/i,
 ];
 
+vi.mock("next/server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/server")>()),
+  connection: async () => undefined,
+}));
 vi.mock("../actions", () => ({ envoyerDemandeTour: vi.fn() }));
 vi.mock("@/features/tour-de-france/lectures", () => ({
   lireCompteursPublics: vi.fn(async () => []),

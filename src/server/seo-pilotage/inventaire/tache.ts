@@ -22,6 +22,7 @@ import { buildStub, estTableAbsente, pilotageSeoActif } from "../interrupteur";
 import { normaliserAdresse, type AdresseNormalisee } from "./adresse";
 import { lireCheminsGsc, PAGE_GSC, type PrismaGscChemins } from "./chemins-gsc";
 import { classerAdresse, type ContexteFamilles } from "./familles";
+import { majRegistreDisparues, type IssueRegistre } from "./registre-disparues";
 
 export const TAILLE_LOT = 500;
 export { PAGE_GSC };
@@ -41,6 +42,8 @@ export function inventaireActif(
 export interface DepsInventaire {
   readonly prisma: Pick<PrismaClient, "siteRoute" | "seoUrlConnue"> & {
     readonly gscPageJour: PrismaGscChemins["gscPageJour"];
+    /** P-technique-2 : registre des URL disparues du plan. Absent = registre non tenu. */
+    readonly contentGenConfig?: Pick<PrismaClient["contentGenConfig"], "findUnique" | "upsert">;
   };
   readonly env?: Readonly<Record<string, string | undefined>>;
   readonly fetchImpl?: typeof fetch;
@@ -56,6 +59,7 @@ export type IssueInventaire =
       readonly creees: number;
       readonly reclassees: number;
       readonly parSource: Readonly<Record<"siteRoute" | "plan" | "gscPerf", number>>;
+      readonly registre?: IssueRegistre | { readonly issue: "saute"; readonly motif: "erreur" };
     };
 
 interface Candidat {
@@ -240,12 +244,30 @@ export async function tacheInventaireUrls(deps: DepsInventaire): Promise<IssueIn
       }
     }
 
+    // 4. Registre des URL disparues du plan (P-technique-2). Une panne ici ne fait pas échouer l'inventaire.
+    let registre: NonNullable<Extract<IssueInventaire, { issue: "fait" }>["registre"]> | undefined;
+    if (deps.prisma.contentGenConfig) {
+      try {
+        registre = await majRegistreDisparues(
+          {
+            seoUrlConnue: deps.prisma.seoUrlConnue,
+            siteRoute: deps.prisma.siteRoute,
+            contentGenConfig: deps.prisma.contentGenConfig,
+          },
+          { adressesPlan, jour, planComplet: adressesPlan !== null, env },
+        );
+      } catch {
+        registre = { issue: "saute", motif: "erreur" };
+      }
+    }
+
     return {
       issue: "fait",
       total: candidats.size,
       creees: neuves.length,
       reclassees,
       parSource,
+      ...(registre ? { registre } : {}),
     };
   } catch (e) {
     if (estTableAbsente(e)) return { issue: "saute", motif: "table_absente" };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PACE_COPY: VilleCopy = {
   pitchFr:
-    "Pacé (35), commune résidentielle dynamique à l'ouest de Rennes Métropole, en croissance démographique continue. Tissu TPE/PME de services, artisanat, commerces de proximité et activités tertiaires. Axion-IA accompagne tout le tissu professionnel local.",
+    "Pacé (35), commune résidentielle dynamique à l'ouest de Rennes Métropole, en croissance démographique continue. Tissu TPE/PME de services, artisanat, commerces de proximité et activités tertiaires. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Pacé (35), commune résidentielle dynamique à l'ouest de Rennes Métropole, en croissance démographique continue. Tissu TPE/PME de services, artisanat, commerces de proximité et activités tertiaires. Axion-IA accompagne tout le tissu professionnel local.",
+    "Pacé (35), commune résidentielle dynamique à l'ouest de Rennes Métropole, en croissance démographique continue. Tissu TPE/PME de services, artisanat, commerces de proximité et activités tertiaires. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pacé (35). Nous accompagnons tous types d'activités : TPE et PME de services, artisans, commerçants, professions libérales, indépendants et activités tertiaires de l'ouest de la métropole rennaise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pacé (35). Nous accompagnons tous types d'activités : TPE et PME de services, artisans, commerçants, professions libérales, indépendants et activités tertiaires de l'ouest de la métropole rennaise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pacé (35). Nous accompagnons tous types d'activités : TPE et PME de services, artisans, commerçants, professions libérales, indépendants et activités tertiaires de l'ouest de la métropole rennaise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pacé (35). Nous accompagnons tous types d'activités : TPE et PME de services, artisans, commerçants, professions libérales, indépendants et activités tertiaires de l'ouest de la métropole rennaise.",
   seoHook: "proche rennes",
   ecosystemFr:
     "Pacé est une commune résidentielle dynamique de l'ouest de Rennes Métropole, en forte croissance démographique. Tissu économique de services et tertiaire, complété par TPE artisanat BTP, commerces de proximité, professions libérales et agriculture périurbaine résiduelle. Proximité immédiate de la rocade ouest de Rennes et bon maillage bus STAR.",
@@ -48,8 +48,8 @@ export const PACE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Pacé et ouest Rennes ?",
-      a: "Oui, Axion-IA intervient à Pacé et tout l'ouest de Rennes Métropole (Le Rheu, Vezin-le-Coquet, Mordelles, L'Hermitage). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Pacé et ouest Rennes ?",
+      a: "Oui, Axion-IA.com intervient à Pacé et tout l'ouest de Rennes Métropole (Le Rheu, Vezin-le-Coquet, Mordelles, L'Hermitage). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les TPE et artisans pacéens ?",

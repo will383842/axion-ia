@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ERGUE_GABERIC_COPY: VilleCopy = {
   pitchFr:
-    "Ergué-Gabéric (29), commune résidentielle et industrielle de l'agglomération quimpéroise dans le Finistère sud, conjugue zones d'activités économiques et cadre de vie attractif. TPE artisanales, PME industrielles et tertiaires, commerces, services aux particuliers. Axion-IA opère pour toutes les structures économiques de la commune de l'agglomération de Quimper.",
+    "Ergué-Gabéric (29), commune résidentielle et industrielle de l'agglomération quimpéroise dans le Finistère sud, conjugue zones d'activités économiques et cadre de vie attractif. TPE artisanales, PME industrielles et tertiaires, commerces, services aux particuliers. Axion-IA.com opère pour toutes les structures économiques de la commune de l'agglomération de Quimper.",
   pitchEn:
-    "Ergué-Gabéric (29), commune résidentielle et industrielle de l'agglomération quimpéroise dans le Finistère sud, conjugue zones d'activités économiques et cadre de vie attractif. TPE artisanales, PME industrielles et tertiaires, commerces, services aux particuliers. Axion-IA opère pour toutes les structures économiques de la commune de l'agglomération de Quimper.",
+    "Ergué-Gabéric (29), commune résidentielle et industrielle de l'agglomération quimpéroise dans le Finistère sud, conjugue zones d'activités économiques et cadre de vie attractif. TPE artisanales, PME industrielles et tertiaires, commerces, services aux particuliers. Axion-IA.com opère pour toutes les structures économiques de la commune de l'agglomération de Quimper.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ergué-Gabéric (29). Nous accompagnons tous types d'activités : TPE artisanales, PME industrielles et tertiaires des zones d'activités gabéricoises, commerçants, indépendants, professions libérales et prestataires de services de l'agglomération quimpéroise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ergué-Gabéric (29). Nous accompagnons tous types d'activités : TPE artisanales, PME industrielles et tertiaires des zones d'activités gabéricoises, commerçants, indépendants, professions libérales et prestataires de services de l'agglomération quimpéroise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ergué-Gabéric (29). Nous accompagnons tous types d'activités : TPE artisanales, PME industrielles et tertiaires des zones d'activités gabéricoises, commerçants, indépendants, professions libérales et prestataires de services de l'agglomération quimpéroise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ergué-Gabéric (29). Nous accompagnons tous types d'activités : TPE artisanales, PME industrielles et tertiaires des zones d'activités gabéricoises, commerçants, indépendants, professions libérales et prestataires de services de l'agglomération quimpéroise.",
   ecosystemFr:
     "Ergué-Gabéric est une commune périurbaine de l'agglomération de Quimper, à la fois résidentielle et industrielle. Plusieurs zones d'activités accueillent des PME industrielles, des TPE artisanales et des prestataires de services. La commune bénéficie du dynamisme économique de Quimper Bretagne Occidentale et de la proximité des axes routiers vers Brest et Lorient.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const ERGUE_GABERIC_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Ergué-Gabéric et dans l'agglomération de Quimper ?",
-      a: "Oui, Axion-IA intervient à Ergué-Gabéric et dans toute l'agglomération de Quimper (Pluguffan, Plomelin, Briec, Fouesnant, Bénodet).",
+      q: "Axion-IA.com intervient-il à Ergué-Gabéric et dans l'agglomération de Quimper ?",
+      a: "Oui, Axion-IA.com intervient à Ergué-Gabéric et dans toute l'agglomération de Quimper (Pluguffan, Plomelin, Briec, Fouesnant, Bénodet).",
     },
     {
       q: "Travaillez-vous avec les PME industrielles des zones d'activités gabéricoises ?",

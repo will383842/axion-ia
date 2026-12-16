@@ -24,12 +24,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: "/recherche",
     title:
       locale === "fr"
-        ? "Recherche · articles, villes, services IA · Axion-IA"
-        : "Search · AI articles, cities, services · Axion-IA",
+        ? "Recherche · articles, villes, services IA · Axion-IA.com"
+        : "Search · AI articles, cities, services · Axion-IA.com",
     description:
       locale === "fr"
-        ? "Cherchez partout sur Axion-IA : articles, villes, services et base de connaissances."
-        : "Search across Axion-IA: articles, cities, services and knowledge base.",
+        ? "Cherchez partout sur Axion-IA.com : articles, villes, services et base de connaissances."
+        : "Search across Axion-IA.com: articles, cities, services and knowledge base.",
     alternates: { fr: "/recherche", en: "/search" },
   });
   return { ...meta, robots: { index: false, follow: true } };
@@ -66,8 +66,8 @@ export default async function SearchPage({ params, searchParams }: Props) {
         titleEm={isFr ? "base de connaissances" : "knowledge base"}
         description={
           isFr
-            ? "Cherchez partout sur Axion-IA : articles, villes, services et base de connaissances. Tapez un mot-clé, une ville ou un métier."
-            : "Search across Axion-IA: articles, cities, services and knowledge base. Type a keyword, a city or a profession."
+            ? "Cherchez partout sur Axion-IA.com : articles, villes, services et base de connaissances. Tapez un mot-clé, une ville ou un métier."
+            : "Search across Axion-IA.com: articles, cities, services and knowledge base. Type a keyword, a city or a profession."
         }
       />
       <Section>

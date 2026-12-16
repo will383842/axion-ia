@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHAVILLE_COPY: VilleCopy = {
   pitchFr:
-    "Chaville (92), commune résidentielle des Hauts-de-Seine nichée entre la forêt de Meudon et le bois de Fausses-Reposes sur l'axe Paris-Versailles, abrite un tissu dense de TPE et PME : commerce de proximité, services aux particuliers et aux entreprises, professions libérales, conseil et petites activités tech. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME chavilloises, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
+    "Chaville (92), commune résidentielle des Hauts-de-Seine nichée entre la forêt de Meudon et le bois de Fausses-Reposes sur l'axe Paris-Versailles, abrite un tissu dense de TPE et PME : commerce de proximité, services aux particuliers et aux entreprises, professions libérales, conseil et petites activités tech. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME chavilloises, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
   pitchEn:
-    "Chaville (92), commune résidentielle des Hauts-de-Seine nichée entre la forêt de Meudon et le bois de Fausses-Reposes sur l'axe Paris-Versailles, abrite un tissu dense de TPE et PME : commerce de proximité, services aux particuliers et aux entreprises, professions libérales, conseil et petites activités tech. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME chavilloises, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
+    "Chaville (92), commune résidentielle des Hauts-de-Seine nichée entre la forêt de Meudon et le bois de Fausses-Reposes sur l'axe Paris-Versailles, abrite un tissu dense de TPE et PME : commerce de proximité, services aux particuliers et aux entreprises, professions libérales, conseil et petites activités tech. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME chavilloises, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chaville (92) auprès des TPE et PME : commerces de proximité, services aux particuliers et aux entreprises, professions libérales, conseil et petites structures tech. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chaville (92) auprès des TPE et PME : commerces de proximité, services aux particuliers et aux entreprises, professions libérales, conseil et petites structures tech. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chaville (92) auprès des TPE et PME : commerces de proximité, services aux particuliers et aux entreprises, professions libérales, conseil et petites structures tech. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chaville (92) auprès des TPE et PME : commerces de proximité, services aux particuliers et aux entreprises, professions libérales, conseil et petites structures tech. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
   seoHook: "services & professions libérales",
   ecosystemFr:
     "Chaville, commune résidentielle aisée des Hauts-de-Seine entre la forêt de Meudon et le bois de Fausses-Reposes, se situe sur l'axe stratégique Paris-Versailles. Son économie repose sur un commerce de proximité actif, des services aux particuliers et aux entreprises, de nombreuses professions libérales, du conseil indépendant et de petites activités tech portées par des cadres et entrepreneurs travaillant à Paris ou à La Défense. Ce tissu de TPE et PME de services constitue un terrain idéal pour une IA appliquée à la productivité et à la relation client.",
@@ -53,7 +53,7 @@ export const CHAVILLE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Chaville des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, prise de rendez-vous en ligne, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune résidentielle aisée des Hauts-de-Seine, lovée entre la forêt de Meudon et le bois de Fausses-Reposes sur l'axe Paris-Versailles (la D910, ex-RN10, traverse la ville), où le tissu est fait de TPE et PME de services : professions libérales, conseil indépendant, commerce de proximité du marché et de la Place du Marché, structures culturelles comme l'Atrium, et petites activités tech portées par des cadres travaillant à Paris ou à La Défense. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Chaville, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Chaville des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, prise de rendez-vous en ligne, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune résidentielle aisée des Hauts-de-Seine, lovée entre la forêt de Meudon et le bois de Fausses-Reposes sur l'axe Paris-Versailles (la D910, ex-RN10, traverse la ville), où le tissu est fait de TPE et PME de services : professions libérales, conseil indépendant, commerce de proximité du marché et de la Place du Marché, structures culturelles comme l'Atrium, et petites activités tech portées par des cadres travaillant à Paris ou à La Défense. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Chaville, itérations à distance.",
         whyHere: [
           "Forte densité de professions libérales — avocats, experts-comptables, notaires de l'office de la Place du Marché, médecins, consultants : on construit des portails de prise de rendez-vous, des espaces clients sécurisés et des assistants IA RAG qui rédigent comptes rendus, actes et relances administratives à partir de vos seuls documents, sans dérive RGPD ni fuite hors UE.",
           "Conseil indépendant et petites activités tech portés par des cadres pendulaires entre Chaville, Paris et La Défense (Montparnasse à 15 min par le Transilien, La Défense à 25 min, Versailles à 10 min) : on greffe l'IA sur l'existant via widget, API ou plugin, ou on bâtit une plateforme SaaS métier mobile-first pour des dirigeants souvent en déplacement, branchée sur leur CRM ou leur ERP.",
@@ -110,7 +110,7 @@ export const CHAVILLE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs et opérateurs de la zone Paris-Versailles et de la D910 : refonte de plateformes, design system, recherche sémantique à l'échelle, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs et opérateurs de la zone Paris-Versailles et de la D910 : refonte de plateformes, design system, recherche sémantique à l'échelle, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const CHAVILLE_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (remis à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, périmètre et livrables écrits noir sur blanc. Mise en ligne sans downtime quand on augmente un site existant, sans couper l'activité d'un cabinet, d'un commerce du marché ou d'une billetterie. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé, projet transférable à tout moment à un prestataire de l'ouest parisien ou repris en interne.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Chaville des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, prise de rendez-vous en ligne, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune résidentielle aisée des Hauts-de-Seine, lovée entre la forêt de Meudon et le bois de Fausses-Reposes sur l'axe Paris-Versailles (la D910, ex-RN10, traverse la ville), où le tissu est fait de TPE et PME de services : professions libérales, conseil indépendant, commerce de proximité du marché et de la Place du Marché, structures culturelles comme l'Atrium, et petites activités tech portées par des cadres travaillant à Paris ou à La Défense. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Chaville, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Chaville des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, prise de rendez-vous en ligne, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune résidentielle aisée des Hauts-de-Seine, lovée entre la forêt de Meudon et le bois de Fausses-Reposes sur l'axe Paris-Versailles (la D910, ex-RN10, traverse la ville), où le tissu est fait de TPE et PME de services : professions libérales, conseil indépendant, commerce de proximité du marché et de la Place du Marché, structures culturelles comme l'Atrium, et petites activités tech portées par des cadres travaillant à Paris ou à La Défense. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Chaville, itérations à distance.",
         whyHere: [
           "Forte densité de professions libérales — avocats, experts-comptables, notaires de l'office de la Place du Marché, médecins, consultants : on construit des portails de prise de rendez-vous, des espaces clients sécurisés et des assistants IA RAG qui rédigent comptes rendus, actes et relances administratives à partir de vos seuls documents, sans dérive RGPD ni fuite hors UE.",
           "Conseil indépendant et petites activités tech portés par des cadres pendulaires entre Chaville, Paris et La Défense (Montparnasse à 15 min par le Transilien, La Défense à 25 min, Versailles à 10 min) : on greffe l'IA sur l'existant via widget, API ou plugin, ou on bâtit une plateforme SaaS métier mobile-first pour des dirigeants souvent en déplacement, branchée sur leur CRM ou leur ERP.",
@@ -196,7 +196,7 @@ export const CHAVILLE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs et opérateurs de la zone Paris-Versailles et de la D910 : refonte de plateformes, design system, recherche sémantique à l'échelle, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs et opérateurs de la zone Paris-Versailles et de la D910 : refonte de plateformes, design system, recherche sémantique à l'échelle, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -229,8 +229,8 @@ export const CHAVILLE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Chaville ?",
-      a: "Oui, Axion-IA intervient à Chaville et dans l'ouest parisien (Sèvres, Viroflay, Vélizy, Ville-d'Avray). Nos experts IA seniors se déplacent sur site ou travaillent en visio.",
+      q: "Axion-IA.com intervient-il à Chaville ?",
+      a: "Oui, Axion-IA.com intervient à Chaville et dans l'ouest parisien (Sèvres, Viroflay, Vélizy, Ville-d'Avray). Nos experts IA seniors se déplacent sur site ou travaillent en visio.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Chaville ?",
@@ -245,7 +245,7 @@ export const CHAVILLE_COPY: VilleCopy = {
       a: "Pour les commerces et services : agents conversationnels, automatisation des devis, gestion des plannings et présence en ligne enrichie par l'IA, calibrés selon votre taille et votre budget.",
     },
     {
-      q: "Faut-il être une grande entreprise pour travailler avec Axion-IA ?",
+      q: "Faut-il être une grande entreprise pour travailler avec Axion-IA.com ?",
       a: "Non. Nous priorisons les TPE puis les PME de Chaville ; les ETI sont accompagnées en complément. Chaque mission est calibrée selon votre taille, votre budget et vos cas d'usage réels.",
     },
     {

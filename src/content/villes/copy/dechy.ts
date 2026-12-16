@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const DECHY_COPY: VilleCopy = {
   pitchFr:
-    "Dechy (59), commune de l'agglomération de Douai dans le bassin minier du Nord, compte 5 338 habitants. Tissu TPE artisans BTP, PME logistiques (zone industrielle Dorignies), commerces de proximité, services aux entreprises et professions libérales. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Dechy (59), commune de l'agglomération de Douai dans le bassin minier du Nord, compte 5 338 habitants. Tissu TPE artisans BTP, PME logistiques (zone industrielle Dorignies), commerces de proximité, services aux entreprises et professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Dechy (59), commune de l'agglomération de Douai dans le bassin minier du Nord, compte 5 338 habitants. Tissu TPE artisans BTP, PME logistiques (zone industrielle Dorignies), commerces de proximité, services aux entreprises et professions libérales. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Dechy (59), commune de l'agglomération de Douai dans le bassin minier du Nord, compte 5 338 habitants. Tissu TPE artisans BTP, PME logistiques (zone industrielle Dorignies), commerces de proximité, services aux entreprises et professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dechy (59). Nous accompagnons tous types d'activités : TPE artisans BTP et rénovation, PME logistiques et industrielles de la zone Dorignies, commerçants, professions libérales et acteurs de la reconversion tertiaire du Douaisis.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dechy (59). Nous accompagnons tous types d'activités : TPE artisans BTP et rénovation, PME logistiques et industrielles de la zone Dorignies, commerçants, professions libérales et acteurs de la reconversion tertiaire du Douaisis.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dechy (59). Nous accompagnons tous types d'activités : TPE artisans BTP et rénovation, PME logistiques et industrielles de la zone Dorignies, commerçants, professions libérales et acteurs de la reconversion tertiaire du Douaisis.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dechy (59). Nous accompagnons tous types d'activités : TPE artisans BTP et rénovation, PME logistiques et industrielles de la zone Dorignies, commerçants, professions libérales et acteurs de la reconversion tertiaire du Douaisis.",
   seoHook: "bassin minier du",
   ecosystemFr:
     "Dechy est intégrée à la communauté d'agglomération du Douaisis, en pleine reconversion post-minière. Zone industrielle Dorignies accueille PME logistiques et sous-traitants industriels. TPE artisanat BTP rénovation, commerces de proximité et professions libérales forment le tissu économique local.",
@@ -48,8 +48,8 @@ export const DECHY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Dechy et dans le Douaisis ?",
-      a: "Oui, Axion-IA intervient à Dechy et toute l'agglomération du Douaisis (Douai, Sin-le-Noble, Flers-en-Escrebieux, Lambres-lez-Douai). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Dechy et dans le Douaisis ?",
+      a: "Oui, Axion-IA.com intervient à Dechy et toute l'agglomération du Douaisis (Douai, Sin-le-Noble, Flers-en-Escrebieux, Lambres-lez-Douai). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME de la zone industrielle Dorignies ?",

@@ -3,7 +3,8 @@
  *
  * ÉTEINTE PAR DÉFAUT : sans `CONTENT_PILOTAGE_ALERTES="true"` EXACT, la tâche saute avant toute
  * lecture de base, tout appel réseau et tout envoi. Lue à l'exécution, jamais figée au build.
- * Aucune migration : l'anti-répétition vit dans Redis (clé par alerte, 24 h).
+ * Aucune migration : l'anti-répétition vit dans Redis (clé par alerte, 24 h par défaut ; 7 ou 14 jours pour les seules alertes des plans du site).
+ * Le niveau « information » n'envoie JAMAIS de courriel : il reste lisible dans la console.
  *
  * Un seul e-mail groupé par passage (toutes les 6 h), au destinataire du rapport hebdomadaire
  * (`WEEKLY_REPORT_EMAIL`, même défaut), journalisé comme lui. Une source illisible ne produit
@@ -17,7 +18,17 @@ import { enDate, enJour } from "../ingestion/dates";
 import { buildStub, pilotageSeoActif } from "../interrupteur";
 import { collecterSectionPilotage } from "../rapport-donnees";
 import { HOTE_PAR_DEFAUT, requeteBornee, type Fetcher } from "../sondes/http";
+import { CLE_REGISTRE_DISPARUES, lireRegistre } from "../inventaire/registre-disparues";
+import { CLE_REFUS_ROBOTS_IA } from "../geo/robots-cloudflare";
 import { construireCourrielAlertes } from "./courriel";
+import {
+  CLE_ETATS_ALERTES,
+  appliquerEtats,
+  fusionnerEtats,
+  lireEtatsSur,
+  telegramGravesActif,
+  type EtatsAlertes,
+} from "./etat";
 import {
   alertesChute,
   alertesCollecte,
@@ -25,8 +36,16 @@ import {
   alertesDesindexation,
   alertesExploration,
   alertesSondeurRobots,
+  alertesRobotsIaRefuses,
+  type RefusRobotsIaLu,
+  alertesSitemaps,
+  type SitemapLu,
   type SondeurRobotsLu,
   alertesPagesEnPanne,
+  alertesSortiesPlan,
+  type SortiesPlanLues,
+  alertesMotifsJour,
+  type JournalMotifsLu,
   type StatsExplorationLues,
   type Alerte,
   type Depense,
@@ -34,9 +53,17 @@ import {
   type PageEnPanne,
   type RunCollecte,
 } from "./detecteurs";
+import { motifsJourActif } from "../motifs/compte-jour";
+import { lireJournalMotifs } from "../lecture-unique/motifs";
 
+/** Par défaut, un même problème (même clé) n'est signalé qu'une fois par 24 h. Les alertes des plans du site portent leur durée (`repetitionS`). */
 export const TTL_ANTI_REPETITION_S = 24 * 3600;
+/** Mémoire de la première fois où un plan du site a été vu « en attente » (la soumission). */
+export const PREFIXE_CLE_ATTENTE_SITEMAP = "seo-pilotage:sitemap-attente:";
+const TTL_ATTENTE_SITEMAP_S = 30 * 24 * 3600;
 export const PREFIXE_CLE_REDIS = "seo-pilotage:alerte:";
+/** Clé Redis propre à Telegram : jamais partagée avec le courriel (libérer l'une ne doit pas relancer l'autre). */
+export const PREFIXE_CLE_REDIS_TELEGRAM = "seo-pilotage:alerte-tg:";
 const PAUSE_ENTRE_ESSAIS_MS = 5_000;
 const JOURNAL_GABARIT = "seo-pilotage-alertes";
 
@@ -53,6 +80,10 @@ export type IssueAlertes =
 type RedisMinimal = {
   set: (...args: unknown[]) => Promise<unknown>;
   del: (...keys: string[]) => Promise<unknown>;
+  /** Facultatif : sans lecture, la durée d'attente d'un plan du site reste inconnue (silence). */
+  get?: (key: string) => Promise<string | null>;
+  /** Facultatif : prolonge la durée de vie d'une clé (la première vue « en attente »). */
+  expire?: (key: string, secondes: number) => Promise<unknown>;
 };
 
 export interface DepsAlertes {
@@ -85,8 +116,18 @@ export interface DepsAlertes {
   readonly fetcher?: Fetcher;
   readonly pause?: () => Promise<void>;
   readonly maintenant?: () => Date;
+  /** Injectable (tests) : par défaut, `sitemaps.list` de Google (si GSC_SITEMAPS_LECTURE_ENABLED). */
+  readonly listerSitemaps?: () => Promise<{ etat: string; sitemaps?: ReadonlyArray<SitemapLu> }>;
   /** Injectable (tests) : par défaut, lecture du registre des coûts. `null` = illisible. */
   readonly lireDepense?: () => Promise<Depense | null>;
+  /** Injectable (tests) : par défaut, `notify()` (catégorie `SEO_ALERTE_GRAVE`, groupe Telegram « système »). */
+  readonly notifierGrave?: (a: {
+    cle: string;
+    titre: string;
+    quoi: string;
+    action: string;
+    lien: string;
+  }) => Promise<void>;
 }
 
 /** Page en panne : erreur serveur, page introuvable, ou aucune réponse. */
@@ -154,6 +195,36 @@ async function lireDepenseReelle(
   return { jourUsd, moisUsd, plafondJourUsd: sous.jour, plafondMoisUsd: sous.mois };
 }
 
+/**
+ * Première fois où chaque plan « en attente » a été vu en attente (la soumission). Un plan qui n'est
+ * plus en attente oublie sa date. Redis illisible, ou sans `get` : aucune date (le critère se tait).
+ */
+export async function dateursAttente(
+  redis: RedisMinimal,
+  sitemaps: ReadonlyArray<SitemapLu>,
+  maintenant: Date,
+): Promise<Record<string, string>> {
+  const sortie: Record<string, string> = {};
+  if (!redis.get) return sortie;
+  for (const s of sitemaps) {
+    const cle = `${PREFIXE_CLE_ATTENTE_SITEMAP}${s.chemin.slice(0, 300)}`;
+    try {
+      if (!s.enAttente) {
+        await redis.del(cle);
+        continue;
+      }
+      await redis.set(cle, maintenant.toISOString(), "EX", TTL_ATTENTE_SITEMAP_S, "NX");
+      const v = await redis.get(cle);
+      if (typeof v === "string") sortie[s.chemin] = v;
+      // Tant que le plan reste en attente, la première vue ne doit pas expirer.
+      if (redis.expire) await redis.expire(cle, TTL_ATTENTE_SITEMAP_S);
+    } catch {
+      /* illisible : pas de date, pas d'alerte de durée */
+    }
+  }
+  return sortie;
+}
+
 /** Une lecture qui échoue rend `null` (« je ne sais pas »), jamais une alerte. */
 async function sans<T>(lire: () => Promise<T>): Promise<T | null> {
   try {
@@ -219,6 +290,22 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     };
   });
 
+  const sortiesPlan = await sans<SortiesPlanLues | null>(async () => {
+    const ligne = await d.prisma.contentGenConfig.findUnique({
+      where: { key: CLE_REGISTRE_DISPARUES },
+    });
+    if (!ligne) return null;
+    const r = lireRegistre(ligne.value);
+    if (!r.dernierJour && !r.dernierPassage) return null;
+    return {
+      jour: r.dernierJour,
+      sortiesDuJour:
+        Object.values(r.disparues).filter((e) => e.le === r.dernierJour).length +
+        (r.ignoreesDuJour ?? 0),
+      passage: r.dernierPassage ?? null,
+    };
+  });
+
   const sondeurRobots = await sans<SondeurRobotsLu | null>(async () => {
     const ligne = await d.prisma.contentGenConfig.findUnique({
       where: { key: "exploration_sondeur_robots" },
@@ -252,20 +339,196 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     };
   });
 
+  const refusRobotsIa = await sans<RefusRobotsIaLu | null>(async () => {
+    const ligne = await d.prisma.contentGenConfig.findUnique({
+      where: { key: CLE_REFUS_ROBOTS_IA },
+    });
+    const v = ligne?.value as { mesureLe?: unknown; robots?: unknown } | null;
+    if (!v || typeof v.mesureLe !== "string" || !Array.isArray(v.robots)) return null;
+    return {
+      mesureLe: v.mesureLe,
+      robots: v.robots
+        .filter((r): r is Record<string, unknown> => typeof r === "object" && r !== null)
+        .map((r) => ({
+          robot: String(r["robot"] ?? ""),
+          requetes: Number(r["requetes"] ?? 0),
+          refus: Number(r["refus"] ?? 0),
+        }))
+        .filter((r) => /^[a-z0-9-]+$/.test(r.robot)),
+    };
+  });
+
+  // K5 : le même journal que la console et l'alerte Telegram ; éteint avec `SEO_MOTIFS_JOUR_ENABLED`.
+  const motifs = await sans<JournalMotifsLu | null>(async () => {
+    if (!motifsJourActif(env)) return null;
+    const j = await lireJournalMotifs(d.prisma);
+    return j
+      ? {
+          jour: j.jour,
+          etatInitial: j.etatInitial,
+          nouveaux: j.nouveaux,
+          entrees: j.entrees.nombre,
+        }
+      : null;
+  });
+
   const [pages, depense] = await Promise.all([
     sans(() => sonderPages(fetcher, pause)),
     sans(() => (d.lireDepense ?? (() => lireDepenseReelle(d.prisma, maintenant)))()),
   ]);
 
+  // Éteint sans GSC_SITEMAPS_LECTURE_ENABLED : aucun appel à Google.
+  let vuEnAttenteLe: Record<string, string> = {};
+  const sitemaps =
+    env["GSC_SITEMAPS_LECTURE_ENABLED"] === "true"
+      ? await sans(async () => {
+          const lister =
+            d.listerSitemaps ??
+            (async () => (await import("@/server/content-gen/seo/gsc-client")).gscListerSitemaps());
+          const r = await lister();
+          const liste = r.etat === "ok" && r.sitemaps ? [...r.sitemaps] : null;
+          if (liste) vuEnAttenteLe = await dateursAttente(d.redis, liste, maintenant);
+          return liste;
+        })
+      : null;
+
   return [
     ...alertesPagesEnPanne(pages),
+    ...alertesSitemaps(sitemaps, maintenant, vuEnAttenteLe),
     ...alertesDesindexation(inspections, maintenant),
     ...alertesChute(donnees?.courante ?? null, donnees?.precedente ?? null),
     ...alertesExploration(statsExploration, maintenant),
+    ...alertesSortiesPlan(sortiesPlan, maintenant),
     ...alertesSondeurRobots(sondeurRobots, maintenant),
+    ...alertesRobotsIaRefuses(refusRobotsIa, maintenant),
     ...alertesCollecte(runs, maintenant),
+    ...alertesMotifsJour(motifs, maintenant),
     ...alertesDepense(depense),
   ];
+}
+
+/** États lus en base ; `null` = illisible (on ne filtre pas et on n'écrit rien : jamais écraser dans le doute). */
+async function lireEtatsStockes(prisma: DepsAlertes["prisma"]): Promise<EtatsAlertes | null> {
+  try {
+    const ligne = await prisma.contentGenConfig.findUnique({ where: { key: CLE_ETATS_ALERTES } });
+    return lireEtatsSur(ligne?.value ?? null);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Écrit les états après les avoir RELUS : un marquage posé pendant le passage est conservé, et un document
+ * devenu illisible n'est jamais écrasé.
+ */
+async function ecrireEtats(
+  prisma: DepsAlertes["prisma"],
+  lu: EtatsAlertes,
+  calcule: EtatsAlertes,
+): Promise<void> {
+  const frais = await lireEtatsStockes(prisma);
+  if (!frais) return;
+  const etats = fusionnerEtats(lu, calcule, frais);
+  const value = JSON.parse(JSON.stringify(etats)) as Prisma.InputJsonValue;
+  await prisma.contentGenConfig
+    .upsert({
+      where: { key: CLE_ETATS_ALERTES },
+      create: { key: CLE_ETATS_ALERTES, value },
+      update: { value },
+    })
+    .catch(() => undefined);
+}
+
+/**
+ * Alertes GRAVES : un message Telegram (groupe « système ») par alerte, seulement si
+ * `SEO_ALERTES_TELEGRAM_ENABLED` vaut exactement « true ». Un échec Telegram ne casse jamais le passage : les alertes en échec sont rendues pour être réessayées.
+ */
+export async function envoyerGravesTelegram(
+  alertes: ReadonlyArray<Alerte>,
+  deps: DepsAlertes,
+  lien = "",
+): Promise<{ envoyees: number; echouees: Alerte[] }> {
+  if (!telegramGravesActif(deps.env ?? process.env)) return { envoyees: 0, echouees: [] };
+  const notifier = deps.notifierGrave ?? notifierGraveParDefaut;
+  let n = 0;
+  const echouees: Alerte[] = [];
+  for (const a of alertes) {
+    if (!a.grave) continue;
+    try {
+      await notifier({ cle: a.cle, titre: a.titre, quoi: a.quoi, action: a.action, lien });
+      n += 1;
+    } catch {
+      // Telegram en échec (le notificateur lève) : l'appelant libère la clé Telegram, le passage suivant réessaiera.
+      echouees.push(a);
+    }
+  }
+  return { envoyees: n, echouees };
+}
+
+async function notifierGraveParDefaut(a: {
+  cle: string;
+  titre: string;
+  quoi: string;
+  action: string;
+  lien: string;
+}): Promise<void> {
+  const { notify } = await import("@/server/notifications");
+  // `sync: true` : en sévérité « error », notify détache l'envoi et rend « queued » ; on veut le vrai résultat.
+  const r = await notify({
+    sync: true,
+    category: "SEO_ALERTE_GRAVE",
+    payload: {
+      cle: a.cle,
+      titre: a.titre,
+      quoi: a.quoi,
+      action: a.action,
+      ...(a.lien ? { lien: a.lien } : {}),
+    },
+    dedupKey: `seo-alerte-grave:${a.cle}`,
+    dedupTtlSec: TTL_ANTI_REPETITION_S,
+  });
+  // notify() ne lève jamais : l'échec se lit dans le résultat. Un doublon reste un succès ;
+  // Telegram absent, non configuré ou en échec est un échec (journalisé par l'appelant).
+  if (r.deduped) return;
+  const statut = r.channels.telegram;
+  if (statut !== "sent") {
+    throw new Error(`telegram ${statut ?? "absent"}`);
+  }
+}
+
+/**
+ * Telegram des graves, sous SA clé Redis (`SET NX`) : un échec libère cette clé seulement,
+ * jamais celle du courriel. Ne lève jamais.
+ */
+async function telegramDesGraves(
+  candidates: ReadonlyArray<Alerte>,
+  deps: DepsAlertes,
+  lien: string,
+): Promise<void> {
+  if (!telegramGravesActif(deps.env ?? process.env)) return;
+  const aEnvoyer: Alerte[] = [];
+  for (const a of candidates) {
+    if (!a.grave) continue;
+    try {
+      const r = await deps.redis.set(
+        `${PREFIXE_CLE_REDIS_TELEGRAM}${a.cle}`,
+        "1",
+        "EX",
+        TTL_ANTI_REPETITION_S,
+        "NX",
+      );
+      if (r === "OK") aEnvoyer.push(a);
+    } catch {
+      return; // Redis illisible : on se tait
+    }
+  }
+  if (aEnvoyer.length === 0) return;
+  const { echouees } = await envoyerGravesTelegram(aEnvoyer, deps, lien);
+  if (echouees.length > 0) {
+    await deps.redis
+      .del(...echouees.map((a) => `${PREFIXE_CLE_REDIS_TELEGRAM}${a.cle}`))
+      .catch(() => undefined);
+  }
 }
 
 export async function tacheAlertes(deps: DepsAlertes): Promise<IssueAlertes> {
@@ -275,16 +538,26 @@ export async function tacheAlertes(deps: DepsAlertes): Promise<IssueAlertes> {
   if (buildStub(env)) return { issue: "saute", motif: "stub" };
   const maintenant = (deps.maintenant ?? (() => new Date()))();
 
-  const detectees = await collecterAlertes(deps, maintenant);
-  if (detectees.length === 0) return { issue: "fait", detectees: 0, envoyees: 0 };
+  const toutes = await collecterAlertes(deps, maintenant);
+  // Le niveau « information » ne réveille personne : pas de courriel, pas de clé posée.
+  const detectees = toutes.filter((a) => a.niveau !== "info");
+
+  // États (P-mesure-5) : « réglée » et « fausse alerte » coupent les renvois.
+  const etatsAvant = await lireEtatsStockes(deps.prisma);
+  const appliques = etatsAvant ? appliquerEtats(etatsAvant, detectees, maintenant) : null;
+  const candidates = appliques ? appliques.aEnvoyer : detectees;
+  if (detectees.length === 0) {
+    if (appliques && etatsAvant) await ecrireEtats(deps.prisma, etatsAvant, appliques.etats);
+    return { issue: "fait", detectees: 0, envoyees: 0 };
+  }
 
   // Anti-répétition : `SET NX EX`. Redis illisible = on se tait (mieux vaut un silence qu'un spam).
   const nouvelles: Alerte[] = [];
   const posees: string[] = [];
-  for (const a of detectees) {
+  for (const a of candidates) {
     const cle = `${PREFIXE_CLE_REDIS}${a.cle}`;
     try {
-      const r = await deps.redis.set(cle, "1", "EX", TTL_ANTI_REPETITION_S, "NX");
+      const r = await deps.redis.set(cle, "1", "EX", a.repetitionS ?? TTL_ANTI_REPETITION_S, "NX");
       if (r === "OK") {
         nouvelles.push(a);
         posees.push(cle);
@@ -293,14 +566,31 @@ export async function tacheAlertes(deps: DepsAlertes): Promise<IssueAlertes> {
       return { issue: "saute", motif: "redis_indisponible" };
     }
   }
-  if (nouvelles.length === 0) return { issue: "fait", detectees: detectees.length, envoyees: 0 };
-
+  // Le compteur de renvois ne compte que les envois réels (les autres sont tenus par Redis ou par l'état).
+  const enregistrerEtats = async (envoyees: ReadonlyArray<Alerte>): Promise<void> => {
+    if (!appliques || !etatsAvant) return;
+    const cles = new Set(envoyees.map((a) => a.cle));
+    const alertes = { ...appliques.etats.alertes };
+    for (const a of candidates) {
+      const e = alertes[a.cle];
+      if (e && !cles.has(a.cle)) alertes[a.cle] = { ...e, renvois: Math.max(0, e.renvois - 1) };
+    }
+    await ecrireEtats(deps.prisma, etatsAvant, { ...appliques.etats, alertes });
+  };
   const site = (env["NEXT_PUBLIC_SITE_URL"] ?? `https://${HOTE_PAR_DEFAUT}`).replace(/\/+$/, "");
   const lien = `${site}${adminPath("fr", "content-gen/pilotage")}`;
+  if (nouvelles.length === 0) {
+    await enregistrerEtats([]);
+    // Courriel tenu par Redis, mais un Telegram en échec au passage précédent doit pouvoir repartir.
+    await telegramDesGraves(candidates, deps, lien).catch(() => undefined);
+    return { issue: "fait", detectees: detectees.length, envoyees: 0 };
+  }
   const courriel = construireCourrielAlertes(nouvelles, lien);
   const destinataire = destinataireRapportHebdo();
   const jobId = `${JOURNAL_GABARIT}-${maintenant.toISOString().slice(0, 13)}`;
   const journaliser = deps.journaliser ?? journaliserParDefaut;
+  // Telegram des graves part même si le courriel échoue ; sa clé Redis est distincte de celle du courriel.
+  const telegram = (): Promise<void> => telegramDesGraves(candidates, deps, lien);
   try {
     const r = await deps.envoyer({ to: destinataire, ...courriel });
     await journaliser({ destinataire, statut: "sent", messageId: r.messageId, jobId });
@@ -311,8 +601,13 @@ export async function tacheAlertes(deps: DepsAlertes): Promise<IssueAlertes> {
     await journaliser({ destinataire, statut: "failed", erreur: msg.slice(0, 2000), jobId }).catch(
       () => undefined,
     );
+    // Aucune alerte n'est partie : les renvois pris ne sont pas comptés.
+    await enregistrerEtats([]).catch(() => undefined);
+    await telegram().catch(() => undefined);
     throw err;
   }
+  await enregistrerEtats(nouvelles);
+  await telegram().catch(() => undefined);
   return { issue: "fait", detectees: detectees.length, envoyees: nouvelles.length };
 }
 

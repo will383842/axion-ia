@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MELESSE_COPY: VilleCopy = {
   pitchFr:
-    "Melesse (35), commune résidentielle au nord de Rennes en Ille-et-Vilaine, bénéficie de la dynamique de Rennes Métropole. Tissu TPE artisans, PME services, commerces de proximité, professions libérales et entreprises tertiaires. Axion-IA y travaille avec les organisations du territoire du nord rennais.",
+    "Melesse (35), commune résidentielle au nord de Rennes en Ille-et-Vilaine, bénéficie de la dynamique de Rennes Métropole. Tissu TPE artisans, PME services, commerces de proximité, professions libérales et entreprises tertiaires. Axion-IA.com y travaille avec les organisations du territoire du nord rennais.",
   pitchEn:
-    "Melesse (35), commune résidentielle au nord de Rennes en Ille-et-Vilaine, bénéficie de la dynamique de Rennes Métropole. Tissu TPE artisans, PME services, commerces de proximité, professions libérales et entreprises tertiaires. Axion-IA y travaille avec les organisations du territoire du nord rennais.",
+    "Melesse (35), commune résidentielle au nord de Rennes en Ille-et-Vilaine, bénéficie de la dynamique de Rennes Métropole. Tissu TPE artisans, PME services, commerces de proximité, professions libérales et entreprises tertiaires. Axion-IA.com y travaille avec les organisations du territoire du nord rennais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Melesse (35). Nous accompagnons TPE artisans, PME de services, commerçants, professions libérales et entreprises tertiaires du nord rennais. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Melesse (35). Nous accompagnons TPE artisans, PME de services, commerçants, professions libérales et entreprises tertiaires du nord rennais. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Melesse (35). Nous accompagnons TPE artisans, PME de services, commerçants, professions libérales et entreprises tertiaires du nord rennais. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Melesse (35). Nous accompagnons TPE artisans, PME de services, commerçants, professions libérales et entreprises tertiaires du nord rennais. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   seoHook: "artisanat & professions libérales",
   ecosystemFr:
     "Melesse est intégrée à Rennes Métropole (~460 000 hab) et profite de la dynamique économique rennaise (numérique, cybersécurité, agroalimentaire). Commune résidentielle attractive avec tissu TPE artisans, PME de services aux entreprises, commerces de proximité et professions libérales. Proximité immédiate de la zone nord de Rennes (La Chapelle-des-Fougeretz, Pacé, Betton).",
@@ -48,8 +48,8 @@ export const MELESSE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Melesse et dans le nord rennais ?",
-      a: "Oui, Axion-IA intervient à Melesse et dans tout le nord de Rennes Métropole (Betton, Pacé, Saint-Grégoire, La Chapelle-des-Fougeretz). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Melesse et dans le nord rennais ?",
+      a: "Oui, Axion-IA.com intervient à Melesse et dans tout le nord de Rennes Métropole (Betton, Pacé, Saint-Grégoire, La Chapelle-des-Fougeretz). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Tarifs audit IA à Melesse  : quel budget prévoir ?",
@@ -64,7 +64,7 @@ export const MELESSE_COPY: VilleCopy = {
       a: "Nous proposons audit sur place 4h, interventions sur site demi-journée ou journée, coaching dirigeant 1-to-1 et implémentation clé en main. Formats adaptés aux contraintes des PME de services du nord rennais.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Melesse ?",
+      q: "Comment se déroule une mission Axion-IA.com à Melesse ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

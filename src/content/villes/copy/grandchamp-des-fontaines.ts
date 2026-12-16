@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GRANDCHAMP_DES_FONTAINES_COPY: VilleCopy = {
   pitchFr:
-    "Grandchamp-des-Fontaines (44), commune résidentielle du nord de l'agglomération nantaise en Loire-Atlantique. Tissu TPE artisans et commerçants, PME tertiaires, entreprises zones d'activités, professions libérales, services de proximité. Axion-IA collabore avec toutes les structures locales du nord Nantes.",
+    "Grandchamp-des-Fontaines (44), commune résidentielle du nord de l'agglomération nantaise en Loire-Atlantique. Tissu TPE artisans et commerçants, PME tertiaires, entreprises zones d'activités, professions libérales, services de proximité. Axion-IA.com collabore avec toutes les structures locales du nord Nantes.",
   pitchEn:
-    "Grandchamp-des-Fontaines (44), commune résidentielle du nord de l'agglomération nantaise en Loire-Atlantique. Tissu TPE artisans et commerçants, PME tertiaires, entreprises zones d'activités, professions libérales, services de proximité. Axion-IA collabore avec toutes les structures locales du nord Nantes.",
+    "Grandchamp-des-Fontaines (44), commune résidentielle du nord de l'agglomération nantaise en Loire-Atlantique. Tissu TPE artisans et commerçants, PME tertiaires, entreprises zones d'activités, professions libérales, services de proximité. Axion-IA.com collabore avec toutes les structures locales du nord Nantes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Grandchamp-des-Fontaines (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires, entreprises des zones d'activités, professions libérales et services de proximité du nord nantais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Grandchamp-des-Fontaines (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires, entreprises des zones d'activités, professions libérales et services de proximité du nord nantais.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Grandchamp-des-Fontaines (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires, entreprises des zones d'activités, professions libérales et services de proximité du nord nantais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Grandchamp-des-Fontaines (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires, entreprises des zones d'activités, professions libérales et services de proximité du nord nantais.",
   seoHook: "artisanat commerce & tertiaires services",
   ecosystemFr:
     "Grandchamp-des-Fontaines est une commune résidentielle dynamique au nord de Nantes, sur l'axe Nantes-Rennes. Zones d'activités accueillant PME tertiaires et artisans. Tissu TPE commerçants, professions libérales et services de proximité. Croissance démographique soutenue.",
@@ -48,8 +48,8 @@ export const GRANDCHAMP_DES_FONTAINES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Grandchamp-des-Fontaines et nord Nantes ?",
-      a: "Oui, Axion-IA intervient à Grandchamp-des-Fontaines et tout le nord nantais (Treillières, Héric, Nort-sur-Erdre, La Chapelle-sur-Erdre). Nous intervenons partout en France, sur place ou à distance. Couverture complète nord métropole.",
+      q: "Axion-IA.com intervient-il à Grandchamp-des-Fontaines et nord Nantes ?",
+      a: "Oui, Axion-IA.com intervient à Grandchamp-des-Fontaines et tout le nord nantais (Treillières, Héric, Nort-sur-Erdre, La Chapelle-sur-Erdre). Nous intervenons partout en France, sur place ou à distance. Couverture complète nord métropole.",
     },
     {
       q: "Accompagnez-vous les PME tertiaires des zones d'activités ?",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const COLOMIERS_COPY: VilleCopy = {
   pitchFr:
-    "Colomiers (31), deuxième ville de la banlieue ouest de Toulouse en Haute-Garonne, est un haut lieu de la sous-traitance aéronautique, en bordure immédiate des sites Airbus. Son tissu mêle PME aéro, services techniques, TPE artisanales du BTP, commerces et professions libérales. Axion-IA accompagne en priorité les TPE puis les PME columérines.",
+    "Colomiers (31), deuxième ville de la banlieue ouest de Toulouse en Haute-Garonne, est un haut lieu de la sous-traitance aéronautique, en bordure immédiate des sites Airbus. Son tissu mêle PME aéro, services techniques, TPE artisanales du BTP, commerces et professions libérales. Axion-IA.com accompagne en priorité les TPE puis les PME columérines.",
   pitchEn:
-    "Colomiers (31), deuxième ville de la banlieue ouest de Toulouse en Haute-Garonne, est un haut lieu de la sous-traitance aéronautique, en bordure immédiate des sites Airbus. Son tissu mêle PME aéro, services techniques, TPE artisanales du BTP, commerces et professions libérales. Axion-IA accompagne en priorité les TPE puis les PME columérines.",
+    "Colomiers (31), deuxième ville de la banlieue ouest de Toulouse en Haute-Garonne, est un haut lieu de la sous-traitance aéronautique, en bordure immédiate des sites Airbus. Son tissu mêle PME aéro, services techniques, TPE artisanales du BTP, commerces et professions libérales. Axion-IA.com accompagne en priorité les TPE puis les PME columérines.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Colomiers (31) auprès des TPE en priorité, puis des PME : sous-traitance aéronautique fournissant Airbus, bureaux d'études et services techniques, artisans du BTP, commerces et professions libérales de l'ouest toulousain. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Colomiers (31) auprès des TPE en priorité, puis des PME : sous-traitance aéronautique fournissant Airbus, bureaux d'études et services techniques, artisans du BTP, commerces et professions libérales de l'ouest toulousain. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Colomiers (31) auprès des TPE en priorité, puis des PME : sous-traitance aéronautique fournissant Airbus, bureaux d'études et services techniques, artisans du BTP, commerces et professions libérales de l'ouest toulousain. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Colomiers (31) auprès des TPE en priorité, puis des PME : sous-traitance aéronautique fournissant Airbus, bureaux d'études et services techniques, artisans du BTP, commerces et professions libérales de l'ouest toulousain. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
   seoHook: "sous-traitance aéro & airbus",
   ecosystemFr:
     "Colomiers est l'une des principales communes de l'ouest toulousain, en bordure des sites Airbus de Blagnac et Saint-Martin-du-Touch. Son tissu est dominé par la sous-traitance aéronautique : usinage, mécanique de précision, bureaux d'études, services techniques et informatique embarquée. S'y ajoutent des TPE artisanales du bâtiment, des commerces de proximité et de nombreuses professions libérales.",
@@ -53,7 +53,7 @@ export const COLOMIERS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Colomiers (31), 2e ville de l'ouest toulousain en bordure des sites Airbus de Blagnac et Saint-Martin-du-Touch, Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu très typé : sous-traitance aéronautique de rang 1 (Safran Nacelles, Safran Cabin France, Goodrich Aerospace, Daher) répartie sur le Parc Aéronautique et la ZAC des Ramassiers, services numériques de grande échelle (Sopra Steria, site « Les Ailes de l'Europe »), logistique (Carrefour Supply Chain, Daher) à la ZI En Jacca, plus des centaines de TPE et commerces du Perget et du centre-ville. Portails fournisseurs, configurateurs de pièces, catalogues techniques, recherche sémantique RAG — code sur mesure, hébergement Europe RGPD, zéro lock-in éditeur.",
+        hero: "À Colomiers (31), 2e ville de l'ouest toulousain en bordure des sites Airbus de Blagnac et Saint-Martin-du-Touch, Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu très typé : sous-traitance aéronautique de rang 1 (Safran Nacelles, Safran Cabin France, Goodrich Aerospace, Daher) répartie sur le Parc Aéronautique et la ZAC des Ramassiers, services numériques de grande échelle (Sopra Steria, site « Les Ailes de l'Europe »), logistique (Carrefour Supply Chain, Daher) à la ZI En Jacca, plus des centaines de TPE et commerces du Perget et du centre-ville. Portails fournisseurs, configurateurs de pièces, catalogues techniques, recherche sémantique RAG — code sur mesure, hébergement Europe RGPD, zéro lock-in éditeur.",
         whyHere: [
           "Colomiers est un nœud de la chaîne fournisseurs Airbus : les industriels du Parc Aéronautique et de la ZAC des Ramassiers (Safran Nacelles, Safran Cabin France, Daher, Goodrich) ont besoin de portails clients/fournisseurs, de configurateurs de pièces et de traçabilité documentaire EN 9100 — des plateformes métier, pas des sites vitrines.",
           "La présence de Sopra Steria (« Les Ailes de l'Europe », ZAC des Ramassiers ; ~4 200 collaborateurs sur le bassin toulousain) crée un écosystème de prestataires et d'éditeurs numériques columérins pour lesquels nous construisons des SaaS internes, des copilotes et des agents RAG branchés sur leurs référentiels.",
@@ -110,7 +110,7 @@ export const COLOMIERS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme plateforme multi-sites",
             detail:
-              "Pour les grands donneurs d'ordre et leurs filiales columérines (écosystème Safran, Daher, Sopra Steria) : socle SaaS cascadé multi-sites, intégrations PLM/ERP avancées, équipe Axion-IA dédiée en régie.",
+              "Pour les grands donneurs d'ordre et leurs filiales columérines (écosystème Safran, Daher, Sopra Steria) : socle SaaS cascadé multi-sites, intégrations PLM/ERP avancées, équipe Axion-IA.com dédiée en régie.",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const COLOMIERS_COPY: VilleCopy = {
           "Devis à partir de 24-48 h selon la complexité. Code sur mesure, propriété intégrale du client, hébergement en Europe conforme RGPD par défaut, DPO sur demande. Aucun lock-in éditeur : votre site ou SaaS est transférable à tout intégrateur du bassin toulousain ou repris en interne après formation de vos équipes columériennes. UX/UI et version mobile soignées, e-commerce multi-CMS supporté, briques IA justifiées et choisies avec vous. Kick-off toujours en présentiel à Colomiers.",
       },
       en: {
-        hero: "In Colomiers (31), the second city of western Toulouse on the doorstep of the Airbus sites in Blagnac and Saint-Martin-du-Touch, Axion-IA builds AI-augmented websites and SaaS platforms for a very specific fabric: tier-1 aerospace subcontracting (Safran Nacelles, Safran Cabin France, Goodrich Aerospace, Daher) spread across the Parc Aéronautique and the ZAC des Ramassiers, large-scale digital services (Sopra Steria, the 'Les Ailes de l'Europe' site), logistics (Carrefour Supply Chain, Daher) in the En Jacca industrial zone, plus hundreds of micro-businesses and shops in Le Perget and the town centre. Supplier portals, part configurators, technical catalogues, RAG semantic search — custom code, EU GDPR hosting, zero vendor lock-in.",
+        hero: "In Colomiers (31), the second city of western Toulouse on the doorstep of the Airbus sites in Blagnac and Saint-Martin-du-Touch, Axion-IA.com builds AI-augmented websites and SaaS platforms for a very specific fabric: tier-1 aerospace subcontracting (Safran Nacelles, Safran Cabin France, Goodrich Aerospace, Daher) spread across the Parc Aéronautique and the ZAC des Ramassiers, large-scale digital services (Sopra Steria, the 'Les Ailes de l'Europe' site), logistics (Carrefour Supply Chain, Daher) in the En Jacca industrial zone, plus hundreds of micro-businesses and shops in Le Perget and the town centre. Supplier portals, part configurators, technical catalogues, RAG semantic search — custom code, EU GDPR hosting, zero vendor lock-in.",
         whyHere: [
           "Colomiers is a node in the Airbus supplier chain: the industrial firms of the Parc Aéronautique and ZAC des Ramassiers (Safran Nacelles, Safran Cabin France, Daher, Goodrich) need client/supplier portals, part configurators and EN 9100 document traceability — business platforms, not brochure sites.",
           "The presence of Sopra Steria ('Les Ailes de l'Europe', ZAC des Ramassiers; ~4,200 staff across the Toulouse basin) creates an ecosystem of Colomiers digital providers and software publishers for which we build internal SaaS, copilots and RAG agents wired into their data repositories.",
@@ -196,7 +196,7 @@ export const COLOMIERS_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-site platform program",
             detail:
-              "For major principals and their Colomiers subsidiaries (Safran, Daher, Sopra Steria ecosystem): cascaded multi-site SaaS foundation, advanced PLM/ERP integrations, dedicated Axion-IA team on retainer.",
+              "For major principals and their Colomiers subsidiaries (Safran, Daher, Sopra Steria ecosystem): cascaded multi-site SaaS foundation, advanced PLM/ERP integrations, dedicated Axion-IA.com team on retainer.",
           },
         ],
         faq: [
@@ -229,8 +229,8 @@ export const COLOMIERS_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Colomiers et dans l'ouest toulousain ?",
-      a: "Oui, Axion-IA intervient à Colomiers et toute la couronne ouest de Toulouse (Blagnac, Cornebarrieu, Tournefeuille, Pibrac). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Colomiers et dans l'ouest toulousain ?",
+      a: "Oui, Axion-IA.com intervient à Colomiers et toute la couronne ouest de Toulouse (Blagnac, Cornebarrieu, Tournefeuille, Pibrac). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous la sous-traitance aéronautique fournissant Airbus ?",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ROQUEBRUNE_SUR_ARGENS_COPY: VilleCopy = {
   pitchFr:
-    "Roquebrune-sur-Argens (83), commune du Var est entre rocher emblématique, vallée de l'Argens et plages, compte plus de 15 400 habitants. Tourisme balnéaire et nature, viticulture, zones d'activités, tissu de TPE artisanales, PME hôtellerie-restauration, commerces et services. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Roquebrune-sur-Argens (83), commune du Var est entre rocher emblématique, vallée de l'Argens et plages, compte plus de 15 400 habitants. Tourisme balnéaire et nature, viticulture, zones d'activités, tissu de TPE artisanales, PME hôtellerie-restauration, commerces et services. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Roquebrune-sur-Argens (83), commune du Var est entre rocher emblématique, vallée de l'Argens et plages, compte plus de 15 400 habitants. Tourisme balnéaire et nature, viticulture, zones d'activités, tissu de TPE artisanales, PME hôtellerie-restauration, commerces et services. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Roquebrune-sur-Argens (83), commune du Var est entre rocher emblématique, vallée de l'Argens et plages, compte plus de 15 400 habitants. Tourisme balnéaire et nature, viticulture, zones d'activités, tissu de TPE artisanales, PME hôtellerie-restauration, commerces et services. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Roquebrune-sur-Argens (83). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME hôtellerie-restauration et campings, domaines viticoles, professionnels du tourisme et services Var est.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Roquebrune-sur-Argens (83). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME hôtellerie-restauration et campings, domaines viticoles, professionnels du tourisme et services Var est.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Roquebrune-sur-Argens (83). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME hôtellerie-restauration et campings, domaines viticoles, professionnels du tourisme et services Var est.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Roquebrune-sur-Argens (83). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME hôtellerie-restauration et campings, domaines viticoles, professionnels du tourisme et services Var est.",
   seoHook: "vallée argens",
   ecosystemFr:
     "Roquebrune-sur-Argens est un pôle économique du Var est, marqué par son rocher emblématique, la vallée de l'Argens et ses plages de Saint-Aygulf. Tissu de TPE artisanales, PME hôtellerie-camping, domaines viticoles et commerces. Fréjus à 10 min, Saint-Raphaël à 15 min, A8 directe.",
@@ -48,8 +48,8 @@ export const ROQUEBRUNE_SUR_ARGENS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Roquebrune-sur-Argens et dans le Var est ?",
-      a: "Oui, Axion-IA intervient à Roquebrune-sur-Argens et dans tout le Var est (Fréjus, Saint-Raphaël, Puget-sur-Argens, Le Muy). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Roquebrune-sur-Argens et dans le Var est ?",
+      a: "Oui, Axion-IA.com intervient à Roquebrune-sur-Argens et dans tout le Var est (Fréjus, Saint-Raphaël, Puget-sur-Argens, Le Muy). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les campings et hôtels de Roquebrune-sur-Argens ?",

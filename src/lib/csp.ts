@@ -18,6 +18,7 @@
 
 import { headers } from "next/headers";
 import { cspCorpsEmail } from "./email/apercu-lecteur";
+import { prefixeAdminAttendu as prefixeAdminLu, segmentConsole } from "./prefixe-admin";
 
 const STATIC_ASSETS_RE = /\.(?:png|jpg|jpeg|svg|webp|avif|ico|woff2?|js|css|map)$/;
 
@@ -309,7 +310,8 @@ export function buildCspHeader({
  */
 export function isStrictCspPath(pathname: string): boolean {
   if (STATIC_ASSETS_RE.test(pathname)) return false;
-  const adminSegment = process.env.ADMIN_URL_PREFIX ?? "admin-dev-x7k2n9";
+  // Lecteur unique (`prefixe-admin.ts`) : en production sans variable, segment sentinelle.
+  const adminSegment = segmentConsole();
   // Match `/<locale>/<adminSegment>` (ex: /fr/admin-dev-x7k2n9/...)
   // et `/<adminSegment>` (sans locale → redirect probable, durcir quand même).
   return pathname.includes(`/${adminSegment}`);
@@ -365,6 +367,7 @@ export function isLectureEmailPath(pathname: string): boolean {
  * Préfixe d'administration attendu : MÊME lecture d'environnement que le layout de la
  * console (`(admin)/[adminPrefix]/layout.tsx`) et `isStrictCspPath` ci-dessus.
  */
-export function prefixeAdminAttendu(): string {
-  return process.env.ADMIN_URL_PREFIX ?? "admin-dev-x7k2n9";
+export function prefixeAdminAttendu(): string | null {
+  // `null` = console fermée (production sans variable) : l'appelant refuse tout.
+  return prefixeAdminLu();
 }

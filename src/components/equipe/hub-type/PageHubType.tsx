@@ -9,7 +9,7 @@
  */
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { HubShell } from "@/components/equipe/hub-maquette/HubShell";
-import { CarteHub, ListeParRegion } from "@/components/equipe/hub-maquette/CarteHub";
+import { CarteHub } from "@/components/equipe/hub-maquette/CarteHub";
 import { ROLE_DE } from "@/components/equipe/hub-maquette/roles";
 import {
   HeroHub,
@@ -77,6 +77,7 @@ export function PageHubType({
         reponse={type.phraseHub ?? null}
         majIso={derniereMaj ? derniereMaj.toISOString().slice(0, 10) : null}
         nbCollaborateurs={hub.total}
+        accordsCollaborateurs={hub.fiches.map((f) => f.accord)}
         nbVilles={nbVilles}
         carteDispo={pointsCarte > 0}
         carteHref="#hub-type-carte"
@@ -96,8 +97,12 @@ export function PageHubType({
             hrefFiche={(slug) => `/fr/equipe/${slug}`}
             filtreInitial={filtre}
             appelHref={appel}
+            taille="grande"
+            avecListe
+            idListe="carte-hub-type"
+            // Cette page émet déjà son propre ItemList : jamais deux sur la même page.
+            jsonLd={false}
           />
-          <ListeParRegion fiches={fichesCarte} hrefFiche={(slug) => `/fr/equipe/${slug}`} />
         </SectionCarte>
       ) : null}
 

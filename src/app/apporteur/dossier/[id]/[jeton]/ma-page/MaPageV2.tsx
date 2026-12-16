@@ -1,15 +1,18 @@
-// « Ma page » v2 (composant SERVEUR) : intro, reprise du brouillon, messages d'erreur, formulaire.
+// « Ma page web » v2 (composant SERVEUR) : intro, reprise du brouillon, messages d'erreur, formulaire.
 // États rendus ici : formulaire, refus, et (B2c1) attente, aperçu prêt ou de repli, en relecture. Les autres états
 // (en ligne…) restent ceux de la v1 tant que leurs fiches ne sont pas en ligne.
 
 import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
 import type { VuePageEquipeV2 } from "@/features/apporteurs-reseau/page-equipe-lecture";
 
+import { BandeauPageWeb } from "../_communs/BandeauPageWeb";
 import { EspaceCadre } from "../EspaceCadre";
 
 import { annulerRefusAction, refuserMaPageAction, validerApercuAction } from "./actions-v2";
 import { BoutonRedemander } from "./BoutonRedemander";
+import { EtapesMaPage, etatAffiche } from "./EtapesMaPage";
 import { FormulaireMaPageV2 } from "./FormulaireMaPageV2";
+import { Picto } from "./Pictos";
 import type { QrPage } from "./qr-page";
 import { TEXTES_PAGE as T1 } from "./textes";
 import { ANCRE_ERREUR_V2, TEXTES_MA_PAGE_V2 as T } from "./textes-v2";
@@ -26,31 +29,33 @@ export function codesErreur(recherche: Record<string, string | string[] | undefi
 }
 
 const BOUTON_PLEIN =
-  "bg-terracotta hover:bg-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[52px] w-full items-center justify-center rounded-2xl px-6 text-[17px] font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid sm:w-auto";
+  "bg-terracotta hover:bg-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[52px] w-full items-center justify-center rounded-2xl px-6 text-[18px] font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid sm:w-auto";
 const BOUTON_CONTOUR =
-  "border-terracotta text-terracotta-deep hover:bg-terracotta-soft focus-visible:outline-terracotta inline-flex min-h-[52px] w-full items-center justify-center rounded-2xl border-2 px-6 text-[17px] font-bold focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid sm:w-auto";
+  "border-terracotta text-terracotta-deep hover:bg-terracotta-soft focus-visible:outline-terracotta inline-flex min-h-[52px] w-full items-center justify-center rounded-2xl border-2 px-6 text-[18px] font-bold focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid sm:w-auto";
+const LIEN_DISCRET_SANS_MARGE =
+  "text-terracotta-deep inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4";
 const LIEN_DISCRET =
-  "text-terracotta-deep mt-3 inline-flex min-h-[48px] items-center text-[16px] font-bold underline underline-offset-4";
+  "text-terracotta-deep mt-3 inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4";
 
 function BlocPrecisions({ vue }: { vue: VuePageEquipeV2 }) {
   const p = vue.precisions;
   if (!p) return null;
   return (
     <section className="bg-sand mt-5 rounded-2xl p-4" aria-labelledby="precisions-titre">
-      <h2 id="precisions-titre" className="text-[17px] font-bold">
+      <h2 id="precisions-titre" className="text-[18px] font-bold">
         {T.precisionsTitre}
       </h2>
-      <ul className="mt-2 list-disc pl-5 text-[16px] leading-relaxed">
+      <ul className="mt-2 list-disc pl-5 text-[18px] leading-relaxed">
         {p.motifs.map((m) => (
           <li key={m}>{m}</li>
         ))}
       </ul>
       {p.note ? (
-        <p className="mt-2 text-[16px] leading-relaxed">
+        <p className="mt-2 text-[18px] leading-relaxed">
           {T.precisionsMot}« {p.note} »
         </p>
       ) : null}
-      {p.photo ? <p className="mt-2 text-[16px] leading-relaxed">{p.photo}</p> : null}
+      {p.photo ? <p className="mt-2 text-[18px] leading-relaxed">{p.photo}</p> : null}
     </section>
   );
 }
@@ -63,6 +68,8 @@ export function MaPageV2({
   lienExemple,
   enLigne,
   redemande,
+  choixRedaction = false,
+  reprisePhoto = false,
 }: {
   dossier: DossierVue;
   jeton: string;
@@ -74,6 +81,10 @@ export function MaPageV2({
   enLigne?: QrPage;
   /** « Redemander une mise en forme » : interrupteur de la mise en forme allumé, et limite du mois atteinte. */
   redemande?: { actif: boolean; limiteAtteinte: boolean };
+  /** Interrupteur `equipe.redaction_choix` : les réponses à cliquer (lot 2b). */
+  choixRedaction?: boolean;
+  /** La photo déjà déposée dans l'espace est proposée dans le formulaire. */
+  reprisePhoto?: boolean;
 }) {
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
   const erreurs = codesErreur(recherche);
@@ -100,7 +111,7 @@ export function MaPageV2({
         titre={T1.titre}
       >
         <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">
-          <p className="text-[17px] font-bold">
+          <p className="text-[18px] font-bold">
             {vue.refusDepuis ? T.refusEtat(vue.refusDepuis) : T.refusEtat(new Date())}
           </p>
         </section>
@@ -112,7 +123,7 @@ export function MaPageV2({
         </form>
         <a
           href={base}
-          className="text-terracotta-deep mt-8 inline-flex min-h-[48px] items-center text-[17px] font-bold underline underline-offset-4"
+          className="text-terracotta-deep mt-8 inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4"
         >
           {T1.retour}
         </a>
@@ -123,7 +134,7 @@ export function MaPageV2({
   if (enLigne) {
     const L = T.enLigne;
     const lien =
-      "text-terracotta-deep inline-flex min-h-[48px] items-center text-[17px] font-bold underline underline-offset-4";
+      "text-terracotta-deep inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4";
     return (
       <EspaceCadre
         actif="mapage"
@@ -133,11 +144,18 @@ export function MaPageV2({
         prenom={dossier.prenom}
         titre={T1.titre}
       >
-        <p role="status" className="bg-sage-soft mt-5 rounded-xl p-3 text-[17px] font-semibold">
+        <EtapesMaPage etat="en-ligne" />
+        <p role="status" className="bg-sage-soft mt-5 rounded-xl p-3 text-[18px] font-semibold">
           {L.titre}
         </p>
-        <p className="mt-4 text-[17px] break-all">
-          <a href={enLigne.adresse} className={lien}>
+        <p className="mt-4 text-[18px] break-all">
+          <a
+            href={enLigne.adresse}
+            target="_blank"
+            rel="noreferrer noopener"
+            referrerPolicy="no-referrer"
+            className={lien}
+          >
             {enLigne.adresse}
           </a>
         </p>
@@ -151,7 +169,7 @@ export function MaPageV2({
             {L.qrPng}
           </a>
         </div>
-        <p className="text-fg-soft mt-2 text-[16px] leading-relaxed">{L.qrLigne}</p>
+        <p className="text-fg-soft mt-2 text-[18px] leading-relaxed">{L.qrLigne}</p>
         <div className="mt-4 flex flex-col">
           <a href={`${base}/aide?sujet=page`} className={lien}>
             {L.corriger}
@@ -163,13 +181,28 @@ export function MaPageV2({
         {/* E9c : lien « Demandes reçues par ma page » vers ${base}/demandes, posé par E9c. */}
         <a
           href={base}
-          className="text-terracotta-deep mt-8 inline-flex min-h-[48px] items-center text-[17px] font-bold underline underline-offset-4"
+          className="text-terracotta-deep mt-8 inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4"
         >
           {T1.retour}
         </a>
       </EspaceCadre>
     );
   }
+
+  // A3 : le brouillon est VIDÉ à chaque envoi ; s'il existe encore ici, il date d'après la fiche (modifications
+  // enregistrées, pas encore envoyées). Jamais perdues, jamais confondues avec l'aperçu affiché.
+  const encadreBrouillon = vue.brouillon ? (
+    <section
+      className="bg-terracotta-soft mt-5 rounded-2xl p-4"
+      aria-live="polite"
+      data-modifications-en-attente=""
+    >
+      <p className="text-[18px] leading-relaxed font-bold">{T.modificationsEnAttente}</p>
+      <a href={`${base}/ma-page?modifier=1`} className={`${BOUTON_PLEIN} mt-3`}>
+        {T.reprendreModifications}
+      </a>
+    </section>
+  ) : null;
 
   // B2c1 : attente, aperçu prêt ou de repli, en relecture.
   if (
@@ -187,34 +220,55 @@ export function MaPageV2({
         prenom={dossier.prenom}
         titre={T1.titre}
       >
+        <EtapesMaPage etat={etatAffiche(vue.etat, false)} />
         {vue.etat === "preparation" ? (
           <>
             <meta httpEquiv="refresh" content="6" />
             <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">
               <h2 className="font-serif text-[20px] font-medium">{T.preparationTitre}</h2>
-              <p className="mt-1 text-[16px] leading-relaxed">{T.preparationTexte}</p>
+              <p className="mt-1 text-[18px] leading-relaxed">
+                {vue.agentsPreparent
+                  ? "Nos agents IA préparent votre page web… Vous la retrouverez ici dans quelques instants."
+                  : T.preparationTexte}
+              </p>
             </section>
-            <a href={`${base}/ma-page`} className={LIEN_DISCRET}>
-              {T.actualiser}
-            </a>
+            <div className="mt-3 flex flex-col items-start">
+              <a href={`${base}/ma-page`} className={LIEN_DISCRET_SANS_MARGE}>
+                {T.actualiser}
+              </a>
+            </div>
           </>
         ) : vue.etat === "en_relecture" ? (
-          <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">
-            <p className="text-[17px] font-bold">{T.enRelecture}</p>
-            <a href={`${base}/ma-page/apercu`} className={LIEN_DISCRET}>
-              {T.revoirApercu}
+          <section
+            className="bg-sage-soft mt-5 rounded-2xl p-4"
+            aria-live="polite"
+            data-page-envoyee=""
+          >
+            {encadreBrouillon}
+            <h2 className="text-[20px] font-bold">{T.envoyeeTitre}</h2>
+            <p className="mt-1 text-[18px] leading-relaxed">
+              {vue.dernierRegard ? T.dernierRegard : T.enRelecture}
+            </p>
+            <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+              <a href={`${base}/ma-page/apercu`} className={BOUTON_CONTOUR}>
+                {T.revoirApercu}
+              </a>
+            </div>
+            <a href={`${base}/ma-page?modifier=1`} className={LIEN_DISCRET}>
+              {T.modifier}
             </a>
           </section>
         ) : (
           <>
             <BlocPrecisions vue={vue} />
+            {encadreBrouillon}
             <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">
-              <p className="text-[17px] leading-relaxed font-bold">
+              <p className="text-[18px] leading-relaxed font-bold">
                 {vue.etat === "apercu_repli" ? T.apercuRepli : T.apercuPret}
               </p>
             </section>
             {erreurs.length > 0 ? (
-              <div role="alert" className="bg-terracotta-soft mt-4 rounded-xl p-3 text-[16px]">
+              <div role="alert" className="bg-terracotta-soft mt-4 rounded-xl p-3 text-[18px]">
                 {erreurs.map((c) => (
                   <p key={c}>{T.erreurs[c]}</p>
                 ))}
@@ -236,7 +290,7 @@ export function MaPageV2({
             </a>
             {typeof recherche["amelioration"] === "string" &&
             T.retourRedemande[recherche["amelioration"]] ? (
-              <p role="status" className="bg-sand mt-4 rounded-xl p-3 text-[16px]">
+              <p role="status" className="bg-sand mt-4 rounded-xl p-3 text-[18px]">
                 {T.retourRedemande[recherche["amelioration"]]}
               </p>
             ) : null}
@@ -250,12 +304,14 @@ export function MaPageV2({
             />
           </>
         )}
-        <a
-          href={base}
-          className="text-terracotta-deep mt-8 inline-flex min-h-[48px] items-center text-[17px] font-bold underline underline-offset-4"
-        >
-          {T1.retour}
-        </a>
+        <div className="mt-8 flex flex-col items-start">
+          <a
+            href={base}
+            className="text-terracotta-deep inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4"
+          >
+            {T1.retour}
+          </a>
+        </div>
       </EspaceCadre>
     );
   }
@@ -269,7 +325,28 @@ export function MaPageV2({
       prenom={dossier.prenom}
       titre={T1.titre}
     >
-      <p className="text-fg-soft mt-5 text-[16px] leading-relaxed">{T.intro}</p>
+      {vue.slug === null ? <BandeauPageWeb base={base} /> : null}
+      <EtapesMaPage etat="a-faire" />
+      <p className="text-fg-soft mt-5 text-[18px] leading-relaxed">{T.intro}</p>
+      <ul className="mt-4 grid gap-2 sm:grid-cols-3">
+        {(["gratuit", "facultatif", "valider"] as const).map((p, i) => (
+          <li
+            key={p}
+            className="bg-paper border-border flex min-h-[56px] items-center gap-3 rounded-xl border px-3 py-2 text-[18px] font-semibold"
+          >
+            <Picto nom={p} className="text-terracotta-deep size-7 shrink-0" />
+            <span>{T.introPictos[i]}</span>
+          </li>
+        ))}
+      </ul>
+      {peutRefuser && !confirmerRefus ? (
+        <details className="bg-sage-soft mt-4 rounded-xl p-4">
+          <summary className="min-h-[44px] cursor-pointer text-[18px] font-semibold">
+            {T.pourquoiPage}
+          </summary>
+          <p className="mt-2 text-[18px] leading-relaxed">{T.motivationPage}</p>
+        </details>
+      ) : null}
       {peutRefuser && !confirmerRefus ? (
         <a href={`${base}/ma-page?refus=1`} className={LIEN_DISCRET}>
           {T.refuserLien}
@@ -282,7 +359,7 @@ export function MaPageV2({
           aria-labelledby="refus-confirmation"
         >
           {champsCaches}
-          <p id="refus-confirmation" className="text-[16px] leading-relaxed">
+          <p id="refus-confirmation" className="text-[18px] leading-relaxed">
             {T.refusConfirmation}
           </p>
           <div className="mt-3 flex flex-col gap-3 sm:flex-row">
@@ -296,21 +373,36 @@ export function MaPageV2({
         </form>
       ) : null}
       <BlocPrecisions vue={vue} />
+      {vue.etat === "non_retenue" ? (
+        <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">
+          <p className="text-[18px] leading-relaxed font-bold">
+            {T.nonRetenue}
+            {vue.nonRetenue
+              ? ` ${T.nonRetenueMot}« ${vue.nonRetenue.note.replace(/[.\s]+$/, "")} ».`
+              : ""}{" "}
+            {T.nonRetenueSuite}
+          </p>
+        </section>
+      ) : null}
       {vue.brouillon ? (
-        <p className="bg-sand mt-4 rounded-xl p-3 text-[16px]">{T.reprise(vue.brouillon.majAt)}</p>
+        <p className="bg-sand mt-4 rounded-xl p-3 text-[18px]">{T.reprise(vue.brouillon.majAt)}</p>
       ) : null}
       {retiree ? (
-        <p role="status" className="bg-sage-soft mt-4 rounded-xl p-3 text-[16px] font-semibold">
+        <p role="status" className="bg-sage-soft mt-4 rounded-xl p-3 text-[18px] font-semibold">
           {T.retiree}
         </p>
       ) : null}
       {brouillonOk ? (
-        <p role="status" className="bg-sage-soft mt-4 rounded-xl p-3 text-[16px] font-semibold">
+        <p role="status" className="bg-sage-soft mt-4 rounded-xl p-3 text-[18px] font-semibold">
           {T.brouillonOk}
         </p>
       ) : null}
       {erreurs.length > 0 ? (
-        <div role="alert" className="bg-terracotta-soft mt-4 rounded-xl p-3 text-[16px]">
+        <div
+          id="erreurs"
+          role="alert"
+          className="bg-terracotta-soft mt-4 scroll-mt-4 rounded-xl p-3 text-[18px]"
+        >
           <p className="font-semibold">{T.manque}</p>
           <ul className="mt-1 list-disc pl-5">
             {erreurs.map((c) => (
@@ -332,7 +424,7 @@ export function MaPageV2({
           <h2 id="accord-a-renouveler" className="font-serif text-[20px] font-medium">
             {T.accordTitre}
           </h2>
-          <p className="mt-1 text-[16px] leading-relaxed">{T.accordTexte}</p>
+          <p className="mt-1 text-[18px] leading-relaxed">{T.accordTexte}</p>
         </section>
       ) : null}
       <FormulaireMaPageV2
@@ -340,10 +432,14 @@ export function MaPageV2({
         jeton={jeton}
         brouillon={vue.brouillon ?? vue.preRemplissage ?? null}
         lienExemple={lienExemple}
+        reprisePhoto={reprisePhoto && !erreurs.includes("photo_espace")}
+        erreurs={erreurs}
+        choixRedaction={choixRedaction}
+        modeModifier={recherche["modifier"] === "1"}
       />
       <a
         href={base}
-        className="text-terracotta-deep mt-8 inline-flex min-h-[48px] items-center text-[17px] font-bold underline underline-offset-4"
+        className="text-terracotta-deep mt-8 inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4"
       >
         {T1.retour}
       </a>

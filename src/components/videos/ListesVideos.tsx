@@ -7,6 +7,7 @@ import type { GroupeSerie, GroupeTheme } from "@/server/videos/groupes";
 import type { GroupeBesoin, ListeProche } from "@/server/videos/liees";
 import type { VideoPubliee } from "@/server/videos/lecture";
 import type { PageLieeTheme } from "@/content/videos/themes";
+import { marqueInsecable } from "@/components/ui/marque-insecable";
 
 export function GrilleVideos({ videos }: { videos: ReadonlyArray<VideoPubliee> }) {
   return (
@@ -21,7 +22,9 @@ export function GrilleVideos({ videos }: { videos: ReadonlyArray<VideoPubliee> }
 export function EnteteListe({ titre, intro }: { titre: string; intro?: string | undefined }) {
   return (
     <header>
-      <h1 className="text-fg text-3xl font-bold tracking-tight md:text-4xl">{titre}</h1>
+      <h1 className="text-fg text-3xl font-bold tracking-tight md:text-4xl">
+        {marqueInsecable(titre)}
+      </h1>
       {intro ? <p className="text-fg-soft mt-4 max-w-3xl leading-relaxed">{intro}</p> : null}
     </header>
   );

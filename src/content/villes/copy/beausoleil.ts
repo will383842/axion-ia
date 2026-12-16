@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BEAUSOLEIL_COPY: VilleCopy = {
   pitchFr:
-    "Beausoleil (06), perchée au-dessus de Monaco sur les pentes du Mont Agel, est une ville résidentielle étroitement liée à la Principauté. Tissu TPE/PME commerces de proximité, services à la personne, professions libérales, hôtellerie et restauration transfrontalière. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Beausoleil (06), perchée au-dessus de Monaco sur les pentes du Mont Agel, est une ville résidentielle étroitement liée à la Principauté. Tissu TPE/PME commerces de proximité, services à la personne, professions libérales, hôtellerie et restauration transfrontalière. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Beausoleil (06), perchée au-dessus de Monaco sur les pentes du Mont Agel, est une ville résidentielle étroitement liée à la Principauté. Tissu TPE/PME commerces de proximité, services à la personne, professions libérales, hôtellerie et restauration transfrontalière. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Beausoleil (06), perchée au-dessus de Monaco sur les pentes du Mont Agel, est une ville résidentielle étroitement liée à la Principauté. Tissu TPE/PME commerces de proximité, services à la personne, professions libérales, hôtellerie et restauration transfrontalière. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beausoleil (06). Nous accompagnons tous types d'activités : TPE commerces de proximité, professions libérales, services à la personne, PME hôtellerie-restauration et entreprises liées à l'économie transfrontalière Monaco-France.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beausoleil (06). Nous accompagnons tous types d'activités : TPE commerces de proximité, professions libérales, services à la personne, PME hôtellerie-restauration et entreprises liées à l'économie transfrontalière Monaco-France.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beausoleil (06). Nous accompagnons tous types d'activités : TPE commerces de proximité, professions libérales, services à la personne, PME hôtellerie-restauration et entreprises liées à l'économie transfrontalière Monaco-France.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beausoleil (06). Nous accompagnons tous types d'activités : TPE commerces de proximité, professions libérales, services à la personne, PME hôtellerie-restauration et entreprises liées à l'économie transfrontalière Monaco-France.",
   seoHook: "commerce proximité & services personne",
   ecosystemFr:
     "Beausoleil est la ville française la plus proche de Monaco, séparée de la Principauté par le boulevard de la Turbie (frontière ouverte). Économie fortement liée à Monaco : commerces de proximité pour résidents et travailleurs transfrontaliers, services à la personne, professions libérales, hôtellerie abordable. Forte densité urbaine sur un relief pentu (Mont Agel, 1 148 m).",
@@ -48,8 +48,8 @@ export const BEAUSOLEIL_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Beausoleil et vers Monaco ?",
-      a: "Oui, Axion-IA intervient à Beausoleil et sur tout le bassin Monaco-Menton (Roquebrune-Cap-Martin, La Turbie, Cap-d'Ail). Couverture Riviera, jusqu'à Monaco à pied.",
+      q: "Axion-IA.com intervient-il à Beausoleil et vers Monaco ?",
+      a: "Oui, Axion-IA.com intervient à Beausoleil et sur tout le bassin Monaco-Menton (Roquebrune-Cap-Martin, La Turbie, Cap-d'Ail). Couverture Riviera, jusqu'à Monaco à pied.",
     },
     {
       q: "Travaillez-vous avec les commerces de proximité de Beausoleil ?",

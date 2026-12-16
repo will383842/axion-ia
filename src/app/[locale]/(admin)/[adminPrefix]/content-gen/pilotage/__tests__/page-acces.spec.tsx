@@ -11,6 +11,7 @@ vi.mock("@/server/actions/content-gen/pilotage", () => ({
   chargerIndexationSeo: async () => null,
   chargerSitemapsSeo: async () => null,
   chargerAujourdhui: async () => null,
+  chargerProspectsObjectifs: async () => null,
 }));
 
 vi.mock("@/server/actions/content-gen/prospects", () => ({
@@ -22,6 +23,9 @@ vi.mock("@/server/actions/content-gen/pilotage-decider", () => ({
   refuserPropositionSeo: async () => {},
   annulerEnMesureSeo: async () => {},
 }));
+vi.mock("@/server/actions/content-gen/pilotage-ia-generative", () => ({
+  deposerIaGenerative: async () => {},
+}));
 vi.mock("@/server/actions/content-gen/pilotage-lecture-mensuelle", () => ({
   deposerLectureMensuelleSeo: async () => {},
 }));
@@ -31,6 +35,9 @@ vi.mock("@/server/actions/content-gen/pilotage-maj-articles", () => ({
   refuserMajArticle: async () => {},
 }));
 
+vi.mock("@/server/actions/content-gen/marquer-alerte-seo", () => ({
+  marquerAlerteSeoAction: async () => ({ ok: true, fausses: 0 }),
+}));
 vi.mock("@/server/actions/content-gen/indexnow-ping", () => ({
   pingIndexNowAction: async () => ({ ok: true, status: 200, message: "", urlsPinged: 0 }),
 }));

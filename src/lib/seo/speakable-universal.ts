@@ -14,7 +14,7 @@
  * schema page-level :
  *   - buildSpeakableSpecification(cssSelectors | xpath) → propriété brute
  *   - injectSpeakableInto(schemaObj, selectors) → spread propriété sur schema
- *   - DEFAULT_SPEAKABLE_SELECTORS : CSS selectors canoniques Axion-IA
+ *   - DEFAULT_SPEAKABLE_SELECTORS : CSS selectors canoniques Axion-IA.com
  *     (h1, [itemprop="text"] qui couvre direct-answer 40-80 mots, .speakable)
  */
 
@@ -25,7 +25,7 @@ interface SpeakableSpec {
 }
 
 /**
- * Selectors CSS par défaut Axion-IA — ciblent les éléments hautement citables
+ * Selectors CSS par défaut Axion-IA.com — ciblent les éléments hautement citables
  * par les LLMs vocaux (titre + direct-answer + sections marquées explicitement).
  */
 export const DEFAULT_SPEAKABLE_SELECTORS: ReadonlyArray<string> = [

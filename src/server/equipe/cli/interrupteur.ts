@@ -11,6 +11,7 @@
 
 import { prisma } from "@/lib/prisma";
 import {
+  ALLUMAGE_PAGES_COLLABORATEURS,
   autoriserForcage,
   CLES_EQUIPE,
   ecrireInterrupteurEquipe,
@@ -26,6 +27,14 @@ const CLES_PAGES_PUBLIQUES: readonly CleEquipe[] = [
   CLES_EQUIPE.llmsCollaborateurs,
   CLES_EQUIPE.blocRegions,
 ];
+
+/**
+ * Basculer `equipe.hubs_par_type` change le niveau 3 du fil de toutes les fiches (ISR 24 h). Cette commande
+ * tourne hors de Next : `revalidatePath` y échoue et la purge de l'edge seule n'invaliderait pas l'origine.
+ * Elle n'affirme donc rien qu'elle n'ait fait : les fiches se mettent à jour d'elles-mêmes sous 24 h.
+ */
+const MESSAGE_BASCULE_HUBS =
+  "Fils d'Ariane des fiches : mise à jour sous 24 h (aucune purge faite ici).";
 
 function formaterDate(d: Date): string {
   const p = (n: number) => String(n).padStart(2, "0");
@@ -49,7 +58,8 @@ export async function lancer(
   const positionnels = args.filter((a) => !a.startsWith("--") && !valeurs.has(a));
   const [cle, verbe] = positionnels;
 
-  if (cible === undefined) {
+  const groupe = cible === undefined && !reglage && cle === "pages";
+  if (cible === undefined && !groupe) {
     const permises = (
       reglage ? Object.values(REGLAGES_EQUIPE) : Object.values(CLES_EQUIPE)
     ) as string[];
@@ -99,8 +109,21 @@ export async function lancer(
     return 0;
   }
 
-  const cleEquipe = cle as CleEquipe | CleReglageEquipe;
   const actif = verbe === "allumer";
+  if (groupe) {
+    sortie(`Allumage des pages : ${ALLUMAGE_PAGES_COLLABORATEURS.join(", ")}`);
+    if (!appliquer) {
+      sortie(
+        `Essai à blanc : ${actif ? "allumerait" : "éteindrait"} ces ${ALLUMAGE_PAGES_COLLABORATEURS.length} interrupteurs. Ajouter --appliquer pour écrire.`,
+      );
+      return 0;
+    }
+    for (const c of ALLUMAGE_PAGES_COLLABORATEURS)
+      await ecrireInterrupteurEquipe(c, actif, admin.id);
+    sortie("Pages à revalider : /fr/equipe et les fiches publiées");
+    return 0;
+  }
+  const cleEquipe = cle as CleEquipe | CleReglageEquipe;
   const avant = (await lireInterrupteursEquipe([cleEquipe]))[cleEquipe];
   sortie(`${cle} : actuellement ${avant.actif ? "allumé" : "éteint"}.`);
   if (!appliquer) {
@@ -117,6 +140,7 @@ export async function lancer(
       ? `${cle} : allumé depuis le ${formaterDate(apres.depuis)}`
       : `${cle} : éteint`,
   );
+  if (cleEquipe === CLES_EQUIPE.hubsParType) sortie(MESSAGE_BASCULE_HUBS);
   if ((CLES_PAGES_PUBLIQUES as readonly string[]).includes(cleEquipe)) {
     sortie("Pages à revalider : /fr/equipe et les fiches publiées");
   }

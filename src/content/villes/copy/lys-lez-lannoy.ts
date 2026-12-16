@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LYS_LEZ_LANNOY_COPY: VilleCopy = {
   pitchFr:
-    "Lys-lez-Lannoy (59), commune de la Métropole Européenne de Lille dans l'agglomération Roubaix-Tourcoing, au cœur du bassin historique textile du Nord. Tissu économique : TPE et PME du commerce de gros et détail, services aux entreprises, sous-traitance industrielle textile-confection, logistique, artisanat local. Axion-IA répond aux besoins de toutes les entreprises de l'agglo roubaisienne.",
+    "Lys-lez-Lannoy (59), commune de la Métropole Européenne de Lille dans l'agglomération Roubaix-Tourcoing, au cœur du bassin historique textile du Nord. Tissu économique : TPE et PME du commerce de gros et détail, services aux entreprises, sous-traitance industrielle textile-confection, logistique, artisanat local. Axion-IA.com répond aux besoins de toutes les entreprises de l'agglo roubaisienne.",
   pitchEn:
-    "Lys-lez-Lannoy (59), commune de la Métropole Européenne de Lille dans l'agglomération Roubaix-Tourcoing, au cœur du bassin historique textile du Nord. Tissu économique : TPE et PME du commerce de gros et détail, services aux entreprises, sous-traitance industrielle textile-confection, logistique, artisanat local. Axion-IA répond aux besoins de toutes les entreprises de l'agglo roubaisienne.",
+    "Lys-lez-Lannoy (59), commune de la Métropole Européenne de Lille dans l'agglomération Roubaix-Tourcoing, au cœur du bassin historique textile du Nord. Tissu économique : TPE et PME du commerce de gros et détail, services aux entreprises, sous-traitance industrielle textile-confection, logistique, artisanat local. Axion-IA.com répond aux besoins de toutes les entreprises de l'agglo roubaisienne.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lys-lez-Lannoy (59). Nous accompagnons TPE et PME : commerce de gros et détail roubaisien, sous-traitants industriels textile-confection, prestataires de services aux entreprises, logisticiens, artisans et professions libérales de l'agglo lilloise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lys-lez-Lannoy (59). Nous accompagnons TPE et PME : commerce de gros et détail roubaisien, sous-traitants industriels textile-confection, prestataires de services aux entreprises, logisticiens, artisans et professions libérales de l'agglo lilloise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lys-lez-Lannoy (59). Nous accompagnons TPE et PME : commerce de gros et détail roubaisien, sous-traitants industriels textile-confection, prestataires de services aux entreprises, logisticiens, artisans et professions libérales de l'agglo lilloise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lys-lez-Lannoy (59). Nous accompagnons TPE et PME : commerce de gros et détail roubaisien, sous-traitants industriels textile-confection, prestataires de services aux entreprises, logisticiens, artisans et professions libérales de l'agglo lilloise.",
   seoHook: "commerce gros & services aux",
   ecosystemFr:
     "Lys-lez-Lannoy est une commune résidentielle et commerçante de la Métropole Européenne de Lille, limitrophe de Roubaix et Lannoy. L'économie locale associe TPE et PME du commerce de gros et détail (héritage du pôle roubaisien), services aux entreprises (conseil, comptabilité, intérim), sous-traitance industrielle textile-confection, logistique de proximité et artisanat. La commune bénéficie de la dynamique de reconversion du bassin textile roubaisien vers le numérique et les services B2B.",
@@ -48,8 +48,8 @@ export const LYS_LEZ_LANNOY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Lys-lez-Lannoy et dans l'agglo roubaisienne ?",
-      a: "Oui, Axion-IA intervient à Lys-lez-Lannoy et dans toute l'agglomération de Roubaix-Tourcoing (Roubaix, Lannoy, Hem, Toufflers, Leers, Wattrelos) ainsi que l'ensemble de la Métropole Européenne de Lille. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Lys-lez-Lannoy et dans l'agglo roubaisienne ?",
+      a: "Oui, Axion-IA.com intervient à Lys-lez-Lannoy et dans toute l'agglomération de Roubaix-Tourcoing (Roubaix, Lannoy, Hem, Toufflers, Leers, Wattrelos) ainsi que l'ensemble de la Métropole Européenne de Lille. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les PME du commerce à Lys-lez-Lannoy ?",
@@ -57,7 +57,7 @@ export const LYS_LEZ_LANNOY_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Lys-lez-Lannoy  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de l'agglo roubaisienne, il identifie les cas d'usage IA à fort ROI pour votre activité (commerce, textile, services B2B, logistique, artisanat). Tarifs publics, sans engagement.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de l'agglo roubaisienne, il identifie les cas d'usage IA à fort ROI pour votre activité (commerce, textile, services B2B, logistique, artisanat). Tarifs publics, sans engagement.",
     },
     {
       q: "Quels services IA pour les sous-traitants textile à Lys-lez-Lannoy ?",

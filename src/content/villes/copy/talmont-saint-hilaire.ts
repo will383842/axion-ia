@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const TALMONT_SAINT_HILAIRE_COPY: VilleCopy = {
   pitchFr:
-    "Talmont-Saint-Hilaire (85), commune vendéenne entre bocage et littoral, compte près de 8 500 habitants. Château de Talmont (Richard Cœur de Lion), port du Payré, plages. Tourisme, ostréiculture, artisanat, commerces et services de proximité. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Talmont-Saint-Hilaire (85), commune vendéenne entre bocage et littoral, compte près de 8 500 habitants. Château de Talmont (Richard Cœur de Lion), port du Payré, plages. Tourisme, ostréiculture, artisanat, commerces et services de proximité. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Talmont-Saint-Hilaire (85), commune vendéenne entre bocage et littoral, compte près de 8 500 habitants. Château de Talmont (Richard Cœur de Lion), port du Payré, plages. Tourisme, ostréiculture, artisanat, commerces et services de proximité. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Talmont-Saint-Hilaire (85), commune vendéenne entre bocage et littoral, compte près de 8 500 habitants. Château de Talmont (Richard Cœur de Lion), port du Payré, plages. Tourisme, ostréiculture, artisanat, commerces et services de proximité. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Talmont-Saint-Hilaire (85). Nous accompagnons tous types d'activités : TPE artisans et commerçants, ostréiculteurs port du Payré, hôteliers-restaurateurs, acteurs tourisme littoral, professions libérales et services.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Talmont-Saint-Hilaire (85). Nous accompagnons tous types d'activités : TPE artisans et commerçants, ostréiculteurs port du Payré, hôteliers-restaurateurs, acteurs tourisme littoral, professions libérales et services.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Talmont-Saint-Hilaire (85). Nous accompagnons tous types d'activités : TPE artisans et commerçants, ostréiculteurs port du Payré, hôteliers-restaurateurs, acteurs tourisme littoral, professions libérales et services.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Talmont-Saint-Hilaire (85). Nous accompagnons tous types d'activités : TPE artisans et commerçants, ostréiculteurs port du Payré, hôteliers-restaurateurs, acteurs tourisme littoral, professions libérales et services.",
   seoHook: "littoral",
   ecosystemFr:
     "Talmont-Saint-Hilaire est une commune littorale vendéenne avec le château de Talmont (XIe siècle, Richard Cœur de Lion) et le port ostréicole du Payré. Tourisme patrimonial et balnéaire, ostréiculture, camping, artisanat. Les Sables-d'Olonne à 10 min, La Roche-sur-Yon à 30 min.",
@@ -48,8 +48,8 @@ export const TALMONT_SAINT_HILAIRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Talmont-Saint-Hilaire et sur le littoral vendéen ?",
-      a: "Oui, Axion-IA intervient à Talmont-Saint-Hilaire et sur tout le littoral vendéen (Les Sables-d'Olonne, Jard-sur-Mer). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Talmont-Saint-Hilaire et sur le littoral vendéen ?",
+      a: "Oui, Axion-IA.com intervient à Talmont-Saint-Hilaire et sur tout le littoral vendéen (Les Sables-d'Olonne, Jard-sur-Mer). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les ostréiculteurs du port du Payré ?",

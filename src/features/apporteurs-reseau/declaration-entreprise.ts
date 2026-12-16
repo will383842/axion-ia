@@ -27,22 +27,27 @@ import * as Sentry from "@sentry/nextjs";
 import { adminPath } from "@/lib/admin-path";
 import { destinataireAlertesInternes } from "@/lib/destinataires-internes";
 import { prisma } from "@/lib/prisma";
+import { normaliserTelephone } from "@/lib/telephone";
 import { SITE_URL } from "@/lib/site-url";
 import { enqueueEmail } from "@/server/queue/queues";
 
 import { alerterEntreprisePresentee } from "./alerte-telegram";
+import { nomAffiche } from "./coordonnees-presentation";
 import {
   aujourdhuiParis,
+  composerAdresse,
   etatPourApporteur,
   validerDeclaration,
   type EtatDeclaration,
 } from "./declaration-regles";
 import { lireDemandeDeclarable, lireFenetreDemandeDuSiret, uuidOuNull } from "./fenetre-page";
+import { envoyerAccuseDeclaration } from "./emails-reservation";
 import { consommerSiRedeclaration, lireIdsEnAttente } from "./file-attente";
 import { lireEtablissements, memePerimetre } from "./etablissement-presentation";
+import { programmerContactAuto } from "./contact-auto";
 import { creerPresentation, nomComplet, presentationOccupe } from "./presentations";
 import { MESSAGE_CONFLIT_SERIALISATION } from "./serialisation";
-import { versReservationProvisoire } from "./regle-attribution";
+import { reservationPourAffichage, versReservationProvisoire } from "./regle-attribution";
 import { lireReservations } from "./reservation-presentation";
 import {
   etatPrestation,
@@ -51,7 +56,9 @@ import {
   type EtatPrestation,
 } from "./prestation-presentation";
 
-export type ResultatDeclaration = { ok: true } | { ok: false; message: string };
+/** `contactAuto` : l'e-mail automatique à l'entreprise est programmé (interrupteur allumé). */
+export type ResultatDeclaration =
+  { ok: true; contactAuto?: boolean } | { ok: false; message: string };
 
 /**
  * Un établissement fermé au registre : false = accepter et signaler dans l'alerte ; true = refuser.
@@ -70,6 +77,8 @@ export interface DeclarationVue {
   etat: EtatDeclaration;
   /** Fin de la réservation (réservée ou expirée), sinon `null`. */
   jusquAu: Date | null;
+  /** Jours de Paris restant pour un rendez-vous (0 = dernier jour) ; `null` hors « Réservée ». */
+  joursRestants: number | null;
   /**
    * La prestation commandée (contrat 2.3, art. 4.2) : « en attente de réalisation » tant
    * qu'elle n'est pas marquée réalisée, puis « réalisée ». `null` : aucune commande encore.
@@ -96,11 +105,16 @@ export async function lireDeclarationsDe(apporteurId: string): Promise<Declarati
   });
   const commissions = await lireCommissionsDesPresentations(l.map((p) => p.id));
   const enAttente = await lireIdsEnAttente(l.map((p) => p.id));
+  const reservations = await lireReservations(l.map((p) => p.id));
   const out: DeclarationVue[] = [];
   for (const p of l) {
     const e = enAttente.has(p.id)
-      ? ({ etat: "en_attente", jusquAu: null } as const)
-      : etatPourApporteur(p);
+      ? ({ etat: "en_attente", jusquAu: null, joursRestants: undefined } as const)
+      : etatPourApporteur(
+          p,
+          new Date(),
+          reservationPourAffichage(p.recueAt, reservations.get(p.id)),
+        );
     if (e)
       out.push({
         id: p.id,
@@ -108,6 +122,7 @@ export async function lireDeclarationsDe(apporteurId: string): Promise<Declarati
         recueAt: p.recueAt,
         etat: e.etat,
         jusquAu: e.jusquAu,
+        joursRestants: e.joursRestants ?? null,
         prestation: etatPrestation(commissions.get(p.id) ?? []),
         horsGrille: horsGrilleEnCours(commissions.get(p.id) ?? []),
       });
@@ -135,13 +150,15 @@ export async function declarerEntreprise(
 
   // Doublon de l'apporteur lui-même : il a déjà déclaré CET établissement (contrat 2.6), ou une
   // déclaration couvre toute l'entreprise. Un autre établissement de l'entreprise se déclare.
+  // Pré-contrôle SANS verrou, pour le message rapide : la vérité (doublon et art. 3.4 bis) est dans
+  // `creerPresentation`, sous le verrou par SIREN. Les `terminee` n'y servent qu'au terme.
   const siennes = await prisma.presentationEntreprise.findMany({
     where: {
       apporteurId,
       siren: d.siret.slice(0, 9),
       // Contrat 2.8, art. 3.2 et 3.4 bis : les 30 jours après la fin d'une réservation ne bloquent
       // que les AUTRES ; l'apporteur peut redéclarer, sans délai d'attente.
-      statut: { in: ["reservee", "confirmee"] },
+      statut: { in: ["reservee", "confirmee", "terminee"] },
     },
     select: { id: true, statut: true, protegeeJusquAt: true, recueAt: true },
   });
@@ -150,11 +167,13 @@ export async function declarerEntreprise(
   if (
     siennes.some(
       (p) =>
+        p.statut !== "terminee" &&
         presentationOccupe(
           p,
           maintenant,
           versReservationProvisoire(p.recueAt, reservations.get(p.id)),
-        ) && memePerimetre({ siret: d.siret, entreprise: false, exclus: [] }, etabs.get(p.id)!),
+        ) &&
+        memePerimetre({ siret: d.siret, entreprise: false, exclus: [] }, etabs.get(p.id)!),
     )
   ) {
     return { ok: false, message: MESSAGE_DEJA };
@@ -192,10 +211,18 @@ export async function declarerEntreprise(
       apporteurId,
       siret: d.siret,
       denomination: d.denomination,
-      personneNom: d.personneNom,
+      // L'ancien champ garde « Prénom Nom » (e-mails, console, exports d'avant inchangés) ;
+      // le prénom et le nom de famille séparés vont dans `presentation_coordonnees`.
+      personneNom: nomAffiche(d.personnePrenom, d.personneNomFamille),
+      coordonnees: {
+        prenom: d.personnePrenom,
+        nomFamille: d.personneNomFamille,
+        adresse: composerAdresse(d.adresseRue, d.adresseCodePostal, d.adresseVille),
+        origine: d.adresseOrigine,
+      },
       personneFonction: d.personneFonction,
       personneEmail: d.personneEmail,
-      personneTelephone: d.personneTelephone,
+      personneTelephone: d.personneTelephone ? normaliserTelephone(d.personneTelephone) : null,
       besoin: null,
       dateEchange: d.dateContact,
       recueAt: maintenant,
@@ -205,7 +232,12 @@ export async function declarerEntreprise(
       ? { refuserSiFerme: REFUSER_SI_FERME, fenetrePage: fenetreApplicable.fenetre }
       : { refuserSiFerme: REFUSER_SI_FERME },
   );
-  if (!r.ok)
+  if (!r.ok) {
+    // Refus propres à l'apporteur lui-même (jamais un indice sur un autre, art. 3.5) : son message
+    // lui est rendu tel quel. Le refus passe AVANT `consommerSiRedeclaration` : une déclaration
+    // refusée ne consomme aucune place en file.
+    if (r.refus === "doublon") return { ok: false, message: MESSAGE_DEJA };
+    if (r.refus) return { ok: false, message: r.message };
     return {
       ok: false,
       message:
@@ -213,6 +245,7 @@ export async function declarerEntreprise(
           ? r.message
           : MESSAGE_NEUTRE,
     };
+  }
 
   if (lien) {
     // Le lien demande ↔ présentation est ce qui rend la fenêtre lisible par les contrôles ensuite.
@@ -235,7 +268,17 @@ export async function declarerEntreprise(
     siret: d.siret,
     recueAt: maintenant,
   });
+  // Lot 4 : l'e-mail « m'a parlé de vous » part 2 h plus tard, si l'interrupteur est allumé et que
+  // tout est en règle à ce moment-là (`contact-auto.ts`). Ne lève jamais : la déclaration est écrite.
+  const contactAuto = await programmerContactAuto(r.id);
   await prevenirWilliams(r.id, d.denomination, nomComplet(apporteur.prenom, apporteur.nom));
+  try {
+    // Accusé « {Entreprise} vous est réservée jusqu'au {date} » (éteint par défaut) : jamais pour
+    // une déclaration conservée en attente (art. 3.5), et la date est relue en base.
+    if (!(await lireIdsEnAttente([r.id])).has(r.id)) await envoyerAccuseDeclaration(r.id);
+  } catch {
+    // Fail-soft : une déclaration déjà écrite ne doit pas échouer pour un accusé.
+  }
   try {
     await alerterEntreprisePresentee({
       presentationId: r.id,
@@ -250,7 +293,7 @@ export async function declarerEntreprise(
     // Le fail-soft de `alerterEntreprisePresentee` est déjà total ; cette garde couvre
     // une panne inattendue : une déclaration déjà écrite ne doit pas échouer pour Telegram.
   }
-  return { ok: true };
+  return contactAuto ? { ok: true, contactAuto: true } : { ok: true };
 }
 
 /** [E9c] Trace du lien : identifiants seulement, jamais un nom ni une coordonnée. */

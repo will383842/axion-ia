@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ROSPORDEN_COPY: VilleCopy = {
   pitchFr:
-    "Rosporden (29), commune du sud Finistère, est connue pour son étang en centre-ville, sa biscuiterie traditionnelle et sa position de nœud ferroviaire (gare TER Quimper-Lorient). Tissu TPE artisans, PME agroalimentaires, commerces, tourisme vert et services. Axion-IA y travaille avec les organisations du territoire.",
+    "Rosporden (29), commune du sud Finistère, est connue pour son étang en centre-ville, sa biscuiterie traditionnelle et sa position de nœud ferroviaire (gare TER Quimper-Lorient). Tissu TPE artisans, PME agroalimentaires, commerces, tourisme vert et services. Axion-IA.com y travaille avec les organisations du territoire.",
   pitchEn:
-    "Rosporden (29), commune du sud Finistère, est connue pour son étang en centre-ville, sa biscuiterie traditionnelle et sa position de nœud ferroviaire (gare TER Quimper-Lorient). Tissu TPE artisans, PME agroalimentaires, commerces, tourisme vert et services. Axion-IA y travaille avec les organisations du territoire.",
+    "Rosporden (29), commune du sud Finistère, est connue pour son étang en centre-ville, sa biscuiterie traditionnelle et sa position de nœud ferroviaire (gare TER Quimper-Lorient). Tissu TPE artisans, PME agroalimentaires, commerces, tourisme vert et services. Axion-IA.com y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rosporden (29). Nous accompagnons tous types d'activités: TPE artisans, PME agroalimentaires et biscuiteries, commerçants, acteurs du tourisme vert, professions libérales et services aux entreprises du sud Finistère. Audit sur place à",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rosporden (29). Nous accompagnons tous types d'activités: TPE artisans, PME agroalimentaires et biscuiteries, commerçants, acteurs du tourisme vert, professions libérales et services aux entreprises du sud Finistère. Audit sur place à",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rosporden (29). Nous accompagnons tous types d'activités: TPE artisans, PME agroalimentaires et biscuiteries, commerçants, acteurs du tourisme vert, professions libérales et services aux entreprises du sud Finistère. Audit sur place à",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rosporden (29). Nous accompagnons tous types d'activités: TPE artisans, PME agroalimentaires et biscuiteries, commerçants, acteurs du tourisme vert, professions libérales et services aux entreprises du sud Finistère. Audit sur place à",
   seoHook: "agroalimentaire biscuiterie & tourisme vert",
   ecosystemFr:
     "Rosporden est une commune du sud Finistère, à mi-chemin entre Quimper et Lorient. Son étang en centre-ville et sa tradition biscuitière (biscuiterie artisanale réputée) font sa singularité. Nœud ferroviaire TER (gare Rosporden sur la ligne Quimper-Lorient). Tissu TPE artisans, PME agroalimentaires, commerces de proximité, tourisme vert et services.",
@@ -48,8 +48,8 @@ export const ROSPORDEN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Rosporden et sud Finistère ?",
-      a: "Oui, Axion-IA intervient à Rosporden et tout le sud Finistère (Concarneau, Quimperlé, Bannalec, Scaër, Elliant). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Rosporden et sud Finistère ?",
+      a: "Oui, Axion-IA.com intervient à Rosporden et tout le sud Finistère (Concarneau, Quimperlé, Bannalec, Scaër, Elliant). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les PME agroalimentaires et biscuiteries ?",

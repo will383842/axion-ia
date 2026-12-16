@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const DARNETAL_COPY: VilleCopy = {
   pitchFr:
-    "Darnetal (76), commune de la vallee du Robec dans l'agglomeration rouennaise, reunit pres de 9 570 habitants. Ancienne ville industrielle reconvertie, elle accueille des TPE de services, des PME tertiaires, des commerces, des artisans et des professions liberales. Axion-IA y intervient pour tous types d'activites.",
+    "Darnetal (76), commune de la vallee du Robec dans l'agglomeration rouennaise, reunit pres de 9 570 habitants. Ancienne ville industrielle reconvertie, elle accueille des TPE de services, des PME tertiaires, des commerces, des artisans et des professions liberales. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Darnetal (76), commune de la vallee du Robec dans l'agglomeration rouennaise, reunit pres de 9 570 habitants. Ancienne ville industrielle reconvertie, elle accueille des TPE de services, des PME tertiaires, des commerces, des artisans et des professions liberales. Axion-IA y intervient pour tous types d'activites.",
+    "Darnetal (76), commune de la vallee du Robec dans l'agglomeration rouennaise, reunit pres de 9 570 habitants. Ancienne ville industrielle reconvertie, elle accueille des TPE de services, des PME tertiaires, des commerces, des artisans et des professions liberales. Axion-IA.com y intervient pour tous types d'activites.",
   seoHook: "services, tertiaire & vallee Robec",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Darnetal (76). Nous accompagnons les TPE, PME et professions liberales de l'agglo rouennaise est : commercants, artisans, prestataires de services et independants. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Darnetal (76). Nous accompagnons les TPE, PME et professions liberales de l'agglo rouennaise est : commercants, artisans, prestataires de services et independants. Audit sur place a partir de {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Darnetal (76). Nous accompagnons les TPE, PME et professions liberales de l'agglo rouennaise est : commercants, artisans, prestataires de services et independants. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Darnetal (76). Nous accompagnons les TPE, PME et professions liberales de l'agglo rouennaise est : commercants, artisans, prestataires de services et independants. Audit sur place a partir de {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Darnetal est situee dans la vallee du Robec, a l'est de Rouen. Ancienne cite industrielle (teinturerie, textile) reconvertie, la ville fait partie de la Metropole Rouen Normandie. Tissu de TPE de services, PME tertiaires, commerces, professions liberales et artisanat. Acces metro Rouen.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const DARNETAL_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Darnetal et dans l'agglo de Rouen ?",
-      a: "Oui, Axion-IA intervient a Darnetal et dans toute la metropole rouennaise (Rouen, Bonsecours, Le Mesnil-Esnard, Franqueville-Saint-Pierre). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il a Darnetal et dans l'agglo de Rouen ?",
+      a: "Oui, Axion-IA.com intervient a Darnetal et dans toute la metropole rouennaise (Rouen, Bonsecours, Le Mesnil-Esnard, Franqueville-Saint-Pierre). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les PME tertiaires de Darnetal ?",

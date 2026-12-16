@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LUCCIANA_COPY: VilleCopy = {
   pitchFr:
-    "Lucciana (2B), commune de la plaine orientale et de l'agglomération bastiaise, abrite le site archéologique de Mariana (cité gallo-romaine fondée par Marius) et l'aéroport Bastia-Poretta. Tissu agricole plaine orientale (viticulture, agrumes), commerces et services agglo Bastia, TPE artisanat, tourisme patrimonial et balnéaire. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Lucciana (2B), commune de la plaine orientale et de l'agglomération bastiaise, abrite le site archéologique de Mariana (cité gallo-romaine fondée par Marius) et l'aéroport Bastia-Poretta. Tissu agricole plaine orientale (viticulture, agrumes), commerces et services agglo Bastia, TPE artisanat, tourisme patrimonial et balnéaire. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Lucciana (2B), commune de la plaine orientale et de l'agglomération bastiaise, abrite le site archéologique de Mariana (cité gallo-romaine fondée par Marius) et l'aéroport Bastia-Poretta. Tissu agricole plaine orientale (viticulture, agrumes), commerces et services agglo Bastia, TPE artisanat, tourisme patrimonial et balnéaire. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Lucciana (2B), commune de la plaine orientale et de l'agglomération bastiaise, abrite le site archéologique de Mariana (cité gallo-romaine fondée par Marius) et l'aéroport Bastia-Poretta. Tissu agricole plaine orientale (viticulture, agrumes), commerces et services agglo Bastia, TPE artisanat, tourisme patrimonial et balnéaire. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lucciana (2B). Nous accompagnons TPE et PME : exploitants agricoles plaine orientale (viticulture, agrumes), commerces et services agglo Bastia, acteurs aéroportuaires Bastia-Poretta, artisans, acteurs tourisme patrimonial (site de Mariana) et balnéaire. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lucciana (2B). Nous accompagnons TPE et PME : exploitants agricoles plaine orientale (viticulture, agrumes), commerces et services agglo Bastia, acteurs aéroportuaires Bastia-Poretta, artisans, acteurs tourisme patrimonial (site de Mariana) et balnéaire. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lucciana (2B). Nous accompagnons TPE et PME : exploitants agricoles plaine orientale (viticulture, agrumes), commerces et services agglo Bastia, acteurs aéroportuaires Bastia-Poretta, artisans, acteurs tourisme patrimonial (site de Mariana) et balnéaire. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lucciana (2B). Nous accompagnons TPE et PME : exploitants agricoles plaine orientale (viticulture, agrumes), commerces et services agglo Bastia, acteurs aéroportuaires Bastia-Poretta, artisans, acteurs tourisme patrimonial (site de Mariana) et balnéaire. Audit sur place sur mesure.",
   seoHook: "agriculture plaine & commerces services",
   ecosystemFr:
     "Lucciana est une commune de la plaine orientale et de l'agglomération bastiaise, accueillant l'aéroport Bastia-Poretta et le site archéologique de Mariana. Tissu agricole (viticulture, agrumes), commerces et services agglo Bastia, TPE artisanat, tourisme patrimonial et balnéaire Costa Serena.",
@@ -48,7 +48,7 @@ export const LUCCIANA_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Lucciana et dans la plaine orientale ?",
+      q: "Axion-IA.com intervient-il à Lucciana et dans la plaine orientale ?",
       a: "Oui. Nous intervenons à Lucciana et dans toute l'agglomération bastiaise et la plaine orientale, sur place ou à distance.",
     },
     {
@@ -64,7 +64,7 @@ export const LUCCIANA_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Lucciana ?",
+      q: "Comment se déroule une mission Axion-IA.com à Lucciana ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ROMILLY_SUR_SEINE_COPY: VilleCopy = {
   pitchFr:
-    "Romilly-sur-Seine (10), sous-préfecture de l'Aube et 3e ville du département (15 000 habitants), héritière d'une tradition bonneterie historique et idéalement située sur les bords de Seine. TPE et PME textile et confection, sous-traitants industriels, commerces, artisans, services et acteurs logistiques. Axion-IA collabore avec toutes les structures locales.",
+    "Romilly-sur-Seine (10), sous-préfecture de l'Aube et 3e ville du département (15 000 habitants), héritière d'une tradition bonneterie historique et idéalement située sur les bords de Seine. TPE et PME textile et confection, sous-traitants industriels, commerces, artisans, services et acteurs logistiques. Axion-IA.com collabore avec toutes les structures locales.",
   pitchEn:
-    "Romilly-sur-Seine (10), sous-préfecture de l'Aube et 3e ville du département (15 000 habitants), héritière d'une tradition bonneterie historique et idéalement située sur les bords de Seine. TPE et PME textile et confection, sous-traitants industriels, commerces, artisans, services et acteurs logistiques. Axion-IA collabore avec toutes les structures locales.",
+    "Romilly-sur-Seine (10), sous-préfecture de l'Aube et 3e ville du département (15 000 habitants), héritière d'une tradition bonneterie historique et idéalement située sur les bords de Seine. TPE et PME textile et confection, sous-traitants industriels, commerces, artisans, services et acteurs logistiques. Axion-IA.com collabore avec toutes les structures locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Romilly-sur-Seine (10). Nous accompagnons TPE et PME : ateliers bonneterie et confection, sous-traitants industriels, commerces du centre-ville, artisans, acteurs logistiques des bords de Seine. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Romilly-sur-Seine (10). Nous accompagnons TPE et PME : ateliers bonneterie et confection, sous-traitants industriels, commerces du centre-ville, artisans, acteurs logistiques des bords de Seine. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Romilly-sur-Seine (10). Nous accompagnons TPE et PME : ateliers bonneterie et confection, sous-traitants industriels, commerces du centre-ville, artisans, acteurs logistiques des bords de Seine. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Romilly-sur-Seine (10). Nous accompagnons TPE et PME : ateliers bonneterie et confection, sous-traitants industriels, commerces du centre-ville, artisans, acteurs logistiques des bords de Seine. Audit sur place sur mesure.",
   seoHook: "vallée seine",
   ecosystemFr:
     "Romilly-sur-Seine est une sous-préfecture auboise au passé bonnetier marqué, à proximité immédiate de la Seine. Tissu TPE/PME diversifié : textile et confection, sous-traitance industrielle, logistique, artisanat, commerce de centre-ville et services aux entreprises.",
@@ -48,8 +48,8 @@ export const ROMILLY_SUR_SEINE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Romilly-sur-Seine et dans l'ouest aubois ?",
-      a: "Oui, Axion-IA intervient à Romilly-sur-Seine et dans tout l'ouest aubois.",
+      q: "Axion-IA.com intervient-il à Romilly-sur-Seine et dans l'ouest aubois ?",
+      a: "Oui, Axion-IA.com intervient à Romilly-sur-Seine et dans tout l'ouest aubois.",
     },
     {
       q: "Combien coûte un audit IA à Romilly-sur-Seine  ?",

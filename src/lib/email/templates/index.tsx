@@ -242,6 +242,14 @@ import {
   ApporteurChallengeAnnonceEmail,
   apporteurChallengeAnnonceSubject,
 } from "./apporteur-challenge-annonce";
+import {
+  ApporteurDeclarationAccuseEmail,
+  apporteurDeclarationAccuseSubject,
+  ApporteurReservationJ10Email,
+  apporteurReservationJ10Subject,
+  ApporteurReservationTermineeEmail,
+  apporteurReservationTermineeSubject,
+} from "./apporteur-reservation";
 import { ApporteurDemandeAvisEmail, apporteurDemandeAvisSubject } from "./apporteur-demande-avis";
 import { ApporteurLienEspaceEmail, apporteurLienEspaceSubject } from "./apporteur-lien-espace";
 import { AvisDemandeClientEmail, avisDemandeClientSubject } from "./avis-demande-client";
@@ -263,12 +271,25 @@ import {
   ApporteurCoordonneesCorrigeesEmail,
   apporteurCoordonneesSubject,
 } from "./apporteur-coordonnees";
+import {
+  ApporteurEmailAConfirmerEmail,
+  ApporteurEmailAlerteAncienneEmail,
+  ApporteurEmailChangeEmail,
+  ApporteurEmailDejaUtiliseeEmail,
+  ApporteurEmailDemandeBloqueeEmail,
+  apporteurEmailAConfirmerSubject,
+  apporteurEmailAlerteAncienneSubject,
+  apporteurEmailChangeSubject,
+  apporteurEmailDejaUtiliseeSubject,
+  apporteurEmailDemandeBloqueeSubject,
+} from "./apporteur-email";
 import { ApporteurPageEnLigneEmail, apporteurPageEnLigneSubject } from "./apporteur-page-en-ligne";
 import {
   ApporteurPageInvitationEmail,
   apporteurPageInvitationSubject,
 } from "./apporteur-page-invitation";
 import { ApporteurPhotoARefaireEmail, apporteurPhotoARefaireSubject } from "./apporteur-photo";
+import { ApporteurPageRefuseeEmail, apporteurPageRefuseeSubject } from "./apporteur-page-refusee";
 import {
   ApporteurPagePrecisionsEmail,
   apporteurPagePrecisionsSubject,
@@ -788,6 +809,27 @@ const TEMPLATES: TemplateMap = {
     subject: apporteurCoordonneesSubject,
     component: ApporteurCoordonneesCorrigeesEmail,
   },
+  // Changement d'adresse e-mail d'un apporteur (plan 2026-12-12, lot 1) : gabarits SANS émetteur avant le lot 2.
+  "apporteur-email-a-confirmer": {
+    subject: apporteurEmailAConfirmerSubject,
+    component: ApporteurEmailAConfirmerEmail,
+  },
+  "apporteur-email-alerte-ancienne": {
+    subject: apporteurEmailAlerteAncienneSubject,
+    component: ApporteurEmailAlerteAncienneEmail,
+  },
+  "apporteur-email-deja-utilisee": {
+    subject: apporteurEmailDejaUtiliseeSubject,
+    component: ApporteurEmailDejaUtiliseeEmail,
+  },
+  "apporteur-email-change": {
+    subject: apporteurEmailChangeSubject,
+    component: ApporteurEmailChangeEmail,
+  },
+  "apporteur-email-demande-bloquee": {
+    subject: apporteurEmailDemandeBloqueeSubject,
+    component: ApporteurEmailDemandeBloqueeEmail,
+  },
   "apporteur-page-invitation": {
     subject: apporteurPageInvitationSubject,
     component: ApporteurPageInvitationEmail,
@@ -799,6 +841,10 @@ const TEMPLATES: TemplateMap = {
   "apporteur-page-precisions": {
     subject: apporteurPagePrecisionsSubject,
     component: ApporteurPagePrecisionsEmail,
+  },
+  "apporteur-page-refusee": {
+    subject: apporteurPageRefuseeSubject,
+    component: ApporteurPageRefuseeEmail,
   },
   // Pages des collaborateurs, F1a : livré au worker AVANT son émetteur (PUB-1b).
   "apporteur-page-en-ligne": {
@@ -903,6 +949,19 @@ const TEMPLATES: TemplateMap = {
   "apporteur-challenge-annonce": {
     subject: apporteurChallengeAnnonceSubject,
     component: ApporteurChallengeAnnonceEmail,
+  },
+  // Lot 2 de la déclaration : réservation d'une entreprise, livrés au worker AVANT leurs émetteurs.
+  "apporteur-declaration-accuse": {
+    subject: apporteurDeclarationAccuseSubject,
+    component: ApporteurDeclarationAccuseEmail,
+  },
+  "apporteur-reservation-j10": {
+    subject: apporteurReservationJ10Subject,
+    component: ApporteurReservationJ10Email,
+  },
+  "apporteur-reservation-terminee": {
+    subject: apporteurReservationTermineeSubject,
+    component: ApporteurReservationTermineeEmail,
   },
   // Chantier Avis (L8) : livrés au worker AVANT leurs émetteurs (L9/L10/L11), interrupteurs éteints.
   "apporteur-demande-avis": {
@@ -1021,6 +1080,11 @@ export const GABARITS_SANS_LIEN_ESPACE: ReadonlySet<string> = new Set([
   "apporteur-compte-refuse",
   "apporteur-compte-expire",
   "apporteur-coordonnees-corrigees",
+  "apporteur-email-a-confirmer",
+  "apporteur-email-alerte-ancienne",
+  "apporteur-email-deja-utilisee",
+  "apporteur-email-change",
+  "apporteur-email-demande-bloquee",
 ]);
 
 export function estGabaritConnu(name: string): name is EmailJobName {

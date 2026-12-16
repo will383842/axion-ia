@@ -61,10 +61,12 @@ vi.mock("../alerte-interne", () => ({
 }));
 vi.mock("../signaler", () => ({ signalerErreurReseau: vi.fn() }));
 vi.mock("../jeton", () => ({ urlDossier: (id: string) => `https://exemple.test/dossier/${id}` }));
-vi.mock("../dossier-essai", () => ({
-  estDossierEssai: (s: string | null) => s === "108018631",
+vi.mock("@/lib/pii-crypto", () => ({
+  decryptPii: (v: string) => {
+    if (v.startsWith("CORROMPU")) throw new Error("tag invalide");
+    return v;
+  },
 }));
-vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string) => v }));
 
 import { phrasesDeLEncart } from "../challenge-regles";
 import { compterDestinataires, etapeAnnonceChallenge } from "../etape-annonce-challenge";
@@ -101,6 +103,8 @@ const apporteur = (n: number, plus: Ligne = {}): Ligne => ({
   ...APPORTEUR,
   id: id(n),
   prenom: `Prenom${n}`,
+  nom: `Nom${n}`,
+  noteInterne: null,
   email: `a${n}@exemple.test`,
   ...plus,
 });
@@ -217,6 +221,13 @@ describe("les destinataires", () => {
     ["résilié", { resilieAt: new Date("2026-12-01T00:00:00Z") }, false],
     ["fiche effacée", { effaceLe: new Date("2026-12-01T00:00:00Z") }, false],
     ["dossier d'essai", { siren: "108018631" }, false],
+    ["dossier ESSAI + adresse +essai", { nom: "ESSAI", email: "marie+essai@exemple.test" }, false],
+    [
+      "dossier avec la note ESSAI",
+      { noteInterne: "ESSAI recette 10/12/2026 : dossier d'essai, à retirer le jour même" },
+      false,
+    ],
+    ["nom ESSAI mais vraie adresse", { nom: "ESSAI", email: "marie@exemple.test" }, true],
     [
       "contresigné le jour d'annonce",
       { signeParSocieteAt: new Date("2026-12-20T05:00:00Z") },
@@ -260,6 +271,19 @@ describe("les destinataires", () => {
     challenge();
     h.apporteurs.push(apporteur(1), apporteur(2, { statut: "refuse" }), apporteur(3));
     expect(await compterDestinataires(h.challenges[0] as never, JOUR_J)).toBe(2);
+  });
+  it("compterDestinataires exclut les dossiers d'essai, garde le vrai dossier signé", async () => {
+    challenge();
+    h.apporteurs.push(
+      apporteur(1),
+      apporteur(2, { nom: "ESSAI", email: "x+essai@exemple.test" }),
+      apporteur(3, {
+        noteInterne: "ESSAI recette 10/12/2026 : dossier d'essai, à retirer le jour même",
+      }),
+    );
+    expect(await compterDestinataires(h.challenges[0] as never, JOUR_J)).toBe(1);
+    await etapeAnnonceChallenge(JOUR_J);
+    expect(h.envois.map((e) => e["entityId"])).toEqual([id(1)]);
   });
 });
 
@@ -357,17 +381,67 @@ describe("la forme de l'envoi", () => {
     expect(p["lien"]).toBe(`https://exemple.test/dossier/${id(1)}`);
     expect(p["prenom"]).toBe("Prenom1");
   });
-  it("301 destinataires : 300 envois et une alerte ; le dernier au passage suivant", async () => {
+  it("31 destinataires : 30 envois et une alerte ; le dernier au passage suivant, sans doublon", async () => {
     challenge();
-    for (let n = 1; n <= 301; n++) h.apporteurs.push(apporteur(n));
+    for (let n = 1; n <= 31; n++) h.apporteurs.push(apporteur(n));
     await etapeAnnonceChallenge(JOUR_J);
-    expect(h.envois).toHaveLength(300);
+    expect(h.envois).toHaveLength(30);
     expect(h.alertes.map((a) => a["code"])).toEqual(["challenge_annonce_plafond"]);
     expect(h.challenges[0]!["annonceDecision"]).toBe("a_envoyer");
     h.envois = [];
     await etapeAnnonceChallenge(new Date("2026-12-21T08:00:00Z"));
-    expect(h.envois.map((e) => e["entityId"])).toEqual([id(301)]);
+    expect(h.envois.map((e) => e["entityId"])).toEqual([id(31)]);
     expect(h.challenges[0]!["annonceDecision"]).toBe("envoyee");
+    expect(new Set(h.lignes.map((l) => l["apporteurId"])).size).toBe(31);
+  });
+  it("125 destinataires, 5 passages : personne perdue, aucun doublon, alertes exactes", async () => {
+    challenge();
+    for (let n = 1; n <= 125; n++) h.apporteurs.push(apporteur(n));
+    const jours = ["20", "21", "22", "23", "24"];
+    for (const j of jours) await etapeAnnonceChallenge(new Date(`2026-12-${j}T08:00:00Z`));
+    const ids = h.envois.map((e) => e["entityId"]);
+    expect(ids).toHaveLength(125);
+    expect(new Set(ids).size).toBe(125);
+    expect(new Set(h.lignes.map((l) => l["apporteurId"])).size).toBe(125);
+    expect(h.challenges[0]!["annonceDecision"]).toBe("envoyee");
+    const codes = h.alertes.map((a) => a["code"]);
+    expect(codes.filter((c) => c === "challenge_annonce_plafond")).toHaveLength(4);
+    expect(codes).not.toContain("challenge_annonce_expiree");
+  });
+  it("vague entamée : elle ne passe jamais à « expiree », même hors fenêtre", async () => {
+    challenge();
+    for (let n = 1; n <= 31; n++) h.apporteurs.push(apporteur(n));
+    await etapeAnnonceChallenge(JOUR_J);
+    h.envois = [];
+    await etapeAnnonceChallenge(new Date("2026-12-28T08:00:00Z"));
+    expect(h.envois.map((e) => e["entityId"])).toEqual([id(31)]);
+    expect(h.alertes.map((a) => a["code"])).not.toContain("challenge_annonce_expiree");
+    expect(h.challenges[0]!["annonceDecision"]).toBe("envoyee");
+  });
+  it("vague entamée, lendemain de la fin : aucun envoi, vague fermée, une alerte exacte", async () => {
+    challenge();
+    for (let n = 1; n <= 40; n++) h.apporteurs.push(apporteur(n));
+    await etapeAnnonceChallenge(JOUR_J); // 30 envoyés, 10 restent
+    h.envois = [];
+    h.alertes = [];
+    await etapeAnnonceChallenge(new Date("2027-02-01T08:00:00Z"));
+    expect(h.envois).toHaveLength(0);
+    expect(h.challenges[0]!["annonceDecision"]).toBe("envoyee");
+    expect(h.challenges[0]!["annonceTermineeAt"]).not.toBeNull();
+    expect(h.alertes).toHaveLength(1);
+    expect(h.alertes[0]!["message"]).toBe("10 personnes non informées, challenge terminé.");
+    await etapeAnnonceChallenge(new Date("2027-02-02T08:00:00Z"));
+    expect(h.envois).toHaveLength(0);
+    expect(h.alertes).toHaveLength(1);
+  });
+  it("fiche au chiffrement illisible : exclue, signalée sans donnée, les autres partent", async () => {
+    challenge();
+    h.apporteurs.push(apporteur(1, { email: "CORROMPU-x" }), apporteur(2));
+    await etapeAnnonceChallenge(JOUR_J);
+    expect(h.envois.map((e) => e["entityId"])).toEqual([id(2)]);
+    const al = h.alertes.find((a) => a["code"] === "challenge_annonce_fiche_illisible");
+    expect(al).toBeDefined();
+    expect(JSON.stringify(al)).not.toContain("CORROMPU");
   });
   it("titre refusé par le filtre de formules : alerte, aucun envoi, décision inchangée", async () => {
     challenge({ titre: "Dernière chance, ne ratez pas cette prime" });

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FOUESNANT_COPY: VilleCopy = {
   pitchFr:
-    "Fouesnant (29), station balnéaire du littoral sud Finistère, est renommée pour son cidre AOP Cornouaille et ses plages (Cap Coz, Beg Meil, archipel des Glénan). Tissu TPE touristiques, PME cidricoles et agroalimentaires, artisans BTP, commerces saisonniers et services. Axion-IA y conduit ses missions auprès des entreprises locales du Pays fouesnantais et de la Cornouaille.",
+    "Fouesnant (29), station balnéaire du littoral sud Finistère, est renommée pour son cidre AOP Cornouaille et ses plages (Cap Coz, Beg Meil, archipel des Glénan). Tissu TPE touristiques, PME cidricoles et agroalimentaires, artisans BTP, commerces saisonniers et services. Axion-IA.com y conduit ses missions auprès des entreprises locales du Pays fouesnantais et de la Cornouaille.",
   pitchEn:
-    "Fouesnant (29), station balnéaire du littoral sud Finistère, est renommée pour son cidre AOP Cornouaille et ses plages (Cap Coz, Beg Meil, archipel des Glénan). Tissu TPE touristiques, PME cidricoles et agroalimentaires, artisans BTP, commerces saisonniers et services. Axion-IA y conduit ses missions auprès des entreprises locales du Pays fouesnantais et de la Cornouaille.",
+    "Fouesnant (29), station balnéaire du littoral sud Finistère, est renommée pour son cidre AOP Cornouaille et ses plages (Cap Coz, Beg Meil, archipel des Glénan). Tissu TPE touristiques, PME cidricoles et agroalimentaires, artisans BTP, commerces saisonniers et services. Axion-IA.com y conduit ses missions auprès des entreprises locales du Pays fouesnantais et de la Cornouaille.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fouesnant (29). Nous accompagnons tous types d'activités : TPE touristiques (hôtels, campings, restaurants), PME cidricoles AOP Cornouaille, artisans BTP, commerçants saisonniers, indépendants, professions libérales et services aux entreprises du Pays fouesnantais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fouesnant (29). Nous accompagnons tous types d'activités : TPE touristiques (hôtels, campings, restaurants), PME cidricoles AOP Cornouaille, artisans BTP, commerçants saisonniers, indépendants, professions libérales et services aux entreprises du Pays fouesnantais.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fouesnant (29). Nous accompagnons tous types d'activités : TPE touristiques (hôtels, campings, restaurants), PME cidricoles AOP Cornouaille, artisans BTP, commerçants saisonniers, indépendants, professions libérales et services aux entreprises du Pays fouesnantais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fouesnant (29). Nous accompagnons tous types d'activités : TPE touristiques (hôtels, campings, restaurants), PME cidricoles AOP Cornouaille, artisans BTP, commerçants saisonniers, indépendants, professions libérales et services aux entreprises du Pays fouesnantais.",
   seoHook: "tourisme balnéaire & cidre cornouaille",
   ecosystemFr:
     "Fouesnant (10 436 hab) est une station balnéaire majeure du sud Finistère, intégrée à Concarneau Cornouaille Agglomération. Économie fortement saisonnière portée par le tourisme littoral (Cap Coz, Beg Meil, archipel des Glénan), la production cidricole AOP Cornouaille, l'ostréiculture, le maraîchage et un tissu TPE artisans BTP / commerces. Quimper à 15 min.",
@@ -48,8 +48,8 @@ export const FOUESNANT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Fouesnant et en Cornouaille ?",
-      a: "Oui, Axion-IA intervient à Fouesnant et toute la Cornouaille (Quimper, Concarneau, Bénodet, Pont-l'Abbé, Pont-Aven). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Fouesnant et en Cornouaille ?",
+      a: "Oui, Axion-IA.com intervient à Fouesnant et toute la Cornouaille (Quimper, Concarneau, Bénodet, Pont-l'Abbé, Pont-Aven). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les professionnels du tourisme à Fouesnant ?",

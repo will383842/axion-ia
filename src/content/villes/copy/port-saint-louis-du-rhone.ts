@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PORT_SAINT_LOUIS_DU_RHONE_COPY: VilleCopy = {
   pitchFr:
-    "Port-Saint-Louis-du-Rhône (13), à l'embouchure du Grand Rhône aux portes de la Camargue, est une ville portuaire et industrielle. Tissu de TPE artisans, PME logistique et transport maritime, industries pétrochimiques, saliculture. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Port-Saint-Louis-du-Rhône (13), à l'embouchure du Grand Rhône aux portes de la Camargue, est une ville portuaire et industrielle. Tissu de TPE artisans, PME logistique et transport maritime, industries pétrochimiques, saliculture. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Port-Saint-Louis-du-Rhône (13), à l'embouchure du Grand Rhône aux portes de la Camargue, est une ville portuaire et industrielle. Tissu de TPE artisans, PME logistique et transport maritime, industries pétrochimiques, saliculture. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Port-Saint-Louis-du-Rhône (13), à l'embouchure du Grand Rhône aux portes de la Camargue, est une ville portuaire et industrielle. Tissu de TPE artisans, PME logistique et transport maritime, industries pétrochimiques, saliculture. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Port-Saint-Louis-du-Rhône (13). Nous accompagnons TPE artisans, PME de logistique portuaire et transport maritime, entreprises pétrochimiques, acteurs du tourisme camarguais et commerces de proximité. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Port-Saint-Louis-du-Rhône (13). Nous accompagnons TPE artisans, PME de logistique portuaire et transport maritime, entreprises pétrochimiques, acteurs du tourisme camarguais et commerces de proximité. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Port-Saint-Louis-du-Rhône (13). Nous accompagnons TPE artisans, PME de logistique portuaire et transport maritime, entreprises pétrochimiques, acteurs du tourisme camarguais et commerces de proximité. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Port-Saint-Louis-du-Rhône (13). Nous accompagnons TPE artisans, PME de logistique portuaire et transport maritime, entreprises pétrochimiques, acteurs du tourisme camarguais et commerces de proximité. Audit sur place sur mesure.",
   seoHook: "agglomération rhône",
   ecosystemFr:
     "Port-Saint-Louis-du-Rhône se situe à l'embouchure du Grand Rhône, entre Camargue et golfe de Fos. Port fluvio-maritime actif (fret, conteneurs, vracs), zone industrialo-portuaire de Fos à proximité immédiate. Économie portée par la logistique, l'industrie, la pêche, le tourisme nature (Camargue) et un tissu de TPE/PME services.",
@@ -48,8 +48,8 @@ export const PORT_SAINT_LOUIS_DU_RHONE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Port-Saint-Louis-du-Rhône ?",
-      a: "Oui, Axion-IA intervient à Port-Saint-Louis-du-Rhône et dans tout le golfe de Fos (Fos-sur-Mer, Istres, Martigues). Couverture Métropole Aix-Marseille-Provence sud-ouest.",
+      q: "Axion-IA.com intervient-il à Port-Saint-Louis-du-Rhône ?",
+      a: "Oui, Axion-IA.com intervient à Port-Saint-Louis-du-Rhône et dans tout le golfe de Fos (Fos-sur-Mer, Istres, Martigues). Couverture Métropole Aix-Marseille-Provence sud-ouest.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une PME portuaire ?",

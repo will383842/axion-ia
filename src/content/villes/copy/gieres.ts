@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GIERES_COPY: VilleCopy = {
   pitchFr:
-    "Gières (38), commune de l'est de la métropole grenobloise, abrite la seconde gare ferroviaire de l'agglomération grenobloise et le campus universitaire. Tissu PME services, structures universitaires, TPE artisans, commerces et professions libérales. Axion-IA opère pour toutes les structures économiques de la commune giéroises.",
+    "Gières (38), commune de l'est de la métropole grenobloise, abrite la seconde gare ferroviaire de l'agglomération grenobloise et le campus universitaire. Tissu PME services, structures universitaires, TPE artisans, commerces et professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune giéroises.",
   pitchEn:
-    "Gières (38), commune de l'est de la métropole grenobloise, abrite la seconde gare ferroviaire de l'agglomération grenobloise et le campus universitaire. Tissu PME services, structures universitaires, TPE artisans, commerces et professions libérales. Axion-IA opère pour toutes les structures économiques de la commune giéroises.",
+    "Gières (38), commune de l'est de la métropole grenobloise, abrite la seconde gare ferroviaire de l'agglomération grenobloise et le campus universitaire. Tissu PME services, structures universitaires, TPE artisans, commerces et professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune giéroises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gières (38). Nous accompagnons tous types d'activités : structures universitaires et de recherche (campus universitaire), PME tertiaires, TPE artisans BTP, commerçants, professions libérales et services aux entreprises de la métropole grenobloise en zone est.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gières (38). Nous accompagnons tous types d'activités : structures universitaires et de recherche (campus universitaire), PME tertiaires, TPE artisans BTP, commerçants, professions libérales et services aux entreprises de la métropole grenobloise en zone est.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gières (38). Nous accompagnons tous types d'activités : structures universitaires et de recherche (campus universitaire), PME tertiaires, TPE artisans BTP, commerçants, professions libérales et services aux entreprises de la métropole grenobloise en zone est.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gières (38). Nous accompagnons tous types d'activités : structures universitaires et de recherche (campus universitaire), PME tertiaires, TPE artisans BTP, commerçants, professions libérales et services aux entreprises de la métropole grenobloise en zone est.",
   seoHook: "université recherche & tertiaires services",
   ecosystemFr:
     "Gières est membre de la métropole grenobloise (« La Métro ») et se situe à l'est de l'agglomération. Position stratégique : seconde gare ferroviaire de l'agglomération, la gare de Gières, desservant le campus universitaire (~60 000 étudiants). Tissu PME tertiaires, structures de formation, TPE artisanat BTP, commerces de proximité, professions libérales.",
@@ -48,8 +48,8 @@ export const GIERES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Gières et campus universitaire ?",
-      a: "Oui, Axion-IA intervient à Gières et tout l'est grenoblois (Saint-Martin-d'Hères, Domène, Murianette, Le Versoud). Accompagnement spécialisé campus universitaire (~60 000 étudiants, structures de recherche).",
+      q: "Axion-IA.com intervient-il à Gières et campus universitaire ?",
+      a: "Oui, Axion-IA.com intervient à Gières et tout l'est grenoblois (Saint-Martin-d'Hères, Domène, Murianette, Le Versoud). Accompagnement spécialisé campus universitaire (~60 000 étudiants, structures de recherche).",
     },
     {
       q: "Travaillez-vous avec les structures universitaires et de recherche ?",

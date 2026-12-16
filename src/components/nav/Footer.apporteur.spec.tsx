@@ -69,7 +69,7 @@ describe("pied de page — le réseau d'apporteurs n'est pas rangé parmi les em
     const entreprise = cols.find((c) => c.title === "footer.company");
     expect(entreprise?.items).toContainEqual({
       href: CIBLE,
-      label: "Devenir apporteur d'affaires",
+      label: "Rejoindre l'équipe",
     });
   });
 
@@ -79,9 +79,9 @@ describe("pied de page — le réseau d'apporteurs n'est pas rangé parmi les em
     expect(entreprise?.subgroup?.items.map((l) => l.href)).toEqual(["/carrieres"]);
   });
 
-  it("libellé anglais : « Become a business referrer »", async () => {
+  it("libellé anglais : « Join the team »", async () => {
     const entreprise = (await rendre("en")).find((c) => c.title === "footer.company");
-    expect(entreprise?.items).toContainEqual({ href: CIBLE, label: "Become a business referrer" });
+    expect(entreprise?.items).toContainEqual({ href: CIBLE, label: "Join the team" });
   });
 });
 
@@ -112,5 +112,22 @@ describe("pied de page — l'apporteur retrouve son espace (2026-10-10)", () => 
   it("en anglais, le lien n'apparaît pas", async () => {
     langue = "en";
     expect(hrefs(await Footer())).not.toContain(RETROUVER);
+  });
+});
+
+/** Tous les textes (chaînes) de l'arbre rendu. */
+function textes(noeud: unknown, out: string[] = []): string[] {
+  if (typeof noeud === "string") out.push(noeud);
+  else if (Array.isArray(noeud)) for (const n of noeud) textes(n, out);
+  else if (isValidElement(noeud)) textes((noeud.props as { children?: unknown }).children, out);
+  return out;
+}
+
+describe("pied de page — vocabulaire du bloc espace (2026-12-14)", () => {
+  it("le texte public ne dit plus « apporteur d'affaires »", async () => {
+    langue = "fr";
+    const texte = textes(await Footer()).join(" ");
+    expect(texte).toContain("collaboratrice ou collaborateur d'Axion-IA.com");
+    expect(texte).not.toContain("apporteur d'affaires");
   });
 });

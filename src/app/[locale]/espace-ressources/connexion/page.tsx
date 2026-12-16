@@ -24,7 +24,7 @@ export default async function ConnexionPage({
       </h1>
       <p className="text-fg-muted mb-6 text-sm">
         Recevez un lien de connexion sécurisé par e-mail pour consulter et télécharger vos documents
-        Axion-IA. Aucun mot de passe à retenir.
+        Axion-IA.com. Aucun mot de passe à retenir.
       </p>
 
       {erreur === "lien_invalide" ? (

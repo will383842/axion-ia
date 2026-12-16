@@ -4,6 +4,7 @@
 
 import { auth } from "@/auth";
 import { env } from "@/env";
+import { signalerAuxMoteurs } from "@/lib/indexnow";
 import { CHEMINS_NOTIFIES } from "@/lib/indexnow-chemins";
 import { SITE_URL } from "@/lib/seo";
 import { peutEcrire } from "@/server/auth/habilitations";
@@ -36,19 +37,21 @@ export async function pingIndexNowAction(): Promise<PingResult> {
   const urlList = CHEMINS_NOTIFIES.map((p) => `${SITE_URL}${p}`);
 
   try {
-    const res = await fetch(`${SITE_URL}/api/indexnow`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ urlList }),
-      signal: AbortSignal.timeout(10_000),
-    });
+    // Appel direct (pas d'appel HTTP vers sa propre route) : la route refuse sans jeton interne.
+    const rapport = await signalerAuxMoteurs(
+      new URL(SITE_URL).host,
+      env.INDEXNOW_KEY,
+      urlList,
+      "visibilite-ping",
+    );
+    const accepte = Boolean(rapport.indexnow?.accepted) || (rapport.bing?.submitted ?? 0) > 0;
     return {
-      ok: res.ok,
-      status: res.status,
-      message: res.ok
+      ok: accepte,
+      status: accepte ? 200 : 502,
+      message: accepte
         ? `${urlList.length} URLs notifiées à Bing (+ autres moteurs IndexNow)`
-        : `HTTP ${res.status} — vérifier logs serveur`,
-      urlsPinged: res.ok ? urlList.length : 0,
+        : "Aucune porte n'a accepté le signalement — vérifier les logs serveur",
+      urlsPinged: accepte ? urlList.length : 0,
     };
   } catch (err) {
     // Détail technique dans les logs serveur — l'écran affiche un message métier fixe.

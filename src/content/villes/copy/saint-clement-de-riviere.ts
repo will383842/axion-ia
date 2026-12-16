@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_CLEMENT_DE_RIVIERE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Clément-de-Rivière (34), commune résidentielle au nord de Montpellier au pied du Pic Saint-Loup dans l'Hérault. Cadre de vie privilégié, pôle santé et tertiaire, vignoble Pic Saint-Loup. Tissu TPE professions libérales, PME tertiaires, artisans, commerces, santé. Axion-IA y intervient pour tous types d'activités.",
+    "Saint-Clément-de-Rivière (34), commune résidentielle au nord de Montpellier au pied du Pic Saint-Loup dans l'Hérault. Cadre de vie privilégié, pôle santé et tertiaire, vignoble Pic Saint-Loup. Tissu TPE professions libérales, PME tertiaires, artisans, commerces, santé. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Saint-Clément-de-Rivière (34), commune résidentielle au nord de Montpellier au pied du Pic Saint-Loup dans l'Hérault. Cadre de vie privilégié, pôle santé et tertiaire, vignoble Pic Saint-Loup. Tissu TPE professions libérales, PME tertiaires, artisans, commerces, santé. Axion-IA y intervient pour tous types d'activités.",
+    "Saint-Clément-de-Rivière (34), commune résidentielle au nord de Montpellier au pied du Pic Saint-Loup dans l'Hérault. Cadre de vie privilégié, pôle santé et tertiaire, vignoble Pic Saint-Loup. Tissu TPE professions libérales, PME tertiaires, artisans, commerces, santé. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Clément-de-Rivière (34). Nous accompagnons tous types d'activités : professions libérales, PME tertiaires, cabinets médicaux, TPE artisans, commerçants, indépendants et acteurs de la filière Pic Saint-Loup nord-montpelliéraine.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Clément-de-Rivière (34). Nous accompagnons tous types d'activités : professions libérales, PME tertiaires, cabinets médicaux, TPE artisans, commerçants, indépendants et acteurs de la filière Pic Saint-Loup nord-montpelliéraine.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Clément-de-Rivière (34). Nous accompagnons tous types d'activités : professions libérales, PME tertiaires, cabinets médicaux, TPE artisans, commerçants, indépendants et acteurs de la filière Pic Saint-Loup nord-montpelliéraine.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Clément-de-Rivière (34). Nous accompagnons tous types d'activités : professions libérales, PME tertiaires, cabinets médicaux, TPE artisans, commerçants, indépendants et acteurs de la filière Pic Saint-Loup nord-montpelliéraine.",
   seoHook: "professions libérales & santé cliniques",
   ecosystemFr:
     "Saint-Clément-de-Rivière est une commune résidentielle prisée au nord de Montpellier, au pied du Pic Saint-Loup. Cadre de vie privilégié attirant professions libérales et cadres. Pôle santé (cliniques, cabinets médicaux), PME tertiaires, vignoble AOC Pic Saint-Loup, artisans BTP, commerces de proximité.",
@@ -48,8 +48,8 @@ export const SAINT_CLEMENT_DE_RIVIERE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Clément-de-Rivière et nord Montpellier ?",
-      a: "Oui, Axion-IA intervient à Saint-Clément-de-Rivière et tout le nord de Montpellier (Montferrier-sur-Lez, Saint-Gély-du-Fesc, Les Matelles, Grabels). Couverture étendue au secteur Pic Saint-Loup.",
+      q: "Axion-IA.com intervient-il à Saint-Clément-de-Rivière et nord Montpellier ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Clément-de-Rivière et tout le nord de Montpellier (Montferrier-sur-Lez, Saint-Gély-du-Fesc, Les Matelles, Grabels). Couverture étendue au secteur Pic Saint-Loup.",
     },
     {
       q: "Travaillez-vous avec les professions libérales et cabinets médicaux ?",

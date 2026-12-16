@@ -48,10 +48,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path,
     title: isFr
-      ? "Demande de devis · projets IA sur-mesure · Axion-IA"
-      : "AI project quote request · Axion-IA",
+      ? "Demande de devis · projets IA sur-mesure · Axion-IA.com"
+      : "AI project quote request · Axion-IA.com",
     description: isFr
-      ? "Formulaire de demande de devis pour l'IA Custom, les packs annuels et les transformations multi-services. Décrivez votre projet, Axion-IA vous répond."
+      ? "Formulaire de demande de devis pour l'IA Custom, les packs annuels et les transformations multi-services. Décrivez votre projet, Axion-IA.com vous répond."
       : "Form for custom AI, annual packs and multi-department transformations.",
     alternates: { fr: "/demande-devis", en: "/request-quote" },
   });
@@ -127,8 +127,8 @@ export default async function DemandeDevisPage({ params, searchParams }: Props) 
             "@type": "Order",
             orderStatus: "http://schema.org/OrderProcessing",
             name: isFr
-              ? "Demande de devis personnalisé · Axion-IA"
-              : "Custom quote request · Axion-IA",
+              ? "Demande de devis personnalisé · Axion-IA.com"
+              : "Custom quote request · Axion-IA.com",
           },
         }}
         scriptId="jsonld-order-action"

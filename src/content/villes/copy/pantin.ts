@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const PANTIN_COPY: VilleCopy = {
   pitchFr:
-    "Pantin (61 929 habitants en 2023, Seine-Saint-Denis) est une commune de la première couronne parisienne, située à environ 6,4 km de Notre-Dame. Connue pour sa transformation rapide le long du canal de l'Ourcq, elle accueille à la fois de grandes implantations (BNP Paribas aux Grands Moulins de Pantin, Hermès, Chanel) et un tissu dense de TPE et PME locales — commerces, ateliers, agences, créateurs. Axion-IA y intervient en priorité auprès des petites structures, en code custom, sans no-code.",
+    "Pantin (61 929 habitants en 2023, Seine-Saint-Denis) est une commune de la première couronne parisienne, située à environ 6,4 km de Notre-Dame. Connue pour sa transformation rapide le long du canal de l'Ourcq, elle accueille à la fois de grandes implantations (BNP Paribas aux Grands Moulins de Pantin, Hermès, Chanel) et un tissu dense de TPE et PME locales — commerces, ateliers, agences, créateurs. Axion-IA.com y intervient en priorité auprès des petites structures, en code custom, sans no-code.",
   pitchEn:
-    "Pantin (61 929 habitants en 2023, Seine-Saint-Denis) est une commune de la première couronne parisienne, située à environ 6,4 km de Notre-Dame. Connue pour sa transformation rapide le long du canal de l'Ourcq, elle accueille à la fois de grandes implantations (BNP Paribas aux Grands Moulins de Pantin, Hermès, Chanel) et un tissu dense de TPE et PME locales — commerces, ateliers, agences, créateurs. Axion-IA y intervient en priorité auprès des petites structures, en code custom, sans no-code.",
+    "Pantin (61 929 habitants en 2023, Seine-Saint-Denis) est une commune de la première couronne parisienne, située à environ 6,4 km de Notre-Dame. Connue pour sa transformation rapide le long du canal de l'Ourcq, elle accueille à la fois de grandes implantations (BNP Paribas aux Grands Moulins de Pantin, Hermès, Chanel) et un tissu dense de TPE et PME locales — commerces, ateliers, agences, créateurs. Axion-IA.com y intervient en priorité auprès des petites structures, en code custom, sans no-code.",
   directAnswerFr:
-    "Axion-IA se déplace à Pantin (Seine-Saint-Denis, 61 929 habitants) pour accompagner les TPE et PME locales dans l'adoption d'une IA opérationnelle réellement utile. Si la commune est connue pour le siège BNP Paribas (Grands Moulins de Pantin) et la présence d'Hermès et Chanel, notre cœur de cible reste les petites structures du canal de l'Ourcq : commerces, ateliers d'artisans, agences créatives, cabinets, prestataires B2B. Les ETI sont accompagnées plus marginalement. Interventions sur site planifiées sous 5 jours ouvrés.",
+    "Axion-IA.com se déplace à Pantin (Seine-Saint-Denis, 61 929 habitants) pour accompagner les TPE et PME locales dans l'adoption d'une IA opérationnelle réellement utile. Si la commune est connue pour le siège BNP Paribas (Grands Moulins de Pantin) et la présence d'Hermès et Chanel, notre cœur de cible reste les petites structures du canal de l'Ourcq : commerces, ateliers d'artisans, agences créatives, cabinets, prestataires B2B. Les ETI sont accompagnées plus marginalement. Interventions sur site planifiées sous 5 jours ouvrés.",
   directAnswerEn:
-    "Axion-IA se déplace à Pantin (Seine-Saint-Denis, 61 929 habitants) pour accompagner les TPE et PME locales dans l'adoption d'une IA opérationnelle réellement utile. Si la commune est connue pour le siège BNP Paribas (Grands Moulins de Pantin) et la présence d'Hermès et Chanel, notre cœur de cible reste les petites structures du canal de l'Ourcq : commerces, ateliers d'artisans, agences créatives, cabinets, prestataires B2B. Les ETI sont accompagnées plus marginalement. Interventions sur site planifiées sous 5 jours ouvrés.",
+    "Axion-IA.com se déplace à Pantin (Seine-Saint-Denis, 61 929 habitants) pour accompagner les TPE et PME locales dans l'adoption d'une IA opérationnelle réellement utile. Si la commune est connue pour le siège BNP Paribas (Grands Moulins de Pantin) et la présence d'Hermès et Chanel, notre cœur de cible reste les petites structures du canal de l'Ourcq : commerces, ateliers d'artisans, agences créatives, cabinets, prestataires B2B. Les ETI sont accompagnées plus marginalement. Interventions sur site planifiées sous 5 jours ouvrés.",
   seoHook: "TPE PME canal Ourcq & reconversion tertiaire",
   ecosystemFr:
     "Pantin (5,01 km²) connaît depuis les années 1990 une transformation accélérée, particulièrement marquée dans les années 2020. Les anciennes zones industrielles le long du canal de l'Ourcq se sont reconverties en pôles tertiaires et créatifs : BNP Paribas a installé son centre des Grands Moulins, Hermès et Chanel y ont des opérations. Autour de ces ancres, le tissu local reste majoritairement composé de TPE et PME — commerces de proximité, restaurants, ateliers d'art et de mode, agences, prestataires B2B — qui constituent notre cible principale d'accompagnement IA.",
@@ -51,7 +51,7 @@ export const PANTIN_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit des sites web et des plateformes SaaS augmentés par l'IA pour les entreprises de Pantin, le long du canal de l'Ourcq. La ville est devenue un pôle mode et métiers d'art reconnu — ateliers de maroquinerie Hermès (plus de 1 500 salariés sur ~40 000 m²), laboratoires et ateliers Chanel, école ESMOD installée dans l'ancien siège de la Banque de France, Laboratoires Boiron — adossé à un cluster d'industries créatives (BETC aux Magasins généraux, classée n°1 mondial du WARC Creative 100 en 2024) et à un socle de services financiers aux Grands Moulins de Pantin (BNP Paribas Securities Services). Notre cœur de cible : les TPE, PME, ateliers d'art et studios créatifs du canal — sous-traitants des grandes maisons, e-commerçants, agences — qui ont besoin d'un site ou d'une application sur mesure, en code custom, hébergé en UE et conforme RGPD.",
+        hero: "Axion-IA.com conçoit des sites web et des plateformes SaaS augmentés par l'IA pour les entreprises de Pantin, le long du canal de l'Ourcq. La ville est devenue un pôle mode et métiers d'art reconnu — ateliers de maroquinerie Hermès (plus de 1 500 salariés sur ~40 000 m²), laboratoires et ateliers Chanel, école ESMOD installée dans l'ancien siège de la Banque de France, Laboratoires Boiron — adossé à un cluster d'industries créatives (BETC aux Magasins généraux, classée n°1 mondial du WARC Creative 100 en 2024) et à un socle de services financiers aux Grands Moulins de Pantin (BNP Paribas Securities Services). Notre cœur de cible : les TPE, PME, ateliers d'art et studios créatifs du canal — sous-traitants des grandes maisons, e-commerçants, agences — qui ont besoin d'un site ou d'une application sur mesure, en code custom, hébergé en UE et conforme RGPD.",
         whyHere: [
           "Capitale de la mode en formation : autour d'Hermès, Chanel, ESMOD et des ateliers de maroquinerie, nous construisons des sites vitrines et catalogues e-commerce pour les fournisseurs, façonniers et créateurs gravitant autour des grandes maisons — portfolios produits à haute exigence visuelle, fiches matières, prise de commande B2B.",
           "Cluster industries créatives et numériques : dans le sillage de BETC aux Magasins généraux et des studios installés en bord de canal de l'Ourcq, nous livrons des plateformes pour agences, studios de production et acteurs de la création numérique — sites éditoriaux rapides, espaces clients, outils de gestion de projets créatifs avec recherche sémantique IA.",
@@ -82,7 +82,7 @@ export const PANTIN_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne et passation",
             detail:
-              "Tests, optimisation des performances (Web Vitals), mise en ligne et formation de votre équipe à Pantin. Vous repartez autonome : code, données et accès restent chez vous, sans verrou éditeur ni dépendance Axion-IA.",
+              "Tests, optimisation des performances (Web Vitals), mise en ligne et formation de votre équipe à Pantin. Vous repartez autonome : code, données et accès restent chez vous, sans verrou éditeur ni dépendance Axion-IA.com.",
           },
         ],
         pricing: [
@@ -129,7 +129,7 @@ export const PANTIN_COPY: VilleCopy = {
             a: "Nous couvrons l'ensemble : UX/UI, design mobile-first, e-commerce multi-CMS et intégration IA. Pour les métiers de la mode et de la création pantinois, l'exigence visuelle est centrale — direction artistique, parcours produit et accessibilité sont conçus avant le développement, puis livrés en code custom.",
           },
           {
-            q: "Où sont hébergées les données et suis-je dépendant d'Axion-IA ensuite ?",
+            q: "Où sont hébergées les données et suis-je dépendant d'Axion-IA.com ensuite ?",
             a: "Hébergement en Union européenne, conformité RGPD dès la conception (privacy by design). Tout est livré en code custom, sans no-code propriétaire : code, données et accès restent chez vous. Vous pouvez reprendre la maintenance en interne ou la confier à tout prestataire — aucun verrou éditeur, aucune dépendance contractuelle imposée.",
           },
         ],
@@ -137,7 +137,7 @@ export const PANTIN_COPY: VilleCopy = {
           "Sites et plateformes livrés en code custom, hébergement en Union européenne et conformité RGPD par défaut (privacy by design). Devis à partir de 24-48 h selon la complexité, kick-off sur site à Pantin. Aucun verrou éditeur : code, données et accès vous appartiennent, reprenables en interne ou par tout intégrateur. Nous revendiquons l'ensemble du périmètre — UX/UI, mobile, e-commerce multi-CMS et intégration IA — sans sous-traiter le cœur du métier. Devis ferme avant signature, sans frais cachés.",
       },
       en: {
-        hero: "Axion-IA designs AI-augmented websites and SaaS platforms for Pantin businesses along the Ourcq Canal. The city has become a recognized fashion and craftsmanship hub — Hermès leather workshops (over 1,500 staff across ~40,000 m²), Chanel laboratories and ateliers, the ESMOD fashion school housed in the former Banque de France headquarters, Laboratoires Boiron — backed by a creative-industries cluster (BETC at Les Magasins généraux, ranked world No. 1 in the 2024 WARC Creative 100) and a financial-services base at the Grands Moulins de Pantin (BNP Paribas Securities Services). Our core focus: the micro-businesses, SMEs, craft ateliers and creative studios of the canal — suppliers to the great houses, e-merchants, agencies — needing a custom-coded site or app, hosted in the EU and GDPR-compliant.",
+        hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms for Pantin businesses along the Ourcq Canal. The city has become a recognized fashion and craftsmanship hub — Hermès leather workshops (over 1,500 staff across ~40,000 m²), Chanel laboratories and ateliers, the ESMOD fashion school housed in the former Banque de France headquarters, Laboratoires Boiron — backed by a creative-industries cluster (BETC at Les Magasins généraux, ranked world No. 1 in the 2024 WARC Creative 100) and a financial-services base at the Grands Moulins de Pantin (BNP Paribas Securities Services). Our core focus: the micro-businesses, SMEs, craft ateliers and creative studios of the canal — suppliers to the great houses, e-merchants, agencies — needing a custom-coded site or app, hosted in the EU and GDPR-compliant.",
         whyHere: [
           "A fashion capital in the making: around Hermès, Chanel, ESMOD and the leather workshops, we build showcase sites and e-commerce catalogues for the suppliers, sub-contractors and creators orbiting the great houses — high-end product portfolios, material sheets, B2B ordering.",
           "Creative and digital-industries cluster: in the wake of BETC at Les Magasins généraux and the studios along the Ourcq Canal, we deliver platforms for agencies, production studios and digital-creation players — fast editorial sites, client portals, creative project tools with AI semantic search.",
@@ -168,7 +168,7 @@ export const PANTIN_COPY: VilleCopy = {
           {
             step: "Acceptance, go-live and handover",
             detail:
-              "Testing, performance optimization (Web Vitals), go-live and training of your Pantin team. You leave autonomous: code, data and access stay with you, with no vendor lock-in or Axion-IA dependency.",
+              "Testing, performance optimization (Web Vitals), go-live and training of your Pantin team. You leave autonomous: code, data and access stay with you, with no vendor lock-in or Axion-IA.com dependency.",
           },
         ],
         pricing: [
@@ -215,7 +215,7 @@ export const PANTIN_COPY: VilleCopy = {
             a: "We cover the whole scope: UX/UI, mobile-first design, multi-CMS e-commerce and AI integration. For Pantin's fashion and creative trades, visual standards are central — art direction, product journey and accessibility are designed before development, then delivered in custom code.",
           },
           {
-            q: "Where is data hosted and am I dependent on Axion-IA afterwards?",
+            q: "Where is data hosted and am I dependent on Axion-IA.com afterwards?",
             a: "Hosting in the European Union, GDPR compliance by design (privacy by design). Everything is delivered in custom code, no proprietary no-code: code, data and access stay with you. You can take maintenance in-house or hand it to any provider — no vendor lock-in, no imposed contractual dependency.",
           },
         ],
@@ -227,7 +227,7 @@ export const PANTIN_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA à Pantin ?",
+      q: "Quels sont les tarifs Axion-IA.com à Pantin ?",
       a: "Tarifs publics : Audit sur place 4h dès {{price:audit-flash|flat}}, Formation 4 h dès {{price:intervention-4h|flat}}, implémentation ou accompagnement 1-to-1 dès {{price:intervention-dirigeants|flat}}.",
     },
     {

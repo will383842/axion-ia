@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MOISSY_CRAMAYEL_COPY: VilleCopy = {
   pitchFr:
-    "Moissy-Cramayel (77), commune de Seine-et-Marne au sein de l'agglomération Grand Paris Sud, concentre un tissu dense de TPE/PME dans la logistique, le commerce, les services aux entreprises et l'artisanat BTP. Ses zones d'activités (Chanteloup, Lugny, Plain de l'Aunette) attirent entreprises et prestataires. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Moissy-Cramayel (77), commune de Seine-et-Marne au sein de l'agglomération Grand Paris Sud, concentre un tissu dense de TPE/PME dans la logistique, le commerce, les services aux entreprises et l'artisanat BTP. Ses zones d'activités (Chanteloup, Lugny, Plain de l'Aunette) attirent entreprises et prestataires. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Moissy-Cramayel (77), commune de Seine-et-Marne au sein de l'agglomération Grand Paris Sud, concentre un tissu dense de TPE/PME dans la logistique, le commerce, les services aux entreprises et l'artisanat BTP. Ses zones d'activités (Chanteloup, Lugny, Plain de l'Aunette) attirent entreprises et prestataires. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Moissy-Cramayel (77), commune de Seine-et-Marne au sein de l'agglomération Grand Paris Sud, concentre un tissu dense de TPE/PME dans la logistique, le commerce, les services aux entreprises et l'artisanat BTP. Ses zones d'activités (Chanteloup, Lugny, Plain de l'Aunette) attirent entreprises et prestataires. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Moissy-Cramayel (77). Nous accompagnons TPE et PME : entreprises logistique et transport des zones d'activités, commerces, artisans BTP, services aux entreprises et prestataires du bassin Grand Paris Sud. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Moissy-Cramayel (77). Nous accompagnons TPE et PME : entreprises logistique et transport des zones d'activités, commerces, artisans BTP, services aux entreprises et prestataires du bassin Grand Paris Sud. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Moissy-Cramayel (77). Nous accompagnons TPE et PME : entreprises logistique et transport des zones d'activités, commerces, artisans BTP, services aux entreprises et prestataires du bassin Grand Paris Sud. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Moissy-Cramayel (77). Nous accompagnons TPE et PME : entreprises logistique et transport des zones d'activités, commerces, artisans BTP, services aux entreprises et prestataires du bassin Grand Paris Sud. Audit sur place sur mesure.",
   seoHook: "logistique transport & commerce gros",
   ecosystemFr:
     "Moissy-Cramayel est un pôle économique de l'agglomération Grand Paris Sud, avec plusieurs zones d'activités (Chanteloup, Lugny, Plain de l'Aunette). Tissu TPE/PME logistique, transport, commerce de gros et détail, services aux entreprises, artisanat BTP. Proximité de Sénart et de la Francilienne (N104).",
@@ -48,8 +48,8 @@ export const MOISSY_CRAMAYEL_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Moissy-Cramayel et dans le bassin Grand Paris Sud ?",
-      a: "Oui, Axion-IA intervient à Moissy-Cramayel et dans tout le bassin Grand Paris Sud (Lieusaint, Savigny-le-Temple, Sénart, Combs-la-Ville). Couverture zones d'activités et communes résidentielles.",
+      q: "Axion-IA.com intervient-il à Moissy-Cramayel et dans le bassin Grand Paris Sud ?",
+      a: "Oui, Axion-IA.com intervient à Moissy-Cramayel et dans tout le bassin Grand Paris Sud (Lieusaint, Savigny-le-Temple, Sénart, Combs-la-Ville). Couverture zones d'activités et communes résidentielles.",
     },
     {
       q: "Quel est le prix d'un audit IA à Moissy-Cramayel ?",
@@ -64,7 +64,7 @@ export const MOISSY_CRAMAYEL_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention sur site demi-journée ou journée, coaching 1-to-1, implémentation IA métier. Cas typiques : automatisation devis, agents IA prise de RDV, gestion stocks, facturation assistée.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Moissy-Cramayel ?",
+      q: "Comment se déroule une mission Axion-IA.com à Moissy-Cramayel ?",
       a: "Nous intervenons partout en France, sur place ou à distance. Intervention dans vos locaux, atelier pratique avec vos équipes, livraison d'outils configurés.",
     },
   ],

@@ -62,7 +62,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: `/centre-aide/${slug}`,
-    title: `${copy.title} · ${locale === "fr" ? "Aide Axion-IA" : "Axion-IA help"}`,
+    title: `${copy.title} · ${locale === "fr" ? "Aide Axion-IA.com" : "Axion-IA.com help"}`,
     description: copy.excerpt,
     alternates: { fr: `/centre-aide/${slug}`, en: `/help/${slug}` },
     ogType: "article", // VIS-05/SEO-05
@@ -103,7 +103,7 @@ export default async function HelpArticlePage({ params }: Props) {
     path: `/centre-aide/${slug}`,
     question: copy.title,
     acceptedAnswer: { text: copy.excerpt || copy.body.slice(0, 300) },
-    // GSC 2026-07-03 — date pour QAPage (recommandé). Date éditoriale du site.
+    // GSC 2026-07-03 — date de la Q/R (recommandée). Date éditoriale du site.
     datePublished: SITE_EDITORIAL_DATE,
   });
 

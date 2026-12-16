@@ -26,29 +26,15 @@
 
 import crypto from "node:crypto";
 import type { NextRequest } from "next/server";
-import { z } from "zod";
 import { notify } from "@/server/notifications";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { ipDepuisEntetes } from "@/lib/client-ip";
+import { prisma } from "@/lib/prisma";
+import { BodySchema } from "./schema";
+import { enregistrerDeploiement } from "@/server/deploiement/journal";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-const BodySchema = z.object({
-  /** Résultat global : `true` si build ET deploy ont réussi. */
-  success: z.boolean(),
-  /** SHA court du commit déployé. */
-  sha: z.string().max(64).optional(),
-  branch: z.string().max(200).optional(),
-  actor: z.string().max(120).optional(),
-  /** Sujet du commit — tronqué, il finit dans un message Telegram. */
-  subject: z.string().max(300).optional(),
-  /** Conclusions GitHub des deux jobs (`success` / `failure` / `skipped`…). */
-  buildResult: z.string().max(40).optional(),
-  deployResult: z.string().max(40).optional(),
-  /** Lien vers le run GitHub Actions. */
-  runUrl: z.string().url().max(500).optional(),
-});
 
 /** Comparaison constante-temps (anti-timing), longueurs égalisées par SHA-256. */
 function constantTimeEquals(a: string, b: string): boolean {
@@ -105,6 +91,31 @@ export async function POST(req: NextRequest): Promise<Response> {
     dedupKey: `deploy-${d.success ? "ok" : "ko"}-${d.sha ?? "unknown"}`,
     dedupTtlSec: 600,
   });
+
+  // P-obs-3a : journal en base, derrière SEO_JOURNAL_DEPLOIEMENTS_ENABLED (éteint). Idempotent ; jamais bloquant.
+  // Ne sont pas des déploiements : l'alerte du job `warm` (sha suffixé « -warm ») et l'alerte du
+  // précontrôle « plusieurs migrations » (deploy-coolify.yml, jobs `warm` et `precheck`).
+  // Un run `skip_deploy` rend success:true + deployResult « skipped » : rien n'a été déployé.
+  const estDeploiement =
+    !!d.sha &&
+    !d.sha.endsWith("-warm") &&
+    d.deployResult !== "plusieurs migrations" &&
+    d.deployResult !== "skipped";
+  if (d.sha && estDeploiement) {
+    try {
+      await enregistrerDeploiement(prisma, {
+        sha: d.sha,
+        success: d.success,
+        cible: d.cible,
+        runId: d.runId,
+        prs: d.prs,
+        branch: d.branch,
+      });
+    } catch {
+      // le journal ne doit jamais faire échouer la notification ; aucune donnée dans le message
+      console.warn("[deploy-notify] journal des déploiements indisponible");
+    }
+  }
 
   return Response.json({ ok: true, notified: category });
 }

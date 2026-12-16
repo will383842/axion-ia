@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MAZE_MILON_COPY: VilleCopy = {
   pitchFr:
-    "Mazé-Milon (49), commune nouvelle du Maine-et-Loire dans le val d'Authion entre Angers et Saumur, concentre un tissu de TPE horticoles, PME maraîchères et semencières, artisans, commerces ruraux et exploitations agricoles de la plaine Authion. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Mazé-Milon (49), commune nouvelle du Maine-et-Loire dans le val d'Authion entre Angers et Saumur, concentre un tissu de TPE horticoles, PME maraîchères et semencières, artisans, commerces ruraux et exploitations agricoles de la plaine Authion. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Mazé-Milon (49), commune nouvelle du Maine-et-Loire dans le val d'Authion entre Angers et Saumur, concentre un tissu de TPE horticoles, PME maraîchères et semencières, artisans, commerces ruraux et exploitations agricoles de la plaine Authion. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Mazé-Milon (49), commune nouvelle du Maine-et-Loire dans le val d'Authion entre Angers et Saumur, concentre un tissu de TPE horticoles, PME maraîchères et semencières, artisans, commerces ruraux et exploitations agricoles de la plaine Authion. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mazé-Milon (49). Nous accompagnons tous types d'activités : TPE horticoles, PME maraîchères et semencières, exploitants agricoles du val d'Authion, artisans, commerçants de proximité, professions libérales et prestataires de services entre Angers et Saumur.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mazé-Milon (49). Nous accompagnons tous types d'activités : TPE horticoles, PME maraîchères et semencières, exploitants agricoles du val d'Authion, artisans, commerçants de proximité, professions libérales et prestataires de services entre Angers et Saumur.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mazé-Milon (49). Nous accompagnons tous types d'activités : TPE horticoles, PME maraîchères et semencières, exploitants agricoles du val d'Authion, artisans, commerçants de proximité, professions libérales et prestataires de services entre Angers et Saumur.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mazé-Milon (49). Nous accompagnons tous types d'activités : TPE horticoles, PME maraîchères et semencières, exploitants agricoles du val d'Authion, artisans, commerçants de proximité, professions libérales et prestataires de services entre Angers et Saumur.",
   seoHook: "horticulture pépinières & maraîchage semences",
   ecosystemFr:
     "Mazé-Milon est une commune nouvelle issue de la fusion de Mazé et Fontaine-Milon, dans le val d'Authion (plaine fertile entre Angers et Saumur). Économie horticole et maraîchère de premier plan (pôle semencier Anjou), pépinières, artisanat, commerces de bourg et services aux entreprises.",
@@ -48,8 +48,8 @@ export const MAZE_MILON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Mazé-Milon et dans le val d'Authion ?",
-      a: "Oui, Axion-IA intervient à Mazé-Milon et dans tout le val d'Authion (Beaufort-en-Anjou, Brain-sur-l'Authion, Corné, La Bohalle). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Mazé-Milon et dans le val d'Authion ?",
+      a: "Oui, Axion-IA.com intervient à Mazé-Milon et dans tout le val d'Authion (Beaufort-en-Anjou, Brain-sur-l'Authion, Corné, La Bohalle). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les exploitations horticoles et maraîchères ?",
@@ -64,8 +64,8 @@ export const MAZE_MILON_COPY: VilleCopy = {
       a: "Oui, nos interventions forment vos équipes aux outils IA adaptés au métier semencier : classification variétale, traçabilité lots, prédiction germination, automatisation gestion catalogue. Sessions sur site ou en visio.",
     },
     {
-      q: "Comment Axion-IA assure-t-elle la conformité RGPD à Mazé-Milon ?",
-      a: "Axion-IA intègre la conformité RGPD dans toutes ses missions à Mazé-Milon : audit des données, recommandations de mise en conformité, protocoles stricts et hébergement souverain.",
+      q: "Comment Axion-IA.com assure-t-elle la conformité RGPD à Mazé-Milon ?",
+      a: "Axion-IA.com intègre la conformité RGPD dans toutes ses missions à Mazé-Milon : audit des données, recommandations de mise en conformité, protocoles stricts et hébergement souverain.",
     },
   ],
 };

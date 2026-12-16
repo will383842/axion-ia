@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BOULOGNE_SUR_MER_COPY: VilleCopy = {
   pitchFr:
-    "Boulogne-sur-Mer (62), premier port de pêche de France, est le cœur de la filière des produits de la mer : marée, transformation et logistique du froid sur la zone de Capécure, tourisme autour de Nausicaá. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME boulonnaises, les ETI en complément.",
+    "Boulogne-sur-Mer (62), premier port de pêche de France, est le cœur de la filière des produits de la mer : marée, transformation et logistique du froid sur la zone de Capécure, tourisme autour de Nausicaá. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME boulonnaises, les ETI en complément.",
   pitchEn:
-    "Boulogne-sur-Mer (62), premier port de pêche de France, est le cœur de la filière des produits de la mer : marée, transformation et logistique du froid sur la zone de Capécure, tourisme autour de Nausicaá. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME boulonnaises, les ETI en complément.",
+    "Boulogne-sur-Mer (62), premier port de pêche de France, est le cœur de la filière des produits de la mer : marée, transformation et logistique du froid sur la zone de Capécure, tourisme autour de Nausicaá. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME boulonnaises, les ETI en complément.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Boulogne-sur-Mer et sur toute la Côte d'Opale. Nous accompagnons en priorité les TPE et PME locales — mareyeurs et transformateurs de produits de la mer de Capécure, logistique du froid, tourisme et restauration, commerces — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Boulogne-sur-Mer et sur toute la Côte d'Opale. Nous accompagnons en priorité les TPE et PME locales — mareyeurs et transformateurs de produits de la mer de Capécure, logistique du froid, tourisme et restauration, commerces — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Boulogne-sur-Mer et sur toute la Côte d'Opale. Nous accompagnons en priorité les TPE et PME locales — mareyeurs et transformateurs de produits de la mer de Capécure, logistique du froid, tourisme et restauration, commerces — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Boulogne-sur-Mer et sur toute la Côte d'Opale. Nous accompagnons en priorité les TPE et PME locales — mareyeurs et transformateurs de produits de la mer de Capécure, logistique du froid, tourisme et restauration, commerces — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   seoHook: "port de pêche & produits de la mer",
   ecosystemFr:
     "Boulogne-sur-Mer structure la première filière française des produits de la mer : pêche, mareyage et transformation agroalimentaire sur la zone de Capécure, logistique du froid, complétés par le tourisme (Nausicaá) et le commerce. Un tissu de TPE/PME spécialisées, avec quelques ETI agroalimentaires.",
@@ -53,7 +53,7 @@ export const BOULOGNE_SUR_MER_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA pour les entreprises de Boulogne-sur-Mer, 1er port de pêche de France et 1re place européenne de transformation des produits de la mer. Notre terrain, c'est la zone de Capécure et ses quelque 150 entreprises — mareyeurs, fileteurs, transformateurs comme Findus ou Demarne Frères, négociants, logisticiens du froid — plus le tourisme côtier autour de Nausicaá. Catalogue marée temps réel adossé à la criée, traçabilité lot-par-lot, portails B2B grossistes/GMS, e-commerce de produits frais réfrigérés et chatbots RAG : code sur mesure, hébergement UE conforme RGPD, zéro lock-in éditeur. Devis à partir de 24-48 h selon la complexité.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour les entreprises de Boulogne-sur-Mer, 1er port de pêche de France et 1re place européenne de transformation des produits de la mer. Notre terrain, c'est la zone de Capécure et ses quelque 150 entreprises — mareyeurs, fileteurs, transformateurs comme Findus ou Demarne Frères, négociants, logisticiens du froid — plus le tourisme côtier autour de Nausicaá. Catalogue marée temps réel adossé à la criée, traçabilité lot-par-lot, portails B2B grossistes/GMS, e-commerce de produits frais réfrigérés et chatbots RAG : code sur mesure, hébergement UE conforme RGPD, zéro lock-in éditeur. Devis à partir de 24-48 h selon la complexité.",
         whyHere: [
           "Capécure est notre cœur de cible : la première place européenne des produits de la mer concentre ~150 entreprises et ~5 000 emplois (54 mareyeurs de gros, 19 transformateurs, 40 négociants) qui ont besoin de catalogues marée dynamiques, de portails de commande B2B et de traçabilité numérique adossés aux arrivages de la criée.",
           "Les transformateurs nommés du bassin — Findus (poisson pané), Continentale Nutrition (sites Marengo 2 et Montebello), Demarne Frères (filetage depuis 1957) — manipulent des volumes, des lots et des contraintes sanitaires qui appellent des interfaces métier robustes plutôt que des sites vitrines génériques.",
@@ -84,7 +84,7 @@ export const BOULOGNE_SUR_MER_COPY: VilleCopy = {
           {
             step: "Recette, formation et passation",
             detail:
-              "Recette sur site à Boulogne-sur-Mer, formation de vos équipes (commande, mareyage, e-commerce, accueil touristique), remise de la documentation. Vous gardez la main complète sur la stack — aucune dépendance Axion-IA.",
+              "Recette sur site à Boulogne-sur-Mer, formation de vos équipes (commande, mareyage, e-commerce, accueil touristique), remise de la documentation. Vous gardez la main complète sur la stack — aucune dépendance Axion-IA.com.",
           },
         ],
         pricing: [
@@ -139,7 +139,7 @@ export const BOULOGNE_SUR_MER_COPY: VilleCopy = {
           "Code sur mesure, hébergement en UE conforme RGPD par défaut, DPO sur demande. Aucun lock-in éditeur : la plateforme, son code et ses données restent intégralement chez vous, reprenables par vos équipes ou tout intégrateur des Hauts-de-France. Nous tenons les seuils de performance web (chargement rapide, mobile-first) et formons vos équipes — mareyage, transformation, e-commerce, accueil touristique — à piloter l'outil en autonomie. Devis public établi à partir de 24-48 h selon la complexité.",
       },
       en: {
-        hero: "Axion-IA designs AI-augmented websites and SaaS platforms for businesses in Boulogne-sur-Mer, France's leading fishing port and Europe's foremost seafood-processing hub. Our ground is the Capécure zone and its roughly 150 companies — fish wholesalers, filleting workshops, processors such as Findus or Demarne Frères, traders, cold-chain logisticians — plus coastal tourism around Nausicaá. Real-time catch catalogues tied to the fish auction, lot-by-lot traceability, B2B wholesaler/retail portals, chilled-fresh e-commerce and RAG chatbots: custom code, EU GDPR-compliant hosting, zero vendor lock-in. Quote from 24-48 h depending on complexity.",
+        hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms for businesses in Boulogne-sur-Mer, France's leading fishing port and Europe's foremost seafood-processing hub. Our ground is the Capécure zone and its roughly 150 companies — fish wholesalers, filleting workshops, processors such as Findus or Demarne Frères, traders, cold-chain logisticians — plus coastal tourism around Nausicaá. Real-time catch catalogues tied to the fish auction, lot-by-lot traceability, B2B wholesaler/retail portals, chilled-fresh e-commerce and RAG chatbots: custom code, EU GDPR-compliant hosting, zero vendor lock-in. Quote from 24-48 h depending on complexity.",
         whyHere: [
           "Capécure is our core target: Europe's leading seafood marketplace concentrates ~150 companies and ~5,000 jobs (54 wholesale fish merchants, 19 secondary processors, 40 traders) needing dynamic catch catalogues, B2B ordering portals and digital traceability tied to the fish-auction landings.",
           "The basin's named processors — Findus (breaded fish), Continentale Nutrition (Marengo 2 and Montebello sites), Demarne Frères (filleting since 1957) — handle volumes, lots and food-safety constraints that call for robust business interfaces rather than generic showcase sites.",
@@ -170,7 +170,7 @@ export const BOULOGNE_SUR_MER_COPY: VilleCopy = {
           {
             step: "Acceptance, training and handover",
             detail:
-              "On-site acceptance in Boulogne-sur-Mer, training your teams (ordering, wholesaling, e-commerce, tourist reception), documentation handed over. You keep full control of the stack — no Axion-IA dependency.",
+              "On-site acceptance in Boulogne-sur-Mer, training your teams (ordering, wholesaling, e-commerce, tourist reception), documentation handed over. You keep full control of the stack — no Axion-IA.com dependency.",
           },
         ],
         pricing: [
@@ -229,8 +229,8 @@ export const BOULOGNE_SUR_MER_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Boulogne-sur-Mer et sur la Côte d'Opale ?",
-      a: "Oui, Axion-IA se déplace sur site à Boulogne-sur-Mer, Calais et sur toute la Côte d'Opale. Nous accompagnons en priorité les TPE et PME, puis les ETI en complément.",
+      q: "Axion-IA.com intervient-il à Boulogne-sur-Mer et sur la Côte d'Opale ?",
+      a: "Oui, Axion-IA.com se déplace sur site à Boulogne-sur-Mer, Calais et sur toute la Côte d'Opale. Nous accompagnons en priorité les TPE et PME, puis les ETI en complément.",
     },
     {
       q: "Travaillez-vous avec les mareyeurs et transformateurs de Capécure ?",
@@ -245,7 +245,7 @@ export const BOULOGNE_SUR_MER_COPY: VilleCopy = {
       a: "Oui. Agents de réservation, réponses automatiques multilingues, gestion des avis et optimisation du remplissage, autour de Nausicaá et de la vieille ville.",
     },
     {
-      q: "Faut-il être une grande entreprise pour travailler avec Axion-IA à Boulogne-sur-Mer ?",
+      q: "Faut-il être une grande entreprise pour travailler avec Axion-IA.com à Boulogne-sur-Mer ?",
       a: "Non. Notre priorité, ce sont les TPE et PME de la filière mer et du commerce. On démarre petit avec un Audit sur place à tarif public et un ROI quantifié avant tout engagement.",
     },
     {

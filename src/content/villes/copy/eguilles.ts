@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const EGUILLES_COPY: VilleCopy = {
   pitchFr:
-    "Éguilles (13), village résidentiel perché au nord d'Aix-en-Provence, offre un cadre provençal prisé des cadres et professions libérales du bassin aixois. Tissu de TPE indépendants, professions libérales, commerçants et PME tertiaires. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Éguilles (13), village résidentiel perché au nord d'Aix-en-Provence, offre un cadre provençal prisé des cadres et professions libérales du bassin aixois. Tissu de TPE indépendants, professions libérales, commerçants et PME tertiaires. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Éguilles (13), village résidentiel perché au nord d'Aix-en-Provence, offre un cadre provençal prisé des cadres et professions libérales du bassin aixois. Tissu de TPE indépendants, professions libérales, commerçants et PME tertiaires. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Éguilles (13), village résidentiel perché au nord d'Aix-en-Provence, offre un cadre provençal prisé des cadres et professions libérales du bassin aixois. Tissu de TPE indépendants, professions libérales, commerçants et PME tertiaires. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Éguilles (13). Nous accompagnons TPE indépendants, professions libérales, commerçants, PME tertiaires et entreprises du bassin nord-aixois. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Éguilles (13). Nous accompagnons TPE indépendants, professions libérales, commerçants, PME tertiaires et entreprises du bassin nord-aixois. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Éguilles (13). Nous accompagnons TPE indépendants, professions libérales, commerçants, PME tertiaires et entreprises du bassin nord-aixois. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Éguilles (13). Nous accompagnons TPE indépendants, professions libérales, commerçants, PME tertiaires et entreprises du bassin nord-aixois. Audit sur place sur mesure.",
   seoHook: "bassin aixois",
   ecosystemFr:
     "Éguilles est un village perché typiquement provençal à 10 km au nord d'Aix-en-Provence. Population résidentielle aisée, nombreuses professions libérales (avocats, médecins, consultants), TPE indépendants (télétravail), artisans et commerces de proximité. Proximité immédiate du technopôle de l'Arbois et du pôle d'activités des Milles.",
@@ -48,8 +48,8 @@ export const EGUILLES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Éguilles et nord d'Aix-en-Provence ?",
-      a: "Oui, Axion-IA intervient à Éguilles et tout le bassin nord-aixois (Ventabren, Coudoux, La Fare-les-Oliviers, Saint-Cannat). Proximité immédiate du technopôle de l'Arbois et du pôle des Milles.",
+      q: "Axion-IA.com intervient-il à Éguilles et nord d'Aix-en-Provence ?",
+      a: "Oui, Axion-IA.com intervient à Éguilles et tout le bassin nord-aixois (Ventabren, Coudoux, La Fare-les-Oliviers, Saint-Cannat). Proximité immédiate du technopôle de l'Arbois et du pôle des Milles.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour un cabinet libéral à Éguilles ?",
@@ -64,7 +64,7 @@ export const EGUILLES_COPY: VilleCopy = {
       a: "Nos consultants se déplacent dans vos locaux ou votre domicile professionnel.",
     },
     {
-      q: "Axion-IA respecte-t-il le RGPD pour les données de cabinets libéraux ?",
+      q: "Axion-IA.com respecte-t-il le RGPD pour les données de cabinets libéraux ?",
       a: "Oui, conformité RGPD stricte garantie. Secret professionnel respecté (avocats, médecins). Données traitées en Europe, jamais revendues. Audit inclut revue RGPD de vos outils IA.",
     },
   ],

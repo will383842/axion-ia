@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LIANCOURT_COPY: VilleCopy = {
   pitchFr:
-    "Liancourt (60), commune de 6 785 habitants dans l'Oise, est un bourg historique lié à la famille de La Rochefoucauld, situé entre Clermont et Creil. Tissu économique de TPE/PME : industrie mécanique et plasturgie, agroalimentaire, artisanat BTP, commerces de proximité et services. Axion-IA couvre les activités professionnelles du bassin.",
+    "Liancourt (60), commune de 6 785 habitants dans l'Oise, est un bourg historique lié à la famille de La Rochefoucauld, situé entre Clermont et Creil. Tissu économique de TPE/PME : industrie mécanique et plasturgie, agroalimentaire, artisanat BTP, commerces de proximité et services. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Liancourt (60), commune de 6 785 habitants dans l'Oise, est un bourg historique lié à la famille de La Rochefoucauld, situé entre Clermont et Creil. Tissu économique de TPE/PME : industrie mécanique et plasturgie, agroalimentaire, artisanat BTP, commerces de proximité et services. Axion-IA couvre les activités professionnelles du bassin.",
+    "Liancourt (60), commune de 6 785 habitants dans l'Oise, est un bourg historique lié à la famille de La Rochefoucauld, situé entre Clermont et Creil. Tissu économique de TPE/PME : industrie mécanique et plasturgie, agroalimentaire, artisanat BTP, commerces de proximité et services. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Liancourt (60). Nous accompagnons TPE et PME du sud de l'Oise : industriels mécanique et plasturgie, agroalimentaire, artisans BTP, commerçants et prestataires de services. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Liancourt (60). Nous accompagnons TPE et PME du sud de l'Oise : industriels mécanique et plasturgie, agroalimentaire, artisans BTP, commerçants et prestataires de services. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Liancourt (60). Nous accompagnons TPE et PME du sud de l'Oise : industriels mécanique et plasturgie, agroalimentaire, artisans BTP, commerçants et prestataires de services. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Liancourt (60). Nous accompagnons TPE et PME du sud de l'Oise : industriels mécanique et plasturgie, agroalimentaire, artisans BTP, commerçants et prestataires de services. Audit sur place sur mesure.",
   ecosystemFr:
     "Liancourt est un bourg industriel et commerçant du sud de l'Oise, entre Clermont-de-l'Oise et Creil. Historiquement lié à la famille de La Rochefoucauld (château, fondation sociale), la commune conserve un tissu économique diversifié : mécanique de précision, plasturgie, agroalimentaire, artisanat BTP, commerce de proximité et services. Le bassin d'emploi s'articule avec Clermont, Creil et Pont-Sainte-Maxence.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const LIANCOURT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Liancourt et dans le sud de l'Oise ?",
-      a: "Oui, Axion-IA intervient à Liancourt et dans tout le sud de l'Oise (Clermont, Creil, Pont-Sainte-Maxence, Rantigny).",
+      q: "Axion-IA.com intervient-il à Liancourt et dans le sud de l'Oise ?",
+      a: "Oui, Axion-IA.com intervient à Liancourt et dans tout le sud de l'Oise (Clermont, Creil, Pont-Sainte-Maxence, Rantigny).",
     },
     {
       q: "Combien coûte un audit IA à Liancourt  ?",

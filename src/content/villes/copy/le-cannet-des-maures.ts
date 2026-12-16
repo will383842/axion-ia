@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_CANNET_DES_MAURES_COPY: VilleCopy = {
   pitchFr:
-    "Le Cannet-des-Maures (83), commune du massif des Maures sur l'axe A8 Provence-Côte d'Azur, conjugue activités militaires (base aéronavale), tissu agricole viticole et zones d'activités sur les Aires de Vidauban. TPE artisans, PME viticoles, services logistiques, professions libérales et commerces de proximité dans un bassin tourné vers Le Luc et Vidauban. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Le Cannet-des-Maures (83), commune du massif des Maures sur l'axe A8 Provence-Côte d'Azur, conjugue activités militaires (base aéronavale), tissu agricole viticole et zones d'activités sur les Aires de Vidauban. TPE artisans, PME viticoles, services logistiques, professions libérales et commerces de proximité dans un bassin tourné vers Le Luc et Vidauban. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Le Cannet-des-Maures (83), commune du massif des Maures sur l'axe A8 Provence-Côte d'Azur, conjugue activités militaires (base aéronavale), tissu agricole viticole et zones d'activités sur les Aires de Vidauban. TPE artisans, PME viticoles, services logistiques, professions libérales et commerces de proximité dans un bassin tourné vers Le Luc et Vidauban. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Le Cannet-des-Maures (83), commune du massif des Maures sur l'axe A8 Provence-Côte d'Azur, conjugue activités militaires (base aéronavale), tissu agricole viticole et zones d'activités sur les Aires de Vidauban. TPE artisans, PME viticoles, services logistiques, professions libérales et commerces de proximité dans un bassin tourné vers Le Luc et Vidauban. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Cannet-des-Maures (83). Nous accompagnons TPE artisans, PME viticoles, services logistiques, professions libérales et commerces du Centre-Var et du massif des Maures. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Cannet-des-Maures (83). Nous accompagnons TPE artisans, PME viticoles, services logistiques, professions libérales et commerces du Centre-Var et du massif des Maures. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Cannet-des-Maures (83). Nous accompagnons TPE artisans, PME viticoles, services logistiques, professions libérales et commerces du Centre-Var et du massif des Maures. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Cannet-des-Maures (83). Nous accompagnons TPE artisans, PME viticoles, services logistiques, professions libérales et commerces du Centre-Var et du massif des Maures. Audit sur place sur mesure.",
   seoHook: "viticulture côtes & artisanat",
   ecosystemFr:
     "Le Cannet-des-Maures est positionnée dans le Centre-Var, à l'orée nord-ouest du massif des Maures, sur l'A8 entre Brignoles et Le Muy. Commune dont l'activité économique repose sur la base aéronavale, la viticulture (AOP Côtes de Provence), les TPE artisans (BTP, services), PME tertiaires et logistique, exploitations agricoles, professions libérales et commerces de proximité.",
@@ -48,8 +48,8 @@ export const LE_CANNET_DES_MAURES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Cannet-des-Maures et dans le Centre-Var ?",
-      a: "Oui, Axion-IA intervient au Cannet-des-Maures et dans tout le Centre-Var (Le Luc, Vidauban, Les Mayons, Gonfaron, La Garde-Freinet).",
+      q: "Axion-IA.com intervient-il au Cannet-des-Maures et dans le Centre-Var ?",
+      a: "Oui, Axion-IA.com intervient au Cannet-des-Maures et dans tout le Centre-Var (Le Luc, Vidauban, Les Mayons, Gonfaron, La Garde-Freinet).",
     },
     {
       q: "Quel est le tarif d'un audit IA au Cannet-des-Maures ?",

@@ -26,8 +26,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: isFr ? c.pathFr : c.pathEn,
     title: isFr
-      ? "Plateforme SaaS sur mesure avec IA intégrée · Axion-IA"
-      : "Build an AI-native SaaS platform · Axion-IA",
+      ? "Plateforme SaaS sur mesure avec IA intégrée · Axion-IA.com"
+      : "Build an AI-native SaaS platform · Axion-IA.com",
     description: isFr
       ? "Une plateforme SaaS sur mesure où l’IA n’est pas ajoutée après coup. Elle est pensée dès la conception, sur vos données métier. Parlez-nous de votre produit."
       : "A bespoke SaaS platform designed around AI from day one, on your business data, EU-hosted. Code and ownership yours. Fixed fee.",

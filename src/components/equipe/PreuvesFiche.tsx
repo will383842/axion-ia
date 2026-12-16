@@ -4,7 +4,8 @@ import { ChiffresCles } from "./visuels/ChiffresCles";
 import { iconeDe } from "./visuels/icones";
 import { RepereCollaborateur } from "./RepereCollaborateur";
 
-type Preuve = { libelle: string; icone?: string };
+/** `sprite` : pictogramme de la planche de la fiche (`#i-…`), comme les maquettes ; `href` : la pilule devient un lien. */
+type Preuve = { libelle: string; icone?: string; sprite?: string; href?: string };
 
 /**
  * Bandeau défilant sous le héros (maquette v4) : deux rubans de mots, l'un des secteurs et des offres,
@@ -19,7 +20,7 @@ export function RubanFiche({
   secteurs: readonly string[];
   lieux: readonly string[];
 }) {
-  const sec = [...secteurs, "Journée IA", "Formation", "Intégration"];
+  const sec = [...secteurs, "Journée IA", "Intégration", "Transformation", "Formation"];
   const rubans = [
     { classe: "b-sol", piste: "piste", mots: sec },
     ...(lieux.length >= 2 ? [{ classe: "b-ter", piste: "piste piste-r", mots: lieux }] : []),
@@ -29,7 +30,10 @@ export function RubanFiche({
     <div className="rubs">
       <div className="rub" aria-hidden="true">
         {rubans.map((r) => (
-          <div key={r.classe} className={`bd ${r.classe}`}>
+          <div
+            key={r.classe}
+            className={`bd ${r.classe}${r.classe === "b-sol" && secteurs.length > 0 ? "\x20dbl" : ""}`}
+          >
             <div className={r.piste}>
               {[0, 1].map((k) => (
                 <ul key={k}>
@@ -84,12 +88,33 @@ export function PreuvesFiche({
           <ul className="pr">
             {preuves.map((p) => {
               const Icone = p.icone ? iconeDe(p.icone) : Check;
+              const contenuPilule = (
+                <>
+                  {p.sprite ? (
+                    <svg
+                      viewBox="0 0 20 20"
+                      width="32"
+                      height="32"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <use href={`#${p.sprite}`} />
+                    </svg>
+                  ) : (
+                    <Icone aria-hidden="true" focusable="false" />
+                  )}
+                  {p.libelle}
+                </>
+              );
               return (
                 <li key={p.libelle}>
-                  <span className="pil">
-                    <Icone aria-hidden="true" focusable="false" />
-                    {p.libelle}
-                  </span>
+                  {p.href ? (
+                    <a className="pil" href={p.href}>
+                      {contenuPilule}
+                    </a>
+                  ) : (
+                    <span className="pil">{contenuPilule}</span>
+                  )}
                 </li>
               );
             })}

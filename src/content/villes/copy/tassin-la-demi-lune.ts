@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const TASSIN_LA_DEMI_LUNE_COPY: VilleCopy = {
   pitchFr:
-    "Tassin-la-Demi-Lune, commune résidentielle et tertiaire de l'ouest lyonnais, concentre professions libérales, cabinets de conseil, commerces et petites PME de services. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, y accompagne d'abord les TPE puis les PME de l'ouest de la Métropole de Lyon pour automatiser sans recruter.",
+    "Tassin-la-Demi-Lune, commune résidentielle et tertiaire de l'ouest lyonnais, concentre professions libérales, cabinets de conseil, commerces et petites PME de services. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, y accompagne d'abord les TPE puis les PME de l'ouest de la Métropole de Lyon pour automatiser sans recruter.",
   pitchEn:
-    "Tassin-la-Demi-Lune, commune résidentielle et tertiaire de l'ouest lyonnais, concentre professions libérales, cabinets de conseil, commerces et petites PME de services. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, y accompagne d'abord les TPE puis les PME de l'ouest de la Métropole de Lyon pour automatiser sans recruter.",
+    "Tassin-la-Demi-Lune, commune résidentielle et tertiaire de l'ouest lyonnais, concentre professions libérales, cabinets de conseil, commerces et petites PME de services. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, y accompagne d'abord les TPE puis les PME de l'ouest de la Métropole de Lyon pour automatiser sans recruter.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Tassin-la-Demi-Lune (69) et dans l'ouest de la Métropole de Lyon. Nous accompagnons en priorité les TPE puis les PME : professions libérales, cabinets de conseil et d'expertise, commerces, agences immobilières et PME de services. Audit, interventions et implémentation pour automatiser rendez-vous, devis, relances et gestion documentaire, avec des livrables documentés et sans dépendance technique durable.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Tassin-la-Demi-Lune (69) et dans l'ouest de la Métropole de Lyon. Nous accompagnons en priorité les TPE puis les PME : professions libérales, cabinets de conseil et d'expertise, commerces, agences immobilières et PME de services. Audit, interventions et implémentation pour automatiser rendez-vous, devis, relances et gestion documentaire, avec des livrables documentés et sans dépendance technique durable.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Tassin-la-Demi-Lune (69) et dans l'ouest de la Métropole de Lyon. Nous accompagnons en priorité les TPE puis les PME : professions libérales, cabinets de conseil et d'expertise, commerces, agences immobilières et PME de services. Audit, interventions et implémentation pour automatiser rendez-vous, devis, relances et gestion documentaire, avec des livrables documentés et sans dépendance technique durable.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Tassin-la-Demi-Lune (69) et dans l'ouest de la Métropole de Lyon. Nous accompagnons en priorité les TPE puis les PME : professions libérales, cabinets de conseil et d'expertise, commerces, agences immobilières et PME de services. Audit, interventions et implémentation pour automatiser rendez-vous, devis, relances et gestion documentaire, avec des livrables documentés et sans dépendance technique durable.",
   seoHook: "libéral, conseil & services",
   ecosystemFr:
-    "Tassin-la-Demi-Lune est une commune prisée de l'ouest lyonnais, à la fois résidentielle et tertiaire. Son tissu économique repose sur les professions libérales — santé, droit, expertise comptable — les cabinets de conseil, les agences immobilières et les commerces, complétés par de petites PME de services. Proche d'Écully et de son pôle d'enseignement et de sièges sociaux, elle bénéficie de la dynamique de la Métropole de Lyon tout en gardant une échelle de proximité. Axion-IA y adapte ses chantiers IA aux cabinets et PME de services qui cherchent à libérer du temps.",
+    "Tassin-la-Demi-Lune est une commune prisée de l'ouest lyonnais, à la fois résidentielle et tertiaire. Son tissu économique repose sur les professions libérales — santé, droit, expertise comptable — les cabinets de conseil, les agences immobilières et les commerces, complétés par de petites PME de services. Proche d'Écully et de son pôle d'enseignement et de sièges sociaux, elle bénéficie de la dynamique de la Métropole de Lyon tout en gardant une échelle de proximité. Axion-IA.com y adapte ses chantiers IA aux cabinets et PME de services qui cherchent à libérer du temps.",
   ecosystemEn:
-    "Tassin-la-Demi-Lune est une commune prisée de l'ouest lyonnais, à la fois résidentielle et tertiaire. Son tissu économique repose sur les professions libérales — santé, droit, expertise comptable — les cabinets de conseil, les agences immobilières et les commerces, complétés par de petites PME de services. Proche d'Écully et de son pôle d'enseignement et de sièges sociaux, elle bénéficie de la dynamique de la Métropole de Lyon tout en gardant une échelle de proximité. Axion-IA y adapte ses chantiers IA aux cabinets et PME de services qui cherchent à libérer du temps.",
+    "Tassin-la-Demi-Lune est une commune prisée de l'ouest lyonnais, à la fois résidentielle et tertiaire. Son tissu économique repose sur les professions libérales — santé, droit, expertise comptable — les cabinets de conseil, les agences immobilières et les commerces, complétés par de petites PME de services. Proche d'Écully et de son pôle d'enseignement et de sièges sociaux, elle bénéficie de la dynamique de la Métropole de Lyon tout en gardant une échelle de proximité. Axion-IA.com y adapte ses chantiers IA aux cabinets et PME de services qui cherchent à libérer du temps.",
   distancesFr:
     "Lyon centre à 15 min. Gare de Lyon Part-Dieu à 8 km (TGV Paris en 2h). Aéroport de Lyon-Saint-Exupéry à 35 km. Écully à 5 min, Charbonnières-les-Bains et le tramway T2 / liaison rail de l'ouest lyonnais à proximité directe.",
   distancesEn:
@@ -53,7 +53,7 @@ export const TASSIN_LA_DEMI_LUNE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Tassin-la-Demi-Lune des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, prise de rendez-vous en ligne, espace client, e-commerce multi-CMS, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour l'ouest lyonnais, où le tissu compte plus de 3 600 entreprises et près de 300 commerces : professions libérales — santé, droit, expertise comptable —, cabinets de conseil, agences immobilières et PME de services à l'échelle de proximité. Tassin appartient au Pôle économique Ouest du Grand Lyon (tertiaire à environ 86 %), à 15 min de Lyon, tout près du campus Lyon Ouest d'Écully et de la zone d'activités Techlid. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Tassin, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Tassin-la-Demi-Lune des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, prise de rendez-vous en ligne, espace client, e-commerce multi-CMS, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour l'ouest lyonnais, où le tissu compte plus de 3 600 entreprises et près de 300 commerces : professions libérales — santé, droit, expertise comptable —, cabinets de conseil, agences immobilières et PME de services à l'échelle de proximité. Tassin appartient au Pôle économique Ouest du Grand Lyon (tertiaire à environ 86 %), à 15 min de Lyon, tout près du campus Lyon Ouest d'Écully et de la zone d'activités Techlid. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Tassin, itérations à distance.",
         whyHere: [
           "Cœur de cible libéral et médical : pour les cabinets de santé, de droit et d'expertise comptable du quartier de la Demi-Lune et le long de l'avenue Charles-de-Gaulle, on greffe une prise de rendez-vous en ligne, un espace client sécurisé et un agent IA de premier contact qui qualifie les demandes hors horaires d'ouverture, sans refonte lourde de l'existant ni rupture de l'agenda en place.",
           "Densité de cabinets de conseil et d'agences immobilières : avec plus de 3 600 entreprises et 300 commerces, on livre des sites vitrines haut de gamme, des boutiques e-commerce (WordPress, Shopify, WooCommerce, PrestaShop, Magento) et des portails de mandats à recherche sémantique, calibrés pour la clientèle résidentielle exigeante de l'ouest lyonnais et de Sainte-Foy-lès-Lyon.",
@@ -110,7 +110,7 @@ export const TASSIN_LA_DEMI_LUNE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs et sièges de la Métropole de Lyon et de la zone Techlid : refonte de plateformes, design system, recherche sémantique d'entreprise et équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs et sièges de la Métropole de Lyon et de la zone Techlid : refonte de plateformes, design system, recherche sémantique d'entreprise et équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -136,10 +136,10 @@ export const TASSIN_LA_DEMI_LUNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, agenda, espace client et tunnel e-commerce compris. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. Solution documentée et transférable à tout prestataire de la Métropole de Lyon ou reprise en interne par vos équipes, sans dépendance technique durable envers Axion-IA.",
+          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, agenda, espace client et tunnel e-commerce compris. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. Solution documentée et transférable à tout prestataire de la Métropole de Lyon ou reprise en interne par vos équipes, sans dépendance technique durable envers Axion-IA.com.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Tassin-la-Demi-Lune des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, prise de rendez-vous en ligne, espace client, e-commerce multi-CMS, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour l'ouest lyonnais, où le tissu compte plus de 3 600 entreprises et près de 300 commerces : professions libérales — santé, droit, expertise comptable —, cabinets de conseil, agences immobilières et PME de services à l'échelle de proximité. Tassin appartient au Pôle économique Ouest du Grand Lyon (tertiaire à environ 86 %), à 15 min de Lyon, tout près du campus Lyon Ouest d'Écully et de la zone d'activités Techlid. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Tassin, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Tassin-la-Demi-Lune des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, prise de rendez-vous en ligne, espace client, e-commerce multi-CMS, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour l'ouest lyonnais, où le tissu compte plus de 3 600 entreprises et près de 300 commerces : professions libérales — santé, droit, expertise comptable —, cabinets de conseil, agences immobilières et PME de services à l'échelle de proximité. Tassin appartient au Pôle économique Ouest du Grand Lyon (tertiaire à environ 86 %), à 15 min de Lyon, tout près du campus Lyon Ouest d'Écully et de la zone d'activités Techlid. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Tassin, itérations à distance.",
         whyHere: [
           "Cœur de cible libéral et médical : pour les cabinets de santé, de droit et d'expertise comptable du quartier de la Demi-Lune et le long de l'avenue Charles-de-Gaulle, on greffe une prise de rendez-vous en ligne, un espace client sécurisé et un agent IA de premier contact qui qualifie les demandes hors horaires d'ouverture, sans refonte lourde de l'existant ni rupture de l'agenda en place.",
           "Densité de cabinets de conseil et d'agences immobilières : avec plus de 3 600 entreprises et 300 commerces, on livre des sites vitrines haut de gamme, des boutiques e-commerce (WordPress, Shopify, WooCommerce, PrestaShop, Magento) et des portails de mandats à recherche sémantique, calibrés pour la clientèle résidentielle exigeante de l'ouest lyonnais et de Sainte-Foy-lès-Lyon.",
@@ -196,7 +196,7 @@ export const TASSIN_LA_DEMI_LUNE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs et sièges de la Métropole de Lyon et de la zone Techlid : refonte de plateformes, design system, recherche sémantique d'entreprise et équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs et sièges de la Métropole de Lyon et de la zone Techlid : refonte de plateformes, design system, recherche sémantique d'entreprise et équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -222,15 +222,15 @@ export const TASSIN_LA_DEMI_LUNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, agenda, espace client et tunnel e-commerce compris. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. Solution documentée et transférable à tout prestataire de la Métropole de Lyon ou reprise en interne par vos équipes, sans dépendance technique durable envers Axion-IA.",
+          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, agenda, espace client et tunnel e-commerce compris. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. Solution documentée et transférable à tout prestataire de la Métropole de Lyon ou reprise en interne par vos équipes, sans dépendance technique durable envers Axion-IA.com.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Tassin-la-Demi-Lune ?",
-      a: "Oui. Axion-IA se déplace à Tassin-la-Demi-Lune et dans tout l'ouest lyonnais (Écully, Charbonnières-les-Bains, Sainte-Foy-lès-Lyon, Francheville). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Tassin-la-Demi-Lune ?",
+      a: "Oui. Axion-IA.com se déplace à Tassin-la-Demi-Lune et dans tout l'ouest lyonnais (Écully, Charbonnières-les-Bains, Sainte-Foy-lès-Lyon, Francheville). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les professions libérales de Tassin ?",

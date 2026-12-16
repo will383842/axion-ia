@@ -38,6 +38,7 @@ import { libelleIssueEnvoi } from "./libelle-issue-envoi";
 import { avecTexteLibre, envoyer, type EnvoiApporteur, type GabaritApporteur } from "./envois";
 import { urlDossier } from "./jeton";
 import { signalerErreurReseau } from "./signaler";
+import { programmerInvitationPageApresContresignature } from "./page-equipe-invitation";
 import { demanderAvisApresContresignature } from "@/server/reviews/a-la-contresignature";
 import { type ResultatRegistre } from "./annuaire";
 import { lireRegistreUneFois } from "./registre-une-fois";
@@ -78,6 +79,7 @@ import {
   type PreuveImmatriculation,
 } from "./preuve-immatriculation";
 import { retraitDe } from "./retrait";
+import { assurerCodeCarte } from "./carte-code";
 import { invitationAutoActive } from "./page-equipe-invitation";
 import { CLAUSE_PAGE_EQUIPE_EN_VIGUEUR } from "./page-equipe-regles";
 
@@ -724,6 +726,19 @@ export async function appliquerDecision(
           "La contresignature n'a pas pu être enregistrée : rien n'est parti. Réessayez dans un instant.",
       };
     }
+    // La mention « depuis <mois année> » de la fiche publique naît ici : on la revalide (fail-soft, jamais bloquant).
+    try {
+      const membre = await prisma.teamMember.findUnique({
+        where: { apporteurReseauId: apporteurId },
+        select: { slug: true },
+      });
+      if (membre?.slug) {
+        const { revalidatePath } = await import("next/cache");
+        revalidatePath(`/fr/equipe/${membre.slug}`);
+      }
+    } catch (err) {
+      signalerErreurReseau("contresignature : revalidation de la fiche", err);
+    }
     // Voie preuve : aucune comparaison de nom n'a eu lieu, pas de trace « ne_correspond_pas »
     // (la trace contresignature_preuve ci-dessous porte la voie).
     if (prep.alerteNom && !prep.preuve) {
@@ -819,6 +834,20 @@ export async function appliquerDecision(
       await demanderAvisApresContresignature(apporteurId, maintenant);
     } catch (err) {
       signalerErreurReseau("contresignature : demande d'avis", err);
+    }
+    // Code de la carte de visite : créé tout de suite, sans condition de l'interrupteur (le passage quotidien
+    // ne le fait que s'il est allumé). Résultat ignoré, jamais bloquant : le passage quotidien rattrape.
+    try {
+      await assurerCodeCarte(apporteurId);
+    } catch (err) {
+      signalerErreurReseau("contresignature : code de carte", err);
+    }
+    // Invitation à créer sa page : différée de 15 minutes, même interrupteur que le filet quotidien
+    // (`equipe.invitation_auto`). Jamais bloquante ; un échec est rattrapé par le passage quotidien.
+    try {
+      await programmerInvitationPageApresContresignature(apporteurId, maintenant);
+    } catch (err) {
+      signalerErreurReseau("contresignature : invitation à créer sa page", err);
     }
     return {
       ok: true,

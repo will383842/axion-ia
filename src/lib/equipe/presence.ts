@@ -8,7 +8,7 @@
  */
 import { REGIONS } from "@/content/regions";
 import { getVillesCitablesMaillage } from "@/content/villes/core";
-import { localiserDansDepartement } from "./departements";
+import { libelleLieuComplet, localiserDansDepartement } from "./departements";
 
 /** Nombre maximal de villes affichées (pas de liste géante). */
 export const NOMBRE_VILLES_PRESENCE = 12;
@@ -56,7 +56,11 @@ export function phraseLieu(
   lieu: { ville?: string | null | undefined; departement?: string | null | undefined },
 ): string | null {
   const ville = villeAffichable(lieu.ville);
-  if (ville) return `${prenom} travaille depuis ${ville} et intervient partout en France.`;
+  // Ville + département + région (« Nantes, Loire-Atlantique (44), Pays de la Loire ») ; jamais la rue.
+  if (ville) {
+    const libelle = libelleLieuComplet(ville, codeDepartementConnu(lieu.departement));
+    return `${prenom} travaille depuis ${libelle} et intervient partout en France.`;
+  }
   // Le NOM du département, jamais son numéro ; un code inconnu n'est pas deviné.
   const endroit = localiserDansDepartement(codeDepartementConnu(lieu.departement));
   if (endroit) return `${prenom} travaille ${endroit} et intervient partout en France.`;

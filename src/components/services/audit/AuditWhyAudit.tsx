@@ -2,10 +2,10 @@
  * AuditWhyAudit — « Pourquoi commencer par un audit », en contraste visuel.
  *
  * Refonte 2026-05-31 (Will) — message : foncer sans diagnostic coûte cher ;
- * l'audit Axion-IA transforme le flou en plan rentable. Posture assumée de
+ * l'audit Axion-IA.com transforme le flou en plan rentable. Posture assumée de
  * approche rigoureuse. Rendu très visuel : bande de preuves, opposition
- * « foncer tête baissée » ❌ vs « la méthode Axion-IA » ✅ (carte mise en
- * avant), claim de leadership. Écriture propre à Axion-IA (pas de paraphrase
+ * « foncer tête baissée » ❌ vs « la méthode Axion-IA.com » ✅ (carte mise en
+ * avant), claim de leadership. Écriture propre à Axion-IA.com (pas de paraphrase
  * du marché).
  *
  * Server Component pur, zéro JS (budget Web Vitals). FR canonique — EN =
@@ -48,7 +48,7 @@ export function AuditWhyAudit({ isFr }: AuditWhyAuditProps): ReactNode {
     { icon: Workflow, label: isFr ? "Du diagnostic à l'exécution" : "From diagnosis to delivery" },
   ];
 
-  // « Foncer tête baissée » — le coût de l'impasse (voix Axion-IA).
+  // « Foncer tête baissée » — le coût de l'impasse (voix Axion-IA.com).
   const risks: ReadonlyArray<Pick<Row, "title" | "sub">> = [
     {
       title: isFr ? "Des mois de bricolage" : "Months of tinkering",
@@ -70,7 +70,7 @@ export function AuditWhyAudit({ isFr }: AuditWhyAuditProps): ReactNode {
     },
   ];
 
-  // « La méthode Axion-IA » — ce qu'on verrouille (voix Axion-IA, pas le
+  // « La méthode Axion-IA.com » — ce qu'on verrouille (voix Axion-IA.com, pas le
   // découpage du marché).
   const wins: ReadonlyArray<Row> = [
     {
@@ -194,7 +194,7 @@ export function AuditWhyAudit({ isFr }: AuditWhyAuditProps): ReactNode {
         })}
       </ul>
 
-      {/* Opposition visuelle — « foncer » ❌ vs « Axion-IA » ✅ */}
+      {/* Opposition visuelle — « foncer » ❌ vs « Axion-IA.com » ✅ */}
       <div className="relative mx-auto grid max-w-4xl gap-5 lg:grid-cols-2 lg:gap-6">
         {/* Badge VS centré (desktop) */}
         <div
@@ -233,7 +233,7 @@ export function AuditWhyAudit({ isFr }: AuditWhyAuditProps): ReactNode {
           </ul>
         </div>
 
-        {/* Colonne CHAUDE — la méthode Axion-IA (mise en avant) */}
+        {/* Colonne CHAUDE — la méthode Axion-IA.com (mise en avant) */}
         <div className="border-terracotta bg-paper shadow-card relative rounded-3xl border-2 p-5 sm:p-6">
           <span className="bg-terracotta text-mocha-fg absolute -top-3 right-6 rounded-full px-3 py-1 text-[11px] font-bold tracking-[0.14em] uppercase">
             {isFr ? "La méthode Axion-IA.com" : "The Axion-IA.com method"}

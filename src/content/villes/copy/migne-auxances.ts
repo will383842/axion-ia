@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MIGNE_AUXANCES_COPY: VilleCopy = {
   pitchFr:
-    "Migné-Auxances (86), commune de l'agglomération de Poitiers nord-ouest en Vienne, est une commune résidentielle dynamique du Grand Poitiers. Tissu TPE artisans, commerces de proximité, PME tertiaires/services, professions libérales, exploitations agricoles (grandes cultures, maraîchage) et associations. Axion-IA y conduit ses missions auprès des entreprises locales du nord-ouest de l'agglomération poitevine.",
+    "Migné-Auxances (86), commune de l'agglomération de Poitiers nord-ouest en Vienne, est une commune résidentielle dynamique du Grand Poitiers. Tissu TPE artisans, commerces de proximité, PME tertiaires/services, professions libérales, exploitations agricoles (grandes cultures, maraîchage) et associations. Axion-IA.com y conduit ses missions auprès des entreprises locales du nord-ouest de l'agglomération poitevine.",
   pitchEn:
-    "Migné-Auxances (86), commune de l'agglomération de Poitiers nord-ouest en Vienne, est une commune résidentielle dynamique du Grand Poitiers. Tissu TPE artisans, commerces de proximité, PME tertiaires/services, professions libérales, exploitations agricoles (grandes cultures, maraîchage) et associations. Axion-IA y conduit ses missions auprès des entreprises locales du nord-ouest de l'agglomération poitevine.",
+    "Migné-Auxances (86), commune de l'agglomération de Poitiers nord-ouest en Vienne, est une commune résidentielle dynamique du Grand Poitiers. Tissu TPE artisans, commerces de proximité, PME tertiaires/services, professions libérales, exploitations agricoles (grandes cultures, maraîchage) et associations. Axion-IA.com y conduit ses missions auprès des entreprises locales du nord-ouest de l'agglomération poitevine.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Migné-Auxances (86). Nous accompagnons tous types d'activités : TPE artisans, commerçants de proximité, PME tertiaires, professions libérales (santé, droit), exploitants agricoles, services aux entreprises et associations du Grand Poitiers nord-ouest.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Migné-Auxances (86). Nous accompagnons tous types d'activités : TPE artisans, commerçants de proximité, PME tertiaires, professions libérales (santé, droit), exploitants agricoles, services aux entreprises et associations du Grand Poitiers nord-ouest.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Migné-Auxances (86). Nous accompagnons tous types d'activités : TPE artisans, commerçants de proximité, PME tertiaires, professions libérales (santé, droit), exploitants agricoles, services aux entreprises et associations du Grand Poitiers nord-ouest.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Migné-Auxances (86). Nous accompagnons tous types d'activités : TPE artisans, commerçants de proximité, PME tertiaires, professions libérales (santé, droit), exploitants agricoles, services aux entreprises et associations du Grand Poitiers nord-ouest.",
   seoHook: "artisanat services & tertiaires services",
   ecosystemFr:
     "Migné-Auxances est une commune résidentielle dynamique du nord-ouest de l'agglomération Grand Poitiers. Tissu économique périurbain diversifié : TPE artisans, commerces de proximité, PME tertiaires/services, professions libérales (santé, droit, gestion), exploitations agricoles (grandes cultures, maraîchage vallée de l'Auxance), associations culturelles et sportives.",
@@ -48,7 +48,7 @@ export const MIGNE_AUXANCES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Migné-Auxances et Grand Poitiers ?",
+      q: "Axion-IA.com intervient-il à Migné-Auxances et Grand Poitiers ?",
       a: "Oui. Nous intervenons à Migné-Auxances et dans toute l'agglomération Grand Poitiers (Poitiers centre, Buxerolles, Neuville-de-Poitou, Biard).",
     },
     {
@@ -64,7 +64,7 @@ export const MIGNE_AUXANCES_COPY: VilleCopy = {
       a: "Pour les TPE artisans et commerçants à Migné-Auxances, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation pratique, coaching 1-to-1. Cas typiques : automatisation devis, gestion stocks, agents IA prise de RDV, marketing digital local.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Migné-Auxances ?",
+      q: "Comment se déroule une mission Axion-IA.com à Migné-Auxances ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

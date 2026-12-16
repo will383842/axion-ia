@@ -8,6 +8,8 @@
 // Track 2 migration (juin 2026) : table `.admin-table` → <AdminTable>,
 // statut Actif → <AdminBadge>.
 
+import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
+import { FormulaireAction } from "@/components/admin/content-gen/FormulaireAction";
 import Link from "next/link";
 import {
   AdminPageShell,
@@ -42,7 +44,7 @@ export async function RssListV2({ adminPrefix }: Props): Promise<React.ReactElem
 
   async function doRemove(formData: FormData) {
     "use server";
-    await removeRssSourceFromDb(String(formData.get("id") ?? ""));
+    return removeRssSourceFromDb(String(formData.get("id") ?? ""));
   }
 
   const columns: ReadonlyArray<AdminTableColumn<RssSourceRow>> = [
@@ -121,12 +123,15 @@ export async function RssListV2({ adminPrefix }: Props): Promise<React.ReactElem
               >
                 Éditer
               </Link>
-              <form action={doRemove}>
+              <FormulaireAction action={doRemove}>
                 <input type="hidden" name="id" value={s.id} />
-                <button type="submit" className="admin-button-ghost admin-button-ghost-danger">
+                <ConfirmSubmitButton
+                  className="admin-button-ghost admin-button-ghost-danger"
+                  confirmMessage={`Retirer la source « ${s.name} » ? Cette action est irréversible.`}
+                >
                   Retirer
-                </button>
-              </form>
+                </ConfirmSubmitButton>
+              </FormulaireAction>
             </div>
           )}
         />

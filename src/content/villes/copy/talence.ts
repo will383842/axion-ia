@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const TALENCE_COPY: VilleCopy = {
   pitchFr:
-    "Talence (33), 46 338 habitants, commune limitrophe sud de Bordeaux dans le premier anneau métropolitain. Densité élevée (5 549 hab/km²), tissu tertiaire dominant à plus de 90 %, peu d'industrie. Pôle universitaire majeur : Université de Bordeaux, KEDGE Business School, ENSEIRB-MATMECA, Arts et Métiers ParisTech. Desservie par le tramway B et la gare de Talence-Médoquine (rouverte septembre 2025). Axion-IA accompagne TPE, PME de services, professions libérales et structures de l'écosystème enseignement-recherche.",
+    "Talence (33), 46 338 habitants, commune limitrophe sud de Bordeaux dans le premier anneau métropolitain. Densité élevée (5 549 hab/km²), tissu tertiaire dominant à plus de 90 %, peu d'industrie. Pôle universitaire majeur : Université de Bordeaux, KEDGE Business School, ENSEIRB-MATMECA, Arts et Métiers ParisTech. Desservie par le tramway B et la gare de Talence-Médoquine (rouverte septembre 2025). Axion-IA.com accompagne TPE, PME de services, professions libérales et structures de l'écosystème enseignement-recherche.",
   pitchEn:
-    "Talence (33), 46 338 habitants, commune limitrophe sud de Bordeaux dans le premier anneau métropolitain. Densité élevée (5 549 hab/km²), tissu tertiaire dominant à plus de 90 %, peu d'industrie. Pôle universitaire majeur : Université de Bordeaux, KEDGE Business School, ENSEIRB-MATMECA, Arts et Métiers ParisTech. Desservie par le tramway B et la gare de Talence-Médoquine (rouverte septembre 2025). Axion-IA accompagne TPE, PME de services, professions libérales et structures de l'écosystème enseignement-recherche.",
+    "Talence (33), 46 338 habitants, commune limitrophe sud de Bordeaux dans le premier anneau métropolitain. Densité élevée (5 549 hab/km²), tissu tertiaire dominant à plus de 90 %, peu d'industrie. Pôle universitaire majeur : Université de Bordeaux, KEDGE Business School, ENSEIRB-MATMECA, Arts et Métiers ParisTech. Desservie par le tramway B et la gare de Talence-Médoquine (rouverte septembre 2025). Axion-IA.com accompagne TPE, PME de services, professions libérales et structures de l'écosystème enseignement-recherche.",
   directAnswerFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, intervient à Talence (Gironde, Bordeaux Métropole) auprès des TPE, PME de services tertiaires, professions libérales, artisans et structures liées au pôle universitaire. Audit sur place {{price:audit-flash|flat}}, interventions sur site, implémentation IA code custom et coaching 1-to-1 dirigeants. Nous intervenons partout en France, sur place ou à distance. Code custom, pas de no-code, conformité RGPD intégrée.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, intervient à Talence (Gironde, Bordeaux Métropole) auprès des TPE, PME de services tertiaires, professions libérales, artisans et structures liées au pôle universitaire. Audit sur place {{price:audit-flash|flat}}, interventions sur site, implémentation IA code custom et coaching 1-to-1 dirigeants. Nous intervenons partout en France, sur place ou à distance. Code custom, pas de no-code, conformité RGPD intégrée.",
   directAnswerEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, intervient à Talence (Gironde, Bordeaux Métropole) auprès des TPE, PME de services tertiaires, professions libérales, artisans et structures liées au pôle universitaire. Audit sur place {{price:audit-flash|flat}}, interventions sur site, implémentation IA code custom et coaching 1-to-1 dirigeants. Nous intervenons partout en France, sur place ou à distance. Code custom, pas de no-code, conformité RGPD intégrée.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, intervient à Talence (Gironde, Bordeaux Métropole) auprès des TPE, PME de services tertiaires, professions libérales, artisans et structures liées au pôle universitaire. Audit sur place {{price:audit-flash|flat}}, interventions sur site, implémentation IA code custom et coaching 1-to-1 dirigeants. Nous intervenons partout en France, sur place ou à distance. Code custom, pas de no-code, conformité RGPD intégrée.",
   seoHook: "tertiaire universitaire & professions libérales",
   ecosystemFr:
     "Talence est intégrée à Bordeaux Métropole et constitue un pôle universitaire majeur de Nouvelle-Aquitaine. Le tissu économique est tertiaire à plus de 90 % de la population active : services aux entreprises, professions libérales (santé, juridique, conseil), commerces de proximité, restauration étudiante. Présence forte de l'enseignement supérieur (Université de Bordeaux campus sciences, KEDGE, ENSEIRB-MATMECA, Arts et Métiers ParisTech) qui structure un écosystème R&D, ingénierie et services. Industrie marginale, agriculture quasi-inexistante.",
@@ -50,7 +50,7 @@ export const TALENCE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit des sites web et des plateformes SaaS augmentées par l'IA à Talence (33), première couronne sud de Bordeaux et campus scientifique majeur de Nouvelle-Aquitaine. Nous intervenons auprès des start-up issues de la recherche du domaine du Haut-Carré, des spin-offs accompagnées par la Talence Pépinière et TISD, des laboratoires du campus Peixotto (LaBRI, IMS, ISM) et des professions libérales du quartier Médoquine. Plateformes IA-native — chatbot RAG, recherche sémantique, agents conversationnels —, sites vitrines et boutiques e-commerce multi-CMS, le tout en code custom, hébergé en Union européenne et conforme RGPD.",
+        hero: "Axion-IA.com conçoit des sites web et des plateformes SaaS augmentées par l'IA à Talence (33), première couronne sud de Bordeaux et campus scientifique majeur de Nouvelle-Aquitaine. Nous intervenons auprès des start-up issues de la recherche du domaine du Haut-Carré, des spin-offs accompagnées par la Talence Pépinière et TISD, des laboratoires du campus Peixotto (LaBRI, IMS, ISM) et des professions libérales du quartier Médoquine. Plateformes IA-native — chatbot RAG, recherche sémantique, agents conversationnels —, sites vitrines et boutiques e-commerce multi-CMS, le tout en code custom, hébergé en Union européenne et conforme RGPD.",
         whyHere: [
           "Talence n'est pas une ville de sièges tertiaires : c'est un campus scientifique (Université de Bordeaux Peixotto/Bordes, Bordeaux INP/ENSEIRB-MATMECA, ENSC, Arts et Métiers, Bordeaux Sciences Agro, KEDGE). Notre cœur de cible local = les spin-offs deeptech qui ont besoin d'un produit web crédible pour lever et vendre.",
           "Le domaine du Haut-Carré héberge des start-up issues de la recherche, et SATT Aquitaine (Aquitaine Science Transfert) valorise les brevets du site : ces porteurs de projet ont des briques IA à transformer en SaaS exploitable, pas en démo de labo.",
@@ -107,7 +107,7 @@ export const TALENCE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit multi-plateforme",
             detail:
-              "Pour les structures de l'écosystème campus (laboratoires, établissements, groupes partenaires de l'Inria Bordeaux) : portfolio de plateformes, gouvernance IA, équipe Axion-IA dédiée.",
+              "Pour les structures de l'écosystème campus (laboratoires, établissements, groupes partenaires de l'Inria Bordeaux) : portfolio de plateformes, gouvernance IA, équipe Axion-IA.com dédiée.",
           },
         ],
         faq: [
@@ -136,7 +136,7 @@ export const TALENCE_COPY: VilleCopy = {
           "Code custom et plateforme entièrement reprenables : vous récupérez le code source, les modèles et les accès, sans verrou éditeur ni dépendance contractuelle — repris en interne ou par tout intégrateur de la French Tech Bordeaux. Hébergement en Union européenne par défaut, conformité RGPD et AI Act intégrée dès la conception, DPA fourni. Web Vitals optimisés (performance mobile, accessibilité). Devis à partir de 24 à 48 h selon la complexité, périmètre et livrables définis avant signature.",
       },
       en: {
-        hero: "Axion-IA designs websites and AI-augmented SaaS platforms in Talence (33), the southern inner ring of Bordeaux and a major scientific campus of Nouvelle-Aquitaine. We work with research spin-offs from the Haut-Carré domain, start-ups supported by the Talence Pépinière incubator and TISD, the laboratories of the Peixotto campus (LaBRI, IMS, ISM) and the healthcare professionals of the Médoquine district. AI-native platforms — RAG chatbots, semantic search, conversational agents —, showcase sites and multi-CMS e-commerce stores, all in custom code, hosted in the European Union and GDPR-compliant.",
+        hero: "Axion-IA.com designs websites and AI-augmented SaaS platforms in Talence (33), the southern inner ring of Bordeaux and a major scientific campus of Nouvelle-Aquitaine. We work with research spin-offs from the Haut-Carré domain, start-ups supported by the Talence Pépinière incubator and TISD, the laboratories of the Peixotto campus (LaBRI, IMS, ISM) and the healthcare professionals of the Médoquine district. AI-native platforms — RAG chatbots, semantic search, conversational agents —, showcase sites and multi-CMS e-commerce stores, all in custom code, hosted in the European Union and GDPR-compliant.",
         whyHere: [
           "Talence is not a city of corporate HQs: it is a scientific campus (Université de Bordeaux Peixotto/Bordes, Bordeaux INP/ENSEIRB-MATMECA, ENSC, Arts et Métiers, Bordeaux Sciences Agro, KEDGE). Our core local target = deeptech spin-offs that need a credible web product to raise funds and sell.",
           "The Haut-Carré domain hosts research-born start-ups, and SATT Aquitaine (Aquitaine Science Transfert) commercialises the site's patents: these founders have AI building blocks to turn into usable SaaS, not lab demos.",
@@ -193,7 +193,7 @@ export const TALENCE_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-platform product program",
             detail:
-              "For campus ecosystem structures (laboratories, institutions, Inria Bordeaux partner groups): a portfolio of platforms, AI governance, a dedicated Axion-IA team.",
+              "For campus ecosystem structures (laboratories, institutions, Inria Bordeaux partner groups): a portfolio of platforms, AI governance, a dedicated Axion-IA.com team.",
           },
         ],
         faq: [
@@ -215,7 +215,7 @@ export const TALENCE_COPY: VilleCopy = {
           },
           {
             q: "Do you work beyond Talence, across South Bordeaux?",
-            a: "Yes. Axion-IA works anywhere in France, on site or remotely, including across South Bordeaux — Talence, Pessac, Gradignan, Bègles and beyond.",
+            a: "Yes. Axion-IA.com works anywhere in France, on site or remotely, including across South Bordeaux — Talence, Pessac, Gradignan, Bègles and beyond.",
           },
         ],
         guarantees:
@@ -230,7 +230,7 @@ export const TALENCE_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}} (4 h sur site, livré sous 5 jours ouvrés), interventions sur site à partir de {{price:intervention-4h|flat}} la demi-journée, coaching 1-to-1 dirigeant à partir de {{price:intervention-dirigeants|flat}}. Tarifs publics consultables.",
     },
     {
-      q: "Axion-IA intervient-il à Talence ?",
+      q: "Axion-IA.com intervient-il à Talence ?",
       a: "Oui. Nous intervenons partout en France, sur place ou à distance. Délai d'intervention sous 5 jours ouvrés.",
     },
     {
@@ -242,7 +242,7 @@ export const TALENCE_COPY: VilleCopy = {
       a: "Oui, secteur cœur du tissu local. Cas IA fréquents : automatisation prise de RDV, classification dossiers patient/client, génération comptes-rendus, agents IA réponse, optimisation facturation. Code custom, intégration outils métier.",
     },
     {
-      q: "Comment Axion-IA garantit-il la conformité RGPD à Talence ?",
+      q: "Comment Axion-IA.com garantit-il la conformité RGPD à Talence ?",
       a: "Conformité RGPD intégrée dès la conception : hébergement UE, anonymisation, registre des traitements, DPA fourni. Code custom auditable, pas de dépendance SaaS US opaque. Conforme AI Act EU 2026.",
     },
     {

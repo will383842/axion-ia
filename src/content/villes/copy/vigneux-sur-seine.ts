@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VIGNEUX_SUR_SEINE_COPY: VilleCopy = {
   pitchFr:
-    "À Vigneux-sur-Seine (91), commune des bords de Seine de l'Essonne, proche d'Orly et dotée de zones d'activité logistiques, Axion-IA accompagne les TPE et PME locales. Entrepôts et prestataires logistiques, PME de transport, artisans du bâtiment, commerces de proximité, restauration et professions libérales : nous concevons des usages IA concrets pour automatiser devis, tournées et reporting et libérer du temps aux dirigeants.",
+    "À Vigneux-sur-Seine (91), commune des bords de Seine de l'Essonne, proche d'Orly et dotée de zones d'activité logistiques, Axion-IA.com accompagne les TPE et PME locales. Entrepôts et prestataires logistiques, PME de transport, artisans du bâtiment, commerces de proximité, restauration et professions libérales : nous concevons des usages IA concrets pour automatiser devis, tournées et reporting et libérer du temps aux dirigeants.",
   pitchEn:
-    "À Vigneux-sur-Seine (91), commune des bords de Seine de l'Essonne, proche d'Orly et dotée de zones d'activité logistiques, Axion-IA accompagne les TPE et PME locales. Entrepôts et prestataires logistiques, PME de transport, artisans du bâtiment, commerces de proximité, restauration et professions libérales : nous concevons des usages IA concrets pour automatiser devis, tournées et reporting et libérer du temps aux dirigeants.",
+    "À Vigneux-sur-Seine (91), commune des bords de Seine de l'Essonne, proche d'Orly et dotée de zones d'activité logistiques, Axion-IA.com accompagne les TPE et PME locales. Entrepôts et prestataires logistiques, PME de transport, artisans du bâtiment, commerces de proximité, restauration et professions libérales : nous concevons des usages IA concrets pour automatiser devis, tournées et reporting et libérer du temps aux dirigeants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vigneux-sur-Seine (Essonne) auprès des TPE et PME, en priorité les très petites entreprises, puis les PME. Nous accompagnons les prestataires logistiques et de transport des zones d'activité, les artisans du bâtiment, les commerces de proximité et les professions libérales de cette commune des bords de Seine proche d'Orly. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vigneux-sur-Seine (Essonne) auprès des TPE et PME, en priorité les très petites entreprises, puis les PME. Nous accompagnons les prestataires logistiques et de transport des zones d'activité, les artisans du bâtiment, les commerces de proximité et les professions libérales de cette commune des bords de Seine proche d'Orly. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vigneux-sur-Seine (Essonne) auprès des TPE et PME, en priorité les très petites entreprises, puis les PME. Nous accompagnons les prestataires logistiques et de transport des zones d'activité, les artisans du bâtiment, les commerces de proximité et les professions libérales de cette commune des bords de Seine proche d'Orly. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vigneux-sur-Seine (Essonne) auprès des TPE et PME, en priorité les très petites entreprises, puis les PME. Nous accompagnons les prestataires logistiques et de transport des zones d'activité, les artisans du bâtiment, les commerces de proximité et les professions libérales de cette commune des bords de Seine proche d'Orly. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
   seoHook: "logistique & commerce de proximité",
   ecosystemFr:
     "Vigneux-sur-Seine est une commune résidentielle de l'Essonne installée sur les bords de Seine, à quelques minutes d'Orly. Son économie s'appuie sur des zones d'activité logistiques et un tissu de TPE et PME de proximité : prestataires logistiques, transporteurs, artisans du bâtiment, commerces et professions libérales. La desserte par le RER D et la proximité immédiate de l'aéroport favorisent les flux de marchandises. Ce maillage de petites structures trouve dans l'IA un levier concret pour optimiser tournées, devis et gestion administrative au quotidien.",
@@ -53,7 +53,7 @@ export const VIGNEUX_SUR_SEINE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Vigneux-sur-Seine (91270), commune des bords de Seine de l'agglomération Val d'Yerres Val de Seine, le tissu économique est fait de TPE et PME de proximité : artisans et entreprises du bâtiment, transport et logistique des zones d'activité du Bac d'Ablon et du Clos de la Régale, commerces, restauration et professions libérales, sur fond de renouvellement urbain de la Croix-Blanche et d'une économie de loisirs autour de l'Île du Port-aux-Cerises. Axion-IA conçoit pour ces structures des sites web et plateformes SaaS augmentés par l'IA — devis intelligents, prise de rendez-vous, suivi de commande, e-commerce — hébergés en Union européenne, conformes RGPD, sans verrou éditeur.",
+        hero: "À Vigneux-sur-Seine (91270), commune des bords de Seine de l'agglomération Val d'Yerres Val de Seine, le tissu économique est fait de TPE et PME de proximité : artisans et entreprises du bâtiment, transport et logistique des zones d'activité du Bac d'Ablon et du Clos de la Régale, commerces, restauration et professions libérales, sur fond de renouvellement urbain de la Croix-Blanche et d'une économie de loisirs autour de l'Île du Port-aux-Cerises. Axion-IA.com conçoit pour ces structures des sites web et plateformes SaaS augmentés par l'IA — devis intelligents, prise de rendez-vous, suivi de commande, e-commerce — hébergés en Union européenne, conformes RGPD, sans verrou éditeur.",
         whyHere: [
           "Le tissu de Vigneux est dominé par les TPE/PME de proximité — artisans du bâtiment, transporteurs et prestataires logistiques des ZA du Bac d'Ablon et du Clos de la Régale, commerces et restauration : nous construisons des sites vitrines et e-commerce avec demande de devis intelligente et prise de rendez-vous, calibrés pour des équipes réduites.",
           "Le renouvellement urbain de la Croix-Blanche (opération ANRU pilotée par l'agglomération Val d'Yerres Val de Seine, création/réhabilitation d'environ 400 logements, commerces et place végétalisée à l'horizon 2031) recompose l'offre commerciale locale : nous outillons commerçants et services pour exister en ligne face à cette nouvelle centralité.",
@@ -116,7 +116,7 @@ export const VIGNEUX_SUR_SEINE_COPY: VilleCopy = {
         faq: [
           {
             q: "Réalisez-vous des sites web et e-commerce à Vigneux-sur-Seine et dans le Val d'Yerres Val de Seine ?",
-            a: "Oui. Axion-IA conçoit sites vitrines, boutiques e-commerce et plateformes SaaS augmentées par l'IA pour les TPE et PME de Vigneux-sur-Seine et des communes voisines de l'agglomération Val d'Yerres Val de Seine. Axion IA intervient partout en France, sur site (atelier, boutique, entrepôt des ZA du Bac d'Ablon ou du Clos de la Régale) ou à distance.",
+            a: "Oui. Axion-IA.com conçoit sites vitrines, boutiques e-commerce et plateformes SaaS augmentées par l'IA pour les TPE et PME de Vigneux-sur-Seine et des communes voisines de l'agglomération Val d'Yerres Val de Seine. Axion IA intervient partout en France, sur site (atelier, boutique, entrepôt des ZA du Bac d'Ablon ou du Clos de la Régale) ou à distance.",
           },
           {
             q: "Travaillez-vous avec les artisans et les acteurs du bâtiment de Vigneux ?",
@@ -139,12 +139,12 @@ export const VIGNEUX_SUR_SEINE_COPY: VilleCopy = {
           "Hébergement en Union européenne par défaut et conformité RGPD sur l'ensemble des sites et plateformes livrés. Devis transmis à partir de 24-48 h selon la complexité, périmètre clair avant signature. Aucun verrou éditeur : le code, les contenus et les données restent intégralement les vôtres, repris par votre équipe ou tout prestataire après formation. Nous revendiquons une couverture complète — UX/UI, mobile, e-commerce multi-CMS et briques IA — adaptée au tissu de proximité de Vigneux-sur-Seine.",
       },
       en: {
-        hero: "In Vigneux-sur-Seine (91270), a Seine-side town of the Val d'Yerres Val de Seine agglomeration, the local economy is built on small and mid-sized local businesses: building-trade craftspeople, transport and logistics firms in the Bac d'Ablon and Clos de la Régale business zones, shops, restaurants and professional services — set against the Croix-Blanche urban-renewal programme and a leisure economy centred on the Port-aux-Cerises lakeside park. Axion-IA designs AI-augmented websites and SaaS platforms for these businesses — smart quotes, online booking, order tracking, e-commerce — hosted in the European Union, GDPR-compliant, with no vendor lock-in.",
+        hero: "In Vigneux-sur-Seine (91270), a Seine-side town of the Val d'Yerres Val de Seine agglomeration, the local economy is built on small and mid-sized local businesses: building-trade craftspeople, transport and logistics firms in the Bac d'Ablon and Clos de la Régale business zones, shops, restaurants and professional services — set against the Croix-Blanche urban-renewal programme and a leisure economy centred on the Port-aux-Cerises lakeside park. Axion-IA.com designs AI-augmented websites and SaaS platforms for these businesses — smart quotes, online booking, order tracking, e-commerce — hosted in the European Union, GDPR-compliant, with no vendor lock-in.",
         whyHere: [
           "Vigneux's fabric is dominated by local micro and small businesses — building-trade craftspeople, carriers and logistics providers in the Bac d'Ablon and Clos de la Régale zones, shops and restaurants: we build showcase and e-commerce sites with smart quote requests and online booking, calibrated for small teams.",
           "The Croix-Blanche urban renewal (an ANRU operation led by the Val d'Yerres Val de Seine agglomeration, creating or refurbishing around 400 homes plus shops and a planted square by 2031) is reshaping the local retail offer: we equip shopkeepers and services to stand out online against this new centrality.",
           "The river-leisure economy — the Port-aux-Cerises lakeside park (over a million visitors a year, a 128-berth marina) and Port Premier on the Seine darse — drives needs for online booking, ticketing and seasonality management that we integrate natively.",
-          "Logistics and service flows are part of Vigneux's economy: Axion-IA works anywhere in France, on site or remotely, including in Vigneux-sur-Seine. We design order-tracking platforms, route-planning tools and client portals for transport SMEs and business-services firms.",
+          "Logistics and service flows are part of Vigneux's economy: Axion-IA.com works anywhere in France, on site or remotely, including in Vigneux-sur-Seine. We design order-tracking platforms, route-planning tools and client portals for transport SMEs and business-services firms.",
         ],
         methodology: [
           {
@@ -202,7 +202,7 @@ export const VIGNEUX_SUR_SEINE_COPY: VilleCopy = {
         faq: [
           {
             q: "Do you build websites and e-commerce in Vigneux-sur-Seine and the Val d'Yerres Val de Seine?",
-            a: "Yes. Axion-IA designs showcase sites, e-commerce stores and AI-augmented SaaS platforms for small and mid-sized businesses in Vigneux-sur-Seine and the neighbouring communes of the Val d'Yerres Val de Seine agglomeration. Axion-IA works anywhere in France, on site (workshop, shop, warehouse in the Bac d'Ablon or Clos de la Régale zones) or remotely.",
+            a: "Yes. Axion-IA.com designs showcase sites, e-commerce stores and AI-augmented SaaS platforms for small and mid-sized businesses in Vigneux-sur-Seine and the neighbouring communes of the Val d'Yerres Val de Seine agglomeration. Axion-IA.com works anywhere in France, on site (workshop, shop, warehouse in the Bac d'Ablon or Clos de la Régale zones) or remotely.",
           },
           {
             q: "Do you work with Vigneux building-trade craftspeople and contractors?",
@@ -229,8 +229,8 @@ export const VIGNEUX_SUR_SEINE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Vigneux-sur-Seine et en Essonne ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Vigneux-sur-Seine et du nord de l'Essonne. Nous intervenons sur site ou en visio selon vos besoins.",
+      q: "Axion-IA.com intervient-il à Vigneux-sur-Seine et en Essonne ?",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME de Vigneux-sur-Seine et du nord de l'Essonne. Nous intervenons sur site ou en visio selon vos besoins.",
     },
     {
       q: "Travaillez-vous avec les prestataires logistiques et transporteurs de Vigneux ?",

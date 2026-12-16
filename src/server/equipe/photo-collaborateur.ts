@@ -23,6 +23,7 @@ import sharp from "sharp";
 import { prisma } from "@/lib/prisma";
 import { TEAM_CONSENT_VERSION_COURANTE } from "@/lib/equipe/donnees";
 import { NOTE_PREUVE_MIN, idSchema } from "@/lib/equipe/console/schemas";
+import { textesLibresContiennentFamille } from "@/lib/equipe/regles";
 import { getCvStorageBasePath } from "@/server/careers/cv-storage";
 import { getReviewMediaBasePath } from "@/server/reviews/photo-storage";
 import {
@@ -33,6 +34,7 @@ import {
   jetonDeUrl,
   nomDisque,
   purgerVariantesDuJeton,
+  xmpPhotoEquipe,
 } from "./photo-variantes";
 
 export const PHOTO_MAX_OCTETS = 8 * 1024 * 1024;
@@ -171,7 +173,7 @@ export async function traiterPhoto(
       ] as const) {
         if (!source) continue;
         for (const f of FORMATS_PHOTO) {
-          const img = sharp(source);
+          const img = sharp(source).withXmp(xmpPhotoEquipe());
           const octetsF = await (
             f === "webp" ? img.webp({ quality: 80 }) : img.avif({ quality: 55, effort: 2 })
           ).toBuffer();
@@ -185,6 +187,30 @@ export async function traiterPhoto(
     return { ok: true, format, v256, v1024, variantes, avertissements };
   } catch {
     return { ok: false, erreur: "Image illisible ou trop lourde à décoder." };
+  }
+}
+
+/**
+ * B2 : ré-encode une photo déjà validée par `traiterPhoto`, dans son format d'origine, SANS métadonnées (EXIF,
+ * GPS, miniature, profil du téléphone) : Sharp n'en recopie aucune par défaut, et l'orientation est appliquée
+ * avant d'être perdue. Sert au brouillon « Ma page », qui ne garde jamais l'original brut.
+ * `null` si les octets sont illisibles.
+ */
+export async function reencoderSansMetadonnees(
+  octets: Buffer,
+  format: "jpeg" | "png" | "webp",
+): Promise<Buffer | null> {
+  try {
+    const img = sharp(octets, { limitInputPixels: PIXELS_MAX, failOn: "error" }).rotate();
+    const sortie =
+      format === "jpeg"
+        ? img.jpeg({ quality: 92 })
+        : format === "png"
+          ? img.png()
+          : img.webp({ quality: 92 });
+    return await sortie.toBuffer();
+  } catch {
+    return null;
   }
 }
 
@@ -282,6 +308,22 @@ export async function deposerPhotoCollaborateur(
     .replace(/\s+/g, " ")
     .trim();
   if (alt.length > 200) return { ok: false, erreur: "Le texte alternatif dépasse 200 caractères." };
+  // E3 : le texte alternatif est public ; il ne porte jamais le nom de famille du dossier (le nom n'est pas cité).
+  if (alt !== "" && avant.apporteurReseauId) {
+    const dossier = await prisma.apporteurReseau.findUnique({
+      where: { id: avant.apporteurReseauId },
+      select: { prenom: true, nom: true },
+    });
+    if (
+      dossier &&
+      textesLibresContiennentFamille([alt], avant.firstName, `${dossier.prenom} ${dossier.nom}`)
+    ) {
+      return {
+        ok: false,
+        erreur: "Le texte alternatif contient le nom de famille de la personne : retirez-le.",
+      };
+    }
+  }
 
   const t = await traiterPhoto(depot.octets);
   if (!t.ok) return t;

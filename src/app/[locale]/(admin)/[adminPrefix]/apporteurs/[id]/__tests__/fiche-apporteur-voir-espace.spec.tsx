@@ -1,6 +1,6 @@
 /**
- * « Voir son espace » sur la fiche d'un apporteur : le lien est affiché pour les rôles de
- * `peutVoirEspaceApporteur` (admin, super_admin, responsable qualité, secrétariat), jamais pour
+ * « Voir son espace » sur la fiche d'un apporteur : le lien est affiché pour les administrateurs
+ * (`peutEmprunterEspace` : super_admin, admin — « voir en tant que », 2026-12-11), jamais pour
  * les autres. VRAIE page, VRAIE `gardePage`, lecture doublée.
  */
 import { renderToStaticMarkup } from "react-dom/server";
@@ -83,17 +83,17 @@ async function rendre(role: string): Promise<string> {
 }
 
 describe("fiche apporteur : « Voir son espace »", () => {
-  it.each(["super_admin", "admin", "responsable_qualite", "secretaire"])(
-    "%s voit le lien vers /espace",
+  it.each(["super_admin", "admin"])("%s voit le lien vers /espace", async (role) => {
+    const html = await rendre(role);
+    expect(html).toContain("Voir son espace");
+    expect(html).toContain(`href="/fr/console/apporteurs/${ID}/espace"`);
+  });
+  it.each(["responsable_qualite", "secretaire", "editor", "reader"])(
+    "%s ne voit pas le lien",
     async (role) => {
       const html = await rendre(role);
-      expect(html).toContain("Voir son espace");
-      expect(html).toContain(`href="/fr/console/apporteurs/${ID}/espace"`);
+      expect(html).not.toContain("Voir son espace");
+      expect(html).not.toContain("/espace");
     },
   );
-  it.each(["editor", "reader"])("%s ne voit pas le lien", async (role) => {
-    const html = await rendre(role);
-    expect(html).not.toContain("Voir son espace");
-    expect(html).not.toContain("/espace");
-  });
 });

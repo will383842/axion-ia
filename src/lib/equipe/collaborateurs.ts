@@ -114,23 +114,24 @@ export function getPublishedMember(slug: string): Promise<MembrePublic | null> {
 
 /**
  * Repères de la fiche publique hors colonnes de `TeamMember` : identifiant (pour lire les textes en vigueur)
- * et année d'arrivée (contresignature du contrat). Tolérant au stub et à la table absente.
+ * et date de la contresignature du contrat par Axion-IA.com (le mois et l'année seuls sont publics, cf.
+ * `depuis-arrivee.ts`). Tolérant au stub et à la table absente.
  */
 export function lireReperesFiche(
   slug: string,
-): Promise<{ memberId: string; anneeArrivee: number | null } | null> {
-  return ouVide<{ memberId: string; anneeArrivee: number | null } | null>(null, async () => {
+): Promise<{ memberId: string; arriveeLe: Date | null } | null> {
+  return ouVide<{ memberId: string; arriveeLe: Date | null } | null>(null, async () => {
     const m = await prisma.teamMember.findFirst({
       where: { slug, ...PUBLIE },
       select: { id: true, apporteurReseauId: true },
     });
     if (!m) return null;
-    if (!m.apporteurReseauId) return { memberId: m.id, anneeArrivee: null };
+    if (!m.apporteurReseauId) return { memberId: m.id, arriveeLe: null };
     const a = await prisma.apporteurReseau.findUnique({
       where: { id: m.apporteurReseauId },
       select: { signeParSocieteAt: true },
     });
-    return { memberId: m.id, anneeArrivee: a?.signeParSocieteAt?.getFullYear() ?? null };
+    return { memberId: m.id, arriveeLe: a?.signeParSocieteAt ?? null };
   });
 }
 
@@ -214,4 +215,35 @@ export async function resoudreFicheEquipe(slug: string): Promise<FicheEquipeReso
   if (profil && profil.isActive) return { type: "auteur", profil };
   if (await estSlugRedirige(prisma, slug)) return { type: "retire" };
   return null;
+}
+
+/**
+ * Dates de contresignature du contrat par Axion-IA.com (`ApporteurReseau.signeParSocieteAt`), par slug de
+ * fiche, en deux lectures quel que soit le nombre de fiches (jamais une requête par personne). Un slug
+ * sans contresignature est absent de la table : aucune mention « depuis », jamais de date inventée.
+ */
+export function lireArriveesParSlug(slugs: readonly string[]): Promise<Map<string, Date>> {
+  return ouVide<Map<string, Date>>(new Map(), async () => {
+    const vide = new Map<string, Date>();
+    if (slugs.length === 0) return vide;
+    const membres = await prisma.teamMember.findMany({
+      where: { slug: { in: [...slugs] }, apporteurReseauId: { not: null } },
+      select: { slug: true, apporteurReseauId: true },
+    });
+    const ids = membres.flatMap((m) => (m.apporteurReseauId ? [m.apporteurReseauId] : []));
+    if (ids.length === 0) return vide;
+    const accords = await prisma.apporteurReseau.findMany({
+      where: { id: { in: ids }, signeParSocieteAt: { not: null } },
+      select: { id: true, signeParSocieteAt: true },
+    });
+    const dateDe = new Map(
+      accords.flatMap((a) => (a.signeParSocieteAt ? [[a.id, a.signeParSocieteAt] as const] : [])),
+    );
+    const sortie = new Map<string, Date>();
+    for (const m of membres) {
+      const d = m.apporteurReseauId ? dateDe.get(m.apporteurReseauId) : undefined;
+      if (d) sortie.set(m.slug, d);
+    }
+    return sortie;
+  });
 }

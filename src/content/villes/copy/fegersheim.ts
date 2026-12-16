@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FEGERSHEIM_COPY: VilleCopy = {
   pitchFr:
-    "Fegersheim (67), commune du sud de l''Eurométropole de Strasbourg en Alsace, conjugue activité industrielle structurée (zones industrielles, pharmaceutique, sous-traitance), tissu commercial et cadre résidentiel périurbain proche du Rhin. Tissu de TPE/PME sous-traitance industrielle, logistique, services aux entreprises, BTP, commerce, hôtellerie-restauration et professions libérales. Axion-IA y intervient pour tous types d''activités.",
+    "Fegersheim (67), commune du sud de l''Eurométropole de Strasbourg en Alsace, conjugue activité industrielle structurée (zones industrielles, pharmaceutique, sous-traitance), tissu commercial et cadre résidentiel périurbain proche du Rhin. Tissu de TPE/PME sous-traitance industrielle, logistique, services aux entreprises, BTP, commerce, hôtellerie-restauration et professions libérales. Axion-IA.com y intervient pour tous types d''activités.",
   pitchEn:
-    "Fegersheim (67), commune du sud de l''Eurométropole de Strasbourg en Alsace, conjugue activité industrielle structurée (zones industrielles, pharmaceutique, sous-traitance), tissu commercial et cadre résidentiel périurbain proche du Rhin. Tissu de TPE/PME sous-traitance industrielle, logistique, services aux entreprises, BTP, commerce, hôtellerie-restauration et professions libérales. Axion-IA y intervient pour tous types d''activités.",
+    "Fegersheim (67), commune du sud de l''Eurométropole de Strasbourg en Alsace, conjugue activité industrielle structurée (zones industrielles, pharmaceutique, sous-traitance), tissu commercial et cadre résidentiel périurbain proche du Rhin. Tissu de TPE/PME sous-traitance industrielle, logistique, services aux entreprises, BTP, commerce, hôtellerie-restauration et professions libérales. Axion-IA.com y intervient pour tous types d''activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d''experts IA seniors qui intervient à Fegersheim (67). Nous accompagnons TPE et PME : sous-traitants industriels, prestataires logistiques, services aux entreprises, artisans BTP, commerçants et restaurateurs de l''Eurométropole de Strasbourg. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d''experts IA seniors qui intervient à Fegersheim (67). Nous accompagnons TPE et PME : sous-traitants industriels, prestataires logistiques, services aux entreprises, artisans BTP, commerçants et restaurateurs de l''Eurométropole de Strasbourg. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d''experts IA seniors qui intervient à Fegersheim (67). Nous accompagnons TPE et PME : sous-traitants industriels, prestataires logistiques, services aux entreprises, artisans BTP, commerçants et restaurateurs de l''Eurométropole de Strasbourg. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d''experts IA seniors qui intervient à Fegersheim (67). Nous accompagnons TPE et PME : sous-traitants industriels, prestataires logistiques, services aux entreprises, artisans BTP, commerçants et restaurateurs de l''Eurométropole de Strasbourg. Audit sur place sur mesure.",
   seoHook: "TPE & PME Bas-Rhin",
   ecosystemFr:
     "Fegersheim est une commune de l''Eurométropole de Strasbourg, située au sud de l''agglomération sur l''axe A35. La commune accueille une zone industrielle importante (industrie pharmaceutique notamment, sous-traitance, logistique) ainsi qu''un tissu commercial et résidentiel périurbain. L''économie locale repose sur l''industrie pharmaceutique et chimique, la sous-traitance industrielle, la logistique, les services aux entreprises, l''artisanat BTP, le commerce et la restauration.",
@@ -48,8 +48,8 @@ export const FEGERSHEIM_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Fegersheim et dans l''Eurométropole de Strasbourg ?",
-      a: "Oui, Axion-IA intervient à Fegersheim et sur toute l''Eurométropole de Strasbourg (Lipsheim, Eschau, Geispolsheim, Plobsheim, Illkirch-Graffenstaden).",
+      q: "Axion-IA.com intervient-il à Fegersheim et dans l''Eurométropole de Strasbourg ?",
+      a: "Oui, Axion-IA.com intervient à Fegersheim et sur toute l''Eurométropole de Strasbourg (Lipsheim, Eschau, Geispolsheim, Plobsheim, Illkirch-Graffenstaden).",
     },
     {
       q: "Quel est le tarif d''un audit IA à Fegersheim ?",

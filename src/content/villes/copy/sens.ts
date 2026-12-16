@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SENS_COPY: VilleCopy = {
   pitchFr:
-    "Sens (89), deuxième ville de l'Yonne avec 27 106 habitants, à 100 km au sud-est de Paris. Tissu TPE commerce de centre-ville, PME agroalimentaires et industrielles, artisans, logistique sur l'axe A5/A19, professions libérales. Axion-IA opère pour toutes les structures économiques de la commune et du Sénonais.",
+    "Sens (89), deuxième ville de l'Yonne avec 27 106 habitants, à 100 km au sud-est de Paris. Tissu TPE commerce de centre-ville, PME agroalimentaires et industrielles, artisans, logistique sur l'axe A5/A19, professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune et du Sénonais.",
   pitchEn:
-    "Sens (89), deuxième ville de l'Yonne avec 27 106 habitants, à 100 km au sud-est de Paris. Tissu TPE commerce de centre-ville, PME agroalimentaires et industrielles, artisans, logistique sur l'axe A5/A19, professions libérales. Axion-IA opère pour toutes les structures économiques de la commune et du Sénonais.",
+    "Sens (89), deuxième ville de l'Yonne avec 27 106 habitants, à 100 km au sud-est de Paris. Tissu TPE commerce de centre-ville, PME agroalimentaires et industrielles, artisans, logistique sur l'axe A5/A19, professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune et du Sénonais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sens (89). Nous accompagnons TPE commerces et artisans, PME agroalimentaires et industrielles, logisticiens, professions libérales sénonaises. Audit sur place sur mesure dès {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sens (89). Nous accompagnons TPE commerces et artisans, PME agroalimentaires et industrielles, logisticiens, professions libérales sénonaises. Audit sur place sur mesure dès {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sens (89). Nous accompagnons TPE commerces et artisans, PME agroalimentaires et industrielles, logisticiens, professions libérales sénonaises. Audit sur place sur mesure dès {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sens (89). Nous accompagnons TPE commerces et artisans, PME agroalimentaires et industrielles, logisticiens, professions libérales sénonaises. Audit sur place sur mesure dès {{price:audit-flash|flat}}.",
   seoHook: "commerce détail agroalimentaire & logistique",
   ecosystemFr:
     "Sens (27 106 hab) est la deuxième ville de l'Yonne et la porte sud de l'Île-de-France, située à 100 km de Paris. Économie structurée autour du commerce de centre-ville, de l'agroalimentaire, de l'industrie, du commerce de gros et de la logistique grâce à la proximité des autoroutes A5, A6 et A19. Tissu TPE commerces et artisans, PME agroalimentaires et industrielles, professions libérales.",
@@ -49,7 +49,7 @@ export const SENS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA pour les entreprises de Sens (89) et du Sénonais. Le tissu local — industrie du câble (site Prysmian Group à Gron), plasturgie et emballage (Plast'n Bio, Solodem, Plastikpack, nouvelle usine Allemandou), logistique multimodale (port fluvial de Gron sur l'Yonne, embranchement ferré ligne Paris-Lyon, zones de Salcy et des Vauguillettes au carrefour A5/A6/A19) — partage un même besoin : des portails B2B, catalogues techniques et back-offices reliés à l'IA. Nous construisons du sur-mesure : sites vitrines, e-commerce multi-CMS, applications métier, chatbot RAG sur vos documentations, le tout hébergé en UE et conforme RGPD.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour les entreprises de Sens (89) et du Sénonais. Le tissu local — industrie du câble (site Prysmian Group à Gron), plasturgie et emballage (Plast'n Bio, Solodem, Plastikpack, nouvelle usine Allemandou), logistique multimodale (port fluvial de Gron sur l'Yonne, embranchement ferré ligne Paris-Lyon, zones de Salcy et des Vauguillettes au carrefour A5/A6/A19) — partage un même besoin : des portails B2B, catalogues techniques et back-offices reliés à l'IA. Nous construisons du sur-mesure : sites vitrines, e-commerce multi-CMS, applications métier, chatbot RAG sur vos documentations, le tout hébergé en UE et conforme RGPD.",
         whyHere: [
           "Filière industrielle câble et équipements : le site Prysmian Group de Gron (câbles moyenne et haute tension) et les entreprises de la zone des Vauguillettes (126 ha, ~164 sociétés, équipements pétroliers, câblage, dont Senaxes en impression 3D) ont besoin de catalogues techniques en ligne, configurateurs produits et portails revendeurs pilotés par l'IA.",
           "Plasturgie et emballage : Plast'n Bio (plastiques bio-sourcés), Solodem (emballage carton/papier), Plastikpack à Gron et la nouvelle usine de plasturgie portée par les frères Allemandou (11 M€) sont des cibles e-commerce B2B et fiches produits multi-références où le search sémantique et la génération de descriptifs font gagner un temps réel.",
@@ -80,7 +80,7 @@ export const SENS_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne et autonomie",
             detail:
-              "Tests sur volumes réels, optimisation SEO/performance, mise en production puis passation : votre équipe sénonaise garde la main sur le CMS, les contenus et les prompts. Documentation remise, aucune dépendance contractuelle à Axion-IA.",
+              "Tests sur volumes réels, optimisation SEO/performance, mise en production puis passation : votre équipe sénonaise garde la main sur le CMS, les contenus et les prompts. Documentation remise, aucune dépendance contractuelle à Axion-IA.com.",
           },
         ],
         pricing: [
@@ -119,7 +119,7 @@ export const SENS_COPY: VilleCopy = {
             a: "Oui. Pour les acteurs logistiques du Sénonais, on développe des portails de suivi multimodal (fluvial via le port de Gron, ferré via l'embranchement de Salcy sur la ligne Paris-Lyon, routier A5/A6/A19), des espaces transporteurs et l'automatisation des documents (CMR, douane, facturation) avec assistants IA. Hébergement UE, intégration à vos outils existants.",
           },
           {
-            q: "Sur quels CMS travaillez-vous, et suis-je dépendant d'Axion-IA ensuite ?",
+            q: "Sur quels CMS travaillez-vous, et suis-je dépendant d'Axion-IA.com ensuite ?",
             a: "On travaille en multi-CMS — WordPress/WooCommerce, Shopify, PrestaShop — ou en code custom Next.js selon vos besoins. Vous gardez la main : à la livraison, votre équipe sénonaise pilote le CMS, les contenus et les prompts IA. Documentation remise, code et données chez vous, aucune dépendance contractuelle imposée.",
           },
           {
@@ -132,10 +132,10 @@ export const SENS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité. Hébergement en UE, conformité RGPD, données et code portables : votre site et vos briques IA sont exécutables par tout intégrateur de l'Yonne ou repris en interne, sans verrou éditeur ni dépendance Axion-IA. On revendique l'ensemble du périmètre — UX/UI, mobile, e-commerce multi-CMS et IA — adapté au tissu réel du Sénonais (câble, plasturgie, emballage, logistique multimodale, commerce de centre-ville). Votre équipe garde la maîtrise complète du CMS et des contenus après la mise en ligne.",
+          "Devis remis à partir de 24 à 48 h selon la complexité. Hébergement en UE, conformité RGPD, données et code portables : votre site et vos briques IA sont exécutables par tout intégrateur de l'Yonne ou repris en interne, sans verrou éditeur ni dépendance Axion-IA.com. On revendique l'ensemble du périmètre — UX/UI, mobile, e-commerce multi-CMS et IA — adapté au tissu réel du Sénonais (câble, plasturgie, emballage, logistique multimodale, commerce de centre-ville). Votre équipe garde la maîtrise complète du CMS et des contenus après la mise en ligne.",
       },
       en: {
-        hero: "Axion-IA designs AI-augmented websites and SaaS platforms for businesses in Sens (89) and the Sénonais area. The local fabric — cable industry (Prysmian Group site in Gron), plastics and packaging (Plast'n Bio, Solodem, Plastikpack, the new Allemandou factory), multimodal logistics (Gron river port on the Yonne, rail siding on the Paris-Lyon line, the Salcy and Vauguillettes zones at the A5/A6/A19 crossroads) — shares one need: B2B portals, technical catalogues and back-offices wired to AI. We build bespoke: showcase sites, multi-CMS e-commerce, business apps, RAG chatbots on your documentation, all hosted in the EU and GDPR-compliant.",
+        hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms for businesses in Sens (89) and the Sénonais area. The local fabric — cable industry (Prysmian Group site in Gron), plastics and packaging (Plast'n Bio, Solodem, Plastikpack, the new Allemandou factory), multimodal logistics (Gron river port on the Yonne, rail siding on the Paris-Lyon line, the Salcy and Vauguillettes zones at the A5/A6/A19 crossroads) — shares one need: B2B portals, technical catalogues and back-offices wired to AI. We build bespoke: showcase sites, multi-CMS e-commerce, business apps, RAG chatbots on your documentation, all hosted in the EU and GDPR-compliant.",
         whyHere: [
           "Cable and equipment industry: the Prysmian Group site in Gron (medium and high voltage cables) and the companies of the Vauguillettes zone (126 ha, ~164 firms, petroleum equipment, cabling, including Senaxes in 3D printing) need online technical catalogues, product configurators and reseller portals driven by AI.",
           "Plastics and packaging: Plast'n Bio (bio-sourced plastics), Solodem (cardboard/paper packaging), Plastikpack in Gron and the new plastics factory backed by the Allemandou brothers (€11M) are B2B e-commerce and multi-reference product-sheet targets where semantic search and description generation save real time.",
@@ -166,7 +166,7 @@ export const SENS_COPY: VilleCopy = {
           {
             step: "Acceptance, go-live and autonomy",
             detail:
-              "Testing on real volumes, SEO/performance optimisation, production launch then handover: your Sénonais team keeps control of the CMS, content and prompts. Documentation delivered, no contractual dependence on Axion-IA.",
+              "Testing on real volumes, SEO/performance optimisation, production launch then handover: your Sénonais team keeps control of the CMS, content and prompts. Documentation delivered, no contractual dependence on Axion-IA.com.",
           },
         ],
         pricing: [
@@ -205,7 +205,7 @@ export const SENS_COPY: VilleCopy = {
             a: "Yes. For Sénonais logistics players, we develop multimodal tracking portals (river via Gron port, rail via the Salcy siding on the Paris-Lyon line, road A5/A6/A19), carrier spaces and document automation (CMR, customs, invoicing) with AI assistants. EU hosting, integration with your existing tools.",
           },
           {
-            q: "Which CMS do you work with, and am I dependent on Axion-IA afterwards?",
+            q: "Which CMS do you work with, and am I dependent on Axion-IA.com afterwards?",
             a: "We work multi-CMS — WordPress/WooCommerce, Shopify, PrestaShop — or custom Next.js code as needed. You keep control: at delivery, your Sénonais team runs the CMS, content and AI prompts. Documentation delivered, code and data with you, no imposed contractual dependency.",
           },
           {
@@ -218,15 +218,15 @@ export const SENS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote delivered from 24 to 48 hours depending on complexity. EU hosting, GDPR compliance, portable data and code: your site and AI building blocks are executable by any Yonne integrator or taken in-house, with no vendor lock-in or Axion-IA dependency. We cover the full scope — UX/UI, mobile, multi-CMS e-commerce and AI — tailored to the real Sénonais fabric (cable, plastics, packaging, multimodal logistics, town-centre retail). Your team keeps full control of the CMS and content after go-live.",
+          "Quote delivered from 24 to 48 hours depending on complexity. EU hosting, GDPR compliance, portable data and code: your site and AI building blocks are executable by any Yonne integrator or taken in-house, with no vendor lock-in or Axion-IA.com dependency. We cover the full scope — UX/UI, mobile, multi-CMS e-commerce and AI — tailored to the real Sénonais fabric (cable, plastics, packaging, multimodal logistics, town-centre retail). Your team keeps full control of the CMS and content after go-live.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Sens et dans le Sénonais ?",
-      a: "Oui, Axion-IA intervient à Sens et dans les communes voisines (Paron, Saint-Clément, Maillot, Gron, Saint-Denis-lès-Sens, Saint-Martin-du-Tertre, Malay-le-Grand, Rosoy, Saligny).",
+      q: "Axion-IA.com intervient-il à Sens et dans le Sénonais ?",
+      a: "Oui, Axion-IA.com intervient à Sens et dans les communes voisines (Paron, Saint-Clément, Maillot, Gron, Saint-Denis-lès-Sens, Saint-Martin-du-Tertre, Malay-le-Grand, Rosoy, Saligny).",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Sens ?",
@@ -241,7 +241,7 @@ export const SENS_COPY: VilleCopy = {
       a: "Nous nous engageons à intervenir sur site à Sens dans un délai de 5 à 8 jours ouvrés après prise de contact.",
     },
     {
-      q: "Comment Axion-IA garantit-elle la conformité RGPD à Sens ?",
+      q: "Comment Axion-IA.com garantit-elle la conformité RGPD à Sens ?",
       a: "Nos interventions à Sens respectent strictement le RGPD : hébergement UE, minimisation des données, registre des traitements et clauses contractuelles types adaptées aux TPE et PME icaunaises.",
     },
   ],

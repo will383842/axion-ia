@@ -1,6 +1,6 @@
 // Landing « La visibilité de votre entreprise, offerte » (2026-07-05).
 //
-// Message : devenir client Axion-IA = gagner énormément en visibilité — valable
+// Message : devenir client Axion-IA.com = gagner énormément en visibilité — valable
 // pour TOUS les services (formations, 1-to-1, audits, implémentations, sites web
 // & SaaS augmentés à l'IA). Server Component pur (Web Vitals) ; seul
 // StickyMobileCta porte du JS. Parité image/texte forte, mots-clés sémantiques
@@ -62,11 +62,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!hasLocale(routing.locales, locale)) return {};
   const isFr = locale === "fr";
   const title = isFr
-    ? "La visibilité de votre entreprise, offerte · Axion-IA"
-    : "Your company's visibility, offered | Axion-IA";
+    ? "La visibilité de votre entreprise, offerte · Axion-IA.com"
+    : "Your company's visibility, offered | Axion-IA.com";
   const description = isFr
-    ? "Devenez client Axion-IA et gagnez en visibilité : podcast dirigeant, interviews de vos équipes, page dédiée sur axion-ia.com, backlink dofollow (autorité SEO) et relais LinkedIn — offerts avec chaque formation, audit, implémentation ou site web IA."
-    : "Become an Axion-IA client and gain visibility: executive podcast, team interviews, dedicated page on axion-ia.com, dofollow backlink (SEO authority) and LinkedIn share — included with every training, audit, implementation or AI website.";
+    ? "Devenez client Axion-IA.com et gagnez en visibilité : podcast dirigeant, interviews de vos équipes, page dédiée sur axion-ia.com, backlink dofollow (autorité SEO) et relais LinkedIn — offerts avec chaque formation, audit, implémentation ou site web IA."
+    : "Become an Axion-IA.com client and gain visibility: executive podcast, team interviews, dedicated page on axion-ia.com, dofollow backlink (SEO authority) and LinkedIn share — included with every training, audit, implementation or AI website.";
   return {
     ...(await buildProductMetadata({ locale, path: PATH, title, description })),
     title: { absolute: title },
@@ -97,11 +97,11 @@ export default async function VisibiliteClient({ params }: Props) {
     locale: loc,
     path: PATH,
     name: isFr
-      ? "La visibilité de votre entreprise, offerte par Axion-IA"
-      : "Your company's visibility, offered by Axion-IA",
+      ? "La visibilité de votre entreprise, offerte par Axion-IA.com"
+      : "Your company's visibility, offered by Axion-IA.com",
     description: isFr
-      ? "Les 5 leviers de visibilité offerts aux clients Axion-IA : podcast, interviews, page dédiée, backlink dofollow, LinkedIn — avec chaque service."
-      : "The 5 visibility levers offered to Axion-IA clients: podcast, interviews, dedicated page, dofollow backlink, LinkedIn — with every service.",
+      ? "Les 5 leviers de visibilité offerts aux clients Axion-IA.com : podcast, interviews, page dédiée, backlink dofollow, LinkedIn — avec chaque service."
+      : "The 5 visibility levers offered to Axion-IA.com clients: podcast, interviews, dedicated page, dofollow backlink, LinkedIn — with every service.",
     speakable: true,
     ...(primaryImage ? { extra: { primaryImageOfPage: primaryImage } } : {}),
   });
@@ -135,8 +135,8 @@ export default async function VisibiliteClient({ params }: Props) {
     locale: loc,
     path: PATH,
     name: isFr
-      ? "Leviers de visibilité offerts aux clients Axion-IA"
-      : "Visibility levers offered to Axion-IA clients",
+      ? "Leviers de visibilité offerts aux clients Axion-IA.com"
+      : "Visibility levers offered to Axion-IA.com clients",
     items: benefitList.map((b, i) => ({
       position: i + 1,
       name: b.name,
@@ -221,11 +221,11 @@ export default async function VisibiliteClient({ params }: Props) {
     {
       id: "definition",
       question: isFr
-        ? "En quoi consiste la visibilité offerte par Axion-IA ?"
-        : "What is the visibility offered by Axion-IA?",
+        ? "En quoi consiste la visibilité offerte par Axion-IA.com ?"
+        : "What is the visibility offered by Axion-IA.com?",
       answer: isFr
-        ? "En devenant client Axion-IA (formation, 1-to-1, audit, implémentation ou site web IA), votre entreprise bénéficie gratuitement de 5 leviers de visibilité : un podcast avec votre dirigeant ou un collaborateur, des interviews de vos participants, une page dédiée à votre entreprise sur axion-ia.com, un backlink dofollow vers votre site (autorité SEO) et un relais sur LinkedIn."
-        : "By becoming an Axion-IA client (training, 1-to-1, audit, implementation or AI website), your company gets 5 visibility levers for free: a podcast with your executive or an employee, interviews of your participants, a dedicated page about your company on axion-ia.com, a dofollow backlink to your site (SEO authority) and a LinkedIn share.",
+        ? "En devenant client Axion-IA.com (formation, 1-to-1, audit, implémentation ou site web IA), votre entreprise bénéficie gratuitement de 5 leviers de visibilité : un podcast avec votre dirigeant ou un collaborateur, des interviews de vos participants, une page dédiée à votre entreprise sur axion-ia.com, un backlink dofollow vers votre site (autorité SEO) et un relais sur LinkedIn."
+        : "By becoming an Axion-IA.com client (training, 1-to-1, audit, implementation or AI website), your company gets 5 visibility levers for free: a podcast with your executive or an employee, interviews of your participants, a dedicated page about your company on axion-ia.com, a dofollow backlink to your site (SEO authority) and a LinkedIn share.",
     },
     {
       id: "gratuit",
@@ -255,8 +255,8 @@ export default async function VisibiliteClient({ params }: Props) {
     {
       id: "tous-services",
       question: isFr
-        ? "Cela vaut pour tous les services Axion-IA ?"
-        : "Does it apply to all Axion-IA services?",
+        ? "Cela vaut pour tous les services Axion-IA.com ?"
+        : "Does it apply to all Axion-IA.com services?",
       answer: isFr
         ? "Oui : formations IA, accompagnement 1-to-1, audits IA, implémentations & intégrations, et sites web & SaaS augmentés à l'IA. Quel que soit le service choisi, votre visibilité est offerte."
         : "Yes: AI training, 1-to-1 coaching, AI audits, implementations & integrations, and AI-augmented websites & SaaS. Whatever service you choose, your visibility is included.",
@@ -290,13 +290,15 @@ export default async function VisibiliteClient({ params }: Props) {
       {/* ── HÉRO ─────────────────────────────────────────────────────────── */}
       <Section
         titleAs="h1"
-        eyebrow={isFr ? "Le bonus Axion-IA · valable pour tous nos services" : "The Axion-IA bonus"}
+        eyebrow={
+          isFr ? "Le bonus Axion-IA.com · valable pour tous nos services" : "The Axion-IA.com bonus"
+        }
         title={isFr ? "La visibilité de votre entreprise," : "Your company's visibility,"}
         titleEm={isFr ? "offerte" : "offered"}
         description={
           isFr
-            ? "Chez Axion-IA, on ne fait pas que vous accompagner sur l'IA : on met votre entreprise en lumière. Podcast, interviews, page dédiée, backlink dofollow et LinkedIn — offerts avec chaque prestation. Un vrai coup de projecteur, local ou national."
-            : "At Axion-IA, we don't just help you with AI: we put your company in the spotlight. Podcast, interviews, dedicated page, dofollow backlink and LinkedIn — included with every service. Real exposure, local or national."
+            ? "Chez Axion-IA.com, on ne fait pas que vous accompagner sur l'IA : on met votre entreprise en lumière. Podcast, interviews, page dédiée, backlink dofollow et LinkedIn — offerts avec chaque prestation. Un vrai coup de projecteur, local ou national."
+            : "At Axion-IA.com, we don't just help you with AI: we put your company in the spotlight. Podcast, interviews, dedicated page, dofollow backlink and LinkedIn — included with every service. Real exposure, local or national."
         }
         media={
           heroImage ? (
@@ -355,8 +357,8 @@ export default async function VisibiliteClient({ params }: Props) {
         titleEm={isFr ? "tous nos services" : "all our services"}
         description={
           isFr
-            ? "Quelle que soit la prestation que vous choisissez chez Axion-IA, la visibilité de votre entreprise est offerte."
-            : "Whichever service you choose at Axion-IA, your company's visibility is included."
+            ? "Quelle que soit la prestation que vous choisissez chez Axion-IA.com, la visibilité de votre entreprise est offerte."
+            : "Whichever service you choose at Axion-IA.com, your company's visibility is included."
         }
       >
         {/* Grille centralisée — variante `compact` (icône + couleur par service
@@ -474,8 +476,8 @@ export default async function VisibiliteClient({ params }: Props) {
                 src={processImage.src}
                 alt={
                   isFr
-                    ? "Équipe d'entreprise mise en lumière par Axion-IA — podcast, page dédiée et relais LinkedIn"
-                    : "Client company team spotlighted by Axion-IA — podcast, dedicated page and LinkedIn share"
+                    ? "Équipe d'entreprise mise en lumière par Axion-IA.com — podcast, page dédiée et relais LinkedIn"
+                    : "Client company team spotlighted by Axion-IA.com — podcast, dedicated page and LinkedIn share"
                 }
                 width={processImage.width}
                 height={processImage.height}
@@ -521,8 +523,8 @@ export default async function VisibiliteClient({ params }: Props) {
                     src={`/illustrations/secteurs/${s.slug}.avif`}
                     alt={
                       isFr
-                        ? `Visibilité pour ${s.fullFr} — page dédiée et podcast Axion-IA`
-                        : `Visibility for ${s.fullFr} — Axion-IA dedicated page and podcast`
+                        ? `Visibilité pour ${s.fullFr} — page dédiée et podcast Axion-IA.com`
+                        : `Visibility for ${s.fullFr} — Axion-IA.com dedicated page and podcast`
                     }
                     fill
                     sizes="(min-width: 1024px) 20vw, (min-width: 768px) 33vw, (min-width: 479px) 50vw, 100vw"
@@ -595,8 +597,8 @@ export default async function VisibiliteClient({ params }: Props) {
         titleEm={isFr ? "et brillez" : "and shine"}
         description={
           isFr
-            ? "Choisissez une prestation Axion-IA et repartez avec bien plus qu'un service : une vraie longueur d'avance en visibilité."
-            : "Pick an Axion-IA service and leave with far more than a service: a real head start in visibility."
+            ? "Choisissez une prestation Axion-IA.com et repartez avec bien plus qu'un service : une vraie longueur d'avance en visibilité."
+            : "Pick an Axion-IA.com service and leave with far more than a service: a real head start in visibility."
         }
         cta={
           <>

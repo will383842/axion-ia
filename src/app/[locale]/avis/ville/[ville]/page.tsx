@@ -35,8 +35,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: `/avis/ville/${ville}`,
-    title: `Avis clients Axion-IA à ${name}`,
-    description: `Retours d'expérience de clients Axion-IA à ${name} : audit, formation, implémentation et accompagnement IA.`,
+    title: `Avis clients Axion-IA.com à ${name}`,
+    description: `Retours d'expérience de clients Axion-IA.com à ${name} : audit, formation, implémentation et accompagnement IA.`,
     alternates: { fr: `/avis/ville/${ville}`, en: `/avis/ville/${ville}` },
   });
 }
@@ -66,20 +66,20 @@ export default async function AvisVilleFacetPage({ params }: Props) {
         data={buildCollectionPageJsonLd({
           locale,
           path: `/avis/ville/${ville}`,
-          name: `Avis clients Axion-IA à ${name}`,
-          description: `Avis clients d'Axion-IA à ${name}.`,
+          name: `Avis clients Axion-IA.com à ${name}`,
+          description: `Avis clients d'Axion-IA.com à ${name}.`,
         })}
       />
       <FacetReviewsPage
         eyebrow="Avis par ville"
         title="Avis clients à"
         titleEm={name}
-        description={`Les retours d'expérience de clients d'Axion-IA à ${name} et ses environs.`}
-        answerQuestion={`Axion-IA a-t-il de bons avis à ${name} ?`}
+        description={`Les retours d'expérience de clients d'Axion-IA.com à ${name} et ses environs.`}
+        answerQuestion={`Axion-IA.com a-t-il de bons avis à ${name} ?`}
         answerText={
           agg
-            ? `Les clients d'Axion-IA à ${name} attribuent une note moyenne de ${agg.ratingValue.toLocaleString("fr-FR", { minimumFractionDigits: 1 })}/5 sur ${agg.reviewCount} avis clients.`
-            : `Retrouvez les avis des clients d'Axion-IA à ${name}.`
+            ? `Les clients d'Axion-IA.com à ${name} attribuent une note moyenne de ${agg.ratingValue.toLocaleString("fr-FR", { minimumFractionDigits: 1 })}/5 sur ${agg.reviewCount} avis clients.`
+            : `Retrouvez les avis des clients d'Axion-IA.com à ${name}.`
         }
         breadcrumbLabel={name}
         breadcrumbHref={`/avis/ville/${ville}`}

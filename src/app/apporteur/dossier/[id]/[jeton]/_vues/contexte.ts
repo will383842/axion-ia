@@ -29,3 +29,12 @@ export function lienOnglet(ctx: ContexteEspace, chemin: string): string {
 export function lienDocument(ctx: ContexteEspace, chemin: string): string | null {
   return estConsole(ctx) ? null : `${ctx.base}${chemin}`;
 }
+
+/**
+ * L'aperçu (WebP réduit) d'un visuel du kit réseaux. Espace : la route de l'apporteur avec `?apercu=1`. Console :
+ * la route d'aperçu de la console (`…/apporteurs/<id>/kit-apercu/…`), protégée par la session, sans jeton.
+ */
+export function lienApercuKit(ctx: ContexteEspace, reseau: string, visuel: string): string {
+  if (estConsole(ctx)) return `${ctx.base.replace(/\/espace$/, "")}/kit-apercu/${reseau}/${visuel}`;
+  return `${ctx.base}/supports/kit-reseaux/${reseau}/${visuel}/png?apercu=1`;
+}

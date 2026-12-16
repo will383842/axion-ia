@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLENEUVE_SUR_LOT_COPY: VilleCopy = {
   pitchFr:
-    "Villeneuve-sur-Lot, sous-préfecture du Lot-et-Garonne (47), bastide royale historique, est le cœur agroalimentaire et agricole du bassin lotois. Capitale du pruneau d'Agen, conserveries fruits, vergers, tissu artisanal et TPE/PME tous secteurs. Axion-IA y intervient pour les agriculteurs, conserveries, artisans, indépendants et PME du bassin Lot-et-Garonne.",
+    "Villeneuve-sur-Lot, sous-préfecture du Lot-et-Garonne (47), bastide royale historique, est le cœur agroalimentaire et agricole du bassin lotois. Capitale du pruneau d'Agen, conserveries fruits, vergers, tissu artisanal et TPE/PME tous secteurs. Axion-IA.com y intervient pour les agriculteurs, conserveries, artisans, indépendants et PME du bassin Lot-et-Garonne.",
   pitchEn:
-    "Villeneuve-sur-Lot, sous-préfecture du Lot-et-Garonne (47), bastide royale historique, est le cœur agroalimentaire et agricole du bassin lotois. Capitale du pruneau d'Agen, conserveries fruits, vergers, tissu artisanal et TPE/PME tous secteurs. Axion-IA y intervient pour les agriculteurs, conserveries, artisans, indépendants et PME du bassin Lot-et-Garonne.",
+    "Villeneuve-sur-Lot, sous-préfecture du Lot-et-Garonne (47), bastide royale historique, est le cœur agroalimentaire et agricole du bassin lotois. Capitale du pruneau d'Agen, conserveries fruits, vergers, tissu artisanal et TPE/PME tous secteurs. Axion-IA.com y intervient pour les agriculteurs, conserveries, artisans, indépendants et PME du bassin Lot-et-Garonne.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villeneuve-sur-Lot (47). Nous accompagnons tous types d'activités : agriculteurs et arboriculteurs (vergers de pruneaux, fruits), conserveries agroalimentaires (pruneau d'Agen, confitures, conserves), TPE artisans BTP, commerçants centre bastide, professions libérales et PME tertiaires villeneuvoises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villeneuve-sur-Lot (47). Nous accompagnons tous types d'activités : agriculteurs et arboriculteurs (vergers de pruneaux, fruits), conserveries agroalimentaires (pruneau d'Agen, confitures, conserves), TPE artisans BTP, commerçants centre bastide, professions libérales et PME tertiaires villeneuvoises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villeneuve-sur-Lot (47). Nous accompagnons tous types d'activités : agriculteurs et arboriculteurs (vergers de pruneaux, fruits), conserveries agroalimentaires (pruneau d'Agen, confitures, conserves), TPE artisans BTP, commerçants centre bastide, professions libérales et PME tertiaires villeneuvoises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villeneuve-sur-Lot (47). Nous accompagnons tous types d'activités : agriculteurs et arboriculteurs (vergers de pruneaux, fruits), conserveries agroalimentaires (pruneau d'Agen, confitures, conserves), TPE artisans BTP, commerçants centre bastide, professions libérales et PME tertiaires villeneuvoises.",
   seoHook: "arboriculture agriculture & agroalimentaire",
   ecosystemFr:
     "Villeneuve-sur-Lot rayonne sur le bassin agricole du Lot-et-Garonne : vergers de pruneaux d'Agen (1ère production française), arboriculture (pommes, kiwis, noisettes), conserveries fruits (jus, confitures, fruits au sirop), élevage bovin/ovin. Bastide commerçante préservée, tissu artisanal dense, PME tertiaires et services aux agriculteurs.",
@@ -49,7 +49,7 @@ export const VILLENEUVE_SUR_LOT_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Villeneuve-sur-Lot des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques de vente directe producteur multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la sous-préfecture du Lot-et-Garonne, bastide royale fondée en 1264 sur les deux rives du Lot et capitale du pruneau d'Agen, où l'économie repose sur les vergers, les conserveries de fruits, l'arboriculture, la pépinière et un tissu dense de TPE du commerce de bastide et de l'artisanat BTP. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Villeneuve-sur-Lot, du cœur de bastide à la zone de Parry, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Villeneuve-sur-Lot des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques de vente directe producteur multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la sous-préfecture du Lot-et-Garonne, bastide royale fondée en 1264 sur les deux rives du Lot et capitale du pruneau d'Agen, où l'économie repose sur les vergers, les conserveries de fruits, l'arboriculture, la pépinière et un tissu dense de TPE du commerce de bastide et de l'artisanat BTP. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Villeneuve-sur-Lot, du cœur de bastide à la zone de Parry, itérations à distance.",
         whyHere: [
           "Capitale du pruneau d'Agen et premier bassin arboricole français (prunes d'ente, pommes, kiwis, noisettes), structuré autour du Bureau National Interprofessionnel du Pruneau basé à Villeneuve-sur-Lot : on construit des boutiques e-commerce de vente directe producteur, multi-CMS ou sur mesure, et des vitrines saisonnières mobile-first calées sur les calendriers de récolte, de séchage et d'expédition.",
           "Conserveries et agroalimentaire du Lot-et-Garonne — jus, confitures, fruits au sirop, conserves, et marché de gros expédié depuis le MIN de Villeneuve-sur-Lot : on greffe l'IA sur l'existant (classification photo qualité fruits, traçabilité du verger à l'étiquette, recherche sémantique de catalogue, agents B2B) sans imposer de refonte coûteuse de votre ERP ou de votre gestion de production.",
@@ -106,7 +106,7 @@ export const VILLENEUVE_SUR_LOT_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs, coopératives fruitières et interprofessions régionales : refonte de plateformes, design system, recherche sémantique à grande échelle, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs, coopératives fruitières et interprofessions régionales : refonte de plateformes, design system, recherche sémantique à grande échelle, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -135,7 +135,7 @@ export const VILLENEUVE_SUR_LOT_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine campagne de récolte du pruneau ou pendant les fêtes. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure, hébergement UE possible, conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. Solution transférable à tout moment à un prestataire local du Lot-et-Garonne ou de Nouvelle-Aquitaine, ou reprise en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Villeneuve-sur-Lot des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques de vente directe producteur multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la sous-préfecture du Lot-et-Garonne, bastide royale fondée en 1264 sur les deux rives du Lot et capitale du pruneau d'Agen, où l'économie repose sur les vergers, les conserveries de fruits, l'arboriculture, la pépinière et un tissu dense de TPE du commerce de bastide et de l'artisanat BTP. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Villeneuve-sur-Lot, du cœur de bastide à la zone de Parry, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Villeneuve-sur-Lot des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques de vente directe producteur multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la sous-préfecture du Lot-et-Garonne, bastide royale fondée en 1264 sur les deux rives du Lot et capitale du pruneau d'Agen, où l'économie repose sur les vergers, les conserveries de fruits, l'arboriculture, la pépinière et un tissu dense de TPE du commerce de bastide et de l'artisanat BTP. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Villeneuve-sur-Lot, du cœur de bastide à la zone de Parry, itérations à distance.",
         whyHere: [
           "Capitale du pruneau d'Agen et premier bassin arboricole français (prunes d'ente, pommes, kiwis, noisettes), structuré autour du Bureau National Interprofessionnel du Pruneau basé à Villeneuve-sur-Lot : on construit des boutiques e-commerce de vente directe producteur, multi-CMS ou sur mesure, et des vitrines saisonnières mobile-first calées sur les calendriers de récolte, de séchage et d'expédition.",
           "Conserveries et agroalimentaire du Lot-et-Garonne — jus, confitures, fruits au sirop, conserves, et marché de gros expédié depuis le MIN de Villeneuve-sur-Lot : on greffe l'IA sur l'existant (classification photo qualité fruits, traçabilité du verger à l'étiquette, recherche sémantique de catalogue, agents B2B) sans imposer de refonte coûteuse de votre ERP ou de votre gestion de production.",
@@ -192,7 +192,7 @@ export const VILLENEUVE_SUR_LOT_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs, coopératives fruitières et interprofessions régionales : refonte de plateformes, design system, recherche sémantique à grande échelle, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs, coopératives fruitières et interprofessions régionales : refonte de plateformes, design system, recherche sémantique à grande échelle, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -225,8 +225,8 @@ export const VILLENEUVE_SUR_LOT_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Villeneuve-sur-Lot et Lot-et-Garonne ?",
-      a: "Oui. Axion-IA intervient à Villeneuve-sur-Lot et dans tout le Lot-et-Garonne : Agen, Marmande, Tonneins, Casseneuil. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Villeneuve-sur-Lot et Lot-et-Garonne ?",
+      a: "Oui. Axion-IA.com intervient à Villeneuve-sur-Lot et dans tout le Lot-et-Garonne : Agen, Marmande, Tonneins, Casseneuil. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les arboriculteurs (pruneaux, fruits) ?",

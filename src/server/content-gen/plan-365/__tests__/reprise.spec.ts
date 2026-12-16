@@ -73,6 +73,7 @@ function monde(over: Partial<PortsPlan365> & { now?: string; jobs?: JobPlanVue[]
     env: { CONTENT_PLAN_365: "true" },
     maintenant: () => new Date(now),
     compterEnAttenteRelecture: async () => 0,
+    compterFileRelectureTotale: async () => 0,
     compterPlanCreesDepuis: async () => 0,
     identifiantsDejaEnfiles: async () => new Set([...cree, ...jobs.map((j) => j.idSujet)]),
     prendreVerrouJour: async (jour, max) => {

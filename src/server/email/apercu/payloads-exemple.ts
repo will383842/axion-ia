@@ -279,6 +279,14 @@ export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
   // eux l'e-mail 1 refuse de se rendre.
   lienConfirmer: `https://${new URL(SITE_URL).host}/apporteur/dossier/compte/demande-de-demonstration/signature-a`,
   lienBloquer: `https://${new URL(SITE_URL).host}/apporteur/dossier/compte/demande-de-demonstration/signature-b`,
+  // Changement d'adresse e-mail (plan 2026-12-12, lot 1) : liens de la forme exigée par `apporteur-email.tsx`
+  // (https, origine du site, `/apporteur/dossier/email/<demande>/<signature>`), adresses déjà masquées, et
+  // « ancienne » pour `apporteur-email-change` (sans elle ce gabarit refuse de se rendre).
+  lienConfirmerEmail: `https://${new URL(SITE_URL).host}/apporteur/dossier/email/demande-de-demonstration/signature-a`,
+  lienOpposerEmail: `https://${new URL(SITE_URL).host}/apporteur/dossier/email/demande-de-demonstration/signature-b`,
+  nouveauMasque: "n***@exemple.invalid",
+  ancienMasque: "a***@exemple.invalid",
+  pourAdresse: "ancienne",
   // Chantier QNC, L09 — réclamations (accusé et réponse signée).
   recueLe: "16 octobre 2026",
   reponseAvant: "6 novembre 2026",
@@ -368,6 +376,11 @@ export const VARIANTES_EXEMPLE: Readonly<
         "Votre présentation pourrait en dire un peu plus sur vous : votre parcours, ce qui vous plaît.",
       ],
       photoMotif: "La photo est nette et bien éclairée",
+    },
+  },
+  "apporteur-page-refusee": {
+    "avec-mot": {
+      note: "Votre présentation reste trop courte : dites-nous un peu plus sur votre parcours.",
     },
   },
   "apporteur-invitation-appel": {

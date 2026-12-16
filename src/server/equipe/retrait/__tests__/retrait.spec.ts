@@ -1,6 +1,7 @@
 /**
  * @vitest-environment node
  */
+import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({
@@ -17,6 +18,8 @@ const m = vi.hoisted(() => ({
   sub: { findMany: vi.fn(), deleteMany: vi.fn() },
   red: { findUnique: vi.fn(), createMany: vi.fn() },
   signaler: vi.fn(),
+  dejaSignalee: vi.fn(),
+  vider: vi.fn(),
   rate: vi.fn(),
   turnstile: vi.fn(),
   retirerPhoto: vi.fn(),
@@ -38,7 +41,15 @@ vi.mock("@/lib/prisma", () => {
   };
   return { prisma };
 });
-vi.mock("@/server/equipe/publier", () => ({ signalerFicheAuxMoteurs: m.signaler }));
+// B3 : le signalement d'un RETRAIT ne dépend pas de l'interrupteur ; il part si la fiche a déjà été signalée.
+vi.mock("@/lib/equipe/signaler-retrait", () => ({
+  signalerRetraitAuxMoteurs: m.signaler,
+  ficheAEteSignalee: m.dejaSignalee,
+}));
+// B2 : l'effacement vide aussi le brouillon « Ma page » (fichier privé).
+vi.mock("@/features/apporteurs-reseau/page-equipe-brouillon-vidage", () => ({
+  viderBrouillon: m.vider,
+}));
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: m.rate }));
 vi.mock("@/lib/turnstile", () => ({ verifyTurnstile: m.turnstile }));
 vi.mock("@/server/notifications", () => ({ notify: m.notify }));
@@ -87,6 +98,16 @@ const fiche = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
+// D2 : image de partage + six adresses de la photo (jeton « a »×32, accord neutre).
+const MEDIAS = [
+  "/api/og/equipe/manon-lyon",
+  ...[1024, 640, 256].flatMap((l) =>
+    ["avif", "webp"].map(
+      (f) => `/equipe/photo/manon-lyon-collaborateur-axion-ia-aaaaaaaa-${l}.${f}`,
+    ),
+  ),
+];
+
 const entree = (over: Record<string, unknown> = {}) => ({
   jeton: JETON,
   portee: "total",
@@ -100,6 +121,14 @@ beforeEach(() => {
   process.env["PII_EMPREINTE_SECRET"] = "secret-de-test-redirections";
   m.red.createMany.mockResolvedValue({ count: 1 });
   m.signaler.mockResolvedValue(false);
+  m.dejaSignalee.mockResolvedValue(false);
+  m.vider.mockResolvedValue(undefined);
+  m.revalider.mockResolvedValue({
+    cheminsRevalides: [],
+    urlsPurgees: [],
+    edgeConfigure: false,
+    urlsEcartees: 0,
+  });
   m.rate.mockResolvedValue({ allowed: true });
   m.turnstile.mockResolvedValue(true);
   m.tm.findUnique.mockResolvedValue(fiche());
@@ -177,8 +206,8 @@ describe("retrait TOTAL par lien", () => {
       withdrawTokenHash: null,
     });
     expect(m.revalider).toHaveBeenCalledWith("manon-lyon", [
-      "/fr/implantations/auvergne-rhone-alpes",
-      "/fr/implantations/auvergne-rhone-alpes/lyon",
+      ...MEDIAS,
+      ...cheminsZoneCollaborateur({ departmentCode: "69", citySlug: "lyon", afficherVille: true }),
     ]);
     expect(m.notify).toHaveBeenCalledTimes(1);
     // Preuve d'opposition : la clé est l'EMPREINTE d'e-mail, jamais l'adresse en clair.
@@ -204,6 +233,71 @@ describe("retrait TOTAL par lien", () => {
   });
 });
 
+describe("audit ZA : S3, D1, D2, D3", () => {
+  it("S3 : sans IP lisible, aucune limite par IP (seule celle du jeton s'applique)", async () => {
+    const r = await retirerParLien(entree({ ip: "" }));
+    expect(r.ok).toBe(true);
+    const cles = m.rate.mock.calls.map((c) => String(c[0]));
+    expect(cles.some((c) => c.includes(":ip:"))).toBe(false);
+    expect(cles.some((c) => c.includes(":jeton:"))).toBe(true);
+  });
+
+  it("S3 : avec une IP lisible, la limite par IP s'applique", async () => {
+    await retirerParLien(entree());
+    expect(m.rate.mock.calls.some((c) => String(c[0]).includes("equipe-retrait:ip:"))).toBe(true);
+  });
+
+  it("D1 : invalidation en échec au retrait par lien → trace « revalidation_a_refaire »", async () => {
+    m.revalider.mockRejectedValue(new Error("boom"));
+    const r = await retirerParLien(entree());
+    expect(r.ok).toBe(true);
+    expect(m.ev.create).toHaveBeenCalledWith({
+      data: { memberId: ID, action: "revalidation_a_refaire", actor: "systeme", details: {} },
+    });
+  });
+
+  it("D1 : edge configurée mais rien purgé → trace, retrait console aussi", async () => {
+    m.revalider.mockResolvedValue({
+      cheminsRevalides: ["/x"],
+      urlsPurgees: [],
+      edgeConfigure: true,
+      urlsEcartees: 0,
+    });
+    const r = await retirerUnConsentement({ memberId: ID, consentement: "total", acteur: "adm" });
+    expect(r.ok).toBe(true);
+    const actions = m.ev.create.mock.calls.map((c) => c[0].data.action);
+    expect(actions).toContain("revalidation_a_refaire");
+  });
+
+  it("D1 : invalidation réussie → aucune trace de rattrapage", async () => {
+    await retirerParLien(entree());
+    const actions = m.ev.create.mock.calls.map((c) => c[0].data.action);
+    expect(actions).not.toContain("revalidation_a_refaire");
+  });
+
+  it("D2 : le retrait LinkedIn seul ne purge pas les médias", async () => {
+    await retirerParLien(entree({ portee: "linkedin" }));
+    const extras = m.revalider.mock.calls[0]![1] as string[];
+    expect(extras.some((c) => c.startsWith("/api/og/") || c.startsWith("/equipe/photo/"))).toBe(
+      false,
+    );
+  });
+
+  it("D3 : à l'effacement, le hub du type est lu AVANT la suppression de la fiche", async () => {
+    const ordre: string[] = [];
+    m.tm.findFirst.mockImplementation(async (a: { where?: { OR?: unknown } }) => {
+      if (a?.where?.OR) ordre.push("lecture-hub");
+      return null;
+    });
+    m.tm.delete.mockImplementation(async () => {
+      ordre.push("delete");
+      return {};
+    });
+    await effacerDefinitivement({ memberId: ID, confirmation: "EFFACER", acteur: "adm" });
+    expect(ordre).toEqual(["lecture-hub", "delete"]);
+  });
+});
+
 describe("retrait PARTIEL par lien", () => {
   it("photo seule : passe par le retrait de photo (avatar), la fiche reste publiée", async () => {
     expect(await retirerParLien(entree({ portee: "photo" }))).toEqual({
@@ -213,8 +307,8 @@ describe("retrait PARTIEL par lien", () => {
     expect(m.retirerPhoto).toHaveBeenCalledWith({ memberId: ID, acteur: "personne" });
     expect(m.tm.updateMany).not.toHaveBeenCalled();
     expect(m.revalider).toHaveBeenCalledWith("manon-lyon", [
-      "/fr/implantations/auvergne-rhone-alpes",
-      "/fr/implantations/auvergne-rhone-alpes/lyon",
+      ...MEDIAS,
+      ...cheminsZoneCollaborateur({ departmentCode: "69", citySlug: "lyon", afficherVille: true }),
     ]);
   });
 
@@ -280,8 +374,8 @@ describe("effacement RÉEL", () => {
       startsWith: "team-profile-",
     });
     expect(m.revalider).toHaveBeenCalledWith("manon-lyon", [
-      "/fr/implantations/auvergne-rhone-alpes",
-      "/fr/implantations/auvergne-rhone-alpes/lyon",
+      ...MEDIAS,
+      ...cheminsZoneCollaborateur({ departmentCode: "69", citySlug: "lyon", afficherVille: true }),
     ]);
   });
 
@@ -363,7 +457,36 @@ describe("D9 : l'adresse retirée n'est jamais redonnée (empreinte, jamais le s
     expect(calls[0]!.data[0]!.empreinte).toMatch(/^[0-9a-f]{64}$/);
     expect(calls[0]!.data[0]!.motif).toBe("retrait");
     expect(JSON.stringify(m.red.createMany.mock.calls)).not.toContain("manon");
-    expect(m.signaler).toHaveBeenCalledWith("manon-lyon", expect.any(Array));
+    expect(m.signaler).toHaveBeenCalledWith("manon-lyon", expect.any(Array), {});
+  });
+
+  it("B3 : l'effacement signale le retrait, avec l'état « déjà signalée » lu AVANT la suppression du journal", async () => {
+    const ordre: string[] = [];
+    m.dejaSignalee.mockImplementation(async () => {
+      ordre.push("lecture");
+      return true;
+    });
+    m.ev.deleteMany.mockImplementation(async () => {
+      ordre.push("suppression-journal");
+      return { count: 1 };
+    });
+    await effacerDefinitivement({ memberId: ID, confirmation: "EFFACER", acteur: "adm" });
+    expect(ordre.indexOf("lecture")).toBeLessThan(ordre.indexOf("suppression-journal"));
+    expect(m.signaler).toHaveBeenCalledWith("manon-lyon", expect.any(Array), {
+      dejaSignalee: true,
+    });
+  });
+
+  it("B2 : l'effacement vide le brouillon « Ma page » de la personne (par apporteurReseauId)", async () => {
+    const APPORTEUR = "33333333-3333-4333-8333-333333333333";
+    m.tm.findUnique.mockResolvedValue(fiche({ apporteurReseauId: APPORTEUR }));
+    await effacerDefinitivement({ memberId: ID, confirmation: "EFFACER", acteur: "adm" });
+    expect(m.vider).toHaveBeenCalledWith(APPORTEUR);
+  });
+
+  it("B2 : fiche sans apporteur lié : aucun brouillon à vider", async () => {
+    await effacerDefinitivement({ memberId: ID, confirmation: "EFFACER", acteur: "adm" });
+    expect(m.vider).not.toHaveBeenCalled();
   });
 
   it("retrait de la photo ou de LinkedIn seul : aucune empreinte, aucun signalement", async () => {

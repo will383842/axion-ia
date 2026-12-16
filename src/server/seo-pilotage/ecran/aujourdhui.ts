@@ -5,6 +5,7 @@
  */
 import { typePageDepuisChemin } from "../donnees/types-page";
 import type { IndexationEcran } from "./indexation";
+import type { EtalonnageIndexation } from "../lecture-unique/etalonnage-indexation";
 import type { SourceEtat } from "./sources";
 
 const MS_JOUR = 86_400_000;
@@ -217,6 +218,18 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     cadence: "chaque jour",
     quotidienne: true,
   },
+  {
+    cle: "etalonnage-marque",
+    libelle: "Part marque selon le classement officiel de Google",
+    cadence: "chaque mercredi",
+    quotidienne: false,
+  },
+  {
+    cle: "motifs-jour",
+    libelle: "Raisons pour lesquelles des pages ne sont pas dans Google",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
 ];
 
 /** Dernier passage connu d'une tâche (tel que lu dans la file ou en base). */
@@ -256,6 +269,10 @@ export interface EntreeAujourdhui {
   readonly taches: ReadonlyArray<TacheLue> | null;
   readonly indexation: IndexationEcran | null;
   readonly depenses: ReadonlyArray<DepenseLue> | null;
+  /** Écart import « Pages » / échantillon au-delà du seuil ; absent ou `null` : rien à signaler. */
+  readonly etalonnage?: EtalonnageIndexation | null;
+  /** K5 : changements de motifs du dernier relevé quotidien ; `null`/absent = pas de relevé. */
+  readonly motifs?: { readonly nouveaux: number; readonly entrees: number } | null;
 }
 
 /** Libellés de `nonVerifie` lus par les feux de l'onglet Santé : constantes PARTAGÉES (un test les relie). */
@@ -514,6 +531,38 @@ export function construireAujourdhui(e: EntreeAujourdhui): VueAujourdhui {
         lien: { onglet: "indexation", texte: "Voir les pages concernées" },
       });
     }
+  }
+
+  // Étalonnage : l'échantillon inspecté s'écarte de l'export « Pages » de plus de 10 points.
+  if (e.etalonnage) {
+    const { echantillon, importPages, ecartPoints } = e.etalonnage;
+    problemes.push({
+      id: "etalonnage",
+      titre: `Étalonnage : la part de pages indexées mesurée sur l'échantillon (${Math.round(echantillon.part)} %, ${echantillon.taille} pages) s'écarte de l'export « Pages » du ${importPages.jour} (${Math.round(importPages.part)} %) de ${Math.round(ecartPoints)} points.`,
+      quoiFaire:
+        "Ne vous fiez pas à la mesure d'échantillon seule : retenez l'export « Pages », et demandez à votre développeur d'élargir ou de réorienter l'échantillon inspecté.",
+      lien: { onglet: "indexation", texte: "Voir les pages concernées" },
+    });
+  }
+
+  // Motifs d'exclusion (K5) : un nouveau motif ou une adresse indexable entrée en exclusion.
+  if (e.motifs && (e.motifs.nouveaux > 0 || e.motifs.entrees > 0)) {
+    const morceaux = [
+      e.motifs.nouveaux > 0
+        ? `${e.motifs.nouveaux} ${pluriel(e.motifs.nouveaux, "nouvelle raison", "nouvelles raisons")} de non-présence dans Google`
+        : null,
+      e.motifs.entrees > 0
+        ? `${e.motifs.entrees} ${pluriel(e.motifs.entrees, "page est sortie", "pages sont sorties")} de Google`
+        : null,
+    ].filter((x): x is string => x !== null);
+    problemes.push({
+      id: "motifs-changement",
+      gravite: "alerte",
+      titre: `${morceaux.join(" et ")} depuis le dernier relevé.`,
+      quoiFaire:
+        "Ouvrez « Pages présentes dans Google » : le tableau des raisons montre ce qui a changé.",
+      lien: { onglet: "google", texte: "Voir les raisons" },
+    });
   }
 
   // Dépense proche du plafond.

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MONTELIMAR_COPY: VilleCopy = {
   pitchFr:
-    "Montélimar (26), deuxième ville de la Drôme avec 40 595 habitants, porte de la Provence et capitale historique du nougat. Tissu TPE commerce de centre-ville, artisans nougatiers, PME agroalimentaires et logistiques sur l'axe A7, professions libérales. Axion-IA opère pour toutes les structures économiques de la commune et du sud-drômois.",
+    "Montélimar (26), deuxième ville de la Drôme avec 40 595 habitants, porte de la Provence et capitale historique du nougat. Tissu TPE commerce de centre-ville, artisans nougatiers, PME agroalimentaires et logistiques sur l'axe A7, professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune et du sud-drômois.",
   pitchEn:
-    "Montélimar (26), deuxième ville de la Drôme avec 40 595 habitants, porte de la Provence et capitale historique du nougat. Tissu TPE commerce de centre-ville, artisans nougatiers, PME agroalimentaires et logistiques sur l'axe A7, professions libérales. Axion-IA opère pour toutes les structures économiques de la commune et du sud-drômois.",
+    "Montélimar (26), deuxième ville de la Drôme avec 40 595 habitants, porte de la Provence et capitale historique du nougat. Tissu TPE commerce de centre-ville, artisans nougatiers, PME agroalimentaires et logistiques sur l'axe A7, professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune et du sud-drômois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montélimar (26). Nous accompagnons TPE commerçants et artisans nougatiers, PME agroalimentaires et logistiques, professions libérales montiliennes. Audit sur place sur mesure dès {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montélimar (26). Nous accompagnons TPE commerçants et artisans nougatiers, PME agroalimentaires et logistiques, professions libérales montiliennes. Audit sur place sur mesure dès {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montélimar (26). Nous accompagnons TPE commerçants et artisans nougatiers, PME agroalimentaires et logistiques, professions libérales montiliennes. Audit sur place sur mesure dès {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montélimar (26). Nous accompagnons TPE commerçants et artisans nougatiers, PME agroalimentaires et logistiques, professions libérales montiliennes. Audit sur place sur mesure dès {{price:audit-flash|flat}}.",
   seoHook: "agroalimentaire nougat & commerce détail",
   ecosystemFr:
     "Montélimar (40 595 hab) est la deuxième ville de la Drôme et la porte historique de la Provence. Économie structurée autour de l'agroalimentaire (filière nougat traditionnelle), du commerce de centre-ville, de la logistique sur l'axe A7, du tourisme et des services. Deux zones artisanales nord et sud développées depuis 2001. Tissu TPE commerces, artisans nougatiers, PME agroalimentaires et logistiques, professions libérales.",
@@ -49,7 +49,7 @@ export const MONTELIMAR_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Montélimar (26), porte de la Provence, Axion-IA conçoit des sites web et des plateformes SaaS augmentés par l'IA pour les acteurs réels du sud-drômois : les maisons nougatières IGP (Arnaud Soubeyran, Chabert & Guillot, Diane de Poytiers) dont la dénomination « Nougat de Montélimar » est enregistrée en IGP européenne depuis le 26 novembre 2024, le cartonnage de luxe d'Autajon, les opérateurs logistiques de la vallée du Rhône (Groupe Charles André à la ZI de Gournier, STIM) et les TPE-PME des onze parcs d'activités de l'agglomération. Boutiques e-commerce, portails B2B, espaces clients : code sur mesure, multi-CMS, UX/UI mobile-first et IA embarquée, hébergés en Union européenne et conformes RGPD.",
+        hero: "À Montélimar (26), porte de la Provence, Axion-IA.com conçoit des sites web et des plateformes SaaS augmentés par l'IA pour les acteurs réels du sud-drômois : les maisons nougatières IGP (Arnaud Soubeyran, Chabert & Guillot, Diane de Poytiers) dont la dénomination « Nougat de Montélimar » est enregistrée en IGP européenne depuis le 26 novembre 2024, le cartonnage de luxe d'Autajon, les opérateurs logistiques de la vallée du Rhône (Groupe Charles André à la ZI de Gournier, STIM) et les TPE-PME des onze parcs d'activités de l'agglomération. Boutiques e-commerce, portails B2B, espaces clients : code sur mesure, multi-CMS, UX/UI mobile-first et IA embarquée, hébergés en Union européenne et conformes RGPD.",
         whyHere: [
           "Filière nougat IGP : depuis l'enregistrement de l'IGP « Nougat de Montélimar » (26 novembre 2024), les maisons confiseuses comme Arnaud Soubeyran (1837) ou Chabert & Guillot (1848) ont besoin de boutiques e-commerce qui valorisent la mention IGP, gèrent les saisons (Noël, été A7) et tracent le cahier des charges (≥30 % d'amandes, miel, blanc d'œuf) — nous construisons ces vitrines marchandes.",
           "Cartonnage de luxe : Autajon, site phare du groupe pour le luxe à Montélimar (~350 salariés, parfum, cosmétique, spiritueux, maroquinerie), illustre un besoin local de plateformes B2B — configurateurs d'emballages, portails devis, espaces clients donneurs d'ordres — que nous savons développer avec recherche sémantique et agents IA.",
@@ -80,7 +80,7 @@ export const MONTELIMAR_COPY: VilleCopy = {
           {
             step: "Mise en ligne + autonomie",
             detail:
-              "Déploiement, indexation, plan de mesure. Documentation remise en main propre : vos équipes restent maîtres de la plateforme et de l'IA, modifiables en interne ou par tout prestataire de la Drôme — aucune dépendance Axion-IA.",
+              "Déploiement, indexation, plan de mesure. Documentation remise en main propre : vos équipes restent maîtres de la plateforme et de l'IA, modifiables en interne ou par tout prestataire de la Drôme — aucune dépendance Axion-IA.com.",
           },
         ],
         pricing: [
@@ -128,14 +128,14 @@ export const MONTELIMAR_COPY: VilleCopy = {
           },
           {
             q: "Quel délai pour un devis et restons-nous propriétaires de la plateforme ?",
-            a: "Le devis est établi à partir de 24-48 h selon la complexité, après un échange de cadrage sur place à Montélimar ou en visio. Vous restez intégralement propriétaire du code, des données et des briques IA : la plateforme est administrable par vos équipes ou par tout prestataire local, sans dépendance Axion-IA.",
+            a: "Le devis est établi à partir de 24-48 h selon la complexité, après un échange de cadrage sur place à Montélimar ou en visio. Vous restez intégralement propriétaire du code, des données et des briques IA : la plateforme est administrable par vos équipes ou par tout prestataire local, sans dépendance Axion-IA.com.",
           },
         ],
         guarantees:
           "Engagement contractuel sur le périmètre défini au lancement à Montélimar. Hébergement en Union européenne par défaut, conformité RGPD, minimisation des données et DPO sur demande. Code, données et briques IA restent votre propriété pleine et entière : la plateforme est reprenable par vos équipes ou par tout prestataire de la Drôme, sans verrou éditeur. UX/UI mobile-first, e-commerce multi-CMS et SaaS sur mesure sont couverts par la même équipe. Devis établi à partir de 24-48 h selon la complexité.",
       },
       en: {
-        hero: "In Montélimar (26), the gateway to Provence, Axion-IA builds AI-augmented websites and SaaS platforms for the real businesses of southern Drôme: the IGP nougat houses (Arnaud Soubeyran, Chabert & Guillot, Diane de Poytiers) whose \"Nougat de Montélimar\" name has held an EU Protected Geographical Indication since 26 November 2024, Autajon's luxury folding-carton site, the Rhône valley logistics operators (Groupe Charles André at the ZI de Gournier, STIM) and the SMEs of the agglomeration's eleven business parks. E-commerce stores, B2B portals, customer areas: custom code, multi-CMS, mobile-first UX/UI and embedded AI, hosted in the European Union and GDPR-compliant.",
+        hero: "In Montélimar (26), the gateway to Provence, Axion-IA.com builds AI-augmented websites and SaaS platforms for the real businesses of southern Drôme: the IGP nougat houses (Arnaud Soubeyran, Chabert & Guillot, Diane de Poytiers) whose \"Nougat de Montélimar\" name has held an EU Protected Geographical Indication since 26 November 2024, Autajon's luxury folding-carton site, the Rhône valley logistics operators (Groupe Charles André at the ZI de Gournier, STIM) and the SMEs of the agglomeration's eleven business parks. E-commerce stores, B2B portals, customer areas: custom code, multi-CMS, mobile-first UX/UI and embedded AI, hosted in the European Union and GDPR-compliant.",
         whyHere: [
           'IGP nougat sector: since the "Nougat de Montélimar" IGP was registered (26 November 2024), confectionery houses such as Arnaud Soubeyran (1837) and Chabert & Guillot (1848) need e-commerce stores that showcase the IGP label, handle seasonality (Christmas, summer A7 traffic) and trace the specification (≥30% almonds, honey, egg white) — we build these retail storefronts.',
           "Luxury folding cartons: Autajon, the group's flagship luxury site in Montélimar (~350 staff; perfume, cosmetics, spirits, leather goods), embodies a local need for B2B platforms — packaging configurators, quote portals, brand-owner customer areas — which we develop with semantic search and AI agents.",
@@ -166,7 +166,7 @@ export const MONTELIMAR_COPY: VilleCopy = {
           {
             step: "Go-live + autonomy",
             detail:
-              "Deployment, indexing, measurement plan. Documentation handed over: your teams stay in control of the platform and the AI, editable in-house or by any Drôme provider — no Axion-IA dependency.",
+              "Deployment, indexing, measurement plan. Documentation handed over: your teams stay in control of the platform and the AI, editable in-house or by any Drôme provider — no Axion-IA.com dependency.",
           },
         ],
         pricing: [
@@ -214,7 +214,7 @@ export const MONTELIMAR_COPY: VilleCopy = {
           },
           {
             q: "How fast is a quote and do we own the platform?",
-            a: "Quotes are issued from 24-48 h depending on complexity, after a framing exchange on site in Montélimar or by video. You fully own the code, data and AI components: the platform is administered by your teams or any local provider, with no Axion-IA dependency.",
+            a: "Quotes are issued from 24-48 h depending on complexity, after a framing exchange on site in Montélimar or by video. You fully own the code, data and AI components: the platform is administered by your teams or any local provider, with no Axion-IA.com dependency.",
           },
         ],
         guarantees:
@@ -225,8 +225,8 @@ export const MONTELIMAR_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Montélimar et dans le sud-drômois ?",
-      a: "Oui, Axion-IA intervient à Montélimar et dans les communes voisines (Ancône, Châteauneuf-du-Rhône, Sauzet, Savasse, Allan, Le Teil, Rochemaure). Nous nous déplaçons chez vous, partout en France.",
+      q: "Axion-IA.com intervient-il à Montélimar et dans le sud-drômois ?",
+      a: "Oui, Axion-IA.com intervient à Montélimar et dans les communes voisines (Ancône, Châteauneuf-du-Rhône, Sauzet, Savasse, Allan, Le Teil, Rochemaure). Nous nous déplaçons chez vous, partout en France.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE nougatière à Montélimar ?",
@@ -241,7 +241,7 @@ export const MONTELIMAR_COPY: VilleCopy = {
       a: "Nous nous engageons à intervenir sur site à Montélimar dans un délai de 5 à 8 jours ouvrés après prise de contact.",
     },
     {
-      q: "Comment Axion-IA garantit-elle la conformité RGPD à Montélimar ?",
+      q: "Comment Axion-IA.com garantit-elle la conformité RGPD à Montélimar ?",
       a: "Nos interventions à Montélimar respectent strictement le RGPD : hébergement UE, minimisation des données, registre des traitements et clauses contractuelles types adaptées aux TPE et PME drômoises.",
     },
   ],

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MEZIDON_VALLEE_D_AUGE_COPY: VilleCopy = {
   pitchFr:
-    "Mézidon Vallée d'Auge (14), commune nouvelle du Calvados au cœur du Pays d'Auge, est un nœud ferroviaire historique (gare de Mézidon). Terre de fromages AOP (Camembert, Pont-l'Évêque, Livarot), cidre et calvados. Tissu TPE artisans, PME agroalimentaires, commerces, exploitations agricoles. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Mézidon Vallée d'Auge (14), commune nouvelle du Calvados au cœur du Pays d'Auge, est un nœud ferroviaire historique (gare de Mézidon). Terre de fromages AOP (Camembert, Pont-l'Évêque, Livarot), cidre et calvados. Tissu TPE artisans, PME agroalimentaires, commerces, exploitations agricoles. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Mézidon Vallée d'Auge (14), commune nouvelle du Calvados au cœur du Pays d'Auge, est un nœud ferroviaire historique (gare de Mézidon). Terre de fromages AOP (Camembert, Pont-l'Évêque, Livarot), cidre et calvados. Tissu TPE artisans, PME agroalimentaires, commerces, exploitations agricoles. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Mézidon Vallée d'Auge (14), commune nouvelle du Calvados au cœur du Pays d'Auge, est un nœud ferroviaire historique (gare de Mézidon). Terre de fromages AOP (Camembert, Pont-l'Évêque, Livarot), cidre et calvados. Tissu TPE artisans, PME agroalimentaires, commerces, exploitations agricoles. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mézidon Vallée d'Auge (14). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME agroalimentaires Pays d'Auge (fromages AOP, cidre, calvados), exploitations agricoles, professions libérales et services aux entreprises de l'Augeron.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mézidon Vallée d'Auge (14). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME agroalimentaires Pays d'Auge (fromages AOP, cidre, calvados), exploitations agricoles, professions libérales et services aux entreprises de l'Augeron.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mézidon Vallée d'Auge (14). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME agroalimentaires Pays d'Auge (fromages AOP, cidre, calvados), exploitations agricoles, professions libérales et services aux entreprises de l'Augeron.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mézidon Vallée d'Auge (14). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME agroalimentaires Pays d'Auge (fromages AOP, cidre, calvados), exploitations agricoles, professions libérales et services aux entreprises de l'Augeron.",
   seoHook: "agroalimentaire pays & agriculture élevage",
   ecosystemFr:
     "Mézidon Vallée d'Auge est une commune nouvelle au cœur du Pays d'Auge (Calvados). Nœud ferroviaire historique (gare de Mézidon, bifurcation vers Lisieux et Argentan). Terre de traditions : fromages AOP (Camembert, Pont-l'Évêque, Livarot), cidre, calvados. Tissu TPE artisans, PME agroalimentaires, exploitations agricoles, commerces de proximité.",
@@ -48,8 +48,8 @@ export const MEZIDON_VALLEE_D_AUGE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Mézidon Vallée d'Auge et dans le Pays d'Auge ?",
-      a: "Oui, Axion-IA intervient à Mézidon Vallée d'Auge et tout le Pays d'Auge (Saint-Pierre-en-Auge, Livarot, Pont-l'Évêque, Lisieux). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Mézidon Vallée d'Auge et dans le Pays d'Auge ?",
+      a: "Oui, Axion-IA.com intervient à Mézidon Vallée d'Auge et tout le Pays d'Auge (Saint-Pierre-en-Auge, Livarot, Pont-l'Évêque, Lisieux). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les fromageries et cidreries AOP du Pays d'Auge ?",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BEAUGENCY_COPY: VilleCopy = {
   pitchFr:
-    "Beaugency (45), cité médiévale en bords de Loire (pont roman classé, donjon du XIe siècle, abbatiale Notre-Dame), est un pôle touristique et patrimonial du Val de Loire entre Orléans et Blois. Tissu TPE commerçantes, artisans du bâtiment, PME viticoles et agro-alimentaires, professions libérales, hébergeurs tourisme. Axion-IA collabore avec toutes les structures locales.",
+    "Beaugency (45), cité médiévale en bords de Loire (pont roman classé, donjon du XIe siècle, abbatiale Notre-Dame), est un pôle touristique et patrimonial du Val de Loire entre Orléans et Blois. Tissu TPE commerçantes, artisans du bâtiment, PME viticoles et agro-alimentaires, professions libérales, hébergeurs tourisme. Axion-IA.com collabore avec toutes les structures locales.",
   pitchEn:
-    "Beaugency (45), cité médiévale en bords de Loire (pont roman classé, donjon du XIe siècle, abbatiale Notre-Dame), est un pôle touristique et patrimonial du Val de Loire entre Orléans et Blois. Tissu TPE commerçantes, artisans du bâtiment, PME viticoles et agro-alimentaires, professions libérales, hébergeurs tourisme. Axion-IA collabore avec toutes les structures locales.",
+    "Beaugency (45), cité médiévale en bords de Loire (pont roman classé, donjon du XIe siècle, abbatiale Notre-Dame), est un pôle touristique et patrimonial du Val de Loire entre Orléans et Blois. Tissu TPE commerçantes, artisans du bâtiment, PME viticoles et agro-alimentaires, professions libérales, hébergeurs tourisme. Axion-IA.com collabore avec toutes les structures locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beaugency (45). Nous accompagnons tous types d'activités : TPE commerçants et artisans du centre historique, PME viticoles et agro-alimentaires du Val de Loire, professions libérales, hébergeurs et restaurateurs touristiques, associations patrimoniales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beaugency (45). Nous accompagnons tous types d'activités : TPE commerçants et artisans du centre historique, PME viticoles et agro-alimentaires du Val de Loire, professions libérales, hébergeurs et restaurateurs touristiques, associations patrimoniales. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beaugency (45). Nous accompagnons tous types d'activités : TPE commerçants et artisans du centre historique, PME viticoles et agro-alimentaires du Val de Loire, professions libérales, hébergeurs et restaurateurs touristiques, associations patrimoniales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beaugency (45). Nous accompagnons tous types d'activités : TPE commerçants et artisans du centre historique, PME viticoles et agro-alimentaires du Val de Loire, professions libérales, hébergeurs et restaurateurs touristiques, associations patrimoniales. Audit sur place sur mesure.",
   seoHook: "patrimoine, tourisme & viticulture",
   ecosystemFr:
     "Beaugency est une cité historique en bords de Loire (8 024 hab.), entre Orléans (25 km) et Blois (35 km), au cœur du Val de Loire classé UNESCO. Tissu TPE commerçants du centre médiéval, artisans bâtiment restauration patrimoine, PME viticoles (AOC Orléans-Cléry), agro-alimentaires, hébergeurs et restaurateurs touristiques. La ville attire un tourisme patrimonial fort (pont médiéval, donjon, abbatiale).",
@@ -48,8 +48,8 @@ export const BEAUGENCY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Beaugency et dans le Val de Loire ?",
-      a: "Oui, Axion-IA intervient à Beaugency et dans tout le Val de Loire entre Orléans et Blois (Meung-sur-Loire, Mer, Cléry-Saint-André, Tavers). Couverture nationale.",
+      q: "Axion-IA.com intervient-il à Beaugency et dans le Val de Loire ?",
+      a: "Oui, Axion-IA.com intervient à Beaugency et dans tout le Val de Loire entre Orléans et Blois (Meung-sur-Loire, Mer, Cléry-Saint-André, Tavers). Couverture nationale.",
     },
     {
       q: "Travaillez-vous avec les TPE commerçants et artisans de Beaugency ?",

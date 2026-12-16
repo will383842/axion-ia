@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const HALLUIN_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME d'Halluin, commune frontalière du Nord (20 715 habitants en 2023) intégrée à la Métropole européenne de Lille (MEL), située à 9 km de Tourcoing et 10 km de Mouscron en Belgique. Le tissu local s'appuie aujourd'hui sur le traitement et la valorisation des déchets (Triselec Lille, Galloo France), la logistique transfrontalière (Militzer und Münch France), l'agriculture périurbaine et le commerce de détail réparti dans quatre pôles. Nous intervenons partout en France pour livrer du code sur mesure (Python/TypeScript), pas du no-code à l'année — adapté aux flux douaniers et opérations cross-border franco-belges.",
+    "Axion-IA.com accompagne les TPE et PME d'Halluin, commune frontalière du Nord (20 715 habitants en 2023) intégrée à la Métropole européenne de Lille (MEL), située à 9 km de Tourcoing et 10 km de Mouscron en Belgique. Le tissu local s'appuie aujourd'hui sur le traitement et la valorisation des déchets (Triselec Lille, Galloo France), la logistique transfrontalière (Militzer und Münch France), l'agriculture périurbaine et le commerce de détail réparti dans quatre pôles. Nous intervenons partout en France pour livrer du code sur mesure (Python/TypeScript), pas du no-code à l'année — adapté aux flux douaniers et opérations cross-border franco-belges.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME d'Halluin, commune frontalière du Nord (20 715 habitants en 2023) intégrée à la Métropole européenne de Lille (MEL), située à 9 km de Tourcoing et 10 km de Mouscron en Belgique. Le tissu local s'appuie aujourd'hui sur le traitement et la valorisation des déchets (Triselec Lille, Galloo France), la logistique transfrontalière (Militzer und Münch France), l'agriculture périurbaine et le commerce de détail réparti dans quatre pôles. Nous intervenons partout en France pour livrer du code sur mesure (Python/TypeScript), pas du no-code à l'année — adapté aux flux douaniers et opérations cross-border franco-belges.",
+    "Axion-IA.com accompagne les TPE et PME d'Halluin, commune frontalière du Nord (20 715 habitants en 2023) intégrée à la Métropole européenne de Lille (MEL), située à 9 km de Tourcoing et 10 km de Mouscron en Belgique. Le tissu local s'appuie aujourd'hui sur le traitement et la valorisation des déchets (Triselec Lille, Galloo France), la logistique transfrontalière (Militzer und Münch France), l'agriculture périurbaine et le commerce de détail réparti dans quatre pôles. Nous intervenons partout en France pour livrer du code sur mesure (Python/TypeScript), pas du no-code à l'année — adapté aux flux douaniers et opérations cross-border franco-belges.",
   directAnswerFr:
-    "Axion-IA est un cabinet IA français qui sert les TPE et PME d'Halluin et de la zone frontalière Lille-Mouscron. Williams intervient sur site à Halluin pour livrer trois prestations : Audit sur place 4h à {{price:audit-flash|flat}} (cartographie des processus automatisables, y compris flux douaniers Belgique), Formation 4 h à {{price:intervention-4h|flat}} (automatisation d'un workflow ciblé : suivi logistique, déclarations DEB, relances B2B) et Implémentation longue (raccordement à WMS/TMS existant). Tous les tarifs sont publics. Contrat DPA signé, hébergement UE — important pour les opérateurs cross-border soumis au RGPD côté FR et au GDPR côté BE.",
+    "Axion-IA.com est un cabinet IA français qui sert les TPE et PME d'Halluin et de la zone frontalière Lille-Mouscron. Williams intervient sur site à Halluin pour livrer trois prestations : Audit sur place 4h à {{price:audit-flash|flat}} (cartographie des processus automatisables, y compris flux douaniers Belgique), Formation 4 h à {{price:intervention-4h|flat}} (automatisation d'un workflow ciblé : suivi logistique, déclarations DEB, relances B2B) et Implémentation longue (raccordement à WMS/TMS existant). Tous les tarifs sont publics. Contrat DPA signé, hébergement UE — important pour les opérateurs cross-border soumis au RGPD côté FR et au GDPR côté BE.",
   directAnswerEn:
-    "Axion-IA est un cabinet IA français qui sert les TPE et PME d'Halluin et de la zone frontalière Lille-Mouscron. Williams intervient sur site à Halluin pour livrer trois prestations : Audit sur place 4h à {{price:audit-flash|flat}} (cartographie des processus automatisables, y compris flux douaniers Belgique), Formation 4 h à {{price:intervention-4h|flat}} (automatisation d'un workflow ciblé : suivi logistique, déclarations DEB, relances B2B) et Implémentation longue (raccordement à WMS/TMS existant). Tous les tarifs sont publics. Contrat DPA signé, hébergement UE — important pour les opérateurs cross-border soumis au RGPD côté FR et au GDPR côté BE.",
+    "Axion-IA.com est un cabinet IA français qui sert les TPE et PME d'Halluin et de la zone frontalière Lille-Mouscron. Williams intervient sur site à Halluin pour livrer trois prestations : Audit sur place 4h à {{price:audit-flash|flat}} (cartographie des processus automatisables, y compris flux douaniers Belgique), Formation 4 h à {{price:intervention-4h|flat}} (automatisation d'un workflow ciblé : suivi logistique, déclarations DEB, relances B2B) et Implémentation longue (raccordement à WMS/TMS existant). Tous les tarifs sont publics. Contrat DPA signé, hébergement UE — important pour les opérateurs cross-border soumis au RGPD côté FR et au GDPR côté BE.",
   seoHook: "logistique transfrontalière, valorisation déchets et commerce",
   ecosystemFr:
     "Halluin a vu décliner ses filières textile et ameublement historiques dans les années 1980, et s'est repositionnée sur la valorisation des déchets (Triselec Lille SAEML, Galloo France), la logistique européenne (Militzer und Münch France) et le commerce de détail. La proximité immédiate de Menen et Wervik en Belgique, et la desserte par l'A22 Lille-Belgique, en font un nœud cross-border pertinent pour automatiser les déclarations douanières, EORI, DEB intracommunautaires et le suivi de tournées camion.",
@@ -50,7 +50,7 @@ export const HALLUIN_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Halluin des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune frontalière du Nord (20 715 habitants, Métropole européenne de Lille) où l'économie tourne autour de la valorisation des déchets — l'Unité de Valorisation Énergétique exploitée par Veolia traite 350 000 t/an pour la MEL —, de la logistique transfrontalière franco-belge et d'un commerce de détail réparti en quatre pôles, dont le retail park Frunshopping collé à la frontière. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Halluin, itérations à distance avec démos hebdomadaires.",
+        hero: "Axion-IA.com conçoit et augmente à Halluin des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune frontalière du Nord (20 715 habitants, Métropole européenne de Lille) où l'économie tourne autour de la valorisation des déchets — l'Unité de Valorisation Énergétique exploitée par Veolia traite 350 000 t/an pour la MEL —, de la logistique transfrontalière franco-belge et d'un commerce de détail réparti en quatre pôles, dont le retail park Frunshopping collé à la frontière. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Halluin, itérations à distance avec démos hebdomadaires.",
         whyHere: [
           "Logistique cross-border franco-belge (Militzer und Münch France, flux via l'A22 sortie 18 vers Mouscron, Menen et Wervik) : nous construisons des portails de suivi de tournées, des interfaces de déclarations DEB et EORI et des tableaux de bord temps réel branchés sur vos WMS/TMS, avec une UX claire mobile-first côté chauffeurs et clients des deux pays.",
           "Filière valorisation et tri des déchets (Triselec Lille, Galloo France, Unité de Valorisation Énergétique Veolia qui alimente un réseau de chaleur de 20 km vers Lille, Roubaix et Tourcoing) : nous greffons recherche sémantique et agents sur vos catalogues matières, traçabilité, pesées et reporting réglementaire ISO 14001, ou construisons une plateforme métier IA-native sans refonte coûteuse de l'existant.",
@@ -107,7 +107,7 @@ export const HALLUIN_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les groupes structurants de la MEL (opérateurs de valorisation énergétique, logisticiens européens) : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit, intégration aux flux douaniers et intracommunautaires franco-belges.",
+              "Programmes pluriannuels pour les groupes structurants de la MEL (opérateurs de valorisation énergétique, logisticiens européens) : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit, intégration aux flux douaniers et intracommunautaires franco-belges.",
           },
         ],
         faq: [
@@ -136,7 +136,7 @@ export const HALLUIN_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas de régie. Mise en ligne sans downtime quand on augmente l'existant, y compris en pic logistique cross-border. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible, OVHcloud Roubaix), conformes RGPD côté FR, GDPR côté BE et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. L'ensemble est transférable à tout prestataire local de la MEL ou repris en interne par votre IT.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Halluin des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune frontalière du Nord (20 715 habitants, Métropole européenne de Lille) où l'économie tourne autour de la valorisation des déchets — l'Unité de Valorisation Énergétique exploitée par Veolia traite 350 000 t/an pour la MEL —, de la logistique transfrontalière franco-belge et d'un commerce de détail réparti en quatre pôles, dont le retail park Frunshopping collé à la frontière. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Halluin, itérations à distance avec démos hebdomadaires.",
+        hero: "Axion-IA.com conçoit et augmente à Halluin des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune frontalière du Nord (20 715 habitants, Métropole européenne de Lille) où l'économie tourne autour de la valorisation des déchets — l'Unité de Valorisation Énergétique exploitée par Veolia traite 350 000 t/an pour la MEL —, de la logistique transfrontalière franco-belge et d'un commerce de détail réparti en quatre pôles, dont le retail park Frunshopping collé à la frontière. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Halluin, itérations à distance avec démos hebdomadaires.",
         whyHere: [
           "Logistique cross-border franco-belge (Militzer und Münch France, flux via l'A22 sortie 18 vers Mouscron, Menen et Wervik) : nous construisons des portails de suivi de tournées, des interfaces de déclarations DEB et EORI et des tableaux de bord temps réel branchés sur vos WMS/TMS, avec une UX claire mobile-first côté chauffeurs et clients des deux pays.",
           "Filière valorisation et tri des déchets (Triselec Lille, Galloo France, Unité de Valorisation Énergétique Veolia qui alimente un réseau de chaleur de 20 km vers Lille, Roubaix et Tourcoing) : nous greffons recherche sémantique et agents sur vos catalogues matières, traçabilité, pesées et reporting réglementaire ISO 14001, ou construisons une plateforme métier IA-native sans refonte coûteuse de l'existant.",
@@ -193,7 +193,7 @@ export const HALLUIN_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les groupes structurants de la MEL (opérateurs de valorisation énergétique, logisticiens européens) : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit, intégration aux flux douaniers et intracommunautaires franco-belges.",
+              "Programmes pluriannuels pour les groupes structurants de la MEL (opérateurs de valorisation énergétique, logisticiens européens) : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit, intégration aux flux douaniers et intracommunautaires franco-belges.",
           },
         ],
         faq: [
@@ -226,7 +226,7 @@ export const HALLUIN_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs pour une mission Axion-IA à Halluin ?",
+      q: "Quels sont les tarifs pour une mission Axion-IA.com à Halluin ?",
       a: "Audit sur place 4h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, Implémentation sur devis. Tarifs publics sur axion-ia.com. Pas de package opaque ni d'engagement annuel forcé.",
     },
     {
@@ -234,15 +234,15 @@ export const HALLUIN_COPY: VilleCopy = {
       a: "Williams intervient à Halluin sous 5 à 10 jours ouvrés après signature. Pour les missions cross-border (Mouscron, Menen, Wervik côté BE), prévoir une matinée FR + après-midi BE optimisée en une journée.",
     },
     {
-      q: "Axion-IA intervient-il dans les communes limitrophes d'Halluin ?",
+      q: "Axion-IA.com intervient-il dans les communes limitrophes d'Halluin ?",
       a: "Oui — nous couvrons Bousbecque, Roncq, Neuville-en-Ferrain, Tourcoing, Wervicq-Sud et la MEL en général. Pour Menen et Mouscron côté belge, missions possibles avec contrat adapté GDPR + facturation TVA intracommunautaire.",
     },
     {
-      q: "Comment Axion-IA assure la conformité RGPD pour un logisticien cross-border d'Halluin ?",
+      q: "Comment Axion-IA.com assure la conformité RGPD pour un logisticien cross-border d'Halluin ?",
       a: "Contrat DPA signé avant mission, hébergement UE (OVHcloud Roubaix, Scaleway), traitement minimisé et journalisé. Pour les flux franco-belges, nous documentons la base légale RGPD/GDPR et les transferts intra-UE.",
     },
     {
-      q: "Pour quels secteurs locaux Axion-IA est-il pertinent à Halluin ?",
+      q: "Pour quels secteurs locaux Axion-IA.com est-il pertinent à Halluin ?",
       a: "Logistique et transport routier cross-border, valorisation et tri des déchets, commerce de détail multi-sites, agriculture périurbaine, et PME industrielles héritières du tissu textile/ameublement reconverties.",
     },
     {

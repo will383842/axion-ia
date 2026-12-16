@@ -5,7 +5,12 @@
 
 import { describe, expect, it, vi } from "vitest";
 
-import { creerClientZohoMail, lireConfigZohoMail, type ConfigZohoMail } from "../client";
+import {
+  creerClientZohoMail,
+  lireConfigZohoMail,
+  MESSAGES_MAX_ENVOYES,
+  type ConfigZohoMail,
+} from "../client";
 
 const CONFIG: ConfigZohoMail = {
   clientId: "id",
@@ -332,5 +337,79 @@ describe("🔴 le dossier « Envoyés » (2026-12) : lecture seule, mêmes port�
     );
     await client.listerMessagesRecus(new Date(0));
     expect(lus).toEqual(["900"]);
+  });
+});
+
+describe("🔴 la réception en `plusAnciensDabord` (L5b3, boîtes denses)", () => {
+  // Boîte simulée de `total` messages, du plus récent (rang 0) au plus ancien ; le message de rang r
+  // a l'heure `heureDe(r)`. Zoho rend `limit` lignes à partir de `start` (rang start - 1).
+  function boite(total: number, heureDe: (rang: number) => number) {
+    return vi.fn(async (url: string | URL) => {
+      const u = String(url);
+      if (u.includes("/oauth/")) return reponse({ access_token: "j", expires_in: 3600 });
+      if (u.endsWith("/folders"))
+        return reponse({ data: [{ folderId: "900", folderType: "Inbox" }] });
+      const q = new URL(u).searchParams;
+      const debut = Number(q.get("start")) - 1;
+      const limite = Number(q.get("limit"));
+      const lignes: string[] = [];
+      for (let r = debut; r < Math.min(total, debut + limite); r++) {
+        lignes.push(ligneMessage(`m${r}`, heureDe(r)));
+      }
+      return reponse(`{"data":[${lignes.join(",")}]}`);
+    });
+  }
+
+  it("rend la fenêtre du plus ancien au plus récent, coupée aux 2 000 plus anciens", async () => {
+    const total = 2_100;
+    const fetchDouble = boite(total, (r) => 10_000_000 + (total - r) * 1000);
+    const client = creerClientZohoMail(
+      { ...CONFIG, accountId: "42" },
+      fetchDouble as unknown as typeof fetch,
+    );
+    const r = await client.listerMessagesRecus(new Date(0), { plusAnciensDabord: true });
+    expect(r.complet).toBe(false);
+    expect(r.messages).toHaveLength(MESSAGES_MAX_ENVOYES);
+    const heures = r.messages.map((m) => m.receivedAt.getTime());
+    expect(heures).toEqual([...heures].sort((a, b) => a - b));
+    // Les 100 plus récents (rangs 0 à 99) sont écartés : le plus ancien lu est le rang 2 099.
+    expect(r.messages[0]!.messageId).toBe("m2099");
+    expect(r.messages.some((m) => m.messageId === "m0")).toBe(false);
+  });
+
+  it("une fenêtre de moins de 2 000 messages est rendue entière, `complet: true`, du plus ancien au plus récent", async () => {
+    const total = 450;
+    const fetchDouble = boite(total, (r) => 10_000_000 + (total - r) * 1000);
+    const client = creerClientZohoMail(
+      { ...CONFIG, accountId: "42" },
+      fetchDouble as unknown as typeof fetch,
+    );
+    const r = await client.listerMessagesRecus(new Date(0), { plusAnciensDabord: true });
+    expect(r.complet).toBe(true);
+    expect(r.messages).toHaveLength(total);
+    expect(r.messages[0]!.messageId).toBe("m449");
+    expect(r.messages.at(-1)!.messageId).toBe("m0");
+  });
+
+  it("🔴 au-delà du garde-fou de pages, l'appel LÈVE « trop dense » (jamais de fenêtre tronquée en silence)", async () => {
+    const fetchDouble = boite(10_000_000, (r) => 10_000_000_000 - r * 1000);
+    const client = creerClientZohoMail(
+      { ...CONFIG, accountId: "42" },
+      fetchDouble as unknown as typeof fetch,
+    );
+    await expect(
+      client.listerMessagesRecus(new Date(0), { plusAnciensDabord: true }),
+    ).rejects.toThrow(/trop dense/);
+  });
+
+  it("sans l'option, la réception garde la lecture d'avant (du plus récent, pages bornées)", async () => {
+    const fetchDouble = boite(10_000_000, (r) => 10_000_000_000 - r * 1000);
+    const client = creerClientZohoMail(
+      { ...CONFIG, accountId: "42" },
+      fetchDouble as unknown as typeof fetch,
+    );
+    const r = await client.listerMessagesRecus(new Date(0));
+    expect(r.complet).toBe(false);
+    expect(r.messages[0]!.messageId).toBe("m0");
   });
 });

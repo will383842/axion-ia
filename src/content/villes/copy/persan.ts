@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PERSAN_COPY: VilleCopy = {
   pitchFr:
-    "Persan (95), commune du nord du Val-d'Oise en bords de l'Oise, concentre un tissu de TPE artisans, PME industrielles et tertiaires, commerçants et professions libérales autour de ses zones d'activités. Axion-IA accompagne tout le tissu professionnel local.",
+    "Persan (95), commune du nord du Val-d'Oise en bords de l'Oise, concentre un tissu de TPE artisans, PME industrielles et tertiaires, commerçants et professions libérales autour de ses zones d'activités. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Persan (95), commune du nord du Val-d'Oise en bords de l'Oise, concentre un tissu de TPE artisans, PME industrielles et tertiaires, commerçants et professions libérales autour de ses zones d'activités. Axion-IA accompagne tout le tissu professionnel local.",
+    "Persan (95), commune du nord du Val-d'Oise en bords de l'Oise, concentre un tissu de TPE artisans, PME industrielles et tertiaires, commerçants et professions libérales autour de ses zones d'activités. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Persan (95). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, PME industrielles et tertiaires des zones d'activités persanaises, professions libérales, indépendants et entreprises du nord Val-d'Oise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Persan (95). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, PME industrielles et tertiaires des zones d'activités persanaises, professions libérales, indépendants et entreprises du nord Val-d'Oise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Persan (95). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, PME industrielles et tertiaires des zones d'activités persanaises, professions libérales, indépendants et entreprises du nord Val-d'Oise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Persan (95). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, PME industrielles et tertiaires des zones d'activités persanaises, professions libérales, indépendants et entreprises du nord Val-d'Oise.",
   seoHook: "vallée oise",
   ecosystemFr:
     "Persan est située en bords de l'Oise, au nord du Val-d'Oise, formant une agglomération avec Beaumont-sur-Oise et Chambly. Zones industrielles actives, tissu TPE artisans BTP, PME tertiaires et de services, commerces de centre-ville et professions libérales. Bassin d'emploi industriel historique en reconversion tertiaire.",
@@ -48,8 +48,8 @@ export const PERSAN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Persan et nord Val-d'Oise ?",
-      a: "Oui, Axion-IA intervient à Persan et tout le nord Val-d'Oise (Beaumont-sur-Oise, Chambly, L'Isle-Adam, Bernes-sur-Oise). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Persan et nord Val-d'Oise ?",
+      a: "Oui, Axion-IA.com intervient à Persan et tout le nord Val-d'Oise (Beaumont-sur-Oise, Chambly, L'Isle-Adam, Bernes-sur-Oise). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles persanaises ?",

@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const ETAMPES_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME d'Étampes, sous-préfecture historique de l'Essonne située à 50 km au sud-ouest de Paris. Notre cabinet conçoit du code IA custom (pas de no-code) pour les commerçants du centre médiéval, les artisans, les logisticiens implantés le long de la RN20, les exploitations agricoles de la Beauce francilienne et les PME de services administratifs du sud-Essonne. Les ETI peuvent aussi nous solliciter en complément, mais notre cœur de cible reste les TPE et PME qui veulent un retour sur investissement rapide sans dépendance à des plateformes propriétaires.",
+    "Axion-IA.com accompagne les TPE et PME d'Étampes, sous-préfecture historique de l'Essonne située à 50 km au sud-ouest de Paris. Notre cabinet conçoit du code IA custom (pas de no-code) pour les commerçants du centre médiéval, les artisans, les logisticiens implantés le long de la RN20, les exploitations agricoles de la Beauce francilienne et les PME de services administratifs du sud-Essonne. Les ETI peuvent aussi nous solliciter en complément, mais notre cœur de cible reste les TPE et PME qui veulent un retour sur investissement rapide sans dépendance à des plateformes propriétaires.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME d'Étampes, sous-préfecture historique de l'Essonne située à 50 km au sud-ouest de Paris. Notre cabinet conçoit du code IA custom (pas de no-code) pour les commerçants du centre médiéval, les artisans, les logisticiens implantés le long de la RN20, les exploitations agricoles de la Beauce francilienne et les PME de services administratifs du sud-Essonne. Les ETI peuvent aussi nous solliciter en complément, mais notre cœur de cible reste les TPE et PME qui veulent un retour sur investissement rapide sans dépendance à des plateformes propriétaires.",
+    "Axion-IA.com accompagne les TPE et PME d'Étampes, sous-préfecture historique de l'Essonne située à 50 km au sud-ouest de Paris. Notre cabinet conçoit du code IA custom (pas de no-code) pour les commerçants du centre médiéval, les artisans, les logisticiens implantés le long de la RN20, les exploitations agricoles de la Beauce francilienne et les PME de services administratifs du sud-Essonne. Les ETI peuvent aussi nous solliciter en complément, mais notre cœur de cible reste les TPE et PME qui veulent un retour sur investissement rapide sans dépendance à des plateformes propriétaires.",
   directAnswerFr:
-    "Axion-IA se déplace à Étampes (Essonne, Île-de-France, 27 000 habitants) pour auditer, former et implémenter des solutions IA sur mesure auprès des TPE et PME du sud-Essonne. Étampes est desservie par le RER C (terminus Étampes) et par la RN20. Notre offre couvre l'audit sur place, l'implémentation de code custom, la formation un-à-un des dirigeants et les sites web augmentés, à partir de {{price:audit-flash|flat}}. Les ETI franciliennes peuvent aussi nous consulter, mais le tissu étampois est dominé par les TPE et les commerces de proximité.",
+    "Axion-IA.com se déplace à Étampes (Essonne, Île-de-France, 27 000 habitants) pour auditer, former et implémenter des solutions IA sur mesure auprès des TPE et PME du sud-Essonne. Étampes est desservie par le RER C (terminus Étampes) et par la RN20. Notre offre couvre l'audit sur place, l'implémentation de code custom, la formation un-à-un des dirigeants et les sites web augmentés, à partir de {{price:audit-flash|flat}}. Les ETI franciliennes peuvent aussi nous consulter, mais le tissu étampois est dominé par les TPE et les commerces de proximité.",
   directAnswerEn:
-    "Axion-IA se déplace à Étampes (Essonne, Île-de-France, 27 000 habitants) pour auditer, former et implémenter des solutions IA sur mesure auprès des TPE et PME du sud-Essonne. Étampes est desservie par le RER C (terminus Étampes) et par la RN20. Notre offre couvre l'audit sur place, l'implémentation de code custom, la formation un-à-un des dirigeants et les sites web augmentés, à partir de {{price:audit-flash|flat}}. Les ETI franciliennes peuvent aussi nous consulter, mais le tissu étampois est dominé par les TPE et les commerces de proximité.",
+    "Axion-IA.com se déplace à Étampes (Essonne, Île-de-France, 27 000 habitants) pour auditer, former et implémenter des solutions IA sur mesure auprès des TPE et PME du sud-Essonne. Étampes est desservie par le RER C (terminus Étampes) et par la RN20. Notre offre couvre l'audit sur place, l'implémentation de code custom, la formation un-à-un des dirigeants et les sites web augmentés, à partir de {{price:audit-flash|flat}}. Les ETI franciliennes peuvent aussi nous consulter, mais le tissu étampois est dominé par les TPE et les commerces de proximité.",
   seoHook: "sous-préfecture sud-Essonne & TPE rurales-urbaines",
   ecosystemFr:
     "L'économie étampoise associe le commerce de détail du centre médiéval, l'artisanat du bâtiment, la logistique de la RN20, les services administratifs (sous-préfecture, hôpital) et l'agriculture céréalière de la Beauce. La meunerie et le travail du cuir, qui faisaient vivre une trentaine de moulins jusqu'au XIXe siècle, ont laissé place à un bassin de TPE et PME tertiaires. Étampes rayonne vers La Ferté-Alais (15 km), Dourdan (15 km), Guillerval et toute la frange sud du département de l'Essonne.",
@@ -51,7 +51,7 @@ export const ETAMPES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Étampes des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette sous-préfecture du sud-Essonne où le tissu mêle les TPE du commerce de détail du centre médiéval, les enseignes de la zone commerciale du Plateau de Guinette, l'industrie du parc Sudessor (autour de l'équipementier automobile Faurecia), les artisans du bâtiment, les logisticiens du bassin et les exploitations céréalières de la Beauce francilienne. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Étampes, puis itérations à distance avec vos équipes.",
+        hero: "Axion-IA.com conçoit et augmente à Étampes des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette sous-préfecture du sud-Essonne où le tissu mêle les TPE du commerce de détail du centre médiéval, les enseignes de la zone commerciale du Plateau de Guinette, l'industrie du parc Sudessor (autour de l'équipementier automobile Faurecia), les artisans du bâtiment, les logisticiens du bassin et les exploitations céréalières de la Beauce francilienne. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Étampes, puis itérations à distance avec vos équipes.",
         whyHere: [
           "Commerce de proximité du centre médiéval et enseignes du Plateau de Guinette : les boutiques de la rue Saint-Jacques comme les grandes surfaces de la zone commerciale de Guinette (E.Leclerc, Intersport, Kiabi) le long de la RN191 vivent d'une clientèle de quartier et de passage — on bâtit des vitrines e-commerce mobile-first avec clic-et-collect, fiche Google et chatbot de prise de commande ancré sur votre catalogue.",
           "Industrie du parc Sudessor et logistique de la RN20 : sur les 132 hectares du parc d'activités qui regroupe ~148 entreprises et ~3 300 emplois autour de l'équipementier Faurecia, et pour les PME de transport routier de l'axe Paris-Orléans, on développe des portails de suivi, des automatisations de devis et de bons de transport, et des agents qui digèrent vos flux d'expédition et de production.",
@@ -108,7 +108,7 @@ export const ETAMPES_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs industriels du bassin (à l'image d'un équipementier comme Faurecia) et services régionaux : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs industriels du bassin (à l'image d'un équipementier comme Faurecia) et services régionaux : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -137,7 +137,7 @@ export const ETAMPES_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas de régie. Mise en ligne sans downtime quand on augmente l'existant, y compris pour un commerce du Plateau de Guinette en pleine saison ou un industriel du parc Sudessor en flux tendu. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou propriétaire. L'ensemble est transférable à tout prestataire local du sud-Essonne ou repris en interne par vos équipes étampoises.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Étampes des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette sous-préfecture du sud-Essonne où le tissu mêle les TPE du commerce de détail du centre médiéval, les enseignes de la zone commerciale du Plateau de Guinette, l'industrie du parc Sudessor (autour de l'équipementier automobile Faurecia), les artisans du bâtiment, les logisticiens du bassin et les exploitations céréalières de la Beauce francilienne. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Étampes, puis itérations à distance avec vos équipes.",
+        hero: "Axion-IA.com conçoit et augmente à Étampes des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette sous-préfecture du sud-Essonne où le tissu mêle les TPE du commerce de détail du centre médiéval, les enseignes de la zone commerciale du Plateau de Guinette, l'industrie du parc Sudessor (autour de l'équipementier automobile Faurecia), les artisans du bâtiment, les logisticiens du bassin et les exploitations céréalières de la Beauce francilienne. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Étampes, puis itérations à distance avec vos équipes.",
         whyHere: [
           "Commerce de proximité du centre médiéval et enseignes du Plateau de Guinette : les boutiques de la rue Saint-Jacques comme les grandes surfaces de la zone commerciale de Guinette (E.Leclerc, Intersport, Kiabi) le long de la RN191 vivent d'une clientèle de quartier et de passage — on bâtit des vitrines e-commerce mobile-first avec clic-et-collect, fiche Google et chatbot de prise de commande ancré sur votre catalogue.",
           "Industrie du parc Sudessor et logistique de la RN20 : sur les 132 hectares du parc d'activités qui regroupe ~148 entreprises et ~3 300 emplois autour de l'équipementier Faurecia, et pour les PME de transport routier de l'axe Paris-Orléans, on développe des portails de suivi, des automatisations de devis et de bons de transport, et des agents qui digèrent vos flux d'expédition et de production.",
@@ -194,7 +194,7 @@ export const ETAMPES_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs industriels du bassin (à l'image d'un équipementier comme Faurecia) et services régionaux : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs industriels du bassin (à l'image d'un équipementier comme Faurecia) et services régionaux : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -227,27 +227,27 @@ export const ETAMPES_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs d'Axion-IA pour une intervention à Étampes ?",
+      q: "Quels sont les tarifs d'Axion-IA.com pour une intervention à Étampes ?",
       a: "Nos prestations à Étampes démarrent à {{price:audit-flash|flat}} pour un audit sur place 4h et à {{price:intervention-4h|flat}} pour une intervention sur site. L'intégralité de la grille est publique sur axion-ia.com.",
     },
     {
-      q: "Sous quel délai Axion-IA peut-il intervenir à Étampes ?",
+      q: "Sous quel délai Axion-IA.com peut-il intervenir à Étampes ?",
       a: "Notre délai standard à Étampes est de 5 jours ouvrés après validation de la commande. Pour les TPE en situation d'urgence, un créneau prioritaire est possible sous 48 h.",
     },
     {
-      q: "Quelles communes du sud-Essonne sont couvertes par Axion-IA autour d'Étampes ?",
+      q: "Quelles communes du sud-Essonne sont couvertes par Axion-IA.com autour d'Étampes ?",
       a: "Nous intervenons à La Ferté-Alais, Dourdan, Guillerval et dans l'ensemble du sud-Essonne, comme partout en France.",
     },
     {
-      q: "Quels secteurs locaux Axion-IA accompagne-t-il à Étampes ?",
+      q: "Quels secteurs locaux Axion-IA.com accompagne-t-il à Étampes ?",
       a: "Nous travaillons principalement avec les TPE et PME du commerce de détail du centre médiéval, de l'artisanat du bâtiment, de la logistique RN20, des services administratifs et de l'agriculture beauceronne.",
     },
     {
-      q: "Axion-IA respecte-t-il le RGPD à Étampes ?",
+      q: "Axion-IA.com respecte-t-il le RGPD à Étampes ?",
       a: "Oui, l'ensemble de nos prestations à Étampes est conforme au RGPD : hébergement UE, registre de traitement remis au client et clauses de sous-traitance signées en amont.",
     },
     {
-      q: "Axion-IA utilise-t-il des outils no-code pour les TPE étampoises ?",
+      q: "Axion-IA.com utilise-t-il des outils no-code pour les TPE étampoises ?",
       a: "Non. Nous écrivons du code custom maintenable, conçu pour durer plusieurs années. Nous évitons les plateformes no-code propriétaires qui enferment les TPE dans une dépendance technique.",
     },
   ],

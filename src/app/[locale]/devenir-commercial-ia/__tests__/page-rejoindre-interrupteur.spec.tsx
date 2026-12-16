@@ -50,7 +50,7 @@ describe("/devenir-commercial-ia — interrupteur page_rejoindre", () => {
     expect(h).not.toContain("data-page-rejoindre");
     expect(h).not.toContain("Qui est dans votre région");
     const m = await generateMetadata({ params: Promise.resolve({ locale: "fr" }) });
-    expect(JSON.stringify(m.title)).toContain("Commercial IA indépendant");
+    expect(JSON.stringify(m.title)).toContain("Rejoindre l'équipe Axion-IA.com");
   });
 
   it("allumé : nouvelle page et métadonnées v8, même adresse", async () => {

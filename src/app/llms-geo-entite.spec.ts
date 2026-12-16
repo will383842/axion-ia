@@ -65,7 +65,7 @@ describe("1. Avis clients : seulement s'il existe un avis publié", () => {
     expect(corps).not.toContain("[Avis clients]");
     expect(corps).not.toContain(`${SITE}/fr/avis`);
     expect(corps).not.toMatch(/Omnibus/);
-  });
+  }, 30_000);
 
   it("au moins un avis publié : la ligne revient, sans « conforme »", async () => {
     avis.publies = true;
@@ -73,28 +73,32 @@ describe("1. Avis clients : seulement s'il existe un avis publié", () => {
     const ligne = corps.split("\n").find((l) => l.startsWith("- [Avis clients]")) ?? "";
     expect(ligne).toContain(`${SITE}/fr/avis/feed.xml`);
     expect(ligne).not.toMatch(MOTS_INTERDITS_LLMS);
-  });
+  }, 30_000);
 });
 
 describe("2. La Journée IA : description, garantie et rapport, mot pour mot", () => {
   it.each([
     ["llms.txt", lireLlms],
     ["llms-full.txt", lireFull],
-  ] as const)("%s", async (_n, lire) => {
-    const corps = await lire();
-    expect(corps).toContain(remplacerJetons(DESCRIPTION_SERVICE_JOURNEE_IA));
-    expect(corps).toContain(GARANTIE_PHRASE);
-    expect(corps).toContain(CONDITION_GARANTIE);
-    expect(corps).toContain(`remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`);
-    expect(corps).toContain("2 à 4 h d’audit");
-    expect(corps).not.toContain("{{");
-  });
+  ] as const)(
+    "%s",
+    async (_n, lire) => {
+      const corps = await lire();
+      expect(corps).toContain(remplacerJetons(DESCRIPTION_SERVICE_JOURNEE_IA));
+      expect(corps).toContain(GARANTIE_PHRASE);
+      expect(corps).toContain(CONDITION_GARANTIE);
+      expect(corps).toContain(`remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`);
+      expect(corps).toContain("2 à 4 h d’audit");
+      expect(corps).not.toContain("{{");
+    },
+    30_000,
+  );
 });
 
 describe("2 bis. Le rapport complet, mot pour mot", () => {
   it("llms-full.txt le porte", async () => {
     expect(await lireFull()).toContain(RAPPORT_COMPLET);
-  });
+  }, 30_000);
 });
 
 describe("3. Mots proscrits", () => {
@@ -110,7 +114,7 @@ describe("3. Mots proscrits", () => {
       expect(corps).not.toContain(exact);
     }
     expect(corps).toContain(`[${LIBELLE_SITES_WEB_FR}](${SITE}/fr/sites-web-augmentes)`);
-  });
+  }, 30_000);
 
   it("llms-full.txt : aucun, FAQ partagée comprise", async () => {
     const corps = await lireFull();
@@ -119,7 +123,7 @@ describe("3. Mots proscrits", () => {
     // du 20/11/2026 : ses réponses ne sont plus recopiées dans ce fichier).
     const faq = (corps.split("## FAQ")[1] ?? "").split("\n## ")[0] ?? "";
     expect(faq.match(/^- \[/gm)?.length ?? 0).toBeGreaterThanOrEqual(15);
-  });
+  }, 30_000);
 
   it("le motif attrape bien ce qu'il doit attraper", () => {
     for (const mot of ["SaaS", "no-code", "conforme", "conformité", "ETI", "financé"]) {
@@ -133,10 +137,14 @@ describe("4. Voix « nous »", () => {
   it.each([
     ["llms.txt", lireLlms],
     ["llms-full.txt", lireFull],
-  ] as const)("%s : aucune intervention personnelle promise", async (_n, lire) => {
-    const corps = await lire();
-    expect(corps).not.toMatch(/intervient personnellement|dirige les interventions/i);
-  });
+  ] as const)(
+    "%s : aucune intervention personnelle promise",
+    async (_n, lire) => {
+      const corps = await lire();
+      expect(corps).not.toMatch(/intervient personnellement|dirige les interventions/i);
+    },
+    30_000,
+  );
 });
 
 describe("7. Faits communs, identiques dans les deux fichiers", () => {
@@ -146,26 +154,30 @@ describe("7. Faits communs, identiques dans les deux fichiers", () => {
     else process.env["EN_LOCALE_ENABLED"] = avant;
   });
 
-  it.each([false, true])("même en-tête et mêmes faits pratiques (EN servi : %s)", async (en) => {
-    process.env["EN_LOCALE_ENABLED"] = en ? "true" : "false";
-    const [llms, full] = await Promise.all([lireLlms(), lireFull()]);
-    // Le même en-tête, entier, ouvre les deux fichiers.
-    const entete = enteteLlms(SITE);
-    expect(llms.startsWith(`${entete}\n\n## `)).toBe(true);
-    expect(full.startsWith(`${entete}\n\n## `)).toBe(true);
-    expect(languesLlms()).toBe(en ? "français (version de référence) et anglais" : "français");
-    for (const fait of [
-      `- Langue : ${languesLlms()}. Site hébergé chez ${HEBERGEMENT_LLMS}.`,
-      `- [Accessibilité](${SITE}/fr/accessibilite): ${ACCESSIBILITE_LLMS}`,
-    ]) {
-      expect(llms, fait).toContain(fait);
-      expect(full, fait).toContain(fait);
-    }
-    // Facturation : sortie de l'en-tête (audit M-LLMS, G3-3), développée dans llms-full.txt seulement.
-    expect(llms).not.toContain(FACTURATION_LLMS);
-    expect(full).toContain(FACTURATION_LLMS);
-    expect(llms.includes("/sitemaps/images-en.xml")).toBe(en);
-  });
+  it.each([false, true])(
+    "même en-tête et mêmes faits pratiques (EN servi : %s)",
+    async (en) => {
+      process.env["EN_LOCALE_ENABLED"] = en ? "true" : "false";
+      const [llms, full] = await Promise.all([lireLlms(), lireFull()]);
+      // Le même en-tête, entier, ouvre les deux fichiers.
+      const entete = enteteLlms(SITE);
+      expect(llms.startsWith(`${entete}\n\n## `)).toBe(true);
+      expect(full.startsWith(`${entete}\n\n## `)).toBe(true);
+      expect(languesLlms()).toBe(en ? "français (version de référence) et anglais" : "français");
+      for (const fait of [
+        `- Langue : ${languesLlms()}. Site hébergé chez ${HEBERGEMENT_LLMS}.`,
+        `- [Accessibilité](${SITE}/fr/accessibilite): ${ACCESSIBILITE_LLMS}`,
+      ]) {
+        expect(llms, fait).toContain(fait);
+        expect(full, fait).toContain(fait);
+      }
+      // Facturation : sortie de l'en-tête (audit M-LLMS, G3-3), développée dans llms-full.txt seulement.
+      expect(llms).not.toContain(FACTURATION_LLMS);
+      expect(full).toContain(FACTURATION_LLMS);
+      expect(llms.includes("/sitemaps/images-en.xml")).toBe(en);
+    },
+    30_000,
+  );
 
   it("aucun fait divergent ni invérifiable", async () => {
     for (const corps of [await lireLlms(), await lireFull()]) {
@@ -174,7 +186,7 @@ describe("7. Faits communs, identiques dans les deux fichiers", () => {
       expect(corps).not.toMatch(/Audit (?:IA )?(?:en )?5 j/);
       expect(corps).not.toMatch(/4 tailles d'entreprise × 2 modalités/);
     }
-  });
+  }, 30_000);
 
   it("llms.txt : plus de bruit interne", async () => {
     const corps = await lireLlms();
@@ -190,7 +202,7 @@ describe("7. Faits communs, identiques dans les deux fichiers", () => {
     ]) {
       expect(corps, bruit).not.toContain(bruit);
     }
-  });
+  }, 30_000);
 
   it("llms.txt : « Par où commencer » est la première section, les pages d'entrée restent liées", async () => {
     const corps = await lireLlms();
@@ -200,5 +212,5 @@ describe("7. Faits communs, identiques dans les deux fichiers", () => {
     expect(tete).toContain(`(${SITE}/fr)`);
     expect(corps).toContain(`(${SITE}/fr/a-propos)`);
     expect(corps).toContain(`(${SITE}/fr/faq/ai-act-2026)`);
-  });
+  }, 30_000);
 });

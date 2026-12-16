@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ROYE_COPY: VilleCopy = {
   pitchFr:
-    "Roye (80), bourg picard de la Somme au cœur du Santerre, pôle agroalimentaire historique (conserveries, sucreries). Tissu de TPE artisans, PME industrielles agroalimentaires, exploitations agricoles grandes cultures, commerces et logistique. Axion-IA y travaille avec les organisations du territoire du Santerre Est.",
+    "Roye (80), bourg picard de la Somme au cœur du Santerre, pôle agroalimentaire historique (conserveries, sucreries). Tissu de TPE artisans, PME industrielles agroalimentaires, exploitations agricoles grandes cultures, commerces et logistique. Axion-IA.com y travaille avec les organisations du territoire du Santerre Est.",
   pitchEn:
-    "Roye (80), bourg picard de la Somme au cœur du Santerre, pôle agroalimentaire historique (conserveries, sucreries). Tissu de TPE artisans, PME industrielles agroalimentaires, exploitations agricoles grandes cultures, commerces et logistique. Axion-IA y travaille avec les organisations du territoire du Santerre Est.",
+    "Roye (80), bourg picard de la Somme au cœur du Santerre, pôle agroalimentaire historique (conserveries, sucreries). Tissu de TPE artisans, PME industrielles agroalimentaires, exploitations agricoles grandes cultures, commerces et logistique. Axion-IA.com y travaille avec les organisations du territoire du Santerre Est.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Roye (80). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires (conserveries, sucreries), exploitations agricoles grandes cultures, entreprises de logistique, commerçants et indépendants du Santerre.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Roye (80). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires (conserveries, sucreries), exploitations agricoles grandes cultures, entreprises de logistique, commerçants et indépendants du Santerre.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Roye (80). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires (conserveries, sucreries), exploitations agricoles grandes cultures, entreprises de logistique, commerçants et indépendants du Santerre.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Roye (80). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires (conserveries, sucreries), exploitations agricoles grandes cultures, entreprises de logistique, commerçants et indépendants du Santerre.",
   seoHook: "TPE & PME Somme",
   ecosystemFr:
     "Roye est un bourg picard au cœur du Santerre (Somme), historiquement lié à l'agroalimentaire (conserveries, sucreries betteravières). Tissu agricole dominant (céréales, betteraves sucrières, pommes de terre), PME industrielles agroalimentaires, logistique (carrefour A1/RN17/RN334), TPE artisans, commerces de centre-ville.",
@@ -48,8 +48,8 @@ export const ROYE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Roye et dans le Santerre ?",
-      a: "Oui, Axion-IA intervient à Roye et tout le Santerre (Montdidier, Péronne, Chaulnes, Nesle). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Roye et dans le Santerre ?",
+      a: "Oui, Axion-IA.com intervient à Roye et tout le Santerre (Montdidier, Péronne, Chaulnes, Nesle). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les PME agroalimentaires à Roye ?",

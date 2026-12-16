@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GERZAT_COPY: VilleCopy = {
   pitchFr:
-    "Gerzat (63), commune du nord-est de Clermont Auvergne Métropole, dispose d'une zone logistique nord dynamique. Logistique et entreposage, PME industrielles, TPE artisanat BTP, commerces de proximité, services. Axion-IA collabore avec toutes les structures locales.",
+    "Gerzat (63), commune du nord-est de Clermont Auvergne Métropole, dispose d'une zone logistique nord dynamique. Logistique et entreposage, PME industrielles, TPE artisanat BTP, commerces de proximité, services. Axion-IA.com collabore avec toutes les structures locales.",
   pitchEn:
-    "Gerzat (63), commune du nord-est de Clermont Auvergne Métropole, dispose d'une zone logistique nord dynamique. Logistique et entreposage, PME industrielles, TPE artisanat BTP, commerces de proximité, services. Axion-IA collabore avec toutes les structures locales.",
+    "Gerzat (63), commune du nord-est de Clermont Auvergne Métropole, dispose d'une zone logistique nord dynamique. Logistique et entreposage, PME industrielles, TPE artisanat BTP, commerces de proximité, services. Axion-IA.com collabore avec toutes les structures locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gerzat (63). Nous accompagnons TPE et PME : entreprises logistique et entreposage zone nord, PME industrielles, artisans BTP, commerçants de proximité, prestataires de services.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gerzat (63). Nous accompagnons TPE et PME : entreprises logistique et entreposage zone nord, PME industrielles, artisans BTP, commerçants de proximité, prestataires de services.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gerzat (63). Nous accompagnons TPE et PME : entreprises logistique et entreposage zone nord, PME industrielles, artisans BTP, commerçants de proximité, prestataires de services.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gerzat (63). Nous accompagnons TPE et PME : entreprises logistique et entreposage zone nord, PME industrielles, artisans BTP, commerçants de proximité, prestataires de services.",
   seoHook: "logistique entreposage & industrielles",
   ecosystemFr:
     "Gerzat est une commune du nord-est de Clermont Auvergne Métropole, avec une zone d'activités logistique importante côté nord. Tissu logistique et entreposage, PME industrielles, TPE artisanat BTP, commerces de proximité, services aux entreprises.",
@@ -48,8 +48,8 @@ export const GERZAT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Gerzat et nord Clermont ?",
-      a: "Oui, Axion-IA intervient à Gerzat et dans tout le nord de l'agglomération clermontoise (Clermont-Ferrand, Cébazat, Riom).",
+      q: "Axion-IA.com intervient-il à Gerzat et nord Clermont ?",
+      a: "Oui, Axion-IA.com intervient à Gerzat et dans tout le nord de l'agglomération clermontoise (Clermont-Ferrand, Cébazat, Riom).",
     },
     {
       q: "Travaillez-vous avec les entreprises de logistique zone nord ?",
@@ -64,7 +64,7 @@ export const GERZAT_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Gerzat ?",
+      q: "Comment se déroule une mission Axion-IA.com à Gerzat ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

@@ -1,5 +1,5 @@
 // Server Component — schéma visuel du hero /contact.
-// Stack de 3 mini-cards illustrant les 3 canaux d'entrée Axion-IA :
+// Stack de 3 mini-cards illustrant les 3 canaux d'entrée Axion-IA.com :
 // (1) message direct (lead), (2) intervention via
 // la formation d’une journée, (3) audit cadré. Pattern hérité de BlogHeroSchema —
 // stack vertical, terracotta accent, première card en avant.

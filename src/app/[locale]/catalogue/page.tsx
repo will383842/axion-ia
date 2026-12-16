@@ -67,13 +67,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!hasLocale(routing.locales, locale)) return {};
   if (!isQualiopiCertificationObtenue() || !PRIX_PUBLICS_AFFICHES) return {};
   const isFr = locale === "fr";
-  const title = isFr ? "Catalogue des offres Axion-IA" : "Axion-IA offering catalogue";
+  const title = isFr ? "Catalogue des offres Axion-IA.com" : "Axion-IA.com offering catalogue";
   const description = isFr
-    ? "Feuilletez le catalogue complet des offres Axion-IA : formations IA, coaching individuel, audits et implémentations. Une double page par offre — le programme réel, les acquis, la durée et le prix. À consulter en ligne."
-    : "Browse the complete Axion-IA catalogue: AI training, one-to-one coaching, audits and implementations. One double page per offering — the real programme, the learning outcomes, the duration and the price. Read it online.";
+    ? "Feuilletez le catalogue complet des offres Axion-IA.com : formations IA, coaching individuel, audits et implémentations. Une double page par offre — le programme réel, les acquis, la durée et le prix. À consulter en ligne."
+    : "Browse the complete Axion-IA.com catalogue: AI training, one-to-one coaching, audits and implementations. One double page per offering — the real programme, the learning outcomes, the duration and the price. Read it online.";
   return {
     ...(await buildProductMetadata({ locale, path: PATH, title, description })),
-    title: { absolute: `${title} · Axion-IA` },
+    title: { absolute: `${title} · Axion-IA.com` },
   };
 }
 

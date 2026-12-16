@@ -78,6 +78,10 @@
       "mesure_ko": 132.7,
       "plafond_ko": 137.7
     },
+    "/apporteur/dossier/[id]/[jeton]/supports/kit-reseaux": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
     "/apporteur/dossier/[id]/[jeton]/supports": {
       "mesure_ko": 132.7,
       "plafond_ko": 137.7
@@ -86,7 +90,15 @@
       "mesure_ko": 132.7,
       "plafond_ko": 137.7
     },
+    "/apporteur/dossier/email/[demande]/[signature]": {
+      "mesure_ko": 132.8,
+      "plafond_ko": 137.8
+    },
     "/apporteur/dossier/demande-contrat/[fiche]/[signature]": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
+    "/apporteur/dossier/[id]/[jeton]/ma-page/apercu/cadre": {
       "mesure_ko": 132.7,
       "plafond_ko": 137.7
     },
@@ -102,9 +114,17 @@
       "mesure_ko": 132.7,
       "plafond_ko": 137.7
     },
+    "/[locale]/equipe": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
     "/[locale]/equipe/[slug]": {
       "mesure_ko": 132.7,
       "plafond_ko": 137.7
+    },
+    "/[locale]/equipe/[slug]/apercu": {
+      "mesure_ko": 132.8,
+      "plafond_ko": 137.8
     },
     "/[locale]/equipe/[slug]/contact": {
       "mesure_ko": 132.7,

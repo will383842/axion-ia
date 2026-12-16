@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MARSEILLAN_COPY: VilleCopy = {
   pitchFr:
-    "Marseillan (34), commune héraultaise entre l'étang de Thau et la Méditerranée, berceau du Noilly Prat. Vignoble AOC Languedoc, port ostréicole, Marseillan-Plage (tourisme balnéaire). Tissu TPE commerçants, PME viticoles et ostréicoles, artisans, hôtellerie-restauration. Axion-IA collabore avec toutes les structures locales.",
+    "Marseillan (34), commune héraultaise entre l'étang de Thau et la Méditerranée, berceau du Noilly Prat. Vignoble AOC Languedoc, port ostréicole, Marseillan-Plage (tourisme balnéaire). Tissu TPE commerçants, PME viticoles et ostréicoles, artisans, hôtellerie-restauration. Axion-IA.com collabore avec toutes les structures locales.",
   pitchEn:
-    "Marseillan (34), commune héraultaise entre l'étang de Thau et la Méditerranée, berceau du Noilly Prat. Vignoble AOC Languedoc, port ostréicole, Marseillan-Plage (tourisme balnéaire). Tissu TPE commerçants, PME viticoles et ostréicoles, artisans, hôtellerie-restauration. Axion-IA collabore avec toutes les structures locales.",
+    "Marseillan (34), commune héraultaise entre l'étang de Thau et la Méditerranée, berceau du Noilly Prat. Vignoble AOC Languedoc, port ostréicole, Marseillan-Plage (tourisme balnéaire). Tissu TPE commerçants, PME viticoles et ostréicoles, artisans, hôtellerie-restauration. Axion-IA.com collabore avec toutes les structures locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marseillan (34). Nous accompagnons TPE commerçants, PME viticoles et ostréicoles de l'étang de Thau, artisans, acteurs du tourisme balnéaire et hôtellerie-restauration.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marseillan (34). Nous accompagnons TPE commerçants, PME viticoles et ostréicoles de l'étang de Thau, artisans, acteurs du tourisme balnéaire et hôtellerie-restauration.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marseillan (34). Nous accompagnons TPE commerçants, PME viticoles et ostréicoles de l'étang de Thau, artisans, acteurs du tourisme balnéaire et hôtellerie-restauration.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marseillan (34). Nous accompagnons TPE commerçants, PME viticoles et ostréicoles de l'étang de Thau, artisans, acteurs du tourisme balnéaire et hôtellerie-restauration.",
   ecosystemFr:
     "Marseillan est une commune entre l'étang de Thau et la Méditerranée, berceau historique du vermouth Noilly Prat. Port ostréicole sur l'étang de Thau (conchyliculture), vignoble AOC Languedoc, Marseillan-Plage (tourisme balnéaire, campings). Tissu TPE commerçants, PME viticoles et ostréicoles, artisans, hôtellerie-restauration saisonnière.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const MARSEILLAN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Marseillan ?",
-      a: "Oui, Axion-IA intervient à Marseillan et dans tout le bassin de Thau (Agde, Sète, Mèze, Poussan, Bouzigues). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Marseillan ?",
+      a: "Oui, Axion-IA.com intervient à Marseillan et dans tout le bassin de Thau (Agde, Sète, Mèze, Poussan, Bouzigues). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Proposez-vous des audits IA pour les ostréiculteurs et conchyliculteurs ?",

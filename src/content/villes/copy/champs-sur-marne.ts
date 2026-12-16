@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const CHAMPS_SUR_MARNE_COPY: VilleCopy = {
   pitchFr:
-    "Champs-sur-Marne, commune de Marne-la-Vallée en Seine-et-Marne, abrite la Cité Descartes, l'un des grands clusters franciliens de recherche et d'enseignement supérieur autour de l'Université Gustave Eiffel. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, y accompagne d'abord les TPE puis les PME de l'est francilien pour automatiser sans recruter.",
+    "Champs-sur-Marne, commune de Marne-la-Vallée en Seine-et-Marne, abrite la Cité Descartes, l'un des grands clusters franciliens de recherche et d'enseignement supérieur autour de l'Université Gustave Eiffel. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, y accompagne d'abord les TPE puis les PME de l'est francilien pour automatiser sans recruter.",
   pitchEn:
-    "Champs-sur-Marne, commune de Marne-la-Vallée en Seine-et-Marne, abrite la Cité Descartes, l'un des grands clusters franciliens de recherche et d'enseignement supérieur autour de l'Université Gustave Eiffel. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, y accompagne d'abord les TPE puis les PME de l'est francilien pour automatiser sans recruter.",
+    "Champs-sur-Marne, commune de Marne-la-Vallée en Seine-et-Marne, abrite la Cité Descartes, l'un des grands clusters franciliens de recherche et d'enseignement supérieur autour de l'Université Gustave Eiffel. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, y accompagne d'abord les TPE puis les PME de l'est francilien pour automatiser sans recruter.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Champs-sur-Marne (77) et dans tout Marne-la-Vallée. Nous accompagnons en priorité les TPE puis les PME de la Cité Descartes et de l'est francilien : jeunes pousses issues de la recherche, bureaux d'études, sociétés d'ingénierie et de services, commerces. Audit, interventions et implémentation pour automatiser devis, reporting, gestion documentaire et relances, avec des livrables documentés et sans dépendance technique imposée.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Champs-sur-Marne (77) et dans tout Marne-la-Vallée. Nous accompagnons en priorité les TPE puis les PME de la Cité Descartes et de l'est francilien : jeunes pousses issues de la recherche, bureaux d'études, sociétés d'ingénierie et de services, commerces. Audit, interventions et implémentation pour automatiser devis, reporting, gestion documentaire et relances, avec des livrables documentés et sans dépendance technique imposée.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Champs-sur-Marne (77) et dans tout Marne-la-Vallée. Nous accompagnons en priorité les TPE puis les PME de la Cité Descartes et de l'est francilien : jeunes pousses issues de la recherche, bureaux d'études, sociétés d'ingénierie et de services, commerces. Audit, interventions et implémentation pour automatiser devis, reporting, gestion documentaire et relances, avec des livrables documentés et sans dépendance technique imposée.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Champs-sur-Marne (77) et dans tout Marne-la-Vallée. Nous accompagnons en priorité les TPE puis les PME de la Cité Descartes et de l'est francilien : jeunes pousses issues de la recherche, bureaux d'études, sociétés d'ingénierie et de services, commerces. Audit, interventions et implémentation pour automatiser devis, reporting, gestion documentaire et relances, avec des livrables documentés et sans dépendance technique imposée.",
   seoHook: "recherche, ingénierie & services",
   ecosystemFr:
-    "Champs-sur-Marne est le cœur de la Cité Descartes, cluster de recherche et d'innovation de Marne-la-Vallée. On y trouve l'Université Gustave Eiffel, l'ESIEE Paris, l'École des Ponts et de nombreux laboratoires, ce qui irrigue le territoire en TPE et PME technologiques : ingénierie, bureaux d'études, numérique, services aux entreprises. Le château de Champs-sur-Marne et un cadre résidentiel verdoyant complètent ce profil. Axion-IA y adapte ses chantiers IA à des structures jeunes et à des PME de services qui veulent industrialiser leurs process sans alourdir leurs équipes.",
+    "Champs-sur-Marne est le cœur de la Cité Descartes, cluster de recherche et d'innovation de Marne-la-Vallée. On y trouve l'Université Gustave Eiffel, l'ESIEE Paris, l'École des Ponts et de nombreux laboratoires, ce qui irrigue le territoire en TPE et PME technologiques : ingénierie, bureaux d'études, numérique, services aux entreprises. Le château de Champs-sur-Marne et un cadre résidentiel verdoyant complètent ce profil. Axion-IA.com y adapte ses chantiers IA à des structures jeunes et à des PME de services qui veulent industrialiser leurs process sans alourdir leurs équipes.",
   ecosystemEn:
-    "Champs-sur-Marne est le cœur de la Cité Descartes, cluster de recherche et d'innovation de Marne-la-Vallée. On y trouve l'Université Gustave Eiffel, l'ESIEE Paris, l'École des Ponts et de nombreux laboratoires, ce qui irrigue le territoire en TPE et PME technologiques : ingénierie, bureaux d'études, numérique, services aux entreprises. Le château de Champs-sur-Marne et un cadre résidentiel verdoyant complètent ce profil. Axion-IA y adapte ses chantiers IA à des structures jeunes et à des PME de services qui veulent industrialiser leurs process sans alourdir leurs équipes.",
+    "Champs-sur-Marne est le cœur de la Cité Descartes, cluster de recherche et d'innovation de Marne-la-Vallée. On y trouve l'Université Gustave Eiffel, l'ESIEE Paris, l'École des Ponts et de nombreux laboratoires, ce qui irrigue le territoire en TPE et PME technologiques : ingénierie, bureaux d'études, numérique, services aux entreprises. Le château de Champs-sur-Marne et un cadre résidentiel verdoyant complètent ce profil. Axion-IA.com y adapte ses chantiers IA à des structures jeunes et à des PME de services qui veulent industrialiser leurs process sans alourdir leurs équipes.",
   distancesFr:
     "RER A (station Noisy-Champs) vers Paris en 30 min, à proximité immédiate de la Cité Descartes. Gare TGV de Marne-la-Vallée - Chessy à 15 km. Aéroport de Paris-Charles-de-Gaulle à 25 km. Disneyland Paris à 15 min, Paris-Bercy à 25 min par l'A4.",
   distancesEn:
@@ -53,7 +53,7 @@ export const CHAMPS_SUR_MARNE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA pour les acteurs de la Cité Descartes, à Champs-sur-Marne (77). Ce technopôle de 123 hectares concentre environ un quart de la R&D française sur la ville durable, autour de l'Université Gustave Eiffel, d'ESIEE Paris, de l'École des Ponts ParisTech, du CSTB et de l'institut Efficacity. Nous y bâtissons des plateformes IA-native pour les jeunes pousses deep-tech issues de la recherche, les bureaux d'études en ingénierie urbaine et du bâtiment, et les sièges d'entreprises de services implantés sur le campus — chatbot RAG, recherche sémantique, espace client, qualification automatique des leads. Code sur mesure, hébergement UE conforme RGPD, zéro dépendance éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour les acteurs de la Cité Descartes, à Champs-sur-Marne (77). Ce technopôle de 123 hectares concentre environ un quart de la R&D française sur la ville durable, autour de l'Université Gustave Eiffel, d'ESIEE Paris, de l'École des Ponts ParisTech, du CSTB et de l'institut Efficacity. Nous y bâtissons des plateformes IA-native pour les jeunes pousses deep-tech issues de la recherche, les bureaux d'études en ingénierie urbaine et du bâtiment, et les sièges d'entreprises de services implantés sur le campus — chatbot RAG, recherche sémantique, espace client, qualification automatique des leads. Code sur mesure, hébergement UE conforme RGPD, zéro dépendance éditeur.",
         whyHere: [
           "L'écosystème ville durable de la Cité Descartes (Université Gustave Eiffel, CSTB, Efficacity dans le bâtiment Bienvenüe, chambre climatique Sense-City) génère des besoins de plateformes capables de traiter de la donnée technique : rapports d'études thermiques, géomatique, documentation réglementaire du bâtiment.",
           "Les jeunes pousses deep-tech issues de l'Incubateur Descartes et des filières IA d'ESIEE Paris ont besoin de sites et de SaaS IA-native dès l'amorçage — qualification de leads, démos interactives, espace investisseur — sans s'enfermer dans un CMS propriétaire.",
@@ -84,7 +84,7 @@ export const CHAMPS_SUR_MARNE_COPY: VilleCopy = {
           {
             step: "Mise en production et autonomie",
             detail:
-              "Déploiement, documentation runbook remise, formation de vos référents internes. Vous gardez la main sur le code, les contenus et les intégrations — aucun verrou Axion-IA, plateforme reprenable par tout prestataire francilien.",
+              "Déploiement, documentation runbook remise, formation de vos référents internes. Vous gardez la main sur le code, les contenus et les intégrations — aucun verrou Axion-IA.com, plateforme reprenable par tout prestataire francilien.",
           },
         ],
         pricing: [
@@ -139,7 +139,7 @@ export const CHAMPS_SUR_MARNE_COPY: VilleCopy = {
           "Devis remis à partir de 24-48 h selon la complexité. Hébergement en Union européenne par défaut, conformité RGPD et AI Act intégrée dès la conception. Aucun verrou éditeur : code, contenus et intégrations IA restent votre propriété, plateforme reprenable par tout prestataire de l'est francilien ou par vos équipes internes. Optimisation Web Vitals et accessibilité incluses. Vos référents internes formés sont autonomes après la mise en production.",
       },
       en: {
-        hero: "Axion-IA builds AI-augmented websites and SaaS platforms for the players of the Cité Descartes, in Champs-sur-Marne (77). This 123-hectare technology cluster concentrates around a quarter of France's R&D on the sustainable city, around Université Gustave Eiffel, ESIEE Paris, École des Ponts ParisTech, the CSTB and the Efficacity institute. We build AI-native platforms for deep-tech startups born from research, urban and building engineering consultancies, and the corporate offices located on the campus — RAG chatbot, semantic search, client portal, automatic lead qualification. Custom code, EU GDPR-compliant hosting, zero vendor lock-in.",
+        hero: "Axion-IA.com builds AI-augmented websites and SaaS platforms for the players of the Cité Descartes, in Champs-sur-Marne (77). This 123-hectare technology cluster concentrates around a quarter of France's R&D on the sustainable city, around Université Gustave Eiffel, ESIEE Paris, École des Ponts ParisTech, the CSTB and the Efficacity institute. We build AI-native platforms for deep-tech startups born from research, urban and building engineering consultancies, and the corporate offices located on the campus — RAG chatbot, semantic search, client portal, automatic lead qualification. Custom code, EU GDPR-compliant hosting, zero vendor lock-in.",
         whyHere: [
           "The sustainable-city ecosystem of the Cité Descartes (Université Gustave Eiffel, CSTB, Efficacity in the Bienvenüe building, Sense-City climate chamber) generates a need for platforms able to process technical data: thermal study reports, geomatics, building regulatory documentation.",
           "Deep-tech startups from the Incubateur Descartes and ESIEE Paris's AI streams need AI-native sites and SaaS from seed stage — lead qualification, interactive demos, investor portal — without being locked into a proprietary CMS.",
@@ -170,7 +170,7 @@ export const CHAMPS_SUR_MARNE_COPY: VilleCopy = {
           {
             step: "Go-live and autonomy",
             detail:
-              "Deployment, runbook documentation handed over, training of your internal leads. You keep control of the code, content and integrations — no Axion-IA lock-in, platform handover-ready to any Île-de-France provider.",
+              "Deployment, runbook documentation handed over, training of your internal leads. You keep control of the code, content and integrations — no Axion-IA.com lock-in, platform handover-ready to any Île-de-France provider.",
           },
         ],
         pricing: [
@@ -229,8 +229,8 @@ export const CHAMPS_SUR_MARNE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Champs-sur-Marne ?",
-      a: "Oui. Axion-IA se déplace à Champs-sur-Marne et dans tout Marne-la-Vallée (Noisiel, Lognes, Torcy, Bussy-Saint-Georges). Nos consultants interviennent sur site, notamment à la Cité Descartes, ou en visio.",
+      q: "Axion-IA.com intervient-il à Champs-sur-Marne ?",
+      a: "Oui. Axion-IA.com se déplace à Champs-sur-Marne et dans tout Marne-la-Vallée (Noisiel, Lognes, Torcy, Bussy-Saint-Georges). Nos consultants interviennent sur site, notamment à la Cité Descartes, ou en visio.",
     },
     {
       q: "Accompagnez-vous les jeunes pousses de la Cité Descartes ?",

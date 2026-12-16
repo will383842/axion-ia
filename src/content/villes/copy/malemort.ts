@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MALEMORT_COPY: VilleCopy = {
   pitchFr:
-    "Malemort (19), commune de l'agglomération de Brive-la-Gaillarde en Corrèze, pôle commercial et logistique sur l'A20/A89. Tissu TPE/PME grande distribution, commerces, services, logistique et artisanat. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Malemort (19), commune de l'agglomération de Brive-la-Gaillarde en Corrèze, pôle commercial et logistique sur l'A20/A89. Tissu TPE/PME grande distribution, commerces, services, logistique et artisanat. Axion-IA.com répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Malemort (19), commune de l'agglomération de Brive-la-Gaillarde en Corrèze, pôle commercial et logistique sur l'A20/A89. Tissu TPE/PME grande distribution, commerces, services, logistique et artisanat. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Malemort (19), commune de l'agglomération de Brive-la-Gaillarde en Corrèze, pôle commercial et logistique sur l'A20/A89. Tissu TPE/PME grande distribution, commerces, services, logistique et artisanat. Axion-IA.com répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Malemort (19). Nous accompagnons TPE/PME du commerce, de la grande distribution, de la logistique, des services et de l'artisanat de l'agglo briviste. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Malemort (19). Nous accompagnons TPE/PME du commerce, de la grande distribution, de la logistique, des services et de l'artisanat de l'agglo briviste. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Malemort (19). Nous accompagnons TPE/PME du commerce, de la grande distribution, de la logistique, des services et de l'artisanat de l'agglo briviste. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Malemort (19). Nous accompagnons TPE/PME du commerce, de la grande distribution, de la logistique, des services et de l'artisanat de l'agglo briviste. Audit sur place sur mesure.",
   ecosystemFr:
     "Malemort est une commune dynamique de l'agglomération de Brive-la-Gaillarde, au carrefour des autoroutes A20 (Paris–Toulouse) et A89 (Bordeaux–Lyon). Zone commerciale majeure (enseignes nationales), logistique, artisanat BTP, services aux entreprises et professions libérales. Proximité immédiate du bassin d'emploi briviste.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const MALEMORT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Malemort et dans l'agglo Brive ?",
-      a: "Oui, Axion-IA intervient à Malemort et dans toute l'agglomération de Brive (Saint-Pantaléon-de-Larche, Ussac, Allassac).",
+      q: "Axion-IA.com intervient-il à Malemort et dans l'agglo Brive ?",
+      a: "Oui, Axion-IA.com intervient à Malemort et dans toute l'agglomération de Brive (Saint-Pantaléon-de-Larche, Ussac, Allassac).",
     },
     {
       q: "Tarifs audit IA à Malemort  : quel budget prévoir ?",

@@ -4,17 +4,52 @@
  * lien de `llms.txt` et `ogImageAlt`.
  */
 import type { ContenuV2 } from "./contenu";
-import { duDepartement, localiserDansDepartement } from "./departements";
+import { listeExemples } from "./exemples-concrets";
+import {
+  duDepartement,
+  libelleLieuComplet,
+  localiserDansDepartement,
+  nomDepartementSansArticle,
+  nomRegionDuDepartement,
+} from "./departements";
 import type { FichePublique } from "./types";
 
-type Lieu = Pick<FichePublique, "nom" | "accord" | "ville" | "departement">;
+type Lieu = Pick<FichePublique, "nom" | "accord" | "ville" | "departement"> & { slug?: string };
 
-const MOTS_MAX = 60;
+/** `reponseQui` doit tenir en 280 à 450 caractères (regles.ts) : marge de sécurité. */
+const CARACTERES_MAX = 440;
 const PLAFOND_DEPUIS = 60;
+/** G9 : la région n'entre dans la réponse courte que si la phrase d'ouverture reste à 60 mots ou moins. */
+const MOTS_MAX_AVEC_REGION = 60;
+
+function nbMots(t: string): number {
+  return t.split(/\s+/).filter((m) => m !== "").length;
+}
 
 /** « à Lyon », « dans le Rhône », ou `null` si ni ville ni département connus. */
 export function lieuApres(f: Pick<Lieu, "ville" | "departement">): string | null {
   if (f.ville) return `à ${f.ville}`;
+  return localiserDansDepartement(f.departement);
+}
+
+/**
+ * Lieu enrichi, pour le `<title>` : « à Nantes, Loire-Atlantique » (ville affichée + département connu) ;
+ * sinon le lieu simple. Jamais la rue.
+ */
+export function lieuApresAvecDepartement(f: Pick<Lieu, "ville" | "departement">): string | null {
+  const dep = nomDepartementSansArticle(f.departement);
+  if (f.ville && dep && dep.toLowerCase() !== f.ville.trim().toLowerCase()) {
+    return `à ${f.ville}, ${dep}`;
+  }
+  return lieuApres(f);
+}
+
+/**
+ * Lieu complet, pour la méta description : « à Nantes, Loire-Atlantique (44), Pays de la Loire ».
+ * Ville masquée : le département seul (« dans la Loire-Atlantique »).
+ */
+export function lieuApresComplet(f: Pick<Lieu, "ville" | "departement">): string | null {
+  if (f.ville) return `à ${libelleLieuComplet(f.ville, f.departement)}`;
   return localiserDansDepartement(f.departement);
 }
 
@@ -31,6 +66,14 @@ export function titreFiche(f: Lieu): string {
         ? `${f.nom}, collaborateur Axion-IA.com`
         : `${f.nom}, de l'équipe Axion-IA.com`;
   return lieu ? `${base} ${lieu}` : base;
+}
+
+/**
+ * Alt de la photo : « Portrait de Camille, collaboratrice Axion-IA.com à Lyon » (accord neutre :
+ * « de l'équipe »). Décrit la photo ; ne reprend pas le H1.
+ */
+export function altPortrait(f: Lieu): string {
+  return `Portrait de ${titreFiche(f)}`;
 }
 
 /** Libellé de la pastille au-dessus du H1. */
@@ -66,41 +109,90 @@ function liste(noms: ReadonlyArray<string>): string {
   return `${noms.slice(0, -1).join(", ")} et ${noms[noms.length - 1]}`;
 }
 
-function nombreDeMots(t: string): number {
-  return t.trim().split(/\s+/).filter(Boolean).length;
-}
-
-function assembler(f: Lieu, secteurs: ReadonlyArray<string>): string {
+function phrases(
+  f: Lieu,
+  secteurs: ReadonlyArray<string>,
+  nbExemples = 3,
+  serre = false,
+  avecRegion = false,
+): string[] {
   const lieu = lieuApres(f);
   const dep = duDepartement(f.departement);
   const pronom = f.accord === "f" ? "Elle" : f.accord === "m" ? "Il" : f.nom;
-  const premiere =
-    f.accord === "n"
-      ? `${f.nom}, de l'équipe Axion-IA.com${lieu ? ` ${lieu}` : ""}.`
-      : `${f.nom} est ${f.accord === "f" ? "une collaboratrice" : "un collaborateur"} d'Axion-IA.com${lieu ? ` ${lieu}` : ""}.`;
+  const collab = f.accord === "f" ? "une collaboratrice" : "un collaborateur";
   const zones: string[] = [];
   if (f.ville) zones.push(deVille(f.ville));
-  if (dep && dep !== (f.ville ? deVille(f.ville) : "")) zones.push(dep);
-  const zone = zones.length > 0 ? ` ${zones.join(" et ")}` : "";
-  const deuxieme = `${pronom} fait connaître Axion-IA.com aux dirigeants de TPE et de PME${zone}. Axion-IA.com est une start-up française qui forme les équipes à l'IA et l'intègre dans leurs outils.`;
+  if (dep && dep !== (f.ville ? deVille(f.ville) : "") && !serre) zones.push(dep);
+  const nomRegion = avecRegion ? nomRegionDuDepartement(f.departement) : null;
+  const zone =
+    zones.length > 0
+      ? ` ${zones.join(" et ")}${nomRegion ? `, dans toute la région ${nomRegion}` : ""}`
+      : "";
+  const exemples = listeExemples(f.slug ?? f.nom, nbExemples);
+  // Ordre du discours : la Journée IA d'abord, les solutions concrètes ensuite, la formation en dernier.
+  const premiere = `${f.nom} accompagne les dirigeants de TPE et de PME${zone} : tout commence par la Journée IA, qui analyse l'entreprise et en tire des solutions concrètes : ${exemples}.`;
+  const identite =
+    f.accord === "n"
+      ? `${f.nom} fait partie de l'équipe Axion-IA.com${lieu ? ` ${lieu}` : ""}.`
+      : `${pronom} est ${collab} d'Axion-IA.com${lieu ? ` ${lieu}` : ""}.`;
   const troisieme = secteurs.length > 0 ? `${pronom} connaît bien ${liste(secteurs)}.` : "";
-  const derniere = "Pour en parler, écrivez à Axion-IA.com depuis cette page.";
-  return [premiere, deuxieme, troisieme, derniere].filter((p) => p !== "").join(" ");
+  const formation = "La Journée IA se prolonge par la formation de l'équipe.";
+  const derniere = "Écrivez à Axion-IA.com depuis cette page.";
+  return [premiere, identite, troisieme, formation, derniere].filter((p) => p !== "");
 }
 
-/** Secteurs cités, dans l'ordre : 3 au plus, réduits un par un (jamais un nom coupé) au-delà de 60 mots. */
-function secteursCites(f: Lieu, contenu: Pick<ContenuV2, "secteurs">): string[] {
-  const noms = contenu.secteurs.slice(0, 3).map((s) => formeSecteur(s.nom));
-  while (noms.length > 1 && nombreDeMots(assembler(f, noms)) > MOTS_MAX) noms.pop();
-  return noms;
+function assembler(
+  f: Lieu,
+  secteurs: ReadonlyArray<string>,
+  nbExemples = 3,
+  serre = false,
+  avecRegion = false,
+): string {
+  return phrases(f, secteurs, nbExemples, serre, avecRegion).join(" ");
 }
 
 /**
- * Réponse courte (40 à 60 mots) de la page : une phrase qui dit qui, où, ce qu'Axion-IA.com fait,
+ * Secteurs cités (3 au plus), puis exemples : réduits un par un jusqu'à tenir dans la limite. Au moins un
+ * secteur de la personne est gardé (la personnalisation tombe en dernier, après les exemples génériques) ;
+ * en dernier recours, le département sort de la phrase d'ouverture (formule serrée).
+ */
+function composer(f: Lieu, contenu: Pick<ContenuV2, "secteurs">): string {
+  const noms = contenu.secteurs.slice(0, 3).map((s) => formeSecteur(s.nom));
+  let fiche = f;
+  let nb = 3;
+  let serre = false;
+  let avecRegion = true;
+  const trop = (): boolean => {
+    const p = phrases(fiche, noms, nb, serre, avecRegion);
+    // la région vit dans la phrase d'ouverture : c'est elle qui est plafonnée à 60 mots
+    return (
+      p.join(" ").length > CARACTERES_MAX ||
+      (avecRegion && nbMots(p[0] ?? "") > MOTS_MAX_AVEC_REGION)
+    );
+  };
+  while (trop()) {
+    if (nb > 2) nb--;
+    else if (avecRegion)
+      avecRegion = false; // la région saute avant tout secteur
+    else if (noms.length > 1) noms.pop();
+    else if (nb > 1) nb--;
+    else if (!serre) serre = true;
+    else if (fiche.ville) {
+      // nom de ville démesuré : la clé sort de la fiche (exactOptionalPropertyTypes), le département reste
+      const { ville: _ville, ...sansVille } = fiche;
+      fiche = sansVille;
+    } else if (noms.length > 0) noms.pop();
+    else break;
+  }
+  return assembler(fiche, noms, nb, serre, avecRegion);
+}
+
+/**
+ * Réponse courte (280 à 450 caractères) de la page : une phrase qui dit qui, où, ce qu'Axion-IA.com fait,
  * et comment en parler. Fonction pure, appelée une fois par `ficheDepuisMembre`.
  */
 export function reponseCourte(f: Lieu, contenu: Pick<ContenuV2, "secteurs">): string {
-  return assembler(f, secteursCites(f, contenu));
+  return composer(f, contenu);
 }
 
 /**

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LIGNE_COPY: VilleCopy = {
   pitchFr:
-    "Ligné (44), commune résidentielle du nord de l'agglomération nantaise en Loire-Atlantique, entre Nort-sur-Erdre et Ancenis. Tissu TPE artisans et commerçants, PME services, exploitations agricoles, professions libérales, services de proximité. Axion-IA y intervient pour tous types d'activités du nord-est nantais.",
+    "Ligné (44), commune résidentielle du nord de l'agglomération nantaise en Loire-Atlantique, entre Nort-sur-Erdre et Ancenis. Tissu TPE artisans et commerçants, PME services, exploitations agricoles, professions libérales, services de proximité. Axion-IA.com y intervient pour tous types d'activités du nord-est nantais.",
   pitchEn:
-    "Ligné (44), commune résidentielle du nord de l'agglomération nantaise en Loire-Atlantique, entre Nort-sur-Erdre et Ancenis. Tissu TPE artisans et commerçants, PME services, exploitations agricoles, professions libérales, services de proximité. Axion-IA y intervient pour tous types d'activités du nord-est nantais.",
+    "Ligné (44), commune résidentielle du nord de l'agglomération nantaise en Loire-Atlantique, entre Nort-sur-Erdre et Ancenis. Tissu TPE artisans et commerçants, PME services, exploitations agricoles, professions libérales, services de proximité. Axion-IA.com y intervient pour tous types d'activités du nord-est nantais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ligné (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME services, exploitations agricoles, professions libérales et services de proximité du nord-est nantais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ligné (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME services, exploitations agricoles, professions libérales et services de proximité du nord-est nantais.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ligné (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME services, exploitations agricoles, professions libérales et services de proximité du nord-est nantais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ligné (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME services, exploitations agricoles, professions libérales et services de proximité du nord-est nantais.",
   seoHook: "proche nantes",
   ecosystemFr:
     "Ligné est une commune résidentielle en croissance au nord-est de Nantes, entre Nort-sur-Erdre et Ancenis. Agriculture, artisanat, commerces de proximité. Tissu TPE artisans, commerçants, PME services, exploitations agricoles et professions libérales. Dynamisme résidentiel.",
@@ -48,8 +48,8 @@ export const LIGNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Ligné et nord-est Nantes ?",
-      a: "Oui, Axion-IA intervient à Ligné et tout le nord-est nantais (Nort-sur-Erdre, Héric, Ancenis, Petit-Mars). Nous intervenons partout en France, sur place ou à distance. Couverture complète nord-est Loire-Atlantique.",
+      q: "Axion-IA.com intervient-il à Ligné et nord-est Nantes ?",
+      a: "Oui, Axion-IA.com intervient à Ligné et tout le nord-est nantais (Nort-sur-Erdre, Héric, Ancenis, Petit-Mars). Nous intervenons partout en France, sur place ou à distance. Couverture complète nord-est Loire-Atlantique.",
     },
     {
       q: "Accompagnez-vous les exploitations agricoles ?",

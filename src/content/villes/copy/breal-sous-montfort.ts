@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BREAL_SOUS_MONTFORT_COPY: VilleCopy = {
   pitchFr:
-    "Bréal-sous-Montfort (35), commune résidentielle de l'ouest de Rennes Métropole en Ille-et-Vilaine, connaît une forte croissance démographique. Tissu de TPE artisans BTP portés par la dynamique immobilière, commerces de proximité, PME de services, professions libérales, indépendants et exploitants agricoles périurbains. Axion-IA accompagne entreprises et indépendants.",
+    "Bréal-sous-Montfort (35), commune résidentielle de l'ouest de Rennes Métropole en Ille-et-Vilaine, connaît une forte croissance démographique. Tissu de TPE artisans BTP portés par la dynamique immobilière, commerces de proximité, PME de services, professions libérales, indépendants et exploitants agricoles périurbains. Axion-IA.com accompagne entreprises et indépendants.",
   pitchEn:
-    "Bréal-sous-Montfort (35), commune résidentielle de l'ouest de Rennes Métropole en Ille-et-Vilaine, connaît une forte croissance démographique. Tissu de TPE artisans BTP portés par la dynamique immobilière, commerces de proximité, PME de services, professions libérales, indépendants et exploitants agricoles périurbains. Axion-IA accompagne entreprises et indépendants.",
+    "Bréal-sous-Montfort (35), commune résidentielle de l'ouest de Rennes Métropole en Ille-et-Vilaine, connaît une forte croissance démographique. Tissu de TPE artisans BTP portés par la dynamique immobilière, commerces de proximité, PME de services, professions libérales, indépendants et exploitants agricoles périurbains. Axion-IA.com accompagne entreprises et indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bréal-sous-Montfort (35). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, PME de services de l'ouest Rennes, professions libérales, indépendants et exploitants agricoles périurbains du secteur Montfort-Bréal.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bréal-sous-Montfort (35). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, PME de services de l'ouest Rennes, professions libérales, indépendants et exploitants agricoles périurbains du secteur Montfort-Bréal.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bréal-sous-Montfort (35). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, PME de services de l'ouest Rennes, professions libérales, indépendants et exploitants agricoles périurbains du secteur Montfort-Bréal.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bréal-sous-Montfort (35). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, PME de services de l'ouest Rennes, professions libérales, indépendants et exploitants agricoles périurbains du secteur Montfort-Bréal.",
   seoHook: "artisanat construction & commerce proximité",
   ecosystemFr:
     "Bréal-sous-Montfort est une commune résidentielle en forte croissance à l'ouest de Rennes, entre Montfort-sur-Meu et Bruz. L'économie locale repose sur les TPE artisans BTP portés par la dynamique immobilière, les commerces de proximité, les PME de services et tertiaire, les professions libérales et l'agriculture périurbaine (polyculture-élevage). Accès rapide à Rennes via N24 et rocade sud-ouest.",
@@ -48,8 +48,8 @@ export const BREAL_SOUS_MONTFORT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bréal-sous-Montfort ?",
-      a: "Oui, Axion-IA intervient à Bréal-sous-Montfort et dans tout le secteur ouest de Rennes Métropole (Montfort-sur-Meu, Mordelles, Le Rheu, Chavagne). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Bréal-sous-Montfort ?",
+      a: "Oui, Axion-IA.com intervient à Bréal-sous-Montfort et dans tout le secteur ouest de Rennes Métropole (Montfort-sur-Meu, Mordelles, Le Rheu, Chavagne). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les TPE artisans BTP de Bréal-sous-Montfort ?",
@@ -57,7 +57,7 @@ export const BREAL_SOUS_MONTFORT_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Bréal-sous-Montfort  : quel budget prévoir ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du secteur Montfort-Bréal, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics, transparents.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du secteur Montfort-Bréal, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics, transparents.",
     },
     {
       q: "Travaillez-vous avec les PME de services de l'ouest Rennes ?",
