@@ -19,7 +19,7 @@
  */
 
 import type { CSSProperties, ReactNode } from "react";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { Container } from "@/components/layout/Container";
 
 type Segment = "TPE" | "PME" | "ETI";
@@ -167,20 +167,49 @@ const REALISATIONS: ReadonlyArray<Realisation> = [
   },
 ];
 
-function RealisationCard({ item, isFr }: { item: Realisation; isFr: boolean }): ReactNode {
+function RealisationCard({
+  item,
+  isFr,
+  clone = false,
+}: {
+  item: Realisation;
+  isFr: boolean;
+  clone?: boolean;
+}): ReactNode {
+  // Le second jeu de cartes (boucle sans saut) est masqué aux technologies d'assistance :
+  // son image n'a pas besoin des 16 largeurs du `srcset` (~1,5 Ko par carte, deux fois dans
+  // la page : HTML et flux RSC). On garde la même URL optimisée (2x de la largeur d'affichage),
+  // sans `srcset` : rendu identique, HTML plus léger. La première série reste inchangée.
+  const imageClone = clone
+    ? getImageProps({
+        src: item.image,
+        alt: "",
+        width: 340,
+        height: 212,
+        loading: "lazy",
+        decoding: "async",
+      }).props
+    : null;
+  const { srcSet: _srcSetRetire, ...imgCloneProps } = imageClone ?? ({} as { srcSet?: string });
+  void _srcSetRetire;
   return (
     <article className="border-border bg-paper shadow-subtle hover:border-terracotta/50 hover:shadow-card flex w-[300px] flex-shrink-0 flex-col overflow-hidden rounded-2xl border transition sm:w-[340px]">
       {/* Visuel projet */}
       <div className="relative aspect-[16/10] overflow-hidden">
-        <Image
-          src={item.image}
-          alt={isFr ? item.imageAltFr : item.imageAltEn}
-          fill
-          loading="lazy"
-          decoding="async"
-          sizes="340px"
-          className="object-cover"
-        />
+        {imageClone ? (
+          // eslint-disable-next-line @next/next/no-img-element -- clone décoratif, URL déjà optimisée par next/image (getImageProps)
+          <img {...imgCloneProps} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        ) : (
+          <Image
+            src={item.image}
+            alt={isFr ? item.imageAltFr : item.imageAltEn}
+            fill
+            loading="lazy"
+            decoding="async"
+            sizes="340px"
+            className="object-cover"
+          />
+        )}
         <span className="bg-paper/90 text-terracotta-deep absolute top-3 left-3 rounded-full px-3 py-1 text-[11px] font-bold tracking-wide uppercase backdrop-blur">
           {isFr ? SEGMENT_LABEL[item.segment].fr : SEGMENT_LABEL[item.segment].en}
         </span>
@@ -276,7 +305,7 @@ export function AuditRealisations({ isFr }: { isFr: boolean }): ReactNode {
               key={`${item.segment}-${item.sectorFr}-${idx}`}
               aria-hidden={idx >= REALISATIONS.length}
             >
-              <RealisationCard item={item} isFr={isFr} />
+              <RealisationCard item={item} isFr={isFr} clone={idx >= REALISATIONS.length} />
             </li>
           ))}
         </ul>
