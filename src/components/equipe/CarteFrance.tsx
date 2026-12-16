@@ -15,6 +15,9 @@ const RAYON_CIBLE = 12;
 const IVOIRE = "var(--color-bg)";
 const MOCHA = "var(--color-mocha)";
 
+const LIEN_LISTE = "text-fg underline underline-offset-2";
+const LIEN_LISTE_ACCUEIL = "text-fg underline underline-offset-2 inline-block py-3";
+
 const hrefParDefaut = (slug: string) => `/fr/equipe/${slug}`;
 
 const classePoint =
@@ -370,7 +373,7 @@ export function CarteFrance({
                       {i > 0 ? ", " : ""}
                       <a
                         href={hrefFiche(f.slug)}
-                        className={`text-fg underline underline-offset-2${pointsEnLiens ? " inline-block py-3" : ""}`}
+                        className={pointsEnLiens ? LIEN_LISTE_ACCUEIL : LIEN_LISTE}
                       >
                         {f.nom}
                       </a>
