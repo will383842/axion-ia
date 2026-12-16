@@ -114,7 +114,7 @@ export interface QuestionFiche {
    * Fiche v2 : « personne » = réponse de la personne (balisable `FAQPage`), « locale » = question d'intention localisée (balisée aussi), « commun » = texte
    * commun d'Axion-IA.com (jamais balisé). Absent : fiche v1 ou dirigeant (comportement inchangé).
    */
-  origine?: "personne" | "commun" | "locale";
+  origine?: "personne" | "commun" | "locale" | "client";
 }
 
 /**

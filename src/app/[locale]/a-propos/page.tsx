@@ -179,7 +179,7 @@ export default async function About({ params }: Props) {
         {
           id: "fondateur",
           question: "Qui est le fondateur d'Axion-IA.com ?",
-          answer: `Axion-IA.com a été fondé par ${FOUNDER.fullName}, son fondateur et CEO. Son parcours et son domaine d'expertise — l'IA opérationnelle pour l'entreprise — sont détaillés sur sa fiche fondateur dédiée.`,
+          answer: `Axion-IA.com a été fondée par ${FOUNDER.fullName}, son fondateur et CEO. Son parcours et son domaine d'expertise — l'IA opérationnelle pour l'entreprise — sont détaillés sur sa fiche fondateur dédiée.`,
         },
         {
           id: "perimetre",
@@ -580,7 +580,7 @@ export default async function About({ params }: Props) {
                 href="/equipe"
                 className="text-terracotta font-semibold underline underline-offset-4"
               >
-                Voir toute l’équipe d’Axion-IA.com
+                Toute l’équipe d’Axion-IA.com, fondée par {FOUNDER.fullName}
               </Link>
             </p>
           </Container>

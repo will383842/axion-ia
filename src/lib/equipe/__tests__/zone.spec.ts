@@ -201,10 +201,11 @@ describe("cheminsZoneCollaborateur (purge)", () => {
       afficherVille: true,
     });
     const tous = cheminsPublicsFiche("alice", zone);
-    expect(tous.slice(0, 6)).toEqual([
+    expect(tous.slice(0, 7)).toEqual([
       "/fr/equipe/alice",
       "/fr/equipe",
       "/api/og/equipe/alice",
+      "/fr/equipe/williams",
       "/fr/implantations/bretagne",
       "/fr/implantations/bretagne/departement/35",
       "/fr/implantations/bretagne/rennes",

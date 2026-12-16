@@ -97,7 +97,12 @@ describe("Person v2", () => {
         containedInPlace: { "@type": "AdministrativeArea", name: "Auvergne-Rhône-Alpes" },
       },
     });
-    expect(person.knowsAbout).toEqual(contenu.v2!.secteurs.map((s) => s.nom));
+    expect(person.knowsAbout).toEqual([
+      "IA en entreprise",
+      "formation à l'IA",
+      "automatisation",
+      ...contenu.v2!.secteurs.map((s) => s.nom),
+    ]);
   });
 
   it("jobTitle : « .com » présent, sans « réseau », aux trois accords", () => {
