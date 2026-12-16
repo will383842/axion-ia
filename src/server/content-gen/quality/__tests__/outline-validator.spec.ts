@@ -52,3 +52,12 @@ describe("validateOutline (VIS-11)", () => {
     expect(outlineFeedback("<h3>x</h3>")).toContain("structure de titres");
   });
 });
+
+describe("résidus Markdown (audit P8)", () => {
+  it("détecte « # » en tête de paragraphe et « **gras** »", async () => {
+    const { aDesResidusMarkdown } = await import("../outline-validator");
+    expect(aDesResidusMarkdown("<p># Titre perdu</p>")).toBe(true);
+    expect(aDesResidusMarkdown("<p>Un mot **important** ici</p>")).toBe(true);
+    expect(aDesResidusMarkdown("<p>Texte propre #1 du classement</p>")).toBe(false);
+  });
+});

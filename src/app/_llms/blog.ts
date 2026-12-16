@@ -34,8 +34,8 @@ export const BLOG_LLMS_COURT_RESUME = 80;
 /** Titre en mode court : 12 titres de 110 caractères ne doivent pas faire dépasser 3 200 caractères à la section. */
 export const BLOG_LLMS_COURT_TITRE = 90;
 
-/** Un article du blog = `/fr/blog/<slug>` (un seul segment après `blog` ; les taxonomies en ont deux). */
-const MOTIF_ARTICLE = /\/fr\/blog\/([^/?#]+)$/;
+/** Un article du blog = `/fr/blog/<slug>` ou, pour un guide (canonique), `/fr/guides/<slug>` (un seul segment après `blog` ; les taxonomies en ont deux). */
+const MOTIF_ARTICLE = /\/fr\/(?:blog|guides)\/([^/?#]+)$/;
 
 /** Texte d'une ligne de liste : une seule ligne, sans crochets, borné à `max` caractères. */
 export function resumeCourt(texte: string | null | undefined, max = RESUME_MAX): string {
