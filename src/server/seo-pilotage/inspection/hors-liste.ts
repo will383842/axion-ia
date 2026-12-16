@@ -238,7 +238,11 @@ export async function tacheInspectionHorsListe(deps: DepsHorsListe): Promise<Iss
       const statut = await recopierStatut(
         deps.prisma,
         c.adresse,
-        { couverture: apres.couverture, verdict: apres.verdict },
+        {
+          couverture: apres.couverture,
+          verdict: apres.verdict,
+          pageFetchState: apres.pageFetchState,
+        },
         quand,
       );
       if (statut === "table_absente") return { issue: "saute", motif: "table_absente" };

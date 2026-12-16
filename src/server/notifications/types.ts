@@ -726,6 +726,11 @@ export type NotificationEvent =
       };
     }
   | {
+      /** P-mesure-5 : alerte GRAVE du pilotage SEO (clé stable, texte fixe : aucune donnée personnelle). */
+      category: "SEO_ALERTE_GRAVE";
+      payload: { cle: string; titre: string; quoi: string; action: string; lien?: string };
+    }
+  | {
       category: "BACKUP_SUCCESS" | "BACKUP_FAILED";
       payload: { type: string; size?: number; error?: string };
     }

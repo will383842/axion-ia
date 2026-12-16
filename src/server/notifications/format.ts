@@ -132,6 +132,7 @@ const TITLES: Record<NotificationCategory, string> = {
   BACKUP_SUCCESS: "Sauvegarde réussie",
   BACKUP_FAILED: "Échec sauvegarde",
   INCIDENT_DETECTED: "Incident détecté",
+  SEO_ALERTE_GRAVE: "Alerte SEO grave",
   SECURITY_ALERT: "Alerte sécurité",
   STRIPE_EVENT: "Stripe — événement",
   STRIPE_WEBHOOK_SIGNATURE_FAIL: "Stripe — signature webhook invalide",
@@ -927,6 +928,17 @@ function formatBody(event: NotificationEvent): string {
         formatKV("Type", p.type),
         formatKV("Taille (B)", p.size),
         formatKV("Erreur", p.error?.slice(0, 500)),
+      ]
+        .filter((v): v is string => v !== null)
+        .join("\n");
+    }
+    case "SEO_ALERTE_GRAVE": {
+      const p = event.payload;
+      return [
+        formatKV("Alerte", p.titre),
+        formatKV("Ce qui se passe", p.quoi),
+        formatKV("Quoi faire", p.action),
+        formatKV("Console", p.lien),
       ]
         .filter((v): v is string => v !== null)
         .join("\n");
