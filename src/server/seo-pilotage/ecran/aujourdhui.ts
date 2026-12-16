@@ -222,6 +222,8 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     libelle: "Part marque selon le classement officiel de Google",
     cadence: "chaque mercredi",
     quotidienne: false,
+  },
+  {
     cle: "pages-temoins",
     libelle: "200 pages témoins après chaque mise en ligne",
     cadence: "toutes les 20 minutes (relevé complet à chaque nouvelle version)",
