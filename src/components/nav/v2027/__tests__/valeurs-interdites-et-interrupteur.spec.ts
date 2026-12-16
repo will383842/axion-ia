@@ -111,6 +111,20 @@ describe("liens vers /appel et pied", () => {
   });
 });
 
+describe("hauteur de l'en-tête = maquette validée (64 px, 72 px dès 1280 px, filet compris)", () => {
+  it("la feuille pose 4rem puis 4,5rem, filet de 1 px compris", () => {
+    const css = sansCommentaires(lire("src/components/nav/v2027/nav-2027.css")).replace(
+      /\s+/g,
+      " ",
+    );
+    expect(css).toContain("--header-h: calc(4rem - 1px)");
+    expect(css).toContain("--header-total-h: calc(var(--header-h) + 1px)");
+    expect(css).toMatch(
+      /@media \(min-width: 1280px\) \{ :root:has\(\.nv-hd\) \{ --header-h: calc\(4\.5rem - 1px\)/,
+    );
+  });
+});
+
 describe("pas de chargement hors du strict nécessaire", () => {
   it("aucun préchargement forcé (preload / fetchPriority) dans le pied", () => {
     const code = sansCommentaires(readFileSync(path.join(DOSSIER, "FooterV2027.tsx"), "utf8"));

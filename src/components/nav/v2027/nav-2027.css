@@ -11,10 +11,15 @@
  */
 
 /* Hauteur du header : posée ICI, seulement quand le nouvel en-tête est rendu (`:has(.nv-hd)`), sans toucher `globals.css`.
-   Le filet de 1 px est compté dans `--header-total-h` : `.nv-hd` prend cette hauteur (box-sizing border-box). */
+   Maquette validée : 64 px (téléphone, tablette), 72 px dès 1280 px, filet de 1 px COMPRIS (`--header-total-h`, box-sizing border-box). */
 :root:has(.nv-hd) {
-  --header-h: 5rem;
+  --header-h: calc(4rem - 1px);
   --header-total-h: calc(var(--header-h) + 1px);
+}
+@media (min-width: 1280px) {
+  :root:has(.nv-hd) {
+    --header-h: calc(4.5rem - 1px);
+  }
 }
 
 .nv-hd,
