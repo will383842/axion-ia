@@ -18,17 +18,22 @@ import type { SeoScoreInput } from "./seo-score";
 import { seoContentKind } from "../generators/seo-content-kind";
 
 /**
- * Champs SEO « page-level » garantis sur CHAQUE article content-gen au rendu
- * (le scorer note le body mais ces éléments sont fournis par la page) :
- *  - contentKind dérivé du type (cible de longueur correcte)
- *  - Person Manon JSON-LD (persona éditoriale, toujours rendu)
- *  - <h1> = le titre (body sans h1 par design sanitizer)
- *  - canonical absolue (generateMetadata)
- *  - hero image + alt (assignée au publish)
+ * Champs SEO « page-level » du rendu, MESURÉS et non plus accordés d'office :
+ *  - contentKind dérivé du type (cible de longueur correcte) ;
+ *  - canonical : posée seulement si le slug est valide (kebab-case non vide), car
+ *    generateMetadata ne peut pas produire une URL exacte avec un slug vide ou
+ *    mal formé ;
+ *  - hasPageH1 : le body n'a pas de <h1> par design (sanitizer), la page rend le
+ *    titre en <h1> ; le scorer vérifie que le titre n'est pas vide ;
+ *  - image : AUCUNE image n'existe au moment de la notation (le héros est
+ *    assigné au publish) : 0 compté, sauf si l'appelant mesure `images` ;
+ *  - Person/auteur JSON-LD : l'auteur est émis par le gabarit de page
+ *    (`auteurArticleJsonLd`), constante de rendu, créditée.
  */
 export function articlePageSeoDefaults(
   slug: string,
   contentTypeSlug: string,
+  images: { count: number; withAlt: number } = { count: 0, withAlt: 0 },
 ): Pick<
   SeoScoreInput,
   | "contentKind"
@@ -38,13 +43,14 @@ export function articlePageSeoDefaults(
   | "imageCount"
   | "imagesWithAlt"
 > {
+  const slugValide = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug);
   return {
     contentKind: seoContentKind(contentTypeSlug),
     hasPersonManonJsonLd: true,
     hasPageH1: true,
-    canonical: `https://axion-ia.com/fr/blog/${slug}`,
-    imageCount: 1,
-    imagesWithAlt: 1,
+    ...(slugValide ? { canonical: `https://axion-ia.com/fr/blog/${slug}` } : {}),
+    imageCount: images.count,
+    imagesWithAlt: images.withAlt,
   };
 }
 

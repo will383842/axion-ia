@@ -8,14 +8,17 @@
  *
  * Lecture seule, aucune migration. Jamais d'URL dans les journaux : aucun journal ici.
  */
-import type { PrismaClient } from "../../../../prisma/generated/client";
+import type { Prisma, PrismaClient } from "../../../../prisma/generated/client";
 
 import { HOTE_SITE } from "../citabilite/score";
 // Lecture HTML publique déjà vérifiée (200 en HTML, sans redirection, taille bornée) : pas de 2e `fetch` ici.
-import { lireHtmlPublic } from "../citabilite/tache";
+import { lireHtmlPublic, lireStatutEtHtmlPublic } from "../citabilite/tache";
+import type { EtatCompact, LecturePage, StockageEtatLiens } from "./rotation";
 import type { PageInterne } from "./tache";
 
 export const CLE_CONFIG_CSV_LIENS = "seo_liens_csv_gsc";
+/** État de la rotation (forme compacte, `rotation.ts`), dans `ContentGenConfig`. */
+export const CLE_CONFIG_ETAT_LIENS = "seo_liens_etat_rotation";
 export const PAGES_MAX = 300;
 export const DELAI_MAX_MS = 5 * 60_000;
 const PAUSE_MS = 200;
@@ -45,6 +48,82 @@ export function extraireLiensInternes(html: string): string[] {
   return [...vus];
 }
 
+/** Pages du plan : routes publiques, indexables et vivantes sous « /fr » ; `take` borne la lecture. */
+async function cheminsDuPlan(
+  prisma: Pick<PrismaClient, "siteRoute">,
+  take?: number,
+): Promise<string[]> {
+  const routes = await prisma.siteRoute.findMany({
+    where: {
+      isIndexable: true,
+      status: "live",
+      visibility: "public",
+      removedAt: null,
+      pathRendered: { startsWith: "/fr" },
+    },
+    select: { pathRendered: true },
+    orderBy: { gscImpressions: { sort: "desc", nulls: "last" } },
+    ...(take === undefined ? {} : { take }),
+  });
+  return [
+    ...new Set(
+      routes
+        .map((r) => r.pathRendered)
+        .filter((p): p is string => typeof p === "string" && /^\/fr(\/|$)/.test(p)),
+    ),
+  ];
+}
+
+/** Plan COMPLET de la rotation (aucune borne à 300) ; `null` si aucune page. */
+export async function lirePlanReel(deps: {
+  readonly prisma: Pick<PrismaClient, "siteRoute">;
+}): Promise<string[] | null> {
+  const chemins = await cheminsDuPlan(deps.prisma);
+  return chemins.length > 0 ? chemins : null;
+}
+
+/**
+ * Lecture d'une page pour la rotation : statut RÉEL (3xx et 4xx rendus tels quels, sans suivre
+ * la redirection) et liens internes extraits par `extraireLiensInternes` (normalisés : sans
+ * requête, ancre ni barre finale). `null` seulement si la page est illisible (réseau, 5xx).
+ */
+export async function lirePageReelle(
+  chemin: string,
+  deps: {
+    readonly lire?: (url: string) => Promise<{ status: number; html: string | null } | null>;
+    readonly attendre?: (ms: number) => Promise<void>;
+  } = {},
+): Promise<LecturePage | null> {
+  const attendre = deps.attendre ?? ((ms) => new Promise<void>((r) => setTimeout(r, ms)));
+  const lire = deps.lire ?? lireStatutEtHtmlPublic;
+  const r = await lire(`https://${HOTE_SITE}${chemin}`);
+  await attendre(PAUSE_MS);
+  if (r === null || r.status >= 500 || r.status < 100) return null;
+  return {
+    statut: r.status,
+    liens: r.status === 200 && r.html !== null ? extraireLiensInternes(r.html) : [],
+  };
+}
+
+/** Stockage de l'état de rotation dans `ContentGenConfig` (aucune migration). */
+export function stockageEtatLiensReel(deps: {
+  readonly prisma: Pick<PrismaClient, "contentGenConfig">;
+}): StockageEtatLiens {
+  return {
+    lire: async () =>
+      (await deps.prisma.contentGenConfig.findUnique({ where: { key: CLE_CONFIG_ETAT_LIENS } }))
+        ?.value ?? null,
+    ecrire: async (etat: EtatCompact) => {
+      const value = etat as unknown as Prisma.InputJsonValue;
+      await deps.prisma.contentGenConfig.upsert({
+        where: { key: CLE_CONFIG_ETAT_LIENS },
+        create: { key: CLE_CONFIG_ETAT_LIENS, value },
+        update: { value },
+      });
+    },
+  };
+}
+
 export interface DepsGraphe {
   readonly prisma: Pick<PrismaClient, "siteRoute">;
   readonly lireHtml?: (url: string) => Promise<string | null>;
@@ -61,25 +140,7 @@ export async function lireGrapheInterneReel(
   const horloge = deps.horloge ?? Date.now;
   const delai = deps.delaiMaxMs ?? DELAI_MAX_MS;
 
-  const routes = await deps.prisma.siteRoute.findMany({
-    where: {
-      isIndexable: true,
-      status: "live",
-      visibility: "public",
-      removedAt: null,
-      pathRendered: { startsWith: "/fr" },
-    },
-    select: { pathRendered: true },
-    orderBy: { gscImpressions: { sort: "desc", nulls: "last" } },
-    take: PAGES_MAX,
-  });
-  const chemins = [
-    ...new Set(
-      routes
-        .map((r) => r.pathRendered)
-        .filter((p): p is string => typeof p === "string" && /^\/fr(\/|$)/.test(p)),
-    ),
-  ];
+  const chemins = await cheminsDuPlan(deps.prisma, PAGES_MAX);
   const debut = horloge();
   const pages: PageInterne[] = [];
   for (const chemin of chemins) {

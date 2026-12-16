@@ -10,20 +10,22 @@
  */
 
 import { PREMIER_CONTACT } from "@/content/offre";
+import { CONSIGNE_FORMULES_REFUSEES } from "@/server/content-gen/brand/formules-refusees";
 import { CIBLE_PUBLIQUE, DELAI_RAPPORT_JOURS_OUVRES } from "@/content/journee-ia-commun";
 
 /** Marqueur présent dans le bloc : sert à ne l'ajouter qu'une seule fois. */
 export const MARQUEUR_POSITIONNEMENT = "POSITIONNEMENT AXION-IA";
 
 /** Lignes communes : forme interdite et fond interdit (bloqué automatiquement). */
-const LIGNES_INTERDITS = `Public : toutes les organisations (TPE, PME, ETI, grands groupes, administrations et services de l'État), sans ordre de priorité. Chaque texte parle à un public précis, avec ses mots. Écrire « PME » dans un titre seulement si le texte vise vraiment des PME ; jamais « PME seulement ».
+const LIGNES_INTERDITS = `Public : toutes les organisations (TPE, PME, ETI, grands groupes, administrations et services de l'État), sans ordre de priorité. Chaque texte parle à un public précis, avec ses mots ; d'un texte à l'autre, variez la taille de l'organisation citée en exemple (TPE, PME, ETI, grand groupe, assureur, association, collectivité) et la fonction du lecteur (direction générale, DSI, DRH, direction financière). Écrire « PME » dans un titre seulement si le texte vise vraiment des PME ; jamais « PME seulement ».
 Promesse interdite : aucune promesse sur les marchés publics ou les appels d'offres (ni gain, ni aide à y répondre, ni avantage).
 Forme interdite : l'étiquette abrégée qui colle « TPE » et « PME » par une barre oblique ou un tiret, tout slogan, la phrase « vous entendez parler d'IA partout… nous si » ou sa paraphrase proche, la même accroche que d'autres articles. Suis l'ANGLE D'ENTRÉE donné dans la consigne.
+${CONSIGNE_FORMULES_REFUSEES}
 Fond interdit (bloqué automatiquement, l'article part en relecture), y compris dans le titre, la méta, la réponse directe, la FAQ, le point clé et l'avis : Qualiopi ; CPF, Mon Compte Formation, RNCP ; financement « à 100 % », « intégral » ou « gratuit » ; OPCO ou France Travail ; partenariat, label ou client nommé ; cas client, témoignage ou résultat chiffré attribué à Axion-IA ; statistique attribuée à Axion-IA ; « garanti », « sans risque » ; une ville comme base d'Axion-IA (Axion-IA intervient partout en France) ; Grenoble ; réservation ou paiement en ligne ; TVA non facturée.`;
 
 export const BLOC_POSITIONNEMENT = `## ${MARQUEUR_POSITIONNEMENT} — À FAIRE SENTIR, JAMAIS À RÉCITER
 Message principal d'Axion-IA, à faire sentir sans le réciter : Axion-IA aide les ${CIBLE_PUBLIQUE} à passer à l'IA en sachant où elle leur rapporte : on chiffre, on forme, on met en place. (Jamais de slogan « PME », jamais « de bout en bout des PME ».)
-Lecteur : le décideur du public visé par l'article (dirigeant de TPE, de PME ou d'ETI, direction d'un grand groupe, responsable d'une administration ou d'un service de l'État). Il entend parler d'IA partout et ne sait pas par où commencer. Il cherche du temps gagné et de la marge, pas de la théorie.
+Lecteur : le décideur du public visé par l'article (dirigeant de TPE, de PME ou d'ETI, direction d'un grand groupe, responsable d'une administration ou d'un service de l'État). Il entend parler d'IA partout et ne sait pas par où commencer. Il cherche un résultat mesuré en euros (marge, trésorerie, masse salariale), pas de la théorie.
 Sujet de fond : le DÉPLOIEMENT concret de l'IA dans l'entreprise (quels usages, dans quel ordre, avec quel effort), jamais l'IA en général.
 La démarche d'Axion-IA, à faire comprendre par le fond de l'article et non par un encart publicitaire : ${PREMIER_CONTACT} (jamais de durée, jamais d'étiquette « Diagnostic IA » dans le texte publié) ; l'offre phare, « La Journée IA » : un audit de l'entreprise le matin (en général de deux à quatre heures), la formation des équipes l'après-midi, des gains repérés et classés par priorité pendant la journée, puis le rapport complet, qui les chiffre en heures et en euros, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés (jamais de prix en chiffres, ni d'acompte, ni de frais de déplacement) ; seules durées chiffrées autorisées : l'audit (deux à quatre heures), la formation de 4 heures l'après-midi et le rapport sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés (le premier échange n'a jamais de durée annoncée) ; une liste priorisée, d'abord ce qui apporte le plus de valeur pour l'effort et ce qui se met en place le plus vite ; puis un déploiement étendu étape par étape. Axion-IA s'occupe de la mise en place : ne suggère jamais au lecteur de le faire seul.
 Montre, n'annonce pas : un métier précis, une tâche réelle, un outil nommé, un ordre de grandeur honnête d'effort, un premier pas possible cette semaine.
