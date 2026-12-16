@@ -100,8 +100,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         : "1-to-1 individual AI coaching · executive or team member",
     description:
       loc === "fr"
-        ? "Coaching IA individuel : une journée en tête-à-tête, dirigeant ou collaborateur, sur vos vraies tâches. Rapport personnalisé sous 7 jours. Partout en France."
-        : `A one-on-one day with an AI expert: executive or team-member coaching. Quantified report within 7 days. Anywhere in France. Pricing on request.`,
+        ? "Coaching IA individuel : une journée en tête-à-tête, dirigeant ou collaborateur, sur vos vraies tâches. Partout en France, outre-mer compris."
+        : `A one-on-one day with an AI expert: executive or team-member coaching. Quantified report within 7 days. Across France, overseas included. On request.`,
     alternates: { fr: "/un-a-un", en: "/one-to-one" },
   });
 }
@@ -209,8 +209,8 @@ export default async function UnAUnHubPage({ params }: Props) {
     path,
     name: isFr ? "Coaching IA individuel 1-to-1" : "1-to-1 individual AI coaching",
     description: isFr
-      ? `Accompagnement IA en tête-à-tête : 1 personne, 1 expert Axion-IA.com, 1 journée préparée en amont sur votre métier. Deux formules — dirigeant ou collaborateur. Sous 7 jours, votre livrable personnalisé : note de cadrage stratégique, ou cahier de prompts et plan d'action. Partout en France métropolitaine. Sur devis.`
-      : `One-on-one AI coaching: 1 person, 1 Axion-IA.com expert, 1 day prepared in advance for your role. Two formats — executive or team member. Within 7 days, your personalised deliverable: strategic framing note, or prompt playbook and action plan. Across metropolitan France. On request.`,
+      ? `Accompagnement IA en tête-à-tête : 1 personne, 1 expert Axion-IA.com, 1 journée préparée en amont sur votre métier. Deux formules — dirigeant ou collaborateur. Sous 7 jours, votre livrable personnalisé : note de cadrage stratégique, ou cahier de prompts et plan d'action. Partout en France, outre-mer compris. Sur devis.`
+      : `One-on-one AI coaching: 1 person, 1 Axion-IA.com expert, 1 day prepared in advance for your role. Two formats — executive or team member. Within 7 days, your personalised deliverable: strategic framing note, or prompt playbook and action plan. Anywhere in France, overseas territories included. On request.`,
     serviceType: isFr ? "Coaching IA individuel" : "Individual AI coaching",
     areasServed: buildServiceAreasServed(loc),
   });
@@ -222,8 +222,8 @@ export default async function UnAUnHubPage({ params }: Props) {
     path,
     name: isFr ? "Coaching IA individuel 1-to-1" : "1-to-1 individual AI coaching",
     description: isFr
-      ? "Hub du coaching IA individuel Axion-IA.com : deux formules (dirigeant ou collaborateur clé), 1 journée en tête-à-tête, livrable personnalisé sous 7 jours, partout en France métropolitaine."
-      : "Hub of Axion-IA.com individual AI coaching: two formats (executive or key team member), 1 one-on-one day, personalised deliverable within 7 days, across metropolitan France.",
+      ? "Hub du coaching IA individuel Axion-IA.com : deux formules (dirigeant ou collaborateur clé), 1 journée en tête-à-tête, livrable personnalisé sous 7 jours, partout en France, outre-mer compris."
+      : "Hub of Axion-IA.com individual AI coaching: two formats (executive or key team member), 1 one-on-one day, personalised deliverable within 7 days, anywhere in France, overseas territories included.",
     speakable: true,
     extra: { primaryImageOfPage: buildPrimaryImageOfPage("/un-a-un") },
   });
@@ -260,8 +260,8 @@ export default async function UnAUnHubPage({ params }: Props) {
       {
         name: isFr ? "Journée en tête-à-tête" : "One-on-one day",
         text: isFr
-          ? "Diagnostic IA de 45 minutes, puis votre coach passe la journée avec vous : journée stratégique pour un dirigeant (panorama IA de votre secteur, leviers hiérarchisés), journée de pratique sur vos vrais dossiers pour un collaborateur."
-          : "A 45-minute preliminary call, then your coach spends the day with you: a strategy day for an executive (AI landscape of your sector, prioritised levers), a hands-on day on your real files for a team member.",
+          ? "Un échange gratuit et sans engagement, puis votre coach passe la journée avec vous : journée stratégique pour un dirigeant (panorama IA de votre secteur, leviers hiérarchisés), journée de pratique sur vos vrais dossiers pour un collaborateur."
+          : "A free, no-commitment conversation, then your coach spends the day with you: a strategy day for an executive (AI landscape of your sector, prioritised levers), a hands-on day on your real files for a team member.",
       },
       {
         name: isFr ? "Livrable sous 7 jours" : "Deliverable within 7 days",
@@ -813,7 +813,7 @@ export default async function UnAUnHubPage({ params }: Props) {
                     alt={
                       isFr
                         ? "Williams Jullin, fondateur d'Axion-IA.com, assis sur un muret de pierre en chemise vert sauge, devant un bâtiment en pierres"
-                        : "Williams, Axion-IA.com founder and AI coach — portrait in front of olive tree, Mediterranean atmosphere. Coaches executives and key team members one-on-one, across metropolitan France."
+                        : "Williams, Axion-IA.com founder and AI coach — portrait in front of olive tree, Mediterranean atmosphere. Coaches executives and key team members one-on-one, anywhere in France, overseas territories included."
                     }
                     width={800}
                     height={1000}
@@ -842,8 +842,8 @@ export default async function UnAUnHubPage({ params }: Props) {
               [
                 {
                   number: isFr ? "Toute la France" : "All France",
-                  labelFr: "métropolitaine + francophone à l'international (1 sem. min.)",
-                  labelEn: "metropolitan + French-speaking abroad (1 week min.)",
+                  labelFr: "partout en France, outre-mer compris",
+                  labelEn: "anywhere in France, overseas territories included",
                 },
                 {
                   number: isFr ? "Dès le 1ᵉʳ jour" : "From day one",
@@ -1022,8 +1022,7 @@ export default async function UnAUnHubPage({ params }: Props) {
                     {
                       id: "couverture",
                       question: "Intervenez-vous partout en France ?",
-                      answer:
-                        "Oui. Toute la France métropolitaine : Paris et l'Île-de-France en priorité, puis Lyon, Marseille, Toulouse, Bordeaux, Lille, Nantes, Strasbourg, Rennes et plus de 2 100 communes éligibles. À l'international, nous intervenons dans les structures francophones sur des missions d'une semaine minimum.",
+                      answer: "Oui, partout en France, outre-mer compris.",
                     },
                     {
                       // ⚠️ Même correction que sur /formations le 2026-08-12 : cette
@@ -1079,8 +1078,7 @@ export default async function UnAUnHubPage({ params }: Props) {
                     {
                       id: "coverage",
                       question: "Do you cover all of France?",
-                      answer:
-                        "Yes. All metropolitan France: Paris and Greater Paris first, then Lyon, Marseille, Toulouse, Bordeaux, Lille, Nantes, Strasbourg, Rennes and 2,100+ eligible communes. Internationally, we intervene in French-speaking organisations on missions of one week minimum.",
+                      answer: "Yes, anywhere in France, overseas territories included.",
                     },
                     {
                       // Miroir EN de la correction du 2026-08-12 — voir le commentaire

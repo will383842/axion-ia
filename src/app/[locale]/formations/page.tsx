@@ -1188,7 +1188,7 @@ export default async function FormationsHub({ params }: Props) {
               [
                 {
                   number: isFr ? "Toute la France" : "All France",
-                  labelFr: "partout en France, outre-mer compris",
+                  labelFr: "partout en France",
                   labelEn: "anywhere in France, overseas territories included",
                 },
                 {
@@ -1439,7 +1439,7 @@ export default async function FormationsHub({ params }: Props) {
                     {
                       id: "couverture-france",
                       question: "Intervenez-vous partout en France ?",
-                      answer: "Oui, partout en France, outre-mer compris.",
+                      answer: "Oui, partout en France.",
                     },
                     {
                       id: "couverture-formation-vs-organisme",
@@ -1451,7 +1451,7 @@ export default async function FormationsHub({ params }: Props) {
                     {
                       id: "couverture-international",
                       question: "Intervenez-vous à l'international ou seulement en France ?",
-                      answer: "Oui, partout en France, outre-mer compris.",
+                      answer: "Oui, partout en France.",
                     },
                     {
                       // ⚠️ Cette réponse promettait « on rembourse intégralement » si

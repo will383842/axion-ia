@@ -1,4 +1,4 @@
-// Page « Combien coûte un audit IA pour une TPE ou une PME ? » (lot GEO V2-28).
+// Page « Combien coûte un audit IA pour une entreprise ? » (lot GEO V2-28).
 //
 // 🔑 Aucun montant n'est écrit ici : le seul chiffre en euros de la page est le prix de la Journée IA,
 // lu dans `pricing.ts` (`JOURNEE_IA_TIER`) via le jeton `{{PRIX}}` que résout `remplacerJetons()`.
@@ -16,24 +16,23 @@ export const PATH = "/prix-audit-ia";
 
 export { DATE_MISE_A_JOUR_PRIX_AUDIT_IA };
 
-export const TITRE = "Combien coûte un audit IA pour une PME ? · Axion-IA.com";
+export const TITRE = "Combien coûte un audit IA pour une entreprise ? · Axion-IA.com";
 
 /** Réponse directe en trois phrases : première ligne de la page, de la meta description et de l'extrait. */
-export const REPONSE_DIRECTE = `L’audit IA d’Axion-IA.com est compris dans la Journée IA, au prix unique de {{PRIX}}. L’audit du matin convient aux entreprises de 2 à 250 salariés ; seule la formation de l’après-midi est limitée à 15 personnes. La journée comprend l’audit le matin (2 à 4 h selon la structuration de l’entreprise), la formation l’après-midi, puis le rapport complet sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés.`;
+export const REPONSE_DIRECTE = `L’audit IA d’Axion-IA.com est compris dans la Journée IA, au prix unique de {{PRIX}}. L’audit du matin convient aux entreprises, associations et collectivités ; seule la formation de l’après-midi est limitée à 15 personnes. La journée comprend l’audit le matin (2 à 4 h selon la structuration de l’entreprise), la formation l’après-midi, puis le rapport complet sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés.`;
 
 export const DESCRIPTION_META =
-  "Un audit IA pour une TPE ou une PME : {{PRIX}}, prix unique, compris dans la Journée IA (audit pour 2 à 250 salariés, formation de l’après-midi jusqu’à 15 personnes). Formation et automatisation : sur devis écrit.";
+  "Un audit IA pour une entreprise : {{PRIX}}, prix unique, compris dans la Journée IA (audit et formation de l’après-midi jusqu’à 15 personnes). Formation et automatisation : sur devis écrit.";
 
 export const OG_IMAGE_ALT =
-  "Combien coûte un audit IA pour une TPE ou une PME : la Journée IA, prix unique";
+  "Combien coûte un audit IA pour une entreprise : la Journée IA, prix unique";
 
 export const TEXTES = {
   filAriane: "Combien coûte un audit IA",
   surtitre: "Prix de l’audit IA",
-  h1: "Combien coûte un audit IA pour une TPE ou une PME ?",
-  cta: "Réserver un Diagnostic IA",
-  microTexte:
-    "Diagnostic IA gratuit et facultatif · 45 minutes · en visio ou par téléphone · sans engagement",
+  h1: "Combien coûte un audit IA pour une entreprise ?",
+  cta: "Réserver un échange",
+  microTexte: "Échange gratuit · en visio ou par téléphone · sans engagement",
   tva: "Prix hors taxes : la TVA au taux en vigueur s’ajoute sur la facture.",
 
   compris: {
@@ -87,7 +86,7 @@ export const TEXTES = {
     tarifs: "Tous nos tarifs : la Journée IA, le reste sur devis écrit",
     audit: "L’audit IA d’Axion-IA.com",
     journee: "La Journée IA, en détail",
-    diagnostic: "Réserver un Diagnostic IA de 45 minutes",
+    diagnostic: "Réserver un échange",
   },
   miseAJour: "Page mise à jour le",
 } as const;
@@ -103,7 +102,7 @@ export interface QuestionPrix {
 export const FAQ: ReadonlyArray<QuestionPrix> = [
   {
     id: "prix-audit-ia-combien",
-    question: "Combien coûte un audit IA pour une TPE ou une PME ?",
+    question: "Combien coûte un audit IA pour une entreprise ?",
     reponse: reponseReference("ref-audit-prix"),
   },
   {
@@ -115,7 +114,7 @@ export const FAQ: ReadonlyArray<QuestionPrix> = [
     id: "prix-audit-ia-par-personne",
     question: "Le prix de la Journée IA est-il calculé par personne ?",
     reponse:
-      "Non. Le prix de {{PRIX}} est unique : il ne change pas avec le nombre de participants à la formation, limitée à 15 personnes. L’audit du matin convient aux entreprises de 2 à 250 salariés.",
+      "Non. Le prix de {{PRIX}} est unique : il ne change pas avec le nombre de participants à la formation, limitée à 15 personnes. L’audit du matin convient aux entreprises, associations et collectivités.",
   },
   {
     id: "prix-audit-ia-tva",
@@ -125,20 +124,20 @@ export const FAQ: ReadonlyArray<QuestionPrix> = [
   },
   {
     id: "prix-audit-ia-formation",
-    question: "Combien coûte une formation IA pour une TPE ou une PME ?",
+    question: "Combien coûte une formation IA pour une entreprise ?",
     reponse:
-      "Une formation IA pour une TPE ou une PME est facturée sur devis écrit, par groupe de 2 à 15 personnes et jamais par personne. Le prix dépend de la formation retenue, de sa durée (de 4 heures à 2 jours) et du format, sur site ou à distance.",
+      "Une formation IA pour une entreprise est facturée sur devis écrit, par groupe de 2 à 15 personnes et jamais par personne. Le prix dépend de la formation retenue, de sa durée (de 4 heures à 2 jours) et du format, sur site ou à distance.",
   },
   {
     id: "prix-audit-ia-automatisation",
-    question: "Combien coûte une automatisation IA pour une TPE ou une PME ?",
+    question: "Combien coûte une automatisation IA pour une entreprise ?",
     reponse:
-      "Une automatisation IA pour une TPE ou une PME est facturée sur devis écrit. Le forfait est fixé avant de commencer, sans heures qui tournent, et il dépend des outils à relier et du volume traité.",
+      "Une automatisation IA pour une entreprise est facturée sur devis écrit. Le forfait est fixé avant de commencer, sans heures qui tournent, et il dépend des outils à relier et du volume traité.",
   },
   {
     id: "prix-audit-ia-premier-pas",
     question: "Comment démarrer, avant de décider ?",
     reponse:
-      "Le premier pas est un Diagnostic IA : un appel gratuit et facultatif de 45 minutes, en visio ou par téléphone, sans engagement. Il permet de voir si la Journée IA convient à votre entreprise.",
+      "Le premier pas est un échange, en visio ou par téléphone, gratuit et sans engagement. Il permet de voir si la Journée IA convient à votre entreprise.",
   },
 ];

@@ -117,7 +117,7 @@ const FAQS_BY_SERVICE: Record<
       id: "interventions-international",
       fr: {
         q: "Intervenez-vous à l'international ou seulement en France ?",
-        a: "Oui, partout en France, outre-mer compris.",
+        a: "Oui, partout en France.",
       },
       en: {
         q: "Do you intervene internationally or only in France?",
