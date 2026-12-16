@@ -24,4 +24,35 @@ L'outillage `bout-en-bout.spec.ts` suppose un formulaire « Ma page » d'un seul
 - **D1 — « Ma page » à 390 px : la page défile latéralement.** Mesuré `scrollWidth − innerWidth` = 277 à 299 px dès l'étape 1 après quelques réponses, 725 px à l'étape finale. Cause : les libellés `sr-only` « (remplie) » des pastilles d'étapes sont en position absolue ; le `<nav>` à `overflow-x-auto` n'est pas `relative`, donc ils sortent de son cadre et élargissent le document. Fichier probable : `src/app/apporteur/dossier/[id]/[jeton]/ma-page/AssistantEtapes.tsx` (nav l.192-195 : ajouter `relative`). Gravité : moyenne (le visiteur peut faire glisser la page à vide).
 - **D2 — Examen indisponible : les messages ne disent pas quoi faire.** Le refus dit seulement que la relecture « n'a pas rendu prête » ; le bloc dit « tâche non lancée » (jargon) et « Seul le dirigeant peut… » sans dire que faire (attendre ? relancer ? qui prévenir ?). Le bouton « Relancer l'examen » est là mais n'est pas relié au message de refus. Fichiers probables : `src/server/equipe/examen/refus.ts` (MESSAGE_EXAMEN_NON_PRETE), `src/components/admin/collaborateurs/ExamenPage.tsx` (l.232-233, 262). Remarque : ici l'examen n'a pas pu tourner parce qu'aucun worker de textes ni aucune clé de modèle n'existent dans le bac à sable ; le cas « modèle en panne avec worker » n'a pas été joué.
 
-(Suite : pages publiques, formulaire « Écrire à », retrait, imprimés — à compléter.)
+## Scénario 1 — pages publiques (fiche, liste, région, département, carte de France)
+
+Deux fiches publiées (Camille à Lyon, ville affichée ; Paul en Gironde, département seulement). Chaque page : statut HTTP, titre, débordement horizontal, présence des personnes.
+
+| Page                                    | Largeur     | Attendu                             | Obtenu                                                                                                                        | Verdict |
+| --------------------------------------- | ----------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Fiche Camille `/fr/equipe/camille-lyon` | 390 et 1280 | 200, « à Lyon », pas de débordement | 200, « Camille, collaboratrice Axion-IA.com à Lyon », débordement 0                                                           | BON     |
+| Fiche Paul `/fr/equipe/paul-gironde`    | 390 et 1280 | 200, département seulement          | 200, « … dans la Gironde » ; « Bordeaux » absent à 390 px (voir note)                                                         | BON     |
+| Liste `/fr/equipe` et hub par type      | 390 et 1280 | Les deux personnes                  | Les deux présentes, débordement 0                                                                                             | BON     |
+| Région Auvergne-Rhône-Alpes             | 390 et 1280 | 200, Camille listée, Paul absent    | 200, Camille présente, Paul absent                                                                                            | BON     |
+| Département 69                          | 390 et 1280 | 200, Camille                        | 200, « Collaborateurs Axion-IA.com dans le Rhône », Camille présente                                                          | BON     |
+| Ville Lyon                              | 390 et 1280 | 200                                 | 200 (« Paul » repéré = « Halles Paul Bocuse », faux positif)                                                                  | BON     |
+| Carte de France `/fr/implantations`     | 390 et 1280 | 200, pas de débordement             | 200, débordement 0 ; les prénoms ne figurent pas dans le texte de la page (la carte affiche des points, non vérifiés un à un) | BON     |
+
+Note : à 1280 px le texte de la fiche de Paul contient « Bordeaux » alors que la ville n'est pas cochée (à 390 px non). Il faut vérifier si ce mot vient d'un bloc générique de la page (ville voisine, carte) ou de la ville de la personne : à contrôler, non classé défaut faute de preuve.
+
+## Scénario 2 — formulaire « Écrire à Camille » (`/fr/equipe/camille-lyon/contact`)
+
+Parcours : nom, entreprise, e-mail, message, case de consentement, « Envoyer à Axion-IA.com ».
+
+| Étape                                        | Largeur     | Attendu                                                        | Obtenu                                                                                                                                                                            | Verdict |
+| -------------------------------------------- | ----------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Clic souris réel sur la case de consentement | 390 et 1280 | Case cochée                                                    | Cochée (case de 20 × 20 px)                                                                                                                                                       | BON     |
+| Clic sur le libellé                          | 390 et 1280 | Bascule la case                                                | Décochée → cochée                                                                                                                                                                 | BON     |
+| Envoi                                        | 390 et 1280 | Écran « C'est envoyé, merci »                                  | « C'est envoyé, merci. Axion-IA.com a bien reçu votre message et vous répond. » + « Ce qui se passe ensuite »                                                                     | BON     |
+| Enregistrement en base                       | 390 et 1280 | 1 `submissions` + 1 `team_member_demandes` rattachée à Camille | Deux lignes `submissions` (statut `new`, source `equipe:camille-lyon`) et deux `team_member_demandes` (issue `en_cours`, `informe = non_envoye_interrupteur`, aucun e-mail parti) | BON     |
+
+**Case de consentement du premier passage : ce n'est PAS un défaut pour un visiteur, c'est l'outil.** La case est une case native non contrôlée (`FormulaireEcrireA.tsx` l.262-286) : un vrai clic de souris (sur la case, puis sur le libellé) change son état, à 390 comme à 1280 px. Le défaut du premier passage venait de l'automatisation (clic avant hydratation / sélecteur), pas du site.
+
+Remarque mineure (non classée défaut) : à 390 px la case ne fait que 20 × 20 px, sous la cible tactile de 44 px ; le libellé, lui, est cliquable et suffit.
+
+(Suite : retrait de la page, imprimés — à compléter.)
