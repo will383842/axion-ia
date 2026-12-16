@@ -8,14 +8,10 @@
 // ImageObject + sitemap-images / Google Images).
 
 import type { ReactNode } from "react";
-import Image from "next/image";
 import { ArrowRight, Globe, Wallet, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import { Section } from "@/components/layout/Section";
-
-const VISIBILITE_SRC =
-  "/illustrations/formations/visibilite-entreprise-podcast-interview-backlink-formation-ia-axion-ia.avif";
 
 export function FormationsLesPlus({
   isFr,
@@ -58,8 +54,8 @@ export function FormationsLesPlus({
         ? "La visibilité de votre entreprise, en bonus"
         : "Your company's visibility, as a bonus",
       body: isFr
-        ? "Podcast dirigeant, interviews des participants, page dédiée sur axion-ia.com, lien dofollow et relais LinkedIn."
-        : "Executive podcast, participant interviews, dedicated page on axion-ia.com, dofollow link and LinkedIn share.",
+        ? "Votre entreprise présentée sur Axion-IA.com, avec un lien vers votre site (accord écrit)."
+        : "Your company presented on Axion-IA.com, with a link to your website (written agreement).",
       on: true,
     },
   ];
@@ -75,7 +71,7 @@ export function FormationsLesPlus({
           : "Far more than a training: immediate results, optimised funding and real exposure for your company."
       }
     >
-      <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-14">
+      <div className="grid grid-cols-1 items-center gap-10">
         <ul role="list" className="flex flex-col gap-7">
           {advantages
             .filter((a) => a.on)
@@ -98,22 +94,6 @@ export function FormationsLesPlus({
               </li>
             ))}
         </ul>
-
-        <div className="lg:order-first">
-          <Image
-            src={VISIBILITE_SRC}
-            alt={
-              isFr
-                ? "Infographie « La visibilité de votre entreprise, en bonus » — Axion-IA.com : podcast dirigeant ou collaborateur, interviews des participants, page dédiée sur axion-ia.com, lien dofollow et relais LinkedIn."
-                : "Infographic “Your company's visibility, as a bonus” — Axion-IA.com: executive or employee podcast, participant interviews, dedicated page on axion-ia.com, dofollow link and LinkedIn share."
-            }
-            width={1254}
-            height={1254}
-            loading="lazy"
-            sizes="(min-width: 1024px) 46vw, 100vw"
-            className="mx-auto h-auto w-full max-w-[560px] rounded-3xl"
-          />
-        </div>
       </div>
 
       <p className="mt-8">

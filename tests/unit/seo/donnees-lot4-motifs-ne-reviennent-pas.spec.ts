@@ -18,6 +18,8 @@ const FICHIERS_LOT: readonly string[] = [
   "components/visibilite",
   "lib/seo/page-images.ts",
   "app/[locale]/formations/page.tsx",
+  "app/[locale]/formations/entreprise/page.tsx",
+  "components/formations",
   "app/[locale]/un-a-un/page.tsx",
   "components/sections/AuditConversionBlocks.tsx",
   "components/sections/LocalGeoFaqSection.tsx",

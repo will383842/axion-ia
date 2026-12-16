@@ -101,7 +101,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description:
       loc === "fr"
         ? "Coaching IA individuel : une journée en tête-à-tête, dirigeant ou collaborateur, sur vos vraies tâches. Partout en France."
-        : `A one-on-one day with an AI expert: executive or team-member coaching. Quantified report, timing set in the quote. Across France. On request.`,
+        : `A one-on-one day with an AI expert: executive or team-member coaching. Quantified report, timing set in the quote. Across France. Pricing on request.`,
     alternates: { fr: "/un-a-un", en: "/one-to-one" },
   });
 }

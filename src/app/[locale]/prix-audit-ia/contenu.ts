@@ -23,7 +23,7 @@ export const TITRE = "Combien coûte un audit IA pour une entreprise ? · Axion-
 export const REPONSE_DIRECTE = `L’audit IA d’Axion-IA.com est compris dans la Journée IA, au prix unique de {{PRIX}}. L’audit du matin convient aux entreprises, associations et collectivités ; seule la formation de l’après-midi est limitée à 15 personnes. La journée comprend l’audit le matin, la formation l’après-midi, puis le rapport complet sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés.`;
 
 export const DESCRIPTION_META =
-  "Un audit IA pour une entreprise : {{PRIX}}, prix unique, compris dans la Journée IA (audit et formation de l’après-midi jusqu’à 15 personnes). Formation et automatisation : sur devis écrit.";
+  "Un audit IA pour une entreprise : {{PRIX}}, prix unique, compris dans la Journée IA (audit le matin, formation de l’après-midi jusqu’à 15 personnes). Formation et automatisation : sur devis écrit.";
 
 export const OG_IMAGE_ALT =
   "Combien coûte un audit IA pour une entreprise : la Journée IA, prix unique";
