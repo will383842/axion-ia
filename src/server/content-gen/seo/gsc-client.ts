@@ -432,6 +432,11 @@ export interface GscSearchAnalyticsParams {
   readonly rowLimit?: number;
   /** Filtre exact sur une page (pour la variante à dates explicites). */
   readonly pageEquals?: string;
+  /**
+   * Filtre exact sur une apparence (`searchAppearance equals`). L'API refuse `searchAppearance`
+   * comme dimension combinée à une autre : on la passe en filtre et on groupe par `date`.
+   */
+  readonly searchAppearanceEquals?: string;
 }
 
 export interface GscLotDeps {
@@ -543,6 +548,9 @@ export async function gscSearchAnalytics(
   if (params.pageEquals !== undefined && params.pageEquals.trim() === "") {
     return resultatVide("erreur", "Filtre de page vide refusé.");
   }
+  if (params.searchAppearanceEquals !== undefined && params.searchAppearanceEquals.trim() === "") {
+    return resultatVide("erreur", "Filtre d'apparence vide refusé.");
+  }
 
   if (!identifiantsPresents()) {
     return resultatVide("identifiants_absents", "Identifiants Search Console absents.");
@@ -583,11 +591,18 @@ export async function gscSearchAnalytics(
     };
     if (params.aggregationType) corps["aggregationType"] = params.aggregationType;
     if (params.dataState) corps["dataState"] = params.dataState;
+    const filtres: Array<{ dimension: string; operator: string; expression: string }> = [];
     if (params.pageEquals !== undefined) {
-      corps["dimensionFilterGroups"] = [
-        { filters: [{ dimension: "page", operator: "equals", expression: params.pageEquals }] },
-      ];
+      filtres.push({ dimension: "page", operator: "equals", expression: params.pageEquals });
     }
+    if (params.searchAppearanceEquals !== undefined) {
+      filtres.push({
+        dimension: "searchAppearance",
+        operator: "equals",
+        expression: params.searchAppearanceEquals,
+      });
+    }
+    if (filtres.length > 0) corps["dimensionFilterGroups"] = [{ filters: filtres }];
 
     let essai = 0;
     let res: Response;

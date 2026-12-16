@@ -13,6 +13,8 @@ vi.mock("@/server/content-gen/seo/gsc-client", async (orig) => ({
 
 const { tacheIngestionTypes, TYPES_SUPPLEMENTAIRES } = await import("../types-recherche");
 const { tacheApparences, CLE_APPARENCES } = await import("../apparences");
+const { TYPES_RECHERCHE } = await import("@/server/content-gen/seo/gsc-client");
+const TYPES_N = TYPES_RECHERCHE.length;
 type DepsApparences = import("../apparences").DepsApparences;
 
 const ok = (rows: GscLotResultat["rows"] = []): GscLotResultat => ({
@@ -139,9 +141,10 @@ describe("apparences", () => {
     const recherche = vi.fn(async (p: GscSearchAnalyticsParams): Promise<GscLotResultat> => {
       appels.push(p);
       if (p.type === "video") return { etat: "erreur", rows: [], complet: false };
-      return ok([
-        { keys: ["2026-11-20", "AMP_BLUE_LINK"], clicks: 2, impressions: 9, ctr: 0.2, position: 4 },
-      ]);
+      if (p.dimensions.length === 1 && p.dimensions[0] === "searchAppearance") {
+        return ok([{ keys: ["AMP_BLUE_LINK"], clicks: 2, impressions: 9, ctr: 0.2, position: 4 }]);
+      }
+      return ok([{ keys: ["2026-11-20"], clicks: 2, impressions: 9, ctr: 0.2, position: 4 }]);
     });
     await tacheApparences({
       prisma,
@@ -157,7 +160,11 @@ describe("apparences", () => {
     expect(v.types["web"]?.etat).toBe("ok");
     expect(v.types["web"]?.lignes).toHaveLength(1);
     const web = appels.find((p) => p.type === "web")!;
-    expect(web.dimensions).toContain("searchAppearance");
+    expect(web.dimensions).toEqual(["searchAppearance"]);
+    const serie = appels.find((p) => p.type === "web" && p.dimensions[0] === "date")!;
+    expect(serie.searchAppearanceEquals).toBe("AMP_BLUE_LINK");
+    expect(serie.dataState).toBe("final");
+    expect(appels.some((p) => p.dimensions.length > 1)).toBe(false);
     expect(web.endDate > web.startDate).toBe(true);
     const jours = (Date.parse(web.endDate) - Date.parse(web.startDate)) / 86_400_000;
     expect(jours).toBeLessThanOrEqual(90);
@@ -179,19 +186,22 @@ describe("apparences : relevé court (P-gsc-3)", () => {
     const appels: GscSearchAnalyticsParams[] = [];
     const recherche = vi.fn(async (p: GscSearchAnalyticsParams): Promise<GscLotResultat> => {
       appels.push(p);
+      if (p.dimensions[0] === "searchAppearance") {
+        return ok([{ keys: ["X"], clicks: 2, impressions: 9, ctr: 0.2, position: 4 }]);
+      }
       if (p.dataState === "all") {
         return {
           etat: "ok",
           complet: true,
           premierJourIncomplet: "2026-11-27",
           rows: [
-            { keys: ["2026-11-25", "X"], clicks: 1, impressions: 50, ctr: 0, position: 1 },
-            { keys: ["2026-11-27", "X"], clicks: 1, impressions: 3, ctr: 0, position: 1 },
-            { keys: ["2026-11-28", "X"], clicks: 1, impressions: 2, ctr: 0, position: 1 },
+            { keys: ["2026-11-25"], clicks: 1, impressions: 50, ctr: 0, position: 1 },
+            { keys: ["2026-11-27"], clicks: 1, impressions: 3, ctr: 0, position: 1 },
+            { keys: ["2026-11-28"], clicks: 1, impressions: 2, ctr: 0, position: 1 },
           ],
         };
       }
-      return ok([{ keys: ["2026-11-20", "X"], clicks: 2, impressions: 9, ctr: 0.2, position: 4 }]);
+      return ok([{ keys: ["2026-11-20"], clicks: 2, impressions: 9, ctr: 0.2, position: 4 }]);
     });
     await tacheApparences({
       prisma,
@@ -201,7 +211,8 @@ describe("apparences : relevé court (P-gsc-3)", () => {
     });
     const courts = appels.filter((p) => p.dataState === "all");
     expect(courts.length).toBeGreaterThan(0);
-    expect(courts[0]!.dimensions).toEqual(["date", "searchAppearance"]);
+    expect(courts[0]!.dimensions).toEqual(["date"]);
+    expect(courts[0]!.searchAppearanceEquals).toBe("X");
     expect(courts[0]!.startDate).toBe("2026-11-19");
     expect(courts[0]!.endDate).toBe("2026-11-28");
     const finals = appels.filter((p) => p.dataState === "final");
@@ -216,6 +227,89 @@ describe("apparences : relevé court (P-gsc-3)", () => {
     expect(v.types["web"]?.lignes).toHaveLength(1);
     expect(v.court.premierJourIncomplet).toBe("2026-11-27");
     expect(v.court.types["web"]?.lignes.map((l) => l.date)).toEqual(["2026-11-25"]);
+  });
+});
+
+describe("apparences : l'API refuse date + searchAppearance", () => {
+  it("jamais deux dimensions dont searchAppearance ; la série passe par le filtre", async () => {
+    const store = new Map<string, unknown>();
+    const prisma = {
+      contentGenConfig: {
+        upsert: vi.fn(
+          async ({ where, create }: { where: { key: string }; create: { value: unknown } }) => {
+            store.set(where.key, create.value);
+          },
+        ),
+      },
+    } as unknown as DepsApparences["prisma"];
+    const recherche = vi.fn(async (p: GscSearchAnalyticsParams): Promise<GscLotResultat> => {
+      if (p.dimensions.length > 1 && p.dimensions.includes("searchAppearance")) {
+        return { etat: "erreur", rows: [], complet: false, message: "400" };
+      }
+      if (p.dimensions[0] === "searchAppearance") {
+        return ok([{ keys: ["VIDEO"], clicks: 1, impressions: 5, ctr: 0, position: 1 }]);
+      }
+      return ok([{ keys: ["2026-11-20"], clicks: 1, impressions: 5, ctr: 0, position: 1 }]);
+    });
+    const r = await tacheApparences({
+      prisma,
+      recherche,
+      env,
+      maintenant: () => new Date("2026-11-28T10:00:00Z"),
+    });
+    expect(r).toEqual({ issue: "fait", ok: TYPES_N, indisponibles: 0 });
+    const v = store.get("gsc:apparences") as {
+      types: Record<string, { etat: string; parDate: boolean; lignes: unknown[] }>;
+      court?: unknown;
+    };
+    expect(v.types["web"]).toMatchObject({ etat: "ok", parDate: true });
+    expect(v.types["web"]?.lignes).toHaveLength(1);
+    expect(v.court).toBeDefined();
+  });
+
+  it("l'alerte part quand même sur un relevé issu du filtre (date+apparence refusés)", async () => {
+    const { alertesApparences } = await import("../../alertes/detecteurs");
+    const store = new Map<string, unknown>();
+    const prisma = {
+      contentGenConfig: {
+        upsert: vi.fn(
+          async ({ where, create }: { where: { key: string }; create: { value: unknown } }) => {
+            store.set(where.key, create.value);
+          },
+        ),
+      },
+    } as unknown as DepsApparences["prisma"];
+    const recherche = vi.fn(async (p: GscSearchAnalyticsParams): Promise<GscLotResultat> => {
+      if (p.dimensions.length > 1) return { etat: "erreur", rows: [], complet: false };
+      if (p.dimensions[0] === "searchAppearance") {
+        return ok([{ keys: ["VIDEO"], clicks: 0, impressions: 1, ctr: 0, position: 1 }]);
+      }
+      if (p.dataState === "all") {
+        // 7 jours de référence à 100, puis 3 jours à 0 (jour incomplet : 2026-11-28).
+        const jours = ["19", "20", "21", "22", "23", "24", "25", "26", "27", "28"];
+        return {
+          etat: "ok",
+          complet: true,
+          premierJourIncomplet: "2026-11-28",
+          rows: jours.map((j, i) => ({
+            keys: [`2026-11-${j}`],
+            clicks: 0,
+            impressions: i >= 6 ? 0 : 100,
+            ctr: 0,
+            position: 1,
+          })),
+        };
+      }
+      return ok([]);
+    });
+    await tacheApparences({
+      prisma,
+      recherche,
+      env,
+      maintenant: () => new Date("2026-11-28T10:00:00Z"),
+    });
+    const v = store.get("gsc:apparences") as Parameters<typeof alertesApparences>[0];
+    expect(alertesApparences(v).length).toBeGreaterThan(0);
   });
 });
 
