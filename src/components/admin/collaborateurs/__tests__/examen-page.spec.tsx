@@ -212,7 +212,22 @@ describe("ExamenPage : phrases mot pour mot", () => {
     );
     const reserve = texte(rendre("non_rendu", examen({ verdict: "non_rendu", motif: "delai" })));
     expect(reserve).toContain(
-      "Seul le dirigeant peut mettre en ligne une page que la relecture déconseille. Pour vous : reprenez la page, puis cliquez sur « Relancer l'examen », ou demandez au dirigeant de la mettre en ligne.",
+      "Seul le dirigeant peut mettre en ligne une page que la relecture déconseille. Pour vous : demandez au dirigeant de la mettre en ligne.",
+    );
+    expect(reserve).not.toContain("reprenez la page");
+  });
+  it("non rendu sous plafond, sans droit de forcer : une seule consigne, jamais deux contraires", () => {
+    for (const motif of ["plafond_page", "plafond_mois"]) {
+      const t = texte(rendre("non_rendu", examen({ verdict: "non_rendu", motif })));
+      expect(t).toContain("Relancer maintenant ne changera rien : prévenez le dirigeant.");
+      expect(t).not.toContain("reprenez la page");
+      expect(t).not.toContain("cliquez sur « Relancer l'examen »");
+      expect(t).not.toContain("Cliquez sur « Relancer l'examen »");
+    }
+  });
+  it("à refaire, sans droit de forcer : la reprise de la page reste dite", () => {
+    expect(texte(rendre("a_refaire", examen()))).toContain(
+      "Pour vous : reprenez la page, puis cliquez sur « Relancer l'examen », ou demandez au dirigeant de la mettre en ligne.",
     );
   });
   it("périmé", () => {

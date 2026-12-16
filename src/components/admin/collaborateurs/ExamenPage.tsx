@@ -52,6 +52,19 @@ export function consigneNonRendu(motif: string | null): string {
   return "Cliquez sur « Relancer l'examen ». Si cela échoue encore, prévenez le dirigeant.";
 }
 
+/**
+ * Ce que lit une personne qui ne peut pas forcer, sous l'avis. Une seule consigne, jamais deux contraires :
+ * « reprenez la page » n'a de sens que pour « à refaire » et « périmé » ; pour un « non rendu » la page n'est
+ * pas en cause ; et sous un plafond, relancer ne change rien (cf. `consigneNonRendu`).
+ */
+export function complementSansForcage(etat: EtatExamen): string {
+  const debut = "Seul le dirigeant peut mettre en ligne une page que la relecture déconseille.";
+  const demande = "demandez au dirigeant de la mettre en ligne";
+  // « Non rendu » : la consigne de relance est déjà dite plus haut ; ici, seulement la demande au dirigeant.
+  if (etat === "non_rendu") return `${debut} Pour vous : ${demande}.`;
+  return `${debut} Pour vous : reprenez la page, puis cliquez sur « Relancer l'examen », ou ${demande}.`;
+}
+
 const RESULTATS: Record<string, string> = {
   lance: "Examen lancé.",
   eteint: "L'examen est éteint.",
@@ -272,11 +285,7 @@ export function ExamenPage({
         <BlocForcage memberId={memberId} retour={retour} examenId={examen.id} />
       ) : null
     ) : (
-      <p>
-        Seul le dirigeant peut mettre en ligne une page que la relecture déconseille. Pour vous :
-        reprenez la page, puis cliquez sur « Relancer l&apos;examen », ou demandez au dirigeant de
-        la mettre en ligne.
-      </p>
+      <p>{complementSansForcage(etat)}</p>
     ));
 
   return (
