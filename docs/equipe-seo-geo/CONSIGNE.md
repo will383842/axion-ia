@@ -72,7 +72,7 @@ En mode crédits API, **avant le premier appel payant** (et avant de lancer le c
 - Titre et corps : seulement le « quoi » technique. **Aucune requête de recherche, aucun chiffre de trafic**, aucune URL de console.
 - Tout texte produit écrit la zone d'intervention « partout en France » : jamais le nom de la ville du siège comme lieu d'activité, jamais une ville qui n'est pas une implantation réelle (voir `GARDE-FOUS.md`, § 6).
 - Fichiers interdits et budget Web Vitals : voir `GARDE-FOUS.md`, § 5. Tout recul du budget d'`AGENTS.md` = arrêt du chantier et question au dirigeant (verrou `echoue` si le passage ne peut pas continuer).
-- En mode crédits API, le runner ne peut pas ouvrir de PR : il pousse la branche et écrit le corps dans `.pr/<branche>.md` ; le rapport le signale.
+- En mode crédits API, le runner ne peut pas ouvrir de PR : il n'a aucun identifiant : commits locaux seulement, ne pousse pas ; il écrit le corps dans `.pr/<branche>.md` et le rapport le signale.
 
 ### Étape 5 — Relecture après CI verte (relecteur R8)
 

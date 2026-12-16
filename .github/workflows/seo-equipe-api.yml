@@ -79,7 +79,7 @@ jobs:
           semaine="$(date -u +%G-S%V)"
           echo "semaine=$semaine" >> "$GITHUB_OUTPUT"
           code="$(printf 'header = "Authorization: Bearer %s"\n' "$SEO_EQUIPE_JETON" |
-            curl -sS -o "$RUNNER_TEMP/verrou.json" -w '%{http_code}' --max-time 30 -K - \
+            curl -q -sS -o "$RUNNER_TEMP/verrou.json" -w '%{http_code}' --max-time 30 -K - \
               -H "content-type: application/json" \
               --data "{\"semaine\":\"$semaine\",\"mode\":\"secours\",\"etat\":\"pris\"}" \
               "$SITE_URL/api/admin/seo-equipe/verrou" 2>/dev/null)" || code=000
@@ -91,7 +91,7 @@ jobs:
                 # Le serveur (lot 12) ne fournit pas encore le cumul : la garde n'existe pas, on échoue FERMÉ.
                 echo "::error::Verrou : la réponse n'a pas de cumul_mois_usd numérique, le plafond mensuel ne peut pas être vérifié. Aucune dépense."
                 printf 'header = "Authorization: Bearer %s"\n' "$SEO_EQUIPE_JETON" |
-                  curl -sS -o /dev/null --max-time 30 -K - -H "content-type: application/json" \
+                  curl -q -sS -o /dev/null --max-time 30 -K - -H "content-type: application/json" \
                     --data "{\"semaine\":\"$semaine\",\"mode\":\"secours\",\"etat\":\"echoue\"}" \
                     "$SITE_URL/api/admin/seo-equipe/verrou" || true
                 rm -f "$RUNNER_TEMP/verrou.json"
@@ -134,9 +134,35 @@ jobs:
         run: |
           bash scripts/seo-equipe/verifier-cles.sh alerte "🔧 Technique : plafond mensuel atteint, secours SEO sauté."
 
+      # P-autonomie-1 : le dossier résumé est lu PAR LE WORKFLOW (jeton ici, jamais chez l'agent), écrit dans
+      # un fichier hors dépôt en lecture propriétaire seule, jamais affiché, jamais en artefact. Il passe AVANT
+      # le test des clés (qui fait des appels payants) : dossier illisible = aucune dépense du tout.
+      - name: Télécharger le dossier résumé
+        id: dossier
+        if: steps.verrou.outputs.pris == 'true' && steps.verrou.outputs.plafond_mois != 'true'
+        env:
+          SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}
+          SEMAINE: ${{ steps.verrou.outputs.semaine }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          echo "::add-mask::$SEO_EQUIPE_JETON"
+          f="$RUNNER_TEMP/dossier-resume.json"
+          code="$(printf 'header = "Authorization: Bearer %s"\n' "$SEO_EQUIPE_JETON" |
+            curl -q -sS -o "$f" -w '%{http_code}' --max-time 60 -K - \
+              "$SITE_URL/api/admin/seo-equipe/dossier?semaine=$SEMAINE&format=resume" 2>/dev/null)" || code=000
+          if [ "$code" != "200" ] || ! jq -e 'type == "object"' "$f" >/dev/null 2>&1; then
+            rm -f "$f"
+            echo "::error::Dossier résumé illisible (HTTP $code) : passage annulé, aucune dépense, verrou libéré."
+            bash scripts/seo-equipe/verifier-cles.sh alerte "🔧 Technique : dossier SEO illisible (HTTP $code), secours annulé sans dépense."
+            exit 1
+          fi
+          chmod 600 "$f"
+          echo "Dossier lu : oui."
+
       - name: Tester les clés API autorisées avant toute dépense (ordre de la liste)
         id: cles
-        if: steps.verrou.outputs.pris == 'true' && steps.verrou.outputs.plafond_mois != 'true'
+        if: steps.verrou.outputs.pris == 'true' && steps.verrou.outputs.plafond_mois != 'true' && steps.dossier.outcome == 'success'
         env:
           ANTHROPIC_API_KEY_COMPTE_A: ${{ (contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'A') || !(contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'B') || contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'C'))) && secrets.ANTHROPIC_API_KEY_COMPTE_A || '' }}
           ANTHROPIC_API_KEY_COMPTE_B: ${{ contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'B') && secrets.ANTHROPIC_API_KEY_COMPTE_B || '' }}
@@ -156,7 +182,7 @@ jobs:
         run: |
           echo "::add-mask::$SEO_EQUIPE_JETON"
           printf 'header = "Authorization: Bearer %s"\n' "$SEO_EQUIPE_JETON" |
-            curl -sS -o /dev/null --max-time 30 -K - -H "content-type: application/json" \
+            curl -q -sS -o /dev/null --max-time 30 -K - -H "content-type: application/json" \
               --data "{\"semaine\":\"$SEMAINE\",\"mode\":\"secours\",\"etat\":\"echoue\",\"cout_usd\":0}" \
               "$SITE_URL/api/admin/seo-equipe/verrou" || true
           echo "::error::Toutes les clés API sont vides : aucune dépense, la routine forfait Max reprend."
@@ -194,36 +220,11 @@ jobs:
           git config user.name "robot-seo-equipe"
           git config user.email "robot-seo-equipe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}@users.noreply.github.com"
 
-      # P-autonomie-1 : le dossier résumé est lu PAR LE WORKFLOW (jeton ici, jamais chez l'agent), écrit dans
-      # un fichier hors dépôt en lecture propriétaire seule, jamais affiché, jamais en artefact.
-      - name: Télécharger le dossier résumé
-        id: dossier
-        if: steps.cles.outputs.etat == 'ok'
-        env:
-          SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}
-          SEMAINE: ${{ steps.verrou.outputs.semaine }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: |
-          echo "::add-mask::$SEO_EQUIPE_JETON"
-          f="$RUNNER_TEMP/dossier-resume.json"
-          code="$(printf 'header = "Authorization: Bearer %s"\n' "$SEO_EQUIPE_JETON" |
-            curl -sS -o "$f" -w '%{http_code}' --max-time 60 -K - \
-              "$SITE_URL/api/admin/seo-equipe/dossier?semaine=$SEMAINE&format=resume" 2>/dev/null)" || code=000
-          if [ "$code" != "200" ] || ! jq -e 'type == "object"' "$f" >/dev/null 2>&1; then
-            rm -f "$f"
-            echo "::error::Dossier résumé illisible (HTTP $code) : passage annulé, aucune dépense, verrou libéré."
-            bash scripts/seo-equipe/verifier-cles.sh alerte "🔧 Technique : dossier SEO illisible (HTTP $code), secours annulé sans dépense."
-            exit 1
-          fi
-          chmod 600 "$f"
-          echo "Dossier lu : oui."
-
       # La consigne est un fichier VERSIONNÉ du dépôt (lot 13) : le texte ne passe jamais par `env:`
       # ni par une expression, donc jamais en clair dans le journal public.
       - name: Passage de l'équipe (bascule A, B, C si le crédit s'épuise)
         id: passage
-        if: steps.cles.outputs.etat == 'ok' && steps.dossier.outcome == 'success'
+        if: steps.cles.outputs.etat == 'ok'
         env:
           ANTHROPIC_API_KEY_COMPTE_A: ${{ (contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'A') || !(contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'B') || contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'C'))) && secrets.ANTHROPIC_API_KEY_COMPTE_A || '' }}
           ANTHROPIC_API_KEY_COMPTE_B: ${{ contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'B') && secrets.ANTHROPIC_API_KEY_COMPTE_B || '' }}
@@ -243,6 +244,21 @@ jobs:
           [[ "$reste_mois" =~ ^-?[0-9]+(\.[0-9]+)?$ ]] || { echo "::error::Reste du mois illisible : aucune dépense."; exit 1; }
           plafond="$(awk -v p="$PLAFOND_PASSAGE_USD" -v m="$reste_mois" 'BEGIN{printf "%.4f", (m<p)?m:p}')"
           liste=($COMPTES); nb=${#liste[@]}
+          # L'agent tourne dans ce job : plus de sudo sans mot de passe ni de ~/.curlrc (qui détournerait les appels
+          # réseau des étapes suivantes), et tout processus qu'il laisse est tué en sortie (trap EXIT).
+          sudo rm -f /etc/sudoers.d/runner /etc/sudoers.d/90-cloud-init-users
+          if sudo -n true 2>/dev/null; then echo "::error::sudo sans mot de passe encore possible : aucun lancement de l'agent."; exit 1; fi
+          rm -f "$HOME/.curlrc"
+          ps -u "$(id -u)" -o pid= | tr -d ' ' | sort -u > "$RUNNER_TEMP/pid-avant"
+          tuer_residus() {
+            local p
+            for p in $(ps -u "$(id -u)" -o pid=); do
+              [ "$p" = "$$" ] || [ "$p" = "$PPID" ] && continue
+              grep -qx "$p" "$RUNNER_TEMP/pid-avant" 2>/dev/null && continue
+              kill -9 "$p" 2>/dev/null || true
+            done
+          }
+          trap tuer_residus EXIT
           for i in "${!liste[@]}"; do
             X="${liste[$i]}"
             v="ANTHROPIC_API_KEY_COMPTE_$X"
@@ -251,7 +267,7 @@ jobs:
             f="$RUNNER_TEMP/execution-$X.json"
             echo "Passage sur le compte $X."
             ANTHROPIC_API_KEY="${!v}" env -u ANTHROPIC_API_KEY_COMPTE_A -u ANTHROPIC_API_KEY_COMPTE_B -u ANTHROPIC_API_KEY_COMPTE_C -u SEO_EQUIPE_JETON -u PLAFOND_PASSAGE_USD -u PLAFOND_MENSUEL_USD -u GH_TOKEN -u GITHUB_TOKEN -u GITHUB_ENV -u GITHUB_STEP_SUMMARY -u GITHUB_PATH -u GITHUB_OUTPUT \
-              timeout 6000 claude -p "Ta consigne est dans le fichier docs/equipe-seo-geo/CONSIGNE.md (garde-fous : docs/equipe-seo-geo/GARDE-FOUS.md). Lis-la et exécute-la en mode secours. Ton dossier de passage (résumé) est DÉJÀ lu : il est dans le fichier $DOSSIER_FICHIER (ne le recopie jamais dans le dépôt ni dans une PR, ne cherche pas la route du dossier). Écris ton rapport (objet JSON) dans le fichier $RAPPORT_FICHIER : le workflow le poste, tu n'as aucun jeton. Tu ne peux pas ouvrir de PR : pousse des branches seo-equipe/<semaine>-<chantier> et écris chaque corps de PR dans .pr/<branche>.md. Reprends les branches seo-equipe/<semaine>-* déjà poussées cette semaine (un autre compte a pu commencer) au lieu de les refaire ou de les écraser. Arrête-toi proprement à 80 % du budget. Les dépendances sont DÉJÀ installées : ne relance pas pnpm install." \
+              timeout 6000 claude -p "Ta consigne est dans le fichier docs/equipe-seo-geo/CONSIGNE.md (garde-fous : docs/equipe-seo-geo/GARDE-FOUS.md). Lis-la et exécute-la en mode secours. Ton dossier de passage (résumé) est DÉJÀ lu : il est dans le fichier $DOSSIER_FICHIER (ne le recopie jamais dans le dépôt ni dans une PR, ne cherche pas la route du dossier). Écris ton rapport (objet JSON) dans le fichier $RAPPORT_FICHIER : le workflow le poste, tu n'as aucun jeton. Tu n'as aucun identifiant : commits locaux seulement, ne pousse pas (ni branche ni PR). Travaille sur des branches seo-equipe/<semaine>-<chantier> et écris chaque corps de PR dans .pr/<branche>.md. Reprends les branches seo-equipe/<semaine>-* déjà poussées cette semaine (un autre compte a pu commencer) au lieu de les refaire ou de les écraser. Arrête-toi proprement à 80 % du budget. Les dépendances sont DÉJÀ installées : ne relance pas pnpm install." \
               --model claude-opus-5-5 --max-turns "$TOURS_CHEF" --max-budget-usd "$reste" \
               --allowedTools Bash,Read,Edit,Write,Glob,Grep,Agent,TodoWrite \
               --output-format json > "$RUNNER_TEMP/brut.json" 2> "$RUNNER_TEMP/err.txt" || true
@@ -288,18 +304,20 @@ jobs:
         env:
           SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}
           SEMAINE: ${{ steps.verrou.outputs.semaine }}
-          COUT: ${{ steps.passage.outputs.cout }}
           RAPPORT_FICHIER: ${{ runner.temp }}/rapport.json
         run: |
           echo "::add-mask::$SEO_EQUIPE_JETON"
           f="$RAPPORT_FICHIER"; corps="$RUNNER_TEMP/rapport-corps.json"
+          read -r COUT < "$RUNNER_TEMP/cout-passage" 2>/dev/null || COUT=0
           [[ "$COUT" =~ ^[0-9]+(\.[0-9]+)?$ ]] || COUT=0
+          # Le fichier est écrit par l'agent : ni lien symbolique ni autre chose qu'un fichier régulier.
+          if [ -L "$f" ] || [ ! -f "$f" ]; then rm -rf "$f"; echo "::error::Rapport : lien symbolique ou fichier non régulier, refusé."; exit 1; fi
           if [ ! -s "$f" ]; then echo "::error::Aucun rapport écrit par le chef : rien à poster."; exit 1; fi
           if [ "$(wc -c < "$f")" -gt 200000 ]; then rm -f "$f"; echo "::error::Rapport trop gros (plus de 200 Ko) : refusé."; exit 1; fi
           if ! jq -e 'type == "object"' "$f" >/dev/null 2>&1; then rm -f "$f"; echo "::error::Rapport : JSON invalide, refusé."; exit 1; fi
           jq -c --arg s "$SEMAINE" --argjson c "$COUT" '{semaine: $s, mode: "secours", rapport: (. + {cout_usd: $c})}' "$f" > "$corps"
           code="$(printf 'header = "Authorization: Bearer %s"\n' "$SEO_EQUIPE_JETON" |
-            curl -sS -o /dev/null -w '%{http_code}' --max-time 30 -K - -H "content-type: application/json" \
+            curl -q -sS -o /dev/null -w '%{http_code}' --max-time 30 -K - -H "content-type: application/json" \
               --data @"$corps" "$SITE_URL/api/admin/seo-equipe/rapport" 2>/dev/null)" || code=000
           rm -f "$f" "$corps"
           echo "- Dossier lu : oui ; rapport posté : HTTP $code" >> "$GITHUB_STEP_SUMMARY"
@@ -321,7 +339,7 @@ jobs:
           [[ "$COUT" =~ ^[0-9]+(\.[0-9]+)?$ ]] || COUT=0
           etat=echoue; [ "$STATUT" = "success" ] && etat=fini
           printf 'header = "Authorization: Bearer %s"\n' "$SEO_EQUIPE_JETON" |
-            curl -sS -o /dev/null --max-time 30 -K - -H "content-type: application/json" \
+            curl -q -sS -o /dev/null --max-time 30 -K - -H "content-type: application/json" \
               --data "{\"semaine\":\"$SEMAINE\",\"mode\":\"secours\",\"etat\":\"$etat\",\"cout_usd\":$COUT}" \
               "$SITE_URL/api/admin/seo-equipe/verrou" || echo "::warning::Verrou non mis à jour."
           {

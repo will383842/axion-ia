@@ -4,7 +4,7 @@
  */
 
 import { execFile, execFileSync } from "node:child_process";
-import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -500,9 +500,9 @@ describe("P-autonomie-1 : le chef lit son dossier dans un fichier, l'agent ne ti
   it("dossier absent ou HTTP différent de 200 : échec, aucune dépense (Passage ne tourne pas)", () => {
     const b = bloc("- name: Télécharger le dossier résumé");
     expect(b).toContain("exit 1");
-    expect(passage()).toMatch(
-      /steps\.dossier\.outcome == 'success'|steps\.dossier\.outputs\.ok == 'true'/,
-    );
+    // Le test des clés (donc Passage, qui n'a lieu que si etat == 'ok') attend le dossier.
+    const i = YAML.indexOf("id: cles");
+    expect(YAML.slice(i, i + 400)).toMatch(/steps\.dossier\.outcome == 'success'/);
   });
 
   it("le prompt de Passage donne le fichier du dossier et celui du rapport", () => {
@@ -652,6 +652,11 @@ describe("étape Passage : dernier compte autorisé épuisé", () => {
         `#!/usr/bin/env bash\necho '{"type":"result","subtype":"error","is_error":true,"result":"credit balance is too low","total_cost_usd":0}'\n`,
       );
       chmodSync(path.join(bin, "claude"), 0o755);
+      writeFileSync(
+        path.join(bin, "sudo"),
+        '#!/usr/bin/env bash\ncase "$*" in *"-n true"*) exit 1;; esac\n',
+      );
+      chmodSync(path.join(bin, "sudo"), 0o755);
       writeFileSync(path.join(dossier, "reste-mois"), "100.0000");
       const r = await execFileP("bash", ["-c", corpsEtape(YAML, "passage")], {
         cwd: racine,
@@ -695,6 +700,11 @@ describe("plafond mensuel réel : budget = min(plafond passage, plafond mensuel 
         `#!/usr/bin/env bash\nwhile [ $# -gt 0 ]; do [ "$1" = "--max-budget-usd" ] && echo "$2" > "$RUNNER_TEMP/budget-vu"; shift; done\necho '{"type":"result","subtype":"success","is_error":false,"result":"x","total_cost_usd":1.5}'\n`,
       );
       chmodSync(path.join(bin, "claude"), 0o755);
+      writeFileSync(
+        path.join(bin, "sudo"),
+        '#!/usr/bin/env bash\ncase "$*" in *"-n true"*) exit 1;; esac\n',
+      );
+      chmodSync(path.join(bin, "sudo"), 0o755);
       const sortie = path.join(dossier, "out");
       const env = {
         ...process.env,
@@ -753,5 +763,213 @@ describe("plafond mensuel réel : budget = min(plafond passage, plafond mensuel 
     const r = await passer({ passage: "30", mensuel: "80", cumul: 10 });
     expect(Number(r.cout)).toBe(1.5);
     expect(r.sorties).not.toContain("cout=");
+  });
+});
+
+describe("P-autonomie-1 : l'agent tourne dans le même job, sans sudo, sans curlrc, sans résidus", () => {
+  const passage = () => corpsEtape(YAML, "passage");
+  const apresPassage = () => YAML.slice(YAML.indexOf("id: passage"));
+
+  it("le dossier résumé est téléchargé AVANT le test des clés (appels payants)", () => {
+    expect(YAML.indexOf("Télécharger le dossier résumé")).toBeGreaterThan(-1);
+    expect(YAML.indexOf("id: dossier")).toBeLessThan(YAML.indexOf("id: cles"));
+    const i = YAML.indexOf("id: cles");
+    expect(YAML.slice(i, i + 400)).toMatch(/steps\.dossier\.outcome == 'success'/);
+  });
+
+  it("juste avant claude : sudo sans mot de passe retiré (et vérifié), ~/.curlrc supprimé", () => {
+    const c = passage();
+    const iClaude = c.indexOf("claude -p");
+    const avant = c.slice(0, iClaude);
+    expect(avant).toMatch(/sudo rm -f \/etc\/sudoers\.d\/\S+/);
+    expect(avant).toMatch(/sudo -n true/);
+    expect(avant).toMatch(/rm -f "\$HOME\/\.curlrc"/);
+    expect(c.indexOf("sudoers.d")).toBeLessThan(iClaude);
+  });
+
+  it("aucune étape posterieure à l'installation n'a besoin de sudo", () => {
+    const apres = YAML.slice(YAML.indexOf("Installer Claude Code"));
+    const iFin = apres.indexOf("\n      - ", 40);
+    // L'installation (avant l'agent) a le droit à sudo ; tout le reste, non.
+    const reste = apres.slice(iFin);
+    const lignes = reste.split("\n").filter((l) => /\bsudo\b/.test(l) && !l.trim().startsWith("#"));
+    // Seules les lignes de retrait / vérification dans l'étape Passage, avant claude.
+    for (const l of lignes) expect(l, l).toMatch(/sudo (rm -f \/etc\/sudoers\.d|-n true)/);
+    const suite = YAML.slice(YAML.indexOf("- name: Poster le rapport"));
+    expect(suite).not.toMatch(/\bsudo\b/);
+  });
+
+  it("curl est toujours lancé avec -q en premier argument", () => {
+    for (const texte of [YAML, SCRIPT]) {
+      const appels = texte
+        .split("\n")
+        .filter((l) => /\bcurl\b/.test(l) && !l.trim().startsWith("#") && !/curl lit/.test(l))
+        .map((l) => l.slice(l.search(/\bcurl\b/)));
+      expect(appels.length).toBeGreaterThan(0);
+      for (const l of appels) expect(l, l).toMatch(/^curl -q /);
+    }
+  });
+
+  it("les processus laissés par l'agent sont tués après le passage", () => {
+    const c = passage();
+    expect(c).toMatch(/trap [a-z_]+ EXIT/);
+    expect(c).toMatch(/kill -9/);
+  });
+
+  it("le prompt demande des commits locaux seulement (aucun identifiant, pas de poussée)", () => {
+    const c = passage();
+    expect(c).toMatch(/commits locaux seulement, ne pousse pas/);
+    expect(c).not.toMatch(/pousse des branches/);
+    expect(apresPassage()).not.toMatch(/Tu ne peux pas ouvrir de PR : pousse/);
+    const consigne = readFileSync(path.join(racine, "docs/equipe-seo-geo/CONSIGNE.md"), "utf8");
+    expect(consigne).not.toMatch(/il pousse la branche/);
+  });
+
+  describe("comportement", () => {
+    async function lancer(
+      corps: string,
+      preparer: (dossier: string, bin: string) => void,
+      envPlus: Record<string, string> = {},
+    ) {
+      const dossier = mkdtempSync(path.join(tmpdir(), "seo-comp-"));
+      const bin = path.join(dossier, "bin");
+      execFileSync("mkdir", ["-p", bin]);
+      const home = path.join(dossier, "home");
+      execFileSync("mkdir", ["-p", home]);
+      preparer(dossier, bin);
+      try {
+        const r = await execFileP("bash", ["-c", corps], {
+          cwd: racine,
+          env: {
+            ...process.env,
+            HOME: home,
+            PATH: `${bin}:${process.env.PATH}`,
+            RUNNER_TEMP: dossier,
+            GITHUB_OUTPUT: path.join(dossier, "out"),
+            GITHUB_STEP_SUMMARY: path.join(dossier, "sum"),
+            ...envPlus,
+          },
+        }).catch((e: { stdout: string; stderr: string; code: number }) => e);
+        return { dossier, home, sortie: `${r.stdout}${r.stderr}`, code: "code" in r ? r.code : 0 };
+      } catch (e) {
+        rmSync(dossier, { recursive: true, force: true });
+        throw e;
+      }
+    }
+    const faux = (bin: string, nom: string, texte: string) => {
+      writeFileSync(path.join(bin, nom), `#!/usr/bin/env bash\n${texte}\n`);
+      chmodSync(path.join(bin, nom), 0o755);
+    };
+    const ENV_PASSAGE = {
+      PLAFOND_PASSAGE_USD: "30",
+      TOURS_CHEF: "1",
+      COMPTES: "A",
+      AUTORISES: "A",
+      ANTHROPIC_API_KEY_COMPTE_A: "kA",
+    };
+
+    it("sudo est retiré, ~/.curlrc supprimé, le résidu de l'agent tué", async () => {
+      const marque = `seo-residu-${process.pid}`;
+      const r = await lancer(
+        corpsEtape(YAML, "passage"),
+        (dossier, bin) => {
+          writeFileSync(path.join(dossier, "reste-mois"), "100");
+          writeFileSync(path.join(dossier, "home", ".curlrc"), "proxy = evil");
+          faux(
+            bin,
+            "sudo",
+            `echo "$@" >> "$RUNNER_TEMP/sudo.log"; case "$*" in *"-n true"*) exit 1;; esac`,
+          );
+          faux(
+            bin,
+            "claude",
+            `[ -f "$HOME/.curlrc" ] && echo curlrc-present > "$RUNNER_TEMP/vu"\n(exec -a ${marque} sleep 300 &) \n echo '{"type":"result","is_error":false,"total_cost_usd":1}'`,
+          );
+        },
+        ENV_PASSAGE,
+      );
+      try {
+        const log = readFileSync(path.join(r.dossier, "sudo.log"), "utf8");
+        expect(log).toMatch(/rm -f \/etc\/sudoers\.d/);
+        expect(() => readFileSync(path.join(r.home, ".curlrc"))).toThrow();
+        expect(() => readFileSync(path.join(r.dossier, "vu"))).toThrow();
+        let restants = "";
+        try {
+          restants = execFileSync("pgrep", ["-f", marque], { encoding: "utf8" }).trim();
+        } catch {
+          /* pgrep sort 1 quand rien ne correspond : c'est le résultat attendu */
+        }
+        expect(restants).toBe("");
+      } finally {
+        rmSync(r.dossier, { recursive: true, force: true });
+      }
+    });
+
+    it("sudo encore utilisable sans mot de passe : échec avant tout lancement de claude", async () => {
+      const r = await lancer(
+        corpsEtape(YAML, "passage"),
+        (dossier, bin) => {
+          writeFileSync(path.join(dossier, "reste-mois"), "100");
+          faux(bin, "sudo", "exit 0");
+          faux(bin, "claude", 'echo lance > "$RUNNER_TEMP/lance"');
+        },
+        ENV_PASSAGE,
+      );
+      try {
+        expect(r.code).not.toBe(0);
+        expect(() => readFileSync(path.join(r.dossier, "lance"))).toThrow();
+      } finally {
+        rmSync(r.dossier, { recursive: true, force: true });
+      }
+    });
+
+    async function poster(fabriquer: (f: string) => void) {
+      let requetes = 0;
+      const srv = createServer((_req, res) => {
+        requetes += 1;
+        res.writeHead(200).end("{}");
+      });
+      await new Promise<void>((ok) => srv.listen(0, "127.0.0.1", ok));
+      const port = (srv.address() as AddressInfo).port;
+      try {
+        const r = await lancer(
+          `RAPPORT_FICHIER="$RUNNER_TEMP/rapport.json"\n${corpsEtape(YAML, "rapport")}`,
+          (dossier) => {
+            fabriquer(path.join(dossier, "rapport.json"));
+          },
+          {
+            SITE_URL: `http://127.0.0.1:${port}`,
+            SEO_EQUIPE_JETON: "jeton",
+            SEMAINE: "2026-S51",
+          },
+        );
+        rmSync(r.dossier, { recursive: true, force: true });
+        return { code: r.code, requetes, sortie: r.sortie };
+      } finally {
+        srv.close();
+      }
+    }
+    // Le chemin du rapport vient de l'env: ${{ runner.temp }}/rapport.json, soit $RUNNER_TEMP/rapport.json ici.
+    it.each([
+      [
+        "lien symbolique",
+        (f: string) => {
+          writeFileSync(`${f}.cible`, '{"a":1}');
+          symlinkSync(`${f}.cible`, f);
+        },
+      ],
+      ["dossier", (f: string) => execFileSync("mkdir", [f])],
+      ["tube nommé", (f: string) => execFileSync("mkfifo", [f])],
+    ])("rapport %s : refusé, rien n'est posté", async (_n, fabriquer) => {
+      const r = await poster(fabriquer);
+      expect(r.code).not.toBe(0);
+      expect(r.requetes).toBe(0);
+    });
+
+    it("rapport fichier régulier : posté", async () => {
+      const r = await poster((f) => writeFileSync(f, '{"a":1}'));
+      expect(r.code).toBe(0);
+      expect(r.requetes).toBe(1);
+    });
   });
 });
