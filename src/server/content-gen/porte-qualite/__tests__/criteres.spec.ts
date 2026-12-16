@@ -26,7 +26,8 @@ describe("B01 doctrine (appelle interdits-publication, ne la copie pas)", () => 
     const v = evaluerPorte(
       contenuValide({
         corpsHtml: corps,
-        metaDescription: "Une journée dans vos locaux, partout en France.",
+        metaDescription:
+          "Une journée dans vos locaux, partout en France, pour apprendre à utiliser l'IA sur vos vraies tâches de PME, avec un exemple concret à reprendre.",
       }),
       contexteValide(),
     );

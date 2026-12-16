@@ -63,6 +63,7 @@ export function contenuDepuisMiseAJour(e: EntreePorteMiseAJour): ContenuPorte {
     directAnswer: e.directAnswer ?? null,
     keyTakeaway: e.keyTakeaway ?? null,
     champsSupplementaires: e.champsSupplementaires ?? {},
+    miseAJour: true,
     auteur: e.auteur ?? AUTEUR_SITE,
     datePublished: e.datePublished ?? null,
     dateModified: e.dateModified ?? null,

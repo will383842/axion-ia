@@ -1,0 +1,103 @@
+import { describe, expect, it } from "vitest";
+import { evaluerPorte } from "../porte";
+import { contenuValide, contexteValide, corpsValide, REPONSE_DIRECTE } from "./fixtures";
+import type { ContenuPorte } from "../types";
+
+/**
+ * Liste de contrôle avant publication (audit § 6, lignes 1, 2, 5, 7) : titre, méta-description,
+ * réponse directe sans balise, résidus Markdown. Portée par B11 (« Complétude de la page »).
+ * Premier test = la preuve qu'un article conforme PASSE.
+ */
+function b11(surcharge: Partial<ContenuPorte>) {
+  const v = evaluerPorte(contenuValide(surcharge), contexteValide());
+  return v.criteres.find((c) => c.id === "B11")!;
+}
+
+const META_OK =
+  "Les premières étapes concrètes pour un dirigeant de PME qui veut démarrer avec l'IA : choisir une tâche, mesurer le gain, puis étendre.";
+
+describe("liste de contrôle avant publication (B11)", () => {
+  it("un article conforme passe : titre, méta, réponse directe, corps", () => {
+    expect(META_OK.length).toBeGreaterThanOrEqual(120);
+    expect(META_OK.length).toBeLessThanOrEqual(160);
+    const r = b11({});
+    expect(r.statut).toBe("ok");
+    expect(r.raison).toBeNull();
+  });
+
+  it("titre trop court, trop long ou à marque double : refus", () => {
+    expect(b11({ titre: "IA en PME" }).raison).toMatch(/titre/i);
+    expect(b11({ titre: "x".repeat(61) }).raison).toMatch(/titre/i);
+    expect(b11({ titre: "Axion-IA : démarrer avec Axion-IA.com en PME" }).raison).toMatch(
+      /marque/i,
+    );
+  });
+
+  it("titre de 30 et de 60 caractères : accepté", () => {
+    expect(b11({ titre: "a".repeat(30) }).statut).toBe("ok");
+    expect(b11({ titre: "a".repeat(60) }).statut).toBe("ok");
+  });
+
+  it("méta-description absente, vide, trop courte ou trop longue : refus", () => {
+    for (const metaDescription of [
+      null,
+      "",
+      "   ",
+      "Trop courte pour un snippet.",
+      "m".repeat(161),
+    ]) {
+      const r = b11({ metaDescription });
+      expect(r.statut, String(metaDescription)).toBe("echec");
+      expect(r.raison).toMatch(/méta-description/i);
+    }
+  });
+
+  it("méta-description coupée en cours de phrase : refus", () => {
+    const coupee = `${META_OK.slice(0, 120)} et puis on s'arrête au milieu d`;
+    expect(b11({ metaDescription: coupee }).raison).toMatch(/coup/i);
+    expect(b11({ metaDescription: `${META_OK.slice(0, 130)}…` }).raison).toMatch(/coup/i);
+  });
+
+  it("méta-description de 120 et de 160 caractères finie par un point : acceptée", () => {
+    const fin = (n: number) =>
+      `${"mot "
+        .repeat(60)
+        .slice(0, n - 1)
+        .trimEnd()
+        .padEnd(n - 1, "x")}.`;
+    expect(b11({ metaDescription: fin(120) }).statut).toBe("ok");
+    expect(b11({ metaDescription: fin(160) }).statut).toBe("ok");
+  });
+
+  it("réponse directe avec balise ou Markdown : refus", () => {
+    expect(b11({ directAnswer: `<p>${REPONSE_DIRECTE}</p>` }).raison).toMatch(/réponse directe/i);
+    expect(b11({ directAnswer: `**${REPONSE_DIRECTE}**` }).raison).toMatch(/réponse directe/i);
+  });
+
+  it("résidus Markdown dans le corps : refus ; texte et code ordinaires : acceptés", () => {
+    expect(b11({ corpsHtml: `${corpsValide()}<p>## Un titre oublié</p>` }).raison).toMatch(
+      /markdown/i,
+    );
+    expect(b11({ corpsHtml: `${corpsValide()}<p>Un mot **important** ici.</p>` }).raison).toMatch(
+      /markdown/i,
+    );
+    expect(
+      b11({
+        corpsHtml: `${corpsValide()}<p>Calcul : 5 * 3 et a ** b ne sont pas du gras ; # n'est pas un titre.</p>`,
+      }).statut,
+    ).toBe("ok");
+    expect(
+      b11({ corpsHtml: `${corpsValide()}<pre><code>## commentaire **gras**</code></pre>` }).statut,
+    ).toBe("ok");
+  });
+
+  it("un type qui n'est pas un article n'est pas soumis aux contrôles de titre et de méta", () => {
+    const r = b11({ contentType: "faq_standalone", titre: "FAQ", metaDescription: null });
+    expect(r.raison ?? "").not.toMatch(/titre|méta-description/i);
+  });
+
+  it("la mise à jour d'un article déjà publié n'est pas jugée sur son titre ni sa méta ancienne", () => {
+    const r = b11({ miseAJour: true, titre: "IA en PME", metaDescription: null });
+    expect(r.statut).toBe("ok");
+  });
+});

@@ -65,6 +65,11 @@ export interface ContenuPorte {
   readonly keyTakeaway: string | null;
   /** Autres champs à passer à la doctrine (alt, JSON-LD, FAQ…), nom du champ → texte. */
   readonly champsSupplementaires: Readonly<Record<string, string | undefined>>;
+  /**
+   * `true` pour la mise à jour d'un article déjà publié : son titre et sa méta-description ne sont
+   * pas réécrits par cette passe, donc B11 ne les juge pas (un défaut ancien ne bloque pas la mise à jour).
+   */
+  readonly miseAJour?: boolean | undefined;
   readonly auteur: AuteurPorte | null;
   /** Date ISO (AAAA-MM-JJ ou datetime). */
   readonly datePublished: string | null;

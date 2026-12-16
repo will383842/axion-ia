@@ -10,6 +10,7 @@ import { TYPES_PLANCHER_MOTS } from "../../quality/barrieres-publication";
 import { compterMots, estExterne, liens, nettoyer, texteDe, titres } from "../html";
 import type { ContenuPorte, ContextePorte, ResultatBrut } from "../types";
 import type { ReglagesPorte } from "../reglages";
+import { controlerHabillage } from "./habillage";
 
 const OK: ResultatBrut = { statut: "ok", raison: null, preuves: [] };
 
@@ -68,6 +69,9 @@ export function evaluerB11(c: ContenuPorte, x: ContextePorte, r: ReglagesPorte):
     if (kt < r.motsMinPointCle)
       raisons.push(`Point clé absent ou de moins de ${r.motsMinPointCle} mots.`);
   }
+
+  // Liste de contrôle avant publication (audit § 6) : titre, méta, réponse directe, Markdown.
+  raisons.push(...controlerHabillage(c));
 
   return raisons.length === 0
     ? { ...OK, preuves }
