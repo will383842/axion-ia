@@ -131,7 +131,7 @@ describe("sectionCollaborateursLlms", () => {
     expect(lignes[0]).toBe("## Collaboratrices et collaborateurs d'Axion-IA.com");
     expect(lignes[1]).toBe("");
     expect(lignes[2]).toBe(
-      "- [L’équipe Axion-IA.com](https://axion-ia.com/fr/equipe): voici l’équipe Axion-IA.com, ses collaborateurs partout en France, avec la carte ; chaque personne fait partie de l’équipe, même si elle exerce sous son propre statut professionnel.",
+      "- [L’équipe Axion-IA.com](https://axion-ia.com/fr/equipe): voici l’équipe Axion-IA.com, fondée et dirigée par Williams Jullin : ses collaborateurs partout en France, avec la carte ; chaque personne fait partie de l’équipe, même si elle exerce sous son propre statut professionnel.",
     );
     const personnes = lignes.slice(3);
     expect(personnes).toHaveLength(3);

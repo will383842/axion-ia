@@ -557,6 +557,9 @@ export default async function About({ params }: Props) {
             ...(m.id === "will"
               ? {
                   photoUrl: "/illustrations/home-founder-william.avif",
+                  photoAlt: isFr
+                    ? `Portrait de ${FOUNDER.fullName}, fondateur d'Axion-IA.com`
+                    : `Portrait of ${FOUNDER.fullName}, founder of Axion-IA.com`,
                   // La fiche d'entité du fondateur n'est servie qu'en FR
                   // (`/equipe/[slug]` → `notFound()` hors FR) : pas de lien en EN,
                   // plutôt qu'un lien vers une page qui n'existe pas.
@@ -570,6 +573,18 @@ export default async function About({ params }: Props) {
               : {}),
           }))}
         />
+        {isFr ? (
+          <Container className="max-w-5xl">
+            <p className="mt-8 text-base">
+              <Link
+                href="/equipe"
+                className="text-terracotta font-semibold underline underline-offset-4"
+              >
+                Voir toute l’équipe d’Axion-IA.com
+              </Link>
+            </p>
+          </Container>
+        ) : null}
       </Section>
 
       {/* Infographies reçues pour cette page — après la carte de Williams (section « Équipe »). */}

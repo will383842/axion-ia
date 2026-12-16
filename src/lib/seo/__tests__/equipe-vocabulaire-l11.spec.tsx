@@ -55,7 +55,7 @@ describe("llms.txt", () => {
       "https://axion-ia.com",
       30,
     );
-    expect(t).toContain("voici l’équipe Axion-IA.com");
+    expect(t).toContain("voici l’équipe Axion-IA.com, fondée et dirigée par Williams Jullin");
     expect(t).not.toMatch(MEMBRE);
   });
 });

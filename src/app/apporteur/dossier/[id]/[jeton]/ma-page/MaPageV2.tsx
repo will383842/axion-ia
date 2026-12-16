@@ -149,7 +149,13 @@ export function MaPageV2({
           {L.titre}
         </p>
         <p className="mt-4 text-[18px] break-all">
-          <a href={enLigne.adresse} className={lien}>
+          <a
+            href={enLigne.adresse}
+            target="_blank"
+            rel="noreferrer noopener"
+            referrerPolicy="no-referrer"
+            className={lien}
+          >
             {enLigne.adresse}
           </a>
         </p>

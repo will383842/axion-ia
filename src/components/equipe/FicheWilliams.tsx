@@ -28,6 +28,7 @@ import { SectionsPersonneA } from "./SectionsPersonneA";
 import { Fleche, Ill, SectionPersonne } from "./SectionPersonne";
 import { ServicesEtDirection } from "./ServicesEtDirection";
 import { CSS_FICHE_V4 } from "./fiche-v4-css";
+import { CSS_FICHE_V4_MOBILE } from "./fiche-v4-mobile-css";
 import { CSS_WILLIAMS } from "./fiche-williams-css";
 import { FOND_FRANCE_PATH } from "./fond-france";
 import { SPRITE_FICHE_SVG } from "./sprite-fiche";
@@ -96,7 +97,9 @@ export function FicheWilliams({ fiche, contenu }: { fiche: FichePublique; conten
   );
   return (
     <div className="fv4">
-      <style dangerouslySetInnerHTML={{ __html: CSS_FICHE_V4 + CSS_WILLIAMS }} />
+      <style
+        dangerouslySetInnerHTML={{ __html: CSS_FICHE_V4 + CSS_WILLIAMS + CSS_FICHE_V4_MOBILE }}
+      />
       <svg
         width="0"
         height="0"
