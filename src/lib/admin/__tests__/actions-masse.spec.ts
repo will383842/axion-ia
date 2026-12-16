@@ -61,4 +61,33 @@ describe("actions en masse (IMP-23)", () => {
     expect(r.faits).toEqual(["c"]);
     expect(r.refuses.map((x) => x.id)).toEqual(["a", "b"]);
   });
+
+  it.each(["Marquer_Verse", " marquer_verse ", "marquer-verse", "marquerVerse", "MARQUER VERSÉ"])(
+    "variante « %s » du nom interdit refusée",
+    async (action) => {
+      await expect(
+        executerEnMasse({ action, ids: ["a"], garde: () => null, executer: async () => undefined }),
+      ).rejects.toBeInstanceOf(ActionMasseRefusee);
+    },
+  );
+  it("une garde qui rend un texte vide ou undefined refuse (jamais d'ouverture par défaut)", async () => {
+    const executer = vi.fn(async () => undefined);
+    const r = await executerEnMasse({
+      action: "x",
+      ids: ["a", "b"],
+      garde: ((id: string) => (id === "a" ? "" : undefined)) as never,
+      executer,
+    });
+    expect(executer).not.toHaveBeenCalled();
+    expect(r.refuses).toHaveLength(2);
+  });
+  it("200 lignes passent, 201 non ; garde asynchrone acceptée ; phrase au singulier", async () => {
+    const base = { action: "x", executer: async () => undefined, garde: async () => null };
+    const ok = Array.from({ length: MASSE_MAX_LIGNES }, (_, i) => `i${i}`);
+    expect((await executerEnMasse({ ...base, ids: ok })).faits).toHaveLength(MASSE_MAX_LIGNES);
+    await expect(executerEnMasse({ ...base, ids: [...ok, "z"] })).rejects.toThrow();
+    expect(
+      phraseRapportMasse({ demandees: 1, faits: [], refuses: [{ id: "a", motif: "m" }] }),
+    ).toBe("0 faite, 1 refusée sur 1.");
+  });
 });

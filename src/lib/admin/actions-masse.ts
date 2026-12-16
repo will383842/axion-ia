@@ -17,6 +17,18 @@ export const ACTIONS_MASSE_INTERDITES = [
 
 export const MASSE_MAX_LIGNES = 200;
 
+/** Casse, accents, séparateurs et camelCase ramenés à une forme unique avant la comparaison. */
+function normaliserAction(nom: string): string {
+  return nom
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_|_$/g, "");
+}
+const INTERDITES_NORMALISEES = new Set(ACTIONS_MASSE_INTERDITES.map(normaliserAction));
+
 export type RefusMasse = { id: string; motif: string };
 
 export type RapportMasse = {
@@ -41,8 +53,11 @@ export type OptionsMasse = {
 export class ActionMasseRefusee extends Error {}
 
 export async function executerEnMasse(o: OptionsMasse): Promise<RapportMasse> {
-  if ((ACTIONS_MASSE_INTERDITES as readonly string[]).includes(o.action)) {
+  if (INTERDITES_NORMALISEES.has(normaliserAction(o.action))) {
     throw new ActionMasseRefusee(`Action « ${o.action} » interdite en masse.`);
+  }
+  if (o.ids.length > MASSE_MAX_LIGNES * 5) {
+    throw new ActionMasseRefusee(`Trop de lignes : ${MASSE_MAX_LIGNES} au plus.`);
   }
   const ids = [...new Set(o.ids.map((i) => i.trim()).filter(Boolean))];
   if (ids.length === 0) throw new ActionMasseRefusee("Aucune ligne choisie.");
@@ -57,8 +72,9 @@ export async function executerEnMasse(o: OptionsMasse): Promise<RapportMasse> {
     } catch {
       motif = "Contrôle impossible : ligne laissée telle quelle.";
     }
-    if (motif) {
-      rapport.refuses.push({ id, motif });
+    // Seul `null` autorise : tout le reste (texte vide, undefined, false) est un refus.
+    if (motif !== null) {
+      rapport.refuses.push({ id, motif: motif || "Refusé par la garde." });
       continue;
     }
     try {
