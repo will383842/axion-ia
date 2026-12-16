@@ -32,6 +32,8 @@ import { getIndexableRegions } from "@/content/regions";
 import { SECTOR_PHOTO_CREDITS } from "@/content/secteurs/sector-photos";
 import type { ClientSectorSlug } from "@/content/sectors";
 import { buildProductMetadata } from "@/lib/seo";
+import { EquipePartoutEnFrance } from "@/components/equipe/EquipePartoutEnFrance";
+import { lireEquipeAccueil } from "@/lib/equipe/carte-source";
 import { CarteFrance } from "./_accueil/CarteFrance";
 import { SchemaCourriels, SchemaDevis, SchemaRelances } from "./_accueil/Schemas";
 import { CONTENU, DESCRIPTION_META, OG_EYEBROW, OG_IMAGE_ALT, TITRE } from "./_accueil/contenu";
@@ -134,6 +136,8 @@ export default async function Home({ params }: HomeProps) {
   const { blocJournee: journee, blocAppel: appel } = deuxFacons;
   const regions = getIndexableRegions();
   const dateMaj = new Date(`${DATE_MISE_A_JOUR_JOURNEE_IA}T12:00:00Z`);
+  // Équipe publiée (même filtre que le plan des pages) ; base absente ou stub : [] et la section ne rend rien.
+  const equipe = await lireEquipeAccueil();
 
   return (
     <div className={styles.v4}>
@@ -632,6 +636,9 @@ export default async function Home({ params }: HomeProps) {
           </div>
         </Container>
       </section>
+
+      {/* ───────────── 6 bis. UNE ÉQUIPE PARTOUT EN FRANCE (carte de l'équipe, serveur pur) ───────────── */}
+      <EquipePartoutEnFrance fiches={equipe} />
 
       {/* ───────────── 7. QUESTIONS FRÉQUENTES ───────────── */}
       <section id="questions" aria-labelledby="h-questions" className={FOND_SABLE}>
