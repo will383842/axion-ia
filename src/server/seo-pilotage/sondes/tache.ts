@@ -125,7 +125,18 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
     cruxHistorique = await sans(() =>
       sondeCruxHistorique({ cle: env["CRUX_API_KEY"], fetcher, pages: PAGES_STRATEGIQUES, hote }),
     );
-    if (cruxHistorique.statut === "ok" || cruxHistorique.statut === "signale") {
+    // Une panne ne doit pas écraser le dernier bon relevé : pas d'écriture si aucune série n'est
+    // à l'état « donnees » et qu'au moins une est en « erreur ».
+    const series =
+      cruxHistorique.statut === "ok" || cruxHistorique.statut === "signale"
+        ? cruxHistorique.series
+        : [];
+    const aDesDonnees = series.some((s) => s.etat === "donnees");
+    const enErreur = series.some((s) => s.etat === "erreur");
+    if (
+      (cruxHistorique.statut === "ok" || cruxHistorique.statut === "signale") &&
+      (aDesDonnees || !enErreur)
+    ) {
       const jsonH = JSON.parse(
         JSON.stringify({ releveLe: maintenant.toISOString(), ...cruxHistorique }),
       ) as object;

@@ -268,4 +268,27 @@ describe("tâche sondes", () => {
     });
     expect(r.issue).toBe("fait");
   });
+  it("historique CrUX : aucune série en données et une en erreur, le dernier relevé n'est pas écrasé", async () => {
+    const f = vi.fn(async (url: string) => {
+      if (String(url).includes("chromeuxreport")) throw new Error("boum");
+      return rep("<html></html>");
+    });
+    const upsert = vi.fn(async () => ({}));
+    const prisma = {
+      contentGenConfig: { upsert, findUnique: vi.fn(async () => null) },
+    } as never;
+    const r = await tacheSondes({
+      prisma,
+      env: { SEO_SONDES_ENABLED: "true", CRUX_API_KEY: "k" },
+      fetcher: f as never,
+      pause: sansPause,
+      lireCertificat: async () => null,
+    });
+    expect(r.issue).toBe("fait");
+    const cles = (upsert.mock.calls as unknown as [{ where: { key: string } }][]).map(
+      (c) => c[0].where.key,
+    );
+    expect(cles).not.toContain("seo_crux_historique");
+    expect(cles).toContain("seo_sondes_dernier");
+  });
 });
