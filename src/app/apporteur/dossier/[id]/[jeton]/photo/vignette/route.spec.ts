@@ -16,7 +16,7 @@ vi.mock("@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10", () =>
   espaceV10Pour: m.v10,
 }));
 vi.mock("@/features/apporteurs-reseau/signature-regles", () => ({
-  etatDeLaPage: () => "signe",
+  etatDeLaPage: (statut: string) => (statut === "non_signe" ? "a_signer" : "signe"),
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: { teamMember: { findUnique: m.fiche } } }));
 vi.mock("@/server/equipe/photo-collaborateur", () => ({ racinePublique: () => "/pub" }));
@@ -79,6 +79,20 @@ describe("vignette de l'espace", () => {
       erasureRequestedAt: null,
     });
     expect((await appel(ID_A, "ok")).status).toBe(404);
+    expect(m.lire).not.toHaveBeenCalled();
+  });
+  it("dossier restreint : 404, aucune lecture de fiche ni de fichier", async () => {
+    m.dossier.mockResolvedValueOnce({ id: ID_A, statut: "x", restreint: true });
+    const r = await appel(ID_A, "ok");
+    expect(r.status).toBe(404);
+    expect(m.fiche).not.toHaveBeenCalled();
+    expect(m.lire).not.toHaveBeenCalled();
+  });
+  it("dossier non signé : 404, aucune lecture de fiche ni de fichier", async () => {
+    m.dossier.mockResolvedValueOnce({ id: ID_A, statut: "non_signe" });
+    const r = await appel(ID_A, "ok");
+    expect(r.status).toBe(404);
+    expect(m.fiche).not.toHaveBeenCalled();
     expect(m.lire).not.toHaveBeenCalled();
   });
   it("id d'un autre dossier avec le jeton de A : 404, aucune lecture de fiche", async () => {

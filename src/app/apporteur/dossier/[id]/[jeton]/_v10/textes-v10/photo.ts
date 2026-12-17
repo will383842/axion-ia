@@ -68,3 +68,24 @@ export const TITRE_ETAT: Readonly<Record<EtatPhotoEspace, string>> = {
   retiree_par_moi: "Photo retirée",
   retiree_par_axion: "Photo retirée par Axion-IA.com",
 };
+
+/** Textes de l'écran « Photos récentes » (DS-25) : l'historique de SES photos, sans image, sans nom ni chemin. */
+export const TEXTES_PHOTOS_RECENTES_V10 = {
+  titre: "Photos récentes",
+  intro:
+    "Voici vos dernières photos et ce qu'il en est devenu. Seules les métadonnées s'affichent.",
+  vide: "Vous n'avez pas encore envoyé de photo. Quand ce sera fait, elle apparaîtra ici.",
+  lienMaPhoto: "Retour à Ma photo",
+  listeLibelle: "Vos dernières photos",
+  le: "le",
+  /** Libellé de chaque état d'une photo de l'historique (liste fermée ; tout autre état : `autre`). */
+  etats: {
+    publiee: "En place",
+    precedente: "Photo précédente",
+    retiree: "Retirée",
+    refusee: "À refaire",
+    non_publiee: "Non publiée",
+    en_examen: "Vérification en cours",
+    autre: "Enregistrée",
+  },
+} as const;

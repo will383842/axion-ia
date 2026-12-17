@@ -125,13 +125,14 @@ describe("résultats", () => {
   });
   it("limiteur technique (ou Redis en panne) : « réessayez dans quelques minutes », jamais « 3 fois », circuit non appelé", async () => {
     m.limite.mockResolvedValue({ allowed: false });
-    for (const a of [changerPhotoAction, revenirPhotoAction]) {
+    for (const a of [changerPhotoAction, revenirPhotoAction, retirerPhotoAction]) {
       const r = await va(a(fd(ID_A, "jeton-a", { photo: photo() })));
       expect(r).toContain("r=verification_indisponible");
       expect(r).not.toContain("limite_du_jour");
     }
     expect(m.changer).not.toHaveBeenCalled();
     expect(m.revenir).not.toHaveBeenCalled();
+    expect(m.retirer).not.toHaveBeenCalled();
     expect(m.limite.mock.calls[0]![1]).toMatchObject({ surPanne: "refuser" });
     expect(T.reessayerPlusTard).toContain("Réessayez dans quelques minutes");
   });

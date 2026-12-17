@@ -2,7 +2,7 @@ import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
 
 import { EspaceCadre } from "../../EspaceCadre";
 import { Carte } from "../blocs/Carte";
-import { TEXTES_PHOTO_V10 as T } from "../textes-v10/photo";
+import { TEXTES_PHOTOS_RECENTES_V10, TEXTES_PHOTO_V10 as T } from "../textes-v10/photo";
 import { CarteEtat } from "./EtatsPhoto";
 import { FeuillePhoto } from "./FeuillePhoto";
 import { PhotoCadre } from "./PhotoCadre";
@@ -38,7 +38,11 @@ export function VuePhotoV10({
     >
       <div className="mt-5 grid max-w-[480px] gap-5">
         <Carte className="flex items-center gap-5">
-          <PhotoCadre nom={dossier.prenom} base={base} className="size-28 text-[36px]" />
+          <PhotoCadre
+            nom={dossier.prenom}
+            dossier={{ id: dossier.id, jeton }}
+            className="size-28 text-[36px]"
+          />
           <p className="text-fg-soft text-[18px]">{vue.aPhoto ? T.photoActuelle : T.sansPhoto}</p>
         </Carte>
 
@@ -95,6 +99,9 @@ export function VuePhotoV10({
             {T.lienMaPage}
           </a>
         )}
+        <a href={`${base}/photo/recentes`} className={BOUTON_SECOND}>
+          {TEXTES_PHOTOS_RECENTES_V10.titre}
+        </a>
       </div>
     </EspaceCadre>
   );

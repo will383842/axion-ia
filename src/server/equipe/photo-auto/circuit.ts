@@ -421,7 +421,7 @@ export async function retirerPhotoParLaPersonne(e: {
   dossier: DossierPhoto;
 }): Promise<ResultatPhotoAuto> {
   const maintenant = new Date();
-  if (!(await photoAutoActive())) return indisponible();
+  // RGPD : le RETRAIT ne dépend jamais de l'interrupteur du circuit (droit de retirer sa photo, toujours).
   const fiche = await lireFiche(e.dossier.id);
   if (!fiche)
     return {

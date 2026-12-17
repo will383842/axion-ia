@@ -196,7 +196,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
   };
   const enConsole = estConsole(contexte);
   const jeton = enConsole ? "" : (p.jeton ?? "");
-  const baseDossier = `/apporteur/dossier/${id}/${jeton}`;
+  const dossierPhoto = enConsole ? null : { id, jeton };
   const lien = (o: Onglet): string | null =>
     enConsole && ongletsSansLien.includes(o) ? null : lienOnglet(contexte, SUFFIXES[o]);
 
@@ -302,11 +302,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
         >
           <p className="text-mocha-fg-muted text-[18px] font-bold">{T.marque}</p>
           <div className="mt-4 flex items-center gap-3 rounded-xl bg-white/10 p-3">
-            <PhotoCadre
-              nom={prenom}
-              base={enConsole ? null : baseDossier}
-              className="size-14 text-[22px]"
-            />
+            <PhotoCadre nom={prenom} dossier={dossierPhoto} className="size-14 text-[22px]" />
             <div className="min-w-0">
               <p className="truncate text-[20px] font-extrabold">{prenom}</p>
               {depuis ? (
@@ -368,7 +364,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
               aria-current={actifMenu === "documents" ? "page" : undefined}
               className="flex size-12 items-center justify-center"
             >
-              <PhotoCadre nom={prenom} base={enConsole ? null : baseDossier} />
+              <PhotoCadre nom={prenom} dossier={dossierPhoto} />
             </a>
           ) : null}
         </div>

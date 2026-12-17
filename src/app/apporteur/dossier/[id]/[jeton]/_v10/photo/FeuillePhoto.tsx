@@ -33,6 +33,18 @@ export function FeuillePhoto({
           preparation={T.preparation}
           tropLourde={T.tropLourde}
         />
+        <label className="border-border text-fg focus-within:outline-terracotta mt-3 inline-flex min-h-[52px] w-full cursor-pointer items-center justify-center rounded-xl border px-4 text-[18px] font-bold focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-solid">
+          {/* Appareil photo avant ; le serveur réduit et contrôle ce fichier comme celui de « Choisir ». */}
+          <input
+            type="file"
+            name="photo_prise"
+            accept="image/jpeg,image/png,image/webp"
+            capture="user"
+            className="sr-only"
+            aria-label={T.prendre}
+          />
+          {T.prendre}
+        </label>
         <p className="text-fg-soft mt-4 text-[18px]">{T.mention}</p>
         <button
           type="submit"

@@ -3,6 +3,7 @@ import "server-only";
 // du dossier déjà prouvé par le lien : aucune photo d'une autre personne n'est lisible ici. Ni nom, ni chemin, ni jeton.
 
 import { prisma } from "@/lib/prisma";
+import type { TEXTES_PHOTOS_RECENTES_V10 } from "../textes-v10/photo";
 import {
   EXAMEN_ABANDON_MS,
   etatPhotoEspace,
@@ -103,4 +104,29 @@ export async function lireVuePhoto(
     pagePubliee: fiche.status === "publie",
     retireeParAxionRemise,
   };
+}
+
+export interface PhotoRecente {
+  /** Clé de liste (aucun identifiant de photo : l'indice suffit). */
+  rang: number;
+  etat: keyof typeof TEXTES_PHOTOS_RECENTES_V10.etats;
+  date: Date;
+}
+
+const NB_RECENTES = 10;
+
+/** Les dernières photos de SA fiche (état et date seulement). Pas de fiche ou pas de photo : liste vide. */
+export async function lirePhotosRecentes(dossierId: string): Promise<PhotoRecente[]> {
+  const fiche = await prisma.teamMember.findUnique({
+    where: { apporteurReseauId: dossierId },
+    select: { id: true },
+  });
+  if (!fiche) return [];
+  const connus = ["publiee", "precedente", "retiree", "refusee", "non_publiee", "en_examen"];
+  const lignes = await lireHistoriquePhotos(fiche.id);
+  return lignes.slice(0, NB_RECENTES).map((l, rang) => ({
+    rang,
+    etat: (connus.includes(l.etat) ? l.etat : "autre") as PhotoRecente["etat"],
+    date: l.retireeAt ?? l.publieeAt ?? l.creeAt,
+  }));
 }

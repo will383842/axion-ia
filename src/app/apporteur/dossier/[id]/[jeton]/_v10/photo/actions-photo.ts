@@ -110,6 +110,8 @@ export async function revenirPhotoAction(fd: FormData): Promise<void> {
 export async function retirerPhotoAction(fd: FormData): Promise<void> {
   const a = await acces(fd);
   if (!a) redirect("/apporteur/dossier/retrouver");
+  if (await tropDeDemandes(a.dossier.id))
+    redirect(adresseResultat(a.base, { etat: "verification_indisponible" }));
   let r: ResultatPhotoAuto;
   try {
     r = await retirerPhotoParLaPersonne({ dossier: a.dossier });

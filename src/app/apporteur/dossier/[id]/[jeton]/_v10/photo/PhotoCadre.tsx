@@ -7,23 +7,25 @@ import { PastilleInitiales } from "../blocs/PastilleInitiales";
  */
 export function PhotoCadre({
   nom,
-  base,
+  dossier,
   className = "size-10 text-[18px]",
 }: {
   nom: string;
-  /** `/apporteur/dossier/<id>/<jeton>` ; absent en console : initiales seules. */
-  base: string | null;
+  /** Identifiant et jeton du dossier (encodés ici, avant d'entrer dans `url("...")`) ; absent en console : initiales seules. */
+  dossier: { id: string; jeton: string } | null;
   className?: string;
 }) {
   return (
     <span className={`relative inline-flex shrink-0 ${className}`}>
       <PastilleInitiales nom={nom} className="size-full" />
-      {base ? (
+      {dossier ? (
         // Image de fond, pas <img> : une vignette absente (404) n'affiche RIEN, jamais le pictogramme d'image cassée.
         <span
           aria-hidden="true"
           data-photo-cadre
-          style={{ backgroundImage: `url("${base}/photo/vignette")` }}
+          style={{
+            backgroundImage: `url("/apporteur/dossier/${encodeURIComponent(dossier.id)}/${encodeURIComponent(dossier.jeton)}/photo/vignette")`,
+          }}
           className="absolute inset-0 rounded-full bg-cover bg-center"
         />
       ) : null}
