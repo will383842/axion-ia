@@ -189,6 +189,12 @@ const poser = async (o: Record<string, unknown> = {}) => {
     prisma as never,
   );
   expect(r).toEqual({ ok: true, cree: true });
+  // En production la demande existe toujours (`demande_id` unique). Une présentation née au clic a `recueAt` = `creeAt`
+  // de la demande : l'inégalité stricte de `blocage-declaration.ts` doit la laisser bloquée.
+  etat.demandes.push({
+    id: String((o.demandeId as string | undefined) ?? `DEM${etat.blocages.length}`),
+    creeAt: protegee.recueAt,
+  });
 };
 
 beforeEach(() => {
@@ -255,6 +261,14 @@ describe("argent : blocage de déclaration (régime garde)", () => {
     expect(etat.crees).toHaveLength(1);
   });
 
+  it("demande du blocage illisible (introuvable) : la commande reste bloquée", async () => {
+    await poser();
+    etat.demandes = [];
+    await passerReseauApporteurs(MAINTENANT);
+    expect(etat.crees).toEqual([]);
+    expect(alertesBlocage()).toHaveLength(1);
+  });
+
   it("dérogation (blocage levé) : commission normale", async () => {
     await poser({ demandeId: "DEROG" });
     // Dérogation par le vrai `leverBlocage` : la ligne reste, `leve_at` est posé.
@@ -272,10 +286,11 @@ describe("argent : blocage de déclaration (régime garde)", () => {
     expect(alertesBlocage()).toHaveLength(0);
   });
 
-  it("fausse déclaration : 0 commission", async () => {
+  it("fausse déclaration : 0 commission et 1 alerte", async () => {
     await poser({ motif: "fausse_declaration" });
     await passerReseauApporteurs(MAINTENANT);
     expect(etat.crees).toEqual([]);
+    expect(alertesBlocage()).toHaveLength(1);
   });
 
   it("blocage d'un AUTRE apporteur ou d'une autre entreprise : rien ne change", async () => {
