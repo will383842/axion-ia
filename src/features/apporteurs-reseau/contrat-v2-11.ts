@@ -107,7 +107,7 @@ const REMPLACEMENTS: readonly (readonly [string, string])[] = [
   // 7.2 al. 2 — durée de conservation chiffrée (CNIL : trois ans pour un prospect), mise à l'écart, jamais « sans échéance »
   [
     "aussi longtemps qu'elle poursuit cette activité, sans échéance fixée à l'avance.",
-    "pendant trois ans à compter de leur réception ou du dernier échange avec la personne. À l'issue de ce délai, ou plus tôt à la demande de la personne, elles sont mises à l'écart : retirées des outils de prospection et conservées seulement le temps nécessaire à la preuve des commissions dues à l'Apporteur (article 12), dans la limite de cinq ans après la fin du contrat.",
+    "pendant trois ans à compter de leur réception ou du dernier contact venu de la personne. À l'issue de ce délai, ou plus tôt à la demande de la personne, elles sont mises à l'écart : retirées des outils de prospection et conservées seulement le temps nécessaire à la preuve des commissions dues à l'Apporteur (article 12), dans la limite de cinq ans après la fin du contrat.",
   ],
   // 13.5 — la clause de passage ne parle plus de la « règle du premier rendez-vous tenu »
   [

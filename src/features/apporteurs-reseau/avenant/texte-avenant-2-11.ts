@@ -75,6 +75,7 @@ les coordonnées bancaires et le régime de TVA déclarés ne changent pas, ni l
   terme, sans instruction ni relance.
 - Les messages adressés aux personnes que vous déclarez partent au rythme de 10 par jour et par apporteur
   au plus.
+- Les données des personnes que vous présentez sont conservées trois ans, puis mises à l'écart (article 7.2).
 - On ne vous demande **aucun résultat**, ni un nombre de rendez-vous, ni un rythme (article 2.2).
 
 ---

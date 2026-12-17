@@ -31,7 +31,7 @@ describe("contrat 2.11 : texte construit depuis la 2.9", () => {
 
   it("empreinte FIGÉE : le texte 2.11 ne bouge pas sans décision", () => {
     expect(sha(CONTRAT_V2_11_MARKDOWN)).toBe(
-      "2f4b1c22ad5e59cec30c6228069e99c89576b079bfe424c1abbb171f804db1d2",
+      "4ad4dd5431843a6e837319e45807686000772c4962330a284c7d268ae1abf095",
     );
   });
 
@@ -39,7 +39,7 @@ describe("contrat 2.11 : texte construit depuis la 2.9", () => {
     expect(CONTRAT_V2_9_MARKDOWN).toContain("sans échéance fixée à l'avance");
     expect(CONTRAT_V2_11_MARKDOWN).not.toContain("sans échéance");
     expect(CONTRAT_V2_11_MARKDOWN).toContain(
-      "pendant trois ans à compter de leur réception ou du dernier échange avec la personne",
+      "pendant trois ans à compter de leur réception ou du dernier contact venu de la personne",
     );
     expect(CONTRAT_V2_11_MARKDOWN).toContain("sont mises à l'écart");
   });
