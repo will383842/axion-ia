@@ -1239,6 +1239,8 @@ export async function lirePresentationsProtegees(): Promise<
 }
 
 type ProtegeeLue = {
+  /** Empreinte d'e-mail du contact (blocage sans SIREN, lot L4). */
+  personneEmailHash: string | null;
   apporteur: {
     prenom: string;
     nom: string;
