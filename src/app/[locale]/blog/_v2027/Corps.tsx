@@ -195,6 +195,11 @@ export async function CorpsBlog2027() {
             </li>
           ))}
         </ul>
+        <p className="bl-plus">
+          <Link className="bl-lien" href="/fr/blog/categorie" prefetch={false}>
+            Vue d’ensemble des rubriques
+          </Link>
+        </p>
       </Section>
 
       {aDesFacettes ? (
