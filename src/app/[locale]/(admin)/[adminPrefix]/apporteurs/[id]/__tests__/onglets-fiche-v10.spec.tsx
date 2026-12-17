@@ -69,6 +69,12 @@ vi.mock("@/components/admin/apporteurs/fiche/BlocRendezVousCalendly", () => ({
 vi.mock("@/components/admin/apporteurs/fiche/HistoriqueEmails", () => ({
   HistoriqueEmails: () => <span>[[HistoriqueEmails]]</span>,
 }));
+vi.mock("@/components/admin/apporteurs/fiche/BlocPageProvisoire", () => ({
+  BlocPageProvisoire: () => <span>[[BlocPageProvisoire]]</span>,
+}));
+vi.mock("@/components/admin/apporteurs/v10/fiche/PourquoiMontantDeLaCommission", () => ({
+  PourquoiMontantDeLaCommission: () => null,
+}));
 vi.mock("@/components/admin/apporteurs/fiche/DocumentsRemis", () => ({
   DocumentsRemis: () => <span>[[DocumentsRemis]]</span>,
 }));
@@ -353,6 +359,7 @@ describe("fiche apporteur V10 : huit onglets, chaque bloc dans UN seul", () => {
         "EmailsEnvoyesApporteur",
       ],
       fin: [
+        "BlocPageProvisoire",
         "FinDeVie",
         `RetraitDuReseau resiliationHref=/fr/console/apporteurs/${ID}?onglet=fin#resiliation`,
       ],
