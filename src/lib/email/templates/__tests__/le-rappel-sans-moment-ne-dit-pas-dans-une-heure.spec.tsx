@@ -137,8 +137,8 @@ const AVANT: Record<string, { objet: string; sha: string }> = {
     sha: "a2d7c10beaaea88c5365994581611b170a608bb4277e367f8a3f08ddfbd79910",
   },
   "fr|confirmation|diagnostic": {
-    objet: "Diagnostic IA : vendredi 25 septembre à 11:30",
-    sha: "80d3de8b704f9d747a34b54ae2d0cfdcb6069a5071681b0d2507db5d2c8a4cfc",
+    objet: "Votre échange : vendredi 25 septembre à 11:30",
+    sha: "9e8d88e0e04b73cc5eb76d7b42804ba936e4a5857e65844a808c9cf568369bc9",
   },
   "fr|confirmation|echange_projet": {
     objet: "Échange projet : vendredi 25 septembre à…",
@@ -149,8 +149,8 @@ const AVANT: Record<string, { objet: string; sha: string }> = {
     sha: "dd12ed0811b55f11c579b1c731c78723d826fd30371613ca070055b7a9e4ffd5",
   },
   "fr|j1|diagnostic": {
-    objet: "Rappel : votre diagnostic IA demain à 11:30",
-    sha: "666320f2acf5d539c6ec9821f2f080b3916cb1d0bb43c94872187c92af148e1b",
+    objet: "Rappel : votre échange demain à 11:30",
+    sha: "07b5f3e73e16b92b9810f53a55933f1b27ab9bb2d534df4d92514a5c9b0252b0",
   },
   "fr|j1|echange_projet": {
     objet: "Rappel : votre échange projet demain à 11:30",
@@ -161,8 +161,8 @@ const AVANT: Record<string, { objet: string; sha: string }> = {
     sha: "bc9d9c4a4813e76e1d67223f9571e3e79f908da763aa35561222860d383ae547",
   },
   "fr|h1|diagnostic": {
-    objet: "Votre diagnostic IA dans une heure, à 11:30",
-    sha: "c4a1f8fa7e0dc862dc606c4919f64af8b68475a4f7efee43aaf6128635dc0811",
+    objet: "Votre échange dans une heure, à 11:30",
+    sha: "a8222a79f311a2c72c3b4705787087ee72171d7203ec09cf3762865fab6c90a0",
   },
   "fr|h1|echange_projet": {
     objet: "Votre échange projet dans une heure, à 11:30",
