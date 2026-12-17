@@ -1007,7 +1007,7 @@ export const LILLE_COPY: VilleCopy = {
     },
     {
       q: "Avez-vous des références dans le retail et l'e-commerce lillois ?",
-      a: "Oui. Plusieurs de nos références lilloise concernent le retail omnicanal, l'e-commerce et la logistique.",
+      a: "Oui. Le retail omnicanal, l'e-commerce et la logistique lillois comptent parmi les usages les plus fréquents.",
     },
   ],
 };

@@ -1004,7 +1004,7 @@ export const LE_HAVRE_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous avec les entreprises du pôle Nov@log au Havre ?",
-      a: "Oui. Nov@log — unique pôle de compétitivité logistique en France, basé au Havre — regroupe 152 membres PME et ETI dont plusieurs font partie de nos références dans la logistique et la supply chain. Nos audits et implémentations adressent directement les cas IA prioritaires du secteur : automatisation documentaire, optimisation TMS, traçabilité.",
+      a: "Oui. Nov@log — unique pôle de compétitivité logistique en France, basé au Havre — regroupe 152 membres PME et ETI dans la logistique et la supply chain. Nos audits et implémentations adressent directement les cas IA prioritaires du secteur : automatisation documentaire, optimisation TMS, traçabilité.",
     },
     {
       q: "En combien de temps pouvez-vous démarrer une mission au Havre ?",

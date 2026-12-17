@@ -92,7 +92,7 @@ export const NANTES_COPY: VilleCopy = {
         hero: "L'audit IA Axion-IA.com à Nantes cartographie ce qui peut être automatisé dans votre structure et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux couvrent toutes les tailles, des TPE indépendantes nantaises aux grandes entreprises industrielles de la métropole. Résultat : un livrable PDF actionnable remis en présentiel, sans jargon, sans lock-in.",
         whyHere: [
           "Nantes est un pôle stratégique pour Axion-IA.com : industrie aéronautique et navale, agroalimentaire, numérique French Tech et biotech concentrent des cas IA à fort potentiel de ROI.",
-          "Tissu B2B nantais sur-représenté dans nos références : ETI industrielles (aéronautique, composites, naval), PME agroalimentaires, scale-ups French Tech, cabinets de conseil Euronantes.",
+          "Tissu B2B nantais dense : ETI industrielles (aéronautique, composites, naval), PME agroalimentaires, scale-ups French Tech, cabinets de conseil Euronantes.",
           "Nos consultants se déplacent sur l'ensemble de la métropole nantaise — Île de Nantes, Euronantes Gare, La Chantrerie, Saint-Herblain, Bouguenais — et dans le bassin élargi (Saint-Nazaire, Rennes, Angers).",
           "Restitutions toujours en présentiel dans vos locaux : atelier d'idéation, lecture du livrable avec votre comité de direction, plan d'attaque transmis en main propre.",
           "Aucun devis opaque : tarifs publics, vous savez exactement ce que vous payez avant de signer.",

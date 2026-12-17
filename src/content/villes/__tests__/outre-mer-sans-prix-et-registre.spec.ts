@@ -11,6 +11,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { DESCRIPTION_SERVICE_JOURNEE_IA, remplacerJetons } from "@/content/journee-ia-commun";
+import { buildJourneeIaRegionJsonLd } from "@/lib/seo/ville-service-jsonld";
 import { REGIONS } from "@/content/regions";
 import {
   FORMULE_TARIF_OUTRE_MER,
@@ -76,6 +77,27 @@ describe("P1 — aucun prix sur les pages d'outre-mer", () => {
   it("le pack de textes locaux ne dit pas « 45 minutes » ni « 4 heures »", () => {
     const src = readFileSync("src/content/villes/journee-ia-locale.ts", "utf8");
     expect(src).not.toMatch(/45 minutes|formées 4 heures/);
+  });
+});
+
+describe("P1 — JSON-LD des pages DROM", () => {
+  it("aucune Offer ni montant dans le Service des 5 régions d'outre-mer", () => {
+    for (const r of REGIONS.filter((x) => estOutreMer(x.slug))) {
+      const noeuds = buildJourneeIaRegionJsonLd({
+        path: `/implantations/${r.slug}`,
+        titre: titreRegion(r),
+        description: descriptionRegion(r),
+        region: r,
+        filAriane: [{ name: "Accueil", href: "/" }],
+        speakable: ["#x"],
+        datePublished: "2026-05-08",
+        dateModified: "2026-12-17",
+      });
+      const json = JSON.stringify(noeuds);
+      expect(json, r.slug).not.toMatch(MONTANTS);
+      expect(json, r.slug).not.toContain('"offers"');
+      expect(json, r.slug).not.toContain(PRIX);
+    }
   });
 });
 
