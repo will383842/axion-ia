@@ -1,4 +1,4 @@
-"use client";
+"use client"; // use-client: zone de saisie JSON, boutons Aperçu / Appliquer et état local
 
 // Bloc repliable « Charger des retouches » (page Suivi des publications).
 // Remplace le texte en attente de fiches approuvées non publiées. Rien n'est publié.
