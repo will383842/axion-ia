@@ -17,6 +17,7 @@ import { AUCUN_APPEL, estAAppeler } from "@/lib/commercial-application/a-appeler
 import { validationParRendezVousActive } from "@/features/apporteurs-reseau/interrupteur-rendez-vous";
 import { idsRetires } from "@/features/apporteurs-reseau/retrait";
 import { prisma } from "@/lib/prisma";
+import { compteursATraiter, totalATraiter } from "./apporteurs-compteurs-a-traiter";
 
 export interface ApporteursNavCounts {
   presentations: number;
@@ -26,6 +27,8 @@ export interface ApporteursNavCounts {
   virements: number;
   /** Candidats à appeler (lot DS-20) : clé présente SEULEMENT console V10 allumée. */
   aAppeler?: number;
+  /** Total des files « À traiter » (lot IMP-17) : clé présente SEULEMENT console V10 allumée. */
+  aTraiter?: number;
 }
 
 export const APPORTEURS_NAV_VIDES: ApporteursNavCounts = {
@@ -62,8 +65,13 @@ export async function compterApporteursNav(
     virementsAFaire().catch(() => 0),
   ]);
   if (!consoleV10Active()) return { presentations, propositions, pieces, virements };
-  const aAppeler = await candidatsAAppeler(retires, maintenant).catch(() => 0);
-  return { presentations, propositions, pieces, virements, aAppeler };
+  const [aAppeler, aTraiter] = await Promise.all([
+    candidatsAAppeler(retires, maintenant).catch(() => 0),
+    compteursATraiter(maintenant)
+      .then(totalATraiter)
+      .catch(() => 0),
+  ]);
+  return { presentations, propositions, pieces, virements, aAppeler, aTraiter };
 }
 
 /**
