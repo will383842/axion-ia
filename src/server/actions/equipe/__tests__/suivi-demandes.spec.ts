@@ -13,6 +13,9 @@ const h = vi.hoisted(() => ({
   demande: vi.fn(),
   event: vi.fn(),
   presentation: vi.fn(),
+  reservation: vi.fn(),
+  clore: vi.fn(),
+  blocages: vi.fn(),
 }));
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -39,7 +42,12 @@ vi.mock("@/lib/prisma", () => ({
     teamMemberDemande: { findUnique: h.demande },
     teamMemberEvent: { create: h.event },
     presentationEntreprise: { updateMany: h.presentation },
+    presentationReservation: { findFirst: h.reservation },
+    apporteurBlocageDeclaration: { count: h.blocages },
   },
+}));
+vi.mock("@/features/apporteurs-reseau/reservation-presentation", () => ({
+  cloreReservationSansDroit: h.clore,
 }));
 
 import {
@@ -48,7 +56,7 @@ import {
   leverBlocageDemande,
   motifValide,
   rienASignalerDemande,
-} from "../suivi-demandes";
+} from "@/server/equipe/demandes/suivi-gestes";
 
 const ID = "11111111-1111-4111-8111-111111111111";
 const NOW = new Date("2026-12-17T10:00:00.000Z");
@@ -79,7 +87,10 @@ beforeEach(() => {
     siren: "123456789",
     affectationEmpreinteEmail: null,
     presentationId: "p1",
+    creeAt: new Date("2026-12-10T08:00:00.000Z"),
   });
+  h.reservation.mockResolvedValue(null);
+  h.blocages.mockResolvedValue(0);
 });
 
 describe("gestes super admin du suivi des gardes [L7]", () => {
@@ -172,6 +183,7 @@ describe("gestes super admin du suivi des gardes [L7]", () => {
         verification: "fausse_declaration",
       }),
     );
+    expect(h.clore).toHaveBeenCalledWith("p1", new Date("2026-12-10T08:00:00.000Z"));
     expect(h.presentation).toHaveBeenCalledWith({
       where: { id: "p1", statut: "reservee" },
       data: { statut: "terminee" },
@@ -183,6 +195,27 @@ describe("gestes super admin du suivi des gardes [L7]", () => {
         finAt: new Date(NOW.getTime() + 60 * 86_400_000),
       }),
     );
+  });
+
+  it("fausse déclaration : 6 mois si un rendez-vous a été pris", async () => {
+    h.reservation.mockResolvedValue({ rendezVousPrisAt: NOW, valideeAt: null });
+    await fausseDeclarationDemande(ID, MOTIF, NOW);
+    expect(h.creer).toHaveBeenCalledWith(
+      expect.objectContaining({ finAt: new Date(NOW.getTime() + 183 * 86_400_000) }),
+    );
+  });
+
+  it("dérogation : blocage non levé alors qu'il existe = erreur claire", async () => {
+    h.lever.mockResolvedValue(false);
+    h.blocages.mockResolvedValue(1);
+    const r = await derogerDemande(ID, MOTIF, NOW);
+    expect(r.ok).toBe(false);
+    expect(h.event).toHaveBeenCalled();
+  });
+
+  it("journal en échec : le geste échoue", async () => {
+    h.event.mockRejectedValueOnce(new Error("db"));
+    expect((await leverBlocageDemande(ID, MOTIF, NOW)).ok).toBe(false);
   });
 
   it("fausse déclaration : si l'état a bougé, rien n'est annulé", async () => {
@@ -223,6 +256,10 @@ describe("motif : 15 caractères, sans nom ni coordonnée [L7]", () => {
       ok: true,
       motif: "erreur de saisie côté équipe",
     });
+  });
+  it("accepte une date avec année", () => {
+    expect(motifValide("rendez-vous du 12/01/2027 14 h confirmé").ok).toBe(true);
+    expect(motifValide("rendez-vous du 12-01-2027 confirmé au dossier").ok).toBe(true);
   });
   it("accepte une date et un nombre court", () => {
     expect(motifValide("rendez-vous du 12/01 confirmé en 2 appels").ok).toBe(true);

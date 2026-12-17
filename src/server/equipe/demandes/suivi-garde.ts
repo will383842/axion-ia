@@ -60,7 +60,7 @@ export const LIBELLES_A_VENIR: Record<FiltreAVenir, string> = {
   rappel_1h: "Rappels 1 h avant",
   heure_limite: "Heures limites (24 h)",
   second_essai: "2es essais",
-  reservation_expire: "Réservations qui expirent (7 jours)",
+  reservation_expire: "Réservations qui expirent (7 jours, toutes règles)",
   blocage_fin: "Blocages qui se terminent (7 jours)",
   absence: "Absences",
 };
@@ -273,8 +273,10 @@ export async function lireSuiviEnCours(maintenant: Date, db: Db = prisma): Promi
       const etat = etatGardeDepuisLigne(d);
       const categorie = classer(etat, d, debutJour);
       if (!categorie) continue;
-      // Une demande déjà appelée par nous quitte « À appeler par nous » : elle n'a plus de geste.
-      if (categorie === "a_appeler" && d.rappelAxionAt !== null) continue;
+      // Une demande déjà appelée par nous quitte « À appeler par nous » et « Nous essayons aussi » : plus de geste.
+      if ((categorie === "a_appeler" || categorie === "essayons") && d.rappelAxionAt !== null) {
+        continue;
+      }
       const membre = id.membres.get(d.memberId);
       let avancement: number | null = null;
       let temps = "";
