@@ -66,6 +66,28 @@ exec "$@"`,
   );
 }
 
+/**
+ * Faux ps : `tuer_residus` du pas Passage tue (kill -9) TOUT processus du même uid apparu après son instantané.
+ * Sous vitest, les forks voisins sont du même uid : le vrai ps les livrait au kill -9 (« Worker exited
+ * unexpectedly », PR 3802). Le banc lance donc bash dans sa propre session (`setsid -w`) et ce ps ne rend
+ * que les processus de CETTE session (le résidu détaché du faux claude y reste). Fermé : appelé depuis la
+ * session de vitest (banc lancé sans `setsid`), il ne rend rien et sort en erreur.
+ */
+const VRAI_PS = execFileSync("bash", ["-c", "command -v ps"], { encoding: "utf8" }).trim();
+const SESSION_VITEST = readFileSync("/proc/self/stat", "utf8").split(") ")[1]!.split(" ")[3]!;
+function fauxPs(fichier: string) {
+  ecrireExec(
+    fichier,
+    `if [ "$#" = 4 ] && [ "$1" = "-u" ] && [ "$3" = "-o" ] && [ "$4" = "pid=" ]; then
+  s="$("${VRAI_PS}" -o sid= -p $$ | tr -d ' ')"
+  if [ -z "$s" ] || [ "$s" = "${SESSION_VITEST}" ]; then echo "faux ps : banc hors session propre" >&2; exit 1; fi
+  "${VRAI_PS}" -u "$2" -o pid=,sid= | awk -v s="$s" '$2 == s { print $1 }'
+  exit 0
+fi
+exec "${VRAI_PS}" "$@"`,
+  );
+}
+
 /** Banc du pas Passage : faux sudo, FAUX script de confinement (jamais le vrai), faux home de l'agent. */
 function bancConfinement(
   dossier: string,
@@ -79,6 +101,7 @@ function bancConfinement(
   const vu = path.join(dossier, "claude-env.txt");
   const confine = path.join(dossier, "faux-confine.sh");
   fauxSudo(path.join(bin, "sudo"), journal);
+  fauxPs(path.join(bin, "ps"));
   ecrireExec(
     confine,
     `echo "$*" >> "${journal}"
@@ -786,7 +809,7 @@ describe("étape Passage : dernier compte autorisé épuisé", () => {
         claude: `echo '{"type":"result","subtype":"error","is_error":true,"result":"credit balance is too low","total_cost_usd":0}'`,
       });
       writeFileSync(path.join(dossier, "reste-mois"), "100.0000");
-      const r = await execFileP("bash", ["-c", banc.corps("passage")], {
+      const r = await execFileP("setsid", ["-w", "bash", "-c", banc.corps("passage")], {
         cwd: racine,
         env: {
           ...process.env,
@@ -847,7 +870,10 @@ echo '{"type":"result","subtype":"success","is_error":false,"result":"x","total_
       const sorties = readFileSync(sortie, "utf8");
       let budget = "";
       if (!sorties.includes("plafond_mois=true")) {
-        await execFileP("bash", ["-c", banc.corps("passage")], { cwd: racine, env });
+        await execFileP("setsid", ["-w", "bash", "-c", banc.corps("passage")], {
+          cwd: racine,
+          env,
+        });
         budget = readFileSync(path.join(dossier, "budget-vu"), "utf8").trim();
       }
       let cout = "";
@@ -1008,7 +1034,7 @@ describe("P-autonomie-1 : l'agent tourne dans le même job, sans sudo, sans curl
       mkdirSync(home, { recursive: true });
       try {
         const corps = typeof construire === "string" ? construire : construire(dossier);
-        const r = await execFileP("bash", ["-c", corps], {
+        const r = await execFileP("setsid", ["-w", "bash", "-c", corps], {
           cwd: racine,
           env: {
             ...process.env,
@@ -1584,7 +1610,7 @@ describe("isolement complet de l'agent (PR 3802) : coût, résidus, étapes suiv
       try {
         const banc = bancConfinement(dossier, opts);
         writeFileSync(path.join(dossier, "reste-mois"), "100.0000");
-        const r = await execFileP("bash", ["-c", banc.corps("passage")], {
+        const r = await execFileP("setsid", ["-w", "bash", "-c", banc.corps("passage")], {
           cwd: racine,
           env: {
             ...process.env,
