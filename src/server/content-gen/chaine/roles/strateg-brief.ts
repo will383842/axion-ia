@@ -47,6 +47,7 @@ import {
   type Gabarit,
   type PageLue,
   type ProblemeTitre,
+  motsSignificatifs,
 } from "./structure-hn";
 
 export const NOTE_TERRAIN_MIN_CARACTERES = 40;
@@ -144,6 +145,11 @@ export interface ContextePlan365 {
   readonly liensInternes: ReadonlyArray<string>;
   /** Libellés de sources officielles à chercher (pas des pages lues). */
   readonly sourcesOfficielles: ReadonlyArray<string>;
+  /**
+   * Mot-clé SEO du plan : IMPOSÉ par le code. Il remplace `motCle` du stratège dans le brief (le
+   * modèle ne l'invente plus). Absent = ancien comportement.
+   */
+  readonly motCle?: string;
 }
 
 /**
@@ -243,6 +249,8 @@ export type ResultatStrateg =
       readonly structure: StructureBrief;
       /** Appel Journée IA : relecture humaine obligatoire (règle existante). */
       readonly relectureHumaineObligatoire: boolean;
+      /** Règles SEO non tenues : au journal, jamais un refus. */
+      readonly avertissements?: ReadonlyArray<string>;
     }
   | {
       readonly verdict: "pas_de_matiere";
@@ -290,6 +298,7 @@ const SYSTEM = [
   "Réserve dès le brief au moins 2 apports originaux distincts parmi : A exemple type étiqueté (jamais un client réel), B chiffre sourcé, C angle PME française (droit, obligations, calendrier), D donnée propre Axion-IA.com (seulement si fournie).",
   "Règles de marque :\n- " + REGLES_MARQUE_PROMPT,
   CONSIGNE_DONNEES,
+  "Mot-clé SEO : quand le bloc plan-mot-cle est fourni, il est IMPOSÉ (recopie-le tel quel dans motCle). Le plan doit le faire apparaître dans au moins un H2, et le H1 le porte ; la réponse directe qui ouvre l'article le contiendra, ce que le rédacteur recevra comme consigne. Fournis 3 à 7 requetesSecondaires (jamais plus de 7), distinctes du mot-clé, proches de l'intention.",
   'Réponds uniquement par un objet JSON (verdict "brief", "pas_d_angle" ou "intention_hors_article" ; champs intention, sousIntention, gabaritCible, motCle, h1, lecteur, angleUnique, lacunesConcurrents, pagesLues[{url,format}], questions[{question,origine,reference,principale}], faitsACollecter, planHn[{type,intitule,question,blocAttendu}], faqPrevue, apportsReserves[{type,description}], appelAction "diagnostic" ou "journee-ia" (identifiants internes : ne les écris jamais dans le texte, aucun titre, aucune phrase ne les reprend), liensInternes, cluster, requetesSecondaires, champSemantique, entites).',
 ].join("\n\n");
 
@@ -301,6 +310,7 @@ const norme = (s: string) =>
 
 function blocsPlan(c: ContextePlan365): string[] {
   const blocs: string[] = [];
+  if (c.motCle?.trim()) blocs.push(encadrerDonnees("plan-mot-cle", c.motCle.trim()));
   if (c.angle) blocs.push(encadrerDonnees("plan-angle-propose", c.angle));
   if (c.longueurCible !== null) {
     blocs.push(encadrerDonnees("plan-longueur-cible-mots", String(c.longueurCible)));
@@ -491,13 +501,25 @@ function valider(
     };
   }
 
-  const requis = [s.gabaritCible, s.motCle, s.h1, s.lecteur, s.angleUnique, s.planHn, s.questions];
+  const requis = [
+    s.gabaritCible,
+    e.contextePlan?.motCle?.trim() ? "impose" : s.motCle,
+    s.h1,
+    s.lecteur,
+    s.angleUnique,
+    s.planHn,
+    s.questions,
+  ];
   if (requis.some((v) => v === undefined)) {
     problemes.push("champs_manquants");
     return invalide("Brief incomplet : champs obligatoires absents.");
   }
   const gabarit = s.gabaritCible as Gabarit;
-  const motCle = s.motCle as string;
+  // Mot-clé du plan : imposé par le code. Les règles SEO qui en découlent sont des AVERTISSEMENTS :
+  // un brief refusé = un contenu payé abandonné.
+  const motCleImpose = e.contextePlan?.motCle?.trim() || null;
+  const motCle = motCleImpose ?? (s.motCle as string);
+  const avertissements: string[] = [];
   const h1 = s.h1 as string;
   const plan = s.planHn!;
 
@@ -577,7 +599,24 @@ function valider(
   }
 
   const titres: ProblemeTitre[] = verifierTitres({ h1, motCle, plan: planRemappe, gabarit });
-  problemes.push(...titres);
+  if (motCleImpose === null) problemes.push(...titres);
+  else {
+    // Mot-clé imposé : ces deux règles n'ont plus de fautif côté modèle, elles avertissent.
+    for (const t of titres) {
+      if (t === "h1_sans_mot_cle" || t === "motcle_exact_trop_present") avertissements.push(t);
+      else problemes.push(t);
+    }
+  }
+  const motsCle = new Set(motsSignificatifs(motCle));
+  if (
+    motsCle.size > 0 &&
+    !planRemappe.some((p) => motsSignificatifs(p.intitule).some((m) => motsCle.has(m)))
+  ) {
+    avertissements.push("motcle_absent_des_h2");
+  }
+  // Secondaires : 7 au plus gardés (le schéma en admet 20), moins de 3 = avertissement.
+  const secondaires = (s.requetesSecondaires ?? []).slice(0, 7);
+  if (secondaires.length < 3) avertissements.push("secondaires_insuffisants");
 
   // Apports originaux (B07), réservés dès le brief.
   const apports = (s.apportsReserves ?? []).filter(
@@ -614,7 +653,7 @@ function valider(
   const brief = briefSchema.safeParse({
     motCle,
     intention: intentionBrief,
-    requetesSecondaires: s.requetesSecondaires ?? [],
+    requetesSecondaires: secondaires,
     champSemantique: s.champSemantique ?? [],
     entites: s.entites ?? [],
     questions: gardees,
@@ -665,5 +704,6 @@ function valider(
     brief: brief.data,
     structure,
     relectureHumaineObligatoire: appelAction === "journee-ia",
+    ...(avertissements.length > 0 ? { avertissements: [...new Set(avertissements)] } : {}),
   };
 }

@@ -181,6 +181,33 @@ describe("lancerContenu : pages réelles du site (lot 6)", () => {
   });
 });
 
+describe("lancerContenu : contrôle SEO (avertir seulement)", () => {
+  it("un constat « corriger » est journalisé, sans réécriture ni abandon", async () => {
+    const { p, journal, deposes } = ports(async () => porteOk);
+    const controlerSeo = vi.fn(() => [
+      { code: "mot_cle_absent_h2", niveau: "corriger" as const, detail: "absent des H2" },
+    ]);
+    const r = await lancerContenu(besoin, { ...p, controlerSeo });
+    expect(controlerSeo).toHaveBeenCalledTimes(1);
+    expect(controlerSeo).toHaveBeenCalledWith(expect.objectContaining({ motCle: "kw" }));
+    expect(r.issue).toBe("a_relire");
+    expect(redigerArticle).toHaveBeenCalledTimes(1);
+    expect(journal.filter((e) => e === "edite")).toHaveLength(2);
+    expect(deposes).toHaveLength(1);
+  });
+
+  it("un contrôle SEO qui lève ne coûte pas le contenu", async () => {
+    const { p } = ports(async () => porteOk);
+    const r = await lancerContenu(besoin, {
+      ...p,
+      controlerSeo: () => {
+        throw new Error("boum");
+      },
+    });
+    expect(r.issue).toBe("a_relire");
+  });
+});
+
 describe("lancerContenu : abandons", () => {
   it("pas de matière : abandon classé, refus enregistré, rien d'autre n'est appelé", async () => {
     vi.mocked(strategeBrief).mockResolvedValue({

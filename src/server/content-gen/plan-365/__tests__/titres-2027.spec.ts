@@ -23,6 +23,61 @@ import type { SujetPlan365 } from "../types";
 const racine = join(__dirname, "../../../../..");
 const csv = readFileSync(join(racine, "docs/contenu/titres-2027-priorite.csv"), "utf8");
 
+// Même règle que `motsSignificatifs` des rôles (3 lettres ou plus, racine sans s/x final), recopiée
+// ici : les rôles de la chaîne ne s'importent pas hors de la chaîne (contrat-roles.spec.ts).
+const MOTS_VIDES = new Set([
+  "les",
+  "des",
+  "une",
+  "aux",
+  "que",
+  "qui",
+  "pour",
+  "par",
+  "sur",
+  "dans",
+  "avec",
+  "est",
+  "son",
+  "ses",
+  "mes",
+  "nos",
+  "vos",
+  "leur",
+  "leurs",
+  "sans",
+  "sous",
+  "comment",
+  "quel",
+  "quels",
+  "quelle",
+  "quelles",
+  "faut",
+  "tout",
+  "tous",
+  "cette",
+  "ces",
+  "pas",
+  "plus",
+  "peut",
+  "entre",
+  "vers",
+  "chez",
+  "mon",
+  "ton",
+  "ma",
+  "ta",
+]);
+const motsDe = (t: string): string[] =>
+  t
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s-]/gu, " ")
+    .split(/\s+/)
+    .filter((m) => (m.length >= 3 || m === "ia") && !MOTS_VIDES.has(m))
+    .map((m) => (m.length > 3 ? m.replace(/[sx]$/, "") : m));
+
 describe("liste prioritaire 2027 — données de cadrage (lot 5)", () => {
   const SECTEURS = new Set(CLIENT_SECTOR_SLUGS as readonly string[]);
   const sujets = TITRES_2027_PRIORITE;
@@ -35,6 +90,16 @@ describe("liste prioritaire 2027 — données de cadrage (lot 5)", () => {
       expect(s.motCle.length, s.id).toBeLessThanOrEqual(60);
       expect(s.motCle.trim().toLowerCase(), s.id).not.toBe(s.question.trim().toLowerCase());
     }
+  });
+
+  it("chaque titre porte un mot significatif de son motCle (sinon h1_sans_mot_cle)", () => {
+    const fautifs = sujets
+      .filter((s) => {
+        const cle = new Set(motsDe(s.motCle));
+        return !motsDe(s.question).some((m) => cle.has(m));
+      })
+      .map((s) => `${s.id} « ${s.question} » / « ${s.motCle} »`);
+    expect(fautifs).toEqual([]);
   });
 
   it("motCle unique sur tout le plan complet (365 + 202)", () => {

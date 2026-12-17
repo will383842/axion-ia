@@ -54,6 +54,7 @@ describe("besoinDepuisSujetPlan365", () => {
       longueurCible: 1500,
       liensInternes: ["/fr/implementation/processus", "/fr/glossaire/assistant-ia"],
       sourcesOfficielles: ["Baromètre France Num 2026 (DGE)"],
+      motCle: sujet().motCle,
     });
   });
 
@@ -67,6 +68,7 @@ describe("besoinDepuisSujetPlan365", () => {
       longueurCible: null,
       liensInternes: [],
       sourcesOfficielles: [],
+      motCle: sujet().motCle,
     });
   });
 

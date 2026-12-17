@@ -71,6 +71,7 @@ export function contextePlanDepuisSujet(sujet: SujetPlan365): ContextePlan365 {
     longueurCible: typeof sujet.longueurCible === "number" ? sujet.longueurCible : null,
     liensInternes: liensInternesDuPlan(sujet),
     sourcesOfficielles: [...(sujet.sourcesOfficielles ?? [])],
+    ...(sujet.motCle?.trim() ? { motCle: sujet.motCle.trim() } : {}),
   };
 }
 
