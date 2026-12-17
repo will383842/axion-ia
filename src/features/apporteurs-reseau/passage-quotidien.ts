@@ -53,6 +53,7 @@ import {
 } from "./attribution-annonce";
 import { etapeAAppeler } from "./a-appeler-passage";
 import { alerteInterne } from "./alerte-interne";
+import { blocageCouvrantCommande } from "./blocage-declaration";
 import { avertirDemandesExpirees } from "./changement-iban";
 import {
   alerterAnnulationsNonQualifiees,
@@ -1583,6 +1584,21 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
       )
     ) {
       await alerterDeuxApporteurs(commande.factureCleId, siren, maintenant);
+      continue;
+    }
+    // Régime « garde » (plan § 7.2) : pendant un blocage actif de cet apporteur sur cette entreprise,
+    // AUCUNE commission (ni part de parrain : pas de commission, pas de part) et jamais de ligne à 0 €
+    // écrite en silence : une alerte unique, Williams tranche (dérogation si besoin).
+    if (await blocageCouvrantCommande(p.apporteurId, siren, signeeAt)) {
+      await alerteInterne({
+        jobId: `apporteur-commission-bloquee-${commande.factureCleId}-${p.apporteurId}`,
+        code: "apporteur_commission_bloquee",
+        titre: "Commande payée pendant un blocage : aucune commission créée",
+        message: `Une commande payée de l'entreprise SIREN ${siren} a été passée pendant le blocage de l'apporteur sur cette entreprise. Aucune commission n'a été créée. Si c'est une erreur, la dérogation se fait dans la console (Apporteurs › Demandes).`,
+        cibleType: "FactureFormation",
+        cibleId: commande.factureCleId,
+        maintenant,
+      });
       continue;
     }
     const base = {
