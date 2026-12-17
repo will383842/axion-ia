@@ -1605,7 +1605,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     jourCible: "2026-12-01",
     id: "C587",
     question: "Pourquoi mon atelier perd-il autant de temps entre deux séries ?",
-    motCle: "temps perdu entre deux séries",
+    motCle: "attente entre deux séries",
     intention: "information",
     modele: "guide",
     cta: "diagnostic",
