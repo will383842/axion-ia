@@ -26,12 +26,7 @@ import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
-import {
-  CONDITION_GARANTIE,
-  REGLE_REMBOURSEMENT,
-  SEUIL_REMBOURSEMENT_EUR,
-} from "@/content/journee-ia-commun";
-import { formatAmount } from "@/content/pricing";
+import { CONDITION_GARANTIE, REGLE_REMBOURSEMENT } from "@/content/journee-ia-commun";
 
 import {
   APPEL_FINAL,
@@ -62,9 +57,6 @@ const ICONES: Record<IconePrestation, ReactNode> = {
   "mise-en-place": <Workflow aria-hidden="true" focusable="false" />,
   "sites-web": <Globe aria-hidden="true" focusable="false" />,
 };
-
-/** « 10 000 € HT » : le seuil de la règle, calculé (jamais tapé). */
-const SEUIL_HT = `${formatAmount(SEUIL_REMBOURSEMENT_EUR, "fr", { compact: true })}`;
 
 export function CorpsTarifs2027() {
   return (
@@ -123,7 +115,7 @@ export function CorpsTarifs2027() {
         </ul>
         <p className="tar-note">{NOTE_HT}</p>
         <p className="tar-note tar-regle">
-          <strong>La règle des {SEUIL_HT} HT.</strong> {REGLE_REMBOURSEMENT.phrase}{" "}
+          <strong>La règle de remboursement.</strong> {REGLE_REMBOURSEMENT.phrase}{" "}
           {CONDITION_GARANTIE}{" "}
           <Link href={`/fr${LIEN_CGV.href}`} prefetch={false}>
             {LIEN_CGV.texte}
