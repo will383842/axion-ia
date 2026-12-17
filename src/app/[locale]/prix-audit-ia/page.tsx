@@ -19,6 +19,7 @@ import { JsonLd } from "@/components/marketing/JsonLd";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { lienDiagnostic, remplacerJetons } from "@/content/journee-ia-commun";
 import { buildProductMetadata } from "@/lib/seo";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 import {
   DATE_MISE_A_JOUR_PRIX_AUDIT_IA,
@@ -43,6 +44,11 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle("prix-audit-ia", locale)) {
+    const { metaPrixAuditIa2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("prix-audit-ia", await metaPrixAuditIa2027());
+  }
   return buildProductMetadata({
     locale,
     path: PATH,
@@ -63,6 +69,12 @@ export default async function PrixAuditIaPage({ params }: Props) {
   if (!hasLocale(routing.locales, locale)) notFound();
   if (locale !== "fr") permanentRedirect(`/fr${PATH}`);
   setRequestLocale(locale);
+
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
+  if (await pageNouvelle("prix-audit-ia", locale)) {
+    const { CorpsPrixAuditIa2027 } = await import("./_v2027/Corps");
+    return <CorpsPrixAuditIa2027 />;
+  }
 
   const [serviceJsonLd, webPageJsonLd, faqJsonLd] = jsonLdPrixAuditIa();
   const dateMaj = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "UTC" }).format(

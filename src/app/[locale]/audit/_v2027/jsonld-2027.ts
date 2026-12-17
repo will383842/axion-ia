@@ -1,0 +1,77 @@
+/**
+ * Données structurées d'Audit IA v2027. Le BreadcrumbList est émis par `FilAriane`, le FAQPage par `Faq` (même liste
+ * que le texte visible). `Organization`, `WebSite` et `Person` restent au layout. Ni `Offer`, ni `AggregateRating`, ni
+ * `HowTo` : les audits sont sur devis, aucun avis, la section visible « Comment ça se passe » reste du texte.
+ */
+import { SITE_EDITORIAL_DATE, SITE_URL } from "@/lib/seo";
+import {
+  buildCollectionPageJsonLd,
+  buildItemListJsonLd,
+  buildServiceJsonLd,
+  buildWebPageJsonLd,
+} from "@/lib/seo";
+
+import { CHEMIN_HUB, DATE_MAJ_ISO, HUB, NIVEAUX, type CleNiveau } from "./contenu-2027";
+
+const ORGANIZATION_ID = `${SITE_URL}/#organization`;
+const SPEAKABLE = { selectors: ["#hero-heading", "[data-en-bref]"] };
+const ZONE = [{ type: "Country", name: "France" }] as const;
+
+export function jsonLdAuditHub2027() {
+  const webPage = buildCollectionPageJsonLd({
+    locale: "fr",
+    path: CHEMIN_HUB,
+    name: "Audit IA en entreprise : où gagner du temps",
+    description: HUB.descriptionMeta,
+    datePublished: SITE_EDITORIAL_DATE,
+    dateModified: DATE_MAJ_ISO,
+    speakable: SPEAKABLE,
+  });
+  const service = buildServiceJsonLd({
+    locale: "fr",
+    path: CHEMIN_HUB,
+    name: "Audit IA en entreprise",
+    description:
+      "Audit IA en entreprise, partout en France : repérage des tâches que l’IA peut prendre, classement par rentabilité, plan chiffré en heures et en euros. Trois niveaux (service, plusieurs services, ETI et grands groupes), sur devis écrit.",
+    serviceType: "Audit IA",
+    dateModified: DATE_MAJ_ISO,
+    areasServed: [...ZONE],
+    providerId: ORGANIZATION_ID,
+  });
+  const liste = buildItemListJsonLd({
+    locale: "fr",
+    path: CHEMIN_HUB,
+    name: "Les trois niveaux d’audit IA",
+    items: HUB.niveaux.cartes.map((c, i) => ({
+      position: i + 1,
+      name: c.nom,
+      url: `${SITE_URL}${c.href}`,
+      description: c.texte,
+    })),
+  });
+  return [webPage, service, liste] as const;
+}
+
+export function jsonLdAuditNiveau2027(cle: CleNiveau) {
+  const n = NIVEAUX[cle];
+  const webPage = buildWebPageJsonLd({
+    locale: "fr",
+    path: n.chemin,
+    name: `${n.h1.avant}${n.h1.accent}${n.h1.apres}`,
+    description: n.descriptionMeta,
+    datePublished: SITE_EDITORIAL_DATE,
+    dateModified: DATE_MAJ_ISO,
+    speakable: SPEAKABLE,
+  });
+  const service = buildServiceJsonLd({
+    locale: "fr",
+    path: n.chemin,
+    name: n.nomCourt,
+    description: n.serviceDescription,
+    serviceType: n.serviceType,
+    dateModified: DATE_MAJ_ISO,
+    areasServed: [...ZONE],
+    providerId: ORGANIZATION_ID,
+  });
+  return [webPage, service] as const;
+}
