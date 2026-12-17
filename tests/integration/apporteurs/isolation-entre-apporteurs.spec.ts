@@ -210,7 +210,11 @@ const INTERRUPTEURS = [
 ] as const;
 
 /** Interrupteurs d'équipe (table `site_settings`) à allumer pour que « Ma page » et les rappels s'ouvrent. */
-const CLES_EQUIPE_ALLUMEES = ["equipe.ma_page_v2", "equipe.fenetre_rappel"] as const;
+const CLES_EQUIPE_ALLUMEES = [
+  "equipe.ma_page_v2",
+  "equipe.fenetre_rappel",
+  "equipe.indisponibilites",
+] as const;
 
 /** Instant figé des cas d'expiration : 70 jours après le dernier envoi (1er octobre 2026). */
 const MAINTENANT_FIGE = new Date("2026-12-10T10:00:00.000Z");
@@ -1179,6 +1183,12 @@ const PAGES: PageDef[] = [
     neutre: "404",
   },
   {
+    nom: "absences",
+    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/absences/page") as never,
+    temoin: "rend",
+    neutre: "404",
+  },
+  {
     nom: "outils",
     charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/outils/page") as never,
     temoin: "rend",
@@ -1817,6 +1827,44 @@ const ACTIONS: Action[] = [
     },
     attendu: (i) => expect(i).toBe("undefined"),
     ecrit: true,
+  },
+  // ── demandes/garde-actions.ts et absences/actions.ts (lot L6) ──────────────
+  {
+    // Régime « garde » éteint dans ce banc : le témoin passe le contrôle du lien, rien n'est écrit.
+    nom: "formulaireGarde",
+    famille: "signe",
+    appel: async (c, donnees) => {
+      const { formulaireGarde } = await import(`${D}/demandes/garde-actions`);
+      return formulaireGarde(
+        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId!, choix: "joint" }),
+      );
+    },
+    attendu: (i) => expect(i).toBe("undefined"),
+    ecrit: false,
+  },
+  {
+    nom: "formulaireAbsence",
+    famille: "signe",
+    appel: async (c) => {
+      const { formulaireAbsence } = await import(`${D}/absences/actions`);
+      return formulaireAbsence(
+        formulaire({ id: c.id, jeton: c.jeton, debut: "2027-01-04", fin: "2027-01-15" }),
+      );
+    },
+    attendu: (i) => expect(i).toBe("undefined"),
+    ecrit: true,
+  },
+  {
+    nom: "formulaireAnnulerAbsence",
+    famille: "signe",
+    appel: async (c) => {
+      const { formulaireAnnulerAbsence } = await import(`${D}/absences/actions`);
+      return formulaireAnnulerAbsence(
+        formulaire({ id: c.id, jeton: c.jeton, absenceId: randomUUID() }),
+      );
+    },
+    attendu: (i) => expect(i).toBe("undefined"),
+    ecrit: false,
   },
   // ── ma-page/actions.ts ─────────────────────────────────────────────────────
   {

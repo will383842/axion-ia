@@ -28,7 +28,7 @@ import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupte
 
 import { TEXTES_GARDE as T } from "./textes-garde";
 
-export type ResultatGarde = { ok: true } | { ok: false; message: string };
+type ResultatGarde = { ok: true } | { ok: false; message: string };
 
 const LIMITE = {
   limit: 30,
@@ -53,7 +53,7 @@ const texte = (fd: FormData, nom: string, max: number): string => {
   return typeof v === "string" ? v.trim().slice(0, max) : "";
 };
 
-export async function cliquerGardeAction(fd: FormData): Promise<ResultatGarde> {
+async function cliquerGardeAction(fd: FormData): Promise<ResultatGarde> {
   try {
     if (!(await debitAutorise())) return refus(T.refus);
     const dossier = await lireDossierParLien(texte(fd, "id", 100), texte(fd, "jeton", 100));

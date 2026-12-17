@@ -28,8 +28,7 @@ vi.mock("@/server/equipe/demandes/garde-repository", () => ({
   changerEtatGarde: h.changer,
 }));
 
-import { cliquerGardeAction } from "../garde-actions";
-import { TEXTES_GARDE } from "../textes-garde";
+import { formulaireGarde } from "../garde-actions";
 
 const ID = "11111111-1111-4111-8111-111111111111";
 const fd = (choix: string) => {
@@ -46,7 +45,7 @@ const gardee = (finMs: number) => ({
   gardeJusquAt: new Date(Date.now() + finMs),
 });
 
-describe("cliquerGardeAction", () => {
+describe("formulaireGarde", () => {
   beforeEach(() => {
     h.allume = true;
     h.propre = true;
@@ -55,11 +54,11 @@ describe("cliquerGardeAction", () => {
   });
   it("interrupteur éteint : rien n'est écrit", async () => {
     h.allume = false;
-    expect((await cliquerGardeAction(fd("joint"))).ok).toBe(false);
+    await formulaireGarde(fd("joint"));
     expect(h.changer).not.toHaveBeenCalled();
   });
   it("« Je l'ai eu » avant l'heure : RESERVEE", async () => {
-    expect((await cliquerGardeAction(fd("joint"))).ok).toBe(true);
+    await formulaireGarde(fd("joint"));
     expect(h.changer).toHaveBeenCalledWith(
       ID,
       "RESERVEE",
@@ -67,7 +66,7 @@ describe("cliquerGardeAction", () => {
     );
   });
   it("message laissé : RESERVEE_MESSAGE avec second essai", async () => {
-    await cliquerGardeAction(fd("message_laisse"));
+    await formulaireGarde(fd("message_laisse"));
     expect(h.changer).toHaveBeenCalledWith(
       ID,
       "RESERVEE_MESSAGE",
@@ -79,16 +78,16 @@ describe("cliquerGardeAction", () => {
   });
   it("après l'heure : refusé côté serveur, message dédié", async () => {
     h.ligne = gardee(-1000);
-    const r = await cliquerGardeAction(fd("joint"));
-    expect(r).toEqual({ ok: false, message: TEXTES_GARDE.heurePasseeRefus });
+    await formulaireGarde(fd("joint"));
     expect(h.changer).not.toHaveBeenCalled();
   });
   it("demande d'un autre apporteur : refusé", async () => {
     h.propre = false;
-    expect((await cliquerGardeAction(fd("joint"))).ok).toBe(false);
+    await formulaireGarde(fd("joint"));
     expect(h.changer).not.toHaveBeenCalled();
   });
   it("choix inconnu : refusé", async () => {
-    expect((await cliquerGardeAction(fd("autre"))).ok).toBe(false);
+    await formulaireGarde(fd("autre"));
+    expect(h.changer).not.toHaveBeenCalled();
   });
 });

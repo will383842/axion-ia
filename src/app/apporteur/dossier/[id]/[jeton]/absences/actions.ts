@@ -48,7 +48,7 @@ async function dossierAutorise(fd: FormData) {
   return dossier;
 }
 
-export async function enregistrerAbsenceAction(fd: FormData): Promise<boolean> {
+async function enregistrerAbsenceAction(fd: FormData): Promise<boolean> {
   try {
     const dossier = await dossierAutorise(fd);
     if (!dossier) return false;
@@ -60,7 +60,7 @@ export async function enregistrerAbsenceAction(fd: FormData): Promise<boolean> {
   }
 }
 
-export async function annulerAbsenceAction(fd: FormData): Promise<boolean> {
+async function annulerAbsenceAction(fd: FormData): Promise<boolean> {
   try {
     const dossier = await dossierAutorise(fd);
     const id = texte(fd, "absenceId", 40);
