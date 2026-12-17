@@ -109,6 +109,12 @@ export type ActeEngageant =
    */
   | "rouvrir_dossier"
   /**
+   * IMP-42 : allumer ou éteindre un interrupteur `equipe.*` du réseau d'apporteurs depuis la console.
+   * Certains font partir des e-mails aux apporteurs ou ouvrent un droit à commission : rôle le plus
+   * élevé seulement (super administrateur).
+   */
+  | "piloter_interrupteurs_apporteurs"
+  /**
    * Changer l'état d'un interrupteur `qualiopi.<lot>.actif` (écran « Interrupteurs
    * Qualiopi »).
    *
@@ -351,6 +357,7 @@ export const HABILITATIONS: Readonly<Record<ActeEngageant, ReadonlyArray<RoleAdm
   revoquer_signature: ["super_admin", "admin"],
   rouvrir_dossier: ["super_admin", "admin"],
   piloter_interrupteurs: ["super_admin", "admin"],
+  piloter_interrupteurs_apporteurs: ["super_admin"],
   ecrire_email_manuel: ["super_admin", "admin"],
   // Règle du dirigeant : rôle le plus élevé. `admin` n'y figure PAS, volontairement.
   valider_changement_iban: ["super_admin"],
@@ -397,6 +404,9 @@ export const MOTIF_REFUS: Readonly<Record<ActeEngageant, string>> = {
   piloter_interrupteurs:
     "Changer un interrupteur Qualiopi peut faire partir des e-mails à de vrais clients : " +
     "acte réservé à la direction (administrateur). Demandez-lui de faire la bascule.",
+  piloter_interrupteurs_apporteurs:
+    "Changer un interrupteur du réseau d'apporteurs peut faire partir des e-mails aux apporteurs ou ouvrir un droit à commission : " +
+    "acte réservé au rôle le plus élevé (super administrateur).",
   ecrire_email_manuel:
     "Écrire un e-mail à la main le fait partir au nom du fondateur et engage l'organisme : " +
     "acte réservé à la direction (administrateur).",
