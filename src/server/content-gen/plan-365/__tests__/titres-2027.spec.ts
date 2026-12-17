@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { construire } from "../../../../../scripts/contenu/titres-2027-vers-ts.mjs";
+import { construire, pageExiste } from "../../../../../scripts/contenu/titres-2027-vers-ts.mjs";
 import { PLAN_365 } from "../donnees";
 import { PLAN_COMPLET } from "../plan-complet";
 import {
@@ -11,6 +11,7 @@ import {
   type PortsPlan365,
   SUJETS_PLAN_PAR_JOUR,
 } from "../plan-365";
+import { CLIENT_SECTOR_SLUGS } from "../../../../content/sectors";
 import { TITRES_2027_PRIORITE } from "../titres-2027-donnees";
 import { construireVuePlan365 } from "../vue-console";
 import type { SujetPlan365 } from "../types";
@@ -18,13 +19,109 @@ import type { SujetPlan365 } from "../types";
 const racine = join(__dirname, "../../../../..");
 const csv = readFileSync(join(racine, "docs/contenu/titres-2027-priorite.csv"), "utf8");
 
+describe("liste prioritaire 2027 — données de cadrage (lot 5)", () => {
+  const SECTEURS = new Set(CLIENT_SECTOR_SLUGS as readonly string[]);
+  const sujets = TITRES_2027_PRIORITE;
+
+  it("motCle : 2 à 6 mots, 60 caractères au plus, jamais égal au titre", () => {
+    for (const s of sujets) {
+      const mots = s.motCle.trim().split(/\s+/).length;
+      expect(mots, `${s.id} « ${s.motCle} »`).toBeGreaterThanOrEqual(2);
+      expect(mots, `${s.id} « ${s.motCle} »`).toBeLessThanOrEqual(6);
+      expect(s.motCle.length, s.id).toBeLessThanOrEqual(60);
+      expect(s.motCle.trim().toLowerCase(), s.id).not.toBe(s.question.trim().toLowerCase());
+    }
+  });
+
+  it("motCle unique sur tout le plan complet (365 + 202)", () => {
+    const vus = new Map<string, string>();
+    for (const s of PLAN_COMPLET) {
+      const cle = s.motCle.trim().toLowerCase();
+      expect(vus.has(cle), `${s.id} reprend le motCle de ${vus.get(cle)} : « ${s.motCle} »`).toBe(
+        false,
+      );
+      vus.set(cle, s.id);
+    }
+  });
+
+  it("secteur : un slug de src/content/sectors.ts, ou vide (transversal)", () => {
+    for (const s of sujets) {
+      if (s.secteurSlug !== null) expect(SECTEURS.has(s.secteurSlug), s.id).toBe(true);
+    }
+  });
+
+  it("liens : 2 à 4 chemins /fr/…, jamais /appel, /en ni le blog, vers une page du code", () => {
+    for (const s of sujets) {
+      const liens = s.liensInternes ?? [];
+      expect(liens.length, s.id).toBeGreaterThanOrEqual(2);
+      expect(liens.length, s.id).toBeLessThanOrEqual(4);
+      expect(new Set(liens).size, `${s.id} : doublon`).toBe(liens.length);
+      for (const l of liens) {
+        expect(l, s.id).toMatch(/^\/fr\/[a-z0-9][a-z0-9/_-]*$/);
+        expect(l, s.id).not.toMatch(/\/appel(\/|$)|^\/en(\/|$)|^\/fr\/blog(\/|$)/);
+        expect(pageExiste(l), `${s.id} : ${l} n'existe pas`).toBe(true);
+      }
+    }
+  });
+
+  it("angle : une phrase, au vouvoiement, sans promesse de résultat ni montant", () => {
+    const promesse =
+      /\b(garanti(?:t|r|ssons|ssez)|résultats? garantis?|sans risque|doubl\w+ (?:votre|vos)|multipli\w+|x ?\d|\d+ ?%|taux de réussite)\b|\d+ ?(?:€|euros?|k€)/i;
+    for (const s of sujets) {
+      const a = s.angle ?? "";
+      expect(a.trim().length, s.id).toBeGreaterThan(20);
+      expect(a, s.id).not.toMatch(/(?<![\p{L}])(tu|ton|ta|tes|toi)(?![\p{L}])/iu);
+      if (s.id === "C496" || s.id === "C497") continue; // dit « ne jamais … taux de réussite » : contrôlé ci-dessous
+      expect(a, s.id).not.toMatch(promesse);
+      expect(a, s.id).not.toMatch(/\bgagn\w+/i);
+    }
+  });
+
+  it("C496 et C497 : informer, jamais gagner ni taux de réussite ; sources BOAMP et profils d'acheteur", () => {
+    for (const id of ["C496", "C497"]) {
+      const s = sujets.find((x) => x.id === id)!;
+      expect(s.angle).toMatch(/^Informer/);
+      expect(s.angle).toMatch(/l'IA prépare, vous validez/);
+      expect(s.angle).toMatch(/ne jamais présenter l'IA comme un moyen de gagner/);
+      expect((s.sourcesOfficielles ?? []).join(" ")).toMatch(/BOAMP/);
+      expect((s.sourcesOfficielles ?? []).join(" ")).toMatch(/Profils d'acheteur/);
+    }
+    // aucun autre sujet n'annonce de sources officielles
+    expect(sujets.filter((s) => s.sourcesOfficielles).map((s) => s.id)).toEqual(["C496", "C497"]);
+  });
+
+  it("aucun registre presse (ni aucun registre) : le champ est vide pour les 202 titres", () => {
+    for (const s of sujets)
+      expect(s as unknown as Record<string, unknown>, s.id).not.toHaveProperty("registre");
+    for (const ligne of csv.split("\n").slice(1).filter(Boolean)) {
+      const cols = ligne.split(";");
+      expect(cols, ligne).toHaveLength(10);
+      expect(cols[9], cols[0]).toBe("");
+    }
+  });
+
+  it("aucun montant dans les colonnes de cadrage", () => {
+    for (const s of sujets) {
+      const texte = [s.motCle, s.angle ?? "", ...(s.liensInternes ?? [])].join(" ");
+      expect(texte, s.id).not.toMatch(/€|\bHT\b|\bTTC\b|\d+\s?(?:euros?|k€)/i);
+    }
+  });
+
+  it("le titre ne bouge pas : même question que celle du CSV d'origine", () => {
+    expect(sujets.map((s) => s.question)).toEqual(construire(csv).map((s) => s.question));
+  });
+});
+
 describe("liste prioritaire 2027 — données", () => {
   it("est synchrone avec le CSV (rougit si le CSV change sans `pnpm contenu:titres-2027`)", () => {
     expect(TITRES_2027_PRIORITE).toEqual(construire(csv));
   });
 
-  it("n'expose que cinq colonnes utiles au générateur, rien d'interne", () => {
-    expect(csv.split("\n")[0]).toBe("identifiant;titre;intention;type;ordre");
+  // En-tête élargi EXPRÈS au lot 5 de la chaîne : cinq colonnes de plus (motCle, secteur, angle, liens, registre).
+  it("n'expose que dix colonnes utiles au générateur, rien d'interne", () => {
+    expect(csv.split("\n")[0]).toBe(
+      "identifiant;titre;intention;type;ordre;motCle;secteur;angle;liens;registre",
+    );
     expect(csv).not.toMatch(/€|\bHT\b|\bTTC\b|budget interne|volume non mesuré|hypothèse/i);
     expect(csv).not.toMatch(/axion-plans-prive/);
   });
