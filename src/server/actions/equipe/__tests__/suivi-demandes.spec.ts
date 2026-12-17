@@ -1,0 +1,230 @@
+/**
+ * @vitest-environment node
+ */
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const h = vi.hoisted(() => ({
+  role: "super_admin" as "super_admin" | "admin" | null,
+  actif: true,
+  lire: vi.fn(),
+  changer: vi.fn(),
+  lever: vi.fn(),
+  creer: vi.fn(),
+  demande: vi.fn(),
+  event: vi.fn(),
+  presentation: vi.fn(),
+}));
+
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
+vi.mock("@/server/equipe-garde", () => ({
+  exigerAdministrateur: async () => {
+    if (!h.role) throw new Error("unauthorized");
+    return { userId: "adm-1", role: h.role };
+  },
+}));
+vi.mock("@/server/equipe/interrupteurs", () => ({
+  CLES_EQUIPE: { gardeDemandes: "equipe.garde_demandes" },
+  interrupteurEquipeActif: async () => h.actif,
+}));
+vi.mock("@/server/equipe/demandes/garde-repository", async (orig) => ({
+  ...(await orig<typeof import("@/server/equipe/demandes/garde-repository")>()),
+  lireGarde: h.lire,
+  changerEtatGarde: h.changer,
+  leverBlocage: h.lever,
+  creerBlocage: h.creer,
+}));
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    teamMemberDemande: { findUnique: h.demande },
+    teamMemberEvent: { create: h.event },
+    presentationEntreprise: { updateMany: h.presentation },
+  },
+}));
+
+import {
+  derogerDemande,
+  fausseDeclarationDemande,
+  leverBlocageDemande,
+  motifValide,
+  rienASignalerDemande,
+} from "../suivi-demandes";
+
+const ID = "11111111-1111-4111-8111-111111111111";
+const NOW = new Date("2026-12-17T10:00:00.000Z");
+const MOTIF = "erreur de saisie côté équipe, vérifié au dossier";
+
+const GESTES = [
+  ["dérogation", () => derogerDemande(ID, MOTIF, NOW)],
+  ["rien à signaler", () => rienASignalerDemande(ID, MOTIF, NOW)],
+  ["fausse déclaration", () => fausseDeclarationDemande(ID, MOTIF, NOW)],
+  ["lever le blocage", () => leverBlocageDemande(ID, MOTIF, NOW)],
+] as const;
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  h.role = "super_admin";
+  h.actif = true;
+  h.lire.mockResolvedValue({
+    etat: "REPRISE",
+    repriseAt: new Date("2026-12-16T10:00:00.000Z"),
+    regime: "garde_v3",
+  });
+  h.changer.mockResolvedValue({ ok: true, etat: "RESERVEE" });
+  h.lever.mockResolvedValue(true);
+  h.creer.mockResolvedValue({ ok: true, cree: true });
+  h.demande.mockResolvedValue({
+    memberId: "m1",
+    apporteurId: "a1",
+    siren: "123456789",
+    affectationEmpreinteEmail: null,
+    presentationId: "p1",
+  });
+});
+
+describe("gestes super admin du suivi des gardes [L7]", () => {
+  it.each(GESTES)(
+    "%s : un administrateur simple est refusé, sans aucune lecture ni écriture",
+    async (_n, geste) => {
+      h.role = "admin";
+      const r = await geste();
+      expect(r.ok).toBe(false);
+      expect(h.lire).not.toHaveBeenCalled();
+      expect(h.changer).not.toHaveBeenCalled();
+      expect(h.lever).not.toHaveBeenCalled();
+      expect(h.event).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(GESTES)("%s : sans session, refusé", async (_n, geste) => {
+    h.role = null;
+    expect((await geste()).ok).toBe(false);
+    expect(h.changer).not.toHaveBeenCalled();
+  });
+
+  it.each(GESTES)("%s : interrupteur éteint, refusé avant toute écriture", async (_n, geste) => {
+    h.actif = false;
+    const r = await geste();
+    expect(r.ok).toBe(false);
+    expect(h.changer).not.toHaveBeenCalled();
+    expect(h.lever).not.toHaveBeenCalled();
+  });
+
+  it("dérogation : change l'état, lève le blocage, journalise sans nom", async () => {
+    const r = await derogerDemande(ID, MOTIF, NOW);
+    expect(r.ok).toBe(true);
+    expect(h.changer).toHaveBeenCalledWith(ID, "RESERVEE", {
+      derogationAt: NOW,
+      derogationPar: "adm-1",
+      derogationMotif: MOTIF,
+    });
+    expect(h.lever).toHaveBeenCalledWith(ID, "adm-1", MOTIF, NOW);
+    expect(h.event.mock.calls[0]![0].data).toMatchObject({
+      action: "demande.derogation",
+      actor: "adm-1",
+      details: { demandeId: ID, motif: MOTIF },
+    });
+  });
+
+  it("dérogation refusée après 7 jours de reprise", async () => {
+    h.lire.mockResolvedValue({ etat: "REPRISE", repriseAt: new Date("2026-12-01T10:00:00.000Z") });
+    const r = await derogerDemande(ID, MOTIF, NOW);
+    expect(r.ok).toBe(false);
+    expect(h.changer).not.toHaveBeenCalled();
+  });
+
+  it("dérogation : état refusé par le dépôt (déjà traitée) = aucun blocage levé", async () => {
+    h.changer.mockResolvedValue({ ok: false, motif: "transition_interdite" });
+    expect((await derogerDemande(ID, MOTIF, NOW)).ok).toBe(false);
+    expect(h.lever).not.toHaveBeenCalled();
+    expect(h.event).not.toHaveBeenCalled();
+  });
+
+  it("rien à signaler : revient à l'état d'avant", async () => {
+    h.lire.mockResolvedValue({
+      etat: "A_VERIFIER",
+      regime: "garde_v3",
+      rappelPersonneAt: NOW,
+      rappelPersonneIssue: "joint",
+      verification: "a_verifier",
+    });
+    const r = await rienASignalerDemande(ID, MOTIF, NOW);
+    expect(r.ok).toBe(true);
+    expect(h.changer).toHaveBeenCalledWith(
+      ID,
+      "RESERVEE",
+      expect.objectContaining({ verification: "rien_a_signaler", verificationPar: "adm-1" }),
+    );
+  });
+
+  it("rien à signaler : refusé si la demande n'est pas « à vérifier »", async () => {
+    expect((await rienASignalerDemande(ID, MOTIF, NOW)).ok).toBe(false);
+    expect(h.changer).not.toHaveBeenCalled();
+  });
+
+  it("fausse déclaration : annule, termine la présentation, bloque 60 jours", async () => {
+    const r = await fausseDeclarationDemande(ID, MOTIF, NOW);
+    expect(r.ok).toBe(true);
+    expect(h.changer).toHaveBeenCalledWith(
+      ID,
+      "ANNULEE",
+      expect.objectContaining({
+        verification: "fausse_declaration",
+      }),
+    );
+    expect(h.presentation).toHaveBeenCalledWith({
+      where: { id: "p1", statut: "reservee" },
+      data: { statut: "terminee" },
+    });
+    expect(h.creer).toHaveBeenCalledWith(
+      expect.objectContaining({
+        motif: "fausse_declaration",
+        debutAt: NOW,
+        finAt: new Date(NOW.getTime() + 60 * 86_400_000),
+      }),
+    );
+  });
+
+  it("fausse déclaration : si l'état a bougé, rien n'est annulé", async () => {
+    h.changer.mockResolvedValue({ ok: false, motif: "concurrence" });
+    expect((await fausseDeclarationDemande(ID, MOTIF, NOW)).ok).toBe(false);
+    expect(h.presentation).not.toHaveBeenCalled();
+    expect(h.creer).not.toHaveBeenCalled();
+  });
+
+  it("lever le blocage : aucun blocage en vigueur = refus", async () => {
+    h.lever.mockResolvedValue(false);
+    expect((await leverBlocageDemande(ID, MOTIF, NOW)).ok).toBe(false);
+    expect(h.event).not.toHaveBeenCalled();
+  });
+
+  it("lever le blocage : journalisé", async () => {
+    expect((await leverBlocageDemande(ID, MOTIF, NOW)).ok).toBe(true);
+    expect(h.event.mock.calls[0]![0].data.action).toBe("demande.blocage_leve");
+  });
+
+  it("identifiant illisible : refusé", async () => {
+    expect((await derogerDemande("pas-un-uuid", MOTIF, NOW)).ok).toBe(false);
+  });
+});
+
+describe("motif : 15 caractères, sans nom ni coordonnée [L7]", () => {
+  it.each([
+    ["trop court", "erreur"],
+    ["adresse e-mail", "écrit à marie.dupont@exemple.fr hier"],
+    ["numéro de téléphone", "rappelé au 06 12 34 56 78 hier"],
+    ["numéro collé", "numéro 0612345678 donné"],
+    ["lien", "voir https://exemple.fr/page ok"],
+  ])("refuse : %s", (_n, texte) => {
+    expect(motifValide(texte).ok).toBe(false);
+  });
+  it("accepte un motif ordinaire, nettoyé des espaces en trop", () => {
+    expect(motifValide("  erreur   de saisie côté équipe ")).toEqual({
+      ok: true,
+      motif: "erreur de saisie côté équipe",
+    });
+  });
+  it("accepte une date et un nombre court", () => {
+    expect(motifValide("rendez-vous du 12/01 confirmé en 2 appels").ok).toBe(true);
+  });
+});

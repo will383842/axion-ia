@@ -21,7 +21,7 @@
 // V1 visuel intact ; les ajouts sont passifs jusqu'à la PR 5/6.
 
 import { compterCollaborateursAValider } from "@/server/admin/collaborateurs-nav-counts";
-import { compterDemandesARappeler } from "@/server/admin/demandes-nav-counts";
+import { compterDemandesNav } from "@/server/admin/demandes-nav-counts";
 import {
   AVIS_A_VALIDER_VIDES,
   compterAvisAValider,
@@ -436,7 +436,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
         : FORMATEURS_NAV_VIDES,
       compterAvisAValider().catch(() => AVIS_A_VALIDER_VIDES),
       compterCollaborateursAValider().catch(() => 0),
-      compterDemandesARappeler(new Date()).catch(() => ({ maintenant: 0, nonRecontactes: 0 })),
+      compterDemandesNav(new Date()).catch(() => ({ maintenant: 0, nonRecontactes: 0 })),
     ]);
 
     failedJobsCount = failedCount;

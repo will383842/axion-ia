@@ -1,0 +1,322 @@
+"use server";
+
+/**
+ * Lot L7 : gestes de la console « Suivi des gardes ».
+ *
+ * - « Nous l'avons appelé » : le geste existant (`noterRappelForm`), ouvert aux administrateurs.
+ * - Dérogation, « Rien à signaler », « Fausse déclaration », « Lever le blocage » : SUPER ADMINISTRATEUR seulement
+ *   (`estSuperAdmin`, aucun droit nouveau), motif d'au moins 15 caractères SANS nom ni coordonnée, une ligne
+ *   `TeamMemberEvent` par geste (identifiant d'administrateur, jamais un nom).
+ * Tout est derrière `equipe.garde_demandes` (éteint : refus avant toute écriture). Le rôle est revérifié ICI, jamais
+ * seulement par l'écran.
+ */
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+
+import { prisma } from "@/lib/prisma";
+import { estSuperAdmin } from "@/server/auth/habilitations";
+import { exigerAdministrateur, type AdministrateurEquipe } from "@/server/equipe-garde";
+import {
+  changerEtatGarde,
+  creerBlocage,
+  etatGardeDepuisLigne,
+  leverBlocage,
+  lireGarde,
+  MOTIF_LIBRE_MIN,
+} from "@/server/equipe/demandes/garde-repository";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+
+export type ResultatSuivi = { ok: true; message: string } | { ok: false; erreur: string };
+
+const ERREUR_ACCES = "Accès réservé au super administrateur.";
+const ERREUR_ETEINT = "Le suivi des gardes n'est pas ouvert.";
+const MOTIF_MAX = 500;
+/** Délai pour accorder une dérogation après la reprise (Q7 du plan). */
+export const DELAI_DEROGATION_JOURS = 7;
+/** Blocage posé après une fausse déclaration (Q8 du plan). */
+const JOURS_BLOCAGE_FAUSSE_DECLARATION = 60;
+
+const idSchema = z.string().uuid();
+
+/**
+ * Un motif est un texte court, sans nom ni coordonnée. On ne sait pas reconnaître un nom : l'écran le demande,
+ * et on refuse ce qu'on sait reconnaître (adresse, lien, suite de chiffres qui ressemble à un numéro).
+ */
+export function motifValide(
+  brut: string,
+): { ok: true; motif: string } | { ok: false; erreur: string } {
+  const motif = brut.normalize("NFC").trim().replace(/\s+/g, " ");
+  if (motif.length < MOTIF_LIBRE_MIN) {
+    return { ok: false, erreur: `Le motif doit faire au moins ${MOTIF_LIBRE_MIN} caractères.` };
+  }
+  if (motif.length > MOTIF_MAX) {
+    return { ok: false, erreur: `Le motif ne doit pas dépasser ${MOTIF_MAX} caractères.` };
+  }
+  if (/@|https?:|www\./i.test(motif) || /\d[\d .\-/]{5,}\d/.test(motif)) {
+    return {
+      ok: false,
+      erreur: "Le motif ne doit contenir ni adresse, ni lien, ni numéro de téléphone.",
+    };
+  }
+  return { ok: true, motif };
+}
+
+async function superAdminOuRefus(): Promise<
+  { admin: AdministrateurEquipe } | { refus: ResultatSuivi }
+> {
+  let admin: AdministrateurEquipe;
+  try {
+    admin = await exigerAdministrateur();
+  } catch {
+    return { refus: { ok: false, erreur: ERREUR_ACCES } };
+  }
+  if (!estSuperAdmin(admin.role)) return { refus: { ok: false, erreur: ERREUR_ACCES } };
+  if (!(await interrupteurEquipeActif(CLES_EQUIPE.gardeDemandes).catch(() => false))) {
+    return { refus: { ok: false, erreur: ERREUR_ETEINT } };
+  }
+  return { admin };
+}
+
+async function tracer(
+  memberId: string | null,
+  action: string,
+  actor: string,
+  details: Record<string, string | boolean>,
+) {
+  try {
+    await prisma.teamMemberEvent.create({ data: { memberId, action, actor, details } });
+  } catch {
+    // La trace manque, le geste est écrit : on ne le défait pas.
+  }
+}
+
+const MESSAGES_REFUS: Record<string, string> = {
+  introuvable: "Demande introuvable.",
+  transition_interdite: "Cette demande n'est plus dans l'état attendu. Rechargez la page.",
+  champs_invalides: "Informations incomplètes.",
+  concurrence: "Quelqu'un vient de modifier cette demande. Rechargez la page.",
+  indisponible: "Cette fonction n'est pas encore disponible.",
+};
+
+function rafraichir() {
+  revalidatePath("/[locale]/[adminPrefix]/collaborateurs/demandes/suivi", "page");
+}
+
+/** « Rendre à l'apporteur » : la demande reprise redevient réservée, le blocage est levé. */
+export async function derogerDemande(
+  demandeId: string,
+  motifBrut: string,
+  maintenant: Date = new Date(),
+): Promise<ResultatSuivi> {
+  const g = await superAdminOuRefus();
+  if ("refus" in g) return g.refus;
+  const id = idSchema.safeParse(demandeId);
+  const m = motifValide(motifBrut);
+  if (!id.success) return { ok: false, erreur: "Demande illisible." };
+  if (!m.ok) return m;
+  try {
+    const l = await lireGarde(id.data);
+    if (!l) return { ok: false, erreur: MESSAGES_REFUS["introuvable"]! };
+    if (
+      l.etat === "REPRISE" &&
+      l.repriseAt &&
+      maintenant.getTime() - l.repriseAt.getTime() > DELAI_DEROGATION_JOURS * 86_400_000
+    ) {
+      return {
+        ok: false,
+        erreur: `Le délai de ${DELAI_DEROGATION_JOURS} jours après la reprise est passé.`,
+      };
+    }
+    const r = await changerEtatGarde(id.data, "RESERVEE", {
+      derogationAt: maintenant,
+      derogationPar: g.admin.userId,
+      derogationMotif: m.motif,
+    });
+    if (!r.ok) return { ok: false, erreur: MESSAGES_REFUS[r.motif] ?? "Geste refusé." };
+    await leverBlocage(id.data, g.admin.userId, m.motif, maintenant);
+    const d = await prisma.teamMemberDemande.findUnique({
+      where: { id: id.data },
+      select: { memberId: true },
+    });
+    await tracer(d?.memberId ?? null, "demande.derogation", g.admin.userId, {
+      demandeId: id.data,
+      motif: m.motif,
+    });
+    rafraichir();
+    return { ok: true, message: "Dérogation accordée : la demande est de nouveau réservée." };
+  } catch {
+    return { ok: false, erreur: "La dérogation n'a pas pu être écrite." };
+  }
+}
+
+/** « Rien à signaler » : la demande « à vérifier » revient à l'état d'avant. */
+export async function rienASignalerDemande(
+  demandeId: string,
+  motifBrut: string,
+  maintenant: Date = new Date(),
+): Promise<ResultatSuivi> {
+  const g = await superAdminOuRefus();
+  if ("refus" in g) return g.refus;
+  const id = idSchema.safeParse(demandeId);
+  const m = motifValide(motifBrut);
+  if (!id.success) return { ok: false, erreur: "Demande illisible." };
+  if (!m.ok) return m;
+  try {
+    const l = await lireGarde(id.data);
+    if (!l) return { ok: false, erreur: MESSAGES_REFUS["introuvable"]! };
+    if (l.etat !== "A_VERIFIER") {
+      return { ok: false, erreur: MESSAGES_REFUS["transition_interdite"]! };
+    }
+    const avant = etatGardeDepuisLigne({ ...l, verification: null });
+    const r = await changerEtatGarde(id.data, avant, {
+      verification: "rien_a_signaler",
+      verificationAt: maintenant,
+      verificationPar: g.admin.userId,
+    });
+    if (!r.ok) return { ok: false, erreur: MESSAGES_REFUS[r.motif] ?? "Geste refusé." };
+    const d = await prisma.teamMemberDemande.findUnique({
+      where: { id: id.data },
+      select: { memberId: true },
+    });
+    await tracer(d?.memberId ?? null, "demande.verification", g.admin.userId, {
+      demandeId: id.data,
+      verification: "rien_a_signaler",
+      motif: m.motif,
+    });
+    rafraichir();
+    return { ok: true, message: "Noté : rien à signaler. La demande est de nouveau réservée." };
+  } catch {
+    return { ok: false, erreur: "Le geste n'a pas pu être écrit." };
+  }
+}
+
+/**
+ * « Fausse déclaration » : la réservation est annulée (présentation terminée) et l'entreprise est bloquée
+ * (Q8, 60 jours). Jamais automatique : seulement ce geste, seulement le super administrateur.
+ */
+export async function fausseDeclarationDemande(
+  demandeId: string,
+  motifBrut: string,
+  maintenant: Date = new Date(),
+): Promise<ResultatSuivi> {
+  const g = await superAdminOuRefus();
+  if ("refus" in g) return g.refus;
+  const id = idSchema.safeParse(demandeId);
+  const m = motifValide(motifBrut);
+  if (!id.success) return { ok: false, erreur: "Demande illisible." };
+  if (!m.ok) return m;
+  try {
+    const d = await prisma.teamMemberDemande.findUnique({
+      where: { id: id.data },
+      select: {
+        memberId: true,
+        apporteurId: true,
+        siren: true,
+        affectationEmpreinteEmail: true,
+        presentationId: true,
+      },
+    });
+    if (!d) return { ok: false, erreur: MESSAGES_REFUS["introuvable"]! };
+    const r = await changerEtatGarde(id.data, "ANNULEE", {
+      verification: "fausse_declaration",
+      verificationAt: maintenant,
+      verificationPar: g.admin.userId,
+    });
+    if (!r.ok) return { ok: false, erreur: MESSAGES_REFUS[r.motif] ?? "Geste refusé." };
+    if (d.presentationId) {
+      await prisma.presentationEntreprise.updateMany({
+        where: { id: d.presentationId, statut: "reservee" },
+        data: { statut: "terminee" },
+      });
+    }
+    let blocage = false;
+    if (d.apporteurId) {
+      const b = await creerBlocage({
+        apporteurId: d.apporteurId,
+        siren: d.siren,
+        empreinteEmail: d.affectationEmpreinteEmail,
+        demandeId: id.data,
+        motif: "fausse_declaration",
+        debutAt: maintenant,
+        finAt: new Date(maintenant.getTime() + JOURS_BLOCAGE_FAUSSE_DECLARATION * 86_400_000),
+      });
+      blocage = b.ok;
+    }
+    await tracer(d.memberId, "demande.verification", g.admin.userId, {
+      demandeId: id.data,
+      verification: "fausse_declaration",
+      blocage,
+      motif: m.motif,
+    });
+    rafraichir();
+    return {
+      ok: true,
+      message: blocage
+        ? "Réservation annulée. L'entreprise est bloquée pour 60 jours."
+        : "Réservation annulée. Aucun blocage posé (entreprise sans SIREN ni empreinte).",
+    };
+  } catch {
+    return { ok: false, erreur: "Le geste n'a pas pu être écrit." };
+  }
+}
+
+/** « Lever le blocage » : l'apporteur peut de nouveau déclarer l'entreprise. Rien d'autre ne change. */
+export async function leverBlocageDemande(
+  demandeId: string,
+  motifBrut: string,
+  maintenant: Date = new Date(),
+): Promise<ResultatSuivi> {
+  const g = await superAdminOuRefus();
+  if ("refus" in g) return g.refus;
+  const id = idSchema.safeParse(demandeId);
+  const m = motifValide(motifBrut);
+  if (!id.success) return { ok: false, erreur: "Demande illisible." };
+  if (!m.ok) return m;
+  try {
+    const levee = await leverBlocage(id.data, g.admin.userId, m.motif, maintenant);
+    if (!levee) return { ok: false, erreur: "Aucun blocage en vigueur pour cette demande." };
+    const d = await prisma.teamMemberDemande.findUnique({
+      where: { id: id.data },
+      select: { memberId: true },
+    });
+    await tracer(d?.memberId ?? null, "demande.blocage_leve", g.admin.userId, {
+      demandeId: id.data,
+      motif: m.motif,
+    });
+    rafraichir();
+    return { ok: true, message: "Blocage levé." };
+  } catch {
+    return { ok: false, erreur: "Le blocage n'a pas pu être levé." };
+  }
+}
+
+// ── Enveloppes de formulaire : on revient sur la page avec le résultat dans l'adresse ──────────────────────────
+
+const GESTES = {
+  deroger: derogerDemande,
+  rien: rienASignalerDemande,
+  fausse: fausseDeclarationDemande,
+  lever: leverBlocageDemande,
+} as const;
+
+/** Seule une adresse du suivi, relative, est acceptée : jamais de redirection vers l'extérieur. */
+function retourSur(brut: FormDataEntryValue | null): string {
+  const s = typeof brut === "string" ? brut : "";
+  return /^\/[a-z]{2}\/[A-Za-z0-9_-]+\/collaborateurs\/demandes\/suivi(\?[A-Za-z0-9_=&-]*)?$/.test(
+    s,
+  )
+    ? s.split("?")[0]!
+    : "/";
+}
+
+export async function gesteSuiviForm(formData: FormData): Promise<void> {
+  const geste = String(formData.get("geste") ?? "");
+  const retour = retourSur(formData.get("retour"));
+  const fn = (GESTES as Record<string, (typeof GESTES)[keyof typeof GESTES]>)[geste];
+  const r = fn
+    ? await fn(String(formData.get("demandeId") ?? ""), String(formData.get("motif") ?? ""))
+    : ({ ok: false, erreur: "Geste inconnu." } as const);
+  const query = new URLSearchParams({ resultat: r.ok ? "ok" : "refus" });
+  redirect(`${retour}?${query.toString()}`);
+}
