@@ -217,8 +217,10 @@ describe("seo-equipe-api.yml : une seule clé exposée à la CLI", () => {
     expect(YAML).toMatch(/Diagnostic d'échec/);
   });
 
-  it("la consigne demande de reprendre les branches existantes de la semaine", () => {
-    expect(YAML).toMatch(/Reprends les branches seo-equipe\/<semaine>-\* déjà poussées/);
+  it("tant que P-autonomie-3 n'est pas fusionné, le secours ne livre que le rapport", () => {
+    expect(YAML).not.toMatch(/Reprends les branches seo-equipe/);
+    expect(YAML).toMatch(/NE LIVRE QUE|ne livre QUE le rapport/i);
+    expect(YAML).toMatch(/P-AUTONOMIE-3/);
   });
 });
 
@@ -659,8 +661,10 @@ describe("P-autonomie-1 : le chef lit son dossier dans un fichier, l'agent ne ti
 
   it("CONSIGNE.md : en mode secours, dossier lu dans un fichier et rapport écrit dans un fichier", () => {
     const c = readFileSync(path.join(racine, "docs/equipe-seo-geo/CONSIGNE.md"), "utf8");
-    expect(c).toMatch(/DOSSIER_FICHIER/);
-    expect(c).toMatch(/RAPPORT_FICHIER/);
+    expect(c).toContain("/home/agent-seo/entree/dossier-resume.json");
+    expect(c).toContain("/home/agent-seo/sortie/rapport.json");
+    expect(c).not.toMatch(/\$DOSSIER_FICHIER|\$RAPPORT_FICHIER/);
+    expect(c).toMatch(/ne livre que le rapport/);
   });
 });
 
