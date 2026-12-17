@@ -153,7 +153,7 @@ export async function CorpsSimulateur2027({
           id="t-ra"
           texte={{ avant: "Ce que contient votre ", accent: "rapport" }}
         />
-        <ul className="sm-rap">
+        <ul className="sm-rap" tabIndex={0} aria-label="Contenu du rapport">
           {RAPPORT.map((r) => (
             <li key={r.titre}>
               <article>

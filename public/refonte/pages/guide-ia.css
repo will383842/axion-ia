@@ -487,18 +487,26 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+/* Fiche et sources sur un panneau clair : le contraste ne dépend pas du fond de la section (contenu replié). */
+.p27 .gd-fiche dl,
+.p27 .gd-fiche ul {
+  margin: var(--s-2) 0 0;
+  padding: var(--s-3);
+  border-radius: 20px;
+  background: var(--color-paper);
+  color: var(--color-fg);
+}
 .p27 .gd-fiche dl {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 12px 24px;
-  margin: var(--s-3) 0 0;
 }
 .p27 .gd-fiche dt {
   font-weight: 800;
   font-size: 1rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-pep-safran);
+  color: var(--color-terracotta-deep);
 }
 .p27 .gd-fiche dd {
   margin: 4px 0 0;
@@ -507,17 +515,15 @@
   line-height: 1.3;
 }
 .p27 .gd-fiche ul {
-  margin: var(--s-3) 0 0;
-  padding-left: 20px;
+  padding-left: calc(var(--s-3) + 20px);
   font-size: 1rem;
   line-height: 1.6;
-  color: var(--color-hm-ivoire-doux);
 }
 .p27 .gd-fiche a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: var(--color-pep-safran);
+  color: var(--color-terracotta-deep);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

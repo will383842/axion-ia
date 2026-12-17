@@ -153,7 +153,7 @@ export function CorpsGuideIa2027() {
       <Section fond="mocha" id="apercu" etiquette="t-ap">
         <Titre niveau={2} id="t-ap" texte={{ avant: "Feuilletez le ", accent: "guide" }} />
         <p className="gd-appui">Quatre pages sur {PAGES}.</p>
-        <ul className="gd-prev" aria-label="Quatre pages du guide">
+        <ul className="gd-prev" tabIndex={0} aria-label="Quatre pages du guide">
           {APERCUS.map((p) => (
             <li key={p.page}>
               <figure>
@@ -258,7 +258,7 @@ export function CorpsGuideIa2027() {
       </Section>
 
       {/* 7. Second formulaire */}
-      <Section fond="safran" id="guide-second" etiquette="t-g2">
+      <Section fond="sable" id="guide-second" etiquette="t-g2">
         <div className="gd-second">
           <div className="gd-couv gd-couv--petite">
             <Image
