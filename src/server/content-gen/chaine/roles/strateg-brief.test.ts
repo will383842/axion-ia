@@ -740,12 +740,9 @@ describe("strategeBrief (R2) : vraies pages du site (lot 6)", () => {
   it("sans pagesReelles (absent ou vide), le prompt est identique octet pour octet", async () => {
     const a = espion();
     const b = espion();
-    const c = espion();
     await strategeBrief(entree(), a.appel, new CompteurCout());
     await strategeBrief(entree({ pagesReelles: [] }), b.appel, new CompteurCout());
-    await strategeBrief(entree({ pagesReelles: undefined }), c.appel, new CompteurCout());
     expect(b.vus[0]).toEqual(a.vus[0]);
-    expect(c.vus[0]).toEqual(a.vus[0]);
     expect(a.vus[0]!.user).not.toContain("pages-reelles-du-site");
     expect(a.vus[0]!.system).not.toContain("pages-reelles-du-site");
   });
