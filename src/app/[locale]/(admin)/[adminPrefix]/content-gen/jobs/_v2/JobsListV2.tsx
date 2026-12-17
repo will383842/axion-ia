@@ -251,8 +251,8 @@ export async function JobsListV2({
                 l'admin doit retaper le nombre exact (revalidé côté serveur,
                 rôle super_admin requis). */}
             {deletableCount > 0 ? (
-              <details>
-                <summary className="admin-button-ghost admin-button-ghost-danger cursor-pointer list-none">
+              <details className="admin-bouton-multiligne">
+                <summary className="admin-button-ghost admin-button-ghost-danger admin-bouton-multiligne cursor-pointer list-none">
                   Supprimer définitivement {deletableCount} job{deletableCount > 1 ? "s" : ""} en
                   échec/quarantaine…
                 </summary>

@@ -93,7 +93,7 @@ describe("page /journee-ia", () => {
     expect(page).toMatch(/permanentRedirect\(\s*["'`]\/fr\/journee-ia["'`]\s*\)/);
   });
 
-  it("le bouton mène à le Diagnostic IA : /appel?rdv=diagnostic", () => {
+  it("le bouton mène à l’échange gratuit : /appel?rdv=diagnostic", () => {
     expect(page).toContain("/appel?rdv=diagnostic&depuis=");
     expect(page).not.toContain("rdv=projet");
     expect(page).not.toContain("rdv=journee");

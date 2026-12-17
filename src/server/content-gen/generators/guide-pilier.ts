@@ -49,7 +49,7 @@ import {
 } from "../quality/article-quality";
 import { computeSeoScore } from "../quality/seo-score";
 import { checkDoctrine } from "../quality/doctrine-check";
-import { sanitizeContentGenHtml } from "../shared/html-sanitizer";
+import { sanitizeContentGenHtmlSansH1 } from "../shared/html-sanitizer";
 import { parseLlmJson } from "../shared/parse-llm-json";
 import { escapeLlmInput, escapeSlugInput } from "../shared/prompt-input-escape";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
@@ -312,7 +312,7 @@ Pas de sur-promesses ("garanti", "révolutionnaire" interdits).`;
         });
         cumulativeTokens += sectionResult.tokensInput + sectionResult.tokensOutput;
         cumulativeCost += sectionResult.costUsd;
-        sectionBodies.push(sanitizeContentGenHtml(sectionResult.output));
+        sectionBodies.push(sanitizeContentGenHtmlSansH1(sectionResult.output));
       } catch (err) {
         // Soft-fail : on garde les sections déjà générées + placeholder pour
         // celle qui a fail. Le job sera basculé en review queue (qualityScore

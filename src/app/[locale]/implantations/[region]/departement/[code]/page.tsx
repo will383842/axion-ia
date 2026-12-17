@@ -24,6 +24,7 @@ import {
 } from "@/content/villes/core";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
+import { lireProvisoiresDuDepartement } from "@/lib/equipe/carte-source";
 import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import {
   codeDepartementNormal,
@@ -101,7 +102,12 @@ export default async function DepartementPage({ params }: Props) {
   setRequestLocale(locale);
 
   const { code, region } = r;
-  const zone = collaborateursDuDepartement(await lireMembres(), code);
+  const [membres, arrives] = await Promise.all([
+    lireMembres(),
+    // D3 : pages provisoires visibles (interrupteurs allumés seulement), hors JSON-LD (elles sont en `noindex`).
+    lireProvisoiresDuDepartement(code),
+  ]);
+  const zone = collaborateursDuDepartement(membres, code);
   // `resoudre` a déjà validé le code : `zone` ne peut pas être nul ici. Une rupture de cet
   // invariant est une erreur de programme (500), jamais un 404 qui masquerait la cause.
   if (!zone) throw new Error(`[departement] zone introuvable pour le code validé ${code}`);
@@ -195,6 +201,25 @@ export default async function DepartementPage({ params }: Props) {
                 Un collaborateur ou une collaboratrice Axion-IA.com de la zone voisine vous répond.
               </p>
               <CartesCollaborateurs liste={zone.proches} />
+            </div>
+          ) : null}
+          {arrives.length > 0 ? (
+            <div className="mt-8" data-provisoires>
+              <h3 className="text-fg text-lg font-semibold">
+                Ont rejoint l&rsquo;équipe récemment
+              </h3>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {arrives.map((a) => (
+                  <li key={a.slug}>
+                    <Link
+                      href={{ pathname: "/equipe/[slug]", params: { slug: a.slug } }}
+                      className="bg-sand text-fg hover:text-terracotta inline-flex rounded-full px-4 py-2 text-sm font-semibold"
+                    >
+                      {a.ville ? `${a.prenom}, ${a.ville}` : a.prenom}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
           ) : null}
           {sansPersonne && zone.proches.length === 0 ? (

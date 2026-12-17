@@ -145,7 +145,12 @@ function revue(opts: { reviewedBy?: string | null; contentType?: string; marqueu
         title: "Titre",
         slug: "titre",
         body: "x",
-        bodyHtml: "<p>Le coût moyen reste modéré selon les cas.</p>",
+        metaTitle: "Le coût d'une formation IA expliqué aux dirigeants",
+        metaDescription:
+          "Combien coûte une formation à l'IA pour une entreprise, ce qui change le prix et comment comparer les offres avant de décider pour votre équipe.",
+        // Trois H2 : l'écran SEO avant publication (audit § 6) exige 3 à 8 sections.
+        bodyHtml:
+          "<h2>Le prix</h2><p>Le coût moyen reste modéré selon les cas.</p><h2>Les critères</h2><p>Comparer.</p><h2>La suite</h2><p>Décider.</p>",
         ...(opts.marqueur === false ? {} : { factCheckClaudePasse: true }),
       },
       // Pas de plan365 : seule la voie « article » peut ouvrir l'indexation.

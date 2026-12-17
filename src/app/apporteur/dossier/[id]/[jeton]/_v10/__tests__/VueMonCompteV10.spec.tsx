@@ -1,0 +1,190 @@
+// DS-12 : « Mon compte » V10 (E-15). Rendu serveur, sans navigateur. Le compte bancaire est
+// montré (réemploi de MonCompteBancaire tel quel) ; la vue administrateur est en lecture seule.
+import { renderToStaticMarkup } from "react-dom/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const h = vi.hoisted(() => ({
+  section: null as Record<string, unknown> | null,
+  avenant: null as Record<string, unknown> | null,
+  lireSection: vi.fn(),
+  avenantActif: vi.fn(),
+}));
+vi.mock("server-only", () => ({}));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
+vi.mock("@/features/apporteurs-reseau/changement-iban-espace-lecture", () => ({
+  lireSectionCompte: (...a: unknown[]) => h.lireSection(...a),
+}));
+vi.mock("@/features/apporteurs-reseau/avenant/depot", () => ({
+  avenantActif: (...a: unknown[]) => h.avenantActif(...a),
+}));
+vi.mock("@/lib/r2-storage", () => ({
+  isR2Configured: () => true,
+  getSignedUrlR2: vi.fn(async () => "https://r2.test/avenant.pdf"),
+}));
+vi.mock("@/features/apporteurs-reseau/documents-prives", () => ({ lireLivret: async () => null }));
+vi.mock("../../actions-compte", () => ({
+  demanderChangementCompteAction: vi.fn(),
+  annulerChangementCompteAction: vi.fn(),
+}));
+vi.mock("../../actions", () => ({ deposerPieceAction: vi.fn() }));
+vi.mock("../../actions-deconnexion", () => ({
+  seDeconnecterAction: Object.assign(
+    vi.fn(async () => {}),
+    { $$FORM_ACTION: () => ({ action: "/__se-deconnecter" }) },
+  ),
+}));
+
+import type { ContexteEspace } from "../../_vues/contexte";
+import { VueMonCompteV10 } from "../VueMonCompteV10";
+
+const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
+const JETON = "jeton-valide";
+const BASE = `/apporteur/dossier/${ID}/${JETON}`;
+const CTX: ContexteEspace = { mode: "apporteur", id: ID, jeton: JETON, base: BASE };
+const CTX_CONSOLE: ContexteEspace = {
+  mode: "console",
+  id: ID,
+  base: "/fr/console/apporteurs/x/espace",
+};
+
+const rendre = async (ctx: ContexteEspace = CTX, pieces: unknown[] = []) =>
+  renderToStaticMarkup(
+    await VueMonCompteV10({
+      ctx,
+      dossierId: ID,
+      statut: "signe",
+      aContratSigne: true,
+      pieces: pieces as never,
+    }),
+  );
+const texte = (x: string) =>
+  x
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&#x27;/g, "'")
+    .replace(/\s+/g, " ");
+
+beforeEach(() => {
+  h.lireSection.mockReset();
+  h.avenantActif.mockReset();
+  h.lireSection.mockResolvedValue({
+    fin4: "1234",
+    demandeId: null,
+    etat: { etat: "normal" },
+    demandeeAt: null,
+    confirmeeAt: null,
+  });
+  h.avenantActif.mockResolvedValue(null);
+});
+
+describe("Mon compte V10 : les cartes", () => {
+  it("montre le compte bancaire (fin du compte) avec le formulaire existant et les mêmes champs cachés", async () => {
+    const html = await rendre();
+    expect(texte(html)).toContain("1234");
+    expect(html).toContain(`name="id" value="${ID}"`);
+    expect(html).toContain(`name="jeton" value="${JETON}"`);
+    expect(h.lireSection).toHaveBeenCalledWith(ID, false);
+  });
+
+  it("rend les neuf cartes dans l'ordre de la maquette", async () => {
+    const t = texte(await rendre());
+    const ordre = [
+      "Mon contrat",
+      "Mes avenants",
+      "Mes pièces",
+      "Mon compte bancaire",
+      "Ma photo",
+      "Ma page sur le site",
+      "Affichage",
+      "Sécurité",
+      "Mes documents",
+    ];
+    const pos = ordre.map((m) => t.indexOf(m));
+    expect(pos.every((p) => p >= 0)).toBe(true);
+    expect([...pos].sort((a, b) => a - b)).toEqual(pos);
+  });
+
+  it("Ma photo et Ma page mènent à Ma page (DS-18 pas livré)", async () => {
+    const html = await rendre();
+    expect(html.match(new RegExp(`href="${BASE}/ma-page"`, "g"))?.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("le contrat se télécharge par la route existante", async () => {
+    expect(await rendre()).toContain(`href="${BASE}/contrat?dl=1"`);
+  });
+
+  it("avenant proposé : lien vers la page d'avenant ; sinon « aucun avenant en attente »", async () => {
+    expect(texte(await rendre())).toMatch(/Aucun avenant en attente/);
+    h.avenantActif.mockResolvedValue({
+      statut: "propose",
+      accepteAt: null,
+      enregistreAt: null,
+      versionDepart: "2.6",
+      versionCible: "2.8",
+      preuve: null,
+      pdfCle: null,
+    });
+    const html = await rendre();
+    expect(html).toContain(`href="${BASE}/avenant"`);
+    expect(h.avenantActif).toHaveBeenCalledWith(ID);
+  });
+
+  it("avenant accepté avec preuve : titre, date, empreinte et contrat en vigueur", async () => {
+    h.avenantActif.mockResolvedValue({
+      statut: "enregistre",
+      accepteAt: new Date("2026-11-03T10:00:00Z"),
+      enregistreAt: new Date("2026-11-05T10:00:00Z"),
+      versionDepart: "2.6",
+      versionCible: "2.8",
+      preuve: {
+        accepteAt: "2026-11-03T10:00:00Z",
+        texteRempliSha256: "ab12cd34ef56".padEnd(64, "0"),
+      },
+      pdfCle: null,
+    });
+    const html = await rendre();
+    const t = texte(html);
+    expect(t).toContain("Preuve d'acceptation de l'avenant");
+    expect(html).toContain('<span class="font-mono">ab12cd34ef56…</span>');
+    expect(t).toMatch(/Votre contrat en vigueur est la version 2\.8/);
+  });
+
+  it("dépôt de pièces réemployé : l'attestation de vigilance se dépose ici", async () => {
+    const html = await rendre();
+    expect(html).toMatch(/type="file"/);
+  });
+
+  it("« Couper les animations » : case + CSS :has(), non mémorisée, écrite « pour cette visite »", async () => {
+    const html = await rendre();
+    expect(html).toMatch(/<input[^>]+type="checkbox"/);
+    expect(html).toMatch(/Couper les animations/);
+    expect(texte(html)).toMatch(/pour cette visite/);
+    expect(html).toMatch(/has-\[input\[data-couper-animations\]:checked\]/);
+  });
+
+  it("« Se déconnecter ? » demande confirmation avec le même formulaire que le cadre", async () => {
+    const html = await rendre();
+    expect(html).toContain("<details");
+    expect(texte(html)).toContain("Se déconnecter ?");
+    expect(html).toContain("/__se-deconnecter");
+  });
+
+  it("téléphone d'affichage et préférences d'e-mails : « bientôt », sans action", async () => {
+    const t = texte(await rendre());
+    expect(t).toContain("Téléphone d'affichage");
+    expect(t).toContain("Mes préférences d'e-mails");
+    expect(t.match(/bientôt/gi)?.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("aucune trace de challenge (interrupteurs éteints)", async () => {
+    expect(texte(await rendre())).not.toMatch(/challenge|prime du mois|présenter un contact/i);
+  });
+});
+
+describe("Mon compte V10 : vue administrateur", () => {
+  it("lecture seule : aucun formulaire, aucun champ, aucun jeton", async () => {
+    const html = await rendre(CTX_CONSOLE);
+    expect(html).not.toMatch(/<form|<input|<button/);
+    expect(html).not.toContain(JETON);
+    expect(texte(html)).toContain("1234");
+  });
+});

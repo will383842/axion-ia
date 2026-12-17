@@ -80,7 +80,7 @@ describe("invitation par la file", () => {
   });
 
   it("un e-mail garé en validation compte comme mis en file", async () => {
-    m.enqueue.mockResolvedValue({ enqueued: false, retenu: "validation" });
+    m.enqueue.mockResolvedValue({ enqueued: false, garePourValidation: true });
     expect(await inviterCollaborateur(demande)).toMatchObject({ ok: true });
     expect(m.inv.update).not.toHaveBeenCalled();
   });

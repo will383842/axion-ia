@@ -141,6 +141,19 @@ Un journal « sauté : eteinte » (ou `controle_images_eteint`) veut dire interr
 Éteindre l'interrupteur concerné (`valeur=false`, même cible). Pour tout arrêter d'un coup :
 `CONTENT_PILOTAGE_SEO=false` sur `les-deux`.
 
+## Plafonds de dépenses de l'équipe SEO (deux sources à tenir identiques)
+
+Le workflow `seo-equipe-api.yml` applique les plafonds des **secrets GitHub**. La console (jauges,
+pourcentages, feu rouge/orange) les calcule depuis les **variables du serveur** :
+`SEO_EQUIPE_PLAFOND_PASSAGE_USD`, `SEO_EQUIPE_PLAFOND_JOUR_USD`, `SEO_EQUIPE_PLAFOND_SEMAINE_USD`,
+`SEO_EQUIPE_PLAFOND_MENSUEL_USD`. Si les deux ne sont pas posés à l'identique, le feu de la console ment
+sans signal.
+
+Procédure (Coolify, application du site, portée RUN, par Will ou une session autorisée) : poser chaque
+variable avec la **même valeur** que le secret GitHub correspondant, puis redémarrer le conteneur. Valeur
+absente, nulle ou invalide : la console n'affiche ni pourcentage ni alerte. Ne jamais écrire les montants
+dans le dépôt (public).
+
 ## Contrôle automatique
 
 `tests/unit/ci/pilotage-seo-drapeaux-et-variables-posables.spec.ts` vérifie que chaque

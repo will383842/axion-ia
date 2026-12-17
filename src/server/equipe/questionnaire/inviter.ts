@@ -52,51 +52,9 @@ export type ResultatInvitation =
 
 const EMAIL_RE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
 
-function echapper(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
 export function lienQuestionnaire(jeton: string): string {
   const base = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com").replace(/\/+$/, "");
   return `${base}/fr/equipe/questionnaire/${jeton}`;
-}
-
-export function composerEmailInvitation(opts: {
-  prenom?: string | null;
-  lien: string;
-  expireLe: Date;
-}) {
-  const prenom = opts.prenom?.trim();
-  const date = opts.expireLe.toLocaleDateString("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Europe/Paris",
-  });
-  const salut = prenom ? `Bonjour ${prenom},` : "Bonjour,";
-  const lignes = [
-    salut,
-    "Nous préparons la page qui vous présentera sur le site d'Axion-IA, avec votre accord. Pour cela, nous avons besoin de quelques réponses simples, qui prennent une dizaine de minutes.",
-    `Voici votre lien personnel : ${opts.lien}`,
-    `Il est valable jusqu'au ${date} et ne sert qu'une fois. Vous pourrez relire votre page avant sa mise en ligne, et la retirer quand vous voulez.`,
-    "Merci d'avance, et à très vite.",
-    "L'équipe Axion-IA",
-  ];
-  const html =
-    `<p>${echapper(salut)}</p>` +
-    `<p>${echapper(lignes[1] ?? "")}</p>` +
-    `<p><a href="${echapper(opts.lien)}">Répondre au questionnaire</a></p>` +
-    `<p>${echapper(`Ce lien est personnel, valable jusqu'au ${date}, et ne sert qu'une fois. Vous pourrez relire votre page avant sa mise en ligne, et la retirer quand vous voulez.`)}</p>` +
-    `<p>${echapper(lignes[4] ?? "")}<br>${echapper(lignes[5] ?? "")}</p>`;
-  return {
-    subject: "Votre page web sur Axion-IA.com : quelques questions",
-    html,
-    text: lignes.join("\n\n"),
-  };
 }
 
 export async function inviterCollaborateur(
@@ -162,8 +120,10 @@ export async function inviterCollaborateur(
       jobId: `equipe-questionnaire-invitation-${inviteId}`,
     },
   ).catch(() => ({ enqueued: false as const }));
-  // Un e-mail garé en validation (`retenu`) est accepté : il partira après approbation.
-  if (!r.enqueued && !("retenu" in r && r.retenu)) {
+  // Réussi = parti, ou garé en validation (il partira après approbation). Un e-mail retenu par la
+  // liste de suppression (`retenu`) n'est PAS parti : c'est un échec.
+  const garePourValidation = "garePourValidation" in r && r.garePourValidation === true;
+  if (!r.enqueued && !garePourValidation) {
     // Rien n'est parti : on retire la nouvelle ligne, et le lien précédent (s'il existe) reste valable.
     await prisma.teamQuestionnaireInvite
       .update({ where: { id: inviteId }, data: { revokedAt: new Date() } })

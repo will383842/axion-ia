@@ -130,6 +130,16 @@ describe("file-attente-email-pose-informee-seulement-si-parti", () => {
     expect(m.envoyes[0]!.jobId).toBe(m.envoyes[1]!.jobId);
   });
 
+  it("adresse retenue (rebond dur, opposition) : la ligne s'éteint et le rang suivant avance (audit n°17)", async () => {
+    const { etat, db } = deuxEnAttente();
+    m.resultat = "retenu";
+    await passerFileAttente(MAINT, bilan(), db);
+    expect(etat.file.find((l) => l.id === "a")!.statut).toBe("eteinte");
+    m.resultat = "envoye";
+    await passerFileAttente(new Date(MAINT.getTime() + JOUR), bilan(), db);
+    expect(etat.file.find((l) => l.id === "b")!.statut).toBe("informee");
+  });
+
   it("apporteur retiré du réseau : la ligne s'éteint et le rang suivant avance", async () => {
     const { etat, db } = deuxEnAttente();
     m.resultat = "fiche-retiree";
