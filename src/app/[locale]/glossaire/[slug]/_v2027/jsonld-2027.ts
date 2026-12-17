@@ -11,6 +11,7 @@ export function jsonLdFiche2027(term: GlossaryTermExtended, titre: string) {
     buildWebPageJsonLd({
       locale: "fr",
       path: `/glossaire/${term.slug}`,
+      id: urlTerme,
       name: titre,
       description: term.definition,
       dateModified: GLOSSARY_UPDATED_ISO,

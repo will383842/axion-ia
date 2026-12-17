@@ -4,7 +4,7 @@
  * Les textes partagés (glossaire de référence, baromètre, FAQ) restent INCHANGÉS dans leur source : l'ancienne
  * version des pages les lit toujours telle quelle, donc rien ne bouge avant la bascule. Seul le NOUVEAU corps lit
  * cette surcouche, par identifiant. Chaque ligne cite la décision du registre qui la motive.
- * Un test d'écart (`contenu-2027.spec.ts`) vérifie que chaque clé existe dans la source et que la surcouche ne
+ * Un test d'écart (`glossaire-ressources.spec.tsx`) vérifie que chaque clé existe dans la source et que la surcouche ne
  * change que ce qui est écrit ici.
  */
 

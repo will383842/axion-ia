@@ -98,8 +98,8 @@ export function CorpsGlossaire2027() {
 
       <Section fond="sable" id="mots" etiquette="t-mots">
         <Titre niveau={2} texte={{ avant: "Tous les ", accent: "mots" }} id="t-mots" />
-        {groupes.map((g, i) => (
-          <details key={g.cat} className="gr-fam" id={`famille-${g.cat}`} open={i === 0}>
+        {groupes.map((g) => (
+          <details key={g.cat} className="gr-fam" id={`famille-${g.cat}`} open>
             <summary>
               <h3>{g.libelle}</h3>
               <span className="gr-k">{g.termes.length}</span>

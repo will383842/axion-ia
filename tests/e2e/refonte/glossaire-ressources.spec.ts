@@ -70,7 +70,7 @@ test.describe("aperçu allumé", () => {
         // Cibles tactiles ≥ 44 px de haut au téléphone.
         if (largeur === 390) {
           const basses = await page.evaluate(() =>
-            [...document.querySelectorAll(".p27 main a, .p27 a.p27-btn, .p27 summary")]
+            [...document.querySelectorAll(".p27 a, .p27 summary")]
               .filter((a) => {
                 const b = a.getBoundingClientRect();
                 return (

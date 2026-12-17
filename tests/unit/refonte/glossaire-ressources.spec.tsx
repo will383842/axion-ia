@@ -233,6 +233,11 @@ describe("rendu serveur des ressources et du baromètre", () => {
     expect(html).toContain('"@type":"ItemList"');
     expect(html).toContain('"@type":"CollectionPage"');
     expect(html).toContain(`>${ALL_GLOSSARY_TERMS_EXTENDED.length}<`);
+    // Bande baromètre : trois valeurs lues dans EVOLUTION (dernière colonne de chaque ligne).
+    const { EVOLUTION } = await import("@/content/barometre-2027/donnees");
+    for (const l of EVOLUTION.lignes) expect(html).toContain(`<b>${l[l.length - 1]}</b>`);
+    const tpe = EVOLUTION.lignes.find((l) => l[0]?.startsWith("TPE ("));
+    expect(html).toMatch(new RegExp(`<b>${tpe?.[3]}</b><span>des TPE`));
   });
 
   it("baromètre : un h1, tous les chiffres clés et toutes les sources, tableaux accessibles, JSON-LD Article + Dataset", async () => {

@@ -39,18 +39,18 @@ export const ENTREES_2027 = [
 
 /** Les trois chiffres de la bande baromètre : lus dans `donnees.ts`. */
 export function chiffresBande() {
-  const ligne = (nom: string) => EVOLUTION.lignes.find((l) => l[0]?.startsWith(nom));
+  const [ensemble, pme, tpe] = EVOLUTION.lignes;
+  const an0 = EVOLUTION.entetes[1] ?? "";
+  const an1 = EVOLUTION.entetes[EVOLUTION.entetes.length - 1] ?? "";
   const derniere = (l: readonly string[] | undefined) => l?.[l.length - 1] ?? "";
+  const nom = (l: readonly string[] | undefined) => (l?.[0] ?? "").replace(/^(PME|TPE)\s*/, "");
   return [
     {
       valeur: CHIFFRES_CLES[0]?.valeur ?? "",
-      legende:
-        "des TPE et PME françaises utilisent l’IA en 2026, contre " +
-        (EVOLUTION.lignes[0]?.[1] ?? "") +
-        " en 2024",
+      legende: `des ${ensemble?.[0] ?? ""} françaises utilisent l’IA en ${an1}, contre ${ensemble?.[1] ?? ""} en ${an0}`,
     },
-    { valeur: derniere(ligne("PME")), legende: "des PME de 10 à 249 salariés" },
-    { valeur: derniere(ligne("TPE")), legende: "des TPE de moins de 10 salariés" },
+    { valeur: derniere(pme), legende: `des PME ${nom(pme)}` },
+    { valeur: derniere(tpe), legende: `des TPE ${nom(tpe)}` },
   ];
 }
 

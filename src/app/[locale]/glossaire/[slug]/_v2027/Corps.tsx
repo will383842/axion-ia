@@ -87,15 +87,15 @@ export function CorpsFiche2027({ slug }: { slug: string }) {
         </h2>
         <ul className="gr-trio">
           <li>
-            <h2>Comment ça marche</h2>
+            <h3>Comment ça marche</h3>
             <p>{term.fonctionnement}</p>
           </li>
           <li className="gr-ex">
-            <h2>Un exemple en entreprise</h2>
+            <h3>Un exemple en entreprise</h3>
             <p>{term.exemple}</p>
           </li>
           <li>
-            <h2>Erreur fréquente ou limite</h2>
+            <h3>Erreur fréquente ou limite</h3>
             <p>{term.limite}</p>
           </li>
         </ul>
