@@ -41,6 +41,12 @@ import type { ExemplesRecents } from "./roles/exemples-recents";
 import { critiquerArticle } from "./roles/expert-critique";
 import { editerForme } from "./roles/editeur-forme";
 import {
+  controlerSeo,
+  normaliserMarque,
+  versCorrections,
+  type ConstatSeo,
+} from "./roles/seo-article";
+import {
   redigerArticle,
   reecrireSections,
   type ArticleRedige,
@@ -309,6 +315,20 @@ function corpsPourPorte(a: ArticleRedige): string {
   return `<p>${a.directAnswer}</p>${a.bodyHtml}${faq ? `<h2>Questions fréquentes</h2>${faq}` : ""}`;
 }
 
+/** Marque : « Axion IA » devient « Axion-IA.com » (nœuds texte seulement), sans réécriture payée. */
+function articleMarqueNormalisee(a: ArticleRedige): ArticleRedige {
+  return {
+    ...a,
+    directAnswer: normaliserMarque(a.directAnswer),
+    bodyHtml: normaliserMarque(a.bodyHtml),
+    faq: a.faq.map((f) => ({ ...f, answer: normaliserMarque(f.answer) })),
+  };
+}
+
+/** Texte de journal d'un constat SEO ; préfixe « seo: » (lu tel quel dans la console). */
+const detailSeo = (c: ConstatSeo, suite = ""): string =>
+  `seo: ${c.code}${c.section !== null ? ` [${String(c.section)}]` : ""} — ${c.detail}${suite}`;
+
 function sansDoublonCorrections(cs: ReadonlyArray<Correction>): Correction[] {
   const vus = new Set<string>();
   return cs.filter((c) => {
@@ -353,6 +373,9 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
   /** Qui a demandé la réécriture en cours : les abandons lui sont imputés. */
   let demandeur: LigneRefusChaine["role"] = "redacteur";
   let etat: EtatContenu = "besoin";
+  /** SEO : une seule tentative de correction ; chaque constat n'est journalisé qu'une fois. */
+  let seoReecritureTentee = false;
+  const seoJournalises = new Set<string>();
 
   const aller = async (e: EtatContenu, detail?: string) => {
     // Interrupteur général et interrupteur du rôle relus avant CHAQUE étape payante.
@@ -630,10 +653,33 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         await aller("edite");
         const edition = await editerForme({ ...entreeRedaction, article }, ports.appel, compteur);
         if (edition.verdict === "illisible") throw new Abandon("autre", edition.raison, "editeur");
-        article = edition.article;
+        article = articleMarqueNormalisee(edition.article);
         const renvoi = [...edition.renvoiR4, ...edition.problemesResiduels];
-        if (renvoi.length > 0) {
-          aCorriger = renvoi;
+        // SEO : les corrections rejoignent la MÊME passe de réécriture ; seule une liste vide
+        // autorise une correction ciblée de plus (une fois, sous le plafond de réécritures).
+        const seo = controlerSeo({
+          article,
+          motCle: brief.brief.motCle,
+          requetesSecondaires: brief.brief.requetesSecondaires ?? [],
+          planH2: structure.planHn.map((p) => p.intitule),
+          faits,
+        });
+        const corrSeo = versCorrections(seo);
+        const seoPossible =
+          corrSeo.length > 0 &&
+          !seoReecritureTentee &&
+          (renvoi.length > 0 || reecritures < MAX_REECRITURES);
+        for (const c of seo) {
+          const cle = `${c.code}:${String(c.section)}`;
+          if (seoJournalises.has(cle)) continue;
+          seoJournalises.add(cle);
+          if (c.niveau === "avertir" || !seoPossible) {
+            await journal("edite", detailSeo(c, c.niveau === "corriger" ? " (non appliquée)" : ""));
+          }
+        }
+        if (renvoi.length > 0 || seoPossible) {
+          if (seoPossible) seoReecritureTentee = true;
+          aCorriger = [...renvoi, ...(seoPossible ? corrSeo : [])];
           demandeur = "editeur";
           continue;
         }
@@ -940,6 +986,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
   let demandeur: LigneRefusChaine["role"] = "redacteur";
   let etat: EtatContenu = "besoin";
   const signalees: CorrectionARelire[] = [];
+  const seoJournalises = new Set<string>();
 
   const journal = (e: EtatContenu, detail?: string) =>
     ecrire(() =>
@@ -1128,8 +1175,29 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
       await aller("edite");
       const edition = await editerForme({ ...entreeRedaction, article }, ports.appel, compteur);
       if (edition.verdict === "illisible") throw new Abandon("autre", edition.raison, "editeur");
-      article = edition.article;
+      article = articleMarqueNormalisee(edition.article);
       const renvoi = [...edition.renvoiR4, ...edition.problemesResiduels];
+      // SEO (voie dépôt) : rien n'est appliqué, tout est signalé à la relecture humaine.
+      const constatsSeo = controlerSeo({
+        article,
+        motCle: brief.motCle,
+        requetesSecondaires: brief.requetesSecondaires,
+        planH2: structure.planHn.map((p) => p.intitule),
+        faits,
+      });
+      for (const c of constatsSeo) {
+        const cle = `${c.code}:${String(c.section)}`;
+        if (seoJournalises.has(cle)) continue;
+        seoJournalises.add(cle);
+        if (c.niveau === "avertir") {
+          await journal("edite", detailSeo(c));
+        }
+      }
+      for (const c of versCorrections(constatsSeo)) {
+        if (!signalees.some((s) => s.section === c.section && s.probleme === c.probleme)) {
+          signalees.push({ ...c, demandeePar: "editeur" });
+        }
+      }
       if (renvoi.length > 0 && demander(renvoi, "editeur")) continue;
 
       // ── porte (échec fermé) ───────────────────────────────────────────
