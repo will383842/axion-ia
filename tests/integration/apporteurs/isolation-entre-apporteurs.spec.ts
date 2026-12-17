@@ -201,6 +201,21 @@ import { CASE_AVENANT_PAGE } from "../../../src/features/apporteurs-reseau/avena
 
 const prisma = new PrismaClient();
 
+/**
+ * Nouveau design V10 : « Ma photo », « Photos récentes », la vignette et les actions photo ne s'ouvrent qu'allumé. Allumé
+ * seulement autour des cas qui le portent (`v10: true`) : sinon les redirections des autres écrans changent de base.
+ */
+const INTERRUPTEUR_V10 = "APPORTEUR_ESPACE_V10_ENABLED";
+const avecV10 = (porte: boolean | undefined) => {
+  if (!porte) return;
+  beforeAll(() => {
+    process.env[INTERRUPTEUR_V10] = "true";
+  });
+  afterAll(() => {
+    delete process.env[INTERRUPTEUR_V10];
+  });
+};
+
 const INTERRUPTEURS = [
   "APPORTEUR_MES_COMMISSIONS_ENABLED",
   "APPORTEUR_SUPPORTS_FICHES_ENABLED",
@@ -486,6 +501,7 @@ async function semer(court: string, o: OptionsSemis = {}): Promise<Apporteur> {
         jobTitle: "Apporteur",
         apporteurReseauId: a.id,
         photoKind: "reelle",
+        photoEtat: "validee",
         photoUrl256: `/api/equipe/photo/${jetonPhoto}/256`,
         photoUrl1024: `/api/equipe/photo/${jetonPhoto}/1024`,
       },
@@ -615,6 +631,8 @@ type Route = {
   enfantAbsent?: Record<string, string>;
   /** Le lien légitime est-il servi avec un 200 dans ce bac à sable ? (toutes : oui, depuis la relecture) */
   temoin200: true;
+  /** Route V10 : interrupteur du nouveau design allumé pour ce cas seulement. */
+  v10?: true;
 };
 
 const ROUTES: Route[] = [
@@ -700,6 +718,13 @@ const ROUTES: Route[] = [
     nom: "ma-page/photo/[taille]",
     appel: faire(() => import("@/app/apporteur/dossier/[id]/[jeton]/ma-page/photo/[taille]/route")),
     fixe: () => ({ taille: "256" }),
+    temoin200: true,
+  },
+  {
+    // Vignette du cadre V10 : la photo de la fiche DU dossier du lien, jamais un identifiant reçu du client.
+    nom: "photo/vignette",
+    v10: true,
+    appel: faire(() => import("@/app/apporteur/dossier/[id]/[jeton]/photo/vignette/route")),
     temoin200: true,
   },
 ];
@@ -965,6 +990,7 @@ beforeEach(() => {
 describe("isolation A/B : routes de l'espace", () => {
   for (const route of ROUTES) {
     describe(route.nom, () => {
+      avecV10(route.v10);
       const ref = (id: string, jeton: string, extra: Record<string, string> = {}): Params => ({
         id,
         jeton,
@@ -1130,6 +1156,8 @@ type PageDef = {
    * pour un identifiant inconnu : il ne dit rien de B).
    */
   neutre: "404" | "reserve" | "invalide";
+  /** Écran V10 : interrupteur du nouveau design allumé pour ce cas seulement. */
+  v10?: true;
 };
 
 const BASE = (a: { id: string; jeton: string }) => `/apporteur/dossier/${a.id}/${a.jeton}`;
@@ -1248,6 +1276,20 @@ const PAGES: PageDef[] = [
     neutre: "404",
   },
   {
+    nom: "photo",
+    v10: true,
+    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/photo/page") as never,
+    temoin: "rend",
+    neutre: "404",
+  },
+  {
+    nom: "photo/recentes",
+    v10: true,
+    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/photo/recentes/page") as never,
+    temoin: "rend",
+    neutre: "404",
+  },
+  {
     nom: "ma-page",
     charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/ma-page/page") as never,
     temoin: "rend",
@@ -1313,6 +1355,7 @@ describe("isolation A/B : pages de l'espace", () => {
 
   for (const def of PAGES) {
     describe(def.nom, () => {
+      avecV10(def.v10);
       it("témoin : la page de A, avec son propre jeton, se rend sans erreur et sans rien de B", async () => {
         const mod = await def.charger();
         let sortie: unknown;
@@ -1568,6 +1611,8 @@ type Action = {
   attendu: (issue: string, sujet: Apporteur) => void;
   /** Le témoin écrit-il en base ? (sinon l'instantané doit rester égal) */
   ecrit: boolean;
+  /** Action V10 : interrupteur du nouveau design allumé pour ce cas seulement. */
+  v10?: true;
 };
 
 /** Les refus « neutres » d'un lien qui n'ouvre rien : un témoin ne doit JAMAIS s'y arrêter. */
@@ -2067,6 +2112,48 @@ const ACTIONS: Action[] = [
       expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/ma-page?ok=envoye"),
     ecrit: true,
   },
+  // ── _v10/photo/actions-photo.ts ────────────────────────────────────────────
+  {
+    nom: "changerPhotoAction",
+    v10: true,
+    famille: "signe",
+    appel: async (c) => {
+      const { changerPhotoAction } = await import(`${D}/_v10/photo/actions-photo`);
+      // Sans fichier : le lien est contrôlé AVANT, puis l'écran demande une photo à refaire.
+      return changerPhotoAction(formulaire({ id: c.id, jeton: c.jeton }));
+    },
+    attendu: (i) =>
+      expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/photo?r=a_refaire"),
+    ecrit: false,
+  },
+  {
+    nom: "revenirPhotoAction",
+    v10: true,
+    famille: "signe",
+    appel: async (c) => {
+      const { revenirPhotoAction } = await import(`${D}/_v10/photo/actions-photo`);
+      return revenirPhotoAction(formulaire({ id: c.id, jeton: c.jeton }));
+    },
+    // Circuit photo éteint dans ce bac à sable : « vérification indisponible », après le contrôle du lien.
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/photo?r=verification_indisponible",
+      ),
+    ecrit: false,
+  },
+  {
+    nom: "retirerPhotoAction",
+    v10: true,
+    famille: "signe",
+    appel: async (c) => {
+      const { retirerPhotoAction } = await import(`${D}/_v10/photo/actions-photo`);
+      return retirerPhotoAction(formulaire({ id: c.id, jeton: c.jeton }));
+    },
+    // Le lien passe : la photo de la fiche DU dossier est retirée (jamais une autre), retour à l'écran.
+    attendu: (i) =>
+      expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/photo?r=retiree_par_moi"),
+    ecrit: true,
+  },
   // ── ma-page/actions-corriger.ts ────────────────────────────────────────────
   {
     nom: "corrigerTextesAction",
@@ -2135,6 +2222,7 @@ describe("isolation A/B : Server Actions de l'espace", () => {
 
   for (const action of ACTIONS) {
     describe(action.nom, () => {
+      avecV10(action.v10);
       const [pa, pb] =
         action.famille === "signe"
           ? [() => A, () => B]
