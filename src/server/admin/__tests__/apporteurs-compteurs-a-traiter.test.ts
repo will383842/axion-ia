@@ -1,15 +1,22 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const etat = vi.hoisted(() => ({
-  commissions: [] as Array<{ statut: string }>,
+  commissions: [] as Array<{ statut: string; apporteur: { effaceLe: Date | null } }>,
   membres: [] as Array<{ status: string; photoEtat: string; erasureRequestedAt: Date | null }>,
   demandes: 3,
   dernier: null as Date | null,
 }));
 
 /** Évalue un `where` simple (égalités) sur une liste : sert de « liste filtrée ». */
+function correspond(ligne: Record<string, unknown>, where: Record<string, unknown>): boolean {
+  return Object.entries(where).every(([k, v]) =>
+    v !== null && typeof v === "object"
+      ? correspond(ligne[k] as Record<string, unknown>, v as Record<string, unknown>)
+      : ligne[k] === v,
+  );
+}
 function filtrer<T extends Record<string, unknown>>(lignes: T[], where: Record<string, unknown>) {
-  return lignes.filter((l) => Object.entries(where).every(([k, v]) => l[k] === v));
+  return lignes.filter((l) => correspond(l, where));
 }
 
 vi.mock("@/lib/prisma", () => ({
@@ -42,18 +49,24 @@ import {
   WHERE_COMMISSIONS_A_VERSER,
   WHERE_PAGES_WEB_A_VALIDER,
   WHERE_PHOTOS_A_VALIDER,
+  cleDeFile,
   compteursATraiter,
+  hrefDeFile,
+  totalATraiter,
 } from "../apporteurs-compteurs-a-traiter";
 
 const MAINTENANT = new Date("2026-12-16T12:00:00Z");
 
 beforeEach(() => {
   vi.unstubAllEnvs();
+  const actif = { effaceLe: null };
   etat.commissions = [
-    { statut: "a_qualifier" },
-    { statut: "a_qualifier" },
-    { statut: "due" },
-    { statut: "versee" },
+    { statut: "a_qualifier", apporteur: actif },
+    { statut: "a_qualifier", apporteur: actif },
+    { statut: "a_qualifier", apporteur: { effaceLe: new Date() } },
+    { statut: "due", apporteur: actif },
+    { statut: "due", apporteur: { effaceLe: new Date() } },
+    { statut: "versee", apporteur: actif },
   ];
   etat.membres = [
     { status: "a_valider", photoEtat: "aucune", erasureRequestedAt: null },
@@ -80,6 +93,26 @@ describe("compteursATraiter : chaque compte égale sa liste filtrée", () => {
     expect(c["pages-web-a-valider"].compte).toBe(1);
     expect(c["photos-a-valider"].compte).toBe(1);
     expect(c["demandes-non-rappelees"].compte).toBe(3);
+  });
+
+  it("un apporteur effacé n'est compté dans aucune file de commissions", async () => {
+    const c = await compteursATraiter(MAINTENANT);
+    expect(c["a-qualifier"].compte).toBe(2);
+    expect(c["a-verser"].compte).toBe(1);
+  });
+
+  it("cleDeFile : une clé connue, sinon null ; hrefDeFile garde le filtre", () => {
+    expect(cleDeFile("a-verser")).toBe("a-verser");
+    expect(cleDeFile(["photos-a-valider", "x"])).toBe("photos-a-valider");
+    expect(cleDeFile("n'importe-quoi")).toBeNull();
+    expect(cleDeFile(undefined)).toBeNull();
+    expect(hrefDeFile("/fr/p", "a-qualifier")).toBe(
+      "/fr/p/apporteurs/commissions?file=a-qualifier",
+    );
+  });
+
+  it("totalATraiter est la somme des files", async () => {
+    expect(totalATraiter(await compteursATraiter(MAINTENANT))).toBe(2 + 1 + 3 + 1 + 1 + 0);
   });
 
   it("rend le filtre d'adresse de chaque file", async () => {
