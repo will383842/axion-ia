@@ -20,6 +20,7 @@ interface Fiche {
   status: string;
   promotedToTier1At: Date | null;
   reviewNotes: string | null;
+  reviewedBy?: string | null;
   reviewedAt: Date;
   raw: Record<string, unknown>;
 }
@@ -96,7 +97,7 @@ const fiche = (id: string, extra: Partial<Fiche> = {}): Fiche => ({
     keyTakeaway: "Ancien point clé",
     wordCount: 1,
     readingTimeMinutes: 1,
-    faqJson: [{ question: "q", answer: "a" }],
+    faq: [{ question: "q", answer: "a" }],
     bodyText: "Ancien",
     heroImageAlt: "alt",
     primaryKeyword: "mot",
@@ -133,7 +134,7 @@ describe("chargement des retouches", () => {
     const r = await appliquerRetouches(db, [retouche("a")]);
     expect(f.raw["metaDescription"]).toBe("Ancienne méta");
     expect(f.raw["directAnswer"]).toBe("Ancienne réponse");
-    expect(f.raw["faqJson"]).toEqual([{ question: "q", answer: "a" }]);
+    expect(f.raw["faq"]).toEqual([{ question: "q", answer: "a" }]);
     expect(f.raw["keyTakeaway"]).toBe("Ancien point clé");
     expect(r.lignes[0]!.avertissements).toHaveLength(4);
   });
@@ -151,9 +152,48 @@ describe("chargement des retouches", () => {
     ]);
     expect(f.raw["metaDescription"]).toBe("Nouvelle méta");
     expect(f.raw["directAnswer"]).toBe("Nouvelle réponse");
-    expect(f.raw["faqJson"]).toEqual([{ question: "Q ?", answer: "R." }]);
+    expect(f.raw["faq"]).toEqual([{ question: "Q ?", answer: "R." }]);
+    expect(f.raw["faqJson"]).toBeUndefined();
     expect(f.raw["keyTakeaway"]).toBe("Nouveau point");
     expect(r.lignes[0]!.avertissements).toEqual([]);
+  });
+
+  it("une ancienne clé faqJson est supprimée quand une FAQ est fournie", async () => {
+    const f = fiche("a", {
+      raw: { ...fiche("a").raw, faqJson: [{ question: "vieux", answer: "vieux" }] },
+    });
+    const { db } = monde([f]);
+    await appliquerRetouches(db, [retouche("a", { faq: [{ question: "Q ?", answer: "R." }] })]);
+    expect(f.raw["faq"]).toEqual([{ question: "Q ?", answer: "R." }]);
+    expect(f.raw["faqJson"]).toBeUndefined();
+  });
+
+  it("une FAQ fournie contenant une faute dure est refusée", async () => {
+    const f = fiche("a");
+    const { db, ecritures } = monde([f]);
+    const r = await appliquerRetouches(db, [
+      retouche("a", {
+        faq: [{ question: "Pour qui ?", answer: "Pour les TPE/PME de la région." }],
+      }),
+    ]);
+    expect(r.lignes[0]!.action).toBe("refusée");
+    expect(r.lignes[0]!.probleme).toMatch(/doctrine/);
+    expect(ecritures.jobs).toBe(0);
+    expect(f.raw["faq"]).toEqual([{ question: "q", answer: "a" }]);
+  });
+
+  it("une chaîne vide pour un champ facultatif est refusée (n'efface pas l'existant)", async () => {
+    const { db } = monde([fiche("a")]);
+    for (const champ of ["meta_description", "reponse_directe", "point_cle"]) {
+      await expect(apercevoirRetouches(db, [retouche("a", { [champ]: "  " })])).rejects.toThrow();
+    }
+  });
+
+  it("avertissement quand la fiche a un reviewedBy", async () => {
+    const f = fiche("a", { reviewedBy: "admin" });
+    const { db } = monde([f]);
+    const r = await apercevoirRetouches(db, [retouche("a")]);
+    expect(r.lignes[0]!.avertissements.some((a) => /relue par un humain/.test(a))).toBe(true);
   });
 
   it("metaTitle supprimé si le titre change, gardé sinon", async () => {

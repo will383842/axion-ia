@@ -39,13 +39,14 @@ export const entreeSchema = z.object({
   texte_corrige: z.string().max(PLAFOND_TEXTE).optional(),
   titre: z.string().max(255).optional(),
   raison: z.string().max(1000).optional(),
-  meta_description: z.string().max(300).optional(),
-  reponse_directe: z.string().max(2000).optional(),
+  // Facultatifs : `.trim().min(1)` pour qu'une chaîne vide n'efface pas l'existant (absent = conservé).
+  meta_description: z.string().trim().min(1).max(300).optional(),
+  reponse_directe: z.string().trim().min(1).max(2000).optional(),
   faq: z
     .array(z.object({ question: z.string().min(1).max(500), answer: z.string().min(1).max(3000) }))
     .max(20)
     .optional(),
-  point_cle: z.string().max(1000).optional(),
+  point_cle: z.string().trim().min(1).max(1000).optional(),
 });
 export const entreesSchema = z.array(entreeSchema).max(PLAFOND_ENTREES);
 export type EntreeRetouche = z.infer<typeof entreeSchema>;
@@ -74,6 +75,7 @@ interface FicheLue {
   status: string;
   promotedToTier1At: Date | null;
   reviewNotes: string | null;
+  reviewedBy?: string | null;
   job: { outputJsonRaw: unknown; contentType?: string };
 }
 
@@ -87,6 +89,7 @@ export interface LectureChargement {
         status: true;
         promotedToTier1At: true;
         reviewNotes: true;
+        reviewedBy: true;
         job: { select: { outputJsonRaw: true; contentType: true } };
       };
     }): Promise<FicheLue[]>;
@@ -171,8 +174,10 @@ export function fusionnerRetouche(
     avertissements.push("reponse_directe absente : ancienne réponse directe conservée");
   }
   if (e.faq !== undefined) {
-    fusion["faqJson"] = e.faq;
-    delete fusion["faq"];
+    // Les générateurs écrivent `faq` (lu par sortieDepuisJson) ; le worker publie `faqJson ?? faq` :
+    // on supprime `faqJson`, sinon l'ancienne valeur l'emporterait sur la FAQ fournie.
+    fusion["faq"] = e.faq;
+    delete fusion["faqJson"];
   } else if (present(fusion["faqJson"]) || present(fusion["faq"])) {
     avertissements.push("faq absente : ancienne FAQ conservée");
   }
@@ -216,8 +221,12 @@ function evaluer(
   if (!e.texte_corrige || e.texte_corrige.trim().length === 0) {
     return refus("texte corrigé absent pour une retouche");
   }
-  // Le texte collé ne passe jamais hors des contrôles du worker : doctrine de surface rejouée ici
-  // (le worker la rejoue aussi à la publication ; `reviewedBy` et `status` restent intacts).
+  // Seule la doctrine de surface est rejouée ici (et par le worker à la publication). Si la fiche porte
+  // un `reviewedBy` (approbation humaine), le worker saute la preuve de fact-check et les gardes
+  // liens/chiffres : le texte collé n'y est alors plus revérifié, d'où l'avertissement ci-dessous.
+  // `reviewedBy` et `status` restent intacts.
+  // Course possible avec une publication en cours : le verrou porte sur `review_queue`, pas sur le job ;
+  // une publication déjà lancée peut avoir lu l'ancien texte (l'Article, une fois créé, refuse ensuite).
   const { fusion, avertissements } = fusionnerRetouche(fiche.job.outputJsonRaw, e);
   const violations = controlerSurfacePublication(fusion, {
     actualite: fiche.job.contentType === "blog_from_rss",
@@ -225,6 +234,11 @@ function evaluer(
   });
   if (violations.length > 0) {
     return refus(`interdit de doctrine : ${resumerViolations(violations)}`);
+  }
+  if (fiche.reviewedBy) {
+    avertissements.push(
+      "fiche déjà relue par un humain : le worker ne rejoue ni fact-check ni gardes liens/chiffres sur ce texte, à relire soi-même",
+    );
   }
   return ok("remplacer le texte", avertissements);
 }
@@ -239,6 +253,7 @@ async function evaluerTout(db: LectureChargement, entrees: EntreeRetouche[]) {
       status: true,
       promotedToTier1At: true,
       reviewNotes: true,
+      reviewedBy: true,
       job: { select: { outputJsonRaw: true, contentType: true } },
     },
   });

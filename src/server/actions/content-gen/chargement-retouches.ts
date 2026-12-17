@@ -39,7 +39,9 @@ function portReel(): PortChargement {
     $transaction: (fn) =>
       prisma.$transaction(async (tx) =>
         fn({
-          ...(tx as unknown as LectureChargement),
+          reviewQueue: (tx as unknown as LectureChargement).reviewQueue,
+          article: (tx as unknown as LectureChargement).article,
+          contentGenJob: (tx as unknown as LectureChargement).contentGenJob,
           verrouiller: async (id: string) => {
             await tx.$queryRaw`SELECT id FROM review_queue WHERE id = ${id} FOR UPDATE`;
           },
