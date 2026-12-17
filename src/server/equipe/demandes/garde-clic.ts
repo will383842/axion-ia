@@ -11,25 +11,17 @@
  *    Postgres n'en laisse passer qu'une ; la présentation n'est créée que si le clic a gagné, dans la MÊME transaction
  *    sérialisable, avec le même verrou par SIREN que l'affectation forcée ;
  *  · idempotent : un second clic rend « déjà noté », aucune seconde ligne de réservation ;
- *  · une autre personne qui occupe déjà l'entreprise : refus neutre, rien n'est écrit (la plus ancienne l'emporte).
+ *  · une autre personne qui occupe déjà l'entreprise : tranché à la réception (`poserGarde`) ; si elle apparaît entre-temps,
+ *    le clic est noté sans présentation (jamais refusé : un refus finirait en blocage de 60 jours sans faute) ;
+ *  · fiche client incomplète : même traitement, le clic est noté, la présentation n'est pas créée.
  *
  * Le clic est le fait horodaté qui fait foi. Aucun e-mail ici (le témoin du client est le lot L5). Derrière
  * `equipe.garde_demandes`. Les coordonnées du client ne sortent ni dans un journal ni dans un message.
  */
-import {
-  enregistrerEtablissement,
-  type Etablissement,
-} from "@/features/apporteurs-reseau/etablissement-presentation";
+import { enregistrerEtablissement } from "@/features/apporteurs-reseau/etablissement-presentation";
 import { lireAvenantEnregistre } from "@/features/apporteurs-reseau/avenant/depot";
 import { validationParRendezVousActive } from "@/features/apporteurs-reseau/interrupteur-rendez-vous";
-import { lireAutresOccupants } from "@/features/apporteurs-reseau/occupation";
-import {
-  finReservation,
-  presentationOccupe,
-  regleDe,
-  versReservationProvisoire,
-} from "@/features/apporteurs-reseau/regle-attribution";
-import { lireReservations } from "@/features/apporteurs-reseau/reservation-presentation";
+import { finReservation, regleDe } from "@/features/apporteurs-reseau/regle-attribution";
 import {
   OPTIONS_SERIALIZABLE,
   avecRelanceSerialisation,
@@ -41,6 +33,7 @@ import { hashEmailForLookup } from "@/lib/security/email-hash";
 
 import { REGIME_GARDE } from "./garde-repository";
 import { gardeActive } from "./garde";
+import { occupeeParUnAutre } from "./garde-occupation";
 
 export const ISSUES_CLIC = ["joint", "message_laisse", "second_joint", "second_pas_joint"] as const;
 export type IssueClic = (typeof ISSUES_CLIC)[number];
@@ -70,7 +63,7 @@ function codeAbsent(e: unknown): boolean {
 
 /** Signal interne : annule la transaction (rien n'est écrit) et porte la raison du refus. */
 class RefusClic extends Error {
-  constructor(readonly raison: "apres_heure" | "refus" | "indisponible" | "deja") {
+  constructor(readonly raison: "apres_heure" | "refus" | "deja") {
     super(raison);
   }
 }
@@ -222,8 +215,6 @@ async function reserver(
   // MÊME verrou que `creerPresentation`, `prendreEnCharge` et l'affectation forcée, en première requête.
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${siren}`}))`;
 
-  const moi: Etablissement = { siret: d.siret, entreprise: false, exclus: [] };
-
   const siennes = await tx.presentationEntreprise.findMany({
     where: { apporteurId, siren, statut: { in: ["reservee", "confirmee"] } },
     select: { id: true },
@@ -233,25 +224,9 @@ async function reserver(
     return;
   }
 
-  const { autres, reservations } = await lireAutresOccupants(tx, {
-    siren,
-    saufApporteurId: apporteurId,
-    perimetre: moi,
-  });
-  const manquantes = autres.filter((a) => a.statut === "reservee" && !reservations.has(a.id));
-  if (manquantes.length > 0) {
-    for (const [k, v] of await lireReservations(manquantes.map((a) => a.id)))
-      reservations.set(k, v);
-  }
-  const occupee = autres.some((a) =>
-    presentationOccupe(
-      { statut: a.statut, protegeeJusquAt: a.protegeeJusquAt },
-      maintenant,
-      versReservationProvisoire(a.recueAt, reservations.get(a.id)),
-    ),
-  );
-  // La plus ancienne l'emporte : on ne nomme jamais l'autre occupant.
-  if (occupee) throw new RefusClic("refus");
+  // Le conflit avec une autre personne est tranché à la réception (`poserGarde`). Si une autre occupation est apparue
+  // entre-temps, le clic est NOTÉ sans créer de présentation : jamais de refus qui finirait en blocage sans faute.
+  if (await occupeeParUnAutre(tx, { siren, siret: d.siret, apporteurId, maintenant })) return;
 
   const s = await tx.submission.findUnique({
     where: { id: d.submissionId },
@@ -260,7 +235,8 @@ async function reserver(
   const nom = s?.contactName ? decryptPii(s.contactName).trim() : "";
   const email = s?.contactEmail ? decryptPii(s.contactEmail).trim() : "";
   const denomination = (s?.companyName ?? "").trim();
-  if (!s || !nom || !EMAIL.test(email) || !denomination) throw new RefusClic("indisponible");
+  // Fiche client incomplète : le clic est noté, la présentation n'est pas créée (jamais de refus du clic entier).
+  if (!s || !nom || !EMAIL.test(email) || !denomination) return;
 
   const recueAt = d.creeAt; // la réception, jamais l'heure du clic (finReservation se recalcule depuis `recueAt`).
   const c = await tx.presentationEntreprise.create({

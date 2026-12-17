@@ -55,6 +55,11 @@ interface Payload {
    * les champs de coordonnées sont alors CHIFFRÉS dans la charge (jamais en clair dans Redis) et déchiffrés ici.
    */
   gardeJusqu?: string;
+  /**
+   * Régime garde, facultatif : la demande est déjà reprise par Axion-IA.com (entreprise bloquée, apporteur absent, ou
+   * doublon). « Informé sans boutons » : ni heure limite, ni fenêtre de 4 h. Coordonnées chiffrées comme pour `gardeJusqu`.
+   */
+  repriseGarde?: boolean;
 }
 
 /** Texte de l'e-mail n° 1 du régime garde (`demandes-garde/emails.md`). */
@@ -66,6 +71,8 @@ const COPY_DEMANDE_VIA_PAGE_GARDE = {
   sansClic: (limite: string) =>
     `Sans clic à ${limite}, Axion-IA.com appelle l'entreprise, sans commission pour vous sur elle.`,
   bouton: "Ouvrir la demande",
+  reprise:
+    "Axion-IA.com a repris cette demande et appelle l'entreprise, sans commission pour vous sur elle. Rien à faire de votre côté.",
 } as const;
 
 /** Chiffré (`enc:v1:`) ou, pour une charge d'avant, en clair : jamais d'erreur au rendu. */
@@ -166,6 +173,7 @@ export function ApporteurDemandeViaPageEmail({ locale, payload }: Props) {
   const ville = txt(p.ville);
   const message = txt(lire(p.message), 2000);
   const garde = txt(p.gardeJusqu, 80);
+  const repris = p.repriseGarde === true && !garde;
   const fin = txt(p.fenetreFin, 20);
   const rappelFin = txt(p.fenetreRappelFin, 80);
   const href = txt(p.lienEspace, 600);
@@ -178,7 +186,7 @@ export function ApporteurDemandeViaPageEmail({ locale, payload }: Props) {
       locale={locale === "fr" ? "fr" : "en"}
       sansReseauxSociaux
       signature="fondateur-court"
-      {...(href
+      {...(href && !repris
         ? {
             cta: { label: garde ? COPY_DEMANDE_VIA_PAGE_GARDE.bouton : c.avec.bouton, href },
             ctaSecret: true,
@@ -186,7 +194,7 @@ export function ApporteurDemandeViaPageEmail({ locale, payload }: Props) {
         : {})}
     >
       <Text style={para}>
-        {garde
+        {garde || repris
           ? `${salut} ${COPY_DEMANDE_VIA_PAGE_GARDE.intro(entreprise, quand)}`
           : `${salut} ${c.avec.intro(entreprise, quand, rappelFin)}`}
       </Text>
@@ -203,6 +211,8 @@ export function ApporteurDemandeViaPageEmail({ locale, payload }: Props) {
           <Text style={para}>{COPY_DEMANDE_VIA_PAGE_GARDE.gardee(garde)}</Text>
           <Text style={para}>{COPY_DEMANDE_VIA_PAGE_GARDE.sansClic(garde)}</Text>
         </>
+      ) : repris ? (
+        <Text style={para}>{COPY_DEMANDE_VIA_PAGE_GARDE.reprise}</Text>
       ) : (
         <Text style={para}>{fin ? c.avec.avecAvenant(fin) : c.avec.sansAvenant}</Text>
       )}

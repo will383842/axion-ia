@@ -32,6 +32,7 @@ import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/site-url";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
+import { occupeeParUnAutre } from "./garde-occupation";
 import { jourParis, libelleDate, libelleLimite } from "./garde-libelles";
 import {
   REGIME_GARDE,
@@ -48,6 +49,7 @@ type Db = Pick<
   typeof prisma,
   | "teamMemberDemande"
   | "teamMemberEvent"
+  | "presentationEntreprise"
   | "submission"
   | "teamMember"
   | "apporteurReseau"
@@ -111,6 +113,7 @@ export interface LigneAGarder {
   memberId: string;
   apporteurId: string | null;
   siren: string | null;
+  siret?: string | null;
 }
 
 export type IssuePoseGarde =
@@ -150,12 +153,63 @@ async function tracer(
   }
 }
 
+const JOUR_MS = 86_400_000;
+/** Durée d'une réservation en cours (60 jours, cycle de la présentation). */
+const RESERVATION_MS = 60 * JOUR_MS;
+
+/**
+ * Cet apporteur tient-il déjà, pour la MÊME entreprise, une garde en cours ou une réservation encore en cours ?
+ * Entreprise = SIREN, sinon empreinte de l'e-mail du client. Un clic ancien (réservation échue) ne compte plus.
+ */
+export async function gardeOuReservationEnCours(
+  db: Pick<Db, "teamMemberDemande" | "submission">,
+  e: {
+    apporteurId: string;
+    siren: string | null;
+    empreinteEmail: string | null;
+    saufId: string;
+    maintenant: Date;
+  },
+): Promise<boolean> {
+  let entreprise: Record<string, unknown>;
+  if (e.siren) {
+    entreprise = { siren: e.siren };
+  } else if (e.empreinteEmail) {
+    const subs = await db.submission.findMany({
+      where: { contactEmailHash: e.empreinteEmail },
+      select: { id: true },
+      take: 50,
+    });
+    if (subs.length === 0) return false;
+    entreprise = { submissionId: { in: subs.map((x) => x.id) } };
+  } else {
+    return false;
+  }
+  const deja = await db.teamMemberDemande.findFirst({
+    where: {
+      apporteurId: e.apporteurId,
+      ...entreprise,
+      id: { not: e.saufId },
+      regime: REGIME_GARDE,
+      repriseAt: null,
+      OR: [
+        { gardeJusquAt: { gt: e.maintenant } },
+        { rappelPersonneAt: { gt: new Date(e.maintenant.getTime() - RESERVATION_MS) } },
+      ],
+    },
+    select: { id: true },
+  });
+  return deja !== null;
+}
+
 /**
  * À la réception : pose le régime et l'heure limite, ou donne tout de suite la main à Axion-IA.com.
  *  · régime éteint ou non applicable : `hors_regime`, RIEN n'est écrit ;
  *  · apporteur absent ce jour-là (interrupteur `equipe.indisponibilites` allumé) : reprise tout de suite, sans garde ;
  *  · blocage de déclaration en cours sur l'entreprise : reprise tout de suite (l'apporteur est informé sans boutons) ;
- *  · garde ou réservation déjà en cours pour la même entreprise : la demande est rattachée, aucune heure neuve ;
+ *  · une autre personne occupe déjà l'entreprise : reprise tout de suite (le conflit se tranche ICI, pas au clic) ;
+ *  · garde ou réservation déjà en cours pour la même entreprise (SIREN, sinon empreinte d'e-mail) : la demande est
+ *    rattachée avec sa propre échéance (sans elle, personne ne la reprendrait jamais) ;
  *  · sinon : garde posée (heure limite et heure annoncée au client).
  * Jamais bloquant pour l'appelant : toute erreur rend `non_ecrit`.
  */
@@ -164,10 +218,12 @@ export async function poserGarde(
   recueAt: Date,
   empreinteEmail: string | null = null,
   db: Db = prisma,
+  /** Injectable pour les tests : tant que L8 n'existe pas, `regimeDemande` rend toujours « non ». */
+  suitLeRegime: typeof regimeDemande = regimeDemande,
 ): Promise<IssuePoseGarde> {
   try {
     if (!(await gardeActive(db))) return { statut: "hors_regime" };
-    if (!ligne.apporteurId || !(await regimeDemande(ligne.apporteurId, recueAt))) {
+    if (!ligne.apporteurId || !(await suitLeRegime(ligne.apporteurId, recueAt))) {
       return { statut: "hors_regime" };
     }
 
@@ -187,25 +243,35 @@ export async function poserGarde(
         : { statut: "non_ecrit" };
     }
 
-    if (ligne.siren) {
-      const deja = await db.teamMemberDemande.findFirst({
-        where: {
-          apporteurId: ligne.apporteurId,
-          siren: ligne.siren,
-          id: { not: ligne.id },
-          regime: REGIME_GARDE,
-          repriseAt: null,
-          OR: [{ gardeJusquAt: { gt: recueAt } }, { rappelPersonneAt: { not: null } }],
-        },
-        select: { id: true },
+    if (
+      ligne.siren &&
+      (await occupeeParUnAutre(db, {
+        siren: ligne.siren,
+        siret: ligne.siret ?? null,
+        apporteurId: ligne.apporteurId,
+        maintenant: recueAt,
+      }))
+    ) {
+      return (await reprendreTout(db, ligne, recueAt, "garde_echue"))
+        ? { statut: "bloque" }
+        : { statut: "non_ecrit" };
+    }
+
+    if (
+      await gardeOuReservationEnCours(db, {
+        apporteurId: ligne.apporteurId,
+        siren: ligne.siren,
+        empreinteEmail,
+        saufId: ligne.id,
+        maintenant: recueAt,
+      })
+    ) {
+      // Rattachée, mais avec SA propre échéance : `passerEcheances` la voit, le clic l'accepte.
+      const n = await db.teamMemberDemande.updateMany({
+        where: { id: ligne.id, regime: null, gardeJusquAt: null, repriseAt: null },
+        data: { regime: REGIME_GARDE, gardeJusquAt: heureLimiteGarde(recueAt) },
       });
-      if (deja) {
-        await db.teamMemberDemande.updateMany({
-          where: { id: ligne.id, regime: null },
-          data: { regime: REGIME_GARDE },
-        });
-        return { statut: "doublon" };
-      }
+      return n.count === 1 ? { statut: "doublon" } : { statut: "non_ecrit" };
     }
 
     const gardeJusquAt = heureLimiteGarde(recueAt);
@@ -241,6 +307,13 @@ interface Identite {
   entreprise: string;
   prenomPersonne: string;
 }
+
+const IDENTITE_PAR_DEFAUT: Identite = {
+  prenom: "",
+  email: null,
+  entreprise: "l'entreprise",
+  prenomPersonne: "la personne",
+};
 
 async function lireIdentite(
   db: Db,
@@ -389,8 +462,16 @@ async function passerEcheances(maintenant: Date, db: Db, dep: DependancesGardes)
           });
           empreinte = s?.contactEmailHash ?? null;
         }
+        // Doublon : l'apporteur tient déjà cette entreprise par une autre demande. Pas de blocage contre lui.
+        const tientDeja = await gardeOuReservationEnCours(db, {
+          apporteurId: l.apporteurId,
+          siren: l.siren,
+          empreinteEmail: empreinte,
+          saufId: l.id,
+          maintenant: limite,
+        });
         // Sans SIREN ni empreinte, aucun blocage n'est possible : la demande reste « à appeler par nous ».
-        if (l.siren || empreinte) {
+        if (!tientDeja && (l.siren || empreinte)) {
           await creerBlocage(
             {
               apporteurId: l.apporteurId,
@@ -406,20 +487,31 @@ async function passerEcheances(maintenant: Date, db: Db, dep: DependancesGardes)
         }
       }
 
-      const id = await lireIdentite(db, l);
+      // La reprise est écrite : l'alerte part MÊME si l'identité ne se lit pas (valeurs par défaut).
+      let id: Identite = IDENTITE_PAR_DEFAUT;
+      try {
+        id = await lireIdentite(db, l);
+      } catch (e) {
+        if (codeAbsent(e)) throw e;
+        console.error("[demandes-garde] identité illisible, alerte sans nom");
+      }
       if (l.apporteurId && id.email) {
-        await dep
-          .envoyer({
-            apporteurId: l.apporteurId,
-            demandeId: l.id,
-            etape: "reprise",
-            destinataire: id.email,
-            prenom: id.prenom,
-            entreprise: id.entreprise,
-            limite: libelleLimite(limite, limite),
-            declarableDes: libelleDate(fin),
-          })
-          .catch(() => undefined);
+        const mail = {
+          apporteurId: l.apporteurId,
+          demandeId: l.id,
+          etape: "reprise" as const,
+          destinataire: id.email,
+          prenom: id.prenom,
+          entreprise: id.entreprise,
+          limite: libelleLimite(limite, limite),
+          declarableDes: libelleDate(fin),
+        };
+        // Aucune colonne pour réserver cet e-mail (pas de migration) : on réessaie ici, 3 fois, tant que la mise en
+        // file est « indisponible ». Un job déjà en file garde son jobId fixe.
+        for (let essai = 0; essai < 3; essai += 1) {
+          const envoi = await dep.envoyer(mail).catch(() => "indisponible");
+          if (envoi !== "indisponible") break;
+        }
       }
       await dep
         .alerter({

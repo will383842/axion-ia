@@ -9,6 +9,12 @@ const etat = vi.hoisted(() => ({
   ligne: null as Record<string, unknown> | null,
   ecritures: [] as Array<{ table: string; data: Record<string, unknown> }>,
   gagneLaCourse: true,
+  fiche: {
+    companyName: "Atelier Démo",
+    contactName: "Camille Démo",
+    contactEmail: "camille@exemple.invalid",
+    contactPhone: null,
+  } as Record<string, unknown>,
 }));
 
 vi.mock("@/server/equipe/interrupteurs", () => ({
@@ -67,12 +73,7 @@ vi.mock("@/lib/prisma", () => {
     presentationEntreprise: { findMany: async () => [], create: ecrire("presentation") },
     presentationReservation: { create: ecrire("reservation") },
     submission: {
-      findUnique: async () => ({
-        companyName: "Atelier Démo",
-        contactName: "Camille Démo",
-        contactEmail: "camille@exemple.invalid",
-        contactPhone: null,
-      }),
+      findUnique: async () => etat.fiche,
     },
     apporteurReseau: { findUnique: async () => ({ signatureApporteur: null }) },
   };
@@ -122,6 +123,12 @@ beforeEach(() => {
   etat.ligne = base();
   etat.ecritures = [];
   etat.gagneLaCourse = true;
+  etat.fiche = {
+    companyName: "Atelier Démo",
+    contactName: "Camille Démo",
+    contactEmail: "camille@exemple.invalid",
+    contactPhone: null,
+  };
 });
 
 describe("clic « Je l'ai eu » / « Message laissé »", () => {
@@ -178,13 +185,31 @@ describe("clic « Je l'ai eu » / « Message laissé »", () => {
     expect(etat.ecritures).toHaveLength(0);
   });
 
-  it("une autre personne occupe déjà l'entreprise : refus neutre, clic non gardé", async () => {
+  it("une autre personne occupe déjà l'entreprise (apparue après la réception) : le clic est NOTÉ, sans présentation, jamais refusé", async () => {
     etat.occupants = [
       { id: "x", apporteurId: "autre", statut: "reservee", recueAt: RECUE, protegeeJusquAt: null },
     ];
     const r = await enregistrerClicGarde(entree("joint", new Date("2026-12-16T10:00:00.000Z")));
-    expect(r).toMatchObject({ ok: false, raison: "refus" });
+    expect(r).toEqual({ ok: true, deja: false });
+    expect(etat.ecritures[0]!.data).toMatchObject({ rappelPersonneIssue: "joint" });
+    expect(etat.ecritures.filter((e) => e.table === "presentation")).toHaveLength(0);
     expect(JSON.stringify(r)).not.toContain("autre");
+  });
+
+  it("fiche client incomplète (e-mail invalide) : le clic est NOTÉ, sans présentation, jamais refusé", async () => {
+    etat.fiche = { ...etat.fiche, contactEmail: "pas-un-email" };
+    const r = await enregistrerClicGarde(entree("joint", new Date("2026-12-16T10:00:00.000Z")));
+    expect(r).toEqual({ ok: true, deja: false });
+    expect(etat.ecritures.map((e) => e.table)).toEqual(["demande", "suivi"]);
+  });
+
+  it("fiche client incomplète (nom absent) : même traitement", async () => {
+    etat.fiche = { ...etat.fiche, contactName: "" };
+    const r = await enregistrerClicGarde(
+      entree("message_laisse", new Date("2026-12-16T10:00:00.000Z")),
+    );
+    expect(r).toEqual({ ok: true, deja: false });
+    expect(etat.ecritures.filter((e) => e.table === "presentation")).toHaveLength(0);
   });
 
   it("sans SIREN : le clic est noté, aucune présentation (la table l'exige)", async () => {

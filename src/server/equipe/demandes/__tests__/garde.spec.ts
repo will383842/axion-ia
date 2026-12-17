@@ -3,7 +3,16 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const etat = vi.hoisted(() => ({ allume: true, indispo: false }));
+const etat = vi.hoisted(() => ({
+  allume: true,
+  indispo: false,
+  occupee: false,
+  identiteErreur: false,
+  dejaFirst: null as null | { id: string },
+  demandesFirstWhere: [] as Array<Record<string, unknown>>,
+  submissionsEmpreinte: [] as Array<{ id: string }>,
+}));
+vi.mock("../garde-occupation", () => ({ occupeeParUnAutre: async () => etat.occupee }));
 vi.mock("@/server/equipe/interrupteurs", () => ({
   CLES_EQUIPE: {
     gardeDemandes: "equipe.garde_demandes",
@@ -104,7 +113,10 @@ function db() {
         for (const l of cible) Object.assign(l, a.data);
         return { count: cible.length };
       },
-      findFirst: async () => null,
+      findFirst: async (a: { where: Record<string, unknown> }) => {
+        etat.demandesFirstWhere.push(a.where);
+        return etat.dejaFirst;
+      },
     },
     teamMemberEvent: {
       create: async (a: { data: Record<string, unknown> }) => {
@@ -113,7 +125,11 @@ function db() {
       },
     },
     submission: {
-      findUnique: async () => ({ companyName: "Atelier Démo", contactEmailHash: "h".repeat(64) }),
+      findUnique: async () => {
+        if (etat.identiteErreur) throw new Error("déchiffrement");
+        return { companyName: "Atelier Démo", contactEmailHash: "h".repeat(64) };
+      },
+      findMany: async () => etat.submissionsEmpreinte,
     },
     teamMember: { findUnique: async () => ({ firstName: "Camille" }) },
     apporteurReseau: {
@@ -147,6 +163,11 @@ function dep() {
 beforeEach(() => {
   etat.allume = true;
   etat.indispo = false;
+  etat.occupee = false;
+  etat.identiteErreur = false;
+  etat.dejaFirst = null;
+  etat.demandesFirstWhere = [];
+  etat.submissionsEmpreinte = [];
   h.lignes = [];
   h.blocages = [];
   h.evenements = [];
@@ -314,5 +335,129 @@ describe("libellés", () => {
       },
     } as unknown as Parameters<typeof lireDemiJourneesFermees>[0];
     expect(await lireDemiJourneesFermees(base)).toEqual(["2026-12-24", "2026-12-31"]);
+  });
+});
+
+const OUI = async () => true;
+const RECUE = new Date("2026-12-16T09:30:00.000Z");
+const PAS_GARDEE = () => [ligne({ regime: null, gardeJusquAt: null })];
+
+describe("correction 2 : doublons bornés, avec échéance, SIREN sinon empreinte", () => {
+  it("la recherche d'un doublon est BORNÉE : garde en cours ou réservation de moins de 60 jours", async () => {
+    h.lignes = PAS_GARDEE();
+    await poserGarde(
+      { id: "d1", memberId: "m1", apporteurId: "a1", siren: "123456789" },
+      RECUE,
+      null,
+      db(),
+      OUI,
+    );
+    const w = etat.demandesFirstWhere[0] as { OR: Array<Record<string, { gt: Date }>> };
+    expect(w.OR[0]!.gardeJusquAt!.gt.getTime()).toBe(RECUE.getTime());
+    expect(w.OR[1]!.rappelPersonneAt!.gt.getTime()).toBe(RECUE.getTime() - 60 * 86_400_000);
+    expect(JSON.stringify(w)).not.toContain('"not":null');
+  });
+
+  it("un doublon reçoit sa PROPRE échéance (sinon personne ne le reprend jamais)", async () => {
+    h.lignes = PAS_GARDEE();
+    etat.dejaFirst = { id: "d0" };
+    const r = await poserGarde(
+      { id: "d1", memberId: "m1", apporteurId: "a1", siren: "123456789" },
+      RECUE,
+      null,
+      db(),
+      OUI,
+    );
+    expect(r).toEqual({ statut: "doublon" });
+    expect(h.lignes[0]!.regime).toBe("garde_v3");
+    expect(h.lignes[0]!.gardeJusquAt).toBeInstanceOf(Date);
+    expect(h.lignes[0]!.gardeJusquAt!.getTime()).toBeGreaterThan(RECUE.getTime());
+  });
+
+  it("l'échéance du doublon est vue par le passage : reprise SANS blocage si l'apporteur tient déjà l'entreprise", async () => {
+    h.lignes = [ligne()];
+    etat.dejaFirst = { id: "d0" };
+    const r = await passerGardes(new Date("2026-12-16T17:05:00.000Z"), db(), dep());
+    expect(r.reprises).toBe(1);
+    expect(h.lignes[0]!.repriseAt?.toISOString()).toBe(LIMITE.toISOString());
+    expect(h.blocages).toHaveLength(0);
+  });
+
+  it("sans SIREN : le doublon se cherche par l'empreinte de l'e-mail", async () => {
+    h.lignes = PAS_GARDEE();
+    etat.submissionsEmpreinte = [{ id: "s0" }];
+    etat.dejaFirst = { id: "d0" };
+    const r = await poserGarde(
+      { id: "d1", memberId: "m1", apporteurId: "a1", siren: null },
+      RECUE,
+      "h".repeat(64),
+      db(),
+      OUI,
+    );
+    expect(r).toEqual({ statut: "doublon" });
+    expect(JSON.stringify(etat.demandesFirstWhere[0])).toContain('"submissionId":{"in":["s0"]}');
+  });
+
+  it("sans SIREN ni empreinte : pas de doublon, garde posée", async () => {
+    h.lignes = PAS_GARDEE();
+    etat.dejaFirst = { id: "d0" };
+    const r = await poserGarde(
+      { id: "d1", memberId: "m1", apporteurId: "a1", siren: null },
+      RECUE,
+      null,
+      db(),
+      OUI,
+    );
+    expect(r.statut).toBe("garde");
+  });
+});
+
+describe("correction 3 : l'alerte part même si l'identité ne se lit pas", () => {
+  it("lireIdentite lève : alerte envoyée avec les valeurs par défaut", async () => {
+    etat.identiteErreur = true;
+    h.lignes = [ligne({ siren: "123456789" })];
+    const d = dep();
+    const r = await passerGardes(new Date("2026-12-16T17:05:00.000Z"), db(), d);
+    expect(r.reprises).toBe(1);
+    expect(d.alerter).toHaveBeenCalledTimes(1);
+    expect(d.alerter.mock.calls[0]![0]).toMatchObject({
+      entreprise: "l'entreprise",
+      prenomPersonne: "la personne",
+    });
+  });
+
+  it("e-mail de reprise « indisponible » : retenté (3 essais au plus), l'alerte part quand même", async () => {
+    h.lignes = [ligne()];
+    const d = dep();
+    d.envoyer.mockResolvedValueOnce("indisponible").mockResolvedValueOnce("envoye");
+    await passerGardes(new Date("2026-12-16T17:05:00.000Z"), db(), d);
+    expect(d.envoyer).toHaveBeenCalledTimes(2);
+    expect(d.alerter).toHaveBeenCalledTimes(1);
+  });
+
+  it("e-mail de reprise qui lève : alerte envoyée", async () => {
+    h.lignes = [ligne()];
+    const d = dep();
+    d.envoyer.mockRejectedValue(new Error("file"));
+    await passerGardes(new Date("2026-12-16T17:05:00.000Z"), db(), d);
+    expect(d.alerter).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("correction 4 : le conflit avec une autre personne est tranché à la réception", () => {
+  it("une autre personne occupe l'entreprise : reprise tout de suite, aucun blocage contre l'apporteur", async () => {
+    h.lignes = [{ ...ligne({ regime: null, gardeJusquAt: null }), rappelAxionAt: null } as Ligne];
+    etat.occupee = true;
+    const r = await poserGarde(
+      { id: "d1", memberId: "m1", apporteurId: "a1", siren: "123456789" },
+      RECUE,
+      null,
+      db(),
+      OUI,
+    );
+    expect(r).toEqual({ statut: "bloque" });
+    expect(h.lignes[0]!.repriseAt).toEqual(RECUE);
+    expect(h.lignes[0]!.gardeJusquAt).toBeNull();
+    expect(h.blocages).toHaveLength(0);
   });
 });

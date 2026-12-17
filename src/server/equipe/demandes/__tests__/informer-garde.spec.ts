@@ -90,3 +90,32 @@ describe("informerCollaborateur : régime garde (L3)", () => {
     expect(p.fenetreRappelFin).toBe("aujourd'hui à 14 h 00");
   });
 });
+
+describe("informerCollaborateur : tous les statuts du régime (correction 1)", () => {
+  for (const statut of ["bloque", "indisponible", "doublon"] as const) {
+    it(`${statut} : coordonnées chiffrées, aucune fenêtre de 4 h, texte « sans boutons »`, async () => {
+      const r = await informerCollaborateur(demande, donnees, NOW, { statut });
+      expect(r.informe).toBe(true);
+      const p = h.envoyer.mock.calls[0]![0].payload as Record<string, unknown>;
+      for (const k of ["contactNom", "contactEmail", "contactTelephone", "message"]) {
+        expect(String(p[k])).toMatch(/^enc:v1:/);
+      }
+      expect(JSON.stringify(p)).not.toContain("paul@example.invalid");
+      expect(JSON.stringify(p)).not.toContain("0600000000");
+      expect(JSON.stringify(p)).not.toContain("Paul Martin");
+      expect(p.fenetreRappelFin).toBeUndefined();
+      expect(p.gardeJusqu).toBeUndefined();
+      expect(p.repriseGarde).toBe(true);
+      // Pas de fenêtre écrite, pas de reprise « sans fenêtre ».
+      expect(h.maj.mock.calls[0]![0].data).toEqual({ transmiseAt: NOW });
+      expect(h.reprendre).not.toHaveBeenCalled();
+    });
+  }
+
+  it("non_ecrit : parcours habituel (la ligne n'a pas été posée)", async () => {
+    await informerCollaborateur(demande, donnees, NOW, { statut: "non_ecrit" });
+    const p = h.envoyer.mock.calls[0]![0].payload as Record<string, unknown>;
+    expect(p.contactEmail).toBe("paul@example.invalid");
+    expect(p.repriseGarde).toBeUndefined();
+  });
+});

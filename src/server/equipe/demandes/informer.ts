@@ -100,7 +100,12 @@ export async function informerCollaborateur(
   const fenetre = await fenetreRappelActive();
   // Régime garde : l'heure limite remplace la fenêtre de 4 heures ouvrées (une seule source d'heures :
   // `lib/equipe/garde-demande.ts`). Pas de fenêtre ouverte, pas de reprise « sans fenêtre » après l'envoi.
-  const enGarde = garde?.statut === "garde";
+  // Tout statut posé par `poserGarde` autre que « hors_regime » et « non_ecrit » relève du régime : coordonnées chiffrées,
+  // aucune fenêtre de 4 h. Seul « garde » promet une heure limite ; les autres (bloque, indisponible, doublon) sont
+  // « informé sans boutons » (plan § 4).
+  const enGarde =
+    garde !== undefined && garde.statut !== "hors_regime" && garde.statut !== "non_ecrit";
+  const sansBoutons = enGarde && garde?.statut !== "garde";
   const recueAt = donnees.recueAt;
   if (!demande.apporteurId) return echec(demande, "non_envoye_erreur", recueAt, fenetre);
 
@@ -127,6 +132,7 @@ export async function informerCollaborateur(
       ...(garde?.statut === "garde"
         ? { gardeJusqu: libelleLimite(garde.gardeJusquAt, maintenant) }
         : {}),
+      ...(sansBoutons ? { repriseGarde: true } : {}),
     };
     // Constat 12 de l'audit : la charge du job (gardée dans Redis 7 à 30 jours, hors de portée de l'effacement RGPD) ne
     // porte AUCUNE coordonnée en clair dans le régime garde ; le gabarit les déchiffre au rendu.
