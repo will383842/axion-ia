@@ -1,10 +1,22 @@
 /**
- * Habillage de la famille « formation » (lot E0 : BOUCHON).
+ * Habillage de la famille « formation » (lot E3, maquette 03) : la pastille « Formation » et, sur la convocation,
+ * les deux rappels et le lien de présence, un bloc « Informations pratiques » entre le titre et le corps.
  *
- * Le lot de famille (E1 à E8) remplit CE fichier et `formation-recap.ts`, et lui seul : il ne touche ni le
- * châssis, ni le registre `index.ts` (écrit une fois), ni un gabarit. Tant qu'il n'est pas écrit, la famille
- * porte le châssis commun sans rien de plus.
+ * Décisions tenues AILLEURS : le lien d'opposition et le réseau suivent la règle actuelle (`regles.ts`) ; le budget
+ * de liens du gabarit est inchangé (le bloc n'ajoute aucun lien).
+ *
+ * ⛔ Cet habillage ne réécrit aucun texte du corps, ne recalcule aucune date : voir `formation-recap.ts`.
  */
-import { HABILLAGE_NEUTRE, type Habillage } from "../habillage";
+import type { ReactNode } from "react";
+import { Recapitulatif } from "../blocs";
+import type { Habillage } from "../habillage";
+import { recapFormation } from "./formation-recap";
 
-export const HABILLAGE_FORMATION: Habillage = HABILLAGE_NEUTRE;
+export const HABILLAGE_FORMATION: Habillage = {
+  pastille: (c): string | undefined =>
+    c.layout.eyebrow ?? (c.locale === "fr" ? "Formation" : "Training"),
+  avantCorps: (c): ReactNode => {
+    const recap = recapFormation(c.nom, c.payload, c.locale);
+    return recap === null ? null : <Recapitulatif titre={recap.titre} lignes={recap.lignes} />;
+  },
+};
