@@ -628,7 +628,7 @@
   overflow-wrap: anywhere;
 }
 
-/* Encarts partagés de fin d'article (badge démarche qualité / Qualiopi, liens « pour aller plus loin ») : texte ≥ 16 px. */
+/* Encarts partagés de fin d'article (badge démarche qualité, liens « pour aller plus loin ») : texte ≥ 16 px. */
 .p27 aside[data-speakable] p,
 .p27 [data-bloc="liens-commerciaux"] p,
 .p27 [data-bloc="liens-commerciaux"] a {
