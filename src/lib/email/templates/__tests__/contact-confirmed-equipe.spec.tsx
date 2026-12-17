@@ -72,7 +72,7 @@ describe("contact-confirmed [E2]", () => {
     expect(m.text).not.toContain("Vous avez indiqué souhaiter");
     const { accord: _a, ...sansAccord } = EQUIPE;
     const n = await rendre({ ...BASE, equipe: sansAccord });
-    expect(n.text).toContain("Marie, collaborateur Axion-IA.com, peut en être informé(e).");
+    expect(n.text).toContain("Marie, de l'équipe Axion-IA.com, pourra en prendre connaissance.");
     expect(n.text).toContain("Marie est informé(e) de votre souhait.");
   });
 

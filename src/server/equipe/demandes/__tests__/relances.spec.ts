@@ -173,9 +173,16 @@ describe("relances J+2 / J+7 [E7b]", () => {
     h.enqueue.mockResolvedValueOnce({ enqueued: false });
     await passerRelancesDemandesPages(paris("2026-12-08T10:01"), db());
     expect(h.update).not.toHaveBeenCalled();
+  });
+  it("adresse retenue : relances arrêtées avec le motif « retenu », plus de nouvel essai", async () => {
     h.enqueue.mockResolvedValueOnce({ enqueued: false, retenu: "rebond_dur" });
-    await passerRelancesDemandesPages(paris("2026-12-08T10:06"), db());
-    expect(h.update).not.toHaveBeenCalled();
+    const r = await passerRelancesDemandesPages(paris("2026-12-08T10:01"), db());
+    expect(h.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: { relancesArreteesAt: expect.any(Date), relancesMotif: "retenu" },
+      }),
+    );
+    expect(r.arretees).toBe(1);
   });
   it("garé en validation : le marqueur est posé (il partira après approbation)", async () => {
     h.enqueue.mockResolvedValueOnce({ enqueued: false, garePourValidation: true });

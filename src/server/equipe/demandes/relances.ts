@@ -30,7 +30,14 @@ export interface ResultatRelances {
 }
 
 type MotifArret =
-  "visio" | "joint" | "repondu_ailleurs" | "archivee" | "opposition" | "rappele" | "close";
+  | "visio"
+  | "joint"
+  | "repondu_ailleurs"
+  | "archivee"
+  | "opposition"
+  | "rappele"
+  | "close"
+  | "retenu";
 
 function recueLe(d: Date): string {
   return new Intl.DateTimeFormat("fr-FR", {
@@ -138,7 +145,7 @@ export async function passerRelancesDemandesPages(
       }
       if (!etape) continue;
 
-      let r: { enqueued: boolean; garePourValidation?: boolean | undefined };
+      let r: { enqueued: boolean; garePourValidation?: boolean | undefined; retenu?: unknown };
       try {
         r = await enqueueEmail(
           "entreprise-demande-page-relance",
@@ -155,7 +162,16 @@ export async function passerRelancesDemandesPages(
         // Pas de marqueur : la relance est reprise au passage suivant.
         continue;
       }
-      // Rien n'est parti (Redis absent, adresse retenue) : pas de marqueur, repris au passage suivant.
+      // Adresse retenue (rebond dur, mise à l'écart) : plus rien ne partira, on arrête les relances.
+      if (!r.enqueued && !r.garePourValidation && r.retenu) {
+        const n = await db.teamMemberDemande.updateMany({
+          where: { id: d.id, relancesArreteesAt: null },
+          data: { relancesArreteesAt: maintenant, relancesMotif: "retenu" },
+        });
+        if (n.count === 1) resultat.arretees += 1;
+        continue;
+      }
+      // Rien n'est parti (Redis absent) : pas de marqueur, repris au passage suivant.
       if (!r.enqueued && !r.garePourValidation) continue;
       await db.teamMemberDemande.updateMany({
         where: { id: d.id },

@@ -179,6 +179,12 @@ describe("jour du rappel [DEM-1h]", () => {
     expect(h.enqueueEmail.mock.calls[0]![3].equipe.rappelLe).toBe("lundi 7 décembre");
   });
 
+  it("transmise SANS coordonnées : l'accusé immédiat ne dit pas que la personne est informée du rappel", async () => {
+    h.enregistrer.mockResolvedValue({ informe: true, avecCoordonnees: false });
+    await submitContactEquipeAction("marie-lyon", ETAT, formulaire({ rappelSouhaite: "on" }));
+    expect(h.enqueueEmail.mock.calls[0]![3].equipe.rappelSouhaite).toBe(false);
+  });
+
   it("sans souhait de rappel : aucun jour promis", async () => {
     const r = await submitContactEquipeAction("marie-lyon", ETAT, formulaire());
     expect(r.ok && r.equipe).not.toHaveProperty("rappelJour");
