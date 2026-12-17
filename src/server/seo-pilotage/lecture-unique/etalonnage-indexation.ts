@@ -287,3 +287,27 @@ export async function lireEtalonnage(
     return null;
   }
 }
+
+export interface MotifParJour {
+  /** Jour (AAAA-MM-JJ, UTC). */
+  readonly date: string;
+  readonly motif: string;
+  readonly nombre: number;
+}
+
+/** Effectifs par motif d'exclusion depuis un jour donné, toutes sources (P-mesure-4 : motif qui grossit). */
+export async function lireMotifsParJour(
+  db: Pick<PrismaClient, "seoMotifJour">,
+  depuis: Date,
+): Promise<MotifParJour[]> {
+  const lignes = await db.seoMotifJour.findMany({
+    where: { date: { gte: depuis } },
+    select: { date: true, motif: true, nombre: true },
+    take: 5000,
+  });
+  return lignes.map((l) => ({
+    date: l.date.toISOString().slice(0, 10),
+    motif: l.motif,
+    nombre: l.nombre,
+  }));
+}

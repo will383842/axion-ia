@@ -445,7 +445,13 @@ export async function traiterContactUnifie(
       });
       nomCollaborateur = copie.nom;
       copieInterneMise = copie.mis;
-      issueEquipe = { prenom: equipe.prenom, informe, avecCoordonnees: false, rappelSouhaite };
+      issueEquipe = {
+        prenom: equipe.prenom,
+        informe,
+        avecCoordonnees: false,
+        // Sans coordonnées transmises, la personne n'est pas informée du souhait de rappel.
+        rappelSouhaite: rappelSouhaite && avecCoordonnees,
+      };
       // [DEM-1h] Interrupteur éteint (ou illisible) : textes actuels, aucun jour promis.
       if (rappelSouhaite && (await fenetreRappelAllumee())) {
         const quand = instantRappelAxion(submission.submittedAt, avecCoordonnees);
