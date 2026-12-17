@@ -63,12 +63,25 @@ function codeAbsent(e: unknown): boolean {
   return code === "P2021" || code === "P2022";
 }
 
-/** Le régime garde est-il allumé ? Éteint par défaut, sur toute erreur. */
+/** Le régime garde est-il allumé ? Éteint par défaut, sur toute erreur (le passage planifié s'arrête alors). */
 export async function gardeActive(db: Db = prisma): Promise<boolean> {
+  return (await etatInterrupteurGarde(db)) === "allume";
+}
+
+/**
+ * Verdict n° 3 (C3) : l'interrupteur, avec la panne distinguée de l'extinction. Pour une demande qui SUIT le régime,
+ * « éteint » comme « illisible » échouent FERMÉS (aucune coordonnée, la Société reprend) : [X].15 ne permet le retour à
+ * la version 1 qu'avec trente jours de préavis, et une lecture en échec ne prouve pas qu'on y est revenu.
+ */
+export async function etatInterrupteurGarde(
+  db: Db = prisma,
+): Promise<"allume" | "eteint" | "illisible"> {
   try {
-    return await interrupteurEquipeActif(CLES_EQUIPE.gardeDemandes, db as typeof prisma);
+    return (await interrupteurEquipeActif(CLES_EQUIPE.gardeDemandes, db as typeof prisma))
+      ? "allume"
+      : "eteint";
   } catch {
-    return false;
+    return "illisible";
   }
 }
 
@@ -118,9 +131,21 @@ export type IssuePoseGarde =
   | { statut: "doublon" }
   | { statut: "non_ecrit" };
 
+/**
+ * La ligne n'a pas de régime, OU l'application l'a déjà écrit à la création (verdict n° 3, C3 : une demande qui suit le
+ * régime naît avec `regime`, pour que l'espace la masque même si cette pose échoue ensuite).
+ */
+const REGIME_LIBRE_OU_POSE = { OR: [{ regime: null }, { regime: REGIME_GARDE }] };
+
 async function reprendreTout(db: Db, ligne: LigneAGarder, recueAt: Date): Promise<boolean> {
   const n = await db.teamMemberDemande.updateMany({
-    where: { id: ligne.id, repriseAt: null, rappelPersonneAt: null, rappelAxionAt: null },
+    where: {
+      id: ligne.id,
+      ...REGIME_LIBRE_OU_POSE,
+      repriseAt: null,
+      rappelPersonneAt: null,
+      rappelAxionAt: null,
+    },
     data: {
       regime: REGIME_GARDE,
       repriseAt: recueAt,
@@ -218,7 +243,7 @@ export async function poserGarde(
   suitLeRegime: typeof regimeDemande = regimeDemande,
 ): Promise<IssuePoseGarde> {
   try {
-    if (!(await gardeActive(db))) return { statut: "hors_regime" };
+    // Verdict n° 3 (C3) : le RÉGIME se décide d'abord, l'interrupteur ensuite. Hors régime, l'interrupteur ne compte pas.
     if (!ligne.apporteurId || !(await suitLeRegime(ligne.apporteurId, recueAt))) {
       return { statut: "hors_regime" };
     }
@@ -226,6 +251,14 @@ export async function poserGarde(
     // (rien ne la créerait ensuite) : la promesse « la réservation compte depuis votre acceptation » serait sans
     // mécanisme. Sans SIREN, la demande suit donc le parcours habituel (« hors_regime », rien n'est écrit).
     if (!ligne.siren) return { statut: "hors_regime" };
+
+    // Sous régime, interrupteur éteint ou illisible : échec FERMÉ. Aucune coordonnée ne sort, aucune fenêtre de 4 h : la
+    // Société reprend la demande (écrit sur la ligne), et la lecture de l'espace la masque.
+    if ((await etatInterrupteurGarde(db)) !== "allume") {
+      return (await reprendreTout(db, ligne, recueAt))
+        ? { statut: "prise_en_charge" }
+        : { statut: "non_ecrit" };
+    }
 
     if (
       await occupeeParUnAutre(db, {
@@ -251,7 +284,7 @@ export async function poserGarde(
     ) {
       // Rattachée, mais avec SA propre échéance : `passerEcheances` la voit, le clic l'accepte.
       const n = await db.teamMemberDemande.updateMany({
-        where: { id: ligne.id, regime: null, gardeJusquAt: null, repriseAt: null },
+        where: { id: ligne.id, ...REGIME_LIBRE_OU_POSE, gardeJusquAt: null, repriseAt: null },
         data: { regime: REGIME_GARDE, gardeJusquAt: heureLimiteGarde(recueAt) },
       });
       return n.count === 1 ? { statut: "doublon" } : { statut: "non_ecrit" };
@@ -260,7 +293,7 @@ export async function poserGarde(
     const gardeJusquAt = heureLimiteGarde(recueAt);
     const promesseClientAt = promesseClient(gardeJusquAt, await lireDemiJourneesFermees(db));
     const n = await db.teamMemberDemande.updateMany({
-      where: { id: ligne.id, regime: null, gardeJusquAt: null, repriseAt: null },
+      where: { id: ligne.id, ...REGIME_LIBRE_OU_POSE, gardeJusquAt: null, repriseAt: null },
       data: { regime: REGIME_GARDE, gardeJusquAt, promesseClientAt },
     });
     return n.count === 1
@@ -537,6 +570,61 @@ async function passerEcheances(maintenant: Date, db: Db, dep: DependancesGardes)
   return reprises;
 }
 
+/** Délai avant qu'une demande du régime sans heure limite soit reprise (la pose de l'offre suit la création de quelques ms). */
+const DELAI_ORPHELINE_MS = 10 * 60_000;
+
+/**
+ * Verdict n° 3 (C3) : une demande née sous le régime dont la pose de l'offre a échoué (`non_ecrit`) n'a ni heure limite,
+ * ni reprise : personne ne la traiterait. Au bout de 10 minutes, la Société la reprend (datée de la réception ; même
+ * motif que l'offre caduque, la ligne n'ayant jamais eu d'offre : voir le runbook). Idempotent.
+ */
+async function passerOrphelines(maintenant: Date, db: Db, dep: DependancesGardes): Promise<number> {
+  const lignes = await db.teamMemberDemande.findMany({
+    where: {
+      regime: REGIME_GARDE,
+      gardeJusquAt: null,
+      rappelPersonneAt: null,
+      repriseAt: null,
+      creeAt: { lte: new Date(maintenant.getTime() - DELAI_ORPHELINE_MS) },
+    },
+    select: { id: true, memberId: true, creeAt: true },
+    orderBy: { creeAt: "asc" },
+    take: LOT,
+  });
+  let n = 0;
+  for (const l of lignes) {
+    try {
+      const r = await db.teamMemberDemande.updateMany({
+        where: {
+          id: l.id,
+          regime: REGIME_GARDE,
+          gardeJusquAt: null,
+          rappelPersonneAt: null,
+          repriseAt: null,
+        },
+        data: { repriseAt: l.creeAt, repriseMotif: MOTIF_OFFRE_CADUQUE, reprisePar: "systeme" },
+      });
+      if (r.count !== 1) continue;
+      n += 1;
+      await tracer(db, l.memberId, "demande.reprise", "systeme", {
+        demandeId: l.id,
+        motif: MOTIF_OFFRE_CADUQUE,
+      });
+      await dep
+        .alerter({
+          demandeId: l.id,
+          etape: "reprise",
+          motif: "garde_echue",
+          lienConsole: `${SITE_URL.replace(/\/+$/, "")}${adminPath("fr", `collaborateurs/demandes/${l.id}`)}`,
+        })
+        .catch(() => undefined);
+    } catch (e) {
+      if (codeAbsent(e)) throw e;
+    }
+  }
+  return n;
+}
+
 export async function passerGardes(
   maintenant: Date,
   db: Db = prisma,
@@ -547,6 +635,7 @@ export async function passerGardes(
     if (!(await gardeActive(db))) return resultat;
     resultat.rappels = await passerRappels(maintenant, db, dep);
     resultat.reprises = await passerEcheances(maintenant, db, dep);
+    resultat.reprises += await passerOrphelines(maintenant, db, dep);
   } catch (e) {
     // Worker en avance sur la migration : table ou colonne absente. Sortie sans bruit.
     if (!codeAbsent(e)) throw e;

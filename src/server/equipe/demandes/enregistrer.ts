@@ -14,7 +14,8 @@ import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupte
 import { decisionInformation, type Informe } from "./decision";
 import { entrepriseLibre } from "./entreprise-libre";
 import { reprendreSansFenetre } from "./fenetre";
-import { poserGarde, type IssuePoseGarde } from "./garde";
+import { poserGarde, regimeDemande, type IssuePoseGarde } from "./garde";
+import { REGIME_GARDE } from "./garde-repository";
 import { informerCollaborateur } from "./informer";
 import { collaborateurOppose } from "./opposition-collaborateur";
 import { lireInformation } from "./reglages";
@@ -148,6 +149,13 @@ export async function enregistrerDemandePage(
   });
   const avenantPageId = avecCoordonnees ? await avenantAccepte(membre.apporteurReseauId) : null;
 
+  // Verdict n° 3 (C3) : une demande qui suit le régime naît AVEC son régime (même écriture), pour que la lecture de
+  // l'espace la masque même si la pose de l'offre échoue ensuite. Jamais bloquant : sur erreur, comme hors régime.
+  const suitLeRegime =
+    motif === "avec_coordonnees" && siret !== null && membre.apporteurReseauId
+      ? await regimeDemande(membre.apporteurReseauId, maintenant).catch(() => false)
+      : false;
+
   try {
     const ligne = await prisma.teamMemberDemande.create({
       data: {
@@ -159,6 +167,7 @@ export async function enregistrerDemandePage(
         rappelSouhaite: args.rappelSouhaite,
         informe: motif satisfies Informe,
         ...(avenantPageId ? { avenantPageId } : {}),
+        ...(suitLeRegime ? { regime: REGIME_GARDE } : {}),
       },
       select: { id: true },
     });

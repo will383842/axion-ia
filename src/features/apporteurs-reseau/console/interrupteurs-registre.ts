@@ -31,7 +31,6 @@ export const RISQUES_EQUIPE: Readonly<Partial<Record<CleEquipe, NatureRisque>>> 
   [CLES_EQUIPE.invitationGroupee]: "envois",
   [CLES_EQUIPE.informerCollaborateur]: "envois",
   [CLES_EQUIPE.relancesEntreprise]: "envois",
-  [CLES_EQUIPE.gardeTemoinClient]: "envois",
   [CLES_EQUIPE.gardeDemandes]: "envois",
   [CLES_EQUIPE.fenetreRappel]: "envois",
 };

@@ -10,6 +10,8 @@ import {
   presentationOccupe,
   versReservationProvisoire,
 } from "@/features/apporteurs-reseau/regle-attribution";
+import { fenetreOuverteParUnAutre } from "@/features/apporteurs-reseau/file-attente";
+import { premierRangEnAttenteQuiSeraitInforme } from "@/features/apporteurs-reseau/reponse-presentation";
 import { lireReservations } from "@/features/apporteurs-reseau/reservation-presentation";
 
 type DbOccupation = Parameters<typeof lireAutresOccupants>[0];
@@ -28,11 +30,22 @@ export async function occupeeParUnAutre(
     for (const [k, v] of await lireReservations(manquantes.map((a) => a.id)))
       reservations.set(k, v);
   }
-  return autres.some((a) =>
+  const occupee = autres.some((a) =>
     presentationOccupe(
       { statut: a.statut, protegeeJusquAt: a.protegeeJusquAt },
       e.maintenant,
       versReservationProvisoire(a.recueAt, reservations.get(a.id)),
     ),
+  );
+  if (occupee) return true;
+  // Verdict n° 3 (C4), avenant [X].10 : le délai de quinze jours du premier rang (art. 3.5) exclut aussi l'offre et
+  // l'acceptation, comme il exclut la déclaration ordinaire (`reponse-presentation.ts`). Même périmètre, mêmes deux contrôles.
+  const perimetre = { siret: e.siret, entreprise: false, exclus: [] };
+  const p = { siren: e.siren, apporteurId: e.apporteurId };
+  if (await fenetreOuverteParUnAutre(p, perimetre, e.maintenant, db as never)) return true;
+  return premierRangEnAttenteQuiSeraitInforme(
+    db as Parameters<typeof premierRangEnAttenteQuiSeraitInforme>[0],
+    p,
+    perimetre,
   );
 }

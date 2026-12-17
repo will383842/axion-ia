@@ -87,6 +87,13 @@ describe("vueCarteGarde", () => {
       expect(v.reserveeJusqua).toBeNull();
     });
 
+    it("C1 : `siren` OMIS (champ facultatif de LigneGarde) vaut « absent » : SIRET à trouver, pas « déjà réservée »", () => {
+      const { siren: _omis, ...sansSiren } = { ...acceptee, siren: null, presentationId: null };
+      const v = vueCarteGarde(sansSiren, recue, maintenant, true);
+      expect(v.siretATrouver).toBe(true);
+      expect(v.dejaReservee).toBe(false);
+    });
+
     it("SIREN connu mais demande non rattachée (déjà réservée par l'apporteur) : PAS « SIRET à trouver »", () => {
       const v = vueCarteGarde(
         { ...acceptee, siren: "123456789", presentationId: null },

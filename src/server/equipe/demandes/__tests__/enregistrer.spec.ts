@@ -15,6 +15,8 @@ const h = vi.hoisted(() => ({
   libre: vi.fn(),
   informer: vi.fn(),
   reprise: vi.fn(),
+  regime: vi.fn(),
+  poser: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -35,6 +37,7 @@ vi.mock("@/server/email/opposition", () => ({ estOpposee: h.opposee }));
 vi.mock("../entreprise-libre", () => ({ entrepriseLibre: h.libre }));
 vi.mock("../informer", () => ({ informerCollaborateur: h.informer }));
 vi.mock("../fenetre", () => ({ reprendreSansFenetre: h.reprise }));
+vi.mock("../garde", () => ({ regimeDemande: h.regime, poserGarde: h.poser }));
 
 import { enregistrerDemandePage, type ArgsEnregistrerDemandePage } from "../enregistrer";
 
@@ -68,6 +71,8 @@ beforeEach(() => {
   h.create.mockResolvedValue({ id: "demande-1", transmiseAt: null });
   h.evenement.mockResolvedValue({});
   h.informer.mockResolvedValue({ informe: true, motif: "avec_coordonnees" });
+  h.regime.mockResolvedValue(false);
+  h.poser.mockResolvedValue({ statut: "hors_regime" });
 });
 
 describe("enregistrerDemandePage [E2]", () => {
@@ -88,6 +93,24 @@ describe("enregistrerDemandePage [E2]", () => {
     });
     expect(data).not.toHaveProperty("fenetreFinAt");
     expect(data).not.toHaveProperty("transmiseAt");
+  });
+
+  // Verdict n° 3 (C3) : une demande qui suit le régime naît AVEC son régime, même si la pose de l'offre échoue ensuite.
+  it("C3 : sous régime, le régime est écrit à la création ; hors régime, jamais", async () => {
+    h.regime.mockResolvedValue(true);
+    await enregistrerDemandePage(args());
+    expect(h.create.mock.calls[0]![0].data).toMatchObject({ regime: "garde_v3" });
+    h.create.mockClear();
+    h.regime.mockResolvedValue(false);
+    await enregistrerDemandePage(args());
+    expect(h.create.mock.calls[0]![0].data).not.toHaveProperty("regime");
+  });
+
+  it("C3 : la lecture du régime en erreur n'empêche pas la demande (comme hors régime)", async () => {
+    h.regime.mockRejectedValue(new Error("avenant illisible"));
+    await enregistrerDemandePage(args());
+    expect(h.create).toHaveBeenCalledTimes(1);
+    expect(h.create.mock.calls[0]![0].data).not.toHaveProperty("regime");
   });
 
   it("l'événement « demande.recue » ne porte aucun nom, adresse ni message", async () => {

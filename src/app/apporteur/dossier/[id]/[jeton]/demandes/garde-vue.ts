@@ -56,8 +56,8 @@ export function vueCarteGarde(
     boutons: enCours && peutAgir,
     // Verdict n° 2 (B2) : « SIRET à trouver » se déduit de l'absence de SIREN, JAMAIS de l'absence de présentation
     // (une demande en double sur une entreprise déjà réservée par l'apporteur n'est pas rattachée à une présentation).
-    siretATrouver: etat === "RESERVEE" && g.siren === null,
-    dejaReservee: etat === "RESERVEE" && typeof g.siren === "string" && g.presentationId === null,
+    siretATrouver: etat === "RESERVEE" && !g.siren,
+    dejaReservee: etat === "RESERVEE" && !!g.siren && g.presentationId === null,
     // Avenant [X].4 : la réservation court depuis l'ACCEPTATION (même calcul que l'écriture : fin du 60e jour, le jour
     // d'acceptation comptant pour le premier), jamais depuis la réception.
     reserveeJusqua:

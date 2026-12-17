@@ -9,6 +9,8 @@ const etat = vi.hoisted(() => ({
   ligne: null as Record<string, unknown> | null,
   ecritures: [] as Array<{ table: string; data: Record<string, unknown> }>,
   gagneLaCourse: true,
+  fenetreAutre: false,
+  premierRang: false,
   fiche: {
     companyName: "Atelier Démo",
     contactName: "Camille Démo",
@@ -42,6 +44,12 @@ vi.mock("@/features/apporteurs-reseau/interrupteur-rendez-vous", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/etablissement-presentation", () => ({
   enregistrerEtablissement: async () => undefined,
+}));
+vi.mock("@/features/apporteurs-reseau/file-attente", () => ({
+  fenetreOuverteParUnAutre: async () => etat.fenetreAutre,
+}));
+vi.mock("@/features/apporteurs-reseau/reponse-presentation", () => ({
+  premierRangEnAttenteQuiSeraitInforme: async () => etat.premierRang,
 }));
 vi.mock("@/features/apporteurs-reseau/regle-attribution", () => ({
   finReservation: (d: Date) => new Date(d.getTime() + 60 * 86_400_000),
@@ -126,6 +134,8 @@ beforeEach(() => {
   etat.ligne = base();
   etat.ecritures = [];
   etat.gagneLaCourse = true;
+  etat.fenetreAutre = false;
+  etat.premierRang = false;
   etat.fiche = {
     companyName: "Atelier Démo",
     contactName: "Camille Démo",
@@ -209,6 +219,21 @@ describe("« Je prends cette demande » (acceptation de l'offre)", () => {
     // T1 : la transaction est annulée, y compris l'écriture de l'acceptation elle-même : ZÉRO écriture.
     expect(etat.ecritures).toHaveLength(0);
     expect(JSON.stringify(r)).not.toContain("autre");
+  });
+
+  // Verdict n° 3 (C4), avenant [X].10 : les quinze jours du premier rang (art. 3.5) interdisent aussi l'acceptation.
+  it.each([
+    ["une ligne `informee` d'un autre court encore", "fenetreAutre"],
+    ["un premier rang en attente serait informé maintenant", "premierRang"],
+  ] as const)("%s : refusé (non_reservable), ZÉRO écriture", async (_nom, cle) => {
+    etat[cle] = true;
+    const r = await enregistrerClicGarde(entree(new Date("2026-12-16T10:00:00.000Z")));
+    expect(r).toMatchObject({
+      ok: false,
+      raison: "non_reservable",
+      message: MESSAGE_NON_RESERVABLE,
+    });
+    expect(etat.ecritures).toHaveLength(0);
   });
 
   it("fiche client incomplète (e-mail invalide ou nom absent) : l'acceptation n'est PAS refusée, la réservation naît", async () => {

@@ -100,11 +100,12 @@ export async function informerCollaborateur(
   const fenetre = await fenetreRappelActive();
   // Régime garde : l'heure limite remplace la fenêtre de 4 heures ouvrées (une seule source d'heures :
   // `lib/equipe/garde-demande.ts`). Pas de fenêtre ouverte, pas de reprise « sans fenêtre » après l'envoi.
-  // Tout statut posé par `poserGarde` autre que « hors_regime » et « non_ecrit » relève du régime : coordonnées chiffrées,
+  // Tout statut posé par `poserGarde` autre que « hors_regime » relève du régime : coordonnées chiffrées,
   // aucune fenêtre de 4 h. Seul « garde » promet une heure limite ; les autres (prise en charge par la Société, doublon) sont
   // « informé sans boutons » (plan § 4).
-  const enGarde =
-    garde !== undefined && garde.statut !== "hors_regime" && garde.statut !== "non_ecrit";
+  // Verdict n° 3 (C3) : « non_ecrit » sous régime est AUSSI du régime : pas de fenêtre de 4 h, pas de coordonnées ; la
+  // Société reprend la demande au passage planifié (`passerOrphelines`), ce que l'e-mail annonce donc à juste titre.
+  const enGarde = garde !== undefined && garde.statut !== "hors_regime";
   const sansBoutons = enGarde && garde?.statut !== "garde";
   // RGPD C1 (minimisation, art. 5.1.c) : demande déjà prise en charge par la Société, l'apporteur ne peut pas agir.
   // Il apprend seulement qu'une demande est arrivée : ni nom, ni e-mail, ni téléphone, ni message du client.

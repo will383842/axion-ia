@@ -161,7 +161,8 @@ describe("informerCollaborateur : tous les statuts du régime (correction 1)", (
     }
     expect(p.avecCoordonnees).toBe(false);
     expect(p.gardeJusqu).toBeUndefined();
-    expect(p.repriseGarde).toBeUndefined();
+    // Verdict n° 3 (C3) : fermé ET honnête : « sans boutons », la Société reprend (passage planifié).
+    expect(p.repriseGarde).toBe(true);
     const brut = JSON.stringify(p);
     for (const v of [
       donnees.contact.email,
@@ -171,6 +172,15 @@ describe("informerCollaborateur : tous les statuts du régime (correction 1)", (
     ]) {
       expect(brut).not.toContain(v);
     }
+  });
+
+  it("C3 non_ecrit : AUCUNE fenêtre de 4 h (ni écrite, ni reprise « sans fenêtre »), texte « sans boutons »", async () => {
+    await informerCollaborateur(demande, donnees, NOW, { statut: "non_ecrit" });
+    const p = h.envoyer.mock.calls[0]![0].payload as Record<string, unknown>;
+    expect(p.fenetreRappelFin).toBeUndefined();
+    expect(p.repriseMotif).toBe("occupee");
+    expect(h.maj.mock.calls[0]![0].data).toEqual({ transmiseAt: NOW });
+    expect(h.reprendre).not.toHaveBeenCalled();
   });
 
   it("hors_regime : parcours habituel, coordonnées transmises comme avant", async () => {

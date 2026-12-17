@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const sig = vi.hoisted(() => ({ signaler: vi.fn() }));
 const etat = vi.hoisted(() => ({
   allume: true,
+  interrupteurErreur: false,
   occupee: false,
   abonnes: ["a1"] as string[],
   identiteErreur: false,
@@ -19,7 +20,10 @@ vi.mock("../garde-occupation", () => ({
 vi.mock("../rappel-garde", () => ({ apporteursAvecRappel: async () => etat.abonnes }));
 vi.mock("@/server/equipe/interrupteurs", () => ({
   CLES_EQUIPE: { gardeDemandes: "equipe.garde_demandes" },
-  interrupteurEquipeActif: async () => etat.allume,
+  interrupteurEquipeActif: async () => {
+    if (etat.interrupteurErreur) throw new Error("lecture en échec");
+    return etat.allume;
+  },
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 vi.mock("@/features/apporteurs-reseau/signaler", () => ({ signalerErreurReseau: sig.signaler }));
@@ -49,6 +53,7 @@ type Ligne = {
   promesseClientAt: Date | null;
   rappelGardeEnvoyeAt: Date | null;
   rappelPersonneAt: Date | null;
+  rappelAxionAt: Date | null;
   repriseAt: Date | null;
   repriseMotif: string | null;
   reprisePar: string | null;
@@ -74,6 +79,7 @@ function ligne(p: Partial<Ligne> = {}): Ligne {
     promesseClientAt: new Date("2026-12-17T10:00:00.000Z"),
     rappelGardeEnvoyeAt: null,
     rappelPersonneAt: null,
+    rappelAxionAt: null,
     repriseAt: null,
     repriseMotif: null,
     reprisePar: null,
@@ -102,8 +108,9 @@ function db() {
       findMany: async (a: { where: Record<string, unknown> }) => {
         if (h.erreur) throw h.erreur;
         const w = { ...a.where } as Record<string, unknown>;
-        const g = w.gardeJusquAt as { gt?: Date; lte?: Date } | undefined;
+        const g = w.gardeJusquAt as { gt?: Date; lte?: Date } | null | undefined;
         delete w.gardeJusquAt;
+        if (g === null) return h.lignes.filter((l) => l.gardeJusquAt === null && colle(l, w));
         return h.lignes.filter((l) => {
           if (!colle(l, w)) return false;
           if (!g || !l.gardeJusquAt) return !g;
@@ -162,6 +169,7 @@ function dep() {
 beforeEach(() => {
   sig.signaler.mockClear();
   etat.allume = true;
+  etat.interrupteurErreur = false;
   etat.occupee = false;
   etat.abonnes = ["a1"];
   etat.identiteErreur = false;
@@ -510,5 +518,75 @@ describe("correction 2 : doublons bornés, avec échéance, SIREN sinon empreint
       OUI,
     );
     expect(r.statut).toBe("garde");
+  });
+});
+
+describe("C3 : sous régime, l'interrupteur éteint ou illisible échoue FERMÉ (verdict n° 3)", () => {
+  const LIGNE = { id: "d1", memberId: "m1", apporteurId: "a1", siren: "123456789" };
+
+  for (const [nom, regler] of [
+    ["éteint", () => (etat.allume = false)],
+    ["illisible", () => (etat.interrupteurErreur = true)],
+  ] as const) {
+    it(`interrupteur ${nom} : la Société reprend, le régime est écrit sur la ligne, aucune offre`, async () => {
+      regler();
+      h.lignes = PAS_GARDEE();
+      const r = await poserGarde(LIGNE, RECUE, null, db(), OUI);
+      expect(r).toEqual({ statut: "prise_en_charge" });
+      expect(h.lignes[0]).toMatchObject({
+        regime: "garde_v3",
+        repriseAt: RECUE,
+        reprisePar: "systeme",
+        gardeJusquAt: null,
+      });
+    });
+  }
+
+  it("hors régime, l'interrupteur (éteint ou illisible) ne change rien : hors_regime, rien d'écrit", async () => {
+    etat.interrupteurErreur = true;
+    h.lignes = PAS_GARDEE();
+    const avant = JSON.stringify(h.lignes);
+    const r = await poserGarde(LIGNE, RECUE, null, db(), async () => false);
+    expect(r).toEqual({ statut: "hors_regime" });
+    expect(JSON.stringify(h.lignes)).toBe(avant);
+  });
+
+  it("une ligne née AVEC son régime (écrit à la création) reçoit quand même son offre", async () => {
+    h.lignes = [ligne({ gardeJusquAt: null, promesseClientAt: null })];
+    const r = await poserGarde(LIGNE, RECUE, null, db(), OUI);
+    expect(r.statut).toBe("garde");
+    expect(h.lignes[0]!.gardeJusquAt).not.toBeNull();
+  });
+
+  it("`non_ecrit` : la ligne née sous régime sans offre est reprise par la Société après 10 min, datée de la réception, avec alerte", async () => {
+    const creeAt = new Date("2026-12-16T09:30:00.000Z");
+    h.lignes = [ligne({ gardeJusquAt: null, promesseClientAt: null, creeAt })];
+    const d = dep();
+    const apres = new Date(creeAt.getTime() + 11 * 60_000);
+    const r = await passerGardes(apres, db(), d);
+    expect(r.reprises).toBe(1);
+    expect(h.lignes[0]).toMatchObject({ repriseAt: creeAt, reprisePar: "systeme" });
+    expect(d.alerter).toHaveBeenCalledTimes(1);
+    // Idempotent.
+    expect((await passerGardes(apres, db(), d)).reprises).toBe(0);
+  });
+
+  it("avant 10 minutes, la ligne sans offre n'est pas touchée (la pose suit la création)", async () => {
+    const creeAt = new Date("2026-12-16T09:30:00.000Z");
+    h.lignes = [ligne({ gardeJusquAt: null, promesseClientAt: null, creeAt })];
+    const r = await passerGardes(new Date(creeAt.getTime() + 5 * 60_000), db(), dep());
+    expect(r.reprises).toBe(0);
+    expect(h.lignes[0]!.repriseAt).toBeNull();
+  });
+
+  it("une ligne avec offre, ou acceptée, n'est jamais prise pour une orpheline", async () => {
+    const creeAt = new Date("2026-12-16T09:30:00.000Z");
+    h.lignes = [
+      ligne({ id: "a", gardeJusquAt: new Date("2026-12-16T17:00:00.000Z"), creeAt }),
+      ligne({ id: "b", gardeJusquAt: null, rappelPersonneAt: creeAt, creeAt }),
+    ];
+    const r = await passerGardes(new Date(creeAt.getTime() + 9 * 3_600_000), db(), dep());
+    expect(h.lignes.find((l) => l.id === "b")!.repriseAt).toBeNull();
+    expect(r.reprises).toBe(1); // « a » : offre échue à 17 h, c'est la caducité normale, pas l'orpheline
   });
 });

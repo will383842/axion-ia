@@ -154,7 +154,7 @@ function ligneRecoupePerimetre(l: LigneFileAttente, p: Etablissement): boolean {
  * ligne n'est pas encore `informee` : sans ce contrôle, un « Bien reçu » d'un tiers passerait
  * devant le premier rang, qui ne serait jamais prévenu.
  */
-async function premierRangEnAttenteQuiSeraitInforme(
+export async function premierRangEnAttenteQuiSeraitInforme(
   db: Pick<typeof prisma, "presentationEntreprise" | "declarationEnAttente">,
   p: { siren: string; apporteurId: string },
   perimetre: Etablissement,
