@@ -6,7 +6,12 @@
 export const TEXTES_SUPPORTS = {
   titre: "Pour mes clients",
   intro: "Ce que vous imprimez ou envoyez à un client.",
-  ancres: { fiches: "Les fiches", carte: "Ma carte de visite", imprimer: "Bien imprimer" },
+  ancres: {
+    fiches: "Les fiches",
+    carte: "Ma carte de visite",
+    imprimer: "Bien imprimer",
+    outils: "Mes outils de communication",
+  },
   recherche: { libelle: "Chercher une fiche", exemple: "journée, formation, audit…", bouton: "OK" },
   vedette: {
     titre: "La fiche la plus remise",
