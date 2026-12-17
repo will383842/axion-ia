@@ -52,6 +52,7 @@ u + #body a { color:inherit; }
   .ax-pied a { color:${SOMBRE.lien} !important; }
 }
 [data-ogsc] .ax-card p, [data-ogsc] .ax-card td, [data-ogsc] .ax-card span { color:${SOMBRE.texte} !important; }
+[data-ogsc] .ax-card a:not(.ax-cta) { color:${SOMBRE.lien} !important; }
 [data-ogsb] .ax-card { background-color:${SOMBRE.carte} !important; }
 [data-ogsb] .ax-body { background-color:${SOMBRE.page} !important; }
 `;

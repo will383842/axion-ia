@@ -20,7 +20,7 @@ import type { FamilleEmail2027 } from "./interrupteur";
 
 /** Messages dont la sobriété est une fonction de sécurité : un lien, pas de réseau, pas d'opposition. */
 const MESSAGE_DE_SECURITE =
-  /(?:^|-)magic-link$|^gdpr-export-link$|^devis-code-signature$|^apporteur-lien-espace$/;
+  /(?:^|-)magic-link$|^gdpr-export-link$|^devis-code-signature$|^apporteur-lien-espace$|^qualiopi-portail-acces$|^qualiopi-emargement-lien$|^apporteur-dossier-lien$/;
 
 export function estMessageDeSecurite(nom: string): boolean {
   return MESSAGE_DE_SECURITE.test(nom);

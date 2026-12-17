@@ -156,7 +156,7 @@ export function mesurer(r: RenduMesure): Set<RegleV2027> {
     fautes.add("titreEtLangue");
   if (!/<html[^>]*\blang="(fr|en)"/.test(html)) fautes.add("titreEtLangue");
 
-  // Opposition : jamais en sécurité / facturation / alertes ; toujours en informatif (sauf famille A, jamais).
+  // Opposition : jamais en sécurité ni en alertes ; en facturation elle suit la règle actuelle ; toujours en informatif (sauf famille A, jamais).
   const aOpposition = /\/api\/unsubscribe\b/.test(html);
   const familleAncienne = /data-famille="([ABCD])"/.exec(html)?.[1];
   // Facturation : le lien suit la règle actuelle (jamais en famille A) ; voir `regles.ts`.

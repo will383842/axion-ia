@@ -299,6 +299,15 @@ describe("pied : qui reçoit quoi (plan § 4.5, § 4.6)", () => {
     expect(info.html).toContain('data-desabonnement="oui"');
     expect(texteDe(info.html)).toContain(TEXTES.fr.opposition);
   });
+  it("les liens d'accès (portail, émargement, dossier) sont des messages de sécurité", () => {
+    for (const n of [
+      "qualiopi-portail-acces",
+      "qualiopi-emargement-lien",
+      "apporteur-dossier-lien",
+    ]) {
+      expect(estMessageDeSecurite(n), n).toBe(true);
+    }
+  });
   it("messages de sécurité reconnus par leur nom", () => {
     expect(estMessageDeSecurite("ressources-magic-link")).toBe(true);
     expect(estMessageDeSecurite("gdpr-export-link")).toBe(true);
