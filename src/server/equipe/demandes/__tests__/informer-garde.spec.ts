@@ -92,7 +92,7 @@ describe("informerCollaborateur : régime garde (L3)", () => {
 });
 
 describe("informerCollaborateur : tous les statuts du régime (correction 1)", () => {
-  for (const statut of ["bloque", "indisponible", "doublon"] as const) {
+  for (const statut of ["doublon"] as const) {
     it(`${statut} : coordonnées chiffrées, aucune fenêtre de 4 h, texte « sans boutons »`, async () => {
       const r = await informerCollaborateur(demande, donnees, NOW, { statut });
       expect(r.informe).toBe(true);
@@ -109,6 +109,36 @@ describe("informerCollaborateur : tous les statuts du régime (correction 1)", (
       // Pas de fenêtre écrite, pas de reprise « sans fenêtre ».
       expect(h.maj.mock.calls[0]![0].data).toEqual({ transmiseAt: NOW });
       expect(h.reprendre).not.toHaveBeenCalled();
+    });
+  }
+
+  // RGPD C1 : un apporteur bloqué ou absent ne reçoit AUCUNE coordonnée du client (art. 5.1.c).
+  for (const statut of ["bloque", "indisponible"] as const) {
+    it(`${statut} : ni nom, ni e-mail, ni téléphone, ni message dans la charge`, async () => {
+      const r = await informerCollaborateur(demande, donnees, NOW, { statut });
+      expect(r.informe).toBe(true);
+      const p = h.envoyer.mock.calls[0]![0].payload as Record<string, unknown>;
+      for (const k of [
+        "contactNom",
+        "contactEmail",
+        "contactTelephone",
+        "message",
+        "entreprise",
+        "siret",
+      ]) {
+        expect(p[k]).toBeUndefined();
+      }
+      expect(p.avecCoordonnees).toBe(false);
+      expect(p.repriseGarde).toBe(true);
+      const brut = JSON.stringify(p);
+      for (const v of [
+        donnees.contact.email,
+        donnees.contact.telephone ?? "",
+        donnees.contact.nom,
+        donnees.message,
+      ]) {
+        expect(brut).not.toContain(v);
+      }
     });
   }
 

@@ -558,8 +558,7 @@ async function passerEcheances(maintenant: Date, db: Db, dep: DependancesGardes)
           demandeId: l.id,
           etape: "reprise",
           motif: "garde_echue",
-          prenomPersonne: id.prenomPersonne,
-          entreprise: id.entreprise,
+          // RGPD C7 : aucune identité dans l'alerte Telegram (le lien de la console suffit pour agir).
           lienConsole: `${SITE_URL.replace(/\/+$/, "")}${adminPath("fr", `collaborateurs/demandes/${l.id}`)}`,
         })
         .catch(() => undefined);

@@ -256,6 +256,9 @@ describe("bascule à l'heure limite", () => {
     });
     expect(d.alerter).toHaveBeenCalledTimes(1);
     expect(d.alerter.mock.calls[0]![0]).toMatchObject({ etape: "reprise", motif: "garde_echue" });
+    // RGPD C7 : l'alerte Telegram ne reçoit ni prénom ni entreprise.
+    expect(d.alerter.mock.calls[0]![0]).not.toHaveProperty("prenomPersonne");
+    expect(d.alerter.mock.calls[0]![0]).not.toHaveProperty("entreprise");
     expect(h.evenements.some((e) => e.action === "demande.reprise")).toBe(true);
   });
 
@@ -457,10 +460,10 @@ describe("correction 3 : l'alerte part même si l'identité ne se lit pas", () =
     const r = await passerGardes(new Date("2026-12-16T17:05:00.000Z"), db(), d);
     expect(r.reprises).toBe(1);
     expect(d.alerter).toHaveBeenCalledTimes(1);
-    expect(d.alerter.mock.calls[0]![0]).toMatchObject({
-      entreprise: "l'entreprise",
-      prenomPersonne: "la personne",
-    });
+    // RGPD C7 : même illisible ou lisible, l'identité ne part plus dans l'alerte.
+    expect(d.alerter.mock.calls[0]![0]).toMatchObject({ motif: "garde_echue" });
+    expect(d.alerter.mock.calls[0]![0]).not.toHaveProperty("entreprise");
+    expect(d.alerter.mock.calls[0]![0]).not.toHaveProperty("prenomPersonne");
   });
 
   it("e-mail de reprise « indisponible » : retenté (3 essais au plus), l'alerte part quand même", async () => {
