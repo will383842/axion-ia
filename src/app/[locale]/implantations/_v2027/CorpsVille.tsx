@@ -104,8 +104,8 @@ export function CorpsVille2027({ ville }: { ville: Ville }) {
               {`La Journée IA ${a}, en bref`}
             </h2>
             <div data-en-bref className="im-bref">
-              {enBref.map((p) => (
-                <p key={p.slice(0, 40)}>{p}</p>
+              {enBref.map((p, i) => (
+                <p key={i}>{p}</p>
               ))}
             </div>
           </Section>
