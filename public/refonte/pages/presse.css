@@ -179,7 +179,7 @@
 .p27 .pr-formulaire { background: var(--color-paper); color: var(--color-fg); border-radius: var(--radius-card); padding: clamp(16px, 3vw, 32px); min-width: 0; }
 .p27 .pr-formulaire h3 { margin: 0 0 var(--s-2); font-size: var(--fs-h3); }
 /* Formulaire partagé : ses textes de 12 à 15 px (étoile des champs requis, aides, compteur) passent à 16 px. */
-.p27 .pr-formulaire :is(.text-xs, .text-sm, [class*='text-[11px]'], [class*='text-[12px]'], [class*='text-[13px]'], [class*='text-[14px]'], [class*='text-[15px]']) { font-size: var(--fs-small); }
+.p27 .pr-formulaire :is(.text-xs, .text-sm, [class*='text-[10px]'], [class*='text-[11px]'], [class*='text-[12px]'], [class*='text-[13px]'], [class*='text-[14px]'], [class*='text-[15px]'], [class*='text-[12.5px]'], [class*='text-[13.5px]'], [class*='text-[14.5px]']) { font-size: var(--fs-small); }
 
 /* Appel final */
 .p27 .pr-final { text-align: center; }

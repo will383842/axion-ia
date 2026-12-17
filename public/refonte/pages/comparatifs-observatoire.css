@@ -735,6 +735,9 @@
   font-size: clamp(2.5rem, 2rem + 3vw, 3.75rem);
   line-height: 1;
 }
+.p27 .cx-sceau small {
+  font-size: var(--fs-small);
+}
 .p27 .cx-sceau span {
   font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem);
   font-weight: 800;

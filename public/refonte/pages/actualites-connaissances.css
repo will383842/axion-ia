@@ -509,3 +509,14 @@
 .p27 .ac-tuile--brique .ac-meta {
   color: inherit;
 }
+
+/* Liens posés dans une phrase (signature, mention IA, sommaire) : soulignés, jamais distingués par la seule couleur. */
+.p27 .ac-by a,
+.p27 .ac-ia a,
+.p27 .ac-meta a,
+.p27 .ac-chapo a,
+.p27 .ac-chapo-h a,
+.p27 .ac-som a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
