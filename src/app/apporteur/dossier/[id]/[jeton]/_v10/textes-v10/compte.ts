@@ -48,15 +48,6 @@ export const TEXTES_COMPTE_V10 = {
     explication: "Tous vos liens d'accès seront coupés.",
     confirmer: "Me déconnecter",
   },
-  telephone: {
-    titre: "Téléphone d'affichage",
-    phrase: "Le numéro montré sur votre page publique.",
-  },
-  emails: {
-    titre: "Mes préférences d'e-mails",
-    phrase: "Choisir les messages que vous recevez.",
-  },
-  bientot: "Bientôt disponible",
   documents: {
     titre: "Mes documents",
     phrase: "Tout ce que nous vous avons remis.",
