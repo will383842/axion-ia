@@ -70,6 +70,11 @@ import {
   SoldeNegatifFiche,
 } from "@/components/admin/apporteurs/fiche/FinDeVieEtVigilance";
 import { lireMessagesRecus } from "@/features/apporteurs-reseau/messages-recus";
+import {
+  LIBELLE_EN_PREAVIS,
+  PHRASE_ESPACE_OUVERT,
+  phraseFinDeContrat,
+} from "@/features/apporteurs-reseau/preavis-textes";
 import { lireResiliationEnCours } from "@/features/apporteurs-reseau/resiliation";
 import { lireSoldeNegatif } from "@/features/apporteurs-reseau/solde-negatif";
 import { preparerDemandePieces } from "@/features/apporteurs-reseau/verification";
@@ -333,11 +338,17 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   const resumeCnx = voitConnexions ? await resumeConnexions(d.id) : null;
   const principale = actionPrincipale(d.statut, ficheHref);
   const nomComplet = `${d.prenom} ${d.nom}`.trim();
+  // IMP-24 : « En préavis » (11.1) dans l'en-tête et le bandeau « Fin du contrat ». Lecture seule.
+  const finEnCours = d.statut === "signe" ? await lireResiliationEnCours(d.id) : null;
+  const enPreavis = finEnCours?.preavis === true;
+  const statutAffiche = enPreavis
+    ? { libelle: LIBELLE_EN_PREAVIS, ton: "warning" as const }
+    : { libelle: LIBELLE_STATUT_APPORTEUR[d.statut], ton: TON_STATUT[d.statut] };
   // Console V10 (interrupteur éteint par défaut) : nouvel en-tête ; éteint, l'ancien, inchangé.
   const enTeteV10 = v10
     ? await EnTeteFicheApporteur({
         fiche,
-        statut: { libelle: LIBELLE_STATUT_APPORTEUR[d.statut], ton: TON_STATUT[d.statut] },
+        statut: statutAffiche,
         retire: Boolean(retireAt),
         voitPii,
         lienPhoto: photo ? `${base}/${d.id}/pieces/${photo.id}` : null,
@@ -457,6 +468,12 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
       <Link href={base} className="text-[length:var(--text-admin-sm)] underline">
         ← Apporteurs
       </Link>
+      {enPreavis && finEnCours ? (
+        <p role="status" data-bandeau-preavis className="admin-alert admin-alert-warning">
+          <strong>{phraseFinDeContrat(finEnCours.dernierJourCourt, true)}</strong>{" "}
+          {PHRASE_ESPACE_OUVERT}
+        </p>
+      ) : null}
       {enTeteV10 ?? (
         <div className="flex flex-col gap-[var(--space-admin-4)] sm:flex-row sm:items-start">
           {voitPii ? (
@@ -473,8 +490,8 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
               title={nomComplet || "Apporteur"}
               meta={
                 <span className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
-                  <AdminBadge plein tone={TON_STATUT[d.statut]}>
-                    {LIBELLE_STATUT_APPORTEUR[d.statut]}
+                  <AdminBadge plein tone={statutAffiche.ton}>
+                    {statutAffiche.libelle}
                   </AdminBadge>
                   {retireAt ? (
                     <AdminBadge plein tone="neutral">

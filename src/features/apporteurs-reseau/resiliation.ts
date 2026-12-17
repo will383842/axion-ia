@@ -198,11 +198,28 @@ export function dernierJourDuContrat(effetLe: Date): Date {
   return new Date(`${plusJours(jourParis(effetLe), -1)}T12:00:00Z`);
 }
 
+function dernierJourCourtDe(fondement: string, effetLe: Date): string {
+  const d =
+    fondement !== "11.1" && effetLe.getTime() <= Date.now()
+      ? effetLe
+      : dernierJourDuContrat(effetLe);
+  return d.toLocaleDateString("fr-FR", {
+    timeZone: "Europe/Paris",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+}
+
 /** La résiliation notifiée et pas encore effective, dates formatées ; `null` si aucune ou table absente. */
 export async function lireResiliationEnCours(apporteurId: string): Promise<{
   notifieeLe: string;
   effetLe: string;
   dernierJourLe: string;
+  /** IMP-24 : dernier jour du contrat en JJ/MM/AAAA (le bandeau « Fin du contrat : le … »). */
+  dernierJourCourt: string;
+  /** IMP-24 : vrai pour un préavis de 30 jours (11.1) ; les fondements 11.2 et 12.5 n'ont pas de préavis. */
+  preavis: boolean;
   /** `false` : l'e-mail de notification n'est pas parti (la fiche le dit et propose le renvoi). */
   emailNotifEnvoye: boolean;
   /** `true` : l'e-mail attend une relecture dans la corbeille (pas une panne, rien à renvoyer). */
@@ -229,6 +246,8 @@ export async function lireResiliationEnCours(apporteurId: string): Promise<{
           effetLe: jourLong(r.effetLe),
           emailNotifEnvoye: r.emailNotifEnvoyeAt != null,
           emailNotifEnAttente: enAttente,
+          dernierJourCourt: dernierJourCourtDe(r.fondement, r.effetLe),
+          preavis: r.fondement === "11.1",
           // Effet déjà atteint (11.2 / 12.5 dont la prise d'effet a échoué) : le contrat a pris fin ce jour-là.
           dernierJourLe: jourLong(
             r.fondement !== "11.1" && r.effetLe.getTime() <= Date.now()

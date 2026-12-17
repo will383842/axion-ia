@@ -2,6 +2,11 @@
 // seul endroit. Vouvoiement, phrases courtes, aucun numéro de téléphone, aucun délai
 // promis. « e‑mail » porte un trait d'union INSÉCABLE (U+2011).
 
+import {
+  PHRASE_ESPACE_OUVERT,
+  phraseFinDeContrat,
+} from "@/features/apporteurs-reseau/preavis-textes";
+
 export const ADRESSE_CONTACT = "contact@axion-ia.com";
 
 export const ETAPES = ["Vous", "Votre activité", "Vos pièces", "Votre contrat"] as const;
@@ -123,6 +128,9 @@ export const TEXTES = {
   // `dernierJour` : le dernier jour du contrat (la veille de la prise d'effet).
   preavisLigne: (dernierJour: string) =>
     `Votre contrat prend fin le ${dernierJour} au soir. Jusqu'à cette date, vous pouvez continuer à nous présenter des entreprises.`,
+  // IMP-24 : « Fin du contrat : le 31/12/2026 (préavis de 30 jours). L'espace reste ouvert jusqu'à cette date. »
+  finDeContratLigne: (dernierJourCourt: string, preavis: boolean) =>
+    `${phraseFinDeContrat(dernierJourCourt, preavis)} ${PHRASE_ESPACE_OUVERT} Jusqu'à cette date, vous pouvez continuer à nous présenter des entreprises.`,
   telechargerSigne: "Télécharger mon contrat signé (PDF)",
   connexionPerdue: "Connexion perdue : vos réponses sont conservées sur cet écran, réessayez.",
   etapeAnnonce: (n: number, nom: string) => `Étape ${n} sur 4 : ${nom}`,
