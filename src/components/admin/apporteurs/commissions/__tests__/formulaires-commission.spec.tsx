@@ -189,28 +189,72 @@ describe("formulaires client de la page des commissions", () => {
     expect(await screen.findByRole("status")).toHaveProperty("textContent", "Qualifiée.");
   });
 
-  it("Virement fait envoie l'apporteur, le numéro, la confirmation et les 4 derniers caractères", async () => {
-    render(
-      <VerserForm
-        apporteurId={ID}
-        numero="AXI-APP-2026-0001"
-        montant="500,00 €"
-        fin4Exigee
-        compteFin4="1234"
-      />,
-    );
+  const propsVerser = {
+    apporteurId: ID,
+    numero: "AXI-APP-2026-0001",
+    montant: "500,00 €",
+    attenduCents: 50000,
+    echeance: "15 janvier 2027",
+    siren: "123456789",
+  };
+  const bouton = () => screen.getByRole("button", { name: /Confirmer : virement fait/ });
+
+  it("Virement fait ? envoie l'apporteur, le numéro, le montant, la confirmation et les 4 derniers caractères", async () => {
+    render(<VerserForm {...propsVerser} fin4Exigee compteFin4="1234" />);
+    expect((bouton() as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(screen.getByLabelText(/Quatre derniers caractères/), {
       target: { value: "1234" },
     });
+    fireEvent.change(screen.getByLabelText(/Montant viré/), { target: { value: "500,00" } });
     fireEvent.click(screen.getByLabelText(/Virement de 500,00 € fait/));
-    envoyer(screen.getByRole("button", { name: "Virement fait" }));
+    expect((bouton() as HTMLButtonElement).disabled).toBe(false);
+    envoyer(bouton());
     await waitFor(() => expect(m.verser).toHaveBeenCalledTimes(1));
     expect(champs(m.verser.mock.calls[0]![1])).toEqual({
       apporteurId: ID,
       numero: "AXI-APP-2026-0001",
+      attenduCents: "50000",
       fin4: "1234",
+      montantVire: "500,00",
       confirmer: "oui",
     });
+  });
+
+  it("Virement fait ? : bouton fermé si le montant viré diffère, ou si la case manque", () => {
+    render(<VerserForm {...propsVerser} />);
+    fireEvent.click(screen.getByLabelText(/Virement de 500,00 € fait/));
+    fireEvent.change(screen.getByLabelText(/Montant viré/), { target: { value: "499,99" } });
+    expect((bouton() as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText(/Montant viré/), { target: { value: "500" } });
+    expect((bouton() as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.click(screen.getByLabelText(/Virement de 500,00 € fait/));
+    expect((bouton() as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("Virement fait ? : le choix du compte précédent est exigé avant d'ouvrir le bouton", () => {
+    render(<VerserForm {...propsVerser} compteFin4="1234" precedentFin4="9876" />);
+    fireEvent.change(screen.getByLabelText(/Montant viré/), { target: { value: "500" } });
+    fireEvent.click(screen.getByLabelText(/Virement de 500,00 € fait/));
+    expect((bouton() as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByLabelText(/Compte actuel/));
+    expect((bouton() as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("Virement fait ? : SIREN manquant, bouton fermé et message visible", () => {
+    render(<VerserForm {...propsVerser} siren={null} />);
+    fireEvent.change(screen.getByLabelText(/Montant viré/), { target: { value: "500" } });
+    fireEvent.click(screen.getByLabelText(/Virement de 500,00 € fait/));
+    expect((bouton() as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText(/SIREN manquant/)).toBeTruthy();
+  });
+
+  it("Virement fait ? : échéance à 30 jours après l'encaissement, dépassée signalée, jamais « 5 du mois »", () => {
+    const { container, rerender } = render(<VerserForm {...propsVerser} />);
+    expect(container.textContent).toContain("15 janvier 2027 (30 jours après l'encaissement)");
+    expect(container.textContent).not.toContain("5 du mois");
+    expect(container.textContent).not.toContain("dépassée");
+    rerender(<VerserForm {...propsVerser} echeanceDepassee />);
+    expect(container.textContent).toContain("(dépassée)");
   });
 
   it("Commande à attribuer : « Attribuer à … » envoie la facture, la présentation et le motif", async () => {

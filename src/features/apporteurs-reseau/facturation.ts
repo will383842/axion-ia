@@ -1023,7 +1023,15 @@ export async function marquerVerse(
 ): Promise<{ ok: true; numeros: string[]; totalCents: number } | { ok: false; message: string }> {
   const apporteur = await prisma.apporteurReseau.findUnique({
     where: { id: apporteurId },
-    select: { id: true, prenom: true, nom: true, email: true, regimeTva: true, iban: true },
+    select: {
+      id: true,
+      prenom: true,
+      nom: true,
+      email: true,
+      regimeTva: true,
+      iban: true,
+      siren: true,
+    },
   });
   if (!apporteur) return { ok: false, message: "Apporteur introuvable." };
 
@@ -1050,6 +1058,9 @@ export async function marquerVerse(
       if (!f.ok) return f;
     }
   }
+
+  // IMP-22 : sans SIREN, aucun virement (le SIREN actif est exigé à la signature, art. 5.4).
+  if (!apporteur.siren) return { ok: false, message: "Sans SIREN, aucun virement." };
 
   // Seules les lignes SUSPENDUES (contestation écrite, art. 4.2 bis) restent à verser plus tard :
   // les autres lignes de l'autofacture sont versées (art. 5.4).
@@ -1157,7 +1168,7 @@ export async function marquerVerse(
     return {
       ok: false,
       message:
-        "Le montant à virer a changé depuis l'annonce : rien n'est confirmé. À faire dans la console.",
+        "Le montant à virer a changé : rien n'est confirmé. Rechargez la page de la console.",
     };
   }
   const aVerser = avant;
@@ -1274,6 +1285,8 @@ export interface VirementAFaire {
   emissionAt: Date;
   /** Paiement intégral du client (le délai de 30 jours court de là), s'il est connu. */
   paiementIntegralAt: Date | null;
+  /** SIREN de la fiche (IMP-22) ; null = aucun virement possible. */
+  siren: string | null;
 }
 
 /**
@@ -1329,7 +1342,7 @@ export async function lireVirementsAFaire(): Promise<VirementAFaire[]> {
       statut: true,
       majAt: true,
       autofactureEmiseAt: true,
-      apporteur: { select: { prenom: true, nom: true, regimeTva: true } },
+      apporteur: { select: { prenom: true, nom: true, regimeTva: true, siren: true } },
     },
   });
   const m = new Map<string, VirementAFaire>();
@@ -1351,6 +1364,7 @@ export async function lireVirementsAFaire(): Promise<VirementAFaire[]> {
         lignes: 1,
         emissionAt: emission,
         paiementIntegralAt: null,
+        siren: l.apporteur.siren ?? null,
       });
     } else {
       cur.lignes += 1;
