@@ -7,10 +7,6 @@ import {
   enregistrerRepriseAction,
   resilierApporteurAction,
 } from "@/features/apporteurs-reseau/actions-commissions";
-import {
-  PHRASE_ESPACE_OUVERT,
-  phraseFinDeContrat,
-} from "@/features/apporteurs-reseau/preavis-textes";
 import { RenvoiNotificationResiliation } from "./RenvoiNotificationResiliation";
 import { euros } from "@/features/apporteurs-reseau/regles";
 import type { SoldeNegatif } from "@/features/apporteurs-reseau/solde-negatif";
@@ -172,15 +168,6 @@ export function FinDeVie({
 
       {signe && resiliationNotifiee ? (
         <div id="resiliation" className={CARTE_SENSIBLE}>
-          {resiliationNotifiee.dernierJourCourt ? (
-            <strong className="mb-[var(--space-admin-2)] block" data-fin-de-contrat>
-              {phraseFinDeContrat(
-                resiliationNotifiee.dernierJourCourt,
-                resiliationNotifiee.preavis === true,
-              )}
-              {resiliationNotifiee.preavis === true ? ` ${PHRASE_ESPACE_OUVERT}` : ""}
-            </strong>
-          ) : null}
           Résiliation notifiée le {resiliationNotifiee.notifieeLe}, effet le{" "}
           {resiliationNotifiee.effetLe}. Le contrat reste signé jusqu&apos;à la veille au soir.
           {resiliationNotifiee.emailNotifEnvoye === false ? (

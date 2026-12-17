@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/prisma", () => ({ prisma: { apporteurResiliation: { findMany: vi.fn() } } }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: { apporteurResiliation: { findMany: vi.fn() }, apporteurReseau: { findMany: vi.fn() } },
+}));
 
 import { prisma } from "@/lib/prisma";
 
@@ -8,6 +10,7 @@ import { estEnPreavis, lirePreavisDesApporteurs } from "../preavis-affichage";
 import {
   LIBELLE_EN_PREAVIS,
   dernierJourCourtDepuisEffet,
+  jourCourtParis,
   phraseFinDeContrat,
 } from "../preavis-textes";
 
@@ -42,10 +45,28 @@ describe("IMP-24 : état « en préavis »", () => {
     ).toBe(false);
     expect(estEnPreavis(null)).toBe(false);
   });
+  it("bornes de l'effet : une seconde avant = préavis, à l'instant et après = fini", () => {
+    const r = { fondement: "11.1", executeeAt: null, effetLe: EFFET };
+    expect(estEnPreavis(r, new Date("2026-12-31T22:59:59Z"))).toBe(true);
+    expect(estEnPreavis(r, new Date("2026-12-31T23:00:00Z"))).toBe(false);
+    expect(estEnPreavis(r, new Date("2027-01-01T12:00:00Z"))).toBe(false);
+  });
+  it("heure d'été : effet le 30/06/2026 à 22 h UTC (1er juillet 00 h Paris) → dernier jour 30/06/2026", () => {
+    expect(dernierJourCourtDepuisEffet(new Date("2026-06-30T22:00:00Z"))).toBe("30/06/2026");
+  });
+  it("même dernier jour que dernierJourDuContrat (resiliation.ts), hiver comme été", async () => {
+    const { dernierJourDuContrat } = await import("../resiliation");
+    for (const iso of ["2026-12-31T23:00:00Z", "2026-06-30T22:00:00Z", "2027-03-27T23:00:00Z"]) {
+      const d = new Date(iso);
+      expect(dernierJourCourtDepuisEffet(d)).toBe(jourCourtParis(dernierJourDuContrat(d)));
+    }
+  });
   it("la liste : une requête groupée, lecture seule, jamais d'exception si la table manque", async () => {
     const f = prisma.apporteurResiliation.findMany as unknown as ReturnType<typeof vi.fn>;
     expect(await lirePreavisDesApporteurs([])).toEqual({});
     expect(f).not.toHaveBeenCalled();
+    const sig = prisma.apporteurReseau.findMany as unknown as ReturnType<typeof vi.fn>;
+    sig.mockResolvedValueOnce([{ id: "a" }]);
     f.mockResolvedValueOnce([
       {
         apporteurId: "a",
@@ -57,6 +78,12 @@ describe("IMP-24 : état « en préavis »", () => {
     const r = await lirePreavisDesApporteurs(["a", "b"]);
     expect(Object.keys(r)).toEqual(["a"]);
     expect(f).toHaveBeenCalledTimes(1);
+    expect(sig.mock.calls[0]![0].where.statut).toBe("signe");
+    // Aucun signé parmi les ids : aucune lecture de résiliation.
+    sig.mockResolvedValueOnce([]);
+    expect(await lirePreavisDesApporteurs(["x"])).toEqual({});
+    expect(f).toHaveBeenCalledTimes(1);
+    sig.mockResolvedValueOnce([{ id: "a" }]);
     f.mockRejectedValueOnce({ code: "P2021" });
     expect(await lirePreavisDesApporteurs(["a"])).toEqual({});
   });

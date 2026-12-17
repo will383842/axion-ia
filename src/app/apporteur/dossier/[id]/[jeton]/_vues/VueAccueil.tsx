@@ -695,7 +695,7 @@ export async function VueAccueil({
         {vigilance || fin ? (
           <section className="mt-4 grid gap-3">
             {fin ? (
-              <p className="bg-paper border-border rounded-2xl border p-4 text-[16px]">
+              <p className="bg-paper border-border rounded-2xl border p-4 text-[18px]">
                 {TEXTES.finDeContratLigne(fin.dernierJourCourt, fin.preavis)}
               </p>
             ) : null}

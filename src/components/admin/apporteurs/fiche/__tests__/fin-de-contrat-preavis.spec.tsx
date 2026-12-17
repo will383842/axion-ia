@@ -1,5 +1,5 @@
-/** IMP-24 : la fiche dit « Fin du contrat : le JJ/MM/AAAA (préavis de 30 jours) » quand un préavis court. */
-import { render, screen } from "@testing-library/react";
+/** IMP-24 : la carte « fin de vie » ne répète pas la phrase du bandeau (affichée une seule fois, en haut de la fiche). */
+import { render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/features/apporteurs-reseau/actions-commissions", () => ({
@@ -11,7 +11,7 @@ vi.mock("../RenvoiNotificationResiliation", () => ({ RenvoiNotificationResiliati
 import { FinDeVie } from "../FinDeVieEtVigilance";
 
 describe("FinDeVie : préavis", () => {
-  it("affiche la fin du contrat et le préavis de 30 jours", () => {
+  it("la carte ne répète pas la phrase du bandeau : seulement la résiliation notifiée", () => {
     render(
       <FinDeVie
         apporteurId="a"
@@ -26,11 +26,9 @@ describe("FinDeVie : préavis", () => {
         }}
       />,
     );
-    expect(
-      screen.getByText(
-        "Fin du contrat : le 31/12/2026 (préavis de 30 jours). L'espace reste ouvert jusqu'à cette date.",
-      ),
-    ).toBeTruthy();
+    expect(document.body.textContent).toContain("Résiliation notifiée le 1 décembre 2026");
+    expect(document.body.textContent).not.toContain("Fin du contrat");
+    expect(document.body.textContent).not.toContain("L'espace reste ouvert");
   });
   it("sans préavis (11.2, 12.5) : pas de mention de 30 jours", () => {
     render(

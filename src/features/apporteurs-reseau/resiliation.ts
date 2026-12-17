@@ -200,11 +200,14 @@ export function dernierJourDuContrat(effetLe: Date): Date {
   return new Date(`${plusJours(jourParis(effetLe), -1)}T12:00:00Z`);
 }
 
-function dernierJourCourtDe(fondement: string, effetLe: Date): string {
-  const d =
-    fondement !== "11.1" && effetLe.getTime() <= Date.now()
-      ? effetLe
-      : dernierJourDuContrat(effetLe);
+/** Le dernier jour réel : l'effet lui-même s'il est déjà atteint hors 11.1, sinon la veille de l'effet. */
+function dernierJourReel(fondement: string, effetLe: Date): Date {
+  return fondement !== "11.1" && effetLe.getTime() <= Date.now()
+    ? effetLe
+    : dernierJourDuContrat(effetLe);
+}
+
+function jourCourt(d: Date): string {
   return d.toLocaleDateString("fr-FR", {
     timeZone: "Europe/Paris",
     day: "2-digit",
@@ -242,20 +245,17 @@ export async function lireResiliationEnCours(apporteurId: string): Promise<{
       r && !r.executeeAt && r.emailNotifEnvoyeAt == null
         ? (await jobIdDejaGare(`resiliation-notif-${apporteurId}`)) === true
         : false;
-    return r && !r.executeeAt
+    const dernier = r && !r.executeeAt ? dernierJourReel(r.fondement, r.effetLe) : null;
+    return r && !r.executeeAt && dernier
       ? {
           notifieeLe: jourLong(r.notifieeLe),
           effetLe: jourLong(r.effetLe),
           emailNotifEnvoye: r.emailNotifEnvoyeAt != null,
           emailNotifEnAttente: enAttente,
-          dernierJourCourt: dernierJourCourtDe(r.fondement, r.effetLe),
+          dernierJourCourt: jourCourt(dernier),
           preavis: estEnPreavis(r),
           // Effet déjà atteint (11.2 / 12.5 dont la prise d'effet a échoué) : le contrat a pris fin ce jour-là.
-          dernierJourLe: jourLong(
-            r.fondement !== "11.1" && r.effetLe.getTime() <= Date.now()
-              ? r.effetLe
-              : dernierJourDuContrat(r.effetLe),
-          ),
+          dernierJourLe: jourLong(dernier),
         }
       : null;
   } catch (err) {

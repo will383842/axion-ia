@@ -460,6 +460,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
         nomComplet,
         messages: { retour, erreur, retrait, retraitErreur },
         ficheHref,
+        resiliationNotifiee: finEnCours,
       });
       break;
   }
@@ -1499,6 +1500,7 @@ async function OngletFin({
   nomComplet,
   messages,
   ficheHref,
+  resiliationNotifiee,
 }: {
   fiche: Fiche;
   retireAt: Date | null;
@@ -1510,13 +1512,12 @@ async function OngletFin({
     retraitErreur?: string | undefined;
   };
   ficheHref: string;
+  /** Lue une seule fois par la page (finEnCours) : non nulle seulement si le dossier est signé. */
+  resiliationNotifiee: Awaited<ReturnType<typeof lireResiliationEnCours>>;
 }) {
   const { dossier: d } = fiche;
   // Retirer / supprimer (2026-10-07) : l'état se relit ici, les contrôles se refont au serveur.
-  const [etatSuppr, resiliationNotifiee] = await Promise.all([
-    etatSuppression(d.id),
-    lireResiliationEnCours(d.id),
-  ]);
+  const etatSuppr = await etatSuppression(d.id);
   const refusSuppr = etatSuppr ? refusSuppression(etatSuppr) : "Dossier introuvable.";
   const { retour, erreur, retrait, retraitErreur } = messages;
   return (
