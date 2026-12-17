@@ -51,6 +51,9 @@ describe("CarteGarde", () => {
     expect(h).toContain('href="tel:0600000000"');
     expect(h).toContain('aria-current="step"');
   });
+  it("l'heure limite est annoncée en aria-live polite", () => {
+    expect(rendu(garde)).toContain('aria-live="polite"');
+  });
   it("aucune formule de pression", () => {
     expect(rendu(garde)).not.toMatch(/il vous reste|vous devez|dernière chance/i);
   });

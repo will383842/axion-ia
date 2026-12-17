@@ -30,7 +30,7 @@ export function VueAbsences({
   jeton: string;
   base: string;
   absences: AbsenceAVenir[];
-  resultat?: "ok" | "invalide" | null;
+  resultat?: "ok" | "invalide" | "echec" | null;
 }) {
   return (
     <div className="mt-4 space-y-6">
@@ -43,7 +43,11 @@ export function VueAbsences({
               : "border-terracotta-deep text-terracotta-deep bg-white"
           }`}
         >
-          {resultat === "ok" ? T.absencesEnregistree : T.absencesInvalide}
+          {resultat === "ok"
+            ? T.absencesEnregistree
+            : resultat === "echec"
+              ? T.absencesEchec
+              : T.absencesInvalide}
         </p>
       ) : null}
       <form

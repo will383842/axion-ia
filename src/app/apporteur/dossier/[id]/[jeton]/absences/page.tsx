@@ -28,7 +28,7 @@ export default async function AbsencesPage({
 }) {
   const { id, jeton } = await params;
   const r = (await searchParams)?.r;
-  const resultat = r === "ok" || r === "invalide" ? r : null;
+  const resultat = r === "ok" || r === "invalide" || r === "echec" ? r : null;
   const dossier = await lireDossierOuAccueil(id, jeton);
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
   if (!(await absencesAllumees())) notFound();

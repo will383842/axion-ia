@@ -49,7 +49,9 @@ async function dossierAutorise(fd: FormData) {
   return dossier;
 }
 
-async function enregistrerAbsenceAction(fd: FormData): Promise<"ok" | "invalide" | "refus"> {
+async function enregistrerAbsenceAction(
+  fd: FormData,
+): Promise<"ok" | "invalide" | "echec" | "refus"> {
   try {
     const dossier = await dossierAutorise(fd);
     if (!dossier) return "refus";
@@ -59,9 +61,9 @@ async function enregistrerAbsenceAction(fd: FormData): Promise<"ok" | "invalide"
     const r = await creerIndisponibilite(dossier.id, debut, fin);
     revalidatePath("/apporteur/dossier/[id]/[jeton]/absences", "page");
     if (r.ok) return "ok";
-    return r.motif === "champs_invalides" ? "invalide" : "refus";
+    return r.motif === "champs_invalides" ? "invalide" : "echec";
   } catch {
-    return "refus";
+    return "echec";
   }
 }
 

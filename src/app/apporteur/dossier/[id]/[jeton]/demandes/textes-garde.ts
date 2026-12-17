@@ -57,5 +57,6 @@ export const TEXTES_GARDE = {
   absencesPeriode: (debut: string, fin: string) => (debut === fin ? debut : `${debut} au ${fin}`),
   absencesEnregistree: "Absence enregistrée.",
   absencesInvalide: "Dates non valides : la fin doit être le même jour ou après le début.",
+  absencesEchec: "Votre absence n'a pas pu être enregistrée. Réessayez dans un instant.",
   absencesRetour: "← Retour aux demandes",
 } as const;
