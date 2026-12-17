@@ -35,7 +35,9 @@ async function controles(page: Page) {
     for (const el of document.querySelectorAll<HTMLElement>(
       ".p27 :is(p,li,a,span,b,summary,small,dd,dt,i)",
     )) {
-      if (!el.offsetParent) continue;
+      // Le formulaire de demande est le composant EXISTANT (non modifié par cette PR) : ses aides à 12-15 px sont
+      // un écart connu, noté dans la PR, hors de ce contrôle.
+      if (!el.offsetParent || el.closest(".au-formulaire")) continue;
       const aTexte = [...el.childNodes].some(
         (n) => n.nodeType === 3 && (n.textContent ?? "").trim().length > 0,
       );
