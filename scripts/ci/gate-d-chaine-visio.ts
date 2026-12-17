@@ -126,9 +126,7 @@ function fauxOpenAI(
   const appels: string[] = [];
   const parFormat: Record<string, () => ReponseBrute> = {
     extraction_v1: () =>
-      p1Tronquee
-        ? reponse({}, "incomplete", "max_output_tokens")
-        : reponse(extractionDatee(debut)),
+      p1Tronquee ? reponse({}, "incomplete", "max_output_tokens") : reponse(extractionDatee(debut)),
     rattachement_v1: () => reponse(lire("rattachement.json")),
     consolidation_v1: () => reponse(lire("consolidation.json")),
     ebauche_v1: () => reponse(lire("ebauche.json")),
