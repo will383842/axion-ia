@@ -21,6 +21,7 @@ import { slugify } from "@/lib/slug";
 import { ORIGINES_QUESTION, briefSchema, type Brief, type Question } from "../../equipe/brief";
 import type { CodeRefus } from "../codes-refus";
 import { PROFILS_BESOIN, type ProfilBesoin } from "./chercheur-besoins";
+import { retirerLiensHorsListe } from "./pages-reelles";
 import {
   CONSIGNE_DONNEES,
   REGLES_MARQUE_PROMPT,
@@ -168,6 +169,11 @@ export interface EntreeStrateg {
   readonly contextePlan?: ContextePlan365;
   /** Questions réelles disponibles (réserve de besoins, Search Console, plan éditorial). */
   readonly questionsConnues: ReadonlyArray<Question>;
+  /**
+   * Lot 6, FACULTATIF : vraies pages du site proches du titre (≤ 40 chemins « /fr/… »), en DONNÉES.
+   * Absent ou vide, le prompt reste identique octet pour octet. Jamais stocké (reprises sans repayer).
+   */
+  readonly pagesReelles?: ReadonlyArray<string>;
   /** Carte des requêtes : URL qui couvre déjà cette requête, ou null. */
   readonly urlCouvrante: (requete: string) => string | null;
   /** Page qui sert une intention refusée (registre de la porte, sinon carte), ou null. */
@@ -265,6 +271,10 @@ const CONSIGNE_SANS_NOTE = [
   "Remplis faitsACollecter avec les questions factuelles dont la réponse figure dans des sources officielles.",
 ].join("\n");
 
+/** Ajout au prompt SEULEMENT quand des pages réelles sont fournies (lot 6). */
+const CONSIGNE_PAGES_REELLES =
+  "Liens internes : choisis UNIQUEMENT parmi les chemins des blocs pages-reelles-du-site et plan-liens-internes. N'invente jamais un chemin : le code retire tout lien hors de ces listes.";
+
 const SYSTEM = [
   "Tu es le stratège de brief d'une équipe éditoriale qui écrit pour les décideurs de toutes les organisations (TPE, PME, ETI, grands groupes, administrations et services de l'État), sans ordre de priorité ; chaque brief vise un public et un secteur précis (profil du lecteur : tpe, pme, eti, grand_groupe ou public). Ce sont de vraies questions de décideurs : concrètes, décisionnelles, sans jargon.",
   "Lis avec web_search puis web_fetch les 5 premières pages de résultats pour la question. Note pour chacune son format : " +
@@ -299,6 +309,10 @@ function blocsPlan(c: ContextePlan365): string[] {
   return blocs;
 }
 
+function avecPagesReelles(e: EntreeStrateg): boolean {
+  return (e.pagesReelles?.length ?? 0) > 0;
+}
+
 function construireUser(e: EntreeStrateg, sansNote: boolean): string {
   const connues = e.questionsConnues
     .map((q, i) => `${i}. ${q.question} [${q.origine} : ${q.reference}]`)
@@ -310,6 +324,9 @@ function construireUser(e: EntreeStrateg, sansNote: boolean): string {
       ? "Note de terrain : aucune. N'en suppose aucune."
       : encadrerDonnees("note-de-terrain", e.noteTerrain ?? ""),
     ...(e.contextePlan ? blocsPlan(e.contextePlan) : []),
+    ...(avecPagesReelles(e)
+      ? [encadrerDonnees("pages-reelles-du-site", e.pagesReelles!.join("\n"))]
+      : []),
     encadrerDonnees("questions-connues", connues),
     `Donnée propre Axion-IA (type D) disponible : ${e.donneePropreDisponible ? "oui" : "non"}.`,
   ].join("\n\n");
@@ -365,8 +382,9 @@ export async function strategeBrief(
     };
   }
 
+  const systemBase = sansNotePlan ? `${SYSTEM}\n\n${CONSIGNE_SANS_NOTE}` : SYSTEM;
   const reponse = await appelerRole(appel, compteur, "strateg", {
-    system: sansNotePlan ? `${SYSTEM}\n\n${CONSIGNE_SANS_NOTE}` : SYSTEM,
+    system: avecPagesReelles(e) ? `${systemBase}\n\n${CONSIGNE_PAGES_REELLES}` : systemBase,
     user: construireUser(e, sansNotePlan),
     maxTokens: 6000,
     outils: ["web_search", "web_fetch"],
@@ -423,7 +441,7 @@ export async function strategeBrief(
 
 function valider(
   e: EntreeStrateg,
-  s: Sortie,
+  sortieBrute: Sortie,
   intention: "informational" | "commercial_investigation",
   sourcesLues: ReadonlyArray<{ url: string; texte?: string }>,
 ): ResultatStrateg {
@@ -433,6 +451,16 @@ function valider(
     raison,
     problemes: [...new Set(problemes)],
   });
+  // Lot 6 : avec des pages réelles, tout lien interne hors liste est RETIRÉ (jamais d'abandon).
+  const s: Sortie = avecPagesReelles(e)
+    ? {
+        ...sortieBrute,
+        liensInternes: retirerLiensHorsListe(sortieBrute.liensInternes ?? [], [
+          ...e.pagesReelles!,
+          ...(e.contextePlan?.liensInternes ?? []),
+        ]),
+      }
+    : sortieBrute;
 
   const requis = [s.gabaritCible, s.motCle, s.h1, s.lecteur, s.angleUnique, s.planHn, s.questions];
   if (requis.some((v) => v === undefined)) {

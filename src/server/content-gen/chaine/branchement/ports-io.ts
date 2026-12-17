@@ -46,6 +46,7 @@ import { hotePublic, type ResultatLien } from "../roles/verificateur-faits";
 import { BlogClaudeRefusError } from "../../providers/blog-claude-ledger";
 import { PlafondAtteintError, type AppelModele } from "../roles/commun";
 import { ChaineEteinteError } from "../roles/interrupteur";
+import { pagesProchesDuTitre } from "../roles/pages-reelles";
 import { creerAppelModeleChaine } from "./appel-modele-io";
 import { contenuPorteDepuisEntree, sortiePorteDepuisVerdict } from "./porte-adaptateur";
 
@@ -482,24 +483,51 @@ export function appelQuiReporte(appel: AppelModele): AppelModele {
   };
 }
 
-/** Ports réels pour un job de génération du plan 365 (voie API). */
-export async function creerPortsChaine(jobId: string, contentType: string): Promise<PortsChaine> {
-  // Carte des requêtes : lue UNE fois. Illisible ou vide = « couvert » partout (abandon fermé),
-  // jamais « libre ».
+/**
+ * Lot 6 : la carte des requêtes est lue UNE fois. Illisible ou vide, la chaîne REPORTE le contenu
+ * (`ChaineEteinteError`, coût 0, titre non écarté) : un « couvert partout » ferait abandonner tous
+ * les titres sans alerte. Un `console.warn` JSON laisse la trace.
+ */
+export async function lireCarteOuReporter(
+  charger: () => Promise<CarteRequetes>,
+  contexte: { readonly jobId: string; readonly contentType: string },
+): Promise<CarteRequetes> {
   let carte: CarteRequetes | null = null;
+  let cause = "carte vide";
   try {
-    const c = await chargerCarteRequetes();
+    const c = await charger();
     carte = c.carte.size > 0 ? c : null;
-  } catch {
+  } catch (e) {
+    cause = e instanceof Error ? e.message : "carte illisible";
     carte = null;
   }
+  if (carte === null) {
+    console.warn(
+      JSON.stringify({
+        evt: "chaine.carte_requetes_indisponible",
+        jobId: contexte.jobId,
+        contentType: contexte.contentType,
+        cause,
+      }),
+    );
+    throw new ChaineEteinteError(MESSAGE_CARTE_INDISPONIBLE);
+  }
+  return carte;
+}
+
+export const MESSAGE_CARTE_INDISPONIBLE = "carte des requêtes indisponible";
+
+/** Ports réels pour un job de génération du plan 365 (voie API). */
+export async function creerPortsChaine(jobId: string, contentType: string): Promise<PortsChaine> {
+  const carte = await lireCarteOuReporter(chargerCarteRequetes, { jobId, contentType });
   const urlSite = urlSiteChaine();
   return {
     appel: appelQuiReporte(creerAppelModeleChaine(jobId, contentType)),
     maintenant: () => new Date(),
     urlSite,
-    urlCouvrante: (requete) => (carte ? carte.proprietaire(requete) : `${urlSite}/fr`),
-    pageProprietaire: (requete) => (carte ? carte.proprietaire(requete) : `${urlSite}/fr`),
+    urlCouvrante: (requete) => carte.proprietaire(requete),
+    pageProprietaire: (requete) => carte.proprietaire(requete),
+    pagesReelles: (titre) => pagesProchesDuTitre(carte.carte, titre),
     testerLien: (url) => testerLienExterne(url),
     appelerPorte: (entree) => appelerPorteReelle(jobId, contentType, entree),
     enregistrerRefus: (l) => enregistrerRefus(jobId, l),

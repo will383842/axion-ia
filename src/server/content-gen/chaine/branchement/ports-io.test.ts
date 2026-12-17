@@ -18,8 +18,10 @@ import { BlogClaudeRefusError } from "../../providers/blog-claude-ledger";
 import { PlafondAtteintError } from "../roles/commun";
 import { ChaineEteinteError } from "../roles/interrupteur";
 import {
+  MESSAGE_CARTE_INDISPONIBLE,
   adressePrivee,
   appelQuiReporte,
+  lireCarteOuReporter,
   briefPretDepuisJson,
   repriseDepuisJson,
   testerLienExterne,
@@ -194,5 +196,29 @@ describe("repriseDepuisJson (R4 : points de reprise après l'écriture)", () => 
     });
     expect(r?.verdict).toBeUndefined();
     expect(r?.article).toEqual(article);
+  });
+});
+
+describe("lireCarteOuReporter : carte vide ou illisible = report, jamais « tout couvert »", () => {
+  const ctx = { jobId: "j1", contentType: "blog" };
+  it.each([
+    ["vide", async () => ({ carte: new Map(), cannibalisations: [] }) as never],
+    [
+      "illisible",
+      async () => {
+        throw new Error("historique Google incomplet");
+      },
+    ],
+  ])("carte %s : ChaineEteinteError et alerte JSON", async (_nom, charger) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    await expect(lireCarteOuReporter(charger, ctx)).rejects.toThrow(MESSAGE_CARTE_INDISPONIBLE);
+    await expect(lireCarteOuReporter(charger, ctx)).rejects.toBeInstanceOf(ChaineEteinteError);
+    const ligne = JSON.parse(String(warn.mock.calls[0]![0]));
+    expect(ligne).toMatchObject({ evt: "chaine.carte_requetes_indisponible", jobId: "j1" });
+    warn.mockRestore();
+  });
+  it("carte lisible : rendue telle quelle", async () => {
+    const c = { carte: new Map([["a", "https://x/fr/a"]]), cannibalisations: [] } as never;
+    expect(await lireCarteOuReporter(async () => c, ctx)).toBe(c);
   });
 });

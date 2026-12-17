@@ -195,6 +195,15 @@ describe("produireParChaine", () => {
     expect((await produireParChaine(e, deps)).issue).toBe("reporte");
   });
 
+  it("carte des requêtes indisponible : reporté, coût 0, message repris dans le détail", async () => {
+    const { deps } = montage({}, new ChaineEteinteError("carte des requêtes indisponible"));
+    expect(await produireParChaine(e, deps)).toEqual({
+      issue: "reporte",
+      detail: "carte des requêtes indisponible",
+      coutUsd: 0,
+    });
+  });
+
   it("une panne d'écriture (ou toute autre erreur) remonte : BullMQ retente", async () => {
     const { deps } = montage({}, new Error("base indisponible"));
     await expect(produireParChaine(e, deps)).rejects.toThrow("base indisponible");

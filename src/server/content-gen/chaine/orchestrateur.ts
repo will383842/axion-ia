@@ -133,6 +133,11 @@ export interface PortsChaine {
   readonly coutMaxPorteUsd?: number;
   readonly urlCouvrante: (requete: string) => string | null;
   readonly pageProprietaire: (requete: string) => string | null;
+  /**
+   * Lot 6, FACULTATIF : vraies pages du site proches du titre (≤ 40 chemins « /fr/… »). Absent ou
+   * vide, le stratège travaille comme avant.
+   */
+  readonly pagesReelles?: (titre: string) => ReadonlyArray<string>;
   readonly testerLien: (url: string) => Promise<ResultatLien>;
   /** Appel à la porte qualité ; une exception est traitée comme une erreur (échec fermé). */
   readonly appelerPorte: (entree: EntreePorte) => Promise<ResultatAppelPorte>;
@@ -371,9 +376,11 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       brief = briefRelu;
     } else {
       await aller("brief");
+      const pagesReelles = ports.pagesReelles?.(besoin.strateg.besoin.question) ?? [];
       const resultat = await strategeBrief(
         {
           ...besoin.strateg,
+          ...(pagesReelles.length > 0 ? { pagesReelles } : {}),
           urlSite: besoin.strateg.urlSite ?? ports.urlSite,
           urlCouvrante: ports.urlCouvrante,
           pageProprietaire: ports.pageProprietaire,

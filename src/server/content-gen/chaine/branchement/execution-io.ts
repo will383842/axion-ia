@@ -240,7 +240,8 @@ export async function produireParChaine(
     issue = await deps.lancer(e.sujet, e.jobId, e.contentType);
   } catch (err) {
     if (err instanceof ChaineEteinteError) {
-      return { issue: "reporte", detail: "chaîne éteinte ou plafond du blog Claude", coutUsd: 0 };
+      // Le message de l'erreur est repris tel quel (ex. « carte des requêtes indisponible »).
+      return { issue: "reporte", detail: err.message, coutUsd: 0 };
     }
     throw err;
   }

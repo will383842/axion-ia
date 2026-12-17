@@ -726,3 +726,68 @@ describe("strategeBrief (R2) : besoin du plan 365 sans note de terrain", () => {
     expect(vus[0]!.system).not.toContain("AUCUNE note de terrain");
   });
 });
+
+describe("strategeBrief (R2) : vraies pages du site (lot 6)", () => {
+  const espion = (reponse: Record<string, unknown> = {}) => {
+    const vus: Array<{ system: string; user: string }> = [];
+    const appel: AppelModele = async (req) => {
+      vus.push({ system: req.system, user: req.user });
+      return { texte: JSON.stringify(sortie(reponse)), coutUsd: 0.3, sources };
+    };
+    return { appel, vus };
+  };
+
+  it("sans pagesReelles (absent ou vide), le prompt est identique octet pour octet", async () => {
+    const a = espion();
+    const b = espion();
+    const c = espion();
+    await strategeBrief(entree(), a.appel, new CompteurCout());
+    await strategeBrief(entree({ pagesReelles: [] }), b.appel, new CompteurCout());
+    await strategeBrief(entree({ pagesReelles: undefined }), c.appel, new CompteurCout());
+    expect(b.vus[0]).toEqual(a.vus[0]);
+    expect(c.vus[0]).toEqual(a.vus[0]);
+    expect(a.vus[0]!.user).not.toContain("pages-reelles-du-site");
+    expect(a.vus[0]!.system).not.toContain("pages-reelles-du-site");
+  });
+
+  it("avec pagesReelles : bloc de DONNÉES et consigne des liens internes", async () => {
+    const { appel, vus } = espion();
+    await strategeBrief(
+      entree({ pagesReelles: ["/fr/notes-de-frais", "/fr/journee-ia"] }),
+      appel,
+      new CompteurCout(),
+    );
+    expect(vus[0]!.user).toContain('<donnees_non_fiables source="pages-reelles-du-site">');
+    expect(vus[0]!.user).toContain("/fr/notes-de-frais\n/fr/journee-ia");
+    expect(vus[0]!.system).toContain("pages-reelles-du-site et plan-liens-internes");
+  });
+
+  it("un lien inventé est retiré, sans abandon ; les liens de la liste et du plan restent", async () => {
+    const { appel } = espion({
+      liensInternes: ["/fr/notes-de-frais/", "/fr/page-inventee", "/appel", "/fr/journee-ia"],
+    });
+    const r = await strategeBrief(
+      entree({
+        pagesReelles: ["/fr/notes-de-frais"],
+        contextePlan: {
+          angle: null,
+          longueurCible: null,
+          liensInternes: ["/fr/journee-ia"],
+          sourcesOfficielles: [],
+        },
+      }),
+      appel,
+      new CompteurCout(),
+    );
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") {
+      expect(r.structure.liensInternes).toEqual(["/fr/notes-de-frais/", "/fr/journee-ia"]);
+    }
+  });
+
+  it("sans pagesReelles, un lien invalide est toujours refusé comme avant", async () => {
+    const { appel } = espion({ liensInternes: ["/appel"] });
+    const r = await strategeBrief(entree(), appel, new CompteurCout());
+    expect(r).toMatchObject({ verdict: "brief_invalide" });
+  });
+});
