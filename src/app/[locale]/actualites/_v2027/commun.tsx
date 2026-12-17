@@ -128,6 +128,9 @@ export function AppelFinal2027({
         <Link className="ac-lien" href="/fr/journee-ia" prefetch={false}>
           Voir la Journée IA
         </Link>
+        <Link className="ac-lien" href="/fr/contact" prefetch={false}>
+          Une question ? Nous écrire
+        </Link>
       </div>
     </Section>
   );
