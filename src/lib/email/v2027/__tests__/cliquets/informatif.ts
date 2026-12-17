@@ -1,8 +1,9 @@
 /**
- * Cliquet de délivrabilité 2027 de la famille « informatif » (lot E0 : BOUCHON, dettes mesurées le 2026-12-17).
+ * Cliquet de délivrabilité 2027 de la famille « informatif » (lot E8, mesuré le 2026-12-17).
  *
- * Le lot de famille ne fait que VIDER ces listes, à mesure que son habillage solde chaque règle. Une
- * violation nouvelle (un nom absent d'une liste) rougit ; une dette soldée rougit tant qu'elle reste listée.
+ * Aucune dette : les noms de la famille rendus par le châssis 2027 respectent les 13 règles, dont « opposition »
+ * (lien visible, obligatoire hors famille A) et « reseauHorsLinkedin ». Une violation nouvelle rougit ; il n'y a
+ * rien à vider.
  */
 import type { CliquetFamille } from "./index";
 
