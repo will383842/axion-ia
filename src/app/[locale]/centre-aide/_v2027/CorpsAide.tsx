@@ -16,7 +16,7 @@ import {
   SITE_EDITORIAL_DATE,
   SITE_URL,
   buildCollectionPageJsonLd,
-  buildWebPageJsonLd,
+  buildQAPageJsonLd,
 } from "@/lib/seo";
 import { buildArticleJsonLd } from "@/lib/seo-content-gen-factories";
 import { buildPersonWilliamsJsonLd } from "@/lib/seo/williams-person";
@@ -297,15 +297,13 @@ export function CorpsArticleAide2027({
     urlSegment: "centre-aide",
     section: a.categorie,
   });
-  const page_ld = buildWebPageJsonLd({
+  // Même fabrique que l'ancienne page : WebPage + Question (texte, URL, auteur, date), sans perte de champ.
+  const page_ld = buildQAPageJsonLd({
     locale: "fr",
     path: url(a.slug),
-    name: a.titre,
-    mainEntity: {
-      "@type": "Question",
-      name: a.titre,
-      acceptedAnswer: { "@type": "Answer", text: a.extrait || a.corps.slice(0, 300) },
-    },
+    question: a.titre,
+    acceptedAnswer: { text: a.extrait || a.corps.slice(0, 300) },
+    datePublished: SITE_EDITORIAL_DATE,
   });
   const personne = buildPersonWilliamsJsonLd("fr");
   return (
