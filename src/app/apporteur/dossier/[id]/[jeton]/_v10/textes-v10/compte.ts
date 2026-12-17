@@ -4,7 +4,7 @@ export const TEXTES_COMPTE_V10 = {
   intro: "Vos documents, vos pièces et votre compte bancaire, au même endroit.",
   contrat: {
     titre: "Mon contrat",
-    signe: "Votre contrat est signé par les deux parties.",
+    signe: "Votre contrat est signé, de votre côté comme du nôtre.",
     absent: "Votre contrat signé sera disponible ici dès qu'il aura été signé.",
     telecharger: "Télécharger le contrat",
   },
