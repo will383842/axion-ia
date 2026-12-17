@@ -3,6 +3,7 @@
  * seulement, aucun mot ajouté ailleurs. L'interrupteur reste « ancienne » : on rend en aperçu.
  */
 import { beforeAll, describe, expect, it } from "vitest";
+import type { EmailJobName } from "@/server/queue/types";
 import { PAYLOAD_EXEMPLE } from "@/server/email/apercu/payloads-exemple";
 import { EMAIL_TEMPLATE_NAMES, renderEmailTemplate } from "../../templates";
 import { famille2027 } from "../familles";
@@ -31,7 +32,7 @@ const decoder = (s: string): string =>
     .replace(/\s+/g, " ")
     .trim();
 
-async function rendre(nom: string, payload: Record<string, unknown>): Promise<Rendu> {
+async function rendre(nom: EmailJobName, payload: Record<string, unknown>): Promise<Rendu> {
   const r = await renderEmailTemplate(nom, "fr", payload, {
     destinataire: "camille.dupont@exemple.invalid",
     apercu2027: true,
