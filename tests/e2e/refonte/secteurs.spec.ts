@@ -7,6 +7,9 @@ import { expect, test } from "@playwright/test";
 
 import { activerApercu } from "./outils";
 
+// CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
+test.describe.configure({ timeout: 90_000 });
+
 const VUES = [
   { nom: "390", width: 390, height: 844 },
   { nom: "768", width: 768, height: 1024 },
