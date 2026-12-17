@@ -117,6 +117,7 @@ En blocs (§ 8 bis) : B1 + B2, B11, B9, B19, B10 et la devise D4, B15, B12.
 ## 3. Logo
 
 - **Le logo officiel contient déjà « .com »** : pilule blanche, pastille rouge-orangé `#F03000`, texte noir. Il ne se redessine jamais.
+- **Décision de Will (17/12/2026) : deux logos RECTANGLES, en alternance selon le fond.** Pour les données structurées (JSON-LD `Organization.logo`, `#logo`, publisher), les cartes de partage (`/api/og/*`, système d'images), les e-mails et les PDF des guides : `public/logo-axion-ia-rectangle-clair.png` (texte noir, fonds clairs) et `public/logo-axion-ia-rectangle-sombre.png` (texte blanc et orange, fonds sombres). Pour Google (rognage carré, fond blanc), `public/logo-axion-ia-rectangle-clair-marges.png` (1254 × 1254, même logo clair avec marges) est celui du JSON-LD. **Le logo rond `public/logo-axion-ia.png` n'est plus un logo de marque** (garde : `tests/unit/seo/logo-rectangle-jsonld.spec.ts`). La liste ci-dessous reste valable pour les autres surfaces, à reprendre au fil des refontes.
 - **Fichiers** (dépôt du site, `public/images/`) :
   - couleur, vectoriel : `axion-ia-logo-vectoriel-couleur.svg` (référence des maquettes) ;
   - pour fond sombre : `axion-ia-logo-vectoriel-blanc-fond-sombre.svg`, `axion-ia-logo-blanc-fond-transparent-haute-resolution-site-web.*` ;

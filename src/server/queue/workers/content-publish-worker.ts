@@ -36,6 +36,7 @@ import {
 } from "@/server/content-gen/plan-365/publication-auto";
 import { doubleConditionArticleVerifiee } from "@/server/content-gen/quality/double-condition-article";
 import { appliquerPointFinalPorte } from "@/server/content-gen/porte-qualite-point-final-io";
+import { appliquerSeoAvantPublication } from "@/server/content-gen/quality/seo-avant-publication-io";
 import { appliquerFaitsAvantPublication } from "@/server/content-gen/quality/faits-avant-publication-io";
 import {
   chercherDoublonSujet,
@@ -810,6 +811,25 @@ async function executePublishPipeline(
       contentType: cgJob.contentType,
       output,
       inputPayload: cgJob.inputPayload,
+      reviewNotes: review.reviewNotes,
+    }))
+  ) {
+    return;
+  }
+  // SEO avant mise en ligne (audit § 6, P5) : métas, H1/Markdown dans le corps, H2, mot-clé. Bloquant
+  // sans drapeau ; ni article déjà inséré ni approbation humaine (`reviewedBy`).
+  if (
+    !existingArticle &&
+    !review.reviewedBy &&
+    (await appliquerSeoAvantPublication({
+      cgJobId: cgJob.id,
+      reviewQueueId,
+      contentType: cgJob.contentType,
+      title,
+      metaTitle,
+      metaDescription,
+      bodyHtml: typeof output.bodyHtml === "string" ? output.bodyHtml : "",
+      motCle: motCleMetas,
       reviewNotes: review.reviewNotes,
     }))
   ) {

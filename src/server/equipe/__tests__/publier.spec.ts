@@ -365,7 +365,8 @@ describe("publierFicheEquipe", () => {
     const r = await publierFicheEquipe(ID, ACTEUR);
     expect(r).toEqual({
       ok: false,
-      erreur: "La relecture automatique n'a pas rendu « prête » pour cette version de la page.",
+      erreur:
+        "La page ne peut pas encore être mise en ligne : la relecture automatique ne l'a pas déclarée prête. Ouvrez la fiche, cliquez sur « Relancer l'examen », attendez le résultat, puis réessayez.",
     });
     expect(m.tm.updateMany).not.toHaveBeenCalled();
     expect(m.revalider).not.toHaveBeenCalled();

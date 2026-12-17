@@ -18,7 +18,7 @@ export function MOTIFS_REPLI(motif: string | null): string | null {
   if (motif === "controle_illisible" || motif === "reponse_illisible") {
     return "résultat refusé par le contrôle";
   }
-  if (motif === "file_absente") return "tâche non lancée";
+  if (motif === "file_absente") return "la relecture n'a pas pu démarrer";
   return null;
 }
 
