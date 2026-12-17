@@ -1,9 +1,8 @@
-// Carte d'une demande du régime « garde » (lot L6). Serveur, ZÉRO JavaScript client : l'heure limite est écrite en très
-// gros, la jauge est une barre CSS qui se vide à chaque rechargement, « dans 2 h 15 » reste en petit. Deux boutons au
-// plus (le plein = « Je l'ai eu », le contour = le message laissé), 56 px de haut, clavier : ce sont de vrais <button>.
+// Carte d'une offre de priorité (décision du 17/12/2026). Serveur, ZÉRO JavaScript client : l'heure limite est écrite
+// en gros, un seul bouton plein « Je prends cette demande » (56 px de haut, vrai <button>, clavier). Offre terminée :
+// état neutre, sans badge ni date.
 import { formulaireGarde } from "./garde-actions";
 import { dateCourte, type GardeEspace, vueCarteGarde } from "./garde-vue";
-import { hhmm } from "./format";
 import { TEXTES_GARDE as T } from "./textes-garde";
 
 const FOCUS =
@@ -44,7 +43,7 @@ function Etat({
   ligne,
   pied,
 }: {
-  ton: "vert" | "or" | "peche" | "sable";
+  ton: "vert" | "sable";
   icone: string;
   titre: string;
   ligne: string;
@@ -52,8 +51,6 @@ function Etat({
 }) {
   const fond = {
     vert: "bg-sage-soft",
-    or: "bg-sand",
-    peche: "bg-terracotta-soft",
     sable: "bg-sand",
   }[ton];
   return (
@@ -90,12 +87,6 @@ export function CarteGarde({
   telephone: string | null;
 }) {
   const v = vueCarteGarde(garde, creeAt, maintenant, jeton !== null);
-  const sinon = garde.gardeJusquAt
-    ? T.sinonLimite(
-        hhmm(garde.gardeJusquAt),
-        dateCourte(new Date(creeAt.getTime() + 60 * 86_400_000)),
-      )
-    : null;
   return (
     <div>
       {telephone ? (
@@ -109,21 +100,9 @@ export function CarteGarde({
 
       {v.etat === "GARDEE" && v.limite ? (
         <div aria-live="polite" className="bg-sand mt-2 rounded-2xl p-4">
-          <p className="text-fg-soft text-[18px] font-semibold">{T.gardeeJusqua}</p>
-          <p className="text-fg mt-1 text-[44px] leading-none font-extrabold tracking-tight">
-            {v.limite}
+          <p className="text-fg text-[24px] leading-tight font-extrabold">
+            {T.offreJusqua(v.limite)}
           </p>
-          <div
-            role="img"
-            aria-label={`${T.gardeeJusqua} ${v.limite}`}
-            className="border-border mt-3 h-[14px] overflow-hidden rounded-full border bg-white"
-          >
-            <div
-              className="bg-terracotta h-full rounded-full"
-              style={{ width: `${v.pourcentRestant}%` }}
-            />
-          </div>
-          <p className="text-fg mt-2 text-[18px] font-semibold">{T.dans(v.restant ?? "")}</p>
         </div>
       ) : null}
 
@@ -134,35 +113,19 @@ export function CarteGarde({
           <input type="hidden" name="id" value={id} />
           <input type="hidden" name="jeton" value={jeton ?? ""} />
           <input type="hidden" name="demandeId" value={demandeId} />
-          <p className="text-fg-soft text-[18px] font-bold">{T.deuxChoix}</p>
           <button
             type="submit"
             name="choix"
-            value="joint"
+            value="acceptee"
             className={`bg-terracotta border-terracotta min-h-[56px] rounded-xl border-2 px-4 text-[18px] font-bold text-white ${FOCUS}`}
           >
-            {T.jeLAiEu}
-          </button>
-          <button
-            type="submit"
-            name="choix"
-            value="message_laisse"
-            className={`text-terracotta-deep border-terracotta min-h-[56px] rounded-xl border-2 bg-white px-4 text-[18px] font-bold ${FOCUS}`}
-          >
-            {T.messageLaisse}
+            {T.jePrends}
           </button>
         </form>
       ) : null}
 
-      {v.etat === "GARDEE" && sinon ? (
-        <details className="border-border mt-3 rounded-xl border bg-white">
-          <summary
-            className={`flex min-h-[48px] cursor-pointer items-center px-4 text-[18px] font-bold ${FOCUS}`}
-          >
-            {T.etSiJeNeClique}
-          </summary>
-          <p className="px-4 pb-4 text-[18px]">{sinon}</p>
-        </details>
+      {v.etat === "GARDEE" && v.limite ? (
+        <p className="text-fg-soft mt-3 text-[18px]">{T.siJeNePrendsPas}</p>
       ) : null}
 
       {v.etat === "RESERVEE" && v.reserveeJusqua ? (
@@ -173,36 +136,8 @@ export function CarteGarde({
           ligne={T.reserveeLigne}
         />
       ) : null}
-      {v.etat === "RESERVEE_MESSAGE" && v.reserveeJusqua ? (
-        <Etat
-          ton="or"
-          icone="✉"
-          titre={T.messageEtat}
-          ligne={T.messageLigne}
-          pied={T.reservee(dateCourte(v.reserveeJusqua))}
-        />
-      ) : null}
-      {v.etat === "NOUS_ESSAYONS_AUSSI" ? (
-        <Etat ton="or" icone="☎" titre={T.nousEssayons} ligne={T.nousEssayonsLigne} />
-      ) : null}
-      {v.etat === "A_VERIFIER" ? (
-        <Etat ton="sable" icone="•" titre={T.verifier} ligne={T.verifierLigne} />
-      ) : null}
-      {v.etat === "ANNULEE" ? (
-        <Etat ton="sable" icone="–" titre={T.annulee} ligne={T.annuleeLigne} />
-      ) : null}
       {v.etat === "REPRISE" ? (
-        garde.repriseMotif === "indisponible" ? (
-          <Etat ton="sable" icone="☾" titre={T.absence} ligne={T.absenceLigne} />
-        ) : (
-          <Etat
-            ton="peche"
-            icone="↻"
-            titre={T.repriseTitre}
-            ligne={T.repriseLigne}
-            pied={`${garde.declarableLe ? `${T.repriseDeclarable(dateCourte(garde.declarableLe))} ` : ""}${T.repriseErreur}`}
-          />
-        )
+        <Etat ton="sable" icone="•" titre={T.termineeTitre} ligne={T.termineeLigne} />
       ) : null}
     </div>
   );

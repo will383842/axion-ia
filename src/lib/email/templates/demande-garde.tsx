@@ -105,7 +105,7 @@ function lienClient(p: Payload): string {
 export const COPY_GARDE = {
   arrivee: {
     objet: (e: string, l: string) =>
-      l ? `${e} vous a écrit · gardée pour vous jusqu'à ${l}` : `${e} vous a écrit`,
+      l ? `${e} vous a écrit · offre jusqu'à ${l}` : `${e} vous a écrit`,
     titre: "Une entreprise vous a écrit",
     contact: (
       c: string,
@@ -124,39 +124,32 @@ export const COPY_GARDE = {
         : entreprise;
       return `${qui}${lieu ? ` (${lieu})` : ""}${tel ? ` : ${tel}` : ""}.`;
     },
-    garde: (l: string, rappel: string) =>
-      l
-        ? `L'entreprise est gardée pour vous jusqu'à ${l}.${rappel ? ` Un rappel part à ${rappel}.` : ""}`
-        : "",
+    garde: (l: string) => (l ? `Vous pouvez prendre cette demande jusqu'à ${l}.` : ""),
     sansClic: (l: string) =>
       l
-        ? `Sans clic ${aHeure(l)}, Axion-IA.com appelle l'entreprise, sans commission pour vous sur elle.`
-        : "Sans clic, Axion-IA.com appelle l'entreprise, sans commission pour vous sur elle.",
-    bouton: "Ouvrir la demande",
+        ? `Si vous ne la prenez pas ${aHeure(l)}, Axion-IA.com s'en occupe. Rien d'autre ne change pour vous.`
+        : "Si vous ne la prenez pas, Axion-IA.com s'en occupe. Rien d'autre ne change pour vous.",
+    bouton: "Voir la demande",
     regle: "La règle en une page",
   },
   rappel: {
     objet: (e: string, l: string) =>
-      l ? `${e} : gardée pour vous jusqu'à ${l}` : `${e} : gardée pour vous`,
-    titre: "Une entreprise gardée pour vous",
+      l ? `${e} : offre jusqu'à ${l}` : `${e} : une offre vous attend`,
+    titre: "Une offre pour vous",
     question: (c: string) =>
       c
-        ? `Vous avez appelé ${c} ? Un clic suffit pour la réserver.`
-        : "Un clic suffit pour la réserver.",
-    garde: (l: string) => (l ? `Gardée pour vous jusqu'à ${l}.` : ""),
-    bouton: "Ouvrir la demande",
+        ? `Vous pouvez prendre la demande de ${c} si vous le souhaitez.`
+        : "Vous pouvez prendre cette demande si vous le souhaitez.",
+    garde: (l: string) => (l ? `Offre ouverte jusqu'à ${l}.` : ""),
+    bouton: "Voir la demande",
   },
   reprise: {
-    objet: (e: string) => `${e} : Axion-IA.com prend le relais`,
-    titre: "Axion-IA.com prend le relais",
+    objet: (e: string) => `${e} : Axion-IA.com s'en occupe`,
+    titre: "Axion-IA.com s'en occupe",
     pasDeClic: (l: string, e: string) =>
-      `Pas de clic${l ? ` avant ${l}` : ""} : Axion-IA.com appelle ${e || "l'entreprise"}.`,
-    commission: (d: string) =>
-      d
-        ? `Pas de commission sur cette entreprise, et elle n'est pas déclarable avant le ${d}.`
-        : "Pas de commission sur cette entreprise.",
-    probleme:
-      "Un problème de notre côté vous a empêché de cliquer ? Répondez à cet e-mail aujourd'hui.",
+      `L'offre s'est terminée${l ? ` ${aHeure(l)}` : ""} : Axion-IA.com s'occupe ${e ? de(e) : "de l'entreprise"}.`,
+    commission: () => "Aucune autre conséquence pour vous.",
+    probleme: "Une question ? Répondez à cet e-mail.",
     bouton: "Voir la demande",
   },
   creneau: {
@@ -243,7 +236,7 @@ export function ApporteurGardeArriveeEmail({ locale, payload }: Props) {
   return (
     <EmailLayout
       famille="B"
-      preview={c.garde(t(p.limite, 30), t(p.rappelA, 30)) || c.sansClic("")}
+      preview={c.garde(t(p.limite, 30)) || c.sansClic("")}
       title={c.titre}
       locale={loc(locale)}
       sansReseauxSociaux
@@ -261,9 +254,7 @@ export function ApporteurGardeArriveeEmail({ locale, payload }: Props) {
         )}
       </Text>
       {message ? <Text style={para}>{`« ${message} »`}</Text> : null}
-      {c.garde(t(p.limite, 30), t(p.rappelA, 30)) ? (
-        <Text style={para}>{c.garde(t(p.limite, 30), t(p.rappelA, 30))}</Text>
-      ) : null}
+      {c.garde(t(p.limite, 30)) ? <Text style={para}>{c.garde(t(p.limite, 30))}</Text> : null}
       <Text style={para}>{c.sansClic(t(p.limite, 30))}</Text>
     </EmailLayout>
   );
@@ -310,7 +301,7 @@ export function ApporteurGardeRepriseEmail({ locale, payload }: Props) {
   return (
     <EmailLayout
       famille="B"
-      preview={c.commission(t(p.dateFin, 40))}
+      preview={c.commission()}
       title={c.titre}
       locale={loc(locale)}
       sansReseauxSociaux
@@ -318,7 +309,7 @@ export function ApporteurGardeRepriseEmail({ locale, payload }: Props) {
       {...(href ? { cta: { label: c.bouton, href }, ctaSecret: true } : {})}
     >
       <Text style={para}>{c.pasDeClic(t(p.limite, 30), e)}</Text>
-      <Text style={para}>{c.commission(t(p.dateFin, 40))}</Text>
+      <Text style={para}>{c.commission()}</Text>
       <Text style={para}>{c.probleme}</Text>
     </EmailLayout>
   );

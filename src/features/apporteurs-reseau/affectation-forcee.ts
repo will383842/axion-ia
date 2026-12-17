@@ -26,7 +26,6 @@ import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupte
 
 import { lireEtablissementParSiret } from "./annuaire";
 import { annoncerAttribution } from "./attribution-annonce";
-import { messageSiBloque } from "./blocage-declaration";
 import { lireAvenantEnregistre } from "./avenant/depot";
 import {
   enregistrerEtablissement,
@@ -198,16 +197,6 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
     allume = false;
   }
   if (!allume) return refus("Cette fonction n'est pas disponible.");
-
-  // Régime « garde » (plan § 7) : pas d'affectation pendant un blocage actif. La dérogation du super
-  // administrateur lève le blocage ; il n'y a pas d'autre voie.
-  const bloque = await messageSiBloque(
-    e.apporteurId,
-    siren,
-    maintenant,
-    hashEmailForLookup((e.personneEmail ?? "").trim()) || null,
-  );
-  if (bloque) return refus(bloque);
 
   const collaborateur = await collaborateurAffectable(e.apporteurId, maintenant);
   if (!collaborateur) return refus("Choisissez un collaborateur dont le contrat est signé.");

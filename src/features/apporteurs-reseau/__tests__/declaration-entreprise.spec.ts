@@ -1,11 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // Contrat 2.6 : présentations existantes d'avant la 2.6 (toute l'entreprise) ; écriture du SIRET simulée.
-// Lot L4 : le blocage de déclaration (régime garde) est testé dans garde-argent-*.spec.ts ; ici, aucun blocage.
-vi.mock("../blocage-declaration", () => ({
-  blocageCouvrantCommande: async () => null,
-  messageSiBloque: async () => null,
-}));
 vi.mock("../etablissement-presentation", async (orig) => {
   const vrai = await orig<typeof import("../etablissement-presentation")>();
   return {

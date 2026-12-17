@@ -112,8 +112,8 @@ describe("informerCollaborateur : tous les statuts du régime (correction 1)", (
     });
   }
 
-  // RGPD C1 : un apporteur bloqué ou absent ne reçoit AUCUNE coordonnée du client (art. 5.1.c).
-  for (const statut of ["bloque", "indisponible"] as const) {
+  // RGPD C1 : un apporteur dont la demande est prise en charge par la Société ne reçoit AUCUNE coordonnée du client (art. 5.1.c).
+  for (const statut of ["prise_en_charge"] as const) {
     it(`${statut} : ni nom, ni e-mail, ni téléphone, ni message dans la charge`, async () => {
       const r = await informerCollaborateur(demande, donnees, NOW, { statut });
       expect(r.informe).toBe(true);

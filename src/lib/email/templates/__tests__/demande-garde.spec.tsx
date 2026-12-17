@@ -53,46 +53,44 @@ describe("e-mails du régime garde : textes validés", () => {
   it("n° 1 : à l'arrivée", async () => {
     const r = await rendre("garde-collaborateur-arrivee");
     const t = plat(r.text);
-    expect(r.subject).toBe("Atelier Démo vous a écrit · gardée pour vous jusqu'à 18 h 00");
+    expect(r.subject).toBe("Atelier Démo vous a écrit · offre jusqu'à 18 h 00");
     expect(t).toContain(
       "Camille Démo, gérante d'Atelier Démo (menuiserie, Villefictive) : 06 00 00 00 00.",
     );
     expect(t).toContain("« Je voudrais gagner du temps sur mes devis. »");
+    expect(t).toContain("Vous pouvez prendre cette demande jusqu'à 18 h 00.");
     expect(t).toContain(
-      "L'entreprise est gardée pour vous jusqu'à 18 h 00. Un rappel part à 17 h 00.",
+      "Si vous ne la prenez pas à 18 h 00, Axion-IA.com s'en occupe. Rien d'autre ne change pour vous.",
     );
-    expect(t).toContain(
-      "Sans clic à 18 h 00, Axion-IA.com appelle l'entreprise, sans commission pour vous sur elle.",
-    );
-    expect(r.html).toContain("Ouvrir la demande");
+    expect(t).not.toMatch(/commission|bloqu|sans clic|rappel part/i);
+    expect(r.html).toContain("Voir la demande");
     expect(r.html).toContain(`href="${ESPACE}#demande-${DEMANDE}"`);
   });
 
   it("n° 1 : limite du lendemain « jeudi 11 h 00 »", async () => {
     const r = await rendre("garde-collaborateur-arrivee", { limite: "jeudi 11 h 00" });
-    expect(plat(r.text)).toContain("Sans clic jeudi à 11 h 00, Axion-IA.com appelle");
+    expect(plat(r.text)).toContain(
+      "Si vous ne la prenez pas jeudi à 11 h 00, Axion-IA.com s'en occupe",
+    );
   });
 
   it("n° 2 : une heure avant", async () => {
     const r = await rendre("garde-collaborateur-rappel");
     const t = plat(r.text);
-    expect(r.subject).toBe("Atelier Démo : gardée pour vous jusqu'à 18 h 00");
-    expect(t).toContain("Vous avez appelé Camille Démo ? Un clic suffit pour la réserver.");
-    expect(t).toContain("Gardée pour vous jusqu'à 18 h 00.");
-    expect(r.html).toContain("Ouvrir la demande");
+    expect(r.subject).toBe("Atelier Démo : offre jusqu'à 18 h 00");
+    expect(t).toContain("Vous pouvez prendre la demande de Camille Démo si vous le souhaitez.");
+    expect(t).toContain("Offre ouverte jusqu'à 18 h 00.");
+    expect(r.html).toContain("Voir la demande");
   });
 
-  it("n° 3 : heure passée, sans clic", async () => {
+  it("n° 3 : offre terminée, sans autre conséquence", async () => {
     const r = await rendre("garde-collaborateur-reprise");
     const t = plat(r.text);
-    expect(r.subject).toBe("Atelier Démo : Axion-IA.com prend le relais");
-    expect(t).toContain("Pas de clic avant 18 h 00 : Axion-IA.com appelle Atelier Démo.");
-    expect(t).toContain(
-      "Pas de commission sur cette entreprise, et elle n'est pas déclarable avant le 14 février 2027.",
-    );
-    expect(t).toContain(
-      "Un problème de notre côté vous a empêché de cliquer ? Répondez à cet e-mail aujourd'hui.",
-    );
+    expect(r.subject).toBe("Atelier Démo : Axion-IA.com s'en occupe");
+    expect(t).toContain("L'offre s'est terminée à 18 h 00 : Axion-IA.com s'occupe d'Atelier Démo.");
+    expect(t).toContain("Aucune autre conséquence pour vous.");
+    expect(t).not.toMatch(/commission|déclarable|bloqu/i);
+    expect(t).toContain("Une question ? Répondez à cet e-mail.");
     expect(r.html).toContain("Voir la demande");
   });
 

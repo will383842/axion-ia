@@ -1,13 +1,15 @@
 /**
- * Moteur du régime « garde » des demandes de clients (lot L3, règle du 16/12/2026).
+ * Moteur de l'OFFRE DE PRIORITÉ des demandes de clients (régime « garde_v3 », décision du 17/12/2026).
  *
  * Trois choses, toutes derrière `equipe.garde_demandes` (ÉTEINT par défaut : aucune écriture, aucun e-mail, aucune
  * alerte) :
- *  1. `poserGarde` : à la réception, l'heure limite et l'heure annoncée au client (SOURCE UNIQUE des heures :
+ *  1. `poserGarde` : à la réception, l'heure limite de l'offre (SOURCE UNIQUE des heures :
  *     `src/lib/equipe/garde-demande.ts`) ;
  *  2. `passerGardes` : passage planifié (tâche existante `demandes-reprise`, toutes les 5 min) — rappel à l'apporteur
- *     une heure avant, puis bascule « à appeler par nous » à l'heure limite, avec blocage de déclaration (donc sans
- *     commission), alerte et e-mail à l'apporteur ;
+ *     une heure avant la fin de l'offre, SEULEMENT s'il l'a demandé (non coché par défaut), puis, à l'heure limite,
+ *     l'offre non acceptée devient caduque : la demande est prise en charge par la Société (art. 3.5), avec une alerte
+ *     interne. AUCUN blocage, AUCUNE perte de commission ailleurs, AUCUNE interdiction de redéclarer, AUCUN e-mail à
+ *     l'apporteur ni au client ;
  *  3. `regimeDemande` : la demande suit-elle ce régime ? Aujourd'hui TOUJOURS non : le régime ne vaut qu'après
  *     l'acceptation du nouvel avenant (lot L8, proposé par le propriétaire seul). Tant que L8 n'existe pas, rien ne
  *     peut entrer dans le régime, même interrupteur allumé.
@@ -15,15 +17,11 @@
  * Aucun nouveau type de tâche ni nouvelle forme de charge de tâche (deux conteneurs, app et worker, ne servent pas la
  * même version pendant une heure). Idempotent : chaque écriture est conditionnée par l'état de la ligne ; une ligne est
  * RÉSERVÉE avant toute mise en file d'e-mail (`removeOnComplete` efface les anciens jobId : l'identifiant seul ne
- * protège pas des doublons). Colonne ou table absente (P2021/P2022, migration pas encore passée) : sortie silencieuse.
+ * protège pas des doublons). Colonne ou table absente (P2021/P2022) : sortie silencieuse.
  * Aucune coordonnée du client ni nom dans les journaux, les alertes ou les jobId.
- *
- * Hors de ce lot : blocage porté à 6 mois (rendez-vous ou commande), garde dans le calcul des commissions (L4), e-mails
- * et pages du client (L5), écrans (L6, L7).
  * Sans `server-only` : tourne dans le worker.
  */
 import { alerterDemandeNonRappelee } from "@/features/apporteurs-reseau/alerte-telegram";
-import { finReservation } from "@/features/apporteurs-reseau/regle-attribution";
 import { adminPath } from "@/lib/admin-path";
 import { heureLimiteGarde, heureRappelAvant, promesseClient } from "@/lib/equipe/garde-demande";
 import { decryptPii } from "@/lib/pii-crypto";
@@ -32,14 +30,10 @@ import { SITE_URL } from "@/lib/site-url";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
 import { envoyerEmailApporteurGarde } from "./emails-garde";
-import { occupeeParLuiMeme, occupeeParUnAutre } from "./garde-occupation";
-import { jourParis, libelleDate, libelleLimite, premierJourDeclarable } from "./garde-libelles";
-import {
-  REGIME_GARDE,
-  apporteurIndisponibleLe,
-  creerBlocage,
-  lireBlocagesActifs,
-} from "./garde-repository";
+import { occupeeParUnAutre } from "./garde-occupation";
+import { libelleDate, libelleLimite } from "./garde-libelles";
+import { MOTIF_OFFRE_CADUQUE, REGIME_GARDE } from "./garde-repository";
+import { apporteursAvecRappel } from "./rappel-garde";
 
 const LOT = 200;
 /** Réglage `equipe.demandes.permanence` : `{ "demiJourneesFermees": ["2026-12-24", "2026-12-31"] }`. */
@@ -53,8 +47,6 @@ type Db = Pick<
   | "submission"
   | "teamMember"
   | "apporteurReseau"
-  | "apporteurBlocageDeclaration"
-  | "apporteurIndisponibilite"
   | "siteSetting"
 >;
 
@@ -119,23 +111,25 @@ export interface LigneAGarder {
 export type IssuePoseGarde =
   | { statut: "hors_regime" }
   | { statut: "garde"; gardeJusquAt: Date; promesseClientAt: Date }
-  | { statut: "indisponible" }
-  | { statut: "bloque" }
+  | { statut: "prise_en_charge" }
   | { statut: "doublon" }
   | { statut: "non_ecrit" };
 
-async function reprendreTout(
-  db: Db,
-  ligne: LigneAGarder,
-  recueAt: Date,
-  motif: "garde_echue" | "indisponible",
-): Promise<boolean> {
+async function reprendreTout(db: Db, ligne: LigneAGarder, recueAt: Date): Promise<boolean> {
   const n = await db.teamMemberDemande.updateMany({
     where: { id: ligne.id, repriseAt: null, rappelPersonneAt: null, rappelAxionAt: null },
-    data: { regime: REGIME_GARDE, repriseAt: recueAt, repriseMotif: motif, reprisePar: "systeme" },
+    data: {
+      regime: REGIME_GARDE,
+      repriseAt: recueAt,
+      repriseMotif: MOTIF_OFFRE_CADUQUE,
+      reprisePar: "systeme",
+    },
   });
   if (n.count !== 1) return false;
-  await tracer(db, ligne.memberId, "demande.reprise", "systeme", { demandeId: ligne.id, motif });
+  await tracer(db, ligne.memberId, "demande.reprise", "systeme", {
+    demandeId: ligne.id,
+    motif: MOTIF_OFFRE_CADUQUE,
+  });
   return true;
 }
 
@@ -203,14 +197,13 @@ export async function gardeOuReservationEnCours(
 }
 
 /**
- * À la réception : pose le régime et l'heure limite, ou donne tout de suite la main à Axion-IA.com.
+ * À la réception : pose le régime et l'heure limite de l'offre, ou donne tout de suite la main à Axion-IA.com.
  *  · régime éteint ou non applicable : `hors_regime`, RIEN n'est écrit ;
- *  · apporteur absent ce jour-là (interrupteur `equipe.indisponibilites` allumé) : reprise tout de suite, sans garde ;
- *  · blocage de déclaration en cours sur l'entreprise : reprise tout de suite (l'apporteur est informé sans boutons) ;
- *  · une autre personne occupe déjà l'entreprise : reprise tout de suite (le conflit se tranche ICI, pas au clic) ;
- *  · garde ou réservation déjà en cours pour la même entreprise (SIREN, sinon empreinte d'e-mail) : la demande est
- *    rattachée avec sa propre échéance (sans elle, personne ne la reprendrait jamais) ;
- *  · sinon : garde posée (heure limite et heure annoncée au client).
+ *  · une autre personne occupe déjà l'entreprise : prise en charge par la Société tout de suite, sans offre (le conflit
+ *    se tranche ICI, pas à l'acceptation) ;
+ *  · offre ou réservation déjà en cours pour la même entreprise (SIREN, sinon empreinte d'e-mail) : la demande est
+ *    rattachée avec sa propre échéance (sans elle, personne ne la traiterait jamais) ;
+ *  · sinon : offre posée (heure limite et heure annoncée au client).
  * Jamais bloquant pour l'appelant : toute erreur rend `non_ecrit`.
  */
 export async function poserGarde(
@@ -228,22 +221,6 @@ export async function poserGarde(
     }
 
     if (
-      (await interrupteurEquipeActif(CLES_EQUIPE.indisponibilites, db as typeof prisma)) &&
-      (await apporteurIndisponibleLe(ligne.apporteurId, jourParis(recueAt), db))
-    ) {
-      return (await reprendreTout(db, ligne, recueAt, "indisponible"))
-        ? { statut: "indisponible" }
-        : { statut: "non_ecrit" };
-    }
-
-    const entreprise = { siren: ligne.siren, empreinteEmail };
-    if ((await lireBlocagesActifs(ligne.apporteurId, entreprise, recueAt, db)).length > 0) {
-      return (await reprendreTout(db, ligne, recueAt, "garde_echue"))
-        ? { statut: "bloque" }
-        : { statut: "non_ecrit" };
-    }
-
-    if (
       ligne.siren &&
       (await occupeeParUnAutre(db, {
         siren: ligne.siren,
@@ -252,8 +229,8 @@ export async function poserGarde(
         maintenant: recueAt,
       }))
     ) {
-      return (await reprendreTout(db, ligne, recueAt, "garde_echue"))
-        ? { statut: "bloque" }
+      return (await reprendreTout(db, ligne, recueAt))
+        ? { statut: "prise_en_charge" }
         : { statut: "non_ecrit" };
     }
 
@@ -291,23 +268,22 @@ export async function poserGarde(
 
 // ── Passage planifié ────────────────────────────────────────────────────────────────────────────────────────────
 
-/** E-mail à l'apporteur : « rappel » (une heure avant) ou « reprise » (heure passée). Valeurs déjà mises en forme. */
+/** E-mail de rappel à l'apporteur (une heure avant la fin de l'offre, s'il l'a demandé). Valeurs déjà mises en forme. */
 export interface MailGarde {
   apporteurId: string;
   demandeId: string;
-  etape: "rappel" | "reprise";
+  etape: "rappel";
   destinataire: string;
   entreprise: string;
-  /** Nom du contact de l'entreprise (rappel seulement : le gabarit du lot L5 le demande). */
+  /** Nom du contact de l'entreprise (le gabarit le demande). */
   contact?: string;
   limite: string;
-  declarableDes?: string;
 }
 
 /** Les textes et les envois sont ceux du lot L5 (`emails-garde.ts`) : un seul jeu de gabarits. */
 const envoyerMailGarde = (m: MailGarde): Promise<string> =>
   envoyerEmailApporteurGarde({
-    gabarit: m.etape === "rappel" ? "garde-collaborateur-rappel" : "garde-collaborateur-reprise",
+    gabarit: "garde-collaborateur-rappel",
     apporteurId: m.apporteurId,
     destinataire: m.destinataire,
     demandeId: m.demandeId,
@@ -315,7 +291,6 @@ const envoyerMailGarde = (m: MailGarde): Promise<string> =>
       entreprise: m.entreprise,
       limite: m.limite,
       ...(m.contact ? { contact: m.contact } : {}),
-      ...(m.declarableDes ? { dateFin: m.declarableDes } : {}),
     },
   });
 
@@ -337,14 +312,6 @@ interface Identite {
   contact: string;
   prenomPersonne: string;
 }
-
-const IDENTITE_PAR_DEFAUT: Identite = {
-  prenom: "",
-  email: null,
-  entreprise: "l'entreprise",
-  contact: "",
-  prenomPersonne: "la personne",
-};
 
 async function lireIdentite(
   db: Db,
@@ -375,15 +342,21 @@ async function lireIdentite(
 /** Succès d'un envoi pour la réservation de ligne : l'e-mail est en file ou garé en validation. */
 const envoiAccepte = (r: string) => r === "envoye" || r === "en-validation";
 
-/** (a) Rappel à l'apporteur, une heure avant l'heure limite. Ligne réservée AVANT la mise en file. */
+/**
+ * (a) Rappel à l'apporteur, une heure avant la fin de l'offre, SEULEMENT s'il l'a demandé (case non cochée par défaut).
+ * Ligne réservée AVANT la mise en file.
+ */
 async function passerRappels(maintenant: Date, db: Db, dep: DependancesGardes): Promise<number> {
+  const abonnes = await apporteursAvecRappel(db);
+  if (abonnes.length === 0) return 0;
   const lignes = await db.teamMemberDemande.findMany({
     where: {
       regime: REGIME_GARDE,
+      apporteurId: { in: abonnes },
       rappelGardeEnvoyeAt: null,
       rappelPersonneAt: null,
       repriseAt: null,
-      // Un doublon (sans promesse client) est « informé sans boutons » : aucun rappel.
+      // Un doublon (sans promesse client) n'a pas d'offre à accepter : aucun rappel.
       promesseClientAt: { not: null },
       gardeJusquAt: { gt: maintenant, lte: new Date(maintenant.getTime() + 2 * 3_600_000) },
     },
@@ -446,7 +419,11 @@ async function passerRappels(maintenant: Date, db: Db, dep: DependancesGardes): 
   return rappels;
 }
 
-/** (b) Heure limite passée sans clic : « à appeler par nous », blocage, e-mail à l'apporteur, alerte. */
+/**
+ * (b) Heure limite passée sans acceptation : l'offre devient caduque, la demande est prise en charge par la Société.
+ * Rien d'autre : aucun blocage, aucune interdiction de redéclarer, aucune perte de commission, aucun e-mail. Une alerte
+ * interne prévient la Société (sans identité) pour qu'elle traite la demande.
+ */
 async function passerEcheances(maintenant: Date, db: Db, dep: DependancesGardes): Promise<number> {
   const lignes = await db.teamMemberDemande.findMany({
     where: {
@@ -455,16 +432,7 @@ async function passerEcheances(maintenant: Date, db: Db, dep: DependancesGardes)
       repriseAt: null,
       gardeJusquAt: { lte: maintenant },
     },
-    select: {
-      id: true,
-      memberId: true,
-      apporteurId: true,
-      submissionId: true,
-      siren: true,
-      gardeJusquAt: true,
-      promesseClientAt: true,
-      creeAt: true,
-    },
+    select: { id: true, memberId: true, gardeJusquAt: true },
     orderBy: { gardeJusquAt: "asc" },
     take: LOT,
   });
@@ -473,8 +441,8 @@ async function passerEcheances(maintenant: Date, db: Db, dep: DependancesGardes)
     try {
       const limite = l.gardeJusquAt;
       if (!limite) continue;
-      // `repriseAt` = l'heure limite, pas l'heure du passage. Écriture conditionnée : un clic simultané l'emporte
-      // (même condition côté clic : `gardeJusquAt > maintenant`), un seul des deux gagne.
+      // `repriseAt` = l'heure limite, pas l'heure du passage. Écriture conditionnée : une acceptation simultanée
+      // l'emporte (même condition côté acceptation : `gardeJusquAt > maintenant`), un seul des deux gagne.
       const n = await db.teamMemberDemande.updateMany({
         where: {
           id: l.id,
@@ -483,86 +451,14 @@ async function passerEcheances(maintenant: Date, db: Db, dep: DependancesGardes)
           repriseAt: null,
           gardeJusquAt: { lte: maintenant },
         },
-        data: { repriseAt: limite, repriseMotif: "garde_echue", reprisePar: "systeme" },
+        data: { repriseAt: limite, repriseMotif: MOTIF_OFFRE_CADUQUE, reprisePar: "systeme" },
       });
       if (n.count !== 1) continue;
       reprises += 1;
       await tracer(db, l.memberId, "demande.reprise", "systeme", {
         demandeId: l.id,
-        motif: "garde_echue",
+        motif: MOTIF_OFFRE_CADUQUE,
       });
-
-      const fin = finReservation(limite);
-      if (l.apporteurId) {
-        let empreinte: string | null = null;
-        if (!l.siren) {
-          const s = await db.submission.findUnique({
-            where: { id: l.submissionId },
-            select: { contactEmailHash: true },
-          });
-          empreinte = s?.contactEmailHash ?? null;
-        }
-        // Doublon : l'apporteur tient déjà cette entreprise par une autre demande. Pas de blocage contre lui.
-        // Ou par une PRÉSENTATION qu'il a déclarée lui-même (réservée ou protégée à la réception) : il tenait l'entreprise.
-        const tientDeja =
-          (await gardeOuReservationEnCours(db, {
-            apporteurId: l.apporteurId,
-            siren: l.siren,
-            empreinteEmail: empreinte,
-            saufId: l.id,
-            maintenant: limite,
-          })) ||
-          (await occupeeParLuiMeme(db, {
-            apporteurId: l.apporteurId,
-            siren: l.siren,
-            empreinteEmail: empreinte,
-            recuAt: l.creeAt,
-            maintenant: limite,
-          }));
-        // Sans SIREN ni empreinte, aucun blocage n'est possible : la demande reste « à appeler par nous ».
-        if (!tientDeja && (l.siren || empreinte)) {
-          await creerBlocage(
-            {
-              apporteurId: l.apporteurId,
-              siren: l.siren,
-              empreinteEmail: empreinte,
-              demandeId: l.id,
-              motif: "sans_clic",
-              debutAt: limite,
-              finAt: fin,
-            },
-            db,
-          );
-        }
-      }
-
-      // La reprise est écrite : l'alerte part MÊME si l'identité ne se lit pas (valeurs par défaut).
-      let id: Identite = IDENTITE_PAR_DEFAUT;
-      try {
-        id = await lireIdentite(db, l);
-      } catch (e) {
-        if (codeAbsent(e)) throw e;
-        console.error("[demandes-garde] identité illisible, alerte sans nom");
-      }
-      // Doublon (pas de promesse client) : remis à « à appeler par nous » sans e-mail à l'apporteur.
-      const doublon = l.promesseClientAt === null;
-      if (!doublon && l.apporteurId && id.email) {
-        const mail = {
-          apporteurId: l.apporteurId,
-          demandeId: l.id,
-          etape: "reprise" as const,
-          destinataire: id.email,
-          entreprise: id.entreprise,
-          limite: libelleLimite(limite, limite),
-          declarableDes: libelleDate(premierJourDeclarable(fin)),
-        };
-        // Aucune colonne pour réserver cet e-mail (pas de migration) : on réessaie ici, 3 fois, tant que la mise en
-        // file est « indisponible ». Un job déjà en file garde son jobId fixe.
-        for (let essai = 0; essai < 3; essai += 1) {
-          const envoi = await dep.envoyer(mail).catch(() => "indisponible");
-          if (envoi !== "indisponible") break;
-        }
-      }
       await dep
         .alerter({
           demandeId: l.id,

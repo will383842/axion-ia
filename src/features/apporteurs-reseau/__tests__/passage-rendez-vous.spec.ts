@@ -33,11 +33,6 @@ const db = vi.hoisted(() => ({
   apresLectureRes: null as null | ((where: Record<string, unknown>) => void),
 }));
 
-// Lot L4 : le blocage de déclaration (régime garde) est testé dans garde-argent-*.spec.ts ; ici, aucun blocage.
-vi.mock("../blocage-declaration", () => ({
-  blocageCouvrantCommande: async () => null,
-  messageSiBloque: async () => null,
-}));
 vi.mock("../etablissement-presentation", async (orig) => {
   const vrai = await orig<typeof import("../etablissement-presentation")>();
   return {

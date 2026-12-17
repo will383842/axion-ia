@@ -94,7 +94,7 @@ export async function compterDemandesARappeler(
 }
 
 /**
- * Pastille du menu : demandes à rappeler (fenêtre) + gardes à faire (lot L7 : « À appeler par nous » et « À vérifier »).
+ * Pastille du menu : demandes à rappeler (fenêtre) + demandes prises en charge par la Société à appeler (offres caduques).
  * Interrupteur `equipe.garde_demandes` éteint : le second terme vaut zéro, sans lecture.
  */
 export async function compterDemandesNav(
@@ -107,7 +107,7 @@ export async function compterDemandesNav(
     if (!(await interrupteurEquipeActif(CLES_EQUIPE.gardeDemandes, db))) return base;
     const g = await compterGardesAFaire(db);
     return {
-      maintenant: base.maintenant + g.aAppeler + g.aVerifier,
+      maintenant: base.maintenant + g.aAppeler,
       nonRecontactes: base.nonRecontactes + g.aAppeler,
     };
   } catch {
