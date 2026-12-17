@@ -18,6 +18,8 @@ import { enDate, enJour } from "../ingestion/dates";
 import { buildStub, pilotageSeoActif } from "../interrupteur";
 import { collecterSectionPilotage } from "../rapport-donnees";
 import { HOTE_PAR_DEFAUT, requeteBornee, type Fetcher } from "../sondes/http";
+import { etapeRobotsDiff } from "../sondes/robots-diff";
+import { urlsDuSitemap } from "../sondes/tache";
 import { CLE_REGISTRE_DISPARUES, lireRegistre } from "../inventaire/registre-disparues";
 import { CLE_REFUS_ROBOTS_IA } from "../geo/robots-cloudflare";
 import { construireCourrielAlertes } from "./courriel";
@@ -486,6 +488,14 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
         })
       : null;
 
+  // O1-r : éteint sans SEO_ROBOTS_DIFF_ENABLED (aucun appel réseau, aucune écriture).
+  const robotsDiff = await etapeRobotsDiff({
+    prisma: d.prisma,
+    fetcher,
+    env,
+    maintenant,
+    urlsPlan: () => urlsDuSitemap(fetcher, HOTE_PAR_DEFAUT),
+  });
   const valeursLues = alertesValeurActives(env)
     ? await sans(() => collecterAlertesValeur(d, maintenant))
     : null;
@@ -506,6 +516,7 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     ...alertesSortiesPlan(sortiesPlan, maintenant),
     ...alertesSondeurRobots(sondeurRobots, maintenant),
     ...alertesRobotsIaRefuses(refusRobotsIa, maintenant),
+    ...robotsDiff,
     ...alertesCollecte(runs, maintenant),
     ...alertesDepense(depense),
     ...valeurs,

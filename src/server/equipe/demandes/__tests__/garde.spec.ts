@@ -7,12 +7,20 @@ const etat = vi.hoisted(() => ({
   allume: true,
   indispo: false,
   occupee: false,
+  luiMeme: false,
+  luiMemeAppels: [] as Array<Record<string, unknown>>,
   identiteErreur: false,
   dejaFirst: null as null | { id: string },
   demandesFirstWhere: [] as Array<Record<string, unknown>>,
   submissionsEmpreinte: [] as Array<{ id: string }>,
 }));
-vi.mock("../garde-occupation", () => ({ occupeeParUnAutre: async () => etat.occupee }));
+vi.mock("../garde-occupation", () => ({
+  occupeeParUnAutre: async () => etat.occupee,
+  occupeeParLuiMeme: async (_db: unknown, e: Record<string, unknown>) => {
+    etat.luiMemeAppels.push(e);
+    return etat.luiMeme;
+  },
+}));
 vi.mock("@/server/equipe/interrupteurs", () => ({
   CLES_EQUIPE: {
     gardeDemandes: "equipe.garde_demandes",
@@ -28,6 +36,7 @@ vi.mock("@/features/apporteurs-reseau/alerte-telegram", () => ({
 }));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string) => v, encryptPii: (v: string) => v }));
 
+import { jourParis } from "../garde-libelles";
 import {
   libelleLimite,
   lireDemiJourneesFermees,
@@ -51,6 +60,7 @@ type Ligne = {
   repriseAt: Date | null;
   repriseMotif: string | null;
   reprisePar: string | null;
+  creeAt: Date;
 };
 
 const LIMITE = new Date("2026-12-16T17:00:00.000Z"); // 18 h 00 à Paris
@@ -76,6 +86,7 @@ function ligne(p: Partial<Ligne> = {}): Ligne {
     repriseAt: null,
     repriseMotif: null,
     reprisePar: null,
+    creeAt: new Date("2026-12-16T10:00:00.000Z"),
     ...p,
   };
 }
@@ -170,6 +181,8 @@ beforeEach(() => {
   etat.allume = true;
   etat.indispo = false;
   etat.occupee = false;
+  etat.luiMeme = false;
+  etat.luiMemeAppels = [];
   etat.identiteErreur = false;
   etat.dejaFirst = null;
   etat.demandesFirstWhere = [];
@@ -254,8 +267,15 @@ describe("bascule à l'heure limite", () => {
       etape: "reprise",
       limite: "18 h 00",
     });
+    // Même jour que le refus « Déclarable à partir du JJ/MM » : le PREMIER jour déclarable, jamais le dernier bloqué.
+    const fin = h.blocages[0]!.finAt as Date;
+    expect(jourParis(fin)).toBe("2027-02-13");
+    expect(d.envoyer.mock.calls.at(-1)![0]).toMatchObject({ declarableDes: "14 février 2027" });
     expect(d.alerter).toHaveBeenCalledTimes(1);
     expect(d.alerter.mock.calls[0]![0]).toMatchObject({ etape: "reprise", motif: "garde_echue" });
+    // RGPD C7 : l'alerte Telegram ne reçoit ni prénom ni entreprise.
+    expect(d.alerter.mock.calls[0]![0]).not.toHaveProperty("prenomPersonne");
+    expect(d.alerter.mock.calls[0]![0]).not.toHaveProperty("entreprise");
     expect(h.evenements.some((e) => e.action === "demande.reprise")).toBe(true);
   });
 
@@ -282,6 +302,19 @@ describe("bascule à l'heure limite", () => {
     h.lignes = [ligne({ regime: null })];
     const d = dep();
     expect((await passerGardes(new Date("2026-12-16T17:05:00.000Z"), db(), d)).reprises).toBe(0);
+  });
+
+  it("l'apporteur tenait déjà l'entreprise par une présentation née avant la réception : aucun blocage", async () => {
+    etat.luiMeme = true;
+    h.lignes = [ligne()];
+    await passerGardes(new Date("2026-12-16T17:05:00.000Z"), db(), dep());
+    expect(h.blocages).toHaveLength(0);
+    // La lecture porte sur l'instant de réception de la demande, pas sur l'heure du passage.
+    expect(etat.luiMemeAppels[0]).toMatchObject({
+      apporteurId: "a1",
+      siren: "123456789",
+      recuAt: new Date("2026-12-16T10:00:00.000Z"),
+    });
   });
 
   it("sans SIREN, bloque par l'empreinte de l'e-mail du client (jamais l'adresse)", async () => {
@@ -457,10 +490,10 @@ describe("correction 3 : l'alerte part même si l'identité ne se lit pas", () =
     const r = await passerGardes(new Date("2026-12-16T17:05:00.000Z"), db(), d);
     expect(r.reprises).toBe(1);
     expect(d.alerter).toHaveBeenCalledTimes(1);
-    expect(d.alerter.mock.calls[0]![0]).toMatchObject({
-      entreprise: "l'entreprise",
-      prenomPersonne: "la personne",
-    });
+    // RGPD C7 : même illisible ou lisible, l'identité ne part plus dans l'alerte.
+    expect(d.alerter.mock.calls[0]![0]).toMatchObject({ motif: "garde_echue" });
+    expect(d.alerter.mock.calls[0]![0]).not.toHaveProperty("entreprise");
+    expect(d.alerter.mock.calls[0]![0]).not.toHaveProperty("prenomPersonne");
   });
 
   it("e-mail de reprise « indisponible » : retenté (3 essais au plus), l'alerte part quand même", async () => {

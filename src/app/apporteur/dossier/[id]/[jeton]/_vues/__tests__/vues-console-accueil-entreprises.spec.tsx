@@ -19,7 +19,11 @@ vi.mock("@/features/apporteurs-reseau/page-equipe-lecture", () => ({
   pageEquipeDemandable: async () => true,
 }));
 vi.mock("@/features/apporteurs-reseau/resiliation", () => ({
-  lireResiliationEnCours: async () => ({ dernierJourLe: new Date("2027-01-31T12:00:00Z") }),
+  lireResiliationEnCours: async () => ({
+    dernierJourLe: "31 janvier 2027",
+    dernierJourCourt: "31/01/2027",
+    preavis: true,
+  }),
 }));
 vi.mock("next/navigation", () => ({
   useParams: () => ({}),

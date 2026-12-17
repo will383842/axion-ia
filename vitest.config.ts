@@ -1,5 +1,14 @@
 import { defineConfig } from "vitest/config";
 import path from "node:path";
+import { readFileSync } from "node:fs";
+
+// Fichiers des dossiers « serveur » qui GARDENT jsdom (ils touchent window/document/DOM,
+// importent du .tsx, React, testing-library…). Liste générée par grep, fichier par fichier ;
+// en cas de doute un fichier reste ici. Un NOUVEAU test de ces dossiers tourne en `node` :
+// s'il a besoin du DOM, ajouter `// @vitest-environment jsdom` en tête du fichier.
+const fichiersJsdom: string[] = JSON.parse(
+  readFileSync(path.resolve(import.meta.dirname, "./vitest.environnement-jsdom.json"), "utf8"),
+);
 
 export default defineConfig({
   test: {
@@ -36,6 +45,17 @@ export default defineConfig({
     // plus lent baisse d'environ 8 %. Si « ChildProcess.onUnexpectedExit » apparaît : revenir à 3.
     poolOptions: { forks: { maxForks: process.env.GITHUB_ACTIONS === "true" ? 4 : 3 } },
     environment: "jsdom",
+    // Lot CI-V : `node` (sans le coût d'amorçage de jsdom) pour les tests serveur/CI/scripts/seeds
+    // qui ne touchent pas au DOM. Premier motif qui correspond gagne : les exceptions jsdom d'abord.
+    // (Vitest 2.1.x : `environmentMatchGlobs`, déprécié en 3.x au profit de `projects`.)
+    environmentMatchGlobs: [
+      ...fichiersJsdom.map((f): [string, "jsdom"] => [f, "jsdom"]),
+      ["tests/unit/server/**", "node"],
+      ["tests/unit/ci/**", "node"],
+      ["src/server/**", "node"],
+      ["scripts/**", "node"],
+      ["prisma/seeds/**", "node"],
+    ],
     globals: true,
     setupFiles: ["./vitest.setup.ts"],
     include: [
