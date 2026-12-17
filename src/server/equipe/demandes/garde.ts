@@ -22,7 +22,6 @@
  * et pages du client (L5), écrans (L6, L7).
  * Sans `server-only` : tourne dans le worker.
  */
-import { envoyerDemandeGarde } from "@/features/apporteurs-reseau/envois";
 import { alerterDemandeNonRappelee } from "@/features/apporteurs-reseau/alerte-telegram";
 import { finReservation } from "@/features/apporteurs-reseau/regle-attribution";
 import { adminPath } from "@/lib/admin-path";
@@ -32,6 +31,7 @@ import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/site-url";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
+import { envoyerEmailApporteurGarde } from "./emails-garde";
 import { occupeeParUnAutre } from "./garde-occupation";
 import { jourParis, libelleDate, libelleLimite } from "./garde-libelles";
 import {
@@ -291,13 +291,41 @@ export async function poserGarde(
 
 // ── Passage planifié ────────────────────────────────────────────────────────────────────────────────────────────
 
+/** E-mail à l'apporteur : « rappel » (une heure avant) ou « reprise » (heure passée). Valeurs déjà mises en forme. */
+export interface MailGarde {
+  apporteurId: string;
+  demandeId: string;
+  etape: "rappel" | "reprise";
+  destinataire: string;
+  entreprise: string;
+  /** Nom du contact de l'entreprise (rappel seulement : le gabarit du lot L5 le demande). */
+  contact?: string;
+  limite: string;
+  declarableDes?: string;
+}
+
+/** Les textes et les envois sont ceux du lot L5 (`emails-garde.ts`) : un seul jeu de gabarits. */
+const envoyerMailGarde = (m: MailGarde): Promise<string> =>
+  envoyerEmailApporteurGarde({
+    gabarit: m.etape === "rappel" ? "garde-collaborateur-rappel" : "garde-collaborateur-reprise",
+    apporteurId: m.apporteurId,
+    destinataire: m.destinataire,
+    demandeId: m.demandeId,
+    donnees: {
+      entreprise: m.entreprise,
+      limite: m.limite,
+      ...(m.contact ? { contact: m.contact } : {}),
+      ...(m.declarableDes ? { dateFin: m.declarableDes } : {}),
+    },
+  });
+
 export interface DependancesGardes {
-  envoyer: typeof envoyerDemandeGarde;
+  envoyer: (m: MailGarde) => Promise<string>;
   alerter: typeof alerterDemandeNonRappelee;
 }
 
 const DEPENDANCES: DependancesGardes = {
-  envoyer: envoyerDemandeGarde,
+  envoyer: envoyerMailGarde,
   alerter: alerterDemandeNonRappelee,
 };
 
@@ -305,6 +333,8 @@ interface Identite {
   prenom: string;
   email: string | null;
   entreprise: string;
+  /** Nom du contact de l'entreprise (gabarit de rappel). */
+  contact: string;
   prenomPersonne: string;
 }
 
@@ -312,6 +342,7 @@ const IDENTITE_PAR_DEFAUT: Identite = {
   prenom: "",
   email: null,
   entreprise: "l'entreprise",
+  contact: "",
   prenomPersonne: "la personne",
 };
 
@@ -326,13 +357,17 @@ async function lireIdentite(
           select: { prenom: true, email: true },
         })
       : null,
-    db.submission.findUnique({ where: { id: l.submissionId }, select: { companyName: true } }),
+    db.submission.findUnique({
+      where: { id: l.submissionId },
+      select: { companyName: true, contactName: true },
+    }),
     db.teamMember.findUnique({ where: { id: l.memberId }, select: { firstName: true } }),
   ]);
   return {
     prenom: (a?.prenom ? decryptPii(a.prenom) : "").trim(),
     email: a?.email ? decryptPii(a.email) || null : null,
     entreprise: s?.companyName?.trim() || "l'entreprise",
+    contact: s?.contactName ? decryptPii(s.contactName).trim() : "",
     prenomPersonne: m?.firstName?.trim() || "la personne",
   };
 }
@@ -383,8 +418,8 @@ async function passerRappels(maintenant: Date, db: Db, dep: DependancesGardes): 
             demandeId: l.id,
             etape: "rappel",
             destinataire: id.email,
-            prenom: id.prenom,
             entreprise: id.entreprise,
+            contact: id.contact,
             limite: libelleLimite(l.gardeJusquAt, maintenant),
           });
           // « retenu » (opposition, fiche retirée) : rien à renvoyer au passage suivant ; seul « indisponible » se retente.
@@ -507,7 +542,6 @@ async function passerEcheances(maintenant: Date, db: Db, dep: DependancesGardes)
           demandeId: l.id,
           etape: "reprise" as const,
           destinataire: id.email,
-          prenom: id.prenom,
           entreprise: id.entreprise,
           limite: libelleLimite(limite, limite),
           declarableDes: libelleDate(fin),

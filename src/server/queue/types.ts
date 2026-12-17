@@ -227,8 +227,15 @@ export type EmailJobName =
   // Pages des collaborateurs, F1a : livré au worker AVANT son émetteur (PUB-1b ; repli : equipe-page-en-ligne).
   | "apporteur-page-en-ligne"
   | "apporteur-demande-via-page"
-  // Régime garde (lot L3) : rappel 1 h avant et reprise ; livré au worker AVANT son émetteur, sans repli.
-  | "apporteur-demande-garde"
+  // Demandes gardées (lot L5) : livrés au worker AVANT leurs émetteurs (interrupteurs éteints) ; aucun repli sûr.
+  | "garde-collaborateur-arrivee"
+  | "garde-collaborateur-rappel"
+  | "garde-collaborateur-reprise"
+  | "garde-collaborateur-creneau"
+  | "garde-collaborateur-derogation"
+  | "garde-collaborateur-annulee"
+  | "garde-client-temoin"
+  | "garde-client-message"
   | "entreprise-demande-page-relance"
   // Pages collaborateurs, B3a1 : livré au worker AVANT son émetteur (B3a2).
   | "apporteur-page-invitation"

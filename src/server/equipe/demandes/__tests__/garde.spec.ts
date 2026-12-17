@@ -22,7 +22,7 @@ vi.mock("@/server/equipe/interrupteurs", () => ({
     cle === "equipe.garde_demandes" ? etat.allume : etat.indispo,
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
-vi.mock("@/features/apporteurs-reseau/envois", () => ({ envoyerDemandeGarde: vi.fn() }));
+vi.mock("../emails-garde", () => ({ envoyerEmailApporteurGarde: vi.fn() }));
 vi.mock("@/features/apporteurs-reseau/alerte-telegram", () => ({
   alerterDemandeNonRappelee: vi.fn(),
 }));
@@ -129,7 +129,11 @@ function db() {
     submission: {
       findUnique: async () => {
         if (etat.identiteErreur) throw new Error("déchiffrement");
-        return { companyName: "Atelier Démo", contactEmailHash: "h".repeat(64) };
+        return {
+          companyName: "Atelier Démo",
+          contactName: "Camille Démo",
+          contactEmailHash: "h".repeat(64),
+        };
       },
       findMany: async () => etat.submissionsEmpreinte,
     },

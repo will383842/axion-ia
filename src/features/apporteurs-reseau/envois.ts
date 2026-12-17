@@ -66,7 +66,13 @@ export type GabaritApporteur =
   | "apporteur-demande-avis"
   // Pages des collaborateurs, bloc c, E4a : livré au worker avant son émetteur E4b.
   | "apporteur-demande-via-page"
-  | "apporteur-demande-garde"
+  // Demandes gardées (lot L5) : livrés au worker AVANT leurs émetteurs, interrupteurs éteints.
+  | "garde-collaborateur-arrivee"
+  | "garde-collaborateur-rappel"
+  | "garde-collaborateur-reprise"
+  | "garde-collaborateur-creneau"
+  | "garde-collaborateur-derogation"
+  | "garde-collaborateur-annulee"
   | "apporteur-challenge-annonce"
   | "apporteur-declaration-accuse"
   | "apporteur-reservation-j10"
@@ -169,6 +175,13 @@ export const GABARITS_APPORTEUR: readonly GabaritApporteur[] = [
   "apporteur-declaration-accuse",
   "apporteur-reservation-j10",
   "apporteur-reservation-terminee",
+  // Demandes gardées (lot L5) : le lien d'espace est posé par `envoyer`.
+  "garde-collaborateur-arrivee",
+  "garde-collaborateur-rappel",
+  "garde-collaborateur-reprise",
+  "garde-collaborateur-creneau",
+  "garde-collaborateur-derogation",
+  "garde-collaborateur-annulee",
   // Changement de compte bancaire (lot 4 du plan changement d'IBAN) : jamais de repli (`gabaritRepli`), voir §6.1.
   ...GABARITS_COMPTE_BANCAIRE_LISTE(),
   // Correction des coordonnées depuis la console : jamais de repli non plus (un repli dirait faux).
@@ -249,13 +262,19 @@ const GABARITS_VERS_L_APPORTEUR: ReadonlySet<string> = new Set([
   "apporteur-demande-avis",
   // Pages des collaborateurs, bloc c, E4a : livré au worker avant son émetteur E4b.
   "apporteur-demande-via-page",
-  "apporteur-demande-garde",
   // Annonce d'une prime exceptionnelle (A2) : information à l'apporteur sous contrat, jamais à une fiche retirée.
   "apporteur-challenge-annonce",
   // Réservation d'une entreprise : information à l'apporteur sous contrat, jamais à une fiche retirée.
   "apporteur-declaration-accuse",
   "apporteur-reservation-j10",
   "apporteur-reservation-terminee",
+  // Demandes gardées (lot L5) : information à l'apporteur sous contrat, jamais à une fiche retirée.
+  "garde-collaborateur-arrivee",
+  "garde-collaborateur-rappel",
+  "garde-collaborateur-reprise",
+  "garde-collaborateur-creneau",
+  "garde-collaborateur-derogation",
+  "garde-collaborateur-annulee",
   // « apporteur-lien-espace » n'y est PAS (2026-10-09) : envoyé à SA demande depuis
   // « Retrouver mon espace », qui décide lui-même qui le reçoit (fiche retirée comprise,
   // pour qu'elle puisse encore déposer ses attestations).
@@ -435,40 +454,6 @@ export async function envoyerPageEnLigne(e: {
       modifieeSurLeFond: e.modifieeSurLeFond,
       informationDemandes: e.informationDemandes,
       gabaritRepli: "equipe-page-en-ligne",
-    },
-  });
-}
-
-/**
- * Régime garde des demandes (lot L3) : « gardée pour vous jusqu'à… » une heure avant la limite, puis « Axion-IA.com
- * prend le relais ». Seul émetteur du gabarit `apporteur-demande-garde`. UNE mise en file par demande et par étape
- * (`jobId` fixe) ; l'appelant réserve d'abord la ligne en base (`removeOnComplete` efface les anciens jobId : l'identifiant
- * seul ne protège pas des doublons). Aucune coordonnée du client dans la charge, jamais ; aucun `gabaritRepli` (aucun
- * gabarit ancien n'est vrai). Appelé seulement derrière `equipe.garde_demandes`.
- */
-export async function envoyerDemandeGarde(e: {
-  apporteurId: string;
-  demandeId: string;
-  etape: "rappel" | "reprise";
-  destinataire: string;
-  prenom: string;
-  entreprise: string;
-  limite: string;
-  declarableDes?: string;
-}): Promise<ResultatEnvoi> {
-  return envoyer({
-    gabarit: "apporteur-demande-garde",
-    destinataire: e.destinataire,
-    entityType: "ApporteurReseau",
-    entityId: e.apporteurId,
-    jobId: `garde-${e.etape}-${e.demandeId}`,
-    payload: {
-      prenom: e.prenom,
-      etape: e.etape,
-      entreprise: e.entreprise,
-      limite: e.limite,
-      ...(e.declarableDes ? { declarableDes: e.declarableDes } : {}),
-      demandeId: e.demandeId,
     },
   });
 }

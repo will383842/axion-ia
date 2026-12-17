@@ -299,9 +299,23 @@ import {
   entrepriseDemandePageRelanceSubject,
 } from "./entreprise-demande-page-relance";
 import {
-  ApporteurDemandeGardeEmail,
-  apporteurDemandeGardeSubject,
-} from "./apporteur-demande-garde";
+  ApporteurGardeAnnuleeEmail,
+  ApporteurGardeArriveeEmail,
+  ApporteurGardeCreneauEmail,
+  ApporteurGardeDerogationEmail,
+  ApporteurGardeRappelEmail,
+  ApporteurGardeRepriseEmail,
+  ClientGardeMessageEmail,
+  ClientGardeTemoinEmail,
+  apporteurGardeAnnuleeSubject,
+  apporteurGardeArriveeSubject,
+  apporteurGardeCreneauSubject,
+  apporteurGardeDerogationSubject,
+  apporteurGardeRappelSubject,
+  apporteurGardeRepriseSubject,
+  clientGardeMessageSubject,
+  clientGardeTemoinSubject,
+} from "./demande-garde";
 import {
   ApporteurDemandeViaPageEmail,
   apporteurDemandeViaPageSubject,
@@ -859,10 +873,38 @@ const TEMPLATES: TemplateMap = {
     subject: apporteurDemandeViaPageSubject,
     component: ApporteurDemandeViaPageEmail,
   },
-  // Régime garde (lot L3) : livré au worker AVANT son émetteur (derrière `equipe.garde_demandes`).
-  "apporteur-demande-garde": {
-    subject: apporteurDemandeGardeSubject,
-    component: ApporteurDemandeGardeEmail,
+  // Demandes gardées (lot L5) : livrés au worker AVANT leurs émetteurs, interrupteurs éteints.
+  "garde-collaborateur-arrivee": {
+    subject: apporteurGardeArriveeSubject,
+    component: ApporteurGardeArriveeEmail,
+  },
+  "garde-collaborateur-rappel": {
+    subject: apporteurGardeRappelSubject,
+    component: ApporteurGardeRappelEmail,
+  },
+  "garde-collaborateur-reprise": {
+    subject: apporteurGardeRepriseSubject,
+    component: ApporteurGardeRepriseEmail,
+  },
+  "garde-collaborateur-creneau": {
+    subject: apporteurGardeCreneauSubject,
+    component: ApporteurGardeCreneauEmail,
+  },
+  "garde-collaborateur-derogation": {
+    subject: apporteurGardeDerogationSubject,
+    component: ApporteurGardeDerogationEmail,
+  },
+  "garde-collaborateur-annulee": {
+    subject: apporteurGardeAnnuleeSubject,
+    component: ApporteurGardeAnnuleeEmail,
+  },
+  "garde-client-temoin": {
+    subject: clientGardeTemoinSubject,
+    component: ClientGardeTemoinEmail,
+  },
+  "garde-client-message": {
+    subject: clientGardeMessageSubject,
+    component: ClientGardeMessageEmail,
   },
   "entreprise-demande-page-relance": {
     subject: entrepriseDemandePageRelanceSubject,

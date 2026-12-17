@@ -168,6 +168,16 @@ export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
   montantHtLabel: "1 450,00 €",
   montantTvaLabel: "290,00 €",
   montantTtcLabel: "1 740,00 €",
+  // Demandes gardées (lot L5, sans émetteur allumé) : exemple FICTIF, heures et dates déjà mises en forme.
+  limite: "18 h 00",
+  rappelA: "17 h 00",
+  fonction: "gérante",
+  metier: "menuiserie",
+  villeEntreprise: "Villefictive",
+  creneauCourt: "jeudi matin",
+  creneauLong: "jeudi matin (17 décembre)",
+  collaborateur: "Dominique",
+  appelLe: "aujourd'hui à 14 h 20",
   // `apporteur-file-attente-premier-rang` (gabarit livré avant son émetteur) : exemple FICTIF.
   entreprise: "Société Exemple",
   jusquAu: "12 décembre 2026",
@@ -407,13 +417,6 @@ export const VARIANTES_EXEMPLE: Readonly<
       fenetreFin: "15/12",
     },
     "sans-coordonnees": { avecCoordonnees: false },
-  },
-  // Régime garde (L3) : la variante par défaut est le rappel ; la reprise est visible à l'aperçu.
-  "apporteur-demande-garde": {
-    reprise: {
-      etape: "reprise",
-      declarableDes: "14 février 2027",
-    },
   },
   // E7a : la relance J+2 est l'aperçu par défaut (`etape: "j2"`), la dernière a le sien.
   "entreprise-demande-page-relance": {
