@@ -306,7 +306,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -u
-          # Matrice de Gate B : COMPLÈTE par défaut (six tranches). Seul le mode « pages » la réduit.
+          # Matrice de Gate B : COMPLÈTE par défaut (trois tranches). Seul le mode « pages » la réduit.
           MATRICE_COMPLETE=$(jq -c '.complet' scripts/ci/gate-b-matrice.json)
           TRANCHES_COMPLETES=$(jq -r '[.complet[].tranche] | map(tostring) | join(" ")' scripts/ci/gate-b-matrice.json)
           tout() {
@@ -1090,7 +1090,7 @@ jobs:
           retention-days: 7
 
   # ═══════════════════════════════════════════════════════════════════
-  # 🔵 2026-11-05 — GATE B EST DÉCOUPÉE EN TRANCHES PARALLÈLES (deux, puis davantage ; SIX depuis le 2026-12-16).
+  # 🔵 2026-11-05 — GATE B EST DÉCOUPÉE EN TRANCHES PARALLÈLES (deux, puis davantage ; SIX le 2026-12-16 ; TROIS depuis le 2026-12-17, lot C3).
   # 2026-12-13 (accélération CI, L2 puis L2b : 3 -> 4 tranches, la tranche 2/3 portait seule le bloc apporteurs-ui, 938 s contre 478 et 549 s) : QUATRE tranches. Ce qui l'empêchait (serveur froid sur
   # /fr/formations*, /fr/catalogue, /fr/audit) est traité par `tests/e2e/chauffe-serveur.ts`
   # (globalSetup, CI seulement) : il charge ces pages avant le premier test. Les paragraphes
@@ -1105,7 +1105,7 @@ jobs:
   # Chaque tranche refait EXACTEMENT le même job qu'avant (mêmes services,
   # même build, même semis, mêmes gardes, même `bundle:check`) et ne joue
   # que sa part des tests (découpage par chemin, voir la matrice). Aucun test n'est retiré : les
-  # six tranches forment une partition de la même sélection
+  # trois tranches forment une partition de la même sélection
   # (`--project=chromium --grep-invert "@baseline|@formateurs"`).
   #
   # 🔴 POURQUOI TROIS TRANCHES SANS RISQUE — mesuré sur le run 41994729311 (+ sa relance).
@@ -1121,7 +1121,7 @@ jobs:
   #
   # 🔑 Le contexte EXIGÉ par la protection de `main` reste « Gate B · per-PR » :
   # c'est le job `gate-b-verdict` ci-dessous, qui ne peut être vert que si les
-  # SIX tranches le sont (même patron que « Gate A · couverture »).
+  # TROIS tranches le sont (même patron que « Gate A · couverture »).
   # ═══════════════════════════════════════════════════════════════════
   # ═══════════════════════════════════════════════════════════════════
   # 🔵 2026-12-10 (audit débit C1) — LE BUILD DE GATE B N'EST FAIT QU'UNE FOIS.
@@ -1546,23 +1546,30 @@ jobs:
     # 2026-12-17 (CI-LOT C1, 6) : 90 -> 35 (CI complète ≈ 22 min mesurée le 2026-12-13). Le plafond de
     # 90 min et la somme des plafonds d'étapes (30 + 15 min jadis) ne valent plus : l'étape Playwright
     # est ramenée à 22 min et le parcours 19 à 8 min, soit < 35 min avec le build et l'installation.
-    timeout-minutes: 35
+    # Lot C3 : l'étape Playwright monte à 28 min (trois tranches) ; le plafond du job suit : 45 min.
+    timeout-minutes: 45
     strategy:
       # Une tranche rouge n'annule pas les autres : une PR cassée rend TOUS ses
       # tests E2E rouges en une seule passe (même doctrine que Gate A).
       fail-fast: false
       matrix:
-        # 2026-12-16 — SIX tranches, découpées par CHEMIN seulement (plus de `--shard`). Durées cumulées
-        # relevées sur trois runs de PR (`rapports-e2e/resultats.json`, 49745979050, 49742179740,
-        # 49738139611) : la tranche la plus lourde (apporteurs-ui sauf 17-, ~2450 s) est coupée en deux,
-        # `qualiopi/public-routes` (~760 s, en parallèle) est isolé, le spec 17 (~500 s en série) reste
-        # le plancher. Les tranches 3 et 6 sont des RESTES : un spec neuf y tombe sans rien modifier.
-        #   1 : flows/, equipe-*, qualiopi/ sauf public-routes    4 : apporteurs-ui/17-*
-        #   2 : qualiopi/public-routes                            5 : apporteurs-ui/12-, 15-, 16-, 18-
-        #   3 : tout le reste hors apporteurs-ui/                 6 : le reste d'apporteurs-ui/
-        # Gardes : `tests/unit/ci/chaque-spec-e2e-dans-une-tranche.spec.ts`. Ajouter ou retirer une
-        # tranche, c'est aussi la liste attendue par « Gate B · per-PR » et le `/6` du nom du job.
-        # 2026-12-17 — la liste vient de `scripts/ci/gate-b-matrice.json` (clé `complet` : les six tranches
+        # 2026-12-17 (lot C3) — TROIS tranches, découpées par CHEMIN seulement. Chaque tranche paie ~150 s
+        # de mise en place (services, checkout, install, Playwright, build restauré) : six tranches = 900 s
+        # de machine, dont la moitié sans test. Durées des ANCIENS jobs à six tranches relevées (`gh run view`, jobs « Gate B · tranche N »,
+        # 7 runs de PR du 2026-12-17, dont 50064058270, 50063164039, 50063143744) : tranche la plus lourde
+        # (le reste, 455 tests en 21,6 min) 1337-1580 s, les autres 338-673 s. Chronologie des points du
+        # reporter (journal de 50064058270) pour couper le reste. Les durées des trois NOUVELLES tranches sont
+        # ESTIMÉES (somme de durées relevées sur l'ancien découpage), à confirmer au premier run non brouillon.
+        # Charges nettes estimées (s) :
+        #   1 : le reste (a11y-admin, gabarits, i18n…) ~255 + apporteurs-ui/17- ~509 + 12-/15-/16-/18- ~415
+        #   2 : refonte/ ~770 + parcours 19 (second serveur, ~180)
+        #   3 : flows/, equipe-*, qualiopi/ (~285 + 270), apporteurs-ui/ sauf 12/15/16/17/18 (~359),
+        #       score-ia-pme*, smoke, sprint-a-*, visibilite*, visite-ui (~272)
+        # La tranche 1 est le RESTE : un spec neuf y tombe sans rien modifier.
+        # Gardes : `tests/unit/ci/chaque-spec-e2e-dans-une-tranche.spec.ts` (partition) et
+        # `tests/unit/ci/gate-b-tranches-equilibrees.spec.ts` (charges). Ajouter ou retirer une
+        # tranche, c'est aussi la liste attendue par « Gate B · per-PR » et le `/3` du nom du job.
+        # 2026-12-17 — la liste vient de `scripts/ci/gate-b-matrice.json` (clé `complet` : les trois tranches
         # ci-dessus ; clé `pages` : tranches 2 et 7, PR « pages seulement » seulement), lue et publiée par le
         # job `portee`. Sortie vide ou illisible = `fromJSON` échoue = Gate B rouge, jamais plus légère.
         include: ${{ fromJSON(needs.portee.outputs.matrice) }}
@@ -2123,8 +2130,10 @@ jobs:
         # sont PARTIELS. Un `continue-on-error` transforme un dépassement de délai
         # en « success », et un relevé fait sur une suite tronquée ressemble
         # exactement à un relevé complet.
-        # 2026-12-17 (CI-LOT C1) : 30 -> 22.
-        timeout-minutes: 22
+        # 2026-12-17 (CI-LOT C1) : 30 -> 22. Lot C3 (relecture) : 22 -> 28. Trois tranches portent
+        # chacune ~950-1190 s nets ESTIMÉS (la plus chargée ~1190 s, soit ~1 440 s de plafond à 25 % de
+        # marge au moins) : 28 min = 1 680 s. La garde `gate-b-tranches-equilibrees.spec.ts` lit ce plafond.
+        timeout-minutes: 28
 
       # Parcours 19 (espace apporteur réorganisé, menu à 5 entrées, « Mes supports ») : il ne se joue
       # qu'INTERRUPTEUR ALLUMÉ, alors que les parcours 11, 16 et 17 mesurent l'ancien menu (interrupteur
@@ -2132,7 +2141,7 @@ jobs:
       # un SECOND serveur (port 3001, même build, même base) porte APPORTEUR_SUPPORTS_FICHES_ENABLED, et
       # `E2E_SUPPORTS_FICHES=1` ne se pose que pour ce spec, qui sinon se saute (serveur sans l'interrupteur).
       - name: Parcours 19 — espace apporteur, interrupteur des supports allumé (second serveur)
-        # Une seule tranche (la 2, la plus légère depuis le 16/12) : joué dans toutes, il coûtait un second serveur
+        # Une seule tranche (la 2, la plus légère depuis le 17/12) : joué dans toutes, il coûtait un second serveur
         # et ~2 à 4 min de plus au chemin critique (analyse goulots du 11/12/2026).
         if: ${{ !cancelled() && matrix.tranche == 2 }}
         env:
@@ -2307,7 +2316,7 @@ jobs:
       - name: Gate B non requise (portée de la PR)
         if: github.event_name == 'pull_request' && needs.portee.outputs.e2e == 'false'
         run: 'echo "Portée = pas d E2E requis (job portee), Gate B non requise."'
-      - name: Le build et les six tranches ont réussi
+      - name: Le build et les trois tranches ont réussi
         if: github.event_name != 'pull_request' || needs.portee.outputs.e2e != 'false'
         env:
           RESULTAT_BUILD: ${{ needs.gate-b-build.result }}
@@ -2337,7 +2346,7 @@ jobs:
           TRANCHES: ${{ needs.portee.outputs.tranches }}
           PAGES: ${{ needs.portee.outputs.pages_seulement }}
         run: |
-          if [ "${PAGES}" = "true" ]; then attendu="2 7"; else attendu="1 2 3 4 5 6"; fi
+          if [ "${PAGES}" = "true" ]; then attendu="2 7"; else attendu="1 2 3"; fi
           if [ "${TRANCHES}" != "${attendu}" ]; then
             echo "::error::Tranches annoncées « ${TRANCHES} » ≠ attendues « ${attendu} »."
             exit 1
