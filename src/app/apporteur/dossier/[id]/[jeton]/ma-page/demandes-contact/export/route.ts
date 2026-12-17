@@ -31,7 +31,7 @@ export async function GET(
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe")
     return introuvable();
   try {
-    const donnees = await lireAccesDemandesContact(dossier.id);
+    const donnees = await lireAccesDemandesContact(dossier.id, new Date(), null);
     return new NextResponse(JSON.stringify(donnees, null, 2), {
       status: 200,
       headers: {

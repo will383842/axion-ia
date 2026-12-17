@@ -43,19 +43,21 @@ vi.mock("@/features/apporteurs-reseau/emprunt/garde-acte", () => ({
 
 import { demanderEffacementDemandesContactAction } from "../actions";
 import { GET } from "../export/route";
+import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { lireAccesDemandesContact } from "@/server/equipe/demandes/acces-collaborateur";
 
 const ID = "33333333-3333-4333-8333-333333333333";
 
-function form(): FormData {
+function form(confirme = true): FormData {
   const fd = new FormData();
   fd.set("id", ID);
   fd.set("jeton", "jeton");
+  if (confirme) fd.set("confirme", "oui");
   return fd;
 }
-async function cible(): Promise<string> {
+async function cible(confirme = true): Promise<string> {
   try {
-    await demanderEffacementDemandesContactAction(form());
+    await demanderEffacementDemandesContactAction(form(confirme));
   } catch (e) {
     return String((e as Error).message).replace(/^REDIRECT:/, "");
   }
@@ -120,6 +122,50 @@ describe("export (art. 15)", () => {
       false,
     );
   });
+  it("cloisonnement : lit SEULEMENT les demandes transmises de cet apporteur, et seulement ses submissions « avec coordonnées »", async () => {
+    await lireAccesDemandesContact(ID);
+    expect(m.demandes.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { apporteurId: ID, transmiseAt: { not: null } } }),
+    );
+    expect(m.subs.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: { in: ["s1"] } } }),
+    );
+  });
+  it("aucune demande avec coordonnées : submission.findMany n'est pas appelé", async () => {
+    m.demandes.findMany.mockResolvedValue([
+      {
+        submissionId: "s2",
+        creeAt: new Date("2026-12-02T10:00:00Z"),
+        informe: "sans_coordonnees_deja_suivie",
+        rappelSouhaite: false,
+        rappelPersonneAt: null,
+        rappelPersonneIssue: null,
+        secondEssaiAt: null,
+        secondEssaiIssue: null,
+      },
+    ]);
+    const r = await lireAccesDemandesContact(ID);
+    expect(m.subs.findMany).not.toHaveBeenCalled();
+    expect(r.demandes[0]).toMatchObject({ avecCoordonnees: false, entreprise: null });
+  });
+  it("l'affichage est plafonné, l'export non (art. 15 : rien ne manque)", async () => {
+    await lireAccesDemandesContact(ID);
+    expect(m.demandes.findMany.mock.calls[0]![0].take).toBe(200);
+    m.demandes.findMany.mockClear();
+    await lireAccesDemandesContact(ID, new Date(), null);
+    expect(m.demandes.findMany.mock.calls[0]![0]).not.toHaveProperty("take");
+  });
+  it("route : l'export n'est pas plafonné", async () => {
+    await GET(new Request("http://x"), { params: Promise.resolve({ id: ID, jeton: "jeton" }) });
+    expect(m.demandes.findMany.mock.calls[0]![0]).not.toHaveProperty("take");
+  });
+  it("route : dossier restreint = 404", async () => {
+    m.dossier.mockResolvedValue({ id: ID, statut: "signe", restreint: true });
+    const r = await GET(new Request("http://x"), {
+      params: Promise.resolve({ id: ID, jeton: "jeton" }),
+    });
+    expect(r.status).toBe(404);
+  });
   it("route : interrupteur éteint = 404 sans lire le dossier", async () => {
     m.allume.mockResolvedValue(false);
     const r = await GET(new Request("http://x"), {
@@ -152,9 +198,30 @@ describe("demande d'effacement = mise à l'écart", () => {
     await cible();
     expect(m.ecarter).not.toHaveBeenCalled();
   });
-  it("emprunt (« agir comme ») : refusé, rien n'est écrit", async () => {
+  it("dossier restreint : refus neutre, rien n'est écrit (comme la page et l'export)", async () => {
+    m.dossier.mockResolvedValue({ id: ID, statut: "signe", restreint: true });
+    expect(await cible()).toBe(`/apporteur/dossier/${ID}/jeton/ma-page`);
+    expect(m.ecarter).not.toHaveBeenCalled();
+  });
+  it("lien d'exemple : refus neutre, rien n'est lu ni écrit", async () => {
+    const fd = form();
+    fd.set("id", ID_DOSSIER_EXEMPLE);
+    await expect(demanderEffacementDemandesContactAction(fd)).rejects.toThrow(/REDIRECT:/);
+    expect(m.dossier).not.toHaveBeenCalled();
+    expect(m.ecarter).not.toHaveBeenCalled();
+  });
+  it("case de confirmation non cochée : rien n'est écrit", async () => {
+    expect(await cible(false)).toContain("?e=confirmer");
+    expect(m.ecarter).not.toHaveBeenCalled();
+  });
+  it("une étape de mise à l'écart en échec : pas de faux succès, reprise à la main annoncée", async () => {
+    m.ecarter.mockResolvedValue({ etapesEnEchec: ["marque"] });
+    expect(await cible()).toContain("?e=partiel");
+  });
+  it("emprunt (« agir comme ») : refusé avec l'acte nommé, rien n'est écrit", async () => {
     m.emprunt.mockResolvedValue("non");
     expect(await cible()).toContain("?e=emprunt");
+    expect(m.emprunt).toHaveBeenCalledWith(ID, "jeton", "effacement_demandes_contact");
     expect(m.ecarter).not.toHaveBeenCalled();
   });
   it("cas normal : adresse du dossier, mise à l'écart, aucune suppression", async () => {

@@ -28,16 +28,20 @@ export async function demanderEffacementDemandesContactAction(fd: FormData): Pro
   if (!id || !jeton || id.toLowerCase() === ID_DOSSIER_EXEMPLE) redirect(neutre);
   if (!(await accesDemandesContactAllume())) redirect(neutre);
   const dossier = await lireDossierParLien(id, jeton);
-  if (!dossier || etatDeLaPage(dossier.statut) !== "signe") redirect(neutre);
-  const base = `/apporteur/dossier/${dossier.id}/${segment(jeton)}/ma-page/demandes-contact`;
+  // Même règle que la page et l'export : dossier restreint = 404 neutre.
+  if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") redirect(neutre);
+  const base = `/apporteur/dossier/${segment(dossier.id)}/${segment(jeton)}/ma-page/demandes-contact`;
   if (await refusActeEnEmprunt(dossier.id, jeton, "effacement_demandes_contact"))
     redirect(`${base}?e=emprunt`);
-  let ok = false;
+  // Geste à effet durable (plus aucun e-mail) : case de confirmation exigée côté serveur.
+  if (fd.get("confirme") !== "oui") redirect(`${base}?e=confirmer`);
+  let resultat: string = "erreur";
   try {
     const ip = await getClientIp().catch(() => null);
-    ok = (await demanderEffacementDemandesContact(dossier.id, ip)) === "ecartee";
+    resultat = await demanderEffacementDemandesContact(dossier.id, ip);
   } catch (e) {
     captureException(e);
   }
-  redirect(ok ? `${base}?ok=effacement` : `${base}?e=erreur`);
+  if (resultat === "ecartee") redirect(`${base}?ok=effacement`);
+  redirect(resultat === "ecartee_partielle" ? `${base}?e=partiel` : `${base}?e=erreur`);
 }

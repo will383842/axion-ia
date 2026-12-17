@@ -43,7 +43,7 @@ export default async function DemandesContactPage({
   const dossier = await lireDossierOuAccueil(id, jeton);
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
 
-  const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
+  const base = `/apporteur/dossier/${dossier.id}/${encodeURIComponent(jeton)}`;
   let acces: AccesDemandesContact | null = null;
   try {
     acces = await lireAccesDemandesContact(dossier.id);
@@ -70,9 +70,15 @@ export default async function DemandesContactPage({
           {T.effacementOk}
         </p>
       ) : null}
-      {e === "erreur" || e === "emprunt" ? (
+      {e === "erreur" || e === "emprunt" || e === "partiel" || e === "confirmer" ? (
         <p role="alert" className="bg-paper border-border mt-4 rounded-2xl border p-4 text-[17px]">
-          {e === "emprunt" ? T.emprunt : T.erreur}
+          {e === "emprunt"
+            ? T.emprunt
+            : e === "partiel"
+              ? T.effacementPartiel
+              : e === "confirmer"
+                ? T.confirmerManque
+                : T.erreur}
         </p>
       ) : null}
 
@@ -82,9 +88,9 @@ export default async function DemandesContactPage({
         <p className="mt-4 text-[17px]">{T.vide}</p>
       ) : (
         <ul className="mt-4 space-y-3">
-          {acces.demandes.map((d) => (
+          {acces.demandes.map((d, i) => (
             <li
-              key={d.recueLe + (d.email ?? "")}
+              key={`${i}-${d.recueLe}`}
               className="bg-paper border-border rounded-2xl border p-4 text-[17px]"
             >
               <p className="font-bold">
@@ -118,9 +124,13 @@ export default async function DemandesContactPage({
       <form action={demanderEffacementDemandesContactAction} className="mt-4">
         <input type="hidden" name="id" value={dossier.id} />
         <input type="hidden" name="jeton" value={jeton} />
+        <label className="flex items-start gap-3 text-[17px]">
+          <input type="checkbox" name="confirme" value="oui" required className="mt-1 h-6 w-6" />
+          <span>{T.effacementConfirmation}</span>
+        </label>
         <button
           type="submit"
-          className="bg-terracotta min-h-[48px] rounded-xl px-5 text-[17px] font-bold text-white"
+          className="bg-terracotta mt-4 min-h-[48px] rounded-xl px-5 text-[17px] font-bold text-white"
         >
           {T.effacementBouton}
         </button>

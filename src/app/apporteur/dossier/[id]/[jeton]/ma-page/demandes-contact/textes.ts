@@ -17,6 +17,11 @@ export const TEXTES_ACCES_DEMANDES = {
     "Votre demande est enregistrée et vous êtes mis à l'écart : plus aucun e-mail d'Axion-IA.com ne vous est envoyé, ce qui inclut les messages sur vos demandes et vos relevés. Rien n'est supprimé tout de suite : Axion-IA.com examine votre demande et vous répond dans un délai d'un mois. Les obligations légales de conservation (contrat, commissions) s'appliquent.",
   effacementBouton: "Oui, je demande l'effacement",
   effacementOk: "Votre demande est enregistrée. Axion-IA.com vous répond dans un délai d'un mois.",
+  effacementConfirmation:
+    "Je comprends que je ne recevrai plus aucun e-mail d'Axion-IA.com (demandes, relevés, messages de service).",
+  effacementPartiel:
+    "Votre demande est enregistrée, mais une étape de mise à l'écart doit être reprise à la main : Axion-IA.com en est prévenu et vous répond dans un délai d'un mois.",
+  confirmerManque: "Cochez la case de confirmation pour envoyer votre demande.",
   erreur:
     "Un problème est survenu. Rien n'a été modifié ; réessayez ou écrivez à contact@axion-ia.com.",
   emprunt: "Cette demande ne peut être faite que par la personne elle-même.",

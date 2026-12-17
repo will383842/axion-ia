@@ -58,11 +58,13 @@ function iso(d: Date | null): string | null {
 export async function lireAccesDemandesContact(
   apporteurId: string,
   maintenant: Date = new Date(),
+  /** Plafond d'affichage ; `null` pour l'export (art. 15 : aucune demande ne doit manquer). */
+  plafond: number | null = MAX,
 ): Promise<AccesDemandesContact> {
   const lignes = await prisma.teamMemberDemande.findMany({
     where: { apporteurId, transmiseAt: { not: null } },
     orderBy: { creeAt: "desc" },
-    take: MAX,
+    ...(plafond === null ? {} : { take: plafond }),
     select: {
       submissionId: true,
       creeAt: true,
@@ -112,7 +114,8 @@ export async function lireAccesDemandesContact(
   return { generePar: "Axion-IA.com", genereLe: maintenant.toISOString(), demandes };
 }
 
-export type ResultatEffacementDemandes = "ecartee" | "adresse_illisible";
+/** `ecartee_partielle` : au moins une étape de mise à l'écart a échoué (l'alerte à Axion-IA.com les nomme). */
+export type ResultatEffacementDemandes = "ecartee" | "ecartee_partielle" | "adresse_illisible";
 
 /** Mise à l'écart + alerte. L'adresse vient du dossier, jamais du formulaire. */
 export async function demanderEffacementDemandesContact(
@@ -126,7 +129,7 @@ export async function demanderEffacementDemandesContact(
   });
   const adresse = a ? decryptPii(a.email)?.trim() : null;
   if (!adresse) return "adresse_illisible";
-  await ecarterPourDemandeEffacement({
+  const r = await ecarterPourDemandeEffacement({
     email: adresse,
     origine: "libre-service",
     motif: "espace collaborateur › Ma page › demandes de contact",
@@ -134,5 +137,5 @@ export async function demanderEffacementDemandesContact(
     ip,
     maintenant,
   });
-  return "ecartee";
+  return r.etapesEnEchec.length > 0 ? "ecartee_partielle" : "ecartee";
 }
