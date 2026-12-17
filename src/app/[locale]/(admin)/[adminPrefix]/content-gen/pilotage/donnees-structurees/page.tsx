@@ -36,7 +36,7 @@ export default async function DonneesStructureesPage({ params }: PageProps) {
     .catch(() => null);
   const instantane = lireInstantane(ligne?.value);
   return (
-    <main className="mx-auto max-w-4xl p-6">
+    <div className="mx-auto max-w-4xl p-6">
       <h1 className="text-2xl font-semibold">Données structurées</h1>
       {instantane === null ? (
         <p className="mt-4">
@@ -68,6 +68,6 @@ export default async function DonneesStructureesPage({ params }: PageProps) {
           </table>
         </>
       )}
-    </main>
+    </div>
   );
 }

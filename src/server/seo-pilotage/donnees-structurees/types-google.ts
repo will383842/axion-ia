@@ -1,3 +1,5 @@
+import { TYPE_JOB_POSTING } from "@/lib/seo/job-posting";
+
 /**
  * Types de données structurées : ce que Google en fait aujourd'hui (P-dc-1).
  * Un type « non affiché » reste valide en schema.org (utile aux moteurs d'IA) : il n'ouvre simplement
@@ -76,7 +78,7 @@ export const TYPES_GOOGLE: Readonly<Record<string, TypeGoogle>> = {
     requis: ["itemListElement"],
   },
   JobPosting: {
-    type: "JobPosting",
+    type: TYPE_JOB_POSTING,
     afficheParGoogle: true,
     statut: "affiche",
     date: null,

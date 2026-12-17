@@ -7,6 +7,7 @@
  * absence d'un type attendu = erreur, sauf si le registre des absences voulues la couvre.
  */
 import { typeGoogle } from "./types-google";
+import { TYPE_JOB_POSTING } from "@/lib/seo/job-posting";
 
 export type Gravite = "erreur" | "avertissement";
 export interface Constat {
@@ -111,7 +112,7 @@ export function validerHtml(html: string, options: OptionsValidation = {}): Resu
           detail: "QAPage sur une page qui n'est pas un forum.",
         });
       }
-      if (t === "JobPosting") {
+      if (t === TYPE_JOB_POSTING) {
         const teletravail = n["jobLocationType"] === "TELECOMMUTE";
         if (!plein(n["jobLocation"]) && !teletravail) {
           constats.push({

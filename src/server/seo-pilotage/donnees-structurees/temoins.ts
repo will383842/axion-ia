@@ -1,3 +1,5 @@
+import { TYPE_JOB_POSTING } from "@/lib/seo/job-posting";
+
 /**
  * Pages témoins : une par gabarit (P-dc-1). `chemin` fixe, ou `motif` résolu par le plan du site
  * (première adresse dont le chemin satisfait le motif). Chemins du site seulement : rien de personnel.
@@ -15,7 +17,7 @@ export const TEMOINS: ReadonlyArray<Temoin> = [
   { gabarit: "a-propos", chemin: "/fr/a-propos", attendus: ["BreadcrumbList"] },
   { gabarit: "faq", chemin: "/fr/faq", attendus: ["BreadcrumbList"] },
   { gabarit: "carrieres", chemin: "/fr/carrieres", attendus: ["BreadcrumbList"] },
-  { gabarit: "carrieres-offre", motif: /^\/fr\/carrieres\/[^/]+$/, attendus: ["JobPosting"] },
+  { gabarit: "carrieres-offre", motif: /^\/fr\/carrieres\/[^/]+$/, attendus: [TYPE_JOB_POSTING] },
   { gabarit: "contact", chemin: "/fr/contact", attendus: ["BreadcrumbList"] },
   { gabarit: "tarifs", chemin: "/fr/tarifs", attendus: ["BreadcrumbList"] },
   { gabarit: "audit", chemin: "/fr/audit", attendus: ["BreadcrumbList"] },
