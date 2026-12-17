@@ -25,6 +25,7 @@ export const MESSAGE_RISQUE: Readonly<Record<NatureRisque, string>> = {
 export const RISQUES_EQUIPE: Readonly<Partial<Record<CleEquipe, NatureRisque>>> = {
   [CLES_EQUIPE.affectationForcee]: "argent",
   [CLES_EQUIPE.affectationAutoPage]: "argent",
+  [CLES_EQUIPE.accordV3]: "argent",
   [CLES_EQUIPE.invitationAuto]: "envois",
   [CLES_EQUIPE.rappels]: "envois",
   [CLES_EQUIPE.invitationGroupee]: "envois",

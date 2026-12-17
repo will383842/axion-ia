@@ -74,7 +74,7 @@ export async function basculerInterrupteurEquipeAction(input: {
     viderCacheInterrupteursEquipe();
     const avant = (await lireInterrupteursEquipe([cle]))[cle].actif;
     if (avant === actif) return { ok: true, actif, message: "Aucun changement." };
-    await ecrireInterrupteurEquipe(cle, actif, session.userId);
+    // Trace d'abord : un échec du journal ne laisse jamais une bascule sans trace.
     await journaliser(
       prisma,
       {
@@ -85,6 +85,7 @@ export async function basculerInterrupteurEquipeAction(input: {
       },
       { exiger: true },
     );
+    await ecrireInterrupteurEquipe(cle, actif, session.userId);
     revalidatePath(adminPath("fr", "apporteurs/interrupteurs"));
     return {
       ok: true,

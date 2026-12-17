@@ -1,7 +1,7 @@
 // IMP-42 : écran des interrupteurs : liste, état éteint par défaut, avertissements, lecture seule hors super admin.
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 const role = vi.hoisted(() => ({ valeur: "super_admin" }));
 vi.mock("@/server/auth/garde-page", () => ({
@@ -31,6 +31,10 @@ async function rendre(): Promise<string> {
 }
 
 describe("Interrupteurs du réseau (console)", () => {
+  afterEach(() => {
+    role.valeur = "super_admin";
+  });
+
   it("liste chaque interrupteur equipe.* et chaque variable APPORTEUR_*, tous éteints par défaut", async () => {
     delete process.env.APPORTEUR_ESPACE_V10_ENABLED;
     const html = await rendre();
@@ -51,7 +55,6 @@ describe("Interrupteurs du réseau (console)", () => {
     const html = await rendre();
     expect(html).toContain("Lecture seule");
     expect(html).not.toMatch(/<button(?![^>]*disabled)/);
-    role.valeur = "super_admin";
   });
 
   it("ne dit jamais Grenoble, Diagnostic IA, ni « Axion-IA » seul", async () => {

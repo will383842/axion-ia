@@ -96,5 +96,6 @@ describe("basculerInterrupteurEquipeAction", () => {
     journaliser.mockRejectedValue(new Error("db"));
     const r = await bascule({ cle: "equipe.indisponibilites", actif: true, confirmer: true });
     expect(r.ok).toBe(false);
+    expect(ecrire).not.toHaveBeenCalled();
   });
 });
