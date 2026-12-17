@@ -6,12 +6,12 @@
 import type { Metadata } from "next";
 
 import { buildCommercialKeywords } from "@/content/recrutement/commercial-offer";
-import { isQualiopiCertificationObtenue } from "@/server/qualiopi/config/flag";
 import { buildProductMetadata } from "@/lib/seo";
 
 import { CHEMIN, DESCRIPTION_META, TITRE_META } from "./contenu-2027";
 
-export async function metaLandingApporteurs2027(): Promise<Metadata> {
+/** `financementAffichable` vient de `page.tsx` (seule surface autorisée à lire le drapeau Qualiopi : cloisonnement). */
+export async function metaLandingApporteurs2027(financementAffichable: boolean): Promise<Metadata> {
   return {
     ...(await buildProductMetadata({
       locale: "fr",
@@ -20,6 +20,6 @@ export async function metaLandingApporteurs2027(): Promise<Metadata> {
       description: DESCRIPTION_META,
     })),
     title: { absolute: TITRE_META },
-    keywords: buildCommercialKeywords({ financementAffichable: isQualiopiCertificationObtenue() }),
+    keywords: buildCommercialKeywords({ financementAffichable }),
   };
 }

@@ -95,7 +95,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Refonte 2027 : métadonnées de la nouvelle landing si la clé vaut « nouvelle » ou en aperçu admin (noindex).
   if (await pageNouvelle("landing-apporteurs", locale)) {
     const { metaLandingApporteurs2027 } = await import("./_v2027/meta-2027");
-    return avecApercu("landing-apporteurs", await metaLandingApporteurs2027());
+    return avecApercu(
+      "landing-apporteurs",
+      await metaLandingApporteurs2027(isQualiopiCertificationObtenue()),
+    );
   }
   const { title, description } = textesMeta();
   return {
