@@ -8,6 +8,8 @@ import { AdminBadge, AdminButton, AdminCard, AdminPageHeader } from "@/component
 import { AdminBloc } from "@/components/admin/ui/AdminBloc";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { AdminFilterTabs } from "@/components/admin/ui/AdminFilterTabs";
+import { SuiteDeLaListe } from "@/components/admin/ui/SuiteDeLaListe";
+import { demanderPageConsole } from "@/lib/admin/curseur-console";
 import { EmailsEnvoyesDeLaFiche } from "@/components/admin/emails/EmailsEnvoyesDeLaFiche";
 import { ActionsPresentation } from "@/components/admin/apporteurs/entreprises/ActionsPresentation";
 import { ConfirmerAttribution } from "@/components/admin/apporteurs/entreprises/ConfirmerAttribution";
@@ -35,7 +37,7 @@ import {
   dateCourte,
   libelleSignalement,
   lireApporteursSignes,
-  lirePresentations,
+  lirePresentationsPage,
   lireSignalements,
   nomFamilleDe,
   type OngletPresentations,
@@ -112,13 +114,16 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
   // Lot 6 : la section n'existe que si l'interrupteur est allumé (sinon rien ne change à l'écran).
   const validationActive = validationParRendezVousActive();
   const administrateur = acces.role === "super_admin" || acces.role === "admin";
-  const [comptes, lignes, apporteurs, propositions, reservationsOuvertes] = await Promise.all([
-    compterParOnglet(),
-    lirePresentations(onglet),
-    lireApporteursSignes(),
-    validationActive ? lirePropositionsATraiter(maintenant) : Promise.resolve([]),
-    validationActive && administrateur ? lireReservationsOuvertes() : Promise.resolve([]),
-  ]);
+  const { requete, curseurRefuse } = demanderPageConsole(sp.curseur);
+  const [comptes, pagePresentations, apporteurs, propositions, reservationsOuvertes] =
+    await Promise.all([
+      compterParOnglet(),
+      lirePresentationsPage(onglet, requete),
+      lireApporteursSignes(),
+      validationActive ? lirePropositionsATraiter(maintenant) : Promise.resolve([]),
+      validationActive && administrateur ? lireReservationsOuvertes() : Promise.resolve([]),
+    ]);
+  const lignes = pagePresentations.lignes;
   const commissions = await lireCommissionsDesPresentations(lignes.map((p) => p.id));
   // B4 : « Rendre disponible » seulement pour l'écartement automatique, sans ligne de file vivante.
   const retablissables = await presentationsRetablissables(
@@ -254,6 +259,12 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
         }))}
       />
 
+      {curseurRefuse ? (
+        <p role="status" className="text-[color:var(--color-admin-fg-muted)]">
+          Le lien de page n&apos;est plus valable : la liste repart du début.
+        </p>
+      ) : null}
+
       {lignes.length === 0 ? (
         <p className="text-[color:var(--color-admin-fg-muted)]">Rien ici.</p>
       ) : (
@@ -277,6 +288,19 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
           ))}
         </div>
       )}
+      {pagePresentations.suite || sp.curseur ? (
+        <SuiteDeLaListe
+          affichees={lignes.length}
+          total={comptes[onglet]}
+          suite={pagePresentations.suite}
+          hrefSuite={
+            pagePresentations.curseurSuivant
+              ? `${base}?onglet=${onglet}&curseur=${encodeURIComponent(pagePresentations.curseurSuivant)}`
+              : null
+          }
+          hrefDebut={sp.curseur ? `${base}?onglet=${onglet}` : undefined}
+        />
+      ) : null}
     </div>
   );
 }

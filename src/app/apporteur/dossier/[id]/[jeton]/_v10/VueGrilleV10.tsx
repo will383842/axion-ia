@@ -162,6 +162,20 @@ export function VueGrilleV10({
         </div>
       </section>
 
+      <section className="mt-8 min-w-0" aria-labelledby="versement">
+        <h2
+          id="versement"
+          className="text-fg text-[24px] leading-tight font-extrabold md:text-[28px]"
+        >
+          {T.versementTitre}
+        </h2>
+        {T.versementLignes.map((l) => (
+          <p key={l} className="mt-2 text-[18px]">
+            {l}
+          </p>
+        ))}
+      </section>
+
       <p className="mt-8">
         {fiche === null ? (
           <LienInerte texte={T.telechargerFiche} />

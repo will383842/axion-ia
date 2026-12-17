@@ -4,7 +4,8 @@
 //
 // Mêmes lectures que l'ancien accueil (`_vues/VueAccueil.tsx`, intact) : les lignes « À faire maintenant »,
 // le prochain versement et les trois dernières entreprises viennent des MÊMES sources, rien n'est recalculé.
-// Aucune carte de challenge, d'annonce ni de présentation d'un contact (partie éteinte). Le dépôt des
+// « Prime du mois » : la règle du challenge publié, SEULEMENT si son interrupteur est allumé (aucun montant en
+// dur). Aucune annonce, aucune carte « Présenter un contact » (pas de source de cooptation). Le dépôt des
 // attestations (#depot) et le compte bancaire (#compte) restent en bas tant que « Mon compte » (DS-12) n'est
 // pas fusionné. Vue administrateur : même rendu, lecture seule, aucun formulaire.
 
@@ -27,6 +28,7 @@ import {
 } from "@/features/apporteurs-reseau/stats-espace-lecture";
 import { prisma } from "@/lib/prisma";
 
+import { lireEncartPourEspace } from "../challenge/EncartChallenge";
 import { lirePourDemarrer } from "@/features/apporteurs-reseau/pour-demarrer/etat";
 
 import { BlocPourDemarrer } from "../_communs/BlocPourDemarrer";
@@ -47,6 +49,7 @@ import { ActiviteEnBref, type ChiffreVersement } from "./accueil/ActiviteEnBref"
 import { EntreprisesEnCours } from "./accueil/EntreprisesEnCours";
 import { dernieresEnCours } from "./accueil/entreprises-en-cours";
 import { Nouveautes } from "./accueil/Nouveautes";
+import { PrimeDuMois } from "./accueil/PrimeDuMois";
 import { PourMesClientsCarte, type EntreeClients } from "./accueil/PourMesClientsCarte";
 import { Raccourcis, type Raccourci } from "./accueil/Raccourcis";
 import { HerosAccueil } from "./accueil/HerosAccueil";
@@ -130,6 +133,7 @@ export async function VueAccueilV10({
     page,
     prochainRdv,
     pourDemarrer,
+    encartChallenge,
   ] = await Promise.all([
     vigilanceDemandeeA(dossier.id),
     lireResiliationEnCours(dossier.id),
@@ -145,6 +149,9 @@ export async function VueAccueilV10({
     lireProchainRendezVous(dossier.id, maintenant),
     // « Pour démarrer » (DS-26) : seulement chez la personne, avec SON id et SON jeton.
     enConsole ? Promise.resolve(null) : lirePourDemarrer(dossier, base),
+    // « Prime du mois » : la règle publiée, lue seulement si `APPORTEUR_CHALLENGES_ESPACE_ENABLED` est « true »
+    // (éteint : `null`, rien n'est lu). Aucune donnée d'apporteur.
+    lireEncartPourEspace(),
   ]);
 
   // « À faire maintenant » : MÊMES lignes, même ordre et même lecture que l'ancien accueil ; trois au plus.
@@ -320,6 +327,7 @@ export async function VueAccueilV10({
         ) : null}
         {premierJour ? null : <PourMesClientsCarte entrees={entreesClients} />}
         {premierJour ? null : <Raccourcis raccourcis={raccourcis} />}
+        {premierJour ? null : <PrimeDuMois vue={encartChallenge} contexte={contexte} />}
         <Nouveautes items={[]} />
 
         <section className="mt-8">

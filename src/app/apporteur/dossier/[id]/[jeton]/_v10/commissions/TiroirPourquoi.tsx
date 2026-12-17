@@ -4,6 +4,7 @@ import type {
 } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
 
 import {
+  dateAffichable,
   dateLongue,
   euros,
   texteEtat,
@@ -41,6 +42,7 @@ export function TiroirPourquoi({
 }) {
   if (!aUnTiroir(c)) return null;
   const parrainage = entreprise === null;
+  const echeance = dateAffichable(c.echeanceLe, c.factureLe);
   const versement =
     c.etat === "versee"
       ? `${c.verseeLe ? `Réglée le ${dateLongue(c.verseeLe)}` : "Réglée"}${c.numeroFacture ? `, facture n° ${c.numeroFacture}` : ""}.`
@@ -48,7 +50,7 @@ export function TiroirPourquoi({
         ? (texteEtat(c.etat, {
             facture: c.numeroFacture,
             factureLe: c.factureLe ? dateLongue(c.factureLe) : null,
-            echeanceLe: c.echeanceLe ? dateLongue(c.echeanceLe) : null,
+            echeanceLe: echeance ? dateLongue(echeance) : null,
             verseeLe: null,
             avoir: c.numeroAvoir,
             montant: null,
