@@ -50,7 +50,7 @@ export function lireArgs(argv) {
     else if (k === "--sans-appareils") a.sansAppareils = true;
     else if (k === "--sans-axe") a.sansAxe = true;
     else if (k === "--sans-liens") a.sansLiens = true;
-    else if (k === "--concurrence") a.concurrence = Math.max(1, Number(v()));
+    else if (k === "--concurrence") a.concurrence = Math.max(1, Math.floor(Number(v())) || 1);
     else if (k === "--limite") a.limite = Number(v());
     else if (k === "--locale") a.locale = v();
     else if (k === "--racine") a.racine = v();
@@ -293,7 +293,7 @@ async function sessionAdmin(browser, a) {
       "--apercu demande RECETTE_STORAGE_STATE, ou RECETTE_ADMIN_EMAIL + RECETTE_ADMIN_PASSWORD (+ ADMIN_URL_PREFIX).",
     );
   const prefixe = process.env.ADMIN_URL_PREFIX ?? "admin-dev-x7k2n9";
-  const ctx = await browser.newContext({ baseURL: a.base });
+  const ctx = await browser.newContext({ baseURL: a.base, ignoreHTTPSErrors: true });
   const p = await ctx.newPage();
   await p.goto(`/${a.locale}/${prefixe}/login`, {
     waitUntil: "domcontentloaded",
@@ -342,7 +342,7 @@ async function recetteVue(ctx, a, route, vue, dossierPages) {
     const fichier = join(dossierPages, `${slug}__${vue.nom.replace(/\W+/g, "-")}.jpg`);
     // JPEG limité à 16 383 px de haut : au-delà, on coupe et on le signale (capture tronquée).
     const hauteur = await page.evaluate(() => document.documentElement.scrollHeight);
-    const COUPE = 16000;
+    const COUPE = Math.floor(16000 / (vue.options?.deviceScaleFactor ?? 1));
     if (hauteur > COUPE) {
       await page.screenshot({
         path: fichier,
@@ -544,8 +544,12 @@ async function main() {
     };
   });
   let liens = { verifies: 0 };
-  if (!a.sansLiens)
-    liens = await verifierLiens(contextes.get(vues[0].nom), a.base, pages, a.concurrence);
+  if (!a.sansLiens) {
+    // Contexte sans session : aucun GET de contrôle ne part avec les droits admin.
+    const neutre = await browser.newContext({ ignoreHTTPSErrors: true });
+    liens = await verifierLiens(neutre, a.base, pages, a.concurrence);
+    await neutre.close();
+  }
   for (const p of pages) {
     p.defauts = defauts(p);
     for (const v of p.vues) delete v.liens;
