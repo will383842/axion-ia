@@ -19,7 +19,7 @@ import type { VilleCopy } from "./types";
 
 export const NIMES_COPY: VilleCopy = {
   pitchFr:
-    "Nîmes regroupe un tissu de TPE et PME actives dans le commerce, les services aux entreprises et le BTP, ancré autour du Parc Georges Besse (technopôle), du CHU Carémeau et de grands groupes comme BRL Groupe et Royal Canin. Axion-IA.com y intervient sur site pour accompagner les entreprises gardoises dans leurs cas IA opérationnels.",
+    "Nîmes regroupe un tissu d'entreprises actives dans le commerce, les services aux entreprises et le BTP, ancré autour du Parc Georges Besse (technopôle), du CHU Carémeau et de grands groupes comme BRL Groupe et Royal Canin. Axion-IA.com peut y intervenir sur site pour accompagner les entreprises gardoises dans leurs cas IA opérationnels.",
   pitchEn:
     "Nîmes hosts an active fabric of micro-businesses and SMEs in trade, business services and construction, centered on Parc Georges Besse (tech park), CHU Carémeau and major employers such as BRL Groupe and Royal Canin. Axion-IA.com delivers on site to help Gard companies tackle their operational AI use cases.",
 
@@ -41,15 +41,15 @@ export const NIMES_COPY: VilleCopy = {
       en: "Individual AI coaching in Nîmes: 1-to-1 support rooted in your Gard reality — construction, logistics, agri-food or services. Price on request.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI gardoises — site vitrine premium pour acteurs BTP, ingénierie eau (BRL Groupe) et agroalimentaire (Royal Canin, Perrier), espace client B2B pour structures tertiaires Parc Georges Besse, dashboard métier connecté à votre CRM/ERP. Architectes seniors, design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Gard SMEs and mid-caps — premium showcase site for construction, water engineering (BRL Groupe) and agri-food (Royal Canin, Perrier) players, B2B client portal for Parc Georges Besse tertiary firms, business dashboard connected to your CRM/ERP. Senior experts, Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI gardoises — site vitrine pour acteurs BTP, ingénierie eau (BRL Groupe) et agroalimentaire, espace client B2B pour structures tertiaires Parc Georges Besse, dashboard métier connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Gard SMEs and mid-caps — showcase site for construction, water engineering (BRL Groupe) and agri-food (Royal Canin, Perrier) players, B2B client portal for Parc Georges Besse tertiary firms, business dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nîmes (30) sur site. Nous accompagnons les TPE, PME, ETI et grandes entreprises du Gard — commerce, services, BTP, agroalimentaire, ingénierie — sur leurs cas IA concrets : diagnostic chiffré, démos sur vos vraies données, plan d'action actionnable. Le Parc Georges Besse, la zone Grézan et les entreprises implantées autour du CHU Carémeau font partie de notre terrain d'intervention régulier. Tarifs publics, aucun lock-in.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Nîmes (30) sur site. Nous accompagnons les entreprises, ETI et grandes entreprises du Gard — commerce, services, BTP, agroalimentaire, ingénierie — sur leurs cas IA concrets : diagnostic chiffré, démos sur vos vraies données, plan d'action actionnable. Le Parc Georges Besse, la zone Grézan et les entreprises implantées autour du CHU Carémeau font partie de notre terrain d'intervention régulier. Tarifs publics, aucun lock-in.",
   directAnswerEn:
-    "Axion-IA.com is a senior AI experts consultancy that intervenes in Nîmes (30) on site. We support micro-businesses, SMEs, mid-caps and large companies in the Gard — trade, services, construction, agri-food, engineering — on their concrete AI use cases: costed diagnosis, demos on your real data, actionable plan. Parc Georges Besse, the Grézan zone and companies around CHU Carémeau are part of our regular intervention area. Public pricing, no lock-in.",
+    "Axion-IA.com is an AI company that intervenes in Nîmes (30) on site. We support micro-businesses, SMEs, mid-caps and large companies in the Gard — trade, services, construction, agri-food, engineering — on their concrete AI use cases: costed diagnosis, demos on your real data, actionable plan. Parc Georges Besse, the Grézan zone and companies around CHU Carémeau are part of our regular intervention area. Public pricing, no lock-in.",
 
   seoHook: "viticole, tourisme romain & textile",
 
@@ -264,7 +264,7 @@ export const NIMES_COPY: VilleCopy = {
       fr: {
         hero: "Les interventions IA Axion-IA.com à Nîmes se déclinent en formats sur site d'une à plusieurs journées. Vos collaborateurs gardois ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur métier réel — BTP, commerce, services, ingénierie, agroalimentaire.",
         whyHere: [
-          "Nîmes est une ville de TPE et PME actives : le format collectif (1 journée) est le plus calibré pour les structures de quelques personnes à une centaine de collaborateurs.",
+          "Nîmes est une ville d'entreprises actives : le format collectif (1 journée) est le plus calibré pour les structures de quelques personnes à une centaine de collaborateurs.",
           "Le tissu commercial (centre-ville, zones Grézan et Parc Georges Besse) concentre des équipes qui gagnent directement à automatiser devis, emails commerciaux, suivi client et reporting.",
           "Les PME du BTP nîmois bénéficient particulièrement des outils IA pour les comptes-rendus de chantier, la rédaction de CCTP et la gestion documentaire.",
           "Le format Dirigeants permet un cadrage stratégique en huis-clos pour les comités de direction des ETI gardoises.",
@@ -513,7 +513,7 @@ export const NIMES_COPY: VilleCopy = {
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions nîmoises. SOW signé au démarrage avec scope précis et livrables définis. Si le scope change en cours, avenant explicite et nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions nîmoises. SOW signé au démarrage avec scope précis et livrables définis. Si le scope change en cours, avenant explicite et nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Qui maintient la solution après la mission ?",
@@ -628,7 +628,7 @@ export const NIMES_COPY: VilleCopy = {
       fr: {
         hero: "Le coaching IA 1-to-1 Axion-IA.com à Nîmes est un accompagnement individuel sur mesure : vous progressez à votre rythme, sur vos propres cas métier gardois, avec un consultant dédié. À partir de {{price:intervention-dirigeants|flat}}. Adapté aux dirigeants de PME BTP, gérants de négoce, responsables logistique et experts agroalimentaires du Gard.",
         whyHere: [
-          "Nîmes est un bassin de TPE et PME indépendantes où le dirigeant porte souvent plusieurs casquettes : le coaching 1-to-1 s'adapte à votre agenda chargé, à votre rythme réel et à vos cas opérationnels immédiats.",
+          "Nîmes est un bassin d'entreprises indépendantes où le dirigeant porte souvent plusieurs casquettes : le coaching 1-to-1 s'adapte à votre agenda chargé, à votre rythme réel et à vos cas opérationnels immédiats.",
           "Le BTP et les services aux entreprises nîmois génèrent un volume documentaire quotidien élevé (devis, bons de commande, comptes-rendus de chantier) : chaque séance travaille sur vos vrais documents pour des gains immédiats.",
           "La présence de BRL Groupe et des filières agroalimentaires (Royal Canin Aimargues, Perrier Vergèze) crée des profils techniques qui ont besoin d'un coaching ancré dans les spécificités de leur métier, pas d'une formation générique.",
           "Le Parc Georges Besse accueille des structures tertiaires et numériques dont les responsables IA ou referents tech bénéficient d'un coaching individualisé avant de former leurs équipes.",
@@ -996,7 +996,7 @@ export const NIMES_COPY: VilleCopy = {
     },
     {
       q: "Avez-vous des cas clients dans le Gard ou à Nîmes ?",
-      a: "Oui. Nos références locales couvrent des PME du BTP, des ETI de négoce et de services aux entreprises du bassin nîmois. Les cas clients récents sont consultables dans la rubrique Cas concrets, filtrables par secteur et par zone géographique.",
+      a: "Nous ne publions pas encore de cas client. La Journée IA part de vos tâches réelles, dans vos locaux, et son rapport chiffre les gains en heures et en euros.",
     },
     {
       q: "Pouvez-vous intervenir sur site dans nos locaux à Nîmes ?",

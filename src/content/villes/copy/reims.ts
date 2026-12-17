@@ -22,7 +22,7 @@ import type { VilleCopy } from "./types";
 
 export const REIMS_COPY: VilleCopy = {
   pitchFr:
-    "Reims regroupe 5 701 établissements actifs, les sièges des grandes maisons de Champagne (Veuve Clicquot, Taittinger, Ruinart, Pommery, Mumm, Lanson), NEOMA Business School, Sciences Po et l'Université de Reims — à 45 minutes de Paris en TGV. Axion-IA.com y intervient sur site auprès des TPE, PME, ETI et GE du Grand Reims et du bassin Champagne.",
+    "Reims regroupe 5 701 établissements actifs, les sièges des grandes maisons de Champagne (Veuve Clicquot, Taittinger, Ruinart, Pommery, Mumm, Lanson), NEOMA Business School, Sciences Po et l'Université de Reims — à 45 minutes de Paris en TGV. Axion-IA.com peut y intervenir sur site auprès des entreprises, ETI et GE du Grand Reims et du bassin Champagne.",
   pitchEn:
     "Reims hosts 5,701 active businesses, the headquarters of major Champagne houses (Veuve Clicquot, Taittinger, Ruinart, Pommery, Mumm, Lanson), NEOMA Business School, Sciences Po and the University of Reims. Axion-IA.com delivers on site to micro-businesses, SMEs, mid-caps and large enterprises across Greater Reims and the Champagne basin.",
 
@@ -44,15 +44,15 @@ export const REIMS_COPY: VilleCopy = {
       en: "Individual AI coaching in Reims: 1-to-1 support rooted in your reality — Champagne, bioeconomy, agri-food or academic tertiary. Price on request.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour maisons de Champagne, PME bioéconomie et ETI rémoise — site vitrine premium pour Champagne et agroalimentaire, espace distributeur international, dashboard connecté à votre CRM/ERP et systèmes viti-vini. Architectes seniors, design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Champagne houses, bioeconomy SMEs and Reims mid-caps — premium showcase site for Champagne and agri-food, international distributor portal, dashboard connected to your CRM/ERP and winery systems. Senior experts, Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour maisons de Champagne, PME bioéconomie et ETI rémoise — site vitrine pour Champagne et agroalimentaire, espace distributeur international, dashboard connecté à votre CRM/ERP et systèmes viti-vini. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Champagne houses, bioeconomy SMEs and Reims mid-caps — showcase site for Champagne and agri-food, international distributor portal, dashboard connected to your CRM/ERP and winery systems. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Reims (51100) sur site dans le Grand Reims et le bassin Champagne. Nous accompagnons les TPE, PME, ETI et grandes entreprises rémois — maisons de Champagne (LVMH/MHCS, Taittinger, Vranken-Pommery), industries bioéconomie (Pomacle-Bazancourt), tertiaire NEOMA/Sciences Po — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Reims (51100) sur site dans le Grand Reims et le bassin Champagne. Nous accompagnons les entreprises, ETI et grandes entreprises rémois — maisons de Champagne, industries bioéconomie, tertiaire NEOMA/Sciences Po — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is a senior AI experts consultancy delivering on site in Reims (51100) across Greater Reims and the Champagne basin. We support micro-businesses, SMEs, mid-caps and large enterprises — Champagne houses (LVMH/MHCS, Taittinger, Vranken-Pommery), bioeconomy industries (Pomacle-Bazancourt), tertiary sector (NEOMA, Sciences Po) — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company delivering on site in Reims (51100) across Greater Reims and the Champagne basin. We support micro-businesses, SMEs, mid-caps and large enterprises — Champagne houses, bioeconomy industries, tertiary sector (NEOMA, Sciences Po) — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "champagne, logistique & santé",
 
@@ -170,7 +170,7 @@ export const REIMS_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated at your company and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Grand Reims micro-businesses to publicly listed or LVMH-owned Champagne houses. Reims, the world's Champagne capital, is a high-potential B2B AI market — premium agri-food, industrial bioeconomy, academic tertiary — that we know in depth.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your company and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Grand Reims micro-businesses to publicly listed or LVMH-owned Champagne houses. Reims, the world's Champagne capital, is a high-potential B2B AI market — agri-food, industrial bioeconomy, academic tertiary — that we know in depth.",
         whyHere: [
           "Reims concentrates high-value sectors — Champagne, agri-food, bioeconomy, higher education — where operational AI delivers measurable gains: traceability, export document generation, international commercial qualification.",
           "Major Champagne houses (LVMH/MHCS, Taittinger, Vranken-Pommery, Lanson-BCC) have commercial, export, marketing and HR teams eligible for structured AI use cases — tasting notes, automatic multilingual translation, international B2B lead qualification.",
@@ -514,7 +514,7 @@ export const REIMS_COPY: VilleCopy = {
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions à Reims. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions à Reims. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Pouvez-vous intégrer l'IA dans les ERP spécifiques au secteur Champagne ?",
@@ -815,10 +815,10 @@ export const REIMS_COPY: VilleCopy = {
       fr: {
         hero: "Axion-IA.com conçoit et augmente à Reims des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Reims, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS rémois : maisons de Champagne & luxe (Veuve Clicquot, Taittinger, Ruinart, Pommery, Mumm), e-commerce & export premium, écoles (NEOMA, Sciences Po), à 45 min de Paris en TGV.",
+          "Projets web & SaaS rémois : maisons de Champagne & luxe (Veuve Clicquot, Taittinger, Ruinart, Pommery, Mumm), e-commerce & export, écoles (NEOMA, Sciences Po), à 45 min de Paris en TGV.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
-          "E-commerce & export Champagne : sites premium multilingues, recommandation, assistant d'achat, storytelling de marque — l'ADN du bassin rémois à l'international.",
+          "E-commerce & export Champagne : sites multilingues, recommandation, assistant d'achat, storytelling de marque — l'ADN du bassin rémois à l'international.",
         ],
         methodology: [
           {
@@ -856,15 +856,15 @@ export const REIMS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "PME",
-            price: "Site / boutique premium sur mesure",
+            price: "Site / boutique sur mesure",
             detail:
-              "Conception ou refonte d'un site ou d'une boutique premium avec UX/UI et IA intégrée, pour maisons, domaines et PME rémoises.",
+              "Conception ou refonte d'un site ou d'une boutique avec UX/UI et IA intégrée, pour maisons, domaines et PME rémoises.",
           },
           {
             sizeLabel: "ETI",
             price: "Plateforme SaaS / e-commerce IA-native",
             detail:
-              "Plateforme e-commerce premium, métier ou portail client à l'export, IA intégrée, branchée sur votre SI (CRM, ERP, PIM, datalake).",
+              "Plateforme e-commerce, métier ou portail client à l'export, IA intégrée, branchée sur votre SI (CRM, ERP, PIM, datalake).",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -876,11 +876,11 @@ export const REIMS_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Reims — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous, particulièrement pour les marques premium.",
+            a: "Oui. On conçoit l'expérience complète à Reims — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous, particulièrement pour les marques.",
           },
           {
-            q: "Vous gérez l'e-commerce premium et l'export multilingue ?",
-            a: "Oui : sites et boutiques premium multilingues, recommandation, assistant d'achat, génération de fiches et traduction IA (Shopify, WooCommerce, PrestaShop). Un vrai levier pour les maisons de Champagne à l'international, conforme HCU et AI Act. Hébergement UE, RGPD strict.",
+            q: "Vous gérez l'e-commerce et l'export multilingue ?",
+            a: "Oui : sites et boutiques multilingues, recommandation, assistant d'achat, génération de fiches et traduction IA (Shopify, WooCommerce, PrestaShop). Un vrai levier pour les maisons de Champagne à l'international, conforme HCU et AI Act. Hébergement UE, RGPD strict.",
           },
           {
             q: "Peut-on augmenter un site existant sans le refondre ?",
@@ -901,10 +901,10 @@ export const REIMS_COPY: VilleCopy = {
       en: {
         hero: "In Reims, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Reims kick-off, remote iterations.",
         whyHere: [
-          "Reims web & SaaS projects: Champagne & luxury houses (Veuve Clicquot, Taittinger, Ruinart, Pommery, Mumm), premium e-commerce & export, schools (NEOMA, Sciences Po).",
+          "Reims web & SaaS projects: Champagne & luxury houses (Veuve Clicquot, Taittinger, Ruinart, Pommery, Mumm), e-commerce & export, schools (NEOMA, Sciences Po).",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
-          "Champagne e-commerce & export: premium multilingual sites, recommendation, shopping assistant, brand storytelling — the DNA of the Reims area internationally.",
+          "Champagne e-commerce & export: multilingual sites, recommendation, shopping assistant, brand storytelling — the DNA of the Reims area internationally.",
         ],
         methodology: [
           {
@@ -942,15 +942,15 @@ export const REIMS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "SME",
-            price: "Bespoke premium site / shop",
+            price: "Bespoke site / shop",
             detail:
-              "Design or rebuild of a premium site or shop with UX/UI and built-in AI, for houses, estates and Reims SMEs.",
+              "Design or rebuild of a site or shop with UX/UI and built-in AI, for houses, estates and Reims SMEs.",
           },
           {
             sizeLabel: "Mid-cap",
             price: "AI-native SaaS / e-commerce platform",
             detail:
-              "Premium e-commerce, business or export customer portal platform, AI built in, wired into your IS (CRM, ERP, PIM, datalake).",
+              "e-commerce, business or export customer portal platform, AI built in, wired into your IS (CRM, ERP, PIM, datalake).",
           },
           {
             sizeLabel: "Large enterprise",
@@ -962,11 +962,11 @@ export const REIMS_COPY: VilleCopy = {
         faq: [
           {
             q: "Do you really do UX/UI and design, not just AI?",
-            a: "Yes. We design the full experience in Reims — research, wireframes, design system, Figma mockups, prototype — for a website, app or SaaS platform, with or without an AI brick. It's a discipline in its own right for us, especially for premium brands.",
+            a: "Yes. We design the full experience in Reims — research, wireframes, design system, Figma mockups, prototype — for a website, app or SaaS platform, with or without an AI brick. It's a discipline in its own right for us, especially for brands.",
           },
           {
-            q: "Do you handle premium e-commerce and multilingual export?",
-            a: "Yes: premium multilingual sites and shops, recommendation, shopping assistant, sheet generation and AI translation (Shopify, WooCommerce, PrestaShop). A real lever for Champagne houses internationally, HCU and AI Act compliant. EU hosting, strict GDPR.",
+            q: "Do you handle e-commerce and multilingual export?",
+            a: "Yes: multilingual sites and shops, recommendation, shopping assistant, sheet generation and AI translation (Shopify, WooCommerce, PrestaShop). A real lever for Champagne houses internationally, HCU and AI Act compliant. EU hosting, strict GDPR.",
           },
           {
             q: "Can you augment an existing site without rebuilding it?",

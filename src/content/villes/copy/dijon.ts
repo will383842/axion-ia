@@ -20,7 +20,7 @@ import type { VilleCopy } from "./types";
 
 export const DIJON_COPY: VilleCopy = {
   pitchFr:
-    "Dijon regroupe 14 946 établissements actifs, une capitale French Tech labellisée 2023, des sièges industriels (URGO, Amora) et un pôle agroalimentaire/foodtech unique en France centré sur la Cité Internationale de la Gastronomie et du Vin. Axion-IA.com y intervient sur site, des TPE dijonnaises aux ETI du bassin bourguignon.",
+    "Dijon regroupe 14 946 établissements actifs, une capitale French Tech labellisée 2023, des sièges industriels (URGO, Amora) et un pôle agroalimentaire/foodtech unique en France centré sur la Cité Internationale de la Gastronomie et du Vin. Axion-IA.com peut y intervenir sur site, des TPE dijonnaises aux ETI du bassin bourguignon.",
   pitchEn:
     "Dijon hosts 14,946 active establishments, a 2023-labelled French Tech capital, industrial HQs (URGO, Amora) and France's unique agri-food/foodtech hub built around the International City of Gastronomy and Wine. Axion-IA.com delivers on site, from Dijon micro-businesses to mid-caps across the Burgundy basin.",
 
@@ -42,15 +42,15 @@ export const DIJON_COPY: VilleCopy = {
       en: "Individual AI coaching in Dijon — from {{price:intervention-dirigeants|compact}} excl. VAT. A senior consultant entirely dedicated to your case, at your Dijon premises: wine estate executive, agri-food manager, practice leader or Côte-d'Or SME director who wants to progress alone, at their own pace.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI dijonnaises et bourguignonnes — site vitrine premium pour domaines viticoles AOP et acteurs agroalimentaires (URGO, Amora, Vitagora), espace client pour cabinets et formations, dashboard métier connecté à votre CRM/ERP. Architectes seniors, design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Dijon and Burgundy SMEs/mid-caps — premium showcase site for AOP wine estates and agri-food players (URGO, Amora, Vitagora), customer space for practices and training providers, business dashboard connected to your CRM/ERP. Senior experts, Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI dijonnaises et bourguignonnes — site vitrine pour domaines viticoles AOP et acteurs agroalimentaires, espace client pour cabinets et formations, dashboard métier connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Dijon and Burgundy SMEs/mid-caps — showcase site for AOP wine estates and agri-food players (URGO, Amora, Vitagora), customer space for practices and training providers, business dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dijon (21) sur site dans la métropole dijonnaise et le bassin bourguignon (Chenôve, Talant, Quetigny, Saint-Apollinaire). Nous accompagnons les TPE, PME, ETI et grandes entreprises de Côte-d'Or sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Secteurs prioritaires : agroalimentaire, pharmacie-santé, viticulture, conseil, formation. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Dijon (21) sur site dans la métropole dijonnaise et le bassin bourguignon (Chenôve, Talant, Quetigny, Saint-Apollinaire). Nous accompagnons les entreprises, ETI et grandes entreprises de Côte-d'Or sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Secteurs prioritaires : agroalimentaire, pharmacie-santé, viticulture, conseil, formation. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is a senior AI experts consultancy that intervenes in Dijon (21) on site across the Dijon metropolitan area and the Burgundy basin (Chenôve, Talant, Quetigny, Saint-Apollinaire). We support Côte-d'Or micro-businesses, SMEs, mid-caps and large enterprises on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. Priority sectors: agri-food, pharma-healthcare, viticulture, consulting, training. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Dijon (21) on site across the Dijon metropolitan area and the Burgundy basin (Chenôve, Talant, Quetigny, Saint-Apollinaire). We support Côte-d'Or micro-businesses, SMEs, mid-caps and large enterprises on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. Priority sectors: agri-food, pharma-healthcare, viticulture, consulting, training. No tech lock-in, your teams stay in control.",
 
   seoHook: "vignoble, agroalimentaire & santé",
 
@@ -524,7 +524,7 @@ export const DIJON_COPY: VilleCopy = {
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions dijonnaises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions dijonnaises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Qui maintient la solution après la mission ?",

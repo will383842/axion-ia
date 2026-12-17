@@ -28,7 +28,7 @@ import type { VilleCopy } from "./types";
 
 export const STRASBOURG_COPY: VilleCopy = {
   pitchFr:
-    "Strasbourg abrite les institutions européennes (Parlement, Conseil de l'Europe, CEDH), un pôle biotech de rang mondial (Alsace BioValley, Parc d'Innovation d'Illkirch) et un tissu transfrontalier unique France-Allemagne-Suisse. Axion-IA.com y intervient sur site auprès des TPE, PME, ETI et grandes organisations strasbourgeoises.",
+    "Strasbourg abrite les institutions européennes (Parlement, Conseil de l'Europe, CEDH), un pôle biotech de rang mondial (Alsace BioValley, Parc d'Innovation d'Illkirch) et un tissu transfrontalier unique France-Allemagne-Suisse. Axion-IA.com peut y intervenir sur site auprès des entreprises, ETI et grandes organisations strasbourgeoises.",
   pitchEn:
     "Strasbourg hosts Europe's key institutions (European Parliament, Council of Europe, ECHR), a world-class biotech cluster (Alsace BioValley, Illkirch Innovation Park) and a unique France-Germany-Switzerland cross-border ecosystem. Axion-IA.com delivers on site to Strasbourg micro-businesses, SMEs, mid-caps and large organisations.",
 
@@ -50,15 +50,15 @@ export const STRASBOURG_COPY: VilleCopy = {
       en: "1-to-1 AI coaching in Strasbourg: individual coaching for executives and managers from European institutions, PII biotech firms and Eurométropole industrial mid-caps. Confidential sessions on-site (Wacken, Presqu'île, Illkirch) or remote. Price on request.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour institutions européennes, biotech Alsace BioValley et ETI industrielles strasbourgeoises — site multilingue FR/DE/EN, portail métier biotech, dashboard connecté à votre CRM/ERP. Architectes seniors, design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for European institutions, Alsace BioValley biotech firms and Strasbourg industrial mid-caps — FR/DE/EN multilingual site, biotech business portal, dashboard connected to your CRM/ERP. Senior experts, Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour institutions européennes, biotech Alsace BioValley et ETI industrielles strasbourgeoises — site multilingue FR/DE/EN, portail métier biotech, dashboard connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for European institutions, Alsace BioValley biotech firms and Strasbourg industrial mid-caps — FR/DE/EN multilingual site, biotech business portal, dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Strasbourg (67) sur site, de la Presqu'île européenne au Parc d'Innovation d'Illkirch en passant par le Quartier Wacken-Europe. Nous accompagnons les TPE, PME, ETI et grandes organisations strasbourgeoises — institutions européennes, biotech Alsace BioValley, groupes industriels (Hager, Schmidt, Kronenbourg), médias (ARTE) et Crédit Mutuel — sur leurs cas IA opérationnels. Diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Strasbourg (67) sur site, de la Presqu'île européenne au Parc d'Innovation d'Illkirch en passant par le Quartier Wacken-Europe. Nous accompagnons les entreprises, ETI et grandes organisations strasbourgeoises — institutions européennes, biotech Alsace BioValley, groupes industriels, médias et Crédit Mutuel — sur leurs cas IA opérationnels. Diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is a senior AI experts consultancy that intervenes in Strasbourg (67) on site, from the European Peninsula to the Illkirch Innovation Park and the Wacken-Europe Business District. We support Strasbourg micro-businesses, SMEs, mid-caps and large organisations — European institutions, Alsace BioValley biotech, industrial groups (Hager, Schmidt, Kronenbourg), media (ARTE) and Crédit Mutuel — on their operational AI use cases. Costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Strasbourg (67) on site, from the European Peninsula to the Illkirch Innovation Park and the Wacken-Europe Business District. We support Strasbourg micro-businesses, SMEs, mid-caps and large organisations — European institutions, Alsace BioValley biotech, industrial groups, media and Crédit Mutuel — on their operational AI use cases. Costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "institutions EU, biotech & frontalier",
 
@@ -279,7 +279,7 @@ export const STRASBOURG_COPY: VilleCopy = {
           "Nous intervenons partout en France, sur place ou à distance.",
           "Tous les secteurs du bassin strasbourgeois couverts en présentiel : Wacken-Europe, Presqu'île, Parc d'Innovation d'Illkirch (PII), Espace Européen de l'Entreprise à Schiltigheim, Port du Rhin, communes de l'Eurométropole.",
           "Dimension bilingue FR/DE gérée nativement : pour les équipes franco-allemandes de l'Eurodistrict, les démos et ateliers peuvent être conduits en français, en allemand ou en mode mixte selon les participants.",
-          "Le format collectif (1 journée) est calibré pour les TPE, PME et ETI industrielles, biotech et de services strasbourgeoises jusqu'à une centaine de collaborateurs.",
+          "Le format collectif (1 journée) est calibré pour les entreprises et ETI industrielles, biotech et de services strasbourgeoises jusqu'à une centaine de collaborateurs.",
           "Le format Conférence convient aux plénières d'entreprise : salles CIARUS, Palais des Congrès de Strasbourg, espaces Parc Expo du Wacken.",
           "Vocabulaire ajusté à votre secteur dominant : institutions et droit européen, biotech et R&D, industrie et domotique, banque-assurance, médias. Aucune session générique recyclée.",
         ],
@@ -528,7 +528,7 @@ export const STRASBOURG_COPY: VilleCopy = {
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions strasbourgeoises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions strasbourgeoises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Qui maintient la solution après la mission ?",

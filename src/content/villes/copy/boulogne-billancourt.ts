@@ -20,7 +20,7 @@ import type { VilleCopy } from "./types";
 
 export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
   pitchFr:
-    "Boulogne-Billancourt regroupe 21 158 établissements actifs, le siège mondial de Renault (fondé ici en 1898), celui de TF1 et de Boursorama, le quartier d'affaires du Trapèze — première ZAC tertiaire d'Île-de-France hors La Défense — et un district médias/finance au Quai du Point-du-Jour. Axion-IA.com y intervient sur site, des TPE boulonnaises aux grandes directions IA des sièges de la proche couronne parisienne.",
+    "Boulogne-Billancourt regroupe 21 158 établissements actifs, le siège mondial de Renault (fondé ici en 1898), celui de TF1 et de Boursorama, le quartier d'affaires du Trapèze — première ZAC tertiaire d'Île-de-France hors La Défense — et un district médias/finance au Quai du Point-du-Jour. Axion-IA.com peut y intervenir sur site, des TPE boulonnaises aux grandes directions IA des sièges de la proche couronne parisienne.",
   pitchEn:
     "Boulogne-Billancourt hosts 21,158 active businesses, the worldwide HQ of Renault (founded here in 1898), TF1 and Boursorama HQs, the Trapèze business district — Île-de-France's leading business zone outside La Défense — and a media/finance cluster at Quai du Point-du-Jour. Axion-IA.com delivers on site, from Boulogne micro-businesses to large-enterprise AI leadership at the Paris inner-ring HQs.",
 
@@ -42,15 +42,15 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
       en: "Individual 1-to-1 coaching in Boulogne-Billancourt: executives, managers, consultants — on-site or video sessions to embed AI into your personal practice. Custom format built around your real use cases.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI altoséquanaises — site vitrine premium pour groupes médias et audiovisuel du Quai du Point-du-Jour, espace client interactif pour cabinets conseil et PME numériques du Trapèze, dashboard métier connecté à votre CRM/ERP. Architectes seniors, design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Hauts-de-Seine SMEs/mid-caps — premium showcase site for Quai du Point-du-Jour media and broadcasting groups, interactive customer space for Trapèze consulting firms and digital SMEs, business dashboard connected to your CRM/ERP. Senior experts, Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI altoséquanaises — site vitrine pour groupes médias et audiovisuel du Quai du Point-du-Jour, espace client interactif pour cabinets conseil et PME numériques du Trapèze, dashboard métier connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Hauts-de-Seine SMEs/mid-caps — showcase site for Quai du Point-du-Jour media and broadcasting groups, interactive customer space for Trapèze consulting firms and digital SMEs, business dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Boulogne-Billancourt (92) sur site — quartier Trapèze, Île Seguin, Quai du Point-du-Jour, centre-ville et communes limitrophes (Issy-les-Moulineaux, Meudon, Saint-Cloud, Sèvres, Vanves). Nous accompagnons les TPE, PME, ETI et grandes entreprises boulonnaises (automobile, audiovisuel, finance, conseil, numérique) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Boulogne-Billancourt (92) sur site — quartier Trapèze, Île Seguin, Quai du Point-du-Jour, centre-ville et communes limitrophes (Issy-les-Moulineaux, Meudon, Saint-Cloud, Sèvres, Vanves). Nous accompagnons les entreprises, ETI et grandes entreprises boulonnaises (automobile, audiovisuel, finance, conseil, numérique) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is a senior AI experts consultancy that intervenes in Boulogne-Billancourt (92) on site — Trapèze district, Île Seguin, Quai du Point-du-Jour, town centre and surrounding communes (Issy-les-Moulineaux, Meudon, Saint-Cloud, Sèvres, Vanves). We support Boulogne micro-businesses, SMEs, mid-caps and large enterprises (automotive, media, finance, consulting, digital) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Boulogne-Billancourt (92) on site — Trapèze district, Île Seguin, Quai du Point-du-Jour, town centre and surrounding communes (Issy-les-Moulineaux, Meudon, Saint-Cloud, Sèvres, Vanves). We support Boulogne micro-businesses, SMEs, mid-caps and large enterprises (automotive, media, finance, consulting, digital) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "conseil, ingénierie & audiovisuel, médias",
   topSectorsNaf: [
@@ -81,7 +81,7 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
         hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise boulonnaise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du centre-ville aux directions IA des sièges du Trapèze, de TF1 et de Renault Group.",
         whyHere: [
           "Boulogne-Billancourt est l'un de nos principaux terrains d'intervention en proche couronne parisienne : la concentration de sièges de grands groupes (Renault, TF1, Boursorama) et de PME conseil génère une forte demande d'audits IA opérationnels.",
-          "Tissu B2B très sectorisé dans nos missions boulonnaises : grands groupes du Trapèze et du Quai du Point-du-Jour, PME conseil et services informatiques, startups et scale-ups numériques, cabinets de conseil proches Paris 15e/16e.",
+          "Tissu B2B très sectorisé dans les missions boulonnaises : grands groupes du Trapèze et du Quai du Point-du-Jour, PME conseil et services informatiques, startups et scale-ups numériques, cabinets de conseil proches Paris 15e/16e.",
           "Nos consultants se déplacent sur l'ensemble de la commune et les communes du bassin : Issy-les-Moulineaux, Meudon, Saint-Cloud, Sèvres, Vanves.",
           "Restitutions toujours en présentiel : ateliers d'idéation dans vos locaux boulonnais, lecture du livrable avec votre comité de direction, plan d'action remis en main propre.",
           "Aucun jeu de devis opaque : tarifs publics affichés, vous savez exactement ce que vous payez avant de signer.",
@@ -452,7 +452,7 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
       fr: {
         hero: "L'implémentation IA Axion-IA.com à Boulogne-Billancourt met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux boulonnais — Trapèze, Quai du Point-du-Jour, Île Seguin ou centre-ville.",
         whyHere: [
-          "Boulogne-Billancourt concentre une part de nos missions d'implémentation en proche couronne, principalement dans les services aux entreprises (Trapèze), les médias et la communication (Quai du Point-du-Jour), la finance (Boursorama et cabinets) et les PME numériques du bassin.",
+          "Boulogne-Billancourt concentre une part des missions d'implémentation en proche couronne, principalement dans les services aux entreprises (Trapèze), les médias et la communication (Quai du Point-du-Jour), la finance (Boursorama et cabinets) et les PME numériques du bassin.",
           "Le kick-off se passe systématiquement en présentiel dans vos locaux boulonnais : alignement des équipes, accès aux données de production, validation des intégrations CRM/ERP/plateformes métier.",
           "Itérations à distance ensuite avec un point quotidien court en visio et une visite mensuelle pour démos d'avancement avec votre comité de direction ou responsable opérationnel.",
           "Recette finale toujours en présentiel à Boulogne-Billancourt : passation de pouvoir, formation des équipes sur leur poste, documentation runbook remise — bureau, studio ou plateau de tournage.",
@@ -514,7 +514,7 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions boulonnaises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions boulonnaises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Qui maintient la solution après la mission ?",
@@ -993,7 +993,7 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
     },
     {
       q: "Avez-vous des cas clients à Boulogne-Billancourt ou dans le bassin ouest parisien ?",
-      a: "Oui. Plusieurs de nos références sont des entreprises boulonnaises ou du bassin ouest parisien : ETI tertiaire Trapèze, PME médias Quai du Point-du-Jour, cabinet conseil proche couronne, PME numérique Issy-les-Moulineaux. Les cas récents sont consultables dans la rubrique Cas concrets, filtrables par ville.",
+      a: "Nous ne publions pas encore de cas client. La Journée IA part de vos tâches réelles, dans vos locaux, et son rapport chiffre les gains en heures et en euros.",
     },
     {
       q: "Quels secteurs sont prioritaires à Boulogne-Billancourt pour une mission IA ?",

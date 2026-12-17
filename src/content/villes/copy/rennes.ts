@@ -28,7 +28,7 @@ import type { VilleCopy } from "./types";
 
 export const RENNES_COPY: VilleCopy = {
   pitchFr:
-    "Rennes concentre 8 400 établissements actifs, le premier pôle public IA de France hors Île-de-France (IRISA + Inria, 1 400 chercheurs), la French Tech Rennes Saint-Malo et une industrie de transformation en plein virage (Stellantis → Safran, agroalimentaire). Axion-IA.com y intervient sur site, des TPE du centre historique aux ETI high-tech de Rennes Atalante.",
+    "Rennes concentre 8 400 établissements actifs, le premier pôle public IA de France hors Île-de-France (IRISA + Inria, 1 400 chercheurs), la French Tech Rennes Saint-Malo et une industrie de transformation en plein virage (Stellantis → Safran, agroalimentaire). Axion-IA.com peut y intervenir sur site, des TPE du centre historique aux ETI high-tech de Rennes Atalante.",
   pitchEn:
     "Rennes hosts 8,400 active businesses, France's top public AI hub outside Île-de-France (IRISA + Inria, 1,400 researchers), the French Tech Rennes Saint-Malo label, and an industry undergoing deep transformation (Stellantis → Safran, agri-food). Axion-IA.com delivers on site, from Rennes city-centre micro-businesses to Rennes Atalante high-tech mid-caps.",
 
@@ -50,15 +50,15 @@ export const RENNES_COPY: VilleCopy = {
       en: "Individual AI coaching in Rennes: 1-to-1 support rooted in your reality — digital, agri-food, industry or telecoms. Price on request.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI rennaises — site vitrine premium pour scale-ups French Tech Atalante, espace client interactif numérique/agroalimentaire, dashboard métier connecté à votre CRM/ERP ou MES industriel (La Janais, Valorial). Architectes seniors, design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Rennes SMEs/mid-caps — premium showcase site for French Tech Atalante scale-ups, interactive customer space for digital/agri-food, business dashboard connected to your CRM/ERP or industrial MES (La Janais, Valorial). Senior experts, Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI rennaises — site vitrine pour scale-ups French Tech Atalante, espace client interactif numérique/agroalimentaire, dashboard métier connecté à votre CRM/ERP ou MES industriel. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Rennes SMEs/mid-caps — showcase site for French Tech Atalante scale-ups, interactive customer space for digital/agri-food, business dashboard connected to your CRM/ERP or industrial MES (La Janais, Valorial). Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rennes (35) sur site — technopole Atalante Beaulieu, ZAC ViaSilva, centre historique, zone La Janais. Nous accompagnons les TPE, PME, ETI et grandes entreprises du bassin rennais (numérique, agroalimentaire, industrie, banque) ainsi que les scale-ups de la French Tech Rennes Saint-Malo sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Rennes (35) sur site — technopole Atalante Beaulieu, ZAC ViaSilva, centre historique, zone La Janais. Nous accompagnons les entreprises, ETI et grandes entreprises du bassin rennais (numérique, agroalimentaire, industrie, banque) ainsi que les scale-ups de la French Tech Rennes Saint-Malo sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is a senior AI experts consultancy that intervenes in Rennes (35) on site — Atalante Beaulieu technopole, ZAC ViaSilva, historic city centre, La Janais zone. We support micro-businesses, SMEs, mid-caps and large enterprises in the Rennes basin (digital, agri-food, industry, banking) along with French Tech Rennes Saint-Malo scale-ups on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Rennes (35) on site — Atalante Beaulieu technopole, ZAC ViaSilva, historic city centre, La Janais zone. We support micro-businesses, SMEs, mid-caps and large enterprises in the Rennes basin (digital, agri-food, industry, banking) along with French Tech Rennes Saint-Malo scale-ups on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "numérique, agroalimentaire & cyber",
 
@@ -526,7 +526,7 @@ export const RENNES_COPY: VilleCopy = {
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions rennaises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite et nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions rennaises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite et nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Qui maintient la solution après la mission ?",
@@ -1022,7 +1022,7 @@ export const RENNES_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous avec les grands groupes implantés à Rennes (Orange Innovation, Canon CRF, Crédit Mutuel Arkéa) ?",
-      a: "Oui. Nous accompagnons des entités de grands groupes implantés dans le bassin rennais sur leurs cas d'usage IA internes : centres R&D (Canon CRF, Orange Innovation Cesson-Sévigné), fonctions support et commerciales (Crédit Mutuel Arkéa). Le format retenu (Audit, Intervention ou Implémentation) est cadré selon les objectifs spécifiques de chaque entité.",
+      a: "Oui. Nous accompagnons des entités de grands groupes implantés dans le bassin rennais sur leurs cas d'usage IA internes : centres R&D, fonctions support et commerciales (Crédit Mutuel Arkéa). Le format retenu (Audit, Intervention ou Implémentation) est cadré selon les objectifs spécifiques de chaque entité.",
     },
   ],
 };

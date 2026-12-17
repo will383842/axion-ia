@@ -24,7 +24,7 @@ import type { VilleCopy } from "./types";
 
 export const AIX_EN_PROVENCE_COPY: VilleCopy = {
   pitchFr:
-    "Aix-en-Provence concentre 24 000 établissements actifs, un écosystème deeptech (CEA Cadarache, ITER, Airbus Helicopters à Marignane, STMicroelectronics Rousset), quatre pôles de compétitivité et trois technopôles. Axion-IA.com y intervient sur site, des TPE du Cours Mirabeau aux ETI industrielles du bassin Aix-Marseille.",
+    "Aix-en-Provence concentre 24 000 établissements actifs, un écosystème deeptech (CEA Cadarache, ITER, Airbus Helicopters à Marignane, STMicroelectronics Rousset), quatre pôles de compétitivité et trois technopôles. Axion-IA.com peut y intervenir sur site, des TPE du Cours Mirabeau aux ETI industrielles du bassin Aix-Marseille.",
   pitchEn:
     "Aix-en-Provence hosts 24,000 active businesses, a deep-tech ecosystem (CEA Cadarache, ITER, Airbus Helicopters at Marignane, STMicroelectronics Rousset), four competitiveness clusters and three technopoles. Axion-IA.com intervenes on site, from micro-businesses on the Cours Mirabeau to industrial mid-caps across the Aix-Marseille basin.",
 
@@ -46,15 +46,15 @@ export const AIX_EN_PROVENCE_COPY: VilleCopy = {
       en: "1-to-1 AI coaching in Aix-en-Provence: bespoke sessions for executives and managers at industrial SMEs, engineering firms and mid-caps across the Aix-Marseille basin.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour TPE, PME et ETI du bassin Aix-Marseille — site vitrine premium pour sous-traitants aérospatial et cabinets d'ingénierie du Technopôle Arbois, espace client interactif, dashboard métier connecté à votre CRM/ERP/PLM. Architectes seniors, design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for SMEs and mid-caps across the Aix-Marseille basin — premium showcase site for aerospace subcontractors and Arbois Technopole engineering firms, interactive customer space, business dashboard connected to your CRM/ERP/PLM. Senior experts, Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour les entreprises et ETI du bassin Aix-Marseille — site vitrine pour sous-traitants aérospatial et cabinets d'ingénierie du Technopôle Arbois, espace client interactif, dashboard métier connecté à votre CRM/ERP/PLM. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for SMEs and mid-caps across the Aix-Marseille basin — showcase site for aerospace subcontractors and Arbois Technopole engineering firms, interactive customer space, business dashboard connected to your CRM/ERP/PLM. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aix-en-Provence (13001) et dans le bassin Aix-Marseille sur site. Nous accompagnons les TPE, PME, ETI et grandes entreprises aixoises — activités scientifiques et techniques, industrie aérospatiale, énergie, enseignement, services B2B — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action actionnable. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Aix-en-Provence (13001) et dans le bassin Aix-Marseille sur site. Nous accompagnons les entreprises, ETI et grandes entreprises aixoises — activités scientifiques et techniques, industrie aérospatiale, énergie, enseignement, services B2B — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action actionnable. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is an senior AI experts consultancy that intervenes in Aix-en-Provence (13001) and across the Aix-Marseille basin on site. We support micro-businesses, SMEs, mid-caps and large enterprises in Aix — scientific and technical activities, aerospace industry, energy, education, B2B services — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Aix-en-Provence (13001) and across the Aix-Marseille basin on site. We support micro-businesses, SMEs, mid-caps and large enterprises in Aix — scientific and technical activities, aerospace industry, energy, education, B2B services — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "conseil, recherche & tourisme",
 
@@ -84,7 +84,7 @@ export const AIX_EN_PROVENCE_COPY: VilleCopy = {
         whyHere: [
           "Aix-en-Provence est un pôle d'intervention prioritaire pour Axion-IA.com dans le quart sud-est : tissu dense d'activités scientifiques et techniques (6 242 établissements), PME industrielles bassin Marignane-Rousset, cabinets conseil et ingénierie en forte croissance.",
           "Proximité de clusters à forte intensité R&D (CEA Cadarache, ITER, Capenergies, Pôle SAFE) où les équipes d'ingénieurs ont les cas d'usage IA les plus complexes et les plus rentables.",
-          "Tissu de TPE et PME de services (conseil, juridique, formation, santé) bien représenté dans nos audits régionaux : Technopôle Arbois, Les Milles, centre-ville aixois.",
+          "Tissu d'entreprises de services (conseil, juridique, formation, santé) bien représenté dans nos audits régionaux : Technopôle Arbois, Les Milles, centre-ville aixois.",
           "Restitutions toujours en présentiel dans vos locaux à Aix ou dans le bassin (Marignane, Vitrolles, Rousset, Bouc-Bel-Air) : atelier d'idéation, lecture du livrable avec votre comité de direction.",
           "Tarifs publics affichés, aucun devis opaque. Vous connaissez le prix avant de signer.",
           "Votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit : aucun lock-in Axion-IA.com.",
@@ -363,7 +363,7 @@ export const AIX_EN_PROVENCE_COPY: VilleCopy = {
           "Aix-en-Provence is an engagement hub in the south-east basin: we run sessions there for engineering, consulting, services and administration teams.",
           "All business zones covered: Aix city centre, Arbois technopole, Les Milles district, Marignane, Vitrolles, Rousset, Bouc-Bel-Air, Venelles.",
           "The one-day format is calibrated for Aix structures from a few people to about a hundred staff.",
-          "The Talk format suits large corporate plenaries (Aix premium hotel seminar rooms, Arbois spaces, large-group basin auditoriums).",
+          "The Talk format suits large corporate plenaries (Aix hotel seminar rooms, Arbois spaces, large-group basin auditoriums).",
           "The Executives format enables in-camera framing for mid-cap and regional subsidiary executive committees.",
           "Vocabulary adjusted to your sector: aerospace engineering, energy, digital services, consulting, food industry. No recycled generic session.",
         ],
@@ -515,7 +515,7 @@ export const AIX_EN_PROVENCE_COPY: VilleCopy = {
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions dans le bassin Aix-Marseille. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions dans le bassin Aix-Marseille. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Qui maintient la solution après la mission ?",

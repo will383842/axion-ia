@@ -23,9 +23,9 @@ import type { VilleCopy } from "./types";
 
 export const PERPIGNAN_COPY: VilleCopy = {
   pitchFr:
-    "Perpignan regroupe 13 498 établissements actifs, le 1er centre européen de fruits et légumes (Saint-Charles International, 2,3 Md€ CA), le siège de Cémoi (n°1 chocolat France), le pôle EnR Tecnosud-DERBI et 9 AOP/AOC viticoles en moins de 30 km. Axion-IA.com y intervient sur site, des TPE catalanes aux ETI agroalimentaires et énergétiques de la Perpignan Méditerranée Métropole.",
+    "Perpignan regroupe 13 498 établissements actifs, le 1er centre européen de fruits et légumes (Saint-Charles International), le siège du chocolatier Cémoi, le pôle EnR Tecnosud-DERBI et 9 AOP/AOC viticoles en moins de 30 km. Axion-IA.com peut y intervenir sur site, des TPE catalanes aux ETI agroalimentaires et énergétiques de la Perpignan Méditerranée Métropole.",
   pitchEn:
-    "Perpignan hosts 13,498 active businesses, Europe's leading fruit and vegetable hub (Saint-Charles International, €2.3 Bn revenue), the HQ of Cémoi (France's no.1 chocolate maker), the Tecnosud-DERBI renewables cluster and 9 AOP/AOC wine appellations within 30 km. Axion-IA.com delivers on site, from Catalan micro-businesses to agri-food and energy mid-caps across Perpignan Méditerranée Métropole.",
+    "Perpignan hosts 13,498 active businesses, Europe's leading fruit and vegetable hub (Saint-Charles International), the HQ of the chocolate maker Cémoi, the Tecnosud-DERBI renewables cluster and 9 AOP/AOC wine appellations within 30 km. Axion-IA.com delivers on site, from Catalan micro-businesses to agri-food and energy mid-caps across Perpignan Méditerranée Métropole.",
 
   servicesContext: {
     audit: {
@@ -45,15 +45,15 @@ export const PERPIGNAN_COPY: VilleCopy = {
       en: "Individual AI coaching in Perpignan: 1-to-1 programme for executives and independents — from Roussillon wine estate owners to France-Spain cross-border entrepreneurs. On-site or remote sessions, at your pace.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI catalanes — site vitrine bilingue FR/ES pour négociants Saint-Charles International et viticulteurs Roussillon, portail client B2B pour acteurs énergies renouvelables Tecnosud-DERBI, dashboard métier connecté à votre CRM/ERP/TMS. Architectes seniors, design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Catalan SMEs and mid-caps — bilingual FR/ES showcase site for Saint-Charles International traders and Roussillon wine estates, B2B client portal for Tecnosud-DERBI renewables players, business dashboard connected to your CRM/ERP/TMS. Senior experts, Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI catalanes — site vitrine bilingue FR/ES pour négociants Saint-Charles International et viticulteurs Roussillon, portail client B2B pour acteurs énergies renouvelables Tecnosud-DERBI, dashboard métier connecté à votre CRM/ERP/TMS. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Catalan SMEs and mid-caps — bilingual FR/ES showcase site for Saint-Charles International traders and Roussillon wine estates, B2B client portal for Tecnosud-DERBI renewables players, business dashboard connected to your CRM/ERP/TMS. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Perpignan (66) sur site — Saint-Charles, Tecnosud, Polygone Nord, centre-ville et communes de la Perpignan Méditerranée Métropole. Nous accompagnons les TPE, PME, ETI et grandes entreprises perpignanaises (agroalimentaire, logistique, négoce, énergies renouvelables, viticulture, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Perpignan (66) sur site — Saint-Charles, Tecnosud, Polygone Nord, centre-ville et communes de la Perpignan Méditerranée Métropole. Nous accompagnons les entreprises, ETI et grandes entreprises perpignanaises (agroalimentaire, logistique, négoce, énergies renouvelables, viticulture, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is a senior AI experts consultancy that intervenes in Perpignan (66) on site — Saint-Charles, Tecnosud, Polygone Nord, city centre and communes across Perpignan Méditerranée Métropole. We support Perpignan micro-businesses, SMEs, mid-caps and large enterprises (agri-food, logistics, trading, renewables, viticulture, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Perpignan (66) on site — Saint-Charles, Tecnosud, Polygone Nord, city centre and communes across Perpignan Méditerranée Métropole. We support Perpignan micro-businesses, SMEs, mid-caps and large enterprises (agri-food, logistics, trading, renewables, viticulture, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "viticole, frontalier & tourisme",
 
@@ -545,7 +545,7 @@ export const PERPIGNAN_COPY: VilleCopy = {
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions perpignanaises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions perpignanaises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Qui maintient la solution après la mission ?",

@@ -47,9 +47,9 @@ export const MARSEILLE_COPY: VilleCopy = {
   },
 
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marseille (13) sur site, du quartier Joliette à Euroméditerranée, des TPE du Panier aux ETI maritimes du Grand Port. Nous accompagnons les entreprises marseillaises sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Secteurs prioritaires : transport/logistique, santé/biotech, services B2B. Vos équipes restent maîtres de la stack (modèles, prompts, intégrations) après notre passage — pas de verrou éditeur ni dépendance contractuelle continue.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Marseille (13) sur site, du quartier Joliette à Euroméditerranée, des TPE du Panier aux ETI maritimes du Grand Port. Nous accompagnons les entreprises marseillaises sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Secteurs prioritaires : transport/logistique, santé/biotech, services B2B. Vos équipes restent maîtres de la stack (modèles, prompts, intégrations) après notre passage — pas de verrou éditeur ni dépendance contractuelle continue.",
   directAnswerEn:
-    "Axion-IA.com is a senior AI experts consultancy that intervenes in Marseille (13) on site, from Joliette to Euroméditerranée, from Panier micro-businesses to maritime mid-caps at the Grand Port. We support Marseille businesses on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. Priority sectors: transport/logistics, health/biotech, B2B services. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Marseille (13) on site, from Joliette to Euroméditerranée, from Panier micro-businesses to maritime mid-caps at the Grand Port. We support Marseille businesses on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. Priority sectors: transport/logistics, health/biotech, B2B services. No tech lock-in, your teams stay in control.",
 
   topSectorsNaf: [
     "Transport maritime & logistique",
@@ -511,7 +511,7 @@ export const MARSEILLE_COPY: VilleCopy = {
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions marseillaises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite et nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions marseillaises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite et nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Qui maintient la solution après la mission ?",
@@ -991,7 +991,7 @@ export const MARSEILLE_COPY: VilleCopy = {
     },
     {
       q: "Avez-vous des cas clients à Marseille ou dans la métropole Aix-Marseille ?",
-      a: "Oui. Nos références couvrent des entreprises du bassin marseillais : ETI logistique Joliette, PME services portuaires, cabinet de santé Luminy. Les cas clients récents sont consultables dans la rubrique Cas concrets, filtrables par ville d'intervention.",
+      a: "Nous ne publions pas encore de cas client. La Journée IA part de vos tâches réelles, dans vos locaux, et son rapport chiffre les gains en heures et en euros.",
     },
     {
       q: "Quels secteurs sont prioritaires à Marseille ?",

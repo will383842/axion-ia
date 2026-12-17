@@ -24,7 +24,7 @@ import type { VilleCopy } from "./types";
 
 export const MULHOUSE_COPY: VilleCopy = {
   pitchFr:
-    "Mulhouse regroupe 3 724 établissements actifs, une position trinationale unique (France-Suisse-Allemagne), le Pôle Véhicule du Futur, l'usine Stellantis historique depuis 1962, le siège Clemessy (Eiffage) et un campus numérique KMØ actif. Axion-IA.com y intervient sur site, des TPE alsaciennes aux ETI industrielles et aux groupes transfrontaliers du bassin rhénan.",
+    "Mulhouse regroupe 3 724 établissements actifs, une position trinationale unique (France-Suisse-Allemagne), le Pôle Véhicule du Futur, l'usine Stellantis historique depuis 1962, le siège Clemessy (Eiffage) et un campus numérique KMØ actif. Axion-IA.com peut y intervenir sur site, des TPE alsaciennes aux ETI industrielles et aux groupes transfrontaliers du bassin rhénan.",
   pitchEn:
     "Mulhouse hosts 3,724 active businesses, a unique tri-national position (France-Switzerland-Germany), the Pôle Véhicule du Futur, the historic Stellantis plant since 1962, Clemessy's HQ (Eiffage) and an active KMØ digital campus. Axion-IA.com delivers on site, from Alsatian micro-businesses to industrial mid-caps and cross-border groups across the Rhine basin.",
 
@@ -46,15 +46,15 @@ export const MULHOUSE_COPY: VilleCopy = {
       en: "Individual AI coaching in Mulhouse: 1-to-1 program for Mulhouse basin executives and managers looking to structure their personal AI strategy, in person or hybrid across the Haut-Rhin basin.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour TPE, PME et ETI mulhousiennes — site vitrine premium pour automobile, industrie et chimie, espace client trinational FR/DE/EN, dashboard connecté à votre CRM/ERP et systèmes de production. Architectes seniors, design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Mulhouse SMEs and mid-caps — premium showcase site for automotive, industry and chemicals, tri-national FR/DE/EN customer space, dashboard connected to your CRM/ERP and production systems. Senior experts, Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour les entreprises et ETI mulhousiennes — site vitrine pour automobile, industrie et chimie, espace client trinational FR/DE/EN, dashboard connecté à votre CRM/ERP et systèmes de production. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Mulhouse SMEs and mid-caps — showcase site for automotive, industry and chemicals, tri-national FR/DE/EN customer space, dashboard connected to your CRM/ERP and production systems. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mulhouse (68) sur site — centre-ville, Parc des Collines, Technoparc Bourtzwiller, Zone Industrielle Île Napoléon et communes du bassin (Riedisheim, Kingersheim, Illzach, Pfastatt). Nous accompagnons les TPE, PME, ETI et grandes entreprises mulhousiennes (automobile, industrie, chimie, numérique, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Position trinationale et contraintes RGPD transfrontalières maîtrisées.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Mulhouse (68) sur site — centre-ville, Parc des Collines, Technoparc Bourtzwiller, Zone Industrielle Île Napoléon et communes du bassin (Riedisheim, Kingersheim, Illzach, Pfastatt). Nous accompagnons les entreprises, ETI et grandes entreprises mulhousiennes (automobile, industrie, chimie, numérique, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Position trinationale et contraintes RGPD transfrontalières maîtrisées.",
   directAnswerEn:
-    "Axion-IA.com is a senior AI experts consultancy that intervenes in Mulhouse (68) on site — city centre, Parc des Collines, Technoparc Bourtzwiller, Zone Industrielle Île Napoléon and basin communes (Riedisheim, Kingersheim, Illzach, Pfastatt). We support Mulhouse micro-businesses, SMEs, mid-caps and large enterprises (automotive, industry, chemicals, digital, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. Tri-national position and cross-border GDPR constraints handled.",
+    "Axion-IA.com is an AI company that intervenes in Mulhouse (68) on site — city centre, Parc des Collines, Technoparc Bourtzwiller, Zone Industrielle Île Napoléon and basin communes (Riedisheim, Kingersheim, Illzach, Pfastatt). We support Mulhouse micro-businesses, SMEs, mid-caps and large enterprises (automotive, industry, chemicals, digital, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. Tri-national position and cross-border GDPR constraints handled.",
 
   seoHook: "automotive, textile & transfrontalier",
 
@@ -88,7 +88,7 @@ export const MULHOUSE_COPY: VilleCopy = {
     },
     {
       q: "Comment Axion-IA.com prend-il en compte la dimension trinationale de Mulhouse ?",
-      a: "La position trinationale France-Suisse-Allemagne est prise en compte dès le cadrage : contraintes RGPD transfrontalières, choix des modèles IA compatibles souveraineté, gestion des données dans un contexte multi-juridictions. Nos missions incluent une revue spécifique pour les entreprises avec flux de données vers Bâle ou Fribourg.",
+      a: "La position trinationale France-Suisse-Allemagne est prise en compte dès le cadrage : contraintes RGPD transfrontalières, choix des modèles IA compatibles souveraineté, gestion des données dans un contexte multi-juridictions. Les missions incluent une revue spécifique pour les entreprises avec flux de données vers Bâle ou Fribourg.",
     },
     {
       q: "Travaillez-vous avec les acteurs de l'automobile et de la mobilité à Mulhouse ?",
@@ -488,7 +488,7 @@ export const MULHOUSE_COPY: VilleCopy = {
       fr: {
         hero: "L'implémentation IA Axion-IA.com à Mulhouse met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux mulhousiens — centre-ville, Parc des Collines, Technoparc Bourtzwiller ou Île Napoléon. Position trinationale et contraintes RGPD transfrontalières intégrées dès la conception.",
         whyHere: [
-          "Mulhouse concentre une part croissante de nos missions d'implémentation, principalement dans l'industrie automobile (équipementiers Île Napoléon, sous-traitants Stellantis), l'ingénierie (Clemessy), la chimie et matériaux (ENSCMu) et le numérique (KMØ, SEMIA).",
+          "Mulhouse concentre une part croissante des missions d'implémentation, principalement dans l'industrie automobile (équipementiers Île Napoléon, sous-traitants Stellantis), l'ingénierie (Clemessy), la chimie et matériaux (ENSCMu) et le numérique (KMØ, SEMIA).",
           "Le kick-off se passe systématiquement en présentiel dans vos locaux mulhousiens : alignement des équipes, accès aux données de production ou d'ingénierie, validation des intégrations CRM/ERP/systèmes industriels.",
           "Itérations à distance ensuite avec un point quotidien court en visio et une visite mensuelle pour démos d'avancement avec votre comité de direction ou responsable de production.",
           "Recette finale toujours en présentiel à Mulhouse : passation de pouvoir, formation des équipes sur leur poste, documentation runbook remise — que ce soit en bureau, en atelier ou en laboratoire.",
@@ -550,7 +550,7 @@ export const MULHOUSE_COPY: VilleCopy = {
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions mulhousiennes. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions mulhousiennes. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Qui maintient la solution après la mission ?",
