@@ -109,6 +109,21 @@ describe("suivi des gardes, onglet « En cours » [L7]", () => {
     expect((await lireSuiviEnCours(NOW, db)).lignes).toHaveLength(0);
   });
 
+  it("« Nous essayons aussi » : une demande déjà appelée par nous (rappelAxionAt) n'y figure plus", async () => {
+    const essai = {
+      rappelPersonneAt: paris("2026-12-17T10:00"),
+      rappelPersonneIssue: "message_laisse",
+      secondEssaiIssue: "pas_joint",
+    };
+    const { db } = base([
+      demande("essai-ouvert", essai),
+      demande("essai-appelee", { ...essai, rappelAxionAt: paris("2026-12-17T13:30") }),
+    ]);
+    const r = await lireSuiviEnCours(NOW, db);
+    expect(r.lignes.map((l) => l.id)).toEqual(["essai-ouvert"]);
+    expect(r.compteurs.essayons).toBe(1);
+  });
+
   it("pas de N+1 : une requête par table, quel que soit le nombre de demandes", async () => {
     const lignes = Array.from({ length: 40 }, (_, i) =>
       demande(`d${i}`, { gardeJusquAt: paris("2026-12-17T18:00"), memberId: `m${i % 3}` }),

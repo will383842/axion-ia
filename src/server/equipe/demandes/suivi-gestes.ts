@@ -13,6 +13,7 @@ import { z } from "zod";
 
 import { cloreReservationSansDroit } from "@/features/apporteurs-reseau/reservation-presentation";
 import { prisma } from "@/lib/prisma";
+import type { Prisma } from "../../../../prisma/generated/client";
 import { estSuperAdmin } from "@/server/auth/habilitations";
 import { exigerAdministrateur, type AdministrateurEquipe } from "@/server/equipe-garde";
 import {
@@ -81,14 +82,36 @@ async function superAdminOuRefus(): Promise<
   return { admin };
 }
 
+type Tx = Prisma.TransactionClient;
+
+/** Refus décidé DANS la transaction : il l'annule, et son message part tel quel à l'écran. */
+class RefusGeste extends Error {
+  constructor(readonly erreur: string) {
+    super(erreur);
+  }
+}
+
+/**
+ * Tout ce qu'un geste écrit (état, réservation, blocage, journal) part dans UNE transaction : si une étape échoue,
+ * y compris le journal, rien n'est écrit et le geste peut être rejoué.
+ */
+async function enTransaction<T>(f: (tx: Tx) => Promise<T>): Promise<T> {
+  return prisma.$transaction(async (tx) => f(tx));
+}
+
 async function tracer(
+  tx: Tx,
   memberId: string | null,
   action: string,
   actor: string,
   details: Record<string, string | boolean | number>,
 ) {
-  // Pas de rattrapage : si le journal ne s'écrit pas, le geste échoue (une ligne par geste super administrateur).
-  await prisma.teamMemberEvent.create({ data: { memberId, action, actor, details } });
+  // Pas de rattrapage : si le journal ne s'écrit pas, la transaction est annulée (une ligne par geste).
+  await tx.teamMemberEvent.create({ data: { memberId, action, actor, details } });
+}
+
+function refusEnResultat(e: unknown, parDefaut: string): ResultatSuivi {
+  return { ok: false, erreur: e instanceof RefusGeste ? e.erreur : parDefaut };
 }
 
 const MESSAGES_REFUS: Record<string, string> = {
@@ -128,26 +151,30 @@ export async function derogerDemande(
         erreur: `Le délai de ${DELAI_DEROGATION_JOURS} jours après la reprise est passé.`,
       };
     }
-    const r = await changerEtatGarde(id.data, "RESERVEE", {
-      derogationAt: maintenant,
-      derogationPar: g.admin.userId,
-      derogationMotif: m.motif,
-    });
-    if (!r.ok) return { ok: false, erreur: MESSAGES_REFUS[r.motif] ?? "Geste refusé." };
-    const levee = await leverBlocage(id.data, g.admin.userId, m.motif, maintenant);
-    const blocageRestant = levee
-      ? 0
-      : await prisma.apporteurBlocageDeclaration.count({
-          where: { demandeId: id.data, leveAt: null },
-        });
-    const d = await prisma.teamMemberDemande.findUnique({
-      where: { id: id.data },
-      select: { memberId: true },
-    });
-    await tracer(d?.memberId ?? null, "demande.derogation", g.admin.userId, {
-      demandeId: id.data,
-      motif: m.motif,
-      blocageLeve: levee,
+    const blocageRestant = await enTransaction(async (tx) => {
+      const r = await changerEtatGarde(
+        id.data,
+        "RESERVEE",
+        { derogationAt: maintenant, derogationPar: g.admin.userId, derogationMotif: m.motif },
+        tx,
+      );
+      if (!r.ok) throw new RefusGeste(MESSAGES_REFUS[r.motif] ?? "Geste refusé.");
+      const levee = await leverBlocage(id.data, g.admin.userId, m.motif, maintenant, tx);
+      const restant = levee
+        ? 0
+        : await tx.apporteurBlocageDeclaration.count({
+            where: { demandeId: id.data, leveAt: null },
+          });
+      const d = await tx.teamMemberDemande.findUnique({
+        where: { id: id.data },
+        select: { memberId: true },
+      });
+      await tracer(tx, d?.memberId ?? null, "demande.derogation", g.admin.userId, {
+        demandeId: id.data,
+        motif: m.motif,
+        blocageLeve: levee,
+      });
+      return restant;
     });
     rafraichir();
     if (blocageRestant > 0) {
@@ -158,8 +185,8 @@ export async function derogerDemande(
       };
     }
     return { ok: true, message: "Dérogation accordée : la demande est de nouveau réservée." };
-  } catch {
-    return { ok: false, erreur: "La dérogation n'a pas pu être écrite." };
+  } catch (e) {
+    return refusEnResultat(e, "La dérogation n'a pas pu être écrite.");
   }
 }
 
@@ -182,25 +209,32 @@ export async function rienASignalerDemande(
       return { ok: false, erreur: MESSAGES_REFUS["transition_interdite"]! };
     }
     const avant = etatGardeDepuisLigne({ ...l, verification: null });
-    const r = await changerEtatGarde(id.data, avant, {
-      verification: "rien_a_signaler",
-      verificationAt: maintenant,
-      verificationPar: g.admin.userId,
-    });
-    if (!r.ok) return { ok: false, erreur: MESSAGES_REFUS[r.motif] ?? "Geste refusé." };
-    const d = await prisma.teamMemberDemande.findUnique({
-      where: { id: id.data },
-      select: { memberId: true },
-    });
-    await tracer(d?.memberId ?? null, "demande.verification", g.admin.userId, {
-      demandeId: id.data,
-      verification: "rien_a_signaler",
-      motif: m.motif,
+    await enTransaction(async (tx) => {
+      const r = await changerEtatGarde(
+        id.data,
+        avant,
+        {
+          verification: "rien_a_signaler",
+          verificationAt: maintenant,
+          verificationPar: g.admin.userId,
+        },
+        tx,
+      );
+      if (!r.ok) throw new RefusGeste(MESSAGES_REFUS[r.motif] ?? "Geste refusé.");
+      const d = await tx.teamMemberDemande.findUnique({
+        where: { id: id.data },
+        select: { memberId: true },
+      });
+      await tracer(tx, d?.memberId ?? null, "demande.verification", g.admin.userId, {
+        demandeId: id.data,
+        verification: "rien_a_signaler",
+        motif: m.motif,
+      });
     });
     rafraichir();
     return { ok: true, message: "Noté : rien à signaler. La demande est de nouveau réservée." };
-  } catch {
-    return { ok: false, erreur: "Le geste n'a pas pu être écrit." };
+  } catch (e) {
+    return refusEnResultat(e, "Le geste n'a pas pu être écrit.");
   }
 }
 
@@ -232,47 +266,82 @@ export async function fausseDeclarationDemande(
       },
     });
     if (!d) return { ok: false, erreur: MESSAGES_REFUS["introuvable"]! };
-    const r = await changerEtatGarde(id.data, "ANNULEE", {
-      verification: "fausse_declaration",
-      verificationAt: maintenant,
-      verificationPar: g.admin.userId,
-    });
-    if (!r.ok) return { ok: false, erreur: MESSAGES_REFUS[r.motif] ?? "Geste refusé." };
-    if (d.presentationId) {
-      // La réservation est ramenée avant la réception : aucune commande couverte, donc aucune commission.
-      await cloreReservationSansDroit(d.presentationId, d.creeAt);
-      await prisma.presentationEntreprise.updateMany({
-        where: { id: d.presentationId, statut: "reservee" },
-        data: { statut: "terminee" },
-      });
-    }
+    const presentation = d.presentationId
+      ? await prisma.presentationEntreprise.findUnique({
+          where: { id: d.presentationId },
+          select: { recueAt: true, statut: true, confirmeeAt: true },
+        })
+      : null;
     const reservation = d.presentationId
       ? await prisma.presentationReservation.findFirst({
           where: { presentationId: d.presentationId },
           select: { rendezVousPrisAt: true, valideeAt: true },
         })
       : null;
-    const longue = !!(reservation?.rendezVousPrisAt || reservation?.valideeAt);
-    const jours = longue ? JOURS_BLOCAGE_FAUSSE_DECLARATION_LONG : JOURS_BLOCAGE_FAUSSE_DECLARATION;
-    let blocage = false;
-    if (d.apporteurId) {
-      const b = await creerBlocage({
-        apporteurId: d.apporteurId,
-        siren: d.siren,
-        empreinteEmail: d.affectationEmpreinteEmail,
-        demandeId: id.data,
-        motif: "fausse_declaration",
-        debutAt: maintenant,
-        finAt: new Date(maintenant.getTime() + jours * 86_400_000),
-      });
-      blocage = b.ok;
+    // Réservation VALIDÉE : la présentation est confirmée et protégée (`protegeeJusquAt`), la commission resterait
+    // due. Annuler ne la couperait pas : on refuse, avant toute écriture (la résiliation est le seul chemin).
+    if (
+      reservation?.valideeAt ||
+      presentation?.statut === "confirmee" ||
+      presentation?.confirmeeAt
+    ) {
+      return {
+        ok: false,
+        erreur:
+          "Cette réservation est déjà validée : l'annuler ne couperait pas la commission. Passez par la résiliation.",
+      };
     }
-    await tracer(d.memberId, "demande.verification", g.admin.userId, {
-      demandeId: id.data,
-      verification: "fausse_declaration",
-      blocage,
-      jours,
-      motif: m.motif,
+    const longue = !!reservation?.rendezVousPrisAt;
+    const jours = longue ? JOURS_BLOCAGE_FAUSSE_DECLARATION_LONG : JOURS_BLOCAGE_FAUSSE_DECLARATION;
+    const blocage = await enTransaction(async (tx) => {
+      const r = await changerEtatGarde(
+        id.data,
+        "ANNULEE",
+        {
+          verification: "fausse_declaration",
+          verificationAt: maintenant,
+          verificationPar: g.admin.userId,
+        },
+        tx,
+      );
+      if (!r.ok) throw new RefusGeste(MESSAGES_REFUS[r.motif] ?? "Geste refusé.");
+      if (d.presentationId) {
+        // La réservation est ramenée avant la réception de la présentation : aucune commande couverte, aucune commission.
+        await cloreReservationSansDroit(d.presentationId, presentation?.recueAt ?? d.creeAt, tx);
+        await tx.presentationEntreprise.updateMany({
+          where: { id: d.presentationId, statut: "reservee" },
+          data: { statut: "terminee" },
+        });
+      }
+      let pose = false;
+      if (d.apporteurId && (d.siren?.trim() || d.affectationEmpreinteEmail?.trim())) {
+        const b = await creerBlocage(
+          {
+            apporteurId: d.apporteurId,
+            siren: d.siren,
+            empreinteEmail: d.affectationEmpreinteEmail,
+            demandeId: id.data,
+            motif: "fausse_declaration",
+            debutAt: maintenant,
+            finAt: new Date(maintenant.getTime() + jours * 86_400_000),
+          },
+          tx,
+        );
+        if (!b.ok) {
+          throw new RefusGeste(
+            "Le blocage n'a pas pu être posé (données invalides ou table indisponible) : rien n'a été écrit.",
+          );
+        }
+        pose = true;
+      }
+      await tracer(tx, d.memberId, "demande.verification", g.admin.userId, {
+        demandeId: id.data,
+        verification: "fausse_declaration",
+        blocage: pose,
+        jours,
+        motif: m.motif,
+      });
+      return pose;
     });
     rafraichir();
     return {
@@ -281,8 +350,8 @@ export async function fausseDeclarationDemande(
         ? `Réservation annulée. L'entreprise est bloquée pour ${longue ? "6 mois" : "60 jours"}.`
         : "Réservation annulée. Aucun blocage posé (entreprise sans SIREN ni empreinte).",
     };
-  } catch {
-    return { ok: false, erreur: "Le geste n'a pas pu être écrit." };
+  } catch (e) {
+    return refusEnResultat(e, "Le geste n'a pas pu être écrit.");
   }
 }
 
@@ -299,19 +368,21 @@ export async function leverBlocageDemande(
   if (!id.success) return { ok: false, erreur: "Demande illisible." };
   if (!m.ok) return m;
   try {
-    const levee = await leverBlocage(id.data, g.admin.userId, m.motif, maintenant);
-    if (!levee) return { ok: false, erreur: "Aucun blocage en vigueur pour cette demande." };
-    const d = await prisma.teamMemberDemande.findUnique({
-      where: { id: id.data },
-      select: { memberId: true },
-    });
-    await tracer(d?.memberId ?? null, "demande.blocage_leve", g.admin.userId, {
-      demandeId: id.data,
-      motif: m.motif,
+    await enTransaction(async (tx) => {
+      const levee = await leverBlocage(id.data, g.admin.userId, m.motif, maintenant, tx);
+      if (!levee) throw new RefusGeste("Aucun blocage en vigueur pour cette demande.");
+      const d = await tx.teamMemberDemande.findUnique({
+        where: { id: id.data },
+        select: { memberId: true },
+      });
+      await tracer(tx, d?.memberId ?? null, "demande.blocage_leve", g.admin.userId, {
+        demandeId: id.data,
+        motif: m.motif,
+      });
     });
     rafraichir();
     return { ok: true, message: "Blocage levé." };
-  } catch {
-    return { ok: false, erreur: "Le blocage n'a pas pu être levé." };
+  } catch (e) {
+    return refusEnResultat(e, "Le blocage n'a pas pu être levé.");
   }
 }

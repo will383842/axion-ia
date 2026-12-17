@@ -16,6 +16,8 @@ const h = vi.hoisted(() => ({
   reservation: vi.fn(),
   clore: vi.fn(),
   blocages: vi.fn(),
+  presFind: vi.fn(),
+  ecrits: [] as string[],
 }));
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -37,15 +39,30 @@ vi.mock("@/server/equipe/demandes/garde-repository", async (orig) => ({
   leverBlocage: h.lever,
   creerBlocage: h.creer,
 }));
-vi.mock("@/lib/prisma", () => ({
-  prisma: {
+vi.mock("@/lib/prisma", () => {
+  const base = {
     teamMemberDemande: { findUnique: h.demande },
     teamMemberEvent: { create: h.event },
-    presentationEntreprise: { updateMany: h.presentation },
+    presentationEntreprise: { updateMany: h.presentation, findUnique: h.presFind },
     presentationReservation: { findFirst: h.reservation },
     apporteurBlocageDeclaration: { count: h.blocages },
-  },
-}));
+  };
+  return {
+    prisma: {
+      ...base,
+      // Simule la transaction : les écritures faites dans `f` ne comptent (`h.valides`) que si `f` aboutit.
+      $transaction: async (f: (tx: typeof base) => Promise<unknown>) => {
+        const avant = h.ecrits.length;
+        try {
+          return await f(base);
+        } catch (e) {
+          h.ecrits.length = avant; // annulation
+          throw e;
+        }
+      },
+    },
+  };
+});
 vi.mock("@/features/apporteurs-reseau/reservation-presentation", () => ({
   cloreReservationSansDroit: h.clore,
 }));
@@ -91,6 +108,12 @@ beforeEach(() => {
   });
   h.reservation.mockResolvedValue(null);
   h.blocages.mockResolvedValue(0);
+  h.presFind.mockResolvedValue({
+    recueAt: new Date("2026-12-10T08:00:00.000Z"),
+    statut: "reservee",
+    confirmeeAt: null,
+  });
+  h.ecrits.length = 0;
 });
 
 describe("gestes super admin du suivi des gardes [L7]", () => {
@@ -124,12 +147,13 @@ describe("gestes super admin du suivi des gardes [L7]", () => {
   it("dérogation : change l'état, lève le blocage, journalise sans nom", async () => {
     const r = await derogerDemande(ID, MOTIF, NOW);
     expect(r.ok).toBe(true);
-    expect(h.changer).toHaveBeenCalledWith(ID, "RESERVEE", {
-      derogationAt: NOW,
-      derogationPar: "adm-1",
-      derogationMotif: MOTIF,
-    });
-    expect(h.lever).toHaveBeenCalledWith(ID, "adm-1", MOTIF, NOW);
+    expect(h.changer).toHaveBeenCalledWith(
+      ID,
+      "RESERVEE",
+      { derogationAt: NOW, derogationPar: "adm-1", derogationMotif: MOTIF },
+      expect.anything(),
+    );
+    expect(h.lever).toHaveBeenCalledWith(ID, "adm-1", MOTIF, NOW, expect.anything());
     expect(h.event.mock.calls[0]![0].data).toMatchObject({
       action: "demande.derogation",
       actor: "adm-1",
@@ -165,6 +189,7 @@ describe("gestes super admin du suivi des gardes [L7]", () => {
       ID,
       "RESERVEE",
       expect.objectContaining({ verification: "rien_a_signaler", verificationPar: "adm-1" }),
+      expect.anything(),
     );
   });
 
@@ -182,8 +207,13 @@ describe("gestes super admin du suivi des gardes [L7]", () => {
       expect.objectContaining({
         verification: "fausse_declaration",
       }),
+      expect.anything(),
     );
-    expect(h.clore).toHaveBeenCalledWith("p1", new Date("2026-12-10T08:00:00.000Z"));
+    expect(h.clore).toHaveBeenCalledWith(
+      "p1",
+      new Date("2026-12-10T08:00:00.000Z"),
+      expect.anything(),
+    );
     expect(h.presentation).toHaveBeenCalledWith({
       where: { id: "p1", statut: "reservee" },
       data: { statut: "terminee" },
@@ -194,6 +224,7 @@ describe("gestes super admin du suivi des gardes [L7]", () => {
         debutAt: NOW,
         finAt: new Date(NOW.getTime() + 60 * 86_400_000),
       }),
+      expect.anything(),
     );
   });
 
@@ -202,6 +233,7 @@ describe("gestes super admin du suivi des gardes [L7]", () => {
     await fausseDeclarationDemande(ID, MOTIF, NOW);
     expect(h.creer).toHaveBeenCalledWith(
       expect.objectContaining({ finAt: new Date(NOW.getTime() + 183 * 86_400_000) }),
+      expect.anything(),
     );
   });
 
@@ -216,6 +248,105 @@ describe("gestes super admin du suivi des gardes [L7]", () => {
   it("journal en échec : le geste échoue", async () => {
     h.event.mockRejectedValueOnce(new Error("db"));
     expect((await leverBlocageDemande(ID, MOTIF, NOW)).ok).toBe(false);
+  });
+
+  it("fausse déclaration : le journal échoue = RIEN n'est écrit (une seule transaction)", async () => {
+    h.changer.mockImplementation(async () => {
+      h.ecrits.push("etat");
+      return { ok: true, etat: "ANNULEE" };
+    });
+    h.clore.mockImplementation(async () => void h.ecrits.push("reservation"));
+    h.presentation.mockImplementation(async () => void h.ecrits.push("presentation"));
+    h.creer.mockImplementation(async () => {
+      h.ecrits.push("blocage");
+      return { ok: true, cree: true };
+    });
+    h.event.mockRejectedValueOnce(new Error("db"));
+    const r = await fausseDeclarationDemande(ID, MOTIF, NOW);
+    expect(r.ok).toBe(false);
+    expect(h.ecrits).toEqual([]);
+    // Rejouable : la deuxième fois, tout passe.
+    h.event.mockResolvedValue({});
+    expect((await fausseDeclarationDemande(ID, MOTIF, NOW)).ok).toBe(true);
+    expect(h.ecrits).toEqual(["etat", "reservation", "presentation", "blocage"]);
+  });
+
+  it.each([
+    ["dérogation", () => derogerDemande(ID, MOTIF, NOW)],
+    ["rien à signaler", () => rienASignalerDemande(ID, MOTIF, NOW)],
+    ["lever le blocage", () => leverBlocageDemande(ID, MOTIF, NOW)],
+  ] as const)("%s : le journal échoue = rien n'est écrit", async (_n, geste) => {
+    h.lire.mockResolvedValue({
+      etat: "A_VERIFIER",
+      regime: "garde_v3",
+      rappelPersonneAt: NOW,
+      rappelPersonneIssue: "joint",
+      verification: "a_verifier",
+      repriseAt: NOW,
+    });
+    h.changer.mockImplementation(async () => {
+      h.ecrits.push("etat");
+      return { ok: true, etat: "RESERVEE" };
+    });
+    h.lever.mockImplementation(async () => {
+      h.ecrits.push("blocage");
+      return true;
+    });
+    h.event.mockRejectedValueOnce(new Error("db"));
+    expect((await geste()).ok).toBe(false);
+    expect(h.ecrits).toEqual([]);
+  });
+
+  it("fausse déclaration : réservation validée = refusée, rien n'est écrit", async () => {
+    h.reservation.mockResolvedValue({ rendezVousPrisAt: NOW, valideeAt: NOW });
+    const r = await fausseDeclarationDemande(ID, MOTIF, NOW);
+    expect(r.ok).toBe(false);
+    expect(r.ok === false && r.erreur).toMatch(/validée/);
+    expect(h.changer).not.toHaveBeenCalled();
+    expect(h.clore).not.toHaveBeenCalled();
+    expect(h.creer).not.toHaveBeenCalled();
+    expect(h.event).not.toHaveBeenCalled();
+  });
+
+  it("fausse déclaration : présentation confirmée = refusée", async () => {
+    h.presFind.mockResolvedValue({ recueAt: NOW, statut: "confirmee", confirmeeAt: NOW });
+    expect((await fausseDeclarationDemande(ID, MOTIF, NOW)).ok).toBe(false);
+    expect(h.changer).not.toHaveBeenCalled();
+  });
+
+  it("fausse déclaration : la borne est la réception de la PRÉSENTATION", async () => {
+    await fausseDeclarationDemande(ID, MOTIF, NOW);
+    expect(h.clore.mock.calls[0]![1]).toEqual(new Date("2026-12-10T08:00:00.000Z"));
+    h.clore.mockClear();
+    h.presFind.mockResolvedValue({
+      recueAt: new Date("2026-12-11T09:00:00.000Z"),
+      statut: "reservee",
+      confirmeeAt: null,
+    });
+    await fausseDeclarationDemande(ID, MOTIF, NOW);
+    expect(h.clore.mock.calls[0]![1]).toEqual(new Date("2026-12-11T09:00:00.000Z"));
+  });
+
+  it("fausse déclaration : échec du blocage = message distinct, rien d'écrit", async () => {
+    h.creer.mockResolvedValue({ ok: false, motif: "indisponible" });
+    const r = await fausseDeclarationDemande(ID, MOTIF, NOW);
+    expect(r.ok).toBe(false);
+    expect(r.ok === false && r.erreur).not.toMatch(/sans SIREN/);
+    expect(h.event).not.toHaveBeenCalled();
+  });
+
+  it("fausse déclaration : sans SIREN ni empreinte, annulée sans blocage", async () => {
+    h.demande.mockResolvedValue({
+      memberId: "m1",
+      apporteurId: "a1",
+      siren: null,
+      affectationEmpreinteEmail: null,
+      presentationId: "p1",
+      creeAt: NOW,
+    });
+    const r = await fausseDeclarationDemande(ID, MOTIF, NOW);
+    expect(r.ok).toBe(true);
+    expect(h.creer).not.toHaveBeenCalled();
   });
 
   it("fausse déclaration : si l'état a bougé, rien n'est annulé", async () => {
