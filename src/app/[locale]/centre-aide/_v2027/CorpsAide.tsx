@@ -173,7 +173,7 @@ export function CorpsHubAide2027({ articles }: { articles: ReadonlyArray<Article
             ))}
           </ul>
           <p className="ai-nonc">
-            Question non couverte ? <Lien href="/contact">Contactez-nous</Lien>.
+            Une question ? <Lien href="/contact">Nous écrire</Lien>.
           </p>
         </div>
       </section>
@@ -237,7 +237,7 @@ export function CorpsThemeAide2027({
             <Titre id="ai-h1" niveau={1} texte={{ avant: "Catégorie ", accent: nom }} />
             <p className="ai-intro" data-aeo="category-desc" data-en-bref>
               {n} article{n > 1 ? "s" : ""} d&apos;aide dans cette catégorie. Réponses courtes,
-              sources vérifiées, mise à jour régulière.
+              sources vérifiées.
             </p>
             <p className="ai-act">
               <Link className="p27-btn" href="/fr/centre-aide" prefetch={false}>
@@ -270,7 +270,7 @@ export function CorpsThemeAide2027({
               </li>
             ))}
             <li>
-              <Lien href="/contact">Poser une question</Lien>
+              <Lien href="/contact">Nous écrire</Lien>
             </li>
           </ul>
         </div>
@@ -328,7 +328,6 @@ export function CorpsArticleAide2027({
           <ul className="ai-pastilles">
             <li>Lecture {a.lectureMin} min</li>
             <li>Réponse courte</li>
-            <li>Mise à jour trimestrielle</li>
           </ul>
         </div>
       </section>
@@ -364,7 +363,7 @@ export function CorpsArticleAide2027({
               <Lien href="/transparence">Transparence sur l&apos;IA</Lien>
             </li>
             <li>
-              <Lien href="/contact">Poser une question</Lien>
+              <Lien href="/contact">Nous écrire</Lien>
             </li>
           </ul>
         </div>

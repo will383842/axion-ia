@@ -222,7 +222,7 @@ export function CorpsLegal2027({
       {avant ? <div className="p27-in l-avant">{avant}</div> : null}
 
       <section className="l-corps" aria-label={isFr ? "Texte" : "Text"}>
-        <div className={`p27-in${sommaire ? "l-2c" : "l-1c"}`}>
+        <div className={`p27-in ${sommaire ? "l-2c" : "l-1c"}`}>
           {sommaire ? (
             <aside className="l-toc">
               <details open>
@@ -281,7 +281,7 @@ export function CorpsLegal2027({
                 : "Our team answers any request about our terms, your data or our legal commitments."}
             </p>
             <Link className="p27-btn" href="/fr/contact" prefetch={false}>
-              {isFr ? "Nous contacter" : "Contact us"}
+              {isFr ? "Nous écrire" : "Contact us"}
             </Link>
           </div>
           {relatedLinks && relatedLinks.length > 0 ? (
