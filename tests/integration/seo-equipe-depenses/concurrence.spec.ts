@@ -71,13 +71,13 @@ describe("concurrence sur le vrai Postgres", () => {
           semaine: "2026-S50",
           mode: "secours",
           compte: "B",
-          demandeUsd: 5,
+          demandeUsd: 6,
           runId: "meme-run",
           plafonds: { ...LARGE, passage: 18 },
         }),
       ),
     );
-    expect(r.filter((x) => x.ok)).toHaveLength(3); // pleine, pleine, partielle (le reste dépasse le minimum utile)
+    expect(r.filter((x) => x.ok)).toHaveLength(3); // trois pleines (6 = minimum utile)
     expect(await sommeComptee()).toBe(18);
   }, 60_000);
 
