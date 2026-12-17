@@ -51,6 +51,12 @@ vi.mock("next/link", () => ({
   ),
 }));
 
+// Lot DS-24 : composant serveur ASYNCHRONE (lit la base) ; `renderToStaticMarkup` ne sait pas
+// suspendre. Il rend `null` interrupteur éteint, et le tiroir est couvert par
+// `fiche/__tests__/tiroir-pourquoi-montant.spec.tsx` : ici on le remplace par `null`.
+vi.mock("@/components/admin/apporteurs/v10/fiche/PourquoiMontantDeLaCommission", () => ({
+  PourquoiMontantDeLaCommission: () => null,
+}));
 vi.mock("@/components/admin/apporteurs/fiche/BlocsFiche", () => ({
   EnvoiLienDossier: () => <span>[[EnvoiLienDossier]]</span>,
   ParrainEtNote: () => <span>[[ParrainEtNote]]</span>,
