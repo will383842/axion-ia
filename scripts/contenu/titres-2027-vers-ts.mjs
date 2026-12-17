@@ -69,6 +69,9 @@ export function pageExiste(chemin) {
     const t = fs.readFileSync(path.join(racine, "src/content/automatisations.ts"), "utf8");
     return t.includes(`pathFr: "/implementation/par-fonction/${reste[1]}"`);
   }
+  // Glossaire : la vraie source des routes est listGlossaryTermSlugs() (src/content/glossary-extension.ts, TypeScript,
+  // non importable depuis ce .mjs sans transpilation). On lit donc les mêmes fiches (glossaire-reference/*.ts) qui
+  // l'alimentent ; titres-2027.spec.ts rejoue le contrôle sur la vraie liste via listGlossaryTermSlugs.
   if (tete === "glossaire" && reste.length === 1) {
     const dossier = path.join(racine, "src/content/glossaire-reference");
     return fs
@@ -112,7 +115,8 @@ export function construire(texteCsv) {
     if (!Number.isInteger(n) || n < 1 || ordres.has(n)) throw new Error(`${id} : ordre invalide`);
     ordres.add(n);
     if (!motCle.trim()) throw new Error(`${id} : motCle vide`);
-    if (motCle.trim() === titre.trim()) throw new Error(`${id} : motCle identique au titre`);
+    if (motCle.trim().toLowerCase() === titre.trim().toLowerCase())
+      throw new Error(`${id} : motCle identique au titre`);
     if (secteur && !secteurs.has(secteur))
       throw new Error(`${id} : secteur inconnu « ${secteur} »`);
     if (!angle.trim()) throw new Error(`${id} : angle vide`);

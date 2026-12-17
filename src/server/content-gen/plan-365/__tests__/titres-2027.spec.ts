@@ -1,7 +1,11 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { construire, pageExiste } from "../../../../../scripts/contenu/titres-2027-vers-ts.mjs";
+import { listGlossaryTermSlugs } from "../../../../content/glossary-extension";
+import { slugify } from "../../../../lib/slug";
+import { cleIntention } from "../../porte-qualite/intentions-registre";
 import { PLAN_365 } from "../donnees";
 import { PLAN_COMPLET } from "../plan-complet";
 import {
@@ -44,6 +48,30 @@ describe("liste prioritaire 2027 — données de cadrage (lot 5)", () => {
     }
   });
 
+  it("motCle : aucune collision sur cleIntention ni sur slugify (567 sujets)", () => {
+    for (const [nom, cle] of [
+      ["cleIntention", (m: string) => cleIntention(m)],
+      ["slugify", (m: string) => slugify(m)],
+    ] as const) {
+      const vus = new Map<string, string>();
+      for (const s of PLAN_COMPLET) {
+        const k = cle(s.motCle);
+        expect(k.length, `${s.id} : clé ${nom} vide`).toBeGreaterThan(0);
+        expect(vus.has(k), `${s.id} et ${vus.get(k)} : même ${nom} « ${k} »`).toBe(false);
+        vus.set(k, s.id);
+      }
+    }
+  });
+
+  it("liens glossaire : le slug existe dans listGlossaryTermSlugs()", () => {
+    const termes = new Set(listGlossaryTermSlugs());
+    for (const s of sujets)
+      for (const l of s.liensInternes ?? []) {
+        const m = /^\/fr\/glossaire\/([^/]+)$/.exec(l);
+        if (m) expect(termes.has(m[1]!), `${s.id} : ${l}`).toBe(true);
+      }
+  });
+
   it("secteur : un slug de src/content/sectors.ts, ou vide (transversal)", () => {
     for (const s of sujets) {
       if (s.secteurSlug !== null) expect(SECTEURS.has(s.secteurSlug), s.id).toBe(true);
@@ -71,9 +99,16 @@ describe("liste prioritaire 2027 — données de cadrage (lot 5)", () => {
       const a = s.angle ?? "";
       expect(a.trim().length, s.id).toBeGreaterThan(20);
       expect(a, s.id).not.toMatch(/(?<![\p{L}])(tu|ton|ta|tes|toi)(?![\p{L}])/iu);
-      if (s.id === "C496" || s.id === "C497") continue; // dit « ne jamais … taux de réussite » : contrôlé ci-dessous
-      expect(a, s.id).not.toMatch(promesse);
-      expect(a, s.id).not.toMatch(/\bgagn\w+/i);
+      // C496/C497 disent « ne jamais … gagner / taux de réussite » : seules ces deux expressions sont tolérées chez eux
+      const exceptions = s.id === "C496" || s.id === "C497";
+      const apresException = exceptions
+        ? a.replace(
+            /ne jamais présenter l'IA comme un moyen de gagner ni citer un taux de réussite/i,
+            "",
+          )
+        : a;
+      expect(apresException, s.id).not.toMatch(promesse);
+      expect(apresException, s.id).not.toMatch(/\bgagn\w+/i);
     }
   });
 
@@ -81,8 +116,8 @@ describe("liste prioritaire 2027 — données de cadrage (lot 5)", () => {
     for (const id of ["C496", "C497"]) {
       const s = sujets.find((x) => x.id === id)!;
       expect(s.angle).toMatch(/^Informer/);
-      expect(s.angle).toMatch(/l'IA prépare, vous validez/);
-      expect(s.angle).toMatch(/ne jamais présenter l'IA comme un moyen de gagner/);
+      expect(s.angle).toMatch(/l'IA prépare, vous validez/i);
+      expect(s.angle).toMatch(/ne jamais présenter l'IA comme un moyen de gagner/i);
       expect((s.sourcesOfficielles ?? []).join(" ")).toMatch(/BOAMP/);
       expect((s.sourcesOfficielles ?? []).join(" ")).toMatch(/Profils d'acheteur/);
     }
@@ -107,8 +142,12 @@ describe("liste prioritaire 2027 — données de cadrage (lot 5)", () => {
     }
   });
 
-  it("le titre ne bouge pas : même question que celle du CSV d'origine", () => {
+  it("le titre ne bouge pas : empreinte figée des 202 « id;titre » (identiques à main)", () => {
     expect(sujets.map((s) => s.question)).toEqual(construire(csv).map((s) => s.question));
+    const idTitre = sujets.map((s) => `${s.id};${s.question}`).join("\n");
+    expect(createHash("sha256").update(idTitre, "utf8").digest("hex")).toBe(
+      "37f3db3919362a56239afa44cb6993c87c7c4de8812baed0b30abb9b6dba3080",
+    );
   });
 });
 
