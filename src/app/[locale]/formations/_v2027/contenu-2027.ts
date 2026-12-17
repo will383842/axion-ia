@@ -1,0 +1,187 @@
+/**
+ * Textes éditoriaux de la famille « Formations IA » v2027 (hub + gabarit de fiche).
+ * Source : maquettes `20-formations/` du dépôt des plans (corrigées le 16/12/2026).
+ * Surcouche PC-D14 : ces textes ne sont lus QUE par le nouveau corps ; le catalogue partagé (`catalog-v2.ts`)
+ * n'est pas modifié, l'ancienne page reste identique.
+ *
+ * Aucun prix en dur : le seul prix public (la Journée IA) vient de `pricing.ts`, l'effectif de `effectif.ts`.
+ * Aucune durée de formation, aucun délai chiffré (décision du 16/12).
+ */
+import { EFFECTIF_MAX, EFFECTIF_MIN, EFFECTIF_SEMINAIRE_MAX } from "@/content/formations/effectif";
+import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
+import { getFormationsV2ByCategorie } from "@/content/formations/catalog-v2";
+
+export const DATE_MAJ_2027 = "2026-12-16";
+export const DATE_MAJ_2027_LISIBLE = "16 décembre 2026";
+
+export const NB_GENERALES = getFormationsV2ByCategorie("generale").length;
+export const NB_METIERS = getFormationsV2ByCategorie("metier").length;
+export const NB_SECTEURS = getFormationsV2ByCategorie("secteur").length;
+export const NB_FORMATIONS = NB_GENERALES + NB_METIERS + NB_SECTEURS;
+
+const PRIX_JOURNEE = formatTierPrice(JOURNEE_IA_TIER, "fr");
+
+export const HUB = {
+  titre: { avant: "Formation IA en entreprise, sur ", accent: "vos", apres: " dossiers." },
+  h1Texte: "Formation IA en entreprise, sur vos dossiers.",
+  titreMeta: "Formation IA en entreprise, sur vos dossiers · Axion-IA.com",
+  description: `Formation IA en entreprise : ${NB_GENERALES} formations générales, ${NB_METIERS} par métier, ${NB_SECTEURS} par secteur. Sur site ou à distance, par groupe, sur devis.`,
+  enBref: `Axion-IA.com forme vos équipes à l’IA sur leurs propres dossiers : ${NB_FORMATIONS} formations, générales, par métier ou par secteur, pour ${EFFECTIF_MIN} à ${EFFECTIF_MAX} personnes, sur site partout en France ou à distance, sur devis.`,
+  nom: "Formations IA",
+} as const;
+
+/** Cartes des formations générales : libellé de pastille et phrase d'appui (une ligne, sans durée). */
+export const GENERALES: Readonly<
+  Record<string, { pastille: string; appui: string; titre?: string; icone: string }>
+> = {
+  "ia-pour-bien-commencer": {
+    pastille: "Pour débuter",
+    appui: "Comprendre, puis utiliser.",
+    icone: "etincelle",
+  },
+  "ia-pour-bien-commencer-journee": {
+    pastille: "En pratique",
+    appui: "Pratiquer sur ses tâches.",
+    titre: "IA pour bien commencer, en pratique",
+    icone: "crayon",
+  },
+  "ia-pour-les-equipes": {
+    pastille: "En équipe",
+    appui: "Une pratique commune.",
+    icone: "equipe",
+  },
+  "ia-pour-l-automatisation": {
+    pastille: "Automatisation",
+    appui: "Premières automatisations.",
+    icone: "eclair",
+  },
+};
+
+/** Étiquette courte et pictogramme des formations par métier (clé = slug). */
+export const METIERS: Readonly<Record<string, { nom: string; icone: string }>> = {
+  "ia-pour-les-rh": { nom: "RH", icone: "equipe" },
+  "ia-pour-le-marketing": { nom: "Marketing", icone: "megaphone" },
+  "ia-pour-les-commerciaux": { nom: "Commercial", icone: "poignee" },
+  "ia-pour-la-finance": { nom: "Finance", icone: "calcul" },
+  "ia-pour-le-juridique": { nom: "Juridique", icone: "contrat" },
+  "ia-pour-la-production": { nom: "Production", icone: "casque" },
+  "ia-pour-les-achats": { nom: "Achats", icone: "panier" },
+  "ia-pour-la-relation-client": { nom: "Relation client", icone: "casque-audio" },
+  "ia-pour-l-it": { nom: "IT", icone: "ecran" },
+};
+
+export const SECTEURS: Readonly<Record<string, { nom: string; icone: string }>> = {
+  "ia-pour-la-sante": { nom: "Santé", icone: "bouclier" },
+  "ia-pour-le-btp": { nom: "BTP", icone: "casque" },
+  "ia-pour-l-immobilier": { nom: "Immobilier", icone: "batiment" },
+  "ia-pour-le-commerce": { nom: "Commerce", icone: "panier" },
+  "ia-pour-l-hotellerie-restauration": { nom: "Hôtellerie, restauration", icone: "cloche" },
+  "ia-pour-l-industrie": { nom: "Industrie", icone: "eclair" },
+  "ia-pour-le-transport-logistique": { nom: "Transport, logistique", icone: "camion" },
+  "ia-pour-la-banque-assurance": { nom: "Banque, assurance", icone: "euro" },
+};
+
+export const SEMINAIRE_SLUG = "seminaire-ia-toute-l-entreprise-1j";
+
+export const HUB_SECTIONS = {
+  commencer: { avant: "Par où ", accent: "commencer", apres: " ?" },
+  generales: { avant: "Quatre formations pour ", accent: "tous" },
+  metiers: { avant: "Une formation IA par ", accent: "métier" },
+  secteurs: { avant: "Une formation IA par ", accent: "secteur" },
+  regulier: { avant: "Séminaire et rendez-vous ", accent: "réguliers" },
+  faq: { avant: "Avant de ", accent: "réserver" },
+  fin: { avant: "Votre première formation, ", accent: "ensemble" },
+} as const;
+
+export const SEMINAIRE_APPUI = "Toute l’entreprise réunie, en présentiel. Sur devis.";
+export const REGULIER_APPUI =
+  "Un rendez-vous à rythme régulier, choisi avec vous, pour garder le cap. Sur devis.";
+export const SEMINAIRE_GRAND = `${EFFECTIF_SEMINAIRE_MAX}`;
+
+export const FAQ_HUB: ReadonlyArray<{ q: string; r: string }> = [
+  {
+    q: "Combien coûte une formation IA pour une entreprise ?",
+    r: `Une formation IA est facturée sur devis écrit, hors taxes, par groupe de ${EFFECTIF_MIN} à ${EFFECTIF_MAX} stagiaires, jamais par personne. Le prix dépend de la formation, de son contenu et du format, sur site ou à distance. Le seul prix affiché par Axion-IA.com est celui de la Journée IA : ${PRIX_JOURNEE}.`,
+  },
+  {
+    q: "Combien de personnes peuvent suivre une session ?",
+    r: `De ${EFFECTIF_MIN} à ${EFFECTIF_MAX} stagiaires par session, au même prix : le tarif est par groupe, jamais par personne. Pour réunir toute l’entreprise en même temps, jusqu’à ${EFFECTIF_SEMINAIRE_MAX} personnes, le séminaire IA prend le relais : en présentiel, sur devis, avec une organisation en tables de 6 à 8 personnes.`,
+  },
+  {
+    q: "Quelle formation IA choisir ?",
+    r: "Pour débuter, « IA pour bien commencer » (version courte ou version approfondie) est le point d’entrée. Ensuite, « IA pour les équipes » installe une pratique commune, « IA pour l’automatisation » vos premières automatisations, et les formations par métier ou par secteur travaillent vos dossiers. Un doute ? Un échange gratuit, sans engagement, aide à choisir.",
+  },
+  {
+    q: "Quels outils d’IA utilise-t-on en formation ?",
+    r: "Trois assistants courants en entreprise : ChatGPT, Claude et Gemini. Vous apprenez à choisir le bon outil selon la tâche et à écrire des consignes réutilisables. Chacun travaille sur ses propres dossiers, avec des comptes préparés en amont avec vous si besoin.",
+  },
+  {
+    q: "Une formation longue peut-elle être étalée ?",
+    r: "Oui. Les formations les plus complètes (automatisation, production, IT, industrie) peuvent se répartir en plusieurs sessions, espacées selon votre rythme. Cela laisse le temps de pratiquer entre deux sessions, puis de revenir avec des questions concrètes.",
+  },
+  {
+    q: "En quoi est-ce différent d’un organisme de formation classique ?",
+    r: "Une formation Axion-IA.com se fait sur les dossiers de vos équipes, pas sur un cours théorique : la méthode AXION est démontrée en direct, puis chacun l’applique à ses propres tâches. Vos collaborateurs repartent avec des usages à installer dès la fin de la formation, pas avec un cours à relire.",
+  },
+  {
+    q: "Où ont lieu les formations ?",
+    r: "Sur votre site, partout en France, ou à distance. La Journée IA, qui réunit un audit le matin et une formation l’après-midi, se tient toujours dans vos locaux, avec vos équipes, sans rien à installer. Le premier échange, gratuit et sans engagement, se fait en visio ou par téléphone.",
+  },
+];
+
+/** Fiche : titres de section et libellés fixes. */
+export const FICHE = {
+  pastilles: (effectif: string) => ["Sur site ou à distance", effectif, "Sur devis"] as const,
+  avantApres: { avant: "Avant", apres: "Après" },
+  renvoi: {
+    titre: { avant: "Pas encore ", accent: "commencé", apres: " ?" },
+    cle: "Le bon point de départ",
+    carte: "La Journée IA",
+    appui: "Audit le matin, formation l’après-midi.",
+  },
+  programmeTitre: { avant: "Quatre ", accent: "modules", apres: ", du cadre à la pratique" },
+  barre: "Où passe le temps : la plus grande part est consacrée à l’atelier de pratique.",
+  prixTexte: "Sur devis écrit, hors taxes, par groupe, jamais par personne.",
+  fin: { liens: "Pour aller plus loin" },
+} as const;
+
+/**
+ * Surcouche de la fiche exemple (maquette `ia-pour-les-rh`). Les autres fiches lisent le catalogue, nettoyé de toute durée.
+ */
+export const SURCOUCHE_FICHES: Readonly<
+  Record<
+    string,
+    {
+      enBref?: string;
+      metaTitre?: string;
+      metaDescription?: string;
+      avant?: string;
+      apres?: string;
+      titreAccent?: string;
+      titreSituations?: { avant: string; accent: string };
+      titreAvantApres?: { avant: string; accent: string };
+      titreFaq?: { avant: string; accent: string };
+      titreFin?: { avant: string; accent: string };
+    }
+  >
+> = {
+  // « Une journée » dans un titre est une durée implicite (jury registre 16/12) : titre et description réécrits ici.
+  "ia-pour-bien-commencer-journee": {
+    metaTitre: "Formation IA en pratique, après la Journée IA · Axion-IA.com",
+    metaDescription:
+      "Formation IA pour pratiquer davantage sur ses tâches, après La Journée IA. Sur site ou à distance, par groupe, sur devis.",
+  },
+  [SEMINAIRE_SLUG]: {
+    metaDescription: `Séminaire IA en présentiel, jusqu’à ${EFFECTIF_SEMINAIRE_MAX} personnes : cadrer les usages, partager la méthode AXION et fédérer toutes vos équipes. Sur devis.`,
+  },
+  "ia-pour-les-rh": {
+    enBref: `Axion-IA.com forme vos équipes RH à l’IA, de ${EFFECTIF_MIN} à ${EFFECTIF_MAX} personnes, sur site partout en France ou à distance : rédiger une offre d’emploi, présynthétiser des candidatures sans classement ni score, répondre plus vite. L’IA prépare, l’humain décide. Sur devis.`,
+    avant: "Une pile de candidatures à lire.",
+    apres: "Une synthèse par dossier, relue.",
+    titreAccent: "répétitives",
+    titreAvantApres: { avant: "Des RH ", accent: "allégées" },
+    titreSituations: { avant: "Six situations du quotidien ", accent: "RH" },
+    titreFaq: { avant: "Questions sur la formation IA ", accent: "RH" },
+    titreFin: { avant: "Formez vos RH, ", accent: "sur leurs dossiers" },
+  },
+};

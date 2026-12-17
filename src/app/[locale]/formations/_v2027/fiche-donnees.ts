@@ -1,0 +1,235 @@
+/**
+ * Données d'une fiche formation v2027, dérivées du catalogue partagé (lecture seule, aucune écriture).
+ * Toute durée est retirée du texte public (décision du 16/12/2026) ; aucun prix (« sur devis »).
+ */
+import { FORMATIONS_V2, getFormationV2, type FormationV2 } from "@/content/formations/catalog-v2";
+import {
+  getFormationEffectif,
+  getFormationEvaluation,
+  getFormationMateriel,
+} from "@/content/formations/catalog-v2-facts";
+import { EFFECTIF_COURT_FR, EFFECTIF_MAX, EFFECTIF_MIN } from "@/content/formations/effectif";
+import { GENERALES, METIERS, SECTEURS, SEMINAIRE_SLUG, SURCOUCHE_FICHES } from "./contenu-2027";
+
+/** Retire « (4 heures) », « — 4h », « , 1 jour » et « demi-journée » d'un titre ou d'une phrase. */
+export function sansDuree(texte: string): string {
+  return texte
+    .replace(/\s*\(\s*\d+\s*(?:h|heures?|jours?)\s*\)/gi, "")
+    .replace(/\s*[—–-]\s*(?:\d+\s*(?:h|heures?|jours?)\b|journée complète)/gi, "")
+    .replace(/,\s*\d+\s*(?:h|heures?|jours?)\b/gi, "")
+    .replace(/\s+en une journ[ée]e\b/gi, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+/**
+ * Durée DE FORMATION dite dans un texte du catalogue (décision du 16/12 : aucune durée affichée).
+ * Les durées narratives (« depuis trois jours », « sous 48 heures », « à 19 h ») ne sont pas visées.
+ */
+export const DUREE_FORMATION =
+  /demi-journ[ée]e|journ[ée]e compl[eè]te|(?:en|sur)\s+(?:une|1)\s+journ[ée]e|(?<!depuis |à )\b(?:deux|2|trois|3)\s+jours\b|\b4\s*heures\b|\bjour\s*[12]\b|\b(?:matin|après-midi)\s*[—–-]/i;
+
+/** Formes interdites du registre qui peuvent venir du catalogue partagé (écartées ICI, le catalogue reste intact). */
+const A_ECARTER =
+  /garanti|outre-mer|étranger|france métropolitaine|\b(?:[3567]|trois|cinq|six|sept)\s+fois\b|[×x]\s?7\b|prix ferme|offert|cadeau|satisfait ou rembours|certifi[ée]e?s?\s+qualiopi|heures perdues|temps perdu/i;
+const TRIO_MOTS: ReadonlyArray<RegExp> = [/ressais/i, /devis/i, /relanc/i, /comptes? rendus?/i];
+
+/** Une phrase ou un élément de liste est repris tel quel seulement s'il ne dit rien d'interdit. */
+export function phraseOk(p: string): boolean {
+  if (A_ECARTER.test(p) || DUREE_FORMATION.test(p)) return false;
+  return TRIO_MOTS.filter((m) => m.test(p)).length < 2;
+}
+
+/** Retire d'un texte les phrases interdites ; chaîne vide si rien ne reste. */
+export function epurer(texte: string): string {
+  return texte
+    .split(/(?<=[.!?])\s+/)
+    .filter(phraseOk)
+    .join(" ")
+    .trim();
+}
+
+const MODE_FR = /^(?:Module|Jour)\s*\d+\s*[—–-]\s*/i;
+
+export type CleBarre = "cadre" | "demo" | "atelier" | "controle";
+
+export interface FicheDonnees {
+  slug: string;
+  nom: string;
+  axe: string | null;
+  categorie: "generale" | "metier" | "secteur" | "seminaire";
+  h1: { avant: string; accent?: string };
+  h1Texte: string;
+  metaTitre: string;
+  metaDescription: string;
+  enBref: string;
+  pastilles: readonly [string, string, string];
+  avantApres: { avant: string; apres: string } | null;
+  situations: ReadonlyArray<{ titre: string; detail: string }>;
+  modules: ReadonlyArray<{ n: number; titre: string }>;
+  barre: ReadonlyArray<{ cle: CleBarre; label: string; poids: number }>;
+  publicVise: string;
+  objectifs: ReadonlyArray<string>;
+  benefice: string;
+  pratique: { format: string; materiel: string; evaluation: string };
+  faq: ReadonlyArray<{ q: string; r: string }>;
+  voisines: ReadonlyArray<{ nom: string; href: string }>;
+  listeHref: string;
+  listeNom: string;
+}
+
+const LIBELLE_BARRE: Record<CleBarre, string> = {
+  cadre: "Cadre",
+  demo: "Démo",
+  atelier: "Atelier",
+  controle: "Contrôle",
+};
+
+function minutes(temps?: string): number {
+  const m = temps?.match(/(\d+)\s*'/);
+  return m ? Number(m[1]) : 1;
+}
+
+function barreDe(f: FormationV2): FicheDonnees["barre"] {
+  const poids: Record<CleBarre, number> = { cadre: 0, demo: 0, atelier: 0, controle: 0 };
+  for (const s of f.programme) {
+    for (const st of s.steps) {
+      if (st.type === "pause") continue;
+      const cle: CleBarre =
+        st.type === "demonstration"
+          ? "demo"
+          : st.type === "pratique"
+            ? "atelier"
+            : st.type === "verification"
+              ? "controle"
+              : "cadre";
+      poids[cle] += minutes(st.temps);
+    }
+  }
+  const total = Object.values(poids).reduce((a, b) => a + b, 0) || 1;
+  return (Object.keys(poids) as CleBarre[])
+    .filter((c) => poids[c] > 0)
+    .map((c) => ({ cle: c, label: LIBELLE_BARRE[c], poids: Math.round((poids[c] / total) * 100) }));
+}
+
+/** Questions retenues sur la fiche : ni prix, ni Journée IA, ni durée (plafond de pages par texte, N3 d). */
+const QUESTION_ECARTEE =
+  /prix|tarif|co[uû]t|financ|journ[ée]e ia|dur[ée]e|combien de temps|qualiopi|opco|cpf/i;
+
+function faqDe(f: FormationV2): FicheDonnees["faq"] {
+  return f.faqs
+    .filter((x) => !QUESTION_ECARTEE.test(x.question) && phraseOk(x.question))
+    .map((x) => ({ q: x.question, r: epurer(x.reponse) }))
+    .filter((x) => x.r.split(/\s+/).length >= 15)
+    .slice(0, 4);
+}
+
+function titreSituation(texte: string): { titre: string; detail: string } | null {
+  const [tete, ...reste] = texte.split(/\s[—–]\s/);
+  const titre = (tete ?? texte).trim();
+  if (!phraseOk(titre)) return null;
+  const detail = reste.join(" — ");
+  return { titre, detail: epurer((detail.split(/(?<=[.!?])\s/)[0] ?? detail).trim()) };
+}
+
+/** Titre de module sans repère de temps (« Matin — Jour 1 : … » devient « … »), première lettre en capitale. */
+function titreModule(brut: string): string {
+  const t = brut
+    .replace(MODE_FR, "")
+    .replace(/^(?:(?:Matin|Après-midi)\s*[—–-]\s*)?(?:Jour\s*\d+\s*[:—–-]\s*)?/i, "")
+    .trim();
+  if (!phraseOk(t)) return t.includes(":") ? (t.split(":")[0] ?? "").trim() : "";
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+/** Nom public d'une formation : titre du catalogue sans durée, ou titre de la surcouche. */
+export function nomPublic(f: FormationV2): string {
+  return GENERALES[f.slugFr]?.titre ?? sansDuree(f.titreFr);
+}
+
+export function listeSlugsFiches(): string[] {
+  return FORMATIONS_V2.map((f) => f.slugFr);
+}
+
+export function preparerFiche(slug: string): FicheDonnees | null {
+  const f = getFormationV2(slug);
+  if (!f) return null;
+  const sur = SURCOUCHE_FICHES[f.slugFr] ?? {};
+  const categorie = f.seminaire ? "seminaire" : (f.categorie ?? "generale");
+  const nomCourt =
+    METIERS[f.slugFr]?.nom ?? SECTEURS[f.slugFr]?.nom ?? f.axeLabelFr ?? nomPublic(f);
+  const h1Texte = sansDuree(f.h1Fr);
+  const accent = sur.titreAccent ?? null;
+  const h1 =
+    accent && h1Texte.endsWith(accent)
+      ? { avant: h1Texte.slice(0, -accent.length), accent }
+      : { avant: h1Texte };
+  const accrocheSure = phraseOk(f.accrocheFr) ? f.accrocheFr : null;
+  const effectifPlage = f.seminaire ? getFormationEffectif(f) : EFFECTIF_COURT_FR;
+  const enBref =
+    sur.enBref ??
+    `Axion-IA.com forme vos équipes à l’IA sur leurs propres dossiers, de ${EFFECTIF_MIN} à ${EFFECTIF_MAX} personnes, sur site partout en France ou à distance${accrocheSure ? ` : ${accrocheSure.replace(/[.\s]+$/, "")}` : ""}. Sur devis.`;
+  const metaTitreBrut = sur.metaTitre ?? sansDuree(f.metaTitleFr);
+  const metaTitre = /Axion-IA\.com\s*$/.test(metaTitreBrut)
+    ? metaTitreBrut
+    : `${metaTitreBrut} · Axion-IA.com`;
+  const parentMetier = f.categorie === "metier";
+  const voisins = FORMATIONS_V2.filter(
+    (x) => x.id !== f.id && !x.seminaire && x.categorie === f.categorie,
+  )
+    .slice(0, 3)
+    .map((x) => ({
+      nom: METIERS[x.slugFr]?.nom ?? SECTEURS[x.slugFr]?.nom ?? nomPublic(x),
+      href: `/formations/${x.slugFr}`,
+    }));
+  const avantApres = f.avantApresFr
+    ? {
+        avant: sur.avant ?? f.avantApresFr.avant,
+        apres: sur.apres ?? f.avantApresFr.apres,
+      }
+    : null;
+  return {
+    slug: f.slugFr,
+    nom: nomCourt,
+    axe: f.axeLabelFr ?? null,
+    categorie,
+    h1,
+    h1Texte,
+    metaTitre,
+    metaDescription: sur.metaDescription ?? sansDuree(f.metaDescriptionFr),
+    enBref,
+    pastilles: ["Sur site ou à distance", effectifPlage, "Sur devis"],
+    avantApres,
+    situations: (f.casUsageFr ?? [])
+      .map((c) => titreSituation(c.texteFr))
+      .filter((x): x is { titre: string; detail: string } => x !== null),
+    modules: f.programme.map((s, i) => ({
+      n: i + 1,
+      titre: titreModule(s.titreFr) || `Module ${i + 1}`,
+    })),
+    barre: barreDe(f),
+    publicVise: epurer(f.publicViseFr),
+    objectifs: f.objectifsFr.filter(phraseOk),
+    benefice: epurer(f.beneficeDirigeantFr),
+    pratique: {
+      format:
+        `Sur site, partout en France, ou à distance. ${f.seminaire ? "" : `De ${EFFECTIF_MIN} à ${EFFECTIF_MAX} stagiaires par session.`}`.trim(),
+      materiel: getFormationMateriel(f),
+      evaluation: getFormationEvaluation(f),
+    },
+    faq: faqDe(f),
+    voisines: voisins,
+    listeHref: parentMetier
+      ? "/formations/metiers"
+      : f.categorie === "secteur"
+        ? "/formations/secteurs"
+        : "/formations",
+    listeNom: parentMetier
+      ? "Tous les métiers"
+      : f.categorie === "secteur"
+        ? "Tous les secteurs"
+        : "Toutes les formations",
+  };
+}
+
+export { SEMINAIRE_SLUG };
