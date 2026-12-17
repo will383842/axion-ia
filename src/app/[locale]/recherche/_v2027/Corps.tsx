@@ -14,9 +14,12 @@ import { jsonLdRecherche2027 } from "./jsonld-2027";
 
 const fr = (href: string): string => (href.startsWith("/fr") ? href : `/fr${href}`);
 
+// Classes assemblées hors `className` : le formateur de classes (Tailwind) supprimait l'espace d'un gabarit.
+const classeTuiles = (deux: boolean): string => (deux ? "cr-tuiles cr-tuiles--2" : "cr-tuiles");
+
 function Tuiles({ liste, deux = false }: { liste: ReadonlyArray<c.Entree>; deux?: boolean }) {
   return (
-    <ul className={`cr-tuiles${deux ? "cr-tuiles--2" : ""}`}>
+    <ul className={classeTuiles(deux)}>
       {liste.map((e) => (
         <li key={e.href}>
           <Link className="cr-tuile" href={e.href} prefetch={false}>
