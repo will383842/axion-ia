@@ -45,6 +45,7 @@ import {
   LOGO_HAUTEUR,
   LOGO_LARGEUR,
   NOTE_COULEURS,
+  PORTE_PAROLE,
   PORTRAIT,
   REGLES_LOGO,
   RESUME_REPLI,
@@ -195,13 +196,13 @@ export function CorpsKitMedia2027() {
               width={600}
               height={760}
               sizes="(min-width: 900px) 340px, 80vw"
-              alt="Portrait de Williams Jullin, fondateur et dirigeant d’Axion-IA.com"
+              alt={PORTE_PAROLE.alt}
               loading="lazy"
             />
           </figure>
           <div>
             <p className="pr-nom">{FOUNDER.fullName}</p>
-            <p className="pr-role">Fondateur et dirigeant d’Axion-IA.com</p>
+            <p className="pr-role">{PORTE_PAROLE.role}</p>
             <div className="pr-act">
               <a className="p27-btn" href={PORTRAIT.fichier} download>
                 {PORTRAIT.bouton} <Fleche />

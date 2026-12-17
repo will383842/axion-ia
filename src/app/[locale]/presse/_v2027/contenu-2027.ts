@@ -81,7 +81,8 @@ export const FAITS: ReadonlyArray<Fait> = [
   {
     icone: "prestations",
     valeur: "6 prestations",
-    texte: "Journée IA, audit, formations, mise en place, coaching, sites web.",
+    texte:
+      "La Journée IA, Audit IA, Formations IA, Mise en place de l’IA, Coaching IA, Sites web IA.",
   },
   {
     icone: "prix",
