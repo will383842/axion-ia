@@ -98,10 +98,14 @@ test.describe("aperçu allumé", () => {
       page,
       request,
     }) => {
+      // Le hub du glossaire porte plus de 100 liens : par lots de 10, avec une marge de temps.
+      test.setTimeout(180_000);
       await page.goto(p.chemin);
-      for (const href of await liensDuMain(page)) {
-        const r = await request.get(href, { maxRedirects: 5 });
-        expect(r.ok(), href).toBe(true);
+      const hrefs = await liensDuMain(page);
+      for (let i = 0; i < hrefs.length; i += 10) {
+        const lot = hrefs.slice(i, i + 10);
+        const reponses = await Promise.all(lot.map((h) => request.get(h, { maxRedirects: 5 })));
+        reponses.forEach((r, k) => expect(r.ok(), lot[k]).toBe(true));
       }
     });
   }

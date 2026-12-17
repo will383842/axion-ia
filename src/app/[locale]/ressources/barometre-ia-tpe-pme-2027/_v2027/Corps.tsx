@@ -45,7 +45,7 @@ function TableauDonnees({ t, barres = false }: { t: Tableau; barres?: boolean })
   const valeurs = t.lignes.map((l) => nombre(l[1]));
   const max = Math.max(...valeurs.map((v) => v ?? 0), 1);
   return (
-    <div className="gr-tab">
+    <div className="gr-tab" role="region" aria-label={t.titre} tabIndex={0}>
       <table>
         <caption>{t.titre}</caption>
         <thead>
@@ -245,7 +245,7 @@ export function CorpsBarometre2027() {
 
       <Section fond="sable" id="sources" etiquette="t-src">
         <Titre niveau={2} texte={{ avant: "Sources et ", accent: "limites" }} id="t-src" />
-        <div className="gr-tab">
+        <div className="gr-tab" role="region" aria-label="Sources du baromètre" tabIndex={0}>
           <table>
             <caption className="gr-sr">Sources du baromètre</caption>
             <thead>
