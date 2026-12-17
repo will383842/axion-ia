@@ -63,12 +63,17 @@ async function exclusionsCommunes(apporteurId: string): Promise<MotifSansInvitat
   return null;
 }
 
-async function ficheLiee(
-  apporteurId: string,
-): Promise<{ status: string; publicationConsentVersion: string | null } | null> {
+/** Mêmes exclusions que l'invitation (dossier signé, retrait, préavis, refus), pour la page provisoire. */
+export const exclusionsCommunesPage = exclusionsCommunes;
+
+async function ficheLiee(apporteurId: string): Promise<{
+  status: string;
+  publicationConsentVersion: string | null;
+  withdrawnBy: string | null;
+} | null> {
   return prisma.teamMember.findUnique({
     where: { apporteurReseauId: apporteurId },
-    select: { status: true, publicationConsentVersion: true },
+    select: { status: true, publicationConsentVersion: true, withdrawnBy: true },
   });
 }
 
@@ -90,7 +95,15 @@ export async function eligibiliteInvitationPage(apporteurId: string): Promise<El
   const motif = await exclusionsCommunes(apporteurId);
   if (motif) return { ok: false, motif };
   const fiche = await ficheLiee(apporteurId);
-  if (fiche && fiche.status !== "retire") return { ok: false, motif: "page_demandee" };
+  // Page retirée depuis la console (démission, blocage) : aucune invitation à refaire sa page.
+  if (
+    fiche?.status === "retire" &&
+    (fiche.withdrawnBy === "demission" || fiche.withdrawnBy === "blocage")
+  )
+    return { ok: false, motif: "retire" };
+  // Une page provisoire (créée à la contresignature) n'est PAS une demande de page : l'invitation à « Ma page » part.
+  if (fiche && fiche.status !== "retire" && fiche.status !== "provisoire")
+    return { ok: false, motif: "page_demandee" };
   if (await aUnBrouillon(apporteurId)) return { ok: false, motif: "brouillon" };
   return { ok: true };
 }
@@ -103,7 +116,13 @@ export async function eligibiliteAccordV2(apporteurId: string): Promise<Eligibil
   const motif = await exclusionsCommunes(apporteurId);
   if (motif) return { ok: false, motif };
   const fiche = await ficheLiee(apporteurId);
-  if (!fiche || fiche.status === "publie" || fiche.status === "retire") {
+  // Une page provisoire n'a aucun accord à renouveler : le nouvel accord (#5) ne la concerne pas.
+  if (
+    !fiche ||
+    fiche.status === "publie" ||
+    fiche.status === "retire" ||
+    fiche.status === "provisoire"
+  ) {
     return { ok: false, motif: "non_signe" };
   }
   if (aAccordPageV2(fiche)) return { ok: false, motif: "page_demandee" };

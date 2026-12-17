@@ -32,7 +32,7 @@ describe("le banc @formateurs a son job", () => {
     expect(BANC).not.toMatch(/BULLMQ_DISABLED/);
     expect(BANC).toMatch(/pnpm worker/);
     expect(BANC).toMatch(/playwright test [^\n]*--grep "@formateurs"[^\n]*--retries=0/);
-    expect(BANC).toMatch(/image: axllent\/mailpit:/);
+    expect(BANC).toMatch(/image: (?:mirror\.gcr\.io\/)?axllent\/mailpit:/);
     expect(BANC).toMatch(/SMTP_PORT: "1025"/);
   });
 

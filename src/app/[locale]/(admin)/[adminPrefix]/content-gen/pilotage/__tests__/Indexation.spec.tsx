@@ -42,7 +42,7 @@ describe("SitemapsSante", () => {
     render(<SitemapsSante donnees={{ etat: "eteint" }} />);
     expect(screen.getByText(/lecture des plans du site est éteinte/)).toBeTruthy();
   });
-  it("indexées inconnues : « indisponible »", () => {
+  it("dernière lecture inconnue : « indisponible »", () => {
     render(
       <SitemapsSante
         donnees={{
@@ -55,7 +55,7 @@ describe("SitemapsSante", () => {
               enAttente: false,
               estIndex: false,
               derniereLecture: null,
-              contenus: [{ type: "web", soumises: 10, indexees: null }],
+              contenus: [{ type: "web", soumises: 10 }],
             },
           ],
         }}

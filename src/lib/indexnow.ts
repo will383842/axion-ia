@@ -207,8 +207,9 @@ function echecRepresentatif(echecs: ReadonlyArray<EchecEndpoint> | undefined) {
  *
  * - `bing: "toujours"` (défaut, publication par action serveur) : les deux
  *   portes partent en parallèle, chacune est le repli de l'autre.
- * - `bing: "repli"` (worker `content-indexnow`) : Bing n'est appelé que si
- *   IndexNow n'a été accepté par aucun endpoint (ménage du quota partagé).
+ * - `bing: "repli"` : Bing n'est appelé que si IndexNow n'a été accepté par aucun endpoint.
+ *   Plus utilisé par le worker `content-indexnow` (audit M11 : Yandex accepte pendant que
+ *   Microsoft refuse, donc le repli ne partait jamais) ; il passe en « toujours ».
  *
  * Alerte IndexNow : seulement quand AUCUN endpoint n'accepte (type : `echecRepresentatif`).
  * Alerte `microsoft-refus` : dès qu'un point d'accès Microsoft (api.indexnow.org,
