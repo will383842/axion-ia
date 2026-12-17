@@ -1569,3 +1569,155 @@ describe("étape Passage : aucun canal de l'agent vers le journal public", () =>
     );
   });
 });
+
+describe("Relecture G : coût du passage non falsifiable par l'agent", () => {
+  async function passer(scriptClaude: string) {
+    const dossier = mkdtempSync(path.join(tmpdir(), "seo-cout-"));
+    try {
+      const bin = path.join(dossier, "bin");
+      execFileSync("mkdir", ["-p", bin]);
+      writeFileSync(path.join(bin, "claude"), `#!/usr/bin/env bash\n${scriptClaude}\n`);
+      chmodSync(path.join(bin, "claude"), 0o755);
+      writeFileSync(
+        path.join(bin, "sudo"),
+        '#!/usr/bin/env bash\ncase "$*" in *"-n true"*) exit 1;; esac\n',
+      );
+      chmodSync(path.join(bin, "sudo"), 0o755);
+      writeFileSync(path.join(dossier, "reste-mois"), "100.0000");
+      await execFileP("bash", ["-c", corpsEtape(YAML, "passage")], {
+        cwd: racine,
+        env: {
+          ...process.env,
+          PATH: `${bin}:${process.env.PATH}`,
+          RUNNER_TEMP: dossier,
+          REGLAGES_FICHIER: REGLAGES_FACTICE,
+          OUTILS_DIR: bin,
+          GITHUB_OUTPUT: path.join(dossier, "out"),
+          GITHUB_STEP_SUMMARY: path.join(dossier, "sum"),
+          PLAFOND_PASSAGE_USD: "30",
+          TOURS_CHEF: "1",
+          COMPTES: "A",
+          AUTORISES: "A",
+          ANTHROPIC_API_KEY_COMPTE_A: "kA",
+        },
+      }).catch(() => undefined);
+      let vu = "";
+      try {
+        vu = readFileSync(path.join(dossier, "vu"), "utf8");
+      } catch {
+        /* rien vu */
+      }
+      return { cout: Number(readFileSync(path.join(dossier, "cout-passage"), "utf8")), vu };
+    } finally {
+      rmSync(dossier, { recursive: true, force: true });
+    }
+  }
+
+  it("un coût négatif ajouté par l'agent ne remet pas le compteur à zéro", async () => {
+    const r = await passer(
+      `echo '{"type":"result","is_error":false,"total_cost_usd":-1000}'\necho '{"type":"result","is_error":false,"total_cost_usd":1.5}'`,
+    );
+    expect(r.cout).toBe(1.5);
+  });
+
+  it("aucune ligne « result » (claude tué, sortie vidée) : le budget entier est compté, jamais zéro", async () => {
+    expect((await passer("exit 137")).cout).toBe(30);
+    expect((await passer("echo 'pas du json'")).cout).toBe(30);
+  });
+
+  it("la sortie de claude n'a pas de nom dans $RUNNER_TEMP : l'agent ne peut pas la remplacer", async () => {
+    const r = await passer(
+      `ls -a "$RUNNER_TEMP" > "$RUNNER_TEMP/vu"\necho '{"type":"result","is_error":false,"total_cost_usd":2}'`,
+    );
+    expect(r.cout).toBe(2);
+    expect(r.vu).not.toMatch(/sortie-|brut/);
+  });
+});
+
+describe("Relecture G : le job « pousser » refuse une branche qui recopie une clé", () => {
+  const CLE = "cle-de-test-du-compte-b-0123456789abcdef";
+  const git = (cwd: string, ...args: string[]) =>
+    execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], {
+      cwd,
+      encoding: "utf8",
+    });
+
+  async function pousser(contenu: string, message = "ajout") {
+    const d = mkdtempSync(path.join(tmpdir(), "seo-pousser-"));
+    try {
+      const nu = path.join(d, "origine.git");
+      const travail = path.join(d, "travail");
+      const agent = path.join(d, "agent");
+      git(d, "init", "-q", "--bare", "-b", "main", nu);
+      git(d, "clone", "-q", nu, travail);
+      execFileSync("mkdir", ["-p", path.join(travail, "scripts/seo-equipe")]);
+      for (const f of ["chemins-autorises.sh", "chemins-autorises.txt"]) {
+        writeFileSync(
+          path.join(travail, "scripts/seo-equipe", f),
+          readFileSync(path.join(racine, "scripts/seo-equipe", f)),
+        );
+      }
+      git(travail, "add", "-A");
+      git(travail, "commit", "-q", "-m", "main");
+      git(travail, "push", "-q", "origin", "HEAD:main");
+      git(d, "clone", "-q", nu, agent);
+      git(agent, "checkout", "-q", "-b", "seo-equipe/2026-S51-essai");
+      execFileSync("mkdir", ["-p", path.join(agent, "src/content")]);
+      writeFileSync(path.join(agent, "src/content/a.mdx"), contenu);
+      git(agent, "add", "-A");
+      git(agent, "commit", "-q", "-m", message);
+      execFileSync("mkdir", ["-p", path.join(d, "tmp/pousse")]);
+      git(
+        agent,
+        "bundle",
+        "create",
+        path.join(d, "tmp/pousse/branches.bundle"),
+        "refs/heads/seo-equipe/2026-S51-essai",
+        "^origin/main",
+      );
+      const r = await execFileP("bash", ["-eo", "pipefail", "-c", corpsEtape(YAML, "pousser")], {
+        cwd: travail,
+        env: {
+          ...process.env,
+          RUNNER_TEMP: path.join(d, "tmp"),
+          GITHUB_STEP_SUMMARY: path.join(d, "sum"),
+          GH_TOKEN: "x",
+          SEMAINE: "2026-S51",
+          CLE_A: "",
+          CLE_B: CLE,
+          CLE_C: "",
+          JETON_EQUIPE: "",
+        },
+      }).catch((e: { stdout: string; stderr: string; code: number }) => e);
+      const sortie = `${r.stdout}${r.stderr}`;
+      const distante = git(nu, "branch", "--list", "seo-equipe/*").trim();
+      return { sortie, distante, code: "code" in r ? r.code : 0 };
+    } finally {
+      rmSync(d, { recursive: true, force: true });
+    }
+  }
+
+  it("branche propre : poussée", async () => {
+    const r = await pousser("# Titre\nTexte sans secret.\n");
+    expect(r.distante).toContain("seo-equipe/2026-S51-essai");
+    expect(r.code).toBe(0);
+  });
+
+  it.each([
+    ["en clair", `x ${CLE} x`],
+    ["en base64", `x ${Buffer.from(CLE).toString("base64")} x`],
+    ["à l'envers", `x ${[...CLE].reverse().join("")} x`],
+    ["clé Anthropic quelconque", "x sk-ant-api03-abcdefghijkl x"],
+  ])("clé recopiée %s : refusée, rien de poussé, contenu jamais affiché", async (_nom, contenu) => {
+    const r = await pousser(contenu);
+    expect(r.distante).toBe("");
+    expect(r.code).not.toBe(0);
+    expect(r.sortie).toMatch(/recopie une clé/);
+    expect(r.sortie).not.toContain(CLE);
+  });
+
+  it("clé dans le message de commit : refusée", async () => {
+    const r = await pousser("texte\n", `ajout ${CLE}`);
+    expect(r.distante).toBe("");
+  });
+});
