@@ -60,4 +60,11 @@ describe("logo rectangle officiel (JSON-LD)", () => {
     const code = readFileSync(join(RACINE, "src/lib/seo.ts"), "utf8").replace(/\/\/.*$/gm, "");
     expect(code).not.toMatch(ROND);
   });
+
+  it("les logos rectangles sont servis en cross-origin (aperçu d'e-mail en iframe sandbox)", () => {
+    const conf = readFileSync(join(RACINE, "next.config.ts"), "utf8");
+    expect(conf).toMatch(
+      /source: "\/logo-axion-ia-rectangle-:variante\.png",\s*headers: \[\{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" \}\]/,
+    );
+  });
 });
