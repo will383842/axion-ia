@@ -55,7 +55,7 @@ describe("fiche du registre : demandes et garde (C4, C5)", () => {
 describe("mise à l'écart sans purge (C5)", () => {
   it("aucun delete / deleteMany sur les tables du régime dans le code de production", () => {
     const motif =
-      /\b(?:teamMemberDemande|apporteurBlocageDeclaration|apporteurIndisponibilite)\s*\.\s*(?:delete|deleteMany)\b/;
+      /\b(?:teamMemberDemande|apporteurBlocageDeclaration|apporteurIndisponibilite)\s*\.\s*(?:delete|deleteMany)\b|DELETE\s+FROM\s+"?(?:team_member_demandes|apporteur_blocages_declaration|apporteur_indisponibilites)/i;
     const fautifs = [
       ...fichiers("src/server"),
       ...fichiers("src/lib"),
@@ -81,12 +81,26 @@ describe("branchement des e-mails du client (C6)", () => {
       (f) =>
         !f.endsWith("demandes/emails-garde.ts") && /\benvoyerEmailClientGarde\s*\(/.test(lire(f)),
     );
+    // Un commentaire ne compte pas : on retire les commentaires avant de chercher les garde-fous.
     for (const f of appelants) {
-      const t = lire(f);
+      const t = lire(f)
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .replace(/^\s*\/\/.*$/gm, "");
       expect(t, `${f} : demande anonymisée`).toMatch(/anonymis/i);
       expect(t, `${f} : opposition ou liste de suppression`).toMatch(/opposition|suppression/i);
     }
   });
+});
+
+describe("fiche C6 : les conditions restent écrites", () => {
+  it("la fiche exige effacement, opposition et le test « client effacé, aucun e-mail témoin »", () => {
+    const t = lire("docs/rgpd/demandes-garde.md");
+    expect(t).toMatch(/anonymisée/);
+    expect(t).toMatch(/opposition/);
+    expect(t).toMatch(/client effacé, aucun e-mail témoin, `client_temoin_envoye_at` reste NULL/);
+  });
+  // À écrire dans la PR qui branchera l'appel : ce test seul, avec la garde ci-dessus, ne prouve rien tant qu'il n'y a aucun appelant.
+  it.todo("client effacé : aucun e-mail témoin envoyé, client_temoin_envoye_at reste NULL");
 });
 
 describe("notice (C8)", () => {

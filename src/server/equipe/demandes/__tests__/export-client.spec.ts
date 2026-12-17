@@ -1,6 +1,6 @@
 /**
  * @vitest-environment node
- * RGPD C3 : l'export art. 15 du client rend les 6 champs du régime garde, jamais la vérification ni la dérogation.
+ * RGPD C3 : l'export art. 15 du client rend les champs du régime garde, jamais la vérification ni la dérogation.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -17,6 +17,9 @@ const LIGNE = {
   submissionId: "s1",
   rappelPersonneAt: new Date("2026-12-16T10:00:00Z"),
   rappelPersonneIssue: "joint",
+  secondEssaiAt: new Date("2026-12-16T12:00:00Z"),
+  secondEssaiIssue: "pas_joint",
+  promesseClientAt: new Date("2026-12-16T09:00:00Z"),
   clientTemoinEnvoyeAt: new Date("2026-12-16T10:05:00Z"),
   clientCreneau: "2026-12-17_matin",
   clientCreneauAt: new Date("2026-12-16T11:00:00Z"),
@@ -24,7 +27,7 @@ const LIGNE = {
 };
 
 describe("export client : demandes du régime garde (C3)", () => {
-  it("demande l'ensemble des 6 champs, et AUCUN champ interne ou lié à un tiers", async () => {
+  it("demande l'ensemble des champs, et AUCUN champ interne ou lié à un tiers", async () => {
     h.findMany.mockResolvedValue([LIGNE]);
     const r = await exporterDemandesGardePour(["s1"]);
     expect(r).toEqual([LIGNE]);
@@ -37,7 +40,10 @@ describe("export client : demandes du régime garde (C3)", () => {
         "clientRienRecuAt",
         "clientTemoinEnvoyeAt",
         "rappelPersonneAt",
+        "promesseClientAt",
         "rappelPersonneIssue",
+        "secondEssaiAt",
+        "secondEssaiIssue",
         "submissionId",
       ].sort(),
     );
@@ -61,6 +67,9 @@ describe("export client : demandes du régime garde (C3)", () => {
         submissionId: "s2",
         rappelPersonneAt: null,
         rappelPersonneIssue: null,
+        secondEssaiAt: null,
+        secondEssaiIssue: null,
+        promesseClientAt: null,
         clientTemoinEnvoyeAt: null,
         clientCreneau: null,
         clientCreneauAt: null,
@@ -68,6 +77,23 @@ describe("export client : demandes du régime garde (C3)", () => {
       },
     ]);
     expect(await exporterDemandesGardePour(["s2"])).toEqual([]);
+  });
+
+  it("une ligne qui n'a que secondEssaiAt sort", async () => {
+    const seule = {
+      submissionId: "s3",
+      rappelPersonneAt: null,
+      rappelPersonneIssue: null,
+      secondEssaiAt: new Date("2026-12-16T12:00:00Z"),
+      secondEssaiIssue: null,
+      promesseClientAt: null,
+      clientTemoinEnvoyeAt: null,
+      clientCreneau: null,
+      clientCreneauAt: null,
+      clientRienRecuAt: null,
+    };
+    h.findMany.mockResolvedValue([seule]);
+    expect(await exporterDemandesGardePour(["s3"])).toEqual([seule]);
   });
 
   it("la route d'export l'appelle et le rend (rougit si le branchement disparaît)", () => {

@@ -1,7 +1,7 @@
 /**
  * RGPD C3 (art. 15) : ce que le régime « garde » écrit sur le CLIENT dans `team_member_demandes`.
  *
- * Six champs seulement : l'heure de l'appel déclaré, son issue, l'e-mail témoin, le créneau choisi et
+ * Neuf champs : l'heure de l'appel déclaré, son issue, le second essai (date, issue), l'heure promise au client, l'e-mail témoin, le créneau choisi et
  * « rien reçu ». Jamais `verification*`, `derogation*` ni l'identifiant de l'apporteur : ce sont des notes internes
  * ou des données sur un tiers (art. 15.4). Lecture seule, aucune écriture.
  */
@@ -12,6 +12,9 @@ export interface DemandeGardeExportee {
   readonly submissionId: string;
   readonly rappelPersonneAt: Date | null;
   readonly rappelPersonneIssue: string | null;
+  readonly secondEssaiAt: Date | null;
+  readonly secondEssaiIssue: string | null;
+  readonly promesseClientAt: Date | null;
   readonly clientTemoinEnvoyeAt: Date | null;
   readonly clientCreneau: string | null;
   readonly clientCreneauAt: Date | null;
@@ -29,6 +32,9 @@ export async function exporterDemandesGardePour(
         submissionId: true,
         rappelPersonneAt: true,
         rappelPersonneIssue: true,
+        secondEssaiAt: true,
+        secondEssaiIssue: true,
+        promesseClientAt: true,
         clientTemoinEnvoyeAt: true,
         clientCreneau: true,
         clientCreneauAt: true,
@@ -40,6 +46,9 @@ export async function exporterDemandesGardePour(
       (l) =>
         l.rappelPersonneAt ||
         l.rappelPersonneIssue ||
+        l.secondEssaiAt ||
+        l.secondEssaiIssue ||
+        l.promesseClientAt ||
         l.clientTemoinEnvoyeAt ||
         l.clientCreneau ||
         l.clientCreneauAt ||
