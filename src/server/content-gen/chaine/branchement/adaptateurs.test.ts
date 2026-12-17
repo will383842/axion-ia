@@ -33,6 +33,11 @@ const sujet = (o: Partial<SujetPlan365> = {}): SujetPlan365 => ({
 });
 
 describe("besoinDepuisSujetPlan365", () => {
+  it("registre : « direct » par défaut, « presse » seulement si le sujet le porte", () => {
+    expect(besoinDepuisSujetPlan365(sujet(), "j").registre).toBe("direct");
+    expect(besoinDepuisSujetPlan365(sujet({ registre: "presse" }), "j").registre).toBe("presse");
+  });
+
   it("construit un besoin du plan, SANS note de terrain, sans donnée propre ni question inventée", () => {
     const b = besoinDepuisSujetPlan365(sujet(), "job-1");
     expect(b.contenuId).toBe("job-1");

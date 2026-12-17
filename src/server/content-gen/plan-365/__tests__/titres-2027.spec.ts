@@ -346,3 +346,10 @@ describe("tickPlan365 avec la liste prioritaire", () => {
     expect(enfiles).toEqual(["C102"]);
   });
 });
+
+describe("registre presse — non actif dans les données", () => {
+  it("aucun titre du plan complet ne porte de registre (202 titres prioritaires compris)", () => {
+    expect(TITRES_2027_PRIORITE).toHaveLength(202);
+    expect(PLAN_COMPLET.filter((s) => s.registre !== undefined)).toEqual([]);
+  });
+});

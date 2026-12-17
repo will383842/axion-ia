@@ -96,6 +96,7 @@ export function besoinDepuisSujetPlan365(sujet: SujetPlan365, contenuId: string)
       contextePlan: contextePlanDepuisSujet(sujet),
     },
     sujetSensible: sujetPlan365Sensible(sujet),
+    registre: sujet.registre ?? "direct",
   };
 }
 

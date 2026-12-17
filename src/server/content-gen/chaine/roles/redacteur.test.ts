@@ -159,6 +159,32 @@ const appelant =
     coutUsd: 0.2,
   });
 
+describe("registre presse (R4)", () => {
+  const presse = { conviction: false, registre: "presse" } as const;
+  const avecNous = `${corpsValide()}<p>Nous accompagnons les dirigeants.</p>`;
+
+  it("signale nous / notre / nos dans le corps (registre_presse)", async () => {
+    const r = await redigerArticle(
+      entree({ consignes: presse }),
+      appelant({ bodyHtml: avecNous }),
+      new CompteurCout(),
+    );
+    expect(r.verdict).toBe("redige");
+    if (r.verdict !== "redige") return;
+    expect(r.problemes.some((p) => p.probleme === "registre_presse")).toBe(true);
+  });
+
+  it("registre direct : la même phrase ne soulève rien", async () => {
+    const r = await redigerArticle(
+      entree({ consignes: { conviction: false, registre: "direct" } }),
+      appelant({ bodyHtml: avecNous }),
+      new CompteurCout(),
+    );
+    if (r.verdict !== "redige") return;
+    expect(r.problemes.some((p) => p.probleme === "registre_presse")).toBe(false);
+  });
+});
+
 describe("redigerArticle (R4)", () => {
   it("rend un article conforme sans problème", async () => {
     const r = await redigerArticle(entree(), appelant(), new CompteurCout());

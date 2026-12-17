@@ -19,15 +19,30 @@ export interface ConsignesRedaction {
   readonly registre: "direct" | "presse";
 }
 
+/** Registre presse : texte écrit sur Axion-IA.com par un tiers, jamais par la marque. */
+export const CONSIGNE_PRESSE = [
+  "REGISTRE PRESSE. Ce texte est destiné à la presse : écris à la troisième personne.",
+  "- Parle d'Axion-IA.com à la troisième personne ; n'emploie jamais « nous », « notre » ni « nos ».",
+  "- Ne cite aucun concurrent.",
+  "- Ne cite aucune parole de Williams, sauf un fait qui t'est fourni dans le dossier.",
+  "- N'invente aucun journal, aucun média et aucune signature.",
+  "- N'invente rien : ni fait, ni chiffre, ni témoignage, ni date.",
+].join("\n");
+
+/** Consigne de voix « nous » refusée en presse (corps seulement, mot entier). */
+export const MOTIF_PREMIERE_PERSONNE = /(?<![\p{L}\d])(?:nous|notre|nos)(?![\p{L}\d])/iu;
+
 /**
  * Bloc à ajouter au prompt système. Vide si la conviction est éteinte ET le registre direct.
- * Sinon : la consigne de conviction (seulement si elle est allumée) puis les formules refusées.
+ * Sinon : la consigne de conviction (seulement si elle est allumée), les formules refusées, puis le
+ * bloc presse (registre « presse » seulement).
  */
 export function blocConsignes(c: ConsignesRedaction): string {
   if (!c.conviction && c.registre === "direct") return "";
   const parties = c.conviction
     ? [CONSIGNE_CONVICTION, CONSIGNE_FORMULES_REFUSEES]
     : [CONSIGNE_FORMULES_REFUSEES];
+  if (c.registre === "presse") parties.push(CONSIGNE_PRESSE);
   return parties.join("\n\n");
 }
 

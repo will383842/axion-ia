@@ -29,6 +29,12 @@ export interface SujetPlan365 {
   readonly liensInternes?: ReadonlyArray<string>;
   /** Sources officielles à rechercher (libellés), pas des URL lues. */
   readonly sourcesOfficielles?: ReadonlyArray<string>;
+  /**
+   * Registre de rédaction (chaîne éditoriale, lot 4). Absent = voix directe de la marque. « presse » :
+   * texte destiné à la presse, à la 3e personne. Aucun titre du plan ne le porte tant que la presse
+   * n'est pas active.
+   */
+  readonly registre?: "presse";
 }
 
 /** Nom employé par la conception du branchement : le même type, ses quatre champs facultatifs inclus. */

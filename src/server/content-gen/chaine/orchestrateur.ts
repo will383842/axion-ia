@@ -76,6 +76,8 @@ export interface Besoin {
     Partial<Pick<EntreeStrateg, "urlSite">>;
   /** Sujet d'IA ou de réglementation : sources de moins de 18 mois. */
   readonly sujetSensible: boolean;
+  /** Registre du sujet (lot 4) : « presse » seulement si le plan le demande ; absent = port. */
+  readonly registre?: "direct" | "presse";
 }
 
 export interface LigneRefusChaine {
@@ -312,6 +314,12 @@ function sansDoublonCorrections(cs: ReadonlyArray<Correction>): Correction[] {
  * transition est journalisée.
  */
 export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise<IssueContenu> {
+  // Registre du sujet (« presse » seulement quand le plan le demande) : il prime sur le registre du
+  // port, l'interrupteur de conviction reste celui du port.
+  const consignes: ConsignesRedaction | undefined =
+    besoin.registre === undefined
+      ? ports.consignes
+      : { conviction: ports.consignes?.conviction ?? false, registre: besoin.registre };
   exigerChaineAllumee();
   const compteur = new CompteurCout();
   const total = () => compteur.totalUsd;
@@ -387,7 +395,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           urlSite: besoin.strateg.urlSite ?? ports.urlSite,
           urlCouvrante: ports.urlCouvrante,
           pageProprietaire: ports.pageProprietaire,
-          ...(ports.consignes !== undefined ? { consignes: ports.consignes } : {}),
+          ...(consignes !== undefined ? { consignes } : {}),
         },
         ports.appel,
         compteur,
@@ -448,7 +456,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       structure,
       faits,
       maintenant: ports.maintenant(),
-      ...(ports.consignes !== undefined ? { consignes: ports.consignes } : {}),
+      ...(consignes !== undefined ? { consignes } : {}),
     };
 
     // ── reprise après écriture (R4) : relue seulement avec le brief ET les faits relus ──
@@ -533,7 +541,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
             faq: article.faq,
             types: structure.planHn.map((p) => p.type),
             gabarit: structure.gabaritCible,
-            ...(ports.consignes !== undefined ? { consignes: ports.consignes } : {}),
+            ...(consignes !== undefined ? { consignes } : {}),
           },
           ports.appel,
           compteur,

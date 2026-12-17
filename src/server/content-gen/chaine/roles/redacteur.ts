@@ -40,7 +40,11 @@ import {
   verifierTitres,
 } from "./structure-hn";
 import type { StructureBrief } from "./strateg-brief";
-import { avecConsignes, type ConsignesRedaction } from "./consignes-editoriales";
+import {
+  avecConsignes,
+  MOTIF_PREMIERE_PERSONNE,
+  type ConsignesRedaction,
+} from "./consignes-editoriales";
 
 export interface EntreeRedaction {
   readonly brief: Brief;
@@ -354,6 +358,26 @@ export function analyserArticle(e: EntreeRedaction, a: ArticleRedige): Correctio
   sections.forEach((s, i) => controlerForme(s, sansBalises(s), i));
   for (const f of a.faq)
     controlerForme(`${f.question} ${f.answer}`, `${f.question} ${f.answer}`, "faq");
+
+  // Registre presse : ni « nous », ni « notre », ni « nos » dans le corps (3e personne).
+  if (e.consignes?.registre === "presse") {
+    const attendu =
+      "Troisième personne : remplacer nous / notre / nos par Axion-IA.com ou « l'entreprise »";
+    if (MOTIF_PREMIERE_PERSONNE.test(a.directAnswer)) {
+      pb.push({ section: "directAnswer", probleme: "registre_presse", attendu });
+    }
+    sections.forEach((s, i) => {
+      if (MOTIF_PREMIERE_PERSONNE.test(sansBalises(s))) {
+        pb.push({ section: i, probleme: "registre_presse", attendu });
+      }
+    });
+    if (MOTIF_PREMIERE_PERSONNE.test(sansBalises(avant))) {
+      pb.push({ section: "global", probleme: "registre_presse", attendu });
+    }
+    if (a.faq.some((f) => MOTIF_PREMIERE_PERSONNE.test(`${f.question} ${f.answer}`))) {
+      pb.push({ section: "faq", probleme: "registre_presse", attendu });
+    }
+  }
 
   // Longueur.
   const total =

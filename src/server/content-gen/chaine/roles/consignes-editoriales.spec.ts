@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CONSIGNE_FORMULES_REFUSEES } from "../../brand/formules-refusees";
 import { CONSIGNE_CONVICTION, guideConvictionActif } from "../../brand/guide-conviction";
 import {
+  CONSIGNE_PRESSE,
   MARQUEUR_GUIDE_CONVICTION,
   avecConsignes,
   blocConsignes,
@@ -29,8 +30,18 @@ describe("consignes éditoriales (LOT 2)", () => {
 
   it("registre presse sans conviction : formules refusées seules, sans guide", () => {
     const b = blocConsignes({ conviction: false, registre: "presse" });
-    expect(b).toBe(CONSIGNE_FORMULES_REFUSEES);
+    expect(b).toBe(`${CONSIGNE_FORMULES_REFUSEES}\n\n${CONSIGNE_PRESSE}`);
     expect(b).not.toContain(MARQUEUR_GUIDE_CONVICTION);
+  });
+
+  it("bloc presse : 3e personne, aucun concurrent, aucune citation, rien d'inventé", () => {
+    expect(CONSIGNE_PRESSE).toMatch(/troisième personne/);
+    expect(CONSIGNE_PRESSE).toMatch(/jamais « nous », « notre » ni « nos »/);
+    expect(CONSIGNE_PRESSE).toMatch(/aucun concurrent/);
+    expect(CONSIGNE_PRESSE).toMatch(/aucune parole de Williams/);
+    expect(CONSIGNE_PRESSE).toMatch(/aucun journal/);
+    expect(CONSIGNE_PRESSE).toMatch(/N'invente rien/);
+    expect(blocConsignes({ conviction: true, registre: "direct" })).not.toContain(CONSIGNE_PRESSE);
   });
 
   it("sans consignes ou éteint : le system est identique octet pour octet", () => {
