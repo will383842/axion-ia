@@ -290,10 +290,12 @@ const MOTIFS_MARQUE: ReadonlyArray<readonly [string, RegExp]> = [
   ["avocat", /\bavocats?\b/i],
   ["frais_deplacement", /frais\s+de\s+(d[ée]placement|transport|h[ée]bergement|repas)/i],
   ["prix_barre", /<(s|del|strike)\b|prix\s+barr[ée]|ancien\s+prix/i],
-  // Promesse de gagner un marché public (informer sur les pièces à préparer reste permis).
+  // Promesse d'obtenir un marché public : verbe de réussite + objet direct (déterminant, adjectif
+  // facultatifs) + marché public / appel d'offres. « Gagnez du temps sur vos appels d'offres »
+  // ou une simple mention informative ne déclenchent pas.
   [
     "promesse_marche_public",
-    /\b(gagne[rz]?|remporte[rz]?|d[ée]croche[rz]?)\b(?!\s+(?:du|de\s+l['’]|en)\s*(?:temps|efficacit[ée]|productivit[ée]|argent|qualit[ée])\b)[^.!?]{0,40}\b(march[ée]s?\s+publics?|appels?\s+d['’]offres?)/i,
+    /\b(?:gagne[rz]?|gagnons|remporte[rz]?|remportons|d[ée]croche[rz]?|d[ée]crochons|obten(?:ir|ez)|r[ée]ussi(?:r|ssez)|garanti(?:r|ssons|ssez))\s+(?:(?:plus|davantage|enfin|toujours|syst[ée]matiquement)\s+)?(?:(?:d['’]|de\s+|des\s+|les\s+|vos\s+|ces\s+|tous\s+(?:les|vos)\s+|un\s+|une\s+|le\s+|l['’]|\d+\s+)(?:nouveaux?\s+|prochains?\s+|futurs?\s+|vrais?\s+|bons?\s+)?)?(?:march[ée]s?\s+publics?|appels?\s+d['’]offres?)/i,
   ],
 ];
 

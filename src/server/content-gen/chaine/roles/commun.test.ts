@@ -176,21 +176,31 @@ describe("règles de marque (§ 9)", () => {
     expect(REGLES_MARQUE_PROMPT).toContain("Axion-IA.com");
     expect(REGLES_MARQUE_PROMPT).not.toMatch(/Axion-IA(?!\.com)/);
   });
-  it("promesse_marche_public : attrape la promesse, laisse l'information", () => {
-    expect(verifierReglesMarque("Remportez plus d'appels d'offres")).toContain(
-      "promesse_marche_public",
-    );
-    expect(verifierReglesMarque("Gagnez des marchés publics")).toContain("promesse_marche_public");
-    expect(verifierReglesMarque("Préparer les pièces d'un appel d'offres")).not.toContain(
-      "promesse_marche_public",
-    );
-    expect(verifierReglesMarque("Décrochez un appel d'offres")).toContain("promesse_marche_public");
-    expect(verifierReglesMarque("Gagnez du temps sur vos appels d'offres")).not.toContain(
-      "promesse_marche_public",
-    );
-    expect(verifierReglesMarque("gagner du temps pour répondre aux marchés publics")).not.toContain(
-      "promesse_marche_public",
-    );
+  it("promesse_marche_public : attrape la promesse d'obtention", () => {
+    for (const t of [
+      "Remportez plus d'appels d'offres",
+      "Gagnez des marchés publics",
+      "Décrochez un appel d'offres",
+      "Gagner les marchés publics de votre région",
+      "Nous garantissons l'obtention : obtenez des marchés publics",
+      "Réussissez vos appels d'offres",
+    ]) {
+      expect(verifierReglesMarque(t), t).toContain("promesse_marche_public");
+    }
+  });
+  it("promesse_marche_public : laisse l'information et le gain de temps", () => {
+    for (const t of [
+      "Préparer les pièces d'un appel d'offres",
+      "Un appel d'offres public se publie sur le profil acheteur",
+      "Les marchés publics imposent un délai de réponse",
+      "Gagnez du temps sur vos appels d'offres",
+      "Gagnez 3 heures sur vos appels d'offres",
+      "gagner du temps pour répondre aux marchés publics",
+      "Le gagnant de l'appel d'offres est désigné par l'acheteur",
+      "Obtenez la liste des pièces d'un marché public",
+    ]) {
+      expect(verifierReglesMarque(t), t).not.toContain("promesse_marche_public");
+    }
   });
   it("détecte aussi un lien absolu vers /appel", () => {
     expect(verifierReglesMarque('<a href="https://axion-ia.com/fr/appel">x</a>')).toContain(
