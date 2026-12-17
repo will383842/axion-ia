@@ -49,7 +49,7 @@ export const VAUCRESSON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Vaucresson et dans l'ouest des Hauts-de-Seine ?",
-      a: "Oui, Axion-IA.com intervient à Vaucresson et dans tout l'ouest des Hauts-de-Seine (Garches, Marnes-la-Coquette, Rueil-Malmaison, La Celle-Saint-Cloud, Ville-d'Avray). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Vaucresson et dans tout l'ouest des Hauts-de-Seine (Garches, Marnes-la-Coquette, Rueil-Malmaison, La Celle-Saint-Cloud, Ville-d'Avray). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Vaucresson  ?",
@@ -65,7 +65,7 @@ export const VAUCRESSON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention à Vaucresson ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Interventions dans vos locaux sur vos cas métier réels.",
+      a: "Nous intervenons partout en France. Interventions dans vos locaux sur vos cas métier réels.",
     },
   ],
 };

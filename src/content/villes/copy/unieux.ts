@@ -49,7 +49,7 @@ export const UNIEUX_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Unieux et vallée Ondaine ?",
-      a: "Oui, Axion-IA.com intervient à Unieux et dans toute la vallée de l'Ondaine (Firminy, Le Chambon-Feugerolles, Fraisses). Couverture Saint-Étienne Métropole. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Unieux et dans toute la vallée de l'Ondaine (Firminy, Le Chambon-Feugerolles, Fraisses). Couverture Saint-Étienne Métropole. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME métallurgiques vallée Ondaine ?",
@@ -65,7 +65,7 @@ export const UNIEUX_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Unieux ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Unieux, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Unieux, comme partout en France.",
     },
   ],
 };

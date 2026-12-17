@@ -9,18 +9,18 @@ export const CHAMALIERES_COPY: VilleCopy = {
   pitchEn:
     "Chamalières (63), commune cossue de l'ouest immédiat de Clermont-Ferrand dans le Puy-de-Dôme, accueille la célèbre imprimerie de la Banque de France où sont fabriqués les billets en euros, à deux pas de l'écosystème Michelin. Cette ville résidentielle de Clermont Auvergne Métropole concentre professions libérales, cabinets, commerces premium et petites PME tertiaires. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, y accompagne en priorité les TPE puis les PME pour automatiser l'administratif et soigner la relation client, avec un retour sur investissement mesurable.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chamalières (63, Puy-de-Dôme) et dans l'ouest de Clermont Auvergne Métropole. Nous accompagnons en priorité les TPE de services, professions libérales et commerces, puis les PME tertiaires et de santé d'une ville résidentielle marquée par l'imprimerie de la Banque de France et la proximité de Michelin. Notre démarche : un audit ciblé, des automatisations concrètes posées sur vos outils, et la formation de vos équipes. Les ETI restent une part marginale de notre clientèle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chamalières (63, Puy-de-Dôme) et dans l'ouest de Clermont Auvergne Métropole. Nous accompagnons en priorité les TPE de services, professions libérales et commerces, puis les PME tertiaires et de santé d'une ville résidentielle marquée par l'imprimerie de la Banque de France et la proximité de l'industrie. Notre démarche : un audit ciblé, des automatisations concrètes posées sur vos outils, et la formation de vos équipes. Les ETI restent une part marginale de notre clientèle.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chamalières (63, Puy-de-Dôme) et dans l'ouest de Clermont Auvergne Métropole. Nous accompagnons en priorité les TPE de services, professions libérales et commerces, puis les PME tertiaires et de santé d'une ville résidentielle marquée par l'imprimerie de la Banque de France et la proximité de Michelin. Notre démarche : un audit ciblé, des automatisations concrètes posées sur vos outils, et la formation de vos équipes. Les ETI restent une part marginale de notre clientèle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chamalières (63, Puy-de-Dôme) et dans l'ouest de Clermont Auvergne Métropole. Nous accompagnons en priorité les TPE de services, professions libérales et commerces, puis les PME tertiaires et de santé d'une ville résidentielle marquée par l'imprimerie de la Banque de France et la proximité de l'industrie. Notre démarche : un audit ciblé, des automatisations concrètes posées sur vos outils, et la formation de vos équipes. Les ETI restent une part marginale de notre clientèle.",
   seoHook: "services & professions libérales",
   ecosystemFr:
     "Chamalières profite de sa position privilégiée à l'ouest de Clermont-Ferrand, au sein de Clermont Auvergne Métropole, premier bassin d'emploi auvergnat dynamisé par Michelin et l'industrie pneumatique. La commune, résidentielle et aisée, abrite l'imprimerie de la Banque de France et un tissu dense de professions libérales, de cabinets de conseil et de santé, de commerces premium et de petites PME tertiaires. Ces TPE et PME, dirigées par des indépendants exigeants, trouvent dans l'IA appliquée un levier direct pour libérer du temps et fluidifier leur relation client.",
   ecosystemEn:
     "Chamalières profite de sa position privilégiée à l'ouest de Clermont-Ferrand, au sein de Clermont Auvergne Métropole, premier bassin d'emploi auvergnat dynamisé par Michelin et l'industrie pneumatique. La commune, résidentielle et aisée, abrite l'imprimerie de la Banque de France et un tissu dense de professions libérales, de cabinets de conseil et de santé, de commerces premium et de petites PME tertiaires. Ces TPE et PME, dirigées par des indépendants exigeants, trouvent dans l'IA appliquée un levier direct pour libérer du temps et fluidifier leur relation client.",
   distancesFr:
-    "Clermont-Ferrand centre à 5 min, Royat limitrophe. Gare de Clermont-Ferrand à 10 min, aéroport de Clermont-Auvergne à 20 min. Vichy à 40 min, Lyon à 2h via l'A89, Paris à 3h30 en train. Nous intervenons partout en France, sur place ou à distance.",
+    "Clermont-Ferrand centre à 5 min, Royat limitrophe. Gare de Clermont-Ferrand à 10 min, aéroport de Clermont-Auvergne à 20 min. Vichy à 40 min, Lyon à 2h via l'A89, Paris à 3h30 en train. Nous intervenons partout en France, dans vos locaux.",
   distancesEn:
-    "Clermont-Ferrand centre à 5 min, Royat limitrophe. Gare de Clermont-Ferrand à 10 min, aéroport de Clermont-Auvergne à 20 min. Vichy à 40 min, Lyon à 2h via l'A89, Paris à 3h30 en train. Nous intervenons partout en France, sur place ou à distance.",
+    "Clermont-Ferrand centre à 5 min, Royat limitrophe. Gare de Clermont-Ferrand à 10 min, aéroport de Clermont-Auvergne à 20 min. Vichy à 40 min, Lyon à 2h via l'A89, Paris à 3h30 en train. Nous intervenons partout en France, dans vos locaux.",
   topSectorsNaf: [
     "Professions libérales (juridique, conseil, santé)",
     "Santé humaine et cabinets médicaux",
@@ -53,7 +53,7 @@ export const CHAMALIERES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Chamalières et dans Clermont Auvergne Métropole ?",
-      a: "Oui. Nous couvrons Chamalières et toute la métropole clermontoise (Clermont-Ferrand, Royat, Beaumont, Cournon). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui. Nous couvrons Chamalières et toute la métropole clermontoise (Clermont-Ferrand, Royat, Beaumont, Cournon). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les professions libérales et cabinets de santé ?",

@@ -239,7 +239,7 @@ export const LAGNY_SUR_MARNE_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour une intervention sur site à Lagny-sur-Marne ?",
-      a: "Délai standard : 5 jours ouvrés après cadrage. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Délai standard : 5 jours ouvrés après cadrage. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Comment Axion-IA.com assure-t-il la conformité RGPD à Lagny-sur-Marne ?",

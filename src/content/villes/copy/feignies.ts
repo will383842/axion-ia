@@ -49,7 +49,7 @@ export const FEIGNIES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Feignies et Maubeuge ?",
-      a: "Oui, Axion-IA.com intervient à Feignies et dans toute l'agglomération Maubeuge-Val de Sambre (Louvroil, Jeumont, Hautmont, Ferrière-la-Grande). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Feignies et dans toute l'agglomération Maubeuge-Val de Sambre (Louvroil, Jeumont, Hautmont, Ferrière-la-Grande). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels tarifs pour un audit IA à Feignies ?",
@@ -65,7 +65,7 @@ export const FEIGNIES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission transfrontalière à Feignies ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Expertise transfrontalière FR/BE incluse.",
+      a: "Nous intervenons partout en France, dans vos locaux. Expertise transfrontalière FR/BE incluse.",
     },
   ],
 };

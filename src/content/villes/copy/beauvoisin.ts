@@ -49,7 +49,7 @@ export const BEAUVOISIN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Beauvoisin ?",
-      a: "Oui, Axion-IA.com intervient à Beauvoisin et entre Vaunage et Camargue (Vauvert, Aimargues, Calvisson, Vergèze). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Beauvoisin et entre Vaunage et Camargue (Vauvert, Aimargues, Calvisson, Vergèze). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les viticulteurs locaux ?",

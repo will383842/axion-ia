@@ -49,7 +49,7 @@ export const VILLARS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Villars et nord-ouest Saint-Étienne ?",
-      a: "Oui. Axion-IA.com intervient à Villars et dans toute la banlieue nord-ouest stéphanoise : Saint-Étienne, La Talaudière, Sorbiers. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui. Axion-IA.com intervient à Villars et dans toute la banlieue nord-ouest stéphanoise : Saint-Étienne, La Talaudière, Sorbiers. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME tertiaires et industrielles ?",
@@ -65,7 +65,7 @@ export const VILLARS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Villars ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Villars, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Villars, comme partout en France.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const MAROMME_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Maromme et dans l'agglo de Rouen ?",
-      a: "Oui, Axion-IA.com intervient a Maromme et dans toute la metropole rouennaise (Rouen, Deville-les-Rouen, Notre-Dame-de-Bondeville, Canteleu). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Maromme et dans toute la metropole rouennaise (Rouen, Deville-les-Rouen, Notre-Dame-de-Bondeville, Canteleu). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les commercants de Maromme ?",

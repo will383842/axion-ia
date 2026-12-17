@@ -49,7 +49,7 @@ export const PECQUENCOURT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Pecquencourt et dans l'agglomération de Douai ?",
-      a: "Oui, Axion-IA.com intervient à Pecquencourt et dans toute la Communauté d'Agglomération du Douaisis (Douai, Sin-le-Noble, Lallaing, Roost-Warendin). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Pecquencourt et dans toute la Communauté d'Agglomération du Douaisis (Douai, Sin-le-Noble, Lallaing, Roost-Warendin). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Pecquencourt  ?",
@@ -65,7 +65,7 @@ export const PECQUENCOURT_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Pecquencourt ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pecquencourt est intégrée à l'agglomération douaisienne. Sessions sur site ou en visio selon vos préférences.",
+      a: "Nous intervenons partout en France, dans vos locaux. Pecquencourt est intégrée à l'agglomération douaisienne. Sessions sur site ou en visio selon vos préférences.",
     },
   ],
 };

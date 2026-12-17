@@ -65,7 +65,7 @@ export const BRIE_COMTE_ROBERT_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Brie-Comte-Robert ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Brie-Comte-Robert, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Brie-Comte-Robert, comme partout en France.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const BEAUCAIRE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Beaucaire et dans le Gard rhodanien ?",
-      a: "Oui, Axion-IA.com intervient à Beaucaire et dans tout le Gard rhodanien (Bellegarde, Saint-Gilles, Jonquières-Saint-Vincent). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Beaucaire et dans tout le Gard rhodanien (Bellegarde, Saint-Gilles, Jonquières-Saint-Vincent). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Combien coûte un audit IA à Beaucaire  ?",

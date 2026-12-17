@@ -49,7 +49,7 @@ export const LES_ABRETS_EN_DAUPHINE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il aux Abrets en Dauphiné et Vals du Dauphiné ?",
-      a: "Oui, Axion-IA.com intervient aux Abrets en Dauphiné et toute la Communauté de communes Les Vals du Dauphiné (La Tour-du-Pin, Les Avenières Veyrins-Thuellin, Le Pont-de-Beauvoisin, Virieu-sur-Bourbre). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient aux Abrets en Dauphiné et toute la Communauté de communes Les Vals du Dauphiné (La Tour-du-Pin, Les Avenières Veyrins-Thuellin, Le Pont-de-Beauvoisin, Virieu-sur-Bourbre). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles du Bas-Dauphiné ?",
@@ -65,7 +65,7 @@ export const LES_ABRETS_EN_DAUPHINE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission aux Abrets en Dauphiné ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place aux Abrets en Dauphiné, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place aux Abrets en Dauphiné, comme partout en France.",
     },
   ],
 };

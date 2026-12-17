@@ -49,7 +49,7 @@ export const KERVIGNAC_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Kervignac et dans le bassin lorientais ?",
-      a: "Oui, Axion-IA.com intervient à Kervignac et dans toute l'agglomération de Lorient (Hennebont, Lanester, Ploemeur, Caudan, Brandérion). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Kervignac et dans toute l'agglomération de Lorient (Hennebont, Lanester, Ploemeur, Caudan, Brandérion). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA proposez-vous aux TPE et PME de Kervignac ?",

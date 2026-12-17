@@ -49,7 +49,7 @@ export const PORNICHET_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Pornichet ?",
-      a: "Oui, Axion-IA.com intervient à Pornichet et dans toute la baie de La Baule (La Baule, Saint-Nazaire, Le Pouliguen). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Pornichet et dans toute la baie de La Baule (La Baule, Saint-Nazaire, Le Pouliguen). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Combien coûte un audit IA à Pornichet  ?",

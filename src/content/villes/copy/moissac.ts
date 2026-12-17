@@ -49,7 +49,7 @@ export const MOISSAC_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Moissac ?",
-      a: "Oui, Axion-IA.com intervient à Moissac et dans tout le Moissagais (Castelsarrasin, Lauzerte, Valence-d'Agen, Bourg-de-Visa). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Moissac et dans tout le Moissagais (Castelsarrasin, Lauzerte, Valence-d'Agen, Bourg-de-Visa). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Moissac  ?",

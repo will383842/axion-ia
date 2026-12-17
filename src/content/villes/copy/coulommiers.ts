@@ -49,7 +49,7 @@ export const COULOMMIERS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Coulommiers et dans l'est Seine-et-Marne ?",
-      a: "Oui, Axion-IA.com intervient à Coulommiers et dans tout l'est Seine-et-Marne (Rebais, La Ferté-sous-Jouarre, Crécy-la-Chapelle, Jouarre). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Coulommiers et dans tout l'est Seine-et-Marne (Rebais, La Ferté-sous-Jouarre, Crécy-la-Chapelle, Jouarre). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le prix d'un audit IA à Coulommiers ?",
@@ -65,7 +65,7 @@ export const COULOMMIERS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Coulommiers ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention dans vos locaux, atelier pratique avec vos équipes, livraison d'outils configurés.",
+      a: "Nous intervenons partout en France. Intervention dans vos locaux, atelier pratique avec vos équipes, livraison d'outils configurés.",
     },
   ],
 };

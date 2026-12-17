@@ -65,7 +65,7 @@ export const LARMOR_PLAGE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Larmor-Plage ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Mission type : audit sur place demi-journée, restitution sous 10 jours, puis intervention ou implémentation sur devis.",
+      a: "Nous intervenons partout en France, dans vos locaux. Mission type : audit sur place demi-journée, restitution sous 10 jours, puis intervention ou implémentation sur devis.",
     },
   ],
 };

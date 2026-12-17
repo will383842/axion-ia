@@ -49,7 +49,7 @@ export const THOUARE_SUR_LOIRE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Thouaré-sur-Loire et est nantais ?",
-      a: "Oui, Axion-IA.com intervient à Thouaré-sur-Loire et tout l'est de Nantes Métropole (Sainte-Luce, Mauves-sur-Loire, Le Cellier, Carquefou). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Thouaré-sur-Loire et tout l'est de Nantes Métropole (Sainte-Luce, Mauves-sur-Loire, Le Cellier, Carquefou). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les viticulteurs Muscadet ?",
@@ -65,7 +65,7 @@ export const THOUARE_SUR_LOIRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Thouaré-sur-Loire ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Thouaré est en première couronne. Tarifs publics.",
+      a: "Nous intervenons partout en France, dans vos locaux. Thouaré est en première couronne. Tarifs publics.",
     },
   ],
 };

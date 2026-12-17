@@ -226,7 +226,7 @@ export const NARBONNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Narbonne et dans l'Aude ?",
-      a: "Oui, Axion-IA.com intervient à Narbonne et dans tout le Bas-Languedoc (Béziers, Carcassonne, Perpignan, Lézignan-Corbières, Sigean) ainsi qu'au littoral (Narbonne-Plage, Gruissan). Nous intervenons partout en France, sur place ou à distance. Carrefour autoroutier idéal pour combiner plusieurs sites en une journée.",
+      a: "Oui, Axion-IA.com intervient à Narbonne et dans tout le Bas-Languedoc (Béziers, Carcassonne, Perpignan, Lézignan-Corbières, Sigean) ainsi qu'au littoral (Narbonne-Plage, Gruissan). Nous intervenons partout en France, dans vos locaux. Carrefour autoroutier idéal pour combiner plusieurs sites en une journée.",
     },
     {
       q: "Accompagnez-vous les domaines viticoles et négociants en vins AOC du Narbonnais ?",
@@ -246,7 +246,7 @@ export const NARBONNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Narbonne ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

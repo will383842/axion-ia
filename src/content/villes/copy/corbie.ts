@@ -49,7 +49,7 @@ export const CORBIE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Corbie et dans la vallee de la Somme ?",
-      a: "Oui, Axion-IA.com intervient a Corbie et dans toute la vallee de la Somme (Amiens, Albert, Villers-Bretonneux, Bray-sur-Somme). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Corbie et dans toute la vallee de la Somme (Amiens, Albert, Villers-Bretonneux, Bray-sur-Somme). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA a Corbie ?",

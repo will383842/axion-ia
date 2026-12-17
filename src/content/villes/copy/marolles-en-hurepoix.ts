@@ -49,7 +49,7 @@ export const MAROLLES_EN_HUREPOIX_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Marolles-en-Hurepoix ?",
-      a: "Oui, Axion-IA.com intervient à Marolles-en-Hurepoix et tout le Hurepoix (Brétigny-sur-Orge, Arpajon, La Ville-du-Bois, Linas). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Marolles-en-Hurepoix et tout le Hurepoix (Brétigny-sur-Orge, Arpajon, La Ville-du-Bois, Linas). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services pour les TPE et artisans marollais ?",
@@ -65,7 +65,7 @@ export const MAROLLES_EN_HUREPOIX_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Marolles-en-Hurepoix ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

@@ -65,7 +65,7 @@ export const ALBERTVILLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Albertville ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Albertville, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Albertville, comme partout en France.",
     },
   ],
 };

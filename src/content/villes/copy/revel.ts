@@ -49,7 +49,7 @@ export const REVEL_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Revel ?",
-      a: "Oui, Axion-IA.com intervient à Revel et dans tout le Lauragais (Villefranche-de-Lauragais, Castelnaudary, Sorèze). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Revel et dans tout le Lauragais (Villefranche-de-Lauragais, Castelnaudary, Sorèze). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Revel ?",
@@ -65,7 +65,7 @@ export const REVEL_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA à Revel ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention 1 journée minimum, atelier pratique dans vos locaux. Équipes autonomes en fin de session.",
+      a: "Nous intervenons partout en France. Intervention 1 journée minimum, atelier pratique dans vos locaux. Équipes autonomes en fin de session.",
     },
   ],
 };

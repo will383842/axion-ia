@@ -49,7 +49,7 @@ export const LOON_PLAGE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Loon-Plage et dans le Dunkerquois ?",
-      a: "Oui, Axion-IA.com intervient à Loon-Plage et dans tout le Dunkerquois (Dunkerque, Grande-Synthe, Gravelines, Coudekerque-Branche). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Loon-Plage et dans tout le Dunkerquois (Dunkerque, Grande-Synthe, Gravelines, Coudekerque-Branche). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Combien coûte un audit IA à Loon-Plage  ?",
@@ -65,7 +65,7 @@ export const LOON_PLAGE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Loon-Plage ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Loon-Plage, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Loon-Plage, comme partout en France.",
     },
   ],
 };

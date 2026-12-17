@@ -49,7 +49,7 @@ export const ELNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Elne et dans la plaine du Roussillon ?",
-      a: "Oui, Axion-IA.com intervient à Elne et dans toute la plaine du Roussillon (Saint-Cyprien, Argelès-sur-Mer, Perpignan), sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Elne et dans toute la plaine du Roussillon (Saint-Cyprien, Argelès-sur-Mer, Perpignan), dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les agriculteurs et arboriculteurs ?",
@@ -65,7 +65,7 @@ export const ELNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Elne ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Missions sur site dans votre exploitation, cave ou commerce. Visio possible.",
+      a: "Nous intervenons partout en France, dans vos locaux. Missions sur site dans votre exploitation, cave ou commerce. Visio possible.",
     },
   ],
 };

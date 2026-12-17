@@ -65,7 +65,7 @@ export const YFFINIAC_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Yffiniac ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const MELESSE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Melesse et dans le nord rennais ?",
-      a: "Oui, Axion-IA.com intervient à Melesse et dans tout le nord de Rennes Métropole (Betton, Pacé, Saint-Grégoire, La Chapelle-des-Fougeretz). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Melesse et dans tout le nord de Rennes Métropole (Betton, Pacé, Saint-Grégoire, La Chapelle-des-Fougeretz). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Tarifs audit IA à Melesse  : quel budget prévoir ?",
@@ -65,7 +65,7 @@ export const MELESSE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Melesse ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

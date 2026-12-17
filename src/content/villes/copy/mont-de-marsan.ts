@@ -233,7 +233,7 @@ export const MONT_DE_MARSAN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Mont-de-Marsan ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Mont-de-Marsan, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Mont-de-Marsan, comme partout en France.",
     },
     {
       q: "Quels secteurs montois Axion-IA.com accompagne-t-il ?",

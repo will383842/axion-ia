@@ -49,7 +49,7 @@ export const VALDAHON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Valdahon et sur le plateau du Doubs ?",
-      a: "Oui, Axion-IA.com intervient a Valdahon et sur tout le plateau du Doubs (Vercel-Villedieu-le-Camp, Pierrefontaine-les-Varans, Baume-les-Dames). Nous intervenons sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Valdahon et sur tout le plateau du Doubs (Vercel-Villedieu-le-Camp, Pierrefontaine-les-Varans, Baume-les-Dames). Nous intervenons dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les commercants et prestataires lies a la garnison ?",

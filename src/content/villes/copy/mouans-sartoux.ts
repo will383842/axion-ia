@@ -65,7 +65,7 @@ export const MOUANS_SARTOUX_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Mouans-Sartoux ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Formats flexibles : demi-journée audit, journée intervention, mission implémentation multi-semaines.",
+      a: "Nous intervenons partout en France, dans vos locaux. Formats flexibles : demi-journée audit, journée intervention, mission implémentation multi-semaines.",
     },
   ],
 };

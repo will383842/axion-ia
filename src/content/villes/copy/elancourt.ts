@@ -233,7 +233,7 @@ export const ELANCOURT_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous à Élancourt ?",
-      a: "Oui. Nous intervenons sur place à Élancourt, comme partout en France, ou à distance.",
+      a: "Oui. Nous intervenons sur place à Élancourt, comme partout en France.",
     },
     {
       q: "Axion-IA.com couvre-t-il les communes voisines d'Élancourt ?",

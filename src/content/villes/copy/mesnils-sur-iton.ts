@@ -49,7 +49,7 @@ export const MESNILS_SUR_ITON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Mesnils-sur-Iton et dans l'agglo Évreux ?",
-      a: "Oui, Axion-IA.com intervient à Mesnils-sur-Iton et dans toute l'agglomération Évreux Portes de Normandie (Évreux, Saint-Sébastien-de-Morsent, Gravigny, Normanville). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Mesnils-sur-Iton et dans toute l'agglomération Évreux Portes de Normandie (Évreux, Saint-Sébastien-de-Morsent, Gravigny, Normanville). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME de services et tertiaire agglo Évreux ?",
@@ -65,7 +65,7 @@ export const MESNILS_SUR_ITON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Mesnils-sur-Iton ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Mesnils-sur-Iton, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Mesnils-sur-Iton, comme partout en France.",
     },
   ],
 };

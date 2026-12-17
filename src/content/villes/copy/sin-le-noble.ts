@@ -49,7 +49,7 @@ export const SIN_LE_NOBLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Sin-le-Noble et dans le Douaisis ?",
-      a: "Oui, Axion-IA.com intervient à Sin-le-Noble et sur tout le Douaisis (Douai, Waziers, Aniche, Somain, Lambres-lez-Douai). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Sin-le-Noble et sur tout le Douaisis (Douai, Waziers, Aniche, Somain, Lambres-lez-Douai). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Sin-le-Noble  ?",

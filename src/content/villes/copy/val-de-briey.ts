@@ -49,7 +49,7 @@ export const VAL_DE_BRIEY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Val de Briey et au Pays Haut ?",
-      a: "Oui, Axion-IA.com intervient à Val de Briey et tout le Pays Haut nord-meurthe-et-mosellan (Jarny, Auboué, Homécourt, Joeuf, Hayange). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Val de Briey et tout le Pays Haut nord-meurthe-et-mosellan (Jarny, Auboué, Homécourt, Joeuf, Hayange). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME industrie et sous-traitants mécanique de Val de Briey ?",
@@ -65,7 +65,7 @@ export const VAL_DE_BRIEY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Val de Briey ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Missions sur site dans vos ateliers industriels, chantiers, commerces ou bureaux.",
+      a: "Nous intervenons partout en France, dans vos locaux. Missions sur site dans vos ateliers industriels, chantiers, commerces ou bureaux.",
     },
   ],
 };

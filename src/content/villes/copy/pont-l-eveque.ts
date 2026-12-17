@@ -49,7 +49,7 @@ export const PONT_L_EVEQUE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Pont-l'Évêque et dans le Pays d'Auge ?",
-      a: "Oui, Axion-IA.com intervient à Pont-l'Évêque et tout le Pays d'Auge (Lisieux, Deauville, Honfleur, Livarot). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Pont-l'Évêque et tout le Pays d'Auge (Lisieux, Deauville, Honfleur, Livarot). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les fromageries Pont-l'Évêque AOP ?",
@@ -65,7 +65,7 @@ export const PONT_L_EVEQUE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Pont-l'Évêque ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site (fromagerie, hôtel, restaurant, commerce).",
+      a: "Nous intervenons partout en France, dans vos locaux. Déplacement sur site (fromagerie, hôtel, restaurant, commerce).",
     },
   ],
 };

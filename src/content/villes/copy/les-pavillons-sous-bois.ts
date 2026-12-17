@@ -227,7 +227,7 @@ export const LES_PAVILLONS_SOUS_BOIS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il aux Pavillons-sous-Bois et dans quelles communes proches ?",
-      a: "Oui, Axion-IA.com intervient aux Pavillons-sous-Bois et dans les communes limitrophes : Bondy, Le Raincy, Villemomble, Aulnay-sous-Bois, Livry-Gargan. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient aux Pavillons-sous-Bois et dans les communes limitrophes : Bondy, Le Raincy, Villemomble, Aulnay-sous-Bois, Livry-Gargan. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels sont vos tarifs pour une mission IA aux Pavillons-sous-Bois ?",

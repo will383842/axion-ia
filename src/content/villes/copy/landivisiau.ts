@@ -49,7 +49,7 @@ export const LANDIVISIAU_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Landivisiau et dans le Pays de Léon ?",
-      a: "Oui, Axion-IA.com intervient à Landivisiau et tout le Pays de Léon (Saint-Pol-de-Léon, Roscoff, Plouescat, Lesneven, Landerneau). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Landivisiau et tout le Pays de Léon (Saint-Pol-de-Léon, Roscoff, Plouescat, Lesneven, Landerneau). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME agroalimentaires du nord Finistère ?",
@@ -65,7 +65,7 @@ export const LANDIVISIAU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Landivisiau ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

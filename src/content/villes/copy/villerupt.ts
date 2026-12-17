@@ -65,7 +65,7 @@ export const VILLERUPT_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Villerupt ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

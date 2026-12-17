@@ -65,7 +65,7 @@ export const LE_RAINCY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention au Raincy ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur vos cas métier réels, équipes autonomes en fin de journée.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur vos cas métier réels, équipes autonomes en fin de journée.",
     },
   ],
 };

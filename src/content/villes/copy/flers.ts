@@ -49,7 +49,7 @@ export const FLERS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Flers et dans le bocage ornais ?",
-      a: "Oui, Axion-IA.com intervient à Flers et dans tout le bocage ornais (Condé-en-Normandie, Domfront, Tinchebray). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Flers et dans tout le bocage ornais (Condé-en-Normandie, Domfront, Tinchebray). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles de Flers ?",
@@ -61,7 +61,7 @@ export const FLERS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Flers ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel budget prévoir pour un audit IA à Flers ?",

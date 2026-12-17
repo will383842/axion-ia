@@ -49,7 +49,7 @@ export const MONTFORT_SUR_MEU_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Montfort-sur-Meu et pays de Brocéliande ?",
-      a: "Oui, Axion-IA.com intervient à Montfort-sur-Meu et dans tout le pays de Brocéliande (Bédée, Iffendic, Plélan-le-Grand, Talensac). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Montfort-sur-Meu et dans tout le pays de Brocéliande (Bédée, Iffendic, Plélan-le-Grand, Talensac). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les acteurs du tourisme patrimonial Brocéliande ?",
@@ -65,7 +65,7 @@ export const MONTFORT_SUR_MEU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Montfort-sur-Meu ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site ou en visio.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site ou en visio.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const SAINT_RAMBERT_D_ALBON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Rambert-d'Albon et nord-Drôme ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Rambert-d'Albon et tout le nord-Drôme (Sablons, Le Péage-de-Roussillon limitrophe Isère, Saint-Vallier). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Rambert-d'Albon et tout le nord-Drôme (Sablons, Le Péage-de-Roussillon limitrophe Isère, Saint-Vallier). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les opérateurs logistiques axe A7 ?",
@@ -65,7 +65,7 @@ export const SAINT_RAMBERT_D_ALBON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Rambert-d'Albon ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Rambert-d'Albon, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Rambert-d'Albon, comme partout en France.",
     },
   ],
 };

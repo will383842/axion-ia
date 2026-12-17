@@ -49,7 +49,7 @@ export const LA_TOUR_DU_PIN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à La Tour-du-Pin et Nord-Isère ?",
-      a: "Oui, Axion-IA.com intervient à La Tour-du-Pin et tout le Nord-Isère / Bas-Dauphiné (Les Vals du Dauphiné, Bourgoin-Jallieu, La Verpillière, Pont-de-Beauvoisin). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à La Tour-du-Pin et tout le Nord-Isère / Bas-Dauphiné (Les Vals du Dauphiné, Bourgoin-Jallieu, La Verpillière, Pont-de-Beauvoisin). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les services publics et sous-préfecture ?",
@@ -65,7 +65,7 @@ export const LA_TOUR_DU_PIN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention ?",
-      a: "Sur place ou à distance, selon votre besoin.",
+      a: "Dans vos locaux, selon votre besoin.",
     },
   ],
 };

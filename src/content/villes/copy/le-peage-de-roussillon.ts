@@ -49,7 +49,7 @@ export const LE_PEAGE_DE_ROUSSILLON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il au Péage-de-Roussillon et Pays Roussillonnais ?",
-      a: "Oui, Axion-IA.com intervient au Péage-de-Roussillon et toute la Communauté de communes du Pays Roussillonnais (Roussillon, Saint-Maurice-l'Exil, Salaise-sur-Sanne, Sablons). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient au Péage-de-Roussillon et toute la Communauté de communes du Pays Roussillonnais (Roussillon, Saint-Maurice-l'Exil, Salaise-sur-Sanne, Sablons). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les industriels du bassin rhodanien ?",
@@ -65,7 +65,7 @@ export const LE_PEAGE_DE_ROUSSILLON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission au Péage-de-Roussillon ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place au Péage-de-Roussillon, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place au Péage-de-Roussillon, comme partout en France.",
     },
   ],
 };

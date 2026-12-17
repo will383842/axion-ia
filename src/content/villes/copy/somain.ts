@@ -49,7 +49,7 @@ export const SOMAIN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Somain et dans le bassin minier ?",
-      a: "Oui, Axion-IA.com intervient à Somain et dans tout le bassin minier du Douaisis-Valenciennois (Aniche, Marchiennes, Fenain, Pecquencourt, Sin-le-Noble). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Somain et dans tout le bassin minier du Douaisis-Valenciennois (Aniche, Marchiennes, Fenain, Pecquencourt, Sin-le-Noble). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les TPE et PME logistique et transport à Somain ?",
@@ -65,7 +65,7 @@ export const SOMAIN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Somain ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site ou en visio.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site ou en visio.",
     },
   ],
 };

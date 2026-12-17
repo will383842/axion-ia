@@ -49,7 +49,7 @@ export const NOVES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Noves et dans la Petite Crau ?",
-      a: "Oui. Nous intervenons à Noves et dans la Petite Crau, avec une couverture complète de la Vallée du Rhône sud, sur place ou à distance.",
+      a: "Oui. Nous intervenons à Noves et dans la Petite Crau, avec une couverture complète de la Vallée du Rhône sud, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Noves  ?",

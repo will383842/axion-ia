@@ -49,7 +49,7 @@ export const SEPTEMES_LES_VALLONS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Septèmes-les-Vallons ?",
-      a: "Oui. Axion IA intervient partout en France, sur site ou à distance, y compris à Septèmes-les-Vallons et dans tout le nord de Marseille. Couverture complète métropole nord.",
+      a: "Oui. Axion IA intervient partout en France, dans vos locaux, y compris à Septèmes-les-Vallons et dans tout le nord de Marseille. Couverture complète métropole nord.",
     },
     {
       q: "Quels sont les tarifs pour un audit IA à Septèmes-les-Vallons ?",
@@ -65,7 +65,7 @@ export const SEPTEMES_LES_VALLONS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Septèmes-les-Vallons ?",
-      a: "Nos consultants interviennent sur site à Septèmes-les-Vallons sous 5 jours ouvrés. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nos consultants interviennent sur site à Septèmes-les-Vallons sous 5 jours ouvrés. Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

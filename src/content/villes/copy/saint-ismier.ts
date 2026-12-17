@@ -49,7 +49,7 @@ export const SAINT_ISMIER_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Ismier et Grésivaudan ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Ismier et toute la vallée du Grésivaudan (Meylan, Montbonnot-Saint-Martin, Biviers, Crolles, Bernin). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Ismier et toute la vallée du Grésivaudan (Meylan, Montbonnot-Saint-Martin, Biviers, Crolles, Bernin). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les professions libérales saint-ismiéroises ?",
@@ -65,7 +65,7 @@ export const SAINT_ISMIER_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention ?",
-      a: "Sur place ou à distance, selon votre besoin.",
+      a: "Dans vos locaux, selon votre besoin.",
     },
   ],
 };

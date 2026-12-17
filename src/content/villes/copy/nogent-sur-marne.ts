@@ -18,9 +18,9 @@ export const NOGENT_SUR_MARNE_COPY: VilleCopy = {
   ecosystemEn:
     "Nogent-sur-Marne profite de sa position privilégiée aux portes de Paris, sur des bords de Marne classés et touristiques autour du Pavillon Baltard et du bois de Vincennes. Son économie résidentielle aisée s'appuie sur des professions libérales, des cabinets de conseil et de santé, des agences immobilières, un commerce et une restauration premium ainsi que de petites PME de services. Ces TPE et PME, dirigées par des indépendants exigeants sur la qualité de service, trouvent dans l'IA appliquée un levier direct pour libérer du temps et fluidifier la relation client.",
   distancesFr:
-    "Paris intra-muros à 10 min (RER A et RER E Nogent-Le Perreux). Gare de Lyon à 10 km, aéroport de Paris-Orly à 20 km, Roissy-CDG à 30 min. Bois de Vincennes limitrophe. Nous intervenons partout en France, sur place ou à distance.",
+    "Paris intra-muros à 10 min (RER A et RER E Nogent-Le Perreux). Gare de Lyon à 10 km, aéroport de Paris-Orly à 20 km, Roissy-CDG à 30 min. Bois de Vincennes limitrophe. Nous intervenons partout en France, dans vos locaux.",
   distancesEn:
-    "Paris intra-muros à 10 min (RER A et RER E Nogent-Le Perreux). Gare de Lyon à 10 km, aéroport de Paris-Orly à 20 km, Roissy-CDG à 30 min. Bois de Vincennes limitrophe. Nous intervenons partout en France, sur place ou à distance.",
+    "Paris intra-muros à 10 min (RER A et RER E Nogent-Le Perreux). Gare de Lyon à 10 km, aéroport de Paris-Orly à 20 km, Roissy-CDG à 30 min. Bois de Vincennes limitrophe. Nous intervenons partout en France, dans vos locaux.",
   topSectorsNaf: [
     "Professions libérales (juridique, conseil, santé)",
     "Activités immobilières et gestion de patrimoine",
@@ -144,7 +144,7 @@ export const NOGENT_SUR_MARNE_COPY: VilleCopy = {
           "The tertiary hub of the Cité d'Affaires Nogent Baltard (Eiffage offices above the RER A) and the Bourrelier Group head office drive demand for business portals and internal SaaS apps that we build AI-native (semantic document search, conversational agents, back-office automation).",
           "The local healthcare sector — Hôpital Privé Armand Brillard (Ramsay, av. Watteau), the new Maison médicale Nogent Baltard, many liberal practices — needs booking websites, patient pre-qualification and GDPR-compliant portals with controlled hosting of health data.",
           "The Pavillon Baltard (2,700 sqm, up to 2,200 people, fairs and congresses) and the events/guinguette ecosystem on the Marne riverbanks call for AI-augmented ticketing, booking and event-planning sites (programme assistant, automatic replies, exhibitor tracking).",
-          "The upmarket residential economy — estate agencies, wealth management, premium retail and restaurants of the Cœur de Nogent — values polished mobile-first UX/UI with multi-CMS e-commerce and automated client replies. Axion-IA.com works anywhere in France, on site or remotely, including in Nogent-sur-Marne.",
+          "The upmarket residential economy — estate agencies, wealth management, premium retail and restaurants of the Cœur de Nogent — values polished mobile-first UX/UI with multi-CMS e-commerce and automated client replies. Axion-IA.com works at your premises anywhere in France, including in Nogent-sur-Marne.",
         ],
         methodology: [
           {
@@ -230,7 +230,7 @@ export const NOGENT_SUR_MARNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Nogent-sur-Marne et dans l'est parisien ?",
-      a: "Oui. Nous couvrons Nogent-sur-Marne et l'est du Val-de-Marne (Le Perreux, Vincennes, Joinville-le-Pont). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui. Nous couvrons Nogent-sur-Marne et l'est du Val-de-Marne (Le Perreux, Vincennes, Joinville-le-Pont). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les professions libérales et TPE de services ?",

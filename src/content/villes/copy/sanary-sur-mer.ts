@@ -49,7 +49,7 @@ export const SANARY_SUR_MER_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Sanary-sur-Mer et sur la côte varoise ouest ?",
-      a: "Oui, Axion-IA.com intervient à Sanary-sur-Mer et sur toute la côte varoise ouest (Bandol, Six-Fours, Saint-Cyr, Ollioules). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Sanary-sur-Mer et sur toute la côte varoise ouest (Bandol, Six-Fours, Saint-Cyr, Ollioules). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les hôtels et restaurants de Sanary-sur-Mer ?",
@@ -65,7 +65,7 @@ export const SANARY_SUR_MER_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Sanary-sur-Mer ?",
-      a: "Axion IA intervient partout en France, sur site ou à distance, dans votre hôtel, restaurant, commerce ou sur le port.",
+      a: "Axion IA intervient partout en France, dans vos locaux, dans votre hôtel, restaurant, commerce ou sur le port.",
     },
   ],
 };

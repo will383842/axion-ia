@@ -49,7 +49,7 @@ export const SARZEAU_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Sarzeau et sur la presqu'île de Rhuys ?",
-      a: "Oui, Axion-IA.com intervient à Sarzeau et sur toute la presqu'île de Rhuys (Saint-Gildas-de-Rhuys, Arzon, Le Tour-du-Parc, Surzur). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Sarzeau et sur toute la presqu'île de Rhuys (Saint-Gildas-de-Rhuys, Arzon, Le Tour-du-Parc, Surzur). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les hébergeurs et restaurateurs à Sarzeau ?",

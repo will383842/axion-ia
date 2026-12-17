@@ -49,7 +49,7 @@ export const ERQUINGHEM_LYS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Erquinghem-Lys et dans le val de Lys ?",
-      a: "Oui, Axion-IA.com intervient à Erquinghem-Lys et tout le bassin armentiérois (Armentières, Nieppe, Bois-Grenier, La Chapelle-d'Armentières). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Erquinghem-Lys et tout le bassin armentiérois (Armentières, Nieppe, Bois-Grenier, La Chapelle-d'Armentières). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME textiles et agroalimentaires du val de Lys ?",
@@ -65,7 +65,7 @@ export const ERQUINGHEM_LYS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Erquinghem-Lys ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Missions sur site à Erquinghem-Lys ou en visio.",
+      a: "Nous intervenons partout en France, dans vos locaux. Missions sur site à Erquinghem-Lys ou en visio.",
     },
   ],
 };

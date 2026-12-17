@@ -8,12 +8,12 @@ export const LE_CREUSOT_COPY: VilleCopy = {
   pitchFr:
     "Le Creusot (71200, Saône-et-Loire), 20 509 habitants, est un pôle industriel historique de Bourgogne-Franche-Comté forgé par la dynastie Schneider de 1837 à 1960. Membre de la Communauté urbaine Le Creusot Montceau-lès-Mines (CUCM), la ville concentre encore aujourd'hui ArcelorMittal Industeel, Framatome, Alstom, Safran et General Electric. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne ici en priorité les TPE et PME sous-traitantes de ces grands donneurs d'ordre — mécanique de précision, métallurgie, maintenance industrielle — ainsi que les ETI du Technoparc.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Creusot (71200, CUCM). Nous accompagnons en priorité les TPE et PME sous-traitantes des grands donneurs d'ordre locaux (ArcelorMittal Industeel, Framatome, Alstom, Safran, General Electric) — mécanique, métallurgie, maintenance industrielle — puis les ETI du Technoparc. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}. Code custom sur mesure, pas de no-code, conformité RGPD et AI Act garantie.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Creusot (71200, CUCM). Nous accompagnons en priorité les TPE et PME sous-traitantes des grands donneurs d'ordre locaux — mécanique, métallurgie, maintenance industrielle — puis les ETI du Technoparc. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}. Code custom sur mesure, pas de no-code, conformité RGPD et AI Act garantie.",
   seoHook: "sous-traitance industrielle & maintenance prédictive",
   ecosystemFr:
     "Le Creusot constitue le cœur industriel de la CUCM, structuré autour de cinq donneurs d'ordre majeurs : ArcelorMittal Industeel (aciers spéciaux), Framatome (composants nucléaires), Alstom (bogies TGV et métros), Safran/Snecma (disques moteurs aéronautiques) et General Electric (compresseurs, turbines). Le Technoparc accueille TPE et PME sous-traitantes en mécanique de précision, métallurgie, automatisme et maintenance industrielle. L'héritage Schneider (jusqu'à 20 000 ouvriers durant la Première Guerre mondiale) imprègne encore le tissu local : forges, fonderies, ateliers mécaniques. Communes voisines : Marmagne, Saint-Sernin-du-Bois, Saint-Firmin, Le Breuil, Montcenis, Torcy.",
   distancesFr:
-    "Axion IA intervient partout en France, sur site ou à distance, y compris au Creusot et dans les communes voisines (Le Breuil, Montcenis, Torcy, Montceau-les-Mines).",
+    "Axion IA intervient partout en France, dans vos locaux, y compris au Creusot et dans les communes voisines (Le Breuil, Montcenis, Torcy, Montceau-les-Mines).",
   topSectorsNaf: [
     "Fabrication de machines & équipements",
     "Métallurgie & produits métalliques (ArcelorMittal Industeel)",
@@ -24,8 +24,8 @@ export const LE_CREUSOT_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA au Creusot : diagnostic pour TPE et PME sous-traitantes d'ArcelorMittal Industeel, Framatome, Alstom, Safran et General Electric. Cas d'usage typiques : maintenance prédictive, contrôle qualité visuel, optimisation OF, traçabilité documentaire ISO 9001/EN 9100. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
-      en: "Audit IA au Creusot : diagnostic pour TPE et PME sous-traitantes d'ArcelorMittal Industeel, Framatome, Alstom, Safran et General Electric. Cas d'usage typiques : maintenance prédictive, contrôle qualité visuel, optimisation OF, traçabilité documentaire ISO 9001/EN 9100. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      fr: "Audit IA au Creusot : diagnostic pour TPE et PME sous-traitantes des grands donneurs d'ordre locaux. Cas d'usage typiques : maintenance prédictive, contrôle qualité visuel, optimisation OF, traçabilité documentaire ISO 9001/EN 9100. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA au Creusot : diagnostic pour TPE et PME sous-traitantes des grands donneurs d'ordre locaux. Cas d'usage typiques : maintenance prédictive, contrôle qualité visuel, optimisation OF, traçabilité documentaire ISO 9001/EN 9100. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site au Creusot : ateliers pour PME mécaniques, métallurgistes et bureaux d'études du Technoparc. Équipes autonomes sur outils IA métier. Nous nous déplaçons chez vous, partout en France.",
@@ -236,7 +236,7 @@ export const LE_CREUSOT_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs locaux accompagnez-vous au Creusot ?",
-      a: "Nous accompagnons en priorité les TPE et PME sous-traitantes d'ArcelorMittal Industeel, Framatome, Alstom, Safran et General Electric : mécanique de précision, métallurgie, contrôle qualité, maintenance industrielle. Cas typiques : maintenance prédictive, vision contrôle qualité, automatisation devis et réponse appels d'offres.",
+      a: "Nous accompagnons en priorité les TPE et PME sous-traitantes des grands donneurs d'ordre locaux : mécanique de précision, métallurgie, contrôle qualité, maintenance industrielle. Cas typiques : maintenance prédictive, vision contrôle qualité, automatisation devis et réponse appels d'offres.",
     },
     {
       q: "Intervenez-vous sur site au Creusot ?",
@@ -247,9 +247,9 @@ export const LE_CREUSOT_COPY: VilleCopy = {
   pitchEn:
     "Le Creusot (71200, Saône-et-Loire), 20 509 habitants, est un pôle industriel historique de Bourgogne-Franche-Comté forgé par la dynastie Schneider de 1837 à 1960. Membre de la Communauté urbaine Le Creusot Montceau-lès-Mines (CUCM), la ville concentre encore aujourd'hui ArcelorMittal Industeel, Framatome, Alstom, Safran et General Electric. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne ici en priorité les TPE et PME sous-traitantes de ces grands donneurs d'ordre — mécanique de précision, métallurgie, maintenance industrielle — ainsi que les ETI du Technoparc.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Creusot (71200, CUCM). Nous accompagnons en priorité les TPE et PME sous-traitantes des grands donneurs d'ordre locaux (ArcelorMittal Industeel, Framatome, Alstom, Safran, General Electric) — mécanique, métallurgie, maintenance industrielle — puis les ETI du Technoparc. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}. Code custom sur mesure, pas de no-code, conformité RGPD et AI Act garantie.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Creusot (71200, CUCM). Nous accompagnons en priorité les TPE et PME sous-traitantes des grands donneurs d'ordre locaux — mécanique, métallurgie, maintenance industrielle — puis les ETI du Technoparc. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}. Code custom sur mesure, pas de no-code, conformité RGPD et AI Act garantie.",
   ecosystemEn:
     "Le Creusot constitue le cœur industriel de la CUCM, structuré autour de cinq donneurs d'ordre majeurs : ArcelorMittal Industeel (aciers spéciaux), Framatome (composants nucléaires), Alstom (bogies TGV et métros), Safran/Snecma (disques moteurs aéronautiques) et General Electric (compresseurs, turbines). Le Technoparc accueille TPE et PME sous-traitantes en mécanique de précision, métallurgie, automatisme et maintenance industrielle. L'héritage Schneider (jusqu'à 20 000 ouvriers durant la Première Guerre mondiale) imprègne encore le tissu local : forges, fonderies, ateliers mécaniques. Communes voisines : Marmagne, Saint-Sernin-du-Bois, Saint-Firmin, Le Breuil, Montcenis, Torcy.",
   distancesEn:
-    "Axion IA intervient partout en France, sur site ou à distance, y compris au Creusot et dans les communes voisines (Le Breuil, Montcenis, Torcy, Montceau-les-Mines).",
+    "Axion IA intervient partout en France, dans vos locaux, y compris au Creusot et dans les communes voisines (Le Breuil, Montcenis, Torcy, Montceau-les-Mines).",
 };

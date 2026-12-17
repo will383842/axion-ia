@@ -49,7 +49,7 @@ export const ANDREZIEUX_BOUTHEON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Andrézieux-Bouthéon et Saint-Étienne Métropole ?",
-      a: "Oui. Axion-IA.com intervient à Andrézieux-Bouthéon et dans toute Saint-Étienne Métropole : Saint-Étienne, Veauche et Saint-Just-Saint-Rambert. Nous intervenons sur place ou à distance.",
+      a: "Oui. Axion-IA.com intervient à Andrézieux-Bouthéon et dans toute Saint-Étienne Métropole : Saint-Étienne, Veauche et Saint-Just-Saint-Rambert. Nous intervenons dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les acteurs aéroportuaires Saint-Étienne-Bouthéon ?",
@@ -65,7 +65,7 @@ export const ANDREZIEUX_BOUTHEON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Andrézieux-Bouthéon ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Andrézieux-Bouthéon, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Andrézieux-Bouthéon, comme partout en France.",
     },
   ],
 };

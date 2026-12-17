@@ -40,15 +40,15 @@ export const AMIENS_COPY: VilleCopy = {
       en: "1-to-1 AI coaching in Amiens: bespoke sessions for executives and managers in manufacturing, agri-food and services businesses across the Somme and Hauts-de-France. Tailored to manufacturing SMEs, logistics and mid-caps in the basin.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour TPE, PME et ETI du bassin amiénois — site vitrine premium pour industrie manufacturière, agroalimentaire et bioéconomie, portail fournisseurs et qualité, dashboard métier connecté à votre CRM/ERP/GMAO. Architectes seniors, design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for SMEs and mid-caps in the Amiens basin — premium showcase site for manufacturing, agri-food and bioeconomy, suppliers and quality portal, business dashboard connected to your CRM/ERP/CMMS. Senior experts, Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour les entreprises et ETI du bassin amiénois — site vitrine pour industrie manufacturière, agroalimentaire et bioéconomie, portail fournisseurs et qualité, dashboard métier connecté à votre CRM/ERP/GMAO. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for SMEs and mid-caps in the Amiens basin — showcase site for manufacturing, agri-food and bioeconomy, suppliers and quality portal, business dashboard connected to your CRM/ERP/CMMS. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Amiens (80) sur site. Nous accompagnons les TPE, PME, ETI et grandes entreprises du bassin amiénois — industrie manufacturière (P&G, Valeo), R&D (Nestlé Purina), bioéconomie (B4C), commerce et services — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Amiens (80) dans vos locaux. Nous accompagnons les entreprises, ETI et grandes entreprises du bassin amiénois — industrie manufacturière, R&D, bioéconomie, commerce et services — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is a senior AI experts consultancy that intervenes in Amiens (80) on site. We support micro-businesses, SMEs, mid-caps and large enterprises in the Amiens basin — manufacturing (P&G, Valeo), R&D (Nestlé Purina), bioeconomy (B4C), trade and services — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Amiens (80) at your premises. We support micro-businesses, SMEs, mid-caps and large enterprises in the Amiens basin — manufacturing, R&D, bioeconomy, trade and services — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "agro, mécanique & santé",
 
@@ -512,7 +512,7 @@ export const AMIENS_COPY: VilleCopy = {
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions amiénoises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions amiénoises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Qui maintient la solution après la mission ?",
@@ -629,7 +629,7 @@ export const AMIENS_COPY: VilleCopy = {
           "Amiens est un bassin industriel où les dirigeants de PME manufacturières (équipement, sous-traitance, agroalimentaire) ont des agendas très chargés : le coaching 1-to-1 s'adapte à leur rythme, en visio ou en présentiel à Amiens.",
           "Le tissu logistique (Longueau, Camon, Glisy) concentre des responsables d'exploitation confrontés à des cas IA concrets : traçabilité, préparation de commandes, reporting automatisé. Le coaching individuel ancre ces sujets dans leur réalité quotidienne.",
           "Les cadres des sites R&D (Nestlé Purina PetCare Center) et du pôle Bioeconomy For Change ont des besoins IA très précis sur la documentation scientifique — le 1-to-1 cible exactement ces enjeux.",
-          "Les dirigeants de TPE et PME de services amiénoises (conseil, juridique, formation) qui n'ont pas de DSI bénéficient d'un accompagnement individuel pour intégrer l'IA sans risque dans leurs outils existants.",
+          "Les dirigeants d'entreprises de services amiénoises (conseil, juridique, formation) qui n'ont pas de DSI bénéficient d'un accompagnement individuel pour intégrer l'IA sans risque dans leurs outils existants.",
           "Séances 100 % flexibles : visio depuis votre bureau ou présentiel dans vos locaux amiénois, centre-ville, Pôle Jules Verne ou zones d'activités.",
           "Aucun lock-in : vous repartez avec votre plan d'action, vos outils installés et votre autonomie — sans dépendance vis-à-vis d'Axion-IA.com.",
         ],

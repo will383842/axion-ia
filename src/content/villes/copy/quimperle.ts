@@ -49,7 +49,7 @@ export const QUIMPERLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Quimperlé et dans le sud Finistère ?",
-      a: "Oui, Axion-IA.com intervient à Quimperlé et tout le Pays de Quimperlé (Moëlan-sur-Mer, Riec-sur-Bélon, Clohars-Carnoët, Bannalec, Scaër). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Quimperlé et tout le Pays de Quimperlé (Moëlan-sur-Mer, Riec-sur-Bélon, Clohars-Carnoët, Bannalec, Scaër). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME agroalimentaires bretonnes du sud Finistère ?",
@@ -65,7 +65,7 @@ export const QUIMPERLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Quimperlé ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

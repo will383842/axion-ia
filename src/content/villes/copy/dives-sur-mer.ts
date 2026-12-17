@@ -49,7 +49,7 @@ export const DIVES_SUR_MER_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Dives-sur-Mer et sur la Côte Fleurie ?",
-      a: "Oui, Axion-IA.com intervient à Dives-sur-Mer et sur toute la Côte Fleurie (Cabourg, Houlgate, Deauville-Trouville). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Dives-sur-Mer et sur toute la Côte Fleurie (Cabourg, Houlgate, Deauville-Trouville). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les professionnels du tourisme et de l'hôtellerie ?",
@@ -65,7 +65,7 @@ export const DIVES_SUR_MER_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Dives-sur-Mer ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Dives-sur-Mer, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Dives-sur-Mer, comme partout en France.",
     },
   ],
 };

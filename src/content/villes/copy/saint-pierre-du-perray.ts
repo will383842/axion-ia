@@ -65,7 +65,7 @@ export const SAINT_PIERRE_DU_PERRAY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Pierre-du-Perray ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Pierre-du-Perray, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Pierre-du-Perray, comme partout en France.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const SAINT_ANDRE_DE_LA_ROCHE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-André-de-la-Roche ?",
-      a: "Oui, Axion-IA.com intervient à Saint-André-de-la-Roche et dans tout le bassin niçois est (La Trinité, Drap, Falicon, Nice est). Couverture Métropole Nice Côte d'Azur complète. Nous intervenons sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-André-de-la-Roche et dans tout le bassin niçois est (La Trinité, Drap, Falicon, Nice est). Couverture Métropole Nice Côte d'Azur complète. Nous intervenons dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les TPE artisans BTP de la commune ?",
@@ -65,7 +65,7 @@ export const SAINT_ANDRE_DE_LA_ROCHE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-André-de-la-Roche ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Formats flexibles : demi-journée audit, journée intervention, mission implémentation multi-semaines.",
+      a: "Nous intervenons partout en France, dans vos locaux. Formats flexibles : demi-journée audit, journée intervention, mission implémentation multi-semaines.",
     },
   ],
 };

@@ -41,15 +41,15 @@ export const ORLEANS_COPY: VilleCopy = {
       en: "AI implementation in Orléans: we deploy AI into your existing tools (CRM, ERP, LIMS, industrial systems) with contractually-costed ROI. Your teams stay in control, no Axion-IA.com dependency.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI orléanaises et du Loiret — site vitrine premium pour acteurs Cosmetic Valley (R&D Ormes) et pharma CDMO (Saint-Jean-de-Braye, Gidy), espace client pour BRGM, INRAE et incubés Le LAB'O, dashboard métier connecté à votre LIMS, CRM ou ERP. Architectes seniors, design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Orléans and Loiret SMEs/mid-caps — premium showcase site for Cosmetic Valley players (R&D Ormes) and pharma CDMOs (Saint-Jean-de-Braye, Gidy), customer space for BRGM, INRAE and Le LAB'O incubatees, business dashboard connected to your LIMS, CRM or ERP. Senior experts, Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI orléanaises et du Loiret — site vitrine pour acteurs Cosmetic Valley (R&D Ormes) et pharma CDMO, espace client pour BRGM, INRAE et incubés Le LAB'O, dashboard métier connecté à votre LIMS, CRM ou ERP. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Orléans and Loiret SMEs/mid-caps — showcase site for Cosmetic Valley players (R&D Ormes) and pharma CDMOs (Saint-Jean-de-Braye, Gidy), customer space for BRGM, INRAE and Le LAB'O incubatees, business dashboard connected to your LIMS, CRM or ERP. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orléans (45) sur site — centre-ville, La Source, Saint-Jean-de-Braye, Ormes, Saran, Olivet et communes de l'agglomération. Nous accompagnons les TPE, PME, ETI et grandes entreprises orléanaises (cosmétique, pharmaceutique, industrie agro-machinisme, géosciences, numérique) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Orléans (45) dans vos locaux — centre-ville, La Source, Saint-Jean-de-Braye, Ormes, Saran, Olivet et communes de l'agglomération. Nous accompagnons les entreprises, ETI et grandes entreprises orléanaises (cosmétique, pharmaceutique, industrie agro-machinisme, géosciences, numérique) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is a senior AI experts consultancy that intervenes in Orléans (45) on site — city centre, La Source, Saint-Jean-de-Braye, Ormes, Saran, Olivet and agglomération communes. We support Orléans micro-businesses, SMEs, mid-caps and large enterprises (cosmetics, pharma, agri-machinery, geosciences, digital) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Orléans (45) at your premises — city centre, La Source, Saint-Jean-de-Braye, Ormes, Saran, Olivet and agglomération communes. We support Orléans micro-businesses, SMEs, mid-caps and large enterprises (cosmetics, pharma, agri-machinery, geosciences, digital) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "logistique, cosmétique & agro",
 
@@ -251,7 +251,7 @@ export const ORLEANS_COPY: VilleCopy = {
           },
           {
             q: "Do you cover agglomération communes (Ormes, Saint-Jean-de-Braye, Saran)?",
-            a: "Yes. The full Orléans agglomération is our territory: Ormes (John Deere, Shiseido), Saint-Jean-de-Braye (pharma), Saran (Pôle 45), Olivet, La Chapelle-Saint-Mesmin, Fleury-les-Aubrais and La Source. Axion-IA.com works anywhere in France, on site or remotely.",
+            a: "Yes. The full Orléans agglomération is our territory: Ormes (John Deere, Shiseido), Saint-Jean-de-Braye (pharma), Saran (Pôle 45), Olivet, La Chapelle-Saint-Mesmin, Fleury-les-Aubrais and La Source. Axion-IA.com works at your premises anywhere in France.",
           },
           {
             q: "Do I need AI maturity to engage you?",
@@ -514,7 +514,7 @@ export const ORLEANS_COPY: VilleCopy = {
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions orléanaises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions orléanaises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Qui maintient la solution après la mission ?",
@@ -817,7 +817,7 @@ export const ORLEANS_COPY: VilleCopy = {
           "Projets web & SaaS orléanais : cosmétique (Cosmetic Valley, 1er pôle mondial, Shiseido R&D), pharmaceutique (Servier, Famar), machinisme agricole (John Deere France), géosciences (BRGM), PME du Loiret.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
-          "Cosmétique & pharma : e-commerce premium, recommandation, fiches conformes, data RGPD/santé — un terrain naturel à Orléans avec la Cosmetic Valley. Hébergement UE strict.",
+          "Cosmétique & pharma : e-commerce, recommandation, fiches conformes, data RGPD/santé — un terrain naturel à Orléans avec la Cosmetic Valley. Hébergement UE strict.",
         ],
         methodology: [
           {
@@ -863,7 +863,7 @@ export const ORLEANS_COPY: VilleCopy = {
             sizeLabel: "ETI",
             price: "Plateforme SaaS / e-commerce IA-native",
             detail:
-              "Plateforme e-commerce premium, métier ou portail client à l'export, IA intégrée, branchée sur votre SI (CRM, ERP, PIM, datalake).",
+              "Plateforme e-commerce, métier ou portail client à l'export, IA intégrée, branchée sur votre SI (CRM, ERP, PIM, datalake).",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -879,7 +879,7 @@ export const ORLEANS_COPY: VilleCopy = {
           },
           {
             q: "Vous gérez l'e-commerce cosmétique et pharma ?",
-            a: "Oui : e-commerce premium, recommandation, génération de fiches conformes, traduction multilingue (Shopify, WooCommerce, PrestaShop). Un vrai levier pour la Cosmetic Valley et le pharma à l'export, conforme HCU et AI Act. Hébergement UE, RGPD strict, données santé sécurisées.",
+            a: "Oui : e-commerce, recommandation, génération de fiches conformes, traduction multilingue (Shopify, WooCommerce, PrestaShop). Un vrai levier pour la Cosmetic Valley et le pharma à l'export, conforme HCU et AI Act. Hébergement UE, RGPD strict, données santé sécurisées.",
           },
           {
             q: "Peut-on augmenter un site existant sans le refondre ?",
@@ -903,7 +903,7 @@ export const ORLEANS_COPY: VilleCopy = {
           "Orléans web & SaaS projects: cosmetics (Cosmetic Valley, world's leading cluster, Shiseido R&D), pharma (Servier, Famar), agri-machinery (John Deere France), geosciences (BRGM), Loiret SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
-          "Cosmetics & pharma: premium e-commerce, recommendation, compliant sheets, GDPR/health data — a natural fit in Orléans with Cosmetic Valley. Strict EU hosting.",
+          "Cosmetics & pharma: e-commerce, recommendation, compliant sheets, GDPR/health data — a natural fit in Orléans with Cosmetic Valley. Strict EU hosting.",
         ],
         methodology: [
           {
@@ -949,7 +949,7 @@ export const ORLEANS_COPY: VilleCopy = {
             sizeLabel: "Mid-cap",
             price: "AI-native SaaS / e-commerce platform",
             detail:
-              "Premium e-commerce, business or export customer portal platform, AI built in, wired into your IS (CRM, ERP, PIM, datalake).",
+              "e-commerce, business or export customer portal platform, AI built in, wired into your IS (CRM, ERP, PIM, datalake).",
           },
           {
             sizeLabel: "Large enterprise",
@@ -965,7 +965,7 @@ export const ORLEANS_COPY: VilleCopy = {
           },
           {
             q: "Do you handle cosmetics and pharma e-commerce?",
-            a: "Yes: premium e-commerce, recommendation, compliant sheet generation, multilingual translation (Shopify, WooCommerce, PrestaShop). A real lever for Cosmetic Valley and pharma at export, HCU and AI Act compliant. EU hosting, strict GDPR, secured health data.",
+            a: "Yes: e-commerce, recommendation, compliant sheet generation, multilingual translation (Shopify, WooCommerce, PrestaShop). A real lever for Cosmetic Valley and pharma at export, HCU and AI Act compliant. EU hosting, strict GDPR, secured health data.",
           },
           {
             q: "Can you augment an existing site without rebuilding it?",
@@ -993,7 +993,7 @@ export const ORLEANS_COPY: VilleCopy = {
     },
     {
       q: "Avez-vous des cas clients dans l'agglomération orléanaise ?",
-      a: "Oui. Nous accompagnons des entreprises de l'agglomération orléanaise dans les secteurs cosmétique (Cosmetic Valley), pharmaceutique (Saint-Jean-de-Braye), industrie et numérique (Le LAB'O). Les cas récents sont consultables dans la rubrique Cas concrets, filtrables par secteur.",
+      a: "Nous ne publions pas encore de cas client. La Journée IA part de vos tâches réelles, dans vos locaux, et son rapport chiffre les gains en heures et en euros.",
     },
     {
       q: "Quels secteurs sont prioritaires à Orléans pour une mission IA ?",

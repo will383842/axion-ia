@@ -49,7 +49,7 @@ export const PLOUGASTEL_DAOULAS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Plougastel-Daoulas et Brest Métropole ?",
-      a: "Oui, Axion-IA.com intervient à Plougastel-Daoulas et toute Brest Métropole (Brest, Guipavas, Le Relecq-Kerhuon, Gouesnou, Guilers). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Plougastel-Daoulas et toute Brest Métropole (Brest, Guipavas, Le Relecq-Kerhuon, Gouesnou, Guilers). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les producteurs de fraises AOC de Plougastel ?",
@@ -65,7 +65,7 @@ export const PLOUGASTEL_DAOULAS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission sur la presqu'île de Plougastel ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Tarifs transparents.",
+      a: "Nous intervenons partout en France, dans vos locaux. Tarifs transparents.",
     },
   ],
 };
