@@ -264,7 +264,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     modele: "guide",
     cta: "diagnostic",
     cible: "PME",
-    secteurSlug: null,
+    secteurSlug: "industrie_logistique",
     activiteSlug: null,
     titreDate: false,
     prioritaire: true,
@@ -3396,7 +3396,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     liensInternes: [
       "/fr/implementation/par-fonction/administratif",
       "/fr/implementation/par-fonction/donnees-pilotage",
-      "/fr/secteurs/artisanat_services",
+      "/fr/secteurs/sante_medecine",
     ],
   },
   {
@@ -3419,7 +3419,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     liensInternes: [
       "/fr/implementation/par-fonction/ressources-humaines",
       "/fr/implementation/crm-erp",
-      "/fr/secteurs/artisanat_services",
+      "/fr/secteurs/sante_medecine",
     ],
   },
   {

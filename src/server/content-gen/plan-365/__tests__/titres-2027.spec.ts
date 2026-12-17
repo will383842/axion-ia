@@ -81,7 +81,19 @@ describe("liste prioritaire 2027 — données de cadrage (lot 5)", () => {
   it("secteur : C645, C646, C684, C685 en santé ; C688, C547, C625 renseignés", () => {
     const par = (id: string) => sujets.find((x) => x.id === id)?.secteurSlug;
     for (const id of ["C645", "C646", "C684", "C685"]) expect(par(id), id).toBe("sante_medecine");
-    for (const id of ["C688", "C547", "C625"]) expect(par(id), id).toBeTruthy();
+    expect(par("C688")).toBe("artisanat_services");
+    expect(par("C547")).toBe("restauration_hotellerie");
+    expect(par("C625")).toBe("industrie_logistique");
+  });
+
+  it("secteur : tout lien /fr/secteurs/X a X égal au secteur du sujet ; sujet sans secteur = aucun lien de secteur", () => {
+    for (const s of sujets)
+      for (const l of s.liensInternes ?? []) {
+        const m = /^\/fr\/secteurs\/([^/]+)$/.exec(l);
+        if (!m) continue;
+        expect(s.secteurSlug, `${s.id} : ${l} sur un sujet sans secteur`).not.toBeNull();
+        expect(m[1], `${s.id} : ${l}`).toBe(s.secteurSlug);
+      }
   });
 
   it("secteur : un slug de src/content/sectors.ts, ou vide (transversal)", () => {
