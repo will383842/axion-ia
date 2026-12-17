@@ -42,6 +42,7 @@ import {
 } from "../challenge/EncartChallenge";
 import { ContratLisible } from "../ContratLisible";
 import { pageEquipeDemandable } from "@/features/apporteurs-reseau/page-equipe-lecture";
+import { pageProvisoireEnLigne } from "@/features/apporteurs-reseau/page-provisoire-espace";
 import { TEXTES_PAGE } from "../ma-page/textes";
 import { lireAccueilDemandes } from "../demandes/lecture";
 import { TEXTES_DEMANDES } from "../demandes/textes-demandes";
@@ -75,6 +76,8 @@ import {
   LienReglementsPassesConsole,
 } from "./ChallengeConsole";
 import { estConsole, lienDocument, lienOnglet, type ContexteEspace } from "./contexte";
+import { departementsProposes } from "@/features/apporteurs-reseau/page-provisoire-regles";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { LienInerte } from "./LienInerte";
 import { PieceEtat } from "./PieceEtat";
 import { TEXTES_VUES_CONSOLE } from "./textes-vues-console";
@@ -492,6 +495,7 @@ export async function VueAccueil({
       espaceCommissions,
       stats,
       pagePossible,
+      provisoireEnLigne,
       demandesAccueil,
       vueEmail,
     ] = await Promise.all([
@@ -510,6 +514,8 @@ export async function VueAccueil({
       commissions ? lireStatsEspace(dossier.id, maintenant, 12) : Promise.resolve(null),
       // « Ma page web » : proposée seulement si la clause est en vigueur pour ce contrat.
       pageEquipeDemandable(dossier),
+      // Page provisoire en ligne : le bloc offre aussi « Retirer ma page du site » (la case de la signature le promet).
+      contexte.mode === "apporteur" ? pageProvisoireEnLigne(dossier.id) : Promise.resolve(false),
       // DEM-1e : lien et encart seulement pour la personne elle-même, et seulement si
       // `equipe.fenetre_rappel` est allumé (éteint : le HTML d'avant, à l'identique).
       contexte.mode === "apporteur"
@@ -610,19 +616,30 @@ export async function VueAccueil({
               </ul>
             </section>
           ) : null}
-          {pagePossible ? (
+          {pagePossible || provisoireEnLigne ? (
             <section className="bg-paper border-border mt-6 rounded-2xl border p-4">
               <h2 className="font-serif text-[22px] font-medium">{TEXTES_PAGE.titre}</h2>
-              <p className="text-fg-soft mt-1 text-[18px]">{TEXTES_PAGE.accueilLigne}</p>
-              {estConsole(contexte) ? (
-                <p className="mt-2 text-[18px] font-bold">
-                  <LienInerte texte={TEXTES_PAGE.accueilBouton} />
+              {pagePossible ? (
+                <>
+                  <p className="text-fg-soft mt-1 text-[18px]">{TEXTES_PAGE.accueilLigne}</p>
+                  {estConsole(contexte) ? (
+                    <p className="mt-2 text-[18px] font-bold">
+                      <LienInerte texte={TEXTES_PAGE.accueilBouton} />
+                    </p>
+                  ) : (
+                    <a href={`${base}/ma-page`} className={`${LIEN} mt-2`}>
+                      {TEXTES_PAGE.accueilBouton}
+                    </a>
+                  )}
+                </>
+              ) : null}
+              {provisoireEnLigne && contexte.mode === "apporteur" ? (
+                <p className="mt-2">
+                  <a href={`${base}/ma-page/retirer`} className={LIEN}>
+                    {TEXTES_PAGE.accueilRetrait}
+                  </a>
                 </p>
-              ) : (
-                <a href={`${base}/ma-page`} className={`${LIEN} mt-2`}>
-                  {TEXTES_PAGE.accueilBouton}
-                </a>
-              )}
+              ) : null}
             </section>
           ) : null}
           <div id="compte" className="scroll-mt-20">
@@ -827,19 +844,30 @@ export async function VueAccueil({
         )}
 
         {/* 6 ter. Ma page web (lot 39) : un seul bloc, vers l'écran dédié. */}
-        {pagePossible ? (
+        {pagePossible || provisoireEnLigne ? (
           <section className="bg-paper border-border mt-6 rounded-2xl border p-4">
             <h2 className="font-serif text-[22px] font-medium">{TEXTES_PAGE.titre}</h2>
-            <p className="text-fg-soft mt-1 text-[16px]">{TEXTES_PAGE.accueilLigne}</p>
-            {estConsole(contexte) ? (
-              <p className="mt-2 text-[17px] font-bold">
-                <LienInerte texte={TEXTES_PAGE.accueilBouton} />
+            {pagePossible ? (
+              <>
+                <p className="text-fg-soft mt-1 text-[16px]">{TEXTES_PAGE.accueilLigne}</p>
+                {estConsole(contexte) ? (
+                  <p className="mt-2 text-[17px] font-bold">
+                    <LienInerte texte={TEXTES_PAGE.accueilBouton} />
+                  </p>
+                ) : (
+                  <a href={`${base}/ma-page`} className={`${LIEN} mt-2`}>
+                    {TEXTES_PAGE.accueilBouton}
+                  </a>
+                )}
+              </>
+            ) : null}
+            {provisoireEnLigne && contexte.mode === "apporteur" ? (
+              <p className="mt-2">
+                <a href={`${base}/ma-page/retirer`} className={LIEN}>
+                  {TEXTES_PAGE.accueilRetrait}
+                </a>
               </p>
-            ) : (
-              <a href={`${base}/ma-page`} className={`${LIEN} mt-2`}>
-                {TEXTES_PAGE.accueilBouton}
-              </a>
-            )}
+            ) : null}
             {demandesAccueil?.lien && contexte.mode === "apporteur" ? (
               <p className="mt-2">
                 <a href={`${base}/demandes`} className={LIEN}>
@@ -953,10 +981,17 @@ export async function VueAccueil({
   // Empreinte du texte AFFICHÉ, renvoyée à la signature : si le contrat change entre-temps,
   // le serveur refuse au lieu de faire signer un texte que la personne n'a pas lu.
   const empreinteLue = empreinte(texte);
+  // Case facultative « page sur le site dès la signature » : proposée seulement si l'interrupteur est allumé.
+  const departementsPageProvisoire = (await interrupteurEquipeActif(
+    CLES_EQUIPE.accordProvisoireSignature,
+  ))
+    ? departementsProposes()
+    : undefined;
 
   return (
     <Coquille titre={titre}>
       <DossierEnLigne
+        {...(departementsPageProvisoire ? { departementsPageProvisoire } : {})}
         dossier={publicDossier}
         etapeInitiale={etapeInitiale}
         contrat={<ContratLisible texte={texte} />}

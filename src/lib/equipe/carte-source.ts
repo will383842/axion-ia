@@ -16,6 +16,8 @@
 import { unstable_cache } from "next/cache";
 
 import { listMapPoints, listPublishedMembers } from "./collaborateurs";
+import { listPointsProvisoires } from "./provisoire-lecture";
+import { provisoiresDuDepartement, type ProvisoireDuDepartement } from "./provisoires-departement";
 import { filtrerFichesCarte, type FiltreCarte } from "./carte-filtre";
 import { construireHubEquipe, fichesCarteDepuisPoints, membresIndexablesEquipe } from "./hub";
 import type { FichePublique } from "./types";
@@ -32,8 +34,18 @@ export interface CarteCollaborateurs {
 }
 
 async function lireToutesLesFiches(): Promise<FichePublique[]> {
-  const [membres, points] = await Promise.all([listPublishedMembers(), listMapPoints()]);
-  return construireHubEquipe(membres, points).fichesCarte;
+  const [membres, points, provisoires] = await Promise.all([
+    listPublishedMembers(),
+    listMapPoints(),
+    // Pages provisoires visibles (interrupteurs `equipe.page_provisoire` ET `equipe.provisoire_sur_carte` ; sinon `[]`).
+    // Points seulement : jamais dans les listes du hub, ni dans le plan du site (`membresIndexablesEquipe`).
+    listPointsProvisoires(),
+  ]);
+  const dejaPresents = new Set(points.map((p) => p.slug));
+  return construireHubEquipe(membres, [
+    ...points,
+    ...provisoires.filter((p) => !dejaPresents.has(p.slug)),
+  ]).fichesCarte;
 }
 
 async function lireFichesEnCache(): Promise<FichePublique[]> {
@@ -60,6 +72,32 @@ export async function lireCarteCollaborateurs(
   const toutes = await lireFichesEnCache();
   const fiches = filtrerFichesCarte(toutes, filtre);
   return { fiches };
+}
+
+/**
+ * Pages provisoires visibles d'un département (D3 : promise par le texte d'accord). Même étiquette que la carte :
+ * une création, un retrait ou un interrupteur éteint (commande du pilote, revalidation distante) l'expirent.
+ * Interrupteurs éteints : `[]`. Base indisponible : `[]` (la section ne s'affiche pas, la page reste servie).
+ */
+export async function lireProvisoiresDuDepartement(
+  code: string,
+): Promise<ProvisoireDuDepartement[]> {
+  let points: Awaited<ReturnType<typeof listPointsProvisoires>>;
+  try {
+    const lecture = unstable_cache(
+      async () => JSON.stringify(await listPointsProvisoires()),
+      ["provisoires-carte", "v1"],
+      { tags: [ETIQUETTE_CARTE_COLLABORATEURS], revalidate: REVALIDATE_CARTE_S },
+    );
+    points = JSON.parse(await lecture()) as typeof points;
+  } catch {
+    try {
+      points = await listPointsProvisoires();
+    } catch {
+      return [];
+    }
+  }
+  return provisoiresDuDepartement(points, code);
 }
 
 /**

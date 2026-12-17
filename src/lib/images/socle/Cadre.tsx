@@ -97,7 +97,7 @@ export function Cadre({
       />
       {etoile(zone.x - Math.round(100 * e), Math.round(50 * e), Math.round(64 * e), t.surSombre, 1)}
       {etoile(
-        zone.x - Math.round(20 * e),
+        zone.x - Math.round(54 * e),
         geo.h - Math.round(75 * e),
         Math.round(34 * e),
         IVOIRE,

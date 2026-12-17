@@ -22,6 +22,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { prisma } from "@/lib/prisma";
+import { motifRefusUrlFluxRss } from "@/server/content-gen/shared/url-flux-rss";
 import { requireAdmin, requireAdminWriteRateLimited } from "./_auth";
 import { refusEditeur, traduireErreurAction, type ResultatAction } from "./_roles";
 
@@ -31,7 +32,14 @@ const VERTICALE_VALUES = ["interventions", "audit", "implementations", "un_a_un"
 
 const RssSourceInputSchema = z
   .object({
-    url: z.string().url().max(500),
+    url: z
+      .string()
+      .url()
+      .max(500)
+      .superRefine((v, ctx) => {
+        const motif = motifRefusUrlFluxRss(v);
+        if (motif) ctx.addIssue({ code: "custom", message: motif });
+      }),
     name: z.string().min(2).max(200),
     enabled: z.boolean().default(true),
     verticale: z.enum(VERTICALE_VALUES).nullable().optional(),

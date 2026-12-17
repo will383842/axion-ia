@@ -58,7 +58,7 @@ export function Entonnoir({
         {etapes.map((e) => (
           <li key={e.libelle} className="flex flex-col">
             <b className="text-2xl leading-tight font-[800]">{e.texte}</b>
-            <span className="text-[16px] text-[var(--color-fg-soft)]">{e.libelle}</span>
+            <span className="text-[18px] text-[var(--color-fg-soft)]">{e.libelle}</span>
           </li>
         ))}
       </ol>

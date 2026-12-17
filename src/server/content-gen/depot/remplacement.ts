@@ -13,6 +13,7 @@
  */
 
 import { MARQUEUR_FACT_CHECK_CLAUDE } from "../fact-check/fact-check-claude-drapeau";
+import { CLE_AFFIRMATIONS_VERIFIEES } from "../fact-check/couverture-faits";
 import { cleIdempotencePlan365 } from "../plan-365/plan-365";
 import type { SujetPlan365 } from "../plan-365/types";
 import type { LigneVerdictEcrite } from "../porte-qualite/observation";
@@ -45,6 +46,7 @@ const CHAMPS_TEXTE = [
 /** Preuve et résultat de la vérification des faits : tout ce qui vaut pour l'ANCIEN texte. */
 const CLES_VERIFICATION = [
   MARQUEUR_FACT_CHECK_CLAUDE,
+  CLE_AFFIRMATIONS_VERIFIEES,
   "sourcesFactCheck",
   "coutFactCheckUsd",
   "verificationDepot",
