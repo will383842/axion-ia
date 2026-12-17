@@ -9,7 +9,7 @@ describe("tableau SEO du parcours de rendez-vous", () => {
     const t = tableauSeoAppel();
     if (process.env["TABLEAU_SEO_SORTIE"]) writeFileSync(process.env["TABLEAU_SEO_SORTIE"], t);
     expect(t).toContain("| H1 | Diagnostic IA gratuit");
-    expect(t).toMatch(/\| H1 \|[^|]*\| Prendre rendez-vous \|/);
+    expect(t).toMatch(/\| H1 \|[^|]*\| Réserver un appel \|/);
     const desc = t.match(/\| description \|[^|]*\| (.*?) \((\d+) car\.\)/);
     expect(Number(desc?.[2])).toBeLessThanOrEqual(160);
     // Les deux seules pertes : « Diagnostic IA » et « 45 minutes » (interdits par le registre du 16/12), remplacés.

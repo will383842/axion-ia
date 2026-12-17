@@ -90,8 +90,8 @@ const formulaire = (porte: contenu.Porte, extra: Record<string, unknown> = {}) =
 describe("écran 1 : deux portes, mention, aiguillage, créneaux", () => {
   it("un seul H1 par porte, marqueurs, pas de <main>, feuille de la famille", () => {
     for (const [porte, h1] of [
-      ["rendez-vous", "Prendre rendez-vous"],
-      ["demande-diagnostic", "Demander un diagnostic"],
+      ["rendez-vous", "Réserver un appel"],
+      ["demande-diagnostic", "Décrivez d’abord votre besoin"],
     ] as const) {
       const html = corps(porte);
       expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
@@ -107,7 +107,7 @@ describe("écran 1 : deux portes, mention, aiguillage, créneaux", () => {
     const html = corps("rendez-vous");
     const t = texteDe(html);
     expect(t).toContain(
-      "Réservé aux entreprises et organisations qui souhaitent travailler avec\u00a0nous.".replace(
+      "Pour les entreprises, associations et collectivités qui souhaitent travailler avec\u00a0nous.".replace(
         "\u00a0",
         " ",
       ),
@@ -377,7 +377,7 @@ describe("écran 3 et métadonnées", () => {
       </>,
     );
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
-    expect(texteDe(html)).toContain("Rendez-vous confirmé");
+    expect(texteDe(html)).toContain("Votre échange est réservé");
     expect(html).toContain('rel="noopener noreferrer"');
     expect(texteDe(html)).toContain("Un e-mail de confirmation arrive");
     expect(trouverInterdits(texteDe(html))).toEqual([]);
@@ -388,7 +388,7 @@ describe("écran 3 et métadonnées", () => {
     expect(m1.robots).toMatchObject({ index: true });
     expect(JSON.stringify(m1.alternates)).toContain("/fr/appel");
     expect(JSON.stringify(m1.alternates)).not.toContain("demande-diagnostic");
-    expect(JSON.stringify(m1.title)).toContain("Prendre rendez-vous");
+    expect(JSON.stringify(m1.title)).toContain("Réserver un appel");
     const m2 = await metaAppel2027("demande-diagnostic");
     expect(m2.robots).toEqual({ index: false, follow: true });
     expect(JSON.stringify(m2.alternates)).not.toContain("demande-diagnostic");

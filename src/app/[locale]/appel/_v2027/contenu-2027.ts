@@ -12,7 +12,7 @@ export const DATE_MAJ_ISO = "2026-12-16";
 export const DATE_MAJ_LISIBLE = "16 décembre 2026";
 
 export const MENTION_RESERVE =
-  "Réservé aux entreprises et organisations qui souhaitent travailler avec\u00a0nous.";
+  "Pour les entreprises, associations et collectivités qui souhaitent travailler avec\u00a0nous.";
 
 /** Ligne d'aiguillage : les adresses existent déjà (vérifiées par le test des liens). */
 export const AIGUILLAGE = [
@@ -28,14 +28,14 @@ export const AIGUILLAGE = [
 
 export const PORTES = {
   "rendez-vous": {
-    h1: "Prendre rendez-vous",
+    h1: "Réserver un appel",
     appui:
       "Un échange gratuit et sans engagement avec l’équipe d’Axion-IA.com, en visio ou par téléphone, pour parler de votre projet.",
-    carte: "Prendre rendez-vous",
+    carte: "Réserver un appel",
     carteTexte: "Un échange simple, en visio ou par téléphone, pour parler de votre projet.",
     carteEtiquette: "Un échange simple et gratuit",
     carteMicro: "Un échange gratuit et sans engagement",
-    surtitreCoordonnees: "Rendez-vous",
+    surtitreCoordonnees: "Appel",
     h1Coordonnees: "Vos coordonnées",
     etape3: {
       titre: "Votre échange",
@@ -43,14 +43,14 @@ export const PORTES = {
     },
   },
   "demande-diagnostic": {
-    h1: "Demander un diagnostic",
+    h1: "Décrivez d’abord votre besoin",
     appui:
       "Dites-nous d’abord ce qui vous occupe, puis un échange gratuit et sans engagement, en visio ou par téléphone.",
-    carte: "Demander un diagnostic",
+    carte: "Décrire d’abord mon besoin",
     carteTexte: "Dites-nous d’abord ce qui vous occupe : nous préparons l’échange à partir de là.",
     carteEtiquette: "Dites-nous d’abord",
     carteMicro: "Puis un échange gratuit et sans engagement",
-    surtitreCoordonnees: "Diagnostic",
+    surtitreCoordonnees: "Votre besoin",
     h1Coordonnees: "Votre besoin et vos coordonnées",
     etape3: { titre: "Votre échange", texte: "Vous nous parlez de votre situation." },
   },
@@ -67,16 +67,16 @@ export const ETAPES_AVANT = [
 export const SIGNATURE_EQUIPE = "Un membre de l’équipe Axion-IA.com vous répond.";
 export const SIGNATURE_EQUIPE_APPUI = "Vous parlez de votre projet, nous vous écoutons.";
 
-export const TITRE_META = "Prendre rendez-vous";
+export const TITRE_META = "Réserver un appel";
 export const DESCRIPTION_META =
-  "Prendre rendez-vous avec Axion-IA.com : un échange gratuit et sans engagement, en visio ou par téléphone. Choisissez un créneau, c’est réservé.";
+  "Réserver un appel avec Axion-IA.com : un échange gratuit et sans engagement, en visio ou par téléphone. Choisissez un créneau, c’est réservé.";
 export const EN_BREF =
   "Un échange gratuit et sans engagement avec l’équipe d’Axion-IA.com, en visio ou par téléphone, pour parler de votre projet.";
 
 export const INDISPONIBLE = {
-  titre: "Aucun créneau à afficher pour le moment.",
-  texte: "Écrivez-nous : nous vous répondons par e-mail.",
-  lien: "Écrivez-nous",
+  titre: "Les créneaux ne s’affichent pas pour le moment.",
+  texte: "Une question ? Nous écrire : nous vous répondons par e-mail.",
+  lien: "Nous écrire",
   href: "/fr/contact",
 } as const;
 
@@ -86,29 +86,29 @@ export const FAQ = [
     r: "Oui. Le premier échange avec Axion-IA.com est gratuit et sans engagement. Vous parlez de votre projet avec un membre de l’équipe, en visio ou par téléphone, et vous décidez ensuite de la suite à donner.",
   },
   {
-    q: "Rendez-vous ou diagnostic : lequel choisir ?",
-    r: "Le rendez-vous est un échange simple, pour parler de votre projet. Le diagnostic prépare l’échange : vous nous dites d’abord ce qui vous occupe. Dans les deux cas, l’échange est gratuit et sans engagement.",
+    q: "Réserver un appel ou décrire d’abord mon besoin : lequel choisir ?",
+    r: "Réserver un appel, c’est un échange simple pour parler de votre projet. Décrire d’abord votre besoin prépare l’échange : vous nous dites ce qui vous occupe. Dans les deux cas, l’échange est gratuit et sans engagement.",
   },
   {
     q: "Faut-il choisir la visio ou le téléphone ?",
-    r: "Vous choisissez au moment de réserver. En visio, vous recevez un lien de connexion dans l’e-mail de confirmation. Par téléphone, nous vous appelons au numéro que vous avez indiqué, à l’heure du rendez-vous.",
+    r: "Vous choisissez au moment de réserver. En visio, vous recevez un lien de connexion dans l’e-mail de confirmation. Par téléphone, nous vous appelons au numéro que vous avez indiqué, à l’heure de l’échange.",
   },
   {
     q: "Que se passe-t-il pendant l’échange ?",
-    r: "Vous nous décrivez ce qui vous occupe et vos tâches du quotidien. Nous vous disons ce que l’IA peut changer chez vous et comment la Journée IA se déroule. Il n’y a rien à préparer : en diagnostic, quelques mots suffisent.",
+    r: "Vous nous décrivez ce qui vous occupe et vos tâches du quotidien. Nous vous disons ce que l’IA peut changer chez vous et comment la Journée IA se déroule. Quelques mots suffisent pour commencer.",
   },
   {
-    q: "Puis-je déplacer ou annuler le rendez-vous ?",
-    r: "Oui, sans rien justifier. L’e-mail de confirmation contient un lien pour déplacer le rendez-vous et un lien pour l’annuler. Vous pouvez aussi nous écrire par le formulaire de contact.",
+    q: "Puis-je déplacer ou annuler l’échange ?",
+    r: "Oui, d’un clic. L’e-mail de confirmation contient un lien pour déplacer le rendez-vous et un lien pour l’annuler. Vous pouvez aussi nous écrire par le formulaire de contact.",
   },
   {
     q: "À quoi sert mon numéro de téléphone ?",
-    r: "Il sert à vous appeler à l’heure du rendez-vous, ou à vous joindre si la visio ne démarre pas.",
+    r: "Il sert à vous appeler à l’heure de l’échange, ou à vous joindre si la visio ne démarre pas.",
   },
 ] as const;
 
 export const PIED_FAQ = [
-  { href: "/fr/journee-ia", libelle: "Découvrir la Journée IA" },
+  { href: "/fr/journee-ia", libelle: "Voir la Journée IA" },
   { href: "/fr/equipe", libelle: "rencontrer l’équipe" },
   { href: "/fr/contact", libelle: "écrire à Axion-IA.com" },
 ] as const;
@@ -128,8 +128,7 @@ export const FORMULAIRE = {
     "500 caractères au maximum. Pas d’informations sensibles (santé, opinions, données de vos clients ou de vos salariés).",
   unMotPlaceholder: "Ce qui vous occupe, en quelques mots",
   envoi: "Réserver ce créneau",
-  information:
-    "Vos coordonnées servent à organiser ce rendez-vous et à vous recontacter à ce sujet.",
+  information: "Vos coordonnées servent à organiser cet échange et à vous recontacter à ce sujet.",
   confidentialite: {
     libelle: "Politique de confidentialité",
     href: "/fr/politique-confidentialite",
@@ -139,7 +138,7 @@ export const FORMULAIRE = {
 } as const;
 
 export const CONFIRMATION = {
-  h1: "Rendez-vous confirmé",
+  h1: "Votre échange est réservé",
   creneau: "Votre créneau",
   email: "Un e-mail de confirmation arrive",
   rappels: "Deux rappels vous préviennent",

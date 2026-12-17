@@ -50,7 +50,7 @@ export function CorpsReserver2027({
   );
 }
 
-/** « Rendez-vous confirmé » : seulement quand l'événement a été relu chez Calendly (jamais d'heure inventée). */
+/** « Votre échange est réservé » : seulement quand l'événement a été relu chez Calendly (jamais d'heure inventée). */
 export function CorpsConfirme2027({
   creneau,
   format,
