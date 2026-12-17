@@ -175,6 +175,8 @@ describe.each(SLUGS_GABARIT)("gabarit : %s", (slug) => {
       expect(lienResolu(h), m[1]).toBe(true);
     }
     expect(html).toContain(`/fr/contact?type=sites-web&amp;subType=${slug}`);
+    // Régression de la relecture : la liste des voisines porte deux classes séparées.
+    if (/sw-plat/.test(html)) expect(html).not.toContain("sw-platsw-plat-s");
   });
 });
 

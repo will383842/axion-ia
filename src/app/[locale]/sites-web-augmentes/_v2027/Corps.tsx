@@ -33,7 +33,6 @@ import {
   HUB_BREF,
   HUB_CHAT,
   HUB_ETAPES,
-  HUB_FAQ_VISIBLES,
   HUB_GARDE_FOUS,
   HUB_H1,
   HUB_LIENS_FIN,
@@ -257,8 +256,6 @@ function BandeauFin({
 export async function CorpsHub2027() {
   const { fiches } = await lireCarteCollaborateurs();
   const faq = faqHub();
-  const visibles = faq.slice(0, HUB_FAQ_VISIBLES);
-  const autres = faq.slice(HUB_FAQ_VISIBLES);
 
   return (
     <CadrePage2027 cle={CLE_HUB}>
@@ -464,7 +461,7 @@ export async function CorpsHub2027() {
       {/* 9. Questions */}
       <Bande id="questions" etiquette="t-faq">
         <Tete id="t-faq" texte={{ avant: "Questions sur le ", accent: "chatbot IA" }} />
-        <Questions questions={[...visibles, ...autres]} />
+        <Questions questions={faq} />
         <MiseAJour />
       </Bande>
 
@@ -619,6 +616,7 @@ export function CorpsGabarit2027({ slug }: { slug: SitesWebSlug }) {
         titre={p.fin}
         liens={[
           { texte: "La Journée IA", href: "/fr/journee-ia" },
+          { texte: "Audit IA", href: "/fr/audit" },
           { texte: "Nous écrire", href: `/fr/contact?type=sites-web&subType=${p.slug}` },
         ]}
       />
