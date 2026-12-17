@@ -177,6 +177,18 @@ describe("apporteurs : « Ce qui se passe ensuite »", () => {
     expect(bloc).toContain("Nous vérifions votre dossier");
     expect(bloc).toContain("Vous recevez votre contrat contresigné");
     expect(bloc).toContain("Si un élément manque");
+    // « Si un élément manque » vient avant le contrat contresigné, comme dans le corps.
+    expect(bloc.indexOf("Si un élément manque")).toBeLessThan(
+      bloc.indexOf("Vous recevez votre contrat contresigné"),
+    );
+  });
+
+  it("coordonnées corrigées : la pastille ne parle pas de l'e-mail quand c'est le téléphone", async () => {
+    const r = await rendre("apporteur-coordonnees-corrigees", {
+      ...PAYLOAD_EXEMPLE,
+      pourAdresse: "telephone",
+    });
+    expect(r.html).not.toContain("Votre adresse e-mail");
   });
 
   it("après l'échange, premier envoi avec bouton : le corps dit le clic, le contrat et l'absence d'engagement", async () => {

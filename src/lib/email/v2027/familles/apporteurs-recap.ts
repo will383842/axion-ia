@@ -75,8 +75,9 @@ const RUBRIQUES: Readonly<Record<string, readonly string[]>> = {
     "apporteur-compte-refuse",
     "apporteur-compte-expire",
   ],
+  // Le gabarit corrige aussi bien l'e-mail que le téléphone : la rubrique reste générale.
+  "Vos coordonnées": ["apporteur-coordonnees-corrigees"],
   "Votre adresse e-mail": [
-    "apporteur-coordonnees-corrigees",
     "apporteur-email-a-confirmer",
     "apporteur-email-alerte-ancienne",
     "apporteur-email-deja-utilisee",
@@ -160,8 +161,8 @@ export function etapesApporteurs(nom: string, payload: Payload): EtapesApporteur
       titre: TITRE_ETAPES_APPORTEURS,
       etapes: [
         { titre: "Nous vérifions votre dossier" },
-        { titre: "Vous recevez votre contrat contresigné", detail: "Il vous arrive par e-mail." },
         { titre: "Si un élément manque", detail: "Nous vous le disons par e-mail." },
+        { titre: "Vous recevez votre contrat contresigné", detail: "Il vous arrive par e-mail." },
       ],
     };
   }
