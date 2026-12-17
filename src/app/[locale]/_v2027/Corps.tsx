@@ -709,7 +709,7 @@ export async function CorpsAccueil2027() {
             </h2>
             <p className="st">Et tout ce que vous voulez automatiser ou confier à l’IA.</p>
           </div>
-          <div className="onglets" role="group" aria-label="Services">
+          <div className="onglets" role="group" aria-label="Services" tabIndex={0}>
             <label htmlFor="r-tab-0">Direction</label>
             <label htmlFor="r-tab-1">Commercial et communication</label>
             <label htmlFor="r-tab-2">Comptabilité et finance</label>
