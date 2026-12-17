@@ -103,6 +103,8 @@ export async function informerCollaborateur(
   // Tout statut posé par `poserGarde` autre que « hors_regime » relève du régime : coordonnées chiffrées,
   // aucune fenêtre de 4 h. Seul « garde » promet une heure limite ; les autres (prise en charge par la Société, doublon) sont
   // « informé sans boutons » (plan § 4).
+  // Verdict n° 4 (point 1) : « non_ecrit » vaut toujours « régime écrit sur la ligne » : `enregistrer.ts` écrit le régime
+  // aussi quand sa lecture échoue (échec fermé), donc `passerOrphelines` reprend la ligne ; jamais « régime inconnu ».
   // Verdict n° 3 (C3) : « non_ecrit » sous régime est AUSSI du régime : pas de fenêtre de 4 h, pas de coordonnées ; la
   // Société reprend la demande au passage planifié (`passerOrphelines`), ce que l'e-mail annonce donc à juste titre.
   const enGarde = garde !== undefined && garde.statut !== "hors_regime";

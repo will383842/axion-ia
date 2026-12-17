@@ -125,6 +125,19 @@ async function poserGardeSansBloquer(
   }
 }
 
+/** « hors_regime » : retire le régime écrit à la création. Rend « hors_regime » si fait, « non_ecrit » (fermé) sinon. */
+async function effacerRegime(id: string): Promise<IssuePoseGarde> {
+  try {
+    await prisma.teamMemberDemande.updateMany({
+      where: { id, regime: REGIME_GARDE, gardeJusquAt: null, repriseAt: null },
+      data: { regime: null },
+    });
+    return { statut: "hors_regime" };
+  } catch {
+    return { statut: "non_ecrit" };
+  }
+}
+
 export async function enregistrerDemandePage(
   args: ArgsEnregistrerDemandePage,
   maintenant: Date = new Date(),
@@ -150,10 +163,13 @@ export async function enregistrerDemandePage(
   const avenantPageId = avecCoordonnees ? await avenantAccepte(membre.apporteurReseauId) : null;
 
   // Verdict n° 3 (C3) : une demande qui suit le régime naît AVEC son régime (même écriture), pour que la lecture de
-  // l'espace la masque même si la pose de l'offre échoue ensuite. Jamais bloquant : sur erreur, comme hors régime.
+  // l'espace la masque même si la pose de l'offre échoue ensuite.
+  // Verdict n° 4 (point 1) : lecture du régime EN ERREUR = échec FERMÉ. On ne sait pas si le régime s'applique : on
+  // l'écrit (la lecture de l'espace masque, `passerOrphelines` reprend la ligne). Si `poserGarde` conclut ensuite
+  // « hors_regime », le régime est effacé (point 2). Jamais bloquant pour la demande.
   const suitLeRegime =
     motif === "avec_coordonnees" && siret !== null && membre.apporteurReseauId
-      ? await regimeDemande(membre.apporteurReseauId, maintenant).catch(() => false)
+      ? await regimeDemande(membre.apporteurReseauId, maintenant).catch(() => true)
       : false;
 
   try {
@@ -184,7 +200,7 @@ export async function enregistrerDemandePage(
       console.error("[equipe-demande] événement non écrit :", codeErreur(err) ?? "erreur");
     }
     // Régime garde (lot L3) : éteint ou sans avenant accepté = « hors_regime », rien n'est écrit, rien ne change.
-    const garde: IssuePoseGarde =
+    let garde: IssuePoseGarde =
       motif === "avec_coordonnees"
         ? await poserGardeSansBloquer(
             {
@@ -197,6 +213,12 @@ export async function enregistrerDemandePage(
             maintenant,
           )
         : { statut: "hors_regime" };
+    // Verdict n° 4 (point 2) : le régime n'est conservé que si `poserGarde` a abouti sous régime. « hors_regime » alors
+    // qu'il a été écrit (SIREN absent, régime relu faux) : on l'efface, sinon l'espace masquerait et `passerOrphelines`
+    // reprendrait une demande dont l'e-mail a promis la fenêtre habituelle. Effacement raté = échec fermé.
+    if (suitLeRegime && garde.statut === "hors_regime") {
+      garde = await effacerRegime(ligne.id);
+    }
     return {
       informe: await informer(ligne.id, membre, args, motif, avenantPageId, maintenant, garde),
       avecCoordonnees,

@@ -72,6 +72,8 @@ export async function gardeActive(db: Db = prisma): Promise<boolean> {
  * Verdict n° 3 (C3) : l'interrupteur, avec la panne distinguée de l'extinction. Pour une demande qui SUIT le régime,
  * « éteint » comme « illisible » échouent FERMÉS (aucune coordonnée, la Société reprend) : [X].15 ne permet le retour à
  * la version 1 qu'avec trente jours de préavis, et une lecture en échec ne prouve pas qu'on y est revenu.
+ * Verdict n° 4 (point 4) : « éteint » et « illisible » sont ÉQUIVALENTS en production (`interrupteurs.ts` ne lève jamais :
+ * son `catch` rend éteint) ; le `catch` ci-dessous ne s'exerce que par des doublures de test. Les deux échouent fermés.
  */
 export async function etatInterrupteurGarde(
   db: Db = prisma,
