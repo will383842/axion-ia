@@ -557,3 +557,6 @@
     gap: 4px;
   }
 }
+.p27 .au-carte-lien--clair {
+  background: var(--color-paper);
+}

@@ -58,7 +58,6 @@ export function CorpsPrixAuditIa2027() {
           <div className="au-prix" role="img" aria-label={DISQUE.legende}>
             <span className="au-fiche-k">{DISQUE.k}</span>
             <span className="au-prix-big">{PRIX_HT}</span>
-            <span className="au-prix-ht">hors taxes · audit et formation</span>
             <span className="au-prix-s">{DISQUE.s}</span>
           </div>
         </div>

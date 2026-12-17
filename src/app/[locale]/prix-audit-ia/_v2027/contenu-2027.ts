@@ -18,7 +18,7 @@ export const DATE_MAJ_ISO = "2026-12-16";
 export const DATE_MAJ_LISIBLE = "16 décembre 2026";
 
 export const TITRE_META = "Prix d’un audit IA en entreprise";
-export const DESCRIPTION_META = `Combien coûte un audit IA ? La Journée IA, audit et formation compris : ${PRIX_HT}. Un audit approfondi, une formation ou une mise en place : sur devis écrit.`;
+export const DESCRIPTION_META = `Combien coûte un audit IA ? La Journée IA, audit et formation compris : ${PRIX_HT}. Audit approfondi, formation, mise en place : sur devis.`;
 export const OG_IMAGE_ALT = `Prix d’un audit IA : la Journée IA à ${PRIX_HT}, le reste sur devis écrit.`;
 
 export const H1 = {
@@ -65,7 +65,7 @@ export const FAQ_TITRE = { avant: "Questions sur ", accent: "le prix" } as const
 export const FAQ: QR[] = [
   {
     q: "Combien coûte un audit IA en entreprise ?",
-    r: `Chez Axion-IA.com, un audit IA commence avec la Journée IA, seul prix affiché : ${PRIX_HT} la journée, au même prix quel que soit le nombre de présents. Un audit plus approfondi se chiffre sur devis écrit, après un premier échange. Rien ne se paie en ligne.`,
+    r: `Chez Axion-IA.com, un audit IA commence avec la Journée IA, seul prix affiché : ${PRIX_HT} la journée, au même prix quel que soit le nombre de présents ; la formation de l’après-midi accueille jusqu’à 15 personnes. Un audit plus approfondi se chiffre sur devis écrit, après un premier échange. Rien ne se paie en ligne.`,
   },
   {
     q: "L’audit est-il facturé en plus de la formation ?",

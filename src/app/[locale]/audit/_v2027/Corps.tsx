@@ -367,7 +367,7 @@ export function CorpsAuditNiveau2027({ cle }: { cle: CleNiveau }) {
       </Section>
 
       <Section fond="brique" id="renvoi" etiquette="t-ren">
-        <div className="au-split au-split--centre">
+        <div className="au-split">
           <Titre niveau={2} texte={NIVEAU_COMMUN.renvoi.titre} id="t-ren" />
           <Carte
             href={NIVEAU_COMMUN.renvoi.href}
@@ -382,7 +382,7 @@ export function CorpsAuditNiveau2027({ cle }: { cle: CleNiveau }) {
       <Section id="questions" etiquette="t-faq">
         <Titre niveau={2} large texte={n.faqTitre} id="t-faq" />
         <Faq id={`faq-audit-${cle}`} questions={n.faq} />
-        <details className="au-plus au-plus--clair">
+        <details className="au-plus">
           <summary>{NIVEAU_COMMUN.pourQuiResume}</summary>
           <dl>
             {n.pourQui.map((d) => (

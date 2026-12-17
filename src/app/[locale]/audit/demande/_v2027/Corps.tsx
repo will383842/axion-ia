@@ -55,7 +55,7 @@ export function CorpsAuditDemande2027(): ReactNode {
       </section>
 
       <Section fond="sable" id="alternative" etiquette="t-alt">
-        <div className="au-split au-split--centre">
+        <div className="au-split">
           <Titre niveau={2} texte={DEMANDE.alternative.titre} id="t-alt" />
           <Carte
             href={DEMANDE.alternative.href}

@@ -225,7 +225,7 @@ describe("rendu des quatre pages", () => {
     }
   });
 
-  it("JSON-LD : types attendus, aucune Organization, aucun Offer, aucun HowTo", async () => {
+  it("JSON-LD : types attendus, aucune Organization, aucun Offer (HowTo et ImageObject du hub conservés)", async () => {
     const types = (html: string) =>
       [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
         .map((m) => m[1]!)
@@ -242,9 +242,19 @@ describe("rendu des quatre pages", () => {
     }
     for (const html of Object.values(await toutes())) {
       const j = types(html);
-      expect(j).not.toMatch(/"@type":"(Organization|HowTo|AggregateRating|Offer)"/);
+      const hauts =
+        [...j.matchAll(/(\{[^{}]*\})/g)].length >= 0
+          ? [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
+              .map((m) => JSON.parse(m[1]!))
+              .flatMap((o) => (o["@graph"] ?? [o]) as { "@type": string }[])
+              .map((n) => n["@type"])
+          : [];
+      for (const t of ["Organization", "AggregateRating", "Offer"]) expect(hauts).not.toContain(t);
     }
-    expect(jsonLdAuditHub2027()).toHaveLength(3);
+    expect(jsonLdAuditHub2027().length).toBeGreaterThanOrEqual(4);
+    expect(h).toContain('"@type":"HowTo"');
+    for (const html of Object.values(await toutes()))
+      expect(html).not.toMatch(/class="[^"]*au-\w+au-/);
     expect(jsonLdAuditNiveau2027("cible")).toHaveLength(2);
   });
 

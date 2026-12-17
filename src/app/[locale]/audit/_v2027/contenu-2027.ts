@@ -210,7 +210,7 @@ export const NIVEAUX: Record<CleNiveau, Niveau> = {
     nomCourt: "Audit Ciblé",
     titreMeta: "Audit IA d’un service : plan chiffré en main",
     descriptionMeta:
-      "Un service de votre entreprise passé au crible : nous repérons les tâches que l’IA peut prendre et remettons un plan chiffré. Sur site ou à distance, sur devis.",
+      "Un service de votre entreprise passé au crible : nous repérons les tâches que l’IA peut prendre et remettons un plan chiffré. Sur site ou à distance.",
     ogAlt: "Audit IA d’un service : un plan chiffré en main, sur devis.",
     h1: { avant: "Audit IA d’un service : un plan ", accent: "chiffré", apres: " en main." },
     appui: "Un service passé au crible, un plan chiffré à la clé.",

@@ -6,7 +6,9 @@
 import { SITE_EDITORIAL_DATE, SITE_URL } from "@/lib/seo";
 import {
   buildCollectionPageJsonLd,
+  buildHowToJsonLd,
   buildItemListJsonLd,
+  buildPageImageGraphJsonLd,
   buildServiceJsonLd,
   buildWebPageJsonLd,
 } from "@/lib/seo";
@@ -49,7 +51,31 @@ export function jsonLdAuditHub2027() {
       description: c.texte,
     })),
   });
-  return [webPage, service, liste] as const;
+  // HowTo et ImageObject de l'ancien hub : conservés (retrait seulement par l'essai D21 / décision de PC 3). Le HowTo
+  // suit les trois étapes VISIBLES de « Comment ça se passe », sans durée ni délai (registre).
+  const howTo = buildHowToJsonLd({
+    locale: "fr",
+    path: CHEMIN_HUB,
+    name: "Comment se passe un audit IA Axion-IA.com",
+    description:
+      "Trois étapes, du premier échange au plan chiffré : un échange, un devis écrit, l’audit puis le plan.",
+    steps: [
+      {
+        name: HUB.deroule.etapes[0],
+        text: "Un premier échange pour décrire votre organisation, vos outils et ce que vous aimeriez regarder en priorité.",
+      },
+      {
+        name: HUB.deroule.etapes[1],
+        text: "Un devis écrit vous est remis avant tout démarrage. Rien ne se paie en ligne.",
+      },
+      {
+        name: HUB.deroule.etapes[2],
+        text: "Les tâches sont repérées, classées par rentabilité et chiffrées en heures et en euros, puis remises dans un plan.",
+      },
+    ],
+  });
+  const images = buildPageImageGraphJsonLd({ locale: "fr", path: CHEMIN_HUB });
+  return [webPage, service, liste, howTo, ...(images ? [images] : [])] as const;
 }
 
 export function jsonLdAuditNiveau2027(cle: CleNiveau) {
