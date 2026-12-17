@@ -1,10 +1,28 @@
 /**
- * Habillage de la famille « equipe » (lot E0 : BOUCHON).
+ * Habillage de la famille « equipe » (lot E6, maquette 06) : la pastille « Équipe » (ou « Votre candidature »
+ * pour les candidats) et, sur la proposition de mission faite à un formateur, la carte « La mission » entre le
+ * titre et le corps.
  *
- * Le lot de famille (E1 à E8) remplit CE fichier et `equipe-recap.ts`, et lui seul : il ne touche ni le
- * châssis, ni le registre `index.ts` (écrit une fois), ni un gabarit. Tant qu'il n'est pas écrit, la famille
- * porte le châssis commun sans rien de plus.
+ * Décisions tenues AILLEURS : le lien d'opposition suit la règle actuelle (`regles.ts`) ; le réseau est retiré
+ * de l'accusé de candidature (sobriété, `regles.ts`) ; la signature n'est posée que par les gabarits qui la
+ * demandent (aucun gabarit candidat ne la demande). Le budget de liens du gabarit est inchangé : la carte n'ajoute
+ * aucun lien.
+ *
+ * ⛔ Cet habillage ne réécrit aucun texte du corps et n'ajoute aucun mot aux 53 textes des formateurs
+ * indépendants (soumis à validation) : voir `equipe-recap.ts`.
  */
-import { HABILLAGE_NEUTRE, type Habillage } from "../habillage";
+import type { ReactNode } from "react";
+import { Recapitulatif } from "../blocs";
+import type { Habillage } from "../habillage";
+import { libellePastilleEquipe, recapEquipe } from "./equipe-recap";
 
-export const HABILLAGE_EQUIPE: Habillage = HABILLAGE_NEUTRE;
+export const HABILLAGE_EQUIPE: Habillage = {
+  pastille: (c): string | undefined => {
+    if (c.layout.eyebrow) return c.layout.eyebrow;
+    return libellePastilleEquipe(c.nom, c.payload, c.locale);
+  },
+  avantCorps: (c): ReactNode => {
+    const recap = recapEquipe(c.nom, c.payload);
+    return recap === null ? null : <Recapitulatif titre={recap.titre} lignes={recap.lignes} />;
+  },
+};
