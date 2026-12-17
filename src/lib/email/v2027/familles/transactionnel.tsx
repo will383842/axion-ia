@@ -1,10 +1,23 @@
 /**
- * Habillage de la famille « transactionnel » (lot E0 : BOUCHON).
+ * Habillage de la famille « transactionnel » (lot E1, maquette 01) : un récapitulatif « Votre message »
+ * (le sujet seulement) entre le titre et le corps, sur les accusés de réception, quand la charge le porte.
  *
- * Le lot de famille (E1 à E8) remplit CE fichier et `transactionnel-recap.ts`, et lui seul : il ne touche ni le
- * châssis, ni le registre `index.ts` (écrit une fois), ni un gabarit. Tant qu'il n'est pas écrit, la famille
- * porte le châssis commun sans rien de plus.
+ * Décisions du plan (§ 4.5, § 4.6, § 5.2 point 2) tenues AILLEURS, dans `regles.ts` et vérifiées par
+ * `delivrabilite-2027.spec.tsx` :
+ *   - sécurité (`*-magic-link`, `gdpr-export-link`) : aucun réseau, aucun lien d'opposition ;
+ *   - confirmations de service : le lien « Ne plus recevoir » est GARDÉ (défaut du § 5.2) ;
+ *   - le bouton « Réserver un appel » et la « Référence » restent ce que le gabarit passe (chantier S).
+ *
+ * ⛔ Cet habillage ne réécrit aucun texte du corps : voir `transactionnel-recap.ts`.
  */
-import { HABILLAGE_NEUTRE, type Habillage } from "../habillage";
+import type { ReactNode } from "react";
+import { Recapitulatif } from "../blocs";
+import type { Habillage } from "../habillage";
+import { recapTransactionnel } from "./transactionnel-recap";
 
-export const HABILLAGE_TRANSACTIONNEL: Habillage = HABILLAGE_NEUTRE;
+export const HABILLAGE_TRANSACTIONNEL: Habillage = {
+  avantCorps: (c): ReactNode => {
+    const recap = recapTransactionnel(c.nom, c.payload, c.locale);
+    return recap === null ? null : <Recapitulatif titre={recap.titre} lignes={recap.lignes} />;
+  },
+};
