@@ -6,7 +6,7 @@
 import { describe, it, expect } from "vitest";
 import { getLegal } from "@/content/legal";
 import {
-  MINIMUM_INTERVENTIONS_HORS_METROPOLE,
+  MINIMUM_INTERVENTIONS_OUTRE_MER,
   PRIX_JOURNEE_IA_OUTRE_MER_ETRANGER_HT,
 } from "@/content/pricing";
 
@@ -18,7 +18,7 @@ const art475 = () => /47\.5 [\s\S]*?\n47\.6 /.exec(art47())?.[0] ?? "";
 describe("CGV 47.5 : minimum d'interventions hors France métropolitaine", () => {
   it("les constantes valent 1 690 € HT et 7 interventions", () => {
     expect(PRIX_JOURNEE_IA_OUTRE_MER_ETRANGER_HT).toBe(1690);
-    expect(MINIMUM_INTERVENTIONS_HORS_METROPOLE).toBe(7);
+    expect(MINIMUM_INTERVENTIONS_OUTRE_MER).toBe(7);
   });
 
   it("pose le prix par intervention et le minimum de 7 par déplacement", () => {
@@ -54,17 +54,17 @@ describe("CGV 47.5 : minimum d'interventions hors France métropolitaine", () =>
     );
     expect(t).not.toContain("(dernier alinéa)");
     expect(t).toContain(
-      "l'indemnité de l'article 53.3 et la réparation du préjudice de l'article 46.4 ne sont pas dues",
+      "l'indemnité de l'article 53.3 (sous réserve de l'article 47.5) et la réparation du préjudice de l'article 46.4 ne sont pas dues",
     );
     expect(t).toContain(
-      "réglées par un tiers pour son compte, sont remboursées à ce tiers et exclues du bon d'achat",
+      "réglées par un tiers pour son compte sont remboursées à ce tiers et exclues du bon d'achat",
     );
   });
 
   it("acompte : par dérogation à 6.5, 46.2, 49.5 et 50.6 ; exception ajoutée à 6.5 ; acompte prévu au devis", () => {
     const t = art475();
     expect(t).toContain(
-      "par dérogation aux articles 6.5, 46.2, 49.5 et 50.6, l'acompte n'est pas acquis",
+      "par dérogation aux articles 6.5, 46.2, 47.6, 49.5 et 50.6, l'acompte n'est pas acquis",
     );
     expect(t).not.toContain("(articles 6.5 et 47.6)");
     expect(t).toContain("dont l'acompte, s'il est prévu au devis, est reçu");
@@ -87,6 +87,17 @@ describe("CGV 47.5 : minimum d'interventions hors France métropolitaine", () =>
       const b = g.find((s) => new RegExp("Article " + n + "\\. ").test(s.title))?.body ?? "";
       expect(b, "article " + n).toContain("l'article 47.5");
     }
+  });
+
+  it("définition de l'intervention, annulation après confirmation et convention de formation", () => {
+    const t = art475();
+    expect(t).toContain("pour l'une des prestations des articles 47 à 50");
+    expect(t).not.toContain("quelle que soit la prestation");
+    expect(t).toContain("article 46.2 (Journée IA et audit), 49.5 (formation) ou 50.6 (coaching)");
+    expect(t).toContain(
+      "la convention de formation mentionne cette date prévisionnelle et le minimum",
+    );
+    expect(t).not.toContain("compte, sont remboursées");
   });
 
   it("garde la règle de la métropole (1 490) et ne la remplace pas", () => {
