@@ -288,17 +288,19 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
           ))}
         </div>
       )}
-      <SuiteDeLaListe
-        affichees={lignes.length}
-        total={comptes[onglet]}
-        suite={pagePresentations.suite}
-        hrefSuite={
-          pagePresentations.curseurSuivant
-            ? `${base}?onglet=${onglet}&curseur=${encodeURIComponent(pagePresentations.curseurSuivant)}`
-            : null
-        }
-        hrefDebut={sp.curseur ? `${base}?onglet=${onglet}` : undefined}
-      />
+      {pagePresentations.suite || sp.curseur ? (
+        <SuiteDeLaListe
+          affichees={lignes.length}
+          total={comptes[onglet]}
+          suite={pagePresentations.suite}
+          hrefSuite={
+            pagePresentations.curseurSuivant
+              ? `${base}?onglet=${onglet}&curseur=${encodeURIComponent(pagePresentations.curseurSuivant)}`
+              : null
+          }
+          hrefDebut={sp.curseur ? `${base}?onglet=${onglet}` : undefined}
+        />
+      ) : null}
     </div>
   );
 }
