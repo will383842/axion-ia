@@ -612,10 +612,20 @@ function valider(
     motsCle.size > 0 &&
     !planRemappe.some((p) => motsSignificatifs(p.intitule).some((m) => motsCle.has(m)))
   ) {
-    avertissements.push("motcle_absent_des_h2");
+    avertissements.push("mot_cle_absent_h2");
   }
   // Secondaires : 7 au plus gardés (le schéma en admet 20), moins de 3 = avertissement.
-  const secondaires = (s.requetesSecondaires ?? []).slice(0, 7);
+  const vusSecondaires = new Set<string>([normaliserTitre(motCle)]);
+  const secondaires = (s.requetesSecondaires ?? [])
+    .map((q) => q.trim())
+    .filter((q) => {
+      if (q === "") return false;
+      const n = normaliserTitre(q);
+      if (n === "" || vusSecondaires.has(n)) return false;
+      vusSecondaires.add(n);
+      return true;
+    })
+    .slice(0, 7);
   if (secondaires.length < 3) avertissements.push("secondaires_insuffisants");
 
   // Apports originaux (B07), réservés dès le brief.

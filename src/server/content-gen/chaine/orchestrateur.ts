@@ -126,28 +126,10 @@ export interface CorrectionARelire extends Correction {
 /** Brief validé par R2 (verdict `brief_pret`) : ce qu'un point de reprise relit et réécrit. */
 export type BriefPret = Extract<ResultatStrateg, { readonly verdict: "brief_pret" }>;
 
-/** Constat SEO minimal que l'orchestrateur sait journaliser (forme de `ConstatSeo`, lot 10-0). */
-export interface ConstatSeoPort {
-  readonly code: string;
-  readonly niveau: "corriger" | "avertir";
-  readonly detail: string;
-}
-
 export interface PortsChaine {
   readonly appel: AppelModele;
   /** Consignes éditoriales (LOT 2), lues à chaque contenu par l'appelant ; absent = prompts inchangés. */
   readonly consignes?: ConsignesRedaction;
-  /**
-   * Contrôle SEO pur de l'article rédigé (lot 10-0, `controlerSeo` de `roles/seo-article.ts`, PR
-   * 3955). Facultatif. TOUT constat est un AVERTISSEMENT : journalisé, jamais une réécriture ni
-   * un abandon. Le branchement de la vraie fonction attend la fusion de ce module.
-   */
-  readonly controlerSeo?: (entree: {
-    readonly article: ArticleRedige;
-    readonly motCle: string;
-    readonly requetesSecondaires: ReadonlyArray<string>;
-    readonly planH2: ReadonlyArray<string>;
-  }) => ReadonlyArray<ConstatSeoPort>;
   readonly maintenant: () => Date;
   readonly urlSite: string;
   /** Coût maximal estimé d'un appel à la porte (défaut 0,5 $) : réservé avant l'appel. */
@@ -619,26 +601,6 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         }
       }
       auPorte = false;
-
-      // Contrôle SEO : AVERTIR seulement (aucune passe de réécriture de plus, aucun abandon).
-      if (ports.controlerSeo !== undefined) {
-        try {
-          const constats = ports.controlerSeo({
-            article,
-            motCle: brief.brief.motCle,
-            requetesSecondaires: brief.brief.requetesSecondaires ?? [],
-            planH2: structure.planHn.map((p) => p.intitule),
-          });
-          if (constats.length > 0) {
-            await journal(
-              "edite",
-              `avertissements SEO : ${constats.map((c) => `${c.code} (${c.detail})`).join("; ")}`,
-            );
-          }
-        } catch {
-          // un contrôle SEO en défaut ne coûte jamais un contenu payé
-        }
-      }
 
       // R4 — point de reprise : l'article édité est payé, il survit à un report ou une panne.
       if (ports.memoriserArticle !== undefined) {

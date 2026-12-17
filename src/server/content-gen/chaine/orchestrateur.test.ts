@@ -181,30 +181,32 @@ describe("lancerContenu : pages réelles du site (lot 6)", () => {
   });
 });
 
-describe("lancerContenu : contrôle SEO (avertir seulement)", () => {
-  it("un constat « corriger » est journalisé, sans réécriture ni abandon", async () => {
-    const { p, journal, deposes } = ports(async () => porteOk);
-    const controlerSeo = vi.fn(() => [
-      { code: "mot_cle_absent_h2", niveau: "corriger" as const, detail: "absent des H2" },
-    ]);
-    const r = await lancerContenu(besoin, { ...p, controlerSeo });
-    expect(controlerSeo).toHaveBeenCalledTimes(1);
-    expect(controlerSeo).toHaveBeenCalledWith(expect.objectContaining({ motCle: "kw" }));
-    expect(r.issue).toBe("a_relire");
-    expect(redigerArticle).toHaveBeenCalledTimes(1);
-    expect(journal.filter((e) => e === "edite")).toHaveLength(2);
-    expect(deposes).toHaveLength(1);
-  });
-
-  it("un contrôle SEO qui lève ne coûte pas le contenu", async () => {
-    const { p } = ports(async () => porteOk);
+describe("lancerContenu : avertissements SEO du brief", () => {
+  it("écrit une ligne « brief » du journal avec les avertissements, sans rien refuser", async () => {
+    cheminNominal();
+    vi.mocked(strategeBrief).mockResolvedValue({
+      verdict: "brief_pret",
+      brief: { motCle: "kw", intention: "information" },
+      structure,
+      relectureHumaineObligatoire: false,
+      avertissements: ["h1_sans_mot_cle", "mot_cle_absent_h2"],
+    } as never);
+    const details: Array<{ etat: string; detail: string }> = [];
+    const { p, refus } = ports(async () => porteOk);
     const r = await lancerContenu(besoin, {
       ...p,
-      controlerSeo: () => {
-        throw new Error("boum");
-      },
+      journaliser: async (e) => void details.push({ etat: e.etat, detail: String(e.detail ?? "") }),
     });
+    expect(
+      details.some(
+        (d) =>
+          d.etat === "brief" &&
+          d.detail.includes("avertissements SEO du brief") &&
+          d.detail.includes("h1_sans_mot_cle, mot_cle_absent_h2"),
+      ),
+    ).toBe(true);
     expect(r.issue).toBe("a_relire");
+    expect(refus).toHaveLength(0);
   });
 });
 

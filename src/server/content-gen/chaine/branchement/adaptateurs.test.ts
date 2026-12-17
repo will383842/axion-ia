@@ -72,6 +72,11 @@ describe("besoinDepuisSujetPlan365", () => {
     });
   });
 
+  it("un motCle fait seulement d'espaces n'est pas imposé : l'ancien comportement (clé absente)", () => {
+    const c = besoinDepuisSujetPlan365(sujet({ motCle: "   " }), "j").strateg.contextePlan;
+    expect(c).not.toHaveProperty("motCle");
+  });
+
   it("les liens du plan sont préfixés /fr, dédoublonnés, et jamais /appel ni réservation", () => {
     const s = sujet({
       liensInternes: [
