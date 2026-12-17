@@ -5,12 +5,16 @@
  */
 .p27 .bl-hero .p27-in {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-4);
   align-items: center;
 }
+.p27 .bl-hero .p27-in > * {
+  min-width: 0;
+}
 @media (min-width: 900px) {
   .p27 .bl-hero .p27-in {
-    grid-template-columns: 1.3fr 1fr;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
     gap: var(--s-8);
   }
 }
@@ -601,4 +605,9 @@
 }
 .p27 .bl-pied {
   padding-block: var(--s-3);
+}
+
+/* Barre de partage (composant partagé, classes Tailwind text-sm) : texte ≥ 16 px dans la page v2027. */
+.p27 [data-aeo="share-bar"] :is(span, a, button) {
+  font-size: 1rem;
 }
