@@ -17,7 +17,12 @@ vi.mock("@/features/apporteurs-reseau/controle-registre", () => ({
     return new Map([...piece.dates].filter(([id]) => ids.includes(id)));
   },
   libelleValideSurJustificatif: () => "Validé sur justificatif (05/12/2026)",
-  listerRegistreEnDefaut: async () => piece.lignes,
+  listerRegistreEnDefautPage: async () => ({
+    lignes: piece.lignes,
+    suite: false,
+    curseurSuivant: null,
+  }),
+  compterRegistreEnDefaut: async () => piece.lignes.length,
 }));
 
 import { beforeEach } from "vitest";

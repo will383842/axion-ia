@@ -21,6 +21,7 @@ export interface OutlineIssue {
     | "multiple_h1"
     | "missing_h2"
     | "heading_level_skip"
+    | "residu_markdown"
     | "subheading_before_h2"
     // Contrôles du mode bloquant (équipe éditoriale) : jamais émis hors `bloquant`.
     | "h2_count"
@@ -81,6 +82,15 @@ export const normaliserTitre = (s: string): string =>
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 
+/** Vrai si le texte visible (balises retirées) garde un « # » en tête de bloc ou un « **gras** » Markdown. */
+export function aDesResidusMarkdown(html: string): boolean {
+  const blocs = html.match(/<(p|li|td)\b[^>]*>[\s\S]*?<\/\1>/gi) ?? [];
+  return blocs.some((b) => {
+    const t = b.replace(/<[^>]+>/g, "").trim();
+    return /^#{1,6}\s+\S/.test(t) || /\*\*[^*\s][^*]*\*\*/.test(t);
+  });
+}
+
 export function validateOutline(html: string, opts?: OutlineOptions): OutlineResult {
   const bloquant = opts?.bloquant === true;
   const minH2 = bloquant ? Math.max(opts?.minH2 ?? 0, H2_MIN_BLOQUANT) : (opts?.minH2 ?? 2);
@@ -89,6 +99,13 @@ export function validateOutline(html: string, opts?: OutlineOptions): OutlineRes
 
   const h1Count = levels.filter((l) => l === 1).length;
   const h2Count = levels.filter((l) => l === 2).length;
+
+  if (!bloquant && aDesResidusMarkdown(html)) {
+    issues.push({
+      code: "residu_markdown",
+      message: "résidu Markdown dans le corps (« # » en tête de paragraphe ou « ** »)",
+    });
+  }
 
   if (h1Count > 1) {
     issues.push({

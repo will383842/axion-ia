@@ -104,11 +104,11 @@ export async function remettreLienRetrait(
       {
         entityType: "TeamMember",
         entityId: m.id,
-        jobId: `equipe-page-en-ligne-${m.id}-${Date.now()}`,
+        jobId: `equipe-page-en-ligne-${m.id}-${Math.floor(Date.now() / 60_000)}`,
       },
     );
-    // Un e-mail garé en validation (`retenu`) est accepté : il partira après approbation.
-    if (!r.enqueued && !r.retenu) return { ok: false, raison: "envoi" };
+    // Réussi = parti, ou garé en validation. Un e-mail retenu (liste de suppression) n'est pas parti.
+    if (!r.enqueued && !r.garePourValidation) return { ok: false, raison: "envoi" };
     return { ok: true };
   } catch {
     return { ok: false, raison: "envoi" };

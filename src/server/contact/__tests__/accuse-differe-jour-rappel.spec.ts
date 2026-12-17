@@ -115,6 +115,16 @@ describe("jour du rappel dans l'accusé différé", () => {
     expect(equipeEnvoye().rappelLe).toBe("lundi 7 décembre");
   });
 
+  it("sans coordonnées : l'accusé ne dit pas que la personne est informée du souhait (audit n°20)", async () => {
+    ligne({ rappelSouhaite: true, transmiseAt: RECUE, informe: "sans_coordonnees_deja_suivie" });
+    await envoyerAccuseDiffere(SUB);
+    expect(equipeEnvoye().rappelSouhaite).toBe(false);
+    h.enqueueEmail.mockClear();
+    ligne({ rappelSouhaite: true, transmiseAt: RECUE, informe: "avec_coordonnees" });
+    await envoyerAccuseDiffere(SUB);
+    expect(equipeEnvoye().rappelSouhaite).toBe(true);
+  });
+
   it("sans souhait de rappel : aucun jour", async () => {
     ligne({ rappelSouhaite: false, transmiseAt: null });
     await envoyerAccuseDiffere(SUB);

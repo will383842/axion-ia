@@ -89,6 +89,27 @@ export function acteurSysteme(origine: OrigineSysteme): ActeurJournal {
   return { adminUserId: null, ipAddress: null, userAgent: null, origine };
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * `target_id` est une colonne UUID : un identifiant cuid (ReviewQueue, jobs…) la ferait
+ * refuser par Postgres et la ligne d'audit serait perdue. On le garde alors dans `changes`.
+ */
+export function separerCible(
+  targetId: string | null | undefined,
+  changes: unknown,
+): { targetId: string | null; changes: unknown } {
+  if (!targetId) return { targetId: null, changes };
+  if (UUID_RE.test(targetId)) return { targetId, changes };
+  const base =
+    typeof changes === "object" && changes !== null && !Array.isArray(changes)
+      ? (changes as Record<string, unknown>)
+      : changes === undefined || changes === null
+        ? {}
+        : { valeur: changes };
+  return { targetId: null, changes: { ...base, cibleId: targetId } };
+}
+
 /** `changes` + l'origine quand l'acte vient du système. */
 function changesAvecOrigine(changes: unknown, origine: OrigineSysteme | undefined): unknown {
   if (origine === undefined) return changes ?? null;
@@ -110,13 +131,14 @@ export async function ecrireJournalActivite(
   entree: EntreeJournal,
 ): Promise<void> {
   try {
+    const cible = separerCible(entree.targetId, entree.changes);
     await prisma.activityLog.create({
       data: {
         adminUserId: acteur.adminUserId,
         action: entree.action.slice(0, 120),
         targetType: entree.targetType?.slice(0, 80) ?? null,
-        targetId: entree.targetId ?? null,
-        changes: changesAvecOrigine(entree.changes, acteur.origine) as never,
+        targetId: cible.targetId,
+        changes: changesAvecOrigine(cible.changes, acteur.origine) as never,
         ipAddress: acteur.ipAddress?.slice(0, 64) ?? null,
         userAgent: acteur.userAgent?.slice(0, 2000) ?? null,
       },

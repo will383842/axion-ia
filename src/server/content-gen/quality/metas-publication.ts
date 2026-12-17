@@ -140,7 +140,9 @@ export function preparerMetas(entree: MetasEntree, prises: MetasPrises): MetasRe
   if (metaDescription && prises.metaDescriptions.has(cleUnicite(metaDescription))) {
     const repli = couperMetaDescription(entree.directAnswer ?? "", LIMITE_META_DESCRIPTION);
     if (
-      repli.length >= 70 &&
+      // Plancher du contrôle bloquant (`seo-avant-publication`, 120) : un repli plus court ferait
+      // retenir l'article pour une méta que la publication elle-même aurait choisie.
+      repli.length >= 120 &&
       cleUnicite(repli) !== cleUnicite(metaDescription) &&
       !prises.metaDescriptions.has(cleUnicite(repli))
     ) {

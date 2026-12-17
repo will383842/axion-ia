@@ -76,7 +76,7 @@ function rendre(m: MembrePublic, arriveeLe?: Date) {
 }
 
 const TITRES_RELATION = [
-  "Comment se passe la mise en relation",
+  "Comment se passe votre demande",
   "1. Vous écrivez à Camille",
   "2. Axion-IA.com reçoit votre message et vous répond",
   "3. Axion-IA.com étudie le besoin, fait la proposition et réalise le travail",
@@ -187,7 +187,7 @@ describe("GAB-4b : sections de la personne (2)", () => {
     expect(t).toContain("Axion-IA.com reçoit votre message et vous répond");
     expect(t).toContain("L'offre et le travail sont ceux d'Axion-IA.com.");
     expect(t).toContain(
-      "Thomas vous met en relation ; Axion-IA.com fait la proposition et réalise l'accompagnement.",
+      "Thomas transmet votre demande ; Axion-IA.com fait la proposition et réalise l'accompagnement.",
     );
     // La section vient juste après les chiffres, avant « Qui est Thomas ? ».
     const ordre = Array.from(r.c.querySelectorAll("section[id]")).map((s) => s.id);

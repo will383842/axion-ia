@@ -112,8 +112,6 @@ export function Cadre({
       <div
         data-zone="logo"
         style={abs(logo.x, logo.y, logo.l, logo.h, {
-          background: BLANC,
-          borderRadius: logo.h / 2,
           alignItems: "center",
           justifyContent: "center",
         })}
@@ -122,9 +120,9 @@ export function Cadre({
         <img
           alt={NOM_MARQUE}
           src={logoSrc}
-          width={Math.round(logo.l * 0.84)}
-          height={Math.round(logo.h * 0.7)}
-          style={{ width: Math.round(logo.l * 0.84), height: Math.round(logo.h * 0.7) }}
+          width={logo.l}
+          height={logo.h}
+          style={{ width: logo.l, height: logo.h }}
         />
       </div>
       <div
