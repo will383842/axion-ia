@@ -88,7 +88,7 @@ const formulaire = (porte: contenu.Porte, extra: Record<string, unknown> = {}) =
   );
 
 describe("écran 1 : deux portes, mention, aiguillage, créneaux", () => {
-  it("un seul H1 par porte, marqueurs, pas de <main>, feuille de la famille", () => {
+  it("un seul H1 par porte, marqueurs, pas de balise main, feuille de la famille", () => {
     for (const [porte, h1] of [
       ["rendez-vous", "Réserver un appel"],
       ["demande-diagnostic", "Décrivez d’abord votre besoin"],
