@@ -12,7 +12,7 @@ export const DATE_MAJ_LISIBLE = "17 décembre 2026";
 
 export const TITRE_META = "Nous contacter : écrire à l’équipe · Axion-IA.com";
 export const DESCRIPTION_META =
-  "Écrivez à l’équipe Axion-IA.com : une personne lit votre message et vous répond par e-mail. Vous préférez parler ? Échange gratuit, en visio ou par téléphone.";
+  "Écrivez à l’équipe Axion-IA.com : une personne lit votre message et vous répond par e-mail. Vous préférez parler ? Un échange, en visio ou par téléphone, gratuit et sans engagement.";
 
 export const SURTITRE = "Nous écrire";
 export const H1 = { avant: "Contactez l’", accent: "équipe", apres: " Axion-IA.com" } as const;

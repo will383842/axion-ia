@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         : "Contact · Axion-IA.com",
     description:
       locale === "fr"
-        ? "Parlez-nous de votre projet IA : un seul formulaire pour un devis, un audit ou une formation. Vous préférez parler ? Réservez un Diagnostic IA gratuit."
+        ? "Parlez-nous de votre projet IA : un seul formulaire pour un devis, un audit ou une formation. Vous préférez parler ? Un échange, en visio ou par téléphone, gratuit et sans engagement."
         : "Contact Axion-IA.com — a single form for quote, audit, implementation, training, 1-on-1, partnership.",
   });
 }
@@ -89,7 +89,7 @@ export default async function Contact({ params }: Props) {
         titleLead: "Parlons de ",
         titleEm: "votre projet IA",
         subtitle:
-          "Un seul formulaire pour un devis, un audit, une formation, une mise en place de l’IA ou un partenariat : un humain d’Axion-IA.com lit votre message et vous répond. Vous préférez parler tout de suite ? Réservez un Diagnostic IA gratuit de 45 minutes, en visio ou par téléphone.",
+          "Un seul formulaire pour un devis, un audit, une formation, une mise en place de l’IA ou un partenariat : un humain d’Axion-IA.com lit votre message et vous répond. Vous préférez parler tout de suite ? Un échange, en visio ou par téléphone, gratuit et sans engagement.",
         altLead: "Vous préférez un autre canal ?",
         emailLabel: "Nous écrire",
         callLabel: "Réserver un appel",
