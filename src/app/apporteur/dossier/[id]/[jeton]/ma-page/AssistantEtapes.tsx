@@ -192,7 +192,7 @@ export function AssistantEtapes({
       <nav
         aria-label={libelleNav}
         data-assistant-nav=""
-        className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+        className="relative -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
       >
         {etapes.map((e, i) => (
           <a

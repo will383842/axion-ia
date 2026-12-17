@@ -40,8 +40,29 @@ export function motifEnMots(motif: string | null): string {
   if (motif === "plafond_page") return "plafond du mois atteint pour cette page";
   if (motif === "plafond_mois") return "plafond du mois atteint";
   if (motif === "reponse_illisible") return "réponse refusée par le contrôle";
-  if (motif === "file_absente") return "tâche non lancée";
+  if (motif === "file_absente") return "la relecture n'a pas pu démarrer";
   return "service indisponible";
+}
+
+/** Ce qu'il faut faire après un « non rendu » : relancer, sauf si le plafond du mois bloque. */
+export function consigneNonRendu(motif: string | null): string {
+  if (motif === "plafond_page" || motif === "plafond_mois") {
+    return "Relancer maintenant ne changera rien : prévenez le dirigeant.";
+  }
+  return "Cliquez sur « Relancer l'examen ». Si cela échoue encore, prévenez le dirigeant.";
+}
+
+/**
+ * Ce que lit une personne qui ne peut pas forcer, sous l'avis. Une seule consigne, jamais deux contraires :
+ * « reprenez la page » n'a de sens que pour « à refaire » et « périmé » ; pour un « non rendu » la page n'est
+ * pas en cause ; et sous un plafond, relancer ne change rien (cf. `consigneNonRendu`).
+ */
+export function complementSansForcage(etat: EtatExamen): string {
+  const debut = "Seul le dirigeant peut mettre en ligne une page que la relecture déconseille.";
+  const demande = "demandez au dirigeant de la mettre en ligne";
+  // « Non rendu » : la consigne de relance est déjà dite plus haut ; ici, seulement la demande au dirigeant.
+  if (etat === "non_rendu") return `${debut} Pour vous : ${demande}.`;
+  return `${debut} Pour vous : reprenez la page, puis cliquez sur « Relancer l'examen », ou ${demande}.`;
 }
 
 const RESULTATS: Record<string, string> = {
@@ -230,7 +251,12 @@ export function ExamenPage({
       );
       break;
     case "non_rendu":
-      ligne = <p>Examen non rendu : {motifEnMots(examen?.motif ?? null)}.</p>;
+      ligne = (
+        <p>
+          Examen non rendu : {motifEnMots(examen?.motif ?? null)}.{" "}
+          {consigneNonRendu(examen?.motif ?? null)}
+        </p>
+      );
       break;
     case "perime":
       ligne = (
@@ -259,7 +285,7 @@ export function ExamenPage({
         <BlocForcage memberId={memberId} retour={retour} examenId={examen.id} />
       ) : null
     ) : (
-      <p>Seul le dirigeant peut mettre en ligne une page que la relecture déconseille.</p>
+      <p>{complementSansForcage(etat)}</p>
     ));
 
   return (

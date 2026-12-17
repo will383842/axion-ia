@@ -45,7 +45,7 @@ function montantJsonLdAutorise(prixPublic?: boolean): boolean {
   return PRIX_PUBLICS_AFFICHES || prixPublic === true;
 }
 
-// Logo carré officiel Axion-IA.com (512×512, PNG, fond blanc) — cible de
+// Logo officiel Axion-IA.com, RECTANGLE (décision de Will, 17/12/2026) — cible de
 // `Organization.logo` pour le Knowledge Panel Google + carte éditeur (publisher).
 //
 // Avant (audit Knowledge Panel 2026-07-06) : `logo` pointait vers
@@ -53,11 +53,22 @@ function montantJsonLdAutorise(prixPublic?: boolean): boolean {
 // conforme aux guidelines Google « logo » (attend une image carrée-ish, ratio
 // ~1:1, ≥112×112, fond neutre). Résultat : logo mal rendu / ignoré dans l'encadré
 // marque. Désormais un vrai logo dédié, statique et crawlable (`public/logo-axion-ia.png`).
+//
+// Décision de Will : le logo rond `logo-axion-ia.png` n'est PLUS le logo de marque (Google Images
+// et les IA l'affichaient). Seuls les deux logos rectangles officiels servent : version CLAIRE pour
+// le JSON-LD (lisible sur fond blanc). Google rogne le logo en carré : on publie la version claire
+// avec marges (1254×1254, fond blanc, ratio 1:1, logo rectangle entier au centre).
 export const BRAND_LOGO = {
-  path: "/logo-axion-ia.png",
-  url: `${SITE_URL}/logo-axion-ia.png`,
-  width: 512,
-  height: 512,
+  path: "/logo-axion-ia-rectangle-clair-marges.png",
+  url: `${SITE_URL}/logo-axion-ia-rectangle-clair-marges.png`,
+  width: 1254,
+  height: 1254,
+} as const;
+
+/** Les deux logos rectangles officiels, par fond (clair : fonds clairs ; sombre : fonds sombres). */
+export const LOGOS_RECTANGLES = {
+  clair: { path: "/logo-axion-ia-rectangle-clair.png", width: 1257, height: 533 },
+  sombre: { path: "/logo-axion-ia-rectangle-sombre.png", width: 1276, height: 541 },
 } as const;
 
 /**

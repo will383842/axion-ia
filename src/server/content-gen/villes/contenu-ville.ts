@@ -7,6 +7,7 @@
 
 import type { VilleEconomicData } from "@/content/villes/economic-data/types";
 import type { FicheLocale } from "@/content/villes/fiches-locales/types";
+import { seulementSiSourceReelle } from "./stats-fiables";
 import { blocsDepuisDonneesOuvertes, type DonneesOuvertesVille } from "./donnees-ouvertes";
 import type { BlocFait, ContenuVille } from "./porte-qualite-ville";
 
@@ -61,11 +62,18 @@ export function contenuDepuisEntree(e: EntreeVille): ContenuVille {
       ),
     ];
     for (const b of ajouts) if (b) blocs.push(b);
-    if (d.statsInsee) {
-      const s = d.statsInsee;
+    // Un chiffre n'est affiché que s'il a une source réelle ; un champ absent n'est pas écrit
+    // (pas de « n/d »), et les anciens chiffres « plausibles » du modèle sont écartés.
+    const s = seulementSiSourceReelle(d.statsInsee);
+    if (s && (s.etablissementsActifs !== undefined || s.creationsEntreprises !== undefined)) {
+      const morceaux: string[] = [];
+      if (s.etablissementsActifs !== undefined)
+        morceaux.push(`établissements actifs ${s.etablissementsActifs}`);
+      if (s.creationsEntreprises !== undefined)
+        morceaux.push(`créations d'entreprises ${s.creationsEntreprises}`);
       blocs.push({
         id: "stats-insee",
-        texte: `établissements actifs ${s.etablissementsActifs ?? "n/d"}, créations d'entreprises ${s.creationsEntreprises ?? "n/d"}, année ${s.anneeReference}`,
+        texte: `${morceaux.join(", ")}, année ${s.anneeReference}`,
         source: s.source,
       });
     }

@@ -18,7 +18,7 @@ import type { ContenuGuide, SectionGuide } from "./fabrique-pdf";
 const SERIF = "Fraunces";
 const SANS = "Manrope";
 const MARGE = 56;
-const LOGO = path.join(process.cwd(), "public", "logo-axion-ia.png");
+const LOGO = path.join(process.cwd(), "public", "logo-axion-ia-rectangle-sombre.png");
 /** Page de contact existante du site (jamais la réservation payante). */
 export const LIEN_CONTACT = "https://axion-ia.com/fr/contact";
 
@@ -37,14 +37,9 @@ const s = StyleSheet.create({
     justifyContent: "space-between",
     paddingBottom: 44,
   },
-  logoRond: {
-    width: 92,
-    height: 92,
-    borderRadius: 46,
-    overflow: "hidden",
-    backgroundColor: "#ffffff",
-  },
-  logoImg: { width: 92, height: 92 },
+  // Logo rectangle officiel, version sombre (le bandeau de couverture est terracotta).
+  logoRond: { width: 156, height: 66 },
+  logoImg: { width: 156, height: 66 },
   surtitre: {
     fontSize: 11,
     letterSpacing: 3,

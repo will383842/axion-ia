@@ -2,6 +2,7 @@
  * Lot 6 : prénom et nom d'une fiche, UNIQUEMENT pour composer « prénom + initiale » dans l'alerte Telegram
  * (`prenomEtInitiale`). Jamais écrits dans un journal, un événement ou une ligne de motif.
  */
+import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 
 export async function lireIdentiteAlerte(
@@ -17,5 +18,5 @@ export async function lireIdentiteAlerte(
         .findUnique({ where: { id: m.apporteurReseauId }, select: { nom: true } })
         .catch(() => null)
     : null;
-  return { prenom: m.firstName, nom: a?.nom ?? "" };
+  return { prenom: m.firstName, nom: decryptPii(a?.nom) ?? "" };
 }

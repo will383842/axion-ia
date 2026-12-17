@@ -13,6 +13,11 @@
 import type { GeneratorOutput } from "../generators/types";
 import type { InterditSurface } from "@/lib/contenu/interdits-publication";
 import type { DoctrineCheckResult } from "./doctrine-check";
+import {
+  FORMULES_REFUSEES,
+  FORMULES_REFUSEES_TITRE,
+  formulesRefuseesTrouvees,
+} from "../brand/formules-refusees";
 
 export type SortiePourSurface = Pick<
   GeneratorOutput,
@@ -107,6 +112,52 @@ export function fautesDures(
   }
   for (const s of violationsSurface) {
     fautes.push({ code: s.code, champ: s.champ, extrait: s.extrait });
+  }
+  return fautes;
+}
+
+/** Texte des intertitres (h2 à h4) du corps HTML, séparés par un point. */
+export function intertitresDepuisHtml(html: string): string[] {
+  const out: string[] = [];
+  for (const m of (html ?? "").matchAll(/<h([2-4])\b[^>]*>([\s\S]*?)<\/h\1\s*>/gi)) {
+    const t = (m[2] ?? "").replace(/<[^>]*>/g, " ").trim();
+    if (t) out.push(t);
+  }
+  return out;
+}
+
+/**
+ * Formules refusées par la direction (décisions du 16/12/2026) dans le titre, le metaTitle, la
+ * méta-description et les intertitres. Ce sont des fautes DURES : la publication automatique
+ * s'arrête (relecture, motif écrit). Le corps n'est pas concerné (avertissement seulement, un
+ * fait réel cité tel quel reste permis). « chez vous » n'est refusé que dans un titre.
+ */
+export function fautesFormulesRefusees(
+  output: Pick<SortiePourSurface, "title" | "metaTitle" | "metaDescription" | "bodyHtml">,
+): FauteDure[] {
+  const champs: Array<{ champ: string; texte: string; dansTitre: boolean }> = [
+    { champ: "titre", texte: output.title ?? "", dansTitre: true },
+    { champ: "metaTitre", texte: output.metaTitle ?? "", dansTitre: true },
+    { champ: "metaDescription", texte: output.metaDescription ?? "", dansTitre: false },
+    ...intertitresDepuisHtml(output.bodyHtml ?? "").map((texte, i) => ({
+      champ: `intertitre[${i}]`,
+      texte,
+      dansTitre: true,
+    })),
+  ];
+  const fautes: FauteDure[] = [];
+  for (const c of champs) {
+    if (!c.texte) continue;
+    const liste = c.dansTitre
+      ? [...FORMULES_REFUSEES, ...FORMULES_REFUSEES_TITRE]
+      : FORMULES_REFUSEES;
+    for (const f of formulesRefuseesTrouvees(c.texte, liste)) {
+      fautes.push({
+        code: `formule-refusee:${f.formule.formule}`,
+        champ: c.champ,
+        extrait: c.texte.slice(0, 80),
+      });
+    }
   }
   return fautes;
 }

@@ -69,7 +69,8 @@ export const REGISTRE_404_VOULUES: ReadonlyArray<Entree404Voulue> = [
   {
     id: "galerie-filtres-inconnus",
     motif: /^\/fr\/galerie$/,
-    raison: "Hub galerie avec un filtre ou une page inconnus : 404 voulue (G1 pagination, G9-4).",
+    raison:
+      "Hub galerie avec un filtre ou une page inconnus : 404 voulue (G1 pagination, G9-4 ; voir aussi #2637).",
     pr: "#2705",
     date: "2026-12-02",
     seulementAvecRequete: true,

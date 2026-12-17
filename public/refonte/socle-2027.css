@@ -1,0 +1,182 @@
+/*
+ * Socle des pages v2027 : feuille commune, servie comme FICHIER STATIQUE (comme nav-2027.css).
+ * Liée par <link precedence> SEULEMENT quand une page v2027 est rendue (aperçu admin ou clé à « nouvelle »).
+ * Toutes les règles sont sous `.p27` : aucune fuite vers l'ancien site. Aucun hex, aucun rgba : jetons de globals.css.
+ * Rayons : maquettes validées (même exemption que nav-2027.css).
+ */
+.p27 {
+  --fs-body: 1.125rem;
+  --fs-small: 1rem;
+  --fs-h1: clamp(2.25rem, 5vw + 1rem, 4.5rem);
+  --fs-h2: clamp(1.85rem, 3vw + 1rem, 3rem);
+  --fs-h3: clamp(1.25rem, 1vw + 1rem, 1.5rem);
+  --s-1: 0.5rem;
+  --s-2: 1rem;
+  --s-3: 1.5rem;
+  --s-4: 2rem;
+  --s-6: 3rem;
+  --s-8: 5rem;
+  --sec-v: clamp(3rem, 6vw, 6rem);
+  --gutter: 16px;
+  --container: 1320px;
+  --radius-card: 24px;
+  --radius-pill: 999px;
+  --btn-min-h: 56px;
+  --focus-ring: 3px solid var(--color-terracotta);
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+}
+@media (min-width: 768px) {
+  .p27 {
+    --gutter: 32px;
+  }
+}
+.p27 :focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* Sections */
+.p27 .p27-sec {
+  padding-block: var(--sec-v);
+  background: var(--color-bg);
+  color: var(--color-fg);
+}
+.p27 .p27-sec--sable {
+  background: var(--color-sand);
+}
+.p27 .p27-sec--peche {
+  background: var(--color-pep-peche);
+}
+.p27 .p27-sec--safran {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+.p27 .p27-sec--mocha {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .p27-sec--brique {
+  background: var(--color-terracotta-deep);
+  color: var(--color-paper);
+}
+.p27 .p27-in {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Titres */
+.p27 .p27-h {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  line-height: 1.1;
+  margin: 0 0 var(--s-3);
+  text-wrap: balance;
+}
+.p27 .p27-h--1 {
+  font-size: var(--fs-h1);
+}
+.p27 .p27-h--2 {
+  font-size: var(--fs-h2);
+  max-width: 16ch;
+}
+.p27 .p27-h--2.p27-h--large {
+  max-width: 24ch;
+}
+.p27 .p27-h--3 {
+  font-size: var(--fs-h3);
+}
+.p27 .p27-acc {
+  font-style: italic;
+  color: var(--color-terracotta);
+}
+.p27 .p27-sec--mocha .p27-acc {
+  color: var(--color-terracotta-on-mocha);
+}
+.p27 .p27-sec--brique .p27-acc {
+  color: var(--color-pep-jaune-clair);
+}
+
+/* Boutons */
+.p27 .p27-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--btn-min-h);
+  padding: 0.85rem 1.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.p27 .p27-btn:hover {
+  background: var(--color-terracotta-deep);
+}
+.p27 .p27-micro {
+  margin: var(--s-1) 0 0;
+  font-size: var(--fs-small);
+  color: var(--color-fg-muted);
+}
+.p27 .p27-sec--mocha .p27-micro {
+  color: var(--color-mocha-fg-muted);
+}
+
+/* FAQ : <details name> natif, 0 JavaScript */
+.p27 .p27-faq {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+}
+.p27 .p27-faq details {
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: var(--s-2) var(--s-3);
+}
+.p27 .p27-faq summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.p27 .p27-faq .p27-rep {
+  margin: var(--s-1) 0 0;
+}
+
+/* Fil d'Ariane */
+.p27 .p27-fil ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: var(--fs-small);
+}
+.p27 .p27-fil li + li::before {
+  content: "/";
+  margin-right: 0.5rem;
+  color: var(--color-fg-muted);
+}
+.p27 .p27-fil a {
+  color: var(--color-fg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p27 * {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

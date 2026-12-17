@@ -206,21 +206,62 @@ describe("la page « Mon kit réseaux »", () => {
     expect(x).not.toContain("data-onglet");
   });
 
+  const lire = (x: string) =>
+    x
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&#x27;/g, "'")
+      .replace(/\s+/g, " ");
   it.each([
-    ["interrupteur éteint", () => void (h.actif = false)],
-    ["dossier introuvable", () => void (h.dossier = null)],
-    ["non signé", () => void (h.dossier = { ...h.dossier, statut: "invite" })],
-    ["restreint", () => void (h.dossier = { ...h.dossier, restreint: true })],
-    ["dossier retiré du réseau", () => void (h.dossier = { ...h.dossier, statut: "refuse" })],
-  ])("%s : écran « Réservé »", async (_n, regler) => {
+    ["interrupteur éteint", () => void (h.actif = false), "Votre contrat n'est pas en cause."],
+    [
+      "dossier introuvable",
+      () => void (h.dossier = null),
+      "Ce lien ne permet pas d'ouvrir cette page.",
+    ],
+    [
+      "non signé",
+      () => void (h.dossier = { ...h.dossier, statut: "a_verifier" }),
+      "Cette page s'ouvre une fois votre contrat signé.",
+    ],
+    [
+      "restreint",
+      () => void (h.dossier = { ...h.dossier, restreint: true }),
+      "Votre espace est en accès limité",
+    ],
+    [
+      "dossier retiré du réseau",
+      () => void (h.dossier = { ...h.dossier, statut: "refuse" }),
+      "Ce lien ne permet pas d'ouvrir cette page.",
+    ],
+    [
+      "dossier résilié",
+      () => void (h.dossier = { ...h.dossier, statut: "resilie" }),
+      "Ce lien ne permet pas d'ouvrir cette page.",
+    ],
+  ])("%s : écran d'accès au message juste", async (_n, regler, phrase) => {
     regler();
     const x = await rendre();
-    expect(x).toContain("Réservé");
+    expect(lire(x)).toContain(phrase);
     expect(x).not.toContain("data-onglet");
   });
 
-  it("lien d'exemple : « Réservé »", async () => {
-    expect(await rendre({}, ID_DOSSIER_EXEMPLE)).toContain("Réservé");
+  it.each(["refuse", "resilie"] as const)(
+    "statut %s : jamais « contrat signé »",
+    async (statut) => {
+      h.dossier = { ...h.dossier, statut };
+      expect(lire(await rendre())).not.toContain("contrat signé");
+    },
+  );
+
+  it("interrupteur éteint : jamais « contrat signé » (D3)", async () => {
+    h.actif = false;
+    expect(lire(await rendre())).not.toContain("contrat signé");
+  });
+
+  it("lien d'exemple : message dédié", async () => {
+    expect(lire(await rendre({}, ID_DOSSIER_EXEMPLE))).toContain(
+      "Ceci est un lien d'exemple : cette page ne s'y ouvre pas.",
+    );
   });
 });
 

@@ -60,6 +60,9 @@ vi.mock("@/components/admin/apporteurs/fiche/FinDeVieEtVigilance", () => ({
 vi.mock("@/components/admin/apporteurs/fiche/ChangerRegimeTva", () => ({
   ChangerRegimeTva: () => null,
 }));
+vi.mock("@/components/admin/apporteurs/fiche/BlocPageProvisoire", () => ({
+  BlocPageProvisoire: () => <span>[[BlocPageProvisoire]]</span>,
+}));
 vi.mock("@/components/admin/apporteurs/fiche/RetraitDuReseau", () => ({
   RetraitDuReseau: () => null,
 }));

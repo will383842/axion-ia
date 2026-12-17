@@ -121,17 +121,7 @@ const DistancesSchema = z.object({
       distanceKm: z.number().min(0).max(500),
     })
     .optional(),
-  metroOuTram: z
-    .object({
-      lignes: z.number().int().min(0).max(50),
-    })
-    .optional(),
-});
-
-const StatsInseeSchema = z.object({
-  etablissementsActifs: z.number().int().min(0).max(2_000_000).optional(),
-  creationsEntreprises: z.number().int().min(0).max(500_000).optional(),
-  anneeReference: z.number().int().min(2020).max(2026),
+  // `metroOuTram` retiré : nombre de lignes issu de la mémoire du modèle, non vérifiable.
 });
 
 const FrenchTechSchema = z.object({
@@ -145,7 +135,6 @@ const FrenchTechSchema = z.object({
 const CommuneBassinSchema = z.object({
   slug: z.string().min(2).max(80),
   nameFr: z.string().min(2).max(80),
-  distanceKm: z.number().min(0).max(80).optional(),
 });
 
 export const EconomicDataLlmSchema = z.object({
@@ -157,7 +146,6 @@ export const EconomicDataLlmSchema = z.object({
   polesRechercheRD: z.array(PoleRechercheSchema).max(3).default([]),
   incubateursAccelerateurs: z.array(IncubateurSchema).max(3).default([]),
   distances: DistancesSchema,
-  statsInsee: StatsInseeSchema,
   capitaleFrenchTech: FrenchTechSchema.optional(),
   communesBassin: z.array(CommuneBassinSchema).min(3).max(6),
   kbSectorTags: z.array(z.string().min(2).max(40)).min(2).max(6),
@@ -221,10 +209,6 @@ function computeQualityScore(o: EconomicDataLlmOutput): {
     issues.push("aucune distance gare TGV ou aéroport renseignée");
     score -= 10;
   }
-  if (o.statsInsee.etablissementsActifs === undefined) {
-    issues.push("statsInsee.etablissementsActifs manquant");
-    score -= 5;
-  }
 
   const fb =
     issues.length > 0
@@ -251,7 +235,7 @@ function buildUserPrompt(
 - Si tu ne connais pas 5 grands groupes implantés à ${safeVille}, écris-en 2-3 que tu connais SÛREMENT et arrête là (mieux vaut court et juste que long et faux)
 - Mêmes règles pour pôles compétitivité / écoles / zones activité / incubateurs
 - Pour distances : utilise les vraies distances vers gare TGV et aéroport principal (si tu ne connais pas, omettre le champ)
-- Pour statsInsee.etablissementsActifs : donne un ORDRE DE GRANDEUR plausible (×1000 vs population — ratio FR moyen) avec anneeReference: 2024
+- AUCUN chiffre statistique (nombre d'établissements, créations d'entreprises, lignes de métro, distances entre communes du bassin) : ils ne sont pas demandés et sont ignorés si tu en écris
 
 ## CONTRAT DE FORMAT
 - topSectorsNaf : 4-6 secteurs B2B dominants à ${safeVille}, libellés courts (max 50 chars). naf = code NAF approximatif (ex "47", "62", "64", "72") ou "00" si inconnu. rank = 1 le plus dominant.
@@ -261,10 +245,9 @@ function buildUserPrompt(
 - grandesEcolesEtUniversites : 2-6 écoles ou universités présentes à ${safeVille}. type au choix.
 - polesRechercheRD : 0-3 antennes Inria/CEA/CNRS/INSERM/INRAE/ANR à ${safeVille}. Si aucune, [].
 - incubateursAccelerateurs : 0-3 incubateurs ou pépinières d'entreprises à ${safeVille}.
-- distances : gareTgv (nom + km depuis ${safeVille}), aeroportPrincipal (nom + km), metroOuTram (nombre de lignes — 0 si pas de réseau).
-- statsInsee : etablissementsActifs ordre de grandeur, creationsEntreprises ordre de grandeur (optionnel), anneeReference: 2024.
+- distances : gareTgv (nom + km depuis ${safeVille}), aeroportPrincipal (nom + km). Omets le champ si tu n'es pas certain.
 - capitaleFrenchTech : si ${safeVille} a un chapitre French Tech officiel (https://lafrenchtech.com), statut + nomChapitre. Sinon, omet.
-- communesBassin : 4-6 communes du bassin économique de ${safeVille} (distance ≤ 30km), avec slug kebab-case, nameFr, distanceKm approx.
+- communesBassin : 4-6 communes du bassin économique de ${safeVille} (distance ≤ 30km), avec slug kebab-case et nameFr (sans distance).
 - kbSectorTags : 2-5 tags secteurs dominants (ex ["industrie-aerospatiale","tourisme","tech-numerique","commerce"]).
 
 ${kbContext}${fb}
@@ -278,10 +261,9 @@ ${kbContext}${fb}
   "grandesEcolesEtUniversites": [{"nom": "...", "type": "universite", "specialites": ["...", "..."]}, ...],
   "polesRechercheRD": [{"nom": "...", "organisme": "cnrs", "domaine": "..."}, ...],
   "incubateursAccelerateurs": [{"nom": "...", "focus": "..."}, ...],
-  "distances": {"gareTgv": {"nom": "...", "distanceKm": 0}, "aeroportPrincipal": {"nom": "...", "distanceKm": 0}, "metroOuTram": {"lignes": 0}},
-  "statsInsee": {"etablissementsActifs": 0, "creationsEntreprises": 0, "anneeReference": 2024},
+  "distances": {"gareTgv": {"nom": "...", "distanceKm": 0}, "aeroportPrincipal": {"nom": "...", "distanceKm": 0}},
   "capitaleFrenchTech": {"statut": "communaute", "nomChapitre": "..."},
-  "communesBassin": [{"slug": "...", "nameFr": "...", "distanceKm": 0}, ...],
+  "communesBassin": [{"slug": "...", "nameFr": "..."}, ...],
   "kbSectorTags": ["...", "..."]
 }`;
 }
@@ -295,7 +277,7 @@ const SYSTEM_PROMPT = `Tu es analyste économique territorial expert France. Tu 
 
 🚨 RÈGLE #2 — Pas de marketing
 - Aucun adjectif élogieux ("dynamique", "innovant", "leader")
-- Faits seulement : noms, distances, codes NAF, chiffres INSEE plausibles
+- Faits seulement : noms, distances, codes NAF. Aucun chiffre statistique (établissements, créations d'entreprises) : ils viennent de sources ouvertes, jamais de toi
 
 Tu connais bien : grandes entreprises FR (CAC40, sièges sociaux notoires), écoles d'ingénieurs/commerce (top 30), grands organismes recherche (Inria, CEA, CNRS), pôles compétitivité Phase V, French Tech chapitres officiels, distances entre métropoles et infrastructures notoires.`;
 
@@ -357,26 +339,14 @@ function mapLlmOutputToEconomicData(o: EconomicDataLlmOutput): VilleEconomicData
             },
           }
         : {}),
-      ...(o.distances.metroOuTram
-        ? { metroOuTram: { ...o.distances.metroOuTram, source: stamp.source } }
-        : {}),
       verifiedOn: stamp.verifiedOn,
     },
-    statsInsee: {
-      ...(o.statsInsee.etablissementsActifs !== undefined
-        ? { etablissementsActifs: o.statsInsee.etablissementsActifs }
-        : {}),
-      ...(o.statsInsee.creationsEntreprises !== undefined
-        ? { creationsEntreprises: o.statsInsee.creationsEntreprises }
-        : {}),
-      anneeReference: o.statsInsee.anneeReference,
-      ...stamp,
-    },
+    // Aucun `statsInsee` : un chiffre d'établissements n'a de valeur que mesuré
+    // (villes/donnees-ouvertes.ts). Sans donnée réelle, on n'affiche rien.
     kbSectorTags: o.kbSectorTags,
     communesBassin: o.communesBassin.map((c) => ({
       slug: c.slug,
       nameFr: c.nameFr,
-      ...(c.distanceKm !== undefined ? { distanceKm: c.distanceKm } : {}),
       ...stamp,
     })),
     ...(o.capitaleFrenchTech
