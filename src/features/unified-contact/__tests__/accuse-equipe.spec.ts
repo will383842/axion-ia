@@ -134,7 +134,7 @@ describe("accusé fusionné d'une demande venue d'une page [E2]", () => {
     const ordre: string[] = [];
     h.enregistrer.mockImplementation(async () => {
       ordre.push("enregistrer");
-      return { informe: false };
+      return { informe: false, avecCoordonnees: false };
     });
     h.enqueueEmail.mockImplementation(async () => {
       ordre.push("accuse");
@@ -153,7 +153,7 @@ describe("accusé fusionné d'une demande venue d'une page [E2]", () => {
       prenom: "Marie",
       accord: "f",
       informe: false,
-      rappelSouhaite: true,
+      rappelSouhaite: false,
       depuis: "equipe-marie-lyon-email",
     });
   });

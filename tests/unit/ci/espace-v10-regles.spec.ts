@@ -50,10 +50,18 @@ const estDemo = (c: string): boolean => /demo/i.test(c);
 const estGraphique = (c: string): boolean => c.includes("/graphiques/");
 
 /** Les fautes de règle trouvées dans un ensemble de sources (liste vide : la garde passe). */
+// « use client » : seul fichier autorisé, nommé (pas de joker). ADR 0084 (PR #3870) borne le JavaScript client du
+// cadre V10 : PlusFeuille.tsx ouvre et ferme la feuille « Plus » (dialog natif), sans donnée de personne.
+const USE_CLIENT_AUTORISES = ["_v10/PlusFeuille.tsx"];
+
 export function fautes(sources: Source[]): string[] {
   const f: string[] = [];
   for (const { chemin, texte } of sources) {
-    if (/^\s*["']use client["']/m.test(texte)) f.push(`${chemin} : "use client"`);
+    if (
+      /^\s*["']use client["']/m.test(texte) &&
+      !USE_CLIENT_AUTORISES.some((a) => chemin.endsWith(a))
+    )
+      f.push(`${chemin} : "use client"`);
     if (
       /var\(--color-primary\)|--color-primary\b|\b(?:bg|text|border|ring|from|to)-primary\b/.test(
         texte,

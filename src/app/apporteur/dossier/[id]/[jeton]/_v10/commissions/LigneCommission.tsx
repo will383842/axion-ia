@@ -7,6 +7,7 @@ import { lienDocument, type ContexteEspace } from "../../_vues/contexte";
 import { LienInerte } from "../../_vues/LienInerte";
 import { Icone } from "../icones";
 import {
+  dateAffichable,
   dateLongue,
   euros,
   texteEtat,
@@ -20,10 +21,11 @@ const LIEN =
 
 /** Le texte d'état d'une ligne : celui de l'ancienne page, mot pour mot. `null` : ligne masquée. */
 export function texteDeLaLigne(c: CommissionVue): string | null {
+  const echeance = dateAffichable(c.echeanceLe, c.factureLe);
   return texteEtat(c.etat, {
     facture: c.numeroFacture,
     factureLe: c.factureLe ? dateLongue(c.factureLe) : null,
-    echeanceLe: c.echeanceLe ? dateLongue(c.echeanceLe) : null,
+    echeanceLe: echeance ? dateLongue(echeance) : null,
     verseeLe: c.verseeLe ? dateLongue(c.verseeLe) : null,
     avoir: c.numeroAvoir,
     montant: c.montantCents !== null ? euros(c.montantCents) : null,

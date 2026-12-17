@@ -18,15 +18,21 @@ import { prisma } from "@/lib/prisma";
 import { envoyer } from "./envois";
 import { signalerErreurReseau } from "./signaler";
 
-/** Clé d'idempotence : une par présentation (une proposition écartée ne l'est qu'une fois). */
-export function jobIdPropositionEcarte(presentationId: string): string {
-  return `apporteur-proposition-ecartee-${presentationId}`;
+/**
+ * Clé d'idempotence : une par proposition écartée. Une présentation peut voir plusieurs propositions
+ * écartées ; une clé par présentation faisait ignorer la seconde annonce pendant 7 jours.
+ */
+export function jobIdPropositionEcarte(presentationId: string, propositionId?: string): string {
+  return propositionId
+    ? `apporteur-proposition-ecartee-${presentationId}-${propositionId}`
+    : `apporteur-proposition-ecartee-${presentationId}`;
 }
 
 /** Rend vrai si l'e-mail part (ou attend validation) ; faux sinon (échec, apporteur retiré…). */
 export async function annoncerPropositionEcarte(
   presentationId: string,
   motif: string,
+  propositionId?: string,
 ): Promise<boolean> {
   try {
     const p = await prisma.presentationEntreprise.findUnique({
@@ -50,7 +56,7 @@ export async function annoncerPropositionEcarte(
       },
       entityType: "PresentationEntreprise",
       entityId: p.id,
-      jobId: jobIdPropositionEcarte(p.id),
+      jobId: jobIdPropositionEcarte(p.id, propositionId),
     });
     return r === "envoye" || r === "en-validation";
   } catch (err) {
