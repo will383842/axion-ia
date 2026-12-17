@@ -54,7 +54,11 @@ export const HUB_TRIO = [
     titre: "Rien n’est cassé",
     texte: "Design, structure et référencement restent en place.",
   },
-  { pic: "t-box", titre: "Rien à migrer", texte: "Pas de nouvelle plateforme." },
+  {
+    pic: "t-box",
+    titre: "Rien à migrer",
+    texte: "L’IA se branche sur les outils que vous utilisez déjà.",
+  },
   { pic: "t-pen", titre: "Vous relisez", texte: "Vous ajustez avant la mise en ligne." },
 ] as const;
 
@@ -183,7 +187,7 @@ export function faqHub(): ReadonlyArray<QuestionSw> {
     },
     {
       q: "Comment démarrer un chatbot IA sur mon site ?",
-      r: "Pour ajouter un chatbot IA à votre site, commencez par un échange gratuit et sans engagement, en visio ou par téléphone : vous décrivez votre site et les questions que vos visiteurs posent le plus. Pour repérer où l’IA vous fait gagner du temps dans toute l’entreprise, la Journée IA se tient dans vos locaux, partout en France.",
+      r: "Pour ajouter un chatbot IA à votre site, commencez par un échange, en visio ou par téléphone, gratuit et sans engagement : vous décrivez votre site et les questions que vos visiteurs posent le plus. Pour repérer où l’IA vous fait gagner du temps dans toute l’entreprise, la Journée IA se tient dans vos locaux, partout en France.",
     },
   ];
 }
@@ -194,8 +198,8 @@ export const HUB_LIENS_FIN: ReadonlyArray<{ texte: string; href: string }> = [
   { texte: "Audit IA", href: "/fr/audit" },
   { texte: "Nous écrire", href: "/fr/contact?type=sites-web" },
   // Liens du corps de l'ancienne page, gardés en une ligne (FICHE-SEO : perdus à reporter).
-  { texte: "Formations", href: "/fr/formations" },
-  { texte: "Accompagnement individuel", href: "/fr/un-a-un" },
+  { texte: "Formations IA", href: "/fr/formations" },
+  { texte: "Coaching IA", href: "/fr/un-a-un" },
   { texte: "Visibilité de l’entreprise", href: "/fr/visibilite-entreprise" },
 ];
 
