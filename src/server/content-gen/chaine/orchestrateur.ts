@@ -362,6 +362,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     if (corrections.some((c) => !peutSeReecrire(c))) {
       throw new Abandon("autre", "Correction globale : non réécrivable par section", demandeur);
     }
+    // TODO(Will) : après le plafond de réécritures, q7 seule fait Abandon(plafond_atteint) — à trancher.
     if (reecritures >= MAX_REECRITURES) {
       throw new Abandon("plafond_atteint", "Plafond de réécritures atteint", demandeur);
     }
@@ -541,6 +542,9 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           ports.appel,
           compteur,
         );
+        if (critique.verdict !== "illisible" && critique.notes.q7 !== undefined) {
+          await journal("critique", `verdict ${critique.verdict}, q7 ${critique.notes.q7}`);
+        }
         if (critique.verdict === "illisible") throw new Abandon("autre", critique.raison, "expert");
         if (critique.verdict === "abandonner") {
           throw new Abandon(
@@ -934,6 +938,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
     if (corrections.some((c) => !peutSeReecrire(c))) {
       throw new Abandon("autre", "Correction globale : non réécrivable par section", demandeur);
     }
+    // TODO(Will) : après le plafond de réécritures, q7 seule fait Abandon(plafond_atteint) — à trancher.
     if (reecritures >= MAX_REECRITURES) {
       throw new Abandon("plafond_atteint", "Plafond de réécritures atteint", demandeur);
     }
@@ -1043,6 +1048,9 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         ports.appel,
         compteur,
       );
+      if (critique.verdict !== "illisible" && critique.notes.q7 !== undefined) {
+        await journal("critique", `verdict ${critique.verdict}, q7 ${critique.notes.q7}`);
+      }
       if (critique.verdict === "illisible") throw new Abandon("autre", critique.raison, "expert");
       if (critique.verdict === "abandonner") {
         throw new Abandon(

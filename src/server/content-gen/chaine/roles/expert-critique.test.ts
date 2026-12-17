@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CompteurCout, type AppelModele } from "./commun";
-import { critiquerArticle, type EntreeExpert } from "./expert-critique";
+import { CONSIGNE_Q7, critiquerArticle, type EntreeExpert } from "./expert-critique";
 
 const mots = (n: number, b = "m") => Array.from({ length: n }, (_, i) => `${b}${i}`).join(" ");
 const sec = (t: string, c = mots(100)) =>
@@ -238,8 +238,8 @@ describe("critiquerArticle (R5)", () => {
       await critiquerArticle(entree({ consignes: conv }), avec.appel, new CompteurCout());
       const sans = espion(sortie);
       await critiquerArticle(entree(), sans.appel, new CompteurCout());
-      expect(avec.systemes[0]).toContain("q7");
-      expect(sans.systemes[0]).not.toContain("q7");
+      expect(avec.systemes[0]).toContain(CONSIGNE_Q7);
+      expect(sans.systemes[0]).not.toContain(CONSIGNE_Q7);
     });
   });
 });

@@ -9,7 +9,7 @@ import {
 } from "./consignes-editoriales";
 import { CompteurCout, type AppelModele } from "./commun";
 import { PROMPT_REDACTEUR_SYSTEME, reecrireSections, redigerArticle } from "./redacteur";
-import { critiquerArticle } from "./expert-critique";
+import { CONSIGNE_Q7, critiquerArticle } from "./expert-critique";
 import { strategeBrief } from "./strateg-brief";
 
 const ALLUME: ConsignesRedaction = { conviction: true, registre: "direct" };
@@ -134,8 +134,7 @@ describe("rôles : le system reçoit les consignes une seule fois", () => {
     );
     expect(a.systems[0]).not.toContain(MARQUEUR_GUIDE_CONVICTION);
     // LOT 3 : la consigne q7 s'insère avant le bloc de consignes, seulement avec la conviction.
-    expect(b.systems[0]!.startsWith(a.systems[0]!)).toBe(true);
-    expect(b.systems[0]).toContain("q7");
+    expect(b.systems[0]).toBe(avecConsignes(`${a.systems[0]}\n\n${CONSIGNE_Q7}`, ALLUME));
     expect(b.systems[0]).toContain(MARQUEUR_GUIDE_CONVICTION);
 
     const entreeStrateg = (consignes?: ConsignesRedaction) =>

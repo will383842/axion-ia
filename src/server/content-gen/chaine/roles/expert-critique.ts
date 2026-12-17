@@ -128,7 +128,7 @@ const CODE_PAR_QUESTION: Readonly<Record<keyof NotesExpert, CodeRefusExpert>> = 
 export const NOTE_Q7_DEFAUT = 3;
 
 /** Consigne q7, ajoutée au prompt seulement si le guide de conviction est actif. */
-const CONSIGNE_Q7 =
+export const CONSIGNE_Q7 =
   'q7 le texte prend-il position, avec une conviction assumée et argumentée, plutôt que de rester tiède ou neutre ? (5 = position nette et défendue). Ajoute-la à notes : "q7":n.';
 
 const FAIRE_SEUL =
@@ -223,14 +223,22 @@ export async function critiquerArticle(
 
   if (corrections.length === 0) {
     const q = refusDur[0] ?? faibles[0] ?? "q1";
-    corrections.push({
-      section: "global",
-      probleme: `note insuffisante à la question ${q.slice(1)}`,
-      attendu:
-        q === "q7"
-          ? "Prendre position nettement : une thèse assumée, argumentée, sans neutralité tiède"
-          : "Rendre le texte utile à un dirigeant : apport nouveau, décision claire, chiffres sourcés",
-    });
+    // q7 seule : correction RÉÉCRIVABLE (la section "global" ferait Abandon("autre") côté orchestrateur).
+    corrections.push(
+      q === "q7"
+        ? {
+            section: "directAnswer",
+            probleme: "note insuffisante à la question 7",
+            attendu:
+              "Prendre position nettement : une thèse assumée, argumentée, sans neutralité tiède",
+          }
+        : {
+            section: "global",
+            probleme: `note insuffisante à la question ${q.slice(1)}`,
+            attendu:
+              "Rendre le texte utile à un dirigeant : apport nouveau, décision claire, chiffres sourcés",
+          },
+    );
   }
   faibles = faibles.length ? faibles : refusDur;
   const plusFaible =
