@@ -5,6 +5,11 @@
  */
 import { describe, it, expect, vi } from "vitest";
 
+// Refonte 2027 : interrupteur éteint (ancienne page), sans charger `@/auth`.
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_id: string, meta: unknown) => meta,
+}));
 vi.mock("next-intl/server", () => ({ setRequestLocale: vi.fn() }));
 vi.mock("next-intl", () => ({ hasLocale: (l: readonly string[], x: string) => l.includes(x) }));
 vi.mock("next/navigation", () => ({

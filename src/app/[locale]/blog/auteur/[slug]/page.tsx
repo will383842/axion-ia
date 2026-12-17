@@ -15,6 +15,7 @@ import {
   getBlogPostsByAuthor,
   getBlogAuthorLabel,
 } from "@/content/transversal";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { buildProductMetadata, buildPersonJsonLd, SITE_URL } from "@/lib/seo";
 
 interface Props {
@@ -35,6 +36,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!hasLocale(routing.locales, locale)) return {};
   const author = getBlogAuthorLabel(slug);
   if (!author) return {};
+  if (await pageNouvelle("blog-facette", locale)) {
+    const { metaFacette } = await import("../../_v2027/facettes");
+    return avecApercu(
+      "blog-facette",
+      await metaFacette({
+        type: "auteur",
+        chemin: `/blog/auteur/${slug}`,
+        nom: author,
+        posts: getBlogPostsByAuthor(slug),
+        alternates: { fr: `/blog/auteur/${slug}` },
+      }),
+    );
+  }
   const isFr = locale === "fr";
   return buildProductMetadata({
     locale,
@@ -64,6 +78,18 @@ export default async function BlogAuthorPage({ params }: Props) {
   const loc = locale as Locale;
   const isFr = loc === "fr";
   const posts = getBlogPostsByAuthor(slug);
+  if (await pageNouvelle("blog-facette", locale)) {
+    const { CorpsFacette2027 } = await import("../../_v2027/CorpsFacette");
+    const { carteDepuisPost } = await import("../../_v2027/facettes");
+    return (
+      <CorpsFacette2027
+        type="auteur"
+        nom={author}
+        chemin={`/blog/auteur/${slug}`}
+        articles={posts.map(carteDepuisPost)}
+      />
+    );
+  }
 
   // ProfilePage Schema + Person enrichi — E-E-A-T 2026 signal fort (audit
   // perfection 2026-05-12). Le Person via factory centralisée porte jobTitle,
