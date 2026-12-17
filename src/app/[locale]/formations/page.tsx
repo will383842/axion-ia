@@ -6,6 +6,7 @@
 // présenté À PART, la formule mensuelle/bi-mensuelle est conservée. Prix
 // PUBLICS par groupe, dérivés de la matrice pricing.ts (jamais en dur).
 import { partageCarte } from "@/lib/images/cartes";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { EncartEnVideo } from "@/components/videos/EncartEnVideo";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -95,6 +96,12 @@ const TIGHT_X = "lg:px-6 xl:px-10";
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  if (await pageNouvelle("formations", locale)) {
+    return avecApercu(
+      "formations",
+      await (await import("./_v2027/meta-2027")).metaFormations2027(),
+    );
+  }
   const loc: "fr" | "en" = locale === "fr" ? "fr" : "en";
   // Méta-description sans mention Qualiopi/OPCO (V2a, 2026-12-04) : la
   // certification reste gatée dans le corps de la page (`ofPublicHero`).
@@ -125,6 +132,10 @@ export default async function FormationsHub({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle("formations", locale)) {
+    const { CorpsFormations2027 } = await import("./_v2027/CorpsHub");
+    return <CorpsFormations2027 />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
 
