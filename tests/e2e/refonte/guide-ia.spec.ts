@@ -87,9 +87,11 @@ test.describe("Guide IA entreprise v2027, aperçu allumé", () => {
         [...document.querySelectorAll<HTMLImageElement>(".p27 img")]
           .filter((i) => i.naturalWidth > 0 && getComputedStyle(i).objectFit !== "cover")
           .filter((i) => {
-            const r = i.getBoundingClientRect();
-            if (r.width === 0) return false;
-            return Math.abs(r.width / r.height - i.naturalWidth / i.naturalHeight) > 0.02;
+            // Taille de mise en page (offset*) : insensible aux rotations décoratives de la couverture.
+            if (i.offsetWidth === 0) return false;
+            return (
+              Math.abs(i.offsetWidth / i.offsetHeight - i.naturalWidth / i.naturalHeight) > 0.02
+            );
           })
           .map((i) => i.getAttribute("src")),
       );

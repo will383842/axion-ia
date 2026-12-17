@@ -14,6 +14,7 @@ import {
   textesDe,
   trouverInterdits,
 } from "../../../../../../tests/unit/refonte/outils/garde-valeurs";
+import { PREMIER_CONTACT } from "@/content/offre";
 import { AUTOMATABLE_TASKS } from "@/content/roi/model/tasks";
 import { CAPACITY_GUARD_SHARE, ROI_MODEL_CONSTANTS } from "@/content/roi/model/types";
 
@@ -142,6 +143,13 @@ describe("rendu du corps", () => {
     ]) {
       expect(t, m).toContain(m);
     }
+  });
+
+  it("le premier échange est celui de offre.ts (aucune durée)", async () => {
+    const t = texteDe(await rendu())
+      .replace(/\s+/g, " ")
+      .toLowerCase();
+    expect(t).toContain(PREMIER_CONTACT.toLowerCase());
   });
 
   it("un seul bouton d'appel, vers /fr/appel avec depuis", async () => {

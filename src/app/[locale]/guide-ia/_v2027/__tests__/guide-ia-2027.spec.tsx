@@ -16,6 +16,7 @@ import {
 } from "../../../../../../tests/unit/refonte/outils/garde-valeurs";
 import { GUIDE_IA_PAGES } from "@/content/guide-ia";
 import { textesPageGuide } from "@/content/guide-ia-page";
+import { PREMIER_CONTACT } from "@/content/offre";
 
 import * as contenu from "../contenu-2027";
 import { jsonLdGuideIa2027 } from "../jsonld-2027";
@@ -104,6 +105,11 @@ describe("rendu du corps", () => {
     expect(trouverInterdits(t)).toEqual([]);
     expect(t).not.toMatch(/TPE-PME|45 minutes|1 h 30|2 h\b|30 minutes/i);
     expect(t).toContain("Le Score IA");
+  });
+
+  it("le premier échange est celui de offre.ts (aucune durée), le bouton d'appel vient du registre", () => {
+    const t = texteDe(rendu()).replace(/\s+/g, " ").toLowerCase();
+    expect(t).toContain(PREMIER_CONTACT.toLowerCase());
   });
 
   it("les deux formulaires et la barre du bas sont les îlots existants (mêmes attributs)", () => {

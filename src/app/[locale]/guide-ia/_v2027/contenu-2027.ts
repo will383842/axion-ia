@@ -6,6 +6,7 @@
  * contient le PDF. Seuls les textes propres à la maquette sont écrits ici. Aucun prix, aucune durée, aucun résultat.
  */
 import { GUIDE_IA_PAGES } from "@/content/guide-ia";
+import { PREMIER_CONTACT } from "@/content/offre";
 import {
   APERCU_DIMENSIONS,
   COUVERTURE_GUIDE,
@@ -144,8 +145,8 @@ export const SUITE = {
   },
   appel: {
     titre: "En parler",
-    texte:
-      "Un échange gratuit, en visio ou par téléphone, sans engagement, sur votre situation, vos priorités ou vos pilotes en cours.",
+    /** Le premier contact est LU dans `offre.ts` (jamais retapé, jamais de durée). */
+    texte: `${PREMIER_CONTACT.charAt(0).toUpperCase()}${PREMIER_CONTACT.slice(1)}, sur votre situation, vos priorités ou vos pilotes en cours.`,
   },
   liens: [
     { href: "/roi", libelle: "Le simulateur de gains" },

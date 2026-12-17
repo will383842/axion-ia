@@ -628,3 +628,9 @@
     scroll-behavior: auto;
   }
 }
+
+/* Barre du bas au téléphone : îlot existant (BarreGuideCollante), texte porté à 16 px comme le reste du corps */
+.p27 #barre-guide p,
+.p27 #barre-guide a {
+  font-size: 1rem;
+}

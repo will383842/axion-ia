@@ -6,6 +6,7 @@
  * (`ROI_MODEL_CONSTANTS`, `AUTOMATABLE_TASKS`, `CAPACITY_GUARD_SHARE`), lues, jamais recopiées. Le calcul reste celui du
  * composant `SimulatorFlow` (conservé tel quel). Aucun prix, aucun délai chiffré, aucune durée promise.
  */
+import { PREMIER_CONTACT } from "@/content/offre";
 import { CAPACITY_GUARD_SHARE, ROI_MODEL_CONSTANTS } from "@/content/roi/model/types";
 import { AUTOMATABLE_TASKS } from "@/content/roi/model/tasks";
 import { dateRoute } from "@/lib/seo/fraicheur";
@@ -182,6 +183,7 @@ export const ENSUITE = [
 
 export const APPEL_FINAL = {
   titre: { avant: "Une tâche à ", accent: "chiffrer", apres: " avec nous ?" },
-  appui: "Un échange gratuit, en visio ou par téléphone, sans engagement.",
+  /** Le premier contact est LU dans `offre.ts` (jamais retapé, jamais de durée). */
+  appui: `${PREMIER_CONTACT.charAt(0).toUpperCase()}${PREMIER_CONTACT.slice(1)}.`,
   contact: "Vous préférez écrire ? Nous écrire",
 } as const;

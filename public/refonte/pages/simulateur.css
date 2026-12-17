@@ -71,7 +71,7 @@
   }
   .p27 .sm-hero-in > h1 {
     grid-area: h1;
-    font-size: var(--fs-h1);
+    font-size: clamp(2.25rem, 2.2vw + 1rem, 3.25rem);
     margin-top: var(--s-2);
   }
   .p27 .sm-outil {
