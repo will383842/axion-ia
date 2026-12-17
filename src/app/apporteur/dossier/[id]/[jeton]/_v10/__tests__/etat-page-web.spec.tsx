@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
@@ -42,6 +45,27 @@ describe("état de ma page web : rendu", () => {
     expect(h.match(/aria-current="step"/g)).toHaveLength(1);
     expect(h).toContain('data-etat-page-web="a_valider"');
     expect(h).not.toContain(TEXTES_ETAT_PAGE_WEB.lienEnLigne);
+    expect(h).not.toContain(TEXTES_ETAT_PAGE_WEB.lienPreparation);
+    expect(h).not.toContain("<a ");
+  });
+
+  it("en préparation : lien « préparer », pas « voir »", () => {
+    const h = rendre("aucune", "/x/ma-page");
+    expect(h).toContain(TEXTES_ETAT_PAGE_WEB.lienPreparation);
+    expect(h).not.toContain(TEXTES_ETAT_PAGE_WEB.lienEnLigne);
+  });
+
+  it.each(["aucune", "photo_a_refaire", "retiree", "en_relecture", "en_ligne"] as const)(
+    "%s : le HTML rendu ne contient aucun terme interdit",
+    (etat) => {
+      const h = rendre(etat, "/x/ma-page");
+      for (const [, motif] of INTERDITS_V10_TEXTES) expect(motif.test(h)).toBe(false);
+    },
+  );
+
+  it("la vue d'accueil branche bien <EtatPageWeb", () => {
+    const src = readFileSync(join(__dirname, "..", "VueAccueilV10.tsx"), "utf8");
+    expect(src).toContain("<EtatPageWeb");
   });
 
   it("en ligne : lien vers la page", () => {

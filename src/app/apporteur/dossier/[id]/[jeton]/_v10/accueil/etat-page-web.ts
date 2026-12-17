@@ -25,6 +25,7 @@ export const TEXTES_ETAT_PAGE_WEB = {
 } as const;
 
 /** Une fiche absente, à refaire ou retirée reste « En préparation » ; relue : « À valider » ; publiée : « En ligne ». */
+// `page.etat` est l'état V1 de `lireVuePageEquipe` ; les états V2 ne sont pas lus ici.
 export function etapeDePage(etat: EtatPageEquipe): EtapePageWeb {
   if (etat === "en_ligne") return "en_ligne";
   if (etat === "en_relecture") return "a_valider";

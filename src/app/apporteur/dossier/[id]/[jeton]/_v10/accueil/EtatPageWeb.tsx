@@ -19,7 +19,9 @@ export function EtatPageWeb({
 }) {
   const courante = etapeDePage(etat);
   const rang = ETAPES_PAGE_WEB.indexOf(courante);
-  const texteLien = courante === "en_ligne" ? T.lienEnLigne : T.lienPreparation;
+  // « À valider » : la page est déjà envoyée, aucun lien. « En préparation » : préparer ; « En ligne » : voir.
+  const texteLien =
+    courante === "en_ligne" ? T.lienEnLigne : courante === "preparation" ? T.lienPreparation : null;
   return (
     <section className="mt-8" data-etat-page-web={courante}>
       <EnTeteSection titre={T.titre} />
@@ -50,17 +52,19 @@ export function EtatPageWeb({
           })}
         </ol>
         <p className="mt-4 text-[18px] leading-relaxed">{T.phrases[courante]}</p>
-        <p className="mt-2">
-          {href ? (
-            <a href={href} className={LIEN}>
-              {texteLien} →
-            </a>
-          ) : (
-            <span className="inline-flex min-h-[48px] items-center text-[18px] font-bold">
-              <LienInerte texte={texteLien} />
-            </span>
-          )}
-        </p>
+        {texteLien === null ? null : (
+          <p className="mt-2">
+            {href ? (
+              <a href={href} className={LIEN}>
+                {texteLien} →
+              </a>
+            ) : (
+              <span className="inline-flex min-h-[48px] items-center text-[18px] font-bold">
+                <LienInerte texte={texteLien} />
+              </span>
+            )}
+          </p>
+        )}
       </Carte>
     </section>
   );
