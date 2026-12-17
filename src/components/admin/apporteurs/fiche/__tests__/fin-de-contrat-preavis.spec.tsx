@@ -48,5 +48,6 @@ describe("FinDeVie : préavis", () => {
       />,
     );
     expect(document.body.textContent).not.toContain("préavis de 30 jours).");
+    expect(document.body.textContent).not.toContain("L'espace reste ouvert");
   });
 });

@@ -177,8 +177,8 @@ export function FinDeVie({
               {phraseFinDeContrat(
                 resiliationNotifiee.dernierJourCourt,
                 resiliationNotifiee.preavis === true,
-              )}{" "}
-              {PHRASE_ESPACE_OUVERT}
+              )}
+              {resiliationNotifiee.preavis === true ? ` ${PHRASE_ESPACE_OUVERT}` : ""}
             </strong>
           ) : null}
           Résiliation notifiée le {resiliationNotifiee.notifieeLe}, effet le{" "}
