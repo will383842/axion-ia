@@ -121,11 +121,11 @@ describe("blocs V10", () => {
     expect(h).not.toContain("<details");
   });
 
-  it("BoutonPrincipal : brique, 56 px, 17 px, lien", () => {
+  it("BoutonPrincipal : brique, 56 px, 19 px, lien", () => {
     const h = html(<BoutonPrincipal href="/go">Aller</BoutonPrincipal>);
     expect(h).toContain("bg-terracotta");
     expect(h).toContain("min-h-[56px]");
-    expect(h).toContain("text-[17px]");
+    expect(h).toContain("text-[19px]");
     expect(h).toContain('href="/go"');
   });
 

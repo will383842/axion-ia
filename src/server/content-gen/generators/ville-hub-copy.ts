@@ -501,7 +501,7 @@ Tu es un journaliste éditorial de Les Échos / La Tribune qui écrit sur un cab
 
 ✅ AUTORISÉ — phrases factuelles avec noms propres :
   - "Le bassin industriel de [Ville] regroupe Bouygues, Renault et Sanofi"
-  - "Axion-IA intervient à [Ville] pour automatiser devis, relances et reporting"
+  - "Axion-IA intervient à [Ville] pour mettre l'IA au travail sur des cas d'usage réels"
   - "Pour démarrer, la Journée IA (${JETON_PRIX_JOURNEE_IA}) réunit l'équipe une journée dans l'entreprise" (jeton prix — JAMAIS de montant en chiffres)
   - "Williams se déplace sur site dans les 5 jours ouvrés"
 

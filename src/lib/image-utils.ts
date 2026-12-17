@@ -2,7 +2,7 @@
  * image-utils.ts — Helpers Sharp génériques partagés content-gen + image-bank
  *
  * Refactor extraction GAP-25 : avant ce fichier, les helpers Sharp étaient
- * dupliqués dans `src/server/content-gen/images/image-optimizer.ts` et seraient
+ * dupliqués dans l’ancien optimiseur d’images du générateur (supprimé) et seraient
  * dupliqués à nouveau dans `src/server/image-bank/services/image-import.service.ts`.
  *
  * Économie estimée : ~10h dev + maintenance long-terme.
