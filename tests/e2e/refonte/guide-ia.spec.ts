@@ -1,4 +1,6 @@
-import { test, expect } from "@playwright/test";
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { test, expect, type Page } from "@playwright/test";
 
 import { activerApercu, axeSansErreur, eteindreApercu, liensDuMain } from "./outils";
 
@@ -7,6 +9,29 @@ import { activerApercu, axeSansErreur, eteindreApercu, liensDuMain } from "./out
  * Aperçu éteint : aucune trace de la nouvelle version. Aucun formulaire n'est envoyé, aucun e-mail ne part.
  * Largeurs : 390, 768, 1440 + les gabarits d'iPhone SE (375 × 667) et de Galaxy S (360 × 800).
  */
+/**
+ * `src/proxy.ts` (zone interdite à cette PR) renvoie une 301 sur `/refonte/*.css` : sans correction du proxy, les feuilles
+ * statiques ne sont pas servies. Les tests les servent donc depuis `public/` pour mesurer la page TELLE QU'ELLE SERA une fois
+ * le proxy corrigé. À retirer avec ce correctif.
+ */
+async function servirFeuillesRefonte(page: Page): Promise<void> {
+  await page.route(/\/refonte\/.+\.(css|js|svg)(\?.*)?$/, async (route) => {
+    const u = new URL(route.request().url());
+    const f = resolve(
+      process.cwd(),
+      "public",
+      u.pathname.replace(/^\/fr(?=\/refonte)/, "").slice(1),
+    );
+    if (!existsSync(f)) return route.continue();
+    const type = f.endsWith(".css")
+      ? "text/css"
+      : f.endsWith(".js")
+        ? "text/javascript"
+        : "image/svg+xml";
+    return route.fulfill({ status: 200, contentType: type, body: readFileSync(f) });
+  });
+}
+
 const FEUILLE = "/refonte/pages/guide-ia.css";
 
 test.describe("Guide IA entreprise v2027, aperçu éteint", () => {
@@ -44,6 +69,7 @@ test.describe("Guide IA entreprise v2027, aperçu allumé", () => {
           erreurs.push(m.text());
       });
 
+      await servirFeuillesRefonte(page);
       await activerApercu(page);
       await page.setViewportSize({ width: t.width, height: t.height });
       const r = await page.goto("/fr/guide-ia");
@@ -121,6 +147,7 @@ test.describe("Guide IA entreprise v2027, aperçu allumé", () => {
   test("premier écran au téléphone : le formulaire complet (champ + bouton) est visible sans défiler", async ({
     page,
   }) => {
+    await servirFeuillesRefonte(page);
     await activerApercu(page);
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto("/fr/guide-ia");
