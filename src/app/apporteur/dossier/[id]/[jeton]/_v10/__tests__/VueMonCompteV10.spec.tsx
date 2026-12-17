@@ -7,6 +7,7 @@ const h = vi.hoisted(() => ({
   section: null as Record<string, unknown> | null,
   avenant: null as Record<string, unknown> | null,
   lireSection: vi.fn(),
+  vueEmail: null as Record<string, unknown> | null,
   avenantActif: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
@@ -16,6 +17,11 @@ vi.mock("@/features/apporteurs-reseau/changement-iban-espace-lecture", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/avenant/depot", () => ({
   avenantActif: (...a: unknown[]) => h.avenantActif(...a),
+}));
+vi.mock("../../changement-email-lecture", () => ({ lireVueEmail: async () => h.vueEmail }));
+vi.mock("../../actions-email", () => ({
+  demanderChangementEmailAction: vi.fn(),
+  annulerChangementEmailAction: vi.fn(),
 }));
 vi.mock("@/lib/r2-storage", () => ({
   isR2Configured: () => true,
@@ -74,6 +80,7 @@ beforeEach(() => {
     confirmeeAt: null,
   });
   h.avenantActif.mockResolvedValue(null);
+  h.vueEmail = { adresseMasquee: "a***@exemple.fr", enAttente: null };
 });
 
 describe("Mon compte V10 : les cartes", () => {
@@ -189,11 +196,31 @@ describe("Mon compte V10 : les cartes", () => {
     expect(html).toContain("/__se-deconnecter");
   });
 
-  it("téléphone d'affichage et préférences d'e-mails : « bientôt », sans action", async () => {
+  it("plus aucune carte « Bientôt » ni texte provisoire", async () => {
     const t = texte(await rendre());
-    expect(t).toContain("Téléphone d'affichage");
-    expect(t).toContain("Mes préférences d'e-mails");
-    expect(t.match(/bientôt/gi)?.length).toBeGreaterThanOrEqual(2);
+    expect(t).not.toMatch(/bientôt/i);
+    expect(t).not.toContain("Téléphone d'affichage");
+    expect(t).not.toContain("préférences d'e-mails");
+  });
+
+  it("changement d'e-mail : formulaire réemployé avec id et jeton cachés", async () => {
+    const html = await rendre();
+    expect(texte(html)).toContain("a***@exemple.fr");
+    expect(html).toMatch(
+      /<input[^>]+type="email"[^>]+name="email"|<input[^>]+name="email"[^>]+type="email"/,
+    );
+    expect(html).toContain(`name="jeton" value="${JETON}"`);
+  });
+
+  it("changement d'e-mail éteint : aucune carte e-mail", async () => {
+    h.vueEmail = null;
+    expect(await rendre()).not.toMatch(/type="email"/);
+  });
+
+  it("changement d'e-mail en console : lecture seule, sans formulaire ni jeton", async () => {
+    const html = await rendre(CTX_CONSOLE);
+    expect(html).not.toMatch(/type="email"/);
+    expect(html).not.toContain(JETON);
   });
 
   it("aucune trace de challenge (interrupteurs éteints)", async () => {

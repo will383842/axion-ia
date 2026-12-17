@@ -16,20 +16,16 @@ import { AIDE_PIECE, LIBELLE_PIECE, PIECES_VIGILANCE } from "@/features/apporteu
 import { DUREE_COMPTABLE_ANS } from "@/features/apporteurs-reseau/purge-rgpd-regles";
 import { dateFrancaise, libelleMotif } from "@/features/apporteurs-reseau/signature-regles";
 
+import { lireVueEmail } from "../changement-email-lecture";
 import { DepotPiece } from "../DepotPiece";
+import { MonAdresseEmail } from "../MonAdresseEmail";
 import { MonCompteBancaire } from "../MonCompteBancaire";
 import { CompteEtat } from "../_vues/CompteEtat";
 import { estConsole, type ContexteEspace } from "../_vues/contexte";
 import { LienInerte } from "../_vues/LienInerte";
 import { PieceEtat } from "../_vues/PieceEtat";
 import { Carte } from "./blocs/Carte";
-import {
-  CarteAffichage,
-  CarteBientot,
-  CarteCompte,
-  CarteSecurite,
-  LIEN,
-} from "./compte/CartesCompte";
+import { CarteAffichage, CarteCompte, CarteSecurite, LIEN } from "./compte/CartesCompte";
 import { lireCompteV10 } from "./compte/lireCompteV10";
 import { TEXTES_COMPTE_V10 as T } from "./textes-v10/compte";
 
@@ -53,6 +49,8 @@ export interface PropsVueMonCompteV10 {
   readonly statut: string;
   readonly aContratSigne: boolean;
   readonly pieces: readonly PieceVue[];
+  /** La valeur de `?email=` (non fiable : seul un code connu affiche un texte). */
+  readonly codeEmail?: string;
 }
 
 export async function VueMonCompteV10({
@@ -61,6 +59,7 @@ export async function VueMonCompteV10({
   statut,
   aContratSigne,
   pieces,
+  codeEmail,
 }: PropsVueMonCompteV10): Promise<React.JSX.Element> {
   const enConsole = estConsole(ctx);
   const espace = ctx.base;
@@ -80,6 +79,7 @@ export async function VueMonCompteV10({
       )
     : null;
   const compte = await lireCompteV10(dossierId);
+  const vueEmail = await lireVueEmail(dossierId);
   const documents = documentsRemis({
     espace,
     sousContrat: true,
@@ -208,6 +208,18 @@ export async function VueMonCompteV10({
         )}
       </div>
 
+      {vueEmail ? (
+        <Carte className="[&_input]:text-[18px] [&_label]:text-[18px] [&_p]:text-[18px] [&>section]:mt-0">
+          <MonAdresseEmail
+            id={ctx.id}
+            jeton={enConsole ? null : ctx.jeton}
+            vue={vueEmail}
+            {...(codeEmail !== undefined ? { code: codeEmail } : {})}
+            console={enConsole}
+          />
+        </Carte>
+      ) : null}
+
       <CarteCompte icone="photo" titre={T.photo.titre} phrase={T.photo.phrase}>
         {lien(`${espace}/ma-page`, T.photo.action)}
       </CarteCompte>
@@ -217,9 +229,6 @@ export async function VueMonCompteV10({
 
       {enConsole ? null : <CarteAffichage />}
       {enConsole ? null : <CarteSecurite id={ctx.id} jeton={ctx.jeton} />}
-
-      <CarteBientot titre={T.telephone.titre} phrase={T.telephone.phrase} />
-      <CarteBientot titre={T.emails.titre} phrase={T.emails.phrase} />
 
       <CarteCompte icone="fiche" titre={T.donnees.titre} phrase={T.donnees.phrase}>
         <div data-rgpd="acces" className="grid gap-1">
