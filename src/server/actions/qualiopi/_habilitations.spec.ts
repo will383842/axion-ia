@@ -95,7 +95,8 @@ describe("requireHabilitation — refus côté serveur", () => {
             acte === "decider_annonce" ||
             acte === "ajouter_cartes_affiche" ||
             acte === "publier_challenge" ||
-            acte === "affecter_de_force")
+            acte === "affecter_de_force" ||
+            acte === "piloter_interrupteurs_apporteurs")
         ) {
           await expect(requireHabilitation(acte)).rejects.toThrow(/^forbidden: /);
           continue;
