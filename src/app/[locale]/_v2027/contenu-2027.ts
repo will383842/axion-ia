@@ -6,6 +6,7 @@
 import { formatAmount } from "@/content/pricing";
 import {
   DELAI_RAPPORT_JOURS_OUVRES,
+  NUMERO_DECLARATION_ACTIVITE,
   SEUIL_REMBOURSEMENT_EUR,
   remplacerJetons,
 } from "@/content/journee-ia-commun";
@@ -15,6 +16,7 @@ export function resoudre(texte: string): string {
   return remplacerJetons(
     texte
       .replaceAll("{{SEUIL}}", formatAmount(SEUIL_REMBOURSEMENT_EUR, "fr", { compact: true }))
+      .replaceAll("{{NUMERO_OF}}", NUMERO_DECLARATION_ACTIVITE)
       .replaceAll("{{DELAI}}", String(DELAI_RAPPORT_JOURS_OUVRES)),
   );
 }
@@ -75,7 +77,7 @@ const FAQ_BRUTE: ReadonlyArray<{ q: string; r: string }> = [
   },
   {
     q: "Qui est derrière Axion-IA.com\u202f?",
-    r: "Axion-IA.com est une start-up française, AXION IA SAS, fondée par Williams Jullin. Elle audite les organisations, forme leurs équipes à l’IA et met en place des outils sur mesure. Organisme de formation enregistré sous le numéro 84381100438\u202f; cet enregistrement ne vaut pas agrément de l’État.",
+    r: "Axion-IA.com est une start-up française, AXION IA SAS, fondée par Williams Jullin. Elle audite les organisations, forme leurs équipes à l’IA et met en place des outils sur mesure. Organisme de formation enregistré sous le numéro {{NUMERO_OF}}\u202f; cet enregistrement ne vaut pas agrément de l’État.",
   },
   {
     q: "Où intervient Axion-IA.com\u202f?",

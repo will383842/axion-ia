@@ -277,6 +277,12 @@ describe("accueil v2027 : feuille et images", () => {
     }
   });
 
+  it("sans fiche (build stub) : la section France garde sa grille (classe « fr-grid sans-carte »)", async () => {
+    const html = await rendu();
+    expect(html).toContain("in fr-grid sans-carte");
+    expect(html).not.toContain("fr-gridsans-carte");
+  });
+
   it("aucun style en ligne autre que les variables de rang (--k, --col, --row)", async () => {
     const html = await rendu();
     for (const s of html.matchAll(/style="([^"]*)"/g)) {
