@@ -27,15 +27,20 @@ describe("seo-equipe-api.yml : alerte Telegram de plafond", () => {
     expect(reserver).toContain("secrets.TELEGRAM_BOT_TOKEN");
     expect(reserver).toContain("secrets.TELEGRAM_CHAT_ID");
   });
-  it("dit « plafond atteint » sans aucun chiffre de montant", () => {
+  it("met le motif de refus lu dans le message, sans aucun chiffre de montant", () => {
     const texte = /text=([^"]*)"/.exec(fonction)?.[1] ?? "";
-    expect(texte).toContain("plafond atteint");
+    expect(texte).toContain("refus de réservation");
+    expect(texte).toContain("$1");
+    expect(refus).toContain("s/^refus=//p");
+    expect(refus.slice(0, refus.indexOf("continue"))).toContain('alerter_plafond "$motif"');
     expect(texte).not.toMatch(
       /\$[A-Z_]*(USD|PLAFOND|BUDGET|DEMANDE)|\d+[.,]\d+|€|\$\s?\d{2,}|\d+\s?(usd|eur)/i,
     );
     expect(fonction).not.toMatch(/\$(\{)?(demande|budget|PLAFOND)/);
   });
   it("ne fait jamais échouer le workflow et n'alerte qu'une fois", () => {
+    expect(fonction).toContain("-K -");
+    expect(fonction).not.toMatch(/curl[^\n]*bot\$TELEGRAM/);
     expect(fonction).toContain("--max-time 10");
     expect(fonction).toContain("|| true");
     expect(fonction).toContain('alerte_plafond_envoyee" = "non"');
