@@ -133,7 +133,10 @@ describe("rôles : le system reçoit les consignes une seule fois", () => {
       new CompteurCout(),
     );
     expect(a.systems[0]).not.toContain(MARQUEUR_GUIDE_CONVICTION);
-    expect(b.systems[0]).toBe(avecConsignes(a.systems[0]!, ALLUME));
+    // LOT 3 : la consigne q7 s'insère avant le bloc de consignes, seulement avec la conviction.
+    expect(b.systems[0]!.startsWith(a.systems[0]!)).toBe(true);
+    expect(b.systems[0]).toContain("q7");
+    expect(b.systems[0]).toContain(MARQUEUR_GUIDE_CONVICTION);
 
     const entreeStrateg = (consignes?: ConsignesRedaction) =>
       ({

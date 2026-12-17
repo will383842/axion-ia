@@ -64,6 +64,8 @@ export interface NotesExpert {
   readonly q4: number;
   readonly q5: number;
   readonly q6: number;
+  /** Q7 (conviction, LOT 3) : absente = 3 (anciens contenus, reprises). Jamais seule cause d'abandon. */
+  readonly q7?: number;
 }
 
 export type ResultatExpert =
@@ -89,7 +91,9 @@ const note = z.number().int().min(1).max(5);
 const sortieSchema = z
   .object({
     verdict: z.enum(["ok", "reecrire", "abandonner"]),
-    notes: z.object({ q1: note, q2: note, q3: note, q4: note, q5: note, q6: note }).strict(),
+    notes: z
+      .object({ q1: note, q2: note, q3: note, q4: note, q5: note, q6: note, q7: note.optional() })
+      .strict(),
     corrections: z
       .array(
         z
@@ -117,7 +121,15 @@ const CODE_PAR_QUESTION: Readonly<Record<keyof NotesExpert, CodeRefusExpert>> = 
   q4: "generique",
   q5: "generique",
   q6: "non_actionnable",
+  q7: "generique",
 };
+
+/** Note par défaut de q7 quand le modèle l'omet (ou que la conviction est éteinte). */
+export const NOTE_Q7_DEFAUT = 3;
+
+/** Consigne q7, ajoutée au prompt seulement si le guide de conviction est actif. */
+const CONSIGNE_Q7 =
+  'q7 le texte prend-il position, avec une conviction assumée et argumentée, plutôt que de rester tiède ou neutre ? (5 = position nette et défendue). Ajoute-la à notes : "q7":n.';
 
 const FAIRE_SEUL =
   /(vous pouvez (?:le |la |les )?(?:faire|mettre en place|déployer|installer)\s+(?:vous[- ]même|seul(?:e)?)|vous pouvez [^.!?]{0,60}\bsans (?:faire appel à |l'aide d'|l'aide de |recourir à )(?:un |une )?(?:prestataire|expert|consultant)|en autonomie complète|faites-le vous[- ]même)/i;
@@ -158,15 +170,21 @@ export async function critiquerArticle(
   compteur: CompteurCout,
 ): Promise<ResultatExpert> {
   const mesures = mesurerEquilibre(e.bodyHtml, e.types, e.gabarit);
+  const conviction = e.consignes?.conviction === true;
   const reponse = await appelerRole(appel, compteur, "expert", {
-    system: avecConsignes(SYSTEM, e.consignes),
+    system: avecConsignes(conviction ? `${SYSTEM}\n\n${CONSIGNE_Q7}` : SYSTEM, e.consignes),
     user: userExpert(e, mesures),
     maxTokens: 3000,
   });
   const lu = lireJson(reponse.texte, sortieSchema);
   if (!lu.ok) return { verdict: "illisible", raison: `Critique illisible (${lu.raison})` };
 
-  const { notes } = lu.valeur;
+  const { q7: q7Brute, ...notesBase } = lu.valeur.notes;
+  // q7 ignorée sans conviction ; absente = 3 (jamais de refus pour une note non demandée).
+  const q7 = conviction ? (q7Brute ?? NOTE_Q7_DEFAUT) : NOTE_Q7_DEFAUT;
+  const notes: NotesExpert =
+    conviction && q7Brute !== undefined ? { ...notesBase, q7: q7Brute } : notesBase;
+  const q7Basse = q7 < NOTE_MIN_REFUS;
   const nbSections = (e.bodyHtml.match(/<h2[\s>]/gi) ?? []).length;
   const corrections: Correction[] = lu.valeur.corrections.map((c) =>
     typeof c.section === "number" && c.section >= nbSections
@@ -177,7 +195,7 @@ export async function critiquerArticle(
   // Contrôle déterministe : ne jamais suggérer au lecteur de faire seul ce qu'Axion-IA met en place.
   const texte = `${e.directAnswer} ${sansBalises(e.bodyHtml)}`;
   let faibles = (Object.keys(notes) as Array<keyof NotesExpert>).filter(
-    (q) => notes[q] < NOTE_MIN_REFUS,
+    (q) => (notes[q] ?? NOTE_Q7_DEFAUT) < NOTE_MIN_REFUS,
   );
   const refusDur = (["q1", "q3"] as const).filter((q) => notes[q] < NOTE_MIN_REFUS);
   let forceCode: CodeRefusExpert | null = null;
@@ -194,7 +212,10 @@ export async function critiquerArticle(
   }
 
   let verdict = lu.valeur.verdict;
-  if (verdict === "ok" && (refusDur.length > 0 || corrections.length > 0 || forceCode))
+  if (verdict === "ok" && (refusDur.length > 0 || corrections.length > 0 || forceCode || q7Basse))
+    verdict = "reecrire";
+  // q7 basse seule : on réécrit, on n'abandonne jamais l'article pour elle.
+  if (verdict === "abandonner" && q7Basse && faibles.length === 1 && forceCode === null)
     verdict = "reecrire";
   if (verdict === "ok") {
     return { verdict: "ok", notes, corrections: [], codeRefus: null };
@@ -206,11 +227,14 @@ export async function critiquerArticle(
       section: "global",
       probleme: `note insuffisante à la question ${q.slice(1)}`,
       attendu:
-        "Rendre le texte utile à un dirigeant : apport nouveau, décision claire, chiffres sourcés",
+        q === "q7"
+          ? "Prendre position nettement : une thèse assumée, argumentée, sans neutralité tiède"
+          : "Rendre le texte utile à un dirigeant : apport nouveau, décision claire, chiffres sourcés",
     });
   }
   faibles = faibles.length ? faibles : refusDur;
-  const plusFaible = faibles.sort((a, b) => notes[a] - notes[b])[0] ?? "q1";
+  const plusFaible =
+    faibles.sort((a, b) => (notes[a] ?? NOTE_Q7_DEFAUT) - (notes[b] ?? NOTE_Q7_DEFAUT))[0] ?? "q1";
   const codeRefus = forceCode ?? CODE_PAR_QUESTION[plusFaible];
   return { verdict, notes, corrections: corrections.slice(0, MAX_CORRECTIONS), codeRefus };
 }

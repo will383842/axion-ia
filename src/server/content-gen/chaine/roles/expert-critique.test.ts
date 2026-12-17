@@ -185,6 +185,63 @@ describe("critiquerArticle (R5)", () => {
     if (r.verdict === "illisible") throw new Error();
     expect(r.corrections.find((c) => c.probleme === "conseil_faire_seul")?.section).toBe(2);
   });
+
+  describe("q7 (conviction, lot 3)", () => {
+    const conv = { conviction: true, registre: "direct" as const };
+    const espion = (sortie: Record<string, unknown>) => {
+      const systemes: string[] = [];
+      const appel: AppelModele = async (a) => {
+        systemes.push(a.system);
+        return { texte: JSON.stringify(sortie), coutUsd: 0.2 };
+      };
+      return { appel, systemes };
+    };
+
+    it("q7 absente = 3 : verdict inchangé, avec ou sans conviction", async () => {
+      for (const e of [entree(), entree({ consignes: conv })]) {
+        const r = await critiquerArticle(
+          e,
+          appelant({ verdict: "ok", notes: notes(), corrections: [] }),
+          new CompteurCout(),
+        );
+        expect(r).toMatchObject({ verdict: "ok", codeRefus: null });
+      }
+    });
+
+    it("q7 basse avec conviction : réécrire (code generique), jamais abandonner", async () => {
+      const r = await critiquerArticle(
+        entree({ consignes: conv }),
+        appelant({ verdict: "ok", notes: notes({ q7: 1 }), corrections: [] }),
+        new CompteurCout(),
+      );
+      expect(r).toMatchObject({ verdict: "reecrire", codeRefus: "generique" });
+      const r2 = await critiquerArticle(
+        entree({ consignes: conv }),
+        appelant({ verdict: "abandonner", notes: notes({ q7: 1 }), corrections: [] }),
+        new CompteurCout(),
+      );
+      expect(r2.verdict).toBe("reecrire");
+    });
+
+    it("q7 basse ignorée sans conviction", async () => {
+      const r = await critiquerArticle(
+        entree(),
+        appelant({ verdict: "ok", notes: notes({ q7: 1 }), corrections: [] }),
+        new CompteurCout(),
+      );
+      expect(r).toMatchObject({ verdict: "ok", codeRefus: null });
+    });
+
+    it("la consigne q7 n'est dans le prompt qu'avec la conviction", async () => {
+      const sortie = { verdict: "ok", notes: notes(), corrections: [] };
+      const avec = espion(sortie);
+      await critiquerArticle(entree({ consignes: conv }), avec.appel, new CompteurCout());
+      const sans = espion(sortie);
+      await critiquerArticle(entree(), sans.appel, new CompteurCout());
+      expect(avec.systemes[0]).toContain("q7");
+      expect(sans.systemes[0]).not.toContain("q7");
+    });
+  });
 });
 
 describe("critiquerArticle (R5) : prompt (audit lot 6)", () => {
