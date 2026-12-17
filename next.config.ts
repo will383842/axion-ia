@@ -1136,6 +1136,13 @@ const nextConfig: NextConfig = {
         source: "/email/:path*",
         headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }],
       },
+      // Logos rectangles officiels (JSON-LD, en-tête des e-mails, cartes) : fichiers publics de marque.
+      // L'aperçu d'e-mail de la console (iframe `sandbox=""`) et les sites tiers qui affichent le logo
+      // les chargent en cross-origin : sans cette règle, la règle globale `same-origin` les bloque.
+      {
+        source: "/logo-axion-ia-rectangle-:variante.png",
+        headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }],
+      },
       // Films des pages d'atterrissage (`public/videos/`, ex. VSL apporteurs) : nom de
       // fichier VERSIONNÉ (`…-v1.mp4`), donc cache long et immuable (1 an). Un film refait
       // prend un nouveau nom. Sans cette règle, Cloudflare revalide chaque lecture.

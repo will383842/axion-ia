@@ -196,6 +196,40 @@ describe("ExamenPage : phrases mot pour mot", () => {
       expect(t).toContain(`Examen non rendu : ${mots}.`);
     }
   });
+  it("non rendu : dit quoi faire, sans jargon", () => {
+    const relance =
+      "Cliquez sur « Relancer l'examen ». Si cela échoue encore, prévenez le dirigeant.";
+    const file = texte(
+      rendre("non_rendu", examen({ verdict: "non_rendu", motif: "file_absente" })),
+    );
+    expect(file).toContain("Examen non rendu : la relecture n'a pas pu démarrer. " + relance);
+    expect(file).not.toContain("tâche non lancée");
+    const plafond = texte(
+      rendre("non_rendu", examen({ verdict: "non_rendu", motif: "plafond_mois" })),
+    );
+    expect(plafond).toContain(
+      "Examen non rendu : plafond du mois atteint. Relancer maintenant ne changera rien : prévenez le dirigeant.",
+    );
+    const reserve = texte(rendre("non_rendu", examen({ verdict: "non_rendu", motif: "delai" })));
+    expect(reserve).toContain(
+      "Seul le dirigeant peut mettre en ligne une page que la relecture déconseille. Pour vous : demandez au dirigeant de la mettre en ligne.",
+    );
+    expect(reserve).not.toContain("reprenez la page");
+  });
+  it("non rendu sous plafond, sans droit de forcer : une seule consigne, jamais deux contraires", () => {
+    for (const motif of ["plafond_page", "plafond_mois"]) {
+      const t = texte(rendre("non_rendu", examen({ verdict: "non_rendu", motif })));
+      expect(t).toContain("Relancer maintenant ne changera rien : prévenez le dirigeant.");
+      expect(t).not.toContain("reprenez la page");
+      expect(t).not.toContain("cliquez sur « Relancer l'examen »");
+      expect(t).not.toContain("Cliquez sur « Relancer l'examen »");
+    }
+  });
+  it("à refaire, sans droit de forcer : la reprise de la page reste dite", () => {
+    expect(texte(rendre("a_refaire", examen()))).toContain(
+      "Pour vous : reprenez la page, puis cliquez sur « Relancer l'examen », ou demandez au dirigeant de la mettre en ligne.",
+    );
+  });
   it("périmé", () => {
     const t = texte(rendre("perime", examen({ termineLe: new Date("2026-12-07T09:54:00Z") })));
     expect(t).toContain(
