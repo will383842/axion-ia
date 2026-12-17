@@ -25,7 +25,7 @@ interface Fiche {
 }
 
 function monde(fiches: Fiche[], publies: string[] = []) {
-  const ecritures = { jobs: 0, files: 0 };
+  const ecritures = { jobs: 0, files: 0, verrous: [] as string[] };
   const lire = () => ({
     reviewQueue: {
       findMany: async ({ where }: { where: { id: { in: string[] } } }) =>
@@ -67,7 +67,16 @@ function monde(fiches: Fiche[], publies: string[] = []) {
       },
     },
   });
-  const db = { ...lire(), $transaction: async (fn: (tx: unknown) => unknown) => fn(lire()) };
+  const db = {
+    ...lire(),
+    $transaction: async (fn: (tx: unknown) => unknown) =>
+      fn({
+        ...lire(),
+        verrouiller: async (id: string) => {
+          ecritures.verrous.push(id);
+        },
+      }),
+  };
   return { db: db as unknown as PortChargement, ecritures };
 }
 
@@ -82,6 +91,11 @@ const fiche = (id: string, extra: Partial<Fiche> = {}): Fiche => ({
     title: "Titre de test",
     bodyHtml: "<p>Ancien</p>",
     directAnswer: "Ancienne réponse",
+    metaDescription: "Ancienne méta",
+    metaTitle: "Ancien meta titre",
+    keyTakeaway: "Ancien point clé",
+    wordCount: 1,
+    readingTimeMinutes: 1,
     faqJson: [{ question: "q", answer: "a" }],
     bodyText: "Ancien",
     heroImageAlt: "alt",
@@ -98,7 +112,7 @@ const retouche = (id: string, extra = {}) => ({
 });
 
 describe("chargement des retouches", () => {
-  it("la fusion garde les autres clés, vide les dérivées, ne touche ni status ni reviewedAt", async () => {
+  it("la fusion garde les autres clés, recalcule les dérivées, ne touche ni status ni reviewedAt", async () => {
     const f = fiche("a");
     const avant = { status: f.status, reviewedAt: f.reviewedAt };
     const { db } = monde([f]);
@@ -107,10 +121,83 @@ describe("chargement des retouches", () => {
     expect(f.raw["title"]).toBe("Nouveau titre");
     expect(f.raw["heroImageAlt"]).toBe("alt");
     expect(f.raw["primaryKeyword"]).toBe("mot");
-    expect(f.raw["directAnswer"]).toBeUndefined();
-    expect(f.raw["faqJson"]).toBeUndefined();
-    expect(f.raw["bodyText"]).toBeUndefined();
+    expect(f.raw["bodyText"]).toBe("Texte de test");
+    expect(f.raw["wordCount"]).toBe(3);
+    expect(f.raw["readingTimeMinutes"]).toBe(1);
     expect({ status: f.status, reviewedAt: f.reviewedAt }).toEqual(avant);
+  });
+
+  it("metaDescription, directAnswer, faq, keyTakeaway conservés si absents, avec avertissements", async () => {
+    const f = fiche("a");
+    const { db } = monde([f]);
+    const r = await appliquerRetouches(db, [retouche("a")]);
+    expect(f.raw["metaDescription"]).toBe("Ancienne méta");
+    expect(f.raw["directAnswer"]).toBe("Ancienne réponse");
+    expect(f.raw["faqJson"]).toEqual([{ question: "q", answer: "a" }]);
+    expect(f.raw["keyTakeaway"]).toBe("Ancien point clé");
+    expect(r.lignes[0]!.avertissements).toHaveLength(4);
+  });
+
+  it("les champs facultatifs fournis remplacent l'existant, sans avertissement", async () => {
+    const f = fiche("a");
+    const { db } = monde([f]);
+    const r = await appliquerRetouches(db, [
+      retouche("a", {
+        meta_description: "Nouvelle méta",
+        reponse_directe: "Nouvelle réponse",
+        faq: [{ question: "Q ?", answer: "R." }],
+        point_cle: "Nouveau point",
+      }),
+    ]);
+    expect(f.raw["metaDescription"]).toBe("Nouvelle méta");
+    expect(f.raw["directAnswer"]).toBe("Nouvelle réponse");
+    expect(f.raw["faqJson"]).toEqual([{ question: "Q ?", answer: "R." }]);
+    expect(f.raw["keyTakeaway"]).toBe("Nouveau point");
+    expect(r.lignes[0]!.avertissements).toEqual([]);
+  });
+
+  it("metaTitle supprimé si le titre change, gardé sinon", async () => {
+    const a = fiche("a");
+    const b = fiche("b");
+    const { db } = monde([a, b]);
+    await appliquerRetouches(db, [
+      retouche("a", { titre: "Autre titre" }),
+      retouche("b", { titre: "Titre de test" }),
+    ]);
+    expect(a.raw["metaTitle"]).toBeUndefined();
+    expect(b.raw["metaTitle"]).toBe("Ancien meta titre");
+  });
+
+  it("le texte collé passe la doctrine : une faute dure est refusée sans écriture", async () => {
+    const f = fiche("a");
+    const { db, ecritures } = monde([f]);
+    const r = await appliquerRetouches(db, [
+      retouche("a", { texte_corrige: "<p>Pour les TPE/PME de la région.</p>" }),
+    ]);
+    expect(r.lignes[0]!.action).toBe("refusée");
+    expect(r.lignes[0]!.probleme).toMatch(/doctrine/);
+    expect(r.ecrites).toBe(0);
+    expect(ecritures.jobs).toBe(0);
+    expect(f.raw["bodyHtml"]).toBe("<p>Ancien</p>");
+  });
+
+  it("la fiche est verrouillée avant l'écriture", async () => {
+    const { db, ecritures } = monde([fiche("a")]);
+    await appliquerRetouches(db, [retouche("a")]);
+    expect(ecritures.verrous).toEqual(["a"]);
+  });
+
+  it("un journal qui échoue n'interrompt pas le chargement", async () => {
+    const { db } = monde([fiche("a"), fiche("b")]);
+    const journal = vi.fn(async () => {
+      throw new Error("journal en panne");
+    });
+    const r = await appliquerRetouches(db, [retouche("a"), retouche("b")], { journal });
+    expect(r.ecrites).toBe(2);
+  });
+
+  it("la note d'écartement est neutre", () => {
+    expect(NOTE_ECARTEMENT).not.toMatch(/Will|décision/i);
   });
 
   it("écarter = rejected avec note, sans suppression ; doublon idem", async () => {
@@ -133,7 +220,7 @@ describe("chargement des retouches", () => {
     const { db, ecritures } = monde([fiche("a")]);
     const r = await appliquerRetouches(db, [{ id: "a", verdict: "GARDER" }]);
     expect(r.ecrites).toBe(0);
-    expect(ecritures).toEqual({ jobs: 0, files: 0 });
+    expect({ jobs: ecritures.jobs, files: ecritures.files }).toEqual({ jobs: 0, files: 0 });
   });
 
   it("refuse une fiche déjà publiée", async () => {
@@ -187,7 +274,7 @@ describe("chargement des retouches", () => {
     );
     expect(r.ecrites).toBe(0);
     expect(r.lignes.map((l) => l.action)).toEqual(["remplacer le texte", "écarter"]);
-    expect(ecritures).toEqual({ jobs: 0, files: 0 });
+    expect({ jobs: ecritures.jobs, files: ecritures.files }).toEqual({ jobs: 0, files: 0 });
     expect(a.raw["bodyHtml"]).toBe("<p>Ancien</p>");
   });
 

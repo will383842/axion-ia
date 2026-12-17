@@ -84,6 +84,7 @@ export function ChargerRetouches() {
               <li key={l.id}>
                 {l.id} — {l.action}
                 {l.probleme ? ` : ${l.probleme}` : ""}
+                {l.avertissements.length > 0 ? ` ⚠ ${l.avertissements.join(" ; ")}` : ""}
               </li>
             ))}
           </ul>

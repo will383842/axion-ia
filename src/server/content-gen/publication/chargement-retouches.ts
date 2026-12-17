@@ -12,29 +12,26 @@
  *    Article pour son job. Une entrée en défaut est REFUSÉE seule, sans toucher les autres ;
  *  - `status` et `reviewedAt` ne sont jamais modifiés par une retouche (le rattrapage garde son délai de grâce) ;
  *  - idempotent : rejouer une retouche réécrit les mêmes valeurs ; rejouer un écartement ne change rien ;
+ *  - fiche verrouillée (FOR UPDATE) pendant la revérification et l'écriture ;
  *  - le journal reçoit l'identifiant seulement, jamais le texte.
  */
 import { z } from "zod";
 import type { Prisma } from "../../../../prisma/generated/client";
+import { controlerSurfacePublication, resumerViolations } from "../quality/barrieres-publication";
+import { financementPublicAutoriseAujourdhui } from "../quality/doctrine-check";
+import { countWords } from "../shared/meta-length";
+import { texteDuCorps } from "../shared/sources-et-chapo";
 
 export const PLAFOND_ENTREES = 60;
 export const PLAFOND_TEXTE = 200_000;
-export const NOTE_ECARTEMENT = "écarté rattrapage 17/12 décision Will";
+export const NOTE_ECARTEMENT = "écarté lors du rattrapage (chargement de retouches)";
 
 /**
- * Champs d'`outputJsonRaw` que la publication lit ET qui dérivent du corps : vidés à chaque retouche pour
- * ne jamais publier l'ancien texte. (`bodyText` : la publication tolère le vide ; les autres : cf. PR.)
+ * Champs d'`outputJsonRaw` calculés depuis le corps : recalculés à chaque retouche (jamais vidés).
+ * `metaDescription`, `directAnswer`, `faqJson`/`faq` et `keyTakeaway` ne sont PAS dans cette liste :
+ * ils sont remplacés si l'entrée les fournit, sinon conservés avec un avertissement.
  */
-export const CHAMPS_DERIVES_VIDES = [
-  "bodyText",
-  "directAnswer",
-  "faqJson",
-  "faq",
-  "keyTakeaway",
-  "metaDescription",
-  "wordCount",
-  "readingTimeMinutes",
-] as const;
+export const CHAMPS_RECALCULES = ["bodyText", "wordCount", "readingTimeMinutes"] as const;
 
 export const entreeSchema = z.object({
   id: z.string().min(1).max(100),
@@ -42,6 +39,13 @@ export const entreeSchema = z.object({
   texte_corrige: z.string().max(PLAFOND_TEXTE).optional(),
   titre: z.string().max(255).optional(),
   raison: z.string().max(1000).optional(),
+  meta_description: z.string().max(300).optional(),
+  reponse_directe: z.string().max(2000).optional(),
+  faq: z
+    .array(z.object({ question: z.string().min(1).max(500), answer: z.string().min(1).max(3000) }))
+    .max(20)
+    .optional(),
+  point_cle: z.string().max(1000).optional(),
 });
 export const entreesSchema = z.array(entreeSchema).max(PLAFOND_ENTREES);
 export type EntreeRetouche = z.infer<typeof entreeSchema>;
@@ -52,6 +56,8 @@ export interface LigneApercu {
   id: string;
   action: ActionPrevue;
   probleme: string | null;
+  /** Ce qui est conservé tel quel faute de champ fourni : à relire avant le rattrapage. */
+  avertissements: string[];
 }
 
 export interface BilanChargement {
@@ -68,7 +74,7 @@ interface FicheLue {
   status: string;
   promotedToTier1At: Date | null;
   reviewNotes: string | null;
-  job: { outputJsonRaw: unknown };
+  job: { outputJsonRaw: unknown; contentType?: string };
 }
 
 export interface LectureChargement {
@@ -81,7 +87,7 @@ export interface LectureChargement {
         status: true;
         promotedToTier1At: true;
         reviewNotes: true;
-        job: { select: { outputJsonRaw: true } };
+        job: { select: { outputJsonRaw: true; contentType: true } };
       };
     }): Promise<FicheLue[]>;
     updateMany(args: {
@@ -103,8 +109,13 @@ export interface LectureChargement {
   };
 }
 
+export interface LectureVerrouillable extends LectureChargement {
+  /** Verrou de ligne (`SELECT … FOR UPDATE`) sur la fiche, tenu jusqu'à la fin de la transaction. */
+  verrouiller(reviewQueueId: string): Promise<void>;
+}
+
 export interface PortChargement extends LectureChargement {
-  $transaction<T>(fn: (tx: LectureChargement) => Promise<T>): Promise<T>;
+  $transaction<T>(fn: (tx: LectureVerrouillable) => Promise<T>): Promise<T>;
 }
 
 export interface DepsChargement {
@@ -121,13 +132,55 @@ function estObjet(v: unknown): v is Record<string, unknown> {
   return v !== null && typeof v === "object" && !Array.isArray(v);
 }
 
-/** Fusion : garde TOUTES les autres clés ; remplace le corps (et le titre) ; vide les champs dérivés. */
-export function fusionnerRetouche(raw: unknown, e: EntreeRetouche): Record<string, unknown> {
+function present(v: unknown): boolean {
+  if (typeof v === "string") return v.trim().length > 0;
+  if (Array.isArray(v)) return v.length > 0;
+  return v !== undefined && v !== null;
+}
+
+/**
+ * Fusion : garde TOUTES les autres clés ; remplace le corps (et le titre, avec suppression du
+ * `metaTitle` s'il change) ; recalcule bodyText / wordCount / readingTimeMinutes ; remplace
+ * metaDescription, directAnswer, faq, keyTakeaway seulement si l'entrée les fournit (sinon
+ * l'existant est conservé et signalé).
+ */
+export function fusionnerRetouche(
+  raw: unknown,
+  e: EntreeRetouche,
+): { fusion: Record<string, unknown>; avertissements: string[] } {
   const fusion: Record<string, unknown> = { ...(estObjet(raw) ? raw : {}) };
-  for (const cle of CHAMPS_DERIVES_VIDES) delete fusion[cle];
-  fusion["bodyHtml"] = e.texte_corrige;
-  if (e.titre !== undefined && e.titre.trim().length > 0) fusion["title"] = e.titre;
-  return fusion;
+  const avertissements: string[] = [];
+  const corps = e.texte_corrige ?? "";
+  fusion["bodyHtml"] = corps;
+  if (e.titre !== undefined && e.titre.trim().length > 0) {
+    if (e.titre !== fusion["title"]) delete fusion["metaTitle"];
+    fusion["title"] = e.titre;
+  }
+  const texte = texteDuCorps(corps);
+  const mots = countWords(texte);
+  fusion["bodyText"] = texte;
+  fusion["wordCount"] = mots;
+  fusion["readingTimeMinutes"] = Math.max(1, Math.round(mots / 200));
+
+  if (e.meta_description !== undefined) fusion["metaDescription"] = e.meta_description;
+  else if (present(fusion["metaDescription"])) {
+    avertissements.push("meta_description absente : ancienne description conservée");
+  }
+  if (e.reponse_directe !== undefined) fusion["directAnswer"] = e.reponse_directe;
+  else if (present(fusion["directAnswer"])) {
+    avertissements.push("reponse_directe absente : ancienne réponse directe conservée");
+  }
+  if (e.faq !== undefined) {
+    fusion["faqJson"] = e.faq;
+    delete fusion["faq"];
+  } else if (present(fusion["faqJson"]) || present(fusion["faq"])) {
+    avertissements.push("faq absente : ancienne FAQ conservée");
+  }
+  if (e.point_cle !== undefined) fusion["keyTakeaway"] = e.point_cle;
+  else if (present(fusion["keyTakeaway"])) {
+    avertissements.push("point_cle absent : ancien point clé conservé");
+  }
+  return { fusion, avertissements };
 }
 
 function evaluer(
@@ -136,23 +189,44 @@ function evaluer(
   publies: Set<string | null>,
   vues: Set<string>,
 ): LigneApercu {
-  const refus = (probleme: string): LigneApercu => ({ id: e.id, action: "refusée", probleme });
+  const refus = (probleme: string): LigneApercu => ({
+    id: e.id,
+    action: "refusée",
+    probleme,
+    avertissements: [],
+  });
+  const ok = (action: ActionPrevue, avertissements: string[] = []): LigneApercu => ({
+    id: e.id,
+    action,
+    probleme: null,
+    avertissements,
+  });
   if (vues.has(e.id)) return refus("identifiant en double dans la liste");
   vues.add(e.id);
   if (!fiche) return refus("fiche introuvable");
   if (publies.has(fiche.jobId)) return refus("déjà publiée : non touchée");
   const ecartement = e.verdict === "ECARTER" || e.verdict === "ECARTER_DOUBLON";
   if (ecartement && fiche.status === "rejected" && fiche.reviewNotes?.startsWith(NOTE_ECARTEMENT)) {
-    return { id: e.id, action: "déjà écarté", probleme: null };
+    return ok("déjà écarté");
   }
   if (fiche.status !== "approved") return refus(`non approuvée (état « ${fiche.status} »)`);
   if (fiche.promotedToTier1At !== null) return refus("déjà promue : non touchée");
-  if (e.verdict === "GARDER") return { id: e.id, action: "garder", probleme: null };
-  if (ecartement) return { id: e.id, action: "écarter", probleme: null };
+  if (e.verdict === "GARDER") return ok("garder");
+  if (ecartement) return ok("écarter");
   if (!e.texte_corrige || e.texte_corrige.trim().length === 0) {
     return refus("texte corrigé absent pour une retouche");
   }
-  return { id: e.id, action: "remplacer le texte", probleme: null };
+  // Le texte collé ne passe jamais hors des contrôles du worker : doctrine de surface rejouée ici
+  // (le worker la rejoue aussi à la publication ; `reviewedBy` et `status` restent intacts).
+  const { fusion, avertissements } = fusionnerRetouche(fiche.job.outputJsonRaw, e);
+  const violations = controlerSurfacePublication(fusion, {
+    actualite: fiche.job.contentType === "blog_from_rss",
+    financementPublicAutorise: financementPublicAutoriseAujourdhui(),
+  });
+  if (violations.length > 0) {
+    return refus(`interdit de doctrine : ${resumerViolations(violations)}`);
+  }
+  return ok("remplacer le texte", avertissements);
 }
 
 async function evaluerTout(db: LectureChargement, entrees: EntreeRetouche[]) {
@@ -165,7 +239,7 @@ async function evaluerTout(db: LectureChargement, entrees: EntreeRetouche[]) {
       status: true,
       promotedToTier1At: true,
       reviewNotes: true,
-      job: { select: { outputJsonRaw: true } },
+      job: { select: { outputJsonRaw: true, contentType: true } },
     },
   });
   const parId = new Map(fiches.map((f) => [f.id, f]));
@@ -215,6 +289,7 @@ export async function appliquerRetouches(
       continue;
     }
     const ok = await db.$transaction(async (tx) => {
+      await tx.verrouiller(e.id);
       const { lignes: recheck, parId } = await evaluerTout(tx, [e]);
       const l = recheck[0]!;
       if (l.probleme !== null) {
@@ -233,14 +308,19 @@ export async function appliquerRetouches(
       await tx.contentGenJob.update({
         where: { id: fiche.jobId },
         data: {
-          outputJsonRaw: fusionnerRetouche(fiche.job.outputJsonRaw, e) as Prisma.InputJsonValue,
+          outputJsonRaw: fusionnerRetouche(fiche.job.outputJsonRaw, e)
+            .fusion as Prisma.InputJsonValue,
         },
       });
       return true;
     });
     if (ok) {
       ecrites++;
-      await deps.journal?.(e.id, ligne.action);
+      try {
+        await deps.journal?.(e.id, ligne.action);
+      } catch {
+        // Le journal ne défait jamais une écriture déjà faite.
+      }
     }
   }
   return bilan(lignes, ecrites);
