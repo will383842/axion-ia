@@ -59,7 +59,7 @@ function FicheOpportunite({
         <div className="au-fiche-r" key={l.i}>
           <i>{l.i}</i>
           <span
-            className={`au-bar${l.orange ? "au-bar--o" : ""}`}
+            className={l.orange ? "au-bar au-bar--o" : "au-bar"}
             style={{ ["--w" as string]: `${l.barre}%` }}
           />
         </div>
@@ -67,7 +67,7 @@ function FicheOpportunite({
       {tags.map((t) => (
         <div className="au-fiche-r" key={t.i}>
           <i>{t.i}</i>
-          <span className={`au-tag${t.ok ? "au-tag--ok" : ""}`}>{t.t}</span>
+          <span className={t.ok ? "au-tag au-tag--ok" : "au-tag"}>{t.t}</span>
         </div>
       ))}
     </div>
