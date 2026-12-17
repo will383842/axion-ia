@@ -1,0 +1,161 @@
+/**
+ * Cadre des contrats des intervenants en charte v2 (refonte 2027, lot P3b ; copie du cadre du lot P6a,
+ * sous un nom distinct pour que les lots restent indépendants).
+ *
+ * Les gabarits livret, règlement, émargement, organisation de l'action, fiche d'adaptation,
+ * autorisation de captation et supports sont écrits sur `base-layout` (`QualiopiPage`, `DocSection`,
+ * `FieldRow`…). Ce module rend ces mêmes noms, avec les MÊMES propriétés, sur la charte v2 : le gabarit
+ * v2027 change d'import, pas de structure, donc pas de texte. Seul le cadre de page change (en-tête à
+ * logo officiel, pied paginé « Axion-IA.com · raison sociale · Page X / Y » : l'adresse, le SIRET, le
+ * NDA et le contact y restent, une seule fois, dans le pied).
+ *
+ * ⛔ `base-layout.tsx` et `charte/v1` ne sont pas modifiés. La zone de signature est celle de
+ * `base-layout` (preuves de signature apposées, tirées de la base) : elle ne porte aucun bleu et sa
+ * refonte attend la bascule (PB).
+ *
+ * Fonctions PURES (aucun hook) : `collect-pdf-text` les invoque directement. NE PAS "use client".
+ */
+
+import React from "react";
+import { StyleSheet, View } from "@react-pdf/renderer";
+import {
+  CHARTE2_COULEURS as C,
+  CHARTE2_TYPO as T,
+  Encadre,
+  LigneChamp,
+  ListePuces,
+  PageCharte,
+  Tableau,
+  Titre,
+  type PageCharteProps,
+} from "../../charte/v2";
+import type { DataColumn } from "@/server/qualiopi/documents/base-layout";
+
+export { SignatureZone } from "@/server/qualiopi/documents/base-layout";
+export type { PreuvesParPartie } from "@/server/qualiopi/documents/base-layout";
+export { formatEur } from "@/server/qualiopi/documents/base-layout";
+export type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
+
+const local = StyleSheet.create({
+  section: { marginBottom: 6 },
+  paragraph: {
+    fontSize: T.corps.taille,
+    lineHeight: T.corps.interligne,
+    color: C.texte,
+    marginBottom: 4,
+  },
+  legalNote: {
+    fontSize: T.legende.taille,
+    lineHeight: T.corps.interligne,
+    color: C.doux,
+    fontStyle: "italic",
+    marginTop: 10,
+  },
+  avis: {
+    backgroundColor: C.peche,
+    borderWidth: 0.85,
+    borderColor: C.brique,
+    borderRadius: 8,
+    paddingVertical: 7,
+    paddingHorizontal: 11,
+    marginBottom: 8,
+  },
+  avisTitre: {
+    fontSize: T.libelle.taille,
+    fontWeight: T.graisses.extra,
+    color: C.briqueProfonde,
+    marginBottom: 2,
+  },
+  avisTexte: { fontSize: T.libelle.taille, color: C.texte },
+});
+
+/** Styles que les gabarits lisaient dans `pdfStyles` (base-layout), rendus en charte v2. */
+export const pdfStyles = {
+  paragraph: local.paragraph,
+  legalNote: local.legalNote,
+  specimenBanner: local.avis,
+  specimenBannerTitle: local.avisTitre,
+  specimenBannerText: local.avisTexte,
+} as const;
+
+export type QualiopiPageProps = PageCharteProps;
+
+/** Page A4 de la charte v2 (mêmes propriétés que `QualiopiPage`). */
+export function QualiopiPage(props: QualiopiPageProps): React.ReactElement {
+  return PageCharte(props);
+}
+
+/** Section : titre de niveau 2 puis contenu. */
+export function DocSection({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}): React.ReactElement {
+  return (
+    <View style={local.section}>
+      <Titre niveau={2}>{title}</Titre>
+      {children}
+    </View>
+  );
+}
+
+/** Ligne libellé / valeur. */
+export function FieldRow({
+  label,
+  value,
+  required = false,
+}: {
+  label: string;
+  value: string;
+  required?: boolean;
+}): React.ReactElement {
+  return <LigneChamp label={label} value={value} required={required} />;
+}
+
+/** Ligne du numéro de déclaration d'activité, omise tant que le numéro n'existe pas. */
+export function NdaFieldRow({
+  label = "NDA",
+  nda,
+}: {
+  label?: string;
+  nda: string;
+}): React.ReactElement | null {
+  const numero = typeof nda === "string" ? nda.trim() : "";
+  if (numero === "") return null;
+  return <LigneChamp label={label} value={numero} />;
+}
+
+/** Liste à puces (la puce est dessinée, elle n'est plus un caractère du texte). */
+export function BulletList({
+  items,
+}: {
+  items: string[];
+  /** Variante du cadre actuel (`objective`…) : sans effet en charte v2 (même texte, même puce). */
+  variant?: string;
+}): React.ReactElement {
+  return <ListePuces items={items} />;
+}
+
+/** Tableau de données (même interface que `DataTable`). */
+export function DataTable(props: {
+  columns: DataColumn[];
+  rows: Array<Record<string, React.ReactNode>>;
+  emptyRows?: number;
+  minRowHeight?: number;
+}): React.ReactElement {
+  return <Tableau {...props} />;
+}
+
+/** Encart de mention (sable) : même contenu que `LegalCallout`, sans variante colorée. */
+export function LegalCallout({
+  title,
+  children,
+}: {
+  variant?: "info" | "warning" | "success" | "legal";
+  title?: string;
+  children: React.ReactNode;
+}): React.ReactElement {
+  return <Encadre titre={title}>{children}</Encadre>;
+}
