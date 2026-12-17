@@ -25,3 +25,9 @@
 - Sous-titre du formulaire provisoire affiché au-dessus des champs, en taille normale.
 - Page provisoire en `noindex` ; retrait possible depuis l'espace ; cache de la carte expiré au retrait.
 - Avenant v2 : écran de notes à 280 caractères, effacement des notes, retrait des coordonnées et notes en fin de contrat.
+
+## Droit d'accès sur les demandes de contact (fiche H3, interrupteur `equipe.acces_demandes_contact`, éteint)
+
+- Écran `ma-page/demandes-contact` de l'espace : liste des demandes reçues par la page, export JSON (`/export`, sans note interne, SIREN ni empreinte), demande d'effacement.
+- Effacement = **mise à l'écart** par `ecarterPourDemandeEffacement` (opposition, marque « plus aucun envoi », preuve au journal, alerte critique à Axion-IA.com, échéance d'un mois). **Aucune suppression.** Effet à connaître : la marque coupe aussi les e-mails de service (relevés) tant qu'Axion-IA.com n'a pas tranché.
+- Aucune migration. Interrupteur éteint : écran, export et action répondent par une page neutre.

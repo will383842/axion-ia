@@ -228,6 +228,17 @@ describe("retour à la photo précédente", () => {
 });
 
 describe("retrait par la personne", () => {
+  it("RGPD : le retrait aboutit même interrupteur éteint (il n'en dépend jamais)", async () => {
+    await deposer();
+    allumer(m.faux.etat, false, false);
+    viderCacheInterrupteursEquipe();
+    const r = await retirerPhotoParLaPersonne({ dossier: DOSSIER });
+    expect(r.etat).toBe("retiree_par_moi");
+    expect(r.message).toBe(TEXTES_PHOTO.retrait);
+    expect(m.faux.etat.members[0]!["photoUrl256"]).toBeNull();
+    expect(m.faux.etat.members[0]).toMatchObject({ photoKind: "avatar", photoEtat: "aucune" });
+  });
+
   it("initiales à la place, accord retiré, fichiers à l'écart, aucune suppression, pas de Telegram", async () => {
     await deposer();
     const jeton = jetonCourant(m.faux.etat)!;
