@@ -296,7 +296,7 @@ export function AppelFinal2027({ depuis }: { depuis: string }) {
       <div className="bl-act">
         <BoutonAppel depuis={depuis} micro />
         <Link className="bl-lien" href="/fr/journee-ia" prefetch={false}>
-          Découvrir la Journée IA
+          Voir la Journée IA
         </Link>
       </div>
     </Section>

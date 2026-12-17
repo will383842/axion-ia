@@ -43,7 +43,7 @@ const FAQ_COMMUNE_RUBRIQUE = (sujet: string) =>
     },
     {
       q: "Comment passer de la lecture à l’action ?",
-      r: "Réservez un échange avec Axion-IA.com, en visio ou par téléphone : il est gratuit et sans engagement. Vous y exposez votre situation, et nous vous disons s’il y a quelque chose à faire.",
+      r: "Réservez un appel : un échange, en visio ou par téléphone, gratuit et sans engagement. Vous y exposez votre situation, et nous vous disons s’il y a quelque chose à faire.",
     },
   ] as const;
 
@@ -119,7 +119,7 @@ export const RUBRIQUES_BLOG_2027: ReadonlyArray<RubriqueBlog2027> = [
   {
     slug: "blog-coaching-1-to-1",
     libelle: "Coaching IA",
-    appui: "Un accompagnement à votre rythme.",
+    appui: "Un expert, en tête-à-tête, sur vos vraies tâches.",
     teinte: "safran",
     prestation: { href: "/un-a-un", libelle: "Voir la prestation" },
     h1: { avant: "Coaching ", accent: "IA", apres: " : les articles" },
@@ -183,7 +183,7 @@ export const HUB_BLOG_2027 = {
     },
     {
       q: "Comment passer de la lecture à l’action ?",
-      r: "Réservez un échange avec Axion-IA.com, en visio ou par téléphone : il est gratuit et sans engagement. Vous y exposez votre situation, et nous vous disons s’il y a quelque chose à faire. Pour approfondir un sujet, le guide IA et le glossaire complètent les articles.",
+      r: "Réservez un appel : un échange, en visio ou par téléphone, gratuit et sans engagement. Vous y exposez votre situation, et nous vous disons s’il y a quelque chose à faire. Pour approfondir un sujet, le guide IA et le glossaire complètent les articles.",
     },
   ],
   allerPlusLoin: [

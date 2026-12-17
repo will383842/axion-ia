@@ -1076,7 +1076,7 @@ export default async function BlogArticle({ params }: Props) {
         }
         cta={
           <Cta href={CHEMIN_JOURNEE_IA} size="lg">
-            {isFr ? "Découvrir la Journée IA" : "Discover the AI Day"} →
+            {isFr ? "Voir la Journée IA" : "See the AI Day"} →
           </Cta>
         }
         tone="dark"
