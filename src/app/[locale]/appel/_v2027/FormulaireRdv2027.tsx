@@ -2,7 +2,7 @@
  * Écran 2 v2027 : le formulaire de coordonnées. Composant SERVEUR, aucun JavaScript, HTML natif.
  *
  * ⚠️ MÊME CONTRAT SERVEUR que l'ancien formulaire (`reserver/actions.ts` inchangée) : mêmes noms de champs (`CHAMPS`),
- * même leurre (`CHAMP_LEURRE`), même POST-redirect-GET. Les trois champs du contrat #3893 (`entreprise`, `un_mot`,
+ * même leurre (`CHAMP_LEURRE`), même POST-redirect-GET. Les trois champs du contrat de la PR 3893 (`entreprise`, `un_mot`,
  * `porte`) sont FACULTATIFS côté serveur : le formulaire rend `entreprise` obligatoire (décision de Williams, 16/12) et
  * `un_mot` facultatif ; le serveur les valide mais NE LES STOCKE PAS encore (migration en attente) : tant que le stockage
  * n'est pas en ligne, ce formulaire ne doit pas être basculé (voir la PR).
@@ -117,7 +117,7 @@ export function FormulaireRdv2027({
   // (le serveur l'ignore), et la maquette n'en montre aucune. Une question obligatoire est toujours rendue.
   const questionsPosees = questions.filter((q) => q.requise);
 
-  // Pas de `noValidate`, et c'est voulu : le serveur ne rend `entreprise` obligatoire nulle part (contrat #3893 : champ
+  // Pas de `noValidate`, et c'est voulu : le serveur ne rend `entreprise` obligatoire nulle part (contrat de la PR 3893 : champ
   // FACULTATIF pendant la transition), donc seul l'attribut `required` du navigateur applique la décision de Williams du
   // 16/12 (« entreprise obligatoire »). Tous les champs `required` sont visibles : aucune impasse.
   return (
