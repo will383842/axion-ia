@@ -32,7 +32,15 @@ import { prisma } from "@/lib/prisma";
 import { decryptPii, encryptPii } from "@/lib/pii-crypto";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { normaliserTelephone } from "@/lib/telephone";
-import type { StatutPresentation } from "../../../prisma/generated/client";
+import type { Prisma, StatutPresentation } from "../../../prisma/generated/client";
+import {
+  apresDateCroissante,
+  apresDateDecroissante,
+  cleDecroissante,
+  demanderPageConsole,
+  secretCurseurConsole,
+} from "@/lib/admin/curseur-console";
+import { construirePage, type PageCurseur, type RequetePage } from "@/lib/admin/liste-curseur";
 
 import { lireEtablissementParSiret } from "./annuaire";
 import { constaterRegistre, enregistrerConstat, type EtatRegistre } from "./registre-presentation";
@@ -573,6 +581,10 @@ export function estATraiter(p: {
   return p.statut === "reservee" && p.contactEnvoyeAt === null;
 }
 
+type LignePresentation = Prisma.PresentationEntrepriseGetPayload<{
+  include: { apporteur: { select: { prenom: true; nom: true } } };
+}>;
+
 function filtreOnglet(onglet: OngletPresentations) {
   switch (onglet) {
     case "a-traiter":
@@ -589,13 +601,43 @@ function filtreOnglet(onglet: OngletPresentations) {
   }
 }
 
-export async function lirePresentations(onglet: OngletPresentations): Promise<PresentationVue[]> {
-  const lignes = await prisma.presentationEntreprise.findMany({
-    where: filtreOnglet(onglet),
-    orderBy: { recueAt: onglet === "a-traiter" ? "asc" : "desc" },
-    take: 300,
+/**
+ * Une page de présentations (IMP-20a) : curseur sur `(recueAt, id)`, au plus 100 lignes, et la page dit
+ * s'il y a une suite. Fin du plafond silencieux de 300 lignes.
+ * « À traiter » : plus ancienne d'abord ; les autres onglets : plus récente d'abord.
+ */
+export async function lirePresentationsPage(
+  onglet: OngletPresentations,
+  requete: RequetePage,
+): Promise<PageCurseur<PresentationVue>> {
+  const croissant = onglet === "a-traiter";
+  const apres = croissant
+    ? apresDateCroissante("recueAt", requete.apres)
+    : apresDateDecroissante("recueAt", requete.apres);
+  const filtre = filtreOnglet(onglet);
+  const lues = await prisma.presentationEntreprise.findMany({
+    where: apres ? { AND: [filtre, { OR: apres }] } : filtre,
+    orderBy: [{ recueAt: croissant ? "asc" : "desc" }, { id: "asc" }],
+    take: requete.take,
     include: { apporteur: { select: { prenom: true, nom: true } } },
   });
+  const secret = secretCurseurConsole();
+  const page = construirePage(
+    lues,
+    requete,
+    (l) => (croissant ? { cle: l.recueAt.getTime(), id: l.id } : cleDecroissante(l.recueAt, l.id)),
+    secret,
+  );
+  return { ...page, lignes: await vuesPresentations(page.lignes) };
+}
+
+/** Compatibilité : la première page seulement. */
+export async function lirePresentations(onglet: OngletPresentations): Promise<PresentationVue[]> {
+  const { requete } = demanderPageConsole(undefined);
+  return (await lirePresentationsPage(onglet, requete)).lignes;
+}
+
+async function vuesPresentations(lignes: LignePresentation[]): Promise<PresentationVue[]> {
   const rebonds = await idsPriseDeContactRebondie(
     lignes.filter((p) => p.statut === "reservee" && p.contactEnvoyeAt).map((p) => p.id),
   );

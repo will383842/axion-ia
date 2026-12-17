@@ -517,3 +517,104 @@ describe("Accueil V10 : vue administrateur (lecture seule)", () => {
     expect(html).not.toContain("Une entreprise a écrit");
   });
 });
+
+// IMP-11 : « Prime du mois » sur l'Accueil aguerri. Le montant vient de la règle publiée ; sans l'interrupteur
+// `APPORTEUR_CHALLENGES_ESPACE_ENABLED`, aucun montant de challenge ni de cooptation n'apparaît.
+describe("Accueil V10 : « Prime du mois » derrière son interrupteur (IMP-11)", () => {
+  const CHALLENGE = {
+    id: "ch-1",
+    titre: "Prime du mois",
+    produit: "journee-ia",
+    seuil: 2,
+    primeHtCents: 12300,
+    debutLe: "2026-12-01",
+    finLe: "2026-12-31",
+    paiementJusquAu: null,
+    affiche: null,
+  };
+  /** Un montant « en euros » écrit en chiffres ou en lettres dans le texte rendu. */
+  const MONTANT = /\d[\d\s\u202f\u00a0]*(?:€|euros?)/i;
+  beforeEach(() => {
+    process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
+    h.encart = CHALLENGE;
+  });
+
+  it("interrupteur absent : aucune trace de la prime, aucun montant de challenge", async () => {
+    const html = principal(await rendre());
+    expect(html).toContain("data-accueil-v10");
+    expect(html).not.toContain("data-prime-du-mois");
+    expect(texte(html)).not.toMatch(/Prime du mois|prime de|règlement/i);
+    expect(html).not.toMatch(/\/challenge/);
+  });
+
+  it("interrupteur différent de « true » exactement : éteint", async () => {
+    for (const v of ["TRUE", "1", " true ", "false", ""]) {
+      process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED = v;
+      expect(await rendre()).not.toContain("data-prime-du-mois");
+    }
+  });
+
+  it("allumé : la règle publiée et le lien vers son règlement, sous la base de l'apporteur", async () => {
+    process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED = "true";
+    const html = principal(await rendre());
+    expect(html).toContain("data-prime-du-mois");
+    const t = texte(html);
+    expect(t).toContain("Prime du mois");
+    expect(t).toMatch(/Une prime de .* HT est versée/);
+    expect(t).toContain("Rien n'est attendu de vous");
+    expect(html).toContain(`href="${BASE}/challenge/reglement/ch-1"`);
+  });
+
+  it("allumé : le montant affiché suit la source (aucun montant en dur)", async () => {
+    process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED = "true";
+    const avant = texte(principal(await rendre()));
+    h.encart = { ...CHALLENGE, primeHtCents: 45600 };
+    const apres = texte(principal(await rendre()));
+    expect(avant).not.toEqual(apres);
+  });
+
+  it("allumé sans challenge publié : rien", async () => {
+    process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED = "true";
+    h.encart = null;
+    expect(await rendre()).not.toContain("data-prime-du-mois");
+  });
+
+  it("premier jour : rien, même allumé", async () => {
+    process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED = "true";
+    h.declarations = [];
+    const html = await rendre();
+    expect(html).not.toContain("data-prime-du-mois");
+    expect(texte(principal(html))).not.toMatch(MONTANT);
+  });
+
+  it("jamais de cooptation : ni carte « Présenter un contact », ni montant, même tout allumé", async () => {
+    process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED = "true";
+    process.env.APPORTEUR_CHALLENGES_PRIMES_ENABLED = "true";
+    process.env.APPORTEUR_CHALLENGES_ANNONCE_ENABLED = "true";
+    try {
+      const t = texte(principal(await rendre()));
+      expect(t).not.toMatch(
+        /Présenter un contact|présentée|pour la personne|cooptation|1er février|1ᵉʳ février/i,
+      );
+      expect(t).not.toMatch(/Annonc|À venir/i);
+    } finally {
+      delete process.env.APPORTEUR_CHALLENGES_PRIMES_ENABLED;
+      delete process.env.APPORTEUR_CHALLENGES_ANNONCE_ENABLED;
+    }
+  });
+
+  it("vue administrateur, allumé : même texte, lien du règlement inerte, aucun jeton", async () => {
+    process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED = "true";
+    const base = "/fr/admin/apporteurs/" + ID + "/espace";
+    const html = renderToStaticMarkup(
+      await VueAccueilV10({
+        dossier: SIGNE as never,
+        contexte: { mode: "console", id: ID, base },
+      }),
+    );
+    expect(html).toContain("data-prime-du-mois");
+    expect(html).not.toContain("/challenge/reglement");
+    expect(html).not.toContain("jeton");
+    expect(texte(html)).toContain("Lire le règlement");
+  });
+});

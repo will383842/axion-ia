@@ -50,6 +50,7 @@ import {
 } from "@/content/journee-ia-commun";
 import { JOURNEE_IA_TIER } from "@/content/pricing";
 import { buildProductMetadata } from "@/lib/seo";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 import { CarteDesGains } from "./_composants/CarteDesGains";
 import {
@@ -78,6 +79,11 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle("journee-ia", locale)) {
+    const { metaJourneeIa2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("journee-ia", await metaJourneeIa2027());
+  }
   return buildProductMetadata({
     locale,
     path: PATH,
@@ -281,6 +287,12 @@ export default async function JourneeIaPage({ params }: Props) {
   if (!hasLocale(routing.locales, locale)) notFound();
   if (locale !== "fr") permanentRedirect("/fr/journee-ia");
   setRequestLocale(locale);
+
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
+  if (await pageNouvelle("journee-ia", locale)) {
+    const { CorpsJourneeIA2027 } = await import("./_v2027/Corps");
+    return <CorpsJourneeIA2027 />;
+  }
 
   const { accroche, pourQui, deroule, recevez, calcul, prix, aiAct, qui, faq, rendezVous } =
     CONTENU;

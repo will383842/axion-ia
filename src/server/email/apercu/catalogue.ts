@@ -695,6 +695,62 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     // le fichier de l'émetteur par E4b.
     source: "features/apporteurs-reseau/envois.ts",
   },
+  "garde-collaborateur-arrivee": {
+    categorie: "recrutement",
+    quand:
+      "Une entreprise écrit depuis la page d'un collaborateur : demande gardée pour lui jusqu'à l'heure limite — interrupteur equipe.garde_demandes éteint, rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: "server/equipe/demandes/emails-garde.ts",
+  },
+  "garde-collaborateur-rappel": {
+    categorie: "recrutement",
+    quand:
+      "Une heure avant l'heure limite, sans clic — interrupteur equipe.garde_demandes éteint, rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: "server/equipe/demandes/emails-garde.ts",
+  },
+  "garde-collaborateur-reprise": {
+    categorie: "recrutement",
+    quand:
+      "Heure limite passée sans clic : Axion-IA.com prend le relais — interrupteur equipe.garde_demandes éteint, rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: "server/equipe/demandes/emails-garde.ts",
+  },
+  "garde-collaborateur-creneau": {
+    categorie: "recrutement",
+    quand:
+      "Le client a choisi un moment de rappel sur sa page — interrupteur equipe.garde_temoin_client éteint, rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: "server/equipe/demandes/emails-garde.ts",
+  },
+  "garde-collaborateur-derogation": {
+    categorie: "recrutement",
+    quand:
+      "Dérogation de la Société : l'entreprise lui est de nouveau réservée — interrupteur equipe.garde_demandes éteint, rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: "server/equipe/demandes/emails-garde.ts",
+  },
+  "garde-collaborateur-annulee": {
+    categorie: "recrutement",
+    quand:
+      "Réservation annulée après une déclaration inexacte (article d'avenant à fixer avec l'avocat) — interrupteur equipe.garde_demandes éteint, rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: "server/equipe/demandes/emails-garde.ts",
+  },
+  "garde-client-temoin": {
+    categorie: "recrutement",
+    quand:
+      "Après « Je l'ai eu » : le client reçoit le témoin — interrupteur equipe.garde_temoin_client éteint, rien ne part",
+    destinataire: "le client",
+    source: "server/equipe/demandes/emails-garde.ts",
+  },
+  "garde-client-message": {
+    categorie: "recrutement",
+    quand:
+      "Après « Message laissé » : le client choisit un moment de rappel — interrupteur equipe.garde_temoin_client éteint, rien ne part",
+    destinataire: "le client",
+    source: "server/equipe/demandes/emails-garde.ts",
+  },
   "entreprise-demande-page-relance": {
     categorie: "commerce",
     quand:

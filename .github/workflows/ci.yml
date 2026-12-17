@@ -271,6 +271,9 @@ jobs:
     outputs:
       lourd: ${{ steps.calc.outputs.lourd }}
       e2e: ${{ steps.calc.outputs.e2e }}
+      pages_seulement: ${{ steps.calc.outputs.pages_seulement }}
+      matrice: ${{ steps.calc.outputs.matrice }}
+      tranches: ${{ steps.calc.outputs.tranches }}
     steps:
       # `pull_request` extrait par défaut le commit de FUSION (base + tête) : deux
       # parents suffisent à lire ce que la PR ajoute à la base, sans historique complet.
@@ -284,8 +287,14 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -u
+          # Matrice de Gate B : COMPLÈTE par défaut (six tranches). Seul le mode « pages » la réduit.
+          MATRICE_COMPLETE=$(jq -c '.complet' scripts/ci/gate-b-matrice.json)
+          TRANCHES_COMPLETES=$(jq -r '[.complet[].tranche] | map(tostring) | join(" ")' scripts/ci/gate-b-matrice.json)
           tout() {
-            { echo "lourd=true"; echo "e2e=true"; } >> "$GITHUB_OUTPUT"
+            {
+              echo "lourd=true"; echo "e2e=true"; echo "pages_seulement=false"
+              echo "matrice=${MATRICE_COMPLETE}"; echo "tranches=${TRANCHES_COMPLETES}"
+            } >> "$GITHUB_OUTPUT"
             echo "Portée : TOUT (${1:-doute})"
             exit 0
           }
@@ -300,7 +309,10 @@ jobs:
           docs='^(\.pr|_SESSIONS|_SUIVI|_PLANS)/|^(CHANGELOG|SESSION_LOG|CONTRIBUTING)\.md$'
           code=$(printf '%s\n' "${files}" | grep -Ev "${docs}" || true)
           if [ -z "${code}" ]; then
-            { echo "lourd=false"; echo "e2e=false"; } >> "$GITHUB_OUTPUT"
+            {
+              echo "lourd=false"; echo "e2e=false"; echo "pages_seulement=false"
+              echo "matrice=${MATRICE_COMPLETE}"; echo "tranches=${TRANCHES_COMPLETES}"
+            } >> "$GITHUB_OUTPUT"
             echo "Portée : documents de suivi seulement -> couverture et Gate B non requises."
             exit 0
           fi
@@ -308,10 +320,49 @@ jobs:
           # 2. Tests UNITAIRES seulement : la couverture tourne, pas l'E2E.
           hors_unit=$(printf '%s\n' "${code}" | grep -Ev '^(tests/unit/|(src|scripts|prisma)/(.*/)?__tests__/).*\.(spec|test)\.tsx?$' || true)
           if [ -z "${hors_unit}" ]; then
-            echo "e2e=false" >> "$GITHUB_OUTPUT"
+            { echo "e2e=false"; echo "pages_seulement=false"; echo "matrice=${MATRICE_COMPLETE}"; echo "tranches=${TRANCHES_COMPLETES}"; } >> "$GITHUB_OUTPUT"
             echo "Portée : tests unitaires seulement -> couverture oui, Gate B non requise."
+            exit 0
+          fi
+          echo "e2e=true" >> "$GITHUB_OUTPUT"
+          # 3. PAGES SEULEMENT (contrôle allégé, 2026-12-17). LISTE BLANCHE : un seul fichier
+          #    hors liste (ou au contenu serveur) => CI complète. Lu en `-z` (noms avec saut de
+          #    ligne), `--no-renames` (ancien ET nouveau chemin), suppressions comprises.
+          #    Tout doute => `tout`. Voir tests/unit/ci/portee-ne-saute-jamais-du-code.spec.ts.
+          pages=true
+          blanche='^(src/app/\[locale\]/(\(public\)/)?([]A-Za-z0-9_.[()-]+/)*(page|layout)\.tsx|src/components/[A-Za-z0-9_./-]+\.tsx?|src/content/refonte/[A-Za-z0-9_./-]+\.(ts|tsx|json)|src/content/[A-Za-z0-9_./-]+\.(md|mdx)|src/lib/refonte/[A-Za-z0-9_./-]+\.tsx?|messages/(fr|en)\.json|tests/e2e/refonte/[A-Za-z0-9_./-]+\.ts|public/images/[A-Za-z0-9_./-]+\.(webp|avif|png|jpg|jpeg|svg))$'
+          interdit='(\(admin\)|apporteur|portail|espace-|/api/|^src/app/\[locale\]/layout\.tsx$|^src/app/layout\.tsx$|^src/content/pricing\.ts$|/(admin|espace|forms?|booking|qualiopi|paiement|payment|auth|login|checkout|stripe|recrutement|candidature|completer-ma-candidature|dossier-en-ligne|score-ia-pme|barometre-questionnaire|questionnaire-[a-z0-9-]+|demande-devis|contact|reclamations|mes-donnees|mes-ressources|desabonnement|vivier-opposition|verifier-attestation|confirmation|appel|chatbot|diagnostic|simulateur)(/|-|\.))'
+          : > /tmp/pages-fichiers
+          git -c core.quotepath=off diff --no-renames --name-only -z 'HEAD^1' HEAD > /tmp/pages-fichiers || pages=false
+          nb=0
+          while IFS= read -r -d '' f; do
+            nb=$((nb + 1))
+            printf '%s' "$f" | grep -Eq "${blanche}" || { pages=false; echo "hors liste blanche : $f"; break; }
+            printf '%s' "$f" | grep -Eq "${interdit}" && { pages=false; echo "chemin interdit : $f"; break; }
+            case "$f" in *$'\n'*|*..*) pages=false; echo "nom suspect : $f"; break;; esac
+            [ -L "$f" ] && { pages=false; echo "lien symbolique : $f"; break; }
+            # Contenu serveur dans un fichier « de page » => complet.
+            if [ -f "$f" ] && grep -Eq "[\"']use server[\"']|server-only|(@/|\.\./)(server/|lib/(prisma|redis))|@/lib/(prisma|redis|auth|stripe|env|email|forms|consents|gdpr|magic-token|iban|invoice|docuseal|turnstile)|@/env[\"']|next/(headers|server)|/actions[\"']|process\.env" "$f"; then
+              pages=false; echo "code serveur dans : $f"; break
+            fi
+            # Composant ou contenu importé par la console, l'espace apporteur/formateur ou le serveur => complet.
+            case "$f" in
+              src/components/*|src/content/*|src/lib/refonte/*)
+                s=${f#src/}; s=${s%.*}
+                if git grep -qE "@/${s}([\"'/]|$)" -- 'src/app/[locale]/(admin)' src/app/apporteur src/app/formateur src/components/admin src/server src/app/api; then
+                  pages=false; echo "importé par du code protégé : $f"; break
+                fi;;
+            esac
+          done < /tmp/pages-fichiers
+          [ "$nb" -gt 0 ] || pages=false
+          echo "pages_seulement=${pages}" >> "$GITHUB_OUTPUT"
+          if [ "${pages}" = "true" ]; then
+            echo "matrice=$(jq -c '.pages' scripts/ci/gate-b-matrice.json)" >> "$GITHUB_OUTPUT"
+            echo "tranches=$(jq -r '[.pages[].tranche] | map(tostring) | join(" ")' scripts/ci/gate-b-matrice.json)" >> "$GITHUB_OUTPUT"
+            echo "Portée : PAGES SEULEMENT -> contrôle allégé (tests ciblés, E2E refonte + axe, pas de couverture globale ni de Gate D)."
           else
-            echo "e2e=true" >> "$GITHUB_OUTPUT"
+            echo "matrice=${MATRICE_COMPLETE}" >> "$GITHUB_OUTPUT"
+            echo "tranches=${TRANCHES_COMPLETES}" >> "$GITHUB_OUTPUT"
             echo "Portée : code -> tout tourne."
           fi
 
@@ -704,6 +755,7 @@ jobs:
     # (`portee.lourd == 'false'`, job `portee`) : le verdict ci-dessous rend alors vert.
     if: >-
       github.event_name != 'push' && needs.portee.outputs.lourd != 'false' &&
+      needs.portee.outputs.pages_seulement != 'true' &&
       (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     strategy:
       # Un morceau rouge n'annule pas les autres : une PR cassée rend TOUS ses
@@ -747,9 +799,57 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
+  # ═══════════════════════════════════════════════════════════════════
+  # CONTRÔLE ALLÉGÉ (2026-12-17) : PR « pages seulement » (`portee.pages_seulement == 'true'`).
+  # Remplace les quatre morceaux de couverture : lance les tests unitaires LIÉS aux fichiers
+  # touchés (imports) + tests/unit/ci + tests qui lisent des fichiers ; si le script répond
+  # « tout », la suite entière tourne, sans couverture. Le verdict « Gate A · couverture »
+  # exige son succès en mode pages.
+  # ═══════════════════════════════════════════════════════════════════
+  tests-cibles:
+    name: Tests unitaires ciblés (PR pages)
+    needs: portee
+    if: >-
+      github.event_name == 'pull_request' && github.event.pull_request.draft == false &&
+      needs.portee.outputs.pages_seulement == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+      - uses: pnpm/action-setup@v5
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Generate Prisma client
+        run: pnpm prisma:generate
+      - name: Liste des tests liés
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: node scripts/ci/tests-cibles-ombre.mjs lister
+      - name: Vitest sur la liste (ou la suite entière si le script répond « tout »)
+        run: |
+          set -eu
+          decision=$(jq -r '.decision' ombre/liste.json)
+          if [ "${decision}" = "ciblés" ] && [ "$(jq '.liste | length' ombre/liste.json)" -gt 0 ]; then
+            jq -r '.liste[]' ombre/liste.json > /tmp/liste-tests.txt
+            echo "Tests ciblés : $(wc -l < /tmp/liste-tests.txt) fichiers"
+            xargs -a /tmp/liste-tests.txt pnpm exec vitest run --reporter=default
+          else
+            echo "Décision « ${decision} » : suite entière, sans couverture."
+            pnpm exec vitest run --reporter=default
+          fi
+
   gate-a-couverture:
     name: Gate A · couverture
-    needs: [portee, gate-a-couverture-morceau]
+    needs: [portee, gate-a-couverture-morceau, tests-cibles]
     # `always()` : ce job doit TOUJOURS rendre un verdict sous le nom exigé.
     # Sans lui, un morceau rouge le ferait `skipped` — et un contexte exigé
     # sauté n'est pas un contexte rouge. La première étape transforme tout
@@ -769,8 +869,21 @@ jobs:
       - name: Documents de suivi seulement — couverture non requise
         if: needs.portee.outputs.lourd == 'false'
         run: 'echo "Portée = documents de suivi seulement (job portee), couverture non requise."'
+      # CONTRÔLE ALLÉGÉ (2026-12-17) : PR « pages seulement » -> les quatre morceaux n'ont pas
+      # tourné ; le verdict exige le succès de `tests-cibles` (jamais `skipped`, jamais vert par défaut).
+      # `pages_seulement` vide ou 'false' = chemin complet ci-dessous.
+      - name: Pages seulement — tests ciblés réussis
+        if: needs.portee.outputs.pages_seulement == 'true'
+        env:
+          RESULTAT: ${{ needs.tests-cibles.result }}
+        run: |
+          if [ "${RESULTAT}" != "success" ]; then
+            echo "::error::Tests ciblés (PR pages) : « ${RESULTAT} » (attendu : success). Gate A · couverture ne peut pas être verte."
+            exit 1
+          fi
+          echo "Pages seulement : tests ciblés verts, couverture globale non requise."
       - name: Les quatre morceaux ont réussi
-        if: needs.portee.outputs.lourd != 'false'
+        if: needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true'
         env:
           RESULTAT: ${{ needs.gate-a-couverture-morceau.result }}
         run: |
@@ -778,28 +891,28 @@ jobs:
             echo "::error::Morceaux de la suite Vitest : « ${RESULTAT} » (attendu : success). Gate A · couverture ne peut pas être verte."
             exit 1
           fi
-      - if: needs.portee.outputs.lourd != 'false'
+      - if: needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true'
         uses: actions/checkout@v6
-      - if: needs.portee.outputs.lourd != 'false'
+      - if: needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true'
         uses: pnpm/action-setup@v5
         with:
           version: ${{ env.PNPM_VERSION }}
-      - if: needs.portee.outputs.lourd != 'false'
+      - if: needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true'
         uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
-      - if: needs.portee.outputs.lourd != 'false'
+      - if: needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true'
         run: pnpm install --frozen-lockfile
       - name: Download blob reports
-        if: needs.portee.outputs.lourd != 'false'
+        if: needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true'
         uses: actions/download-artifact@v8
         with:
           pattern: rapport-blob-${{ github.run_id }}-*
           path: rapports-blob/
           merge-multiple: true
       - name: Exactement quatre rapports, un par morceau
-        if: needs.portee.outputs.lourd != 'false'
+        if: needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true'
         run: |
           ls -la rapports-blob/
           for s in 1 2 3 4; do
@@ -817,10 +930,10 @@ jobs:
       # applique les seuils de `coverage.thresholds` (vitest.config.ts, non
       # surchargés ici) à la couverture fusionnée de TOUTE la suite.
       - name: Vitest (fusion des morceaux + seuils de couverture)
-        if: needs.portee.outputs.lourd != 'false'
+        if: needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true'
         run: pnpm exec vitest run --merge-reports=rapports-blob --coverage
       - name: Upload coverage report
-        if: always() && needs.portee.outputs.lourd != 'false'
+        if: always() && needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true'
         uses: actions/upload-artifact@v7
         with:
           name: coverage-${{ github.run_id }}
@@ -1221,7 +1334,7 @@ jobs:
           retention-days: 3
 
   gate-b:
-    name: Gate B · tranche ${{ matrix.tranche }}/6
+    name: Gate B · tranche ${{ matrix.tranche }} (${{ matrix.total }} en tout)
     # `merge_group` doit figurer ici : en file de fusion, un job SKIPPÉ sur un
     # contexte EXIGÉ n'est pas un job vert — la file resterait bloquée dessus.
     # 🔴 2026-09-12 — `workflow_dispatch` AJOUTÉ, ET C'EST UN DÉFAUT MESURÉ.
@@ -1277,13 +1390,10 @@ jobs:
         #   3 : tout le reste hors apporteurs-ui/                 6 : le reste d'apporteurs-ui/
         # Gardes : `tests/unit/ci/chaque-spec-e2e-dans-une-tranche.spec.ts`. Ajouter ou retirer une
         # tranche, c'est aussi la liste attendue par « Gate B · per-PR » et le `/6` du nom du job.
-        include:
-          - { tranche: 1, filtre: 'tests/e2e/(flows/|equipe-|qualiopi/(?!public-routes\.spec))' }
-          - { tranche: 2, filtre: 'tests/e2e/qualiopi/public-routes\.spec' }
-          - { tranche: 3, filtre: "tests/e2e/(?!flows/|equipe-|qualiopi/|apporteurs-ui/)" }
-          - { tranche: 4, filtre: "tests/e2e/apporteurs-ui/17-" }
-          - { tranche: 5, filtre: "tests/e2e/apporteurs-ui/(12|15|16|18)-" }
-          - { tranche: 6, filtre: "tests/e2e/apporteurs-ui/(?!(12|15|16|17|18)-)" }
+        # 2026-12-17 — la liste vient de `scripts/ci/gate-b-matrice.json` (clé `complet` : les six tranches
+        # ci-dessus ; clé `pages` : tranches 2 et 7, PR « pages seulement » seulement), lue et publiée par le
+        # job `portee`. Sortie vide ou illisible = `fromJSON` échoue = Gate B rouge, jamais plus légère.
+        include: ${{ fromJSON(needs.portee.outputs.matrice) }}
     # 🔴 BASE DE DONNÉES E2E (2026-08-21) — LE HARNAIS DOIT AVOIR UNE BASE.
     #
     # Quatre specs Playwright (`a11y-admin`, `admin-nav-clic`, `admin-booking-flow`,
@@ -2012,16 +2122,26 @@ jobs:
           pattern: preuve-gate-b-${{ github.run_id }}-*
           path: preuves/
           merge-multiple: true
-      - name: Chacune des six tranches a joué sa suite
+      - name: Chacune des tranches attendues a joué sa suite
         if: github.event_name != 'pull_request' || needs.portee.outputs.e2e != 'false'
+        env:
+          # Liste publiée par `portee`. Elle est recoupée avec des valeurs écrites ICI : un fichier
+          # de données modifié par la PR ne peut pas alléger le verdict.
+          TRANCHES: ${{ needs.portee.outputs.tranches }}
+          PAGES: ${{ needs.portee.outputs.pages_seulement }}
         run: |
-          for t in 1 2 3 4 5 6; do
+          if [ "${PAGES}" = "true" ]; then attendu="2 7"; else attendu="1 2 3 4 5 6"; fi
+          if [ "${TRANCHES}" != "${attendu}" ]; then
+            echo "::error::Tranches annoncées « ${TRANCHES} » ≠ attendues « ${attendu} »."
+            exit 1
+          fi
+          for t in ${attendu}; do
             if [ ! -s "preuves/tranche-${t}" ]; then
               echo "::error::Aucune preuve de passage de la tranche ${t} (absente ou sautée). Gate B · per-PR ne peut pas être verte."
               exit 1
             fi
           done
-          echo "Les six tranches de Gate B ont joué leur suite."
+          echo "Les tranches attendues de Gate B (${attendu}) ont joué leur suite."
 
   gate-c-docker:
     # Boots the production Dockerfile end-to-end against ephemeral Redis +
@@ -2245,6 +2365,11 @@ jobs:
     # FTS raw SQL (`prisma/migrations_fts/`) appliqué après migrate deploy pour
     # détecter aussi les régressions FTS GIN + trgm.
     name: Gate D · Prisma migrate deploy (DB fresh)
+    # CONTRÔLE ALLÉGÉ (2026-12-17) : sauté (= succès pour le contexte exigé) SEULEMENT sur une PR
+    # « pages seulement » (aucun fichier prisma/ ni serveur, cf. `portee`). `!cancelled()` : si `portee`
+    # échoue, la sortie est vide (!= 'true') et Gate D tourne. Push, schedule, merge_group : toujours.
+    needs: portee
+    if: ${{ !cancelled() && needs.portee.outputs.pages_seulement != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -2495,6 +2620,11 @@ jobs:
       # Postgres refusait et la page cassait. Transaction ANNULÉE : rien ne reste.
       - name: Interrupteurs formateurs — allumer et couper (Postgres réel)
         run: pnpm test:integration tests/integration/formateurs-interrupteurs
+      # L6 (2026-12-09) — réservation de dépense de l'équipe SEO : plafond, réservations
+      # concurrentes, libération idempotente, mois Europe/Paris, sur la vraie base.
+      # Exigé par le plan L (§ 3.6) et l'audit argent Opus de #3342. Ne se saute pas.
+      - name: Équipe SEO — réservation de dépense (Postgres réel)
+        run: pnpm test:integration tests/integration/seo-equipe-depenses
 
       # Vidéos du site (W1, ADR 0070) — la migration additive `site_videos_reception`
       # jouée sur le vrai Postgres : unicité du slug, du studio_video_id et du nonce.

@@ -41,6 +41,7 @@ import {
   SITE_URL,
 } from "@/lib/seo";
 
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { BlocAvis } from "@/components/reviews/BlocAvis";
 import { porteeSecteur } from "@/lib/reviews/portees";
 // Mapping slug SERVICE_DEFS (KB) → id de service SSOT (icône + couleur d'accent).
@@ -84,11 +85,25 @@ export function generateStaticParams(): Array<{ secteur: string }> {
   return CLIENT_SECTORS.map((s) => ({ secteur: s.slug }));
 }
 
+/** L'aperçu ne doit jamais casser la page publique : s'il ne peut pas être lu, on sert l'ancienne page. */
+async function nouvelle2027(locale: string): Promise<boolean> {
+  try {
+    return await pageNouvelle("secteur", locale);
+  } catch {
+    return false;
+  }
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, secteur } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const sector = getClientSector(secteur);
   if (!sector) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await nouvelle2027(locale)) {
+    const { metaSecteur } = await import("../_v2027/meta-2027");
+    return avecApercu("secteur", await metaSecteur(sector.slug));
+  }
   const isFr = locale === "fr";
   const title = isFr
     ? (SECTEURS_SEO[sector.slug]?.titreMeta ??
@@ -117,6 +132,11 @@ export default async function SecteurPilier({ params }: Props) {
 
   const sector = getClientSector(secteur);
   if (!sector) notFound();
+  // Refonte 2027 : nouveau corps (serveur seulement, contenu-2027). L'ancien code suit, inchangé.
+  if (await nouvelle2027(locale)) {
+    const { CorpsSecteur2027 } = await import("../_v2027/CorpsSecteur");
+    return <CorpsSecteur2027 slug={sector.slug} />;
+  }
   const slug = sector.slug as ClientSectorSlug;
 
   // Les 5 activités contextualisées par la pain-matrix pour ce secteur.

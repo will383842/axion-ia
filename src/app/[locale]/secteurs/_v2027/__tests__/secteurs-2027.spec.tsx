@@ -1,0 +1,279 @@
+/**
+ * Secteurs v2027 : garde des valeurs interdites, écart avec la source partagée (`CLIENT_SECTORS`), prix et règle lus des
+ * sources, liens sur disque, un seul H1, FAQPage = texte visible, interrupteur, aucun JavaScript client.
+ */
+import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+
+import { lienResolu } from "../../../../../../tests/unit/refonte/outils/liens";
+import {
+  sansCommentaires,
+  textesDe,
+  trouverInterdits,
+} from "../../../../../../tests/unit/refonte/outils/garde-valeurs";
+import { BRAS_DROIT_IA } from "@/content/bras-droit-ia";
+import { REGLE_REMBOURSEMENT } from "@/content/journee-ia-commun";
+import { PREMIER_CONTACT } from "@/content/offre";
+import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
+import { CLIENT_SECTORS } from "@/content/sectors";
+import { REFONTE } from "@/lib/refonte/pages";
+
+import * as contenu from "../contenu-2027";
+import { CorpsActivite2027 } from "../CorpsActivite";
+import { CorpsHub2027 } from "../CorpsHub";
+import { CorpsSecteur2027 } from "../CorpsSecteur";
+import { jsonLdHub, jsonLdSecteur } from "../jsonld-2027";
+
+const DOSSIER = resolve(__dirname, "..");
+const SECTEURS = resolve(DOSSIER, "..");
+const lire = (f: string) => readFileSync(resolve(DOSSIER, f), "utf8");
+const texteDe = (html: string) =>
+  html
+    .replace(/<script[\s\S]*?<\/script>/g, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&#x27;|&#39;/g, "’")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&");
+const texteGarde = (html: string) =>
+  texteDe(html.replace(/<\/(?:p|li|h[1-6]|summary|div|dt|dd|small|span|b)>/g, ". ")).replace(
+    /\s+/g,
+    " ",
+  );
+const norm = (x: string) => x.replace(/\s+/g, "");
+const jsonLd = (html: string): Array<Record<string, unknown>> =>
+  [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].flatMap(
+    (m) => {
+      const o = JSON.parse(m[1]!.replace(/&quot;/g, '"')) as unknown;
+      const g = (o as { "@graph"?: unknown[] })["@graph"];
+      return (g ?? [o]) as Array<Record<string, unknown>>;
+    },
+  );
+const sansPrix = (l: string[]) => l.filter((n) => !n.includes("1 490"));
+const mots = (t: string) => t.trim().split(/\s+/).length;
+const liens = (html: string) =>
+  [...html.matchAll(/href="(\/fr[^"#?]*)(?:[#?][^"]*)?"/g)].map((m) => m[1]!);
+
+const hub = renderToStaticMarkup(<CorpsHub2027 />);
+const fiches = contenu.SECTEURS_2027.map((s) => ({
+  s,
+  html: renderToStaticMarkup(<CorpsSecteur2027 slug={s.slug} />),
+}));
+const activites = contenu.SECTEURS_2027.flatMap((s) =>
+  contenu.ACTIVITES_2027.map((a) => ({
+    s,
+    a,
+    html: renderToStaticMarkup(<CorpsActivite2027 secteur={s.slug} activite={a.slug} />),
+  })),
+);
+const toutes = [
+  { nom: "hub", html: hub },
+  ...fiches.map((f) => ({ nom: f.s.slug, html: f.html })),
+  ...activites.map((x) => ({ nom: `${x.s.slug}/${x.a.slug}`, html: x.html })),
+];
+
+describe("source du texte", () => {
+  it("aucune valeur interdite dans le contenu 2027 (chaîne par chaîne)", () => {
+    const chaines = textesDe([contenu.SECTEURS_2027, contenu.ACTIVITES_2027, contenu.HUB]);
+    expect(chaines.length).toBeGreaterThan(300);
+    for (const c of chaines) expect(trouverInterdits(c), c).toEqual([]);
+  });
+
+  it("aucun prix ni durée écrit en dur dans les sources de _v2027", () => {
+    const fichiers = readdirSync(DOSSIER).filter((f) => /\.(tsx?|ts)$/.test(f));
+    expect(fichiers.length).toBeGreaterThanOrEqual(8);
+    for (const f of fichiers) {
+      const src = sansCommentaires(lire(f));
+      expect(
+        trouverInterdits(src).filter((n) => !/trio/.test(n)),
+        f,
+      ).toEqual([]);
+    }
+  });
+
+  it("écart avec la source partagée : mêmes dix slugs, mêmes libellés, même ordre que CLIENT_SECTORS", () => {
+    expect(contenu.SECTEURS_2027.map((s) => s.slug)).toEqual(CLIENT_SECTORS.map((s) => s.slug));
+    expect(contenu.SECTEURS_2027.map((s) => s.label)).toEqual(CLIENT_SECTORS.map((s) => s.labelFr));
+  });
+
+  it("chaque secteur : cinq tâches variées, trois questions, titre ≤ 52 caractères, photo et crédit", () => {
+    for (const s of contenu.SECTEURS_2027) {
+      expect(s.taches, s.slug).toHaveLength(5);
+      expect(new Set(s.taches.map((t) => t.titre)).size, s.slug).toBe(5);
+      expect(s.faq, s.slug).toHaveLength(3);
+      expect(s.titreMeta.length, s.slug).toBeLessThanOrEqual(52 + " · Axion-IA.com".length);
+      expect(s.titreMeta, s.slug).toMatch(/ · Axion-IA\.com$/);
+      expect(s.alt.length, s.slug).toBeGreaterThan(10);
+      expect(s.credit.href, s.slug).toMatch(/^https:\/\/unsplash\.com\//);
+      for (const t of s.taches) expect(`${t.titre} ${t.avant} ${t.apres}`).not.toMatch(/\d/);
+      for (const t of [96, 640, 1200])
+        expect(
+          existsSync(resolve(SECTEURS, `../../../../public/refonte/secteurs/${s.slug}-${t}.webp`)),
+        ).toBe(true);
+    }
+  });
+
+  it("la réponse directe (« En bref ») tient en 40 mots au plus", () => {
+    for (const s of contenu.SECTEURS_2027) expect(mots(s.reponse), s.slug).toBeLessThanOrEqual(40);
+    expect(mots(contenu.HUB.enBref)).toBeLessThanOrEqual(45);
+  });
+});
+
+describe("pages rendues", () => {
+  it("une seule page de 61 : un seul H1 par page, un H1 par fiche propre au secteur", () => {
+    expect(toutes).toHaveLength(1 + 10 + 50);
+    for (const { nom, html } of toutes) expect(html.match(/<h1[ >]/g), nom).toHaveLength(1);
+    const h1 = fiches.map((f) => f.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)![1]);
+    expect(new Set(h1).size).toBe(10);
+  });
+
+  it("aucune valeur interdite dans le texte rendu (prix lu de pricing.ts exclu)", () => {
+    for (const { nom, html } of toutes)
+      expect(sansPrix(trouverInterdits(texteGarde(html))), nom).toEqual([]);
+  });
+
+  it("le prix et la règle de remboursement sont LUS des sources sur la fiche et sur l'activité", () => {
+    const prix = norm(formatTierPrice(JOURNEE_IA_TIER));
+    for (const { s, html } of [...fiches, ...activites.slice(0, 5)]) {
+      const t = norm(texteDe(html));
+      expect(t, s.slug).toContain(prix);
+      expect(t, s.slug).toContain(norm(REGLE_REMBOURSEMENT.phrase));
+      expect(t, s.slug).toContain(norm(REGLE_REMBOURSEMENT.condition));
+    }
+    expect(texteDe(hub)).not.toContain(prix);
+  });
+
+  it("le Bras droit IA est la ligne validée, sans aucune fonction citée", () => {
+    for (const { s, html } of fiches) {
+      const t = texteDe(html).replace(/\s+/g, " ");
+      expect(t, s.slug).toContain(BRAS_DROIT_IA.ligne);
+    }
+  });
+
+  it("le premier contact est lu de PREMIER_CONTACT, jamais une durée", () => {
+    const attendu = norm(`${PREMIER_CONTACT.charAt(0).toUpperCase()}${PREMIER_CONTACT.slice(1)}.`);
+    for (const { nom, html } of toutes) expect(norm(texteDe(html)), nom).toContain(attendu);
+  });
+
+  it("chaque lien interne existe sur disque (ou est la source d'une redirection) et ne passe pas par /fr/fr", () => {
+    const vus = new Set<string>();
+    for (const { nom, html } of toutes) {
+      for (const l of liens(html)) {
+        expect(l, nom).not.toMatch(/^\/fr\/fr/);
+        const sans = l.replace(/^\/fr/, "") || "/";
+        if (vus.has(sans)) continue;
+        vus.add(sans);
+        expect(lienResolu(sans), `${nom} → ${l}`).toBe(true);
+      }
+    }
+    expect(vus.size).toBeGreaterThan(20);
+  });
+
+  it("une seule adresse d'appel préchargée par page (prefetch désactivé) et aucun lien d'appel sans « depuis »", () => {
+    for (const { nom, html } of toutes) {
+      const appels = [...html.matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]!);
+      expect(appels.length, nom).toBeGreaterThanOrEqual(1);
+      for (const a of appels) expect(a, nom).toMatch(/\?depuis=/);
+    }
+  });
+
+  it("FAQPage = texte visible (hub : 5 questions ; fiche : 3 ; activité : aucune)", () => {
+    const faqHub = jsonLd(hub).filter((n) => n["@type"] === "FAQPage");
+    expect(faqHub).toHaveLength(1);
+    const q = (faqHub[0]!["mainEntity"] as Array<{ name: string }>).map((x) => x.name);
+    expect(q).toHaveLength(5);
+    for (const n of q) expect(texteDe(hub).replace(/\s+/g, " ")).toContain(n);
+    for (const { s, html } of fiches) {
+      const f = jsonLd(html).filter((n) => n["@type"] === "FAQPage");
+      expect(f, s.slug).toHaveLength(1);
+      expect((f[0]!["mainEntity"] as unknown[]).length, s.slug).toBe(3);
+    }
+    for (const { html } of activites)
+      expect(jsonLd(html).some((n) => n["@type"] === "FAQPage")).toBe(false);
+  });
+
+  it("données structurées : hub = CollectionPage + ItemList (10) ; fiche = Service + WebPage + ItemList (5) ; activité = fil seulement ; aucun ImageObject", () => {
+    const types = (html: string) => jsonLd(html).map((n) => n["@type"]);
+    expect(types(hub)).toEqual(
+      expect.arrayContaining(["CollectionPage", "ItemList", "FAQPage", "BreadcrumbList"]),
+    );
+    const liste = jsonLdHub().find((n) => n["@type"] === "ItemList");
+    expect(liste?.["numberOfItems"]).toBe(10);
+    for (const { s, html } of fiches) {
+      expect(types(html), s.slug).toEqual(
+        expect.arrayContaining(["Service", "WebPage", "ItemList", "FAQPage", "BreadcrumbList"]),
+      );
+      expect(JSON.stringify(jsonLdSecteur(s))).not.toContain("ImageObject");
+    }
+    for (const { html } of activites) expect(types(html)).toEqual(["BreadcrumbList"]);
+    for (const { html } of toutes) expect(html).not.toContain("ImageObject");
+  });
+
+  it("fil d'Ariane visible ; photo de fiche avec texte alternatif, dimensions fixes ; rien de déformé", () => {
+    for (const { nom, html } of toutes) expect(html, nom).toContain('class="p27-fil"');
+    for (const { s, html } of fiches) {
+      expect(html, s.slug).toContain(`alt="${s.alt}"`);
+      expect(html, s.slug).toMatch(/width="1200"[^>]*height="750"/);
+      expect(html, s.slug).toContain(s.credit.href.replace(/&/g, "&amp;"));
+    }
+    for (const img of hub.match(/<img[^>]*>/g) ?? []) {
+      expect(img).toMatch(/width="\d+"/);
+      expect(img).toMatch(/height="\d+"/);
+    }
+  });
+
+  it("aucune couleur « menthe », aucune balise main imbriquée (le gabarit en pose une), pas de script dans le corps", () => {
+    for (const { nom, html } of toutes) {
+      expect(html, nom).not.toMatch(/menthe/i);
+      expect(html, nom).not.toContain(`<${"main"}`);
+      expect(
+        html.replace(/<script type="application\/ld\+json"[\s\S]*?<\/script>/g, ""),
+        nom,
+      ).not.toContain("<script");
+      expect(html, nom).toContain('data-refonte="2027"');
+      expect(html, nom).toContain("/refonte/pages/secteurs.css");
+    }
+  });
+});
+
+describe("interrupteur et poids", () => {
+  it("les trois clés de la famille valent « ancienne » sur main", () => {
+    for (const k of ["secteurs", "secteur", "secteur-activite"] as const)
+      expect(REFONTE.pages[k]).toBe("ancienne");
+  });
+
+  it("aucun « use client », aucun import statique de _v2027 dans les pages, nouveau corps chargé à la demande", () => {
+    for (const f of readdirSync(DOSSIER).filter((n) => /\.tsx?$/.test(n)))
+      expect(lire(f), f).not.toMatch(/^["']use client["']/m);
+    const pages = ["page.tsx", "[secteur]/page.tsx", "[secteur]/[activite]/page.tsx"].map((p) =>
+      readFileSync(resolve(SECTEURS, p), "utf8"),
+    );
+    for (const src of pages) {
+      expect(src).not.toMatch(/^import[^\n]*_v2027/m);
+      expect(src).toMatch(/await import\("\.{1,2}(?:\/\.\.)?\/_v2027\//);
+    }
+  });
+
+  it("la feuille de la famille : sous .p27, aucun hex, aucun rgba, texte ≥ 16 px", () => {
+    const css = readFileSync(
+      resolve(SECTEURS, "../../../../public/refonte/pages/secteurs.css"),
+      "utf8",
+    );
+    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    expect(css).not.toMatch(/rgba?\(/);
+    expect(css).not.toMatch(/menthe/i);
+    const sansMedia = css.replace(/@media[^{]*\{/g, "");
+    for (const sel of sansMedia.match(/(^|\})\s*[^{}@/]+(?=\{)/g) ?? [])
+      for (const s of sel.replace(/^\}/, "").split(",")) {
+        const t = s.trim();
+        if (t) expect(t.startsWith(".p27"), t).toBe(true);
+      }
+    // taille mini de chaque `font-size` / `font:` : 1 rem (16 px) ; un `clamp()` est lu par sa borne basse
+    const tailles = [
+      ...css.matchAll(/font(?:-size)?:\s*(?:\d{3}\s+)?(?:clamp\()?([\d.]+)(rem|px)/g),
+    ].map((m) => (m[2] === "rem" ? Number(m[1]) * 16 : Number(m[1])));
+    expect(tailles.length).toBeGreaterThan(20);
+    for (const px of tailles) expect(px).toBeGreaterThanOrEqual(16);
+  });
+});

@@ -264,6 +264,10 @@ const OBJETS_HORS_BORNE: Record<string, string> = {
     "Objets validés mot pour mot par le dirigeant (plan e-mail « après notre échange », 08/12/2026, " +
     "premier envoi et rappels J+3 / J+5) : chacun dit tout de suite de quoi il s'agit, et le début " +
     "(« Merci pour notre échange », « Rappel : votre contrat », « Dernier rappel ») reste lisible tronqué.",
+  "garde-collaborateur-arrivee":
+    "Objet validé mot pour mot par le dirigeant (demandes gardées, lot L5, e-mail n° 1) : il dit l'entreprise " +
+    "et l'heure limite dès le début (« Atelier Démo vous a écrit · gardée pour vous jusqu'à 18 h 00 »), " +
+    "lisible une fois tronqué sur mobile.",
   "candidature-commercial-recap":
     "E-mail INTERNE à l'équipe. Le préfixe « [CANDIDATURE COMMERCIAL] » est une " +
     "étiquette de filtrage de boîte, pas une accroche : il doit rester entier.",

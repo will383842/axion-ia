@@ -60,6 +60,7 @@ import { ouvrirRibAVirerAction } from "@/features/apporteurs-reseau/actions-comm
 import { changementIbanActif } from "@/features/apporteurs-reseau/interrupteur-changement-iban";
 import { enrichirVirements } from "@/features/apporteurs-reseau/virement-compte";
 import { gardePage } from "@/server/auth/garde-page";
+import { cleDeFile } from "@/server/admin/apporteurs-compteurs-a-traiter";
 import { BlocCommissionTest } from "@/components/admin/apporteurs/commissions/BlocCommissionTest";
 import { lirePayesViaTelegram } from "@/features/apporteurs-reseau/paiement-telegram/suivi";
 import { erreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
@@ -202,7 +203,13 @@ export default async function CommissionsApporteursPage({ params, searchParams }
   const comptes = await compterCommissions();
   const v10 = consoleV10Active();
   const ongletDefaut = comptes.a_qualifier > 0 ? "a_qualifier" : "due";
-  const statutLu = v10 ? statutDemande(sp.statut, comptes) : sp.statut;
+  // Lot IMP-17 : `?file=a-qualifier|a-verser` (lien de « À traiter ») ouvre l'onglet de sa file.
+  const FILE_VERS_STATUT: Record<string, string | undefined> = {
+    "a-qualifier": "a_qualifier",
+    "a-verser": "due",
+  };
+  const statutDeFile = FILE_VERS_STATUT[cleDeFile(sp.file) ?? ""];
+  const statutLu = statutDeFile ?? (v10 ? statutDemande(sp.statut, comptes) : sp.statut);
   const onglet = ONGLETS.find((o) => o.cle === statutLu)?.cle ?? ongletDefaut;
   const pages = Math.max(1, Math.ceil(comptes[onglet] / COMMISSIONS_PAR_PAGE));
   const page = Math.min(pages, Math.max(1, Number.parseInt(sp.page ?? "1", 10) || 1));
