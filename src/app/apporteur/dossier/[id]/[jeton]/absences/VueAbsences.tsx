@@ -24,14 +24,28 @@ export function VueAbsences({
   jeton,
   base,
   absences,
+  resultat = null,
 }: {
   id: string;
   jeton: string;
   base: string;
   absences: AbsenceAVenir[];
+  resultat?: "ok" | "invalide" | null;
 }) {
   return (
     <div className="mt-4 space-y-6">
+      {resultat ? (
+        <p
+          role="status"
+          className={`rounded-xl border-2 px-4 py-3 text-[18px] font-bold ${
+            resultat === "ok"
+              ? "border-border bg-sand text-fg"
+              : "border-terracotta-deep text-terracotta-deep bg-white"
+          }`}
+        >
+          {resultat === "ok" ? T.absencesEnregistree : T.absencesInvalide}
+        </p>
+      ) : null}
       <form
         action={formulaireAbsence}
         className="bg-paper border-border grid gap-3 rounded-2xl border p-5"

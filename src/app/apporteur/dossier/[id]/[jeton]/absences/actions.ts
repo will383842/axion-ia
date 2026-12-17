@@ -9,6 +9,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
@@ -48,15 +49,19 @@ async function dossierAutorise(fd: FormData) {
   return dossier;
 }
 
-async function enregistrerAbsenceAction(fd: FormData): Promise<boolean> {
+async function enregistrerAbsenceAction(fd: FormData): Promise<"ok" | "invalide" | "refus"> {
   try {
     const dossier = await dossierAutorise(fd);
-    if (!dossier) return false;
-    const r = await creerIndisponibilite(dossier.id, texte(fd, "debut", 10), texte(fd, "fin", 10));
+    if (!dossier) return "refus";
+    const debut = texte(fd, "debut", 10);
+    const fin = texte(fd, "fin", 10);
+    if (fin < debut) return "invalide";
+    const r = await creerIndisponibilite(dossier.id, debut, fin);
     revalidatePath("/apporteur/dossier/[id]/[jeton]/absences", "page");
-    return r.ok;
+    if (r.ok) return "ok";
+    return r.motif === "champs_invalides" ? "invalide" : "refus";
   } catch {
-    return false;
+    return "refus";
   }
 }
 
@@ -75,7 +80,15 @@ async function annulerAbsenceAction(fd: FormData): Promise<boolean> {
 
 /** Formulaires de la page : sans valeur rendue (la page se recharge). */
 export async function formulaireAbsence(fd: FormData): Promise<void> {
-  await enregistrerAbsenceAction(fd);
+  const r = await enregistrerAbsenceAction(fd);
+  const id = texte(fd, "id", 100);
+  const jeton = texte(fd, "jeton", 100);
+  // Le résultat se lit sur la page rechargée (`?r=`) : un lien faux ne mène nulle part de neuf.
+  if (r !== "refus" && id && jeton) {
+    redirect(
+      `/apporteur/dossier/${encodeURIComponent(id)}/${encodeURIComponent(jeton)}/absences?r=${r}`,
+    );
+  }
 }
 export async function formulaireAnnulerAbsence(fd: FormData): Promise<void> {
   await annulerAbsenceAction(fd);

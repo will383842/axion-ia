@@ -1435,6 +1435,55 @@ describe("isolation A/B : pages de l'espace", () => {
   });
 });
 
+describe("isolation A/B : clic de garde, interrupteur « garde_demandes » ALLUMÉ", () => {
+  const CLE = "equipe.garde_demandes";
+  const demandesDe = (apporteurId: string) =>
+    prisma.teamMemberDemande.findFirstOrThrow({
+      where: { apporteurId },
+      select: { id: true, regime: true, gardeJusquAt: true, rappelPersonneAt: true },
+    });
+
+  it("la demande de B, avec le lien de A : refus, rien ne bouge chez B ; la demande de A passe (témoin)", async () => {
+    const poseIci = !(await prisma.siteSetting.findUnique({ where: { key: CLE } }));
+    if (poseIci) {
+      await prisma.siteSetting.create({
+        data: { key: CLE, value: { actif: true, depuis: "2026-01-01T00:00:00.000Z" } },
+      });
+    }
+    const dA = await demandesDe(A.id);
+    const dB = await demandesDe(B.id);
+    const limite = new Date(Date.now() + 3 * 3_600_000);
+    await prisma.teamMemberDemande.updateMany({
+      where: { id: { in: [dA.id, dB.id] } },
+      data: { regime: "garde_v3", gardeJusquAt: limite },
+    });
+    try {
+      const { formulaireGarde } = await import(`${D}/demandes/garde-actions`);
+      const avantB = await instantane(B.id);
+      const avantLigneB = await demandesDe(B.id);
+
+      await formulaireGarde(
+        formulaire({ id: A.id, jeton: A.jeton, demandeId: dB.id, choix: "joint" }),
+      );
+      expect(await instantane(B.id)).toEqual(avantB);
+      expect(await demandesDe(B.id)).toEqual(avantLigneB);
+      expect((await demandesDe(B.id)).rappelPersonneAt).toBeNull();
+
+      // Témoin : avec SA demande, le clic écrit (sinon la preuve ci-dessus serait creuse).
+      await formulaireGarde(
+        formulaire({ id: A.id, jeton: A.jeton, demandeId: dA.id, choix: "joint" }),
+      );
+      expect((await demandesDe(A.id)).rappelPersonneAt).not.toBeNull();
+    } finally {
+      await prisma.teamMemberDemande.updateMany({
+        where: { id: { in: [dA.id, dB.id] } },
+        data: { regime: dA.regime, gardeJusquAt: null, rappelPersonneAt: null },
+      });
+      if (poseIci) await prisma.siteSetting.delete({ where: { key: CLE } });
+    }
+  });
+});
+
 describe("isolation A/B : layout du journal des connexions", () => {
   async function connexions(
     id: string,
@@ -1851,7 +1900,9 @@ const ACTIONS: Action[] = [
         formulaire({ id: c.id, jeton: c.jeton, debut: "2027-01-04", fin: "2027-01-15" }),
       );
     },
-    attendu: (i) => expect(i).toBe("undefined"),
+    // Succès : l'action renvoie vers la page, qui affiche « Absence enregistrée » (`?r=ok`).
+    attendu: (i) =>
+      expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/absences?r=ok"),
     ecrit: true,
   },
   {

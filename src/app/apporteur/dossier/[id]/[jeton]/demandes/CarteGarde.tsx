@@ -108,7 +108,7 @@ export function CarteGarde({
       ) : null}
 
       {v.etat === "GARDEE" && v.limite ? (
-        <div className="bg-sand mt-2 rounded-2xl p-4">
+        <div aria-live="polite" className="bg-sand mt-2 rounded-2xl p-4">
           <p className="text-fg-soft text-[18px] font-semibold">{T.gardeeJusqua}</p>
           <p className="text-fg mt-1 text-[44px] leading-none font-extrabold tracking-tight">
             {v.limite}

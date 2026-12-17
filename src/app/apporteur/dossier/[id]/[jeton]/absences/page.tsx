@@ -21,10 +21,14 @@ export const metadata: Metadata = {
 
 export default async function AbsencesPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string; jeton: string }>;
+  searchParams?: Promise<{ r?: string | string[] }>;
 }) {
   const { id, jeton } = await params;
+  const r = (await searchParams)?.r;
+  const resultat = r === "ok" || r === "invalide" ? r : null;
   const dossier = await lireDossierOuAccueil(id, jeton);
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
   if (!(await absencesAllumees())) notFound();
@@ -39,7 +43,13 @@ export default async function AbsencesPage({
       prenom={dossier.prenom}
       titre="Mes absences"
     >
-      <VueAbsences id={dossier.id} jeton={jeton} base={base} absences={absences} />
+      <VueAbsences
+        id={dossier.id}
+        jeton={jeton}
+        base={base}
+        absences={absences}
+        resultat={resultat}
+      />
     </EspaceCadre>
   );
 }
