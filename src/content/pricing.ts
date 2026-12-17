@@ -482,9 +482,19 @@ export const JOURNEE_IA_TIER: PricingTier = {
 
 /**
  * Décision de Williams du 13/12/2026 : outre-mer et entreprises françaises à l'étranger.
+ * Complétée le 17/12/2026 : 1 690 € HT PAR INTERVENTION hors métropole (jamais 1 490 €), avec un
+ * MINIMUM de 7 interventions par déplacement (`MINIMUM_INTERVENTIONS_HORS_METROPOLE`).
  * Écrit seulement dans les CGV (art. 47.5) et le savoir interne ; jamais sur une page publique.
  */
 export const PRIX_JOURNEE_IA_OUTRE_MER_ETRANGER_HT = 1690;
+
+/**
+ * Minimum d'interventions par déplacement hors France métropolitaine (décision de Williams du
+ * 17/12/2026). Les 7 interventions se répartissent librement entre plusieurs entreprises ou
+ * plusieurs jours dans une même entreprise, et entre prestations (Journée IA, audit, formation,
+ * accompagnement). Écrit seulement dans les CGV (art. 47.5) ; jamais sur une page publique.
+ */
+export const MINIMUM_INTERVENTIONS_HORS_METROPOLE = 7;
 
 /**
  * R7 — INTERRUPTEUR DES PRIX PUBLICS (ordre de Williams du 08/11/2026) :
