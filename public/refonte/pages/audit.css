@@ -560,3 +560,29 @@
 .p27 .au-carte-lien--clair {
   background: var(--color-paper);
 }
+
+/* Débordements : les textes longs passent à la ligne dans leurs cartes ; la carte du formulaire existant est bornée. */
+.p27 .au-e,
+.p27 .au-doc,
+.p27 .au-cas-i {
+  min-width: 0;
+}
+.p27 .au-e-t,
+.p27 .au-doc span,
+.p27 .au-cas-i span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.p27 .au-hero-in > * {
+  min-width: 0;
+}
+.p27 .au-formulaire {
+  max-width: 100%;
+  overflow-x: clip;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  .p27 .au-formulaire {
+    padding: var(--s-2);
+  }
+}
