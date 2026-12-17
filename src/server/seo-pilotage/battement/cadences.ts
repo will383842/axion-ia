@@ -50,6 +50,8 @@ export const CADENCES_MS: Readonly<Record<string, number>> = {
   "inventaire-urls": 24 * H,
   "inspection-hors-liste": 24 * H,
   "etalonnage-marque": 7 * 24 * H,
+  "motifs-jour": 24 * H,
+  "propositions-motifs": 7 * 24 * H,
 };
 
 export const CLE_PASSAGES = "seo:passages";

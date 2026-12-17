@@ -81,3 +81,7 @@ export const PATTERN_SEO_INVENTAIRE = "52 6 * * *";
 export const PATTERN_SEO_INSPECTION_HORS_LISTE = "52 7 * * *";
 /** Étalonnage marque officielle (P-gsc-5) : le mercredi, 07 h 37 à Paris ; jamais sur la minute 0. Éteint par `GSC_MARQUE_OFFICIELLE_ENABLED`. */
 export const PATTERN_SEO_ETALONNAGE_MARQUE = "37 7 * * 3";
+/** Motifs d'exclusion par jour (V2-3, K5) : tous les jours à 08 h 32 à Paris, après l'inspection hors liste de 07 h 52 ; jamais sur la minute 0. Éteints par `SEO_MOTIFS_JOUR_ENABLED`. */
+export const PATTERN_SEO_MOTIFS_JOUR = "32 8 * * *";
+/** Propositions de correction par motif (V2-8, K10) : le lundi à 11 h 17 à Paris, hebdomadaire, après les opportunités de 10 h 07 ; jamais sur la minute 0. Éteintes par `SEO_PROPOSITIONS_MOTIFS_ENABLED`. */
+export const PATTERN_SEO_PROPOSITIONS_MOTIFS = "17 11 * * 1";
