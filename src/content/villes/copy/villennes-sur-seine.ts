@@ -65,7 +65,7 @@ export const VILLENNES_SUR_SEINE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Villennes-sur-Seine ?",
-      a: "Une mission à Villennes-sur-Seine démarre par un échange de cadrage, puis se déroule sur site ou à distance, avec des livrables remis et documentés.",
+      a: "Une mission à Villennes-sur-Seine démarre par un échange de cadrage, puis se déroule dans vos locaux, avec des livrables remis et documentés.",
     },
   ],
 };

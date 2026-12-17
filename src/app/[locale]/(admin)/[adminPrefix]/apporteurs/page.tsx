@@ -31,6 +31,10 @@ import { lirePagesEquipeDesApporteurs } from "@/features/apporteurs-reseau/page-
 import { envoyerInvitationsSelectionFormAction } from "@/server/actions/equipe/page-equipe-invitation-groupee";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { euros } from "@/features/apporteurs-reseau/regles";
+import {
+  LIBELLE_EN_PREAVIS,
+  lirePreavisDesApporteurs,
+} from "@/features/apporteurs-reseau/preavis-affichage";
 import { gardePage } from "@/server/auth/garde-page";
 import { ListeApporteursV10 } from "@/components/admin/apporteurs/v10/ListeApporteursV10";
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
@@ -123,6 +127,10 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
   const avenants =
     onglet.cle === "actifs" ? await lireAvenantsDesApporteurs(lignes.map((l) => l.id)) : {};
 
+  // IMP-24 : « En préavis » (11.1) sur les lignes actives. Lecture seule.
+  const preavis =
+    onglet.cle === "actifs" ? await lirePreavisDesApporteurs(lignes.map((l) => l.id)) : {};
+
   const pagesEquipe =
     onglet.cle === "actifs" ? await lirePagesEquipeDesApporteurs(lignes.map((l) => l.id)) : {};
 
@@ -146,6 +154,7 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
           pages,
           lignes,
           avenants,
+          preavis,
           groupe,
           identiteSeulement,
         }}
@@ -312,10 +321,14 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
                       <AdminBadge
                         plein
                         tone={
-                          onglet.cle === "retires" ? "neutral" : (TON_STATUT[a.statut] ?? "neutral")
+                          onglet.cle === "retires"
+                            ? "neutral"
+                            : preavis[a.id]
+                              ? "warning"
+                              : (TON_STATUT[a.statut] ?? "neutral")
                         }
                       >
-                        {LIBELLE_STATUT_APPORTEUR[a.statut]}
+                        {preavis[a.id] ? LIBELLE_EN_PREAVIS : LIBELLE_STATUT_APPORTEUR[a.statut]}
                       </AdminBadge>
                     </td>
                     <td className={`${cellule} text-right tabular-nums`}>{a.piecesAJuger}</td>

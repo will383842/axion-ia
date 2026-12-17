@@ -65,7 +65,7 @@ export const BINIC_ETABLES_SUR_MER_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Binic-Étables-sur-Mer ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Tarifs publics et transparents.",
+      a: "Nous intervenons partout en France, dans vos locaux. Tarifs publics et transparents.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const PELISSANNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Pélissanne et agglomération Salon ?",
-      a: "Axion IA intervient partout en France, sur site ou à distance. Couverture complète du pays salonais.",
+      a: "Axion IA intervient partout en France, dans vos locaux. Couverture complète du pays salonais.",
     },
     {
       q: "Quels sont les tarifs pour un audit IA à Pélissanne ?",
@@ -65,7 +65,7 @@ export const PELISSANNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Pélissanne ?",
-      a: "Nos consultants interviennent sur site à Pélissanne sous 5 jours ouvrés. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nos consultants interviennent sur site à Pélissanne sous 5 jours ouvrés. Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

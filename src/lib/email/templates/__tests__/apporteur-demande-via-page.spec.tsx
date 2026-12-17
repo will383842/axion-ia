@@ -91,6 +91,20 @@ describe(NOM, () => {
     expect(t).not.toContain("jusqu'au");
   });
 
+  it("sans coordonnées et reprise par Axion-IA.com : texte de reprise, aucune phrase sur le SIRET", async () => {
+    const r = await renderEmailTemplate(NOM as never, "fr", {
+      ...BASE,
+      ...COORDONNEES,
+      avecCoordonnees: false,
+      repriseGarde: true,
+    });
+    const t = plat(r.text);
+    expect(t).toContain("Axion-IA.com a repris cette demande");
+    expect(t).toContain("Rien à faire de votre côté.");
+    expect(t).not.toContain("SIRET");
+    for (const v of Object.values(COORDONNEES)) expect(t).not.toContain(v);
+  });
+
   it("sans coordonnées : muet sur toute coordonnée, même présente dans la charge", async () => {
     const r = await renderEmailTemplate(NOM as never, "fr", {
       ...BASE,

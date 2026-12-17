@@ -49,7 +49,7 @@ export const DOL_DE_BRETAGNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Dol-de-Bretagne et environs ?",
-      a: "Oui, Axion-IA.com intervient à Dol-de-Bretagne et dans tout le pays de Dol (Combourg, Pleine-Fougères, Pontorson, axe vers Saint-Malo et Mont-Saint-Michel). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Dol-de-Bretagne et dans tout le pays de Dol (Combourg, Pleine-Fougères, Pontorson, axe vers Saint-Malo et Mont-Saint-Michel). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour un hôtel-restaurant à Dol ?",

@@ -49,7 +49,7 @@ export const HERIC_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Héric et nord Nantes ?",
-      a: "Oui, Axion-IA.com intervient à Héric et tout le nord nantais (Grandchamp-des-Fontaines, Nort-sur-Erdre, Blain, Treillières). Nous intervenons partout en France, sur place ou à distance. Couverture complète nord Loire-Atlantique.",
+      a: "Oui, Axion-IA.com intervient à Héric et tout le nord nantais (Grandchamp-des-Fontaines, Nort-sur-Erdre, Blain, Treillières). Nous intervenons partout en France, dans vos locaux. Couverture complète nord Loire-Atlantique.",
     },
     {
       q: "Accompagnez-vous les PME du bâtiment à Héric ?",
@@ -65,7 +65,7 @@ export const HERIC_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Héric ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Héric, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Héric, comme partout en France.",
     },
   ],
 };

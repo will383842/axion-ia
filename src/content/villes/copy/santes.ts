@@ -49,7 +49,7 @@ export const SANTES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Santes et dans le sud de la métropole lilloise ?",
-      a: "Oui, Axion-IA.com intervient à Santes et dans tout le sud de la Métropole Européenne de Lille (Haubourdin, Wavrin, Seclin, Gondecourt, Don, Emmerin). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Santes et dans tout le sud de la Métropole Européenne de Lille (Haubourdin, Wavrin, Seclin, Gondecourt, Don, Emmerin). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les professions libérales et TPE de services ?",
@@ -65,7 +65,7 @@ export const SANTES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Santes ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans votre cabinet, bureau, commerce, entrepôt ou en visio.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans votre cabinet, bureau, commerce, entrepôt ou en visio.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const VILLARD_BONNOT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Villard-Bonnot et Grésivaudan ?",
-      a: "Oui, Axion-IA.com intervient à Villard-Bonnot et toute la vallée du Grésivaudan (Brignoud, Crolles, Bernin, Saint-Ismier, Montbonnot-Saint-Martin). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Villard-Bonnot et toute la vallée du Grésivaudan (Brignoud, Crolles, Bernin, Saint-Ismier, Montbonnot-Saint-Martin). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles du Grésivaudan ?",
@@ -65,7 +65,7 @@ export const VILLARD_BONNOT_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention ?",
-      a: "Sur place ou à distance, selon votre besoin.",
+      a: "Dans vos locaux, selon votre besoin.",
     },
   ],
 };

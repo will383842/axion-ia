@@ -89,3 +89,17 @@ describe("compterDemandesARappeler [DEM-1j]", () => {
     expect((await compterDemandesARappeler(paris("2026-12-08T18:01"), base)).maintenant).toBe(1);
   });
 });
+
+describe("compterDemandesNav [L7]", () => {
+  it("interrupteur éteint : la pastille ne change pas", async () => {
+    h.actif = false;
+    const { compterDemandesNav } = await import("./demandes-nav-counts");
+    const db = {
+      teamMemberDemande: { findMany: async () => [], count: async () => 5 },
+      emailLog: { findMany: async () => [] },
+      siteSetting: { findMany: async () => [] },
+    } as never;
+    const r = await compterDemandesNav(paris("2026-12-08T14:00"), db);
+    expect(r.nonRecontactes).toBe(0);
+  });
+});

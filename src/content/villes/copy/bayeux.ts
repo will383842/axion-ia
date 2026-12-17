@@ -49,7 +49,7 @@ export const BAYEUX_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Bayeux et dans le Bessin ?",
-      a: "Oui, Axion-IA.com intervient à Bayeux et tout le Bessin (Arromanches, Port-en-Bessin, Isigny-sur-Mer, Courseulles-sur-Mer). Couverture plages du Débarquement. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Bayeux et tout le Bessin (Arromanches, Port-en-Bessin, Isigny-sur-Mer, Courseulles-sur-Mer). Couverture plages du Débarquement. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les acteurs du tourisme patrimoine à Bayeux ?",
@@ -65,7 +65,7 @@ export const BAYEUX_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Bayeux ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement direct sur site (musée, hôtel, commerce, cabinet).",
+      a: "Nous intervenons partout en France, dans vos locaux. Déplacement direct sur site (musée, hôtel, commerce, cabinet).",
     },
   ],
 };

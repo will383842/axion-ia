@@ -113,6 +113,40 @@ describe("la page d'acceptation de l'avenant", () => {
     await expect(Page(params())).rejects.toThrow("NEXT_NOT_FOUND");
   });
 
+  it("IMP-34 : « Ce qui change » en 3 lignes, en tête, avant les changements détaillés", async () => {
+    const t = texte(renderToStaticMarkup(await Page(params())));
+    expect(t).toContain("Ce qui change");
+    expect(t.indexOf("Ce qui change")).toBeLessThan(t.indexOf("Les changements"));
+    const html = renderToStaticMarkup(await Page(params()));
+    const bloc = /id="avenant-resume".*?<\/section>/s.exec(html)![0];
+    expect(bloc.match(/<li>/g)).toHaveLength(3);
+  });
+
+  it("IMP-34 : version 2.11 sans texte complet affichable : rien à accepter, ni cases ni bouton", async () => {
+    h.avenant = avenantPropose({ versionCible: "2.11" });
+    const html = renderToStaticMarkup(await Page(params()));
+    const t = texte(html);
+    expect(t).toContain("Bientôt disponible");
+    expect(t).not.toContain("CONTRAT-2.8-COMPLET");
+    expect(html).not.toContain('type="checkbox"');
+    expect(html).not.toContain("data-barre-avenant");
+  });
+
+  it("IMP-34 : après acceptation, la version est celle de l'avenant (phrase interpolée)", async () => {
+    h.avenant = avenantPropose({ statut: "accepte", versionCible: "2.11" });
+    const t = texte(renderToStaticMarkup(await Page(params())));
+    expect(t).toContain("La version 2.11 de votre contrat");
+    expect(t).not.toContain("${");
+  });
+
+  it("IMP-34 : version inconnue (9.9) : rien d'inventé, rien à accepter", async () => {
+    h.avenant = avenantPropose({ versionCible: "9.9" });
+    const html = renderToStaticMarkup(await Page(params()));
+    expect(html).not.toContain("avenant-resume");
+    expect(html).not.toContain('type="checkbox"');
+    expect(texte(html)).toContain("Bientôt disponible");
+  });
+
   it("avenant proposé : version signée, date, empreinte, changements, texte 2.8, cases", async () => {
     const html = renderToStaticMarkup(await Page(params()));
     const t = texte(html);

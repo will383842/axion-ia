@@ -49,7 +49,7 @@ export const SATHONAY_CAMP_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Sathonay-Camp et nord lyonnais ?",
-      a: "Oui, Axion-IA.com intervient à Sathonay-Camp et tout le nord lyonnais (Rillieux-la-Pape limitrophe, Caluire-et-Cuire, Fontaines-sur-Saône). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Sathonay-Camp et tout le nord lyonnais (Rillieux-la-Pape limitrophe, Caluire-et-Cuire, Fontaines-sur-Saône). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les professions libérales sathonards ?",
@@ -65,7 +65,7 @@ export const SATHONAY_CAMP_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Sathonay-Camp ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Sathonay-Camp, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Sathonay-Camp, comme partout en France.",
     },
   ],
 };

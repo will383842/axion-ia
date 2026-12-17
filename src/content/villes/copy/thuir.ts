@@ -49,7 +49,7 @@ export const THUIR_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Thuir et dans les Aspres ?",
-      a: "Oui, Axion-IA.com intervient à Thuir et toute la Communauté de communes des Aspres (Trouillas, Montauriol, Terrats, Ponteilla). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Thuir et toute la Communauté de communes des Aspres (Trouillas, Montauriol, Terrats, Ponteilla). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les viticulteurs Côtes du Roussillon ?",
@@ -65,7 +65,7 @@ export const THUIR_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Thuir ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Missions sur site dans votre cave, exploitation ou commerce. Visio possible.",
+      a: "Nous intervenons partout en France, dans vos locaux. Missions sur site dans votre cave, exploitation ou commerce. Visio possible.",
     },
   ],
 };

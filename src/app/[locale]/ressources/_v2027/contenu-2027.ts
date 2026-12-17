@@ -1,0 +1,88 @@
+import { CHIFFRES_CLES, EVOLUTION, SOURCES } from "@/content/barometre-2027/donnees";
+import { ALL_GLOSSARY_TERMS_EXTENDED } from "@/content/glossary-extension";
+import { FAQ_GLOBAL } from "@/content/transversal";
+
+export const TITRE_RESSOURCES_2027 = "Ressources IA gratuites pour dirigeants · Axion-IA.com";
+export const DESCRIPTION_RESSOURCES_2027 =
+  "Articles, FAQ, glossaire et guides pour comprendre ce que l’IA change dans votre entreprise, sans jargon. Gratuit. Pour agir : la Journée IA, chez vous.";
+
+export const BREF_RESSOURCES_2027 =
+  "Les ressources d’Axion-IA.com réunissent glossaire, questions fréquentes, guides et baromètre pour comprendre ce que l’IA change dans une entreprise, sans jargon. Tout se lit gratuitement ; pour passer à l’action, la Journée IA se passe dans vos locaux.";
+
+/** Trois entrées : les comptes sont CALCULÉS depuis les sources (jamais tapés). */
+export const ENTREES_2027 = [
+  {
+    href: "/fr/glossaire",
+    titre: "Comprendre un mot",
+    appui: "Le vocabulaire de l’IA, en clair",
+    n: String(ALL_GLOSSARY_TERMS_EXTENDED.length),
+    unite: "mots expliqués",
+    teinte: "gr-t-safran",
+  },
+  {
+    href: "/fr/faq",
+    titre: "Trouver une réponse",
+    appui: "Les questions que posent les dirigeants",
+    n: String(FAQ_GLOBAL.length),
+    unite: "réponses courtes",
+    teinte: "gr-t-brique",
+  },
+  {
+    href: "/fr/ressources/barometre-ia-tpe-pme-2027",
+    titre: "Voir les chiffres",
+    appui: "Le Baromètre de l’IA, avec ses sources",
+    n: String(SOURCES.length),
+    unite: "sources publiques",
+    teinte: "gr-t-mocha",
+  },
+] as const;
+
+/** Les trois chiffres de la bande baromètre : lus dans `donnees.ts`. */
+export function chiffresBande() {
+  const [ensemble, pme, tpe] = EVOLUTION.lignes;
+  const an0 = EVOLUTION.entetes[1] ?? "";
+  const an1 = EVOLUTION.entetes[EVOLUTION.entetes.length - 1] ?? "";
+  const derniere = (l: readonly string[] | undefined) => l?.[l.length - 1] ?? "";
+  const nom = (l: readonly string[] | undefined) => (l?.[0] ?? "").replace(/^(PME|TPE)\s*/, "");
+  return [
+    {
+      valeur: CHIFFRES_CLES[0]?.valeur ?? "",
+      legende: `des ${ensemble?.[0] ?? ""} françaises utilisent l’IA en ${an1}, contre ${ensemble?.[1] ?? ""} en ${an0}`,
+    },
+    { valeur: derniere(pme), legende: `des PME ${nom(pme)}` },
+    { valeur: derniere(tpe), legende: `des TPE ${nom(tpe)}` },
+  ];
+}
+
+/** Dix portes vers les autres ressources (toutes existent : vérifié par test). */
+export const TOUTES_2027: ReadonlyArray<{
+  href: string;
+  titre: string;
+  teinte: string;
+  nb?: string;
+}> = [
+  { href: "/fr/guide-ia", titre: "Guide IA entreprise", teinte: "gr-t-safran" },
+  { href: "/fr/roi", titre: "Simulateur de gains", teinte: "gr-t-peche" },
+  { href: "/fr/secteurs", titre: "L’IA par secteur", teinte: "gr-t-sable" },
+  {
+    href: "/fr/faq",
+    titre: "Questions fréquentes",
+    teinte: "gr-t-brique",
+    nb: `${FAQ_GLOBAL.length} réponses`,
+  },
+  {
+    href: "/fr/faq/ai-act-2026",
+    titre: "AI Act : former vos équipes (article 4)",
+    teinte: "gr-t-mocha",
+  },
+  { href: "/fr/blog", titre: "Blog", teinte: "gr-t-peche" },
+  {
+    href: "/fr/glossaire",
+    titre: "Glossaire",
+    teinte: "gr-t-safran",
+    nb: `${ALL_GLOSSARY_TERMS_EXTENDED.length} mots`,
+  },
+  { href: "/fr/comparaisons", titre: "Comparatifs", teinte: "gr-t-sable" },
+  { href: "/fr/observatoire-ia", titre: "Observatoire IA", teinte: "gr-t-mocha" },
+  { href: "/fr/presse", titre: "Presse", teinte: "gr-t-brique" },
+];

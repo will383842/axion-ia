@@ -294,6 +294,31 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
       await tacheAlertes(fabrique({ env: { DATABASE_URL: "postgresql://a@stub.invalid/x" } }).deps),
     ).toEqual({ issue: "saute", motif: "stub" });
   });
+  it('alertes de valeur : interrupteur à "true" exact seulement', async () => {
+    const { alertesValeurActives } = await import("../tache");
+    expect(alertesValeurActives({ SEO_ALERTES_VALEUR_ENABLED: "true" })).toBe(true);
+    for (const v of [undefined, "", "1", "TRUE", " true", "true "])
+      expect(alertesValeurActives({ SEO_ALERTES_VALEUR_ENABLED: v })).toBe(false);
+  });
+  it("alertes de valeur : lecture en échec = relevé NON écrasé par une liste vide (pas de faux vert)", async () => {
+    const { CLE_ALERTES_VALEUR } = await import("../tache");
+    const ecritValeur = (f: ReturnType<typeof fabrique>) =>
+      (
+        f.deps.prisma.contentGenConfig.upsert as unknown as { mock: { calls: unknown[][] } }
+      ).mock.calls.some(
+        (c) => (c[0] as { where: { key: string } }).where.key === CLE_ALERTES_VALEUR,
+      );
+    // Tables des motifs et des adresses absentes, base en panne : rien n'est lu, rien n'est écrit.
+    for (const prismaPanne of [false, true]) {
+      const f = fabrique({ env: { SEO_ALERTES_VALEUR_ENABLED: "true" }, prismaPanne });
+      await tacheAlertes(f.deps);
+      expect(ecritValeur(f)).toBe(false);
+    }
+    // Interrupteur éteint : jamais écrit.
+    const eteint = fabrique({});
+    await tacheAlertes(eteint.deps);
+    expect(ecritValeur(eteint)).toBe(false);
+  });
   it("tout va bien : aucun e-mail", async () => {
     const f = fabrique({});
     expect(await tacheAlertes(f.deps)).toEqual({ issue: "fait", detectees: 0, envoyees: 0 });

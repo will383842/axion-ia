@@ -65,7 +65,7 @@ export const LA_FERTE_SAINT_AUBIN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission sur site à La Ferté-Saint-Aubin ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Audit sur place : 4h sur site. Interventions : 1 à 5 jours selon le besoin.",
+      a: "Nous intervenons partout en France, dans vos locaux. Audit sur place : 4h sur site. Interventions : 1 à 5 jours selon le besoin.",
     },
   ],
 };

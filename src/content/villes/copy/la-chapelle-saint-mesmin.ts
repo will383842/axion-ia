@@ -49,7 +49,7 @@ export const LA_CHAPELLE_SAINT_MESMIN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à La Chapelle-Saint-Mesmin et dans Orléans Métropole ?",
-      a: "Oui, Axion IA intervient partout en France, sur site ou à distance, y compris à La Chapelle-Saint-Mesmin et dans Orléans Métropole.",
+      a: "Oui, Axion IA intervient partout en France, dans vos locaux, y compris à La Chapelle-Saint-Mesmin et dans Orléans Métropole.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles verre et matériaux ?",
@@ -65,7 +65,7 @@ export const LA_CHAPELLE_SAINT_MESMIN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à La Chapelle-Saint-Mesmin ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

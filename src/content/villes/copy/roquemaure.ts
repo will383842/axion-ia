@@ -49,7 +49,7 @@ export const ROQUEMAURE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Roquemaure et Gard rhodanien ?",
-      a: "Oui, Axion-IA.com intervient à Roquemaure et dans tout le Gard rhodanien (Laudun-l'Ardoise, Tavel, Lirac, Villeneuve-lès-Avignon). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Roquemaure et dans tout le Gard rhodanien (Laudun-l'Ardoise, Tavel, Lirac, Villeneuve-lès-Avignon). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les viticulteurs Côtes du Rhône ?",

@@ -65,7 +65,7 @@ export const PERROS_GUIREC_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Perros-Guirec ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Perros-Guirec, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Perros-Guirec, comme partout en France.",
     },
   ],
 };

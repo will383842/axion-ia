@@ -49,7 +49,7 @@ export const SAINT_AMAND_LES_EAUX_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Amand-les-Eaux et dans le Valenciennois ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Amand-les-Eaux et dans tout le Valenciennois (Valenciennes, Condé-sur-l'Escaut, Mortagne-du-Nord, Vieux-Condé). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Amand-les-Eaux et dans tout le Valenciennois (Valenciennes, Condé-sur-l'Escaut, Mortagne-du-Nord, Vieux-Condé). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Combien coûte un audit IA à Saint-Amand-les-Eaux  ?",
@@ -61,7 +61,7 @@ export const SAINT_AMAND_LES_EAUX_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Saint-Amand-les-Eaux ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos locaux professionnels ou en visio.",
+      a: "Nous intervenons partout en France. Intervention sur site dans vos locaux professionnels ou en visio.",
     },
     {
       q: "Proposez-vous des solutions IA pour l'artisanat faïencier ?",

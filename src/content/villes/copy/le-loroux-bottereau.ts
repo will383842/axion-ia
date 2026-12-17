@@ -61,7 +61,7 @@ export const LE_LOROUX_BOTTEREAU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission au Loroux-Bottereau ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les exploitants viticoles, interventions directement au domaine.",
+      a: "Nous intervenons partout en France, dans vos locaux. Pour les exploitants viticoles, interventions directement au domaine.",
     },
     {
       q: "L'IA est-elle utile pour les PME agroalimentaires du vignoble ?",

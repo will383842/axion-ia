@@ -49,7 +49,7 @@ export const DOMBASLE_SUR_MEURTHE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Dombasle-sur-Meurthe et alentours ?",
-      a: "Oui, Axion-IA.com intervient à Dombasle-sur-Meurthe et tout le bassin salifère lorrain (Saint-Nicolas-de-Port, Varangéville, Rosières-aux-Salines). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Dombasle-sur-Meurthe et tout le bassin salifère lorrain (Saint-Nicolas-de-Port, Varangéville, Rosières-aux-Salines). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles et chimiques de Dombasle ?",
@@ -65,7 +65,7 @@ export const DOMBASLE_SUR_MEURTHE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Dombasle-sur-Meurthe ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Missions sur site dans vos locaux industriels, bureau ou commerce.",
+      a: "Nous intervenons partout en France. Missions sur site dans vos locaux industriels, bureau ou commerce.",
     },
   ],
 };

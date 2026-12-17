@@ -49,7 +49,7 @@ export const FLINES_LEZ_RACHES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Flines-lez-Râches et dans la Pévèle ?",
-      a: "Oui, Axion-IA.com intervient à Flines-lez-Râches et dans toute la Pévèle (Orchies, Marchiennes, Coutiches, Râches) ainsi que le bassin douaisien (Douai, Sin-le-Noble, Lambres-lez-Douai). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Flines-lez-Râches et dans toute la Pévèle (Orchies, Marchiennes, Coutiches, Râches) ainsi que le bassin douaisien (Douai, Sin-le-Noble, Lambres-lez-Douai). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les exploitations agricoles et PME agroalimentaires ?",
@@ -65,7 +65,7 @@ export const FLINES_LEZ_RACHES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Flines-lez-Râches ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans votre exploitation, atelier, bureau, commerce ou en visio.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans votre exploitation, atelier, bureau, commerce ou en visio.",
     },
   ],
 };

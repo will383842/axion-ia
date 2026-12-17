@@ -230,7 +230,7 @@ export const VICHY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Vichy et dans l'Allier ?",
-      a: "Oui, Axion-IA.com accompagne les TPE et PME de Vichy et de son agglomération thermale. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME de Vichy et de son agglomération thermale. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les établissements thermaux et de bien-être ?",
@@ -246,7 +246,7 @@ export const VICHY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Vichy ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Vichy, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Vichy, comme partout en France.",
     },
   ],
 };

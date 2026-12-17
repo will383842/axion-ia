@@ -94,6 +94,9 @@ export async function changerIssueDemande(
     await prisma.teamMemberDemande.update({
       where: { id: id.data },
       data: { issue: valeur.data, issueAt: maintenant },
+      // Select explicite : sans lui, Prisma relit TOUTES les colonnes (dont celles du régime garde) et lève
+      // P2022 tant que la migration n'est pas passée côté base.
+      select: { id: true },
     });
     await trace(d.memberId, "demande.issue", admin.userId, id.data);
     revalidatePath("/[locale]/[adminPrefix]/collaborateurs/demandes", "page");

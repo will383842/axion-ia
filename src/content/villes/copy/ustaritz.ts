@@ -49,7 +49,7 @@ export const USTARITZ_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Ustaritz et dans le Labourd intérieur ?",
-      a: "Oui, Axion-IA.com intervient à Ustaritz et dans tout le Labourd intérieur (Cambo-les-Bains, Hasparren, Espelette). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Ustaritz et dans tout le Labourd intérieur (Cambo-les-Bains, Hasparren, Espelette). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les agriculteurs basques d'Ustaritz ?",
@@ -65,7 +65,7 @@ export const USTARITZ_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Ustaritz ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans votre exploitation, atelier ou commerce à Ustaritz.",
+      a: "Nous intervenons partout en France, dans vos locaux. Mission sur site dans votre exploitation, atelier ou commerce à Ustaritz.",
     },
   ],
 };

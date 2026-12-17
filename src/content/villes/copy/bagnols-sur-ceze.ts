@@ -49,7 +49,7 @@ export const BAGNOLS_SUR_CEZE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Bagnols-sur-Cèze et nord Gard ?",
-      a: "Oui, Axion-IA.com intervient à Bagnols-sur-Cèze et dans tout le nord Gard (Pont-Saint-Esprit, Laudun-l'Ardoise, Roquemaure). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Bagnols-sur-Cèze et dans tout le nord Gard (Pont-Saint-Esprit, Laudun-l'Ardoise, Roquemaure). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les sous-traitants nucléaire de Marcoule ?",

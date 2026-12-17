@@ -233,7 +233,7 @@ export const SAINT_MICHEL_SUR_ORGE_COPY: VilleCopy = {
     },
     {
       q: "Axion-IA.com peut-il se déplacer rapidement à Saint-Michel-sur-Orge ?",
-      a: "Oui, notre équipe se déplace sur site sous 5 jours ouvrés après validation de la mission. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, notre équipe se déplace sur site sous 5 jours ouvrés après validation de la mission. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Axion-IA.com couvre-t-il les communes voisines de Saint-Michel-sur-Orge ?",

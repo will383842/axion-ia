@@ -450,6 +450,17 @@ async function passerSonde(): Promise<void> {
 
 /** DEM-1c : inscrit les reprises à l'échéance de la fenêtre de rappel. Ne contacte personne. */
 async function passerReprise(): Promise<void> {
+  // Régime garde (lot L3) : rappel une heure avant, puis bascule « à appeler par nous ». Éteint par défaut
+  // (`equipe.garde_demandes`) : le passage sort sans rien lire. Jamais bloquant pour la reprise habituelle.
+  try {
+    const { passerGardes } = await import("@/server/equipe/demandes/garde");
+    const g = await passerGardes(new Date());
+    if (g.rappels + g.reprises > 0) {
+      console.warn(`[demandes-garde] ${g.rappels} rappel(s), ${g.reprises} reprise(s)`);
+    }
+  } catch {
+    console.error("[demandes-garde] passage non terminé");
+  }
   const { passerRepriseDemandes } = await import("@/server/equipe/demandes/reprise");
   const r = await passerRepriseDemandes(new Date());
   if (r.reprises > 0) console.warn(`[demandes-reprise] ${r.reprises} demande(s) reprise(s)`);

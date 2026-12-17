@@ -49,7 +49,7 @@ export const CORNEBARRIEU_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Cornebarrieu ?",
-      a: "Oui, Axion-IA.com intervient à Cornebarrieu et dans tout le pôle aéroportuaire (Blagnac, Beauzelle, Aussonne). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Cornebarrieu et dans tout le pôle aéroportuaire (Blagnac, Beauzelle, Aussonne). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Cornebarrieu ?",
@@ -65,7 +65,7 @@ export const CORNEBARRIEU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA à Cornebarrieu ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention 1 journée minimum, atelier pratique.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention 1 journée minimum, atelier pratique.",
     },
   ],
 };

@@ -117,6 +117,24 @@ export interface ExportReseauApporteur {
       readonly confirmeLe: Date | null;
       readonly appareil: string | null;
     }>;
+    /**
+     * Ses blocages de déclaration (régime garde des demandes) : dates, motif et levée éventuelle. Jamais le SIREN
+     * de l'entreprise visée ni l'empreinte d'e-mail.
+     */
+    readonly blocagesDeclaration?: ReadonlyArray<{
+      readonly motif: string;
+      readonly debutLe: Date;
+      readonly finLe: Date;
+      readonly sixMoisLe: Date | null;
+      readonly leveLe: Date | null;
+    }>;
+    /** Ses jours d'absence déclarés (RGPD C2) : dates seulement, aucun motif ; les absences annulées restent. */
+    readonly absences?: ReadonlyArray<{
+      readonly debutJour: Date;
+      readonly finJour: Date;
+      readonly declareeLe: Date;
+      readonly annuleeLe: Date | null;
+    }>;
     /** Historique des connexions à son espace (date, événement, appareil…). Jamais l'empreinte d'IP. */
     readonly connexions?: ReadonlyArray<{
       readonly le: Date;
@@ -347,6 +365,32 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
         throw e;
       })
     : [];
+  // Blocages de déclaration (régime garde, L3) : table pas encore migrée : liste vide.
+  const blocages = a
+    ? await Promise.resolve(
+        prisma.apporteurBlocageDeclaration.findMany({
+          where: { apporteurId: a.id },
+          orderBy: { debutAt: "asc" },
+          select: { motif: true, debutAt: true, finAt: true, sixMoisAt: true, leveAt: true },
+        }),
+      ).catch((e: unknown) => {
+        if (estTableAbsente(e)) return [];
+        throw e;
+      })
+    : [];
+  // Absences déclarées (RGPD C2, art. 15) : dates seulement. Table pas encore migrée : liste vide.
+  const absences = a
+    ? await Promise.resolve(
+        prisma.apporteurIndisponibilite.findMany({
+          where: { apporteurId: a.id },
+          orderBy: { debutJour: "asc" },
+          select: { debutJour: true, finJour: true, creeAt: true, annuleeAt: true },
+        }),
+      ).catch((e: unknown) => {
+        if (estTableAbsente(e)) return [];
+        throw e;
+      })
+    : [];
   // Changements d'adresse e-mail (plan 2026-12-12) : lignes MASQUÉES seulement. Table pas encore migrée : liste vide.
   const changementsEmail = a
     ? await Promise.resolve(
@@ -430,6 +474,19 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
             creeLe: x.creeAt,
             publieeLe: x.publieeAt,
             retireeLe: x.retireeAt,
+          })),
+          blocagesDeclaration: blocages.map((b) => ({
+            motif: b.motif,
+            debutLe: b.debutAt,
+            finLe: b.finAt,
+            sixMoisLe: b.sixMoisAt,
+            leveLe: b.leveAt,
+          })),
+          absences: absences.map((x) => ({
+            debutJour: x.debutJour,
+            finJour: x.finJour,
+            declareeLe: x.creeAt,
+            annuleeLe: x.annuleeAt,
           })),
           annoncesChallenge: annonces.map((x) => ({ issue: x.issue, creeLe: x.creeAt })),
           primesChallenge: primes.map((p) => ({

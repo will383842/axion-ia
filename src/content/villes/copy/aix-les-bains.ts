@@ -230,7 +230,7 @@ export const AIX_LES_BAINS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Aix-les-Bains et autour du lac du Bourget ?",
-      a: "Oui, Axion-IA.com accompagne les TPE et PME d'Aix-les-Bains et de tout le bassin du lac. Axion IA intervient partout en France, sur site ou à distance.",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME d'Aix-les-Bains et de tout le bassin du lac. Axion IA intervient partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les hôtels et hébergements thermaux ?",
@@ -246,7 +246,7 @@ export const AIX_LES_BAINS_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Aix-les-Bains ?",
-      a: "La mission se déroule sur le bassin du lac du Bourget, sur site ou à distance, avec des livrables remis et documentés.",
+      a: "La mission se déroule sur le bassin du lac du Bourget, dans vos locaux, avec des livrables remis et documentés.",
     },
   ],
 };

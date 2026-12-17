@@ -5,8 +5,8 @@
  *  - Interrupteur éteint : le HTML de la page est IDENTIQUE, au caractère près, à celui de `main`
  *    (fixtures `fixtures/hors-v10/*.html.txt`, écrites depuis la page de `main` avant la première
  *    ligne d'aiguillage ; `ECRIRE_BASE=1` les réécrit, à ne faire que depuis `main`).
- *  - Interrupteur allumé : mêmes sept onglets aux mêmes adresses, même action principale par statut,
- *    les cinq autres onglets sont rendus à l'identique, l'Activité garde son contenu d'aujourd'hui.
+ *  - Interrupteur allumé : les huit onglets de la maquette v5 (IMP-19), même action principale par statut,
+ *    Connexions et Fin de contrat sont rendus à l'identique, l'Activité garde ses entreprises et ses commissions.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -290,6 +290,17 @@ function ficheDe(statut: string) {
 const CLE = "APPORTEUR_CONSOLE_V10_ENABLED";
 const FIXTURES = path.join(__dirname, "fixtures", "hors-v10");
 const ONGLETS = ["dossier", "contrat", "activite", "echanges", "connexions", "reseau", "fin"];
+const ONGLETS_V10 = [
+  "dossier",
+  "contrat",
+  "documents",
+  "supports",
+  "web",
+  "activite",
+  "echanges",
+  "connexions",
+  "fin",
+];
 const STATUTS = ["dossier_en_cours", "a_verifier", "signe", "resilie"];
 
 beforeEach(() => {
@@ -353,13 +364,14 @@ describe("interrupteur allumé", () => {
   });
 
   for (const statut of STATUTS) {
-    it(`${statut} : les sept onglets aux mêmes adresses, même action principale`, async () => {
+    it(`${statut} : les huit onglets de la maquette (plus Connexions), même action principale`, async () => {
       d.statut = statut;
       const allume = await rendre("dossier");
       delete process.env[CLE];
       const eteint = await rendre("dossier");
-      expect(hrefsOnglets(allume)).toEqual(hrefsOnglets(eteint));
-      expect(hrefsOnglets(allume)).toHaveLength(7);
+      // IMP-19 : huit onglets (+ Connexions pour un administrateur) ; l'ancien « Réseau » disparaît.
+      const barre = (h: string) => h.slice(h.indexOf("admin-filter-tabs"));
+      expect(hrefsOnglets(barre(allume)).map((h) => h.split("onglet=")[1])).toEqual(ONGLETS_V10);
       const cta = (h: string) =>
         [...h.matchAll(/admin-button-cta[^>]*>([^<]+)</g)].map((m) => m[1]);
       expect(cta(allume)).toEqual(cta(eteint));
@@ -367,7 +379,9 @@ describe("interrupteur allumé", () => {
     });
   }
 
-  for (const onglet of ONGLETS.filter((o) => o !== "activite")) {
+  // IMP-19 : seuls « Connexions » et « Fin de contrat » ne bougent pas ; la répartition des autres
+  // blocs est verrouillée par `onglets-fiche-v10.spec.tsx`.
+  for (const onglet of ["connexions", "fin"]) {
     it(`l'onglet ${onglet} est rendu à l'identique`, async () => {
       d.statut = "signe";
       const allume = await rendre(onglet);
@@ -383,12 +397,17 @@ describe("interrupteur allumé", () => {
     const ancien = contenuOnglet(
       readFileSync(path.join(FIXTURES, "signe-activite.html.txt"), "utf8"),
     );
-    const interieurAncien = ancien.slice(ancien.indexOf(">") + 1, ancien.lastIndexOf("</div>"));
-    expect(allume).toContain(interieurAncien);
+    // IMP-19 : les entreprises, les affectations et les commissions d'aujourd'hui, inchangées ; les
+    // relevés, la page web et les e-mails envoyés ont changé d'onglet.
+    expect(ancien).toContain("[[RelevesMensuels]]");
+    for (const texte of ["Entreprises présentées", "Commissions", "Affectations faites par"])
+      expect(allume).toContain(texte);
+    expect(allume).not.toContain("[[RelevesMensuels]]");
+    expect(allume).not.toContain("[[BlocPageEquipe]]");
     expect(allume).toContain("Commissions versées sur douze mois");
     expect(allume.indexOf("<svg")).toBeGreaterThan(allume.indexOf("<div data-bloc-decision"));
     expect(allume.indexOf("Commissions versées sur douze mois")).toBeLessThan(
-      allume.indexOf("[[RelevesMensuels]]"),
+      allume.indexOf("Entreprises présentées"),
     );
   });
 
@@ -408,8 +427,8 @@ describe("interrupteur allumé", () => {
   it("aucune trace de challenge, de prime ni de palier (lot DS-24 ; le tiroir « Pourquoi ce montant » est simulé ici)", async () => {
     d.statut = "signe";
     const html = await rendre("activite");
-    const v10 = html.slice(html.indexOf("<header"), html.indexOf("[[RelevesMensuels]]"));
-    expect(v10).not.toMatch(/prime|challenge|palier/i);
+    const v10 = html.slice(html.indexOf("<header"), html.indexOf("Entreprises présentées"));
+    expect(v10).not.toMatch(/prime|challenge|palier|pourquoi ce montant/i);
   });
 
   it("l'ancien nom d'onglet est toujours redirigé", async () => {

@@ -9,9 +9,9 @@ export const MANTES_LA_VILLE_COPY: VilleCopy = {
   pitchEn:
     "Mantes-la-Ville, ville des Yvelines (78) en banlieue ouest francilienne, s'inscrit dans le bassin industriel mantois (proximité Renault Flins-Aubergenville, Safran Buchelay) et accueille un tissu mixte TPE/PME tous secteurs : industrie/sous-traitance, artisanat BTP, commerces, services. Axion-IA.com opère pour toutes les structures économiques de la commune du Mantois.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mantes-la-Ville (78). Nous accompagnons tous types d'activités : industriels et sous-traitants automobiles/aéronautiques (bassin Renault Flins-Safran Buchelay), TPE artisans BTP, commerçants, PME tertiaires mantevillois, professions libérales et services publics du bassin Mantois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mantes-la-Ville (78). Nous accompagnons tous types d'activités : industriels et sous-traitants automobiles/aéronautiques (bassins de Flins et de Buchelay), TPE artisans BTP, commerçants, PME tertiaires mantevillois, professions libérales et services publics du bassin Mantois.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mantes-la-Ville (78). Nous accompagnons tous types d'activités : industriels et sous-traitants automobiles/aéronautiques (bassin Renault Flins-Safran Buchelay), TPE artisans BTP, commerçants, PME tertiaires mantevillois, professions libérales et services publics du bassin Mantois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mantes-la-Ville (78). Nous accompagnons tous types d'activités : industriels et sous-traitants automobiles/aéronautiques (bassins de Flins et de Buchelay), TPE artisans BTP, commerçants, PME tertiaires mantevillois, professions libérales et services publics du bassin Mantois.",
   seoHook: "industrie automobile & aéronautique r&d",
   ecosystemFr:
     "Mantes-la-Ville s'intègre au bassin industriel mantois : proximité immédiate site Renault Flins-Aubergenville (4 000 emplois, usine reconvertie batteries-recyclage), Safran Buchelay (R&D moteurs), tissu dense de sous-traitants automobile/aéronautique. Activité commerce centre-ville, TPE artisans BTP, PME tertiaires, services aux entreprises industrielles.",
@@ -242,7 +242,7 @@ export const MANTES_LA_VILLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Mantes-la-Ville ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

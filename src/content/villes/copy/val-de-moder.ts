@@ -49,7 +49,7 @@ export const VAL_DE_MODER_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Val-de-Moder et dans la vallée de la Moder ?",
-      a: "Oui, Axion-IA.com intervient à Val-de-Moder (Pfaffenhoffen) et dans toute la vallée de la Moder (Bouxwiller, Ingwiller, Niederbronn-les-Bains). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Val-de-Moder (Pfaffenhoffen) et dans toute la vallée de la Moder (Bouxwiller, Ingwiller, Niederbronn-les-Bains). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Val-de-Moder  ?",
@@ -65,7 +65,7 @@ export const VAL_DE_MODER_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission Axion-IA.com à Val-de-Moder ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Val-de-Moder est au centre de la vallée de la Moder, déplacements quotidiens optimisés. Sessions sur site ou en visio selon vos préférences.",
+      a: "Nous intervenons partout en France, dans vos locaux. Val-de-Moder est au centre de la vallée de la Moder, déplacements quotidiens optimisés. Sessions sur site ou en visio selon vos préférences.",
     },
   ],
 };

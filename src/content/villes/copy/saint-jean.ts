@@ -49,7 +49,7 @@ export const SAINT_JEAN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Jean ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Jean et dans tout le sud de Toulouse (Castanet-Tolosan, Ramonville, Portet-sur-Garonne). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Jean et dans tout le sud de Toulouse (Castanet-Tolosan, Ramonville, Portet-sur-Garonne). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Saint-Jean ?",
@@ -61,7 +61,7 @@ export const SAINT_JEAN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA à Saint-Jean ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention 1 journée minimum, atelier pratique dans vos locaux. Équipes autonomes en fin de session.",
+      a: "Nous intervenons partout en France. Intervention 1 journée minimum, atelier pratique dans vos locaux. Équipes autonomes en fin de session.",
     },
     {
       q: "Proposez-vous du coaching IA individuel à Saint-Jean ?",

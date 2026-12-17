@@ -5,6 +5,7 @@
  */
 import { etatRappel, type LigneRappel, type MotifReprise } from "@/lib/equipe/etat-rappel";
 import { prisma } from "@/lib/prisma";
+import { compterGardesAFaire } from "@/server/equipe/demandes/suivi-garde";
 import { compterPastilleDemandes } from "@/server/equipe/demandes/console";
 import { JOB_ID_DEMANDE_VIA_PAGE } from "@/server/equipe/demandes/reprise";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
@@ -89,5 +90,27 @@ export async function compterDemandesARappeler(
     return { maintenant: aRappeler, nonRecontactes };
   } catch {
     return ZERO;
+  }
+}
+
+/**
+ * Pastille du menu : demandes à rappeler (fenêtre) + gardes à faire (lot L7 : « À appeler par nous » et « À vérifier »).
+ * Interrupteur `equipe.garde_demandes` éteint : le second terme vaut zéro, sans lecture.
+ */
+export async function compterDemandesNav(
+  maintenant: Date,
+  db: Db = prisma,
+): Promise<CompteDemandes> {
+  const base = await compterDemandesARappeler(maintenant, db);
+  if (process.env["DATABASE_URL"]?.includes("stub.invalid")) return base;
+  try {
+    if (!(await interrupteurEquipeActif(CLES_EQUIPE.gardeDemandes, db))) return base;
+    const g = await compterGardesAFaire(db);
+    return {
+      maintenant: base.maintenant + g.aAppeler + g.aVerifier,
+      nonRecontactes: base.nonRecontactes + g.aAppeler,
+    };
+  } catch {
+    return base;
   }
 }

@@ -49,7 +49,7 @@ export const CHASSE_SUR_RHONE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Chasse-sur-Rhône et arrondissement Vienne ?",
-      a: "Oui, Axion-IA.com intervient à Chasse-sur-Rhône et toute Vienne Condrieu Agglomération (Vienne, Pont-Évêque, Condrieu, Estrablin). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Chasse-sur-Rhône et toute Vienne Condrieu Agglomération (Vienne, Pont-Évêque, Condrieu, Estrablin). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles Lyon-Vienne ?",
@@ -65,7 +65,7 @@ export const CHASSE_SUR_RHONE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Chasse-sur-Rhône ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Chasse-sur-Rhône, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Chasse-sur-Rhône, comme partout en France.",
     },
   ],
 };

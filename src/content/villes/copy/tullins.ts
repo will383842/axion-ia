@@ -49,7 +49,7 @@ export const TULLINS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Tullins et Pays voironnais ?",
-      a: "Oui, Axion-IA.com intervient à Tullins et tout le Pays voironnais (Voiron, Moirans, La Buisse, Coublevie, Saint-Geoire-en-Valdaine). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Tullins et tout le Pays voironnais (Voiron, Moirans, La Buisse, Coublevie, Saint-Geoire-en-Valdaine). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles du Voironnais ?",
@@ -65,7 +65,7 @@ export const TULLINS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention ?",
-      a: "Sur place ou à distance, selon votre besoin. Tarifs transparents.",
+      a: "Dans vos locaux, selon votre besoin. Tarifs transparents.",
     },
   ],
 };

@@ -18,9 +18,9 @@ export const SUCY_EN_BRIE_COPY: VilleCopy = {
   ecosystemEn:
     "Sucy-en-Brie est une commune résidentielle du sud-est du Val-de-Marne dont l'économie repose surtout sur le commerce de proximité, l'artisanat, les professions libérales et les services aux particuliers et aux entreprises. La douceur de son cadre pavillonnaire et sa proximité du pôle de Créteil en font un bassin de petites structures dynamiques. Pour ces TPE et PME, l'IA bien dosée allège la gestion administrative, la prise de rendez-vous et la relation client, sans imposer d'outils surdimensionnés.",
   distancesFr:
-    "Sucy-en-Brie est desservie par le RER A qui rejoint le cœur de Paris en une trentaine de minutes, et reliée à Créteil à quelques kilomètres. La gare de Lyon est accessible en moins d'une heure et l'aéroport de Paris-Orly se trouve à une vingtaine de kilomètres. Nous intervenons partout en France, sur place ou à distance.",
+    "Sucy-en-Brie est desservie par le RER A qui rejoint le cœur de Paris en une trentaine de minutes, et reliée à Créteil à quelques kilomètres. La gare de Lyon est accessible en moins d'une heure et l'aéroport de Paris-Orly se trouve à une vingtaine de kilomètres. Nous intervenons partout en France, dans vos locaux.",
   distancesEn:
-    "Sucy-en-Brie est desservie par le RER A qui rejoint le cœur de Paris en une trentaine de minutes, et reliée à Créteil à quelques kilomètres. La gare de Lyon est accessible en moins d'une heure et l'aéroport de Paris-Orly se trouve à une vingtaine de kilomètres. Nous intervenons partout en France, sur place ou à distance.",
+    "Sucy-en-Brie est desservie par le RER A qui rejoint le cœur de Paris en une trentaine de minutes, et reliée à Créteil à quelques kilomètres. La gare de Lyon est accessible en moins d'une heure et l'aéroport de Paris-Orly se trouve à une vingtaine de kilomètres. Nous intervenons partout en France, dans vos locaux.",
   topSectorsNaf: [
     "Commerce de détail de proximité",
     "Artisanat & construction",
@@ -230,7 +230,7 @@ export const SUCY_EN_BRIE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Intervenez-vous à Sucy-en-Brie ?",
-      a: "Oui. Nous intervenons sur place à Sucy-en-Brie, comme partout en France, ou à distance.",
+      a: "Oui. Nous intervenons sur place à Sucy-en-Brie, comme partout en France.",
     },
     {
       q: "Un commerce ou un cabinet libéral peut-il vraiment profiter de l'IA ?",

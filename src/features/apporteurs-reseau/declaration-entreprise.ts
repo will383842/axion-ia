@@ -27,11 +27,13 @@ import * as Sentry from "@sentry/nextjs";
 import { adminPath } from "@/lib/admin-path";
 import { destinataireAlertesInternes } from "@/lib/destinataires-internes";
 import { prisma } from "@/lib/prisma";
+import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { normaliserTelephone } from "@/lib/telephone";
 import { SITE_URL } from "@/lib/site-url";
 import { enqueueEmail } from "@/server/queue/queues";
 
 import { alerterEntreprisePresentee } from "./alerte-telegram";
+import { messageSiBloque } from "./blocage-declaration";
 import { nomAffiche } from "./coordonnees-presentation";
 import {
   aujourdhuiParis,
@@ -178,6 +180,16 @@ export async function declarerEntreprise(
   ) {
     return { ok: false, message: MESSAGE_DEJA };
   }
+
+  // Régime « garde » (plan § 7) : une entreprise reprise ne se redéclare pas pendant son blocage.
+  // Le message ne dit rien d'un autre apporteur : seulement la date.
+  const bloque = await messageSiBloque(
+    apporteurId,
+    d.siret.slice(0, 9),
+    maintenant,
+    hashEmailForLookup(d.personneEmail) || null,
+  );
+  if (bloque) return { ok: false, message: bloque };
 
   // Art. 3.5 : la déclaration est toujours enregistrée, aucun indice sur l'occupant. Si la Société a déjà
   // pris l'entreprise en charge à la date de réception, `creerPresentation` l'écarte (`deja_connue`) et

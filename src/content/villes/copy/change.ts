@@ -49,7 +49,7 @@ export const CHANGE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Changé et dans le nord-est du Mans ?",
-      a: "Oui, Axion-IA.com intervient à Changé et dans tout le nord-est de Le Mans Métropole (Yvré-l'Évêque, Sargé-lès-le-Mans, Savigné-l'Évêque, Parigné-l'Évêque). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Changé et dans tout le nord-est de Le Mans Métropole (Yvré-l'Évêque, Sargé-lès-le-Mans, Savigné-l'Évêque, Parigné-l'Évêque). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les artisans et professions libérales de Changé ?",

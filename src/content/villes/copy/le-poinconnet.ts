@@ -49,7 +49,7 @@ export const LE_POINCONNET_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il au Poinçonnet et agglo Châteauroux ?",
-      a: "Oui, Axion-IA.com intervient au Poinçonnet et toute l'agglomération de Châteauroux (Déols, Saint-Maur, Ardentes). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient au Poinçonnet et toute l'agglomération de Châteauroux (Déols, Saint-Maur, Ardentes). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les TPE artisans BTP du Poinçonnet ?",

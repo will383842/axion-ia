@@ -49,7 +49,7 @@ export const MERVILLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Merville et plaine de la Lys ?",
-      a: "Oui, Axion-IA.com intervient à Merville et toute la plaine de la Lys (Estaires, Laventie, Hazebrouck, Bailleul). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Merville et toute la plaine de la Lys (Estaires, Laventie, Hazebrouck, Bailleul). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les exploitations agricoles flamandes ?",
@@ -65,7 +65,7 @@ export const MERVILLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Merville ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

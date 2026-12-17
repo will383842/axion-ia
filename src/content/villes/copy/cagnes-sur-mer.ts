@@ -232,11 +232,11 @@ export const CAGNES_SUR_MER_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous à Cagnes-sur-Mer ?",
-      a: "Oui. Nous intervenons sur place à Cagnes-sur-Mer, comme partout en France, ou à distance, généralement sous 5 jours ouvrés.",
+      a: "Oui. Nous intervenons sur place à Cagnes-sur-Mer, comme partout en France, généralement sous 5 jours ouvrés.",
     },
     {
       q: "Quelles communes proches de Cagnes-sur-Mer couvrez-vous ?",
-      a: "Axion IA intervient partout en France, sur site ou à distance : à Cagnes-sur-Mer comme à Saint-Laurent-du-Var, Villeneuve-Loubet, La Colle-sur-Loup, Saint-Paul-de-Vence, Vence, La Gaude, Nice ou Antibes.",
+      a: "Axion IA intervient partout en France, dans vos locaux : à Cagnes-sur-Mer comme à Saint-Laurent-du-Var, Villeneuve-Loubet, La Colle-sur-Loup, Saint-Paul-de-Vence, Vence, La Gaude, Nice ou Antibes.",
     },
     {
       q: "Quels secteurs cagnois Axion-IA.com accompagne-t-il en priorité ?",

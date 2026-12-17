@@ -49,7 +49,7 @@ export const COUZEIX_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Couzeix et agglo Limoges nord ?",
-      a: "Oui, Axion-IA.com intervient à Couzeix et toute l'agglomération de Limoges nord-ouest (Rilhac-Rancon, Chaptelat, Verneuil-sur-Vienne, Nieul). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Couzeix et toute l'agglomération de Limoges nord-ouest (Rilhac-Rancon, Chaptelat, Verneuil-sur-Vienne, Nieul). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Couzeix ?",
@@ -65,7 +65,7 @@ export const COUZEIX_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Couzeix ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Visio également possible.",
+      a: "Nous intervenons partout en France, dans vos locaux. Visio également possible.",
     },
   ],
 };

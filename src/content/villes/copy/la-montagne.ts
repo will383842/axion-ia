@@ -49,7 +49,7 @@ export const LA_MONTAGNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à La Montagne et sud-ouest Nantes ?",
-      a: "Oui, Axion-IA.com intervient à La Montagne et tout le sud-ouest nantais (Bouguenais, Saint-Jean-de-Boiseau, Indre, Le Pellerin). Nous intervenons partout en France, sur place ou à distance. Couverture complète sud-ouest métropole.",
+      a: "Oui, Axion-IA.com intervient à La Montagne et tout le sud-ouest nantais (Bouguenais, Saint-Jean-de-Boiseau, Indre, Le Pellerin). Nous intervenons partout en France, dans vos locaux. Couverture complète sud-ouest métropole.",
     },
     {
       q: "Accompagnez-vous les professions libérales de La Montagne ?",
@@ -65,7 +65,7 @@ export const LA_MONTAGNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à La Montagne ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à La Montagne, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à La Montagne, comme partout en France.",
     },
   ],
 };

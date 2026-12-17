@@ -9,18 +9,18 @@ export const LE_PLESSIS_ROBINSON_COPY: VilleCopy = {
   pitchEn:
     "Le Plessis-Robinson (92), commune résidentielle rénovée du sud des Hauts-de-Seine, marie un centre-ville reconstruit attractif et un pôle d'activités tourné vers l'aéronautique et la haute technologie (présence Thales). Son tissu local mêle TPE de services et commerces, professions libérales, indépendants et PME sous-traitantes ou prestataires des grands donneurs d'ordre voisins. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME robinsonnaises, l'ETI restant marginale.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Plessis-Robinson (92). Nous accompagnons en priorité les TPE — commerces, professions libérales, indépendants, prestataires de services — puis les PME tech et sous-traitantes de l'aéronautique, et plus marginalement les ETI. Nous intervenons partout en France, sur place ou à distance. Tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Plessis-Robinson (92). Nous accompagnons en priorité les TPE — commerces, professions libérales, indépendants, prestataires de services — puis les PME tech et sous-traitantes de l'aéronautique, et plus marginalement les ETI. Nous intervenons partout en France, dans vos locaux. Tarifs publics.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Plessis-Robinson (92). Nous accompagnons en priorité les TPE — commerces, professions libérales, indépendants, prestataires de services — puis les PME tech et sous-traitantes de l'aéronautique, et plus marginalement les ETI. Nous intervenons partout en France, sur place ou à distance. Tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Plessis-Robinson (92). Nous accompagnons en priorité les TPE — commerces, professions libérales, indépendants, prestataires de services — puis les PME tech et sous-traitantes de l'aéronautique, et plus marginalement les ETI. Nous intervenons partout en France, dans vos locaux. Tarifs publics.",
   seoHook: "aéronautique, tech & services",
   ecosystemFr:
     "Le Plessis-Robinson combine un centre-ville rénové très commerçant et un pôle d'activités à dominante aéronautique et haute technologie, marqué par la présence de Thales. Autour de ces grands acteurs gravite un tissu de TPE et PME — prestataires techniques, bureaux d'études, services aux entreprises, commerces et professions libérales. Ce contexte tertiaire et industriel léger produit beaucoup de tâches répétitives : propositions commerciales, documentation technique, support, reporting. Axion-IA.com y privilégie les TPE et PME, pour qui l'automatisation de ces flux libère un temps directement réinvesti dans le cœur de métier.",
   ecosystemEn:
     "Le Plessis-Robinson combine un centre-ville rénové très commerçant et un pôle d'activités à dominante aéronautique et haute technologie, marqué par la présence de Thales. Autour de ces grands acteurs gravite un tissu de TPE et PME — prestataires techniques, bureaux d'études, services aux entreprises, commerces et professions libérales. Ce contexte tertiaire et industriel léger produit beaucoup de tâches répétitives : propositions commerciales, documentation technique, support, reporting. Axion-IA.com y privilégie les TPE et PME, pour qui l'automatisation de ces flux libère un temps directement réinvesti dans le cœur de métier.",
   distancesFr:
-    "Tramway T6 (Châtillon-Vélizy) et bus desservent la commune ; Paris-Montparnasse atteint en ~30 min. Gare de Massy TGV à 15 km, aéroport de Paris-Orly à 12 km, Paris-Charles-de-Gaulle à 35 km. Nous intervenons partout en France, sur place ou à distance.",
+    "Tramway T6 (Châtillon-Vélizy) et bus desservent la commune ; Paris-Montparnasse atteint en ~30 min. Gare de Massy TGV à 15 km, aéroport de Paris-Orly à 12 km, Paris-Charles-de-Gaulle à 35 km. Nous intervenons partout en France, dans vos locaux.",
   distancesEn:
-    "Tramway T6 (Châtillon-Vélizy) et bus desservent la commune ; Paris-Montparnasse atteint en ~30 min. Gare de Massy TGV à 15 km, aéroport de Paris-Orly à 12 km, Paris-Charles-de-Gaulle à 35 km. Nous intervenons partout en France, sur place ou à distance.",
+    "Tramway T6 (Châtillon-Vélizy) et bus desservent la commune ; Paris-Montparnasse atteint en ~30 min. Gare de Massy TGV à 15 km, aéroport de Paris-Orly à 12 km, Paris-Charles-de-Gaulle à 35 km. Nous intervenons partout en France, dans vos locaux.",
   topSectorsNaf: [
     "Sous-traitance aéronautique et défense",
     "Ingénierie et bureaux d'études",
@@ -230,7 +230,7 @@ export const LE_PLESSIS_ROBINSON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Comment se déroule une mission au Plessis-Robinson ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place au Plessis-Robinson, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place au Plessis-Robinson, comme partout en France.",
     },
     {
       q: "Travaillez-vous avec les TPE et commerces robinsonnais ?",
@@ -250,7 +250,7 @@ export const LE_PLESSIS_ROBINSON_COPY: VilleCopy = {
     },
     {
       q: "Faut-il une implantation locale d'Axion-IA.com pour intervenir ?",
-      a: "Non. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Non. Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

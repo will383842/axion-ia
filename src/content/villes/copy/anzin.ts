@@ -49,7 +49,7 @@ export const ANZIN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Anzin et dans le bassin minier valenciennois ?",
-      a: "Oui, Axion-IA.com intervient à Anzin et dans toute l'agglomération de Valenciennes (Valenciennes, Bruay-sur-l'Escaut, Petite-Forêt, Beuvrages, Raismes, Saint-Amand-les-Eaux) ainsi que le bassin minier Nord-Pas-de-Calais UNESCO. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Anzin et dans toute l'agglomération de Valenciennes (Valenciennes, Bruay-sur-l'Escaut, Petite-Forêt, Beuvrages, Raismes, Saint-Amand-les-Eaux) ainsi que le bassin minier Nord-Pas-de-Calais UNESCO. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les entreprises BTP à Anzin ?",
@@ -65,7 +65,7 @@ export const ANZIN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Anzin ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans votre entreprise BTP, atelier industriel, commerce, bureau ou en visio. Tarifs publics et transparents.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans votre entreprise BTP, atelier industriel, commerce, bureau ou en visio. Tarifs publics et transparents.",
     },
   ],
 };

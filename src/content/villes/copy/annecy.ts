@@ -25,7 +25,7 @@ import type { VilleCopy } from "./types";
 
 export const ANNECY_COPY: VilleCopy = {
   pitchFr:
-    "Annecy conjugue un tissu industriel d'excellence — Salomon, Mavic, Schneider Electric, Tefal/SEB à 20 km — avec le pôle de recherche LISTIC/SYMME (USMB), la French Tech in The Alps et une proximité directe avec Genève (40 km). Axion-IA.com y intervient sur site auprès des PME industrielles, des équipementiers outdoor et des services B2B du bassin annécien.",
+    "Annecy conjugue un tissu industriel d'excellence — Salomon, Mavic, Schneider Electric, Tefal/SEB à 20 km — avec le pôle de recherche LISTIC/SYMME (USMB), la French Tech in The Alps et une proximité directe avec Genève (40 km). Axion-IA.com peut y intervenir sur site auprès des PME industrielles, des équipementiers outdoor et des services B2B du bassin annécien.",
   pitchEn:
     "Annecy combines outstanding industrial fabric — Salomon, Mavic, Schneider Electric, Tefal/SEB 20 km away — with the LISTIC/SYMME research hub (USMB), French Tech in The Alps and direct proximity to Geneva (40 km). Axion-IA.com delivers on site for industrial SMEs, outdoor equipment makers and B2B service firms across the Annecy basin.",
 
@@ -47,15 +47,15 @@ export const ANNECY_COPY: VilleCopy = {
       en: "1-to-1 AI coaching in Annecy: bespoke sessions for executives and managers in outdoor/sport, precision mechanics, Haute-Savoie SMEs and the Lake Geneva basin. Grounded in Annecy's industrial fabric, Outdoor Sports Valley and Geneva proximity.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour TPE, PME et ETI annéciennes — site vitrine premium pour marques outdoor (Outdoor Sports Valley) et mécanique de précision Mont-Blanc Industries, espace client interactif, dashboard métier connecté à votre CRM/ERP. Architectes seniors, design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Annecy SMEs and mid-caps — premium showcase site for outdoor brands (Outdoor Sports Valley) and Mont-Blanc Industries precision engineering, interactive customer space, business dashboard connected to your CRM/ERP. Senior experts, Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour les entreprises et ETI annéciennes — site vitrine pour marques outdoor (Outdoor Sports Valley) et mécanique de précision Mont-Blanc Industries, espace client interactif, dashboard métier connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Annecy SMEs and mid-caps — showcase site for outdoor brands (Outdoor Sports Valley) and Mont-Blanc Industries precision engineering, interactive customer space, business dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Annecy (74) sur site dans le bassin annécien, la Vallée de l'Arve et le secteur transfrontalier jusqu'à Genève. Nous accompagnons les TPE, PME, ETI et grandes entreprises savoyardes — équipementiers outdoor, industries de précision, services B2B — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Tarifs publics, aucun lock-in technologique, vos équipes restent autonomes.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Annecy (74) dans vos locaux, dans le bassin annécien, la Vallée de l'Arve et le secteur transfrontalier jusqu'à Genève. Nous accompagnons les entreprises, ETI et grandes entreprises savoyardes — équipementiers outdoor, industries de précision, services B2B — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Tarifs publics, aucun lock-in technologique, vos équipes restent autonomes.",
   directAnswerEn:
-    "Axion-IA.com is an senior AI experts consultancy that intervenes in Annecy (74) on site across the Annecy basin, the Vallée de l'Arve and the cross-border area up to Geneva. We support micro-businesses, SMEs, mid-caps and large enterprises in Savoie — outdoor equipment makers, precision industry, B2B services — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. Public pricing, no tech lock-in, your teams stay autonomous.",
+    "Axion-IA.com is an AI company that intervenes in Annecy (74) at your premises across the Annecy basin, the Vallée de l'Arve and the cross-border area up to Geneva. We support micro-businesses, SMEs, mid-caps and large enterprises in Savoie — outdoor equipment makers, precision industry, B2B services — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. Public pricing, no tech lock-in, your teams stay autonomous.",
 
   seoHook: "décolletage, tech & tourisme lacustre",
 
@@ -520,7 +520,7 @@ export const ANNECY_COPY: VilleCopy = {
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite et nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite et nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Qui maintient la solution après la mission ?",
@@ -823,7 +823,7 @@ export const ANNECY_COPY: VilleCopy = {
           "Projets web & SaaS annéciens : industrie outdoor & sport (Salomon, Mavic), électrique (Schneider Electric), recherche (LISTIC/SYMME, French Tech in the Alps), proximité Genève (40 km), PME du bassin annécien.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
-          "Industrie outdoor & e-commerce sport : configurateur, recommandation, sites premium multilingues — un levier pour les équipementiers annéciens et le marché lémanique.",
+          "Industrie outdoor & e-commerce sport : configurateur, recommandation, sites multilingues — un levier pour les équipementiers annéciens et le marché lémanique.",
         ],
         methodology: [
           {
@@ -885,7 +885,7 @@ export const ANNECY_COPY: VilleCopy = {
           },
           {
             q: "Vous gérez l'e-commerce sport/outdoor et les configurateurs ?",
-            a: "Oui : e-commerce, configurateur produit, recommandation, sites premium multilingues (Shopify, WooCommerce, PrestaShop). Un vrai levier pour les équipementiers outdoor annéciens et le marché lémanique (Genève). Hébergement UE, RGPD strict.",
+            a: "Oui : e-commerce, configurateur produit, recommandation, sites multilingues (Shopify, WooCommerce, PrestaShop). Un vrai levier pour les équipementiers outdoor annéciens et le marché lémanique (Genève). Hébergement UE, RGPD strict.",
           },
           {
             q: "Peut-on augmenter un site existant sans le refondre ?",
@@ -909,7 +909,7 @@ export const ANNECY_COPY: VilleCopy = {
           "Annecy web & SaaS projects: outdoor & sport industry (Salomon, Mavic), electrical (Schneider Electric), research (LISTIC/SYMME, French Tech in the Alps), Geneva proximity (40 km), Annecy-basin SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
-          "Outdoor industry & sport e-commerce: configurator, recommendation, premium multilingual sites — a lever for Annecy outdoor brands and the Geneva market.",
+          "Outdoor industry & sport e-commerce: configurator, recommendation, multilingual sites — a lever for Annecy outdoor brands and the Geneva market.",
         ],
         methodology: [
           {
@@ -971,7 +971,7 @@ export const ANNECY_COPY: VilleCopy = {
           },
           {
             q: "Do you handle sport/outdoor e-commerce and configurators?",
-            a: "Yes: e-commerce, product configurator, recommendation, premium multilingual sites (Shopify, WooCommerce, PrestaShop). A real lever for Annecy outdoor brands and the Geneva market. EU hosting, strict GDPR.",
+            a: "Yes: e-commerce, product configurator, recommendation, multilingual sites (Shopify, WooCommerce, PrestaShop). A real lever for Annecy outdoor brands and the Geneva market. EU hosting, strict GDPR.",
           },
           {
             q: "Can you augment an existing site without rebuilding it?",
@@ -1015,7 +1015,7 @@ export const ANNECY_COPY: VilleCopy = {
     },
     {
       q: "Avez-vous des références dans le secteur outdoor ou l'industrie de précision ?",
-      a: "Nos missions récentes dans le bassin incluent des équipementiers outdoor, des sous-traitants de mécanique de précision et des PME de services B2B. Les cas clients sont consultables dans la rubrique Cas concrets, filtrables par secteur et zone géographique.",
+      a: "Les missions récentes dans le bassin incluent des équipementiers outdoor, des sous-traitants de mécanique de précision et des PME de services B2B.",
     },
   ],
 };

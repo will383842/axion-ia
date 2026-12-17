@@ -49,7 +49,7 @@ export const AUDRUICQ_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Audruicq et dans le marais audomarois ?",
-      a: "Oui, Axion-IA.com intervient a Audruicq et dans tout l'Audomarois (Saint-Omer, Calais, Ardres). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Audruicq et dans tout l'Audomarois (Saint-Omer, Calais, Ardres). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les agriculteurs d'Audruicq ?",

@@ -65,7 +65,7 @@ export const GUILERS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Guilers ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Tarifs publics et transparents.",
+      a: "Nous intervenons partout en France, dans vos locaux. Tarifs publics et transparents.",
     },
   ],
 };

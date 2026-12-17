@@ -65,7 +65,7 @@ export const SAULX_LES_CHARTREUX_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saulx-les-Chartreux ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Saulx-les-Chartreux, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saulx-les-Chartreux, comme partout en France.",
     },
   ],
 };

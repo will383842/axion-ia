@@ -49,7 +49,7 @@ export const ESSEY_LES_NANCY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Essey-lès-Nancy et zone Saint-Sébastien ?",
-      a: "Oui, Axion-IA.com intervient à Essey-lès-Nancy et toute la Métropole du Grand Nancy, y compris la zone commerciale Saint-Sébastien. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Essey-lès-Nancy et toute la Métropole du Grand Nancy, y compris la zone commerciale Saint-Sébastien. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Essey-lès-Nancy  ?",
@@ -65,7 +65,7 @@ export const ESSEY_LES_NANCY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Essey-lès-Nancy ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Essey-lès-Nancy, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Essey-lès-Nancy, comme partout en France.",
     },
   ],
 };

@@ -65,7 +65,7 @@ export const VERRIERES_LE_BUISSON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Verrières-le-Buisson ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Verrières-le-Buisson, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Verrières-le-Buisson, comme partout en France.",
     },
   ],
 };

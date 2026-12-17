@@ -49,7 +49,7 @@ export const LEZIGNAN_CORBIERES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Lézignan-Corbières ?",
-      a: "Oui, Axion-IA.com intervient à Lézignan-Corbières et dans tout le vignoble des Corbières (Fabrezan, Ferrals-les-Corbières, Boutenac, Lagrasse). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Lézignan-Corbières et dans tout le vignoble des Corbières (Fabrezan, Ferrals-les-Corbières, Boutenac, Lagrasse). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les caves coopératives et viticulteurs AOC Corbières ?",
@@ -65,7 +65,7 @@ export const LEZIGNAN_CORBIERES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Lézignan-Corbières ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Lézignan-Corbières, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Lézignan-Corbières, comme partout en France.",
     },
   ],
 };

@@ -231,7 +231,7 @@ export const LE_BOUSCAT_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous au Bouscat ?",
-      a: "Oui. Les interventions se déroulent dans vos locaux, au Bouscat ou dans les communes limitrophes (Bordeaux, Bruges, Eysines), sur place ou à distance.",
+      a: "Oui. Les interventions se déroulent dans vos locaux, au Bouscat ou dans les communes limitrophes (Bordeaux, Bruges, Eysines).",
     },
     {
       q: "Quels délais pour une implémentation IA au Bouscat ?",

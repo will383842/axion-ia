@@ -49,7 +49,7 @@ export const SCAER_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Scaër et dans le centre Finistère ?",
-      a: "Oui, Axion-IA.com intervient à Scaër et dans tout le centre Finistère (Rosporden, Bannalec, Le Faouët, Gourin, Carhaix-Plouguer). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Scaër et dans tout le centre Finistère (Rosporden, Bannalec, Le Faouët, Gourin, Carhaix-Plouguer). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les PME agroalimentaires du secteur de Scaër ?",

@@ -49,7 +49,7 @@ export const CHARBONNIERES_LES_BAINS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Charbonnières-les-Bains et ouest lyonnais ?",
-      a: "Oui, Axion-IA.com intervient à Charbonnières-les-Bains et dans tout l'ouest lyonnais (Écully, Dardilly, Tassin). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Charbonnières-les-Bains et dans tout l'ouest lyonnais (Écully, Dardilly, Tassin). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les acteurs tourisme thermal et casino ?",
@@ -65,7 +65,7 @@ export const CHARBONNIERES_LES_BAINS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Charbonnières-les-Bains ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Charbonnières-les-Bains, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Charbonnières-les-Bains, comme partout en France.",
     },
   ],
 };

@@ -27,7 +27,7 @@ import type { VilleCopy } from "./types";
 
 export const NANTES_COPY: VilleCopy = {
   pitchFr:
-    "Nantes rassemble un tissu industriel et numérique unique : aéronautique Airbus, chantiers navals, agroalimentaire LU et Petit Navire, Atlanpole Biotherapies, quartier de la création Île de Nantes et French Tech Nantes capitale. Axion-IA.com y intervient sur site pour les TPE, PME, ETI et grandes entreprises du Grand Ouest.",
+    "Nantes rassemble un tissu industriel et numérique unique : aéronautique Airbus, chantiers navals, agroalimentaire LU et Petit Navire, Atlanpole Biotherapies, quartier de la création Île de Nantes et French Tech Nantes capitale. Axion-IA.com peut y intervenir sur site pour les entreprises, ETI et grandes entreprises du Grand Ouest.",
   pitchEn:
     "Nantes brings together a unique industrial and digital fabric: Airbus aeronautics, shipyards, LU and Petit Navire agri-food, Atlanpole Biotherapies, Île de Nantes creative district and French Tech Nantes capital. Axion-IA.com delivers on site for micro-businesses, SMEs, mid-caps and large enterprises across the Greater West.",
 
@@ -49,15 +49,15 @@ export const NANTES_COPY: VilleCopy = {
       en: "Individual AI coaching in Nantes: 1-to-1 support rooted in your reality — aeronautics, agri-food, digital or biotech. Price on request.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI du Grand Ouest — site vitrine premium pour acteurs aéronautiques et agroalimentaires (Airbus, LU), portail client pour scale-ups French Tech Île de Nantes, dashboard métier connecté à votre CRM/ERP/PLM. Architectes seniors, design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Greater West SMEs and mid-caps — premium showcase site for aeronautics and agri-food players (Airbus, LU), client portal for Île de Nantes French Tech scale-ups, business dashboard connected to your CRM/ERP/PLM. Senior experts, Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI du Grand Ouest — site vitrine pour acteurs aéronautiques et agroalimentaires, portail client pour scale-ups French Tech Île de Nantes, dashboard métier connecté à votre CRM/ERP/PLM. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Greater West SMEs and mid-caps — showcase site for aeronautics and agri-food players (Airbus, LU), client portal for Île de Nantes French Tech scale-ups, business dashboard connected to your CRM/ERP/PLM. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nantes (44) sur site dans les entreprises de la métropole et du Grand Ouest. Nous accompagnons les TPE, PME, ETI et grandes entreprises nantaises — industrie (Airbus, aéronautique, naval), agroalimentaire (LU, conserveries), numérique (French Tech, Île de Nantes), biotech (Atlanpole) — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Nantes (44) dans vos locaux, dans les entreprises de la métropole et du Grand Ouest. Nous accompagnons les entreprises, ETI et grandes entreprises nantaises — industrie, agroalimentaire, numérique (French Tech, Île de Nantes), biotech (Atlanpole) — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is a senior AI experts consultancy that intervenes in Nantes (44) on site across the metropolitan area and Greater West. We support Nantes micro-businesses, SMEs, mid-caps and large enterprises — industry (Airbus, aeronautics, shipyards), agri-food (LU, canneries), digital (French Tech, Île de Nantes), biotech (Atlanpole) — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Nantes (44) at your premises across the metropolitan area and Greater West. We support Nantes micro-businesses, SMEs, mid-caps and large enterprises — industry, agri-food, digital (French Tech, Île de Nantes), biotech (Atlanpole) — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "naval, agroalimentaire & numérique",
 
@@ -92,7 +92,7 @@ export const NANTES_COPY: VilleCopy = {
         hero: "L'audit IA Axion-IA.com à Nantes cartographie ce qui peut être automatisé dans votre structure et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux couvrent toutes les tailles, des TPE indépendantes nantaises aux grandes entreprises industrielles de la métropole. Résultat : un livrable PDF actionnable remis en présentiel, sans jargon, sans lock-in.",
         whyHere: [
           "Nantes est un pôle stratégique pour Axion-IA.com : industrie aéronautique et navale, agroalimentaire, numérique French Tech et biotech concentrent des cas IA à fort potentiel de ROI.",
-          "Tissu B2B nantais sur-représenté dans nos références : ETI industrielles (aéronautique, composites, naval), PME agroalimentaires, scale-ups French Tech, cabinets de conseil Euronantes.",
+          "Tissu B2B nantais dense : ETI industrielles (aéronautique, composites, naval), PME agroalimentaires, scale-ups French Tech, cabinets de conseil Euronantes.",
           "Nos consultants se déplacent sur l'ensemble de la métropole nantaise — Île de Nantes, Euronantes Gare, La Chantrerie, Saint-Herblain, Bouguenais — et dans le bassin élargi (Saint-Nazaire, Rennes, Angers).",
           "Restitutions toujours en présentiel dans vos locaux : atelier d'idéation, lecture du livrable avec votre comité de direction, plan d'attaque transmis en main propre.",
           "Aucun devis opaque : tarifs publics, vous savez exactement ce que vous payez avant de signer.",
@@ -185,7 +185,7 @@ export const NANTES_COPY: VilleCopy = {
         whyHere: [
           "Nantes is a strategic hub for Axion-IA.com: aeronautics, shipbuilding, agri-food, French Tech digital and biotech concentrate AI cases with strong ROI potential.",
           "Nantes B2B fabric well-represented in our references: industrial mid-caps (aeronautics, composites, naval), agri-food SMEs, French Tech scale-ups, Euronantes consulting firms.",
-          "Axion-IA.com works anywhere in France, on site or remotely, including across the whole Nantes metropolis — Île de Nantes, Euronantes Gare, La Chantrerie, Saint-Herblain, Bouguenais — and the wider basin (Saint-Nazaire, Rennes, Angers).",
+          "Axion-IA.com works at your premises anywhere in France, including across the whole Nantes metropolis — Île de Nantes, Euronantes Gare, La Chantrerie, Saint-Herblain, Bouguenais — and the wider basin (Saint-Nazaire, Rennes, Angers).",
           "Read-outs always in person at your premises: ideation workshop, deliverable walk-through with your leadership, action plan handed over face to face.",
           "No opaque quote game: public pricing, you know exactly what you pay before signing.",
           "Your action plan is executable with any vendor or in-house — no Axion-IA.com lock-in.",
@@ -533,7 +533,7 @@ export const NANTES_COPY: VilleCopy = {
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions nantaises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions nantaises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Qui maintient la solution après la mission ?",
@@ -1016,7 +1016,7 @@ export const NANTES_COPY: VilleCopy = {
     },
     {
       q: "Avez-vous des cas clients dans la région nantaise ?",
-      a: "Oui. Plusieurs références récentes proviennent de la métropole nantaise ou du bassin Grand Ouest : ETI industrielle secteur aéronautique, PME agroalimentaire Loire-Atlantique, scale-up numérique Île de Nantes. Les cas clients sont consultables dans la rubrique Cas concrets, filtrables par secteur et zone géographique.",
+      a: "Nous ne publions pas encore de cas client. La Journée IA part de vos tâches réelles, dans vos locaux, et son rapport chiffre les gains en heures et en euros.",
     },
     {
       q: "Quels secteurs sont prioritaires à Nantes pour l'IA ?",

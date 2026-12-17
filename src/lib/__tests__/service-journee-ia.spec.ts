@@ -138,7 +138,8 @@ describe("buildJourneeIaServiceJsonLd : le nœud partagé", () => {
 
   it("(b) description résolue, sans jeton, et sans type interdit", () => {
     expect(noeud.description).not.toContain("{{");
-    expect(noeud.description).toMatch(/prix unique\.$/);
+    expect(noeud.description).not.toMatch(/prix unique/i);
+    expect(noeud.description).toMatch(/ HT\.$/);
     expect(JSON.stringify(noeud)).not.toMatch(/Review|AggregateRating|"Course"|"Product"|"Event"/);
   });
 

@@ -49,7 +49,7 @@ export const LABARTHE_SUR_LEZE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Labarthe-sur-Lèze ?",
-      a: "Oui, Axion-IA.com intervient à Labarthe-sur-Lèze et dans tout le sud de Toulouse (Muret, Auterive, Eaunes). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Labarthe-sur-Lèze et dans tout le sud de Toulouse (Muret, Auterive, Eaunes). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Labarthe-sur-Lèze ?",
@@ -61,7 +61,7 @@ export const LABARTHE_SUR_LEZE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA à Labarthe-sur-Lèze ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention 1 journée minimum, atelier pratique.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention 1 journée minimum, atelier pratique.",
     },
     {
       q: "Proposez-vous du coaching individuel à Labarthe-sur-Lèze ?",

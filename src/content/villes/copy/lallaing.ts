@@ -49,7 +49,7 @@ export const LALLAING_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Lallaing et dans l'agglomération de Douai ?",
-      a: "Oui, Axion-IA.com intervient à Lallaing et dans toute la Communauté d'Agglomération du Douaisis (Douai, Sin-le-Noble, Roost-Warendin, Pecquencourt). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Lallaing et dans toute la Communauté d'Agglomération du Douaisis (Douai, Sin-le-Noble, Roost-Warendin, Pecquencourt). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Combien coûte un audit IA à Lallaing  ?",
@@ -65,7 +65,7 @@ export const LALLAING_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Lallaing ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Lallaing fait partie de l'agglomération douaisienne. Sessions sur site ou en visio selon vos préférences.",
+      a: "Nous intervenons partout en France, dans vos locaux. Lallaing fait partie de l'agglomération douaisienne. Sessions sur site ou en visio selon vos préférences.",
     },
   ],
 };

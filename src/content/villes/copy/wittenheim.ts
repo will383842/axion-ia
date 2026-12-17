@@ -49,7 +49,7 @@ export const WITTENHEIM_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Wittenheim et dans le bassin potassique ?",
-      a: "Oui, Axion-IA.com intervient à Wittenheim et dans toute m2A nord (Kingersheim, Illzach, Sausheim, Cernay). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Wittenheim et dans toute m2A nord (Kingersheim, Illzach, Sausheim, Cernay). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Tarifs audit IA à Wittenheim  : quel budget prévoir ?",
@@ -65,7 +65,7 @@ export const WITTENHEIM_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission Axion-IA.com à Wittenheim ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Wittenheim appartient à Mulhouse Alsace Agglomération. Sessions sur site ou en visio selon vos préférences.",
+      a: "Nous intervenons partout en France, dans vos locaux. Wittenheim appartient à Mulhouse Alsace Agglomération. Sessions sur site ou en visio selon vos préférences.",
     },
   ],
 };

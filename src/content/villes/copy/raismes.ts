@@ -49,7 +49,7 @@ export const RAISMES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Raismes et dans le Valenciennois ?",
-      a: "Oui, Axion-IA.com intervient à Raismes et dans toute l'agglomération de Valenciennes (Anzin, Bruay-sur-l'Escaut, Valenciennes, Saint-Amand-les-Eaux). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Raismes et dans toute l'agglomération de Valenciennes (Anzin, Bruay-sur-l'Escaut, Valenciennes, Saint-Amand-les-Eaux). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Raismes  ?",
@@ -65,7 +65,7 @@ export const RAISMES_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission Axion-IA.com à Raismes ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Raismes fait partie de Valenciennes Métropole. Sessions sur site ou en visio selon vos préférences.",
+      a: "Nous intervenons partout en France, dans vos locaux. Raismes fait partie de Valenciennes Métropole. Sessions sur site ou en visio selon vos préférences.",
     },
   ],
 };
