@@ -195,7 +195,7 @@ export const FAQ_VISIBLES_D_EMBLEE = 3;
 export const FAQ_TITRE = { avant: "Questions sur le Coaching ", accent: "IA" } as const;
 
 export const APPEL_FINAL = {
-  titre: { avant: "Quelle tâche allégeons-nous en ", accent: "premier" },
+  titre: { avant: "Quelle tâche allégeons-nous en ", accent: "premier", apres: " ?" },
   ecrire: { href: "/fr/contact", libelle: "Nous écrire" },
   taches: ["Factures", "Planning", "Veille"],
 } as const;

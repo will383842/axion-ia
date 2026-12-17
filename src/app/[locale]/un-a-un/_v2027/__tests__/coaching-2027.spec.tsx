@@ -195,6 +195,7 @@ describe("rendu du corps", () => {
   it("carte : le composant existant, sans outre-mer, avec appel daté", () => {
     const src = lire("Corps.tsx");
     expect(src).toContain("<CarteHub");
+    expect(src).toContain('taille="vignette"');
     expect(src).toContain("outreMer={false}");
     expect(src).toContain("depuis=coaching-carte");
   });

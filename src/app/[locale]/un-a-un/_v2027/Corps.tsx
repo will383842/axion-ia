@@ -333,7 +333,7 @@ export async function CorpsCoaching2027() {
               <HubShell>
                 <CarteHub
                   fiches={fiches}
-                  taille="moyenne"
+                  taille="vignette"
                   avecListe={false}
                   jsonLd={false}
                   idListe="carte-coaching"

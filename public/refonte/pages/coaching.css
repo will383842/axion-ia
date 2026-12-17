@@ -114,7 +114,7 @@
 }
 /* Fil d'Ariane : visible dès 600 px ; au téléphone replié (clip 1 px, reste lisible par les lecteurs d'écran). */
 @media (max-width: 599px) {
-  .p27 .cch-fil {
+  .p27 .cch-fil:not(:focus-within) {
     position: absolute;
     width: 1px;
     height: 1px;
