@@ -359,7 +359,9 @@ export async function lireBlocagesActifs(
         apporteurId,
         leveAt: null,
         OR: ou,
-        AND: [{ OR: [{ finAt: { gt: maintenant } }, { sixMoisAt: { gt: maintenant } }] }],
+        // « Fin effective » = `fin_at`, seule (plan § 6 d : le passage à 6 mois PORTE `fin_at` à 6 mois ; `six_mois_at`
+        // n'est que l'instant de cette décision). La commission (`blocage-declaration.ts`) lit la même colonne.
+        finAt: { gt: maintenant },
       },
       orderBy: { finAt: "desc" },
     });

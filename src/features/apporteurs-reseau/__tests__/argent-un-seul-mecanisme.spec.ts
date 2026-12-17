@@ -61,6 +61,11 @@ function match(o: Row, where: Row | undefined): boolean {
   return true;
 }
 
+// Lot L4 : le blocage de déclaration (régime garde) est testé dans garde-argent-*.spec.ts ; ici, aucun blocage.
+vi.mock("../blocage-declaration", () => ({
+  blocageCouvrantCommande: async () => null,
+  messageSiBloque: async () => null,
+}));
 vi.mock("@/lib/prisma", () => {
   const copie = (r: Row) => ({ ...r });
   const commissionApporteur = {
