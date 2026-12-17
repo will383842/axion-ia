@@ -51,13 +51,13 @@ export const CHAT_ARIA =
 export const HUB_TRIO = [
   {
     pic: "t-shield",
-    titre: "Rien n’est cassé",
-    texte: "Design, structure et référencement restent en place.",
+    titre: "Tout reste en place",
+    texte: "Design, structure et référencement restent les vôtres.",
   },
   {
     pic: "t-box",
-    titre: "Rien à migrer",
-    texte: "L’IA se branche sur les outils que vous utilisez déjà.",
+    titre: "On ajoute",
+    texte: "L’IA s’ajoute au site que vous avez déjà.",
   },
   { pic: "t-pen", titre: "Vous relisez", texte: "Vous ajustez avant la mise en ligne." },
 ] as const;
