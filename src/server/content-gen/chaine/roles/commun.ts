@@ -293,7 +293,7 @@ const MOTIFS_MARQUE: ReadonlyArray<readonly [string, RegExp]> = [
   // Promesse de gagner un marché public (informer sur les pièces à préparer reste permis).
   [
     "promesse_marche_public",
-    /\b(gagne[rz]?|remporte[rz]?|d[ée]croche[rz]?)\b[^.!?]{0,40}\b(march[ée]s?\s+publics?|appels?\s+d['’]offres?)/i,
+    /\b(gagne[rz]?|remporte[rz]?|d[ée]croche[rz]?)\b(?!\s+(?:du|de\s+l['’]|en)\s*(?:temps|efficacit[ée]|productivit[ée]|argent|qualit[ée])\b)[^.!?]{0,40}\b(march[ée]s?\s+publics?|appels?\s+d['’]offres?)/i,
   ],
 ];
 

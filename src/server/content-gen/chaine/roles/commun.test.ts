@@ -184,6 +184,13 @@ describe("règles de marque (§ 9)", () => {
     expect(verifierReglesMarque("Préparer les pièces d'un appel d'offres")).not.toContain(
       "promesse_marche_public",
     );
+    expect(verifierReglesMarque("Décrochez un appel d'offres")).toContain("promesse_marche_public");
+    expect(verifierReglesMarque("Gagnez du temps sur vos appels d'offres")).not.toContain(
+      "promesse_marche_public",
+    );
+    expect(verifierReglesMarque("gagner du temps pour répondre aux marchés publics")).not.toContain(
+      "promesse_marche_public",
+    );
   });
   it("détecte aussi un lien absolu vers /appel", () => {
     expect(verifierReglesMarque('<a href="https://axion-ia.com/fr/appel">x</a>')).toContain(
