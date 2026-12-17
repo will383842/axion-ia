@@ -15,7 +15,16 @@
 
 import { levenshteinSimilarity } from "./dedup-guard";
 
+/**
+ * Seuil de similarité de titre (Levenshtein normalisé, 0..1) : à partir de là, deux titres sont
+ * traités comme le même sujet. Valeur reprise de `dedup-guard` (réglée sur des TITRES D'ARTICLES) ;
+ * elle n'a PAS été mesurée sur les questions de FAQ, plus courtes : un écart d'un mot y pèse plus.
+ * Tant qu'elle n'est pas recalée sur un échantillon de FAQ (décision de Will), elle reste ce
+ * réglage unique pour tous les genres, et ses deux côtés sont verrouillés par
+ * `quality/__tests__/seuil-titre-faq.spec.ts`.
+ */
 export const SEUIL_TITRE_PROCHE = 0.85;
+/** Jaccard des mots significatifs (cannibalisation) : même réserve, non calibré sur la FAQ. */
 export const SEUIL_MOTS_COMMUNS = 0.75;
 export const MOTS_SIGNIFICATIFS_MIN = 4;
 
