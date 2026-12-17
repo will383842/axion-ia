@@ -30,6 +30,11 @@ vi.mock("../../actions-compte", () => ({
   demanderChangementCompteAction: vi.fn(),
   annulerChangementCompteAction: vi.fn(),
 }));
+vi.mock("../../changement-email-lecture", () => ({ lireVueEmail: async () => null }));
+vi.mock("../../actions-email", () => ({
+  demanderChangementEmailAction: vi.fn(),
+  annulerChangementEmailAction: vi.fn(),
+}));
 vi.mock("../../actions", () => ({ deposerPieceAction: vi.fn() }));
 vi.mock("../../actions-deconnexion", () => ({ seDeconnecterAction: vi.fn() }));
 vi.mock("../../EspaceCadre", () => ({
