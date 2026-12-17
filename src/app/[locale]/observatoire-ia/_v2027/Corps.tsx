@@ -157,8 +157,16 @@ export async function CorpsObservatoire2027({
       <Bref2027 texte={BREF_OBSERVATOIRE_2027} />
 
       <Section fond="peche" id="constats" etiquette="t-constats">
-        <Titre niveau={2} texte={{ avant: "Quatre constats ", accent: "phares" }} id="t-constats" />
-        {aDesDonnees ? (
+        <Titre
+          niveau={2}
+          texte={
+            phares.length === 4
+              ? { avant: "Quatre constats ", accent: "phares" }
+              : { avant: "Constats ", accent: "phares" }
+          }
+          id="t-constats"
+        />
+        {aDesDonnees && phares.length > 0 ? (
           <>
             <ul className="cx-phares">
               {phares.map((f) => (
@@ -170,7 +178,7 @@ export async function CorpsObservatoire2027({
                   <h3>{PHARES_2027[f.k]?.titre}</h3>
                   <p>{PHARES_2027[f.k]?.phrase}</p>
                   <span className="cx-jauge" aria-hidden="true">
-                    <i style={{ width: `${f.v}%` }} />
+                    <i style={{ width: `${Math.min(100, Math.max(0, f.v))}%` }} />
                   </span>
                 </li>
               ))}

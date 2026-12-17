@@ -28,7 +28,7 @@ export function CorpsComparatifs2027() {
           { nom: "Accueil", href: "/" },
           { nom: "Comparatifs IA", href: "/comparaisons" },
         ]}
-        pastille={["Critères publiés", "· sources datées", "· intérêt déclaré"]}
+        pastille={["Critères publiés", "· sources citées", "· intérêt déclaré"]}
         titre={{
           avant: "Comparatifs IA\u00a0: ",
           accent: "que choisir",

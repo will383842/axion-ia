@@ -45,17 +45,24 @@ export async function chargerObservatoire(
   const filtre_actif = Boolean(size || sector || region);
   const stub = isBuildStub();
 
-  const payload =
-    filtre_actif && !stub
-      ? await aggregateBarometer({ companySize: size, sector, region })
-      : ((await readLatestSnapshot()) ?? (stub ? emptySnapshotPayload() : null));
-
   const reelles = stub ? 0 : await countRealResponses().catch(() => 0);
+  const instantane = filtre_actif || stub ? null : await readLatestSnapshot();
+  // Le relevé mélange les réponses de démonstration (`seed:`) aux réelles : on ne l'affiche que s'il ne compte
+  // que des réponses réelles ; sinon on agrège à la demande en écartant les réponses de démonstration.
+  const relevePropre = instantane !== null && instantane.totalResponses <= reelles;
+  const payload: BarometerSnapshotPayload | null = stub
+    ? emptySnapshotPayload()
+    : relevePropre
+      ? instantane
+      : reelles > 0
+        ? await aggregateBarometer({ companySize: size, sector, region, sansSeed: true })
+        : null;
   const total = payload?.totalResponses ?? 0;
   const aDesDonnees = reelles > 0 && total > 0;
   const global = !filtre_actif;
-  const analyse = global && !stub ? await readLatestAnalysis() : null;
-  const historique = global && !stub ? await readSnapshotHistory(60).catch(() => []) : [];
+  const analyse = global && !stub && relevePropre ? await readLatestAnalysis() : null;
+  const historique =
+    global && !stub && relevePropre ? await readSnapshotHistory(60).catch(() => []) : [];
 
   return {
     filtre: { size, sector, region },

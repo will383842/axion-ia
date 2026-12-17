@@ -16,21 +16,21 @@ export const DATE_CONSULTATION_SOURCES: string | null = null;
 
 export const TITRE_HUB_2027 = "Comparatifs IA : que choisir ? · Axion-IA.com";
 export const DESCRIPTION_HUB_2027 =
-  "Trois comparatifs avec critères, limites, sources datées et notre intérêt déclaré.";
+  "Trois comparatifs avec critères, limites, sources citées et notre intérêt déclaré.";
 
 export const BREF_HUB_2027 =
   "Axion-IA.com compare les façons de mettre l’IA au travail : logiciel prêt à l’emploi, projet sur mesure, prestataire ou équipe interne. Chaque comparatif donne points forts, limites et sources de chaque option, et dit en tête que nous en sommes une.";
 
 export const REGLES_2027: ReadonlyArray<{ titre: string; texte: string; pic: "t" | "j" | "e" }> = [
   { titre: "Critères publiés", texte: "Posés avant la conclusion.", pic: "t" },
-  { titre: "Sources datées", texte: "Chaque source porte sa date.", pic: "j" },
+  { titre: "Sources citées", texte: "Chaque source est nommée et liée.", pic: "j" },
   { titre: "Notre intérêt dit", texte: "Nous sommes une des options.", pic: "e" },
 ];
 
 export const FAQ_HUB_2027: ReadonlyArray<{ q: string; r: string }> = [
   {
     q: "Ces comparatifs sont-ils neutres, alors qu’Axion-IA.com vend de l’IA\u00a0?",
-    r: "Nous sommes l’une des options comparées, et nous le disons en tête de chaque fiche. Chaque comparatif nomme les points forts et les limites des deux options, les nôtres comprises. Les critères sont posés avant la conclusion, et les sources sont listées en bas de page, avec leur date de consultation.",
+    r: "Nous sommes l’une des options comparées, et nous le disons en tête de chaque fiche. Chaque comparatif nomme les points forts et les limites des deux options, les nôtres comprises. Les critères sont posés avant la conclusion, et les sources sont listées en bas de page.",
   },
   {
     q: "Comment choisir entre un logiciel IA, un prestataire et une équipe interne\u00a0?",
@@ -211,16 +211,16 @@ export const FICHES_2027: Readonly<Record<string, Fiche2027>> = {
     bref: "Axion-IA.com conseille de commencer par une IA qui lit vos documents au moment de répondre : elle se met à jour dès que vos documents changent. Réentraîner un modèle se justifie dans des cas précis, détaillés plus bas.",
     optionA: {
       nom: "IA qui lit vos documents",
-      exemple: "Un assistant qui répond à partir de vos documents (« RAG »)",
+      exemple: "Un assistant qui répond à partir de vos documents",
       pourQui: "Répondre avec vos documents, qui changent souvent.",
       fort: "Se met à jour dès que vos documents changent.",
       limite: "Dépend de la qualité et du classement de vos documents.",
     },
     optionB: {
       nom: "IA réentraînée",
-      exemple: "Un modèle réentraîné sur vos données (« fine-tuning »)",
+      exemple: "Un modèle réentraîné sur vos données",
       pourQui: "Un style ou un comportement très particulier, stable dans le temps.",
-      fort: "Peut adopter un style propre et fonctionner sans appel externe.",
+      fort: "Peut adopter un style propre ; il peut aussi tourner chez vous, si vous l’hébergez.",
       limite: "Plus long à préparer ; chaque évolution demande un nouvel entraînement.",
     },
     criteres: [
@@ -246,7 +246,7 @@ export const FICHES_2027: Readonly<Record<string, Fiche2027>> = {
       },
       {
         critere: "Données sensibles",
-        a: "Les documents restent chez vous, accès à encadrer",
+        a: "Les extraits utiles sont envoyés à l’outil d’IA (hébergé chez vous seulement si vous le choisissez) : accès à encadrer",
         b: "Les données servent à l’entraînement : à encadrer dès le départ",
       },
       {

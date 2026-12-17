@@ -18,7 +18,7 @@ import { COMPARISONS } from "@/content/comparaisons";
 import { sansCommentaires, trouverInterdits } from "./outils/garde-valeurs";
 import { lienResolu } from "./outils/liens";
 
-const etat = vi.hoisted(() => ({ reelles: 0 }));
+const etat = vi.hoisted(() => ({ reelles: 0, appels: [] as unknown[] }));
 
 vi.mock("next-intl/server", () => ({
   getTranslations: async () => (cle: string, v?: { count?: number }) =>
@@ -59,7 +59,21 @@ vi.mock("@/server/observatoire/snapshot", () => ({
       insights: { competitors_use_ai: 61 },
     },
   ],
-  aggregateBarometer: async () => null,
+  aggregateBarometer: async (f: unknown) => {
+    etat.appels.push(f);
+    return {
+      totalResponses: 90,
+      generatedAt: "2026-12-10T00:00:00.000Z",
+      filter: { companySize: null, sector: null, region: null },
+      distributions: {},
+      insights: {
+        competitors_use_ai: 61,
+        no_formal_strategy: 42,
+        rgpd_concern: 55,
+        investment_intent: 37,
+      },
+    };
+  },
   emptySnapshotPayload: () => null,
   countRealResponses: async () => etat.reelles,
 }));
@@ -249,7 +263,7 @@ describe("rendu serveur de l'observatoire", () => {
     expect(html).toContain("/api/observatoire/export-json");
   });
   it("avec des réponses réelles : parts lues du relevé, segments, courbe et tableau des relevés", async () => {
-    etat.reelles = 90;
+    etat.reelles = 120;
     const { CorpsObservatoire2027 } = await import(`@/app/[locale]/observatoire-ia/_v2027/Corps`);
     const html = renderToStaticMarkup(await CorpsObservatoire2027({}));
     expect(html).toContain("<span>61</span>");
@@ -259,6 +273,27 @@ describe("rendu serveur de l'observatoire", () => {
     expect(html).toContain("cx-courbe");
     expect(html).toContain('"numberOfItems":120');
     expect(html).not.toMatch(/xx\s?%/i);
+  });
+  it("relevé qui contient des réponses de démonstration : total et parts hors `seed:`, sans courbe", async () => {
+    etat.reelles = 90;
+    const { CorpsObservatoire2027 } = await import(`@/app/[locale]/observatoire-ia/_v2027/Corps`);
+    const html = renderToStaticMarkup(await CorpsObservatoire2027({}));
+    expect(etat.appels.at(-1)).toMatchObject({ sansSeed: true });
+    expect(html).toContain("results.basedOn:90");
+    expect(html).not.toContain("results.basedOn:120");
+    expect(html).not.toContain("cx-courbe");
+    expect(html).toContain("Quatre constats");
+  });
+});
+
+describe("promesses vérifiables du hub et des fiches", () => {
+  it("aucune promesse de date de consultation, ni jargon montré, ni promesse inexacte", () => {
+    const src = lire(`${A}/comparaisons/_v2027/contenu-2027.ts`).replace(/\/\*[\s\S]*?\*\//g, "");
+    const visible = src.replace(/"fine-tuning-vs-rag"/g, "");
+    expect(visible).not.toMatch(/sources datées|date de consultation|porte sa date/i);
+    expect(visible).not.toMatch(/\bRAG\b|fine-tuning/);
+    expect(visible).not.toContain("restent chez vous");
+    expect(visible).not.toContain("sans appel externe");
   });
 });
 
