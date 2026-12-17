@@ -136,7 +136,8 @@ async function equipeDepuisLaDemande(
       prenom: m.firstName,
       ...(a === "f" || a === "m" ? { accord: a } : {}),
       informe,
-      rappelSouhaite: d.rappelSouhaite,
+      // Sans coordonnées, l'apporteur ne voit pas le souhait de rappel : l'accusé ne dit pas qu'il en est informé.
+      rappelSouhaite: d.rappelSouhaite && d.informe === "avec_coordonnees",
       depuis: depuisEmailEquipe(m.slug),
       ...(rappelLe ? { rappelLe } : {}),
     };
