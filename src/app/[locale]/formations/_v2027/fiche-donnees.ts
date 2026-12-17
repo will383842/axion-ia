@@ -27,12 +27,17 @@ export function sansDuree(texte: string): string {
  * Les durées narratives (« depuis trois jours », « sous 48 heures », « à 19 h ») ne sont pas visées.
  */
 export const DUREE_FORMATION =
-  /demi-journ[ée]e|journ[ée]e compl[eè]te|(?:en|sur)\s+(?:une|1)\s+journ[ée]e|(?<!depuis |à )\b(?:deux|2|trois|3)\s+jours\b|\b4\s*heures\b|\bjour\s*[12]\b|\b(?:matin|après-midi)\s*[—–-]/i;
+  /demi-journ[ée]e|journ[ée]e compl[eè]te|(?:en|sur)\s+(?:une|1)\s+journ[ée]e|(?<!depuis |à )\b(?:deux|2|trois|3)\s+jours\b|\b4\s*heures\b|\bjour\s*[12]\b|\b(?:matin|après-midi)\s*(?:J\d\s*)?[·—–-]|\bJ[12]\b|\bjourn[ée]e\b(?!\s+IA)/i;
 
 /** Formes interdites du registre qui peuvent venir du catalogue partagé (écartées ICI, le catalogue reste intact). */
 const A_ECARTER =
-  /garanti|outre-mer|étranger|france métropolitaine|\b(?:[3567]|trois|cinq|six|sept)\s+fois\b|[×x]\s?7\b|prix ferme|offert|cadeau|satisfait ou rembours|certifi[ée]e?s?\s+qualiopi|heures perdues|temps perdu/i;
-const TRIO_MOTS: ReadonlyArray<RegExp> = [/ressais/i, /devis/i, /relanc/i, /comptes? rendus?/i];
+  /\bPME\b|garanti|outre-mer|étranger|france métropolitaine|\b(?:[3567]|trois|cinq|six|sept)\s+fois\b|[×x]\s?7\b|prix ferme|offert|cadeau|satisfait ou rembours|certifi[ée]e?s?\s+qualiopi|heures perdues|temps perdu/i;
+const TRIO_MOTS: ReadonlyArray<RegExp> = [
+  /ressais/i,
+  /devis/i,
+  /relanc/i,
+  /comptes?[\s-]+rendus?/i,
+];
 
 /** Une phrase ou un élément de liste est repris tel quel seulement s'il ne dit rien d'interdit. */
 export function phraseOk(p: string): boolean {
@@ -48,8 +53,6 @@ export function epurer(texte: string): string {
     .join(" ")
     .trim();
 }
-
-const MODE_FR = /^(?:Module|Jour)\s*\d+\s*[—–-]\s*/i;
 
 export type CleBarre = "cadre" | "demo" | "atelier" | "controle";
 
@@ -134,10 +137,13 @@ function titreSituation(texte: string): { titre: string; detail: string } | null
 
 /** Titre de module sans repère de temps (« Matin — Jour 1 : … » devient « … »), première lettre en capitale. */
 function titreModule(brut: string): string {
-  const t = brut
-    .replace(MODE_FR, "")
-    .replace(/^(?:(?:Matin|Après-midi)\s*[—–-]\s*)?(?:Jour\s*\d+\s*[:—–-]\s*)?/i, "")
-    .trim();
+  let t = brut;
+  for (let i = 0; i < 3; i++) {
+    t = t
+      .replace(/^(?:Matin|Après-midi)(?:\s*J\d)?\s*[·—–-]\s*/i, "")
+      .replace(/^(?:Module|Jour)\s*\d+\s*[:·—–-]\s*/i, "")
+      .trim();
+  }
   if (!phraseOk(t)) return t.includes(":") ? (t.split(":")[0] ?? "").trim() : "";
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
@@ -182,12 +188,10 @@ export function preparerFiche(slug: string): FicheDonnees | null {
       nom: METIERS[x.slugFr]?.nom ?? SECTEURS[x.slugFr]?.nom ?? nomPublic(x),
       href: `/formations/${x.slugFr}`,
     }));
-  const avantApres = f.avantApresFr
-    ? {
-        avant: sur.avant ?? f.avantApresFr.avant,
-        apres: sur.apres ?? f.avantApresFr.apres,
-      }
+  const aa = f.avantApresFr
+    ? { avant: sur.avant ?? f.avantApresFr.avant, apres: sur.apres ?? f.avantApresFr.apres }
     : null;
+  const avantApres = aa && phraseOk(aa.avant) && phraseOk(aa.apres) ? aa : null;
   return {
     slug: f.slugFr,
     nom: nomCourt,
@@ -198,7 +202,7 @@ export function preparerFiche(slug: string): FicheDonnees | null {
     metaTitre,
     metaDescription: sur.metaDescription ?? sansDuree(f.metaDescriptionFr),
     enBref,
-    pastilles: ["Sur site ou à distance", effectifPlage, "Sur devis"],
+    pastilles: sur.pastilles ?? ["Sur site ou à distance", effectifPlage, "Sur devis"],
     avantApres,
     situations: (f.casUsageFr ?? [])
       .map((c) => titreSituation(c.texteFr))
@@ -213,11 +217,12 @@ export function preparerFiche(slug: string): FicheDonnees | null {
     benefice: epurer(f.beneficeDirigeantFr),
     pratique: {
       format:
-        `Sur site, partout en France, ou à distance. ${f.seminaire ? "" : `De ${EFFECTIF_MIN} à ${EFFECTIF_MAX} stagiaires par session.`}`.trim(),
-      materiel: getFormationMateriel(f),
-      evaluation: getFormationEvaluation(f),
+        sur.format ??
+        `Sur site, partout en France, ou à distance. De ${EFFECTIF_MIN} à ${EFFECTIF_MAX} stagiaires par session.`,
+      materiel: epurer(getFormationMateriel(f)),
+      evaluation: epurer(getFormationEvaluation(f)),
     },
-    faq: faqDe(f),
+    faq: sur.faq ?? faqDe(f),
     voisines: voisins,
     listeHref: parentMetier
       ? "/formations/metiers"

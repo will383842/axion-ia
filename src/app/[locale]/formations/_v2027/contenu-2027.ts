@@ -154,6 +154,9 @@ export const SURCOUCHE_FICHES: Readonly<
     {
       enBref?: string;
       metaTitre?: string;
+      faq?: ReadonlyArray<{ q: string; r: string }>;
+      pastilles?: readonly [string, string, string];
+      format?: string;
       metaDescription?: string;
       avant?: string;
       apres?: string;
@@ -172,9 +175,34 @@ export const SURCOUCHE_FICHES: Readonly<
       "Formation IA pour pratiquer davantage sur ses tâches, après La Journée IA. Sur site ou à distance, par groupe, sur devis.",
   },
   [SEMINAIRE_SLUG]: {
+    enBref: `Axion-IA.com réunit toute l’entreprise en présentiel, jusqu’à ${EFFECTIF_SEMINAIRE_MAX} personnes : cadrer les usages et partager la méthode AXION. Sur devis.`,
+    pastilles: ["En présentiel", `Jusqu’à ${EFFECTIF_SEMINAIRE_MAX} personnes`, "Sur devis"],
+    format: `En présentiel, dans vos locaux. Jusqu’à ${EFFECTIF_SEMINAIRE_MAX} participants, en tables de 6 à 8.`,
     metaDescription: `Séminaire IA en présentiel, jusqu’à ${EFFECTIF_SEMINAIRE_MAX} personnes : cadrer les usages, partager la méthode AXION et fédérer toutes vos équipes. Sur devis.`,
   },
+  "ia-pour-l-automatisation": {
+    metaDescription:
+      "Formation IA pour l’automatisation : repérer les tâches répétitives et bâtir une première automatisation sur un cas réel. Sur devis, par groupe.",
+  },
   "ia-pour-les-rh": {
+    faq: [
+      {
+        q: "L’IA va-t-elle décider à la place des RH ?",
+        r: "Non, et c’est une règle posée dès le premier module : l’IA prépare (rédaction, tri préliminaire, mise en forme), l’humain décide. Aucune décision de recrutement ou d’évaluation n’est déléguée à l’IA : les candidatures sont présynthétisées sous une grille de lecture, sans classement ni score, et chaque relecture humaine est consignée au journal du dossier de poste.",
+      },
+      {
+        q: "Comment sont protégées les données des candidats et des salariés ?",
+        r: "En formation, aucune donnée réelle de candidat ou de salarié n’est déposée dans un outil d’IA : les ateliers se font sur un jeu de CV fourni. Vos RH apprennent les trois régimes d’usage des données RH, ce qu’on ne soumet jamais à une IA, et pourquoi pseudonymiser n’est pas anonymiser.",
+      },
+      {
+        q: "L’IA peut-elle répondre à une question de droit social ?",
+        r: "Non, l’IA n’est jamais la source d’une réponse de droit social. En formation, vos RH apprennent à ouvrir le texte applicable (convention collective, accord d’entreprise), à le fournir à l’outil pour qu’il reformule le passage utile, puis à citer la source ouverte. Une chasse à l’erreur sur une réponse de l’IA le montre en direct.",
+      },
+      {
+        q: "Faut-il déjà utiliser l’IA pour participer ?",
+        r: "Non, aucun prérequis. La formation s’adresse à toute la fonction RH, du débutant complet à l’utilisateur occasionnel qui veut des méthodes fiables. Chacun travaille sur ses propres écrits et repart avec trois usages à installer dans son quotidien, et un dossier de poste utilisable dès la fin de la formation.",
+      },
+    ],
     enBref: `Axion-IA.com forme vos équipes RH à l’IA, de ${EFFECTIF_MIN} à ${EFFECTIF_MAX} personnes, sur site partout en France ou à distance : rédiger une offre d’emploi, présynthétiser des candidatures sans classement ni score, répondre plus vite. L’IA prépare, l’humain décide. Sur devis.`,
     avant: "Une pile de candidatures à lire.",
     apres: "Une synthèse par dossier, relue.",

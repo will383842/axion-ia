@@ -240,14 +240,18 @@ export function CorpsFormationFiche2027({ slug }: { slug: string }) {
                 <dt>Format</dt>
                 <dd>{d.pratique.format}</dd>
               </div>
-              <div>
-                <dt>Matériel</dt>
-                <dd>{d.pratique.materiel}</dd>
-              </div>
-              <div>
-                <dt>Évaluation des acquis</dt>
-                <dd>{d.pratique.evaluation}</dd>
-              </div>
+              {d.pratique.materiel ? (
+                <div>
+                  <dt>Matériel</dt>
+                  <dd>{d.pratique.materiel}</dd>
+                </div>
+              ) : null}
+              {d.pratique.evaluation ? (
+                <div>
+                  <dt>Évaluation des acquis</dt>
+                  <dd>{d.pratique.evaluation}</dd>
+                </div>
+              ) : null}
               <div>
                 <dt>Prix</dt>
                 <dd>{FICHE.prixTexte}</dd>

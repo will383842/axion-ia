@@ -109,6 +109,10 @@ describe("gabarit de fiche v2027, sur les 22 fiches du catalogue", () => {
       const t = texte(html);
       expect(trouverInterdits(t)).toEqual([]);
       expect(t).not.toMatch(DUREE_FORMATION);
+      expect(t).not.toMatch(
+        /\b(?:matin|après-midi)\b(?!\s*·\s*(?:audit|formation))\s*[·J]|\bJ[12]\b|\bPME\b/i,
+      );
+      expect(t).not.toMatch(/Module\s*\d\s*:/);
       expect(t).not.toMatch(/€|\bHT\b.*\d/);
       expect(html).not.toMatch(/"@type":"(?:Offer|HowTo|AggregateRating)"/);
       expect(html).toContain('"@type":"Course"');
