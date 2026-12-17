@@ -214,7 +214,7 @@ function LigneEnCoursVue({
         {l.avancement !== null ? (
           <span
             aria-hidden
-            className="mr-2 inline-block h-2 w-16 overflow-hidden rounded bg-[var(--color-border,#ddd)] align-middle"
+            className="bg-border mr-2 inline-block h-2 w-16 overflow-hidden rounded align-middle"
           >
             <span className="block h-full bg-current" style={{ width: `${l.avancement}%` }} />
           </span>
