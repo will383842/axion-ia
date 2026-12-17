@@ -12,6 +12,8 @@ const { etat } = vi.hoisted(() => ({
     publies: [] as unknown[],
     ecritures: 0,
     take: 0,
+    where: undefined as unknown,
+    orderBy: undefined as unknown,
   },
 }));
 
@@ -30,8 +32,10 @@ vi.mock("@/lib/prisma", () => {
   return {
     prisma: {
       reviewQueue: {
-        findMany: async (a: { take: number }) => {
+        findMany: async (a: { take: number; where: unknown; orderBy: unknown }) => {
           etat.take = a.take;
+          etat.where = a.where;
+          etat.orderBy = a.orderBy;
           return etat.lignes;
         },
         create: ecrire,
@@ -49,7 +53,15 @@ vi.mock("@/lib/prisma", () => {
   };
 });
 
+vi.mock("@/server/content-gen/publication/enfiler-publication", () => ({
+  enqueuePublish: vi.fn(),
+  publicationEnVol: vi.fn(),
+  estErreurRedisIndisponible: () => false,
+}));
+
 import { GET } from "./route";
+import { enqueuePublish } from "@/server/content-gen/publication/enfiler-publication";
+import { conditionFichesARattraper } from "@/server/content-gen/publication/rattrapage-publication";
 
 const req = (q: string) => new NextRequest(`http://localhost/api/content-gen/export${q}`);
 const ligne = (n: number) => ({
@@ -73,6 +85,8 @@ beforeEach(() => {
   etat.publies = [];
   etat.ecritures = 0;
   etat.take = 0;
+  etat.where = undefined;
+  etat.orderBy = undefined;
 });
 
 describe("export type=rattrapage", () => {
@@ -104,10 +118,25 @@ describe("export type=rattrapage", () => {
     expect(Object.keys(corps[0]!).sort()).toEqual(["date", "id", "texte", "titre", "type"]);
   });
 
+  it("interroge avec la condition des fiches à rattraper, les plus anciennes d'abord", async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date("2026-03-01T00:00:00Z"));
+      await GET(req("?type=rattrapage"));
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(etat.where).toEqual(conditionFichesARattraper(new Date("2026-03-01T00:00:00Z")));
+    expect(etat.orderBy).toEqual({ reviewedAt: "asc" });
+  });
+
   it("plafonne à 200 et n'écrit rien", async () => {
-    await GET(req("?type=rattrapage"));
+    etat.lignes = [ligne(1)];
+    const res = await GET(req("?type=rattrapage"));
+    expect(res.status).toBe(200);
     expect(etat.take).toBe(200);
     expect(etat.ecritures).toBe(0);
+    expect(enqueuePublish).not.toHaveBeenCalled();
   });
 
   it("type inconnu : 400 inchangé", async () => {
