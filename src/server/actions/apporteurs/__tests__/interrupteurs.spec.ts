@@ -1,15 +1,15 @@
 // IMP-42 : la bascule d'un interrupteur `equipe.*` depuis la console. Les refus sont verrouillés autant que le succès.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const requireHabilitation = vi.fn();
+const requireAdminRead = vi.fn();
 const ecrire = vi.fn();
 const lire = vi.fn();
 const journaliser = vi.fn();
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({ prisma: { __client: true } }));
-vi.mock("@/server/actions/qualiopi/_guards", () => ({
-  requireHabilitation: (a: string) => requireHabilitation(a),
+vi.mock("@/server/actions/knowledge/_guards", () => ({
+  requireAdminRead: () => requireAdminRead(),
 }));
 vi.mock("@/server/journal/journaliser", () => ({
   journaliser: (...a: unknown[]) => journaliser(...a),
@@ -23,13 +23,14 @@ vi.mock("@/server/equipe/interrupteurs", async (importOriginal) => {
   };
 });
 
+import { MOTIF_REFUS } from "@/server/auth/habilitations";
 import { basculerInterrupteurEquipeAction as bascule } from "../interrupteurs";
 
 const SUPER = { userId: "11111111-1111-4111-8111-111111111111", role: "super_admin" };
 
 beforeEach(() => {
   vi.clearAllMocks();
-  requireHabilitation.mockResolvedValue(SUPER);
+  requireAdminRead.mockResolvedValue(SUPER);
   lire.mockImplementation(async (cles: string[]) =>
     Object.fromEntries(cles.map((c) => [c, { actif: false }])),
   );
@@ -38,10 +39,10 @@ beforeEach(() => {
 
 describe("basculerInterrupteurEquipeAction", () => {
   it("refuse tout rôle non habilité, sans rien écrire", async () => {
-    requireHabilitation.mockRejectedValue(new Error("forbidden: réservé au super administrateur"));
+    requireAdminRead.mockResolvedValue({ ...SUPER, role: "admin" });
     const r = await bascule({ cle: "equipe.indisponibilites", actif: true, confirmer: true });
-    expect(r).toEqual({ ok: false, error: "réservé au super administrateur" });
-    expect(requireHabilitation).toHaveBeenCalledWith("piloter_interrupteurs_apporteurs");
+    expect(r).toEqual({ ok: false, error: MOTIF_REFUS.piloter_interrupteurs_apporteurs });
+    expect(requireAdminRead).toHaveBeenCalled();
     expect(ecrire).not.toHaveBeenCalled();
     expect(journaliser).not.toHaveBeenCalled();
   });

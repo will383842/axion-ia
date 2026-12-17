@@ -23,13 +23,24 @@ import {
   RISQUES_EQUIPE,
   type EtatBasculeInterrupteur,
 } from "@/features/apporteurs-reseau/console/interrupteurs-registre";
-import { requireHabilitation } from "@/server/actions/qualiopi/_guards";
+import { requireAdminRead } from "@/server/actions/knowledge/_guards";
+import { MOTIF_REFUS, peutEngager } from "@/server/auth/habilitations";
 import {
   ecrireInterrupteurEquipe,
   lireInterrupteursEquipe,
   viderCacheInterrupteursEquipe,
 } from "@/server/equipe/interrupteurs";
 import { journaliser } from "@/server/journal/journaliser";
+
+// Même garde que `requireHabilitation` du domaine qualiopi, recopiée ici pour ne pas importer ce domaine
+// (garde `qualiopi:isolation-check`) : session admin lue, puis habilitation de l'acte.
+async function requireHabilitation(acte: "piloter_interrupteurs_apporteurs") {
+  const session = await requireAdminRead();
+  if (!peutEngager(session.role, acte)) {
+    throw new Error(`forbidden: ${MOTIF_REFUS[acte]}`);
+  }
+  return session;
+}
 
 const schema = z.object({
   cle: z.string().refine((c) => (CLES_EQUIPE_ECRAN as readonly string[]).includes(c), {
