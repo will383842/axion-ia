@@ -240,7 +240,11 @@ export async function produireParChaine(
     issue = await deps.lancer(e.sujet, e.jobId, e.contentType);
   } catch (err) {
     if (err instanceof ChaineEteinteError) {
-      return { issue: "reporte", detail: "chaîne éteinte ou plafond du blog Claude", coutUsd: 0 };
+      // Le message de l'erreur est repris tel quel (ex. « carte des requêtes indisponible »).
+      // Note : la place du jour prise plus haut n'est PAS rendue. Le job reporté (BullMQ) la garde
+      // à la reprise (« un job qui a déjà sa place la garde ») ; elle n'est perdue que s'il ne
+      // reprend jamais le même jour, ce qui coûte au plus un contenu de ce jour-là.
+      return { issue: "reporte", detail: err.message, coutUsd: 0 };
     }
     throw err;
   }
@@ -264,7 +268,7 @@ export async function produireParChaine(
     case "reporte":
       return {
         issue: "reporte",
-        detail: "plafond du jour ou coupe-circuit",
+        detail: issue.detail ?? "plafond du jour ou coupe-circuit",
         coutUsd: issue.coutUsd,
       };
     case "en_attente":

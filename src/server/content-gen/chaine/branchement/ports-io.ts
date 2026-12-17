@@ -46,6 +46,7 @@ import { hotePublic, type ResultatLien } from "../roles/verificateur-faits";
 import { BlogClaudeRefusError } from "../../providers/blog-claude-ledger";
 import { PlafondAtteintError, type AppelModele } from "../roles/commun";
 import { ChaineEteinteError } from "../roles/interrupteur";
+import { pagesProchesDuTitre } from "../roles/pages-reelles";
 import { creerAppelModeleChaine } from "./appel-modele-io";
 import { contenuPorteDepuisEntree, sortiePorteDepuisVerdict } from "./porte-adaptateur";
 
@@ -482,24 +483,78 @@ export function appelQuiReporte(appel: AppelModele): AppelModele {
   };
 }
 
+/**
+ * Lot 6 : la carte des requêtes est lue UNE fois. Illisible ou vide, la chaîne REPORTE le contenu
+ * (`ChaineEteinteError`, coût 0, titre non écarté) : un « couvert partout » ferait abandonner tous
+ * les titres sans alerte. Un `console.warn` JSON laisse la trace.
+ */
+export async function lireCarteOuReporter(
+  charger: () => Promise<CarteRequetes>,
+  contexte: { readonly jobId: string; readonly contentType: string },
+): Promise<CarteRequetes> {
+  const { carte, cause } = await lireCarteSansAlerte(charger);
+  if (carte === null) {
+    alerterCarteIndisponible(contexte, cause);
+    throw new ChaineEteinteError(MESSAGE_CARTE_INDISPONIBLE);
+  }
+  return carte;
+}
+
+/** Lecture sans alerte : `carte` vaut null (et `cause` dit pourquoi) si elle est vide ou illisible. */
+async function lireCarteSansAlerte(
+  charger: () => Promise<CarteRequetes>,
+): Promise<{ readonly carte: CarteRequetes | null; readonly cause: string }> {
+  try {
+    const c = await charger();
+    return c.carte.size > 0 ? { carte: c, cause: "" } : { carte: null, cause: "carte vide" };
+  } catch (e) {
+    return { carte: null, cause: e instanceof Error ? e.message : "carte illisible" };
+  }
+}
+
+function alerterCarteIndisponible(
+  contexte: { readonly jobId: string; readonly contentType: string },
+  cause: string,
+): void {
+  console.warn(
+    JSON.stringify({
+      evt: "chaine.carte_requetes_indisponible",
+      jobId: contexte.jobId,
+      contentType: contexte.contentType,
+      cause,
+    }),
+  );
+}
+
+export const MESSAGE_CARTE_INDISPONIBLE = "carte des requêtes indisponible";
+
 /** Ports réels pour un job de génération du plan 365 (voie API). */
 export async function creerPortsChaine(jobId: string, contentType: string): Promise<PortsChaine> {
-  // Carte des requêtes : lue UNE fois. Illisible ou vide = « couvert » partout (abandon fermé),
-  // jamais « libre ».
-  let carte: CarteRequetes | null = null;
-  try {
-    const c = await chargerCarteRequetes();
-    carte = c.carte.size > 0 ? c : null;
-  } catch {
-    carte = null;
-  }
+  // Lecture PARESSEUSE : une carte vide ou illisible ne bloque que l'étape brief (seule à lire la
+  // carte). La voie dépôt (relecture) et les reprises à brief déjà payé n'en dépendent pas : l'erreur
+  // n'est levée qu'au premier appel de `urlCouvrante` / `pageProprietaire` / `pagesReelles`.
+  const lecture = await lireCarteSansAlerte(chargerCarteRequetes);
+  const carteLue: CarteRequetes | null = lecture.carte;
+  let alerteEnvoyee = false;
+  const carteOuLever = (): CarteRequetes => {
+    if (carteLue === null) {
+      // L'alerte ne part que la PREMIÈRE fois que la carte sert vraiment (étape brief).
+      if (!alerteEnvoyee) {
+        alerteEnvoyee = true;
+        alerterCarteIndisponible({ jobId, contentType }, lecture.cause);
+      }
+      throw new ChaineEteinteError(MESSAGE_CARTE_INDISPONIBLE);
+    }
+    return carteLue;
+  };
   const urlSite = urlSiteChaine();
   return {
     appel: appelQuiReporte(creerAppelModeleChaine(jobId, contentType)),
     maintenant: () => new Date(),
     urlSite,
-    urlCouvrante: (requete) => (carte ? carte.proprietaire(requete) : `${urlSite}/fr`),
-    pageProprietaire: (requete) => (carte ? carte.proprietaire(requete) : `${urlSite}/fr`),
+    urlCouvrante: (requete) => carteOuLever().proprietaire(requete),
+    pageProprietaire: (requete) => carteOuLever().proprietaire(requete),
+    pagesReelles: (titre) => pagesProchesDuTitre(carteOuLever().carte, titre),
     testerLien: (url) => testerLienExterne(url),
     appelerPorte: (entree) => appelerPorteReelle(jobId, contentType, entree),
     enregistrerRefus: (l) => enregistrerRefus(jobId, l),

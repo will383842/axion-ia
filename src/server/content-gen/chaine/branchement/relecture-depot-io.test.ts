@@ -6,12 +6,19 @@ vi.mock("../../shared/generation-log", () => ({ logStep: vi.fn() }));
 vi.mock("../../strategie/carte-requetes-source", () => ({ chargerCarteRequetes: vi.fn() }));
 vi.mock("../../config-store", () => ({ readContentGenConfigDirect: vi.fn() }));
 vi.mock("../../porte-qualite-contexte-reel-io", () => ({ enrichirContexteReel: vi.fn() }));
+vi.mock("../orchestrateur", async (orig) => ({
+  ...(await orig<typeof import("../orchestrateur")>()),
+  lancerRelecture: vi.fn(),
+}));
 
+import { chargerCarteRequetes } from "../../strategie/carte-requetes-source";
+import { lancerRelecture } from "../orchestrateur";
 import type { SujetPlan365 } from "../../plan-365/types";
 import { PanneEcriture, type ContenuARelire, type IssueContenu } from "../orchestrateur";
 import { ChaineEteinteError } from "../roles/interrupteur";
 import {
   NOM_TACHE_RELECTURE,
+  dependancesRelecture,
   traiterChaineRelecture,
   type DependancesRelecture,
   type FinRelecture,
@@ -267,5 +274,29 @@ describe("traiterChaineRelecture", () => {
     const { deps, lancer } = montage({ lireJob: async () => ({ ...job, inputPayload: {} }) });
     expect(await traiterChaineRelecture("job-1", dernier, deps)).toBe("repli_humain");
     expect(lancer).not.toHaveBeenCalled();
+  });
+});
+
+describe("voie dépôt : carte des requêtes vide", () => {
+  it("la relecture tourne quand même ; seules les fonctions de carte lèvent, au premier appel", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.mocked(chargerCarteRequetes).mockResolvedValue({
+      carte: new Map(),
+      proprietaire: () => null,
+    } as never);
+    let ports: Parameters<typeof lancerRelecture>[1] | undefined;
+    vi.mocked(lancerRelecture).mockImplementation(async (_d, p) => {
+      ports = p;
+      return { issue: "a_relire", contenu };
+    });
+    const issue = await dependancesRelecture.lancer(
+      { besoin: {} } as never,
+      "job-1",
+      "blog_from_title",
+    );
+    expect(issue).toMatchObject({ issue: "a_relire" });
+    expect(() => ports!.urlCouvrante("x")).toThrow(ChaineEteinteError);
+    expect(() => ports!.pagesReelles?.("x")).toThrow(ChaineEteinteError);
+    warn.mockRestore();
   });
 });
