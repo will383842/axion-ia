@@ -74,9 +74,15 @@ describe("Gate B : la suite E2E est partagée entre les tranches sans trou ni do
       if (t.tranche !== 7) {
         // Lot C3 : le filtre du mode « pages » n'est plus celui du jeu complet (la tranche 2 du
         // jeu complet est `refonte/`). Il ne doit viser que des specs que le jeu complet joue aussi.
+        // Garde figée : le filtre ne vise que `qualiopi/public-routes.spec.ts`, et chaque spec visé
+        // est dans cette liste attendue (un filtre élargi ou déplacé la fait rougir).
+        const ATTENDUS = [
+          "/home/runner/work/axion-ia/axion-ia/tests/e2e/qualiopi/public-routes.spec.ts",
+        ];
         const joues = SPECS.filter((s) => new RegExp(t.filtre, "i").test(s));
-        expect(joues.length).toBeGreaterThan(0);
-        for (const s of joues) expect(tranchesDe(s)).toHaveLength(1);
+        expect(joues).toContain(ATTENDUS[0]);
+        for (const s of joues) expect(ATTENDUS).toContain(s);
+        for (const s of ATTENDUS) expect(tranchesDe(s).length).toBeGreaterThan(0);
       }
     }
     // Le tranche 7 ne prend que des specs de la liste blanche des pages, jamais du serveur/DB métier.

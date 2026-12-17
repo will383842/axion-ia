@@ -1546,7 +1546,8 @@ jobs:
     # 2026-12-17 (CI-LOT C1, 6) : 90 -> 35 (CI complète ≈ 22 min mesurée le 2026-12-13). Le plafond de
     # 90 min et la somme des plafonds d'étapes (30 + 15 min jadis) ne valent plus : l'étape Playwright
     # est ramenée à 22 min et le parcours 19 à 8 min, soit < 35 min avec le build et l'installation.
-    timeout-minutes: 35
+    # Lot C3 : l'étape Playwright monte à 28 min (trois tranches) ; le plafond du job suit : 45 min.
+    timeout-minutes: 45
     strategy:
       # Une tranche rouge n'annule pas les autres : une PR cassée rend TOUS ses
       # tests E2E rouges en une seule passe (même doctrine que Gate A).
@@ -1554,10 +1555,12 @@ jobs:
       matrix:
         # 2026-12-17 (lot C3) — TROIS tranches, découpées par CHEMIN seulement. Chaque tranche paie ~150 s
         # de mise en place (services, checkout, install, Playwright, build restauré) : six tranches = 900 s
-        # de machine, dont la moitié sans test. Durées RELEVÉES (`gh run view`, jobs « Gate B · tranche N »,
+        # de machine, dont la moitié sans test. Durées des ANCIENS jobs à six tranches relevées (`gh run view`, jobs « Gate B · tranche N »,
         # 7 runs de PR du 2026-12-17, dont 50064058270, 50063164039, 50063143744) : tranche la plus lourde
         # (le reste, 455 tests en 21,6 min) 1337-1580 s, les autres 338-673 s. Chronologie des points du
-        # reporter (journal de 50064058270) pour couper le reste. Charges nettes estimées (s) :
+        # reporter (journal de 50064058270) pour couper le reste. Les durées des trois NOUVELLES tranches sont
+        # ESTIMÉES (somme de durées relevées sur l'ancien découpage), à confirmer au premier run non brouillon.
+        # Charges nettes estimées (s) :
         #   1 : le reste (a11y-admin, gabarits, i18n…) ~255 + apporteurs-ui/17- ~509 + 12-/15-/16-/18- ~415
         #   2 : refonte/ ~770 + parcours 19 (second serveur, ~180)
         #   3 : flows/, equipe-*, qualiopi/ (~285 + 270), apporteurs-ui/ sauf 12/15/16/17/18 (~359),
@@ -2127,8 +2130,10 @@ jobs:
         # sont PARTIELS. Un `continue-on-error` transforme un dépassement de délai
         # en « success », et un relevé fait sur une suite tronquée ressemble
         # exactement à un relevé complet.
-        # 2026-12-17 (CI-LOT C1) : 30 -> 22.
-        timeout-minutes: 22
+        # 2026-12-17 (CI-LOT C1) : 30 -> 22. Lot C3 (relecture) : 22 -> 28. Trois tranches portent
+        # chacune ~950-1190 s nets ESTIMÉS (la plus chargée ~1190 s, soit ~1 440 s de plafond à 25 % de
+        # marge au moins) : 28 min = 1 680 s. La garde `gate-b-tranches-equilibrees.spec.ts` lit ce plafond.
+        timeout-minutes: 28
 
       # Parcours 19 (espace apporteur réorganisé, menu à 5 entrées, « Mes supports ») : il ne se joue
       # qu'INTERRUPTEUR ALLUMÉ, alors que les parcours 11, 16 et 17 mesurent l'ancien menu (interrupteur

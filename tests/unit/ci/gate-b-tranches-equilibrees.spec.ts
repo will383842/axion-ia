@@ -27,7 +27,11 @@ const MATRICE = JSON.parse(
 
 const RACINE = "/home/runner/work/axion-ia/axion-ia/tests/e2e/";
 
-/** Un fichier représentatif par groupe, et sa durée nette relevée (secondes). */
+/**
+ * Un fichier représentatif par groupe, et sa durée nette (secondes). Limite assumée : un seul
+ * fichier par groupe ne détecte PAS un gros spec ajouté plus tard au « reste » (tranche 1) ; la
+ * garde vérifie le filtre et la charge estimée du groupe, pas chaque spec. Durées ESTIMÉES.
+ */
 const GROUPES: { nom: string; fichier: string; secondes: number }[] = [
   { nom: "le reste (a11y-admin, gabarits, i18n…)", fichier: "a11y-admin.spec.ts", secondes: 255 },
   {
@@ -43,7 +47,7 @@ const GROUPES: { nom: string; fichier: string; secondes: number }[] = [
   { nom: "refonte/", fichier: "refonte/audit.spec.ts", secondes: 770 },
   {
     nom: "flows/, equipe-*, qualiopi/ sauf public-routes",
-    fichier: "flows/admin-booking-flow.spec.ts",
+    fichier: "flows/admin-auth.spec.ts",
     secondes: 285,
   },
   { nom: "qualiopi/public-routes", fichier: "qualiopi/public-routes.spec.ts", secondes: 270 },
@@ -89,8 +93,14 @@ describe("Gate B : les trois tranches ont une charge estimée proche", () => {
     expect(Math.max(...valeurs) / Math.min(...valeurs)).toBeLessThanOrEqual(1.3);
   });
 
-  it("aucune tranche n'estime plus de 1 250 s de travail net (avant C3 : 1 287 s dans une seule)", () => {
-    for (const [n, s] of charges()) expect(s, `tranche ${n}`).toBeLessThanOrEqual(1250);
+  it("aucune tranche n'estime plus de 80 % du plafond de l'étape Playwright lu dans ci.yml", () => {
+    const CI = readFileSync(path.join(process.cwd(), ".github/workflows/ci.yml"), "utf8");
+    const m = /- name: Playwright suite\n[\s\S]*?timeout-minutes: (\d+)/.exec(CI);
+    expect(m, "plafond de « Playwright suite » introuvable").not.toBeNull();
+    const plafond = Number(m![1]);
+    expect(plafond).toBeGreaterThanOrEqual(28);
+    for (const [n, s] of charges())
+      expect(s, `tranche ${n}`).toBeLessThanOrEqual(0.8 * 60 * plafond);
   });
 
   it("l'étape propre à une tranche (parcours 19) est comptée sur la tranche qui la porte", () => {
