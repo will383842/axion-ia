@@ -235,10 +235,10 @@ describe("pied : qui reçoit quoi (plan § 4.5, § 4.6)", () => {
     oppositionHref: OPPOSITION,
     familleAncienne: "B" as const,
   };
-  it("facturation : aucun réseau ; opposition selon la règle actuelle (jamais en famille A, gardée en B)", () => {
+  it("facturation : aucun réseau et aucun lien d'opposition, en famille A comme en famille B", () => {
     const b = decisionPied({ ...entree, nom: "relance-devis-client", famille2027: "facturation" });
     expect(b.reseau).toBe(false);
-    expect(b.lien).toEqual({ type: "opposition", href: OPPOSITION });
+    expect(b.lien).toBeNull();
     const a = decisionPied({
       ...entree,
       nom: "facture-envoi",

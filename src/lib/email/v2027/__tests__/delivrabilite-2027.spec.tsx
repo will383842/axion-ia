@@ -130,7 +130,7 @@ describe("tests du test : les détecteurs rougissent pour de bon", () => {
       expect(f.has(r), r).toBe(true);
     }
   });
-  it("détecte un lien d'opposition en alertes ou en sécurité, et son absence en informatif", () => {
+  it("détecte un lien d'opposition en alertes, en facturation ou en sécurité, et son absence en informatif", () => {
     const avec = sain.html
       .replace("</body>", '<a href="https://axion-ia.com/api/unsubscribe?token=x">x</a></body>')
       .replace('data-desabonnement="non"', 'data-desabonnement="oui"');
@@ -138,11 +138,11 @@ describe("tests du test : les détecteurs rougissent pour de bon", () => {
     expect(mesurer({ ...sain, nom: "ressources-magic-link", html: avec }).has("opposition")).toBe(
       true,
     );
-    // Facturation : le lien suit la règle actuelle (famille B), il n'est donc pas une faute en soi...
+    // Facturation : aucun lien d'opposition, y compris sur un envoi de famille B (décidé, lot E4).
     expect(mesurer({ ...sain, famille2027: "facturation", html: avec }).has("opposition")).toBe(
-      false,
+      true,
     );
-    // ...mais l'estampille `data-desabonnement` doit dire la vérité.
+    // L'estampille `data-desabonnement` doit aussi dire la vérité.
     const menteur = avec.replace('data-desabonnement="oui"', 'data-desabonnement="non"');
     expect(mesurer({ ...sain, famille2027: "facturation", html: menteur }).has("opposition")).toBe(
       true,

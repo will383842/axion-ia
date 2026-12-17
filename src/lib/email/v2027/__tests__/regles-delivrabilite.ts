@@ -33,7 +33,7 @@ export const REGLES_V2027 = [
   "reseauHorsLinkedin",
   /** `<title>` différent de l'objet, ou `lang` absent. */
   "titreEtLangue",
-  /** Lien d'opposition présent là où il est interdit (sécurité, alertes) ou absent de l'informatif (hors famille A). */
+  /** Lien d'opposition présent là où il est interdit (sécurité, alertes, facturation) ou absent de l'informatif (hors famille A). */
   "opposition",
   /** Plus d'adresses distinctes que le budget de la famille d'origine (`REGIME_FAMILLE`). */
   "budgetLiens",
@@ -156,11 +156,11 @@ export function mesurer(r: RenduMesure): Set<RegleV2027> {
     fautes.add("titreEtLangue");
   if (!/<html[^>]*\blang="(fr|en)"/.test(html)) fautes.add("titreEtLangue");
 
-  // Opposition : jamais en sécurité ni en alertes ; en facturation elle suit la règle actuelle ; toujours en informatif (sauf famille A, jamais).
+  // Opposition : jamais en sécurité, en alertes ni en facturation (quelle que soit la famille ancienne) ; toujours en informatif (sauf famille A, jamais).
   const aOpposition = /\/api\/unsubscribe\b/.test(html);
   const familleAncienne = /data-famille="([ABCD])"/.exec(html)?.[1];
-  // Facturation : le lien suit la règle actuelle (jamais en famille A) ; voir `regles.ts`.
-  const interdite = r.famille2027 === "alertes" || estMessageDeSecurite(r.nom);
+  const interdite =
+    r.famille2027 === "alertes" || r.famille2027 === "facturation" || estMessageDeSecurite(r.nom);
   const exigee = r.famille2027 === "informatif" && familleAncienne !== "A";
   if ((interdite && aOpposition) || (exigee && !aOpposition)) fautes.add("opposition");
   if (/data-desabonnement="oui"/.test(html) !== aOpposition) fautes.add("opposition");
