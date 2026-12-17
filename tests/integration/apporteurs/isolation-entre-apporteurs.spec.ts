@@ -1919,6 +1919,18 @@ const ACTIONS: Action[] = [
     attendu: (i) => expect(i).toBe("undefined"),
     ecrit: false,
   },
+  {
+    // Écrit (choix de rappel de l'apporteur) quand le régime est allumé ; éteint dans ce banc : le témoin passe le
+    // contrôle du lien, rien n'est écrit, et le jeton de B ne peut rien écrire chez A (verdict n° 2, B5).
+    nom: "formulaireRappelGarde",
+    famille: "signe",
+    appel: async (c) => {
+      const { formulaireRappelGarde } = await import(`${D}/demandes/garde-actions`);
+      return formulaireRappelGarde(formulaire({ id: c.id, jeton: c.jeton, rappel: "1" }));
+    },
+    attendu: (i) => expect(i).toBe("undefined"),
+    ecrit: false,
+  },
   // ── ma-page/actions.ts ─────────────────────────────────────────────────────
   {
     nom: "demanderMaPageAction",

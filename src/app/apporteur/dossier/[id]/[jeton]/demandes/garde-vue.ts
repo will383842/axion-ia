@@ -25,6 +25,8 @@ export interface VueCarteGarde {
   reserveeJusqua: Date | null;
   /** Acceptée mais SIRET pas encore trouvé : jamais « réservée » avant l'identification. */
   siretATrouver: boolean;
+  /** Acceptée, entreprise identifiée, mais la réservation existe déjà pour cet apporteur (demande en double). */
+  dejaReservee: boolean;
 }
 
 export function dansJours(d: Date, jours: number): Date {
@@ -52,9 +54,12 @@ export function vueCarteGarde(
     limite: enCours && fin ? limiteOffre(fin, maintenant) : null,
     pointFrise: etat === "GARDEE" ? 1 : etat === "RESERVEE" ? 2 : null,
     boutons: enCours && peutAgir,
+    // Verdict n° 2 (B2) : « SIRET à trouver » se déduit de l'absence de SIREN, JAMAIS de l'absence de présentation
+    // (une demande en double sur une entreprise déjà réservée par l'apporteur n'est pas rattachée à une présentation).
+    siretATrouver: etat === "RESERVEE" && g.siren === null,
+    dejaReservee: etat === "RESERVEE" && typeof g.siren === "string" && g.presentationId === null,
     // Avenant [X].4 : la réservation court depuis l'ACCEPTATION (même calcul que l'écriture : fin du 60e jour, le jour
     // d'acceptation comptant pour le premier), jamais depuis la réception.
-    siretATrouver: etat === "RESERVEE" && g.presentationId === null,
     reserveeJusqua:
       etat === "RESERVEE" && g.presentationId !== null
         ? finReservation(g.rappelPersonneAt ?? creeAt)

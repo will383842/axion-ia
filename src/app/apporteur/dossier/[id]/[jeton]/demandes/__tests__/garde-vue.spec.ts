@@ -65,4 +65,61 @@ describe("vueCarteGarde", () => {
     expect(v.pointFrise).toBeNull();
     expect(v.boutons).toBe(false);
   });
+
+  // Verdict n° 2, B2 : « SIRET à trouver » se déduit de l'absence de SIREN, pas de l'absence de présentation.
+  describe("B2 : SIRET à trouver ou déjà réservée", () => {
+    const acceptee = {
+      ...base,
+      rappelPersonneAt: new Date("2026-12-16T13:00:00Z"),
+      rappelPersonneIssue: "acceptee",
+    };
+    const maintenant = new Date("2026-12-16T14:00:00Z");
+
+    it("sans SIREN : « SIRET à trouver », jamais « réservée »", () => {
+      const v = vueCarteGarde(
+        { ...acceptee, siren: null, presentationId: null },
+        recue,
+        maintenant,
+        true,
+      );
+      expect(v.siretATrouver).toBe(true);
+      expect(v.dejaReservee).toBe(false);
+      expect(v.reserveeJusqua).toBeNull();
+    });
+
+    it("SIREN connu mais demande non rattachée (déjà réservée par l'apporteur) : PAS « SIRET à trouver »", () => {
+      const v = vueCarteGarde(
+        { ...acceptee, siren: "123456789", presentationId: null },
+        recue,
+        maintenant,
+        true,
+      );
+      expect(v.siretATrouver).toBe(false);
+      expect(v.dejaReservee).toBe(true);
+      expect(v.reserveeJusqua).toBeNull();
+    });
+
+    it("SIREN connu et présentation rattachée : date de réservation, ni l'un ni l'autre", () => {
+      const v = vueCarteGarde(
+        { ...acceptee, siren: "123456789", presentationId: "p1" },
+        recue,
+        maintenant,
+        true,
+      );
+      expect(v.siretATrouver).toBe(false);
+      expect(v.dejaReservee).toBe(false);
+      expect(v.reserveeJusqua?.toISOString().slice(0, 10)).toBe("2027-02-13");
+    });
+
+    it("hors acceptation : aucun des deux", () => {
+      const v = vueCarteGarde(
+        { ...base, siren: null, presentationId: null },
+        recue,
+        maintenant,
+        true,
+      );
+      expect(v.siretATrouver).toBe(false);
+      expect(v.dejaReservee).toBe(false);
+    });
+  });
 });

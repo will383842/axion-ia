@@ -14,6 +14,8 @@ export const TEXTES_GARDE = {
   siretATrouverTitre: "Demande prise, SIRET à trouver",
   siretATrouverLigne:
     "Nous cherchons le numéro SIRET de l'entreprise et vous écrivons dès qu'il est trouvé. La réservation compte alors depuis votre acceptation.",
+  dejaReserveeTitre: "Demande prise, déjà réservée pour vous",
+  dejaReserveeLigne: "Cette entreprise vous est déjà réservée : rien de plus à faire.",
   termineeTitre: "Offre terminée",
   termineeLigne:
     "Axion-IA.com s'est occupé de cette demande. Ce n'est pas une pénalité, et vos autres entreprises ne sont pas touchées. Comme pour toute demande traitée par Axion-IA.com, l'entreprise n'est pas déclarable pendant cette prise en charge (article 3.5 de votre contrat).",

@@ -2,16 +2,23 @@
 // qu'APRÈS l'acceptation. Pendant l'offre et après la caducité, la demande n'en porte aucun (T3 a).
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ ligne: null as Record<string, unknown> | null }));
+const h = vi.hoisted(() => ({
+  ligne: null as Record<string, unknown> | null,
+  erreur: false,
+  allume: true,
+}));
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/server/equipe/interrupteurs", () => ({
   CLES_EQUIPE: { gardeDemandes: "equipe.garde_demandes" },
-  interrupteurEquipeActif: async () => true,
+  interrupteurEquipeActif: async () => h.allume,
 }));
 vi.mock("@/server/equipe/demandes/garde-repository", async (orig) => ({
   ...(await orig<typeof import("@/server/equipe/demandes/garde-repository")>()),
-  lireGarde: async () => h.ligne,
+  lireGarde: async () => {
+    if (h.erreur) throw new Error("base en panne");
+    return h.ligne;
+  },
 }));
 
 import { avecGardes } from "../garde-lecture";
@@ -46,6 +53,8 @@ const ligne = (p: Record<string, unknown>) => ({
 
 beforeEach(() => {
   h.ligne = null;
+  h.erreur = false;
+  h.allume = true;
 });
 
 describe("avecGardes : coordonnées du client", () => {
@@ -81,5 +90,43 @@ describe("avecGardes : coordonnées du client", () => {
     expect(d!.contactNom).toBe("Camille Démo");
     expect(d!.telephone).toBe("0600000000");
     expect(d!.email).toBe("camille@exemple.invalid");
+  });
+
+  // Verdict n° 2, R2 : l'erreur de lecture échoue FERMÉ (jamais la liste telle quelle, avec les coordonnées).
+  it("R2 : erreur de lecture de la garde : aucune coordonnée ne sort", async () => {
+    h.erreur = true;
+    const [d] = await avecGardes([demande()]);
+    expect([d!.contactNom, d!.telephone, d!.email, d!.message]).toEqual([null, null, null, null]);
+    expect(d!.garde).toBeUndefined();
+    expect(d!.entreprise).toBe("Atelier Démo");
+  });
+
+  it("R2 : une demande dont la lecture échoue perd ses coordonnées sans toucher les autres", async () => {
+    h.ligne = {
+      ...ligne({
+        rappelPersonneAt: new Date("2026-12-16T13:00:00Z"),
+        rappelPersonneIssue: "acceptee",
+      }),
+      etat: "RESERVEE",
+    };
+    const ok = demande();
+    const ko = { ...demande(), id: "d2" };
+    const lire = await import("@/server/equipe/demandes/garde-repository");
+    const origine = vi.spyOn(lire, "lireGarde");
+    origine.mockImplementation(async (id: string) => {
+      if (id === "d2") throw new Error("panne");
+      return h.ligne as never;
+    });
+    const [a, b] = await avecGardes([ok, ko]);
+    origine.mockRestore();
+    expect(a!.contactNom).toBe("Camille Démo");
+    expect(b!.contactNom).toBeNull();
+    expect(b!.email).toBeNull();
+  });
+
+  it("interrupteur éteint : la liste revient telle quelle (le masque du régime est posé à la lecture, voir lecture-masque-coordonnees)", async () => {
+    h.allume = false;
+    const [d] = await avecGardes([demande()]);
+    expect(d!.contactNom).toBe("Camille Démo");
   });
 });

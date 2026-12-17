@@ -60,6 +60,12 @@ interface Payload {
    * doublon). « Informé sans boutons » : ni heure limite, ni fenêtre de 4 h. Coordonnées chiffrées comme pour `gardeJusqu`.
    */
   repriseGarde?: boolean;
+  /**
+   * Régime garde, facultatif : pourquoi la demande est « informée sans boutons ». « doublon » = la même entreprise a de
+   * nouveau écrit (déjà offerte ou réservée pour cet apporteur) ; « occupee » (ou absent) = l'entreprise est occupée par
+   * un autre. Aucun des deux textes ne parle de prise en charge par la Société.
+   */
+  repriseMotif?: "doublon" | "occupee";
 }
 
 /**
@@ -75,8 +81,10 @@ const COPY_DEMANDE_VIA_PAGE_GARDE = {
   offre: (limite: string) =>
     `Vous pouvez prendre cette demande jusqu'à ${limite}. Si vous ne la prenez pas, Axion-IA.com s'en occupe ; ce n'est pas une pénalité.`,
   bouton: "Ouvrir la demande",
-  reprise:
-    "Axion-IA.com s'occupe de cette demande. Ce n'est pas une pénalité. Comme pour toute demande traitée par Axion-IA.com, l'entreprise n'est pas déclarable pendant cette prise en charge (article 3.5 de votre contrat).",
+  repriseDoublon:
+    "Cette entreprise vous a de nouveau écrit depuis votre page. C'est la même offre que la précédente : elle est déjà offerte ou réservée pour vous, vous n'avez rien de plus à faire.",
+  repriseOccupee:
+    "Cette entreprise n'est pas disponible pour vous. Cela n'a aucune conséquence pour vous et ne touche pas vos autres entreprises.",
 } as const;
 
 /** Chiffré (`enc:v1:`) ou, pour une charge d'avant, en clair : jamais d'erreur au rendu. */
@@ -145,6 +153,11 @@ interface Props {
 
 const para = emailStyles.paragraphStyle;
 
+const texteReprise = (p: Payload): string =>
+  p.repriseMotif === "doublon"
+    ? COPY_DEMANDE_VIA_PAGE_GARDE.repriseDoublon
+    : COPY_DEMANDE_VIA_PAGE_GARDE.repriseOccupee;
+
 export function ApporteurDemandeViaPageEmail({ locale, payload }: Props) {
   const p = payload as Payload;
   const c = COPY_DEMANDE_VIA_PAGE;
@@ -164,9 +177,7 @@ export function ApporteurDemandeViaPageEmail({ locale, payload }: Props) {
       >
         <Text style={para}>{salut}</Text>
         <Text style={para}>{c.sans.intro(quand)}</Text>
-        <Text style={para}>
-          {p.repriseGarde === true ? COPY_DEMANDE_VIA_PAGE_GARDE.reprise : c.sans.explication}
-        </Text>
+        <Text style={para}>{p.repriseGarde === true ? texteReprise(p) : c.sans.explication}</Text>
       </EmailLayout>
     );
   }
@@ -229,7 +240,7 @@ export function ApporteurDemandeViaPageEmail({ locale, payload }: Props) {
           <Text style={para}>{COPY_DEMANDE_VIA_PAGE_GARDE.offre(garde)}</Text>
         </>
       ) : repris ? (
-        <Text style={para}>{COPY_DEMANDE_VIA_PAGE_GARDE.reprise}</Text>
+        <Text style={para}>{texteReprise(p)}</Text>
       ) : (
         <Text style={para}>{fin ? c.avec.avecAvenant(fin) : c.avec.sansAvenant}</Text>
       )}

@@ -108,7 +108,10 @@ export async function informerCollaborateur(
   const sansBoutons = enGarde && garde?.statut !== "garde";
   // RGPD C1 (minimisation, art. 5.1.c) : demande déjà prise en charge par la Société, l'apporteur ne peut pas agir.
   // Il apprend seulement qu'une demande est arrivée : ni nom, ni e-mail, ni téléphone, ni message du client.
-  const sansCoordonnees = garde?.statut === "prise_en_charge";
+  // Verdict n° 2 (R1) : « non_ecrit » (écriture de l'offre en échec) alors que le régime s'applique échoue FERMÉ : aucune
+  // coordonnée ne part, comme pour une prise en charge. Seul « hors_regime » (ou l'absence d'issue) garde l'ancien envoi.
+  const regimeApplique = garde !== undefined && garde.statut !== "hors_regime";
+  const sansCoordonnees = garde?.statut === "prise_en_charge" || garde?.statut === "non_ecrit";
   const avecDonnees = avec && !sansCoordonnees;
   // Verdict G4 / avenant [X].18 (b) : sous le régime, AUCUNE coordonnée du client (nom, e-mail, téléphone, message
   // libre) avant l'acceptation. L'e-mail d'offre ne porte que l'entreprise, la ville et l'indication de rappel ;
@@ -139,7 +142,14 @@ export async function informerCollaborateur(
       ...(garde?.statut === "garde"
         ? { gardeJusqu: libelleLimite(garde.gardeJusquAt, maintenant) }
         : {}),
-      ...(sansBoutons ? { repriseGarde: true } : {}),
+      // Verdict n° 2 (B4) : deux textes distincts, jamais « prise en charge 3.5 » pour un doublon ni pour une entreprise
+      // occupée par un autre. `repriseGarde` reste présent (un worker plus ancien ignore `repriseMotif`).
+      ...(sansBoutons
+        ? {
+            repriseGarde: true,
+            repriseMotif: garde?.statut === "doublon" ? "doublon" : "occupee",
+          }
+        : {}),
     };
     if (avecDonnees) {
       // Régime garde : ni nom, ni e-mail, ni téléphone, ni message (il contient souvent des coordonnées).
@@ -148,7 +158,7 @@ export async function informerCollaborateur(
         siret: demande.siret ?? undefined,
         ville: donnees.ville ?? undefined,
       });
-      if (!enGarde) {
+      if (!regimeApplique) {
         // Constat 12 de l'audit : hors régime, l'e-mail transmet les coordonnées comme avant (parcours inchangé).
         Object.assign(payload, {
           contactNom: donnees.contact.nom,

@@ -162,6 +162,15 @@ export function CarteGarde({
           pied={T.priseLigne}
         />
       ) : null}
+      {v.dejaReservee ? (
+        <Etat
+          ton="vert"
+          icone="✓"
+          titre={T.dejaReserveeTitre}
+          ligne={T.dejaReserveeLigne}
+          pied={T.priseLigne}
+        />
+      ) : null}
       {v.etat === "REPRISE" ? (
         <Etat ton="sable" icone="•" titre={T.termineeTitre} ligne={T.termineeLigne} />
       ) : null}

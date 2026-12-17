@@ -58,6 +58,8 @@ export interface LigneGarde {
   repriseMotif: string | null;
   /** Présentation née de l'acceptation ; `null` après acceptation = SIRET à trouver, pas encore de réservation. */
   presentationId?: string | null;
+  /** SIREN de l'entreprise ; `null` = SIRET à trouver (sert à « SIRET à trouver », jamais l'absence de présentation). */
+  siren?: string | null;
 }
 
 const SELECTION_GARDE = {
@@ -71,6 +73,7 @@ const SELECTION_GARDE = {
   repriseAt: true,
   repriseMotif: true,
   presentationId: true,
+  siren: true,
 } as const;
 
 /** L'état d'une demande, calculé. Une demande hors régime est « RECUE ». */

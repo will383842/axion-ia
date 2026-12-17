@@ -24,6 +24,7 @@
  */
 import { alerterDemandeNonRappelee } from "@/features/apporteurs-reseau/alerte-telegram";
 import { prendreEnCharge } from "@/features/apporteurs-reseau/prise-en-charge-societe";
+import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 import { adminPath } from "@/lib/admin-path";
 import { heureLimiteGarde, heureRappelAvant, promesseClient } from "@/lib/equipe/garde-demande";
 import { decryptPii } from "@/lib/pii-crypto";
@@ -221,15 +222,18 @@ export async function poserGarde(
     if (!ligne.apporteurId || !(await suitLeRegime(ligne.apporteurId, recueAt))) {
       return { statut: "hors_regime" };
     }
+    // Verdict n° 2 (B1) : AUCUNE offre sans SIREN. Une acceptation sans SIREN n'aurait aucune réservation à créer
+    // (rien ne la créerait ensuite) : la promesse « la réservation compte depuis votre acceptation » serait sans
+    // mécanisme. Sans SIREN, la demande suit donc le parcours habituel (« hors_regime », rien n'est écrit).
+    if (!ligne.siren) return { statut: "hors_regime" };
 
     if (
-      ligne.siren &&
-      (await occupeeParUnAutre(db, {
+      await occupeeParUnAutre(db, {
         siren: ligne.siren,
         siret: ligne.siret ?? null,
         apporteurId: ligne.apporteurId,
         maintenant: recueAt,
-      }))
+      })
     ) {
       return (await reprendreTout(db, ligne, recueAt))
         ? { statut: "prise_en_charge" }
@@ -434,6 +438,14 @@ async function passerRappels(maintenant: Date, db: Db, dep: DependancesGardes): 
  * une pénalité : aucun e-mail, aucune perte de commission ailleurs. Une alerte interne prévient la Société (sans
  * identité). Sans SIREN connu, il n'y a rien à bloquer : la demande reste dans la liste « à traiter » de la console.
  */
+/**
+ * Échecs consécutifs de la prise en charge, par demande (mémoire du processus : un redémarrage repart de zéro, et le
+ * passage suivant réessaie de toute façon). À partir du 2e échec, une alerte (nom de l'erreur seulement, aucune
+ * identité) : une panne qui dure ne reste plus silencieuse.
+ */
+const echecsPriseEnCharge = new Map<string, number>();
+export const SEUIL_ALERTE_PRISE_EN_CHARGE = 2;
+
 async function passerEcheances(maintenant: Date, db: Db, dep: DependancesGardes): Promise<number> {
   const lignes = await db.teamMemberDemande.findMany({
     where: {
@@ -468,9 +480,23 @@ async function passerEcheances(maintenant: Date, db: Db, dep: DependancesGardes)
       let sansPrise = false;
       if (l.siren) {
         try {
-          await dep.priseEnCharge(l.siren, l.siret ?? null, limite);
+          const pec = await dep.priseEnCharge(l.siren, l.siret ?? null, limite);
+          echecsPriseEnCharge.delete(l.id);
           // « occupée » (déjà prise en charge ou autre occupant) : rien à ajouter, la règle s'applique déjà.
+          // Tout autre refus (ex. « fenetre_premier_rang ») ne crée AUCUNE prise en charge : on le laisse en trace pour
+          // la console, à trancher avec L8 (jamais bloquant ici).
+          if (!pec.ok && pec.motif !== "occupee") {
+            await tracer(db, l.memberId, "demande.prise_en_charge_refusee", "systeme", {
+              demandeId: l.id,
+              motif: pec.motif,
+            });
+          }
         } catch (e) {
+          const n = (echecsPriseEnCharge.get(l.id) ?? 0) + 1;
+          echecsPriseEnCharge.set(l.id, n);
+          if (n >= SEUIL_ALERTE_PRISE_EN_CHARGE && !codeAbsent(e)) {
+            signalerErreurReseau("demandes-garde:prise-en-charge-en-echec", e);
+          }
           // La prise en charge n'a pas pu s'écrire : on rend la ligne au passage suivant (aucune prise en charge n'existe,
           // aucune acceptation n'est plus possible puisque l'heure est passée).
           await db.teamMemberDemande

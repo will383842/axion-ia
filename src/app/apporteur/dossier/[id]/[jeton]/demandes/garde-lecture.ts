@@ -16,23 +16,32 @@ export async function gardeAllumee(): Promise<boolean> {
   }
 }
 
-/** Ajoute `garde` aux demandes du régime. Interrupteur éteint ou erreur : la liste revient inchangée. */
+/** Retire les coordonnées du client (verdict n° 2, R2 : échouer fermé). */
+export function sansCoordonneesClient(d: DemandeEspace): DemandeEspace {
+  return { ...d, contactNom: null, telephone: null, email: null, message: null };
+}
+
+/**
+ * Ajoute `garde` aux demandes du régime. Interrupteur éteint : la liste revient telle quelle (les coordonnées d'une
+ * demande du régime sont déjà masquées à la lecture, `lecture.ts`). Erreur de lecture : on ÉCHOUE FERMÉ, la demande
+ * qu'on n'a pas pu qualifier perd ses coordonnées (jamais l'inverse).
+ */
 export async function avecGardes(demandes: DemandeEspace[]): Promise<DemandeEspace[]> {
   if (demandes.length === 0 || !(await gardeAllumee())) return demandes;
   try {
-    const vues = await Promise.all(demandes.map((d) => lireGarde(d.id)));
+    const vues = await Promise.allSettled(demandes.map((d) => lireGarde(d.id)));
     return demandes.map((d, i) => {
-      const v = vues[i];
+      const r = vues[i]!;
+      if (r.status === "rejected") return sansCoordonneesClient(d);
+      const v = r.value;
       if (!v || v.regime !== REGIME_GARDE) return d;
       const { etat, ...garde } = v;
       // Verdict G4 / avenant [X].18 (b) : nom, e-mail, téléphone et message du client ne sortent qu'APRÈS
       // l'acceptation (« RESERVEE »). Pendant l'offre comme après la caducité, la demande n'en porte aucun.
-      if (etat !== "RESERVEE") {
-        return { ...d, contactNom: null, telephone: null, email: null, message: null, garde };
-      }
+      if (etat !== "RESERVEE") return { ...sansCoordonneesClient(d), garde };
       return { ...d, garde };
     });
   } catch {
-    return demandes;
+    return demandes.map(sansCoordonneesClient);
   }
 }
