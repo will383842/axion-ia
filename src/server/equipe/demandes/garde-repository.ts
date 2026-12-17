@@ -5,8 +5,8 @@
  * Décision du 17/12/2026 : ce qui s'appelait « garde » est une OFFRE que l'apporteur accepte ou laisse passer.
  *  · GARDEE   = offre en cours (jusqu'à l'heure limite) ;
  *  · RESERVEE = offre acceptée (« Je prends cette demande » : l'acceptation vaut déclaration, art. 3.2) ;
- *  · REPRISE  = offre caduque, demande prise en charge par la Société (art. 3.5), sans blocage, sans perte de
- *               commission ailleurs, sans interdiction de redéclarer.
+ *  · REPRISE  = offre caduque, demande prise en charge par la Société (art. 3.5, règle commune : l'entreprise n'est pas
+ *               déclarable pendant cette prise en charge ; pas une pénalité, les autres entreprises ne sont pas touchées).
  * Les noms d'états restent ceux du code déjà en place ; seuls les libellés changent.
  *
  * L'état n'est PAS une colonne : il se calcule à partir des dates (`etatGardeDepuisLigne`). Une transition n'est écrite
@@ -56,6 +56,8 @@ export interface LigneGarde {
   rappelPersonneIssue: string | null;
   repriseAt: Date | null;
   repriseMotif: string | null;
+  /** Présentation née de l'acceptation ; `null` après acceptation = SIRET à trouver, pas encore de réservation. */
+  presentationId?: string | null;
 }
 
 const SELECTION_GARDE = {
@@ -68,6 +70,7 @@ const SELECTION_GARDE = {
   rappelPersonneIssue: true,
   repriseAt: true,
   repriseMotif: true,
+  presentationId: true,
 } as const;
 
 /** L'état d'une demande, calculé. Une demande hors régime est « RECUE ». */

@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   compterGardesAFaire,
+  LIBELLES_EN_COURS,
   lireSuiviAVenir,
   lireSuiviEnCours,
 } from "@/server/equipe/demandes/suivi-garde";
@@ -60,20 +61,28 @@ describe("suivi des offres de priorité, onglet « En cours »", () => {
         rappelPersonneAt: paris("2026-12-17T11:05"),
         rappelPersonneIssue: "acceptee",
       }),
+      // A3 : une demande acceptée un autre jour RESTE à traiter tant que la Société ne l'a pas appelée…
       demande("ancienne", {
         rappelPersonneAt: paris("2026-12-10T11:05"),
         rappelPersonneIssue: "acceptee",
+      }),
+      // …et en sort quand elle l'a appelée (acceptée un autre jour).
+      demande("ancienne_traitee", {
+        rappelPersonneAt: paris("2026-12-10T11:05"),
+        rappelPersonneIssue: "acceptee",
+        rappelAxionAt: paris("2026-12-10T15:00"),
       }),
     ]);
     const r = await lireSuiviEnCours(NOW, db);
     expect(r.lignes[0]!.id).toBe("caduque");
     expect(r.lignes[0]!.temps).toBe("depuis 1 h");
-    expect(r.compteurs).toEqual({ prise_en_charge: 1, offre: 1, acceptee_jour: 1 });
+    expect(r.compteurs).toEqual({ prise_en_charge: 1, offre: 1, acceptee_jour: 2 });
     expect(r.lignes.find((l) => l.id === "offre")!.temps).toBe("dans 4 h");
-    expect(r.lignes.map((l) => l.id)).not.toContain("ancienne");
+    expect(r.lignes.map((l) => l.id)).toContain("ancienne");
+    expect(r.lignes.map((l) => l.id)).not.toContain("ancienne_traitee");
   });
 
-  it("offre caduque : classée « prise en charge par la Société », sans blocage ni date déclarable", async () => {
+  it("offre caduque : classée « prise en charge par la Société », sans date déclarable ni dérogation", async () => {
     const { db, f } = base([
       demande("caduque", { repriseAt: paris("2026-12-17T13:00"), repriseMotif: "garde_echue" }),
     ]);
@@ -194,5 +203,22 @@ describe("compteur du menu", () => {
     expect(await compterGardesAFaire({ teamMemberDemande: { count } } as never)).toEqual({
       aAppeler: 3,
     });
+  });
+});
+
+describe("A3 : la Société traite TOUTE demande acceptée", () => {
+  it("la file « à traiter » compte les offres caduques ET les demandes acceptées non appelées", async () => {
+    const compte = vi.fn(async (_a: unknown) => 3);
+    const r = await compterGardesAFaire({ teamMemberDemande: { count: compte } } as never);
+    expect(r).toEqual({ aAppeler: 3 });
+    const where = (compte.mock.calls[0]![0] as { where: Record<string, unknown> }).where;
+    expect(where.rappelAxionAt).toBeNull();
+    // Sans le second terme (acceptée), une demande prise sortirait du « à faire » de la Société.
+    expect(JSON.stringify(where.OR)).toContain("rappelPersonneAt");
+    expect(JSON.stringify(where.OR)).toContain("repriseAt");
+  });
+
+  it("le libellé dit qui fait quoi", () => {
+    expect(LIBELLES_EN_COURS.acceptee_jour).toBe("Prise par l'apporteur, traitée par la Société");
   });
 });

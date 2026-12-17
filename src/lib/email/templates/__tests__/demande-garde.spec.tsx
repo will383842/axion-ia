@@ -50,21 +50,31 @@ describe("e-mails du régime garde : textes validés", () => {
     for (const n of [...NOMS_APPORTEUR, ...NOMS_CLIENT]) expect(estGabaritConnu(n)).toBe(true);
   });
 
-  it("n° 1 : à l'arrivée", async () => {
-    const r = await rendre("garde-collaborateur-arrivee");
+  it("n° 1 : à l'arrivée, AUCUNE coordonnée du client avant l'acceptation (verdict G4)", async () => {
+    const r = await rendre("garde-collaborateur-arrivee", { rappelSouhaite: true });
     const t = plat(r.text);
     expect(r.subject).toBe("Atelier Démo vous a écrit · offre jusqu'à 18 h 00");
-    expect(t).toContain(
-      "Camille Démo, gérante d'Atelier Démo (menuiserie, Villefictive) : 06 00 00 00 00.",
-    );
-    expect(t).toContain("« Je voudrais gagner du temps sur mes devis. »");
+    expect(t).toContain("Atelier Démo (menuiserie, Villefictive).");
+    expect(t).toContain("Cette entreprise a accepté d'être rappelée.");
     expect(t).toContain("Vous pouvez prendre cette demande jusqu'à 18 h 00.");
     expect(t).toContain(
-      "Si vous ne la prenez pas à 18 h 00, Axion-IA.com s'en occupe. Rien d'autre ne change pour vous.",
+      "Si vous ne la prenez pas à 18 h 00, Axion-IA.com s'en occupe. Ce n'est pas une pénalité.",
     );
-    expect(t).not.toMatch(/commission|bloqu|sans clic|rappel part/i);
+    // Rien du client : ni nom, ni fonction, ni téléphone, ni message libre, même présents dans la charge.
+    for (const v of ["Camille", "gérante", "06 00 00 00 00", "gagner du temps"]) {
+      expect(t).not.toContain(v);
+      expect(r.html).not.toContain(v);
+    }
+    expect(t).not.toMatch(/commission|bloqu|sans clic|rappel part|Rien d'autre ne change/i);
     expect(r.html).toContain("Voir la demande");
     expect(r.html).toContain(`href="${ESPACE}#demande-${DEMANDE}"`);
+  });
+
+  it("n° 1 : le client n'a pas demandé à être rappelé", async () => {
+    const r = await rendre("garde-collaborateur-arrivee", { rappelSouhaite: false });
+    expect(plat(r.text)).toContain(
+      "Cette entreprise n'a pas demandé à être rappelée par téléphone.",
+    );
   });
 
   it("n° 1 : limite du lendemain « jeudi 11 h 00 »", async () => {
@@ -78,18 +88,26 @@ describe("e-mails du régime garde : textes validés", () => {
     const r = await rendre("garde-collaborateur-rappel");
     const t = plat(r.text);
     expect(r.subject).toBe("Atelier Démo : offre jusqu'à 18 h 00");
-    expect(t).toContain("Vous pouvez prendre la demande de Camille Démo si vous le souhaitez.");
+    expect(t).toContain("Vous pouvez prendre cette demande si vous le souhaitez.");
     expect(t).toContain("Offre ouverte jusqu'à 18 h 00.");
+    // Le rappel non plus ne porte aucune coordonnée du client (verdict G4).
+    expect(t).not.toContain("Camille");
+    expect(t).not.toContain("06 00 00 00 00");
     expect(r.html).toContain("Voir la demande");
   });
 
-  it("n° 3 : offre terminée, sans autre conséquence", async () => {
+  it("n° 3 : offre terminée, prise en charge de la règle commune (article 3.5), pas une pénalité", async () => {
     const r = await rendre("garde-collaborateur-reprise");
     const t = plat(r.text);
     expect(r.subject).toBe("Atelier Démo : Axion-IA.com s'en occupe");
     expect(t).toContain("L'offre s'est terminée à 18 h 00 : Axion-IA.com s'occupe d'Atelier Démo.");
-    expect(t).toContain("Aucune autre conséquence pour vous.");
-    expect(t).not.toMatch(/commission|déclarable|bloqu/i);
+    expect(t).toContain(
+      "Ce n'est pas une pénalité, et vos autres entreprises ne sont pas touchées. Comme pour toute demande traitée par Axion-IA.com, l'entreprise n'est pas déclarable pendant cette prise en charge (article 3.5 de votre contrat).",
+    );
+    // Verdict G2 : plus de « rien ne change » ni d'« aucun blocage ».
+    expect(t).not.toMatch(
+      /Aucune autre conséquence|Rien d'autre ne change|aucun blocage|sans conséquence/i,
+    );
     expect(t).toContain("Une question ? Répondez à cet e-mail.");
     expect(r.html).toContain("Voir la demande");
   });
@@ -98,7 +116,7 @@ describe("e-mails du régime garde : textes validés", () => {
     const r = await rendre("garde-collaborateur-creneau");
     const t = plat(r.text);
     expect(r.subject).toBe("Atelier Démo : rappel souhaité jeudi matin");
-    expect(t).toContain("Camille Démo préfère être rappelée jeudi matin (17 décembre).");
+    expect(t).toContain("Votre client préfère être rappelée jeudi matin (17 décembre).");
     expect(t).toContain("L'entreprise reste réservée pour vous.");
     expect(t).toContain(
       "Une fois le client rappelé, ou si personne ne répond, dites-le-nous dans votre espace.",

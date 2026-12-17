@@ -94,7 +94,7 @@ export async function compterDemandesARappeler(
 }
 
 /**
- * Pastille du menu : demandes à rappeler (fenêtre) + demandes prises en charge par la Société à appeler (offres caduques).
+ * Pastille du menu : demandes à rappeler (fenêtre) + demandes que la Société doit traiter (offres caduques et demandes acceptées).
  * Interrupteur `equipe.garde_demandes` éteint : le second terme vaut zéro, sans lecture.
  */
 export async function compterDemandesNav(

@@ -1,5 +1,6 @@
 // Vue d'une offre de priorité : tout ce que la carte affiche, calculé ici, sans base ni horloge
 // (`maintenant` est un paramètre). L'état vient de `etatGardeDepuisLigne` (dépôt de la garde).
+import { finReservation } from "@/features/apporteurs-reseau/regle-attribution";
 import {
   etatGardeDepuisLigne,
   type EtatGarde,
@@ -22,6 +23,8 @@ export interface VueCarteGarde {
   /** Le bouton ne s'affiche que pendant l'offre, avant l'heure, et pour l'apporteur (pas en console). */
   boutons: boolean;
   reserveeJusqua: Date | null;
+  /** Acceptée mais SIRET pas encore trouvé : jamais « réservée » avant l'identification. */
+  siretATrouver: boolean;
 }
 
 export function dansJours(d: Date, jours: number): Date {
@@ -49,7 +52,13 @@ export function vueCarteGarde(
     limite: enCours && fin ? limiteOffre(fin, maintenant) : null,
     pointFrise: etat === "GARDEE" ? 1 : etat === "RESERVEE" ? 2 : null,
     boutons: enCours && peutAgir,
-    reserveeJusqua: etat === "RESERVEE" ? dansJours(creeAt, JOURS_RESERVATION) : null,
+    // Avenant [X].4 : la réservation court depuis l'ACCEPTATION (même calcul que l'écriture : fin du 60e jour, le jour
+    // d'acceptation comptant pour le premier), jamais depuis la réception.
+    siretATrouver: etat === "RESERVEE" && g.presentationId === null,
+    reserveeJusqua:
+      etat === "RESERVEE" && g.presentationId !== null
+        ? finReservation(g.rappelPersonneAt ?? creeAt)
+        : null,
   };
 }
 

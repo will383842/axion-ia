@@ -149,9 +149,11 @@ function dep() {
   return {
     envoyer: vi.fn(async () => "envoye"),
     alerter: vi.fn(async () => "envoye"),
+    priseEnCharge: vi.fn(async () => ({ ok: true })),
   } as unknown as DependancesGardes & {
     envoyer: ReturnType<typeof vi.fn>;
     alerter: ReturnType<typeof vi.fn>;
+    priseEnCharge: ReturnType<typeof vi.fn>;
   };
 }
 
@@ -228,7 +230,7 @@ describe("rappel une heure avant (choix de l'apporteur, non coché par défaut)"
 });
 
 describe("offre caduque à l'heure limite", () => {
-  it("prend en charge à l'heure limite (pas à l'heure du passage) : aucun blocage, aucun e-mail, une alerte interne", async () => {
+  it("prend en charge à l'heure limite (pas à l'heure du passage) : prise en charge 3.5 datée de l'heure limite, aucun e-mail, une alerte interne", async () => {
     h.lignes = [ligne()];
     const d = dep();
     const r = await passerGardes(new Date("2026-12-16T17:05:00.000Z"), db(), d);
@@ -237,7 +239,14 @@ describe("offre caduque à l'heure limite", () => {
     expect(l.repriseAt?.toISOString()).toBe(LIMITE.toISOString());
     expect(l.repriseMotif).toBe("garde_echue");
     expect(l.reprisePar).toBe("systeme");
-    // Aucune conséquence pour l'apporteur : ni e-mail ni écriture sur ses autres droits.
+    // Verdict G2 / T3 (b) : la caducité CRÉE la prise en charge de l'article 3.5, datée de l'heure limite (et non de
+    // l'heure du passage), pour l'entreprise de la demande ; elle ne vise personne (auteur « systeme »).
+    expect(d.priseEnCharge).toHaveBeenCalledTimes(1);
+    const [siren, siret, quand] = d.priseEnCharge.mock.calls[0]!;
+    expect(siren).toBe("123456789");
+    expect(siret ?? null).toBeNull();
+    expect((quand as Date).toISOString()).toBe(LIMITE.toISOString());
+    // Pas une pénalité : ni e-mail à l'apporteur ni écriture sur ses autres droits.
     expect(d.envoyer).not.toHaveBeenCalled();
     expect(d.alerter).toHaveBeenCalledTimes(1);
     expect(d.alerter.mock.calls[0]![0]).toMatchObject({ etape: "reprise", motif: "garde_echue" });
@@ -254,6 +263,32 @@ describe("offre caduque à l'heure limite", () => {
     const r = await passerGardes(new Date("2026-12-16T17:10:00.000Z"), db(), d);
     expect(r.reprises).toBe(0);
     expect(d.alerter).toHaveBeenCalledTimes(1);
+    expect(d.priseEnCharge).toHaveBeenCalledTimes(1);
+  });
+
+  it("acceptation et caducité ne se cumulent jamais : une demande acceptée ne crée AUCUNE prise en charge", async () => {
+    h.lignes = [ligne({ rappelPersonneAt: new Date("2026-12-16T16:59:59.000Z") })];
+    const d = dep();
+    await passerGardes(new Date("2026-12-16T17:05:00.000Z"), db(), d);
+    expect(d.priseEnCharge).not.toHaveBeenCalled();
+  });
+
+  it("sans SIREN : pas de prise en charge possible, la demande reste « à traiter » avec une trace pour la console", async () => {
+    h.lignes = [ligne({ siren: null })];
+    const d = dep();
+    expect((await passerGardes(new Date("2026-12-16T17:05:00.000Z"), db(), d)).reprises).toBe(1);
+    expect(d.priseEnCharge).not.toHaveBeenCalled();
+    expect(h.evenements.some((e) => e.action === "demande.prise_en_charge_sans_siren")).toBe(true);
+  });
+
+  it("si la prise en charge ne peut pas s'écrire : la caducité est défaite, le passage suivant réessaie (jamais une reprise sans blocage)", async () => {
+    h.lignes = [ligne()];
+    const d = dep();
+    d.priseEnCharge.mockRejectedValueOnce(new Error("panne"));
+    expect((await passerGardes(new Date("2026-12-16T17:05:00.000Z"), db(), d)).reprises).toBe(0);
+    expect(h.lignes[0]!.repriseAt).toBeNull();
+    expect((await passerGardes(new Date("2026-12-16T17:10:00.000Z"), db(), d)).reprises).toBe(1);
+    expect(d.priseEnCharge).toHaveBeenCalledTimes(2);
   });
 
   it("ne dépend pas de l'identité : l'alerte part même si la fiche ne se lit pas", async () => {

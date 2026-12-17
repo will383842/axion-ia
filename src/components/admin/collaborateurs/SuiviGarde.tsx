@@ -35,7 +35,7 @@ const TON_CATEGORIE: Record<FiltreEnCours, "warning" | "neutral" | "success"> = 
 const LIBELLE_ETAT: Record<FiltreEnCours, string> = {
   prise_en_charge: "Prise en charge par la Société",
   offre: "Offre en cours",
-  acceptee_jour: "Acceptée",
+  acceptee_jour: "Prise par l'apporteur, traitée par la Société",
 };
 
 const QUAND_TON: Record<FiltreAVenir, "neutral" | "warning" | "info"> = {

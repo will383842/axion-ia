@@ -3,7 +3,8 @@
  * Lecture seule. Derrière `equipe.garde_demandes` (éteint : aucune lecture, voir la page).
  *
  * Une offre en cours est proposée à l'apporteur jusqu'à son heure limite ; acceptée, elle devient une réservation ;
- * sinon elle est caduque et la demande est prise en charge par la Société (sans blocage, sans perte de commission).
+ * sinon elle est caduque et la demande est prise en charge par la Société (règle commune de l'article 3.5, pas une
+ * pénalité). Une demande ACCEPTÉE reste du travail de la Société : « Prise par l'apporteur, traitée par la Société ».
  *
  * Une requête principale par onglet, puis des lectures GROUPÉES (jamais une par ligne) : pas de N+1.
  * Aucun nom de personne, aucun téléphone, aucun e-mail : le nom d'entreprise de la demande, le prénom public
@@ -39,7 +40,7 @@ export type FiltreAVenir = (typeof FILTRES_A_VENIR)[number];
 export const LIBELLES_EN_COURS: Record<FiltreEnCours, string> = {
   prise_en_charge: "Prises en charge par la Société",
   offre: "Offres en cours",
-  acceptee_jour: "Acceptées aujourd'hui",
+  acceptee_jour: "Prise par l'apporteur, traitée par la Société",
 };
 
 export const LIBELLES_A_VENIR: Record<FiltreAVenir, string> = {
@@ -131,7 +132,7 @@ export function libelleDuree(ms: number): string {
 
 function classer(
   etat: EtatGarde,
-  l: { rappelPersonneAt: Date | null },
+  l: { rappelPersonneAt: Date | null; rappelAxionAt: Date | null },
   debutJour: Date,
 ): FiltreEnCours | null {
   switch (etat) {
@@ -140,7 +141,10 @@ function classer(
     case "GARDEE":
       return "offre";
     case "RESERVEE":
-      return l.rappelPersonneAt && l.rappelPersonneAt.getTime() >= debutJour.getTime()
+      // La Société traite TOUTE demande acceptée (avenant [X].7) : elle reste dans la liste « à traiter » tant que la
+      // Société ne l'a pas appelée, quel que soit le jour de l'acceptation ; ensuite, seulement le jour même.
+      return l.rappelAxionAt === null ||
+        (l.rappelPersonneAt && l.rappelPersonneAt.getTime() >= debutJour.getTime())
         ? "acceptee_jour"
         : null;
     default:
@@ -194,6 +198,7 @@ export async function lireSuiviEnCours(maintenant: Date, db: Db = prisma): Promi
           { repriseAt: { not: null } },
           { rappelPersonneAt: null, repriseAt: null, gardeJusquAt: { not: null } },
           { rappelPersonneAt: { gte: debutJour } },
+          { rappelPersonneAt: { not: null }, rappelAxionAt: null },
         ],
       },
       select: {
@@ -415,7 +420,7 @@ export async function lireSuiviAVenir(maintenant: Date, db: Db = prisma): Promis
   }
 }
 
-/** Nombre de demandes prises en charge par la Société qui attendent encore notre appel (pastille du menu). */
+/** Nombre de demandes à traiter par la Société (offres caduques ET demandes acceptées) qui attendent encore notre appel (pastille du menu). */
 export async function compterGardesAFaire(
   db: Pick<typeof prisma, "teamMemberDemande"> = prisma,
 ): Promise<{ aAppeler: number }> {
@@ -423,9 +428,9 @@ export async function compterGardesAFaire(
     const aAppeler = await db.teamMemberDemande.count({
       where: {
         regime: REGIME_GARDE,
-        repriseAt: { not: null },
         rappelAxionAt: null,
-        rappelPersonneAt: null,
+        // Offre caduque OU demande acceptée : la Société traite dans les deux cas (avenant [X].7).
+        OR: [{ repriseAt: { not: null } }, { rappelPersonneAt: { not: null } }],
       },
     });
     return { aAppeler };

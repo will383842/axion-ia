@@ -76,6 +76,9 @@ export function CarteGarde({
   jeton,
   demandeId,
   telephone,
+  contactNom = null,
+  email = null,
+  rappelSouhaite = false,
 }: {
   garde: GardeEspace;
   creeAt: Date;
@@ -84,18 +87,31 @@ export function CarteGarde({
   /** `null` en console (lecture seule) : aucun bouton. */
   jeton: string | null;
   demandeId: string;
+  /** Coordonnées du client : rendues SEULEMENT si la demande est acceptée (jamais pendant l'offre ni après). */
   telephone: string | null;
+  contactNom?: string | null;
+  email?: string | null;
+  rappelSouhaite?: boolean;
 }) {
   const v = vueCarteGarde(garde, creeAt, maintenant, jeton !== null);
+  // Aucune coordonnée avant l'acceptation (G4) : garde-fou en plus de la lecture, qui ne les fournit pas non plus.
+  const coordonneesVisibles = v.etat === "RESERVEE";
   return (
     <div>
-      {telephone ? (
-        <a
-          href={`tel:${telephone}`}
-          className={`text-terracotta-deep inline-flex min-h-[48px] items-center gap-2 text-[18px] font-bold underline underline-offset-4 ${FOCUS}`}
-        >
-          <span aria-hidden="true">☎</span> {T.appeler} {telephone}
-        </a>
+      <p className="text-fg-soft text-[18px]">{rappelSouhaite ? T.rappelOui : T.rappelNon}</p>
+      {coordonneesVisibles ? (
+        <div className="mt-2 grid gap-1 text-[18px]">
+          {contactNom ? <p>{contactNom}</p> : null}
+          {telephone ? (
+            <a
+              href={`tel:${telephone}`}
+              className={`text-terracotta-deep inline-flex min-h-[48px] items-center gap-2 text-[18px] font-bold underline underline-offset-4 ${FOCUS}`}
+            >
+              <span aria-hidden="true">☎</span> {T.appeler} {telephone}
+            </a>
+          ) : null}
+          {email ? <p>{email}</p> : null}
+        </div>
       ) : null}
 
       {v.etat === "GARDEE" && v.limite ? (
@@ -134,6 +150,16 @@ export function CarteGarde({
           icone="✓"
           titre={T.reservee(dateCourte(v.reserveeJusqua))}
           ligne={T.reserveeLigne}
+          pied={T.priseLigne}
+        />
+      ) : null}
+      {v.siretATrouver ? (
+        <Etat
+          ton="vert"
+          icone="✓"
+          titre={T.siretATrouverTitre}
+          ligne={T.siretATrouverLigne}
+          pied={T.priseLigne}
         />
       ) : null}
       {v.etat === "REPRISE" ? (

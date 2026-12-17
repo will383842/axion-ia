@@ -7,9 +7,10 @@
  *     `src/lib/equipe/garde-demande.ts`) ;
  *  2. `passerGardes` : passage planifié (tâche existante `demandes-reprise`, toutes les 5 min) — rappel à l'apporteur
  *     une heure avant la fin de l'offre, SEULEMENT s'il l'a demandé (non coché par défaut), puis, à l'heure limite,
- *     l'offre non acceptée devient caduque : la demande est prise en charge par la Société (art. 3.5), avec une alerte
- *     interne. AUCUN blocage, AUCUNE perte de commission ailleurs, AUCUNE interdiction de redéclarer, AUCUN e-mail à
- *     l'apporteur ni au client ;
+ *     l'offre non acceptée devient caduque : la demande est prise en charge par la Société selon la RÈGLE COMMUNE de
+ *     l'article 3.5 (verdict final G2) : l'entreprise n'est pas déclarable pendant cette prise en charge, pour tous,
+ *     datée de l'heure limite. Ce n'est pas une pénalité : aucune perte de commission ailleurs, aucun e-mail à
+ *     l'apporteur ni au client ; une alerte interne prévient la Société ;
  *  3. `regimeDemande` : la demande suit-elle ce régime ? Aujourd'hui TOUJOURS non : le régime ne vaut qu'après
  *     l'acceptation du nouvel avenant (lot L8, proposé par le propriétaire seul). Tant que L8 n'existe pas, rien ne
  *     peut entrer dans le régime, même interrupteur allumé.
@@ -22,6 +23,7 @@
  * Sans `server-only` : tourne dans le worker.
  */
 import { alerterDemandeNonRappelee } from "@/features/apporteurs-reseau/alerte-telegram";
+import { prendreEnCharge } from "@/features/apporteurs-reseau/prise-en-charge-societe";
 import { adminPath } from "@/lib/admin-path";
 import { heureLimiteGarde, heureRappelAvant, promesseClient } from "@/lib/equipe/garde-demande";
 import { decryptPii } from "@/lib/pii-crypto";
@@ -275,8 +277,6 @@ export interface MailGarde {
   etape: "rappel";
   destinataire: string;
   entreprise: string;
-  /** Nom du contact de l'entreprise (le gabarit le demande). */
-  contact?: string;
   limite: string;
 }
 
@@ -290,26 +290,35 @@ const envoyerMailGarde = (m: MailGarde): Promise<string> =>
     donnees: {
       entreprise: m.entreprise,
       limite: m.limite,
-      ...(m.contact ? { contact: m.contact } : {}),
     },
   });
+
+/** Auteur et motif de la prise en charge créée par la caducité (art. 3.5, règle commune, ne vise personne). */
+export const PRISE_EN_CHARGE_PAR = "systeme";
+export const PRISE_EN_CHARGE_MOTIF = "offre caduque";
 
 export interface DependancesGardes {
   envoyer: (m: MailGarde) => Promise<string>;
   alerter: typeof alerterDemandeNonRappelee;
+  /** La prise en charge de l'article 3.5, datée de l'heure limite (même verrou par SIREN que les autres écrivains). */
+  priseEnCharge: (
+    siren: string,
+    siret: string | null,
+    limite: Date,
+  ) => Promise<{ ok: true } | { ok: false; motif: string }>;
 }
 
 const DEPENDANCES: DependancesGardes = {
   envoyer: envoyerMailGarde,
   alerter: alerterDemandeNonRappelee,
+  priseEnCharge: (siren, siret, limite) =>
+    prendreEnCharge(siren, siret, PRISE_EN_CHARGE_PAR, PRISE_EN_CHARGE_MOTIF, limite),
 };
 
 interface Identite {
   prenom: string;
   email: string | null;
   entreprise: string;
-  /** Nom du contact de l'entreprise (gabarit de rappel). */
-  contact: string;
   prenomPersonne: string;
 }
 
@@ -326,7 +335,7 @@ async function lireIdentite(
       : null,
     db.submission.findUnique({
       where: { id: l.submissionId },
-      select: { companyName: true, contactName: true },
+      select: { companyName: true },
     }),
     db.teamMember.findUnique({ where: { id: l.memberId }, select: { firstName: true } }),
   ]);
@@ -334,7 +343,6 @@ async function lireIdentite(
     prenom: (a?.prenom ? decryptPii(a.prenom) : "").trim(),
     email: a?.email ? decryptPii(a.email) || null : null,
     entreprise: s?.companyName?.trim() || "l'entreprise",
-    contact: s?.contactName ? decryptPii(s.contactName).trim() : "",
     prenomPersonne: m?.firstName?.trim() || "la personne",
   };
 }
@@ -392,7 +400,6 @@ async function passerRappels(maintenant: Date, db: Db, dep: DependancesGardes): 
             etape: "rappel",
             destinataire: id.email,
             entreprise: id.entreprise,
-            contact: id.contact,
             limite: libelleLimite(l.gardeJusquAt, maintenant),
           });
           // « retenu » (opposition, fiche retirée) : rien à renvoyer au passage suivant ; seul « indisponible » se retente.
@@ -420,9 +427,12 @@ async function passerRappels(maintenant: Date, db: Db, dep: DependancesGardes): 
 }
 
 /**
- * (b) Heure limite passée sans acceptation : l'offre devient caduque, la demande est prise en charge par la Société.
- * Rien d'autre : aucun blocage, aucune interdiction de redéclarer, aucune perte de commission, aucun e-mail. Une alerte
- * interne prévient la Société (sans identité) pour qu'elle traite la demande.
+ * (b) Heure limite passée sans acceptation : l'offre devient caduque, la demande est prise en charge par la Société,
+ * selon la règle commune de l'article 3.5 (verdict final G2) : l'entreprise n'est pas déclarable pendant cette prise en
+ * charge, pour tous, et la prise en charge est DATÉE DE L'HEURE LIMITE (pas de l'heure du passage). Idempotente (même
+ * verrou par SIREN ; une prise en charge déjà là rend « occupée », rien n'est doublé) et ne vise personne. Ce n'est pas
+ * une pénalité : aucun e-mail, aucune perte de commission ailleurs. Une alerte interne prévient la Société (sans
+ * identité). Sans SIREN connu, il n'y a rien à bloquer : la demande reste dans la liste « à traiter » de la console.
  */
 async function passerEcheances(maintenant: Date, db: Db, dep: DependancesGardes): Promise<number> {
   const lignes = await db.teamMemberDemande.findMany({
@@ -432,7 +442,7 @@ async function passerEcheances(maintenant: Date, db: Db, dep: DependancesGardes)
       repriseAt: null,
       gardeJusquAt: { lte: maintenant },
     },
-    select: { id: true, memberId: true, gardeJusquAt: true },
+    select: { id: true, memberId: true, gardeJusquAt: true, siren: true, siret: true },
     orderBy: { gardeJusquAt: "asc" },
     take: LOT,
   });
@@ -454,11 +464,36 @@ async function passerEcheances(maintenant: Date, db: Db, dep: DependancesGardes)
         data: { repriseAt: limite, repriseMotif: MOTIF_OFFRE_CADUQUE, reprisePar: "systeme" },
       });
       if (n.count !== 1) continue;
+      // Règle commune 3.5 : l'entreprise devient « prise en charge par la Société », datée de l'heure limite.
+      let sansPrise = false;
+      if (l.siren) {
+        try {
+          await dep.priseEnCharge(l.siren, l.siret ?? null, limite);
+          // « occupée » (déjà prise en charge ou autre occupant) : rien à ajouter, la règle s'applique déjà.
+        } catch (e) {
+          // La prise en charge n'a pas pu s'écrire : on rend la ligne au passage suivant (aucune prise en charge n'existe,
+          // aucune acceptation n'est plus possible puisque l'heure est passée).
+          await db.teamMemberDemande
+            .updateMany({
+              where: { id: l.id, repriseAt: limite, repriseMotif: MOTIF_OFFRE_CADUQUE },
+              data: { repriseAt: null, repriseMotif: null, reprisePar: null },
+            })
+            .catch(() => undefined);
+          throw e;
+        }
+      } else {
+        sansPrise = true;
+      }
       reprises += 1;
       await tracer(db, l.memberId, "demande.reprise", "systeme", {
         demandeId: l.id,
         motif: MOTIF_OFFRE_CADUQUE,
       });
+      if (sansPrise) {
+        await tracer(db, l.memberId, "demande.prise_en_charge_sans_siren", "systeme", {
+          demandeId: l.id,
+        });
+      }
       await dep
         .alerter({
           demandeId: l.id,

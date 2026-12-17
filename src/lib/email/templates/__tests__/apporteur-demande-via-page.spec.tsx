@@ -99,8 +99,10 @@ describe(NOM, () => {
       repriseGarde: true,
     });
     const t = plat(r.text);
-    expect(t).toContain("Axion-IA.com a repris cette demande");
-    expect(t).toContain("Rien à faire de votre côté.");
+    expect(t).toContain("Axion-IA.com s'occupe de cette demande.");
+    expect(t).toContain("Ce n'est pas une pénalité.");
+    expect(t).toContain("(article 3.5 de votre contrat)");
+    expect(t).not.toMatch(/sans commission|Rien d'autre ne change|aucun blocage/i);
     expect(t).not.toContain("SIRET");
     for (const v of Object.values(COORDONNEES)) expect(t).not.toContain(v);
   });
@@ -159,5 +161,25 @@ describe(NOM, () => {
         .replace("les prix et les délais", "");
       expect(sansPhrasesValidees.toLowerCase()).not.toContain("délai");
     }
+  });
+
+  it("sous l'offre de priorité : AUCUNE coordonnée du client, même présente dans une charge ancienne (verdict G4)", async () => {
+    const r = await renderEmailTemplate(NOM as never, "fr", {
+      ...BASE,
+      ...COORDONNEES,
+      avecCoordonnees: true,
+      gardeJusqu: "18 h 00",
+      rappelSouhaite: true,
+    });
+    const t = plat(r.text);
+    for (const v of Object.values(COORDONNEES)) {
+      if (v === COORDONNEES.entreprise || v === COORDONNEES.siret || v === COORDONNEES.ville)
+        continue;
+      expect(t).not.toContain(v);
+    }
+    expect(t).toContain("Cette entreprise a accepté d'être rappelée.");
+    expect(t).toContain("Vous pouvez prendre cette demande jusqu'à 18 h 00.");
+    expect(t).toContain("ce n'est pas une pénalité");
+    expect(t).not.toMatch(/sans commission|aucun blocage|Rien d'autre ne change/i);
   });
 });

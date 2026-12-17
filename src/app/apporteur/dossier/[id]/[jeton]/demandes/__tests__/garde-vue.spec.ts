@@ -37,7 +37,7 @@ describe("vueCarteGarde", () => {
   it("en console (lecture seule) : jamais de bouton", () => {
     expect(vueCarteGarde(base, recue, new Date("2026-12-16T13:00:00Z"), false).boutons).toBe(false);
   });
-  it("acceptée : point 2, réservation de 60 jours depuis la réception", () => {
+  it("acceptée : point 2, réservation de 60 jours depuis l'ACCEPTATION (avenant [X].4), pas depuis la réception", () => {
     const g = {
       ...base,
       rappelPersonneAt: new Date("2026-12-16T13:00:00Z"),
@@ -47,7 +47,16 @@ describe("vueCarteGarde", () => {
     expect(v.etat).toBe("RESERVEE");
     expect(v.pointFrise).toBe(2);
     expect(v.boutons).toBe(false);
-    expect(v.reserveeJusqua?.toISOString().slice(0, 10)).toBe("2027-02-14");
+    // Acceptée le 16/12 : le 16/12 est le jour 1, la réservation va jusqu'à la fin du 13/02/2027 (Paris).
+    expect(v.reserveeJusqua?.toISOString().slice(0, 10)).toBe("2027-02-13");
+    // Reçue le 10/12 mais acceptée le 16/12 : la date de fin ne bouge pas avec la réception.
+    const tot = vueCarteGarde(
+      g,
+      new Date("2026-12-10T09:00:00Z"),
+      new Date("2026-12-16T14:00:00Z"),
+      true,
+    );
+    expect(tot.reserveeJusqua?.getTime()).toBe(v.reserveeJusqua?.getTime());
   });
   it("offre caduque : aucune frise, aucun bouton", () => {
     const g = { ...base, repriseAt: base.gardeJusquAt, repriseMotif: "garde_echue" };

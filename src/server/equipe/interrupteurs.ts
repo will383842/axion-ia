@@ -375,7 +375,7 @@ export const LIBELLES_INTERRUPTEURS: Record<
   [CLES_EQUIPE.gardeDemandes]: {
     nom: "Demandes de clients : offre de priorité",
     allume:
-      "une demande reçue par la page d'une personne lui est proposée jusqu'à une heure limite ; elle peut la prendre en un clic, sinon l'offre devient caduque et Axion-IA.com s'en charge, sans autre conséquence",
+      "une demande reçue par la page d'une personne lui est proposée jusqu'à une heure limite ; elle peut la prendre en un clic, sinon l'offre devient caduque et Axion-IA.com s'en charge, selon la règle commune de l'article 3.5",
     eteint: "aucune offre : comportement actuel, aucune heure limite posée",
   },
   [CLES_EQUIPE.accesDemandesContact]: {

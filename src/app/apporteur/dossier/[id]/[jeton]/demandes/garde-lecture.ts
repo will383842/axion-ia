@@ -24,7 +24,12 @@ export async function avecGardes(demandes: DemandeEspace[]): Promise<DemandeEspa
     return demandes.map((d, i) => {
       const v = vues[i];
       if (!v || v.regime !== REGIME_GARDE) return d;
-      const { etat: _etat, ...garde } = v;
+      const { etat, ...garde } = v;
+      // Verdict G4 / avenant [X].18 (b) : nom, e-mail, téléphone et message du client ne sortent qu'APRÈS
+      // l'acceptation (« RESERVEE »). Pendant l'offre comme après la caducité, la demande n'en porte aucun.
+      if (etat !== "RESERVEE") {
+        return { ...d, contactNom: null, telephone: null, email: null, message: null, garde };
+      }
       return { ...d, garde };
     });
   } catch {

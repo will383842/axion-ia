@@ -5,6 +5,9 @@
  * Décision du 17/12/2026 : AUCUN e-mail de vérification ou de contrôle envers le client (ni « témoin », ni « Rien reçu ? »,
  * ni choix de créneau) ; plus d'e-mail de dérogation ni d'annulation (il n'y a ni blocage ni fausse déclaration).
  *
+ * Verdict G4 : AUCUNE coordonnée du client (nom, fonction, téléphone, message) dans ces e-mails : elles ne viennent
+ * qu'après l'acceptation, dans l'espace de l'apporteur.
+ *
  * ⛔ TOUT est derrière `equipe.garde_demandes`, éteint par défaut (lecture sûre : clé absente ou erreur = éteint) :
  * éteint, retour « interrupteur-eteint », AUCUNE écriture, AUCUN envoi, AUCUNE migration.
  *
@@ -30,19 +33,17 @@ export type GabaritGardeApporteur = Extract<
 /** Champs que les gabarits lisent (valeurs déjà mises en forme ; tout est borné au rendu). */
 export interface DonneesGardeApporteur {
   entreprise: string;
-  contact?: string;
-  fonction?: string;
   metier?: string;
   villeEntreprise?: string;
-  telephone?: string;
-  message?: string;
+  /** Seule indication sur le client avant l'acceptation : a-t-il accepté d'être rappelé ? */
+  rappelSouhaite?: boolean;
   limite?: string;
 }
 
 /** Champs requis par gabarit : sans eux, rien ne part (jamais un e-mail aux trous). */
 const REQUIS: Record<GabaritGardeApporteur, ReadonlyArray<keyof DonneesGardeApporteur>> = {
-  "garde-collaborateur-arrivee": ["entreprise", "contact", "limite"],
-  "garde-collaborateur-rappel": ["entreprise", "contact", "limite"],
+  "garde-collaborateur-arrivee": ["entreprise", "limite"],
+  "garde-collaborateur-rappel": ["entreprise", "limite"],
   "garde-collaborateur-reprise": ["entreprise", "limite"],
 };
 

@@ -23,7 +23,7 @@ const garde: GardeEspace = {
   repriseAt: null,
   repriseMotif: null,
 };
-const rendu = (g: GardeEspace, jeton: string | null = "J") =>
+const rendu = (g: GardeEspace, jeton: string | null = "J", rappel = false) =>
   renderToStaticMarkup(
     <CarteGarde
       garde={g}
@@ -33,45 +33,82 @@ const rendu = (g: GardeEspace, jeton: string | null = "J") =>
       jeton={jeton}
       demandeId="d1"
       telephone="0600000000"
+      contactNom="Camille Démo"
+      email="camille@exemple.invalid"
+      rappelSouhaite={rappel}
     />,
   ).replaceAll("&#x27;", "'");
 
 describe("CarteGarde", () => {
-  it("offre en cours : l'heure, un seul bouton plein, la phrase rassurante, le lien d'appel", () => {
+  it("offre en cours : l'heure, un seul bouton plein, la phrase rassurante, AUCUNE coordonnée du client", () => {
     const h = rendu(garde);
     expect(h).toContain("Offre ouverte jusqu'à 18 h 00");
     expect(h).toContain(TEXTES_GARDE.jePrends);
     expect(h.match(/<button/g)).toHaveLength(1);
     expect(h).toContain("min-h-[56px]");
     expect(h).toContain(
-      "Si vous ne la prenez pas, Axion-IA.com s'en occupe. Rien d'autre ne change pour vous.",
+      "Si vous ne la prenez pas, Axion-IA.com s'en occupe. Ce n'est pas une pénalité.",
     );
     expect(h).not.toContain("Et si je ne clique pas");
-    expect(h).toContain('href="tel:0600000000"');
+    expect(h).not.toMatch(/Rien d'autre ne change|aucun blocage/i);
+    // T3 (a) : ni nom, ni téléphone, ni e-mail du client avant l'acceptation (verdict G4), même fournis à la carte.
+    expect(h).not.toContain("tel:");
+    expect(h).not.toContain("0600000000");
+    expect(h).not.toContain("Camille");
+    expect(h).not.toContain("camille@exemple.invalid");
+    expect(h).toContain("n'a pas demandé à être rappelée par téléphone");
     expect(h).toContain('aria-live="polite"');
   });
-  it("aucun mot de pression ni de sanction", () => {
-    expect(rendu(garde)).not.toMatch(
+  it("aucun mot de pression ni de sanction (« pas une pénalité » est le seul emploi permis)", () => {
+    const h = rendu(garde).replace("Ce n'est pas une pénalité", "");
+    expect(h).not.toMatch(
       /il vous reste|vous devez|dernière chance|obligatoire|sanction|pénalité|blocage/i,
     );
+  });
+  it("l'indication de rappel du client est la seule chose dite de lui avant l'acceptation", () => {
+    expect(rendu(garde, "J", true)).toContain("Cette entreprise a accepté d'être rappelée.");
   });
   it("console : aucun bouton", () => {
     expect(rendu(garde, null)).not.toContain("<button");
   });
-  it("acceptée : réservée jusqu'à la date, aucun bouton", () => {
+  it("acceptée : réservée jusqu'à la date (depuis l'acceptation), coordonnées visibles, aucun bouton", () => {
     const h = rendu({
       ...garde,
       rappelPersonneAt: new Date("2026-12-16T13:00:00Z"),
       rappelPersonneIssue: "acceptee",
+      presentationId: "p1",
     });
-    expect(h).toContain("réservée jusqu'au 14/02/2027");
+    expect(h).toContain("réservée jusqu'au 13/02/2027");
     expect(h).not.toContain("<button");
+    // Les coordonnées ne viennent QU'APRÈS l'acceptation.
+    expect(h).toContain('href="tel:0600000000"');
+    expect(h).toContain("Camille Démo");
+    expect(h).toContain("camille@exemple.invalid");
+    // La Société traite aussi la demande : rien ne laisse croire que l'apporteur doit répondre.
+    expect(h).toContain("Axion-IA.com traite aussi cette demande");
+    expect(h).not.toMatch(/vous devez/i);
   });
-  it("offre caduque : état neutre, ni date « déclarable », ni « à appeler par nous », ni blocage", () => {
+  it("acceptée sans SIRET : jamais « réservée », « SIRET à trouver »", () => {
+    const h = rendu({
+      ...garde,
+      rappelPersonneAt: new Date("2026-12-16T13:00:00Z"),
+      rappelPersonneIssue: "acceptee",
+      presentationId: null,
+    });
+    expect(h).toContain("SIRET à trouver");
+    expect(h).not.toContain("réservée jusqu'au");
+  });
+  it("offre caduque : « pas une pénalité » et règle 3.5, ni « rien ne change » ni « aucun blocage », aucune coordonnée", () => {
     const h = rendu({ ...garde, repriseAt: garde.gardeJusquAt, repriseMotif: "garde_echue" });
     expect(h).toContain("Axion-IA.com s'est occupé de cette demande.");
+    expect(h).toContain("Ce n'est pas une pénalité");
+    expect(h).toContain("article 3.5 de votre contrat");
     expect(h).not.toContain("<button");
-    expect(h).not.toMatch(/déclarable|appeler par nous|blocage|pas de commission/i);
+    expect(h).not.toMatch(
+      /rien d'autre ne change|aucun blocage|sans conséquence|appeler par nous/i,
+    );
+    expect(h).not.toContain("tel:");
+    expect(h).not.toContain("Camille");
   });
 });
 

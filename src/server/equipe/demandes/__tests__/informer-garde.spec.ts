@@ -61,7 +61,7 @@ beforeEach(() => {
 });
 
 describe("informerCollaborateur : régime garde (L3)", () => {
-  it("garde posée : aucune coordonnée en clair dans la charge, heure limite annoncée, pas de fenêtre de 4 h", async () => {
+  it("garde posée : AUCUNE coordonnée du client dans la charge (ni claire ni chiffrée), heure limite annoncée, pas de fenêtre de 4 h", async () => {
     const r = await informerCollaborateur(demande, donnees, NOW, {
       statut: "garde",
       gardeJusquAt: new Date("2026-12-16T17:00:00Z"),
@@ -71,9 +71,11 @@ describe("informerCollaborateur : régime garde (L3)", () => {
     const p = h.envoyer.mock.calls[0]![0].payload as Record<string, unknown>;
     expect(p.gardeJusqu).toBe("18 h 00");
     expect(p.fenetreRappelFin).toBeUndefined();
+    // Verdict G4 : nom, e-mail, téléphone et message du client ne partent PAS avant l'acceptation, même chiffrés.
     for (const k of ["contactNom", "contactEmail", "contactTelephone", "message"]) {
-      expect(String(p[k])).toMatch(/^enc:v1:/);
+      expect(p).not.toHaveProperty(k);
     }
+    expect(p.rappelSouhaite).toBe(donnees.rappelSouhaite);
     expect(JSON.stringify(p)).not.toContain("paul@example.invalid");
     expect(JSON.stringify(p)).not.toContain("0600000000");
     expect(JSON.stringify(p)).not.toContain("Paul Martin");
@@ -93,12 +95,12 @@ describe("informerCollaborateur : régime garde (L3)", () => {
 
 describe("informerCollaborateur : tous les statuts du régime (correction 1)", () => {
   for (const statut of ["doublon"] as const) {
-    it(`${statut} : coordonnées chiffrées, aucune fenêtre de 4 h, texte « sans boutons »`, async () => {
+    it(`${statut} : aucune coordonnée du client, aucune fenêtre de 4 h, texte « sans boutons »`, async () => {
       const r = await informerCollaborateur(demande, donnees, NOW, { statut });
       expect(r.informe).toBe(true);
       const p = h.envoyer.mock.calls[0]![0].payload as Record<string, unknown>;
       for (const k of ["contactNom", "contactEmail", "contactTelephone", "message"]) {
-        expect(String(p[k])).toMatch(/^enc:v1:/);
+        expect(p).not.toHaveProperty(k);
       }
       expect(JSON.stringify(p)).not.toContain("paul@example.invalid");
       expect(JSON.stringify(p)).not.toContain("0600000000");

@@ -7,7 +7,7 @@
  * résiliation. Aucune relance du collaborateur. Les coordonnées ne vont jamais dans le journal.
  */
 import { prisma } from "@/lib/prisma";
-import { decryptPii, encryptPii } from "@/lib/pii-crypto";
+import { decryptPii } from "@/lib/pii-crypto";
 import { envoyer } from "@/features/apporteurs-reseau/envois";
 import type { Informe } from "./decision";
 import type { IssuePoseGarde } from "./garde";
@@ -110,6 +110,9 @@ export async function informerCollaborateur(
   // Il apprend seulement qu'une demande est arrivée : ni nom, ni e-mail, ni téléphone, ni message du client.
   const sansCoordonnees = garde?.statut === "prise_en_charge";
   const avecDonnees = avec && !sansCoordonnees;
+  // Verdict G4 / avenant [X].18 (b) : sous le régime, AUCUNE coordonnée du client (nom, e-mail, téléphone, message
+  // libre) avant l'acceptation. L'e-mail d'offre ne porte que l'entreprise, la ville et l'indication de rappel ;
+  // les coordonnées ne viennent qu'après l'acceptation, dans l'espace.
   const recueAt = donnees.recueAt;
   if (!demande.apporteurId) return echec(demande, "non_envoye_erreur", recueAt, fenetre);
 
@@ -138,25 +141,22 @@ export async function informerCollaborateur(
         : {}),
       ...(sansBoutons ? { repriseGarde: true } : {}),
     };
-    // Constat 12 de l'audit : la charge du job (gardée dans Redis 7 à 30 jours, hors de portée de l'effacement RGPD) ne
-    // porte AUCUNE coordonnée en clair dans le régime garde ; le gabarit les déchiffre au rendu.
-    const protege = (v: string): string => encryptPii(v);
     if (avecDonnees) {
+      // Régime garde : ni nom, ni e-mail, ni téléphone, ni message (il contient souvent des coordonnées).
       Object.assign(payload, {
         entreprise: donnees.entreprise ?? undefined,
         siret: demande.siret ?? undefined,
-        contactNom: enGarde ? protege(donnees.contact.nom) : donnees.contact.nom,
-        contactEmail: enGarde ? protege(donnees.contact.email) : donnees.contact.email,
-        contactTelephone: donnees.contact.telephone
-          ? enGarde
-            ? protege(donnees.contact.telephone)
-            : donnees.contact.telephone
-          : undefined,
         ville: donnees.ville ?? undefined,
-        message: enGarde
-          ? protege(donnees.message.slice(0, MESSAGE_MAX))
-          : donnees.message.slice(0, MESSAGE_MAX),
       });
+      if (!enGarde) {
+        // Constat 12 de l'audit : hors régime, l'e-mail transmet les coordonnées comme avant (parcours inchangé).
+        Object.assign(payload, {
+          contactNom: donnees.contact.nom,
+          contactEmail: donnees.contact.email,
+          contactTelephone: donnees.contact.telephone ?? undefined,
+          message: donnees.message.slice(0, MESSAGE_MAX),
+        });
+      }
     }
 
     const r = await envoyer({

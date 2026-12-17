@@ -4,15 +4,22 @@
  * Règles :
  *  · l'acceptation est REFUSÉE côté serveur dès que l'heure limite de l'offre est atteinte
  *    (`maintenant >= gardeJusquAt`), même si le passage planifié n'a pas encore rendu l'offre caduque ;
- *  · l'acceptation VAUT DÉCLARATION (art. 3.2 du contrat) : elle crée la présentation « reservee » datée de la réception
- *    et la réservation provisoire (60 jours ; 6 mois si rendez-vous ou commande : cycle existant de la présentation) ;
+ *  · l'acceptation VAUT DÉCLARATION (art. 3.2 du contrat) : elle crée la présentation « reservee » et la réservation
+ *    provisoire (60 jours ; 6 mois si rendez-vous ou commande : cycle existant de la présentation). Avenant [X].4 :
+ *    la réservation NAÎT À L'ACCEPTATION (fin = fin du 60e jour depuis `maintenant`, le jour d'acceptation comptant pour
+ *    le premier). La date de réception reste sur la présentation (`recueAt`) pour le rang et pour l'exception du
+ *    rendez-vous pris entre réception et acceptation ; elle ne raccourcit JAMAIS la réservation ;
+ *  · l'acceptation vaut ÉCHANGE (avenant [X].3, verdict G1) : aucun geste de suivi « joint » n'est écrit (ce serait un
+ *    compte rendu que l'avenant écarte), et la réservation née d'ici ne peut être ni démentie ni constatée au titre de
+ *    3.7 (`offre-acceptee.ts`, lu depuis la demande liée) ;
  *  · concurrence acceptation / caducité : même ligne, deux écritures conditionnelles opposées
  *    (`gardeJusquAt > / <= maintenant`), Postgres n'en laisse passer qu'une ; la présentation n'est créée que si
  *    l'acceptation a gagné, dans la MÊME transaction sérialisable, avec le même verrou par SIREN que l'affectation forcée ;
  *  · idempotent : un second clic rend « déjà noté », aucune seconde ligne de réservation ;
- *  · si la réservation ne peut pas naître (pas de SIREN, une autre personne occupe déjà l'entreprise, fiche client
- *    incomplète), l'acceptation est REFUSÉE avec un message vrai, et rien n'est écrit : jamais un « réservée »
- *    affiché sans réservation. L'offre suit alors son cours (caduque, prise en charge par la Société) sans conséquence.
+ *  · l'acceptation n'est JAMAIS refusée pour une raison qui relève de la Société (verdict [X].9 et [X].3) : sans SIREN
+ *    connu, l'acceptation est enregistrée sans présentation (« SIRET à trouver », trace pour la console) ; une fiche sans
+ *    nom ou sans e-mail n'empêche rien. Seule une autre occupation survenue entre-temps refuse, avec un message vrai, et
+ *    rien n'est écrit : jamais un « réservée » affiché sans réservation.
  *
  * Aucun e-mail ni aucune vérification auprès du client. Derrière `equipe.garde_demandes`. Les coordonnées du client ne
  * sortent ni dans un journal ni dans un message.
@@ -101,6 +108,7 @@ async function accepterOffre(
   apporteurId: string,
   maintenant: Date,
 ): Promise<ResultatClicGarde> {
+  let sansSiren = false;
   try {
     await avecRelanceSerialisation(() =>
       prisma.$transaction(async (tx) => {
@@ -142,19 +150,13 @@ async function accepterOffre(
         });
         if (n.count !== 1) throw new RefusClic("apres_heure");
 
-        await tx.teamMemberSuivi.create({
-          data: {
-            demandeId,
-            memberId: d.memberId,
-            apporteurId,
-            geste: "joint",
-            gesteAt: maintenant,
-          },
-        });
+        // Aucun geste « joint » : l'acceptation vaut échange, elle n'affirme pas que l'apporteur a joint le client.
 
-        // L'acceptation vaut déclaration : sans réservation possible, rien n'est écrit (la transaction est annulée).
-        if (!d.siren) throw new RefusClic("non_reservable");
-        if (!d.presentationId && !(await reserver(tx, d, apporteurId, maintenant))) {
+        // L'acceptation vaut déclaration. Sans SIREN, elle est enregistrée telle quelle : la Société cherche le SIRET,
+        // la présentation naîtra à l'identification (la réservation comptera depuis l'acceptation, `rappelPersonneAt`).
+        sansSiren = !d.siren;
+        if (d.siren && !d.presentationId && !(await reserver(tx, d, apporteurId, maintenant))) {
+          // Autre occupation apparue entre-temps : la transaction est annulée, rien n'est écrit.
           throw new RefusClic("non_reservable");
         }
       }, OPTIONS_SERIALIZABLE),
@@ -167,6 +169,8 @@ async function accepterOffre(
     throw err;
   }
   await trace(demandeId, apporteurId, "demande.offre_acceptee", {});
+  // Tâche pour la console : la demande est dans « Prise par l'apporteur, traitée par la Société » ; la Société trouve le SIRET.
+  if (sansSiren) await trace(demandeId, apporteurId, "demande.siret_a_trouver", {});
   return { ok: true, deja: false };
 }
 
@@ -205,13 +209,13 @@ async function reserver(
     where: { id: d.submissionId },
     select: { companyName: true, contactName: true, contactEmail: true, contactPhone: true },
   });
+  // Une fiche incomplète (nom ou e-mail absent) ne bloque pas l'acceptation : elle n'est pas du fait de l'apporteur.
   const nom = s?.contactName ? decryptPii(s.contactName).trim() : "";
   const email = s?.contactEmail ? decryptPii(s.contactEmail).trim() : "";
-  const denomination = (s?.companyName ?? "").trim();
-  // Fiche client incomplète : la réservation ne peut pas naître, l'acceptation est refusée sans conséquence.
-  if (!s || !nom || !EMAIL.test(email) || !denomination) return false;
+  const denomination = (s?.companyName ?? "").trim() || "Entreprise à identifier";
 
-  const recueAt = d.creeAt; // la réception, jamais l'heure du clic (finReservation se recalcule depuis `recueAt`).
+  // Réception : sert au rang et à l'exception « rendez-vous entre réception et acceptation » ([X].4 al. 2).
+  const recueAt = d.creeAt;
   const c = await tx.presentationEntreprise.create({
     data: {
       apporteurId,
@@ -220,8 +224,8 @@ async function reserver(
       denomination: denomination.slice(0, 250),
       personneNom: encryptPii(nom),
       personneEmail: encryptPii(email),
-      personneEmailHash: hashEmailForLookup(email) || null,
-      personneTelephone: s.contactPhone ? encryptPii(decryptPii(s.contactPhone).trim()) : null,
+      personneEmailHash: EMAIL.test(email) ? hashEmailForLookup(email) || null : null,
+      personneTelephone: s?.contactPhone ? encryptPii(decryptPii(s.contactPhone).trim()) : null,
       recueAt,
       note: "Offre acceptée par l'apporteur",
     },
@@ -242,7 +246,8 @@ async function reserver(
       data: {
         presentationId: c.id,
         regle: "rendez_vous",
-        reserveeJusquAt: finReservation(recueAt),
+        // Avenant [X].4 : la réservation court depuis l'ACCEPTATION, pas depuis la réception.
+        reserveeJusquAt: finReservation(maintenant),
       },
     });
   }

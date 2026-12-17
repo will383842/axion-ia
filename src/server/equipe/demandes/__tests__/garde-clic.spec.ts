@@ -77,7 +77,16 @@ vi.mock("@/lib/prisma", () => {
   return {
     prisma: {
       ...tx,
-      $transaction: async (f: (t: typeof tx) => Promise<unknown>) => f(tx),
+      // T1 : une vraie transaction ANNULE ses écritures sur exception (sinon « rien n'est écrit » ne prouve rien).
+      $transaction: async (f: (t: typeof tx) => Promise<unknown>) => {
+        const avant = etat.ecritures.length;
+        try {
+          return await f(tx);
+        } catch (e) {
+          etat.ecritures.length = avant;
+          throw e;
+        }
+      },
       teamMemberEvent: { create: async () => ({}) },
     },
   };
@@ -126,18 +135,33 @@ beforeEach(() => {
 });
 
 describe("« Je prends cette demande » (acceptation de l'offre)", () => {
-  it("avant l'heure limite : note l'acceptation, le geste, et vaut déclaration : RÉSERVE 60 jours depuis la réception", async () => {
-    const r = await enregistrerClicGarde(entree(new Date("2026-12-16T10:00:00.000Z")));
+  it("avant l'heure limite : note l'acceptation et vaut déclaration : RÉSERVE 60 jours depuis l'ACCEPTATION ; AUCUN geste « joint »", async () => {
+    const clic = new Date("2026-12-16T10:00:00.000Z");
+    const r = await enregistrerClicGarde(entree(clic));
     expect(r).toEqual({ ok: true, deja: false });
     const tables = etat.ecritures.map((e) => e.table);
-    expect(tables).toEqual(["demande", "suivi", "presentation", "reservation", "demande"]);
-    expect(etat.ecritures[0]!.data).toMatchObject({ rappelPersonneIssue: "acceptee" });
-    expect(etat.ecritures[1]!.data).toMatchObject({ geste: "joint" });
-    const pres = etat.ecritures[2]!.data;
-    expect(pres).toMatchObject({ statut: "reservee", recueAt: RECUE });
-    expect((etat.ecritures[3]!.data.reserveeJusquAt as Date).getTime()).toBe(
+    // Avenant [X].3 : l'acceptation vaut échange, elle n'écrit aucun geste « joint » (ni aucun suivi).
+    expect(tables).toEqual(["demande", "presentation", "reservation", "demande"]);
+    expect(etat.ecritures.some((e) => e.table === "suivi")).toBe(false);
+    expect(etat.ecritures[0]!.data).toMatchObject({
+      rappelPersonneAt: clic,
+      rappelPersonneIssue: "acceptee",
+    });
+    // La réception reste sur la présentation (rang) ; la réservation court depuis l'acceptation (avenant [X].4).
+    expect(etat.ecritures[1]!.data).toMatchObject({ statut: "reservee", recueAt: RECUE });
+    expect((etat.ecritures[2]!.data.reserveeJusquAt as Date).getTime()).toBe(
+      clic.getTime() + 60 * 86_400_000,
+    );
+    expect((etat.ecritures[2]!.data.reserveeJusquAt as Date).getTime()).not.toBe(
       RECUE.getTime() + 60 * 86_400_000,
     );
+  });
+
+  it("un clic tardif dans la journée ne raccourcit pas la réservation : elle part de l'acceptation, jamais de la réception", async () => {
+    const clic = new Date("2026-12-16T16:30:00.000Z");
+    await enregistrerClicGarde(entree(clic));
+    const res = etat.ecritures.find((e) => e.table === "reservation")!;
+    expect((res.data.reserveeJusquAt as Date).getTime()).toBe(clic.getTime() + 60 * 86_400_000);
   });
 
   it("à l'heure limite pile ou après : REFUSÉ, rien n'est écrit, même sans passage de reprise", async () => {
@@ -182,24 +206,45 @@ describe("« Je prends cette demande » (acceptation de l'offre)", () => {
       raison: "non_reservable",
       message: MESSAGE_NON_RESERVABLE,
     });
-    expect(etat.ecritures.filter((e) => e.table === "presentation")).toHaveLength(0);
+    // T1 : la transaction est annulée, y compris l'écriture de l'acceptation elle-même : ZÉRO écriture.
+    expect(etat.ecritures).toHaveLength(0);
     expect(JSON.stringify(r)).not.toContain("autre");
   });
 
-  it("fiche client incomplète (e-mail invalide ou nom absent) : refusé sans conséquence, jamais un « réservée » sans réservation", async () => {
+  it("fiche client incomplète (e-mail invalide ou nom absent) : l'acceptation n'est PAS refusée, la réservation naît", async () => {
     for (const fiche of [{ contactEmail: "pas-un-email" }, { contactName: "" }]) {
+      etat.ecritures = [];
       etat.fiche = { ...etat.fiche, ...fiche };
       const r = await enregistrerClicGarde(entree(new Date("2026-12-16T10:00:00.000Z")));
-      expect(r).toMatchObject({ ok: false, raison: "non_reservable" });
-      expect(etat.ecritures.filter((e) => e.table === "presentation")).toHaveLength(0);
+      expect(r).toEqual({ ok: true, deja: false });
+      expect(etat.ecritures.filter((e) => e.table === "presentation")).toHaveLength(1);
+      expect(etat.ecritures.filter((e) => e.table === "reservation")).toHaveLength(1);
     }
   });
 
-  it("sans SIREN : l'acceptation ne peut pas créer de réservation, elle est refusée", async () => {
+  it("sans SIREN : l'acceptation est ENREGISTRÉE (SIRET à trouver), sans présentation ni réservation, jamais refusée", async () => {
     etat.ligne = base({ siren: null });
     const r = await enregistrerClicGarde(entree(new Date("2026-12-16T10:00:00.000Z")));
-    expect(r).toMatchObject({ ok: false, raison: "non_reservable" });
-    expect(etat.ecritures.filter((e) => e.table === "presentation")).toHaveLength(0);
+    expect(r).toEqual({ ok: true, deja: false });
+    expect(etat.ecritures.map((e) => e.table)).toEqual(["demande"]);
+    expect(etat.ecritures[0]!.data).toMatchObject({ rappelPersonneIssue: "acceptee" });
+    expect(
+      etat.ecritures.some((e) => e.table === "presentation" || e.table === "reservation"),
+    ).toBe(false);
+  });
+
+  it("la transaction annule vraiment : une erreur après l'écriture de l'acceptation ne laisse AUCUNE écriture (T1)", async () => {
+    etat.fiche = new Proxy(
+      {},
+      {
+        get() {
+          throw new Error("panne");
+        },
+      },
+    ) as Record<string, unknown>;
+    const r = await enregistrerClicGarde(entree(new Date("2026-12-16T10:00:00.000Z")));
+    expect(r).toMatchObject({ ok: false });
+    expect(etat.ecritures).toHaveLength(0);
   });
 
   it("interrupteur éteint : aucun effet", async () => {

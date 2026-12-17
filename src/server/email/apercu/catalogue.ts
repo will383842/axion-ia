@@ -714,7 +714,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "garde-collaborateur-reprise": {
     categorie: "recrutement",
     quand:
-      "Fin d'une offre non acceptée : Axion-IA.com s'en occupe, sans autre conséquence — non émis par le passage actuel, rien ne part",
+      "Fin d'une offre non acceptée : Axion-IA.com s'en occupe, prise en charge de la règle commune de l'article 3.5, pas une pénalité — non émis par le passage actuel, rien ne part",
     destinataire: "le collaborateur concerné",
     // Le scan de `catalogue.spec.ts` voit le nom dans `envois.ts` (liste des gabarits) : même convention que ci-dessus.
     source: "features/apporteurs-reseau/envois.ts",
@@ -722,7 +722,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "garde-collaborateur-creneau": {
     categorie: "recrutement",
     quand:
-      "Plus émis depuis le 17/12/2026 (décision : offre de priorité, aucun contrôle envers le client, aucun blocage) — gabarit conservé, rien ne part",
+      "Plus émis depuis le 17/12/2026 (décision : offre de priorité, aucun contrôle envers le client, aucune sanction) — gabarit conservé, rien ne part",
     destinataire: "le collaborateur concerné",
     // Le scan de `catalogue.spec.ts` voit le nom dans `envois.ts` (liste des gabarits) : même convention que ci-dessus.
     source: "features/apporteurs-reseau/envois.ts",
@@ -730,7 +730,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "garde-collaborateur-derogation": {
     categorie: "recrutement",
     quand:
-      "Plus émis depuis le 17/12/2026 (décision : offre de priorité, aucun contrôle envers le client, aucun blocage) — gabarit conservé, rien ne part",
+      "Plus émis depuis le 17/12/2026 (décision : offre de priorité, aucun contrôle envers le client, aucune sanction) — gabarit conservé, rien ne part",
     destinataire: "le collaborateur concerné",
     // Le scan de `catalogue.spec.ts` voit le nom dans `envois.ts` (liste des gabarits) : même convention que ci-dessus.
     source: "features/apporteurs-reseau/envois.ts",
@@ -738,7 +738,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "garde-collaborateur-annulee": {
     categorie: "recrutement",
     quand:
-      "Plus émis depuis le 17/12/2026 (décision : offre de priorité, aucun contrôle envers le client, aucun blocage) — gabarit conservé, rien ne part",
+      "Plus émis depuis le 17/12/2026 (décision : offre de priorité, aucun contrôle envers le client, aucune sanction) — gabarit conservé, rien ne part",
     destinataire: "le collaborateur concerné",
     // Le scan de `catalogue.spec.ts` voit le nom dans `envois.ts` (liste des gabarits) : même convention que ci-dessus.
     source: "features/apporteurs-reseau/envois.ts",
@@ -746,7 +746,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "garde-client-temoin": {
     categorie: "recrutement",
     quand:
-      "Plus émis depuis le 17/12/2026 (décision : offre de priorité, aucun contrôle envers le client, aucun blocage) — gabarit conservé, rien ne part",
+      "Plus émis depuis le 17/12/2026 (décision : offre de priorité, aucun contrôle envers le client, aucune sanction) — gabarit conservé, rien ne part",
     destinataire: "le client",
     // Le scan de `catalogue.spec.ts` voit le nom dans `envois.ts` (liste des gabarits) : même convention que ci-dessus.
     source: null,
@@ -754,7 +754,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "garde-client-message": {
     categorie: "recrutement",
     quand:
-      "Plus émis depuis le 17/12/2026 (décision : offre de priorité, aucun contrôle envers le client, aucun blocage) — gabarit conservé, rien ne part",
+      "Plus émis depuis le 17/12/2026 (décision : offre de priorité, aucun contrôle envers le client, aucune sanction) — gabarit conservé, rien ne part",
     destinataire: "le client",
     // Le scan de `catalogue.spec.ts` voit le nom dans `envois.ts` (liste des gabarits) : même convention que ci-dessus.
     source: null,

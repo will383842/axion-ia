@@ -95,6 +95,9 @@ function CarteDemande({
             jeton={contexte.mode === "apporteur" ? contexte.jeton : null}
             demandeId={d.id}
             telephone={d.telephone}
+            contactNom={d.contactNom}
+            email={d.email}
+            rappelSouhaite={d.rappelSouhaite}
           />
         </Carte>
       </li>
