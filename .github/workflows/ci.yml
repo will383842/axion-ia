@@ -2001,6 +2001,48 @@ jobs:
           fi
           echo "BUILD_ID présent :"
           cat .next/BUILD_ID
+      # 🔵 O3 (2026-12-16) — GARDE JSON-LD : une PR ne réduit ni le JSON-LD ni les liens internes d'un
+      # gabarit. Mesure le HTML rendu par CE build (pages témoins : scripts/seo/temoins-gabarits.json)
+      # et le compare à la référence lue sur `main` (jamais celle de la PR : elle ne peut pas s'auto-
+      # absoudre). NON BLOQUANTE pendant 7 jours (`continue-on-error`) ; l'étiquette `seo-reduction-voulue`,
+      # posée par un humain, la rend avertissement seul. Une tranche seulement, la 2 (la plus légère ; la mesure est la même).
+      - name: Garde JSON-LD et liens (O3, non bloquante 7 jours)
+        if: ${{ matrix.tranche == 2 && github.event_name == 'pull_request' }}
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          DATABASE_URL: "postgresql://axion_ia_e2e:ci_password_dummy@localhost:5432/axion_ia_e2e?schema=public"
+          DIRECT_URL: "postgresql://axion_ia_e2e:ci_password_dummy@localhost:5432/axion_ia_e2e?schema=public"
+          REDIS_URL: "redis://localhost:6379"
+          SEO_REDUCTION_VOULUE: ${{ contains(github.event.pull_request.labels.*.name, 'seo-reduction-voulue') && 'true' || 'false' }}
+        run: |
+          # `setsid` + `kill -- -PID` : tuer `pnpm` seul laisse `next start` vivant pendant Playwright.
+          PORT=3002 setsid pnpm start > "$RUNNER_TEMP/serveur-garde-jsonld.log" 2>&1 &
+          SERVEUR=$!
+          trap 'kill -- -$SERVEUR 2>/dev/null || true' EXIT
+          for i in $(seq 1 90); do
+            curl -fs -o /dev/null http://localhost:3002/fr && break
+            sleep 2
+          done
+          pnpm exec tsx scripts/seo/garde-jsonld.ts mesurer http://localhost:3002 "$RUNNER_TEMP/jsonld-pr.json"
+          git fetch --no-tags --depth=1 origin main:refs/remotes/origin/main 2>/dev/null || true
+          if git cat-file -e origin/main:scripts/seo/reference-gabarits.json 2>/dev/null; then
+            git show origin/main:scripts/seo/reference-gabarits.json > "$RUNNER_TEMP/jsonld-reference.json"
+            pnpm exec tsx scripts/seo/garde-jsonld.ts comparer "$RUNNER_TEMP/jsonld-reference.json" "$RUNNER_TEMP/jsonld-pr.json"
+          else
+            echo "::notice::Pas de scripts/seo/reference-gabarits.json sur main : amorçage. La mesure est publiée en artefact ; un humain la commite pour armer la garde."
+          fi
+          cp "$RUNNER_TEMP/jsonld-pr.json" ./jsonld-mesure.json
+      - name: Mesure JSON-LD (artefact d'amorçage)
+        if: ${{ !cancelled() && matrix.tranche == 2 && github.event_name == 'pull_request' }}
+        # Non bloquante comme la garde : un envoi refusé (relance du job) ne rougit pas Gate B.
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: jsonld-mesure
+          path: jsonld-mesure.json
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Playwright suite
         id: suite
         # 🔑 Les identifiants sont ceux que `prisma/seed.ts` crée réellement
