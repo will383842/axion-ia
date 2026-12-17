@@ -9,6 +9,7 @@ const etat = vi.hoisted(() => ({
   reprises: [] as unknown[],
   crees: [] as Array<Record<string, unknown>>,
   blocages: [] as Array<Record<string, unknown>>,
+  demandes: [] as Array<{ id: string; creeAt: Date }>,
   alertes: [] as Array<Record<string, unknown>>,
 }));
 
@@ -78,26 +79,53 @@ vi.mock("@/lib/prisma", () => ({
         return a.data;
       }),
     },
+    // Le faux APPLIQUE le `where` du code (apporteur, levée, SIREN ou empreinte, début, fin) : retirer un filtre
+    // de `blocage-declaration.ts` fait rougir les tests ci-dessous. Les lignes naissent par le vrai `creerBlocage`.
     apporteurBlocageDeclaration: {
-      findFirst: vi.fn(
+      create: vi.fn(async (a: { data: Record<string, unknown> }) => {
+        const ligne = { id: `B${etat.blocages.length + 1}`, leveAt: null, ...a.data };
+        etat.blocages.push(ligne);
+        return ligne;
+      }),
+      updateMany: vi.fn(
+        async (a: { where: { demandeId: string }; data: Record<string, unknown> }) => {
+          const b = etat.blocages.find(
+            (x) => x.demandeId === a.where.demandeId && x.leveAt === null,
+          );
+          if (!b) return { count: 0 };
+          Object.assign(b, a.data);
+          return { count: 1 };
+        },
+      ),
+      findMany: vi.fn(
         async (a: {
           where: {
             apporteurId: string;
-            siren: string;
+            OR: Array<{ siren?: string; empreinteEmail?: string }>;
             leveAt: null;
             debutAt: { lte: Date };
             finAt: { gte: Date };
           };
         }) =>
-          etat.blocages.find(
+          etat.blocages.filter(
             (b) =>
               b.apporteurId === a.where.apporteurId &&
-              b.siren === a.where.siren &&
-              b.leveAt === null &&
+              a.where.OR.some(
+                (c) =>
+                  (c.siren !== undefined && b.siren === c.siren) ||
+                  (c.empreinteEmail !== undefined && b.empreinteEmail === c.empreinteEmail),
+              ) &&
+              (a.where.leveAt === null ? b.leveAt === null : true) &&
               (b.debutAt as Date) <= a.where.debutAt.lte &&
               (b.finAt as Date) >= a.where.finAt.gte,
-          ) ?? null,
+          ),
       ),
+    },
+    teamMemberDemande: {
+      findUnique: vi.fn(async (a: { where: { id: string } }) => {
+        const d = etat.demandes.find((x) => x.id === a.where.id);
+        return d ? { creeAt: d.creeAt } : null;
+      }),
     },
     presentationReservation: { findMany: vi.fn(async () => []) },
     apporteurAvenant: { findMany: vi.fn(async () => []) },
@@ -109,6 +137,9 @@ vi.mock("@/lib/prisma", () => ({
     },
   },
 }));
+
+import { creerBlocage, leverBlocage } from "@/server/equipe/demandes/garde-repository";
+import { prisma } from "@/lib/prisma";
 
 import { passerReseauApporteurs } from "../passage-quotidien";
 
@@ -143,16 +174,22 @@ const fac = (o: Record<string, unknown>) => ({
   client: { siren: "123456782" },
   ...o,
 });
-const blocage = (o: Record<string, unknown> = {}) => ({
-  id: "B1",
-  apporteurId: "APP1",
-  siren: "123456782",
-  motif: "sans_clic",
-  debutAt: new Date("2026-08-10T00:00:00Z"),
-  finAt: new Date("2026-10-24T00:00:00Z"),
-  leveAt: null,
-  ...o,
-});
+// Fixture : la ligne telle que le vrai `creerBlocage` l'écrit (même colonnes), jamais un objet inventé à la main.
+const poser = async (o: Record<string, unknown> = {}) => {
+  const r = await creerBlocage(
+    {
+      apporteurId: "APP1",
+      siren: "123456782",
+      demandeId: `DEM${etat.blocages.length + 1}`,
+      motif: "sans_clic",
+      debutAt: new Date("2026-08-10T00:00:00Z"),
+      finAt: new Date("2026-10-24T00:00:00Z"),
+      ...o,
+    } as never,
+    prisma as never,
+  );
+  expect(r).toEqual({ ok: true, cree: true });
+};
 
 beforeEach(() => {
   etat.presentations = [protegee];
@@ -163,6 +200,7 @@ beforeEach(() => {
   etat.reprises = [];
   etat.crees = [];
   etat.blocages = [];
+  etat.demandes = [];
   etat.alertes = [];
 });
 
@@ -176,7 +214,7 @@ describe("argent : blocage de déclaration (régime garde)", () => {
   });
 
   it("reprise puis commande pendant le blocage : 0 commission et 1 alerte", async () => {
-    etat.blocages = [blocage()];
+    await poser();
     const bilan = await passerReseauApporteurs(MAINTENANT);
     expect(etat.crees).toEqual([]);
     expect(bilan.commissionsCreees).toBe(0);
@@ -188,7 +226,7 @@ describe("argent : blocage de déclaration (régime garde)", () => {
   });
 
   it("pendant le blocage : pas de part de parrain non plus (pas de commission, pas de part)", async () => {
-    etat.blocages = [blocage()];
+    await poser();
     etat.presentations = [
       {
         ...protegee,
@@ -205,33 +243,44 @@ describe("argent : blocage de déclaration (régime garde)", () => {
   });
 
   it("commande APRÈS fin_at et déclaration régulière : commission normale", async () => {
-    etat.blocages = [blocage({ finAt: new Date("2026-08-15T00:00:00Z") })];
+    await poser({ finAt: new Date("2026-08-15T00:00:00Z") });
     await passerReseauApporteurs(MAINTENANT);
     expect(etat.crees).toHaveLength(1);
     expect(alertesBlocage()).toHaveLength(0);
   });
 
   it("commande passée AVANT le début du blocage : commission normale", async () => {
-    etat.blocages = [blocage({ debutAt: new Date("2026-09-20T00:00:00Z") })];
+    await poser({ debutAt: new Date("2026-09-20T00:00:00Z") });
     await passerReseauApporteurs(MAINTENANT);
     expect(etat.crees).toHaveLength(1);
   });
 
   it("dérogation (blocage levé) : commission normale", async () => {
-    etat.blocages = [blocage({ leveAt: new Date("2026-09-15T00:00:00Z") })];
+    await poser({ demandeId: "DEROG" });
+    // Dérogation par le vrai `leverBlocage` : la ligne reste, `leve_at` est posé.
+    expect(
+      await leverBlocage(
+        "DEROG",
+        "adm-1",
+        "dérogation accordée par Will",
+        MAINTENANT,
+        prisma as never,
+      ),
+    ).toBe(true);
     await passerReseauApporteurs(MAINTENANT);
     expect(etat.crees).toHaveLength(1);
     expect(alertesBlocage()).toHaveLength(0);
   });
 
   it("fausse déclaration : 0 commission", async () => {
-    etat.blocages = [blocage({ motif: "fausse_declaration" })];
+    await poser({ motif: "fausse_declaration" });
     await passerReseauApporteurs(MAINTENANT);
     expect(etat.crees).toEqual([]);
   });
 
   it("blocage d'un AUTRE apporteur ou d'une autre entreprise : rien ne change", async () => {
-    etat.blocages = [blocage({ apporteurId: "APP2" }), blocage({ siren: "999999999" })];
+    await poser({ apporteurId: "APP2" });
+    await poser({ siren: "999999999" });
     await passerReseauApporteurs(MAINTENANT);
     expect(etat.crees).toHaveLength(1);
   });
@@ -244,11 +293,81 @@ describe("argent : blocage de déclaration (régime garde)", () => {
   });
 
   it("deux apporteurs sur le même SIREN : l'alerte « deux apporteurs » reste celle d'avant", async () => {
-    etat.blocages = [blocage()];
+    await poser();
     etat.commissions = [{ factureId: "F", apporteurId: "APP2", parrainage: false }];
     await passerReseauApporteurs(MAINTENANT);
     expect(etat.crees).toEqual([]);
     // La garde vient APRÈS ce contrôle : pas d'alerte de blocage en plus.
     expect(alertesBlocage()).toHaveLength(0);
+  });
+
+  it("présentation née AVANT la demande qui a posé le blocage : l'apporteur tenait l'entreprise, commission normale", async () => {
+    await poser({ demandeId: "DEM-A" });
+    // La demande est reçue le 05/08 ; la présentation (01/08) lui est antérieure.
+    etat.demandes = [{ id: "DEM-A", creeAt: new Date("2026-08-05T00:00:00Z") }];
+    await passerReseauApporteurs(MAINTENANT);
+    expect(etat.crees).toHaveLength(1);
+    expect(alertesBlocage()).toHaveLength(0);
+  });
+
+  it("présentation née APRÈS la réception de la demande (déclaration pendant la garde, sans clic) : bloquée", async () => {
+    await poser({ demandeId: "DEM-A" });
+    etat.demandes = [{ id: "DEM-A", creeAt: new Date("2026-07-30T00:00:00Z") }];
+    await passerReseauApporteurs(MAINTENANT);
+    expect(etat.crees).toEqual([]);
+    expect(alertesBlocage()).toHaveLength(1);
+  });
+
+  it("blocage posé SANS SIREN (empreinte d'e-mail) : la commande du même contact ne donne rien", async () => {
+    await poser({ siren: null, empreinteEmail: "EMPREINTE-C" });
+    etat.presentations = [{ ...protegee, personneEmailHash: "EMPREINTE-C" }];
+    await passerReseauApporteurs(MAINTENANT);
+    expect(etat.crees).toEqual([]);
+    expect(alertesBlocage()).toHaveLength(1);
+  });
+
+  it("blocage sans SIREN d'un AUTRE contact : rien ne change", async () => {
+    await poser({ siren: null, empreinteEmail: "EMPREINTE-C" });
+    etat.presentations = [{ ...protegee, personneEmailHash: "AUTRE" }];
+    await passerReseauApporteurs(MAINTENANT);
+    expect(etat.crees).toHaveLength(1);
+  });
+
+  it("commission DÉJÀ créée avant un blocage : rien n'est repris, et l'alerte ne dit pas « aucune commission créée »", async () => {
+    await poser();
+    etat.commissions = [{ factureId: "F", apporteurId: "APP1", parrainage: false }];
+    await passerReseauApporteurs(MAINTENANT);
+    expect(etat.crees).toEqual([]);
+    expect(alertesBlocage()).toHaveLength(0);
+    const a = etat.alertes.filter((x) => x.code === "apporteur_commission_existante_bloquee");
+    expect(a).toHaveLength(1);
+    expect(String(a[0]!.message)).toContain("porte déjà une commission");
+  });
+
+  it("grille inconnue ET blocage : une seule alerte (le blocage), pas deux alertes contradictoires", async () => {
+    await poser();
+    etat.presentations = [
+      { ...protegee, apporteur: { ...protegee.apporteur, signatureApporteur: null } },
+    ];
+    await passerReseauApporteurs(MAINTENANT);
+    expect(etat.crees).toEqual([]);
+    expect(etat.alertes.filter((x) => x.code === "apporteur_grille_inconnue")).toHaveLength(0);
+    expect(alertesBlocage()).toHaveLength(1);
+  });
+
+  it("grille inconnue SANS blocage : l'alerte « grille inconnue » part toujours", async () => {
+    etat.presentations = [
+      { ...protegee, apporteur: { ...protegee.apporteur, signatureApporteur: null } },
+    ];
+    await passerReseauApporteurs(MAINTENANT);
+    expect(etat.alertes.filter((x) => x.code === "apporteur_grille_inconnue")).toHaveLength(1);
+  });
+
+  it("deux passages de suite : aucune commission et une seule alerte (même jobId)", async () => {
+    await poser();
+    await passerReseauApporteurs(MAINTENANT);
+    await passerReseauApporteurs(MAINTENANT);
+    expect(etat.crees).toEqual([]);
+    expect(new Set(alertesBlocage().map((a) => a.jobId)).size).toBe(1);
   });
 });

@@ -201,7 +201,12 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
 
   // Régime « garde » (plan § 7) : pas d'affectation pendant un blocage actif. La dérogation du super
   // administrateur lève le blocage ; il n'y a pas d'autre voie.
-  const bloque = await messageSiBloque(e.apporteurId, siren, maintenant);
+  const bloque = await messageSiBloque(
+    e.apporteurId,
+    siren,
+    maintenant,
+    hashEmailForLookup((e.personneEmail ?? "").trim()) || null,
+  );
   if (bloque) return refus(bloque);
 
   const collaborateur = await collaborateurAffectable(e.apporteurId, maintenant);

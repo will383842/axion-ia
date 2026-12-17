@@ -32,8 +32,8 @@ import { SITE_URL } from "@/lib/site-url";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
 import { envoyerEmailApporteurGarde } from "./emails-garde";
-import { occupeeParUnAutre } from "./garde-occupation";
-import { jourParis, libelleDate, libelleLimite } from "./garde-libelles";
+import { occupeeParLuiMeme, occupeeParUnAutre } from "./garde-occupation";
+import { jourParis, libelleDate, libelleLimite, premierJourDeclarable } from "./garde-libelles";
 import {
   REGIME_GARDE,
   apporteurIndisponibleLe,
@@ -463,6 +463,7 @@ async function passerEcheances(maintenant: Date, db: Db, dep: DependancesGardes)
       siren: true,
       gardeJusquAt: true,
       promesseClientAt: true,
+      creeAt: true,
     },
     orderBy: { gardeJusquAt: "asc" },
     take: LOT,
@@ -502,13 +503,22 @@ async function passerEcheances(maintenant: Date, db: Db, dep: DependancesGardes)
           empreinte = s?.contactEmailHash ?? null;
         }
         // Doublon : l'apporteur tient déjà cette entreprise par une autre demande. Pas de blocage contre lui.
-        const tientDeja = await gardeOuReservationEnCours(db, {
-          apporteurId: l.apporteurId,
-          siren: l.siren,
-          empreinteEmail: empreinte,
-          saufId: l.id,
-          maintenant: limite,
-        });
+        // Ou par une PRÉSENTATION qu'il a déclarée lui-même (réservée ou protégée à la réception) : il tenait l'entreprise.
+        const tientDeja =
+          (await gardeOuReservationEnCours(db, {
+            apporteurId: l.apporteurId,
+            siren: l.siren,
+            empreinteEmail: empreinte,
+            saufId: l.id,
+            maintenant: limite,
+          })) ||
+          (await occupeeParLuiMeme(db, {
+            apporteurId: l.apporteurId,
+            siren: l.siren,
+            empreinteEmail: empreinte,
+            recuAt: l.creeAt,
+            maintenant: limite,
+          }));
         // Sans SIREN ni empreinte, aucun blocage n'est possible : la demande reste « à appeler par nous ».
         if (!tientDeja && (l.siren || empreinte)) {
           await creerBlocage(
@@ -544,7 +554,7 @@ async function passerEcheances(maintenant: Date, db: Db, dep: DependancesGardes)
           destinataire: id.email,
           entreprise: id.entreprise,
           limite: libelleLimite(limite, limite),
-          declarableDes: libelleDate(fin),
+          declarableDes: libelleDate(premierJourDeclarable(fin)),
         };
         // Aucune colonne pour réserver cet e-mail (pas de migration) : on réessaie ici, 3 fois, tant que la mise en
         // file est « indisponible ». Un job déjà en file garde son jobId fixe.

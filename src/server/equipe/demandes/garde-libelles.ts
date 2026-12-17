@@ -43,3 +43,12 @@ export function libelleDate(d: Date): string {
     year: "numeric",
   }).format(d);
 }
+
+/**
+ * Premier instant où l'entreprise redevient déclarable : l'instant qui suit `fin_at` (23:59:59.999 du dernier jour,
+ * heure de Paris), donc minuit du jour suivant. Jamais « fin + 24 h » : le jour du changement d'heure en compte 23 ou 25.
+ * Source unique du message de refus (« Déclarable à partir du JJ/MM ») ET de l'e-mail de reprise.
+ */
+export function premierJourDeclarable(fin: Date): Date {
+  return new Date(fin.getTime() + 1);
+}
