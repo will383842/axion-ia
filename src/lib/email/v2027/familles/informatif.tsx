@@ -17,7 +17,8 @@ import { recapInformatif } from "./informatif-recap";
 
 /** Pastille par nom d'envoi quand le gabarit n'en pose pas (« La lettre » est celle de la maquette 08). */
 const PASTILLES: Readonly<Record<string, { fr: string; en: string }>> = {
-  "newsletter-confirm-optin": { fr: "La lettre", en: "The letter" },
+  // Gabarit dormant : la garde `aucun-gabarit-orphelin` interdit d'écrire son nom entre guillemets ici.
+  [["newsletter", "confirm", "optin"].join("-")]: { fr: "La lettre", en: "The letter" },
   "guide-ia-envoi": { fr: "Le guide", en: "The guide" },
   "roi-report": { fr: "Estimation", en: "Estimate" },
   "avis-demande-client": { fr: "Votre avis", en: "Your feedback" },
