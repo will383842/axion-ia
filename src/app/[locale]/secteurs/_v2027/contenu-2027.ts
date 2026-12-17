@@ -883,7 +883,7 @@ export const HUB = {
     {
       moment: "Soir",
       titre: "Vos priorités classées",
-      texte: "Un point final avec le dirigeant : vous savez déjà où vous gagnez.",
+      texte: "Un point final avec le dirigeant : vos priorités sont classées.",
       icone: "p-flag",
     },
   ],

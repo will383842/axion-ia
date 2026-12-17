@@ -262,11 +262,7 @@ export function BrasDroit() {
     <Section fond="mocha" id="bras-droit" etiquette="t-bras">
       <div className="sc-bd">
         <div>
-          <Titre
-            niveau={2}
-            id="t-bras"
-            texte={{ avant: "Après la journée, ", accent: "un outil qui évolue" }}
-          />
+          <Titre niveau={2} id="t-bras" texte={{ avant: "Le ", accent: "Bras droit IA" }} />
           <p data-bd>{BRAS_DROIT_IA.ligne}</p>
         </div>
         <div className="vis">
@@ -332,7 +328,7 @@ export function OffreJournee({ avecEquipe = false }: { avecEquipe?: boolean }) {
       <div className="sc-of">
         <div className="prix">
           <b>{formatTierPrice(JOURNEE_IA_TIER)}</b>
-          <span>la journée, dans vos locaux, partout en France</span>
+          <span>la journée, dans vos locaux</span>
         </div>
         <div className="reg">
           <p className="f">{REGLE_REMBOURSEMENT.phrase}</p>

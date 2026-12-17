@@ -83,7 +83,11 @@ export function CorpsSecteur2027({ slug }: { slug: string }) {
             id="t-t"
             texte={{ avant: "Ce que l’IA prépare chez ", accent: "vous" }}
           />
-          <ul className="sc-tk q5 sc-car" aria-label="Tâches préparées par l’IA pour ce secteur">
+          <ul
+            tabIndex={0}
+            className="sc-tk q5 sc-car"
+            aria-label="Tâches préparées par l’IA pour ce secteur"
+          >
             {s.taches.map((t, i) => (
               <CarteTache
                 key={t.titre}
@@ -101,7 +105,12 @@ export function CorpsSecteur2027({ slug }: { slug: string }) {
           </div>
         </Section>
 
-        <Section fond="sable" id="avant-apres" etiquette="t-ap">
+        <Section fond="sable" id="vos-mots" etiquette="t-l">
+          <Titre niveau={2} id="t-l" texte={{ avant: "Vos mots, ", accent: "pas du jargon" }} />
+          <Lexique mots={s.lexique} />
+        </Section>
+
+        <Section id="avant-apres" etiquette="t-ap">
           <Titre
             niveau={2}
             id="t-ap"
@@ -110,13 +119,8 @@ export function CorpsSecteur2027({ slug }: { slug: string }) {
           <AvantApres avant={s.avant} apres={s.apres} />
         </Section>
 
-        <Section id="vos-mots" etiquette="t-l">
-          <Titre niveau={2} id="t-l" texte={{ avant: "Vos mots, ", accent: "pas du jargon" }} />
-          <Lexique mots={s.lexique} />
-        </Section>
-
-        <BrasDroit />
         <OffreJournee avecEquipe />
+        <BrasDroit />
 
         <Section fond="mocha" id="faq" etiquette="t-f">
           <Titre niveau={2} id="t-f" texte={{ avant: "Vos ", accent: "questions" }} />

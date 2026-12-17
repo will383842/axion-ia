@@ -148,7 +148,7 @@ export function CorpsHub2027() {
 
         <Section fond="sable" id="taches" etiquette="t-t">
           <Titre niveau={2} id="t-t" texte={{ avant: "L’IA prépare, ", accent: "vous validez" }} />
-          <ul className="sc-tk q4 sc-car" aria-label="Exemples de tâches par secteur">
+          <ul tabIndex={0} className="sc-tk q4 sc-car" aria-label="Exemples de tâches par secteur">
             {HUB.exemples.map((e) => {
               const s = secteurParSlug(e.slug);
               const t = s?.taches[e.index];

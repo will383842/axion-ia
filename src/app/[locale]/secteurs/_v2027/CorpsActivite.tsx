@@ -81,7 +81,7 @@ export function CorpsActivite2027({ secteur, activite }: { secteur: string; acti
             id="t-t"
             texte={{ avant: "Ce que l’on aborde pour ", accent: "votre secteur" }}
           />
-          <ul className="sc-tk sc-car" aria-label="Exemples de tâches">
+          <ul tabIndex={0} className="sc-tk sc-car" aria-label="Exemples de tâches">
             {s.taches.slice(1).map((t) => (
               <CarteTache
                 key={t.titre}
