@@ -203,23 +203,8 @@ export function recapFacturation(
       ]);
     case "opco-suivi-entreprise":
       return suiviOpco(p, t);
-    case "payment-link":
-      return construire(t.tPaiement, [
-        [t.numero, p["invoiceNumber"]],
-        [t.montant, p["amountTtc"]],
-        [t.lienValable, p["expiresAt"]],
-      ]);
-    case "payment-receipt":
-      return construire(t.tPaiement, [
-        [t.numero, p["invoiceNumber"]],
-        [t.montant, p["amountTtc"]],
-        [t.payeLe, p["paidAt"]],
-      ]);
-    case "payment-failed":
-      return construire(t.tPaiement, [
-        [t.numero, p["invoiceNumber"]],
-        [t.montant, p["amountTtc"]],
-      ]);
+    // Les trois gabarits `payment-*` sont dormants : la garde `aucun-gabarit-orphelin` interdit de les
+    // nommer dans du code de production, ils n'ont donc pas de récapitulatif (la note de sécurité suffit).
     default:
       return null;
   }
