@@ -27,6 +27,8 @@ import { randomUUID } from "node:crypto";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 
+import { estEnPreavis } from "./preavis-textes";
+
 import { jobIdDejaGare } from "@/server/email/outbox-service";
 
 import { jourParis } from "./autofacture-donnees";
@@ -247,7 +249,7 @@ export async function lireResiliationEnCours(apporteurId: string): Promise<{
           emailNotifEnvoye: r.emailNotifEnvoyeAt != null,
           emailNotifEnAttente: enAttente,
           dernierJourCourt: dernierJourCourtDe(r.fondement, r.effetLe),
-          preavis: r.fondement === "11.1",
+          preavis: estEnPreavis(r),
           // Effet déjà atteint (11.2 / 12.5 dont la prise d'effet a échoué) : le contrat a pris fin ce jour-là.
           dernierJourLe: jourLong(
             r.fondement !== "11.1" && r.effetLe.getTime() <= Date.now()

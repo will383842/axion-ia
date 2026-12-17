@@ -22,7 +22,27 @@ export function phraseFinDeContrat(dernierJourCourt: string, preavis: boolean): 
 
 export const PHRASE_ESPACE_OUVERT = "L'espace reste ouvert jusqu'à cette date.";
 
+/** Même calcul que `dernierJourDuContrat` (resiliation.ts) : jour de Paris de l'effet moins un, à midi UTC. Pur. */
+function dernierJourDuContratPur(effetLe: Date): Date {
+  const j = effetLe.toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
+  const [a, m, d] = j.split("-").map(Number);
+  return new Date(Date.UTC(a!, m! - 1, d! - 1, 12));
+}
+
 /** Le dernier jour du contrat : la veille de la prise d'effet (effet à 00 h de Paris). Pur. */
 export function dernierJourCourtDepuisEffet(effetLe: Date): string {
-  return jourCourtParis(new Date(effetLe.getTime() - 60_000));
+  return jourCourtParis(dernierJourDuContratPur(effetLe));
+}
+
+/** Vrai seulement pour une résiliation 11.1 notifiée, pas encore prise d'effet, dont l'effet est à venir. */
+export function estEnPreavis(
+  r: { fondement: string; executeeAt: Date | null; effetLe: Date } | null | undefined,
+  maintenant: Date = new Date(),
+): boolean {
+  return (
+    !!r &&
+    r.fondement === "11.1" &&
+    r.executeeAt == null &&
+    r.effetLe.getTime() > maintenant.getTime()
+  );
 }

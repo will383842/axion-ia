@@ -9,23 +9,11 @@ export {
   PHRASE_ESPACE_OUVERT,
   PREAVIS_JOURS_AFFICHE,
   dernierJourCourtDepuisEffet,
+  estEnPreavis,
   jourCourtParis,
   phraseFinDeContrat,
 } from "./preavis-textes";
-import { dernierJourCourtDepuisEffet } from "./preavis-textes";
-
-/** Vrai seulement pour une résiliation 11.1 notifiée, pas encore prise d'effet, dont l'effet est à venir. */
-export function estEnPreavis(
-  r: { fondement: string; executeeAt: Date | null; effetLe: Date } | null | undefined,
-  maintenant: Date = new Date(),
-): boolean {
-  return (
-    !!r &&
-    r.fondement === "11.1" &&
-    r.executeeAt == null &&
-    r.effetLe.getTime() > maintenant.getTime()
-  );
-}
+import { dernierJourCourtDepuisEffet, estEnPreavis } from "./preavis-textes";
 
 /** Les apporteurs de la liste qui sont en préavis, avec leur dernier jour (JJ/MM/AAAA). Jamais d'exception. */
 export async function lirePreavisDesApporteurs(

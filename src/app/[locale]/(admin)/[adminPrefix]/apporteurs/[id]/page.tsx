@@ -339,7 +339,8 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   const principale = actionPrincipale(d.statut, ficheHref);
   const nomComplet = `${d.prenom} ${d.nom}`.trim();
   // IMP-24 : « En préavis » (11.1) dans l'en-tête et le bandeau « Fin du contrat ». Lecture seule.
-  const finEnCours = d.statut === "signe" ? await lireResiliationEnCours(d.id) : null;
+  const finEnCours =
+    d.statut === "signe" ? await lireResiliationEnCours(d.id).catch(() => null) : null;
   const enPreavis = finEnCours?.preavis === true;
   const statutAffiche = enPreavis
     ? { libelle: LIBELLE_EN_PREAVIS, ton: "warning" as const }
