@@ -701,6 +701,23 @@ export async function notifierResiliation(e: {
   });
   if (!cree) return { ok: false, message: "Une résiliation est déjà notifiée pour cet apporteur." };
 
+  // D9 (page provisoire) : une DÉMISSION retire tout de suite la page provisoire (pas la définitive, qui suit la règle
+  // du préavis : retrait à la prise d'effet). Jamais bloquant : la résiliation est actée.
+  if (e.initiative === "apporteur") {
+    try {
+      const provisoire = await prisma.teamMember.findUnique({
+        where: { apporteurReseauId: e.apporteurId },
+        select: { provisoireEnLigneAt: true },
+      });
+      if (provisoire?.provisoireEnLigneAt) {
+        const { retirerPageEtCouperLesDemandes } = await import("./page-provisoire-retrait");
+        await retirerPageEtCouperLesDemandes(e.apporteurId, e.adminId, "demission", maintenant);
+      }
+    } catch (err) {
+      signalerErreurReseau("résiliation : retrait de la page provisoire", err);
+    }
+  }
+
   // Le résultat est gardé : la fiche ne doit JAMAIS laisser croire que l'apporteur est prévenu
   // quand l'e-mail n'est pas parti (adresse vide, relais en panne, adresse bloquée).
   const envoiNotif = await envoyerEmailNotification(

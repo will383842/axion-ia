@@ -5,7 +5,20 @@
  */
 import { NextResponse } from "next/server";
 import type { PrismaClient } from "../../../../prisma/generated/client";
+import { estTableAbsente } from "../interrupteur";
 import { construireDossier, type RedisLecture } from "./dossier";
+import { lireCumuls } from "./depense/cumuls";
+import { enDollars, type Cumuls, type Grille } from "./depense/decider";
+import { grilleAnthropic } from "./depense/grille";
+import { reserver } from "./depense/reserver";
+import { solder } from "./depense/solder";
+import {
+  COMPTES_DEPENSE,
+  MARGE_TOUR_USD,
+  MODES_DEPENSE,
+  plafondsEquipe,
+  type PlafondsEquipe,
+} from "./plafonds";
 import { resumerDossier } from "./dossier-resume";
 import { jetonAttendu, jetonValide } from "./jeton";
 import { enregistrerRapport, estModeEquipe } from "./rapport";
@@ -15,6 +28,11 @@ export interface DepsRoute {
   prisma: PrismaClient;
   redis?: RedisLecture | undefined;
   jeton?: string | undefined;
+  /** Tests : horloge et grille de prix injectées (défaut : maintenant, grille d'anthropic.ts). */
+  maintenant?: Date | undefined;
+  grille?: Grille | undefined;
+  /** Tests : plafonds injectés (défaut : variables d'environnement ; `null` = absents, refus). */
+  plafonds?: PlafondsEquipe | null | undefined;
 }
 
 const SANS_CACHE = { "Cache-Control": "no-store" };
@@ -59,12 +77,138 @@ export async function traiterVerrou(req: Request, d: DepsRoute): Promise<NextRes
     !(ETATS_VERROU as readonly unknown[]).includes(etat)
   )
     return json({ erreur: "corps invalide : {semaine, mode, etat}" }, 400);
+  // L6 : les cumuls ne sont rendus QUE pour `"depense_v": 1` (valeur exacte), que seul le workflow
+  // de L7 enverra. L'ancien workflow ne reçoit pas `cumul_mois_usd` et échoue donc toujours FERMÉ.
+  // Lus AVANT de poser le verrou : table absente ⇒ 503, aucun verrou posé, aucune dépense.
+  let cumuls: Cumuls | null = null;
+  if (b?.["depense_v"] === 1 && etat === "pris") {
+    try {
+      cumuls = await lireCumuls(
+        d.prisma,
+        { semaine, mode, runId: texteBorne(b["run_id"], 40) },
+        d.maintenant,
+      );
+    } catch (err) {
+      if (estTableAbsente(err)) return json({ erreur: "table_absente" }, 503);
+      throw err;
+    }
+  }
   const r = await poserVerrou(d.prisma.contentGenConfig, {
     semaine,
     mode,
     etat: etat as EtatVerrou,
   });
-  return r.ok ? json({ ok: true, etat: r.etat }) : json({ ok: false, message: r.message }, 409);
+  if (!r.ok) return json({ ok: false, message: r.message }, 409);
+  if (!cumuls) return json({ ok: true, etat: r.etat });
+  const pf = d.plafonds === undefined ? plafondsEquipe() : d.plafonds;
+  // Plafonds absents : rien de restant (échec fermé ; la réservation refusera de toute façon).
+  const restant = pf
+    ? Math.max(
+        0,
+        Math.min(
+          pf.jour - enDollars(cumuls.jour),
+          pf.semaine - enDollars(cumuls.semaine),
+          pf.mois - enDollars(cumuls.mois),
+        ),
+      )
+    : 0;
+  return json({
+    ok: true,
+    etat: r.etat,
+    cumul_jour_usd: enDollars(cumuls.jour),
+    cumul_semaine_usd: enDollars(cumuls.semaine),
+    cumul_mois_usd: enDollars(cumuls.mois),
+    restant_usd: Math.round(restant * 10_000) / 10_000,
+  });
+}
+
+const texteBorne = (v: unknown, max: number): string | null =>
+  typeof v === "string" && v.length > 0 && v.length <= max ? v : null;
+
+const RE_CLE_IDEM = /^[A-Za-z0-9._:-]{1,120}$/;
+const RE_ID = /^[A-Za-z0-9_-]{1,40}$/;
+
+/** POST /depense : `{action:"reserver"}` (AVANT le CLI) puis `{action:"solder"}` (après, `if: always()`). */
+export async function traiterDepense(req: Request, d: DepsRoute): Promise<NextResponse> {
+  if (!autorise(req, d)) return introuvable();
+  const b = await corps(req);
+  if (!b) return json({ erreur: "corps invalide" }, 400);
+  try {
+    if (b["action"] === "reserver") {
+      const { semaine, mode, compte, demande_usd: demande } = b;
+      const cleIdem = b["cle_idem"];
+      if (
+        typeof semaine !== "string" ||
+        !RE_SEMAINE.test(semaine) ||
+        !(MODES_DEPENSE as readonly unknown[]).includes(mode) ||
+        !(COMPTES_DEPENSE as readonly unknown[]).includes(compte) ||
+        typeof cleIdem !== "string" ||
+        !RE_CLE_IDEM.test(cleIdem) ||
+        typeof demande !== "number" ||
+        !Number.isFinite(demande) ||
+        demande < 0 ||
+        (compte !== "forfait" && demande === 0) ||
+        (compte === "forfait" && mode !== "routine") ||
+        (compte !== "forfait" && texteBorne(b["run_id"], 40) === null) ||
+        (b["run_id"] !== undefined && texteBorne(b["run_id"], 40) === null)
+      )
+        return json(
+          {
+            erreur:
+              "corps invalide : {action:'reserver', semaine, mode, compte, demande_usd, cle_idem}",
+          },
+          400,
+        );
+      const r = await reserver(d.prisma, {
+        cleIdem,
+        semaine,
+        mode: mode as string,
+        compte: compte as string,
+        demandeUsd: demande,
+        runId: texteBorne(b["run_id"], 40),
+        ...(d.maintenant ? { maintenant: d.maintenant } : {}),
+        ...(d.plafonds !== undefined ? { plafonds: d.plafonds } : {}),
+      });
+      // L7 : le budget du CLI (`--max-budget-usd`) est calculé ICI, accordé − marge d'un tour, pour que
+      // le workflow public ne porte aucun montant de plus. `null` pour le forfait (aucun CLI payé).
+      if (r.ok)
+        return json({
+          ok: true,
+          id: r.id,
+          accorde_usd: r.accordeUsd,
+          budget_cli_usd:
+            compte === "forfait"
+              ? null
+              : Math.max(0, Math.round((r.accordeUsd - MARGE_TOUR_USD) * 100) / 100),
+          rejoue: r.rejoue,
+        });
+      return json({ ok: false, refus: r.refus }, r.refus === "entree_invalide" ? 400 : 409);
+    }
+    if (b["action"] === "solder") {
+      const id = b["id"];
+      if (typeof id !== "string" || !RE_ID.test(id))
+        return json({ erreur: "corps invalide : {action:'solder', id, total_cost_usd}" }, 400);
+      const r = await solder(
+        d.prisma,
+        { id, sortie: b, ...(d.maintenant ? { maintenant: d.maintenant } : {}) },
+        async () => d.grille ?? grilleAnthropic(),
+      );
+      if (r.ok)
+        return json({
+          ok: true,
+          cout_compte_usd: r.coutUsd,
+          depassement: r.depassement,
+          alerte: r.alerte,
+          rejoue: r.rejoue,
+        });
+      return json({ ok: false, refus: r.refus }, 409);
+    }
+    return json({ erreur: "action invalide (reserver | solder)" }, 400);
+  } catch (err) {
+    // Table pas encore migrée (fenêtre de mise en ligne) : le runner échoue FERMÉ, jamais un 500.
+    if (estTableAbsente(err)) return json({ erreur: "table_absente" }, 503);
+    throw err;
+  }
 }
 
 export async function traiterRapport(req: Request, d: DepsRoute): Promise<NextResponse> {

@@ -107,7 +107,7 @@ describe("le matcher du proxy n'exclut jamais une route localisée", () => {
       // Le PDF racine du catalogue est hors ligne depuis le 2026-10-14 (mention
       // Qualiopi) : un PDF réellement servi tient sa place.
       "/imprimes/guide-ia-entreprise-2026-axion-ia.pdf",
-      "/logo-axion-ia.png",
+      "/logo-axion-ia-rectangle-clair.png",
       "/images/illustrations/x.webp",
       "/fonts/inter.woff2",
       "/file.svg",

@@ -43,6 +43,7 @@ import {
   GROUP_POLE_ORDER,
   type AdminNavItem,
   type AdminNavGroup,
+  type EntreesApporteursNav,
 } from "@/lib/admin-nav";
 import { navIcon } from "@/lib/admin-nav-icons";
 import { rechercheGlobaleAction, type GroupeResultats } from "@/server/actions/admin-recherche";
@@ -85,7 +86,18 @@ function headingFor(group: AdminNavGroup, subGroup?: AdminNavItem["subGroup"]): 
   return poleLabel ? `${groupLabel} · ${poleLabel}` : groupLabel;
 }
 
-export function AdminCommandPalette({ adminPrefix }: { adminPrefix: string }) {
+export function AdminCommandPalette({
+  adminPrefix,
+  apporteursV10,
+}: {
+  adminPrefix: string;
+  /**
+   * Lot IMP-17 : les entrées V10 du groupe Apporteurs, passées par le layout (même valeur que le
+   * rail). Absent = la palette d'avant. Présent : « À traiter » y figure, et les écrans sortis du
+   * rail gardent leur ligne (rattachés par `parent`).
+   */
+  apporteursV10?: EntreesApporteursNav | undefined;
+}) {
   const [open, setOpen] = useState(false);
   // Recherche « Données » (2026-08) : saisie contrôlée + résultats serveur.
   const [search, setSearch] = useState("");
@@ -99,14 +111,14 @@ export function AdminCommandPalette({ adminPrefix }: { adminPrefix: string }) {
   // Items dérivés du SSOT — mémoïsés (recalcul uniquement si adminPrefix change).
   const items = useMemo<PaletteItem[]>(
     () =>
-      buildAdminNav(adminPrefix)
+      buildAdminNav(adminPrefix, { apporteursV10 })
         // N3 résolus par breadcrumbs uniquement (jamais en sidebar) : on les
         // expose tout de même dans la palette pour ne perdre aucune route.
         .map((item) => ({
           ...item,
           groupLabel: headingFor(item.group, item.subGroup),
         })),
-    [adminPrefix],
+    [adminPrefix, apporteursV10],
   );
 
   // Raccourci global Cmd+K / Ctrl+K

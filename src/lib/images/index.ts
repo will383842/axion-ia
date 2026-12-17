@@ -54,7 +54,7 @@ export async function construireArbre(
   const geo = geometrie(format);
   const chemins = gabarit.photos(r.donnees as never);
   const [logoSrc, ...images] = await Promise.all([
-    chargerLogo("couleur"),
+    chargerLogo("sombre"),
     ...chemins.map((c) => chargerPhoto(c)),
   ]);
   const photos = Object.fromEntries(chemins.map((c, i) => [c, images[i]!]));

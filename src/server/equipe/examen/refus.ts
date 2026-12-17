@@ -17,7 +17,7 @@ import {
 } from "@/server/equipe/interrupteurs";
 
 export const MESSAGE_EXAMEN_NON_PRETE =
-  "La relecture automatique n'a pas rendu « prête » pour cette version de la page.";
+  "La page ne peut pas encore être mise en ligne : la relecture automatique ne l'a pas déclarée prête. Ouvrez la fiche, cliquez sur « Relancer l'examen », attendez le résultat, puis réessayez.";
 export const MESSAGE_FORCAGE_RESERVE = "Action réservée.";
 export const MOTIF_FORCAGE_MIN = 20;
 export const MOTIF_FORCAGE_MAX = 500;

@@ -16,11 +16,13 @@ import { notFound } from "next/navigation";
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { mesCommissionsActive } from "@/features/apporteurs-reseau/interrupteur-mes-commissions";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { lireStatsEspace } from "@/features/apporteurs-reseau/stats-espace-lecture";
 import { periodeDepuis } from "@/features/apporteurs-reseau/stats-espace";
 
 import { Coquille, EcranEtat } from "../Coquille";
 import { TEXTES } from "../textes";
+import { PageActiviteV10 } from "../_v10/PageActiviteV10";
 import { VueStats } from "../_vues/VueStats";
 
 export const dynamic = "force-dynamic";
@@ -53,6 +55,9 @@ export default async function StatsPage({
   }
   const dossier = await lireDossierOuAccueil(id, jeton);
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
+
+  if (espaceV10Pour(dossier.id))
+    return PageActiviteV10({ dossier, jeton, recherche: await searchParams });
 
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
   const periode = periodeDepuis((await searchParams).mois);

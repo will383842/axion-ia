@@ -82,7 +82,7 @@ function CarteDemande({
     <li id={`demande-${d.id}`}>
       <Carte>
         <h2 className="text-fg text-[22px] leading-tight font-extrabold">{entreprise}</h2>
-        <p className="text-fg-soft mt-1 text-[16px]">
+        <p className="text-fg-soft mt-1 text-[18px]">
           {D.recue(jourLong(d.creeAt), hhmm(d.creeAt))}
         </p>
         <BlocRappel d={d} etat={etat} maintenant={maintenant} />

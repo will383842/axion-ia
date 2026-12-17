@@ -5,10 +5,22 @@ const h = vi.hoisted(() => ({
   role: "super_admin" as string | null,
   ecrire: vi.fn(),
   autoriser: vi.fn(async () => ["cible-1"]),
+  revaliderDistant: vi.fn(async (_c: readonly string[]) => true),
+  provisoires: [] as Array<{
+    slug: string;
+    departmentCode: string | null;
+    citySlug: string | null;
+    afficherVille: boolean;
+  }>,
+}));
+
+vi.mock("@/lib/equipe/revalider-distant", () => ({
+  revaliderCheminsDepuisLeWorker: h.revaliderDistant,
 }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    teamMember: { findMany: async () => h.provisoires },
     adminUser: {
       findUnique: async ({ where }: { where: { email: string } }) =>
         where.email === "cible@exemple.test"
@@ -40,6 +52,8 @@ beforeEach(() => {
   h.role = "super_admin";
   h.ecrire.mockReset();
   h.autoriser.mockClear();
+  h.revaliderDistant.mockClear();
+  h.provisoires = [];
   sortie.length = 0;
 });
 
@@ -61,6 +75,38 @@ describe("commande interrupteur", () => {
         "equipe.llms_collaborateurs",
       ]),
     );
+  });
+  it("D6 : éteindre la page provisoire ou sa carte revalide la carte et chaque page provisoire", async () => {
+    h.provisoires = [
+      { slug: "carla-rhone", departmentCode: "69", citySlug: null, afficherVille: false },
+    ];
+    for (const cle of ["equipe.page_provisoire", "equipe.provisoire_sur_carte"]) {
+      h.revaliderDistant.mockClear();
+      expect(await run(cle, "eteindre", "--par", "a@exemple.test", "--appliquer")).toBe(0);
+      expect(h.revaliderDistant).toHaveBeenCalledTimes(1);
+      const chemins = h.revaliderDistant.mock.calls[0]![0];
+      expect(chemins).toEqual(
+        expect.arrayContaining([
+          "/fr/equipe",
+          "/fr/equipe/carla-rhone",
+          "/fr/implantations/auvergne-rhone-alpes/departement/69",
+        ]),
+      );
+    }
+    expect(sortie.join("\n")).toContain("1 page(s) provisoire(s) revalidées");
+  });
+  it("D6 : revalidation distante en échec : la commande le dit, sans échouer", async () => {
+    h.revaliderDistant.mockResolvedValueOnce(false);
+    expect(
+      await run("equipe.page_provisoire", "eteindre", "--par", "a@exemple.test", "--appliquer"),
+    ).toBe(0);
+    expect(sortie.join("\n")).toMatch(/échec.*sous 1 h/);
+  });
+  it("D6 : un autre interrupteur ne déclenche aucune revalidation distante", async () => {
+    expect(await run("equipe.rappels", "eteindre", "--par", "a@exemple.test", "--appliquer")).toBe(
+      0,
+    );
+    expect(h.revaliderDistant).not.toHaveBeenCalled();
   });
   it("clé inconnue → sortie 1", async () => {
     expect(await run("equipe.autre", "allumer", "--par", "a@exemple.test", "--appliquer")).toBe(1);

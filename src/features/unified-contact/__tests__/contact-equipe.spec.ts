@@ -211,7 +211,7 @@ describe("contact depuis la page d'un collaborateur", () => {
     );
     expect(r).toMatchObject({
       ok: true,
-      equipe: { prenom: "Marie", informe: false, avecCoordonnees: false, rappelSouhaite: true },
+      equipe: { prenom: "Marie", informe: false, avecCoordonnees: false, rappelSouhaite: false },
     });
     const d = h.submissionCreate.mock.calls[0]![0].data.details;
     expect(d.source).toBe("equipe:marie-lyon");

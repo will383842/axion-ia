@@ -39,7 +39,7 @@ import {
 } from "../quality/article-quality";
 import { checkDoctrine } from "../quality/doctrine-check";
 import { evaluateSoft404 } from "../quality/soft-404-gate";
-import { sanitizeContentGenHtml } from "../shared/html-sanitizer";
+import { sanitizeContentGenHtmlSansH1 } from "../shared/html-sanitizer";
 import { parseLlmJson } from "../shared/parse-llm-json";
 import {
   generateAvecRelance,
@@ -476,7 +476,7 @@ ${glossaryContext ? `\n${glossaryContext}` : ""}${consigneRedactionEquipe({ plan
     parsed = {
       ...parsed,
       title: mandatoryTitle,
-      bodyHtml: sanitizeContentGenHtml(parsed.bodyHtml ?? ""),
+      bodyHtml: sanitizeContentGenHtmlSansH1(parsed.bodyHtml ?? ""),
     };
     parsed = { ...parsed, bodyHtml: injectInternalLinks(parsed.bodyHtml, mandatoryTitle) };
     // 3b. CORRECTIF INTENT 2026-06-25 : les LLM (gpt-4o notamment) n'intègrent

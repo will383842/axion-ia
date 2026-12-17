@@ -18,14 +18,14 @@ export function OngletsSoulignes({
         {onglets.map((o) => (
           <li key={o.libelle} className="shrink-0 snap-start">
             {o.href === null ? (
-              <span className="text-fg-soft inline-flex min-h-[48px] items-center px-1 text-[17px] font-bold whitespace-nowrap opacity-60">
+              <span className="text-fg-soft inline-flex min-h-[48px] items-center px-1 text-[19px] font-bold whitespace-nowrap opacity-60">
                 {o.libelle}
               </span>
             ) : (
               <a
                 href={o.href}
                 aria-current={o.actif ? "page" : undefined}
-                className={`focus-visible:outline-terracotta -mb-px inline-flex min-h-[48px] items-center border-b-[3px] px-1 text-[17px] font-bold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid ${
+                className={`focus-visible:outline-terracotta -mb-px inline-flex min-h-[48px] items-center border-b-[3px] px-1 text-[19px] font-bold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid ${
                   o.actif
                     ? "border-terracotta text-terracotta-deep"
                     : "text-fg-soft hover:text-fg border-transparent"
