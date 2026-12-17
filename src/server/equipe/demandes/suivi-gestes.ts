@@ -85,7 +85,7 @@ async function tracer(
   memberId: string | null,
   action: string,
   actor: string,
-  details: Record<string, string | boolean>,
+  details: Record<string, string | boolean | number>,
 ) {
   // Pas de rattrapage : si le journal ne s'écrit pas, le geste échoue (une ligne par geste super administrateur).
   await prisma.teamMemberEvent.create({ data: { memberId, action, actor, details } });
