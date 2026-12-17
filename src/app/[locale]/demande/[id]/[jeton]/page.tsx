@@ -38,10 +38,10 @@ const boutonContour =
 
 function Message({ titre, texte }: { titre: string; texte: string }) {
   return (
-    <main className={carte} role="status">
+    <div className={carte} role="status">
       <h1 className={titreStyle}>{titre}</h1>
       <p className="mt-3">{texte}</p>
-    </main>
+    </div>
   );
 }
 
@@ -126,7 +126,7 @@ export default async function PageDemandeClient({ params, searchParams }: Props)
       );
     }
     return (
-      <main className={carte}>
+      <div className={carte}>
         <h1 className={titreStyle}>Vous n&apos;avez pas été appelé(e) ?</h1>
         <p className="mt-3">Dites-le-nous d&apos;un clic : nous vous rappelons.</p>
         <div className="mt-6">
@@ -137,7 +137,7 @@ export default async function PageDemandeClient({ params, searchParams }: Props)
             libelle="Je n'ai pas été appelé(e)"
           />
         </div>
-      </main>
+      </div>
     );
   }
 
@@ -148,7 +148,7 @@ export default async function PageDemandeClient({ params, searchParams }: Props)
     .map((code) => ({ code, l: libelleCreneau(code) }))
     .filter((t): t is { code: string; l: NonNullable<typeof t.l> } => t.l !== null);
   return (
-    <main className={carte}>
+    <div className={carte}>
       <h1 className={titreStyle}>Choisir quand être rappelé(e)</h1>
       <p className="mt-3">Un clic sur le moment qui vous convient.</p>
       <div className="mt-6 grid grid-cols-2 gap-3">
@@ -173,6 +173,6 @@ export default async function PageDemandeClient({ params, searchParams }: Props)
           contour
         />
       </div>
-    </main>
+    </div>
   );
 }

@@ -25,6 +25,7 @@ const EXCLUS: Readonly<Record<string, string>> = {
   portail: "portail stagiaire connecté (noindex)",
   "completer-ma-candidature": "lien personnel (noindex)",
   "vivier-opposition": "lien personnel (noindex)",
+  demande: "page signée du client pour sa demande (lien personnel, noindex)",
   "questionnaire-barometre-ia-2027": "questionnaire (noindex)",
   // Sitemaps techniques : ce ne sont pas des sections du site.
   index: "sitemap d'index",
