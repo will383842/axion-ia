@@ -65,7 +65,7 @@ export const EPINAY_SOUS_SENART_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Épinay-sous-Sénart ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Épinay-sous-Sénart, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Épinay-sous-Sénart, comme partout en France.",
     },
   ],
 };

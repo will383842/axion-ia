@@ -49,7 +49,7 @@ export const PLOERMEL_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Ploërmel et dans le centre Morbihan ?",
-      a: "Oui, Axion-IA.com intervient à Ploërmel et dans tout le centre Morbihan (Josselin, Malestroit, Guer, Mauron, La Trinité-Porhoët). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Ploërmel et dans tout le centre Morbihan (Josselin, Malestroit, Guer, Mauron, La Trinité-Porhoët). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les acteurs du tourisme intérieur à Ploërmel ?",

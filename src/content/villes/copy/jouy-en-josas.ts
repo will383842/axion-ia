@@ -49,7 +49,7 @@ export const JOUY_EN_JOSAS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Jouy-en-Josas et dans la vallée de la Bièvre ?",
-      a: "Oui. Nous intervenons à Jouy-en-Josas et dans toute la vallée de la Bièvre (Vélizy-Villacoublay, Versailles, Bièvres, Les Loges-en-Josas). Nous couvrons le sud-ouest des Yvelines, sur place ou à distance.",
+      a: "Oui. Nous intervenons à Jouy-en-Josas et dans toute la vallée de la Bièvre (Vélizy-Villacoublay, Versailles, Bièvres, Les Loges-en-Josas). Nous couvrons le sud-ouest des Yvelines, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les startups et PME proches d'HEC Paris ?",
@@ -65,7 +65,7 @@ export const JOUY_EN_JOSAS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Jouy-en-Josas ?",
-      a: "Nous intervenons sur place à Jouy-en-Josas, comme partout en France, ou à distance selon les phases de la mission.",
+      a: "Nous intervenons sur place à Jouy-en-Josas, comme partout en France selon les phases de la mission.",
     },
   ],
 };

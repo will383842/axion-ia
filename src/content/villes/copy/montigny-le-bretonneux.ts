@@ -242,7 +242,7 @@ export const MONTIGNY_LE_BRETONNEUX_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Montigny-le-Bretonneux ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Montigny-le-Bretonneux, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Montigny-le-Bretonneux, comme partout en France.",
     },
   ],
 };

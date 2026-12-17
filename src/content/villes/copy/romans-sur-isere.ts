@@ -8,13 +8,13 @@ import type { VilleCopy } from "./types";
 
 export const ROMANS_SUR_ISERE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com accompagne les TPE et PME de Romans-sur-Isère dans l'automatisation de leurs opérations. Sous-préfecture de la Drôme (33 464 habitants en 2023, environ 58 000 avec Bourg-de-Péage en unité urbaine), Romans est historiquement associée à la chaussure (Charles Jourdan, Stéphane Kélian, Robert Clergerie) et au cuir, complétés par l'agroalimentaire (ravioles), la métallurgie et le commerce. Nous livrons du code custom — sans no-code — adapté aux PME industrielles drômoises.",
+    "Axion-IA.com accompagne les entreprises de Romans-sur-Isère dans l'automatisation de leurs opérations. Sous-préfecture de la Drôme (33 464 habitants en 2023, environ 58 000 avec Bourg-de-Péage en unité urbaine), Romans est historiquement associée à la chaussure (Charles Jourdan, Stéphane Kélian, Robert Clergerie) et au cuir, complétés par l'agroalimentaire (ravioles), la métallurgie et le commerce. Nous livrons du code custom — sans no-code — adapté aux PME industrielles drômoises.",
   pitchEn:
-    "Axion-IA.com accompagne les TPE et PME de Romans-sur-Isère dans l'automatisation de leurs opérations. Sous-préfecture de la Drôme (33 464 habitants en 2023, environ 58 000 avec Bourg-de-Péage en unité urbaine), Romans est historiquement associée à la chaussure (Charles Jourdan, Stéphane Kélian, Robert Clergerie) et au cuir, complétés par l'agroalimentaire (ravioles), la métallurgie et le commerce. Nous livrons du code custom — sans no-code — adapté aux PME industrielles drômoises.",
+    "Axion-IA.com accompagne les entreprises de Romans-sur-Isère dans l'automatisation de leurs opérations. Sous-préfecture de la Drôme (33 464 habitants en 2023, environ 58 000 avec Bourg-de-Péage en unité urbaine), Romans est historiquement associée à la chaussure (Charles Jourdan, Stéphane Kélian, Robert Clergerie) et au cuir, complétés par l'agroalimentaire (ravioles), la métallurgie et le commerce. Nous livrons du code custom — sans no-code — adapté aux PME industrielles drômoises.",
   directAnswerFr:
-    "Axion-IA.com intervient à Romans-sur-Isère (Drôme, Auvergne-Rhône-Alpes) pour les TPE, PME et, en complément, les ETI de l'unité urbaine Romans–Bourg-de-Péage. Nous réalisons des audits IA (dès {{price:audit-flash|flat}}), des interventions ciblées (dès {{price:intervention-4h|flat}}) et des implémentations sur mesure pour la chaussure et le cuir, l'agroalimentaire (ravioles, salaisons), la métallurgie et le commerce. Nous intervenons sur place ou à distance, dans le respect strict du RGPD, avec remise du code applicatif au client.",
+    "Axion-IA.com intervient à Romans-sur-Isère (Drôme, Auvergne-Rhône-Alpes) pour les entreprises et, en complément, les ETI de l'unité urbaine Romans–Bourg-de-Péage. Nous réalisons des audits IA (dès {{price:audit-flash|flat}}), des interventions ciblées (dès {{price:intervention-4h|flat}}) et des implémentations sur mesure pour la chaussure et le cuir, l'agroalimentaire (ravioles, salaisons), la métallurgie et le commerce. Nous intervenons dans vos locaux, dans le respect strict du RGPD, avec remise du code applicatif au client.",
   directAnswerEn:
-    "Axion-IA.com intervient à Romans-sur-Isère (Drôme, Auvergne-Rhône-Alpes) pour les TPE, PME et, en complément, les ETI de l'unité urbaine Romans–Bourg-de-Péage. Nous réalisons des audits IA (dès {{price:audit-flash|flat}}), des interventions ciblées (dès {{price:intervention-4h|flat}}) et des implémentations sur mesure pour la chaussure et le cuir, l'agroalimentaire (ravioles, salaisons), la métallurgie et le commerce. Nous intervenons sur place ou à distance, dans le respect strict du RGPD, avec remise du code applicatif au client.",
+    "Axion-IA.com intervient à Romans-sur-Isère (Drôme, Auvergne-Rhône-Alpes) pour les entreprises et, en complément, les ETI de l'unité urbaine Romans–Bourg-de-Péage. Nous réalisons des audits IA (dès {{price:audit-flash|flat}}), des interventions ciblées (dès {{price:intervention-4h|flat}}) et des implémentations sur mesure pour la chaussure et le cuir, l'agroalimentaire (ravioles, salaisons), la métallurgie et le commerce. Nous intervenons dans vos locaux, dans le respect strict du RGPD, avec remise du code applicatif au client.",
   seoHook: "chaussure, cuir & agroalimentaire",
   ecosystemFr:
     "Romans-sur-Isère est le berceau historique de la chaussure française : Charles Jourdan, Stéphane Kélian, Robert Clergerie et plusieurs ateliers de tannerie ont structuré son économie. Le bassin s'est diversifié vers l'agroalimentaire (ravioles, salaisons), la métallurgie et le commerce. L'unité urbaine Romans–Bourg-de-Péage rassemble environ 58 000 habitants, dans la basse vallée du Rhône à 20 km de Valence.",
@@ -46,8 +46,8 @@ export const ROMANS_SUR_ISERE_COPY: VilleCopy = {
       en: "Implémentation IA sur mesure à Romans-sur-Isère pour les PME de la chaussure, du cuir et de l'agroalimentaire : intégration ERP, suivi production, prévision de la demande — dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
-      fr: "Coaching un-à-un d'un dirigeant de TPE-PME romanaise pour identifier les premiers chantiers IA réalistes — dès {{price:intervention-dirigeants|flat}}, sessions sur site ou visio.",
-      en: "Coaching un-à-un d'un dirigeant de TPE-PME romanaise pour identifier les premiers chantiers IA réalistes — dès {{price:intervention-dirigeants|flat}}, sessions sur site ou visio.",
+      fr: "Coaching un-à-un d'un dirigeant d'entreprises romanaise pour identifier les premiers chantiers IA réalistes — dès {{price:intervention-dirigeants|flat}}, sessions sur site ou visio.",
+      en: "Coaching un-à-un d'un dirigeant d'entreprises romanaise pour identifier les premiers chantiers IA réalistes — dès {{price:intervention-dirigeants|flat}}, sessions sur site ou visio.",
     },
   },
   services: {
@@ -238,7 +238,7 @@ export const ROMANS_SUR_ISERE_COPY: VilleCopy = {
     },
     {
       q: "Axion-IA.com intervient-elle dans les communes proches de Romans-sur-Isère ?",
-      a: "Oui. Nous intervenons à Bourg-de-Péage, Saint-Paul-lès-Romans, Mours-Saint-Eusèbe, Chatuzange-le-Goubet, Génissieux et dans l'ensemble de l'unité urbaine Romans–Bourg-de-Péage. Plus largement, nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui. Nous intervenons à Bourg-de-Péage, Saint-Paul-lès-Romans, Mours-Saint-Eusèbe, Chatuzange-le-Goubet, Génissieux et dans l'ensemble de l'unité urbaine Romans–Bourg-de-Péage. Plus largement, nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Comment Axion-IA.com garantit-elle le respect du RGPD lors d'une mission à Romans-sur-Isère ?",

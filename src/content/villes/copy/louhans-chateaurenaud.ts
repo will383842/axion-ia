@@ -49,7 +49,7 @@ export const LOUHANS_CHATEAURENAUD_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Louhans-Châteaurenaud et Bresse bourguignonne ?",
-      a: "Oui, Axion-IA.com intervient à Louhans-Châteaurenaud et toute la Bresse bourguignonne (Cuiseaux, Pierre-de-Bresse, Tournus). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Louhans-Châteaurenaud et toute la Bresse bourguignonne (Cuiseaux, Pierre-de-Bresse, Tournus). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les éleveurs volailles AOC Bresse ?",
@@ -65,7 +65,7 @@ export const LOUHANS_CHATEAURENAUD_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Louhans-Châteaurenaud ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Tarifs transparents.",
+      a: "Nous intervenons partout en France, dans vos locaux. Tarifs transparents.",
     },
   ],
 };

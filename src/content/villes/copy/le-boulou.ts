@@ -49,7 +49,7 @@ export const LE_BOULOU_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il au Boulou et dans le Vallespir frontalier ?",
-      a: "Oui, Axion-IA.com intervient au Boulou et dans tout le Vallespir frontalier (Céret, Le Perthus, Maureillas, Saint-Jean-Pla-de-Corts), sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient au Boulou et dans tout le Vallespir frontalier (Céret, Le Perthus, Maureillas, Saint-Jean-Pla-de-Corts), dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME transport et logistique transfrontalière ?",
@@ -65,7 +65,7 @@ export const LE_BOULOU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission au Boulou ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Missions sur site dans votre dépôt, établissement ou commerce. Visio possible.",
+      a: "Nous intervenons partout en France, dans vos locaux. Missions sur site dans votre dépôt, établissement ou commerce. Visio possible.",
     },
   ],
 };

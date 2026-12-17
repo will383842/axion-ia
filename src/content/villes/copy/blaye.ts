@@ -49,7 +49,7 @@ export const BLAYE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Blaye et dans le Blayais ?",
-      a: "Oui, Axion-IA.com intervient à Blaye et dans tout le Blayais (Bourg, Saint-André-de-Cubzac, Plassac). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Blaye et dans tout le Blayais (Bourg, Saint-André-de-Cubzac, Plassac). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Combien coûte un audit IA à Blaye  ?",
@@ -65,7 +65,7 @@ export const BLAYE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Blaye ?",
-      a: "Nos consultants interviennent dans vos locaux ou en visio. Nous intervenons partout en France, sur place ou à distance. Livrables documentés.",
+      a: "Nos consultants interviennent dans vos locaux ou en visio. Nous intervenons partout en France, dans vos locaux. Livrables documentés.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const WAVRIN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Wavrin et dans l'agglo lilloise sud ?",
-      a: "Oui, Axion-IA.com intervient a Wavrin et dans toute l'agglomeration lilloise sud-ouest (Haubourdin, Seclin, La Bassee). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Wavrin et dans toute l'agglomeration lilloise sud-ouest (Haubourdin, Seclin, La Bassee). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les logisticiens de Wavrin ?",

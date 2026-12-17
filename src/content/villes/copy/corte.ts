@@ -65,7 +65,7 @@ export const CORTE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Corte ?",
-      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nous intervenons partout en France, sur place ou à distance. Livrable actionnable.",
+      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nous intervenons partout en France, dans vos locaux. Livrable actionnable.",
     },
   ],
 };

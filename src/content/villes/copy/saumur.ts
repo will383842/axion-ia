@@ -226,7 +226,7 @@ export const SAUMUR_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saumur et Val de Loire ?",
-      a: "Oui, Axion-IA.com intervient à Saumur et tout le Val de Loire (Angers, Tours, Chinon, Bourgueil, Montsoreau). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saumur et tout le Val de Loire (Angers, Tours, Chinon, Bourgueil, Montsoreau). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les viticulteurs Saumur-Champigny ?",

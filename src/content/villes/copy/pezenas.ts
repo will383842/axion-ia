@@ -49,7 +49,7 @@ export const PEZENAS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Pézenas ?",
-      a: "Oui, Axion-IA.com intervient à Pézenas et dans tout le Piscénois (Roujan, Tourbes, Caux, Nizas). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Pézenas et dans tout le Piscénois (Roujan, Tourbes, Caux, Nizas). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Proposez-vous des audits IA pour les artisans d'art ?",

@@ -49,7 +49,7 @@ export const FOUESNANT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Fouesnant et en Cornouaille ?",
-      a: "Oui, Axion-IA.com intervient à Fouesnant et toute la Cornouaille (Quimper, Concarneau, Bénodet, Pont-l'Abbé, Pont-Aven). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Fouesnant et toute la Cornouaille (Quimper, Concarneau, Bénodet, Pont-l'Abbé, Pont-Aven). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les professionnels du tourisme à Fouesnant ?",

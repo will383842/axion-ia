@@ -49,7 +49,7 @@ export const PORDIC_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Pordic et littoral briochin ?",
-      a: "Oui, Axion-IA.com intervient à Pordic et tout le littoral briochin (Binic-Étables-sur-Mer, Plérin, Saint-Brieuc). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Pordic et tout le littoral briochin (Binic-Étables-sur-Mer, Plérin, Saint-Brieuc). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les TPE artisans BTP de Pordic ?",
@@ -65,7 +65,7 @@ export const PORDIC_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Pordic ?",
-      a: "Axion IA intervient partout en France, sur site ou à distance, y compris chez vous à Pordic.",
+      a: "Axion IA intervient partout en France, dans vos locaux, y compris chez vous à Pordic.",
     },
   ],
 };

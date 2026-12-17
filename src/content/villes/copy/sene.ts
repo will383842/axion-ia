@@ -49,7 +49,7 @@ export const SENE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Séné et dans le Golfe du Morbihan ?",
-      a: "Oui, Axion-IA.com intervient à Séné et dans tout le bassin du Golfe du Morbihan (Vannes, Arradon, Baden, Île-aux-Moines, Theix-Noyalo). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Séné et dans tout le bassin du Golfe du Morbihan (Vannes, Arradon, Baden, Île-aux-Moines, Theix-Noyalo). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les entreprises maritimes et ostréicoles à Séné ?",

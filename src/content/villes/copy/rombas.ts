@@ -49,7 +49,7 @@ export const ROMBAS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Rombas et Pays Orne-Moselle ?",
-      a: "Oui, Axion-IA.com intervient à Rombas et toute la Communauté de communes du Pays Orne-Moselle (Amnéville, Clouange, Moyeuvre-Grande, Pierrevillers). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Rombas et toute la Communauté de communes du Pays Orne-Moselle (Amnéville, Clouange, Moyeuvre-Grande, Pierrevillers). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les PME industrielles reconverties ?",
@@ -65,7 +65,7 @@ export const ROMBAS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Rombas ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Rombas, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Rombas, comme partout en France.",
     },
   ],
 };

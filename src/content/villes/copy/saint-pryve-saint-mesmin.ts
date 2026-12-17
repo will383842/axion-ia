@@ -65,7 +65,7 @@ export const SAINT_PRYVE_SAINT_MESMIN_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Saint-Pryvé-Saint-Mesmin ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

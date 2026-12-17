@@ -49,7 +49,7 @@ export const GOURNAY_SUR_MARNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Gournay-sur-Marne et dans l'est du Grand Paris ?",
-      a: "Oui, Axion-IA.com intervient à Gournay-sur-Marne et dans tout l'est du Grand Paris (Chelles, Noisy-le-Grand, Champs-sur-Marne, Neuilly-sur-Marne). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Gournay-sur-Marne et dans tout l'est du Grand Paris (Chelles, Noisy-le-Grand, Champs-sur-Marne, Neuilly-sur-Marne). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les commerces et restaurants des bords de Marne ?",
@@ -65,7 +65,7 @@ export const GOURNAY_SUR_MARNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Gournay-sur-Marne ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention dans vos locaux, atelier pratique avec vos équipes, livraison d'outils configurés. Sessions en visio également possibles.",
+      a: "Nous intervenons partout en France. Intervention dans vos locaux, atelier pratique avec vos équipes, livraison d'outils configurés. Sessions en visio également possibles.",
     },
   ],
 };

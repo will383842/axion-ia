@@ -49,7 +49,7 @@ export const SAINT_NICOLAS_DE_PORT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Nicolas-de-Port et au sud-est de Nancy ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Nicolas-de-Port et tout le sud-est de la Métropole du Grand Nancy (Varangéville, Dombasle-sur-Meurthe, Rosières-aux-Salines, Lunéville). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Nicolas-de-Port et tout le sud-est de la Métropole du Grand Nancy (Varangéville, Dombasle-sur-Meurthe, Rosières-aux-Salines, Lunéville). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les commerçants et restaurateurs de Saint-Nicolas-de-Port ?",
@@ -65,7 +65,7 @@ export const SAINT_NICOLAS_DE_PORT_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Saint-Nicolas-de-Port ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Missions sur site dans vos bureaux, commerces, restaurants ou cabinets libéraux.",
+      a: "Nous intervenons partout en France, dans vos locaux. Missions sur site dans vos bureaux, commerces, restaurants ou cabinets libéraux.",
     },
   ],
 };

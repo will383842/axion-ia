@@ -136,7 +136,7 @@ export const LE_HAVRE_ECONOMIC_DATA: VilleEconomicData = {
     },
     {
       nom: "Renault (usine Sandouville depuis 1964)",
-      secteur: "Automobile / véhicules utilitaires et premium",
+      secteur: "Automobile / véhicules utilitaires et",
       lienVille: "production",
       source: "https://fr.wikipedia.org/wiki/Usine_Renault_de_Sandouville",
       verifiedOn: "2026-05-18",
@@ -454,7 +454,7 @@ export const LE_HAVRE_ECONOMIC_DATA: VilleEconomicData = {
     },
     {
       nom: "Renault — Usine de Sandouville (depuis 1964)",
-      secteur: "Automobile / véhicules utilitaires et premium",
+      secteur: "Automobile / véhicules utilitaires et",
       typeImplantation: "usine_principale",
       source: "https://fr.wikipedia.org/wiki/Usine_Renault_de_Sandouville",
       verifiedOn: "2026-05-18",

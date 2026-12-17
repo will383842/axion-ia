@@ -49,7 +49,7 @@ export const LE_PELLERIN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il au Pellerin et dans l'estuaire nantais ?",
-      a: "Oui, Axion-IA.com intervient au Pellerin et dans toute la zone estuaire de Nantes Métropole (Bouaye, Saint-Jean-de-Boiseau, Couëron, Indre). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient au Pellerin et dans toute la zone estuaire de Nantes Métropole (Bouaye, Saint-Jean-de-Boiseau, Couëron, Indre). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une exploitation viticole au Pellerin ?",
@@ -65,7 +65,7 @@ export const LE_PELLERIN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission au Pellerin ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place au Pellerin, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place au Pellerin, comme partout en France.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const CHARVIEU_CHAVAGNEUX_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Charvieu-Chavagneux et aire lyonnaise est ?",
-      a: "Oui, Axion-IA.com intervient à Charvieu-Chavagneux et toute l'aire lyonnaise est (Pont-de-Chéruy, Tignieu-Jameyzieu, Janneyrias, Villette-d'Anthon). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Charvieu-Chavagneux et toute l'aire lyonnaise est (Pont-de-Chéruy, Tignieu-Jameyzieu, Janneyrias, Villette-d'Anthon). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles Nord-Isère ?",
@@ -65,7 +65,7 @@ export const CHARVIEU_CHAVAGNEUX_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention ?",
-      a: "Sur place ou à distance, selon votre besoin.",
+      a: "Dans vos locaux, selon votre besoin.",
     },
   ],
 };

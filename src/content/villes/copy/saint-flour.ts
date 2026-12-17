@@ -49,7 +49,7 @@ export const SAINT_FLOUR_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Flour et Cantal est ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Flour et tout le Cantal est (Neussargues, Massiac, Ruynes-en-Margeride). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Flour et tout le Cantal est (Neussargues, Massiac, Ruynes-en-Margeride). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les éleveurs Salers/Aubrac ?",
@@ -65,7 +65,7 @@ export const SAINT_FLOUR_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Flour ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Flour, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Flour, comme partout en France.",
     },
   ],
 };

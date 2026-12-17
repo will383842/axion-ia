@@ -26,7 +26,7 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_ETIENNE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Étienne compte 6 140 établissements actifs, un tissu industriel reconverti design/santé textile unique en France et le siège de Casino Guichard-Perrachon. Axion-IA.com y intervient sur site auprès des TPE, PME industrielles, ETI et grandes entreprises de la Loire — de la mécanique de précision aux industries créatives.",
+    "Saint-Étienne compte 6 140 établissements actifs, un tissu industriel reconverti design/santé textile unique en France et le siège de Casino Guichard-Perrachon. Axion-IA.com peut y intervenir sur site auprès des entreprises industrielles, ETI et grandes entreprises de la Loire — de la mécanique de précision aux industries créatives.",
   pitchEn:
     "Saint-Étienne hosts 6,140 active businesses, a reconverted design/medical-textile industrial fabric unique in France and the headquarters of Casino Guichard-Perrachon. Axion-IA.com operates on site with Loire micro-businesses, industrial SMEs, mid-caps and large enterprises — from precision mechanics to creative industries.",
 
@@ -48,15 +48,15 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
       en: "Individual AI coaching in Saint-Étienne: 1-to-1 support rooted in your Loire reality — manufacturing, design, medical textiles or distribution. Price on request.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI stéphanoises — site vitrine premium pour acteurs design (Cité du Design, UNESCO Creative City) et textile médical, espace client pour PME industrielles et distribution (Casino, Thuasne), dashboard métier connecté à votre ERP industriel ou GMAO. Architectes seniors, design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Saint-Étienne SMEs/mid-caps — premium showcase site for design players (Cité du Design, UNESCO Creative City) and medical textile firms, customer space for industrial SMEs and distribution (Casino, Thuasne), business dashboard connected to your industrial ERP or CMMS. Senior experts, Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI stéphanoises — site vitrine pour acteurs design et textile médical, espace client pour PME industrielles et distribution, dashboard métier connecté à votre ERP industriel ou GMAO. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Saint-Étienne SMEs/mid-caps — showcase site for design players (Cité du Design, UNESCO Creative City) and medical textile firms, customer space for industrial SMEs and distribution (Casino, Thuasne), business dashboard connected to your industrial ERP or CMMS. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Étienne (42) sur site, dans le bassin stéphanois et les communes de Saint-Étienne Métropole. Nous accompagnons les TPE, PME industrielles et de services, ETI et grandes entreprises de la Loire — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Secteurs prioritaires : industrie manufacturière, textile médical, design, distribution et services B2B. Aucun lock-in, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Saint-Étienne (42) dans vos locaux, dans le bassin stéphanois et les communes de Saint-Étienne Métropole. Nous accompagnons les entreprises industrielles et de services, ETI et grandes entreprises de la Loire — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Secteurs prioritaires : industrie manufacturière, textile médical, design, distribution et services B2B. Aucun lock-in, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is a senior AI experts consultancy that intervenes in Saint-Étienne (42) on site, across the Saint-Étienne basin and Saint-Étienne Métropole communes. We support Loire micro-businesses, industrial SMEs, mid-caps and large enterprises — costed diagnosis, demos on your real data, concrete action plan. Priority sectors: manufacturing, medical textiles, design, distribution and B2B services. No lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Saint-Étienne (42) at your premises, across the Saint-Étienne basin and Saint-Étienne Métropole communes. We support Loire micro-businesses, industrial SMEs, mid-caps and large enterprises — costed diagnosis, demos on your real data, concrete action plan. Priority sectors: manufacturing, medical textiles, design, distribution and B2B services. No lock-in, your teams stay in control.",
 
   seoHook: "design, mécanique & santé",
 
@@ -521,7 +521,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions stéphanoises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions stéphanoises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Qui maintient la solution après la mission ?",
@@ -1013,7 +1013,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
     },
     {
       q: "Pouvez-vous travailler avec des entreprises connectées à Mines Saint-Étienne ou au Labo Hubert Curien ?",
-      a: "Oui. Nos missions s'adressent aussi bien aux spin-offs et startups deep tech issues de Mines Saint-Étienne qu'aux industriels qui collaborent avec le Labo Hubert Curien (optique, vision par ordinateur, IA appliquée). Notre Audit sur place est conçu pour les structures early-stage.",
+      a: "Oui. Les missions s'adressent aussi bien aux spin-offs et startups deep tech issues de Mines Saint-Étienne qu'aux industriels qui collaborent avec le Labo Hubert Curien (optique, vision par ordinateur, IA appliquée). Notre Audit sur place est conçu pour les structures early-stage.",
     },
     {
       q: "En combien de temps pouvez-vous démarrer une mission à Saint-Étienne ?",

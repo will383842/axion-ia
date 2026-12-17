@@ -235,7 +235,7 @@ const VILLE_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous à Ozoir-la-Ferrière ?",
-      a: "Oui. Nous intervenons sur place à Ozoir-la-Ferrière, comme partout en France, ou à distance.",
+      a: "Oui. Nous intervenons sur place à Ozoir-la-Ferrière, comme partout en France.",
     },
     {
       q: "Quels secteurs locaux Axion-IA.com accompagne-t-il à Ozoir-la-Ferrière ?",

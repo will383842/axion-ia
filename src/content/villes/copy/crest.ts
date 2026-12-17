@@ -49,7 +49,7 @@ export const CREST_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Crest et vallée de la Drôme ?",
-      a: "Oui. Nous intervenons à Crest et dans toute la vallée de la Drôme (Aouste-sur-Sye, Saillans, Mirabel-et-Blacons, Die), sur place ou à distance.",
+      a: "Oui. Nous intervenons à Crest et dans toute la vallée de la Drôme (Aouste-sur-Sye, Saillans, Mirabel-et-Blacons, Die), dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les acteurs du tourisme patrimonial Tour de Crest ?",
@@ -65,7 +65,7 @@ export const CREST_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Crest ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Crest, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Crest, comme partout en France.",
     },
   ],
 };

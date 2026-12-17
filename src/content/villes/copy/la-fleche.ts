@@ -49,7 +49,7 @@ export const LA_FLECHE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à La Flèche et dans la vallée du Loir ?",
-      a: "Oui, Axion-IA.com intervient à La Flèche et dans toute la vallée du Loir sarthoise (Le Lude, Baugé, Durtal, Sablé-sur-Sarthe). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à La Flèche et dans toute la vallée du Loir sarthoise (Le Lude, Baugé, Durtal, Sablé-sur-Sarthe). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les acteurs du tourisme à La Flèche ?",

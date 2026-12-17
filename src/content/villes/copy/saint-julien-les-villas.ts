@@ -49,7 +49,7 @@ export const SAINT_JULIEN_LES_VILLAS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Julien-les-Villas et agglo Troyes ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Julien-les-Villas et toute l'agglomération Troyes Champagne Métropole. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Julien-les-Villas et toute l'agglomération Troyes Champagne Métropole. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Combien coûte un audit IA à Saint-Julien-les-Villas  ?",
@@ -65,7 +65,7 @@ export const SAINT_JULIEN_LES_VILLAS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Julien-les-Villas ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Julien-les-Villas, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Julien-les-Villas, comme partout en France.",
     },
   ],
 };

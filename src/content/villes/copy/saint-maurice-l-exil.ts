@@ -49,7 +49,7 @@ export const SAINT_MAURICE_L_EXIL_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Maurice-l'Exil et sud-Isère ?",
-      a: "Oui. Nous intervenons à Saint-Maurice-l'Exil et dans tout le sud-Isère et l'axe rhodanien : Roussillon limitrophe, Le Péage-de-Roussillon, Salaise-sur-Sanne et Vienne, comme partout en France, sur place ou à distance.",
+      a: "Oui. Nous intervenons à Saint-Maurice-l'Exil et dans tout le sud-Isère et l'axe rhodanien : Roussillon limitrophe, Le Péage-de-Roussillon, Salaise-sur-Sanne et Vienne, comme partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les industriels et sous-traitants du bassin rhodanien ?",
@@ -65,7 +65,7 @@ export const SAINT_MAURICE_L_EXIL_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Maurice-l'Exil ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Maurice-l'Exil, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Maurice-l'Exil, comme partout en France.",
     },
   ],
 };

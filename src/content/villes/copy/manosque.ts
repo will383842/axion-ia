@@ -230,7 +230,7 @@ export const MANOSQUE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Manosque et en Haute-Provence ?",
-      a: "Oui, Axion-IA.com intervient à Manosque et tout le bassin du pays de Forcalquier-Montagne de Lure (Volx, Sainte-Tulle, Gréoux-les-Bains). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Manosque et tout le bassin du pays de Forcalquier-Montagne de Lure (Volx, Sainte-Tulle, Gréoux-les-Bains). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les TPE du tourisme et de la cosmétique ?",
@@ -246,7 +246,7 @@ export const MANOSQUE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Manosque ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Vos interventions sont-elles conformes au RGPD ?",

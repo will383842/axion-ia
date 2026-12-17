@@ -49,7 +49,7 @@ export const THORIGNE_FOUILLARD_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Thorigné-Fouillard et nord-est Rennes ?",
-      a: "Oui, Axion-IA.com intervient à Thorigné-Fouillard et dans tout le nord-est de Rennes Métropole (Cesson-Sévigné, Acigné, Betton, Saint-Grégoire). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Thorigné-Fouillard et dans tout le nord-est de Rennes Métropole (Cesson-Sévigné, Acigné, Betton, Saint-Grégoire). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME de services du nord-est rennais ?",
@@ -65,7 +65,7 @@ export const THORIGNE_FOUILLARD_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Thorigné-Fouillard ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

@@ -11,9 +11,9 @@ export const HAZEBROUCK_COPY: VilleCopy = {
   pitchEn:
     "Hazebrouck (59, Nord) est une sous-préfecture de Flandre française d'environ 22 000 habitants, située à 35 km de Lille et Dunkerque, à 15 km de la frontière belge. Sa gare TGV (1h50 de Paris-Nord) en fait un nœud ferroviaire majeur du Nord-Pas-de-Calais. Tissu local : santé (Centre hospitalier), commerces de centre-ville, héritage textile reconverti en PME services. Axion-IA.com accompagne TPE artisans, commerçants et PME flamandes.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Hazebrouck (59) auprès des TPE et PME de Flandre française : artisans, commerçants, structures de santé (Centre hospitalier d'Hazebrouck), PME services et industries héritières du textile, exploitations agricoles flamandes. Nous intervenons partout en France, sur place ou à distance. Audit sur place {{price:audit-flash|flat}}, code custom, conformité RGPD intégrée.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Hazebrouck (59) auprès des TPE et PME de Flandre française : artisans, commerçants, structures de santé (Centre hospitalier d'Hazebrouck), PME services et industries héritières du textile, exploitations agricoles flamandes. Nous intervenons partout en France, dans vos locaux. Audit sur place {{price:audit-flash|flat}}, code custom, conformité RGPD intégrée.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Hazebrouck (59) auprès des TPE et PME de Flandre française : artisans, commerçants, structures de santé (Centre hospitalier d'Hazebrouck), PME services et industries héritières du textile, exploitations agricoles flamandes. Nous intervenons partout en France, sur place ou à distance. Audit sur place {{price:audit-flash|flat}}, code custom, conformité RGPD intégrée.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Hazebrouck (59) auprès des TPE et PME de Flandre française : artisans, commerçants, structures de santé (Centre hospitalier d'Hazebrouck), PME services et industries héritières du textile, exploitations agricoles flamandes. Nous intervenons partout en France, dans vos locaux. Audit sur place {{price:audit-flash|flat}}, code custom, conformité RGPD intégrée.",
   seoHook: "TPE & PME Flandre française",
   ecosystemFr:
     "Hazebrouck est le 7e nœud ferroviaire du Nord-Pas-de-Calais et capitale économique du Houtland flamand. Le tissu mêle héritage textile reconverti en PME services, secteur santé porté par le Centre hospitalier d'Hazebrouck, commerce de centre-ville autour de l'église Saint-Éloi (clocher de 1512), agriculture flamande et logistique liée à la gare. Axes A25 et A26 à 15-20 km, frontière belge à 15 km : zone d'influence transfrontalière.",
@@ -228,7 +228,7 @@ export const HAZEBROUCK_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Hazebrouck ?",
-      a: "Oui, Axion-IA.com intervient à Hazebrouck et dans le Houtland (Bailleul, Morbecque, Vieux-Berquin, Caëstre, Wallon-Cappel). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Hazebrouck et dans le Houtland (Bailleul, Morbecque, Vieux-Berquin, Caëstre, Wallon-Cappel). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels sont les tarifs d'un audit IA à Hazebrouck ?",

@@ -49,7 +49,7 @@ export const LUISANT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Luisant et dans l'agglomération de Chartres ?",
-      a: "Oui, Axion-IA.com intervient à Luisant et toute l'agglomération de Chartres (Mainvilliers, Lucé, Lèves, Champhol). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Luisant et toute l'agglomération de Chartres (Mainvilliers, Lucé, Lèves, Champhol). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les professions libérales de Luisant ?",
@@ -65,7 +65,7 @@ export const LUISANT_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Luisant ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

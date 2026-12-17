@@ -65,7 +65,7 @@ export const MONTLOUIS_SUR_LOIRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Montlouis-sur-Loire ?",
-      a: "Nous intervenons sur place à Montlouis-sur-Loire, comme partout en France, ou à distance.",
+      a: "Nous intervenons sur place à Montlouis-sur-Loire, comme partout en France.",
     },
   ],
 };

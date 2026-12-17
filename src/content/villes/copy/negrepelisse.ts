@@ -49,7 +49,7 @@ export const NEGREPELISSE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Nègrepelisse ?",
-      a: "Oui, Axion-IA.com intervient à Nègrepelisse et dans tout le Quercy tarn-et-garonnais (Caussade, Bruniquel, Saint-Antonin-Noble-Val). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Nègrepelisse et dans tout le Quercy tarn-et-garonnais (Caussade, Bruniquel, Saint-Antonin-Noble-Val). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Nègrepelisse  ?",

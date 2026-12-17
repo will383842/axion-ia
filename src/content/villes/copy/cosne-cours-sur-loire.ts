@@ -49,7 +49,7 @@ export const COSNE_COURS_SUR_LOIRE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Cosne-Cours-sur-Loire et dans la Nièvre ?",
-      a: "Oui, Axion IA intervient partout en France, sur site ou à distance. Nos consultants couvrent le Val de Loire nivernais et le nord Bourgogne.",
+      a: "Oui, Axion IA intervient partout en France, dans vos locaux. Nos consultants couvrent le Val de Loire nivernais et le nord Bourgogne.",
     },
     {
       q: "Accompagnez-vous les industriels et artisans de Cosne-Cours-sur-Loire ?",
@@ -65,7 +65,7 @@ export const COSNE_COURS_SUR_LOIRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Cosne-Cours-sur-Loire ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site.",
     },
   ],
 };

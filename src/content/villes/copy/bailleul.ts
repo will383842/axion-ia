@@ -49,7 +49,7 @@ export const BAILLEUL_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Bailleul et en Flandre française ?",
-      a: "Oui, Axion-IA.com intervient à Bailleul et dans toute la Flandre française (Hazebrouck, Armentières, Estaires, Merville). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Bailleul et dans toute la Flandre française (Hazebrouck, Armentières, Estaires, Merville). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Bailleul  ?",
@@ -65,7 +65,7 @@ export const BAILLEUL_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission Axion-IA.com à Bailleul ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Bailleul est sous-préfecture flamande, déplacements ponctuels ou journée complète selon mission. Sessions sur site ou en visio selon vos préférences.",
+      a: "Nous intervenons partout en France, dans vos locaux. Bailleul est sous-préfecture flamande, déplacements ponctuels ou journée complète selon mission. Sessions sur site ou en visio selon vos préférences.",
     },
   ],
 };

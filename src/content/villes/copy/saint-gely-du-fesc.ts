@@ -49,7 +49,7 @@ export const SAINT_GELY_DU_FESC_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Gély-du-Fesc ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Gély-du-Fesc et dans toutes les communes nord Montpellier (Grabels, Clapiers, Jacou, Prades-le-Lez, Saint-Clément-de-Rivière). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Gély-du-Fesc et dans toutes les communes nord Montpellier (Grabels, Clapiers, Jacou, Prades-le-Lez, Saint-Clément-de-Rivière). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Proposez-vous des audits IA pour les professions libérales ?",

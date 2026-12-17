@@ -49,7 +49,7 @@ export const SOULEUVRE_EN_BOCAGE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Souleuvre en Bocage et dans le bocage normand ?",
-      a: "Oui, Axion-IA.com intervient à Souleuvre en Bocage et tout le Bocage virois (Vire Normandie, Condé-en-Normandie, Valdallière, Tinchebray). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Souleuvre en Bocage et tout le Bocage virois (Vire Normandie, Condé-en-Normandie, Valdallière, Tinchebray). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les exploitations agricoles du bocage ?",
@@ -65,7 +65,7 @@ export const SOULEUVRE_EN_BOCAGE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA en zone rurale bocage ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site (exploitation, atelier, commerce).",
+      a: "Nous intervenons partout en France, dans vos locaux. Déplacement sur site (exploitation, atelier, commerce).",
     },
   ],
 };

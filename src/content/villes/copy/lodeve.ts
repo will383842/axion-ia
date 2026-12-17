@@ -49,7 +49,7 @@ export const LODEVE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Lodève ?",
-      a: "Oui, Axion-IA.com intervient à Lodève et dans tout le Lodévois-Larzac (Clermont-l'Hérault, Le Caylar, Soubès, lac du Salagou). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Lodève et dans tout le Lodévois-Larzac (Clermont-l'Hérault, Le Caylar, Soubès, lac du Salagou). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Proposez-vous des audits IA pour les services publics ?",

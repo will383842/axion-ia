@@ -49,7 +49,7 @@ export const CLAYE_SOUILLY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Claye-Souilly et dans le nord-est 77 ?",
-      a: "Oui, Axion-IA.com intervient a Claye-Souilly et dans tout le nord-est de la Seine-et-Marne (Mitry-Mory, Villeparisis, Dammartin-en-Goele, Meaux). Nous intervenons sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Claye-Souilly et dans tout le nord-est de la Seine-et-Marne (Mitry-Mory, Villeparisis, Dammartin-en-Goele, Meaux). Nous intervenons dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les enseignes des zones commerciales ?",

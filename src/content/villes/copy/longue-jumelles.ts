@@ -65,7 +65,7 @@ export const LONGUE_JUMELLES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission dans le Baugeois ?",
-      a: "Nos consultants seniors se déplacent dans vos locaux à Longué-Jumelles. Diagnostic initial, ateliers pratiques, livraison d'outils IA configurés.",
+      a: "Nos spécialistes se déplacent dans vos locaux à Longué-Jumelles. Diagnostic initial, ateliers pratiques, livraison d'outils IA configurés.",
     },
   ],
 };

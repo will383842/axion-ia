@@ -49,7 +49,7 @@ export const LAUDUN_L_ARDOISE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Laudun-l'Ardoise et nord Gard ?",
-      a: "Oui, Axion-IA.com intervient à Laudun-l'Ardoise et dans tout le nord Gard (Bagnols-sur-Cèze, Pont-Saint-Esprit, Roquemaure). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Laudun-l'Ardoise et dans tout le nord Gard (Bagnols-sur-Cèze, Pont-Saint-Esprit, Roquemaure). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les viticulteurs Côtes du Rhône Laudun ?",

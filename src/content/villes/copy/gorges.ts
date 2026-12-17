@@ -49,7 +49,7 @@ export const GORGES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Gorges et dans le vignoble nantais ?",
-      a: "Oui, Axion-IA.com intervient à Gorges et dans tout le vignoble nantais (Clisson, Vallet, Mouzillon, Le Pallet, Monnières). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Gorges et dans tout le vignoble nantais (Clisson, Vallet, Mouzillon, Le Pallet, Monnières). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "L'IA peut-elle aider un domaine viticole muscadet à Gorges ?",
@@ -65,7 +65,7 @@ export const GORGES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Gorges ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Gorges, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Gorges, comme partout en France.",
     },
   ],
 };

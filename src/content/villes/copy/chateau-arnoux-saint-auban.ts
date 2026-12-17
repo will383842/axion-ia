@@ -49,7 +49,7 @@ export const CHATEAU_ARNOUX_SAINT_AUBAN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Château-Arnoux-Saint-Auban ?",
-      a: "Oui, Axion-IA.com intervient à Château-Arnoux-Saint-Auban et toute la Moyenne Durance (Sisteron, Oraison, Les Mées, Volonne). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Château-Arnoux-Saint-Auban et toute la Moyenne Durance (Sisteron, Oraison, Les Mées, Volonne). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles de la plateforme chimique ?",
@@ -65,7 +65,7 @@ export const CHATEAU_ARNOUX_SAINT_AUBAN_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Château-Arnoux-Saint-Auban ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

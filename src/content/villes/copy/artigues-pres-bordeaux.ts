@@ -65,7 +65,7 @@ export const ARTIGUES_PRES_BORDEAUX_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Artigues-près-Bordeaux ?",
-      a: "Nos consultants interviennent dans vos locaux ou en visio. Nous intervenons partout en France, sur place ou à distance. Livrables documentés, tarifs publics.",
+      a: "Nos consultants interviennent dans vos locaux ou en visio. Nous intervenons partout en France, dans vos locaux. Livrables documentés, tarifs publics.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const FLEURY_MEROGIS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Fleury-Mérogis et environs ?",
-      a: "Oui. Nous intervenons sur place à Fleury-Mérogis et alentours (Sainte-Geneviève-des-Bois, Évry-Courcouronnes, Orly), comme partout en France, ou à distance.",
+      a: "Oui. Nous intervenons sur place à Fleury-Mérogis et alentours (Sainte-Geneviève-des-Bois, Évry-Courcouronnes, Orly), comme partout en France.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles des zones d'activités ?",
@@ -65,7 +65,7 @@ export const FLEURY_MEROGIS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Fleury-Mérogis ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Fleury-Mérogis, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Fleury-Mérogis, comme partout en France.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const CHAURAY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Chauray et agglomération Niort ?",
-      a: "Oui, Axion-IA.com intervient à Chauray et dans toute l'agglomération niortaise (Niort, Aiffres, Bessines, Échiré). Nous intervenons partout en France, sur place ou à distance. Couverture complète des Deux-Sèvres.",
+      a: "Oui, Axion-IA.com intervient à Chauray et dans toute l'agglomération niortaise (Niort, Aiffres, Bessines, Échiré). Nous intervenons partout en France, dans vos locaux. Couverture complète des Deux-Sèvres.",
     },
     {
       q: "Travaillez-vous avec les prestataires des mutuelles niortaises ?",
@@ -65,7 +65,7 @@ export const CHAURAY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Chauray ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Chauray, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Chauray, comme partout en France.",
     },
   ],
 };

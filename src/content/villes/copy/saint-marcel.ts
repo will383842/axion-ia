@@ -49,7 +49,7 @@ export const SAINT_MARCEL_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Marcel et agglomération Chalon ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Marcel et toute l'agglomération du Grand Chalon (Chalon-sur-Saône, Saint-Rémy, Châtenoy-le-Royal). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Marcel et toute l'agglomération du Grand Chalon (Chalon-sur-Saône, Saint-Rémy, Châtenoy-le-Royal). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles et sous-traitants ?",
@@ -65,7 +65,7 @@ export const SAINT_MARCEL_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Saint-Marcel ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Tarifs transparents.",
+      a: "Nous intervenons partout en France, dans vos locaux. Tarifs transparents.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const LE_RHEU_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il au Rheu ?",
-      a: "Oui, Axion-IA.com intervient au Rheu et dans tout l'ouest de Rennes Métropole (Mordelles, L'Hermitage, Vezin-le-Coquet, Pacé). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient au Rheu et dans tout l'ouest de Rennes Métropole (Mordelles, L'Hermitage, Vezin-le-Coquet, Pacé). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les PME tertiaires du Rheu ?",
@@ -65,7 +65,7 @@ export const LE_RHEU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission au Rheu ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos bureaux, atelier ou cabinet.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans vos bureaux, atelier ou cabinet.",
     },
   ],
 };

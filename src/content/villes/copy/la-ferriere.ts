@@ -49,7 +49,7 @@ export const LA_FERRIERE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à La Ferrière ?",
-      a: "Oui, Axion-IA.com intervient à La Ferrière et dans toute l'agglomération de La Roche-sur-Yon (Aizenay, Mouilleron-le-Captif, Dompierre-sur-Yon). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à La Ferrière et dans toute l'agglomération de La Roche-sur-Yon (Aizenay, Mouilleron-le-Captif, Dompierre-sur-Yon). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Combien coûte un audit IA à La Ferrière  ?",

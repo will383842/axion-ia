@@ -49,7 +49,7 @@ export const BRUAY_SUR_L_ESCAUT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Bruay-sur-l'Escaut et dans le Valenciennois ?",
-      a: "Oui, Axion-IA.com intervient à Bruay-sur-l'Escaut et dans toute l'agglomération de Valenciennes (Anzin, Petite-Forêt, Trith-Saint-Léger, Saint-Saulve). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Bruay-sur-l'Escaut et dans toute l'agglomération de Valenciennes (Anzin, Petite-Forêt, Trith-Saint-Léger, Saint-Saulve). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Bruay-sur-l'Escaut  ?",
@@ -65,7 +65,7 @@ export const BRUAY_SUR_L_ESCAUT_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission Axion-IA.com à Bruay-sur-l'Escaut ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Sessions sur site dans vos locaux du Valenciennois ou en visio selon vos préférences, formats adaptés au tempo PME industrielles.",
+      a: "Nous intervenons partout en France. Sessions sur site dans vos locaux du Valenciennois ou en visio selon vos préférences, formats adaptés au tempo PME industrielles.",
     },
   ],
 };

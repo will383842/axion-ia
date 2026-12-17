@@ -49,7 +49,7 @@ export const CAUSSADE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Caussade et en Quercy blanc ?",
-      a: "Oui, Axion-IA.com intervient à Caussade et dans tout le Quercy blanc tarn-et-garonnais (Septfonds, Molières, Puylaroque, Montpezat-de-Quercy). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Caussade et dans tout le Quercy blanc tarn-et-garonnais (Septfonds, Molières, Puylaroque, Montpezat-de-Quercy). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Caussade ?",

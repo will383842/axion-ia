@@ -49,7 +49,7 @@ export const SAINTE_SAVINE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Sainte-Savine et dans l'agglo Troyes ?",
-      a: "Oui, Axion-IA.com intervient à Sainte-Savine et dans toute l'agglomération de Troyes. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Sainte-Savine et dans toute l'agglomération de Troyes. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Sainte-Savine  ?",
@@ -65,7 +65,7 @@ export const SAINTE_SAVINE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Sainte-Savine ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Sainte-Savine, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Sainte-Savine, comme partout en France.",
     },
   ],
 };

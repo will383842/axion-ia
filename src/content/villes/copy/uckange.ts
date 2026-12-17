@@ -49,7 +49,7 @@ export const UCKANGE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Uckange et dans la vallée de la Fensch ?",
-      a: "Oui, Axion-IA.com intervient à Uckange et dans toute la vallée de la Fensch (Florange, Hayange, Sérémange-Erzange, Knutange). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Uckange et dans toute la vallée de la Fensch (Florange, Hayange, Sérémange-Erzange, Knutange). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Tarifs audit IA à Uckange  : quel budget prévoir ?",
@@ -65,7 +65,7 @@ export const UCKANGE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission Axion-IA.com à Uckange ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Sessions sur site ou en visio selon vos préférences.",
+      a: "Nous intervenons partout en France, dans vos locaux. Sessions sur site ou en visio selon vos préférences.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const FLERS_EN_ESCREBIEUX_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Flers-en-Escrebieux et dans le Douaisis ?",
-      a: "Oui, Axion-IA.com intervient à Flers-en-Escrebieux et toute l'agglomération du Douaisis (Douai, Sin-le-Noble, Dechy, Lambres-lez-Douai). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Flers-en-Escrebieux et toute l'agglomération du Douaisis (Douai, Sin-le-Noble, Dechy, Lambres-lez-Douai). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les entreprises logistiques du nœud A21/A1 ?",

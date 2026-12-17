@@ -230,7 +230,7 @@ export const BAGNEUX_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Bagneux ?",
-      a: "Oui, Axion-IA.com accompagne les TPE et PME de Bagneux et du sud des Hauts-de-Seine. Nous intervenons partout en France, sur place ou à distance, et travaillons aussi en visio. Tarifs publics.",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME de Bagneux et du sud des Hauts-de-Seine. Nous intervenons partout en France, dans vos locaux, et travaillons aussi en visio. Tarifs publics.",
     },
     {
       q: "Quels gains IA pour un artisan BTP ou un commerce balnéolais ?",

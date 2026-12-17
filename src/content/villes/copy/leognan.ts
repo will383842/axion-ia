@@ -49,7 +49,7 @@ export const LEOGNAN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Léognan et en Pessac-Léognan ?",
-      a: "Oui, Axion-IA.com intervient à Léognan et dans toute l'appellation Pessac-Léognan (Pessac, Cadaujac, Martillac, Villenave-d'Ornon). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Léognan et dans toute l'appellation Pessac-Léognan (Pessac, Cadaujac, Martillac, Villenave-d'Ornon). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour un domaine viticole à Léognan ?",

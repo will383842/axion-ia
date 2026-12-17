@@ -65,7 +65,7 @@ export const MOURENX_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Mourenx ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans vos usines, ateliers ou bureaux du bassin de Lacq.",
+      a: "Nous intervenons partout en France, dans vos locaux. Mission sur site dans vos usines, ateliers ou bureaux du bassin de Lacq.",
     },
   ],
 };

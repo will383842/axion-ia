@@ -49,7 +49,7 @@ export const PERSAN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Persan et nord Val-d'Oise ?",
-      a: "Oui, Axion-IA.com intervient à Persan et tout le nord Val-d'Oise (Beaumont-sur-Oise, Chambly, L'Isle-Adam, Bernes-sur-Oise). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Persan et tout le nord Val-d'Oise (Beaumont-sur-Oise, Chambly, L'Isle-Adam, Bernes-sur-Oise). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles persanaises ?",
@@ -65,7 +65,7 @@ export const PERSAN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Persan ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Persan, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Persan, comme partout en France.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const VAUX_SUR_SEINE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Vaux-sur-Seine ?",
-      a: "Oui, Axion-IA.com intervient à Vaux-sur-Seine et sur les bords de Seine ouest (Meulan, Les Mureaux, Poissy). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Vaux-sur-Seine et sur les bords de Seine ouest (Meulan, Les Mureaux, Poissy). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Tarifs audit IA à Vaux-sur-Seine  : quel budget prévoir ?",
@@ -65,7 +65,7 @@ export const VAUX_SUR_SEINE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Vaux-sur-Seine ?",
-      a: "Une mission à Vaux-sur-Seine démarre par un échange de cadrage, puis se déroule sur site ou à distance, avec des livrables remis et documentés.",
+      a: "Une mission à Vaux-sur-Seine démarre par un échange de cadrage, puis se déroule dans vos locaux, avec des livrables remis et documentés.",
     },
   ],
 };

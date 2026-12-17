@@ -1877,6 +1877,32 @@ const ACTIONS: Action[] = [
     attendu: (i) => expect(i).toBe("undefined"),
     ecrit: true,
   },
+  // Régime garde (lot L3) : interrupteur éteint dans ce test, donc refus neutre et aucune écriture.
+  {
+    nom: "indiquerClicGardeAction",
+    famille: "signe",
+    appel: async (c, donnees) => {
+      const { indiquerClicGardeAction } = await import(`${D}/demandes/actions`);
+      return indiquerClicGardeAction(
+        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId!, issue: "joint" }),
+      );
+    },
+    attendu: (i) =>
+      expect(i).toBe('OK:{"ok":false,"message":"Cette réponse n\'a pas pu être enregistrée."}'),
+    ecrit: false,
+  },
+  {
+    nom: "formulaireClicGarde",
+    famille: "signe-propre",
+    appel: async (c, donnees) => {
+      const { formulaireClicGarde } = await import(`${D}/demandes/actions`);
+      return formulaireClicGarde(
+        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId!, issue: "joint" }),
+      );
+    },
+    attendu: (i) => expect(i).toBe("undefined"),
+    ecrit: false,
+  },
   // ── demandes/garde-actions.ts et absences/actions.ts (lot L6) ──────────────
   {
     // Régime « garde » éteint dans ce banc : le témoin passe le contrôle du lien, rien n'est écrit.

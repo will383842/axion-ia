@@ -65,7 +65,7 @@ export const MOLSHEIM_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Molsheim ?",
-      a: "Nous intervenons sur place à Molsheim, comme partout en France, ou à distance.",
+      a: "Nous intervenons sur place à Molsheim, comme partout en France.",
     },
   ],
 };

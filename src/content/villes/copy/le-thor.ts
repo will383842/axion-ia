@@ -49,7 +49,7 @@ export const LE_THOR_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il au Thor et dans la vallée de la Sorgue ?",
-      a: "Oui, Axion-IA.com intervient au Thor et dans toute la vallée de la Sorgue (L'Isle-sur-la-Sorgue, Châteauneuf-de-Gadagne, Avignon, Cavaillon). Axion IA intervient partout en France, sur site ou à distance.",
+      a: "Oui, Axion-IA.com intervient au Thor et dans toute la vallée de la Sorgue (L'Isle-sur-la-Sorgue, Châteauneuf-de-Gadagne, Avignon, Cavaillon). Axion IA intervient partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA au Thor ?",
@@ -65,7 +65,7 @@ export const LE_THOR_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission au Thor ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place au Thor, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place au Thor, comme partout en France.",
     },
   ],
 };

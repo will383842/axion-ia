@@ -49,7 +49,7 @@ export const PANAZOL_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Panazol et agglo Limoges ?",
-      a: "Oui, Axion-IA.com intervient à Panazol et toute l'agglomération de Limoges (Feytiat, Couzeix, Isle, Condat-sur-Vienne, Le Palais-sur-Vienne). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Panazol et toute l'agglomération de Limoges (Feytiat, Couzeix, Isle, Condat-sur-Vienne, Le Palais-sur-Vienne). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Panazol ?",
@@ -65,7 +65,7 @@ export const PANAZOL_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Panazol ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Panazol, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Panazol, comme partout en France.",
     },
   ],
 };
