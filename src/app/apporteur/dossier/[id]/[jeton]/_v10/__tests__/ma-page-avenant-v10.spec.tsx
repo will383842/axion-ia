@@ -96,7 +96,8 @@ describe("Mon avenant", () => {
     expect(t).toContain("avant 11 h le jour ouvré suivant");
     expect(t).toContain("1 h avant");
     expect(t).toMatch(/Axion-IA\.com reprend la demande/);
-    expect(t).toMatch(/Aucune commission/);
+    expect(t).toContain("vous ne touchez pas de commission sur cette demande");
+    expect(t).not.toContain("Aucune commission n'est due");
   });
 
   it("le bouton de signature est désactivé tant que l'interrupteur est éteint, sans formulaire", () => {
@@ -104,6 +105,11 @@ describe("Mon avenant", () => {
     expect(html).toMatch(/<button[^>]*disabled/);
     expect(html).not.toMatch(/<form|<input|href="[^"]*accepter/i);
     expect(texte(html)).toContain("La signature n'est pas encore ouverte");
+  });
+
+  it("espace apporteur : bouton désactivé même interrupteur allumé (signature pas branchée)", () => {
+    const html = renderToStaticMarkup(<VueMonAvenantV10 ctx={CTX} signatureOuverte />);
+    expect(html).toMatch(/<button[^>]*disabled/);
   });
 
   it("vue administrateur : bouton désactivé même interrupteur allumé, aucun lien", () => {
@@ -114,12 +120,13 @@ describe("Mon avenant", () => {
 });
 
 describe("Ma page", () => {
-  it("mène à l'avenant et à la modification, en espace apporteur", () => {
+  it("mène à la modification (lien vers l'avenant retiré), en espace apporteur", () => {
     const html = renderToStaticMarkup(
       <VueMaPageV10 ctx={CTX} etat="en_ligne" lienPublic="/fr/p/exemple" />,
     );
     expect(html).toContain(`href="${BASE}/ma-page"`);
-    expect(html).toContain(`href="${BASE}/avenant-page"`);
+    expect(html).not.toContain("avenant-page");
+    expect(html).not.toContain("Lire l'offre de priorité");
     expect(html).toContain('href="/fr/p/exemple"');
   });
 

@@ -42,10 +42,12 @@ export function VueMonAvenantV10({
       <p className="text-[18px] leading-relaxed">{T.facultatif}</p>
 
       <Carte>
+        {/* Bouton TOUJOURS désactivé, même interrupteur allumé : l'action de signature et le texte contractuel
+            complet n'existent pas encore (lot suivant). `signatureOuverte` ne change que la phrase d'état. */}
         <button
           type="button"
-          disabled={!signatureOuverte || enConsole}
-          aria-disabled={!signatureOuverte || enConsole}
+          disabled
+          aria-disabled
           className="bg-terracotta inline-flex min-h-[56px] items-center justify-center rounded-xl px-6 text-[19px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
         >
           {T.signature.action}

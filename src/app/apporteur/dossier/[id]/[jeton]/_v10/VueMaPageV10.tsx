@@ -31,7 +31,8 @@ export function VueMaPageV10({
 }: PropsVueMaPageV10): React.JSX.Element {
   const enConsole = estConsole(ctx);
   const hrefModifier = `${ctx.base}/ma-page`;
-  const hrefAvenant = `${ctx.base}/avenant-page`;
+  // Le lien « Lire l'offre de priorité » est retiré : la route /avenant-page affiche encore l'ancien texte.
+  // Le branchement de VueMonAvenantV10 sur une route est un lot suivant ; le lien reviendra alors.
   return (
     <div data-v10="ma-page" className="mt-4 grid gap-5">
       <p className="text-fg-soft text-[18px] leading-relaxed">{T.intro}</p>
@@ -61,15 +62,6 @@ export function VueMaPageV10({
 
       <Carte>
         <EnTeteSection titre={T.demandes.titre} phrase={T.demandes.phrase} />
-        <div className="mt-3">
-          {enConsole ? (
-            <LienInerte texte={T.demandes.lien} />
-          ) : (
-            <a href={hrefAvenant} className={LIEN}>
-              {T.demandes.lien}
-            </a>
-          )}
-        </div>
       </Carte>
 
       {enConsole ? null : (

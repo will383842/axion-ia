@@ -22,7 +22,7 @@ export const TEXTES_AVENANT_V10 = {
   sansReponse: {
     titre: "Si vous ne répondez pas",
     phrase:
-      "Axion-IA.com reprend la demande. Aucune commission n'est due sur cette demande, et il n'y a rien d'autre à faire.",
+      "Axion-IA.com reprend la demande ; vous ne touchez pas de commission sur cette demande. Il n'y a rien d'autre à faire.",
   },
   facultatif:
     "Cet avenant est facultatif. Votre contrat et votre page restent tels qu'ils sont si vous ne le signez pas.",
