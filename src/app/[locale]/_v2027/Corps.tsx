@@ -114,7 +114,9 @@ export async function CorpsAccueil2027() {
                   <use href="#i-arrow" />
                 </svg>
               </Link>
-              <p className="micro">Un échange gratuit, sans engagement.</p>
+              <p className="micro">
+                Un échange, en visio ou par téléphone, gratuit et sans engagement.
+              </p>
             </div>
           </div>
           <div className="hero-vis">
@@ -672,7 +674,7 @@ export async function CorpsAccueil2027() {
               </div>
               <div className="bch nous">
                 <span className="etq">Avec nous</span>
-                <p>sur devis, sans suite imposée</p>
+                <p>sur devis, vous choisissez la suite</p>
                 <ul className="prest pastilles">
                   <li>Mise en place de l’IA</li>
                   <li>Formations IA</li>
@@ -703,8 +705,9 @@ export async function CorpsAccueil2027() {
           <input type="radio" name="onglet-taches" id="r-tab-7" className="r-tab" />
           <div className="tete">
             <h2 className="h2" id="t-taches">
-              40 tâches que l’IA prépare pour <em className="acc">vous</em>
+              40 exemples de tâches que l’IA prépare pour <em className="acc">vous</em>
             </h2>
+            <p className="st">Et tout ce que vous voulez automatiser ou confier à l’IA.</p>
           </div>
           <div className="onglets" role="group" aria-label="Services">
             <label htmlFor="r-tab-0">Direction</label>
@@ -1275,7 +1278,7 @@ export async function CorpsAccueil2027() {
             </div>
             <div>
               <p className="st">
-                On part de vos <em className="acc">dossiers</em>.
+                On part de vos <em className="acc">dossiers</em>, de votre bilan, de vos priorités.
               </p>
             </div>
           </div>
@@ -1949,10 +1952,11 @@ export async function CorpsAccueil2027() {
       <section className="nuit" id="appel-final" aria-labelledby="t-final">
         <div className="in">
           <p className="h2" id="t-final">
-            Combien vous coûte une année <em className="acc">sans</em> ?
+            Des heures rendues <em className="acc">chaque semaine</em>
+            {"\u202f"}?
           </p>
           <p className="st">
-            Parlons-en. Un échange gratuit, en visio ou par téléphone, sans engagement.
+            Parlons-en. Un échange, en visio ou par téléphone, gratuit et sans engagement.
           </p>
           <div className="actions">
             <Link
@@ -1966,7 +1970,7 @@ export async function CorpsAccueil2027() {
               </svg>
             </Link>
             <Link className="l lien-f" href="/fr/contact" prefetch={false}>
-              Vous préférez écrire{"\u202f"}? Nous écrire
+              Une question{"\u202f"}? Nous écrire
             </Link>
           </div>
         </div>

@@ -53,23 +53,23 @@ export const PRESTATIONS = [
 const FAQ_BRUTE: ReadonlyArray<{ q: string; r: string }> = [
   {
     q: "Par où commencer avec l’IA dans une entreprise\u202f?",
-    r: "Pour commencer avec l’IA, partez de vos tâches, pas d’un outil. Axion-IA.com examine votre organisation service par service, retient vos priorités et les chiffre en heures et en euros. Premier pas\u202f: un échange, en visio ou par téléphone, sans engagement, avant la Journée IA.",
+    r: "Pour commencer avec l’IA, partez de vos tâches, pas d’un outil. Axion-IA.com examine votre organisation service par service, retient vos priorités et les chiffre en heures et en euros. Premier pas\u202f: un échange, en visio ou par téléphone, gratuit et sans engagement, avant la Journée IA.",
   },
   {
     q: "Que fait Axion-IA.com, au-delà de la Journée IA\u202f?",
-    r: "Axion-IA.com propose la Journée IA pour commencer, puis des formations IA, du coaching IA un à un, la mise en place de l’IA, des sites web IA et des audits. Hors Journée IA ({{PRIX}}), chaque prestation se chiffre sur devis écrit, après un premier échange gratuit.",
+    r: "Axion-IA.com propose la Journée IA pour commencer, puis des formations IA, du coaching IA, la mise en place de l’IA, des sites web IA et des audits. Hors Journée IA ({{PRIX}}), chaque prestation se chiffre sur devis écrit, après un premier échange gratuit.",
   },
   {
     q: "Quelle offre pour commencer avec Axion-IA.com\u202f?",
     r: "Pour commencer, Axion-IA.com propose la Journée IA\u202f: un audit de vos tâches le matin, dans vos locaux, puis la formation de vos équipes l’après-midi, jusqu’à 15\u00a0personnes. Un rapport chiffre vos gains en heures et en euros sous {{DELAI}}\u00a0jours ouvrés. Elle coûte {{PRIX}}\u202f: au moins {{SEUIL}} HT de gains identifiés par an, sinon la journée est remboursée intégralement, sous conditions ([CGV, art. 47.10](/fr/conditions-generales#article-47)).",
   },
   {
-    q: "Quelles tâches peut-on automatiser avec l’IA\u202f?",
+    q: "Quelles tâches l’IA peut-elle prendre en charge\u202f?",
     r: "L’IA peut prendre en charge beaucoup de tâches répétitives, dans chaque service, de la direction au terrain\u202f: par exemple les dossiers de subventions. L’IA part de vos documents et de vos habitudes, et vous relisez avant chaque envoi. La Journée IA mesure d’abord, chez vous, le temps réellement passé sur chaque tâche, pour savoir si cela vaut la peine.",
   },
   {
     q: "Nous avons déjà ChatGPT\u202f: qu’est-ce que ça change\u202f?",
-    r: "Axion-IA.com relie l’IA à vos logiciels et à vos tâches réelles, là où ChatGPT seul attend qu’on pense à s’en servir. Il prépare le travail pour vous chaque jour. Vous relisez et vous validez. Rien ne part sans votre accord.",
+    r: "Axion-IA.com relie l’IA à vos logiciels et à vos tâches réelles, là où ChatGPT seul attend qu’on pense à s’en servir. L’IA prépare le travail pour vous chaque jour. Vous relisez et vous validez. Rien ne part sans votre accord.",
   },
   {
     q: "Et l’AI Act, ça nous concerne\u202f?",
@@ -81,7 +81,7 @@ const FAQ_BRUTE: ReadonlyArray<{ q: string; r: string }> = [
   },
   {
     q: "Où intervient Axion-IA.com\u202f?",
-    r: "Axion-IA.com intervient dans vos locaux, partout en France\u202f: nos collaborateurs viennent chez vous, rien n’est à installer. Entreprise, association, collectivité ou administration, la Journée IA se tient chez vous, avec vos équipes. Le premier échange, gratuit et sans engagement, se fait en visio ou par téléphone. Les régions couvertes sont listées sur [la page Où nous intervenons](/fr/implantations).",
+    r: "Axion-IA.com intervient dans vos locaux, partout en France\u202f: nos collaborateurs viennent chez vous, avec vos outils habituels. Entreprise, association, collectivité ou administration, la Journée IA se tient chez vous, avec vos équipes. Le premier échange, gratuit et sans engagement, se fait en visio ou par téléphone. Les régions couvertes sont listées sur [la page Où nous intervenons](/fr/implantations).",
   },
 ];
 
