@@ -857,7 +857,7 @@ export const HUB = {
   h1Texte: "L’IA par secteur d’activité : ce qu’elle change dans votre métier",
   appui: "Choisissez votre secteur et voyez par où commencer.",
   enBref:
-    "L’IA par secteur d’activité, selon Axion-IA.com : chaque métier a ses contraintes, son vocabulaire et ses tâches chronophages. Dix secteurs, de l’artisanat aux collectivités, pour voir ce que l’IA y prépare avec vos mots, sans discours générique.",
+    "L’IA par secteur d’activité, selon Axion-IA.com : chaque métier a ses tâches chronophages. Dix secteurs, de l’artisanat aux collectivités, servent de point de départ, pas de limite : on part aussi de ce que vous voulez automatiser ou confier à l’IA.",
   titreMeta: HUB_2027.titreMeta,
   descriptionMeta: HUB_2027.descriptionMeta,
   /** Une tâche par secteur choisi, pour « L’IA prépare, vous validez » (index dans `taches`). */

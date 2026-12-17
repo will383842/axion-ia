@@ -367,7 +367,7 @@ export function AppelFinal({ depuis }: { depuis: string }) {
         <div className="sc-act">
           <BoutonAppel depuis={depuis} />
           <Link href="/fr/contact" prefetch={false} className="sc-lien">
-            Vous préférez écrire ? Nous écrire
+            Une question ? Nous écrire
           </Link>
         </div>
       </div>

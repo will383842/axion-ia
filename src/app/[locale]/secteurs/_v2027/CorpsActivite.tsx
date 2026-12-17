@@ -60,7 +60,7 @@ export function CorpsActivite2027({ secteur, activite }: { secteur: string; acti
               </p>
               <ActionsHeros
                 depuis={`secteur-${s.slug}-${a.slug}`}
-                lien={{ href: a.href, texte: `Voir la page ${a.nom}` }}
+                lien={{ href: a.href, texte: `Voir ${a.nom}` }}
               />
             </div>
             <figure className="sc-ph">
@@ -81,6 +81,7 @@ export function CorpsActivite2027({ secteur, activite }: { secteur: string; acti
             id="t-t"
             texte={{ avant: "Ce que l’on aborde pour ", accent: "votre secteur" }}
           />
+          <p className="sc-nul">Et tout ce que vous voulez automatiser ou confier à l’IA.</p>
           <ul tabIndex={0} className="sc-tk sc-car" aria-label="Exemples de tâches">
             {s.taches.slice(1).map((t) => (
               <CarteTache

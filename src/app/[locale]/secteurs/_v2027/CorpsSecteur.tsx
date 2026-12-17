@@ -83,6 +83,7 @@ export function CorpsSecteur2027({ slug }: { slug: string }) {
             id="t-t"
             texte={{ avant: "Ce que l’IA prépare chez ", accent: "vous" }}
           />
+          <p className="sc-nul">Et tout ce que vous voulez automatiser ou confier à l’IA.</p>
           <ul
             tabIndex={0}
             className="sc-tk q5 sc-car"
