@@ -608,6 +608,8 @@
 }
 
 /* Barre de partage (composant partagé, classes Tailwind text-sm) : texte ≥ 16 px dans la page v2027. */
-.p27 [data-aeo="share-bar"] :is(span, a, button) {
+.p27 [data-aeo="share-bar"] span,
+.p27 [data-aeo="share-bar"] a,
+.p27 [data-aeo="share-bar"] button {
   font-size: 1rem;
 }
