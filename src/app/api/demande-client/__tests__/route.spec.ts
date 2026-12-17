@@ -27,9 +27,12 @@ import { signerLienClient } from "@/lib/equipe/lien-demande-client";
 const ID = "11111111-2222-4333-8444-555555555555";
 
 function requete(champs: Record<string, string>) {
-  const fd = new FormData();
-  for (const [k, v] of Object.entries(champs)) fd.set(k, v);
-  return new Request("https://axion-ia.com/api/demande-client", { method: "POST", body: fd });
+  // Comme un formulaire HTML : application/x-www-form-urlencoded (aucune dépendance au multipart de l'exécution).
+  return new Request("https://axion-ia.com/api/demande-client", {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams(champs).toString(),
+  });
 }
 const statut = (r: Response) =>
   new URL(r.headers.get("Location")!, "https://x.test").searchParams.get("statut");
