@@ -56,6 +56,7 @@ export function decisionPied(e: EntreePied): DecisionPied {
   const reseau =
     !securite &&
     !FAMILLES_SANS_RESEAU.has(e.famille2027) &&
+    !NOMS_SANS_RESEAU.has(e.nom) &&
     e.reseauxAutorises &&
     !e.sansReseauxSociaux;
   let lien: DecisionPied["lien"] = null;
@@ -65,3 +66,10 @@ export function decisionPied(e: EntreePied): DecisionPied {
   }
   return { reseau, lien };
 }
+
+/**
+ * Messages sobres : jamais de réseau sous le message, quel que soit le régime de l'ancien référentiel
+ * (lot E6, famille équipe). L'accusé de candidature est de famille B (rangée de réseaux autorisée) : on ne
+ * propose pas de suivre l'entreprise à quelqu'un qui vient de postuler.
+ */
+const NOMS_SANS_RESEAU: ReadonlySet<string> = new Set(["candidature-recue"]);
