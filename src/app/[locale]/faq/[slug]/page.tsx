@@ -98,10 +98,19 @@ const SOFT_404_META: Metadata = {
 const SLUG_AI_ACT_2027 = "ai-act-2026";
 const cle2027 = (slug: string): PageRefonte => (slug === SLUG_AI_ACT_2027 ? "ai-act" : "faq-fiche");
 
+/** L'aperçu ne doit jamais casser la page publique : s'il ne peut pas être lu, on sert l'ancienne page. */
+async function nouvelle2027(slug: string, locale: string): Promise<boolean> {
+  try {
+    return await pageNouvelle(cle2027(slug), locale);
+  } catch {
+    return false;
+  }
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) return SOFT_404_META;
-  if (await pageNouvelle(cle2027(slug), locale)) {
+  if (await nouvelle2027(slug, locale)) {
     const { estFicheCorpus, questionParId } = await import("../_v2027/donnees-2027");
     const { metaAiAct, metaFiche } = await import("../_v2027/meta-2027");
     if (slug === SLUG_AI_ACT_2027) return avecApercu("ai-act", await metaAiAct());
@@ -143,7 +152,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function FaqEntryPage({ params }: Props) {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
-  if (await pageNouvelle(cle2027(slug), locale)) {
+  if (await nouvelle2027(slug, locale)) {
     const { estFicheCorpus } = await import("../_v2027/donnees-2027");
     if (slug === SLUG_AI_ACT_2027) {
       setRequestLocale(locale);

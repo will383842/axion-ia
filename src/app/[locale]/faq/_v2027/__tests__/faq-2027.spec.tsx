@@ -330,7 +330,8 @@ describe("interrupteur", () => {
       expect(src, f).not.toMatch(/^\s*import\s[^;]*?from\s*["'][^"']*_v2027/m);
     }
     const slug = sansCommentaires(readFileSync(resolve(FAQ, "[slug]/page.tsx"), "utf8"));
-    expect(slug).toContain("pageNouvelle(cle2027(slug)");
+    expect(slug).toContain("pageNouvelle(cle2027(slug), locale)");
+    expect(slug.match(/await nouvelle2027\(slug, locale\)/g)).toHaveLength(2);
   });
   it("aucun « use client » dans _v2027", () => {
     for (const f of [
