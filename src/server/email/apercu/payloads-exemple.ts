@@ -408,6 +408,13 @@ export const VARIANTES_EXEMPLE: Readonly<
     },
     "sans-coordonnees": { avecCoordonnees: false },
   },
+  // Régime garde (L3) : la variante par défaut est le rappel ; la reprise est visible à l'aperçu.
+  "apporteur-demande-garde": {
+    reprise: {
+      etape: "reprise",
+      declarableDes: "14 février 2027",
+    },
+  },
   // E7a : la relance J+2 est l'aperçu par défaut (`etape: "j2"`), la dernière a le sien.
   "entreprise-demande-page-relance": {
     j7: { etape: "j7" },

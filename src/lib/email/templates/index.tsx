@@ -299,6 +299,10 @@ import {
   entrepriseDemandePageRelanceSubject,
 } from "./entreprise-demande-page-relance";
 import {
+  ApporteurDemandeGardeEmail,
+  apporteurDemandeGardeSubject,
+} from "./apporteur-demande-garde";
+import {
   ApporteurDemandeViaPageEmail,
   apporteurDemandeViaPageSubject,
 } from "./apporteur-demande-via-page";
@@ -854,6 +858,11 @@ const TEMPLATES: TemplateMap = {
   "apporteur-demande-via-page": {
     subject: apporteurDemandeViaPageSubject,
     component: ApporteurDemandeViaPageEmail,
+  },
+  // Régime garde (lot L3) : livré au worker AVANT son émetteur (derrière `equipe.garde_demandes`).
+  "apporteur-demande-garde": {
+    subject: apporteurDemandeGardeSubject,
+    component: ApporteurDemandeGardeEmail,
   },
   "entreprise-demande-page-relance": {
     subject: entrepriseDemandePageRelanceSubject,

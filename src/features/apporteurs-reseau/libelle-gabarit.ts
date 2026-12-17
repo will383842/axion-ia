@@ -15,6 +15,7 @@
 const LIBELLES_CONNUS: Readonly<Record<string, string>> = {
   "apporteur-kbis-a-deposer": "Kbis à déposer",
   "apporteur-demande-via-page": "Demande reçue par sa page",
+  "apporteur-demande-garde": "Demande gardée (rappel ou reprise)",
   "apporteur-challenge-annonce": "Annonce d'une prime exceptionnelle",
   "apporteur-declaration-accuse": "Accusé de déclaration",
   "apporteur-reservation-j10": "Point sur la réservation (10 jours)",

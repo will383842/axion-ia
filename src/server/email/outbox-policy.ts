@@ -250,6 +250,7 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
   "apporteur-page-refusee": "Apporteur : sa page n'a pas été retenue en l'état",
   "apporteur-page-en-ligne": "Apporteur : sa page est en ligne",
   "apporteur-demande-via-page": "Apporteur : une entreprise a écrit depuis sa page",
+  "apporteur-demande-garde": "Apporteur : demande gardée, rappel ou reprise par Axion-IA.com",
   "entreprise-demande-page-relance": "Entreprise : relance après une demande faite depuis une page",
   "equipe-questionnaire-invitation": "Équipe : invitation au questionnaire de la page",
   "equipe-page-en-ligne": "Équipe : page en ligne (lien de retrait)",

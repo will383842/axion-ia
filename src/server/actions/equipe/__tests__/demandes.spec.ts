@@ -68,6 +68,7 @@ describe("gestes de la console des demandes [E3]", () => {
     expect(h.update).toHaveBeenCalledWith({
       where: { id: ID },
       data: { issue: "commande", issueAt: NOW },
+      select: { id: true },
     });
     expect(h.event.mock.calls[0]![0].data.action).toBe("demande.issue");
   });

@@ -66,6 +66,7 @@ export type GabaritApporteur =
   | "apporteur-demande-avis"
   // Pages des collaborateurs, bloc c, E4a : livré au worker avant son émetteur E4b.
   | "apporteur-demande-via-page"
+  | "apporteur-demande-garde"
   | "apporteur-challenge-annonce"
   | "apporteur-declaration-accuse"
   | "apporteur-reservation-j10"
@@ -248,6 +249,7 @@ const GABARITS_VERS_L_APPORTEUR: ReadonlySet<string> = new Set([
   "apporteur-demande-avis",
   // Pages des collaborateurs, bloc c, E4a : livré au worker avant son émetteur E4b.
   "apporteur-demande-via-page",
+  "apporteur-demande-garde",
   // Annonce d'une prime exceptionnelle (A2) : information à l'apporteur sous contrat, jamais à une fiche retirée.
   "apporteur-challenge-annonce",
   // Réservation d'une entreprise : information à l'apporteur sous contrat, jamais à une fiche retirée.
@@ -433,6 +435,40 @@ export async function envoyerPageEnLigne(e: {
       modifieeSurLeFond: e.modifieeSurLeFond,
       informationDemandes: e.informationDemandes,
       gabaritRepli: "equipe-page-en-ligne",
+    },
+  });
+}
+
+/**
+ * Régime garde des demandes (lot L3) : « gardée pour vous jusqu'à… » une heure avant la limite, puis « Axion-IA.com
+ * prend le relais ». Seul émetteur du gabarit `apporteur-demande-garde`. UNE mise en file par demande et par étape
+ * (`jobId` fixe) ; l'appelant réserve d'abord la ligne en base (`removeOnComplete` efface les anciens jobId : l'identifiant
+ * seul ne protège pas des doublons). Aucune coordonnée du client dans la charge, jamais ; aucun `gabaritRepli` (aucun
+ * gabarit ancien n'est vrai). Appelé seulement derrière `equipe.garde_demandes`.
+ */
+export async function envoyerDemandeGarde(e: {
+  apporteurId: string;
+  demandeId: string;
+  etape: "rappel" | "reprise";
+  destinataire: string;
+  prenom: string;
+  entreprise: string;
+  limite: string;
+  declarableDes?: string;
+}): Promise<ResultatEnvoi> {
+  return envoyer({
+    gabarit: "apporteur-demande-garde",
+    destinataire: e.destinataire,
+    entityType: "ApporteurReseau",
+    entityId: e.apporteurId,
+    jobId: `garde-${e.etape}-${e.demandeId}`,
+    payload: {
+      prenom: e.prenom,
+      etape: e.etape,
+      entreprise: e.entreprise,
+      limite: e.limite,
+      ...(e.declarableDes ? { declarableDes: e.declarableDes } : {}),
+      demandeId: e.demandeId,
     },
   });
 }

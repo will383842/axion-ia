@@ -695,6 +695,13 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     // le fichier de l'émetteur par E4b.
     source: "features/apporteurs-reseau/envois.ts",
   },
+  "apporteur-demande-garde": {
+    categorie: "recrutement",
+    quand:
+      "Régime garde des demandes (interrupteur equipe.garde_demandes, éteint par défaut) : une heure avant l'heure limite, puis à la reprise par Axion-IA.com",
+    destinataire: "le collaborateur dont la page a reçu la demande",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
   "entreprise-demande-page-relance": {
     categorie: "commerce",
     quand:
