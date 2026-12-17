@@ -217,7 +217,7 @@ describe("gardes : aucun nouvel accès", () => {
     const hors = fichiers.filter(
       (f) =>
         !f.includes("v10/fiche/") &&
-        !f.includes("/__tests__/") && // un test peut simuler le composant : il ne l'importe pas en production
+        !/\/__tests__\/.*\.spec\.tsx?$/.test(f) && // un test peut simuler le composant : il ne l'importe pas en production
         f !== "src/app/[locale]/(admin)/[adminPrefix]/apporteurs/[id]/page.tsx",
     );
     expect(hors).toEqual([]);

@@ -405,11 +405,11 @@ describe("interrupteur allumé", () => {
     expect(await rendre("dossier")).not.toContain("Renvoyer le lien de son espace");
   });
 
-  it("aucune trace de challenge, de prime ni de « Pourquoi ce montant ? » (lot DS-24)", async () => {
+  it("aucune trace de challenge, de prime ni de palier (lot DS-24 ; le tiroir « Pourquoi ce montant » est simulé ici)", async () => {
     d.statut = "signe";
     const html = await rendre("activite");
     const v10 = html.slice(html.indexOf("<header"), html.indexOf("[[RelevesMensuels]]"));
-    expect(v10).not.toMatch(/prime|challenge|palier|pourquoi ce montant/i);
+    expect(v10).not.toMatch(/prime|challenge|palier/i);
   });
 
   it("l'ancien nom d'onglet est toujours redirigé", async () => {
