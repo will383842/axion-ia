@@ -16,6 +16,7 @@ export function carteDepuisPost(p: BlogPost): CarteArticle2027 {
     lecture: p.readingTime,
     categorySlug: null,
     route: "blog",
+    indexable: resolveTier(p) === "tier-1-indexable",
   };
 }
 

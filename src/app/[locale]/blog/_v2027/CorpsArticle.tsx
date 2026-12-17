@@ -4,12 +4,10 @@ import Link from "next/link";
 import { ArticleSources, type ArticleSourceItem } from "@/components/content-gen/ArticleSources";
 import { ArticleTransparencyBlock } from "@/components/content-gen/ArticleTransparencyBlock";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
-import { Faq } from "@/components/pages-2027/socle/Faq";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
-import { altIllustrationParCategorie } from "@/lib/seo/illustration-article";
 import {
   AppelFinal2027,
   Feuille2027,
@@ -21,6 +19,7 @@ import {
   teinteDe,
   type CarteArticle2027,
 } from "./commun";
+import { itemListBlog2027 } from "./jsonld-2027";
 
 export interface PropsArticle2027 {
   readonly titre: string;
@@ -37,9 +36,10 @@ export interface PropsArticle2027 {
   readonly html: string;
   readonly sommaire: ReadonlyArray<{ anchor: string; title: string }>;
   readonly essentiel: string | null;
-  readonly faq: ReadonlyArray<{ q: string; r: string }>;
-  /** Un FAQPage unique est déjà fourni par la page (corps + questions restantes) : le corps ne le double pas. */
-  readonly faqDansJsonLd: boolean;
+  /** FAQ rendue par le module existant `ArticleFaq` (réponses nettoyées, FAQPage unique, `dateModified`). */
+  readonly faqNode: ReactNode;
+  /** Photo de l'article quand il en a une (le BlogPosting la déclare) ; sinon l'illustration de rubrique. */
+  readonly photo: { src: string; alt: string } | null;
   readonly jsonLd: ReadonlyArray<Record<string, unknown>>;
   readonly fil: ReadonlyArray<{ nom: string; href: string }>;
   readonly sources: ReadonlyArray<ArticleSourceItem>;
@@ -73,7 +73,14 @@ export function CorpsArticle2027(p: PropsArticle2027) {
   return (
     <CadrePage2027 cle="blog-article">
       <Feuille2027 />
-      <JsonLd graphe={p.jsonLd} />
+      <JsonLd
+        graphe={[
+          ...p.jsonLd,
+          ...(p.lies.length > 0
+            ? [itemListBlog2027(p.fil[p.fil.length - 1]?.href ?? "/blog", "À lire aussi", p.lies)]
+            : []),
+        ]}
+      />
       {p.markdown ? (
         <link
           rel="alternate"
@@ -85,7 +92,11 @@ export function CorpsArticle2027(p: PropsArticle2027) {
       <article className="bl-art">
         <header className="p27-sec bl-a-top" aria-labelledby="hero-heading">
           <div className="p27-in">
-            <FilAriane items={p.fil} />
+            <FilAriane
+              items={p.fil.map((it, i) =>
+                rubriqueLiee && i === 2 ? { ...it, nom: rubriqueNom } : it,
+              )}
+            />
             <Link className="bl-retour" href="/fr/blog" prefetch={false}>
               ‹ Le blog
             </Link>
@@ -142,13 +153,28 @@ export function CorpsArticle2027(p: PropsArticle2027) {
               </span>
             </div>
             <figure className="bl-fig">
-              <ImageRubrique
-                categorySlug={p.categorySlug}
-                priorite
-                decorative={false}
-                classe="bl-ph bl-ph--art"
-              />
-              <figcaption>{`${altIllustrationParCategorie(p.categorySlug)} Illustration : Axion-IA.com.`}</figcaption>
+              {p.photo ? (
+                <div className="bl-photo">
+                  <Image
+                    className="bl-ph bl-ph--art"
+                    src={p.photo.src}
+                    alt={p.photo.alt}
+                    fill
+                    priority
+                    sizes="(max-width: 1100px) 100vw, 1100px"
+                  />
+                </div>
+              ) : (
+                <>
+                  <ImageRubrique
+                    categorySlug={p.categorySlug}
+                    priorite
+                    decorative={false}
+                    classe="bl-ph bl-ph--art"
+                  />
+                  <figcaption>Illustration : Axion-IA.com.</figcaption>
+                </>
+              )}
             </figure>
           </div>
         </header>
@@ -216,12 +242,7 @@ export function CorpsArticle2027(p: PropsArticle2027) {
         </div>
       </article>
 
-      {p.faq.length > 0 ? (
-        <Section id="faq" etiquette="t-faq">
-          <Titre niveau={2} texte={{ avant: "Vos ", accent: "questions" }} id="t-faq" />
-          <Faq id="faq-article" questions={p.faq} jsonLd={!p.faqDansJsonLd} />
-        </Section>
-      ) : null}
+      {p.faqNode}
 
       <div className="bl-pied p27-in">
         <ArticleSources

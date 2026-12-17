@@ -277,7 +277,9 @@ describe("rendu serveur des facettes et de l'article", () => {
       />,
     );
     expect(h1(html)).toEqual(["Articles sur l’IA : Industrie"]);
-    expect(html).toContain('aria-current="page"');
+    expect(html).toMatch(
+      /class="bl-chip bl-on"[^>]*aria-current="page"|aria-current="page"[^>]*class="bl-chip bl-on"/,
+    );
     const liste = jsonLd(html).find((g) => g["@type"] === "ItemList") as {
       itemListElement: unknown[];
     };
@@ -310,8 +312,8 @@ describe("rendu serveur des facettes et de l'article", () => {
           { anchor: "methode", title: "La méthode" },
         ]}
         essentiel="L’IA prépare le dossier."
-        faq={[{ q: "Une question ?", r: "Une réponse." }]}
-        faqDansJsonLd={false}
+        faqNode={<p>Module FAQ existant</p>}
+        photo={null}
         jsonLd={[
           { "@context": "https://schema.org", "@type": "BlogPosting", headline: VUES[0]!.title },
         ]}
@@ -339,13 +341,13 @@ describe("rendu serveur des facettes et de l'article", () => {
     expect(html).toContain('rel="author"');
     const g = jsonLd(html);
     expect(g.some((x) => x["@type"] === "BlogPosting")).toBe(true);
-    expect(g.filter((x) => x["@type"] === "FAQPage")).toHaveLength(1);
+    expect(g.filter((x) => x["@type"] === "ItemList")).toHaveLength(1);
     expect(g.some((x) => x["@type"] === "BreadcrumbList")).toBe(true);
     expect(html).toContain('href="/fr/blog/ia-moins-de-10-salaries"');
     expect(html).toContain("Dans cet article");
   });
 
-  it("article : si la page fournit déjà un FAQPage unique, le corps n'en ajoute pas", async () => {
+  it("article : photo de l'article utilisée quand elle existe ; la FAQ vient du module existant", async () => {
     const { CorpsArticle2027 } = await import("@/app/[locale]/blog/_v2027/CorpsArticle");
     const html = renderToStaticMarkup(
       <CorpsArticle2027
@@ -365,8 +367,8 @@ describe("rendu serveur des facettes et de l'article", () => {
         html="<p>x</p>"
         sommaire={[]}
         essentiel={null}
-        faq={[{ q: "Q ?", r: "R." }]}
-        faqDansJsonLd
+        faqNode={null}
+        photo={{ src: "/photo.jpg", alt: "Photo de test" }}
         jsonLd={[{ "@type": "FAQPage", mainEntity: [] }]}
         fil={[
           { nom: "Accueil", href: "/" },
@@ -382,7 +384,9 @@ describe("rendu serveur des facettes et de l'article", () => {
         fin={null}
       />,
     );
-    expect(jsonLd(html).filter((x) => x["@type"] === "FAQPage")).toHaveLength(1);
+    expect(html).toContain("photo.jpg");
+    expect(html).toContain("Photo de test");
+    expect(html).not.toContain('class="p27-faq"');
   });
 });
 
@@ -403,6 +407,14 @@ describe("feuille de la famille", () => {
   });
   it("≤ 8 Ko gzip", () => {
     expect(gzipSync(brut).length).toBeLessThanOrEqual(8 * 1024);
+  });
+  it("les petites légendes (small) ont une taille explicite ≥ 1rem", () => {
+    expect(css).toMatch(/\.bl-pn small\s*\{[^}]*font-size:\s*var\(--fs-small\)/);
+    expect(css).toMatch(/\.bl-rub small[\s\S]*?font-size:\s*var\(--fs-small\)/);
+  });
+  it("le corps de l'article rétablit paragraphes, listes et tableaux (reset Tailwind)", () => {
+    expect(css).toMatch(/\.bl-prose ul\s*\{[^}]*list-style:\s*disc/);
+    expect(css).toMatch(/\.bl-prose p,[\s\S]*?margin:\s*0 0 var\(--s-3\)/);
   });
   it("aucune police sous 16 px", () => {
     for (const m of css.matchAll(/font-size:\s*(\d+(?:\.\d+)?)px/g)) {

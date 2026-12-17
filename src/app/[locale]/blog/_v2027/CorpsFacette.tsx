@@ -57,7 +57,11 @@ export function CorpsFacette2027({
       <JsonLd
         graphe={[
           collectionBlog2027({ chemin, nom: titre, bref, majLe: maj }),
-          itemListBlog2027(chemin, titre, articles),
+          itemListBlog2027(
+            chemin,
+            titre,
+            articles.filter((a) => a.indexable !== false),
+          ),
         ]}
       />
       <Heros2027
@@ -91,7 +95,7 @@ export function CorpsFacette2027({
       <Section id="explorer" etiquette="t-ex">
         <Titre niveau={2} texte={f.changer || "Parcourir par rubrique"} id="t-ex" />
         {changer.length > 0 ? <Pastilles etiquette={f.changer} items={changer} /> : null}
-        <h3 className="bl-ext">Parcourir par rubrique</h3>
+        {changer.length > 0 ? <h3 className="bl-ext">Parcourir par rubrique</h3> : null}
         <Pastilles etiquette="Rubriques du blog" items={pastillesRubriques(RUBRIQUES_BLOG_2027)} />
       </Section>
 

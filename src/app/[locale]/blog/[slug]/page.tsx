@@ -639,8 +639,22 @@ export default async function BlogArticle({ params }: Props) {
         html={dbBodyHtml}
         sommaire={tocItems.map((t) => ({ anchor: t.anchor, title: t.title }))}
         essentiel={tldrText}
-        faq={faqItemsAffiches.map((f) => ({ q: f.question, r: f.answer }))}
-        faqDansJsonLd={faqJsonLdParLaPage}
+        faqNode={
+          <ArticleFaq
+            items={faqItemsAffiches}
+            sansJsonLd={faqJsonLdParLaPage}
+            locale={loc}
+            dateModified={view.updatedAt ?? view.publishedAt}
+          />
+        }
+        photo={
+          view.featuredImage
+            ? {
+                src: view.featuredImage,
+                alt: altImagePourLocale(view.featuredImageAlt, view.title, loc),
+              }
+            : null
+        }
         jsonLd={[articleJsonLd, ...(faqCorpsJsonLd ? [faqCorpsJsonLd] : [])]}
         fil={[
           { nom: "Accueil", href: "/" },
@@ -665,6 +679,15 @@ export default async function BlogArticle({ params }: Props) {
         }
         complements={
           <>
+            <ArticleKeyTakeaway text={view.keyTakeaway} locale={loc} />
+            <ArticleExpertQuote quote={view.expertQuote} locale={loc} />
+            {anchorVilleHref ? (
+              <p className="p27-in">
+                Cet article concerne{" "}
+                <Link href={anchorVilleHref as never}>l’IA à {anchorVille?.nameFr}</Link> : voir la
+                page locale.
+              </p>
+            ) : null}
             <InfographiesDeLaPage chemin={`/fr/blog/${slug}`} locale={loc} />
             <ArticlePeopleAlsoAsk items={peopleAlsoAsk} locale={loc} />
           </>
@@ -672,6 +695,8 @@ export default async function BlogArticle({ params }: Props) {
         fin={
           <>
             {themeEncart ? <EncartEnVideo theme={themeEncart} /> : null}
+            <ArticleShareBar url={pageUrl} title={view.title} locale={loc} />
+            <QualiopiContentBadge locale={loc} />
             <ArticleNewsletterInline locale={loc} source="blog-fin-article" />
             <LiensCommerciaux contexte="article" slug={slug} depuis="article" />
           </>

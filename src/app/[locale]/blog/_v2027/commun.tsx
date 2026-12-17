@@ -82,6 +82,8 @@ export interface CarteArticle2027 {
   readonly lecture: string;
   readonly categorySlug: string | null;
   readonly route?: "blog" | "actualites" | "guides";
+  /** Faux = affiché mais absent de l'ItemList (articles non indexables des facettes). */
+  readonly indexable?: boolean;
 }
 
 export function hrefArticle(a: Pick<CarteArticle2027, "slug" | "route">): string {

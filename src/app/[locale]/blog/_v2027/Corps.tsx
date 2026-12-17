@@ -100,6 +100,7 @@ export async function CorpsBlog2027() {
           itemListBlog2027("/blog", "Articles du blog Axion-IA.com", page),
         ]}
       />
+      {totalPages > 1 ? <link rel="next" href="/fr/blog/page/2" /> : null}
       <Heros2027
         fond="ivoire"
         retour={false}
