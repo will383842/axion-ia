@@ -52,7 +52,7 @@ describe("source du texte", () => {
   it("aucun montant tapé dans les sources du corps : tout vient de pricing.ts ou de primes-2027.ts", () => {
     for (const f of SOURCES) {
       expect(sansCommentaires(lire(f)), f).not.toMatch(
-        /\b(?:500|150|700|900|2[\s\u00a0\u202f]?000|1[\s\u00a0\u202f]?[46]90)\b/,
+        /\b(?:500|150|600|700|900|2[\s\u00a0\u202f]?000|1[\s\u00a0\u202f]?[46]90)\b/,
       );
     }
   });
@@ -70,14 +70,16 @@ describe("l'argent", () => {
     expect(t).toContain(
       `${COMMISSION_FORMATION_PAR_JOURNEE_EUR.toLocaleString("fr-FR")} € HT`.replace(/\s+/g, " "),
     );
-    expect(PREMIERS_PAS).toEqual({ journees: 4, jours: 120, montantEur: 900 });
+    expect(PREMIERS_PAS).toEqual({ journees: 4, jours: 120, parJourneeEur: 150, maxEur: 600 });
     expect(PALIERS_DU_MOIS.map((p) => [p.journees, p.montantEur])).toEqual([
       [2, 150],
-      [6, 700],
+      [6, 600],
       [10, 2000],
     ]);
-    expect(t).toContain("900 € pour vos 4 premières Journées, dans vos 120 premiers jours");
-    expect(t).toContain("150 € à 2 Journées, 700 € à 6 Journées, 2 000 € à 10 Journées");
+    expect(t).toContain(
+      "600 € HT au plus, à 150 € HT par Journée, jusqu’à 4 Journées, dans vos 120 premiers jours",
+    );
+    expect(t).toContain("150 € HT à 2 Journées, 600 € HT à 6 Journées, 2 000 € HT à 10 Journées");
     expect(t).toContain("les mêmes paliers, chaque mois");
   });
 
@@ -87,14 +89,14 @@ describe("l'argent", () => {
       expect(PALIERS_DU_MOIS[i]!.montantEur).toBeGreaterThan(PALIERS_DU_MOIS[i - 1]!.montantEur);
     }
     const t = texteDe(await rendu());
-    expect(t).toContain("les paliers ne s’additionnent pas");
+    expect(t).toContain("seul le plus haut palier atteint est payé");
   });
 
   it("jamais de prime sans Journée IA apportée ET payée ; aucun revenu promis", async () => {
     const t = texteDe(await rendu());
     expect(t).toContain("Journée IA apportée et payée");
     expect(t).toMatch(
-      /Une prime n’existe que pour une Journée IA apportée par vous et payée par l’entreprise/,
+      /Une prime n’existe que pour une Journée IA apportée par vous et payée en entier par l’entreprise/,
     );
     expect(t).toMatch(/aucun revenu n’est promis/i);
     expect(t).not.toMatch(/gain garanti|revenu garanti|assuré|sans risque/i);
@@ -102,7 +104,7 @@ describe("l'argent", () => {
 
   it("aucun montant en dehors de la commission de la Journée IA (audit, formation, mise en place restent masqués)", async () => {
     const t = texteDe(await rendu());
-    expect(t).not.toMatch(/\b250\b|30 ?%|15 ?%/);
+    expect(t).not.toMatch(/\b700\b|12 mois|\b250\b|30 ?%|15 ?%/);
   });
 });
 
@@ -125,6 +127,13 @@ describe("vocabulaire et conformité", () => {
 });
 
 describe("rendu du corps", () => {
+  it("les classes composées sont bien séparées par une espace", async () => {
+    const html = await rendu();
+    expect(html).toContain("p27-btn lap-btn--clair");
+    expect(html).not.toMatch(/p27-btnlap|lap-duolap/);
+    expect(lire("Corps.tsx")).toContain('" lap-duo--inv"');
+  });
+
   it("un seul H1, marqueur data-refonte, aucun « main » imbriqué, feuille de la page liée", async () => {
     const html = await rendu();
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);

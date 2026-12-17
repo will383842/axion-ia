@@ -77,25 +77,25 @@ export const PRIMES = {
     {
       id: "premiers-pas",
       titre: "Premiers pas",
-      gros: euros(PREMIERS_PAS.montantEur),
-      texte: `pour vos ${PREMIERS_PAS.journees} premières Journées, dans vos ${PREMIERS_PAS.jours} premiers jours`,
+      gros: euros(PREMIERS_PAS.maxEur),
+      texte: `HT au plus, à ${euros(PREMIERS_PAS.parJourneeEur)} HT par Journée, jusqu’à ${PREMIERS_PAS.journees} Journées, dans vos ${PREMIERS_PAS.jours} premiers jours`,
     },
     {
       id: "paliers",
       titre: "Paliers du mois",
       gros: euros(PALIER_MAX.montantEur),
-      texte: `${PALIERS_DU_MOIS.map((p) => `${euros(p.montantEur)} à ${p.journees} Journées`).join(", ")}`,
+      texte: `${PALIERS_DU_MOIS.map((p) => `${euros(p.montantEur)} HT à ${p.journees} Journées`).join(", ")}`,
     },
     {
       id: "annee",
       titre: "Toute l’année",
-      gros: "12 mois",
+      gros: "Chaque mois",
       texte: "les mêmes paliers, chaque mois",
     },
   ],
   regle: "Journée IA apportée et payée",
   detail:
-    "Une prime n’existe que pour une Journée IA apportée par vous et payée par l’entreprise. Le plus haut palier atteint paie son montant : les paliers ne s’additionnent pas. Chaque règlement est lu dans votre espace.",
+    "Une prime n’existe que pour une Journée IA apportée par vous et payée en entier par l’entreprise. Dans un même mois, seul le plus haut palier atteint est payé. Les conditions de chaque prime sont dans son règlement.",
   legende: "Écran des primes dans l’espace apporteur",
 };
 
