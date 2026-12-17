@@ -268,8 +268,21 @@ jobs:
           MODE: secours
           RUN_ID: ${{ github.run_id }}
           RUN_ATTEMPT: ${{ github.run_attempt }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           echo "::add-mask::$SEO_EQUIPE_JETON"
+          # Alerte Telegram sur refus de réservation : une seule par passage (drapeau), jamais bloquante, aucun montant.
+          alerte_plafond_envoyee=non
+          alerter_plafond() {
+            [ "$alerte_plafond_envoyee" = "non" ] || return 0
+            alerte_plafond_envoyee=oui
+            [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && [ -n "${TELEGRAM_CHAT_ID:-}" ] || return 0
+            echo "::add-mask::$TELEGRAM_BOT_TOKEN"
+            printf 'url = "https://api.telegram.org/bot%s/sendMessage"\ndata-urlencode = "chat_id=%s"\n' \
+              "$TELEGRAM_BOT_TOKEN" "$TELEGRAM_CHAT_ID" |
+              curl -q -sS -o /dev/null --max-time 10 -K - --data-urlencode "text=🔧 Technique : équipe SEO arrêtée, refus de réservation ($1 ; $2 ; run $GITHUB_RUN_ID)." || true
+          }
           budgets="$RUNNER_TEMP/budgets"; ouvertes="$RUNNER_TEMP/reservations-ouvertes"
           : > "$budgets"; : > "$ouvertes"; chmod 600 "$budgets" "$ouvertes"
           liste=($COMPTES); nb=${#liste[@]}
@@ -281,7 +294,11 @@ jobs:
             rc=0
             DEMANDE_USD="$demande" bash scripts/seo-equipe/depense.sh reserver "$X" > "$RUNNER_TEMP/resa.txt" || rc=$?
             if [ "$rc" = "2" ]; then
-              echo "::warning::Réservation refusée pour le compte $X ($(sed -n 's/^refus=//p' "$RUNNER_TEMP/resa.txt")) : il ne sera pas lancé."
+              # Code de refus du serveur (a-z_, 40 max, aucun chiffre) : plafond, plafonds_absents, budget_insuffisant…
+              motif="$(sed -n 's/^refus=//p' "$RUNNER_TEMP/resa.txt")"
+              [ -n "$motif" ] || motif="refus de réservation"
+              echo "::warning::Réservation refusée pour le compte $X ($motif) : il ne sera pas lancé."
+              alerter_plafond "$motif" "compte $X"
               continue
             fi
             [ "$rc" = "0" ] || { grep '^::' "$RUNNER_TEMP/resa.txt" || true; rm -f "$RUNNER_TEMP/resa.txt"; echo "::error::Réservation impossible (compte $X) : aucune dépense."; exit 1; }
