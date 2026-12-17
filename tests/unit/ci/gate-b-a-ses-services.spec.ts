@@ -37,7 +37,7 @@ describe("Gate B dispose de ses services", () => {
 
   it("déclare un service Postgres", () => {
     expect(bloc, "sans base, le seed ne tourne pas et toute la couverture admin se skippe").toMatch(
-      /image:\s*pgvector\/pgvector/,
+      /image:\s*(?:mirror\.gcr\.io\/)?pgvector\/pgvector/,
     );
   });
 
@@ -47,7 +47,7 @@ describe("Gate B dispose de ses services", () => {
       "sans Redis, `checkRateLimit` voit une panne du compteur de tentatives et " +
         '`signInAction` REFUSE toute connexion admin (`surPanne: "refuser"`) — ' +
         "84 échecs sur le run 32506915097, tous lus à tort comme des délais dépassés",
-    ).toMatch(/image:\s*redis:/);
+    ).toMatch(/image:\s*(?:mirror\.gcr\.io\/library\/)?redis:/);
   });
 
   it("l'étape Playwright reçoit un Redis RÉEL, pas le stub de build", () => {

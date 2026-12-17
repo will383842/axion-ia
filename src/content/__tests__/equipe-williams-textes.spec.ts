@@ -96,8 +96,8 @@ describe("fiche Williams — contenu v4", () => {
     expect(hrefs).not.toContain("/interventions/individuel");
   });
 
-  it("le Diagnostic IA dure 45 minutes", () => {
-    expect(JSON.stringify(contenu)).toContain("45 minutes");
+  it("le premier échange n'annonce aucune durée (décision du 10/12)", () => {
+    expect(JSON.stringify(contenu)).not.toMatch(/45 ?min/);
   });
 
   it("plus de trente ans de direction, sans nombre de collaborateurs", () => {

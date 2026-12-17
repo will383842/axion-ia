@@ -63,12 +63,12 @@ const TRAVAIL: readonly Onglet[] = ["accueil", "mapage", "entreprises", "commiss
 const OMBRE_PANNEAU =
   "shadow-[0_2px_4px_color-mix(in_srgb,var(--color-mocha)_18%,transparent),0_18px_36px_-10px_color-mix(in_srgb,var(--color-mocha)_40%,transparent)]";
 /**
- * Barre du bas (P0-3, jury v5) : Manrope 600, 12 à 13 px, `nowrap`, cinq colonnes égales, lettres jamais resserrées.
- * La police condensée de la maquette (absente d'Android et de Windows) rognait « Accueil » à 360 px.
+ * Barre du bas : 18 px minimum (décision de Will : espace apporteur ≥ 18 px), Manrope 600, `nowrap`, lettres jamais
+ * resserrées. Mesuré : « Commissions » pèse ~118 px à 18 px, cinq colonnes de 72 px à 360 px ne le portent pas :
+ * quatre cases (Accueil, Entreprises, Commissions, Plus) ; « Journée » (Mes supports) passe dans la feuille « Plus ».
  */
-const TEXTE_BARRE =
-  "font-sans text-[13px] max-[374px]:text-[12px] font-semibold tracking-normal whitespace-nowrap";
-const CASE_BARRE = `flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-0.5 px-0 ${TEXTE_BARRE}`;
+const TEXTE_BARRE = "font-sans text-[1.125rem] font-semibold tracking-normal whitespace-nowrap";
+const CASE_BARRE = `flex min-h-[56px] flex-col items-center justify-center gap-0.5 px-1 ${TEXTE_BARRE}`;
 
 function libelle(o: Onglet, court: boolean): string {
   if (!menuSimplifie()) return ONGLETS[o];
@@ -202,8 +202,8 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
   const visibles = ongletsVisibles();
   const simplifie = menuSimplifie();
   const actifMenu = simplifie ? entreeDuMenu(actif) : actif;
-  // Barre du bas (P0-3) : Accueil · Journée · Entreprises · Commissions · Plus. « Journée » mène à « Mes supports »
-  // (la fiche et l'affiche Journée IA y vivent ; aucune page propre n'existe encore). Tout le reste est dans « Plus ».
+  // Barre du bas (P0-3) : Accueil · Entreprises · Commissions · Plus (4 cases : 5 ne tiennent pas à 18 px, cf. TEXTE_BARRE).
+  // « Mes supports » (Journée IA) et tout le reste sont dans « Plus ».
   const casesBarre: CaseBarre[] = [];
   const enBarre: Onglet[] = [];
   const poser = (o: Onglet, cle: string, texte: string, icone: NomIcone, actifCase: boolean) => {
@@ -212,14 +212,6 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
   };
   if (visibles.includes("accueil"))
     poser("accueil", "accueil", T.barre.accueil, "accueil", actifMenu === "accueil");
-  if (visibles.includes("supports") && lien("supports") !== null)
-    casesBarre.push({
-      cle: "journee",
-      libelle: T.barre.journee,
-      icone: "journee",
-      href: lien("supports"),
-      actif: actifMenu === "supports",
-    });
   if (visibles.includes("entreprises"))
     poser(
       "entreprises",
@@ -237,9 +229,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
       actifMenu === "commissions",
     );
   const horsBarre = visibles.filter((o) => !enBarre.includes(o));
-  // « Journée » porte déjà « Mes supports » : la page n'allume alors qu'une case, et n'est pas redite dans « Plus ».
-  const journeeEnBarre = casesBarre.some((c) => c.cle === "journee");
-  const dansPlus = journeeEnBarre ? horsBarre.filter((o) => o !== "supports") : horsBarre;
+  const dansPlus = horsBarre;
   const plusActif = dansPlus.includes(actifMenu);
   const travail = visibles.filter((o) => TRAVAIL.includes(o));
   const ressources = visibles.filter((o) => !TRAVAIL.includes(o) && o !== "documents");
@@ -400,10 +390,10 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
         )}
       </main>
 
-      {/* Téléphone : la barre du bas, cinq cases égales. « Plus » ouvre la feuille des autres rubriques. */}
+      {/* Téléphone : la barre du bas, quatre cases. « Plus » ouvre la feuille des autres rubriques. */}
       <nav
         aria-label={T.menu}
-        className={`bg-mocha ${enConsole ? "sticky" : "fixed"} inset-x-0 bottom-0 z-20 grid h-[calc(64px+env(safe-area-inset-bottom))] grid-cols-5 pb-[env(safe-area-inset-bottom)] min-[900px]:hidden`}
+        className={`bg-mocha ${enConsole ? "sticky" : "fixed"} inset-x-0 bottom-0 z-20 flex h-[calc(64px+env(safe-area-inset-bottom))] items-stretch justify-around pb-[env(safe-area-inset-bottom)] max-[359px]:grid max-[359px]:h-[calc(112px+env(safe-area-inset-bottom))] max-[359px]:grid-cols-2 min-[900px]:hidden`}
       >
         {casesBarre.map((c) => (
           <LienBarre key={c.cle} c={c} />

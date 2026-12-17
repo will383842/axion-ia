@@ -23,6 +23,19 @@ import {
   type ResultatAction,
 } from "./_roles";
 import { readContentGenConfig, writeContentGenConfig } from "./_settings";
+import {
+  BORNES,
+  BUDGET_JOUR_USD_DEFAUT,
+  CLE_BUDGET_JOUR_USD,
+  CLE_PLAFOND_GENERATION,
+  CLE_PLAFOND_PUBLICATION,
+  GENERATION_JOUR_DEFAUT,
+  appliqueBudget,
+  appliqueGeneration,
+  appliquePublication,
+  nombrePositif,
+} from "../../content-gen/plafonds-console";
+import { CLE_PLAFOND_SECURITE } from "../../content-gen/porte-qualite/plafond-securite";
 import { CONTENT_TYPES_ALL } from "./policies-constants";
 import {
   resolveIntentDistribution,
@@ -215,6 +228,132 @@ export async function updateMaxPublishPerDay(value: number): Promise<ResultatAct
     return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "updateMaxPublishPerDay" } });
+    const message = messageReglage(e);
+    if (message) return { ok: false, message };
+    throw e;
+  }
+}
+
+// ────────────────────────────────────────────────────────────────────
+// Volume et budget du jour (écran /settings/policies) — sans variable d'environnement
+// ────────────────────────────────────────────────────────────────────
+
+export interface LigneVolumeBudget {
+  /** Valeur saisie en console ; `null` = rien de saisi (repli habituel). */
+  readonly saisie: number | null;
+  /** Valeur réellement appliquée ; `null` = montée en charge automatique (publication). */
+  readonly appliquee: number | null;
+  /** Qui bride, en français. */
+  readonly brideur: string;
+}
+
+export interface VolumeBudget {
+  readonly generation: LigneVolumeBudget;
+  readonly publication: LigneVolumeBudget;
+  readonly budgetUsd: LigneVolumeBudget;
+  readonly valeurDefaut: { readonly generation: number; readonly budgetUsd: number };
+}
+
+export async function getVolumeBudget(): Promise<VolumeBudget> {
+  await requireAdmin();
+  const [gen, pub, bud, porte, politiques] = await Promise.all([
+    readContentGenConfig<unknown>(CLE_PLAFOND_GENERATION, null),
+    readContentGenConfig<unknown>(CLE_PLAFOND_PUBLICATION, null),
+    readContentGenConfig<unknown>(CLE_BUDGET_JOUR_USD, null),
+    readContentGenConfig<unknown>(CLE_PLAFOND_SECURITE, null),
+    readContentGenConfig<Partial<ContentPolicies>>("policies", {}),
+  ]);
+  const entrees = {
+    genereBase: gen,
+    publieBase: pub,
+    budgetBase: bud,
+    porteBase: porte,
+    politiques,
+    env: process.env,
+  };
+  const genSaisie = nombrePositif(
+    typeof gen === "object" && gen !== null ? (gen as { maxPerDay?: unknown }).maxPerDay : gen,
+  );
+  const ligne = (
+    saisie: number | null,
+    r: { valeur: number | null; brideur: string },
+  ): LigneVolumeBudget => ({ saisie, appliquee: r.valeur, brideur: r.brideur });
+  return {
+    generation: ligne(genSaisie, appliqueGeneration(entrees)),
+    publication: ligne(nombrePositif(pub), appliquePublication(entrees)),
+    budgetUsd: ligne(nombrePositif(bud), appliqueBudget(entrees)),
+    valeurDefaut: { generation: GENERATION_JOUR_DEFAUT, budgetUsd: BUDGET_JOUR_USD_DEFAUT },
+  };
+}
+
+/** `null` = champ vide (on revient au repli) ; `undefined` = ne pas toucher. */
+export interface SaisieVolumeBudget {
+  readonly generation: number | null;
+  readonly publication: number | null;
+  readonly budgetUsd: number | null;
+}
+
+const entierBorne = (b: { min: number; max: number }) =>
+  z.number().int().min(b.min).max(b.max).nullable();
+const SaisieVolumeBudgetSchema = z
+  .object({
+    generation: entierBorne(BORNES.generation),
+    publication: entierBorne(BORNES.publication),
+    budgetUsd: z.number().min(BORNES.budgetUsd.min).max(BORNES.budgetUsd.max).nullable(),
+  })
+  .strict();
+
+export async function updateVolumeBudget(input: SaisieVolumeBudget): Promise<ResultatAction> {
+  const session = await requireAdmin();
+  const refus = refusEditeur(session.role);
+  if (refus) return refus;
+  const parse = SaisieVolumeBudgetSchema.safeParse(input);
+  if (!parse.success) {
+    return {
+      ok: false,
+      message:
+        "Valeurs invalides : articles et publications par jour = entier de 1 à 1000 ; budget = de 1 à 1000 $ ; laissez vide pour revenir au réglage habituel.",
+    };
+  }
+  try {
+    const avant = await getVolumeBudget();
+    // On n'écrit que ce qui change : rien de saisi = aucune ligne créée, aucun comportement modifié.
+    // « Vider » écrit 0, que chaque lecteur traite déjà comme « non réglé ».
+    const v = parse.data;
+    if ((v.generation ?? null) !== avant.generation.saisie) {
+      await writeContentGenConfig(
+        CLE_PLAFOND_GENERATION,
+        { maxPerDay: v.generation ?? 0 },
+        session.userId,
+        v.generation === null
+          ? "Articles générés par jour : retour au réglage habituel"
+          : `Articles générés par jour : ${v.generation}`,
+      );
+    }
+    if ((v.publication ?? null) !== avant.publication.saisie) {
+      await writeContentGenConfig(
+        CLE_PLAFOND_PUBLICATION,
+        v.publication ?? 0,
+        session.userId,
+        v.publication === null
+          ? "Publications par jour : retour au réglage habituel"
+          : `Publications par jour : ${v.publication}`,
+      );
+    }
+    if ((v.budgetUsd ?? null) !== avant.budgetUsd.saisie) {
+      await writeContentGenConfig(
+        CLE_BUDGET_JOUR_USD,
+        v.budgetUsd ?? 0,
+        session.userId,
+        v.budgetUsd === null
+          ? "Budget du générateur par jour : retour au réglage habituel"
+          : `Budget du générateur par jour : ${v.budgetUsd} $`,
+      );
+    }
+    revalidatePath(`/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/settings/policies`);
+    return { ok: true };
+  } catch (e) {
+    Sentry.captureException(e, { tags: { area: "content-gen", action: "updateVolumeBudget" } });
     const message = messageReglage(e);
     if (message) return { ok: false, message };
     throw e;

@@ -97,6 +97,9 @@ vi.mock("@/components/admin/apporteurs/fiche/LienArchive", () => ({
 vi.mock("@/components/admin/apporteurs/fiche/BlocAvenant", () => ({
   BlocAvenant: () => <span>[[BlocAvenant]]</span>,
 }));
+vi.mock("@/components/admin/apporteurs/fiche/BlocPageProvisoire", () => ({
+  BlocPageProvisoire: () => <span>[[BlocPageProvisoire]]</span>,
+}));
 vi.mock("@/components/admin/apporteurs/fiche/RetraitDuReseau", () => ({
   RetraitDuReseau: ({ resiliationHref }: { resiliationHref?: string | null }) => (
     <span>{`[[RetraitDuReseau resiliationHref=${resiliationHref ?? "null"}]]`}</span>
@@ -305,6 +308,7 @@ describe("fiche apporteur : six onglets, chaque bloc dans UN seul", () => {
       reseau: ["ParrainEtNote", "CumulVigilance", "SoldeNegatifFiche"],
       fin: [
         "FinDeVie",
+        "BlocPageProvisoire",
         `RetraitDuReseau resiliationHref=/fr/console/apporteurs/${ID}?onglet=fin#resiliation`,
       ],
     },

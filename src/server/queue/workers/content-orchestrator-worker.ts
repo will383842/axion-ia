@@ -45,9 +45,10 @@ import {
   type BacklogRecoverySettings,
 } from "@/server/content-gen/recovery/backlog-recovery";
 import { readKillSwitchFailSafe } from "@/server/content-gen/config-store";
+import { publicationAutoPlan365Allumee } from "@/server/content-gen/plan-365/publication-auto";
 import { tickPlan365 } from "@/server/content-gen/plan-365/plan-365";
 import { creerPortsPlan365 } from "@/server/content-gen/plan-365/plan-365-io";
-import { PLAN_365 } from "@/server/content-gen/plan-365/donnees";
+import { PLAN_COMPLET } from "@/server/content-gen/plan-365/plan-complet";
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
 import { buildWeightedSequence } from "@/server/content-gen/scheduler/type-sequence";
 // Fix 2026-07-18 — resync des compteurs de campagne (failedCount/publishedCount).
@@ -865,6 +866,19 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
     antiBurstEnabled: true,
   });
   let globalRoom = allowedNow;
+  // Plan 365 en publication automatique (CONTENT_PLAN_365_PUBLICATION_AUTO) : sa voie n'est pas
+  // bridée à 3 par jour. Même enveloppe du jour, même courbe ; seule la bride de la relecture
+  // obligatoire (qui ne la concerne pas) est levée, pour le plan seulement.
+  const allowedPlan365 = computeCampaignTickBudget({
+    dailyTarget: plafondGenerationEffectif(
+      { maxPerDay: resolveCapPerDay(dailyCap) },
+      politiquesRelecture,
+      publicationAutoPlan365Allumee(process.env),
+    ),
+    createdToday: consumedToday,
+    msSinceStartOfDay: msSinceStartOfDay(),
+    antiBurstEnabled: true,
+  });
 
   // Reprise du retard (2026-08-15) — AVANT l'early-return « aucune campagne en
   // cours », pour deux raisons : une partie des jobs en échec n'appartient à
@@ -899,7 +913,7 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
     // produit et déjà payé.
     const improver = getQualityImproverQueue();
     const stranded = improver
-      ? await sweepStrandedQualityJobs(improver, recovery)
+      ? await sweepStrandedQualityJobs(improver, recovery, genQueue)
       : { requeued: 0, skipped: 0, closed: 0 };
     // Les clôtures comptent dans le total : un tick qui n'a rien relancé mais a
     // vidé la tête de fenêtre a fait un travail réel, et le taire laisserait
@@ -924,7 +938,13 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
   // place du plafond global du jour (jamais en plus). Éteint par défaut (CONTENT_PLAN_365 === "true").
   // Placé avant le retour « aucune campagne » : le plan part même sans campagne en cours.
   try {
-    const r = await tickPlan365(creerPortsPlan365(getContentGenQueue()), PLAN_365, globalRoom);
+    // Ce que la reprise a déjà pris (allowedNow - globalRoom) est retiré de la place du plan.
+    const placePlan365 = Math.max(0, allowedPlan365 - (allowedNow - globalRoom));
+    const r = await tickPlan365(
+      creerPortsPlan365(getContentGenQueue()),
+      PLAN_COMPLET,
+      placePlan365,
+    );
     globalRoom = Math.max(0, globalRoom - r.placesConsommees);
     if (r.issue !== "eteint") {
       console.log(`[orchestrator] plan365 ${r.issue}${r.id ? ` ${r.id}` : ""}`);

@@ -91,7 +91,7 @@ export function resoudreImagePartageArticle(
     };
   }
 
-  // 2. Sinon l'illustration verte de la rubrique, servie depuis notre domaine en 1200×675
+  // 2. Sinon l'illustration de la rubrique, servie depuis notre domaine en 1200×675
   //    (dimensions connues par construction). Plus de hero Unsplash hotlinkée ni d'image
   //    rapatriée : `og-blog-manifest.ts` n'est plus lu (retrait 30 jours après la bascule).
   return {

@@ -1,4 +1,4 @@
-// Correction du dirigeant (20/11/2026) : l'AUDIT convient aux entreprises de 2 à 250 salariés ;
+// Correction du dirigeant (20/11/2026) : l'AUDIT convient aux entreprises, associations et collectivités (aucune borne de taille) ;
 // seule la FORMATION de l'après-midi est limitée à 15 personnes. Un texte public qui associe
 // « audit » ou « Journée IA » à une limite de 15 personnes, sans dire que la limite concerne la
 // formation, laisse croire que l'audit est réservé aux entreprises de 15 personnes.
@@ -62,7 +62,7 @@ describe("la limite de 15 personnes ne qualifie que la formation", () => {
     expect(phrasesFautives("L’audit : jusqu’à 15 participants.")).toHaveLength(1);
     expect(
       phrasesFautives(
-        "L’audit convient aux entreprises de 2 à 250 salariés ; la formation de l’après-midi accueille jusqu’à 15 personnes.",
+        "L’audit convient aux entreprises, associations et collectivités ; la formation de l’après-midi accueille jusqu’à 15 personnes.",
       ),
     ).toHaveLength(0);
     // « 2 à 15 personnes » décrit une formation : jamais signalé.
@@ -78,13 +78,11 @@ describe("la limite de 15 personnes ne qualifie que la formation", () => {
     expect(fautes).toEqual([]);
   });
 
-  it("l'audit annonce 2 à 250 salariés sur la page Journée IA et la FAQ des prix", () => {
-    for (const f of [
-      "src/app/[locale]/journee-ia/contenu.ts",
-      "src/app/[locale]/prix-audit-ia/contenu.ts",
-    ]) {
+  it("l'audit ne qualifie pas sa cible par une borne de taille dans la FAQ des prix", () => {
+    // journee-ia/contenu.ts porte encore la borne (lot 3) : plus exigée ici, ni inversée.
+    for (const f of ["src/app/[locale]/prix-audit-ia/contenu.ts"]) {
       expect(readFileSync(resolve(RACINE, f), "utf8")).toMatch(
-        /entreprises de 2 à 250 salariés|2 à 250 salariés/,
+        /convient aux entreprises, associations et collectivités/,
       );
     }
   });

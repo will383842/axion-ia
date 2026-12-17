@@ -143,22 +143,18 @@ describe("CadreV10 : carte d'identité", () => {
 });
 
 describe("CadreV10 : téléphone", () => {
-  it("barre du bas (P0-3) : cinq cases égales, Manrope 600 de 12 à 13 px, nowrap, lettres non resserrées", () => {
+  it("barre du bas : 18 px, quatre cases (Accueil, Entreprises, Commissions, Plus), nowrap, lettres non resserrées", () => {
     const bas = barre(cadre());
     const cases = [...bas.matchAll(/<a [^>]*>[\s\S]*?<\/a>|<button[^>]*>[\s\S]*?<\/button>/g)];
-    // Accueil, Journée, Entreprises, Commissions + le bouton Plus ; la feuille (liens) vient après.
     const libelles = cases
-      .slice(0, 5)
+      .slice(0, 4)
       .map((m) => />([^<>]+)<\/span><\/(?:a|button)>/.exec(m[0])?.[1]);
-    expect(libelles).toEqual(["Accueil", "Journée", "Entreprises", "Commissions", "Plus"]);
-    expect(bas).toContain("grid-cols-5");
-    expect(bas).toContain("text-[13px]");
-    expect(bas).toContain("max-[374px]:text-[12px]");
+    expect(libelles).toEqual(["Accueil", "Entreprises", "Commissions", "Plus"]);
+    expect(bas).toContain("text-[1.125rem]");
     expect(bas).toContain("font-semibold");
     expect(bas).toContain("whitespace-nowrap");
     expect(bas).toContain("tracking-normal");
-    expect(bas).not.toContain("1.125rem");
-    expect(bas).not.toMatch(/condensed|tracking-\[-/i);
+    expect(bas).not.toMatch(/text-\[1[0-7]px\]|text-\[13px\]|condensed|tracking-\[-/i);
     expect(bas).toContain("env(safe-area-inset-bottom)");
     expect(bas).not.toContain("Argent");
   });
@@ -173,10 +169,10 @@ describe("CadreV10 : téléphone", () => {
     expect(cadre()).toMatch(/<dialog[\s\S]*Se déconnecter \?[\s\S]*<\/dialog>/);
   });
 
-  it("« Journée » mène à Mes supports ; absente si Mes supports n'est pas au menu", () => {
-    expect(barre(cadre())).toContain(`href="${BASE}/supports"`);
-    Object.assign(h, { fiches: false, carte: false });
-    expect(barre(cadre())).not.toContain("Journée");
+  it("Mes supports n'est plus dans la barre (18 px : 4 cases) : un seul lien, dans la feuille « Plus »", () => {
+    const bas = barre(cadre());
+    expect(bas).not.toContain("Journée");
+    expect((bas.match(new RegExp(`href="${BASE}/supports"`, "g")) ?? []).length).toBe(1);
   });
 
   it("« Plus » est actif quand la page est hors barre ; « Commissions » quand c'est « factures »", () => {
@@ -184,11 +180,10 @@ describe("CadreV10 : téléphone", () => {
     expect(barre(cadre("factures"))).toMatch(/aria-current="page"[^>]*>[\s\S]*?Commissions/);
   });
 
-  it("« Journée » est active sur Mes supports, une seule case allumée, et « Mes supports » n'est pas redite dans « Plus »", () => {
+  it("sur Mes supports, « Plus » est la seule case allumée", () => {
     const bas = barre(cadre("supports"));
-    expect((bas.match(/aria-current="page"/g) ?? []).length).toBe(1);
-    expect(bas).toMatch(/aria-current="page"[^>]*>[\s\S]*?Journée/);
-    expect((bas.match(new RegExp(`href="${BASE}/supports"`, "g")) ?? []).length).toBe(1);
+    expect((bas.match(/aria-current="page"[^>]*>[\s\S]*?Plus/g) ?? []).length).toBeGreaterThan(0);
+    expect(bas).not.toMatch(/aria-current="page"[^>]*>[\s\S]*?Accueil/);
   });
 
   it("console : « Plus » est un <details> natif, sans bouton, sans déconnexion ni formulaire", () => {

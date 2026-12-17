@@ -20,6 +20,7 @@ const h = vi.hoisted(() => ({
   avenant: null as { statut: string } | null,
   iban: true,
   vigilance: false,
+  provisoire: false,
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: { apporteurAvenant: { findFirst: vi.fn(async () => h.avenant) } },
@@ -28,6 +29,9 @@ vi.mock("@/lib/prisma", () => ({
 vi.mock("server-only", () => ({}));
 vi.mock("@/features/apporteurs-reseau/page-equipe-lecture", () => ({
   pageEquipeDemandable: async () => false,
+}));
+vi.mock("@/features/apporteurs-reseau/page-provisoire-espace", () => ({
+  pageProvisoireEnLigne: async () => h.provisoire,
 }));
 vi.mock("@/features/apporteurs-reseau/resiliation", () => ({
   lireResiliationEnCours: async () => null,
@@ -132,6 +136,7 @@ beforeEach(() => {
   h.avenant = null;
   h.iban = true;
   h.vigilance = false;
+  h.provisoire = false;
   delete process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED;
   delete process.env.APPORTEUR_KIT_RESEAUX_ENABLED;
   process.env.APPORTEUR_SUPPORTS_FICHES_ENABLED = "true";
@@ -145,6 +150,18 @@ const DECLARATION = {
 };
 
 describe("accueil simplifié (fiches allumées)", () => {
+  it("page provisoire en ligne : « Retirer ma page du site » dans « Ma page web », vers la confirmation", async () => {
+    h.provisoire = true;
+    const html = await rendre();
+    expect(texte(html)).toContain("Retirer ma page du site");
+    expect(html).toContain('href="/apporteur/dossier/' + ID + '/jeton-valide/ma-page/retirer"');
+  });
+
+  it("aucune page provisoire en ligne : aucun lien de retrait sur l'accueil", async () => {
+    const html = await rendre();
+    expect(texte(html)).not.toContain("Retirer ma page du site");
+  });
+
   it("les quatre actions, dans l'ordre", async () => {
     const html = await rendre();
     const t = texte(html);

@@ -10,6 +10,8 @@
  * Volume attendu : ~249 lignes (états ONU + dépendances reconnues).
  */
 
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { PrismaClient } from "../../generated/client";
 
 type CountryApiRow = {
@@ -73,7 +75,7 @@ export async function seedCountries(client: PrismaClient): Promise<number> {
 }
 
 // Standalone execution (pnpm tsx prisma/seeds/image-bank/seed-countries.ts)
-if (require.main === module) {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const prisma = new PrismaClient();
   seedCountries(prisma as unknown as PrismaClient)
     .then((count) => {

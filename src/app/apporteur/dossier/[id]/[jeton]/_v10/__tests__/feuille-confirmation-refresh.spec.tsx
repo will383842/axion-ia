@@ -45,7 +45,7 @@ it("après l'envoi, router.refresh() est appelé, la feuille est fermée et la c
     const champ = container.querySelector(`input[name="${nom}"]`) as HTMLInputElement | null;
     if (champ) fireEvent.change(champ, { target: { value: valeur } });
   }
-  // Case « j'ai prévenu la personne » (obligatoire depuis #3551).
+  // Case « j'ai prévenu la personne » (obligatoire depuis la PR 3551).
   fireEvent.click(container.querySelector('input[name="prevenue"]') as HTMLInputElement);
   fireEvent.submit(container.querySelector("form")!);
   await waitFor(() => expect(h.refresh).toHaveBeenCalledTimes(1));

@@ -1,4 +1,5 @@
 "use client";
+// use-client: ouvre et ferme la feuille « Plus » (dialog natif) : état local, aucun accès serveur.
 
 // La feuille « Plus » de la barre du bas (téléphone). Seul JavaScript client du cadre, borné : ouvrir et fermer un
 // <dialog> natif, et rendre le bouton « retour » du téléphone à la feuille (pushState à l'ouverture, fermeture au

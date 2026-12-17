@@ -120,6 +120,9 @@ const SELECTION_EXISTANT = {
   status: true,
   category: true,
   publishedAt: true,
+  /** Page provisoire en ligne : l'adresse est figée (D4), « Ma page » ne la recalcule plus. */
+  provisoireEnLigneAt: true,
+  afficherVille: true,
   erasureRequestedAt: true,
   withdrawnAt: true,
   photoConsentAt: true,
@@ -364,7 +367,9 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
           // B1 : tant que la page n'a JAMAIS été en ligne, l'adresse suit la case « Afficher ma ville » de la
           // dernière demande (coché puis décoché ⇒ plus de ville dans l'URL). Une adresse déjà publiée est figée
           // (D9/D10 : redirections). L'adresse actuelle est gardée si elle est déjà la bonne (racine ou racine-N).
-          if (existant.publishedAt === null) {
+          // Une page provisoire déjà en ligne fige l'adresse dès sa mise en ligne (D4) : elle est partagée depuis
+          // le premier jour, la changer la mettrait en 404.
+          if (existant.publishedAt === null && !existant.provisoireEnLigneAt) {
             const racine =
               racineSlugPage(prenom.prenom, {
                 ville: communeNom ?? null,
@@ -376,6 +381,28 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
               (existant.slug.startsWith(`${racine}-`) &&
                 /^\d+$/.test(existant.slug.slice(racine.length + 1)));
             if (!dejaBonne) Object.assign(donnees, { slug: await premierSlugLibre(t, racine) });
+          }
+          // D4 : la page provisoire est déjà partagée, mais la ville a été retirée depuis : l'adresse est recalculée
+          // sans la ville et l'ancienne redirige (308, `previousSlugs`). Une adresse sans ville n'est jamais touchée.
+          if (
+            existant.publishedAt === null &&
+            existant.provisoireEnLigneAt &&
+            existant.afficherVille &&
+            entree.afficherVille !== true
+          ) {
+            const racine =
+              racineSlugPage(prenom.prenom, {
+                ville: null,
+                codeDepartement: lieu.departmentCode,
+                afficherVille: false,
+              }) ?? "collaborateur";
+            const nouveau = await premierSlugLibre(t, racine);
+            if (nouveau !== existant.slug) {
+              Object.assign(donnees, {
+                slug: nouveau,
+                previousSlugs: { push: existant.slug },
+              });
+            }
           }
           const r = await t.teamMember.updateMany({
             where: {

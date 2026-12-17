@@ -249,7 +249,7 @@ describe("Accueil V10 : premier jour", () => {
     expect(bloc).toContain('aria-hidden="true"');
     expect(texte(bloc)).toContain("Vous n'avez encore déclaré aucune entreprise.");
   });
-  it("l'équivalent restylé de « Votre premier jour » : trois liens (l'ancien accueil de main a changé : parcours en 3 étapes, #3566)", async () => {
+  it("l'équivalent restylé de « Votre premier jour » : trois liens (l'ancien accueil de main a changé : parcours en 3 étapes, PR 3566)", async () => {
     process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
     const html = principal(await rendre());
     const bloc = /data-premier-jour-liens[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
@@ -308,7 +308,7 @@ describe("Accueil : interrupteur éteint = rendu de main inchangé", () => {
   it("l'ancien « Votre premier jour · 3 minutes », aucune marque V10", async () => {
     delete process.env.APPORTEUR_ESPACE_V10_ENABLED;
     const html = await rendre();
-    // Main a remplacé « Votre premier jour » par le parcours en 3 étapes (#3566) : on garde le rendu de main.
+    // Main a remplacé « Votre premier jour » par le parcours en 3 étapes (PR 3566) : on garde le rendu de main.
     expect(html).not.toContain("data-premier-jour=");
     expect(texte(html)).toContain("Bonjour Camille");
     expect(html).not.toMatch(/data-premier-jour-v10|data-accueil-v10|data-chargement-v10/);
