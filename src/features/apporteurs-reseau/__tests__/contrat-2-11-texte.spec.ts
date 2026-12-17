@@ -31,8 +31,17 @@ describe("contrat 2.11 : texte construit depuis la 2.9", () => {
 
   it("empreinte FIGÉE : le texte 2.11 ne bouge pas sans décision", () => {
     expect(sha(CONTRAT_V2_11_MARKDOWN)).toBe(
-      "683e773c6f099a9b24297406ddb43771d5f9fdd4d9fc73c5ab77dcf4f0fc764b",
+      "2f4b1c22ad5e59cec30c6228069e99c89576b079bfe424c1abbb171f804db1d2",
     );
+  });
+
+  it("7.2 : durée de conservation chiffrée (trois ans), plus de « sans échéance » ; la 2.9 reste figée", () => {
+    expect(CONTRAT_V2_9_MARKDOWN).toContain("sans échéance fixée à l'avance");
+    expect(CONTRAT_V2_11_MARKDOWN).not.toContain("sans échéance");
+    expect(CONTRAT_V2_11_MARKDOWN).toContain(
+      "pendant trois ans à compter de leur réception ou du dernier échange avec la personne",
+    );
+    expect(CONTRAT_V2_11_MARKDOWN).toContain("sont mises à l'écart");
   });
 
   it("les articles 2.2 et « aucune obligation… » sont inchangés mot pour mot", () => {

@@ -1,4 +1,4 @@
-// Les 8 e-mails du régime garde (lot L5) et l'accusé n° 9 : textes IDENTIQUES au dossier validé
+// Les 7 e-mails du régime garde (lot L5) et l'accusé n° 9 : textes IDENTIQUES au dossier validé
 // (axion-plans-prive, demandes-garde/emails.md), un seul bouton, aucun mot interdit côté client.
 import { describe, expect, it } from "vitest";
 
@@ -43,7 +43,7 @@ const NOMS_APPORTEUR = [
   "garde-collaborateur-derogation",
   "garde-collaborateur-annulee",
 ];
-const NOMS_CLIENT = ["garde-client-temoin", "garde-client-message"];
+const NOMS_CLIENT = ["garde-client-message"];
 
 describe("e-mails du régime garde : textes validés", () => {
   it("sont connus du worker", () => {
@@ -153,20 +153,11 @@ describe("e-mails du régime garde : textes validés", () => {
     );
   });
 
-  it("n° 7 : le témoin du client", async () => {
-    const r = await rendre("garde-client-temoin");
-    const t = plat(r.text);
-    expect(r.subject).toBe("Votre demande à Axion-IA.com");
-    expect(t).toContain("Bonjour Camille,");
-    expect(t).toContain(
-      "Dominique, collaborateur Axion-IA.com, a noté vous avoir appelée aujourd'hui à 14 h 20.",
-    );
-    expect(t).toContain("Rien reçu ? Dites-le-nous, nous vous rappelons.");
-    expect(r.html).toContain("Je n&#x27;ai pas été appelée");
-    expect(r.html).toContain(`href="${LIEN}"`);
+  it("le témoin « Rien reçu ? » n'existe plus (contraire aux articles 3.7 et 7.2 du contrat)", () => {
+    expect(estGabaritConnu("garde-client-temoin")).toBe(false);
   });
 
-  it("n° 8 : message laissé, choix d'un moment", async () => {
+  it("n° 7 : message laissé, choix d'un moment", async () => {
     const r = await rendre("garde-client-message");
     const t = plat(r.text);
     expect(r.subject).toBe("Dominique a essayé de vous joindre");
@@ -176,16 +167,16 @@ describe("e-mails du régime garde : textes validés", () => {
     expect(t).toContain(
       "Quand préférez-vous être rappelée ? Choisissez un moment, il suffit d'un clic.",
     );
-    expect(t).toContain("Aucun message reçu ? Vous le dites depuis la même page.");
+    expect(t).not.toContain("Aucun message reçu");
     expect(r.html).toContain("Choisir un moment");
   });
 
   it("collaboratrice : l'accord suit la charge", async () => {
-    const r = await rendre("garde-client-temoin", {
+    const r = await rendre("garde-client-message", {
       accordCollaborateur: "f",
       collaborateur: "Claire",
     });
-    expect(plat(r.text)).toContain("Claire, collaboratrice Axion-IA.com, a noté");
+    expect(plat(r.text)).toContain("Claire, collaboratrice Axion-IA.com, a essayé");
   });
 
   it("n° 9 : accusé à la réception (texte validé, sans « réseau »)", async () => {
@@ -286,7 +277,7 @@ describe("e-mails du régime garde : règles de rédaction", () => {
   );
 
   it("un lien client hors du site n'est jamais un bouton", async () => {
-    const r = await rendre("garde-client-temoin", { lien: "https://evil.example/fr/demande/x" });
+    const r = await rendre("garde-client-message", { lien: "https://evil.example/fr/demande/x" });
     expect(r.html).not.toContain("evil.example");
   });
 

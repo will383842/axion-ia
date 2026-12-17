@@ -82,9 +82,14 @@ describe("lot site — analyse du 09/10", () => {
     const dediees = sections.filter((x) => x.anchor === "personnes-presentees-par-un-apporteur");
     expect(dediees.length).toBe(2);
     expect(dediees.some((x) => x.body.includes("6.1.f"))).toBe(true);
-    expect(dediees.some((x) => x.body.includes("ne sont pas supprimées automatiquement"))).toBe(
+    // 2026-12-17 : durée chiffrée (trois ans, CNIL), jamais « sans échéance » ni « jusqu'à votre opposition ».
+    expect(dediees.some((x) => x.body.includes("trois ans à compter de leur réception"))).toBe(
       true,
     );
+    expect(dediees.some((x) => x.body.includes("mises à l'écart"))).toBe(true);
+    for (const x of dediees) {
+      expect(x.body).not.toMatch(/sans échéance|jusqu'à votre opposition ou votre demande/);
+    }
   });
 
   it("résidents étrangers : prévenus, sans être renvoyés vers la micro-entreprise française", () => {

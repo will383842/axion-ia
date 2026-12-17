@@ -306,7 +306,6 @@ import {
   ApporteurGardeRappelEmail,
   ApporteurGardeRepriseEmail,
   ClientGardeMessageEmail,
-  ClientGardeTemoinEmail,
   apporteurGardeAnnuleeSubject,
   apporteurGardeArriveeSubject,
   apporteurGardeCreneauSubject,
@@ -314,7 +313,6 @@ import {
   apporteurGardeRappelSubject,
   apporteurGardeRepriseSubject,
   clientGardeMessageSubject,
-  clientGardeTemoinSubject,
 } from "./demande-garde";
 import {
   ApporteurDemandeViaPageEmail,
@@ -897,10 +895,6 @@ const TEMPLATES: TemplateMap = {
   "garde-collaborateur-annulee": {
     subject: apporteurGardeAnnuleeSubject,
     component: ApporteurGardeAnnuleeEmail,
-  },
-  "garde-client-temoin": {
-    subject: clientGardeTemoinSubject,
-    component: ClientGardeTemoinEmail,
   },
   "garde-client-message": {
     subject: clientGardeMessageSubject,

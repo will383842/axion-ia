@@ -1,7 +1,8 @@
-// Les 8 e-mails du régime « garde » des demandes (lot L5, textes validés : axion-plans-prive, demandes-garde/emails.md).
+// Les 7 e-mails du régime « garde » des demandes (lot L5, textes validés : axion-plans-prive, demandes-garde/emails.md).
 //
 //   Côté collaborateur (6) : garde-collaborateur-arrivee, -rappel, -reprise, -creneau, -derogation, -annulee.
-//   Côté client (2)        : garde-client-temoin, garde-client-message.
+//   Côté client (1)        : garde-client-message. (Le témoin « Rien reçu ? » est retiré le 2026-12-17 : il est
+//   contraire aux articles 3.7 et 7.2 du contrat.)
 //
 // Règles tenues ici, et verrouillées par `__tests__/demande-garde.spec.tsx` :
 //   · vouvoiement, 3 à 5 lignes, UN SEUL bouton, aucun point d'exclamation ni formule de pression ;
@@ -165,20 +166,6 @@ export const COPY_GARDE = {
     version: "Vous pouvez nous répondre à cet e-mail pour nous donner votre version.",
     bouton: "Voir la demande",
   },
-  temoin: {
-    objet: "Votre demande à Axion-IA.com",
-    titre: "Votre demande à Axion-IA.com",
-    note: (
-      c: string,
-      acc: "f" | "m" | undefined,
-      accClient: "f" | "m" | undefined,
-      quand: string,
-    ) =>
-      `${c ? `${c}, ${acc === "f" ? "collaboratrice" : "collaborateur"} Axion-IA.com,` : "Un collaborateur Axion-IA.com"} a noté vous avoir ${accClient === "f" ? "appelée" : accClient === "m" ? "appelé" : "appelé(e)"}${quand ? ` ${quand}` : ""}.`,
-    rien: "Rien reçu ? Dites-le-nous, nous vous rappelons.",
-    bouton: (accClient: "f" | "m" | undefined) =>
-      `Je n'ai pas été ${accClient === "f" ? "appelée" : accClient === "m" ? "appelé" : "appelé(e)"}`,
-  },
   message: {
     objet: (c: string) => `${c} a essayé de vous joindre`,
     titre: "On a essayé de vous joindre",
@@ -186,7 +173,7 @@ export const COPY_GARDE = {
       `${c ? `${c}, ${acc === "f" ? "collaboratrice" : "collaborateur"} Axion-IA.com,` : "Un collaborateur Axion-IA.com"} a essayé de vous joindre et vous a laissé un message.`,
     quand: (accClient: "f" | "m" | undefined) =>
       `Quand préférez-vous être ${accClient === "f" ? "rappelée" : accClient === "m" ? "rappelé" : "rappelé(e)"} ? Choisissez un moment, il suffit d'un clic.`,
-    aucun: "Aucun message reçu ? Vous le dites depuis la même page.",
+    apercu: "Choisissez un moment pour être rappelé(e).",
     bouton: "Choisir un moment",
   },
 } as const;
@@ -374,33 +361,7 @@ export function ApporteurGardeAnnuleeEmail({ locale, payload }: Props) {
   );
 }
 
-// ── 7. Client : le témoin, après « Je l'ai eu » ────────────────────────────────────────────────────────────────
-
-export const clientGardeTemoinSubject = (): string => COPY_GARDE.temoin.objet;
-
-export function ClientGardeTemoinEmail({ locale, payload }: Props) {
-  const p = lirePayload(payload);
-  const c = COPY_GARDE.temoin;
-  const href = lienClient(p);
-  return (
-    <EmailLayout
-      famille="B"
-      preview={c.rien}
-      title={c.titre}
-      locale={loc(locale)}
-      sansReseauxSociaux
-      signature="equipe"
-      {...(href ? { cta: { label: c.bouton(p.accord), href }, ctaSecret: true } : {})}
-    >
-      <Text style={para}>
-        {`${bonjour(p, locale)} ${c.note(t(p.collaborateur, 80), p.accordCollaborateur, p.accord, t(p.appelLe, 60))}`}
-      </Text>
-      <Text style={para}>{c.rien}</Text>
-    </EmailLayout>
-  );
-}
-
-// ── 8. Client : après « Pas de réponse, j'ai laissé un message » ───────────────────────────────────────────────
+// ── 7. Client : après « Pas de réponse, j'ai laissé un message » ───────────────────────────────────────────────
 
 export const clientGardeMessageSubject = (_l: Locale, payload: Record<string, unknown>) =>
   COPY_GARDE.message.objet(t(payload["collaborateur"], 80) || "Votre collaborateur");
@@ -412,7 +373,7 @@ export function ClientGardeMessageEmail({ locale, payload }: Props) {
   return (
     <EmailLayout
       famille="B"
-      preview={c.aucun}
+      preview={c.apercu}
       title={c.titre}
       locale={loc(locale)}
       sansReseauxSociaux
@@ -423,7 +384,6 @@ export function ClientGardeMessageEmail({ locale, payload }: Props) {
         {`${bonjour(p, locale)} ${c.essai(t(p.collaborateur, 80), p.accordCollaborateur)}`}
       </Text>
       <Text style={para}>{c.quand(p.accord)}</Text>
-      <Text style={para}>{c.aucun}</Text>
     </EmailLayout>
   );
 }

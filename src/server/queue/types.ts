@@ -234,7 +234,6 @@ export type EmailJobName =
   | "garde-collaborateur-creneau"
   | "garde-collaborateur-derogation"
   | "garde-collaborateur-annulee"
-  | "garde-client-temoin"
   | "garde-client-message"
   | "entreprise-demande-page-relance"
   // Pages collaborateurs, B3a1 : livré au worker AVANT son émetteur (B3a2).

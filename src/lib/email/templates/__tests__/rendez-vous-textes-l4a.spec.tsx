@@ -89,6 +89,9 @@ describe("L4a — information de la personne présentée : base légale, conserv
     expect(lu).toContain("art. 6.1.f");
     expect(lu).toContain("réclamation auprès de la CNIL");
     expect(lu).toContain("Conservation");
-    expect(lu).toContain("jusqu'à votre opposition ou votre demande d'effacement");
+    // 2026-12-17 : durée chiffrée (trois ans) et mise à l'écart, plus de « jusqu'à votre opposition ».
+    expect(lu).toContain("trois ans à compter de leur réception");
+    expect(lu).toContain("mises à l'écart");
+    expect(lu).not.toContain("jusqu'à votre opposition ou votre demande d'effacement");
   });
 });

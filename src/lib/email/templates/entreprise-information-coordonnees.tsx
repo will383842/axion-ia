@@ -79,7 +79,7 @@ export const COPY_INFORMATION_COORDONNEES = {
   baseLegale:
     "Sur quelle base : notre intérêt légitime à présenter nos services aux professionnels (RGPD, art. 6.1.f), ce message portant sur votre activité professionnelle.",
   conservation:
-    "Conservation : elles sont gardées tant qu'elles restent exactes et que vous exercez la fonction pour laquelle elles ont été recueillies, et jusqu'à votre opposition ou votre demande d'effacement ; elles sont mises à jour ou effacées dès que nous apprenons qu'elles ne sont plus exactes.",
+    "Conservation : elles sont gardées trois ans à compter de leur réception ou de votre dernier échange avec nous ; ensuite, ou plus tôt si vous le demandez, elles sont mises à l'écart de nos outils de prospection. Elles sont corrigées ou effacées dès que nous apprenons qu'elles sont fausses.",
   droits: (adresse: string) =>
     `Vos droits : vous pouvez à tout moment demander à y accéder, à les faire rectifier ou effacer, ou vous opposer à leur utilisation. Il suffit de nous écrire à ${adresse}. Vous pouvez aussi introduire une réclamation auprès de la CNIL. Tout est détaillé dans notre `,
   droitsLien: "politique de confidentialité",
