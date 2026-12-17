@@ -57,6 +57,60 @@ export interface CompteurATraiter {
 
 export type CompteursATraiter = Readonly<Record<CleFileATraiter, CompteurATraiter>>;
 
+/** Où mène chaque file : l'écran qui liste ses lignes, et le libellé de la ligne « À traiter ». */
+export const FICHES_FILES_A_TRAITER: Readonly<
+  Record<CleFileATraiter, { libelle: string; chemin: string; aide: string }>
+> = {
+  "a-qualifier": {
+    libelle: "Commissions à qualifier",
+    chemin: "/apporteurs/commissions",
+    aide: "Une décision de qualification est attendue sur chaque ligne.",
+  },
+  "a-verser": {
+    libelle: "Commissions à verser",
+    chemin: "/apporteurs/commissions",
+    aide: "Lignes dues, suspendues comprises ; le virement reste à confirmer.",
+  },
+  "demandes-non-rappelees": {
+    libelle: "Demandes de page non rappelées",
+    chemin: "/collaborateurs/demandes",
+    aide: "Demandes reçues par une page, sans rappel après le délai.",
+  },
+  "pages-web-a-valider": {
+    libelle: "Pages web à valider",
+    chemin: "/collaborateurs/a-valider",
+    aide: "Fiches en attente de décision (comptes à effacement demandé exclus).",
+  },
+  "photos-a-valider": {
+    libelle: "Photos à examiner",
+    chemin: "/collaborateurs/a-valider",
+    aide: "Photos déposées, en attente d'examen.",
+  },
+  "passage-quotidien-en-erreur": {
+    libelle: "Passage quotidien en erreur",
+    chemin: "/apporteurs/a-traiter",
+    aide: "Le dernier passage du réseau est trop ancien ou inconnu.",
+  },
+};
+
+/** Lit la valeur `?file=` d'une adresse : une clé connue, sinon `null` (jamais une erreur). */
+export function cleDeFile(valeur: string | string[] | undefined): CleFileATraiter | null {
+  const v = Array.isArray(valeur) ? valeur[0] : valeur;
+  return (CLES_FILES_A_TRAITER as ReadonlyArray<string>).includes(v ?? "")
+    ? (v as CleFileATraiter)
+    : null;
+}
+
+/** L'adresse d'une file, depuis la base de la console (`/fr/<prefixe>`). */
+export function hrefDeFile(base: string, cle: CleFileATraiter): string {
+  return `${base}${FICHES_FILES_A_TRAITER[cle].chemin}${filtreDeFile(cle)}`;
+}
+
+/** Le total posé sur la pastille du rail : la somme des files, jamais un autre calcul. */
+export function totalATraiter(c: CompteursATraiter): number {
+  return CLES_FILES_A_TRAITER.reduce((n, cle) => n + c[cle].compte, 0);
+}
+
 /** Le filtre d'adresse d'une file. */
 export function filtreDeFile(cle: CleFileATraiter): string {
   return `?file=${cle}`;
@@ -64,12 +118,22 @@ export function filtreDeFile(cle: CleFileATraiter): string {
 
 // ── Clauses `where` partagées avec les listes ────────────────────────────────────────────────
 
+/**
+ * Décision de Will (16/12) : un compte dont l'effacement est demandé ou fait n'est compté nulle part.
+ * Un apporteur : `effaceLe` posé ; une fiche collaborateur : `erasureRequestedAt` posé.
+ */
+export const APPORTEUR_NON_EFFACE = {
+  effaceLe: null,
+} as const satisfies Prisma.ApporteurReseauWhereInput;
+
 export const WHERE_COMMISSIONS_A_QUALIFIER = {
   statut: "a_qualifier",
+  apporteur: APPORTEUR_NON_EFFACE,
 } as const satisfies Prisma.CommissionApporteurWhereInput;
 
 export const WHERE_COMMISSIONS_A_VERSER = {
   statut: "due",
+  apporteur: APPORTEUR_NON_EFFACE,
 } as const satisfies Prisma.CommissionApporteurWhereInput;
 
 export const WHERE_PAGES_WEB_A_VALIDER = {

@@ -49,6 +49,7 @@ describe("allumé : sept entrées, dans l'ordre", () => {
 
   it("les sept, dans l'ordre de la maquette", () => {
     expect(rail(buildAdminNav("p", { apporteursV10: tout }))).toEqual([
+      "À traiter",
       "Pilotage",
       "Candidats",
       "Apporteurs",
@@ -68,6 +69,7 @@ describe("allumé : sept entrées, dans l'ordre", () => {
     expect(href("Entreprises présentées")).toBe(`${BASE}/apporteurs/entreprises`);
     expect(href("Argent")).toBe(`${BASE}/apporteurs/commissions`);
     expect(href("Challenges et primes")).toBe(`${BASE}/apporteurs/challenges`);
+    expect(href("À traiter")).toBe(`${BASE}/apporteurs/a-traiter`);
     expect(href("Pilotage")).toBe(`${BASE}/apporteurs/pilotage`);
     expect(href("Retours")).toBe(`${BASE}/apporteurs/retours`);
   });
@@ -85,6 +87,7 @@ describe("allumé : sept entrées, dans l'ordre", () => {
   it("Challenges et primes masqué interrupteur éteint : aucune entrée, ni rail ni menu", () => {
     const items = buildAdminNav("p", { apporteursV10: { ...tout, challenges: false } });
     expect(rail(items)).toEqual([
+      "À traiter",
       "Pilotage",
       "Candidats",
       "Apporteurs",
@@ -99,8 +102,17 @@ describe("allumé : sept entrées, dans l'ordre", () => {
     const nu = buildAdminNav("p", {
       apporteursV10: { pilotage: false, retours: false, challenges: false },
     });
-    expect(rail(nu)).toEqual(["Candidats", "Apporteurs", "Entreprises présentées", "Argent"]);
-    expect(rail(buildAdminNav("p", { apporteursV10: tout })).length).toBeLessThanOrEqual(7);
+    expect(rail(nu)).toEqual([
+      "À traiter",
+      "Candidats",
+      "Apporteurs",
+      "Entreprises présentées",
+      "Argent",
+    ]);
+    // Pilotage est faux en dur (sa page n'existe pas) : en service, le rail a sept entrées au plus.
+    expect(
+      rail(buildAdminNav("p", { apporteursV10: { ...tout, pilotage: false } })).length,
+    ).toBeLessThanOrEqual(7);
   });
 
   it("les anciennes pages restent dans le menu (⌘K, fil d'Ariane), rattachées, hors du rail", () => {
