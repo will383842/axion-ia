@@ -266,16 +266,16 @@ describe("dérogation humaine : seuls les critères JAMAIS ÉCRITS sont toléré
       expect(r).toMatchObject({ action: "retenir", code: "porte_faits_non_verifies" });
     }
   });
-  it("SANS humain, marqueur présent mais AUCUNE affirmation extraite, ou texte tronqué au plafond : retenu", async () => {
+  it("SANS humain, marqueur présent mais texte tronqué au plafond de l'extracteur (sans couverture par lots) : retenu ; couvert : pas retenu pour ce motif (L3)", async () => {
     const trop = Array.from({ length: 40 }, (_, i) => `Le coût est de ${i + 10} % en 2025.`).join(
       " ",
     );
     const tronque = { ...verifiee, bodyHtml: `${sortie.bodyHtml}<p>${trop}</p>` };
-    const sansAffirmation = { ...sortie, ...PREUVE };
-    for (const sort of [sansAffirmation, tronque]) {
-      const r = await appliquerPointFinal({ ...entree, sortie: sort }, d(), ON);
-      expect(r).toMatchObject({ action: "retenir", code: "porte_faits_non_verifies" });
-    }
+    const r = await appliquerPointFinal({ ...entree, sortie: tronque }, d(), ON);
+    expect(r).toMatchObject({ action: "retenir", code: "porte_faits_non_verifies" });
+    const couvert = { ...tronque, factCheckAffirmationsVerifiees: 1000 };
+    const r2 = await appliquerPointFinal({ ...entree, sortie: couvert }, d(), ON);
+    expect(r2).not.toMatchObject({ code: "porte_faits_non_verifies" });
   });
   it("validePar vide ou blanc = pas d'humain : la preuve des faits est exigée", async () => {
     for (const validePar of ["", "   ", null, undefined]) {

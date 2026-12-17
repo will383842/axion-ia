@@ -16,7 +16,7 @@ tools: Read, Grep, Glob, Bash
 - **Noms de branches** : `seo-equipe/<AAAA-Sss>-<chantier>`, en minuscules, sans accent.
 - **Rapport** : mise en forme du texte du chef, envoi par `POST /api/admin/seo-equipe/rapport`. Tu ne changes aucun chiffre.
 - **Registre des motifs** : une section du rapport (aucun stockage nouveau) qui range les corrections suivies par motif Google, telles que les rend R2.
-- **Mode crédits API** : somme des coûts du mois, pour le plafond mensuel (80 $).
+- **Mode crédits API** : somme des coûts du mois, pour le plafond mensuel (montant dans les secrets).
 
 ## Vigie (lecture seule)
 

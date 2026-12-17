@@ -120,7 +120,7 @@ export async function demanderPrecisionsAction(fd: FormData): Promise<void> {
         motifs: motifs.map(texteMotifPrecision),
         ...(texteLibre ? { texteLibre } : {}),
         ...(photoARefaire ? { photoMotif: texteMotifRefusPhoto(photo) } : {}),
-        jobId: `apporteur-page-precisions-${apporteurId}-${jourParisCompact()}`,
+        jobId: `apporteur-page-precisions-${apporteurId}-${jourParisCompact()}-${m.updatedAt.getTime()}`,
         ...(demain ? { delaiMs: delaiJusquaDemain9h() } : {}),
       });
     }

@@ -72,6 +72,20 @@ describe("lien de retrait par la file", () => {
     expect(m.tm.update).not.toHaveBeenCalled();
   });
 
+  it("garé en validation : succès ; retenu : échec (audit n°14)", async () => {
+    m.enqueue.mockResolvedValue({ enqueued: false, garePourValidation: true });
+    expect(await remettreLienRetrait(ID)).toEqual({ ok: true });
+    m.enqueue.mockResolvedValue({ enqueued: false, retenu: "rebond_dur" });
+    expect(await remettreLienRetrait(ID)).toEqual({ ok: false, raison: "envoi" });
+  });
+
+  it("deux clics dans la même minute : même jobId, donc un seul e-mail (audit n°27)", async () => {
+    await remettreLienRetrait(ID);
+    await remettreLienRetrait(ID);
+    const [a, b] = m.enqueue.mock.calls.map((c) => (c[4] as { jobId: string }).jobId);
+    expect(a).toBe(b);
+  });
+
   it("(d) la copie gardée ne contient pas le jeton", async () => {
     await remettreLienRetrait(ID);
     const charge = m.enqueue.mock.calls[0]![3];

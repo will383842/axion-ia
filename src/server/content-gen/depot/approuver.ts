@@ -13,7 +13,7 @@
  * publication les rejoue toutes. Code de sortie : 0 essai ou approbation, 2 refus, 1 erreur.
  */
 
-import { PLAN_365 } from "../plan-365/donnees";
+import { PLAN_COMPLET } from "../plan-365/plan-complet";
 import { approuverJobDepose, formaterRapportApprobation } from "./approbation";
 
 export function lireArguments(
@@ -59,7 +59,7 @@ async function main(): Promise<number> {
     return 1;
   }
   const { creerPortsApprobation } = await import("./approbation-io");
-  const r = await approuverJobDepose(creerPortsApprobation(), PLAN_365, args);
+  const r = await approuverJobDepose(creerPortsApprobation(), PLAN_COMPLET, args);
   process.stdout.write(`${formaterRapportApprobation(r)}\n`);
   return r.issue === "refuse" ? 2 : 0;
 }

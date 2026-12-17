@@ -115,7 +115,7 @@ describe("identifiants de l'admin de développement — une seule écriture", ()
     const gateB = ci.slice(ci.indexOf("\n  gate-b:"), ci.indexOf("\n  gate-c-docker:"));
 
     expect(
-      /image:\s*pgvector\/pgvector:pg16/.test(gateB),
+      /image:\s*(?:mirror\.gcr\.io\/)?pgvector\/pgvector:pg16/.test(gateB),
       "Gate B n'a pas de service Postgres : `loginAsAdmin` ne peut pas aboutir, et les " +
         "quatre specs de console retomberont dans le silence du `test.skip`.",
     ).toBe(true);

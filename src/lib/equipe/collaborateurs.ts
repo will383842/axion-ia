@@ -12,6 +12,8 @@ import type { MembrePublic } from "./depuis-membre";
 import { photoEnAttenteDeValidation } from "./photo-publique";
 import { lireSimilarites } from "@/server/equipe/textes/similarites";
 import { estSlugRedirige } from "./redirections";
+import { lireFicheProvisoire, type FicheProvisoirePublique } from "./provisoire-lecture";
+import { STATUTS_PARCOURS_PROVISOIRE } from "@/features/apporteurs-reseau/page-provisoire-regles";
 
 export type { MembrePublic } from "./depuis-membre";
 
@@ -186,6 +188,8 @@ export function listMapPoints(): Promise<PointCarteMembre[]> {
 export type FicheEquipeResolue =
   | { type: "williams" }
   | { type: "membre"; membre: MembrePublic }
+  /** Page provisoire (avatar, prénom, lieu) : `noindex`, jamais dans le plan du site ni les `llms`. */
+  | { type: "provisoire"; fiche: FicheProvisoirePublique }
   | { type: "auteur"; profil: NonNullable<Awaited<ReturnType<typeof lireAuteur>>> }
   | { type: "deplace"; slug: string }
   | { type: "retire" }
@@ -204,12 +208,29 @@ export async function resoudreFicheEquipe(slug: string): Promise<FicheEquipeReso
   if (slug === SLUG_DIRIGEANT_PRINCIPAL) return { type: "williams" };
   const membre = await getPublishedMember(slug);
   if (membre) return { type: "membre", membre };
-  const actuel = await ouVide<{ slug: string } | null>(null, () =>
-    prisma.teamMember.findFirst({
+  const provisoire = await lireFicheProvisoire(slug);
+  if (provisoire) return { type: "provisoire", fiche: provisoire };
+  const actuel = await ouVide<{ slug: string } | null>(null, async () => {
+    const publie = await prisma.teamMember.findFirst({
       where: { previousSlugs: { has: slug }, ...PUBLIE },
       select: { slug: true },
-    }),
-  );
+    });
+    if (publie) return publie;
+    // Une page provisoire dont l'adresse a changé (ville retirée, D4) redirige aussi vers l'adresse courante,
+    // seulement si cette page est visible (interrupteur allumé, accord en cours, dossier signé, < 90 jours) :
+    // sinon la redirection dévoilerait la nouvelle adresse (prénom, lieu) d'une page éteinte ou retirée.
+    const provisoireDeplacee = await prisma.teamMember.findFirst({
+      where: {
+        previousSlugs: { has: slug },
+        provisoireEnLigneAt: { not: null },
+        status: { in: [...STATUTS_PARCOURS_PROVISOIRE] },
+        erasureRequestedAt: null,
+      },
+      select: { slug: true },
+    });
+    if (!provisoireDeplacee) return null;
+    return (await lireFicheProvisoire(provisoireDeplacee.slug)) ? provisoireDeplacee : null;
+  });
   if (actuel) return { type: "deplace", slug: actuel.slug };
   const profil = await lireAuteur(slug);
   if (profil && profil.isActive) return { type: "auteur", profil };

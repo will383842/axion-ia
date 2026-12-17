@@ -18,6 +18,8 @@ export function evaluerB14(c: ContenuPorte, x: ContextePorte): ResultatBrut {
     raisons.push("Auteur non identifiable.");
   } else if (c.auteur.type === "Person" && !c.auteur.reel) {
     raisons.push("Auteur présenté comme une personne qui n'est pas réelle (faux auteur).");
+  } else if (c.auteur.type === "Person" && c.auteur.url !== undefined && !c.auteur.url.trim()) {
+    raisons.push("Personne affichée comme auteur sans fiche publique vérifiable.");
   }
 
   if (!c.datePublished || !valide(c.datePublished)) {

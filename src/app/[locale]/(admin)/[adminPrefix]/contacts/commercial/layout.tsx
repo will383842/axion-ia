@@ -1,0 +1,36 @@
+/**
+ * Admin — Candidats apporteurs · barre de section de la console V10 (lot DS-19).
+ *
+ * Interrupteur `APPORTEUR_CONSOLE_V10_ENABLED` éteint (défaut) : ce layout ne rend que les pages,
+ * rien d'autre. Allumé : fil d'Ariane et barre de la section « Candidats » au-dessus des pages,
+ * sous la peau V10. Retour arrière : éteindre l'interrupteur.
+ */
+import { auth } from "@/auth";
+import { NavigationSectionV10 } from "@/components/admin/apporteurs/NavigationSectionV10";
+import { sectionsConsoleV10 } from "@/components/admin/apporteurs/v10/sections";
+import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
+import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
+import { peutEngager } from "@/server/auth/habilitations";
+
+export default async function CandidatsLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ adminPrefix: string }>;
+}): Promise<React.ReactElement> {
+  if (!consoleV10Active()) return <>{children}</>;
+  const { adminPrefix } = await params;
+  const role = ((await auth())?.user as { role?: string | null } | undefined)?.role ?? null;
+  const sections = sectionsConsoleV10({
+    challengesActifs: challengesConsoleActifs(),
+    annee: new Date().getFullYear(),
+    peutFacturer: peutEngager(role, "facturer"),
+  });
+  return (
+    <div className="admin-ton-dossier admin-ton-apporteurs admin-ton-apporteurs-v10">
+      <NavigationSectionV10 adminPrefix={adminPrefix} sections={sections} />
+      {children}
+    </div>
+  );
+}

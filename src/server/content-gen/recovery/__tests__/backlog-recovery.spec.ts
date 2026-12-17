@@ -223,6 +223,37 @@ describe("sweepStrandedQualityJobs", () => {
   });
 });
 
+describe("sweepStrandedQualityJobs — R2 : pas de seconde régénération", () => {
+  it("la régénération déjà dans content-gen (reportée) empêche de repasser le juge", async () => {
+    const { queue, addMock } = makeQueue(null);
+    const genQueue = {
+      getJob: vi.fn().mockResolvedValue({ id: "content-gen-improve-1-job-9" }),
+    } as never;
+    findManyMock.mockResolvedValue([
+      { id: "job-9", qualityScore: 72, qualityImprovementAttempts: 1 },
+    ]);
+
+    const outcome = await sweepStrandedQualityJobs(queue, DEFAULT_RECOVERY_SETTINGS, genQueue);
+
+    expect(outcome.requeued).toBe(0);
+    expect(addMock).not.toHaveBeenCalled();
+    expect((genQueue as { getJob: ReturnType<typeof vi.fn> }).getJob).toHaveBeenCalledWith(
+      "content-gen-improve-1-job-9",
+    );
+  });
+
+  it("sans régénération en file, le balayage réinjecte comme avant", async () => {
+    const { queue, addMock } = makeQueue(null);
+    const genQueue = { getJob: vi.fn().mockResolvedValue(null) } as never;
+    findManyMock.mockResolvedValue([
+      { id: "job-9", qualityScore: 72, qualityImprovementAttempts: 1 },
+    ]);
+    const outcome = await sweepStrandedQualityJobs(queue, DEFAULT_RECOVERY_SETTINGS, genQueue);
+    expect(outcome.requeued).toBe(1);
+    expect(addMock).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("drainFailedJobs — sujets du plan 365", () => {
   it("le drain générique exclut les jobs plan365: (reprise propre, prioritaire et visible)", async () => {
     const { queue } = makeQueue(null);

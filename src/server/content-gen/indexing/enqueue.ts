@@ -38,6 +38,8 @@ import {
 // héritaient du défaut BullMQ (1 tentative, aucune rétention bornée). Aligné
 // sur le module partagé job-options (retries + backoff + retention).
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
+import { prisma } from "@/lib/prisma";
+import { tierEffectifArticle, type IndexationTierDb } from "@/lib/seo/indexabilite-article";
 import { planifierControlePublication } from "@/server/seo-pilotage/controle-publication/planifier";
 
 const INDEXNOW_QUEUE = "content-indexnow";
@@ -174,6 +176,34 @@ export interface EnqueueIndexingResult {
  * pour signaler proprement une désindexation (archive/delete/demote/rollback),
  * audit indexation 2026-05-15 P0-6.
  */
+/** Vrai si la page de l'article est servie en `noindex` (tier effectif ≠ tier 1). Base muette : faux. */
+async function articleServiEnNoindex(articleId: string): Promise<boolean> {
+  try {
+    const a = await prisma.article.findUnique({
+      where: { id: articleId },
+      select: {
+        indexationTier: true,
+        isNews: true,
+        qualityScore: true,
+        plagiarismScore: true,
+        publishedAt: true,
+      },
+    });
+    if (!a) return false;
+    return (
+      tierEffectifArticle({
+        indexationTier: a.indexationTier as IndexationTierDb,
+        isNews: a.isNews,
+        qualityScore: a.qualityScore,
+        plagiarismScore: a.plagiarismScore,
+        publishedAt: a.publishedAt,
+      }) !== "tier_1_indexable"
+    );
+  } catch {
+    return false;
+  }
+}
+
 export async function enqueueIndexingForTier1(
   input: EnqueueIndexingInput,
 ): Promise<EnqueueIndexingResult> {
@@ -190,6 +220,15 @@ export async function enqueueIndexingForTier1(
 
   const url = buildArticleUrl(input);
   const event: IndexingLifecycleEvent = input.lifecycleEvent ?? "publish";
+
+  // M11 : jamais d'article `noindex` soumis à la publication (même règle que le sitemap). Un
+  // `update` ou un `delete` part toujours : le moteur doit voir le noindex ou la disparition.
+  if (event === "publish" && (await articleServiEnNoindex(input.articleId))) {
+    console.warn(
+      `[indexing-enqueue] article ${input.articleId} servi en noindex (hors plan du blog) — ping refusé`,
+    );
+    return { url, indexnowEnqueued: false, googleEnqueued: false };
+  }
 
   let indexnowEnqueued = false;
   const googleEnqueued = false;

@@ -45,6 +45,7 @@ import {
   getEntryTier,
 } from "@/content/pricing";
 import { buildProductMetadata } from "@/lib/seo";
+import { descriptionVilleService } from "@/components/sections/ville-service-description";
 import { buildVilleServiceJsonLdGraph } from "@/lib/seo/ville-service-jsonld";
 
 // Sprint S+2 City Domination — 4e verticale `un-a-un` (décision Will Option A
@@ -226,11 +227,15 @@ export async function buildPageMetadata(
   const serviceCopy = getVilleServiceCopy(ville, service) as
     { fr: { hero: string }; en: { hero: string } } | undefined;
   const description = serviceCopy
-    ? isFr
-      ? serviceCopy.fr.hero.slice(0, 157) + (serviceCopy.fr.hero.length > 157 ? "…" : "")
-      : serviceCopy.en.hero.slice(0, 157) + (serviceCopy.en.hero.length > 157 ? "…" : "")
+    ? descriptionVilleService({
+        serviceName: isFr ? meta.nameFr : meta.nameEn,
+        villeName: ville.nameFr,
+        departement: ville.departementLabel ?? ville.departement,
+        hero: isFr ? serviceCopy.fr.hero : serviceCopy.en.hero,
+        isFr,
+      })
     : isFr
-      ? `Axion-IA.com délivre ${meta.nameFr.toLowerCase()} à ${ville.nameFr} sur site. Devis sous 48 h ouvrées, calendrier en temps réel, vous gardez la main sur vos données.`
+      ? `Axion-IA.com délivre ${meta.nameFr.toLowerCase()} à ${ville.nameFr} sur site. Devis écrit, calendrier en temps réel, vous gardez la main sur vos données.`
       : `Axion-IA.com delivers ${meta.nameEn.toLowerCase()} in ${ville.nameFr} on site. Quote within 48 business hours, real-time calendar, you keep control of your data.`;
 
   const result = await buildProductMetadata({
@@ -802,8 +807,8 @@ export async function renderVilleServicePage({
         description={
           isSitesWeb
             ? isFr
-              ? `Un appel pour cadrer votre site ou plateforme à ${ville.nameFr} : on identifie les briques IA à plus fort ROI, puis devis ferme à partir de 24-48 h selon la complexité du projet. Code et données à vous.`
-              : `A call to scope your site or platform in ${ville.nameFr}: we identify the highest-ROI AI bricks, then a firm quote from 24-48 h depending on project complexity. Code and data yours.`
+              ? `Un appel pour cadrer votre site ou plateforme à ${ville.nameFr} : on identifie les briques IA à plus fort ROI, puis devis écrit, délai précisé au devis. Code et données à vous.`
+              : `A call to scope your site or platform in ${ville.nameFr}: we identify the highest-ROI AI bricks, then a written quote, timeline set out in the quote. Code and data yours.`
             : isFr
               ? `Réservez un appel pour cadrer ${meta.nameFr.toLowerCase()} à ${ville.nameFr} : on identifie vos priorités IA, puis on planifie la suite ensemble.`
               : `Book a call to scope ${meta.nameEn.toLowerCase()} in ${ville.nameFr}: we identify your AI priorities, then plan the next steps together.`

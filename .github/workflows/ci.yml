@@ -1297,7 +1297,7 @@ jobs:
     # migration `20260514020000_kb_v4_pgvector_embeddings`.
     services:
       postgres:
-        image: pgvector/pgvector:pg16
+        image: mirror.gcr.io/pgvector/pgvector:pg16
         env:
           POSTGRES_USER: axion_ia_e2e
           POSTGRES_PASSWORD: ci_password_dummy
@@ -1330,7 +1330,7 @@ jobs:
       # 🔑 Un délai dépassé ne dit pas POURQUOI. Sans le texte visible, on
       # allonge des timeouts indéfiniment devant un refus catégorique.
       redis:
-        image: redis:7-alpine
+        image: mirror.gcr.io/library/redis:7-alpine
         ports:
           - 6379:6379
         options: >-
@@ -2133,7 +2133,7 @@ jobs:
       - name: Start ephemeral Redis on host network
         run: |
           docker run -d --name redis-smoke --network host \
-            redis:7-alpine \
+            mirror.gcr.io/library/redis:7-alpine \
             redis-server --requirepass "${{ steps.secrets.outputs.redis_pass }}"
           for i in $(seq 1 20); do
             if docker exec redis-smoke redis-cli -a '${{ steps.secrets.outputs.redis_pass }}' PING 2>/dev/null | grep -q PONG; then
@@ -2249,7 +2249,7 @@ jobs:
     timeout-minutes: 15
     services:
       postgres:
-        image: pgvector/pgvector:pg16
+        image: mirror.gcr.io/pgvector/pgvector:pg16
         env:
           POSTGRES_USER: axion_ia_ci
           POSTGRES_PASSWORD: ci_password_dummy
@@ -2495,6 +2495,11 @@ jobs:
       # Postgres refusait et la page cassait. Transaction ANNULÉE : rien ne reste.
       - name: Interrupteurs formateurs — allumer et couper (Postgres réel)
         run: pnpm test:integration tests/integration/formateurs-interrupteurs
+      # L6 (2026-12-09) — réservation de dépense de l'équipe SEO : plafond, réservations
+      # concurrentes, libération idempotente, mois Europe/Paris, sur la vraie base.
+      # Exigé par le plan L (§ 3.6) et l'audit argent Opus de #3342. Ne se saute pas.
+      - name: Équipe SEO — réservation de dépense (Postgres réel)
+        run: pnpm test:integration tests/integration/seo-equipe-depenses
 
       # Vidéos du site (W1, ADR 0070) — la migration additive `site_videos_reception`
       # jouée sur le vrai Postgres : unicité du slug, du studio_video_id et du nonce.
