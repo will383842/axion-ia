@@ -7,6 +7,8 @@
  * et signale.
  */
 
+import { analyserBalisageServi } from "./controle-balisage-servi";
+
 export type CodeEcart =
   | "hote-refuse"
   | "lecture-impossible"
@@ -24,7 +26,15 @@ export type CodeEcart =
   | "og-titre-absent"
   | "og-image-invalide"
   | "sitemap-illisible"
-  | "sitemap-absent";
+  | "sitemap-absent"
+  | "titre-invalide"
+  | "description-invalide"
+  | "robots-invalide"
+  | "h1-invalide"
+  | "h2-invalide"
+  | "jsonld-incomplet"
+  | "partage-incomplet"
+  | "image-tierce";
 
 export interface Ecart {
   readonly code: CodeEcart;
@@ -267,7 +277,7 @@ export async function controlerPageServie(
         ],
       };
     }
-    const ecarts = analyserPageServie(page.corps, url);
+    const ecarts = [...analyserPageServie(page.corps, url), ...analyserBalisageServi(page.corps)];
 
     const chercher = async (): Promise<boolean | null> => {
       let lu = false;

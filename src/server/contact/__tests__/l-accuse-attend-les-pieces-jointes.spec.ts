@@ -133,7 +133,12 @@ describe("accusé différé d'une demande venue d'une page [E2]", () => {
 
   it("`equipe` est reconstruit depuis la demande et la fiche, jamais depuis la charge du navigateur", async () => {
     h.findUnique.mockResolvedValue(demande(details));
-    h.demande.mockResolvedValue({ memberId: "m-1", rappelSouhaite: true, transmiseAt: null });
+    h.demande.mockResolvedValue({
+      memberId: "m-1",
+      rappelSouhaite: true,
+      transmiseAt: null,
+      informe: "avec_coordonnees",
+    });
     h.membre.mockResolvedValue({
       firstName: "Marie",
       slug: "marie-lyon",
