@@ -55,7 +55,7 @@ describe("EtatAmelioration", () => {
     expect(MOTIFS_REPLI("cles_epuisees")).toBe("service indisponible");
     expect(MOTIFS_REPLI("controle_illisible")).toBe("résultat refusé par le contrôle");
     expect(MOTIFS_REPLI("reponse_illisible")).toBe("résultat refusé par le contrôle");
-    expect(MOTIFS_REPLI("file_absente")).toBe("tâche non lancée");
+    expect(MOTIFS_REPLI("file_absente")).toBe("la relecture n'a pas pu démarrer");
     expect(MOTIFS_REPLI("plafond_mois")).toBe("plafond du mois atteint");
   });
   it("éteinte", () => {

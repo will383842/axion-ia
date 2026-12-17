@@ -12,9 +12,9 @@
       "url": "https://axion-ia.com",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://axion-ia.com/logo-axion-ia.png",
-        "width": 512,
-        "height": 512
+        "url": "https://axion-ia.com/logo-axion-ia-rectangle-clair-marges.png",
+        "width": 1254,
+        "height": 1254
       },
       "description": "Cabinet IA opérationnel B2B — audits, interventions, implémentations Claude pour PME et ETI.",
       "sameAs": ["https://www.linkedin.com/company/axion-ia-france", "https://x.com/AxionIA"],
