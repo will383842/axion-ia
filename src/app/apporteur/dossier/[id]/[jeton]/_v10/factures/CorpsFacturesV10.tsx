@@ -26,9 +26,9 @@ import { EtatVide } from "../blocs/EtatVide";
 import { phraseTva, TEXTES_FACTURES_V10 as T } from "./textes";
 
 const LIEN =
-  "text-terracotta-deep inline-flex min-h-[44px] items-center gap-2 text-[17px] font-bold underline underline-offset-4";
+  "text-terracotta-deep inline-flex min-h-[44px] items-center gap-2 text-[18px] font-bold underline underline-offset-4";
 
-const PASTILLE = "inline-flex shrink-0 items-center rounded-full px-3 py-1 text-[14px] font-bold";
+const PASTILLE = "inline-flex shrink-0 items-center rounded-full px-3 py-1 text-[18px] font-bold";
 
 const dateLongue = (d: Date) =>
   d.toLocaleDateString("fr-FR", {
@@ -52,13 +52,13 @@ export function CorpsFacturesV10({
 }): React.JSX.Element {
   return (
     <div data-v10="factures">
-      <p className="text-fg-soft mt-2 text-[16px] leading-relaxed">
+      <p className="text-fg-soft mt-2 text-[18px] leading-relaxed">
         {T.intro} {T.numeroSerie} {T.dateEncaissement}
       </p>
-      <p className="text-fg-soft mt-2 text-[16px] leading-relaxed">
+      <p className="text-fg-soft mt-2 text-[18px] leading-relaxed">
         {T.commissionDue} {T.versement}
       </p>
-      <p className="text-fg-soft mt-2 text-[16px] leading-relaxed">
+      <p className="text-fg-soft mt-2 text-[18px] leading-relaxed">
         {phraseTva(regimeTva)} {T.regimeFige}
       </p>
 
@@ -85,14 +85,14 @@ export function CorpsFacturesV10({
                       >
                         {p.genre === "facture" ? T.facture : T.avoir}
                       </span>
-                      <p className="mt-1 truncate text-[17px] font-bold">
+                      <p className="mt-1 truncate text-[18px] font-bold">
                         {p.genre === "facture"
                           ? T.factureNumero(p.numero)
                           : T.avoirNumero(p.numero)}
                       </p>
                       {/* Un avoir peut ne pas porter de date : on n'affiche alors que son numéro. */}
                       {p.genre === "facture" && p.le ? (
-                        <p className="text-fg-soft text-[16px]">{T.emiseLe(dateLongue(p.le))}</p>
+                        <p className="text-fg-soft text-[18px]">{T.emiseLe(dateLongue(p.le))}</p>
                       ) : null}
                     </div>
                     {lien === null ? (
@@ -108,7 +108,7 @@ export function CorpsFacturesV10({
             })}
           </ul>
         )}
-        {vue.tronque ? <p className="text-fg-soft mt-2 text-[16px]">{T.borne}</p> : null}
+        {vue.tronque ? <p className="text-fg-soft mt-2 text-[18px]">{T.borne}</p> : null}
       </section>
 
       <SectionRelevesVue contexte={contexte} releves={releves} />
