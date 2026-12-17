@@ -28,6 +28,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 
 import { routing } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { HeroBadge } from "@/components/marketing/HeroBadge";
@@ -50,6 +51,12 @@ export { kbPagePath };
 export async function buildKbListingMetadata(locale: string, page: number): Promise<Metadata> {
   if (!hasLocale(routing.locales, locale)) return {};
   if (locale !== "fr") return { robots: { index: false, follow: false } };
+  if (await pageNouvelle("connaissances", locale)) {
+    return avecApercu(
+      "connaissances",
+      await (await import("../_v2027/meta-2027")).metaConnaissances2027(page),
+    );
+  }
 
   const suffixe = page > 1 ? ` — page ${page}` : "";
   return buildProductMetadata({
@@ -114,6 +121,11 @@ export async function KbListingView({ locale, page }: KbListingViewProps) {
     take: KB_PAR_PAGE,
     skip: (page - 1) * KB_PAR_PAGE,
   });
+
+  if (await pageNouvelle("connaissances", locale)) {
+    const { CorpsConnaissances2027 } = await import("../_v2027/CorpsListe");
+    return <CorpsConnaissances2027 page={page} totalPages={totalPages} items={items} />;
+  }
 
   const aPrecedent = page > 1;
   const aSuivant = page < totalPages;
