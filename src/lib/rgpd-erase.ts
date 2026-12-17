@@ -2666,6 +2666,13 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
       "(art. 17(3)(b) et (e) RGPD) ; la neutralisation de la note libre est livrée avec l'écran de suivi, avant le premier écrivain.",
   },
   {
+    // 2026-12-16 — régime garde des demandes : table créée vide, aucun écrivain encore.
+    modele: "ApporteurIndisponibilite",
+    motif:
+      "jours d'absence d'un apporteur (dates seulement, aucun texte libre) : ils servent à établir qu'une demande reçue pendant l'absence n'ouvre aucune commission " +
+      "(art. 17(3)(b) et (e) RGPD) ; en ajout et annulation (`annulee_at`) seulement, jamais supprimés avant la fin du contrat.",
+  },
+  {
     // 2026-10-08 — SIRET de l'établissement d'un apporteur : comme son SIREN (gardé sur la fiche).
     modele: "ApporteurReseauSiret",
     motif:
