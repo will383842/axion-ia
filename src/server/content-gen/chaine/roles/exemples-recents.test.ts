@@ -6,7 +6,7 @@ import {
   blocsExemplesRecents,
   type ExemplesRecents,
 } from "./exemples-recents";
-import { redigerArticle } from "./redacteur";
+import { redigerArticle, type EntreeRedaction } from "./redacteur";
 
 const exemples: ExemplesRecents = {
   titresRecents: ["Titre récent A", "Titre récent B"],
@@ -62,7 +62,7 @@ describe("rédacteur : exemples injectés une seule fois", () => {
   });
 });
 
-function entreeMinimale() {
+function entreeMinimale(): EntreeRedaction {
   return {
     brief: { questions: [] },
     structure: {
@@ -74,5 +74,5 @@ function entreeMinimale() {
     },
     faits: [],
     maintenant: new Date("2026-12-17T10:00:00Z"),
-  } as never;
+  } as unknown as EntreeRedaction;
 }
