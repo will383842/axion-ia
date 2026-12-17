@@ -32,9 +32,9 @@ interface Props {
 const carte = "mx-auto my-12 max-w-xl rounded-lg border border-border bg-white p-6 text-fg";
 const titreStyle = "font-display text-2xl";
 const boutonPlein =
-  "inline-flex min-h-12 items-center justify-center rounded-md bg-[#b23f16] px-5 text-white";
+  "inline-flex min-h-12 items-center justify-center rounded-md bg-terracotta px-5 text-white";
 const boutonContour =
-  "inline-flex min-h-12 items-center justify-center rounded-md border border-[#b23f16] px-5 text-[#b23f16]";
+  "inline-flex min-h-12 items-center justify-center rounded-md border border-terracotta px-5 text-terracotta";
 
 function Message({ titre, texte }: { titre: string; texte: string }) {
   return (
