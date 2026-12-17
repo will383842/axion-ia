@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         : "Contact · Axion-IA.com",
     description:
       locale === "fr"
-        ? "Parlez-nous de votre projet IA : un seul formulaire pour un devis, un audit ou une formation. Vous préférez parler ? Un échange, en visio ou par téléphone, gratuit et sans engagement."
+        ? "Parlez-nous de votre projet IA : un seul formulaire pour un devis, un audit ou une formation. Vous préférez parler ? Un échange gratuit, sans engagement."
         : "Contact Axion-IA.com — a single form for quote, audit, implementation, training, 1-on-1, partnership.",
   });
 }
