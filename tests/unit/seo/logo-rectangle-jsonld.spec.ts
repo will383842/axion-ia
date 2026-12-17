@@ -67,4 +67,12 @@ describe("logo rectangle officiel (JSON-LD)", () => {
       /source: "\/logo-axion-ia-rectangle-:variante\.png",\s*headers: \[\{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" \}\]/,
     );
   });
+
+  it("le logo d'e-mail (URL historique /email/…-logo-pill.png) est le rectangle clair officiel", () => {
+    // URL gardée : déjà servie en cross-origin en production (aperçu d'e-mail, E2E) et dans les
+    // e-mails déjà envoyés ; seul le contenu change.
+    const email = readFileSync(join(RACINE, "public/email/axion-ia-logo-pill.png"));
+    const clair = readFileSync(join(RACINE, "public", LOGOS_RECTANGLES.clair.path));
+    expect(email.equals(clair)).toBe(true);
+  });
 });

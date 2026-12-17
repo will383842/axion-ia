@@ -216,7 +216,7 @@ const BRAND = "Axion-IA.com";
 export const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
 /** La page publique « Retrouver mon espace » des apporteurs (aucun jeton dans cette adresse). */
 export const URL_RETROUVER_ESPACE_APPORTEUR = `${BASE_URL}/apporteur/dossier/retrouver`;
-const LOGO_PILL = `${BASE_URL}/logo-axion-ia-rectangle-clair.png`;
+const LOGO_PILL = `${BASE_URL}/email/axion-ia-logo-pill.png`;
 const CONTACT_EMAIL = EMAIL_LEGAL.contactEmail;
 
 /**
