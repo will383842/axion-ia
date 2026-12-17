@@ -279,7 +279,7 @@ describe("traiterChaineRelecture", () => {
 
 describe("voie dépôt : carte des requêtes vide", () => {
   it("la relecture tourne quand même ; seules les fonctions de carte lèvent, au premier appel", async () => {
-    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.mocked(chargerCarteRequetes).mockResolvedValue({
       carte: new Map(),
       proprietaire: () => null,
@@ -297,5 +297,6 @@ describe("voie dépôt : carte des requêtes vide", () => {
     expect(issue).toMatchObject({ issue: "a_relire" });
     expect(() => ports!.urlCouvrante("x")).toThrow(ChaineEteinteError);
     expect(() => ports!.pagesReelles?.("x")).toThrow(ChaineEteinteError);
+    warn.mockRestore();
   });
 });

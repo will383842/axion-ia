@@ -492,27 +492,38 @@ export async function lireCarteOuReporter(
   charger: () => Promise<CarteRequetes>,
   contexte: { readonly jobId: string; readonly contentType: string },
 ): Promise<CarteRequetes> {
-  let carte: CarteRequetes | null = null;
-  let cause = "carte vide";
-  try {
-    const c = await charger();
-    carte = c.carte.size > 0 ? c : null;
-  } catch (e) {
-    cause = e instanceof Error ? e.message : "carte illisible";
-    carte = null;
-  }
+  const { carte, cause } = await lireCarteSansAlerte(charger);
   if (carte === null) {
-    console.warn(
-      JSON.stringify({
-        evt: "chaine.carte_requetes_indisponible",
-        jobId: contexte.jobId,
-        contentType: contexte.contentType,
-        cause,
-      }),
-    );
+    alerterCarteIndisponible(contexte, cause);
     throw new ChaineEteinteError(MESSAGE_CARTE_INDISPONIBLE);
   }
   return carte;
+}
+
+/** Lecture sans alerte : `carte` vaut null (et `cause` dit pourquoi) si elle est vide ou illisible. */
+async function lireCarteSansAlerte(
+  charger: () => Promise<CarteRequetes>,
+): Promise<{ readonly carte: CarteRequetes | null; readonly cause: string }> {
+  try {
+    const c = await charger();
+    return c.carte.size > 0 ? { carte: c, cause: "" } : { carte: null, cause: "carte vide" };
+  } catch (e) {
+    return { carte: null, cause: e instanceof Error ? e.message : "carte illisible" };
+  }
+}
+
+function alerterCarteIndisponible(
+  contexte: { readonly jobId: string; readonly contentType: string },
+  cause: string,
+): void {
+  console.warn(
+    JSON.stringify({
+      evt: "chaine.carte_requetes_indisponible",
+      jobId: contexte.jobId,
+      contentType: contexte.contentType,
+      cause,
+    }),
+  );
 }
 
 export const MESSAGE_CARTE_INDISPONIBLE = "carte des requêtes indisponible";
@@ -522,16 +533,18 @@ export async function creerPortsChaine(jobId: string, contentType: string): Prom
   // Lecture PARESSEUSE : une carte vide ou illisible ne bloque que l'étape brief (seule à lire la
   // carte). La voie dépôt (relecture) et les reprises à brief déjà payé n'en dépendent pas : l'erreur
   // n'est levée qu'au premier appel de `urlCouvrante` / `pageProprietaire` / `pagesReelles`.
-  let carteLue: CarteRequetes | null = null;
-  let erreurCarte: ChaineEteinteError | null = null;
-  try {
-    carteLue = await lireCarteOuReporter(chargerCarteRequetes, { jobId, contentType });
-  } catch (e) {
-    if (!(e instanceof ChaineEteinteError)) throw e;
-    erreurCarte = e;
-  }
+  const lecture = await lireCarteSansAlerte(chargerCarteRequetes);
+  const carteLue: CarteRequetes | null = lecture.carte;
+  let alerteEnvoyee = false;
   const carteOuLever = (): CarteRequetes => {
-    if (carteLue === null) throw erreurCarte ?? new ChaineEteinteError(MESSAGE_CARTE_INDISPONIBLE);
+    if (carteLue === null) {
+      // L'alerte ne part que la PREMIÈRE fois que la carte sert vraiment (étape brief).
+      if (!alerteEnvoyee) {
+        alerteEnvoyee = true;
+        alerterCarteIndisponible({ jobId, contentType }, lecture.cause);
+      }
+      throw new ChaineEteinteError(MESSAGE_CARTE_INDISPONIBLE);
+    }
     return carteLue;
   };
   const urlSite = urlSiteChaine();

@@ -203,7 +203,7 @@ export type IssueContenu =
       readonly coutUsd: number;
     }
   /** Plafond du jour ou coupe-circuit (B17) : le contenu attend, ni réécriture ni abandon. */
-  | { readonly issue: "reporte"; readonly coutUsd: number }
+  | { readonly issue: "reporte"; readonly coutUsd: number; readonly detail?: string }
   /** Porte injoignable ou critère non évalué : rien n'est publié, rien n'est détruit. */
   | { readonly issue: "en_attente"; readonly raison: string; readonly coutUsd: number }
   /** Dérogation ou fusion (B05, B06, B07) : un humain tranche. */
@@ -747,8 +747,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     if (e instanceof PanneEcriture) throw e;
     if (e instanceof ChaineEteinteError) {
       // Éteinte en cours de route : le contenu attend, aucune dépense de plus, aucun abandon.
-      await journal(etat, "chaîne éteinte en cours de route");
-      return { issue: "reporte", coutUsd: total() };
+      await journal(etat, `chaîne éteinte en cours de route : ${e.message}`);
+      return { issue: "reporte", coutUsd: total(), detail: e.message };
     }
     const abandon =
       e instanceof Abandon
@@ -1224,8 +1224,8 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
   } catch (e) {
     if (e instanceof PanneEcriture) throw e;
     if (e instanceof ChaineEteinteError) {
-      await journal(etat, "chaîne éteinte en cours de route");
-      return { issue: "reporte", coutUsd: total() };
+      await journal(etat, `chaîne éteinte en cours de route : ${e.message}`);
+      return { issue: "reporte", coutUsd: total(), detail: e.message };
     }
     const abandon =
       e instanceof Abandon

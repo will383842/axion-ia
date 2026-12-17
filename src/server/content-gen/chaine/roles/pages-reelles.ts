@@ -125,8 +125,11 @@ export function retirerLiensHorsListe(
     autorises.map(normaliserLienInterne).filter((c): c is string => c !== null),
   );
   // Seul le chemin canonique est gardé : une URL absolue du site redevient « /fr/… ».
-  return liens.flatMap((l) => {
+  // Dédoublonné : « /fr/a » et « https://axion-ia.com/fr/a/ » ne donnent qu'un lien.
+  const vus = new Set<string>();
+  for (const l of liens) {
     const c = normaliserLienInterne(l);
-    return c !== null && permis.has(c) ? [c] : [];
-  });
+    if (c !== null && permis.has(c)) vus.add(c);
+  }
+  return [...vus];
 }

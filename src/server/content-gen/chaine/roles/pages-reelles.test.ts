@@ -47,6 +47,12 @@ describe("pages réelles (lot 6)", () => {
     ).toEqual(["/fr/b"]);
   });
 
+  it("dédoublonne : « /fr/a » et l'URL absolue « https://axion-ia.com/fr/a/ » ne donnent qu'un lien", () => {
+    expect(
+      retirerLiensHorsListe(["/fr/a", "https://axion-ia.com/fr/a/", "/fr/a/"], ["/fr/a"]),
+    ).toEqual(["/fr/a"]);
+  });
+
   it("pertinence : mots distincts, mots vides ignorés, jamais la somme", () => {
     const carte = new Map<string, string>();
     for (let i = 0; i < 8; i += 1) {

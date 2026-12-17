@@ -268,7 +268,7 @@ export async function produireParChaine(
     case "reporte":
       return {
         issue: "reporte",
-        detail: "plafond du jour ou coupe-circuit",
+        detail: issue.detail ?? "plafond du jour ou coupe-circuit",
         coutUsd: issue.coutUsd,
       };
     case "en_attente":

@@ -14,6 +14,7 @@ vi.mock("../../queue/plafond-jour", () => ({
   verifierPlafondJour: vi.fn(),
 }));
 
+import { chargerCarteRequetes } from "../../strategie/carte-requetes-source";
 import { BlogClaudeRefusError } from "../../providers/blog-claude-ledger";
 import { PlafondAtteintError } from "../roles/commun";
 import { ChaineEteinteError } from "../roles/interrupteur";
@@ -22,6 +23,7 @@ import {
   adressePrivee,
   appelQuiReporte,
   lireCarteOuReporter,
+  creerPortsChaine,
   briefPretDepuisJson,
   repriseDepuisJson,
   testerLienExterne,
@@ -196,6 +198,26 @@ describe("repriseDepuisJson (R4 : points de reprise après l'écriture)", () => 
     });
     expect(r?.verdict).toBeUndefined();
     expect(r?.article).toEqual(article);
+  });
+});
+
+describe("creerPortsChaine : l'alerte de carte indisponible ne part qu'au premier usage de la carte", () => {
+  it("aucune alerte à la création ; une seule au premier appel, pas au second", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.mocked(chargerCarteRequetes).mockResolvedValue({
+      carte: new Map(),
+      proprietaire: () => null,
+    } as never);
+    const ports = await creerPortsChaine("j1", "blog_article");
+    expect(warn).not.toHaveBeenCalled();
+    expect(() => ports.urlCouvrante("x")).toThrow(ChaineEteinteError);
+    expect(() => ports.pageProprietaire("x")).toThrow(ChaineEteinteError);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(String(warn.mock.calls[0]?.[0]))).toMatchObject({
+      evt: "chaine.carte_requetes_indisponible",
+      jobId: "j1",
+    });
+    warn.mockRestore();
   });
 });
 

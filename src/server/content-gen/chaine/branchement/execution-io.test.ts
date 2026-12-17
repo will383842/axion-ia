@@ -2,10 +2,26 @@
  * Lot L4 : façade de la voie API. Aucune base, aucun réseau : dépendances injectées.
  * Conception § 6 : tests 2, 5, 17, 21, 22 (côté façade), 23 ; décisions Q3 (2 par jour).
  */
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+vi.mock("../../shared/generation-log", () => ({ logStep: vi.fn() }));
+vi.mock("../../strategie/carte-requetes-source", () => ({ chargerCarteRequetes: vi.fn() }));
+vi.mock("../../config-store", () => ({ readContentGenConfigDirect: vi.fn() }));
+vi.mock("../../porte-qualite-contexte-reel-io", () => ({ enrichirContexteReel: vi.fn() }));
+vi.mock("../../porte-qualite-coupe-circuit-io", () => ({ lireVueCoupeCircuitIo: vi.fn() }));
+vi.mock("../../queue/plafond-jour", () => ({
+  depenseDuJourParisUsd: vi.fn(),
+  plafondJourUsd: vi.fn(),
+  plafondJourUsdEffectif: vi.fn(async () => 15),
+  verifierPlafondJour: vi.fn(),
+}));
 import type { SujetPlan365 } from "../../plan-365/types";
 import type { ContenuARelire, IssueContenu } from "../orchestrateur";
 import { ChaineEteinteError } from "../roles/interrupteur";
+import { chargerCarteRequetes } from "../../strategie/carte-requetes-source";
+import { lancerContenu } from "../orchestrateur";
+import { MESSAGE_CARTE_INDISPONIBLE, creerPortsChaine } from "./ports-io";
 import {
   CONTENUS_API_PAR_JOUR_MAX,
   issueTerminaleEcrite,
@@ -74,6 +90,11 @@ function montage(
 const e = { jobId: "job-1", contentType: "blog_article", sujet };
 
 describe("produireParChaine", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+  });
+
   it("issue favorable : sortie du worker, marqueur du fact-check Claude JAMAIS posé (test 5)", async () => {
     const { deps } = montage();
     const r = await produireParChaine(e, deps);
@@ -195,13 +216,25 @@ describe("produireParChaine", () => {
     expect((await produireParChaine(e, deps)).issue).toBe("reporte");
   });
 
-  it("carte des requêtes indisponible : reporté, coût 0, message repris dans le détail", async () => {
-    const { deps } = montage({}, new ChaineEteinteError("carte des requêtes indisponible"));
-    expect(await produireParChaine(e, deps)).toEqual({
-      issue: "reporte",
-      detail: "carte des requêtes indisponible",
-      coutUsd: 0,
+  it("carte vide : le VRAI parcours (ports réels + lancerContenu) reporte avec le message de la carte, pas « plafond du jour »", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.mocked(chargerCarteRequetes).mockResolvedValue({
+      carte: new Map(),
+      proprietaire: () => null,
+    } as never);
+    vi.stubEnv("CONTENT_CHAINE_EDITORIALE", "true");
+    vi.stubEnv("CONTENT_CHAINE_ROLE_STRATEG", "true");
+    const { deps } = montage({
+      lancer: async (_s, jobId, contentType) => {
+        const ports = await creerPortsChaine(jobId, contentType);
+        return lancerContenu(
+          { contenuId: jobId, strateg: { besoin: { question: sujet.question } } } as never,
+          { ...ports, journaliser: async () => undefined, relireBrief: async () => null },
+        );
+      },
     });
+    const r = await produireParChaine(e, deps);
+    expect(r).toMatchObject({ issue: "reporte", detail: MESSAGE_CARTE_INDISPONIBLE });
   });
 
   it("une panne d'écriture (ou toute autre erreur) remonte : BullMQ retente", async () => {

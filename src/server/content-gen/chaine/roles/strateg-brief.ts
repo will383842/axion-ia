@@ -474,7 +474,9 @@ function valider(
     // invalide ; tout autre lien est laissé tel quel (refusé plus bas, comme avant).
     s = {
       ...sortieBrute,
-      liensInternes: sortieBrute.liensInternes.map((l) => normaliserLienInterne(l) ?? l),
+      liensInternes: [
+        ...new Set(sortieBrute.liensInternes.map((l) => normaliserLienInterne(l) ?? l)),
+      ],
     };
   }
 

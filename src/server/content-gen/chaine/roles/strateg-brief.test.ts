@@ -797,6 +797,16 @@ describe("strategeBrief (R2) : vraies pages du site (lot 6)", () => {
     }
   });
 
+  it("sans liste de pages : un lien relatif et son équivalent absolu sont dédoublonnés", async () => {
+    const { appel } = espion({
+      liensInternes: ["/fr/notes-de-frais", "https://axion-ia.com/fr/notes-de-frais/"],
+    });
+    const r = await strategeBrief(entree({}), appel, new CompteurCout());
+    if (r.verdict === "brief_pret") {
+      expect(r.structure.liensInternes).toEqual(["/fr/notes-de-frais"]);
+    } else expect(r.verdict).toBe("brief_pret");
+  });
+
   it("journalise le nombre de liens retirés", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const { appel } = espion({ liensInternes: ["/fr/notes-de-frais", "/fr/inventee"] });
