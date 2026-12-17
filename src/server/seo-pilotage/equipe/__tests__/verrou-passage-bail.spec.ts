@@ -159,9 +159,43 @@ describe("bail de 3 h", () => {
   it("date refusée ⇒ le bail pris au passage est rendu (le type ne reste pas bloqué)", async () => {
     const c = fauxConfig();
     await poserVerrouPassage(c as never, passage("pris"), T0);
-    await poserVerrouPassage(c as never, passage("fini"), plus(H));
-    await poserVerrouPassage(c as never, passage("pris", { detenteur: "300" }), plus(2 * H));
-    expect(c.lignes.get(cleBailType("hebdo"))!.value).not.toMatchObject({ etat: "pris" });
+    // Le bail du type a été rendu (« fini ») alors que la date est encore tenue par le passage 100.
+    c.lignes.get(cleBailType("hebdo"))!.value = {
+      mode: "secours",
+      etat: "fini",
+      depuis: T0.toISOString(),
+      detenteur: "100",
+      passage: "2026-12-16",
+    };
+    const r = await poserVerrouPassage(
+      c as never,
+      passage("pris", { detenteur: "300" }),
+      plus(2 * H),
+    );
+    expect(r.ok).toBe(false);
+    expect(c.lignes.get(cleBailType("hebdo"))!.value).toMatchObject({ etat: "echoue" });
+  });
+
+  it("deux reprises simultanées d'un bail expiré : une seule gagne", async () => {
+    const c = fauxConfig();
+    await poserVerrouPassage(c as never, passage("pris"), T0);
+    const t = plus(BAIL_MS + 1);
+    const [a, b] = await Promise.all([
+      poserVerrouPassage(c as never, passage("pris", { detenteur: "200" }), t),
+      poserVerrouPassage(c as never, passage("pris", { detenteur: "300" }), t),
+    ]);
+    expect([a.ok, b.ok].filter(Boolean)).toHaveLength(1);
+    const gagnant = a.ok ? "200" : "300";
+    expect(c.lignes.get(cleBailType("hebdo"))!.value).toMatchObject({ detenteur: gagnant });
+  });
+
+  it("après reprise, le run_id est exigé et marqué dans la valeur", async () => {
+    const c = fauxConfig();
+    await poserVerrouPassage(c as never, passage("pris"), T0);
+    await poserVerrouPassage(c as never, passage("pris", { detenteur: "200" }), plus(4 * H));
+    expect(c.lignes.get(cleVerrouPassage("hebdo", "2026-12-16"))!.value).toMatchObject({
+      repris: true,
+    });
   });
 
   it("date illisible ⇒ bail NON expiré (on ne reprend pas un verrou d'âge inconnu)", () => {
@@ -184,22 +218,42 @@ describe("bail de 3 h", () => {
 });
 
 describe("ancienne forme {semaine}", () => {
-  it("toujours acceptée ; un « pris » orphelin se reprend après 3 h", async () => {
+  it("verrou de la routine : jamais repris par expiration (routine encore vivante à 3 h 01)", async () => {
     const c = fauxConfig();
-    const s = { semaine: "2026-S51", etat: "pris" as const };
+    const s = { semaine: "2026-S51", etat: "pris" as const, detenteur: "9" };
     expect((await poserVerrou(c as never, { ...s, mode: "routine" }, T0)).ok).toBe(true);
-    expect((await poserVerrou(c as never, { ...s, mode: "secours" }, plus(H))).ok).toBe(false);
-    expect((await poserVerrou(c as never, { ...s, mode: "secours" }, plus(24 * H))).ok).toBe(true);
+    expect(
+      (await poserVerrou(c as never, { ...s, mode: "secours" }, plus(BAIL_MS + 60_000))).ok,
+    ).toBe(false);
+    expect((await poserVerrou(c as never, { ...s, mode: "secours" }, plus(48 * H))).ok).toBe(false);
   });
 
-  it("verrou posé AVANT P-autonomie-6 (sans `bail`) : expire à depuis + 3 h", async () => {
+  it("verrou de secours : bail de 3 h ; reprise marquée, l'ancien détenteur ne conclut plus", async () => {
+    const c = fauxConfig();
+    const s = { semaine: "2026-S51", mode: "secours" as const, etat: "pris" as const };
+    expect((await poserVerrou(c as never, { ...s, detenteur: "1" }, T0)).ok).toBe(true);
+    expect((await poserVerrou(c as never, { ...s, detenteur: "2" }, plus(H))).ok).toBe(false);
+    expect((await poserVerrou(c as never, { ...s, detenteur: "2" }, plus(3 * H))).ok).toBe(true);
+    // Ancien détenteur, avec ou sans run_id : refusé.
+    const fin = { semaine: "2026-S51", mode: "secours" as const, etat: "fini" as const };
+    expect((await poserVerrou(c as never, { ...fin, detenteur: "1" }, plus(4 * H))).ok).toBe(false);
+    expect((await poserVerrou(c as never, fin, plus(4 * H))).ok).toBe(false);
+    expect((await poserVerrou(c as never, { ...fin, detenteur: "2" }, plus(4 * H))).ok).toBe(true);
+  });
+
+  it("verrou de secours posé AVANT P-autonomie-6 (sans `bail`) : expire à depuis + 3 h", async () => {
     const c = fauxConfig();
     c.lignes.set("seo_equipe_passage:2026-S51", {
       key: "seo_equipe_passage:2026-S51",
-      value: { mode: "routine", etat: "pris", depuis: T0.toISOString() },
+      value: { mode: "secours", etat: "pris", depuis: T0.toISOString() },
       updatedAt: new Date(1),
     });
-    const s = { semaine: "2026-S51", mode: "secours" as const, etat: "pris" as const };
+    const s = {
+      semaine: "2026-S51",
+      mode: "secours" as const,
+      etat: "pris" as const,
+      detenteur: "5",
+    };
     expect((await poserVerrou(c as never, s, plus(2 * H))).ok).toBe(false);
     expect((await poserVerrou(c as never, s, plus(3 * H))).ok).toBe(true);
   });

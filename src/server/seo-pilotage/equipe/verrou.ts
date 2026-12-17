@@ -7,8 +7,10 @@
  * - Verrou de PASSAGE (P-autonomie-6, forme `{passage, type}`) : `seo_equipe_passage:<type>:<date>`
  *   plus un BAIL par type `seo_equipe_bail:<type>` : jamais deux passages du même type en même temps,
  *   même à cheval sur deux dates.
- * - BAIL de 3 h sur tout verrou « pris » : expiré, il se reprend (un passage tué ne bloque plus la
- *   semaine ni le type). Seul le détenteur (même mode, même `run_id` s'il a été donné) conclut.
+ * - BAIL de 3 h : s'applique à la forme `{passage, type}` et, sur l'ancienne forme `{semaine}`,
+ *   au seul détenteur en mode secours. Un verrou de semaine pris par la routine ne se reprend
+ *   JAMAIS par expiration (comme sur main). Seul le détenteur (même mode, même `run_id` s'il a été
+ *   donné) conclut ; après une reprise par expiration, le `run_id` est exigé pour conclure.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
 
@@ -45,6 +47,8 @@ interface ValeurVerrou {
   detenteur?: string;
   /** Verrou de bail d'un type : le passage qui le tient. */
   passage?: string;
+  /** Posé à une reprise par expiration : la conclusion exige alors le `run_id` du nouveau détenteur. */
+  repris?: true;
 }
 
 function lire(v: unknown): ValeurVerrou | null {
@@ -59,6 +63,7 @@ function lire(v: unknown): ValeurVerrou | null {
     ...(typeof o["bail"] === "string" ? { bail: o["bail"] } : {}),
     ...(typeof o["detenteur"] === "string" ? { detenteur: o["detenteur"] } : {}),
     ...(typeof o["passage"] === "string" ? { passage: o["passage"] } : {}),
+    ...(o["repris"] === true ? { repris: true as const } : {}),
   };
 }
 
@@ -106,6 +111,8 @@ interface Pose {
    * que le détenteur (pas de tolérance « sans run_id » : cette forme n'a pas d'ancien appelant).
    */
   detenteurStrict?: boolean;
+  /** Le bail de 3 h s'applique à tout verrou « pris » (forme `{passage, type}`). */
+  bailPourTous?: boolean;
 }
 
 async function poser(config: Config, e: Pose, maintenant: Date): Promise<ResultatVerrou> {
@@ -131,15 +138,21 @@ async function poser(config: Config, e: Pose, maintenant: Date): Promise<Resulta
     const ligne = await config.findUnique({ where: { key } });
     const actuel = lire(ligne?.value);
     if (!ligne || !actuel) return { ok: false, message: `Verrou illisible : ${libelle}.` };
+    // Bail : forme {passage, type}, ou détenteur en mode secours. Jamais pour un verrou de routine
+    // de l'ancienne forme. Sans run_id, une reprise par expiration serait inconclusible : refus.
+    const expire =
+      actuel.etat === "pris" &&
+      (e.bailPourTous === true || actuel.mode === "secours") &&
+      bailExpire(actuel, maintenant);
+    if (expire && e.detenteur === undefined) return refus(libelle, actuel);
     const reprenable =
-      actuel.etat === "echoue" ||
-      (actuel.etat === "fini" && e.repriseSiFini === true) ||
-      (actuel.etat === "pris" && bailExpire(actuel, maintenant));
+      actuel.etat === "echoue" || (actuel.etat === "fini" && e.repriseSiFini === true) || expire;
     if (!reprenable) return refus(libelle, actuel);
-    // Reprise (échec, bail expiré) : une seule reprise gagne (compare-and-swap).
+    // Reprise (échec, bail expiré) : une seule reprise gagne (compare-and-swap). La valeur est
+    // marquée « reprise » : l'ancien détenteur ne conclut plus sur le verrou du nouveau.
     const r = await config.updateMany({
       where: { key, updatedAt: ligne.updatedAt },
-      data: { value: valeur as never },
+      data: { value: { ...valeur, repris: true } as never },
     });
     if (r.count === 1) return { ok: true, etat: "pris" };
     const apres = lire((await config.findUnique({ where: { key } }))?.value);
@@ -154,9 +167,10 @@ async function poser(config: Config, e: Pose, maintenant: Date): Promise<Resulta
   if (
     actuel.etat !== "pris" ||
     actuel.mode !== e.mode ||
+    // Verrou repris par expiration : run_id exigé et identique (même sur l'ancienne forme).
     // Détenteurs connus des deux côtés et différents : refus. Une conclusion SANS run_id (ancien
     // workflow, routine) reste acceptée, comme avant P-autonomie-6 (compatibilité ascendante).
-    (e.detenteurStrict === true
+    (e.detenteurStrict === true || actuel.repris === true
       ? e.detenteur === undefined || actuel.detenteur !== e.detenteur
       : actuel.detenteur !== undefined &&
         e.detenteur !== undefined &&
@@ -172,13 +186,14 @@ async function poser(config: Config, e: Pose, maintenant: Date): Promise<Resulta
         depuis: actuel.depuis,
         ...(actuel.detenteur ? { detenteur: actuel.detenteur } : {}),
         ...(actuel.passage ? { passage: actuel.passage } : {}),
+        ...(actuel.repris ? { repris: true } : {}),
       } as never,
     },
   });
   return r.count === 1 ? { ok: true, etat: e.etat } : { ok: false, message: "Verrou en conflit." };
 }
 
-/** Ancienne forme `{semaine}` : inchangée, sauf le bail de 3 h (un « pris » orphelin se reprend). */
+/** Ancienne forme `{semaine}` : inchangée ; bail de 3 h seulement pour un détenteur en mode secours. */
 export async function poserVerrou(
   config: Config,
   e: { semaine: string; mode: ModeEquipe; etat: EtatVerrou; detenteur?: string | undefined },
@@ -223,6 +238,7 @@ export async function poserVerrouPassage(
     etat: e.etat,
     detenteur: e.detenteur,
     detenteurStrict: true,
+    bailPourTous: true,
   };
   const bail: Pose = {
     key: cleBailType(e.type),
@@ -233,6 +249,7 @@ export async function poserVerrouPassage(
     passage: e.passage,
     repriseSiFini: true,
     detenteurStrict: true,
+    bailPourTous: true,
   };
 
   if (e.etat === "pris") {

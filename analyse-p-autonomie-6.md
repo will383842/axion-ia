@@ -58,3 +58,11 @@ Fichiers : `src/server/seo-pilotage/equipe/verrou.ts`, `src/server/seo-pilotage/
 - Relire `routes.ts` (`traiterVerrou`) : pour la forme `{passage, type}`, les cumuls sont lus sous la
   clé `<type>:<date>` au lieu d'une semaine ISO (repris tel quel de la branche).
 - Fermer la PR 3936 et ouvrir, si accord, une PR depuis `seo/p-autonomie-6-rebase` (non ouverte ici).
+
+## Limites connues
+
+- Plusieurs types de passage (hebdo, médecin, vérificateur, mensuel) peuvent tourner en même temps
+  sur la même semaine : le bail est par type, pas par semaine. Seuls les plafonds jour, semaine et
+  mois les bornent ensemble.
+- La réservation de dépense n'est pas liée au détenteur du verrou (état de main) : un passage dont le
+  bail a été repris garde sa réservation jusqu'à son terme.
