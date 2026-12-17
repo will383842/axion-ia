@@ -329,7 +329,15 @@
   height: 22px;
 }
 .p27 .cr-sform button span {
-  display: none;
+  /* masqué à l'œil au téléphone, mais gardé pour le nom accessible du bouton */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .p27 .cr-sugg {
   margin-top: var(--s-2);
@@ -443,7 +451,13 @@
 }
 @media (min-width: 640px) {
   .p27 .cr-sform button span {
-    display: inline;
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
   }
   .p27 .cr-sform button {
     padding: 0 1.25rem;

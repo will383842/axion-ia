@@ -613,3 +613,24 @@
 .p27 [data-aeo="share-bar"] button {
   font-size: 1rem;
 }
+
+/* Encart newsletter de fin d'article (composant partagé, classes Tailwind text-sm / text-xs) : texte ≥ 16 px dans la page v2027. */
+.p27 [data-aeo="newsletter"] p,
+.p27 [data-aeo="newsletter"] label,
+.p27 [data-aeo="newsletter"] a,
+.p27 [data-aeo="newsletter"] button,
+.p27 [data-aeo="newsletter"] input,
+.p27 [data-aeo="newsletter"] span {
+  font-size: 1rem;
+}
+.p27 [data-aeo="newsletter"] {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* Encarts partagés de fin d'article (badge démarche qualité / Qualiopi, liens « pour aller plus loin ») : texte ≥ 16 px. */
+.p27 aside[data-speakable] p,
+.p27 [data-bloc="liens-commerciaux"] p,
+.p27 [data-bloc="liens-commerciaux"] a {
+  font-size: 1rem;
+}

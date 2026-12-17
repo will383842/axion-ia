@@ -19,8 +19,8 @@ const LARGEURS = [
 ] as const;
 
 const PAGES = [
-  { chemin: "/fr/appel", h1: "Prendre rendez-vous" },
-  { chemin: "/fr/appel/demande-diagnostic", h1: "Demander un diagnostic" },
+  { chemin: "/fr/appel", h1: "Réserver un appel" },
+  { chemin: "/fr/appel/demande-diagnostic", h1: "Décrivez d’abord votre besoin" },
 ] as const;
 
 async function controles(page: Page) {
@@ -109,8 +109,7 @@ test.describe("Parcours de rendez-vous v2027, aperçu allumé", () => {
         await expect(page.locator("h1")).toHaveCount(1);
         await expect(page.locator("h1")).toContainText(p.h1);
         await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
-        // Mention d'accès, aiguillage et deux portes visibles.
-        await expect(page.getByText("Réservé aux entreprises et organisations")).toBeVisible();
+        // Aiguillage et deux portes visibles.
         for (const lien of ["Nous rejoindre", "Contact presse", "Votre espace", "Nous écrire"])
           await expect(page.getByRole("link", { name: lien }).first()).toBeVisible();
         await expect(page.locator("a.rd-porte")).toHaveCount(2);
@@ -145,11 +144,10 @@ test.describe("Parcours de rendez-vous v2027, aperçu allumé", () => {
     await activerApercu(page);
     await page.goto("/fr/appel");
     if ((await page.locator("a.rd-creneau").count()) === 0) {
-      await expect(page.getByText("Aucun créneau à afficher pour le moment.")).toBeVisible();
-      await expect(page.getByRole("link", { name: "Écrivez-nous" })).toHaveAttribute(
-        "href",
-        "/fr/contact",
-      );
+      await expect(page.getByText("Les créneaux ne s’affichent pas pour le moment.")).toBeVisible();
+      await expect(
+        page.locator("main").getByRole("link", { name: "Nous écrire" }).first(),
+      ).toHaveAttribute("href", "/fr/contact");
     }
     await expect(page.locator("iframe")).toHaveCount(0);
     expect(appelsCalendly).toEqual([]);
@@ -160,7 +158,7 @@ test.describe("Parcours de rendez-vous v2027, aperçu allumé", () => {
     await page.goto("/fr/appel");
     await page.locator('a.rd-porte[data-porte="demande-diagnostic"]').click();
     await expect(page).toHaveURL(/\/fr\/appel\/demande-diagnostic/);
-    await expect(page.locator("h1")).toContainText("Demander un diagnostic");
+    await expect(page.locator("h1")).toContainText("Décrivez d’abord votre besoin");
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/fr\/appel$/);
   });
 

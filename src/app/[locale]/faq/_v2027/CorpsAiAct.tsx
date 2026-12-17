@@ -175,7 +175,7 @@ export function CorpsAiAct2027() {
 
       <Section fond="safran" id="dates" etiquette="titre-dates">
         <Titre niveau={2} texte={{ avant: "Les dates à ", accent: "retenir" }} id="titre-dates" />
-        <ol className="fq-frise">
+        <ol className="fq-frise" tabIndex={0}>
           {AI_ACT.frise.map((f) => (
             <li key={f.date}>
               <time>{f.date}</time>
@@ -194,7 +194,7 @@ export function CorpsAiAct2027() {
           id="titre-articles"
           large
         />
-        <ul className="fq-art">
+        <ul className="fq-art" tabIndex={0}>
           {AI_ACT.articles.map((a) => (
             <li key={a.n}>
               <article className={`fq-t-${a.teinte}`}>
@@ -233,7 +233,7 @@ export function CorpsAiAct2027() {
 
       <Section fond="peche" id="commencer" etiquette="titre-commencer">
         <Titre niveau={2} texte={{ avant: "Par où ", accent: "commencer" }} id="titre-commencer" />
-        <ol className="fq-ge">
+        <ol className="fq-ge" tabIndex={0}>
           {AI_ACT.gestes.map((g) => (
             <li key={g.titre}>
               <h3>{g.titre}</h3>
