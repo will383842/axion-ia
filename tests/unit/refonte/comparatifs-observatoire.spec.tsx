@@ -18,7 +18,7 @@ import { COMPARISONS } from "@/content/comparaisons";
 import { sansCommentaires, trouverInterdits } from "./outils/garde-valeurs";
 import { lienResolu } from "./outils/liens";
 
-const etat = vi.hoisted(() => ({ reelles: 0, appels: [] as unknown[] }));
+const etat = vi.hoisted(() => ({ reelles: 0, demonstration: 0, appels: [] as unknown[] }));
 
 vi.mock("next-intl/server", () => ({
   getTranslations: async () => (cle: string, v?: { count?: number }) =>
@@ -77,6 +77,9 @@ vi.mock("@/server/observatoire/snapshot", () => ({
   emptySnapshotPayload: () => null,
   countRealResponses: async () => etat.reelles,
 }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: { barometerResponse: { count: async () => etat.demonstration } },
+}));
 vi.mock("@/server/observatoire/analysis", () => ({ readLatestAnalysis: async () => null }));
 
 const RACINE = resolve(__dirname, "../../..");
@@ -125,6 +128,7 @@ const types = (html: string) => [...html.matchAll(/"@type":"([A-Za-z]+)"/g)].map
 
 beforeEach(() => {
   etat.reelles = 0;
+  etat.demonstration = 0;
 });
 
 describe("interrupteur", () => {
@@ -283,6 +287,16 @@ describe("rendu serveur de l'observatoire", () => {
     expect(html).not.toContain("results.basedOn:120");
     expect(html).not.toContain("cx-courbe");
     expect(html).toContain("Quatre constats");
+  });
+  it("réponses de démonstration encore en base, réelles plus nombreuses que le relevé : agrégation hors `seed:`", async () => {
+    etat.reelles = 150;
+    etat.demonstration = 30;
+    etat.appels.length = 0;
+    const { CorpsObservatoire2027 } = await import(`@/app/[locale]/observatoire-ia/_v2027/Corps`);
+    const html = renderToStaticMarkup(await CorpsObservatoire2027({}));
+    expect(etat.appels.at(-1)).toMatchObject({ sansSeed: true });
+    expect(html).not.toContain("results.basedOn:120");
+    expect(html).not.toContain("cx-courbe");
   });
 });
 

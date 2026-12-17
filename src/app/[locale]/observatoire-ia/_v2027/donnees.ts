@@ -8,6 +8,7 @@ import {
   type BarometerSnapshotPayload,
 } from "@/server/observatoire/snapshot";
 import { readLatestAnalysis, type BarometerAnalysisRecord } from "@/server/observatoire/analysis";
+import { prisma } from "@/lib/prisma";
 
 const isBuildStub = () => process.env.DATABASE_URL?.includes("stub.invalid") === true;
 
@@ -46,10 +47,19 @@ export async function chargerObservatoire(
   const stub = isBuildStub();
 
   const reelles = stub ? 0 : await countRealResponses().catch(() => 0);
+  // Réponses de démonstration encore en base (échec de lecture = on suppose qu'il y en a : agrégation propre).
+  const demonstration = stub
+    ? 0
+    : await prisma.barometerResponse
+        .count({ where: { visitorId: { startsWith: "seed:" } } })
+        .catch(() => 1);
   const instantane = filtre_actif || stub ? null : await readLatestSnapshot();
-  // Le relevé mélange les réponses de démonstration (`seed:`) aux réelles : on ne l'affiche que s'il ne compte
-  // que des réponses réelles ; sinon on agrège à la demande en écartant les réponses de démonstration.
-  const relevePropre = instantane !== null && instantane.totalResponses <= reelles;
+  // Le relevé mélange les réponses de démonstration (`seed:`) aux réelles : on ne l'affiche que si la base n'en
+  // contient aucune et qu'il ne compte pas plus de réponses que les réelles ; sinon on agrège à la demande en
+  // écartant les réponses de démonstration (le seul test du total laissait passer un relevé mélangé dès que
+  // les réponses réelles dépassaient son total).
+  const relevePropre =
+    instantane !== null && demonstration === 0 && instantane.totalResponses <= reelles;
   const payload: BarometerSnapshotPayload | null = stub
     ? emptySnapshotPayload()
     : relevePropre
