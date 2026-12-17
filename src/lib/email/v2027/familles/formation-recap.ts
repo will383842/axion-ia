@@ -115,7 +115,11 @@ export function recapFormation(
         [t.formation, p["titreFormation"]],
         [t.debut, p["dateDebutFormation"]],
         [t.seance, p["demiJourneeLibelle"]],
-        [t.validite, t.jusquApres(HEURES_VALIDITE_LIEN)],
+        // Le gabarit ne cite les 48 h que sans demi-journée : avec elle, le lien se ferme à la fin du créneau.
+        [
+          t.validite,
+          valeurLisible(p["demiJourneeLibelle"]) ? "" : t.jusquApres(HEURES_VALIDITE_LIEN),
+        ],
         [t.session, p["numeroSession"]],
       ]);
     default:

@@ -163,7 +163,15 @@ describe("recapFormation : valeurs telles que posées par l'émetteur", () => {
     expect(recapFormation("qualiopi-convocation", {}, "fr")).toBeNull();
   });
 
-  it("lien de présence : durée = constante, séance citée telle quelle", () => {
+  it("lien de présence sans demi-journée : durée = constante", () => {
+    const r = recapFormation("qualiopi-emargement-lien", { titreFormation: "Atelier" }, "fr");
+    expect(r?.lignes).toContainEqual({
+      cle: "Valable",
+      valeur: `${HEURES_VALIDITE_LIEN} heures après la fin de la session`,
+    });
+  });
+
+  it("lien de présence : séance citée telle quelle, sans promettre les 48 h", () => {
     const r = recapFormation(
       "qualiopi-emargement-lien",
       { demiJourneeLibelle: "jeudi 15 octobre 2026, matin, de 09:00 à 13:00" },
@@ -171,7 +179,6 @@ describe("recapFormation : valeurs telles que posées par l'émetteur", () => {
     );
     expect(r?.lignes).toEqual([
       { cle: "À signer", valeur: "jeudi 15 octobre 2026, matin, de 09:00 à 13:00" },
-      { cle: "Valable", valeur: `${HEURES_VALIDITE_LIEN} heures après la fin de la session` },
     ]);
   });
 
