@@ -519,15 +519,29 @@ export const MESSAGE_CARTE_INDISPONIBLE = "carte des requêtes indisponible";
 
 /** Ports réels pour un job de génération du plan 365 (voie API). */
 export async function creerPortsChaine(jobId: string, contentType: string): Promise<PortsChaine> {
-  const carte = await lireCarteOuReporter(chargerCarteRequetes, { jobId, contentType });
+  // Lecture PARESSEUSE : une carte vide ou illisible ne bloque que l'étape brief (seule à lire la
+  // carte). La voie dépôt (relecture) et les reprises à brief déjà payé n'en dépendent pas : l'erreur
+  // n'est levée qu'au premier appel de `urlCouvrante` / `pageProprietaire` / `pagesReelles`.
+  let carteLue: CarteRequetes | null = null;
+  let erreurCarte: ChaineEteinteError | null = null;
+  try {
+    carteLue = await lireCarteOuReporter(chargerCarteRequetes, { jobId, contentType });
+  } catch (e) {
+    if (!(e instanceof ChaineEteinteError)) throw e;
+    erreurCarte = e;
+  }
+  const carteOuLever = (): CarteRequetes => {
+    if (carteLue === null) throw erreurCarte ?? new ChaineEteinteError(MESSAGE_CARTE_INDISPONIBLE);
+    return carteLue;
+  };
   const urlSite = urlSiteChaine();
   return {
     appel: appelQuiReporte(creerAppelModeleChaine(jobId, contentType)),
     maintenant: () => new Date(),
     urlSite,
-    urlCouvrante: (requete) => carte.proprietaire(requete),
-    pageProprietaire: (requete) => carte.proprietaire(requete),
-    pagesReelles: (titre) => pagesProchesDuTitre(carte.carte, titre),
+    urlCouvrante: (requete) => carteOuLever().proprietaire(requete),
+    pageProprietaire: (requete) => carteOuLever().proprietaire(requete),
+    pagesReelles: (titre) => pagesProchesDuTitre(carteOuLever().carte, titre),
     testerLien: (url) => testerLienExterne(url),
     appelerPorte: (entree) => appelerPorteReelle(jobId, contentType, entree),
     enregistrerRefus: (l) => enregistrerRefus(jobId, l),

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { briefSchema } from "../../equipe/brief";
 import { CompteurCout, type AppelModele, type SourceLue } from "./commun";
 import { estBesoinPlan365, strategeBrief, type EntreeStrateg } from "./strateg-brief";
@@ -778,8 +778,38 @@ describe("strategeBrief (R2) : vraies pages du site (lot 6)", () => {
     );
     expect(r.verdict).toBe("brief_pret");
     if (r.verdict === "brief_pret") {
-      expect(r.structure.liensInternes).toEqual(["/fr/notes-de-frais/", "/fr/journee-ia"]);
+      expect(r.structure.liensInternes).toEqual(["/fr/notes-de-frais", "/fr/journee-ia"]);
     }
+  });
+
+  it("une URL absolue du site est gardée en /fr/… (brief_pret) ; un autre domaine est retiré", async () => {
+    const { appel } = espion({
+      liensInternes: ["https://axion-ia.com/fr/notes-de-frais/?a=1", "https://autre.com/fr/x"],
+    });
+    const r = await strategeBrief(
+      entree({ pagesReelles: ["/fr/notes-de-frais"] }),
+      appel,
+      new CompteurCout(),
+    );
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") {
+      expect(r.structure.liensInternes).toEqual(["/fr/notes-de-frais"]);
+    }
+  });
+
+  it("journalise le nombre de liens retirés", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { appel } = espion({ liensInternes: ["/fr/notes-de-frais", "/fr/inventee"] });
+    await strategeBrief(
+      entree({ pagesReelles: ["/fr/notes-de-frais"] }),
+      appel,
+      new CompteurCout(),
+    );
+    expect(JSON.parse(String(warn.mock.calls[0]![0]))).toMatchObject({
+      evt: "chaine.liens_internes_retires",
+      retires: 1,
+    });
+    warn.mockRestore();
   });
 
   it("sans pagesReelles, un lien invalide est toujours refusé comme avant", async () => {

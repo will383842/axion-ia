@@ -11,14 +11,70 @@ import { hrefInterdit } from "./commun";
 
 export const PAGES_REELLES_MAX = 40;
 
-/** Chemin canonique d'un lien interne (« /fr/x »), ou null si ce n'en est pas un. */
+/** Hôtes du site : seuls ceux-ci sont acceptés en URL absolue, jamais un autre domaine. */
+const HOTES_SITE: ReadonlyArray<string> = ["axion-ia.com", "www.axion-ia.com"];
+
+/**
+ * Chemin canonique d'un lien interne (« /fr/x »), ou null si ce n'en est pas un. Une URL absolue
+ * n'est acceptée que sur l'hôte du site (axion-ia.com) ; un autre domaine donne null.
+ */
 export function normaliserLienInterne(lien: string): string | null {
   let chemin = lien.trim();
-  chemin = chemin.replace(/^https?:\/\/[^/]+/i, "");
+  const absolu = /^(?:https?:)?\/\/([^/?#:]+)(?::\d+)?/i.exec(chemin);
+  if (absolu !== null) {
+    if (!HOTES_SITE.includes((absolu[1] ?? "").toLowerCase())) return null;
+    chemin = chemin.slice(absolu[0].length);
+  }
   chemin = chemin.replace(/[?#].*$/, "");
   if (chemin.length > 1) chemin = chemin.replace(/\/+$/, "");
   return /^\/fr(\/|$)/.test(chemin) ? chemin : null;
 }
+
+/** Mots vides français : ils ne disent rien du sujet et ne comptent jamais dans la proximité. */
+const MOTS_VIDES: ReadonlySet<string> = new Set([
+  "comment",
+  "pour",
+  "avec",
+  "dans",
+  "votre",
+  "vos",
+  "notre",
+  "nos",
+  "entreprise",
+  "entreprises",
+  "quel",
+  "quelle",
+  "quels",
+  "quelles",
+  "faire",
+  "etre",
+  "sont",
+  "cette",
+  "ces",
+  "tout",
+  "tous",
+  "plus",
+  "moins",
+  "sans",
+  "sous",
+  "chez",
+  "vers",
+  "mais",
+  "donc",
+  "ainsi",
+  "leur",
+  "leurs",
+  "quoi",
+  "quand",
+  "pourquoi",
+  "guide",
+  "meilleur",
+  "meilleurs",
+  "meilleure",
+]);
+
+/** Sigles courts qui comptent malgré leur longueur. */
+const SIGLES_COURTS: ReadonlySet<string> = new Set(["ia", "rh", "pme", "tpe", "eti"]);
 
 function motsDe(s: string): Set<string> {
   return new Set(
@@ -27,13 +83,14 @@ function motsDe(s: string): Set<string> {
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .split(/[^a-z0-9]+/)
-      .filter((m) => m.length >= 4),
+      .filter((m) => (m.length >= 4 && !MOTS_VIDES.has(m)) || SIGLES_COURTS.has(m)),
   );
 }
 
 /**
- * Les chemins les plus proches du titre (recoupement de mots avec les requêtes de la page), sans
- * doublon, à égalité par ordre alphabétique : résultat stable. Page sans recoupement = écartée.
+ * Les chemins les plus proches du titre, sans doublon, à égalité par ordre alphabétique : résultat
+ * stable. Score d'une page = nombre de MOTS DISTINCTS du titre retrouvés dans ses requêtes (union) ;
+ * jamais la somme des recoupements requête par requête. Page sans recoupement = écartée.
  */
 export function pagesProchesDuTitre(
   carte: ReadonlyMap<string, string>,
@@ -41,16 +98,19 @@ export function pagesProchesDuTitre(
   max: number = PAGES_REELLES_MAX,
 ): string[] {
   const motsTitre = motsDe(titre);
-  const score = new Map<string, number>();
+  const retrouves = new Map<string, Set<string>>();
   for (const [requete, url] of carte) {
     const chemin = normaliserLienInterne(url);
     if (chemin === null || hrefInterdit(chemin)) continue;
-    let commun = 0;
-    for (const m of motsDe(requete)) if (motsTitre.has(m)) commun += 1;
-    if (commun === 0) continue;
-    score.set(chemin, (score.get(chemin) ?? 0) + commun);
+    for (const m of motsDe(requete)) {
+      if (!motsTitre.has(m)) continue;
+      let ens = retrouves.get(chemin);
+      if (ens === undefined) retrouves.set(chemin, (ens = new Set()));
+      ens.add(m);
+    }
   }
-  return [...score.entries()]
+  return [...retrouves.entries()]
+    .map(([chemin, ens]) => [chemin, ens.size] as const)
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .slice(0, Math.max(0, max))
     .map(([chemin]) => chemin);
@@ -64,8 +124,9 @@ export function retirerLiensHorsListe(
   const permis = new Set(
     autorises.map(normaliserLienInterne).filter((c): c is string => c !== null),
   );
-  return liens.filter((l) => {
+  // Seul le chemin canonique est gardé : une URL absolue du site redevient « /fr/… ».
+  return liens.flatMap((l) => {
     const c = normaliserLienInterne(l);
-    return c !== null && permis.has(c);
+    return c !== null && permis.has(c) ? [c] : [];
   });
 }

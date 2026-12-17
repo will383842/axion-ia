@@ -241,6 +241,9 @@ export async function produireParChaine(
   } catch (err) {
     if (err instanceof ChaineEteinteError) {
       // Le message de l'erreur est repris tel quel (ex. « carte des requêtes indisponible »).
+      // Note : la place du jour prise plus haut n'est PAS rendue. Le job reporté (BullMQ) la garde
+      // à la reprise (« un job qui a déjà sa place la garde ») ; elle n'est perdue que s'il ne
+      // reprend jamais le même jour, ce qui coûte au plus un contenu de ce jour-là.
       return { issue: "reporte", detail: err.message, coutUsd: 0 };
     }
     throw err;

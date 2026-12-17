@@ -452,15 +452,24 @@ function valider(
     problemes: [...new Set(problemes)],
   });
   // Lot 6 : avec des pages réelles, tout lien interne hors liste est RETIRÉ (jamais d'abandon).
-  const s: Sortie = avecPagesReelles(e)
-    ? {
-        ...sortieBrute,
-        liensInternes: retirerLiensHorsListe(sortieBrute.liensInternes ?? [], [
-          ...e.pagesReelles!,
-          ...(e.contextePlan?.liensInternes ?? []),
-        ]),
-      }
-    : sortieBrute;
+  let s: Sortie = sortieBrute;
+  if (avecPagesReelles(e)) {
+    const avant = sortieBrute.liensInternes ?? [];
+    const gardes = retirerLiensHorsListe(avant, [
+      ...e.pagesReelles!,
+      ...(e.contextePlan?.liensInternes ?? []),
+    ]);
+    if (gardes.length < avant.length) {
+      console.warn(
+        JSON.stringify({
+          evt: "chaine.liens_internes_retires",
+          retires: avant.length - gardes.length,
+          gardes: gardes.length,
+        }),
+      );
+    }
+    s = { ...sortieBrute, liensInternes: gardes };
+  }
 
   const requis = [s.gabaritCible, s.motCle, s.h1, s.lecteur, s.angleUnique, s.planHn, s.questions];
   if (requis.some((v) => v === undefined)) {

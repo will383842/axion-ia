@@ -157,6 +157,30 @@ describe("lancerContenu : chemin nominal", () => {
   });
 });
 
+describe("lancerContenu : pages réelles du site (lot 6)", () => {
+  const besoinQ = {
+    contenuId: "c1",
+    sujetSensible: false,
+    strateg: { besoin: { question: "Comment automatiser les notes de frais ?" } },
+  } as unknown as Besoin;
+
+  it("pagesReelles reçoit la question du besoin ; la liste est transmise au stratège", async () => {
+    const { p } = ports(async () => porteOk);
+    const pagesReelles = vi.fn(() => ["/fr/notes-de-frais"]);
+    await lancerContenu(besoinQ, { ...p, pagesReelles });
+    expect(pagesReelles).toHaveBeenCalledWith("Comment automatiser les notes de frais ?");
+    const entree = vi.mocked(strategeBrief).mock.calls[0]![0];
+    expect(entree.pagesReelles).toEqual(["/fr/notes-de-frais"]);
+  });
+
+  it("une fonction qui rend [] laisse l'entrée du stratège strictement inchangée", async () => {
+    const { p } = ports(async () => porteOk);
+    await lancerContenu(besoinQ, { ...p, pagesReelles: () => [] });
+    const entree = vi.mocked(strategeBrief).mock.calls[0]![0];
+    expect("pagesReelles" in entree).toBe(false);
+  });
+});
+
 describe("lancerContenu : abandons", () => {
   it("pas de matière : abandon classé, refus enregistré, rien d'autre n'est appelé", async () => {
     vi.mocked(strategeBrief).mockResolvedValue({
