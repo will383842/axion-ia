@@ -248,7 +248,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     rssFeed: `${SITE_URL}/fr/actualites/feed.xml`,
     article: {
       ...(t.article.publishedAt ? { publishedTime: t.article.publishedAt.toISOString() } : {}),
-      ...(t.article.updatedAt ? { modifiedTime: t.article.updatedAt.toISOString() } : {}),
+      ...(t.updatedAt ? { modifiedTime: t.updatedAt.toISOString() } : {}),
       authors: [founderUrl()],
       ...(t.article.newsCategory ? { section: t.article.newsCategory } : {}),
     },
@@ -331,11 +331,11 @@ export default async function NewsArticlePage({ params }: Props) {
           text: article.expertQuoteText,
         }
       : null;
-  const updatedIso = article.updatedAt ? article.updatedAt.toISOString().slice(0, 10) : null;
+  const updatedIso = t.updatedAt ? t.updatedAt.toISOString().slice(0, 10) : null;
   const showUpdated =
-    article.updatedAt != null &&
+    t.updatedAt != null &&
     article.publishedAt != null &&
-    article.updatedAt.getTime() !== article.publishedAt.getTime();
+    t.updatedAt.getTime() !== article.publishedAt.getTime();
 
   // VIS-14 — NewsArticle émis SYSTÉMATIQUEMENT (avant : seulement si source
   // tracée → une actu éditoriale sans source n'avait aucun JSON-LD article).
@@ -346,7 +346,7 @@ export default async function NewsArticlePage({ params }: Props) {
     slug,
     locale: "fr",
     publishedAt: article.publishedAt ?? article.createdAt,
-    updatedAt: article.updatedAt,
+    updatedAt: t.updatedAt,
     wordCount,
     urlSegment: "actualites",
     ...(sourceUrl ? { sourceUrl } : {}),
@@ -489,10 +489,10 @@ export default async function NewsArticlePage({ params }: Props) {
               : null
           }
           misAJourLe={
-            showUpdated && article.updatedAt
+            showUpdated && t.updatedAt
               ? {
-                  iso: article.updatedAt.toISOString(),
-                  lisible: article.updatedAt.toLocaleDateString("fr-FR", {
+                  iso: t.updatedAt.toISOString(),
+                  lisible: t.updatedAt.toLocaleDateString("fr-FR", {
                     timeZone: "UTC",
                     day: "numeric",
                     month: "long",
@@ -611,11 +611,11 @@ export default async function NewsArticlePage({ params }: Props) {
               </time>
             </>
           ) : null}
-          {showUpdated && article.updatedAt ? (
+          {showUpdated && t.updatedAt ? (
             <>
               <span aria-hidden="true">·</span>
-              <time dateTime={article.updatedAt.toISOString()} className="tabular-nums">
-                Mis à jour le {article.updatedAt.toLocaleDateString("fr-FR", { timeZone: "UTC" })}
+              <time dateTime={t.updatedAt.toISOString()} className="tabular-nums">
+                Mis à jour le {t.updatedAt.toLocaleDateString("fr-FR", { timeZone: "UTC" })}
               </time>
             </>
           ) : null}

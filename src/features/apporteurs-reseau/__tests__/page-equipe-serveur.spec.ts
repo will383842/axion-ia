@@ -218,6 +218,21 @@ describe("contrat signé 2.8 : la case de « Ma page » suffit (aucun avenant)",
       await demanderMaPage(demande({ afficherVille: false }) as never);
       expect(m.tm.updateMany.mock.calls[0]![0].data.slug).toBe("julie-rhone");
     });
+    it("page provisoire en ligne (adresse partagée dès le premier jour, D4) : jamais recalculée, même case décochée", async () => {
+      m.city.findMany.mockResolvedValue([lyon]);
+      m.tm.findUnique.mockResolvedValue(
+        brouillon({
+          status: "provisoire",
+          slug: "julie-lyon",
+          provisoireEnLigneAt: new Date("2026-12-10T10:00:00Z"),
+        }),
+      );
+      await demanderMaPage(demande({ afficherVille: false }) as never);
+      const data = m.tm.updateMany.mock.calls[0]![0].data;
+      expect(data).not.toHaveProperty("slug");
+      // La mise en ligne provisoire n'est pas touchée par « Ma page » : seule la publication l'éteint.
+      expect(data).not.toHaveProperty("provisoireEnLigneAt");
+    });
     it("case cochée : le slug avec la ville est conservé tel quel (pas de changement inutile)", async () => {
       m.city.findMany.mockResolvedValue([lyon]);
       m.tm.findUnique.mockResolvedValue(brouillon());

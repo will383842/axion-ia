@@ -1,3 +1,4 @@
+import { auteurAffichePourPorte } from "@/lib/blog/auteur-article";
 import { describe, expect, it } from "vitest";
 import type { VerdictPorte as VerdictReel } from "../../porte-qualite/types";
 import { actionApresVerdict, publicationAutorisee } from "../contrat-porte";
@@ -91,7 +92,7 @@ describe("contenuPorteDepuisEntree", () => {
     expect(c).not.toBeNull();
     expect(c?.titre).toBe("Un titre");
     expect(c?.directAnswer).toBe("Réponse directe ici.");
-    expect(c?.auteur).toEqual({ nom: "Axion-IA", type: "Organization", reel: true });
+    expect(c?.auteur).toEqual(auteurAffichePourPorte());
     expect(c?.datePublished).toBe("2026-12-05");
   });
 

@@ -8,6 +8,8 @@ const { teamMember, authorProfile, teamMemberRedirection } = vi.hoisted(() => ({
 vi.mock("@/lib/prisma", () => ({
   prisma: { teamMember, authorProfile, teamMemberRedirection, $queryRaw: vi.fn() },
 }));
+const lireFicheProvisoire = vi.hoisted(() => vi.fn(async (_slug: string) => null as unknown));
+vi.mock("../provisoire-lecture", () => ({ lireFicheProvisoire }));
 
 import {
   getPublishedMember,
@@ -22,6 +24,7 @@ beforeEach(() => {
   process.env["DATABASE_URL"] = "postgresql://u:p@db.example:5432/x";
   process.env["PII_EMPREINTE_SECRET"] = "secret-de-test-redirections";
   teamMemberRedirection.findUnique.mockResolvedValue(null);
+  lireFicheProvisoire.mockResolvedValue(null);
 });
 afterEach(() => {
   process.env["DATABASE_URL"] = URL_AVANT;
@@ -167,6 +170,29 @@ describe("ordre de résolution de /equipe/[slug]", () => {
       erasureRequestedAt: null,
     });
     expect(authorProfile.findUnique).not.toHaveBeenCalled();
+  });
+
+  it("ancienne adresse d'une page provisoire visible → deplace vers l'adresse courante", async () => {
+    teamMember.findFirst
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ slug: "marie-isere" });
+    lireFicheProvisoire.mockImplementation(async (s: string) =>
+      s === "marie-isere" ? { slug: "marie-isere" } : null,
+    );
+    expect(await resoudreFicheEquipe("marie-grenoble")).toEqual({
+      type: "deplace",
+      slug: "marie-isere",
+    });
+  });
+
+  it("ancienne adresse d'une page provisoire éteinte ou invisible : aucune redirection (rien dévoilé)", async () => {
+    teamMember.findFirst
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ slug: "marie-isere" });
+    authorProfile.findUnique.mockResolvedValue(null);
+    expect(await resoudreFicheEquipe("marie-grenoble")).toBeNull();
   });
 
   it("empreinte présente (page retirée ou effacée) → retire, après l'AuthorProfile", async () => {

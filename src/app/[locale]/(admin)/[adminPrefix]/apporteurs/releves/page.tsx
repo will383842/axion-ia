@@ -10,6 +10,8 @@ import { ListePeriodes } from "@/components/admin/apporteurs/releves/ListePeriod
 import { SerieDouzeMois } from "@/components/admin/apporteurs/releves/SerieDouzeMois";
 import { lireVueStatistiques } from "@/features/apporteurs-reseau/releve-mensuel/statistiques";
 import { gardePage } from "@/server/auth/garde-page";
+import { CartesRelevesV10 } from "@/components/admin/apporteurs/v10/argent/CartesRelevesV10";
+import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +35,11 @@ export default async function RelevesApporteursPage({ params }: PageProps) {
         title="Relevés mensuels des apporteurs"
         description="Un relevé d'information par apporteur et par mois (ce n'est pas une facture). Écran de lecture : pour préparer ou envoyer, ouvrez une période."
       />
-      <CartesReleves cartes={vue.cartes} />
+      {consoleV10Active() ? (
+        <CartesRelevesV10 cartes={vue.cartes} />
+      ) : (
+        <CartesReleves cartes={vue.cartes} />
+      )}
       <AdminCard as="section">
         <h2 className="mb-[var(--space-admin-3)] font-semibold">Évolution sur 12 mois</h2>
         <SerieDouzeMois points={vue.serie} />
