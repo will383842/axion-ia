@@ -46,6 +46,7 @@ import { TEXTES_ESPACE } from "../textes-espace";
 import { texteEtat } from "../textes-declaration";
 import { AccueilPremierJour } from "./accueil/AccueilPremierJour";
 import { ActiviteEnBref, type ChiffreVersement } from "./accueil/ActiviteEnBref";
+import { EtatPageWeb } from "./accueil/EtatPageWeb";
 import { EntreprisesEnCours } from "./accueil/EntreprisesEnCours";
 import { dernieresEnCours } from "./accueil/entreprises-en-cours";
 import { Nouveautes } from "./accueil/Nouveautes";
@@ -286,6 +287,8 @@ export async function VueAccueilV10({
             </Carte>
           </section>
         ) : null}
+
+        <EtatPageWeb etat={page.etat} href={lienDocument(contexte, "/ma-page")} />
 
         {premierJour ? (
           <AccueilPremierJour

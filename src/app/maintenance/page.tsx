@@ -1,7 +1,15 @@
+import { REFONTE, type ChoixRefonte } from "@/lib/refonte/pages";
+
 // Maintenance page — outside [locale]/. Triggered by env flag in Sprint 22
 // (Coolify rolling deployment) or manual middleware override. Doctrine v3.
 
-export default function MaintenancePage() {
+export default async function MaintenancePage() {
+  // Refonte 2027 : interrupteur par CLÉ SEULE (constante de build). Pas d'aperçu admin ici : lire le cookie rendrait la page
+  // dynamique, or elle est `force-static`. Clé « ancienne » = la page ci-dessous, octet pour octet.
+  if ((REFONTE.pages.erreur as ChoixRefonte) === "nouvelle") {
+    const { CorpsMaintenance2027 } = await import("./_v2027/CorpsMaintenance");
+    return <CorpsMaintenance2027 />;
+  }
   return (
     <main className="bg-halo-warm text-fg flex min-h-screen items-center justify-center p-8">
       <div className="max-w-xl text-center">

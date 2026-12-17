@@ -1,6 +1,6 @@
 /**
  * Plafonds de dépense de l'équipe d'agents SEO (L6, décision L-1 du plan L). Montants en DOLLARS.
- * Dépôt public : AUCUN montant ici. Les quatre plafonds viennent des variables d'environnement lues
+ * Dépôt public : AUCUN plafond ici (seules la marge d'un tour et le minimum utile, ci-dessous, sont écrits : ce ne sont pas des plafonds). Les quatre plafonds viennent des variables d'environnement lues
  * par `lecture-unique/plafonds-equipe.ts` (SEO_EQUIPE_PLAFOND_PASSAGE_USD, _JOUR_, _SEMAINE_,
  * _MENSUEL_USD), la même source que l'affichage de la console.
  */
