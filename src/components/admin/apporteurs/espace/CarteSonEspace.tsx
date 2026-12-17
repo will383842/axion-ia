@@ -68,7 +68,7 @@ export function CarteSonEspace(p: CarteSonEspaceProps): React.JSX.Element {
         </div>
       ) : null}
       <details data-agir-comme-lui>
-        <summary className="admin-button-secondary inline-flex min-h-[44px] cursor-pointer items-center">
+        <summary className="admin-button-secondary min-h-[44px] cursor-pointer">
           Agir comme lui…
         </summary>
         <form
