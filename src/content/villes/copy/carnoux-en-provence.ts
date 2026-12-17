@@ -65,7 +65,7 @@ export const CARNOUX_EN_PROVENCE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Carnoux-en-Provence ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Carnoux-en-Provence, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Carnoux-en-Provence, comme partout en France.",
     },
   ],
 };

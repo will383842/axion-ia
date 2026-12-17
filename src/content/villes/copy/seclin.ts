@@ -49,7 +49,7 @@ export const SECLIN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Seclin et dans le sud de la métropole lilloise ?",
-      a: "Oui, Axion-IA.com intervient à Seclin et dans tout le sud de la Métropole Européenne de Lille (Lesquin, Templemars, Vendeville, Noyelles-lès-Seclin, Houplin-Ancoisne) ainsi que la zone aéroportuaire Lille-Lesquin. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Seclin et dans tout le sud de la Métropole Européenne de Lille (Lesquin, Templemars, Vendeville, Noyelles-lès-Seclin, Houplin-Ancoisne) ainsi que la zone aéroportuaire Lille-Lesquin. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les établissements de santé à Seclin ?",
@@ -65,7 +65,7 @@ export const SECLIN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Seclin ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention dans votre établissement de santé, entrepôt, bureau ou en visio.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention dans votre établissement de santé, entrepôt, bureau ou en visio.",
     },
   ],
 };

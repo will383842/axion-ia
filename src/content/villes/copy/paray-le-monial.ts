@@ -49,7 +49,7 @@ export const PARAY_LE_MONIAL_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Paray-le-Monial et en Charolais ?",
-      a: "Oui, Axion-IA.com intervient à Paray-le-Monial et tout le Charolais-Brionnais. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Paray-le-Monial et tout le Charolais-Brionnais. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les acteurs du tourisme religieux ?",
@@ -65,7 +65,7 @@ export const PARAY_LE_MONIAL_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Paray-le-Monial ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Paray-le-Monial, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Paray-le-Monial, comme partout en France.",
     },
   ],
 };

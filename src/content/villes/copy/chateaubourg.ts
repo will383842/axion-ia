@@ -49,7 +49,7 @@ export const CHATEAUBOURG_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Châteaubourg et dans l'est rennais ?",
-      a: "Oui, Axion-IA.com intervient à Châteaubourg et dans tout l'est de Rennes Métropole (Noyal-sur-Vilaine, Servon-sur-Vilaine, Vitré). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Châteaubourg et dans tout l'est de Rennes Métropole (Noyal-sur-Vilaine, Servon-sur-Vilaine, Vitré). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Tarifs audit IA à Châteaubourg  : quel budget prévoir ?",
@@ -65,7 +65,7 @@ export const CHATEAUBOURG_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention sur site à Châteaubourg ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos locaux ou en zone d'activités. Formats demi-journée ou journée complète adaptés aux contraintes de production.",
+      a: "Nous intervenons partout en France. Intervention sur site dans vos locaux ou en zone d'activités. Formats demi-journée ou journée complète adaptés aux contraintes de production.",
     },
   ],
 };

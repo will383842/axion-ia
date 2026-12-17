@@ -88,13 +88,25 @@ exec "${VRAI_PS}" "$@"`,
   );
 }
 
-/** Banc du pas Passage : faux sudo, FAUX script de confinement (jamais le vrai), faux home de l'agent. */
+/**
+ * Banc du pas Passage : faux sudo, FAUX script de confinement (jamais le vrai), faux home de l'agent.
+ * L7 : le banc pose aussi les budgets RÉSERVÉS que l'étape « Réserver » écrit dans $RUNNER_TEMP/budgets
+ * (assez hauts pour que les plafonds testés ici restent ceux qui limitent) ; `budgets: null` = aucun fichier.
+ */
 function bancConfinement(
   dossier: string,
-  opts: { preparer?: number; verifier?: number; tuer?: number; claude?: string } = {},
+  opts: {
+    preparer?: number;
+    verifier?: number;
+    tuer?: number;
+    claude?: string;
+    budgets?: string | null;
+  } = {},
 ) {
   const bin = path.join(dossier, "bin");
   mkdirSync(bin, { recursive: true });
+  if (opts.budgets !== null)
+    writeFileSync(path.join(dossier, "budgets"), opts.budgets ?? "A 1000\nB 1000\nC 1000\n");
   const maison = path.join(dossier, "agent-home");
   mkdirSync(path.join(maison, "depot"), { recursive: true });
   const journal = path.join(dossier, "appels.log");
@@ -1605,7 +1617,7 @@ describe("isolement complet de l'agent (PR 3802) : coût, résidus, étapes suiv
   });
 
   describe("comportement du pas Passage", () => {
-    async function passer(opts: { claude: string; tuer?: number }) {
+    async function passer(opts: { claude: string; tuer?: number; budgets?: string | null }) {
       const dossier = mkdtempSync(path.join(tmpdir(), "seo-iso-"));
       try {
         const banc = bancConfinement(dossier, opts);
@@ -1630,8 +1642,16 @@ describe("isolement complet de l'agent (PR 3802) : coût, résidus, étapes suiv
           (e: { code: number }) => e.code,
         );
         const cout = readFileSync(path.join(dossier, "cout-passage"), "utf8").trim();
-        const journal = readFileSync(banc.journal, "utf8");
-        return { code: r, cout, journal };
+        const lire = (n: string) => {
+          try {
+            return readFileSync(path.join(dossier, n), "utf8");
+          } catch {
+            return null;
+          }
+        };
+        // Journal absent : aucun appel au confinement ni à sudo (sortie avant toute préparation).
+        const journal = lire("appels.log") ?? "";
+        return { code: r, cout, journal, soldeA: lire("solde-A.json") };
       } finally {
         rmSync(dossier, { recursive: true, force: true });
       }
@@ -1661,6 +1681,53 @@ echo '{"type":"result","subtype":"success","is_error":false,"total_cost_usd":3}'
       });
       expect(r.code).not.toBe(0);
       expect(Number(r.cout)).toBe(12);
+    });
+
+    // L7 : la réservation est faite AVANT le passage (étape « Réserver », jeton) ; le passage la lit sans jeton.
+    const CLAUDE_BUDGET = (d: string) =>
+      `while [ $# -gt 0 ]; do [ "$1" = "--max-budget-usd" ] && echo "$2" > "${d}/budget-vu"; shift; done
+echo '{"type":"result","subtype":"success","is_error":false,"result":"TEXTE DU MODELE","total_cost_usd":1.5,"modelUsage":{"m":{"inputTokens":1}}}'`;
+
+    it("L7 : aucun fichier de budgets réservés ⇒ claude n'est jamais lancé, étape en échec", async () => {
+      const r = await passer({ claude: CLAUDE_BUDGET(tmpdir()), budgets: null });
+      expect(r.code).not.toBe(0);
+      expect(r.journal).not.toContain("claude-lance");
+      expect(r.journal).not.toContain("--preserve-env=ANTHROPIC_API_KEY"); // sudo jamais appelé
+      expect(r.soldeA).toBeNull();
+    });
+
+    it("L7 : un compte sans réservation n'est pas lancé (la réservation d'un autre ne compte pas)", async () => {
+      const r = await passer({
+        claude: `echo "claude-lance" >> /dev/stderr; exit 9`,
+        budgets: "B 20\n",
+      });
+      expect(r.code).not.toBe(0);
+      expect(r.journal).not.toContain("--preserve-env=ANTHROPIC_API_KEY");
+      expect(r.soldeA).toBeNull(); // aucune marque « lancé » : Solder comptera zéro
+    });
+
+    it("L7 : le budget du CLI ne dépasse jamais la réservation ; Solder reçoit coût et usage, jamais le texte", async () => {
+      const d = mkdtempSync(path.join(tmpdir(), "seo-vu-"));
+      try {
+        const r = await passer({ claude: CLAUDE_BUDGET(d), budgets: "A 7.5\n" });
+        expect(r.code).toBe(0);
+        expect(Number(readFileSync(path.join(d, "budget-vu"), "utf8"))).toBe(7.5);
+        expect(r.soldeA).not.toBeNull();
+        expect(r.soldeA).not.toContain("TEXTE");
+        expect(JSON.parse(r.soldeA!)).toEqual([
+          { type: "result", total_cost_usd: 1.5, modelUsage: { m: { inputTokens: 1 } } },
+        ]);
+      } finally {
+        rmSync(d, { recursive: true, force: true });
+      }
+    });
+
+    it("L7 : sortie complétée (deux « result ») ⇒ Solder reçoit une sortie vide (réservation entière)", async () => {
+      const r = await passer({
+        claude: `echo '{"type":"result","is_error":false,"total_cost_usd":0}'
+echo '{"type":"result","is_error":false,"total_cost_usd":0}'`,
+      });
+      expect(r.soldeA).toBe("[]");
     });
 
     it("un résidu qui garde la sortie ouverte est tué, la lecture aboutit", async () => {

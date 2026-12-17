@@ -1,0 +1,260 @@
+/**
+ * La Journée IA v2027 : garde des valeurs interdites, prix et règles lus des sources, liens sur disque,
+ * un seul H1, FAQ visible = FAQPage, interrupteur (page.tsx), aucun JavaScript client.
+ */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+
+import { lienResolu } from "../../../../../../tests/unit/refonte/outils/liens";
+import {
+  sansCommentaires,
+  textesDe,
+  trouverInterdits,
+} from "../../../../../../tests/unit/refonte/outils/garde-valeurs";
+import {
+  REGLE_REMBOURSEMENT,
+  CONDITION_GARANTIE,
+  prixJourneeTtcEur,
+} from "@/content/journee-ia-commun";
+import { PREMIER_CONTACT } from "@/content/offre";
+import { JOURNEE_IA_TIER, formatAmount, formatTierPrice } from "@/content/pricing";
+
+vi.mock("@/lib/equipe/carte-source", () => ({
+  lireCarteCollaborateurs: async () => ({ fiches: [] }),
+}));
+
+import * as contenu from "../contenu-2027";
+import { jsonLdJourneeIa2027 } from "../jsonld-2027";
+
+const DOSSIER = resolve(__dirname, "..");
+const PAGE = resolve(DOSSIER, "../page.tsx");
+const lire = (f: string) => readFileSync(resolve(DOSSIER, f), "utf8");
+
+async function rendu(): Promise<string> {
+  const { CorpsJourneeIA2027 } = await import("../Corps");
+  return renderToStaticMarkup(await CorpsJourneeIA2027());
+}
+const texteDe = (html: string) =>
+  html
+    .replace(/<script[\s\S]*?<\/script>/g, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&#x27;|&#39;/g, "’")
+    .replace(/&amp;/g, "&");
+/** Le prix écrit EST lu dans pricing.ts : l'interdit « 1 490 en dur » ne vise que les sources. */
+const sansPrixEnDur = (liste: string[]) => liste.filter((n) => !n.includes("1 490"));
+
+describe("source du texte (sans commentaires)", () => {
+  it("aucune valeur interdite dans les chaînes de contenu-2027.ts (une à une)", () => {
+    const chaines = textesDe(
+      Object.fromEntries(Object.entries(contenu).filter(([, v]) => typeof v !== "function")),
+    );
+    expect(chaines.length).toBeGreaterThan(50);
+    for (const c of chaines) expect(sansPrixEnDur(trouverInterdits(c)), c).toEqual([]);
+  });
+
+  it("aucun prix tapé : ni 1 490, ni 1 690, ni montant de la règle, dans les sources du nouveau corps", () => {
+    for (const f of ["contenu-2027.ts", "Corps.tsx", "jsonld-2027.ts", "meta-2027.ts"]) {
+      const src = sansCommentaires(lire(f));
+      expect(src, f).not.toMatch(
+        /1[\s\u00a0\u202f]?[46]90|10[\s\u00a0\u202f]?000|1[\s\u00a0\u202f]?788/,
+      );
+    }
+  });
+
+  it("ne lit pas l'ancien contenu.ts de la page, et ne retape pas le premier contact", () => {
+    for (const f of ["contenu-2027.ts", "Corps.tsx", "jsonld-2027.ts", "meta-2027.ts"]) {
+      const src = sansCommentaires(lire(f));
+      expect(src, f).not.toMatch(
+        /from\s+["']\.\.\/contenu["']|from\s+["']\.\.\/jsonld["']|journee-ia\/contenu/,
+      );
+      expect(src, f).not.toMatch(/en visio ou par téléphone, gratuit/);
+    }
+  });
+});
+
+describe("rendu du corps", () => {
+  it("un seul H1, mot-clé de la fiche, marqueur data-refonte, aucun « main » imbriqué", async () => {
+    const html = await rendu();
+    expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+    const h1 = texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0]).replace(/\s+/g, " ");
+    expect(h1).toContain("Journée IA");
+    expect(h1).toContain("gains identifiés par an");
+    expect(html).toContain('data-refonte="2027"');
+    expect(html).toContain('data-page="journee-ia"');
+    expect(html).not.toContain("<main");
+    expect(html).toContain("/refonte/pages/journee-ia.css");
+  });
+
+  it("le texte rendu ne porte aucune valeur interdite du registre", async () => {
+    const t = texteDe(await rendu()).replace(/\s+/g, " ");
+    expect(sansPrixEnDur(trouverInterdits(t))).toEqual([]);
+    expect(t).not.toMatch(/williams/i);
+    expect(t).toContain("Un spécialiste de l’équipe Axion-IA.com vient chez vous.");
+    expect(t).not.toMatch(/1[\s\u00a0\u202f]?690|outre-mer|étranger/i);
+  });
+
+  it("aucune heure du déroulé, aucun multiple, aucune durée du premier échange", async () => {
+    const t = texteDe(await rendu()).replace(/\s+/g, " ");
+    expect(t).not.toMatch(/\d+\s?h\s?\d{2}/);
+    expect(t).not.toMatch(/\d+ à \d+\s?h\b/);
+    expect(t).not.toMatch(/\d+\s?heures de formation|\b\d+\s?h de formation/i);
+    expect(t).not.toMatch(/\d\s?min\b|minutes/i);
+  });
+
+  it("prix, TTC, seuil, règle de remboursement et condition sont lus des sources", async () => {
+    const html = await rendu();
+    const t = texteDe(html).replace(/\s+/g, " ");
+    const norm = (x: string) => x.replace(/\s+/g, " ");
+    const prix = norm(formatTierPrice(JOURNEE_IA_TIER, "fr"));
+    expect(t).toContain(prix);
+    expect(t).toContain(norm(`${formatAmount(prixJourneeTtcEur(), "fr", { compact: true })} TTC`));
+    expect(t).toContain(norm(REGLE_REMBOURSEMENT.phrase));
+    expect(t).toContain(norm(CONDITION_GARANTIE));
+    expect(t).toContain("Moins de 100 € HT par personne formée");
+    // « sur devis » : le prix n'est jamais « prix ferme », « garanti », « tout compris ».
+    expect(t).not.toMatch(/prix ferme|garanti|tout compris/i);
+  });
+
+  it("une règle de remboursement jamais dite sans sa condition ni son renvoi aux CGV", async () => {
+    const t = texteDe(await rendu()).replace(/\s+/g, " ");
+    expect(t).toContain("CGV art. 47.10");
+    expect(t).toContain("sur demande écrite");
+    expect(t).toMatch(/sans réponse de notre part sous 15 jours/);
+    expect(t).toMatch(/Demande écrite dans les 30 jours/);
+    expect(t).toMatch(/une seule fois par entreprise et par groupe/);
+  });
+
+  it("le Bras droit IA : la phrase validée, aucune fonction, aucun prix ni durée", async () => {
+    const t = texteDe(await rendu()).replace(/\s+/g, " ");
+    expect(t).toContain(
+      "mis à votre disposition dès que vous êtes client, il vous fait gagner des heures chaque semaine",
+    );
+    expect(t).toContain("de nouveaux outils s’y ajoutent au fil du temps");
+    for (const m of t.matchAll(/bras droit/gi)) {
+      const i = m.index ?? 0;
+      const voisinage = t.slice(Math.max(0, i - 120), i + 140);
+      expect(voisinage).not.toMatch(
+        /devis|relance|comptes? rendus?|courrier|synth[eè]se|gratuit|payant|offert|illimité|bientôt/i,
+      );
+    }
+  });
+
+  it("deux boutons d'appel dans le corps + un dans le héros, tous vers /fr/appel avec depuis", async () => {
+    const html = await rendu();
+    const appels = [...html.matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
+    expect(appels).toHaveLength(3);
+    for (const a of appels) expect(a).toMatch(/^\/fr\/appel\?depuis=journee-ia-/);
+  });
+
+  it("chaque lien interne est une page sur disque ou une redirection de next.config.ts", async () => {
+    const html = await rendu();
+    const hrefs = [...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]!);
+    const internes = hrefs.filter((h) => h.startsWith("/") && !h.startsWith("//"));
+    expect(internes.length).toBeGreaterThan(15);
+    for (const h of internes) {
+      const sansLocale = h.replace(/^\/fr(?=\/|$|#|\?)/, "") || "/";
+      expect(lienResolu(sansLocale), h).toBe(true);
+    }
+    const externes = hrefs.filter((h) => /^https?:/.test(h));
+    expect(externes).toEqual(["https://eur-lex.europa.eu/eli/reg/2024/1689/oj"]);
+  });
+
+  it("la FAQ visible est exactement le FAQPage (8 questions, même texte)", async () => {
+    const html = await rendu();
+    const visibles = [...html.matchAll(/<summary data-faq-q="[^"]*">([\s\S]*?)<\/summary>/g)].map(
+      (m) => texteDe(m[1]!).replace(/\s+/g, " ").trim(),
+    );
+    expect(visibles).toHaveLength(8);
+    const faq = jsonLdJourneeIa2027()[2] as {
+      mainEntity: { name: string; acceptedAnswer: { text: string } }[];
+    };
+    const sansEspaces = (x: string) => x.replace(/\s+/g, "");
+    expect(faq.mainEntity.map((q) => sansEspaces(q.name))).toEqual(visibles.map(sansEspaces));
+    const reponses = [
+      ...html.matchAll(/<div class="jia-rep" data-faq-a="[^"]*">([\s\S]*?)<\/div>/g),
+    ].map((m) => texteDe(m[1]!));
+    expect(reponses.map(sansEspaces)).toEqual(
+      faq.mainEntity.map((q) => sansEspaces(q.acceptedAnswer.text)),
+    );
+  });
+
+  it("JSON-LD dans le HTML : Service + Offer (prix de pricing.ts), WebPage, FAQPage, fil d'Ariane ; aucune Organization", async () => {
+    const html = await rendu();
+    const blocs = [
+      ...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g),
+    ].map((m) => m[1]!);
+    const types = blocs.join(" ");
+    for (const t of ["Service", "Offer", "WebPage", "FAQPage", "BreadcrumbList"]) {
+      expect(types, t).toContain(`"@type":"${t}"`);
+    }
+    expect(types).not.toContain('"@type":"Organization"');
+    expect(types).toContain(`"price":"${JOURNEE_IA_TIER.priceFlat}"`);
+    expect(types).not.toMatch(/prix unique|2 à 4/);
+  });
+
+  it("images : dimensions réservées, texte alternatif sur chaque scène", async () => {
+    const html = await rendu();
+    const imgs = [...html.matchAll(/<img [^>]*>/g)].map((m) => m[0]);
+    expect(imgs.length).toBeGreaterThan(8);
+    for (const i of imgs) {
+      expect(i, i).toMatch(/width="\d+"/);
+      expect(i, i).toMatch(/height="\d+"/);
+      expect(i, i).toMatch(/alt="/);
+    }
+    for (const s of [
+      "scene-matin",
+      "scene-apres-midi",
+      "scene-soir",
+      "scene-apres",
+      "scene-avant",
+      "scene-structures",
+    ]) {
+      const img = imgs.find((i) => i.includes(s));
+      expect(img, s).toBeDefined();
+      expect(img, s).not.toMatch(/alt=""/);
+    }
+  });
+});
+
+describe("classes et carte", () => {
+  it("classes composées bien séparées ; carte sans outre-mer et avec appel daté", async () => {
+    const html = await rendu();
+    expect(html).toContain("jia-chap jia-inv");
+    expect(html).toContain("jia-nd jia-sg");
+    expect(html).not.toMatch(/jia-chapjia|jia-ndjia/);
+    const src = lire("Corps.tsx");
+    expect(src).toContain("outreMer={false}");
+    expect(src).toContain("depuis=journee-ia-carte");
+  });
+});
+
+describe("métadonnées et interrupteur", () => {
+  it("titre ≤ 45 caractères (le gabarit ajoute la marque), description 120 à 160, mot-clé en tête", () => {
+    expect(contenu.TITRE_META.length).toBeLessThanOrEqual(45);
+    expect(contenu.TITRE_META.startsWith("Journée IA")).toBe(true);
+    expect(contenu.DESCRIPTION_META.length).toBeGreaterThanOrEqual(120);
+    expect(contenu.DESCRIPTION_META.length).toBeLessThanOrEqual(160);
+  });
+
+  it('page.tsx : deux blocs pageNouvelle("journee-ia"…), import dynamique de _v2027, aucun import statique', () => {
+    const src = sansCommentaires(readFileSync(PAGE, "utf8"));
+    expect(src.match(/pageNouvelle\("journee-ia"/g)).toHaveLength(2);
+    expect(src).toContain('await import("./_v2027/Corps")');
+    expect(src).toContain('await import("./_v2027/meta-2027")');
+    expect(src).not.toMatch(/^\s*import\s[^;]*?from\s*["'][^"']*_v2027/m);
+  });
+
+  it("premier contact : la micro-ligne vient de PREMIER_CONTACT", () => {
+    expect(contenu.PREMIER_ECHANGE.toLowerCase().startsWith(PREMIER_CONTACT.slice(0, 20))).toBe(
+      true,
+    );
+  });
+
+  it("aucun « use client » dans _v2027", () => {
+    for (const f of ["Corps.tsx", "contenu-2027.ts", "jsonld-2027.ts", "meta-2027.ts"]) {
+      expect(lire(f), f).not.toMatch(/["']use client["']/);
+    }
+  });
+});

@@ -49,7 +49,7 @@ export const SAINT_CYPRIEN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Cyprien et dans le Sud Roussillon ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Cyprien et tout le Sud Roussillon (Elne, Argelès-sur-Mer, Canet-en-Roussillon, Latour-Bas-Elne). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Cyprien et tout le Sud Roussillon (Elne, Argelès-sur-Mer, Canet-en-Roussillon, Latour-Bas-Elne). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les professionnels du tourisme balnéaire premium ?",
@@ -65,7 +65,7 @@ export const SAINT_CYPRIEN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Cyprien ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Missions sur site dans votre établissement, marina ou bureau. Visio possible.",
+      a: "Nous intervenons partout en France, dans vos locaux. Missions sur site dans votre établissement, marina ou bureau. Visio possible.",
     },
   ],
 };

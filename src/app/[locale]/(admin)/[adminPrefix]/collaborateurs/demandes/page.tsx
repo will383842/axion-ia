@@ -81,6 +81,16 @@ export default async function DemandesDesPagesPage({
   );
 
   // Fenêtre de rappel allumée : la liste devient la file de rappel, triée par urgence.
+  // Lot L7 : lien vers le suivi des gardes, seulement si l'interrupteur est allumé.
+  const gardeOuverte = await interrupteurEquipeActif(CLES_EQUIPE.gardeDemandes).catch(() => false);
+  const lienSuivi = gardeOuverte ? (
+    <p className="mb-4">
+      <Link className="underline" href={`${base}/collaborateurs/demandes/suivi`}>
+        Suivi des gardes (en cours et à venir)
+      </Link>
+    </p>
+  ) : null;
+
   const fenetreAllumee = (await lireInterrupteursEquipe([CLES_EQUIPE.fenetreRappel]))[
     CLES_EQUIPE.fenetreRappel
   ].actif;
@@ -105,6 +115,7 @@ export default async function DemandesDesPagesPage({
             ← Retour aux collaborateurs
           </Link>
         </p>
+        {lienSuivi}
         {file === null ? (
           <p role="alert">
             La file n&apos;a pas pu être lue. Rechargez la page ; si cela continue, prévenez Claude.
@@ -163,6 +174,7 @@ export default async function DemandesDesPagesPage({
           ← Retour aux collaborateurs
         </Link>
       </p>
+      {lienSuivi}
 
       <form method="get" className="mb-4 flex flex-wrap items-end gap-3">
         <label className="flex items-center gap-2">

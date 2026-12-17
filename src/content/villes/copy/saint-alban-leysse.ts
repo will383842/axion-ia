@@ -61,11 +61,11 @@ export const SAINT_ALBAN_LEYSSE_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Saint-Alban-Leysse  : quel budget prévoir ?",
-      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour une TPE à Saint-Alban-Leysse. Diagnostic complet en une journée : cartographie processus automatisables, ROI chiffré, feuille de route IA priorisée. Nous intervenons partout en France, sur place ou à distance.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour une TPE à Saint-Alban-Leysse. Diagnostic complet en une journée : cartographie processus automatisables, ROI chiffré, feuille de route IA priorisée. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Comment se déroule une mission IA à Saint-Alban-Leysse ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les missions multi-jours, le planning est convenu avec vous.",
+      a: "Nous intervenons partout en France, dans vos locaux. Pour les missions multi-jours, le planning est convenu avec vous.",
     },
   ],
 };

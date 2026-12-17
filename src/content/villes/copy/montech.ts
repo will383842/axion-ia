@@ -49,7 +49,7 @@ export const MONTECH_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Montech ?",
-      a: "Oui, Axion-IA.com intervient à Montech et dans le sud Tarn-et-Garonne (Escatalens, Lacourt-Saint-Pierre, Montbeton, Castelsarrasin). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Montech et dans le sud Tarn-et-Garonne (Escatalens, Lacourt-Saint-Pierre, Montbeton, Castelsarrasin). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Montech ?",

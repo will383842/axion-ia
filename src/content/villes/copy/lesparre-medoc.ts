@@ -49,7 +49,7 @@ export const LESPARRE_MEDOC_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Lesparre-Médoc et dans le Médoc ?",
-      a: "Oui, Axion-IA.com intervient à Lesparre-Médoc et dans tout le Médoc (Pauillac, Saint-Estèphe, Margaux, Lacanau). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Lesparre-Médoc et dans tout le Médoc (Pauillac, Saint-Estèphe, Margaux, Lacanau). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Lesparre-Médoc  ?",

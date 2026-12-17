@@ -49,7 +49,7 @@ export const NOGENT_LE_ROTROU_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Nogent-le-Rotrou et dans le Perche ?",
-      a: "Oui, Axion-IA.com intervient à Nogent-le-Rotrou et tout le Perche eurélien (Thiron-Gardais, La Loupe, Authon-du-Perche). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Nogent-le-Rotrou et tout le Perche eurélien (Thiron-Gardais, La Loupe, Authon-du-Perche). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles de Nogent-le-Rotrou ?",
@@ -65,7 +65,7 @@ export const NOGENT_LE_ROTROU_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Nogent-le-Rotrou ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Tarifs transparents.",
+      a: "Nous intervenons partout en France, dans vos locaux. Tarifs transparents.",
     },
   ],
 };

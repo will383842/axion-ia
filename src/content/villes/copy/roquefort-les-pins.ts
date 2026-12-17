@@ -49,7 +49,7 @@ export const ROQUEFORT_LES_PINS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Roquefort-les-Pins et arrière-pays ?",
-      a: "Oui, Axion-IA.com intervient à Roquefort-les-Pins et dans tout l'arrière-pays azuréen (La Colle-sur-Loup, Valbonne, Opio, Le Rouret). Nous intervenons sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Roquefort-les-Pins et dans tout l'arrière-pays azuréen (La Colle-sur-Loup, Valbonne, Opio, Le Rouret). Nous intervenons dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les TPE artisans BTP locaux ?",
@@ -65,7 +65,7 @@ export const ROQUEFORT_LES_PINS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Roquefort-les-Pins ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Formats flexibles : demi-journée audit, journée intervention, mission implémentation multi-semaines.",
+      a: "Nous intervenons partout en France, dans vos locaux. Formats flexibles : demi-journée audit, journée intervention, mission implémentation multi-semaines.",
     },
   ],
 };

@@ -226,7 +226,7 @@ export const CHATENAY_MALABRY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Châtenay-Malabry ?",
-      a: "Oui, Axion-IA.com intervient à Châtenay-Malabry et dans les communes limitrophes : Antony, Sceaux, Clamart, Le Plessis-Robinson, Verrières-le-Buisson, sur site ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Châtenay-Malabry et dans les communes limitrophes : Antony, Sceaux, Clamart, Le Plessis-Robinson, Verrières-le-Buisson, dans vos locaux.",
     },
     {
       q: "Quels sont les tarifs pour une mission IA à Châtenay-Malabry ?",

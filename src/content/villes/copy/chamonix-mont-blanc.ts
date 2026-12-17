@@ -49,7 +49,7 @@ export const CHAMONIX_MONT_BLANC_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Chamonix-Mont-Blanc ?",
-      a: "Oui, Axion-IA.com intervient à Chamonix-Mont-Blanc et dans toute la vallée (Les Houches, Servoz, Vallorcine, Argentière). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Chamonix-Mont-Blanc et dans toute la vallée (Les Houches, Servoz, Vallorcine, Argentière). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les hôtels et restaurants premium de Chamonix ?",

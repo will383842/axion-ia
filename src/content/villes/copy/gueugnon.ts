@@ -49,7 +49,7 @@ export const GUEUGNON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Gueugnon et val d'Arroux ?",
-      a: "Oui, Axion-IA.com intervient à Gueugnon et tout le val d'Arroux (Digoin, Bourbon-Lancy, Paray-le-Monial). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Gueugnon et tout le val d'Arroux (Digoin, Bourbon-Lancy, Paray-le-Monial). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME de sous-traitance industrielle ?",
@@ -65,7 +65,7 @@ export const GUEUGNON_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Gueugnon ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

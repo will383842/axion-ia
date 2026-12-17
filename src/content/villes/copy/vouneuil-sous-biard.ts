@@ -65,7 +65,7 @@ export const VOUNEUIL_SOUS_BIARD_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Vouneuil-sous-Biard ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site ou en visio.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site ou en visio.",
     },
   ],
 };

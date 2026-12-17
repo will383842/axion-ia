@@ -49,7 +49,7 @@ export const VALBONNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Valbonne et Sophia Antipolis ?",
-      a: "Oui, Axion-IA.com intervient à Valbonne et sur tout le parc Sophia Antipolis (Biot, Mougins, Antibes, Vallauris). Couverture technopôle complète. Nous intervenons sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Valbonne et sur tout le parc Sophia Antipolis (Biot, Mougins, Antibes, Vallauris). Couverture technopôle complète. Nous intervenons dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les startups tech de Sophia Antipolis ?",
@@ -65,7 +65,7 @@ export const VALBONNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Sophia Antipolis ?",
-      a: "Nos consultants interviennent directement sur le parc Sophia Antipolis ou dans votre bureau à Valbonne. Formats flexibles : demi-journée audit, journée intervention, mission implémentation multi-semaines. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nos consultants interviennent directement sur le parc Sophia Antipolis ou dans votre bureau à Valbonne. Formats flexibles : demi-journée audit, journée intervention, mission implémentation multi-semaines. Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

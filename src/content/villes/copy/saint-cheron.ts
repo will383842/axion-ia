@@ -49,7 +49,7 @@ export const SAINT_CHERON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Chéron et vallée de l'Orge ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Chéron et dans toute la vallée de l'Orge (Dourdan, Arpajon, Évry-Courcouronnes). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Chéron et dans toute la vallée de l'Orge (Dourdan, Arpajon, Évry-Courcouronnes). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les commerçants et artisans de Saint-Chéron ?",
@@ -65,7 +65,7 @@ export const SAINT_CHERON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Chéron ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Chéron, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Chéron, comme partout en France.",
     },
   ],
 };

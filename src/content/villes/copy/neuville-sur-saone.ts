@@ -49,7 +49,7 @@ export const NEUVILLE_SUR_SAONE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Neuville-sur-Saône et nord lyonnais ?",
-      a: "Oui, Axion-IA.com intervient à Neuville-sur-Saône et tout le nord lyonnais (Fontaines-sur-Saône limitrophe, Rillieux-la-Pape, Caluire-et-Cuire). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Neuville-sur-Saône et tout le nord lyonnais (Fontaines-sur-Saône limitrophe, Rillieux-la-Pape, Caluire-et-Cuire). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les professions libérales neuvillois ?",
@@ -65,7 +65,7 @@ export const NEUVILLE_SUR_SAONE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Neuville-sur-Saône ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Neuville-sur-Saône, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Neuville-sur-Saône, comme partout en France.",
     },
   ],
 };

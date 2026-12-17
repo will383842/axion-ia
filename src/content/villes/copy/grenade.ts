@@ -49,7 +49,7 @@ export const GRENADE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Grenade ?",
-      a: "Oui, Axion-IA.com intervient à Grenade et dans tout le nord de la Haute-Garonne (Fronton, Castelnau-d'Estrétefonds, Merville). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Grenade et dans tout le nord de la Haute-Garonne (Fronton, Castelnau-d'Estrétefonds, Merville). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Grenade ?",
@@ -65,7 +65,7 @@ export const GRENADE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA à Grenade ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention 1 journée minimum, atelier pratique dans vos locaux. Équipes autonomes.",
+      a: "Nous intervenons partout en France. Intervention 1 journée minimum, atelier pratique dans vos locaux. Équipes autonomes.",
     },
   ],
 };

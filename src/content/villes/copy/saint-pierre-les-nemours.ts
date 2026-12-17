@@ -49,7 +49,7 @@ export const SAINT_PIERRE_LES_NEMOURS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Pierre-lès-Nemours ?",
-      a: "Oui. Axion IA intervient partout en France, sur site ou à distance, y compris à Saint-Pierre-lès-Nemours et dans tout le sud Seine-et-Marne.",
+      a: "Oui. Axion IA intervient partout en France, dans vos locaux, y compris à Saint-Pierre-lès-Nemours et dans tout le sud Seine-et-Marne.",
     },
     {
       q: "Accompagnez-vous les artisans et petits commerces ?",

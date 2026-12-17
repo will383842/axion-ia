@@ -65,7 +65,7 @@ export const VELAUX_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une intervention à Velaux ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

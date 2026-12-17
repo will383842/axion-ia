@@ -234,7 +234,7 @@ export const QUIMPER_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous à Quimper ?",
-      a: "Oui. Nous intervenons directement dans vos locaux à Quimper, du centre historique aux zones d'activité de Créac'h Gwen et aux faïenceries de Locmaria. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui. Nous intervenons directement dans vos locaux à Quimper, du centre historique aux zones d'activité de Créac'h Gwen et aux faïenceries de Locmaria. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels délais pour une intervention IA à Quimper ?",
@@ -246,7 +246,7 @@ export const QUIMPER_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous aussi dans les communes de Quimper Bretagne Occidentale ?",
-      a: "Oui. Nous nous déplaçons également à Pluguffan, Plomelin, Plonéis, Ergué-Gabéric et dans les autres communes de la communauté d'agglomération. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui. Nous nous déplaçons également à Pluguffan, Plomelin, Plonéis, Ergué-Gabéric et dans les autres communes de la communauté d'agglomération. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Comment Axion-IA.com garantit la conformité RGPD à Quimper ?",

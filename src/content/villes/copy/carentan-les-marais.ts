@@ -49,7 +49,7 @@ export const CARENTAN_LES_MARAIS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Carentan-les-Marais et dans les marais du Cotentin ?",
-      a: "Oui, Axion-IA.com intervient à Carentan-les-Marais et dans tout le Cotentin (Saint-Lô, Bayeux, Cherbourg, Valognes). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Carentan-les-Marais et dans tout le Cotentin (Saint-Lô, Bayeux, Cherbourg, Valognes). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les éleveurs et agriculteurs des marais du Cotentin ?",
@@ -65,7 +65,7 @@ export const CARENTAN_LES_MARAIS_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Carentan-les-Marais ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

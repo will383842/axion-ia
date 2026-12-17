@@ -49,7 +49,7 @@ export const UZES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Uzès et dans l'Uzège ?",
-      a: "Oui, Axion-IA.com intervient à Uzès et dans toute la communauté de communes Pays d'Uzès (Saint-Quentin-la-Poterie, Arpaillargues, Montaren). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Uzès et dans toute la communauté de communes Pays d'Uzès (Saint-Quentin-la-Poterie, Arpaillargues, Montaren). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les artisans d'art d'Uzès ?",

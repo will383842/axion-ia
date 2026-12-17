@@ -49,7 +49,7 @@ export const SAINT_MARCEL_LES_VALENCE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Marcel-lès-Valence et Valence Romans Agglo ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Marcel-lès-Valence et toute Valence Romans Agglo (Valence, Bourg-lès-Valence, Romans-sur-Isère, Portes-lès-Valence). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Marcel-lès-Valence et toute Valence Romans Agglo (Valence, Bourg-lès-Valence, Romans-sur-Isère, Portes-lès-Valence). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME zones d'activités gare TGV ?",
@@ -65,7 +65,7 @@ export const SAINT_MARCEL_LES_VALENCE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Marcel-lès-Valence ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Marcel-lès-Valence, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Marcel-lès-Valence, comme partout en France.",
     },
   ],
 };

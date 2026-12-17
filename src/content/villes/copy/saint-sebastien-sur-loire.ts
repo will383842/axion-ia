@@ -238,7 +238,7 @@ export const SAINT_SEBASTIEN_SUR_LOIRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Sébastien-sur-Loire ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les TPE/PME, le forfait Sur place reste accessible.",
+      a: "Nous intervenons partout en France, dans vos locaux. Pour les TPE/PME, le forfait Sur place reste accessible.",
     },
     {
       q: "Travaillez-vous avec les professions libérales et cabinets ?",

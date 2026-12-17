@@ -49,7 +49,7 @@ export const AUNEAU_BLEURY_SAINT_SYMPHORIEN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Auneau-Bleury-Saint-Symphorien et en Beauce ?",
-      a: "Oui, Axion-IA.com intervient à Auneau-Bleury-Saint-Symphorien et toute la Beauce eurélienne (Janville-en-Beauce, Voves, Orgères-en-Beauce). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Auneau-Bleury-Saint-Symphorien et toute la Beauce eurélienne (Janville-en-Beauce, Voves, Orgères-en-Beauce). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les exploitants céréaliers de Beauce ?",
@@ -65,7 +65,7 @@ export const AUNEAU_BLEURY_SAINT_SYMPHORIEN_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Auneau-Bleury-Saint-Symphorien ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

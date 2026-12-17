@@ -9,18 +9,18 @@ export const LAGNIEU_COPY: VilleCopy = {
   pitchEn:
     "Lagnieu (01), commune du Bugey dans l'Ain, est ancrée dans la vallée du Rhône entre Ambérieu-en-Bugey et Belley, à proximité de la plaine de l'Ain et de son tissu industriel. Verrerie historique, PME de production, exploitations agricoles de vallée, TPE artisans du BTP et commerces de proximité y cohabitent. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME lagnieusardes, l'ETI restant marginale, pour automatiser un quotidien industriel et administratif exigeant.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lagnieu (01). Nous accompagnons en priorité les TPE — artisans du BTP, commerçants, exploitations agricoles, indépendants — puis les PME industrielles du Bugey et de la plaine de l'Ain, et plus marginalement les ETI. Nous intervenons partout en France, sur place ou à distance. Tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lagnieu (01). Nous accompagnons en priorité les TPE — artisans du BTP, commerçants, exploitations agricoles, indépendants — puis les PME industrielles du Bugey et de la plaine de l'Ain, et plus marginalement les ETI. Nous intervenons partout en France, dans vos locaux. Tarifs publics.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lagnieu (01). Nous accompagnons en priorité les TPE — artisans du BTP, commerçants, exploitations agricoles, indépendants — puis les PME industrielles du Bugey et de la plaine de l'Ain, et plus marginalement les ETI. Nous intervenons partout en France, sur place ou à distance. Tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lagnieu (01). Nous accompagnons en priorité les TPE — artisans du BTP, commerçants, exploitations agricoles, indépendants — puis les PME industrielles du Bugey et de la plaine de l'Ain, et plus marginalement les ETI. Nous intervenons partout en France, dans vos locaux. Tarifs publics.",
   seoHook: "verrerie & industrie plaine de l'Ain",
   ecosystemFr:
     "Lagnieu s'inscrit dans le Bugey, vallée du Rhône, à portée de la plaine de l'Ain, l'un des grands bassins industriels de la région. La verrerie y a une histoire ancienne, complétée par des PME de production, des exploitations agricoles de vallée, des TPE artisans du BTP et des commerces de proximité. Ce tissu industriel et artisanal génère des tâches répétitives — maintenance, contrôle qualité, devis, traçabilité, gestion documentaire — que l'IA fiabilise. Axion-IA.com y privilégie les TPE et PME, là où l'automatisation d'un atelier ou d'un bureau d'études dégage un vrai gain opérationnel.",
   ecosystemEn:
     "Lagnieu s'inscrit dans le Bugey, vallée du Rhône, à portée de la plaine de l'Ain, l'un des grands bassins industriels de la région. La verrerie y a une histoire ancienne, complétée par des PME de production, des exploitations agricoles de vallée, des TPE artisans du BTP et des commerces de proximité. Ce tissu industriel et artisanal génère des tâches répétitives — maintenance, contrôle qualité, devis, traçabilité, gestion documentaire — que l'IA fiabilise. Axion-IA.com y privilégie les TPE et PME, là où l'automatisation d'un atelier ou d'un bureau d'études dégage un vrai gain opérationnel.",
   distancesFr:
-    "Ambérieu-en-Bugey à 15 min, accès TGV via la gare d'Ambérieu. Lyon centre à 1h, aéroport Lyon-Saint-Exupéry à 40 min. Belley à 30 min, Bourg-en-Bresse à 45 min. Nous intervenons partout en France, sur place ou à distance.",
+    "Ambérieu-en-Bugey à 15 min, accès TGV via la gare d'Ambérieu. Lyon centre à 1h, aéroport Lyon-Saint-Exupéry à 40 min. Belley à 30 min, Bourg-en-Bresse à 45 min. Nous intervenons partout en France, dans vos locaux.",
   distancesEn:
-    "Ambérieu-en-Bugey à 15 min, accès TGV via la gare d'Ambérieu. Lyon centre à 1h, aéroport Lyon-Saint-Exupéry à 40 min. Belley à 30 min, Bourg-en-Bresse à 45 min. Nous intervenons partout en France, sur place ou à distance.",
+    "Ambérieu-en-Bugey à 15 min, accès TGV via la gare d'Ambérieu. Lyon centre à 1h, aéroport Lyon-Saint-Exupéry à 40 min. Belley à 30 min, Bourg-en-Bresse à 45 min. Nous intervenons partout en France, dans vos locaux.",
   topSectorsNaf: [
     "Fabrication de verre et articles en verre",
     "PME industrielles plaine de l'Ain",
@@ -73,7 +73,7 @@ export const LAGNIEU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Lagnieu ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

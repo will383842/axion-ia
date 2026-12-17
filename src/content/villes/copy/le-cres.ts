@@ -49,7 +49,7 @@ export const LE_CRES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il au Crès ?",
-      a: "Oui, Axion-IA.com intervient au Crès et dans toutes les communes est Montpellier (Castries, Vendargues, Baillargues, Jacou). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient au Crès et dans toutes les communes est Montpellier (Castries, Vendargues, Baillargues, Jacou). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Proposez-vous un audit IA pour les PME de services ?",

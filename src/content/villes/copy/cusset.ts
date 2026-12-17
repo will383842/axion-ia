@@ -49,7 +49,7 @@ export const CUSSET_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Cusset et agglomération Vichy ?",
-      a: "Oui. Nous intervenons à Cusset et dans toute l'agglomération de Vichy (Vichy, Bellerive-sur-Allier, Abrest), sur place ou à distance.",
+      a: "Oui. Nous intervenons à Cusset et dans toute l'agglomération de Vichy (Vichy, Bellerive-sur-Allier, Abrest), dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME tertiaires et industrielles ?",
@@ -65,7 +65,7 @@ export const CUSSET_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Cusset ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Cusset, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Cusset, comme partout en France.",
     },
   ],
 };

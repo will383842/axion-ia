@@ -29,6 +29,7 @@ vi.mock("@/lib/prisma", () => ({
     apporteurReseau: {
       findUnique: vi.fn(async () => ({
         id: "x",
+        siren: "123456789",
         prenom: "P",
         nom: "N",
         email: "e@exemple.test",

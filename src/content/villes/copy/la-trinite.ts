@@ -65,7 +65,7 @@ export const LA_TRINITE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à La Trinité ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Formats flexibles : demi-journée audit, journée intervention, mission implémentation multi-semaines.",
+      a: "Nous intervenons partout en France, dans vos locaux. Formats flexibles : demi-journée audit, journée intervention, mission implémentation multi-semaines.",
     },
   ],
 };

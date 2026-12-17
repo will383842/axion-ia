@@ -216,7 +216,7 @@ export const HAGUENAU_COPY: VilleCopy = {
           },
           {
             q: "How quickly do we receive a quote for a site in Haguenau?",
-            a: "We deliver a quote from 24 to 48 hours depending on project complexity. Axion-IA.com works anywhere in France, on site or remotely, including in Haguenau, with a scoping phase before any development.",
+            a: "We deliver a quote from 24 to 48 hours depending on project complexity. Axion-IA.com works at your premises anywhere in France, including in Haguenau, with a scoping phase before any development.",
           },
         ],
         guarantees:
@@ -232,11 +232,11 @@ export const HAGUENAU_COPY: VilleCopy = {
     },
     {
       q: "Vous déplacez-vous à Haguenau ?",
-      a: "Oui. Axion IA intervient partout en France, sur site ou à distance. Williams intervient à Haguenau sous 5 jours ouvrés.",
+      a: "Oui. Axion IA intervient partout en France, dans vos locaux. Williams intervient à Haguenau sous 5 jours ouvrés.",
     },
     {
       q: "Quelles communes de l'agglomération haguenovienne couvrez-vous ?",
-      a: "Axion IA intervient partout en France, sur site ou à distance : à Haguenau comme dans la Communauté d'agglomération — Bischwiller, Schweighouse-sur-Moder, Brumath, Soufflenheim, Mertzwiller et Niederbronn-les-Bains.",
+      a: "Axion IA intervient partout en France, dans vos locaux : à Haguenau comme dans la Communauté d'agglomération — Bischwiller, Schweighouse-sur-Moder, Brumath, Soufflenheim, Mertzwiller et Niederbronn-les-Bains.",
     },
     {
       q: "Quels secteurs haguenoviens Axion-IA.com accompagne-t-il en priorité ?",

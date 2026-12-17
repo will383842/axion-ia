@@ -49,7 +49,7 @@ export const L_ISLE_ADAM_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à L'Isle-Adam et nord Val-d'Oise ?",
-      a: "Oui, Axion-IA.com intervient à L'Isle-Adam et tout le nord Val-d'Oise bords de l'Oise (Parmain, Auvers-sur-Oise, Persan-Beaumont, Méry-sur-Oise). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à L'Isle-Adam et tout le nord Val-d'Oise bords de l'Oise (Parmain, Auvers-sur-Oise, Persan-Beaumont, Méry-sur-Oise). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les TPE et commerçants de L'Isle-Adam ?",
@@ -65,7 +65,7 @@ export const L_ISLE_ADAM_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à L'Isle-Adam ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

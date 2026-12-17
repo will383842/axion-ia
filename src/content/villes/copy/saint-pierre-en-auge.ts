@@ -49,7 +49,7 @@ export const SAINT_PIERRE_EN_AUGE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Pierre-en-Auge et dans le Pays d'Auge ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Pierre-en-Auge et tout le Pays d'Auge (Livarot, Mézidon, Orbec, Lisieux). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Pierre-en-Auge et tout le Pays d'Auge (Livarot, Mézidon, Orbec, Lisieux). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les fromageries AOP du Pays d'Auge ?",
@@ -65,7 +65,7 @@ export const SAINT_PIERRE_EN_AUGE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA dans le Pays d'Auge ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site (fromagerie, laiterie, exploitation, commerce).",
+      a: "Nous intervenons partout en France, dans vos locaux. Déplacement sur site (fromagerie, laiterie, exploitation, commerce).",
     },
   ],
 };

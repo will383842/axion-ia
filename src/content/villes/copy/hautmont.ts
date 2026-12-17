@@ -49,7 +49,7 @@ export const HAUTMONT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Hautmont et dans l'agglomération de Maubeuge ?",
-      a: "Oui, Axion-IA.com intervient à Hautmont et dans toute l'agglomération de Maubeuge (Maubeuge, Louvroil, Jeumont, Feignies, Aulnoye-Aymeries). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Hautmont et dans toute l'agglomération de Maubeuge (Maubeuge, Louvroil, Jeumont, Feignies, Aulnoye-Aymeries). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Hautmont  ?",
@@ -61,7 +61,7 @@ export const HAUTMONT_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Hautmont ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans votre atelier, usine ou bureau.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans votre atelier, usine ou bureau.",
     },
     {
       q: "Proposez-vous des solutions IA pour la transition industrielle du Sambre-Avesnois ?",

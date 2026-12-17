@@ -65,7 +65,7 @@ export const TARASCON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Tarascon ?",
-      a: "Nos consultants interviennent sur site à Tarascon sous 5 jours ouvrés. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nos consultants interviennent sur site à Tarascon sous 5 jours ouvrés. Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

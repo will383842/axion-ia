@@ -41,6 +41,7 @@ import { faqItems } from "@/content/questions-reference";
 // dès le passage du flag, sans retoucher le code). Doctrine financement respectée.
 import { isQualiopiCertificationObtenue } from "@/server/qualiopi/config/flag";
 
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { BlocAvis } from "@/components/reviews/BlocAvis";
 import { PORTEES } from "@/lib/reviews/portees";
 import { marqueInsecable } from "@/components/ui/marque-insecable";
@@ -53,6 +54,11 @@ const TITRE_FR = "Qui est Axion-IA.com ? Start-up française de l’IA";
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle("a-propos", locale)) {
+    const { metaAPropos2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("a-propos", await metaAPropos2027());
+  }
   const meta = await buildProductMetadata({
     locale,
     path: "/a-propos",
@@ -77,6 +83,11 @@ export default async function About({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
+  if (await pageNouvelle("a-propos", locale)) {
+    const { CorpsAPropos2027 } = await import("./_v2027/Corps");
+    return <CorpsAPropos2027 />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
 

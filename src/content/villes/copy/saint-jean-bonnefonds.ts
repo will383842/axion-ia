@@ -49,7 +49,7 @@ export const SAINT_JEAN_BONNEFONDS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Jean-Bonnefonds et nord-est Saint-Étienne ?",
-      a: "Oui. Nous intervenons à Saint-Jean-Bonnefonds et dans toute la banlieue nord-est stéphanoise (Saint-Étienne, Sorbiers, La Talaudière), sur place ou à distance.",
+      a: "Oui. Nous intervenons à Saint-Jean-Bonnefonds et dans toute la banlieue nord-est stéphanoise (Saint-Étienne, Sorbiers, La Talaudière), dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME tertiaires et industrielles ?",
@@ -65,7 +65,7 @@ export const SAINT_JEAN_BONNEFONDS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Jean-Bonnefonds ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Jean-Bonnefonds, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Jean-Bonnefonds, comme partout en France.",
     },
   ],
 };

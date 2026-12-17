@@ -49,7 +49,7 @@ export const CROISSY_SUR_SEINE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Croissy-sur-Seine et bords de Seine ouest ?",
-      a: "Oui. Nous intervenons à Croissy-sur-Seine et dans les communes voisines (Le Vésinet, Chatou), sur place ou à distance.",
+      a: "Oui. Nous intervenons à Croissy-sur-Seine et dans les communes voisines (Le Vésinet, Chatou), dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les cabinets conseil et gestion de patrimoine ?",
@@ -65,7 +65,7 @@ export const CROISSY_SUR_SEINE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Croissy-sur-Seine ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Croissy-sur-Seine, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Croissy-sur-Seine, comme partout en France.",
     },
   ],
 };

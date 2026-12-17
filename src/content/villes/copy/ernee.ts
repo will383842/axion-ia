@@ -49,7 +49,7 @@ export const ERNEE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Ernée et dans le nord-ouest Mayenne ?",
-      a: "Oui, Axion-IA.com intervient à Ernée et dans tout le nord-ouest Mayenne (Gorron, Landivy, Saint-Pierre-des-Landes). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Ernée et dans tout le nord-ouest Mayenne (Gorron, Landivy, Saint-Pierre-des-Landes). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les éleveurs laitiers et PME agroalimentaires ?",

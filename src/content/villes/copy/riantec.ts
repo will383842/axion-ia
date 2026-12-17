@@ -49,7 +49,7 @@ export const RIANTEC_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Riantec et sur le littoral ria d'Étel ?",
-      a: "Oui, Axion-IA.com intervient à Riantec et tout le littoral de la ria d'Étel (Étel, Belz, Locoal-Mendon, Nostang, Port-Louis). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Riantec et tout le littoral de la ria d'Étel (Étel, Belz, Locoal-Mendon, Nostang, Port-Louis). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les ostréiculteurs et mytiliculteurs de la ria d'Étel ?",
@@ -65,7 +65,7 @@ export const RIANTEC_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Riantec ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Riantec, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Riantec, comme partout en France.",
     },
   ],
 };

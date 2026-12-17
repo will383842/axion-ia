@@ -49,7 +49,7 @@ export const DINARD_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Dinard ?",
-      a: "Oui, Axion-IA.com intervient à Dinard et sur toute la Côte d'Émeraude (Saint-Malo, Saint-Lunaire, Saint-Briac-sur-Mer, Pleurtuit). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Dinard et sur toute la Côte d'Émeraude (Saint-Malo, Saint-Lunaire, Saint-Briac-sur-Mer, Pleurtuit). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les hôteliers et restaurateurs de Dinard ?",
@@ -65,7 +65,7 @@ export const DINARD_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Dinard ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos locaux, hôtel, commerce ou cabinet.",
+      a: "Nous intervenons partout en France. Intervention sur site dans vos locaux, hôtel, commerce ou cabinet.",
     },
   ],
 };

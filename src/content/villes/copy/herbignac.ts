@@ -49,7 +49,7 @@ export const HERBIGNAC_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Herbignac et en Brière ?",
-      a: "Oui, Axion-IA.com intervient à Herbignac et tout le nord Brière (Guérande, Pontchâteau, Assérac, Saint-Lyphard). Nous intervenons partout en France, sur place ou à distance. Couverture complète du secteur.",
+      a: "Oui, Axion-IA.com intervient à Herbignac et tout le nord Brière (Guérande, Pontchâteau, Assérac, Saint-Lyphard). Nous intervenons partout en France, dans vos locaux. Couverture complète du secteur.",
     },
     {
       q: "Accompagnez-vous les exploitations agricoles ?",

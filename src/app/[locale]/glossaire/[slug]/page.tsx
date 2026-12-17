@@ -18,6 +18,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { routing, STATIC_LOCALES } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { Cta } from "@/components/marketing/Cta";
@@ -70,6 +71,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!hasLocale(routing.locales, locale)) return {};
   const term = getGlossaryTermBySlug(slug);
   if (!term) return {};
+  if (await pageNouvelle("glossaire-fiche", locale)) {
+    return avecApercu(
+      "glossaire-fiche",
+      await (await import("./_v2027/meta-2027")).metaFiche2027(slug),
+    );
+  }
 
   const description = glossaryMetaDescription(slug, term.definition);
 
@@ -97,6 +104,10 @@ export default async function GlossaryTermPage({ params }: Props) {
   const term = getGlossaryTermBySlug(slug);
   if (!term) notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle("glossaire-fiche", locale)) {
+    const { CorpsFiche2027 } = await import("./_v2027/Corps");
+    return <CorpsFiche2027 slug={slug} />;
+  }
 
   const related = getRelatedGlossaryTerms(slug, 5);
   const offre = GLOSSARY_OFFERS[term.offre];

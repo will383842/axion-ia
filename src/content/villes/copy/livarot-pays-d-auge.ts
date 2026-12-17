@@ -49,7 +49,7 @@ export const LIVAROT_PAYS_D_AUGE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Livarot-Pays-d'Auge et dans le Pays d'Auge ?",
-      a: "Oui, Axion-IA.com intervient à Livarot-Pays-d'Auge et tout le Pays d'Auge (Saint-Pierre-en-Auge, Mézidon, Orbec, Lisieux). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Livarot-Pays-d'Auge et tout le Pays d'Auge (Saint-Pierre-en-Auge, Mézidon, Orbec, Lisieux). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les fromageries Livarot AOP ?",
@@ -65,7 +65,7 @@ export const LIVAROT_PAYS_D_AUGE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA dans le Pays d'Auge ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site (fromagerie, laiterie, cidrerie, exploitation).",
+      a: "Nous intervenons partout en France, dans vos locaux. Déplacement sur site (fromagerie, laiterie, cidrerie, exploitation).",
     },
   ],
 };

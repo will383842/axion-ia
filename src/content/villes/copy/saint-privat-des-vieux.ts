@@ -49,7 +49,7 @@ export const SAINT_PRIVAT_DES_VIEUX_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Privat-des-Vieux ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Privat-des-Vieux et dans toute l'agglomération d'Alès (Alès, Saint-Christol-lez-Alès, Saint-Martin-de-Valgalgues). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Privat-des-Vieux et dans toute l'agglomération d'Alès (Alès, Saint-Christol-lez-Alès, Saint-Martin-de-Valgalgues). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Tarifs audit IA à Saint-Privat-des-Vieux  : quel budget prévoir ?",

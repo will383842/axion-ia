@@ -49,7 +49,7 @@ export const CHECY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Checy et dans l'est de l'agglomeration orleanaise ?",
-      a: "Oui, Axion-IA.com intervient a Checy et dans tout l'est d'Orleans Metropole (Bou, Mardie, Combleux, Saint-Jean-de-Braye). Nous intervenons sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Checy et dans tout l'est d'Orleans Metropole (Bou, Mardie, Combleux, Saint-Jean-de-Braye). Nous intervenons dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA a Checy ?",

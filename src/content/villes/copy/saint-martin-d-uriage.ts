@@ -47,7 +47,7 @@ export const SAINT_MARTIN_D_URIAGE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Martin-d'Uriage et Belledonne ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Martin-d'Uriage et tout l'est grenoblois Belledonne (Vaulnaveys-le-Haut, Vaulnaveys-le-Bas, Chamrousse, Herbeys). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Martin-d'Uriage et tout l'est grenoblois Belledonne (Vaulnaveys-le-Haut, Vaulnaveys-le-Bas, Chamrousse, Herbeys). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les acteurs du thermalisme Uriage-les-Bains ?",
@@ -63,7 +63,7 @@ export const SAINT_MARTIN_D_URIAGE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention ?",
-      a: "Sur place ou à distance, selon votre besoin.",
+      a: "Dans vos locaux, selon votre besoin.",
     },
   ],
 };

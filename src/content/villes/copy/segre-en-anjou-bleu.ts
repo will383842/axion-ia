@@ -65,7 +65,7 @@ export const SEGRE_EN_ANJOU_BLEU_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une intervention à Segré-en-Anjou Bleu ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const WIMEREUX_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Wimereux et sur la Cote d'Opale ?",
-      a: "Oui, Axion-IA.com intervient a Wimereux et sur toute la Cote d'Opale (Boulogne-sur-Mer, Le Portel, Hardelot). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Wimereux et sur toute la Cote d'Opale (Boulogne-sur-Mer, Le Portel, Hardelot). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les hoteliers de Wimereux ?",

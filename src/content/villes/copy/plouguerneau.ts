@@ -49,7 +49,7 @@ export const PLOUGUERNEAU_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Plouguerneau et dans le pays des Abers ?",
-      a: "Oui, Axion-IA.com intervient à Plouguerneau et dans tout le pays des Abers (Lannilis, Landéda, Plabennec, Saint-Pabu), sur tout le littoral nord Finistère. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Plouguerneau et dans tout le pays des Abers (Lannilis, Landéda, Plabennec, Saint-Pabu), sur tout le littoral nord Finistère. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les professionnels du tourisme et de la mer ?",
@@ -65,7 +65,7 @@ export const PLOUGUERNEAU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Plouguerneau ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

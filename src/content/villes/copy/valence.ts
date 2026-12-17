@@ -18,9 +18,9 @@ export const VALENCE_COPY: VilleCopy = {
   ecosystemEn:
     "Valence tire parti de sa position de carrefour de la vallée du Rhône, axe majeur entre Lyon et la Méditerranée, pour développer une économie diversifiée. L'agroalimentaire et la viticulture s'appuient sur un terroir drômois réputé, tandis qu'une tradition d'électronique et de mécanique de précision, illustrée par des acteurs comme Crouzet, ancre un savoir-faire industriel durable. La logistique, le commerce et un tertiaire en croissance complètent ce tissu de TPE et PME, pour lesquelles l'IA peut optimiser la production, la traçabilité, la gestion administrative et la relation client.",
   distancesFr:
-    "Lyon à 1h en TGV, gare de Valence TGV à 15 min, Marseille à 1h30 et Avignon à 1h. Nous intervenons partout en France, sur place ou à distance.",
+    "Lyon à 1h en TGV, gare de Valence TGV à 15 min, Marseille à 1h30 et Avignon à 1h. Nous intervenons partout en France, dans vos locaux.",
   distancesEn:
-    "Lyon à 1h en TGV, gare de Valence TGV à 15 min, Marseille à 1h30 et Avignon à 1h. Nous intervenons partout en France, sur place ou à distance.",
+    "Lyon à 1h en TGV, gare de Valence TGV à 15 min, Marseille à 1h30 et Avignon à 1h. Nous intervenons partout en France, dans vos locaux.",
   topSectorsNaf: [
     "Agroalimentaire et viticulture drômoise",
     "Électronique et mécanique de précision",
@@ -230,7 +230,7 @@ export const VALENCE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Valence et dans la Drôme ?",
-      a: "Oui, Axion-IA.com accompagne les TPE et PME de Valence, Romans-sur-Isère, Montélimar et tout le département, sur place ou à distance.",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME de Valence, Romans-sur-Isère, Montélimar et tout le département, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec l'agroalimentaire et la viticulture drômoise ?",

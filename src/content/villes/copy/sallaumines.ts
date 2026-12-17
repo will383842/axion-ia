@@ -65,7 +65,7 @@ export const SALLAUMINES_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une mission à Sallaumines ?",
-      a: "Intervention sous 5 jours ouvrés après validation. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Intervention sous 5 jours ouvrés après validation. Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

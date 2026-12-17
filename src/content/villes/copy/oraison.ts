@@ -49,7 +49,7 @@ export const ORAISON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Oraison et Moyenne Durance ?",
-      a: "Oui, Axion-IA.com intervient à Oraison et dans toute la Moyenne Durance (Manosque, Volx, Les Mées, Château-Arnoux). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Oraison et dans toute la Moyenne Durance (Manosque, Volx, Les Mées, Château-Arnoux). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les agriculteurs de la vallée de la Durance ?",
@@ -65,7 +65,7 @@ export const ORAISON_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Oraison ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

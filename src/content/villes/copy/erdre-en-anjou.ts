@@ -49,7 +49,7 @@ export const ERDRE_EN_ANJOU_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Erdre-en-Anjou et dans le nord angevin ?",
-      a: "Oui, Axion-IA.com intervient à Erdre-en-Anjou et dans tout le nord angevin (Vern-d'Anjou, Gené, Segré, Candé). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Erdre-en-Anjou et dans tout le nord angevin (Vern-d'Anjou, Gené, Segré, Candé). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les exploitations agricoles du nord d'Angers ?",
@@ -65,7 +65,7 @@ export const ERDRE_EN_ANJOU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Erdre-en-Anjou ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Tarifs publics.",
+      a: "Nous intervenons partout en France, dans vos locaux. Tarifs publics.",
     },
   ],
 };

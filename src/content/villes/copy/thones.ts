@@ -49,7 +49,7 @@ export const THONES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Thônes et dans les Aravis ?",
-      a: "Oui, Axion-IA.com intervient à Thônes et dans tout le massif des Aravis (La Clusaz, Le Grand-Bornand, Manigod, Saint-Jean-de-Sixt). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Thônes et dans tout le massif des Aravis (La Clusaz, Le Grand-Bornand, Manigod, Saint-Jean-de-Sixt). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les fromageries Reblochon AOP ?",
@@ -65,7 +65,7 @@ export const THONES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Thônes ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans votre fromagerie, hôtel, commerce ou atelier artisan.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans votre fromagerie, hôtel, commerce ou atelier artisan.",
     },
   ],
 };

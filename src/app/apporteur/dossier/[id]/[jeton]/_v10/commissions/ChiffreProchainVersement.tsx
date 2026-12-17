@@ -4,6 +4,7 @@ import { lienDocument, type ContexteEspace } from "../../_vues/contexte";
 import { LienInerte } from "../../_vues/LienInerte";
 import { Carte } from "../blocs/Carte";
 import {
+  dateAffichable,
   dateLongue,
   euros,
   TEXTES_ANCIENS as A,
@@ -25,6 +26,7 @@ export function ChiffreProchainVersement({
   principal: boolean;
 }) {
   const m = v.montants;
+  const dateMax = dateAffichable(v.echeanceLe, v.factureLe);
   const href = lienDocument(contexte, `/factures/${v.numero}`);
   return (
     <Carte className="bg-terracotta-soft">
@@ -47,7 +49,8 @@ export function ChiffreProchainVersement({
       )}
       <p className="mt-1 text-[18px]">{A.factureDu(v.numero, dateLongue(v.factureLe))}</p>
       <p className="text-fg-soft text-[18px]">{A.netApresAvoirs}</p>
-      <p className="text-[18px]">{A.echeance(dateLongue(v.echeanceLe))}</p>
+      <p className="text-[18px]">{T.virementGroupe}</p>
+      {dateMax ? <p className="text-[18px]">{T.auPlusTardLe(dateLongue(dateMax))}</p> : null}
       {href === null ? (
         <LienInerte texte={`↓ ${A.telechargerFacture(v.numero)}`} />
       ) : (

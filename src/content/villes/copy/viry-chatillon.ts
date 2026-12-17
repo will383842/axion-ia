@@ -246,7 +246,7 @@ export const VIRY_CHATILLON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Viry-Châtillon ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Viry-Châtillon, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Viry-Châtillon, comme partout en France.",
     },
   ],
 };

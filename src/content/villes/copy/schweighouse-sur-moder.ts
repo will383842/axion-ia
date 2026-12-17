@@ -49,7 +49,7 @@ export const SCHWEIGHOUSE_SUR_MODER_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Schweighouse-sur-Moder et dans l'agglo Haguenau ?",
-      a: "Oui, Axion-IA.com intervient à Schweighouse-sur-Moder et dans toute la CA Haguenau (Haguenau, Bischwiller, Brumath, Val-de-Moder). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Schweighouse-sur-Moder et dans toute la CA Haguenau (Haguenau, Bischwiller, Brumath, Val-de-Moder). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Schweighouse-sur-Moder  ?",
@@ -65,7 +65,7 @@ export const SCHWEIGHOUSE_SUR_MODER_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission Axion-IA.com à Schweighouse-sur-Moder ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Schweighouse-sur-Moder appartient à la CA Haguenau. Sessions sur site ou en visio selon vos préférences.",
+      a: "Nous intervenons partout en France, dans vos locaux. Schweighouse-sur-Moder appartient à la CA Haguenau. Sessions sur site ou en visio selon vos préférences.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const SAINT_GENIS_LES_OLLIERES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Genis-les-Ollières et ouest lyonnais ?",
-      a: "Oui. Nous intervenons à Saint-Genis-les-Ollières et dans tout l'ouest lyonnais (Craponne, Grézieu-la-Varenne, Tassin), sur place ou à distance.",
+      a: "Oui. Nous intervenons à Saint-Genis-les-Ollières et dans tout l'ouest lyonnais (Craponne, Grézieu-la-Varenne, Tassin), dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les professions libérales ?",
@@ -65,7 +65,7 @@ export const SAINT_GENIS_LES_OLLIERES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Genis-les-Ollières ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Genis-les-Ollières, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Genis-les-Ollières, comme partout en France.",
     },
   ],
 };

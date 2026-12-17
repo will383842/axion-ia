@@ -49,7 +49,7 @@ export const SAINT_SAULVE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Saulve et dans le Valenciennois ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Saulve et dans toute l'agglomération de Valenciennes (Anzin, Petite-Forêt, Marly, Bruay-sur-l'Escaut, Condé-sur-l'Escaut). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Saulve et dans toute l'agglomération de Valenciennes (Anzin, Petite-Forêt, Marly, Bruay-sur-l'Escaut, Condé-sur-l'Escaut). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les TPE et PME de la sous-traitance automobile ?",
@@ -65,7 +65,7 @@ export const SAINT_SAULVE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Saint-Saulve ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site ou en visio.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site ou en visio.",
     },
   ],
 };

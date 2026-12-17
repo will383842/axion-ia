@@ -49,7 +49,7 @@ export const PORTET_SUR_GARONNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Portet-sur-Garonne ?",
-      a: "Oui, Axion-IA.com intervient à Portet-sur-Garonne et dans tout le sud de Toulouse (Muret, Roques, Villeneuve-Tolosane). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Portet-sur-Garonne et dans tout le sud de Toulouse (Muret, Roques, Villeneuve-Tolosane). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Portet-sur-Garonne ?",
@@ -65,7 +65,7 @@ export const PORTET_SUR_GARONNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA à Portet-sur-Garonne ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention 1 journée minimum, atelier pratique. Équipes autonomes.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention 1 journée minimum, atelier pratique. Équipes autonomes.",
     },
   ],
 };
