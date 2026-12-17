@@ -325,7 +325,7 @@ function transcriptionDictee(): unknown {
 
 /** P1 de la dictée : chaque fait est dit par Williams (AXION), cité sur SA piste. */
 function extractionDictee(): unknown {
-  const base = lire("extraction.json") as {
+  const base = extractionDatee(ancreDuScenario()) as {
     faits: Array<{ ref: string; enonce: string; valeur: unknown }>;
   };
   const de = (ref: string) => base.faits.find((f) => f.ref === ref)!;
