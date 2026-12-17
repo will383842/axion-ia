@@ -152,7 +152,7 @@ export async function CorpsPresse2027() {
         <Titre niveau={2} id="t-faits" texte={TITRE_FAITS} />
         <ul className="pr-faits" aria-label="Faits clés">
           {FAITS.map((f) => (
-            <li key={f.icone} className={`pr-fait${f.fort ? "fort" : ""}`}>
+            <li key={f.icone} className={f.fort ? "pr-fait fort" : "pr-fait"}>
               <span className="ic">{ICONES[f.icone]}</span>
               <b>{f.valeur}</b>
               <span className="t">

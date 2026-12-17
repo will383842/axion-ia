@@ -48,6 +48,14 @@ async function salle(): Promise<string> {
   const { CorpsPresse2027 } = await import("../Corps");
   return renderToStaticMarkup(await CorpsPresse2027());
 }
+describe("Corps : classe du fait clé", () => {
+  it("sépare « pr-fait » et « fort » par une espace", async () => {
+    const html = await salle();
+    expect(html).toContain("pr-fait fort");
+    expect(html).not.toContain("pr-faitfort");
+  });
+});
+
 async function kit(): Promise<string> {
   const { CorpsKitMedia2027 } = await import("../CorpsKit");
   return renderToStaticMarkup(CorpsKitMedia2027());

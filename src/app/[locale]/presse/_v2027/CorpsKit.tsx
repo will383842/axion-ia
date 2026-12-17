@@ -17,6 +17,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 
+import { FOUNDER } from "@/lib/brand";
 import { UnifiedContactForm } from "@/components/forms/UnifiedContactForm";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
@@ -199,7 +200,7 @@ export function CorpsKitMedia2027() {
             />
           </figure>
           <div>
-            <p className="pr-nom">Williams Jullin</p>
+            <p className="pr-nom">{FOUNDER.fullName}</p>
             <p className="pr-role">Fondateur et dirigeant d’Axion-IA.com</p>
             <div className="pr-act">
               <a className="p27-btn" href={PORTRAIT.fichier} download>
