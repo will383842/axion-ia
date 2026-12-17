@@ -1178,7 +1178,7 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
       },
       {
         q: "Combien cela coûte-t-il ?",
-        r: "Un projet de plateforme est établi sur devis écrit, après l’échange : il dépend de ce que vous voulez construire. Le seul prix public d’Axion-IA.com est celui de la Journée IA, détaillé sur sa page.",
+        r: "Un projet de plateforme est établi sur devis écrit, après l’échange : il dépend de ce que vous voulez construire. Pour une offre à prix affiché, voir la Journée IA, détaillée sur sa page.",
         lien: { texte: "la Journée IA", href: "/fr/journee-ia" },
       },
       {
