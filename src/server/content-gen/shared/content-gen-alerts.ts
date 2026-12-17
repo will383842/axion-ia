@@ -446,6 +446,27 @@ export async function alertIndexNowFailStreak(
 }
 
 /**
+ * Contrôle de la page réellement servie après publication : un ou plusieurs écarts.
+ * Information seulement, rien n'est dépublié. Best-effort.
+ */
+export async function alertPageServieEcart(
+  url: string,
+  ecarts: ReadonlyArray<string>,
+): Promise<void> {
+  try {
+    await sendTelegram({
+      tag: "MONITORING",
+      body:
+        `*[⚠️ PAGE SERVIE NON CONFORME]* ${ecarts.length} écart(s) sur ${url}\n` +
+        ecarts.map((e) => `• ${e}`).join("\n") +
+        `\nLa page reste en ligne : à corriger à la main.`,
+    });
+  } catch {
+    // best-effort
+  }
+}
+
+/**
  * 17. Déséquilibre villes campagne (>30% villes sans contenu après 7j running).
  */
 export async function alertCityEquityImbalance(
@@ -595,6 +616,29 @@ export async function alertPlan365Reportes(
             `le plan continue, mais pensez à vider la file.\n`) +
         `Aucun n'est perdu : raison et remise en jeu dans la console.\n` +
         `→ ${adminUrl("/plan-365")}`,
+    });
+  } catch {
+    // best-effort
+  }
+}
+
+/**
+ * 9. Génération reportée trop de fois (plafond du jour ou du mois, R6) : le job est arrêté, son
+ * brouillon payé est conservé. Pas d'argent en jeu dans le message : seulement le motif et le lien.
+ */
+export async function alertReportsMax(
+  contentType: string,
+  campaignId: string | null,
+  motif: string,
+  reports: number,
+): Promise<void> {
+  try {
+    await sendTelegram({
+      tag: "MONITORING",
+      body:
+        `*[⏸️ REPORTS ÉPUISÉS]* une génération « ${contentType} » a été reportée ${reports} fois (${motif}) et s'arrête.\n` +
+        `La demande dépasse durablement le budget : revoir les volumes ou les plafonds (décision de Will).\n` +
+        `→ ${adminUrl(campaignId ? `/coverage/${campaignId}` : "/jobs")}`,
     });
   } catch {
     // best-effort

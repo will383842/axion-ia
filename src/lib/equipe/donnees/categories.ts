@@ -29,9 +29,11 @@ export function estCategorieEquipe(valeur: unknown): valeur is TeamCategory {
 
 /**
  * brouillon (créé à la main) | a_valider (créé par questionnaire) | en_apercu (la personne relit l'aperçu de sa page ;
- * jamais publiée seule) | publie | retire.
+ * jamais publiée seule) | publie | retire. `provisoire` : fiche créée à la contresignature (avatar, aucun questionnaire
+ * envoyé) ; la visibilité publique se lit dans `provisoireEnLigneAt` (`etatPublic`), jamais dans ce statut seul.
  */
 export const TEAM_STATUSES = [
+  "provisoire",
   "brouillon",
   "a_valider",
   "en_apercu",

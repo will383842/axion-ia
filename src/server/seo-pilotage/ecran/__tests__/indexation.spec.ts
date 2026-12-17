@@ -90,3 +90,10 @@ describe("lireSitemapsEcran", () => {
     expect(ko).toEqual({ etat: "indisponible" });
   });
 });
+
+describe("classerCouverture : indexée malgré robots.txt", () => {
+  it("sans verdict, « Indexed, though blocked by robots.txt » reste indexée", async () => {
+    const { classerCouverture } = await import("../indexation");
+    expect(classerCouverture(null, "Indexed, though blocked by robots.txt")).toBe("indexe");
+  });
+});

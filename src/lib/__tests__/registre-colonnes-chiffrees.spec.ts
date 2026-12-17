@@ -61,6 +61,7 @@ const ATTRIBUTION: Record<string, readonly string[]> = {
   "/donnees.ts:telephone": ["apporteurReseau"],
   "/messages-recus.ts:excerpt": ["apporteurMessageRecu"],
   "/page-equipe.ts:contactEmailEnc": ["teamMember"],
+  "/page-provisoire.ts:contactEmailEnc": ["teamMember"],
   "/verification.ts:telephone": ["apporteurReseau"],
   "/donnees.ts:iban": ["apporteurReseau"],
   "/donnees.ts:octets": ["pieceApporteurContenu"],

@@ -17,7 +17,7 @@
  *     rendu par le point final (mode « réel », bloquant).
  */
 
-import { extractClaims, MAX_CLAIMS_PER_ARTICLE } from "../fact-check/claims-extractor";
+import { couvertureFaits } from "../fact-check/couverture-faits";
 import {
   factCheckClaudeActif,
   factCheckClaudePasse,
@@ -38,7 +38,6 @@ export type RefusPublicationAuto =
   | "reglage_eteint"
   | "fact_check_eteint"
   | "fact_check_absent"
-  | "fact_check_rien_verifie"
   | "fact_check_tronque"
   | "porte_eteinte"
   | "porte_non_publiable"
@@ -87,11 +86,11 @@ export function verifierConditionsAvantPorte(args: {
   if (!publicationAutoPlan365Allumee(args.env)) return refuse("reglage_eteint");
   if (!factCheckClaudeActif(args.contentType, args.env)) return refuse("fact_check_eteint");
   if (!factCheckClaudePasse(args.output)) return refuse("fact_check_absent");
-  // Le marqueur dit « aucune réserve », pas « quelque chose a été vérifié » : sans affirmation
-  // extraite, rien n'a été vérifié ; au plafond de l'extracteur, la suite du texte ne l'a pas été.
-  const nb = extractClaims(texteVerifie(args.output)).length;
-  if (nb === 0) return refuse("fact_check_rien_verifie");
-  if (nb >= MAX_CLAIMS_PER_ARTICLE) return refuse("fact_check_tronque");
+  // Le marqueur dit « aucune réserve » : zéro affirmation = rien à vérifier, pas un refus ; au-delà
+  // du plafond de l'extracteur, la vérification par lots doit avoir couvert TOUT le texte.
+  if (!couvertureFaits(args.output, texteVerifie(args.output)).couvert) {
+    return refuse("fact_check_tronque");
+  }
   return OK;
 }
 

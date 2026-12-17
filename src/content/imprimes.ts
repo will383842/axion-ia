@@ -211,7 +211,7 @@ export const IMPRIMES: ReadonlyArray<Imprime> = [
     id: "flyer-a5",
     icon: "Newspaper",
     nom: "Flyer A5 · recto-verso",
-    format: "A5 · 148 × 210 mm fini · 151 × 213 mm avec 1,5 mm de fond perdu",
+    format: "A5 · 148 × 210 mm fini · 154 × 216 mm avec 3 mm de fond perdu",
     resume: `La présentation courte d’Axion-IA.com : les cinq activités, le financement indiqué au premier échange, et le coup de projecteur — podcast, interviews, page dédiée — affiché ${VALEUR_BARREE} barré puis ${GRATUIT}. À laisser après un rendez-vous ou à diffuser en salon.`,
     fichiersPublics: [],
     fichiersHorsLigne: [
@@ -226,6 +226,7 @@ export const IMPRIMES: ReadonlyArray<Imprime> = [
       "Confirmer la certification Qualiopi : le flyer l’affiche à deux endroits.",
       "Vérifier les prix planchers — ils sont repris du catalogue, lui-même branché sur pricing.ts.",
       "Les deux QR réutilisent des slugs déjà vivants (cat-catalogue, formations) : leur destination se change sans réimprimer.",
+      "Fichier imprimeur : lettres vectorisées (aucune police à incorporer, refus Vistaprint « Incorporez toutes les polices » du 2026-12-16). Le fond perdu est de 3 mm (154 × 216 mm), comme dans la charte § 13.10. Après toute refabrication : python3 -I scripts/imprimes/vectoriser-polices-type3.py ENTREE.pdf SORTIE.pdf, puis pnpm vitest run tests/unit/imprimes.",
     ],
   },
   {

@@ -80,6 +80,9 @@ vi.mock("@/features/apporteurs-reseau/resiliation", () => ({
 vi.mock("@/features/apporteurs-reseau/messages-recus", () => ({
   lireMessagesRecus: async () => [],
 }));
+vi.mock("@/components/admin/apporteurs/fiche/BlocPageProvisoire", () => ({
+  BlocPageProvisoire: () => <span>[[BlocPageProvisoire]]</span>,
+}));
 vi.mock("@/components/admin/apporteurs/fiche/RetraitDuReseau", () => ({
   RetraitDuReseau: () => null,
 }));

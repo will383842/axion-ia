@@ -14,11 +14,14 @@ import { envoyerDemandeAide } from "@/features/apporteurs-reseau/demande-aide";
 import { SUJETS_AIDE, TEXTES_AIDE } from "@/features/apporteurs-reseau/demande-aide-textes";
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
 import { Coquille, EcranInvalide } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
 import { VueAide } from "../_vues/VueAide";
+import { VueAideV10 } from "../_v10/VueAideV10";
+import { TEXTES_AIDE_V10 } from "../_v10/textes-v10/aide";
 import { FormulaireAide } from "./FormulaireAide";
 
 export const dynamic = "force-dynamic";
@@ -54,8 +57,10 @@ export default async function AideApporteurPage({ params, searchParams }: PagePr
   // ouverte en mode restreint (et avant la signature) : là, la coquille simple, sans menu.
   const sousContrat = !dossier.restreint && etatDeLaPage(dossier.statut) === "signe";
 
+  const v10 = sousContrat && espaceV10Pour(dossier.id);
+  const Vue = v10 ? VueAideV10 : VueAide;
   const contenu = (
-    <VueAide
+    <Vue
       ctx={{ mode: "apporteur", id: dossier.id, jeton, base }}
       formulaire={
         <FormulaireAide
@@ -73,7 +78,7 @@ export default async function AideApporteurPage({ params, searchParams }: PagePr
       id={dossier.id}
       jeton={jeton}
       prenom={dossier.prenom}
-      titre={TEXTES_AIDE.titre}
+      titre={v10 ? TEXTES_AIDE_V10.titre : TEXTES_AIDE.titre}
     >
       {contenu}
     </EspaceCadre>
