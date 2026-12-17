@@ -113,17 +113,6 @@ const FAQS_BY_SERVICE: Record<
         a: "Every format includes a pedagogical dimension: demos on your real data, concrete cases, prompting methodology, hands-on AI tools. The difference with a classic training organization: your staff leave with operational tools installed and configured on their workstations, not just theory.",
       },
     },
-    {
-      id: "interventions-international",
-      fr: {
-        q: "Intervenez-vous à l'international ou seulement en France ?",
-        a: "Pour les sièges français de groupes internationaux, oui, sur devis. Pour les filiales hors France (Belgique, Suisse, Luxembourg, Allemagne, etc.), c'est possible au cas par cas avec un devis sur mesure. Anglais possible.",
-      },
-      en: {
-        q: "Do you intervene internationally or only in France?",
-        a: "For French headquarters of international groups, yes, on quote. For non-French subsidiaries (Belgium, Switzerland, Luxembourg, Germany, etc.), it's possible case-by-case with a custom quote. English is possible.",
-      },
-    },
   ],
   implementation: [
     {
@@ -157,17 +146,6 @@ const FAQS_BY_SERVICE: Record<
       en: {
         q: "Which regions are most active in AI implementation?",
         a: "Île-de-France (large-enterprise HQs, scale-ups), Auvergne-Rhône-Alpes (Lyon industry), Hauts-de-France (Lille logistics), Pays de la Loire (Nantes-Cholet family mid-caps), Occitanie (Toulouse aerospace). We work in every region, on quote.",
-      },
-    },
-    {
-      id: "implementation-international",
-      fr: {
-        q: "Implémentez-vous chez des filiales internationales ?",
-        a: "Pour les sièges français de groupes pilotant leurs filiales depuis Paris, oui, sur devis. Pour des déploiements purement à l'étranger, c'est étudié au cas par cas, sur devis.",
-      },
-      en: {
-        q: "Do you deploy at international subsidiaries?",
-        a: "For French headquarters of groups steering their subsidiaries from Paris, yes, on quote. For purely abroad deployments, it is studied case by case, on quote.",
       },
     },
   ],
@@ -249,17 +227,6 @@ const FAQS_BY_SERVICE: Record<
       en: {
         q: "Can sessions be conducted entirely remotely?",
         a: "Yes. 1-to-1 coaching can be conducted by video. This allows maximum flexibility for busy executives.",
-      },
-    },
-    {
-      id: "unauun-international",
-      fr: {
-        q: "Accompagnez-vous des dirigeants basés à l'étranger ?",
-        a: "Oui, pour des dirigeants de filiales françaises basés hors de France ou des entrepreneurs francophones en Europe. Les séances à distance effacent les frontières géographiques.",
-      },
-      en: {
-        q: "Do you coach executives based abroad?",
-        a: "Yes, for directors of French subsidiaries based outside France or francophone entrepreneurs in Europe. Remote sessions erase geographic boundaries.",
       },
     },
   ],

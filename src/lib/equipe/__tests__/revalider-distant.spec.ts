@@ -10,7 +10,7 @@ vi.mock("../hubs-type-lecture", () => ({
   ),
 }));
 
-import { revaliderFicheDepuisLeWorker } from "../revalider-distant";
+import { revaliderCheminsDepuisLeWorker, revaliderFicheDepuisLeWorker } from "../revalider-distant";
 
 const SEPT = [
   "/fr/equipe/camille",
@@ -108,5 +108,44 @@ describe("revaliderFicheDepuisLeWorker", () => {
     const src = readFileSync(join(__dirname, "..", "revalider-distant.ts"), "utf8");
     expect(src).not.toContain("content" + "-gen");
     expect(src).not.toMatch(/next\/cache|server-only/);
+  });
+});
+
+describe("revaliderCheminsDepuisLeWorker (D6)", () => {
+  it("lots de 25 chemins au plus, sans doublon, étiquette de la carte à chaque lot", async () => {
+    fetchMock.mockResolvedValue({ ok: true });
+    const chemins = [
+      "/fr/equipe",
+      "/fr/equipe",
+      ...Array.from({ length: 30 }, (_, i) => `/fr/equipe/p${i}`),
+    ];
+    expect(await revaliderCheminsDepuisLeWorker(chemins)).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const lots = fetchMock.mock.calls.map((c) => JSON.parse(c[1].body));
+    expect(lots[0].paths).toHaveLength(25);
+    expect(lots[1].paths).toHaveLength(6);
+    expect(lots.every((l) => l.tags[0] === "carte-collaborateurs")).toBe(true);
+  });
+
+  it("aucun chemin : l'étiquette de la carte est quand même expirée", async () => {
+    fetchMock.mockResolvedValue({ ok: true });
+    expect(await revaliderCheminsDepuisLeWorker([])).toBe(true);
+    expect(JSON.parse(fetchMock.mock.calls[0]![1].body)).toEqual({
+      paths: [],
+      tags: ["carte-collaborateurs"],
+    });
+  });
+
+  it("un lot en échec : false, les autres lots partent quand même", async () => {
+    fetchMock.mockResolvedValueOnce({ ok: false, status: 500 }).mockResolvedValue({ ok: true });
+    const chemins = Array.from({ length: 30 }, (_, i) => `/fr/equipe/p${i}`);
+    expect(await revaliderCheminsDepuisLeWorker(chemins)).toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("secret absent : false, aucun appel", async () => {
+    vi.stubEnv("REVALIDATE_SECRET", "");
+    expect(await revaliderCheminsDepuisLeWorker(["/fr/equipe"])).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

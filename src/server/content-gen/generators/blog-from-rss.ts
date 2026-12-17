@@ -49,7 +49,7 @@ import {
 import { checkDoctrine } from "../quality/doctrine-check";
 import { evaluateSoft404 } from "../quality/soft-404-gate";
 import { checkRssSimilarity } from "../quality/plagiarism";
-import { sanitizeContentGenHtml } from "../shared/html-sanitizer";
+import { sanitizeContentGenHtmlSansH1 } from "../shared/html-sanitizer";
 import { parseLlmJson } from "../shared/parse-llm-json";
 import { generateAvecRelance } from "../shared/relance-sortie";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
@@ -419,7 +419,7 @@ ${sectionChiffresVerifies()}
       throw new Error("blog-from-rss: aucun output valide après quality loop");
     }
 
-    parsed = { ...parsed, bodyHtml: sanitizeContentGenHtml(parsed.bodyHtml ?? "") };
+    parsed = { ...parsed, bodyHtml: sanitizeContentGenHtmlSansH1(parsed.bodyHtml ?? "") };
     // Citations déterministes (2026-06-25) : sécurise l'intent informational
     // (≥3 citations) même si le LLM n'intègre aucun lien d'autorité. Idempotent.
     parsed = {

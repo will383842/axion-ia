@@ -44,6 +44,7 @@ import {
   urlDuFormulaire,
   reservationDirecteActive,
   CHAMPS,
+  PORTES,
   CHAMP_LOCALE,
   CHAMP_LEURRE,
   CHAMP_DEPUIS,
@@ -135,7 +136,10 @@ function saisieBrute(fd: FormData): Valeurs {
   const out: Record<string, string> = {};
   for (const [cle, v] of fd.entries()) {
     if (cle === CHAMP_LEURRE) continue;
-    if (typeof v === "string") out[cle] = v;
+    if (typeof v !== "string") continue;
+    // La porte est une liste fermée : une valeur forgée n'entre jamais dans le cookie de reprise.
+    if (cle === CHAMPS.porte && !PORTES.some((p) => p === v.trim())) continue;
+    out[cle] = v;
   }
   return out;
 }

@@ -24,18 +24,22 @@ export async function submitContactEquipeAction(
   if (typeof slug !== "string" || slug.length === 0 || slug.length > 120) return NON_DISPONIBLE;
   if (!(await interrupteurEquipeActif("equipe.contact_page"))) return NON_DISPONIBLE;
 
-  // La fiche doit être publiée (même résolution que la page publique).
+  // La fiche doit être publiée, ou être une page PROVISOIRE visible (même résolution que la page publique).
   const fiche = await resoudreFicheEquipe(slug).catch(() => null);
-  if (!fiche || fiche.type !== "membre" || fiche.membre.slug !== slug) return NON_DISPONIBLE;
+  if (!fiche) return NON_DISPONIBLE;
+  const provisoire = fiche.type === "provisoire" && fiche.fiche.slug === slug;
+  if (!provisoire && (fiche.type !== "membre" || fiche.membre.slug !== slug)) return NON_DISPONIBLE;
 
   // Même contrôle que `[slug]/page.tsx` : une fiche que la page publique refuse (404) n'accepte rien.
-  try {
-    const { fiche: complete } = ficheDepuisMembre(fiche.membre);
-    const publique = fichePublique(complete);
-    if (!publique || publique.slug !== complete.slug || publique.slug !== slug)
+  if (fiche.type === "membre") {
+    try {
+      const { fiche: complete } = ficheDepuisMembre(fiche.membre);
+      const publique = fichePublique(complete);
+      if (!publique || publique.slug !== complete.slug || publique.slug !== slug)
+        return NON_DISPONIBLE;
+    } catch {
       return NON_DISPONIBLE;
-  } catch {
-    return NON_DISPONIBLE;
+    }
   }
 
   // `resoudreFicheEquipe` ne rend pas l'identifiant : lecture directe, base stub ⇒ refus.
@@ -43,7 +47,8 @@ export async function submitContactEquipeAction(
     .findFirst({
       where: {
         slug,
-        status: "publie",
+        // Provisoire : la visibilité vient de `resoudreFicheEquipe` (`etatPublic`), la ligne doit seulement être celle-là.
+        ...(provisoire ? { provisoireEnLigneAt: { not: null } } : { status: "publie" }),
         erasureRequestedAt: null,
         category: "apporteur",
         apporteurReseauId: { not: null },
@@ -70,6 +75,7 @@ export async function submitContactEquipeAction(
       slug,
       prenom: membre.firstName,
       publicationConsentVersion: membre.publicationConsentVersion,
+      ...(provisoire ? { provisoire: true } : {}),
     },
   });
 }

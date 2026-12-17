@@ -19,7 +19,7 @@ export function EtatVide({
       {action ? (
         <a
           href={action.href}
-          className="text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center text-[17px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+          className="text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center text-[19px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
         >
           {action.libelle}
         </a>

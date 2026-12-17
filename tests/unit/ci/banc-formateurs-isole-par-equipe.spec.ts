@@ -46,8 +46,8 @@ describe("le banc @formateurs est isolé par équipe", () => {
     expect(equipe).toMatch(/groupes\.mjs verifier/);
     // Chaque équipe a ses propres services (sa base, son Redis, son puits).
     expect(equipe).toMatch(/services:\n\s+postgres:/);
-    expect(equipe).toMatch(/redis:\n\s+image: redis:/);
-    expect(equipe).toMatch(/mailpit:\n\s+image: axllent\/mailpit:/);
+    expect(equipe).toMatch(/redis:\n\s+image: (?:mirror\.gcr\.io\/library\/)?redis:/);
+    expect(equipe).toMatch(/mailpit:\n\s+image: (?:mirror\.gcr\.io\/)?axllent\/mailpit:/);
   });
 
   it("l'équipe D, qui coupe les interrupteurs mères, passe sur un seul worker", () => {

@@ -100,6 +100,28 @@ describe("inviterCollaborateur", () => {
     expect(m.send).not.toHaveBeenCalled();
   });
 
+  it("garé en validation : succès, l'invitation reste valable (audit n°14)", async () => {
+    m.send.mockResolvedValue({ enqueued: false, garePourValidation: true });
+    const r = await inviterCollaborateur({
+      categorie: "direction",
+      email: "d@e.fr",
+      source: "console",
+    });
+    expect(r.ok).toBe(true);
+    expect(m.inv.update).not.toHaveBeenCalled();
+  });
+
+  it("retenu par la liste de suppression : échec, la nouvelle ligne est révoquée (audit n°14)", async () => {
+    m.send.mockResolvedValue({ enqueued: false, retenu: "rebond_dur" });
+    const r = await inviterCollaborateur({
+      categorie: "direction",
+      email: "d@e.fr",
+      source: "console",
+    });
+    expect(r).toEqual({ ok: false, raison: "envoi" });
+    expect(m.inv.update.mock.calls[0]![0].data.revokedAt).toBeInstanceOf(Date);
+  });
+
   it("si l'envoi échoue, seule la nouvelle ligne est révoquée : le lien précédent reste valable", async () => {
     m.send.mockRejectedValue(new Error("smtp"));
     const r = await inviterCollaborateur({

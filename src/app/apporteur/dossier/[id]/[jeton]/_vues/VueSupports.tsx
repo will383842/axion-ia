@@ -40,7 +40,7 @@ const BOUTON_SECONDAIRE =
 const mm = (v: number): string => `${((v * 100) / 85).toFixed(3)}cqw`;
 const pt = (v: number): string => `${((v / 241) * 100).toFixed(3)}cqw`;
 
-async function qrEnDonnees(url: string): Promise<string> {
+export async function qrEnDonnees(url: string): Promise<string> {
   const svg = await QRCode.toString(url, {
     type: "svg",
     margin: 2,
@@ -107,7 +107,7 @@ function PictoRond({ d, couleur }: { d: string; couleur: string }): React.JSX.El
   );
 }
 
-function Recto({ m }: { m: ModeleCarte }): React.JSX.Element {
+export function Recto({ m }: { m: ModeleCarte }): React.JSX.Element {
   const p = m.palette;
   const abs = { position: "absolute" } as const;
   return (
@@ -265,7 +265,7 @@ function Recto({ m }: { m: ModeleCarte }): React.JSX.Element {
   );
 }
 
-function Verso({ m, qr }: { m: ModeleCarte; qr: string }): React.JSX.Element {
+export function Verso({ m, qr }: { m: ModeleCarte; qr: string }): React.JSX.Element {
   const p = m.palette;
   const abs = { position: "absolute" } as const;
   const [premier = "", ...reste] = m.phrase.split(" ");

@@ -191,6 +191,9 @@ export async function publierFicheEquipe(
       },
       data: {
         status: "publie",
+        // Bascule de la page provisoire (même adresse, même fiche) : la mise en ligne provisoire s'éteint, la page
+        // définitive prend le relais ; le premier signalement aux moteurs part plus bas, à CE moment (D5).
+        provisoireEnLigneAt: null,
         publishedAt: m.publishedAt ?? maintenant,
         validatedAt: maintenant,
         validatedByAdminId: acteur.userId,

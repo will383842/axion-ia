@@ -66,6 +66,9 @@ const MOTIFS_ARRET: Record<string, string> = {
   repondu_ailleurs: "répondu ailleurs",
   joint: "client joint",
   visio: "visio réservée",
+  rappele: "client rappelé",
+  close: "demande close",
+  retenu: "adresse retenue",
 };
 
 function parisJour(d: Date): string {

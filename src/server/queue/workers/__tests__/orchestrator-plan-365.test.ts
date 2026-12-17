@@ -89,7 +89,7 @@ vi.mock("@/server/content-gen/plan-365/plan-365", () => ({
 vi.mock("@/server/content-gen/plan-365/plan-365-io", () => ({
   creerPortsPlan365: () => ({ ports: true }),
 }));
-vi.mock("@/server/content-gen/plan-365/donnees", () => ({ PLAN_365: [{ id: "E01" }] }));
+vi.mock("@/server/content-gen/plan-365/plan-complet", () => ({ PLAN_COMPLET: [{ id: "E01" }] }));
 
 vi.mock("@/server/content-gen/shared/content-gen-alerts", () => ({
   alertCampaignDone: (...args: unknown[]) => alertCampaignDoneMock(...args),
