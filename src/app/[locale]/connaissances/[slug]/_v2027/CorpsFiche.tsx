@@ -53,6 +53,10 @@ export async function CorpsConnaissance2027({ entry }: { entry: FicheDetail }) {
   const montreExtrait = Boolean(
     ex && !ex.toLowerCase().startsWith(entry.title.trim().slice(0, 24).toLowerCase()),
   );
+  // Colonne latérale seulement s'il y a des sources ou un sommaire (classes assemblées hors du JSX : Prettier ne les touche pas).
+  const classeCorps = ["ac-corps", sources.length > 0 || toc.length >= 3 ? "ac-corps--lat" : ""]
+    .filter(Boolean)
+    .join(" ");
   const modifiee = entry.updatedAt && entry.updatedAt.getTime() !== entry.publishedAt?.getTime();
 
   const articleJsonLd = buildArticleJsonLd({
@@ -155,9 +159,7 @@ export async function CorpsConnaissance2027({ entry }: { entry: FicheDetail }) {
 
         <div className="p27-sec">
           <div className="p27-in">
-            <div
-              className={`ac-corps${sources.length > 0 || toc.length >= 3 ? "ac-corps--lat" : ""}`}
-            >
+            <div className={classeCorps}>
               <div>
                 <div className="ac-art" dangerouslySetInnerHTML={{ __html: html }} />
                 <p className="ac-ia">

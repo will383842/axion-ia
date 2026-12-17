@@ -269,8 +269,8 @@ describe("rendu serveur : connaissances", () => {
   const items = Array.from({ length: 8 }, (_, i) => ({
     slug: `fiche-${i}`,
     title: `Fiche numéro ${i}`,
-    excerpt: i === 0 ? "En 2025, 18 % des entreprises utilisent l’IA (Insee)." : "Un résumé.",
-    type: i === 0 ? "fact" : "guide",
+    excerpt: i < 3 ? "En 2025, 18 % des entreprises utilisent l’IA (Insee)." : "Un résumé.",
+    type: i < 3 ? "fact" : "guide",
     publishedAt: new Date("2026-11-18T09:00:00Z"),
     readingTime: 2,
   }));
@@ -286,6 +286,8 @@ describe("rendu serveur : connaissances", () => {
     expect(html).toContain('rel="next" href="/fr/connaissances/page/2"');
     expect(html).not.toContain('rel="prev"');
     expect(html).toContain("18 %");
+    expect(html).toContain('class="ac-tuile ac-tuile--sombre"');
+    expect(html).toContain('class="ac-tuile ac-tuile--brique"');
     expect((html.match(/"@type":"Question"/g) ?? []).length).toBe(4);
     expect(html).toContain('"position":1,');
   });
