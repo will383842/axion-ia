@@ -40,9 +40,9 @@ const tranchesDe = (spec: string) =>
 const jouesEnGateB = (spec: string) => !/\/(pages-collaborateurs|e2e\/formateurs)\//.test(spec);
 
 describe("Gate B : la suite E2E est partagée entre les tranches sans trou ni doublon", () => {
-  it("lit six tranches numérotées de 1 à 6, sans autre entrée dans la matrice", () => {
-    expect(NUMEROS).toEqual([1, 2, 3, 4, 5, 6]);
-    expect(TRANCHES.every((t) => t.total === 6)).toBe(true);
+  it("lit trois tranches numérotées de 1 à 3, sans autre entrée dans la matrice", () => {
+    expect(NUMEROS).toEqual([1, 2, 3]);
+    expect(TRANCHES.every((t) => t.total === 3)).toBe(true);
     expect(GATE_B).toContain("include: ${{ fromJSON(needs.portee.outputs.matrice) }}");
     expect(GATE_B).not.toMatch(/^ {8}(exclude|tranche|shard):/m);
     expect(GATE_B).toMatch(
@@ -72,7 +72,11 @@ describe("Gate B : la suite E2E est partagée entre les tranches sans trou ni do
     for (const t of MATRICE.pages) {
       expect(t.total).toBe(MATRICE.pages.length);
       if (t.tranche !== 7) {
-        expect(TRANCHES.find((c) => c.tranche === t.tranche)?.filtre).toBe(t.filtre);
+        // Lot C3 : le filtre du mode « pages » n'est plus celui du jeu complet (la tranche 2 du
+        // jeu complet est `refonte/`). Il ne doit viser que des specs que le jeu complet joue aussi.
+        const joues = SPECS.filter((s) => new RegExp(t.filtre, "i").test(s));
+        expect(joues.length).toBeGreaterThan(0);
+        for (const s of joues) expect(tranchesDe(s)).toHaveLength(1);
       }
     }
     // Le tranche 7 ne prend que des specs de la liste blanche des pages, jamais du serveur/DB métier.
@@ -84,9 +88,9 @@ describe("Gate B : la suite E2E est partagée entre les tranches sans trou ni do
     }
   });
 
-  it("`qualiopi/public-routes` a sa tranche à lui seul", () => {
-    const [n] = tranchesDe(SPECS.find((s) => s.endsWith("qualiopi/public-routes.spec.ts"))!);
-    expect(SPECS.filter((s) => tranchesDe(s).includes(n!))).toHaveLength(1);
+  it("la tranche 1 est le RESTE : un spec neuf, hors de tout dossier connu, y tombe", () => {
+    const neuf = "/home/runner/work/axion-ia/axion-ia/tests/e2e/un-spec-neuf-sans-prefixe.spec.ts";
+    expect(tranchesDe(neuf)).toEqual([1]);
   });
 
   it("chaque tranche passe son filtre à Playwright, sans `--shard`", () => {
@@ -108,10 +112,10 @@ describe("Gate B : la suite E2E est partagée entre les tranches sans trou ni do
   });
 
   it("« Gate B · per-PR » exige la preuve de toutes les tranches", () => {
-    // Liste lue dans `portee.outputs.tranches` ; par défaut (sortie vide) : les six.
+    // Liste lue dans `portee.outputs.tranches` ; par défaut (sortie vide) : les trois.
     expect(VERDICT).toContain("TRANCHES: ${{ needs.portee.outputs.tranches }}");
     expect(VERDICT).toContain("for t in ${attendu}; do");
-    expect(VERDICT).toContain('attendu="1 2 3 4 5 6"');
+    expect(VERDICT).toContain('attendu="1 2 3"');
     expect(VERDICT).toContain('attendu="2 7"');
     expect(VERDICT).toContain("pattern: preuve-gate-b-${{ github.run_id }}-*");
     expect(VERDICT).toContain('if [ ! -s "preuves/tranche-${t}" ]; then');
