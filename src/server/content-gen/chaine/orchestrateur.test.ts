@@ -1255,9 +1255,13 @@ describe("lancerContenu : exemples récents du secteur (LOT 7)", () => {
       ...p,
       exemplesRecents: async () => deux,
     });
-    const vu = vi.mocked(strategeBrief).mock.calls[0]![0] as { exemples: typeof exemples };
+    const vu = vi.mocked(strategeBrief).mock.calls[0]![0] as unknown as {
+      exemples: typeof exemples;
+    };
     expect(vu.exemples.tachesDejaUtilisees).toEqual(["Autre tâche"]);
-    const vuRedac = vi.mocked(redigerArticle).mock.calls[0]![0] as { exemples: typeof exemples };
+    const vuRedac = vi.mocked(redigerArticle).mock.calls[0]![0] as unknown as {
+      exemples: typeof exemples;
+    };
     expect(vuRedac.exemples.tachesDejaUtilisees).toEqual(["Autre tâche"]);
   });
 
