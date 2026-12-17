@@ -758,7 +758,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     taches: TACHES_PAR_SECTEUR.btp_immobilier,
     verticale: "interventions_formations",
     painStatement:
-      "Vos équipes bureau perdent un temps fou sur les comptes rendus de chantier, les relances de sous-traitants et la paperasse, sans savoir quels outils IA pourraient les aider.",
+      "Vos équipes bureau absorbent une paperasse de chantier croissante, sans savoir quels outils IA pourraient les aider.",
     benefitMeasured:
       "En une journée de formation, vos équipes maîtrisent 4 usages IA concrets — compte rendu de réunion de chantier, relances, courriers, synthèse de CCTP.",
     beforeScenario:
