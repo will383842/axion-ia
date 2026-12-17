@@ -10,7 +10,7 @@ import { buildPersonWilliamsJsonLd } from "@/lib/seo/williams-person";
 import { buildArticleJsonLd } from "@/lib/seo-content-gen-factories";
 import { fetchPublicKbBySlug } from "@/lib/knowledge/public-fetch";
 import { getServiceForEntrySlug } from "@/lib/knowledge/readers";
-import { ServiceOfferBlock } from "@/components/services/ServiceOfferBlock";
+import { getServiceCta } from "@/lib/knowledge/service-binding";
 import { sanitizeTiptapHtml } from "@/lib/knowledge/tiptap-sanitize";
 import { findRelatedKbEntries } from "@/lib/knowledge/related-entries";
 import {
@@ -26,6 +26,35 @@ import {
 } from "@/lib/knowledge/article-enrich";
 import { AppelFinal2027, Feuille2027, Visuel, dateLongue } from "../../../actualites/_v2027/commun";
 import { MENTION_IA_FICHE_2027, libelleType2027 } from "../../_v2027/contenu-2027";
+
+/**
+ * Bloc « Aller plus loin » v2027 (remplace le composant partagé, dont l'étiquette de 13 px passait sous les 16 px).
+ * Même logique : masqué si la fiche n'est rattachée à aucun service ; aucun prix.
+ */
+function PlusLoin2027({
+  service,
+}: {
+  service: Parameters<typeof getServiceCta>[0] | null | undefined;
+}) {
+  const cta = service ? getServiceCta(service) : null;
+  if (!cta) return null;
+  const label = cta.labelFr.replace(/^Découvrir /, "");
+  return (
+    <Section fond="sable" id="aller-plus-loin" etiquette="t-plus-loin">
+      <Titre
+        niveau={2}
+        texte={{ avant: "Aller plus loin : concrétisez avec ", accent: `« ${label} »`, apres: "" }}
+        id="t-plus-loin"
+      />
+      <p>Passez à l’action sur vos vrais dossiers, avec les collaborateurs d’Axion-IA.com.</p>
+      <div className="ac-act">
+        <Link className="p27-btn" href={`/fr${cta.href}`} prefetch={false}>
+          {cta.labelFr} →
+        </Link>
+      </div>
+    </Section>
+  );
+}
 
 export type FicheDetail = NonNullable<Awaited<ReturnType<typeof fetchPublicKbBySlug>>>;
 
@@ -262,7 +291,7 @@ export async function CorpsConnaissance2027({ entry }: { entry: FicheDetail }) {
         </Section>
       ) : null}
 
-      {service ? <ServiceOfferBlock service={service} /> : null}
+      <PlusLoin2027 service={service} />
 
       <AppelFinal2027
         titre={{ avant: "Et dans ", accent: "votre entreprise", apres: " ?" }}

@@ -332,25 +332,27 @@ export async function CorpsObservatoire2027({
 
       <Section id="details" etiquette="t-det">
         <Titre niveau={2} texte={{ avant: "Détail par ", accent: "question" }} id="t-det" />
-        <ObservatoireFilters
-          action="/fr/observatoire-ia"
-          current={d.filtre}
-          sizeOptions={COMPANY_SIZE_VALUES.map((v) => ({
-            value: v,
-            label: t(`questions.companySize.options.${v}`),
-          }))}
-          sectorOptions={KB_SECTOR_TAGS.map((s) => ({ value: s.slug, label: s.labelFr }))}
-          regionOptions={STUDY_REGIONS.map((r) => ({ value: r.slug, label: r.nameFr }))}
-          labels={{
-            title: t("results.filtersTitle"),
-            size: t("results.filterSize"),
-            sector: t("results.filterSector"),
-            region: t("results.filterRegion"),
-            all: t("results.filterAll"),
-            apply: t("results.filterApply"),
-            reset: t("results.filterReset"),
-          }}
-        />
+        <div className="cx-filtres">
+          <ObservatoireFilters
+            action="/fr/observatoire-ia"
+            current={d.filtre}
+            sizeOptions={COMPANY_SIZE_VALUES.map((v) => ({
+              value: v,
+              label: t(`questions.companySize.options.${v}`),
+            }))}
+            sectorOptions={KB_SECTOR_TAGS.map((s) => ({ value: s.slug, label: s.labelFr }))}
+            regionOptions={STUDY_REGIONS.map((r) => ({ value: r.slug, label: r.nameFr }))}
+            labels={{
+              title: t("results.filtersTitle"),
+              size: t("results.filterSize"),
+              sector: t("results.filterSector"),
+              region: t("results.filterRegion"),
+              all: t("results.filterAll"),
+              apply: t("results.filterApply"),
+              reset: t("results.filterReset"),
+            }}
+          />
+        </div>
         {aDesDonnees ? (
           <>
             <p className="cx-n">{t("results.basedOn", { count: total })}</p>

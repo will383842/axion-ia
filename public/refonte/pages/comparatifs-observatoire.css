@@ -857,3 +857,23 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* Filtres de l'observatoire (composant partagé) : titre, étiquettes, listes et boutons à 16 px au moins. */
+.p27 .cx-filtres p,
+.p27 .cx-filtres label,
+.p27 .cx-filtres select,
+.p27 .cx-filtres option,
+.p27 .cx-filtres button,
+.p27 .cx-filtres a {
+  font-size: var(--fs-small);
+}
+.p27 .cx-filtres select,
+.p27 .cx-filtres button,
+.p27 .cx-filtres a {
+  min-height: 48px;
+}
+
+/* Lien posé dans une carte blanche d'une bande mocha : il reprend la couleur de lien du papier, pas celle du fond sombre (contraste). */
+.p27 .p27-sec--mocha .cx-plie .cx-lien {
+  color: var(--color-terracotta-deep);
+}
