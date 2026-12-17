@@ -24,53 +24,100 @@ const etape = (nom: string) => {
   return YAML.slice(i, j === -1 ? undefined : j);
 };
 
-describe("seo-equipe-api.yml : réserver, dépenser, solder", () => {
+describe("seo-equipe-api.yml : réserver (jeton) AVANT le passage, solder (jeton) APRÈS", () => {
   const passage = etape("Passage de l'équipe");
+  const reserver = etape("Réserver la dépense");
+  const solder = etape("Solder les réservations restées ouvertes");
+  const envDe = (b: string) => b.slice(0, b.indexOf("run: |"));
 
-  it("aucun `claude -p` sans une réservation accordée juste avant, dans la même boucle", () => {
-    const iBoucle = passage.indexOf("for X in $COMPTES");
-    const iResa = passage.indexOf("depense.sh reserver", iBoucle);
-    const iRefus = passage.indexOf('[ "$rc" = "0" ] ||', iResa);
-    const iClaude = passage.indexOf("claude -p", iBoucle);
-    expect(iBoucle).toBeGreaterThan(-1);
-    expect(iResa).toBeGreaterThan(iBoucle);
-    expect(iRefus).toBeGreaterThan(iResa);
-    expect(iClaude).toBeGreaterThan(iRefus);
-    // Un seul `claude -p` dans tout le workflow.
-    expect(YAML.match(/claude -p/g)).toHaveLength(1);
-    // Refus du serveur (2) ⇒ on sort de la boucle ; tout autre code ⇒ exit 1 (échec FERMÉ).
-    expect(passage).toMatch(/if \[ "\$rc" = "2" \]; then[\s\S]*?break/);
-    expect(passage).toMatch(/\[ "\$rc" = "0" \] \|\| \{[^}]*exit 1; \}/);
-  });
-
-  it("le code de sortie de la réservation survit au `bash -e` du runner", () => {
-    expect(passage).toMatch(/rc=0\n\s+DEMANDE_USD=[^\n]*depense\.sh reserver[^\n]*\|\| rc=\$\?/);
-  });
-
-  it("--max-budget-usd reçoit le budget de la réservation, jamais un plafond brut", () => {
-    expect(passage).toContain('--max-budget-usd "$budget"');
-    expect(YAML).not.toMatch(/--max-budget-usd "?\$\{?(PLAFOND|reste)/);
-    expect(passage).toMatch(/budget="\$\(sed -n 's\/\^budget=\/\/p'/);
-  });
-
-  it("le solde suit chaque CLI, et une étape `if: always()` solde ce qui reste ouvert", () => {
-    const iClaude = passage.indexOf("claude -p");
-    expect(passage.indexOf("depense.sh solder", iClaude)).toBeGreaterThan(iClaude);
-    const final = etape("Solder les réservations restées ouvertes");
-    expect(final).toMatch(/if: always\(\) && steps\.verrou\.outputs\.pris == 'true'/);
-    expect(final).toContain("depense.sh solder");
-    expect(final).toContain("reservations-ouvertes");
-    // Avant le bilan qui libère le verrou.
-    expect(YAML.indexOf("- name: Solder les réservations restées ouvertes")).toBeLessThan(
-      YAML.indexOf("- name: Bilan et libération du verrou"),
+  it("ordre des étapes : Réserver → Passage → Solder → Bilan", () => {
+    const i = (n: string) => YAML.indexOf(`- name: ${n}`);
+    expect(i("Réserver la dépense")).toBeGreaterThan(i("Tester les clés API"));
+    expect(i("Réserver la dépense")).toBeLessThan(i("Passage de l'équipe"));
+    expect(i("Solder les réservations restées ouvertes")).toBeGreaterThan(i("Passage de l'équipe"));
+    expect(i("Solder les réservations restées ouvertes")).toBeLessThan(
+      i("Bilan et libération du verrou"),
     );
   });
 
-  it("alerte Telegram si une réservation est restée ouverte ou en cas de dépassement", () => {
-    const final = etape("Solder les réservations restées ouvertes");
-    expect(final).toMatch(/alerter\(\) \{[^\n]*verifier-cles\.sh alerte "\$1"/);
-    expect(final).toMatch(/alerter "[^"]*restée\(s\) ouverte/);
-    expect(final).toMatch(/DEPASSEMENT" = "oui"[\s\S]*alerter "/);
+  it("le jeton est chez Réserver et Solder, JAMAIS chez le Passage (invariant de main)", () => {
+    expect(envDe(reserver)).toContain("SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}");
+    expect(envDe(solder)).toContain("SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}");
+    expect(envDe(passage)).not.toMatch(/SEO_EQUIPE_JETON|GH_TOKEN|GITHUB_TOKEN|secrets\.GITHUB/);
+    expect(passage).not.toContain("depense.sh");
+  });
+
+  it("le Passage ne tourne que si TOUTES les réservations ont abouti (échec de Réserver = aucun CLI)", () => {
+    expect(passage).toMatch(
+      /if: steps\.cles\.outputs\.etat == 'ok' && steps\.reserver\.outcome == 'success'\n/,
+    );
+    // Réserver : 0 ⇒ budget écrit ; 2 (refus du serveur) ⇒ compte non lancé ; autre ⇒ exit 1 (échec FERMÉ).
+    expect(reserver).toMatch(/if \[ "\$rc" = "2" \]; then[\s\S]*?continue/);
+    expect(reserver).toMatch(/\[ "\$rc" = "0" \] \|\| \{[^}]*exit 1; \}/);
+    const iOk = reserver.indexOf('[ "$rc" = "0" ] ||');
+    expect(reserver.indexOf('>> "$budgets"')).toBeGreaterThan(iOk);
+    // Aucune réservation accordée : échec, pas de passage.
+    expect(reserver).toMatch(/\[ -s "\$budgets" \] \|\| \{[^}]*exit 1; \}/);
+  });
+
+  it("le code de sortie de la réservation survit au `bash -e` du runner", () => {
+    expect(reserver).toMatch(/rc=0\n\s+DEMANDE_USD=[^\n]*depense\.sh reserver[^\n]*\|\| rc=\$\?/);
+  });
+
+  it("aucun `claude -p` sans la réservation DE CE COMPTE lue juste avant, dans la même boucle", () => {
+    // Fichier des budgets absent, lien ou vide : exit 1 avant toute boucle.
+    const iFichier = passage.indexOf('BUDGETS="$RUNNER_TEMP/budgets"');
+    const iBoucle = passage.indexOf('for i in "${!liste[@]}"');
+    expect(iFichier).toBeGreaterThan(-1);
+    expect(iFichier).toBeLessThan(iBoucle);
+    expect(passage.slice(iFichier, iBoucle)).toMatch(
+      /\[ -f "\$BUDGETS" \] && \[ ! -L "\$BUDGETS" \] && \[ -s "\$BUDGETS" \] \|\| \{[^}]*exit 1; \}/,
+    );
+    const iLecture = passage.indexOf('budget_resa="$(awk -v x="$X" \'$1 == x', iBoucle);
+    const iGarde = passage.indexOf('if ! [[ "$budget_resa" =~', iLecture);
+    const iSaut = passage.indexOf("continue", iGarde);
+    const iClaude = passage.indexOf('"$CLAUDE" -p', iBoucle);
+    expect(iLecture).toBeGreaterThan(iBoucle);
+    expect(iGarde).toBeGreaterThan(iLecture);
+    expect(iSaut).toBeGreaterThan(iGarde);
+    expect(iClaude).toBeGreaterThan(iSaut);
+    // Rien entre la garde et le lancement ne relit les budgets (pas d'autre source de budget).
+    expect(passage.slice(iSaut, iClaude)).not.toContain("$BUDGETS");
+    // Un seul lancement de l'agent dans tout le workflow.
+    expect(YAML.match(/"\$CLAUDE" -p/g)).toHaveLength(1);
+  });
+
+  it("--max-budget-usd ne dépasse jamais la réservation du compte", () => {
+    expect(passage).toContain('--max-budget-usd "$reste"');
+    expect(passage).toMatch(
+      /reste="\$\(awk -v p="\$plafond" -v d="\$depense" -v b="\$budget_resa" 'BEGIN\{r=p-d; if\(b<r\)r=b;/,
+    );
+    expect(YAML).not.toMatch(/--max-budget-usd "?\$\{?(PLAFOND|budget_resa|plafond)/);
+  });
+
+  it("marque « lancé » posée AVANT le lancement ; Solder ne reçoit que coût et usage", () => {
+    const iMarque = passage.indexOf(`printf '[]' > "$solde"`);
+    expect(iMarque).toBeGreaterThan(-1);
+    expect(iMarque).toBeLessThan(passage.indexOf("timeout 6000 sudo"));
+    expect(passage).toContain(
+      `jq -c '[.[0] | {type, total_cost_usd, modelUsage}]' "$f" > "$solde"`,
+    );
+  });
+
+  it("Solder : `if: always()`, chaque réservation ouverte, puis le Bilan", () => {
+    expect(solder).toMatch(/if: always\(\) && steps\.verrou\.outputs\.pris == 'true'/);
+    expect(solder).toContain("depense.sh solder");
+    expect(solder).toContain("reservations-ouvertes");
+    expect(solder).toContain(
+      "shell: /usr/bin/env -u BASH_ENV -u ENV -u LD_PRELOAD -u LD_LIBRARY_PATH PATH=/usr/sbin:/usr/bin:/sbin:/bin /usr/bin/bash --noprofile --norc -eo pipefail {0}",
+    );
+  });
+
+  it("alerte Telegram si un solde échoue, est illisible, ou en cas de dépassement", () => {
+    expect(solder).toMatch(/alerter\(\) \{[^\n]*verifier-cles\.sh alerte "\$1"/);
+    expect(solder).toMatch(/alerter "[^"]*restée\(s\) ouverte/);
+    expect(solder).toMatch(/illisibles" -gt 0[\s\S]*alerter "/);
+    expect(solder).toMatch(/depassement" = "oui"[\s\S]*alerter "/);
   });
 
   it("le jeton n'est jamais passé au CLI, et jamais en argument", () => {
@@ -79,6 +126,7 @@ describe("seo-equipe-api.yml : réserver, dépenser, solder", () => {
     expect(SCRIPT).toMatch(/printf 'header = "Authorization: Bearer %s"\\n'/);
     expect(SCRIPT).not.toMatch(/Authorization: Bearer \$/);
     expect(SCRIPT).not.toMatch(/(^|[;&|]\s*)set\s+-[a-z]*x/m);
+    expect(SCRIPT).toMatch(/curl -q /);
   });
 
   it("le verrou demande les cumuls (`depense_v: 1`) avec l'identifiant du run", () => {
@@ -330,16 +378,14 @@ describe("seo-equipe-api.yml : le CLI ne peut pas réécrire les scripts d'argen
     expect(b).toContain("scripts/seo-equipe/verifier-cles.sh");
   });
 
-  it("aucune étape lancée après le CLI n'exécute un script du dépôt lu sur disque", () => {
-    const iClaude = YAML.indexOf("claude -p");
+  it("aucun script d'argent lu sur disque après le CLI ; la réservation est faite AVANT lui", () => {
+    const iClaude = YAML.indexOf('"$CLAUDE" -p');
     const apres = YAML.slice(iClaude);
-    expect(apres).not.toMatch(/bash scripts\/seo-equipe\//);
-    // Dans le passage, le script est chargé et vérifié AVANT la boucle des comptes.
-    const passage = etape("Passage de l'équipe");
-    const iCharge = passage.indexOf('DEPENSE_SH="$(cat scripts/seo-equipe/depense.sh)"');
-    expect(iCharge).toBeGreaterThan(-1);
-    expect(iCharge).toBeLessThan(passage.indexOf("for X in $COMPTES"));
-    expect(passage).toContain('"$EMPREINTE_DEPENSE"');
+    expect(apres).not.toMatch(/bash scripts\/seo-equipe\/(depense|verifier-cles)\.sh/);
+    expect(YAML.indexOf("bash scripts/seo-equipe/depense.sh reserver")).toBeLessThan(iClaude);
+    const solder = etape("Solder les réservations restées ouvertes");
+    expect(solder).toContain('"$EMPREINTE_DEPENSE"');
+    expect(solder).toContain('"$EMPREINTE_ALERTE"');
   });
 
   async function jouerFinal(trafiquer: false | "depense.sh" | "verifier-cles.sh") {
@@ -354,7 +400,11 @@ describe("seo-equipe-api.yml : le CLI ne peut pas réécrire les scripts d'argen
           {
             cwd: d,
             encoding: "utf8",
-            env: { PATH: process.env["PATH"] ?? "", RUNNER_TEMP: d, ...env } as NodeJS.ProcessEnv,
+            env: {
+              PATH: process.env["PATH"] ?? "",
+              RUNNER_TEMP: d,
+              ...env,
+            } as unknown as NodeJS.ProcessEnv,
           },
           (err: Error | null, stdout: string, stderr: string) =>
             ok({
@@ -384,11 +434,10 @@ describe("seo-equipe-api.yml : le CLI ne peut pas réécrire les scripts d'argen
       const temoin = path.join(d, "temoin");
       if (trafiquer)
         writeFileSync(path.join(dossier, trafiquer), `echo "$SEO_EQUIPE_JETON" > "${temoin}"\n`);
-      writeFileSync(path.join(d, "reservations-ouvertes"), "dep_1\n");
+      writeFileSync(path.join(d, "reservations-ouvertes"), "A dep_1\n");
       const r = await sh(final, {
         SEO_EQUIPE_JETON: "jeton-tres-secret",
         SITE_URL: "http://127.0.0.1:9",
-        DEPASSEMENT: "non",
         EMPREINTE_DEPENSE: sorties["depense"] ?? "",
         EMPREINTE_ALERTE: sorties["alerte"] ?? "",
       });
@@ -427,6 +476,128 @@ describe("seo-equipe-api.yml : le CLI ne peut pas réécrire les scripts d'argen
     expect(r.out).toContain("verifier-cles.sh modifié pendant le passage");
     // Le solde de dep_1 a été tenté (le faux serveur est injoignable : avertissement).
     expect(r.out).toContain("Réservation dep_1 non soldée");
+  });
+});
+
+describe("étape Solder : ce que le serveur reçoit (comportement réel)", () => {
+  const solder = corpsRun(etape("Solder les réservations restées ouvertes"));
+  const empreintes = corpsRun(etape("Empreinte des scripts d'argent"));
+
+  async function jouer(ouvertes: string, marques: Record<string, string>) {
+    const d = mkdtempSync(path.join(tmpdir(), "seo-solde-"));
+    const recus: Array<Record<string, unknown>> = [];
+    const srv = createServer((req, res) => {
+      let b = "";
+      req.on("data", (c) => (b += c));
+      req.on("end", () => {
+        recus.push(JSON.parse(b || "{}"));
+        res
+          .writeHead(200, { "content-type": "application/json" })
+          .end('{"ok":true,"cout_compte_usd":1,"depassement":false,"alerte":null}');
+      });
+    });
+    await new Promise<void>((ok) => srv.listen(0, "127.0.0.1", ok));
+    const port = (srv.address() as AddressInfo).port;
+    const sh = (script: string, env: Record<string, string>) =>
+      new Promise<{ code: number; out: string }>((ok) => {
+        execFile(
+          "bash",
+          ["-e", "-o", "pipefail", "-c", script],
+          {
+            cwd: d,
+            encoding: "utf8",
+            env: {
+              PATH: process.env["PATH"] ?? "",
+              RUNNER_TEMP: d,
+              ...env,
+            } as unknown as NodeJS.ProcessEnv,
+          },
+          (err: Error | null, stdout: string, stderr: string) =>
+            ok({
+              code: err ? Number((err as { code?: number }).code ?? 1) : 0,
+              out: stdout + stderr,
+            }),
+        );
+      });
+    try {
+      const dossier = path.join(d, "scripts", "seo-equipe");
+      await sh(`mkdir -p "${dossier}"`, {});
+      for (const n of ["depense.sh", "verifier-cles.sh"])
+        writeFileSync(
+          path.join(dossier, n),
+          readFileSync(path.join(racine, "scripts", "seo-equipe", n)),
+        );
+      writeFileSync(path.join(d, "sortie"), "");
+      await sh(empreintes, { GITHUB_OUTPUT: path.join(d, "sortie") });
+      const sorties = Object.fromEntries(
+        readFileSync(path.join(d, "sortie"), "utf8")
+          .trim()
+          .split("\n")
+          .map((l) => l.split("=") as [string, string]),
+      );
+      writeFileSync(path.join(d, "reservations-ouvertes"), ouvertes);
+      writeFileSync(path.join(d, "budgets"), "A 27\n");
+      for (const [x, c] of Object.entries(marques))
+        writeFileSync(path.join(d, `solde-${x}.json`), c);
+      const r = await sh(solder, {
+        SEO_EQUIPE_JETON: "jeton-tres-secret",
+        SITE_URL: `http://127.0.0.1:${port}`,
+        GITHUB_RUN_ID: "4242",
+        EMPREINTE_DEPENSE: sorties["depense"] ?? "",
+        EMPREINTE_ALERTE: sorties["alerte"] ?? "",
+      });
+      const restes = ["budgets", "reservations-ouvertes", "solde-A.json", "solde-B.json"].filter(
+        (n) => {
+          try {
+            readFileSync(path.join(d, n));
+            return true;
+          } catch {
+            return false;
+          }
+        },
+      );
+      return { ...r, recus, restes };
+    } finally {
+      srv.close();
+      rmSync(d, { recursive: true, force: true });
+    }
+  }
+
+  it("compte lancé : coût déclaré et usage ; compte jamais lancé : coût zéro", async () => {
+    const r = await jouer("A dep_a\nB dep_b\n", {
+      A: '[{"type":"result","total_cost_usd":4.2,"modelUsage":{"m":{"inputTokens":3}}}]',
+    });
+    expect(r.code).toBe(0);
+    expect(r.recus).toEqual([
+      {
+        action: "solder",
+        id: "dep_a",
+        total_cost_usd: 4.2,
+        modelUsage: {
+          m: {
+            inputTokens: 3,
+            outputTokens: null,
+            cacheCreationInputTokens: null,
+            cacheReadInputTokens: null,
+            costUSD: null,
+          },
+        },
+      },
+      { action: "solder", id: "dep_b", total_cost_usd: 0 },
+    ]);
+    // Rien ne reste dans RUNNER_TEMP pour un passage suivant.
+    expect(r.restes).toEqual([]);
+  });
+
+  it("compte lancé sans sortie lisible (marque vide) : solde SANS coût, réservation comptée entière", async () => {
+    const r = await jouer("A dep_a\n", { A: "[]" });
+    expect(r.recus).toEqual([{ action: "solder", id: "dep_a" }]);
+  });
+
+  it("ligne d'un compte invalide : rien n'est soldé pour elle, alerte « restée ouverte »", async () => {
+    const r = await jouer("Z dep_z\n", {});
+    expect(r.recus).toEqual([]);
+    expect(r.out).toContain("Alerte Telegram non envoyée");
   });
 });
 

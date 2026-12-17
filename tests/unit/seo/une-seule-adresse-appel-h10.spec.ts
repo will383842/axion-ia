@@ -22,6 +22,8 @@ const lire = (rel: string) => readFileSync(join(process.cwd(), rel), "utf8");
 const BOUTONS = [
   "src/components/nav/Header.tsx",
   "src/components/nav/Footer.tsx",
+  "src/components/nav/v2027/HeaderV2027.tsx",
+  "src/components/nav/v2027/FooterV2027.tsx",
   "src/components/services/audit/AuditHero.tsx",
   "src/components/services/implementation/ImplementationContactBand.tsx",
   "src/components/forms/UnifiedContactForm.tsx",
@@ -55,6 +57,17 @@ describe("H10 — plus de ?depuis= sur les boutons vers /appel", () => {
   it("le Header porte l'événement sur ses liens d'appel", () => {
     expect(lire("src/components/nav/Header.tsx")).toContain(
       "plausible-event-name=Appel+clic plausible-event-depuis=entete ",
+    );
+  });
+});
+
+describe("H10 — le header v2027 porte l'événement et reste sur la même adresse", () => {
+  it("la classe vient du helper, pour l'en-tête et le menu téléphone, et le pied pour le pied", () => {
+    const entete = lire("src/components/nav/v2027/HeaderV2027.tsx");
+    for (const depuis of ["entete", "entete-mobile"])
+      expect(entete).toContain(`classeEvenementAppel("${depuis}")`);
+    expect(lire("src/components/nav/v2027/FooterV2027.tsx")).toContain(
+      'classeEvenementAppel("pied")',
     );
   });
 });

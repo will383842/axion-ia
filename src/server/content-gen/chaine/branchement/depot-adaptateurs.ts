@@ -179,6 +179,7 @@ export function sortieDepotApresRelecture(
   // Le texte change : une preuve de fact-check antérieure ne vaut plus rien (seul le fact-check
   // Claude, rejoué par le worker, repose ce marqueur).
   delete fusion["factCheckClaudePasse"];
+  delete fusion["factCheckAffirmationsVerifiees"];
   for (const k of CHAMPS_TEXTE) fusion[k] = calculee[k];
   const chaineSortie = calculee["chaine"] as Record<string, unknown>;
   const avant: AvantApres | null =

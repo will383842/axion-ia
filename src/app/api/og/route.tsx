@@ -4,8 +4,8 @@
 //
 // Refonte 2026-08-13 (maquette validée Will, fidélité maximale) : carte
 // éditoriale ivoire aux coins arrondis posée sur un fin fond clair, barre
-// terracotta pleine hauteur épousant l'arrondi gauche, badge-logo pilule
-// « Axion-IA .com », titre serif encre bleutée, trait terracotta,
+// terracotta pleine hauteur épousant l'arrondi gauche, logo rectangle
+// officiel (version claire), titre serif encre bleutée, trait terracotta,
 // sous-titre Manrope, pied de page globe/épingle en glyphes divs (pas
 // d'emoji : Satori les résoudrait via un CDN externe, interdit en prod
 // self-hosted) avec séparateur vertical fin. Décor droit : lavis pêche
@@ -33,7 +33,6 @@ export const runtime = "edge";
 // Premium Light, ADR 0002).
 const TERRACOTTA = "#c24a1b"; // hex-ok: --color-terracotta v3
 const IVOIRE = "#faf8f3"; // hex-ok: --color-bg v3
-const PAPER = "#ffffff"; // hex-ok: --color-paper v3
 const FRAME = "#f2f0ea"; // hex-ok: fond clair autour de la carte (maquette)
 const INK = "#272c3d"; // hex-ok: encre bleutée très sombre de la maquette
 const MUTED = "rgba(39, 44, 61, 0.68)"; // encre bleutée adoucie (sous-titre)
@@ -99,7 +98,30 @@ function flowLines() {
   return lines;
 }
 
+// Logo rectangle officiel, version claire (décision de Will, 17/12/2026). Runtime edge : pas de
+// readFile, le fichier statique est lu par HTTP puis embarqué en data URI. Échec = carte sans logo
+// (jamais un logo redessiné).
+const HAUTEUR_LOGO = 96;
+const LARGEUR_LOGO = Math.round((HAUTEUR_LOGO * 1229) / 521);
+const URL_LOGO_CLAIR = "https://axion-ia.com/logo-axion-ia-rectangle-clair.png";
+
+async function logoClair(): Promise<string | null> {
+  try {
+    const r = await fetch(URL_LOGO_CLAIR, { signal: AbortSignal.timeout(2500) });
+    if (!r.ok) return null;
+    const octets = new Uint8Array(await r.arrayBuffer());
+    let bin = "";
+    for (let k = 0; k < octets.length; k += 0x8000) {
+      bin += String.fromCharCode(...octets.subarray(k, k + 0x8000));
+    }
+    return `data:image/png;base64,${btoa(bin)}`;
+  } catch {
+    return null;
+  }
+}
+
 export async function GET(req: Request) {
+  const logoSrc = await logoClair();
   const { searchParams } = new URL(req.url);
   const title = (searchParams.get("title") ?? "L'IA en entreprise : par où commencer ?").slice(
     0,
@@ -195,49 +217,17 @@ export async function GET(req: Request) {
             padding: "40px 64px 36px 78px",
           }}
         >
-          {/* Badge-logo pilule — reprend le logo du site */}
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              alignSelf: "flex-start",
-              background: PAPER,
-              border: `3px solid ${TERRACOTTA}`,
-              borderRadius: 48,
-              padding: "12px 40px 10px",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                fontFamily: "Fraunces",
-                fontWeight: 700,
-                fontSize: 42,
-                letterSpacing: "-0.02em",
-                color: INK,
-                lineHeight: 1.1,
-              }}
-            >
-              <span>Axion</span>
-              <span style={{ color: TERRACOTTA, fontStyle: "italic" }}>-IA</span>
-            </div>
-            <div style={{ display: "flex", alignItems: "center", marginTop: 2 }}>
-              <div style={{ width: 26, height: 2.5, background: TERRACOTTA }} />
-              <span
-                style={{
-                  fontFamily: "Manrope",
-                  fontWeight: 700,
-                  fontSize: 19,
-                  color: TERRACOTTA,
-                  margin: "0 8px",
-                }}
-              >
-                .com
-              </span>
-              <div style={{ width: 26, height: 2.5, background: TERRACOTTA }} />
-            </div>
-          </div>
+          {/* Logo rectangle officiel, version CLAIRE (la carte est sur fond clair) */}
+          {logoSrc ? (
+            // eslint-disable-next-line @next/next/no-img-element -- rendu Satori, pas next/image
+            <img
+              alt="Axion-IA.com"
+              src={logoSrc}
+              width={LARGEUR_LOGO}
+              height={HAUTEUR_LOGO}
+              style={{ alignSelf: "flex-start", width: LARGEUR_LOGO, height: HAUTEUR_LOGO }}
+            />
+          ) : null}
 
           {/* Bloc titre + trait + sous-titre, centré verticalement */}
           <div

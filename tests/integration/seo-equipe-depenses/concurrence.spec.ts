@@ -7,7 +7,6 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PrismaClient } from "../../../prisma/generated/client";
 import { reserver } from "../../../src/server/seo-pilotage/equipe/depense/reserver";
 import { solder } from "../../../src/server/seo-pilotage/equipe/depense/solder";
-import { PLAFONDS_EQUIPE } from "../../../src/server/seo-pilotage/equipe/plafonds";
 import { nouveauClient, vider } from "./aide";
 
 const LARGE = { passage: 1000, jour: 1000, semaine: 1000, mois: 1000 };
@@ -55,10 +54,10 @@ describe("concurrence sur le vrai Postgres", () => {
     }
   }, 300_000);
 
-  it("plafonds jour 30 / semaine 35 / mois 80 mélangés (valeurs réelles) ⇒ jamais plus de 30 $ le même jour", async () => {
+  it("plafonds jour 30 / semaine 35 / mois 80 mélangés (valeurs de test) ⇒ jamais plus de 30 $ le même jour", async () => {
     for (let tour = 0; tour < 10; tour++) {
       await vider(sonde);
-      await rafale(20, 10, { ...PLAFONDS_EQUIPE }, tour, "m");
+      await rafale(20, 10, { passage: 30, jour: 30, semaine: 35, mois: 80 }, tour, "m");
       expect(await sommeComptee()).toBeLessThanOrEqual(30);
     }
   }, 120_000);

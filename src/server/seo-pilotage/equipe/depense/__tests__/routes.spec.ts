@@ -36,6 +36,8 @@ const deps = (f = fauxPrisma()) => ({
     jeton: JETON,
     grille,
     maintenant: new Date("2026-12-09T10:00:00Z"),
+    // Plafonds de TEST injectés (les vrais sont des variables d'environnement, hors dépôt).
+    plafonds: { passage: 30, jour: 30, semaine: 35, mois: 80 },
   },
 });
 
@@ -73,6 +75,13 @@ describe("POST /depense — accès", () => {
 });
 
 describe("réservation", () => {
+  it("plafonds absents (variable d'environnement manquante) ⇒ 409 plafonds_absents, aucune ligne", async () => {
+    const { d, f } = deps();
+    const r = await traiterDepense(req(reserver()), { ...d, plafonds: null });
+    expect(r.status).toBe(409);
+    expect(await r.json()).toMatchObject({ ok: false, refus: "plafonds_absents" });
+    expect(f.lignes).toHaveLength(0);
+  });
   it("accorde 30 $ au premier compte, crée UNE ligne au montant maximal", async () => {
     const { d, f } = deps();
     const r = await traiterDepense(req(reserver()), d);
@@ -297,6 +306,7 @@ describe("verrou — cumuls seulement avec depense_v: 1 (L6 ne rend PAS le secou
     return {
       prisma: prisma as never,
       jeton: JETON,
+      plafonds: { passage: 30, jour: 30, semaine: 35, mois: 80 }, // valeurs de test
       maintenant: new Date("2026-12-09T10:00:00Z"),
       grille,
     };
@@ -323,6 +333,12 @@ describe("verrou — cumuls seulement avec depense_v: 1 (L6 ne rend PAS le secou
       restant_usd: 30,
     });
     expect(typeof j.cumul_mois_usd).toBe("number");
+  });
+  it("plafonds absents ⇒ cumuls rendus mais restant 0 (échec FERMÉ)", async () => {
+    const j = await (
+      await traiterVerrou(verrou({ depense_v: 1 }), { ...faux(), plafonds: null })
+    ).json();
+    expect(j).toMatchObject({ ok: true, cumul_mois_usd: 0, restant_usd: 0 });
   });
   it("depense_v: 1 et table absente ⇒ 503, le verrou n'est PAS posé", async () => {
     const f = fauxPrisma({ tableAbsente: true });

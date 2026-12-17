@@ -20518,7 +20518,7 @@ model TeamMemberDemande {
   rappelPersonneAt          DateTime? @map("rappel_personne_at") @db.Timestamptz(3)
   /// Début du tour d'Axion-IA.com inscrit au journal.
   repriseAt                 DateTime? @map("reprise_at") @db.Timestamptz(3)
-  /// `echeance` | `will` | `sans_fenetre` | `email_non_remis` (texte, pas d'énumération Postgres)
+  /// `echeance` | `will` | `sans_fenetre` | `email_non_remis` | `garde_echue` | `indisponible` | `fausse_declaration` (texte, pas d'énumération Postgres)
   repriseMotif              String?   @map("reprise_motif") @db.VarChar(20)
   /// `systeme` ou identifiant d'administrateur, jamais un nom.
   reprisePar                String?   @map("reprise_par") @db.VarChar(64)
@@ -20528,6 +20528,35 @@ model TeamMemberDemande {
   affectationAt             DateTime? @map("affectation_at") @db.Timestamptz(3)
   /// Empreinte de recherche de l'e-mail de l'entreprise (`hashEmailForLookup`), jamais l'adresse. Pseudonymisée, donc effacée (NULL) avec la personne.
   affectationEmpreinteEmail String?   @map("affectation_empreinte_email") @db.VarChar(64)
+  /// Régime figé à la réception : `garde_v3` ; null = régimes actuels. Texte, pas d'énumération Postgres.
+  regime                    String?   @db.VarChar(20)
+  /// Heure limite pour rappeler le client (régime garde).
+  gardeJusquAt              DateTime? @map("garde_jusqu_at") @db.Timestamptz(3)
+  /// Heure annoncée au client.
+  promesseClientAt          DateTime? @map("promesse_client_at") @db.Timestamptz(3)
+  /// Rappel envoyé une heure avant la limite.
+  rappelGardeEnvoyeAt       DateTime? @map("rappel_garde_envoye_at") @db.Timestamptz(3)
+  /// `joint` | `message_laisse` (le clic lui-même reste `rappelPersonneAt`).
+  rappelPersonneIssue       String?   @map("rappel_personne_issue") @db.VarChar(20)
+  secondEssaiAvantAt        DateTime? @map("second_essai_avant_at") @db.Timestamptz(3)
+  secondEssaiAt             DateTime? @map("second_essai_at") @db.Timestamptz(3)
+  /// `joint` | `pas_joint`
+  secondEssaiIssue          String?   @map("second_essai_issue") @db.VarChar(20)
+  /// Code fermé : `AAAA-MM-JJ_matin` | `AAAA-MM-JJ_apres_midi` | `peu_importe`.
+  clientCreneau             String?   @map("client_creneau") @db.VarChar(40)
+  clientCreneauAt           DateTime? @map("client_creneau_at") @db.Timestamptz(3)
+  clientTemoinEnvoyeAt      DateTime? @map("client_temoin_envoye_at") @db.Timestamptz(3)
+  clientRienRecuAt          DateTime? @map("client_rien_recu_at") @db.Timestamptz(3)
+  /// `a_verifier` | `rien_a_signaler` | `fausse_declaration`
+  verification              String?   @db.VarChar(20)
+  verificationAt            DateTime? @map("verification_at") @db.Timestamptz(3)
+  /// Identifiant d'administrateur, jamais un nom.
+  verificationPar           String?   @map("verification_par") @db.VarChar(64)
+  derogationAt              DateTime? @map("derogation_at") @db.Timestamptz(3)
+  /// Identifiant d'administrateur, jamais un nom.
+  derogationPar             String?   @map("derogation_par") @db.VarChar(64)
+  /// 15 caractères au moins (garde en code), sans nom ni coordonnée.
+  derogationMotif           String?   @map("derogation_motif")
   /// `en_cours` | `devis` | `commande` | `sans_suite` | `deja_cliente` | `doublon`
   issue                     String    @default("en_cours") @db.VarChar(20)
   issueAt                   DateTime? @map("issue_at") @db.Timestamptz(3)
@@ -20544,7 +20573,48 @@ model TeamMemberDemande {
   @@index([repriseAt])
   @@index([affectation, affectationAt])
   @@index([affectationEmpreinteEmail])
+  @@index([gardeJusquAt])
   @@map("team_member_demandes")
+}
+
+/// Interdiction de redéclarer une entreprise après une garde échue, une absence ou une fausse déclaration (60 jours, puis 6 mois). Sans clé étrangère.
+/// rgpd: technique — blocage d'un apporteur sur une entreprise (SIREN ou empreinte d'e-mail, motif fermé, dates, identifiant d'administrateur) ; aucun nom, aucune coordonnée, aucun texte libre de la personne
+model ApporteurBlocageDeclaration {
+  id             String    @id @default(uuid()) @db.Uuid
+  apporteurId    String    @map("apporteur_id") @db.Uuid
+  siren          String?   @db.Char(9)
+  /// `hashEmailForLookup` quand le SIREN manque, jamais l'adresse.
+  empreinteEmail String?   @map("empreinte_email") @db.VarChar(64)
+  demandeId      String    @unique @map("demande_id") @db.Uuid
+  /// `sans_clic` | `indisponible` | `fausse_declaration` (liste tenue par le code)
+  motif          String    @db.VarChar(30)
+  debutAt        DateTime  @map("debut_at") @db.Timestamptz(3)
+  finAt          DateTime  @map("fin_at") @db.Timestamptz(3)
+  sixMoisAt      DateTime? @map("six_mois_at") @db.Timestamptz(3)
+  leveAt         DateTime? @map("leve_at") @db.Timestamptz(3)
+  /// Identifiant d'administrateur, jamais un nom.
+  levePar        String?   @map("leve_par") @db.VarChar(64)
+  leveMotif      String?   @map("leve_motif")
+  creeAt         DateTime  @default(now()) @map("cree_at") @db.Timestamptz(3)
+
+  @@index([apporteurId, siren])
+  @@index([apporteurId, empreinteEmail])
+  @@index([finAt])
+  @@map("apporteur_blocages_declaration")
+}
+
+/// Jours d'absence d'un apporteur (jours de Paris, bornes comprises). Sans clé étrangère.
+/// rgpd: dossier-client — période d'absence d'un apporteur (dates seulement) ; aucun motif ni texte libre
+model ApporteurIndisponibilite {
+  id          String    @id @default(uuid()) @db.Uuid
+  apporteurId String    @map("apporteur_id") @db.Uuid
+  debutJour   DateTime  @map("debut_jour") @db.Date
+  finJour     DateTime  @map("fin_jour") @db.Date
+  creeAt      DateTime  @default(now()) @map("cree_at") @db.Timestamptz(3)
+  annuleeAt   DateTime? @map("annulee_at") @db.Timestamptz(3)
+
+  @@index([apporteurId, finJour])
+  @@map("apporteur_indisponibilites")
 }
 
 /// Réglage d'information d'une page. Aucune ligne = « active ». Sans clé étrangère.

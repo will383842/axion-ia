@@ -3,7 +3,7 @@
  * Unités : cumuls et montants accordés en DIX-MILLIÈMES de dollar ENTIERS (convention de
  * `lecture-unique/depenses.ts`) ; les dollars ne servent qu'aux entrées/sorties de l'API.
  */
-import { MINIMUM_UTILE_USD, PLAFONDS_EQUIPE, type PlafondsEquipe } from "../plafonds";
+import { MINIMUM_UTILE_USD, plafondsEquipe, type PlafondsEquipe } from "../plafonds";
 
 export const DM = 10_000;
 const CENT_DM = 100;
@@ -20,6 +20,7 @@ export interface Cumuls {
 
 export type CodeRefus =
   | "entree_invalide"
+  | "plafonds_absents"
   | "cle_deja_utilisee"
   | "budget_insuffisant"
   | "plafond_passage"
@@ -35,12 +36,14 @@ const entierPositifOuNul = (n: unknown): n is number =>
  * Accordé = min(demande, plafond_passage − passage, plafond_jour − jour, plafond_semaine − semaine,
  * plafond_mois − mois), arrondi au CENT INFÉRIEUR ; refus si < minimum utile (6 $). Le refus porte le
  * code du plafond qui limite ; `budget_insuffisant` si c'est la demande elle-même qui est trop petite.
+ * Plafonds absents (variable d'environnement manquante) : refus `plafonds_absents` (échec FERMÉ).
  */
 export function accorder(
   cumuls: Cumuls,
   demandeUsd: unknown,
-  plafonds: PlafondsEquipe = PLAFONDS_EQUIPE,
+  plafonds: PlafondsEquipe | null = plafondsEquipe(),
 ): Decision {
+  if (!plafonds) return { refus: "plafonds_absents" };
   if (
     typeof demandeUsd !== "number" ||
     !Number.isFinite(demandeUsd) ||

@@ -39,7 +39,7 @@ export function jsonLdCartographie() {
     areasServed: [{ type: "Country", name: "France" }],
     availableChannels: [{ name: "Dans les locaux du client, partout en France" }],
     providerId: ORGANIZATION_ID,
-    audience: { audienceType: "PME et TPE", minEmployees: 2, maxEmployees: 250 },
+    audience: { audienceType: "Entreprises, associations et collectivités" },
     mainEntityOfPageId: CARTOGRAPHIE_WEBPAGE_ID,
   });
 

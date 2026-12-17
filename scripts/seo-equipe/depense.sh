@@ -23,7 +23,7 @@ echo "::add-mask::$SEO_EQUIPE_JETON"
 appeler() { # $1 = fichier du corps JSON ; écrit la réponse dans $TMP/rep.json, rend le code HTTP
   local code
   code="$(printf 'header = "Authorization: Bearer %s"\n' "$SEO_EQUIPE_JETON" |
-    curl -sS -o "$TMP/rep.json" -w '%{http_code}' --max-time 30 -K - \
+    curl -q -sS -o "$TMP/rep.json" -w '%{http_code}' --max-time 30 -K - \
       -H "content-type: application/json" --data-binary "@$1" "$URL" 2>/dev/null)" || code=000
   echo "$code"
 }

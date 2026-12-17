@@ -12,7 +12,13 @@ import { enDollars, type Cumuls, type Grille } from "./depense/decider";
 import { grilleAnthropic } from "./depense/grille";
 import { reserver } from "./depense/reserver";
 import { solder } from "./depense/solder";
-import { COMPTES_DEPENSE, MARGE_TOUR_USD, MODES_DEPENSE, PLAFONDS_EQUIPE } from "./plafonds";
+import {
+  COMPTES_DEPENSE,
+  MARGE_TOUR_USD,
+  MODES_DEPENSE,
+  plafondsEquipe,
+  type PlafondsEquipe,
+} from "./plafonds";
 import { resumerDossier } from "./dossier-resume";
 import { jetonAttendu, jetonValide } from "./jeton";
 import { enregistrerRapport, estModeEquipe } from "./rapport";
@@ -25,6 +31,8 @@ export interface DepsRoute {
   /** Tests : horloge et grille de prix injectées (défaut : maintenant, grille d'anthropic.ts). */
   maintenant?: Date | undefined;
   grille?: Grille | undefined;
+  /** Tests : plafonds injectés (défaut : variables d'environnement ; `null` = absents, refus). */
+  plafonds?: PlafondsEquipe | null | undefined;
 }
 
 const SANS_CACHE = { "Cache-Control": "no-store" };
@@ -92,14 +100,18 @@ export async function traiterVerrou(req: Request, d: DepsRoute): Promise<NextRes
   });
   if (!r.ok) return json({ ok: false, message: r.message }, 409);
   if (!cumuls) return json({ ok: true, etat: r.etat });
-  const restant = Math.max(
-    0,
-    Math.min(
-      PLAFONDS_EQUIPE.jour - enDollars(cumuls.jour),
-      PLAFONDS_EQUIPE.semaine - enDollars(cumuls.semaine),
-      PLAFONDS_EQUIPE.mois - enDollars(cumuls.mois),
-    ),
-  );
+  const pf = d.plafonds === undefined ? plafondsEquipe() : d.plafonds;
+  // Plafonds absents : rien de restant (échec fermé ; la réservation refusera de toute façon).
+  const restant = pf
+    ? Math.max(
+        0,
+        Math.min(
+          pf.jour - enDollars(cumuls.jour),
+          pf.semaine - enDollars(cumuls.semaine),
+          pf.mois - enDollars(cumuls.mois),
+        ),
+      )
+    : 0;
   return json({
     ok: true,
     etat: r.etat,
@@ -155,6 +167,7 @@ export async function traiterDepense(req: Request, d: DepsRoute): Promise<NextRe
         demandeUsd: demande,
         runId: texteBorne(b["run_id"], 40),
         ...(d.maintenant ? { maintenant: d.maintenant } : {}),
+        ...(d.plafonds !== undefined ? { plafonds: d.plafonds } : {}),
       });
       // L7 : le budget du CLI (`--max-budget-usd`) est calculé ICI, accordé − marge d'un tour, pour que
       // le workflow public ne porte aucun montant de plus. `null` pour le forfait (aucun CLI payé).

@@ -8,22 +8,21 @@ import { parcourir, textesDeArbre } from "../contraste";
 
 import { arbresDeToutes } from "./aide";
 
-const lire = (v: VarianteLogo) =>
-  readFileSync(join(process.cwd(), "public", "images", FICHIERS_LOGO[v]));
+const lire = (v: VarianteLogo) => readFileSync(join(process.cwd(), "public", FICHIERS_LOGO[v]));
 
 describe("logo officiel : embarqué tel quel, jamais redessiné", () => {
-  it.each(["couleur", "blanc"] as const)(
-    "sha256 du SVG embarqué (%s) = fichier officiel",
+  it.each(["clair", "sombre"] as const)(
+    "sha256 du PNG rectangle embarqué (%s) = fichier officiel",
     async (v) => {
       expect(sha256(lire(v))).toBe(LOGO_SHA256[v]);
       const uri = await chargerLogo(v);
-      expect(uri.startsWith("data:image/svg+xml;base64,")).toBe(true);
+      expect(uri.startsWith("data:image/png;base64,")).toBe(true);
       expect(sha256(Buffer.from(uri.split(",")[1]!, "base64"))).toBe(LOGO_SHA256[v]);
     },
   );
 
-  it("chaque image : un seul logo, le SVG officiel, à la même place (haut gauche)", async () => {
-    const officiel = await chargerLogo("couleur");
+  it("chaque image : un seul logo, le PNG rectangle officiel, à la même place (haut gauche)", async () => {
+    const officiel = await chargerLogo("sombre");
     const places = new Set<string>();
     for (const r of await arbresDeToutes()) {
       const logos: Array<{ style: Record<string, unknown>; enfants: unknown }> = [];

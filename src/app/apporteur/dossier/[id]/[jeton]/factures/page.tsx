@@ -13,6 +13,7 @@ import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { lireEspaceCommissions } from "@/features/apporteurs-reseau/espace-commissions";
 import { mesCommissionsActive } from "@/features/apporteurs-reseau/interrupteur-mes-commissions";
@@ -21,6 +22,7 @@ import { relevesDeLEspace } from "@/features/apporteurs-reseau/releve-mensuel/es
 
 import { Coquille, EcranEtat } from "../Coquille";
 import { TEXTES } from "../textes";
+import { VueFacturesV10 } from "../_v10/VueFacturesV10";
 import { VueFactures } from "../_vues/VueFactures";
 
 export const dynamic = "force-dynamic";
@@ -59,6 +61,15 @@ export default async function FacturesPage({
   );
   const releves = await relevesDeLEspace(dossier.id);
 
+  if (espaceV10Pour(dossier.id))
+    return (
+      <VueFacturesV10
+        dossier={dossier}
+        contexte={{ mode: "apporteur", id: dossier.id, jeton, base }}
+        vue={vue}
+        releves={releves}
+      />
+    );
   return (
     <VueFactures
       dossier={dossier}

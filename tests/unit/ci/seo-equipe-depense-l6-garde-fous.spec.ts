@@ -16,7 +16,11 @@ describe("L6 — garde-fous", () => {
     const y = lire(".github", "workflows", "seo-equipe-api.yml");
     expect(y).toMatch(/\\"depense_v\\":1/);
     expect(y).toContain("depense.sh reserver");
-    expect(y).toContain('DEPENSE_SH="$(cat scripts/seo-equipe/depense.sh)"');
+    expect(y).toContain("depense.sh solder");
+    // Après l'agent, le script d'argent n'est exécuté que sous empreinte (étape Solder).
+    expect(y).toContain(
+      'DEPENSE_SH="$(charger scripts/seo-equipe/depense.sh "$EMPREINTE_DEPENSE")"',
+    );
     expect(lire("scripts", "seo-equipe", "depense.sh")).toContain("/api/admin/seo-equipe/depense");
   });
   it("la route /depense : nodejs, force-dynamic, déléguée à traiterDepense (jeton porteur)", () => {

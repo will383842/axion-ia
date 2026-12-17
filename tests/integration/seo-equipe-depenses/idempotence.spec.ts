@@ -24,6 +24,7 @@ describe("idempotence sur le vrai Postgres", () => {
           compte: "A",
           demandeUsd: 30,
           runId: "777",
+          plafonds: { passage: 30, jour: 30, semaine: 35, mois: 80 }, // valeurs de test
         }),
       ),
     );

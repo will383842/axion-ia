@@ -200,3 +200,17 @@ describe("relectureExigeeParOrigine (plan 365, § 8.3)", () => {
     }
   });
 });
+
+describe("B3 — plan 365 en publication automatique : pas bridé à 3", () => {
+  it("drapeau éteint : bride à 3 inchangée", () => {
+    expect(plafondGenerationEffectif({ maxPerDay: 20 }, {})).toBe(ARTICLES_MAX_JOUR_DEFAUT);
+    expect(plafondGenerationEffectif({ maxPerDay: 20 }, {}, false)).toBe(ARTICLES_MAX_JOUR_DEFAUT);
+  });
+  it("drapeau allumé : le plafond du jour (20) s'applique, sans relever un plafond plus bas", () => {
+    expect(plafondGenerationEffectif({ maxPerDay: 20 }, {}, true)).toBe(20);
+    expect(plafondGenerationEffectif({ maxPerDay: 2 }, {}, true)).toBe(2);
+  });
+  it("les actualités restent bridées", () => {
+    expect(plafondActualitesEffectif(10, {})).toBe(ARTICLES_MAX_JOUR_DEFAUT - 1);
+  });
+});

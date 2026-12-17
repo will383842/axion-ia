@@ -1,16 +1,25 @@
 # Équipe SEO/GEO — MODE SECOURS payé par les crédits de l'API Claude (lot 14, plan C.3/C.4/C.6).
-# Calqué sur claude-credit-api.yml : CLI lancée directement, bac à sable, consigne lue dans un fichier,
-# aucun texte de réponse dans le journal, aucun artefact. Le runner ne peut pas ouvrir de PR (GITHUB_TOKEN) :
-# il pousse des branches seo-equipe/<semaine>-<chantier> et écrit le corps dans .pr/<branche>.md.
+# Calqué sur claude-credit-api.yml : CLI lancée directement, consigne lue dans un fichier,
+# aucun texte de réponse dans le journal, aucun artefact. Le job est en lecture seule (contents: read) et
+# l'agent n'a aucun jeton : il ne pousse rien. Il fait des commits locaux sur des branches
+# seo-equipe/<semaine>-<chantier> et écrit le corps de PR dans .pr/<branche>.md.
+# TANT QUE P-AUTONOMIE-3 (poussée contrôlée) N'EST PAS FUSIONNÉ, le secours ne livre QUE le rapport : ses
+# branches et corps de PR sont effacés avec sa copie du dépôt (agent-confine.sh nettoyer). Ne pas allumer
+# SEO_EQUIPE_SECOURS en attendant un travail de code : un passage dépense des crédits sans laisser de branche.
 #
 # ÉTEINT PAR DÉFAUT : le créneau du mardi saute tant que la variable de dépôt SEO_EQUIPE_SECOURS n'est pas
 # exactement « true ». Il saute aussi si le verrou de la semaine est déjà pris (la routine du lundi a passé).
+# Comptes : seuls ceux de vars.COMPTES_ROBOT_AUTORISES sont essayés (défaut « A » ; variable non créée).
 # Secrets : ANTHROPIC_API_KEY_COMPTE_A, _B, _C (optionnel), SEO_EQUIPE_JETON, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
+# CONFINEMENT : l'agent `claude -p` tourne sous l'utilisateur dédié agent-seo (scripts/seo-equipe/agent-confine.sh),
+# sans sudo, docker, adm, lxd, cron ni at, avec sa propre copie du dépôt. Le job « confinement » le prouve à chaque
+# PR qui touche ce workflow ou ce dossier, sans aucun secret.
 # DÉPÔT PUBLIC : aucune clé en argument, jamais de mode debug, aucun artefact, aucune réponse du modèle journalisée.
-# L7 (V4-1b) : chaque compte RÉSERVE sa dépense côté serveur (table de L6, plafonds passage/jour/semaine/mois
-# tenus sous verrou) AVANT de lancer le CLI, qui reçoit `--max-budget-usd` = budget rendu par la réservation ;
-# il SOLDE juste après, et une étape `if: always()` solde au maximum toute réservation restée ouverte (runner
-# tué, délai dépassé). Script : scripts/seo-equipe/depense.sh.
+# L7 (V4-1b) : la dépense est RÉSERVÉE côté serveur (table de L6, plafonds passage/jour/semaine/mois tenus sous
+# verrou) par l'étape « Réserver », AVANT le passage : une réservation par compte autorisé, budgets écrits dans un
+# fichier de RUNNER_TEMP. Le passage les lit SANS jeton (il n'en reçoit aucun) et ne lance jamais un compte sans
+# budget réservé. L'étape « Solder », APRÈS, solde chaque réservation au coût lu par le runner (compte lancé), à zéro
+# (compte jamais lancé) ou au maximum (rien de lisible). Script : scripts/seo-equipe/depense.sh.
 
 name: Équipe SEO (secours crédits API)
 
@@ -18,20 +27,28 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "17 7 * * 2" # mardi, 24 h après la routine du lundi
+  pull_request:
+    paths:
+      - ".github/workflows/seo-equipe-api.yml"
+      - "scripts/seo-equipe/**"
 
 permissions:
   contents: read
 
 concurrency:
-  group: seo-equipe-api
-  cancel-in-progress: false
+  # Une PR n'entre jamais dans la file du secours (un passage en attente ne doit pas être remplacé par elle).
+  group: ${{ github.event_name == 'pull_request' && format('seo-equipe-api-pr-{0}', github.event.pull_request.number) || 'seo-equipe-api' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   NODE_VERSION: "24"
   PNPM_VERSION: 10.33.4
   SITE_URL: https://axion-ia.com
-  PLAFOND_PASSAGE_USD: "30" # plafond dur par passage (lu dans total_cost_usd)
-  PLAFOND_MENSUEL_USD: "80" # plafond du mois (cumul tenu côté serveur par le verrou)
+  # Plafonds : SECRETS de dépôt (SEO_EQUIPE_PLAFOND_PASSAGE_USD, SEO_EQUIPE_PLAFOND_MENSUEL_USD), lus seulement
+  # dans les étapes qui en ont besoin (jamais ici : GitHub affiche en clair les env: évalués d'une variable).
+  # Aucun montant dans ce fichier public, aucun défaut. Secret absent ou non numérique : le secours s'arrête
+  # sans dépense (fermé par défaut). Le coût du passage voyage par un fichier de $RUNNER_TEMP, jamais par
+  # outputs ni env.
   TOURS_CHEF: "60"
   TOURS_SPECIALISTE: "80"
   TOURS_RELECTEUR: "40"
@@ -43,15 +60,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     permissions:
-      contents: write
+      contents: read # l'agent ne tient aucun jeton d'écriture (poussée contrôlée : P-autonomie-3)
     steps:
       - name: Jeton de l'équipe présent ?
         id: jeton
         env:
           SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}
+          PLAFOND_PASSAGE_USD: ${{ secrets.SEO_EQUIPE_PLAFOND_PASSAGE_USD }}
+          PLAFOND_MENSUEL_USD: ${{ secrets.SEO_EQUIPE_PLAFOND_MENSUEL_USD }}
         run: |
           if [ -z "$SEO_EQUIPE_JETON" ]; then
             echo "::notice::Secret SEO_EQUIPE_JETON absent : le secours s'arrête proprement (aucune dépense). Créer le secret le jour de l'allumage."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          elif ! { [[ "$PLAFOND_PASSAGE_USD" =~ ^[0-9]+(\.[0-9]+)?$ && "$PLAFOND_MENSUEL_USD" =~ ^[0-9]+(\.[0-9]+)?$ ]] \
+            && awk -v a="$PLAFOND_PASSAGE_USD" -v b="$PLAFOND_MENSUEL_USD" 'BEGIN { exit !(a + 0 > 0 && b + 0 > 0) }'; }; then
+            echo "::warning::Plafonds absents, nuls ou invalides (secrets SEO_EQUIPE_PLAFOND_PASSAGE_USD, SEO_EQUIPE_PLAFOND_MENSUEL_USD) : le secours s'arrête proprement (aucune dépense)."
             echo "present=false" >> "$GITHUB_OUTPUT"
           else
             echo "present=true" >> "$GITHUB_OUTPUT"
@@ -61,10 +84,11 @@ jobs:
         if: steps.jeton.outputs.present == 'true'
         with:
           fetch-depth: 0
+          persist-credentials: false
 
-      # Le CLI écrit dans la copie de travail : après lui, `scripts/seo-equipe/*.sh` n'est plus digne de
-      # confiance (un script réécrit inventerait une réservation, ou recevrait le jeton). Empreinte prise
-      # ICI, avant tout CLI ; les sorties d'une étape finie ne sont plus modifiables par le passage.
+      # Scripts d'argent sous EMPREINTE, prise avant tout CLI : l'étape « Solder » (avec jeton, après l'agent)
+      # n'exécute depense.sh et verifier-cles.sh que s'ils la portent encore (défense en profondeur : l'agent
+      # travaille dans sa propre copie du dépôt et le confinement lui interdit d'écrire chez le runner).
       - name: Empreinte des scripts d'argent (avant tout CLI)
         id: empreintes
         if: steps.jeton.outputs.present == 'true'
@@ -78,12 +102,13 @@ jobs:
         if: steps.jeton.outputs.present == 'true'
         env:
           SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}
+          PLAFOND_MENSUEL_USD: ${{ secrets.SEO_EQUIPE_PLAFOND_MENSUEL_USD }}
         run: |
           echo "::add-mask::$SEO_EQUIPE_JETON"
           semaine="$(date -u +%G-S%V)"
           echo "semaine=$semaine" >> "$GITHUB_OUTPUT"
           code="$(printf 'header = "Authorization: Bearer %s"\n' "$SEO_EQUIPE_JETON" |
-            curl -sS -o "$RUNNER_TEMP/verrou.json" -w '%{http_code}' --max-time 30 -K - \
+            curl -q -sS -o "$RUNNER_TEMP/verrou.json" -w '%{http_code}' --max-time 30 -K - \
               -H "content-type: application/json" \
               --data "{\"semaine\":\"$semaine\",\"mode\":\"secours\",\"etat\":\"pris\",\"depense_v\":1,\"run_id\":\"$GITHUB_RUN_ID\"}" \
               "$SITE_URL/api/admin/seo-equipe/verrou" 2>/dev/null)" || code=000
@@ -95,17 +120,20 @@ jobs:
                 # L7 : le serveur (L6) rend le cumul pour `depense_v: 1`. Absent = L6 pas en ligne : échec FERMÉ.
                 echo "::error::Verrou : la réponse n'a pas de cumul_mois_usd numérique, le plafond mensuel ne peut pas être vérifié. Aucune dépense."
                 printf 'header = "Authorization: Bearer %s"\n' "$SEO_EQUIPE_JETON" |
-                  curl -sS -o /dev/null --max-time 30 -K - -H "content-type: application/json" \
+                  curl -q -sS -o /dev/null --max-time 30 -K - -H "content-type: application/json" \
                     --data "{\"semaine\":\"$semaine\",\"mode\":\"secours\",\"etat\":\"echoue\"}" \
                     "$SITE_URL/api/admin/seo-equipe/verrou" || true
                 rm -f "$RUNNER_TEMP/verrou.json"
                 exit 1
               fi
-              if awk -v c="$cumul" -v m="$PLAFOND_MENSUEL_USD" 'BEGIN{exit !(c>=m)}'; then
+              # Reste du mois = plafond mensuel − cumul (fichier, jamais en sortie) ; <= 0 : le créneau saute.
+              awk -v c="$cumul" -v m="$PLAFOND_MENSUEL_USD" 'BEGIN{printf "%.4f", m-c}' > "$RUNNER_TEMP/reste-mois"
+              if awk -v r="$(cat "$RUNNER_TEMP/reste-mois")" 'BEGIN{exit !(r<=0)}'; then
                 echo "::warning::Plafond mensuel atteint : le créneau saute."
                 echo "plafond_mois=true" >> "$GITHUB_OUTPUT"
+                rm -f "$RUNNER_TEMP/reste-mois"
               else
-                echo "Verrou pris pour la semaine $semaine (cumul du mois sous le plafond)."
+                echo "Verrou pris pour la semaine $semaine."
               fi ;;
             409)
               if jq -e '(.message // "") | test("déjà prise")' "$RUNNER_TEMP/verrou.json" >/dev/null 2>&1; then
@@ -133,15 +161,44 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          bash scripts/seo-equipe/verifier-cles.sh alerte "🔧 Technique : plafond mensuel de $PLAFOND_MENSUEL_USD \$ atteint, secours SEO sauté."
+          bash scripts/seo-equipe/verifier-cles.sh alerte "🔧 Technique : plafond mensuel atteint, secours SEO sauté."
 
-      - name: Tester les clés API avant toute dépense (A, puis B, puis C)
-        id: cles
+      # P-autonomie-1 : le dossier résumé est lu PAR LE WORKFLOW (jeton ici, jamais chez l'agent), écrit dans
+      # un fichier hors dépôt en lecture propriétaire seule, jamais affiché, jamais en artefact. Il passe AVANT
+      # le test des clés (qui fait des appels payants) : dossier illisible = aucune dépense du tout.
+      - name: Télécharger le dossier résumé
+        id: dossier
         if: steps.verrou.outputs.pris == 'true' && steps.verrou.outputs.plafond_mois != 'true'
         env:
-          ANTHROPIC_API_KEY_COMPTE_A: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_A }}
-          ANTHROPIC_API_KEY_COMPTE_B: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_B }}
-          ANTHROPIC_API_KEY_COMPTE_C: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_C }}
+          SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}
+          SEMAINE: ${{ steps.verrou.outputs.semaine }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          echo "::add-mask::$SEO_EQUIPE_JETON"
+          f="$RUNNER_TEMP/dossier-resume.json"
+          code="$(printf 'header = "Authorization: Bearer %s"\n' "$SEO_EQUIPE_JETON" |
+            curl -q -sS -o "$f" -w '%{http_code}' --max-time 60 -K - \
+              "$SITE_URL/api/admin/seo-equipe/dossier?semaine=$SEMAINE&format=resume" 2>/dev/null)" || code=000
+          if [ "$code" != "200" ] || ! jq -e 'type == "object"' "$f" >/dev/null 2>&1; then
+            rm -f "$f"
+            echo "::error::Dossier résumé illisible (HTTP $code) : passage annulé, aucune dépense, verrou libéré."
+            bash scripts/seo-equipe/verifier-cles.sh alerte "🔧 Technique : dossier SEO illisible (HTTP $code), secours annulé sans dépense."
+            exit 1
+          fi
+          chmod 600 "$f"
+          echo "Dossier lu : oui."
+
+      - name: Tester les clés API autorisées avant toute dépense (ordre de la liste)
+        id: cles
+        if: steps.verrou.outputs.pris == 'true' && steps.verrou.outputs.plafond_mois != 'true' && steps.dossier.outcome == 'success'
+        env:
+          # Pré-filtre grossier seulement : verifier-cles.sh relit AUTORISES strictement (A, B, C exacts)
+          # et n'ouvre que ces comptes ; c'est SA sortie `restants` qui décide ce que le passage reçoit.
+          ANTHROPIC_API_KEY_COMPTE_A: ${{ (contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'A') || !(contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'B') || contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'C'))) && secrets.ANTHROPIC_API_KEY_COMPTE_A || '' }}
+          ANTHROPIC_API_KEY_COMPTE_B: ${{ contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'B') && secrets.ANTHROPIC_API_KEY_COMPTE_B || '' }}
+          ANTHROPIC_API_KEY_COMPTE_C: ${{ contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'C') && secrets.ANTHROPIC_API_KEY_COMPTE_C || '' }}
+          AUTORISES: ${{ vars.COMPTES_ROBOT_AUTORISES || 'A' }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: bash scripts/seo-equipe/verifier-cles.sh
@@ -156,7 +213,7 @@ jobs:
         run: |
           echo "::add-mask::$SEO_EQUIPE_JETON"
           printf 'header = "Authorization: Bearer %s"\n' "$SEO_EQUIPE_JETON" |
-            curl -sS -o /dev/null --max-time 30 -K - -H "content-type: application/json" \
+            curl -q -sS -o /dev/null --max-time 30 -K - -H "content-type: application/json" \
               --data "{\"semaine\":\"$SEMAINE\",\"mode\":\"secours\",\"etat\":\"echoue\",\"cout_usd\":0}" \
               "$SITE_URL/api/admin/seo-equipe/verrou" || true
           echo "::error::Toutes les clés API sont vides : aucune dépense, la routine forfait Max reprend."
@@ -173,7 +230,7 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
 
-      - name: Installer les dépendances (hors bac à sable)
+      - name: Installer les dépendances
         if: steps.cles.outputs.etat == 'ok'
         env:
           SKIP_ENV_VALIDATION: "true"
@@ -181,7 +238,7 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm prisma:generate
 
-      - name: Installer Claude Code, le bac à sable et l'identité git
+      - name: Installer Claude Code, pnpm global, bubblewrap et l'identité git
         if: steps.cles.outputs.etat == 'ok'
         run: |
           sudo apt-get update -qq >/dev/null 2>&1 || true
@@ -189,117 +246,257 @@ jobs:
           command -v socat >/dev/null || { echo "socat manquant"; exit 1; }
           command -v bwrap >/dev/null || { echo "bubblewrap manquant"; exit 1; }
           sudo sysctl -q -w kernel.apparmor_restrict_unprivileged_userns=0 >/dev/null 2>&1 || true
-          npm i -g --no-audit --no-fund @anthropic-ai/claude-code >/dev/null 2>&1
+          # pnpm global aussi : l'agent (autre utilisateur) ne voit pas le pnpm du runner, rangé dans son HOME.
+          npm i -g --no-audit --no-fund @anthropic-ai/claude-code "pnpm@${PNPM_VERSION}" >/dev/null 2>&1
           claude --version >/dev/null
+          pnpm --version >/dev/null
           git config user.name "robot-seo-equipe"
           git config user.email "robot-seo-equipe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}@users.noreply.github.com"
 
-      # La consigne est un fichier VERSIONNÉ du dépôt (lot 13) : le texte ne passe jamais par `env:`
-      # ni par une expression, donc jamais en clair dans le journal public.
-      - name: Passage de l'équipe (bascule A, B, C si le crédit s'épuise)
-        id: passage
+      # L7 : RÉSERVER avant le passage, ici et nulle part ailleurs (le jeton n'entre jamais dans l'étape Passage).
+      # Une réservation par compte autorisé, demande = plafond du passage partagé entre eux (le serveur tient le
+      # plafond par passage sur la SOMME des réservations du run). Sorties : $RUNNER_TEMP/budgets (« X budget »,
+      # lu par le Passage) et $RUNNER_TEMP/reservations-ouvertes (« X id », lu par Solder). Aucun montant au journal.
+      - name: Réserver la dépense (une réservation par compte autorisé)
+        id: reserver
         if: steps.cles.outputs.etat == 'ok'
         env:
-          ANTHROPIC_API_KEY_COMPTE_A: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_A }}
-          ANTHROPIC_API_KEY_COMPTE_B: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_B }}
-          ANTHROPIC_API_KEY_COMPTE_C: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_C }}
           SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}
+          PLAFOND_PASSAGE_USD: ${{ secrets.SEO_EQUIPE_PLAFOND_PASSAGE_USD }}
           COMPTES: ${{ steps.cles.outputs.restants }}
           SEMAINE: ${{ steps.verrou.outputs.semaine }}
           MODE: secours
           RUN_ID: ${{ github.run_id }}
           RUN_ATTEMPT: ${{ github.run_attempt }}
-          EMPREINTE_DEPENSE: ${{ steps.empreintes.outputs.depense }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
         run: |
-          for X in A B C; do v="ANTHROPIC_API_KEY_COMPTE_$X"; [ -n "${!v}" ] && echo "::add-mask::${!v}"; done
           echo "::add-mask::$SEO_EQUIPE_JETON"
-          test -f docs/equipe-seo-geo/CONSIGNE.md || { echo "::error::docs/equipe-seo-geo/CONSIGNE.md absent (lot 13 pas fusionné)."; exit 1; }
-          # Script d'argent chargé EN MÉMOIRE avant le premier CLI, contre l'empreinte : la réservation du
-          # compte suivant ne lit jamais un fichier que le CLI précédent a pu réécrire.
-          DEPENSE_SH="$(cat scripts/seo-equipe/depense.sh)"
-          [ -n "$EMPREINTE_DEPENSE" ] && [ "$(printf '%s\n' "$DEPENSE_SH" | sha256sum | cut -d' ' -f1)" = "$EMPREINTE_DEPENSE" ] ||
-            { echo "::error::scripts/seo-equipe/depense.sh ne correspond pas à son empreinte : aucune dépense."; exit 1; }
-          # Réservations ouvertes : une ligne par id, retirée au solde. L'étape `if: always()` suivante
-          # solde au maximum ce qui reste (runner tué pendant le CLI).
-          ouvertes="$RUNNER_TEMP/reservations-ouvertes"; : > "$ouvertes"
-          depense=0; reussi=non; depassement=non
-          for X in $COMPTES; do
-            v="ANTHROPIC_API_KEY_COMPTE_$X"
-            # 1. RÉSERVER : aucun CLI sans réservation accordée (plafonds tenus par le serveur).
+          budgets="$RUNNER_TEMP/budgets"; ouvertes="$RUNNER_TEMP/reservations-ouvertes"
+          : > "$budgets"; : > "$ouvertes"; chmod 600 "$budgets" "$ouvertes"
+          liste=($COMPTES); nb=${#liste[@]}
+          [ "$nb" -gt 0 ] || { echo "::error::Aucun compte à réserver : aucune dépense."; exit 1; }
+          demande="$(awk -v p="$PLAFOND_PASSAGE_USD" -v n="$nb" 'BEGIN{printf "%.2f", int(p*100/n)/100}')"
+          for X in "${liste[@]}"; do
+            [[ "$X" =~ ^[ABC]$ ]] || { echo "::error::Compte invalide : aucune dépense."; exit 1; }
             # `bash -e` du runner : le code de sortie se capture par `|| rc=$?`, jamais par `rc=$?` seul.
             rc=0
-            DEMANDE_USD="$PLAFOND_PASSAGE_USD" bash -c "$DEPENSE_SH" depense.sh reserver "$X" > "$RUNNER_TEMP/resa.txt" || rc=$?
+            DEMANDE_USD="$demande" bash scripts/seo-equipe/depense.sh reserver "$X" > "$RUNNER_TEMP/resa.txt" || rc=$?
             if [ "$rc" = "2" ]; then
-              echo "::warning::Réservation refusée pour le compte $X ($(sed -n 's/^refus=//p' "$RUNNER_TEMP/resa.txt")) : plus de dépense possible dans ce passage."
-              break
+              echo "::warning::Réservation refusée pour le compte $X ($(sed -n 's/^refus=//p' "$RUNNER_TEMP/resa.txt")) : il ne sera pas lancé."
+              continue
             fi
-            [ "$rc" = "0" ] || { cat "$RUNNER_TEMP/resa.txt"; echo "::error::Réservation impossible (compte $X) : aucune dépense."; exit 1; }
+            [ "$rc" = "0" ] || { grep '^::' "$RUNNER_TEMP/resa.txt" || true; rm -f "$RUNNER_TEMP/resa.txt"; echo "::error::Réservation impossible (compte $X) : aucune dépense."; exit 1; }
             id="$(sed -n 's/^id=//p' "$RUNNER_TEMP/resa.txt")"
-            accorde="$(sed -n 's/^accorde=//p' "$RUNNER_TEMP/resa.txt")"
             budget="$(sed -n 's/^budget=//p' "$RUNNER_TEMP/resa.txt")"
-            echo "$id" >> "$ouvertes"
-            f="$RUNNER_TEMP/execution-$X.json"
-            # Aucun montant au journal public : le budget reste entre le serveur et le CLI.
-            echo "Passage sur le compte $X (budget réservé côté serveur)."
-            # 2. DÉPENSER, dans le budget de la réservation (jamais le plafond brut).
-            ANTHROPIC_API_KEY="${!v}" env -u ANTHROPIC_API_KEY_COMPTE_A -u ANTHROPIC_API_KEY_COMPTE_B -u ANTHROPIC_API_KEY_COMPTE_C -u SEO_EQUIPE_JETON -u GITHUB_ENV -u GITHUB_STEP_SUMMARY -u GITHUB_PATH -u GITHUB_OUTPUT \
-              timeout 6000 claude -p "Ta consigne est dans le fichier docs/equipe-seo-geo/CONSIGNE.md (garde-fous : docs/equipe-seo-geo/GARDE-FOUS.md). Lis-la et exécute-la en mode secours. Tu ne peux pas ouvrir de PR : pousse des branches seo-equipe/<semaine>-<chantier> et écris chaque corps de PR dans .pr/<branche>.md. Reprends les branches seo-equipe/<semaine>-* déjà poussées cette semaine (un autre compte a pu commencer) au lieu de les refaire ou de les écraser. Arrête-toi proprement à 80 % du budget. Les dépendances sont DÉJÀ installées : ne relance pas pnpm install." \
-              --model claude-opus-5-5 --max-turns "$TOURS_CHEF" --max-budget-usd "$budget" \
-              --allowedTools Bash,Read,Edit,Write,Glob,Grep,Agent,TodoWrite \
-              --output-format json > "$RUNNER_TEMP/brut.json" 2> "$RUNNER_TEMP/err.txt" || true
-            jq -s '.' "$RUNNER_TEMP/brut.json" > "$f" 2>/dev/null || echo '[]' > "$f"
-            rm -f "$RUNNER_TEMP/brut.json"
-            # 3. SOLDER tout de suite : sans ligne `result` (CLI tué), la réservation est comptée entière.
-            if bash -c "$DEPENSE_SH" depense.sh solder "$id" "$f" > "$RUNNER_TEMP/solde.txt"; then
-              sed -i "/^$id\$/d" "$ouvertes"
-              cout="$(sed -n 's/^cout=//p' "$RUNNER_TEMP/solde.txt")"
-              [ "$(sed -n 's/^depassement=//p' "$RUNNER_TEMP/solde.txt")" = "oui" ] && depassement=oui
-              al="$(sed -n 's/^alerte=//p' "$RUNNER_TEMP/solde.txt")"
-              [ -n "$al" ] && echo "::warning::Solde du compte $X : alerte « $al »."
-            else
-              cat "$RUNNER_TEMP/solde.txt"
-              # Solde refusé ou en échec : la réservation reste comptée ENTIÈRE (accordé) côté serveur.
-              cout="$accorde"
+            printf '%s %s\n' "$X" "$id" >> "$ouvertes"
+            printf '%s %s\n' "$X" "$budget" >> "$budgets"
+            echo "Compte $X : dépense réservée côté serveur."
+          done
+          rm -f "$RUNNER_TEMP/resa.txt"
+          [ -s "$budgets" ] || { echo "::error::Aucune réservation accordée (plafonds du serveur) : aucune dépense."; exit 1; }
+
+      # La consigne est un fichier VERSIONNÉ du dépôt (lot 13) : le texte ne passe jamais par `env:`
+      # ni par une expression, donc jamais en clair dans le journal public.
+      - name: Passage de l'équipe (bascule A, B, C si le crédit s'épuise)
+        id: passage
+        if: steps.cles.outputs.etat == 'ok' && steps.reserver.outcome == 'success'
+        env:
+          # Seules les clés VALIDÉES par verifier-cles.sh (sortie `restants`, lettres A/B/C exactes)
+          # entrent dans le shell. Jamais contains() sur la variable brute : il ignore la casse et
+          # cherche une sous-chaîne (« tous sauf B » ouvrirait B).
+          ANTHROPIC_API_KEY_COMPTE_A: ${{ contains(format(' {0} ', steps.cles.outputs.restants), ' A ') && secrets.ANTHROPIC_API_KEY_COMPTE_A || '' }}
+          ANTHROPIC_API_KEY_COMPTE_B: ${{ contains(format(' {0} ', steps.cles.outputs.restants), ' B ') && secrets.ANTHROPIC_API_KEY_COMPTE_B || '' }}
+          ANTHROPIC_API_KEY_COMPTE_C: ${{ contains(format(' {0} ', steps.cles.outputs.restants), ' C ') && secrets.ANTHROPIC_API_KEY_COMPTE_C || '' }}
+          COMPTES: ${{ steps.cles.outputs.restants }}
+          AUTORISES: ${{ vars.COMPTES_ROBOT_AUTORISES || 'A' }}
+          DOSSIER_FICHIER: ${{ runner.temp }}/dossier-resume.json
+          PLAFOND_PASSAGE_USD: ${{ secrets.SEO_EQUIPE_PLAFOND_PASSAGE_USD }}
+          CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
+        run: |
+          # Dépense posée à 0 dès la première ligne : toute sortie anticipée laisse un fichier lisible.
+          printf '0' > "$RUNNER_TEMP/cout-passage"
+          for X in A B C; do v="ANTHROPIC_API_KEY_COMPTE_$X"; [ -n "${!v}" ] && echo "::add-mask::${!v}"; done
+          test -f docs/equipe-seo-geo/CONSIGNE.md || { echo "::error::docs/equipe-seo-geo/CONSIGNE.md absent (lot 13 pas fusionné)."; exit 1; }
+          depense=0; reussi=non
+          # Budget = min(plafond du passage, reste du mois) ; le reste du mois vient du verrou (fichier).
+          reste_mois="$(cat "$RUNNER_TEMP/reste-mois" 2>/dev/null || true)"
+          [[ "$reste_mois" =~ ^-?[0-9]+(\.[0-9]+)?$ ]] || { echo "::error::Reste du mois illisible : aucune dépense."; exit 1; }
+          plafond="$(awk -v p="$PLAFOND_PASSAGE_USD" -v m="$reste_mois" 'BEGIN{printf "%.4f", (m<p)?m:p}')"
+          # L7 : budgets RÉSERVÉS par l'étape précédente (fichier du runner, aucun jeton ici). Absent ou vide :
+          # aucun lancement (échec fermé). Un compte sans ligne n'est jamais lancé.
+          BUDGETS="$RUNNER_TEMP/budgets"
+          [ -f "$BUDGETS" ] && [ ! -L "$BUDGETS" ] && [ -s "$BUDGETS" ] || { echo "::error::Aucune réservation lisible : aucun lancement."; exit 1; }
+          liste=($COMPTES); nb=${#liste[@]}
+          # L'agent tourne dans ce job mais SOUS L'UTILISATEUR agent-seo (sans sudo, docker, adm, lxd, cron ni at), avec
+          # sa propre copie du dépôt : il ne peut ni écrire chez le runner (workspace, store pnpm, GITHUB_ENV, PATH),
+          # ni lire RUNNER_TEMP. Le runner garde sudo pour préparer et nettoyer ; ~/.curlrc est retiré par prudence.
+          CONFINE=scripts/seo-equipe/agent-confine.sh
+          DEPOT_AGENT=/home/agent-seo/depot
+          DOSSIER_AGENT=/home/agent-seo/entree/dossier-resume.json
+          RAPPORT_AGENT=/home/agent-seo/sortie/rapport.json
+          rm -f "$HOME/.curlrc"
+          # Sortie standard de claude : un TUBE nommé, dans un dossier mktemp 700 du runner, lu par un `cat` du runner.
+          # L'agent n'a ni le chemin (dossier 700) ni le droit de rouvrir le tube (inode 600 du runner, /proc compris) :
+          # il ne peut ni remplacer la sortie, ni y ajouter un faux « result ». Rien dans RUNNER_TEMP.
+          SORTIE_COUT="$(mktemp -d)"
+          chmod 700 "$SORTIE_COUT"
+          [ -O "$SORTIE_COUT" ] && [ ! -L "$SORTIE_COUT" ] || { echo "::error::Dossier de sortie du coût douteux : aucun lancement."; exit 1; }
+          lecteur=""
+          ps -u "$(id -u)" -o pid= | tr -d ' ' | sort -u > "$RUNNER_TEMP/pid-avant"
+          tuer_residus() {
+            local p
+            for p in $(ps -u "$(id -u)" -o pid=); do
+              [ "$p" = "$$" ] || [ "$p" = "$PPID" ] || [ "$p" = "$lecteur" ] && continue
+              grep -qx "$p" "$RUNNER_TEMP/pid-avant" 2>/dev/null && continue
+              kill -9 "$p" 2>/dev/null || true
+            done
+          }
+          fin_passage() {
+            lecteur=""
+            tuer_residus
+            bash "$CONFINE" nettoyer || echo "::warning::Nettoyage de l'agent incomplet."
+            rm -rf -- "$SORTIE_COUT"
+          }
+          trap fin_passage EXIT
+          trap 'exit 143' TERM INT
+          # Préparer puis vérifier AVANT tout lancement : échec = aucun lancement, aucune dépense.
+          bash "$CONFINE" preparer "$DOSSIER_FICHIER" || { echo "::error::Préparation du confinement en échec : aucun lancement de l'agent."; exit 1; }
+          bash "$CONFINE" verifier || { echo "::error::Confinement non vérifié : aucun lancement de l'agent."; exit 1; }
+          NODE_BIN="$(dirname "$(command -v node)")"
+          CLAUDE="$(command -v claude)"
+          # Au moindre doute sur la fin de l'agent : le plafond accordé reste le coût, et l'étape échoue
+          # (Bilan déclare alors le plafond par passage).
+          echec_ferme() {
+            printf '%s' "$plafond" > "$RUNNER_TEMP/cout-passage"
+            echo "::error::$1 : coût non lu, plafond déclaré."
+            exit 1
+          }
+          # Échec fermé : le budget accordé est posé comme coût AVANT le lancement (annulation, timeout du job) ;
+          # il est remplacé par le coût lu en fin de passage.
+          printf '%s' "$plafond" > "$RUNNER_TEMP/cout-passage"
+          for i in "${!liste[@]}"; do
+            X="${liste[$i]}"
+            v="ANTHROPIC_API_KEY_COMPTE_$X"
+            # 1. RÉSERVATION du compte, lue juste avant son lancement : sans elle, aucun `claude -p`.
+            budget_resa="$(awk -v x="$X" '$1 == x { print $2; exit }' "$BUDGETS")"
+            if ! [[ "$budget_resa" =~ ^[0-9]+(\.[0-9]+)?$ ]] || awk -v b="$budget_resa" 'BEGIN{exit !(b<=0)}'; then
+              echo "::warning::Aucune réservation pour le compte $X : il n'est pas lancé."
+              continue
             fi
-            [[ "$cout" =~ ^[0-9]+(\.[0-9]+)?$ ]] || cout=0
+            # 2. Budget du CLI = min(plafond − déjà dépensé, budget RÉSERVÉ) : jamais au-delà de la réservation.
+            reste="$(awk -v p="$plafond" -v d="$depense" -v b="$budget_resa" 'BEGIN{r=p-d; if(b<r)r=b; if(r<0)r=0; printf "%.2f", r}')"
+            if awk -v r="$reste" 'BEGIN{exit !(r<=0)}'; then echo "::warning::Plafond du passage atteint."; break; fi
+            f="$SORTIE_COUT/execution-$X.json"
+            tube="$SORTIE_COUT/sortie-$X"
+            brut="$SORTIE_COUT/brut-$X.json"
+            mkfifo -m 600 "$tube" || echec_ferme "Tube de sortie impossible"
+            # Marque « lancé » AVANT le lancement : sortie vide = Solder compte la réservation ENTIÈRE.
+            solde="$RUNNER_TEMP/solde-$X.json"
+            printf '[]' > "$solde"
+            cat "$tube" > "$brut" &
+            lecteur=$!
+            code=0
+            echo "Passage sur le compte $X."
+            ANTHROPIC_API_KEY="${!v}" env -u ANTHROPIC_API_KEY_COMPTE_A -u ANTHROPIC_API_KEY_COMPTE_B -u ANTHROPIC_API_KEY_COMPTE_C -u SEO_EQUIPE_JETON -u PLAFOND_PASSAGE_USD -u PLAFOND_MENSUEL_USD -u GH_TOKEN -u GITHUB_TOKEN -u GITHUB_ENV -u GITHUB_STEP_SUMMARY -u GITHUB_PATH -u GITHUB_OUTPUT \
+              timeout 6000 sudo --preserve-env=ANTHROPIC_API_KEY -u agent-seo -H -- /usr/bin/env -C "$DEPOT_AGENT" PATH="$NODE_BIN:/usr/local/bin:/usr/bin:/bin" CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1 "$CLAUDE" -p "Ta consigne est dans le fichier docs/equipe-seo-geo/CONSIGNE.md (garde-fous : docs/equipe-seo-geo/GARDE-FOUS.md). Lis-la et exécute-la en mode secours. Ton dossier de passage (résumé) est DÉJÀ lu : il est dans le fichier $DOSSIER_AGENT (ne le recopie jamais dans le dépôt ni dans une PR, ne cherche pas la route du dossier). Écris ton rapport (objet JSON) dans le fichier $RAPPORT_AGENT : le workflow le poste, tu n'as aucun jeton. Tu n'as aucun identifiant : commits locaux seulement, ne pousse pas (ni branche ni PR). Travaille sur des branches seo-equipe/<semaine>-<chantier> et écris chaque corps de PR dans .pr/<branche>.md. Ne compte pas sur des branches déjà poussées : seul ton rapport est livré. Arrête-toi proprement à 80 % du budget. Les dépendances sont DÉJÀ installées : ne relance pas pnpm install." \
+              --model claude-opus-5-5 --max-turns "$TOURS_CHEF" --max-budget-usd "$reste" \
+              --allowedTools Bash,Read,Edit,Write,Glob,Grep,Agent,TodoWrite \
+              --output-format json > "$tube" 2>/dev/null || code=$?
+            # AVANT toute lecture du coût, pkill -9 de tous les processus de agent-seo, en boucle jusqu'à n'en voir
+            # aucun, puis les résidus du runner. Un survivant = échec fermé.
+            bash "$CONFINE" tuer || echec_ferme "Processus de l'agent encore vivants"
+            tuer_residus
+            for _ in $(seq 1 300); do kill -0 "$lecteur" 2>/dev/null || break; sleep 0.1; done
+            if kill -0 "$lecteur" 2>/dev/null; then kill -9 "$lecteur" 2>/dev/null; echec_ferme "Sortie de l'agent jamais close"; fi
+            wait "$lecteur" || echec_ferme "Lecture de la sortie de l'agent en échec"
+            lecteur=""
+            jq -s '.' "$brut" > "$f" 2>/dev/null || echo '[]' > "$f"
+            rm -f "$brut" "$tube"
+            # Exactement UNE valeur JSON, de type « result » (sortie json de claude) ; sinon (timeout, annulation,
+            # sortie tronquée ou ajoutée) : tout le budget accordé compte.
+            if jq -e 'length == 1 and (.[0] | type == "object" and .type == "result")' "$f" >/dev/null 2>&1; then
+              cout="$(jq -r '[.[] | select(.type=="result") | .total_cost_usd // 0] | add // 0' "$f" 2>/dev/null || echo 0)"
+              [[ "$cout" =~ ^[0-9]+(\.[0-9]+)?$ ]] || cout="$reste"
+              # Pour Solder : le coût déclaré et l'usage par modèle SEULEMENT, jamais le texte de la réponse.
+              jq -c '[.[0] | {type, total_cost_usd, modelUsage}]' "$f" > "$solde" 2>/dev/null || printf '[]' > "$solde"
+            else
+              cout="$reste"
+            fi
             depense="$(awk -v a="$depense" -v b="$cout" 'BEGIN{printf "%.4f", a+b}')"
             # Nombres seulement : le texte de la réponse n'est JAMAIS affiché.
             jq -r '.[] | select(.type=="result") | "Résumé : \(.subtype // "?" | tostring | .[0:40]), erreur=\(.is_error), tours=\(.num_turns // 0)"' "$f" 2>/dev/null || true
             if jq -e 'any(.[]; .type == "result" and .is_error == false)' "$f" >/dev/null 2>&1; then reussi=oui; break; fi
             if jq -e 'any(.[]; .type == "result" and .is_error == true and ((.result // "") | test("credit balance|usage limit|spend limit"; "i")))' "$f" >/dev/null 2>&1; then
-              echo "Erreur « credit balance » sur le compte $X : bascule sur la clé suivante."
+              if [ $((i + 1)) -ge "$nb" ]; then
+                echo "Crédit du compte $X épuisé : plus aucun compte autorisé à essayer."
+              else
+                echo "Erreur « credit balance » sur le compte $X : bascule sur la clé suivante."
+              fi
               continue
             fi
-            # Diagnostic borné : une ligne, 200 caractères, clés déjà masquées par add-mask.
-            echo "Diagnostic d'échec (compte $X) : $(head -c 200 "$RUNNER_TEMP/err.txt" 2>/dev/null | tr '\n\r' '  ')"
+            # Seul le code de sortie est écrit : la sortie d'erreur de l'agent n'est jamais affichée.
+            echo "Diagnostic d'échec (compte $X), code de sortie seulement : $code"
             break
           done
-          rm -f "$RUNNER_TEMP/err.txt" "$RUNNER_TEMP/resa.txt" "$RUNNER_TEMP/solde.txt"
-          # Fichier, pas sortie d'étape : une sortie passée par `env:` s'afficherait dans le journal public.
-          echo "$depense" > "$RUNNER_TEMP/cout-passage"
-          echo "depassement=$depassement" >> "$GITHUB_OUTPUT"
-          # Le coût part au verrou (serveur) ; aucun montant ni plafond dans le résumé public.
-          echo "### Passage terminé (coût compté côté serveur, visible dans la console)" >> "$GITHUB_STEP_SUMMARY"
+          # Dernière passe AVANT l'écriture du coût, plus aucun processus de agent-seo (sinon échec fermé), plus aucun
+          # résidu du runner. Le trap EXIT reste le filet pour les sorties anticipées.
+          bash "$CONFINE" tuer || echec_ferme "Processus de l'agent encore vivants"
+          tuer_residus
+          printf '%s' "$depense" > "$RUNNER_TEMP/cout-passage"
+          echo "### Passage terminé (coût transmis au serveur seulement)" >> "$GITHUB_STEP_SUMMARY"
           [ "$reussi" = "oui" ] || { echo "::error::Aucune exécution n'a réussi."; exit 1; }
 
-      # L7 : une réservation encore ouverte (runner tué, délai, solde en échec) est soldée SANS coût lu,
-      # donc comptée ENTIÈRE par le serveur : jamais trop peu. Alerte Telegram si c'est arrivé.
+      # P-autonomie-1 : le rapport est posté par le workflow (le jeton n'est jamais chez l'agent). Le coût est
+      # ajouté ici, côté serveur seulement.
+      - name: Poster le rapport
+        id: rapport
+        if: always() && steps.verrou.outputs.pris == 'true' && steps.dossier.outcome == 'success' && steps.passage.outcome != 'skipped'
+        # BASH_ENV vide et PATH fixe : rien de ce qu'une étape précédente aurait glissé dans GITHUB_ENV ou
+        # GITHUB_PATH n'est chargé par le shell de cette étape (défense en profondeur ; l'agent n'y écrit pas).
+        shell: /usr/bin/env -u BASH_ENV -u ENV -u LD_PRELOAD -u LD_LIBRARY_PATH PATH=/usr/sbin:/usr/bin:/sbin:/bin /usr/bin/bash --noprofile --norc -eo pipefail {0}
+        env:
+          BASH_ENV: ""
+          SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}
+          SEMAINE: ${{ steps.verrou.outputs.semaine }}
+          RAPPORT_FICHIER: ${{ runner.temp }}/rapport.json
+        run: |
+          echo "::add-mask::$SEO_EQUIPE_JETON"
+          # Première commande : tuer l'agent, verrouiller son compte, relire le rapport SOUS son uid. Échec = rien posté.
+          bash scripts/seo-equipe/agent-confine.sh nettoyer "$RAPPORT_FICHIER" || { echo "::error::Rapport non relu sous l'agent : rien n'est posté."; exit 1; }
+          f="$RAPPORT_FICHIER"; corps="$RUNNER_TEMP/rapport-corps.json"
+          # Lecture entière du fichier : écrit sans fin de ligne, une lecture par ligne échouerait et le coût resterait 0.
+          COUT="$(cat "$RUNNER_TEMP/cout-passage" 2>/dev/null || true)"
+          [[ "$COUT" =~ ^[0-9]+(\.[0-9]+)?$ ]] || COUT=0
+          # Le fichier est écrit par l'agent : ni lien symbolique ni autre chose qu'un fichier régulier.
+          if [ -L "$f" ] || [ ! -f "$f" ]; then rm -rf "$f"; echo "::error::Rapport : lien symbolique ou fichier non régulier, refusé."; exit 1; fi
+          if [ ! -s "$f" ]; then echo "::error::Aucun rapport écrit par le chef : rien à poster."; exit 1; fi
+          if [ "$(wc -c < "$f")" -gt 200000 ]; then rm -f "$f"; echo "::error::Rapport trop gros (plus de 200 Ko) : refusé."; exit 1; fi
+          if ! jq -e 'type == "object"' "$f" >/dev/null 2>&1; then rm -f "$f"; echo "::error::Rapport : JSON invalide, refusé."; exit 1; fi
+          jq -c --arg s "$SEMAINE" --argjson c "$COUT" '{semaine: $s, mode: "secours", rapport: (. + {cout_usd: $c})}' "$f" > "$corps"
+          code="$(printf 'header = "Authorization: Bearer %s"\n' "$SEO_EQUIPE_JETON" |
+            curl -q -sS -o /dev/null -w '%{http_code}' --max-time 30 -K - -H "content-type: application/json" \
+              --data @"$corps" "$SITE_URL/api/admin/seo-equipe/rapport" 2>/dev/null)" || code=000
+          rm -f "$f" "$corps"
+          echo "- Dossier lu : oui ; rapport posté : HTTP $code" >> "$GITHUB_STEP_SUMMARY"
+          [ "$code" = "200" ] || { echo "::error::Rapport non enregistré (HTTP $code)."; exit 1; }
+
+      # L7 : SOLDER chaque réservation, après le passage (jeton ici, jamais dans Passage). Compte lancé : sortie
+      # filtrée du runner ($RUNNER_TEMP/solde-X.json ; vide = réservation comptée ENTIÈRE). Compte jamais lancé
+      # (aucune marque) : coût zéro. Solde en échec : la réservation reste comptée au maximum. Alerte Telegram.
       - name: Solder les réservations restées ouvertes
         id: solde_final
         if: always() && steps.verrou.outputs.pris == 'true'
+        shell: /usr/bin/env -u BASH_ENV -u ENV -u LD_PRELOAD -u LD_LIBRARY_PATH PATH=/usr/sbin:/usr/bin:/sbin:/bin /usr/bin/bash --noprofile --norc -eo pipefail {0}
         env:
+          BASH_ENV: ""
           SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          DEPASSEMENT: ${{ steps.passage.outputs.depassement }}
           EMPREINTE_DEPENSE: ${{ steps.empreintes.outputs.depense }}
           EMPREINTE_ALERTE: ${{ steps.empreintes.outputs.alerte }}
         run: |
           echo "::add-mask::$SEO_EQUIPE_JETON"
-          # Après le CLI : n'exécuter un script du dépôt (avec le jeton) que s'il porte encore son empreinte.
-          # Sinon rien ne part : les réservations ouvertes restent comptées au maximum (jamais trop peu).
+          # Après le CLI : n'exécuter un script d'argent (avec le jeton) que s'il porte encore son empreinte.
+          # Sinon rien ne part : les réservations restent comptées au maximum (jamais trop peu).
           charger() {
             local c; c="$(cat "$1" 2>/dev/null)" || return 1
             [ -n "$2" ] && [ "$(printf '%s\n' "$c" | sha256sum | cut -d' ' -f1)" = "$2" ] || return 1
@@ -316,45 +513,136 @@ jobs:
             echo "::error::scripts/seo-equipe/verifier-cles.sh modifié pendant le passage : aucune alerte envoyée."; }
           alerter() { [ -z "$ALERTE_SH" ] || bash -c "$ALERTE_SH" verifier-cles.sh alerte "$1"; }
           ouvertes="$RUNNER_TEMP/reservations-ouvertes"
-          restees=0
-          if [ -n "$DEPENSE_SH" ] && [ -s "$ouvertes" ]; then
-            while read -r id; do
+          zero="$RUNNER_TEMP/solde-non-lance.json"
+          printf '[{"type":"result","total_cost_usd":0}]' > "$zero"
+          restees=0; illisibles=0; depassement=non
+          if [ -n "$DEPENSE_SH" ] && [ -f "$ouvertes" ]; then
+            while read -r X id; do
               [ -n "$id" ] || continue
-              restees=$((restees + 1))
-              bash -c "$DEPENSE_SH" depense.sh solder "$id" /dev/null > /dev/null ||
+              [[ "$X" =~ ^[ABC]$ ]] || { restees=$((restees + 1)); continue; }
+              s="$RUNNER_TEMP/solde-$X.json"
+              # Marque posée par le Passage = compte lancé ; aucune marque = jamais lancé, coût zéro.
+              if [ -e "$s" ] || [ -L "$s" ]; then
+                [ -f "$s" ] && [ ! -L "$s" ] || { rm -rf -- "$s"; printf '[]' > "$s"; }
+              else
+                s="$zero"
+              fi
+              rc=0
+              bash -c "$DEPENSE_SH" depense.sh solder "$id" "$s" > "$RUNNER_TEMP/solde.txt" || rc=$?
+              if [ "$rc" = "0" ]; then
+                [ "$(sed -n 's/^depassement=//p' "$RUNNER_TEMP/solde.txt")" = "oui" ] && depassement=oui
+                al="$(sed -n 's/^alerte=//p' "$RUNNER_TEMP/solde.txt")"
+                [ -z "$al" ] || { illisibles=$((illisibles + 1)); echo "::warning::Solde du compte $X : alerte « $al »."; }
+              else
+                restees=$((restees + 1))
                 echo "::warning::Réservation $id non soldée : elle reste comptée au maximum."
+              fi
             done < "$ouvertes"
           fi
+          rm -f "$RUNNER_TEMP/solde.txt" "$zero" "$RUNNER_TEMP"/solde-[ABC].json "$RUNNER_TEMP/budgets"
           [ -z "$DEPENSE_SH" ] || rm -f "$ouvertes"
           if [ "$restees" -gt 0 ]; then
-            alerter "🔧 Technique : $restees réservation(s) de dépense SEO restée(s) ouverte(s) (passage tué ?), comptée(s) au maximum. Run $GITHUB_RUN_ID."
+            alerter "🔧 Technique : $restees réservation(s) de dépense SEO restée(s) ouverte(s) (solde en échec), comptée(s) au maximum. Run $GITHUB_RUN_ID."
           fi
-          if [ "$DEPASSEMENT" = "oui" ]; then
+          if [ "$illisibles" -gt 0 ]; then
+            alerter "🔧 Technique : $illisibles solde(s) de dépense SEO avec alerte (sortie illisible ou écart), run $GITHUB_RUN_ID : à vérifier dans la console."
+          fi
+          if [ "$depassement" = "oui" ]; then
             alerter "🔧 Technique : dépassement de la réservation sur un passage SEO (run $GITHUB_RUN_ID) : les passages suivants sont bloqués par les cumuls."
           fi
           if [ -n "$trafic" ]; then
-            alerter "🔧 Technique : script(s) d'argent réécrit(s) pendant le passage SEO ($trafic), run $GITHUB_RUN_ID : réservations ouvertes comptées au maximum, à vérifier."
+            alerter "🔧 Technique : script(s) d'argent réécrit(s) pendant le passage SEO ($trafic), run $GITHUB_RUN_ID : réservations comptées au maximum, à vérifier."
             exit 1
           fi
 
       - name: Bilan et libération du verrou (fini ou echoue)
         if: always() && steps.verrou.outputs.pris == 'true' && steps.toutvide.outcome != 'failure'
+        # BASH_ENV vide et PATH fixe : rien de ce qu'une étape précédente aurait glissé dans GITHUB_ENV ou
+        # GITHUB_PATH n'est chargé par le shell de cette étape (défense en profondeur ; l'agent n'y écrit pas).
+        shell: /usr/bin/env -u BASH_ENV -u ENV -u LD_PRELOAD -u LD_LIBRARY_PATH PATH=/usr/sbin:/usr/bin:/sbin:/bin /usr/bin/bash --noprofile --norc -eo pipefail {0}
         env:
+          BASH_ENV: ""
           SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}
           SEMAINE: ${{ steps.verrou.outputs.semaine }}
           STATUT: ${{ job.status }}
+          PASSAGE_ISSUE: ${{ steps.passage.outcome }}
+          # Secret, jamais affiché : c'est le coût déclaré quand le passage n'a pas fini proprement.
+          PLAFOND_PASSAGE_USD: ${{ secrets.SEO_EQUIPE_PLAFOND_PASSAGE_USD }}
           ABSENTS: ${{ steps.cles.outputs.absents }}
           VIDES: ${{ steps.cles.outputs.vides }}
         run: |
+          # Première commande : simple avertissement en cas d'échec, le verrou se libère toujours.
+          bash scripts/seo-equipe/agent-confine.sh nettoyer || echo "::warning::Nettoyage de l'agent incomplet."
           echo "::add-mask::$SEO_EQUIPE_JETON"
-          COUT="$(head -c 20 "$RUNNER_TEMP/cout-passage" 2>/dev/null || true)"; rm -f "$RUNNER_TEMP/cout-passage"
-          [[ "$COUT" =~ ^[0-9]+(\.[0-9]+)?$ ]] || COUT=0
+          COUT="$(cat "$RUNNER_TEMP/cout-passage" 2>/dev/null || true)"
+          if [ "$PASSAGE_ISSUE" != "success" ] && [ "$PASSAGE_ISSUE" != "skipped" ]; then
+            # Passage en échec, annulé ou coupé (kill -9 du shell parent compris) : le coût lu n'est pas sûr
+            # (agent peut-être encore vivant, sortie tronquée). Il n'est PAS cru : le plafond par passage est
+            # déclaré (échec fermé). À défaut de plafond lisible, le reste du mois.
+            COUT="$PLAFOND_PASSAGE_USD"
+            [[ "$COUT" =~ ^[0-9]+(\.[0-9]+)?$ ]] || COUT="$(cat "$RUNNER_TEMP/reste-mois" 2>/dev/null || true)"
+            [[ "$COUT" =~ ^[0-9]+(\.[0-9]+)?$ ]] || COUT=0
+          elif ! [[ "$COUT" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
+            # Fichier absent ou illisible : si le passage a été lancé (même annulé), échec fermé = reste du mois
+            # (borne haute du budget) ; seul un passage jamais lancé coûte zéro.
+            COUT=0
+            if [ "$PASSAGE_ISSUE" != "skipped" ] && [ -n "$PASSAGE_ISSUE" ]; then
+              COUT="$(cat "$RUNNER_TEMP/reste-mois" 2>/dev/null || true)"
+              [[ "$COUT" =~ ^[0-9]+(\.[0-9]+)?$ ]] || COUT=0
+            fi
+          fi
+          rm -f "$RUNNER_TEMP/cout-passage" "$RUNNER_TEMP/reste-mois"
+          rm -f "$RUNNER_TEMP/dossier-resume.json" "$RUNNER_TEMP/rapport.json" "$RUNNER_TEMP/rapport-corps.json"
           etat=echoue; [ "$STATUT" = "success" ] && etat=fini
           printf 'header = "Authorization: Bearer %s"\n' "$SEO_EQUIPE_JETON" |
-            curl -sS -o /dev/null --max-time 30 -K - -H "content-type: application/json" \
+            curl -q -sS -o /dev/null --max-time 30 -K - -H "content-type: application/json" \
               --data "{\"semaine\":\"$SEMAINE\",\"mode\":\"secours\",\"etat\":\"$etat\",\"cout_usd\":$COUT}" \
               "$SITE_URL/api/admin/seo-equipe/verrou" || echo "::warning::Verrou non mis à jour."
           {
-            echo "- Verrou : $etat (coût transmis au serveur, pas affiché ici)"
+            echo "- Verrou : $etat"
             echo "- Comptes vides : ${VIDES:-aucun} ; secrets absents : ${ABSENTS:-aucun} (le compte C est optionnel)"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # Preuve du confinement, à chaque PR qui touche ce workflow ou ses scripts. AUCUN secret, aucun cache, lecture seule.
+  confinement:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Installer Claude Code, pnpm global et l'identité git
+        run: |
+          npm i -g --no-audit --no-fund @anthropic-ai/claude-code "pnpm@${PNPM_VERSION}" >/dev/null 2>&1
+          claude --version >/dev/null
+          pnpm --version >/dev/null
+          git config user.name "robot-seo-equipe"
+          git config user.email "robot-seo-equipe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}@users.noreply.github.com"
+
+      - name: Préparer (dossier factice) puis vérifier, doit réussir
+        run: |
+          printf '{}' > "$RUNNER_TEMP/dossier-factice.json"
+          bash scripts/seo-equipe/agent-confine.sh preparer "$RUNNER_TEMP/dossier-factice.json"
+          bash scripts/seo-equipe/agent-confine.sh verifier
+
+      - name: Contre-épreuve, l'agent dans le groupe docker, la vérification doit échouer
+        run: |
+          getent group docker >/dev/null || sudo groupadd docker
+          sudo usermod -aG docker agent-seo
+          if bash scripts/seo-equipe/agent-confine.sh verifier; then
+            echo "::error::La vérification a réussi alors que l'agent est dans le groupe docker : elle ne protège rien."
+            exit 1
+          fi
+          echo "Contre-épreuve : la vérification échoue comme prévu."
+
+      - name: Nettoyer
+        if: always()
+        run: bash scripts/seo-equipe/agent-confine.sh nettoyer

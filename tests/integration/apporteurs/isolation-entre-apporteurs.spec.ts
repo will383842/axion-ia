@@ -1121,7 +1121,7 @@ type PageDef = {
   temoin: "rend" | { redirige: string };
   /**
    * Ce que la page rend quand le lien ne désigne aucun dossier : `404` (NEXT_NOT_FOUND) ou
-   * `reserve` (l'écran neutre « Réservé… ouvrez cette page depuis votre lien personnel », le même
+   * `reserve` (l'écran neutre « Réservé » : « Ce lien ne permet pas d'ouvrir cette page. Utilisez le lien personnel… », le même
    * pour un identifiant inconnu : il ne dit rien de B).
    */
   neutre: "404" | "reserve" | "invalide";

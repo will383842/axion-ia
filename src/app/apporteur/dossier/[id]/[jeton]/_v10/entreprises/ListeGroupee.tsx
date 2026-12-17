@@ -1,0 +1,68 @@
+import type { DeclarationVue } from "@/features/apporteurs-reseau/declaration-entreprise";
+import type { CommissionDeLaPresentation } from "@/features/apporteurs-reseau/prestation-presentation";
+
+import { Icone, type NomIcone } from "../icones";
+import { TEXTES_ENTREPRISES as T } from "../textes-v10/entreprises";
+import type { FiltreEntreprises } from "./BandeResume";
+import { CarteEntreprise } from "./CarteEntreprise";
+
+type Commissions = ReadonlyMap<string, ReadonlyArray<CommissionDeLaPresentation>>;
+
+/**
+ * Les déclarations groupées par état, avec intertitres : à suivre, protégées, terminées, puis « Pas
+ * disponible » (grisé, discret, sans cause). Un groupe vide n'a pas d'intertitre. Les groupes viennent
+ * de `grouperDeclarations` : la liste et les tuiles de la bande de résumé sont une seule lecture. Serveur.
+ */
+export function ListeGroupee({
+  groupes,
+  indisponibles,
+  filtre,
+  commissions,
+  contratDepuis2_8,
+}: {
+  groupes: Record<FiltreEntreprises, DeclarationVue[]>;
+  indisponibles: DeclarationVue[];
+  /** Un filtre actif n'affiche que son groupe ; « Pas disponible » n'est jamais un filtre. */
+  filtre: FiltreEntreprises | null;
+  commissions: Commissions;
+  contratDepuis2_8: boolean;
+}) {
+  const tous: Array<{
+    cle: FiltreEntreprises | "indisponibles";
+    titre: string;
+    icone: NomIcone | null;
+    cartes: DeclarationVue[];
+  }> = [
+    { cle: "suivre", titre: T.groupeSuivre, icone: "horloge", cartes: groupes.suivre },
+    { cle: "protegees", titre: T.groupeProtegees, icone: "cadenas", cartes: groupes.protegees },
+    { cle: "terminees", titre: T.groupeTerminees, icone: "coche", cartes: groupes.terminees },
+    { cle: "indisponibles", titre: T.groupeIndisponibles, icone: null, cartes: indisponibles },
+  ];
+  const visibles = tous.filter((g) => g.cartes.length > 0 && (!filtre || g.cle === filtre));
+  return (
+    <div className="space-y-8">
+      {visibles.map((g) => (
+        <section key={g.cle} data-groupe={g.cle} aria-labelledby={`groupe-${g.cle}`}>
+          <h2
+            id={`groupe-${g.cle}`}
+            data-intertitre
+            className={`flex items-center gap-2 text-[20px] font-extrabold ${g.cle === "indisponibles" ? "text-fg-soft" : "text-fg"}`}
+          >
+            {g.icone ? <Icone nom={g.icone} taille={22} /> : null}
+            {g.titre}
+          </h2>
+          <ul className="mt-3 grid gap-3 p-0">
+            {g.cartes.map((d) => (
+              <CarteEntreprise
+                key={d.id}
+                declaration={d}
+                contratDepuis2_8={contratDepuis2_8}
+                {...(g.cle === "terminees" ? { commissions: commissions.get(d.id) ?? [] } : {})}
+              />
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}

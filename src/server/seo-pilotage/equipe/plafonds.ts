@@ -1,23 +1,28 @@
 /**
  * Plafonds de dépense de l'équipe d'agents SEO (L6, décision L-1 du plan L). Montants en DOLLARS.
- * Les quatre plafonds viennent de `lecture-unique/plafonds-equipe.ts` : une seule valeur par plafond
- * (passage et mois : miroir TESTÉ de `.github/workflows/seo-equipe-api.yml` ; jour et semaine y
- * entrent avec L7).
+ * Dépôt public : AUCUN montant ici. Les quatre plafonds viennent des variables d'environnement lues
+ * par `lecture-unique/plafonds-equipe.ts` (SEO_EQUIPE_PLAFOND_PASSAGE_USD, _JOUR_, _SEMAINE_,
+ * _MENSUEL_USD), la même source que l'affichage de la console.
  */
-import {
-  PLAFOND_JOUR_EQUIPE_USD,
-  PLAFOND_MENSUEL_EQUIPE_USD,
-  PLAFOND_PASSAGE_EQUIPE_USD,
-  PLAFOND_SEMAINE_EQUIPE_USD,
-} from "../lecture-unique/plafonds-equipe";
+import { lirePlafondsEquipe, type EnvPlafondsEquipe } from "../lecture-unique/plafonds-equipe";
 
-export const PLAFONDS_EQUIPE = {
-  passage: PLAFOND_PASSAGE_EQUIPE_USD, // 30 $
-  jour: PLAFOND_JOUR_EQUIPE_USD, // 30 $
-  semaine: PLAFOND_SEMAINE_EQUIPE_USD, // 35 $
-  mois: PLAFOND_MENSUEL_EQUIPE_USD, // 80 $
-} as const;
-export type PlafondsEquipe = { readonly [K in keyof typeof PLAFONDS_EQUIPE]: number };
+export interface PlafondsEquipe {
+  readonly passage: number;
+  readonly jour: number;
+  readonly semaine: number;
+  readonly mois: number;
+}
+
+/**
+ * Les quatre plafonds, ou `null` si UN SEUL manque ou est invalide : la réservation refuse alors toute
+ * dépense (`plafonds_absents`). Jamais de valeur par défaut, jamais de plafond « infini ».
+ */
+export function plafondsEquipe(env?: EnvPlafondsEquipe): PlafondsEquipe | null {
+  const p = env === undefined ? lirePlafondsEquipe() : lirePlafondsEquipe(env);
+  if (p.passage === null || p.jour === null || p.semaine === null || p.mensuel === null)
+    return null;
+  return { passage: p.passage, jour: p.jour, semaine: p.semaine, mois: p.mensuel };
+}
 
 /** Marge d'un tour qui déborde : le CLI reçoit `--max-budget-usd = accordé − MARGE_TOUR_USD`. */
 export const MARGE_TOUR_USD = 3;

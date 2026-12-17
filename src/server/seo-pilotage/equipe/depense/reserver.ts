@@ -5,7 +5,7 @@
  * Le verrou se prend par `$executeRaw` (JAMAIS `$queryRaw` : la colonne `void` ne se désérialise pas).
  */
 import type { PrismaClient } from "../../../../../prisma/generated/client";
-import { PLAFONDS_EQUIPE, type PlafondsEquipe } from "../plafonds";
+import { plafondsEquipe, type PlafondsEquipe } from "../plafonds";
 import { lireCumuls } from "./cumuls";
 import { accorder, enDixMilliemes, type CodeRefus } from "./decider";
 
@@ -19,8 +19,11 @@ export interface DemandeReservation {
   demandeUsd: number;
   runId: string | null;
   maintenant?: Date;
-  /** Tests seulement (plafonds de la preuve de concurrence) ; défaut : les plafonds de l'équipe. */
-  plafonds?: PlafondsEquipe;
+  /**
+   * Défaut : les plafonds de l'équipe (variables d'environnement). `null` (un plafond manque) ⇒ refus
+   * `plafonds_absents` pour tout compte payé. Les tests injectent leurs propres valeurs.
+   */
+  plafonds?: PlafondsEquipe | null;
 }
 
 export type ResultatReservation =
@@ -59,7 +62,7 @@ export async function reserver(
   d: DemandeReservation,
 ): Promise<ResultatReservation> {
   const maintenant = d.maintenant ?? new Date();
-  const plafonds = d.plafonds ?? PLAFONDS_EQUIPE;
+  const plafonds = d.plafonds === undefined ? plafondsEquipe() : d.plafonds;
   const ctx = { semaine: d.semaine, mode: d.mode, runId: d.runId };
   try {
     return await prisma.$transaction(
@@ -72,6 +75,7 @@ export async function reserver(
 
         let accordeUsd = 0;
         if (d.compte !== "forfait") {
+          if (!plafonds) throw new Annulation("plafonds_absents");
           const avant = await lireCumuls(tx, ctx, maintenant);
           const decision = accorder(avant, d.demandeUsd, plafonds);
           if ("refus" in decision) throw new Annulation(decision.refus);
@@ -92,7 +96,7 @@ export async function reserver(
         });
 
         // Cumuls recalculés EN INCLUANT la ligne posée : filet contre toute erreur du calcul « avant ».
-        if (d.compte !== "forfait") {
+        if (d.compte !== "forfait" && plafonds) {
           const apres = await lireCumuls(tx, ctx, maintenant);
           const dm = (usd: number) => enDixMilliemes(usd);
           if (apres.passage > dm(plafonds.passage)) throw new Annulation("plafond_passage");
