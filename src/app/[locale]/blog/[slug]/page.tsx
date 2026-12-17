@@ -1,4 +1,5 @@
 import { paliersIndexable } from "@/lib/seo/markdown-alternate";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import type { Metadata } from "next";
 import { EncartEnVideo } from "@/components/videos/EncartEnVideo";
 import { themeDeCategorieBlog } from "@/server/videos/encarts";
@@ -114,7 +115,15 @@ export async function generateStaticParams() {
   return STATIC_LOCALES.flatMap((locale) => slugs.map((slug) => ({ locale, slug })));
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+/** Métadonnées de la version v2027 : identiques à l'ancienne (même titre, description, canonique, Open Graph) ; seul l'aperçu ajoute `noindex`. */
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const meta = await metadonneesArticle(props);
+  const { locale } = await props.params;
+  if (await pageNouvelle("blog-article", locale)) return avecApercu("blog-article", meta);
+  return meta;
+}
+
+async function metadonneesArticle({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   // Même neutralisation Qualiopi que le corps (cf. le rendu plus bas).
@@ -606,6 +615,70 @@ export default async function BlogArticle({ params }: Props) {
     view.updatedAt ?? view.publishedAt,
   );
   const faqJsonLdParLaPage = faqCorpsJsonLd !== null;
+
+  // Refonte 2027 : nouvelle présentation des articles de la base (corps HTML du générateur, jamais modifié).
+  // Les articles de fichier gardent l'ancien rendu. Mêmes données, mêmes JSON-LD que le rendu d'avant.
+  if (dbBodyHtml !== null && (await pageNouvelle("blog-article", locale))) {
+    const { CorpsArticle2027 } = await import("../_v2027/CorpsArticle");
+    const byline = bylineAuteurArticle(loc);
+    return (
+      <CorpsArticle2027
+        titre={view.title}
+        chapo={chapo}
+        categorySlug={view.categorySlug}
+        categorie={view.category}
+        publieLe={view.publishedAt}
+        majLe={view.updatedAt}
+        lecture={view.readingTime}
+        auteur={{
+          nom: byline.nom,
+          href: byline.href,
+          role: byline.bio,
+          avatarUrl: byline.avatarUrl,
+        }}
+        html={dbBodyHtml}
+        sommaire={tocItems.map((t) => ({ anchor: t.anchor, title: t.title }))}
+        essentiel={tldrText}
+        faq={faqItemsAffiches.map((f) => ({ q: f.question, r: f.answer }))}
+        faqDansJsonLd={faqJsonLdParLaPage}
+        jsonLd={[articleJsonLd, ...(faqCorpsJsonLd ? [faqCorpsJsonLd] : [])]}
+        fil={[
+          { nom: "Accueil", href: "/" },
+          ...breadcrumbItems.map((b) => ({ nom: b.label, href: b.href })),
+        ]}
+        sources={view.citations}
+        sourcesVerifiees={sourcesVerifiees}
+        voisins={{ prev: adjacent.prev, next: adjacent.next }}
+        lies={related.map((r) => ({
+          slug: r.slug,
+          titre: r.title,
+          chapo: r.excerpt,
+          publieLe: r.publishedAt,
+          lecture: r.readingTime,
+          categorySlug: null,
+          route: segmentForArticleType(r.type ?? "blog") as "blog" | "actualites" | "guides",
+        }))}
+        markdown={
+          paliersIndexable(view.tier)
+            ? { href: `/api/markdown/blog/${slug}`, title: `${view.title} (markdown)` }
+            : null
+        }
+        complements={
+          <>
+            <InfographiesDeLaPage chemin={`/fr/blog/${slug}`} locale={loc} />
+            <ArticlePeopleAlsoAsk items={peopleAlsoAsk} locale={loc} />
+          </>
+        }
+        fin={
+          <>
+            {themeEncart ? <EncartEnVideo theme={themeEncart} /> : null}
+            <ArticleNewsletterInline locale={loc} source="blog-fin-article" />
+            <LiensCommerciaux contexte="article" slug={slug} depuis="article" />
+          </>
+        }
+      />
+    );
+  }
 
   // Gabarits d'articles (PR S1) — interrupteur BLOG_GABARITS_V2 : éteint, ce bloc
   // n'est jamais exécuté (aucune requête ; les modules V2, sans effet de bord, restent importés) et le JSX

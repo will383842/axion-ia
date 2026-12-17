@@ -10,6 +10,7 @@ import { ArticleCard } from "@/components/marketing/ArticleCard";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { getAllBlogTagSlugs, getBlogPostsByTag } from "@/content/transversal";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { buildProductMetadata, buildCollectionPageJsonLd, SITE_URL } from "@/lib/seo";
 
 interface Props {
@@ -26,6 +27,19 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  if (await pageNouvelle("blog-facette", locale)) {
+    const { metaFacette } = await import("../../_v2027/facettes");
+    return avecApercu(
+      "blog-facette",
+      await metaFacette({
+        type: "tag",
+        chemin: `/blog/tag/${slug}`,
+        nom: `#${slug}`,
+        posts: getBlogPostsByTag(slug),
+        alternates: { fr: `/blog/tag/${slug}` },
+      }),
+    );
+  }
   const isFr = locale === "fr";
   return buildProductMetadata({
     locale,
@@ -43,6 +57,18 @@ export default async function BlogTagPage({ params }: Props) {
   const posts = getBlogPostsByTag(slug);
   if (posts.length === 0) notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle("blog-facette", locale)) {
+    const { CorpsFacette2027 } = await import("../../_v2027/CorpsFacette");
+    const { carteDepuisPost } = await import("../../_v2027/facettes");
+    return (
+      <CorpsFacette2027
+        type="tag"
+        nom={`#${slug}`}
+        chemin={`/blog/tag/${slug}`}
+        articles={posts.map(carteDepuisPost)}
+      />
+    );
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
 
