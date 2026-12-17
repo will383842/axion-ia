@@ -106,6 +106,10 @@ export async function informerCollaborateur(
   const enGarde =
     garde !== undefined && garde.statut !== "hors_regime" && garde.statut !== "non_ecrit";
   const sansBoutons = enGarde && garde?.statut !== "garde";
+  // RGPD C1 (minimisation, art. 5.1.c) : bloqué ou absent, l'apporteur ne peut pas agir ; la demande va à Axion-IA.com.
+  // Il apprend seulement qu'une demande est arrivée : ni nom, ni e-mail, ni téléphone, ni message du client.
+  const sansCoordonnees = garde?.statut === "bloque" || garde?.statut === "indisponible";
+  const avecDonnees = avec && !sansCoordonnees;
   const recueAt = donnees.recueAt;
   if (!demande.apporteurId) return echec(demande, "non_envoye_erreur", recueAt, fenetre);
 
@@ -123,7 +127,7 @@ export async function informerCollaborateur(
 
     const payload: Record<string, unknown> = {
       prenom: decryptPii(a.prenom) ?? "",
-      avecCoordonnees: avec,
+      avecCoordonnees: avecDonnees,
       recueLe: recueLe(donnees.recueAt),
       demandeId: demande.id,
       rappelSouhaite: donnees.rappelSouhaite,
@@ -137,7 +141,7 @@ export async function informerCollaborateur(
     // Constat 12 de l'audit : la charge du job (gardée dans Redis 7 à 30 jours, hors de portée de l'effacement RGPD) ne
     // porte AUCUNE coordonnée en clair dans le régime garde ; le gabarit les déchiffre au rendu.
     const protege = (v: string): string => encryptPii(v);
-    if (avec) {
+    if (avecDonnees) {
       Object.assign(payload, {
         entreprise: donnees.entreprise ?? undefined,
         siret: demande.siret ?? undefined,

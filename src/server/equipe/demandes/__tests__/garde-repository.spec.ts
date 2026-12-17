@@ -73,9 +73,26 @@ function db() {
         blocages.push({ ...a.data, leveAt: null });
         return a.data;
       },
-      findMany: async () => {
+      // Le faux APPLIQUE le `where` (apporteur, levée, SIREN ou empreinte, fin) : retirer un filtre du code fait rougir.
+      findMany: async (a: { where: Record<string, unknown> }) => {
         if (h.erreur) throw h.erreur;
-        return blocages;
+        const w = a.where as {
+          apporteurId: string;
+          leveAt: null;
+          OR: Array<{ siren?: string; empreinteEmail?: string }>;
+          finAt: { gt: Date };
+        };
+        return blocages.filter(
+          (b) =>
+            b.apporteurId === w.apporteurId &&
+            (w.leveAt === null ? b.leveAt === null : true) &&
+            w.OR.some(
+              (c) =>
+                (c.siren !== undefined && b.siren === c.siren) ||
+                (c.empreinteEmail !== undefined && b.empreinteEmail === c.empreinteEmail),
+            ) &&
+            (b.finAt as Date).getTime() > w.finAt.gt.getTime(),
+        );
       },
       updateMany: async (a: { where: { demandeId: string }; data: Record<string, unknown> }) => {
         const b = blocages.find((x) => x.demandeId === a.where.demandeId && x.leveAt === null);
@@ -370,6 +387,44 @@ describe("blocages", () => {
     expect(await lireBlocagesActifs("a1", {}, T0, db())).toEqual([]);
     h.erreur = Object.assign(new Error("t"), { code: "P2021" });
     expect(await lireBlocagesActifs("a1", { siren: "123456789" }, T0, db())).toEqual([]);
+  });
+  it("lecture : un blocage en vigueur est rendu (SIREN, puis empreinte quand il n'a pas de SIREN)", async () => {
+    await creerBlocage(base, db());
+    await creerBlocage(
+      { ...base, demandeId: "d2", siren: null, empreinteEmail: "EMPREINTE" },
+      db(),
+    );
+    expect(await lireBlocagesActifs("a1", { siren: "123456789" }, T0, db())).toHaveLength(1);
+    expect(await lireBlocagesActifs("a1", { empreinteEmail: "EMPREINTE" }, T0, db())).toHaveLength(
+      1,
+    );
+  });
+  it("lecture : blocage LEVÉ = vide", async () => {
+    await creerBlocage(base, db());
+    await leverBlocage("d1", "adm-1", "dérogation accordée par Will", T0, db());
+    expect(await lireBlocagesActifs("a1", { siren: "123456789" }, T0, db())).toEqual([]);
+  });
+  it("lecture : fin_at passée = vide (au jour même de fin_at, plus rien)", async () => {
+    await creerBlocage(base, db());
+    expect(await lireBlocagesActifs("a1", { siren: "123456789" }, base.finAt, db())).toEqual([]);
+    expect(
+      await lireBlocagesActifs(
+        "a1",
+        { siren: "123456789" },
+        new Date("2027-03-01T00:00:00Z"),
+        db(),
+      ),
+    ).toEqual([]);
+  });
+  it("lecture : autre SIREN ou autre apporteur = vide", async () => {
+    await creerBlocage(base, db());
+    expect(await lireBlocagesActifs("a1", { siren: "987654321" }, T0, db())).toEqual([]);
+    expect(await lireBlocagesActifs("a2", { siren: "123456789" }, T0, db())).toEqual([]);
+  });
+  it("lecture : « fin effective » = fin_at seule ; six_mois_at ne prolonge rien (même définition que la commission)", async () => {
+    await creerBlocage({ ...base, sixMoisAt: new Date("2027-06-14T17:00:00.000Z") }, db());
+    const apresFin = new Date("2027-03-01T00:00:00Z");
+    expect(await lireBlocagesActifs("a1", { siren: "123456789" }, apresFin, db())).toEqual([]);
   });
   it("lever exige un motif de 15 caractères, une seule fois", async () => {
     await creerBlocage(base, db());

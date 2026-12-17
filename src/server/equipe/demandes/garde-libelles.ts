@@ -43,3 +43,17 @@ export function libelleDate(d: Date): string {
     year: "numeric",
   }).format(d);
 }
+
+/**
+ * Premier instant où l'entreprise redevient déclarable : l'instant qui suit `fin_at` (23:59:59.999 du dernier jour,
+ * heure de Paris), donc minuit du jour suivant. Jamais « fin + 24 h » : le jour du changement d'heure en compte 23 ou 25.
+ *
+ * ⚠️ HYPOTHÈSE : `fin_at` vaut toujours 23:59:59.999 (Paris), fin de journée (`finReservation`). Si `fin_at` tombe en cours
+ * de journée (ex. futur passage à 6 mois : `ajouterMois(debut_at, 6)` avec `debut_at` = 18 h), le message dirait
+ * « Déclarable à partir du J » alors que le refus dure jusqu'au soir du J. Le lot qui écrira ce passage doit poser
+ * `fin_at` en fin de jour de Paris, OU cette fonction doit prendre le lendemain calendaire de `fin`.
+ * Source unique du message de refus (« Déclarable à partir du JJ/MM ») ET de l'e-mail de reprise.
+ */
+export function premierJourDeclarable(fin: Date): Date {
+  return new Date(fin.getTime() + 1);
+}
