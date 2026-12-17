@@ -2,13 +2,13 @@
 import { describe, expect, it } from "vitest";
 
 import { construireArbre, rendreImage } from "..";
-import { RUBRIQUES, TOUCHES } from "../charte";
+import { RUBRIQUES, TOUCHES, TOUCHE_PAR_RUBRIQUE } from "../charte";
 import { donneesIllustrationRubrique } from "../illustration-rubrique";
 import { pairesDepuisArbre, SEUIL_CONTRASTE } from "../contraste";
 import { rubriqueDeCategorie, urlIllustrationArticle } from "@/lib/seo/illustration-article";
 
 describe("illustration de rubrique des articles", () => {
-  it("chaque rubrique rend une carte article verte, lisible, sans repli sur la carte marque", async () => {
+  it("chaque rubrique rend une carte article à la couleur de sa rubrique, lisible, sans repli sur la carte marque", async () => {
     for (const rubrique of RUBRIQUES) {
       const r = await construireArbre("article", donneesIllustrationRubrique(rubrique));
       expect(r.role).toBe("article");
@@ -18,6 +18,25 @@ describe("illustration de rubrique des articles", () => {
         expect(p.rapport, `${rubrique} : « ${p.texte} »`).toBeGreaterThanOrEqual(SEUIL_CONTRASTE);
       }
     }
+  });
+
+  it("chaque rubrique porte SA touche (dégradé, lueurs, étoiles), pas le vert partout", async () => {
+    for (const rubrique of RUBRIQUES) {
+      const r = await construireArbre("article", donneesIllustrationRubrique(rubrique));
+      const props = (r.arbre as { props: { touche?: string; fond?: string } }).props;
+      expect(props.touche, rubrique).toBe(TOUCHE_PAR_RUBRIQUE[rubrique]);
+    }
+    const touches = new Set(RUBRIQUES.map((x) => TOUCHE_PAR_RUBRIQUE[x]));
+    expect(touches.size).toBeGreaterThan(3);
+  });
+
+  it("recette de la charte § 10 : trame, deux lueurs, deux étoiles, logo sur pilule blanche", async () => {
+    const r = await construireArbre("article", donneesIllustrationRubrique("audit"));
+    const json = JSON.stringify(r.arbre);
+    const rendu = await rendreImage("article", donneesIllustrationRubrique("audit"));
+    expect(rendu.status).toBe(200);
+    expect(json).toContain("Axion-IA.com");
+    expect(json).not.toContain(TOUCHES.vert.aplat);
   });
 
   it("la touche verte est celle de la charte (vert profond, jamais de bleu)", () => {

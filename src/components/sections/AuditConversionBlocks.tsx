@@ -123,7 +123,7 @@ export function WhyAxionIA({ isFr }: { isFr: boolean }): ReactNode {
         {
           icon: Layers,
           title: "Du diagnostic à l'implémentation",
-          body: "On ne livre pas un PDF qui dort dans un tiroir : on exécute le plan, même équipe.",
+          body: "On ne livre pas un PDF qui dort dans un tiroir : le plan se met en place, si vous le souhaitez.",
         },
         {
           icon: ScrollText,
@@ -145,12 +145,12 @@ export function WhyAxionIA({ isFr }: { isFr: boolean }): ReactNode {
         {
           icon: Wallet,
           title: "Clear quote, no black box",
-          body: "A clear, firm quote before we start. No opaque quote landing at €30k after 3 framing meetings. You know where you're going before signing." /* price-exempt: competitor opaque quote (foil), not an Axion-IA.com price */,
+          body: "A clear, written quote before we start. No opaque quote landing at €30k after 3 framing meetings. You know where you're going before signing." /* price-exempt: competitor opaque quote (foil), not an Axion-IA.com price */,
         },
         {
           icon: Layers,
           title: "From diagnosis to implementation",
-          body: "We don't ship a PDF that ends in a drawer: we execute the plan ourselves (Module 3 Implementation) with the same team.",
+          body: "We don't ship a PDF that ends in a drawer: the plan can be put in place if you wish (Module 3 Implementation).",
         },
         {
           icon: ScrollText,
@@ -321,8 +321,8 @@ export function BeyondAuditBlock({ isFr }: { isFr: boolean }): ReactNode {
             </h2>
             <p className="text-fg-soft mt-5 max-w-2xl text-base leading-relaxed sm:text-lg">
               {isFr
-                ? "Un rapport ne vaut rien dans un tiroir. La même équipe exécute : chatbots, automatisations, agents IA, intégrations CRM/ERP."
-                : "A report is worth nothing in a drawer. The same team executes: chatbots, automations, AI agents, CRM/ERP integrations."}
+                ? "Un rapport ne vaut rien dans un tiroir. Si vous le souhaitez, nous mettons en place : chatbots, automatisations, agents IA, intégrations CRM/ERP."
+                : "A report is worth nothing in a drawer. If you wish, we implement: chatbots, automations, AI agents, CRM/ERP integrations."}
             </p>
           </div>
           <div className="flex flex-col gap-3 lg:items-end">
@@ -334,11 +334,6 @@ export function BeyondAuditBlock({ isFr }: { isFr: boolean }): ReactNode {
               {isFr ? "Voir le Module 3 Implémentation" : "See Module 3 Implementation"}
               <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </Cta>
-            <p className="text-fg-muted text-[12px]">
-              {isFr
-                ? "Continuité d'équipe garantie · un interlocuteur unique du début à la fin."
-                : "Continuous team · no handover."}
-            </p>
           </div>
         </div>
       </Container>

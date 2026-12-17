@@ -31,11 +31,11 @@ export function SitesWebContactBand({
     variant === "quote"
       ? {
           eyebrow: isFr ? "Prêt·e à augmenter votre site ?" : "Ready to augment your site?",
-          titleA: isFr ? "Un devis ferme," : "A firm quote,",
-          titleB: isFr ? "sous 24-48 h" : "in 24-48 h",
+          titleA: isFr ? "Un devis écrit," : "A written quote,",
+          titleB: isFr ? "avec un devis écrit" : "with a written quote",
           desc: isFr
-            ? "Décrivez votre site ou votre projet : on revient vers vous avec un périmètre précis, un forfait fixe et un délai garanti. Forfait fixe, pas de régie, code et données à vous."
-            : "Describe your site or project: we come back to you with a precise scope, a fixed fee and a guaranteed timeline. Fixed fee, no time-and-materials, code and data yours.",
+            ? "Décrivez votre site ou votre projet : on revient vers vous avec un périmètre précis, un forfait fixe et un délai précisé au devis. Forfait fixe, pas de régie, code et données à vous."
+            : "Describe your site or project: we come back to you with a precise scope, a fixed fee and a timeline set out in the quote. Fixed fee, no time-and-materials, code and data yours.",
         }
       : {
           eyebrow: isFr ? "Pas sûr·e par où commencer ?" : "Not sure where to start?",
@@ -74,9 +74,7 @@ export function SitesWebContactBand({
               className="bg-primary text-primary-fg hover:bg-primary-hover shadow-[0_8px_24px_-8px_rgba(26,77,217,0.6)] hover:shadow-[0_12px_32px_-8px_rgba(26,77,217,0.7)]"
               track="sites-web-terracotta-band-contact"
             >
-              {isFr
-                ? "Décrire mon projet · devis sous 24-48 h"
-                : "Describe my project · quote in 24-48 h"}
+              {isFr ? "Décrire mon projet · devis écrit" : "Describe my project · written quote"}
               <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </Cta>
             <Cta

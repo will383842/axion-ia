@@ -102,6 +102,9 @@ vi.mock("@/components/admin/apporteurs/fiche/LienArchive", () => ({
 vi.mock("@/components/admin/apporteurs/fiche/BlocAvenant", () => ({
   BlocAvenant: () => <span>[[BlocAvenant]]</span>,
 }));
+vi.mock("@/components/admin/apporteurs/fiche/BlocPageProvisoire", () => ({
+  BlocPageProvisoire: () => <span>[[BlocPageProvisoire]]</span>,
+}));
 vi.mock("@/components/admin/apporteurs/fiche/RetraitDuReseau", () => ({
   RetraitDuReseau: ({ resiliationHref }: { resiliationHref?: string | null }) => (
     <span>{`[[RetraitDuReseau resiliationHref=${resiliationHref ?? "null"}]]`}</span>

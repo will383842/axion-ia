@@ -43,7 +43,7 @@ export async function buildBlogListingMetadata(locale: string, page: number): Pr
   if (!hasLocale(routing.locales, locale)) return {};
   const titleBase =
     locale === "fr"
-      ? "Blog IA pour dirigeants de TPE et PME · Axion-IA.com"
+      ? "Blog IA pour dirigeants · Axion-IA.com"
       : "Blog · methodology & AI use cases · Axion-IA.com";
   const title = page > 1 ? `${titleBase} · page ${page}` : titleBase;
   const meta = await buildProductMetadata({
@@ -52,7 +52,7 @@ export async function buildBlogListingMetadata(locale: string, page: number): Pr
     title,
     description:
       locale === "fr"
-        ? "Des guides, analyses et définitions pour comprendre l’IA et décider quoi en faire dans votre entreprise. Écrits pour les dirigeants de TPE et de PME."
+        ? "Des guides, analyses et définitions pour comprendre l’IA et décider quoi en faire dans votre entreprise. Écrits pour les dirigeants d’entreprise."
         : "Axion-IA.com articles: AI audit methodology, operational quick-wins, custom AI strategy.",
   });
   return {

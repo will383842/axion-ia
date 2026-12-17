@@ -11,6 +11,11 @@ import { membresIndexablesEquipe } from "@/lib/equipe/hub";
 import { roleCollaborateur } from "@/lib/equipe/depuis-arrivee";
 import { accordPourPhoto } from "@/lib/equipe/photo-adresse";
 import { SITE_URL } from "@/lib/seo";
+import {
+  SitemapDbIndisponibleError,
+  estPanneBase,
+  reponseSitemap503,
+} from "@/lib/seo/sitemap-erreur";
 import { SITEMAP_CACHE_HEADER } from "@/server/image-bank/constants";
 import { escapeXml } from "@/lib/xml";
 
@@ -21,8 +26,13 @@ export async function GET(): Promise<Response> {
   let membres: Awaited<ReturnType<typeof listPublishedMembers>> = [];
   try {
     membres = membresIndexablesEquipe(await listPublishedMembers());
-  } catch {
-    membres = [];
+  } catch (err) {
+    // Panne ≠ « aucune fiche » : 503 + Retry-After + no-store (Williams seul en 200 serait un plan réduit mis en cache).
+    if (!estPanneBase(err)) throw err;
+    console.error(
+      `[sitemap-images-equipe] ${new SitemapDbIndisponibleError("images-equipe").message} — réponse 503`,
+    );
+    return reponseSitemap503();
   }
 
   const entrees: string[] = [];

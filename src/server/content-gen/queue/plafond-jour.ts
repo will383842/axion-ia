@@ -1,6 +1,12 @@
 import { prisma } from "@/lib/prisma";
 import { lireDepensesGenerateurDepuisUsd } from "../../seo-pilotage/lecture-unique/depenses";
 import { debutJourParis } from "../plan-365/plan-365";
+import { readContentGenConfigDirect } from "../config-store";
+import {
+  BUDGET_JOUR_USD_DEFAUT,
+  CLE_BUDGET_JOUR_USD,
+  resoudreBudgetJourUsd,
+} from "../plafonds-console";
 
 /**
  * Plafond de dépense PAR JOUR du générateur de contenus (lignes dont `jobId` est un job de `content_gen_jobs` ; visio, Qualiopi,
@@ -12,11 +18,30 @@ import { debutJourParis } from "../plan-365/plan-365";
  * terminer n'est jamais retenu : il ne coûte plus rien en génération. Registre illisible : on reporte.
  * Aucune migration, aucune forme de tâche BullMQ.
  */
-export const PLAFOND_JOUR_USD_DEFAUT = 15;
+export const PLAFOND_JOUR_USD_DEFAUT = BUDGET_JOUR_USD_DEFAUT;
 
-export function plafondJourUsd(env: Record<string, string | undefined> = process.env): number {
-  const v = Number(env["CONTENT_GEN_PLAFOND_JOUR_USD"]);
-  return Number.isFinite(v) && v > 0 ? v : PLAFOND_JOUR_USD_DEFAUT;
+/**
+ * Plafond du jour. `valeurBase` (clé `generator_daily_budget_usd`, réglée depuis la console)
+ * l'emporte ; sinon l'environnement ; sinon le défaut. Sans valeur en base : comportement inchangé.
+ */
+export function plafondJourUsd(
+  env: Record<string, string | undefined> = process.env,
+  valeurBase?: unknown,
+): number {
+  return resoudreBudgetJourUsd(env, valeurBase).valeur;
+}
+
+/** Lit la valeur de la console ; base illisible = repli sur l'environnement puis le défaut. */
+export async function plafondJourUsdEffectif(
+  env: Record<string, string | undefined> = process.env,
+): Promise<number> {
+  let base: unknown = null;
+  try {
+    base = await readContentGenConfigDirect<unknown>(CLE_BUDGET_JOUR_USD, null);
+  } catch {
+    base = null;
+  }
+  return plafondJourUsd(env, base);
 }
 
 export type VerdictPlafondJour =

@@ -24,14 +24,14 @@ import type { Locale } from "@/i18n/routing";
 import { formaterDateAffichee } from "@/lib/seo/date-affichee";
 import { cn } from "@/lib/utils";
 
-export const HUB_H1_FR = "L’IA expliquée aux dirigeants de PME et de TPE";
+export const HUB_H1_FR = "L’IA expliquée aux dirigeants d’entreprise";
 
 /**
  * Paragraphe d'introduction citable (NOTE-SEO-GEO-HUB §2) : repris MOT POUR MOT
  * dans `CollectionPage.abstract` et ciblé par `speakable`.
  */
 export const HUB_INTRO_FR =
-  "Le blog d’Axion-IA.com publie des guides, des analyses et des définitions pour aider les dirigeants de TPE et de PME, partout en France, à comprendre l’IA et à décider quoi en faire dans leur entreprise. Chaque article indique son auteur, son temps de lecture et sa date de mise à jour.";
+  "Le blog d’Axion-IA.com publie des guides, des analyses et des définitions pour aider les dirigeants d’entreprise, d’association et de collectivité à comprendre l’IA et à décider quoi en faire dans leur structure. Chaque article indique son auteur, son temps de lecture et sa date de mise à jour.";
 
 const HUB_H1_EN = "AI explained for SME and small-business leaders";
 const HUB_INTRO_EN =
