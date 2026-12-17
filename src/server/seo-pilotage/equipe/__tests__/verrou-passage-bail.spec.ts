@@ -302,6 +302,27 @@ describe("reprise après échec ou par la routine : conclusion sans run_id", () 
     );
   });
 
+  it("secours expiré : prise avec run_id 42, puis fini et echoue avec run_id 42 acceptés, sans run_id refusé", async () => {
+    for (const etat of ["fini", "echoue"] as const) {
+      const c = fauxConfig();
+      await poserVerrou(c as never, prise({ detenteur: "1" }), T0);
+      expect((await poserVerrou(c as never, prise({ detenteur: "42" }), plus(BAIL_MS))).ok).toBe(
+        true,
+      );
+      // Ancien détenteur ou envoi sans run_id : refusé, le verrou reste pris.
+      expect((await poserVerrou(c as never, { ...fin, etat }, plus(4 * H))).ok).toBe(false);
+      expect(
+        (await poserVerrou(c as never, { ...fin, etat, detenteur: "1" }, plus(4 * H))).ok,
+      ).toBe(false);
+      expect(
+        (await poserVerrou(c as never, { ...fin, etat, detenteur: "42" }, plus(4 * H))).ok,
+      ).toBe(true);
+      expect((c.lignes.get("seo_equipe_passage:2026-S51")!.value as { etat: string }).etat).toBe(
+        etat,
+      );
+    }
+  });
+
   it("parcours du workflow : prise avec run_id, conclusion sans run_id", async () => {
     const c = fauxConfig();
     expect((await poserVerrou(c as never, prise({ detenteur: "42" }), T0)).ok).toBe(true);
