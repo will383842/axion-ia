@@ -250,10 +250,10 @@ export async function CorpsAccueil2027() {
               <div className="pc-b">
                 <h3 className="pc-t">
                   <Link href="/fr/un-a-un" prefetch={false}>
-                    Coaching IA un à&nbsp;un
+                    Coaching IA
                   </Link>
                 </h3>
-                <p>Un coach, un à un, sur vos vrais sujets.</p>
+                <p>Un expert, en tête-à-tête, sur vos vrais sujets.</p>
                 <span className="pc-va" aria-hidden="true">
                   <svg aria-hidden="true" focusable="false">
                     <use href="#i-arrow" />
