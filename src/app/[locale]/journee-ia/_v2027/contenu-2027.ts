@@ -186,12 +186,12 @@ export const RECEVEZ = {
   ],
   toutCela: { debut: "Tout cela, pour", prix: PRIX_HT },
   parPersonne: plafondParPersonne(),
-  perimetre: "Ce prix couvre la Journée IA seulement.",
+  perimetre: "Les autres prestations sont sur devis.",
   rembourse: {
     fort: `Moins de ${SEUIL_HT} de gains identifiés par an dans votre rapport ? La journée vous est remboursée intégralement.`,
     detail: `Sur demande écrite, hors heures de dépassement (CGV art. 47.10). ${CONDITION_GARANTIE}`,
   },
-  gratuit: "Un échange gratuit, sans engagement.",
+  gratuit: PREMIER_ECHANGE,
   note: {
     lien: "Conditions de remboursement et de la suite",
     suite: ` · devis de mise en place recommandée dans votre rapport, au moins ${eur(SEUIL_DEVIS_DEDUCTION_EUR)} HT hors abonnements, hébergement et maintenance, une seule fois ; ni les formations ni les audits ; pas si la journée est remboursée.`,
@@ -215,6 +215,8 @@ export const DEROULE = {
       alt: "Deux personnes devant un grand panneau d’outils : l’audit de la journée, service par service, chez le client.",
       titre: "Le matin, l’audit.",
       inverse: false,
+      texte:
+        "On part de vos tâches et, si vous le voulez, de vos comptes\u202f: votre bilan, les lignes à améliorer. Du concret.",
       exemple: {
         alt: "Exemple, pas le vôtre : trois tâches classées par priorité, la veille réglementaire, les factures fournisseurs et le planning des équipes.",
       },
@@ -235,7 +237,8 @@ export const DEROULE = {
       alt: "Le point du soir : un tableau de priorités classées, la ville au coucher du soleil derrière la fenêtre.",
       titre: "Le soir, vos priorités.",
       inverse: false,
-      texte: "Vous savez où vous gagnez.",
+      texte:
+        "Vous savez où vous gagnez\u202f: du temps pour vos équipes, de la marge, un meilleur service.",
     },
     {
       id: "rapport",
@@ -251,7 +254,7 @@ export const DEROULE = {
 // ── Avant de signer, rien à perdre ──────────────────────────────────────────────────────────────────────────────────
 
 export const AVANT = {
-  titre: { avant: "Avant de signer, rien à ", accent: "perdre" },
+  titre: { avant: "Avant de signer, vous gardez ", accent: "la main" },
   sceneAlt: "Un artisan prend un appel dans son atelier à l’aube, sa camionnette devant la maison.",
   etapes: [
     { libelle: "Échange gratuit", icone: "j-echange" },
@@ -322,7 +325,7 @@ export const BRAS_DROIT = {
   alt: "Un espace de travail auquel s’ajoutent des briques, au fil du temps.",
   evolutif:
     "Une base mise à disposition de tous nos clients : de nouveaux outils s’y ajoutent au fil du temps.",
-  lien: { href: "/fr", libelle: "Découvrir le Bras droit IA" },
+  lien: { href: "/fr", libelle: "Voir le Bras droit IA" },
 } as const;
 
 // ── Qui vient chez vous (la carte est celle du site : membres publiés seulement) ────────────────────────────────────
@@ -352,14 +355,14 @@ export const FAQ_VISIBLES: ReadonlyArray<QuestionJournee> = [
   },
   {
     q: `Combien coûte la Journée IA${Q}`,
-    r: `La Journée IA coûte ${PRIX_HT}, soit ${PRIX_TTC}, pour jusqu’à ${PERSONNES_MAX} personnes formées : audit, formation, attestations et rapport chiffré. Au moins ${SEUIL_HT} de gains identifiés par an, sinon la journée est remboursée (conditions : CGV art. 47.10). Rien ne se paie en ligne : vous recevez un devis écrit.`,
+    r: `La Journée IA coûte ${PRIX_HT}, soit ${PRIX_TTC}, pour jusqu’à ${PERSONNES_MAX} personnes formées : audit, formation, attestations et rapport chiffré. Au moins ${SEUIL_HT} de gains identifiés par an, sinon la journée est remboursée (conditions : CGV art. 47.10). Vous réglez sur devis écrit.`,
   },
   {
     q: `Et si l’audit trouve moins de ${SEUIL_HT} de gains${Q}`,
     r: `${REGLE_REMBOURSEMENT.phrase} ${CONDITION_GARANTIE}`,
   },
   {
-    q: `Qu’est-ce que Le Bras droit IA${Q}`,
+    q: `Qu’est-ce que le Bras droit IA${Q}`,
     r: "Le Bras droit IA, c’est votre assistant intelligent : mis à votre disposition dès que vous êtes client, il vous fait gagner des heures chaque semaine. Plus de productivité, plus de rentabilité. C’est une base mise à la disposition de tous les clients, à laquelle de nouveaux outils s’ajoutent au fil du temps.",
   },
   {
@@ -376,12 +379,12 @@ export const FAQ_VISIBLES: ReadonlyArray<QuestionJournee> = [
   },
   {
     q: `Que faut-il préparer pour la Journée IA${Q}`,
-    r: "Pour la Journée IA, vous n’avez rien à installer ni aucun logiciel à apprendre. Le matin, chaque service nous reçoit à son tour (la cartographie de l’entreprise) ; l’après-midi, les personnes formées travaillent sur leurs tâches. Rien ne part sans votre accord : vous fixez avec nous ce que l’on confie à l’IA.",
+    r: "Pour la Journée IA, tout se passe chez vous, avec vos outils habituels. Le matin, chaque service nous reçoit à son tour (la cartographie de l’entreprise) ; l’après-midi, les personnes formées travaillent sur leurs tâches. Rien ne part sans votre accord : vous fixez avec nous ce que l’on confie à l’IA.",
     liens: [{ texte: "la cartographie de l’entreprise", href: "/fr/cartographie" }],
   },
   {
     q: `Que se passe-t-il après la Journée IA${Q}`,
-    r: `Après la Journée IA, vous recevez votre rapport sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, avec le plan d’action sur 90 jours. Rien ne vous oblige à continuer ensuite. Pour le mettre en place, vous recevez un devis écrit : la mise en place de l’IA. Pour un audit plus poussé : l’audit IA.`,
+    r: `Après la Journée IA, vous recevez votre rapport sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, avec le plan d’action sur 90 jours. La suite, c’est vous qui la décidez. Pour le mettre en place, vous recevez un devis écrit : la mise en place de l’IA. Pour un audit plus poussé : l’audit IA.`,
     liens: [
       { texte: "la mise en place de l’IA", href: "/fr/implementation" },
       { texte: "l’audit IA", href: "/fr/audit" },
