@@ -214,6 +214,14 @@ export interface DemandeReservation {
   readonly reponses?: ReadonlyArray<{ question: string; reponse: string; position: number }>;
   /** Invités supplémentaires — Calendly en accepte dix au plus. */
   readonly invites?: readonly string[];
+  /**
+   * Champs facultatifs du contrat du formulaire (16/12/2026). VALIDÉS et portés par la demande, mais
+   * PAS ENCORE écrits : aucune colonne ne les accueille (migration à décider, voir la PR). Ils ne
+   * partent pas chez Calendly : l'event-type n'a pas de question correspondante.
+   */
+  readonly entreprise?: string;
+  readonly unMot?: string;
+  readonly porte?: "rendez-vous" | "demande-diagnostic";
   readonly utmSource?: string | null;
   readonly utmMedium?: string | null;
   readonly utmCampaign?: string | null;

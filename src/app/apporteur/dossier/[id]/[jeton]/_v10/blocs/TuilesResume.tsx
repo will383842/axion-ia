@@ -19,7 +19,7 @@ export function TuilesResume({ tuiles }: { tuiles: TuileResume[] }) {
               <span className="text-fg block text-[28px] leading-none font-extrabold">
                 {t.nombre}
               </span>
-              <span className="text-fg-soft mt-1 block text-[16px]">{t.libelle}</span>
+              <span className="text-fg-soft mt-1 block text-[18px]">{t.libelle}</span>
             </span>
           </a>
         </li>
