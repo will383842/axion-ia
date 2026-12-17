@@ -75,7 +75,7 @@ export const EN_BREF =
 
 export const INDISPONIBLE = {
   titre: "Les créneaux ne s’affichent pas pour le moment.",
-  texte: "Une question ? Nous écrire : nous vous répondons par e-mail.",
+  texte: "Laissez-nous un message : nous vous répondons par e-mail.",
   lien: "Nous écrire",
   href: "/fr/contact",
 } as const;
@@ -99,7 +99,7 @@ export const FAQ = [
   },
   {
     q: "Puis-je déplacer ou annuler l’échange ?",
-    r: "Oui, d’un clic. L’e-mail de confirmation contient un lien pour déplacer le rendez-vous et un lien pour l’annuler. Vous pouvez aussi nous écrire par le formulaire de contact.",
+    r: "Oui, d’un clic. L’e-mail de confirmation contient un lien pour déplacer l’échange et un lien pour l’annuler. Vous pouvez aussi nous écrire par le formulaire de contact.",
   },
   {
     q: "À quoi sert mon numéro de téléphone ?",
