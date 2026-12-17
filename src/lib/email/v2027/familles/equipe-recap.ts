@@ -72,7 +72,7 @@ export function recapEquipe(nom: string, payload: Payload): RecapEquipe | null {
     ["Modalité", valeurLisible(p["modalite"])],
     ["Lieu", valeurLisible(p["lieu"])],
     ["Public", valeurLisible(p["effectif"])],
-    ["Réponse avant le", valeurLisible(p["dateLimiteReponse"])],
+    ["Réponse d'ici au", valeurLisible(p["dateLimiteReponse"])],
   ];
   const lignes: LigneRecapEquipe[] = [];
   for (const [cle, valeur] of entrees) if (valeur !== null) lignes.push({ cle, valeur });
