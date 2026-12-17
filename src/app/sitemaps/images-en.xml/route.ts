@@ -5,6 +5,11 @@
 // Voir doc complète dans ce fichier-là.
 
 import { prisma } from "@/lib/prisma";
+import {
+  SitemapDbIndisponibleError,
+  estPanneBase,
+  reponseSitemap503,
+} from "@/lib/seo/sitemap-erreur";
 import { SITE_URL } from "@/lib/seo";
 
 import {
@@ -100,8 +105,10 @@ async function fetchPublishedImages(): Promise<ImageRow[]> {
       orderBy: { publishedAt: "desc" },
       take: MAX_URLS,
     });
-  } catch {
-    return [];
+  } catch (err) {
+    // Panne ≠ « aucune image » : 503 côté route.
+    if (!estPanneBase(err)) throw err;
+    throw new SitemapDbIndisponibleError("images-en");
   }
 }
 
@@ -109,7 +116,16 @@ export async function GET(): Promise<Response> {
   if (!EN_LOCALE_ENABLED) {
     return emptySitemapResponse();
   }
-  const rows = await fetchPublishedImages();
+  let rows: Awaited<ReturnType<typeof fetchPublishedImages>>;
+  try {
+    rows = await fetchPublishedImages();
+  } catch (err) {
+    if (err instanceof SitemapDbIndisponibleError) {
+      console.error(`[sitemap-images-en] ${err.message} — réponse 503`);
+      return reponseSitemap503();
+    }
+    throw err;
+  }
 
   const urlBlocks: string[] = [];
 

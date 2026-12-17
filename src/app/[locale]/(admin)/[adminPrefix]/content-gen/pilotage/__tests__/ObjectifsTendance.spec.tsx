@@ -24,6 +24,10 @@ const ligne = (surcharge: Partial<LigneObjectif> = {}): LigneObjectif => ({
   masqueIl28: false,
   masqueIl90: false,
   onglet: "google",
+  echantillon: null,
+  importPages: null,
+  libelleMesure: null,
+  etalonnage: null,
   courbe: {
     jours: ["2026-10-24", "2026-11-26", "2026-12-24", "2027-01-22"],
     valeurs: [800, 900, 1000, 1200],

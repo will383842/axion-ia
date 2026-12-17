@@ -741,6 +741,7 @@ export async function sweepStuckJobs(
 export async function sweepStrandedQualityJobs(
   improverQueue: Queue,
   settings: BacklogRecoverySettings,
+  genQueue?: Queue,
 ): Promise<RecoveryOutcome> {
   const threshold = new Date(Date.now() - settings.stuckAfterMinutes * MS_PER_MINUTE);
 
@@ -756,6 +757,19 @@ export async function sweepStrandedQualityJobs(
   for (const job of stranded) {
     const jobId = `quality-${job.id}-a${job.qualityImprovementAttempts}`;
     try {
+      // R2 — la régénération de la boucle qualité porte une AUTRE clé que la passe
+      // du juge (`content-gen-improve-<n>-<id>`, n = tentatives déjà incrémentées).
+      // Si elle est déjà dans `content-gen` (reportée au lendemain : plafond du
+      // jour, coupe-circuit), repasser le juge la doublerait et la repaierait.
+      if (genQueue) {
+        const regen = await genQueue.getJob(
+          `content-gen-improve-${job.qualityImprovementAttempts}-${job.id}`,
+        );
+        if (regen) {
+          skipped++;
+          continue;
+        }
+      }
       const existing = await improverQueue.getJob(jobId);
       const state = existing ? ((await existing.getState()) as BullJobState) : null;
       const action = resolveReenqueueAction(state);

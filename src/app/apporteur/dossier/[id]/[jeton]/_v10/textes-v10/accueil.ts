@@ -1,0 +1,36 @@
+/** Textes de l'Accueil V10 (écran E-02, aguerri). Tous les textes visibles vivent ici. */
+export const TEXTES_ACCUEIL_V10 = {
+  phraseHeros: "Voici ce qui compte aujourd'hui pour vos entreprises.",
+  declarer: "Déclarer une entreprise",
+  activiteTitre: "Mon activité en bref",
+  activitePeriode: "Les six derniers mois de versements",
+  prochainVersement: "Prochain versement",
+  versementEnVerification: "En vérification",
+  versementLe: (date: string) => `le ${date}`,
+  voirActivite: "Voir mon activité",
+  entreprisesTitre: "Mes entreprises en cours",
+  entreprisesVide:
+    "Vous n'avez encore déclaré aucune entreprise. Commencez par une que vous connaissez bien.",
+  voirToutes: "Voir toutes mes entreprises",
+  clientsTitre: "Pour mes clients",
+  ficheJourneeIa: "Fiche Journée IA",
+  imprimer: "Imprimer",
+  carte: "Ma carte de visite",
+  telechargerCarte: "Télécharger ma carte",
+  raccourcisTitre: "Raccourcis",
+  imprimerFiche: "Imprimer une fiche",
+  partagerPage: "Partager ma page",
+  nouveautesTitre: "Nouveautés",
+  questionTitre: "Une question ?",
+  questionLigne: "Notre équipe vous répond.",
+  allerAide: "Aller dans l'aide",
+  // Premier jour (aucune déclaration)
+  bienvenue: (prenom: string) => `Bienvenue ${prenom}`,
+  raccourcisPremierJourTitre: "Pour commencer",
+  imprimerFicheJourneeIa: "Imprimer la fiche Journée IA",
+  declarerPremiere: "Déclarer ma première entreprise",
+  activiteVideTitre: "Mon activité",
+  activiteVideIllustration: "Courbe en pointillé : votre activité apparaîtra ici.",
+  activiteVidePhrase:
+    "Vous n'avez encore déclaré aucune entreprise. Commencez par une que vous connaissez bien.",
+} as const;

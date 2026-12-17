@@ -85,7 +85,8 @@ beforeEach(() => {
 });
 afterAll(() => rmSync(racine, { recursive: true, force: true }));
 
-describe("GET /api/og/equipe/[slug]", () => {
+// Rendus PNG réels (next/og + sharp) : 3 à 5 s par cas sur un runner CI chargé, au-delà des 5 s par défaut.
+describe("GET /api/og/equipe/[slug]", { timeout: 30_000 }, () => {
   it("fiche publiée : 200, image/png de 1200 × 630, cache court", async () => {
     m.findFirst.mockResolvedValue(ok);
     const r = await appel("camille-lyon");
@@ -302,7 +303,8 @@ describe("GET /api/og/equipe/[slug]", () => {
       expect(r.headers.get("content-type")).toBe(`image/${meta.format}`);
       expect(r.headers.get("cache-control")).toBe("public, max-age=300, s-maxage=300");
     }
-  });
+    // Deux rendus PNG 1200 × 630 + un encodage sharp : le cas le plus lent du fichier.
+  }, 60_000);
 
   it("gabarit : logo 112 px, cachet 156 px, aucune arche, aucun nombre", () => {
     const source = lireSource("route.tsx");

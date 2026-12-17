@@ -226,7 +226,8 @@ export async function loadBlogArticleForView(
     const [rawCitations, imageAsset, catTags] = await Promise.all([
       prisma.contentCitation
         .findMany({
-          where: { articleId: dbArticle.id },
+          // Audit M6 : un lien mort (`isAlive: false`) n'est plus affiché dans les sources.
+          where: { articleId: dbArticle.id, externalReference: { isAlive: true } },
           // GEO-071 (audit GEO/AEO 2026-08-14) — `lastVerifiedAt` AJOUTE.
           // La colonne existe sur `ExternalReference` et le persisteur de
           // citations l'ecrit deja (`persist-citations.ts`), mais AUCUNE page ne

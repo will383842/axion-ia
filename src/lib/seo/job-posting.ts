@@ -12,6 +12,7 @@ import {
   normalizeApplicantCountries,
   salaryLabel,
 } from "@/lib/careers/format";
+import { alerterOffreSansLieu } from "@/lib/seo/offres-sans-lieu";
 import type { JobOffer } from "../../../prisma/generated/client";
 
 // Aligné sur le nœud Organization canonique (`seo.ts` `#organization`) : même
@@ -186,7 +187,10 @@ export function buildJobPostingJsonLd(
       jsonLd.applicantLocationRequirements = applicantLocationRequirements(offer, isFr);
     }
   } else {
-    jsonLd.applicantLocationRequirements = applicantLocationRequirements(offer, isFr);
+    // Aucun lieu exploitable (ni multi-villes, ni distance, ni ville) : on n'invente rien,
+    // pas de JobPosting (P-dc-6). L'alerte n'est écrite que sous JSONLD_VALIDATEUR_ENABLED.
+    alerterOffreSansLieu(offer);
+    return null;
   }
 
   // Rémunération : baseSalary

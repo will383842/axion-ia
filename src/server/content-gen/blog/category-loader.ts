@@ -98,8 +98,8 @@ export async function getBlogCategoryCounts(): Promise<Record<string, number>> {
  * Date ISO (YYYY-MM-DD) du dernier article de blog mis à jour, toutes catégories
  * confondues — signal de fraîcheur `dateModified` pour le hub `/blog/categorie`
  * (audit SEO/AEO 2026-06-25). Stub-safe (ADR 0026) : DB vide / build stub → null
- * (le hub n'émet alors pas de `dateModified`). Préfère `updatedAt` (dernière
- * révision) ; ne considère que les articles publiés non-news.
+ * (le hub n'émet alors pas de `dateModified`). Lit `ArticleTranslation.updatedAt` (dernière
+ * modification du texte, pas Article.updatedAt) ; ne considère que les articles publiés non-news.
  */
 export async function getBlogLatestArticleDate(): Promise<string | null> {
   const cats = await prisma.category
@@ -109,12 +109,14 @@ export async function getBlogLatestArticleDate(): Promise<string | null> {
     })
     .catch(() => []);
   if (cats.length === 0) return null;
-  const agg = await prisma.article
+  const agg = await prisma.articleTranslation
     .aggregate({
       where: {
-        categoryId: { in: cats.map((c) => c.id) },
-        status: "published",
-        isNews: false,
+        article: {
+          categoryId: { in: cats.map((c) => c.id) },
+          status: "published",
+          isNews: false,
+        },
       },
       _max: { updatedAt: true },
     })
