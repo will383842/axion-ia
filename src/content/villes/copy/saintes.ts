@@ -232,7 +232,7 @@ export const SAINTES_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous à Saintes et dans les communes voisines ?",
-      a: "Oui. Nous intervenons à Saintes (17100) et dans les communes limitrophes : Chaniers, Chermignac, Fontcouverte, Bussac-sur-Charente, ainsi qu'à Cognac et dans toute la Charente-Maritime. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui. Nous intervenons à Saintes (17100) et dans les communes limitrophes : Chaniers, Chermignac, Fontcouverte, Bussac-sur-Charente, ainsi qu'à Cognac et dans toute la Charente-Maritime. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels délais pour démarrer une mission IA à Saintes ?",

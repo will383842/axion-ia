@@ -49,7 +49,7 @@ export const VILLENEUVE_LES_AVIGNON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Villeneuve-lès-Avignon ?",
-      a: "Oui, Axion-IA.com intervient à Villeneuve-lès-Avignon et dans tout le Grand Avignon (Les Angles, Rochefort-du-Gard, Saze). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Villeneuve-lès-Avignon et dans tout le Grand Avignon (Les Angles, Rochefort-du-Gard, Saze). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Combien coûte un audit IA à Villeneuve-lès-Avignon  ?",

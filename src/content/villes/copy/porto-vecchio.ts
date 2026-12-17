@@ -49,7 +49,7 @@ export const PORTO_VECCHIO_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Porto-Vecchio et sud-est Corse ?",
-      a: "Oui, Axion-IA.com intervient à Porto-Vecchio et tout le sud-est corse (Bonifacio, Zonza, Lecci, Sainte-Lucie-de-Porto-Vecchio). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Porto-Vecchio et tout le sud-est corse (Bonifacio, Zonza, Lecci, Sainte-Lucie-de-Porto-Vecchio). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les hôteliers et restaurateurs haut de gamme ?",
@@ -65,7 +65,7 @@ export const PORTO_VECCHIO_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Porto-Vecchio ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

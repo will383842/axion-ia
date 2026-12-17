@@ -49,7 +49,7 @@ export const GENLIS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Genlis et dans l'est dijonnais ?",
-      a: "Oui, Axion-IA.com intervient à Genlis et dans toute la plaine de Saône est dijonnais (Auxonne, Longvic, Chevigny-Saint-Sauveur, Saint-Apollinaire). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Genlis et dans toute la plaine de Saône est dijonnais (Auxonne, Longvic, Chevigny-Saint-Sauveur, Saint-Apollinaire). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les artisans BTP et second œuvre ?",
@@ -65,7 +65,7 @@ export const GENLIS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Genlis ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Interventions dans vos locaux atelier, bureau ou commerce. Visio possible pour le suivi.",
+      a: "Nous intervenons partout en France, dans vos locaux. Interventions dans vos locaux atelier, bureau ou commerce. Visio possible pour le suivi.",
     },
   ],
 };

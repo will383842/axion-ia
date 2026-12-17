@@ -210,7 +210,7 @@ export const SAINT_LAURENT_DU_VAR_COPY: VilleCopy = {
           },
           {
             q: "Do you handle multilingual for the airport tourist clientele?",
-            a: "Yes. Your clientele is international. Axion-IA.com works anywhere in France, on site or remotely, including in Saint-Laurent-du-Var. We deliver FR/EN/IT/DE chatbots and journeys grounded in your own content (menus, rooms, services), not a generic module — adapted to Mediterranean seasonality.",
+            a: "Yes. Your clientele is international. Axion-IA.com works anywhere in France, at your premises, including in Saint-Laurent-du-Var. We deliver FR/EN/IT/DE chatbots and journeys grounded in your own content (menus, rooms, services), not a generic module — adapted to Mediterranean seasonality.",
           },
           {
             q: "Which technologies do you work with and where is the data hosted?",
@@ -226,7 +226,7 @@ export const SAINT_LAURENT_DU_VAR_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Laurent-du-Var ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Laurent-du-Var et toute la métropole Nice-Côte d'Azur (Nice, Cagnes-sur-Mer, Antibes, Cannes, Monaco). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Laurent-du-Var et toute la métropole Nice-Côte d'Azur (Nice, Cagnes-sur-Mer, Antibes, Cannes, Monaco). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les hôteliers et acteurs du tourisme ?",
@@ -242,7 +242,7 @@ export const SAINT_LAURENT_DU_VAR_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une intervention sur la Côte d'Azur ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Tarifs publics, pas de devis opaque.",
+      a: "Nous intervenons partout en France, dans vos locaux. Tarifs publics, pas de devis opaque.",
     },
   ],
 };

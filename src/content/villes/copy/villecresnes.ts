@@ -65,7 +65,7 @@ export const VILLECRESNES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Villecresnes ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Villecresnes, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Villecresnes, comme partout en France.",
     },
   ],
 };

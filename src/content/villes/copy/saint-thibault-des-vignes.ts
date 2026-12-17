@@ -49,7 +49,7 @@ export const SAINT_THIBAULT_DES_VIGNES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Thibault-des-Vignes ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Thibault-des-Vignes et dans tout le secteur Lagny–Marne-la-Vallée (Lagny-sur-Marne, Champs-sur-Marne, Torcy, Bussy-Saint-Georges). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Thibault-des-Vignes et dans tout le secteur Lagny–Marne-la-Vallée (Lagny-sur-Marne, Champs-sur-Marne, Torcy, Bussy-Saint-Georges). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les commerces de Saint-Thibault-des-Vignes ?",
@@ -65,7 +65,7 @@ export const SAINT_THIBAULT_DES_VIGNES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Thibault-des-Vignes ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention dans vos locaux ou en visio.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention dans vos locaux ou en visio.",
     },
   ],
 };

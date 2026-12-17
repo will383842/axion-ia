@@ -49,7 +49,7 @@ export const PACE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Pacé et ouest Rennes ?",
-      a: "Oui, Axion-IA.com intervient à Pacé et tout l'ouest de Rennes Métropole (Le Rheu, Vezin-le-Coquet, Mordelles, L'Hermitage). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Pacé et tout l'ouest de Rennes Métropole (Le Rheu, Vezin-le-Coquet, Mordelles, L'Hermitage). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les TPE et artisans pacéens ?",
@@ -65,7 +65,7 @@ export const PACE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Pacé ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos locaux ou en visio selon vos préférences. Tarifs transparents.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans vos locaux ou en visio selon vos préférences. Tarifs transparents.",
     },
   ],
 };

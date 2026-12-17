@@ -49,7 +49,7 @@ export const SAINT_ORENS_DE_GAMEVILLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Orens-de-Gameville ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Orens-de-Gameville et dans toute la couronne est de Toulouse (Balma, Labège, Escalquens). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Orens-de-Gameville et dans toute la couronne est de Toulouse (Balma, Labège, Escalquens). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Saint-Orens ?",
@@ -61,7 +61,7 @@ export const SAINT_ORENS_DE_GAMEVILLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une intervention IA à Saint-Orens ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention 1 journée minimum, atelier pratique dans vos locaux. Vos collaborateurs gèrent ensuite la stack en autonomie.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention 1 journée minimum, atelier pratique dans vos locaux. Vos collaborateurs gèrent ensuite la stack en autonomie.",
     },
     {
       q: "Proposez-vous du coaching IA individuel à Saint-Orens ?",

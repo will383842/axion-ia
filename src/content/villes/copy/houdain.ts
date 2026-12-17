@@ -49,7 +49,7 @@ export const HOUDAIN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Houdain et dans le bassin minier bethunois ?",
-      a: "Oui, Axion-IA.com intervient a Houdain et dans tout le bassin minier (Bethune, Bruay-la-Buissiere, Divion, Barlin). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Houdain et dans tout le bassin minier (Bethune, Bruay-la-Buissiere, Divion, Barlin). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les TPE artisanales de Houdain ?",

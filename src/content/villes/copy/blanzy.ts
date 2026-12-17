@@ -65,7 +65,7 @@ export const BLANZY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Blanzy ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention dans vos locaux, atelier pratique avec vos équipes. Sessions en visio également possibles pour les TPE éloignées.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention dans vos locaux, atelier pratique avec vos équipes. Sessions en visio également possibles pour les TPE éloignées.",
     },
   ],
 };

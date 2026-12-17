@@ -65,7 +65,7 @@ export const SALEILLES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saleilles ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Missions sur site dans votre bureau, cabinet ou commerce. Visio possible.",
+      a: "Nous intervenons partout en France, dans vos locaux. Missions sur site dans votre bureau, cabinet ou commerce. Visio possible.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const LARDY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Lardy et vallée de la Juine ?",
-      a: "Oui, Axion-IA.com intervient à Lardy et toute la vallée de la Juine (Arpajon, Étampes, Bouray-sur-Juine, Janville-sur-Juine). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Lardy et toute la vallée de la Juine (Arpajon, Étampes, Bouray-sur-Juine, Janville-sur-Juine). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services pour les TPE et artisans lardycois ?",
@@ -65,7 +65,7 @@ export const LARDY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Lardy ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

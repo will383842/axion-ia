@@ -113,9 +113,9 @@ export const REGIONS: ReadonlyArray<Region> = [
     metaDescEn:
       "AI audit in Île-de-France. 5 services for SMBs in the Paris region: AI audit, training, implementation, 1-to-1 executive coaching, AI web platforms/SaaS. Mid-caps and large accounts also covered. Paris, La Défense.",
     audienceLocalFr:
-      "L'Île-de-France concentre 1,2 million de TPE-PME — artisans dans tous les arrondissements parisiens, commerçants de la petite couronne, PME tech à Boulogne-Billancourt et Saint-Denis, professions libérales du 16ᵉ et du 8ᵉ. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
+      "L'Île-de-France concentre un tissu dense d’entreprises — artisans dans tous les arrondissements parisiens, commerçants de la petite couronne, PME tech à Boulogne-Billancourt et Saint-Denis, professions libérales du 16ᵉ et du 8ᵉ. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
     audienceLocalEn:
-      "Île-de-France concentrates 1.2 million SMBs — craftsmen in every Paris arrondissement, retailers in the inner suburbs, tech SMBs in Boulogne-Billancourt and Saint-Denis, professional services in the 16th and 8th. The AI Day takes place at your company’s premises, whatever your sector.",
+      "Île-de-France concentrates a dense fabric of businesses — craftsmen in every Paris arrondissement, retailers in the inner suburbs, tech SMBs in Boulogne-Billancourt and Saint-Denis, professional services in the 16th and 8th. The AI Day takes place at your company’s premises, whatever your sector.",
   },
   {
     slug: "auvergne-rhone-alpes",
@@ -141,9 +141,9 @@ export const REGIONS: ReadonlyArray<Region> = [
     metaDescEn:
       "AI audit in Auvergne-Rhône-Alpes. 5 services for SMBs: AI audit, corporate training, implementation, 1-to-1 coaching, AI web platforms/SaaS. Deep-tech mid-caps also covered. Lyon, Annecy, Clermont.",
     audienceLocalFr:
-      "L'Auvergne-Rhône-Alpes compte plus de 700 000 TPE-PME, du Pays roannais aux vallées alpines. Restaurateurs et hôteliers à Annecy et Chamonix, artisans bouchers à Lyon Confluence, PME mécaniques de la Loire et de la plasturgie d'Oyonnax, cabinets de conseil sur Part-Dieu, e-commerces de Lyon et d’Annecy. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
+      "L'Auvergne-Rhône-Alpes compte un tissu dense d’entreprises, du Pays roannais aux vallées alpines. Restaurateurs et hôteliers à Annecy et Chamonix, artisans bouchers à Lyon Confluence, PME mécaniques de la Loire et de la plasturgie d'Oyonnax, cabinets de conseil sur Part-Dieu, e-commerces de Lyon et d’Annecy. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
     audienceLocalEn:
-      "Auvergne-Rhône-Alpes counts over 700,000 SMBs, from the Roanne area to the Alpine valleys. Restaurateurs and hoteliers in Annecy and Chamonix, butchers in Lyon Confluence, mechanical SMBs in the Loire and Oyonnax plastics cluster, consulting firms on Part-Dieu, Lyon and Annecy e-commerces. The AI Day takes place at your company’s premises, whatever your sector.",
+      "Auvergne-Rhône-Alpes has a dense fabric of businesses, from the Roanne area to the Alpine valleys. Restaurateurs and hoteliers in Annecy and Chamonix, butchers in Lyon Confluence, mechanical SMBs in the Loire and Oyonnax plastics cluster, consulting firms on Part-Dieu, Lyon and Annecy e-commerces. The AI Day takes place at your company’s premises, whatever your sector.",
   },
   {
     slug: "provence-alpes-cote-d-azur",
@@ -169,9 +169,9 @@ export const REGIONS: ReadonlyArray<Region> = [
     metaDescEn:
       "AI audit in Provence-Alpes-Côte d'Azur. 5 services for SMBs: AI audit, training, implementation, 1-to-1 coaching, AI web platforms/SaaS. Mid-caps and tech also covered. Marseille, Aix, Nice, Toulon, Cannes.",
     audienceLocalFr:
-      "Provence-Alpes-Côte d'Azur abrite plus de 500 000 TPE-PME ancrées dans le tissu local — hôteliers et restaurateurs azuréens, viticulteurs varois, négociants marseillais, cabinets d'avocats à Aix, agences immobilières cannoises, artisans du Var et des Alpes. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
+      "Provence-Alpes-Côte d'Azur abrite un tissu dense d’entreprises ancrées dans le territoire — hôteliers et restaurateurs azuréens, viticulteurs varois, négociants marseillais, cabinets d'avocats à Aix, agences immobilières cannoises, artisans du Var et des Alpes. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
     audienceLocalEn:
-      "Provence-Alpes-Côte d'Azur hosts over 500,000 SMBs rooted in local fabric — Riviera hoteliers and restaurateurs, Var winemakers, Marseille traders, Aix law firms, Cannes real-estate agencies, Var and Alpine craftsmen. The AI Day takes place at your company’s premises, whatever your sector.",
+      "Provence-Alpes-Côte d'Azur hosts a dense fabric of businesses rooted in the local area — Riviera hoteliers and restaurateurs, Var winemakers, Marseille traders, Aix law firms, Cannes real-estate agencies, Var and Alpine craftsmen. The AI Day takes place at your company’s premises, whatever your sector.",
   },
   {
     slug: "occitanie",
@@ -194,7 +194,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     metaDescFr:
       "Audit IA, formation, implémentation, coaching en Occitanie, pour entreprises, associations et collectivités. Toulouse.",
     audienceLocalFr:
-      "L'Occitanie compte près de 600 000 TPE-PME — vignerons du Languedoc, restaurateurs et hôteliers de la Méditerranée, artisans toulousains, PME viticoles (Corbières, Minervois), cabinets médicaux à Montpellier, cabinets d'experts-comptables, agences de tourisme. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
+      "L'Occitanie compte un tissu dense d’entreprises — vignerons du Languedoc, restaurateurs et hôteliers de la Méditerranée, artisans toulousains, PME viticoles (Corbières, Minervois), cabinets médicaux à Montpellier, cabinets d'experts-comptables, agences de tourisme. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
   },
   {
     slug: "nouvelle-aquitaine",
@@ -217,7 +217,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     metaDescFr:
       "Audit IA, formation, implémentation, coaching en Nouvelle-Aquitaine, pour entreprises, associations et collectivités. Bordeaux, Pau.",
     audienceLocalFr:
-      "La Nouvelle-Aquitaine, plus grande région française, fédère plus de 550 000 TPE-PME. Domaines viticoles familiaux de Saint-Émilion à Médoc, restaurateurs et hôteliers du Bassin d'Arcachon, ostréiculteurs de Marennes, artisans bordelais, PME tech de Bordeaux Métropole, ETP du bois landais. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
+      "La Nouvelle-Aquitaine, plus grande région française, fédère un tissu dense d’entreprises. Domaines viticoles familiaux de Saint-Émilion à Médoc, restaurateurs et hôteliers du Bassin d'Arcachon, ostréiculteurs de Marennes, artisans bordelais, PME tech de Bordeaux Métropole, ETP du bois landais. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
   },
   {
     slug: "hauts-de-france",
@@ -240,7 +240,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     metaDescFr:
       "Audit IA, formation, implémentation, coaching en Hauts-de-France, pour entreprises, associations et collectivités. Lille.",
     audienceLocalFr:
-      "Les Hauts-de-France comptent plus de 460 000 TPE-PME. Estaminets et brasseries lilloises, artisans textiles roubaisiens, PME logistiques de Dunkerque et Calais, négoces agro-alimentaires de la Somme, cabinets dentaires d'Amiens, agences de voyages, fleuristes, traiteurs. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
+      "Les Hauts-de-France comptent un tissu dense d’entreprises. Estaminets et brasseries lilloises, artisans textiles roubaisiens, PME logistiques de Dunkerque et Calais, négoces agro-alimentaires de la Somme, cabinets dentaires d'Amiens, agences de voyages, fleuristes, traiteurs. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
   },
   {
     slug: "grand-est",
@@ -263,7 +263,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     metaDescFr:
       "Audit IA, formation, implémentation, coaching en Grand Est, pour entreprises, associations et collectivités. Strasbourg, Reims.",
     audienceLocalFr:
-      "Le Grand Est rassemble plus de 410 000 TPE-PME entre la Champagne et les frontières germaniques. Viticulteurs et caves de champagne (Reims, Épernay), winstubs alsaciennes, artisans strasbourgeois, restaurateurs lorrains, PME industrielles de Mulhouse, négoces transfrontaliers, professions libérales messines. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
+      "Le Grand Est rassemble un tissu dense d’entreprises entre la Champagne et les frontières germaniques. Viticulteurs et caves de champagne (Reims, Épernay), winstubs alsaciennes, artisans strasbourgeois, restaurateurs lorrains, PME industrielles de Mulhouse, négoces transfrontaliers, professions libérales messines. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
   },
   {
     slug: "pays-de-la-loire",
@@ -286,7 +286,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     metaDescFr:
       "Audit IA, formation, implémentation, coaching en Pays de la Loire, pour entreprises, associations et collectivités. Nantes.",
     audienceLocalFr:
-      "Les Pays de la Loire abritent près de 300 000 TPE-PME au tissu artisanal dense. Boulangers angevins, restaurateurs nantais, hôteliers de l'île de Ré et de la côte vendéenne, artisans choletais, PME agro de la Sarthe, ostréiculteurs de la Vendée maritime, cabinets de notaires. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
+      "Les Pays de la Loire abritent un tissu artisanal dense d’entreprises. Boulangers angevins, restaurateurs nantais, hôteliers de l'île de Ré et de la côte vendéenne, artisans choletais, PME agro de la Sarthe, ostréiculteurs de la Vendée maritime, cabinets de notaires. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
   },
   {
     slug: "bretagne",
@@ -309,7 +309,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     metaDescFr:
       "Audit IA, formation, implémentation, coaching en Bretagne, pour entreprises, associations et collectivités. Rennes, Brest, Quimper.",
     audienceLocalFr:
-      "La Bretagne compte près de 260 000 TPE-PME ancrées dans le terroir. Crêperies et restaurateurs de la côte d'Émeraude, ostréiculteurs de Cancale, artisans cidriers, négoces de poissons et fruits de mer, PME maritimes brestoises, cabinets vétérinaires, hôteliers du Morbihan, agriculteurs et coopératives. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
+      "La Bretagne compte un tissu dense d’entreprises ancrées dans le terroir. Crêperies et restaurateurs de la côte d'Émeraude, ostréiculteurs de Cancale, artisans cidriers, négoces de poissons et fruits de mer, PME maritimes brestoises, cabinets vétérinaires, hôteliers du Morbihan, agriculteurs et coopératives. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
   },
   {
     slug: "normandie",
@@ -332,7 +332,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     metaDescFr:
       "Audit IA, formation, implémentation, coaching en Normandie, pour entreprises, associations et collectivités. Rouen, Caen.",
     audienceLocalFr:
-      "La Normandie fédère plus de 240 000 TPE-PME. Restaurateurs et hôteliers de la côte fleurie (Deauville, Honfleur), artisans rouennais, négoces du port du Havre, cabinets dentaires de Caen, éleveurs et producteurs cidricoles, fromagers (Camembert, Livarot, Pont-l'Évêque), agences immobilières. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
+      "La Normandie fédère un tissu dense d’entreprises. Restaurateurs et hôteliers de la côte fleurie (Deauville, Honfleur), artisans rouennais, négoces du port du Havre, cabinets dentaires de Caen, éleveurs et producteurs cidricoles, fromagers (Camembert, Livarot, Pont-l'Évêque), agences immobilières. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
   },
   {
     slug: "bourgogne-franche-comte",
@@ -355,7 +355,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     metaDescFr:
       "Audit IA, formation, implémentation, coaching en Bourgogne-Franche-Comté, pour entreprises, associations et collectivités. Dijon.",
     audienceLocalFr:
-      "Bourgogne-Franche-Comté abrite plus de 200 000 TPE-PME. Domaines viticoles familiaux (Côte d'Or, Mâconnais), restaurateurs étoilés bourguignons, artisans dijonnais, PME de la microtechnique du Doubs, négoces de fromages (Comté, Époisses), cabinets de comptables, hôteliers de Beaune. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
+      "Bourgogne-Franche-Comté abrite un tissu dense d’entreprises. Domaines viticoles familiaux (Côte d'Or, Mâconnais), restaurateurs étoilés bourguignons, artisans dijonnais, PME de la microtechnique du Doubs, négoces de fromages (Comté, Époisses), cabinets de comptables, hôteliers de Beaune. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
   },
   {
     slug: "centre-val-de-loire",
@@ -378,7 +378,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     metaDescFr:
       "Audit IA, formation, implémentation, coaching en Centre-Val de Loire, pour entreprises, associations et collectivités. Orléans.",
     audienceLocalFr:
-      "Le Centre-Val de Loire compte près de 180 000 TPE-PME. Viticulteurs du Val de Loire (Sancerre, Vouvray, Chinon), restaurateurs tourangeaux, hôteliers des châteaux, artisans orléanais, PME logistiques, négoces de produits du terroir, fromagers (Sainte-Maure), cabinets vétérinaires ruraux. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
+      "Le Centre-Val de Loire compte un tissu dense d’entreprises. Viticulteurs du Val de Loire (Sancerre, Vouvray, Chinon), restaurateurs tourangeaux, hôteliers des châteaux, artisans orléanais, PME logistiques, négoces de produits du terroir, fromagers (Sainte-Maure), cabinets vétérinaires ruraux. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
   },
   {
     slug: "corse",
@@ -401,7 +401,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     metaDescFr:
       "Audit IA, formation, implémentation, coaching en Corse, pour entreprises, associations et collectivités. Ajaccio, Bastia, Porto-Vecchio, Calvi.",
     audienceLocalFr:
-      "La Corse compte près de 40 000 TPE-PME insulaires au tissu artisanal et touristique dense. Hôteliers et restaurateurs d'Ajaccio, Bonifacio, Porto-Vecchio, Calvi, viticulteurs des AOC corses (Patrimonio, Ajaccio, Sartène), charcutiers de Niolu, agences immobilières, négociants en clémentines, artisans bastiais. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
+      "La Corse compte un tissu dense d’entreprises insulaires, artisanal et touristique. Hôteliers et restaurateurs d'Ajaccio, Bonifacio, Porto-Vecchio, Calvi, viticulteurs des AOC corses (Patrimonio, Ajaccio, Sartène), charcutiers de Niolu, agences immobilières, négociants en clémentines, artisans bastiais. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
   },
 
   // === 5 DROM (Will 2026-05-26 — pages SEO dédiées) ===
@@ -432,7 +432,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     metaDescFr:
       "Audit IA, formation, implémentation, coaching en Guadeloupe, pour entreprises, associations et collectivités. Basse-Terre, Pointe-à-Pitre.",
     audienceLocalFr:
-      "La Guadeloupe abrite plus de 35 000 TPE-PME insulaires. Hôteliers et restaurateurs de Sainte-Anne et Saint-François, distillateurs de rhum agricole, exportateurs de banane et de melon, négociants en café et cacao, agences de tourisme caribéen, artisans pointois et basse-terriens, cabinets médicaux. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
+      "La Guadeloupe abrite un tissu dense d’entreprises insulaires. Hôteliers et restaurateurs de Sainte-Anne et Saint-François, distillateurs de rhum agricole, exportateurs de banane et de melon, négociants en café et cacao, agences de tourisme caribéen, artisans pointois et basse-terriens, cabinets médicaux. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
     dromLogisticsFr:
       "Intervenir en Guadeloupe se cadre autour de l'aéroport Pôle Caraïbes (Pointe-à-Pitre) ; la Basse-Terre s'atteint par la côte sous-le-vent ou la traversée centrale, et les Saintes, Marie-Galante et La Désirade par ferry. La Journée IA se tient dans vos locaux, à la date fixée avec vous.",
   },
@@ -457,7 +457,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     metaDescFr:
       "Audit IA, formation, implémentation, coaching en Martinique, pour entreprises, associations et collectivités. Fort-de-France, Lamentin, Schœlcher.",
     audienceLocalFr:
-      "La Martinique compte près de 32 000 TPE-PME ancrées dans le tissu créole. Hôteliers et restaurateurs des Trois-Îlets et de Sainte-Anne, distillateurs de rhum agricole AOC, exportateurs de banane et fruits tropicaux, négociants foyalais, cabinets médicaux, agences immobilières, artisans pêcheurs du François. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
+      "La Martinique compte un tissu dense d’entreprises ancrées dans le tissu créole. Hôteliers et restaurateurs des Trois-Îlets et de Sainte-Anne, distillateurs de rhum agricole AOC, exportateurs de banane et fruits tropicaux, négociants foyalais, cabinets médicaux, agences immobilières, artisans pêcheurs du François. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
     dromLogisticsFr:
       "Intervenir en Martinique se cadre autour de l'aéroport Aimé-Césaire (Le Lamentin) et de l'agglomération foyalaise. Distance utile : Fort-de-France → Sainte-Marie 35 min, → Trois-Îlets 20 min de ferry. La Journée IA se tient dans vos locaux, à la date fixée avec vous.",
   },
@@ -482,7 +482,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     metaDescFr:
       "Audit IA, formation, implémentation, coaching en Guyane, pour entreprises, associations et collectivités. Cayenne, Kourou, Saint-Laurent-du-Maroni.",
     audienceLocalFr:
-      "La Guyane fédère près de 15 000 TPE-PME amazoniennes. Restaurateurs et hôteliers de Cayenne et Rémire-Montjoly, sous-traitants aérospatiaux du Centre spatial guyanais à Kourou (logistique, ingénierie, maintenance), entreprises forestières et exploitants aurifères, négociants en bois précieux, artisans amérindiens, cabinets médicaux. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
+      "La Guyane fédère un tissu dense d’entreprises amazoniennes. Restaurateurs et hôteliers de Cayenne et Rémire-Montjoly, sous-traitants aérospatiaux du Centre spatial guyanais à Kourou (logistique, ingénierie, maintenance), entreprises forestières et exploitants aurifères, négociants en bois précieux, artisans amérindiens, cabinets médicaux. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
     dromLogisticsFr:
       "Intervenir en Guyane se cadre autour de l'aéroport Félix-Eboué (Cayenne) et de l'axe Cayenne → Kourou (60 km, 45 min). Saint-Laurent-du-Maroni est accessible par la RN1 (250 km). La Journée IA se tient dans vos locaux, à la date fixée avec vous.",
   },
@@ -507,7 +507,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     metaDescFr:
       "Audit IA, formation, implémentation, coaching à La Réunion, pour entreprises, associations et collectivités. Saint-Denis, Saint-Paul, Saint-Pierre.",
     audienceLocalFr:
-      "La Réunion compte plus de 75 000 TPE-PME insulaires au tissu dense. Hôteliers et restaurateurs des cirques (Cilaos, Salazie, Mafate) et de la côte ouest, planteurs et industriels de la canne à sucre, exportateurs de vanille Bourbon et de géranium rosat, PME tech de Saint-Denis et Sainte-Marie, agences de voyage volcanique (piton de la Fournaise), artisans dionysiens, cabinets médicaux. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
+      "La Réunion compte un tissu dense d’entreprises insulaires. Hôteliers et restaurateurs des cirques (Cilaos, Salazie, Mafate) et de la côte ouest, planteurs et industriels de la canne à sucre, exportateurs de vanille Bourbon et de géranium rosat, PME tech de Saint-Denis et Sainte-Marie, agences de voyage volcanique (piton de la Fournaise), artisans dionysiens, cabinets médicaux. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
     dromLogisticsFr:
       "Intervenir à La Réunion se cadre autour de l'aéroport Roland-Garros (Saint-Denis) ou Pierrefonds (Saint-Pierre). Axe Nord-Sud : Saint-Denis → Saint-Pierre 1h30 (route des Tamarins). La Journée IA se tient dans vos locaux, à la date fixée avec vous.",
   },
@@ -532,7 +532,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     metaDescFr:
       "Audit IA, formation, implémentation, coaching à Mayotte, pour entreprises, associations et collectivités. Mamoudzou, Dzaoudzi, Koungou, Sada.",
     audienceLocalFr:
-      "Mayotte fédère plus de 10 000 TPE-PME mahoraises au sein du plus jeune département français (101ᵉ depuis 2011). Producteurs de vanille Bourbon et d'ylang-ylang, pêcheurs artisanaux du lagon, commerçants mamoudziens et de Koungou, restaurateurs créoles et comoriens, cabinets médicaux du Centre hospitalier de Mayotte, négociants en produits tropicaux, artisans. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
+      "Mayotte fédère un tissu dense d’entreprises mahoraises au sein du plus jeune département français (101ᵉ depuis 2011). Producteurs de vanille Bourbon et d'ylang-ylang, pêcheurs artisanaux du lagon, commerçants mamoudziens et de Koungou, restaurateurs créoles et comoriens, cabinets médicaux du Centre hospitalier de Mayotte, négociants en produits tropicaux, artisans. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
     dromLogisticsFr:
       "Intervenir à Mayotte se cadre autour de l'aéroport de Dzaoudzi-Pamandzi (Petite-Terre), accessible depuis Mamoudzou via la barge maritime (~30 min). La Journée IA se tient dans vos locaux, à la date fixée avec vous.",
   },

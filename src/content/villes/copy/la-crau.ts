@@ -49,7 +49,7 @@ export const LA_CRAU_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à La Crau et dans l'agglo Toulon est ?",
-      a: "Oui, Axion-IA.com intervient à La Crau et dans toute l'agglo Toulon est (Hyères, La Garde, La Valette, Solliès). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à La Crau et dans toute l'agglo Toulon est (Hyères, La Garde, La Valette, Solliès). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les domaines viticoles de La Crau ?",
@@ -65,7 +65,7 @@ export const LA_CRAU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à La Crau ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Sur site, nous travaillons dans vos locaux professionnels, votre exploitation, votre domaine ou votre commerce.",
+      a: "Nous intervenons partout en France, dans vos locaux. Sur site, nous travaillons dans vos locaux professionnels, votre exploitation, votre domaine ou votre commerce.",
     },
   ],
 };

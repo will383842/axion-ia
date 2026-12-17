@@ -129,7 +129,7 @@ export const CLICHY_SOUS_BOIS_COPY: VilleCopy = {
           },
           {
             q: "Comment se déroule une intervention à Clichy-sous-Bois et où sont hébergées mes données ?",
-            a: "Axion IA intervient partout en France, sur site ou à distance. Vos données et votre code sont hébergeables en UE (RGPD), avec propriété totale et aucun abonnement imposé.",
+            a: "Axion IA intervient partout en France, dans vos locaux. Vos données et votre code sont hébergeables en UE (RGPD), avec propriété totale et aucun abonnement imposé.",
           },
         ],
         guarantees:
@@ -231,7 +231,7 @@ export const CLICHY_SOUS_BOIS_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous à Clichy-sous-Bois ?",
-      a: "Oui. Nous intervenons sur place à Clichy-sous-Bois, comme partout en France, ou à distance.",
+      a: "Oui. Nous intervenons sur place à Clichy-sous-Bois, comme partout en France.",
     },
     {
       q: "Quels délais pour démarrer une mission IA à Clichy-sous-Bois ?",

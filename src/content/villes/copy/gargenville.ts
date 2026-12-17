@@ -61,7 +61,7 @@ export const GARGENVILLE_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous en présentiel à Gargenville ?",
-      a: "Oui. Nous intervenons partout en France, sur place ou à distance. Interventions sur site dans vos locaux ou en format hybride visio + présentiel.",
+      a: "Oui. Nous intervenons partout en France, dans vos locaux. Interventions sur site dans vos locaux ou en format hybride visio + présentiel.",
     },
     {
       q: "Quels cas IA pour les PME de services du Mantois ?",

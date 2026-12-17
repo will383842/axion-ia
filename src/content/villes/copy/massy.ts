@@ -218,7 +218,7 @@ export const MASSY_COPY: VilleCopy = {
           },
           {
             q: "Do you operate beyond Massy, across the southern Essonne and towards Saclay?",
-            a: "Yes. Axion-IA.com works anywhere in France, on site or remotely, including western Essonne, the Saclay plateau and the southern Paris region. Kick-off and acceptance can happen on site; development iterations run in a hybrid on-site/remote mode.",
+            a: "Yes. Axion-IA.com works anywhere in France, at your premises, including western Essonne, the Saclay plateau and the southern Paris region. Kick-off and acceptance can happen on site; development iterations run in a hybrid on-site/remote mode.",
           },
         ],
         guarantees:
@@ -246,7 +246,7 @@ export const MASSY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Massy ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

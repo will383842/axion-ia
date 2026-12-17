@@ -52,9 +52,9 @@ export const MULHOUSE_COPY: VilleCopy = {
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Mulhouse (68) sur site — centre-ville, Parc des Collines, Technoparc Bourtzwiller, Zone Industrielle Île Napoléon et communes du bassin (Riedisheim, Kingersheim, Illzach, Pfastatt). Nous accompagnons les entreprises, ETI et grandes entreprises mulhousiennes (automobile, industrie, chimie, numérique, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Position trinationale et contraintes RGPD transfrontalières maîtrisées.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Mulhouse (68) dans vos locaux — centre-ville, Parc des Collines, Technoparc Bourtzwiller, Zone Industrielle Île Napoléon et communes du bassin (Riedisheim, Kingersheim, Illzach, Pfastatt). Nous accompagnons les entreprises, ETI et grandes entreprises mulhousiennes (automobile, industrie, chimie, numérique, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Position trinationale et contraintes RGPD transfrontalières maîtrisées.",
   directAnswerEn:
-    "Axion-IA.com is an AI company that intervenes in Mulhouse (68) on site — city centre, Parc des Collines, Technoparc Bourtzwiller, Zone Industrielle Île Napoléon and basin communes (Riedisheim, Kingersheim, Illzach, Pfastatt). We support Mulhouse micro-businesses, SMEs, mid-caps and large enterprises (automotive, industry, chemicals, digital, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. Tri-national position and cross-border GDPR constraints handled.",
+    "Axion-IA.com is an AI company that intervenes in Mulhouse (68) at your premises — city centre, Parc des Collines, Technoparc Bourtzwiller, Zone Industrielle Île Napoléon and basin communes (Riedisheim, Kingersheim, Illzach, Pfastatt). We support Mulhouse micro-businesses, SMEs, mid-caps and large enterprises (automotive, industry, chemicals, digital, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. Tri-national position and cross-border GDPR constraints handled.",
 
   seoHook: "automotive, textile & transfrontalier",
 
@@ -287,7 +287,7 @@ export const MULHOUSE_COPY: VilleCopy = {
           },
           {
             q: "Do you cover basin communes (Riedisheim, Kingersheim, Illzach)?",
-            a: "Yes. Axion-IA.com works anywhere in France, on site or remotely, including the full Mulhouse basin: Riedisheim, Kingersheim, Illzach, Pfastatt, Lutterbach, Brunstatt-Didenheim, Rixheim and the industrial zones.",
+            a: "Yes. Axion-IA.com works anywhere in France, at your premises, including the full Mulhouse basin: Riedisheim, Kingersheim, Illzach, Pfastatt, Lutterbach, Brunstatt-Didenheim, Rixheim and the industrial zones.",
           },
           {
             q: "Do I need AI maturity to engage you?",

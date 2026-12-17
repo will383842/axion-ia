@@ -49,7 +49,7 @@ export const MOUILLERON_LE_CAPTIF_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Mouilleron-le-Captif ?",
-      a: "Oui, Axion-IA.com intervient à Mouilleron-le-Captif et dans toute l'agglomération de La Roche-sur-Yon (La Ferrière, Dompierre-sur-Yon, Le Poiré-sur-Vie). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Mouilleron-le-Captif et dans toute l'agglomération de La Roche-sur-Yon (La Ferrière, Dompierre-sur-Yon, Le Poiré-sur-Vie). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Mouilleron-le-Captif  ?",

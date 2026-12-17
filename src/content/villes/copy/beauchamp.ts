@@ -49,7 +49,7 @@ export const BEAUCHAMP_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Beauchamp et dans la vallée de Montmorency ?",
-      a: "Oui, Axion-IA.com intervient à Beauchamp et dans toute la vallée de Montmorency (Taverny, Montmorency, Saint-Leu-la-Forêt, Pierrelaye). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Beauchamp et dans toute la vallée de Montmorency (Taverny, Montmorency, Saint-Leu-la-Forêt, Pierrelaye). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le prix d'un audit IA à Beauchamp ?",
@@ -65,7 +65,7 @@ export const BEAUCHAMP_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Beauchamp ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention dans vos locaux, atelier pratique avec vos équipes, livraison d'outils configurés. Visio possible selon préférence.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention dans vos locaux, atelier pratique avec vos équipes, livraison d'outils configurés. Visio possible selon préférence.",
     },
   ],
 };

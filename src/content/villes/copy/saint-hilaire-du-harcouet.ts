@@ -49,7 +49,7 @@ export const SAINT_HILAIRE_DU_HARCOUET_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Hilaire-du-Harcouët ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Hilaire-du-Harcouët et dans le bocage sud-manchois (Mortain, Avranches, Fougères, Barenton). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Hilaire-du-Harcouët et dans le bocage sud-manchois (Mortain, Avranches, Fougères, Barenton). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les éleveurs bovins du bocage manchois ?",
@@ -65,7 +65,7 @@ export const SAINT_HILAIRE_DU_HARCOUET_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Saint-Hilaire-du-Harcouët ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Tarifs transparents.",
+      a: "Nous intervenons partout en France, dans vos locaux. Tarifs transparents.",
     },
   ],
 };

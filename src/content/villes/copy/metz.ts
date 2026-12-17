@@ -53,7 +53,7 @@ export const METZ_COPY: VilleCopy = {
   directAnswerFr:
     "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient Ã  Metz (57) sur site — Technopôle Metz 2000, Quartier de l'Amphithéâtre, Actipôle Metz Nord, Montigny-lès-Metz, Woippy et communes de l'Eurométropole. Nous accompagnons les entreprises, ETI et grandes entreprises messines (industrie automobile, banque, numérique, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is an AI company that intervenes in Metz (57) on site — Technopôle Metz 2000, Quartier de l'Amphithéâtre, Actipôle Metz Nord, Montigny-lès-Metz, Woippy and Eurométropole communes. We support Metz micro-businesses, SMEs, mid-caps and large enterprises (automotive industry, banking, digital, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Metz (57) at your premises — Technopôle Metz 2000, Quartier de l'Amphithéâtre, Actipôle Metz Nord, Montigny-lès-Metz, Woippy and Eurométropole communes. We support Metz micro-businesses, SMEs, mid-caps and large enterprises (automotive industry, banking, digital, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "transfrontalier, automotive & numérique",
 

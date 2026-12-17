@@ -49,7 +49,7 @@ export const ROCHEFORT_DU_GARD_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Rochefort-du-Gard ?",
-      a: "Oui, Axion-IA.com intervient à Rochefort-du-Gard et entre Nîmes et Avignon (Les Angles, Villeneuve-lès-Avignon, Saze, Domazan). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Rochefort-du-Gard et entre Nîmes et Avignon (Les Angles, Villeneuve-lès-Avignon, Saze, Domazan). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Combien coûte un audit IA à Rochefort-du-Gard  ?",

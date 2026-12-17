@@ -55,9 +55,9 @@ export const ANGERS_COPY: VilleCopy = {
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Angers (49) sur site dans toute la métropole Angers Loire Métropole et le bassin Maine-et-Loire. Nous accompagnons les entreprises, ETI et grandes entreprises angevines — filière végétale (Vegepolys Valley), industrie, agroalimentaire, tertiaire et French Tech Angers — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Angers (49) dans vos locaux, dans toute la métropole Angers Loire Métropole et le bassin Maine-et-Loire. Nous accompagnons les entreprises, ETI et grandes entreprises angevines — filière végétale (Vegepolys Valley), industrie, agroalimentaire, tertiaire et French Tech Angers — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique.",
   directAnswerEn:
-    "Axion-IA.com is an AI company that intervenes in Angers (49) on site across the Angers Loire Métropole and the Maine-et-Loire area. We support Angers micro-businesses, SMEs, mid-caps and large enterprises — plant industry (Vegepolys Valley), manufacturing, agri-food, services and French Tech Angers — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in.",
+    "Axion-IA.com is an AI company that intervenes in Angers (49) at your premises across the Angers Loire Métropole and the Maine-et-Loire area. We support Angers micro-businesses, SMEs, mid-caps and large enterprises — plant industry (Vegepolys Valley), manufacturing, agri-food, services and French Tech Angers — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in.",
 
   seoHook: "filière végétale & industrie manufacturière",
   topSectorsNaf: [

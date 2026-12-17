@@ -230,7 +230,7 @@ export const SOISSONS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Soissons ?",
-      a: "Oui. Axion-IA.com se déplace à Soissons et dans le sud de l'Aisne (Villers-Cotterêts, Crépy-en-Valois, Vic-sur-Aisne, Braine). Nos consultants seniors interviennent sur site ou en visio, selon vos contraintes logistiques.",
+      a: "Oui. Axion-IA.com se déplace à Soissons et dans le sud de l'Aisne (Villers-Cotterêts, Crépy-en-Valois, Vic-sur-Aisne, Braine). Nos spécialistes interviennent sur site ou en visio, selon vos contraintes logistiques.",
     },
     {
       q: "Accompagnez-vous la filière agroalimentaire de Soissons ?",

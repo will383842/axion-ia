@@ -49,7 +49,7 @@ export const VILLEMANDEUR_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Villemandeur et dans le Montargois ?",
-      a: "Oui, Axion-IA.com intervient à Villemandeur et dans toute l'agglomération montargoise (Montargis, Amilly, Châlette-sur-Loing, Paucourt). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Villemandeur et dans toute l'agglomération montargoise (Montargis, Amilly, Châlette-sur-Loing, Paucourt). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les TPE et artisans de Villemandeur ?",
@@ -65,7 +65,7 @@ export const VILLEMANDEUR_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission sur site à Villemandeur ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Audit sur place : 4h sur site. Interventions : 1 à 5 jours selon le besoin.",
+      a: "Nous intervenons partout en France, dans vos locaux. Audit sur place : 4h sur site. Interventions : 1 à 5 jours selon le besoin.",
     },
   ],
 };

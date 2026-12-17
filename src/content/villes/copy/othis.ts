@@ -49,7 +49,7 @@ export const OTHIS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Othis et dans le nord Seine-et-Marne ?",
-      a: "Oui, Axion-IA.com intervient à Othis et dans tout le nord Seine-et-Marne (Dammartin-en-Goële, Moussy-le-Neuf, Saint-Mard, Villeneuve-sous-Dammartin). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Othis et dans tout le nord Seine-et-Marne (Dammartin-en-Goële, Moussy-le-Neuf, Saint-Mard, Villeneuve-sous-Dammartin). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les PME logistiques du bassin Roissy ?",
@@ -65,7 +65,7 @@ export const OTHIS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Othis ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention dans vos locaux, atelier pratique avec vos équipes. Sessions en visio également possibles.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention dans vos locaux, atelier pratique avec vos équipes. Sessions en visio également possibles.",
     },
   ],
 };

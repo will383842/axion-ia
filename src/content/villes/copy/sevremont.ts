@@ -49,7 +49,7 @@ export const SEVREMONT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Sèvremont et dans le haut bocage vendéen ?",
-      a: "Oui, Axion-IA.com intervient à Sèvremont et dans tout le haut bocage vendéen (Les Herbiers, Pouzauges, Mortagne-sur-Sèvre). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Sèvremont et dans tout le haut bocage vendéen (Les Herbiers, Pouzauges, Mortagne-sur-Sèvre). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les exploitations agricoles de Sèvremont ?",
@@ -65,7 +65,7 @@ export const SEVREMONT_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Sèvremont ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans vos locaux professionnels, atelier ou exploitation agricole.",
+      a: "Nous intervenons partout en France, dans vos locaux. Déplacement sur site dans vos locaux professionnels, atelier ou exploitation agricole.",
     },
   ],
 };

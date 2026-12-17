@@ -49,7 +49,7 @@ export const VALDALLIERE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Valdallière et dans le bocage sud-ouest ?",
-      a: "Oui, Axion-IA.com intervient à Valdallière et tout le bocage sud-ouest Calvados (Vire Normandie, Souleuvre-en-Bocage, Condé-en-Normandie). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Valdallière et tout le bocage sud-ouest Calvados (Vire Normandie, Souleuvre-en-Bocage, Condé-en-Normandie). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les éleveurs et exploitations laitières du bocage ?",
@@ -65,7 +65,7 @@ export const VALDALLIERE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA en zone rurale bocage ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site (exploitation, laiterie, atelier, commerce).",
+      a: "Nous intervenons partout en France, dans vos locaux. Déplacement sur site (exploitation, laiterie, atelier, commerce).",
     },
   ],
 };

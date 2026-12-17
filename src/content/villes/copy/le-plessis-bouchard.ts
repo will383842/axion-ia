@@ -49,7 +49,7 @@ export const LE_PLESSIS_BOUCHARD_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il au Plessis-Bouchard et dans Val-et-Forêt ?",
-      a: "Oui, Axion-IA.com intervient au Plessis-Bouchard et dans toute l'agglomération Val-et-Forêt (Franconville, Beauchamp, Montlignon, Saint-Prix). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient au Plessis-Bouchard et dans toute l'agglomération Val-et-Forêt (Franconville, Beauchamp, Montlignon, Saint-Prix). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le prix d'un audit IA au Plessis-Bouchard ?",
@@ -65,7 +65,7 @@ export const LE_PLESSIS_BOUCHARD_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com au Plessis-Bouchard ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention dans vos locaux, atelier pratique avec vos équipes, livraison d'outils configurés.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention dans vos locaux, atelier pratique avec vos équipes, livraison d'outils configurés.",
     },
   ],
 };

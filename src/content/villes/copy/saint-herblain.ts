@@ -236,7 +236,7 @@ export const SAINT_HERBLAIN_COPY: VilleCopy = {
     },
     {
       q: "Couvrez-vous les communes voisines de Saint-Herblain ?",
-      a: "Oui : Nantes, Indre, Couëron, Sautron, Orvault et Bouguenais sont couvertes, comme toute Nantes Métropole. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui : Nantes, Indre, Couëron, Sautron, Orvault et Bouguenais sont couvertes, comme toute Nantes Métropole. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Vos automatisations à Saint-Herblain sont-elles conformes au RGPD ?",

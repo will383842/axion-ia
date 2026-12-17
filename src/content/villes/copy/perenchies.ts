@@ -49,7 +49,7 @@ export const PERENCHIES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Pérenchies et dans la MEL ouest ?",
-      a: "Oui, Axion-IA.com intervient à Pérenchies et dans toute la Métropole Européenne de Lille ouest (Lille, Armentières, Tourcoing, Lambersart, La Madeleine), jusqu'à la frontière belge. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Pérenchies et dans toute la Métropole Européenne de Lille ouest (Lille, Armentières, Tourcoing, Lambersart, La Madeleine), jusqu'à la frontière belge. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les commerçants et artisans de Pérenchies ?",
@@ -65,7 +65,7 @@ export const PERENCHIES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Pérenchies ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans votre commerce, atelier, bureau ou en visio.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans votre commerce, atelier, bureau ou en visio.",
     },
   ],
 };

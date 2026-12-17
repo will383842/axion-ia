@@ -218,7 +218,7 @@ export const NOISY_LE_GRAND_COPY: VilleCopy = {
           },
           {
             q: "Where is data hosted and how do you operate in Noisy-le-Grand?",
-            a: "European Union hosting by default, GDPR compliance built in from the design stage. Axion-IA.com works anywhere in France, on site or remotely, including at your Mont d'Est, Pavé Neuf or town-centre offices. The kick-off is always in person.",
+            a: "European Union hosting by default, GDPR compliance built in from the design stage. Axion-IA.com works anywhere in France, at your premises, including at your Mont d'Est, Pavé Neuf or town-centre offices. The kick-off is always in person.",
           },
         ],
         guarantees:
@@ -230,7 +230,7 @@ export const NOISY_LE_GRAND_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Noisy-le-Grand et à Marne-la-Vallée ?",
-      a: "Oui, Axion-IA.com intervient à Noisy-le-Grand et dans tout l'est francilien (Marne-la-Vallée, Bry-sur-Marne, Champs-sur-Marne). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Noisy-le-Grand et dans tout l'est francilien (Marne-la-Vallée, Bry-sur-Marne, Champs-sur-Marne). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les PME tertiaires du quartier du Mont d'Est ?",

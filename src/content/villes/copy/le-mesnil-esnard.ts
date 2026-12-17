@@ -49,7 +49,7 @@ export const LE_MESNIL_ESNARD_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il au Mesnil-Esnard et dans l'agglo de Rouen ?",
-      a: "Oui, Axion-IA.com intervient au Mesnil-Esnard et dans toute la metropole rouennaise (Rouen, Bonsecours, Darnetal, Franqueville-Saint-Pierre). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient au Mesnil-Esnard et dans toute la metropole rouennaise (Rouen, Bonsecours, Darnetal, Franqueville-Saint-Pierre). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les professions liberales du Mesnil-Esnard ?",

@@ -49,7 +49,7 @@ export const MONTDIDIER_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Montdidier et dans le Santerre ?",
-      a: "Oui, Axion-IA.com intervient à Montdidier et tout le Santerre (Roye, Péronne, Moreuil, Ailly-sur-Noye). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Montdidier et tout le Santerre (Roye, Péronne, Moreuil, Ailly-sur-Noye). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les exploitations agricoles du Santerre ?",
@@ -65,7 +65,7 @@ export const MONTDIDIER_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Montdidier ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans vos locaux ou exploitation.",
+      a: "Nous intervenons partout en France, dans vos locaux. Mission sur site dans vos locaux ou exploitation.",
     },
   ],
 };

@@ -230,7 +230,7 @@ export const ARCUEIL_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Arcueil et dans le Val-de-Marne sud ?",
-      a: "Oui, Axion-IA.com accompagne les TPE et PME d'Arcueil et du sud parisien. Nous intervenons partout en France, sur place ou à distance, et travaillons aussi en visio. Tarifs publics.",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME d'Arcueil et du sud parisien. Nous intervenons partout en France, dans vos locaux, et travaillons aussi en visio. Tarifs publics.",
     },
     {
       q: "Quels gains IA pour un éditeur logiciel ou une agence arcueillaise ?",

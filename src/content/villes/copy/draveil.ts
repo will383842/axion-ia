@@ -18,9 +18,9 @@ export const DRAVEIL_COPY: VilleCopy = {
   ecosystemEn:
     "Draveil, étirée le long de la Seine et adossée à la forêt de Sénart, est une commune résidentielle de l'Essonne intégrée au sud de l'agglomération parisienne. Son économie locale repose sur le commerce de centre-ville, l'artisanat du bâtiment, la restauration, les services aux particuliers et les professions libérales installées au plus près des habitants. Ce maillage de TPE et de petites PME, souvent en sous-effectif administratif, tire un bénéfice immédiat de l'IA pour automatiser devis, relances et gestion du quotidien.",
   distancesFr:
-    "Draveil est à 25 km au sud de Paris, reliée par le RER D via Juvisy-sur-Orge (10 min) et à 12 km de l'aéroport de Paris-Orly. Massy TGV est à 20 km. Nous intervenons partout en France, sur place ou à distance.",
+    "Draveil est à 25 km au sud de Paris, reliée par le RER D via Juvisy-sur-Orge (10 min) et à 12 km de l'aéroport de Paris-Orly. Massy TGV est à 20 km. Nous intervenons partout en France, dans vos locaux.",
   distancesEn:
-    "Draveil est à 25 km au sud de Paris, reliée par le RER D via Juvisy-sur-Orge (10 min) et à 12 km de l'aéroport de Paris-Orly. Massy TGV est à 20 km. Nous intervenons partout en France, sur place ou à distance.",
+    "Draveil est à 25 km au sud de Paris, reliée par le RER D via Juvisy-sur-Orge (10 min) et à 12 km de l'aéroport de Paris-Orly. Massy TGV est à 20 km. Nous intervenons partout en France, dans vos locaux.",
   topSectorsNaf: [
     "BTP et artisanat du bâtiment",
     "Commerce et restauration de bord de Seine",
@@ -132,7 +132,7 @@ export const DRAVEIL_COPY: VilleCopy = {
           },
           {
             q: "Comment se déroule une mission à Draveil ?",
-            a: "Nous intervenons partout en France, sur place ou à distance. Kick-off et passation en présentiel — au commerce, au cabinet ou sur la ZA de Mainville ; itérations à distance. Devis sous 24 à 48 h selon la complexité.",
+            a: "Nous intervenons partout en France, dans vos locaux. Kick-off et passation en présentiel — au commerce, au cabinet ou sur la ZA de Mainville ; itérations à distance. Devis sous 24 à 48 h selon la complexité.",
           },
         ],
         guarantees:
@@ -218,7 +218,7 @@ export const DRAVEIL_COPY: VilleCopy = {
           },
           {
             q: "How does a mission work in Draveil?",
-            a: "Axion-IA.com works anywhere in France, on site or remotely, including across south-east Essonne: Draveil, Montgeron, Vigneux-sur-Seine, Ris-Orangis. Kick-off and handover in person — at the shop, the practice or the Mainville park; iterations remote. Quote within 24 to 48 hours depending on complexity.",
+            a: "Axion-IA.com works anywhere in France, at your premises, including across south-east Essonne: Draveil, Montgeron, Vigneux-sur-Seine, Ris-Orangis. Kick-off and handover in person — at the shop, the practice or the Mainville park; iterations remote. Quote within 24 to 48 hours depending on complexity.",
           },
         ],
         guarantees:
@@ -230,7 +230,7 @@ export const DRAVEIL_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Draveil et dans le sud-est de l'Essonne ?",
-      a: "Oui, Axion-IA.com accompagne les TPE et PME de Draveil et des communes voisines (Montgeron, Vigneux-sur-Seine, Ris-Orangis). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME de Draveil et des communes voisines (Montgeron, Vigneux-sur-Seine, Ris-Orangis). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les artisans du bâtiment de Draveil ?",
@@ -246,7 +246,7 @@ export const DRAVEIL_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Draveil ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Draveil, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Draveil, comme partout en France.",
     },
   ],
 };

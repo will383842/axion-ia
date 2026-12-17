@@ -49,7 +49,7 @@ export const WATTIGNIES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Wattignies et dans la banlieue sud de Lille ?",
-      a: "Oui, Axion-IA.com intervient à Wattignies et dans toute la banlieue sud de Lille (Faches-Thumesnil, Ronchin, Templemars, Seclin, Lesquin). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Wattignies et dans toute la banlieue sud de Lille (Faches-Thumesnil, Ronchin, Templemars, Seclin, Lesquin). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Combien coûte un audit IA à Wattignies  ?",
@@ -61,7 +61,7 @@ export const WATTIGNIES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Wattignies ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos locaux professionnels ou en visio.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans vos locaux professionnels ou en visio.",
     },
     {
       q: "Proposez-vous des formations IA individuelles pour dirigeants à Wattignies ?",

@@ -49,7 +49,7 @@ export const DOUVAINE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Douvaine et dans le Chablais ?",
-      a: "Oui, Axion-IA.com intervient à Douvaine et dans tout le Chablais-Grand Genève (Thonon, Annemasse, Sciez, Loisin, Ballaison), sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Douvaine et dans tout le Chablais-Grand Genève (Thonon, Annemasse, Sciez, Loisin, Ballaison), dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les viticulteurs du Chablais ?",
@@ -65,7 +65,7 @@ export const DOUVAINE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Douvaine ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans votre domaine viticole, exploitation, cabinet ou commerce.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans votre domaine viticole, exploitation, cabinet ou commerce.",
     },
   ],
 };

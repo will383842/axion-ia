@@ -49,7 +49,7 @@ export const BOIS_GUILLAUME_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Bois-Guillaume et agglo Rouen ?",
-      a: "Oui. Nous intervenons à Bois-Guillaume et dans toute la Métropole Rouen Normandie (Rouen, Mont-Saint-Aignan, Isneauville, Bihorel), sur place ou à distance.",
+      a: "Oui. Nous intervenons à Bois-Guillaume et dans toute la Métropole Rouen Normandie (Rouen, Mont-Saint-Aignan, Isneauville, Bihorel), dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les professions libérales et cabinets médicaux ?",
@@ -65,7 +65,7 @@ export const BOIS_GUILLAUME_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Bois-Guillaume ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Bois-Guillaume, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Bois-Guillaume, comme partout en France.",
     },
   ],
 };

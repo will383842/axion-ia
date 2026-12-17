@@ -49,7 +49,7 @@ export const MARLY_57_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Marly (57) et Metz Métropole ?",
-      a: "Oui, Axion-IA.com intervient à Marly (57, Moselle) et toute Metz Métropole (Metz, Montigny-lès-Metz, Woippy, Augny, Jouy-aux-Arches). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Marly (57, Moselle) et toute Metz Métropole (Metz, Montigny-lès-Metz, Woippy, Augny, Jouy-aux-Arches). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quelle différence avec Marly (78) en Yvelines ?",
@@ -65,7 +65,7 @@ export const MARLY_57_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Marly ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

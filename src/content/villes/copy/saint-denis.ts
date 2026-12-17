@@ -107,7 +107,7 @@ const AUDIT_FR: VilleServiceCopyLocale = {
     },
     {
       q: "Intervenez-vous aussi à Saint-Ouen, Aubervilliers ou Épinay-sur-Seine ?",
-      a: "Oui. Nous intervenons dans toute l'intercommunalité Plaine Commune : Saint-Ouen, Aubervilliers, Épinay-sur-Seine, Pierrefitte-sur-Seine, Stains, Villetaneuse. Plus largement, nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui. Nous intervenons dans toute l'intercommunalité Plaine Commune : Saint-Ouen, Aubervilliers, Épinay-sur-Seine, Pierrefitte-sur-Seine, Stains, Villetaneuse. Plus largement, nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Faut-il être déjà avancé sur l'IA pour solliciter un audit ?",
@@ -511,7 +511,7 @@ export const SAINT_DENIS_COPY: VilleCopy = {
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Saint-Denis (93) sur site — Plaine Saint-Denis, Stade de France, centre-ville et communes Plaine Commune limitrophes (Saint-Ouen, Aubervilliers, Épinay-sur-Seine, Pierrefitte). Nous accompagnons les entreprises, ETI et grandes entreprises dyonisiennes (logistique, audiovisuel, BTP Grand Paris, services publics, ESS) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Saint-Denis (93) dans vos locaux — Plaine Saint-Denis, Stade de France, centre-ville et communes Plaine Commune limitrophes (Saint-Ouen, Aubervilliers, Épinay-sur-Seine, Pierrefitte). Nous accompagnons les entreprises, ETI et grandes entreprises dyonisiennes (logistique, audiovisuel, BTP Grand Paris, services publics, ESS) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
 
   topSectorsNaf: [
     "Logistique, Transport & Distribution",
@@ -543,11 +543,11 @@ export const SAINT_DENIS_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une intervention à Saint-Denis ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Intervenez-vous aussi dans les communes Plaine Commune voisines ?",
-      a: "Oui. Nous intervenons dans toute l'intercommunalité Plaine Commune : Saint-Ouen, Aubervilliers, Épinay-sur-Seine, Pierrefitte-sur-Seine, Stains, Villetaneuse, L'Île-Saint-Denis. Plus largement, nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui. Nous intervenons dans toute l'intercommunalité Plaine Commune : Saint-Ouen, Aubervilliers, Épinay-sur-Seine, Pierrefitte-sur-Seine, Stains, Villetaneuse, L'Île-Saint-Denis. Plus largement, nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "En combien de temps pouvez-vous démarrer une mission à Saint-Denis ?",

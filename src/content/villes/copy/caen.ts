@@ -40,7 +40,7 @@ export const CAEN_COPY: VilleCopy = {
       en: "AI implementation in Caen: we deploy AI into your existing tools (CRM, ERP, industrial systems, LIMS) with contractually-costed ROI. Your teams stay in control, no Axion-IA.com dependency.",
     },
     unAUn: {
-      fr: "Coaching IA individuel à Caen : accompagnement 1-to-1 pour dirigeants, managers et experts qui veulent monter en compétence IA à leur rythme — sessions sur site ou à distance, cas d'usage ancrés dans votre réalité sectorielle caennaise.",
+      fr: "Coaching IA individuel à Caen : accompagnement 1-to-1 pour dirigeants, managers et experts qui veulent monter en compétence IA à leur rythme — sessions dans vos locaux, cas d'usage ancrés dans votre réalité sectorielle caennaise.",
       en: "Individual AI coaching in Caen: 1-to-1 support for executives, managers and experts who want to build AI skills at their own pace — on-site or remote sessions, use cases grounded in your Caen sector reality.",
     },
     sitesWeb: {
@@ -50,9 +50,9 @@ export const CAEN_COPY: VilleCopy = {
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Caen (14) sur site — hypercentre, technopôle EffiScience, plateau Nord (UCN/ENSICAEN/CHU), ZAC Presqu'île et communes du bassin Caen la Mer. Nous accompagnons les entreprises, ETI et grandes entreprises caennaises (industrie, électronique, santé, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Caen (14) dans vos locaux — hypercentre, technopôle EffiScience, plateau Nord (UCN/ENSICAEN/CHU), ZAC Presqu'île et communes du bassin Caen la Mer. Nous accompagnons les entreprises, ETI et grandes entreprises caennaises (industrie, électronique, santé, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is an AI company that intervenes in Caen (14) on site — city centre, EffiScience technopole, Plateau Nord (UCN/ENSICAEN/CHU), ZAC Presqu'île and communes across the Caen la Mer area. We support Caen micro-businesses, SMEs, mid-caps and large enterprises (industry, electronics, health, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Caen (14) at your premises — city centre, EffiScience technopole, Plateau Nord (UCN/ENSICAEN/CHU), ZAC Presqu'île and communes across the Caen la Mer area. We support Caen micro-businesses, SMEs, mid-caps and large enterprises (industry, electronics, health, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "agro, défense & santé",
 
@@ -281,7 +281,7 @@ export const CAEN_COPY: VilleCopy = {
           },
           {
             q: "Do you cover basin communes (Mondeville, Colombelles, Hérouville-Saint-Clair)?",
-            a: "Yes. Axion-IA.com works anywhere in France, on site or remotely, including across the full Caen la Mer area — from Mondeville (Bosch) to Colombelles (NXP, EffiScience), Hérouville-Saint-Clair to Ifs and Bretteville-sur-Odon.",
+            a: "Yes. Axion-IA.com works anywhere in France, at your premises, including across the full Caen la Mer area — from Mondeville (Bosch) to Colombelles (NXP, EffiScience), Hérouville-Saint-Clair to Ifs and Bretteville-sur-Odon.",
           },
           {
             q: "Do I need AI maturity to engage you?",

@@ -49,7 +49,7 @@ export const LES_HERBIERS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il aux Herbiers et dans le bocage vendéen ?",
-      a: "Oui, Axion-IA.com intervient aux Herbiers et dans tout le bocage vendéen (Pouzauges, Mortagne-sur-Sèvre, Cholet). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient aux Herbiers et dans tout le bocage vendéen (Pouzauges, Mortagne-sur-Sèvre, Cholet). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les PME industrielles des Herbiers ?",
@@ -65,7 +65,7 @@ export const LES_HERBIERS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA aux Herbiers ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans vos locaux industriels, ateliers ou commerces.",
+      a: "Nous intervenons partout en France, dans vos locaux. Déplacement sur site dans vos locaux industriels, ateliers ou commerces.",
     },
   ],
 };

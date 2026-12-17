@@ -49,7 +49,7 @@ export const QUIEVRECHAIN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Quiévrechain et dans le Valenciennois ?",
-      a: "Oui, Axion-IA.com intervient à Quiévrechain et dans toute l'agglomération de Valenciennes (Anzin, Bruay-sur-l'Escaut, Condé-sur-l'Escaut, Onnaing), incluant les flux transfrontaliers vers la Belgique (Quévy, Mons). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Quiévrechain et dans toute l'agglomération de Valenciennes (Anzin, Bruay-sur-l'Escaut, Condé-sur-l'Escaut, Onnaing), incluant les flux transfrontaliers vers la Belgique (Quévy, Mons). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les TPE et PME industrielles du Valenciennois ?",
@@ -65,7 +65,7 @@ export const QUIEVRECHAIN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Quiévrechain ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos locaux industriels, bureau, commerce ou en visio.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans vos locaux industriels, bureau, commerce ou en visio.",
     },
   ],
 };

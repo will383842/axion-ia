@@ -123,7 +123,7 @@ export const AUXERRE_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les entreprises qui s'implantent au parc AuxR_Parc à Appoigny ?",
-            a: "Oui. Le parc d'activités AuxR_Parc (34 hectares à Appoigny) accueille de nouvelles structures : nous les accompagnons sur leur présence web fondatrice, leur SaaS métier et leurs intégrations dès l'installation, sur site ou à distance.",
+            a: "Oui. Le parc d'activités AuxR_Parc (34 hectares à Appoigny) accueille de nouvelles structures : nous les accompagnons sur leur présence web fondatrice, leur SaaS métier et leurs intégrations dès l'installation, dans vos locaux.",
           },
           {
             q: "Sous quel délai démarrez-vous un projet à Auxerre ?",
@@ -209,7 +209,7 @@ export const AUXERRE_COPY: VilleCopy = {
           },
           {
             q: "Do you work with companies setting up at the AuxR_Parc in Appoigny?",
-            a: "Yes. The AuxR_Parc business park (34 hectares alongside the A6 in Appoigny) hosts new structures: we support them on their founding web presence, business SaaS and integrations from setup, on site or remotely from Auxerre.",
+            a: "Yes. The AuxR_Parc business park (34 hectares alongside the A6 in Appoigny) hosts new structures: we support them on their founding web presence, business SaaS and integrations from setup, at your premises from Auxerre.",
           },
           {
             q: "How quickly do you start a project in Auxerre?",

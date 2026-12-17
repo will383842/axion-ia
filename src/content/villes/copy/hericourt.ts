@@ -49,7 +49,7 @@ export const HERICOURT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Héricourt et dans l'aire urbaine Montbéliard ?",
-      a: "Oui, Axion-IA.com intervient à Héricourt et sur toute l'aire urbaine Montbéliard (Montbéliard, Audincourt, Valentigney, Belfort). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Héricourt et sur toute l'aire urbaine Montbéliard (Montbéliard, Audincourt, Valentigney, Belfort). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA proposez-vous aux sous-traitants automobile d'Héricourt ?",

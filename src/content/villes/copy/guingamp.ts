@@ -49,7 +49,7 @@ export const GUINGAMP_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Guingamp et bassin du Trégor ?",
-      a: "Oui, Axion-IA.com intervient à Guingamp et tout le bassin Trégor-Goëlo (Lannion, Paimpol, Bégard, Belle-Isle-en-Terre). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Guingamp et tout le bassin Trégor-Goëlo (Lannion, Paimpol, Bégard, Belle-Isle-en-Terre). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les entreprises agroalimentaires ?",
@@ -65,7 +65,7 @@ export const GUINGAMP_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Guingamp ?",
-      a: "Axion IA intervient partout en France, sur site ou à distance, y compris dans vos locaux à Guingamp.",
+      a: "Axion IA intervient partout en France, dans vos locaux, y compris dans vos locaux à Guingamp.",
     },
   ],
 };

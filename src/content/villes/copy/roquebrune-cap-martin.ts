@@ -49,7 +49,7 @@ export const ROQUEBRUNE_CAP_MARTIN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Roquebrune-Cap-Martin et sur la Riviera ?",
-      a: "Oui, Axion-IA.com intervient à Roquebrune-Cap-Martin et sur toute la Riviera entre Monaco et Menton (Beausoleil, La Turbie, Carnolès). Couverture littoral azuréen. Nous intervenons sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Roquebrune-Cap-Martin et sur toute la Riviera entre Monaco et Menton (Beausoleil, La Turbie, Carnolès). Couverture littoral azuréen. Nous intervenons dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les hôtels et restaurants haut de gamme ?",
@@ -65,7 +65,7 @@ export const ROQUEBRUNE_CAP_MARTIN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Roquebrune-Cap-Martin ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Formats flexibles : demi-journée audit, journée intervention, mission implémentation multi-semaines.",
+      a: "Nous intervenons partout en France, dans vos locaux. Formats flexibles : demi-journée audit, journée intervention, mission implémentation multi-semaines.",
     },
   ],
 };

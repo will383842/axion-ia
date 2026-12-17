@@ -51,9 +51,9 @@ export const ARGENTEUIL_COPY: VilleCopy = {
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Argenteuil (95) sur site — quartiers résidentiels, zones d'activités, Parc du Val d'Argent et communes du bassin (Bezons, Sartrouville, Colombes, Cormeilles-en-Parisis). Nous accompagnons les entreprises, ETI et grandes entreprises argenteuillaises (commerce, BTP, services, industrie en reconversion) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Argenteuil (95) dans vos locaux — quartiers résidentiels, zones d'activités, Parc du Val d'Argent et communes du bassin (Bezons, Sartrouville, Colombes, Cormeilles-en-Parisis). Nous accompagnons les entreprises, ETI et grandes entreprises argenteuillaises (commerce, BTP, services, industrie en reconversion) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is an AI company that intervenes in Argenteuil (95) on site — residential districts, business parks, Parc du Val d'Argent and basin communes (Bezons, Sartrouville, Colombes, Cormeilles-en-Parisis). We support Argenteuil micro-businesses, SMEs, mid-caps and large enterprises (commerce, construction, services, industrial reconversion) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Argenteuil (95) at your premises — residential districts, business parks, Parc du Val d'Argent and basin communes (Bezons, Sartrouville, Colombes, Cormeilles-en-Parisis). We support Argenteuil micro-businesses, SMEs, mid-caps and large enterprises (commerce, construction, services, industrial reconversion) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "commerce, transport & construction",
   topSectorsNaf: [
@@ -65,9 +65,9 @@ export const ARGENTEUIL_COPY: VilleCopy = {
   ],
 
   distancesFr:
-    "Argenteuil est au cœur des bassins d'emplois du Grand Paris, entre La Défense et Cergy. Axion IA intervient partout en France, sur site ou à distance, y compris à Argenteuil.",
+    "Argenteuil est au cœur des bassins d'emplois du Grand Paris, entre La Défense et Cergy. Axion IA intervient partout en France, dans vos locaux, y compris à Argenteuil.",
   distancesEn:
-    "Argenteuil sits at the heart of the Grand Paris employment hubs, between La Défense and Cergy. Axion-IA.com works anywhere in France, on site or remotely, including in Argenteuil.",
+    "Argenteuil sits at the heart of the Grand Paris employment hubs, between La Défense and Cergy. Axion-IA.com works anywhere in France, at your premises, including in Argenteuil.",
 
   ecosystemFr:
     "Tissu B2B diversifié — 9 045 établissements actifs, 2 690 créations d'entreprises par an. Dominante commerce/transports (61,9 %), BTP (23,6 %), secteur public et santé (8,8 %), industrie héritée de Dassault Aviation (5,4 %). Parc du Val d'Argent (industrie/logistique/tertiaire), site Dassault en reconversion urbaine. Rayonnement Cap Digital (numérique/IA) et Mov'eo (mobilité/aéronautique). Connexion rapide La Défense et Grand Paris.",
@@ -97,7 +97,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous aussi vers La Défense ou Cergy pour les entreprises d'Argenteuil qui ont des sites multiples ?",
-      a: "Oui. Axion IA intervient partout en France, sur site ou à distance. La géographie du Grand Paris est notre terrain courant : La Défense, Cergy, Saint-Denis, le bassin Saint-Lazare. Si votre entreprise argenteuillaise a des équipes réparties, nous adaptons le format pour couvrir les différents sites.",
+      a: "Oui. Axion IA intervient partout en France, dans vos locaux. La géographie du Grand Paris est notre terrain courant : La Défense, Cergy, Saint-Denis, le bassin Saint-Lazare. Si votre entreprise argenteuillaise a des équipes réparties, nous adaptons le format pour couvrir les différents sites.",
     },
   ],
 

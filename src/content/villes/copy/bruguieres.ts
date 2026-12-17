@@ -49,7 +49,7 @@ export const BRUGUIERES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Bruguières ?",
-      a: "Oui, Axion-IA.com intervient à Bruguières et dans tout le nord de Toulouse (Saint-Jory, Castelginest, Castelnau-d'Estrétefonds). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Bruguières et dans tout le nord de Toulouse (Saint-Jory, Castelginest, Castelnau-d'Estrétefonds). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Bruguières ?",
@@ -61,7 +61,7 @@ export const BRUGUIERES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA à Bruguières ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention 1 journée minimum, atelier pratique dans vos locaux.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention 1 journée minimum, atelier pratique dans vos locaux.",
     },
     {
       q: "Proposez-vous du coaching individuel à Bruguières ?",

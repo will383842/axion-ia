@@ -41,7 +41,7 @@ export const PERPIGNAN_COPY: VilleCopy = {
       en: "AI implementation in Perpignan: we deploy AI into your existing tools (CRM, ERP, TMS, logistics systems) with contractually-costed ROI. Your teams stay in control, no Axion-IA.com dependency.",
     },
     unAUn: {
-      fr: "Accompagnement individuel IA à Perpignan : programme 1-to-1 pour dirigeants et indépendants — de la TPE viticole à l'entrepreneur transfrontalier France-Espagne. Séances sur site ou à distance, à votre rythme.",
+      fr: "Accompagnement individuel IA à Perpignan : programme 1-to-1 pour dirigeants et indépendants — de la TPE viticole à l'entrepreneur transfrontalier France-Espagne. Séances dans vos locaux, à votre rythme.",
       en: "Individual AI coaching in Perpignan: 1-to-1 programme for executives and independents — from Roussillon wine estate owners to France-Spain cross-border entrepreneurs. On-site or remote sessions, at your pace.",
     },
     sitesWeb: {
@@ -51,9 +51,9 @@ export const PERPIGNAN_COPY: VilleCopy = {
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Perpignan (66) sur site — Saint-Charles, Tecnosud, Polygone Nord, centre-ville et communes de la Perpignan Méditerranée Métropole. Nous accompagnons les entreprises, ETI et grandes entreprises perpignanaises (agroalimentaire, logistique, négoce, énergies renouvelables, viticulture, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Perpignan (66) dans vos locaux — Saint-Charles, Tecnosud, Polygone Nord, centre-ville et communes de la Perpignan Méditerranée Métropole. Nous accompagnons les entreprises, ETI et grandes entreprises perpignanaises (agroalimentaire, logistique, négoce, énergies renouvelables, viticulture, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is an AI company that intervenes in Perpignan (66) on site — Saint-Charles, Tecnosud, Polygone Nord, city centre and communes across Perpignan Méditerranée Métropole. We support Perpignan micro-businesses, SMEs, mid-caps and large enterprises (agri-food, logistics, trading, renewables, viticulture, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Perpignan (66) at your premises — Saint-Charles, Tecnosud, Polygone Nord, city centre and communes across Perpignan Méditerranée Métropole. We support Perpignan micro-businesses, SMEs, mid-caps and large enterprises (agri-food, logistics, trading, renewables, viticulture, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "viticole, frontalier & tourisme",
 
@@ -91,11 +91,11 @@ export const PERPIGNAN_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous aussi dans les communes de la Métropole (Canet, Rivesaltes, Saint-Estève) ?",
-      a: "Oui. Nous intervenons dans toute la Perpignan Méditerranée Métropole : Saint-Estève, Cabestany, Bompas, Le Soler, Canet-en-Roussillon, Saleilles, Rivesaltes et les autres communes. Plus largement, nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui. Nous intervenons dans toute la Perpignan Méditerranée Métropole : Saint-Estève, Cabestany, Bompas, Le Soler, Canet-en-Roussillon, Saleilles, Rivesaltes et les autres communes. Plus largement, nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Pouvez-vous démarrer une mission rapidement à Perpignan ?",
-      a: "Le délai de démarrage dépend de votre besoin (urgence, complexité, taille). Nous calons une date lors du brief de cadrage initial et tenons l'engagement contractuel à la signature. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Le délai de démarrage dépend de votre besoin (urgence, complexité, taille). Nous calons une date lors du brief de cadrage initial et tenons l'engagement contractuel à la signature. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les startups et acteurs de la French Tech Perpignan ?",

@@ -9,9 +9,9 @@ export const AMBERIEU_EN_BUGEY_COPY: VilleCopy = {
   pitchEn:
     "Ambérieu-en-Bugey (01), commune du Bugey dans l'Ain, est un nœud ferroviaire majeur (gare de triage SNCF historique, carrefour Lyon-Genève-Bourg-en-Bresse). Tissu PME industrielles et logistiques ferroviaires, TPE artisans BTP, commerces, professions libérales. Axion-IA.com y déploie son expertise pour toutes les organisations du Bugey.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ambérieu-en-Bugey (01). Nous accompagnons tous types d'activités : PME industrielles et logistiques ferroviaires (nœud SNCF), TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises du Bugey.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ambérieu-en-Bugey (01). Nous accompagnons tous types d'activités : PME industrielles et logistiques ferroviaires (nœud ferroviaire), TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises du Bugey.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ambérieu-en-Bugey (01). Nous accompagnons tous types d'activités : PME industrielles et logistiques ferroviaires (nœud SNCF), TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises du Bugey.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ambérieu-en-Bugey (01). Nous accompagnons tous types d'activités : PME industrielles et logistiques ferroviaires (nœud ferroviaire), TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises du Bugey.",
   seoHook: "ferroviaire logistique & industrielles bugey",
   ecosystemFr:
     "Ambérieu-en-Bugey est un nœud ferroviaire majeur de l'Ain (gare de triage SNCF historique, carrefour des lignes Lyon-Genève et Lyon-Bourg-en-Bresse). Tissu PME industrielles et logistiques ferroviaires, TPE artisanat BTP, commerces, professions libérales. Position centrale Bugey.",
@@ -22,7 +22,7 @@ export const AMBERIEU_EN_BUGEY_COPY: VilleCopy = {
   distancesEn:
     "Gare Ambérieu à 5 min (TER Lyon 40 min, TER Bourg-en-Bresse 20 min, TER Genève 1h). Lyon centre à 50 min. Bourg-en-Bresse à 30 min. Aéroport Lyon-Saint-Exupéry à 40 min.",
   topSectorsNaf: [
-    "Ferroviaire & logistique (nœud SNCF)",
+    "Ferroviaire & logistique (nœud ferroviaire)",
     "PME industrielles Bugey",
     "Professions libérales",
     "TPE artisanat BTP",
@@ -49,7 +49,7 @@ export const AMBERIEU_EN_BUGEY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Ambérieu-en-Bugey et Bugey ?",
-      a: "Oui, Axion-IA.com intervient à Ambérieu-en-Bugey et tout le Bugey (Lagnieu, Belley, Saint-Vulbas), sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Ambérieu-en-Bugey et tout le Bugey (Lagnieu, Belley, Saint-Vulbas), dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les acteurs ferroviaires ?",
@@ -65,7 +65,7 @@ export const AMBERIEU_EN_BUGEY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Ambérieu-en-Bugey ?",
-      a: "Une mission à Ambérieu-en-Bugey démarre par un échange de cadrage, puis se déroule sur site ou à distance, avec des livrables remis et documentés.",
+      a: "Une mission à Ambérieu-en-Bugey démarre par un échange de cadrage, puis se déroule dans vos locaux, avec des livrables remis et documentés.",
     },
   ],
 };

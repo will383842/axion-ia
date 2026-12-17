@@ -49,7 +49,7 @@ export const CRUSEILLES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Cruseilles et dans le Genevois ?",
-      a: "Oui. Nous intervenons à Cruseilles et dans tout le Genevois haut-savoyard (Saint-Julien-en-Genevois, Annecy, Genève), sur place ou à distance.",
+      a: "Oui. Nous intervenons à Cruseilles et dans tout le Genevois haut-savoyard (Saint-Julien-en-Genevois, Annecy, Genève), dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les artisans et commerçants de Cruseilles ?",
@@ -65,7 +65,7 @@ export const CRUSEILLES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Cruseilles ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos locaux, cabinet ou atelier.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans vos locaux, cabinet ou atelier.",
     },
   ],
 };

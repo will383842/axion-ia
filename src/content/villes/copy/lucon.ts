@@ -49,7 +49,7 @@ export const LUCON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Luçon et dans le sud-Vendée ?",
-      a: "Oui, Axion-IA.com intervient à Luçon et dans tout le sud-Vendée (Fontenay-le-Comte, marais poitevin). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Luçon et dans tout le sud-Vendée (Fontenay-le-Comte, marais poitevin). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les exploitations agricoles de la plaine de Luçon ?",
@@ -65,7 +65,7 @@ export const LUCON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Luçon ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans vos locaux professionnels ou exploitation.",
+      a: "Nous intervenons partout en France, dans vos locaux. Déplacement sur site dans vos locaux professionnels ou exploitation.",
     },
   ],
 };

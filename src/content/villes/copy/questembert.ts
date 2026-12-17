@@ -49,7 +49,7 @@ export const QUESTEMBERT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Questembert et dans le pays vannetais ?",
-      a: "Oui, Axion-IA.com intervient à Questembert et dans tout le pays vannetais (Vannes, Elven, Muzillac, La Vraie-Croix, Rochefort-en-Terre). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Questembert et dans tout le pays vannetais (Vannes, Elven, Muzillac, La Vraie-Croix, Rochefort-en-Terre). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les exploitations agricoles autour de Questembert ?",
@@ -65,7 +65,7 @@ export const QUESTEMBERT_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Questembert ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos locaux, exploitation, cabinet ou atelier.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans vos locaux, exploitation, cabinet ou atelier.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const VAISON_LA_ROMAINE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Vaison-la-Romaine et dans le Haut-Vaucluse ?",
-      a: "Oui, Axion-IA.com intervient à Vaison-la-Romaine et dans tout le Haut-Vaucluse (Cairanne, Rasteau, Sablet, Séguret, Buisson). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Vaison-la-Romaine et dans tout le Haut-Vaucluse (Cairanne, Rasteau, Sablet, Séguret, Buisson). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les domaines viticoles Cairanne et Côtes-du-Rhône ?",
@@ -65,7 +65,7 @@ export const VAISON_LA_ROMAINE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Vaison-la-Romaine ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans vos locaux professionnels, domaine viticole, hébergement, restaurant ou commerce.",
+      a: "Nous intervenons partout en France, dans vos locaux. Déplacement sur site dans vos locaux professionnels, domaine viticole, hébergement, restaurant ou commerce.",
     },
   ],
 };

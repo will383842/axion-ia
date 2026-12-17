@@ -40,7 +40,7 @@ export const MONTREUIL_COPY: VilleCopy = {
       en: "AI implementation in Montreuil: we deploy AI into your existing tools (CRM, ERP, gaming tools, banking systems) with contractually-costed ROI. Your teams stay in control, no Axion-IA.com dependency.",
     },
     unAUn: {
-      fr: "Coaching IA individuel 1-to-1 à Montreuil : accompagnement dirigeant ou manager sur vos cas d'usage réels — jeu vidéo, finance, numérique, conseil. Sessions sur site ou à distance, rythme ajusté à votre agenda.",
+      fr: "Coaching IA individuel 1-to-1 à Montreuil : accompagnement dirigeant ou manager sur vos cas d'usage réels — jeu vidéo, finance, numérique, conseil. Sessions dans vos locaux, rythme ajusté à votre agenda.",
       en: "Individual 1-to-1 AI coaching in Montreuil: executive or manager support on your real use cases — gaming, finance, digital, consulting. On-site or remote sessions, pace adjusted to your schedule.",
     },
     sitesWeb: {
@@ -50,9 +50,9 @@ export const MONTREUIL_COPY: VilleCopy = {
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Montreuil (93) sur site — Bas-Montreuil, Croix de Chavaux, Mairie de Montreuil et communes limitrophes (Paris 20e, Bagnolet, Vincennes). Nous accompagnons les entreprises, ETI et grandes entreprises montreuillaises (numérique, jeu vidéo, banque, conseil, ESS) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Montreuil (93) dans vos locaux — Bas-Montreuil, Croix de Chavaux, Mairie de Montreuil et communes limitrophes (Paris 20e, Bagnolet, Vincennes). Nous accompagnons les entreprises, ETI et grandes entreprises montreuillaises (numérique, jeu vidéo, banque, conseil, ESS) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is an AI company that intervenes in Montreuil (93) on site — Bas-Montreuil, Croix de Chavaux, Mairie de Montreuil and neighbouring communes (Paris 20th, Bagnolet, Vincennes). We support Montreuil micro-businesses, SMEs, mid-caps and large enterprises (digital, gaming, banking, consulting, social economy) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Montreuil (93) at your premises — Bas-Montreuil, Croix de Chavaux, Mairie de Montreuil and neighbouring communes (Paris 20th, Bagnolet, Vincennes). We support Montreuil micro-businesses, SMEs, mid-caps and large enterprises (digital, gaming, banking, consulting, social economy) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "numérique, jeu & banque, finance",
   topSectorsNaf: [
@@ -65,9 +65,9 @@ export const MONTREUIL_COPY: VilleCopy = {
   ],
 
   distancesFr:
-    "Axion IA intervient partout en France, sur site ou à distance, y compris à Montreuil, dans le cœur de ville, le Bas-Montreuil et aux portes de Paris 20e.",
+    "Axion IA intervient partout en France, dans vos locaux, y compris à Montreuil, dans le cœur de ville, le Bas-Montreuil et aux portes de Paris 20e.",
   distancesEn:
-    "Axion-IA.com works anywhere in France, on site or remotely, including in Montreuil, the town centre, Bas-Montreuil and the edge of Paris 20th arrondissement.",
+    "Axion-IA.com works anywhere in France, at your premises, including in Montreuil, the town centre, Bas-Montreuil and the edge of Paris 20th arrondissement.",
 
   ecosystemFr:
     "Tissu B2B sectorisé sur un périmètre dense — 4e ville d'Île-de-France (~111 000 hab). Bas-Montreuil : siège mondial Ubisoft (2 200+ employés), siège AFD, siège BNP Paribas Personal Finance, site majeur Capgemini. Écosystème numérique Cap Digital Paris-Région. Incubateur La Pousse (ESS). IUT Montreuil (Sorbonne Paris Nord). ZAC Boissière-Acacia en développement.",
@@ -89,7 +89,7 @@ export const MONTREUIL_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous à Montreuil ?",
-      a: "Oui. Nous intervenons sur place à Montreuil, comme partout en France, ou à distance.",
+      a: "Oui. Nous intervenons sur place à Montreuil, comme partout en France.",
     },
     {
       q: "En combien de temps pouvez-vous démarrer une mission à Montreuil ?",

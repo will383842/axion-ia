@@ -44,8 +44,8 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
       en: "AI implementation in Clermont-Ferrand: we deploy AI into your existing tools (industrial ERP, CRM, emails, GPAO) with contractually-costed ROI. Your teams stay in control, no lock-in.",
     },
     unAUn: {
-      fr: "Coaching IA individuel à Clermont-Ferrand — à partir de {{price:intervention-dirigeants|flat}}. Un consultant senior dédié à votre cas, dans vos locaux du Technopôle La Pardieu ou d'un site industriel du bassin : dirigeant, manager ou expert technique qui veut progresser seul, à son rythme, sur sa réalité métier.",
-      en: "Individual AI coaching in Clermont-Ferrand — from {{price:intervention-dirigeants|compact}} excl. VAT. A senior consultant dedicated to your case, at your Technopôle La Pardieu or industrial basin premises: executive, manager or technical expert who wants to progress alone, at their pace, on their real business context.",
+      fr: "Coaching IA individuel à Clermont-Ferrand — à partir de {{price:intervention-dirigeants|flat}}. Un spécialiste de l’équipe Axion-IA.com dédié à votre cas, dans vos locaux du Technopôle La Pardieu ou d'un site industriel du bassin : dirigeant, manager ou expert technique qui veut progresser seul, à son rythme, sur sa réalité métier.",
+      en: "Individual AI coaching in Clermont-Ferrand — from {{price:intervention-dirigeants|compact}} excl. VAT. A specialist from the Axion-IA.com team dedicated to your case, at your Technopôle La Pardieu or industrial basin premises: executive, manager or technical expert who wants to progress alone, at their pace, on their real business context.",
     },
     sitesWeb: {
       fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI clermontoises et auvergnates — site vitrine pour sous-traitants Michelin et acteurs aéronautique (Auvergne Aéronautique), espace client pour coopératives Limagrain et filière agro AOP, dashboard métier connecté à votre ERP industriel, GPAO ou CRM. Design system Axion-IA.com, hébergement européen.",
@@ -54,7 +54,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Clermont-Ferrand (63) sur site — Technopôle La Pardieu, campus des Cézeaux, sites industriels du bassin clermontois. Nous accompagnons les entreprises, ETI et grandes entreprises de l'agglomération sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Clermont-Ferrand (63) dans vos locaux — Technopôle La Pardieu, campus des Cézeaux, sites industriels du bassin clermontois. Nous accompagnons les entreprises, ETI et grandes entreprises de l'agglomération sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
     "Axion-IA.com is an AI company delivering on site in Clermont-Ferrand (63) — Technopôle La Pardieu, campus des Cézeaux, industrial sites across the Clermont basin. We support micro-businesses, SMEs, mid-caps and large groups on their operational AI cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
@@ -166,7 +166,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
           },
           {
             q: "Différence avec un cabinet de conseil traditionnel basé à Lyon ou Paris ?",
-            a: "Axion IA intervient partout en France, sur site ou à distance, y compris à Clermont-Ferrand. Tarifs publics, pas de devis à négocier. Méthode condensée, démos sur vos vraies données industrielles ou agro. Et surtout : aucun lock-in, vous repartez avec votre plan.",
+            a: "Axion IA intervient partout en France, dans vos locaux, y compris à Clermont-Ferrand. Tarifs publics, pas de devis à négocier. Méthode condensée, démos sur vos vraies données industrielles ou agro. Et surtout : aucun lock-in, vous repartez avec votre plan.",
           },
           {
             q: "Faut-il être déjà mature sur l'IA pour commander un audit ?",
@@ -636,7 +636,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
 
     unAUn: {
       fr: {
-        hero: "Le coaching IA individuel Axion-IA.com à Clermont-Ferrand s'adresse au dirigeant, manager ou expert technique qui veut progresser sur l'IA à son rythme, sur ses propres cas métier — sans partager sa session avec d'autres participants. À partir de {{price:intervention-dirigeants|flat}}, un consultant senior est entièrement dédié à vous dans vos locaux du Technopôle La Pardieu, d'un site industriel ou d'un cabinet du bassin clermontois.",
+        hero: "Le coaching IA individuel Axion-IA.com à Clermont-Ferrand s'adresse au dirigeant, manager ou expert technique qui veut progresser sur l'IA à son rythme, sur ses propres cas métier — sans partager sa session avec d'autres participants. À partir de {{price:intervention-dirigeants|flat}}, un spécialiste de l’équipe Axion-IA.com est entièrement dédié à vous dans vos locaux du Technopôle La Pardieu, d'un site industriel ou d'un cabinet du bassin clermontois.",
         whyHere: [
           "Clermont-Ferrand compte de nombreux dirigeants d'entreprises et ETI (sous-traitance Michelin, agroalimentaire AOP, biotech) qui préfèrent une montée en compétences privée, centrée sur leurs propres données et processus industriels, sans exposer leurs enjeux stratégiques à un groupe.",
           "Les ingénieurs et responsables R&D du campus des Cézeaux et du Biopôle Clermont-Limagne bénéficient d'un accompagnement individuel calibré sur leur niveau technique élevé — loin d'une session pédagogique standardisée.",
@@ -701,7 +701,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
         faq: [
           {
             q: "Qu'est-ce que le coaching IA individuel Axion-IA.com à Clermont-Ferrand ?",
-            a: "C'est une session IA sur-mesure dédiée à une seule personne — dirigeant, manager ou expert — dans vos locaux clermontois. Un consultant senior vous accompagne sur vos propres cas métier (industrie, agro, biotech, services) pendant une journée entière. À partir de {{price:intervention-dirigeants|flat}}.",
+            a: "C'est une session IA sur-mesure dédiée à une seule personne — dirigeant, manager ou expert — dans vos locaux clermontois. Un spécialiste de l’équipe Axion-IA.com vous accompagne sur vos propres cas métier (industrie, agro, biotech, services) pendant une journée entière. À partir de {{price:intervention-dirigeants|flat}}.",
           },
           {
             q: "En quoi le coaching individuel diffère-t-il d'une intervention collective ?",
@@ -724,7 +724,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
           "Confidentialité stricte : vos données et vos enjeux ne quittent pas vos locaux clermontois. Aucun lock-in : les outils installés sont vos comptes personnels, aucune dépendance Axion-IA.com après la session.",
       },
       en: {
-        hero: "Axion-IA.com's individual AI coaching in Clermont-Ferrand is for the executive, manager or technical expert who wants to progress on AI at their own pace, on their own business cases — without sharing the session with other participants. From {{price:intervention-dirigeants|compact}} excl. VAT, a senior consultant is entirely dedicated to you at your Technopôle La Pardieu, industrial basin or practice premises.",
+        hero: "Axion-IA.com's individual AI coaching in Clermont-Ferrand is for the executive, manager or technical expert who wants to progress on AI at their own pace, on their own business cases — without sharing the session with other participants. From {{price:intervention-dirigeants|compact}} excl. VAT, a specialist from the Axion-IA.com team is entirely dedicated to you at your Technopôle La Pardieu, industrial basin or practice premises.",
         whyHere: [
           "Clermont-Ferrand has many SME and mid-cap executives (Michelin subcontracting, AOP agri-food, biotech) who prefer private skills development, focused on their own data and industrial processes, without exposing their strategic challenges to a group.",
           "R&D engineers and managers at campus des Cézeaux and Biopôle Clermont-Limagne benefit from individual coaching calibrated to their high technical level — far from a standardised pedagogical session.",
@@ -789,7 +789,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
         faq: [
           {
             q: "What is Axion-IA.com's individual AI coaching in Clermont-Ferrand?",
-            a: "It is a bespoke AI session dedicated to one person — executive, manager or expert — at your Clermont premises. A senior consultant accompanies you on your own business cases (manufacturing, agri-food, biotech, services) for a full day. From {{price:intervention-dirigeants|compact}} excl. VAT.",
+            a: "It is a bespoke AI session dedicated to one person — executive, manager or expert — at your Clermont premises. A specialist from the Axion-IA.com team accompanies you on your own business cases (manufacturing, agri-food, biotech, services) for a full day. From {{price:intervention-dirigeants|compact}} excl. VAT.",
           },
           {
             q: "How does individual coaching differ from a group session?",

@@ -48,7 +48,7 @@ export const MONTPELLIER_COPY: VilleCopy = {
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Montpellier (34) sur site dans la métropole et le bassin héraultais. Nous accompagnons les TPE du numérique (Cap Omega, Cap Alpha), les entreprises et ETI santé-biotech, les studios jeux vidéo, les acteurs de l'agritech et les groupes IT sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Montpellier (34) dans vos locaux, dans la métropole et le bassin héraultais. Nous accompagnons les TPE du numérique (Cap Omega, Cap Alpha), les entreprises et ETI santé-biotech, les studios jeux vidéo, les acteurs de l'agritech et les groupes IT sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
     "Axion-IA.com is an AI company delivering on site in Montpellier (34) across the metropolis and the Hérault basin. We support digital micro-businesses (Cap Omega, Cap Alpha), health-biotech SMEs and mid-caps, video-game studios, agritech players and IT groups on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 

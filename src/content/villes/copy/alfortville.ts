@@ -20,9 +20,9 @@ export const ALFORTVILLE_COPY: VilleCopy = {
   ecosystemEn:
     "Le tissu économique d'Alfortville s'appuie sur des commerces de proximité, des PME de services, des artisans du BTP et un héritage industriel en bord de Seine. La communauté d'origine arménienne, présente depuis les années 1920, structure une part notable du commerce indépendant. La commune est rattachée à l'EPT Grand Paris Sud Est Avenir et bénéficie de la dynamique du Grand Paris ainsi que des dessertes RER D et bus RATP qui relient Paris en moins de 15 minutes.",
   distancesFr:
-    "Alfortville se situe à environ 3 km au sud-est de Paris, dans le Val-de-Marne. Axion IA intervient partout en France, sur site ou à distance, y compris à Alfortville.",
+    "Alfortville se situe à environ 3 km au sud-est de Paris, dans le Val-de-Marne. Axion IA intervient partout en France, dans vos locaux, y compris à Alfortville.",
   distancesEn:
-    "Alfortville is about 3 km south-east of Paris, in the Val-de-Marne. Axion-IA.com works anywhere in France, on site or remotely, including in Alfortville.",
+    "Alfortville is about 3 km south-east of Paris, in the Val-de-Marne. Axion-IA.com works anywhere in France, at your premises, including in Alfortville.",
   topSectorsNaf: [
     "Commerce de détail",
     "Restauration",

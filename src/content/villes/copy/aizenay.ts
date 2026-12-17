@@ -49,7 +49,7 @@ export const AIZENAY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Aizenay et dans le bocage vendéen ?",
-      a: "Oui, Axion-IA.com intervient à Aizenay et dans tout le bocage vendéen (La Roche-sur-Yon, Challans, littoral). Consultants sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Aizenay et dans tout le bocage vendéen (La Roche-sur-Yon, Challans, littoral). Consultants dans vos locaux.",
     },
     {
       q: "Quels services IA pour les artisans BTP d'Aizenay ?",
@@ -65,7 +65,7 @@ export const AIZENAY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Aizenay ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Nous travaillons dans vos locaux professionnels, atelier ou exploitation, à Aizenay comme dans le reste de la Vendée.",
+      a: "Nous intervenons partout en France, dans vos locaux. Nous travaillons dans vos locaux professionnels, atelier ou exploitation, à Aizenay comme dans le reste de la Vendée.",
     },
   ],
 };

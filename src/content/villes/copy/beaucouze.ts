@@ -49,7 +49,7 @@ export const BEAUCOUZE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Beaucouzé et dans l'ouest d'Angers ?",
-      a: "Oui, Axion-IA.com intervient à Beaucouzé et dans tout l'ouest d'Angers Loire Métropole (Saint-Jean-de-Linières, Avrillé, Saint-Léger-des-Bois). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Beaucouzé et dans tout l'ouest d'Angers Loire Métropole (Saint-Jean-de-Linières, Avrillé, Saint-Léger-des-Bois). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les entreprises des zones d'activités de Beaucouzé ?",

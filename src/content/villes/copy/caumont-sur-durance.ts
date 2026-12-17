@@ -49,7 +49,7 @@ export const CAUMONT_SUR_DURANCE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Caumont-sur-Durance et dans le Grand Avignon ?",
-      a: "Oui, Axion-IA.com intervient à Caumont-sur-Durance et dans toute l'agglomération du Grand Avignon (Avignon, Le Pontet, Morières-lès-Avignon, Saint-Saturnin-lès-Avignon). Consultants sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Caumont-sur-Durance et dans toute l'agglomération du Grand Avignon (Avignon, Le Pontet, Morières-lès-Avignon, Saint-Saturnin-lès-Avignon). Consultants dans vos locaux.",
     },
     {
       q: "Quels services IA pour les exploitations agricoles autour de la Durance ?",
@@ -65,7 +65,7 @@ export const CAUMONT_SUR_DURANCE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Caumont-sur-Durance ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans vos locaux professionnels, exploitation agricole ou commerce.",
+      a: "Nous intervenons partout en France, dans vos locaux. Déplacement sur site dans vos locaux professionnels, exploitation agricole ou commerce.",
     },
   ],
 };

@@ -51,9 +51,9 @@ export const NANCY_COPY: VilleCopy = {
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Nancy (54) sur site — centre-ville, Technopôle Henri Poincaré Brabois (Vandœuvre-lès-Nancy), campus Artem et communes du Grand Nancy. Nous accompagnons les entreprises, ETI et grandes entreprises nancéiennes (industrie, santé, recherche, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Nancy (54) dans vos locaux — centre-ville, Technopôle Henri Poincaré Brabois (Vandœuvre-lès-Nancy), campus Artem et communes du Grand Nancy. Nous accompagnons les entreprises, ETI et grandes entreprises nancéiennes (industrie, santé, recherche, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is an AI company that intervenes in Nancy (54) on site — city centre, Henri Poincaré Brabois Technopole (Vandœuvre-lès-Nancy), Artem campus and Grand Nancy communes. We support Nancy micro-businesses, SMEs, mid-caps and large enterprises (industry, health, research, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Nancy (54) at your premises — city centre, Henri Poincaré Brabois Technopole (Vandœuvre-lès-Nancy), Artem campus and Grand Nancy communes. We support Nancy micro-businesses, SMEs, mid-caps and large enterprises (industry, health, research, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "santé, chru & industrie matériaux",
   topSectorsNaf: [

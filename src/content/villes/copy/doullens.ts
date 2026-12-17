@@ -49,7 +49,7 @@ export const DOULLENS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Doullens et dans le Doullennais ?",
-      a: "Oui, Axion-IA.com intervient à Doullens et tout le Doullennais (Beauquesne, Authie, Bernaville, Lucheux). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Doullens et tout le Doullennais (Beauquesne, Authie, Bernaville, Lucheux). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les exploitations agricoles du Doullennais ?",
@@ -65,7 +65,7 @@ export const DOULLENS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Doullens ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans vos locaux ou exploitation.",
+      a: "Nous intervenons partout en France, dans vos locaux. Mission sur site dans vos locaux ou exploitation.",
     },
   ],
 };

@@ -50,7 +50,7 @@ export const REIMS_COPY: VilleCopy = {
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Reims (51100) sur site dans le Grand Reims et le bassin Champagne. Nous accompagnons les entreprises, ETI et grandes entreprises rémois — maisons de Champagne, industries bioéconomie, tertiaire NEOMA/Sciences Po — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Reims (51100) dans vos locaux, dans le Grand Reims et le bassin Champagne. Nous accompagnons les entreprises, ETI et grandes entreprises rémois — maisons de Champagne, industries bioéconomie, tertiaire NEOMA/Sciences Po — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
     "Axion-IA.com is an AI company delivering on site in Reims (51100) across Greater Reims and the Champagne basin. We support micro-businesses, SMEs, mid-caps and large enterprises — Champagne houses, bioeconomy industries, tertiary sector (NEOMA, Sciences Po) — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
@@ -84,7 +84,7 @@ export const REIMS_COPY: VilleCopy = {
           "Les grandes maisons de Champagne (LVMH/MHCS, Taittinger, Vranken-Pommery, Lanson-BCC) ont des équipes commerciales, export, marketing et RH éligibles à des cas IA structurés — comptes-rendus de dégustation, traduction multilingue automatique, qualification de leads B2B internationaux.",
           "L'industrie Pomacle-Bazancourt (bioraffinerie 3 Mt biomasse/an) et le pôle Bioeconomy For Change regroupent des ETI et PME industrielles avec des workflows qualité, R&D et supply chain candidats à l'automatisation IA.",
           "NEOMA Business School, Sciences Po Reims et l'URCA forment chaque année des milliers de jeunes professionnels : leurs équipes pédagogiques et administratives accélèrent significativement avec l'IA sur la gestion de contenu, le suivi étudiant, la production de rapports.",
-          "Nous intervenons partout en France, sur place ou à distance.",
+          "Nous intervenons partout en France, dans vos locaux.",
           "Restitutions toujours en présentiel dans vos locaux à Reims ou en bassin Champagne. Plan d'action remis en main propre, exécutable avec n'importe quel prestataire ou en interne.",
         ],
         methodology: [
@@ -266,7 +266,7 @@ export const REIMS_COPY: VilleCopy = {
       fr: {
         hero: "Les interventions IA Axion-IA.com à Reims se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — qu'ils soient dans une maison de Champagne, une ETI agroalimentaire ou une école de management.",
         whyHere: [
-          "Nous intervenons à Reims et dans tout le bassin Champagne, jusqu'à Épernay, Châlons et Troyes. Plus largement, nous intervenons partout en France, sur place ou à distance.",
+          "Nous intervenons à Reims et dans tout le bassin Champagne, jusqu'à Épernay, Châlons et Troyes. Plus largement, nous intervenons partout en France, dans vos locaux.",
           "Le tissu économique rémois est multi-sectoriel : maisons de Champagne export-intensives, industries bioéconomie, structures académiques (NEOMA, Sciences Po, URCA) — chaque session est calibrée sur votre vocabulaire métier.",
           "Le format collectif (1 journée) est calibré pour les PME et maisons familiales du Grand Reims de quelques dizaines à une centaine de collaborateurs.",
           "Le format Dirigeants est adapté aux CODIR des grandes maisons de Champagne ou des directions régionales de grands groupes (LVMH, Pernod Ricard) implantés à Reims.",
@@ -333,7 +333,7 @@ export const REIMS_COPY: VilleCopy = {
           },
           {
             q: "Vos consultants peuvent-ils venir dans le bassin Champagne (Épernay, Châlons, Troyes) ?",
-            a: "Oui. Nous couvrons l'ensemble du bassin Champagne-Ardenne, dont Épernay, Châlons-en-Champagne et Troyes. Nous intervenons partout en France, sur place ou à distance.",
+            a: "Oui. Nous couvrons l'ensemble du bassin Champagne-Ardenne, dont Épernay, Châlons-en-Champagne et Troyes. Nous intervenons partout en France, dans vos locaux.",
           },
           {
             q: "Les outils installés sur les postes sont-ils adaptés au secteur Champagne ?",
@@ -358,7 +358,7 @@ export const REIMS_COPY: VilleCopy = {
       en: {
         hero: "Axion-IA.com's AI sessions in Reims come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work — whether in a Champagne house, an agri-food mid-cap or a business school.",
         whyHere: [
-          "We work in Reims and across the Champagne basin, as far as Épernay, Châlons and Troyes. We work anywhere in France, on site or remotely.",
+          "We work in Reims and across the Champagne basin, as far as Épernay, Châlons and Troyes. We work anywhere in France, at your premises.",
           "Reims' economic fabric is multi-sectoral: export-intensive Champagne houses, bioeconomy industries, academic structures (NEOMA, Sciences Po, URCA) — each session is calibrated to your sector vocabulary.",
           "The one-day format is calibrated for Grand Reims SMEs and family houses from a few dozen to about a hundred staff.",
           "The Executives format suits the executive committees of major Champagne houses or regional leadership of large groups (LVMH, Pernod Ricard) based in Reims.",
@@ -425,7 +425,7 @@ export const REIMS_COPY: VilleCopy = {
           },
           {
             q: "Do you work in Reims?",
-            a: "Yes. Axion-IA.com works anywhere in France, on site or remotely, including in Reims and across the Champagne basin.",
+            a: "Yes. Axion-IA.com works anywhere in France, at your premises, including in Reims and across the Champagne basin.",
           },
           {
             q: "Are the tools installed on workstations adapted to the Champagne sector?",
@@ -998,7 +998,7 @@ export const REIMS_COPY: VilleCopy = {
     },
     {
       q: "Couvrez-vous le bassin Champagne au-delà de Reims ?",
-      a: "Oui. Nos interventions couvrent l'ensemble du bassin Champagne-Ardenne : Épernay, Châlons-en-Champagne, Troyes, ainsi que les communes du Grand Reims (Bezannes, Tinqueux, Cormontreuil). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui. Nos interventions couvrent l'ensemble du bassin Champagne-Ardenne : Épernay, Châlons-en-Champagne, Troyes, ainsi que les communes du Grand Reims (Bezannes, Tinqueux, Cormontreuil). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels secteurs rémois sont prioritaires pour l'IA opérationnelle ?",

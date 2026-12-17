@@ -49,7 +49,7 @@ export const ANNEZIN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Annezin et dans l'agglo de Bethune ?",
-      a: "Oui, Axion-IA.com intervient a Annezin et dans toute l'agglomeration bethunoise (Bethune, Bruay-la-Buissiere, Noeux-les-Mines). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Annezin et dans toute l'agglomeration bethunoise (Bethune, Bruay-la-Buissiere, Noeux-les-Mines). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les commercants d'Annezin ?",

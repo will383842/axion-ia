@@ -49,7 +49,7 @@ export const SARRIANS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Sarrians et dans le Comtat Venaissin ?",
-      a: "Oui, Axion-IA.com intervient à Sarrians et dans tout le Comtat Venaissin (Beaumes-de-Venise, Carpentras, Aubignan, Vacqueyras, Gigondas). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Sarrians et dans tout le Comtat Venaissin (Beaumes-de-Venise, Carpentras, Aubignan, Vacqueyras, Gigondas). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les domaines viticoles AOC Beaumes-de-Venise ?",
@@ -65,7 +65,7 @@ export const SARRIANS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Sarrians ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans vos locaux professionnels, domaine viticole, exploitation ou commerce.",
+      a: "Nous intervenons partout en France, dans vos locaux. Déplacement sur site dans vos locaux professionnels, domaine viticole, exploitation ou commerce.",
     },
   ],
 };

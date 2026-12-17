@@ -49,7 +49,7 @@ export const GUERANDE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Guérande ?",
-      a: "Oui, Axion-IA.com intervient à Guérande et sur toute la presqu'île guérandaise (La Baule, Le Croisic, Le Pouliguen, Batz-sur-Mer). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Guérande et sur toute la presqu'île guérandaise (La Baule, Le Croisic, Le Pouliguen, Batz-sur-Mer). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Combien coûte un audit IA à Guérande  ?",

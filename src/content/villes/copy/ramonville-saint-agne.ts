@@ -49,7 +49,7 @@ export const RAMONVILLE_SAINT_AGNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Ramonville-Saint-Agne ?",
-      a: "Oui, Axion-IA.com intervient à Ramonville-Saint-Agne et dans tout le sud de Toulouse (Castanet-Tolosan, Auzeville, Labège). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Ramonville-Saint-Agne et dans tout le sud de Toulouse (Castanet-Tolosan, Auzeville, Labège). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Ramonville ?",
@@ -61,7 +61,7 @@ export const RAMONVILLE_SAINT_AGNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention sur site à Ramonville ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention 1 journée minimum, format atelier pratique dans vos locaux à Ramonville-Saint-Agne. Vos collaborateurs gèrent ensuite la stack en autonomie.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention 1 journée minimum, format atelier pratique dans vos locaux à Ramonville-Saint-Agne. Vos collaborateurs gèrent ensuite la stack en autonomie.",
     },
     {
       q: "Accompagnez-vous les startups tech de Ramonville ?",

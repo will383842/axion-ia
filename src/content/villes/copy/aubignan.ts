@@ -49,7 +49,7 @@ export const AUBIGNAN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Aubignan et dans le Comtat Venaissin ?",
-      a: "Oui, Axion-IA.com intervient à Aubignan et dans tout le Comtat Venaissin (Carpentras, Caromb, Beaumes-de-Venise, Sarrians). Consultants sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Aubignan et dans tout le Comtat Venaissin (Carpentras, Caromb, Beaumes-de-Venise, Sarrians). Consultants dans vos locaux.",
     },
     {
       q: "Quels services IA pour les domaines viticoles AOC Ventoux ?",
@@ -65,7 +65,7 @@ export const AUBIGNAN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Aubignan ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans vos locaux professionnels, domaine viticole, exploitation agricole ou commerce.",
+      a: "Nous intervenons partout en France, dans vos locaux. Déplacement sur site dans vos locaux professionnels, domaine viticole, exploitation agricole ou commerce.",
     },
   ],
 };

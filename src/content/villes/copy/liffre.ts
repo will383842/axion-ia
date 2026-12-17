@@ -49,7 +49,7 @@ export const LIFFRE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Liffré et nord-est de Rennes ?",
-      a: "Oui, Axion-IA.com intervient à Liffré et dans tout le nord-est rennais (Chasné-sur-Illet, La Bouëxière, Saint-Aubin-du-Cormier, Gosné). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Liffré et dans tout le nord-est rennais (Chasné-sur-Illet, La Bouëxière, Saint-Aubin-du-Cormier, Gosné). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME de services du nord-est rennais ?",
@@ -65,7 +65,7 @@ export const LIFFRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Liffré ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Possibilité visio pour les sessions courtes.",
+      a: "Nous intervenons partout en France, dans vos locaux. Possibilité visio pour les sessions courtes.",
     },
   ],
 };

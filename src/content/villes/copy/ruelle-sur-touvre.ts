@@ -65,7 +65,7 @@ export const RUELLE_SUR_TOUVRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Ruelle-sur-Touvre ?",
-      a: "Axion IA intervient partout en France, sur site ou à distance, dans votre usine, votre bureau ou votre atelier à Ruelle-sur-Touvre.",
+      a: "Axion IA intervient partout en France, dans vos locaux, dans votre usine, votre bureau ou votre atelier à Ruelle-sur-Touvre.",
     },
   ],
 };

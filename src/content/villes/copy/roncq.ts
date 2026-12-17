@@ -49,7 +49,7 @@ export const RONCQ_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Roncq et dans la métropole lilloise nord ?",
-      a: "Oui, Axion-IA.com intervient à Roncq et dans toute la métropole lilloise nord (Tourcoing, Halluin, Neuville-en-Ferrain, Linselles, Bousbecque) ainsi que côté belge (Mouscron, Menin). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Roncq et dans toute la métropole lilloise nord (Tourcoing, Halluin, Neuville-en-Ferrain, Linselles, Bousbecque) ainsi que côté belge (Mouscron, Menin). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Combien coûte un audit IA à Roncq  ?",
@@ -61,7 +61,7 @@ export const RONCQ_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Roncq ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos locaux commerciaux, entrepôt ou bureau.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans vos locaux commerciaux, entrepôt ou bureau.",
     },
     {
       q: "Proposez-vous des solutions IA pour les prestataires logistiques de Roncq ?",

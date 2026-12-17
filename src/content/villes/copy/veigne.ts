@@ -49,7 +49,7 @@ export const VEIGNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Veigné et vallée de l'Indre ?",
-      a: "Oui, Axion-IA.com intervient à Veigné et dans toute la vallée de l'Indre sud-tourangelle (Montbazon, Monts, Artannes-sur-Indre, Esvres, Truyes), ainsi que dans Tours Métropole. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Veigné et dans toute la vallée de l'Indre sud-tourangelle (Montbazon, Monts, Artannes-sur-Indre, Esvres, Truyes), ainsi que dans Tours Métropole. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services pour les TPE et artisans à Veigné ?",
@@ -65,7 +65,7 @@ export const VEIGNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission Axion-IA.com à Veigné ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

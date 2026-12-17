@@ -120,7 +120,7 @@ export const CASTRES_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les entreprises du Castres-Mazamet Technopole ?",
-            a: "Oui. Le technopole concentre environ 500 emplois numériques (cloud, infogérance, hébergement, conception web) et des acteurs comme Albiant IT, Thales ou Consort NT. Nous intervenons partout en France, sur place ou à distance.",
+            a: "Oui. Le technopole concentre environ 500 emplois numériques (cloud, infogérance, hébergement, conception web) et des acteurs comme Albiant IT, Thales ou Consort NT. Nous intervenons partout en France, dans vos locaux.",
           },
           {
             q: "Vos sites et plateformes sont-ils conformes au RGPD et hébergés en Europe ?",
@@ -218,7 +218,7 @@ export const CASTRES_COPY: VilleCopy = {
           },
           {
             q: "How fast is a quote and where do you meet us?",
-            a: "The quote is delivered from 24 to 48 hours depending on project complexity. Axion-IA.com works anywhere in France, on site or remotely, including in Castres and the southern Tarn — Campus Chartreuse, Mélou and Chartreuse zones, town centre.",
+            a: "The quote is delivered from 24 to 48 hours depending on project complexity. Axion-IA.com works anywhere in France, at your premises, including in Castres and the southern Tarn — Campus Chartreuse, Mélou and Chartreuse zones, town centre.",
           },
         ],
         guarantees:
@@ -230,7 +230,7 @@ export const CASTRES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Castres et dans le Tarn ?",
-      a: "Oui, Axion-IA.com accompagne les TPE et PME de Castres et de tout le sud du Tarn (Mazamet, Labruguière, Aussillon, Saïx). Axion IA intervient partout en France, sur site ou à distance.",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME de Castres et de tout le sud du Tarn (Mazamet, Labruguière, Aussillon, Saïx). Axion IA intervient partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec la filière pharmaceutique et cosmétique locale ?",

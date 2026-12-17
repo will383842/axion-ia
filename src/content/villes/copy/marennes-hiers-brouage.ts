@@ -65,7 +65,7 @@ export const MARENNES_HIERS_BROUAGE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Marennes ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans votre parc ostréicole, commerce ou bureau.",
+      a: "Nous intervenons partout en France, dans vos locaux. Mission sur site dans votre parc ostréicole, commerce ou bureau.",
     },
   ],
 };

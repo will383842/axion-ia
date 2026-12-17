@@ -79,7 +79,7 @@ export const CUGNAUX_COPY: VilleCopy = {
           {
             step: "Recette + mise en ligne",
             detail:
-              "Tests d'acceptation, Web Vitals et SEO/AEO validés, mise en production sans downtime, sur place ou à distance — sans couper votre activité commerciale ni vos échanges avec les donneurs d'ordre aéronautiques de Blagnac et leurs flux de commande.",
+              "Tests d'acceptation, Web Vitals et SEO/AEO validés, mise en production sans downtime, dans vos locaux — sans couper votre activité commerciale ni vos échanges avec les donneurs d'ordre aéronautiques de Blagnac et leurs flux de commande.",
           },
           {
             step: "Livraison + autonomie",
@@ -165,7 +165,7 @@ export const CUGNAUX_COPY: VilleCopy = {
           {
             step: "Recette + mise en ligne",
             detail:
-              "Tests d'acceptation, Web Vitals et SEO/AEO validés, mise en production sans downtime, sur place ou à distance — sans couper votre activité commerciale ni vos échanges avec les donneurs d'ordre aéronautiques de Blagnac et leurs flux de commande.",
+              "Tests d'acceptation, Web Vitals et SEO/AEO validés, mise en production sans downtime, dans vos locaux — sans couper votre activité commerciale ni vos échanges avec les donneurs d'ordre aéronautiques de Blagnac et leurs flux de commande.",
           },
           {
             step: "Livraison + autonomie",
@@ -230,7 +230,7 @@ export const CUGNAUX_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Cugnaux et dans le sud-ouest toulousain ?",
-      a: "Oui, Axion-IA.com intervient à Cugnaux et toute la couronne sud-ouest de Toulouse (Tournefeuille, Plaisance-du-Touch, Villeneuve-Tolosane). Nous intervenons sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Cugnaux et toute la couronne sud-ouest de Toulouse (Tournefeuille, Plaisance-du-Touch, Villeneuve-Tolosane). Nous intervenons dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les TPE et artisans de Cugnaux ?",
@@ -246,7 +246,7 @@ export const CUGNAUX_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Cugnaux ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Cugnaux, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Cugnaux, comme partout en France.",
     },
     {
       q: "Vos interventions sont-elles conformes au RGPD ?",

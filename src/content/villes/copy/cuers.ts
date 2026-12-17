@@ -49,7 +49,7 @@ export const CUERS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Cuers et dans le centre-Var viticole ?",
-      a: "Oui, Axion-IA.com intervient à Cuers et dans tout le centre-Var viticole (Pierrefeu, Puget-Ville, La Crau, Hyères). Consultants sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Cuers et dans tout le centre-Var viticole (Pierrefeu, Puget-Ville, La Crau, Hyères). Consultants dans vos locaux.",
     },
     {
       q: "Quels services IA pour les domaines viticoles Côtes de Provence de Cuers ?",
@@ -65,7 +65,7 @@ export const CUERS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Cuers ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos locaux professionnels, domaine viticole, cave, atelier ou commerce.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans vos locaux professionnels, domaine viticole, cave, atelier ou commerce.",
     },
   ],
 };

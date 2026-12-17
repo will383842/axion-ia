@@ -65,7 +65,7 @@ export const LAGORD_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Lagord ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans vos locaux, cabinet ou commerce.",
+      a: "Nous intervenons partout en France, dans vos locaux. Mission sur site dans vos locaux, cabinet ou commerce.",
     },
   ],
 };

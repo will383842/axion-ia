@@ -226,7 +226,7 @@ export const CANNES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Cannes et sur la Côte d'Azur ?",
-      a: "Oui, Axion-IA.com intervient à Cannes et toute la Côte d'Azur (Mougins, Mandelieu, Antibes, Sophia Antipolis, Nice). Nous intervenons partout en France, sur place ou à distance. Période Festival (mai) : interventions sur site possibles selon disponibilité hôtelière.",
+      a: "Oui, Axion-IA.com intervient à Cannes et toute la Côte d'Azur (Mougins, Mandelieu, Antibes, Sophia Antipolis, Nice). Nous intervenons partout en France, dans vos locaux. Période Festival (mai) : interventions sur site possibles selon disponibilité hôtelière.",
     },
     {
       q: "Accompagnez-vous l'hôtellerie de prestige et la restauration cannoise ?",

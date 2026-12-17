@@ -49,7 +49,7 @@ export const HOUPLINES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Houplines et dans le bassin armentiérois ?",
-      a: "Oui, Axion-IA.com intervient à Houplines et dans toute l'agglomération d'Armentières (Armentières, Erquinghem-Lys, Bois-Grenier, Frelinghien) ainsi que la frontière belge des bords de Lys (Comines, Ploegsteert). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Houplines et dans toute l'agglomération d'Armentières (Armentières, Erquinghem-Lys, Bois-Grenier, Frelinghien) ainsi que la frontière belge des bords de Lys (Comines, Ploegsteert). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les PME textile-industrie armentiéroises ?",
@@ -65,7 +65,7 @@ export const HOUPLINES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Houplines ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans votre atelier textile, usine, commerce, bureau ou en visio.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans votre atelier textile, usine, commerce, bureau ou en visio.",
     },
   ],
 };

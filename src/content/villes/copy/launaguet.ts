@@ -49,7 +49,7 @@ export const LAUNAGUET_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Launaguet ?",
-      a: "Oui, Axion-IA.com intervient à Launaguet et dans tout le nord de Toulouse (Aucamville, Castelginest, L'Union). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Launaguet et dans tout le nord de Toulouse (Aucamville, Castelginest, L'Union). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Launaguet ?",
@@ -61,7 +61,7 @@ export const LAUNAGUET_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA à Launaguet ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention 1 journée minimum, atelier pratique dans vos locaux.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention 1 journée minimum, atelier pratique dans vos locaux.",
     },
     {
       q: "Proposez-vous du coaching individuel à Launaguet ?",

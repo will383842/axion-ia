@@ -216,7 +216,7 @@ export const GARGES_LES_GONESSE_COPY: VilleCopy = {
           },
           {
             q: "Do you work in towns neighboring Garges-lès-Gonesse?",
-            a: "Yes. We cover Sarcelles, Arnouville, Bonneuil-en-France (Val-d'Oise) as well as Dugny and Stains (Seine-Saint-Denis), which border Garges and share the Roissy Pays de France logistics and retail fabric. Axion-IA.com works anywhere in France, on site or remotely.",
+            a: "Yes. We cover Sarcelles, Arnouville, Bonneuil-en-France (Val-d'Oise) as well as Dugny and Stains (Seine-Saint-Denis), which border Garges and share the Roissy Pays de France logistics and retail fabric. Axion-IA.com works anywhere in France, at your premises.",
           },
         ],
         guarantees:
@@ -232,7 +232,7 @@ export const GARGES_LES_GONESSE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Garges-lès-Gonesse (95140) ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Garges-lès-Gonesse (95140), comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Garges-lès-Gonesse (95140), comme partout en France.",
     },
     {
       q: "Quels délais pour démarrer un projet IA à Garges-lès-Gonesse ?",

@@ -49,7 +49,7 @@ export const BREBIERES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Brebieres et sur l'axe Douai-Arras ?",
-      a: "Oui, Axion-IA.com intervient a Brebieres et sur tout l'axe Douai-Arras (Vitry-en-Artois, Corbehem, Izel-les-Equerchin). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Brebieres et sur tout l'axe Douai-Arras (Vitry-en-Artois, Corbehem, Izel-les-Equerchin). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les PME tertiaires de Brebieres ?",

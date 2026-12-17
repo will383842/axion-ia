@@ -220,7 +220,7 @@ export const ATHIS_MONS_COPY: VilleCopy = {
           },
           {
             q: "Do you cover the towns around Athis-Mons?",
-            a: "Yes. Axion-IA.com works anywhere in France, on site or remotely, including across the Grand-Orly Seine Bièvre territory: Juvisy-sur-Orge, Paray-Vieille-Poste, Savigny-sur-Orge, Ablon-sur-Seine and Villeneuve-le-Roi.",
+            a: "Yes. Axion-IA.com works anywhere in France, at your premises, including across the Grand-Orly Seine Bièvre territory: Juvisy-sur-Orge, Paray-Vieille-Poste, Savigny-sur-Orge, Ablon-sur-Seine and Villeneuve-le-Roi.",
           },
         ],
         guarantees:

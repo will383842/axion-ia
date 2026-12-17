@@ -49,7 +49,7 @@ export const CORBAS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Corbas et SE lyonnais ?",
-      a: "Oui, Axion-IA.com intervient à Corbas et tout le SE lyonnais (Mions limitrophe, Saint-Priest, Vénissieux, Feyzin). Couverture Métropole de Lyon. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Corbas et tout le SE lyonnais (Mions limitrophe, Saint-Priest, Vénissieux, Feyzin). Couverture Métropole de Lyon. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les opérateurs du MIN de Lyon ?",
@@ -65,7 +65,7 @@ export const CORBAS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Corbas ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Corbas, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Corbas, comme partout en France.",
     },
   ],
 };

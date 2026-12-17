@@ -202,7 +202,7 @@ export const SAVIGNY_SUR_ORGE_COPY: VilleCopy = {
         faq: [
           {
             q: "Does Axion-IA.com build websites in Savigny-sur-Orge?",
-            a: "Yes. We design AI-augmented websites and SaaS platforms for companies in Savigny-sur-Orge and the Orge valley: town centre, the Les Gâtines zone on route de Morangis, the avenue du Garigliano tertiary hub. Axion-IA.com works anywhere in France, on site or remotely.",
+            a: "Yes. We design AI-augmented websites and SaaS platforms for companies in Savigny-sur-Orge and the Orge valley: town centre, the Les Gâtines zone on route de Morangis, the avenue du Garigliano tertiary hub. Axion-IA.com works anywhere in France, at your premises.",
           },
           {
             q: "Can you set up an e-commerce shop for a Savigny town-centre retailer?",
@@ -230,7 +230,7 @@ export const SAVIGNY_SUR_ORGE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Savigny-sur-Orge ?",
-      a: "Oui. Axion-IA.com se déplace à Savigny-sur-Orge et dans la vallée de l'Orge (Juvisy-sur-Orge, Viry-Châtillon, Athis-Mons, Morsang-sur-Orge). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui. Axion-IA.com se déplace à Savigny-sur-Orge et dans la vallée de l'Orge (Juvisy-sur-Orge, Viry-Châtillon, Athis-Mons, Morsang-sur-Orge). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les artisans du bâtiment de Savigny ?",

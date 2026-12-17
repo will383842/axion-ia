@@ -49,7 +49,7 @@ export const THUE_ET_MUE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Thue et Mue et nord-ouest agglo Caen ?",
-      a: "Oui, Axion-IA.com intervient à Thue et Mue et tout le nord-ouest de l'agglomération caennaise (Bretteville-l'Orgueilleuse, Rots, Putot-en-Bessin). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Thue et Mue et tout le nord-ouest de l'agglomération caennaise (Bretteville-l'Orgueilleuse, Rots, Putot-en-Bessin). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les exploitations céréalières de la plaine de Caen ?",
@@ -65,7 +65,7 @@ export const THUE_ET_MUE_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous sur site à Thue et Mue ?",
-      a: "Oui. Nous intervenons sur place à Thue et Mue, comme partout en France, ou à distance. Tarifs transparents.",
+      a: "Oui. Nous intervenons sur place à Thue et Mue, comme partout en France. Tarifs transparents.",
     },
   ],
 };

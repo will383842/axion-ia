@@ -49,7 +49,7 @@ export const PONTARLIER_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Pontarlier et dans le Haut-Doubs ?",
-      a: "Oui, Axion-IA.com intervient à Pontarlier et dans tout le Haut-Doubs (Métabief, Mouthe, Les Fourgs, Jougne, Frasne). Nous intervenons partout en France, sur place ou à distance. Nous accompagnons aussi les entreprises proches de la frontière suisse.",
+      a: "Oui, Axion-IA.com intervient à Pontarlier et dans tout le Haut-Doubs (Métabief, Mouthe, Les Fourgs, Jougne, Frasne). Nous intervenons partout en France, dans vos locaux. Nous accompagnons aussi les entreprises proches de la frontière suisse.",
     },
     {
       q: "Travaillez-vous avec les industriels agroalimentaire et distilleries ?",
@@ -65,7 +65,7 @@ export const PONTARLIER_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Pontarlier ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Interventions dans vos locaux usine, atelier ou commerce. Visio possible pour le suivi.",
+      a: "Nous intervenons partout en France, dans vos locaux. Interventions dans vos locaux usine, atelier ou commerce. Visio possible pour le suivi.",
     },
   ],
 };

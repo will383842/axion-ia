@@ -55,7 +55,7 @@ export const TAVERNY_COPY: VilleCopy = {
         whyHere: [
           "Le cœur industriel de Taverny — Châtaigniers, Chêne Bocquet, Écouardes — est fait d'ateliers de mécanique de précision, de ressorts et de tôlerie (CGR, CIFR Industries, CFP Industries) qui vendent encore sur catalogue PDF et devis manuels : un site augmenté par l'IA qui chiffre une pièce à partir d'un plan ou d'un cahier des charges change leur cycle commercial.",
           "Ces sous-traitants travaillent en B2B avec donneurs d'ordre récurrents : nous construisons des portails clients/fournisseurs SaaS (suivi de commande, accusés de réception, PV de contrôle, relances) plutôt que de simples vitrines, car la valeur est dans le back-office, pas dans la home page.",
-          "Axion IA intervient partout en France, sur site ou à distance, y compris à Taverny : un dirigeant de PME des Châtaigniers nous reçoit en atelier, puis valide les maquettes au fil des itérations.",
+          "Axion IA intervient partout en France, dans vos locaux, y compris à Taverny : un dirigeant de PME des Châtaigniers nous reçoit en atelier, puis valide les maquettes au fil des itérations.",
           "Au-delà de l'industrie, la commune mêle commerce de proximité, négoce de poids lourds (IVECO « Le Poids Lourd 95 », Chêne Bocquet) et services liés au site de la base de défense Creil-Taverny : nous adaptons le SaaS à chaque modèle (e-commerce de pièces, prise de RDV atelier, espace documentaire).",
         ],
         methodology: [
@@ -141,7 +141,7 @@ export const TAVERNY_COPY: VilleCopy = {
         whyHere: [
           "Taverny's industrial core — Châtaigniers, Chêne Bocquet, Écouardes — is made of precision-engineering, spring and sheet-metal workshops (CGR, CIFR Industries, CFP Industries) still selling via PDF catalogues and manual quotes: an AI-augmented site that prices a part from a drawing or spec sheet transforms their sales cycle.",
           "These subcontractors work B2B with recurring principals: we build SaaS customer/supplier portals (order tracking, acknowledgements, quality reports, follow-ups) rather than plain showcases, because the value sits in the back-office, not the home page.",
-          "Axion-IA.com works anywhere in France, on site or remotely, including in Taverny: an SME owner in the Châtaigniers park welcomes us on the shop floor, then signs off mock-ups as iterations progress.",
+          "Axion-IA.com works anywhere in France, at your premises, including in Taverny: an SME owner in the Châtaigniers park welcomes us on the shop floor, then signs off mock-ups as iterations progress.",
           "Beyond industry, the town mixes local retail, heavy-vehicle trade (IVECO 'Le Poids Lourd 95', Chêne Bocquet) and services tied to the Creil-Taverny defence base site: we tailor the SaaS to each model (parts e-commerce, workshop booking, document portal).",
         ],
         methodology: [
@@ -212,7 +212,7 @@ export const TAVERNY_COPY: VilleCopy = {
           },
           {
             q: "Do you cover the towns around Taverny?",
-            a: "Yes. We operate across the whole north-west of Val-d'Oise: Saint-Leu-la-Forêt, Le Plessis-Bouchard, Franconville, Beauchamp, Bessancourt (where air base 921 extends), Frépillon, Pierrelaye and Villiers-Adam. Axion-IA.com works anywhere in France, on site or remotely, including in Taverny.",
+            a: "Yes. We operate across the whole north-west of Val-d'Oise: Saint-Leu-la-Forêt, Le Plessis-Bouchard, Franconville, Beauchamp, Bessancourt (where air base 921 extends), Frépillon, Pierrelaye and Villiers-Adam. Axion-IA.com works anywhere in France, at your premises, including in Taverny.",
           },
           {
             q: "How fast is the quote, and how long for the site?",

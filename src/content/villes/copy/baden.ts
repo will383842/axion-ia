@@ -49,7 +49,7 @@ export const BADEN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Baden et dans le golfe du Morbihan ?",
-      a: "Oui, Axion-IA.com intervient à Baden et sur tout le golfe du Morbihan (Vannes, Auray, Arradon, Larmor-Baden, Île-aux-Moines). Nous intervenons partout en France, sur place ou à distance. Couverture complète du bassin morbihannais.",
+      a: "Oui, Axion-IA.com intervient à Baden et sur tout le golfe du Morbihan (Vannes, Auray, Arradon, Larmor-Baden, Île-aux-Moines). Nous intervenons partout en France, dans vos locaux. Couverture complète du bassin morbihannais.",
     },
     {
       q: "Travaillez-vous avec les acteurs du tourisme nautique ?",
@@ -65,7 +65,7 @@ export const BADEN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Baden ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos locaux ou en visio.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans vos locaux ou en visio.",
     },
   ],
 };

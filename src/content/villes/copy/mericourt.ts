@@ -49,7 +49,7 @@ export const MERICOURT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Méricourt et dans l'agglo Lens-Liévin ?",
-      a: "Oui, Axion-IA.com intervient à Méricourt et dans toute l'agglomération Lens-Liévin (Lens, Liévin, Avion, Sallaumines, Bully-les-Mines). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Méricourt et dans toute l'agglomération Lens-Liévin (Lens, Liévin, Avion, Sallaumines, Bully-les-Mines). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les TPE artisans BTP du bassin minier ?",
@@ -65,7 +65,7 @@ export const MERICOURT_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Méricourt ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Méricourt, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Méricourt, comme partout en France.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const MAZAN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Mazan et dans le Comtat Venaissin ?",
-      a: "Oui, Axion-IA.com intervient à Mazan et dans tout le Comtat Venaissin (Carpentras, Pernes-les-Fontaines, Caromb, Bedoin). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Mazan et dans tout le Comtat Venaissin (Carpentras, Pernes-les-Fontaines, Caromb, Bedoin). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les domaines viticoles AOC Ventoux ?",
@@ -65,7 +65,7 @@ export const MAZAN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Mazan ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Sur site, nous travaillons dans vos locaux professionnels, votre domaine viticole, votre exploitation ou votre commerce.",
+      a: "Nous intervenons partout en France, dans vos locaux. Sur site, nous travaillons dans vos locaux professionnels, votre domaine viticole, votre exploitation ou votre commerce.",
     },
   ],
 };

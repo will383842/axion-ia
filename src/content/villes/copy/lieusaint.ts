@@ -65,7 +65,7 @@ export const LIEUSAINT_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Lieusaint ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Lieusaint, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Lieusaint, comme partout en France.",
     },
   ],
 };

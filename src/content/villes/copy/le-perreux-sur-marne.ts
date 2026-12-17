@@ -130,7 +130,7 @@ export const LE_PERREUX_SUR_MARNE_COPY: VilleCopy = {
           },
           {
             q: "Couvrez-vous aussi les communes autour du Perreux-sur-Marne ?",
-            a: "Oui : Nogent-sur-Marne, Bry-sur-Marne, Fontenay-sous-Bois, Neuilly-Plaisance et Champigny-sur-Marne, et plus largement l'Est parisien. Axion IA intervient partout en France, sur site ou à distance.",
+            a: "Oui : Nogent-sur-Marne, Bry-sur-Marne, Fontenay-sous-Bois, Neuilly-Plaisance et Champigny-sur-Marne, et plus largement l'Est parisien. Axion IA intervient partout en France, dans vos locaux.",
           },
         ],
         guarantees:

@@ -49,7 +49,7 @@ export const ROQUEBRUNE_SUR_ARGENS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Roquebrune-sur-Argens et dans le Var est ?",
-      a: "Oui, Axion-IA.com intervient à Roquebrune-sur-Argens et dans tout le Var est (Fréjus, Saint-Raphaël, Puget-sur-Argens, Le Muy). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Roquebrune-sur-Argens et dans tout le Var est (Fréjus, Saint-Raphaël, Puget-sur-Argens, Le Muy). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les campings et hôtels de Roquebrune-sur-Argens ?",
@@ -65,7 +65,7 @@ export const ROQUEBRUNE_SUR_ARGENS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Roquebrune-sur-Argens ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos locaux professionnels, hôtel, camping, domaine viticole ou commerce.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans vos locaux professionnels, hôtel, camping, domaine viticole ou commerce.",
     },
   ],
 };

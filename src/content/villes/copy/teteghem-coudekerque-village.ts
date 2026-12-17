@@ -65,7 +65,7 @@ export const TETEGHEM_COUDEKERQUE_VILLAGE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Téteghem-Coudekerque-Village ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans votre entrepôt, usine, commerce, exploitation ou en visio.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans votre entrepôt, usine, commerce, exploitation ou en visio.",
     },
   ],
 };

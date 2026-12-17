@@ -49,7 +49,7 @@ export const LE_BARCARES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il au Barcarès et sur le littoral nord catalan ?",
-      a: "Oui, Axion-IA.com intervient au Barcarès et sur tout le littoral nord catalan (Saint-Laurent-de-la-Salanque, Leucate, Torreilles, Canet-en-Roussillon), sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient au Barcarès et sur tout le littoral nord catalan (Saint-Laurent-de-la-Salanque, Leucate, Torreilles, Canet-en-Roussillon), dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les campings et résidences de vacances ?",
@@ -65,7 +65,7 @@ export const LE_BARCARES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission au Barcarès ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Missions sur site dans votre établissement, camping ou commerce. Visio possible. Tarifs transparents.",
+      a: "Nous intervenons partout en France, dans vos locaux. Missions sur site dans votre établissement, camping ou commerce. Visio possible. Tarifs transparents.",
     },
   ],
 };

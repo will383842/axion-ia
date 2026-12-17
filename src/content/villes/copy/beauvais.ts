@@ -132,7 +132,7 @@ export const BEAUVAIS_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai obtient-on un devis et travaillez-vous dans tout l'Oise ?",
-            a: "Devis à partir de 24 à 48 h selon la complexité. Nous intervenons à Beauvais et dans tout le sud de l'Oise (Compiègne, Creil, Clermont), dans vos locaux — usine, bureau d'études, atelier agroalimentaire ou entrepôt de l'Éco-Parc de Beauvais-Tillé, sur place ou à distance.",
+            a: "Devis à partir de 24 à 48 h selon la complexité. Nous intervenons à Beauvais et dans tout le sud de l'Oise (Compiègne, Creil, Clermont), dans vos locaux — usine, bureau d'études, atelier agroalimentaire ou entrepôt de l'Éco-Parc de Beauvais-Tillé.",
           },
         ],
         guarantees:
@@ -218,7 +218,7 @@ export const BEAUVAIS_COPY: VilleCopy = {
           },
           {
             q: "How fast is a quote and do you cover the whole Oise?",
-            a: "Quote from 24 to 48 hours depending on complexity. We work in Beauvais and across the southern Oise (Compiègne, Creil, Clermont), with an on-site kick-off at your premises — plant, design office, agri-food workshop or Éco-Parc de Beauvais-Tillé warehouse. Axion-IA.com works anywhere in France, on site or remotely.",
+            a: "Quote from 24 to 48 hours depending on complexity. We work in Beauvais and across the southern Oise (Compiègne, Creil, Clermont), with an on-site kick-off at your premises — plant, design office, agri-food workshop or Éco-Parc de Beauvais-Tillé warehouse. Axion-IA.com works anywhere in France, at your premises.",
           },
         ],
         guarantees:
@@ -230,7 +230,7 @@ export const BEAUVAIS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Beauvais et dans l'Oise ?",
-      a: "Oui. Nous intervenons à Beauvais et dans tout le sud de l'Oise (Compiègne, Creil, Clermont), sur place ou à distance.",
+      a: "Oui. Nous intervenons à Beauvais et dans tout le sud de l'Oise (Compiègne, Creil, Clermont), dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les TPE et artisans beauvaisiens ?",
@@ -246,7 +246,7 @@ export const BEAUVAIS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Beauvais ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Sessions sur site ou en visio selon votre préférence.",
+      a: "Nous intervenons partout en France, dans vos locaux. Sessions sur site ou en visio selon votre préférence.",
     },
   ],
 };

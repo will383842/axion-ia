@@ -132,7 +132,7 @@ export const CHARLEVILLE_MEZIERES_COPY: VilleCopy = {
           },
           {
             q: "Quels sont vos délais et où intervenez-vous ?",
-            a: "Nous établissons un devis à partir de 24-48 h selon la complexité, après le cadrage. Nous intervenons sur site à Charleville-Mézières et dans l'agglomération Ardenne Métropole — Villers-Semeuse, les Ayvelles, Nouzonville, Bogny-sur-Meuse, Sedan — et travaillons aussi en visio. Axion IA intervient partout en France, sur site ou à distance.",
+            a: "Nous établissons un devis à partir de 24-48 h selon la complexité, après le cadrage. Nous intervenons sur site à Charleville-Mézières et dans l'agglomération Ardenne Métropole — Villers-Semeuse, les Ayvelles, Nouzonville, Bogny-sur-Meuse, Sedan — et travaillons aussi en visio. Axion IA intervient partout en France, dans vos locaux.",
           },
         ],
         guarantees:
@@ -218,7 +218,7 @@ export const CHARLEVILLE_MEZIERES_COPY: VilleCopy = {
           },
           {
             q: "What are your timelines and where do you operate?",
-            a: "We provide a quote within 24-48 hours depending on complexity, after framing. Axion-IA.com works anywhere in France, on site or remotely, including Charleville-Mézières and the Ardenne Métropole area — Villers-Semeuse, Les Ayvelles, Nouzonville, Bogny-sur-Meuse, Sedan.",
+            a: "We provide a quote within 24-48 hours depending on complexity, after framing. Axion-IA.com works anywhere in France, at your premises, including Charleville-Mézières and the Ardenne Métropole area — Villers-Semeuse, Les Ayvelles, Nouzonville, Bogny-sur-Meuse, Sedan.",
           },
         ],
         guarantees:

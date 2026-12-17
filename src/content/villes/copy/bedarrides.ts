@@ -49,7 +49,7 @@ export const BEDARRIDES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Bédarrides et autour de Châteauneuf-du-Pape ?",
-      a: "Oui, Axion-IA.com intervient à Bédarrides et dans tout le secteur Châteauneuf-du-Pape (Châteauneuf-du-Pape, Sorgues, Courthézon, Jonquières, Orange). Consultants sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Bédarrides et dans tout le secteur Châteauneuf-du-Pape (Châteauneuf-du-Pape, Sorgues, Courthézon, Jonquières, Orange). Consultants dans vos locaux.",
     },
     {
       q: "Quels services IA pour les domaines viticoles AOC Châteauneuf-du-Pape ?",
@@ -65,7 +65,7 @@ export const BEDARRIDES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Bédarrides ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans vos locaux professionnels, domaine viticole, hébergement ou commerce.",
+      a: "Nous intervenons partout en France, dans vos locaux. Déplacement sur site dans vos locaux professionnels, domaine viticole, hébergement ou commerce.",
     },
   ],
 };

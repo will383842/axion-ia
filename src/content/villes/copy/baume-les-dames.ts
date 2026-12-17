@@ -65,7 +65,7 @@ export const BAUME_LES_DAMES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Baume-les-Dames ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Tarifs publics et transparents.",
+      a: "Nous intervenons partout en France, dans vos locaux. Tarifs publics et transparents.",
     },
   ],
 };

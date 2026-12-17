@@ -49,7 +49,7 @@ export const NOYANT_VILLAGES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Noyant-Villages et dans le Baugeois ?",
-      a: "Oui, Axion-IA.com intervient à Noyant-Villages et dans tout le Baugeois (Baugé-en-Anjou, Longué-Jumelles, Vernantes). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Noyant-Villages et dans tout le Baugeois (Baugé-en-Anjou, Longué-Jumelles, Vernantes). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les exploitations agricoles du Baugeois ?",

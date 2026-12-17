@@ -50,9 +50,9 @@ export const ROUEN_COPY: VilleCopy = {
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Rouen (76) sur site — Technopôle du Madrillet, Plateau de la Vatine, quais de Seine, communes de la Métropole Rouen Normandie. Nous accompagnons les entreprises, ETI et grandes entreprises rouennaises (industrie, chimie, logistique, pharma, assurance, numérique) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Rouen (76) dans vos locaux — Technopôle du Madrillet, Plateau de la Vatine, quais de Seine, communes de la Métropole Rouen Normandie. Nous accompagnons les entreprises, ETI et grandes entreprises rouennaises (industrie, chimie, logistique, pharma, assurance, numérique) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is an AI company that intervenes in Rouen (76) on site — Technopôle du Madrillet, Plateau de la Vatine, Seine quays, Métropole Rouen Normandie communes. We support Rouen micro-businesses, SMEs, mid-caps and large enterprises (industry, chemicals, logistics, pharma, insurance, digital) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Rouen (76) at your premises — Technopôle du Madrillet, Plateau de la Vatine, Seine quays, Métropole Rouen Normandie communes. We support Rouen micro-businesses, SMEs, mid-caps and large enterprises (industry, chemicals, logistics, pharma, insurance, digital) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "logistique portuaire & chimie",
 
@@ -90,7 +90,7 @@ export const ROUEN_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous dans les communes de la Métropole hors Rouen intra-muros ?",
-      a: "Oui. Nous intervenons dans toute la Métropole Rouen Normandie : Saint-Étienne-du-Rouvray (Madrillet), Mont-Saint-Aignan (Vatine, NEOMA), Petit-Quevilly, Grand-Quevilly, Bois-Guillaume, Sotteville-lès-Rouen, Canteleu, Bihorel et les autres communes. Plus largement, nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui. Nous intervenons dans toute la Métropole Rouen Normandie : Saint-Étienne-du-Rouvray (Madrillet), Mont-Saint-Aignan (Vatine, NEOMA), Petit-Quevilly, Grand-Quevilly, Bois-Guillaume, Sotteville-lès-Rouen, Canteleu, Bihorel et les autres communes. Plus largement, nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les startups rouennaises (French Tech Normandie, Seinari, NWX) ?",
@@ -187,7 +187,7 @@ export const ROUEN_COPY: VilleCopy = {
           },
           {
             q: "Intervenez-vous aussi dans les communes de la Métropole (Madrillet, Vatine, Petit-Quevilly, Mont-Saint-Aignan) ?",
-            a: "Oui. Nos consultants se déplacent dans toutes les communes de la Métropole Rouen Normandie — du Madrillet (INSA, ESIGELEC) à Mont-Saint-Aignan (Vatine, NEOMA), de Petit-Quevilly (Lubrizol, Safran) à Saint-Étienne-du-Rouvray et Grand-Quevilly. Nous intervenons partout en France, sur place ou à distance.",
+            a: "Oui. Nos consultants se déplacent dans toutes les communes de la Métropole Rouen Normandie — du Madrillet (INSA, ESIGELEC) à Mont-Saint-Aignan (Vatine, NEOMA), de Petit-Quevilly (Lubrizol, Safran) à Saint-Étienne-du-Rouvray et Grand-Quevilly. Nous intervenons partout en France, dans vos locaux.",
           },
           {
             q: "Faut-il être déjà avancé sur l'IA pour solliciter un audit ?",
@@ -279,7 +279,7 @@ export const ROUEN_COPY: VilleCopy = {
           },
           {
             q: "Do you cover Métropole communes (Madrillet, Vatine, Petit-Quevilly, Mont-Saint-Aignan)?",
-            a: "Yes. We cover all communes of the Métropole Rouen Normandie, including Madrillet (INSA, ESIGELEC), Mont-Saint-Aignan (Vatine, NEOMA), Petit-Quevilly (Lubrizol, Safran), Saint-Étienne-du-Rouvray and Grand-Quevilly. We work anywhere in France, on site or remotely.",
+            a: "Yes. We cover all communes of the Métropole Rouen Normandie, including Madrillet (INSA, ESIGELEC), Mont-Saint-Aignan (Vatine, NEOMA), Petit-Quevilly (Lubrizol, Safran), Saint-Étienne-du-Rouvray and Grand-Quevilly. We work anywhere in France, at your premises.",
           },
           {
             q: "Do I need AI maturity to engage you?",

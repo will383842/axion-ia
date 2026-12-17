@@ -65,7 +65,7 @@ export const NANS_LES_PINS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Nans-les-Pins ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Nans-les-Pins, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Nans-les-Pins, comme partout en France.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const VALENTIGNEY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Valentigney et dans le Pays de Montbéliard ?",
-      a: "Oui, Axion-IA.com intervient à Valentigney et dans tout le Pays de Montbéliard (Audincourt, Montbéliard, Sochaux, Hérimoncourt, Bavans). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Valentigney et dans tout le Pays de Montbéliard (Audincourt, Montbéliard, Sochaux, Hérimoncourt, Bavans). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les sous-traitants automobile du bassin ?",
@@ -65,7 +65,7 @@ export const VALENTIGNEY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Valentigney ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Interventions dans vos locaux usine ou atelier. Visio possible pour le suivi.",
+      a: "Nous intervenons partout en France, dans vos locaux. Interventions dans vos locaux usine ou atelier. Visio possible pour le suivi.",
     },
   ],
 };

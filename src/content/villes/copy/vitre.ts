@@ -49,7 +49,7 @@ export const VITRE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Vitré et marches de Bretagne ?",
-      a: "Oui, Axion-IA.com intervient à Vitré et toute Vitré Communauté (Châteaubourg, Argentré-du-Plessis, Janzé). Couverture également marches bretonnes jusqu'à Fougères et Laval. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Vitré et toute Vitré Communauté (Châteaubourg, Argentré-du-Plessis, Janzé). Couverture également marches bretonnes jusqu'à Fougères et Laval. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les entreprises agroalimentaires vitréennes ?",
@@ -65,7 +65,7 @@ export const VITRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Vitré ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const RONCHIN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Ronchin et dans la banlieue sud de Lille ?",
-      a: "Oui, Axion-IA.com intervient à Ronchin et dans toute la banlieue sud de Lille (Faches-Thumesnil, Lezennes, Lesquin, Wattignies, Templemars). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Ronchin et dans toute la banlieue sud de Lille (Faches-Thumesnil, Lezennes, Lesquin, Wattignies, Templemars). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Tarifs audit IA à Ronchin  : quel budget prévoir ?",
@@ -61,7 +61,7 @@ export const RONCHIN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Ronchin ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos locaux professionnels ou en visio.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans vos locaux professionnels ou en visio.",
     },
     {
       q: "Proposez-vous des formations IA individuelles pour dirigeants à Ronchin ?",

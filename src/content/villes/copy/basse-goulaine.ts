@@ -49,7 +49,7 @@ export const BASSE_GOULAINE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Basse-Goulaine et sud-est nantais ?",
-      a: "Oui, Axion-IA.com intervient à Basse-Goulaine et toute la couronne sud-est de Nantes Métropole (Haute-Goulaine, Vertou, Saint-Sébastien-sur-Loire, Le Loroux-Bottereau). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Basse-Goulaine et toute la couronne sud-est de Nantes Métropole (Haute-Goulaine, Vertou, Saint-Sébastien-sur-Loire, Le Loroux-Bottereau). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les viticulteurs Muscadet Sèvre-et-Maine ?",
@@ -65,7 +65,7 @@ export const BASSE_GOULAINE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Basse-Goulaine ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Première couronne de Nantes Métropole. Tarifs publics et transparents.",
+      a: "Nous intervenons partout en France, dans vos locaux. Première couronne de Nantes Métropole. Tarifs publics et transparents.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const CUINCY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Cuincy et dans l'agglomération de Douai ?",
-      a: "Oui, Axion-IA.com intervient à Cuincy et dans toute la Communauté d'Agglomération du Douaisis (Douai, Lambres-lez-Douai, Flers-en-Escrebieux, Sin-le-Noble). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Cuincy et dans toute la Communauté d'Agglomération du Douaisis (Douai, Lambres-lez-Douai, Flers-en-Escrebieux, Sin-le-Noble). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Combien coûte un audit IA à Cuincy  ?",
@@ -65,7 +65,7 @@ export const CUINCY_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission Axion-IA.com à Cuincy ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Sessions sur site ou en visio selon vos préférences.",
+      a: "Nous intervenons partout en France, dans vos locaux. Sessions sur site ou en visio selon vos préférences.",
     },
   ],
 };

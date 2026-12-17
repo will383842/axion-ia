@@ -7,7 +7,7 @@
 //     (art. 47.5). Les régions métropolitaines gardent le prix lu dans `pricing.ts`.
 //   - P2 : `regions.ts` ne porte plus de faux signal de clientèle ni de mots contraires au registre.
 
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { DESCRIPTION_SERVICE_JOURNEE_IA, remplacerJetons } from "@/content/journee-ia-commun";
@@ -78,6 +78,11 @@ describe("P1 — aucun prix sur les pages d'outre-mer", () => {
     const src = readFileSync("src/content/villes/journee-ia-locale.ts", "utf8");
     expect(src).not.toMatch(/45 minutes|formées 4 heures/);
   });
+
+  it("journee-ia-commun.ts : ni « formées 4 heures », ni « and revenue », ni virgule fautive", () => {
+    const commun = readFileSync("src/content/journee-ia-commun.ts", "utf8");
+    expect(commun).not.toMatch(/formées 4 heures|and revenue|productivité, et de rentabilité/);
+  });
 });
 
 describe("P1 — JSON-LD des pages DROM", () => {
@@ -130,5 +135,41 @@ describe("P2 — regions.ts : aucun faux signal de clientèle ni mot contraire a
 
   it("aucune mention « outre-mer compris », « à distance » ni prix", () => {
     expect(contenu).not.toMatch(/outre-mer compris|à distance|1[\s\u00a0\u202f]?[46]90/i);
+  });
+
+  it("aucun effectif « N TPE-PME » non sourcé (FR et EN)", () => {
+    expect(contenu).not.toMatch(
+      /\d[\d\s\u00a0\u202f\u2009.,]*(?:million de )?(?:TPE-PME|SMBs|SMEs)|(?:over|plus de|près de) \d[\d,. ]* (?:SMBs|TPE)/i,
+    );
+  });
+});
+
+describe("P2 — villes/copy : motifs mécaniques purgés sur tout le dossier", () => {
+  const dossier = "src/content/villes/copy";
+  const fichiers = readdirSync(dossier).filter((f) => f.endsWith(".ts"));
+  const sources = fichiers.map((f) => [f, readFileSync(`${dossier}/${f}`, "utf8")] as const);
+
+  it("le dossier est bien lu en entier", () => {
+    expect(sources.length).toBeGreaterThan(2000);
+  });
+
+  it.each([
+    ["« consultant(s) senior(s) »", /consultants? seniors?|senior consultants?/i],
+    [
+      "« sur place ou à distance »",
+      /sur place ou à distance|sur site ou à distance|on site or remotely/i,
+    ],
+    ["« partout en France, ou à distance »", /partout en France, ou à distance/],
+    [
+      "« intervient à X (NN) sur site »",
+      /intervient à [^.,;—:()]{1,40} \([0-9]+\)[^.]{0,40} sur site/,
+    ],
+    [
+      "sociétés nommées comme clientes",
+      /(?:Nous accompagnons|We support)[^.]*(?:P&G|Valeo|Nestlé Purina|Ferrero France|ArcelorMittal|Bridgestone|Lactalis|Safran|TotalEnergies|STMicroelectronics)/,
+    ],
+  ])("aucune occurrence de %s", (_nom, motif) => {
+    const fautifs = sources.filter(([, src]) => motif.test(src)).map(([f]) => f);
+    expect(fautifs).toEqual([]);
   });
 });

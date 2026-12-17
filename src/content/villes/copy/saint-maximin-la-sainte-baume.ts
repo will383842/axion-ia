@@ -49,7 +49,7 @@ export const SAINT_MAXIMIN_LA_SAINTE_BAUME_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Maximin-la-Sainte-Baume et dans le centre-Var ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Maximin-la-Sainte-Baume et dans tout le centre-Var (Brignoles, Tourves, Trets). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Maximin-la-Sainte-Baume et dans tout le centre-Var (Brignoles, Tourves, Trets). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les PME industrielles de Saint-Maximin ?",
@@ -65,7 +65,7 @@ export const SAINT_MAXIMIN_LA_SAINTE_BAUME_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Saint-Maximin ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos locaux professionnels, atelier, usine, hôtel ou commerce.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans vos locaux professionnels, atelier, usine, hôtel ou commerce.",
     },
   ],
 };

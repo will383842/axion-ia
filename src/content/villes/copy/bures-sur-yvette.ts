@@ -49,7 +49,7 @@ export const BURES_SUR_YVETTE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Bures-sur-Yvette et vallée de Chevreuse ?",
-      a: "Oui, Axion-IA.com intervient à Bures-sur-Yvette et toute la vallée de Chevreuse (Orsay, Gif-sur-Yvette, Les Ulis, Palaiseau). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Bures-sur-Yvette et toute la vallée de Chevreuse (Orsay, Gif-sur-Yvette, Les Ulis, Palaiseau). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les professions libérales buressoises ?",
@@ -65,7 +65,7 @@ export const BURES_SUR_YVETTE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Bures-sur-Yvette ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Bures-sur-Yvette, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Bures-sur-Yvette, comme partout en France.",
     },
   ],
 };

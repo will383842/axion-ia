@@ -65,7 +65,7 @@ export const LES_ESSARTS_LE_ROI_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission aux Essarts-le-Roi ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place aux Essarts-le-Roi, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place aux Essarts-le-Roi, comme partout en France.",
     },
   ],
 };

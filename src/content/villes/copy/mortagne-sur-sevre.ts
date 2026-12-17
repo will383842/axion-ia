@@ -49,7 +49,7 @@ export const MORTAGNE_SUR_SEVRE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Mortagne-sur-Sèvre et dans le bocage vendéen ?",
-      a: "Oui, Axion-IA.com intervient à Mortagne-sur-Sèvre et dans tout le bocage vendéen (Les Herbiers, Cholet, Pouzauges). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Mortagne-sur-Sèvre et dans tout le bocage vendéen (Les Herbiers, Cholet, Pouzauges). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les PME industrielles de Mortagne-sur-Sèvre ?",
@@ -65,7 +65,7 @@ export const MORTAGNE_SUR_SEVRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Mortagne-sur-Sèvre ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans vos locaux industriels, atelier ou bureau.",
+      a: "Nous intervenons partout en France, dans vos locaux. Déplacement sur site dans vos locaux industriels, atelier ou bureau.",
     },
   ],
 };

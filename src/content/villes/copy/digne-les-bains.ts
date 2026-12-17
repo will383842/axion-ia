@@ -49,7 +49,7 @@ export const DIGNE_LES_BAINS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Digne-les-Bains et Alpes-de-Haute-Provence ?",
-      a: "Oui, Axion-IA.com intervient à Digne-les-Bains et dans toute la Haute-Provence (Sisteron, Manosque, Forcalquier, Château-Arnoux). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Digne-les-Bains et dans toute la Haute-Provence (Sisteron, Manosque, Forcalquier, Château-Arnoux). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les établissements thermaux de Digne ?",
@@ -65,7 +65,7 @@ export const DIGNE_LES_BAINS_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Digne-les-Bains ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

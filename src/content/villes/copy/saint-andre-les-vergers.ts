@@ -49,7 +49,7 @@ export const SAINT_ANDRE_LES_VERGERS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-André-les-Vergers et dans l'agglo Troyes ?",
-      a: "Oui, Axion-IA.com intervient à Saint-André-les-Vergers et dans toute l'agglomération de Troyes. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-André-les-Vergers et dans toute l'agglomération de Troyes. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Combien coûte un audit IA à Saint-André-les-Vergers  ?",
@@ -65,7 +65,7 @@ export const SAINT_ANDRE_LES_VERGERS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-André-les-Vergers ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-André-les-Vergers, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-André-les-Vergers, comme partout en France.",
     },
   ],
 };

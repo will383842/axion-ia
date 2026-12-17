@@ -65,7 +65,7 @@ export const INZINZAC_LOCHRIST_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Inzinzac-Lochrist ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos locaux, atelier ou cabinet.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans vos locaux, atelier ou cabinet.",
     },
   ],
 };

@@ -51,9 +51,9 @@ export const TOURS_COPY: VilleCopy = {
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Tours (37) sur site auprès des entreprises de Tours Métropole. Nous accompagnons les entreprises, ETI et grandes entreprises tourangelles — secteurs industrie, tertiaire (conseil, santé, commerce), énergie (pôle S2E2), agroalimentaire et viticulture Val de Loire — sur leurs cas IA concrets : diagnostic chiffré, démos sur vos vraies données, plan d'action actionnable. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Tours (37) dans vos locaux, auprès des entreprises de Tours Métropole. Nous accompagnons les entreprises, ETI et grandes entreprises tourangelles — secteurs industrie, tertiaire (conseil, santé, commerce), énergie (pôle S2E2), agroalimentaire et viticulture Val de Loire — sur leurs cas IA concrets : diagnostic chiffré, démos sur vos vraies données, plan d'action actionnable. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is an AI company that intervenes in Tours (37) on site across Tours Métropole businesses. We support micro-businesses, SMEs, mid-caps and large enterprises in Tours — industry, services, energy (S2E2 pole), agrifood and Val de Loire wine — on their concrete AI use cases: costed diagnosis, demos on your real data, actionable plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Tours (37) at your premises across Tours Métropole businesses. We support micro-businesses, SMEs, mid-caps and large enterprises in Tours — industry, services, energy (S2E2 pole), agrifood and Val de Loire wine — on their concrete AI use cases: costed diagnosis, demos on your real data, actionable plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "viticole, pharma & patrimoine",
 
@@ -725,7 +725,7 @@ export const TOURS_COPY: VilleCopy = {
           "The S2E2 Smart Electricity pole and its cluster of specialist smart grid and energy efficiency SMEs generate technical profiles and executives for whom personalised AI upskilling is strategic.",
           "The Mame Cité de la Création, Village by CA Touraine and French Tech Loire Valley ecosystem produces SME founders and managers who want to move faster than a group programme allows.",
           "Université François-Rabelais, Polytech Tours and ESCEM train managers who, once in post at Tours basin mid-caps, seek to deepen their AI practice concretely and individually.",
-          "Accessible across Tours Métropole: Tours centre, Joué-lès-Tours, Saint-Pierre-des-Corps, Chambray-lès-Tours, Saint-Avertin — on-site or remote per your agenda.",
+          "Accessible across Tours Métropole: Tours centre, Joué-lès-Tours, Saint-Pierre-des-Corps, Chambray-lès-Tours, Saint-Avertin — at your premises per your agenda.",
           "No group dynamics: you progress on your real industrial or service questions, without adapting to a collective level that is not yours.",
         ],
         methodology: [
