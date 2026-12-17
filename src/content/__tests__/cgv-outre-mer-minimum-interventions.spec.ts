@@ -44,6 +44,51 @@ describe("CGV 47.5 : minimum d'interventions hors France métropolitaine", () =>
     expect(t).toContain("article 46.2");
   });
 
+  it("périmètre : outre-mer seulement (pas l'étranger), 46.4 et 53.3 écartés, part du tiers réservée", () => {
+    const t = art475();
+    expect(t).toContain("En outre-mer (départements et régions d'outre-mer");
+    expect(t).toContain("n'effectue un déplacement en outre-mer qu'à partir");
+    expect(t).not.toMatch(/déplacement hors de France métropolitaine/);
+    expect(t).toContain(
+      "Hors de France et hors outre-mer, ni ce minimum ni ce prix par intervention",
+    );
+    expect(t).not.toContain("(dernier alinéa)");
+    expect(t).toContain(
+      "l'indemnité de l'article 53.3 et la réparation du préjudice de l'article 46.4 ne sont pas dues",
+    );
+    expect(t).toContain(
+      "réglées par un tiers pour son compte, sont remboursées à ce tiers et exclues du bon d'achat",
+    );
+  });
+
+  it("acompte : par dérogation à 6.5, 46.2, 49.5 et 50.6 ; exception ajoutée à 6.5 ; acompte prévu au devis", () => {
+    const t = art475();
+    expect(t).toContain(
+      "par dérogation aux articles 6.5, 46.2, 49.5 et 50.6, l'acompte n'est pas acquis",
+    );
+    expect(t).not.toContain("(articles 6.5 et 47.6)");
+    expect(t).toContain("dont l'acompte, s'il est prévu au devis, est reçu");
+    const g = getLegal("conditions-generales").fr.sections;
+    const a6 = g.find((s) => /^TITRE II.*Article 6\. /.test(s.title))?.body ?? "";
+    expect(a6).toContain(
+      "d'une sortie avant la confirmation du minimum d'interventions de l'article 47.5",
+    );
+  });
+
+  it("7.3 renvoie à 47.5 sans déborder sur les autres prestations ; dates nouvelles prévisionnelles ; renvois 46.1, 48, 49, 50", () => {
+    const g = getLegal("conditions-generales").fr.sections;
+    const a7 = g.find((s) => /Article 7\. /.test(s.title))?.body ?? "";
+    expect(a7).toContain("toute intervention au sens de l'article 47.5");
+    expect(a7).not.toContain("hors de France métropolitaine");
+    expect(art475()).toContain(
+      "comme chaque nouvelle date proposée en cas de report ci-dessous, est prévisionnelle",
+    );
+    for (const n of ["46", "48", "49", "50"]) {
+      const b = g.find((s) => new RegExp("Article " + n + "\\. ").test(s.title))?.body ?? "";
+      expect(b, "article " + n).toContain("l'article 47.5");
+    }
+  });
+
   it("garde la règle de la métropole (1 490) et ne la remplace pas", () => {
     expect(art475()).toContain("1 490 euros HT lorsque la journée a lieu en France métropolitaine");
   });
