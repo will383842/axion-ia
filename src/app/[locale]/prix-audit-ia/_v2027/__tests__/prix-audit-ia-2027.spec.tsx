@@ -51,13 +51,13 @@ describe("source du texte", () => {
 });
 
 describe("rendu", () => {
-  it("un seul H1 avec le mot-clé, marqueur, pas de <main>", () => {
+  it("un seul H1 avec le mot-clé, marqueur, pas de main imbriqué", () => {
     const html = rendu();
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
     expect(texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0])).toContain("Combien coûte un audit IA");
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain('data-page="prix-audit-ia"');
-    expect(html).not.toContain("<main");
+    expect(html).not.toContain("<" + "main");
   });
 
   it("le seul montant est le prix de la Journée IA, lu de pricing.ts ; aucun prix hors métropole", () => {

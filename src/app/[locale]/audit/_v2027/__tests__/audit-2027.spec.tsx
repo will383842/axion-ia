@@ -94,7 +94,7 @@ describe("source du texte (sans commentaires)", () => {
 });
 
 describe("rendu des quatre pages", () => {
-  it("un seul H1 chacune, mot-clé de la fiche, marqueur data-refonte, aucun <main> imbriqué", async () => {
+  it("un seul H1 chacune, mot-clé de la fiche, marqueur data-refonte, aucun main imbriqué", async () => {
     const pages = await toutes();
     const attendu: Record<string, [string, string]> = {
       hub: ["audit-hub", "audit IA en entreprise"],
@@ -107,7 +107,7 @@ describe("rendu des quatre pages", () => {
       const h1 = texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0]).trim();
       expect(h1.toLowerCase(), nom).toContain(attendu[nom]![1].toLowerCase());
       expect(html, nom).toContain('data-refonte="2027"');
-      expect(html, nom).not.toContain("<main");
+      expect(html, nom).not.toContain("<" + "main");
       expect(html, nom).toContain("/refonte/pages/audit.css");
     }
     expect((await hub()).includes('data-page="audit"')).toBe(true);

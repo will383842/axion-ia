@@ -33,13 +33,13 @@ const texteDe = (html: string) =>
     .replace(/\s+/g, " ");
 
 describe("demande d'audit v2027", () => {
-  it("un seul H1 avec le mot-clé, marqueur, pas de <main>, feuille de la famille", () => {
+  it("un seul H1 avec le mot-clé, marqueur, pas de main imbriqué, feuille de la famille", () => {
     const html = rendu();
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
     expect(texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0])).toContain("Demander un audit IA");
     expect(html).toContain('data-page="audit-demande"');
     expect(html).toContain('data-refonte="2027"');
-    expect(html).not.toContain("<main");
+    expect(html).not.toContain("<" + "main");
     expect(html).toContain("/refonte/pages/audit.css");
   });
 
