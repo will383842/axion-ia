@@ -113,6 +113,11 @@ describe("gabarit de fiche v2027, sur les 22 fiches du catalogue", () => {
         /\b(?:matin|après-midi)\b(?!\s*·\s*(?:audit|formation))\s*[·J]|\bJ[12]\b|\bPME\b/i,
       );
       expect(t).not.toMatch(/Module\s*\d\s*:/);
+      // « Audit le matin » décrit la Journée IA (renvoi), pas la formation : seule exception.
+      expect(t.replace("Audit le matin, formation l’après-midi", "")).not.toMatch(
+        /\ble matin\b|\ble même jour\b|\ble jour même\b/i,
+      );
+      expect(html).not.toMatch(/<dd><\/dd>/);
       expect(t).not.toMatch(/€|\bHT\b.*\d/);
       expect(html).not.toMatch(/"@type":"(?:Offer|HowTo|AggregateRating)"/);
       expect(html).toContain('"@type":"Course"');

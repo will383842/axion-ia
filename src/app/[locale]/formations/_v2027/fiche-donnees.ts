@@ -40,8 +40,9 @@ const TRIO_MOTS: ReadonlyArray<RegExp> = [
 ];
 
 /** Une phrase ou un élément de liste est repris tel quel seulement s'il ne dit rien d'interdit. */
+const DUREE_IMPLICITE = /\ble matin\b|\ble même jour\b|\ble jour même\b/i;
 export function phraseOk(p: string): boolean {
-  if (A_ECARTER.test(p) || DUREE_FORMATION.test(p)) return false;
+  if (A_ECARTER.test(p) || DUREE_FORMATION.test(p) || DUREE_IMPLICITE.test(p)) return false;
   return TRIO_MOTS.filter((m) => m.test(p)).length < 2;
 }
 
@@ -122,6 +123,7 @@ const QUESTION_ECARTEE =
 function faqDe(f: FormationV2): FicheDonnees["faq"] {
   return f.faqs
     .filter((x) => !QUESTION_ECARTEE.test(x.question) && phraseOk(x.question))
+    .filter((x) => phraseOk(x.reponse.split(/(?<=[.!?])\s+/)[0] ?? ""))
     .map((x) => ({ q: x.question, r: epurer(x.reponse) }))
     .filter((x) => x.r.split(/\s+/).length >= 15)
     .slice(0, 4);
@@ -131,8 +133,17 @@ function titreSituation(texte: string): { titre: string; detail: string } | null
   const [tete, ...reste] = texte.split(/\s[—–]\s/);
   const titre = (tete ?? texte).trim();
   if (!phraseOk(titre)) return null;
-  const detail = reste.join(" — ");
-  return { titre, detail: epurer((detail.split(/(?<=[.!?])\s/)[0] ?? detail).trim()) };
+  const phrases = reste.join(" — ").split(/(?<=[.!?])\s+/);
+  let premiere = phrases.shift() ?? "";
+  // une citation « … ? » ne se coupe pas au milieu
+  while (
+    (premiere.match(/«/g) ?? []).length > (premiere.match(/»/g) ?? []).length &&
+    phrases.length > 0
+  ) {
+    premiere += ` ${phrases.shift()}`;
+  }
+  const detail = epurer(premiere.trim());
+  return detail ? { titre, detail } : null;
 }
 
 /** Titre de module sans repère de temps (« Matin — Jour 1 : … » devient « … »), première lettre en capitale. */
