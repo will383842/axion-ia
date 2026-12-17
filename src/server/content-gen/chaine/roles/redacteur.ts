@@ -135,7 +135,7 @@ const titreH2 = (section: string) =>
 // ── Contrôles ───────────────────────────────────────────────────────────────
 
 /** Étiquette refusée (premier pas = un échange humain) ; contrôlée ici, hors `MOTIFS_MARQUE`. */
-const ETIQUETTE_DIAGNOSTIC = /diagnostic\s+ia/i;
+const ETIQUETTE_DIAGNOSTIC = /\bDiagnostic\s+IA\b/;
 
 const PRONOMS_DE_REPRISE = /^(elle|elles|cela|ce dernier|celle-ci|celui-ci|ces derniers|ils)\b/i;
 const IL_PERMIS = /^il\s+(faut|existe|y a|est|s'agit|suffit|reste)\b/i;

@@ -32,14 +32,19 @@ export function blocConsignes(c: ConsignesRedaction): string {
 }
 
 /**
- * Ajoute le bloc à la fin d'un prompt système. Idempotent : le marqueur du guide n'apparaît qu'une
- * fois, même si le prompt passe plusieurs fois par ici (réécriture ciblée). Sans consignes, ou bloc
+ * Ajoute le bloc à la fin d'un prompt système. Idempotent PAR PARTIE : chaque partie (guide, formules
+ * refusées) n'est ajoutée que si elle manque, même si le prompt repasse par ici (réécriture ciblée). Sans consignes, ou bloc
  * vide : `system` inchangé.
  */
 export function avecConsignes(system: string, consignes?: ConsignesRedaction): string {
   if (consignes === undefined) return system;
-  const bloc = blocConsignes(consignes);
-  if (bloc === "") return system;
-  if (system.includes(MARQUEUR_GUIDE_CONVICTION) || system.includes(bloc)) return system;
-  return `${system}\n\n${bloc}`;
+  const parties: string[] = [];
+  if (consignes.conviction && !system.includes(MARQUEUR_GUIDE_CONVICTION)) {
+    parties.push(CONSIGNE_CONVICTION);
+  }
+  if (blocConsignes(consignes) !== "" && !system.includes(CONSIGNE_FORMULES_REFUSEES)) {
+    parties.push(CONSIGNE_FORMULES_REFUSEES);
+  }
+  if (parties.length === 0) return system;
+  return `${system}\n\n${parties.join("\n\n")}`;
 }

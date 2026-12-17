@@ -1189,6 +1189,26 @@ describe("lancerContenu : consignes éditoriales (LOT 2)", () => {
     expect(vi.mocked(critiquerArticle).mock.calls[0]![0]).not.toHaveProperty("consignes");
   });
 
+  it("relecture : réécriture et critique reçoivent les consignes", async () => {
+    vi.mocked(critiquerArticle)
+      .mockResolvedValueOnce({
+        verdict: "reecrire",
+        notes: {},
+        codeRefus: null,
+        corrections: [{ section: 0, probleme: "p", attendu: "a" }],
+      } as never)
+      .mockResolvedValue({ verdict: "ok", notes: {}, corrections: [], codeRefus: null } as never);
+    vi.mocked(reecrireSections).mockResolvedValue({
+      verdict: "redige",
+      article,
+      problemes: [],
+    } as never);
+    const { p } = ports(async () => porteOk);
+    await lancerRelecture(depose, { ...p, consignes });
+    expect(vi.mocked(reecrireSections).mock.calls[0]![0]).toMatchObject({ consignes });
+    expect(vi.mocked(critiquerArticle).mock.calls[0]![0]).toMatchObject({ consignes });
+  });
+
   it("reprise avec brief déjà formé : le stratège n'est pas appelé, le rédacteur reçoit les consignes", async () => {
     const { p } = ports(async () => porteOk);
     await lancerContenu(besoin, {

@@ -48,6 +48,14 @@ describe("consignes éditoriales (LOT 2)", () => {
     expect(avecConsignes(p, presse)).toBe(p);
   });
 
+  it("idempotence par partie : marqueur présent, formules refusées absentes → elles sont ajoutées", () => {
+    const sys = `base\n\n${CONSIGNE_CONVICTION}`;
+    const r = avecConsignes(sys, ALLUME);
+    expect(r).toBe(`${sys}\n\n${CONSIGNE_FORMULES_REFUSEES}`);
+    expect(compte(r, MARQUEUR_GUIDE_CONVICTION)).toBe(1);
+    expect(avecConsignes(r, ALLUME)).toBe(r);
+  });
+
   it("l'interrupteur vaut exactement « true »", () => {
     expect(guideConvictionActif({ CONTENU_GUIDE_CONVICTION_V1: "true" })).toBe(true);
     for (const v of ["TRUE", "1", " true", "yes", "", undefined]) {
@@ -141,6 +149,7 @@ describe("rôles : le system reçoit les consignes une seule fois", () => {
     const d = capture("{}");
     await strategeBrief(entreeStrateg(ALLUME), d.appel, new CompteurCout());
     expect(c.systems[0]).not.toContain(MARQUEUR_GUIDE_CONVICTION);
+    expect(d.systems[0]).toBe(avecConsignes(c.systems[0]!, ALLUME));
     expect(compte(d.systems[0]!, MARQUEUR_GUIDE_CONVICTION)).toBe(1);
   });
 });
