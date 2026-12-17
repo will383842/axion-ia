@@ -29,7 +29,10 @@ for (const vue of VUES) {
         const m = await page.evaluate(() => {
           const racine = document.documentElement;
           const petits: string[] = [];
-          const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          const w = document.createTreeWalker(
+            document.querySelector(".p27") ?? document.body,
+            NodeFilter.SHOW_TEXT,
+          );
           for (let n = w.nextNode(); n; n = w.nextNode()) {
             const e = n.parentElement;
             if (!e || !n.textContent?.trim() || e.closest("script,style,.nv-hd,.pd-pied")) continue;
