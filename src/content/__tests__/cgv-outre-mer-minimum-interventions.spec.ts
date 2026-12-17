@@ -23,15 +23,18 @@ describe("CGV 47.5 : minimum d'interventions hors France métropolitaine", () =>
 
   it("pose le prix par intervention et le minimum de 7 par déplacement", () => {
     const t = art475();
-    expect(t).toContain("1 690 euros HT par intervention");
-    expect(t).toContain("chaque intervention est facturée 1 690 euros HT");
+    expect(t).toContain("Chaque intervention est facturée 1 690 euros HT, déplacement compris");
+    expect(t).toContain(
+      "une prestation réalisée entièrement à distance n'est pas une intervention",
+    );
+    expect(t).toContain("l'acompte n'est pas acquis à Axion-IA");
     expect(t).toContain("à partir d'un minimum de 7 interventions par déplacement");
   });
 
   it("permet la répartition libre entre entreprises, jours et prestations", () => {
     const t = art475();
     expect(t).toMatch(/réparties librement entre plusieurs entreprises, entre plusieurs jours/);
-    expect(t).toMatch(/Journée IA, audit, formation, accompagnement/);
+    expect(t).toMatch(/Journée IA, audit, formation ou coaching/);
   });
 
   it("le minimum n'engage pas le client pour les interventions des autres et renvoie à 46.2 / 46.4", () => {
