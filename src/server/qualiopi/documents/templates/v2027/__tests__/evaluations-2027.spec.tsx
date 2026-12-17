@@ -540,6 +540,16 @@ describe("P6b : le texte du corps est celui de la pièce actuelle", () => {
         const nouveau = texteCorps(c.nouveau(identite));
         expect(ancien.replace(/\s+/g, " ").trim().length).toBeGreaterThan(60);
         exigerTexteIdentique(ancien, nouveau);
+        // Les propriétés de page (docTitle, docNumber, estCopie, estSpecimen, eyebrow…) sont celles de l'original.
+        const sansTypeNiEnfants = (doc: React.ReactElement) =>
+          proprietesDesPages(doc).map(({ type: _t, children: _c, ...reste }) => reste);
+        expect(sansTypeNiEnfants(c.nouveau(identite))).toEqual(
+          sansTypeNiEnfants(c.ancien(identite)),
+        );
+        // L'en-tête complet rendu : un seul « N° » devant un vrai numéro, jamais devant « Édité le ».
+        const complet = collectPdfText(c.nouveau(identite));
+        expect(complet).not.toMatch(/N°\s*N°/);
+        expect(complet).not.toMatch(/N°\s*Édit/);
       });
     }
   }
@@ -592,9 +602,13 @@ describe("P6b : les montants et la mention de TVA viennent des données, pas du 
     const { formatEurosFromCents } = await import("../cadre-v2-evaluations");
     for (const nom of ["kit CPF", "kit France Travail AIF", "kit OPCO, liste fixe"]) {
       const texte = collectPdfText(CAS.find((x) => x.nom === nom)!.nouveau(IDENTITE));
-      expect(texte, nom).toContain(
-        formatEurosFromCents(TOTAL_CENTS).replace(/\s+/g, " ").trim().split(" ")[0] ?? "",
+      // Le montant formaté ENTIER (espaces normalisées), pas seulement son premier mot.
+      const normalise = (t: string) => t.replace(/[\s\u00a0\u202f]+/g, " ");
+      // Chaque kit imprime au moins l'un des montants issus des données (coût total, part financeur, reste).
+      const imprimes = [TOTAL_CENTS, PART_FINANCEUR_CENTS, RESTE_CENTS].filter((c) =>
+        normalise(texte).includes(normalise(formatEurosFromCents(c))),
       );
+      expect(imprimes.length, nom).toBeGreaterThan(0);
     }
   });
 });

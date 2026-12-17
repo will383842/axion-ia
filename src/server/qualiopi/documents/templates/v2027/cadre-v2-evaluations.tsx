@@ -109,7 +109,11 @@ export type QualiopiPageProps = PageCharteProps;
 
 /** Page A4 de la charte v2 (mêmes propriétés que `QualiopiPage`). */
 export function QualiopiPage(props: QualiopiPageProps): React.ReactElement {
-  return PageCharte(props);
+  // Le cadre v2 écrit lui-même « <titre> N° <numéro> » : les pièces (identiques à leur original) passent
+  // tantôt « N° AXI-… » (préfixe à retirer), tantôt « Édité le … » (pas un numéro : il rejoint le titre).
+  const brut = props.docNumber.replace(/^N°\s*/, "");
+  if (/^[A-Z0-9][A-Z0-9-]*$/.test(brut)) return PageCharte({ ...props, docNumber: brut });
+  return PageCharte({ ...props, docTitle: `${props.docTitle} — ${brut}`, docNumber: "" });
 }
 
 /** Section : titre de niveau 2 puis contenu. */
