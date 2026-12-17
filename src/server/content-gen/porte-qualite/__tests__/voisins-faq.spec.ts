@@ -69,7 +69,7 @@ describe("B06 : voisins de la FAQ publiée (sans migration)", () => {
     faqFind.mockResolvedValue(faq(3));
     const v = await portsContexteReel().voisins(contenu as never, "cur");
     const proche = v.find((x) => x.type === "faq");
-    expect(proche).toMatchObject({ id: "f0", etat: "publie", url: "/faq/q-0" });
+    expect(proche).toMatchObject({ id: "f0", etat: "publie", url: "/fr/faq/q-0" });
     expect(proche!.cosinus).toBeCloseTo(1);
     expect(faqFind.mock.calls[0]![0].where).toEqual({ status: "published" });
   });
@@ -83,17 +83,17 @@ describe("B06 : voisins de la FAQ publiée (sans migration)", () => {
     expect(embedVoyageBatch).toHaveBeenCalledTimes(1);
   });
 
-  it("un lot Voyage en échec : indisponible, jamais « ok » sans la FAQ", async () => {
+  it("un lot Voyage en échec : B06 garde les articles, la FAQ est signalée « non comparée »", async () => {
     faqFind.mockResolvedValue(faq(3));
     embedVoyageBatch.mockResolvedValue({ ok: false, reason: "rate_limited" });
-    await expect(portsContexteReel().voisins(contenu as never, "cur")).rejects.toThrow(
-      "indisponible",
-    );
+    const v = await portsContexteReel().voisins(contenu as never, "cur");
+    expect(v.filter((x) => x.type === "faq").map((x) => x.id)).toEqual(["FAQ non comparée"]);
   });
 
-  it("lecture de la FAQ en échec : indisponible", async () => {
+  it("lecture de la FAQ en échec : FAQ « non comparée », le reste de B06 survit", async () => {
     faqFind.mockRejectedValue(new Error("base"));
-    await expect(portsContexteReel().voisins(contenu as never, "cur")).rejects.toThrow("base");
+    const v = await portsContexteReel().voisins(contenu as never, "cur");
+    expect(v.filter((x) => x.type === "faq").map((x) => x.id)).toEqual(["FAQ non comparée"]);
   });
 
   it("aucune FAQ publiée : aucun voisin FAQ, aucun appel de lot", async () => {

@@ -88,7 +88,21 @@ async function voisinsReels(
     etat: "publie" as const,
     cosinus: Number(l.similarity),
   }));
-  return [...publies, ...(await voisinsFaq(vecteur)), ...(await voisinsEnFile(jobId, vecteur))];
+  // La FAQ n'est qu'une ALERTE (jamais bloquante) : son échec (au-delà de FAQ_MAX, lot Voyage raté)
+  // ne neutralise pas B06 pour les articles et la file. On le journalise et on le dit en preuve.
+  let faq: ReadonlyArray<VoisinSemantique>;
+  try {
+    faq = await voisinsFaq(vecteur);
+  } catch (e) {
+    console.warn(
+      JSON.stringify({
+        event: "porte_qualite.b06_faq_non_comparee",
+        erreur: e instanceof Error ? e.message : String(e),
+      }),
+    );
+    faq = [{ id: "FAQ non comparée", type: "faq", url: null, etat: "publie", cosinus: 0 }];
+  }
+  return [...publies, ...faq, ...(await voisinsEnFile(jobId, vecteur))];
 }
 
 /** Questions de la FAQ publiée comparées au maximum (les plus récentes d'abord). */
@@ -98,8 +112,8 @@ export const FAQ_MAX = 3000;
  * Voisins = questions de la FAQ PUBLIÉE (leur vecteur n'est pas en base : colonne absente, pas de
  * migration). Texte = question + réponse, vectorisé PAR LOTS avec le cache par empreinte de
  * `vecteursDeLaFile` : une question inchangée n'est jamais renvoyée à Voyage tant que le processus
- * vit. Un lot en échec ou un vecteur manquant LÈVE (la source devient « indisponible »), jamais un
- * « ok » calculé sur une partie de la FAQ. Au-delà de `FAQ_MAX` questions, la source lève aussi.
+ * vit. Un lot en échec, un vecteur manquant ou plus de `FAQ_MAX` questions LÈVE ; `voisinsReels` rattrape
+ * cette levée (la FAQ n'est qu'une alerte) et la remplace par une preuve « FAQ non comparée ».
  *
  * Après un redémarrage du processus, le cache est vide : tous les vecteurs de la FAQ sont
  * recalculés (par lots de TAILLE_LOT) au premier contrôle, puis servis par le cache. Coût accepté,
@@ -134,7 +148,7 @@ async function voisinsFaq(
     lignes.map((l, i) => ({
       id: l.id,
       type: "faq",
-      url: `/faq/${l.slug}`,
+      url: `/fr/faq/${l.slug}`,
       etat: "publie" as const,
       embedding: vecteurs[i]!,
     })),

@@ -74,8 +74,8 @@ export async function lireArticlesPublies(): Promise<
 /**
  * Pages publiées qui ne sont pas des articles du blog : questions de la FAQ publiée (base),
  * termes du glossaire et titres des guides (dans le code, donc sans lecture). Une lecture de la
- * FAQ qui échoue LÈVE : l'appelant décide (échec ouvert à l'enfilement, jamais un « aucun
- * doublon » silencieux dans un contrôle qui se dit complet).
+ * FAQ qui échoue LÈVE : l'appelant décide. Échec FERMÉ au tick et au dépôt (le contrôle
+ * ne se dit jamais complet sans la FAQ) ; ouvert seulement dans `chercherDoublonSujet`.
  * Glossaire : la page a pour H1 « <terme> · définition » ; la question « Qu'est-ce que <terme> ? »
  * n'est qu'une carte de réponse, pas un titre : on compare au terme, plus strict.
  * Les FAQ, termes et guides sont comparés par leur titre seul (slug vide) : un slug d'un mot

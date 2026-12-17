@@ -64,20 +64,22 @@ beforeEach(() => {
   faqFind.mockResolvedValue([]);
 });
 
+import { TAILLE_LOT } from "../../vecteurs-file";
 import { FAQ_MAX, FILE_MAX } from "../../porte-qualite-contexte-reel-io";
 import { CACHE_MAX } from "../../vecteurs-file";
 
 describe("B06 : FAQ publiée au-delà de la borne", () => {
   it("plus de FAQ_MAX questions publiées : la source lève (indisponible), jamais ok", async () => {
     faqFind.mockResolvedValue(faq(FAQ_MAX + 1));
-    await expect(portsContexteReel().voisins(contenu as never, "cur")).rejects.toThrow(
-      /au-delà de/,
-    );
+    const r = await portsContexteReel().voisins(contenu as never, "cur");
+    // La FAQ n'étant qu'une alerte, B06 garde les articles et la file : preuve « non comparée ».
+    expect(r.some((v) => v.type === "faq" && v.id === "FAQ non comparée")).toBe(true);
     expect(embedVoyageBatch).not.toHaveBeenCalled();
   });
   it("exactement FAQ_MAX questions : comparées en entier", async () => {
     faqFind.mockResolvedValue(faq(FAQ_MAX));
     await expect(portsContexteReel().voisins(contenu as never, "cur")).resolves.toBeDefined();
+    expect(embedVoyageBatch).toHaveBeenCalledTimes(Math.ceil(FAQ_MAX / TAILLE_LOT));
   });
   it("le cache de vecteurs tient au moins 2 × (FAQ_MAX + FILE_MAX)", () => {
     expect(FAQ_MAX).toBe(3000);

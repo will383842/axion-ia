@@ -51,7 +51,7 @@ describe("B06 : voisins de type FAQ (seuil non calibré)", () => {
       ).statut,
     ).toBe("echec");
   });
-  it("la pénalité de proximité reste calculée sur les seuls non-FAQ (documenté)", () => {
+  it("penaliteProximite(0.5) vaut 0 avec les réglages de test (sous le seuil d'alerte)", () => {
     expect(penaliteProximite(0.5, R)).toBe(0);
   });
 });
