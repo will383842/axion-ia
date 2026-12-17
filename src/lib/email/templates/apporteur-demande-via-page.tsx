@@ -19,6 +19,8 @@
 
 import { Text } from "@react-email/components";
 
+import { decryptPii } from "@/lib/pii-crypto";
+
 import { salutation } from "../salutation";
 import { EmailLayout, emailStyles } from "./_layout";
 import type { Locale } from "../../../../prisma/generated/client";
@@ -47,6 +49,40 @@ interface Payload {
    */
   fenetreRappelFin?: string;
   lienEspace?: string;
+  /**
+   * Régime garde (lot L3), facultatif : heure limite déjà formatée (« 18 h 00 »). Présent, le texte annonce la garde
+   * (sans clic à cette heure, Axion-IA.com appelle l'entreprise, sans commission) et remplace la fenêtre de 4 heures ;
+   * les champs de coordonnées sont alors CHIFFRÉS dans la charge (jamais en clair dans Redis) et déchiffrés ici.
+   */
+  gardeJusqu?: string;
+  /**
+   * Régime garde, facultatif : la demande est déjà reprise par Axion-IA.com (entreprise bloquée, apporteur absent, ou
+   * doublon). « Informé sans boutons » : ni heure limite, ni fenêtre de 4 h. Coordonnées chiffrées comme pour `gardeJusqu`.
+   */
+  repriseGarde?: boolean;
+}
+
+/** Texte de l'e-mail n° 1 du régime garde (`demandes-garde/emails.md`). */
+const COPY_DEMANDE_VIA_PAGE_GARDE = {
+  intro: (entreprise: string, quand: string) =>
+    `${entreprise || "Une entreprise"} a écrit à Axion-IA.com depuis votre page${quand ? `, le ${quand}` : ""}.`,
+  gardee: (limite: string) =>
+    `L'entreprise est gardée pour vous jusqu'à ${limite}. Un rappel part une heure avant.`,
+  sansClic: (limite: string) =>
+    `Sans clic à ${limite}, Axion-IA.com appelle l'entreprise, sans commission pour vous sur elle.`,
+  bouton: "Ouvrir la demande",
+  reprise:
+    "Axion-IA.com a repris cette demande et appelle l'entreprise, sans commission pour vous sur elle. Rien à faire de votre côté.",
+} as const;
+
+/** Chiffré (`enc:v1:`) ou, pour une charge d'avant, en clair : jamais d'erreur au rendu. */
+function lire(v: unknown): string {
+  if (typeof v !== "string") return "";
+  try {
+    return decryptPii(v) ?? "";
+  } catch {
+    return "";
+  }
 }
 
 /** Phrase de la fenêtre de rappel (DEM-1d) : une offre, jamais une obligation. */
@@ -131,11 +167,13 @@ export function ApporteurDemandeViaPageEmail({ locale, payload }: Props) {
 
   const entreprise = txt(p.entreprise);
   const siret = txt(p.siret, 40);
-  const contact = txt(p.contactNom);
-  const telephone = txt(p.contactTelephone, 40);
-  const email = txt(p.contactEmail);
+  const contact = txt(lire(p.contactNom));
+  const telephone = txt(lire(p.contactTelephone), 40);
+  const email = txt(lire(p.contactEmail));
   const ville = txt(p.ville);
-  const message = txt(p.message, 2000);
+  const message = txt(lire(p.message), 2000);
+  const garde = txt(p.gardeJusqu, 80);
+  const repris = p.repriseGarde === true && !garde;
   const fin = txt(p.fenetreFin, 20);
   const rappelFin = txt(p.fenetreRappelFin, 80);
   const href = txt(p.lienEspace, 600);
@@ -148,9 +186,18 @@ export function ApporteurDemandeViaPageEmail({ locale, payload }: Props) {
       locale={locale === "fr" ? "fr" : "en"}
       sansReseauxSociaux
       signature="fondateur-court"
-      {...(href ? { cta: { label: c.avec.bouton, href }, ctaSecret: true } : {})}
+      {...(href && !repris
+        ? {
+            cta: { label: garde ? COPY_DEMANDE_VIA_PAGE_GARDE.bouton : c.avec.bouton, href },
+            ctaSecret: true,
+          }
+        : {})}
     >
-      <Text style={para}>{`${salut} ${c.avec.intro(entreprise, quand, rappelFin)}`}</Text>
+      <Text style={para}>
+        {garde || repris
+          ? `${salut} ${COPY_DEMANDE_VIA_PAGE_GARDE.intro(entreprise, quand)}`
+          : `${salut} ${c.avec.intro(entreprise, quand, rappelFin)}`}
+      </Text>
       <Text style={{ ...para, fontWeight: 600 }}>{c.avec.titreDemande}</Text>
       {entreprise ? <Text style={para}>{c.avec.entreprise(entreprise, siret)}</Text> : null}
       {contact ? <Text style={para}>{c.avec.contact(contact)}</Text> : null}
@@ -159,7 +206,16 @@ export function ApporteurDemandeViaPageEmail({ locale, payload }: Props) {
       {ville ? <Text style={para}>{c.avec.ville(ville)}</Text> : null}
       {p.rappelSouhaite === true ? <Text style={para}>{c.avec.rappel}</Text> : null}
       {message ? <Text style={para}>{c.avec.message(message)}</Text> : null}
-      <Text style={para}>{fin ? c.avec.avecAvenant(fin) : c.avec.sansAvenant}</Text>
+      {garde ? (
+        <>
+          <Text style={para}>{COPY_DEMANDE_VIA_PAGE_GARDE.gardee(garde)}</Text>
+          <Text style={para}>{COPY_DEMANDE_VIA_PAGE_GARDE.sansClic(garde)}</Text>
+        </>
+      ) : repris ? (
+        <Text style={para}>{COPY_DEMANDE_VIA_PAGE_GARDE.reprise}</Text>
+      ) : (
+        <Text style={para}>{fin ? c.avec.avecAvenant(fin) : c.avec.sansAvenant}</Text>
+      )}
       <Text style={para}>{c.avec.libre}</Text>
       <Text style={para}>{c.avec.fins}</Text>
     </EmailLayout>

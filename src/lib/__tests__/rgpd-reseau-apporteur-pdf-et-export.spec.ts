@@ -23,6 +23,7 @@ const h = vi.hoisted(() => ({
   annoncesFindMany: vi.fn(),
   changementFindMany: vi.fn(),
   changementFindFirst: vi.fn(),
+  blocagesFindMany: vi.fn(),
   changementUpdateMany: vi.fn(),
 }));
 
@@ -44,6 +45,7 @@ vi.mock("@/lib/prisma", () => ({
     // Historique des connexions (lot 7) : aucun dans ces scénarios.
     apporteurConnexion: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     // Changements d'adresse e-mail (plan 2026-12-12) : aucun dans la plupart des scénarios.
+    apporteurBlocageDeclaration: { findMany: (...a: unknown[]) => h.blocagesFindMany(...a) },
     apporteurChangementEmail: {
       findMany: (...a: unknown[]) => h.changementFindMany(...a),
       findFirst: (...a: unknown[]) => h.changementFindFirst(...a),
@@ -97,6 +99,8 @@ const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 
 beforeEach(() => {
   vi.clearAllMocks();
+  h.blocagesFindMany.mockReset();
+  h.blocagesFindMany.mockResolvedValue([]);
   h.presUpdateMany.mockResolvedValue({ count: 0 });
   h.presFindMany.mockResolvedValue([]);
   h.pieceFindMany.mockResolvedValue([]);
@@ -418,6 +422,39 @@ describe("export art. 15 : l'apporteur retrouve tout ce qui le concerne", () => 
     expect(r.apporteur!.annoncesChallenge).toEqual([
       { issue: "envoyee", creeLe: new Date("2027-01-02T08:00:00Z") },
     ]);
+  });
+
+  it("blocages de déclaration : dates et motif exportés, jamais le SIREN ni l'empreinte d'e-mail", async () => {
+    h.blocagesFindMany.mockResolvedValue([
+      {
+        motif: "sans_clic",
+        debutAt: new Date("2026-12-16T17:00:00Z"),
+        finAt: new Date("2027-02-14T22:59:59Z"),
+        sixMoisAt: null,
+        leveAt: null,
+        siren: "555000111",
+        empreinteEmail: "e".repeat(64),
+      },
+    ]);
+    const r = await exporterReseauApporteurPour("claire@exemple.fr");
+    expect(h.blocagesFindMany.mock.calls[0]![0].where).toEqual({ apporteurId: ID });
+    expect(r.apporteur!.blocagesDeclaration).toEqual([
+      {
+        motif: "sans_clic",
+        debutLe: new Date("2026-12-16T17:00:00Z"),
+        finLe: new Date("2027-02-14T22:59:59Z"),
+        sixMoisLe: null,
+        leveLe: null,
+      },
+    ]);
+    expect(JSON.stringify(r)).not.toContain("555000111");
+    expect(JSON.stringify(r)).not.toContain("e".repeat(64));
+  });
+
+  it("blocages de déclaration : table absente (P2021) → liste vide, l'export aboutit", async () => {
+    h.blocagesFindMany.mockRejectedValue(Object.assign(new Error("absente"), { code: "P2021" }));
+    const r = await exporterReseauApporteurPour("claire@exemple.fr");
+    expect(r.apporteur!.blocagesDeclaration).toEqual([]);
   });
 
   it("messages reçus : table absente (P2021) → liste vide, l'export aboutit", async () => {

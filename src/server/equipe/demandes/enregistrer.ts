@@ -8,11 +8,13 @@
  * ici (E9b).
  */
 import { prisma } from "@/lib/prisma";
+import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { aAccordPublicationPourInformer } from "@/features/apporteurs-reseau/page-equipe-regles";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { decisionInformation, type Informe } from "./decision";
 import { entrepriseLibre } from "./entreprise-libre";
 import { reprendreSansFenetre } from "./fenetre";
+import { poserGarde, type IssuePoseGarde } from "./garde";
 import { informerCollaborateur } from "./informer";
 import { collaborateurOppose } from "./opposition-collaborateur";
 import { lireInformation } from "./reglages";
@@ -69,6 +71,7 @@ async function informer(
   motif: Informe,
   avenantPageId: string | null,
   maintenant: Date,
+  garde?: IssuePoseGarde,
 ): Promise<boolean> {
   if (
     motif !== "avec_coordonnees" &&
@@ -98,12 +101,26 @@ async function informer(
         recueAt: maintenant,
       },
       maintenant,
+      garde,
     );
     return r.informe;
   } catch (err) {
     console.error("[equipe-demande] information non envoyée :", codeErreur(err) ?? "erreur");
     await reprendreSansFenetre({ id, memberId: membre.id }, maintenant);
     return false;
+  }
+}
+
+/** Jamais bloquant : la demande est déjà écrite. */
+async function poserGardeSansBloquer(
+  ligne: { id: string; memberId: string; apporteurId: string | null; siren: string | null },
+  email: string,
+  maintenant: Date,
+): Promise<IssuePoseGarde> {
+  try {
+    return await poserGarde(ligne, maintenant, hashEmailForLookup(email) || null);
+  } catch {
+    return { statut: "non_ecrit" };
   }
 }
 
@@ -157,8 +174,22 @@ export async function enregistrerDemandePage(
     } catch (err) {
       console.error("[equipe-demande] événement non écrit :", codeErreur(err) ?? "erreur");
     }
+    // Régime garde (lot L3) : éteint ou sans avenant accepté = « hors_regime », rien n'est écrit, rien ne change.
+    const garde: IssuePoseGarde =
+      motif === "avec_coordonnees"
+        ? await poserGardeSansBloquer(
+            {
+              id: ligne.id,
+              memberId: membre.id,
+              apporteurId: membre.apporteurReseauId,
+              siren: siret ? siret.slice(0, 9) : null,
+            },
+            args.contact.email,
+            maintenant,
+          )
+        : { statut: "hors_regime" };
     return {
-      informe: await informer(ligne.id, membre, args, motif, avenantPageId, maintenant),
+      informe: await informer(ligne.id, membre, args, motif, avenantPageId, maintenant, garde),
       avecCoordonnees,
     };
   } catch (err) {

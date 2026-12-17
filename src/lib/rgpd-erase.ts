@@ -129,6 +129,18 @@ export async function eraseSubmissionsForEmail(email: string): Promise<EraseSubm
       where: { affectationEmpreinteEmail: lookupHash },
       data: { affectationEmpreinteEmail: null },
     });
+    // Régime garde (L2/L3) : l'empreinte d'e-mail d'un blocage de déclaration (posée quand le SIREN manque) suit
+    // le même sort. La ligne reste (preuve contractuelle : motif, dates) ; seule l'empreinte est mise à NULL.
+    try {
+      await prisma.apporteurBlocageDeclaration.updateMany({
+        where: { empreinteEmail: lookupHash },
+        data: { empreinteEmail: null },
+      });
+    } catch (e) {
+      // Table pas encore migrée (fenêtre app/worker) : rien à effacer.
+      const code = (e as { code?: unknown } | null)?.code;
+      if (code !== "P2021" && code !== "P2022") throw e;
+    }
   }
   return { anonymized: result.count };
 }

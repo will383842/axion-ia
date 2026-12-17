@@ -1,0 +1,45 @@
+/**
+ * Libellés d'heure et de date du régime garde (heure de Paris). Module pur, sans base ni file : importable partout
+ * (e-mail à l'apporteur, passage planifié) sans tirer le moteur.
+ */
+const FUSEAU = "Europe/Paris";
+
+/** Jours de Paris « AAAA-MM-JJ ». */
+export function jourParis(d: Date): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: FUSEAU,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(d);
+}
+
+/** « 18 h 00 » le jour même, sinon « jeudi 17 décembre à 11 h 00 » (heure de Paris). */
+export function libelleLimite(limite: Date, maintenant: Date): string {
+  const p = new Intl.DateTimeFormat("fr-FR", {
+    timeZone: FUSEAU,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(limite);
+  const v = (t: string) => p.find((x) => x.type === t)?.value ?? "";
+  const hhmm = `${v("hour")} h ${v("minute")}`;
+  if (jourParis(limite) === jourParis(maintenant)) return hhmm;
+  const jour = new Intl.DateTimeFormat("fr-FR", {
+    timeZone: FUSEAU,
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(limite);
+  return `${jour} à ${hhmm}`;
+}
+
+/** « 14 février 2027 », heure de Paris. */
+export function libelleDate(d: Date): string {
+  return new Intl.DateTimeFormat("fr-FR", {
+    timeZone: FUSEAU,
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(d);
+}

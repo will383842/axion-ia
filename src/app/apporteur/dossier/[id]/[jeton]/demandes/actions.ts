@@ -20,6 +20,12 @@ import { prisma } from "@/lib/prisma";
 import { checkRateLimit, type RateLimitConfig } from "@/lib/rate-limit";
 import { hashIp } from "@/lib/security/ip-hash";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { REGIME_GARDE } from "@/server/equipe/demandes/garde-repository";
+import {
+  ISSUES_CLIC,
+  enregistrerClicGarde,
+  type IssueClic,
+} from "@/server/equipe/demandes/garde-clic";
 
 import { TEXTES_DEMANDES as T } from "./textes-demandes";
 
@@ -57,15 +63,23 @@ export async function indiquerRappelPersonneAction(fd: FormData): Promise<Result
     if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") {
       return refus(T.refus);
     }
-    if (!(await interrupteurEquipeActif(CLES_EQUIPE.fenetreRappel))) return refus(T.nonDisponible);
     const demandeId = texte(fd, "demandeId", 40);
     if (!UUID.test(demandeId)) return refus(T.refus);
 
     const ligne = await prisma.teamMemberDemande.findFirst({
       where: { id: demandeId, apporteurId: dossier.id, informe: "avec_coordonnees" },
-      select: { id: true, memberId: true },
+      select: { id: true, memberId: true, regime: true },
     });
     if (!ligne) return refus(T.refus);
+
+    // Régime garde (lot L3) : le bouton historique vaut « Je l'ai eu », avec le refus après l'heure limite (audit,
+    // constat 8). Le régime a ses propres interrupteurs, lus dans `enregistrerClicGarde`.
+    if (ligne.regime === REGIME_GARDE) {
+      const r = await enregistrerClicGarde({ demandeId, apporteurId: dossier.id, issue: "joint" });
+      revalidatePath("/apporteur/dossier/[id]/[jeton]/demandes", "page");
+      return r.ok ? { ok: true } : refus(r.message);
+    }
+    if (!(await interrupteurEquipeActif(CLES_EQUIPE.fenetreRappel))) return refus(T.nonDisponible);
 
     const n = await prisma.teamMemberDemande.updateMany({
       where: {
@@ -98,7 +112,40 @@ export async function indiquerRappelPersonneAction(fd: FormData): Promise<Result
   }
 }
 
+/**
+ * Régime garde : les boutons « Je l'ai eu » et « Pas de réponse, j'ai laissé un message », puis « Toujours pas
+ * joint ». Même garde que l'action historique : limite de débit, dossier relu par son lien ET signé. Refusé après
+ * l'heure limite, côté serveur. Derrière `equipe.garde_demandes`.
+ */
+export async function indiquerClicGardeAction(fd: FormData): Promise<ResultatRappelPersonne> {
+  try {
+    if (!(await debitAutorise())) return refus(T.refus);
+    const dossier = await lireDossierParLien(texte(fd, "id", 100), texte(fd, "jeton", 100));
+    if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") {
+      return refus(T.refus);
+    }
+    const demandeId = texte(fd, "demandeId", 40);
+    const issue = texte(fd, "issue", 20);
+    if (!UUID.test(demandeId) || !(ISSUES_CLIC as readonly string[]).includes(issue)) {
+      return refus(T.refus);
+    }
+    const r = await enregistrerClicGarde({
+      demandeId,
+      apporteurId: dossier.id,
+      issue: issue as IssueClic,
+    });
+    revalidatePath("/apporteur/dossier/[id]/[jeton]/demandes", "page");
+    return r.ok ? { ok: true } : refus(r.message);
+  } catch {
+    return refus(T.refus);
+  }
+}
+
 /** Pour le formulaire de la page : même action, sans valeur rendue (la page se recharge). */
 export async function formulaireRappelPersonne(fd: FormData): Promise<void> {
   await indiquerRappelPersonneAction(fd);
+}
+
+export async function formulaireClicGarde(fd: FormData): Promise<void> {
+  await indiquerClicGardeAction(fd);
 }
