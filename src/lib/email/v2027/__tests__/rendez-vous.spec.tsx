@@ -344,3 +344,25 @@ describe("recapRendezVous : valeurs telles que posées par l'émetteur", () => {
     expect(r?.lignes[0]?.valeur).toBe("jeudi 22 octobre at 11:00");
   });
 });
+
+describe("questionnaires : la carte ne dit que ce que le corps dit", () => {
+  const base = { auditTexte: "vendredi 6 novembre à 8 h 30", lieuAudit: "dans vos locaux" };
+  it("relance rang 1 : date seule", () => {
+    const r = recapRendezVous("questionnaire-avant-audit-relance", { ...base, rang: 1 }, "fr");
+    expect(r?.lignes.map((l) => l.cle)).toEqual(["Quand"]);
+  });
+  it("relance rang 2 : aucune carte", () => {
+    expect(
+      recapRendezVous("questionnaire-avant-audit-relance", { ...base, rang: 2 }, "fr"),
+    ).toBeNull();
+  });
+  it("relance rang 3 : date et lieu", () => {
+    const r = recapRendezVous("questionnaire-avant-audit-relance", { ...base, rang: 3 }, "fr");
+    expect(r?.lignes.map((l) => l.cle)).toEqual(["Quand", "Où"]);
+  });
+  it("invitation : pas de lieu sans date", () => {
+    expect(
+      recapRendezVous("questionnaire-avant-audit", { lieuAudit: "dans vos locaux" }, "fr"),
+    ).toBeNull();
+  });
+});

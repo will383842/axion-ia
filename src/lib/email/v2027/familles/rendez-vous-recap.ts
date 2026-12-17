@@ -155,19 +155,33 @@ export function recapRendezVous(
     }
     case "rencontre-invitation": {
       const debut = typeof p["debutIso"] === "string" ? p["debutIso"] : undefined;
+      const quandRencontre = quandLisible(debut);
       return construire(t.echange, [
-        [t.quand, quandLisible(debut)],
-        [t.duree, dureeLisible(p["dureeMin"], t.minutes)],
+        [t.quand, quandRencontre],
+        // Le corps ne donne la durée qu'avec la date.
+        [t.duree, quandRencontre === null ? null : dureeLisible(p["dureeMin"], t.minutes)],
         // Le corps du gabarit dit toujours « en visioconférence Google Meet ».
         [t.ou, t.meet],
       ]);
     }
-    case "questionnaire-avant-audit":
-    case "questionnaire-avant-audit-relance":
+    case "questionnaire-avant-audit": {
+      // Le corps ne cite le lieu que si la date est présente.
+      const quand = valeurLisible(p["auditTexte"]);
       return construire(t.rendezVous, [
-        [t.quand, valeurLisible(p["auditTexte"])],
-        [t.ou, valeurLisible(p["lieuAudit"])],
+        [t.quand, quand],
+        [t.ou, quand === null ? null : valeurLisible(p["lieuAudit"])],
       ]);
+    }
+    case "questionnaire-avant-audit-relance": {
+      // Le corps dit la date au rang 1, rien au rang 2, la date et le lieu au rang 3 : la carte suit.
+      const rang = p["rang"];
+      if (rang === 2) return null;
+      const quand = valeurLisible(p["auditTexte"]);
+      return construire(t.rendezVous, [
+        [t.quand, quand],
+        [t.ou, rang === 3 && quand !== null ? valeurLisible(p["lieuAudit"]) : null],
+      ]);
+    }
     default:
       return null;
   }
