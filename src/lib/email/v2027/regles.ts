@@ -5,11 +5,9 @@
  *   - LinkedIn de la société SEUL (plus de Facebook ni de X) ;
  *   - AUCUN réseau en facturation et en alertes ; AUCUN lien « Ne plus recevoir » sur les alertes internes
  *     et la sécurité (liens d'accès, export RGPD, code de signature) ;
- *   - ⚠️ en FACTURATION le lien d'opposition suit la règle actuelle (présent dès que le rendu connaît le
- *     destinataire, jamais en famille A de l'ancien référentiel) : la famille mêle des pièces comptables
- *     (famille A, donc sans lien) et des messages commerciaux de famille B (relance de devis, envoi de devis,
- *     suivi OPCO), pour lesquels le lien d'opposition à la prospection est une obligation. Le retirer de ces
- *     derniers est une décision de Williams, à prendre au lot E4, pas ici ;
+ *   - AUCUN lien d'opposition en FACTURATION (§ 4.6, § 5.1 ; décidé, lot E4), y compris sur les envois de
+ *     famille B de l'ancien référentiel (envoi de devis, confirmation de commande, relance de devis, suivi OPCO) :
+ *     ce sont des messages d'exécution d'un contrat ou d'un devis demandé. Signalé « À VALIDER Williams » dans la PR E4 ;
  *   - ailleurs la règle actuelle tient (défaut du § 5.2, point 2) : lien d'opposition présent dès que le
  *     rendu connaît le destinataire, jamais en famille A de l'ancien référentiel ;
  *   - le lien d'opposition de la famille informative (08) est visible : c'est la seule où il est obligatoire.
@@ -30,7 +28,7 @@ export function estMessageDeSecurite(nom: string): boolean {
 const FAMILLES_SANS_RESEAU: ReadonlySet<FamilleEmail2027> = new Set(["facturation", "alertes"]);
 
 /** Familles 2027 où le pied ne porte jamais de lien d'opposition. */
-const FAMILLES_SANS_OPPOSITION: ReadonlySet<FamilleEmail2027> = new Set(["alertes"]);
+const FAMILLES_SANS_OPPOSITION: ReadonlySet<FamilleEmail2027> = new Set(["alertes", "facturation"]);
 
 export interface EntreePied {
   readonly nom: string;

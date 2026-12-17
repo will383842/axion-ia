@@ -1,8 +1,9 @@
 /**
- * Cliquet de délivrabilité 2027 de la famille « facturation » (lot E0 : BOUCHON, dettes mesurées le 2026-12-17).
+ * Cliquet de délivrabilité 2027 de la famille « facturation » (lot E4, mesuré le 2026-12-17).
  *
- * Le lot de famille ne fait que VIDER ces listes, à mesure que son habillage solde chaque règle. Une
- * violation nouvelle (un nom absent d'une liste) rougit ; une dette soldée rougit tant qu'elle reste listée.
+ * Aucune dette : les 16 noms rendus par le châssis 2027 respectent les 13 règles, dont « opposition » qui,
+ * depuis E4, COMPTE comme faute tout lien d'opposition en facturation (y compris sur les envois de famille B).
+ * Une violation nouvelle rougit ; il n'y a rien à vider.
  */
 import type { CliquetFamille } from "./index";
 
