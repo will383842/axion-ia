@@ -209,7 +209,7 @@ export async function VueMonCompteV10({
       </div>
 
       {vueEmail ? (
-        <Carte className="[&_input]:text-[18px] [&_label]:text-[18px] [&_p]:text-[18px] [&>section]:mt-0">
+        <Carte className="[&>section]:mt-0">
           <MonAdresseEmail
             id={ctx.id}
             jeton={enConsole ? null : ctx.jeton}

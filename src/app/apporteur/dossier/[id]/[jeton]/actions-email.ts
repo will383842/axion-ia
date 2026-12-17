@@ -17,6 +17,7 @@ import {
   annulerChangementEmail,
   demanderChangementEmail,
 } from "@/features/apporteurs-reseau/changement-email";
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { refusActeEnEmprunt } from "@/features/apporteurs-reseau/emprunt/garde-acte";
 import { changementEmailActif } from "@/features/apporteurs-reseau/interrupteur-changement-email";
@@ -50,7 +51,11 @@ async function uaSur(): Promise<string | null> {
 
 /** Retour à l'espace avec un code fermé : jamais l'adresse. */
 function retour(id: string, jeton: string, code: CodeEmail): never {
-  redirect(`/apporteur/dossier/${id}/${jeton}?email=${code}#email`);
+  const base = `/apporteur/dossier/${id}/${jeton}`;
+  // V10 : la carte e-mail vit dans « Mes documents » ; la racine (accueil) ne l'affiche pas.
+  redirect(
+    espaceV10Pour(id) ? `${base}/documents?email=${code}#email` : `${base}?email=${code}#email`,
+  );
 }
 
 const CODES_CONNUS = new Set([
@@ -73,9 +78,8 @@ function codeDuRefus(code: string | undefined): CodeEmail {
 /** Interrupteur éteint : aucune lecture, aucun appel du cœur ; retour à l'espace avec le code « ferme ». */
 function siEteint(id: string, jeton: string): void {
   if (!changementEmailActif()) {
-    redirect(
-      `/apporteur/dossier/${encodeURIComponent(id)}/${encodeURIComponent(jeton)}?email=ferme#email`,
-    );
+    const base = `/apporteur/dossier/${encodeURIComponent(id)}/${encodeURIComponent(jeton)}`;
+    redirect(espaceV10Pour(id) ? `${base}/documents?email=ferme#email` : `${base}?email=ferme#email`);
   }
 }
 

@@ -41,6 +41,7 @@ vi.mock("../../actions-deconnexion", () => ({
 }));
 
 import type { ContexteEspace } from "../../_vues/contexte";
+import { TEXTES_EMAIL } from "../../textes-email";
 import { VueMonCompteV10 } from "../VueMonCompteV10";
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
@@ -53,7 +54,11 @@ const CTX_CONSOLE: ContexteEspace = {
   base: "/fr/console/apporteurs/x/espace",
 };
 
-const rendre = async (ctx: ContexteEspace = CTX, pieces: unknown[] = []) =>
+const rendre = async (
+  ctx: ContexteEspace = CTX,
+  pieces: unknown[] = [],
+  codeEmail?: string,
+) =>
   renderToStaticMarkup(
     await VueMonCompteV10({
       ctx,
@@ -61,6 +66,7 @@ const rendre = async (ctx: ContexteEspace = CTX, pieces: unknown[] = []) =>
       statut: "signe",
       aContratSigne: true,
       pieces: pieces as never,
+      ...(codeEmail !== undefined ? { codeEmail } : {}),
     }),
   );
 const texte = (x: string) =>
@@ -81,6 +87,19 @@ beforeEach(() => {
   });
   h.avenantActif.mockResolvedValue(null);
   h.vueEmail = { adresseMasquee: "a***@exemple.fr", enAttente: null };
+});
+
+describe("Mon compte V10 : résultat du changement d'e-mail (?email=)", () => {
+  it("code connu « envoye » : le texte correspondant s'affiche", async () => {
+    const t = texte(await rendre(CTX, [], "envoye"));
+    expect(t).toContain(TEXTES_EMAIL.codes.envoye);
+  });
+
+  it("code inconnu ou hostile : aucun texte de résultat, rien n'est recopié", async () => {
+    const html = await rendre(CTX, [], "<script>");
+    expect(html).not.toContain("&lt;script&gt;");
+    for (const m of Object.values(TEXTES_EMAIL.codes)) expect(texte(html)).not.toContain(m);
+  });
 });
 
 describe("Mon compte V10 : les cartes", () => {
