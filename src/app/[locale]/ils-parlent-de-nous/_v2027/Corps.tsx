@@ -32,7 +32,7 @@ const FAQ = [
   {
     q: "Une information est fausse ou un lien est cassé : que faire ?",
     r: () =>
-      "Écrivez-nous depuis la page Corrections : nous corrigeons ou retirons la carte rapidement.",
+      "Une question ? Nous écrire depuis la page Corrections : nous corrigeons ou retirons la carte rapidement.",
   },
 ] as const;
 
