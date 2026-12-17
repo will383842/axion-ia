@@ -49,7 +49,7 @@ export const BAUVIN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Bauvin et dans le sud Lillois ?",
-      a: "Oui, Axion-IA.com intervient à Bauvin et tout le sud de la métropole lilloise (Seclin, Provin, Annœullin, Houplin-Ancoisne). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Bauvin et tout le sud de la métropole lilloise (Seclin, Provin, Annœullin, Houplin-Ancoisne). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME logistiques de l'axe A1/A21 ?",
@@ -65,7 +65,7 @@ export const BAUVIN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Bauvin ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Missions sur site à Bauvin ou en visio.",
+      a: "Nous intervenons partout en France, dans vos locaux. Missions sur site à Bauvin ou en visio.",
     },
   ],
 };

@@ -19,7 +19,7 @@ import type { VilleCopy } from "./types";
 
 export const TOULOUSE_COPY: VilleCopy = {
   pitchFr:
-    "Toulouse regroupe 19 600 entreprises actives, capitale européenne de l'aérospatiale (Airbus, CNES, Thales Alenia Space, ONERA) et quatrième ville de France en termes d'emploi high-tech. Axion-IA.com y intervient sur site, des TPE locales aux ETI et grandes entreprises des pôles Aerospace Valley et Labège-Innopole.",
+    "Toulouse regroupe 19 600 entreprises actives, capitale européenne de l'aérospatiale (Airbus, CNES, Thales Alenia Space, ONERA) et quatrième ville de France en termes d'emploi high-tech. Axion-IA.com peut y intervenir sur site, des TPE locales aux ETI et grandes entreprises des pôles Aerospace Valley et Labège-Innopole.",
   pitchEn:
     "Toulouse hosts 19,600 active businesses, Europe's aerospace capital (Airbus, CNES, Thales Alenia Space, ONERA) and France's fourth city for high-tech employment. Axion-IA.com delivers on site, from local micro-businesses to mid-caps and large enterprises in the Aerospace Valley and Labège-Innopole hubs.",
 
@@ -49,9 +49,9 @@ export const TOULOUSE_COPY: VilleCopy = {
   },
 
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Toulouse (31) sur site dans la ville rose et le bassin toulousain (Blagnac, Colomiers, Labège, Tournefeuille). Nous accompagnons les TPE, PME, ETI et grandes entreprises toulousaines — acteurs de l'aérospatiale, du numérique, de l'agroalimentaire — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Vos équipes restent maîtres de la stack (modèles, PLM aéronautique, intégrations IoT Valley) après notre mission — sans verrou éditeur ni dépendance contractuelle continue.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Toulouse (31) dans vos locaux, dans la ville rose et le bassin toulousain (Blagnac, Colomiers, Labège, Tournefeuille). Nous accompagnons les entreprises, ETI et grandes entreprises toulousaines — acteurs de l'aérospatiale, du numérique, de l'agroalimentaire — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Vos équipes restent maîtres de la stack (modèles, PLM aéronautique, intégrations IoT Valley) après notre mission — sans verrou éditeur ni dépendance contractuelle continue.",
   directAnswerEn:
-    "Axion-IA.com is a senior AI experts consultancy that intervenes in Toulouse (31) on site across the city and the greater Toulouse basin (Blagnac, Colomiers, Labège, Tournefeuille). We support Toulouse micro-businesses, SMEs, mid-caps and large enterprises — aerospace, digital, agri-food players — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Toulouse (31) at your premises across the city and the greater Toulouse basin (Blagnac, Colomiers, Labège, Tournefeuille). We support Toulouse micro-businesses, SMEs, mid-caps and large enterprises — aerospace, digital, agri-food players — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   topSectorsNaf: [
     "Aérospatiale & Défense",
@@ -266,7 +266,7 @@ export const TOULOUSE_COPY: VilleCopy = {
         whyHere: [
           "Toulouse est un pôle d'intervention prioritaire pour Axion-IA.com : industrie aérospatiale, numérique et agroalimentaire génèrent des besoins spécifiques que nos sessions adressent directement.",
           "Toute la métropole couverte en présentiel — Toulouse intra-muros, Blagnac (Airbus), Colomiers, Labège-Innopole (IoT Valley), Tournefeuille, Muret — ainsi que les sites industriels de banlieue.",
-          "Le format collectif (1 journée) est calibré pour les TPE et PME de quelques personnes à une centaine de collaborateurs.",
+          "Le format collectif (1 journée) est calibré pour les entreprises de quelques personnes à une centaine de collaborateurs.",
           "Le format Conférence convient aux grandes plénières (amphithéâtres ISAE-SUPAERO, TBS Education, auditoriums d'entreprise Aerospace Valley).",
           "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction ou les équipes managériales de l'industrie.",
           "Vocabulaire ajusté à votre secteur : documentation aérospatiale, gestion de projet agilité/cascade, analyse de données capteurs IoT, processus qualité, agro-logistique. Pas de session générique recyclée.",
@@ -451,7 +451,7 @@ export const TOULOUSE_COPY: VilleCopy = {
       fr: {
         hero: "L'implémentation IA Axion-IA.com à Toulouse met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire à Toulouse ou dans le bassin.",
         whyHere: [
-          "Toulouse concentre certaines de nos missions d'implémentation les plus techniques, notamment dans les domaines de la documentation aérospatiale, de l'analyse de données capteurs et de la gestion de conformité.",
+          "Toulouse concentre certaines des missions d'implémentation les plus techniques, notamment dans les domaines de la documentation aérospatiale, de l'analyse de données capteurs et de la gestion de conformité.",
           "Le kick-off se passe systématiquement en présentiel à Toulouse ou dans le bassin (Blagnac, Labège) dans vos locaux : alignement des équipes, accès aux données, validation des intégrations PLM/ERP/email.",
           "Itérations à distance ensuite avec un point quotidien court en visio et une visite mensuelle pour démos d'avancement avec votre comité de direction ou chef de programme.",
           "Recette finale toujours en présentiel à Toulouse : passation de pouvoir, formation des équipes, documentation runbook remise.",
@@ -513,7 +513,7 @@ export const TOULOUSE_COPY: VilleCopy = {
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions toulousaines. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions toulousaines. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Qui maintient la solution après la mission ?",
@@ -723,7 +723,7 @@ export const TOULOUSE_COPY: VilleCopy = {
           "The French Tech Toulouse and IoT Valley at Labège-Innopole ecosystem generates scale-up founders and technical leaders for whom fast, personalised AI upskilling is often more relevant than a group programme.",
           "ISAE-SUPAERO, ENAC, TBS Education, Toulouse INP train high-calibre profiles who, once in post, seek to deepen their AI practice autonomously — 1-to-1 coaching is the ideal format.",
           "Tier 1 and Tier 2 aerospace chain managers (Airbus, ATR sub-contractors) have specific ITAR/EAR and DPSD confidentiality constraints that we understand — sessions adapted for sensitive profiles.",
-          "Accessible across the Toulouse basin: Toulouse centre, Blagnac (Airbus, ATR), Colomiers, Labège-Innopole (IoT Valley), Tournefeuille, Muret — on-site or remote per your agenda.",
+          "Accessible across the Toulouse basin: Toulouse centre, Blagnac (Airbus, ATR), Colomiers, Labège-Innopole (IoT Valley), Tournefeuille, Muret — at your premises per your agenda.",
           "No group dynamics: you progress on your real technical and managerial questions, without adapting to a collective level that is not yours.",
         ],
         methodology: [
@@ -992,7 +992,7 @@ export const TOULOUSE_COPY: VilleCopy = {
     },
     {
       q: "Avez-vous des références dans l'industrie aérospatiale toulousaine ?",
-      a: "Oui. Plusieurs de nos missions toulousaines concernent des acteurs de la chaîne aéronautique et du spatial — sous-traitants Tier 2, PME équipementières, startups IoT industriel. Les cas concrets sont consultables dans la rubrique dédiée, filtrables par secteur.",
+      a: "Oui. Plusieurs des missions toulousaines concernent des acteurs de la chaîne aéronautique et du spatial — sous-traitants Tier 2, PME équipementières, startups IoT industriel.",
     },
     {
       q: "Quels secteurs sont prioritaires à Toulouse ?",

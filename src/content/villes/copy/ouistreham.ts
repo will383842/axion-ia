@@ -49,7 +49,7 @@ export const OUISTREHAM_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Ouistreham et sur la Côte de Nacre ?",
-      a: "Oui, Axion-IA.com intervient à Ouistreham et toute la Côte de Nacre (Douvres-la-Délivrande, Lion-sur-Mer, Courseulles-sur-Mer, Langrune). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Ouistreham et toute la Côte de Nacre (Douvres-la-Délivrande, Lion-sur-Mer, Courseulles-sur-Mer, Langrune). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les acteurs du tourisme Débarquement ?",
@@ -65,7 +65,7 @@ export const OUISTREHAM_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Ouistreham ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement direct sur site (hôtel, restaurant, port, commerce).",
+      a: "Nous intervenons partout en France, dans vos locaux. Déplacement direct sur site (hôtel, restaurant, port, commerce).",
     },
   ],
 };

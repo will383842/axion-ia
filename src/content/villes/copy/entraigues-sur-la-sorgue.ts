@@ -49,7 +49,7 @@ export const ENTRAIGUES_SUR_LA_SORGUE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Entraigues-sur-la-Sorgue et dans le nord-est avignonnais ?",
-      a: "Oui, Axion-IA.com intervient à Entraigues-sur-la-Sorgue et dans tout le nord-est avignonnais (Sorgues, Vedène, Le Pontet, Monteux). Axion IA intervient partout en France, sur site ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Entraigues-sur-la-Sorgue et dans tout le nord-est avignonnais (Sorgues, Vedène, Le Pontet, Monteux). Axion IA intervient partout en France, dans vos locaux.",
     },
     {
       q: "Tarifs audit IA à Entraigues-sur-la-Sorgue  : quel budget prévoir ?",
@@ -65,7 +65,7 @@ export const ENTRAIGUES_SUR_LA_SORGUE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Entraigues-sur-la-Sorgue ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Entraigues-sur-la-Sorgue, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Entraigues-sur-la-Sorgue, comme partout en France.",
     },
   ],
 };

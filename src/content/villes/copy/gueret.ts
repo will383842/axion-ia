@@ -49,7 +49,7 @@ export const GUERET_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Guéret et en Creuse ?",
-      a: "Oui, Axion-IA.com intervient à Guéret et dans toute la Creuse (Aubusson, La Souterraine, Bourganeuf). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Guéret et dans toute la Creuse (Aubusson, La Souterraine, Bourganeuf). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Guéret  ?",

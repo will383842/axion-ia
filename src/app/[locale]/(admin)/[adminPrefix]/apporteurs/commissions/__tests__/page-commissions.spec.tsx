@@ -176,7 +176,7 @@ describe("page des commissions", () => {
   it("les sections d'argent portent un compteur et la teinte terracotta", async () => {
     const html = await rendre("super_admin");
     expect(html).toContain("Commandes à attribuer (1)");
-    expect(html).toContain("Virements à faire (1)");
+    expect(html).toMatch(/Virements à faire \(1 · /);
     expect(html.match(/admin-bloc--terracotta/g)).toHaveLength(2);
   });
 

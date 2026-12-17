@@ -49,7 +49,7 @@ export const BRICQUEBEC_EN_COTENTIN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Bricquebec-en-Cotentin ?",
-      a: "Oui, Axion-IA.com intervient à Bricquebec-en-Cotentin et dans le bocage cotentinois (Valognes, Saint-Sauveur-le-Vicomte, Barneville-Carteret). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Bricquebec-en-Cotentin et dans le bocage cotentinois (Valognes, Saint-Sauveur-le-Vicomte, Barneville-Carteret). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les éleveurs bovins du bocage cotentinois ?",
@@ -65,7 +65,7 @@ export const BRICQUEBEC_EN_COTENTIN_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Bricquebec-en-Cotentin ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

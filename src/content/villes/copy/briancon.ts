@@ -49,7 +49,7 @@ export const BRIANCON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Briançon et dans le Briançonnais ?",
-      a: "Oui, Axion-IA.com intervient à Briançon et dans tout le Briançonnais (Serre Chevalier, Montgenèvre, La Grave, Le Monêtier-les-Bains). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Briançon et dans tout le Briançonnais (Serre Chevalier, Montgenèvre, La Grave, Le Monêtier-les-Bains). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les professionnels du tourisme de montagne ?",
@@ -65,7 +65,7 @@ export const BRIANCON_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Briançon en altitude ?",
-      a: "Sur place ou à distance, selon votre besoin. Toute saison, hiver comme été.",
+      a: "Dans vos locaux, selon votre besoin. Toute saison, hiver comme été.",
     },
   ],
 };

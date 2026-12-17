@@ -65,7 +65,7 @@ export const MURS_ERIGNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Mûrs-Erigné ?",
-      a: "Nos consultants seniors se déplacent dans vos locaux à Mûrs-Erigné. Diagnostic initial, ateliers pratiques, livraison d'outils IA configurés.",
+      a: "Nos spécialistes se déplacent dans vos locaux à Mûrs-Erigné. Diagnostic initial, ateliers pratiques, livraison d'outils IA configurés.",
     },
   ],
 };

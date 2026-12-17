@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CANNES_COPY: VilleCopy = {
   pitchFr:
-    "Cannes (06), station mondiale Côte d'Azur célèbre pour son Festival international du film, son Palais des Festivals et la Croisette, concentre un tissu unique : hôtellerie de prestige, événementiel international, yachting et croisières, commerce de luxe, immobilier haut de gamme, et proximité immédiate du technopôle Sophia Antipolis. Axion-IA.com y intervient pour tous types d'activités.",
+    "Cannes (06), station mondiale Côte d'Azur célèbre pour son Festival international du film, son Palais des Festivals et la Croisette, concentre un tissu unique : hôtellerie de prestige, événementiel international, yachting et croisières, commerce de luxe, immobilier haut de gamme, et proximité immédiate du technopôle Sophia Antipolis. Axion-IA.com peut y intervenir pour tous types d'activités.",
   pitchEn:
-    "Cannes (06), station mondiale Côte d'Azur célèbre pour son Festival international du film, son Palais des Festivals et la Croisette, concentre un tissu unique : hôtellerie de prestige, événementiel international, yachting et croisières, commerce de luxe, immobilier haut de gamme, et proximité immédiate du technopôle Sophia Antipolis. Axion-IA.com y intervient pour tous types d'activités.",
+    "Cannes (06), station mondiale Côte d'Azur célèbre pour son Festival international du film, son Palais des Festivals et la Croisette, concentre un tissu unique : hôtellerie de prestige, événementiel international, yachting et croisières, commerce de luxe, immobilier haut de gamme, et proximité immédiate du technopôle Sophia Antipolis. Axion-IA.com peut y intervenir pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cannes (06). Nous accompagnons TPE et PME : hôtellerie de prestige (Croisette, Suquet), événementiel international (Festival, MIPIM, MIPCOM, Cannes Lions), yachting et brokers maritimes, retail luxe et bijouterie, immobilier haut de gamme, restaurateurs et tech entreprises proches Sophia Antipolis.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Cannes (06). Nous accompagnons les entreprises : hôtellerie de prestige (Croisette, Suquet), événementiel international (Festival, MIPIM, MIPCOM, Cannes Lions), yachting et brokers maritimes, retail luxe et bijouterie, immobilier haut de gamme, restaurateurs et tech entreprises proches Sophia Antipolis.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cannes (06). Nous accompagnons TPE et PME : hôtellerie de prestige (Croisette, Suquet), événementiel international (Festival, MIPIM, MIPCOM, Cannes Lions), yachting et brokers maritimes, retail luxe et bijouterie, immobilier haut de gamme, restaurateurs et tech entreprises proches Sophia Antipolis.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Cannes (06). Nous accompagnons les entreprises : hôtellerie de prestige (Croisette, Suquet), événementiel international (Festival, MIPIM, MIPCOM, Cannes Lions), yachting et brokers maritimes, retail luxe et bijouterie, immobilier haut de gamme, restaurateurs et tech entreprises proches Sophia Antipolis.",
   seoHook: "tourisme prestige, événementiel & yachting",
   ecosystemFr:
     "Cannes est l'une des stations balnéaires les plus prestigieuses au monde, structurée autour de la Croisette, du Palais des Festivals et du Vieux-Port. Tissu économique : hôtellerie 4/5 étoiles (Carlton, Majestic, Martinez), restauration gastronomique, événementiel B2B (12+ salons internationaux/an), yachting (Vieux-Port + Port Canto), retail luxe (rue d'Antibes), immobilier de prestige. Proximité immédiate Sophia Antipolis (15 km) — premier technopôle européen IT/biotech.",
@@ -54,7 +54,7 @@ export const CANNES_COPY: VilleCopy = {
           "Le Palais des Festivals enchaîne 79 événements professionnels et 380 000 accrédités par an : nous construisons des portails d'accréditation, billetterie et matchmaking exposants/visiteurs IA pour les organisateurs et prestataires gravitant autour de MIPIM, MIPCOM, MAPIC et ILTM, avec recherche sémantique multilingue (FR/EN/IT/AR).",
           "La filière image cannoise — Campus Georges Méliès et studios Bastide Rouge à La Bocca, 1 200 étudiants formés avec Vivendi, Canal+, Banijay et l'INA — et le World AI Film Festival font de Cannes un terrain naturel pour les plateformes SaaS de production audiovisuelle IA-native : pipelines de génération assistée, catalogues VOD, espaces de pré-vente de droits.",
           "Le yachting structure une économie B2B haut de gamme : Vieux-Port (650 anneaux dont 60 superyachts) et Port Pierre Canto (598 anneaux), brokers, chantiers de refit, crew management. Nous développons des plateformes de listing yachts, espaces clients VIP et e-commerce de services nautiques connectés à l'IA.",
-          "Le retail de luxe de la rue d'Antibes, l'hôtellerie 4/5 étoiles de la Croisette et la proximité du technopôle Sophia Antipolis (15 min) nous donnent un vivier de TPE/PME et de scale-ups tech pour qui nous livrons des boutiques e-commerce, conciergeries conversationnelles multilingues et sites vitrines à fort SEO local.",
+          "Le retail de luxe de la rue d'Antibes, l'hôtellerie 4/5 étoiles de la Croisette et la proximité du technopôle Sophia Antipolis (15 min) nous donnent un vivier d'entreprises et de scale-ups tech pour qui nous livrons des boutiques e-commerce, conciergeries conversationnelles multilingues et sites vitrines à fort SEO local.",
         ],
         methodology: [
           {
@@ -65,7 +65,7 @@ export const CANNES_COPY: VilleCopy = {
           {
             step: "Maquettage UX/UI",
             detail:
-              "Wireframes et design system adaptés à votre secteur — sobriété premium pour le yachting et le retail luxe, dense et fonctionnel pour un back-office d'accréditation salon, éditorial riche pour un catalogue de production audiovisuelle. Mobile-first, accessibilité et Web Vitals validés avant tout développement.",
+              "Wireframes et design system adaptés à votre secteur — sobriété pour le yachting et le retail luxe, dense et fonctionnel pour un back-office d'accréditation salon, éditorial riche pour un catalogue de production audiovisuelle. Mobile-first, accessibilité et Web Vitals validés avant tout développement.",
           },
           {
             step: "Développement IA-native",
@@ -151,7 +151,7 @@ export const CANNES_COPY: VilleCopy = {
           {
             step: "UX/UI design",
             detail:
-              "Wireframes and a design system tailored to your sector — premium restraint for yachting and luxury retail, dense and functional for a show accreditation back-office, rich editorial for an audiovisual production catalogue. Mobile-first, accessibility and Web Vitals validated before any development.",
+              "Wireframes and a design system tailored to your sector — restraint for yachting and luxury retail, dense and functional for a show accreditation back-office, rich editorial for an audiovisual production catalogue. Mobile-first, accessibility and Web Vitals validated before any development.",
           },
           {
             step: "AI-native development",
@@ -226,7 +226,7 @@ export const CANNES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Cannes et sur la Côte d'Azur ?",
-      a: "Oui, Axion-IA.com intervient à Cannes et toute la Côte d'Azur (Mougins, Mandelieu, Antibes, Sophia Antipolis, Nice). Nous intervenons partout en France, sur place ou à distance. Période Festival (mai) : interventions sur site possibles selon disponibilité hôtelière.",
+      a: "Oui, Axion-IA.com intervient à Cannes et toute la Côte d'Azur (Mougins, Mandelieu, Antibes, Sophia Antipolis, Nice). Nous intervenons partout en France, dans vos locaux. Période Festival (mai) : interventions sur site possibles selon disponibilité hôtelière.",
     },
     {
       q: "Accompagnez-vous l'hôtellerie de prestige et la restauration cannoise ?",

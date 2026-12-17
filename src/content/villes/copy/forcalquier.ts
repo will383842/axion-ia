@@ -49,7 +49,7 @@ export const FORCALQUIER_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Forcalquier et Pays de Forcalquier ?",
-      a: "Oui, Axion-IA.com intervient à Forcalquier et dans tout le Pays de Forcalquier (Banon, Reillanne, Mane, Pierrerue). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Forcalquier et dans tout le Pays de Forcalquier (Banon, Reillanne, Mane, Pierrerue). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les laboratoires cosmétiques de Haute-Provence ?",
@@ -65,7 +65,7 @@ export const FORCALQUIER_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Forcalquier ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const BIGUGLIA_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Biguglia et dans l'agglomération bastiaise ?",
-      a: "Oui. Nous intervenons sur place à Biguglia et dans toute l'agglomération bastiaise (Bastia, Corte), comme partout en France, ou à distance.",
+      a: "Oui. Nous intervenons sur place à Biguglia et dans toute l'agglomération bastiaise (Bastia, Corte), comme partout en France.",
     },
     {
       q: "Travaillez-vous avec les commerces et services de l'agglo Bastia ?",
@@ -65,7 +65,7 @@ export const BIGUGLIA_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Biguglia ?",
-      a: "Une mission à Biguglia démarre par un échange de cadrage, puis se déroule sur site ou à distance, avec des livrables remis et documentés.",
+      a: "Une mission à Biguglia démarre par un échange de cadrage, puis se déroule dans vos locaux, avec des livrables remis et documentés.",
     },
   ],
 };

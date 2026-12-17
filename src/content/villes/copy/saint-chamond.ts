@@ -7,18 +7,18 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_CHAMOND_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Chamond, 35 646 habitants dans la Loire (Auvergne-Rhône-Alpes), est la troisième commune du département, au cœur de la vallée du Gier entre Saint-Étienne (12 km) et Lyon (49 km). Capitale historique du lacet (jusqu'à 75 % de la production nationale dans les années 1920) puis bassin métallurgique (Forges et aciéries de la Marine, plus tard Creusot-Loire jusqu'en 1985), la ville garde aujourd'hui un tissu de PME industrielles, de sous-traitants mécaniques et de commerces. Axion-IA.com y accompagne les TPE et PME locales avec du code custom (Python/TypeScript), sans no-code.",
+    "Saint-Chamond, 35 646 habitants dans la Loire (Auvergne-Rhône-Alpes), est la troisième commune du département, au cœur de la vallée du Gier entre Saint-Étienne (12 km) et Lyon (49 km). Capitale historique du lacet (jusqu'à 75 % de la production nationale dans les années 1920) puis bassin métallurgique (Forges et aciéries de la Marine, plus tard Creusot-Loire jusqu'en 1985), la ville garde aujourd'hui un tissu de PME industrielles, de sous-traitants mécaniques et de commerces. Axion-IA.com y accompagne les entreprises locales avec du code custom (Python/TypeScript), sans no-code.",
   pitchEn:
-    "Saint-Chamond, 35 646 habitants dans la Loire (Auvergne-Rhône-Alpes), est la troisième commune du département, au cœur de la vallée du Gier entre Saint-Étienne (12 km) et Lyon (49 km). Capitale historique du lacet (jusqu'à 75 % de la production nationale dans les années 1920) puis bassin métallurgique (Forges et aciéries de la Marine, plus tard Creusot-Loire jusqu'en 1985), la ville garde aujourd'hui un tissu de PME industrielles, de sous-traitants mécaniques et de commerces. Axion-IA.com y accompagne les TPE et PME locales avec du code custom (Python/TypeScript), sans no-code.",
+    "Saint-Chamond, 35 646 habitants dans la Loire (Auvergne-Rhône-Alpes), est la troisième commune du département, au cœur de la vallée du Gier entre Saint-Étienne (12 km) et Lyon (49 km). Capitale historique du lacet (jusqu'à 75 % de la production nationale dans les années 1920) puis bassin métallurgique (Forges et aciéries de la Marine, plus tard Creusot-Loire jusqu'en 1985), la ville garde aujourd'hui un tissu de PME industrielles, de sous-traitants mécaniques et de commerces. Axion-IA.com y accompagne les entreprises locales avec du code custom (Python/TypeScript), sans no-code.",
   directAnswerFr:
-    "Axion-IA.com intervient à Saint-Chamond (Loire, 35 646 hab.) pour les TPE et PME de la vallée du Gier : ateliers mécaniques, sous-traitants industriels héritiers du bassin métallurgique, commerces du centre-ville, transporteurs, cabinets libéraux. Nous intervenons partout en France, sur place ou à distance, pour des audits, interventions et implémentations, à partir de {{price:intervention-4h|flat}} pour une intervention. Le code est livré en Python/TypeScript, versionné et documenté, sans dépendance no-code propriétaire.",
+    "Axion-IA.com intervient à Saint-Chamond (Loire, 35 646 hab.) pour les entreprises de la vallée du Gier : ateliers mécaniques, sous-traitants industriels héritiers du bassin métallurgique, commerces du centre-ville, transporteurs, cabinets libéraux. Nous intervenons partout en France, dans vos locaux, pour des audits, interventions et implémentations, à partir de {{price:intervention-4h|flat}} pour une intervention. Le code est livré en Python/TypeScript, versionné et documenté, sans dépendance no-code propriétaire.",
   directAnswerEn:
-    "Axion-IA.com intervient à Saint-Chamond (Loire, 35 646 hab.) pour les TPE et PME de la vallée du Gier : ateliers mécaniques, sous-traitants industriels héritiers du bassin métallurgique, commerces du centre-ville, transporteurs, cabinets libéraux. Nous intervenons partout en France, sur place ou à distance, pour des audits, interventions et implémentations, à partir de {{price:intervention-4h|flat}} pour une intervention. Le code est livré en Python/TypeScript, versionné et documenté, sans dépendance no-code propriétaire.",
+    "Axion-IA.com intervient à Saint-Chamond (Loire, 35 646 hab.) pour les entreprises de la vallée du Gier : ateliers mécaniques, sous-traitants industriels héritiers du bassin métallurgique, commerces du centre-ville, transporteurs, cabinets libéraux. Nous intervenons partout en France, dans vos locaux, pour des audits, interventions et implémentations, à partir de {{price:intervention-4h|flat}} pour une intervention. Le code est livré en Python/TypeScript, versionné et documenté, sans dépendance no-code propriétaire.",
   seoHook: "PME industrielles & sous-traitance mécanique",
   ecosystemFr:
-    "Saint-Chamond a hérité d'une longue tradition industrielle : capitale du lacet au tournant du XXe siècle, puis bassin métallurgique structuré par les Forges et aciéries de la Marine (devenues Creusot-Loire, fermées en 1985). Le tissu actuel est dominé par les PME de mécanique, de fonderie, de plasturgie, de transport et logistique, complété par les commerces du centre-ville et les services aux entreprises. La vallée du Gier concentre une sous-traitance industrielle dense, irriguée par l'A47 et la ligne TER Saint-Étienne–Lyon. C'est ce maillage de TPE et PME qui constitue le cœur de cible d'Axion-IA.com.",
+    "Saint-Chamond a hérité d'une longue tradition industrielle : capitale du lacet au tournant du XXe siècle, puis bassin métallurgique structuré par les Forges et aciéries de la Marine (devenues Creusot-Loire, fermées en 1985). Le tissu actuel est dominé par les PME de mécanique, de fonderie, de plasturgie, de transport et logistique, complété par les commerces du centre-ville et les services aux entreprises. La vallée du Gier concentre une sous-traitance industrielle dense, irriguée par l'A47 et la ligne TER Saint-Étienne–Lyon. C'est ce maillage d'entreprises qui constitue le cœur de cible d'Axion-IA.com.",
   ecosystemEn:
-    "Saint-Chamond a hérité d'une longue tradition industrielle : capitale du lacet au tournant du XXe siècle, puis bassin métallurgique structuré par les Forges et aciéries de la Marine (devenues Creusot-Loire, fermées en 1985). Le tissu actuel est dominé par les PME de mécanique, de fonderie, de plasturgie, de transport et logistique, complété par les commerces du centre-ville et les services aux entreprises. La vallée du Gier concentre une sous-traitance industrielle dense, irriguée par l'A47 et la ligne TER Saint-Étienne–Lyon. C'est ce maillage de TPE et PME qui constitue le cœur de cible d'Axion-IA.com.",
+    "Saint-Chamond a hérité d'une longue tradition industrielle : capitale du lacet au tournant du XXe siècle, puis bassin métallurgique structuré par les Forges et aciéries de la Marine (devenues Creusot-Loire, fermées en 1985). Le tissu actuel est dominé par les PME de mécanique, de fonderie, de plasturgie, de transport et logistique, complété par les commerces du centre-ville et les services aux entreprises. La vallée du Gier concentre une sous-traitance industrielle dense, irriguée par l'A47 et la ligne TER Saint-Étienne–Lyon. C'est ce maillage d'entreprises qui constitue le cœur de cible d'Axion-IA.com.",
   distancesFr:
     "Saint-Chamond est à 12 km de Saint-Étienne et 49 km de Lyon. La gare TER de Saint-Chamond relie directement Saint-Étienne Châteaucreux et Lyon Part-Dieu via la ligne du Gier. L'A47 longe la vallée et permet de rejoindre Lyon en environ 50 minutes en heures creuses. L'aéroport Lyon-Saint-Exupéry est à environ 70 km via l'A47 puis l'A46.",
   distancesEn:
@@ -126,7 +126,7 @@ export const SAINT_CHAMOND_COPY: VilleCopy = {
           },
           {
             q: "Intervenez-vous réellement à Saint-Chamond ?",
-            a: "Oui. Le cadrage et la recette se font sur site — atelier ZI du Clos Marquet, locaux vallée du Gier ou espace Novaciéries — puis les itérations peuvent continuer à distance si vous préférez. Nous intervenons partout en France, sur place ou à distance.",
+            a: "Oui. Le cadrage et la recette se font sur site — atelier ZI du Clos Marquet, locaux vallée du Gier ou espace Novaciéries — puis les itérations peuvent continuer à distance si vous préférez. Nous intervenons partout en France, dans vos locaux.",
           },
           {
             q: "Sous quel délai obtenir un devis, et serai-je dépendant d'Axion-IA.com ensuite ?",
@@ -142,7 +142,7 @@ export const SAINT_CHAMOND_COPY: VilleCopy = {
           "Core target: the industrial subcontractors and makers of the Gier valley (mechanics, steel like Loire Industrie on the Clos Marquet estate, metal braiding for sheaths and cables inherited from the lace trade, plastics processing like Agripolyane), for whom a website must expose a living technical catalogue rather than a static brochure.",
           "Saint-Chamond combines a demanding defence sector (NBC-Sys / KNDS, sovereign NRBC equipment) and precision steel subcontracting: we build client portals and configurators where data confidentiality and EU hosting are non-negotiable prerequisites, not options.",
           "The Novaciéries eco-district (former 45-hectare Creusot-Loire wasteland) is bringing ~100 firms and new retail around the Veo Grand Lumière cinema: new showcase sites, e-commerce and online booking find direct ground here, from local retail to Novasoie and luxury silk.",
-          "On-site kick-off in your Clos Marquet workshops, Gier valley premises or Novaciéries, then remote iterations — the architecture stays maintainable by your team or a local provider. We work anywhere in France, on site or remotely.",
+          "On-site kick-off in your Clos Marquet workshops, Gier valley premises or Novaciéries, then remote iterations — the architecture stays maintainable by your team or a local provider. We work anywhere in France, at your premises.",
         ],
         methodology: [
           {
@@ -212,7 +212,7 @@ export const SAINT_CHAMOND_COPY: VilleCopy = {
           },
           {
             q: "Do your consultants actually travel to Saint-Chamond?",
-            a: "Yes. Framing and acceptance happen on site — Clos Marquet workshop, Gier valley premises or Novaciéries space — then iterations can continue remotely if you prefer. We work anywhere in France, on site or remotely.",
+            a: "Yes. Framing and acceptance happen on site — Clos Marquet workshop, Gier valley premises or Novaciéries space — then iterations can continue remotely if you prefer. We work anywhere in France, at your premises.",
           },
           {
             q: "How quickly do I get a quote, and will I then depend on Axion-IA.com?",
@@ -232,7 +232,7 @@ export const SAINT_CHAMOND_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention à Saint-Chamond ?",
-      a: "Oui. Les phases d'observation et de mise en route se font sur site à Saint-Chamond ; le suivi peut ensuite continuer en visio si vous préférez. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui. Les phases d'observation et de mise en route se font sur site à Saint-Chamond ; le suivi peut ensuite continuer en visio si vous préférez. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Intervenez-vous aussi dans les communes proches de Saint-Chamond ?",
@@ -240,11 +240,11 @@ export const SAINT_CHAMOND_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs de Saint-Chamond accompagnez-vous le plus ?",
-      a: "Principalement les TPE et PME industrielles de la vallée du Gier — mécanique, fonderie, plasturgie, sous-traitance auto — ainsi que les transporteurs, les commerces du centre-ville et les cabinets libéraux. Les ETI peuvent aussi nous solliciter en complément, mais notre cœur de cible reste les structures de 1 à 50 salariés.",
+      a: "Principalement les entreprises industrielles de la vallée du Gier — mécanique, fonderie, plasturgie, sous-traitance auto — ainsi que les transporteurs, les commerces du centre-ville et les cabinets libéraux. Les ETI peuvent aussi nous solliciter en complément, mais notre cœur de cible reste les structures de 1 à 50 salariés.",
     },
     {
       q: "Comment Axion-IA.com gère-t-il le RGPD à Saint-Chamond ?",
-      a: "Toutes nos missions intègrent un volet RGPD : minimisation des données, hébergement UE par défaut, registre des traitements, clauses de confidentialité dans chaque devis. Le code livré reste votre propriété et peut être audité par un tiers.",
+      a: "Toutes les missions intègrent un volet RGPD : minimisation des données, hébergement UE par défaut, registre des traitements, clauses de confidentialité dans chaque devis. Le code livré reste votre propriété et peut être audité par un tiers.",
     },
     {
       q: "Quels délais pour démarrer une mission à Saint-Chamond ?",

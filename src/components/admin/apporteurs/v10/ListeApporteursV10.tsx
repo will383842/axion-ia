@@ -15,6 +15,7 @@ import { AdminFilterTabs } from "@/components/admin/ui/AdminFilterTabs";
 import { AdminPagination } from "@/components/admin/ui/AdminPagination";
 import type { lireAvenantsDesApporteurs } from "@/features/apporteurs-reseau/avenant/console";
 import type { lirePagesEquipeDesApporteurs } from "@/features/apporteurs-reseau/page-equipe-console";
+import { LIBELLE_EN_PREAVIS } from "@/features/apporteurs-reseau/preavis-affichage";
 import {
   LIBELLE_STATUT_APPORTEUR,
   LIMITE_RECHERCHE,
@@ -79,6 +80,8 @@ export interface ListeApporteursV10Props {
   lignes: Awaited<ReturnType<typeof listerApporteurs>>;
   avenants: Awaited<ReturnType<typeof lireAvenantsDesApporteurs>>;
   pagesEquipe: Awaited<ReturnType<typeof lirePagesEquipeDesApporteurs>>;
+  /** IMP-24 : apporteurs en préavis (11.1), clé = id, valeur = dernier jour JJ/MM/AAAA. */
+  preavis?: Record<string, string>;
   groupe: boolean;
   identiteSeulement: boolean;
   /** La recherche n'a lu que les fiches les plus récentes de l'onglet. */
@@ -270,9 +273,17 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
                     <Cel libelle="État">
                       <AdminBadge
                         plein
-                        tone={onglet.cle === "retires" ? "neutral" : (TON[a.statut] ?? "neutral")}
+                        tone={
+                          onglet.cle === "retires"
+                            ? "neutral"
+                            : p.preavis?.[a.id]
+                              ? "warning"
+                              : (TON[a.statut] ?? "neutral")
+                        }
                       >
-                        {LIBELLE_STATUT_APPORTEUR[a.statut]}
+                        {p.preavis?.[a.id]
+                          ? LIBELLE_EN_PREAVIS
+                          : LIBELLE_STATUT_APPORTEUR[a.statut]}
                       </AdminBadge>
                     </Cel>
                     <Cel libelle="Pièces à juger" droite>

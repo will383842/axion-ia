@@ -49,7 +49,7 @@ export const SAINT_REMY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Rémy et agglomération Chalon ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Rémy et toute l'agglomération du Grand Chalon (Chalon-sur-Saône, Châtenoy-le-Royal, Saint-Marcel). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Rémy et toute l'agglomération du Grand Chalon (Chalon-sur-Saône, Châtenoy-le-Royal, Saint-Marcel). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les professions libérales ?",
@@ -65,7 +65,7 @@ export const SAINT_REMY_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Saint-Rémy ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

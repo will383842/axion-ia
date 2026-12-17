@@ -65,7 +65,7 @@ export const SAINT_VINCENT_DE_TYROSSE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Saint-Vincent-de-Tyrosse ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Missions sur site dans votre établissement.",
+      a: "Nous intervenons partout en France, dans vos locaux. Missions sur site dans votre établissement.",
     },
   ],
 };

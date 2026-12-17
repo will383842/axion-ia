@@ -248,7 +248,7 @@ export const COMBS_LA_VILLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Combs-la-Ville ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Combs-la-Ville, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Combs-la-Ville, comme partout en France.",
     },
   ],
 };

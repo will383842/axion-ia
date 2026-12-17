@@ -49,7 +49,7 @@ export const VIF_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Vif et sud-grenoblois rural ?",
-      a: "Oui. Axion-IA.com intervient à Vif et dans tout le sud grenoblois rural : Varces-Allières-et-Risset, Saint-Paul-de-Varces, Le Gua, Miribel-Lanchâtre et Monestier-de-Clermont. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui. Axion-IA.com intervient à Vif et dans tout le sud grenoblois rural : Varces-Allières-et-Risset, Saint-Paul-de-Varces, Le Gua, Miribel-Lanchâtre et Monestier-de-Clermont. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les agriculteurs et éleveurs vifards ?",
@@ -65,7 +65,7 @@ export const VIF_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention rurale ?",
-      a: "Sur place ou à distance, selon votre besoin.",
+      a: "Dans vos locaux, selon votre besoin.",
     },
   ],
 };

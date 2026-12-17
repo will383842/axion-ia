@@ -49,7 +49,7 @@ export const APT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Apt et dans le Luberon ?",
-      a: "Oui, Axion-IA.com intervient à Apt et dans tout le Luberon (Roussillon, Gordes, Bonnieux, Cavaillon). Axion IA intervient partout en France, sur site ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Apt et dans tout le Luberon (Roussillon, Gordes, Bonnieux, Cavaillon). Axion IA intervient partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Apt  ?",
@@ -65,7 +65,7 @@ export const APT_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Apt ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Apt, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Apt, comme partout en France.",
     },
   ],
 };

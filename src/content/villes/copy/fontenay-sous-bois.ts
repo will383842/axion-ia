@@ -230,7 +230,7 @@ export const FONTENAY_SOUS_BOIS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Fontenay-sous-Bois ?",
-      a: "Oui, Axion-IA.com intervient à Fontenay-sous-Bois et dans l'est du Val-de-Marne (Vincennes, Nogent-sur-Marne, Montreuil). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Fontenay-sous-Bois et dans l'est du Val-de-Marne (Vincennes, Nogent-sur-Marne, Montreuil). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Combien coûte un audit IA à Fontenay-sous-Bois ?",

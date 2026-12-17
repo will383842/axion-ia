@@ -53,7 +53,7 @@ export const TRESSES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Tresses ?",
-      a: "Oui. Axion-IA.com intervient à Tresses et dans tout l'est de Bordeaux Métropole (Artigues-près-Bordeaux, Fargues-Saint-Hilaire, Carignan-de-Bordeaux, Pompignac). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui. Axion-IA.com intervient à Tresses et dans tout l'est de Bordeaux Métropole (Artigues-près-Bordeaux, Fargues-Saint-Hilaire, Carignan-de-Bordeaux, Pompignac). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les artisans du bâtiment de Tresses ?",
@@ -69,7 +69,7 @@ export const TRESSES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Tresses ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Chaque mission donne lieu à des livrables documentés et à une prise en main par vos équipes, sans dépendance technique durable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Chaque mission donne lieu à des livrables documentés et à une prise en main par vos équipes, sans dépendance technique durable.",
     },
   ],
 };

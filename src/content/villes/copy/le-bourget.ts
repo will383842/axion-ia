@@ -65,7 +65,7 @@ export const LE_BOURGET_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA sur site au Bourget ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Formation pratique sur vos cas métier réels, équipes autonomes en fin de journée.",
+      a: "Nous intervenons partout en France, dans vos locaux. Formation pratique sur vos cas métier réels, équipes autonomes en fin de journée.",
     },
   ],
 };

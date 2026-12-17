@@ -49,7 +49,7 @@ export const VERNEUIL_SUR_SEINE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Verneuil-sur-Seine et boucle de Seine ?",
-      a: "Oui, Axion-IA.com intervient à Verneuil-sur-Seine et toute la boucle de Seine yvelinoise (Les Mureaux, Meulan-en-Yvelines, Triel-sur-Seine, Poissy, Orgeval). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Verneuil-sur-Seine et toute la boucle de Seine yvelinoise (Les Mureaux, Meulan-en-Yvelines, Triel-sur-Seine, Poissy, Orgeval). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les professions libérales à Verneuil-sur-Seine ?",

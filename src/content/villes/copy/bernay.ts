@@ -49,7 +49,7 @@ export const BERNAY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Bernay et dans le Pays de Bernay ?",
-      a: "Oui, Axion-IA.com intervient à Bernay et dans toute l'Intercom Bernay Terres de Normandie (Broglie, Beaumont-le-Roger, Brionne). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Bernay et dans toute l'Intercom Bernay Terres de Normandie (Broglie, Beaumont-le-Roger, Brionne). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les exploitants agricoles du bocage normand ?",
@@ -65,7 +65,7 @@ export const BERNAY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Bernay ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Bernay, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Bernay, comme partout en France.",
     },
   ],
 };

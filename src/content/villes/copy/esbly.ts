@@ -49,7 +49,7 @@ export const ESBLY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Esbly et dans la vallée de la Marne ?",
-      a: "Oui, Axion-IA.com intervient à Esbly et dans toute la vallée de la Marne en Seine-et-Marne (Lagny-sur-Marne, Meaux, Crécy-la-Chapelle), sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Esbly et dans toute la vallée de la Marne en Seine-et-Marne (Lagny-sur-Marne, Meaux, Crécy-la-Chapelle), dans vos locaux.",
     },
     {
       q: "Combien coûte un audit IA à Esbly  ?",
@@ -65,7 +65,7 @@ export const ESBLY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Esbly ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Esbly, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Esbly, comme partout en France.",
     },
   ],
 };

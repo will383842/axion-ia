@@ -49,7 +49,7 @@ export const MEUNG_SUR_LOIRE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Meung-sur-Loire et bords de Loire ?",
-      a: "Oui, Axion-IA.com intervient à Meung-sur-Loire et tout le Val de Loire orléanais (Beaugency, Cléry-Saint-André, Baule, Dry). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Meung-sur-Loire et tout le Val de Loire orléanais (Beaugency, Cléry-Saint-André, Baule, Dry). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les acteurs du tourisme patrimonial (château de Meung, Val de Loire) ?",
@@ -65,7 +65,7 @@ export const MEUNG_SUR_LOIRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Meung-sur-Loire ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

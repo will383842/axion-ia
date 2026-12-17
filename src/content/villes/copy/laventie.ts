@@ -49,7 +49,7 @@ export const LAVENTIE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Laventie et en Flandre artesienne ?",
-      a: "Oui, Axion-IA.com intervient a Laventie et dans toute la Flandre artesienne (La Bassee, Bethune, Estaires, Sailly-sur-la-Lys). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Laventie et dans toute la Flandre artesienne (La Bassee, Bethune, Estaires, Sailly-sur-la-Lys). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les agriculteurs de Laventie ?",

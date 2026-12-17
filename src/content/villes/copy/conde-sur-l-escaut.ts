@@ -49,7 +49,7 @@ export const CONDE_SUR_L_ESCAUT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Condé-sur-l'Escaut et agglomération de Valenciennes ?",
-      a: "Oui, Axion IA intervient partout en France, sur site ou à distance, y compris à Condé-sur-l'Escaut et dans toute l'agglomération de Valenciennes.",
+      a: "Oui, Axion IA intervient partout en France, dans vos locaux, y compris à Condé-sur-l'Escaut et dans toute l'agglomération de Valenciennes.",
     },
     {
       q: "Travaillez-vous avec les TPE et artisans de Condé-sur-l'Escaut ?",
@@ -65,7 +65,7 @@ export const CONDE_SUR_L_ESCAUT_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Condé-sur-l'Escaut ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Condé-sur-l'Escaut, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Condé-sur-l'Escaut, comme partout en France.",
     },
   ],
 };

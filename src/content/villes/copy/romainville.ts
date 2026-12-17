@@ -9,9 +9,9 @@ export const ROMAINVILLE_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com accompagne les TPE et PME de Romainville (93) — biotechs, laboratoires sous-traitants Sanofi/Servier, logistique e-commerce, BTP NPNRU et commerce de proximité — avec une expertise IA senior calibrée pour la banlieue Est parisienne, à 5 km de la Porte des Lilas et à proximité du campus pharma Pantin-Romainville.",
   directAnswerFr:
-    "À Romainville, Axion-IA.com intervient sur site pour les TPE et PME locales : biotechs et laboratoires gravitant autour du siège recherche oncologie Sanofi et de l'Institut de Recherche Servier, entreprises de logistique e-commerce profitant de l'A3/A86, artisans BTP engagés sur la rénovation NPNRU (quartiers Marcel Cachin, Gagarine), commerçants et restaurateurs de la Cité de la Musique aux abords du Bois de Romainville. Nous intervenons partout en France, sur place ou à distance.",
+    "À Romainville, Axion-IA.com intervient sur site pour les TPE et PME locales : biotechs et laboratoires gravitant autour du siège recherche oncologie Sanofi et de l'Institut de Recherche Servier, entreprises de logistique e-commerce profitant de l'A3/A86, artisans BTP engagés sur la rénovation NPNRU (quartiers Marcel Cachin, Gagarine), commerçants et restaurateurs de la Cité de la Musique aux abords du Bois de Romainville. Nous intervenons partout en France, dans vos locaux.",
   directAnswerEn:
-    "À Romainville, Axion-IA.com intervient sur site pour les TPE et PME locales : biotechs et laboratoires gravitant autour du siège recherche oncologie Sanofi et de l'Institut de Recherche Servier, entreprises de logistique e-commerce profitant de l'A3/A86, artisans BTP engagés sur la rénovation NPNRU (quartiers Marcel Cachin, Gagarine), commerçants et restaurateurs de la Cité de la Musique aux abords du Bois de Romainville. Nous intervenons partout en France, sur place ou à distance.",
+    "À Romainville, Axion-IA.com intervient sur site pour les TPE et PME locales : biotechs et laboratoires gravitant autour du siège recherche oncologie Sanofi et de l'Institut de Recherche Servier, entreprises de logistique e-commerce profitant de l'A3/A86, artisans BTP engagés sur la rénovation NPNRU (quartiers Marcel Cachin, Gagarine), commerçants et restaurateurs de la Cité de la Musique aux abords du Bois de Romainville. Nous intervenons partout en France, dans vos locaux.",
   seoHook: "biotech Sanofi-Servier, logistique Est & BTP NPNRU",
   ecosystemFr:
     "Romainville s'inscrit dans l'Établissement Public Territorial Est Ensemble (Pantin, Bagnolet, Les Lilas, Le Pré-Saint-Gervais, Bobigny, Bondy, Noisy-le-Sec) et concentre l'un des pôles biotech-pharma majeurs d'Île-de-France : siège recherche oncologie Sanofi (transféré de Vitry en 2017), Institut de Recherche Servier et campus Sanofi-Aventis sur l'axe Pantin-Romainville, à proximité immédiate du site Roche à Pantin. Le territoire combine ces fleurons R&D avec un tissu dense de TPE/PME en logistique e-commerce (A3, A86, proximité Porte des Lilas), BTP rénovation NPNRU et résidentiel Grand Paris, commerces de proximité et restauration portés par 30 000 habitants, plus un patrimoine vert exceptionnel (réserve naturelle Bois de Romainville, 158 ha) et la Cité de la Musique des Cités-Jardins.",
@@ -206,7 +206,7 @@ export const ROMAINVILLE_COPY: VilleCopy = {
           },
           {
             q: "How exactly do you operate in Romainville?",
-            a: "Axion-IA.com works anywhere in France, on site or remotely, including in Romainville — at Biocitech, in a Komunuma gallery, in a Paddock Paris store or at your premises in the Bas-Pays / ZAC de l'Horloge district. Kick-off and acceptance are always done in person.",
+            a: "Axion-IA.com works at your premises anywhere in France, including in Romainville — at Biocitech, in a Komunuma gallery, in a Paddock Paris store or at your premises in the Bas-Pays / ZAC de l'Horloge district. Kick-off and acceptance are always done in person.",
           },
           {
             q: "Do you do e-commerce for Paddock Paris stores and local retail?",
@@ -230,7 +230,7 @@ export const ROMAINVILLE_COPY: VilleCopy = {
     },
     {
       q: "Avez-vous une expérience concrète avec l'écosystème pharma/biotech autour de Sanofi et Servier ?",
-      a: "Oui. Nous accompagnons des TPE/PME sous-traitantes du siège recherche oncologie Sanofi (installé à Romainville depuis 2017) et de l'Institut de Recherche Servier : laboratoires d'analyse, fournisseurs équipements scientifiques, prestataires logistiques pharma. Tous nos cas d'usage respectent strictement le RGPD et l'AI Act (données de santé en catégorie haute).",
+      a: "Oui. Nous accompagnons des TPE/PME sous-traitantes de la recherche pharmaceutique installée à Romainville : laboratoires d'analyse, fournisseurs équipements scientifiques, prestataires logistiques pharma. Tous nos cas d'usage respectent strictement le RGPD et l'AI Act (données de santé en catégorie haute).",
     },
     {
       q: "Combien de temps pour démarrer une intervention IA à Romainville ?",

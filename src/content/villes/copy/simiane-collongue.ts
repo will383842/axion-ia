@@ -51,7 +51,7 @@ export const SIMIANE_COLLONGUE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Simiane-Collongue et dans le nord d'Aix-en-Provence ?",
-      a: "Oui, Axion-IA.com intervient à Simiane-Collongue et dans toutes les communes voisines du nord aixois : Bouc-Bel-Air, Cabriès (Plan de Campagne), Mimet, Gardanne. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Simiane-Collongue et dans toutes les communes voisines du nord aixois : Bouc-Bel-Air, Cabriès (Plan de Campagne), Mimet, Gardanne. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les cabinets médicaux et professions de santé libérales ?",
@@ -67,7 +67,7 @@ export const SIMIANE_COLLONGUE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une intervention à Simiane-Collongue ?",
-      a: "Nous intervenons partout en France, sur place ou à distance, dans vos cabinets ou locaux.",
+      a: "Nous intervenons partout en France, dans vos locaux, dans vos cabinets ou locaux.",
     },
   ],
 };

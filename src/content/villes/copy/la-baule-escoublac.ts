@@ -49,7 +49,7 @@ export const LA_BAULE_ESCOUBLAC_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à La Baule-Escoublac ?",
-      a: "Oui, Axion-IA.com intervient à La Baule-Escoublac et dans toute la baie (Pornichet, Le Pouliguen, Guérande). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à La Baule-Escoublac et dans toute la baie (Pornichet, Le Pouliguen, Guérande). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA à La Baule  ?",

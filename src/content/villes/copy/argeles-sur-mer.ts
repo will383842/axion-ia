@@ -49,7 +49,7 @@ export const ARGELES_SUR_MER_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Argelès-sur-Mer et sur la Côte Vermeille ?",
-      a: "Oui. Axion-IA.com intervient à Argelès-sur-Mer et sur toute la Côte Vermeille : Collioure, Saint-Cyprien, Banyuls et Port-Vendres. Nous intervenons sur place ou à distance.",
+      a: "Oui. Axion-IA.com intervient à Argelès-sur-Mer et sur toute la Côte Vermeille : Collioure, Saint-Cyprien, Banyuls et Port-Vendres. Nous intervenons dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les campings et l'hôtellerie de plein air ?",
@@ -65,7 +65,7 @@ export const ARGELES_SUR_MER_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Argelès-sur-Mer ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Missions sur site dans votre camping, établissement ou commerce. Visio possible.",
+      a: "Nous intervenons partout en France, dans vos locaux. Missions sur site dans votre camping, établissement ou commerce. Visio possible.",
     },
   ],
 };

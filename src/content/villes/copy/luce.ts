@@ -49,7 +49,7 @@ export const LUCE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Lucé et agglomération Chartres ?",
-      a: "Oui, Axion-IA.com intervient à Lucé et toute l'agglomération de Chartres (Mainvilliers, Lèves, Luisant). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Lucé et toute l'agglomération de Chartres (Mainvilliers, Lèves, Luisant). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les TPE/PME tertiaires de Lucé ?",
@@ -65,7 +65,7 @@ export const LUCE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Lucé ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

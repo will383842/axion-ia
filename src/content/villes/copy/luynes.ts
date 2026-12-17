@@ -49,7 +49,7 @@ export const LUYNES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Luynes et ouest de Tours ?",
-      a: "Oui, Axion-IA.com intervient à Luynes et tout l'ouest de Tours Métropole (Saint-Étienne-de-Chigny, Fondettes, Saint-Cyr-sur-Loire, Savonnières). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Luynes et tout l'ouest de Tours Métropole (Saint-Étienne-de-Chigny, Fondettes, Saint-Cyr-sur-Loire, Savonnières). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les viticulteurs AOC Touraine à Luynes ?",
@@ -65,7 +65,7 @@ export const LUYNES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Luynes ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Cadre exceptionnel en surplomb de Loire.",
+      a: "Nous intervenons partout en France, dans vos locaux. Cadre exceptionnel en surplomb de Loire.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const VEZIN_LE_COQUET_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Vezin-le-Coquet ?",
-      a: "Oui, Axion-IA.com intervient à Vezin-le-Coquet et dans tout l'ouest de Rennes Métropole (Le Rheu, Pacé, L'Hermitage, Mordelles). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Vezin-le-Coquet et dans tout l'ouest de Rennes Métropole (Le Rheu, Pacé, L'Hermitage, Mordelles). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les PME tertiaires de l'ouest de Rennes ?",
@@ -65,7 +65,7 @@ export const VEZIN_LE_COQUET_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Vezin-le-Coquet ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site ou en visio.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site ou en visio.",
     },
   ],
 };

@@ -65,7 +65,7 @@ export const ROUSSET_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une intervention à Rousset ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const GIBERVILLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Giberville et dans l'agglo Caen est ?",
-      a: "Oui, Axion-IA.com intervient à Giberville et dans toute l'agglomération Caen la Mer (Colombelles, Mondeville, Hérouville, Caen). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Giberville et dans toute l'agglomération Caen la Mer (Colombelles, Mondeville, Hérouville, Caen). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME industrie et logistique zone Colombelles ?",
@@ -65,7 +65,7 @@ export const GIBERVILLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Giberville ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

@@ -2,6 +2,11 @@
 // Refonte lot 2 (2026-12-04) : un en-tête fixe (nom, statut, UNE action principale, toujours à
 // droite) et six onglets pilotés par `?onglet=`, sur le modèle de `qualiopi/clients`. Seul
 // l'onglet actif est lu. Aucune action serveur n'est modifiée : seul l'emplacement des boutons change.
+// IMP-19 (2026-12-16) : avec l'interrupteur de la console V10 ALLUMÉ, huit onglets (maquette console v5)
+// — Dossier et pièces · Contrat · Documents · Supports · Page web · Activité · Échanges · Fin de
+// contrat — plus « Connexions » pour qui en a le droit. Les blocs changent d'onglet, aucun n'est
+// modifié ni ajouté ; l'ancien onglet « Réseau » est réparti (parrainage → Dossier, vigilance et solde
+// → Contrat) et son adresse redirigée. ÉTEINT (défaut), la fiche reste strictement celle de `main`.
 
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -65,6 +70,11 @@ import {
   SoldeNegatifFiche,
 } from "@/components/admin/apporteurs/fiche/FinDeVieEtVigilance";
 import { lireMessagesRecus } from "@/features/apporteurs-reseau/messages-recus";
+import {
+  LIBELLE_EN_PREAVIS,
+  PHRASE_ESPACE_OUVERT,
+  phraseFinDeContrat,
+} from "@/features/apporteurs-reseau/preavis-textes";
 import { lireResiliationEnCours } from "@/features/apporteurs-reseau/resiliation";
 import { lireSoldeNegatif } from "@/features/apporteurs-reseau/solde-negatif";
 import { preparerDemandePieces } from "@/features/apporteurs-reseau/verification";
@@ -177,11 +187,26 @@ const ONGLETS = [
   "reseau",
   "fin",
 ] as const;
-type Onglet = (typeof ONGLETS)[number];
+/** IMP-19 : les onglets de la console V10 (interrupteur allumé), dans l'ordre de la maquette v5. */
+const ONGLETS_V10 = [
+  "dossier",
+  "contrat",
+  "documents",
+  "supports",
+  "web",
+  "activite",
+  "echanges",
+  "connexions",
+  "fin",
+] as const;
+type Onglet = (typeof ONGLETS)[number] | (typeof ONGLETS_V10)[number];
 
 const LIBELLE_ONGLET: Readonly<Record<Onglet, string>> = {
   dossier: "Dossier et pièces",
   contrat: "Contrat",
+  documents: "Documents",
+  supports: "Supports",
+  web: "Page web",
   activite: "Activité",
   echanges: "Échanges",
   connexions: "Connexions",
@@ -205,10 +230,16 @@ function ongletParDefaut(statut: string): Onglet {
   return statut === "signe" ? "activite" : "dossier";
 }
 
-function ongletDemande(demande: string | undefined): Onglet | null {
+function ongletDemande(demande: string | undefined, v10: boolean): Onglet | null {
   if (!demande) return null;
-  const d = ANCIENS_ONGLETS[demande] ?? demande;
-  return (ONGLETS as ReadonlyArray<string>).includes(d) ? (d as Onglet) : null;
+  // IMP-19 : sans l'ancien « Réseau », son adresse mène au dossier, où se trouve le parrainage.
+  const d = (v10 && demande === "reseau" ? "dossier" : ANCIENS_ONGLETS[demande]) ?? demande;
+  return (v10
+    ? (ONGLETS_V10 as ReadonlyArray<string>)
+    : (ONGLETS as ReadonlyArray<string>)
+  ).includes(d)
+    ? (d as Onglet)
+    : null;
 }
 
 /** L'unique action principale de l'en-tête : elle dépend de l'état et mène à l'onglet du geste. */
@@ -266,7 +297,9 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   const ficheHref = `${base}/${d.id}`;
   const baseEmails = `/fr/${adminPrefix}/emails-envoyes`;
   // Une ancienne adresse (`?onglet=resiliation`) est redirigée vers le nom d'aujourd'hui.
-  const demande = ongletDemande(ongletBrut);
+  // IMP-19 : l'interrupteur de la console V10 choisit entre les huit onglets et les sept d'aujourd'hui.
+  const v10 = consoleV10Active();
+  const demande = ongletDemande(ongletBrut, v10);
   if (ongletBrut && demande && ongletBrut !== demande) redirect(`${ficheHref}?onglet=${demande}`);
   // « Connexions » : données de connexion de la personne, réservées à `peutVoirConnexionsApporteur`.
   // Un rôle sans ce droit ne reçoit ni l'onglet ni sa lecture : `?onglet=connexions` retombe sur le défaut.
@@ -305,11 +338,18 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   const resumeCnx = voitConnexions ? await resumeConnexions(d.id) : null;
   const principale = actionPrincipale(d.statut, ficheHref);
   const nomComplet = `${d.prenom} ${d.nom}`.trim();
+  // IMP-24 : « En préavis » (11.1) dans l'en-tête et le bandeau « Fin du contrat ». Lecture seule.
+  const finEnCours =
+    d.statut === "signe" ? await lireResiliationEnCours(d.id).catch(() => null) : null;
+  const enPreavis = finEnCours?.preavis === true;
+  const statutAffiche = enPreavis
+    ? { libelle: LIBELLE_EN_PREAVIS, ton: "warning" as const }
+    : { libelle: LIBELLE_STATUT_APPORTEUR[d.statut], ton: TON_STATUT[d.statut] };
   // Console V10 (interrupteur éteint par défaut) : nouvel en-tête ; éteint, l'ancien, inchangé.
-  const enTeteV10 = consoleV10Active()
+  const enTeteV10 = v10
     ? await EnTeteFicheApporteur({
         fiche,
-        statut: { libelle: LIBELLE_STATUT_APPORTEUR[d.statut], ton: TON_STATUT[d.statut] },
+        statut: statutAffiche,
         retire: Boolean(retireAt),
         voitPii,
         lienPhoto: photo ? `${base}/${d.id}/pieces/${photo.id}` : null,
@@ -335,6 +375,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
         peutAgir,
         role: acces.role,
         lienDe,
+        parrainage: v10 ? { base, adminPrefix } : null,
       });
       break;
     case "contrat":
@@ -347,7 +388,24 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
         voitContratEtPieces,
         voitEmails,
         peutAgir,
+        v10,
       });
+      break;
+    case "documents":
+      contenu = await OngletDocuments({
+        fiche,
+        adminPrefix,
+        voitPii,
+        voitEmails,
+        role: acces.role,
+        peutAgir,
+      });
+      break;
+    case "supports":
+      contenu = <OngletSupports role={acces.role} adminPrefix={adminPrefix} apporteurId={d.id} />;
+      break;
+    case "web":
+      contenu = await OngletWeb({ fiche, adminPrefix, voitEmails, role: acces.role });
       break;
     case "activite":
       contenu = await OngletActivite({
@@ -357,9 +415,9 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
         voitPii,
         voitEmails,
         role: acces.role,
+        v10,
       });
-      if (consoleV10Active())
-        contenu = <OngletActiviteV10 fiche={fiche}>{contenu}</OngletActiviteV10>;
+      if (v10) contenu = <OngletActiviteV10 fiche={fiche}>{contenu}</OngletActiviteV10>;
       break;
     case "echanges":
       contenu = await OngletEchanges({
@@ -369,6 +427,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
         voitEmails,
         voitContratEtPieces,
         peutAgir,
+        v10,
       });
       break;
     case "connexions": {
@@ -401,6 +460,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
         nomComplet,
         messages: { retour, erreur, retrait, retraitErreur },
         ficheHref,
+        resiliationNotifiee: finEnCours,
       });
       break;
   }
@@ -410,6 +470,12 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
       <Link href={base} className="text-[length:var(--text-admin-sm)] underline">
         ← Apporteurs
       </Link>
+      {enPreavis && finEnCours ? (
+        <p role="status" data-bandeau-preavis className="admin-alert admin-alert-warning">
+          <strong>{phraseFinDeContrat(finEnCours.dernierJourCourt, true)}</strong>{" "}
+          {PHRASE_ESPACE_OUVERT}
+        </p>
+      ) : null}
       {enTeteV10 ?? (
         <div className="flex flex-col gap-[var(--space-admin-4)] sm:flex-row sm:items-start">
           {voitPii ? (
@@ -426,8 +492,8 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
               title={nomComplet || "Apporteur"}
               meta={
                 <span className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
-                  <AdminBadge plein tone={TON_STATUT[d.statut]}>
-                    {LIBELLE_STATUT_APPORTEUR[d.statut]}
+                  <AdminBadge plein tone={statutAffiche.ton}>
+                    {statutAffiche.libelle}
                   </AdminBadge>
                   {retireAt ? (
                     <AdminBadge plein tone="neutral">
@@ -465,11 +531,13 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
 
       <AdminFilterTabs
         current={onglet}
-        options={ONGLETS.filter((o) => o !== "connexions" || voitConnexions).map((o) => ({
-          value: o,
-          label: LIBELLE_ONGLET[o],
-          href: `${ficheHref}?onglet=${o}`,
-        }))}
+        options={(v10 ? ONGLETS_V10 : ONGLETS)
+          .filter((o) => o !== "connexions" || voitConnexions)
+          .map((o) => ({
+            value: o,
+            label: LIBELLE_ONGLET[o],
+            href: `${ficheHref}?onglet=${o}`,
+          }))}
       />
 
       {/* Le porteur du message de réussite vit ICI, hors des onglets : après la contresignature le
@@ -501,6 +569,7 @@ async function OngletDossier({
   peutAgir,
   role,
   lienDe,
+  parrainage,
 }: {
   fiche: Fiche;
   baseEmails: string;
@@ -510,6 +579,8 @@ async function OngletDossier({
   peutAgir: boolean;
   role: string | undefined;
   lienDe: (type: string, pieceId: string) => string | null;
+  /** IMP-19 (console V10) : la carte « Parrainage et note », ex-onglet « Réseau ». Null = absente. */
+  parrainage: { base: string; adminPrefix: string } | null;
 }) {
   const { dossier: d } = fiche;
   const aVerifier = d.statut === "a_verifier";
@@ -685,6 +756,14 @@ async function OngletDossier({
             {voitPii ? <HistoriquePieces pieces={historiquePieces} /> : null}
           </AdminCard>
         </div>
+
+        {parrainage ? (
+          <CarteParrainage
+            fiche={fiche}
+            base={parrainage.base}
+            adminPrefix={parrainage.adminPrefix}
+          />
+        ) : null}
       </div>
     </>
   );
@@ -700,6 +779,7 @@ async function OngletContrat({
   voitContratEtPieces,
   voitEmails,
   peutAgir,
+  v10,
 }: {
   fiche: Fiche;
   base: string;
@@ -709,6 +789,8 @@ async function OngletContrat({
   voitContratEtPieces: boolean;
   voitEmails: boolean;
   peutAgir: boolean;
+  /** IMP-19 : console V10 allumée — cumul de vigilance et solde négatif se lisent ici. */
+  v10: boolean;
 }) {
   const { dossier: d } = fiche;
   const jourParisAujourdhui = jourParis(new Date());
@@ -745,6 +827,7 @@ async function OngletContrat({
         ? "Contrat terminé : plus rien ne peut être envoyé depuis cette fiche."
         : null;
   const compteChangeable = Boolean(retireAt) || d.statut === "resilie";
+  const solde = v10 ? await lireSoldeNegatif(d.id) : null;
 
   return (
     <div className="grid gap-[var(--space-admin-4)] lg:grid-cols-2">
@@ -903,6 +986,8 @@ async function OngletContrat({
           </div>
         ) : null}
       </AdminCard>
+      {v10 ? <CumulVigilance v={fiche.vigilance} /> : null}
+      {solde ? <SoldeNegatifFiche s={solde} /> : null}
     </div>
   );
 }
@@ -915,6 +1000,7 @@ async function OngletActivite({
   voitPii,
   voitEmails,
   role,
+  v10,
 }: {
   fiche: Fiche;
   base: string;
@@ -922,6 +1008,8 @@ async function OngletActivite({
   voitPii: boolean;
   voitEmails: boolean;
   role: string | undefined;
+  /** IMP-19 : console V10 allumée — relevés, page web et e-mails envoyés ont quitté cet onglet. */
+  v10: boolean;
 }) {
   const { dossier: d } = fiche;
   // Règle de chaque présentation : la ligne de réservation fait foi (règle calculée à la
@@ -932,9 +1020,9 @@ async function OngletActivite({
   const [reservations, releves, pageEquipe, affectations, affectationAllumee] = await Promise.all([
     lireReservations(fiche.entreprises.map((e) => e.id)),
     // Relevés mensuels (lecture seule) : mêmes rôles que le dossier (montants par apporteur).
-    voitPii ? lireRelevesDeLApporteur(d.id) : Promise.resolve([]),
+    voitPii && !v10 ? lireRelevesDeLApporteur(d.id) : Promise.resolve([]),
     // Page « Équipe » : une panne de lecture ne casse pas la fiche (le bloc dit « aucune page »).
-    lirePageEquipeDeLApporteur(d.id).catch(() => null),
+    v10 ? Promise.resolve(null) : lirePageEquipeDeLApporteur(d.id).catch(() => null),
     lireAffectationsDe(d.id).catch(() => []),
     peutAffecter
       ? interrupteurEquipeActif(CLES_EQUIPE.affectationForcee).catch(() => false)
@@ -946,7 +1034,7 @@ async function OngletActivite({
       ? await lireFichesEquipeALier().catch(() => [])
       : [];
   // Section « E-mails envoyés » : administrateurs seulement ; une panne se dit, elle ne casse pas la fiche.
-  const emailsEnvoyes = voitEmails ? await lireEmailsEnvoyesDeLApporteur(d.id) : null;
+  const emailsEnvoyes = voitEmails && !v10 ? await lireEmailsEnvoyesDeLApporteur(d.id) : null;
   const totalVerse = fiche.commissions
     .filter((c) => c.statut === "versee")
     .reduce((s, c) => s + (c.montantCents ?? 0), 0);
@@ -1084,7 +1172,7 @@ async function OngletActivite({
         </AdminCard>
       </div>
 
-      {voitPii ? (
+      {voitPii && !v10 ? (
         <RelevesMensuels
           base={`/fr/${adminPrefix}`}
           releves={releves}
@@ -1123,6 +1211,7 @@ async function OngletEchanges({
   voitEmails,
   voitContratEtPieces,
   peutAgir,
+  v10,
 }: {
   fiche: Fiche;
   adminPrefix: string;
@@ -1132,6 +1221,8 @@ async function OngletEchanges({
   voitContratEtPieces: boolean;
   /** Droit de la route des documents envoyés (« contresigner »). */
   peutAgir: boolean;
+  /** IMP-19 : console V10 allumée — « Documents remis » est dans l'onglet Documents, « E-mails envoyés » ici. */
+  v10: boolean;
 }) {
   const { dossier: d } = fiche;
   // Messages reçus (e-mails + demandes d'aide) : contenu personnel, réservé aux rôles autorisés.
@@ -1150,9 +1241,12 @@ async function OngletEchanges({
     : { emails: [], tronque: false, adresses: [] as string[] };
 
   // « Documents remis » : même public que l'historique des e-mails (administrateurs).
-  const documentsRemis = voitEmails
-    ? await lireDocumentsRemisDeLApporteur(d.id)
-    : { documents: [], panne: false };
+  const documentsRemis =
+    voitEmails && !v10
+      ? await lireDocumentsRemisDeLApporteur(d.id)
+      : { documents: [], panne: false };
+  // IMP-19 : section « E-mails envoyés » (ex-Activité), administrateurs seulement, panne dite.
+  const emailsEnvoyes = voitEmails && v10 ? await lireEmailsEnvoyesDeLApporteur(d.id) : null;
 
   if (!messagesRecus && !voitEmails) return <ReserveAdmin quoi="Messages et e-mails" />;
   return (
@@ -1176,12 +1270,21 @@ async function OngletEchanges({
           peutOuvrirDocuments={peutAgir}
         />
       ) : null}
-      {voitEmails ? (
+      {voitEmails && !v10 ? (
         <DocumentsRemis
           documents={documentsRemis.documents}
           panne={documentsRemis.panne}
           peutOuvrir={peutAgir}
           baseDocuments={`/fr/${adminPrefix}/apporteurs/documents`}
+        />
+      ) : null}
+      {emailsEnvoyes ? (
+        <EmailsEnvoyesApporteur
+          emails={emailsEnvoyes.emails}
+          tronque={emailsEnvoyes.tronque}
+          panne={emailsEnvoyes.panne}
+          apporteurId={d.id}
+          base={`/fr/${adminPrefix}`}
         />
       ) : null}
     </div>
@@ -1239,6 +1342,157 @@ async function OngletReseau({
   );
 }
 
+// ───────────────────────── Onglet « Documents » (IMP-19) ─────────────────────────
+// Relevés mensuels et documents remis : les deux blocs existants, réunis. Mêmes droits qu'avant.
+async function OngletDocuments({
+  fiche,
+  adminPrefix,
+  voitPii,
+  voitEmails,
+  role,
+  peutAgir,
+}: {
+  fiche: Fiche;
+  adminPrefix: string;
+  voitPii: boolean;
+  voitEmails: boolean;
+  role: string | undefined;
+  peutAgir: boolean;
+}) {
+  const { dossier: d } = fiche;
+  const [releves, documentsRemis] = await Promise.all([
+    // Relevés mensuels (lecture seule) : mêmes rôles que le dossier (montants par apporteur).
+    voitPii ? lireRelevesDeLApporteur(d.id) : Promise.resolve([]),
+    // « Documents remis » : même public que l'historique des e-mails (administrateurs).
+    voitEmails ? lireDocumentsRemisDeLApporteur(d.id) : Promise.resolve(null),
+  ]);
+  if (!voitPii && !voitEmails) return <ReserveAdmin quoi="Documents" />;
+  return (
+    <div className="flex flex-col gap-[var(--space-admin-5)]">
+      {voitPii ? (
+        <RelevesMensuels
+          base={`/fr/${adminPrefix}`}
+          releves={releves}
+          peutVoirPdf={peutEngager(role, "facturer")}
+          peutRectifier={peutEngager(role, "facturer")}
+        />
+      ) : null}
+      {documentsRemis ? (
+        <DocumentsRemis
+          documents={documentsRemis.documents}
+          panne={documentsRemis.panne}
+          peutOuvrir={peutAgir}
+          baseDocuments={`/fr/${adminPrefix}/apporteurs/documents`}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+// ───────────────────────── Onglet « Supports » (IMP-19) ─────────────────────────
+// Aucun nouveau comportement : les supports de l'apporteur se voient dans son espace, par le lien
+// « Voir son espace » existant (même garde `peutEmprunterEspace`, rien ne se modifie d'ici).
+function OngletSupports({
+  role,
+  adminPrefix,
+  apporteurId,
+}: {
+  role: string | undefined;
+  adminPrefix: string;
+  apporteurId: string;
+}) {
+  if (!peutVoirEspaceApporteur(role)) return <ReserveAdmin quoi="Supports" />;
+  return (
+    <AdminCard as="section">
+      <h2 className="mb-[var(--space-admin-2)] font-semibold">Supports</h2>
+      <p className="mb-[var(--space-admin-3)] text-[color:var(--color-admin-fg-muted)]">
+        Carte de visite, fiches, bannières et photos de profil se voient dans son espace, tels que
+        la personne les voit.
+      </p>
+      <LienVoirEspace role={role} adminPrefix={adminPrefix} apporteurId={apporteurId} />
+    </AdminCard>
+  );
+}
+
+// ───────────────────────── Onglet « Page web » (IMP-19) ─────────────────────────
+async function OngletWeb({
+  fiche,
+  adminPrefix,
+  voitEmails,
+  role,
+}: {
+  fiche: Fiche;
+  adminPrefix: string;
+  voitEmails: boolean;
+  role: string | undefined;
+}) {
+  const { dossier: d } = fiche;
+  // Page « Équipe » : une panne de lecture ne casse pas la fiche (le bloc dit « aucune page »).
+  const pageEquipe = await lirePageEquipeDeLApporteur(d.id).catch(() => null);
+  // Fiches à relier : seulement pour les administrateurs, et seulement tant que le dossier n'a pas de fiche.
+  const candidats =
+    voitEmails && pageEquipe?.etat === "aucune"
+      ? await lireFichesEquipeALier().catch(() => [])
+      : [];
+  if (!pageEquipe) return null;
+  return (
+    <BlocPageEquipe
+      page={pageEquipe}
+      base={`/fr/${adminPrefix}`}
+      peutOuvrir={voitEmails}
+      peutPhoto={peutVoirPhotoApporteur(role)}
+      apporteurId={d.id}
+      candidats={candidats}
+    />
+  );
+}
+
+// ───────────────────────── Carte « Parrainage et note » (ex-onglet « Réseau ») ─────────────────────────
+function CarteParrainage({
+  fiche,
+  base,
+  adminPrefix,
+}: {
+  fiche: Fiche;
+  base: string;
+  adminPrefix: string;
+}) {
+  return (
+    <AdminCard as="section">
+      <h2 className="mb-[var(--space-admin-2)] font-semibold">Parrainage et note</h2>
+      {fiche.filleuls.length > 0 ? (
+        <p className="mb-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
+          Filleuls :{" "}
+          {fiche.filleuls.map((f, i) => (
+            <span key={f.id}>
+              {i > 0 ? ", " : ""}
+              <Link href={`${base}/${f.id}`} className="underline">
+                {f.nom}
+              </Link>
+            </span>
+          ))}
+        </p>
+      ) : null}
+      {fiche.submissionId ? (
+        <p className="mb-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
+          <Link
+            href={`/fr/${adminPrefix}/contacts/messages/${fiche.submissionId}`}
+            className="underline"
+          >
+            Voir la fiche contact
+          </Link>
+        </p>
+      ) : null}
+      <ParrainEtNote
+        apporteurId={fiche.dossier.id}
+        parrainId={fiche.parrainId}
+        parrainsPossibles={fiche.parrainsPossibles}
+        note={fiche.noteInterne}
+      />
+    </AdminCard>
+  );
+}
+
 // ───────────────────────── Onglet « Fin de contrat » (zone sensible) ─────────────────────────
 async function OngletFin({
   fiche,
@@ -1246,6 +1500,7 @@ async function OngletFin({
   nomComplet,
   messages,
   ficheHref,
+  resiliationNotifiee,
 }: {
   fiche: Fiche;
   retireAt: Date | null;
@@ -1257,13 +1512,12 @@ async function OngletFin({
     retraitErreur?: string | undefined;
   };
   ficheHref: string;
+  /** Lue une seule fois par la page (finEnCours) : non nulle seulement si le dossier est signé. */
+  resiliationNotifiee: Awaited<ReturnType<typeof lireResiliationEnCours>>;
 }) {
   const { dossier: d } = fiche;
   // Retirer / supprimer (2026-10-07) : l'état se relit ici, les contrôles se refont au serveur.
-  const [etatSuppr, resiliationNotifiee] = await Promise.all([
-    etatSuppression(d.id),
-    lireResiliationEnCours(d.id),
-  ]);
+  const etatSuppr = await etatSuppression(d.id);
   const refusSuppr = etatSuppr ? refusSuppression(etatSuppr) : "Dossier introuvable.";
   const { retour, erreur, retrait, retraitErreur } = messages;
   return (

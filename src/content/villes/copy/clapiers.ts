@@ -43,7 +43,7 @@ export const CLAPIERS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Clapiers ?",
-      a: "Oui, Axion-IA.com intervient à Clapiers (34830) et dans les communes voisines de Montpellier Méditerranée Métropole : Castelnau-le-Lez, Jacou, Prades-le-Lez, Montferrier-sur-Lez, Assas et Teyran. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Clapiers (34830) et dans les communes voisines de Montpellier Méditerranée Métropole : Castelnau-le-Lez, Jacou, Prades-le-Lez, Montferrier-sur-Lez, Assas et Teyran. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels sont les tarifs Axion-IA.com à Clapiers ?",
@@ -63,7 +63,7 @@ export const CLAPIERS_COPY: VilleCopy = {
     },
     {
       q: "Vous déplacez-vous sur site à Clapiers ?",
-      a: "Oui. Nous intervenons partout en France, sur place ou à distance. Pour les missions courtes ou les comités de pilotage, la visio reste possible.",
+      a: "Oui. Nous intervenons partout en France, dans vos locaux. Pour les missions courtes ou les comités de pilotage, la visio reste possible.",
     },
   ],
   // EN mirror FR (Will rule 2026-05-22 : NE JAMAIS traduire EN pour villes).

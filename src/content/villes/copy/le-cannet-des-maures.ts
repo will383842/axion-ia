@@ -65,7 +65,7 @@ export const LE_CANNET_DES_MAURES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission au Cannet-des-Maures ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place au Cannet-des-Maures, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place au Cannet-des-Maures, comme partout en France.",
     },
   ],
 };

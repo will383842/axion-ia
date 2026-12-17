@@ -232,7 +232,7 @@ export const VILLEPINTE_COPY: VilleCopy = {
     },
     {
       q: "Sous quels délais Axion-IA.com intervient-il à Villepinte ?",
-      a: "Nous nous déplaçons à Villepinte sous 5 jours ouvrés, y compris pendant les salons du Parc des Expositions. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous nous déplaçons à Villepinte sous 5 jours ouvrés, y compris pendant les salons du Parc des Expositions. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Axion-IA.com couvre-t-il les communes autour de Villepinte ?",

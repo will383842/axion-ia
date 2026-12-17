@@ -241,7 +241,7 @@ export const SCHILTIGHEIM_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous dans les communes proches de Schiltigheim ?",
-      a: "Oui, nous intervenons à Strasbourg, Bischheim, Hœnheim, Niederhausbergen, Mittelhausbergen, Oberhausbergen et Souffelweyersheim, toutes limitrophes de Schiltigheim. Plus largement, nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, nous intervenons à Strasbourg, Bischheim, Hœnheim, Niederhausbergen, Mittelhausbergen, Oberhausbergen et Souffelweyersheim, toutes limitrophes de Schiltigheim. Plus largement, nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Axion-IA.com garantit-il la conformité RGPD à Schiltigheim ?",

@@ -8,7 +8,15 @@
 import { ALERTE_NON_RECONTACTE_MINUTES_OUVREES } from "@/lib/equipe/fenetre-rappel";
 import { minutesOuvreesEntre } from "@/lib/heures-ouvrees";
 
-export type MotifReprise = "echeance" | "will" | "sans_fenetre" | "email_non_remis";
+export type MotifReprise =
+  | "echeance"
+  | "will"
+  | "sans_fenetre"
+  | "email_non_remis"
+  // Régime garde (lot L3) : heure limite passée sans clic, absence annoncée, fausse déclaration.
+  | "garde_echue"
+  | "indisponible"
+  | "fausse_declaration";
 
 export interface LigneRappel {
   informe: string;

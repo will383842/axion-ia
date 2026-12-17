@@ -49,7 +49,7 @@ export const NEMOURS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Nemours et dans le sud Seine-et-Marne ?",
-      a: "Oui, Axion-IA.com intervient a Nemours et dans tout le sud de la Seine-et-Marne. Nous intervenons sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Nemours et dans tout le sud de la Seine-et-Marne. Nous intervenons dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles du secteur de Nemours ?",

@@ -49,7 +49,7 @@ export const BASSENS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Bassens et sur la rive droite ?",
-      a: "Oui, Axion-IA.com intervient à Bassens et sur toute la rive droite bordelaise (Carbon-Blanc, Lormont, Cenon, Floirac). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Bassens et sur toute la rive droite bordelaise (Carbon-Blanc, Lormont, Cenon, Floirac). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Bassens  ?",
@@ -65,7 +65,7 @@ export const BASSENS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Bassens ?",
-      a: "Nos consultants interviennent dans vos locaux à Bassens ou en visio. Nous intervenons partout en France, sur place ou à distance. Livrables documentés.",
+      a: "Nos consultants interviennent dans vos locaux à Bassens ou en visio. Nous intervenons partout en France, dans vos locaux. Livrables documentés.",
     },
   ],
 };

@@ -235,7 +235,7 @@ const VILLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Villenave-d'Ornon ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Villenave-d'Ornon, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Villenave-d'Ornon, comme partout en France.",
     },
     {
       q: "Quels secteurs locaux Axion-IA.com accompagne-t-il à Villenave-d'Ornon ?",

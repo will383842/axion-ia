@@ -49,7 +49,7 @@ export const BANNALEC_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Bannalec et Est Cornouaille ?",
-      a: "Oui, Axion-IA.com intervient à Bannalec et tout l'Est Cornouaille (Quimperlé, Rosporden, Scaër, Mellac, Moëlan-sur-Mer). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Bannalec et tout l'Est Cornouaille (Quimperlé, Rosporden, Scaër, Mellac, Moëlan-sur-Mer). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les éleveurs avicoles du Finistère ?",
@@ -65,7 +65,7 @@ export const BANNALEC_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Bannalec ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Bannalec, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Bannalec, comme partout en France.",
     },
   ],
 };

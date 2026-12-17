@@ -49,7 +49,7 @@ export const LANGON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Langon et dans le sud-Gironde ?",
-      a: "Oui, Axion-IA.com intervient à Langon et dans tout le sud-Gironde (Sauternes, Bazas, La Réole, Cadillac). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Langon et dans tout le sud-Gironde (Sauternes, Bazas, La Réole, Cadillac). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Langon  ?",

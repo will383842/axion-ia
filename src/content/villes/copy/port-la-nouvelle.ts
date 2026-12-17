@@ -49,7 +49,7 @@ export const PORT_LA_NOUVELLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Port-la-Nouvelle et sur le littoral audois ?",
-      a: "Oui, Axion-IA.com intervient à Port-la-Nouvelle et sur tout le littoral audois (Sigean, Gruissan, Leucate, La Palme). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Port-la-Nouvelle et sur tout le littoral audois (Sigean, Gruissan, Leucate, La Palme). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les entreprises du port de commerce ?",

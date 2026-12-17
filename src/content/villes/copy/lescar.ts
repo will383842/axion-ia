@@ -65,7 +65,7 @@ export const LESCAR_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Lescar ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans vos locaux, magasin ou bureaux.",
+      a: "Nous intervenons partout en France. Mission sur site dans vos locaux, magasin ou bureaux.",
     },
   ],
 };

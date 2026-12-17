@@ -65,7 +65,7 @@ export const VALREAS_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une intervention à Valréas ?",
-      a: "Nous intervenons partout en France, sur place ou à distance, dans vos locaux malgré l'enclavement géographique.",
+      a: "Nous intervenons partout en France, dans vos locaux malgré l'enclavement géographique.",
     },
   ],
 };

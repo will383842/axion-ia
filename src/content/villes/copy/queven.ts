@@ -49,7 +49,7 @@ export const QUEVEN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Quéven et dans l'agglomération de Lorient ?",
-      a: "Oui, Axion-IA.com intervient à Quéven et dans toute l'agglomération lorientaise (Lorient, Lanester, Hennebont, Ploemeur, Larmor-Plage, Guidel). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Quéven et dans toute l'agglomération lorientaise (Lorient, Lanester, Hennebont, Ploemeur, Larmor-Plage, Guidel). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les PME technologiques de Quéven ?",

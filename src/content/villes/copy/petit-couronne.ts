@@ -49,7 +49,7 @@ export const PETIT_COURONNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Petit-Couronne et dans la boucle de Seine ?",
-      a: "Oui, Axion-IA.com intervient a Petit-Couronne et dans toute la boucle de Seine (Grand-Couronne, Rouen sud, Elbeuf). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Petit-Couronne et dans toute la boucle de Seine (Grand-Couronne, Rouen sud, Elbeuf). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les sous-traitants industriels de Petit-Couronne ?",

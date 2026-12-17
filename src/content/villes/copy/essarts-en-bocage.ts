@@ -65,7 +65,7 @@ export const ESSARTS_EN_BOCAGE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Essarts-en-Bocage ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans vos locaux professionnels, atelier ou exploitation.",
+      a: "Nous intervenons partout en France. Déplacement sur site dans vos locaux professionnels, atelier ou exploitation.",
     },
   ],
 };

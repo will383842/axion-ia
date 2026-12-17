@@ -49,7 +49,7 @@ export const NOTRE_DAME_DE_BONDEVILLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Notre-Dame-de-Bondeville ?",
-      a: "Oui, Axion-IA.com intervient a Notre-Dame-de-Bondeville et dans toute la metropole rouennaise (Rouen, Maromme, Deville-les-Rouen, Canteleu). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Notre-Dame-de-Bondeville et dans toute la metropole rouennaise (Rouen, Maromme, Deville-les-Rouen, Canteleu). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les commercants de Notre-Dame-de-Bondeville ?",

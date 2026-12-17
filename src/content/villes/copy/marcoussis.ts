@@ -49,7 +49,7 @@ export const MARCOUSSIS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Marcoussis et dans le Hurepoix ?",
-      a: "Oui, Axion-IA.com intervient à Marcoussis et tout le Hurepoix (Linas, Montlhéry, Nozay, Les Ulis, Arpajon). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Marcoussis et tout le Hurepoix (Linas, Montlhéry, Nozay, Les Ulis, Arpajon). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les TPE et artisans de Marcoussis ?",
@@ -65,7 +65,7 @@ export const MARCOUSSIS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Marcoussis ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Marcoussis, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Marcoussis, comme partout en France.",
     },
   ],
 };

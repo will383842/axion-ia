@@ -49,7 +49,7 @@ export const VENDARGUES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Vendargues ?",
-      a: "Oui, Axion-IA.com intervient à Vendargues et dans tout l'est Montpellier (Le Crès, Castries, Baillargues, Jacou). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Vendargues et dans tout l'est Montpellier (Le Crès, Castries, Baillargues, Jacou). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Proposez-vous des audits IA pour la distribution et le commerce ?",

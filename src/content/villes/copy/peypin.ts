@@ -51,7 +51,7 @@ export const PEYPIN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Peypin et dans le bassin minier reconverti ?",
-      a: "Oui, Axion-IA.com intervient à Peypin et dans toutes les communes du pays minier reconverti : Auriol, La Bouilladisse, La Destrousse, Saint-Savournin, Cadolive. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Peypin et dans toutes les communes du pays minier reconverti : Auriol, La Bouilladisse, La Destrousse, Saint-Savournin, Cadolive. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les artisans BTP rénovation énergétique ?",
@@ -67,7 +67,7 @@ export const PEYPIN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention à Peypin ?",
-      a: "Nous intervenons partout en France, sur place ou à distance : sur chantier ou en atelier dans vos locaux. Possibilité de regrouper plusieurs artisans du bassin (Auriol, La Bouilladisse) sur une même session.",
+      a: "Nous intervenons partout en France, dans vos locaux : sur chantier ou en atelier. Possibilité de regrouper plusieurs artisans du bassin (Auriol, La Bouilladisse) sur une même session.",
     },
   ],
 };

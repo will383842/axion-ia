@@ -49,7 +49,7 @@ export const SCIONZIER_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Scionzier et dans la vallée de l'Arve ?",
-      a: "Oui, Axion-IA.com intervient à Scionzier et dans toute la vallée de l'Arve (Cluses, Bonneville, Marnaz, Thyez, Magland). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Scionzier et dans toute la vallée de l'Arve (Cluses, Bonneville, Marnaz, Thyez, Magland). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les entreprises de décolletage à Scionzier ?",

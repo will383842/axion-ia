@@ -230,7 +230,7 @@ export const LOOS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Loos ?",
-      a: "Oui, Axion-IA.com intervient à Loos et dans toute la Métropole Européenne de Lille. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Loos et dans toute la Métropole Européenne de Lille. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Combien coûte un audit IA à Loos ?",
@@ -246,7 +246,7 @@ export const LOOS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Loos ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Périmètre, planning et tarifs sont fixés en amont, sans surprise.",
+      a: "Nous intervenons partout en France, dans vos locaux. Périmètre, planning et tarifs sont fixés en amont, sans surprise.",
     },
     {
       q: "Comment garantissez-vous la conformité RGPD ?",

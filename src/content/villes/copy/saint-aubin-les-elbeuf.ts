@@ -49,7 +49,7 @@ export const SAINT_AUBIN_LES_ELBEUF_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Saint-Aubin-les-Elbeuf et dans l'agglo d'Elbeuf ?",
-      a: "Oui, Axion-IA.com intervient a Saint-Aubin-les-Elbeuf et dans toute l'agglo d'Elbeuf (Elbeuf, Caudebec-les-Elbeuf, Saint-Pierre-les-Elbeuf). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Saint-Aubin-les-Elbeuf et dans toute l'agglo d'Elbeuf (Elbeuf, Caudebec-les-Elbeuf, Saint-Pierre-les-Elbeuf). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les commercants de Saint-Aubin-les-Elbeuf ?",

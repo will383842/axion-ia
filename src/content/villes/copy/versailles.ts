@@ -230,7 +230,7 @@ export const VERSAILLES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Versailles et dans les Yvelines ?",
-      a: "Oui, Axion-IA.com accompagne les TPE et PME de Versailles et du secteur de Saint-Quentin-en-Yvelines. Nous intervenons partout en France, sur place ou à distance, selon vos besoins.",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME de Versailles et du secteur de Saint-Quentin-en-Yvelines. Nous intervenons partout en France, dans vos locaux, selon vos besoins.",
     },
     {
       q: "Travaillez-vous avec l'hôtellerie et le tourisme de prestige versaillais ?",
@@ -246,7 +246,7 @@ export const VERSAILLES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Versailles ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Versailles, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Versailles, comme partout en France.",
     },
   ],
 };
