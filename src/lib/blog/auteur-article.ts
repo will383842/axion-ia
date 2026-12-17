@@ -37,3 +37,19 @@ export function auteurArticleJsonLd(locale: "fr" | "en" = "fr"): Record<string, 
     sameAs: [...FOUNDER.profilsSociaux],
   };
 }
+
+/**
+ * Auteur tel que la page le rend, lu sur le nœud JSON-LD réellement émis (jamais recopié) :
+ * c'est ce que le critère B14 de la porte qualité juge. La signature ne change pas.
+ */
+export function auteurAffichePourPorte(locale: "fr" | "en" = "fr"): {
+  nom: string;
+  type: "Person" | "Organization";
+  reel: boolean;
+  url: string;
+} {
+  const n = auteurArticleJsonLd(locale) as { "@type": string; name: string; url: string };
+  const type = n["@type"] === "Person" ? "Person" : "Organization";
+  // Réel : l'identité vient du SSOT du fondateur, avec une fiche publique consultable.
+  return { nom: n.name, type, reel: n.name === FOUNDER.fullName && n.url.length > 0, url: n.url };
+}

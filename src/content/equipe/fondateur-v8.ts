@@ -82,7 +82,7 @@ export function faqFondateurV8({
     {
       id: "partout-en-france",
       question: "Intervenez-vous partout en France ?",
-      reponse: "Oui, outre-mer compris. Les données sont hébergées dans l’Union européenne.",
+      reponse: "Oui, partout en France. Les données sont hébergées dans l’Union européenne.",
     },
     ...(financementPublic
       ? [

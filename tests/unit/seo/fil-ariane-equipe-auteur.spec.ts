@@ -15,8 +15,8 @@ describe("/equipe/[slug] — fil d'Ariane des 4 branches", () => {
   // `<Breadcrumbs>` dans un commentaire n'est pas suivi d'un espace puis d'un attribut.
   const blocs = [...PAGE.matchAll(/<Breadcrumbs(?:\s[\s\S]*?)?\/>/g)].map((m) => m[0]);
 
-  it("la page rend trois fils, le quatrième est dans le héros du collaborateur", () => {
-    expect(blocs).toHaveLength(3);
+  it("la page rend quatre fils (dont la page provisoire), le cinquième est dans le héros du collaborateur", () => {
+    expect(blocs).toHaveLength(4);
     expect(PAGE).toMatch(/<ProfilCollaborateur\s+filAriane\b/);
   });
 

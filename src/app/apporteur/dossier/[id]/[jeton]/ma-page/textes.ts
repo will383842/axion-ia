@@ -5,6 +5,7 @@ export const TEXTES_PAGE = {
     "Présentez-vous en quelques lignes : votre page apparaît dans l'équipe de notre site, rubrique « Apporteurs d'affaires ». Seul votre prénom y figure, jamais votre nom de famille. Vous la relisez avec nous avant sa mise en ligne.",
   accueilLigne: "Votre page dans l'équipe du site : photo, prénom et quelques lignes sur vous.",
   accueilBouton: "Ma page web →",
+  accueilRetrait: "Retirer ma page du site",
   ribTitre: "Votre compte bancaire",
   ribOk: (masque: string) => `Votre RIB est bien enregistré (${masque}). Rien à faire ici.`,
   ribOkSansMasque: "Votre RIB est bien enregistré. Rien à faire ici.",

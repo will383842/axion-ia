@@ -25,6 +25,7 @@
 // Structure depuis `core` (~578 ms) et data économique depuis son propre module
 // (~1,25 s) : ce fichier a besoin des deux, mais JAMAIS du contenu éditorial —
 // inutile de payer les 29 Mo de `copy/` que traîne le barrel `@/content/villes`.
+import { seulementSiSourceReelle } from "@/server/content-gen/villes/stats-fiables";
 import { getVilleCore, VILLES_CORE } from "@/content/villes/core";
 import { getVilleEconomicData } from "@/content/villes/economic-data";
 import type { EconomicDataDimension } from "@/content/villes/economic-data/types";
@@ -199,7 +200,8 @@ export async function computeCityCoverage(slug: PilotCitySlug): Promise<CityCove
 
   // ── Dimension 2 : économie ────────────────────────────────────────────
   const sectorsScore = scoreSourcedList(eco?.topSectorsNaf, 3);
-  const hasStats = Boolean(eco?.statsInsee);
+  const statsReelles = seulementSiSourceReelle(eco?.statsInsee);
+  const hasStats = Boolean(statsReelles);
   const economieCriteria: ReadonlyArray<Criterion> = [
     {
       id: "top_sectors_naf",
@@ -217,8 +219,8 @@ export async function computeCityCoverage(slug: PilotCitySlug): Promise<CityCove
       label: "Stats INSEE détaillées (établissements, créations)",
       status: hasStats ? "green" : "red",
       sourced: hasStats,
-      ...(hasStats && eco?.statsInsee?.etablissementsActifs
-        ? { detail: `${eco.statsInsee.etablissementsActifs.toLocaleString("fr-FR")} étab.` }
+      ...(statsReelles?.etablissementsActifs
+        ? { detail: `${statsReelles.etablissementsActifs.toLocaleString("fr-FR")} étab.` }
         : {}),
     },
   ];

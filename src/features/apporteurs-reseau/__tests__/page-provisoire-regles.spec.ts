@@ -120,7 +120,16 @@ describe("gabaritProvisoire", () => {
   const dep = { prenom: "Camille", ville: "Annecy", codeDepartement: "74", afficherVille: false };
   it("département par défaut : la ville n'apparaît pas (D3)", () => {
     const g = gabaritProvisoire(dep, { signeAt });
-    expect(g.titre).toBe("Camille, à Haute-Savoie · Axion-IA.com");
+    // D5 : jamais « à Haute-Savoie » : la préposition et l'article du département.
+    expect(g.titre).toBe("Camille, dans la Haute-Savoie · Axion-IA.com");
+    expect(g.h1).toBe("Camille, dans la Haute-Savoie");
+    expect(g.description).toMatch(/^Camille, dans la Haute-Savoie, a rejoint/);
+    expect(gabaritProvisoire({ ...dep, codeDepartement: "69" }, { signeAt }).h1).toBe(
+      "Camille, dans le Rhône",
+    );
+    expect(gabaritProvisoire({ ...dep, codeDepartement: "75" }, { signeAt }).h1).toBe(
+      "Camille, à Paris",
+    );
     expect(JSON.stringify(g)).not.toContain("Annecy");
     expect(lieuAffiche(dep)).toBe("Haute-Savoie");
   });

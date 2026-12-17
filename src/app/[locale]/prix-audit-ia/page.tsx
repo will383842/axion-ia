@@ -1,7 +1,7 @@
-// « Combien coûte un audit IA pour une TPE ou une PME ? » (lot GEO V2-28) : page statique, serveur
+// « Combien coûte un audit IA pour une entreprise ? » (lot GEO V2-28) : page statique, serveur
 // seulement (aucun composant client, aucune base). Tout le texte vient de `contenu.ts` ; le seul
 // montant est le prix de la Journée IA, lu dans `pricing.ts` via `remplacerJetons()`. Aucun
-// paiement ni réservation en ligne : le bouton mène au Diagnostic IA (même lien que le reste du
+// paiement ni réservation en ligne : le bouton mène à l'échange (même lien que le reste du
 // site). La langue anglaise est désactivée : toute autre locale part vers /fr.
 
 import type { Metadata } from "next";

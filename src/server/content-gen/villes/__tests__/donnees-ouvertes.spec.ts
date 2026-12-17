@@ -274,7 +274,8 @@ describe("contenuDepuisEntree avec données ouvertes", () => {
     });
     expect(contenu.blocsFaits.map((bloc) => bloc.id)).toEqual([
       "secteurs-dominants",
-      "stats-insee",
+      // Plus de bloc « stats-insee » : sans aucun chiffre (ici ni établissements ni créations),
+      // il n'y a rien à afficher — on n'écrit pas « n/d ».
       "population-epci",
       "etablissements-actifs",
       "secteurs-par-section",
