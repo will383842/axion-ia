@@ -1,10 +1,10 @@
-// La page d'acceptation de l'avenant 2.8 dans l'espace apporteur (lot S2, PR 2512).
+// La page d'acceptation de l'avenant dans l'espace apporteur (lot S2, PR 2512).
 //
 // `/apporteur/dossier/<apporteurId>/<jeton>/avenant` : même garde de jeton que l'espace.
 //   · lien faux, révoqué, dossier inconnu, retiré, résilié ou non « signé » → 404 neutre ;
 //   · aucun avenant « propose » (ou un avenant retiré) → 404 neutre ;
 //   · avenant « propose » → l'avenant personnalisé (version signée, date, empreinte SHA-256),
-//     le tableau des changements, le texte 2.8 complet (`ContratLisible`), les 2 cases de
+//     le tableau des changements, le texte complet de la version cible (`ContratLisible`), les 2 cases de
 //     l'article 7 et les deux boutons ;
 //   · déjà répondu (accepte, enregistre, decline) → l'état, sans formulaire.
 //
@@ -27,6 +27,10 @@ import {
 import { Coquille, EcranEtat } from "../Coquille";
 import { ContratLisible } from "../ContratLisible";
 import { TEXTES } from "../textes";
+import {
+  resumeCeQuiChange,
+  VERSIONS_TEXTE_COMPLET_AFFICHABLE,
+} from "@/features/apporteurs-reseau/avenant/resume-changements";
 import { AcceptationAvenant } from "./AcceptationAvenant";
 
 export const dynamic = "force-dynamic";
@@ -43,13 +47,15 @@ interface PageProps {
 
 const AVENANT = {
   titre: "Une mise à jour de votre contrat vous est proposée",
-  ligne:
-    "Vous avez signé la version actuelle ; nous vous proposons la version 2.8. Vous pouvez l'accepter, ou garder votre version actuelle : cela n'a aucune conséquence.",
+  ligne: (v: string) =>
+    `Vous avez signé la version actuelle ; nous vous proposons la version ${v}. Vous pouvez l'accepter, ou garder votre version actuelle : cela n'a aucune conséquence.`,
+  ceQuiChange: "Ce qui change",
+  resumeNote: "En cas de différence avec ce résumé, le texte complet ci-dessous s'applique.",
   versionActuelle: "Votre version actuelle",
   proposeeLe: "Proposée le",
   empreinte: "Empreinte SHA-256 du texte de l'avenant",
   changements: "Les changements",
-  contrat28: "Le contrat version 2.8 (texte complet)",
+  contratComplet: (v: string) => `Le contrat version ${v} (texte complet)`,
 } as const;
 
 export default async function AvenantPage({ params }: PageProps) {
@@ -90,7 +96,7 @@ export default async function AvenantPage({ params }: PageProps) {
     const enregistre = avenant.enregistreAt !== null;
     const ligne = avenant.enregistreAt
       ? `Elle prend effet le ${dateFrancaise(avenant.enregistreAt)}.`
-      : "Merci. La version 2.8 de votre contrat s'appliquera à partir de la date d'effet qu'Axion-IA.com vous indiquera par e-mail.";
+      : `Merci. La version ${avenant.versionCible} de votre contrat s'appliquera à partir de la date d'effet qu'Axion-IA.com vous indiquera par e-mail.`;
     return (
       <Coquille titre={titre}>
         <EcranEtat
@@ -105,8 +111,25 @@ export default async function AvenantPage({ params }: PageProps) {
     );
   }
 
-  // Avenant « propose » : l'avenant personnalisé, les changements, le texte 2.8, les cases.
-  const texteContrat = texteDuContrat(valeursDuContrat(dossier, new Date()), "2.8");
+  // Avenant « propose » : l'avenant personnalisé, les changements, le texte de la version cible, les cases.
+  // Le texte complet de la version de l'avenant (P0-9), jamais celui d'une autre : sans gabarit fidèle, on le tait.
+  const texteContrat = VERSIONS_TEXTE_COMPLET_AFFICHABLE.includes(avenant.versionCible)
+    ? texteDuContrat(valeursDuContrat(dossier, new Date()), avenant.versionCible)
+    : null;
+  // Sans texte complet affichable, rien ne s'accepte : l'article 5 exige la lecture du texte intégral.
+  if (texteContrat === null) {
+    return (
+      <Coquille titre={titre}>
+        <EcranEtat
+          pastilleTexte="Bientôt disponible"
+          titre="Cette mise à jour n'est pas encore prête à être lue"
+          ligne="Rien à faire de votre côté : votre contrat actuel continue de s'appliquer. Nous vous écrirons quand le texte complet pourra être lu et accepté."
+        />
+      </Coquille>
+    );
+  }
+  const resume = resumeCeQuiChange(avenant.versionCible);
+  const titreContrat = AVENANT.contratComplet(avenant.versionCible);
   const empreinteLue = empreinte(avenant.texteAvenant);
 
   return (
@@ -118,7 +141,9 @@ export default async function AvenantPage({ params }: PageProps) {
         >
           {AVENANT.titre}
         </h1>
-        <p className="text-fg-soft mt-2 text-[16px] leading-relaxed">{AVENANT.ligne}</p>
+        <p className="text-fg-soft mt-2 text-[16px] leading-relaxed">
+          {AVENANT.ligne(avenant.versionCible)}
+        </p>
 
         <dl className="bg-paper border-border mt-5 grid gap-2 rounded-2xl border p-4 text-[15px]">
           <div className="flex flex-wrap gap-x-2">
@@ -138,6 +163,20 @@ export default async function AvenantPage({ params }: PageProps) {
         </dl>
       </section>
 
+      {resume ? (
+        <section aria-labelledby="avenant-resume" className="mt-6">
+          <h2 id="avenant-resume" className="font-serif text-[22px] font-medium">
+            {AVENANT.ceQuiChange}
+          </h2>
+          <ul className="bg-paper border-border mt-3 list-disc space-y-2 rounded-2xl border p-4 pl-8 text-[18px] leading-snug font-semibold">
+            {resume.map((l) => (
+              <li key={l}>{l}</li>
+            ))}
+          </ul>
+          <p className="text-fg-soft mt-2 text-[15px]">{AVENANT.resumeNote}</p>
+        </section>
+      ) : null}
+
       <section aria-labelledby="avenant-changements" className="mt-6">
         <h2 id="avenant-changements" className="font-serif text-[22px] font-medium">
           {AVENANT.changements}
@@ -147,22 +186,29 @@ export default async function AvenantPage({ params }: PageProps) {
         </div>
       </section>
 
-      <section aria-labelledby="avenant-contrat-28" className="mt-6">
-        <h2 id="avenant-contrat-28" className="font-serif text-[22px] font-medium">
-          {AVENANT.contrat28}
-        </h2>
-        <div
-          tabIndex={0}
-          role="region"
-          aria-label={AVENANT.contrat28}
-          className="bg-paper border-border focus-visible:outline-terracotta mt-3 max-h-[55vh] overflow-y-auto rounded-2xl border p-4 focus-visible:outline-2"
-        >
-          <ContratLisible texte={texteContrat} />
-        </div>
-      </section>
+      {texteContrat !== null ? (
+        <section aria-labelledby="avenant-contrat-complet" className="mt-6">
+          <h2 id="avenant-contrat-complet" className="font-serif text-[22px] font-medium">
+            {titreContrat}
+          </h2>
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label={titreContrat}
+            className="bg-paper border-border focus-visible:outline-terracotta mt-3 max-h-[55vh] overflow-y-auto rounded-2xl border p-4 focus-visible:outline-2"
+          >
+            <ContratLisible texte={texteContrat} />
+          </div>
+        </section>
+      ) : null}
 
       <div className="mt-6">
-        <AcceptationAvenant id={dossier.id} jeton={jeton} empreinteLue={empreinteLue} />
+        <AcceptationAvenant
+          id={dossier.id}
+          jeton={jeton}
+          empreinteLue={empreinteLue}
+          version={avenant.versionCible}
+        />
       </div>
     </Coquille>
   );
