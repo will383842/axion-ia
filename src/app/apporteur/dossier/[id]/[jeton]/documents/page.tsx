@@ -40,10 +40,13 @@ export const metadata: Metadata = {
 
 interface PageProps {
   params: Promise<{ id: string; jeton: string }>;
+  searchParams?: Promise<{ email?: string | string[] }>;
 }
 
-export default async function MesDocumentsPage({ params }: PageProps) {
+export default async function MesDocumentsPage({ params, searchParams }: PageProps) {
   const { id, jeton } = await params;
+  const brut = (await searchParams)?.email;
+  const codeEmail = typeof brut === "string" ? brut.slice(0, 20) : undefined;
   const dossier =
     id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierOuAccueil(id, jeton);
   const etat = dossier && !dossier.restreint ? etatDeLaPage(dossier.statut) : "neutre";
@@ -70,6 +73,7 @@ export default async function MesDocumentsPage({ params }: PageProps) {
         statut: dossier.statut,
         aContratSigne: dossier.aContratSigne,
         pieces: dossier.pieces,
+        ...(codeEmail !== undefined ? { codeEmail } : {}),
       })
     : await VueDocuments({
         ctx,
