@@ -23,6 +23,11 @@ export interface ContenuExistant {
   readonly titre: string;
   readonly slug: string;
   readonly source: "publie" | "en_file";
+  /**
+   * Nature de la page quand ce n'est pas un article du blog (FAQ, terme du glossaire, guide) :
+   * ne change que la phrase du détail ; le code reste `doublon_publie`.
+   */
+  readonly genre?: "faq" | "glossaire" | "guide";
 }
 
 export interface SujetATester {
@@ -118,7 +123,16 @@ export function detecterDoublonSujet(
   for (const e of corpus) {
     const code = e.source === "publie" ? "doublon_publie" : "doublon_en_file";
     const nom = e.slug ? `« ${e.titre} » (${e.slug})` : `« ${e.titre} »`;
-    const lieu = e.source === "publie" ? "article publié" : "contenu déjà en file";
+    const lieu =
+      e.source !== "publie"
+        ? "contenu déjà en file"
+        : e.genre === "faq"
+          ? "question de la FAQ publiée"
+          : e.genre === "glossaire"
+            ? "terme du glossaire publié"
+            : e.genre === "guide"
+              ? "guide publié"
+              : "article publié";
 
     const sim = levenshteinSimilarity(sujet.titre, e.titre);
     if (sim >= SEUIL_TITRE_PROCHE || normaliserSujet(e.titre) === titreNorm) {

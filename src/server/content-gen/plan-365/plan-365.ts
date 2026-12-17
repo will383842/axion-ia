@@ -198,6 +198,13 @@ export function tacheDuSujet(s: SujetPlan365): string | null {
   return null;
 }
 
+/** Page publiée qui n'est pas un article du blog : FAQ, terme du glossaire, guide. */
+export interface AutrePagePubliee {
+  readonly titre: string;
+  readonly slug: string;
+  readonly genre: "faq" | "glossaire" | "guide";
+}
+
 export function preControleSujet(
   s: SujetPlan365,
   publies: ReadonlyArray<{ readonly titre: string; readonly slug: string }>,
@@ -205,6 +212,12 @@ export function preControleSujet(
     readonly financementPublicAutorise: boolean;
     /** Contenus déjà en file (jobs non publiés) : un sujet ne double pas ce qui va sortir. */
     readonly enFile?: ReadonlyArray<{ readonly titre: string; readonly slug: string }>;
+    /**
+     * Autres pages publiées du site (questions de la FAQ, termes du glossaire, guides) : un sujet
+     * ne double pas une page qui répond déjà. Même code de refus que pour un article publié
+     * (`doublon_publie`), contrôle gratuit, avant tout appel payant.
+     */
+    readonly autresPages?: ReadonlyArray<AutrePagePubliee>;
   },
 ): RefusPreControle | null {
   // 1. Règles de marque. `sans_lien_ia` est ignoré : filtre écrit pour le vivier automatique
@@ -235,6 +248,12 @@ export function preControleSujet(
       titre: p.titre,
       slug: p.slug,
       source: "en_file" as const,
+    })),
+    ...(opts.autresPages ?? []).map((p) => ({
+      titre: p.titre,
+      slug: p.slug,
+      source: "publie" as const,
+      genre: p.genre,
     })),
   ];
   const doublon = detecterDoublonSujet({ titre: s.question, motCle: s.motCle }, corpus);
@@ -293,6 +312,8 @@ export interface PortsPlan365 {
   /** Prend UNE des places du jour (compteur atomique, au plus `maxParJour`). */
   readonly prendreVerrouJour: (jour: string, maxParJour: number) => Promise<boolean>;
   readonly articlesPublies: () => Promise<ReadonlyArray<{ titre: string; slug: string }>>;
+  /** FAQ publiée, glossaire, guides (facultatif : absent = comparaison aux seuls articles). */
+  readonly autresPages?: () => Promise<ReadonlyArray<AutrePagePubliee>>;
   /** Contenus en file (jobs en attente, en cours ou en relecture, tous sujets confondus). */
   readonly contenusEnFile?: () => Promise<ReadonlyArray<{ titre: string; slug: string }>>;
   readonly ecarter: (s: SujetPlan365, refus: RefusPreControle) => Promise<void>;
@@ -423,6 +444,7 @@ async function tickInterne(
   // avoir pris le jour (D2), rien n'est enfilé.
   const publies = await ports.articlesPublies();
   const enFile = ports.contenusEnFile ? await ports.contenusEnFile() : [];
+  const autresPages = ports.autresPages ? await ports.autresPages() : [];
 
   const jour = jourParis(maintenant);
   if (!(await ports.prendreVerrouJour(jour, parJour))) {
@@ -444,6 +466,7 @@ async function tickInterne(
       const refus = preControleSujet(s, publies, {
         financementPublicAutorise: false,
         enFile,
+        autresPages,
       });
       if (refus) {
         await ports.ecarter(s, refus);

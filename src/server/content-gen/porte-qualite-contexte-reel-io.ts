@@ -11,7 +11,7 @@ import { buildVoyageEmbeddingText } from "./dedup/texte-a-vectoriser";
 import { texteDe, nettoyer } from "./porte-qualite/html";
 import { contenuDepuisSortie } from "./porte-qualite/observation";
 import { vecteursDeLaFile } from "./vecteurs-file";
-import { cosinus } from "./porte-qualite/semantique";
+import { cosinus, voisinsLesPlusProches } from "./porte-qualite/semantique";
 import { chargerCarteRequetes } from "./strategie/carte-requetes-source";
 import { completerContexteReel, type PortsContexteReel } from "./porte-qualite/contexte-reel";
 import {
@@ -88,7 +88,54 @@ async function voisinsReels(
     etat: "publie" as const,
     cosinus: Number(l.similarity),
   }));
-  return [...publies, ...(await voisinsEnFile(jobId, vecteur))];
+  return [...publies, ...(await voisinsFaq(vecteur)), ...(await voisinsEnFile(jobId, vecteur))];
+}
+
+/** Questions de la FAQ publiée comparées au maximum (les plus récentes d'abord). */
+export const FAQ_MAX = 1000;
+
+/**
+ * Voisins = questions de la FAQ PUBLIÉE (leur vecteur n'est pas en base : colonne absente, pas de
+ * migration). Texte = question + réponse, vectorisé PAR LOTS avec le cache par empreinte de
+ * `vecteursDeLaFile` : une question inchangée n'est jamais renvoyée à Voyage tant que le processus
+ * vit. Un lot en échec ou un vecteur manquant LÈVE (la source devient « indisponible »), jamais un
+ * « ok » calculé sur une partie de la FAQ.
+ */
+async function voisinsFaq(
+  vecteur: ReadonlyArray<number>,
+): Promise<ReadonlyArray<VoisinSemantique>> {
+  const lignes = await prisma.fAQ.findMany({
+    where: { status: "published" },
+    select: { id: true, slug: true, questionFr: true, answerFr: true },
+    orderBy: { updatedAt: "desc" },
+    take: FAQ_MAX + 1,
+  });
+  if (lignes.length > FAQ_MAX) {
+    lignes.length = FAQ_MAX;
+    console.warn(JSON.stringify({ event: "porte_qualite.faq_doublon_saturee", borne: FAQ_MAX }));
+  }
+  if (lignes.length === 0) return [];
+  const vecteurs = await vecteursDeLaFile(
+    lignes.map((l) =>
+      buildVoyageEmbeddingText({
+        title: l.questionFr,
+        metaDescription: null,
+        bodyText: texteDe(nettoyer(l.answerFr)),
+      }),
+    ),
+  );
+  // Les plus proches seulement (comme les articles) ; un vecteur illisible reste en tête (NaN).
+  return voisinsLesPlusProches(
+    vecteur,
+    lignes.map((l, i) => ({
+      id: l.id,
+      type: "faq",
+      url: `/faq/${l.slug}`,
+      etat: "publie" as const,
+      embedding: vecteurs[i]!,
+    })),
+    VOISINS_RETENUS,
+  );
 }
 
 const STATUTS_EN_FILE = [

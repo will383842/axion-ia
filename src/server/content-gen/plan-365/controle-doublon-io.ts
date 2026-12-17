@@ -1,7 +1,7 @@
 /**
  * Contrôle anti-doublon d'un sujet du plan (plan 365 + liste prioritaire 2027) — lectures Prisma.
  * Appelé trois fois, avec les MÊMES règles (`quality/garde-doublon-sujet`) :
- *  1. au choix du sujet (`tickPlan365`, via `articlesPublies` + `contenusEnFile`) ;
+ *  1. au choix du sujet (`tickPlan365`, via `articlesPublies` + `autresPages` + `contenusEnFile`) ;
  *  2. juste avant la rédaction payante (`content-gen-worker`) ;
  *  3. juste avant la publication d'un nouvel article (`content-publish-worker`).
  * Aucune migration. Un doublon est ÉCARTÉ (job `cancelled`, motif `plan365_doublon_*`, jamais
@@ -10,6 +10,9 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { TERMES_GLOSSAIRE } from "@/content/glossaire-reference";
+import { NOM_GUIDE, textesPageGuide } from "@/content/guide-ia-page";
+import type { AutrePagePubliee } from "./plan-365";
 import { relectureExigeeParOrigine } from "../quality/relecture-obligatoire";
 import { titleOfPayload } from "../quality/dedup-guard";
 import {
@@ -69,6 +72,35 @@ export async function lireArticlesPublies(): Promise<
 }
 
 /**
+ * Pages publiées qui ne sont pas des articles du blog : questions de la FAQ publiée (base),
+ * termes du glossaire et titres des guides (dans le code, donc sans lecture). Une lecture de la
+ * FAQ qui échoue LÈVE : l'appelant décide (échec ouvert à l'enfilement, jamais un « aucun
+ * doublon » silencieux dans un contrôle qui se dit complet).
+ * Les termes et guides sont comparés par leur titre seul (slug vide) : un slug d'un mot
+ * (« rag ») ferait refuser tout sujet qui contient ce mot.
+ */
+export async function lireAutresPages(): Promise<ReadonlyArray<AutrePagePubliee>> {
+  const faq = await prisma.fAQ.findMany({
+    where: { status: "published" },
+    select: { questionFr: true, slug: true },
+  });
+  return [
+    ...faq.map((f) => ({ titre: f.questionFr, slug: f.slug, genre: "faq" as const })),
+    ...TERMES_GLOSSAIRE.map((t) => ({ titre: t.term, slug: "", genre: "glossaire" as const })),
+    ...titresDesGuides().map((titre) => ({ titre, slug: "", genre: "guide" as const })),
+  ];
+}
+
+/**
+ * Titres des guides : le nom du guide et le titre de sa page. Les guides piliers du blog sont des
+ * articles publiés, déjà comparés par `lireArticlesPublies`.
+ */
+export function titresDesGuides(): ReadonlyArray<string> {
+  const titres = [NOM_GUIDE.fr, textesPageGuide("fr").meta.title];
+  return [...new Set(titres.map((t) => t.trim()).filter((t) => t.length > 0))];
+}
+
+/**
  * Premier doublon d'un titre contre tous les contenus publiés et en file, ou `null`.
  * `null` aussi quand la lecture échoue (échec ouvert, voir l'en-tête).
  */
@@ -79,12 +111,23 @@ export async function chercherDoublonSujet(args: {
   readonly jobCreeLe: Date;
 }): Promise<DoublonDetecte | null> {
   try {
-    const [publies, enFile] = await Promise.all([
+    const [publies, enFile, autres] = await Promise.all([
       lireArticlesPublies(),
       lireContenusEnFile({ exclureJobId: args.jobId, creesAvant: args.jobCreeLe }),
+      // FAQ illisible : on garde le contrôle des articles et de la file (échec ouvert, journalisé).
+      lireAutresPages().catch((e: unknown) => {
+        console.warn(
+          JSON.stringify({
+            event: "plan365.doublon_autres_pages_illisibles",
+            erreur: e instanceof Error ? e.message : String(e),
+          }),
+        );
+        return [] as ReadonlyArray<AutrePagePubliee>;
+      }),
     ]);
     const corpus: ContenuExistant[] = [
       ...publies.map((p) => ({ ...p, source: "publie" as const })),
+      ...autres.map((p) => ({ ...p, source: "publie" as const })),
       ...enFile.map((p) => ({ ...p, source: "en_file" as const })),
     ];
     return detecterDoublonSujet(

@@ -396,6 +396,41 @@ describe("preControleSujet", () => {
       )?.code,
     ).toBe("doublon_publie");
   });
+  it("un titre identique à une question de la FAQ publiée est refusé (doublon_publie)", () => {
+    const s = sujet(1, "2026-12-01");
+    const r = preControleSujet(s, [], {
+      ...opts,
+      autresPages: [{ titre: s.question, slug: "faq-former-equipe", genre: "faq" }],
+    });
+    expect(r?.code).toBe("doublon_publie");
+    expect(r?.detail).toContain("FAQ");
+  });
+  it("un titre identique à un terme du glossaire ou à un guide est refusé", () => {
+    const g = sujet(2, "2026-12-02", { question: "Qu'est-ce que le RAG ?", motCle: "rag" });
+    expect(
+      preControleSujet(g, [], {
+        ...opts,
+        autresPages: [{ titre: "Qu'est-ce que le RAG ?", slug: "", genre: "glossaire" }],
+      })?.code,
+    ).toBe("doublon_publie");
+    const u = sujet(3, "2026-12-03", { question: "Guide IA entreprise", motCle: "guide ia" });
+    expect(
+      preControleSujet(u, [], {
+        ...opts,
+        autresPages: [{ titre: "Guide IA entreprise", slug: "", genre: "guide" }],
+      })?.code,
+    ).toBe("doublon_publie");
+  });
+  it("sans autresPages, ou avec des pages sans rapport : le sujet passe", () => {
+    const s = sujet(1, "2026-12-01");
+    expect(preControleSujet(s, [], opts)).toBeNull();
+    expect(
+      preControleSujet(s, [], {
+        ...opts,
+        autresPages: [{ titre: "Tarifs des formations", slug: "tarifs", genre: "faq" }],
+      }),
+    ).toBeNull();
+  });
   it("un sujet sain passe", () => {
     expect(
       preControleSujet(sujet(1, "2026-12-01"), [{ titre: "Rien à voir", slug: "rien" }], opts),
