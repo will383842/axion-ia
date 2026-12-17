@@ -36,6 +36,7 @@ import {
 } from "@/server/content-gen/plan-365/publication-auto";
 import { doubleConditionArticleVerifiee } from "@/server/content-gen/quality/double-condition-article";
 import { appliquerPointFinalPorte } from "@/server/content-gen/porte-qualite-point-final-io";
+import { appliquerSeoAvantPublication } from "@/server/content-gen/quality/seo-avant-publication-io";
 import { appliquerFaitsAvantPublication } from "@/server/content-gen/quality/faits-avant-publication-io";
 import {
   chercherDoublonSujet,
@@ -810,6 +811,25 @@ async function executePublishPipeline(
       contentType: cgJob.contentType,
       output,
       inputPayload: cgJob.inputPayload,
+      reviewNotes: review.reviewNotes,
+    }))
+  ) {
+    return;
+  }
+  // SEO avant mise en ligne (audit § 6, P5) : métas, H1/Markdown dans le corps, H2, mot-clé. Bloquant
+  // sans drapeau ; ni article déjà inséré ni approbation humaine (`reviewedBy`).
+  if (
+    !existingArticle &&
+    !review.reviewedBy &&
+    (await appliquerSeoAvantPublication({
+      cgJobId: cgJob.id,
+      reviewQueueId,
+      contentType: cgJob.contentType,
+      title,
+      metaTitle,
+      metaDescription,
+      bodyHtml: typeof output.bodyHtml === "string" ? output.bodyHtml : "",
+      motCle: motCleMetas,
       reviewNotes: review.reviewNotes,
     }))
   ) {
@@ -1719,17 +1739,25 @@ async function executePublishPipeline(
     // Catégorisation 2026-06-16 — persiste les tags générés par le LLM
     // (upsert ArticleTag par slug puis liens article↔tag). Fail-soft.
     if (generatedTags.length > 0) {
-      const tagIds: string[] = [];
+      // Course entre deux jobs qui créent la même étiquette : un `upsert` concurrent
+      // lève P2002 et ANNULE la transaction entière. `createMany skipDuplicates`
+      // (ON CONFLICT DO NOTHING) puis relecture par slug : jamais d'erreur d'unicité.
+      const parSlug = new Map<string, string>();
       for (const name of generatedTags) {
         const tagSlug = slugify(name);
-        if (!tagSlug) continue;
-        const tag = await tx.articleTag.upsert({
-          where: { slug: tagSlug },
-          update: {},
-          create: { slug: tagSlug, nameFr: name, nameEn: name },
+        if (tagSlug && !parSlug.has(tagSlug)) parSlug.set(tagSlug, name);
+      }
+      let tagIds: string[] = [];
+      if (parSlug.size > 0) {
+        await tx.articleTag.createMany({
+          data: [...parSlug].map(([slug, name]) => ({ slug, nameFr: name, nameEn: name })),
+          skipDuplicates: true,
+        });
+        const tags = await tx.articleTag.findMany({
+          where: { slug: { in: [...parSlug.keys()] } },
           select: { id: true },
         });
-        tagIds.push(tag.id);
+        tagIds = tags.map((t) => t.id);
       }
       if (tagIds.length > 0) {
         await tx.articleTagOnArticle.createMany({

@@ -12,7 +12,7 @@ const SOLDE = new Date("2026-11-02T10:00:00Z");
 
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: unknown) => v }));
 vi.mock("../paiement-integral", () => ({
-  paiementIntegralLe: vi.fn(async () => SOLDE),
+  paiementsIntegrauxParFacture: vi.fn(async (ids: string[]) => new Map(ids.map((i) => [i, SOLDE]))),
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -54,12 +54,14 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 import { lireCommissions } from "../commissions";
-import { paiementIntegralLe } from "../paiement-integral";
+import { paiementsIntegrauxParFacture } from "../paiement-integral";
 
 describe("console des commissions : échéance depuis le paiement intégral", () => {
-  it("une ligne facturée porte la date de `paiementIntegralLe`, pas le paidAt de sa facture", async () => {
+  it("une ligne facturée porte la date de `paiementsIntegrauxParFacture`, pas le paidAt de sa facture", async () => {
     const [c] = await lireCommissions("due");
-    expect(paiementIntegralLe).toHaveBeenCalledWith(["F1"]);
+    // IMP-20b : une seule lecture pour toute la page (plus une requête par ligne).
+    expect(paiementsIntegrauxParFacture).toHaveBeenCalledTimes(1);
+    expect(paiementsIntegrauxParFacture).toHaveBeenCalledWith(["F1"]);
     expect(c!.paiementIntegralAt).toEqual(SOLDE);
   });
 

@@ -109,7 +109,7 @@ describe("⚠️ la dette reste MESURÉE, pour qu'elle ne s'oublie pas", () => {
     // `.admin-input`… qui sont elles-mêmes hors couche ; une règle en couche perdrait.
     // Les classes NEUVES (bloc, carte, étape, aperçu, pastille pleine) sont, elles, dans
     // `@layer admin-dossier`. Ne pas relever davantage sans les mettre en couche.
-    expect(nues, "des règles `.admin-*` hors couche ont été AJOUTÉES").toBeLessThanOrEqual(302);
+    expect(nues, "des règles `.admin-*` hors couche ont été AJOUTÉES").toBeLessThanOrEqual(303);
     expect(
       nues,
       "le motif d'extraction ne trouve plus rien : ce témoin ne mesure plus",

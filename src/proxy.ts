@@ -694,6 +694,10 @@ export const config = {
     // nulle part. Le motif `guide-reseau(?:/|$)` couvre la page elle-même (`/guide-reseau?j=…`, sans
     // barre) ET ses sous-chemins (`/guide-reseau/envoyer`), mais PAS un voisin (`/guide-reseaux`).
     // En-têtes posés par `next.config.ts`.
+    // `refonte/` exclu (refonte 2027) : feuilles de style STATIQUES `public/refonte/*.css` (nav, socle, pages),
+    // liées en `/refonte/...`. Le motif d'extension ne couvre pas `.css` ; sans l'exclusion, la règle 0bis les
+    // 301 vers `/fr/refonte/...` qui rend du HTML (type MIME refusé) : la page s'affiche SANS CSS.
+    // `refonte/` avec la barre : `/refonte-x` reste filtré.
     // `document/` exclu (ADR 0063, 2026-10-01) : lien public d'une page envoyée
     // au client (`src/app/document/[id]/[jeton]/route.ts`), route racine hors
     // `[locale]`. Sans l'exclusion, la règle 0bis la 301 vers `/fr/document/…`
@@ -707,7 +711,7 @@ export const config = {
     // `formateur/dossier/` exclu (lot L5, formateurs indépendants) : même raison, même
     // en-têtes (`next.config.ts`). `/fr/formateurs` et `/fr/espace-formateur/…` restent
     // couverts (le motif exige `formateur/dossier/` en tête).
-    "/((?!api/|widget/|qr/|c(?:/|$)|rdv(?:/|$)|videos/|medias/|questionnaire/|guide-reseau(?:/|$)|document/|apporteur/dossier/|formateur/dossier/|maintenance|_next/static|_next/image|favicon\\.ico|sitemap|opengraph-image|twitter-image|manifest\\.webmanifest|\\.well-known/|^icon$|^apple-icon$|(?!(?:fr|en)/).*\\.txt$|(?!(?:fr|en|tour-france-ia)/).*\\.(?:png|jpg|jpeg|svg|webp|avif|ico|woff2|woff|pdf|html|vcf)$).*)",
+    "/((?!api/|refonte/|widget/|qr/|c(?:/|$)|rdv(?:/|$)|videos/|medias/|questionnaire/|guide-reseau(?:/|$)|document/|apporteur/dossier/|formateur/dossier/|maintenance|_next/static|_next/image|favicon\\.ico|sitemap|opengraph-image|twitter-image|manifest\\.webmanifest|\\.well-known/|^icon$|^apple-icon$|(?!(?:fr|en)/).*\\.txt$|(?!(?:fr|en|tour-france-ia)/).*\\.(?:png|jpg|jpeg|svg|webp|avif|ico|woff2|woff|pdf|html|vcf)$).*)",
     // « Voir en tant que » (B1, 2026-12-11) : SEULE partie de `apporteur/dossier/` que le proxy
     // voit, pour attester la méthode HTTP (branche de tête de `proxy`, qui rend la main aussitôt).
     // Le lien personnel d'un apporteur reste exclu par le motif ci-dessus.

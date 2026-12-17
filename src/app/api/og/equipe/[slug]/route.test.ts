@@ -109,9 +109,11 @@ describe("GET /api/og/equipe/[slug]", { timeout: 30_000 }, () => {
     expect(r.status).toBe(200);
   });
 
-  it("logo rectangle couleur, jamais le carré ; aucun mot interdit", () => {
+  it("logo rectangle officiel (version sombre), jamais le rond ni l'ancien SVG ; aucun mot interdit", () => {
     const source = lireSource("route.tsx");
-    expect(source).toContain("axion-ia-logo-vectoriel-couleur.svg");
+    expect(source).toContain('chargerLogo("sombre")');
+    expect(source).not.toContain("axion-ia-logo-vectoriel");
+    expect(source).not.toContain("logo-axion-ia.png");
     expect(source).not.toContain("lireVariantePublique");
     expect(source).not.toMatch(/icone-carre|logo-icon/);
     for (const f of ["route.tsx", "mise-en-page.ts", "portrait-voute.ts"]) {

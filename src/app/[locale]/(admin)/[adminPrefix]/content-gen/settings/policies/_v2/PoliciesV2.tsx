@@ -2,6 +2,7 @@
 //
 // Policies settings V2 — AdminPageShell + AdminPageHeader + AdminCard.
 
+import { lireChampNumerique } from "@/server/content-gen/shared/champ-numerique-reglage";
 import { FormulaireAction } from "@/components/admin/content-gen/FormulaireAction";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
 import {
@@ -55,15 +56,36 @@ function nombreOuNull(brut: FormDataEntryValue | null): number | null {
 export function PoliciesV2({ cfg, volume, adminPrefix }: Props): React.ReactElement {
   async function save(formData: FormData) {
     "use server";
+    const champs = [
+      ["rssAutoPublishMinScore", "Score minimal RSS", 0, 100, false],
+      ["plagiarismJaccardInternal", "Jaccard plagiat interne", 0, 1, false],
+      ["plagiarismJaccardRss", "Jaccard plagiat RSS", 0, 1, false],
+      ["tier3RetentionDays", "Rétention tier-3 (jours)", 1, 730, true],
+      ["factoryAutoPromoteTier1MinScore", "Score de promotion tier-1", 0, 100, true],
+      ["rssMaxPerDay", "RSS max par jour", 0, 200, true],
+      ["rssMaxAgeDays", "RSS âge max (jours)", 1, 30, true],
+    ] as const;
+    const valeurs: Record<string, number> = {};
+    for (const [nom, libelle, min, max, entier] of champs) {
+      const r = lireChampNumerique(formData.get(nom), {
+        libelle,
+        min,
+        max,
+        entier,
+        actuelle: cfg[nom],
+      });
+      if (!r.ok) return { ok: false as const, message: r.message };
+      valeurs[nom] = r.valeur;
+    }
     return updatePolicies({
-      rssAutoPublishMinScore: Number(formData.get("rssAutoPublishMinScore") ?? 0),
-      plagiarismJaccardInternal: Number(formData.get("plagiarismJaccardInternal") ?? 0),
-      plagiarismJaccardRss: Number(formData.get("plagiarismJaccardRss") ?? 0),
-      tier3RetentionDays: Number(formData.get("tier3RetentionDays") ?? 0),
+      rssAutoPublishMinScore: valeurs.rssAutoPublishMinScore!,
+      plagiarismJaccardInternal: valeurs.plagiarismJaccardInternal!,
+      plagiarismJaccardRss: valeurs.plagiarismJaccardRss!,
+      tier3RetentionDays: valeurs.tier3RetentionDays!,
       factoryAutoPublishAllBlogTypes: formData.get("factoryAutoPublishAllBlogTypes") === "on",
-      factoryAutoPromoteTier1MinScore: Number(formData.get("factoryAutoPromoteTier1MinScore") ?? 0),
-      rssMaxPerDay: Number(formData.get("rssMaxPerDay") ?? 20),
-      rssMaxAgeDays: Number(formData.get("rssMaxAgeDays") ?? 3),
+      factoryAutoPromoteTier1MinScore: valeurs.factoryAutoPromoteTier1MinScore!,
+      rssMaxPerDay: valeurs.rssMaxPerDay!,
+      rssMaxAgeDays: valeurs.rssMaxAgeDays!,
       newsAutoPublish: formData.get("newsAutoPublish") === "on",
       publicationSansRelectureAutorisee: formData.get("publicationSansRelectureAutorisee") === "on",
     });
@@ -260,7 +282,6 @@ export function PoliciesV2({ cfg, volume, adminPrefix }: Props): React.ReactElem
                 max="100"
                 defaultValue={cfg.rssAutoPublishMinScore}
                 className="admin-input"
-                required
               />
             </div>
             <div className="admin-field">
@@ -276,7 +297,6 @@ export function PoliciesV2({ cfg, volume, adminPrefix }: Props): React.ReactElem
                 max="1"
                 defaultValue={cfg.plagiarismJaccardInternal}
                 className="admin-input"
-                required
               />
             </div>
             <div className="admin-field">
@@ -292,7 +312,6 @@ export function PoliciesV2({ cfg, volume, adminPrefix }: Props): React.ReactElem
                 max="1"
                 defaultValue={cfg.plagiarismJaccardRss}
                 className="admin-input"
-                required
               />
             </div>
             <div className="admin-field">
@@ -307,7 +326,6 @@ export function PoliciesV2({ cfg, volume, adminPrefix }: Props): React.ReactElem
                 max="730"
                 defaultValue={cfg.tier3RetentionDays}
                 className="admin-input"
-                required
               />
             </div>
           </div>

@@ -8,7 +8,6 @@
 import type { Metadata } from "next";
 
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
-import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { kitDe, lirePersonneKit } from "@/features/apporteurs-reseau/supports/reseaux";
 import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
 
@@ -21,6 +20,7 @@ import { Coquille, EcranEtat } from "../../Coquille";
 import { EspaceCadre } from "../../EspaceCadre";
 import { VueKitReseaux } from "../../_vues/VueKitReseaux";
 import { KIT_RESEAUX } from "@/features/apporteurs-reseau/supports/kit-reseaux-textes";
+import { casReserveSupports } from "../../_vues/cas-reserve-supports";
 import { SUPPORTS_RESERVE } from "../../_vues/textes-supports";
 
 export const dynamic = "force-dynamic";
@@ -38,18 +38,15 @@ interface PageProps {
 
 export default async function KitReseauxPage({ params, searchParams }: PageProps) {
   const { id, jeton } = await params;
-  const dossier =
-    !kitReseauxActif() || id.toLowerCase() === ID_DOSSIER_EXEMPLE
-      ? null
-      : await lireDossierOuAccueil(id, jeton);
-  if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") {
+  const active = kitReseauxActif();
+  const exemple = id.toLowerCase() === ID_DOSSIER_EXEMPLE;
+  const dossier = !active || exemple ? null : await lireDossierOuAccueil(id, jeton);
+  const cas = casReserveSupports({ active, exemple, dossier });
+  if (!dossier || cas) {
+    const r = SUPPORTS_RESERVE[cas ?? "lien"];
     return (
       <Coquille>
-        <EcranEtat
-          pastilleTexte="Réservé"
-          titre={SUPPORTS_RESERVE.titre}
-          ligne={SUPPORTS_RESERVE.texte}
-        />
+        <EcranEtat pastilleTexte={r.pastille} titre={r.titre} ligne={r.texte} />
       </Coquille>
     );
   }
