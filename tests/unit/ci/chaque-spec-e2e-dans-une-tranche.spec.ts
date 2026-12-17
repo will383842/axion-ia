@@ -4,7 +4,7 @@
  * applique les filtres du workflow à chaque fichier de `tests/e2e/` et exige UNE tranche, ni zéro
  * ni deux. Elle vérifie aussi que le verdict exigé attend la preuve de chacune des tranches.
  */
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { codeYaml, corpsDuJob } from "./lire-un-workflow";
@@ -13,10 +13,15 @@ const CI = codeYaml(".github/workflows/ci.yml").replace(/\r/g, "");
 const GATE_B = corpsDuJob(CI, "gate-b") ?? "";
 const VERDICT = corpsDuJob(CI, "gate-b-verdict") ?? "";
 
-// Prettier garde les apostrophes aux filtres à `\.`, et met des guillemets aux autres.
-const TRANCHES = [...GATE_B.matchAll(/^ {10}- \{ tranche: (\d+), filtre: (["'])(.+)\2 \}$/gm)].map(
-  (m) => ({ tranche: Number(m[1]), filtre: m[3]! }),
-);
+// La matrice vit dans `scripts/ci/gate-b-matrice.json` (lue par le job `portee`). `complet` = les six
+// tranches, partition des specs ; `pages` = sous-ensemble joué sur une PR « pages seulement ».
+const MATRICE = JSON.parse(
+  readFileSync(path.join(process.cwd(), "scripts/ci/gate-b-matrice.json"), "utf8"),
+) as {
+  complet: { tranche: number; total: number; filtre: string }[];
+  pages: { tranche: number; total: number; filtre: string }[];
+};
+const TRANCHES = MATRICE.complet;
 const NUMEROS = TRANCHES.map((t) => t.tranche);
 
 /** Chemins tels que Playwright les voit sur le runner : absolus, avec des `/`. */
@@ -37,9 +42,12 @@ const jouesEnGateB = (spec: string) => !/\/(pages-collaborateurs|e2e\/formateurs
 describe("Gate B : la suite E2E est partagée entre les tranches sans trou ni doublon", () => {
   it("lit six tranches numérotées de 1 à 6, sans autre entrée dans la matrice", () => {
     expect(NUMEROS).toEqual([1, 2, 3, 4, 5, 6]);
-    expect(GATE_B.match(/^ {10}- \{/gm)).toHaveLength(TRANCHES.length);
+    expect(TRANCHES.every((t) => t.total === 6)).toBe(true);
+    expect(GATE_B).toContain("include: ${{ fromJSON(needs.portee.outputs.matrice) }}");
     expect(GATE_B).not.toMatch(/^ {8}(exclude|tranche|shard):/m);
-    expect(GATE_B).toMatch(/^ {4}name: Gate B · tranche \$\{\{ matrix\.tranche \}\}\/6$/m);
+    expect(GATE_B).toMatch(
+      /^ {4}name: Gate B · tranche \$\{\{ matrix\.tranche \}\} \(\$\{\{ matrix\.total \}\} en tout\)$/m,
+    );
   });
 
   it("chaque spec appartient à EXACTEMENT une tranche", () => {
@@ -59,6 +67,23 @@ describe("Gate B : la suite E2E est partagée entre les tranches sans trou ni do
     }
   });
 
+  it("le mode « pages » ne joue QUE des tranches du jeu complet (ou la tranche 7 : refonte, a11y, smoke, i18n)", () => {
+    expect(MATRICE.pages.map((t) => t.tranche)).toEqual([2, 7]);
+    for (const t of MATRICE.pages) {
+      expect(t.total).toBe(MATRICE.pages.length);
+      if (t.tranche !== 7) {
+        expect(TRANCHES.find((c) => c.tranche === t.tranche)?.filtre).toBe(t.filtre);
+      }
+    }
+    // Le tranche 7 ne prend que des specs de la liste blanche des pages, jamais du serveur/DB métier.
+    const sept = MATRICE.pages.find((t) => t.tranche === 7)!;
+    const joues = SPECS.filter((s) => new RegExp(sept.filtre, "i").test(s));
+    expect(joues.length).toBeGreaterThan(0);
+    for (const s of joues) {
+      expect(s).toMatch(/\/tests\/e2e\/(refonte\/|a11y\.spec|smoke\.spec|i18n\.spec)/);
+    }
+  });
+
   it("`qualiopi/public-routes` a sa tranche à lui seul", () => {
     const [n] = tranchesDe(SPECS.find((s) => s.endsWith("qualiopi/public-routes.spec.ts"))!);
     expect(SPECS.filter((s) => tranchesDe(s).includes(n!))).toHaveLength(1);
@@ -73,7 +98,7 @@ describe("Gate B : la suite E2E est partagée entre les tranches sans trou ni do
   it("les étapes propres à une seule tranche visent une tranche qui existe", () => {
     const visees = [...GATE_B.matchAll(/matrix\.tranche == (\d+)/g)].map((m) => Number(m[1]));
     expect(visees).not.toEqual([]);
-    for (const n of visees) expect(NUMEROS).toContain(n);
+    for (const n of visees) expect([...NUMEROS, 7]).toContain(n);
   });
 
   it("une tranche ne laisse sa preuve que si sa suite a réussi", () => {
@@ -83,8 +108,11 @@ describe("Gate B : la suite E2E est partagée entre les tranches sans trou ni do
   });
 
   it("« Gate B · per-PR » exige la preuve de toutes les tranches", () => {
-    const liste = /for t in ([\d ]+); do/.exec(VERDICT)?.[1]?.split(" ").map(Number);
-    expect(liste).toEqual(NUMEROS);
+    // Liste lue dans `portee.outputs.tranches` ; par défaut (sortie vide) : les six.
+    expect(VERDICT).toContain("TRANCHES: ${{ needs.portee.outputs.tranches }}");
+    expect(VERDICT).toContain("for t in ${attendu}; do");
+    expect(VERDICT).toContain('attendu="1 2 3 4 5 6"');
+    expect(VERDICT).toContain('attendu="2 7"');
     expect(VERDICT).toContain("pattern: preuve-gate-b-${{ github.run_id }}-*");
     expect(VERDICT).toContain('if [ ! -s "preuves/tranche-${t}" ]; then');
     expect(VERDICT).not.toContain("continue-on-error");

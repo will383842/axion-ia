@@ -86,7 +86,9 @@ describe("V2-08 — pages secondaires : canonical vers la référence", () => {
       const src = lire(f);
       return /buildServiceJsonLd\(/.test(src) && /serviceType:\s*[^,\n]*coaching/i.test(src);
     });
-    expect(avecServiceCoaching).toEqual([HUB]);
+    // Refonte 2027 : le nouveau corps du MÊME hub (`_v2027`, rendu à la place de l'ancien, jamais avec lui)
+    // émet son propre Service ; aucune autre page ne le fait.
+    expect(avecServiceCoaching).toEqual(["src/app/[locale]/un-a-un/_v2027/jsonld-2027.ts", HUB]);
   });
 
   it("la page Vision IA stratégique n'émet pas de Service : le gabarit partagé le neutralise pour ce slug", () => {

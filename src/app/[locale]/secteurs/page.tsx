@@ -14,6 +14,7 @@ import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { StickyMobileCta } from "@/components/marketing/StickyMobileCta";
 import { CLIENT_SECTORS } from "@/content/sectors";
 import { getRepresentativePageImage } from "@/lib/seo/page-images";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import {
   buildProductMetadata,
   buildItemListJsonLd,
@@ -37,9 +38,23 @@ interface Props {
   params: Promise<{ locale: string }>;
 }
 
+/** L'aperçu ne doit jamais casser la page publique : s'il ne peut pas être lu, on sert l'ancienne page. */
+async function nouvelle2027(locale: string): Promise<boolean> {
+  try {
+    return await pageNouvelle("secteurs", locale);
+  } catch {
+    return false;
+  }
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await nouvelle2027(locale)) {
+    const { metaHub } = await import("./_v2027/meta-2027");
+    return avecApercu("secteurs", await metaHub());
+  }
   const isFr = locale === "fr";
   const title = isFr
     ? "L’IA par secteur : ce qu’elle change · Axion-IA.com"
@@ -61,6 +76,11 @@ export default async function SecteursHub({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  // Refonte 2027 : nouveau corps (serveur seulement, contenu-2027, aucune lecture en base). L'ancien code suit, inchangé.
+  if (await nouvelle2027(locale)) {
+    const { CorpsHub2027 } = await import("./_v2027/CorpsHub");
+    return <CorpsHub2027 />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
 

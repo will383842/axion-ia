@@ -85,6 +85,12 @@ describe("la suite Vitest tourne une fois, en 3 morceaux fusionnés par « Gate 
   const LANCE_UN_MORCEAU =
     "pnpm test:coverage --shard=${{ matrix.shard }}/4 --reporter=default --reporter=blob --outputFile.blob=rapports-blob/blob-${{ matrix.shard }}-4.json --coverage.thresholds.statements=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.lines=0 --coverage.reporter=text-summary";
   const FUSIONNE = "pnpm exec vitest run --merge-reports=rapports-blob --coverage";
+  // CONTRÔLE ALLÉGÉ (2026-12-17) : job `tests-cibles`, PR « pages seulement » seulement. Sans
+  // couverture : le verdict exige son succès, et la couverture globale reste celle du quotidien.
+  const LANCES_CIBLES = [
+    "xargs -a /tmp/liste-tests.txt pnpm exec vitest run --reporter=default",
+    "pnpm exec vitest run --reporter=default",
+  ];
 
   it("le job gate-a-couverture existe, sous le nom exact attendu par la protection de main", () => {
     expect(couverture, `🔴 job « gate-a-couverture » introuvable dans ${CI}`).not.toBeNull();
@@ -103,7 +109,7 @@ describe("la suite Vitest tourne une fois, en 3 morceaux fusionnés par « Gate 
         .map((l) => l.replace(/^(?:-\s+)?run:\s*/, ""))
         .sort(),
       "🔴 La suite Vitest est lancée ailleurs que dans la matrice et sa fusion.",
-    ).toEqual([FUSIONNE, LANCE_UN_MORCEAU].sort());
+    ).toEqual([...LANCES_CIBLES, FUSIONNE, LANCE_UN_MORCEAU].sort());
   });
 
   it("la fusion ne relance aucun test et applique les seuils de vitest.config.ts, non surchargés", () => {
@@ -150,13 +156,15 @@ describe("la suite Vitest tourne une fois, en 3 morceaux fusionnés par « Gate 
       .replace(/\s+/g, " ")
       .trim();
     expect(condition).toBe(
-      "github.event_name != 'push' && needs.portee.outputs.lourd != 'false' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)",
+      "github.event_name != 'push' && needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)",
     );
   });
 
   it("la fusion attend la matrice, tourne toujours, et rougit si elle n'est pas success", () => {
     expect(couverture).not.toMatch(/continue-on-error/);
-    expect(couverture).toMatch(/^ {4}needs: \[portee, gate-a-couverture-morceau\]\s*$/m);
+    expect(couverture).toMatch(
+      /^ {4}needs: \[portee, gate-a-couverture-morceau, tests-cibles\]\s*$/m,
+    );
     expect(couverture).toMatch(/^ {4}if: always\(\) && github\.event_name != 'push'\s*$/m);
     expect(couverture).toContain("RESULTAT: ${{ needs.gate-a-couverture-morceau.result }}");
     expect(couverture).toMatch(/if \[ "\$\{RESULTAT\}" != "success" \]; then[\s\S]*?exit 1/);
@@ -171,7 +179,11 @@ describe("la suite Vitest tourne une fois, en 3 morceaux fusionnés par « Gate 
       // (job `portee` en échec) n'est pas 'false' : l'étape tourne.
       const conditions = etape.match(/^\s+if:.*$/gm) ?? [];
       expect(conditions.map((c) => c.trim())).toEqual(
-        corps === couverture ? ["if: needs.portee.outputs.lourd != 'false'"] : [],
+        corps === couverture
+          ? [
+              "if: needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true'",
+            ]
+          : [],
       );
       expect(etape).not.toMatch(/continue-on-error/);
       expect(etape).not.toMatch(AVALE_L_ECHEC);

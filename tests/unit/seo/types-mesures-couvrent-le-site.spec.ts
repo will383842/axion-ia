@@ -17,6 +17,7 @@ const EXCLUS: Readonly<Record<string, string>> = {
   "[...catchall]": "page 404, pas une section",
   __tests__: "dossier de tests, pas une route",
   _accueil: "composants de l'accueil, pas une route",
+  _v2027: "corps des pages refaites 2027 (dossier privé), pas une route",
   components: "page de développement, bloquée par robots.txt",
   design: "page de développement, bloquée par robots.txt",
   "espace-formateur": "espace connecté (noindex)",
@@ -25,6 +26,7 @@ const EXCLUS: Readonly<Record<string, string>> = {
   portail: "portail stagiaire connecté (noindex)",
   "completer-ma-candidature": "lien personnel (noindex)",
   "vivier-opposition": "lien personnel (noindex)",
+  demande: "page signée du client pour sa demande (lien personnel, noindex)",
   "questionnaire-barometre-ia-2027": "questionnaire (noindex)",
   // Sitemaps techniques : ce ne sont pas des sections du site.
   index: "sitemap d'index",

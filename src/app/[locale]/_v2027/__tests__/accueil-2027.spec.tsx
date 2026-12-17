@@ -1,0 +1,300 @@
+/**
+ * Accueil v2027 (famille 2) : le corps, serveur seulement, derrière l'interrupteur.
+ * - garde des valeurs interdites (registre) sur les sources ET sur le HTML rendu ;
+ * - aucun prix, seuil ni délai retapé : jetons résolus depuis les sources ;
+ * - un seul H1 (mot-clé de la fiche SEO), FAQ visible = FAQPage ;
+ * - tous les liens internes pointent une page sur disque ou une redirection ;
+ * - interrupteur : `page.tsx` choisit par `pageNouvelle("accueil", …)`, sans import statique de `_v2027` ;
+ * - feuille statique : aucun hex, aucun rgba, tout sous `.p27`, aucune couleur « menthe » (D3) ;
+ * - images : chaque fichier référencé existe, chaque `<img>` porte largeur et hauteur (CLS = 0).
+ */
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+
+import { REFONTE } from "@/lib/refonte/pages";
+import {
+  sansCommentaires,
+  textesDe,
+  trouverInterdits,
+} from "../../../../../tests/unit/refonte/outils/garde-valeurs";
+import { lienResolu } from "../../../../../tests/unit/refonte/outils/liens";
+
+vi.mock("@/lib/equipe/carte-source", () => ({ lireEquipeAccueil: async () => [] }));
+// composant serveur asynchrone (lecture des articles en base) : remplacé par un nœud synchrone pour le rendu statique
+vi.mock("@/components/home/DerniersArticlesBlog", () => ({
+  DerniersArticlesBlog: () => null,
+}));
+
+const RACINE = resolve(__dirname, "../../../../..");
+const lire = (rel: string) => readFileSync(resolve(RACINE, rel), "utf8");
+const DOSSIER = "src/app/[locale]/_v2027";
+
+async function rendu(): Promise<string> {
+  const { CorpsAccueil2027 } = await import("../Corps");
+  return renderToStaticMarkup(await CorpsAccueil2027());
+}
+/** Texte visible : un saut de ligne aux limites de blocs, une espace pour les balises en ligne. */
+const texteVisible = (html: string) =>
+  html
+    .replace(/<script[\s\S]*?<\/script>/g, " ")
+    .replace(
+      /<\/?(?:a|b|i|em|strong|span|small|time|sup|source|svg|use|path|circle|rect|g)\b[^>]*>/g,
+      " ",
+    )
+    .replace(/<[^>]+>/g, "\n")
+    .replace(/&nbsp;|[\u00a0\u202f]/g, " ")
+    .replace(/[ \t]+/g, " ")
+    .replace(/ ?\n ?/g, "\n");
+/** Le prix écrit en dur est interdit dans les SOURCES ; rendu, il vient de pricing.ts et doit être là. */
+const sansPrixRendu = (l: string[]) => l.filter((x) => !x.startsWith("prix en chiffres"));
+
+describe("accueil v2027 : valeurs interdites", () => {
+  it("contenu-2027.ts, Corps.tsx et jsonld-2027.ts : aucune forme interdite", async () => {
+    const { FAQ, DESCRIPTION_META, TITRE } = await import("../contenu-2027");
+    const sources = [
+      sansCommentaires(lire(`${DOSSIER}/Corps.tsx`)),
+      sansCommentaires(lire(`${DOSSIER}/contenu-2027.ts`)),
+      sansCommentaires(lire(`${DOSSIER}/jsonld-2027.ts`)),
+      sansCommentaires(lire(`${DOSSIER}/visuels/Sprite.tsx`)),
+    ].join("\n");
+    expect(trouverInterdits(sources)).toEqual([]);
+    // textes résolus (jetons remplacés) : tout sauf le prix, qui vient de pricing.ts
+    expect(
+      sansPrixRendu(trouverInterdits(textesDe({ FAQ, DESCRIPTION_META, TITRE }).join("\n"))),
+    ).toEqual([]);
+  });
+
+  it("le HTML rendu : aucune forme interdite", async () => {
+    expect(sansPrixRendu(trouverInterdits(texteVisible(await rendu())))).toEqual([]);
+  });
+
+  it("le prix, le seuil et le délai viennent des sources (rien de retapé)", async () => {
+    const src = sansCommentaires(lire(`${DOSSIER}/Corps.tsx`) + lire(`${DOSSIER}/contenu-2027.ts`));
+    expect(src).not.toMatch(/1(?:[\s\u00a0\u202f]|&nbsp;|\{"\\u202f"\})?490/);
+    expect(src).not.toMatch(/10(?:[\s\u00a0\u202f]|&nbsp;|\{"\\u202f"\})?000/);
+    expect(src).not.toMatch(/10(?:\u00a0|&nbsp;|\s)jours ouvrés/);
+    const { formatTierPrice, JOURNEE_IA_TIER } = await import("@/content/pricing");
+    const html = await rendu();
+    expect(html).toContain(formatTierPrice(JOURNEE_IA_TIER, "fr"));
+  });
+
+  it("aucune couleur « menthe » (D3), ni dans le code ni dans la feuille", () => {
+    for (const f of [
+      `${DOSSIER}/Corps.tsx`,
+      `${DOSSIER}/contenu-2027.ts`,
+      "public/refonte/pages/accueil.css",
+    ]) {
+      expect(lire(f), f).not.toMatch(/menthe/i);
+    }
+  });
+
+  it("le Bras droit IA n'est ni dans l'ItemList des prestations ni décrit par des fonctions", async () => {
+    const { PRESTATIONS } = await import("../contenu-2027");
+    expect(JSON.stringify(PRESTATIONS)).not.toMatch(/bras droit/i);
+  });
+});
+
+describe("accueil v2027 : structure et SEO", () => {
+  it("un seul H1, qui porte le mot-clé de la fiche (« l’IA au travail »)", async () => {
+    const html = await rendu();
+    const h1 = [...html.matchAll(/<h1[\s>][\s\S]*?<\/h1>/g)];
+    expect(h1).toHaveLength(1);
+    expect(texteVisible(h1[0]?.[0] ?? "")).toMatch(/l’IA\s+au travail/);
+  });
+
+  it("neuf H2 dans le HTML initial (FICHE-SEO N9)", async () => {
+    const html = await rendu();
+    expect((html.match(/<h2[\s>]/g) ?? []).length).toBe(9);
+  });
+
+  it("title, description et nom de page : ceux de la FICHE-SEO v4, description ≤ 160", async () => {
+    const { TITRE, NOM_PAGE, DESCRIPTION_META, resoudre } = await import("../contenu-2027");
+    expect(TITRE).toBe("L’IA au travail dans votre entreprise · Axion-IA.com");
+    expect(NOM_PAGE).toBe("L’IA au travail dans votre entreprise");
+    const d = resoudre(DESCRIPTION_META);
+    expect(d.length).toBeGreaterThanOrEqual(110);
+    expect(d.length).toBeLessThanOrEqual(160);
+  });
+
+  it("la FAQ visible est le FAQPage : mêmes questions, mêmes réponses", async () => {
+    const { jsonLdAccueil2027 } = await import("../jsonld-2027");
+    const { FAQ, texteBrut } = await import("../contenu-2027");
+    const html = await rendu();
+    const graphe = jsonLdAccueil2027() as unknown as Array<Record<string, unknown>>;
+    const faq = graphe.find((n) => n["@type"] === "FAQPage") as {
+      mainEntity: Array<{ name: string; acceptedAnswer: { text: string } }>;
+    };
+    expect(faq.mainEntity).toHaveLength(FAQ.length);
+    const visible = texteVisible(html);
+    for (const [i, q] of faq.mainEntity.entries()) {
+      expect(visible).toContain(q.name.replace(/[\u202f\u00a0]/g, " "));
+      expect(q.acceptedAnswer.text).toBe(texteBrut(FAQ[i]?.r ?? ""));
+      // la réponse visible = la réponse du JSON-LD (les liens ajoutent des espaces autour de leur texte)
+      const plat = (t: string) => t.replace(/[\u202f\u00a0\s]+/g, "").replace(/[()]/g, "");
+      expect(plat(visible)).toContain(plat(q.acceptedAnswer.text));
+    }
+  });
+
+  it("JSON-LD : WebPage, Service, ItemList des six prestations, FAQPage ; jamais Organization ni WebSite", async () => {
+    const { jsonLdAccueil2027 } = await import("../jsonld-2027");
+    const types = (jsonLdAccueil2027() as unknown as Array<Record<string, unknown>>).map(
+      (n) => n["@type"],
+    );
+    expect(types).toEqual(expect.arrayContaining(["WebPage", "Service", "ItemList", "FAQPage"]));
+    expect(types).not.toContain("Organization");
+    expect(types).not.toContain("WebSite");
+    const liste = (jsonLdAccueil2027() as unknown as Array<Record<string, unknown>>).find(
+      (n) => n["@type"] === "ItemList",
+    ) as { itemListElement: unknown[] };
+    expect(liste.itemListElement).toHaveLength(6);
+    // chaque nœud a un @type (aucun graphe imbriqué, aucun nœud sans type)
+    expect(
+      (jsonLdAccueil2027() as unknown as Array<Record<string, unknown>>).every(
+        (n) => typeof n["@type"] === "string" && !("@graph" in n),
+      ),
+    ).toBe(true);
+  });
+
+  it('le corps porte le marqueur data-refonte="2027" et la clé « accueil »', async () => {
+    const html = await rendu();
+    expect(html).toContain('data-refonte="2027"');
+    expect(html).toContain('data-page="accueil"');
+    expect(html).toContain("/refonte/pages/accueil.css");
+    expect(html).toContain("/refonte/socle-2027.css");
+  });
+});
+
+describe("accueil v2027 : liens finaux", () => {
+  it("chaque lien interne est une page sur disque ou une redirection de next.config.ts", async () => {
+    const html = await rendu();
+    const hrefs = [
+      ...new Set([...html.matchAll(/<a [^>]*href="([^"#][^"]*)"/g)].map((m) => m[1] ?? "")),
+    ];
+    const internes = hrefs.filter((h) => h.startsWith("/fr"));
+    expect(internes.length).toBeGreaterThan(30);
+    const manquants = internes.filter((h) => !lienResolu(h.replace(/^\/fr/, "")));
+    expect(manquants).toEqual([]);
+    // les liens externes : un seul (EUR-Lex), en nouvel onglet avec rel
+    const externes = hrefs.filter((h) => /^https?:/.test(h));
+    expect(externes).toEqual(["https://eur-lex.europa.eu/eli/reg/2026/1744/oj"]);
+  });
+
+  it("les derniers articles du blog restent liés depuis l'accueil (composant existant, Search Console 28/11)", () => {
+    const src = sansCommentaires(lire(`${DOSSIER}/Corps.tsx`));
+    expect(src).toContain("<DerniersArticlesBlog");
+  });
+
+  it("les liens vers les prestations de l'ItemList sont dans le corps", async () => {
+    const html = await rendu();
+    const { PRESTATIONS } = await import("../contenu-2027");
+    for (const p of PRESTATIONS) expect(html).toContain(`href="/fr${p.href}"`);
+  });
+
+  it("une seule adresse d'appel (/fr/appel), sans ?depuis= ; événement Plausible posé (H10)", async () => {
+    const html = await rendu();
+    expect(html).not.toMatch(/\/appel\?depuis=/);
+    expect(html).toMatch(/plausible-event-name=Appel\+clic plausible-event-depuis=accueil-hero/);
+    expect(html).toMatch(/plausible-event-depuis=accueil-final/);
+  });
+});
+
+describe("accueil v2027 : interrupteur", () => {
+  it("la clé accueil vaut « ancienne » (rien ne change pour le visiteur)", () => {
+    expect(REFONTE.pages.accueil).toBe("ancienne");
+  });
+
+  it('page.tsx choisit par pageNouvelle("accueil"…) et n\'importe _v2027 que dynamiquement', () => {
+    const src = sansCommentaires(lire("src/app/[locale]/page.tsx"));
+    expect(src).toContain('pageNouvelle("accueil"');
+    expect(src).not.toMatch(/^\s*import\s[^;]*?from\s*["'][^"']*_v2027/m);
+    expect(src).toContain('await import("./_v2027/Corps")');
+    expect(src).toContain('await import("./_v2027/meta-2027")');
+  });
+});
+
+describe("accueil v2027 : feuille et images", () => {
+  const css = () => lire("public/refonte/pages/accueil.css");
+
+  it("aucun hex, aucun rgba ; toutes les règles de premier niveau sous .p27 ou @keyframes a27-*", () => {
+    const c = css().replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(c).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    expect(c).not.toMatch(/rgba?\(/);
+    // sélecteurs du PREMIER niveau (profondeur 0) ; à l'intérieur d'un @media/@supports, les règles sont aussi lues
+    const hors: string[] = [];
+    const lire = (src: string) => {
+      let i = 0;
+      while (i < src.length) {
+        const o = src.indexOf("{", i);
+        if (o < 0) break;
+        const pre = src.slice(i, o).trim();
+        let d = 1;
+        let k = o + 1;
+        while (k < src.length && d > 0) {
+          if (src[k] === "{") d++;
+          else if (src[k] === "}") d--;
+          k++;
+        }
+        const corps = src.slice(o + 1, k - 1);
+        if (/^@(?:media|supports)/.test(pre)) lire(corps);
+        else if (/^@keyframes/.test(pre)) {
+          if (!/^@keyframes a27-/.test(pre)) hors.push(pre);
+        } else if (pre.split(/,(?![^(]*\))/).some((s) => !/^\.p27\b/.test(s.trim())))
+          hors.push(pre.slice(0, 80));
+        i = k;
+      }
+    };
+    lire(c);
+    expect(hors).toEqual([]);
+  });
+
+  it("keyframes préfixés a27- (aucune collision avec l'ancien site)", () => {
+    const noms = [...css().matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => m[1]);
+    expect(noms.length).toBeGreaterThan(0);
+    for (const n of noms) expect(n).toMatch(/^a27-/);
+  });
+
+  it("chaque image référencée existe sur disque", async () => {
+    const html = await rendu();
+    const refs = [
+      ...html.matchAll(/(\/refonte\/pages\/accueil\/[\w./-]+\.(?:svg|webp|png|jpg|avif))/g),
+    ].map((m) => m[1] ?? "");
+    expect(refs.length).toBeGreaterThan(10);
+    for (const r of new Set(refs)) {
+      expect(existsSync(resolve(RACINE, "public", r.slice(1))), r).toBe(true);
+    }
+  });
+
+  it("chaque <img> porte width et height (CLS = 0) et un alt", async () => {
+    const html = await rendu();
+    const imgs = html.match(/<img\b[^>]*>/g) ?? [];
+    expect(imgs.length).toBeGreaterThan(10);
+    for (const i of imgs) {
+      expect(i, i).toMatch(/\swidth="\d+"/);
+      expect(i, i).toMatch(/\sheight="\d+"/);
+      expect(i, i).toMatch(/\salt="/);
+    }
+  });
+
+  it("sans fiche (build stub) : la section France garde sa grille (classe « fr-grid sans-carte »)", async () => {
+    const html = await rendu();
+    expect(html).toContain("in fr-grid sans-carte");
+    expect(html).not.toContain("fr-gridsans-carte");
+  });
+
+  it("aucun style en ligne autre que les variables de rang (--k, --col, --row)", async () => {
+    const html = await rendu();
+    for (const s of html.matchAll(/style="([^"]*)"/g)) {
+      expect(s[1], s[1]).toMatch(/^(?:--(?:k|col|row):\d+;?)+$/);
+    }
+  });
+
+  it("onglets des 40 tâches : boutons radio NON contrôlés (defaultChecked), sinon le clic ne change rien après hydratation", () => {
+    const src = sansCommentaires(lire(`${DOSSIER}/Corps.tsx`));
+    for (const m of src.matchAll(/<input\b[^>]*>/g)) {
+      expect(m[0], m[0]).not.toMatch(/(?<![A-Za-z])checked\b/);
+    }
+    expect(src).toContain("defaultChecked");
+  });
+});

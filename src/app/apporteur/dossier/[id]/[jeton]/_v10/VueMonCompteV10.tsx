@@ -13,6 +13,7 @@ import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-car
 import { depotAutorise } from "@/features/apporteurs-reseau/dossier-ferme";
 import type { PieceVue } from "@/features/apporteurs-reseau/donnees";
 import { AIDE_PIECE, LIBELLE_PIECE, PIECES_VIGILANCE } from "@/features/apporteurs-reseau/regles";
+import { DUREE_COMPTABLE_ANS } from "@/features/apporteurs-reseau/purge-rgpd-regles";
 import { dateFrancaise, libelleMotif } from "@/features/apporteurs-reseau/signature-regles";
 
 import { DepotPiece } from "../DepotPiece";
@@ -39,7 +40,7 @@ async function lienPdfAvenant(pdfCle: string | null): Promise<string | null> {
   if (!pdfCle || !isR2Configured()) return null;
   try {
     return await getSignedUrlR2(pdfCle, VALIDITE_LIEN_AVENANT_S, {
-      fichier: { nom: "Avenant-2.8-Axion-IA-com.pdf", disposition: CONSULTATION },
+      fichier: { nom: "Avenant-2.8-Axion-IA.com.pdf", disposition: CONSULTATION },
     });
   } catch {
     return null;
@@ -219,6 +220,26 @@ export async function VueMonCompteV10({
 
       <CarteBientot titre={T.telephone.titre} phrase={T.telephone.phrase} />
       <CarteBientot titre={T.emails.titre} phrase={T.emails.phrase} />
+
+      <CarteCompte icone="fiche" titre={T.donnees.titre} phrase={T.donnees.phrase}>
+        <div data-rgpd="acces" className="grid gap-1">
+          <h3 className="text-fg text-[18px] font-bold">{T.donnees.acces.titre}</h3>
+          <p className="text-fg-soft text-[18px] leading-relaxed">{T.donnees.acces.texte}</p>
+        </div>
+        <div data-rgpd="suppression" className="grid gap-1">
+          <h3 className="text-fg text-[18px] font-bold">{T.donnees.suppression.titre}</h3>
+          <p className="text-fg-soft text-[18px] leading-relaxed">{T.donnees.suppression.texte}</p>
+        </div>
+        <div data-rgpd="durees" className="grid gap-1">
+          <h3 className="text-fg text-[18px] font-bold">{T.donnees.durees.titre}</h3>
+          <ul className="text-fg-soft grid gap-1 text-[18px] leading-relaxed">
+            <li>{T.donnees.durees.comptable(DUREE_COMPTABLE_ANS)}</li>
+            <li>{T.donnees.durees.autres}</li>
+          </ul>
+        </div>
+        {lien(`${espace}/aide?sujet=autre`, T.donnees.demander)}
+        {lien("/fr/politique-confidentialite", T.donnees.politique)}
+      </CarteCompte>
 
       <CarteCompte icone="fiche" titre={T.documents.titre} phrase={T.documents.phrase}>
         <ul className="grid gap-1">

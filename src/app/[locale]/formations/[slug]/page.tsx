@@ -16,6 +16,7 @@ import {
 import { EncartEnVideo } from "@/components/videos/EncartEnVideo";
 import { videoPourFormation } from "@/server/videos/encarts";
 import type { Metadata } from "next";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { notFound, permanentRedirect } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 
@@ -79,6 +80,12 @@ export async function generateMetadata({
   // consolidation SEO robuste, indépendante de la redirection runtime.
   const cat = getFormationV2(slug);
   if (cat) {
+    if (cat.slugFr === slug && (await pageNouvelle("formation-fiche", locale))) {
+      return avecApercu(
+        "formation-fiche",
+        await (await import("../_v2027/meta-2027")).metaFiche2027(slug),
+      );
+    }
     // Suffixe Qualiopi/finançable — GATED Phase B (claim illégal avant agrément).
     // Flag lu au runtime ; l'ISR régénère la meta en Phase B (sinon suffixe absent).
     const qualiopiSuffix = isQualiopiCertificationObtenue()
@@ -191,6 +198,10 @@ export default async function FormationSlugPage({ params }: { params: Promise<Pa
   const cat = getFormationV2(slug);
   if (cat) {
     if (cat.slugFr !== slug) permanentRedirect(`/${locale}/formations/${cat.slugFr}`);
+    if (await pageNouvelle("formation-fiche", locale)) {
+      const { CorpsFormationFiche2027 } = await import("../_v2027/CorpsFiche");
+      return <CorpsFormationFiche2027 slug={slug} />;
+    }
     // Référent handicap NOMMÉ et JOIGNABLE (ind. 26) — seule lecture de config
     // de cette branche, et elle ne peut pas échouer : sous stub.invalid (build)
     // ou DB indisponible, repli générique, repeuplé par l'ISR.

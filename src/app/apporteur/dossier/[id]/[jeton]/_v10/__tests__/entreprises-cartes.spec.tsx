@@ -317,6 +317,12 @@ describe("« Terminées » : la commission lue du figé", () => {
     expect(t).not.toContain("99,99 €");
   });
 
+  it("IMP-12 : le montant de la commission ne se coupe jamais (nowrap)", async () => {
+    h.commissions = new Map([["f", [commission({ id: "k1", montantCents: 50000 })]]]);
+    const carte = groupe(await vue(), "Terminées");
+    expect(carte).toMatch(/whitespace-nowrap[^>]*>Commission due 500,00 €/);
+  });
+
   it("« due » et « versée » sont distinguées, chacune avec son montant", async () => {
     h.commissions = new Map([
       [
