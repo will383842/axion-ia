@@ -12,7 +12,7 @@
 import type { LigneTache, VueAujourdhui } from "../ecran/aujourdhui";
 import type { VueInventaire } from "./inventaire";
 import { formaterDollars, type JournalEquipe } from "./depenses";
-import { PLAFOND_MENSUEL_EQUIPE_USD } from "./plafonds-equipe";
+import { lirePlafondsEquipe } from "./plafonds-equipe";
 import {
   CATALOGUE_TACHES,
   NON_VERIFIE_DEPENSES,
@@ -211,7 +211,10 @@ const dollars = formaterDollars;
  * jamais vert. Rouge : dépassement ou plafond atteint. Orange : ≥ 70 % du mois ou une ligne non
  * soldée depuis plus de 3 h. Vert : le reste (lecture réussie).
  */
-export function construireFeuEquipe(journal: JournalEquipe | null): FeuSante {
+export function construireFeuEquipe(
+  journal: JournalEquipe | null,
+  plafondMensuelUsd: number | null = lirePlafondsEquipe().mensuel,
+): FeuSante {
   const base = {
     cle: "depenses-equipe" as const,
     titre: "Dépenses de l'équipe",
@@ -225,7 +228,8 @@ export function construireFeuEquipe(journal: JournalEquipe | null): FeuSante {
       derniereReussite: null,
     };
   }
-  const plafondMois = PLAFOND_MENSUEL_EQUIPE_USD * 10000;
+  // Plafond non renseigné : aucune conclusion de dépassement ni de pourcentage.
+  const plafondMois = plafondMensuelUsd === null ? null : plafondMensuelUsd * 10000;
   if (journal.depassements.length > 0) {
     return {
       ...base,
@@ -234,7 +238,7 @@ export function construireFeuEquipe(journal: JournalEquipe | null): FeuSante {
       derniereReussite: null,
     };
   }
-  // Rouge seulement pour le plafond du MOIS. Le plafond par passage (30 $) égale celui du jour : une
+  // Rouge seulement pour le plafond du MOIS. Le plafond par passage égale celui du jour : une
   // réservation normale en cours viderait le reste du jour sans que rien ne soit anormal. Jour ou
   // semaine atteint, une fois le passage soldé : orange (réserve Opus de la relecture du 09/12).
   if (journal.restantMoisUnites === 0) {
@@ -268,7 +272,7 @@ export function construireFeuEquipe(journal: JournalEquipe | null): FeuSante {
       derniereReussite: null,
     };
   }
-  if (journal.moisUnites >= plafondMois * PART_MOIS_ATTENTION) {
+  if (plafondMois !== null && journal.moisUnites >= plafondMois * PART_MOIS_ATTENTION) {
     return {
       ...base,
       etat: "attention",
@@ -281,7 +285,9 @@ export function construireFeuEquipe(journal: JournalEquipe | null): FeuSante {
     etat: "ok",
     constat: journal.aucunPassagePaye
       ? "Aucun passage payé ce mois-ci."
-      : `${dollars(journal.moisUnites)} dépensés ce mois-ci sur ${dollars(plafondMois)}.`,
+      : plafondMois === null
+        ? `${dollars(journal.moisUnites)} dépensés ce mois-ci (plafond non renseigné).`
+        : `${dollars(journal.moisUnites)} dépensés ce mois-ci sur ${dollars(plafondMois)}.`,
     derniereReussite: null,
   };
 }
