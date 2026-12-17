@@ -366,7 +366,7 @@ export const KW_PRESSE_J: KeywordSeed[] = [
   //  Douleur : Le rédacteur écrit un article de type "Top 10 cabinets IA France"
   //  ou "Meilleures agences IA 2026". Il cherche des acteurs référencés,
   //  légitimes, avec des pages presse claires.
-  //  Pages cibles : /fr/presse/ + /fr/presse/kit-medias/
+  //  Pages cibles : /fr/presse/ + /fr/presse/kit-media/
   // ─────────────────────────────────────────────────────────────────────────────
 
   {
@@ -388,7 +388,7 @@ export const KW_PRESSE_J: KeywordSeed[] = [
         "Contacter l'équipe pour inclure Axion-IA dans votre sélection",
       ],
     },
-    urlCible: "/fr/presse/kit-medias/",
+    urlCible: "/fr/presse/kit-media/",
     canonicalParent: "/fr/presse/",
     source: "manuel",
     note: "JSON-LD NewsroomPage — NE PAS promettre un classement officiel non obtenu ; se positionner sur les critères objectifs (ancienneté, cas clients, secteurs couverts)",
@@ -504,7 +504,7 @@ export const KW_PRESSE_J: KeywordSeed[] = [
   //  Douleur : Le journaliste doit illustrer son article ou son plateau TV.
   //  Il cherche logos haute définition, photos presse, biographies courtes
   //  et citations prêtes à l'emploi. Un kit médias structuré réduit les allers-retours.
-  //  Pages cibles : /fr/presse/kit-medias/
+  //  Pages cibles : /fr/presse/kit-media/
   // ─────────────────────────────────────────────────────────────────────────────
 
   {
@@ -526,7 +526,7 @@ export const KW_PRESSE_J: KeywordSeed[] = [
         "Conditions d'utilisation des visuels Axion-IA",
       ],
     },
-    urlCible: "/fr/presse/kit-medias/",
+    urlCible: "/fr/presse/kit-media/",
     canonicalParent: "/fr/presse/",
     source: "manuel",
     note: "JSON-LD NewsroomPage — page kit médias avec ZIP téléchargeable contenant logos (PNG 1200px + SVG), 2-3 photos équipe 300 dpi, bio 50/100/200 mots",
@@ -552,7 +552,7 @@ export const KW_PRESSE_J: KeywordSeed[] = [
         "Télécharger le pack logos complet",
       ],
     },
-    urlCible: "/fr/presse/kit-medias/",
+    urlCible: "/fr/presse/kit-media/",
     canonicalParent: "/fr/presse/",
     source: "manuel",
     note: "JSON-LD NewsroomPage + ImageObject — fournir logos SVG + PNG 1200px ; préciser usage autorisé et restrictions (pas de déformation, couleurs officielles)",
@@ -578,7 +578,7 @@ export const KW_PRESSE_J: KeywordSeed[] = [
         "Photo presse haute résolution et citation officielle",
       ],
     },
-    urlCible: "/fr/presse/kit-medias/",
+    urlCible: "/fr/presse/kit-media/",
     canonicalParent: "/fr/presse/",
     source: "manuel",
     note: "JSON-LD Person (founder) + NewsroomPage — inclure champ 'sameAs' LinkedIn/URL officielle ; biographies multiformats pour adaptation rapide par le journaliste",
@@ -604,7 +604,7 @@ export const KW_PRESSE_J: KeywordSeed[] = [
         "Conditions d'utilisation et mention obligatoire",
       ],
     },
-    urlCible: "/fr/presse/kit-medias/",
+    urlCible: "/fr/presse/kit-media/",
     canonicalParent: "/fr/presse/",
     source: "manuel",
     note: "JSON-LD ImageObject — chaque photo avec caption, credit 'Axion-IA', licence CC BY 4.0 ; liée au pipeline image-bank pour variants WebP/AVIF automatiques",
