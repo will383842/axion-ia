@@ -109,7 +109,7 @@ export const FAQ_HUB: ReadonlyArray<{ q: string; r: string }> = [
   },
   {
     q: "Quelle formation IA choisir ?",
-    r: "Pour débuter, « IA pour bien commencer » (version courte ou version approfondie) est le point d’entrée. Ensuite, « IA pour les équipes » installe une pratique commune, « IA pour l’automatisation » vos premières automatisations, et les formations par métier ou par secteur travaillent vos dossiers. Un doute ? Un échange gratuit, sans engagement, aide à choisir.",
+    r: "Pour débuter, « IA pour bien commencer » (version courte ou version approfondie) est le point d’entrée. Ensuite, « IA pour les équipes » installe une pratique commune, « IA pour l’automatisation » vos premières automatisations, et les formations par métier ou par secteur travaillent vos dossiers. Un doute ? Un échange, en visio ou par téléphone, gratuit et sans engagement, aide à choisir.",
   },
   {
     q: "Quels outils d’IA utilise-t-on en formation ?",
@@ -125,7 +125,7 @@ export const FAQ_HUB: ReadonlyArray<{ q: string; r: string }> = [
   },
   {
     q: "Où ont lieu les formations ?",
-    r: "Sur votre site, partout en France, ou à distance. La Journée IA, qui réunit un audit le matin et une formation l’après-midi, se tient toujours dans vos locaux, avec vos équipes, sans rien à installer. Le premier échange, gratuit et sans engagement, se fait en visio ou par téléphone.",
+    r: "Sur votre site, partout en France, ou à distance. La Journée IA, qui réunit un audit le matin et une formation l’après-midi, se tient toujours dans vos locaux, avec vos équipes et vos outils habituels. Le premier échange, gratuit et sans engagement, se fait en visio ou par téléphone.",
   },
 ];
 
