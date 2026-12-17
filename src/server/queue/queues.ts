@@ -20,6 +20,7 @@ import {
   PATTERN_SEO_SOURCES_SITE,
   PATTERN_SEO_ALERTES,
   PATTERN_SEO_COHERENCE_PLAN,
+  PATTERN_SEO_SUIVI_CORRECTIONS,
   PATTERN_SEO_BATTEMENT,
   PATTERN_SEO_INSPECTION_HORS_LISTE,
   PATTERN_SEO_INVENTAIRE,
@@ -2145,6 +2146,12 @@ export async function bootRepeatableJobs(): Promise<void> {
       {
         tache: "etalonnage-marque",
         pattern: PATTERN_SEO_ETALONNAGE_MARQUE,
+        tz: FUSEAU_SEO_PILOTAGE,
+      },
+      // V4-2 : à la FIN (un ancien worker ignore le nom). Éteint par `SEO_SUIVI_CORRECTIONS_ENABLED`.
+      {
+        tache: "suivi-corrections",
+        pattern: PATTERN_SEO_SUIVI_CORRECTIONS,
         tz: FUSEAU_SEO_PILOTAGE,
       },
     ] as const;

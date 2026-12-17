@@ -37,6 +37,7 @@ import { CLE_CONFIG_SONDES } from "../sondes/tache";
 import { lireRum } from "../sources-site/rum";
 import { CLE_EXPLORATION } from "../exploration/tache";
 import { CLE_CONFIG_CITABILITE } from "../citabilite/tache";
+import { lireSuiviCorrections } from "../suivi-corrections/lecture";
 import { lireObjectifs } from "../lecture-unique/objectifs";
 
 export const TAILLE_MAX_DOSSIER = 1_500_000;
@@ -46,6 +47,7 @@ const NB_PAGES_MAX = 100;
 const NB_URLS_GEO_MAX = 2000;
 const NB_ROBOTS_MAX = 30;
 const NB_BING_MAX = 100;
+const ADRESSES_SUIVI_MAX = 200;
 
 type Deps = Pick<
   PrismaClient,
@@ -92,6 +94,8 @@ export interface Dossier {
   lectureManuelle: unknown;
   /** Lot 31 : visites par page venues des moteurs et des IA (instantané `seo:sources-site`). */
   visitesIa: unknown;
+  /** V4-2 : suivi des corrections à 7 et 28 jours (motifs agrégés, ≤ 200 adresses ; aucune requête de recherche). */
+  suiviCorrections: unknown;
   /**
    * G14 : six objectifs chiffrés (valeur actuelle, il y a 28 et 90 jours, cible, tendance, feu,
    * cause probable). Le chef part de là. Aucun chiffre en double : lu par `lireObjectifs`.
@@ -168,6 +172,7 @@ export async function construireDossier(
     geo: "indisponible",
     lectureManuelle: "indisponible",
     visitesIa: "indisponible",
+    suiviCorrections: "indisponible",
     objectifs: "indisponible",
     tronque: false,
   };
@@ -191,6 +196,7 @@ export async function construireDossier(
     geo,
     fiche,
     visitesIa,
+    suiviCorrections,
     objectifs,
   ] = await Promise.all([
     lire(async () => {
@@ -450,6 +456,29 @@ export async function construireDossier(
       return v.plausible.pages.slice(0, NB_PAGES_MAX);
     }),
     lire(async () => {
+      const r = await lireSuiviCorrections(prisma, maintenant);
+      // Illisible : « indisponible », jamais « aucune correction ».
+      if (r.etat !== "ok") throw new Error("indisponible");
+      let restant = ADRESSES_SUIVI_MAX;
+      return {
+        majLe: r.majLe,
+        perime: r.perime,
+        compteurs: r.compteurs,
+        aValider: r.aValider,
+        aRevoir: r.aRevoir.map((g) => {
+          const chemins = g.chemins.slice(0, restant);
+          restant -= chemins.length;
+          return {
+            motif: g.motif,
+            libelle: g.libelle,
+            adresses: g.adresses,
+            depuis: g.depuis,
+            chemins,
+          };
+        }),
+      };
+    }),
+    lire(async () => {
       const vue = await lireObjectifs(prisma, maintenant);
       // Aucune valeur lisible nulle part : la section est « indisponible », pas six lignes vides.
       if (vue.lignes.every((l) => l.actuelle === null)) throw new Error("indisponible");
@@ -492,6 +521,7 @@ export async function construireDossier(
       etatLectureMensuelle(fiche === "indisponible" ? null : fiche, enJour(maintenant)),
     ) as ReturnType<typeof etatLectureMensuelle>,
     visitesIa,
+    suiviCorrections,
     objectifs,
   };
   d.sources = Object.fromEntries(
@@ -513,6 +543,7 @@ export async function construireDossier(
         "geo",
         "lectureManuelle",
         "visitesIa",
+        "suiviCorrections",
         "objectifs",
       ] as const
     ).map((k) => [k, d[k] === "indisponible" ? "indisponible" : "ok"]),

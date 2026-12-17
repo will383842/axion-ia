@@ -224,6 +224,12 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     cadence: "chaque mercredi",
     quotidienne: false,
   },
+  {
+    cle: "suivi-corrections",
+    libelle: "Suivi des corrections à 7 et 28 jours",
+    cadence: "chaque mardi",
+    quotidienne: false,
+  },
 ];
 
 /** Dernier passage connu d'une tâche (tel que lu dans la file ou en base). */
