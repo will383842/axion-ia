@@ -153,9 +153,12 @@ describe("textes de l'affiche V2.2 : les règles de la Journée IA", () => {
     );
     expect(texte).not.toMatch(/kit conformité|Il vous aide à être en règle/);
   });
-  it("zone et prix : 1 490 € HT en France métropolitaine, 1 690 € HT outre-mer et hors de France", () => {
+  it("zone et prix : 1 490 € HT en France métropolitaine, outre-mer et hors de France sur devis (jamais 1 690)", () => {
     expect(texte).toContain("1 490 € HT en France métropolitaine");
-    expect(texte).toContain("1 690 € HT outre-mer et hors de France · en français ou en anglais");
+    expect(texte).toContain(
+      "sur devis outre-mer et hors de France (CGV art. 47.5) · en français ou en anglais",
+    );
+    expect(texte).not.toMatch(/1[\s\u00a0\u202f]?690/);
     expect(texte).not.toContain("outre-mer compris");
     expect(texte).toContain("Entreprises, associations, collectivités");
   });

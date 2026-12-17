@@ -33,7 +33,7 @@ describe("CGV : article 47 (Journée en entreprise) sans frais de déplacement",
       /^Article 7\. /.test(s.title),
     );
     expect(art7?.body ?? "").toMatch(
-      /7\.3 Les frais de déplacement figurent au devis, sauf pour la Journée IA dont le prix comprend le déplacement \(article 47\.5\)/,
+      /7\.3 Les frais de déplacement figurent au devis, sauf pour la Journée IA et pour toute intervention au sens de l'article 47\.5, dont le prix comprend le déplacement\./,
     );
   });
 });
