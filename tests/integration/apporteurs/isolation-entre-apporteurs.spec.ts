@@ -1485,6 +1485,8 @@ describe("isolation A/B : clic de garde, interrupteur « garde_demandes » ALLUM
         data: { regime: dA.regime, gardeJusquAt: null, rappelPersonneAt: null },
       });
       if (poseIci) await prisma.siteSetting.delete({ where: { key: CLE } });
+      // Le cache de 30 s garderait « allumé » pour le test suivant.
+      viderCacheInterrupteursEquipe();
     }
   });
 });
