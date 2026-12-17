@@ -114,7 +114,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     reponse: [
       "Oui. Nous intervenons dans vos locaux, partout en France.",
       "Axion-IA.com ne fonctionne pas en réseau d’agences : ce sont les intervenants qui se déplacent, ou la mission se tient à distance quand c’est plus efficace. Vous savez ce que vous payez avant de signer.",
-      "Les 5 prestations sont accessibles sur tout le territoire — audit IA, formations collectives, coaching IA, mise en place de l’IA, sites web & SaaS IA.",
+      "Les 5 prestations sont accessibles sur tout le territoire — audit IA, formations collectives, coaching IA, mise en place de l’IA, sites web IA.",
     ],
     points: [
       "Sur site ou à distance, selon ce que la mission exige vraiment",
@@ -255,12 +255,12 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Qu’est-ce qu’Axion-IA.com ?",
     reponse: [
       "Axion-IA.com est un cabinet IA opérationnel pour entreprises, basé en France. Concrètement : des intervenants seniors qui viennent travailler sur vos outils, vos données et vos dossiers réels, plutôt que de livrer une présentation sur l’intelligence artificielle.",
-      "L’offre tient en cinq prestations. Les Formations IA, en intra, de 4 heures à 2 journées, pour un groupe de 2 à 15 participants. Le Coaching IA, une journée de 7 à 8 heures avec une seule personne, sur son poste. L’Audit IA, qui cartographie vos process et chiffre les opportunités, sur quatre niveaux. La Mise en place de l’IA, qui met en production les automatisations retenues. Et les Sites web & SaaS IA, pour greffer chatbot, recherche sémantique ou agents sur votre plateforme.",
+      "L’offre tient en cinq prestations. Les Formations IA, en intra, de 4 heures à 2 journées, pour un groupe de 2 à 15 participants. Le Coaching IA, une journée de 7 à 8 heures avec une seule personne, sur son poste. L’Audit IA, qui cartographie vos process et chiffre les opportunités, sur quatre niveaux. La Mise en place de l’IA, qui met en production les automatisations retenues. Et les Sites web IA, pour greffer chatbot, recherche sémantique ou agents sur votre plateforme.",
       "Nous intervenons dans vos locaux, partout en France, ou à distance pour les formations et le coaching. Le premier échange, gratuit et sans engagement, se fait en visio ou par téléphone.",
     ],
     points: [
       "Cabinet IA opérationnel basé en France, intervenants seniors",
-      "Cinq prestations : formations, coaching IA, audit, implémentation, sites web & SaaS IA",
+      "Cinq prestations : formations, coaching IA, audit, mise en place de l’IA, sites web IA",
       "On travaille sur vos outils et vos données réelles, pas sur des cas d’école",
     ],
     chiffres: [
@@ -290,7 +290,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Quels sont les modules d’Axion-IA.com ?",
     reponse: [
       "Le découpage historique en trois modules — interventions, audit, implémentation — a été élargi : l’offre Axion-IA.com compte aujourd’hui cinq prestations, et c’est cette liste qui fait foi.",
-      "Les Formations IA se déroulent en intra, de 4 heures à 2 journées, pour un groupe de 2 à 15 participants, dans vos locaux ou à distance. Le Coaching IA est une journée de 7 à 8 heures avec une seule personne, sur son poste réel. L’Audit IA cartographie vos process et chiffre les opportunités, sur quatre niveaux selon la taille de l’entreprise et le périmètre. L’Implémentation IA met en production les automatisations retenues, à la livraison. Les Sites web & SaaS IA greffent chatbot, recherche sémantique ou agents sur votre site existant, ou construisent une plateforme IA-native.",
+      "Les Formations IA se déroulent en intra, de 4 heures à 2 journées, pour un groupe de 2 à 15 participants, dans vos locaux ou à distance. Le Coaching IA est une journée de 7 à 8 heures avec une seule personne, sur son poste réel. L’Audit IA cartographie vos process et chiffre les opportunités, sur quatre niveaux selon la taille de l’entreprise et le périmètre. La Mise en place de l’IA met en production les automatisations retenues, à la livraison. Les Sites web IA greffent chatbot, recherche sémantique ou agents sur votre site existant, ou construisent une plateforme IA-native.",
       "Ces cinq prestations sont indépendantes : rien n’oblige à les enchaîner dans cet ordre.",
     ],
     points: [
@@ -298,7 +298,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       "Formations IA : 4 heures à 2 journées, en intra, 2 à 15 participants",
       "Coaching IA : une journée, une seule personne, sur son poste",
       "Audit IA sur quatre niveaux ; Mise en place de l’IA livrée en production",
-      "Sites web & SaaS IA : chatbot, recherche sémantique, agents, plateforme sur mesure",
+      "Sites web IA : chatbot, recherche sémantique, agents, plateforme sur mesure",
     ],
     chiffres: [
       {
@@ -319,7 +319,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Trois modules, cinq prestations",
         detail:
-          "Le mot « modules » vient du lancement, quand l’offre en comptait trois. La liste officielle en compte cinq : formations, coaching IA, audit, implémentation, sites web & SaaS IA.",
+          "Le mot « modules » vient du lancement, quand l’offre en comptait trois. La liste officielle en compte cinq : formations, coaching IA, audit, mise en place de l’IA, sites web IA.",
       },
     ],
     liees: ["definition-axion-ia", "tarifs-publics-transparents", "comment-commencer"],
@@ -1392,12 +1392,12 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "implementation",
     q: "Que se passe-t-il après la mise en place de l’IA ?",
     reponse: [
-      "Une fois la mise en place livrée, tout continue de tourner sans nous : le code et la documentation sont à vous. La livraison a lieu à la mise en production, avec le code, les workflows et la documentation.",
+      "Une fois la mise en place livrée, le code, les workflows et la documentation sont à vous. La livraison a lieu à la mise en production.",
       "Rien n’est imposé ensuite. Le code, les workflows et la documentation vous sont livrés, tout continue de tourner sans nous. Un contrat de maintenance optionnel existe sur devis, pour ceux qui le souhaitent. Un besoin nouveau est chiffré comme une mission complémentaire — pas absorbé dans un abonnement flou.",
     ],
     points: [
       "Livraison à la mise en production : le code et la documentation sont à vous",
-      "Maintenance mensuelle facultative : le code et la documentation sont à vous",
+      "Maintenance mensuelle facultative, sur devis",
       "Contrat de maintenance optionnel, sur devis",
     ],
     chiffres: [

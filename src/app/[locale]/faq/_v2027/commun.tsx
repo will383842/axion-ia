@@ -73,7 +73,7 @@ export function AppelFinal({
             <BoutonAppel depuis={depuis} micro />
           </div>
           <Link href={adresse("/contact")} prefetch={false}>
-            Vous préférez écrire ? Nous écrire
+            Une question ? Nous écrire
           </Link>
         </div>
       </div>
