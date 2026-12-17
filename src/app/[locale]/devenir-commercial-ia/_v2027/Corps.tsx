@@ -49,7 +49,7 @@ import { jsonLdLandingApporteurs2027 } from "./jsonld-2027";
 function BoutonDevenir({ depuis, clair = false }: { depuis: string; clair?: boolean }) {
   return (
     <Link
-      className={`p27-btn${clair ? "lap-btn--clair" : ""}`}
+      className={["p27-btn", clair ? "lap-btn--clair" : ""].filter(Boolean).join(" ")}
       href={`${RESERVATION}?depuis=${depuis}`}
       prefetch={false}
     >
@@ -99,7 +99,7 @@ function Duo({
 }): ReactNode {
   if (!tel && !pc) return null;
   return (
-    <div className={`lap-duo${inverse ? "lap-duo--inv" : ""}`}>
+    <div className={["lap-duo", inverse ? "lap-duo--inv" : ""].filter(Boolean).join(" ")}>
       <Ecran capture={tel} type="tel" legende={legende} />
       <Ecran capture={pc} type="pc" legende={legende} />
     </div>

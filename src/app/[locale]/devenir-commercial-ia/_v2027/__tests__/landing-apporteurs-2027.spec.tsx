@@ -131,7 +131,7 @@ describe("rendu du corps", () => {
     const html = await rendu();
     expect(html).toContain("p27-btn lap-btn--clair");
     expect(html).not.toMatch(/p27-btnlap|lap-duolap/);
-    expect(lire("Corps.tsx")).toContain('" lap-duo--inv"');
+    expect(lire("Corps.tsx")).not.toMatch(/\$\{[^}]*\?\s*"\s?lap-/);
   });
 
   it("un seul H1, marqueur data-refonte, aucun « main » imbriqué, feuille de la page liée", async () => {
