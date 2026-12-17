@@ -103,13 +103,17 @@ test.describe("Coaching IA v2027, aperçu allumé", () => {
       });
       expect(debordants).toEqual([]);
 
-      // La feuille de la page est réellement chargée.
-      const feuille = await page.evaluate(() =>
-        [...document.styleSheets].some(
-          (s) => (s.href ?? "").includes("coaching.css") && s.cssRules.length > 0,
-        ),
+      // La feuille de la page est réellement chargée (réponse 200) ET appliquée (style calculé du héros).
+      const href = await page
+        .locator('link[rel="stylesheet"][href*="coaching.css"]')
+        .getAttribute("href");
+      expect(href).not.toBeNull();
+      const css = await page.request.get(href!);
+      expect(css.status()).toBe(200);
+      const grille = await page.evaluate(
+        () => getComputedStyle(document.querySelector(".cch-hero-in")!).display,
       );
-      expect(feuille).toBe(true);
+      expect(grille).toBe("grid");
 
       // Cibles tactiles ≥ 44 px au téléphone.
       if (largeur < 600) {
