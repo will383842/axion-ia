@@ -180,6 +180,7 @@ describe("registre presse (R4)", () => {
       appelant({ bodyHtml: avecNous }),
       new CompteurCout(),
     );
+    expect(r.verdict).toBe("redige");
     if (r.verdict !== "redige") return;
     expect(r.problemes.some((p) => p.probleme === "registre_presse")).toBe(false);
   });

@@ -30,6 +30,7 @@ export const CONSIGNE_PRESSE = [
 ].join("\n");
 
 /** Consigne de voix « nous » refusée en presse (corps seulement, mot entier). */
+// TODO(avant activation presse) : « nous/notre/nos » dans une citation entre guillemets peut donner un faux positif.
 export const MOTIF_PREMIERE_PERSONNE = /(?<![\p{L}\d])(?:nous|notre|nos)(?![\p{L}\d])/iu;
 
 /**

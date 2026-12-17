@@ -27,6 +27,11 @@ import { verifierFaits } from "./roles/verificateur-faits";
 import { editerForme } from "./roles/editeur-forme";
 import type { ResultatAppelPorte, ResultatCritere, SortiePorte } from "./contrat-porte";
 import { CRITERES_BLOQUANTS } from "./codes-refus";
+import {
+  avecConsignes,
+  CONSIGNE_PRESSE,
+  MARQUEUR_GUIDE_CONVICTION,
+} from "./roles/consignes-editoriales";
 
 const article = {
   directAnswer: "Réponse.",
@@ -1218,5 +1223,23 @@ describe("lancerContenu : consignes éditoriales (LOT 2)", () => {
     });
     expect(strategeBrief).not.toHaveBeenCalled();
     expect(vi.mocked(redigerArticle).mock.calls[0]![0]).toMatchObject({ consignes });
+  });
+
+  it("le registre du sujet (presse) prime sur celui du port ; l'interrupteur de conviction reste celui du port", async () => {
+    const { p } = ports(async () => porteOk);
+    await lancerContenu({ ...besoin, registre: "presse" } as Besoin, { ...p, consignes });
+    const recues = vi.mocked(redigerArticle).mock.calls[0]![0].consignes;
+    expect(recues).toEqual({ conviction: true, registre: "presse" });
+    const system = avecConsignes("SYSTEM", recues);
+    expect(system).toContain(CONSIGNE_PRESSE);
+    expect(system).toContain(MARQUEUR_GUIDE_CONVICTION);
+  });
+
+  it("sans registre du sujet : le registre du port s'applique, pas de CONSIGNE_PRESSE", async () => {
+    const { p } = ports(async () => porteOk);
+    await lancerContenu(besoin, { ...p, consignes });
+    const system = avecConsignes("SYSTEM", vi.mocked(redigerArticle).mock.calls[0]![0].consignes);
+    expect(system).not.toContain(CONSIGNE_PRESSE);
+    expect(system).toContain(MARQUEUR_GUIDE_CONVICTION);
   });
 });
