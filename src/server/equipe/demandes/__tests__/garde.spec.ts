@@ -45,6 +45,7 @@ type Ligne = {
   siren: string | null;
   regime: string | null;
   gardeJusquAt: Date | null;
+  promesseClientAt: Date | null;
   rappelGardeEnvoyeAt: Date | null;
   rappelPersonneAt: Date | null;
   repriseAt: Date | null;
@@ -69,6 +70,7 @@ function ligne(p: Partial<Ligne> = {}): Ligne {
     siren: "123456789",
     regime: "garde_v3",
     gardeJusquAt: LIMITE,
+    promesseClientAt: new Date("2026-12-17T10:00:00.000Z"),
     rappelGardeEnvoyeAt: null,
     rappelPersonneAt: null,
     repriseAt: null,
@@ -340,7 +342,7 @@ describe("libellés", () => {
 
 const OUI = async () => true;
 const RECUE = new Date("2026-12-16T09:30:00.000Z");
-const PAS_GARDEE = () => [ligne({ regime: null, gardeJusquAt: null })];
+const PAS_GARDEE = () => [ligne({ regime: null, gardeJusquAt: null, promesseClientAt: null })];
 
 describe("correction 2 : doublons bornés, avec échéance, SIREN sinon empreinte", () => {
   it("la recherche d'un doublon est BORNÉE : garde en cours ou réservation de moins de 60 jours", async () => {
@@ -380,6 +382,37 @@ describe("correction 2 : doublons bornés, avec échéance, SIREN sinon empreint
     const r = await passerGardes(new Date("2026-12-16T17:05:00.000Z"), db(), dep());
     expect(r.reprises).toBe(1);
     expect(h.lignes[0]!.repriseAt?.toISOString()).toBe(LIMITE.toISOString());
+    expect(h.blocages).toHaveLength(0);
+  });
+
+  it("suit un doublon de la réception à l'échéance : aucun rappel, aucun e-mail de reprise", async () => {
+    h.lignes = PAS_GARDEE();
+    etat.dejaFirst = { id: "d0" };
+    const r = await poserGarde(
+      { id: "d1", memberId: "m1", apporteurId: "a1", siren: "123456789" },
+      RECUE,
+      null,
+      db(),
+      OUI,
+    );
+    expect(r).toEqual({ statut: "doublon" });
+    const limite = h.lignes[0]!.gardeJusquAt!;
+    expect(h.lignes[0]!.promesseClientAt).toBeNull();
+
+    // Une heure avant l'échéance : le rappel avec boutons ne part pas.
+    const d = dep();
+    const avant = await passerGardes(new Date(limite.getTime() - 30 * 60_000), db(), d);
+    expect(avant).toEqual({ rappels: 0, reprises: 0 });
+    expect(h.lignes[0]!.rappelGardeEnvoyeAt).toBeNull();
+    expect(d.envoyer).not.toHaveBeenCalled();
+
+    // À l'échéance : remis à « à appeler par nous », sans e-mail ni blocage.
+    etat.dejaFirst = { id: "d0" };
+    const apres = await passerGardes(new Date(limite.getTime() + 5 * 60_000), db(), d);
+    expect(apres.rappels).toBe(0);
+    expect(apres.reprises).toBe(1);
+    expect(h.lignes[0]!.repriseAt?.getTime()).toBe(limite.getTime());
+    expect(d.envoyer).not.toHaveBeenCalled();
     expect(h.blocages).toHaveLength(0);
   });
 

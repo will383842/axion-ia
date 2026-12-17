@@ -348,6 +348,8 @@ async function passerRappels(maintenant: Date, db: Db, dep: DependancesGardes): 
       rappelGardeEnvoyeAt: null,
       rappelPersonneAt: null,
       repriseAt: null,
+      // Un doublon (sans promesse client) est « informé sans boutons » : aucun rappel.
+      promesseClientAt: { not: null },
       gardeJusquAt: { gt: maintenant, lte: new Date(maintenant.getTime() + 2 * 3_600_000) },
     },
     select: { id: true, memberId: true, apporteurId: true, submissionId: true, gardeJusquAt: true },
@@ -366,6 +368,7 @@ async function passerRappels(maintenant: Date, db: Db, dep: DependancesGardes): 
           rappelGardeEnvoyeAt: null,
           rappelPersonneAt: null,
           repriseAt: null,
+          promesseClientAt: { not: null },
           gardeJusquAt: { gt: maintenant },
         },
         data: { rappelGardeEnvoyeAt: maintenant },
@@ -424,6 +427,7 @@ async function passerEcheances(maintenant: Date, db: Db, dep: DependancesGardes)
       submissionId: true,
       siren: true,
       gardeJusquAt: true,
+      promesseClientAt: true,
     },
     orderBy: { gardeJusquAt: "asc" },
     take: LOT,
@@ -495,7 +499,9 @@ async function passerEcheances(maintenant: Date, db: Db, dep: DependancesGardes)
         if (codeAbsent(e)) throw e;
         console.error("[demandes-garde] identité illisible, alerte sans nom");
       }
-      if (l.apporteurId && id.email) {
+      // Doublon (pas de promesse client) : remis à « à appeler par nous » sans e-mail à l'apporteur.
+      const doublon = l.promesseClientAt === null;
+      if (!doublon && l.apporteurId && id.email) {
         const mail = {
           apporteurId: l.apporteurId,
           demandeId: l.id,
