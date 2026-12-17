@@ -146,9 +146,9 @@ describe("écriture", () => {
   });
 });
 
-it("(10) 41 clés, toutes préfixées equipe.", () => {
+it("(10) 44 clés, toutes préfixées equipe.", () => {
   const v = Object.values(CLES_EQUIPE);
-  expect(v.length).toBe(41);
+  expect(v.length).toBe(44);
   expect(v).toContain("equipe.apporteur_affiche_journee_ia");
   expect(v).toContain("equipe.kit_google_fiche_officielle");
   expect(v).toContain("equipe.page_fondateur_v2");
@@ -180,6 +180,45 @@ describe("socle page provisoire, affectation et suivi : cinq interrupteurs ÉTEI
     h.lignes = [];
     const r = await lireInterrupteursEquipe([...NOUVEAUX]);
     for (const k of NOUVEAUX) expect(r[k].actif).toBe(false);
+  });
+});
+
+describe("demandes de clients, régime garde : trois interrupteurs ÉTEINTS par défaut", () => {
+  const NOUVEAUX = [
+    "equipe.garde_demandes",
+    "equipe.garde_temoin_client",
+    "equipe.indisponibilites",
+  ] as const;
+  it("les trois clés existent, avec un libellé, et ne font pas partie de l'allumage des pages", () => {
+    const v = Object.values(CLES_EQUIPE) as string[];
+    for (const k of NOUVEAUX) {
+      expect(v).toContain(k);
+      expect(ALLUMAGE_PAGES_COLLABORATEURS as readonly string[]).not.toContain(k);
+      expect(LIBELLES_INTERRUPTEURS[k].nom.length).toBeGreaterThan(0);
+    }
+  });
+  it("aucune ligne en base, ligne mal formée ou base en panne ⇒ les trois sont éteintes", async () => {
+    h.lignes = [];
+    h.erreur = false;
+    viderCacheInterrupteursEquipe();
+    const r = await lireInterrupteursEquipe([...NOUVEAUX]);
+    for (const k of NOUVEAUX) expect(r[k].actif).toBe(false);
+    h.lignes = NOUVEAUX.map((key) => ({
+      key,
+      value: { actif: true },
+      updatedAt: new Date(),
+      updatedByAdminId: null,
+    }));
+    viderCacheInterrupteursEquipe();
+    const r2 = await lireInterrupteursEquipe([...NOUVEAUX]);
+    for (const k of NOUVEAUX) expect(r2[k].actif).toBe(false);
+    h.erreur = true;
+    viderCacheInterrupteursEquipe();
+    const r3 = await lireInterrupteursEquipe([...NOUVEAUX]);
+    for (const k of NOUVEAUX) expect(r3[k].actif).toBe(false);
+    h.erreur = false;
+    h.lignes = [];
+    viderCacheInterrupteursEquipe();
   });
 });
 

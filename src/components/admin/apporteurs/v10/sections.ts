@@ -1,0 +1,187 @@
+/**
+ * Console V10 — les sections de la barre (liste fermée, maquette console v4.4, écran C-01).
+ *
+ * Les adresses sont les adresses ACTUELLES du code : rien n'est déplacé, rien n'est inventé.
+ * `chemin` est relatif à `/fr/<adminPrefix>`. Un test relit l'arborescence et refuse toute
+ * adresse sans `page.tsx` ni `route.ts`.
+ *
+ * Un layout ne se re-rend pas à la navigation : l'onglet actif se déduit du chemin courant lu par
+ * l'île client `NavigationSectionV10` (usePathname), jamais d'un en-tête figé. Le chemin ne porte pas la requête : les
+ * onglets qui ne diffèrent que par `?onglet=` (liste des apporteurs) n'ont donc pas d'état actif
+ * ici ; la page porte déjà ses propres onglets.
+ */
+
+export interface PageBarre {
+  cle: string;
+  libelle: string;
+  /** Chemin relatif à `/fr/<adminPrefix>`. */
+  chemin: string;
+  /** Requête fixe (sans « ? »). Une page à requête n'est jamais marquée active. */
+  requete?: string;
+  /** Autres préfixes de chemin qui relèvent de la même page. */
+  aussi?: ReadonlyArray<string>;
+  /** Route qui renvoie un fichier : lien simple, jamais marquée active. */
+  telechargement?: boolean;
+}
+
+export interface SectionBarre {
+  cle: string;
+  libelle: string;
+  pages: ReadonlyArray<PageBarre>;
+  /** « Autres pages » : en bout de rangée. */
+  autres: ReadonlyArray<PageBarre>;
+}
+
+export interface Resolution {
+  section: SectionBarre;
+  /** Absente quand le chemin est une sous-page sans onglet propre (fiche) ou à requête. */
+  page?: PageBarre;
+}
+
+export function sectionsConsoleV10(o: {
+  challengesActifs: boolean;
+  annee: number;
+  /** Droit « facturer » : sans lui, la route du DAS2 répond 403, le lien n'est pas montré. */
+  peutFacturer: boolean;
+}): ReadonlyArray<SectionBarre> {
+  const pagesArgent: PageBarre[] = [
+    { cle: "commissions", libelle: "Commissions", chemin: "/apporteurs/commissions" },
+    {
+      cle: "journal",
+      libelle: "Journal des autofactures",
+      chemin: "/apporteurs/commissions/journal",
+    },
+    { cle: "releves", libelle: "Relevés", chemin: "/apporteurs/releves" },
+    {
+      cle: "comptes",
+      libelle: "Comptes bancaires",
+      chemin: "/apporteurs/changements-de-compte",
+      aussi: ["/apporteurs/reprise-empreintes-iban"],
+    },
+  ];
+  if (o.peutFacturer) {
+    pagesArgent.push({
+      cle: "das2",
+      libelle: "Paiements sortants (DAS2)",
+      chemin: "/paiements-sortants/das2/export",
+      requete: `annee=${o.annee}`,
+      telechargement: true,
+    });
+  }
+  const sections: SectionBarre[] = [
+    {
+      cle: "candidats",
+      libelle: "Candidats",
+      pages: [
+        { cle: "candidats", libelle: "Candidats", chemin: "/contacts/commercial" },
+        { cle: "provenance", libelle: "Provenance des annonces", chemin: "/annonces" },
+        { cle: "liens", libelle: "Liens de campagne", chemin: "/annonces/liens" },
+        { cle: "trame", libelle: "Trame d'échange", chemin: "/imprimes/trame-apporteur" },
+      ],
+      autres: [
+        { cle: "tunnel", libelle: "Tunnel vidéo", chemin: "/tunnels/apporteurs" },
+        { cle: "cartes-qr", libelle: "Cartes QR", chemin: "/qr-codes/cartes-apporteurs" },
+      ],
+    },
+    {
+      cle: "apporteurs",
+      libelle: "Apporteurs",
+      pages: [
+        { cle: "actifs", libelle: "Actifs", chemin: "/apporteurs", requete: "onglet=actifs" },
+        {
+          cle: "a_verifier",
+          libelle: "À vérifier",
+          chemin: "/apporteurs",
+          requete: "onglet=a_verifier",
+        },
+        {
+          cle: "en_cours",
+          libelle: "Dossier en cours",
+          chemin: "/apporteurs",
+          requete: "onglet=en_cours",
+        },
+        { cle: "retires", libelle: "Retirés", chemin: "/apporteurs", requete: "onglet=retires" },
+        {
+          cle: "fermes",
+          libelle: "Refusés ou terminés",
+          chemin: "/apporteurs",
+          requete: "onglet=fermes",
+        },
+      ],
+      autres: [
+        { cle: "documents", libelle: "Documents du contrat", chemin: "/apporteurs/documents" },
+        { cle: "modeles", libelle: "Modèles d'e-mails", chemin: "/apporteurs/modeles-emails" },
+      ],
+    },
+    {
+      cle: "entreprises",
+      libelle: "Entreprises présentées",
+      pages: [
+        { cle: "presentations", libelle: "Présentations", chemin: "/apporteurs/entreprises" },
+        {
+          cle: "file-attente",
+          libelle: "File d'attente",
+          chemin: "/apporteurs/entreprises/file-attente",
+        },
+        {
+          cle: "annulations",
+          libelle: "Annulations",
+          chemin: "/apporteurs/entreprises/annulations",
+        },
+        { cle: "registre", libelle: "Registre", chemin: "/apporteurs/registre" },
+      ],
+      autres: [],
+    },
+    {
+      cle: "argent",
+      libelle: "Argent",
+      pages: pagesArgent,
+      autres: [],
+    },
+  ];
+  if (o.challengesActifs) {
+    sections.push({
+      cle: "challenges",
+      libelle: "Challenges et primes",
+      pages: [{ cle: "challenges", libelle: "Challenges", chemin: "/apporteurs/challenges" }],
+      autres: [],
+    });
+  }
+  return sections;
+}
+
+export function hrefDe(base: string, p: PageBarre): string {
+  return `${base}${p.chemin}${p.requete ? `?${p.requete}` : ""}`;
+}
+
+function longueurCorrespondance(rel: string, p: PageBarre): number {
+  let meilleure = -1;
+  for (const c of [p.chemin, ...(p.aussi ?? [])]) {
+    if ((rel === c || rel.startsWith(`${c}/`)) && c.length > meilleure) meilleure = c.length;
+  }
+  return meilleure;
+}
+
+/** Section et page actives d'après le chemin relatif (sans `/fr/<adminPrefix>`, sans requête). */
+export function resoudre(sections: ReadonlyArray<SectionBarre>, rel: string): Resolution {
+  let gagnant: { section: SectionBarre; page: PageBarre; longueur: number } | undefined;
+  for (const section of sections) {
+    for (const page of [...section.pages, ...section.autres]) {
+      const longueur = longueurCorrespondance(rel, page);
+      if (longueur > (gagnant?.longueur ?? -1)) gagnant = { section, page, longueur };
+    }
+  }
+  if (!gagnant) {
+    return { section: (sections.find((s) => s.cle === "apporteurs") ?? sections[0])! };
+  }
+  const sansEtat = gagnant.page.requete !== undefined || gagnant.page.telechargement === true;
+  return sansEtat ? { section: gagnant.section } : { section: gagnant.section, page: gagnant.page };
+}
+
+/** Chemin relatif d'après l'en-tête `x-pathname` (`/fr/<adminPrefix>/…`). */
+export function cheminRelatif(pathname: string, adminPrefix: string): string {
+  const sansRequete = pathname.split("?")[0] ?? "";
+  const prefixe = `/fr/${adminPrefix}`;
+  const rel = sansRequete.startsWith(prefixe) ? sansRequete.slice(prefixe.length) : sansRequete;
+  return rel.length > 1 ? rel.replace(/\/+$/, "") : rel;
+}

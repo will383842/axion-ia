@@ -11,12 +11,7 @@ import { Prisma } from "../../../../prisma/generated/client";
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { lireEquipe } from "../ecran/equipe";
 import { periodesDepenses, type PeriodesDepenses } from "./periodes-paris";
-import {
-  PLAFOND_JOUR_EQUIPE_USD,
-  PLAFOND_MENSUEL_EQUIPE_USD,
-  PLAFOND_PASSAGE_EQUIPE_USD,
-  PLAFOND_SEMAINE_EQUIPE_USD,
-} from "./plafonds-equipe";
+import { lirePlafondsEquipe, type PlafondsEquipeUsd } from "./plafonds-equipe";
 
 export type LecteurDepenses = Pick<PrismaClient, "costLedger">;
 
@@ -41,6 +36,25 @@ export async function lireDepensesUsd(
 ): Promise<number> {
   const r = await db.costLedger.aggregate({ _sum: { costUsd: true }, where: ou(filtre) });
   return r._sum.costUsd ? Number(r._sum.costUsd) : 0;
+}
+
+/**
+ * Dollars dépensés depuis un instant, sur les seules lignes dont `jobId` est un job de
+ * `content_gen_jobs` (le générateur de contenus : visio, Qualiopi, équipe textes et photo, qui
+ * écrivent aussi dans le registre, ne comptent pas). Sert le plafond de dépense par jour du
+ * générateur ; le début de journée (Paris) est calculé par l'appelant.
+ */
+export async function lireDepensesGenerateurDepuisUsd(
+  db: LecteurDepensesBrut,
+  depuis: Date,
+): Promise<number> {
+  const rows = await db.$queryRaw<
+    Array<{ total: number | string | null }>
+  >`SELECT COALESCE(SUM("costUsd"), 0)::float8 AS total
+      FROM cost_ledger
+      WHERE "timestamp" >= ${depuis}
+        AND "jobId" IN (SELECT id FROM content_gen_jobs)`;
+  return Number(rows[0]?.total ?? 0);
 }
 
 export interface DepenseFournisseur {
@@ -323,10 +337,10 @@ export interface JournalEquipe {
   readonly jourUnites: Unites;
   readonly semaineUnites: Unites;
   readonly moisUnites: Unites;
-  /** Plafond − consommé, jamais négatif. */
-  readonly restantJourUnites: Unites;
-  readonly restantSemaineUnites: Unites;
-  readonly restantMoisUnites: Unites;
+  /** Plafond − consommé, jamais négatif. `null` = plafond non renseigné (rien n'en est déduit). */
+  readonly restantJourUnites: Unites | null;
+  readonly restantSemaineUnites: Unites | null;
+  readonly restantMoisUnites: Unites | null;
   readonly dernierPassage: { readonly unites: Unites; readonly compte: string } | null;
   readonly nonSoldees: ReadonlyArray<LigneNonSoldee>;
   readonly depassements: ReadonlyArray<LigneDepassement>;
@@ -338,10 +352,11 @@ export interface JournalEquipe {
 }
 
 export interface DepensesEquipe {
-  readonly plafondPassageUsd: number;
-  readonly plafondJourUsd: number;
-  readonly plafondSemaineUsd: number;
-  readonly plafondMensuelUsd: number;
+  /** Plafonds lus dans l'environnement serveur ; `null` = non renseigné. */
+  readonly plafondPassageUsd: number | null;
+  readonly plafondJourUsd: number | null;
+  readonly plafondSemaineUsd: number | null;
+  readonly plafondMensuelUsd: number | null;
   /** `null` = table absente ou illisible : « indisponible », jamais 0 $. */
   readonly journal: JournalEquipe | null;
   /** `null` = rapports illisibles. */
@@ -360,6 +375,7 @@ export function assemblerJournalEquipe(
   lignes: ReadonlyArray<LigneEquipeBrute>,
   p: PeriodesDepenses,
   maintenant: Date,
+  plafonds: PlafondsEquipeUsd = lirePlafondsEquipe(),
 ): JournalEquipe {
   let jour = 0;
   let semaine = 0;
@@ -437,15 +453,15 @@ export function assemblerJournalEquipe(
       });
     }
   }
-  const restant = (plafondUsd: number, consomme: number) =>
-    Math.max(0, Math.round(plafondUsd * 10000) - consomme);
+  const restant = (plafondUsd: number | null, consomme: number) =>
+    plafondUsd === null ? null : Math.max(0, Math.round(plafondUsd * 10000) - consomme);
   return {
     jourUnites: jour,
     semaineUnites: semaine,
     moisUnites: mois,
-    restantJourUnites: restant(PLAFOND_JOUR_EQUIPE_USD, jour),
-    restantSemaineUnites: restant(PLAFOND_SEMAINE_EQUIPE_USD, semaine),
-    restantMoisUnites: restant(PLAFOND_MENSUEL_EQUIPE_USD, mois),
+    restantJourUnites: restant(plafonds.jour, jour),
+    restantSemaineUnites: restant(plafonds.semaine, semaine),
+    restantMoisUnites: restant(plafonds.mensuel, mois),
     dernierPassage: dernier === null ? null : { unites: dernier.unites, compte: dernier.compte },
     nonSoldees,
     depassements,
@@ -515,6 +531,7 @@ export async function lireJournalEquipe(
 export function assemblerDepensesEquipe(
   journal: JournalEquipe | null,
   rapports: RapportsEquipe | null,
+  plafonds: PlafondsEquipeUsd = lirePlafondsEquipe(),
 ): DepensesEquipe {
   const rapportDiffere =
     journal !== null &&
@@ -523,10 +540,10 @@ export function assemblerDepensesEquipe(
     !journal.nonSoldees.some((n) => n.dansMois) &&
     Math.abs(rapports.moisUnites - journal.moisUnites) > ECART_RAPPORT_UNITES;
   return {
-    plafondPassageUsd: PLAFOND_PASSAGE_EQUIPE_USD,
-    plafondJourUsd: PLAFOND_JOUR_EQUIPE_USD,
-    plafondSemaineUsd: PLAFOND_SEMAINE_EQUIPE_USD,
-    plafondMensuelUsd: PLAFOND_MENSUEL_EQUIPE_USD,
+    plafondPassageUsd: plafonds.passage,
+    plafondJourUsd: plafonds.jour,
+    plafondSemaineUsd: plafonds.semaine,
+    plafondMensuelUsd: plafonds.mensuel,
     journal,
     rapports,
     rapportDiffere,

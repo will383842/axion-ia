@@ -8,7 +8,8 @@
  *
  * Ce contrôle LIT l'image avant publication : existence, type, dimensions minimales, poids maximal,
  * et résolution de l'og:image. Toute anomalie ajoute une barrière « image-hero » : le contenu part
- * en RELECTURE HUMAINE avec le motif, jamais refusé ni dé-indexé. Les contenus déjà en ligne ne
+ * en RELECTURE HUMAINE avec le motif, jamais refusé ni dé-indexé. Une image hors charte (banque
+ * tierce, hôte extérieur) est BLOQUANTE comme les autres motifs (charte v3.4, fin des photos Unsplash). Les contenus déjà en ligne ne
  * sont jamais relus par ce module (il n'est appelé qu'à la génération).
  *
  * Règles réutilisées, pas dupliquées (système d'images publiques, #3759 et #3763) :
@@ -92,7 +93,14 @@ export function hotesAutorises(origine: string): ReadonlySet<string> {
   return new Set([nu, `www.${nu}`]);
 }
 
-const RACINES_LOCALES: readonly string[] = [...RACINES_IMAGES_ADMISES, `${CHEMIN_IMAGES}/`];
+/** Illustration de rubrique des articles (charte v3.4) : `/api/og/article/<rubrique>[/4x3|/1x1]`. */
+export const CHEMIN_ILLUSTRATION_ARTICLE = "/api/og/article/";
+
+const RACINES_LOCALES: readonly string[] = [
+  ...RACINES_IMAGES_ADMISES,
+  `${CHEMIN_IMAGES}/`,
+  CHEMIN_ILLUSTRATION_ARTICLE,
+];
 
 /** Vrai si un chemin local est dans une racine d'images de la marque. */
 export function cheminDeLaMarque(chemin: string): boolean {
@@ -257,13 +265,6 @@ const LIBELLES: Record<MotifImageHero, string> = {
 /** Barrière de relecture (motif en français dans le libellé), ou `null` si l'image est saine. */
 export function barriereImageHero(r: ResultatImageHero): BarriereRelecture | null {
   if (r.ok) return null;
-  // Image d'un autre site (Unsplash, seule source du générateur aujourd'hui) : observée
-  // seulement. La bloquer enverrait presque tout en relecture ; à durcir quand le
-  // générateur posera les illustrations de rubrique (charte v3.4).
-  if (r.motifs.includes("hote-non-autorise")) {
-    console.warn("[content-gen] image hero externe (observation, sans blocage) :", r.motifs);
-    return null;
-  }
   return {
     code: "image-hero",
     libelle: `Image d'en-tête à revoir : ${r.motifs.map((m) => LIBELLES[m]).join(" ; ")}`,

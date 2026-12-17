@@ -81,8 +81,8 @@ describe("contenu /prix-audit-ia", () => {
     expect(TEXTES.surDevis.automatisation.texte).toMatch(/forfait est fixé avant de commencer/);
   });
 
-  it("le bouton principal dit « Réserver un Diagnostic IA »", () => {
-    expect(TEXTES.cta).toBe("Réserver un Diagnostic IA");
+  it("le bouton principal dit « Réserver un échange » (jamais « Diagnostic IA » en public)", () => {
+    expect(TEXTES.cta).toBe("Réserver un échange");
   });
 
   it("compte de 5 à 7 questions, liens internes et bouton vers le Diagnostic IA", () => {

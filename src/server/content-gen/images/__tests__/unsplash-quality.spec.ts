@@ -60,6 +60,7 @@ let responses: Array<unknown[]>;
 const fetchMock = vi.fn();
 
 beforeEach(() => {
+  process.env.HERO_PHOTOS_LEGACY = "true"; // circuit photo rallumé : ces tests couvrent le retour arrière
   redisSets.clear();
   prismaState.heroes = [];
   prismaState.bodyKeys = [];
@@ -75,6 +76,7 @@ beforeEach(() => {
   delete process.env.CONTENT_IMAGES_QUALITE;
 });
 afterEach(() => {
+  delete process.env.HERO_PHOTOS_LEGACY;
   vi.unstubAllGlobals();
   delete process.env.UNSPLASH_ACCESS_KEY;
 });

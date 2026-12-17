@@ -97,6 +97,10 @@ const nextConfig: NextConfig = {
   // (sitemap.ts). N'est PAS inliné dans les bundles client.
   env: {
     BUILD_TIME: BUILD_TIME_ISO,
+    // P-obs-5 : release Sentry du navigateur = SHA du build (même valeur que
+    // `SENTRY_RELEASE` du runtime). NEXT_PUBLIC_ : inlinée dans le bundle client
+    // (un SHA de commit public, pas un secret). `dev` hors build d'image.
+    NEXT_PUBLIC_SENTRY_RELEASE: process.env["SENTRY_RELEASE"] ?? process.env["BUILD_SHA"] ?? "dev",
   },
   // P1-22 (audit re-run 2026-05-15 AGENT 7) — compress: false.
   // Caddy 2 compresse avec brotli 9 + zstd + gzip 6 en amont (Caddyfile
@@ -1132,6 +1136,13 @@ const nextConfig: NextConfig = {
         source: "/email/:path*",
         headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }],
       },
+      // Logos rectangles officiels (JSON-LD, en-tête des e-mails, cartes) : fichiers publics de marque.
+      // L'aperçu d'e-mail de la console (iframe `sandbox=""`) et les sites tiers qui affichent le logo
+      // les chargent en cross-origin : sans cette règle, la règle globale `same-origin` les bloque.
+      {
+        source: "/logo-axion-ia-rectangle-:variante.png",
+        headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }],
+      },
       // Films des pages d'atterrissage (`public/videos/`, ex. VSL apporteurs) : nom de
       // fichier VERSIONNÉ (`…-v1.mp4`), donc cache long et immuable (1 an). Un film refait
       // prend un nouveau nom. Sans cette règle, Cloudflare revalide chaque lecture.
@@ -1421,16 +1432,25 @@ const sentryProject = process.env["SENTRY_PROJECT"];
 const sentryBuildOptions = {
   ...(sentryOrg ? { org: sentryOrg } : {}),
   ...(sentryProject ? { project: sentryProject } : {}),
-  // Silencieux quand pas en CI pour ne pas polluer dev local.
-  silent: !process.env["CI"],
-  // Skip upload si toggle d'audit OU si AUTH_TOKEN absent (CI sans secrets).
-  disableServerWebpackPlugin: sentryDisableAutoUpload || !process.env["SENTRY_AUTH_TOKEN"],
-  disableClientWebpackPlugin: sentryDisableAutoUpload || !process.env["SENTRY_AUTH_TOKEN"],
+  // Non silencieux : un échec d'envoi des cartes de source doit se lire dans le
+  // journal du build.
+  silent: false,
+  // Pas d'envoi si toggle d'audit OU si AUTH_TOKEN absent (CI sans secrets).
+  // @sentry/nextjs 10.70 : `disableServerWebpackPlugin`, `disableClientWebpackPlugin`
+  // et `hideSourceMaps` n'existent plus (sans effet) ; l'interrupteur est
+  // `sourcemaps.disable` (vérifié dans types.d.ts du paquet).
   // Tunnel optionnel — bypass adblockers (ajouter une route /monitoring si désiré
   // Sprint 16). Pour l'instant on n'active pas pour éviter d'augmenter la
   // surface d'attaque sans monitoring tunnelé en place.
   // tunnelRoute: "/monitoring",
-  hideSourceMaps: true,
+  // P-obs-5 : `sourcemaps.disable` coupe tout (génération, envoi, suppression)
+  // sans jeton ; avec jeton, `deleteSourcemapsAfterUpload` supprime les .map une
+  // fois envoyés. Filet : le Dockerfile supprime tout `.map` restant de `.next`
+  // après le build, côté serveur comme côté client.
+  sourcemaps: {
+    disable: sentryDisableAutoUpload || !process.env["SENTRY_AUTH_TOKEN"],
+    deleteSourcemapsAfterUpload: true,
+  },
   widenClientFileUpload: true,
   reactComponentAnnotation: { enabled: false },
   // Perf (lot 1 socle [locale]) : pas d'injection du manifeste de routes côté

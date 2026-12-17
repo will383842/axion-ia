@@ -92,7 +92,8 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
     // V2-3 (plan K) : motifs d'exclusion par jour. Canonique à venir (K5 : `lecture-unique/motifs.ts`).
     nom: "motifs d'exclusion par jour (seoMotifJour.findMany/groupBy/aggregate)",
     re: /seoMotifJour\.(findMany|groupBy|aggregate)\b/,
-    canoniques: [],
+    // P-mesure-6 : l'export « Pages » (série csv indexe / non_indexe) sert à étalonner l'échantillon.
+    canoniques: ["src/server/seo-pilotage/lecture-unique/etalonnage-indexation.ts"],
     dette: [],
   },
   {
@@ -100,7 +101,11 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
     // plan du site (K8 : `lecture-unique/lastmod-reel.ts`) s'ajoutera à cette liste.
     nom: "empreintes de pages (seoPageEmpreinte.findMany)",
     re: /seoPageEmpreinte\.findMany\b/,
-    canoniques: ["src/server/seo-pilotage/empreintes/suivi.ts"],
+    canoniques: [
+      "src/server/seo-pilotage/empreintes/suivi.ts",
+      // R22 : compteur hebdomadaire (lecture seule, ne garde que des nombres, jamais une empreinte).
+      "src/server/seo-pilotage/empreintes/compteur-equipe.ts",
+    ],
     dette: [],
   },
   {

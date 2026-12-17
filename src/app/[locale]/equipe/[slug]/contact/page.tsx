@@ -44,7 +44,9 @@ interface Contexte {
   accord: "f" | "m" | "n";
   titreComplet: string;
   fiche: FichePublique;
-  /** Promesse des 4 heures permise (interrupteurs allumés, personne non en pause). */
+  /** Page provisoire : le message reste chez Axion-IA.com (textes propres, aucune transmission). */
+  provisoire: boolean;
+  /** Promesse des 4 heures permise (interrupteurs allumés, personne non en pause) ; jamais sur une page provisoire. */
   promesse: boolean;
 }
 
@@ -63,6 +65,31 @@ async function lireContexte(locale: string, slug: string): Promise<Contexte | nu
   if (!hasLocale(routing.locales, locale) || locale !== "fr") return null;
   if (!(await interrupteurEquipeActif("equipe.contact_page"))) return null;
   const resolu = await resoudreFicheEquipe(slug).catch(() => null);
+  // Page provisoire : même formulaire, sans portrait ni fiche complète (avatar à initiales, prénom, département).
+  if (resolu?.type === "provisoire") {
+    const f = fichePublique({
+      slug,
+      categorie: "apporteur",
+      prenom: resolu.fiche.prenom,
+      estDirigeantPrincipal: false,
+      accord: "n",
+      fonction: "",
+      reponseQui: "",
+      afficherSurCarte: true,
+      ...(resolu.fiche.ville ? { ville: resolu.fiche.ville } : {}),
+      departement: resolu.fiche.departementCode,
+    });
+    if (!f || f.slug !== slug) return null;
+    return {
+      slug,
+      prenom: f.nom,
+      accord: "n",
+      titreComplet: `Écrire à ${f.nom}`,
+      fiche: f,
+      provisoire: true,
+      promesse: false,
+    };
+  }
   if (!resolu || resolu.type !== "membre") return null;
   if (resolu.membre.category !== "apporteur") return null;
   try {
@@ -77,6 +104,7 @@ async function lireContexte(locale: string, slug: string): Promise<Contexte | nu
       accord: publique.accord,
       titreComplet: `Écrire à ${titreFiche(publique)}`,
       fiche: publique,
+      provisoire: false,
     };
   } catch {
     return null;
@@ -167,14 +195,16 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
       </Container>
       <Container className="max-w-2xl py-10 sm:py-14">
         <h1
-          className="text-fg text-3xl leading-tight font-medium tracking-tight sm:text-4xl"
+          className={`text-fg text-3xl leading-tight font-medium tracking-tight sm:text-4xl ${c.provisoire ? "mb-8" : ""}`}
           style={{ fontFamily: "var(--font-serif)" }}
         >
           Écrire à {c.prenom}
         </h1>
-        <p className="text-fg-soft mt-3 mb-8 text-base leading-relaxed">
-          {sousTitreEcrireA(c.prenom, c.accord, c.promesse)}
-        </p>
+        {c.provisoire ? null : (
+          <p className="text-fg-soft mt-3 mb-8 text-base leading-relaxed">
+            {sousTitreEcrireA(c.prenom, c.accord, c.promesse, c.provisoire)}
+          </p>
+        )}
         <ol
           aria-label="Mise en relation"
           data-palette={paletteCarte(c.fiche)}
@@ -202,12 +232,19 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
             Revenir à la page de {c.prenom}
           </Link>
         </p>
+        {c.provisoire ? (
+          // Page provisoire : le sous-titre est posé juste au-dessus des champs, en taille normale (texte validé le 16/12/2026).
+          <p className="text-fg mb-4 text-base leading-relaxed">
+            {sousTitreEcrireA(c.prenom, c.accord, c.promesse, c.provisoire)}
+          </p>
+        ) : null}
         <FormulaireEcrireA
           action={submitContactEquipeAction.bind(null, slug)}
           prenom={c.prenom}
           accord={c.accord}
           promesse={c.promesse}
           depuisAppel={depuisDeLaFiche(slug, true)}
+          provisoire={c.provisoire}
         />
         <section aria-labelledby="ensuite" className="bg-sand mt-10 rounded-3xl p-5">
           <h2
@@ -218,7 +255,7 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
             Ce qui se passe ensuite
           </h2>
           <ol className="text-fg-soft mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed">
-            {etapesApres(c.prenom, c.accord, c.promesse).map((e) => (
+            {etapesApres(c.prenom, c.accord, c.promesse, c.provisoire).map((e) => (
               <li key={e}>{e}</li>
             ))}
           </ol>

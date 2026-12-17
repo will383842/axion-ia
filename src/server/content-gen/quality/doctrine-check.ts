@@ -14,6 +14,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { findNonSsotPrices } from "./price-gate";
+import { formulesRefuseesTrouvees } from "@/server/content-gen/brand/formules-refusees";
 import {
   detecterInterdits,
   normaliserPourControle,
@@ -274,6 +275,17 @@ export async function checkDoctrine(
     if (phrase.severity === "block") blocking.push(violation);
     else if (phrase.severity === "warn") warnings.push(violation);
     else infos.push(violation);
+  }
+
+  // 3ter. Formules de vocabulaire refusées par la direction : simple avertissement,
+  // jamais un blocage (un fait réel cité tel quel reste publiable).
+  for (const f of formulesRefuseesTrouvees(text)) {
+    warnings.push({
+      pattern: `formule-refusee:${f.formule.formule}`,
+      severity: "warn",
+      reason: `Formule refusée : ${f.formule.raison}`,
+      occurrences: f.occurrences,
+    });
   }
 
   // 3bis. Price-gate SSOT — bloque tout montant € absent de pricing.ts (les

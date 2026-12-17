@@ -29,6 +29,8 @@ export const PART_VISUELLE_MIN = 0.35;
 export const FORMATS = {
   partage: { l: 1200, h: 675 },
   carre: { l: 1080, h: 1080 },
+  /** 4:3 : image d'article pour le JSON-LD (Google Article demande 16:9, 4:3 et 1:1). */
+  classique43: { l: 1200, h: 900 },
   portrait45: { l: 1080, h: 1350 },
   story: { l: 1080, h: 1920 },
   epingle: { l: 1000, h: 1500 },

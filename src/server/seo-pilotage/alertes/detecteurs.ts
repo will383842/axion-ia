@@ -32,7 +32,18 @@ export interface Alerte {
   readonly titre: string;
   readonly quoi: string;
   readonly action: string;
+  /** Absent = « alerte ». « info » : à lire, sans urgence. */
+  readonly niveau?: "alerte" | "info";
+  /** Durée d'anti-répétition propre (secondes) ; absent = durée par défaut de la tâche. */
+  readonly repetitionS?: number;
+  /** Grave : part aussi sur Telegram si `SEO_ALERTES_TELEGRAM_ENABLED` est allumé (P-mesure-5). */
+  readonly grave?: boolean;
 }
+
+/** Plan « en attente » ou « pas relu » : un rappel par semaine n'apprend rien, 14 jours suffisent. */
+export const REPETITION_SITEMAP_ATTENTE_S = 14 * 24 * 3600;
+/** Plan avec erreurs ou avertissements : un rappel par semaine. */
+export const REPETITION_SITEMAP_ERREURS_S = 7 * 24 * 3600;
 
 const pct = (n: number): string => `${Math.round(n * 100)} %`;
 
@@ -150,6 +161,80 @@ export function alertesExploration(s: StatsExplorationLues | null, maintenant: D
   ];
 }
 
+/** Un plan du site « en attente » depuis plus de ce nombre d'heures est bloqué. */
+export const SITEMAP_ATTENTE_HEURES = 48;
+/** Un plan du site que Google n'a pas relu depuis ce nombre de jours est à regarder. */
+export const SITEMAP_LECTURE_JOURS = 14;
+
+export interface SitemapLu {
+  readonly chemin: string;
+  readonly erreurs: number | null;
+  readonly avertissements: number | null;
+  readonly enAttente: boolean;
+  readonly derniereLecture: string | null;
+}
+
+/**
+ * Plans du site déclarés à Google. UNE alerte par plan, qui réunit ses problèmes. La clé ne porte
+ * PAS le jour : un même problème garde la même clé, donc l'anti-répétition (7 ou 14 jours, `repetitionS`) l'espace ; un
+ * problème d'une autre nature (erreurs, attente, pas relu) a sa propre clé.
+ *
+ * « En attente » est daté par la SOUMISSION, c'est-à-dire la première fois où le plan a été vu en
+ * attente (`vuEnAttenteLe`, chemin → date ISO, tenu par la tâche) et non par la dernière lecture de
+ * Google. Date absente ou illisible : le critère de durée se tait, jamais de fausse alerte.
+ */
+export function alertesSitemaps(
+  sitemaps: ReadonlyArray<SitemapLu> | null,
+  maintenant: Date,
+  vuEnAttenteLe: Readonly<Record<string, string>> = {},
+): Alerte[] {
+  if (!sitemaps) return [];
+  const sortie: Alerte[] = [];
+  for (const s of sitemaps) {
+    const t = s.derniereLecture ? Date.parse(s.derniereLecture) : NaN;
+    const ageJ = Number.isFinite(t) ? (maintenant.getTime() - t) / 86_400_000 : null;
+    const vu = vuEnAttenteLe[s.chemin] ? Date.parse(vuEnAttenteLe[s.chemin]!) : NaN;
+    const attenteH = Number.isFinite(vu) ? (maintenant.getTime() - vu) / 3_600_000 : null;
+    const graves: string[] = [];
+    const natures: string[] = [];
+    if (s.erreurs !== null && s.erreurs > 0) {
+      graves.push(`${s.erreurs} erreur(s)`);
+      natures.push("erreurs");
+    }
+    if (s.enAttente && attenteH !== null && attenteH > SITEMAP_ATTENTE_HEURES) {
+      graves.push(`en attente depuis plus de ${SITEMAP_ATTENTE_HEURES} h`);
+      natures.push("attente");
+    }
+    if (ageJ !== null && ageJ > SITEMAP_LECTURE_JOURS) {
+      graves.push(`pas relu par Google depuis plus de ${SITEMAP_LECTURE_JOURS} jours`);
+      natures.push("non-lu");
+    }
+    const infos: string[] = [];
+    if (s.avertissements !== null && s.avertissements > 0) {
+      infos.push(`${s.avertissements} avertissement(s)`);
+    }
+    if (graves.length === 0 && infos.length === 0) continue;
+    const alerte = graves.length > 0;
+    const chemin = s.chemin.replace(/[^A-Za-z0-9._~:/-]/g, "_").slice(0, 200);
+    sortie.push({
+      cle: `sitemap:${chemin}:${alerte ? natures.join("+") : "avertissements"}`,
+      titre: alerte
+        ? "Un plan du site pose problème à Google"
+        : "Un plan du site a des avertissements",
+      quoi: `${s.chemin.slice(0, 200)} : ${[...graves, ...infos].join(", ")}.`,
+      action:
+        "Ouvrir la Search Console (Plans du site), lire le détail du plan, corriger puis le renvoyer si besoin.",
+      niveau: alerte ? "alerte" : "info",
+      // Les erreurs n'héritent jamais des 14 jours : 7 jours dès qu'il y en a (ou seulement des avertissements).
+      repetitionS:
+        alerte && !natures.includes("erreurs")
+          ? REPETITION_SITEMAP_ATTENTE_S
+          : REPETITION_SITEMAP_ERREURS_S,
+    });
+  }
+  return sortie;
+}
+
 /** Instantané `exploration_sondeur_robots` (H8), déjà lu : des nombres et des dates seulement. */
 export interface SondeurRobotsLu {
   readonly mesureLe: string;
@@ -220,11 +305,13 @@ export function alertesSondeurRobots(s: SondeurRobotsLu | null, maintenant: Date
     const m = Date.parse(s.robotsTxtModifieLe);
     if (Number.isFinite(m) && maintenant.getTime() - m <= FENETRE_ROBOTS_TXT_JOURS * 86_400_000) {
       sortie.push({
-        cle: "robots-txt-modifie",
+        // La date de modification est dans la clé : « fausse/réglée » sur une modification ne tait pas la suivante.
+        cle: `robots-txt-modifie:${s.robotsTxtModifieLe}`,
         titre: "robots.txt a changé",
         quoi: "Le contenu de robots.txt servi par le site n'est plus celui du passage précédent.",
         action:
           "Vérifier que la modification est voulue (aucun moteur de recherche bloqué par erreur).",
+        grave: true,
       });
     }
   }

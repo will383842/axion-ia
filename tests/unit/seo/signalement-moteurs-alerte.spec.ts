@@ -51,6 +51,13 @@ function simulerReseau(opts: {
   return appels;
 }
 
+/** Les alertes Telegram, sans `microsoft-refus` (testée dans indexnow-refus-microsoft-visible). */
+function alertesHorsMicrosoft(): string[] {
+  return sendTelegram.mock.calls
+    .map((c) => c[0].body)
+    .filter((b) => !b.includes("microsoft-refus"));
+}
+
 let erreurs: unknown[][];
 beforeEach(() => {
   magasinRedis.clear();
@@ -112,15 +119,15 @@ describe("IndexNow refuse partout : journal + alerte + repli Bing", () => {
     expect(ligne).toBeTruthy();
     const j = JSON.parse(String(ligne).replace(/^[^{]*/, ""));
     expect(j).toMatchObject({ evenement: "signalement-moteur", moteur: "indexnow", type });
-    expect(sendTelegram).toHaveBeenCalledTimes(1);
-    expect(sendTelegram.mock.calls[0]![0].body).toContain(String(code));
+    expect(alertesHorsMicrosoft()).toHaveLength(1);
+    expect(alertesHorsMicrosoft()[0]!).toContain(String(code));
   });
 
   it("timeout : alerte de type timeout", async () => {
     simulerReseau({ indexnow: "timeout", bing: 200 });
     await signalerAuxMoteurs("axion-ia.com", "k".repeat(32), URLS, "blog");
-    expect(sendTelegram).toHaveBeenCalledTimes(1);
-    expect(sendTelegram.mock.calls[0]![0].body).toMatch(/timeout/i);
+    expect(alertesHorsMicrosoft()).toHaveLength(1);
+    expect(alertesHorsMicrosoft()[0]!).toMatch(/timeout/i);
   });
 });
 
@@ -130,15 +137,15 @@ describe("Bing refuse : journal + alerte + repli IndexNow", () => {
     const rapport = await signalerAuxMoteurs("axion-ia.com", "k".repeat(32), URLS, "blog");
     expect(appels.some((u) => u.includes("indexnow") || u.includes("yandex"))).toBe(true);
     expect(rapport.indexnow?.accepted).not.toBeNull();
-    expect(sendTelegram).toHaveBeenCalledTimes(1);
-    expect(sendTelegram.mock.calls[0]![0].body).toMatch(/bing/i);
+    expect(alertesHorsMicrosoft()).toHaveLength(1);
+    expect(alertesHorsMicrosoft()[0]!).toMatch(/bing/i);
   });
 
   it("Bing seul en échec (clé IndexNow absente) : l'alerte dit qu'aucun repli n'est configuré", async () => {
     simulerReseau({ indexnow: 202, bing: 403 });
     await signalerAuxMoteurs("axion-ia.com", undefined, URLS, "blog");
-    expect(sendTelegram).toHaveBeenCalledTimes(1);
-    expect(sendTelegram.mock.calls[0]![0].body).toMatch(/aucun repli/i);
+    expect(alertesHorsMicrosoft()).toHaveLength(1);
+    expect(alertesHorsMicrosoft()[0]!).toMatch(/aucun repli/i);
   });
 });
 
@@ -147,14 +154,20 @@ describe("anti-bruit : une alerte au plus par heure et par type", () => {
     simulerReseau({ indexnow: 403, bing: 200 });
     await signalerAuxMoteurs("axion-ia.com", "k".repeat(32), URLS, "blog");
     await signalerAuxMoteurs("axion-ia.com", "k".repeat(32), URLS, "blog");
-    expect(sendTelegram).toHaveBeenCalledTimes(1);
+    expect(alertesHorsMicrosoft()).toHaveLength(1);
     simulerReseau({ indexnow: 500, bing: 200 });
     await signalerAuxMoteurs("axion-ia.com", "k".repeat(32), URLS, "blog");
-    expect(sendTelegram).toHaveBeenCalledTimes(2);
+    expect(alertesHorsMicrosoft()).toHaveLength(2);
     // le journal, lui, n'est jamais étouffé
     expect(
-      erreurs.flat().filter((x) => typeof x === "string" && x.includes('"signalement-moteur"'))
-        .length,
+      erreurs
+        .flat()
+        .filter(
+          (x) =>
+            typeof x === "string" &&
+            x.includes('"signalement-moteur"') &&
+            !x.includes("microsoft-refus"),
+        ).length,
     ).toBe(3);
   });
 
@@ -164,7 +177,7 @@ describe("anti-bruit : une alerte au plus par heure et par type", () => {
     simulerReseau({ indexnow: 403, bing: 200 });
     await signalerAuxMoteurs("axion-ia.com", "k".repeat(32), URLS, "blog");
     await signalerAuxMoteurs("axion-ia.com", "k".repeat(32), URLS, "blog");
-    expect(sendTelegram).toHaveBeenCalledTimes(1);
+    expect(alertesHorsMicrosoft()).toHaveLength(1);
   });
 });
 
@@ -189,8 +202,8 @@ describe("V1-07 relecture point 1 : l'alerte IndexNow dit la vraie cause", () =>
       parEndpoint: { "api.indexnow.org": 403 },
     });
     await signalerAuxMoteurs("axion-ia.com", "k".repeat(32), URLS, "blog");
-    expect(sendTelegram).toHaveBeenCalledTimes(1);
-    const corps = sendTelegram.mock.calls[0]![0].body;
+    expect(alertesHorsMicrosoft()).toHaveLength(1);
+    const corps = alertesHorsMicrosoft()[0]!;
     expect(corps).toContain("erreur-5xx");
     expect(corps).not.toContain("refus-4xx");
     // le détail garde les codes de TOUS les endpoints
@@ -210,14 +223,14 @@ describe("V1-07 relecture point 1 : l'alerte IndexNow dit la vraie cause", () =>
     await signalerAuxMoteurs("axion-ia.com", "k".repeat(32), URLS, "blog");
     simulerReseau({ indexnow: "timeout", bing: 200, parEndpoint: { "api.indexnow.org": 403 } });
     await signalerAuxMoteurs("axion-ia.com", "k".repeat(32), URLS, "blog");
-    expect(sendTelegram).toHaveBeenCalledTimes(2);
-    expect(sendTelegram.mock.calls[1]![0].body).toMatch(/timeout/i);
+    expect(alertesHorsMicrosoft()).toHaveLength(2);
+    expect(alertesHorsMicrosoft()[1]!).toMatch(/timeout/i);
   });
 
   it("403 partout : reste refus-4xx", async () => {
     simulerReseau({ indexnow: 403, bing: 200 });
     await signalerAuxMoteurs("axion-ia.com", "k".repeat(32), URLS, "blog");
-    expect(sendTelegram.mock.calls[0]![0].body).toContain("refus-4xx");
+    expect(alertesHorsMicrosoft()[0]!).toContain("refus-4xx");
   });
 });
 
@@ -254,7 +267,7 @@ describe("V1-07 relecture point 3 : pingIndexNow (point d'entrée des publicatio
     process.env["NEXT_PUBLIC_SITE_URL"] = "https://axion-ia.com";
     const appels = simulerReseau({ indexnow: 403, bing: 200 });
     pingIndexNow(URLS, "blog");
-    await vi.waitFor(() => expect(sendTelegram).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(alertesHorsMicrosoft()).toHaveLength(1));
     expect(appels.filter((u) => u.includes("ssl.bing.com"))).toHaveLength(1);
   });
 
@@ -266,7 +279,8 @@ describe("V1-07 relecture point 3 : pingIndexNow (point d'entrée des publicatio
     await vi.waitFor(() => expect(appels.length).toBe(2));
     await new Promise((r) => setTimeout(r, 20));
     expect(appels.filter((u) => u.includes("ssl.bing.com"))).toHaveLength(1);
-    expect(appels.filter((u) => !u.includes("ssl.bing.com"))).toHaveLength(1);
+    // api.indexnow.org (202) puis www.bing.com, tenté une fois sur un 202
+    expect(appels.filter((u) => !u.includes("ssl.bing.com"))).toHaveLength(2);
     expect(sendTelegram).not.toHaveBeenCalled();
     expect(erreurs).toEqual([]);
   });

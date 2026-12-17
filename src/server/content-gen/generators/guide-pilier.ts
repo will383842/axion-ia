@@ -49,7 +49,7 @@ import {
 } from "../quality/article-quality";
 import { computeSeoScore } from "../quality/seo-score";
 import { checkDoctrine } from "../quality/doctrine-check";
-import { sanitizeContentGenHtml } from "../shared/html-sanitizer";
+import { sanitizeContentGenHtmlSansH1 } from "../shared/html-sanitizer";
 import { parseLlmJson } from "../shared/parse-llm-json";
 import { escapeLlmInput, escapeSlugInput } from "../shared/prompt-input-escape";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
@@ -89,7 +89,7 @@ Output STRICT JSON (zéro prose hors JSON) :
   "metaTitle": "string (OBLIGATOIREMENT 40 à 49 chars, sans « Axion-IA » (la page l'ajoute), jamais sous 40 : si trop court ajoute une précision utile ; mot-clé au début)",
   "metaDescription": "string (OBLIGATOIREMENT 140 à 160 chars, jamais sous 140 : développe jusqu'à la fourchette)",
   "slug": "guide-...",
-  "directAnswer": "string (OBLIGATOIREMENT 40 à 80 mots, jamais sous 40, AEO réponse directe)",
+  "directAnswer": "string (OBLIGATOIREMENT 40 à 60 mots, jamais sous 40, AEO réponse directe)",
   "sections": [
     {"position": 1, "title": "string", "brief": "1-2 phrases résumé"}
   ],
@@ -312,7 +312,7 @@ Pas de sur-promesses ("garanti", "révolutionnaire" interdits).`;
         });
         cumulativeTokens += sectionResult.tokensInput + sectionResult.tokensOutput;
         cumulativeCost += sectionResult.costUsd;
-        sectionBodies.push(sanitizeContentGenHtml(sectionResult.output));
+        sectionBodies.push(sanitizeContentGenHtmlSansH1(sectionResult.output));
       } catch (err) {
         // Soft-fail : on garde les sections déjà générées + placeholder pour
         // celle qui a fail. Le job sera basculé en review queue (qualityScore

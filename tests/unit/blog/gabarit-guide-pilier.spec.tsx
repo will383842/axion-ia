@@ -90,7 +90,6 @@ vi.doMock("@/components/marketing/AnswerCard", () => ({
   ),
 }));
 
-import { PHOTOS_REPLI } from "@/lib/blog/photos-repli";
 import type { ArticleGuidePilierProps } from "@/components/article-v2/types";
 
 const { GabaritGuidePilier } = await import("@/components/article-v2/gabarits/GabaritGuidePilier");
@@ -243,8 +242,9 @@ describe("GabaritGuidePilier : structure", () => {
     expect(html).toContain('"@type":"HowTo"');
   });
 
-  it("photo de repli « guide-pilier » : vraie photo, eager, fetchPriority high, aucun SVG", () => {
-    expect(html).toContain(PHOTOS_REPLI["guide-pilier"].src);
+  it("sans photo « guide-pilier » : illustration de rubrique, eager, fetchPriority high, aucun SVG", () => {
+    expect(html).toContain("/api/og/article/generale");
+    expect(html).not.toContain("axion-ia-photo-");
     expect(html).toContain('data-fetchpriority="high"');
     const cadre = html.slice(html.indexOf("visuel__cadre"), html.indexOf("</figure>"));
     expect(cadre).not.toContain("<svg");
@@ -273,7 +273,7 @@ describe("GabaritGuidePilier : variantes de données", () => {
     );
     expect(html).toContain('src="/p.jpg"');
     expect(html).toContain('alt="Un chemin"');
-    expect(html).not.toContain(PHOTOS_REPLI["guide-pilier"].src);
+    expect(html).not.toContain("/api/og/article/");
   });
 
   it("sans étapes structurées : corps HTML, ni chapitres ni feuille de route ni sommaire", () => {

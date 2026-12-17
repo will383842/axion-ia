@@ -7,6 +7,7 @@
 import { auth } from "@/auth";
 import { ThumbsUp, ThumbsDown } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
 import {
   approveReview,
@@ -256,9 +257,9 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
               INDEXABLE (`enqueuePublish(id, true)`), exactement comme le bouton
               ci-dessous. Le libellé dit désormais la vérité — le comportement de
               publication, lui, est inchangé (décision de Will). */}
-          <button type="submit" className="admin-button">
+          <SubmitButton className="admin-button" pendingLabel="Envoi…">
             Approuver et publier (visible sur Google)
-          </button>
+          </SubmitButton>
         </form>
 
         {reserves && reserves.etat === "avec_reserve" ? (
@@ -305,9 +306,9 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
               contrôles d&apos;Axion-IA.com (doctrine, coupe-circuit, fenêtre horaire, plafond du
               jour, porte qualité) s&apos;appliquent encore.
             </label>
-            <button type="submit" className="admin-button-ghost">
+            <SubmitButton className="admin-button-ghost" pendingLabel="Envoi…">
               Publier malgré les réserves
-            </button>
+            </SubmitButton>
           </form>
         ) : null}
 
@@ -316,9 +317,9 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
             Approuve l&apos;article ET le rend <strong>visible sur Google</strong> (indexable) : il
             pourra apparaître dans les résultats de recherche une fois publié.
           </p>
-          <button type="submit" className="admin-button">
+          <SubmitButton className="admin-button" pendingLabel="Envoi…">
             Approuver + rendre visible sur Google
-          </button>
+          </SubmitButton>
         </form>
 
         <form action={askEdits} className="mb-[var(--space-admin-6)]">
@@ -337,9 +338,9 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
               placeholder="Ex. « Réécrire la section H2 #2 en restant AxionIA-centric, ajouter 200 mots sur la formation collective. »"
             />
           </div>
-          <button type="submit" className="admin-button-ghost">
+          <SubmitButton className="admin-button-ghost" pendingLabel="Envoi…">
             Demander des modifications
-          </button>
+          </SubmitButton>
         </form>
 
         <form action={reject}>
@@ -356,9 +357,9 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
               className="admin-input"
             />
           </div>
-          <button type="submit" className="admin-button-ghost">
+          <SubmitButton className="admin-button-ghost" pendingLabel="Envoi…">
             Rejeter
-          </button>
+          </SubmitButton>
         </form>
       </AdminCard>
     </AdminPageShell>

@@ -10,7 +10,7 @@ import { retraitDe } from "./retrait";
 
 /**
  * Résolution du QR d'une carte de visite : `/c/<code>` → la page publique de l'apporteur si elle est EN LIGNE,
- * sinon l'accueil. Tous les cas renvoient la même réponse (302), seule l'adresse change : aucune différence
+ * (ou la page provisoire visible), sinon l'accueil. Tous les cas renvoient la même réponse (302), seule l'adresse change : aucune différence
  * observable entre « code inconnu », « page éteinte » et « trop de requêtes ». Aucune écriture, aucun journal,
  * aucun compteur : on ne trace pas qui scanne quoi.
  *
@@ -38,7 +38,10 @@ export function cibleDuScan(etat: EtatScan): string {
   const slug = etat.slug;
   if (!slug || !SLUG_CONFORME.test(slug)) return ACCUEIL;
   const f = etat.fiche;
-  if (!f || f.type !== "membre" || f.category !== "apporteur" || f.slug !== slug) return ACCUEIL;
+  if (!f || f.slug !== slug) return ACCUEIL;
+  // Page provisoire VISIBLE (interrupteur allumé, accord, moins de 90 jours) : le QR y mène, jamais à une 404.
+  if (f.type === "provisoire") return `/fr/equipe/${slug}`;
+  if (f.type !== "membre" || f.category !== "apporteur") return ACCUEIL;
   return `/fr/equipe/${slug}`;
 }
 
@@ -92,7 +95,9 @@ export async function resoudreScanCarte(
       fiche =
         r && r.type === "membre"
           ? { type: "membre", slug: r.membre.slug, category: r.membre.category }
-          : { type: r?.type ?? "aucune", slug: null, category: null };
+          : r && r.type === "provisoire"
+            ? { type: "provisoire", slug: r.fiche.slug, category: "apporteur" }
+            : { type: r?.type ?? "aucune", slug: null, category: null };
     }
     return absolue(cibleDuScan({ desactive, apporteur, retrait, slug, fiche }));
   } catch {

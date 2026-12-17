@@ -19,9 +19,9 @@ const prete = (o: Partial<EtatExamenPourPublication> = {}): EtatExamenPourPublic
 });
 
 describe("refusExamen", () => {
-  it("le message est celui de la fiche, mot pour mot", () => {
+  it("le message est celui de la fiche, mot pour mot, et dit quoi faire", () => {
     expect(MESSAGE_EXAMEN_NON_PRETE).toBe(
-      "La relecture automatique n'a pas rendu « prête » pour cette version de la page.",
+      "La page ne peut pas encore être mise en ligne : la relecture automatique ne l'a pas déclarée prête. Ouvrez la fiche, cliquez sur « Relancer l'examen », attendez le résultat, puis réessayez.",
     );
   });
   it("interrupteur éteint ⇒ jamais de refus (PUB-1a inchangé)", () => {

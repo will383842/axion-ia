@@ -979,7 +979,7 @@ export function EmailLayout({
                 <Img
                   src={LOGO_PILL}
                   width="210"
-                  height="115"
+                  height="89"
                   alt={BRAND}
                   style={{ margin: "0 auto", display: "block", border: "0" }}
                 />
@@ -988,7 +988,7 @@ export function EmailLayout({
               <Img
                 src={LOGO_PILL}
                 width="210"
-                height="115"
+                height="89"
                 alt={BRAND}
                 style={{ margin: "0 auto", display: "block", border: "0" }}
               />
