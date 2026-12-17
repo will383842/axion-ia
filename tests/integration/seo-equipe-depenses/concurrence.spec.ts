@@ -42,27 +42,27 @@ const rafale = (n: number, demande: number, plafonds: typeof LARGE, tour: number
   );
 
 describe("concurrence sur le vrai Postgres", () => {
-  it("20 réservations simultanées de 10 $, plafond mois 80 $ ⇒ exactement 8 accordées, Σ ≤ 80 — 50 fois", async () => {
+  it("20 réservations simultanées de 10 $, plafond mois 50 $ ⇒ exactement 5 accordées, Σ ≤ 50 — 50 fois", async () => {
     for (let tour = 0; tour < 50; tour++) {
       await vider(sonde);
-      const r = await rafale(20, 10, { ...LARGE, mois: 80 }, tour);
+      const r = await rafale(20, 10, { ...LARGE, mois: 50 }, tour);
       const accordees = r.filter((x) => x.ok);
-      expect(accordees).toHaveLength(8);
+      expect(accordees).toHaveLength(5);
       const somme = await sommeComptee();
-      expect(somme).toBeLessThanOrEqual(80);
-      expect(somme).toBe(80);
+      expect(somme).toBeLessThanOrEqual(50);
+      expect(somme).toBe(50);
     }
   }, 300_000);
 
-  it("plafonds jour 30 / semaine 35 / mois 80 mélangés (valeurs de test) ⇒ jamais plus de 30 $ le même jour", async () => {
+  it("plafonds jour 18 / semaine 22 / mois 47 mélangés (valeurs de test) ⇒ jamais plus de 18 $ le même jour", async () => {
     for (let tour = 0; tour < 10; tour++) {
       await vider(sonde);
-      await rafale(20, 10, { passage: 30, jour: 30, semaine: 35, mois: 80 }, tour, "m");
-      expect(await sommeComptee()).toBeLessThanOrEqual(30);
+      await rafale(20, 10, { passage: 18, jour: 18, semaine: 22, mois: 47 }, tour, "m");
+      expect(await sommeComptee()).toBeLessThanOrEqual(18);
     }
   }, 120_000);
 
-  it("plafond du passage : 20 comptes d'un MÊME run ⇒ Σ ≤ 30 $", async () => {
+  it("plafond du passage : 20 comptes d'un MÊME run ⇒ Σ ≤ 18 $", async () => {
     await vider(sonde);
     const r = await Promise.all(
       Array.from({ length: 20 }, (_, i) =>
@@ -73,17 +73,17 @@ describe("concurrence sur le vrai Postgres", () => {
           compte: "B",
           demandeUsd: 12,
           runId: "meme-run",
-          plafonds: { ...LARGE, passage: 30 },
+          plafonds: { ...LARGE, passage: 18 },
         }),
       ),
     );
-    expect(r.filter((x) => x.ok)).toHaveLength(3); // 12 + 12 + 6 (reste = minimum utile)
-    expect(await sommeComptee()).toBe(30);
+    expect(r.filter((x) => x.ok)).toHaveLength(2); // 12 + 6 (reste = minimum utile)
+    expect(await sommeComptee()).toBe(18);
   }, 60_000);
 
   it("10 réservations + 10 soldes entremêlés : un solde au réel ne fait jamais dépasser le plafond du mois", async () => {
     await vider(sonde);
-    const premieres = await rafale(10, 10, { ...LARGE, mois: 80 }, 0, "e");
+    const premieres = await rafale(10, 10, { ...LARGE, mois: 50 }, 0, "e");
     const ids = premieres.flatMap((x) => (x.ok ? [x.id] : []));
     const mix = await Promise.all([
       ...ids.map((id, i) =>
@@ -100,11 +100,11 @@ describe("concurrence sur le vrai Postgres", () => {
           compte: "A",
           demandeUsd: 10,
           runId: `e2-${i}`,
-          plafonds: { ...LARGE, mois: 80 },
+          plafonds: { ...LARGE, mois: 50 },
         }),
       ),
     ]);
     expect(mix).toHaveLength(ids.length + 10);
-    expect(await sommeComptee()).toBeLessThanOrEqual(80);
+    expect(await sommeComptee()).toBeLessThanOrEqual(50);
   }, 60_000);
 });

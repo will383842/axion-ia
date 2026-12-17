@@ -22,9 +22,9 @@ describe("idempotence sur le vrai Postgres", () => {
           semaine: "2026-S50",
           mode: "secours",
           compte: "A",
-          demandeUsd: 30,
+          demandeUsd: 18,
           runId: "777",
-          plafonds: { passage: 30, jour: 30, semaine: 35, mois: 80 }, // valeurs de test
+          plafonds: { passage: 18, jour: 18, semaine: 22, mois: 47 }, // valeurs de test
         }),
       ),
     );
