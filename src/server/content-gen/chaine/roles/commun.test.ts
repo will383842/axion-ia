@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
+import { PREMIER_CONTACT } from "@/content/offre";
 import {
   CompteurCout,
   MODELES_ROLES,
@@ -7,6 +8,7 @@ import {
   PLAFOND_COUT_CONTENU_USD,
   PLAFOND_ROLE_USD,
   PlafondAtteintError,
+  REGLES_MARQUE_PROMPT,
   appelerRole,
   encadrerDonnees,
   hrefInterdit,
@@ -165,6 +167,23 @@ describe("règles de marque (§ 9)", () => {
       "ville_siege",
     );
     expect(verifierReglesMarque("Partout en France")).not.toContain("ville_siege");
+  });
+  it("le premier pas est un échange avec une personne, jamais l'étiquette « Diagnostic IA »", () => {
+    expect(REGLES_MARQUE_PROMPT.replace(/jamais l.étiquette « Diagnostic IA »/, "")).not.toMatch(
+      /diagnostic\s+ia/i,
+    );
+    expect(REGLES_MARQUE_PROMPT).toContain(PREMIER_CONTACT);
+    expect(REGLES_MARQUE_PROMPT).toContain("Axion-IA.com");
+    expect(REGLES_MARQUE_PROMPT).not.toMatch(/Axion-IA(?!\.com)/);
+  });
+  it("promesse_marche_public : attrape la promesse, laisse l'information", () => {
+    expect(verifierReglesMarque("Remportez plus d'appels d'offres")).toContain(
+      "promesse_marche_public",
+    );
+    expect(verifierReglesMarque("Gagnez des marchés publics")).toContain("promesse_marche_public");
+    expect(verifierReglesMarque("Préparer les pièces d'un appel d'offres")).not.toContain(
+      "promesse_marche_public",
+    );
   });
   it("détecte aussi un lien absolu vers /appel", () => {
     expect(verifierReglesMarque('<a href="https://axion-ia.com/fr/appel">x</a>')).toContain(

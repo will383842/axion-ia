@@ -14,6 +14,7 @@
  */
 
 import type { ZodType } from "zod";
+import { PREMIER_CONTACT } from "@/content/offre";
 
 export type RoleChaine =
   "chercheur" | "strateg" | "collecteur" | "redacteur" | "expert" | "verificateur" | "editeur";
@@ -270,13 +271,13 @@ export const CONSIGNE_DONNEES =
 
 /** Règles de marque (§ 9) à inscrire dans le prompt de chaque rôle. */
 export const REGLES_MARQUE_PROMPT = [
-  "Aucune ville d'implantation citée : aucun ancrage local d'Axion-IA (la formule « partout en France » est permise).",
-  "Aucun faux témoignage, aucun cas client inventé, aucun résultat chiffré attribué à Axion-IA, aucun client ni partenaire nommé.",
+  "Aucune ville d'implantation citée : aucun ancrage local d'Axion-IA.com (la formule « partout en France » est permise).",
+  "Aucun faux témoignage, aucun cas client inventé, aucun résultat chiffré attribué à Axion-IA.com, aucun client ni partenaire nommé.",
   "Aucun prix barré ni ancien prix ; aucune mention de frais de déplacement, d'hébergement ou de repas.",
   "Aucun avocat cité ni « relecture avocat ».",
   "Aucune promesse sur les marchés publics ou les appels d'offres.",
-  "Appel à l'action unique : le Diagnostic IA gratuit, sans engagement, par la page contact. Jamais de lien /appel, de Calendly, de réservation ou de paiement en ligne.",
-  "Public : toutes les organisations (TPE, PME, ETI, grands groupes, administrations et services de l'État), sans pourcentage ni priorité ; écris pour LE PUBLIC VISÉ par ce contenu et son secteur. Axion-IA s'occupe de la mise en place : ne jamais conseiller au lecteur de la faire seul.",
+  `Premier pas unique : un échange avec une personne de l'équipe (${PREMIER_CONTACT}), par la page contact ; jamais l'étiquette « Diagnostic IA », jamais de durée. Jamais de lien /appel, de Calendly, de réservation ou de paiement en ligne.`,
+  "Public : toutes les organisations (TPE, PME, ETI, grands groupes, administrations et services de l'État), sans pourcentage ni priorité ; écris pour LE PUBLIC VISÉ par ce contenu et son secteur. Axion-IA.com s'occupe de la mise en place : ne jamais conseiller au lecteur de la faire seul.",
 ].join("\n- ");
 
 const MOTIFS_MARQUE: ReadonlyArray<readonly [string, RegExp]> = [
@@ -289,6 +290,11 @@ const MOTIFS_MARQUE: ReadonlyArray<readonly [string, RegExp]> = [
   ["avocat", /\bavocats?\b/i],
   ["frais_deplacement", /frais\s+de\s+(d[ée]placement|transport|h[ée]bergement|repas)/i],
   ["prix_barre", /<(s|del|strike)\b|prix\s+barr[ée]|ancien\s+prix/i],
+  // Promesse de gagner un marché public (informer sur les pièces à préparer reste permis).
+  [
+    "promesse_marche_public",
+    /\b(gagne[rz]?|remporte[rz]?|d[ée]croche[rz]?)\b[^.!?]{0,40}\b(march[ée]s?\s+publics?|appels?\s+d['’]offres?)/i,
+  ],
 ];
 
 /** Détection déterministe (code, pas modèle) : rend les codes de règles de marque violées. */
