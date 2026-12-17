@@ -364,13 +364,15 @@ describe("garde : dossier admin/apporteurs/v10/fiche", () => {
   const dossier = path.join(__dirname, "..", "fiche");
   const fichiers = readdirSync(dossier).filter((f) => f.endsWith(".tsx"));
 
-  it("contient les cinq blocs du lot", () => {
+  it("contient les cinq blocs du lot DS-22 et les deux du lot DS-24", () => {
     expect(fichiers.sort()).toEqual([
       "BienDemarrerLecture.tsx",
       "CourbeDouzeMois.tsx",
       "EnTeteFicheApporteur.tsx",
       "OngletActiviteV10.tsx",
+      "PourquoiMontantDeLaCommission.tsx", // lot DS-24
       "RenvoyerLien.tsx",
+      "TiroirPourquoiMontant.tsx", // lot DS-24
     ]);
   });
 

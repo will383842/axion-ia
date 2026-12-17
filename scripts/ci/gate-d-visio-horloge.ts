@@ -47,3 +47,19 @@ export const ECARTS_DU_SCENARIO = {
   /** Le 2ᵉ rendez-vous, deux semaines après le premier. */
   secondRendezVous: 14 * JOUR_MS,
 } as const;
+
+/**
+ * `date_cible` de l'échéance « avant le 15 décembre » de la fixture
+ * (`extraction.json`, fait F03). 🔴 Incident du 2026-12-17 : la fixture portait
+ * `2026-12-15` en dur ; dès minuit UTC du 17, l'ancre (la veille) est passée
+ * après le 15 décembre, la vérification G4 lit « 15 décembre » comme la
+ * PROCHAINE occurrence (2027-12-15), refuse le fait (4 faits au lieu de 5) et la
+ * gate rougit pour tout le dépôt. La règle est écrite ici sans le code testé :
+ * le 15 décembre de l'année de l'ancre, ou de la suivante s'il est déjà passé.
+ */
+export function echeanceDu15Decembre(ancre: Date): string {
+  const jourAncre = Date.UTC(ancre.getUTCFullYear(), ancre.getUTCMonth(), ancre.getUTCDate());
+  const an = ancre.getUTCFullYear();
+  const annee = Date.UTC(an, 11, 15) < jourAncre ? an + 1 : an;
+  return `${annee}-12-15`;
+}
