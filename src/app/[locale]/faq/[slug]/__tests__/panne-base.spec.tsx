@@ -4,6 +4,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({ getFaq: vi.fn(), notFound: vi.fn() }));
 
+// Refonte 2027 : interrupteur éteint (ancienne page), sans charger `@/auth`.
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_id: string, meta: unknown) => meta,
+}));
 vi.mock("@/lib/knowledge/readers", async (orig) => ({
   ...(await orig<typeof import("@/lib/knowledge/readers")>()),
   getFaqBySlug: m.getFaq,
