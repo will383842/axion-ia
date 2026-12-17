@@ -121,6 +121,11 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
       "votre suivi des demandes reçues par votre page (geste, choix, note, rappel prévu, SIRET) : table créée vide, aucun écran ne l'alimente encore ; son export (art. 15) est livré avec l'écran de suivi (lot suivant).",
   },
   {
+    modele: "ApporteurIndisponibilite",
+    motif:
+      "vos jours d'absence déclarés (dates de début et de fin seulement) : table créée vide, aucun écran ne l'alimente encore ; son export (art. 15) est livré avec l'écran de déclaration des absences (lot suivant).",
+  },
+  {
     modele: "ApporteurIbanHistorique",
     motif:
       "l'historique de vos comptes bancaires successifs : les comptes validés vous sont rendus sur demande écrite sous un mois (contact@axion-ia.com).",

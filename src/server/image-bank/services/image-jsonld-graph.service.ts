@@ -21,7 +21,7 @@ import { versionedImageUrl } from "../utils/paths";
 import { cleanImageTitle } from "../utils/title";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import { BRAND } from "@/lib/brand";
-import { ORGANIZATION_SAME_AS } from "@/lib/seo";
+import { BRAND_LOGO, ORGANIZATION_SAME_AS } from "@/lib/seo";
 import { DESCRIPTION_ENTITE_EN, DESCRIPTION_ENTITE_FR } from "@/content/journee-ia-commun";
 
 const SITE_NAME = "Axion-IA";
@@ -84,12 +84,11 @@ function buildOrganization(args: { wikidataQid?: string; inLanguage: string }): 
     url: SITE_URL,
     logo: {
       "@type": "ImageObject",
-      // Logo carré officiel 512×512 (audit Knowledge Panel 2026-07-06).
-      // Avant : `/logo.png` = 404 (aucun fichier à la racine). Corrigé vers le
-      // vrai asset `public/logo-axion-ia.png`.
-      url: `${SITE_URL}/logo-axion-ia.png`,
-      width: 512,
-      height: 512,
+      // Logo rectangle officiel, version claire avec marges (décision de Will, 17/12/2026) :
+      // jamais le logo rond `logo-axion-ia.png`. Même source que `#logo` (`seo.ts`).
+      url: BRAND_LOGO.url,
+      width: BRAND_LOGO.width,
+      height: BRAND_LOGO.height,
     },
     description: args.inLanguage === "fr-FR" ? DESCRIPTION_ENTITE_FR : DESCRIPTION_ENTITE_EN,
     sameAs,

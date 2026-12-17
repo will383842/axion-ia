@@ -14,7 +14,6 @@ import { lireContexteCarte } from "@/features/apporteurs-reseau/carte-visite-don
 import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-carte-visite";
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
-import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { afficheJourneeIaActive } from "@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
 import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
@@ -29,6 +28,7 @@ import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
 import { VuePourMesClientsV10 } from "../_v10/VuePourMesClientsV10";
 import { TEXTES_SUPPORTS as TEXTES_V10 } from "../_v10/textes-v10/supports";
+import { casReserveSupports } from "../_vues/cas-reserve-supports";
 import { VueMesSupports } from "../_vues/VueMesSupports";
 import { MES_SUPPORTS } from "../_vues/textes-mes-supports";
 import { VueSupports } from "../_vues/VueSupports";
@@ -51,18 +51,15 @@ export default async function MesSupportsPage({ params, searchParams }: PageProp
   const { id, jeton } = await params;
   // Fiches allumées : la page devient « Mes supports » en trois familles ; éteintes : la carte seule, comme avant.
   const fiches = supportsFichesActifs();
-  const dossier =
-    !(carteVisiteActive() || fiches) || id.toLowerCase() === ID_DOSSIER_EXEMPLE
-      ? null
-      : await lireDossierOuAccueil(id, jeton);
-  if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") {
+  const active = carteVisiteActive() || fiches;
+  const exemple = id.toLowerCase() === ID_DOSSIER_EXEMPLE;
+  const dossier = !active || exemple ? null : await lireDossierOuAccueil(id, jeton);
+  const cas = casReserveSupports({ active, exemple, dossier });
+  if (!dossier || cas) {
+    const r = SUPPORTS_RESERVE[cas ?? "lien"];
     return (
       <Coquille>
-        <EcranEtat
-          pastilleTexte="Réservé"
-          titre={SUPPORTS_RESERVE.titre}
-          ligne={SUPPORTS_RESERVE.texte}
-        />
+        <EcranEtat pastilleTexte={r.pastille} titre={r.titre} ligne={r.texte} />
       </Coquille>
     );
   }
