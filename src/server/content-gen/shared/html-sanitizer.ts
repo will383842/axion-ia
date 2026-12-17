@@ -105,6 +105,8 @@ const ALLOWED_ATTR = [
  */
 export function sanitizeContentGenHtml(html: string): string {
   if (typeof html !== "string") return "";
+  // Au rendu, la balise H1 tombe (FORBID_TAGS) mais son texte reste : un contenu déjà publié ne
+  // perd rien. Le retrait AVEC le texte se fait à la génération (`sanitizeContentGenHtmlSansH1`).
   const sanitized = DOMPurify.sanitize(html, {
     ALLOWED_TAGS,
     ALLOWED_ATTR,

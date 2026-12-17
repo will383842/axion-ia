@@ -17,19 +17,14 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 
 import { tableAbsente } from "./reservation-presentation";
-import {
-  assemblerStats,
-  debutDeRequete,
-  type PeriodeMois,
-  type StatsEspaceVue,
-} from "./stats-espace";
+import { assemblerStats, debutDeRequete, type StatsEspaceVue } from "./stats-espace";
 
 export const BORNE_STATS = 1000;
 
 export async function lireStatsEspace(
   apporteurId: string,
   maintenant: Date,
-  periode: PeriodeMois,
+  periode: number,
 ): Promise<StatsEspaceVue> {
   if (process.env.DATABASE_URL?.includes("stub.invalid")) {
     return assemblerStats(apporteurId, maintenant, periode, [], [], [], false);
@@ -94,4 +89,46 @@ export async function lireStatsEspace(
     })),
     tronque,
   );
+}
+
+export async function lireProchainRendezVous(
+  apporteurId: string,
+  maintenant: Date,
+): Promise<{ denomination: string; le: Date } | null> {
+  if (process.env.DATABASE_URL?.includes("stub.invalid")) return null;
+
+  // Liste COMPLÈTE des présentations de cet apporteur (aucun `take`) : le prochain rendez-vous
+  // ne doit pas dépendre d'un sous-ensemble arbitraire. Le filtre par `presentationId` ci-dessous
+  // est donc exhaustif, et le cloisonnement reste prouvé par la requête filtrée sur `apporteurId`.
+  const presentations = await prisma.presentationEntreprise.findMany({
+    where: { apporteurId, statut: { in: ["reservee", "confirmee"] } },
+    orderBy: { recueAt: "desc" },
+    select: { id: true, denomination: true },
+  });
+  const ids = presentations.map((p) => p.id);
+  if (ids.length === 0) return null;
+
+  try {
+    const reservation = await prisma.presentationReservation.findFirst({
+      where: {
+        presentationId: { in: ids },
+        rendezVousAt: { gt: maintenant },
+        valideeAt: null,
+        echueAt: null,
+      },
+      orderBy: { rendezVousAt: "asc" },
+      select: { presentationId: true, rendezVousAt: true },
+    });
+    if (!reservation || reservation.rendezVousAt === null) return null;
+    const le = reservation.rendezVousAt;
+
+    // La dénomination vient de la liste déjà lue : jamais d'une autre requête.
+    const presentation = presentations.find((p) => p.id === reservation.presentationId);
+    if (!presentation) return null;
+    return { denomination: presentation.denomination, le };
+  } catch (err) {
+    // Table absente : aucun rendez-vous à annoncer.
+    if (!tableAbsente(err)) throw err;
+    return null;
+  }
 }
