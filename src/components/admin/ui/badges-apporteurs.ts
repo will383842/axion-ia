@@ -16,6 +16,11 @@ export interface ApporteursNavCountsProp {
    * pastille sur « Candidats » et la barre est celle d'avant.
    */
   aAppeler?: number;
+  /**
+   * Total des files de « À traiter » (lot IMP-17), même table que l'écran : `totalATraiter`.
+   * Clé présente SEULEMENT console V10 allumée.
+   */
+  aTraiter?: number;
 }
 
 export function badgeApporteurs(
@@ -25,6 +30,8 @@ export function badgeApporteurs(
 ): { count: number; tone: "danger" | "warn"; label: string } | null {
   if (!c) return null;
   const propositions = c.propositions ?? 0;
+  if (href === `${base}/apporteurs/a-traiter` && (c.aTraiter ?? 0) > 0)
+    return { count: c.aTraiter ?? 0, tone: "warn", label: "éléments à traiter" };
   if (href === `${base}/apporteurs/entreprises` && c.presentations + propositions > 0)
     return {
       count: c.presentations + propositions,

@@ -37,11 +37,19 @@ describe("préparation des métas", () => {
   });
   it("méta-description déjà prise : repli sur la réponse directe si libre", () => {
     const rep =
-      "Une réponse directe assez longue pour servir de description, sans copier aucun autre article du site.";
+      "Une réponse directe assez longue pour servir de description, sans copier aucun autre article du site, et qui tient la fourchette.";
     const prises = { ...vide, metaDescriptions: new Set(["ok"]) };
     const r = preparerMetas({ ...e, directAnswer: rep }, prises);
     expect(r.metaDescription.length).toBeLessThanOrEqual(160);
     expect(r.metaDescription).toContain("réponse directe");
+  });
+  it("repli de méta sous 120 caractères refusé (le contrôle bloquant le retiendrait)", () => {
+    const rep =
+      "Une réponse directe trop courte pour une méta, mais de plus de soixante-dix caractères.";
+    const prises = { ...vide, metaDescriptions: new Set(["ok"]) };
+    const r = preparerMetas({ ...e, metaDescription: "ok", directAnswer: rep }, prises);
+    expect(r.metaDescription).toBe("ok");
+    expect(r.restes.join()).toContain("metaDescription déjà portée");
   });
   it("sans repli sûr ou titre déjà pris : rapporté seulement", () => {
     const r = preparerMetas(e, {

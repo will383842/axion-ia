@@ -36,6 +36,9 @@ export const ICONES = {
     "M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1M8 11V8a4 4 0 0 1 8 0v3",
   coche: "M5 12.5l4.5 4.5L19 7.5",
   horloge: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3 2",
+  journee:
+    "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z",
+  plus: "M5 12h.01M12 12h.01M19 12h.01",
 } as const;
 
 export type NomIcone = keyof typeof ICONES;

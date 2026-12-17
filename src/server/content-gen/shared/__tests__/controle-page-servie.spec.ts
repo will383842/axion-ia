@@ -33,17 +33,25 @@ function page(
   ).join("");
   const ld = (
     opts.jsonld ?? [
-      JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "BlogPosting",
-        headline: "Titre",
-        image: [IMG],
-      }),
+      JSON.stringify([
+        { "@type": "BreadcrumbList" },
+        {
+          "@context": "https://schema.org",
+          "@type": "BlogPosting",
+          headline: "Titre",
+          datePublished: "2026-12-01",
+          dateModified: "2026-12-02",
+          author: { "@type": "Person", name: "A" },
+          publisher: { "@id": "#organization" },
+          image: [IMG],
+        },
+      ]),
     ]
   )
     .map((j) => `<script type="application/ld+json">${j}</script>`)
     .join("");
-  return `<html><head><title>T</title>${canonical}${og}${ld}${opts.extraHead ?? ""}</head><body><h1>Titre</h1></body></html>`;
+  const balisage = `<meta name="description" content="${"d".repeat(130)}"/><meta name="robots" content="index, follow, max-image-preview:large"/><meta name="twitter:card" content="summary_large_image"/><meta property="article:published_time" content="2026-12-01"/>`;
+  return `<html><head><title>Un titre d'article assez long · Axion-IA.com</title>${balisage}${canonical}${og}${ld}${opts.extraHead ?? ""}</head><body><h1>Titre</h1><h2>a</h2><h2>b</h2><h2>c</h2></body></html>`;
 }
 
 const codes = (html: string) => analyserPageServie(html, URL_PAGE).map((e) => e.code);

@@ -71,6 +71,12 @@ export const CLES_EQUIPE = {
   affectationAutoPage: "equipe.affectation_auto_page",
   /** Suivi des demandes de page par la personne (geste, choix, note, rappel prévu). Éteint par défaut. */
   suiviDemandePage: "equipe.suivi_demande_page",
+  /** Demandes de clients : régime « garde » (heure limite pour rappeler le client, reprise, blocage). Éteint par défaut. */
+  gardeDemandes: "equipe.garde_demandes",
+  /** Demandes de clients : e-mail témoin et choix du créneau envoyés au client. Éteint par défaut. */
+  gardeTemoinClient: "equipe.garde_temoin_client",
+  /** Demandes de clients : l'apporteur déclare ses jours d'absence. Éteint par défaut. */
+  indisponibilites: "equipe.indisponibilites",
 } as const;
 
 export type CleEquipe = (typeof CLES_EQUIPE)[keyof typeof CLES_EQUIPE];
@@ -367,6 +373,23 @@ export const LIBELLES_INTERRUPTEURS: Record<
     allume:
       "la personne note son geste (joint, pas joint, prévu), son choix et une note de 280 caractères",
     eteint: "aucun suivi : rien n'est demandé à la personne",
+  },
+  [CLES_EQUIPE.gardeDemandes]: {
+    nom: "Demandes de clients : régime garde",
+    allume:
+      "une demande reçue par la page d'une personne lui est gardée jusqu'à une heure limite pour rappeler le client ; passé ce délai sans clic, la demande revient à Axion-IA.com",
+    eteint: "aucune garde : comportement actuel, aucune heure limite posée",
+  },
+  [CLES_EQUIPE.gardeTemoinClient]: {
+    nom: "Demandes de clients : e-mail témoin au client",
+    allume: "le client reçoit un e-mail qui confirme le rappel et lui laisse choisir un créneau",
+    eteint: "aucun e-mail n'est envoyé au client au titre de la garde",
+  },
+  [CLES_EQUIPE.indisponibilites]: {
+    nom: "Demandes de clients : jours d'absence",
+    allume:
+      "la personne déclare ses jours d'absence ; une demande reçue pendant l'absence revient à Axion-IA.com",
+    eteint: "aucune absence déclarable, aucune absence prise en compte",
   },
   [CLES_EQUIPE.photoAuto]: {
     nom: "Photo des apporteurs publiée après vérification automatique",

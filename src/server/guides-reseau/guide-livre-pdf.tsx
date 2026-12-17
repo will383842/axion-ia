@@ -41,7 +41,7 @@ const SANS = "Manrope";
 const MONO = "Inconsolata";
 const MARGE = 50;
 const LARGEUR_PAGE = 595.28;
-const LOGO = path.join(process.cwd(), "public", "logo-axion-ia.png");
+const LOGO = path.join(process.cwd(), "public", "logo-axion-ia-rectangle-sombre.png");
 
 const TERRA = C.terracotta; // #b23f16
 const TERRA_CLAIR = "#e9a487";
@@ -83,15 +83,9 @@ const s = StyleSheet.create({
   filetCouv: { height: 1, backgroundColor: CREME, opacity: 0.6, marginBottom: 16 },
   ligneBas: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   groupeLogo: { flexDirection: "row", alignItems: "center" },
-  logoRond: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    backgroundColor: CREME,
-    overflow: "hidden",
-    marginRight: 12,
-  },
-  logoImg: { width: 46, height: 46 },
+  // Logo rectangle officiel, version sombre (pied et couverture sur aplat terracotta).
+  logoRond: { width: 108, height: 46, marginRight: 12 },
+  logoImg: { width: 108, height: 46 },
   texteBas: { fontFamily: SANS, fontWeight: 500, fontSize: 10, color: CREME },
   // Pages intérieures
   page: {

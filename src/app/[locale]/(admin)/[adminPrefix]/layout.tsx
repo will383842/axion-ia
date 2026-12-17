@@ -587,7 +587,13 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
               </span>
             </span>
           }
-          commandPalette={<AdminCommandPalette adminPrefix={adminPrefix} />}
+          commandPalette={
+            <AdminCommandPalette
+              adminPrefix={adminPrefix}
+              // Lot IMP-17 : « À traiter » dans ⌘K, comme dans le rail (undefined si V10 éteinte).
+              apporteursV10={entreesApporteursV10()}
+            />
+          }
           notifications={
             <AdminNotificationsDropdown items={notificationItems} allHref={`${adminBase}/alerts`} />
           }

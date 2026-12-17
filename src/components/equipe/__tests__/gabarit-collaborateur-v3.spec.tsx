@@ -171,7 +171,7 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
   it("1 · arbre des titres de Camille (toutes réponses), dans l'ordre du tableau", () => {
     const attendu: Array<[number, string]> = [
       [1, "Camille, collaboratrice Axion-IA.com à Lyon"],
-      [2, "Comment se passe la mise en relation"],
+      [2, "Comment se passe votre demande"],
       [3, "1. Vous écrivez à Camille"],
       [3, "2. Axion-IA.com reçoit votre message et vous répond"],
       [3, "3. Axion-IA.com étudie le besoin, fait la proposition et réalise le travail"],
@@ -225,8 +225,8 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
     expect(appel).toBeGreaterThan(h2.indexOf(FAQ));
     expect(h2.indexOf("Qui dirige Axion-IA.com")).toBe(appel + 1);
     expect(h2.indexOf("Devenir collaborateur d'Axion-IA.com")).toBe(appel + 2);
-    // « Comment se passe la mise en relation » juste après les chiffres, avant « Qui est Camille ? ».
-    expect(h2.indexOf("Comment se passe la mise en relation")).toBeLessThan(
+    // « Comment se passe votre demande » juste après les chiffres, avant « Qui est Camille ? ».
+    expect(h2.indexOf("Comment se passe votre demande")).toBeLessThan(
       h2.indexOf("Qui est Camille ?"),
     );
   });
@@ -276,7 +276,7 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
   });
 
   // Contradiction levée par la maquette v4 : les trois étapes de la mise en relation n'écrivent plus
-  // « premier échange » (« Comment se passe la mise en relation »).
+  // « premier échange » (« Comment se passe votre demande »).
   it("3 bis · « premier échange » absent du texte de la page", () => {
     for (const c of [camille, thomas]) {
       expect(c.toutLeTexte.toLowerCase()).not.toContain("premier échange");

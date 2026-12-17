@@ -66,6 +66,13 @@ describe("assistant pas à pas", () => {
     expect(screen.queryByRole("button", { name: /Précédent/ })).toBeNull();
   });
 
+  it("la barre des pastilles est « relative » : ses libellés « remplie » (sr-only, absolus) ne sortent pas de son cadre", () => {
+    rendre();
+    const nav = screen.getByRole("navigation", { name: "Les groupes de questions" });
+    expect(nav.className.split(/\s+/)).toContain("relative");
+    expect(nav.className.split(/\s+/)).toContain("overflow-x-auto");
+  });
+
   it("Suivant / Précédent / pastille : l'étape change, aucune valeur n'est perdue", () => {
     const { container } = rendre({ presentation: "Texte de présentation déjà enregistré." });
     fireEvent.click(screen.getByRole("button", { name: /Suivant/ }));

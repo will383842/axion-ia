@@ -19,7 +19,12 @@ export const ACCUEIL = {
   virement: (montant: string, date: string) => `Prochain virement : ${montant} HT, le ${date}`,
   virementEnVerification: (date: string) => `Prochain virement : en vérification, le ${date}`,
   aucunVirement: "Aucun virement prévu pour le moment.",
+  jourTitre: "Votre premier jour · 3 minutes",
+  jour1: "1. Lisez votre guide de démarrage (1 minute)",
+  jour2: "2. Choisissez une fiche à remettre à un client",
+  jour3: "3. Déclarez une première entreprise",
   entreprisesTitre: "Où en sont mes entreprises",
   entreprisesVide: "Aucune entreprise déclarée pour le moment.",
   toutesLesEntreprises: "Voir toutes mes entreprises",
+  prochainRdv: (nom: string, date: string) => `Prochain rendez-vous : ${nom}, le ${date}`,
 } as const;

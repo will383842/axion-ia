@@ -36,7 +36,11 @@ const base = {
 };
 vi.mock("@/features/apporteurs-reseau/presentations", () => ({
   compterParOnglet: async () => ({ "a-traiter": 1, protegees: 0, toutes: 2 }),
-  lirePresentations: async () => [{ ...base, aTraiter: h.aTraiter }],
+  lirePresentationsPage: async () => ({
+    lignes: [{ ...base, aTraiter: h.aTraiter }],
+    suite: false,
+    curseurSuivant: null,
+  }),
   lireApporteursSignes: async () => [],
   lireSignalements: async () => [],
   libelleSignalement: () => "",
