@@ -20,6 +20,7 @@ import { z } from "zod";
 import { slugify } from "@/lib/slug";
 import { ORIGINES_QUESTION, briefSchema, type Brief, type Question } from "../../equipe/brief";
 import type { CodeRefus } from "../codes-refus";
+import { avecConsignes, type ConsignesRedaction } from "./consignes-editoriales";
 import { PROFILS_BESOIN, type ProfilBesoin } from "./chercheur-besoins";
 import { normaliserLienInterne, retirerLiensHorsListe } from "./pages-reelles";
 import {
@@ -159,6 +160,8 @@ export function estBesoinPlan365(besoin: Question): boolean {
 }
 
 export interface EntreeStrateg {
+  /** Consignes éditoriales (LOT 2) ; absent = prompt inchangé. */
+  readonly consignes?: ConsignesRedaction;
   readonly besoin: Question;
   /**
    * Note de terrain réelle ou constat anonymisé ; sans elle, pas de contenu, SAUF pour un besoin du
@@ -384,7 +387,10 @@ export async function strategeBrief(
 
   const systemBase = sansNotePlan ? `${SYSTEM}\n\n${CONSIGNE_SANS_NOTE}` : SYSTEM;
   const reponse = await appelerRole(appel, compteur, "strateg", {
-    system: avecPagesReelles(e) ? `${systemBase}\n\n${CONSIGNE_PAGES_REELLES}` : systemBase,
+    system: avecConsignes(
+      avecPagesReelles(e) ? `${systemBase}\n\n${CONSIGNE_PAGES_REELLES}` : systemBase,
+      e.consignes,
+    ),
     user: construireUser(e, sansNotePlan),
     maxTokens: 6000,
     outils: ["web_search", "web_fetch"],

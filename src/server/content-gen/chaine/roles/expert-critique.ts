@@ -28,6 +28,7 @@ import {
   type CompteurCout,
   type Correction,
 } from "./commun";
+import { avecConsignes, type ConsignesRedaction } from "./consignes-editoriales";
 import { decouperSections } from "./redacteur";
 import { mesurerEquilibre } from "./equilibre-sections";
 import type { Gabarit, TypeSection } from "./structure-hn";
@@ -43,6 +44,8 @@ export const CODES_EXPERT = [
 export type CodeRefusExpert = (typeof CODES_EXPERT)[number];
 
 export interface EntreeExpert {
+  /** Consignes éditoriales (LOT 2) ; absent = prompt inchangé. */
+  readonly consignes?: ConsignesRedaction;
   readonly titre: string;
   readonly lecteur: { readonly profil: ProfilBesoin; readonly metier: string };
   /** Secteur du dirigeant à incarner (ex. « services », « BTP »). */
@@ -156,7 +159,7 @@ export async function critiquerArticle(
 ): Promise<ResultatExpert> {
   const mesures = mesurerEquilibre(e.bodyHtml, e.types, e.gabarit);
   const reponse = await appelerRole(appel, compteur, "expert", {
-    system: SYSTEM,
+    system: avecConsignes(SYSTEM, e.consignes),
     user: userExpert(e, mesures),
     maxTokens: 3000,
   });

@@ -145,7 +145,7 @@ describe("editerForme (R7)", () => {
       await editerForme(entree(), rend({ bodyHtml: appel }), new CompteurCout()),
     ).toMatchObject({ verdict: "inchange" });
     const interne =
-      corps() + `<p>Parlons-en lors d'un <a href="/fr/contact">Diagnostic IA gratuit</a>.</p>`;
+      corps() + `<p>Parlons-en lors d'un <a href="/fr/contact">échange gratuit</a>.</p>`;
     expect(
       await editerForme(entree(), rend({ bodyHtml: interne }), new CompteurCout()),
     ).toMatchObject({ verdict: "edite" });

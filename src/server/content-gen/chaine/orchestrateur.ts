@@ -36,6 +36,7 @@ import {
   type RoleChaine,
 } from "./roles/commun";
 import { collecterFaits, type FaitSource } from "./roles/collecteur-faits";
+import type { ConsignesRedaction } from "./roles/consignes-editoriales";
 import { critiquerArticle } from "./roles/expert-critique";
 import { editerForme } from "./roles/editeur-forme";
 import {
@@ -127,6 +128,8 @@ export type BriefPret = Extract<ResultatStrateg, { readonly verdict: "brief_pret
 
 export interface PortsChaine {
   readonly appel: AppelModele;
+  /** Consignes éditoriales (LOT 2), lues à chaque contenu par l'appelant ; absent = prompts inchangés. */
+  readonly consignes?: ConsignesRedaction;
   readonly maintenant: () => Date;
   readonly urlSite: string;
   /** Coût maximal estimé d'un appel à la porte (défaut 0,5 $) : réservé avant l'appel. */
@@ -384,6 +387,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           urlSite: besoin.strateg.urlSite ?? ports.urlSite,
           urlCouvrante: ports.urlCouvrante,
           pageProprietaire: ports.pageProprietaire,
+          ...(ports.consignes !== undefined ? { consignes: ports.consignes } : {}),
         },
         ports.appel,
         compteur,
@@ -444,6 +448,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       structure,
       faits,
       maintenant: ports.maintenant(),
+      ...(ports.consignes !== undefined ? { consignes: ports.consignes } : {}),
     };
 
     // ── reprise après écriture (R4) : relue seulement avec le brief ET les faits relus ──
@@ -528,6 +533,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
             faq: article.faq,
             types: structure.planHn.map((p) => p.type),
             gabarit: structure.gabaritCible,
+            ...(ports.consignes !== undefined ? { consignes: ports.consignes } : {}),
           },
           ports.appel,
           compteur,
@@ -971,6 +977,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
       structure,
       faits,
       maintenant: ports.maintenant(),
+      ...(ports.consignes !== undefined ? { consignes: ports.consignes } : {}),
     };
 
     let article: ArticleRedige = d.article;
@@ -1028,6 +1035,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
           faq: article.faq,
           types: structure.planHn.map((p) => p.type),
           gabarit: structure.gabaritCible,
+          ...(ports.consignes !== undefined ? { consignes: ports.consignes } : {}),
         },
         ports.appel,
         compteur,

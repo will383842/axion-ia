@@ -43,6 +43,7 @@ import {
 import { lireVueCoupeCircuitIo } from "../../porte-qualite-coupe-circuit-io";
 import type { FaitSource } from "../roles/collecteur-faits";
 import { hotePublic, type ResultatLien } from "../roles/verificateur-faits";
+import { guideConvictionActif } from "../../brand/guide-conviction";
 import { BlogClaudeRefusError } from "../../providers/blog-claude-ledger";
 import { PlafondAtteintError, type AppelModele } from "../roles/commun";
 import { ChaineEteinteError } from "../roles/interrupteur";
@@ -550,6 +551,8 @@ export async function creerPortsChaine(jobId: string, contentType: string): Prom
   const urlSite = urlSiteChaine();
   return {
     appel: appelQuiReporte(creerAppelModeleChaine(jobId, contentType)),
+    // Interrupteur relu à chaque contenu (valeur exactement « true »).
+    consignes: { conviction: guideConvictionActif(), registre: "direct" },
     maintenant: () => new Date(),
     urlSite,
     urlCouvrante: (requete) => carteOuLever().proprietaire(requete),

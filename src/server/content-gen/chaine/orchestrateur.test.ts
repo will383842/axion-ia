@@ -1167,3 +1167,36 @@ describe("lancerContenu : reprise après écriture (R4)", () => {
     expect(redigerArticle).toHaveBeenCalledTimes(1);
   });
 });
+
+// ─── LOT 2 : consignes éditoriales transmises aux rôles ──────────────────────
+
+describe("lancerContenu : consignes éditoriales (LOT 2)", () => {
+  const consignes = { conviction: true, registre: "direct" } as const;
+
+  it("le port consignes est transmis au stratège, au rédacteur et à l'expert", async () => {
+    const { p } = ports(async () => porteOk);
+    await lancerContenu(besoin, { ...p, consignes });
+    expect(vi.mocked(strategeBrief).mock.calls[0]![0]).toMatchObject({ consignes });
+    expect(vi.mocked(redigerArticle).mock.calls[0]![0]).toMatchObject({ consignes });
+    expect(vi.mocked(critiquerArticle).mock.calls[0]![0]).toMatchObject({ consignes });
+  });
+
+  it("sans port consignes : aucune clé consignes n'est ajoutée aux entrées", async () => {
+    const { p } = ports(async () => porteOk);
+    await lancerContenu(besoin, p);
+    expect(vi.mocked(strategeBrief).mock.calls[0]![0]).not.toHaveProperty("consignes");
+    expect(vi.mocked(redigerArticle).mock.calls[0]![0]).not.toHaveProperty("consignes");
+    expect(vi.mocked(critiquerArticle).mock.calls[0]![0]).not.toHaveProperty("consignes");
+  });
+
+  it("reprise avec brief déjà formé : le stratège n'est pas appelé, le rédacteur reçoit les consignes", async () => {
+    const { p } = ports(async () => porteOk);
+    await lancerContenu(besoin, {
+      ...p,
+      consignes,
+      relireBrief: async () => briefPret,
+    });
+    expect(strategeBrief).not.toHaveBeenCalled();
+    expect(vi.mocked(redigerArticle).mock.calls[0]![0]).toMatchObject({ consignes });
+  });
+});
