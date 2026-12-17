@@ -111,6 +111,9 @@ const HORS_AUDIT = [
   // L'audit E2E exige un 200 sur chaque route de la liste : y inscrire `/fr/videos` ferait
   // rougir la suite à chaque déploiement d'avant la première vidéo.
   "/videos",
+  // Refonte 2027 : route fermée (404) tant que la clé « ils-parlent-de-nous » vaut « ancienne » ; l'audit E2E exige
+  // un 200. À inscrire dans routes-publiques.json le jour de l'ouverture.
+  "/ils-parlent-de-nous",
   // Questionnaire du Baromètre 2027 : noindex, collecte temporaire.
   "/questionnaire-barometre-ia-2027",
 ];
