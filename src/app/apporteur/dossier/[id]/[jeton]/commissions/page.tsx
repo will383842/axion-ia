@@ -12,6 +12,7 @@
 
 import type { Metadata } from "next";
 
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import {
   DATE_PUBLICATION_GRILLE,
@@ -23,6 +24,7 @@ import { GRILLE_RESERVEE } from "@/features/apporteurs-reseau/grille-reservee";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 
 import { Coquille, EcranEtat } from "../Coquille";
+import { VueGrilleV10 } from "../_v10/VueGrilleV10";
 import { EspaceCadre } from "../EspaceCadre";
 
 export const dynamic = "force-dynamic";
@@ -65,6 +67,15 @@ export default async function GrilleDesCommissionsPage({ params }: PageProps) {
   // Le CADRE (menu de l'espace) n'ouvre que la branche SIGNÉE hors mode restreint ; les autres
   // branches gardent la coquille, qui porte alors le titre de la page.
   const sousContrat = !dossier.restreint && dossier.statut === "signe";
+
+  if (espaceV10Pour(dossier.id))
+    return (
+      <VueGrilleV10
+        dossier={dossier}
+        contexte={{ mode: "apporteur", id: dossier.id, jeton, base }}
+        sousContrat={sousContrat}
+      />
+    );
 
   const contenu = (
     <>

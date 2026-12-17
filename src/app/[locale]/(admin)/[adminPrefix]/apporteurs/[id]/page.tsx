@@ -113,6 +113,7 @@ import { EnTeteFicheApporteur } from "@/components/admin/apporteurs/v10/fiche/En
 import { OngletActiviteV10 } from "@/components/admin/apporteurs/v10/fiche/OngletActiviteV10";
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 import { gardePage } from "@/server/auth/garde-page";
+import { PourquoiMontantDeLaCommission } from "@/components/admin/apporteurs/v10/fiche/PourquoiMontantDeLaCommission";
 import {
   peutEngager,
   peutLireContratEtPiecesApporteur,
@@ -1075,6 +1076,7 @@ async function OngletActivite({
                       d&apos;elle-même dans l&apos;heure une fois la fiche complétée.
                     </span>
                   ) : null}
+                  <PourquoiMontantDeLaCommission commissionId={c.id} apporteurId={d.id} />
                 </li>
               ))}
             </ul>
