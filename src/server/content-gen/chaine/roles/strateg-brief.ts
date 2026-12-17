@@ -21,7 +21,7 @@ import { slugify } from "@/lib/slug";
 import { ORIGINES_QUESTION, briefSchema, type Brief, type Question } from "../../equipe/brief";
 import type { CodeRefus } from "../codes-refus";
 import { PROFILS_BESOIN, type ProfilBesoin } from "./chercheur-besoins";
-import { retirerLiensHorsListe } from "./pages-reelles";
+import { normaliserLienInterne, retirerLiensHorsListe } from "./pages-reelles";
 import {
   CONSIGNE_DONNEES,
   REGLES_MARQUE_PROMPT,
@@ -469,6 +469,13 @@ function valider(
       );
     }
     s = { ...sortieBrute, liensInternes: gardes };
+  } else if (sortieBrute.liensInternes !== undefined) {
+    // Sans liste : un lien absolu du MÊME site est ramené à « /fr/… » au lieu de rendre le brief
+    // invalide ; tout autre lien est laissé tel quel (refusé plus bas, comme avant).
+    s = {
+      ...sortieBrute,
+      liensInternes: sortieBrute.liensInternes.map((l) => normaliserLienInterne(l) ?? l),
+    };
   }
 
   const requis = [s.gabaritCible, s.motCle, s.h1, s.lecteur, s.angleUnique, s.planHn, s.questions];

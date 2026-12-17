@@ -812,6 +812,17 @@ describe("strategeBrief (R2) : vraies pages du site (lot 6)", () => {
     warn.mockRestore();
   });
 
+  it("sans pagesReelles, une URL absolue du site est normalisée (brief_pret), un autre domaine reste refusé", async () => {
+    const ok = espion({ liensInternes: ["https://axion-ia.com/fr/contact/?a=1"] });
+    const r = await strategeBrief(entree(), ok.appel, new CompteurCout());
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") expect(r.structure.liensInternes).toEqual(["/fr/contact"]);
+    const ko = espion({ liensInternes: ["https://autre.com/fr/x"] });
+    expect(await strategeBrief(entree(), ko.appel, new CompteurCout())).toMatchObject({
+      verdict: "brief_invalide",
+    });
+  });
+
   it("sans pagesReelles, un lien invalide est toujours refusé comme avant", async () => {
     const { appel } = espion({ liensInternes: ["/appel"] });
     const r = await strategeBrief(entree(), appel, new CompteurCout());
