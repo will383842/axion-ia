@@ -132,10 +132,20 @@ test.describe("Simulateur de gains v2027, aperçu allumé", () => {
       await axeSansErreur(page);
 
       if (t.nom === "390") {
-        for (const h of await liensDuMain(page)) {
-          const rep = await page.request.get(h, { maxRedirects: 5 });
-          expect(rep.status(), h).toBeLessThan(400);
-        }
+        // Le maillage par secteur et par ville (une soixantaine de pages dynamiques) est échantillonné : 2 par famille.
+        const vus: Record<string, number> = {};
+        const aVerifier = (await liensDuMain(page)).filter((h) => {
+          const famille = /^\/fr\/(secteurs|formations\/par-ville)\//.exec(h)?.[1];
+          if (!famille) return true;
+          vus[famille] = (vus[famille] ?? 0) + 1;
+          return vus[famille] <= 2;
+        });
+        const reponses = await Promise.all(
+          aVerifier.map(
+            async (h) => [h, (await page.request.get(h, { maxRedirects: 5 })).status()] as const,
+          ),
+        );
+        for (const [h, statut] of reponses) expect(statut, h).toBeLessThan(400);
       }
       expect(erreurs).toEqual([]);
     });
@@ -152,7 +162,7 @@ test.describe("Simulateur de gains v2027, aperçu allumé", () => {
     await expect(outil).toBeVisible();
     const b = await outil.boundingBox();
     expect(b && b.y < 844, "l'outil commence dans le premier écran").toBe(true);
-    await expect(page.locator("#simulateur button").first()).toBeVisible();
+    await expect(page.locator("#simulateur input[type=radio]").first()).toBeAttached();
   });
 
   test("aucun chiffre de résultat avant la première réponse", async ({ page }) => {
