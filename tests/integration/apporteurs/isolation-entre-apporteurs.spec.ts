@@ -214,6 +214,7 @@ const CLES_EQUIPE_ALLUMEES = [
   "equipe.ma_page_v2",
   "equipe.fenetre_rappel",
   "equipe.indisponibilites",
+  "equipe.acces_demandes_contact",
 ] as const;
 
 /** Instant figé des cas d'expiration : 70 jours après le dernier envoi (1er octobre 2026). */
@@ -1278,6 +1279,14 @@ const PAGES: PageDef[] = [
     temoin: "rend",
     neutre: "invalide",
   },
+  {
+    // Droit d'accès aux demandes de contact (H3) : lien qui n'ouvre rien ⇒ 404 neutre.
+    nom: "ma-page/demandes-contact",
+    charger: () =>
+      import("@/app/apporteur/dossier/[id]/[jeton]/ma-page/demandes-contact/page") as never,
+    temoin: "rend",
+    neutre: "404",
+  },
 ];
 
 describe("isolation A/B : pages de l'espace", () => {
@@ -2070,6 +2079,23 @@ const ACTIONS: Action[] = [
     },
     attendu: (i) =>
       expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/ma-page/apercu"),
+    ecrit: false,
+  },
+  // ── ma-page/demandes-contact/actions.ts (H3, interrupteur allumé au semis) ──
+  {
+    nom: "demanderEffacementDemandesContactAction",
+    famille: "signe",
+    appel: async (c) => {
+      const { demanderEffacementDemandesContactAction } = await import(
+        `${D}/ma-page/demandes-contact/actions`
+      );
+      // Sans case de confirmation : le témoin s'arrête avant toute écriture.
+      return demanderEffacementDemandesContactAction(formulaire({ id: c.id, jeton: c.jeton }));
+    },
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/ma-page/demandes-contact?e=confirmer",
+      ),
     ecrit: false,
   },
   // ── ma-page/actions-amelioration.ts ────────────────────────────────────────
