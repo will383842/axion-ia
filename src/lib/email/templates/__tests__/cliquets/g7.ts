@@ -85,6 +85,15 @@ export const GROUPE_G7 = {
     "equipe-page-en-ligne",
     // Pages des collaborateurs, F1a (livré au worker avant son émetteur).
     "apporteur-page-en-ligne",
+    // Demandes gardées (lot L5) : six pour le collaborateur, deux pour le client (livrés au worker avant leurs émetteurs).
+    "garde-collaborateur-arrivee",
+    "garde-collaborateur-rappel",
+    "garde-collaborateur-reprise",
+    "garde-collaborateur-creneau",
+    "garde-collaborateur-derogation",
+    "garde-collaborateur-annulee",
+    "garde-client-temoin",
+    "garde-client-message",
   ] as const,
   dettes: {
     nonMigre: [
@@ -164,6 +173,15 @@ export const GROUPE_G7 = {
       "apporteur-page-en-ligne",
       // 2026-12-08 : « après notre échange » — mêmes deux dettes que tout gabarit apporteur.
       "apporteur-apres-echange",
+      // Demandes gardées (lot L5) : `nonMigre` seulement (le châssis n'émet pas `data-destinataire`), comme les autres.
+      "garde-collaborateur-arrivee",
+      "garde-collaborateur-rappel",
+      "garde-collaborateur-reprise",
+      "garde-collaborateur-creneau",
+      "garde-collaborateur-derogation",
+      "garde-collaborateur-annulee",
+      "garde-client-temoin",
+      "garde-client-message",
     ],
     salutationHorsOuverture: [
       "equipe-questionnaire-invitation",
@@ -241,13 +259,21 @@ export const GROUPE_G7 = {
       "apporteur-page-en-ligne",
       // 2026-12-08 : « après notre échange » — mêmes deux dettes que tout gabarit apporteur.
       "apporteur-apres-echange",
+      // Demandes gardées (lot L5) : la salutation est sur la même ligne que la première information dans le
+      // gabarit ; c'est le châssis qui la sépare, comme pour tous les e-mails de la famille.
+      "garde-client-temoin",
+      "garde-client-message",
     ],
     salutationNomComplet: [],
     // Les trois e-mails d'échange ne signent plus dans le corps : formule de fin seule, la
     // signature est celle de la famille (2026-12, habillage apporteur).
     signatureDansLeCorps: ["equipe-questionnaire-invitation", "equipe-page-en-ligne"],
     // E7a : « Une simple question ? Répondez à cet e-mail. » est le texte validé de la relance.
-    repondezDansLeCorps: ["entreprise-demande-page-relance"],
+    repondezDansLeCorps: [
+      "entreprise-demande-page-relance",
+      // Texte validé mot pour mot (demandes gardées, e-mail n° 3) : « Répondez à cet e-mail aujourd'hui. »
+      "garde-collaborateur-reprise",
+    ],
     // « apporteur-issue-retenu » retiré : sa règle 2.8 ne porte plus de délai « dans les 60 jours » (le cliquet se resserre).
     delaiEnDur: ["vivier-information"],
     valeurTechnique: [
