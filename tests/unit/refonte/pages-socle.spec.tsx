@@ -1,0 +1,255 @@
+/**
+ * Socle des pages v2027 (PR 1) : le MÉCANISME ne change rien pour le visiteur.
+ * - interrupteur : toutes les clés posées, toutes à « ancienne », fichier sans import ;
+ * - `choix.ts` : faux hors « fr », ne charge `apercu.ts` (donc `@/auth`) qu'à la demande ;
+ * - aucun `"use client"` dans le socle ni dans `_v2027/`, aucun import STATIQUE de `_v2027` dans un `page.tsx` ;
+ * - tout module client importé par `_v2027/` l'est déjà par l'ancienne page de la même route ;
+ * - feuille statique : aucun hex, aucun rgba, toutes les règles sous `.p27` ;
+ * - garde commune des valeurs interdites.
+ */
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { describe, expect, it, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+
+import { REFONTE } from "@/lib/refonte/pages";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
+import { sansCommentaires, textesDe, trouverInterdits } from "./outils/garde-valeurs";
+import { lienResolu } from "./outils/liens";
+import { atteints, estClient, fichiersSous } from "./outils/imports";
+
+const RACINE = resolve(__dirname, "../../..");
+const lire = (rel: string) => readFileSync(resolve(RACINE, rel), "utf8");
+const SOCLE = resolve(RACINE, "src/components/pages-2027");
+const v2027 = fichiersSous(resolve(RACINE, "src/app"), (f) =>
+  /[\\/]_v2027[\\/].+\.(tsx?|jsx?)$/.test(f),
+);
+const pagesApp = fichiersSous(resolve(RACINE, "src/app"), (f) => /[\\/]page\.tsx$/.test(f));
+const socleFichiers = fichiersSous(SOCLE, (f) => /\.(tsx?)$/.test(f));
+
+describe("interrupteur des pages", () => {
+  it("pages.ts : aucune importation, 37 clés, toutes à « ancienne »", () => {
+    const src = sansCommentaires(lire("src/lib/refonte/pages.ts"));
+    expect(src).not.toMatch(/^\s*import\s/m);
+    expect(Object.keys(REFONTE.pages)).toHaveLength(37);
+    expect(Object.values(REFONTE.pages).every((v) => v === "ancienne")).toBe(true);
+  });
+
+  it("choix.ts : apercu.ts n'est importé qu'à la demande, jamais statiquement", () => {
+    const src = sansCommentaires(lire("src/lib/refonte/choix.ts"));
+    expect(src).not.toMatch(/^import .*["']\.\/apercu["']/m);
+    expect(src).not.toMatch(/@\/auth|next\/headers/);
+    expect(src).toContain('await import("./apercu")');
+  });
+});
+
+describe("choix.ts (sans mock de @/auth)", () => {
+  it("faux hors locale « fr », sans toucher à l'aperçu", async () => {
+    expect(await pageNouvelle("accueil", "en")).toBe(false);
+  });
+
+  it("« ancienne » : sans aperçu faux, avec aperçu vrai (lireApercu simulé) ; noindex seulement en aperçu", async () => {
+    for (const apercu of [false, true]) {
+      vi.resetModules();
+      vi.doMock("@/lib/refonte/apercu", () => ({ lireApercu: async () => apercu }));
+      const { pageNouvelle: pn } = await import("@/lib/refonte/choix");
+      expect(await pn("tarifs", "fr")).toBe(apercu);
+    }
+    vi.doUnmock("@/lib/refonte/apercu");
+    const m = avecApercu("tarifs", { title: "x" });
+    expect(m.robots).toEqual({ index: false, follow: false });
+    expect(m.title).toBe("x");
+  });
+});
+
+describe("aucun JavaScript client ajouté", () => {
+  it("aucun « use client » dans le socle ni dans _v2027/", () => {
+    for (const f of [...socleFichiers, ...v2027]) expect(estClient(f), f).toBe(false);
+  });
+
+  it("aucun module « use client » atteint depuis le socle (hors paquets npm)", () => {
+    const clients = [...atteints(RACINE, socleFichiers)].filter(estClient);
+    expect(clients).toEqual([]);
+  });
+
+  it("aucun page.tsx n'importe _v2027 statiquement (seulement await import)", () => {
+    for (const f of pagesApp) {
+      const src = sansCommentaires(readFileSync(f, "utf8"));
+      expect(src, f).not.toMatch(/^\s*import\s[^;]*?from\s*["'][^"']*_v2027/m);
+      expect(src, f).not.toMatch(/^\s*import\s*["'][^"']*_v2027/m);
+    }
+  });
+
+  it("tout module client atteint par _v2027/ l'est déjà par l'ancienne page de la même route", () => {
+    const parRoute = new Map<string, string[]>();
+    for (const f of v2027) {
+      const route = f.slice(0, f.search(/[\\/]_v2027[\\/]/));
+      parRoute.set(route, [...(parRoute.get(route) ?? []), f]);
+    }
+    const fautes: string[] = [];
+    for (const [route, fichiers] of parRoute) {
+      const page = join(route, "page.tsx");
+      const dejaPresents = new Set(
+        [...atteints(RACINE, [page], (f) => /[\\/]_v2027[\\/]/.test(f))].filter(estClient),
+      );
+      for (const c of [...atteints(RACINE, fichiers)].filter(estClient)) {
+        if (!dejaPresents.has(c)) fautes.push(`${route} : ${c}`);
+      }
+    }
+    expect(fautes).toEqual([]);
+  });
+
+  it("l'outil de comparaison voit bien un module client introduit seulement par _v2027/", () => {
+    const tmp = mkdtempSync(join(tmpdir(), "p27-"));
+    const w = (rel: string, txt: string) => {
+      mkdirSync(dirname(join(tmp, rel)), { recursive: true });
+      writeFileSync(join(tmp, rel), txt);
+    };
+    w("r/page.tsx", 'import { A } from "./a";\nexport default A;\n');
+    w("r/a.tsx", '"use client";\nexport const A = 1;\n');
+    w(
+      "r/_v2027/Corps.tsx",
+      'import { A } from "../a";\nimport { B } from "../b";\nexport default [A, B];\n',
+    );
+    w("r/b.tsx", '"use client";\nexport const B = 1;\n');
+    const dejaPresents = new Set(
+      [...atteints(tmp, [join(tmp, "r/page.tsx")], (f) => /_v2027/.test(f))].filter(estClient),
+    );
+    const neufs = [...atteints(tmp, [join(tmp, "r/_v2027/Corps.tsx")])]
+      .filter(estClient)
+      .filter((c) => !dejaPresents.has(c));
+    expect(neufs.map((c) => c.replace(tmp, ""))).toEqual(["/r/b.tsx"]);
+  });
+});
+
+describe("feuille statique du socle", () => {
+  const css = lire("public/refonte/socle-2027.css");
+  const corps = css.replace(/\/\*[\s\S]*?\*\//g, "");
+
+  it("aucun hex, aucun rgba", () => {
+    expect(corps).not.toMatch(/#[0-9a-fA-F]{3,8}\b|%23|rgba?\(/);
+  });
+
+  it("toutes les règles sont sous .p27 (aucun sélecteur global)", () => {
+    const selecteurs = [...corps.matchAll(/([^{}@]+)\{/g)]
+      .map((m) => (m[1] ?? "").trim())
+      .filter(Boolean);
+    const hors = selecteurs
+      .filter((s) => !/^(?:from|to|\d+%|media\b.*)$/.test(s))
+      .flatMap((s) => s.split(","))
+      .map((s) => s.trim())
+      .filter((s) => s && !s.startsWith(".p27"));
+    expect(hors).toEqual([]);
+  });
+
+  it("n'est lue que par un <link precedence> : aucun import CSS dans le socle", () => {
+    for (const f of socleFichiers)
+      expect(readFileSync(f, "utf8"), f).not.toMatch(/import\s+["'][^"']+\.css["']/);
+    expect(lire("src/components/pages-2027/socle/FeuillePages2027.tsx")).toContain(
+      'precedence="default"',
+    );
+  });
+});
+
+describe("composants du socle (rendu serveur)", () => {
+  it("CadrePage2027 + Section + Titre + BoutonAppel : un h1, marqueur data-refonte, adresse d'appel du registre", async () => {
+    const { CadrePage2027 } = await import("@/components/pages-2027/socle/CadrePage2027");
+    const { Section } = await import("@/components/pages-2027/socle/Section");
+    const { Titre } = await import("@/components/pages-2027/socle/Titre");
+    const { BoutonAppel } = await import("@/components/pages-2027/socle/BoutonAppel");
+    const html = renderToStaticMarkup(
+      <CadrePage2027 cle="tarifs">
+        <Section fond="mocha" etiquette="t">
+          <Titre niveau={1} id="t" texte={{ avant: "Un ", accent: "titre" }} />
+          <BoutonAppel depuis="tarifs" micro />
+        </Section>
+      </CadrePage2027>,
+    );
+    expect(html).toContain('data-refonte="2027"');
+    expect(html).toContain('aria-labelledby="t"');
+    expect(html.match(/<h1/g)).toHaveLength(1);
+    expect(html).toContain('href="/fr/appel?depuis=tarifs"');
+    expect(html).toContain("/refonte/socle-2027.css");
+    expect(trouverInterdits(html.replace(/<[^>]+>/g, " "))).toEqual([]);
+  });
+
+  it("Faq : texte visible = FAQPage ; FilAriane : BreadcrumbList ; JSON-LD dans le HTML", async () => {
+    const { Faq } = await import("@/components/pages-2027/socle/Faq");
+    const { FilAriane } = await import("@/components/pages-2027/socle/FilAriane");
+    const questions = [
+      { q: "Première question ?", r: "Première réponse." },
+      { q: "Seconde question ?", r: "Seconde réponse." },
+    ];
+    const faq = renderToStaticMarkup(<Faq id="faq" questions={questions} />);
+    for (const x of questions) {
+      expect(faq).toContain(x.q);
+      expect(faq).toContain(`"name":"${x.q}"`);
+      expect(faq).toContain(`"text":"${x.r}"`);
+    }
+    expect(faq).toContain('"@type":"FAQPage"');
+    const fil = renderToStaticMarkup(
+      <FilAriane
+        items={[
+          { nom: "Accueil", href: "/" },
+          { nom: "Tarifs", href: "/tarifs" },
+        ]}
+      />,
+    );
+    expect(fil).toContain('"@type":"BreadcrumbList"');
+    expect(fil).toContain('aria-current="page"');
+    expect(fil).toContain('href="/fr"');
+    expect(fil).not.toMatch(/href="\/(?!fr)/);
+  });
+
+  it("aucune valeur interdite ni prix en dur dans le texte du socle", () => {
+    for (const f of socleFichiers) {
+      expect(trouverInterdits(sansCommentaires(readFileSync(f, "utf8"))), f).toEqual([]);
+    }
+  });
+});
+
+describe("garde commune des valeurs interdites", () => {
+  it("refuse chaque forme du registre", () => {
+    const cas = [
+      "Notre Diagnostic IA",
+      "un échange de 45 min",
+      "4 470 €",
+      "7 fois plus",
+      "prix ferme",
+      "tout compris",
+      "à partir de 990 €",
+      "résultat garanti",
+      "un cadeau",
+      "une PME et TPE",
+      "de 2 à 250 salariés",
+      "des heures perdues",
+      "le patron",
+      "depuis 2023",
+      "1 490 €",
+      "Williams anime la Journée IA",
+      "Les ressaisies, les devis et les relances.",
+      "Le Bras droit IA rédige vos comptes rendus.",
+    ];
+    for (const c of cas) expect(trouverInterdits(c), c).not.toEqual([]);
+  });
+
+  it("laisse passer un texte conforme", () => {
+    expect(
+      trouverInterdits(
+        "Veille réglementaire et factures fournisseurs. Un seul mot du trio : devis. Une journée pour votre équipe.",
+      ),
+    ).toEqual([]);
+  });
+
+  it("textesDe lit toutes les chaînes d'un objet", () => {
+    expect(textesDe({ a: "x", b: [{ c: "y" }, 3] })).toEqual(["x", "y"]);
+  });
+});
+
+describe("outil de liens", () => {
+  it("reconnaît une page sur disque et refuse une adresse inventée", () => {
+    expect(lienResolu("/appel")).toBe(true);
+    expect(lienResolu("/page-qui-nexiste-pas")).toBe(false);
+  });
+});
