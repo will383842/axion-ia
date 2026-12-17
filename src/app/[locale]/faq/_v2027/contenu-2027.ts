@@ -21,7 +21,7 @@ export const HUB = {
     "Combien ça coûte, où vont mes données, par où commencer ? 87 réponses courtes d’Axion-IA.com sur l’IA en entreprise, sans jargon.",
   h1: "Questions fréquentes sur l’IA en entreprise",
   enBref:
-    "Axion-IA.com répond aux questions fréquentes des dirigeants sur l’IA : coût, données, mise en place, formation. Choisissez un sujet ou cherchez votre question ; chaque réponse est courte et claire.",
+    "Axion-IA.com répond aux questions fréquentes des dirigeants sur l’IA : coût, données, mise en place, formation. Choisissez un sujet ou parcourez toutes les questions ; chaque réponse est courte et claire.",
   sujets: { accent: "sujet", avant: "Choisissez votre ", apres: "" },
   demarrer: { avant: "Trois questions pour ", accent: "démarrer" },
   toutes: { avant: "Toutes les ", accent: "questions" },

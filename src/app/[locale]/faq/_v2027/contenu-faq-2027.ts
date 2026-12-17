@@ -764,12 +764,12 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "general",
     q: "Que change l’AI Act pour une entreprise qui utilise l’IA ?",
     reponse: [
-      "L’AI Act européen est entré en vigueur en 2024 et son application est échelonnée de 2025 à 2028. Il classe les systèmes d’IA par niveau de risque et fait porter des obligations différentes selon cette classification.",
-      "Pour une entreprise qui utilise de l’IA générative sans la développer, trois articles reviennent le plus souvent. L’article 4 porte sur la maîtrise de l’IA par les équipes (applicable depuis février 2025, réécrit en juillet 2026 par le règlement (UE) 2026/1744) : il vise des mesures adaptées au contexte, la formation étant l’une d’elles, pas une formation imposée à chacun. L’article 5 : ne pas recourir aux pratiques interdites (depuis février 2025). L’article 50 : selon votre rôle (fournisseur ou déployeur, c’est-à-dire utilisateur), informer de l’interaction avec une IA, signaler les hypertrucages et certains textes d’intérêt public générés (en principe depuis le 2 août 2026). Les obligations « haut risque » (recrutement, suivi des salariés…) sont reportées au 2 décembre 2027 (annexe III). S’y ajoutent les obligations RGPD, qui continuent de s’appliquer pleinement aux données traitées.",
+      "L’AI Act européen est entré en vigueur en 2024 et son application est échelonnée de 2025 à 2027. Il classe les systèmes d’IA par niveau de risque et fait porter des exigences différentes selon cette classification.",
+      "Pour une entreprise qui utilise de l’IA générative sans la développer, trois articles reviennent le plus souvent. L’article 4 porte sur la maîtrise de l’IA par les équipes (applicable depuis février 2025, réécrit en juillet 2026 par le règlement (UE) 2026/1744) : il vise des mesures adaptées au contexte, la formation étant l’une d’elles, pas une formation imposée à chacun. L’article 5 : ne pas recourir aux pratiques interdites (depuis février 2025). L’article 50 : selon votre rôle (fournisseur ou déployeur, c’est-à-dire utilisateur), informer de l’interaction avec une IA, signaler les hypertrucages et certains textes d’intérêt public générés (en principe depuis le 2 août 2026). Les exigences « haut risque » (recrutement, suivi des salariés…) sont reportées au 2 décembre 2027 (annexe III). S’y ajoutent les obligations RGPD, qui continuent de s’appliquer pleinement aux données traitées.",
       "Axion-IA.com peut aider à mettre en place des dispositifs techniques : étiquetage des contenus générés, traçabilité des traitements, versionnage. C’est un travail technique, pas une prestation juridique — la qualification exacte de vos systèmes et l’analyse de vos obligations relèvent de votre conseil.",
     ],
     points: [
-      "Entré en vigueur en 2024, application échelonnée de 2025 à 2028",
+      "Entré en vigueur en 2024, application échelonnée de 2025 à 2027",
       "Les systèmes d’IA sont classés par niveau de risque",
       "Article 4 : maîtrise de l’IA par les équipes (réécrit en 2026)",
       "Article 50 : selon votre rôle (fournisseur ou déployeur, c’est-à-dire utilisateur), informer de l’interaction avec une IA, signaler hypertrucages et certains textes d’intérêt public générés",
@@ -809,7 +809,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "L’échéance n’est pas unique",
         detail:
-          "L’application est échelonnée de 2025 à 2028, obligation par obligation. Il n’y a pas une date unique à laquelle tout devient exigible d’un coup.",
+          "L’application est échelonnée de 2025 à 2027, étape par étape. Il n’y a pas une date unique à laquelle tout devient exigible d’un coup.",
       },
     ],
     liees: ["rgpd-ia", "ia-droit-auteur-contenu", "risques-ia-entreprise"],

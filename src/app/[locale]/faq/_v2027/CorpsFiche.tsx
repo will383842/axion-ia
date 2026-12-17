@@ -153,7 +153,7 @@ export function CorpsFiche2027({ id }: { id: string }) {
               </Link>
             </li>
           ))}
-          {suivante && suivante.id !== q.id ? (
+          {suivante && suivante.id !== q.id && !liees.some((l) => l.id === suivante.id) ? (
             <li key={suivante.id}>
               <Link href={adresse(`/faq/${suivante.id}`)} prefetch={false}>
                 <span>
