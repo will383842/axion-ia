@@ -373,6 +373,13 @@ describe("P6a : le texte du corps est celui de la pièce actuelle", () => {
         const nouveau = texteCorps(cas.nouveau(identite));
         expect(ancien.replace(/\s+/g, " ").trim().length).toBeGreaterThan(100);
         exigerTexteIdentique(ancien, nouveau);
+        // Le cadre retiré du texte ne doit pas masquer une dérive : mêmes propriétés de page
+        // (docTitle, docNumber, estCopie, estSpecimen…), hors type de composant et enfants.
+        const sansTypeNiEnfants = (doc: React.ReactElement) =>
+          proprietesDesPages(doc).map(({ type: _t, children: _c, ...reste }) => reste);
+        expect(sansTypeNiEnfants(cas.nouveau(identite))).toEqual(
+          sansTypeNiEnfants(cas.ancien(identite)),
+        );
       });
     }
   }
