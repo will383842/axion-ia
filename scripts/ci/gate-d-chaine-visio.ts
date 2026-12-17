@@ -73,7 +73,12 @@ import {
   validerFaitDeReponse,
 } from "../../src/server/visio/gestes-suivi";
 import type { PortEnvoiEmailSuivi } from "../../src/server/visio/passes/etapes-a-la-demande";
-import { ancreDuScenario, apresAncre, ECARTS_DU_SCENARIO } from "./gate-d-visio-horloge";
+import {
+  ancreDuScenario,
+  apresAncre,
+  ECARTS_DU_SCENARIO,
+  echeanceDu15Decembre,
+} from "./gate-d-visio-horloge";
 
 const CLE_CI = "0123456789abcdef".repeat(4);
 const DOSSIER = path.resolve(process.cwd(), "tests/fixtures/visio/openai/menuiserie");
@@ -102,14 +107,28 @@ function reponse(v: unknown, statut = "completed", raison: string | null = null)
   };
 }
 
+/** L'extraction de la fixture, dont l'échéance « avant le 15 décembre » suit l'ancre du scénario. */
+function extractionDatee(debut: Date): unknown {
+  const ext = lire("extraction.json") as {
+    faits: { valeur: { expression_temporelle: string | null; date_cible: string | null } }[];
+  };
+  for (const f of ext.faits)
+    if (f.valeur.expression_temporelle === "avant le 15 décembre")
+      f.valeur.date_cible = echeanceDu15Decembre(debut);
+  return ext;
+}
+
 /** Faux OpenAI : répond selon le FORMAT demandé et le contenu de la tranche. */
-function fauxOpenAI(p1Tronquee: boolean): { client: ClientOpenAIVisio; appels: string[] } {
+function fauxOpenAI(
+  p1Tronquee: boolean,
+  debut: Date,
+): { client: ClientOpenAIVisio; appels: string[] } {
   const appels: string[] = [];
   const parFormat: Record<string, () => ReponseBrute> = {
     extraction_v1: () =>
       p1Tronquee
         ? reponse({}, "incomplete", "max_output_tokens")
-        : reponse(lire("extraction.json")),
+        : reponse(extractionDatee(debut)),
     rattachement_v1: () => reponse(lire("rattachement.json")),
     consolidation_v1: () => reponse(lire("consolidation.json")),
     ebauche_v1: () => reponse(lire("ebauche.json")),
@@ -596,7 +615,7 @@ export async function chaineVisioDeBoutEnBout(): Promise<string[]> {
   try {
     // ── Le scénario complet ────────────────────────────────────────────────
     const m = await semer(db, client.id, "1");
-    const openai = fauxOpenAI(false);
+    const openai = fauxOpenAI(false, m.debut);
     const deps = construireCircuit({
       db,
       // La rencontre semée est de test : le pilote ouvre les étapes à la demande.
@@ -970,7 +989,7 @@ export async function chaineVisioDeBoutEnBout(): Promise<string[]> {
 
     // ── Contre-témoin : P1 tronquée n'atteint jamais « à valider » ─────────
     const t = await semer(db, client.id, "2");
-    const cassee = fauxOpenAI(true);
+    const cassee = fauxOpenAI(true, t.debut);
     const depsCasses = construireCircuit({
       db,
       mode: () => "pilote",
