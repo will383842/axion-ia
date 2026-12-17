@@ -280,6 +280,17 @@ export const REGLES_MARQUE_PROMPT = [
   "Public : toutes les organisations (TPE, PME, ETI, grands groupes, administrations et services de l'État), sans pourcentage ni priorité ; écris pour LE PUBLIC VISÉ par ce contenu et son secteur. Axion-IA.com s'occupe de la mise en place : ne jamais conseiller au lecteur de la faire seul.",
 ].join("\n- ");
 
+// Promesse d'obtenir un marché public : verbe de réussite + objet direct (déterminant, adjectif et
+// adverbe facultatifs) + marché public / appel d'offres. « Obtenir » n'est gardé que devant
+// « marché(s) public(s) » : « Obtenez les appels d'offres de votre secteur » est de la veille.
+// « Gagnez du temps sur vos appels d'offres » ou une mention informative ne déclenchent pas.
+const PROMESSE_ADVERBE = String.raw`(?:(?:plus\s+souvent|plus|davantage|enfin|toujours|syst[ée]matiquement)\s+)?`;
+const PROMESSE_OBJET = String.raw`(?:(?:d['’]|de\s+|des\s+|les\s+|vos\s+|votre\s+|notre\s+|son\s+|sa\s+|leur\s+|ce\s+|cet\s+|chaque\s+|ces\s+|tous\s+(?:les|vos)\s+|un\s+|une\s+|le\s+|l['’]|\d+\s+)(?:nouveaux?\s+|prochains?\s+|futurs?\s+|vrais?\s+|bons?\s+)?)?`;
+const PROMESSE_MARCHE_PUBLIC = new RegExp(
+  String.raw`\b(?:(?:gagne[rz]?|gagnerez|gagnons|remporte[rz]?|remporterez|remportons|d[ée]croche[rz]?|d[ée]crocherez|d[ée]crochons|r[ée]ussi(?:r|ssez|rez)|garanti(?:r|ssons|ssez))\s+${PROMESSE_ADVERBE}${PROMESSE_OBJET}(?:march[ée]s?\s+publics?|appels?\s+d['’]offres?)|(?:obten(?:ir|ez)|obtiendrez)\s+${PROMESSE_ADVERBE}${PROMESSE_OBJET}march[ée]s?\s+publics?)`,
+  "i",
+);
+
 const MOTIFS_MARQUE: ReadonlyArray<readonly [string, RegExp]> = [
   // Lettres séparées (espaces, points, tirets, insécables) ; pas de « e » final pour attraper le gentilé.
   // Le nom de la ville du siège n'est jamais écrit en clair.
@@ -293,10 +304,7 @@ const MOTIFS_MARQUE: ReadonlyArray<readonly [string, RegExp]> = [
   // Promesse d'obtenir un marché public : verbe de réussite + objet direct (déterminant, adjectif
   // facultatifs) + marché public / appel d'offres. « Gagnez du temps sur vos appels d'offres »
   // ou une simple mention informative ne déclenchent pas.
-  [
-    "promesse_marche_public",
-    /\b(?:gagne[rz]?|gagnons|remporte[rz]?|remportons|d[ée]croche[rz]?|d[ée]crochons|obten(?:ir|ez)|r[ée]ussi(?:r|ssez)|garanti(?:r|ssons|ssez))\s+(?:(?:plus|davantage|enfin|toujours|syst[ée]matiquement)\s+)?(?:(?:d['’]|de\s+|des\s+|les\s+|vos\s+|ces\s+|tous\s+(?:les|vos)\s+|un\s+|une\s+|le\s+|l['’]|\d+\s+)(?:nouveaux?\s+|prochains?\s+|futurs?\s+|vrais?\s+|bons?\s+)?)?(?:march[ée]s?\s+publics?|appels?\s+d['’]offres?)/i,
-  ],
+  ["promesse_marche_public", PROMESSE_MARCHE_PUBLIC],
 ];
 
 /** Détection déterministe (code, pas modèle) : rend les codes de règles de marque violées. */

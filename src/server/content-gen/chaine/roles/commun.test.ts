@@ -184,6 +184,11 @@ describe("règles de marque (§ 9)", () => {
       "Gagner les marchés publics de votre région",
       "Nous garantissons l'obtention : obtenez des marchés publics",
       "Réussissez vos appels d'offres",
+      "Remportez votre prochain marché public",
+      "Vous gagnerez des marchés publics",
+      "Vous remporterez plus d'appels d'offres",
+      "Gagnez plus souvent les appels d'offres",
+      "Remportez chaque appel d'offres",
     ]) {
       expect(verifierReglesMarque(t), t).toContain("promesse_marche_public");
     }
@@ -198,6 +203,7 @@ describe("règles de marque (§ 9)", () => {
       "gagner du temps pour répondre aux marchés publics",
       "Le gagnant de l'appel d'offres est désigné par l'acheteur",
       "Obtenez la liste des pièces d'un marché public",
+      "Obtenez les appels d'offres de votre secteur chaque matin",
     ]) {
       expect(verifierReglesMarque(t), t).not.toContain("promesse_marche_public");
     }
