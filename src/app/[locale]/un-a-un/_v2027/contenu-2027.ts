@@ -94,7 +94,7 @@ export const LIVRABLES = {
   },
 } as const;
 
-/** Nombre de personnes de la Journée IA (REGISTRE-FAITS § 2 : jusqu’à 15 personnes formées). */
+/** Taille maximale du groupe en formation (REGISTRE-FAITS § 2). */
 export const PERSONNES_JOURNEE = 15;
 
 export const CHOIX = {
@@ -112,7 +112,7 @@ export const CHOIX = {
     {
       id: "journee",
       titre: "La Journée IA",
-      qui: `Jusqu’à ${PERSONNES_JOURNEE} personnes`,
+      qui: `Formation : jusqu’à ${PERSONNES_JOURNEE} personnes`,
       prix: PRIX_JOURNEE_HT,
       personnes: PERSONNES_JOURNEE,
       lien: { href: "/fr/journee-ia", libelle: "Voir la Journée IA" },
@@ -173,7 +173,7 @@ export const FAQ_VISIBLES: ReadonlyArray<QuestionCoaching> = [
   },
   {
     q: "Coaching IA, Journée IA ou formation : que choisir ?",
-    r: `Le Coaching IA porte sur une seule personne et son poste. La Journée IA (${PRIX_JOURNEE_HT}) audite vos tâches le matin, dans vos locaux, puis forme jusqu’à ${PERSONNES_JOURNEE} personnes l’après-midi. La formation fait monter un groupe en compétence sur un thème du catalogue. Un échange gratuit aide à choisir.`,
+    r: `Le Coaching IA porte sur une seule personne et son poste. La Journée IA (${PRIX_JOURNEE_HT}) audite vos tâches le matin, dans vos locaux ; sa formation de l’après-midi accueille jusqu’à ${PERSONNES_JOURNEE} personnes. La formation fait monter un groupe en compétence sur un thème du catalogue. Un échange gratuit aide à choisir.`,
     liens: [
       { texte: "La Journée IA", href: "/fr/journee-ia" },
       { texte: "La formation", href: "/fr/formations" },
