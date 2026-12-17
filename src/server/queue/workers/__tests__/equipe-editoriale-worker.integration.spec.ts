@@ -77,6 +77,13 @@ const h = vi.hoisted(() => {
   return { ordre, state, prisma: defauts as unknown as typeof prisma, articleTest };
 });
 
+vi.mock("@/server/content-gen/queue/reservation-jour-io", () => ({
+  portReservationJourReel: () => ({
+    reserver: async () => 0,
+    liberer: async () => undefined,
+    depenseDuJour: async () => 0,
+  }),
+}));
 vi.mock("bullmq", () => {
   class Worker {
     constructor(_n: string, proc: (job: unknown) => Promise<void>) {

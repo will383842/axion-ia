@@ -703,7 +703,7 @@ export async function ecarterProposition(
     if (r.count !== 1) return { ok: false, message: "Cette proposition a déjà été traitée." };
     // Hors transaction : l'e-mail à l'apporteur est enfilé après l'écartement acté.
     if (presentationId) {
-      const notifie = await annoncerPropositionEcarte(presentationId, motifNettoye);
+      const notifie = await annoncerPropositionEcarte(presentationId, motifNettoye, id);
       if (notifie)
         await prisma.propositionRendezVousPresentation.updateMany({
           where: { id },
