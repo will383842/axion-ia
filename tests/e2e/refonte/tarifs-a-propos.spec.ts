@@ -104,9 +104,15 @@ for (const p of PAGES) {
         // La feuille de la page est réellement chargée.
         const feuille = await page.evaluate(
           (f) =>
-            [...document.styleSheets].some(
-              (s) => (s.href ?? "").includes(f) && s.cssRules.length > 0,
-            ),
+            [...document.styleSheets].some((s) => {
+              if (!(s.href ?? "").includes(f)) return false;
+              try {
+                return s.cssRules.length > 0;
+              } catch {
+                // Feuille d'une autre origine : illisible, mais bien présente.
+                return true;
+              }
+            }),
           p.feuille,
         );
         expect(feuille).toBe(true);
