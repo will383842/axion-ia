@@ -46,7 +46,7 @@ describe("Gate B : la suite E2E est partagée entre les tranches sans trou ni do
     expect(GATE_B).toContain("include: ${{ fromJSON(needs.portee.outputs.matrice) }}");
     expect(GATE_B).not.toMatch(/^ {8}(exclude|tranche|shard):/m);
     expect(GATE_B).toMatch(
-      /^ {4}name: Gate B · tranche \$\{\{ matrix\.tranche \}\}\/\$\{\{ matrix\.total \}\}$/m,
+      /^ {4}name: Gate B · tranche \$\{\{ matrix\.tranche \}\} \(\$\{\{ matrix\.total \}\} en tout\)$/m,
     );
   });
 
@@ -110,7 +110,9 @@ describe("Gate B : la suite E2E est partagée entre les tranches sans trou ni do
   it("« Gate B · per-PR » exige la preuve de toutes les tranches", () => {
     // Liste lue dans `portee.outputs.tranches` ; par défaut (sortie vide) : les six.
     expect(VERDICT).toContain("TRANCHES: ${{ needs.portee.outputs.tranches }}");
-    expect(VERDICT).toContain("for t in ${TRANCHES:-1 2 3 4 5 6}; do");
+    expect(VERDICT).toContain("for t in ${attendu}; do");
+    expect(VERDICT).toContain('attendu="1 2 3 4 5 6"');
+    expect(VERDICT).toContain('attendu="2 7"');
     expect(VERDICT).toContain("pattern: preuve-gate-b-${{ github.run_id }}-*");
     expect(VERDICT).toContain('if [ ! -s "preuves/tranche-${t}" ]; then');
     expect(VERDICT).not.toContain("continue-on-error");

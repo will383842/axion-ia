@@ -182,7 +182,7 @@ describe("portee — contrôle allégé « pages seulement » : LISTE BLANCHE, f
 
   it("plusieurs fichiers de pages → mode pages", () => {
     expect(
-      pagesSeulement(["src/app/[locale]/contact/page.tsx", "src/components/refonte/a.tsx"]),
+      pagesSeulement(["src/app/[locale]/a-propos/page.tsx", "src/components/refonte/a.tsx"]),
     ).toEqual(PAGES);
   });
 
@@ -198,6 +198,9 @@ describe("portee — contrôle allégé « pages seulement » : LISTE BLANCHE, f
     "src/components/auth/login.tsx",
     "src/lib/prisma.ts",
     "src/proxy.ts",
+    "src/content/cgv-version.ts",
+    "src/app/[locale]/contact/page.tsx",
+    "src/components/chatbot/x.tsx",
     "package.json",
     "pnpm-lock.yaml",
     "next.config.ts",
@@ -212,14 +215,14 @@ describe("portee — contrôle allégé « pages seulement » : LISTE BLANCHE, f
   });
 
   it("UN seul fichier hors liste dans un lot de pages → CI complète", () => {
-    expect(pagesSeulement(["src/app/[locale]/contact/page.tsx", "src/server/x.ts"])).toEqual(
+    expect(pagesSeulement(["src/app/[locale]/a-propos/page.tsx", "src/server/x.ts"])).toEqual(
       COMPLET,
     );
   });
 
   it("un fichier de page supprimé hors liste blanche (ancien chemin) → CI complète", () => {
     expect(
-      pagesSeulement(["src/app/[locale]/contact/page.tsx"], { supprimer: ["src/lib/ancien.ts"] }),
+      pagesSeulement(["src/app/[locale]/a-propos/page.tsx"], { supprimer: ["src/lib/ancien.ts"] }),
     ).toEqual(COMPLET);
   });
 
@@ -239,6 +242,11 @@ describe("portee — contrôle allégé « pages seulement » : LISTE BLANCHE, f
       'import "server-only"',
       "process.env.X",
       "@/server/db",
+      "'use server'",
+      'from "../../server/x"',
+      'from "next/headers"',
+      'from "@/lib/email"',
+      'from "./actions"',
     ]) {
       const dir = mkdtempSync(path.join(tmpdir(), "portee-srv-"));
       racines.push(dir);

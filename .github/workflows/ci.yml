@@ -330,8 +330,8 @@ jobs:
           #    ligne), `--no-renames` (ancien ET nouveau chemin), suppressions comprises.
           #    Tout doute => `tout`. Voir tests/unit/ci/portee-ne-saute-jamais-du-code.spec.ts.
           pages=true
-          blanche='^(src/app/\[locale\]/(\(public\)/)?([]A-Za-z0-9_.[()-]+/)*(page|layout)\.tsx|src/components/[A-Za-z0-9_./-]+\.tsx?|src/content/[A-Za-z0-9_./-]+\.(ts|tsx|md|mdx|json)|src/lib/refonte/[A-Za-z0-9_./-]+\.tsx?|messages/(fr|en)\.json|tests/e2e/refonte/[A-Za-z0-9_./-]+\.ts|public/images/[A-Za-z0-9_./-]+\.(webp|avif|png|jpg|jpeg|svg))$'
-          interdit='(\(admin\)|apporteur|portail|espace-|/api/|^src/app/\[locale\]/layout\.tsx$|^src/app/layout\.tsx$|^src/content/pricing\.ts$|/(admin|espace|forms?|booking|qualiopi|paiement|payment|auth|login|checkout|stripe)(/|-|\.))'
+          blanche='^(src/app/\[locale\]/(\(public\)/)?([]A-Za-z0-9_.[()-]+/)*(page|layout)\.tsx|src/components/[A-Za-z0-9_./-]+\.tsx?|src/content/refonte/[A-Za-z0-9_./-]+\.(ts|tsx|json)|src/content/[A-Za-z0-9_./-]+\.(md|mdx)|src/lib/refonte/[A-Za-z0-9_./-]+\.tsx?|messages/(fr|en)\.json|tests/e2e/refonte/[A-Za-z0-9_./-]+\.ts|public/images/[A-Za-z0-9_./-]+\.(webp|avif|png|jpg|jpeg|svg))$'
+          interdit='(\(admin\)|apporteur|portail|espace-|/api/|^src/app/\[locale\]/layout\.tsx$|^src/app/layout\.tsx$|^src/content/pricing\.ts$|/(admin|espace|forms?|booking|qualiopi|paiement|payment|auth|login|checkout|stripe|recrutement|candidature|completer-ma-candidature|dossier-en-ligne|score-ia-pme|barometre-questionnaire|questionnaire-[a-z0-9-]+|demande-devis|contact|reclamations|mes-donnees|mes-ressources|desabonnement|vivier-opposition|verifier-attestation|confirmation|appel|chatbot|diagnostic|simulateur)(/|-|\.))'
           : > /tmp/pages-fichiers
           git -c core.quotepath=off diff --no-renames --name-only -z 'HEAD^1' HEAD > /tmp/pages-fichiers || pages=false
           nb=0
@@ -342,9 +342,17 @@ jobs:
             case "$f" in *$'\n'*|*..*) pages=false; echo "nom suspect : $f"; break;; esac
             [ -L "$f" ] && { pages=false; echo "lien symbolique : $f"; break; }
             # Contenu serveur dans un fichier « de page » => complet.
-            if [ -f "$f" ] && grep -Eq '"use server"|server-only|@/server/|@/lib/(prisma|redis|auth|stripe|env)|process\.env' "$f"; then
+            if [ -f "$f" ] && grep -Eq "[\"']use server[\"']|server-only|(@/|\.\./)(server/|lib/(prisma|redis))|@/lib/(prisma|redis|auth|stripe|env|email|forms|consents|gdpr|magic-token|iban|invoice|docuseal|turnstile)|@/env[\"']|next/(headers|server)|/actions[\"']|process\.env" "$f"; then
               pages=false; echo "code serveur dans : $f"; break
             fi
+            # Composant ou contenu importé par la console, l'espace apporteur/formateur ou le serveur => complet.
+            case "$f" in
+              src/components/*|src/content/*|src/lib/refonte/*)
+                s=${f#src/}; s=${s%.*}
+                if git grep -qE "@/${s}([\"'/]|$)" -- 'src/app/[locale]/(admin)' src/app/apporteur src/app/formateur src/components/admin src/server src/app/api; then
+                  pages=false; echo "importé par du code protégé : $f"; break
+                fi;;
+            esac
           done < /tmp/pages-fichiers
           [ "$nb" -gt 0 ] || pages=false
           echo "pages_seulement=${pages}" >> "$GITHUB_OUTPUT"
@@ -1326,7 +1334,7 @@ jobs:
           retention-days: 3
 
   gate-b:
-    name: Gate B · tranche ${{ matrix.tranche }}/${{ matrix.total }}
+    name: Gate B · tranche ${{ matrix.tranche }} (${{ matrix.total }} en tout)
     # `merge_group` doit figurer ici : en file de fusion, un job SKIPPÉ sur un
     # contexte EXIGÉ n'est pas un job vert — la file resterait bloquée dessus.
     # 🔴 2026-09-12 — `workflow_dispatch` AJOUTÉ, ET C'EST UN DÉFAUT MESURÉ.
@@ -2117,16 +2125,23 @@ jobs:
       - name: Chacune des tranches attendues a joué sa suite
         if: github.event_name != 'pull_request' || needs.portee.outputs.e2e != 'false'
         env:
-          # Liste publiée par `portee` (six tranches ; 2 et 7 en mode pages). Vide = les six.
+          # Liste publiée par `portee`. Elle est recoupée avec des valeurs écrites ICI : un fichier
+          # de données modifié par la PR ne peut pas alléger le verdict.
           TRANCHES: ${{ needs.portee.outputs.tranches }}
+          PAGES: ${{ needs.portee.outputs.pages_seulement }}
         run: |
-          for t in ${TRANCHES:-1 2 3 4 5 6}; do
+          if [ "${PAGES}" = "true" ]; then attendu="2 7"; else attendu="1 2 3 4 5 6"; fi
+          if [ "${TRANCHES}" != "${attendu}" ]; then
+            echo "::error::Tranches annoncées « ${TRANCHES} » ≠ attendues « ${attendu} »."
+            exit 1
+          fi
+          for t in ${attendu}; do
             if [ ! -s "preuves/tranche-${t}" ]; then
               echo "::error::Aucune preuve de passage de la tranche ${t} (absente ou sautée). Gate B · per-PR ne peut pas être verte."
               exit 1
             fi
           done
-          echo "Les tranches attendues de Gate B (${TRANCHES:-1 2 3 4 5 6}) ont joué leur suite."
+          echo "Les tranches attendues de Gate B (${attendu}) ont joué leur suite."
 
   gate-c-docker:
     # Boots the production Dockerfile end-to-end against ephemeral Redis +
