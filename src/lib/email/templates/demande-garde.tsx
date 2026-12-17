@@ -32,9 +32,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 interface Payload {
   prenom?: string;
   /** Accord du destinataire (client) : « f » = appelée, « m » = appelé, absent = appelé(e). */
-  accord?: "f" | "m";
+  accord?: "f" | "m" | undefined;
   /** Accord du collaborateur cité côté client. */
-  accordCollaborateur?: "f" | "m";
+  accordCollaborateur?: "f" | "m" | undefined;
   demandeId?: string;
   entreprise?: string;
   contact?: string;

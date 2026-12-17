@@ -27,7 +27,7 @@ describe("enregistrerCreneauClient", () => {
   it("écrit sous condition (colonne à null) et rend ok", async () => {
     const d = db(base);
     expect(await enregistrerCreneauClient(ID, "2026-12-17_matin", new Date(), d)).toBe("ok");
-    const arg = (d as unknown as Faux).teamMemberDemande.updateMany.mock.calls[0][0];
+    const arg = (d as unknown as Faux).teamMemberDemande.updateMany.mock.calls[0]![0];
     expect(arg.where).toMatchObject({ id: ID, regime: "garde_v3", clientCreneau: null });
     expect(arg.data.clientCreneau).toBe("2026-12-17_matin");
   });
