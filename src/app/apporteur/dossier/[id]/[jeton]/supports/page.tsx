@@ -12,6 +12,7 @@ import { assurerCodeCarte } from "@/features/apporteurs-reseau/carte-code";
 import { identiteCarteDe } from "@/features/apporteurs-reseau/carte-visite";
 import { lireContexteCarte } from "@/features/apporteurs-reseau/carte-visite-donnees";
 import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-carte-visite";
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { afficheJourneeIaActive } from "@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees";
@@ -26,6 +27,8 @@ import { lirePageEnLigne } from "@/features/apporteurs-reseau/pour-demarrer/etat
 import { BandeauPageWeb } from "../_communs/BandeauPageWeb";
 import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
+import { VuePourMesClientsV10 } from "../_v10/VuePourMesClientsV10";
+import { TEXTES_SUPPORTS as TEXTES_V10 } from "../_v10/textes-v10/supports";
 import { VueMesSupports } from "../_vues/VueMesSupports";
 import { MES_SUPPORTS } from "../_vues/textes-mes-supports";
 import { VueSupports } from "../_vues/VueSupports";
@@ -87,6 +90,26 @@ export default async function MesSupportsPage({ params, searchParams }: PageProp
     const brutChoix = Array.isArray(demande) ? demande[0] : demande;
     const choisi = brutChoix === "f" || brutChoix === "m" ? brutChoix : null;
     const ctx = { mode: "apporteur", id: dossier.id, jeton, base } as const;
+    // V10 (DS-11) : « Pour mes clients » ; éteint, la suite est inchangée.
+    if (espaceV10Pour(dossier.id))
+      return cadre(
+        TEXTES_V10.titre,
+        await VuePourMesClientsV10({
+          ctx,
+          q: q.slice(0, 80),
+          carte:
+            code && contexteCarte
+              ? {
+                  identite: identiteCarteDe(dossier),
+                  code,
+                  contexteCarte,
+                  accord: choisi,
+                }
+              : null,
+          kitReseaux: kitReseauxActif(),
+          afficheJourneeIa: await afficheJourneeIaActive(),
+        }),
+      );
     const carte =
       code && contexteCarte
         ? await VueSupports({
