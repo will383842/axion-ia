@@ -183,8 +183,10 @@ describe("rendez-vous : chaque message rendu en 2027", () => {
       const carte = /data-bloc="recapitulatif"[\s\S]*?<\/table>/.exec(html)?.[0] ?? "";
       expect(decoder(carte), cas.id).not.toMatch(/diagnostic\s+ia/i);
     }
+    // Depuis EC, le gabarit dit lui-même « Échange gratuit » (plus de « Diagnostic IA gratuit ») : la pastille propre au gabarit est gardée ;
+    // le repli « Rendez-vous » ne joue que si un gabarit ré-écrit « Diagnostic IA » (couvert par HABILLAGE_RENDEZ_VOUS).
     const diag = rendus.get("appel-diagnostic")?.html ?? "";
-    expect(/data-bloc="surtitre"[^>]*>([^<]*)</.exec(diag)?.[1]).toBe("Rendez-vous");
+    expect(/data-bloc="surtitre"[^>]*>([^<]*)</.exec(diag)?.[1]).toBe("Échange gratuit");
   });
 
   it("aucun réseau autre que LinkedIn", () => {
