@@ -3,6 +3,9 @@
  * la base pour ce besoin (les rôles et l'orchestrateur restent purs). Derrière le même
  * interrupteur que le guide de conviction ; un échec de lecture rend « aucun exemple », jamais
  * une erreur.
+ *
+ * Portée : seul `besoinDepuisSujetPlan365` pose un `secteurSlug` ; seuls les articles du plan
+ * reçoivent donc des exemples. La lecture (`guideConvictionActif`) se fait sans filtre de type.
  */
 
 import { guideConvictionActif } from "../../brand/guide-conviction";

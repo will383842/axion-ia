@@ -17,19 +17,24 @@ export interface ExemplesRecents {
   readonly tachesDejaUtilisees: ReadonlyArray<string>;
 }
 
-export const MAX_TITRES_EXEMPLES = 20;
+export const MAX_TITRES_EXEMPLES = 10;
 const MAX_CARACTERES_LIGNE = 300;
+export const MAX_TACHES_SECTEUR = 12;
+const MAX_CARACTERES_TITRE = 120;
 
 export const CONSIGNE_EXEMPLES_RECENTS =
-  "Exemples déjà utilisés dans les articles récents du secteur : n'en reprenez aucun (ni la même tâche, ni la même scène, ni le même cas). Choisissez une tâche de la fiche du secteur qui n'a pas encore servi.";
+  "Le sujet et la tâche principale sont fixés par le titre. Pour les exemples et scènes qui l'illustrent, n'en reprenez aucun déjà utilisé dans les articles récents du secteur ; prenez de préférence une tâche de la fiche qui n'a pas encore servi.";
 
 const ligne = (t: string) => t.replace(/\s+/g, " ").trim().slice(0, MAX_CARACTERES_LIGNE);
 
 /** Blocs à ajouter au message utilisateur ; vide si aucun exemple (comportement inchangé). */
 export function blocsExemplesRecents(e: ExemplesRecents | undefined): string[] {
   if (e === undefined) return [];
-  const titres = e.titresRecents.map(ligne).filter(Boolean).slice(0, MAX_TITRES_EXEMPLES);
-  const taches = e.tachesSecteur.map(ligne).filter(Boolean);
+  const titres = e.titresRecents
+    .map((t) => ligne(t).slice(0, MAX_CARACTERES_TITRE))
+    .filter(Boolean)
+    .slice(0, MAX_TITRES_EXEMPLES);
+  const taches = e.tachesSecteur.map(ligne).filter(Boolean).slice(0, MAX_TACHES_SECTEUR);
   const utilisees = e.tachesDejaUtilisees.map(ligne).filter(Boolean);
   if (titres.length === 0 && taches.length === 0 && utilisees.length === 0) return [];
   const blocs: string[] = [];

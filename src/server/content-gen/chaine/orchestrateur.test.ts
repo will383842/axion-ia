@@ -1248,6 +1248,19 @@ describe("lancerContenu : exemples récents du secteur (LOT 7)", () => {
     expect(vi.mocked(redigerArticle).mock.calls[0]![0]).toMatchObject({ exemples });
   });
 
+  it("la tâche imposée par le titre n'est jamais « déjà utilisée »", async () => {
+    const { p } = ports(async () => porteOk);
+    const deux = { ...exemples, tachesDejaUtilisees: ["Tâche", "Autre tâche"] };
+    await lancerContenu({ ...besoinSecteur, tacheSujet: "Tâche" } as Besoin, {
+      ...p,
+      exemplesRecents: async () => deux,
+    });
+    const vu = vi.mocked(strategeBrief).mock.calls[0]![0] as { exemples: typeof exemples };
+    expect(vu.exemples.tachesDejaUtilisees).toEqual(["Autre tâche"]);
+    const vuRedac = vi.mocked(redigerArticle).mock.calls[0]![0] as { exemples: typeof exemples };
+    expect(vuRedac.exemples.tachesDejaUtilisees).toEqual(["Autre tâche"]);
+  });
+
   it("sujet sans secteur : le port n'est pas appelé", async () => {
     const { p } = ports(async () => porteOk);
     const lire = vi.fn(async () => exemples);

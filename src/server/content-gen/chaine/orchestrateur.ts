@@ -79,6 +79,8 @@ export interface Besoin {
   readonly sujetSensible: boolean;
   /** Secteur du sujet (plan 365), `null` ou absent : pas d'exemples récents. */
   readonly secteurSlug?: string | null;
+  /** Tâche déjà imposée par le titre du sujet : jamais présentée comme « déjà utilisée ». */
+  readonly tacheSujet?: string | null;
 }
 
 export interface LigneRefusChaine {
@@ -327,7 +329,12 @@ async function lireExemplesRecents(
     return undefined;
   }
   try {
-    return (await ports.exemplesRecents(secteur)) ?? undefined;
+    const lus = (await ports.exemplesRecents(secteur)) ?? undefined;
+    if (lus === undefined || typeof besoin.tacheSujet !== "string") return lus;
+    return {
+      ...lus,
+      tachesDejaUtilisees: lus.tachesDejaUtilisees.filter((t) => t !== besoin.tacheSujet),
+    };
   } catch {
     return undefined;
   }
