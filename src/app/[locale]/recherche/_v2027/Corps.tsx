@@ -37,7 +37,7 @@ function Tuiles({ liste, deux = false }: { liste: ReadonlyArray<c.Entree>; deux?
  * échec silencieux). Le formulaire est un GET natif (aucun JavaScript). Les résultats viennent AVANT les entrées.
  */
 export async function CorpsRecherche2027({ q }: { q?: string | undefined }) {
-  const requete = (q ?? "").trim().slice(0, c.LONGUEUR_MAX_REQUETE);
+  const requete = (typeof q === "string" ? q : "").trim().slice(0, c.LONGUEUR_MAX_REQUETE);
   const res = requete ? await searchSite({ query: requete, locale: "fr", limit: 20 }) : null;
 
   return (

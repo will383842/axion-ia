@@ -118,3 +118,16 @@ describe("recherche v2027", () => {
     expect(src).not.toMatch(/^\s*import\s[^;]*?from\s*["'][^"']*_v2027/m);
   });
 });
+
+describe("robustesse", () => {
+  it("?q=a&q=b (tableau) ne plante pas : traité comme sans requête", async () => {
+    const html = renderToStaticMarkup(
+      await CorpsRecherche2027({ q: ["a", "b"] as unknown as string }),
+    );
+    expect(html).toContain('role="search"');
+  });
+  it("l'état vide garde la grille en 2 colonnes (classes bien séparées)", async () => {
+    resultats.valeur = { kb: [], articles: [], villes: [], services: [], total: 0 };
+    expect(await rendre("zzzz")).toContain('class="cr-tuiles cr-tuiles--2"');
+  });
+});

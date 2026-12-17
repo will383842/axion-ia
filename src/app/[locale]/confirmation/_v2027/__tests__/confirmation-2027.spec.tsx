@@ -54,12 +54,16 @@ describe("confirmation v2027", () => {
       'application/ld+json">{"@context":"https://schema.org","@type":"Order',
     );
     expect(ctc).not.toMatch(/"@type":"(Order|Reservation)"/);
+    expect(ctc).not.toContain("application/ld+json");
     expect(renderToStaticMarkup(<CorpsConfirmation2027 type="newsletter" />)).not.toContain(
       "La suite de votre demande",
     );
   });
   it("noindex, follow ; liens sur disque ; aucun « use client »", async () => {
     expect((await metaConfirmation2027()).robots).toEqual({ index: false, follow: true });
+    expect(JSON.stringify((await metaConfirmation2027("newsletter")).title)).toContain(
+      "Inscription reçue",
+    );
     const hrefs = [
       ...renderToStaticMarkup(<CorpsConfirmation2027 />).matchAll(/<a [^>]*href="(\/[^"]*)"/g),
     ].map((m) => m[1]!);

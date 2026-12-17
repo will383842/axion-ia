@@ -6,13 +6,14 @@ import type { Metadata } from "next";
 
 import { buildProductMetadata } from "@/lib/seo";
 
-import { CHEMIN, DESCRIPTION_META, TITRE_META } from "./contenu-2027";
+import { CHEMIN, DESCRIPTION_META, typeSur, VARIANTES } from "./contenu-2027";
 
-export async function metaConfirmation2027(): Promise<Metadata> {
+export async function metaConfirmation2027(type?: string | undefined): Promise<Metadata> {
+  const v = VARIANTES[typeSur(type)];
   const meta = await buildProductMetadata({
     locale: "fr",
     path: CHEMIN,
-    title: TITRE_META,
+    title: `${v.a} ${v.b} · Axion-IA.com`,
     description: DESCRIPTION_META,
   });
   return { ...meta, robots: { index: false, follow: true } };

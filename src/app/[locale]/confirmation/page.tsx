@@ -18,13 +18,13 @@ interface Props {
   searchParams: Promise<{ type?: string }>;
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
   if (await pageNouvelle("confirmation", locale)) {
     const { metaConfirmation2027 } = await import("./_v2027/meta-2027");
-    return avecApercu("confirmation", await metaConfirmation2027());
+    return avecApercu("confirmation", await metaConfirmation2027((await searchParams).type));
   }
   const meta = await buildProductMetadata({
     locale,

@@ -2,7 +2,6 @@ import Link from "next/link";
 
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
-import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import { PREMIER_CONTACT } from "@/content/offre";
@@ -20,7 +19,17 @@ export function CorpsConfirmation2027({ type }: { type?: string | undefined }) {
     <CadrePage2027 cle="confirmation">
       <FeuillePage2027 cle="contact-recherche" />
       <Section fond="peche" etiquette="hero-heading">
-        <FilAriane items={c.FIL} />
+        {/* Fil visible SANS JSON-LD : la fiche SEO ne prévoit aucun JSON-LD sur cette page. */}
+        <nav className="p27-fil" aria-label="Fil d’Ariane">
+          <ol>
+            <li>
+              <Link href="/fr" prefetch={false}>
+                {c.FIL[0].nom}
+              </Link>
+            </li>
+            <li aria-current="page">{c.FIL[1].nom}</li>
+          </ol>
+        </nav>
         <div className="cr-conf">
           <span className="cr-coche" aria-hidden="true">
             <Icone nom="coche" />
@@ -30,9 +39,7 @@ export function CorpsConfirmation2027({ type }: { type?: string | undefined }) {
             texte={{ avant: `${v.a} `, accent: v.b, apres: "." }}
             id="hero-heading"
           />
-          <p className="cr-appui" role="status">
-            {v.appui}
-          </p>
+          <p className="cr-appui">{v.appui}</p>
           {etapes.length > 0 ? (
             <ol className="cr-frise" aria-label="La suite de votre demande">
               {etapes.map((e, i) => (
