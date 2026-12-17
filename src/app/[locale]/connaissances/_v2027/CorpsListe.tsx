@@ -26,8 +26,6 @@ export interface FicheListee {
   readingTime: number | null;
 }
 
-const KB_PAR_PAGE = 48;
-
 function Meta({ f }: { f: FicheListee }) {
   return (
     <p className="ac-meta">
@@ -70,9 +68,11 @@ function Tuile({ f, fait, teinte }: { f: FicheListee; fait: KeyFact | null; tein
 export function CorpsConnaissances2027({
   page,
   totalPages,
+  parPage,
   items,
 }: {
   page: number;
+  parPage: number;
   totalPages: number;
   items: ReadonlyArray<FicheListee>;
 }) {
@@ -125,7 +125,7 @@ export function CorpsConnaissances2027({
             // Position ABSOLUE dans la collection, pas relative à la page.
             itemListElement: items.map((f, i) => ({
               "@type": "ListItem",
-              position: (page - 1) * KB_PAR_PAGE + i + 1,
+              position: (page - 1) * parPage + i + 1,
               name: f.title,
               url: `${SITE_URL}/fr/connaissances/${f.slug}`,
             })),
@@ -138,7 +138,9 @@ export function CorpsConnaissances2027({
           { nom: "Accueil", href: "/" },
           ...kbFilItems(page).map((i) => ({ nom: i.label, href: i.href })),
         ]}
-        retour={{ nom: "Accueil", href: "" }}
+        retour={
+          page > 1 ? { nom: "Connaissances", href: "/connaissances" } : { nom: "Accueil", href: "" }
+        }
         titre={{ avant: "Base de connaissances ", accent: "IA" }}
         bref={BREF_CONNAISSANCES_2027}
         bas={

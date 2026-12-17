@@ -72,9 +72,12 @@ vi.mock("@/server/content-gen/links/related-articles", () => ({
 }));
 vi.mock("@/server/content-gen/blog/loader", () => ({
   loadAdjacentArticlesByType: async () => ({
-    prev: { title: "Brève précédente", href: "/actualites/precedente" },
+    prev: { title: "Brève précédente", href: "/fr/actualites/precedente" },
     next: null,
   }),
+  loadPeopleAlsoAsk: async () => [
+    { question: "Une question liée ?", href: "/fr/actualites/question-liee" },
+  ],
 }));
 vi.mock("@/components/services/ServiceOfferBlock", () => ({ ServiceOfferBlock: () => null }));
 vi.mock("@/lib/knowledge/readers", () => ({ getServiceForEntrySlug: async () => null }));
@@ -224,6 +227,9 @@ describe("rendu serveur : brève", () => {
       newsCategory: "Outils",
       publishedAtDateline: null,
       keyTakeaway: "À tester sur une seule boîte d’abord.",
+      expertQuoteName: "Une experte",
+      expertQuoteTitle: "Directrice",
+      expertQuoteText: "Citation d’expert.",
       faqJson: [
         { question: "Qui décide de ce qui part ?", answer: "Vous. L’outil trie et propose." },
         { question: "Comment l’essayer ?", answer: "Sur une seule boîte, quelques jours." },
@@ -250,6 +256,10 @@ describe("rendu serveur : brève", () => {
     expect(html).toContain("Brève rédigée avec l’aide d’une IA générative");
     expect(html).toContain('href="/fr/actualites/autre-breve"');
     expect(html).toContain('href="/fr/actualites/precedente"');
+    expect(html).not.toContain("/fr/fr/");
+    expect(html).toContain('href="/fr/actualites/question-liee"');
+    expect(html).toContain("Citation d’expert");
+    expect(html).toContain('"@type":"ItemList"');
     expect(html).toContain('rel="alternate" type="text/markdown"');
     expect(html).toContain("data-en-bref");
   });
@@ -269,7 +279,7 @@ describe("rendu serveur : connaissances", () => {
       `@/app/[locale]/connaissances/_v2027/CorpsListe`
     );
     const html = renderToStaticMarkup(
-      <CorpsConnaissances2027 page={1} totalPages={3} items={items} />,
+      <CorpsConnaissances2027 page={1} totalPages={3} parPage={48} items={items} />,
     );
     expect(h1(html)).toEqual(["Base de connaissances IA"]);
     for (const f of items) expect(html).toContain(`href="/fr/connaissances/${f.slug}"`);
@@ -284,7 +294,7 @@ describe("rendu serveur : connaissances", () => {
       `@/app/[locale]/connaissances/_v2027/CorpsListe`
     );
     const html = renderToStaticMarkup(
-      <CorpsConnaissances2027 page={3} totalPages={3} items={items} />,
+      <CorpsConnaissances2027 page={3} totalPages={3} parPage={48} items={items} />,
     );
     expect(h1(html)).toEqual(["Base de connaissances IA"]);
     expect(html).toContain('rel="prev" href="/fr/connaissances/page/2"');
@@ -316,6 +326,7 @@ describe("rendu serveur : connaissances", () => {
     expect(html).toContain('data-aeo="answer"');
     expect(html).toContain('"@type":"Article"');
     expect(html).toContain('"@type":"Person"');
+    expect(html).toContain('class="ac-corps ac-corps--lat"');
     expect(html).not.toContain('"@type":"FAQPage"');
     expect(html).toContain('href="/fr/connaissances/fiche-a"');
     expect(html).toContain("Fiche rédigée avec l’aide d’une IA générative");

@@ -505,3 +505,7 @@
     margin: 0;
   }
 }
+.p27 .ac-tuile--sombre .ac-meta,
+.p27 .ac-tuile--brique .ac-meta {
+  color: inherit;
+}

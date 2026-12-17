@@ -75,7 +75,25 @@ export async function CorpsConnaissance2027({ entry }: { entry: FicheDetail }) {
     <CadrePage2027 cle="connaissances">
       <Feuille2027 />
       <link rel="alternate" type="text/markdown" href={`/api/markdown/connaissances/${slug}`} />
-      <JsonLd graphe={[articleJsonLd, buildPersonWilliamsJsonLd("fr")]} />
+      <JsonLd
+        graphe={[
+          articleJsonLd,
+          buildPersonWilliamsJsonLd("fr"),
+          connexes.length > 0
+            ? {
+                "@context": "https://schema.org",
+                "@type": "ItemList",
+                name: "À lire aussi",
+                itemListElement: connexes.map((r, i) => ({
+                  "@type": "ListItem",
+                  position: i + 1,
+                  url: `${SITE_URL}/fr/${segmentForArticleType(r.type ?? "blog")}/${r.slug}`,
+                  name: r.title,
+                })),
+              }
+            : null,
+        ]}
+      />
       <article>
         <header className="p27-sec p27-sec--peche ac-top" aria-labelledby="hero-heading">
           <div className="p27-in">
@@ -138,7 +156,7 @@ export async function CorpsConnaissance2027({ entry }: { entry: FicheDetail }) {
         <div className="p27-sec">
           <div className="p27-in">
             <div
-              className={`ac-corps${sources.length > 0 || toc.length >= 3 ? "ac-corps--lat" : ""}`}
+              className={`ac-corps${sources.length > 0 || toc.length >= 3 ? " ac-corps--lat" : ""}`}
             >
               <div>
                 <div className="ac-art" dangerouslySetInnerHTML={{ __html: html }} />

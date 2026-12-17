@@ -59,7 +59,6 @@ export async function CorpsActualites2027() {
     "@type": "ItemList",
     "@id": `${urlListe}#itemlist`,
     name: "Dernières brèves d’actualité IA",
-    numberOfItems: breves.length,
     itemListElement: breves.slice(0, 12).map((b, i) => ({
       "@type": "ListItem",
       position: i + 1,
@@ -83,7 +82,7 @@ export async function CorpsActualites2027() {
             description: DESCRIPTION_ACTUALITES_2027,
             abstract: BREF_ACTUALITES_2027,
             speakable: { selectors: ["#hero-heading", "[data-en-bref]"] },
-            mainEntity: { "@id": `${urlListe}#itemlist` },
+            ...(breves.length > 0 ? { mainEntity: { "@id": `${urlListe}#itemlist` } } : {}),
             ...(maj ? { dateModified: maj.toISOString().slice(0, 10) } : {}),
             hasPart: breves.slice(0, 12).map((b) => ({
               "@type": "NewsArticle",
@@ -215,10 +214,16 @@ export async function CorpsActualites2027() {
         <Pictos2027 items={METHODE_ACTUALITES_2027} />
       </Section>
 
-      <Section fond="sable" id="faq" etiquette="t-faq">
-        <Titre niveau={2} texte={{ avant: "Questions sur la veille ", accent: "IA" }} id="t-faq" />
-        <Faq id="faq-actualites" questions={FAQ_ACTUALITES_2027} />
-      </Section>
+      {breves.length > 0 ? (
+        <Section fond="sable" id="faq" etiquette="t-faq">
+          <Titre
+            niveau={2}
+            texte={{ avant: "Questions sur la veille ", accent: "IA" }}
+            id="t-faq"
+          />
+          <Faq id="faq-actualites" questions={FAQ_ACTUALITES_2027} />
+        </Section>
+      ) : null}
 
       <AppelFinal2027
         titre={{ avant: "Transformer la veille en ", accent: "décisions" }}

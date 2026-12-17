@@ -124,7 +124,14 @@ export async function KbListingView({ locale, page }: KbListingViewProps) {
 
   if (await pageNouvelle("connaissances", locale)) {
     const { CorpsConnaissances2027 } = await import("../_v2027/CorpsListe");
-    return <CorpsConnaissances2027 page={page} totalPages={totalPages} items={items} />;
+    return (
+      <CorpsConnaissances2027
+        page={page}
+        totalPages={totalPages}
+        parPage={KB_PAR_PAGE}
+        items={items}
+      />
+    );
   }
 
   const aPrecedent = page > 1;

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Prisma } from "@prisma/client";
+import type { Prisma } from "../../../../../../prisma/generated/client";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { Faq } from "@/components/pages-2027/socle/Faq";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
@@ -29,12 +29,12 @@ import {
   findRelatedArticles,
   segmentForArticleType,
 } from "@/server/content-gen/links/related-articles";
-import { loadAdjacentArticlesByType } from "@/server/content-gen/blog/loader";
+import { loadAdjacentArticlesByType, loadPeopleAlsoAsk } from "@/server/content-gen/blog/loader";
 import { paliersIndexable } from "@/lib/seo/markdown-alternate";
 import { faqPageUnique } from "@/components/content-gen/faq-page-unique";
 import { itemsPourJsonLd } from "@/components/content-gen/ArticleFaq";
 import { aDesSourcesAffichables, sourceAffichable } from "@/components/content-gen/ArticleSources";
-import { AppelFinal2027, Feuille2027, Visuel, dateLongue } from "../../_v2027/commun";
+import { AppelFinal2027, Feuille2027, Visuel, dateCourte, dateLongue } from "../../_v2027/commun";
 import { MENTION_IA_2027 } from "../../_v2027/contenu-2027";
 
 /** La brève chargée par `page.tsx` (traduction française + article, auteur et rubrique). */
@@ -99,6 +99,14 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
     t.updatedAt.getTime() !== article.publishedAt.getTime();
   const pointCle = article.keyTakeaway ?? null;
   const byline = bylineAuteurArticle("fr");
+  const citationExpert =
+    article.expertQuoteName && article.expertQuoteText
+      ? {
+          name: article.expertQuoteName,
+          title: article.expertQuoteTitle ?? null,
+          text: article.expertQuoteText,
+        }
+      : null;
 
   // Corps : HTML content-gen assaini (ancres de sommaire), sinon texte plat en paragraphes.
   const aHtml =
@@ -147,9 +155,10 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
     ...(citations.length > 0 ? { citations } : {}),
   });
 
-  const [liees, adjacentes] = await Promise.all([
+  const [liees, adjacentes, questionsAssociees] = await Promise.all([
     findRelatedArticles({ currentSlug: slug, currentTitle: t.title, locale: "fr", limit: 3 }),
     loadAdjacentArticlesByType(slug, "fr", "news"),
+    loadPeopleAlsoAsk(slug, "fr"),
   ]);
 
   const photo = article.featuredImage ?? urlIllustrationArticle(article.category?.slug);
@@ -177,7 +186,25 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
           title={`${t.title} (markdown)`}
         />
       ) : null}
-      <JsonLd graphe={[newsJsonLd, faqCorps]} />
+      <JsonLd
+        graphe={[
+          newsJsonLd,
+          faqCorps,
+          liees.length > 0
+            ? {
+                "@context": "https://schema.org",
+                "@type": "ItemList",
+                name: "À lire aussi",
+                itemListElement: liees.map((r, i) => ({
+                  "@type": "ListItem",
+                  position: i + 1,
+                  url: `${SITE_URL}/fr/${segmentForArticleType(r.type ?? "blog")}/${r.slug}`,
+                  name: r.title,
+                })),
+              }
+            : null,
+        ]}
+      />
       <article>
         <header className="p27-sec p27-sec--peche ac-top" aria-labelledby="hero-heading">
           <div className="p27-in">
@@ -265,6 +292,15 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
                     paragraphes.map((p, i) => <p key={`p-${i}`}>{p}</p>)
                   )}
                 </div>
+                {citationExpert ? (
+                  <figure className="ac-ess">
+                    <blockquote data-aeo="expert-quote">{citationExpert.text}</blockquote>
+                    <figcaption>
+                      {citationExpert.name}
+                      {citationExpert.title ? `, ${citationExpert.title}` : ""}
+                    </figcaption>
+                  </figure>
+                ) : null}
                 <p className="ac-ia">
                   <strong>Rédaction.</strong> {MENTION_IA_2027}{" "}
                   <Link href="/fr/transparence" prefetch={false}>
@@ -334,44 +370,69 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
         </Section>
       ) : null}
 
-      {liees.length > 0 ? (
+      {questionsAssociees.length > 0 ? (
+        <Section id="questions-associees" etiquette="t-qa">
+          <Titre niveau={2} texte={{ avant: "Questions ", accent: "associées" }} id="t-qa" />
+          <ul className="ac-pict">
+            {questionsAssociees.map((q) => (
+              <li key={q.href}>
+                <div>
+                  <Link className="ac-lien" href={q.href} prefetch={false}>
+                    {q.question}
+                  </Link>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ) : null}
+
+      {liees.length > 0 || adjacentes.prev || adjacentes.next ? (
         <Section fond="sable" id="lire-aussi" etiquette="t-lire-aussi">
           <Titre niveau={2} texte={{ avant: "À lire ", accent: "aussi" }} id="t-lire-aussi" />
-          <ul className="ac-grille ac-grille--3">
-            {liees.map((r) => {
-              const href = `/fr/${segmentForArticleType(r.type ?? "blog")}/${r.slug}`;
-              return (
-                <li key={r.slug}>
-                  <article className="ac-carte">
-                    <Link href={href} prefetch={false} tabIndex={-1} aria-hidden="true">
-                      <Visuel
-                        src={r.imageUrl ?? urlIllustrationArticle(null)}
-                        alt=""
-                        tailles="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
-                      />
-                    </Link>
-                    <div className="ac-txt">
-                      <h3 className="ac-t">
-                        <Link href={href} prefetch={false}>
-                          {r.title}
-                        </Link>
-                      </h3>
-                      {r.excerpt ? <p className="ac-chapo">{r.excerpt}</p> : null}
-                      {r.publishedAt ? <p className="ac-src">{r.publishedAt}</p> : null}
-                    </div>
-                  </article>
-                </li>
-              );
-            })}
-          </ul>
+          {liees.length > 0 ? (
+            <ul className="ac-grille ac-grille--3">
+              {liees.map((r) => {
+                const href = `/fr/${segmentForArticleType(r.type ?? "blog")}/${r.slug}`;
+                return (
+                  <li key={r.slug}>
+                    <article className="ac-carte">
+                      <Link href={href} prefetch={false} tabIndex={-1} aria-hidden="true">
+                        <Visuel
+                          src={r.imageUrl ?? urlIllustrationArticle(null)}
+                          alt=""
+                          tailles="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
+                        />
+                      </Link>
+                      <div className="ac-txt">
+                        <h3 className="ac-t">
+                          <Link href={href} prefetch={false}>
+                            {r.title}
+                          </Link>
+                        </h3>
+                        {r.excerpt ? <p className="ac-chapo">{r.excerpt}</p> : null}
+                        {r.publishedAt ? (
+                          <p className="ac-src">
+                            {/^\d{4}-\d{2}-\d{2}/.test(r.publishedAt)
+                              ? dateCourte(r.publishedAt)
+                              : r.publishedAt}
+                          </p>
+                        ) : null}
+                      </div>
+                    </article>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : null}
           <p className="ac-plus">
             {adjacentes.prev ? (
-              <Link className="ac-lien" href={`/fr${adjacentes.prev.href}`} prefetch={false}>
+              <Link className="ac-lien" href={adjacentes.prev.href} prefetch={false}>
                 ‹ {adjacentes.prev.title}
               </Link>
             ) : null}
             {adjacentes.next ? (
-              <Link className="ac-lien" href={`/fr${adjacentes.next.href}`} prefetch={false}>
+              <Link className="ac-lien" href={adjacentes.next.href} prefetch={false}>
                 {adjacentes.next.title} ›
               </Link>
             ) : null}
