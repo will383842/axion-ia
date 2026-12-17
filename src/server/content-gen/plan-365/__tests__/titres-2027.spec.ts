@@ -72,6 +72,18 @@ describe("liste prioritaire 2027 — données de cadrage (lot 5)", () => {
       }
   });
 
+  it("glossaire : pageExiste (script) et listGlossaryTermSlugs() disent la même chose", () => {
+    const termes = new Set(listGlossaryTermSlugs());
+    for (const slug of termes) expect(pageExiste(`/fr/glossaire/${slug}`), slug).toBe(true);
+    expect(pageExiste("/fr/glossaire/terme-qui-n-existe-pas")).toBe(false);
+  });
+
+  it("secteur : C645, C646, C684, C685 en santé ; C688, C547, C625 renseignés", () => {
+    const par = (id: string) => sujets.find((x) => x.id === id)?.secteurSlug;
+    for (const id of ["C645", "C646", "C684", "C685"]) expect(par(id), id).toBe("sante_medecine");
+    for (const id of ["C688", "C547", "C625"]) expect(par(id), id).toBeTruthy();
+  });
+
   it("secteur : un slug de src/content/sectors.ts, ou vide (transversal)", () => {
     for (const s of sujets) {
       if (s.secteurSlug !== null) expect(SECTEURS.has(s.secteurSlug), s.id).toBe(true);
