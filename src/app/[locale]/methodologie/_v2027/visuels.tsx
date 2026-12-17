@@ -26,7 +26,7 @@ export function RouteMethode() {
       <text className="mt-route-n" x="215" y="124" textAnchor="middle">
         3
       </text>
-      <text className="mt-route-n" x="290" y="46" textAnchor="middle">
+      <text className="mt-route-n mt-route-n-fin" x="290" y="46" textAnchor="middle">
         4
       </text>
     </svg>

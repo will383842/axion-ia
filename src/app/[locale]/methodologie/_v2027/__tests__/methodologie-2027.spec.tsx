@@ -15,7 +15,11 @@ import {
   trouverInterdits,
 } from "../../../../../../tests/unit/refonte/outils/garde-valeurs";
 import { BRAS_DROIT_IA } from "@/content/bras-droit-ia";
-import { DELAI_RAPPORT_JOURS_OUVRES, SEUIL_REMBOURSEMENT_EUR } from "@/content/journee-ia-commun";
+import {
+  DELAI_RAPPORT_JOURS_OUVRES,
+  REGLE_REMBOURSEMENT,
+  SEUIL_REMBOURSEMENT_EUR,
+} from "@/content/journee-ia-commun";
 
 import * as contenu from "../contenu-2027";
 import { jsonLdMethodologie2027 } from "../jsonld-2027";
@@ -150,7 +154,29 @@ describe("rendu du corps", () => {
     expect(t).toContain("la journée est remboursée intégralement.");
     expect(html).toContain('href="/fr/conditions-generales#article-47"');
     expect(t).toContain("CGV, art. 47.10");
+    expect(contenu.REGLE.presence).toBe(REGLE_REMBOURSEMENT.condition);
+    expect(t).toContain(REGLE_REMBOURSEMENT.condition.replace(/\s+/g, " "));
     expect(t).not.toMatch(/garanti|satisfait ou rembours/i);
+  });
+
+  it("aucune phrase sur des données anonymisées (la page n'en promet pas)", () => {
+    const t = texteDe(rendu());
+    expect(t).not.toMatch(/anonymis/i);
+  });
+
+  it("le « 4 » du parcours porte sa propre classe, sur le texte (pas sur un frère de cercle)", () => {
+    const css = readFileSync(
+      resolve(process.cwd(), "public/refonte/pages/methodo-transparence.css"),
+      "utf8",
+    );
+    expect(css).not.toContain(".mt-route-fin + .mt-route-n");
+    expect(css).toMatch(/\.mt-route-n-fin\s*\{[^}]*fill:\s*var\(--color-ink\)/);
+    expect(
+      readFileSync(
+        resolve(process.cwd(), "src/app/[locale]/methodologie/_v2027/visuels.tsx"),
+        "utf8",
+      ),
+    ).toContain("mt-route-n mt-route-n-fin");
   });
 
   it("deux boutons d'appel au plus, tous vers /fr/appel avec depuis", () => {

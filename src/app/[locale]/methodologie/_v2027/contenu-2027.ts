@@ -11,7 +11,11 @@
  * Retirés de l'ancienne page (INVENTAIRE § 3) : délais chiffrés de mise en place, « audit en 5 jours », « ROI », durée et
  * coût du HowTo, « intervenant senior », renvoi vers les cas concrets (éteints), photos de banque.
  */
-import { DELAI_RAPPORT_JOURS_OUVRES, SEUIL_REMBOURSEMENT_EUR } from "@/content/journee-ia-commun";
+import {
+  DELAI_RAPPORT_JOURS_OUVRES,
+  REGLE_REMBOURSEMENT,
+  SEUIL_REMBOURSEMENT_EUR,
+} from "@/content/journee-ia-commun";
 import { BRAS_DROIT_IA } from "@/content/bras-droit-ia";
 import { formatAmount } from "@/content/pricing";
 import type { QuestionFaq } from "@/components/pages-2027/socle/Faq";
@@ -133,6 +137,8 @@ const SEUIL = formatAmount(SEUIL_REMBOURSEMENT_EUR, "fr", { compact: true });
 export const REGLE = {
   phrase: `Au moins ${SEUIL}\u00a0HT de gains identifiés par an.`,
   suite: "Sinon, la journée est remboursée intégralement.",
+  /** Condition de présence, lue à la source (jamais retapée). */
+  presence: REGLE_REMBOURSEMENT.condition,
   condition: "Conditions\u00a0:",
   cgv: { href: "/fr/conditions-generales#article-47", libelle: "CGV, art. 47.10" },
 } as const;
@@ -154,7 +160,7 @@ export const FAQ: ReadonlyArray<QuestionFaq> = [
   },
   {
     q: "Nos données sortent-elles de l’entreprise ?",
-    r: "Les démonstrations utilisent des données anonymisées. Pour les solutions mises en place, l’hébergement est européen et le traitement respecte le RGPD. Selon la sensibilité des données, une solution libre peut être hébergée chez vous.",
+    r: "Pour les solutions mises en place, l’hébergement est européen et le traitement respecte le RGPD. Selon la sensibilité des données, une solution libre peut être hébergée chez vous.",
   },
   {
     q: "Peut-on s’arrêter après le rapport ?",

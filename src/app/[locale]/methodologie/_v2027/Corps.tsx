@@ -139,6 +139,7 @@ export function CorpsMethodologie2027() {
           <p>
             <b>{REGLE.phrase}</b> {REGLE.suite}
           </p>
+          <p className="mt-cond">{REGLE.presence}</p>
           <p className="mt-cond">
             {REGLE.condition}{" "}
             <Link href={REGLE.cgv.href} prefetch={false}>
