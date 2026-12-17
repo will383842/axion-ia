@@ -71,7 +71,7 @@ on:
   merge_group:
   # 2026-10-26 : un passage COMPLET par jour (10 h 15 Paris l'hiver, 11 h 15 l'été), car un push sur main ne relance plus
   # la couverture ×3 ni Gate C (doublon de la CI de PR, ~58 min-machine par push, voir plus bas).
-  # Depuis le 2026-11-08 (CI-LOT1), c'est le seul passage COMPLET (couverture, Gate B) sur `main` ; le push ne lance que Gate A et Gate D.
+  # Depuis le 2026-11-08 (CI-LOT1), c'est le seul passage COMPLET (couverture, Gate B) sur `main` ; depuis le 2026-12-17, le push ne lance que Gate A (Gate D saute aussi ; `portee` reste, sans condition, par garde).
   schedule:
     - cron: "15 9 * * *"
   # 🔵 MESURE D'ACCESSIBILITÉ À LA DEMANDE (2026-09-12).
@@ -2369,7 +2369,10 @@ jobs:
     # « pages seulement » (aucun fichier prisma/ ni serveur, cf. `portee`). `!cancelled()` : si `portee`
     # échoue, la sortie est vide (!= 'true') et Gate D tourne. Push, schedule, merge_group : toujours.
     needs: portee
-    if: ${{ !cancelled() && needs.portee.outputs.pages_seulement != 'true' }}
+    # 🔵 2026-12-17 (push main léger) : Gate D ne tourne PLUS sur `push` (il a déjà tourné sur la PR ;
+    # le passage quotidien `schedule` le rejoue sur `main`). Pull_request, merge_group, schedule,
+    # workflow_dispatch : inchangés.
+    if: ${{ !cancelled() && github.event_name != 'push' && needs.portee.outputs.pages_seulement != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:

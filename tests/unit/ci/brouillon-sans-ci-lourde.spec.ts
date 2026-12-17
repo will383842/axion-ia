@@ -71,8 +71,13 @@ describe("CI-LOT1 — brouillon sans CI lourde, typecheck unique, pas de push", 
     );
   });
 
-  it("`push` limité à `main` (Gate A et Gate D tournent après chaque fusion)", () => {
+  it("`push` limité à `main` (seul Gate A tourne après chaque fusion)", () => {
     expect(code(yaml)).toMatch(/^ {2}push:\s*\n {4}branches: \[main\]\s*$/m);
+  });
+
+  it("push main léger (2026-12-17) : Gate D saute sur push, Gate A reste sans condition d'événement", () => {
+    expect(conditionDuJob(job("gate-d-migration"))).toContain("github.event_name != 'push'");
+    expect(job("gate-a")).not.toMatch(/github\.event_name != 'push'/);
   });
 
   it("aucun `paths` / `paths-ignore` sur un déclencheur (les contextes exigés resteraient en attente)", () => {
