@@ -75,7 +75,7 @@ beforeEach(() => {
   h.fiches = true;
 });
 
-describe.each(LES_DEUX)("DS-27 « Ma page web » : %s", (_nom, rendre) => {
+describe.each(LES_DEUX)("DS-27 « Ma page web » : %s", (nom, rendre) => {
   it("présence et rang : juste après « Accueil », avant « Mes entreprises »", () => {
     expect(ongletsVisibles().slice(0, 3)).toEqual(["accueil", "mapage", "entreprises"]);
     const libelles = liensLateraux(rendre()).map(([l]) => l);
@@ -117,7 +117,10 @@ describe.each(LES_DEUX)("DS-27 « Ma page web » : %s", (_nom, rendre) => {
       html,
     )?.[0] as string;
     const casesBarre = bas.replace(/<(dialog|details)[\s\S]*$/, "");
-    expect((casesBarre.match(/<a /g) ?? []).length).toBe(4);
+    // Ancien cadre : 4 liens. V10 : 3 liens (Accueil, Entreprises, Commissions) + le bouton « Plus » = 4 cases à 18 px.
+    const v10 = nom === "cadre V10";
+    expect((casesBarre.match(/<a /g) ?? []).length).toBe(v10 ? 3 : 4);
+    if (v10) expect(casesBarre).toContain("Plus");
     expect(casesBarre).not.toContain("Ma page web");
     const entete = /<header[\s\S]*?<\/header>/.exec(html)?.[0] as string;
     expect(entete).toContain(`href="${HREF}"`);
