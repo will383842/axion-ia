@@ -690,6 +690,7 @@
 }
 .p27 .cx-citer a {
   color: var(--color-terracotta-deep);
+  text-decoration: underline;
 }
 .p27 .cx-telech {
   display: flex;
