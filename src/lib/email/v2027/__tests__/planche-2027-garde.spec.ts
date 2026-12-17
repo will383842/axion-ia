@@ -15,6 +15,9 @@ const source = readFileSync(PAGE, "utf8");
 describe("page « planche-2027 »", () => {
   it("exige une session, est dynamique et non indexable", () => {
     expect(source).toMatch(/await auth\(\)/);
+    // Admin seulement : même règle de rôle que l'interrupteur d'aperçu (`lireApercu`).
+    expect(source).toMatch(/role !== "admin" && role !== "super_admin"/);
+    expect(source).toMatch(/TAILLE_LOT/);
     expect(source).toMatch(/redirect\(`\/fr\/\$\{adminPrefix\}\/login`\)/);
     expect(source).toMatch(/dynamic = "force-dynamic"/);
     expect(source).toMatch(/robots: \{ index: false, follow: false \}/);

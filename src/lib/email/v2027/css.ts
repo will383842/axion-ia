@@ -39,6 +39,8 @@ u + #body a { color:inherit; }
   .ax-card p, .ax-card li, .ax-card td, .ax-card span, .ax-card strong, .ax-card em { color:${SOMBRE.texte} !important; }
   .ax-card h1, .ax-card h2, .ax-card h3 { color:${SOMBRE.texte} !important; }
   .ax-card a { color:${SOMBRE.lien} !important; }
+  /* Même spécificité que la règle claire (pseudo-classe not) et placée après elle : sinon le brique reste sur fond mocha. */
+  .ax-card a:not(.ax-cta) { color:${SOMBRE.lien} !important; }
   .ax-card a.ax-cta, .ax-card a.ax-cta span { color:${COULEURS.surBrique} !important; background-color:${COULEURS.brique} !important; }
   .ax-card .ax-num { background-color:${COULEURS.brique} !important; color:${COULEURS.surBrique} !important; }
   .ax-card .ax-muted, .ax-card .ax-muted span { color:${SOMBRE.texteDoux} !important; }

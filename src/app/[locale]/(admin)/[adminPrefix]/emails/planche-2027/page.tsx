@@ -19,7 +19,7 @@
 // FR uniquement (admin FR).
 
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { auth } from "@/auth";
 import { AdminPageShell, AdminPageHeader, AdminCard, AdminBadge } from "@/components/admin/ui";
@@ -32,6 +32,9 @@ import { FAMILLES_EMAIL_2027, type FamilleEmail2027 } from "@/lib/email/v2027/in
 import { PAYLOAD_EXEMPLE } from "@/server/email/apercu/payloads-exemple";
 
 export const dynamic = "force-dynamic";
+
+/** Nombre de rendus menés de front : assez pour aller vite, peu pour ménager la base. */
+const TAILLE_LOT = 8;
 
 export const metadata: Metadata = {
   title: "Planche des e-mails 2027",
@@ -81,10 +84,17 @@ export default async function PlancheEmails2027Page({
   const { famille: familleBrute } = await searchParams;
   const session = await auth();
   if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
+  // Admin seulement, comme l'interrupteur d'aperçu (`lireApercu`) : un autre rôle n'a pas cette page.
+  const role = (session.user as { role?: string }).role;
+  if (role !== "admin" && role !== "super_admin") notFound();
 
   const filtre = familleDemandee(familleBrute);
   const noms = EMAIL_TEMPLATE_NAMES.filter((n) => filtre === null || famille2027(n) === filtre);
-  const vignettes = await Promise.all(noms.map(rendre));
+  // Par lots : 216 rendus d'un coup saturaient le pool de la base (stats d'avis, jetons) pour rien.
+  const vignettes: Vignette[] = [];
+  for (let i = 0; i < noms.length; i += TAILLE_LOT) {
+    vignettes.push(...(await Promise.all(noms.slice(i, i + TAILLE_LOT).map(rendre))));
+  }
   const base = `/fr/${adminPrefix}/emails/planche-2027`;
 
   return (

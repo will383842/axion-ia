@@ -157,9 +157,23 @@ describe("mise en page : maquette 00 et règles du plan § 4", () => {
     expect(imgs[0]).toContain('data-skip-in-text="true"');
     expect(imgs[0]).toContain("/email/axion-ia-logo-pill.png");
     expect(html).toContain("<!--[if mso]><v:roundrect");
+    // Les commentaires conditionnels Outlook restent équilibrés (sinon deux boutons, ou aucun).
+    expect(html.match(/<!--\[if /g)?.length).toBe(html.match(/<!\[endif\]-->/g)?.length);
     expect(html).toContain('href="https://axion-ia.com/fr/appel?depuis=test"');
     expect(html).toContain("color-scheme");
     expect(html).toContain("prefers-color-scheme: dark");
+  });
+
+  it("mode sombre : la règle des liens sombres suit (et égale en spécificité) la règle des liens clairs", async () => {
+    const { html } = await rendre(propsB("fr"), { chassis2027: true });
+    const clair = html.indexOf(".ax-card a:not(.ax-cta) { color:#b23f16 !important; }");
+    const sombre = html.indexOf(".ax-card a:not(.ax-cta) { color:#eb8560 !important; }");
+    const media = html.indexOf("@media (prefers-color-scheme: dark)");
+    expect(clair).toBeGreaterThan(-1);
+    expect(sombre).toBeGreaterThan(-1);
+    // Le sombre vient après le clair ET dans le bloc sombre : sinon le lien brique reste sur fond mocha.
+    expect(media).toBeGreaterThan(clair);
+    expect(sombre).toBeGreaterThan(media);
   });
 
   it("couleurs de la charte, aucun bleu, LinkedIn seul", async () => {
@@ -221,9 +235,20 @@ describe("pied : qui reçoit quoi (plan § 4.5, § 4.6)", () => {
     oppositionHref: OPPOSITION,
     familleAncienne: "B" as const,
   };
-  it("facturation, alertes et sécurité : ni opposition ni réseau", () => {
+  it("facturation : aucun réseau ; opposition selon la règle actuelle (jamais en famille A, gardée en B)", () => {
+    const b = decisionPied({ ...entree, nom: "relance-devis-client", famille2027: "facturation" });
+    expect(b.reseau).toBe(false);
+    expect(b.lien).toEqual({ type: "opposition", href: OPPOSITION });
+    const a = decisionPied({
+      ...entree,
+      nom: "facture-envoi",
+      famille2027: "facturation",
+      familleAncienne: "A",
+    });
+    expect(a).toEqual({ reseau: false, lien: null });
+  });
+  it("alertes et sécurité : ni opposition ni réseau", () => {
     for (const [nom, famille2027] of [
-      ["facture-envoi", "facturation"],
       ["qualiopi-alerte-interne", "alertes"],
       ["formateur-magic-link", "equipe"],
       ["gdpr-export-link", "transactionnel"],
@@ -255,7 +280,7 @@ describe("pied : qui reçoit quoi (plan § 4.5, § 4.6)", () => {
     expect(d.lien).toEqual({ type: "desabonnement", href: "https://axion-ia.com/desabo" });
     expect(d.reseau).toBe(false);
   });
-  it("rendu : pas d'opposition sous une facture, une opposition sous un message informatif", async () => {
+  it("rendu : pas d'opposition sous une facture (famille A), une opposition sous un message informatif", async () => {
     const donnees = {
       ...DONNEES,
       oppositionHref: OPPOSITION,
@@ -263,7 +288,10 @@ describe("pied : qui reçoit quoi (plan § 4.5, § 4.6)", () => {
       espaceApporteur: false,
     };
     const props = propsB("fr", { unsubscribeHref: undefined });
-    const facture = await rendre(props, { donnees, nom: "facture-envoi", chassis2027: true });
+    const facture = await rendre(
+      { ...props, famille: "A" },
+      { donnees, nom: "facture-envoi", chassis2027: true },
+    );
     expect(facture.html).not.toContain("/api/unsubscribe");
     expect(facture.html).toContain('data-desabonnement="non"');
     const info = await rendre(props, { donnees, nom: "roi-report", chassis2027: true });

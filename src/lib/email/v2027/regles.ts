@@ -3,9 +3,14 @@
  *
  * Décisions reprises du plan (§ 4.5, § 4.6, § 5.1) :
  *   - LinkedIn de la société SEUL (plus de Facebook ni de X) ;
- *   - AUCUN lien « Ne plus recevoir » sur la facturation, les alertes internes et la sécurité (liens
- *     d'accès, export RGPD, code de signature) ;
- *   - hors ces cas, la règle actuelle tient (défaut du § 5.2, point 2) : lien d'opposition présent dès que le
+ *   - AUCUN réseau en facturation et en alertes ; AUCUN lien « Ne plus recevoir » sur les alertes internes
+ *     et la sécurité (liens d'accès, export RGPD, code de signature) ;
+ *   - ⚠️ en FACTURATION le lien d'opposition suit la règle actuelle (présent dès que le rendu connaît le
+ *     destinataire, jamais en famille A de l'ancien référentiel) : la famille mêle des pièces comptables
+ *     (famille A, donc sans lien) et des messages commerciaux de famille B (relance de devis, envoi de devis,
+ *     suivi OPCO), pour lesquels le lien d'opposition à la prospection est une obligation. Le retirer de ces
+ *     derniers est une décision de Williams, à prendre au lot E4, pas ici ;
+ *   - ailleurs la règle actuelle tient (défaut du § 5.2, point 2) : lien d'opposition présent dès que le
  *     rendu connaît le destinataire, jamais en famille A de l'ancien référentiel ;
  *   - le lien d'opposition de la famille informative (08) est visible : c'est la seule où il est obligatoire.
  *
@@ -21,11 +26,11 @@ export function estMessageDeSecurite(nom: string): boolean {
   return MESSAGE_DE_SECURITE.test(nom);
 }
 
-/** Familles 2027 où le pied ne porte ni réseau ni lien d'opposition. */
-const FAMILLES_SANS_RESEAU_NI_OPPOSITION: ReadonlySet<FamilleEmail2027> = new Set([
-  "facturation",
-  "alertes",
-]);
+/** Familles 2027 où le pied ne porte aucun réseau. */
+const FAMILLES_SANS_RESEAU: ReadonlySet<FamilleEmail2027> = new Set(["facturation", "alertes"]);
+
+/** Familles 2027 où le pied ne porte jamais de lien d'opposition. */
+const FAMILLES_SANS_OPPOSITION: ReadonlySet<FamilleEmail2027> = new Set(["alertes"]);
 
 export interface EntreePied {
   readonly nom: string;
@@ -47,11 +52,14 @@ export interface DecisionPied {
 }
 
 export function decisionPied(e: EntreePied): DecisionPied {
-  const sobre =
-    FAMILLES_SANS_RESEAU_NI_OPPOSITION.has(e.famille2027) || estMessageDeSecurite(e.nom);
-  const reseau = !sobre && e.reseauxAutorises && !e.sansReseauxSociaux;
+  const securite = estMessageDeSecurite(e.nom);
+  const reseau =
+    !securite &&
+    !FAMILLES_SANS_RESEAU.has(e.famille2027) &&
+    e.reseauxAutorises &&
+    !e.sansReseauxSociaux;
   let lien: DecisionPied["lien"] = null;
-  if (!sobre && e.familleAncienne !== "A") {
+  if (!securite && !FAMILLES_SANS_OPPOSITION.has(e.famille2027) && e.familleAncienne !== "A") {
     if (e.unsubscribeHref) lien = { type: "desabonnement", href: e.unsubscribeHref };
     else if (e.oppositionHref) lien = { type: "opposition", href: e.oppositionHref };
   }

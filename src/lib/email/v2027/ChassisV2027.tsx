@@ -22,6 +22,7 @@ import { Body, Head, Html, Img, Link, Preview } from "@react-email/components";
 import type { CSSProperties, ReactElement } from "react";
 import {
   BASE_URL,
+  assertPreEnTeteDistinct,
   MENTION_LIEN_PERSONNEL,
   REGIME_FAMILLE,
   lireReviewStats,
@@ -89,6 +90,7 @@ export function ChassisV2027(
     locale,
     contexte,
   } = props;
+  assertPreEnTeteDistinct(preview, title, famille);
   const t: TextesChassis = TEXTES[locale];
   const { donnees, habillage } = contexte;
   const regime = REGIME_FAMILLE[famille];
