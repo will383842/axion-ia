@@ -180,7 +180,7 @@ export function CorpsLegal2027({
             <FilAriane
               items={[
                 { nom: "Accueil", href: "/" },
-                { nom: nomPage, href: canonicalPath ?? cheminFil ?? "/" },
+                { nom: title, href: canonicalPath ?? cheminFil ?? "/" },
               ]}
             />
             <p className="l-chip">{isFr ? "Légal" : "Legal"}</p>
