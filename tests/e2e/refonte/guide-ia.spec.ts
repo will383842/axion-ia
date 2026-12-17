@@ -82,7 +82,7 @@ test.describe("Guide IA entreprise v2027, aperçu allumé", () => {
       expect(petits).toEqual([]);
 
       await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-      await page.waitForLoadState("networkidle").catch(() => undefined);
+      await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => undefined);
       const deformees = await page.evaluate(() =>
         [...document.querySelectorAll<HTMLImageElement>(".p27 img")]
           .filter((i) => i.naturalWidth > 0 && getComputedStyle(i).objectFit !== "cover")
