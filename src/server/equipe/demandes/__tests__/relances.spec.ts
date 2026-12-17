@@ -42,6 +42,8 @@ function demande(over: Record<string, unknown> = {}) {
     relance2At: null,
     relancesArreteesAt: null,
     rappelAxionIssue: null,
+    rappelPersonneAt: null,
+    issue: "en_cours",
     calendlyEventId: null,
     ...over,
   };
@@ -66,7 +68,7 @@ beforeEach(() => {
   h.actif = true;
   h.depuis = new Date("2026-12-01T00:00:00Z");
   h.opposees = new Set();
-  h.enqueue.mockResolvedValue(undefined);
+  h.enqueue.mockResolvedValue({ enqueued: true });
   h.demandes = [demande()];
   h.subs = [
     {
@@ -136,6 +138,9 @@ describe("relances J+2 / J+7 [E7b]", () => {
   });
   const arrets: Array<[string, Record<string, unknown>, Record<string, unknown>]> = [
     ["visio", { calendlyEventId: "ev" }, {}],
+    // Audit e-mails n°6 : plus de « on en parle ? » après le clic « J'ai rappelé » ou une clôture.
+    ["rappele", { rappelPersonneAt: new Date("2026-12-05T10:00:00Z") }, {}],
+    ["close", { issue: "perdue" }, {}],
     ["joint", { rappelAxionIssue: "joint" }, {}],
     ["repondu_ailleurs", {}, { details: { reponduHorsCircuitAt: "2026-12-05T10:00:00Z" } }],
     ["archivee", {}, { status: "archived" }],
@@ -163,6 +168,21 @@ describe("relances J+2 / J+7 [E7b]", () => {
     await passerRelancesDemandesPages(paris("2026-12-08T10:06"), db());
     expect(h.enqueue).toHaveBeenCalledTimes(2);
     expect(h.update).toHaveBeenCalledTimes(1);
+  });
+  it("rien n'est parti (enqueued:false, sans erreur) : pas de marqueur, repris ensuite (audit n°7)", async () => {
+    h.enqueue.mockResolvedValueOnce({ enqueued: false });
+    await passerRelancesDemandesPages(paris("2026-12-08T10:01"), db());
+    expect(h.update).not.toHaveBeenCalled();
+    h.enqueue.mockResolvedValueOnce({ enqueued: false, retenu: "rebond_dur" });
+    await passerRelancesDemandesPages(paris("2026-12-08T10:06"), db());
+    expect(h.update).not.toHaveBeenCalled();
+  });
+  it("garé en validation : le marqueur est posé (il partira après approbation)", async () => {
+    h.enqueue.mockResolvedValueOnce({ enqueued: false, garePourValidation: true });
+    await passerRelancesDemandesPages(paris("2026-12-08T10:01"), db());
+    expect(h.update).toHaveBeenCalledWith(
+      expect.objectContaining({ data: { relance1At: expect.any(Date) } }),
+    );
   });
   it("la charge ne nomme jamais le collaborateur", async () => {
     await passerRelancesDemandesPages(paris("2026-12-08T10:01"), db());

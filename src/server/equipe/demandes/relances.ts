@@ -29,7 +29,8 @@ export interface ResultatRelances {
   arretees: number;
 }
 
-type MotifArret = "visio" | "joint" | "repondu_ailleurs" | "archivee" | "opposition";
+type MotifArret =
+  "visio" | "joint" | "repondu_ailleurs" | "archivee" | "opposition" | "rappele" | "close";
 
 function recueLe(d: Date): string {
   return new Intl.DateTimeFormat("fr-FR", {
@@ -76,6 +77,8 @@ export async function passerRelancesDemandesPages(
         relance1At: true,
         relance2At: true,
         rappelAxionIssue: true,
+        rappelPersonneAt: true,
+        issue: true,
         calendlyEventId: true,
       },
       orderBy: { creeAt: "asc" },
@@ -105,6 +108,9 @@ export async function passerRelancesDemandesPages(
       let arret: MotifArret | null = null;
       if (d.calendlyEventId) arret = "visio";
       else if (d.rappelAxionIssue === "joint") arret = "joint";
+      // L'apporteur a rappelé, ou la demande est close en console : plus de « on en parle ? ».
+      else if (d.rappelPersonneAt) arret = "rappele";
+      else if (d.issue && d.issue !== "en_cours") arret = "close";
       else if (details["reponduHorsCircuitAt"]) arret = "repondu_ailleurs";
       else if (s.status === "archived" || s.deletedAt) arret = "archivee";
       else if (adresse && (await estOpposee(adresse))) arret = "opposition";
@@ -132,8 +138,9 @@ export async function passerRelancesDemandesPages(
       }
       if (!etape) continue;
 
+      let r: { enqueued: boolean; garePourValidation?: boolean | undefined };
       try {
-        await enqueueEmail(
+        r = await enqueueEmail(
           "entreprise-demande-page-relance",
           adresse,
           "fr",
@@ -148,6 +155,8 @@ export async function passerRelancesDemandesPages(
         // Pas de marqueur : la relance est reprise au passage suivant.
         continue;
       }
+      // Rien n'est parti (Redis absent, adresse retenue) : pas de marqueur, repris au passage suivant.
+      if (!r.enqueued && !r.garePourValidation) continue;
       await db.teamMemberDemande.updateMany({
         where: { id: d.id },
         data: etape === "j2" ? { relance1At: maintenant } : { relance2At: maintenant },
