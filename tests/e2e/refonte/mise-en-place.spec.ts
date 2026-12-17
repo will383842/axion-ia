@@ -109,9 +109,11 @@ test.describe("aperçu allumé", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/fr/implementation/par-fonction/service-client");
     const tuiles = page.locator("details.mp-tile");
-    await tuiles.nth(0).locator("summary").click();
+    await tuiles.nth(0).locator("summary").focus();
+    await page.keyboard.press("Enter");
     await expect(tuiles.nth(0)).toHaveAttribute("open", "");
-    await tuiles.nth(1).locator("summary").click();
+    await tuiles.nth(1).locator("summary").focus();
+    await page.keyboard.press("Enter");
     await expect(tuiles.nth(0)).not.toHaveAttribute("open", "");
   });
 });

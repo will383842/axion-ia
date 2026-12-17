@@ -37,9 +37,9 @@
 @media(min-width:900px){.p27 .mp-e{flex-direction:column;text-align:center;padding:24px 18px}
 }
 .p27 .mp-e .n{flex:none;width:56px;height:56px;border-radius:50%;background:var(--color-terracotta);color:var(--color-paper);display:grid;place-items:center;font:800 1.5rem/1 var(--font-sans);position:relative;z-index:1;box-shadow:0 0 0 6px var(--color-terracotta-soft)}
-.p27 .mp-e:nth-child(2) .n{background:var(--color-mocha)}
-.p27 .mp-e:nth-child(3) .n{background:var(--color-pep-safran);color:var(--color-ink)}
-.p27 .mp-e:nth-child(4) .n{background:var(--color-terracotta-deep)}
+.p27 .mp-chemin li:nth-child(2) .n{background:var(--color-mocha)}
+.p27 .mp-chemin li:nth-child(3) .n{background:var(--color-pep-safran);color:var(--color-ink)}
+.p27 .mp-chemin li:nth-child(4) .n{background:var(--color-terracotta-deep)}
 .p27 .mp-e .t{display:block;font:800 1.25rem/1.15 var(--font-sans);letter-spacing:-.02em}
 .p27 .mp-e .d{display:block;font:500 1rem/1.35 var(--font-sans);color:var(--color-fg-soft);margin-top:4px}
 .p27 .mp-fns{display:grid;gap:var(--m-3);grid-template-columns:1fr 1fr}
@@ -220,7 +220,7 @@
 @media(max-width:639px){.p27 .mp-flux .mp-fl:nth-of-type(1){display:grid}
 }
 .p27 .mp-br .ap{color:var(--color-hm-ivoire-doux)}
-@media(max-width:599px){.p27 .mp-fil,.p27 .mp-maj{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
+@media(max-width:599px){.p27 .mp-fil{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
 .p27 .mp-cond a,.p27 .mp-maj a{display:inline-block!important;padding-block:11px;margin-block:-11px;min-height:0}
 }
 @media(max-width:899px){.p27 nav.mp-fil > a{font-size:1rem!important}
@@ -251,3 +251,5 @@
 .p27 .mp-hero .p27-acc,.p27 .mp-fin .p27-acc{font-family:var(--font-serif)}
 .p27 .mp-bref a,.p27 .mp-maj a{color:inherit}
 .p27 .mp-tile>summary,.p27 .mp-br,.p27 .mp-fn,.p27 .mp-voisines a,.p27 .mp-fin .liens a,.p27 .mp-lien{min-height:48px}
+
+.p27 .ac{fill:var(--ac,var(--color-pep-braise));stroke:none}

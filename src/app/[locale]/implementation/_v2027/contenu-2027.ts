@@ -18,9 +18,6 @@ export const DATE_MAJ_LISIBLE = "16 décembre 2026";
 export const CHEMIN_HUB = "/implementation";
 export const CHEMIN_FONCTION = "/implementation/par-fonction";
 
-const CHAQUE_PAGE = "Un échange gratuit, sans engagement.";
-export const MICRO_APPEL = CHAQUE_PAGE;
-
 /* ───────────────────────────── Hub ───────────────────────────── */
 
 export const HUB = {
@@ -161,7 +158,7 @@ export function deductionHub() {
     jours: `${DELAI_DEDUCTION_JOURS} jours`,
     sousJours: "après la Journée IA",
     phrase: `Vous nous confiez une automatisation ou une intégration dans les ${DELAI_DEDUCTION_JOURS} jours ? Vos ${prix} sont déduits.`,
-    conditions: `Le devis de mise en place est recommandé dans le rapport de la Journée IA et s’élève à ${seuil} HT au moins, hors abonnements, hébergement et maintenance. La déduction s’applique une seule fois ; elle ne vaut ni pour les formations ni pour les audits, ni si la journée a été remboursée.`,
+    conditions: `Le devis de mise en place d’une automatisation ou d’une intégration recommandée dans le rapport de la Journée IA doit être signé sous ${DELAI_DEDUCTION_JOURS} jours et s’élever à ${seuil} HT au moins, hors abonnements, hébergement et maintenance. La déduction s’applique une seule fois ; elle ne vaut ni pour les formations ni pour les audits, ni si la journée a été remboursée.`,
     lienCgv: { href: "/fr/conditions-generales#article-47", libelle: "CGV, art. 47.7" },
     lienJournee: { href: "/fr/journee-ia", libelle: "Voir la Journée IA" },
   };
@@ -199,11 +196,6 @@ export interface FonctionV2027 {
   finAccent: string;
   faq: ReadonlyArray<QuestionFaq>;
 }
-
-const PREMIERE_QUESTION = (fonction: string, tache: string): QuestionFaq => ({
-  q: `Quelle tâche ${fonction} automatiser en premier ?`,
-  r: `La première tâche à automatiser est celle qui revient le plus souvent, ${tache}. La Journée IA chiffre le gain de chaque tâche, en heures et en euros, et son rapport recommande l’ordre dans lequel les installer.`,
-});
 
 export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
   {
@@ -488,9 +480,12 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
       },
       {
         q: "Faut-il un blog ou une newsletter existants ?",
-        r: "Non. Si vous en avez, l’IA s’en sert comme matière. Sinon, elle part de vos produits, de vos services et des questions de vos clients pour proposer des sujets. Vous choisissez ceux qui vous conviennent avant la première rédaction.",
+        r: "Non. Si vous en avez, l’IA s’en sert comme matière. Sinon, elle part de vos produits, de vos services et des questions de vos clients pour proposer des sujets. Vous choisissez ceux qui vous conviennent avant la première rédaction, et vous pouvez en refuser autant que vous voulez.",
       },
-      PREMIERE_QUESTION("de marketing", "souvent les publications ou la newsletter"),
+      {
+        q: "Par quelle automatisation du marketing commencer ?",
+        r: "Commencez par la tâche que vous repoussez le plus souvent : en général les publications sur les réseaux ou la newsletter. La Journée IA chiffre le gain de chaque tâche, en heures et en euros, et son rapport recommande l’ordre dans lequel les installer, selon ce que votre activité demande.",
+      },
     ],
   },
   {
@@ -570,7 +565,7 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
     faq: [
       {
         q: "L’IA peut-elle se tromper sur une facture ?",
-        r: "Oui, c’est possible, c’est pourquoi vous validez. L’IA signale les champs dont elle n’est pas sûre, comme la TVA ou une date, et vous relisez le lot avant l’enregistrement. Rien n’est comptabilisé sans votre accord.",
+        r: "Oui, c’est possible, c’est pourquoi vous validez. L’IA signale les champs dont elle n’est pas sûre, comme la TVA ou une date, et vous relisez le lot avant l’enregistrement. Rien n’est comptabilisé sans votre accord, et chaque saisie corrigée sert à ajuster les règles de lecture pour les factures suivantes.",
       },
       {
         q: "Mes documents restent-ils dans mes outils ?",
@@ -578,9 +573,12 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
       },
       {
         q: "L’IA fonctionne-t-elle avec mon logiciel comptable ?",
-        r: "Dans la plupart des cas, oui : l’IA se relie au logiciel que vous utilisez déjà. La compatibilité avec votre logiciel est vérifiée avant le devis, pour que vous sachiez ce qui sera possible avant de vous engager.",
+        r: "Dans la plupart des cas, oui : l’IA se relie au logiciel que vous utilisez déjà. La compatibilité avec votre logiciel est vérifiée avant le devis, pour que vous sachiez ce qui sera possible avant de vous engager. Si votre logiciel ne se relie pas directement, une autre voie, comme l’export de fichiers, est proposée au devis.",
       },
-      PREMIERE_QUESTION("administrative", "en général la saisie des factures ou le tri des mails"),
+      {
+        q: "Quelle tâche administrative automatiser en premier ?",
+        r: "Celle qui revient le plus souvent : en général la saisie des factures ou le tri des mails. La Journée IA chiffre le gain de chaque tâche, en heures et en euros, et le rapport recommande l’ordre dans lequel les installer, pour que le premier gain se voie vite.",
+      },
     ],
   },
   {
@@ -666,7 +664,7 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
     faq: [
       {
         q: "Qui décide de retenir un candidat ?",
-        r: "Vous. L’IA classe les candidatures et explique chaque classement ; elle ne décide ni d’un refus ni d’une embauche. Chaque réponse aux candidats est préparée puis relue par vous. Les critères de classement sont écrits avec vous avant l’installation.",
+        r: "Vous. L’IA classe les candidatures et explique chaque classement ; elle ne décide ni d’un refus ni d’une embauche. Chaque réponse aux candidats est préparée puis relue par vous. Les critères de classement sont écrits avec vous avant l’installation, et vous pouvez les modifier à tout moment si votre besoin de recrutement change.",
       },
       {
         q: "Les données des salariés et des candidats sont-elles protégées ?",
@@ -674,9 +672,12 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
       },
       {
         q: "L’IA peut-elle répondre aux questions de mes salariés sur la paie ?",
-        r: "Elle répond à partir de vos documents : règlement intérieur, notes de service, guides internes. Pour une situation personnelle ou un litige, elle transmet à la bonne personne avec le dossier résumé. Vous fixez ces règles avec nous.",
+        r: "Elle répond à partir de vos documents : règlement intérieur, notes de service, guides internes. Pour une situation personnelle ou un litige, elle transmet à la bonne personne avec le dossier résumé. Vous fixez ces règles avec nous, avant l’installation, et elles sont écrites au devis pour que chacun sache ce que l’assistant peut traiter.",
       },
-      PREMIERE_QUESTION("RH", "souvent le tri des candidatures ou les réponses aux candidats"),
+      {
+        q: "Par quelle tâche RH commencer ?",
+        r: "Par celle qui occupe le plus votre équipe : souvent le tri des candidatures ou les réponses aux candidats en période de recrutement. La Journée IA chiffre le gain de chaque tâche, en heures et en euros, et son rapport recommande l’ordre d’installation le plus rentable.",
+      },
     ],
   },
   {
@@ -761,20 +762,20 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
     faq: [
       {
         q: "D’où viennent les chiffres du tableau de bord ?",
-        r: "Ils viennent de vos outils : comptabilité, CRM, boutique en ligne, tableurs. L’IA les relie et les met à jour ; elle n’invente aucun chiffre. Chaque indicateur indique sa source, ce qui permet de vérifier d’où il vient.",
+        r: "Ils viennent de vos outils : comptabilité, CRM, boutique en ligne, tableurs. L’IA les relie et les met à jour ; elle n’invente aucun chiffre. Chaque indicateur indique sa source, ce qui permet de vérifier d’où il vient. En cas d’écart avec votre outil, vous le repérez et vous le faites corriger.",
       },
       {
         q: "Les prévisions sont-elles fiables ?",
-        r: "Une prévision reste une estimation, calculée à partir de votre historique. Plus vos données sont complètes, plus elle est utile. Elle aide à décider, elle ne remplace pas votre jugement. La marge d’incertitude est affichée avec chaque projection.",
+        r: "Une prévision reste une estimation, calculée à partir de votre historique. Plus vos données sont complètes, plus elle est utile. Elle aide à décider, elle ne remplace pas votre jugement. La marge d’incertitude est affichée avec chaque projection, afin que vous sachiez quelle confiance lui accorder avant d’acheter ou de planifier.",
       },
       {
         q: "Faut-il des données très propres pour démarrer ?",
-        r: "Non. On part de ce que vous avez, même dispersé dans des tableurs ou des exports. Si vos données sont exportables, on peut démarrer, et leur mise en ordre est précisée au devis.",
+        r: "Non. On part de ce que vous avez, même dispersé dans des tableurs ou des exports. Si vos données sont exportables, on peut démarrer, et leur mise en ordre est précisée au devis, avant le début de l’installation, pour que vous sachiez ce qui sera fait et ce qui reste à votre charge.",
       },
-      PREMIERE_QUESTION(
-        "de pilotage",
-        "souvent le tableau de bord ou la synthèse des retours clients",
-      ),
+      {
+        q: "Que mettre en place d’abord pour piloter ?",
+        r: "Le plus utile est souvent le tableau de bord : il réunit vos chiffres au même endroit et sert de base aux autres automatisations. La synthèse des retours clients vient ensuite. La Journée IA chiffre chaque gain, en heures et en euros, et classe l’ordre d’installation.",
+      },
     ],
   },
   {
@@ -859,7 +860,7 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
     faq: [
       {
         q: "L’IA peut-elle remplacer un diagnostic professionnel ?",
-        r: "Non. Elle propose des pistes et retrouve l’historique utile ; la décision reste à la personne qualifiée. Pour la santé et les domaines réglementés, le rôle de l’IA est cadré avec vous avant l’installation et écrit au devis.",
+        r: "Non. Elle propose des pistes et retrouve l’historique utile ; la décision reste à la personne qualifiée. Pour la santé et les domaines réglementés, le rôle de l’IA est cadré avec vous avant l’installation et écrit au devis, avec la liste des décisions qui restent à votre charge et celles que l’IA peut seulement préparer.",
       },
       {
         q: "Mon métier est très spécifique : est-ce possible ?",
@@ -867,9 +868,12 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
       },
       {
         q: "Quels outils de mon métier peuvent être reliés ?",
-        r: "Cela dépend de vos logiciels : chiffrage, gestion de stock, planning, caisse. Leur compatibilité est vérifiée avant le devis, pour que vous sachiez ce qui sera possible avant de vous engager.",
+        r: "Cela dépend de vos logiciels : chiffrage, gestion de stock, planning, caisse. Leur compatibilité est vérifiée avant le devis, pour que vous sachiez ce qui sera possible avant de vous engager. Les connexions retenues, outil par outil, sont listées au devis avant le début de l’installation.",
       },
-      PREMIERE_QUESTION("de votre métier", "souvent le chiffrage ou les rapports clients"),
+      {
+        q: "Par quelle automatisation de mon métier commencer ?",
+        r: "Par la tâche la plus répétée de votre quotidien : souvent le chiffrage ou les rapports clients, qui reviennent à chaque dossier. La Journée IA chiffre le gain de chaque tâche, en heures et en euros, et son rapport recommande l’ordre dans lequel les installer.",
+      },
     ],
   },
   {
@@ -947,7 +951,7 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
     faq: [
       {
         q: "L’assistant interne peut-il se tromper ?",
-        r: "Cela peut arriver, c’est pourquoi chaque réponse indique d’où elle vient : le document et le passage utilisés. Vos équipes peuvent vérifier, et vous corrigez la source si elle est périmée.",
+        r: "Cela peut arriver, c’est pourquoi chaque réponse indique d’où elle vient : le document et le passage utilisés. Vos équipes peuvent vérifier, et vous corrigez la source si elle est périmée. Pour les sujets sensibles, la réponse renvoie vers la bonne personne plutôt que de trancher à sa place.",
       },
       {
         q: "Qui a accès aux documents lus par l’IA ?",
@@ -955,12 +959,12 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
       },
       {
         q: "Nos documents sont dans plusieurs outils : est-ce un problème ?",
-        r: "Non. L’IA peut lire plusieurs sources à la fois : Drive, SharePoint, dossiers partagés, messagerie. Les sources reliées sont listées au devis, avec ce que l’IA y lit et qui peut l’interroger.",
+        r: "Non. L’IA peut lire plusieurs sources à la fois : Drive, SharePoint, dossiers partagés, messagerie. Les sources reliées sont listées au devis, avec ce que l’IA y lit et qui peut l’interroger. Vous pouvez en ajouter ou en retirer plus tard, d’un commun accord, par avenant au devis.",
       },
-      PREMIERE_QUESTION(
-        "de communication interne",
-        "souvent l’assistant interne ou le résumé des réunions",
-      ),
+      {
+        q: "Quel outil de communication interne installer d’abord ?",
+        r: "Souvent l’assistant interne, parce qu’il évite à vos équipes les mêmes questions posées chaque semaine, ou le résumé des réunions. La Journée IA chiffre le gain de chaque tâche, en heures et en euros, et son rapport recommande l’ordre d’installation.",
+      },
     ],
   },
 ];

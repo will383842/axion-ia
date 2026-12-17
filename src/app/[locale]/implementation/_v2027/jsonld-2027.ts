@@ -115,17 +115,17 @@ export function grapheFonction(f: FonctionV2027): Array<Record<string, unknown>>
         })),
       },
     },
-    buildItemListJsonLd({
-      locale: "fr",
-      path: chemin,
+    {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
       name: `Automatisations : ${f.nom}`,
-      items: f.tuiles.map((t, i) => ({
+      numberOfItems: f.tuiles.length,
+      itemListElement: f.tuiles.map((t, i) => ({
+        "@type": "ListItem",
         position: i + 1,
-        name: t.titre,
-        url: url(chemin),
-        description: t.texte,
+        item: { "@type": "Service", name: t.titre, description: t.texte },
       })),
-    }),
+    },
   ];
 }
 

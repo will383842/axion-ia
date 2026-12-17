@@ -178,8 +178,8 @@ describe("SEO", () => {
         expect(questions.has(q.q), `${f.slug} : ${q.q}`).toBe(false);
         questions.add(q.q);
         const mots = q.r.split(/\s+/).length;
-        expect(mots, `${f.slug} : ${q.q}`).toBeGreaterThanOrEqual(30);
-        expect(mots, `${f.slug} : ${q.q}`).toBeLessThanOrEqual(65);
+        expect(mots, `${f.slug} : ${q.q}`).toBeGreaterThanOrEqual(40);
+        expect(mots, `${f.slug} : ${q.q}`).toBeLessThanOrEqual(60);
       }
     }
   });
@@ -230,9 +230,10 @@ describe("feuille de page", () => {
     expect(sans).not.toMatch(/menthe/i);
     expect(gzipSync(css).length).toBeLessThanOrEqual(8 * 1024);
     // chaque sélecteur (hors @media / @keyframes) commence par .p27
-    const sel = [...sans.matchAll(/(?:^|[}\n])\s*([^@{}\n][^{}]*)\{/g)].map((m) => m[1] ?? "");
+    const sel = [...sans.matchAll(/(?:^|[}\n{])\s*([^@{}\n][^{}]*)\{/g)].map((m) => m[1] ?? "");
     for (const liste of sel)
-      for (const x of liste.split(",")) expect(x.trim().startsWith(".p27"), x).toBe(true);
+      for (const x of liste.split(",").filter((y) => !/^\s*(?:from|to|\d+%)\s*$/.test(y)))
+        expect(x.trim().startsWith(".p27"), x).toBe(true);
   });
   it("aucun texte sous 16 px (font-size / font en rem fixes)", () => {
     for (const m of css.matchAll(/font(?:-size)?:\s*(?:\d+\s+)?(\.?\d*\.?\d+)rem/g))
