@@ -1,0 +1,239 @@
+/**
+ * Méthodologie v2027 : garde des valeurs interdites, faits lus du code (délai du rapport, seuil, Bras droit IA), un seul H1,
+ * FAQ visible = FAQPage, HowTo sans durée ni coût, liens finaux, interrupteur, aucun JS client nouveau.
+ */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { NextIntlClientProvider } from "next-intl";
+
+import { lienResolu } from "../../../../../../tests/unit/refonte/outils/liens";
+import {
+  sansCommentaires,
+  textesDe,
+  trouverInterdits,
+} from "../../../../../../tests/unit/refonte/outils/garde-valeurs";
+import { BRAS_DROIT_IA } from "@/content/bras-droit-ia";
+import { DELAI_RAPPORT_JOURS_OUVRES, SEUIL_REMBOURSEMENT_EUR } from "@/content/journee-ia-commun";
+
+import * as contenu from "../contenu-2027";
+import { jsonLdMethodologie2027 } from "../jsonld-2027";
+import { CorpsMethodologie2027 } from "../Corps";
+
+const DOSSIER = resolve(__dirname, "..");
+const PAGE = resolve(DOSSIER, "../page.tsx");
+const lire = (f: string) => readFileSync(resolve(DOSSIER, f), "utf8");
+
+function rendu(): string {
+  return renderToStaticMarkup(
+    <NextIntlClientProvider locale="fr" messages={{}}>
+      <CorpsMethodologie2027 />
+    </NextIntlClientProvider>,
+  );
+}
+const texteDe = (html: string) =>
+  html
+    .replace(/<script[\s\S]*?<\/script>/g, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&#x27;|&#39;/g, "’")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"');
+
+describe("source du texte (sans commentaires)", () => {
+  it("aucune valeur interdite dans les chaînes de contenu-2027.ts (une à une)", () => {
+    const chaines = textesDe(
+      Object.fromEntries(Object.entries(contenu).filter(([, v]) => typeof v !== "function")),
+    );
+    expect(chaines.length).toBeGreaterThan(40);
+    for (const c of chaines) expect(trouverInterdits(c), c).toEqual([]);
+  });
+
+  it("aucun prix, aucune durée, aucun délai de mise en place tapés dans le nouveau corps", () => {
+    for (const f of ["contenu-2027.ts", "Corps.tsx", "jsonld-2027.ts", "meta-2027.ts"]) {
+      const src = sansCommentaires(lire(f));
+      expect(src, f).not.toMatch(/\d[\s\u00a0\u202f]?(?:€|euros?)/);
+      // « sur 12 mois » (période du chiffrage des gains, registre § 2) est la seule durée permise.
+      expect(src.replace(/12 mois/g, ""), f).not.toMatch(
+        /\b\d+\s?(?:min(?:utes?)?|mois|semaines?|heures?)\b/i,
+      );
+      expect(src, f).not.toMatch(/\bP\d+[DWM]\b|totalTime|estimatedCost/);
+    }
+  });
+
+  it("aucun « use client » dans _v2027", () => {
+    for (const f of [
+      "Corps.tsx",
+      "contenu-2027.ts",
+      "jsonld-2027.ts",
+      "meta-2027.ts",
+      "visuels.tsx",
+    ]) {
+      expect(lire(f), f).not.toMatch(/["']use client["']/);
+    }
+  });
+
+  it("title ≤ 60 caractères, description ≤ 160, marque dans le titre", () => {
+    expect(contenu.TITRE_META.length).toBeLessThanOrEqual(60);
+    expect(contenu.DESCRIPTION_META.length).toBeLessThanOrEqual(160);
+    expect(contenu.TITRE_META).toContain("Axion-IA.com");
+  });
+
+  it("« En bref » : 40 mots au plus", () => {
+    expect(contenu.EN_BREF.split(/\s+/).length).toBeLessThanOrEqual(40);
+  });
+});
+
+describe("faits lus du code, jamais retapés", () => {
+  it("délai du rapport : celui de journee-ia-commun ; seuil : celui de la règle de remboursement", () => {
+    expect(contenu.TEMPS[1].detail).toContain(`${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`);
+    expect(SEUIL_REMBOURSEMENT_EUR).toBe(10000);
+    expect(contenu.REGLE.phrase).toMatch(
+      /^Au moins 10[\s\u00a0\u202f]000 €\u00a0HT de gains identifiés par an\.$/,
+    );
+  });
+
+  it("Bras droit IA : la phrase validée de bras-droit-ia.ts, mot pour mot, aucune fonction", () => {
+    expect(contenu.BRAS_DROIT.phrase).toBe(BRAS_DROIT_IA.ligne);
+    const t = texteDe(rendu()).replace(/\s+/g, " ");
+    expect(t).toContain(BRAS_DROIT_IA.ligne);
+    expect(trouverInterdits(t)).toEqual([]);
+  });
+
+  it("l'intervenant est « un spécialiste de l'équipe », jamais le fondateur", () => {
+    const t = texteDe(rendu());
+    expect(t).toContain("Un spécialiste de l’équipe Axion-IA.com");
+    expect(t).not.toMatch(/Williams|Jullin/);
+  });
+});
+
+describe("rendu du corps", () => {
+  it("un seul H1 de la fiche, marqueur data-refonte, feuille de la page, aucun « main » imbriqué", () => {
+    const html = rendu();
+    expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+    const h1 = texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0])
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(h1).toBe("Notre méthode : de l’audit aux gains mesurés");
+    expect(html).toContain('data-refonte="2027"');
+    expect(html).toContain('data-page="methodologie"');
+    expect(html).not.toContain("<main");
+    expect(html).toContain("/refonte/pages/methodo-transparence.css");
+  });
+
+  it("les cinq H2 de la FICHE-SEO, dans l'ordre", () => {
+    const h2 = [...rendu().matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) =>
+      texteDe(m[1]!).replace(/\s+/g, " ").trim(),
+    );
+    expect(h2.slice(0, 5)).toEqual([
+      "Les 4 temps de la méthode",
+      "Chaque gain se calcule",
+      "Le Bras droit IA, dès que vous êtes client",
+      "Notre façon de travailler",
+      "Questions fréquentes",
+    ]);
+  });
+
+  it("le texte rendu ne porte aucune valeur interdite du registre", () => {
+    expect(trouverInterdits(texteDe(rendu()).replace(/\s+/g, " "))).toEqual([]);
+  });
+
+  it("aucun trio, aucun cas concret, aucun avis, aucun nom de modèle ou d'éditeur", () => {
+    const t = texteDe(rendu());
+    expect(t).not.toMatch(/cas concrets|OpenAI|GPT|Perplexity|Hetzner|ROI\b|senior|P0-/i);
+  });
+
+  it("règle de remboursement : phrase, « intégralement », condition renvoyant aux CGV art. 47.10", () => {
+    const html = rendu();
+    const t = texteDe(html).replace(/\s+/g, " ");
+    expect(t).toContain("de gains identifiés par an.");
+    expect(t).toContain("la journée est remboursée intégralement.");
+    expect(html).toContain('href="/fr/conditions-generales#article-47"');
+    expect(t).toContain("CGV, art. 47.10");
+    expect(t).not.toMatch(/garanti|satisfait ou rembours/i);
+  });
+
+  it("deux boutons d'appel au plus, tous vers /fr/appel avec depuis", () => {
+    const appels = [...rendu().matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
+    expect(appels.length).toBeLessThanOrEqual(2);
+    for (const a of appels) expect(a).toBe("/fr/appel?depuis=methodologie");
+  });
+
+  it("chaque lien interne est une page sur disque ou une redirection de next.config.ts", () => {
+    const hrefs = [...rendu().matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]!);
+    const internes = hrefs.filter((h) => h.startsWith("/") && !h.startsWith("//"));
+    expect(internes.length).toBeGreaterThan(5);
+    for (const h of internes) {
+      const sansLocale = h.replace(/^\/fr(?=\/|$|#|\?)/, "") || "/";
+      expect(lienResolu(sansLocale), h).toBe(true);
+    }
+  });
+
+  it("liens sortants de la FICHE-SEO : Journée IA, mise en place, appel, CGV 47", () => {
+    const html = rendu();
+    for (const h of [
+      "/fr/journee-ia",
+      "/fr/implementation",
+      "/fr/appel",
+      "/fr/conditions-generales#article-47",
+    ]) {
+      expect(html, h).toContain(`href="${h}`);
+    }
+  });
+
+  it("la FAQ visible est exactement le FAQPage (7 questions, même texte)", () => {
+    const html = rendu();
+    const visibles = [...html.matchAll(/<summary data-faq-q="[^"]*">([\s\S]*?)<\/summary>/g)].map(
+      (m) => texteDe(m[1]!).replace(/\s+/g, " ").trim(),
+    );
+    expect(visibles).toHaveLength(7);
+    const bloc = [
+      ...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g),
+    ]
+      .map((m) => JSON.parse(m[1]!.replace(/&quot;/g, '"')))
+      .flatMap((j) => (Array.isArray(j["@graph"]) ? j["@graph"] : [j]))
+      .find((n: { "@type": string }) => n["@type"] === "FAQPage") as {
+      mainEntity: { name: string; acceptedAnswer: { text: string } }[];
+    };
+    expect(bloc.mainEntity.map((q) => q.name)).toEqual(contenu.FAQ.map((x) => x.q));
+    expect(bloc.mainEntity.map((q) => q.acceptedAnswer.text)).toEqual(contenu.FAQ.map((x) => x.r));
+    const reponses = [
+      ...html.matchAll(/<p class="p27-rep" data-faq-a="[^"]*">([\s\S]*?)<\/p>/g),
+    ].map((m) => texteDe(m[1]!).replace(/\s+/g, " ").trim());
+    expect(reponses).toEqual(contenu.FAQ.map((x) => x.r));
+  });
+
+  it("JSON-LD : WebPage, Article, HowTo (4 étapes visibles, sans durée ni coût), FAQPage, BreadcrumbList", () => {
+    const html = rendu();
+    const brut = [
+      ...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g),
+    ]
+      .map((m) => m[1]!)
+      .join(" ");
+    for (const t of ["WebPage", "Article", "HowTo", "FAQPage", "BreadcrumbList"]) {
+      expect(brut, t).toContain(`"@type":"${t}"`);
+    }
+    expect(brut).not.toMatch(/totalTime|estimatedCost|"Organization"/);
+    const howTo = jsonLdMethodologie2027()[2] as { step: { name: string }[] };
+    expect(howTo.step.map((s) => s.name)).toEqual(contenu.TEMPS.map((t) => t.nom));
+    const t = texteDe(html);
+    for (const s of contenu.TEMPS) expect(t).toContain(s.nom);
+  });
+});
+
+describe("interrupteur et poids", () => {
+  it('page.tsx : deux blocs pageNouvelle("methodologie"…), import dynamique de _v2027, aucun import statique', () => {
+    const src = sansCommentaires(readFileSync(PAGE, "utf8"));
+    expect(src.match(/pageNouvelle\("methodologie"/g)).toHaveLength(2);
+    expect(src).toContain('await import("./_v2027/Corps")');
+    expect(src).toContain('await import("./_v2027/meta-2027")');
+    expect(src).not.toMatch(/^\s*import\s[^;]*?from\s*["'][^"']*_v2027/m);
+  });
+
+  it("aucune URL, aucun nom d'export de l'ancienne page n'est modifié : l'ancien code suit les blocs", () => {
+    const src = readFileSync(PAGE, "utf8");
+    expect(src).toContain("export default async function MethodologyPage");
+    expect(src).toContain('path: "/methodologie"');
+    expect(src).toContain("buildHowToJsonLd");
+  });
+});
