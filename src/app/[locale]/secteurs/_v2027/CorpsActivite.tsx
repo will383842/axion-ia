@@ -60,7 +60,7 @@ export function CorpsActivite2027({ secteur, activite }: { secteur: string; acti
               </p>
               <ActionsHeros
                 depuis={`secteur-${s.slug}-${a.slug}`}
-                lien={{ href: a.href, texte: `Voir ${a.nom}` }}
+                lien={{ href: a.href, texte: a.voir }}
               />
             </div>
             <figure className="sc-ph">
