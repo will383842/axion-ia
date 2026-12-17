@@ -96,7 +96,8 @@ export function AutofactureHonorairesPdf({ data }: { data: AutofactureData }): R
     <Document>
       <QualiopiPage
         docTitle={avoir ? `Avoir — ${mentions.titre}` : mentions.titre}
-        docNumber={`N° ${data.numero}`}
+        // Le cadre v2 imprime « <titre> N° <numéro> » : le numéro est passé SEUL (sinon « N° N° »).
+        docNumber={data.numero}
         identite={identite}
         eyebrow={
           avoir

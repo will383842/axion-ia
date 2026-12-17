@@ -138,15 +138,23 @@ describe("P2 autofacture : le texte du corps est celui de l'autofacture actuelle
       expect(compact(a).length).toBeGreaterThan(300);
       exigerTexteIdentique(a, n);
       // docTitle (Autofacturation / Avoir), docNumber, eyebrow, COPIE, SPÉCIMEN, motif.
-      expect(proprietesSansTypeNiEnfants(nouveau(data))).toEqual(
-        proprietesSansTypeNiEnfants(ancien(data)),
+      // Seul écart documenté : l'ancien cadre imprime docNumber tel quel (« N° X »), le cadre v2 préfixe
+      // lui-même « N° » ; la v2027 passe donc le numéro seul.
+      const sansPrefixe = (props: Record<string, unknown>[]) =>
+        props.map((p) => ({ ...p, docNumber: String(p["docNumber"]).replace(/^N° /, "") }));
+      expect(sansPrefixe(proprietesSansTypeNiEnfants(nouveau(data)))).toEqual(
+        sansPrefixe(proprietesSansTypeNiEnfants(ancien(data))),
       );
+      // Et le numéro n'apparaît qu'une fois dans le cadre rendu, sans « N° N° ».
+      const complet = collectPdfTextNormalized(nouveau(data));
+      expect(complet).not.toMatch(/N°\s*N°/);
+      expect(complet).toContain(`N° ${data.numero}`);
     });
   }
 
   it("titre, numéro, eyebrow, COPIE et SPÉCIMEN passent par les propriétés de page", () => {
     expect(proprietesSansTypeNiEnfants(nouveau(BASE))[0]).toMatchObject({
-      docNumber: `N° ${BASE.numero}`,
+      docNumber: BASE.numero,
       eyebrow: "Facture établie par mandat de facturation",
     });
     expect(
