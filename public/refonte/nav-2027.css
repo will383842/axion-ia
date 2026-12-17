@@ -1903,3 +1903,31 @@
 body:has(.portail-layout) footer.pd-pied {
   display: none !important;
 }
+
+/* Téléphone (≤ 767 px) : tout texte de l'en-tête, du tiroir et du pied à 16 px au moins (consigne téléphone du 17/12).
+   Les pastilles chiffrées (.nv-tabn, 12 px) sont des badges, pas du texte courant. */
+@media (max-width: 767px) {
+  .nv-m-cta,
+  .nv-m-menu,
+  .nv-ni,
+  .nv-feature .nv-k,
+  .nv-feature .nv-pills i,
+  .nv-plist span span,
+  .nv-panel-foot,
+  .nv-d-close,
+  .nv-d-vedette .nv-k,
+  .nv-d-vedette .nv-d,
+  .nv-d-vedette .nv-pl i,
+  .nv-d-sub small,
+  .nv-d-grid a,
+  .nv-d-foot p,
+  .pd-legal,
+  .pd-legal a,
+  .pd-legal .pd-lien-btn,
+  .pd-mentions,
+  .pd-mentions p,
+  .pd-copy,
+  .pd-appel-k {
+    font-size: 16px;
+  }
+}

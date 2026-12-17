@@ -52,6 +52,7 @@ export async function VuePourMesClientsV10({
   // Appelée comme une fonction : un composant asynchrone imbriqué ne se rend pas en HTML statique.
   const sectionCarte = carte ? await CarteDeVisite({ ctx, carte, q: recherche }) : null;
   const accordCache = carte && carte.contexteCarte.accordPage === "n" ? carte.accord : null;
+  const lienOutils = lienDocument(ctx, "/outils");
   const kit = kitReseaux && recherche === "" ? lienDocument(ctx, "/supports/kit-reseaux") : null;
 
   return (
@@ -70,6 +71,11 @@ export async function VuePourMesClientsV10({
         <a href="#bien-imprimer" className={LIEN_ANCRE}>
           {T.ancres.imprimer}
         </a>
+        {lienOutils ? (
+          <a href={lienOutils} data-lien-outils="" className={LIEN_ANCRE}>
+            {T.ancres.outils}
+          </a>
+        ) : null}
       </nav>
 
       {estConsole(ctx) ? null : (
