@@ -9,6 +9,7 @@
  */
 import Link from "next/link";
 
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { SimulatorFlow } from "@/components/roi/v2/SimulatorFlow";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
@@ -22,6 +23,7 @@ import { getVillesCitablesMaillage } from "@/content/villes/core";
 import { decodeAnswers, REPORT_QUERY_PARAM, ROI_QUERY_PARAM } from "@/lib/roi/encode";
 
 import {
+  A_AJOUTER_AUX_COUTS,
   APPEL_FINAL,
   CLE_PAGE,
   COUTS,
@@ -39,6 +41,7 @@ import {
   NON,
   POUR_ALLER_PLUS_LOIN,
   RAPPORT,
+  REGLES,
   type QuestionSimulateur,
 } from "./contenu-2027";
 import { jsonLdSimulateur2027 } from "./jsonld-2027";
@@ -208,6 +211,12 @@ export async function CorpsSimulateur2027({
             <span>sur l’année</span>
           </div>
         </div>
+        <ul className="sm-regles">
+          {REGLES.map((r) => (
+            <li key={r}>{r}</li>
+          ))}
+        </ul>
+        <p className="sm-appui">À ajouter aux coûts : {A_AJOUTER_AUX_COUTS.join(" ; ")}.</p>
         <p className="sm-liens">
           {POUR_ALLER_PLUS_LOIN.map((l) => (
             <Link key={l.href} href={`/fr${l.href}`} prefetch={false}>
@@ -309,6 +318,9 @@ export async function CorpsSimulateur2027({
           </ul>
         </details>
       </Section>
+
+      {/* Infographies reçues pour cette page (route déclarée côté Studio) : composant serveur existant */}
+      <InfographiesDeLaPage chemin="/fr/roi" locale="fr" />
 
       {/* 9. Dernier écran : un seul bouton principal */}
       <Section fond="mocha" id="appel-final" etiquette="t-final">

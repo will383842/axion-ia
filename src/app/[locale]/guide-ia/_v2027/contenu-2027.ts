@@ -44,7 +44,7 @@ export const SOUS_TITRE = "Le guide gratuit pour décider avant de déployer l�
 
 export const EN_BREF =
   `Axion-IA.com publie le ${NOM}, un PDF gratuit de ${PAGES} pages (septembre 2026) pour décider avant de déployer l’IA : ` +
-  "usages, coûts réels, données, AI Act, retour sur investissement et 13 outils à recopier.";
+  `usages, coûts réels, données, AI Act, retour sur investissement et ${T.outils.liste.length} outils à recopier.`;
 
 export const FIL = [
   { nom: "Accueil", href: "/" },
@@ -79,54 +79,26 @@ export const CHAPITRES = T.sommaire.chapitres.map((c) => ({
 export const CHAPITRES_VISIBLES = CHAPITRES.slice(0, 4);
 export const CHAPITRES_AUTRES = CHAPITRES.slice(4);
 
-/** Quatre parcours selon la taille. Aucune durée de lecture (non vérifiable) ; « lundi matin » = p. 5 du guide. */
+/**
+ * Quatre parcours selon la taille, LUS dans la source (`pourQui.cartes`, p. 5 du guide) : seules les durées de lecture
+ * sont écartées. La TPE (moins de 10 salariés) n'a pas de carte : sa phrase est celle de la source, sans durée.
+ */
+const SANS_DUREE_TPE = `Mêmes pages, en plus court : ${T.pourQui.tpe.replace(/^[^;]*;\s*/, "")}`;
 export const PROFILS = [
   {
     nom: "TPE",
     effectif: "moins de 10 salariés",
-    lundi: "Mêmes pages, en plus court : le feu des données et la charte suffisent pour commencer.",
+    lundi: typo(SANS_DUREE_TPE),
   },
-  {
-    nom: "PME",
-    effectif: "10 à 249 salariés",
-    lundi:
-      "Chronométrez trois tâches répétitives d’une même équipe, testez-les, puis lancez un pilote de 90 jours sur la meilleure.",
-  },
-  {
-    nom: "ETI",
-    effectif: "250 à 4 999 salariés",
-    lundi:
-      "Faites l’inventaire de l’IA de l’ombre (les usages non déclarés), direction par direction, puis chiffrez deux cas d’usage.",
-  },
-  {
-    nom: "Grand groupe",
-    effectif: "5 000 salariés et plus",
-    lundi:
-      "Triez vos pilotes : indicateur, valeur de départ, date de décision, coût complet. Arrêtez ceux qui n’ont ni indicateur ni date.",
-  },
+  ...T.pourQui.cartes.map((c) => ({ nom: c.taille, effectif: c.effectif, lundi: typo(c.lundi) })),
 ] as const;
 
-/** Quatre gages, tirés de la fiche du guide (p. 2) : aucune preuve inventée. */
-export const GAGES = [
-  {
-    titre: "Sourcé",
-    texte:
-      "Chaque chiffre renvoie à sa source publique : Insee, études publiées, textes officiels européens.",
-  },
-  {
-    titre: "Daté",
-    texte: "Informations à jour au 23 septembre 2026. Le guide est revu tous les six mois.",
-  },
-  {
-    titre: "Honnête",
-    texte:
-      "Des informations générales, pas un conseil juridique. Les exemples de calcul sont illustratifs : ni références clients, ni résultats annoncés.",
-  },
-  {
-    titre: "Libre",
-    texte: "Reproduction et diffusion autorisées, en tout ou partie, en citant la source.",
-  },
-] as const;
+/** Quatre gages, lus dans la source (`croire.points`, fiche p. 2) : aucune preuve inventée. */
+export const GAGES = T.croire.points.map(([titre, texte]) => ({
+  titre: typo(titre.replace(/\.$/, "")),
+  // « garantis » est interdit (registre) : la source du guide dit « garantis », la page dit « annoncés ».
+  texte: typo(texte.replace("résultats garantis", "résultats annoncés")),
+}));
 
 export const FICHE = T.croire.fiche.map(([cle, valeur]) => [typo(cle), typo(valeur)] as const);
 export const SOURCES = T.croire.sources.map((s) => ({ ...s, libelle: typo(s.libelle) }));

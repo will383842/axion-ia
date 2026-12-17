@@ -40,6 +40,7 @@ import {
   FIL,
   GAGES,
   H1,
+  OUTILS,
   OUTILS_AUTRES,
   OUTILS_VISIBLES,
   PAGES,
@@ -175,7 +176,11 @@ export function CorpsGuideIa2027() {
 
       {/* 3. Les 13 outils */}
       <Section fond="safran" id="outils" etiquette="t-ou">
-        <Titre niveau={2} id="t-ou" texte={{ avant: "13 outils à ", accent: "recopier" }} />
+        <Titre
+          niveau={2}
+          id="t-ou"
+          texte={{ avant: `${OUTILS.length} outils à `, accent: "recopier" }}
+        />
         <p className="gd-appui">Prêts à remplir, avec leur page.</p>
         <Outils liste={OUTILS_VISIBLES} />
         <details className="gd-plus">
@@ -266,7 +271,9 @@ export function CorpsGuideIa2027() {
           </div>
           <div>
             <Titre niveau={2} id="t-g2" texte={{ avant: "Recevoir le ", accent: "guide" }} />
-            <p className="gd-appui">{PAGES} pages, 13 outils. Envoyé par e-mail, gratuitement.</p>
+            <p className="gd-appui">
+              {PAGES} pages, {OUTILS.length} outils. Envoyé par e-mail, gratuitement.
+            </p>
             <Formulaire source="guide-ia-bas" nom={`${ANCRE_FORMULAIRE}-bas`} />
           </div>
         </div>

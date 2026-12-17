@@ -453,3 +453,10 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+
+.p27 .sm-regles {
+  margin: var(--s-3) 0 var(--s-1);
+  padding-left: 1.25rem;
+  font-size: 1rem;
+  line-height: 1.5;
+}

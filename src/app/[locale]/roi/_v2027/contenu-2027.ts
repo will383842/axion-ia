@@ -7,6 +7,7 @@
  * composant `SimulatorFlow` (conservé tel quel). Aucun prix, aucun délai chiffré, aucune durée promise.
  */
 import { PREMIER_CONTACT } from "@/content/offre";
+import { OUBLIS, REGLES_CALCUL } from "@/content/roi/calcul-complet";
 import { CAPACITY_GUARD_SHARE, ROI_MODEL_CONSTANTS } from "@/content/roi/model/types";
 import { AUTOMATABLE_TASKS } from "@/content/roi/model/tasks";
 import { dateRoute } from "@/lib/seo/fraicheur";
@@ -80,9 +81,13 @@ export const COUTS = [
   "La mise en place",
 ] as const;
 
+/** Mises en garde sur les euros : lues dans `calcul-complet.ts` (ancienne page), jamais retapées. */
+export const REGLES = REGLES_CALCUL;
+export const A_AJOUTER_AUX_COUTS = OUBLIS;
+
 export const POUR_ALLER_PLUS_LOIN = [
   { href: "/faq/roi-mesurer", libelle: "Comment mesurer le ROI d’un projet IA ?" },
-  { href: "/faq/cout-projet-ia-pme", libelle: "Combien coûte un projet IA pour une PME ?" },
+  { href: "/faq/cout-projet-ia-pme", libelle: "Combien coûte un projet IA ?" },
 ] as const;
 
 const TAUX_MAX = Math.round(Math.max(...AUTOMATABLE_TASKS.map((t) => t.automationRate)) * 100);

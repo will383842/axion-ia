@@ -20,6 +20,8 @@ import { CAPACITY_GUARD_SHARE, ROI_MODEL_CONSTANTS } from "@/content/roi/model/t
 
 // Action serveur et Turnstile tirent Prisma, Redis et un script tiers ; `next-intl` ne résout pas `next/navigation`
 // depuis son paquet en test (même contournement que `SimulatorFlow.spec.tsx`).
+// Composant serveur asynchrone (lit la base d'épingles) : hors sujet ici, rendu vide.
+vi.mock("@/components/epingles/InfographiesDeLaPage", () => ({ InfographiesDeLaPage: () => null }));
 vi.mock("@/features/roi-report/actions", () => ({
   submitRoiReportAction: vi.fn(async () => ({ ok: true })),
 }));
@@ -76,6 +78,10 @@ describe("source du texte (sans commentaires)", () => {
       expect(src, f).not.toMatch(/\b\d+\s?(?:min(?:utes?)?|mois)\b/i);
       expect(src, f).not.toMatch(/6[\s\u00a0\u202f]?000|exemple fictif/i);
     }
+  });
+
+  it("les infographies reçues de /fr/roi restent rendues (route déclarée côté Studio)", () => {
+    expect(sansCommentaires(lire("Corps.tsx"))).toContain('<InfographiesDeLaPage chemin="/fr/roi"');
   });
 
   it("aucun « use client » dans _v2027", () => {
