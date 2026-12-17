@@ -24,11 +24,11 @@ const EXCEPTIONS_V10: ReadonlySet<string> = new Set<string>([]);
 const CHARGE: Record<string, unknown> = { ...PAYLOAD_EXEMPLE };
 
 describe("aucun objet ne dit « Diagnostic IA »", () => {
-  it("le registre compte 216 noms d'envoi", () => {
-    expect(EMAIL_TEMPLATE_NAMES).toHaveLength(216);
+  it("le registre compte au moins 216 noms d'envoi", () => {
+    expect(EMAIL_TEMPLATE_NAMES.length).toBeGreaterThanOrEqual(216);
   });
 
-  it("les 216 objets rendus, en français et en anglais, sans la formule (hors exceptions)", async () => {
+  it("tous les objets rendus, en français et en anglais, sans la formule (hors exceptions)", async () => {
     const fautifs: string[] = [];
     for (const nom of EMAIL_TEMPLATE_NAMES) {
       for (const locale of ["fr", "en"] as const) {

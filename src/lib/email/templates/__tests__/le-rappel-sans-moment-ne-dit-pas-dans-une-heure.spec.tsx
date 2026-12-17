@@ -206,6 +206,7 @@ const AVANT: Record<string, { objet: string; sha: string }> = {
   },
 };
 
+// Lot EC : les 3 entrées fr|…|diagnostic ont été recalées (objet, surtitre ou titre sans « Diagnostic IA »).
 describe("rappel avec moment : identique à origin/main", () => {
   const DETAIL = {
     prenom: "Camille",
