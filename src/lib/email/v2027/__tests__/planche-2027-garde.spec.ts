@@ -1,0 +1,39 @@
+/**
+ * Garde statique de la planche des e-mails 2027 (lot E0) : page ADMIN, serveur, sans JavaScript client,
+ * `noindex`, et chaque rendu passe par le masquage des secrets puis les liens ouvrables.
+ */
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+
+const PAGE = path.resolve(
+  __dirname,
+  "../../../../app/[locale]/(admin)/[adminPrefix]/emails/planche-2027/page.tsx",
+);
+const source = readFileSync(PAGE, "utf8");
+
+describe("page « planche-2027 »", () => {
+  it("exige une session, est dynamique et non indexable", () => {
+    expect(source).toMatch(/await auth\(\)/);
+    expect(source).toMatch(/redirect\(`\/fr\/\$\{adminPrefix\}\/login`\)/);
+    expect(source).toMatch(/dynamic = "force-dynamic"/);
+    expect(source).toMatch(/robots: \{ index: false, follow: false \}/);
+  });
+  it("composant serveur : aucun JavaScript client", () => {
+    expect(source).not.toMatch(/^\s*["']use client["']/m);
+    expect(source).not.toMatch(/\buse(State|Effect|Ref|Transition)\b/);
+  });
+  it("chaque rendu est masqué puis rendu ouvrable, avec le châssis 2027 forcé", () => {
+    expect(source).toContain("masquerSecretsEmail");
+    expect(source).toContain("rendreLiensOuvrables");
+    expect(source).toContain("apercu2027: true");
+    expect(source.indexOf("masquerSecretsEmail(")).toBeLessThan(
+      source.indexOf("rendreLiensOuvrables("),
+    );
+  });
+  it("la liste vient de `EMAIL_TEMPLATE_NAMES` (jamais recopiée) et le cadre est isolé", () => {
+    expect(source).toContain("EMAIL_TEMPLATE_NAMES");
+    expect(source).toMatch(/sandbox="allow-popups allow-popups-to-escape-sandbox"/);
+    expect(source).not.toMatch(/allow-scripts|allow-same-origin/);
+  });
+});

@@ -1,0 +1,163 @@
+// Planche des e-mails 2027 — tous les gabarits d'un coup, rendus dans le châssis 2027 (lot E0).
+//
+// ## À quoi elle sert
+//
+// Williams décide famille par famille (D8). Pour décider, il lui faut VOIR les 216 e-mails dans la nouvelle
+// mise en page, côte à côte, sans en envoyer un seul. Cette page les rend tous avec le châssis 2027
+// (`apercu2027: true`) à partir du jeu de données fictif de l'aperçu des gabarits. Elle ne dépend PAS de
+// l'interrupteur : il reste éteint, un destinataire ne voit rien changer.
+//
+// ## Ce qu'elle garantit
+//
+// - ADMIN SEULEMENT : session exigée (même garde que l'aperçu d'un gabarit), `noindex`, `no-store` (dynamique).
+// - Données fictives (`.invalid`), et malgré cela chaque rendu passe par `masquerSecretsEmail` (aucun lien
+//   personnel lisible) puis `rendreLiensOuvrables` (aucun lien à jeton ne peut être consommé d'ici).
+// - COMPOSANT SERVEUR, ZÉRO JavaScript client : les vignettes sont des `iframe srcdoc` isolées
+//   (`sandbox`, CSP du lecteur d'e-mail), mises à l'échelle en CSS.
+// - La liste vient de `EMAIL_TEMPLATE_NAMES` : jamais recopiée. Filtre par famille = des ancres.
+//
+// FR uniquement (admin FR).
+
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import Link from "next/link";
+import { auth } from "@/auth";
+import { AdminPageShell, AdminPageHeader, AdminCard, AdminBadge } from "@/components/admin/ui";
+import { preparerSrcDoc } from "@/components/admin/ui/LecteurEmail";
+import { rendreLiensOuvrables } from "@/lib/email/apercu-lecteur";
+import { masquerSecretsEmail } from "@/lib/email/masquer-secrets";
+import { EMAIL_TEMPLATE_NAMES, renderEmailTemplate } from "@/lib/email/templates";
+import { famille2027 } from "@/lib/email/v2027/familles";
+import { FAMILLES_EMAIL_2027, type FamilleEmail2027 } from "@/lib/email/v2027/interrupteur";
+import { PAYLOAD_EXEMPLE } from "@/server/email/apercu/payloads-exemple";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Planche des e-mails 2027",
+  robots: { index: false, follow: false },
+};
+
+interface PageProps {
+  params: Promise<{ adminPrefix: string }>;
+  searchParams: Promise<{ famille?: string }>;
+}
+
+type Vignette =
+  | { nom: string; famille: FamilleEmail2027; objet: string; srcDoc: string }
+  | { nom: string; famille: FamilleEmail2027; erreur: string };
+
+function familleDemandee(brut: string | undefined): FamilleEmail2027 | null {
+  return FAMILLES_EMAIL_2027.find((f) => f === brut) ?? null;
+}
+
+async function rendre(nom: (typeof EMAIL_TEMPLATE_NAMES)[number]): Promise<Vignette> {
+  const famille = famille2027(nom) ?? "transactionnel";
+  try {
+    const r = await renderEmailTemplate(
+      nom,
+      "fr",
+      { ...PAYLOAD_EXEMPLE },
+      // Un destinataire fictif : le pied porte alors le lien d'opposition, comme à l'envoi (il sera masqué).
+      { destinataire: "camille.dupont@exemple.invalid", apercu2027: true },
+    );
+    const sur = masquerSecretsEmail({ subject: r.subject, html: r.html, text: "" });
+    return {
+      nom,
+      famille,
+      objet: sur.subject,
+      srcDoc: preparerSrcDoc(rendreLiensOuvrables(sur.html), { liensOuvrables: true }),
+    };
+  } catch (e) {
+    return { nom, famille, erreur: e instanceof Error ? e.message : String(e) };
+  }
+}
+
+export default async function PlancheEmails2027Page({
+  params,
+  searchParams,
+}: PageProps): Promise<React.ReactElement> {
+  const { adminPrefix } = await params;
+  const { famille: familleBrute } = await searchParams;
+  const session = await auth();
+  if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
+
+  const filtre = familleDemandee(familleBrute);
+  const noms = EMAIL_TEMPLATE_NAMES.filter((n) => filtre === null || famille2027(n) === filtre);
+  const vignettes = await Promise.all(noms.map(rendre));
+  const base = `/fr/${adminPrefix}/emails/planche-2027`;
+
+  return (
+    <AdminPageShell width="wide">
+      <AdminPageHeader
+        title="Planche des e-mails 2027"
+        description={`${vignettes.length} e-mail${vignettes.length > 1 ? "s" : ""} rendu${
+          vignettes.length > 1 ? "s" : ""
+        } dans le nouveau châssis, avec des données fictives. Rien n'est envoyé ; l'interrupteur reste éteint.`}
+        actions={
+          <Link
+            href={`/fr/${adminPrefix}/emails/gabarits`}
+            className="text-primary text-sm hover:underline"
+          >
+            ← Tous les gabarits
+          </Link>
+        }
+      />
+
+      <nav aria-label="Familles" className="mb-6 flex flex-wrap gap-2 text-sm">
+        <Link
+          href={base}
+          className="text-primary hover:underline"
+          aria-current={filtre === null ? "page" : undefined}
+        >
+          Toutes
+        </Link>
+        {FAMILLES_EMAIL_2027.map((f) => (
+          <Link
+            key={f}
+            href={`${base}?famille=${f}`}
+            className="text-primary hover:underline"
+            aria-current={filtre === f ? "page" : undefined}
+          >
+            {f}
+          </Link>
+        ))}
+      </nav>
+
+      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {vignettes.map((v) => (
+          <li key={v.nom}>
+            <AdminCard>
+              <div className="mb-2 flex flex-wrap items-center gap-2">
+                <Link
+                  href={`/fr/${adminPrefix}/emails/gabarits/${encodeURIComponent(v.nom)}`}
+                  className="text-primary text-sm font-medium break-all hover:underline"
+                >
+                  {v.nom}
+                </Link>
+                <AdminBadge tone="neutral">{v.famille}</AdminBadge>
+              </div>
+              {"erreur" in v ? (
+                <p className="text-destructive text-sm">Ne rend pas : {v.erreur}</p>
+              ) : (
+                <>
+                  <p className="text-fg-soft mb-2 text-xs">{v.objet}</p>
+                  <div className="relative h-[420px] w-full overflow-hidden rounded border border-black/10">
+                    <iframe
+                      title={`Aperçu 2027 de ${v.nom}`}
+                      loading="lazy"
+                      sandbox="allow-popups allow-popups-to-escape-sandbox"
+                      referrerPolicy="no-referrer"
+                      srcDoc={v.srcDoc}
+                      className="absolute top-0 left-0 h-[840px] w-[600px] origin-top-left scale-[0.5] border-0 bg-white"
+                    />
+                  </div>
+                </>
+              )}
+            </AdminCard>
+          </li>
+        ))}
+      </ul>
+    </AdminPageShell>
+  );
+}

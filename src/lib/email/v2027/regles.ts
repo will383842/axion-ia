@@ -1,0 +1,59 @@
+/**
+ * Règles de pied de page du châssis 2027 (lot E0) : qui reçoit quoi sous le message.
+ *
+ * Décisions reprises du plan (§ 4.5, § 4.6, § 5.1) :
+ *   - LinkedIn de la société SEUL (plus de Facebook ni de X) ;
+ *   - AUCUN lien « Ne plus recevoir » sur la facturation, les alertes internes et la sécurité (liens
+ *     d'accès, export RGPD, code de signature) ;
+ *   - hors ces cas, la règle actuelle tient (défaut du § 5.2, point 2) : lien d'opposition présent dès que le
+ *     rendu connaît le destinataire, jamais en famille A de l'ancien référentiel ;
+ *   - le lien d'opposition de la famille informative (08) est visible : c'est la seule où il est obligatoire.
+ *
+ * Module PUR.
+ */
+import type { FamilleEmail2027 } from "./interrupteur";
+
+/** Messages dont la sobriété est une fonction de sécurité : un lien, pas de réseau, pas d'opposition. */
+const MESSAGE_DE_SECURITE =
+  /(?:^|-)magic-link$|^gdpr-export-link$|^devis-code-signature$|^apporteur-lien-espace$/;
+
+export function estMessageDeSecurite(nom: string): boolean {
+  return MESSAGE_DE_SECURITE.test(nom);
+}
+
+/** Familles 2027 où le pied ne porte ni réseau ni lien d'opposition. */
+const FAMILLES_SANS_RESEAU_NI_OPPOSITION: ReadonlySet<FamilleEmail2027> = new Set([
+  "facturation",
+  "alertes",
+]);
+
+export interface EntreePied {
+  readonly nom: string;
+  readonly famille2027: FamilleEmail2027;
+  /** Famille de l'ancien référentiel (A à D), posée par le gabarit. */
+  readonly familleAncienne: "A" | "B" | "C" | "D";
+  /** Le régime de l'ancien référentiel autorise-t-il la rangée de réseaux ? */
+  readonly reseauxAutorises: boolean;
+  readonly sansReseauxSociaux: boolean;
+  readonly unsubscribeHref: string | undefined;
+  readonly oppositionHref: string | null;
+}
+
+export interface DecisionPied {
+  /** Le LinkedIn de la société apparaît-il ? */
+  readonly reseau: boolean;
+  /** Lien de fin de pied : désabonnement de liste, opposition à la prospection, ou rien. */
+  readonly lien: { readonly type: "desabonnement" | "opposition"; readonly href: string } | null;
+}
+
+export function decisionPied(e: EntreePied): DecisionPied {
+  const sobre =
+    FAMILLES_SANS_RESEAU_NI_OPPOSITION.has(e.famille2027) || estMessageDeSecurite(e.nom);
+  const reseau = !sobre && e.reseauxAutorises && !e.sansReseauxSociaux;
+  let lien: DecisionPied["lien"] = null;
+  if (!sobre && e.familleAncienne !== "A") {
+    if (e.unsubscribeHref) lien = { type: "desabonnement", href: e.unsubscribeHref };
+    else if (e.oppositionHref) lien = { type: "opposition", href: e.oppositionHref };
+  }
+  return { reseau, lien };
+}

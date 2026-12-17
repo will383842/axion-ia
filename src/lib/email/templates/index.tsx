@@ -6,6 +6,7 @@
 import { render } from "@react-email/render";
 import { avecDonneesRendu, type FamilleEmail } from "./_layout";
 import { habillageApporteur } from "../famille-apporteur";
+import { chassisAlternatifPour } from "../v2027/brancher";
 import { urlOpposition } from "@/server/email/opposition-jeton";
 import type { ReactElement } from "react";
 import type { EmailJobName } from "@/server/queue/types";
@@ -1184,7 +1185,7 @@ export async function renderEmailTemplate(
    * des familles B, C et D porte son lien d'opposition signé. Le worker le
    * fournit toujours ; les aperçus de la console et les tests peuvent l'omettre.
    */
-  contexte: { destinataire?: string | null } = {},
+  contexte: { destinataire?: string | null; apercu2027?: boolean } = {},
 ): Promise<RenderedEmail> {
   const tpl = TEMPLATES[name];
   const Component = tpl.component;
@@ -1217,7 +1218,10 @@ export async function renderEmailTemplate(
   // (statistiques publiques) — un entrelacement n'y change rien.
   const reviewStats = await getPublishedReviewStats();
   const element = <Component locale={locale} payload={payload} />;
-  const { html, text } = await avecDonneesRendu(donnees, async () => {
+  // Refonte 2027 (lot E0) : posé seulement si l'interrupteur de la famille ou l'aperçu l'allume.
+  const chassis = chassisAlternatifPour(name, contexte, { locale, payload, subject, donnees });
+  const donneesRendu = chassis ? { ...donnees, chassisAlternatif: chassis } : donnees;
+  const { html, text } = await avecDonneesRendu(donneesRendu, async () => {
     setReviewStats(reviewStats);
     const html = await render(element, { pretty: false });
     setReviewStats(reviewStats);
