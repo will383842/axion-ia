@@ -94,7 +94,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
     ],
     faq: [
       {
-        q: "Nos clients envoient leurs pièces dans tous les formats : l’IA peut-elle suivre ?",
+        q: "Vos clients envoient leurs pièces dans tous les formats : l’IA peut-elle suivre ?",
         r: "C’est ce que la Journée IA examine : quels formats se lisent déjà bien, lesquels demandent un contrôle, et par lesquels commencer.",
       },
       {
@@ -787,7 +787,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
       },
       {
         q: "Peut-on former des agents de plusieurs services ?",
-        r: "Oui, jusqu’à 15 personnes sont formées pendant la journée, y compris de services différents, sur leurs propres tâches.",
+        r: "Oui, la formation de l’après-midi accueille jusqu’à 15 personnes, y compris de services différents, sur leurs propres tâches.",
       },
     ],
     alt: "Grande salle de lecture voûtée d’une bibliothèque publique aux longues tables",
