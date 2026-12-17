@@ -20,6 +20,17 @@ import {
   controlerSurfacePublication,
   resumerViolations,
 } from "@/server/content-gen/quality/barrieres-publication";
+import {
+  CLE_FORCAGE_SOUS_SEUIL,
+  MOTIF_MAX_FORCAGE,
+  evaluerForcageSousSeuil,
+  resumeForcage,
+} from "@/server/content-gen/quality/forcage-sous-seuil";
+import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
+import {
+  compterPubliesAujourdhuiBrut,
+  lirePlafondSecuriteJour,
+} from "@/server/content-gen/porte-qualite-point-final-io";
 import { financementPublicAutoriseAujourdhui } from "@/server/content-gen/quality/doctrine-check";
 import { exigeRelectureHumaine } from "@/server/content-gen/quality/relecture-journee-ia";
 import { relectureExigeeParOrigine } from "@/server/content-gen/quality/relecture-obligatoire";
@@ -463,6 +474,180 @@ export async function approveReviewMalgreReserves(
     signalerUneFois(e, {
       tags: { area: "content-gen", action: "approveReviewMalgreReserves" },
     });
+    throw e;
+  }
+}
+
+/**
+ * « Publier malgré le score » (décision de Will, 2026-12-17). Réservé au super_admin, UN article à la
+ * fois (aucune version en masse), avec un motif écrit (20 caractères au moins) et une confirmation.
+ * Seulement si la note qualité est sous le seuil minimum de la boucle. Refus absolus (B01 doctrine,
+ * B03 faits canoniques et prix, B14 auteur et dates, B15 texte caché, interdits de publication,
+ * vérification des faits non réussie) et plafond du jour : voir `forcage-sous-seuil.ts`. Même file de
+ * publication que l'approbation ordinaire : le worker rejoue TOUTES les gardes. La trace (qui, quand,
+ * note, motif) est dans le journal d'activité ET dans la sortie du job (JSON existant, aucune migration).
+ */
+export async function approveReviewMalgreScore(
+  id: string,
+  motif: string,
+  confirme: boolean,
+): Promise<void> {
+  const session = await requireAdmin();
+  if (session.role !== "super_admin") throw new Error("forbidden : réservé au super_admin");
+  ReviewIdSchema.parse(id);
+  if (typeof motif !== "string" || motif.length > MOTIF_MAX_FORCAGE * 2) {
+    throw new Error("motif invalide");
+  }
+  try {
+    if (!process.env.REDIS_URL) {
+      throw new Error(
+        "File de publication injoignable (REDIS_URL absent) : rien n'est approuvé, la fiche resterait approuvée sans publication.",
+      );
+    }
+    const review = await prisma.reviewQueue.findUnique({
+      where: { id },
+      select: { id: true, status: true, job: { select: { id: true } } },
+    });
+    if (!review) throw new Error("review_not_found");
+    if (review.status !== "pending") throw new ReviewAlreadyTransitionedError(review.status);
+
+    // Lectures hors transaction (réglages, dernier verdict de la porte, plafond du jour). Illisible = refus.
+    const reglage = await readContentGenConfigDirect<{ minScoreThreshold?: unknown }>(
+      "quality_loop",
+      {},
+    );
+    const seuilMin = typeof reglage.minScoreThreshold === "number" ? reglage.minScoreThreshold : 75;
+    const verdict = await prisma.contentQualityVerdict.findFirst({
+      where: { jobId: review.job.id },
+      orderBy: { createdAt: "desc" },
+      select: { criteres: true },
+    });
+    let plafond: { plafond: number; publies: number } | null = null;
+    try {
+      plafond = {
+        plafond: await lirePlafondSecuriteJour(),
+        publies: await compterPubliesAujourdhuiBrut(),
+      };
+    } catch {
+      plafond = null;
+    }
+    const maintenant = new Date();
+    const issue = await prisma.$transaction(async (tx) => {
+      const frais = await tx.contentGenJob.findUnique({
+        where: { id: review.job.id },
+        select: {
+          contentType: true,
+          outputJsonRaw: true,
+          qualityScore: true,
+          doctrineCheckPassed: true,
+        },
+      });
+      const sortie = frais?.outputJsonRaw;
+      const contentType = frais?.contentType ?? "";
+      const fautes =
+        sortie && typeof sortie === "object"
+          ? controlerSurfacePublication(sortie as Record<string, unknown>, {
+              actualite: contentType === "blog_from_rss",
+              financementPublicAutorise: financementPublicAutoriseAujourdhui(),
+            })
+          : [];
+      const d = evaluerForcageSousSeuil({
+        role: session.role,
+        userId: session.userId,
+        email: session.email,
+        motif,
+        confirme: confirme === true,
+        maintenant,
+        contentType,
+        score: frais?.qualityScore ?? null,
+        seuilMin,
+        sortie,
+        doctrineCheckPassed: frais?.doctrineCheckPassed ?? null,
+        fautesSurface: sortie && typeof sortie === "object" ? fautes.length : 1,
+        criteresPorte: verdict ? verdict.criteres : null,
+        plafond,
+      });
+      if (!d.ok) throw new Error(d.raison);
+      const res = await tx.reviewQueue.updateMany({
+        where: { id, status: "pending" },
+        data: {
+          status: "approved",
+          reviewedBy: session.userId,
+          reviewNotes: resumeForcage(d.forcage).slice(0, 5000),
+          reviewedAt: maintenant,
+        },
+      });
+      if (res.count === 0) return null;
+      await tx.contentGenJob.update({
+        where: { id: review.job.id },
+        data: { outputJsonRaw: d.sortie as never },
+      });
+      return d.forcage;
+    });
+    if (!issue) throw new ReviewAlreadyTransitionedError(await readReviewStatus(id));
+    const forcage = issue;
+    try {
+      await enqueuePublish(id, true);
+    } catch (e) {
+      await annulerEtSignaler(e, {
+        id,
+        userId: session.userId,
+        reviewedAt: maintenant,
+        action: "approveReviewMalgreScore.enqueue",
+        // Fiche revenue en attente : la marque ne doit pas survivre (elle ne vaut pas autorisation,
+        // mais elle ne doit pas dire « forcé » d'un article qui ne l'est pas).
+        apresCompensation: async () => {
+          await prisma.$transaction(async (tx) => {
+            const frais = await tx.contentGenJob.findUnique({
+              where: { id: review.job.id },
+              select: { outputJsonRaw: true },
+            });
+            const o = frais?.outputJsonRaw;
+            if (!o || typeof o !== "object" || Array.isArray(o)) return;
+            const { [CLE_FORCAGE_SOUS_SEUIL]: marque, ...reste } = o as Record<string, unknown>;
+            const m = marque as { par?: unknown; le?: unknown } | undefined;
+            if (m?.par !== forcage.par || m?.le !== forcage.le) return;
+            await tx.contentGenJob.update({
+              where: { id: review.job.id },
+              data: { outputJsonRaw: reste as never },
+            });
+          });
+          await logActivity({
+            session,
+            action: "content-gen.review.approve-malgre-score.annule",
+            targetType: "ReviewQueue",
+            targetId: UUID_JOURNAL.test(id) ? id : null,
+            changes: {
+              reviewId: id,
+              jobId: review.job.id,
+              raison: ERREUR_PUBLICATION_NON_ENFILEE,
+              userId: session.userId,
+              le: new Date().toISOString(),
+            },
+          });
+        },
+      });
+    }
+    await logActivity({
+      session,
+      action: "content-gen.review.approve-malgre-score",
+      targetType: "ReviewQueue",
+      targetId: UUID_JOURNAL.test(id) ? id : null,
+      changes: {
+        transition: "pending→approved",
+        reviewId: id,
+        jobId: review.job.id,
+        score: forcage.score,
+        seuilMin: forcage.seuilMin,
+        motif: forcage.motif,
+        userId: session.userId,
+        email: session.email,
+        le: maintenant.toISOString(),
+      },
+    });
+    revalidatePath(adminBase());
+  } catch (e) {
+    signalerUneFois(e, { tags: { area: "content-gen", action: "approveReviewMalgreScore" } });
     throw e;
   }
 }

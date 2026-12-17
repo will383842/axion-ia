@@ -12,11 +12,13 @@ import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/u
 import {
   approveReview,
   approveReviewMalgreReserves,
+  approveReviewMalgreScore,
   promoteToTier1,
   rejectReview,
   requestEdits,
 } from "@/server/actions/content-gen/review";
 import { analyserReserves } from "@/server/content-gen/fact-check/derogation-reserves";
+import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
 import { createPreviewToken } from "@/server/content-gen/shared/preview-token";
 import {
   REVIEW_STATUS_LABELS_FR,
@@ -100,6 +102,29 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
     (session?.user as { role?: string } | undefined)?.role === "super_admin"
       ? analyserReserves(review.job.outputJsonRaw)
       : null;
+  async function approveDespiteScore(formData: FormData) {
+    "use server";
+    // Le serveur revérifie tout (rôle, motif, note, refus absolus, plafond) : la case n'est qu'une confirmation.
+    await approveReviewMalgreScore(
+      id,
+      String(formData.get("motif") ?? ""),
+      formData.get("confirme") === "oui",
+    );
+  }
+  const estSuperAdmin = (session?.user as { role?: string } | undefined)?.role === "super_admin";
+  let seuilMin = 75;
+  if (estSuperAdmin && review.status === "pending" && review.job.qualityScore !== null) {
+    const reglage = await readContentGenConfigDirect<{ minScoreThreshold?: unknown }>(
+      "quality_loop",
+      {},
+    ).catch(() => ({}) as { minScoreThreshold?: unknown });
+    if (typeof reglage.minScoreThreshold === "number") seuilMin = reglage.minScoreThreshold;
+  }
+  const sousSeuil =
+    estSuperAdmin &&
+    review.status === "pending" &&
+    review.job.qualityScore !== null &&
+    review.job.qualityScore < seuilMin;
   async function reject(formData: FormData) {
     "use server";
     await rejectReview(id, String(formData.get("notes") ?? ""));
@@ -308,6 +333,48 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
             </label>
             <SubmitButton className="admin-button-ghost" pendingLabel="Envoi…">
               Publier malgré les réserves
+            </SubmitButton>
+          </form>
+        ) : null}
+
+        {sousSeuil ? (
+          <form
+            action={approveDespiteScore}
+            className="mb-[var(--space-admin-6)]"
+            aria-labelledby="score-titre"
+          >
+            <h3 id="score-titre" className="admin-h2">
+              Publier malgré le score
+            </h3>
+            <p className="admin-meta-block">
+              La note qualité de cet article est <strong>{review.job.qualityScore}</strong>/100,
+              sous le seuil minimum de la boucle (<strong>{seuilMin}</strong>). Un article à la
+              fois, jamais en masse. Refus sans exception : doctrine et interdits, faits canoniques
+              et prix, auteur et dates, texte caché, vérification des faits non réussie.
+            </p>
+            <div className="admin-field">
+              <label htmlFor="score-motif" className="admin-label">
+                Motif (obligatoire, 20 caractères au moins) : il sera enregistré avec votre nom, la
+                date et la note
+              </label>
+              <textarea
+                id="score-motif"
+                name="motif"
+                rows={3}
+                minLength={20}
+                maxLength={1000}
+                required
+                className="admin-input"
+              />
+            </div>
+            <label className="admin-label" htmlFor="score-confirme">
+              <input id="score-confirme" type="checkbox" name="confirme" value="oui" required /> Je
+              confirme : cet article sera publié sous ma responsabilité malgré sa note. Les autres
+              contrôles (coupe-circuit, fenêtre horaire, plafond du jour, porte qualité)
+              s&apos;appliquent encore.
+            </label>
+            <SubmitButton className="admin-button-ghost" pendingLabel="Envoi…">
+              Publier malgré le score
             </SubmitButton>
           </form>
         ) : null}
