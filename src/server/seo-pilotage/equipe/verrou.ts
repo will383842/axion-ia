@@ -148,11 +148,11 @@ async function poser(config: Config, e: Pose, maintenant: Date): Promise<Resulta
     const reprenable =
       actuel.etat === "echoue" || (actuel.etat === "fini" && e.repriseSiFini === true) || expire;
     if (!reprenable) return refus(libelle, actuel);
-    // Reprise (échec, bail expiré) : une seule reprise gagne (compare-and-swap). La valeur est
-    // marquée « reprise » : l'ancien détenteur ne conclut plus sur le verrou du nouveau.
+    // Reprise (échec, bail expiré) : une seule reprise gagne (compare-and-swap). Seule une reprise par
+    // EXPIRATION marque la valeur « reprise » (une reprise après échec reste concluable sans run_id) : l'ancien détenteur ne conclut plus sur le verrou du nouveau.
     const r = await config.updateMany({
       where: { key, updatedAt: ligne.updatedAt },
-      data: { value: { ...valeur, repris: true } as never },
+      data: { value: { ...valeur, ...(expire ? { repris: true } : {}) } as never },
     });
     if (r.count === 1) return { ok: true, etat: "pris" };
     const apres = lire((await config.findUnique({ where: { key } }))?.value);
@@ -258,7 +258,14 @@ export async function poserVerrouPassage(
     if (dejaFini?.etat === "fini") return refus(libelle, dejaFini);
     const b = await poser(config, bail, maintenant);
     if (!b.ok) return b;
-    const d = await poser(config, date, maintenant);
+    let d: ResultatVerrou;
+    try {
+      d = await poser(config, date, maintenant);
+    } catch (err) {
+      // Exception après la prise du bail : on le rend avant de relancer.
+      await poser(config, { ...bail, etat: "echoue" }, maintenant).catch(() => undefined);
+      throw err;
+    }
     if (!d.ok) await poser(config, { ...bail, etat: "echoue" }, maintenant);
     return d;
   }

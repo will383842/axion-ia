@@ -272,6 +272,57 @@ describe("ancienne forme {semaine}", () => {
   });
 });
 
+describe("reprise après échec ou par la routine : conclusion sans run_id", () => {
+  const prise = (extra: object = {}) => ({
+    semaine: "2026-S51",
+    mode: "secours" as const,
+    etat: "pris" as const,
+    ...extra,
+  });
+  const fin = { semaine: "2026-S51", mode: "secours" as const, etat: "fini" as const };
+
+  it("échoue, reprise avec run_id, puis fini sans run_id accepté", async () => {
+    const c = fauxConfig();
+    await poserVerrou(c as never, prise({ detenteur: "1" }), T0);
+    await poserVerrou(c as never, { ...fin, etat: "echoue", detenteur: "1" }, plus(H));
+    expect((await poserVerrou(c as never, prise({ detenteur: "2" }), plus(2 * H))).ok).toBe(true);
+    expect((await poserVerrou(c as never, fin, plus(2 * H))).ok).toBe(true);
+  });
+
+  it("reprise par la routine sans run_id : conclusion sans run_id acceptée", async () => {
+    const c = fauxConfig();
+    const routine = { semaine: "2026-S51", mode: "routine" as const };
+    await poserVerrou(c as never, { ...routine, etat: "pris" }, T0);
+    await poserVerrou(c as never, { ...routine, etat: "echoue" }, plus(H));
+    expect((await poserVerrou(c as never, { ...routine, etat: "pris" }, plus(2 * H))).ok).toBe(
+      true,
+    );
+    expect((await poserVerrou(c as never, { ...routine, etat: "fini" }, plus(2 * H))).ok).toBe(
+      true,
+    );
+  });
+
+  it("parcours du workflow : prise avec run_id, conclusion sans run_id", async () => {
+    const c = fauxConfig();
+    expect((await poserVerrou(c as never, prise({ detenteur: "42" }), T0)).ok).toBe(true);
+    expect((await poserVerrou(c as never, fin, plus(H))).ok).toBe(true);
+    const ligne = c.lignes.get("seo_equipe_passage:2026-S51");
+    expect((ligne?.value as { etat: string }).etat).toBe("fini");
+  });
+
+  it("forme passage : exception à la prise de la date ⇒ bail rendu", async () => {
+    const c = fauxConfig();
+    const create = c.create;
+    c.create = async (a: { data: { key: string; value: unknown } }) => {
+      if (a.data.key === cleVerrouPassage("hebdo", "2026-12-16")) throw new Error("base HS");
+      return create(a);
+    };
+    await expect(poserVerrouPassage(c as never, passage("pris"), T0)).rejects.toThrow("base HS");
+    const bail = c.lignes.get(cleBailType("hebdo"));
+    expect((bail?.value as { etat: string }).etat).toBe("echoue");
+  });
+});
+
 describe("route /verrou", () => {
   const req = (corps: unknown) =>
     new Request("https://x.test/api/admin/seo-equipe/verrou", {
