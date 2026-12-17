@@ -1,6 +1,7 @@
 /**
  * Corps de la maintenance v2027 : SERVEUR, sans JavaScript client (le bouton « Réessayer » est un lien vers l'accueil
- * (le site y répond dès la fin de l'intervention ; la maquette utilisait `location.reload()`)). Aucune durée promise. Le statut (503) reste celui de l'ancienne page.
+ * (le site y répond dès la fin de l'intervention ; la maquette utilisait `location.reload()`)). Aucune durée promise. Statut inchangé (page statique, comme l'ancienne ;
+ * le 503 avec `Retry-After` reste à poser à la bascule).
  */
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
