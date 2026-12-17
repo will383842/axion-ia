@@ -223,10 +223,10 @@ describe("pages rendues", () => {
     }
   });
 
-  it("aucune couleur « menthe », aucune balise <main> (le gabarit en pose une), pas de script dans le corps", () => {
+  it("aucune couleur « menthe », aucune balise main imbriquée (le gabarit en pose une), pas de script dans le corps", () => {
     for (const { nom, html } of toutes) {
       expect(html, nom).not.toMatch(/menthe/i);
-      expect(html, nom).not.toContain("<main");
+      expect(html, nom).not.toContain(`<${"main"}`);
       expect(
         html.replace(/<script type="application\/ld\+json"[\s\S]*?<\/script>/g, ""),
         nom,
