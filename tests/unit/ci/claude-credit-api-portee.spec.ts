@@ -85,7 +85,9 @@ describe("Claude (crédit API) — portée de l'agent (P-autonomie-12)", () => {
 
     it("refuse main, les noms hors consigne et chaque chemin interdit", () => {
       expect(pousser).toMatch(/\[ "\$b" = "main" \] && continue/);
-      expect(pousser).toMatch(/grep -Fq -- "\$b" <<<"\$consigne"/);
+      // Nom cité mot pour mot, jamais une sous-chaîne (« seo/x-1 » ne vaut pas « seo/x-12 »).
+      expect(pousser).toMatch(/grep -Fxq -- "\$b" <<<"\$jetons"/);
+      expect(pousser).not.toMatch(/grep -Fq -- "\$b" <<<"\$consigne"/);
       for (const chemin of [".github/", ".claude/", "prisma/migrations/", ".secrets/", ".env"]) {
         expect(pousser, chemin).toContain(chemin);
       }
@@ -105,6 +107,54 @@ describe("Claude (crédit API) — portée de l'agent (P-autonomie-12)", () => {
     it("ne pousse que les commits du robot de CE run", () => {
       expect(pousser).toMatch(/"\$ce" = "\$robot_email"/);
       expect(pousser).toMatch(/"\$\{ct:-0\}" -ge "\$debut"/);
+    });
+  });
+
+  describe("isolation de l'agent (relecture G : sudo, docker, mémoire du runner)", () => {
+    const isoler = etape("Isoler l'agent");
+
+    it("tourne avant le premier lancement de l'agent", () => {
+      const noms = etapes().map((e) => e.split("\n")[0]);
+      const i = (n: string) => noms.findIndex((x) => x.includes(n));
+      expect(i("Isoler l'agent")).toBeGreaterThan(-1);
+      expect(i("Isoler l'agent")).toBeLessThan(i("Claude (premier compte)"));
+      expect(isoler).not.toMatch(/if: always\(\)/);
+    });
+
+    it("crée un utilisateur sans autre groupe, sans cron, hors du HOME du runner, HOME fermé", () => {
+      expect(isoler).toMatch(/useradd .*agent-claude/);
+      expect(isoler).toMatch(/\[ "\$\(id -nG agent-claude\)" = "agent-claude" \]/);
+      expect(isoler).toMatch(/cron\.deny/);
+      expect(isoler).toMatch(/sudo mv "\$GITHUB_WORKSPACE" \/srv\/agent\/depot/);
+      expect(isoler).toMatch(/chmod 700 "\$HOME"/);
+      for (const preuve of ["sudo -n true", "GITHUB_EVENT_PATH", "docker.sock", "diagnostic.sh"]) {
+        expect(isoler, preuve).toContain(preuve);
+      }
+    });
+
+    it("chaque lancement passe par sudo -u agent-claude, avec la seule clé Anthropic préservée", () => {
+      for (const e of lancentClaude()) {
+        expect(e).toMatch(
+          /sudo -u agent-claude -H --preserve-env=ANTHROPIC_API_KEY,CLAUDE_CODE_SUBPROCESS_ENV_SCRUB \\\n\s+env PATH=/,
+        );
+        expect(e).toMatch(/arreter_agent \|\|/);
+      }
+    });
+
+    it("tous les processus de l'agent sont tués avant la poussée, qui lit un paquet git", () => {
+      const pousser = etape("Pousser les branches commitées");
+      expect(pousser.indexOf("arreter_agent")).toBeLessThan(pousser.indexOf('GH_TOKEN"'));
+      expect(pousser).toMatch(/bundle create .* --branches "\^\$GITHUB_SHA"/);
+      expect(pousser).not.toMatch(/git fetch[^\n]*GITHUB_WORKSPACE/);
+      expect(YAML).toMatch(/kill -s KILL -- -1/);
+    });
+
+    it("aucun cache pnpm (le magasin est modifiable par l'agent)", () => {
+      expect(YAML).not.toMatch(/^\s*cache:\s*pnpm/m);
+    });
+
+    it("le Verdict ne lance pas git dans le dépôt de l'agent", () => {
+      expect(etape("Verdict")).toMatch(/git init -q "\$verif"; cd "\$verif"/);
     });
   });
 
