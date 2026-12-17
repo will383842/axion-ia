@@ -81,7 +81,7 @@ export function AppelFinal2027({ titre, depuis }: { titre: TexteAccent; depuis: 
       <div className="gr-act">
         <BoutonAppel depuis={depuis} micro />
         <Link className="gr-lien" href="/fr/contact" prefetch={false}>
-          Vous préférez écrire ? Nous écrire
+          Une question ? Nous écrire
         </Link>
       </div>
     </Section>

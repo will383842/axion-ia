@@ -148,7 +148,7 @@ export default async function GlossaryPage({ params }: Props) {
           </nav>
           <div className="mt-7 flex flex-wrap items-center gap-4">
             <Cta href="/journee-ia" size="lg">
-              Découvrir La Journée IA
+              Voir la Journée IA
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Cta>
             <Cta href="/guide-ia" variant="outline" size="lg">
