@@ -7,7 +7,7 @@ import type { VueEmail } from "./changement-email-lecture";
 import { TEXTES_EMAIL as T, texteDuCode } from "./textes-email";
 
 const champ =
-  "border-border-strong bg-paper focus:border-terracotta mt-1 block min-h-[52px] w-full rounded-xl border px-3.5 text-[17px]";
+  "border-border-strong bg-paper focus:border-terracotta mt-1 block min-h-[52px] w-full rounded-xl border px-3.5 text-[18px]";
 const bouton =
   "bg-terracotta hover:bg-terracotta-deep inline-flex min-h-[56px] w-full items-center justify-center rounded-2xl px-6 text-[18px] font-bold text-white";
 
@@ -31,9 +31,9 @@ export function MonAdresseEmail({
       <h2 id="email-titre" className="font-display text-[24px]">
         {vue.enAttente ? T.attenteTitre : T.titre}
       </h2>
-      <p className="mt-2 text-[17px]">{T.actuelle(vue.adresseMasquee)}</p>
+      <p className="mt-2 text-[18px]">{T.actuelle(vue.adresseMasquee)}</p>
       {message ? (
-        <p role="status" className="mt-3 text-[17px] font-semibold">
+        <p role="status" className="mt-3 text-[18px] font-semibold">
           {message}
         </p>
       ) : null}
@@ -41,17 +41,17 @@ export function MonAdresseEmail({
         <>
           {/* Console : une demande en attente reste visible (texte seul, aucun bouton). */}
           {vue.enAttente ? (
-            <p className="mt-3 text-[17px]">
+            <p className="mt-3 text-[18px]">
               {T.attenteLigne(vue.enAttente.nouveauMasque, vue.enAttente.jusqua)}
             </p>
           ) : null}
-          <p className="mt-3 text-[17px] font-bold">
+          <p className="mt-3 text-[18px] font-bold">
             <LienInerte texte={T.consoleEtat} />
           </p>
         </>
       ) : vue.enAttente ? (
         <>
-          <p className="mt-3 text-[17px]">
+          <p className="mt-3 text-[18px]">
             {T.attenteLigne(vue.enAttente.nouveauMasque, vue.enAttente.jusqua)}
           </p>
           <form action={annulerChangementEmailAction} className="mt-4">
@@ -67,7 +67,7 @@ export function MonAdresseEmail({
         <form action={demanderChangementEmailAction} className="mt-4">
           <input type="hidden" name="id" value={id} />
           <input type="hidden" name="jeton" value={jeton} />
-          <label className="block text-[17px] font-semibold">
+          <label className="block text-[18px] font-semibold">
             {T.champ}
             <input
               type="email"

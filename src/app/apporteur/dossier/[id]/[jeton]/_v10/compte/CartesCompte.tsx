@@ -40,17 +40,6 @@ export function CarteCompte({
   );
 }
 
-/** Carte « bientôt » : un titre, une phrase, aucune action. */
-export function CarteBientot({ titre, phrase }: { titre: string; phrase: string }) {
-  return (
-    <CarteCompte icone="activite" titre={titre} phrase={phrase}>
-      <p className="bg-sand text-fg-soft w-fit rounded-full px-4 py-1 text-[18px] font-semibold">
-        {T.bientot}
-      </p>
-    </CarteCompte>
-  );
-}
-
 /** « Couper les animations » : préférence locale, non mémorisée (la case se décoche au rechargement). */
 export function CarteAffichage() {
   return (

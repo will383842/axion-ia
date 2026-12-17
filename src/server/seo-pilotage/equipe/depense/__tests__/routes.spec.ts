@@ -23,7 +23,7 @@ const reserver = (extra: Record<string, unknown> = {}) => ({
   semaine: "2026-S50",
   mode: "secours",
   compte: "A",
-  demande_usd: 30,
+  demande_usd: 18,
   cle_idem: "123-1-A",
   run_id: "123",
   ...extra,
@@ -37,7 +37,7 @@ const deps = (f = fauxPrisma()) => ({
     grille,
     maintenant: new Date("2026-12-09T10:00:00Z"),
     // Plafonds de TEST injectés (les vrais sont des variables d'environnement, hors dépôt).
-    plafonds: { passage: 30, jour: 30, semaine: 35, mois: 80 },
+    plafonds: { passage: 18, jour: 18, semaine: 22, mois: 47 },
   },
 });
 
@@ -61,7 +61,7 @@ describe("POST /depense — accès", () => {
       reserver({ mode: "x" }),
       reserver({ semaine: "2026-50" }),
       reserver({ cle_idem: "" }),
-      reserver({ demande_usd: "30" }),
+      reserver({ demande_usd: "18" }),
     ]) {
       expect((await traiterDepense(req(c), d)).status).toBe(400);
     }
@@ -82,16 +82,16 @@ describe("réservation", () => {
     expect(await r.json()).toMatchObject({ ok: false, refus: "plafonds_absents" });
     expect(f.lignes).toHaveLength(0);
   });
-  it("accorde 30 $ au premier compte, crée UNE ligne au montant maximal", async () => {
+  it("accorde 18 $ au premier compte, crée UNE ligne au montant maximal", async () => {
     const { d, f } = deps();
     const r = await traiterDepense(req(reserver()), d);
     expect(r.status).toBe(200);
     const j = await r.json();
-    expect(j).toMatchObject({ ok: true, accorde_usd: 30, rejoue: false });
+    expect(j).toMatchObject({ ok: true, accorde_usd: 18, rejoue: false });
     // L7 : budget du CLI = accordé − marge d'un tour, calculé côté serveur.
-    expect(j.budget_cli_usd).toBe(30 - MARGE_TOUR_USD);
+    expect(j.budget_cli_usd).toBe(18 - MARGE_TOUR_USD);
     expect(f.lignes).toHaveLength(1);
-    expect(f.lignes[0]).toMatchObject({ etat: "reservee", reserveUsd: 30, compte: "A" });
+    expect(f.lignes[0]).toMatchObject({ etat: "reservee", reserveUsd: 18, compte: "A" });
   });
   it("rejouée (même cle_idem) ⇒ même id, même accordé, UNE ligne", async () => {
     const { d, f } = deps();
@@ -122,11 +122,11 @@ describe("réservation", () => {
     }
     expect(f.lignes).toHaveLength(1);
   });
-  it("le compte B du même passage ne dépasse jamais 30 $ au total (plafond du passage)", async () => {
+  it("le compte B du même passage ne dépasse jamais 18 $ au total (plafond du passage)", async () => {
     const { d, f } = deps();
-    await traiterDepense(req(reserver({ demande_usd: 28 })), d);
+    await traiterDepense(req(reserver({ demande_usd: 16 })), d);
     f.lignes[0]!.etat = "soldee";
-    f.lignes[0]!.coutUsd = 28;
+    f.lignes[0]!.coutUsd = 16;
     const r = await traiterDepense(req(reserver({ compte: "B", cle_idem: "123-1-B" })), d);
     expect(r.status).toBe(409);
     expect(await r.json()).toMatchObject({ ok: false, refus: "plafond_passage" });
@@ -134,18 +134,18 @@ describe("réservation", () => {
   });
   it("une réservation non soldée compte au maximum : la suivante est ramenée au reste", async () => {
     const { d } = deps();
-    await traiterDepense(req(reserver({ demande_usd: 20, run_id: "1" })), d);
+    await traiterDepense(req(reserver({ demande_usd: 10, run_id: "1" })), d);
     const r = await traiterDepense(
-      req(reserver({ demande_usd: 30, cle_idem: "2-1-A", run_id: "2", mode: "essai" })),
+      req(reserver({ demande_usd: 18, cle_idem: "2-1-A", run_id: "2", mode: "essai" })),
       d,
     );
-    // jour : 30 − 20 = 10 ⇒ accordé 10
-    expect((await r.json()).accorde_usd).toBe(10);
+    // jour : 18 − 10 = 8 ⇒ accordé 8
+    expect((await r.json()).accorde_usd).toBe(8);
   });
   it("refus ⇒ aucune ligne créée", async () => {
     const { d, f } = deps();
-    await traiterDepense(req(reserver({ demande_usd: 30 })), d);
-    f.lignes[0]!.coutUsd = 30;
+    await traiterDepense(req(reserver({ demande_usd: 18 })), d);
+    f.lignes[0]!.coutUsd = 18;
     const r = await traiterDepense(
       req(reserver({ cle_idem: "9-1-A", mode: "essai", run_id: "9" })),
       d,
@@ -155,7 +155,7 @@ describe("réservation", () => {
   });
   it("compte forfait : réservation à 0 $, hors plafonds, jamais refusée", async () => {
     const { d, f } = deps();
-    await traiterDepense(req(reserver({ demande_usd: 30 })), d); // jour plein
+    await traiterDepense(req(reserver({ demande_usd: 18 })), d); // jour plein
     const r = await traiterDepense(
       req(
         reserver({ compte: "forfait", mode: "routine", demande_usd: 0, cle_idem: "7-1-forfait" }),
@@ -189,9 +189,9 @@ describe("durcissement A9", () => {
     expect((await traiterDepense(req(c), d)).status).toBe(400);
     expect(f.lignes).toHaveLength(0);
   });
-  it("solde sans total_cost_usd, modelUsage minuscule ⇒ la réservation (27,50 $), pas 1 $", async () => {
+  it("solde sans total_cost_usd, modelUsage minuscule ⇒ la réservation (15,50 $), pas 1 $", async () => {
     const x = deps();
-    const id = (await (await traiterDepense(req(reserver({ demande_usd: 27.5 })), x.d)).json())
+    const id = (await (await traiterDepense(req(reserver({ demande_usd: 15.5 })), x.d)).json())
       .id as string;
     const r = await traiterDepense(
       req({
@@ -201,11 +201,11 @@ describe("durcissement A9", () => {
       }),
       x.d,
     );
-    expect((await r.json()).cout_compte_usd).toBe(27.5);
+    expect((await r.json()).cout_compte_usd).toBe(15.5);
   });
   it("total_cost_usd énorme ⇒ plafonné à 999999.9999, alerte, jamais d'exception", async () => {
     const x = deps();
-    const id = (await (await traiterDepense(req(reserver({ demande_usd: 27.5 })), x.d)).json())
+    const id = (await (await traiterDepense(req(reserver({ demande_usd: 15.5 })), x.d)).json())
       .id as string;
     const r = await traiterDepense(req({ action: "solder", id, total_cost_usd: 5e9 }), x.d);
     expect(r.status).toBe(200);
@@ -216,7 +216,7 @@ describe("durcissement A9", () => {
 describe("solde", () => {
   const preparer = async () => {
     const x = deps();
-    const id = (await (await traiterDepense(req(reserver({ demande_usd: 27.5 })), x.d)).json())
+    const id = (await (await traiterDepense(req(reserver({ demande_usd: 15.5 })), x.d)).json())
       .id as string;
     return { ...x, id };
   };
@@ -253,9 +253,9 @@ describe("solde", () => {
   });
   it("dépassement : réel > réservé ⇒ la ligne garde le réel, depassement = true", async () => {
     const { d, f, id } = await preparer();
-    const r = await traiterDepense(req(solder(id, { total_cost_usd: 28.6 })), d);
-    expect(await r.json()).toMatchObject({ depassement: true, cout_compte_usd: 28.6 });
-    expect(f.lignes[0]).toMatchObject({ depassement: true, coutUsd: 28.6 });
+    const r = await traiterDepense(req(solder(id, { total_cost_usd: 19.6 })), d);
+    expect(await r.json()).toMatchObject({ depassement: true, cout_compte_usd: 19.6 });
+    expect(f.lignes[0]).toMatchObject({ depassement: true, coutUsd: 19.6 });
   });
   it("solde rejoué (même montant) ⇒ inchangé, rejoue = true", async () => {
     const { d, f, id } = await preparer();
@@ -276,7 +276,7 @@ describe("solde", () => {
     const { d, f, id } = await preparer();
     expect((await traiterDepense(req(solder("nexiste-pas")), d)).status).toBe(409);
     const r = await traiterDepense(req({ action: "solder", id }), d);
-    expect(await r.json()).toMatchObject({ cout_compte_usd: 27.5 });
+    expect(await r.json()).toMatchObject({ cout_compte_usd: 15.5 });
     expect(f.lignes[0]).toMatchObject({ alerte: "sortie_illisible" });
   });
   it("la réponse ne contient aucune donnée de recherche ni clé", async () => {
@@ -306,7 +306,7 @@ describe("verrou — cumuls seulement avec depense_v: 1 (L6 ne rend PAS le secou
     return {
       prisma: prisma as never,
       jeton: JETON,
-      plafonds: { passage: 30, jour: 30, semaine: 35, mois: 80 }, // valeurs de test
+      plafonds: { passage: 18, jour: 18, semaine: 22, mois: 47 }, // valeurs de test
       maintenant: new Date("2026-12-09T10:00:00Z"),
       grille,
     };
@@ -330,7 +330,7 @@ describe("verrou — cumuls seulement avec depense_v: 1 (L6 ne rend PAS le secou
       cumul_mois_usd: 0,
       cumul_semaine_usd: 0,
       cumul_jour_usd: 0,
-      restant_usd: 30,
+      restant_usd: 18,
     });
     expect(typeof j.cumul_mois_usd).toBe("number");
   });
