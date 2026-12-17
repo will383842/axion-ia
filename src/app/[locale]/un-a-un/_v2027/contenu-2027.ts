@@ -62,7 +62,10 @@ export const DEROULE = {
   titre: { avant: "Le Coaching IA en quatre ", accent: "temps" },
   etapes: [
     { titre: "On prépare", texte: "Votre poste, vos outils." },
-    { titre: "On choisit", texte: "Un échange, gratuit, pour les dossiers." },
+    {
+      titre: "On choisit",
+      texte: "Un échange, en visio ou par téléphone, pour choisir les dossiers.",
+    },
     { titre: "On travaille", texte: "Une journée à deux, sur du réel." },
     { titre: "Vous recevez", texte: "Un livrable écrit." },
   ],
@@ -154,7 +157,7 @@ export interface QuestionCoaching {
 export const FAQ_VISIBLES: ReadonlyArray<QuestionCoaching> = [
   {
     q: "Qu’est-ce que le Coaching IA ?",
-    r: "Le Coaching IA est une prestation de conseil sur devis : un expert Axion-IA.com travaille une journée avec une seule personne, sur les tâches de son poste, puis remet un livrable écrit. Ce n’est ni une formation collective ni une démonstration d’outils : tout part de vos dossiers réels et de votre quotidien.",
+    r: "Le Coaching IA est une prestation de conseil sur devis : un expert Axion-IA.com travaille une journée avec une seule personne, sur les tâches de son poste, puis remet un livrable écrit. Une seule personne, et tout part de ses dossiers réels et de son quotidien.",
   },
   {
     q: "À qui s’adresse le Coaching IA ?",
@@ -186,7 +189,7 @@ export const FAQ_VISIBLES: ReadonlyArray<QuestionCoaching> = [
   },
   {
     q: "Peut-on compter sur un résultat chiffré ?",
-    r: "Le Coaching IA est une prestation de conseil : nous nous engageons sur le travail et sur le livrable écrit, pas sur un résultat. Les gains dépendent de vos dossiers et de ce que vous appliquez ensuite. La règle de remboursement d’Axion-IA.com concerne la Journée IA, pas le coaching.",
+    r: "Vous repartez avec un livrable écrit à votre nom : leviers classés ou méthodes testées sur vos dossiers. Les gains viennent de ce que vous appliquez ensuite ; la règle de remboursement porte sur la Journée IA.",
   },
 ];
 

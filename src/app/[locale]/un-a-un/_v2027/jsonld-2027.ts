@@ -36,7 +36,7 @@ export function jsonLdCoaching2027() {
     id: COACHING_SERVICE_ID,
     name: "Coaching IA",
     description: EN_BREF,
-    serviceType: "Coaching IA individuel",
+    serviceType: "Coaching IA",
     areasServed: [{ type: "Country", name: "France" }],
     providerId: ORGANIZATION_ID,
     audience: { audienceType: "Dirigeants et collaborateurs" },
