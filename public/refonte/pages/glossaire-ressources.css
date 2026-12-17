@@ -538,3 +538,6 @@
 .p27 .p27-sec--safran .gr-note {
   color: inherit;
 }
+.p27 small {
+  font-size: var(--fs-small);
+}

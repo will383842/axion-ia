@@ -62,7 +62,10 @@ test.describe("aperçu allumé", () => {
               [...el.childNodes].some((n) => n.nodeType === 3 && (n.textContent ?? "").trim()),
             )
             .filter((el) => parseFloat(getComputedStyle(el).fontSize) < 15.99)
-            .map((el) => el.tagName + "." + el.className)
+            .map(
+              (el) =>
+                `${el.tagName}.${el.className} ${getComputedStyle(el).fontSize} dans ${el.parentElement?.tagName}.${el.parentElement?.className} « ${(el.textContent ?? "").trim().slice(0, 30)} »`,
+            )
             .slice(0, 5),
         );
         expect(petits).toEqual([]);
