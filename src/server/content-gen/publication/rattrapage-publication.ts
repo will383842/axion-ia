@@ -127,11 +127,11 @@ function titreDe(raw: unknown): string | null {
   return typeof t === "string" && t.trim().length > 0 ? t : null;
 }
 
-async function lister(
+async function listerBrut(
   db: PortRattrapage,
   where: Prisma.ReviewQueueWhereInput,
   take: number,
-): Promise<FicheRattrapage[]> {
+): Promise<LigneBrute[]> {
   const candidates = await db.reviewQueue.findMany({
     where,
     select: {
@@ -149,15 +149,52 @@ async function lister(
     select: { generatedByJobId: true },
   });
   const dejaPublies = new Set(publies.map((a) => a.generatedByJobId));
-  return candidates
-    .filter((c) => !dejaPublies.has(c.jobId))
-    .map((c) => ({
-      id: c.id,
-      jobId: c.jobId,
-      contentType: c.job.contentType,
-      createdAt: c.job.createdAt,
-      titre: titreDe(c.job.outputJsonRaw),
-    }));
+  return candidates.filter((c) => !dejaPublies.has(c.jobId));
+}
+
+async function lister(
+  db: PortRattrapage,
+  where: Prisma.ReviewQueueWhereInput,
+  take: number,
+): Promise<FicheRattrapage[]> {
+  const lignes = await listerBrut(db, where, take);
+  return lignes.map((c) => ({
+    id: c.id,
+    jobId: c.jobId,
+    contentType: c.job.contentType,
+    createdAt: c.job.createdAt,
+    titre: titreDe(c.job.outputJsonRaw),
+  }));
+}
+
+export interface ContenuARattraper {
+  id: string;
+  titre: string | null;
+  type: string;
+  date: Date;
+  texte: string;
+}
+
+function texteDe(raw: unknown): string {
+  if (raw === null || typeof raw !== "object") return "";
+  const b = (raw as Record<string, unknown>)["bodyHtml"];
+  return typeof b === "string" ? b : "";
+}
+
+/** Mêmes fiches que `listerFichesARattraper` (même sélection), avec le texte du contenu. Lecture seule. */
+export async function listerContenusARattraper(
+  db: PortRattrapage,
+  take: number,
+  maintenant: Date = new Date(),
+): Promise<ContenuARattraper[]> {
+  const lignes = await listerBrut(db, conditionFichesARattraper(maintenant), take);
+  return lignes.map((c) => ({
+    id: c.id,
+    titre: titreDe(c.job.outputJsonRaw),
+    type: c.job.contentType,
+    date: c.job.createdAt,
+    texte: texteDe(c.job.outputJsonRaw),
+  }));
 }
 
 /** Fiches publiables (article jamais créé, actualités périmées exclues), les plus anciennes d'abord. */

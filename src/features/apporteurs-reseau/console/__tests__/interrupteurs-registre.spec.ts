@@ -1,0 +1,39 @@
+// IMP-42 : le registre des interrupteurs est complet et sûr (tout éteint par défaut, risques nommés).
+import { describe, expect, it } from "vitest";
+
+import { CLES_EQUIPE, LIBELLES_INTERRUPTEURS } from "@/server/equipe/interrupteurs";
+import { lireVariables } from "../interrupteurs-lecture";
+import { RISQUES_EQUIPE, VARIABLES_APPORTEUR } from "../interrupteurs-registre";
+
+describe("registre des interrupteurs", () => {
+  it("chaque clé equipe.* a un libellé et une phrase « ce que ça change »", () => {
+    for (const cle of Object.values(CLES_EQUIPE)) {
+      expect(LIBELLES_INTERRUPTEURS[cle].nom.length).toBeGreaterThan(3);
+      expect(LIBELLES_INTERRUPTEURS[cle].allume.length).toBeGreaterThan(3);
+    }
+  });
+
+  it("les clés sensibles existent dans la liste fermée", () => {
+    const toutes = new Set<string>(Object.values(CLES_EQUIPE));
+    for (const cle of Object.keys(RISQUES_EQUIPE)) expect(toutes.has(cle)).toBe(true);
+    expect(RISQUES_EQUIPE["equipe.affectation_forcee"]).toBe("argent");
+    expect(RISQUES_EQUIPE["equipe.accord_v3"]).toBe("argent");
+    expect(RISQUES_EQUIPE["equipe.invitation_groupee"]).toBe("envois");
+  });
+
+  it("variable absente ou autre que « true » exact = éteinte", () => {
+    const vide = lireVariables({});
+    expect(vide.every((v) => !v.actif)).toBe(true);
+    const env = { APPORTEUR_ESPACE_V10_ENABLED: "TRUE", APPORTEUR_KIT_RESEAUX_ENABLED: "true" };
+    const l = lireVariables(env);
+    expect(l.find((v) => v.nom === "APPORTEUR_ESPACE_V10_ENABLED")?.actif).toBe(false);
+    expect(l.find((v) => v.nom === "APPORTEUR_KIT_RESEAUX_ENABLED")?.actif).toBe(true);
+  });
+
+  it("les variables touchant l'argent ou les envois sont marquées", () => {
+    const risque = (n: string) => VARIABLES_APPORTEUR.find((v) => v.nom === n)?.risque;
+    expect(risque("APPORTEUR_CHALLENGES_PRIMES_ENABLED")).toBe("argent");
+    expect(risque("APPORTEUR_CHANGEMENT_IBAN_ENABLED")).toBe("argent");
+    expect(risque("APPORTEUR_CHALLENGES_ANNONCE_ENABLED")).toBe("envois");
+  });
+});
