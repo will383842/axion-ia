@@ -123,9 +123,9 @@ export const RUBRIQUES_BLOG_2027: ReadonlyArray<RubriqueBlog2027> = [
     teinte: "safran",
     prestation: { href: "/un-a-un", libelle: "Voir la prestation" },
     h1: { avant: "Coaching ", accent: "IA", apres: " : les articles" },
-    bref: "Cette rubrique du blog d’Axion-IA.com rassemble les articles sur le coaching à l’IA : comment un dirigeant ou un collaborateur est accompagné en tête-à-tête pour s’approprier l’IA, à son rythme et sur ses propres sujets.",
+    bref: "Cette rubrique du blog d’Axion-IA.com rassemble les articles sur le coaching à l’IA : comment un dirigeant ou un collaborateur s’approprie l’IA en tête-à-tête avec un expert, à son rythme et sur ses propres sujets.",
     description:
-      "Coaching IA : les articles du blog Axion-IA.com sur l’accompagnement d’un dirigeant ou d’un collaborateur en tête-à-tête, à son rythme.",
+      "Coaching IA : les articles du blog Axion-IA.com sur le coaching d’un dirigeant ou d’un collaborateur en tête-à-tête, à son rythme.",
     titre: "Coaching IA : articles du blog",
     faq: [
       {

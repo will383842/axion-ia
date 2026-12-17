@@ -203,7 +203,13 @@ export function Pastilles({
       {items.map((it) => (
         <li key={it.href}>
           <Link
-            className={`bl-chip${it.teinte ? ` bl-tt--${it.teinte}` : ""}${it.courant ? "bl-on" : ""}`}
+            className={[
+              "bl-chip",
+              it.teinte ? `bl-tt--${it.teinte}` : "",
+              it.courant ? "bl-on" : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
             href={it.href}
             prefetch={false}
             aria-current={it.courant ? "page" : undefined}
