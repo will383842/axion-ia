@@ -11,6 +11,18 @@ export const TEXTES_CADRE = {
   aide: "Aide",
   monCompte: "Mon compte",
   autresPages: "Autres pages de l'espace",
+  /** Barre du bas (téléphone) : cinq cases, un mot chacune (P0-3). */
+  barre: {
+    accueil: "Accueil",
+    journee: "Journée",
+    entreprises: "Entreprises",
+    commissions: "Commissions",
+    plus: "Plus",
+  },
+  /** La feuille « Plus » : ce que la barre du bas ne porte pas. */
+  plusTitre: "Plus",
+  plusFermer: "Fermer",
+  plusAutres: "Autres rubriques",
   deconnexion: "Se déconnecter",
   deconnexionQuestion: "Se déconnecter ?",
   deconnexionExplication: "Tous vos liens d'accès seront coupés.",
