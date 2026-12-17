@@ -16,7 +16,16 @@ describe("page provisoire : branchement à la contresignature", () => {
     const avant = source.slice(Math.max(0, i - 120), i);
     expect(avant).toMatch(/try\s*\{\s*$/);
     const apres = source.slice(i, i + 200);
-    expect(apres).toMatch(/catch \(err\)[\s\S]*signalerErreurReseau\("contresignature : page provisoire"/);
+    expect(apres).toMatch(
+      /catch \(err\)[\s\S]*signalerErreurReseau\("contresignature : page provisoire"/,
+    );
+  });
+
+  it("appelle la création une seule fois, avant la valeur de retour « Contrat contresigné »", () => {
+    expect(source.split("await creerPageProvisoire(").length).toBe(2);
+    expect(source.indexOf("await creerPageProvisoire(")).toBeLessThan(
+      source.indexOf("Contrat contresigné"),
+    );
   });
 
   it("n'appelle pas la création depuis signature.ts (qui ne pose que l'accord)", () => {
