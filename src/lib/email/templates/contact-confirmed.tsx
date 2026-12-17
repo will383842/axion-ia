@@ -56,10 +56,10 @@ const EQUIPE_FR = {
   recu: "Axion-IA.com a bien reçu votre message et vous répond.",
   informe: (prenom: string, accord: "f" | "m" | undefined) =>
     accord === "f"
-      ? `${prenom}, collaboratrice du réseau Axion-IA.com, en est informée.`
+      ? `${prenom}, collaboratrice Axion-IA.com, en est informée.`
       : accord === "m"
-        ? `${prenom}, collaborateur du réseau Axion-IA.com, en est informé.`
-        : `${prenom}, du réseau des collaborateurs d'Axion-IA.com, peut en être informé(e).`,
+        ? `${prenom}, collaborateur Axion-IA.com, en est informé.`
+        : `${prenom}, collaborateur Axion-IA.com, peut en être informé(e).`,
   rappel: (prenom: string, accord: "f" | "m" | undefined, rappelLe?: string) =>
     `Vous avez indiqué souhaiter, si possible, être rappelé par ${prenom} : ${prenom} est ${accord === "f" ? "informée" : accord === "m" ? "informé" : "informé(e)"} de votre souhait. ${rappelLe ? EQUIPE_FR.rappelLe(rappelLe) : "Axion-IA.com vous rappelle dans tous les cas."}`,
   /** [DEM-1g] Phrase F2 de l'e-mail : Axion-IA.com seule, toujours une date. */
