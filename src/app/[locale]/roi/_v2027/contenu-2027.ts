@@ -190,5 +190,5 @@ export const APPEL_FINAL = {
   titre: { avant: "Une tâche à ", accent: "chiffrer", apres: " avec nous ?" },
   /** Le premier contact est LU dans `offre.ts` (jamais retapé, jamais de durée). */
   appui: `${PREMIER_CONTACT.charAt(0).toUpperCase()}${PREMIER_CONTACT.slice(1)}.`,
-  contact: "Vous préférez écrire ? Nous écrire",
+  contact: "Une question ? Nous écrire",
 } as const;
