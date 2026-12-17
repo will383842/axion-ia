@@ -203,7 +203,7 @@ function Plateformes({
   petit?: boolean;
 }) {
   return (
-    <ul className={`sw-plat${petit ? "sw-plat-s" : ""}`}>
+    <ul className={petit ? "sw-plat sw-plat-s" : "sw-plat"}>
       {items.map((p) => (
         <li key={p.slug}>
           <Link
