@@ -46,13 +46,15 @@ export function tendancesActives(env: Readonly<Record<string, string | undefined
 export function alertesMotifs(
   avant: Readonly<Record<string, number>> | null,
   apres: Readonly<Record<string, number>> | null,
+  /** Écart absolu minimal ; P-mesure-4 passe 50 pour ses alertes de valeur. */
+  ecartMin: number = ECART_MIN_PAGES,
 ): AlerteMotif[] {
   if (!avant || !apres) return [];
   const sortie: AlerteMotif[] = [];
   for (const [motif, n] of Object.entries(apres)) {
     const a = avant[motif];
     if (a === undefined || a <= 0) continue;
-    if (n - a >= ECART_MIN_PAGES && n > a * (1 + SEUIL_CROISSANCE)) {
+    if (n - a >= ecartMin && n > a * (1 + SEUIL_CROISSANCE)) {
       sortie.push({ motif, avant: a, apres: n });
     }
   }

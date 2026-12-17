@@ -6,6 +6,14 @@
 import { SOUS_ONGLETS } from "../../textes-espace";
 
 import {
+  LIBELLE_COMMISSION_DUE,
+  LIBELLE_VERSEMENT,
+  PIECES_DEMANDEES_LIBELLE,
+  VERSEMENT_BLOQUE_LIBELLE,
+  dateLimiteVersement,
+} from "@/features/apporteurs-reseau/design-v10/regles-affichees";
+
+import {
   texteEtat as texteEtatAncien,
   TEXTES_COMMISSIONS as TEXTES_ANCIENS_BRUTS,
   type DonneesEtat,
@@ -34,8 +42,9 @@ export function texteEtat(etat: EtatCommission, d: DonneesEtat): string | null {
 export const TEXTES_ANCIENS = {
   ...TEXTES_ANCIENS_BRUTS,
   comment: [
-    "Votre commission est due quand le client a payé toute sa commande.",
-    "Nous établissons alors la facture à votre nom et nous faisons le virement au plus tard 30 jours après ce paiement.",
+    LIBELLE_COMMISSION_DUE,
+    `Nous établissons alors la facture à votre nom et nous versons la commission ${LIBELLE_VERSEMENT}.`,
+    // Phrase EXACTE du fondateur (verrouillée par `aucun-mot-interdit-argent-v10.spec.tsx`) : non modifiée ici.
     "Dans presque tous les cas, rien ne change : votre prime est versée à la date écrite. Seule exception, rare : le client demande à être remboursé dans les 30 jours qui suivent la remise de son rapport, et Axion-IA.com accepte. Cette Journée ne compte alors plus.",
     "La facture en PDF est la pièce qui fait foi.",
   ],
@@ -79,11 +88,27 @@ export const TEXTES_COMMISSIONS_V10 = {
   paiementOui: "L'entreprise a réglé sa facture en entier.",
   origineVous: (le: string) => `Vous avez présenté cette entreprise le ${le}.`,
   origineParrainage: "Commission de parrainage.",
-  versementAVenir: "À venir.",
+  versementAVenir: `À venir, ${LIBELLE_VERSEMENT}.`,
+  /** Ligne « Versement » du chiffre clé : le libellé neutre, jamais un jour du mois. */
+  virementGroupe: `Versement ${LIBELLE_VERSEMENT}.`,
+  /** Une date n'est montrée que si elle ne dépasse pas l'encaissement + 30 jours (voir `dateAffichable`). */
+  auPlusTardLe: (le: string) => `Au plus tard le ${le}.`,
   videTitre: "Vos commissions apparaîtront ici",
   videPhrase: "Dès qu'une entreprise que vous avez présentée aura réglé sa facture.",
   commentTitre: "Comment lire cette page",
 } as const;
+
+/**
+ * Une date de versement n'est montrée que si elle ne dépasse pas le jour de départ + 30 jours
+ * (IMP-02 `dateLimiteVersement`) ; au-delà ou si elle est illisible : `null`, le libellé neutre reste seul.
+ * Le départ est la date de la facture, jamais postérieure à l'encaissement retenu par le serveur.
+ */
+export function dateAffichable(echeance: Date | null, depart: Date | null): Date | null {
+  if (!echeance || !depart || Number.isNaN(echeance.getTime())) return null;
+  const limite = dateLimiteVersement(depart);
+  if (Number.isNaN(limite.getTime()) || echeance.getTime() > limite.getTime()) return null;
+  return echeance;
+}
 
 /** Mise en forme seulement (aucun calcul) : les mêmes que l'ancienne page. */
 export const dateLongue = (d: Date): string =>
@@ -123,6 +148,13 @@ export const TEXTES_FACTURES_V10 = {
 export const TEXTES_GRILLE_V10 = {
   titre: "La grille",
   intro: "Ce que prévoit votre contrat pour chaque type de prestation.",
+  /** Règles de versement lues dans IMP-02 : aucun chiffre ni jour du mois écrit ici. */
+  versementTitre: "Quand et comment vous êtes payé",
+  versementLignes: [
+    LIBELLE_COMMISSION_DUE,
+    `Le versement se fait ${LIBELLE_VERSEMENT}.`,
+    `Au-delà de ${PIECES_DEMANDEES_LIBELLE} cumulés, nous vous demandons votre attestation de vigilance ; le versement attend à partir de ${VERSEMENT_BLOQUE_LIBELLE} tant qu'elle manque.`,
+  ],
   sousContrat:
     "Produits créés après la signature de votre contrat : annexe 1, A1.7. Les produits de votre contrat gardent la commission qui y figure.",
   parPrestation: "Commission par prestation",
