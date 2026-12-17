@@ -615,7 +615,7 @@
 }
 
 /* Encart newsletter de fin d'article (composant partagé, classes Tailwind text-sm / text-xs) : texte ≥ 16 px dans la page v2027. */
-.p27 [data-aeo="newsletter"] p,
+.p27 [data-aeo="newsletter"] p:not(:first-child),
 .p27 [data-aeo="newsletter"] label,
 .p27 [data-aeo="newsletter"] a,
 .p27 [data-aeo="newsletter"] button,

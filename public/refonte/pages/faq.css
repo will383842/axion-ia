@@ -187,7 +187,7 @@
   letter-spacing: -0.06em;
   /* chiffre décoratif (aria-hidden) : contour seul, sans texte plein, donc hors contrôle de contraste */
   color: transparent;
-  -webkit-text-stroke: 2px color-mix(in srgb, var(--color-fg-muted) 35%, transparent);
+  -webkit-text-stroke: 2px color-mix(in srgb, var(--fq-texte, currentColor) 35%, transparent);
   pointer-events: none;
 }
 @media (min-width: 768px) {
@@ -668,7 +668,7 @@
   line-height: 1;
   letter-spacing: -0.06em;
   color: transparent;
-  -webkit-text-stroke: 2px color-mix(in srgb, var(--color-fg-muted) 35%, transparent);
+  -webkit-text-stroke: 2px color-mix(in srgb, var(--fq-texte, currentColor) 35%, transparent);
   pointer-events: none;
 }
 .p27 .fq-art h3 {
