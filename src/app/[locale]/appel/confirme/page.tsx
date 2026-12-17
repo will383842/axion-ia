@@ -105,6 +105,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     FORME_IDENTIFIANT.test(e) &&
     sp["incertain"] !== "1" &&
     sp["v"] !== "1" &&
+    ["diagnostic", "projet", undefined].includes(lireChoixRendezVous(sp["rdv"]) ?? undefined) &&
     (await pageNouvelle("appel", (await params).locale))
   ) {
     const { metaConfirme2027 } = await import("../_v2027/meta-2027");

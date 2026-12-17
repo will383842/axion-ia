@@ -128,7 +128,8 @@ export const FORMULAIRE = {
     "500 caractères au maximum. Pas d’informations sensibles (santé, opinions, données de vos clients ou de vos salariés).",
   unMotPlaceholder: "Ce qui vous occupe, en quelques mots",
   envoi: "Réserver ce créneau",
-  information: "Vos coordonnées servent à organiser ce rendez-vous et à vous recontacter.",
+  information:
+    "Vos coordonnées servent à organiser ce rendez-vous et à vous recontacter à ce sujet.",
   confidentialite: {
     libelle: "Politique de confidentialité",
     href: "/fr/politique-confidentialite",

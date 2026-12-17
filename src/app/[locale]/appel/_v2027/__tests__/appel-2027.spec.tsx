@@ -383,7 +383,7 @@ describe("écran 3 et métadonnées", () => {
     expect(trouverInterdits(texteDe(html))).toEqual([]);
   });
 
-  it("écran 1 indexable canonique /fr/appel ; porte 2, écrans 2 et 3 en noindex,follow ; aucune donnée personnelle dans l'URL", async () => {
+  it("écran 1 indexable canonique /fr/appel ; porte 2, écrans 2 et 3 en noindex,follow", async () => {
     const m1 = await metaAppel2027("rendez-vous");
     expect(m1.robots).toMatchObject({ index: true });
     expect(JSON.stringify(m1.alternates)).toContain("/fr/appel");
@@ -401,6 +401,25 @@ describe("écran 3 et métadonnées", () => {
   });
 });
 
+describe("garde de bascule (données personnelles)", () => {
+  it("la clé `appel` reste « ancienne » tant que le stockage d'entreprise / un_mot n'existe pas (migration en attente)", () => {
+    const schema = readFileSync(resolve(ROUTE, "../../../../prisma/schema.prisma"), "utf8");
+    const pages = readFileSync(resolve(ROUTE, "../../../lib/refonte/pages.ts"), "utf8");
+    if (!/model RendezVousDemande\b/.test(schema)) {
+      expect(pages).toMatch(/\bappel:\s*"ancienne"/);
+    }
+  });
+
+  it("le champ `consent` n'est jamais persisté ni transmis (il n'est qu'un verrou d'entrée)", () => {
+    for (const f of ["reservation.ts", "arrivee-ecriture.ts"]) {
+      const src = sansCommentaires(
+        readFileSync(resolve(ROUTE, "../../../../src/server/calendly", f), "utf8"),
+      );
+      expect(src, f).not.toMatch(/consent/i);
+    }
+  });
+});
+
 describe("gardes de source", () => {
   const fichiers = readdirSync(DOSSIER).filter((f) => /\.(tsx?|css)$/.test(f));
 
@@ -415,7 +434,7 @@ describe("gardes de source", () => {
     }
   });
 
-  it("les Server Actions ne changent pas : aucune action dans _v2027, aucun fichier actions.ts modifié par la famille", () => {
+  it("pas d'action serveur dans _v2027 : le formulaire réutilise l'action existante passée en prop", () => {
     for (const f of fichiers)
       expect(sansCommentaires(lire(f)), f).not.toMatch(/["']use server["']/);
     expect(sansCommentaires(lire("FormulaireRdv2027.tsx"))).toMatch(/action=\{action\}/);

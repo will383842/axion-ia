@@ -82,9 +82,14 @@ const metadataAncienne: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { locale } = await params;
-  if (await pageNouvelle("appel", locale)) {
+  const sp = await searchParams;
+  // Mêmes conditions que le corps : rendez-vous public, sans jeton de préremplissage (apporteur, formateur, tour).
+  const rdv = lireChoixRendezVous(sp[PARAM_RDV]);
+  const publicSansJeton =
+    sp[PARAM_JETON_VSL] === undefined && (!rdv || rdv === "projet" || rdv === "diagnostic");
+  if (publicSansJeton && (await pageNouvelle("appel", locale))) {
     const { metaReserver2027 } = await import("../_v2027/meta-2027");
     return avecApercu("appel", metaReserver2027);
   }
@@ -218,7 +223,9 @@ export default async function ReserverPage({ params, searchParams }: Props) {
       porte,
       questions: et.questions,
       formats: formatsProposes(choix, et.lieux?.formats),
-      ...(reprise ? { erreurs: reprise.erreurs, valeurs: reprise.valeurs } : {}),
+      ...(reprise
+        ? { erreurs: reprise.erreurs, valeurs: reprise.valeurs, abandonnes: reprise.abandonnes }
+        : {}),
       action: soumettreLaReservation,
       locale,
       champLocale: CHAMP_LOCALE,

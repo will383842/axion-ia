@@ -33,6 +33,8 @@ export interface PropsFormulaireRdv2027 {
   readonly questions: readonly QuestionEventType[];
   readonly formats: readonly FormatDemande[];
   readonly erreurs?: Erreurs;
+  /** Champs trop volumineux pour le cookie de reprise : à ressaisir (dit au visiteur). */
+  readonly abandonnes?: readonly string[];
   readonly valeurs?: Valeurs;
   readonly action: (fd: FormData) => Promise<void>;
   readonly locale: string;
@@ -94,6 +96,7 @@ export function FormulaireRdv2027({
   questions,
   formats,
   erreurs = {},
+  abandonnes = [],
   valeurs = {},
   action,
   locale,
@@ -160,7 +163,11 @@ export function FormulaireRdv2027({
                 : `${nbErreurs} points à corriger avant d’envoyer.`}
             </strong>
           </p>
-          <p>Ce que vous avez déjà saisi est conservé : rien n’est à retaper.</p>
+          <p>
+            {abandonnes.length > 0
+              ? "Une de vos réponses était trop volumineuse pour être conservée : elle est à ressaisir, le reste est intact."
+              : "Ce que vous avez déjà saisi est conservé : rien n’est à retaper."}
+          </p>
         </div>
       ) : null}
 
