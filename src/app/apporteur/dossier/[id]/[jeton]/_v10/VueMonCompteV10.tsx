@@ -39,7 +39,7 @@ async function lienPdfAvenant(pdfCle: string | null): Promise<string | null> {
   if (!pdfCle || !isR2Configured()) return null;
   try {
     return await getSignedUrlR2(pdfCle, VALIDITE_LIEN_AVENANT_S, {
-      fichier: { nom: "Avenant-2.8-Axion-IA-com.pdf", disposition: CONSULTATION },
+      fichier: { nom: "Avenant-2.8-Axion-IA.com.pdf", disposition: CONSULTATION },
     });
   } catch {
     return null;

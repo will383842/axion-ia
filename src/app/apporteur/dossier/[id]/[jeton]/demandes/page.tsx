@@ -17,6 +17,7 @@ import { VueDemandesV10 } from "../_v10/VueDemandesV10";
 import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
 import { TEXTES } from "../textes";
+import { absencesAllumees, avecGardes, gardeAllumee } from "./garde-lecture";
 import { fenetreRappelAllumee, lireDemandesPourEspace } from "./lecture";
 import { TEXTES_DEMANDES } from "./textes-demandes";
 import type { DemandeEspace } from "./types";
@@ -49,13 +50,14 @@ export default async function DemandesPage({
   }
   const dossier = await lireDossierOuAccueil(id, jeton);
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
-  if (!(await fenetreRappelAllumee())) notFound();
+  // Régime « garde » : éteint, rien ne change (seule `equipe.fenetre_rappel` ouvre la page, comme avant).
+  if (!(await fenetreRappelAllumee()) && !(await gardeAllumee())) notFound();
 
   const maintenant = new Date();
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
   let demandes: DemandeEspace[] | null = null;
   try {
-    demandes = await lireDemandesPourEspace(dossier.id, maintenant);
+    demandes = await avecGardes(await lireDemandesPourEspace(dossier.id, maintenant));
   } catch {
     demandes = null;
   }
@@ -67,6 +69,7 @@ export default async function DemandesPage({
         demandes={demandes}
         maintenant={maintenant}
         contexte={{ mode: "apporteur", id: dossier.id, jeton, base }}
+        avecAbsences={await absencesAllumees()}
       />
     ); // V10 : interrupteur éteint = ce fichier tel quel
 

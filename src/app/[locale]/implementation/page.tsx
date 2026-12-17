@@ -54,6 +54,7 @@ import { ImplementationFaq } from "@/components/services/implementation/Implemen
 import { RelatedKnowledge } from "@/components/services/RelatedKnowledge";
 import { SERVICE_BY_ID, serviceOfficial } from "@/content/services";
 import { ServiceJourneyBand } from "@/components/services/ServiceJourneyBand";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 export const revalidate = 3600;
 
@@ -63,6 +64,9 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
+  if (await pageNouvelle("mise-en-place", locale)) {
+    return avecApercu("mise-en-place", await (await import("./_v2027/meta-2027")).metaHub2027());
+  }
   if (!hasLocale(routing.locales, locale)) return {};
   const loc: "fr" | "en" = locale === "fr" ? "fr" : "en";
   return buildProductMetadata({
@@ -82,6 +86,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ImplementationListing({ params }: Props) {
   const { locale } = await params;
+  if (await pageNouvelle("mise-en-place", locale)) {
+    setRequestLocale(locale);
+    const { CorpsHub2027 } = await import("./_v2027/CorpsHub");
+    return <CorpsHub2027 />;
+  }
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const loc = locale as Locale;

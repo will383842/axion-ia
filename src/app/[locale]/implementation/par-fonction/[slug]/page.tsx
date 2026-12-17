@@ -13,6 +13,7 @@ import { JsonLd } from "@/components/marketing/JsonLd";
 import { AUTOMATISATIONS, getAutomatisationByLocaleSlug } from "@/content/automatisations";
 import { FaqAccordion } from "@/components/marketing/FaqAccordion";
 import { buildProductMetadata, buildServiceJsonLd, buildFaqJsonLd, SITE_URL } from "@/lib/seo";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>;
@@ -37,6 +38,10 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
+  if (await pageNouvelle("mise-en-place-fonction", locale)) {
+    const { metaFonction2027 } = await import("../../_v2027/meta-2027");
+    return avecApercu("mise-en-place-fonction", await metaFonction2027(slug));
+  }
   if (!hasLocale(routing.locales, locale)) return {};
   const cat = getAutomatisationByLocaleSlug(slug);
   if (!cat) return {};
@@ -52,6 +57,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function AutomatisationCategoryPage({ params }: Props) {
   const { locale, slug } = await params;
+  if (await pageNouvelle("mise-en-place-fonction", locale)) {
+    setRequestLocale(locale);
+    const { CorpsFonction2027 } = await import("../../_v2027/CorpsFonction");
+    return <CorpsFonction2027 slug={slug} />;
+  }
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const loc = locale as Locale;

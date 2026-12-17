@@ -6,6 +6,10 @@
       "mesure_ko": 132.7,
       "plafond_ko": 137.7
     },
+    "/apporteur/dossier/[id]/[jeton]/absences": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
     "/apporteur/dossier/[id]/[jeton]/aide": {
       "mesure_ko": 132.7,
       "plafond_ko": 137.7
