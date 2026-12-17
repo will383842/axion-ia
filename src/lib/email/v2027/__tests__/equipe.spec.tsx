@@ -4,6 +4,7 @@
  * « ancienne » : on rend en aperçu.
  */
 import { beforeAll, describe, expect, it } from "vitest";
+import type { EmailJobName } from "@/server/queue/types";
 import { PAYLOAD_EXEMPLE } from "@/server/email/apercu/payloads-exemple";
 import { EMAIL_TEMPLATE_NAMES, renderEmailTemplate } from "../../templates";
 import { GABARITS_FORMATEUR_INDEPENDANT } from "../../templates/formateur-independant-textes";
@@ -48,7 +49,11 @@ const MISSION = {
   infosPratiques: "vous seront envoyées une semaine avant le démarrage",
 };
 
-async function rendre(nom: string, payload: Record<string, unknown>, locale: "fr" | "en" = "fr") {
+async function rendre(
+  nom: EmailJobName,
+  payload: Record<string, unknown>,
+  locale: "fr" | "en" = "fr",
+) {
   return renderEmailTemplate(nom, locale, payload, {
     destinataire: "camille.dupont@exemple.invalid",
     apercu2027: true,
