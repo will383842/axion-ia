@@ -81,6 +81,29 @@ describe("loadBlogArticleForView", () => {
     vi.clearAllMocks();
   });
 
+  it("audit M6 : les sources ne listent que les liens vivants (isAlive)", async () => {
+    mockFindArticleBySlug.mockResolvedValue({
+      id: "article-uuid-m6",
+      type: "article",
+      slug: "db-article",
+      title: "DB Article",
+      excerpt: "e",
+      body: "b",
+      bodyText: "b",
+      metaTitle: null,
+      metaDescription: null,
+      locale: "fr",
+      publishedAt: new Date("2026-05-10"),
+      updatedAt: new Date("2026-05-11"),
+    });
+    await loadBlogArticleForView("db-article", "fr");
+    const appel = vi.mocked(prisma.contentCitation.findMany).mock.calls[0]?.[0];
+    expect(appel?.where).toMatchObject({
+      articleId: "article-uuid-m6",
+      externalReference: { isAlive: true },
+    });
+  });
+
   it("returns DB article when present (DB-first)", async () => {
     mockFindArticleBySlug.mockResolvedValue({
       id: "article-uuid-1",
