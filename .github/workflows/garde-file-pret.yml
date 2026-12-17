@@ -5,16 +5,17 @@
 # « prêtes » sans aucun frein, et chaque PR prête lance une CI lourde (~15 tâches).
 # Ce garde s'applique à TOUT le monde, puisqu'il tourne chez GitHub.
 #
-# Règle : quand une PR devient prête (ou est ouverte directement prête), on compte les
+# Règle : quand une PR devient prête, est ouverte prête, ou reçoit un push en étant prête
+# (chaque push relance la CI lourde), on compte les
 # tâches non terminées des AUTRES runs du dépôt. Au seuil ou au-delà, la PR repart en
 # brouillon, sa CI lourde est annulée et un commentaire explique quoi faire.
-# Seuil : le même que le garde local pour axion-ia (seuils.json : 36 sur 40 places).
+# Seuil : 34 sur 40 places (le garde local dit 36, mais ici on ne voit pas les autres dépôts).
 # Mesure impossible (API en erreur) : on laisse passer, comme le garde local.
 name: Garde de file (PR prête)
 
 on:
   pull_request:
-    types: [opened, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
@@ -38,7 +39,7 @@ jobs:
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          SEUIL: '36'
+          SEUIL: '34'
         run: |
           set -uo pipefail
           taches=0
@@ -51,7 +52,8 @@ jobs:
             fi
             for id in $ids; do
               n=$(gh api "repos/$REPO/actions/runs/$id/jobs?per_page=100" \
-                  -q '[.jobs[] | select(.status != "completed")] | length' 2>/dev/null || echo 1)
+                  -q '[.jobs[] | select(.status != "completed")] | length' 2>/dev/null) || n=1
+              [[ "$n" =~ ^[0-9]+$ ]] || n=1
               taches=$((taches + n))
             done
           done
@@ -62,7 +64,7 @@ jobs:
           fi
 
           echo "::warning::File chargée ($taches tâches) : la PR #$PR repart en brouillon."
-          gh pr ready "$PR" --undo -R "$REPO" || { echo "::warning::Retour en brouillon impossible."; exit 0; }
+          gh pr ready "$PR" --undo -R "$REPO" || { echo "::error::Retour en brouillon impossible."; exit 1; }
           # Annule la CI lourde déjà lancée pour ce commit (événement pull_request).
           for run in $(gh api "repos/$REPO/actions/runs?head_sha=$HEAD_SHA&event=pull_request&per_page=50" \
                  -q '.workflow_runs[] | select(.status != "completed" and .name != "Garde de file (PR prête)") | .id'); do
