@@ -160,7 +160,9 @@ export function ApporteurDemandeViaPageEmail({ locale, payload }: Props) {
       >
         <Text style={para}>{salut}</Text>
         <Text style={para}>{c.sans.intro(quand)}</Text>
-        <Text style={para}>{c.sans.explication}</Text>
+        <Text style={para}>
+          {p.repriseGarde === true ? COPY_DEMANDE_VIA_PAGE_GARDE.reprise : c.sans.explication}
+        </Text>
       </EmailLayout>
     );
   }
