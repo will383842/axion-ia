@@ -207,7 +207,7 @@ export const PUBLICS: readonly PublicCible[] = [
     id: "directeur-commercial",
     libelle: "Directeur commercial",
     promesse:
-      "Plus de temps en rendez-vous client ; des relances et des comptes rendus qui ne s'oublient plus.",
+      "Plus de temps en rendez-vous client ; un suivi de portefeuille qui ne dépend plus de la mémoire de chacun.",
     objections: [
       "Mes clients sentent le message automatique.",
       "Pas de messages en masse en mon nom.",
@@ -292,7 +292,7 @@ export const PUBLICS: readonly PublicCible[] = [
     id: "assistante-direction",
     libelle: "Assistante de direction, office manager",
     promesse:
-      "Moins de relances, de comptes rendus et d'agendas refaits ; plus de temps pour ce qui demande du jugement.",
+      "Des agendas et des dossiers mieux préparés ; plus de temps pour ce qui demande du jugement.",
     objections: ["Je n'ai pas le temps d'apprendre.", "Mon poste va disparaître ?"],
     aEviter: ["toute allusion à la suppression du poste"],
     accroches: ["Les comptes rendus de réunion tapés le soir ? Dictés pendant, relus après."],

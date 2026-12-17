@@ -411,6 +411,12 @@ async function informerPremierRang(
     jobId,
   };
   const r = await envoyer(envoi);
+  if (r === "retenu") {
+    // Adresse retenue (rebond dur, opposition) : lui réécrire est impossible. Sans cela, la ligne
+    // resterait premier rang et bloquerait les rangs suivants jusqu'à douze mois.
+    await eteindre();
+    return;
+  }
   if (r === "fiche-retiree") {
     // L'apporteur n'est plus au réseau : sa déclaration n'a plus de suite, le rang suivant avance.
     await eteindre();

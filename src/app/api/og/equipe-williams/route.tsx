@@ -14,12 +14,12 @@ export const dynamic = "force-static";
 const lire = (...chemin: string[]) => readFile(join(process.cwd(), "public", ...chemin));
 const [portraitBuf, logoBuf, manropeXB, manropeB] = await Promise.all([
   lire("illustrations", "home-founder-william.jpg"),
-  lire("images", "axion-ia-logo-vectoriel-couleur.svg"),
+  lire("logo-axion-ia-rectangle-sombre.png"),
   lire("fonts", "Manrope-ExtraBold.ttf"),
   lire("fonts", "Manrope-Bold.ttf"),
 ]);
 const portraitSrc = `data:image/jpeg;base64,${portraitBuf.toString("base64")}`;
-const logoSrc = `data:image/svg+xml;base64,${logoBuf.toString("base64")}`;
+const logoSrc = `data:image/png;base64,${logoBuf.toString("base64")}`;
 
 export async function GET() {
   const image = new ImageResponse(imageFondateur({ portraitSrc, logoSrc }), {
