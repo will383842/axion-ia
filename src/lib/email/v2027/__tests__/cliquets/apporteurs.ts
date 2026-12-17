@@ -1,8 +1,9 @@
 /**
- * Cliquet de délivrabilité 2027 de la famille « apporteurs » (lot E0 : BOUCHON, dettes mesurées le 2026-12-17).
+ * Cliquet de délivrabilité 2027 de la famille « apporteurs » (lot E5, mesuré le 2026-12-17).
  *
- * Le lot de famille ne fait que VIDER ces listes, à mesure que son habillage solde chaque règle. Une
- * violation nouvelle (un nom absent d'une liste) rougit ; une dette soldée rougit tant qu'elle reste listée.
+ * Restent deux listes de dettes (bleu, objet trop long), toutes deux dans le TEXTE ou le STYLE d'un gabarit de la zone V10/S3 (lecture seule pour
+ * ce lot) : l'habillage de la famille ne peut pas les solder. Une violation nouvelle rougit ; une dette soldée
+ * (par le lot V10/S3, dans le gabarit) rougit tant qu'elle reste listée : il faudra alors la retirer d'ici.
  */
 import type { CliquetFamille } from "./index";
 
@@ -14,7 +15,7 @@ export const CLIQUET_APPORTEURS: CliquetFamille = {
     images: [],
     lienHttp: [],
     domaineHorsListe: [],
-    // liens du corps qui gardent le bleu par défaut de la bibliothèque d'e-mail (style en ligne du gabarit) ; la carte les remet en brique à l'écran
+    // liens du corps (`<Link>` sans couleur dans `apporteur-compte.tsx` et `apporteur-page-en-ligne.tsx`, zone V10) : le HTML garde le bleu par défaut de la bibliothèque d'e-mail (#067df7), la carte les remet en brique à l'écran. À solder en donnant une couleur au lien dans ces deux gabarits (demande à V10)
     bleu: ["apporteur-compte-a-confirmer", "apporteur-page-en-ligne"],
     reseauHorsLinkedin: [],
     titreEtLangue: [],
