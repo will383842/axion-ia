@@ -75,14 +75,14 @@ export function MiseEnRelation({
   return (
     <SectionPersonne
       id="mise-en-relation"
-      titre="Comment se passe la mise en relation"
+      titre="Comment se passe votre demande"
       fond="nuit"
       enTete={
         prenom ? (
           <p className="chap">
             <span>
               {avecMarque(
-                `${prenom} vous met en relation ; Axion-IA.com fait la proposition et réalise l'accompagnement.`,
+                `${prenom} transmet votre demande ; Axion-IA.com fait la proposition et réalise l'accompagnement.`,
               )}
             </span>
           </p>

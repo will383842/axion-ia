@@ -21,6 +21,7 @@ import {
   type Verticale,
 } from "@/server/content-gen/kb/sector-pain-matrix";
 import { buildProductMetadata, buildServiceJsonLd, buildFaqJsonLd } from "@/lib/seo";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 // ============================================================================
 // Croisé /secteurs/[secteur]/[activite] — Phase 3 (2026-06-21). 50 pages =
@@ -53,11 +54,25 @@ function resolve(secteur: string, activite: string) {
   return { sector, service, verticale, pain };
 }
 
+/** L'aperçu ne doit jamais casser la page publique : s'il ne peut pas être lu, on sert l'ancienne page. */
+async function nouvelle2027(locale: string): Promise<boolean> {
+  try {
+    return await pageNouvelle("secteur-activite", locale);
+  } catch {
+    return false;
+  }
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, secteur, activite } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const r = resolve(secteur, activite);
   if (!r) return {};
+  // Refonte 2027 : gabarit `noindex, follow`, seulement si la clé vaut « nouvelle » ou en aperçu admin.
+  if (await nouvelle2027(locale)) {
+    const { metaActivite } = await import("../../_v2027/meta-2027");
+    return avecApercu("secteur-activite", await metaActivite(r.sector.slug));
+  }
   const isFr = locale === "fr";
   const title = isFr
     ? `${r.service.labelFr} pour ${r.sector.labelFr} · Axion-IA.com`
@@ -89,6 +104,11 @@ export default async function SecteurActivite({ params }: Props) {
 
   const r = resolve(secteur, activite);
   if (!r) notFound();
+  // Refonte 2027 : nouveau corps (serveur seulement, contenu-2027). L'ancien code suit, inchangé.
+  if (await nouvelle2027(locale)) {
+    const { CorpsActivite2027 } = await import("../../_v2027/CorpsActivite");
+    return <CorpsActivite2027 secteur={r.sector.slug} activite={r.service.slug} />;
+  }
   const { sector, service, pain, verticale } = r;
 
   // Le financement OPCO / France Travail ne concerne QUE les prestations de

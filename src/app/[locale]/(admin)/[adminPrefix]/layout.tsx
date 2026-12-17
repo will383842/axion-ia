@@ -21,7 +21,7 @@
 // V1 visuel intact ; les ajouts sont passifs jusqu'à la PR 5/6.
 
 import { compterCollaborateursAValider } from "@/server/admin/collaborateurs-nav-counts";
-import { compterDemandesARappeler } from "@/server/admin/demandes-nav-counts";
+import { compterDemandesNav } from "@/server/admin/demandes-nav-counts";
 import {
   AVIS_A_VALIDER_VIDES,
   compterAvisAValider,
@@ -51,6 +51,7 @@ import {
 import type { AdminNotificationItem } from "@/components/admin/ui";
 import { unstable_cache } from "next/cache";
 import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
+import { entreesApporteursV10 } from "@/features/apporteurs-reseau/design-v10/entrees-console-v10";
 import { buildAdminNav, type AdminNavItem } from "@/lib/admin-nav";
 import { AdminCommandPalette } from "./AdminCommandPalette";
 import { getFailedJobsCount } from "@/server/actions/content-gen/jobs";
@@ -254,6 +255,8 @@ function buildNav(
         missions: entreesFormateurs.missions,
       },
       virementsAFaire,
+      // Lot DS-20 : `undefined` tant que la console V10 est éteinte = la barre d'avant.
+      apporteursV10: entreesApporteursV10(),
     }),
   ];
 }
@@ -433,7 +436,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
         : FORMATEURS_NAV_VIDES,
       compterAvisAValider().catch(() => AVIS_A_VALIDER_VIDES),
       compterCollaborateursAValider().catch(() => 0),
-      compterDemandesARappeler(new Date()).catch(() => ({ maintenant: 0, nonRecontactes: 0 })),
+      compterDemandesNav(new Date()).catch(() => ({ maintenant: 0, nonRecontactes: 0 })),
     ]);
 
     failedJobsCount = failedCount;
@@ -584,7 +587,13 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
               </span>
             </span>
           }
-          commandPalette={<AdminCommandPalette adminPrefix={adminPrefix} />}
+          commandPalette={
+            <AdminCommandPalette
+              adminPrefix={adminPrefix}
+              // Lot IMP-17 : « À traiter » dans ⌘K, comme dans le rail (undefined si V10 éteinte).
+              apporteursV10={entreesApporteursV10()}
+            />
+          }
           notifications={
             <AdminNotificationsDropdown items={notificationItems} allHref={`${adminBase}/alerts`} />
           }

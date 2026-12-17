@@ -10,6 +10,7 @@ import {
   lireVuePageEquipe,
   lireVuePageEquipeV2,
 } from "@/features/apporteurs-reseau/page-equipe-lecture";
+import { pageProvisoireEnLigne } from "@/features/apporteurs-reseau/page-provisoire-espace";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
 import { Coquille, EcranInvalide } from "../../Coquille";
@@ -48,7 +49,10 @@ export default async function RetirerMaPage({ params }: PageProps) {
   const vue = (await maPageV2Active())
     ? await lireVuePageEquipeV2(dossier)
     : await lireVuePageEquipe(dossier);
+  // Page provisoire en ligne : le même geste, la même fonction unique de retrait (le texte de la case le promet).
+  const provisoire = await pageProvisoireEnLigne(dossier.id);
   const retirable =
+    provisoire ||
     vue.etat === "en_ligne" ||
     vue.etat === "apercu_pret" ||
     vue.etat === "apercu_repli" ||
@@ -61,7 +65,7 @@ export default async function RetirerMaPage({ params }: PageProps) {
     );
   }
   const R = T.retrait;
-  const demande = vue.etat !== "en_ligne";
+  const demande = !provisoire && vue.etat !== "en_ligne";
   return (
     <EspaceCadre
       actif="mapage"

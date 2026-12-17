@@ -10,7 +10,11 @@ import { join, relative, sep } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const RACINE = process.cwd();
-const ADMISE = "src/app/[locale]/audit/demande/page.tsx";
+// La page de demande d'audit : l'ancienne (page.tsx) et la v2027 (son corps, derrière l'interrupteur `audit-demande`).
+const ADMISES = [
+  "src/app/[locale]/audit/demande/_v2027/Corps.tsx",
+  "src/app/[locale]/audit/demande/page.tsx",
+];
 
 function fichiersTsx(dossier: string): string[] {
   const sortie: string[] = [];
@@ -35,7 +39,7 @@ describe('defaultType="audit" réservé à /audit/demande', () => {
     ]
       .filter((f) => motif.test(readFileSync(f, "utf8")))
       .map((f) => relative(RACINE, f).split(sep).join("/"));
-    expect(trouves).toEqual([ADMISE]);
+    expect(trouves.sort()).toEqual(ADMISES);
   });
 
   it('/demande-devis pose defaultType="devis"', () => {

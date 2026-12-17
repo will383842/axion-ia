@@ -15,6 +15,36 @@ export type PeriodeMois = 3 | 6 | 12;
 export const periodeDepuis = (brut: unknown): PeriodeMois =>
   brut === "3" ? 3 : brut === "12" ? 12 : 6;
 
+/** Période de « Mon activité » (V10) lue dans `?periode=` : 3, 6, 12 mois ou « tout » ; sinon 6. */
+export type PeriodeActivite = "3" | "6" | "12" | "tout";
+export const periodeActiviteDepuis = (brut: unknown): PeriodeActivite =>
+  brut === "3" || brut === "12" || brut === "tout" ? brut : "6";
+
+/** Plafond d'une lecture « depuis le début » : 24 mois (la lecture elle-même est bornée à 1 000 lignes). */
+export const MOIS_MAX_DEPUIS_LE_DEBUT = 24;
+
+/**
+ * Nombre de mois, mois courant compris, depuis le mois d'arrivée (1 à 24). Date inconnue ou illisible :
+ * 12. Pure : elle ne lit rien, elle sert à une lecture existante.
+ */
+export function moisDepuisLeDebut(
+  maintenant: Date,
+  debut: Date | string | null | undefined,
+): number {
+  const d = debut instanceof Date ? debut : debut ? new Date(debut) : null;
+  if (d === null || Number.isNaN(d.getTime())) return 12;
+  const a = decouperCle(moisParis(maintenant));
+  const b = decouperCle(moisParis(d));
+  const n = (a.annee - b.annee) * 12 + (a.mois - b.mois) + 1;
+  return Math.min(MOIS_MAX_DEPUIS_LE_DEBUT, Math.max(1, n));
+}
+
+/** Une date au milieu du mois situé `n` mois avant celui de `maintenant` : la fenêtre « d'avant ». */
+export function maintenantDecale(maintenant: Date, n: number): Date {
+  const { annee, mois } = decouperCle(moisParis(maintenant));
+  return new Date(Date.UTC(annee, mois - 1 - n, 15, 12));
+}
+
 /** Découpe une clé « AAAA-MM » (les valeurs par défaut couvrent une clé mal formée). */
 function decouperCle(cle: string): { annee: number; mois: number } {
   const [annee = 0, mois = 1] = cle.split("-").map(Number);
@@ -34,7 +64,7 @@ export function moisParis(d: Date): string {
 }
 
 /** Les `n` clés de mois de la période, du plus ancien au plus récent (dernière = mois courant). */
-export function moisDeLaPeriode(maintenant: Date, n: PeriodeMois): string[] {
+export function moisDeLaPeriode(maintenant: Date, n: number): string[] {
   const { annee, mois } = decouperCle(moisParis(maintenant));
   const cles: string[] = [];
   for (let i = n - 1; i >= 0; i -= 1) {
@@ -56,7 +86,7 @@ export function libelleMois(cle: string): string {
  * Début de lecture en base : premier jour du plus ancien mois de la période, moins deux jours de
  * marge de fuseau. Le filtre exact se fait ensuite par clé `moisParis`.
  */
-export function debutDeRequete(maintenant: Date, n: PeriodeMois): Date {
+export function debutDeRequete(maintenant: Date, n: number): Date {
   const { annee, mois } = decouperCle(moisParis(maintenant));
   const premierJour = Date.UTC(annee, mois - (n - 1) - 1, 1);
   return new Date(premierJour - 2 * 86_400_000);
@@ -112,7 +142,7 @@ export interface MoisStats {
 }
 
 export interface StatsEspaceVue {
-  periode: PeriodeMois;
+  periode: number;
   mois: MoisStats[];
   entonnoir: { declarees: number; validees: number; reglees: number; versees: number };
   parType: { libelle: string; cents: number; nombre: number }[];
@@ -134,7 +164,7 @@ export interface StatsEspaceVue {
 export function assemblerStats(
   apporteurId: string,
   maintenant: Date,
-  periode: PeriodeMois,
+  periode: number,
   p: PresentationStat[],
   r: ReservationStat[],
   c: CommissionStat[],

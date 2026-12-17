@@ -253,6 +253,8 @@ vi.mock("@/lib/prisma", () => {
       ),
     },
     client: { findMany: vi.fn(async () => []) },
+    // Étape « pages-provisoires-masquees » du passage : aucune page provisoire dans cette base en mémoire.
+    teamMember: { findMany: vi.fn(async () => []) },
     priseEnChargeSociete: {
       findMany: vi.fn(async (a: { where: { siren: string } }) =>
         db.prises.filter((x) => x.siren === a.where.siren).map((x) => ({ ...x })),

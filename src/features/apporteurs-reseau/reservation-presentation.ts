@@ -143,6 +143,23 @@ export async function enregistrerReservation(
 }
 
 /**
+ * Fin de réservation SANS droit (fausse déclaration) : la fin est ramenée à la réception moins 1 ms, donc aucune
+ * commande n'est couverte et aucune commission n'est possible. Conditionnelle : ne touche qu'une réservation qui
+ * courait au-delà de ce terme. NE rattrape AUCUNE erreur (l'appelant décide).
+ */
+export async function cloreReservationSansDroit(
+  presentationId: string,
+  receptionAt: Date,
+  db: Pick<typeof prisma, "presentationReservation"> = prisma,
+): Promise<void> {
+  const terme = new Date(receptionAt.getTime() - 1);
+  await db.presentationReservation.updateMany({
+    where: { presentationId, reserveeJusquAt: { gt: terme } },
+    data: { reserveeJusquAt: terme },
+  });
+}
+
+/**
  * La clé d'un rendez-vous : « calendly:<id> » s'il vient de Calendly, sinon « rencontre:<id> »,
  * sinon `null`. La clé Calendly prime TOUJOURS (une rencontre née d'un événement Calendly garde
  * la clé de l'événement : un seul rendez-vous, une seule clé).

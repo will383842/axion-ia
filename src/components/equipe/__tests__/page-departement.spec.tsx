@@ -3,11 +3,19 @@ import { render } from "@testing-library/react";
 
 import type { MembrePublic } from "@/lib/equipe/depuis-membre";
 
-const lecture = vi.hoisted(() => ({ membres: [] as unknown[], erreur: null as Error | null }));
+const lecture = vi.hoisted(() => ({
+  membres: [] as unknown[],
+  erreur: null as Error | null,
+  provisoires: [] as Array<{ slug: string; prenom: string; ville: string | null }>,
+}));
 
 vi.mock("@/lib/equipe/collaborateurs", () => ({
   listPublishedMembers: () =>
     lecture.erreur ? Promise.reject(lecture.erreur) : Promise.resolve(lecture.membres),
+}));
+// D3 : la lecture réelle (interrupteurs, cache, base) est testée à part ; ici, ce qu'elle rend.
+vi.mock("@/lib/equipe/carte-source", () => ({
+  lireProvisoiresDuDepartement: async () => lecture.provisoires,
 }));
 vi.mock("next-intl/server", () => ({ setRequestLocale: () => undefined }));
 vi.mock("next/navigation", () => ({
@@ -100,6 +108,7 @@ async function rendre(region: string, code: string) {
 afterEach(() => {
   lecture.membres = [];
   lecture.erreur = null;
+  lecture.provisoires = [];
 });
 
 describe("page département", () => {
@@ -167,6 +176,33 @@ describe("page département", () => {
       "Ille-et-Vilaine",
     ]);
     expect(fil.itemListElement[3]?.item).toMatch(/\/fr\/implantations\/bretagne\/departement\/35$/);
+  });
+
+  it("D3 : une page provisoire visible du département y figure (lien), hors ItemList", async () => {
+    lecture.membres = [membre("alice", "35")];
+    lecture.provisoires = [
+      { slug: "carla-ille-et-vilaine", prenom: "Carla", ville: null },
+      { slug: "dora-rennes", prenom: "Dora", ville: "Rennes" },
+    ];
+    const r = await rendre("bretagne", "35");
+    const bloc = r.c.querySelector("[data-provisoires]");
+    expect(bloc).not.toBeNull();
+    expect(bloc?.querySelector('a[href="/equipe/carla-ille-et-vilaine"]')?.textContent).toBe(
+      "Carla",
+    );
+    expect(bloc?.querySelector('a[href="/equipe/dora-rennes"]')?.textContent).toBe("Dora, Rennes");
+    expect(r.texte).not.toMatch(/provisoire/i);
+    // Pages en `noindex` : jamais dans la liste structurée de la page indexée.
+    const liste = r.ld.find((n) => n["@type"] === "ItemList") as { numberOfItems: number };
+    expect(liste.numberOfItems).toBe(1);
+    expect(JSON.stringify(r.ld)).not.toContain("carla");
+  });
+
+  it("D3 : interrupteurs éteints (lecture vide) : aucune section, aucune trace", async () => {
+    lecture.membres = [membre("alice", "35")];
+    const r = await rendre("bretagne", "35");
+    expect(r.c.querySelector("[data-provisoires]")).toBeNull();
+    expect(r.texte).not.toMatch(/rejoint l(’|')équipe récemment/);
   });
 
   it("département inconnu ou mauvaise région : 404", async () => {

@@ -7,9 +7,11 @@
  * résiliation. Aucune relance du collaborateur. Les coordonnées ne vont jamais dans le journal.
  */
 import { prisma } from "@/lib/prisma";
-import { decryptPii } from "@/lib/pii-crypto";
+import { decryptPii, encryptPii } from "@/lib/pii-crypto";
 import { envoyer } from "@/features/apporteurs-reseau/envois";
 import type { Informe } from "./decision";
+import type { IssuePoseGarde } from "./garde";
+import { libelleLimite } from "./garde-libelles";
 import { calculerFenetre, fenetreRappelActive, reprendreSansFenetre } from "./fenetre";
 import { JOB_ID_DEMANDE_VIA_PAGE } from "./reprise";
 
@@ -84,6 +86,8 @@ export async function informerCollaborateur(
   demande: DemandeAInformer,
   donnees: DonneesDemande,
   maintenant: Date = new Date(),
+  /** Issue de `poserGarde` (lot L3) : absente ou « hors_regime » = parcours habituel, rien ne change. */
+  garde?: IssuePoseGarde,
 ): Promise<ResultatInformer> {
   const avec = demande.informe === "avec_coordonnees";
   if (
@@ -94,6 +98,14 @@ export async function informerCollaborateur(
     return { informe: false, motif: demande.informe };
   }
   const fenetre = await fenetreRappelActive();
+  // Régime garde : l'heure limite remplace la fenêtre de 4 heures ouvrées (une seule source d'heures :
+  // `lib/equipe/garde-demande.ts`). Pas de fenêtre ouverte, pas de reprise « sans fenêtre » après l'envoi.
+  // Tout statut posé par `poserGarde` autre que « hors_regime » et « non_ecrit » relève du régime : coordonnées chiffrées,
+  // aucune fenêtre de 4 h. Seul « garde » promet une heure limite ; les autres (bloque, indisponible, doublon) sont
+  // « informé sans boutons » (plan § 4).
+  const enGarde =
+    garde !== undefined && garde.statut !== "hors_regime" && garde.statut !== "non_ecrit";
+  const sansBoutons = enGarde && garde?.statut !== "garde";
   const recueAt = donnees.recueAt;
   if (!demande.apporteurId) return echec(demande, "non_envoye_erreur", recueAt, fenetre);
 
@@ -107,7 +119,7 @@ export async function informerCollaborateur(
       return await echec(demande, "non_envoye_erreur", recueAt, fenetre);
     }
     // DEM-1f : la fenêtre part de l'instant où #7 est mis en file ; sans calcul, pas de fenêtre.
-    const ouverte = fenetre && avec ? calculerFenetre(maintenant) : null;
+    const ouverte = fenetre && avec && !enGarde ? calculerFenetre(maintenant) : null;
 
     const payload: Record<string, unknown> = {
       prenom: decryptPii(a.prenom) ?? "",
@@ -117,16 +129,29 @@ export async function informerCollaborateur(
       rappelSouhaite: donnees.rappelSouhaite,
       // `fenetreFin` : calculée par E9b (absente tant qu'elle n'existe pas).
       ...(ouverte ? { fenetreRappelFin: ouverte.libelle } : {}),
+      ...(garde?.statut === "garde"
+        ? { gardeJusqu: libelleLimite(garde.gardeJusquAt, maintenant) }
+        : {}),
+      ...(sansBoutons ? { repriseGarde: true } : {}),
     };
+    // Constat 12 de l'audit : la charge du job (gardée dans Redis 7 à 30 jours, hors de portée de l'effacement RGPD) ne
+    // porte AUCUNE coordonnée en clair dans le régime garde ; le gabarit les déchiffre au rendu.
+    const protege = (v: string): string => encryptPii(v);
     if (avec) {
       Object.assign(payload, {
         entreprise: donnees.entreprise ?? undefined,
         siret: demande.siret ?? undefined,
-        contactNom: donnees.contact.nom,
-        contactEmail: donnees.contact.email,
-        contactTelephone: donnees.contact.telephone ?? undefined,
+        contactNom: enGarde ? protege(donnees.contact.nom) : donnees.contact.nom,
+        contactEmail: enGarde ? protege(donnees.contact.email) : donnees.contact.email,
+        contactTelephone: donnees.contact.telephone
+          ? enGarde
+            ? protege(donnees.contact.telephone)
+            : donnees.contact.telephone
+          : undefined,
         ville: donnees.ville ?? undefined,
-        message: donnees.message.slice(0, MESSAGE_MAX),
+        message: enGarde
+          ? protege(donnees.message.slice(0, MESSAGE_MAX))
+          : donnees.message.slice(0, MESSAGE_MAX),
       });
     }
 
@@ -146,7 +171,7 @@ export async function informerCollaborateur(
           ? { transmiseAt: maintenant, fenetreRappelFinAt: ouverte.fin }
           : { transmiseAt: maintenant },
       );
-      if (fenetre && !ouverte) await reprendreSansFenetre(demande, recueAt, true);
+      if (fenetre && !ouverte && !enGarde) await reprendreSansFenetre(demande, recueAt, true);
       try {
         await prisma.teamMemberEvent.create({
           data: {

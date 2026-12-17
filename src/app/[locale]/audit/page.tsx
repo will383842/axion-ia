@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { partageCarte } from "@/lib/images/cartes";
 import { DELAI_RAPPORT_JOURS_OUVRES } from "@/content/journee-ia-commun";
 import { EncartEnVideo } from "@/components/videos/EncartEnVideo";
@@ -61,6 +62,11 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle("audit", locale)) {
+    const { metaAuditHub2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("audit", await metaAuditHub2027());
+  }
   const loc: "fr" | "en" = locale === "fr" ? "fr" : "en";
   const titleStr =
     loc === "fr"
@@ -85,6 +91,12 @@ export default async function AuditHub({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
+  if (await pageNouvelle("audit", locale)) {
+    const { CorpsAuditHub2027 } = await import("./_v2027/Corps");
+    return <CorpsAuditHub2027 />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
 

@@ -52,7 +52,8 @@ const de = (e: EntreeAujourdhui, cle: string) => feux(e).find((f) => f.cle === c
 describe("construireFeuxSante", () => {
   it("rend un feu par domaine, tous verts quand tout est lu et récent", () => {
     const r = feux(entree());
-    expect(r.map((f) => f.cle)).toEqual(DOMAINES.map((d) => d.cle));
+    // « Valeurs » (P-mesure-4) n'apparaît que si la fonction est allumée : voir alertes/__tests__/valeurs.spec.ts.
+    expect(r.map((f) => f.cle)).toEqual(DOMAINES.map((d) => d.cle).filter((c) => c !== "valeurs"));
     expect(r.every((f) => f.etat === "ok")).toBe(true);
     expect(r.every((f) => f.constat.length > 0)).toBe(true);
   });
