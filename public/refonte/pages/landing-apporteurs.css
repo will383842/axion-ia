@@ -326,6 +326,18 @@
   }
 }
 
+.p27 .lap-lien {
+  margin: var(--s-3) 0 0;
+}
+.p27 .lap-lien a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  color: inherit;
+  text-underline-offset: 4px;
+}
+
 /* Fin de page */
 .p27 .lap-final {
   display: grid;

@@ -35,6 +35,7 @@ import {
   FIL,
   H1,
   HERO,
+  LIENS,
   LIBELLE_BOUTON,
   PAGE_WEB,
   PRIMES,
@@ -210,6 +211,11 @@ export function CorpsLandingApporteurs2027() {
           </p>
         ) : null}
         <p className="lap-detail">{COMMISSIONS.regle}</p>
+        <p className="lap-lien">
+          <Link href={LIENS.journee.href} prefetch={false}>
+            {LIENS.journee.libelle}
+          </Link>
+        </p>
       </Section>
 
       {/* 7. Pour commencer, questions */}
@@ -234,6 +240,11 @@ export function CorpsLandingApporteurs2027() {
         <div className="lap-final">
           <Titre niveau={2} id="lap-t-fin" texte={APPEL_FINAL.titre} />
           <BoutonDevenir depuis="bas" clair />
+          <p className="lap-lien">
+            <Link href={LIENS.dossier.href} prefetch={false}>
+              {LIENS.dossier.libelle}
+            </Link>
+          </p>
           <p className="lap-src">
             {STATUT_PIED} Page mise à jour le{" "}
             <time dateTime={DATE_MAJ_ISO}>{DATE_MAJ_LISIBLE}</time>.

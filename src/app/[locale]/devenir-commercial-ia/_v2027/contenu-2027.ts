@@ -106,6 +106,15 @@ export const ESPACE = {
   legende: "Accueil de l’espace apporteur",
 };
 
+/** Liens de l'ancienne page conservés (aucune perte de maillage) : la Journée IA, et le retour au dossier d'un apporteur. */
+export const LIENS = {
+  journee: { href: "/fr/journee-ia", libelle: "Voir la Journée IA" },
+  dossier: {
+    href: "/apporteur/dossier/retrouver",
+    libelle: "Déjà apporteur ? Retrouver mon dossier",
+  },
+};
+
 export const COMMISSIONS = {
   titre: { avant: "Votre ", accent: "commission" } as TexteAccent,
   libelle: "par Journée IA payée",

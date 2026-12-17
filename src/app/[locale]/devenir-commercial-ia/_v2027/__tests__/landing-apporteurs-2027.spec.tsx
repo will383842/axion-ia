@@ -8,7 +8,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { lienResolu } from "../../../../../../tests/unit/refonte/outils/liens";
+import { lienResolu, pageSurDisque } from "../../../../../../tests/unit/refonte/outils/liens";
 import {
   sansCommentaires,
   textesDe,
@@ -148,8 +148,15 @@ describe("rendu du corps", () => {
     const hrefs = [...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]!);
     for (const h of hrefs.filter((x) => x.startsWith("/") && !x.startsWith("//"))) {
       const sansLocale = h.replace(/^\/fr(?=\/|$|#|\?)/, "") || "/";
+      // « /apporteur/... » est hors des routes [locale] : on vérifie la page sur disque.
+      if (h.startsWith("/apporteur/")) {
+        expect(pageSurDisque("src/app", h), h).toBe(true);
+        continue;
+      }
       expect(lienResolu(sansLocale), h).toBe(true);
     }
+    expect(hrefs).toContain("/fr/journee-ia");
+    expect(hrefs).toContain("/apporteur/dossier/retrouver");
     expect(hrefs.filter((h) => /^https?:/.test(h))).toEqual([]);
   });
 
