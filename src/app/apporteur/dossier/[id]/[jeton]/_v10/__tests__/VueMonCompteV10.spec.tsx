@@ -54,11 +54,7 @@ const CTX_CONSOLE: ContexteEspace = {
   base: "/fr/console/apporteurs/x/espace",
 };
 
-const rendre = async (
-  ctx: ContexteEspace = CTX,
-  pieces: unknown[] = [],
-  codeEmail?: string,
-) =>
+const rendre = async (ctx: ContexteEspace = CTX, pieces: unknown[] = [], codeEmail?: string) =>
   renderToStaticMarkup(
     await VueMonCompteV10({
       ctx,

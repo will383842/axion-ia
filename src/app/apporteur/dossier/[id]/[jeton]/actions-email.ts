@@ -79,7 +79,9 @@ function codeDuRefus(code: string | undefined): CodeEmail {
 function siEteint(id: string, jeton: string): void {
   if (!changementEmailActif()) {
     const base = `/apporteur/dossier/${encodeURIComponent(id)}/${encodeURIComponent(jeton)}`;
-    redirect(espaceV10Pour(id) ? `${base}/documents?email=ferme#email` : `${base}?email=ferme#email`);
+    redirect(
+      espaceV10Pour(id) ? `${base}/documents?email=ferme#email` : `${base}?email=ferme#email`,
+    );
   }
 }
 
