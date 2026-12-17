@@ -111,6 +111,9 @@ const HORS_AUDIT = [
   // L'audit E2E exige un 200 sur chaque route de la liste : y inscrire `/fr/videos` ferait
   // rougir la suite à chaque déploiement d'avant la première vidéo.
   "/videos",
+  // Refonte 2027 (famille presse) : route nouvelle derrière l'interrupteur « presse » ; tant que
+  // la clé vaut « ancienne », elle répond 404 au public. L'auditer mesurerait le 404.
+  "/presse/kit-media",
   // Questionnaire du Baromètre 2027 : noindex, collecte temporaire.
   "/questionnaire-barometre-ia-2027",
 ];

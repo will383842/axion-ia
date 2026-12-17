@@ -1,0 +1,430 @@
+/*
+ * Méthodologie et Transparence IA v2027 : feuille COMMUNE aux deux pages, servie comme FICHIER STATIQUE, liée par
+ * <link precedence> seulement quand l'un des deux nouveaux corps est rendu. Toutes les règles sont sous `.p27`.
+ * Aucun hex, aucun rgba : jetons de globals.css. Source : maquettes 33-methodo-transparence (16/12/2026).
+ * Mobile d'abord : texte ≥ 16 px, cibles tactiles ≥ 44 px, aucune largeur fixe (rien ne déborde à 320 px).
+ * Aucun JavaScript propre à la page ; les images sont des SVG aux dimensions réservées (CLS 0).
+ */
+
+/* Héros commun */
+.p27 .mt-hero {
+  background: var(--color-bg);
+  padding-block: 12px var(--s-6);
+}
+.p27 .mt-hero-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+  align-items: center;
+}
+.p27 .mt-tx {
+  display: grid;
+  gap: var(--s-2);
+  justify-items: start;
+  min-width: 0;
+}
+.p27 .mt-tx > * {
+  margin-block: 0;
+}
+.p27 .mt-chip {
+  display: inline-block;
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-pep-peche);
+  color: var(--color-terracotta-deep);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+.p27 .mt-intro {
+  max-width: 60ch;
+  font-size: var(--fs-body);
+  line-height: 1.5;
+}
+.p27 .mt-date {
+  font-size: var(--fs-small);
+  color: var(--color-fg-muted);
+}
+.p27 .mt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-3);
+  align-items: center;
+}
+.p27 .mt-actions .p27-micro {
+  flex-basis: 100%;
+  margin: 0;
+}
+.p27 .mt-lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-terracotta-deep);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.p27 .p27-sec--mocha .mt-lien {
+  color: var(--color-mocha-fg);
+}
+.p27 .mt-vis {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--color-pep-peche);
+}
+.p27 .mt-route {
+  width: 100%;
+  max-width: 24rem;
+  height: auto;
+  aspect-ratio: 320 / 200;
+}
+.p27 .mt-route-voie {
+  fill: none;
+  stroke: var(--color-terracotta);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 2 14;
+}
+.p27 .mt-route-pt {
+  fill: var(--color-terracotta-deep);
+}
+.p27 .mt-route-fin {
+  fill: var(--color-pep-safran);
+}
+.p27 .mt-route-n {
+  fill: var(--color-paper);
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 700;
+}
+.p27 .mt-route-n-fin {
+  fill: var(--color-ink);
+}
+
+/* Textes courants des sections */
+.p27 .mt-sous {
+  margin: 0 0 var(--s-3);
+  max-width: 60ch;
+}
+
+/* Méthodologie : les quatre temps */
+.p27 .mt-cartes {
+  list-style: none;
+  margin: var(--s-4) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-2);
+}
+.p27 .mt-cartes article {
+  height: 100%;
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  padding: var(--s-3);
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+.p27 .mt-cartes article > * {
+  margin: 0;
+}
+.p27 .mt-cartes h3 {
+  font-family: var(--font-serif);
+  font-size: var(--fs-h3);
+  line-height: 1.2;
+}
+.p27 .mt-num {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-terracotta);
+}
+.p27 .mt-appui {
+  font-weight: 600;
+}
+.p27 .mt-livre {
+  justify-self: start;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+
+/* Méthodologie : formule du gain */
+.p27 .mt-formule {
+  list-style: none;
+  margin: var(--s-3) 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-1);
+  counter-reset: mt-f;
+}
+.p27 .mt-formule li {
+  counter-increment: mt-f;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 56px;
+  padding: 0.5rem var(--s-2);
+  border: 1px solid var(--color-border-on-mocha);
+  border-radius: var(--radius-card);
+  background: var(--color-mocha-soft);
+  font-weight: 600;
+}
+.p27 .mt-formule li::before {
+  content: counter(mt-f);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font-size: var(--fs-small);
+}
+.p27 .mt-formule .mt-fin {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  border-color: var(--color-pep-safran);
+}
+.p27 .mt-puces,
+.p27 .mt-droits {
+  list-style: none;
+  margin: 0 0 var(--s-3);
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+}
+.p27 .mt-puces li {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--color-border-on-mocha);
+  border-radius: var(--radius-pill);
+}
+.p27 .mt-droits li {
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  font-weight: 600;
+}
+
+/* Méthodologie : Bras droit IA, façon de travailler, règle */
+.p27 .mt-cite {
+  margin: 0 0 var(--s-2);
+  padding: var(--s-3);
+  max-width: 60ch;
+  border-left: 6px solid var(--color-terracotta-deep);
+  background: var(--color-paper);
+  border-radius: var(--radius-card);
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  line-height: 1.45;
+}
+.p27 .mt-trois {
+  list-style: none;
+  margin: var(--s-3) 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-3);
+}
+.p27 .mt-trois h3 {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-serif);
+  font-size: var(--fs-h3);
+}
+.p27 .mt-trois p {
+  margin: 0;
+}
+.p27 .mt-regle {
+  padding: var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+.p27 .mt-regle p {
+  margin: 0;
+}
+.p27 .mt-regle .mt-cond {
+  margin-top: var(--s-1);
+  font-size: var(--fs-small);
+}
+.p27 .mt-regle a {
+  color: var(--color-terracotta-deep);
+  text-decoration: underline;
+}
+
+/* Transparence : étiquette, qui fait quoi, gros énoncés */
+.p27 .mt-trio {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+}
+.p27 .mt-trio a,
+.p27 .mt-trio span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  color: var(--color-fg);
+  font-weight: 600;
+  text-decoration: none;
+}
+.p27 .mt-trio span[aria-current] {
+  background: var(--color-terracotta-deep);
+  border-color: var(--color-terracotta-deep);
+  color: var(--color-paper);
+}
+.p27 .mt-etiq {
+  min-width: 0;
+  padding: var(--s-3);
+  background: var(--color-paper);
+  border: 2px solid var(--color-terracotta-deep);
+  border-radius: var(--radius-card);
+}
+.p27 .mt-etiq h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--fs-h3);
+}
+.p27 .mt-etiq-sous {
+  margin: 0.25rem 0 var(--s-2);
+  color: var(--color-fg-muted);
+}
+.p27 .mt-etiq ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+}
+.p27 .mt-etiq li {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  font-weight: 600;
+}
+.p27 .mt-etiq small {
+  display: block;
+  font-size: var(--fs-small);
+  font-weight: 400;
+  color: var(--color-fg-muted);
+}
+.p27 .mt-coche {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.p27 .mt-coche-fond {
+  fill: var(--color-terracotta);
+}
+.p27 .mt-coche-trait {
+  fill: none;
+  stroke: var(--color-paper);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p27 .mt-duo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+}
+.p27 .mt-col {
+  padding: var(--s-3);
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+.p27 .mt-col h3 {
+  margin: 0 0 var(--s-1);
+  font-family: var(--font-serif);
+  font-size: var(--fs-h3);
+}
+.p27 .mt-col ul {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.5rem;
+}
+.p27 .mt-note {
+  margin: var(--s-3) 0 0;
+  padding: var(--s-2) var(--s-3);
+  max-width: 60ch;
+  border-left: 6px solid var(--color-pep-safran);
+  background: var(--color-pep-peche);
+  border-radius: var(--radius-card);
+  font-weight: 600;
+}
+.p27 .mt-liens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-3);
+  margin: var(--s-2) 0 0;
+}
+.p27 .mt-gros {
+  list-style: none;
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+}
+.p27 .mt-gros li {
+  padding: var(--s-3);
+  border: 1px solid var(--color-border-on-mocha);
+  border-radius: var(--radius-card);
+  background: var(--color-mocha-soft);
+  font-family: var(--font-serif);
+  font-size: 1.375rem;
+  line-height: 1.3;
+}
+.p27 .mt-actions + .mt-liens {
+  margin-top: var(--s-2);
+}
+
+@media (min-width: 768px) {
+  .p27 .mt-hero {
+    padding-block: 24px var(--s-8);
+  }
+  .p27 .mt-cartes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .p27 .mt-duo,
+  .p27 .mt-trois {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .p27 .mt-trois {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .p27 .mt-gros {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .p27 .mt-formule {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .p27 .mt-formule li {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+  }
+}
+@media (min-width: 1100px) {
+  .p27 .mt-hero-in {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: var(--s-6);
+  }
+  .p27 .mt-cartes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
