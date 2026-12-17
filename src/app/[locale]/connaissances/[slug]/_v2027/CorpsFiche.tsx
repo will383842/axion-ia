@@ -156,7 +156,7 @@ export async function CorpsConnaissance2027({ entry }: { entry: FicheDetail }) {
         <div className="p27-sec">
           <div className="p27-in">
             <div
-              className={`ac-corps${sources.length > 0 || toc.length >= 3 ? " ac-corps--lat" : ""}`}
+              className={`ac-corps${sources.length > 0 || toc.length >= 3 ? "ac-corps--lat" : ""}`}
             >
               <div>
                 <div className="ac-art" dangerouslySetInnerHTML={{ __html: html }} />
