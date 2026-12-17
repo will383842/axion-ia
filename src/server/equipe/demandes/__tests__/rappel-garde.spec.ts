@@ -16,13 +16,9 @@ function faux() {
       siteSetting: {
         findUnique: async (a: { where: { key: string } }) =>
           lignes.has(a.where.key) ? { value: lignes.get(a.where.key) } : null,
-        upsert: async (a: { where: { key: string }; create: { value: unknown } }) => {
-          lignes.set(a.where.key, a.create.value);
+        upsert: async (a: { where: { key: string }; update: { value: unknown } }) => {
+          lignes.set(a.where.key, a.update.value);
           return {};
-        },
-        deleteMany: async (a: { where: { key: string } }) => {
-          lignes.delete(a.where.key);
-          return { count: 1 };
         },
         findMany: async (a: { where: { key: { startsWith: string } } }) =>
           [...lignes]
@@ -48,7 +44,7 @@ describe("rappel avant la fin d'une offre : choix de l'apporteur", () => {
     expect(await apporteursAvecRappel(db)).toEqual([A]);
     expect(await choisirRappelGarde(A, false, db)).toBe(true);
     expect(await rappelGardeActif(A, db)).toBe(false);
-    expect(lignes.size).toBe(0);
+    expect(lignes.get(`equipe.demandes.rappel.${A}`)).toEqual({ actif: false });
   });
 
   it("identifiant invalide ou erreur de base : pas de rappel, jamais d'exception", async () => {

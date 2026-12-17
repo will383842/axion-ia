@@ -516,7 +516,7 @@ async function passerEcheances(maintenant: Date, db: Db, dep: DependancesGardes)
       if (l.siren) {
         try {
           const pec = await dep.priseEnCharge(l.siren, l.siret ?? null, limite);
-          echecsPriseEnCharge.delete(l.id);
+          echecsPriseEnCharge.set(l.id, 0);
           // « occupée » (déjà prise en charge ou autre occupant) : rien à ajouter, la règle s'applique déjà.
           // Tout autre refus (ex. « fenetre_premier_rang ») ne crée AUCUNE prise en charge : on le laisse en trace pour
           // la console, à trancher avec L8 (jamais bloquant ici).
