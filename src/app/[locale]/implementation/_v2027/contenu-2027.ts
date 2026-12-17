@@ -8,8 +8,12 @@
  * n'est tapé ici. Aucun délai chiffré, aucun « abonnement » / « forfait » : « sur devis écrit », délai « précisé au devis ».
  */
 import { PREMIER_CONTACT } from "@/content/offre";
-import { formatAmount, formatTierPrice, JOURNEE_IA_TIER } from "@/content/pricing";
-import { DELAI_DEDUCTION_JOURS, SEUIL_DEVIS_DEDUCTION_EUR } from "@/content/journee-ia-commun";
+import { formatTierPrice, JOURNEE_IA_TIER } from "@/content/pricing";
+import {
+  DEDUCTION_JOURNEE_IA,
+  DELAI_DEDUCTION_JOURS,
+  remplacerJetons,
+} from "@/content/journee-ia-commun";
 import type { QuestionFaq } from "@/components/pages-2027/socle/Faq";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 
@@ -120,7 +124,7 @@ export function faqHub(): QuestionFaq[] {
   return [
     {
       q: "Combien coûte une mise en place d’IA ?",
-      r: `Une mise en place d’IA est facturée sur devis écrit, fixé avant de commencer, selon les outils à relier et le volume à traiter. Le seul prix public d’Axion-IA.com est celui de la Journée IA : ${prix}. Pour cadrer votre projet, le premier pas est ${PREMIER_CONTACT}.`,
+      r: `Une mise en place d’IA est facturée sur devis écrit, fixé avant de commencer, selon les outils à relier et le volume à traiter. Le seul prix affiché sur le site d’Axion-IA.com est celui de la Journée IA : ${prix}. Pour cadrer votre projet, le premier pas est ${PREMIER_CONTACT}.`,
     },
     {
       q: "Combien de temps prend une mise en place d’IA ?",
@@ -152,13 +156,12 @@ export function faqHub(): QuestionFaq[] {
 /** Bloc « Journée IA déduite sous conditions » : jours, seuil et prix lus dans les sources. */
 export function deductionHub() {
   const prix = formatTierPrice(JOURNEE_IA_TIER, "fr");
-  const seuil = formatAmount(SEUIL_DEVIS_DEDUCTION_EUR, "fr", { compact: true });
   return {
     titre: "Journée IA déduite sous conditions",
     jours: `${DELAI_DEDUCTION_JOURS} jours`,
     sousJours: "après la Journée IA",
     phrase: `Vous nous confiez une automatisation ou une intégration dans les ${DELAI_DEDUCTION_JOURS} jours ? Vos ${prix} sont déduits.`,
-    conditions: `Le devis de mise en place d’une automatisation ou d’une intégration recommandée dans le rapport de la Journée IA doit être signé sous ${DELAI_DEDUCTION_JOURS} jours et s’élever à ${seuil} HT au moins, hors abonnements, hébergement et maintenance. La déduction s’applique une seule fois ; elle ne vaut ni pour les formations ni pour les audits, ni si la journée a été remboursée.`,
+    conditions: remplacerJetons(DEDUCTION_JOURNEE_IA),
     lienCgv: { href: "/fr/conditions-generales#article-47", libelle: "CGV, art. 47.7" },
     lienJournee: { href: "/fr/journee-ia", libelle: "Voir la Journée IA" },
   };
@@ -557,7 +560,7 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
       detail: "Facture-0481.pdf, reçue par mail.",
       prepare: "Saisie préparée par l’IA",
       texte:
-        "Fournisseur : Dupont SARL · Montant : 1 284,00 € HT · Échéance : 30 jours. Un champ à vérifier : la TVA.",
+        "Fournisseur : Dupont SARL · Échéance : 30 jours · Montant conforme au bon de commande. Un champ à vérifier : la TVA.",
       bouton: "Enregistrer la saisie",
     },
     h2Faq: { avant: "Vos ", accent: "questions", apres: " sur l’administratif" },
