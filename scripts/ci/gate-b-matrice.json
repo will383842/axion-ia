@@ -2,17 +2,26 @@
   "complet": [
     {
       "tranche": 1,
-      "total": 6,
-      "filtre": "tests/e2e/(flows/|equipe-|qualiopi/(?!public-routes\\.spec))"
+      "total": 3,
+      "filtre": "tests/e2e/(?!refonte/|flows/|equipe-|qualiopi/|apporteurs-ui/(?!(12|15|16|17|18)-)|score-ia-pme|smoke\\.spec|sprint-a-|visibilite|visite-ui)"
     },
-    { "tranche": 2, "total": 6, "filtre": "tests/e2e/qualiopi/public-routes\\.spec" },
-    { "tranche": 3, "total": 6, "filtre": "tests/e2e/(?!flows/|equipe-|qualiopi/|apporteurs-ui/)" },
-    { "tranche": 4, "total": 6, "filtre": "tests/e2e/apporteurs-ui/17-" },
-    { "tranche": 5, "total": 6, "filtre": "tests/e2e/apporteurs-ui/(12|15|16|18)-" },
-    { "tranche": 6, "total": 6, "filtre": "tests/e2e/apporteurs-ui/(?!(12|15|16|17|18)-)" }
+    {
+      "tranche": 2,
+      "total": 3,
+      "filtre": "tests/e2e/refonte/"
+    },
+    {
+      "tranche": 3,
+      "total": 3,
+      "filtre": "tests/e2e/(flows/|equipe-|qualiopi/|apporteurs-ui/(?!(12|15|16|17|18)-)|score-ia-pme|smoke\\.spec|sprint-a-|visibilite|visite-ui)"
+    }
   ],
   "pages": [
-    { "tranche": 2, "total": 2, "filtre": "tests/e2e/qualiopi/public-routes\\.spec" },
+    {
+      "tranche": 2,
+      "total": 2,
+      "filtre": "tests/e2e/qualiopi/public-routes\\.spec"
+    },
     {
       "tranche": 7,
       "total": 2,
