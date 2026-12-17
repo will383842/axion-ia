@@ -65,7 +65,7 @@ export const NOISY_LE_ROI_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Noisy-le-Roi ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Intervention dans vos locaux ou en visio.",
+      a: "Nous intervenons partout en France. Intervention dans vos locaux ou en visio.",
     },
   ],
 };

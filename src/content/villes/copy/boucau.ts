@@ -65,7 +65,7 @@ export const BOUCAU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Boucau ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Mission sur site dans vos locaux.",
+      a: "Nous intervenons partout en France. Mission sur site dans vos locaux.",
     },
   ],
 };

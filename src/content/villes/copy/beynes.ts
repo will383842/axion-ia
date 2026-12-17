@@ -61,7 +61,7 @@ export const BEYNES_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous en présentiel à Beynes ?",
-      a: "Oui. Nous intervenons partout en France, dans vos locaux. Interventions sur site dans vos locaux ou en format hybride visio + présentiel. Tarifs publics.",
+      a: "Oui. Nous intervenons partout en France. Interventions sur site dans vos locaux ou en format hybride visio + présentiel. Tarifs publics.",
     },
     {
       q: "Quels cas IA pour les services à la personne à Beynes ?",

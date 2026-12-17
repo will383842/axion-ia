@@ -144,7 +144,7 @@ export const GRADIGNAN_COPY: VilleCopy = {
           "Most of our Gradignan sites are commissioned by micro-businesses and small SMEs from the eight activity zones and the Laurenzane shopping centre: neighbourhood shops, restaurants, personal services. We build them showcase sites and online stores (WordPress/WooCommerce, Shopify, Prestashop or custom code) with AI-assisted booking and quotes.",
           "Strong demand from the town's healthcare and liberal professions: appointment-booking sites, pre-qualification forms and assistants that route patients or clients to the right contact, with GDPR-compliant data handling and EU hosting.",
           "Immediate proximity to the Talence-Pessac-Gradignan university domain (ENSEGID, ENSC, Université de Bordeaux) and the Gradignan Premières incubator at the Château de l'Ermitage: we support project leaders and startups on web MVPs and AI-native SaaS platforms (RAG chatbot, semantic search, agents).",
-          "Our consultants come on site — at La Canopée, at your unit in an activity zone or at your practice. Axion-IA.com works anywhere in France, at your premises, including in Gradignan.",
+          "Our consultants come on site — at La Canopée, at your unit in an activity zone or at your practice. Axion-IA.com works at your premises anywhere in France, including in Gradignan.",
         ],
         methodology: [
           {

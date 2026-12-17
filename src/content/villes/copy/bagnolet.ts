@@ -214,7 +214,7 @@ export const BAGNOLET_COPY: VilleCopy = {
           },
           {
             q: "Do you work on site in Bagnolet and eastern Paris?",
-            a: "Yes. Axion-IA.com works anywhere in France, at your premises, including in Bagnolet, Montreuil, Pantin, Les Lilas and Romainville. Kick-off and acceptance happen at your premises; iterations can be remote.",
+            a: "Yes. Axion-IA.com works at your premises anywhere in France, including in Bagnolet, Montreuil, Pantin, Les Lilas and Romainville. Kick-off and acceptance happen at your premises; iterations can be remote.",
           },
           {
             q: "Are we dependent on Axion-IA.com after delivery?",

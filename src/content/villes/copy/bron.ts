@@ -218,7 +218,7 @@ export const BRON_COPY: VilleCopy = {
           },
           {
             q: "How long for a quote and where do you travel?",
-            a: "Quote from 24-48 h depending on project complexity. Axion-IA.com works anywhere in France, at your premises, including in Bron.",
+            a: "Quote from 24-48 h depending on project complexity. Axion-IA.com works at your premises anywhere in France, including in Bron.",
           },
         ],
         guarantees:

@@ -67,7 +67,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
   distancesFr:
     "Argenteuil est au cœur des bassins d'emplois du Grand Paris, entre La Défense et Cergy. Axion IA intervient partout en France, dans vos locaux, y compris à Argenteuil.",
   distancesEn:
-    "Argenteuil sits at the heart of the Grand Paris employment hubs, between La Défense and Cergy. Axion-IA.com works anywhere in France, at your premises, including in Argenteuil.",
+    "Argenteuil sits at the heart of the Grand Paris employment hubs, between La Défense and Cergy. Axion-IA.com works at your premises anywhere in France, including in Argenteuil.",
 
   ecosystemFr:
     "Tissu B2B diversifié — 9 045 établissements actifs, 2 690 créations d'entreprises par an. Dominante commerce/transports (61,9 %), BTP (23,6 %), secteur public et santé (8,8 %), industrie héritée de Dassault Aviation (5,4 %). Parc du Val d'Argent (industrie/logistique/tertiaire), site Dassault en reconversion urbaine. Rayonnement Cap Digital (numérique/IA) et Mov'eo (mobilité/aéronautique). Connexion rapide La Défense et Grand Paris.",

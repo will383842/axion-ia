@@ -61,7 +61,7 @@ export const BEAUZELLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA à Beauzelle ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Intervention 1 journée minimum, atelier pratique dans vos locaux.",
+      a: "Nous intervenons partout en France. Intervention 1 journée minimum, atelier pratique dans vos locaux.",
     },
     {
       q: "Proposez-vous du coaching individuel à Beauzelle ?",

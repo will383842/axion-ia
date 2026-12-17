@@ -65,7 +65,7 @@ export const MONTDIDIER_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Montdidier ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Mission sur site dans vos locaux ou exploitation.",
+      a: "Nous intervenons partout en France. Mission sur site dans vos locaux ou exploitation.",
     },
   ],
 };

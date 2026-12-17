@@ -218,7 +218,7 @@ export const MASSY_COPY: VilleCopy = {
           },
           {
             q: "Do you operate beyond Massy, across the southern Essonne and towards Saclay?",
-            a: "Yes. Axion-IA.com works anywhere in France, at your premises, including western Essonne, the Saclay plateau and the southern Paris region. Kick-off and acceptance can happen on site; development iterations run in a hybrid on-site/remote mode.",
+            a: "Yes. Axion-IA.com works at your premises anywhere in France, including western Essonne, the Saclay plateau and the southern Paris region. Kick-off and acceptance can happen on site; development iterations run in a hybrid on-site/remote mode.",
           },
         ],
         guarantees:

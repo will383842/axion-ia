@@ -218,7 +218,7 @@ export const NOISY_LE_GRAND_COPY: VilleCopy = {
           },
           {
             q: "Where is data hosted and how do you operate in Noisy-le-Grand?",
-            a: "European Union hosting by default, GDPR compliance built in from the design stage. Axion-IA.com works anywhere in France, at your premises, including at your Mont d'Est, Pavé Neuf or town-centre offices. The kick-off is always in person.",
+            a: "European Union hosting by default, GDPR compliance built in from the design stage. Axion-IA.com works at your premises anywhere in France, including at your Mont d'Est, Pavé Neuf or town-centre offices. The kick-off is always in person.",
           },
         ],
         guarantees:

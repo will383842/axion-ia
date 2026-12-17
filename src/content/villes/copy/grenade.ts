@@ -65,7 +65,7 @@ export const GRENADE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA à Grenade ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Intervention 1 journée minimum, atelier pratique dans vos locaux. Équipes autonomes.",
+      a: "Nous intervenons partout en France. Intervention 1 journée minimum, atelier pratique dans vos locaux. Équipes autonomes.",
     },
   ],
 };

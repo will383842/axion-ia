@@ -61,7 +61,7 @@ export const SAINT_ORENS_DE_GAMEVILLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une intervention IA à Saint-Orens ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Intervention 1 journée minimum, atelier pratique dans vos locaux. Vos collaborateurs gèrent ensuite la stack en autonomie.",
+      a: "Nous intervenons partout en France. Intervention 1 journée minimum, atelier pratique dans vos locaux. Vos collaborateurs gèrent ensuite la stack en autonomie.",
     },
     {
       q: "Proposez-vous du coaching IA individuel à Saint-Orens ?",

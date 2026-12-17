@@ -65,7 +65,7 @@ export const BREAL_SOUS_MONTFORT_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Bréal-sous-Montfort ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans vos locaux, bureau ou atelier. Tarifs publics et transparents.",
+      a: "Nous intervenons partout en France. Intervention sur site dans vos locaux, bureau ou atelier. Tarifs publics et transparents.",
     },
   ],
 };

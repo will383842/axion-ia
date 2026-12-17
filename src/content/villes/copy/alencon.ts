@@ -234,7 +234,7 @@ export const ALENCON_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous avec les sous-traitants automobiles de Faurecia à Alençon ?",
-      a: "Oui. Nous accompagnons les TPE et PME équipementiers de l'écosystème Faurecia et plus largement les sous-traitants rang 1 et rang 2 de Renault et Stellantis présents autour d'Alençon, sur des cas d'usage IA concrets : contrôle qualité visuel, maintenance prédictive, automatisation des reportings clients et pilotage des flux logistiques industriels.",
+      a: "Oui. Nous accompagnons les TPE et PME équipementiers et plus largement les sous-traitants automobiles de rang 1 et rang 2 présents autour d'Alençon, sur des cas d'usage IA concrets : contrôle qualité visuel, maintenance prédictive, automatisation des reportings clients et pilotage des flux logistiques industriels.",
     },
     {
       q: "Quels secteurs spécifiques à Alençon accompagnez-vous le plus ?",

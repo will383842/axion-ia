@@ -65,7 +65,7 @@ export const ORTHEZ_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Orthez ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Mission sur site dans vos locaux, atelier ou exploitation.",
+      a: "Nous intervenons partout en France. Mission sur site dans vos locaux, atelier ou exploitation.",
     },
   ],
 };

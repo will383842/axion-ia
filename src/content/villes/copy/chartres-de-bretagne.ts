@@ -65,7 +65,7 @@ export const CHARTRES_DE_BRETAGNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Chartres-de-Bretagne ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Interventions directement dans vos locaux zone d'activités.",
+      a: "Nous intervenons partout en France. Interventions directement dans vos locaux zone d'activités.",
     },
   ],
 };

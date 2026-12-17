@@ -65,7 +65,7 @@ export const DOMBASLE_SUR_MEURTHE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Dombasle-sur-Meurthe ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Missions sur site dans vos locaux industriels, bureau ou commerce.",
+      a: "Nous intervenons partout en France. Missions sur site dans vos locaux industriels, bureau ou commerce.",
     },
   ],
 };

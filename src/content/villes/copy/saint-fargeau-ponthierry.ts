@@ -65,7 +65,7 @@ export const SAINT_FARGEAU_PONTHIERRY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Saint-Fargeau-Ponthierry ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Intervention dans vos locaux, atelier pratique, livraison d'outils configurés.",
+      a: "Nous intervenons partout en France. Intervention dans vos locaux, atelier pratique, livraison d'outils configurés.",
     },
   ],
 };

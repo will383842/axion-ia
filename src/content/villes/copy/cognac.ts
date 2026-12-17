@@ -65,7 +65,7 @@ export const COGNAC_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Cognac ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Mission sur site dans vos locaux, chai, distillerie ou bureau.",
+      a: "Nous intervenons partout en France. Mission sur site dans vos locaux, chai, distillerie ou bureau.",
     },
   ],
 };

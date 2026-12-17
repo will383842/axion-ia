@@ -69,7 +69,7 @@ export const SAINT_DENIS_LES_BOURG_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA à Saint-Denis-lès-Bourg ?",
-      a: "Nous intervenons partout en France, dans vos locaux. L'intervention dure au moins une journée, sous forme d'atelier pratique dans vos locaux, pour rendre vos équipes autonomes.",
+      a: "Nous intervenons partout en France. L'intervention dure au moins une journée, sous forme d'atelier pratique dans vos locaux, pour rendre vos équipes autonomes.",
     },
     {
       q: "Axion-IA.com respecte-t-il le RGPD lors de ses interventions ?",

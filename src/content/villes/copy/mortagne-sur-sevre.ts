@@ -65,7 +65,7 @@ export const MORTAGNE_SUR_SEVRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Mortagne-sur-Sèvre ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Déplacement sur site dans vos locaux industriels, atelier ou bureau.",
+      a: "Nous intervenons partout en France. Déplacement sur site dans vos locaux industriels, atelier ou bureau.",
     },
   ],
 };

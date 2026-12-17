@@ -211,7 +211,7 @@ export const LIMEIL_BREVANNES_COPY: VilleCopy = {
           },
           {
             q: "How do your trips to Limeil-Brévannes work?",
-            a: "Our consultants work on site in Limeil-Brévannes for framing workshops and acceptance. Axion-IA.com works anywhere in France, at your premises. We also cover Créteil, Valenton, Bonneuil-sur-Marne, Boissy-Saint-Léger and Villecresnes.",
+            a: "Our consultants work on site in Limeil-Brévannes for framing workshops and acceptance. Axion-IA.com works at your premises anywhere in France. We also cover Créteil, Valenton, Bonneuil-sur-Marne, Boissy-Saint-Léger and Villecresnes.",
           },
           {
             q: "How quickly do we get a quote?",

@@ -65,7 +65,7 @@ export const WALLERS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Wallers ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans vos locaux industriels, bureau, commerce, site touristique ou en visio.",
+      a: "Nous intervenons partout en France. Intervention sur site dans vos locaux industriels, bureau, commerce, site touristique ou en visio.",
     },
   ],
 };

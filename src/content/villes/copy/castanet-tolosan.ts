@@ -61,7 +61,7 @@ export const CASTANET_TOLOSAN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA à Castanet-Tolosan ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Intervention 1 journée minimum, format atelier pratique dans vos locaux. Vos collaborateurs gèrent ensuite la stack en autonomie.",
+      a: "Nous intervenons partout en France. Intervention 1 journée minimum, format atelier pratique dans vos locaux. Vos collaborateurs gèrent ensuite la stack en autonomie.",
     },
     {
       q: "Proposez-vous du coaching individuel pour dirigeants à Castanet-Tolosan ?",

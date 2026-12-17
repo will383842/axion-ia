@@ -287,7 +287,7 @@ export const MULHOUSE_COPY: VilleCopy = {
           },
           {
             q: "Do you cover basin communes (Riedisheim, Kingersheim, Illzach)?",
-            a: "Yes. Axion-IA.com works anywhere in France, at your premises, including the full Mulhouse basin: Riedisheim, Kingersheim, Illzach, Pfastatt, Lutterbach, Brunstatt-Didenheim, Rixheim and the industrial zones.",
+            a: "Yes. Axion-IA.com works at your premises anywhere in France, including the full Mulhouse basin: Riedisheim, Kingersheim, Illzach, Pfastatt, Lutterbach, Brunstatt-Didenheim, Rixheim and the industrial zones.",
           },
           {
             q: "Do I need AI maturity to engage you?",

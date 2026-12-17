@@ -210,7 +210,7 @@ export const SAINT_LAURENT_DU_VAR_COPY: VilleCopy = {
           },
           {
             q: "Do you handle multilingual for the airport tourist clientele?",
-            a: "Yes. Your clientele is international. Axion-IA.com works anywhere in France, at your premises, including in Saint-Laurent-du-Var. We deliver FR/EN/IT/DE chatbots and journeys grounded in your own content (menus, rooms, services), not a generic module — adapted to Mediterranean seasonality.",
+            a: "Yes. Your clientele is international. Axion-IA.com works at your premises anywhere in France, including in Saint-Laurent-du-Var. We deliver FR/EN/IT/DE chatbots and journeys grounded in your own content (menus, rooms, services), not a generic module — adapted to Mediterranean seasonality.",
           },
           {
             q: "Which technologies do you work with and where is the data hosted?",

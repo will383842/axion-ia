@@ -65,7 +65,7 @@ export const CAUMONT_SUR_DURANCE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Caumont-sur-Durance ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Déplacement sur site dans vos locaux professionnels, exploitation agricole ou commerce.",
+      a: "Nous intervenons partout en France. Déplacement sur site dans vos locaux professionnels, exploitation agricole ou commerce.",
     },
   ],
 };

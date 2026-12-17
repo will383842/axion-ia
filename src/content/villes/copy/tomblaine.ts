@@ -65,7 +65,7 @@ export const TOMBLAINE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Tomblaine ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Missions sur site dans vos locaux tertiaires, commerce ou cabinet.",
+      a: "Nous intervenons partout en France. Missions sur site dans vos locaux tertiaires, commerce ou cabinet.",
     },
   ],
 };

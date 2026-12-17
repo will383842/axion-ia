@@ -206,7 +206,7 @@ export const ROMAINVILLE_COPY: VilleCopy = {
           },
           {
             q: "How exactly do you operate in Romainville?",
-            a: "Axion-IA.com works anywhere in France, at your premises, including in Romainville — at Biocitech, in a Komunuma gallery, in a Paddock Paris store or at your premises in the Bas-Pays / ZAC de l'Horloge district. Kick-off and acceptance are always done in person.",
+            a: "Axion-IA.com works at your premises anywhere in France, including in Romainville — at Biocitech, in a Komunuma gallery, in a Paddock Paris store or at your premises in the Bas-Pays / ZAC de l'Horloge district. Kick-off and acceptance are always done in person.",
           },
           {
             q: "Do you do e-commerce for Paddock Paris stores and local retail?",
@@ -230,7 +230,7 @@ export const ROMAINVILLE_COPY: VilleCopy = {
     },
     {
       q: "Avez-vous une expérience concrète avec l'écosystème pharma/biotech autour de Sanofi et Servier ?",
-      a: "Oui. Nous accompagnons des TPE/PME sous-traitantes du siège recherche oncologie Sanofi (installé à Romainville depuis 2017) et de l'Institut de Recherche Servier : laboratoires d'analyse, fournisseurs équipements scientifiques, prestataires logistiques pharma. Tous nos cas d'usage respectent strictement le RGPD et l'AI Act (données de santé en catégorie haute).",
+      a: "Oui. Nous accompagnons des TPE/PME sous-traitantes de la recherche pharmaceutique installée à Romainville : laboratoires d'analyse, fournisseurs équipements scientifiques, prestataires logistiques pharma. Tous nos cas d'usage respectent strictement le RGPD et l'AI Act (données de santé en catégorie haute).",
     },
     {
       q: "Combien de temps pour démarrer une intervention IA à Romainville ?",

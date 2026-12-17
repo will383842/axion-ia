@@ -246,7 +246,7 @@ export const CHATOU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA à Chatou ?",
-      a: "Nous intervenons partout en France, dans vos locaux. L'intervention dure au moins une journée, sous forme d'atelier pratique dans vos locaux, pour rendre vos équipes autonomes.",
+      a: "Nous intervenons partout en France. L'intervention dure au moins une journée, sous forme d'atelier pratique dans vos locaux, pour rendre vos équipes autonomes.",
     },
     {
       q: "Axion-IA.com respecte-t-il le RGPD lors de ses interventions à Chatou ?",

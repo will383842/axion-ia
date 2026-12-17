@@ -65,7 +65,7 @@ export const GUINGAMP_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Guingamp ?",
-      a: "Axion IA intervient partout en France, dans vos locaux, y compris dans vos locaux à Guingamp.",
+      a: "Axion IA intervient partout en France, dans vos locaux, y compris à Guingamp.",
     },
   ],
 };

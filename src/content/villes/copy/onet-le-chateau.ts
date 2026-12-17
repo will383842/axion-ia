@@ -61,7 +61,7 @@ export const ONET_LE_CHATEAU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA sur site à Onet-le-Château ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Intervention 1 journée minimum, format atelier pratique dans vos locaux zone commerciale ou bureau. Vos équipes repartent autonomes avec les outils IA configurés.",
+      a: "Nous intervenons partout en France. Intervention 1 journée minimum, format atelier pratique dans vos locaux zone commerciale ou bureau. Vos équipes repartent autonomes avec les outils IA configurés.",
     },
     {
       q: "Proposez-vous du coaching individuel IA à Onet-le-Château ?",

@@ -65,7 +65,7 @@ export const L_ISLE_D_ESPAGNAC_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à L'Isle-d'Espagnac ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Mission sur site dans vos locaux commerciaux, bureau ou entrepôt.",
+      a: "Nous intervenons partout en France. Mission sur site dans vos locaux commerciaux, bureau ou entrepôt.",
     },
   ],
 };

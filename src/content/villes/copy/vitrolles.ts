@@ -144,7 +144,7 @@ export const VITROLLES_COPY: VilleCopy = {
           "Vitrolles' aerospace subcontracting chain (around Airbus Helicopters and the Henri-Fabre technocentre) has specific web needs: supplier portals, parts order tracking, technical documentation spaces — we build these platforms with AI semantic search over catalogues and bills of materials.",
           "The Estroublans and Anjoly logistics hub (Daher Logistics, Géodis, GXO, CEVA) revolves around flow tracking: we build client tracking portals, slot-booking spaces and shipment dashboards, enriched by AI for follow-ups and automatic request qualification.",
           "Retailers at the Carrefour Grand Vitrolles shopping centre (Le Griffon) and across the business parks need e-commerce and booking sites: we deploy multi-CMS stores (Shopify, WooCommerce, headless) with product recommendation and pre-sale chatbot.",
-          "Axion-IA.com works anywhere in France, at your premises, including in Vitrolles. We work on site in the Anjoly, Couperigne and Estroublans parks to frame the project with your teams before any line of code.",
+          "Axion-IA.com works at your premises anywhere in France, including in Vitrolles. We work on site in the Anjoly, Couperigne and Estroublans parks to frame the project with your teams before any line of code.",
         ],
         methodology: [
           {
@@ -214,7 +214,7 @@ export const VITROLLES_COPY: VilleCopy = {
           },
           {
             q: "Do you work in Vitrolles?",
-            a: "Yes. Axion-IA.com works anywhere in France, at your premises, including in Vitrolles: directly at your premises in the Anjoly, Couperigne, Estroublans or Le Griffon areas, to frame the project with your teams before development.",
+            a: "Yes. Axion-IA.com works at your premises anywhere in France, including in Vitrolles: directly at your premises in the Anjoly, Couperigne, Estroublans or Le Griffon areas, to frame the project with your teams before development.",
           },
           {
             q: "Do my data and my site stay under my control?",

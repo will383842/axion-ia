@@ -144,7 +144,7 @@ export const LA_COURNEUVE_COPY: VilleCopy = {
           "The Mermoz business zone (83 ha, ~200 establishments) and Rateau (logistics and recycling, Urbaparc and Parc des Damiers parks) concentrate a fabric of trading, warehousing and wholesale that benefits from moving off the phone and onto an online catalogue with automated quoting and order tracking.",
           "The presence of the Banque de France cash centre — fully automated, handling over a billion banknotes a year — and of groups like Derichebourg Propreté, Paprec or Arabelle Services makes La Courneuve a territory where process automation is a daily reality, not an abstraction: we speak the same language as your operations.",
           "The conversion of the Babcock & Wilcox brownfield into the «Fabrique des cultures» (30,000 m² of halls, cultural and creative industries) and the arrival of the Six-Routes Grand Paris Express station in 2027 attract new players: craftspeople, creative studios, e-merchants and service SMEs who need a fast, mobile, selling website from day one.",
-          "Axion-IA.com works anywhere in France, at your premises — Mermoz warehouses, Rateau workshops, town-centre offices near Georges-Valbon park — to frame the project with you.",
+          "Axion-IA.com works at your premises anywhere in France — Mermoz warehouses, Rateau workshops, town-centre offices near Georges-Valbon park — to frame the project with you.",
         ],
         methodology: [
           {
@@ -210,7 +210,7 @@ export const LA_COURNEUVE_COPY: VilleCopy = {
           },
           {
             q: "Do you work in La Courneuve?",
-            a: "Yes. Axion-IA.com works anywhere in France, at your premises, including in La Courneuve.",
+            a: "Yes. Axion-IA.com works at your premises anywhere in France, including in La Courneuve.",
           },
           {
             q: "How long to receive a quote?",

@@ -65,7 +65,7 @@ export const LUCON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Luçon ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Déplacement sur site dans vos locaux professionnels ou exploitation.",
+      a: "Nous intervenons partout en France. Déplacement sur site dans vos locaux professionnels ou exploitation.",
     },
   ],
 };

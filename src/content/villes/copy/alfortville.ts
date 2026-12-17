@@ -22,7 +22,7 @@ export const ALFORTVILLE_COPY: VilleCopy = {
   distancesFr:
     "Alfortville se situe à environ 3 km au sud-est de Paris, dans le Val-de-Marne. Axion IA intervient partout en France, dans vos locaux, y compris à Alfortville.",
   distancesEn:
-    "Alfortville is about 3 km south-east of Paris, in the Val-de-Marne. Axion-IA.com works anywhere in France, at your premises, including in Alfortville.",
+    "Alfortville is about 3 km south-east of Paris, in the Val-de-Marne. Axion-IA.com works at your premises anywhere in France, including in Alfortville.",
   topSectorsNaf: [
     "Commerce de détail",
     "Restauration",

@@ -65,7 +65,7 @@ export const SEVREMONT_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Sèvremont ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Déplacement sur site dans vos locaux professionnels, atelier ou exploitation agricole.",
+      a: "Nous intervenons partout en France. Déplacement sur site dans vos locaux professionnels, atelier ou exploitation agricole.",
     },
   ],
 };

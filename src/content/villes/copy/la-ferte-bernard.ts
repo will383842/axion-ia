@@ -65,7 +65,7 @@ export const LA_FERTE_BERNARD_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission IA à La Ferté-Bernard ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Intervention dans vos locaux. Format mixte sur site + visio. Tarifs publics.",
+      a: "Nous intervenons partout en France. Intervention dans vos locaux. Format mixte sur site + visio. Tarifs publics.",
     },
   ],
 };

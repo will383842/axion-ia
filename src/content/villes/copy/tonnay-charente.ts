@@ -65,7 +65,7 @@ export const TONNAY_CHARENTE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Tonnay-Charente ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Mission sur site dans vos locaux, entrepôt ou exploitation à Tonnay-Charente.",
+      a: "Nous intervenons partout en France. Mission sur site dans vos locaux, entrepôt ou exploitation à Tonnay-Charente.",
     },
   ],
 };

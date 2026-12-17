@@ -65,7 +65,7 @@ export const VAUJOURS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Vaujours ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Intervention dans vos locaux, atelier pratique avec vos équipes, livraison d'outils configurés. Sessions en visio également possibles.",
+      a: "Nous intervenons partout en France. Intervention dans vos locaux, atelier pratique avec vos équipes, livraison d'outils configurés. Sessions en visio également possibles.",
     },
   ],
 };

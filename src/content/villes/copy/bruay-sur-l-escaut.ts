@@ -65,7 +65,7 @@ export const BRUAY_SUR_L_ESCAUT_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission Axion-IA.com à Bruay-sur-l'Escaut ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Sessions sur site dans vos locaux du Valenciennois ou en visio selon vos préférences, formats adaptés au tempo PME industrielles.",
+      a: "Nous intervenons partout en France. Sessions sur site dans vos locaux du Valenciennois ou en visio selon vos préférences, formats adaptés au tempo PME industrielles.",
     },
   ],
 };

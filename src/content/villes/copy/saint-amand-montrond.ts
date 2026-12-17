@@ -65,7 +65,7 @@ export const SAINT_AMAND_MONTROND_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Amand-Montrond ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans vos locaux ou en visio. Multi-jours possibles.",
+      a: "Nous intervenons partout en France. Intervention sur site dans vos locaux ou en visio. Multi-jours possibles.",
     },
   ],
 };

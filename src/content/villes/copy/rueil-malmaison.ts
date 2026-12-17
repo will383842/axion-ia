@@ -144,7 +144,7 @@ export const RUEIL_MALMAISON_COPY: VilleCopy = {
           "Rueil-Malmaison is an unusual B2B ground: three headquarters of global or national scale (Schneider Electric, Danone's largest worldwide HQ, PSA/Stellantis) clustered around the RER A station, plus an entire ecosystem of suppliers, subcontractors and firms needing a website and web tools worthy of those clients.",
           "The Rueil-sur-Seine district concentrates over 70% of the city's jobs: our websites and SaaS target first the engineering offices, design bureaus and consulting firms working for energy (Schneider Electric, VINCI Energies orbit), food (Danone orbit) and mobility (Stellantis orbit).",
           "We own the whole chain — UX/UI, mobile responsive, multi-CMS e-commerce (Shopify, WooCommerce, PrestaShop) and AI components — so a Rueil firm never has to juggle three providers: one contact from design to deployment.",
-          "Axion-IA.com works anywhere in France, at your premises, including in Rueil-Malmaison and across western Paris (Nanterre, Suresnes, Puteaux, Chatou, Croissy) for framing workshops.",
+          "Axion-IA.com works at your premises anywhere in France, including in Rueil-Malmaison and across western Paris (Nanterre, Suresnes, Puteaux, Chatou, Croissy) for framing workshops.",
         ],
         methodology: [
           {

@@ -65,7 +65,7 @@ export const BRIGNOLES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Brignoles ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans vos locaux professionnels, atelier, usine, domaine viticole ou cabinet.",
+      a: "Nous intervenons partout en France. Intervention sur site dans vos locaux professionnels, atelier, usine, domaine viticole ou cabinet.",
     },
   ],
 };

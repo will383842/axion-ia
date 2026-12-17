@@ -20,7 +20,7 @@ export const AVRILLE_COPY: VilleCopy = {
   distancesFr:
     "Avrillé est limitrophe d'Angers, dans le Maine-et-Loire. Axion IA intervient partout en France, dans vos locaux, y compris à Avrillé.",
   distancesEn:
-    "Avrillé borders Angers, in the Maine-et-Loire. Axion-IA.com works anywhere in France, at your premises, including in Avrillé.",
+    "Avrillé borders Angers, in the Maine-et-Loire. Axion-IA.com works at your premises anywhere in France, including in Avrillé.",
   topSectorsNaf: [
     "Services aux entreprises & conseil",
     "Professions de santé & libérales",

@@ -144,7 +144,7 @@ export const CHAMBERY_COPY: VilleCopy = {
           "Chambéry is a French Tech capital (French Tech in the Alps, Digital Savoie): the Savoie Technolac SaaS ecosystem — Pixminds, Lunabee Studio, Geomap-imagis, Resalab — has concrete needs in semantic search, conversational agents and RAG chatbots that we build bespoke, not from recycled templates.",
           "Alpine tourism is our most specific ground: for resort hotel-restaurants (Trois Vallées, Les Arcs, La Plagne) and Alpes Tourisme Lab startups, we design booking platforms, seasonal multilingual assistants and e-commerce sites tuned to ski-season peaks.",
           "We treat brand e-commerce as a discipline in its own right: for Savoyard icons (Opinel, Cafés Folliet) and the outdoor brands of Savoie Hexapole, multi-CMS stores (Shopify, WooCommerce, headless), AI-generated product sheets and product recommendation, with polished UX/UI and mobile.",
-          "Axion-IA.com works anywhere in France, at your premises, including in Chambéry: Savoie Technolac (Le Bourget-du-Lac, La Motte-Servolex), the Bissy business park, the historic centre, Université Savoie Mont Blanc and the Tarentaise and Maurienne resorts.",
+          "Axion-IA.com works at your premises anywhere in France, including in Chambéry: Savoie Technolac (Le Bourget-du-Lac, La Motte-Servolex), the Bissy business park, the historic centre, Université Savoie Mont Blanc and the Tarentaise and Maurienne resorts.",
         ],
         methodology: [
           {
@@ -214,7 +214,7 @@ export const CHAMBERY_COPY: VilleCopy = {
           },
           {
             q: "How long for a websites / SaaS quote in Chambéry?",
-            a: "From 24 to 48 hours depending on complexity. After an initial framing exchange, we send back a clear, costed scope. Axion-IA.com works anywhere in France, at your premises, including at Savoie Technolac, Bissy or in the resorts.",
+            a: "From 24 to 48 hours depending on complexity. After an initial framing exchange, we send back a clear, costed scope. Axion-IA.com works at your premises anywhere in France, including at Savoie Technolac, Bissy or in the resorts.",
           },
           {
             q: "Do my data and code stay with me after the project?",

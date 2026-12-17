@@ -186,7 +186,7 @@ export const RENNES_COPY: VilleCopy = {
           "Dense and varied Rennes economic fabric: city-centre micro-businesses, growing SMEs at ViaSilva, digital mid-caps at Atalante Beaulieu, major GE sites such as Canon CRF and Orange Innovation in Cesson-Sévigné.",
           "Strong French Tech Rennes Saint-Malo ecosystem presence: deep-tech and AI scale-ups born from IRISA and Inria, often transitioning from POC to production.",
           "Read-outs always in person in Rennes: ideation workshops at your offices, deliverable walk-through with your leadership, action plan handed over face to face.",
-          "No opaque quote game: public pricing, you know exactly what you commit to before signing. Axion-IA.com works anywhere in France, at your premises.",
+          "No opaque quote game: public pricing, you know exactly what you commit to before signing. Axion-IA.com works at your premises anywhere in France.",
           "You keep control: your action plan is executable with any Rennes-based vendor or in-house after our audit.",
         ],
         methodology: [
@@ -352,7 +352,7 @@ export const RENNES_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous adapter le contenu à notre secteur rennais spécifique ?",
-            a: "Oui systématiquement. Nous distinguons les sessions numérique / IA (Atalante, scale-ups), industrie (La Janais, Safran), agroalimentaire (Valorial, SPACE) et banque / assurance (Crédit Mutuel Arkéa). Chaque brief de cadrage en amont produit une session dédiée, jamais générique.",
+            a: "Oui systématiquement. Nous distinguons les sessions numérique / IA (Atalante, scale-ups), industrie (La Janais, Safran), agroalimentaire (Valorial, SPACE) et banque / assurance (banque-assurance). Chaque brief de cadrage en amont produit une session dédiée, jamais générique.",
           },
           {
             q: "Vos interventions sont-elles éligibles aux fonds de formation ?",
@@ -444,7 +444,7 @@ export const RENNES_COPY: VilleCopy = {
           },
           {
             q: "Can you adapt content to our specific Rennes sector?",
-            a: "Yes systematically. We distinguish digital / AI sessions (Atalante, scale-ups), industry (La Janais, Safran), agri-food (Valorial, SPACE) and banking / insurance (Crédit Mutuel Arkéa). Each upstream framing brief produces a dedicated session, never generic.",
+            a: "Yes systematically. We distinguish digital / AI sessions (Atalante, scale-ups), industry (La Janais, Safran), agri-food (Valorial, SPACE) and banking / insurance (banque-assurance). Each upstream framing brief produces a dedicated session, never generic.",
           },
           {
             q: "Are your sessions eligible for training funds?",
@@ -1022,7 +1022,7 @@ export const RENNES_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous avec les grands groupes implantés à Rennes (Orange Innovation, Canon CRF, Crédit Mutuel Arkéa) ?",
-      a: "Oui. Nous accompagnons des entités de grands groupes implantés dans le bassin rennais sur leurs cas d'usage IA internes : centres R&D, fonctions support et commerciales (Crédit Mutuel Arkéa). Le format retenu (Audit, Intervention ou Implémentation) est cadré selon les objectifs spécifiques de chaque entité.",
+      a: "Oui. Nous accompagnons des entités de grands groupes implantés dans le bassin rennais sur leurs cas d'usage IA internes : centres R&D, fonctions support et commerciales (banque-assurance). Le format retenu (Audit, Intervention ou Implémentation) est cadré selon les objectifs spécifiques de chaque entité.",
     },
   ],
 };

@@ -65,7 +65,7 @@ export const ALLINGES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Allinges ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans vos locaux, cabinet ou atelier. Tarifs publics et transparents.",
+      a: "Nous intervenons partout en France. Intervention sur site dans vos locaux, cabinet ou atelier. Tarifs publics et transparents.",
     },
   ],
 };

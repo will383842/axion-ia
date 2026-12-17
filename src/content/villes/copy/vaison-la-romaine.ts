@@ -65,7 +65,7 @@ export const VAISON_LA_ROMAINE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Vaison-la-Romaine ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Déplacement sur site dans vos locaux professionnels, domaine viticole, hébergement, restaurant ou commerce.",
+      a: "Nous intervenons partout en France. Déplacement sur site dans vos locaux professionnels, domaine viticole, hébergement, restaurant ou commerce.",
     },
   ],
 };

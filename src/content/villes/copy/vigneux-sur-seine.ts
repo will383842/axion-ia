@@ -144,7 +144,7 @@ export const VIGNEUX_SUR_SEINE_COPY: VilleCopy = {
           "Vigneux's fabric is dominated by local micro and small businesses — building-trade craftspeople, carriers and logistics providers in the Bac d'Ablon and Clos de la Régale zones, shops and restaurants: we build showcase and e-commerce sites with smart quote requests and online booking, calibrated for small teams.",
           "The Croix-Blanche urban renewal (an ANRU operation led by the Val d'Yerres Val de Seine agglomeration, creating or refurbishing around 400 homes plus shops and a planted square by 2031) is reshaping the local retail offer: we equip shopkeepers and services to stand out online against this new centrality.",
           "The river-leisure economy — the Port-aux-Cerises lakeside park (over a million visitors a year, a 128-berth marina) and Port Premier on the Seine darse — drives needs for online booking, ticketing and seasonality management that we integrate natively.",
-          "Logistics and service flows are part of Vigneux's economy: Axion-IA.com works anywhere in France, at your premises, including in Vigneux-sur-Seine. We design order-tracking platforms, route-planning tools and client portals for transport SMEs and business-services firms.",
+          "Logistics and service flows are part of Vigneux's economy: Axion-IA.com works at your premises anywhere in France, including in Vigneux-sur-Seine. We design order-tracking platforms, route-planning tools and client portals for transport SMEs and business-services firms.",
         ],
         methodology: [
           {

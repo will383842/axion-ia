@@ -65,7 +65,7 @@ export const SAINT_SATURNIN_LES_AVIGNON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Saint-Saturnin-lès-Avignon ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Déplacement sur site dans vos locaux professionnels, atelier, cabinet ou commerce.",
+      a: "Nous intervenons partout en France. Déplacement sur site dans vos locaux professionnels, atelier, cabinet ou commerce.",
     },
   ],
 };

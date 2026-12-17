@@ -61,7 +61,7 @@ export const VILLENEUVE_TOLOSANE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA à Villeneuve-Tolosane ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Intervention 1 journée minimum, atelier pratique dans vos locaux. Équipes autonomes en fin de session.",
+      a: "Nous intervenons partout en France. Intervention 1 journée minimum, atelier pratique dans vos locaux. Équipes autonomes en fin de session.",
     },
     {
       q: "Proposez-vous du coaching individuel à Villeneuve-Tolosane ?",

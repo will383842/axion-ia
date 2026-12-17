@@ -65,7 +65,7 @@ export const ROQUEBRUNE_SUR_ARGENS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Roquebrune-sur-Argens ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans vos locaux professionnels, hôtel, camping, domaine viticole ou commerce.",
+      a: "Nous intervenons partout en France. Intervention sur site dans vos locaux professionnels, hôtel, camping, domaine viticole ou commerce.",
     },
   ],
 };

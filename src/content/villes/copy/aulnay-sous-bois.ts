@@ -208,7 +208,7 @@ export const AULNAY_SOUS_BOIS_COPY: VilleCopy = {
           },
           {
             q: "What's the lead time for a website or SaaS quote in Aulnay-sous-Bois?",
-            a: "The quote is issued from 24-48 h depending on project complexity, after an initial framing exchange. Axion-IA.com works anywhere in France, at your premises, including in Aulnay, to understand your flows before pricing.",
+            a: "The quote is issued from 24-48 h depending on project complexity, after an initial framing exchange. Axion-IA.com works at your premises anywhere in France, including in Aulnay, to understand your flows before pricing.",
           },
           {
             q: "Do you handle the traceability constraints of ZI Les Mardelles manufacturers?",

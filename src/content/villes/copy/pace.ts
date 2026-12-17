@@ -65,7 +65,7 @@ export const PACE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Pacé ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans vos locaux ou en visio selon vos préférences. Tarifs transparents.",
+      a: "Nous intervenons partout en France. Intervention sur site dans vos locaux ou en visio selon vos préférences. Tarifs transparents.",
     },
   ],
 };

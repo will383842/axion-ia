@@ -65,7 +65,7 @@ export const LA_BALME_DE_SILLINGY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à La Balme-de-Sillingy ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans vos locaux, bureau, exploitation ou cabinet.",
+      a: "Nous intervenons partout en France. Intervention sur site dans vos locaux, bureau, exploitation ou cabinet.",
     },
   ],
 };

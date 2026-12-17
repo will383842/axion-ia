@@ -20,7 +20,7 @@ export const ECHIROLLES_COPY: VilleCopy = {
   ecosystemEn:
     "Le tissu économique d'Échirolles combine industrie historique (héritage viscose depuis les années 1920), commerce de détail concentré sur Grand'Place et Espace Comboire, services de santé (Hôpital Sud, Clinique des Cèdres) et PME tertiaires installées dans la ZA des Essarts et Sud Galaxie. La commune profite de la dynamique de la métropole grenobloise et de la proximité immédiate des activités technologiques grenobloises.",
   distancesFr: "Axion IA intervient partout en France, dans vos locaux, y compris à Échirolles.",
-  distancesEn: "Axion-IA.com works anywhere in France, at your premises, including in Échirolles.",
+  distancesEn: "Axion-IA.com works at your premises anywhere in France, including in Échirolles.",
   topSectorsNaf: [
     "Industrie mécanique et équipements",
     "Commerce de détail",

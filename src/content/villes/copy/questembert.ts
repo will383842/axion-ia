@@ -65,7 +65,7 @@ export const QUESTEMBERT_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Questembert ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans vos locaux, exploitation, cabinet ou atelier.",
+      a: "Nous intervenons partout en France. Intervention sur site dans vos locaux, exploitation, cabinet ou atelier.",
     },
   ],
 };

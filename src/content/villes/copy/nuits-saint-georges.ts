@@ -65,7 +65,7 @@ export const NUITS_SAINT_GEORGES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Nuits-Saint-Georges ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Interventions dans vos locaux domaine, caveau ou bureau. Visio possible pour le suivi.",
+      a: "Nous intervenons partout en France. Interventions dans vos locaux domaine, caveau ou bureau. Visio possible pour le suivi.",
     },
   ],
 };

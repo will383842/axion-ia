@@ -61,7 +61,7 @@ export const BALMA_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA sur site à Balma ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Intervention 1 journée minimum, format atelier pratique dans vos locaux. Vos équipes repartent autonomes avec les outils IA configurés.",
+      a: "Nous intervenons partout en France. Intervention 1 journée minimum, format atelier pratique dans vos locaux. Vos équipes repartent autonomes avec les outils IA configurés.",
     },
     {
       q: "Proposez-vous du coaching individuel IA à Balma ?",

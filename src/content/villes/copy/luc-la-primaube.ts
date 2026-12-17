@@ -61,7 +61,7 @@ export const LUC_LA_PRIMAUBE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA à Luc-la-Primaube ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Intervention 1 journée minimum, format atelier pratique dans vos locaux (atelier, bureau, commerce). Vos collaborateurs sont autonomes ensuite.",
+      a: "Nous intervenons partout en France. Intervention 1 journée minimum, format atelier pratique dans vos locaux (atelier, bureau, commerce). Vos collaborateurs sont autonomes ensuite.",
     },
     {
       q: "Proposez-vous du coaching individuel IA à Luc-la-Primaube ?",

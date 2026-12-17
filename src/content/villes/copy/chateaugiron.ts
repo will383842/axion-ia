@@ -65,7 +65,7 @@ export const CHATEAUGIRON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Châteaugiron ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans vos locaux, bureau, atelier ou cabinet.",
+      a: "Nous intervenons partout en France. Intervention sur site dans vos locaux, bureau, atelier ou cabinet.",
     },
   ],
 };

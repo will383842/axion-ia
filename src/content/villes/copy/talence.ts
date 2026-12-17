@@ -215,7 +215,7 @@ export const TALENCE_COPY: VilleCopy = {
           },
           {
             q: "Do you work beyond Talence, across South Bordeaux?",
-            a: "Yes. Axion-IA.com works anywhere in France, at your premises, including across South Bordeaux — Talence, Pessac, Gradignan, Bègles and beyond.",
+            a: "Yes. Axion-IA.com works at your premises anywhere in France, including across South Bordeaux — Talence, Pessac, Gradignan, Bègles and beyond.",
           },
         ],
         guarantees:

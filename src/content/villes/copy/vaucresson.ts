@@ -65,7 +65,7 @@ export const VAUCRESSON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention à Vaucresson ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Interventions dans vos locaux sur vos cas métier réels.",
+      a: "Nous intervenons partout en France. Interventions dans vos locaux sur vos cas métier réels.",
     },
   ],
 };

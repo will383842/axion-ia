@@ -216,7 +216,7 @@ export const HAGUENAU_COPY: VilleCopy = {
           },
           {
             q: "How quickly do we receive a quote for a site in Haguenau?",
-            a: "We deliver a quote from 24 to 48 hours depending on project complexity. Axion-IA.com works anywhere in France, at your premises, including in Haguenau, with a scoping phase before any development.",
+            a: "We deliver a quote from 24 to 48 hours depending on project complexity. Axion-IA.com works at your premises anywhere in France, including in Haguenau, with a scoping phase before any development.",
           },
         ],
         guarantees:

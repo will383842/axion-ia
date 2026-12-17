@@ -65,7 +65,7 @@ export const MAZAN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Mazan ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Sur site, nous travaillons dans vos locaux professionnels, votre domaine viticole, votre exploitation ou votre commerce.",
+      a: "Nous intervenons partout en France. Sur site, nous travaillons dans vos locaux professionnels, votre domaine viticole, votre exploitation ou votre commerce.",
     },
   ],
 };

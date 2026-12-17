@@ -200,7 +200,7 @@ export const SAINT_OUEN_SUR_SEINE_COPY: VilleCopy = {
         faq: [
           {
             q: "Do you work on site in Saint-Ouen-sur-Seine for a website or SaaS project?",
-            a: "Yes. The kick-off takes place at your premises in Saint-Ouen — ZAC Victor-Hugo, Docks floors, Alstom HQ or a Flea Market shop. Axion-IA.com works anywhere in France, at your premises, including in Saint-Ouen-sur-Seine.",
+            a: "Yes. The kick-off takes place at your premises in Saint-Ouen — ZAC Victor-Hugo, Docks floors, Alstom HQ or a Flea Market shop. Axion-IA.com works at your premises anywhere in France, including in Saint-Ouen-sur-Seine.",
           },
           {
             q: "Can you build an online shop for a Saint-Ouen antique or flea-market dealer?",

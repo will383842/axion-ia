@@ -65,7 +65,7 @@ export const MONTEVRAIN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Montévrain ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Intervention dans vos locaux, atelier pratique avec vos équipes, livraison d'outils configurés.",
+      a: "Nous intervenons partout en France. Intervention dans vos locaux, atelier pratique avec vos équipes, livraison d'outils configurés.",
     },
   ],
 };

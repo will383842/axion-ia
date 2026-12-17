@@ -9,9 +9,9 @@ export const MERIGNAC_COPY: VilleCopy = {
   pitchEn:
     "Mérignac, en Gironde, est la deuxième ville de la métropole bordelaise et le poumon aéronautique du Sud-Ouest. On y trouve l'aéroport de Bordeaux-Mérignac, Dassault Aviation qui y assemble le Rafale, ainsi que Thales et toute une filière aéronautique-défense. Autour gravitent de nombreuses TPE et PME : sous-traitants industriels, ESN, commerces de la zone commerciale Mérignac-Soleil et services. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces dirigeants pour automatiser leurs processus avec un ROI mesurable.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mérignac (33, Gironde). Nous accompagnons en priorité les TPE puis les PME de la filière aéronautique-défense de la métropole bordelaise : sous-traitants de Dassault Aviation et Thales, ESN, commerces de Mérignac-Soleil et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mérignac (33, Gironde). Nous accompagnons en priorité les TPE puis les PME de la filière aéronautique-défense de la métropole bordelaise : sous-traitants aéronautiques et de défense, ESN, commerces de Mérignac-Soleil et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mérignac (33, Gironde). Nous accompagnons en priorité les TPE puis les PME de la filière aéronautique-défense de la métropole bordelaise : sous-traitants de Dassault Aviation et Thales, ESN, commerces de Mérignac-Soleil et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mérignac (33, Gironde). Nous accompagnons en priorité les TPE puis les PME de la filière aéronautique-défense de la métropole bordelaise : sous-traitants aéronautiques et de défense, ESN, commerces de Mérignac-Soleil et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
   seoHook: "aéronautique-défense & tertiaire",
   ecosystemFr:
     "Mérignac concentre l'un des plus importants pôles aéronautique-défense de France : Dassault Aviation y assemble le Rafale, Thales y déploie ses activités, autour d'un dense réseau de sous-traitants industriels. L'aéroport de Bordeaux-Mérignac, le parc d'activités du Phare et le cluster Aerospace Valley irriguent ce tissu, complété par la grande zone commerciale Mérignac-Soleil et de nombreuses ESN. Ce mélange d'industrie de pointe et de services en fait un terrain riche pour l'automatisation IA et les agents métier.",
@@ -115,7 +115,7 @@ export const MERIGNAC_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Travaillez-vous avec les sous-traitants de Dassault Aviation et Thales à Mérignac ?",
+            q: "Travaillez-vous avec les sous-traitants aéronautiques et de défense à Mérignac ?",
             a: "Oui, c'est notre cœur de cible local. Nous construisons pour les sous-traitants Tier-1 et Tier-2 de la filière défense des portails fournisseurs, des espaces de partage documentaire tracés et des configurateurs de pièces, avec une attention particulière à la confidentialité, à la traçabilité et aux contraintes de souveraineté imposées par des donneurs d'ordres comme Dassault Aviation, Thales ou ArianeGroup.",
           },
           {
@@ -218,7 +218,7 @@ export const MERIGNAC_COPY: VilleCopy = {
           },
           {
             q: "How long until I get a quote?",
-            a: "From 24 to 48 hours depending on complexity. After an initial discussion of your scope — showcase site, e-commerce, supplier portal or SaaS — we send you a costed quote. Axion-IA.com works anywhere in France, at your premises, including in Mérignac and across the Bordeaux metropolitan area.",
+            a: "From 24 to 48 hours depending on complexity. After an initial discussion of your scope — showcase site, e-commerce, supplier portal or SaaS — we send you a costed quote. Axion-IA.com works at your premises anywhere in France, including in Mérignac and across the Bordeaux metropolitan area.",
           },
         ],
         guarantees:

@@ -61,7 +61,7 @@ export const RAMONVILLE_SAINT_AGNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention sur site à Ramonville ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Intervention 1 journée minimum, format atelier pratique dans vos locaux à Ramonville-Saint-Agne. Vos collaborateurs gèrent ensuite la stack en autonomie.",
+      a: "Nous intervenons partout en France. Intervention 1 journée minimum, format atelier pratique dans vos locaux à Ramonville-Saint-Agne. Vos collaborateurs gèrent ensuite la stack en autonomie.",
     },
     {
       q: "Accompagnez-vous les startups tech de Ramonville ?",

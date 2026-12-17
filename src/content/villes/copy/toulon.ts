@@ -127,7 +127,7 @@ export const TOULON_COPY: VilleCopy = {
             sizeLabel: "ETI",
             price: "Audit Stratégique ETI",
             detail:
-              "Pour les ETI industrielles (Pôle Mer, CNIM, sous-traitants Naval Group) souhaitant cadrer une trajectoire IA pluriannuelle avec gouvernance.",
+              "Pour les ETI industrielles (Pôle Mer, CNIM, sous-traitants navals) souhaitant cadrer une trajectoire IA pluriannuelle avec gouvernance.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -147,7 +147,7 @@ export const TOULON_COPY: VilleCopy = {
           },
           {
             q: "Quels secteurs toulonnais couvrez-vous prioritairement ?",
-            a: "Défense maritime et ingénierie navale (sous-traitants Naval Group, Thales, acteurs Pôle Mer), PME de services aux entreprises, commerce et tourisme, bureaux d'études et cabinets de conseil du Var. Tout secteur B2B est éligible à un audit.",
+            a: "Défense maritime et ingénierie navale (sous-traitants navals, Thales, acteurs Pôle Mer), PME de services aux entreprises, commerce et tourisme, bureaux d'études et cabinets de conseil du Var. Tout secteur B2B est éligible à un audit.",
           },
           {
             q: "Quel ROI puis-je attendre en tant que PME toulonnaise ?",
@@ -993,7 +993,7 @@ export const TOULON_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs toulonnais couvrez-vous prioritairement ?",
-      a: "Défense maritime et ingénierie navale (sous-traitants Naval Group, Thales, acteurs Pôle Mer Méditerranée), PME de services aux entreprises, tourisme et hôtellerie Côte d'Azur, commerce, BTP et cybersécurité. Tout secteur B2B avec 14 921 établissements actifs dans l'agglomération est éligible.",
+      a: "Défense maritime et ingénierie navale (sous-traitants navals, Thales, acteurs Pôle Mer Méditerranée), PME de services aux entreprises, tourisme et hôtellerie Côte d'Azur, commerce, BTP et cybersécurité. Tout secteur B2B avec 14 921 établissements actifs dans l'agglomération est éligible.",
     },
     {
       q: "Pouvez-vous intervenir sur site dans toute l'agglomération TPM ?",

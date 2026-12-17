@@ -65,7 +65,7 @@ export const SAINT_FLORENT_SUR_CHER_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Florent-sur-Cher ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans vos locaux industriels ou en visio. Multi-jours possibles.",
+      a: "Nous intervenons partout en France. Intervention sur site dans vos locaux industriels ou en visio. Multi-jours possibles.",
     },
   ],
 };

@@ -65,7 +65,7 @@ export const OLLIOULES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Ollioules ?",
-      a: "Axion IA intervient partout en France, dans vos locaux, dans vos locaux professionnels, serre, atelier, usine ou commerce.",
+      a: "Axion IA intervient partout en France, dans vos locaux professionnels, serre, atelier, usine ou commerce.",
     },
   ],
 };

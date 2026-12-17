@@ -216,7 +216,7 @@ export const IVRY_SUR_SEINE_COPY: VilleCopy = {
           },
           {
             q: "How fast is a quote for a website or SaaS project in Ivry-sur-Seine?",
-            a: "We send a quote from 24-48 h depending on project complexity. Axion-IA.com works anywhere in France, at your premises, including in Ivry-sur-Seine (Ivry-Port, ZAC Confluences, Cap de Seine or town centre).",
+            a: "We send a quote from 24-48 h depending on project complexity. Axion-IA.com works at your premises anywhere in France, including in Ivry-sur-Seine (Ivry-Port, ZAC Confluences, Cap de Seine or town centre).",
           },
         ],
         guarantees:

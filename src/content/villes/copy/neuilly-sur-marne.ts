@@ -22,7 +22,7 @@ export const NEUILLY_SUR_MARNE_COPY: VilleCopy = {
   distancesFr:
     "Axion IA intervient partout en France, dans vos locaux, y compris à Neuilly-sur-Marne et dans les communes voisines de l'Est francilien.",
   distancesEn:
-    "Axion-IA.com works anywhere in France, at your premises, including in Neuilly-sur-Marne and the neighbouring towns of eastern Île-de-France.",
+    "Axion-IA.com works at your premises anywhere in France, including in Neuilly-sur-Marne and the neighbouring towns of eastern Île-de-France.",
   topSectorsNaf: [
     "Commerce de détail et de gros",
     "Services aux entreprises et aux particuliers",

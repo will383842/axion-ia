@@ -65,7 +65,7 @@ export const PIOLENC_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Piolenc ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Déplacement sur site dans vos locaux professionnels, exploitation agricole, domaine viticole ou commerce.",
+      a: "Nous intervenons partout en France. Déplacement sur site dans vos locaux professionnels, exploitation agricole, domaine viticole ou commerce.",
     },
   ],
 };

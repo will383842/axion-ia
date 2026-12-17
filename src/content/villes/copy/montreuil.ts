@@ -67,7 +67,7 @@ export const MONTREUIL_COPY: VilleCopy = {
   distancesFr:
     "Axion IA intervient partout en France, dans vos locaux, y compris à Montreuil, dans le cœur de ville, le Bas-Montreuil et aux portes de Paris 20e.",
   distancesEn:
-    "Axion-IA.com works anywhere in France, at your premises, including in Montreuil, the town centre, Bas-Montreuil and the edge of Paris 20th arrondissement.",
+    "Axion-IA.com works at your premises anywhere in France, including in Montreuil, the town centre, Bas-Montreuil and the edge of Paris 20th arrondissement.",
 
   ecosystemFr:
     "Tissu B2B sectorisé sur un périmètre dense — 4e ville d'Île-de-France (~111 000 hab). Bas-Montreuil : siège mondial Ubisoft (2 200+ employés), siège AFD, siège BNP Paribas Personal Finance, site majeur Capgemini. Écosystème numérique Cap Digital Paris-Région. Incubateur La Pousse (ESS). IUT Montreuil (Sorbonne Paris Nord). ZAC Boissière-Acacia en développement.",

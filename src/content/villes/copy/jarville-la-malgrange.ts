@@ -65,7 +65,7 @@ export const JARVILLE_LA_MALGRANGE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Jarville-la-Malgrange ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Missions sur site dans vos locaux commerciaux, cabinet ou bureau.",
+      a: "Nous intervenons partout en France. Missions sur site dans vos locaux commerciaux, cabinet ou bureau.",
     },
   ],
 };

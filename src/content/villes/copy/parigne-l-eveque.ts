@@ -65,7 +65,7 @@ export const PARIGNE_L_EVEQUE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Parigné-l'Évêque ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Déplacement sur site dans vos locaux professionnels, atelier ou exploitation.",
+      a: "Nous intervenons partout en France. Déplacement sur site dans vos locaux professionnels, atelier ou exploitation.",
     },
   ],
 };

@@ -23,7 +23,7 @@ export const CHOLET_COPY: VilleCopy = {
   distancesFr:
     "Axion IA intervient partout en France, dans vos locaux, y compris à Cholet et dans le Choletais.",
   distancesEn:
-    "Axion-IA.com works anywhere in France, at your premises, including in Cholet and the Choletais area.",
+    "Axion-IA.com works at your premises anywhere in France, including in Cholet and the Choletais area.",
   topSectorsNaf: [
     "Industrie de la chaussure",
     "Textile-habillement",

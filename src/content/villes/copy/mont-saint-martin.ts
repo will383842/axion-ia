@@ -65,7 +65,7 @@ export const MONT_SAINT_MARTIN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Mont-Saint-Martin ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Missions sur site dans vos locaux commerciaux, bureau ou entrepôt.",
+      a: "Nous intervenons partout en France. Missions sur site dans vos locaux commerciaux, bureau ou entrepôt.",
     },
   ],
 };

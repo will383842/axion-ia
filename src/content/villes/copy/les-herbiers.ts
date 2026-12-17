@@ -65,7 +65,7 @@ export const LES_HERBIERS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA aux Herbiers ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Déplacement sur site dans vos locaux industriels, ateliers ou commerces.",
+      a: "Nous intervenons partout en France. Déplacement sur site dans vos locaux industriels, ateliers ou commerces.",
     },
   ],
 };

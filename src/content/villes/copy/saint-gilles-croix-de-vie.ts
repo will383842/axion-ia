@@ -65,7 +65,7 @@ export const SAINT_GILLES_CROIX_DE_VIE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Saint-Gilles-Croix-de-Vie ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Déplacement sur site dans vos locaux portuaires, restaurant, commerce ou bureau.",
+      a: "Nous intervenons partout en France. Déplacement sur site dans vos locaux portuaires, restaurant, commerce ou bureau.",
     },
   ],
 };

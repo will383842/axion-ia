@@ -218,7 +218,7 @@ export const CHARLEVILLE_MEZIERES_COPY: VilleCopy = {
           },
           {
             q: "What are your timelines and where do you operate?",
-            a: "We provide a quote within 24-48 hours depending on complexity, after framing. Axion-IA.com works anywhere in France, at your premises, including Charleville-Mézières and the Ardenne Métropole area — Villers-Semeuse, Les Ayvelles, Nouzonville, Bogny-sur-Meuse, Sedan.",
+            a: "We provide a quote within 24-48 hours depending on complexity, after framing. Axion-IA.com works at your premises anywhere in France, including Charleville-Mézières and the Ardenne Métropole area — Villers-Semeuse, Les Ayvelles, Nouzonville, Bogny-sur-Meuse, Sedan.",
           },
         ],
         guarantees:

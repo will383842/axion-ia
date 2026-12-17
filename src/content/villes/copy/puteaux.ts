@@ -143,7 +143,7 @@ export const PUTEAUX_COPY: VilleCopy = {
           "Puteaux layers large-group leadership (Société Générale in the Chassagne, Alicante and Granite towers; TotalEnergies, Engie, EDF, AXA IM, Allianz at La Défense) over a dense fabric of micro-businesses and SMEs — finance, insurance, energy and services — calling for websites and AI SaaS as demanding on compliance as on time-to-market.",
           "The dominant local sector — financial services, insurance, business consulting — requires traceable AI platforms: secure client portals, documentary RAG over contracts and regulatory notes, qualification agents, all auditable and EU-hosted.",
           "At the foot of the towers, 641 retail businesses and a digital-agency ecosystem make e-commerce and mobile a daily need: multi-CMS online stores, order taking, click-and-collect, enriched with AI recommendation and semantic search.",
-          "We work at your offices in Puteaux as well as in the La Défense towers. Axion-IA.com works anywhere in France, at your premises, including in Puteaux.",
+          "We work at your offices in Puteaux as well as in the La Défense towers. Axion-IA.com works at your premises anywhere in France, including in Puteaux.",
         ],
         methodology: [
           {
@@ -213,7 +213,7 @@ export const PUTEAUX_COPY: VilleCopy = {
           },
           {
             q: "Do you travel to the La Défense towers and Puteaux town centre?",
-            a: "Yes. Kick-off and acceptance happen on site, at your offices in Puteaux (92800), including in the La Défense towers, as well as in the town centre or near the Île de Puteaux. Axion-IA.com works anywhere in France, at your premises.",
+            a: "Yes. Kick-off and acceptance happen on site, at your offices in Puteaux (92800), including in the La Défense towers, as well as in the town centre or near the Île de Puteaux. Axion-IA.com works at your premises anywhere in France.",
           },
           {
             q: "Where is data hosted and do we own the code?",

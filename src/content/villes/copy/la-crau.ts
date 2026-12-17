@@ -65,7 +65,7 @@ export const LA_CRAU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à La Crau ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Sur site, nous travaillons dans vos locaux professionnels, votre exploitation, votre domaine ou votre commerce.",
+      a: "Nous intervenons partout en France. Sur site, nous travaillons dans vos locaux professionnels, votre exploitation, votre domaine ou votre commerce.",
     },
   ],
 };

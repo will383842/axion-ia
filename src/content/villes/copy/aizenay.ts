@@ -65,7 +65,7 @@ export const AIZENAY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Aizenay ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Nous travaillons dans vos locaux professionnels, atelier ou exploitation, à Aizenay comme dans le reste de la Vendée.",
+      a: "Nous intervenons partout en France. Nous travaillons dans vos locaux professionnels, atelier ou exploitation, à Aizenay comme dans le reste de la Vendée.",
     },
   ],
 };

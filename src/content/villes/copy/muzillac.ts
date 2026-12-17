@@ -65,7 +65,7 @@ export const MUZILLAC_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Muzillac ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans vos locaux ou en visio.",
+      a: "Nous intervenons partout en France. Intervention sur site dans vos locaux ou en visio.",
     },
   ],
 };

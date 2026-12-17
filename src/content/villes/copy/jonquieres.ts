@@ -65,7 +65,7 @@ export const JONQUIERES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Jonquières ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Déplacement sur site dans vos locaux professionnels, domaine viticole, exploitation agricole ou commerce.",
+      a: "Nous intervenons partout en France. Déplacement sur site dans vos locaux professionnels, domaine viticole, exploitation agricole ou commerce.",
     },
   ],
 };

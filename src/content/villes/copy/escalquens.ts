@@ -69,7 +69,7 @@ export const ESCALQUENS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA à Escalquens ?",
-      a: "Nous intervenons partout en France, dans vos locaux. L'intervention dure au moins une journée, sous forme d'atelier pratique dans vos locaux, pour rendre vos équipes autonomes.",
+      a: "Nous intervenons partout en France. L'intervention dure au moins une journée, sous forme d'atelier pratique dans vos locaux, pour rendre vos équipes autonomes.",
     },
     {
       q: "Proposez-vous du coaching individuel à Escalquens ?",

@@ -174,7 +174,7 @@ export const NICE_COPY: VilleCopy = {
         whyHere: [
           "Nice and its metro area hold a dense B2B fabric: 16,327 active businesses, from Old Town shops to the worldwide R&D centres of Amadeus IT and IBM.",
           "The Sophia Antipolis basin — 20 km from Nice — hosts Europe's leading tech park with Amadeus, IBM, SAP, Accenture, EURECOM: AI leadership we engage with regularly.",
-          "Axion-IA.com works anywhere in France, at your premises, including across Nice and the full metro area (Grand Arénas, Nice Méridia, Sophia Antipolis, Cannes, Antibes, Grasse, Menton).",
+          "Axion-IA.com works at your premises anywhere in France, including across Nice and the full metro area (Grand Arénas, Nice Méridia, Sophia Antipolis, Cannes, Antibes, Grasse, Menton).",
           "Read-outs always in person: ideation workshops, deliverable walk-through with your leadership, action plan handed face to face.",
           "Public pricing, no opaque six-figure quotes: you know exactly what you pay before signing.",
           "Your action plan is executable with any vendor or in-house after our audit — zero lock-in.",
@@ -246,7 +246,7 @@ export const NICE_COPY: VilleCopy = {
           },
           {
             q: "Do you work in Nice?",
-            a: "Yes. Axion-IA.com works anywhere in France, at your premises, including in Nice.",
+            a: "Yes. Axion-IA.com works at your premises anywhere in France, including in Nice.",
           },
           {
             q: "Difference with a Big Four audit or traditional consulting?",

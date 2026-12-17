@@ -65,7 +65,7 @@ export const CHANTONNAY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Chantonnay ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Déplacement sur site dans vos locaux, atelier ou exploitation.",
+      a: "Nous intervenons partout en France. Déplacement sur site dans vos locaux, atelier ou exploitation.",
     },
   ],
 };

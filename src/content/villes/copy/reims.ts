@@ -425,7 +425,7 @@ export const REIMS_COPY: VilleCopy = {
           },
           {
             q: "Do you work in Reims?",
-            a: "Yes. Axion-IA.com works anywhere in France, at your premises, including in Reims and across the Champagne basin.",
+            a: "Yes. Axion-IA.com works at your premises anywhere in France, including in Reims and across the Champagne basin.",
           },
           {
             q: "Are the tools installed on workstations adapted to the Champagne sector?",

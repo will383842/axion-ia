@@ -61,7 +61,7 @@ export const SAINT_LYS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA à Saint-Lys ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Intervention 1 journée minimum, atelier pratique dans vos locaux.",
+      a: "Nous intervenons partout en France. Intervention 1 journée minimum, atelier pratique dans vos locaux.",
     },
     {
       q: "L'IA peut-elle aider les artisans BTP de Saint-Lys ?",

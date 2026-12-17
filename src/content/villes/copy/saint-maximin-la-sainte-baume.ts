@@ -65,7 +65,7 @@ export const SAINT_MAXIMIN_LA_SAINTE_BAUME_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Saint-Maximin ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans vos locaux professionnels, atelier, usine, hôtel ou commerce.",
+      a: "Nous intervenons partout en France. Intervention sur site dans vos locaux professionnels, atelier, usine, hôtel ou commerce.",
     },
   ],
 };

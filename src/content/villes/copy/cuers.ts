@@ -65,7 +65,7 @@ export const CUERS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Cuers ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans vos locaux professionnels, domaine viticole, cave, atelier ou commerce.",
+      a: "Nous intervenons partout en France. Intervention sur site dans vos locaux professionnels, domaine viticole, cave, atelier ou commerce.",
     },
   ],
 };

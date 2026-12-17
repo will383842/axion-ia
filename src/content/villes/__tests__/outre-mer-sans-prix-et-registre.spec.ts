@@ -165,8 +165,16 @@ describe("P2 — villes/copy : motifs mécaniques purgés sur tout le dossier", 
       /intervient à [^.,;—:()]{1,40} \([0-9]+\)[^.]{0,40} sur site/,
     ],
     [
+      "doublon « dans vos locaux » dans la même réponse",
+      /dans vos locaux[^.\n"]{0,60}dans vos locaux|partout en France, dans vos locaux\.[^"\n]*dans vos locaux/,
+    ],
+    [
+      "EN « works anywhere in France, at your premises »",
+      /works anywhere in France, at your premises/,
+    ],
+    [
       "sociétés nommées comme clientes",
-      /(?:Nous accompagnons|We support)[^.]*(?:P&G|Valeo|Nestlé Purina|Ferrero France|ArcelorMittal|Bridgestone|Lactalis|Safran|TotalEnergies|STMicroelectronics)/,
+      /(?:Nous accompagnons|We support)[^.]*(?:P&G|Valeo|Nestlé Purina|Ferrero France|ArcelorMittal|Bridgestone|Lactalis|Safran|TotalEnergies|STMicroelectronics|Crédit Mutuel|Dassault|Thales|Airbus|Alstom|Naval Group|Michelin|Sanofi|Servier|Pierre Fabre|Stellantis|Renault|Faurecia|Toyota|Mecaprotec|Arkéa)/,
     ],
   ])("aucune occurrence de %s", (_nom, motif) => {
     const fautifs = sources.filter(([, src]) => motif.test(src)).map(([f]) => f);
