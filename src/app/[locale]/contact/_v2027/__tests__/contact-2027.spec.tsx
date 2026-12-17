@@ -16,6 +16,9 @@ import {
 } from "../../../../../../tests/unit/refonte/outils/garde-valeurs";
 import { PREMIER_CONTACT } from "@/content/offre";
 
+// `@/env` refuse tout accès serveur sous jsdom : pas de numéro public dans ce test.
+vi.mock("@/env", () => ({ env: {} }));
+
 vi.mock("@/components/forms/ContactFormDepuis", () => ({
   ContactFormDepuis: () => <form data-test="formulaire-reel" />,
 }));
