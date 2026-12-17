@@ -8,9 +8,6 @@
  * Cas particulier Markdown : `/api/markdown/*` répond 404 uniquement quand la page HTML est noindex
  * (route `api/markdown/[type]/[slug]/route.ts`, H3/#3278). Si la page est INDEXABLE, la 404 est une vraie
  * panne : elle alerte. Sans information sur la page, on ne devine pas : elle alerte aussi.
- *
- * ÉTAT : aucun consommateur dans le dépôt à ce jour (seul son test l'importe). Un lot suivant le branche
- * (détecteur de 404 / alertes) ; tant qu'il n'est pas fait, ce module n'a aucun effet en production.
  */
 
 import {
