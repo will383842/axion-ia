@@ -616,28 +616,34 @@ jobs:
       # 2026-12-17 (CI-LOT C1, 9) — DIAGNOSTIC du cache ESLint / Prettier (il ne sert pas : cause
       # à trouver). Non bloquant SANS `continue-on-error` : chaque commande finit par `|| true`.
       # Échantillon de 5 fichiers, deux passes : la 2e doit lire le cache si celui-ci marche.
+      # Pull request seulement, et sur une COPIE du cache ($RUNNER_TEMP/diag-cache) : le diagnostic ne
+      # réécrit jamais le cache que `main` sauvegarde.
       - name: Diagnostic cache ESLint / Prettier (non bloquant)
-        if: github.event_name != 'schedule'
+        if: github.event_name == 'pull_request'
         run: |
           echo "== Fichiers de cache présents =="
           ls -la node_modules/.cache/eslint node_modules/.cache/prettier 2>&1 || true
           du -sh node_modules/.cache/eslint node_modules/.cache/prettier 2>&1 || true
+          diag="$RUNNER_TEMP/diag-cache"
+          mkdir -p "$diag/eslint" "$diag/prettier"
+          cp -r node_modules/.cache/eslint/. "$diag/eslint/" 2>/dev/null || true
+          cp -r node_modules/.cache/prettier/. "$diag/prettier/" 2>/dev/null || true
           ech=$(git ls-files 'src/*.ts' | head -5)
           echo "== Prettier --cache --log-level debug (2 passes) =="
           for pass in 1 2; do
             echo "-- passe ${pass}"
             pnpm exec prettier --check --cache --cache-strategy content \
-              --cache-location node_modules/.cache/prettier/.prettier-cache \
+              --cache-location "$diag/prettier/.prettier-cache" \
               --log-level debug ${ech} 2>&1 | tail -n 25 || true
           done
           echo "== ESLint DEBUG=eslint:cli-engine (2 passes) =="
           for pass in 1 2; do
             echo "-- passe ${pass}"
             DEBUG=eslint:cli-engine pnpm exec eslint --cache --cache-strategy content \
-              --cache-location node_modules/.cache/eslint/ ${ech} 2>&1 | grep -i -E "cache|lint " | tail -n 15 || true
+              --cache-location "$diag/eslint/" ${ech} 2>&1 | grep -i -E "cache|lint " | tail -n 15 || true
           done
-          echo "== Fichiers de cache après =="
-          ls -la node_modules/.cache/eslint node_modules/.cache/prettier 2>&1 || true
+          echo "== Fichiers de cache après (copie) =="
+          ls -la "$diag/eslint" "$diag/prettier" 2>&1 || true
       # 2026-12-11 (L4) — le quota de cache GitHub était saturé (une entrée par commit,
       # dont 1 813 venues de PR). Les PR ne font plus que RESTAURER ; seul `main` (push)
       # écrit, une fois les contrôles réussis. Verrouillé par `gate-a-caches-surs.spec.ts`.
@@ -827,10 +833,10 @@ jobs:
     name: Gate A · couverture (morceau ${{ matrix.shard }}/4)
     needs: portee
     runs-on: ubuntu-latest
-    # Un tiers de la suite : ~10-15 min attendues. 30 min laisse une marge
+    # Un quart de la suite : 11 à 20 min mesurées. 30 min laissent une marge
     # réelle (le job unique était plafonné à 40 pour la suite entière).
-    # 2026-12-17 (CI-LOT C1, 6) : 30 -> 25.
-    timeout-minutes: 25
+    # 2026-12-17 (CI-LOT C1, 6) : 30 -> 25 essayé, REMIS à 30 (25 était trop juste face aux 20 min).
+    timeout-minutes: 30
     # Pas sur un push vers main/staging : la PR l'a déjà passé (~48 min-machine économisées).
     # Il reste exécuté sur PR, file de fusion, passage quotidien et à la demande.
     # (`!= 'push'` : pas de couverture sur un push vers main ; la garde
@@ -1152,8 +1158,8 @@ jobs:
       github.event_name == 'merge_group' ||
       (github.event_name == 'workflow_dispatch' && github.event.inputs.a11y_routes != '')
     runs-on: ubuntu-latest
-    # Build ~8-14 min + poids ~1 s + archive : même marge que l'ancien job (90 min) serait
-    # excessive ; 45 min laissent le triple de la médiane mesurée.
+    # Build ~8-14 min + poids ~1 s + archive. Médiane mesurée 5 à 8 min : 20 min laissent plus du
+    # double de la médiane, sans la marge d'un plafond à 45 ou 90.
     # 2026-12-17 (CI-LOT C1, 6) : 45 -> 20.
     timeout-minutes: 20
     env:
@@ -1537,7 +1543,9 @@ jobs:
     # somme des plafonds d'étapes atteindrait sinon ~74 min sur un job à 75, et un
     # job tué en « cancelled » ne rend AUCUN résultat — c'est déjà arrivé le
     # 2026-05-30 (run 26674394530), Lighthouse jamais lancé.
-    # 2026-12-17 (CI-LOT C1, 6) : 90 -> 35 (CI complète ≈ 22 min mesurée le 2026-12-13).
+    # 2026-12-17 (CI-LOT C1, 6) : 90 -> 35 (CI complète ≈ 22 min mesurée le 2026-12-13). Le plafond de
+    # 90 min et la somme des plafonds d'étapes (30 + 15 min jadis) ne valent plus : l'étape Playwright
+    # est ramenée à 22 min et le parcours 19 à 8 min, soit < 35 min avec le build et l'installation.
     timeout-minutes: 35
     strategy:
       # Une tranche rouge n'annule pas les autres : une PR cassée rend TOUS ses
@@ -1788,8 +1796,11 @@ jobs:
       - name: Version de Playwright
         id: pw-version
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
-      - name: Cache des navigateurs Playwright
-        uses: actions/cache@v4
+      # RESTAURATION SEULE (`cache/restore`) : gate-b ne tourne pas sur main, donc un `actions/cache@v4`
+      # écrirait depuis chaque PR et saturerait le quota de 10 Go. Absent du cache, le navigateur est
+      # téléchargé par `playwright install` ci-dessous. Verrouillé par `caches-ecriture-sur-push.spec.ts`.
+      - name: Cache des navigateurs Playwright (restauration seule)
+        uses: actions/cache/restore@v4
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.pw-version.outputs.version }}
@@ -2112,7 +2123,8 @@ jobs:
         # sont PARTIELS. Un `continue-on-error` transforme un dépassement de délai
         # en « success », et un relevé fait sur une suite tronquée ressemble
         # exactement à un relevé complet.
-        timeout-minutes: 30
+        # 2026-12-17 (CI-LOT C1) : 30 -> 22.
+        timeout-minutes: 22
 
       # Parcours 19 (espace apporteur réorganisé, menu à 5 entrées, « Mes supports ») : il ne se joue
       # qu'INTERRUPTEUR ALLUMÉ, alors que les parcours 11, 16 et 17 mesurent l'ancien menu (interrupteur
@@ -2148,7 +2160,8 @@ jobs:
             sleep 2
           done
           pnpm test:e2e --project=chromium tests/e2e/apporteurs-ui/19-espace-menu-5-entrees-supports.spec.ts tests/e2e/apporteurs-ui/20-kit-reseaux.spec.ts
-        timeout-minutes: 15
+        # 2026-12-17 (CI-LOT C1) : 15 -> 8.
+        timeout-minutes: 8
 
       # 🔵 Rapport de mesure a11y — récupéré quand il y en a un.
       #
