@@ -77,6 +77,8 @@ export const CLES_EQUIPE = {
   gardeTemoinClient: "equipe.garde_temoin_client",
   /** Demandes de clients : l'apporteur déclare ses jours d'absence. Éteint par défaut. */
   indisponibilites: "equipe.indisponibilites",
+  /** « Ma page » : droit d'accès du collaborateur sur les demandes de contact (liste, export, demande d'effacement = mise à l'écart). Éteint par défaut. */
+  accesDemandesContact: "equipe.acces_demandes_contact",
 } as const;
 
 export type CleEquipe = (typeof CLES_EQUIPE)[keyof typeof CLES_EQUIPE];
@@ -390,6 +392,12 @@ export const LIBELLES_INTERRUPTEURS: Record<
     allume:
       "la personne déclare ses jours d'absence ; une demande reçue pendant l'absence revient à Axion-IA.com",
     eteint: "aucune absence déclarable, aucune absence prise en compte",
+  },
+  [CLES_EQUIPE.accesDemandesContact]: {
+    nom: "Ma page : accès du collaborateur à ses demandes de contact",
+    allume:
+      "le collaborateur voit la liste des demandes reçues par sa page, télécharge ses données et peut demander l'effacement (mise à l'écart, jamais de suppression, alerte à Axion-IA.com)",
+    eteint: "l'écran, l'export et la demande d'effacement n'existent pas (page neutre)",
   },
   [CLES_EQUIPE.photoAuto]: {
     nom: "Photo des apporteurs publiée après vérification automatique",
