@@ -76,7 +76,9 @@ export async function lireArticlesPublies(): Promise<
  * termes du glossaire et titres des guides (dans le code, donc sans lecture). Une lecture de la
  * FAQ qui échoue LÈVE : l'appelant décide (échec ouvert à l'enfilement, jamais un « aucun
  * doublon » silencieux dans un contrôle qui se dit complet).
- * Les termes et guides sont comparés par leur titre seul (slug vide) : un slug d'un mot
+ * Glossaire : la page a pour H1 « <terme> · définition » ; la question « Qu'est-ce que <terme> ? »
+ * n'est qu'une carte de réponse, pas un titre : on compare au terme, plus strict.
+ * Les FAQ, termes et guides sont comparés par leur titre seul (slug vide) : un slug d'un mot
  * (« rag ») ferait refuser tout sujet qui contient ce mot.
  */
 export async function lireAutresPages(): Promise<ReadonlyArray<AutrePagePubliee>> {
@@ -85,7 +87,12 @@ export async function lireAutresPages(): Promise<ReadonlyArray<AutrePagePubliee>
     select: { questionFr: true, slug: true },
   });
   return [
-    ...faq.map((f) => ({ titre: f.questionFr, slug: f.slug, genre: "faq" as const })),
+    ...faq.map((f) => ({
+      titre: f.questionFr,
+      slug: "",
+      slugReel: f.slug,
+      genre: "faq" as const,
+    })),
     ...TERMES_GLOSSAIRE.map((t) => ({ titre: t.term, slug: "", genre: "glossaire" as const })),
     ...titresDesGuides().map((titre) => ({ titre, slug: "", genre: "guide" as const })),
   ];

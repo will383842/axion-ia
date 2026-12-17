@@ -8,6 +8,14 @@
 import type { ReglagesPorte } from "../reglages";
 import type { ContenuPorte, ContextePorte, ResultatBrut } from "../types";
 
+/**
+ * Types de voisins dont le seuil n'est PAS calibré : ils ne déclenchent qu'une ALERTE, jamais un
+ * blocage ni une pénalité. Les questions de FAQ sont courtes, et le seuil 0,85 a été réglé sur des
+ * articles : tant qu'il n'est pas mesuré sur la FAQ, bloquer un brouillon sur une question serait
+ * un faux positif probable. À retirer d'ici une fois calibré (décision de Will).
+ */
+export const TYPES_VOISINS_EN_ALERTE_SEULE: ReadonlyArray<string> = ["faq"];
+
 const fmt = (n: number) => n.toFixed(3).replace(".", ",");
 
 export function evaluerB06(_c: ContenuPorte, x: ContextePorte, r: ReglagesPorte): ResultatBrut {
@@ -42,10 +50,11 @@ export function evaluerB06(_c: ContenuPorte, x: ContextePorte, r: ReglagesPorte)
   }
   if (src.valeur.length === 0) return { statut: "ok", raison: null, preuves: [] };
   const tries = [...src.valeur].sort((a, b) => b.cosinus - a.cosinus);
-  const premier = tries[0]!;
+  const bloquants = tries.filter((v) => !TYPES_VOISINS_EN_ALERTE_SEULE.includes(v.type));
+  const premier = bloquants[0] ?? tries[0]!;
   const ligne = (v: (typeof tries)[number]) =>
     `${v.type} ${v.url ?? v.id} (${v.etat === "en_file" ? "en file" : "publié"}) : ${fmt(v.cosinus)}`;
-  if (premier.cosinus >= r.cosinusBloque) {
+  if (bloquants.length > 0 && premier.cosinus >= r.cosinusBloque) {
     return {
       statut: "echec",
       raison: `Trop proche d'un contenu existant (cosinus ${fmt(premier.cosinus)}, seuil ${fmt(r.cosinusBloque)}) : fusion, mise à jour ou abandon.`,
@@ -55,7 +64,7 @@ export function evaluerB06(_c: ContenuPorte, x: ContextePorte, r: ReglagesPorte)
         .map(ligne),
     };
   }
-  if (premier.cosinus >= r.cosinusAlerte) {
+  if (tries[0]!.cosinus >= r.cosinusAlerte) {
     return {
       statut: "ok",
       raison: null,

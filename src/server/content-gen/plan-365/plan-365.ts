@@ -201,7 +201,14 @@ export function tacheDuSujet(s: SujetPlan365): string | null {
 /** Page publiée qui n'est pas un article du blog : FAQ, terme du glossaire, guide. */
 export interface AutrePagePubliee {
   readonly titre: string;
+  /**
+   * Toujours "" pour la détection (règles 2 et 3 de la garde) : le slug d'une FAQ automatique vaut
+   * `article-slug(question)`, il contient les mots d'une question quelconque et écarterait des
+   * sujets à vie. Même traitement que le glossaire et les guides.
+   */
   readonly slug: string;
+  /** Slug réel de la page, pour le détail seulement ; jamais lu par la détection. */
+  readonly slugReel?: string;
   readonly genre: "faq" | "glossaire" | "guide";
 }
 
@@ -251,7 +258,7 @@ export function preControleSujet(
     })),
     ...(opts.autresPages ?? []).map((p) => ({
       titre: p.titre,
-      slug: p.slug,
+      slug: "", // jamais le slug d'une autre page (voir AutrePagePubliee.slug)
       source: "publie" as const,
       genre: p.genre,
     })),

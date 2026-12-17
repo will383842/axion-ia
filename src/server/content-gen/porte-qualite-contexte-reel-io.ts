@@ -92,14 +92,18 @@ async function voisinsReels(
 }
 
 /** Questions de la FAQ publiée comparées au maximum (les plus récentes d'abord). */
-export const FAQ_MAX = 1000;
+export const FAQ_MAX = 3000;
 
 /**
  * Voisins = questions de la FAQ PUBLIÉE (leur vecteur n'est pas en base : colonne absente, pas de
  * migration). Texte = question + réponse, vectorisé PAR LOTS avec le cache par empreinte de
  * `vecteursDeLaFile` : une question inchangée n'est jamais renvoyée à Voyage tant que le processus
  * vit. Un lot en échec ou un vecteur manquant LÈVE (la source devient « indisponible »), jamais un
- * « ok » calculé sur une partie de la FAQ.
+ * « ok » calculé sur une partie de la FAQ. Au-delà de `FAQ_MAX` questions, la source lève aussi.
+ *
+ * Après un redémarrage du processus, le cache est vide : tous les vecteurs de la FAQ sont
+ * recalculés (par lots de TAILLE_LOT) au premier contrôle, puis servis par le cache. Coût accepté,
+ * pas de persistance (pas de migration). `CACHE_MAX` doit rester ≥ 2 × (FAQ_MAX + FILE_MAX).
  */
 async function voisinsFaq(
   vecteur: ReadonlyArray<number>,
@@ -111,8 +115,8 @@ async function voisinsFaq(
     take: FAQ_MAX + 1,
   });
   if (lignes.length > FAQ_MAX) {
-    lignes.length = FAQ_MAX;
-    console.warn(JSON.stringify({ event: "porte_qualite.faq_doublon_saturee", borne: FAQ_MAX }));
+    // Jamais tronquer en silence : B06 rendrait « ok » sans avoir tout comparé.
+    throw new Error(`FAQ publiée au-delà de ${FAQ_MAX} questions : comparaison incomplète`);
   }
   if (lignes.length === 0) return [];
   const vecteurs = await vecteursDeLaFile(
