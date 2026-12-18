@@ -55,6 +55,9 @@ import { codeYaml, corpsDuJob } from "./lire-un-workflow";
 
 const CI = ".github/workflows/ci.yml";
 
+// `vitest list` complet : un seul appel pour tout le fichier (le timeout par défaut d'un `it` est de 5 s).
+const EXISTANTS = fichiersDeTest();
+
 /**
  * Une ligne de code qui lance Vitest, où qu'elle soit : après `run:`, dans un
  * bloc multiligne, après `&&`. `vitest` en minuscules est le binaire (le nom
@@ -137,9 +140,10 @@ describe("la suite Vitest tourne une fois, en 4 morceaux fusionnés par « Gate 
   });
 
   it("la ligne de commande de chaque morceau reste sous la limite d'un argument (131072 octets)", () => {
-    // `pnpm exec` recolle tous les arguments en UN seul : au-delà de 131072 octets, E2BIG.
+    // `pnpm run` (pas `pnpm exec`) recolle tous les arguments en UN seul : au-delà de 131072 octets, E2BIG.
+    // Seuil 110 000, soit une marge d'environ 6 % ; en cas d'échec : régénérer le découpage ou passer la liste par fichier.
     const repartition = lireRepartition() as unknown;
-    const liste = repartir(fichiersDeTest(), repartition as Parameters<typeof repartir>[1]);
+    const liste = repartir(EXISTANTS, repartition as Parameters<typeof repartir>[1]);
     for (const [i, fichiers] of liste.entries()) {
       const taille = fichiers.reduce((somme, f) => somme + f.length + 3, 0);
       expect(taille, `morceau ${i + 1}`).toBeLessThan(110000);
@@ -247,7 +251,7 @@ describe("la suite Vitest tourne une fois, en 4 morceaux fusionnés par « Gate 
 });
 
 describe("la répartition des fichiers de test entre les 4 morceaux (scripts/ci/couverture-morceaux.jsonc)", () => {
-  const existants = fichiersDeTest();
+  const existants = EXISTANTS;
   const repartition = lireRepartition() as {
     total: number;
     morceaux: { fichiers: Record<string, number> }[];
