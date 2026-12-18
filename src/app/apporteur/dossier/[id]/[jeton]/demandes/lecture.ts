@@ -146,6 +146,10 @@ export async function lireDemandesPourEspace(
         where: {
           action: "demande.essai_personne",
           memberId: { in: [...new Set(ouvertesSansAppel.map((l) => l.memberId))] },
+          // Seulement les demandes lues ici : les essais d'autres demandes ne mangent pas le take.
+          OR: ouvertesSansAppel.map((l) => ({
+            details: { path: ["demandeId"], equals: l.id },
+          })),
         },
         orderBy: { createdAt: "desc" },
         take: 200,

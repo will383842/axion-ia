@@ -210,6 +210,10 @@ describe("[DEM-1e] le bouton « J'ai parlé au client »", () => {
     expect(t).toContain(
       "Ce clic évite un double appel. Ce n'est pas une déclaration : pour que l'entreprise vous soit attribuée, déclarez-la depuis votre espace.",
     );
+    // La phrase ne vaut que pour « J'ai parlé » : elle est dans son détail, pas sous « J'ai essayé ».
+    const detail = /<details[\s\S]*<\/details>/.exec(html)![0];
+    expect(texte(detail)).toContain("Ce clic évite un double appel.");
+    expect(texte(html.replace(detail, ""))).not.toContain("Ce clic évite un double appel.");
     expect(html).toContain('name="demandeId"');
     expect(html).toContain('name="jeton"');
   });
@@ -244,13 +248,27 @@ describe("« J'ai essayé, pas de réponse » : vue, hiérarchie, régime garde"
     expect(t).not.toContain("J'ai parlé au client");
   });
 
-  it("hiérarchie : « J'ai essayé » est secondaire (contour, pas de fond plein), un seul fond plein hors confirmation", () => {
+  it("hiérarchie : « J'ai essayé » est secondaire (contour, pas de fond plein), un seul fond plein par carte hors confirmation", () => {
     const html = rendu([demande()], MATIN);
     const bouton = /<button[^>]*class="([^"]*)"[^>]*>J&#x27;ai essayé/.exec(html);
     expect(bouton).not.toBeNull();
     expect(bouton![1]).toContain("border");
     expect(bouton![1]).not.toContain("bg-terracotta");
     expect(bouton![1]).not.toContain("font-bold");
+    // Hors <details> (la confirmation), un seul élément à fond plein : « J'ai parlé au client ».
+    const horsDetails = html.replace(/<details[\s\S]*?<\/details>/g, "<details></details>");
+    const pleins = horsDetails.match(/class="[^"]*\bbg-terracotta\b(?!-)[^"]*"/g) ?? [];
+    expect(pleins.length).toBe(0);
+    const resume = /<summary[^>]*class="([^"]*)"/.exec(html);
+    expect(resume![1]).toContain("bg-terracotta");
+  });
+
+  it("demande reprise : « J'ai essayé » masqué (le serveur le refuse), « J'ai parlé » reste", () => {
+    const t = texte(
+      rendu([demande({ ligne: ligne({ repriseAt: new Date("2026-12-07T13:10:00Z") }) })], MATIN),
+    );
+    expect(t).not.toContain("J'ai essayé");
+    expect(t).toContain("J'ai parlé au client");
   });
 });
 

@@ -107,6 +107,7 @@ function Carte({
           entreprise={entreprise}
           retour={`${base}/demandes`}
           essaiAt={d.essaiAt ?? null}
+          avecEssai={d.ligne.repriseAt === null}
         />
       ) : null}
       <div className="mt-4 space-y-1 text-[17px]">

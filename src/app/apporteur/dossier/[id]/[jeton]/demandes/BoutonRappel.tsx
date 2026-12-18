@@ -19,7 +19,7 @@ export function BoutonRappel({
   retour: string;
   /** Dernier « J'ai essayé » noté (événement de journal) : la note remplace le bouton. */
   essaiAt?: Date | null;
-  /** Faux : pas de bouton « J'ai essayé » (demande du régime garde). */
+  /** Faux : pas de bouton « J'ai essayé » (demande reprise : le serveur le refuse). */
   avecEssai?: boolean;
 }) {
   return (
@@ -48,6 +48,7 @@ export function BoutonRappel({
               {T.annuler}
             </a>
           </div>
+          <p className="text-fg-soft mt-2 text-[14px]">{T.sousBouton}</p>
         </form>
       </details>
       {avecEssai && essaiAt ? (
@@ -68,7 +69,6 @@ export function BoutonRappel({
           </button>
         </form>
       ) : null}
-      <p className="text-fg-soft mt-2 text-[14px]">{T.sousBouton}</p>
     </div>
   );
 }
